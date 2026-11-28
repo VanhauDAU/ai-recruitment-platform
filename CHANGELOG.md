@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-11-29
 
+#### Changed — Trang tài khoản ứng viên còn hai cột
+
+- `/tai-khoan/*` bỏ cột phải: thẻ tài khoản gọn (ảnh, tên, xác thực email) và công tắc
+  Gợi ý việc làm lên đầu cột trái, trên danh mục; nội dung chiếm 9/12 cột.
+- Gỡ khối "Cho phép NTD tìm kiếm hồ sơ" (cùng `RecruiterSearchListModal`) và banner tải app ở
+  sidebar; bật/tắt cho NTD tìm kiếm vẫn ở công tắc trên từng thẻ CV.
+
 #### Changed — Onboarding NTD bỏ bước khai báo nhu cầu tuyển dụng
 
 - Onboarding NTD còn hai bước: hoàn thiện hồ sơ → xác thực email, rồi vào thẳng checklist
