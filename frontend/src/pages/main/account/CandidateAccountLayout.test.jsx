@@ -11,12 +11,6 @@ const { useSession, getAiRecommendation, updateAiRecommendation } = vi.hoisted((
 }))
 
 vi.mock('@/entities/account/session', () => ({ useSession }))
-vi.mock('@/entities/cv/cv', () => ({
-  getMyCvs: vi.fn().mockResolvedValue([
-    { public_id: 'cv_on', title: 'CV Frontend', recruiter_searchable: true },
-    { public_id: 'cv_off', title: 'CV khác', recruiter_searchable: false },
-  ]),
-}))
 vi.mock('@/entities/system/site-settings', () => ({
   DEFAULT_SITE_SETTINGS: { site_name: 'ProCV' },
   settingText: (value, fallback = '') => value || fallback,
@@ -60,21 +54,13 @@ function renderAccount(path = '/tai-khoan/thong-tin-ca-nhan', { aiEnabled = fals
 }
 
 describe('CandidateAccountLayout', () => {
-  it('renders the candidate account content and both account sidebars', () => {
+  it('renders the candidate account content and the compact account card above the menu', () => {
     renderAccount()
 
     expect(screen.getByRole('heading', { name: 'Thông tin cá nhân' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Danh mục tài khoản' })).toBeInTheDocument()
     expect(screen.getByText('Chào bạn trở lại,')).toBeInTheDocument()
     expect(screen.getByText('Ứng viên thử nghiệm')).toBeInTheDocument()
-  })
-
-  it('names the one CV opened to recruiter search and offers its extracted profile', async () => {
-    renderAccount()
-
-    expect(await screen.findByText('CV Frontend')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Xem hồ sơ NTD nhìn thấy' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Đổi CV' })).toBeInTheDocument()
   })
 
   it('keeps the root account route redirect working', () => {
