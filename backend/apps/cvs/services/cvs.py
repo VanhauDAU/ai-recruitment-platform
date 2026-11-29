@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from django.core.files.storage import default_storage
 from django.db import transaction
+from django.db.models import Q
 
 from common.files.office_preview import DOCX_CONTENT_TYPE, render_office_document_preview
 from common.storage.r2 import private_media_storage
@@ -73,7 +74,12 @@ def permanently_delete_cv(*, cv, actor):
     storage_keys = [locked_cv.thumbnail_url]
     if source_asset is None:
         storage_keys.append(locked_cv.file_url)
-    exports = CvExport.objects.filter(cv=locked_cv)
+    # Everything but the snapshots an application still holds goes, including a
+    # snapshot no application points at. Exports and shares of those versions
+    # are matched by version too: a recruiter's export has ``cv`` NULL.
+    removed_versions = CvVersion.objects.filter(cv=locked_cv).exclude(pk__in=snapshot_ids)
+    owned = Q(cv=locked_cv) | Q(version__in=removed_versions)
+    exports = CvExport.objects.filter(owned)
     storage_keys.extend(exports.values_list('storage_key', flat=True))
 
     # These rows protect immutable versions at the database layer; remove
@@ -82,13 +88,13 @@ def permanently_delete_cv(*, cv, actor):
     # application snapshots stay with the snapshot.
     CvAccessLog.objects.filter(cv=locked_cv).delete()
     CvAccessLog.objects.filter(version__cv=locked_cv).exclude(version_id__in=snapshot_ids).delete()
-    CvSharedLink.objects.filter(cv=locked_cv).delete()
+    CvSharedLink.objects.filter(owned).delete()
     exports.delete()
 
     # Application snapshot rows remain but no longer point to an active library
     # CV. `CvVersion.cv` is SET_NULL for exactly this retention boundary.
     applications.update(cv=None)
-    CvVersion.objects.filter(cv=locked_cv).exclude(pk__in=snapshot_ids).delete()
+    removed_versions.delete()
     cv_public_id = locked_cv.public_id
     locked_cv.delete()
     if source_asset is not None:

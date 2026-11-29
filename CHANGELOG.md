@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-11-29
 
+#### Fixed — Hoàn tất yêu cầu xóa tài khoản ứng viên bị lỗi 500
+
+- Xóa vĩnh viễn CV giờ xóa cả file PDF xuất ra và liên kết chia sẻ của những bản CV bị xóa.
+  Trước đây bản chụp không còn đơn ứng tuyển nào giữ nhưng đã được xuất PDF làm cơ sở dữ liệu
+  chặn, nên quản trị không hoàn tất được yêu cầu xóa (ứng viên tự xóa CV đó cũng lỗi).
+
 #### Fixed — Quản trị không gỡ được thành viên khỏi công ty
 
 - Gỡ liên kết công ty (quản trị) không còn chặn vì xác thực đã duyệt: hồ sơ xác thực về
