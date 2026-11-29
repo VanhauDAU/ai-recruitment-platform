@@ -34,7 +34,6 @@ _EMPLOYER = {
     '/account/settings/company': '/cai-dat/cong-ty',
     '/account/settings/gpkd': '/cai-dat/giay-phep-kinh-doanh',
     '/account/settings/personal-data-protection': '/cai-dat/bao-ve-du-lieu-ca-nhan',
-    '/account/settings/recruitment-demand': '/cai-dat/nhu-cau-tuyen-dung',
     '/account/settings/general-setting': '/cai-dat/chung',
     '/account/settings/integrations': '/cai-dat/tich-hop',
     '/dashboard': '/tong-quan',

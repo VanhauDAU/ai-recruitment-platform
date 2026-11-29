@@ -108,13 +108,6 @@ describe('EmployerDashboardOverview', () => {
       },
       funnel: { received: 12, shortlisted: 4, interviewed: 2, accepted: 1, rejected: 3 },
       application_activity: Array.from({ length: 7 }, (_, index) => ({ date: `2026-07-${String(12 + index).padStart(2, '0')}`, count: index })),
-      recruitment_need: {
-        position_category_name: 'Kinh doanh phần mềm',
-        position_level_label: 'Nhân viên',
-        headcount: 3,
-        target_date: '2026-08-30',
-        is_continuous: false,
-      },
       recent_jobs: [],
       recent_applications: [],
     })
@@ -139,7 +132,6 @@ describe('EmployerDashboardOverview', () => {
     expect(screen.getByText('Công ty Acme')).toBeInTheDocument()
     expect(screen.getByText('48261937')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sao chép mã 48261937' })).toBeInTheDocument()
-    expect(screen.getByText('Kinh doanh phần mềm')).toBeInTheDocument()
     expect(screen.getByText('240')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Xác thực số điện thoại/ })).toHaveAttribute('target', '_blank')
     expect(screen.getByLabelText('Đăng tin tuyển dụng đầu tiên')).toHaveAttribute('href', '/tuyendung/app/tin-tuyen-dung/tao-moi')

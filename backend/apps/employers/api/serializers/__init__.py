@@ -54,7 +54,6 @@ from .notifications import (
     EmployerNotificationSerializer,
 )
 from .onboarding import EmployerDpaAcceptanceSerializer, RecruiterProfileSerializer
-from .recruitment_need import RecruitmentNeedSerializer
 from .registration import EmployerRegisterSerializer, EmployerRegistrationProfileSerializer
 from .verification import (
     CompanyDocumentSerializer,
@@ -108,7 +107,6 @@ __all__ = [
     'EmployerActivitySerializer',
     'EmployerNotificationSerializer',
     'EmployerNotificationPreferenceSerializer',
-    'RecruitmentNeedSerializer',
     'EmployerRegisterSerializer',
     'EmployerRegistrationProfileSerializer',
 ]

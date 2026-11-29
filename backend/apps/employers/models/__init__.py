@@ -34,7 +34,6 @@ from .notifications import (
 )
 from .otp import EmployerPhoneVerificationEvent, PhoneOtp
 from .readiness import DpaStatus
-from .recruitment_need import RecruitmentNeed
 from .verification import (
     EmployerVerificationCase,
     EmployerVerificationEvent,
@@ -83,5 +82,4 @@ __all__ = [
     'EmployerActivity',
     'EmployerNotification',
     'EmployerNotificationPreference',
-    'RecruitmentNeed',
 ]

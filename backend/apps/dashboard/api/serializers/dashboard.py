@@ -56,15 +56,6 @@ class ApplicationActivitySerializer(serializers.Serializer):
     count = serializers.IntegerField()
 
 
-class RecruitmentNeedSummarySerializer(serializers.Serializer):
-    position_category_name = serializers.CharField()
-    position_level = serializers.CharField()
-    position_level_label = serializers.CharField()
-    target_date = serializers.DateField(allow_null=True)
-    is_continuous = serializers.BooleanField()
-    headcount = serializers.IntegerField()
-
-
 class RecentJobSerializer(serializers.Serializer):
     public_id = serializers.CharField()
     title = serializers.CharField()
@@ -117,7 +108,6 @@ class EmployerDashboardSerializer(serializers.Serializer):
     summary = EmployerDashboardSummarySerializer()
     funnel = EmployerDashboardFunnelSerializer()
     application_activity = ApplicationActivitySerializer(many=True)
-    recruitment_need = RecruitmentNeedSummarySerializer(allow_null=True)
     flash_badge = FlashBadgeStateSerializer(allow_null=True)
     recent_jobs = RecentJobSerializer(many=True)
     recent_applications = RecentApplicationSerializer(many=True)

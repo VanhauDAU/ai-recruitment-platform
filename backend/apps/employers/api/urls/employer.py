@@ -44,8 +44,6 @@ from ..views import (
     MyCompanyView,
     PhoneChallengeView,
     RecruiterMeView,
-    RecruitmentNeedDetailView,
-    RecruitmentNeedListCreateView,
     SendPhoneOtpView,
     VerifyPhoneOtpView,
 )
@@ -83,16 +81,6 @@ urlpatterns = [
         'onboarding/registration/',
         CompleteEmployerRegistrationView.as_view(),
         name='employer-registration-complete',
-    ),
-    path(
-        'recruitment-needs/',
-        RecruitmentNeedListCreateView.as_view(),
-        name='employer-recruitment-needs',
-    ),
-    path(
-        'recruitment-needs/<str:public_id>/',
-        RecruitmentNeedDetailView.as_view(),
-        name='employer-recruitment-need-detail',
     ),
     path('me/', RecruiterMeView.as_view(), name='employer-me'),
     path('phone/send-otp/', SendPhoneOtpView.as_view(), name='employer-phone-send-otp'),

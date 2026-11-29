@@ -6,7 +6,6 @@ from apps.applications.models import Application
 from apps.campaigns.models import RecruitmentCampaign
 from apps.candidates.models import CandidateConsent
 from apps.cvs.models import UserCv
-from apps.employers.models import RecruitmentNeed
 from apps.jobs.models import Job
 
 
@@ -92,41 +91,6 @@ class AdminCandidateConsentSerializer(serializers.ModelSerializer):
             'decision_label',
             'policy_version',
             'decided_at',
-            'updated_at',
-        ]
-
-
-class AdminRecruitmentNeedSerializer(serializers.ModelSerializer):
-    position_category_name = serializers.CharField(
-        source='position_category.name',
-        read_only=True,
-    )
-    position_level_label = serializers.CharField(
-        source='get_position_level_display',
-        read_only=True,
-    )
-    budget_source_label = serializers.CharField(
-        source='get_budget_source_display',
-        read_only=True,
-    )
-
-    class Meta:
-        model = RecruitmentNeed
-        fields = [
-            'public_id',
-            'position_category_name',
-            'position_level',
-            'position_level_label',
-            'target_date',
-            'is_continuous',
-            'headcount',
-            'budget_min',
-            'budget_max',
-            'budget_source',
-            'budget_source_label',
-            'consultation_topics',
-            'is_active',
-            'completed_at',
             'updated_at',
         ]
 

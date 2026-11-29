@@ -12,7 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from apps.jobs.models import Benefit, Job, JobCategory, JobLocation
+from apps.jobs.models import Benefit, Job, JobLocation
 from apps.jobs.tests.factories import open_visibility_window
 from apps.locations.models import Location
 
@@ -28,7 +28,6 @@ from ..models import (
     EmployerVerificationCase,
     Industry,
     RecruiterProfile,
-    RecruitmentNeed,
 )
 from ..services import (
     follow_company,
@@ -45,13 +44,10 @@ from .factories import (
     publish_job,
 )
 
-# Authentication is bypassed with force_authenticate: one recruiter lookup plus
-# one recruitment-need SELECT. The count must remain flat as rows are added.
 # +1 cho mỗi request vào API cổng ứng viên/NTD/công khai: middleware bảo trì đọc
 # `maintenance_mode` (ADR-0026). Trong TestCase mọi request nằm trong transaction nên
 # selector đọc thẳng DB; ở production đọc từ cache.
 MAINTENANCE_CHECK_QUERIES = 1
-RECRUITMENT_NEED_READ_BUDGET = 2 + MAINTENANCE_CHECK_QUERIES
 COMPANY_UPDATE_REQUEST_LIST_BUDGET = 4 + MAINTENANCE_CHECK_QUERIES
 ADMIN_COMPANY_UPDATE_REQUEST_LIST_BUDGET = 8
 # Rows proposing benefits/offices add, once per page: benefit and province
@@ -444,43 +440,6 @@ class AdminCompanyReportQueryBudgetTests(FlatQueryCountMixin, APITestCase):
             {len(row['resolution_history']) for row in expanded.data['results']},
             {2},
         )
-
-
-class RecruitmentNeedQueryBudgetTests(APITestCase):
-    def setUp(self):
-        self.user = get_user_model().objects.create_user(
-            email='need-budget@example.com',
-            password='Password@123',
-            role='employer',
-            email_verified=True,
-        )
-        self.recruiter = RecruiterProfile.objects.create(
-            user=self.user,
-            registration_completed_at=timezone.now(),
-            **current_dpa_fields(),
-        )
-        category = JobCategory.objects.create(
-            name='Recruitment need budget',
-            category_type=JobCategory.CategoryType.SPECIALIZATION,
-        )
-        for index in range(5):
-            RecruitmentNeed.objects.create(
-                recruiter=self.recruiter,
-                position_category=category,
-                position_level=RecruitmentNeed.PositionLevel.EMPLOYEE,
-                target_date=timezone.localdate() + timedelta(days=30 + index),
-                headcount=index + 1,
-                budget_source=RecruitmentNeed.BudgetSource.COMPANY,
-                completed_at=timezone.now(),
-            )
-        self.client.force_authenticate(self.user)
-
-    def test_recruitment_need_list_query_count_stays_flat(self):
-        with self.assertNumQueries(RECRUITMENT_NEED_READ_BUDGET):
-            response = self.client.get(reverse('employer-recruitment-needs'))
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.data), 5)
 
 
 class CompanyUpdateRequestQueryBudgetTests(APITestCase):

@@ -8,6 +8,21 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-11-29
 
+#### Removed — Gỡ bỏ hoàn toàn tính năng Nhu cầu tuyển dụng của nhà tuyển dụng
+
+- **Backend**: xóa model `RecruitmentNeed` và `PositionLevel` trong `apps.employers`
+  (migration `employers.0014`), gỡ cột `RecruitmentCampaign.source_need`
+  (migration `campaigns.0010`), gỡ endpoints `/api/employer/recruitment-needs/`,
+  `/api/admin/accounts/{public_id}/recruitment-needs/`, trường `recruitment_need`
+  trên `/api/employer/dashboard/`, trường `section_counts.recruitment_needs`,
+  prefetch/snapshot/lock xác thực, legacy redirect `/account/settings/recruitment-demand`
+  và nội dung hướng dẫn/email liên quan.
+- **Frontend**: gỡ trang `/cai-dat/nhu-cau-tuyen-dung`, feature
+  `manage-employer-recruitment-needs`, mục menu Cài đặt, card "Nhu cầu ưu tiên"
+  trên Dashboard NTD, tab/thống kê tương ứng trong Chi tiết tài khoản Admin,
+  chỉ số trong modal Gỡ liên kết công ty, route thông báo và các khóa i18n không còn dùng
+  (tách `employer_account_gender_other` khỏi khóa dùng ké trước đây).
+
 #### Changed — Thiết kế lại giao diện quản lý yêu cầu dữ liệu cá nhân
 
 - Trang `/quan-tri/yeu-cau-du-lieu-ca-nhan` chuyển sang chuẩn danh sách quản trị dùng chung:

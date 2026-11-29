@@ -24,7 +24,6 @@ export const EmployerPasswordLoginPage = lazy(() => import('@/pages/employer/acc
 export const EmployerCompanySettingsPage = lazy(() => import('@/pages/employer/account/CompanySettings'))
 export const EmployerBusinessLicensePage = lazy(() => import('@/pages/employer/account/BusinessLicense'))
 export const EmployerPersonalDataProtectionPage = lazy(() => import('@/pages/employer/account/PersonalDataProtection'))
-export const EmployerRecruitmentDemandPage = lazy(() => import('@/pages/employer/account/RecruitmentDemand'))
 export const EmployerGeneralSettingsPage = lazy(() => import('@/pages/employer/account/GeneralSetting'))
 export const EmployerIntegrationsPage = lazy(() => import('@/pages/employer/account/Integrations'))
 export const EmployerCampaignListPage = lazy(() => import('@/pages/employer/campaigns/CampaignList'))

@@ -458,9 +458,6 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await page.route('http://localhost:8000/api/employer/industries/all/', async (route) => {
     await route.fulfill({ contentType: 'application/json', body: '[]' })
   })
-  await page.route('http://localhost:8000/api/employer/recruitment-needs/', async (route) => {
-    await route.fulfill({ contentType: 'application/json', body: '[]' })
-  })
 
   await page.goto('/tuyendung/app/xac-thuc-tai-khoan')
 
@@ -543,10 +540,6 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await expect(page.getByRole('button', { name: 'Lưu' })).toBeEnabled()
   await page.getByRole('checkbox', { name: /Xác nhận đồng ý với các điều khoản/i }).check()
   await expect(page.getByRole('button', { name: 'Xác nhận' })).toBeEnabled()
-  await expectNoHorizontalOverflow(page)
-
-  await page.goto('/tuyendung/app/cai-dat/nhu-cau-tuyen-dung')
-  await expect(page.getByRole('button', { name: 'Thêm nhu cầu' })).toBeVisible()
   await expectNoHorizontalOverflow(page)
 
   await page.goto('/tuyendung/app/cai-dat/chung')

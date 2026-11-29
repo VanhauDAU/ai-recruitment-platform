@@ -145,9 +145,6 @@ from .profiles import (
     recruiter_job_publication_state,
     recruiter_readiness_state,
 )
-from .recruitment_needs import (
-    create_recruitment_need,
-)
 from .tax_lookup import (
     lookup_company_tax,
     queue_company_tax_lookup,
@@ -323,6 +320,5 @@ __all__ = [
     'mark_all_employer_notifications_read',
     'mark_employer_notification_read',
     'update_employer_notification_preference',
-    'create_recruitment_need',
     'record_verification_document_access',
 ]

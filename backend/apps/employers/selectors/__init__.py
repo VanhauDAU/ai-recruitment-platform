@@ -107,10 +107,6 @@ from .readiness import (
     employer_readiness_queryset,
     evaluate_employer_readiness,
 )
-from .recruitment_needs import (
-    recruiter_recruitment_need,
-    recruiter_recruitment_needs,
-)
 
 __all__ = [
     'active_industries',
@@ -193,6 +189,4 @@ __all__ = [
     'requester_editable_company_update_request',
     'admin_domain_claim_summary',
     'employer_notification_preference',
-    'recruiter_recruitment_need',
-    'recruiter_recruitment_needs',
 ]

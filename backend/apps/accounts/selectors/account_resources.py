@@ -24,15 +24,6 @@ def account_consents_queryset(user):
         return user.applications.none()
 
 
-def account_recruitment_needs_queryset(user):
-    try:
-        return user.recruiter_profile.recruitment_needs.select_related(
-            'position_category'
-        ).order_by('-updated_at', '-id')
-    except ObjectDoesNotExist:
-        return user.posted_jobs.none()
-
-
 def account_jobs_queryset(user):
     return user.posted_jobs.select_related('company', 'campaign').order_by('-updated_at', '-id')
 

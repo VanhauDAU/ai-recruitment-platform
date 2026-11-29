@@ -6,7 +6,6 @@
   "employer_workspace_title_reset_password": "Reset password",
   "employer_workspace_title_verify_email": "Verify email",
   "employer_workspace_title_complete_profile": "Complete your recruiter profile",
-  "employer_workspace_title_recruitment_demand": "Hiring needs",
   "employer_workspace_title_account_verification": "Account verification",
   "employer_workspace_title_phone_verify": "Verify phone number",
   "employer_workspace_title_account_info": "Account information",
@@ -130,31 +129,6 @@
   "employer_workspace_dash_complete_verification": "Complete verification",
   "employer_workspace_dash_employer_verified_detail": "Your employer profile has been approved",
   "employer_workspace_dash_complete_verification_detail": "Unlock more workspace features",
-  "employer_workspace_dash_plan_eyebrow": "Hiring plan",
-  "employer_workspace_dash_plan_title": "Priority need",
-  "employer_workspace_dash_update_need": "Update hiring needs",
-  "employer_workspace_dash_need_headcount": "Headcount",
-  "employer_workspace_dash_need_headcount_value": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} person",
-        "countPlural=other": "{count} people"
-      }
-    }
-  ],
-  "employer_workspace_dash_need_deadline": "Target date",
-  "employer_workspace_dash_need_continuous": "Ongoing",
-  "employer_workspace_dash_need_not_set": "Not set",
-  "employer_workspace_dash_need_level": "Level",
-  "employer_workspace_dash_need_empty": "No priority hiring need yet.",
-  "employer_workspace_dash_need_add": "Add hiring need",
   "employer_workspace_dash_company_fallback": "Your company",
   "employer_workspace_dash_company_profile": "Company profile",
   "employer_workspace_dash_company_size": "{size} employees",

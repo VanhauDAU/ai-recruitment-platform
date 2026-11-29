@@ -90,7 +90,6 @@ export const EMPLOYER_PASSWORD_SETTINGS_URL = employerAppPath('/cai-dat/mat-khau
 export const EMPLOYER_COMPANY_SETTINGS_URL = employerAppPath('/cai-dat/cong-ty')
 export const EMPLOYER_BUSINESS_LICENSE_URL = employerAppPath('/cai-dat/giay-phep-kinh-doanh')
 export const EMPLOYER_DATA_PROTECTION_URL = employerAppPath('/cai-dat/bao-ve-du-lieu-ca-nhan')
-export const EMPLOYER_RECRUITMENT_DEMAND_URL = employerAppPath('/cai-dat/nhu-cau-tuyen-dung')
 export const EMPLOYER_GENERAL_SETTINGS_URL = employerAppPath('/cai-dat/chung')
 export const EMPLOYER_INTEGRATIONS_URL = employerAppPath('/cai-dat/tich-hop')
 

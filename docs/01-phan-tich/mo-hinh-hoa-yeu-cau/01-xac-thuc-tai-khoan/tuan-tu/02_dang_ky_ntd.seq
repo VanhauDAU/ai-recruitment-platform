@@ -25,4 +25,4 @@ BE --> FE : 201 {user, recruiter, access} + cookie procv_refresh_employer
 FE --> K : Chuyển tới trang xác minh email của cổng NTD
 WK ->> K : Email chứa liên kết xác minh
 end
-note over K,BE : Sau khi xác minh email, NTD khai báo nhu cầu tuyển dụng rồi chuyển sang xác thực tài khoản (số điện thoại, giấy tờ, cam kết bảo vệ dữ liệu)
+note over K,BE : Sau khi xác minh email, NTD chuyển sang xác thực tài khoản (số điện thoại, giấy tờ, cam kết bảo vệ dữ liệu)

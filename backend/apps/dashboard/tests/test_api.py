@@ -1,5 +1,3 @@
-from datetime import timedelta
-
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
@@ -9,9 +7,9 @@ from apps.accounts.models import User
 from apps.applications.models import Application
 from apps.cvs.models import UserCv
 from apps.cvs.services import create_initial_document
-from apps.employers.models import Company, RecruiterProfile, RecruitmentNeed
+from apps.employers.models import Company, RecruiterProfile
 from apps.employers.tests.factories import make_employer_ready
-from apps.jobs.models import Job, JobCategory
+from apps.jobs.models import Job
 from apps.jobs.tests.factories import open_visibility_window
 
 
@@ -34,19 +32,6 @@ class EmployerDashboardApiTests(APITestCase):
             company=self.company,
             company_role=RecruiterProfile.CompanyRole.OWNER,
             registration_completed_at=timezone.now(),
-        )
-        category = JobCategory.objects.create(
-            name='Kinh doanh phần mềm',
-            category_type=JobCategory.CategoryType.SPECIALIZATION,
-        )
-        RecruitmentNeed.objects.create(
-            recruiter=self.recruiter,
-            position_category=category,
-            position_level=RecruitmentNeed.PositionLevel.EMPLOYEE,
-            target_date=timezone.localdate() + timedelta(days=30),
-            headcount=3,
-            budget_source=RecruitmentNeed.BudgetSource.COMPANY,
-            completed_at=timezone.now(),
         )
         Job.objects.create(
             posted_by=self.user,
@@ -85,10 +70,7 @@ class EmployerDashboardApiTests(APITestCase):
         self.assertNotIn('jobs_pending', response.data['summary'])
         self.assertEqual(response.data['summary']['job_views'], 130)
         self.assertEqual(response.data['summary']['applications_total'], 0)
-        self.assertEqual(
-            response.data['recruitment_need']['position_category_name'], 'Kinh doanh phần mềm'
-        )
-        self.assertEqual(response.data['recruitment_need']['headcount'], 3)
+        self.assertNotIn('recruitment_need', response.data)
         self.assertEqual(len(response.data['application_activity']), 7)
         self.assertEqual(len(response.data['recent_jobs']), 2)
 

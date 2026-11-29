@@ -14,7 +14,6 @@ from ..models import (
     CompanyTaxLookupEvidence,
     EmployerVerificationCase,
     EmployerVerificationEvent,
-    RecruitmentNeed,
 )
 
 
@@ -54,13 +53,8 @@ def admin_verification_cases_queryset(*, params=None, include_detail=False):
     )
     prefetches = [Prefetch('documents', queryset=documents)]
     if include_detail:
-        # Impact previews fingerprint the recruiter's needs in primary-key order.
         prefetches.extend(
             [
-                Prefetch(
-                    'recruiter__recruitment_needs',
-                    queryset=RecruitmentNeed.objects.order_by('pk'),
-                ),
                 Prefetch(
                     'events',
                     queryset=EmployerVerificationEvent.objects.select_related('actor'),

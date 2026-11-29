@@ -64,10 +64,6 @@ from .onboarding import (
     SendPhoneOtpView,
     VerifyPhoneOtpView,
 )
-from .recruitment_need import (
-    RecruitmentNeedDetailView,
-    RecruitmentNeedListCreateView,
-)
 
 __all__ = [
     'AcceptDpaView',
@@ -120,8 +116,6 @@ __all__ = [
     'EmployerNotificationUnreadCountView',
     'PhoneChallengeView',
     'RecruiterMeView',
-    'RecruitmentNeedListCreateView',
-    'RecruitmentNeedDetailView',
     'SendPhoneOtpView',
     'VerifyPhoneOtpView',
 ]
