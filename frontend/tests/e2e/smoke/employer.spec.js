@@ -1786,6 +1786,7 @@ test('employer applications: grouped CV workspace is clear across responsive lay
   await page.getByRole('dialog').getByRole('button', { name: 'Đóng', exact: true }).click()
   expect(decisions).toEqual(['shortlisted', 'undo'])
 
+
   if (viewportWidth >= 1280) {
     // The sidebar opens the "Quản lý CV" group on this page and badges unread CVs.
     await expect(page.getByRole('menuitem', { name: /CV ứng tuyển/ })).toBeVisible()
@@ -1807,6 +1808,28 @@ test('employer applications: grouped CV workspace is clear across responsive lay
   await expectNoHorizontalOverflow(page)
   await backToJobButton.click()
   await expect(page).toHaveURL('/tuyendung/app/tin-tuyen-dung/jb_987ecf21d547')
+
+  // Xóa hồ sơ đã đóng: chỉ hàng đã đóng chọn được, xác nhận rồi mới gửi (ADR-0034).
+  applications[1] = { ...applications[1], status: 'rejected', available_decisions: [] }
+  const deletions = []
+  await page.route('http://localhost:8000/api/employer/applications/delete/', async (route) => {
+    deletions.push(route.request().postDataJSON())
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ deleted: 1, skipped: 0 }) })
+  })
+  await page.goto('/tuyendung/app/ho-so-ung-tuyen?application=app_befb3400ade3')
+  await candidateList.getByRole('button', { name: 'Chọn', exact: true }).click()
+  await expect(candidateList.getByRole('button', { name: 'Chọn hồ sơ CV Frontend 2026 của Lê Văn Hậu' })).toBeDisabled()
+  await candidateList.getByRole('button', { name: 'Chọn hồ sơ CV Frontend bản đầu của Lê Văn Hậu' }).click()
+  if (process.env.SHOT_DIR) await page.waitForTimeout(600)
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/select-${viewportWidth}.png`, animations: 'disabled' })
+  await candidateList.getByRole('button', { name: /Xóa \(1\)/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('không khôi phục được')
+  expect(deletions).toEqual([])
+  await page.getByRole('dialog').getByRole('button', { name: 'Xóa vĩnh viễn' }).click()
+  await expect(page.getByText('Đã xóa 1 hồ sơ.')).toBeVisible()
+  expect(deletions).toEqual([{ public_ids: ['app_previous'] }])
+  await expect(candidateList.getByRole('button', { name: 'Chọn', exact: true })).toBeVisible()
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/delete-${viewportWidth}.png` })
 })
 
 test('employer campaigns: status tabs and one next action per row', { tag: '@responsive' }, async ({ page }) => {

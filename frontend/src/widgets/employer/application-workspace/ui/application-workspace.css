@@ -23,7 +23,7 @@
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   min-height: 56px; padding: 10px 16px; border-bottom: 1px solid #f1f5f9;
 }
-.aw-panel-title { margin: 0; font-size: 15px; font-weight: 700; color: #0f172a; }
+.aw-panel-title { margin: 0; white-space: nowrap; font-size: 15px; font-weight: 700; color: #0f172a; }
 .aw-panel-sub { margin: 2px 0 0; font-size: 12px; color: #64748b; }
 .aw-panel-meta { font-size: 12px; color: #64748b; white-space: nowrap; }
 .aw-count {
@@ -37,6 +37,18 @@
   padding: 12px; border-bottom: 1px solid #f1f5f9;
 }
 .aw-filters__wide { grid-column: 1 / -1; }
+
+/* Thanh xóa ở đáy danh sách, chỉ hiện khi đang chọn hồ sơ. */
+.aw-bulk {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px;
+  padding: 8px 12px; border-top: 1px solid #e2e8f0; background: #f8fafc;
+}
+.aw-bulk .ant-checkbox-wrapper { font-size: 12px; }
+.aw-bulk .aw-bulk__all { flex-basis: 100%; justify-content: flex-start; height: auto; padding: 0; font-size: 12px; }
+.aw-check { flex-shrink: 0; margin-top: 3px; font-size: 16px; color: var(--brand-primary); }
+.aw-row:disabled { cursor: not-allowed; opacity: .45; }
+.aw-group__items .aw-row[aria-pressed] { padding-left: 40px; }
+.aw-panel-head .aw-select-toggle { padding-inline: 6px; font-weight: 600; color: var(--brand-primary-hover); }
 
 /* Danh sách ứng viên: dòng phẳng, ngăn bằng đường kẻ mảnh. */
 .aw-list, .aw-group__items { margin: 0; padding: 0; list-style: none; }

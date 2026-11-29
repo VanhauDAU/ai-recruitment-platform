@@ -14,7 +14,7 @@ class AdminJobApplicationSerializer(serializers.ModelSerializer):
     status_label = serializers.CharField(source='get_status_display', read_only=True)
     source_label = serializers.CharField(source='get_source_display', read_only=True)
     submitted_cv_version_public_id = serializers.CharField(
-        source='submitted_cv_version.public_id', read_only=True
+        source='submitted_cv_version.public_id', default=None, read_only=True
     )
     preferred_locations = serializers.SerializerMethodField()
 

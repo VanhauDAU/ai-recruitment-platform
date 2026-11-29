@@ -11336,6 +11336,35 @@ paths:
                 items:
                   $ref: '#/components/schemas/PreviousSubmission'
           description: ''
+  /api/employer/applications/delete/:
+    post:
+      operationId: employer_applications_delete_create
+      description: Gửi `public_ids`, hoặc `all_closed` kèm các tham số lọc của danh
+        sách. Chỉ xóa hồ sơ đã đóng và ứng viên đã biết kết quả; số còn lại tính vào
+        `skipped`. Mỗi lần tối đa 200 hồ sơ. Không thể khôi phục.
+      summary: NTD xóa hẳn hồ sơ đã đóng; ứng viên vẫn giữ lịch sử ứng tuyển
+      tags:
+      - applications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationBulkDeleteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApplicationBulkDeleteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApplicationBulkDeleteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationBulkDeleteResult'
+          description: ''
   /api/employer/applications/export/:
     get:
       operationId: employer_applications_export_retrieve
@@ -24216,6 +24245,31 @@ components:
       required:
       - count
       - date
+    ApplicationBulkDeleteRequest:
+      type: object
+      description: Either the chosen applications, or every closed one under the list
+        filters.
+      properties:
+        public_ids:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 200
+        all_closed:
+          type: boolean
+          default: false
+    ApplicationBulkDeleteResult:
+      type: object
+      properties:
+        deleted:
+          type: integer
+        skipped:
+          type: integer
+      required:
+      - deleted
+      - skipped
     ApplicationDecisionResult:
       type: object
       properties:
@@ -25123,6 +25177,9 @@ components:
         submitted_cv_source:
           type: string
           readOnly: true
+        recruiter_deleted:
+          type: boolean
+          readOnly: true
         cover_letter:
           type: string
           readOnly: true
@@ -25223,6 +25280,7 @@ components:
       - preferred_location_ids
       - preferred_location_names
       - public_id
+      - recruiter_deleted
       - status
       - submitted_cv_source
       - submitted_cv_title

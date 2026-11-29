@@ -1,3 +1,4 @@
+from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.accounts.services import is_account_accessible
@@ -145,6 +146,25 @@ class ApplicationAssessmentSerializer(serializers.Serializer):
 
 class ApplicationStatusDecisionSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Application.DECISION_STATUSES)
+
+
+class ApplicationBulkDeleteSerializer(serializers.Serializer):
+    """Either the chosen applications, or every closed one under the list filters."""
+
+    public_ids = serializers.ListField(
+        child=serializers.CharField(max_length=50), required=False, max_length=200
+    )
+    all_closed = serializers.BooleanField(required=False, default=False)
+
+    def validate(self, attrs):
+        if bool(attrs.get('public_ids')) == attrs['all_closed']:
+            raise serializers.ValidationError(_('Hãy chọn hồ sơ, hoặc chọn xóa mọi hồ sơ đã đóng.'))
+        return attrs
+
+
+class ApplicationBulkDeleteResultSerializer(serializers.Serializer):
+    deleted = serializers.IntegerField()
+    skipped = serializers.IntegerField()
 
 
 class ApplicationDecisionResultSerializer(serializers.Serializer):

@@ -667,5 +667,6 @@
   "notification_sound_turn_off": "Mute notification sound",
   "notification_sound_turn_on": "Unmute notification sound",
   "notification_open": "View",
-  "ui_sheet_close": "Close"
+  "ui_sheet_close": "Close",
+  "application_candidate_recruiter_deleted": "The employer has deleted your application from their records."
 }

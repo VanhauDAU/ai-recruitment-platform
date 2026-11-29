@@ -129,7 +129,9 @@ def attach_job_candidate_previews(jobs, *, limit=4):
 
     remaining_jobs = set(job_ids)
     rows = (
-        Application.objects.filter(job_id__in=job_ids, is_current=True)
+        Application.objects.filter(
+            job_id__in=job_ids, is_current=True, recruiter_deleted_at__isnull=True
+        )
         .order_by('job_id', '-applied_at', '-id')
         .values(
             'job_id',
@@ -213,7 +215,7 @@ def employer_job_list_queryset(
 ):
     """Compact query for the employer management table."""
     candidate_count = (
-        Application.objects.filter(job_id=OuterRef('pk'))
+        Application.objects.filter(job_id=OuterRef('pk'), recruiter_deleted_at__isnull=True)
         .values('job_id')
         .annotate(total=Count('candidate_id', distinct=True))
         .values('total')[:1]
@@ -295,7 +297,7 @@ def employer_job_application_summary(job):
     """
     by_status = dict.fromkeys(Application.Status.values, 0)
     rows = (
-        Application.objects.filter(job=job, is_current=True)
+        Application.objects.filter(job=job, is_current=True, recruiter_deleted_at__isnull=True)
         .values('status')
         .annotate(total=Count('id'))
         .order_by()

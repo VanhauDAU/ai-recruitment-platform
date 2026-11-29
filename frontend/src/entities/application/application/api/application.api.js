@@ -77,6 +77,12 @@ export async function exportRecruiterApplications(params = {}) {
   }
 }
 
+/** Permanently delete closed applications; returns `{ deleted, skipped }`. */
+export async function deleteRecruiterApplications(payload, params) {
+  const { data } = await api.post('/employer/applications/delete/', payload, { params })
+  return data
+}
+
 /** Private note/rating only; status changes go through `decideApplicationStatus`. */
 export async function updateApplicationAssessment(publicId, payload) {
   const { data } = await api.patch(`/employer/applications/${publicId}/`, payload)
