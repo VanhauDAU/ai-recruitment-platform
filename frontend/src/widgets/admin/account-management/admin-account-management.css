@@ -215,20 +215,60 @@
   grid-template-columns: minmax(220px, 1.6fr) repeat(2, minmax(150px, 1fr));
 }
 
-.verification-queue-filters {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: minmax(260px, 1.5fr) repeat(4, minmax(165px, 1fr));
+/* Verification queue table on @/shared/ui/workspace-list/workspace-table.css. */
+.vq-tiles .wt-tiles {
+  grid-auto-columns: minmax(156px, 1fr);
 }
 
-.verification-queue-filters > :first-child {
-  grid-column: span 2;
+@container (min-width: 720px) {
+  .vq-tiles .wt-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-.verification-queue-filters .ant-select,
-.verification-queue-filters .ant-picker {
-  width: 100%;
+@container (min-width: 980px) {
+  .vq-tiles .wt-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+.vq-table {
+  --wt-cols: minmax(245px, 1.35fr) minmax(195px, 1.05fr) 165px 175px 165px 136px;
+}
+
+.vq-table .ws-sort__icon { opacity: 0.45; }
+
+.vq-table .ws-sort:hover .ws-sort__icon,
+.vq-table .ws-sort[aria-pressed='true'] .ws-sort__icon { opacity: 1; }
+
+.vq-table.wt-table--compact .wt-toolbar,
+.vq-table.wt-table--compact .wt-toolbar__quick,
+.vq-table.wt-table--compact .ws-quick__chips,
+.vq-table.wt-table--compact .wt-filters {
+  flex-wrap: wrap;
+}
+
+.vq-table.wt-table--compact .ws-quick__chips { overflow: visible; }
+
+@container (min-width: 880px) {
+  .vq-table.wt-table--compact .wt-filters {
+    display: flex;
+    width: auto;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+
+  .vq-table.wt-table--compact .wt-filters > * { width: 152px; }
+  .vq-table.wt-table--compact .wt-filters > .wt-filters__search { width: 240px; order: 9; }
+  .vq-table.wt-table--compact .wt-filters > .wt-filters__extra { width: auto; order: 10; }
+}
+
+.vq-table .wt-filters__extra {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.vq-table .wt-filters__extra .admin-data-actions { flex-wrap: nowrap; }
+.vq-advanced-btn { height: 40px; font-size: 13px; }
 
 .company-update-queue-filters {
   max-width: 560px;
@@ -236,15 +276,12 @@
 
 @media (max-width: 1280px) {
   .account-list-toolbar__filters { grid-template-columns: repeat(3, minmax(170px, 1fr)); }
-  .verification-queue-filters { grid-template-columns: repeat(3, minmax(180px, 1fr)); }
 }
 
 @media (max-width: 768px) {
   .account-list-toolbar { align-items: stretch; flex-direction: column; }
   .account-filter-grid,
-  .account-list-toolbar__filters,
-  .verification-queue-filters { grid-template-columns: 1fr; width: 100%; }
-  .verification-queue-filters > :first-child { grid-column: auto; }
+  .account-list-toolbar__filters { grid-template-columns: 1fr; width: 100%; }
   .account-list-toolbar > .ant-btn { min-height: 44px; width: 100%; }
   .account-filter-popover__footer { flex-wrap: wrap; }
   .account-filter-popover__footer > div { flex: 1 1 100%; }

@@ -392,7 +392,7 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
           Chờ xác thực NTD
         </QueueTabLabel>
       ),
-      children: queuePanel(<VerificationQueuePanel />),
+      children: <VerificationQueuePanel />,
     }] : []),
     ...(recruiterScope ? [{
       key: 'domain-verification',
