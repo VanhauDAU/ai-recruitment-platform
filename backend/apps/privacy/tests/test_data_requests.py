@@ -10,8 +10,12 @@ from apps.accounts.services import issue_tokens
 from apps.accounts.tests.factories import make_admin
 from apps.candidates.models import CandidateProfile
 from apps.cv_templates.tests.factories import make_published_template
-from apps.cvs.models import UserCv
-from apps.cvs.services import create_user_cv
+from apps.cvs.models import CvExport, CvVersion, UserCv
+from apps.cvs.services import (
+    create_application_snapshot,
+    create_user_cv,
+    request_application_snapshot_export,
+)
 from apps.employers.models import RecruiterProfile
 from apps.employers.tests.factories import make_company, make_recruiter
 
@@ -108,6 +112,21 @@ class DataRequestTests(APITestCase):
         # Đã ẩn danh hóa: tài khoản không gọi được API nữa.
         self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {candidate_access}')
         self.assertIn(self.client.get(LIST_URL).status_code, {401, 403})
+
+    def test_erasure_removes_snapshot_no_application_holds_with_its_export(self):
+        # A recruiter's PDF export has no ``cv``, only the snapshot version; it
+        # must not block the deletion once no application points at the snapshot.
+        orphan = create_application_snapshot(self.cv, self.candidate)
+        export, _reused = request_application_snapshot_export(version=orphan, actor=self.admin)
+        self._submit(self.candidate, 'erasure')
+        erasure = DataSubjectRequest.objects.get(kind='erasure')
+
+        _auth(self.client, self.admin)
+        response = self.client.post(_admin_url(erasure, 'complete'))
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertFalse(CvVersion.objects.filter(pk=orphan.pk).exists())
+        self.assertFalse(CvExport.objects.filter(pk=export.pk).exists())
 
     def test_reject_requires_note_and_keeps_account(self):
         self._submit(self.candidate, 'erasure')
