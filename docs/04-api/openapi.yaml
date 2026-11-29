@@ -6758,6 +6758,20 @@ paths:
       summary: Hàng chờ yêu cầu của chủ thể dữ liệu
       parameters:
       - in: query
+        name: created_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: created_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: export_active
+        schema:
+          type: string
+      - in: query
         name: kind
         schema:
           enum:
@@ -6768,18 +6782,77 @@ paths:
         description: |-
           * `erasure` - Xóa tài khoản
           * `export` - Xuất dữ liệu
-      - name: page
-        required: false
-        in: query
-        description: A page number within the paginated result set.
+      - in: query
+        name: ordering
+        schema:
+          enum:
+          - created_at
+          - -created_at
+          - handled_at
+          - -handled_at
+          - kind
+          - -kind
+          - status
+          - -status
+          - account_email
+          - -account_email
+          - account_role
+          - -account_role
+          - ''
+          type: string
+        description: |-
+          * `created_at` - created_at
+          * `-created_at` - -created_at
+          * `handled_at` - handled_at
+          * `-handled_at` - -handled_at
+          * `kind` - kind
+          * `-kind` - -kind
+          * `status` - status
+          * `-status` - -status
+          * `account_email` - account_email
+          * `-account_email` - -account_email
+          * `account_role` - account_role
+          * `-account_role` - -account_role
+      - in: query
+        name: page
         schema:
           type: integer
+          minimum: 1
       - name: page_size
         required: false
         in: query
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 200
+      - in: query
+        name: role
+        schema:
+          enum:
+          - candidate
+          - employer
+          - ''
+          type: string
+        description: |-
+          * `candidate` - Candidate
+          * `employer` - Employer
+      - in: query
+        name: sla
+        schema:
+          enum:
+          - overdue
+          - due_soon
+          - within_sla
+          - ''
+          type: string
+        description: |-
+          * `overdue` - Overdue
+          * `due_soon` - Due soon
+          * `within_sla` - Within SLA
       - in: query
         name: status
         schema:
@@ -6805,6 +6878,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedAdminDataRequestList'
+          description: ''
+  /api/admin/privacy/requests/{public_id}/:
+    get:
+      operationId: admin_privacy_requests_retrieve
+      summary: Chi tiết yêu cầu của chủ thể dữ liệu
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDataRequestDetail'
           description: ''
   /api/admin/privacy/requests/{public_id}/complete/:
     post:
@@ -6869,6 +6963,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminDataRequest'
+          description: ''
+  /api/admin/privacy/requests/summary/:
+    get:
+      operationId: admin_privacy_requests_summary_retrieve
+      summary: Thống kê hàng chờ yêu cầu dữ liệu cá nhân
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDataRequestSummary'
           description: ''
   /api/admin/site/announcements/:
     get:
@@ -20403,6 +20512,16 @@ components:
           nullable: true
         export_available_until:
           type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        sla_deadline_at:
+          type: string
+          format: date-time
           nullable: true
           readOnly: true
         account:
@@ -20414,25 +20533,312 @@ components:
           format: email
           readOnly: true
           nullable: true
+        handled_by_name:
+          type: string
+          readOnly: true
+          nullable: true
+        handled_by_public_id:
+          type: string
+          readOnly: true
+          nullable: true
       required:
       - account
       - created_at
       - export_available_until
       - handled_at
       - handled_by_email
+      - handled_by_name
+      - handled_by_public_id
       - kind
       - kind_label
       - note
       - public_id
       - resolution_note
+      - sla_deadline_at
       - status
       - status_label
+      - updated_at
+    AdminDataRequestAccountDetail:
+      type: object
+      properties:
+        public_id:
+          type: string
+        email:
+          type: string
+          format: email
+        full_name:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        email_verified:
+          type: boolean
+        is_deleted:
+          type: boolean
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+        date_joined:
+          type: string
+          format: date-time
+        last_login:
+          type: string
+          format: date-time
+          nullable: true
+        preferred_language:
+          type: string
+        active_session_count:
+          type: integer
+        oauth_providers:
+          type: array
+          items:
+            type: string
+      required:
+      - active_session_count
+      - date_joined
+      - deleted_at
+      - email
+      - email_verified
+      - full_name
+      - is_deleted
+      - last_login
+      - oauth_providers
+      - phone
+      - preferred_language
+      - public_id
+      - role
+      - status
+    AdminDataRequestAuditEvent:
+      type: object
+      properties:
+        public_id:
+          type: string
+        action:
+          type: string
+        actor_email:
+          type: string
+          readOnly: true
+        actor_name:
+          type: string
+          readOnly: true
+        actor_public_id:
+          type: string
+          nullable: true
+        payload: {}
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - actor_email
+      - actor_name
+      - created_at
+      - payload
+      - public_id
     AdminDataRequestDecisionRequest:
       type: object
       properties:
         note:
           type: string
           maxLength: 1000
+    AdminDataRequestDetail:
+      type: object
+      properties:
+        public_id:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/DataSubjectRequestKindEnum'
+          readOnly: true
+        kind_label:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DataSubjectRequestStatusEnum'
+          readOnly: true
+          default: pending
+        status_label:
+          type: string
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        resolution_note:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        handled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        export_available_until:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        sla_deadline_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        account:
+          allOf:
+          - $ref: '#/components/schemas/DataRequestAccount'
+          readOnly: true
+        handled_by_email:
+          type: string
+          format: email
+          readOnly: true
+          nullable: true
+        handled_by_name:
+          type: string
+          readOnly: true
+          nullable: true
+        handled_by_public_id:
+          type: string
+          readOnly: true
+          nullable: true
+        account_detail:
+          allOf:
+          - $ref: '#/components/schemas/AdminDataRequestAccountDetail'
+          readOnly: true
+        footprint:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        blockers:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        other_requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDataRequestOtherItem'
+          readOnly: true
+        audit_events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDataRequestAuditEvent'
+          readOnly: true
+      required:
+      - account
+      - account_detail
+      - audit_events
+      - blockers
+      - created_at
+      - export_available_until
+      - footprint
+      - handled_at
+      - handled_by_email
+      - handled_by_name
+      - handled_by_public_id
+      - kind
+      - kind_label
+      - note
+      - other_requests
+      - public_id
+      - resolution_note
+      - sla_deadline_at
+      - status
+      - status_label
+      - updated_at
+    AdminDataRequestOtherItem:
+      type: object
+      properties:
+        public_id:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/DataSubjectRequestKindEnum'
+          readOnly: true
+        kind_label:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DataSubjectRequestStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        handled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - handled_at
+      - kind
+      - kind_label
+      - public_id
+      - status
+      - status_label
+    AdminDataRequestSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+        pending:
+          type: integer
+        overdue:
+          type: integer
+        due_soon:
+          type: integer
+        completed:
+          type: integer
+        rejected:
+          type: integer
+        cancelled:
+          type: integer
+        pending_erasure:
+          type: integer
+        pending_export:
+          type: integer
+        export_active:
+          type: integer
+        oldest_pending_at:
+          type: string
+          format: date-time
+          nullable: true
+        sla_hours:
+          type: integer
+        due_soon_hours:
+          type: integer
+      required:
+      - cancelled
+      - completed
+      - due_soon
+      - due_soon_hours
+      - export_active
+      - oldest_pending_at
+      - overdue
+      - pending
+      - pending_erasure
+      - pending_export
+      - rejected
+      - sla_hours
+      - total
     AdminIndustry:
       type: object
       properties:
@@ -28915,6 +29321,7 @@ components:
           nullable: true
         export_available_until:
           type: string
+          format: date-time
           nullable: true
           readOnly: true
       required:
@@ -28938,16 +29345,39 @@ components:
           format: email
         full_name:
           type: string
+        phone:
+          type: string
         role:
           type: string
+        status:
+          type: string
+        email_verified:
+          type: boolean
         is_deleted:
           type: boolean
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+        date_joined:
+          type: string
+          format: date-time
+        last_login:
+          type: string
+          format: date-time
+          nullable: true
       required:
+      - date_joined
+      - deleted_at
       - email
+      - email_verified
       - full_name
       - is_deleted
+      - last_login
+      - phone
       - public_id
       - role
+      - status
     DataRequestCreateRequest:
       type: object
       properties:

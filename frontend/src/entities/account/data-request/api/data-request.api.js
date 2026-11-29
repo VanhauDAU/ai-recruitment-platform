@@ -4,8 +4,11 @@ import api from '@/shared/api/client'
 // quản trị viên xử lý ở /admin.
 export const dataRequestKeys = {
   mine: ['privacy-requests', 'mine'],
-  adminLists: ['privacy-requests', 'admin'],
-  adminList: (params) => ['privacy-requests', 'admin', params],
+  adminLists: ['privacy-requests', 'admin', 'list'],
+  adminList: (params) => ['privacy-requests', 'admin', 'list', params],
+  adminSummary: ['privacy-requests', 'admin', 'summary'],
+  adminDetails: ['privacy-requests', 'admin', 'detail'],
+  adminDetail: (publicId) => ['privacy-requests', 'admin', 'detail', publicId],
 }
 
 export async function listMyDataRequests() {
@@ -32,6 +35,16 @@ export async function fetchDataExport(publicId) {
 
 export async function getAdminDataRequests(params = {}, config = {}) {
   const { data } = await api.get('/admin/privacy/requests/', { ...config, params })
+  return data
+}
+
+export async function getAdminDataRequestSummary(config = {}) {
+  const { data } = await api.get('/admin/privacy/requests/summary/', config)
+  return data
+}
+
+export async function getAdminDataRequestDetail(publicId, config = {}) {
+  const { data } = await api.get(`/admin/privacy/requests/${publicId}/`, config)
   return data
 }
 

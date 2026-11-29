@@ -206,3 +206,148 @@ class EmployerDataRequestTests(APITestCase):
         )
         self.assertEqual(payload['account']['role'], 'employer')
         self.assertIn('verified_phone', payload['employer']['profile'])
+
+
+class AdminDataRequestManagementTests(APITestCase):
+    def setUp(self):
+        self.admin = make_admin()
+        self.candidate = User.objects.create_user(
+            'cand-dsr@example.com',
+            'Password@123',
+            role=User.Role.CANDIDATE,
+            full_name='Trần Minh Khôi',
+            phone='0909888777',
+            email_verified=True,
+        )
+        CandidateProfile.objects.update_or_create(
+            user=self.candidate, defaults={'address': 'TP. Hồ Chí Minh'}
+        )
+        template, _version = make_published_template('Mẫu DSR Admin')
+        create_user_cv(actor=self.candidate, title='CV Minh Khôi', template=template)
+
+        self.employer, self.employer_profile = make_recruiter('emp-dsr@example.com')
+        self.company = make_company(self.employer, name='Công ty Privacy Test')
+        self.employer_profile.company = self.company
+        self.employer_profile.company_role = RecruiterProfile.CompanyRole.OWNER
+        self.employer_profile.save()
+
+    def test_summary_and_filters_and_server_ordering(self):
+        now = timezone.now()
+        overdue_req = DataSubjectRequest.objects.create(
+            user=self.candidate,
+            kind=DataSubjectRequest.Kind.ERASURE,
+            note='Xóa tài khoản cũ',
+        )
+        DataSubjectRequest.objects.filter(pk=overdue_req.pk).update(
+            created_at=now - timedelta(hours=80)
+        )
+        due_soon_req = DataSubjectRequest.objects.create(
+            user=self.candidate,
+            kind=DataSubjectRequest.Kind.EXPORT,
+            note='Xuất hồ sơ',
+        )
+        DataSubjectRequest.objects.filter(pk=due_soon_req.pk).update(
+            created_at=now - timedelta(hours=55)
+        )
+        completed_export = DataSubjectRequest.objects.create(
+            user=self.employer,
+            kind=DataSubjectRequest.Kind.EXPORT,
+            status=DataSubjectRequest.Status.COMPLETED,
+            handled_by=self.admin,
+            handled_at=now - timedelta(days=1),
+        )
+        rejected_req = DataSubjectRequest.objects.create(
+            user=self.employer,
+            kind=DataSubjectRequest.Kind.ERASURE,
+            status=DataSubjectRequest.Status.REJECTED,
+            handled_by=self.admin,
+            handled_at=now - timedelta(days=2),
+            resolution_note='Đang xử lý tranh chấp',
+        )
+
+        _auth(self.client, self.admin)
+        summary = self.client.get(reverse('admin-privacy-request-summary'))
+        self.assertEqual(summary.status_code, 200)
+        self.assertEqual(summary.data['total'], 4)
+        self.assertEqual(summary.data['pending'], 2)
+        self.assertEqual(summary.data['overdue'], 1)
+        self.assertEqual(summary.data['due_soon'], 1)
+        self.assertEqual(summary.data['completed'], 1)
+        self.assertEqual(summary.data['rejected'], 1)
+        self.assertEqual(summary.data['export_active'], 1)
+        self.assertEqual(summary.data['sla_hours'], 72)
+
+        list_url = reverse('admin-privacy-request-list')
+        # SLA overdue filter
+        res_overdue = self.client.get(list_url, {'sla': 'overdue'})
+        self.assertEqual(
+            [item['public_id'] for item in res_overdue.data['results']],
+            [overdue_req.public_id],
+        )
+        # Search by Vietnamese name without accent and by email
+        res_q = self.client.get(list_url, {'q': 'Minh Khoi'})
+        self.assertEqual(res_q.data['count'], 2)
+        # Filter by role & export_active
+        res_active_export = self.client.get(list_url, {'role': 'employer', 'export_active': 'true'})
+        self.assertEqual(
+            [item['public_id'] for item in res_active_export.data['results']],
+            [completed_export.public_id],
+        )
+        # Server ordering asc/desc
+        res_asc = self.client.get(list_url, {'ordering': 'account_email'})
+        self.assertEqual(res_asc.data['results'][0]['account']['email'], 'cand-dsr@example.com')
+        res_desc = self.client.get(list_url, {'ordering': '-account_email'})
+        self.assertEqual(res_desc.data['results'][0]['account']['email'], 'emp-dsr@example.com')
+        self.assertEqual(rejected_req.status, DataSubjectRequest.Status.REJECTED)
+
+        # Invalid date range rejected
+        bad_range = self.client.get(
+            list_url, {'created_from': '2026-11-10', 'created_to': '2026-11-01'}
+        )
+        self.assertEqual(bad_range.status_code, 400)
+
+    def test_retrieve_returns_footprint_blockers_other_requests_and_audit(self):
+        export_req = DataSubjectRequest.objects.create(
+            user=self.candidate,
+            kind=DataSubjectRequest.Kind.EXPORT,
+        )
+        erasure_req = DataSubjectRequest.objects.create(
+            user=self.candidate,
+            kind=DataSubjectRequest.Kind.ERASURE,
+            note='Muốn rời nền tảng',
+        )
+        _auth(self.client, self.admin)
+        detail_url = reverse('admin-privacy-request-detail', args=[erasure_req.public_id])
+        detail = self.client.get(detail_url)
+        self.assertEqual(detail.status_code, 200)
+        self.assertEqual(detail.data['footprint']['cv_count'], 1)
+        self.assertTrue(detail.data['footprint']['has_profile'])
+        self.assertEqual(detail.data['blockers'], [])
+        self.assertEqual(
+            [item['public_id'] for item in detail.data['other_requests']],
+            [export_req.public_id],
+        )
+
+        # Complete and verify audit_events appears in retrieve
+        self.client.post(_admin_url(erasure_req, 'complete'), {'note': 'Đã kiểm tra'})
+        after = self.client.get(detail_url)
+        self.assertEqual(after.status_code, 200)
+        self.assertEqual(after.data['resolution_note'], 'Đã kiểm tra')
+        self.assertEqual(after.data['audit_events'][0]['action'], 'privacy_request_completed')
+
+        # Employer owner with other members shows blocker in detail
+        member, member_profile = make_recruiter('member-dsr@example.com')
+        member_profile.company = self.company
+        member_profile.company_role = RecruiterProfile.CompanyRole.MEMBER
+        member_profile.save()
+        emp_erasure = DataSubjectRequest.objects.create(
+            user=self.employer,
+            kind=DataSubjectRequest.Kind.ERASURE,
+        )
+        emp_detail = self.client.get(
+            reverse('admin-privacy-request-detail', args=[emp_erasure.public_id])
+        )
+        self.assertEqual(emp_detail.status_code, 200)
+        self.assertTrue(emp_detail.data['footprint']['company_owner_transfer_required'])
+        self.assertEqual(len(emp_detail.data['blockers']), 1)
+        self.assertEqual(member.role, User.Role.EMPLOYER)

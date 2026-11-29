@@ -3,6 +3,8 @@ export {
   completeAdminDataRequest,
   dataRequestKeys,
   fetchDataExport,
+  getAdminDataRequestDetail,
+  getAdminDataRequestSummary,
   getAdminDataRequests,
   listMyDataRequests,
   rejectAdminDataRequest,

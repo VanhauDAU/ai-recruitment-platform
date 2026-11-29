@@ -15,14 +15,18 @@ from rest_framework.views import APIView
 from apps.accounts.api.permissions import AdminPortalPermission, IsCandidate, IsEmployer
 from apps.privacy.api.serializers import (
     AdminDataRequestDecisionSerializer,
+    AdminDataRequestDetailSerializer,
     AdminDataRequestQuerySerializer,
     AdminDataRequestSerializer,
+    AdminDataRequestSummarySerializer,
     DataRequestCreateSerializer,
     DataRequestSerializer,
 )
 from apps.privacy.models import DataSubjectRequest
 from apps.privacy.selectors import (
+    admin_data_request_context,
     admin_data_requests_queryset,
+    admin_data_requests_summary,
     build_personal_data_export,
     own_data_requests,
 )
@@ -111,9 +115,18 @@ class OwnDataRequestExportView(APIView):
         summary='Hàng chờ yêu cầu của chủ thể dữ liệu',
         parameters=[AdminDataRequestQuerySerializer],
         tags=['privacy'],
-    )
+    ),
+    retrieve=extend_schema(
+        summary='Chi tiết yêu cầu của chủ thể dữ liệu',
+        responses={200: AdminDataRequestDetailSerializer},
+        tags=['privacy'],
+    ),
 )
-class AdminDataRequestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+class AdminDataRequestViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    viewsets.GenericViewSet,
+):
     permission_classes = [AdminPortalPermission]
     serializer_class = AdminDataRequestSerializer
     lookup_field = 'public_id'
@@ -123,9 +136,27 @@ class AdminDataRequestViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
             return admin_data_requests_queryset()
         query = AdminDataRequestQuerySerializer(data=self.request.query_params)
         query.is_valid(raise_exception=True)
-        return admin_data_requests_queryset(
-            status=query.validated_data.get('status'), kind=query.validated_data.get('kind')
-        )
+        return admin_data_requests_queryset(params=query.validated_data)
+
+    def get_serializer_class(self):
+        if self.action == 'retrieve':
+            return AdminDataRequestDetailSerializer
+        return super().get_serializer_class()
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if self.action == 'retrieve':
+            context['context_loader'] = admin_data_request_context
+        return context
+
+    @extend_schema(
+        summary='Thống kê hàng chờ yêu cầu dữ liệu cá nhân',
+        responses={200: AdminDataRequestSummarySerializer},
+        tags=['privacy'],
+    )
+    @action(detail=False, methods=['get'])
+    def summary(self, request):
+        return Response(AdminDataRequestSummarySerializer(admin_data_requests_summary()).data)
 
     def _decide(self, request, decide):
         serializer = AdminDataRequestDecisionSerializer(data=request.data)
