@@ -824,5 +824,22 @@
         "countPlural=other": "Could not send requests to {count} candidates."
       }
     }
-  ]
+  ],
+  "employer_workspace_app_choose": "Select",
+  "employer_workspace_app_choose_cv": "Select {name}'s application {cvTitle}",
+  "employer_workspace_app_delete_all": "Delete every closed application in this filter",
+  "employer_workspace_app_delete_all_title": "Delete every closed application in this filter?",
+  "employer_workspace_app_delete_chosen": "Delete ({count})",
+  "employer_workspace_app_delete_title_count": "Delete {count} selected applications?",
+  "employer_workspace_app_delete_one": "Delete application",
+  "employer_workspace_app_delete_one_title": "Delete {name}'s application?",
+  "employer_workspace_app_delete_description": "The submitted CV, cover letter, contact details, notes and reviews are permanently deleted and cannot be restored. The candidate keeps their application history.",
+  "employer_workspace_app_delete_confirm": "Delete permanently",
+  "employer_workspace_app_delete_cancel": "Cancel",
+  "employer_workspace_app_delete_done": "Deleted {count} applications.",
+  "employer_workspace_app_delete_none": "Nothing to delete yet. Only closed applications whose outcome the candidate has received can be deleted.",
+  "employer_workspace_app_delete_skipped": "{count} applications were kept because the candidate has not received the outcome yet.",
+  "employer_workspace_app_delete_error": "Could not delete the applications.",
+  "employer_workspace_app_choose_all": "Closed ({count})",
+  "employer_workspace_app_none_closed": "No closed applications"
 }

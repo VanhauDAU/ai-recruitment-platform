@@ -65,8 +65,13 @@ class Application(models.Model):
     submitted_cv_version = models.ForeignKey(
         'cvs.CvVersion',
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name='submitted_applications',
     )
+    # The recruiter permanently deleted this application: their copy of the CV and
+    # what they held about it are gone, the row remains as the candidate's history.
+    recruiter_deleted_at = models.DateTimeField(null=True, blank=True)
     submitted_cv_title = models.CharField(max_length=255, default='')
     submitted_cv_source = models.CharField(max_length=30, default='builder')
     cover_letter = models.TextField(blank=True)
@@ -131,6 +136,12 @@ class Application(models.Model):
                     ]
                 ),
                 name='chk_applications_status',
+            ),
+            # Only a deleted application has no submitted CV.
+            models.CheckConstraint(
+                condition=models.Q(submitted_cv_version__isnull=False)
+                | models.Q(recruiter_deleted_at__isnull=False),
+                name='chk_app_snapshot_unless_deleted',
             ),
             models.UniqueConstraint(
                 fields=['candidate', 'job'],

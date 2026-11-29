@@ -58,6 +58,7 @@ def lock_recruiter_application(application, *, changed_by):
         locked_application.job_id != job.pk
         or job.posted_by_id != changed_by.pk
         or not locked_application.is_current
+        or locked_application.recruiter_deleted_at
     ):
         raise Application.DoesNotExist
     return locked_application

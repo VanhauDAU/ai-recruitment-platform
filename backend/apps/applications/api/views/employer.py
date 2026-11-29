@@ -14,6 +14,7 @@ from apps.accounts.api.permissions import IsEmployer
 from apps.employers.services import ensure_recruiter_candidate_data_access
 from apps.matching.selectors import application_cv_profile, application_match_detail
 
+from ...models import Application
 from ...selectors import (
     employer_application_queryset,
     employer_applications_queryset,
@@ -23,12 +24,15 @@ from ...selectors import (
 from ...services import (
     InvalidApplicationStatusTransition,
     change_application_status,
+    delete_recruiter_applications,
     undo_latest_status_change,
     undoable_status_history,
     update_application_assessment,
 )
 from ..serializers.employer import (
     ApplicationAssessmentSerializer,
+    ApplicationBulkDeleteResultSerializer,
+    ApplicationBulkDeleteSerializer,
     ApplicationDecisionResultSerializer,
     ApplicationSerializer,
     ApplicationStatusDecisionSerializer,
@@ -106,6 +110,44 @@ class EmployerApplicationExportView(APIView):
                 ]
             )
         return response
+
+
+# One request deletes at most this many; the client repeats for the rest.
+BULK_DELETE_LIMIT = 200
+
+
+@extend_schema(
+    tags=['applications'],
+    summary='NTD xóa hẳn hồ sơ đã đóng; ứng viên vẫn giữ lịch sử ứng tuyển',
+    description=(
+        'Gửi `public_ids`, hoặc `all_closed` kèm các tham số lọc của danh sách. Chỉ xóa hồ sơ '
+        'đã đóng và ứng viên đã biết kết quả; số còn lại tính vào `skipped`. Mỗi lần tối đa '
+        f'{BULK_DELETE_LIMIT} hồ sơ. Không thể khôi phục.'
+    ),
+    request=ApplicationBulkDeleteSerializer,
+    responses={200: ApplicationBulkDeleteResultSerializer},
+)
+class EmployerApplicationBulkDeleteView(APIView):
+    permission_classes = [IsEmployer]
+
+    def post(self, request):
+        ensure_recruiter_candidate_data_access(request.user)
+        serializer = ApplicationBulkDeleteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        public_ids = serializer.validated_data.get('public_ids')
+        if serializer.validated_data['all_closed']:
+            params = request.query_params
+            queryset = employer_applications_queryset(
+                request.user,
+                params.get('job'),
+                status=params.get('status'),
+                campaign=params.get('campaign'),
+                q=params.get('q'),
+                scope=params.get('scope'),
+            ).filter(status__in=Application.TERMINAL_STATUSES)
+            public_ids = list(queryset.values_list('public_id', flat=True)[:BULK_DELETE_LIMIT])
+        deleted, skipped = delete_recruiter_applications(request.user, public_ids)
+        return Response({'deleted': deleted, 'skipped': skipped})
 
 
 def _recruiter_application(request, public_id):

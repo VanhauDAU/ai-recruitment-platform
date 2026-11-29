@@ -17,6 +17,7 @@ from ..views.cv_exports import (
 from ..views.employer import (
     EmployerApplicationAiMatchView,
     EmployerApplicationAssessmentView,
+    EmployerApplicationBulkDeleteView,
     EmployerApplicationCvProfileView,
     EmployerApplicationDecisionUndoView,
     EmployerApplicationDecisionView,
@@ -92,6 +93,11 @@ urlpatterns = [
         'applications/export/',
         EmployerApplicationExportView.as_view(),
         name='recruiter-application-export',
+    ),
+    path(
+        'applications/delete/',
+        EmployerApplicationBulkDeleteView.as_view(),
+        name='recruiter-application-bulk-delete',
     ),
     path(
         'applications/<str:public_id>/',

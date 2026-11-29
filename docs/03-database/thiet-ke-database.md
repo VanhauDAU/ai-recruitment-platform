@@ -228,7 +228,7 @@ và chủ chiến dịch active.
 
 | Bảng (model) | Mục đích và ràng buộc |
 | --- | --- |
-| `Application` | Một lần nộp của ứng viên vào tin. **Không** unique `(candidate, job)`: tối đa 3 lần nộp mỗi tin (`MAX_APPLICATIONS_PER_JOB`, kiểm ở service). `submitted_cv_version` (PROTECT, bắt buộc) trỏ `CvVersion` kind `application_snapshot`; `cv` chỉ là con trỏ thư viện, SET_NULL khi ứng viên xóa CV. Thông tin liên hệ, thư xin việc, `preferred_locations` M2M, consent AI/DLCN, `source` applied/recommended/invited, `campaign_channel` (FK `CampaignChannel`, SET_NULL: kênh chiến dịch đưa ứng viên tới) và `acquisition_channel` (bản chụp loại kênh, giữ nguyên khi kênh bị xóa), `status` submitted/viewed/shortlisted/interviewed/rejected/accepted (`chk_applications_status`; `considering` gộp vào `viewed` ở migration 0013) cùng các mốc thời gian và mốc tự từ chối. |
+| `Application` | Một lần nộp của ứng viên vào tin. **Không** unique `(candidate, job)`: tối đa 3 lần nộp mỗi tin (`MAX_APPLICATIONS_PER_JOB`, kiểm ở service). `submitted_cv_version` (PROTECT, chỉ rỗng khi `recruiter_deleted_at` có giá trị) trỏ `CvVersion` kind `application_snapshot`; `cv` chỉ là con trỏ thư viện, SET_NULL khi ứng viên xóa CV. Thông tin liên hệ, thư xin việc, `preferred_locations` M2M, consent AI/DLCN, `source` applied/recommended/invited, `campaign_channel` (FK `CampaignChannel`, SET_NULL: kênh chiến dịch đưa ứng viên tới) và `acquisition_channel` (bản chụp loại kênh, giữ nguyên khi kênh bị xóa), `status` submitted/viewed/shortlisted/interviewed/rejected/accepted (`chk_applications_status`; `considering` gộp vào `viewed` ở migration 0013) cùng các mốc thời gian và mốc tự từ chối. |
 | `TalentPoolEntry`, `TalentPoolInvitation` | Kho ứng viên tiềm năng theo NTD: unique (recruiter, candidate) khi đang mở, `source_application` (tin dùng để đối sánh), `note`, `tags` JSON ≤ 5, `expires_at` = +12 tháng, `removed_at` (NTD gỡ), `withdrawn_at` (ứng viên rút); lời mời unique (entry, job). `CandidateSearchInvitation` (`recruiter`, `candidate`, `job`, unique (candidate, job)) là lời mời ứng tuyển gửi từ Tìm CV, cho người chưa từng ứng tuyển vào tin của NTD. |
 | `CandidateBlock` | Danh sách đen theo NTD: (recruiter, candidate) unique khi chưa gỡ, `reason`, `note`, `expires_at` (NULL = tới khi gỡ), `lifted_at`. Hằng `MASS_APPLY_WINDOW_DAYS=14`, `MASS_APPLY_MIN_JOBS=5` cho cảnh báo nộp hàng loạt. |
 | `ApplicationReviewLink`, `ApplicationReview` | Link mời đánh giá (token chỉ lưu hash, `expires_at` ≤ 30 ngày, `revoked_at`, đếm lượt mở) và phiếu đánh giá 1-1 theo link (`recommendation`, `rating` 1–5, điểm mạnh, băn khoăn). |
@@ -368,7 +368,8 @@ Cần extension `vector` (pgvector); migration `matching.0001` tự bật.
 4. **Xác thực thuộc recruiter, không thuộc công ty**: `Company` luôn là hồ sơ
    tìm kiếm/liên kết được; chỉ `EmployerVerificationCase` mang trạng thái.
 5. **Hồ sơ đã nộp bất biến**: nhà tuyển dụng đọc `submitted_cv_version`; xóa CV
-   chỉ tách con trỏ `Application.cv`.
+   chỉ tách con trỏ `Application.cv`. NTD xóa hồ sơ đã đóng thì bản chụp bị hủy,
+   `recruiter_deleted_at` được ghi và dòng hồ sơ ở lại làm lịch sử ứng viên (ADR-0034).
 6. **Không còn dịch vụ thương mại** (ADR-0015): không có bảng gói dịch vụ,
    entitlement, đơn hàng, làm mới tin hay lead tư vấn; app `services` đã bị gỡ.
    `tier`/`is_hot`/`is_urgent` chỉ do admin gán; `has_flash_badge` do hệ thống tính

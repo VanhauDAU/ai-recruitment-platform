@@ -100,8 +100,17 @@ export default function useApplicationWorkspace() {
     setSearchParams(next, { replace: true })
   }
 
+  // Bộ lọc hiện tại (không gồm phân trang, sắp xếp) cho thao tác trên cả danh sách.
+  const { page: _page, page_size: _pageSize, ordering: _ordering, ...filterParams } = listParams
+
   return {
     groups,
+    applications,
+    filterParams,
+    clearSelection: () => updateParams((next) => {
+      next.delete('application')
+      next.delete('page')
+    }),
     applicationCount: listQuery.data?.count || 0,
     pageSize: PAGE_SIZE,
     listQuery,

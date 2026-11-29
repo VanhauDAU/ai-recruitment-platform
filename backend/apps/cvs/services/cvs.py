@@ -46,6 +46,34 @@ def _delete_storage_keys(keys):
 
 
 @transaction.atomic
+def purge_application_snapshots(version_ids):
+    """Destroy submitted CV copies no application holds any more, files included.
+
+    Access logs survive without the version: who opened a CV stays on record.
+    """
+    versions = CvVersion.objects.filter(
+        pk__in=[pk for pk in version_ids if pk],
+        version_kind=CvVersion.VersionKind.APPLICATION_SNAPSHOT,
+        submitted_applications__isnull=True,
+    )
+    ids = list(versions.values_list('pk', flat=True))
+    source_keys = [key for key in versions.values_list('source_file_key', flat=True) if key]
+    exports = CvExport.objects.filter(version_id__in=ids)
+    export_keys = list(exports.values_list('storage_key', flat=True))
+    CvAccessLog.objects.filter(version_id__in=ids).update(version=None)
+    CvSharedLink.objects.filter(version_id__in=ids).delete()
+    exports.delete()
+    CvVersion.objects.filter(pk__in=ids).delete()
+
+    def delete_files():
+        _delete_storage_keys(export_keys)
+        for key in source_keys:
+            private_media_storage().delete(key)
+
+    transaction.on_commit(delete_files)
+
+
+@transaction.atomic
 def permanently_delete_cv(*, cv, actor):
     """Permanently remove one owner CV and all library-only artifacts.
 
@@ -61,8 +89,10 @@ def permanently_delete_cv(*, cv, actor):
         raise ValueError('Only the CV owner can permanently delete it.')
 
     applications = Application.objects.filter(cv=locked_cv).select_related('submitted_cv_version')
-    snapshot_ids = list(applications.values_list('submitted_cv_version_id', flat=True))
-    if applications.exclude(
+    # Applications the recruiter deleted keep the library pointer but no snapshot.
+    held = applications.filter(submitted_cv_version__isnull=False)
+    snapshot_ids = list(held.values_list('submitted_cv_version_id', flat=True))
+    if held.exclude(
         submitted_cv_version__version_kind=CvVersion.VersionKind.APPLICATION_SNAPSHOT,
     ).exists():
         raise ValueError('Cannot delete a CV with an invalid application snapshot.')

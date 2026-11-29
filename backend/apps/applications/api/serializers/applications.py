@@ -222,8 +222,9 @@ class CandidateApplicationSerializer(serializers.ModelSerializer):
     job_stopped_at = serializers.DateTimeField(source='job.stopped_at', read_only=True)
     cv_public_id = serializers.SerializerMethodField()
     submitted_cv_version_public_id = serializers.CharField(
-        source='submitted_cv_version.public_id', read_only=True
+        source='submitted_cv_version.public_id', read_only=True, default=None
     )
+    recruiter_deleted = serializers.SerializerMethodField()
     preferred_location_ids = serializers.SerializerMethodField()
     preferred_location_names = serializers.SerializerMethodField()
     status = serializers.SerializerMethodField()
@@ -240,6 +241,9 @@ class CandidateApplicationSerializer(serializers.ModelSerializer):
         Application.Status.REJECTED: gettext_lazy('Chưa phù hợp'),
         Application.Status.WITHDRAWN: gettext_lazy('Bạn đã rút hồ sơ'),
     }
+
+    def get_recruiter_deleted(self, obj) -> bool:
+        return obj.recruiter_deleted_at is not None
 
     def get_company_logo_url(self, obj) -> str | None:
         return media_url_from_value(obj.job.company.logo_url, request=self.context.get('request'))
@@ -333,6 +337,7 @@ class CandidateApplicationSerializer(serializers.ModelSerializer):
             'submitted_cv_version_public_id',
             'submitted_cv_title',
             'submitted_cv_source',
+            'recruiter_deleted',
             'cover_letter',
             'status',
             'candidate_status',

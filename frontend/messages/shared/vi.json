@@ -443,5 +443,6 @@
   "notification_sound_turn_off": "Tắt âm thanh thông báo",
   "notification_sound_turn_on": "Bật âm thanh thông báo",
   "notification_open": "Xem",
-  "ui_sheet_close": "Đóng"
+  "ui_sheet_close": "Đóng",
+  "application_candidate_recruiter_deleted": "Nhà tuyển dụng đã xóa hồ sơ của bạn khỏi hệ thống của họ."
 }

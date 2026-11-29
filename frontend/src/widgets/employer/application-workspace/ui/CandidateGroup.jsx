@@ -1,5 +1,5 @@
-import { LockOutlined, StopOutlined } from '@ant-design/icons'
-import { APPLICATION_STATUS_TONES, RECRUITER_APPLICATION_STATUS_LABELS } from '@/entities/application/application'
+import { CheckSquareFilled, BorderOutlined, LockOutlined, StopOutlined } from '@ant-design/icons'
+import { APPLICATION_STATUS_TONES, RECRUITER_APPLICATION_STATUS_LABELS, TERMINAL_APPLICATION_STATUSES } from '@/entities/application/application'
 import { FitScoreChip } from '@/entities/application/job-fit'
 import { m } from '@/shared/config/i18n'
 import { formatApplicationDate, initialsOf } from '../model/application-workspace'
@@ -35,6 +35,12 @@ function Meta({ application, showSubmission }) {
   )
 }
 
+/** Ô đánh dấu khi đang chọn hồ sơ; hàng chưa đóng để mờ vì không xóa được. */
+function CheckMark({ checked }) {
+  const Icon = checked ? CheckSquareFilled : BorderOutlined
+  return <Icon aria-hidden className="aw-check" />
+}
+
 function Flags({ group }) {
   const blocked = group.applications.some((item) => item.candidate_blocked)
   return (
@@ -49,11 +55,22 @@ function Flags({ group }) {
  * Một ứng viên trong danh sách. Ứng viên chỉ có một CV là một dòng bấm được;
  * ứng viên có nhiều CV hiện tên một lần, các CV xếp ngay bên dưới.
  * `jobFiltered`: đang lọc theo một tin nên dòng phụ hiện tên CV thay vì tên tin.
+ * `selection`: đang chọn hồ sơ để xóa, bấm hàng là đánh dấu thay vì mở CV.
  */
-export default function CandidateGroup({ group, selectedPublicId, jobFiltered, onSelect }) {
+export default function CandidateGroup({ group, selectedPublicId, jobFiltered, onSelect, selection }) {
   const { candidateName, applications } = group
   const labelOf = (application) => (jobFiltered ? cvTitleOf(application) : application.job_title || m.employer_workspace_app_job())
   const rowProps = (application) => {
+    if (selection) {
+      return {
+        type: 'button',
+        'aria-pressed': selection.has(application.public_id),
+        'aria-label': m.employer_workspace_app_choose_cv({ cvTitle: cvTitleOf(application), name: candidateName }),
+        className: 'aw-row',
+        disabled: !TERMINAL_APPLICATION_STATUSES.includes(application.status),
+        onClick: () => selection.toggle(application.public_id),
+      }
+    }
     const selected = application.public_id === selectedPublicId
     return {
       type: 'button',
@@ -69,7 +86,9 @@ export default function CandidateGroup({ group, selectedPublicId, jobFiltered, o
     return (
       <li>
         <button {...rowProps(application)}>
-          <span className="aw-avatar" aria-hidden>{initialsOf(candidateName)}</span>
+          {selection
+            ? <CheckMark checked={selection.has(application.public_id)} />
+            : <span className="aw-avatar" aria-hidden>{initialsOf(candidateName)}</span>}
           <span className="aw-row__body">
             <span className="aw-row__top">
               <strong className="aw-row__name">{candidateName}</strong>
@@ -97,6 +116,7 @@ export default function CandidateGroup({ group, selectedPublicId, jobFiltered, o
         {applications.map((application) => (
           <li key={application.public_id}>
             <button {...rowProps(application)}>
+              {selection && <CheckMark checked={selection.has(application.public_id)} />}
               <span className="aw-row__body">
                 <span className="aw-row__top">
                   <span className="aw-row__title">{labelOf(application)}</span>

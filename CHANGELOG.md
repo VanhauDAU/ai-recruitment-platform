@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-11-29
 
+#### Added — Nhà tuyển dụng xóa hẳn hồ sơ ứng tuyển đã đóng
+
+- Trang Quản lý hồ sơ: xóa từng hồ sơ, chọn nhiều hồ sơ, hoặc xóa mọi hồ sơ đã đóng theo bộ lọc.
+- CV đã nộp và dữ liệu NTD giữ bị xóa vĩnh viễn; ứng viên vẫn giữ lịch sử ứng tuyển (ADR-0034).
+- API mới `POST /api/employer/applications/delete/`; migration `applications.0009`.
+
 #### Fixed — Hoàn tất yêu cầu xóa tài khoản ứng viên bị lỗi 500
 
 - Xóa vĩnh viễn CV giờ xóa cả file PDF xuất ra và liên kết chia sẻ của những bản CV bị xóa.
