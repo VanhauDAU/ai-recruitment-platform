@@ -23,10 +23,9 @@ test('admin smoke: login loads and dashboard stays role-protected', { tag: '@res
   }
 })
 
-test('admin account management: filters, table actions and quick detail are responsive', { tag: '@responsive' }, async ({ page }, testInfo) => {
+test('admin account management: filters, table actions and quick detail are responsive', { tag: '@responsive' }, async ({ page }) => {
   const pageErrors = []
   let verificationQueueStatus = null
-  const isMobile = testInfo.project.name === 'mobile-chromium'
   const usesNavigationDrawer = page.viewportSize().width < 1024
   page.on('pageerror', (error) => pageErrors.push(error.message))
   const adminUser = {
@@ -89,6 +88,16 @@ test('admin account management: filters, table actions and quick detail are resp
             }
         : path === '/api/admin/accounts/'
           ? { count: 1, next: null, previous: null, results: [candidate] }
+          : path === '/api/admin/employer-verifications/summary/'
+            ? {
+                pending: 2,
+                overdue: 1,
+                changes_requested: 0,
+                approved: 0,
+                rejected: 0,
+                revoked: 0,
+                expired: 0,
+              }
           : path === '/api/admin/employer-verifications/'
             ? (() => {
                 verificationQueueStatus = requestUrl.searchParams.get('status')
@@ -195,14 +204,18 @@ test('admin account management: filters, table actions and quick detail are resp
   const verificationTab = page.getByRole('tab', { name: /Chờ xác thực NTD/ })
   await expect(verificationTab).toContainText('2')
   await expect(verificationTab).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('#admin-main').getByText('Cần xử lý', { exact: true })
-    .filter({ visible: true })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Hồ sơ xác thực nhà tuyển dụng' })).toBeVisible()
+  const verificationTiles = page.getByRole('group', { name: 'Tổng quan hàng chờ xác thực NTD' })
+  await expect(verificationTiles).toBeVisible()
+  await expect(verificationTiles.getByRole('button', { name: /Cần xử lý/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByText('Có 1 hồ sơ xác thực quá hạn xử lý')).toBeVisible()
+  await expect(page.getByTestId('admin-verification-queue')).toBeVisible()
   await expect(page.getByText('NTD chờ duyệt')).toBeVisible()
   await expect(page.getByText('NTD đang xử lý')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Thẩm định' }).first()).toHaveAttribute(
+    'href',
+    '/quan-tri/nha-tuyen-dung/usr_pending?tab=verification',
+  )
   expect(verificationQueueStatus).toBe('actionable')
-  await expect.poll(() => page.locator('#admin-main .account-management-tab-content')
-    .evaluate((element) => getComputedStyle(element).paddingTop)).toBe(isMobile ? '16px' : '24px')
   await expect(page.locator('html')).toHaveJSProperty(
     'scrollWidth',
     await page.locator('html').evaluate((element) => element.clientWidth),

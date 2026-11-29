@@ -8,6 +8,17 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-11-29
 
+#### Changed — Thiết kế lại UI tab Chờ xác thực NTD ở Admin (`?tab=verification`)
+
+- Thiết kế lại `VerificationQueuePanel` theo hệ thống bảng workspace responsive dùng chung
+  (`WorkspaceStatusTiles`, `WorkspaceQuickFilters`, `WorkspaceSortHeader`, `WorkspaceListFooter`,
+  `AdminDataActions`): bổ sung 5 thẻ tổng quan trạng thái lấy từ `/api/admin/employer-verifications/summary/`,
+  cảnh báo hồ sơ quá hạn xử lý, bộ lọc nhanh theo SLA/SĐT, popover/drawer bộ lọc nâng cao,
+  xuất CSV/làm mới, nhãn chip đang lọc, huy hiệu cảnh báo trùng MST/khóa nộp lại và thẻ dòng
+  không cuộn ngang trên mobile/tablet.
+- Cập nhật `AdminAccountManagement` bỏ lớp khung lồng dư ở tab `Chờ xác thực NTD`, đồng bộ
+  kiểm thử đơn vị và E2E (`admin.spec.js`).
+
 #### Changed — Tự động chuyển bước và nhãn chờ duyệt ở Xác thực tài khoản nhà tuyển dụng
 
 - Trang `/tuyendung/app/xac-thuc-tai-khoan` (`EmployerVerificationChecklist`): ẩn nhãn

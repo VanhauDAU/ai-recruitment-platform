@@ -1,5 +1,7 @@
 import dayjs from '@/shared/lib/dayjs'
 
+export { VERIFICATION_QUERY_KEYS } from './verification-query'
+
 /** URL ⇄ filter state for the account and recruiter lists. */
 export const DEFAULT_FILTERS = {
   q: '',
@@ -40,17 +42,6 @@ export const INVITATION_QUERY_KEYS = [
   'invite_by',
   'invite_page',
   'invite_ordering',
-]
-export const VERIFICATION_QUERY_KEYS = [
-  'verify_q',
-  'verify_status',
-  'verify_document',
-  'verify_phone',
-  'verify_age',
-  'verify_from',
-  'verify_to',
-  'verify_page',
-  'verify_ordering',
 ]
 
 function rangeFromQuery(searchParams, fromKey, toKey) {
