@@ -140,9 +140,10 @@ cache; aggregate không chứa danh tính vẫn được hiển thị.
 - `POST /api/admin/accounts/{user_public_id}/company-unlink-impact/` nhận
   `{reason}` và trả `target`, các `counts`, blocker code canonical, `can_apply`
   cùng signed `impact_token` khi relation còn clean.
-- Chỉ `company_role=member` và toàn bộ count document/update request/
-  verification event/tax evidence/recruitment need/campaign/job/active hold bằng
-  0 mới có thể confirm. Owner hoặc account đã hoạt động không được unlink.
+- Chỉ chặn khi còn nghiệp vụ đang chạy: `COMPANY_OWNER_WITH_MEMBERS`,
+  `ACTIVE_JOBS_EXIST`, `OPEN_CAMPAIGNS_EXIST`. Hồ sơ xác thực (kể cả đã duyệt),
+  giấy tờ và yêu cầu cập nhật công ty được rút cùng liên kết (`withdrawals`).
+  Compliance hold không chặn và vẫn giữ trên recruiter đến lần duyệt sau.
 - `POST .../unlink-company/` gửi lại exact `{reason,impact_token}`; backend lock
   và recompute. State thay đổi sau preview trả `409`, UI phải bỏ token cũ và
   yêu cầu preview lại.

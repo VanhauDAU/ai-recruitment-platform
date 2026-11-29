@@ -17,16 +17,14 @@ import useImpactConfirmation from '@/shared/ui/confirm-action/use-impact-confirm
 // What already took effect for the company, with the step that undoes it.
 const BLOCKER_LABELS = {
   COMPANY_OWNER_WITH_MEMBERS: 'Là quản lý công ty còn thành viên khác: chuyển quyền quản lý trước',
-  VERIFICATION_APPROVED: 'Xác thực đã được duyệt: thu hồi xác thực trước',
   ACTIVE_JOBS_EXIST: 'Còn tin đang tuyển: đóng các tin trước',
   OPEN_CAMPAIGNS_EXIST: 'Còn chiến dịch chưa kết thúc: hoàn tất hoặc hủy trước',
-  COMPLIANCE_HOLDS_EXIST: 'Đang có compliance hold',
 }
 
-// Submitted for this company but never approved: withdrawn together with the link.
+// Proof of representing this company: withdrawn together with the link.
 const WITHDRAWAL_LABELS = {
-  VERIFICATION_CASE: 'Hồ sơ xác thực đang xử lý (về trạng thái nháp)',
-  VERIFICATION_DOCUMENTS: 'Giấy tờ xác thực chưa duyệt',
+  VERIFICATION_CASE: 'Hồ sơ xác thực, kể cả đã duyệt (về trạng thái nháp)',
+  VERIFICATION_DOCUMENTS: 'Giấy tờ xác thực của công ty này',
   COMPANY_UPDATE_REQUESTS: 'Yêu cầu cập nhật công ty đang chờ (bị hủy)',
 }
 
@@ -35,7 +33,7 @@ const UNLINK_REASONS = [
   'Công ty xác nhận người này không thuộc doanh nghiệp',
 ]
 
-export default function EmployerCompanyLinkRecovery({ publicId, company, companyRole }) {
+export default function EmployerCompanyLinkRecovery({ publicId, company }) {
   const queryClient = useQueryClient()
   const [form] = Form.useForm()
   const [open, setOpen] = useState(false)
@@ -69,6 +67,10 @@ export default function EmployerCompanyLinkRecovery({ publicId, company, company
     }
   }
   const impact = impactState.impact
+  const notes = (impact?.withdrawals || []).map((code) => `Tự rút: ${WITHDRAWAL_LABELS[code] || code}`)
+  if (impact?.counts.active_compliance_holds) {
+    notes.push('Compliance hold vẫn giữ trên tài khoản cho đến khi được duyệt xác thực lại')
+  }
   const facts = impact ? [
     { label: 'Tin đang tuyển', value: impact.counts.active_jobs, tone: impact.counts.active_jobs ? 'danger' : undefined },
     { label: 'Chiến dịch chưa kết thúc', value: impact.counts.open_campaigns, tone: impact.counts.open_campaigns ? 'danger' : undefined },
@@ -80,15 +82,14 @@ export default function EmployerCompanyLinkRecovery({ publicId, company, company
     <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="font-bold text-slate-900">Khôi phục liên kết công ty chọn nhầm</div>
+          <div className="font-bold text-slate-900">Gỡ khỏi công ty</div>
           <div className="mt-1 text-sm leading-6 text-slate-600">
-            Chỉ gỡ được member chưa phát sinh giấy tờ, hồ sơ xác thực hoặc dữ liệu tuyển dụng.
+            Cần đóng tin đang tuyển và chiến dịch trước. Xác thực với công ty này sẽ bị rút.
           </div>
         </div>
         <Button
           danger
           icon={<DisconnectOutlined />}
-          disabled={companyRole !== 'member'}
           onClick={() => setOpen(true)}
         >
           Gỡ liên kết
@@ -113,7 +114,7 @@ export default function EmployerCompanyLinkRecovery({ publicId, company, company
           error={impactState.error}
           facts={facts}
           loading={impactState.loading}
-          notes={(impact?.withdrawals || []).map((code) => `Tự rút: ${WITHDRAWAL_LABELS[code] || code}`)}
+          notes={notes}
           onRetry={impactState.reload}
         />
         <Form form={form} layout="vertical" initialValues={{ reason: '' }}>
