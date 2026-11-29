@@ -75,7 +75,6 @@ export default function EmployerCompanyLinkRecovery({ publicId, company }) {
     { label: 'Tin đang tuyển', value: impact.counts.active_jobs, tone: impact.counts.active_jobs ? 'danger' : undefined },
     { label: 'Chiến dịch chưa kết thúc', value: impact.counts.open_campaigns, tone: impact.counts.open_campaigns ? 'danger' : undefined },
     { label: 'Thành viên khác', value: impact.counts.other_members },
-    { label: 'Nhu cầu tuyển dụng (giữ lại)', value: impact.counts.recruitment_needs },
   ] : []
 
   return (

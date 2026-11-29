@@ -1,30 +1,26 @@
-import { BarChartOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
 import { Alert, Button, Skeleton } from 'antd'
 import { Navigate, useNavigate } from 'react-router'
 import { useEmployerReadiness } from '@/entities/account/employer-profile'
 import { useSession } from '@/entities/account/session'
 import { EmployerVerificationChecklist } from '@/features/employer/account/verify-employer-account'
+import { publicAsset } from '@/shared/config/assets'
 import { employerAppPath } from '@/shared/config/portals'
 import { m } from '@/shared/config/i18n'
 
-function VerificationStory({ companyName }) {
-  return (
-    <aside className="relative overflow-hidden bg-[linear-gradient(155deg,#087f5b_0%,#006b50_54%,#063f3a_100%)] p-6 text-white sm:p-8 lg:min-h-[720px] lg:p-10">
-      <span className="absolute -right-20 -top-20 h-72 w-72 rounded-full border-[32px] border-white/10" />
-      <span className="absolute -bottom-24 -left-16 h-80 w-80 rounded-full bg-[var(--brand-primary)]/10" />
-      <div className="relative">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-[.16em] text-emerald-100">
-          <SafetyCertificateOutlined /> {m.employer_company_verify_trusted_badge()}
-        </span>
-        <h2 className="mt-8 max-w-md text-2xl font-black leading-tight sm:text-3xl">
-          {companyName || m.employer_company_verify_default_company()}
-        </h2>
+const VERIFICATION_ILLUSTRATION_PATH = 'site/illustrations/employer-verification.webp'
 
-        <div className="mt-10 hidden rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm sm:block">
-          <div className="flex items-center gap-3"><BarChartOutlined className="text-2xl text-[color-mix(in_srgb,var(--brand-primary)_40%,#fff)]" /><strong className="text-lg">{m.employer_company_verify_start_title()}</strong></div>
-          <p className="mt-2 text-sm leading-6 text-white/70">{m.employer_company_verify_start_hint()}</p>
-        </div>
-      </div>
+function VerificationIllustration() {
+  return (
+    <aside className="relative flex items-center justify-center overflow-hidden bg-[linear-gradient(155deg,#088f64_0%,#017a5d_54%,#025a51_100%)]">
+      <img
+        src={publicAsset(VERIFICATION_ILLUSTRATION_PATH)}
+        alt={m.employer_company_verify_illustration_alt()}
+        width={974}
+        height={794}
+        loading="eager"
+        decoding="async"
+        className="block h-auto w-full object-contain xl:[mask-image:linear-gradient(to_bottom,transparent_0%,black_8%,black_92%,transparent_100%)]"
+      />
     </aside>
   )
 }
@@ -60,8 +56,7 @@ export default function EmployerVerificationPanel() {
   }
 
   return (
-    <div className="grid min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_60px_rgba(15,23,42,.10)] xl:grid-cols-[minmax(300px,.85fr)_minmax(0,1.15fr)]">
-      <VerificationStory companyName={resolvedProfile.onboarding?.company_linked ? resolvedProfile.company?.company_name : ''} />
+    <div className="grid min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_20px_60px_rgba(15,23,42,.10)] xl:grid-cols-[minmax(0,1.15fr)_minmax(340px,.85fr)]">
       <section className="min-w-0 p-5 sm:p-8 xl:p-10">
         <h1 className="text-2xl font-black text-slate-900">{m.employer_company_verify_greeting()} <span className="text-[var(--brand-primary)]">{user?.full_name || user?.email}</span></h1>
         <p className="mt-2 text-sm leading-6 text-slate-500">{m.employer_company_verify_intro()}</p>
@@ -72,6 +67,7 @@ export default function EmployerVerificationPanel() {
           />
         </div>
       </section>
+      <VerificationIllustration />
     </div>
   )
 }

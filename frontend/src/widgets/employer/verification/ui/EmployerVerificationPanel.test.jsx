@@ -63,4 +63,17 @@ describe('EmployerVerificationPanel readiness navigation', () => {
     expect(screen.getByText('Dashboard đã mở')).toBeInTheDocument()
     expect(screen.queryByText('Checklist xác thực')).not.toBeInTheDocument()
   })
+
+  it('renders the verification checklist before the R2 WebP illustration panel on the right', () => {
+    const { container } = renderPage()
+
+    const img = screen.getByRole('img', { name: 'Minh họa xác thực tài khoản nhà tuyển dụng' })
+    expect(img).toHaveAttribute('src', expect.stringMatching(/\/site\/illustrations\/employer-verification\.webp$/))
+
+    const section = container.querySelector('section')
+    const aside = container.querySelector('aside')
+    expect(section).toBeTruthy()
+    expect(aside).toBeTruthy()
+    expect(section.compareDocumentPosition(aside) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
 })

@@ -181,27 +181,6 @@ msgstr "Administrator"
 msgid "Chưa nộp"
 msgstr "Not submitted"
 
-msgid "Số lượng cần tuyển phải từ 1 đến 10.000."
-msgstr "The number of hires must be between 1 and 10,000."
-
-msgid "Chỉ được chọn một nhu cầu tư vấn."
-msgstr "Only one consulting need can be selected."
-
-msgid "Chọn thời gian cần tuyển xong hoặc chọn Tuyển liên tục."
-msgstr "Choose a target hiring date or select Continuous hiring."
-
-msgid "Thời gian cần tuyển xong không được ở trong quá khứ."
-msgstr "The target hiring date cannot be in the past."
-
-msgid "Ngân sách tối thiểu là 1.000.000đ."
-msgstr "The minimum budget is 1,000,000 VND."
-
-msgid "Nhập đủ khoảng ngân sách từ và đến."
-msgstr "Enter both ends of the budget range."
-
-msgid "Ngân sách tối đa phải lớn hơn hoặc bằng ngân sách tối thiểu."
-msgstr "The maximum budget must be greater than or equal to the minimum budget."
-
 msgid "Số điện thoại không hợp lệ (VD: 0912345678 hoặc +84912345678)."
 msgstr "Invalid phone number (e.g. 0912345678 or +84912345678)."
 
@@ -382,18 +361,6 @@ msgstr "Missing verification request."
 msgid "Nhập mã xác thực."
 msgstr "Enter the verification code."
 
-msgid "Vui lòng xác thực email trước khi khai báo nhu cầu tuyển dụng."
-msgstr "Please verify your email before declaring your hiring needs."
-
-msgid "Vui lòng hoàn tất hồ sơ nhà tuyển dụng trước."
-msgstr "Please complete your employer profile first."
-
-msgid "Bạn đã hoàn tất khai báo nhu cầu tuyển dụng."
-msgstr "You have already completed your hiring needs."
-
-msgid "Không tìm thấy nhu cầu tuyển dụng."
-msgstr "Hiring need not found."
-
 msgid "Chỉ nhận đường dẫn video YouTube hoặc Vimeo."
 msgstr "Only YouTube or Vimeo video links are accepted."
 
@@ -453,30 +420,6 @@ msgstr "Share company"
 
 msgid "Công ty cùng lĩnh vực"
 msgstr "Companies in the same industry"
-
-msgid "Nhân viên"
-msgstr "Employee"
-
-msgid "Trưởng nhóm"
-msgstr "Team lead"
-
-msgid "Trưởng / Phó phòng"
-msgstr "Head / Deputy head of department"
-
-msgid "Quản lý / Giám sát"
-msgstr "Manager / Supervisor"
-
-msgid "Trưởng chi nhánh"
-msgstr "Branch manager"
-
-msgid "Phó giám đốc"
-msgstr "Deputy director"
-
-msgid "Giám đốc"
-msgstr "Director"
-
-msgid "Thực tập sinh"
-msgstr "Intern"
 
 msgid "Công ty"
 msgstr "Company"
@@ -895,8 +838,8 @@ msgstr "Your account is under a compliance restriction, so you cannot customize 
 msgid "Bạn chưa được quản lý công ty cấp quyền biên tập trang công ty."
 msgstr "The company manager has not granted you company page editing rights."
 
-msgid "Hoàn tất hồ sơ đăng ký, xác minh email và nhu cầu tuyển dụng."
-msgstr "Complete your registration profile, email verification and hiring needs."
+msgid "Hoàn tất hồ sơ đăng ký và xác minh email."
+msgstr "Complete your registration profile and verify your email."
 
 msgid "Xác minh số điện thoại trước khi sử dụng workspace."
 msgstr "Verify your phone number before using the workspace."
@@ -939,12 +882,6 @@ msgstr "The account has an active compliance restriction."
 
 msgid "Tài khoản đang bị hạn chế."
 msgstr "The account is restricted."
-
-msgid "Tôi muốn được đăng tin miễn phí"
-msgstr "I want to post jobs for free"
-
-msgid "Tôi muốn biết thêm về các chương trình ưu đãi"
-msgstr "I want to know more about promotions"
 
 msgid "Đang xử lý"
 msgstr "Processing"
@@ -1014,9 +951,6 @@ msgstr "Registration profile"
 
 msgid "Xác minh email"
 msgstr "Email verification"
-
-msgid "Nhu cầu tuyển dụng"
-msgstr "Hiring needs"
 
 msgid "Mã số thuế phải gồm đúng 10 hoặc 13 chữ số."
 msgstr "The tax code must have exactly 10 or 13 digits."

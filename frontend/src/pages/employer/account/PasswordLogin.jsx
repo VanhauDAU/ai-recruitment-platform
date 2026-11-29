@@ -8,10 +8,20 @@ import { EMPLOYER_PHONE_VERIFY_URL } from '@/shared/config/portals'
 import { EmployerAccountSettingsShell } from '@/widgets/employer/account-settings'
 import { m } from '@/shared/config/i18n'
 
+function isPhoneVerificationReturnUrl(value) {
+  if (!value) return false
+  try {
+    const parsed = new URL(value, 'https://procv.local')
+    return parsed.pathname === EMPLOYER_PHONE_VERIFY_URL
+  } catch {
+    return false
+  }
+}
+
 export default function EmployerPasswordLogin() {
   const [searchParams] = useSearchParams()
   const requestedReturnUrl = getReturnUrl(searchParams)
-  const successRedirect = requestedReturnUrl === EMPLOYER_PHONE_VERIFY_URL
+  const successRedirect = isPhoneVerificationReturnUrl(requestedReturnUrl)
     ? requestedReturnUrl
     : undefined
 

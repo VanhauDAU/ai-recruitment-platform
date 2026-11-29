@@ -6,8 +6,6 @@ theo chính sách giữ dữ liệu hiện có: CV trong thư viện bị xóa c
 khoản được ẩn danh hóa để giữ khóa ngoại.
 """
 
-from datetime import timedelta
-
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -22,10 +20,23 @@ from apps.cvs.services import permanently_delete_cv
 from apps.employers.models import RecruiterProfile
 from apps.messaging.services import erase_user_messages
 
+from ..domain import (
+    EXPORT_DOWNLOAD_DAYS,
+    NOTE_MAX_LENGTH,
+    export_available_until_at,
+)
 from ..models import DataSubjectRequest
 
-EXPORT_DOWNLOAD_DAYS = 7
-NOTE_MAX_LENGTH = 1000
+__all__ = [
+    'EXPORT_DOWNLOAD_DAYS',
+    'NOTE_MAX_LENGTH',
+    'cancel_data_request',
+    'complete_data_request',
+    'ensure_export_downloadable',
+    'export_available_until',
+    'reject_data_request',
+    'submit_data_request',
+]
 
 
 def _clean_note(note, *, required=False):
@@ -138,13 +149,11 @@ def reject_data_request(data_request, *, actor, note):
 
 
 def export_available_until(data_request):
-    if (
-        data_request.kind != DataSubjectRequest.Kind.EXPORT
-        or data_request.status != DataSubjectRequest.Status.COMPLETED
-        or not data_request.handled_at
-    ):
-        return None
-    return data_request.handled_at + timedelta(days=EXPORT_DOWNLOAD_DAYS)
+    return export_available_until_at(
+        kind=data_request.kind,
+        status=data_request.status,
+        handled_at=data_request.handled_at,
+    )
 
 
 def ensure_export_downloadable(data_request, *, user):

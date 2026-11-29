@@ -69,12 +69,6 @@ Backend trả `employer_onboarding_step`; `employer_onboarding_required=false` c
 | `email_verification` | Email chưa xác thực | `/account/verify` |
 | `complete` | Đủ hồ sơ và email đã xác thực | `/employer-verify` nếu checklist chưa đủ, ngược lại `/dashboard` hoặc `returnUrl` an toàn |
 
-Nhu cầu tuyển dụng không còn là bước onboarding bắt buộc (bỏ 29/11/2026). NTD
-khai báo tùy chọn trong Cài đặt → Nhu cầu tuyển dụng
-(`/api/employer/recruitment-needs/`): vị trí, cấp bậc, hạn tuyển hoặc "liên
-tục", số lượng 1–10.000, ngân sách min/max tùy chọn (`max ≥ min`), nguồn ngân
-sách và chủ đề tư vấn.
-
 ### 2.3 Chống lạm dụng đăng nhập
 
 Throttle theo IP lấy qua `common/http/client_ip.py` (production bắt buộc
@@ -164,8 +158,14 @@ thiếu quyền sensitive, binary cần cả view lẫn sensitive.
 `/tuyendung/app/xac-thuc-tai-khoan` là checklist có thể làm dần (không phải bước
 onboarding): (1) xác thực số điện thoại; (2) chọn hoặc tạo công ty; (3) giấy
 đăng ký doanh nghiệp; (4) tải thỏa thuận DLCN với ứng viên; (5) đồng ý DPA nền
-tảng; (6) đăng tin đầu tiên (chỉ ghi nhận khi tin thực sự công khai). Trang chỉ
-hiển thị checklist và tiến độ, không lặp banner readiness/case (ER-D43).
+tảng; (6) đăng tin đầu tiên (chỉ ghi nhận khi tin thực sự công khai). Trang giữ
+checklist 5 bước gọn và không lặp banner readiness/case (ER-D43); riêng bước
+giấy tờ đang chờ duyệt hiển thị icon đồng hồ kèm nút mũi tên mở lại, và khi đã
+nộp đủ 5/5 bước nhưng hồ sơ chưa `approved` thì ẩn `Hoàn thành 100%` để thay
+bằng nhãn trạng thái (`Đang chờ duyệt` / `Đang xử lý` / `Cần bổ sung` /
+`Bị từ chối`). Bấm từng bước từ checklist mang tham số `?from=verify` để khi
+hoàn tất ở trang thành phần sẽ tự động chuyển tiếp sang bước chưa xong kế tiếp
+hoặc quay lại checklist.
 
 Trang `/account/settings/gpkd` có hai phương thức loại trừ nhau:
 `business_registration` (một tệp ĐKDN) hoặc `authorization_and_id` (giấy ủy
@@ -316,8 +316,7 @@ uploading → quarantined → scanning → clean | rejected | error (retry → s
 Áp dụng ER-D27/ER-D49. Admin có `employer_verification.unlink_company` thao tác
 trên trang chi tiết tài khoản: `POST /api/admin/accounts/<id>/company-unlink-impact/`
 (preview ký số) rồi `.../unlink-company/` với lý do. Chỉ áp dụng cho `member`
-chưa có document, update request, lịch sử xác thực/MST, nhu cầu tuyển dụng,
-campaign, job hay compliance hold active; owner không thuộc luồng này. Backend
+chưa có document, update request, lịch sử xác thực/MST, campaign, job hay compliance hold active; owner không thuộc luồng này. Backend
 khóa User → Recruiter → VerificationCase → Company, recheck snapshot, giữ công
 ty, tách case nháp sạch, ghi `EmployerCompanyLinkEvent` append-only và audit
 admin. Không chuyển bằng chứng sang công ty mới. Recruiter nhận thông báo

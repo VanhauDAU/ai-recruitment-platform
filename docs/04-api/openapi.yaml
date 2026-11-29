@@ -647,40 +647,6 @@ paths:
       responses:
         '200':
           description: No response body
-  /api/admin/accounts/{public_id}/recruitment-needs/:
-    get:
-      operationId: admin_accounts_recruitment_needs_list
-      description: Paginated per-account resources; relies on the host viewset's ``_paginated``.
-      summary: Nhu cầu tuyển dụng của NTD
-      parameters:
-      - name: page
-        required: false
-        in: query
-        description: A page number within the paginated result set.
-        schema:
-          type: integer
-      - name: page_size
-        required: false
-        in: query
-        description: Number of results to return per page.
-        schema:
-          type: integer
-      - in: path
-        name: public_id
-        schema:
-          type: string
-        required: true
-      tags:
-      - admin
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PaginatedAdminRecruitmentNeedList'
-          description: ''
   /api/admin/accounts/{public_id}/release-resource-holds/:
     post:
       operationId: admin_accounts_release_resource_holds_create
@@ -6758,6 +6724,20 @@ paths:
       summary: Hàng chờ yêu cầu của chủ thể dữ liệu
       parameters:
       - in: query
+        name: created_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: created_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: export_active
+        schema:
+          type: string
+      - in: query
         name: kind
         schema:
           enum:
@@ -6768,18 +6748,77 @@ paths:
         description: |-
           * `erasure` - Xóa tài khoản
           * `export` - Xuất dữ liệu
-      - name: page
-        required: false
-        in: query
-        description: A page number within the paginated result set.
+      - in: query
+        name: ordering
+        schema:
+          enum:
+          - created_at
+          - -created_at
+          - handled_at
+          - -handled_at
+          - kind
+          - -kind
+          - status
+          - -status
+          - account_email
+          - -account_email
+          - account_role
+          - -account_role
+          - ''
+          type: string
+        description: |-
+          * `created_at` - created_at
+          * `-created_at` - -created_at
+          * `handled_at` - handled_at
+          * `-handled_at` - -handled_at
+          * `kind` - kind
+          * `-kind` - -kind
+          * `status` - status
+          * `-status` - -status
+          * `account_email` - account_email
+          * `-account_email` - -account_email
+          * `account_role` - account_role
+          * `-account_role` - -account_role
+      - in: query
+        name: page
         schema:
           type: integer
+          minimum: 1
       - name: page_size
         required: false
         in: query
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 200
+      - in: query
+        name: role
+        schema:
+          enum:
+          - candidate
+          - employer
+          - ''
+          type: string
+        description: |-
+          * `candidate` - Candidate
+          * `employer` - Employer
+      - in: query
+        name: sla
+        schema:
+          enum:
+          - overdue
+          - due_soon
+          - within_sla
+          - ''
+          type: string
+        description: |-
+          * `overdue` - Overdue
+          * `due_soon` - Due soon
+          * `within_sla` - Within SLA
       - in: query
         name: status
         schema:
@@ -6805,6 +6844,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedAdminDataRequestList'
+          description: ''
+  /api/admin/privacy/requests/{public_id}/:
+    get:
+      operationId: admin_privacy_requests_retrieve
+      summary: Chi tiết yêu cầu của chủ thể dữ liệu
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDataRequestDetail'
           description: ''
   /api/admin/privacy/requests/{public_id}/complete/:
     post:
@@ -6869,6 +6929,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminDataRequest'
+          description: ''
+  /api/admin/privacy/requests/summary/:
+    get:
+      operationId: admin_privacy_requests_summary_retrieve
+      summary: Thống kê hàng chờ yêu cầu dữ liệu cá nhân
+      tags:
+      - privacy
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDataRequestSummary'
           description: ''
   /api/admin/site/announcements/:
     get:
@@ -15004,97 +15079,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/RecruiterProfile'
           description: ''
-  /api/employer/recruitment-needs/:
-    get:
-      operationId: employer_recruitment_needs_list
-      summary: Danh sách nhu cầu tuyển dụng của NTD
-      tags:
-      - employer
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/RecruitmentNeed'
-          description: ''
-    post:
-      operationId: employer_recruitment_needs_create
-      summary: Tạo nhu cầu tuyển dụng
-      tags:
-      - employer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RecruitmentNeedRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/RecruitmentNeedRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/RecruitmentNeedRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RecruitmentNeed'
-          description: ''
-  /api/employer/recruitment-needs/{public_id}/:
-    patch:
-      operationId: employer_recruitment_needs_partial_update
-      summary: Cập nhật một nhu cầu tuyển dụng
-      parameters:
-      - in: path
-        name: public_id
-        schema:
-          type: string
-        required: true
-      tags:
-      - employer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PatchedRecruitmentNeedRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/PatchedRecruitmentNeedRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/PatchedRecruitmentNeedRequest'
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RecruitmentNeed'
-          description: ''
-    delete:
-      operationId: employer_recruitment_needs_destroy
-      summary: Xóa một nhu cầu tuyển dụng
-      parameters:
-      - in: path
-        name: public_id
-        schema:
-          type: string
-        required: true
-      tags:
-      - employer
-      security:
-      - jwtAuth: []
-      responses:
-        '204':
-          description: No response body
   /api/employer/register/:
     post:
       operationId: employer_register_create
@@ -20403,6 +20387,16 @@ components:
           nullable: true
         export_available_until:
           type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        sla_deadline_at:
+          type: string
+          format: date-time
           nullable: true
           readOnly: true
         account:
@@ -20414,25 +20408,312 @@ components:
           format: email
           readOnly: true
           nullable: true
+        handled_by_name:
+          type: string
+          readOnly: true
+          nullable: true
+        handled_by_public_id:
+          type: string
+          readOnly: true
+          nullable: true
       required:
       - account
       - created_at
       - export_available_until
       - handled_at
       - handled_by_email
+      - handled_by_name
+      - handled_by_public_id
       - kind
       - kind_label
       - note
       - public_id
       - resolution_note
+      - sla_deadline_at
       - status
       - status_label
+      - updated_at
+    AdminDataRequestAccountDetail:
+      type: object
+      properties:
+        public_id:
+          type: string
+        email:
+          type: string
+          format: email
+        full_name:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+        status:
+          type: string
+        email_verified:
+          type: boolean
+        is_deleted:
+          type: boolean
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+        date_joined:
+          type: string
+          format: date-time
+        last_login:
+          type: string
+          format: date-time
+          nullable: true
+        preferred_language:
+          type: string
+        active_session_count:
+          type: integer
+        oauth_providers:
+          type: array
+          items:
+            type: string
+      required:
+      - active_session_count
+      - date_joined
+      - deleted_at
+      - email
+      - email_verified
+      - full_name
+      - is_deleted
+      - last_login
+      - oauth_providers
+      - phone
+      - preferred_language
+      - public_id
+      - role
+      - status
+    AdminDataRequestAuditEvent:
+      type: object
+      properties:
+        public_id:
+          type: string
+        action:
+          type: string
+        actor_email:
+          type: string
+          readOnly: true
+        actor_name:
+          type: string
+          readOnly: true
+        actor_public_id:
+          type: string
+          nullable: true
+        payload: {}
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - actor_email
+      - actor_name
+      - created_at
+      - payload
+      - public_id
     AdminDataRequestDecisionRequest:
       type: object
       properties:
         note:
           type: string
           maxLength: 1000
+    AdminDataRequestDetail:
+      type: object
+      properties:
+        public_id:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/DataSubjectRequestKindEnum'
+          readOnly: true
+        kind_label:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DataSubjectRequestStatusEnum'
+          readOnly: true
+          default: pending
+        status_label:
+          type: string
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        resolution_note:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        handled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        export_available_until:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        sla_deadline_at:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+        account:
+          allOf:
+          - $ref: '#/components/schemas/DataRequestAccount'
+          readOnly: true
+        handled_by_email:
+          type: string
+          format: email
+          readOnly: true
+          nullable: true
+        handled_by_name:
+          type: string
+          readOnly: true
+          nullable: true
+        handled_by_public_id:
+          type: string
+          readOnly: true
+          nullable: true
+        account_detail:
+          allOf:
+          - $ref: '#/components/schemas/AdminDataRequestAccountDetail'
+          readOnly: true
+        footprint:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        blockers:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        other_requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDataRequestOtherItem'
+          readOnly: true
+        audit_events:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDataRequestAuditEvent'
+          readOnly: true
+      required:
+      - account
+      - account_detail
+      - audit_events
+      - blockers
+      - created_at
+      - export_available_until
+      - footprint
+      - handled_at
+      - handled_by_email
+      - handled_by_name
+      - handled_by_public_id
+      - kind
+      - kind_label
+      - note
+      - other_requests
+      - public_id
+      - resolution_note
+      - sla_deadline_at
+      - status
+      - status_label
+      - updated_at
+    AdminDataRequestOtherItem:
+      type: object
+      properties:
+        public_id:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/DataSubjectRequestKindEnum'
+          readOnly: true
+        kind_label:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/DataSubjectRequestStatusEnum'
+          readOnly: true
+        status_label:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        handled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - handled_at
+      - kind
+      - kind_label
+      - public_id
+      - status
+      - status_label
+    AdminDataRequestSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+        pending:
+          type: integer
+        overdue:
+          type: integer
+        due_soon:
+          type: integer
+        completed:
+          type: integer
+        rejected:
+          type: integer
+        cancelled:
+          type: integer
+        pending_erasure:
+          type: integer
+        pending_export:
+          type: integer
+        export_active:
+          type: integer
+        oldest_pending_at:
+          type: string
+          format: date-time
+          nullable: true
+        sla_hours:
+          type: integer
+        due_soon_hours:
+          type: integer
+      required:
+      - cancelled
+      - completed
+      - due_soon
+      - due_soon_hours
+      - export_active
+      - oldest_pending_at
+      - overdue
+      - pending
+      - pending_erasure
+      - pending_export
+      - rejected
+      - sla_hours
+      - total
     AdminIndustry:
       type: object
       properties:
@@ -21854,66 +22135,6 @@ components:
       - generated_at
       - knowledge_review_overdue
       - queues
-    AdminRecruitmentNeed:
-      type: object
-      properties:
-        public_id:
-          type: string
-          readOnly: true
-        position_category_name:
-          type: string
-          readOnly: true
-        position_level:
-          $ref: '#/components/schemas/RecruitmentNeedPositionLevelEnum'
-        position_level_label:
-          type: string
-          readOnly: true
-        target_date:
-          type: string
-          format: date
-          nullable: true
-        is_continuous:
-          type: boolean
-        headcount:
-          type: integer
-          maximum: 2147483647
-          minimum: 0
-        budget_min:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          nullable: true
-        budget_max:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          nullable: true
-        budget_source:
-          $ref: '#/components/schemas/BudgetSourceEnum'
-        budget_source_label:
-          type: string
-          readOnly: true
-        consultation_topics: {}
-        is_active:
-          type: boolean
-        completed_at:
-          type: string
-          format: date-time
-        updated_at:
-          type: string
-          format: date-time
-          readOnly: true
-      required:
-      - budget_source
-      - budget_source_label
-      - completed_at
-      - position_category_name
-      - position_level
-      - position_level_label
-      - public_id
-      - updated_at
     AdminSkill:
       type: object
       properties:
@@ -27207,16 +27428,6 @@ components:
       description: |-
         * `ai_recommendation` - Gợi ý việc làm bằng AI
         * `recruiter_visibility` - Hiển thị với nhà tuyển dụng
-    ConsultationTopicsEnum:
-      enum:
-      - free_posting
-      - promotions
-      - other
-      type: string
-      description: |-
-        * `free_posting` - Tôi muốn được đăng tin miễn phí
-        * `promotions` - Tôi muốn biết thêm về các chương trình ưu đãi
-        * `other` - Khác
     ContentSourceEnum:
       enum:
       - ai
@@ -28915,6 +29126,7 @@ components:
           nullable: true
         export_available_until:
           type: string
+          format: date-time
           nullable: true
           readOnly: true
       required:
@@ -28938,16 +29150,39 @@ components:
           format: email
         full_name:
           type: string
+        phone:
+          type: string
         role:
           type: string
+        status:
+          type: string
+        email_verified:
+          type: boolean
         is_deleted:
           type: boolean
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+        date_joined:
+          type: string
+          format: date-time
+        last_login:
+          type: string
+          format: date-time
+          nullable: true
       required:
+      - date_joined
+      - deleted_at
       - email
+      - email_verified
       - full_name
       - is_deleted
+      - last_login
+      - phone
       - public_id
       - role
+      - status
     DataRequestCreateRequest:
       type: object
       properties:
@@ -29255,10 +29490,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ApplicationActivity'
-        recruitment_need:
-          allOf:
-          - $ref: '#/components/schemas/RecruitmentNeedSummary'
-          nullable: true
         flash_badge:
           allOf:
           - $ref: '#/components/schemas/FlashBadgeState'
@@ -29278,7 +29509,6 @@ components:
       - funnel
       - recent_applications
       - recent_jobs
-      - recruitment_need
       - summary
     EmployerDashboardAccount:
       type: object
@@ -34927,29 +35157,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AdminPostList'
-    PaginatedAdminRecruitmentNeedList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/AdminRecruitmentNeed'
     PaginatedAdminSkillList:
       type: object
       required:
@@ -36760,43 +36967,6 @@ components:
           type: boolean
           writeOnly: true
           default: false
-    PatchedRecruitmentNeedRequest:
-      type: object
-      properties:
-        position_category:
-          type: integer
-        position_level:
-          $ref: '#/components/schemas/RecruitmentNeedPositionLevelEnum'
-        target_date:
-          type: string
-          format: date
-          nullable: true
-        is_continuous:
-          type: boolean
-        headcount:
-          type: integer
-          maximum: 2147483647
-          minimum: 0
-        budget_min:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          nullable: true
-        budget_max:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          nullable: true
-        budget_source:
-          $ref: '#/components/schemas/BudgetSourceEnum'
-        consultation_topics:
-          type: array
-          items:
-            $ref: '#/components/schemas/ConsultationTopicsEnum'
-        is_active:
-          type: boolean
     PatchedReschedulePostRequest:
       type: object
       properties:
@@ -39084,153 +39254,6 @@ components:
           default: false
       required:
       - name
-    RecruitmentNeed:
-      type: object
-      properties:
-        public_id:
-          type: string
-          readOnly: true
-        position_category:
-          type: integer
-        position_category_name:
-          type: string
-          readOnly: true
-        position_level:
-          $ref: '#/components/schemas/RecruitmentNeedPositionLevelEnum'
-        position_level_label:
-          type: string
-          readOnly: true
-        target_date:
-          type: string
-          format: date
-          nullable: true
-        is_continuous:
-          type: boolean
-        headcount:
-          type: integer
-          maximum: 2147483647
-          minimum: 0
-        budget_min:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          nullable: true
-        budget_max:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          nullable: true
-        budget_source:
-          $ref: '#/components/schemas/BudgetSourceEnum'
-        budget_source_label:
-          type: string
-          readOnly: true
-        consultation_topics:
-          type: array
-          items:
-            $ref: '#/components/schemas/ConsultationTopicsEnum'
-        completed_at:
-          type: string
-          format: date-time
-          readOnly: true
-        is_active:
-          type: boolean
-      required:
-      - budget_source
-      - budget_source_label
-      - completed_at
-      - position_category
-      - position_category_name
-      - position_level
-      - position_level_label
-      - public_id
-    RecruitmentNeedPositionLevelEnum:
-      enum:
-      - employee
-      - team_lead
-      - manager
-      - supervisor
-      - branch_manager
-      - vice_director
-      - director
-      - intern
-      type: string
-      description: |-
-        * `employee` - Nhân viên
-        * `team_lead` - Trưởng nhóm
-        * `manager` - Trưởng / Phó phòng
-        * `supervisor` - Quản lý / Giám sát
-        * `branch_manager` - Trưởng chi nhánh
-        * `vice_director` - Phó giám đốc
-        * `director` - Giám đốc
-        * `intern` - Thực tập sinh
-    RecruitmentNeedRequest:
-      type: object
-      properties:
-        position_category:
-          type: integer
-        position_level:
-          $ref: '#/components/schemas/RecruitmentNeedPositionLevelEnum'
-        target_date:
-          type: string
-          format: date
-          nullable: true
-        is_continuous:
-          type: boolean
-        headcount:
-          type: integer
-          maximum: 2147483647
-          minimum: 0
-        budget_min:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          nullable: true
-        budget_max:
-          type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
-          nullable: true
-        budget_source:
-          $ref: '#/components/schemas/BudgetSourceEnum'
-        consultation_topics:
-          type: array
-          items:
-            $ref: '#/components/schemas/ConsultationTopicsEnum'
-        is_active:
-          type: boolean
-      required:
-      - budget_source
-      - position_category
-      - position_level
-    RecruitmentNeedSummary:
-      type: object
-      properties:
-        position_category_name:
-          type: string
-        position_level:
-          type: string
-        position_level_label:
-          type: string
-        target_date:
-          type: string
-          format: date
-          nullable: true
-        is_continuous:
-          type: boolean
-        headcount:
-          type: integer
-      required:
-      - headcount
-      - is_continuous
-      - position_category_name
-      - position_level
-      - position_level_label
-      - target_date
     RegisterEmailAvailability:
       type: object
       properties:

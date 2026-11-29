@@ -10,7 +10,7 @@ ARTICLES = [
         'type': GUIDE,
         'order': 10,
         'title': 'Đăng ký tài khoản nhà tuyển dụng',
-        'seo_description': 'Các bước tạo tài khoản nhà tuyển dụng trên ProCV: thông tin bắt buộc, xác thực email và khai báo nhu cầu tuyển dụng.',
+        'seo_description': 'Các bước tạo tài khoản nhà tuyển dụng trên ProCV: thông tin bắt buộc và xác thực email.',
         'source_reference': 'docs/01-phan-tich/dac-ta-nha-tuyen-dung.md mục 2; POST /api/employer/register/',
         'body': """<p>Tài khoản nhà tuyển dụng tách biệt với tài khoản ứng viên, kể cả khi dùng cùng email. Bạn đăng ký tại trang dành cho nhà tuyển dụng bằng email hoặc Google.</p>
 <h2>Thông tin cần chuẩn bị</h2>
@@ -22,7 +22,6 @@ ARTICLES = [
 <h2>Sau khi đăng ký</h2>
 <ol>
   <li><strong>Xác thực email</strong> bằng liên kết ProCV gửi tới hộp thư.</li>
-  <li><strong>Khai báo nhu cầu tuyển dụng</strong>: vị trí, cấp bậc, số lượng, thời hạn tuyển hoặc tuyển liên tục, ngân sách dự kiến (tùy chọn).</li>
   <li>Chuyển tới <strong>checklist xác thực nhà tuyển dụng</strong> để mở khóa đăng tin và xem hồ sơ ứng viên.</li>
 </ol>
 <p>Đăng ký bằng Google sẽ yêu cầu hoàn thiện hồ sơ người liên hệ trước. Đăng ký không tự tạo công ty; bạn chọn hoặc tạo công ty trong checklist.</p>""",

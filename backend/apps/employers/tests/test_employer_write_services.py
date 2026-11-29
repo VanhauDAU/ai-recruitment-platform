@@ -28,7 +28,6 @@ from ..models import (
 from ..selectors import existing_recruiter_profile
 from ..services import (
     create_company_for_recruiter,
-    create_recruitment_need,
     emit_employer_event,
     mark_employer_notification_read,
     remove_company_image,
@@ -318,31 +317,6 @@ class NotificationServiceTests(TestCase):
         self.assertEqual(again.read_at, first.read_at)
 
 
-class RecruitmentNeedServiceTests(TestCase):
-    def test_need_counts_as_completed_when_created(self):
-        from apps.jobs.models import JobCategory
-
-        _, recruiter = make_recruiter('need-services@example.com')
-        category = JobCategory.objects.create(
-            name='Lập trình viên',
-            slug='lap-trinh-vien-services',
-            category_type=JobCategory.CategoryType.SPECIALIZATION,
-        )
-
-        need = create_recruitment_need(
-            recruiter=recruiter,
-            validated_data={
-                'position_category': category,
-                'position_level': 'staff',
-                'is_continuous': True,
-                'headcount': 2,
-            },
-        )
-
-        self.assertIsNotNone(need.completed_at)
-        self.assertEqual(need.recruiter, recruiter)
-
-
 class ReadPathsDoNotCreateProfilesTests(APITestCase):
     """GET endpoints answer for a profile-less employer without inserting one."""
 
@@ -353,7 +327,6 @@ class ReadPathsDoNotCreateProfilesTests(APITestCase):
         self.client.force_authenticate(self.user)
 
     def test_reads_answer_as_before_without_writing(self):
-        self.assertEqual(self.client.get(reverse('employer-recruitment-needs')).data, [])
         self.assertEqual(self.client.get(reverse('employer-company-documents')).data, [])
         self.assertEqual(self.client.get(reverse('employer-company')).status_code, 404)
         self.assertEqual(self.client.get(reverse('employer-company-members')).status_code, 403)

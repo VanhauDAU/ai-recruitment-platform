@@ -28,9 +28,7 @@ from apps.employers.models import (
     Company,
     EmployerVerificationCase,
     RecruiterProfile,
-    RecruitmentNeed,
 )
-from apps.jobs.models import JobCategory
 
 
 class AccountManagementG3ApiTests(TestCase):
@@ -204,17 +202,6 @@ class AccountManagementG3ApiTests(TestCase):
             recruiter=recruiter,
             company=company,
             status=EmployerVerificationCase.Status.APPROVED,
-        )
-        category = JobCategory.objects.create(
-            name='Nhu cầu cho thống kê tài khoản',
-            category_type=JobCategory.CategoryType.SPECIALIZATION,
-        )
-        RecruitmentNeed.objects.create(
-            recruiter=recruiter,
-            position_category=category,
-            position_level=RecruitmentNeed.PositionLevel.EMPLOYEE,
-            budget_source=RecruitmentNeed.BudgetSource.COMPANY,
-            completed_at=timezone.now(),
         )
         invitation = self.invite(email='summary-invited@example.com')
         self.assertEqual(invitation.status_code, 201)

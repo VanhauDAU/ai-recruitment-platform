@@ -157,10 +157,7 @@
   "employer_company_layout_undo": "Undo",
   "employer_company_save_changes": "Save changes",
   "employer_company_layout_read_only": "You can only view the company page layout.",
-  "employer_company_verify_trusted_badge": "Trusted account",
-  "employer_company_verify_default_company": "Your company profile",
-  "employer_company_verify_start_title": "Start on the right foundation",
-  "employer_company_verify_start_hint": "Verification helps candidates recognize trusted employers and protects your recruitment data.",
+  "employer_company_verify_illustration_alt": "Employer account verification illustration",
   "employer_company_verify_load_error": "Couldn't load your account verification status.",
   "employer_company_verify_greeting": "Hello,",
   "employer_company_verify_intro": "You can complete the security steps now, or continue to the dashboard and come back later.",
@@ -575,5 +572,10 @@
   "employer_company_form_trade_proof_title": "Proof of trade name",
   "employer_company_form_trade_proof_source_file": "Document",
   "employer_company_form_choose_file": "Choose file",
-  "employer_company_form_file_hint": "Maximum 5 MB; formats: .jpeg, .jpg, .png, .pdf"
+  "employer_company_form_file_hint": "Maximum 5 MB; formats: .jpeg, .jpg, .png, .pdf",
+  "employer_company_join_back_to_verify": "Back to account verification",
+  "employer_company_join_parallel_hint": "While waiting for join approval, you can still complete other independent steps (phone verification, data protection documents, DPA).",
+  "employer_company_linked_next_title": "Company linked!",
+  "employer_company_linked_next_desc": "Next step in verification: {step}.",
+  "employer_company_linked_next_cta": "Continue: {step}"
 }

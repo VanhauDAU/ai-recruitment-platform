@@ -19,7 +19,6 @@ from .account_resources import (
     account_consents_queryset,
     account_cvs_queryset,
     account_jobs_queryset,
-    account_recruitment_needs_queryset,
 )
 from .admin_audit import audit_logs_queryset, current_audit_revision
 from .users import auth_session_history, linked_oauth_provider
@@ -30,7 +29,6 @@ __all__ = [
     'account_consents_queryset',
     'account_cvs_queryset',
     'account_jobs_queryset',
-    'account_recruitment_needs_queryset',
     'auth_session_history',
     'account_activity_counts',
     'account_activity_timeline',

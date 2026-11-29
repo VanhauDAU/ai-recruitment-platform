@@ -8,6 +8,53 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-11-29
 
+#### Changed — Tự động chuyển bước và nhãn chờ duyệt ở Xác thực tài khoản nhà tuyển dụng
+
+- Trang `/tuyendung/app/xac-thuc-tai-khoan` (`EmployerVerificationChecklist`): ẩn nhãn
+  `Hoàn thành 100%` khi NTD đã nộp đủ 5/5 bước nhưng `verification_case.status` chưa `approved`,
+  thay bằng nhãn trạng thái (`Đang chờ duyệt`, `Đang xử lý`, `Cần bổ sung` hoặc nhãn thu hồi/từ chối),
+  và hiển thị icon đồng hồ kèm mũi tên mở lại ở các mục giấy tờ đang chờ duyệt.
+- Tự động chuyển bước qua tham số `?from=verify` sau khi hoàn thành từng bước
+  (`EmployerPhoneVerification`, `EmployerCompanySettings`, `EmployerBusinessLicenseForm`,
+  `EmployerDataProtectionForm`, giữ `returnUrl` sau khi đặt mật khẩu Google ở `PasswordLogin`)
+  và tự cuộn sang phần đồng ý DPA nền tảng sau khi nộp văn bản DLCN ứng viên.
+- Sửa lỗi nút *"Tiếp tục xác thực tài khoản"* ở `EmployerPhoneVerification` trỏ nhầm sang
+  `/tuyendung/app/xac-thuc-email` thành `/tuyendung/app/xac-thuc-tai-khoan`, đồng thời bổ sung
+  nút quay lại checklist trên màn chờ duyệt gia nhập công ty (`PendingCompanyJoin`).
+- Chuyển khối minh họa ở `EmployerVerificationPanel` sang cột bên phải (checklist bên trái,
+  ảnh minh họa bên phải), thay nội dung chữ cũ bằng ảnh WebP nén (`site/illustrations/employer-verification.webp`,
+  28 KB) lưu trên Cloudflare R2 và tách `publicAsset` mặc định về `https://media.procv.site`
+  trong `shared/config/assets.js`.
+
+#### Removed — Gỡ bỏ hoàn toàn tính năng Nhu cầu tuyển dụng của nhà tuyển dụng
+
+- **Backend**: xóa model `RecruitmentNeed` và `PositionLevel` trong `apps.employers`
+  (migration `employers.0014`), gỡ cột `RecruitmentCampaign.source_need`
+  (migration `campaigns.0010`), gỡ endpoints `/api/employer/recruitment-needs/`,
+  `/api/admin/accounts/{public_id}/recruitment-needs/`, trường `recruitment_need`
+  trên `/api/employer/dashboard/`, trường `section_counts.recruitment_needs`,
+  prefetch/snapshot/lock xác thực, legacy redirect `/account/settings/recruitment-demand`
+  và nội dung hướng dẫn/email liên quan.
+- **Frontend**: gỡ trang `/cai-dat/nhu-cau-tuyen-dung`, feature
+  `manage-employer-recruitment-needs`, mục menu Cài đặt, card "Nhu cầu ưu tiên"
+  trên Dashboard NTD, tab/thống kê tương ứng trong Chi tiết tài khoản Admin,
+  chỉ số trong modal Gỡ liên kết công ty, route thông báo và các khóa i18n không còn dùng
+  (tách `employer_account_gender_other` khỏi khóa dùng ké trước đây).
+
+#### Changed — Thiết kế lại giao diện quản lý yêu cầu dữ liệu cá nhân
+
+- Trang `/quan-tri/yeu-cau-du-lieu-ca-nhan` chuyển sang chuẩn danh sách quản trị dùng chung:
+  5 thẻ thống kê trạng thái và quá hạn SLA 72 giờ (Nghị định 13/2023), chip lọc nhanh
+  (sắp quá hạn 48–72 giờ, link tải còn hạn, người dùng đã hủy), tìm kiếm, lọc theo vai trò/khoảng
+  ngày, sắp xếp phía server trên mọi cột, xuất CSV trang hiện tại và in.
+- Thêm ngăn xem chi tiết yêu cầu (dữ liệu chủ thể, phạm vi CV/đơn ứng tuyển/tin nhắn/công ty
+  bị ảnh hưởng, cảnh báo chặn khi owner công ty còn thành viên khác, nhật ký kiểm toán và điều
+  hướng trước/sau) cùng hộp thoại `ActionDialog` hiển thị tác động và lý do mẫu khi hoàn tất
+  hoặc từ chối.
+- Backend `apps.privacy`: bổ sung `GET /api/admin/privacy/requests/summary/`,
+  `GET /api/admin/privacy/requests/{public_id}/`, tìm kiếm `q`, lọc `role`, `sla`, `export_active`,
+  `created_from`/`created_to` và whitelist `ordering`.
+
 #### Added — Nhà tuyển dụng xóa hẳn hồ sơ ứng tuyển đã đóng
 
 - Trang Quản lý hồ sơ: xóa từng hồ sơ, chọn nhiều hồ sơ, hoặc xóa mọi hồ sơ đã đóng theo bộ lọc.

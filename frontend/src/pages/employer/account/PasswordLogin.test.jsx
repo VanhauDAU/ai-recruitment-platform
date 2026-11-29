@@ -51,6 +51,17 @@ describe('EmployerPasswordLogin', () => {
     )
   })
 
+  it('preserves from=verify when returning to phone verification from the checklist', () => {
+    renderPage(
+      '/tuyendung/app/cai-dat/mat-khau'
+      + '?returnUrl=%2Ftuyendung%2Fapp%2Fxac-thuc-so-dien-thoai%3Ffrom%3Dverify',
+    )
+
+    expect(screen.getByTestId('success-redirect')).toHaveTextContent(
+      '/tuyendung/app/xac-thuc-so-dien-thoai?from=verify',
+    )
+  })
+
   it('ignores unrelated return destinations', () => {
     renderPage(
       '/tuyendung/app/cai-dat/mat-khau'

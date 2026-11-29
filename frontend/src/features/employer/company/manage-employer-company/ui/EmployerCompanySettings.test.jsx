@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import EmployerCompanySettings from './EmployerCompanySettings'
 
@@ -36,7 +36,10 @@ const api = vi.hoisted(() => ({
   decideCompanyJoinRequest: vi.fn(),
 }))
 
-vi.mock('@/entities/account/employer-profile', () => api)
+vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
+  ...await importOriginal(),
+  ...api,
+}))
 vi.mock('@/shared/ui/rich-text/RichTextEditor', () => ({
   default: ({ disabled, id, maxLength, onChange, placeholder, value = '' }) => (
     <textarea
@@ -698,5 +701,32 @@ describe('EmployerCompanySettings', () => {
       .toBeDisabled()
     expect(within(requestRegion).queryByRole('button', { name: /Rút yêu cầu/ }))
       .not.toBeInTheDocument()
+  })
+
+  it('auto-navigates to business license step after linking a company in verification flow', async () => {
+    api.getEmployerProfile
+      .mockResolvedValueOnce({
+        onboarding: { phone_verified: true, company_linked: false, business_doc_current: false },
+      })
+      .mockResolvedValueOnce({
+        onboarding: { phone_verified: true, company_linked: true, business_doc_current: false },
+      })
+    api.joinEmployerCompany.mockResolvedValue({ status: 'approved' })
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/tuyendung/app/cai-dat/cong-ty?update=true&from=verify']}>
+          <Routes>
+            <Route path="/tuyendung/app/cai-dat/cong-ty" element={<EmployerCompanySettings />} />
+            <Route path="/tuyendung/app/cai-dat/giay-phep-kinh-doanh" element={<p>Trang GPKD kế tiếp</p>} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Chọn' }))
+
+    expect(await screen.findByText('Trang GPKD kế tiếp')).toBeInTheDocument()
   })
 })

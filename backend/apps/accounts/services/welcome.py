@@ -119,10 +119,7 @@ def _employer_welcome(user, context):
         )
         % html_values
     )
-    next_steps = _(
-        'Quý khách có thể tiếp tục hoàn thiện hồ sơ, khai báo nhu cầu tuyển dụng và các bước '
-        'xác thực tài khoản.'
-    )
+    next_steps = _('Quý khách có thể tiếp tục hoàn thiện hồ sơ và các bước xác thực tài khoản.')
     footer = (
         _('Đây là email tự động từ dịch vụ %(site_name)s. Vui lòng không trả lời email này.')
         % html_values

@@ -5,7 +5,10 @@ import EmployerAccountVerificationCard from './EmployerAccountVerificationCard'
 
 const queryState = { data: undefined, isLoading: false }
 vi.mock('@tanstack/react-query', () => ({ useQuery: () => queryState }))
-vi.mock('@/entities/account/employer-profile', () => ({ getEmployerProfile: vi.fn() }))
+vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
+  ...await importOriginal(),
+  getEmployerProfile: vi.fn(),
+}))
 
 function renderCard() {
   return render(

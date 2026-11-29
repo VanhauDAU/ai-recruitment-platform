@@ -13,7 +13,6 @@ from .models import (
     EmployerNotification,
     EmployerPhoneVerificationEvent,
     RecruiterProfile,
-    RecruitmentNeed,
 )
 
 
@@ -164,25 +163,6 @@ class RecruiterProfileAdmin(admin.ModelAdmin):
             obj.company_id = persisted.company_id
             obj.company_role = persisted.company_role
         super().save_model(request, obj, form, change)
-
-
-@admin.register(RecruitmentNeed)
-class RecruitmentNeedAdmin(admin.ModelAdmin):
-    list_display = [
-        'recruiter',
-        'position_category',
-        'position_level',
-        'headcount',
-        'budget_source',
-        'completed_at',
-    ]
-    list_filter = ['position_level', 'budget_source', 'is_continuous']
-    search_fields = [
-        'recruiter__user__email',
-        'recruiter__company__company_name',
-        'position_category__name',
-    ]
-    readonly_fields = ['public_id', 'completed_at', 'created_at', 'updated_at']
 
 
 @admin.register(EmployerPhoneVerificationEvent)

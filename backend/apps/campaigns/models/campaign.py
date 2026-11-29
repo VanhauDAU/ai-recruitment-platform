@@ -53,13 +53,6 @@ class RecruitmentCampaign(models.Model):
     owner = models.ForeignKey(
         'employers.RecruiterProfile', on_delete=models.CASCADE, related_name='campaigns'
     )
-    source_need = models.ForeignKey(
-        'employers.RecruitmentNeed',
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='campaigns',
-    )
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     # Public landing page /tuyen-dung/<slug>; the slug is frozen once the

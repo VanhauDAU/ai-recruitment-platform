@@ -196,7 +196,6 @@ class ManagedAccountDetailSerializer(ManagedAccountSerializer):
         elif obj.is_employer:
             recruiter = getattr(obj, 'recruiter_profile', None)
             counts.update(
-                recruitment_needs=(recruiter.recruitment_needs.count() if recruiter else 0),
                 jobs=obj.posted_jobs.count(),
                 campaigns=recruiter.campaigns.count() if recruiter else 0,
                 verification_documents=(

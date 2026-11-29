@@ -104,21 +104,16 @@ def _recent_applications(applications):
 
 
 def build_employer_dashboard(user):
-    recruiter = (
-        RecruiterProfile.objects.select_related(
-            'user',
-            'company',
-            'verification_case',
-            'work_location',
-        )
-        .prefetch_related('recruitment_needs__position_category')
-        .get(user=user)
-    )
+    recruiter = RecruiterProfile.objects.select_related(
+        'user',
+        'company',
+        'verification_case',
+        'work_location',
+    ).get(user=user)
     jobs = Job.objects.filter(posted_by=user)
     applications = Application.objects.filter(job__posted_by=user, is_current=True)
     verification = build_employer_onboarding_steps(recruiter)
     company = recruiter.company if verification['company_linked'] else None
-    need = next(iter(recruiter.recruitment_needs.all()), None)
     readiness = build_employer_readiness(recruiter, onboarding=verification)
     verification_case = getattr(recruiter, 'verification_case', None)
 
@@ -139,16 +134,6 @@ def build_employer_dashboard(user):
         'summary': _summary(jobs, applications),
         'funnel': _funnel(applications),
         'application_activity': _application_activity(applications),
-        'recruitment_need': None
-        if need is None
-        else {
-            'position_category_name': need.position_category.name,
-            'position_level': need.position_level,
-            'position_level_label': need.get_position_level_display(),
-            'target_date': need.target_date,
-            'is_continuous': need.is_continuous,
-            'headcount': need.headcount,
-        },
         # Huy hiệu Sấm Chớp (ADR-0027): tiến độ của chính người đăng tin tại công ty này.
         'flash_badge': recruiter_flash_badge_state(company_id=company.pk, user_id=user.pk)
         if company

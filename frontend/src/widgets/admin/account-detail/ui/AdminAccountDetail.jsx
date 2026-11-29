@@ -64,7 +64,6 @@ const STATUS_META = {
 }
 
 const EMPLOYER_STATS = [
-  { key: 'recruitment_needs', label: m.admin_recruiter_count_needs },
   { key: 'jobs', label: m.admin_recruiter_count_jobs },
   { key: 'campaigns', label: m.admin_recruiter_count_campaigns },
   { key: 'verification_documents', label: m.admin_recruiter_count_documents },
@@ -156,7 +155,6 @@ function Overview({ account }) {
                   cvs: 'CV',
                   applications: 'Đơn ứng tuyển',
                   consents: 'Quyết định consent',
-                  recruitment_needs: 'Nhu cầu tuyển dụng',
                   jobs: 'Tin tuyển dụng',
                   campaigns: 'Chiến dịch',
                   verification_documents: 'Giấy tờ xác thực',
@@ -225,18 +223,6 @@ function EmployerRecruitment({ publicId }) {
       <Tabs
         size="small"
         items={[
-          {
-            key: 'needs',
-            label: 'Nhu cầu tuyển dụng',
-            children: <ResourceTable publicId={publicId} resource="recruitment-needs" columns={[
-              { title: 'Chuyên môn', dataIndex: 'position_category_name' },
-              { title: 'Cấp bậc', dataIndex: 'position_level_label' },
-              { title: 'Số lượng', dataIndex: 'headcount' },
-              { title: 'Nguồn ngân sách', dataIndex: 'budget_source_label' },
-              { title: 'Trạng thái', dataIndex: 'is_active', render: (value) => value ? 'Đang tuyển' : 'Ngừng tuyển' },
-            ]}
-            />,
-          },
           {
             key: 'jobs',
             label: 'Tin tuyển dụng',
