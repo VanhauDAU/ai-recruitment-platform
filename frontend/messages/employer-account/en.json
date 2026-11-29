@@ -620,5 +620,18 @@
   "employer_account_tabs_aria": "Account information sections",
   "employer_account_tab_account": "Account",
   "employer_account_tab_verification": "Verification",
-  "employer_account_tab_domain": "Company domain"
+  "employer_account_tab_domain": "Company domain",
+  "employer_account_checklist_step_short_phone": "Phone",
+  "employer_account_checklist_step_short_company": "Company",
+  "employer_account_checklist_step_short_business": "Business docs",
+  "employer_account_checklist_step_short_candidate_dpa": "Candidate DPA",
+  "employer_account_checklist_step_short_dpa": "Platform DPA",
+  "employer_account_checklist_status_pending_header": "Pending review",
+  "employer_account_checklist_status_in_review": "In review",
+  "employer_account_flow_back_to_checklist": "Back to account verification",
+  "employer_account_flow_next_step": "Next: {title}",
+  "employer_account_flow_all_submitted": "You've completed all 5 preparation steps.",
+  "employer_account_docs_submitted_toast": "Verification documents submitted",
+  "employer_account_dpa_scroll_to_platform": "Candidate document saved. Please accept the personal data processing agreement with {siteName} below to continue.",
+  "employer_account_dpa_scroll_to_candidate": "Platform DPA accepted. Please submit the candidate data processing document above to finish this section."
 }

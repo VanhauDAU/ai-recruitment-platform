@@ -2,19 +2,26 @@ import { EditOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Button, Modal, Radio, Skeleton, Tag } from 'antd'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import {
   employerProfileKeys,
   getEmployerProfile,
   getEmployerCompanyDocuments,
   getEmployerCompanyDocumentContent,
+  hasVerificationFlowParam,
   prepareEmployerUpload,
+  resolveEmployerVerificationState,
   uploadEmployerBusinessDocument,
   uploadEmployerCompanyDocument,
+  withVerificationFlowParam,
 } from '@/entities/account/employer-profile'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { EMPLOYER_COMPANY_SETTINGS_URL } from '@/shared/config/portals'
+import {
+  EMPLOYER_BUSINESS_LICENSE_URL,
+  EMPLOYER_COMPANY_SETTINGS_URL,
+  EMPLOYER_VERIFY_URL,
+} from '@/shared/config/portals'
 import { message } from '@/shared/lib/toast'
 import {
   currentDocumentSet,
@@ -47,6 +54,9 @@ export default function EmployerBusinessLicenseForm() {
   const [editingDocuments, setEditingDocuments] = useState(false)
   const [uploadState, setUploadState] = useState(null)
   const queryClient = useQueryClient()
+  const { search } = useLocation()
+  const navigate = useNavigate()
+  const fromVerify = hasVerificationFlowParam(search)
   const { siteName } = useSiteSettings()
   const profileQuery = useQuery({ queryKey: ['employer', 'profile'], queryFn: getEmployerProfile })
   const documentsQuery = useQuery({
@@ -55,10 +65,11 @@ export default function EmployerBusinessLicenseForm() {
   })
 
   async function refreshDashboard() {
-    await Promise.all([
+    const [profileResult] = await Promise.all([
       profileQuery.refetch(),
       queryClient.invalidateQueries({ queryKey: ['employer-dashboard'] }),
     ])
+    return profileResult
   }
 
   const documentMutation = useMutation({
@@ -163,8 +174,22 @@ export default function EmployerBusinessLicenseForm() {
       setReplacementFiles({})
       setEditingDocuments(false)
       setUploadState(null)
+      const profileResult = await refreshDashboard()
+      if (fromVerify) {
+        message.success(m.employer_account_docs_submitted_toast(), {
+          description: m.employer_account_docs_submitted_notice({ siteName }),
+        })
+        const nextState = resolveEmployerVerificationState(
+          profileResult?.data || profileQuery.data || {},
+          { siteName },
+        )
+        const nextStep = nextState.getNextStepAfter('business_doc_current', {
+          excludeRoute: EMPLOYER_BUSINESS_LICENSE_URL,
+        })
+        navigate(nextStep ? nextStep.flowTo : EMPLOYER_VERIFY_URL, { replace: true })
+        return
+      }
       setSubmissionConfirmed(true)
-      await refreshDashboard()
     },
     onError: (error) => {
       message.error(getApiErrorMessage(error, m.employer_account_docs_save_failed()))
@@ -284,6 +309,11 @@ export default function EmployerBusinessLicenseForm() {
     previewWindow.opener = null
     documentPreviewMutation.mutate({ document, previewWindow })
   }
+
+  const verificationState = resolveEmployerVerificationState(profileQuery.data || {}, { siteName })
+  const nextStepAfterDocs = verificationState.getNextStepAfter('business_doc_current', {
+    excludeRoute: EMPLOYER_BUSINESS_LICENSE_URL,
+  })
 
   return (
     <div>
@@ -442,7 +472,20 @@ export default function EmployerBusinessLicenseForm() {
         >
           {m.employer_account_docs_save()}
         </Button>
-        {!companyLinked && <p className="text-left text-xs leading-5 text-slate-500 sm:text-right">{m.employer_account_docs_need_company_before()}<Link to={`${EMPLOYER_COMPANY_SETTINGS_URL}?update=true`} className="font-medium text-[var(--brand-primary)] hover:text-[var(--brand-primary-hover)]">{m.employer_account_docs_need_company_link()}</Link>{m.employer_account_docs_need_company_after()}</p>}
+        {!companyLinked && (
+          <p className="text-left text-xs leading-5 text-slate-500 sm:text-right">
+            {m.employer_account_docs_need_company_before()}
+            <Link
+              to={fromVerify
+                ? withVerificationFlowParam(`${EMPLOYER_COMPANY_SETTINGS_URL}?update=true`)
+                : `${EMPLOYER_COMPANY_SETTINGS_URL}?update=true`}
+              className="font-medium text-[var(--brand-primary)] hover:text-[var(--brand-primary-hover)]"
+            >
+              {m.employer_account_docs_need_company_link()}
+            </Link>
+            {m.employer_account_docs_need_company_after()}
+          </p>
+        )}
       </div>
       }
       <Modal
@@ -450,9 +493,37 @@ export default function EmployerBusinessLicenseForm() {
         destroyOnHidden
         open={submissionConfirmed}
         title={m.employer_account_docs_modal_title()}
-        okText={m.employer_account_docs_modal_ok()}
-        onOk={() => setSubmissionConfirmed(false)}
         onCancel={() => setSubmissionConfirmed(false)}
+        footer={verificationState.verificationApproved ? (
+          <Button type="primary" onClick={() => setSubmissionConfirmed(false)}>
+            {m.employer_account_docs_modal_ok()}
+          </Button>
+        ) : (
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button onClick={() => setSubmissionConfirmed(false)}>
+              {m.employer_account_docs_modal_ok()}
+            </Button>
+            <Button
+              onClick={() => {
+                setSubmissionConfirmed(false)
+                navigate(EMPLOYER_VERIFY_URL)
+              }}
+            >
+              {m.employer_account_flow_back_to_checklist()}
+            </Button>
+            {nextStepAfterDocs && (
+              <Button
+                type="primary"
+                onClick={() => {
+                  setSubmissionConfirmed(false)
+                  navigate(nextStepAfterDocs.to)
+                }}
+              >
+                {m.employer_account_flow_next_step({ title: nextStepAfterDocs.shortTitle })}
+              </Button>
+            )}
+          </div>
+        )}
       >
         <p className="text-sm leading-6 text-slate-600">
           {m.employer_account_docs_submitted_notice({ siteName })}

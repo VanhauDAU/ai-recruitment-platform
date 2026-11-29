@@ -2,6 +2,7 @@ import { App } from 'antd'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import EmployerDataProtectionForm from './EmployerDataProtectionForm'
 
@@ -23,9 +24,12 @@ const {
   getEmployerProfile: vi.fn(),
   uploadEmployerDataProcessingAgreement: vi.fn(),
 }))
-const { message } = vi.hoisted(() => ({ message: { error: vi.fn(), success: vi.fn() } }))
+const { message } = vi.hoisted(() => ({
+  message: { error: vi.fn(), info: vi.fn(), success: vi.fn() },
+}))
 
-vi.mock('@/entities/account/employer-profile', () => ({
+vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
+  ...await importOriginal(),
   acceptEmployerDpa,
   employerProfileKeys,
   getEmployerCompanyDocumentContent,
@@ -39,11 +43,19 @@ vi.mock('@/entities/system/site-settings', async (importOriginal) => ({
 }))
 vi.mock('@/shared/lib/toast', () => ({ message }))
 
-function renderForm() {
+function renderForm(initialEntry = '/tuyendung/app/cai-dat/bao-ve-du-lieu-ca-nhan') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <App>
-      <QueryClientProvider client={client}><EmployerDataProtectionForm /></QueryClientProvider>
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <Routes>
+            <Route path="/tuyendung/app/cai-dat/bao-ve-du-lieu-ca-nhan" element={<EmployerDataProtectionForm />} />
+            <Route path="/tuyendung/app/xac-thuc-tai-khoan" element={<p>Trang checklist xác thực</p>} />
+            <Route path="/tuyendung/app/xac-thuc-so-dien-thoai" element={<p>Trang xác thực SĐT còn thiếu</p>} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>
     </App>,
   )
 }
@@ -68,6 +80,7 @@ describe('EmployerDataProtectionForm', () => {
     getEmployerProfile.mockReset()
     uploadEmployerDataProcessingAgreement.mockReset()
     message.error.mockReset()
+    message.info.mockReset()
     message.success.mockReset()
   })
 
@@ -415,5 +428,53 @@ describe('EmployerDataProtectionForm', () => {
     expect((await screen.findAllByText('Cần bổ sung')).length).toBeGreaterThan(0)
     expect(screen.getByText('Vui lòng bổ sung ngày ký.')).toBeVisible()
     expect(screen.queryByText('Hệ thống đang xử lý')).not.toBeInTheDocument()
+  })
+
+  it('auto-navigates back to verification checklist once both DPA steps are completed in verification flow', async () => {
+    const policy = {
+      available: true,
+      policy_version: 'test-dpa-v1',
+      document_sha256: 'a'.repeat(64),
+      document_url: 'https://example.test/dpa/test-dpa-v1',
+    }
+    getEmployerProfile
+      .mockResolvedValueOnce({
+        dpa_policy: policy,
+        onboarding: {
+          phone_verified: true,
+          company_linked: true,
+          business_doc_current: true,
+          candidate_dpa_submitted: true,
+          dpa_accepted: false,
+        },
+      })
+      .mockResolvedValueOnce({
+        dpa_status: 'current',
+        dpa_policy: policy,
+        onboarding: {
+          phone_verified: true,
+          company_linked: true,
+          business_doc_current: true,
+          candidate_dpa_submitted: true,
+          dpa_accepted: true,
+        },
+      })
+    getEmployerCompanyDocuments.mockResolvedValue([{
+      id: 1,
+      doc_type: 'data_processing_agreement',
+      file_name: 'thoa-thuan.docx',
+      status: 'pending',
+      is_current: true,
+    }])
+    acceptEmployerDpa.mockResolvedValue({})
+    const user = userEvent.setup()
+
+    renderForm('/tuyendung/app/cai-dat/bao-ve-du-lieu-ca-nhan?from=verify')
+
+    await screen.findByText('Hệ thống đang xử lý')
+    await user.click(screen.getByRole('checkbox', { name: /Xác nhận đồng ý với các điều khoản/i }))
+    await user.click(screen.getByRole('button', { name: 'Xác nhận' }))
+
+    expect(await screen.findByText('Trang checklist xác thực')).toBeInTheDocument()
   })
 })

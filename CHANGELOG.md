@@ -8,6 +8,24 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-11-29
 
+#### Changed — Tự động chuyển bước và nhãn chờ duyệt ở Xác thực tài khoản nhà tuyển dụng
+
+- Trang `/tuyendung/app/xac-thuc-tai-khoan` (`EmployerVerificationChecklist`): ẩn nhãn
+  `Hoàn thành 100%` khi NTD đã nộp đủ 5/5 bước nhưng `verification_case.status` chưa `approved`,
+  thay bằng nhãn trạng thái (`Đang chờ duyệt`, `Đang xử lý`, `Cần bổ sung` hoặc nhãn thu hồi/từ chối),
+  và hiển thị icon đồng hồ kèm mũi tên mở lại ở các mục giấy tờ đang chờ duyệt.
+- Tự động chuyển bước qua tham số `?from=verify` sau khi hoàn thành từng bước
+  (`EmployerPhoneVerification`, `EmployerCompanySettings`, `EmployerBusinessLicenseForm`,
+  `EmployerDataProtectionForm`, giữ `returnUrl` sau khi đặt mật khẩu Google ở `PasswordLogin`)
+  và tự cuộn sang phần đồng ý DPA nền tảng sau khi nộp văn bản DLCN ứng viên.
+- Sửa lỗi nút *"Tiếp tục xác thực tài khoản"* ở `EmployerPhoneVerification` trỏ nhầm sang
+  `/tuyendung/app/xac-thuc-email` thành `/tuyendung/app/xac-thuc-tai-khoan`, đồng thời bổ sung
+  nút quay lại checklist trên màn chờ duyệt gia nhập công ty (`PendingCompanyJoin`).
+- Chuyển khối minh họa ở `EmployerVerificationPanel` sang cột bên phải (checklist bên trái,
+  ảnh minh họa bên phải), thay nội dung chữ cũ bằng ảnh WebP nén (`site/illustrations/employer-verification.webp`,
+  28 KB) lưu trên Cloudflare R2 và tách `publicAsset` mặc định về `https://media.procv.site`
+  trong `shared/config/assets.js`.
+
 #### Removed — Gỡ bỏ hoàn toàn tính năng Nhu cầu tuyển dụng của nhà tuyển dụng
 
 - **Backend**: xóa model `RecruitmentNeed` và `PositionLevel` trong `apps.employers`

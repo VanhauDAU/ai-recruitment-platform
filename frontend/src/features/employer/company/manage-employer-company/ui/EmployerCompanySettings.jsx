@@ -1,8 +1,8 @@
 import { CheckCircleFilled, PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Badge, Button, Result, Skeleton, Tabs } from 'antd'
+import { Alert, Badge, Button, Result, Skeleton, Tabs } from 'antd'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
 import {
   employerProfileKeys,
   getEmployerCompanyCatalogs,
@@ -10,7 +10,10 @@ import {
   getCompanyJoinRequests,
   getEmployerProfile,
   getMyCompanyJoinRequest,
+  hasVerificationFlowParam,
+  resolveEmployerVerificationState,
 } from '@/entities/account/employer-profile'
+import { EMPLOYER_COMPANY_SETTINGS_URL, EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
 import { m } from '@/shared/config/i18n'
 import CompanyForm from './CompanyForm'
 import CompanyMembersPanel from './CompanyMembersPanel'
@@ -36,6 +39,10 @@ const OPTIONS = [
 
 export default function EmployerCompanySettings() {
   const [activeFlow, setActiveFlow] = useState('search')
+  const [justLinked, setJustLinked] = useState(false)
+  const { search } = useLocation()
+  const navigate = useNavigate()
+  const fromVerify = hasVerificationFlowParam(search)
   const queryClient = useQueryClient()
   const profileQuery = useQuery({ queryKey: ['employer', 'profile'], queryFn: getEmployerProfile })
   const industriesQuery = useQuery({ queryKey: ['employer', 'industries'], queryFn: getEmployerIndustries, staleTime: 10 * 60 * 1000 })
@@ -47,14 +54,26 @@ export default function EmployerCompanySettings() {
     enabled: profileQuery.isSuccess && !linked,
   })
 
-  async function refreshProfile() {
-    await Promise.all([
+  async function refreshProfile({ fromCompletion = false } = {}) {
+    const [profileResult] = await Promise.all([
       profileQuery.refetch(),
       queryClient.invalidateQueries({ queryKey: ['employer-dashboard'] }),
       queryClient.invalidateQueries({ queryKey: ['employer', 'companies'] }),
       queryClient.invalidateQueries({ queryKey: employerProfileKeys.companyUpdateRequests }),
       queryClient.invalidateQueries({ queryKey: employerProfileKeys.myCompanyJoinRequest }),
     ])
+    const nextProfile = profileResult?.data
+    if (fromCompletion && !linked && nextProfile?.onboarding?.company_linked) {
+      if (fromVerify) {
+        const nextState = resolveEmployerVerificationState(nextProfile)
+        const nextStep = nextState.getNextStepAfter('company_linked', {
+          excludeRoute: `${EMPLOYER_COMPANY_SETTINGS_URL}?update=true`,
+        })
+        navigate(nextStep ? nextStep.flowTo : EMPLOYER_VERIFY_URL, { replace: true })
+        return
+      }
+      setJustLinked(true)
+    }
   }
 
   if (profileQuery.isLoading || industriesQuery.isLoading || catalogsQuery.isLoading) return <Skeleton active paragraph={{ rows: 14 }} />
@@ -66,14 +85,48 @@ export default function EmployerCompanySettings() {
   const catalogs = catalogsQuery.data || { business_types: [], company_sizes: [], markets: [], target_customers: [] }
   const industries = industriesQuery.data || []
   if (profile.onboarding?.company_linked) {
-    const panel = <LinkedCompanyPanel profile={profile} catalogs={catalogs} industries={industries} onRefresh={refreshProfile} />
-    return profile.company_role === 'owner'
-      ? <ManagerCompanyTabs infoPanel={panel} onRefresh={refreshProfile} />
-      : panel
+    const verificationState = resolveEmployerVerificationState(profile)
+    const nextStep = verificationState.getNextStepAfter('company_linked', {
+      excludeRoute: `${EMPLOYER_COMPANY_SETTINGS_URL}?update=true`,
+    })
+    const linkedBanner = justLinked && !verificationState.verificationApproved ? (
+      <Alert
+        className="mb-4"
+        type="success"
+        showIcon
+        title={m.employer_company_linked_next_title()}
+        description={nextStep
+          ? m.employer_company_linked_next_desc({ step: nextStep.label })
+          : m.employer_account_flow_all_submitted()}
+        action={(
+          <div className="flex flex-wrap gap-2">
+            <Link to={EMPLOYER_VERIFY_URL}>
+              <Button size="small">{m.employer_company_join_back_to_verify()}</Button>
+            </Link>
+            {nextStep && (
+              <Link to={nextStep.to}>
+                <Button type="primary" size="small">
+                  {m.employer_company_linked_next_cta({ step: nextStep.shortTitle })}
+                </Button>
+              </Link>
+            )}
+          </div>
+        )}
+      />
+    ) : null
+    const panel = <LinkedCompanyPanel profile={profile} catalogs={catalogs} industries={industries} onRefresh={() => refreshProfile()} />
+    return (
+      <>
+        {linkedBanner}
+        {profile.company_role === 'owner'
+          ? <ManagerCompanyTabs infoPanel={panel} onRefresh={() => refreshProfile()} />
+          : panel}
+      </>
+    )
   }
   if (joinRequestQuery.isLoading) return <Skeleton active paragraph={{ rows: 4 }} />
   if (joinRequestQuery.data?.public_id) {
-    return <PendingCompanyJoin joinRequest={joinRequestQuery.data} onChanged={refreshProfile} />
+    return <PendingCompanyJoin joinRequest={joinRequestQuery.data} onChanged={() => refreshProfile()} />
   }
 
   return (
@@ -92,8 +145,8 @@ export default function EmployerCompanySettings() {
       </div>
       <div className="company-flow-content" role="tabpanel">
         {activeFlow === 'search'
-          ? <CompanySearchPanel onLinked={refreshProfile} onCreateInstead={() => setActiveFlow('create')} />
-          : <CompanyForm catalogs={catalogs} industries={industries} onCompleted={refreshProfile} />}
+          ? <CompanySearchPanel onLinked={() => refreshProfile({ fromCompletion: true })} onCreateInstead={() => setActiveFlow('create')} />
+          : <CompanyForm catalogs={catalogs} industries={industries} onCompleted={() => refreshProfile({ fromCompletion: true })} />}
       </div>
     </div>
   )

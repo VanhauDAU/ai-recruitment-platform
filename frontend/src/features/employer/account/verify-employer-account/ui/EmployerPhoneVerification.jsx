@@ -7,11 +7,13 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Button, Form, Result, Skeleton } from 'antd'
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import {
   employerProfileKeys,
   getEmployerPhoneChallenge,
   getEmployerProfile,
+  hasVerificationFlowParam,
+  resolveEmployerVerificationState,
   sendEmployerPhoneOtp,
   verifyEmployerPhoneOtp,
 } from '@/entities/account/employer-profile'
@@ -19,9 +21,9 @@ import { useSession } from '@/entities/account/session'
 import { DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import {
-  EMPLOYER_ACCOUNT_VERIFY_URL,
   EMPLOYER_PASSWORD_SETTINGS_URL,
   EMPLOYER_PHONE_VERIFY_URL,
+  EMPLOYER_VERIFY_URL,
 } from '@/shared/config/portals'
 import { message } from '@/shared/lib/toast'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
@@ -32,10 +34,6 @@ import { m } from '@/shared/config/i18n'
 
 const BANNER_SRC = '/images/employer/phone-verify-banner.png'
 const BANNER_WEBP_SRC = '/images/employer/phone-verify-banner.webp'
-const PASSWORD_SETTINGS_FROM_PHONE_URL = getPasswordSetupFromPhoneUrl(
-  EMPLOYER_PASSWORD_SETTINGS_URL,
-  EMPLOYER_PHONE_VERIFY_URL,
-)
 const ACTIVE_DISPATCH_STATES = new Set(['queued', 'dispatching', 'retry_pending'])
 
 const BENEFITS = [
@@ -75,7 +73,14 @@ function VerificationBanner() {
 
 export default function EmployerPhoneVerification() {
   const { user, refreshSession } = useSession()
-  const { settings } = useSiteSettings()
+  const { settings, siteName } = useSiteSettings()
+  const { search } = useLocation()
+  const navigate = useNavigate()
+  const fromVerify = hasVerificationFlowParam(search)
+  const passwordSettingsFromPhoneUrl = getPasswordSetupFromPhoneUrl(
+    EMPLOYER_PASSWORD_SETTINGS_URL,
+    fromVerify ? `${EMPLOYER_PHONE_VERIFY_URL}?from=verify` : EMPLOYER_PHONE_VERIFY_URL,
+  )
   const queryClient = useQueryClient()
   const [form] = Form.useForm()
   const [passwordForm] = Form.useForm()
@@ -118,11 +123,12 @@ export default function EmployerPhoneVerification() {
   const verifyMutation = useMutation({
     mutationFn: ({ code }) => verifyEmployerPhoneOtp(challenge.public_id, code),
     onSuccess: async () => {
-      if (flowMode === 'phone_change') message.success(m.employer_account_phone_new_verified())
+      const currentMode = flowMode
+      if (currentMode === 'phone_change') message.success(m.employer_account_phone_new_verified())
       else message.success(m.employer_account_phone_verified_toast(), toastSoundOptions('celebrate'))
       // Load the verified state first: resetting the flow before the profile
       // refreshes showed the empty verification form again for a moment.
-      await Promise.all([
+      const [profileResult] = await Promise.all([
         profileQuery.refetch(),
         refreshSession(),
         queryClient.invalidateQueries({ queryKey: ['employer-dashboard'] }),
@@ -130,6 +136,16 @@ export default function EmployerPhoneVerification() {
       ])
       setChallenge(null)
       setFlowMode(null)
+      if (fromVerify && currentMode !== 'phone_change' && currentMode !== 'reverify') {
+        const nextState = resolveEmployerVerificationState(
+          profileResult?.data || profileQuery.data || {},
+          { siteName },
+        )
+        const nextStep = nextState.getNextStepAfter('phone_verified', {
+          excludeRoute: EMPLOYER_PHONE_VERIFY_URL,
+        })
+        navigate(nextStep ? nextStep.flowTo : EMPLOYER_VERIFY_URL, { replace: true })
+      }
     },
     onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_phone_invalid_code())),
   })
@@ -173,6 +189,10 @@ export default function EmployerPhoneVerification() {
   const profile = profileQuery.data || {}
   const verifiedPhone = profile.verified_phone || profile.contact_phone || ''
   const alreadyVerified = Boolean(profile.onboarding?.phone_verified)
+  const verificationState = resolveEmployerVerificationState(profile, { siteName })
+  const nextStep = verificationState.getNextStepAfter('phone_verified', {
+    excludeRoute: EMPLOYER_PHONE_VERIFY_URL,
+  })
   if (alreadyVerified && !flowMode) {
     return (
       <>
@@ -184,8 +204,19 @@ export default function EmployerPhoneVerification() {
             title={m.employer_account_phone_verified_title()}
             subTitle={verifiedPhone}
             extra={[
-              <Link key="continue" to={EMPLOYER_ACCOUNT_VERIFY_URL}>
-                <Button type="primary">{m.employer_account_phone_continue_verification()}</Button>
+              nextStep ? (
+                <Link key="next" to={fromVerify ? nextStep.flowTo : nextStep.to}>
+                  <Button type="primary">
+                    {m.employer_account_flow_next_step({ title: nextStep.shortTitle })}
+                  </Button>
+                </Link>
+              ) : null,
+              <Link key="continue" to={EMPLOYER_VERIFY_URL}>
+                <Button type={nextStep ? 'default' : 'primary'}>
+                  {nextStep
+                    ? m.employer_account_flow_back_to_checklist()
+                    : m.employer_account_phone_continue_verification()}
+                </Button>
               </Link>,
               <Button
                 key="change"
@@ -206,7 +237,7 @@ export default function EmployerPhoneVerification() {
               >
                 {m.employer_account_phone_reverify()}
               </Button>,
-            ]}
+            ].filter(Boolean)}
           />
         </div>
       </>
@@ -224,7 +255,7 @@ export default function EmployerPhoneVerification() {
             description={(
               <span>
                 {m.employer_account_phone_no_password_before()}{' '}
-                <Link to={PASSWORD_SETTINGS_FROM_PHONE_URL} className="font-bold">
+                <Link to={passwordSettingsFromPhoneUrl} className="font-bold">
                   {m.employer_account_phone_no_password_link()}
                 </Link>{' '}
                 {m.employer_account_phone_no_password_after({ hotline, supportEmail })}

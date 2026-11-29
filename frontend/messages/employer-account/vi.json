@@ -564,5 +564,18 @@
   "employer_account_tabs_aria": "Mục thông tin tài khoản",
   "employer_account_tab_account": "Tài khoản",
   "employer_account_tab_verification": "Xác thực",
-  "employer_account_tab_domain": "Tên miền công ty"
+  "employer_account_tab_domain": "Tên miền công ty",
+  "employer_account_checklist_step_short_phone": "Số điện thoại",
+  "employer_account_checklist_step_short_company": "Công ty",
+  "employer_account_checklist_step_short_business": "Giấy tờ đại diện",
+  "employer_account_checklist_step_short_candidate_dpa": "DLCN ứng viên",
+  "employer_account_checklist_step_short_dpa": "DPA nền tảng",
+  "employer_account_checklist_status_pending_header": "Đang chờ duyệt",
+  "employer_account_checklist_status_in_review": "Đang xử lý",
+  "employer_account_flow_back_to_checklist": "Quay lại Xác thực tài khoản",
+  "employer_account_flow_next_step": "Tiếp tục: {title}",
+  "employer_account_flow_all_submitted": "Bạn đã hoàn tất đủ 5/5 bước chuẩn bị hồ sơ.",
+  "employer_account_docs_submitted_toast": "Đã gửi tài liệu xác thực",
+  "employer_account_dpa_scroll_to_platform": "Đã lưu văn bản ứng viên. Vui lòng đồng ý Thỏa thuận xử lý DLCN với {siteName} ở bên dưới để tiếp tục.",
+  "employer_account_dpa_scroll_to_candidate": "Đã xác nhận DPA nền tảng. Vui lòng nộp văn bản xử lý dữ liệu ứng viên ở phía trên để hoàn tất mục này."
 }
