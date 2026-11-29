@@ -14,6 +14,7 @@ const { accountApi, verificationApi, useSession } = vi.hoisted(() => ({
     getAdminCompanyDomainClaims: vi.fn(),
     getAdminCompanyDomainClaimSummary: vi.fn(),
     getAdminEmployerVerifications: vi.fn(),
+    getAdminEmployerVerificationSummary: vi.fn(),
   },
   useSession: vi.fn(),
 }))
@@ -80,6 +81,15 @@ describe('AdminAccountManagement overview', () => {
     accountApi.getAdminAccountSummary.mockResolvedValue(SUMMARY)
     accountApi.getAdminAccounts.mockResolvedValue({ count: 0, results: [] })
     verificationApi.getAdminEmployerVerifications.mockResolvedValue({ count: 0, results: [] })
+    verificationApi.getAdminEmployerVerificationSummary.mockResolvedValue({
+      pending: 0,
+      overdue: 0,
+      changes_requested: 0,
+      approved: 0,
+      rejected: 0,
+      revoked: 0,
+      expired: 0,
+    })
     verificationApi.getAdminCompanyDomainClaims.mockResolvedValue({ count: 0, results: [] })
     verificationApi.getAdminCompanyDomainClaimSummary.mockResolvedValue({
       total: 3,
