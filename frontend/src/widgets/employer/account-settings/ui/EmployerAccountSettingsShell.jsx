@@ -5,7 +5,6 @@ import {
   SafetyCertificateOutlined,
   SettingOutlined,
   ShareAltOutlined,
-  SolutionOutlined,
   UserOutlined,
 } from '@ant-design/icons'
 import { Select, Tooltip } from 'antd'
@@ -18,7 +17,6 @@ import {
   EMPLOYER_GENERAL_SETTINGS_URL,
   EMPLOYER_INTEGRATIONS_URL,
   EMPLOYER_PASSWORD_SETTINGS_URL,
-  EMPLOYER_RECRUITMENT_DEMAND_URL,
 } from '@/shared/config/portals'
 import { m } from '@/shared/config/i18n'
 
@@ -28,7 +26,6 @@ const ITEMS = [
   { to: EMPLOYER_BUSINESS_LICENSE_URL, label: m.employer_account_docs_business_registration(), icon: FileProtectOutlined },
   { to: EMPLOYER_DATA_PROTECTION_URL, label: m.employer_account_settings_nav_dpa(), icon: SafetyCertificateOutlined },
   { to: EMPLOYER_COMPANY_SETTINGS_URL, label: m.employer_account_settings_nav_company(), icon: BankOutlined },
-  { to: EMPLOYER_RECRUITMENT_DEMAND_URL, label: m.employer_account_settings_nav_demand(), icon: SolutionOutlined },
   { to: EMPLOYER_INTEGRATIONS_URL, label: m.employer_account_settings_nav_integrations(), icon: ShareAltOutlined },
   { to: EMPLOYER_GENERAL_SETTINGS_URL, label: m.employer_account_settings_nav_general(), icon: SettingOutlined },
 ]

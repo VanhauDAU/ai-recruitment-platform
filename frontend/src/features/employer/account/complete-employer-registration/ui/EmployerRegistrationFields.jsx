@@ -26,7 +26,7 @@ export default function EmployerRegistrationFields({ provinces = [], locationsLo
         <Radio.Group className="flex flex-wrap items-center gap-x-5 gap-y-2 py-2">
           <Radio value="male">{m.employer_account_info_gender_male()}</Radio>
           <Radio value="female">{m.employer_account_info_gender_female()}</Radio>
-          <Radio value="other">{m.employer_account_need_topic_other()}</Radio>
+          <Radio value="other">{m.employer_account_gender_other()}</Radio>
         </Radio.Group>
       </Form.Item>
 

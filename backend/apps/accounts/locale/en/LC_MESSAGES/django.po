@@ -808,8 +808,8 @@ msgstr "Complete your job-seeking profile"
 msgid "Tài khoản Nhà tuyển dụng của Quý khách đã được đăng ký thành công."
 msgstr "Your employer account has been registered successfully."
 
-msgid "Quý khách có thể tiếp tục hoàn thiện hồ sơ, khai báo nhu cầu tuyển dụng và các bước xác thực tài khoản."
-msgstr "You can now complete your profile, declare your hiring needs and go through the account verification steps."
+msgid "Quý khách có thể tiếp tục hoàn thiện hồ sơ và các bước xác thực tài khoản."
+msgstr "You can continue completing your profile and account verification steps."
 
 msgid "Chào mừng bạn đến với %(site_name)s"
 msgstr "Welcome to %(site_name)s"

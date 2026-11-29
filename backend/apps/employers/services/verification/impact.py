@@ -53,7 +53,6 @@ def verification_snapshot_scope(case):
     company = Company.objects.get(pk=case.company_id) if case.company_id else None
     if company is not None:
         case._state.fields_cache['company'] = company
-    recruitment_needs = _prefetched_rows(recruiter, 'recruitment_needs')
     campaigns = _prefetched_rows(recruiter, 'campaigns')
     jobs = _prefetched_rows(user, 'posted_jobs')
     documents = _prefetched_rows(case, 'documents')
@@ -84,7 +83,6 @@ def verification_snapshot_scope(case):
         recruiter=recruiter,
         case=case,
         company=company,
-        recruitment_needs=recruitment_needs,
         campaigns=campaigns,
         jobs=jobs,
         documents=documents,
@@ -101,7 +99,6 @@ def integrity_fingerprint(case, *, scope=None):
     recruiter = scope.recruiter if scope else case.recruiter
     user = scope.user if scope else recruiter.user
     company = scope.company if scope else (case.company if case.company_id else None)
-    needs = scope.recruitment_needs if scope else tuple(recruiter.recruitment_needs.order_by('pk'))
     campaigns = scope.campaigns if scope else tuple(recruiter.campaigns.order_by('pk'))
     jobs = scope.jobs if scope else tuple(user.posted_jobs.order_by('pk'))
     documents = scope.documents if scope else tuple(case.documents.order_by('pk'))
@@ -116,7 +113,6 @@ def integrity_fingerprint(case, *, scope=None):
     # Preview may reuse prefetched relations while confirm reloads and locks the
     # same rows in canonical PK order. Normalize every collection before
     # hashing so order alone never invalidates an otherwise unchanged impact.
-    needs = tuple(sorted(needs, key=lambda item: item.pk))
     campaigns = tuple(sorted(campaigns, key=lambda item: item.pk))
     jobs = tuple(sorted(jobs, key=lambda item: item.pk))
     documents = tuple(sorted(documents, key=lambda item: item.pk))
@@ -190,15 +186,6 @@ def integrity_fingerprint(case, *, scope=None):
             if company
             else None
         ),
-        'needs': [
-            [
-                need.public_id,
-                need.is_active,
-                _timestamp_marker(need.completed_at),
-                _timestamp_marker(need.updated_at),
-            ]
-            for need in needs
-        ],
         'campaigns': [
             [
                 campaign.public_id,

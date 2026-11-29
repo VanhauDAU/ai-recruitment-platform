@@ -1,26 +1,19 @@
-"""Employer registration and the onboarding recruitment need."""
+"""Employer registration tests."""
 
-from datetime import timedelta
 from unittest.mock import patch
 
 from django.core.cache import cache
 from django.test import override_settings
 from django.urls import reverse
-from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
 from apps.accounts.models import AuthEmailJob, SocialAccount, User
-from apps.jobs.models import JobCategory
 from apps.locations.models import Location
 from apps.sitecontent.models import SiteSetting
 
 from ..models import (
     RecruiterProfile,
-    RecruitmentNeed,
-)
-from .factories import (
-    make_recruiter,
 )
 
 
@@ -243,151 +236,3 @@ class EmployerRegistrationTests(APITestCase):
             format='json',
         )
         self.assertEqual(duplicate_phone.status_code, status.HTTP_200_OK, duplicate_phone.data)
-
-
-class RecruitmentNeedTests(APITestCase):
-    def setUp(self):
-        self.user, self.recruiter = make_recruiter(phone_verified=False)
-        self.user.email_verified = True
-        self.user.save(update_fields=['email_verified', 'updated_at'])
-        self.recruiter.registration_completed_at = timezone.now()
-        self.recruiter.save()
-        self.category = JobCategory.objects.create(
-            name='Kinh doanh phần mềm',
-            category_type=JobCategory.CategoryType.SPECIALIZATION,
-        )
-        self.payload = {
-            'position_category': self.category.id,
-            'position_level': RecruitmentNeed.PositionLevel.EMPLOYEE,
-            'target_date': (timezone.localdate() + timedelta(days=30)).isoformat(),
-            'is_continuous': False,
-            'headcount': 3,
-            'budget_min': 5_000_000,
-            'budget_max': 10_000_000,
-            'budget_source': RecruitmentNeed.BudgetSource.COMPANY,
-            'consultation_topics': [RecruitmentNeed.ConsultationTopic.PROMOTIONS],
-        }
-        self.client.force_authenticate(user=self.user)
-
-    def test_verified_employer_finishes_onboarding_without_recruitment_need(self):
-        session = self.client.get(reverse('auth-me'))
-
-        self.assertFalse(session.data['employer_onboarding_required'])
-        self.assertEqual(session.data['employer_onboarding_step'], 'complete')
-        self.assertFalse(session.data['employer_verification_completed'])
-        self.assertFalse(RecruitmentNeed.objects.filter(recruiter=self.recruiter).exists())
-
-    def test_recruitment_demand_crud_manages_needs(self):
-        first = self.client.post(reverse('employer-recruitment-needs'), self.payload, format='json')
-        second = self.client.post(
-            reverse('employer-recruitment-needs'),
-            {
-                **self.payload,
-                'headcount': 5,
-                'is_continuous': True,
-                'target_date': None,
-            },
-            format='json',
-        )
-
-        self.assertEqual(first.status_code, status.HTTP_201_CREATED, first.data)
-        self.assertEqual(first.data['position_category_name'], self.category.name)
-        self.assertEqual(second.status_code, status.HTTP_201_CREATED, second.data)
-        listed = self.client.get(reverse('employer-recruitment-needs'))
-        self.assertEqual(listed.status_code, status.HTTP_200_OK, listed.data)
-        self.assertEqual(len(listed.data), 2)
-
-        detail_url = reverse('employer-recruitment-need-detail', args=[second.data['public_id']])
-        toggled = self.client.patch(detail_url, {'is_active': False}, format='json')
-        self.assertEqual(toggled.status_code, status.HTTP_200_OK, toggled.data)
-        self.assertFalse(toggled.data['is_active'])
-        deleted = self.client.delete(detail_url)
-        self.assertEqual(deleted.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertEqual(RecruitmentNeed.objects.filter(recruiter=self.recruiter).count(), 1)
-
-    def test_recruitment_need_rejects_non_specialization_category(self):
-        domain = JobCategory.objects.create(
-            name='Công nghệ',
-            category_type=JobCategory.CategoryType.DOMAIN,
-        )
-        response = self.client.post(
-            reverse('employer-recruitment-needs'),
-            {
-                **self.payload,
-                'position_category': domain.id,
-            },
-            format='json',
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('position_category', response.data)
-
-    def test_recruitment_need_rejects_past_date_and_inverted_budget(self):
-        past_date = self.client.post(
-            reverse('employer-recruitment-needs'),
-            {
-                **self.payload,
-                'target_date': (timezone.localdate() - timedelta(days=1)).isoformat(),
-            },
-            format='json',
-        )
-        self.assertEqual(past_date.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('target_date', past_date.data)
-
-        inverted_budget = self.client.post(
-            reverse('employer-recruitment-needs'),
-            {
-                **self.payload,
-                'budget_min': 20_000_000,
-                'budget_max': 10_000_000,
-            },
-            format='json',
-        )
-        self.assertEqual(inverted_budget.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('budget_max', inverted_budget.data)
-
-    def test_recruitment_need_rejects_budget_below_one_million(self):
-        response = self.client.post(
-            reverse('employer-recruitment-needs'),
-            {
-                **self.payload,
-                'budget_min': 999_999,
-                'budget_max': 2_000_000,
-            },
-            format='json',
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('budget_min', response.data)
-
-    def test_recruitment_need_accepts_at_most_one_consultation_topic(self):
-        response = self.client.post(
-            reverse('employer-recruitment-needs'),
-            {
-                **self.payload,
-                'consultation_topics': [
-                    RecruitmentNeed.ConsultationTopic.FREE_POSTING,
-                    RecruitmentNeed.ConsultationTopic.PROMOTIONS,
-                ],
-            },
-            format='json',
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn('consultation_topics', response.data)
-
-    def test_continuous_hiring_clears_target_date_and_budget_is_optional(self):
-        response = self.client.post(
-            reverse('employer-recruitment-needs'),
-            {
-                **self.payload,
-                'target_date': None,
-                'is_continuous': True,
-                'budget_min': None,
-                'budget_max': None,
-            },
-            format='json',
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED, response.data)
-        self.assertIsNone(response.data['target_date'])

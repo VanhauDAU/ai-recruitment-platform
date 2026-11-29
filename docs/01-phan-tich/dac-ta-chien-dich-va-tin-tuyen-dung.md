@@ -52,11 +52,10 @@ tin (`headcount` trong API), không nhập tay (chốt với user 18/11/2026).
 - Thông tin của chiến dịch (ghi được qua API từ 2026-11-18):
   - `start_date`/`target_date` hoặc `is_continuous`;
   - ngân sách min/max và nguồn;
-  - ghi chú (`description`);
-  - truy ngược `source_need` (nhu cầu tư vấn).
-  Ba trường vị trí chuyên môn, cấp bậc, `headcount_target` (thừa hưởng từ nhu
-  cầu tuyển dụng khi đăng ký, chỉ chứa được một vị trí) đã bị gỡ ở migration
-  `employers.0066`.
+  - ghi chú (`description`).
+  Ba trường vị trí chuyên môn, cấp bậc, `headcount_target` (trước đây gắn với nhu
+  cầu tuyển dụng ban đầu) đã bị gỡ ở migration `employers.0066`; model
+  `RecruitmentNeed` và cột `source_need` đã được gỡ hoàn toàn sau đó.
 - Ràng buộc (kiểm ở serializer, service và CheckConstraint):
   - `target_date ≥ start_date`, `budget_max ≥ budget_min`;
   - chỉ đổi `start_date` khi còn `draft`/`scheduled`;

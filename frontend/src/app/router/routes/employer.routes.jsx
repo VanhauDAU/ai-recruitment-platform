@@ -36,7 +36,6 @@ import {
   EmployerNotificationsPage,
   EmployerPasswordLoginPage,
   EmployerPersonalDataProtectionPage,
-  EmployerRecruitmentDemandPage,
   EmployerPhoneVerifyPage,
   EmployerRegisterPage,
   EmployerServicesPage,
@@ -112,7 +111,6 @@ export function employerRoutes() {
             <Route path={employerAppPath('/cai-dat/cong-ty')} element={<EmployerCompanySettingsPage />} />
             <Route path={employerAppPath('/cai-dat/giay-phep-kinh-doanh')} element={<EmployerBusinessLicensePage />} />
             <Route path={employerAppPath('/cai-dat/bao-ve-du-lieu-ca-nhan')} element={<EmployerPersonalDataProtectionPage />} />
-            <Route path={employerAppPath('/cai-dat/nhu-cau-tuyen-dung')} element={<EmployerRecruitmentDemandPage />} />
             <Route path={employerAppPath('/cai-dat/chung')} element={<EmployerGeneralSettingsPage />} />
             <Route path={employerAppPath('/cai-dat/tich-hop')} element={<EmployerIntegrationsPage />} />
             <Route path={employerAppPath('/tong-quan')} element={<EmployerDashboardPage />} />

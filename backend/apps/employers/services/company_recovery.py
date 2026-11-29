@@ -33,7 +33,6 @@ from ..models import (
     EmployerVerificationCase,
     EmployerVerificationEvent,
     RecruiterProfile,
-    RecruitmentNeed,
 )
 from ..models.company_update import REQUESTER_EDITABLE_COMPANY_UPDATE_STATUSES
 from .company_membership import company_owners
@@ -122,15 +121,14 @@ def _open_update_requests(user, company):
 def _clean_snapshot(user, recruiter, verification_case, company):
     """Group what the link carries: kept as is, withdrawn by the unlink, or blocking.
 
-    Recruitment needs belong to the recruiter, and history is audit evidence:
-    neither blocks. Verification proved representation of this company only, so
-    it is withdrawn with the link even when approved. Compliance holds stay on
-    the recruiter until the next approval, so they do not block here either.
-    Only live business under this company blocks, with the step to undo it.
+    History is audit evidence, so it does not block. Verification proved
+    representation of this company only, so it is withdrawn with the link even
+    when approved. Compliance holds stay on the recruiter until the next
+    approval, so they do not block here either. Only live business under this
+    company blocks, with the step to undo it.
     """
     case_status = verification_case.status if verification_case is not None else ''
     counts = {
-        'recruitment_needs': RecruitmentNeed.objects.filter(recruiter=recruiter).count(),
         'jobs': Job.objects.filter(posted_by=user).count(),
         'active_jobs': Job.objects.filter(
             posted_by=user, company=company, status=Job.Status.ACTIVE

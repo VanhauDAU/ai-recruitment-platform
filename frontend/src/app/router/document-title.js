@@ -62,7 +62,6 @@ const EXACT_EMPLOYER_TITLES = new Map([
   [employerAppPath('/cai-dat/cong-ty'), m.employer_workspace_title_company_info()],
   [employerAppPath('/cai-dat/giay-phep-kinh-doanh'), m.employer_workspace_title_business_registration()],
   [employerAppPath('/cai-dat/bao-ve-du-lieu-ca-nhan'), m.employer_workspace_title_personal_data_protection()],
-  [employerAppPath('/cai-dat/nhu-cau-tuyen-dung'), m.employer_workspace_title_recruitment_demand()],
   [employerAppPath('/cai-dat/chung'), m.employer_workspace_title_general_settings()],
   [employerAppPath('/cai-dat/tich-hop'), m.employer_workspace_title_integrations()],
   [employerAppPath('/oauth/callback'), m.employer_workspace_title_oauth_callback()],

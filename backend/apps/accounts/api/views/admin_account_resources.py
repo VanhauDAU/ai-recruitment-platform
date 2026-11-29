@@ -13,7 +13,6 @@ from ...selectors import (
     account_consents_queryset,
     account_cvs_queryset,
     account_jobs_queryset,
-    account_recruitment_needs_queryset,
     account_sessions_queryset,
 )
 from ..serializers.admin_account_resources import (
@@ -22,7 +21,6 @@ from ..serializers.admin_account_resources import (
     AdminCandidateConsentSerializer,
     AdminCvSerializer,
     AdminJobSerializer,
-    AdminRecruitmentNeedSerializer,
 )
 from ..serializers.managed_accounts import (
     AccountActivityPageSerializer,
@@ -56,16 +54,6 @@ class AccountResourceActionsMixin:
     def consents(self, request, public_id=None):
         return self._paginated(
             account_consents_queryset(self.get_object()), AdminCandidateConsentSerializer
-        )
-
-    @extend_schema(
-        summary='Nhu cầu tuyển dụng của NTD',
-        responses={200: AdminRecruitmentNeedSerializer(many=True)},
-    )
-    @action(detail=True, methods=['get'], url_path='recruitment-needs')
-    def recruitment_needs(self, request, public_id=None):
-        return self._paginated(
-            account_recruitment_needs_queryset(self.get_object()), AdminRecruitmentNeedSerializer
         )
 
     @extend_schema(summary='Tin tuyển dụng của NTD', responses={200: AdminJobSerializer(many=True)})

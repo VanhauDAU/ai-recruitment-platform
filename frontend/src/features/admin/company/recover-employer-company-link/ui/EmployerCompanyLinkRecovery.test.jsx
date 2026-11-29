@@ -43,7 +43,7 @@ describe('EmployerCompanyLinkRecovery', () => {
       can_apply: true,
       blockers: [],
       withdrawals: ['VERIFICATION_DOCUMENTS'],
-      counts: { active_jobs: 0, open_campaigns: 0, other_members: 0, recruitment_needs: 1, active_compliance_holds: 1 },
+      counts: { active_jobs: 0, open_campaigns: 0, other_members: 0, active_compliance_holds: 1 },
       impact_token: 'impact-clean',
     })
     api.unlinkEmployerCompany.mockResolvedValue({ context: { company: null } })
@@ -72,7 +72,7 @@ describe('EmployerCompanyLinkRecovery', () => {
       can_apply: false,
       blockers: ['ACTIVE_JOBS_EXIST'],
       withdrawals: [],
-      counts: { active_jobs: 1, open_campaigns: 0, other_members: 0, recruitment_needs: 0 },
+      counts: { active_jobs: 1, open_campaigns: 0, other_members: 0 },
       impact_token: '',
     })
     const user = userEvent.setup()

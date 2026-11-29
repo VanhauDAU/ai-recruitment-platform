@@ -1,5 +1,4 @@
 from django.urls import reverse
-from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
@@ -12,9 +11,7 @@ from apps.employers.models import (
     EmployerVerificationCase,
     EmployerVerificationEvent,
     RecruiterProfile,
-    RecruitmentNeed,
 )
-from apps.jobs.models import JobCategory
 
 from ..models import AdminAccessAuditLog, User
 
@@ -124,17 +121,6 @@ class EmployerCompanyUnlinkApiTests(APITestCase):
             requested_by=self.employer,
             changes={'company_name': 'Tên mới'},
         )
-        RecruitmentNeed.objects.create(
-            recruiter=self.recruiter,
-            position_category=JobCategory.objects.create(
-                name='Unlink need', category_type=JobCategory.CategoryType.SPECIALIZATION
-            ),
-            position_level=RecruitmentNeed.PositionLevel.EMPLOYEE,
-            is_continuous=True,
-            headcount=1,
-            budget_source=RecruitmentNeed.BudgetSource.COMPANY,
-            completed_at=timezone.now(),
-        )
 
         preview = self.preview()
         response = self.confirm(preview)
@@ -158,7 +144,6 @@ class EmployerCompanyUnlinkApiTests(APITestCase):
         )
         self.assertFalse(document.is_current)
         self.assertEqual(update.status, CompanyUpdateRequest.Status.CANCELLED)
-        self.assertTrue(RecruitmentNeed.objects.filter(recruiter=self.recruiter).exists())
 
     def test_approved_verification_is_withdrawn_with_the_link(self):
         self.case.status = EmployerVerificationCase.Status.APPROVED

@@ -20,7 +20,6 @@ from ..models import (
     EmployerComplianceHoldJob,
     EmployerVerificationCase,
     RecruiterProfile,
-    RecruitmentNeed,
 )
 
 
@@ -30,7 +29,6 @@ class LockedVerificationScope:
     recruiter: RecruiterProfile
     case: EmployerVerificationCase
     company: Company | None
-    recruitment_needs: tuple[RecruitmentNeed, ...] = ()
     campaigns: tuple[RecruitmentCampaign, ...] = ()
     jobs: tuple[Job, ...] = ()
     documents: tuple[CompanyDocument, ...] = ()
@@ -86,11 +84,6 @@ def lock_verification_identity(case, *, include_resources=False):
     if not include_resources:
         return LockedVerificationScope(user, recruiter, locked_case, company)
 
-    recruitment_needs = tuple(
-        RecruitmentNeed.objects.select_for_update(of=('self',))
-        .filter(recruiter_id=recruiter.pk)
-        .order_by('pk')
-    )
     campaigns = tuple(
         RecruitmentCampaign.objects.select_for_update(of=('self',))
         .filter(owner_id=recruiter.pk)
@@ -137,7 +130,6 @@ def lock_verification_identity(case, *, include_resources=False):
         recruiter=recruiter,
         case=locked_case,
         company=company,
-        recruitment_needs=recruitment_needs,
         campaigns=campaigns,
         jobs=jobs,
         documents=documents,

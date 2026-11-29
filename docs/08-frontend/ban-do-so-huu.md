@@ -716,9 +716,6 @@ pages/employer/campaigns/CampaignSetup
 ```
 
 - `entities/campaign/campaign` sở hữu HTTP contract, query key, tên và trạng thái.
-  Các trường nhu cầu tuyển dụng không thuộc campaign; chúng do
-  `entities/account/employer-profile` (HTTP contract) cùng feature
-  `capture-employer-recruitment-need`/`manage-employer-recruitment-needs` sở hữu.
   `entities/application/application` sở hữu list/export hồ sơ phía server;
   `entities/job/job` sở hữu contract tin tuyển dụng.
 - `features/employer/campaign/manage-campaigns` sở hữu form thông tin đợt tuyển (`CampaignInfoForm`,
@@ -907,14 +904,13 @@ app/router + EmployerAuthLayout|EmployerSetupLayout|EmployerWorkspaceLayout
 - `features/employer/account/complete-employer-registration` sở hữu các field profile/consent tái
   sử dụng giữa đăng ký email và bổ sung hồ sơ sau OAuth. Hai workflow chỉ được
   compose ở page/widget, không import feature lẫn nhau.
-- `entities/account/employer-profile` sở hữu HTTP contract recruiter, nhu cầu ưu tiên,
+- `entities/account/employer-profile` sở hữu HTTP contract recruiter,
   tìm/tạo/liên kết công ty, giấy tờ xác minh và canonical readiness. Readiness
   chỉ hợp lệ khi đủ năm field `job_workspace_ready`, `verification_approved`,
   `candidate_data_access`, `dpa_status`, `blockers`; payload canonical partial,
   sai kiểu hoặc tự mâu thuẫn phải fail closed. Chỉ khi cả năm field đều vắng
   mới được fallback workspace legacy; candidate-data không fallback legacy.
-  `widgets/employer/onboarding` chỉ hoàn thiện hồ sơ Google. Nhu cầu tuyển
-  dụng là cài đặt tùy chọn (`manage-employer-recruitment-needs`). Email/phone/DPA
+  `widgets/employer/onboarding` chỉ hoàn thiện hồ sơ Google. Email/phone/DPA
   là workflow bảo mật riêng, không còn bị gộp thành checklist onboarding.
 - `entities/dashboard/employer-dashboard` sở hữu read-model tổng hợp từ backend
   `apps.dashboard`; widget dashboard không tải toàn bộ danh sách job/application

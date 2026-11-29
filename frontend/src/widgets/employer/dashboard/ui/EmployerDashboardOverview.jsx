@@ -119,7 +119,6 @@ export default function EmployerDashboardOverview() {
           <FlashBadgeProgressCard badge={data.flash_badge} />
           <DashboardSidebar
             account={account}
-            recruitmentNeed={data.recruitment_need}
             summary={summary}
             candidateActionTarget={candidateActionTarget}
             jobWorkspaceReady={jobWorkspaceReady}

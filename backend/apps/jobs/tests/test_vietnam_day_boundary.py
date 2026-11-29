@@ -11,7 +11,7 @@ from django.test import TestCase
 
 from apps.ai_core.models import AiUsageDaily
 from apps.ai_core.services.usage import record_ai_quota_rejection
-from apps.employers.api.serializers.recruitment_need import RecruitmentNeedSerializer
+from apps.jobs.services.posting.rules import job_deadline_error
 from common.vietnam_time import vietnam_today
 
 # 00:30 on 17 November in Vietnam; UTC still reads 16 November.
@@ -30,11 +30,7 @@ class VietnamDayBoundaryTests(TestCase):
 
         self.assertEqual(AiUsageDaily.objects.get().date, date(2026, 11, 17))
 
-    def test_a_target_date_of_yesterday_in_vietnam_is_in_the_past(self, _now):
-        serializer = RecruitmentNeedSerializer(
-            data={'target_date': (date(2026, 11, 17) - timedelta(days=1)).isoformat()},
-            partial=True,
-        )
+    def test_a_deadline_of_yesterday_in_vietnam_is_in_the_past(self, _now):
+        error = job_deadline_error(date(2026, 11, 17) - timedelta(days=1))
 
-        self.assertFalse(serializer.is_valid())
-        self.assertIn('target_date', serializer.errors)
+        self.assertTrue(error)
