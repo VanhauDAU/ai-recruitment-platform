@@ -8,6 +8,15 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-11-29
 
+#### Fixed — Quản trị không gỡ được thành viên khỏi công ty
+
+- Gỡ liên kết công ty (quản trị) không còn chặn vì xác thực đã duyệt: hồ sơ xác thực về
+  nháp cùng liên kết, giống khi quản lý công ty gỡ thành viên. Trước đây phải thu hồi xác
+  thực trước, mà thu hồi lại tạo compliance hold cũng chặn gỡ nên không có lối ra.
+- Compliance hold không chặn nữa và vẫn giữ trên tài khoản đến khi được duyệt xác thực lại.
+  Còn chặn: tin đang tuyển, chiến dịch chưa kết thúc, quản lý công ty còn thành viên khác.
+- Nút "Gỡ liên kết" mở được cho mọi vai trò (quản lý công ty một mình cũng gỡ được).
+
 #### Changed — Trang tài khoản ứng viên còn hai cột
 
 - `/tai-khoan/*` bỏ cột phải: thẻ tài khoản gọn (ảnh, tên, xác thực email) và công tắc

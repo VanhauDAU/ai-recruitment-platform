@@ -23,7 +23,6 @@ function renderRecovery(props = {}) {
         <EmployerCompanyLinkRecovery
           publicId="usr_employer"
           company={{ public_id: 'com_wrong', name: 'Công ty chọn nhầm' }}
-          companyRole="member"
           {...props}
         />
       </QueryClientProvider>
@@ -44,7 +43,7 @@ describe('EmployerCompanyLinkRecovery', () => {
       can_apply: true,
       blockers: [],
       withdrawals: ['VERIFICATION_DOCUMENTS'],
-      counts: { active_jobs: 0, open_campaigns: 0, other_members: 0, recruitment_needs: 1 },
+      counts: { active_jobs: 0, open_campaigns: 0, other_members: 0, recruitment_needs: 1, active_compliance_holds: 1 },
       impact_token: 'impact-clean',
     })
     api.unlinkEmployerCompany.mockResolvedValue({ context: { company: null } })
@@ -53,7 +52,8 @@ describe('EmployerCompanyLinkRecovery', () => {
 
     await user.click(screen.getByRole('button', { name: /Gỡ liên kết$/ }))
     const dialog = await screen.findByRole('dialog')
-    expect(await within(dialog).findByText('Tự rút: Giấy tờ xác thực chưa duyệt')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Tự rút: Giấy tờ xác thực của công ty này')).toBeInTheDocument()
+    expect(within(dialog).getByText(/Compliance hold vẫn giữ trên tài khoản/)).toBeInTheDocument()
     expect(api.getEmployerCompanyUnlinkImpact).toHaveBeenCalledWith('usr_employer', '')
     await user.type(screen.getByLabelText('Lý do xử lý'), 'Nhà tuyển dụng chọn nhầm công ty')
     await user.click(within(dialog).getByRole('button', { name: 'Gỡ liên kết' }))
