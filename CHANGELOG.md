@@ -8,6 +8,20 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-11-29
 
+#### Changed — Thiết kế lại giao diện quản lý yêu cầu dữ liệu cá nhân
+
+- Trang `/quan-tri/yeu-cau-du-lieu-ca-nhan` chuyển sang chuẩn danh sách quản trị dùng chung:
+  5 thẻ thống kê trạng thái và quá hạn SLA 72 giờ (Nghị định 13/2023), chip lọc nhanh
+  (sắp quá hạn 48–72 giờ, link tải còn hạn, người dùng đã hủy), tìm kiếm, lọc theo vai trò/khoảng
+  ngày, sắp xếp phía server trên mọi cột, xuất CSV trang hiện tại và in.
+- Thêm ngăn xem chi tiết yêu cầu (dữ liệu chủ thể, phạm vi CV/đơn ứng tuyển/tin nhắn/công ty
+  bị ảnh hưởng, cảnh báo chặn khi owner công ty còn thành viên khác, nhật ký kiểm toán và điều
+  hướng trước/sau) cùng hộp thoại `ActionDialog` hiển thị tác động và lý do mẫu khi hoàn tất
+  hoặc từ chối.
+- Backend `apps.privacy`: bổ sung `GET /api/admin/privacy/requests/summary/`,
+  `GET /api/admin/privacy/requests/{public_id}/`, tìm kiếm `q`, lọc `role`, `sla`, `export_active`,
+  `created_from`/`created_to` và whitelist `ordering`.
+
 #### Added — Nhà tuyển dụng xóa hẳn hồ sơ ứng tuyển đã đóng
 
 - Trang Quản lý hồ sơ: xóa từng hồ sơ, chọn nhiều hồ sơ, hoặc xóa mọi hồ sơ đã đóng theo bộ lọc.

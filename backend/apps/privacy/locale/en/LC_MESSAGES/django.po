@@ -7,6 +7,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Ngày kết thúc phải từ ngày bắt đầu trở đi."
+msgstr "End date must be on or after the start date."
+
 msgid "Xóa tài khoản"
 msgstr "Delete account"
 
@@ -24,6 +27,9 @@ msgstr "Rejected"
 
 msgid "Đã hủy"
 msgstr "Cancelled"
+
+msgid "Tài khoản đang giữ quyền quản lý công ty có thành viên khác. Cần chuyển quyền quản lý công ty trước khi hoàn tất xóa tài khoản."
+msgstr "This account holds company ownership with other members. Company ownership must be transferred before completing account deletion."
 
 msgid "Bạn đang quản lý công ty có thành viên khác. Hãy chuyển quyền quản lý công ty trước khi yêu cầu xóa tài khoản."
 msgstr "You manage a company that has other members. Transfer company ownership before requesting account deletion."
