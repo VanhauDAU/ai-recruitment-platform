@@ -84,7 +84,12 @@ def start_recruiter_conversation(recruiter, *, application_public_id='', invitat
     if application_public_id:
         source = (
             Application.objects.select_related('job__posted_by', 'candidate')
-            .filter(public_id=application_public_id, job__posted_by=recruiter, is_current=True)
+            .filter(
+                public_id=application_public_id,
+                job__posted_by=recruiter,
+                is_current=True,
+                recruiter_deleted_at__isnull=True,
+            )
             .first()
         )
         origin = Conversation.Origin.APPLICATION

@@ -23,6 +23,7 @@ from .cvs import (
     open_snapshot_source_pdf,
     open_uploaded_cv_pdf,
     permanently_delete_cv,
+    purge_application_snapshots,
     update_cv_metadata,
     upload_cv,
 )
@@ -89,6 +90,7 @@ from .versions import (
 )
 
 __all__ = [
+    'purge_application_snapshots',
     'asset_map',
     'admin_cv_content',
     'lock_cv',

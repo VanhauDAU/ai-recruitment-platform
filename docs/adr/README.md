@@ -30,6 +30,7 @@ viết ADR mới và cập nhật cột "Thay thế bởi" ở bảng dưới.
 | [0031](adr-0031-account-write-throttle.md) | Trần ghi theo tài khoản cho mọi API ghi | Chấp nhận | |
 | [0032](adr-0032-procv-connect-messaging.md) | ProCV Connect: nhắn tin NTD ↔ ứng viên qua REST + WebSocket | Chấp nhận | |
 | [0033](adr-0033-portal-session-policy.md) | Hạn phiên đăng nhập riêng theo cổng | Chấp nhận | |
+| [0034](adr-0034-recruiter-application-deletion.md) | NTD xóa hẳn hồ sơ đã đóng, ứng viên giữ lịch sử | Chấp nhận | |
 
 ## Vì sao không có 0001–0011
 
@@ -43,6 +44,6 @@ CHANGELOG không trỏ nhầm sang quyết định khác.
 
 ## Viết ADR mới
 
-1. Lấy số kế tiếp (hiện là 0034). Tên file `adr-NNNN-<slug-ngắn>.md`.
+1. Lấy số kế tiếp (hiện là 0035). Tên file `adr-NNNN-<slug-ngắn>.md`.
 2. Bắt đầu bằng các dòng `**Trạng thái:**`, `**Ngày:**`, và `**Thay thế:**` nếu có.
 3. Thêm một dòng vào bảng trên và link từ đặc tả hoặc tài liệu kiến trúc liên quan.

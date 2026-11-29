@@ -558,5 +558,22 @@
   "employer_workspace_search_bulk_title": "Mời {count} ứng viên kết nối?",
   "employer_workspace_search_bulk_description": "Mỗi ứng viên nhận một lời mời về tin đang chọn. Họ đồng ý thì bạn nhắn tin được; danh tính chỉ hiện khi họ ứng tuyển.",
   "employer_workspace_search_bulk_sent": "Đã gửi lời mời tới {count} ứng viên.",
-  "employer_workspace_search_bulk_failed": "Chưa gửi được lời mời tới {count} ứng viên."
+  "employer_workspace_search_bulk_failed": "Chưa gửi được lời mời tới {count} ứng viên.",
+  "employer_workspace_app_choose": "Chọn",
+  "employer_workspace_app_choose_cv": "Chọn hồ sơ {cvTitle} của {name}",
+  "employer_workspace_app_delete_all": "Xóa mọi hồ sơ đã đóng theo bộ lọc",
+  "employer_workspace_app_delete_all_title": "Xóa mọi hồ sơ đã đóng theo bộ lọc?",
+  "employer_workspace_app_delete_chosen": "Xóa ({count})",
+  "employer_workspace_app_delete_title_count": "Xóa {count} hồ sơ đã chọn?",
+  "employer_workspace_app_delete_one": "Xóa hồ sơ",
+  "employer_workspace_app_delete_one_title": "Xóa hồ sơ của {name}?",
+  "employer_workspace_app_delete_description": "CV đã nộp, thư giới thiệu, liên hệ, ghi chú và đánh giá bị xóa vĩnh viễn, không khôi phục được. Ứng viên vẫn giữ lịch sử ứng tuyển.",
+  "employer_workspace_app_delete_confirm": "Xóa vĩnh viễn",
+  "employer_workspace_app_delete_cancel": "Hủy",
+  "employer_workspace_app_delete_done": "Đã xóa {count} hồ sơ.",
+  "employer_workspace_app_delete_none": "Chưa có hồ sơ nào xóa được. Chỉ xóa hồ sơ đã đóng và ứng viên đã nhận kết quả.",
+  "employer_workspace_app_delete_skipped": "{count} hồ sơ chưa xóa được vì ứng viên chưa nhận kết quả.",
+  "employer_workspace_app_delete_error": "Chưa xóa được hồ sơ.",
+  "employer_workspace_app_choose_all": "Đã đóng ({count})",
+  "employer_workspace_app_none_closed": "Chưa có hồ sơ đã đóng"
 }

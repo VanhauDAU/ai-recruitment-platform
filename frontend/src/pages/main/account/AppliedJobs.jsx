@@ -129,6 +129,7 @@ function MessageRecruiterButton({ application }) {
   const enabled = useSiteSettings().settings.connect_enabled === true
   // Rút CV hoặc đã báo Không phù hợp: hội thoại đóng, không mời nhắn tin.
   if (!enabled || !application.job_public_id || ['withdrawn', 'rejected'].includes(application.status)) return null
+  if (application.recruiter_deleted) return null
   return (
     <Button size="small" icon={<MessageOutlined />} loading={start.isPending} onClick={() => start.mutate({ job: application.job_public_id })}>
       {m.connect_message_action()}
@@ -173,6 +174,10 @@ function ApplicationCard({ application, expanded, onToggle }) {
           <CandidateApplicationActions application={application} />
         </div>
       </div>
+
+      {application.recruiter_deleted && (
+        <p className="applied-job__company"><InfoCircleOutlined /> {m.application_candidate_recruiter_deleted()}</p>
+      )}
 
       <ApplicationProgress application={application} />
 

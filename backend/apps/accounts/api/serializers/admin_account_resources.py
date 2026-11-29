@@ -50,6 +50,7 @@ class AdminApplicationSerializer(serializers.ModelSerializer):
     company_name = serializers.CharField(source='job.company.company_name', read_only=True)
     submitted_cv_version_public_id = serializers.CharField(
         source='submitted_cv_version.public_id',
+        default=None,
         read_only=True,
     )
 

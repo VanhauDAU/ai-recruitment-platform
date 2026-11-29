@@ -93,7 +93,9 @@ def employer_applications_queryset(
 ):
     # Recruiters work on the current application only; replaced ones are history.
     queryset = (
-        Application.objects.filter(job__posted_by=employer, is_current=True)
+        Application.objects.filter(
+            job__posted_by=employer, is_current=True, recruiter_deleted_at__isnull=True
+        )
         .select_related(
             'candidate',
             'job',
@@ -189,7 +191,7 @@ def recruiter_application_history_queryset(application):
 
 def employer_application_queryset(employer):
     """Applications an employer is authorised to update."""
-    return Application.objects.filter(job__posted_by=employer)
+    return Application.objects.filter(job__posted_by=employer, recruiter_deleted_at__isnull=True)
 
 
 def admin_job_applications_queryset(job, *, params=None):
@@ -234,6 +236,7 @@ def recruiter_application_snapshot_queryset(recruiter):
         Application.objects.filter(
             Q(job__posted_by=recruiter),
             submitted_cv_version__version_kind='application_snapshot',
+            recruiter_deleted_at__isnull=True,
         )
         .select_related(
             'candidate',
@@ -290,4 +293,5 @@ def previous_submissions_queryset(application):
         candidate_id=application.candidate_id,
         job_id=application.job_id,
         is_current=False,
+        recruiter_deleted_at__isnull=True,
     ).order_by('-applied_at', '-id')

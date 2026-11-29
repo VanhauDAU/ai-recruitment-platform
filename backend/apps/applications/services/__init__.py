@@ -22,6 +22,7 @@ from .candidate_search import (
     respond_to_search_invitation,
     search_candidates,
 )
+from .deletion import delete_recruiter_applications
 from .flash_badge import refresh_flash_badges
 from .locking import RecruitmentResourceChanged
 from .policy import candidate_reminder_policy
@@ -73,6 +74,7 @@ from .talent_pool import (
 )
 
 __all__ = [
+    'delete_recruiter_applications',
     'candidate_detail',
     'invite_candidate',
     'respond_to_search_invitation',

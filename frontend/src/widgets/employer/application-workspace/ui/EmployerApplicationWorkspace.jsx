@@ -58,6 +58,7 @@ export default function EmployerApplicationWorkspace() {
           historyLoading={historyQuery.isLoading}
           historyError={historyQuery.error}
           onRetryHistory={() => historyQuery.refetch()}
+          onDeleted={workspace.clearSelection}
         />
       </div>
     </section>

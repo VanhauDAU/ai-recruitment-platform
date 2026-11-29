@@ -3,8 +3,10 @@ import { Alert, Empty, Skeleton } from 'antd'
 import { Link } from 'react-router'
 import { ApplicationDecisionBar } from '@/features/employer/candidate/application-status-decision'
 import { BlockCandidateButton } from '@/features/employer/candidate/block-candidate'
+import { DeleteApplicationsButton } from '@/features/employer/candidate/delete-applications'
 import { SaveToTalentPoolButton } from '@/features/employer/candidate/save-to-talent-pool'
 import { ApplicationMatchCard } from '@/features/employer/candidate/view-application-match'
+import { TERMINAL_APPLICATION_STATUSES } from '@/entities/application/application'
 import { employerAppPath } from '@/shared/config/portals'
 import { m } from '@/shared/config/i18n'
 import { formatApplicationDate, initialsOf, pendingNoticeOf } from '../model/application-workspace'
@@ -93,6 +95,7 @@ export default function ApplicationInspectorPanel({
   historyLoading,
   historyError,
   onRetryHistory,
+  onDeleted,
   className = '',
 }) {
   const candidateEmail = snapshot?.contact_email || selectedApplication?.candidate_email
@@ -138,6 +141,16 @@ export default function ApplicationInspectorPanel({
               pendingNotice={pendingNoticeOf(history)}
             />
             <CandidateTrust application={selectedApplication} candidateName={candidateName} />
+            {TERMINAL_APPLICATION_STATUSES.includes(selectedApplication.status) && (
+              <DeleteApplicationsButton
+                type="text"
+                block
+                publicIds={[selectedApplication.public_id]}
+                title={m.employer_workspace_app_delete_one_title({ name: candidateName })}
+                label={m.employer_workspace_app_delete_one()}
+                onDeleted={onDeleted}
+              />
+            )}
           </section>
 
           <ApplicationMatchCard application={selectedApplication} />

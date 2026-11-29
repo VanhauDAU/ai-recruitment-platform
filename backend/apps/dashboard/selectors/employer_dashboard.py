@@ -97,9 +97,9 @@ def _recent_applications(applications):
             'status_label': application.get_status_display(),
             'applied_at': application.applied_at,
         }
-        for application in applications.select_related('candidate', 'job').order_by('-applied_at')[
-            :5
-        ]
+        for application in applications.filter(recruiter_deleted_at__isnull=True)
+        .select_related('candidate', 'job')
+        .order_by('-applied_at')[:5]
     ]
 
 

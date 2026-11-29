@@ -1,5 +1,8 @@
 import { SearchOutlined } from '@ant-design/icons'
-import { Alert, Button, Empty, Input, Pagination, Select, Skeleton } from 'antd'
+import { Alert, Button, Checkbox, Empty, Input, Pagination, Select, Skeleton } from 'antd'
+import { useState } from 'react'
+import { TERMINAL_APPLICATION_STATUSES } from '@/entities/application/application'
+import { DeleteApplicationsButton } from '@/features/employer/candidate/delete-applications'
 import { m } from '@/shared/config/i18n'
 import ApplicationStatusFilter from './ApplicationStatusFilter'
 import CandidateGroup from './CandidateGroup'
@@ -19,6 +22,25 @@ export default function ApplicationCandidateList({ workspace, onKeywordSubmit })
   } = workspace
   const loading = listQuery.isLoading
   const error = listQuery.error
+  // `null`: đang xem; một Set: đang chọn hồ sơ để xóa.
+  const [checked, setChecked] = useState(null)
+  const closedIds = workspace.applications
+    .filter((item) => TERMINAL_APPLICATION_STATUSES.includes(item.status))
+    .map((item) => item.public_id)
+  const chosen = checked ? closedIds.filter((id) => checked.has(id)) : []
+  const selection = checked && {
+    has: (id) => checked.has(id),
+    toggle: (id) => setChecked((current) => {
+      const next = new Set(current)
+      if (!next.delete(id)) next.add(id)
+      return next
+    }),
+  }
+  const allChosen = closedIds.length > 0 && chosen.length === closedIds.length
+  const afterDelete = () => {
+    setChecked(null)
+    workspace.clearSelection()
+  }
 
   return (
     <section
@@ -29,9 +51,14 @@ export default function ApplicationCandidateList({ workspace, onKeywordSubmit })
       <header className="aw-panel-head">
         <h2 id="application-candidate-list-title" className="aw-panel-title">{m.employer_workspace_app_candidates()}</h2>
         {!loading && (
-          <span className="aw-panel-meta">
+          <span className="aw-panel-meta ml-auto">
             {m.employer_workspace_app_candidate_count({ count: groups.length })} · {m.employer_workspace_app_cv_count({ count: applicationCount })}
           </span>
+        )}
+        {!loading && !error && applicationCount > 0 && (
+          <Button size="small" type="text" className="aw-select-toggle" onClick={() => setChecked(checked ? null : new Set())}>
+            {checked ? m.employer_workspace_app_delete_cancel() : m.employer_workspace_app_choose()}
+          </Button>
         )}
       </header>
 
@@ -98,11 +125,47 @@ export default function ApplicationCandidateList({ workspace, onKeywordSubmit })
                 selectedPublicId={selectedPublicId}
                 jobFiltered={Boolean(jobFilter)}
                 onSelect={workspace.selectApplication}
+                selection={selection}
               />
             ))}
           </ul>
         )}
       </div>
+
+      {checked && (
+        <div className="aw-bulk">
+          <Checkbox
+            checked={allChosen}
+            indeterminate={chosen.length > 0 && !allChosen}
+            disabled={!closedIds.length}
+            onChange={() => setChecked(new Set(allChosen ? [] : closedIds))}
+          >
+            {closedIds.length
+              ? m.employer_workspace_app_choose_all({ count: closedIds.length })
+              : m.employer_workspace_app_none_closed()}
+          </Checkbox>
+          <DeleteApplicationsButton
+            type="primary"
+            publicIds={chosen}
+            disabled={!chosen.length}
+            title={m.employer_workspace_app_delete_title_count({ count: chosen.length })}
+            label={m.employer_workspace_app_delete_chosen({ count: chosen.length })}
+            onDeleted={afterDelete}
+          />
+          {/* Danh sách nhiều trang: ô chọn chỉ tới trang đang xem. */}
+          {applicationCount > workspace.pageSize && (
+            <DeleteApplicationsButton
+              type="link"
+              className="aw-bulk__all"
+              icon={null}
+              filters={workspace.filterParams}
+              title={m.employer_workspace_app_delete_all_title()}
+              label={m.employer_workspace_app_delete_all()}
+              onDeleted={afterDelete}
+            />
+          )}
+        </div>
+      )}
 
       {applicationCount > workspace.pageSize && (
         <footer className="flex justify-center border-t border-slate-100 px-2 py-2.5">
