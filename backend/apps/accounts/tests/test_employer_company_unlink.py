@@ -8,6 +8,7 @@ from apps.employers.models import (
     CompanyDocument,
     CompanyUpdateRequest,
     EmployerCompanyLinkEvent,
+    EmployerComplianceHold,
     EmployerVerificationCase,
     EmployerVerificationEvent,
     RecruiterProfile,
@@ -159,13 +160,43 @@ class EmployerCompanyUnlinkApiTests(APITestCase):
         self.assertEqual(update.status, CompanyUpdateRequest.Status.CANCELLED)
         self.assertTrue(RecruitmentNeed.objects.filter(recruiter=self.recruiter).exists())
 
-    def test_what_took_effect_for_the_company_still_blocks(self):
+    def test_approved_verification_is_withdrawn_with_the_link(self):
         self.case.status = EmployerVerificationCase.Status.APPROVED
         self.case.save(update_fields=['status', 'updated_at'])
-        approved = self.preview()
 
-        self.case.status = EmployerVerificationCase.Status.DRAFT
+        preview = self.preview()
+        response = self.confirm(preview)
+
+        self.assertEqual(preview.data['blockers'], [])
+        self.assertEqual(preview.data['withdrawals'], ['VERIFICATION_CASE'])
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.recruiter.refresh_from_db()
+        self.case.refresh_from_db()
+        self.assertIsNone(self.recruiter.company_id)
+        self.assertEqual(self.case.status, EmployerVerificationCase.Status.DRAFT)
+
+    def test_compliance_hold_does_not_block_and_stays_on_the_recruiter(self):
+        # Only a later approval releases the hold, so blocking on it would
+        # leave a revoked recruiter linked forever.
+        self.case.status = EmployerVerificationCase.Status.REVOKED
         self.case.save(update_fields=['status', 'updated_at'])
+        hold = EmployerComplianceHold.objects.create(
+            recruiter=self.recruiter,
+            verification_case=self.case,
+            source=EmployerComplianceHold.Source.VERIFICATION,
+            reason=EmployerComplianceHold.Reason.VERIFICATION_REVOKED,
+        )
+
+        preview = self.preview()
+        response = self.confirm(preview)
+
+        self.assertEqual(preview.data['blockers'], [])
+        self.assertEqual(preview.data['counts']['active_compliance_holds'], 1)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        hold.refresh_from_db()
+        self.assertEqual(hold.status, EmployerComplianceHold.Status.ACTIVE)
+
+    def test_owner_can_leave_only_once_no_other_member_remains(self):
         self.recruiter.company_role = RecruiterProfile.CompanyRole.OWNER
         self.recruiter.save(update_fields=['company_role', 'updated_at'])
         sole_owner = self.preview()
@@ -179,10 +210,9 @@ class EmployerCompanyUnlinkApiTests(APITestCase):
         )
         owner_with_members = self.preview()
 
-        self.assertEqual(approved.data['blockers'], ['VERIFICATION_APPROVED'])
-        self.assertEqual(approved.data['impact_token'], '')
         self.assertTrue(sole_owner.data['can_apply'], sole_owner.data)
         self.assertEqual(owner_with_members.data['blockers'], ['COMPANY_OWNER_WITH_MEMBERS'])
+        self.assertEqual(owner_with_members.data['impact_token'], '')
 
     def test_new_business_data_after_preview_makes_confirmation_stale(self):
         preview = self.preview()

@@ -344,7 +344,6 @@ export default function AdminAccountDetail({ publicId, routeScope = 'users' }) {
       <EmployerCompanyLinkRecovery
         publicId={publicId}
         company={account.context?.company}
-        companyRole={account.context?.company_role}
       />
     </div>
   )

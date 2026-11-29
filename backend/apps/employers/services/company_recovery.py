@@ -123,8 +123,10 @@ def _clean_snapshot(user, recruiter, verification_case, company):
     """Group what the link carries: kept as is, withdrawn by the unlink, or blocking.
 
     Recruitment needs belong to the recruiter, and history is audit evidence:
-    neither blocks. Anything not yet approved is withdrawn with the link. Only
-    what already took effect for this company blocks, with the step to undo it.
+    neither blocks. Verification proved representation of this company only, so
+    it is withdrawn with the link even when approved. Compliance holds stay on
+    the recruiter until the next approval, so they do not block here either.
+    Only live business under this company blocks, with the step to undo it.
     """
     case_status = verification_case.status if verification_case is not None else ''
     counts = {
@@ -151,18 +153,12 @@ def _clean_snapshot(user, recruiter, verification_case, company):
     blockers = []
     if recruiter.company_role == RecruiterProfile.CompanyRole.OWNER and counts['other_members']:
         blockers.append('COMPANY_OWNER_WITH_MEMBERS')
-    if case_status == EmployerVerificationCase.Status.APPROVED:
-        blockers.append('VERIFICATION_APPROVED')
     if counts['active_jobs']:
         blockers.append('ACTIVE_JOBS_EXIST')
     if counts['open_campaigns']:
         blockers.append('OPEN_CAMPAIGNS_EXIST')
-    if counts['active_compliance_holds']:
-        blockers.append('COMPLIANCE_HOLDS_EXIST')
     withdrawals = []
-    if case_status not in {'', EmployerVerificationCase.Status.DRAFT} and (
-        case_status != EmployerVerificationCase.Status.APPROVED
-    ):
+    if case_status not in {'', EmployerVerificationCase.Status.DRAFT}:
         withdrawals.append('VERIFICATION_CASE')
     if counts['withdrawn_documents']:
         withdrawals.append('VERIFICATION_DOCUMENTS')
@@ -193,7 +189,7 @@ def _clean_snapshot(user, recruiter, verification_case, company):
     return snapshot
 
 
-def _withdraw_unapproved_evidence(user, verification_case, company, *, actor, event):
+def _withdraw_company_evidence(user, verification_case, company, *, actor, event):
     """Every proof submitted for this company stops being current with the link."""
     recruiter = RecruiterProfile.objects.filter(user=user).first()
     _verification_documents(verification_case, recruiter=recruiter, company=company).update(
@@ -314,7 +310,7 @@ def confirm_company_unlink(user, *, actor, reason, impact_token):
         },
     )
     revoke_page_editor_grants_on_unlink(recruiter, actor=actor)
-    _withdraw_unapproved_evidence(user, verification_case, company, actor=actor, event=event)
+    _withdraw_company_evidence(user, verification_case, company, actor=actor, event=event)
     recruiter.company = None
     recruiter.company_role = ''
     recruiter.save(update_fields=['company', 'company_role', 'updated_at'])
@@ -333,9 +329,8 @@ def confirm_company_unlink(user, *, actor, reason, impact_token):
     return event
 
 
-# What a manager must see cleared before removing a member. A member's approved
-# verification does not block: it proved representation of this company only
-# and is withdrawn with the link.
+# What a manager must see cleared before removing a member. Unlike admin unlink,
+# a manager cannot move a member who is held for compliance out of the company.
 MEMBER_REMOVAL_BLOCKERS = {
     'ACTIVE_JOBS_EXIST': gettext_lazy('Còn tin đang tuyển'),
     'OPEN_CAMPAIGNS_EXIST': gettext_lazy('Còn chiến dịch tuyển dụng đang mở'),
@@ -375,6 +370,8 @@ def remove_company_member(manager_user, member_public_id, *, reason):
     user, recruiter, verification_case, company = _identity(target.user, lock=True)
     snapshot = _clean_snapshot(user, recruiter, verification_case, company)
     blockers = [code for code in snapshot['blockers'] if code in MEMBER_REMOVAL_BLOCKERS]
+    if snapshot['counts']['active_compliance_holds']:
+        blockers.append('COMPLIANCE_HOLDS_EXIST')
     if blockers:
         raise CompanyUnlinkError(
             'COMPANY_MEMBER_NOT_REMOVABLE',
@@ -412,7 +409,7 @@ def remove_company_member(manager_user, member_public_id, *, reason):
         metadata={'company_public_id': company.public_id, 'event_public_id': event.public_id},
     )
     revoke_page_editor_grants_on_unlink(recruiter, actor=manager_user)
-    _withdraw_unapproved_evidence(user, verification_case, company, actor=manager_user, event=event)
+    _withdraw_company_evidence(user, verification_case, company, actor=manager_user, event=event)
     recruiter.company = None
     recruiter.company_role = ''
     recruiter.save(update_fields=['company', 'company_role', 'updated_at'])
