@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import EmployerBusinessLicenseForm from './EmployerBusinessLicenseForm'
 
@@ -26,7 +26,8 @@ const {
   uploadEmployerCompanyDocument: vi.fn(),
 }))
 
-vi.mock('@/entities/account/employer-profile', () => ({
+vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
+  ...await importOriginal(),
   employerProfileKeys,
   getEmployerProfile,
   getEmployerCompanyDocuments,
@@ -38,11 +39,17 @@ vi.mock('@/entities/account/employer-profile', () => ({
 
 vi.mock('@/entities/system/site-settings', () => ({ useSiteSettings: () => ({ siteName: 'ProCV' }) }))
 
-function renderForm() {
+function renderForm(initialEntry = '/tuyendung/app/cai-dat/giay-phep-kinh-doanh') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter><EmployerBusinessLicenseForm /></MemoryRouter>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <Routes>
+          <Route path="/tuyendung/app/cai-dat/giay-phep-kinh-doanh" element={<EmployerBusinessLicenseForm />} />
+          <Route path="/tuyendung/app/cai-dat/bao-ve-du-lieu-ca-nhan" element={<p>Trang bảo vệ dữ liệu tiếp theo</p>} />
+          <Route path="/tuyendung/app/xac-thuc-tai-khoan" element={<p>Trang checklist xác thực</p>} />
+        </Routes>
+      </MemoryRouter>
     </QueryClientProvider>,
   )
 }
@@ -574,5 +581,35 @@ describe('EmployerBusinessLicenseForm', () => {
       new File(['back'], 'cccd-sau-moi.png', { type: 'image/png' }),
     )
     expect(saveButton).toBeEnabled()
+  })
+
+  it('auto-navigates to the next incomplete step after upload when arriving from verification checklist', async () => {
+    getEmployerProfile
+      .mockResolvedValueOnce({
+        onboarding: {
+          phone_verified: true,
+          company_linked: true,
+          business_doc_current: false,
+          candidate_dpa_submitted: false,
+        },
+      })
+      .mockResolvedValueOnce({
+        onboarding: {
+          phone_verified: true,
+          company_linked: true,
+          business_doc_current: true,
+          candidate_dpa_submitted: false,
+        },
+      })
+    uploadEmployerBusinessDocument.mockResolvedValue({ id: 1, status: 'pending' })
+    const user = userEvent.setup()
+    const { container } = renderForm('/tuyendung/app/cai-dat/giay-phep-kinh-doanh?from=verify')
+
+    await screen.findByRole('radio', { name: 'Giấy đăng ký doanh nghiệp hoặc Giấy tờ tương đương khác' })
+    const input = container.querySelector('input[type="file"]')
+    await user.upload(input, new File(['registration'], 'business.pdf', { type: 'application/pdf' }))
+    await user.click(screen.getByRole('button', { name: 'Lưu' }))
+
+    expect(await screen.findByText('Trang bảo vệ dữ liệu tiếp theo')).toBeInTheDocument()
   })
 })

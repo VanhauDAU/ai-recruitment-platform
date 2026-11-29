@@ -158,8 +158,14 @@ thiếu quyền sensitive, binary cần cả view lẫn sensitive.
 `/tuyendung/app/xac-thuc-tai-khoan` là checklist có thể làm dần (không phải bước
 onboarding): (1) xác thực số điện thoại; (2) chọn hoặc tạo công ty; (3) giấy
 đăng ký doanh nghiệp; (4) tải thỏa thuận DLCN với ứng viên; (5) đồng ý DPA nền
-tảng; (6) đăng tin đầu tiên (chỉ ghi nhận khi tin thực sự công khai). Trang chỉ
-hiển thị checklist và tiến độ, không lặp banner readiness/case (ER-D43).
+tảng; (6) đăng tin đầu tiên (chỉ ghi nhận khi tin thực sự công khai). Trang giữ
+checklist 5 bước gọn và không lặp banner readiness/case (ER-D43); riêng bước
+giấy tờ đang chờ duyệt hiển thị icon đồng hồ kèm nút mũi tên mở lại, và khi đã
+nộp đủ 5/5 bước nhưng hồ sơ chưa `approved` thì ẩn `Hoàn thành 100%` để thay
+bằng nhãn trạng thái (`Đang chờ duyệt` / `Đang xử lý` / `Cần bổ sung` /
+`Bị từ chối`). Bấm từng bước từ checklist mang tham số `?from=verify` để khi
+hoàn tất ở trang thành phần sẽ tự động chuyển tiếp sang bước chưa xong kế tiếp
+hoặc quay lại checklist.
 
 Trang `/account/settings/gpkd` có hai phương thức loại trừ nhau:
 `business_registration` (một tệp ĐKDN) hoặc `authorization_and_id` (giấy ủy

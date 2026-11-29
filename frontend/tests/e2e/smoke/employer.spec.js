@@ -479,7 +479,7 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await page.getByRole('button', { name: 'Cập nhật Xác thực số điện thoại' }).click()
   await expect(page.getByRole('dialog')).toContainText('Tài khoản của bạn chưa có mật khẩu do được đăng ký bằng Google')
   await page.getByRole('button', { name: 'Cập nhật mật khẩu tại đây' }).click()
-  await expect(page).toHaveURL(/\/tuyendung\/app\/cai-dat\/mat-khau$/)
+  await expect(page).toHaveURL(/\/tuyendung\/app\/cai-dat\/mat-khau\?returnUrl=%2Ftuyendung%2Fapp%2Fxac-thuc-so-dien-thoai%3Ffrom%3Dverify$/)
   await expect(page).toHaveTitle('Thay đổi mật khẩu | ProCV cho Nhà tuyển dụng')
   await expectNoHorizontalOverflow(page)
 
@@ -840,6 +840,57 @@ test('employer workspace: completed verification redirects away from the checkli
   await expect(page.getByRole('heading', { name: 'Xác thực thông tin' })).toHaveCount(0)
   await expect(page.getByLabel('Các bước xác thực').getByRole('link')).toHaveCount(5)
   await expect(page.getByLabel('Đăng tin tuyển dụng đầu tiên')).toBeVisible()
+  await expectNoHorizontalOverflow(page)
+})
+
+test('employer workspace: submitted 5/5 verification shows pending-review label instead of 100%', { tag: '@responsive' }, async ({ page }) => {
+  await mockPublicApi(page)
+  await setEmployerSession(page, {
+    email_verified: true,
+    employer_onboarding_required: false,
+    employer_onboarding_step: 'complete',
+  })
+  await page.route('http://localhost:8000/api/employer/me/', async (route) => {
+    await route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        public_id: 'rec_pending_review',
+        ...INCOMPLETE_EMPLOYER_READINESS,
+        job_workspace_ready: true,
+        verification_approved: false,
+        candidate_data_access: false,
+        dpa_status: 'current',
+        blockers: [
+          {
+            code: 'verification_required',
+            capabilities: ['verification', 'candidate_data', 'job_approval'],
+            message: 'Hồ sơ đại diện doanh nghiệp chưa được duyệt.',
+            action: 'open_verification',
+          },
+        ],
+        onboarding: {
+          phone_verified: true,
+          company_linked: true,
+          business_doc_submitted: true,
+          business_doc_current: true,
+          candidate_dpa_submitted: true,
+          dpa_accepted: true,
+          verification_completed: false,
+          first_job_posted: false,
+        },
+        verification_case: {
+          status: 'pending',
+          status_label: 'Chờ duyệt',
+        },
+      }),
+    })
+  })
+
+  await page.goto('/tuyendung/app/xac-thuc-tai-khoan')
+
+  await expect(page.getByText('Hoàn thành 100%')).toHaveCount(0)
+  await expect(page.getByText('Đang chờ duyệt', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(5)
   await expectNoHorizontalOverflow(page)
 })
 

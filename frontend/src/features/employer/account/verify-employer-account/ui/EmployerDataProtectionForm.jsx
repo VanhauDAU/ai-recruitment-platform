@@ -1,27 +1,31 @@
 import {
   EditOutlined,
   FileTextOutlined,
-  LinkOutlined,
 } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Checkbox, Skeleton, Tag } from 'antd'
-import { useState } from 'react'
+import { Alert, Button, Skeleton, Tag } from 'antd'
+import { useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import {
   acceptEmployerDpa,
   employerProfileKeys,
   getEmployerCompanyDocumentContent,
   getEmployerCompanyDocuments,
   getEmployerProfile,
+  hasVerificationFlowParam,
+  resolveEmployerVerificationState,
   uploadEmployerDataProcessingAgreement,
 } from '@/entities/account/employer-profile'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { EMPLOYER_DATA_PROTECTION_URL, EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
 import { message } from '@/shared/lib/toast'
 import CandidateAgreementUploadForm, {
   CandidateAgreementTemplate,
 } from './CandidateAgreementUploadForm'
 import { CandidateAgreementDocumentLink } from './CandidateAgreementDocumentLink'
 import EmployerVerificationLifecycleAlert from './EmployerVerificationLifecycleAlert'
+import PlatformDpaSection from './PlatformDpaSection'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 
 const CANDIDATE_AGREEMENT_DOCUMENT_NAME = m.employer_account_dpa_document_name()
@@ -33,10 +37,6 @@ const DOCUMENT_STATUS = {
   changes_requested: { color: 'orange', label: m.employer_account_docs_status_changes_requested() },
   approved: { color: 'green', label: m.employer_account_docs_status_approved() },
   rejected: { color: 'red', label: m.employer_account_docs_status_rejected() },
-}
-
-function StatusTag({ completed, completedLabel, pendingLabel, completedColor = 'green' }) {
-  return <Tag color={completed ? completedColor : 'default'} className="!m-0 !rounded-full !border-0 !px-3">{completed ? completedLabel : pendingLabel}</Tag>
 }
 
 function formatAgreementAcceptedAt(value) {
@@ -62,8 +62,13 @@ function documentDownloadName(document, contentType) {
 
 export default function EmployerDataProtectionForm() {
   const { settings, siteName } = useSiteSettings()
+  const { search } = useLocation()
+  const navigate = useNavigate()
+  const fromVerify = hasVerificationFlowParam(search)
   const guideUrl = settingText(settings.employer_dpa_guide_url)
   const queryClient = useQueryClient()
+  const candidateSectionRef = useRef(null)
+  const platformSectionRef = useRef(null)
   const [files, setFiles] = useState([])
   const [candidateAgreementAccepted, setCandidateAgreementAccepted] = useState(false)
   const [editingCandidateAgreement, setEditingCandidateAgreement] = useState(false)
@@ -76,11 +81,24 @@ export default function EmployerDataProtectionForm() {
   })
 
   async function refresh() {
-    await Promise.all([
+    const [profileResult, docsResult] = await Promise.all([
       profileQuery.refetch(),
       documentsQuery.refetch(),
       queryClient.invalidateQueries({ queryKey: ['employer-dashboard'] }),
     ])
+    return {
+      profile: profileResult?.data || profileQuery.data || {},
+      documents: Array.isArray(docsResult?.data) ? docsResult.data : [],
+    }
+  }
+
+  function advanceIfFromVerify(refreshedProfile, currentStepKey) {
+    if (!fromVerify) return
+    const nextState = resolveEmployerVerificationState(refreshedProfile, { siteName })
+    const nextStep = nextState.getNextStepAfter(currentStepKey, {
+      excludeRoute: EMPLOYER_DATA_PROTECTION_URL,
+    })
+    navigate(nextStep ? nextStep.flowTo : EMPLOYER_VERIFY_URL, { replace: true })
   }
 
   const documentMutation = useMutation({
@@ -99,7 +117,16 @@ export default function EmployerDataProtectionForm() {
       setCandidateAgreementAccepted(false)
       setEditingCandidateAgreement(false)
       setUploadState(null)
-      await refresh()
+      const { profile: refreshedProfile } = await refresh()
+      const platformAccepted = refreshedProfile.dpa_status
+        ? refreshedProfile.dpa_status === 'current'
+        : Boolean(refreshedProfile.onboarding?.dpa_accepted)
+      if (!platformAccepted) {
+        platformSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+        message.info(m.employer_account_dpa_scroll_to_platform({ siteName }))
+        return
+      }
+      advanceIfFromVerify(refreshedProfile, 'candidate_dpa_submitted')
     },
     onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_dpa_upload_failed())),
   })
@@ -132,7 +159,17 @@ export default function EmployerDataProtectionForm() {
     onSuccess: async () => {
       message.success(m.employer_account_dpa_accept_success({ siteName }))
       setPlatformAgreementAccepted(false)
-      await refresh()
+      const { profile: refreshedProfile, documents: refreshedDocs } = await refresh()
+      const hasCandidateDoc = Boolean(
+        refreshedProfile.onboarding?.candidate_dpa_submitted
+        || refreshedDocs.some((item) => item.doc_type === 'data_processing_agreement' && item.is_current !== false),
+      )
+      if (!hasCandidateDoc) {
+        candidateSectionRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+        message.info(m.employer_account_dpa_scroll_to_candidate())
+        return
+      }
+      advanceIfFromVerify(refreshedProfile, 'dpa_accepted')
     },
     onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_dpa_accept_failed())),
   })
@@ -183,7 +220,7 @@ export default function EmployerDataProtectionForm() {
   return (
     <div className="space-y-4">
       <EmployerVerificationLifecycleAlert verificationCase={verificationCase} />
-      <section className="min-w-0 rounded-lg border border-slate-200 p-4 sm:p-6">
+      <section ref={candidateSectionRef} className="min-w-0 rounded-lg border border-slate-200 p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-slate-800">{m.employer_account_dpa_candidate_heading()}</h2>
@@ -247,55 +284,20 @@ export default function EmployerDataProtectionForm() {
         ) : <p className="mt-4 text-sm text-slate-500">{m.employer_account_dpa_syncing()}</p>}
       </section>
 
-      <section className="min-w-0 rounded-lg border border-slate-200 p-4 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 className="text-base font-semibold text-slate-800">{m.employer_account_dpa_platform_heading({ siteName })}</h2>
-          <StatusTag completed={currentDpaAccepted} completedLabel={m.employer_account_dpa_confirmed()} pendingLabel={m.employer_account_dpa_not_confirmed()} />
-        </div>
-        <p className="mt-5 text-sm leading-6 text-slate-600">{m.employer_account_dpa_platform_intro({ siteName })}</p>
-        {platformDpaUrl && <a href={platformDpaUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-medium !text-[var(--brand-primary)] hover:!text-[var(--brand-primary-hover)]">{m.employer_account_dpa_view_full()} <LinkOutlined /></a>}
-
-        {dpaStatus === 'grace' && (
-          <Alert
-            className="mt-4"
-            type="warning"
-            showIcon
-            title={graceExpiresAt ? m.employer_account_dpa_grace_until({ date: graceExpiresAt }) : m.employer_account_dpa_grace()}
-            description={m.employer_account_dpa_grace_desc()}
-          />
-        )}
-        {dpaStatus === 'hold' && (
-          <Alert
-            className="mt-4"
-            type="error"
-            showIcon
-            title={m.employer_account_dpa_hold_title()}
-            description={m.employer_account_dpa_hold_desc()}
-          />
-        )}
-
-        {currentDpaAccepted ? (
-          <p className="mt-4 text-sm text-[var(--brand-primary-hover)]">{agreementAcceptedAt ? m.employer_account_dpa_accepted_at({ date: agreementAcceptedAt }) : m.employer_account_dpa_accepted()}</p>
-        ) : (
-          <>
-            {!dpaPolicyAvailable && (
-              <Alert
-                className="mt-4"
-                type="warning"
-                showIcon
-                title={m.employer_account_dpa_policy_unavailable_title()}
-                description={m.employer_account_dpa_policy_unavailable_desc()}
-              />
-            )}
-            <div className="mt-4">
-              <Checkbox disabled={!dpaPolicyAvailable} checked={platformAgreementAccepted} onChange={(event) => setPlatformAgreementAccepted(event.target.checked)} className="!flex !items-start !text-sm !leading-5 !text-slate-600">{m.employer_account_dpa_agree_before()}{platformDpaUrl ? <a href={platformDpaUrl} target="_blank" rel="noreferrer" className="font-medium !text-[var(--brand-primary)] hover:!text-[var(--brand-primary-hover)]">{m.employer_account_dpa_agree_link()}</a> : m.employer_account_dpa_agree_link()}</Checkbox>
-            </div>
-            <div className="mt-4 flex justify-stretch sm:justify-end">
-              <Button type="primary" size="large" disabled={!dpaPolicyAvailable || !platformAgreementAccepted} loading={acceptMutation.isPending} onClick={() => acceptMutation.mutate(dpaPolicy)} className="w-full !shadow-none sm:!min-w-[112px] sm:w-auto">{m.employer_account_dpa_confirm()}</Button>
-            </div>
-          </>
-        )}
-      </section>
+      <PlatformDpaSection
+        sectionRef={platformSectionRef}
+        siteName={siteName}
+        currentDpaAccepted={currentDpaAccepted}
+        platformDpaUrl={platformDpaUrl}
+        dpaStatus={dpaStatus}
+        graceExpiresAt={graceExpiresAt}
+        agreementAcceptedAt={agreementAcceptedAt}
+        dpaPolicyAvailable={dpaPolicyAvailable}
+        platformAgreementAccepted={platformAgreementAccepted}
+        onAgreementChange={setPlatformAgreementAccepted}
+        submitting={acceptMutation.isPending}
+        onConfirm={() => acceptMutation.mutate(dpaPolicy)}
+      />
     </div>
   )
 }

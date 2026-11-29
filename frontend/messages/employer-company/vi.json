@@ -72,10 +72,7 @@
   "employer_company_layout_undo": "Hoàn tác",
   "employer_company_save_changes": "Lưu thay đổi",
   "employer_company_layout_read_only": "Bạn chỉ có quyền xem bố cục trang công ty.",
-  "employer_company_verify_trusted_badge": "Tài khoản tin cậy",
-  "employer_company_verify_default_company": "Hồ sơ doanh nghiệp của bạn",
-  "employer_company_verify_start_title": "Bắt đầu đúng nền tảng",
-  "employer_company_verify_start_hint": "Xác thực giúp ứng viên nhận diện nhà tuyển dụng uy tín và bảo vệ dữ liệu tuyển dụng.",
+  "employer_company_verify_illustration_alt": "Minh họa xác thực tài khoản nhà tuyển dụng",
   "employer_company_verify_load_error": "Không thể tải trạng thái xác thực tài khoản.",
   "employer_company_verify_greeting": "Xin chào,",
   "employer_company_verify_intro": "Bạn có thể hoàn thiện các bước bảo mật ngay bây giờ hoặc tiếp tục vào dashboard và quay lại sau.",
@@ -433,5 +430,10 @@
   "employer_company_form_trade_proof_title": "Giấy tờ chứng minh Tên thương mại",
   "employer_company_form_trade_proof_source_file": "Giấy tờ",
   "employer_company_form_choose_file": "Chọn tệp",
-  "employer_company_form_file_hint": "Dung lượng tối đa 5 MB, định dạng: .jpeg, .jpg, .png, .pdf"
+  "employer_company_form_file_hint": "Dung lượng tối đa 5 MB, định dạng: .jpeg, .jpg, .png, .pdf",
+  "employer_company_join_back_to_verify": "Quay lại Xác thực tài khoản",
+  "employer_company_join_parallel_hint": "Trong lúc chờ duyệt tham gia công ty, bạn vẫn có thể hoàn thiện các bước độc lập khác (xác thực số điện thoại, văn bản DLCN, DPA).",
+  "employer_company_linked_next_title": "Đã liên kết công ty thành công!",
+  "employer_company_linked_next_desc": "Bước tiếp theo trong quy trình xác thực: {step}.",
+  "employer_company_linked_next_cta": "Tiếp tục: {step}"
 }
