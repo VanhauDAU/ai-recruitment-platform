@@ -8,6 +8,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-11-30
 
+#### Fixed — Liên kết hỏng làm Docs CI đỏ
+
+- `docs/archive/snapshot/tien-do-den-2026-11-26.md`: trỏ tới file phân tích yêu cầu thay vì neo theo
+  tiêu đề có ngày cập nhật (tiêu đề đổi ngày 27/11 làm gãy neo cũ).
+
 #### Changed — Thu gọn form ứng tuyển
 
 - `ApplyForJobModal`: cảnh báo ứng tuyển lại còn một dòng, lưu ý an toàn thu gọn và mở khi bấm, ô tải CV

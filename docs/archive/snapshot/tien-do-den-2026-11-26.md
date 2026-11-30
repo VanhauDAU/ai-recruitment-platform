@@ -2708,7 +2708,7 @@ production, staging và soak (ER-8). Lệnh kiểm tra chỉ đọc:
 ## Việc còn mở
 
 AI lõi của đồ án (phạm vi chốt 2026-11-15, xem
-[sơ đồ use case](../../01-phan-tich/phan-tich-yeu-cau.md#sơ-đồ-use-case-tổng-quát-cập-nhật-2026-11-16)):
+[sơ đồ use case](../../01-phan-tich/phan-tich-yeu-cau.md)):
 
 - 🟨 Đối sánh ngữ nghĩa CV–JD chạy và fine-tune local (bi-encoder mã nguồn mở +
   pgvector, pipeline tự xây), không gọi API ngoài: xem
