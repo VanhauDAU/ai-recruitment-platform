@@ -41,7 +41,7 @@ export function DashboardComplianceNotice({ readiness }) {
   const action = employerReadinessAction(blocker?.action)
 
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-2xl border border-blue-200/70 bg-blue-50/80 px-4 py-4 sm:flex-row sm:items-center" aria-label={m.employer_workspace_dash_important_notice()}>
+    <section className="flex flex-col gap-3 rounded-2xl border border-blue-200/70 bg-blue-50/80 px-4 py-4 sm:flex-row sm:items-center" aria-label={m.employer_workspace_dash_important_notice()}>
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-sm"><InfoCircleOutlined /></span>
       <div className="min-w-0 flex-1">
         <strong className="text-sm text-slate-800">{m.employer_workspace_dash_candidate_data_protected()}</strong>
@@ -67,7 +67,7 @@ export function DashboardVerificationJourney({
   if (activeIndex === -1) return null
 
   return (
-    <section className="min-w-0 rounded-[20px] border border-slate-200/80 bg-white p-4 shadow-[0_12px_35px_-26px_rgba(15,23,42,.45)] sm:p-6" aria-labelledby="verification-journey-title">
+    <section className="rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-[0_12px_35px_-26px_rgba(15,23,42,.45)] sm:p-6" aria-labelledby="verification-journey-title">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl employer-dash-icon text-lg"><LockOutlined /></span>
@@ -82,7 +82,7 @@ export function DashboardVerificationJourney({
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-5" aria-label={m.employer_workspace_dash_journey_steps()}>
+      <div className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-5" aria-label={m.employer_workspace_dash_journey_steps()}>
         {VERIFICATION_STEPS.map((step, index) => {
           const done = Boolean(verification[step.key])
           const target = step.key === 'phone_verified' && !hasPassword ? EMPLOYER_VERIFY_URL : step.to
