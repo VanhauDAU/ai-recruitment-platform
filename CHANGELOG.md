@@ -8,6 +8,24 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-11-30
 
+#### Changed — Thiết kế lại Bảng tin nhà tuyển dụng (`/tuyendung/app/tong-quan`)
+
+- Gọn hóa `DashboardHeader` thành thanh 1 hàng nền trắng tối giản, đưa 2 biểu đồ (`ApplicationActivityCard`,
+  `RecruitmentFunnelCard` giữ nguyên SVG phễu 3D) lên ngay dưới 4 thẻ KPI, và gỡ bỏ các cụm cũ
+  (*Việc cần xử lý*, *Tin tuyển dụng gần đây*, *Ứng viên mới nhất*, *Huy hiệu Sấm Chớp*, *Hồ sơ công ty*).
+- Bố cục 2 cột `70% / 30%` cho phần điều phối:
+  - Cột trái (`CampaignSpotlightSection` + `CampaignJobRow`): liệt kê tối đa 5 chiến dịch đang chạy, mỗi
+    chiến dịch gồm cột tóm tắt trái (~`225px`) và tối đa 3 tin đang tuyển (`effective_state = active`) mới
+    nhất kèm nút `Tổng CV` / `Tin tuyển dụng`, ngày tạo, hạn CV, lượt xem, mã tin, `Quản lý CV` và chuỗi
+    6 trạng thái CV nối bằng dấu mũi tên `>` (`Mới` → `Đã xem` → `Phù hợp` → `Phỏng vấn` → `Trúng tuyển` → `Không phù hợp`).
+  - Cột phải (`UpcomingScheduleAndTasksSection`): xếp dọc 2 card **Lịch phỏng vấn** (từ ProCV Connect,
+    ẩn lịch hết hạn/đã hủy và ẩn PII khi chưa có `candidate_data_access`, trạng thái trống *"Không có lịch phỏng vấn sắp tới"*)
+    và **Công việc sắp đến hạn** (tin sắp hết hạn, chiến dịch sắp kết thúc, hồ sơ sắp quá hạn phản hồi,
+    hồ sơ chờ chốt sau phỏng vấn; trạng thái trống *"Không có việc làm nào cần chú ý"*).
+- Cập nhật `employer-dashboard` API (`active_campaigns`, `active_campaigns_total`, `upcoming_interviews`,
+  `due_tasks`, loại bỏ `recent_jobs`/`recent_applications` dư thừa), domain selectors ở `apps.messaging` &
+  `apps.applications`, `docs/04-api/openapi.yaml`, unit test và E2E responsive.
+
 #### Fixed — Liên kết hỏng làm Docs CI đỏ
 
 - `docs/archive/snapshot/tien-do-den-2026-11-26.md`: trỏ tới file phân tích yêu cầu thay vì neo theo

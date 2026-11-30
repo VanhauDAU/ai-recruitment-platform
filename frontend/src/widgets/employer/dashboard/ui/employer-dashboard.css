@@ -1,32 +1,5 @@
 /* Brand accents of the employer dashboard. They follow the primary color set in
- * site settings (--brand-*); status colors (verified, done, active job) stay
- * semantic green in the components. */
-
-.employer-dash-hero {
-  background: linear-gradient(
-    120deg,
-    #0f172a 0%,
-    var(--brand-surface-dark) 58%,
-    color-mix(in srgb, var(--brand-primary) 72%, #0f172a) 115%
-  );
-}
-
-.employer-dash-hero-glow {
-  background-color: color-mix(in srgb, var(--brand-primary) 14%, transparent);
-}
-
-.employer-dash-hero-meta {
-  color: color-mix(in srgb, var(--brand-primary) 12%, rgb(255 255 255 / 0.8));
-}
-
-a.employer-dash-hero-cta,
-a.employer-dash-hero-cta:hover {
-  color: var(--brand-primary-hover);
-}
-
-a.employer-dash-hero-cta:hover {
-  background-color: var(--brand-primary-soft) !important;
-}
+ * site settings (--brand-*); status colors stay restrained with neutral surfaces. */
 
 .employer-dash-text {
   color: var(--brand-primary);
@@ -84,6 +57,83 @@ a.employer-dash-hover-text:hover,
 
 .employer-dash-step-todo:hover {
   border-color: color-mix(in srgb, var(--brand-primary) 30%, transparent);
+}
+
+/* Restrained empty boxes for campaigns, interviews and due tasks. */
+.dash-empty-box {
+  display: flex;
+  min-height: 140px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed #e2e8f0;
+  border-radius: 16px;
+  background: #f8fafc;
+  padding: 20px;
+  text-align: center;
+}
+
+/* Horizontal 6-step CV pipeline inside each campaign job row (matches clean arrow step layout). */
+.dash-cv-pipeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 4px;
+}
+
+.dash-cv-pipeline__arrow {
+  display: none !important;
+  align-self: center;
+  justify-self: center;
+  color: #cbd5e1;
+  font-size: 11px;
+}
+
+.dash-cv-pipeline__step {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  padding: 4px 2px;
+  text-align: center;
+}
+
+.dash-cv-pipeline__step span {
+  font-size: 10.5px;
+  line-height: 1.25;
+}
+
+a.dash-cv-pipeline__step--link {
+  transition: background-color 0.15s, color 0.15s;
+}
+
+a.dash-cv-pipeline__step--link:hover {
+  background: var(--brand-primary-soft);
+}
+
+a.dash-cv-pipeline__step--link:hover strong,
+a.dash-cv-pipeline__step--link:hover span {
+  color: var(--brand-primary-hover);
+}
+
+@media (min-width: 768px) {
+  .dash-cv-pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .dash-cv-pipeline__step {
+    flex: 1 1 0%;
+  }
+
+  .dash-cv-pipeline__arrow {
+    display: inline-flex !important;
+    flex-shrink: 0;
+  }
 }
 
 /* Recruitment funnel: 3D layers drawn in SVG, stage labels as HTML so they stay
@@ -148,5 +198,9 @@ a.employer-dash-hover-text:hover,
 @media (prefers-reduced-motion: reduce) {
   .employer-funnel-layer {
     animation: none;
+  }
+
+  a.dash-cv-pipeline__step--link {
+    transition: none;
   }
 }
