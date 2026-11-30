@@ -6,6 +6,21 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-11-30
+
+#### Changed — Thu gọn form ứng tuyển
+
+- `ApplyForJobModal`: cảnh báo ứng tuyển lại còn một dòng, lưu ý an toàn thu gọn và mở khi bấm, ô tải CV
+  gom một hàng, nhãn "CV ứng tuyển gần nhất" nằm cạnh thời gian cập nhật; sửa khóa style `content` →
+  `container` của antd 6 để bỏ lớp đệm thừa quanh modal.
+
+#### Changed — Form đăng ký bằng email của ứng viên vừa một màn hình
+
+- `/dang-ky` (`Register`): logo và tiêu đề chung một hàng, bốn ô nhập thành lưới 2 cột từ `sm` (một cột,
+  nhãn chỉ dành cho trình đọc màn hình trên điện thoại), trạng thái email hiện bằng biểu tượng trong ô,
+  gộp liên kết mạng xã hội/đăng nhập/hotline ở chân form. Khung trang cao đúng viewport, không hiện
+  thanh cuộn kể cả khi có lỗi kiểm tra; style riêng đặt ở `register.css` tải theo trang.
+
 ### 2026-11-29
 
 #### Changed — Thiết kế lại UI tab Chờ xác thực NTD ở Admin (`?tab=verification`)

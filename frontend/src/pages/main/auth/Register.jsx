@@ -22,6 +22,7 @@ import {
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { useSession } from '@/entities/account/session'
 import { m } from '@/shared/config/i18n'
+import './register.css'
 
 // Link văn bản pháp lý lấy từ cấu hình (nhóm Pháp lý & đồng ý); chưa có trang thì chỉ hiện chữ.
 function LegalLink({ href, children }) {
@@ -33,6 +34,9 @@ function LegalLink({ href, children }) {
     </a>
   )
 }
+
+// Trạng thái kiểm tra email hiện bằng biểu tượng trong ô để form không đổi chiều cao.
+const EMAIL_VALIDATE_STATUS = { checking: 'validating', available: 'success', taken: 'error' }
 
 export default function Register() {
   const { settings, siteName } = useSiteSettings()
@@ -71,16 +75,16 @@ export default function Register() {
     const controller = new AbortController()
     let isCurrent = true
     const timer = setTimeout(async () => {
-      setEmailCheck({ status: 'checking', message: 'Đang kiểm tra email...' })
+      setEmailCheck({ status: 'checking', message: '' })
       try {
         const available = await checkRegistrationEmail(normalized, { signal: controller.signal })
         if (!isCurrent) return
         setEmailCheck(available
-          ? { status: 'available', message: 'Email có thể sử dụng.' }
-          : { status: 'taken', message: 'Email này đã được sử dụng. Vui lòng dùng email khác.' })
+          ? { status: 'available', message: '' }
+          : { status: 'taken', message: 'Email này đã được sử dụng.' })
       } catch (err) {
         if (!isCurrent || err.code === 'ERR_CANCELED' || controller.signal.aborted) return
-        setEmailCheck({ status: 'unavailable', message: 'Chưa thể kiểm tra email. Bạn vẫn có thể gửi form để xác nhận.' })
+        setEmailCheck({ status: 'unavailable', message: 'Chưa kiểm tra được email, bạn vẫn có thể đăng ký.' })
       }
     }, 500)
 
@@ -95,6 +99,11 @@ export default function Register() {
     form.resetFields(['password', 'confirm_password'])
   }
 
+  function switchMode(nextMode) {
+    setError('')
+    setMode(nextMode)
+  }
+
   function focusMascotField(field) {
     setValidationFailed(false)
     setActiveMascotField(field)
@@ -102,7 +111,7 @@ export default function Register() {
 
   async function onFinish(values) {
     if (emailCheck.status === 'taken') {
-      form.setFields([{ name: 'email', errors: ['Email này đã được sử dụng. Vui lòng dùng email khác.'] }])
+      form.setFields([{ name: 'email', errors: ['Email này đã được sử dụng.'] }])
       return
     }
     if (!executeRecaptcha) {
@@ -148,45 +157,16 @@ export default function Register() {
   }
 
   return (
-    <div className="w-full">
-      <style>{`
-        @keyframes regSlideUp {
-          from { opacity: 0; transform: translateY(18px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .reg-card { animation: regSlideUp 0.45s cubic-bezier(0.22,1,0.36,1) both; }
-        .reg-field { animation: regSlideUp 0.45s cubic-bezier(0.22,1,0.36,1) both; }
-        .reg-field:nth-child(1) { animation-delay: 0.05s; }
-        .reg-field:nth-child(2) { animation-delay: 0.10s; }
-        .reg-field:nth-child(3) { animation-delay: 0.15s; }
-        .reg-field:nth-child(4) { animation-delay: 0.20s; }
-        .reg-field:nth-child(5) { animation-delay: 0.25s; }
-        .reg-social-btn { transition: all 0.18s ease; }
-        .reg-social-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-        .reg-submit {
-          position: relative; overflow: hidden;
-          background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-hover) 100%);
-          transition: all 0.2s ease;
-        }
-        .reg-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 24px color-mix(in srgb, var(--brand-primary) 35%, transparent); }
-        .reg-submit:active { transform: translateY(0); }
-        .reg-submit::after {
-          content:''; position:absolute; inset:0;
-          background:linear-gradient(135deg,rgba(255,255,255,0.12) 0%,transparent 60%);
-          pointer-events:none;
-        }
-        .divider-line { flex:1; height:1px; background:linear-gradient(to right,transparent,#e5e7eb,transparent); }
-      `}</style>
-
+    <div className="reg-page w-full">
       {/* Tiêu đề */}
-      <div className="reg-card mb-4 text-center">
-        <AuthLogo className="mb-2" />
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-          Đăng ký
-        </h2>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-          Tạo tài khoản miễn phí, tìm kiếm hơn 60.000 việc làm.
-        </p>
+      <div className="reg-heading">
+        <AuthLogo className="reg-logo" />
+        <div>
+          <h2 className="text-xl font-bold leading-tight text-gray-900 dark:text-white">Đăng ký</h2>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Tạo tài khoản miễn phí, tìm kiếm hơn 60.000 việc làm.
+          </p>
+        </div>
       </div>
 
       <AuthMascot
@@ -200,34 +180,21 @@ export default function Register() {
 
       {mode === 'social' ? (
         <>
-          <div className="reg-field mb-3">
-            <SocialLoginButtons portal="main" action={m.account_social_action_register()} />
-          </div>
-
-          <div className="reg-field flex items-center gap-3 mb-3">
-            <div className="divider-line" />
-            <span className="shrink-0 text-xs font-medium text-gray-400 uppercase tracking-widest">Hoặc</span>
-            <div className="divider-line" />
-          </div>
-
-          <div className="reg-field">
-            <button
-              type="button"
-              onClick={() => {
-                setError('')
-                setMode('email')
-              }}
-              className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-[var(--brand-primary)] bg-white px-6 text-sm font-bold text-[var(--brand-primary)] transition hover:bg-green-50 cursor-pointer dark:bg-zinc-800"
-            >
-              <MailOutlined />
-              Đăng ký bằng email
-            </button>
-          </div>
+          <SocialLoginButtons portal="main" action={m.account_social_action_register()} />
+          <div className="reg-divider">Hoặc</div>
+          <button
+            type="button"
+            onClick={() => switchMode('email')}
+            className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-[var(--brand-primary)] bg-white px-6 text-sm font-bold text-[var(--brand-primary)] transition hover:bg-green-50 cursor-pointer dark:bg-zinc-800"
+          >
+            <MailOutlined />
+            Đăng ký bằng email
+          </button>
         </>
       ) : (
         <>
           {error && (
-            <Alert type="error" message={error} showIcon className="mb-4 !rounded-xl reg-field" closable onClose={() => setError('')} />
+            <Alert type="error" message={error} showIcon className="mb-4 !rounded-xl" closable onClose={() => setError('')} />
           )}
 
           <Form
@@ -241,23 +208,20 @@ export default function Register() {
             }}
             requiredMark={false}
           >
-            <div className="reg-field">
+            <div className="reg-grid">
               <Form.Item
                 name="full_name"
                 label={<span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Họ và tên</span>}
                 rules={[{ required: true, message: 'Vui lòng nhập họ tên' }]}
-                className="!mb-3"
               >
                 <Input
                   size="large"
                   prefix={<UserOutlined className="text-[var(--brand-primary)]" />}
-                  placeholder="Nguyễn Văn A"
+                  autoComplete="name"
+                  placeholder="Nhập họ và tên"
                   className="!rounded-full !h-11 !text-base"
                 />
               </Form.Item>
-            </div>
-
-            <div className="reg-field">
               <Form.Item
                 name="email"
                 label={<span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Email</span>}
@@ -265,9 +229,9 @@ export default function Register() {
                   { required: true, message: 'Vui lòng nhập email' },
                   { type: 'email', message: 'Email không hợp lệ' },
                 ]}
-                validateStatus={emailCheck.status === 'taken' ? 'error' : emailCheck.status === 'available' ? 'success' : undefined}
-                help={emailCheck.status === 'idle' ? undefined : emailCheck.message}
-                className="!mb-3"
+                validateStatus={EMAIL_VALIDATE_STATUS[emailCheck.status]}
+                hasFeedback={emailCheck.status in EMAIL_VALIDATE_STATUS}
+                help={emailCheck.message || undefined}
               >
                 <Input
                   size="large"
@@ -279,17 +243,14 @@ export default function Register() {
                   className="!rounded-full !h-11 !text-base"
                 />
               </Form.Item>
-            </div>
-
-            <div className="reg-field">
               <Form.Item
                 name="password"
+                validateTrigger="onBlur"
                 label={<span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Mật khẩu</span>}
                 rules={[
                   { required: true, message: 'Vui lòng nhập mật khẩu' },
                   { validator: passwordValidationRule },
                 ]}
-                className="!mb-1"
               >
                 <Input.Password
                   size="large"
@@ -308,10 +269,11 @@ export default function Register() {
                   className="!rounded-full !h-11 !text-base"
                 />
               </Form.Item>
-              <PasswordRequirements password={password} />
-            </div>
-
-            <div className="reg-field">
+              {password && (
+                <div className="reg-requirements">
+                  <PasswordRequirements password={password} />
+                </div>
+              )}
               <Form.Item
                 name="confirm_password"
                 label={<span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Xác nhận mật khẩu</span>}
@@ -325,7 +287,6 @@ export default function Register() {
                     },
                   }),
                 ]}
-                className="!mb-3"
               >
                 <Input.Password
                   size="large"
@@ -345,82 +306,65 @@ export default function Register() {
                 />
               </Form.Item>
             </div>
-
-            <div className="reg-field">
-              <Form.Item
-                name="terms"
-                valuePropName="checked"
-                rules={[
-                  {
-                    validator: (_, value) => (
-                      value ? Promise.resolve() : Promise.reject(new Error('Bạn cần đồng ý với điều khoản để tiếp tục'))
-                    ),
-                  },
-                ]}
-              >
-                <Checkbox className="!items-start">
-                  <span className="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
-                    Tôi đã đọc và đồng ý với{' '}
-                    <LegalLink href={settings.legal_terms_url}>Điều khoản dịch vụ</LegalLink>{' '}
-                    và{' '}
-                    <LegalLink href={settings.legal_privacy_url}>Chính sách quyền riêng tư</LegalLink>{' '}
-                    của {siteName}.
-                  </span>
-                </Checkbox>
-              </Form.Item>
-            </div>
-
-            <div className="reg-field">
-              <button
-                type="submit"
-                disabled={loading}
-                className="reg-submit w-full flex items-center justify-center gap-2.5 rounded-full px-6 py-3 text-base font-bold text-white cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {loading ? (
-                  <>
-                    <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="white" strokeWidth="4"/>
-                      <path className="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                    </svg>
-                    Đang tạo tài khoản...
-                  </>
-                ) : (
-                  <>
-                    Đăng ký
-                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/20">
-                      <ArrowRightOutlined className="text-xs" />
-                    </span>
-                  </>
-                )}
-              </button>
-            </div>
-          </Form>
-
-          <div className="reg-field flex items-center gap-3 my-3">
-            <div className="divider-line" />
-            <span className="shrink-0 text-xs font-medium text-gray-400 uppercase tracking-widest">Hoặc</span>
-            <div className="divider-line" />
-          </div>
-
-          <div className="reg-field">
-            <button
-              type="button"
-              onClick={() => {
-                setError('')
-                setMode('social')
-              }}
-              className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-gray-200 bg-white px-6 text-sm font-bold text-gray-700 transition hover:border-[var(--brand-primary)] hover:bg-green-50 hover:text-[var(--brand-primary)] cursor-pointer dark:border-zinc-700 dark:bg-zinc-800 dark:text-gray-200"
+            <Form.Item
+              name="terms"
+              className="reg-terms"
+              valuePropName="checked"
+              rules={[
+                {
+                  validator: (_, value) => (
+                    value ? Promise.resolve() : Promise.reject(new Error('Bạn cần đồng ý với điều khoản để tiếp tục'))
+                  ),
+                },
+              ]}
             >
-              <ArrowRightOutlined className="text-xs" />
-              Đăng ký bằng tài khoản mạng xã hội
+              <Checkbox className="!items-start">
+                <span className="text-sm text-gray-600 dark:text-gray-300">
+                  Tôi đã đọc và đồng ý với{' '}
+                  <LegalLink href={settings.legal_terms_url}>Điều khoản dịch vụ</LegalLink>{' '}
+                  và{' '}
+                  <LegalLink href={settings.legal_privacy_url}>Chính sách quyền riêng tư</LegalLink>{' '}
+                  của {siteName}.
+                </span>
+              </Checkbox>
+            </Form.Item>
+            <button
+              type="submit"
+              disabled={loading}
+              className="reg-submit flex h-11 w-full items-center justify-center gap-2.5 rounded-full px-6 text-base font-bold text-white cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              {loading ? (
+                <>
+                  <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="white" strokeWidth="4"/>
+                    <path className="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                  </svg>
+                  Đang tạo tài khoản...
+                </>
+              ) : (
+                <>
+                  Đăng ký
+                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/20">
+                    <ArrowRightOutlined className="text-xs" />
+                  </span>
+                </>
+              )}
             </button>
-          </div>
+          </Form>
         </>
       )}
 
-      {/* Login link */}
-      <div className="reg-field mt-4 text-center">
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+      <div className="reg-footer text-sm text-gray-500 dark:text-gray-400">
+        {mode === 'email' && (
+          <button
+            type="button"
+            onClick={() => switchMode('social')}
+            className="cursor-pointer font-semibold text-gray-700 hover:text-[var(--brand-primary)] dark:text-gray-200"
+          >
+            Dùng tài khoản mạng xã hội
+          </button>
+        )}
+        <p>
           Đã có tài khoản?{' '}
           <Link to={`/dang-nhap${searchParams.toString() ? `?${searchParams.toString()}` : ''}`} className="font-semibold text-[var(--brand-primary)] hover:text-[var(--brand-primary-hover)] hover:underline transition-colors">
             Đăng nhập ngay
@@ -428,18 +372,14 @@ export default function Register() {
         </p>
       </div>
 
-      {/* Support hotline */}
-      <div className="reg-field mt-3 rounded-2xl border border-gray-100 bg-gray-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
-        <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed text-center">
-          Bạn có gặp khó khăn khi tạo tài khoản?{' '}
-          Vui lòng gọi tới số{' '}
-          <a href="tel:0777464347" className="inline-flex items-center gap-1 font-semibold text-[var(--brand-primary)] hover:underline">
-            <PhoneOutlined className="text-[11px]" />
-            0777 46 43 47
-          </a>
-          {' '}(Giờ hành chính)
-        </p>
-      </div>
+      <p className="reg-support text-xs text-gray-500 dark:text-gray-400">
+        Cần hỗ trợ? Gọi{' '}
+        <a href="tel:0777464347" className="inline-flex items-center gap-1 font-semibold text-[var(--brand-primary)] hover:underline">
+          <PhoneOutlined className="text-[11px]" />
+          0777 46 43 47
+        </a>
+        {' '}(Giờ hành chính)
+      </p>
     </div>
   )
 }

@@ -32,7 +32,7 @@ export default function AuthLayout() {
     >
       <GoogleReCaptchaProvider reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}>
         <div
-          className="flex min-h-[100dvh] flex-col text-gray-900 dark:text-gray-100"
+          className="auth-viewport flex min-h-[100dvh] flex-col text-gray-900 dark:text-gray-100"
           style={{ background: '#F7F7F7' }}
         >
           <header className="flex items-center justify-end gap-2 px-6 py-4 lg:px-12">

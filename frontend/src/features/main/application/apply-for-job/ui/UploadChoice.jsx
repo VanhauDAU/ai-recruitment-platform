@@ -42,15 +42,14 @@ export default function UploadChoice({
         <div className="af-upload__main">
           <span className="af-upload__title">
             {uploading ? <Spin size="small" /> : <CloudUploadOutlined className="af-upload__icon" />}
-            Tải CV từ máy tính, chọn hoặc kéo thả
+            Tải CV từ máy tính hoặc kéo thả
           </span>
-          <span className="af-upload__hint">Hỗ trợ định dạng PDF, DOCX có kích thước dưới 5MB</span>
+          <span className="af-upload__hint">PDF, DOCX dưới 5MB</span>
           {uploadStateMeta && (
             <span role="status" className={`af-upload__state ${uploadStateMeta.tone}`}>{uploadStateMeta.text}</span>
           )}
-          {!file && <Button size="small" disabled={uploading} onClick={chooseFile}>Chọn CV</Button>}
         </div>
-        <span className="af-upload__spacer" />
+        {!file && <Button size="small" disabled={uploading} onClick={chooseFile}>Chọn CV</Button>}
       </div>
 
       {selected && (

@@ -1,6 +1,6 @@
 // Modal ứng tuyển: compose UI từ model hook + các section component.
 // Nghiệp vụ (load CV, upload, validate, submit) nằm ở ../model/use-apply-form.
-import { DownOutlined, FolderFilled, SafetyCertificateOutlined } from '@ant-design/icons'
+import { DownOutlined, ExclamationCircleFilled, FolderFilled, SafetyCertificateOutlined } from '@ant-design/icons'
 import { Alert, Button, Checkbox, Modal, Select, Spin } from 'antd'
 import { CvChoice } from '@/entities/cv/cv'
 import { DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
@@ -61,19 +61,16 @@ export default function ApplyForJobModal({
       centered
       styles={{
         body: { padding: 0 },
-        content: { borderRadius: 8, overflow: 'hidden', padding: 0 },
-        header: { padding: '16px 24px 12px', margin: 0, borderBottom: '1px solid #f1f2f4' },
+        container: { borderRadius: 8, overflow: 'hidden', padding: 0 },
+        header: { padding: '12px 20px 10px', margin: 0, borderBottom: '1px solid #f1f2f4' },
       }}
     >
       <div className="af-scroll">
         {isReapplication && (
-          <Alert
-            type="warning"
-            showIcon
-            title={<strong>Lưu ý</strong>}
-            description={<>Việc ứng tuyển nhiều lần sẽ giảm độ chuyên nghiệp của bạn trong mắt nhà tuyển dụng.{retriesRemaining != null && <> Bạn còn <strong>{retriesRemaining} lượt</strong> ứng tuyển lại cho công việc này.</>} Hãy cân nhắc kỹ!</>}
-            className="af-alert"
-          />
+          <p role="alert" className="af-reapply">
+            <ExclamationCircleFilled className="af-reapply__icon" />
+            <span>{retriesRemaining != null && <>Bạn còn <strong>{retriesRemaining} lượt</strong> ứng tuyển lại cho công việc này. </>}Hãy cân nhắc kỹ trước khi nộp lại.</span>
+          </p>
         )}
         {form.error && (
           <Alert type="error" showIcon title={form.error} closable onClose={() => form.setError('')} className="af-alert" />
@@ -153,10 +150,10 @@ export default function ApplyForJobModal({
 
         <CoverLetterField key={form.fieldsKey} valueRef={form.coverLetterRef} lastCoverLetter={form.lastCoverLetter} />
 
-        <section className="af-notice" aria-labelledby="application-notice-heading">
-          <p id="application-notice-heading" className="af-notice__title">
-            <SafetyCertificateOutlined className="af-notice__icon" /> Lưu ý
-          </p>
+        <details className="af-notice">
+          <summary className="af-notice__title">
+            <SafetyCertificateOutlined className="af-notice__icon" /> Lưu ý an toàn khi tìm việc <DownOutlined className="af-notice__toggle" />
+          </summary>
           <p>
             1. {siteName} khuyên tất cả các bạn hãy luôn cẩn trọng trong quá trình tìm việc và chủ động nghiên cứu thông tin công ty, vị trí việc làm trước khi ứng tuyển.
           </p>
@@ -164,7 +161,7 @@ export default function ApplyForJobModal({
             2. Ứng viên cần có trách nhiệm với hành vi ứng tuyển của mình. Nếu gặp tin tuyển dụng hoặc liên hệ đáng ngờ của Nhà tuyển dụng, hãy báo cáo ngay cho {siteName} qua email{' '}
             <a href={`mailto:${supportEmail}`}>{supportEmail}</a> để được hỗ trợ kịp thời.
           </p>
-        </section>
+        </details>
       </div>
 
       <div className="af-footer">

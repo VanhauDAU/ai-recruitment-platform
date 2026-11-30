@@ -1,0 +1,124 @@
+/* Trang đăng ký ứng viên: gọn để vừa một màn hình, chỉ tải cùng trang này. */
+@keyframes regSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Khung trang đúng bằng viewport; màn hình quá thấp vẫn cuộn được nhưng không hiện thanh cuộn. */
+.auth-viewport:has(.reg-page) {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.auth-viewport:has(.reg-page)::-webkit-scrollbar { display: none; }
+.auth-viewport:has(.reg-page) main { padding-block: 12px; }
+.auth-viewport:has(.reg-page) main > div { padding-block: 20px; }
+
+.reg-page { animation: regSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.reg-heading {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+.reg-heading .reg-logo { flex-shrink: 0; height: 44px; margin: 0; width: 44px; }
+
+.reg-grid { display: grid; gap: 10px 16px; }
+.reg-grid .ant-form-item,
+.reg-terms.ant-form-item { margin-bottom: 0; }
+.reg-grid .ant-form-item-label { padding-bottom: 4px; }
+.reg-grid .ant-form-item-explain,
+.reg-terms .ant-form-item-explain { font-size: 12px; line-height: 18px; }
+.reg-grid ul { margin: 0; }
+.reg-grid li { margin: 0; }
+.reg-terms { padding-block: 12px; }
+.reg-terms .ant-checkbox-label span { font-size: 13px; line-height: 20px; }
+.reg-terms .ant-checkbox-label { padding-inline-end: 0; }
+
+.reg-submit {
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-hover) 100%);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.reg-submit:hover {
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--brand-primary) 35%, transparent);
+  transform: translateY(-1px);
+}
+.reg-submit:active { transform: translateY(0); }
+
+.reg-divider {
+  align-items: center;
+  color: #9ca3af;
+  display: flex;
+  font-size: 12px;
+  gap: 12px;
+  margin-block: 12px;
+}
+.reg-divider::before,
+.reg-divider::after {
+  background: linear-gradient(to right, transparent, #e5e7eb, transparent);
+  content: '';
+  flex: 1;
+  height: 1px;
+}
+
+.reg-footer {
+  align-items: center;
+  column-gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 12px;
+  row-gap: 6px;
+}
+.reg-footer:not(:has(button)) { justify-content: center; }
+.reg-support { margin-top: 8px; text-align: center; }
+
+@media (min-width: 640px) {
+  .reg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  /* Yêu cầu mật khẩu nằm một hàng dưới cả hai ô mật khẩu. */
+  .reg-requirements { grid-column: 1 / -1; order: 1; }
+  .reg-requirements ul { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+}
+
+@media (max-width: 639.98px) {
+  /* Ẩn nhãn bằng mắt, trình đọc màn hình vẫn đọc; placeholder và biểu tượng giữ vai trò gợi ý. */
+  .reg-grid .ant-form-item-label {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    width: 1px;
+  }
+  .auth-viewport:has(.reg-page) main > div { padding-block: 16px; }
+  .reg-grid ul { display: grid; gap: 2px; }
+  .reg-footer { justify-content: center; }
+}
+
+/* Điện thoại thấp: bỏ phần phụ để cả form vẫn nằm trong một màn hình. */
+@media (max-width: 639.98px) and (max-height: 700px) {
+  .auth-viewport:has(.reg-page) header { padding-block: 8px; }
+  .auth-viewport:has(.reg-page) main { padding-block: 10px 8px; }
+  .auth-viewport:has(.reg-page) main > div { padding-block: 14px; }
+  .reg-heading p,
+  .reg-support { display: none; }
+  .reg-heading { margin-bottom: 10px; }
+  .reg-heading .reg-logo { height: 36px; width: 36px; }
+  .reg-grid { row-gap: 8px; }
+  .reg-grid ul { padding-block: 4px; }
+  .reg-terms { padding-block: 8px; }
+  .reg-footer { margin-top: 8px; row-gap: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reg-page { animation: none; }
+}
+
+@media (max-width: 639.98px) and (max-height: 600px) {
+  .auth-viewport:has(.reg-page) header { padding-block: 4px; }
+  .auth-viewport:has(.reg-page) main { padding-bottom: 4px; }
+  .reg-grid { row-gap: 5px; }
+}

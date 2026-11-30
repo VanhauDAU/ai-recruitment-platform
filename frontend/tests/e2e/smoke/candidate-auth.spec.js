@@ -74,3 +74,20 @@ test('candidate social login runs in a popup on desktop and signs in the opener 
   await expect(page).toHaveURL(new URL('/', baseURL).toString())
   expect(completedCode).toBe('e2e-code')
 })
+
+test('candidate email sign-up fits the viewport even with validation errors', { tag: '@responsive' }, async ({ page }) => {
+  await mockPublicApi(page)
+  await page.goto('/dang-ky')
+  await page.getByRole('button', { name: /Đăng ký bằng email/ }).click()
+  const overflow = () => page.evaluate(() => {
+    const shell = document.querySelector('.auth-viewport')
+    const root = document.documentElement
+    return Math.max(shell.scrollHeight - shell.clientHeight, root.scrollHeight - root.clientHeight, root.scrollWidth - root.clientWidth)
+  })
+  await expect(page.getByPlaceholder('Nhập lại mật khẩu')).toBeVisible()
+  expect(await overflow()).toBeLessThanOrEqual(0)
+
+  await page.getByRole('button', { name: /^Đăng ký/ }).click()
+  await expect(page.getByText('Bạn cần đồng ý với điều khoản để tiếp tục')).toBeVisible()
+  await expect.poll(overflow).toBeLessThanOrEqual(0)
+})
