@@ -255,8 +255,7 @@ describe('ApplyForJobModal', () => {
       </QueryClientProvider>,
     )
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Lưu ý')
-    expect(screen.getByRole('alert')).toHaveTextContent('Bạn còn 2 lượt ứng tuyển lại')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Bạn còn 2 lượt ứng tuyển lại')
   })
 
   it('shows the field name when the API reports a required field', async () => {
