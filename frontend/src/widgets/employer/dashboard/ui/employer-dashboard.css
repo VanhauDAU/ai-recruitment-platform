@@ -74,11 +74,69 @@ a.employer-dash-hover-text:hover,
   text-align: center;
 }
 
-/* Horizontal 6-step CV pipeline inside each campaign job row (matches clean arrow step layout). */
+/* Container-responsive campaign card: 2-column summary + jobs only when card itself is wide enough. */
+.dash-campaign-card {
+  container-type: inline-size;
+}
+
+.dash-campaign-card__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dash-campaign-summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+  background: rgba(248, 250, 252, 0.75);
+  padding: 14px;
+}
+
+.dash-campaign-summary__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@container (min-width: 480px) {
+  .dash-campaign-summary {
+    padding: 16px;
+  }
+
+  .dash-campaign-summary__stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 700px) {
+  .dash-campaign-card__grid {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .dash-campaign-summary {
+    gap: 16px;
+    border-bottom: 0;
+    border-right: 1px solid rgba(226, 232, 240, 0.8);
+    padding: 20px;
+  }
+
+  .dash-campaign-summary__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Horizontal 6-step CV pipeline inside each campaign job row, adapting to its own inline width. */
+.dash-cv-pipeline-wrap {
+  container-type: inline-size;
+  min-width: 0;
+}
+
 .dash-cv-pipeline {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 6px;
 }
 
 .dash-cv-pipeline__arrow {
@@ -96,12 +154,12 @@ a.employer-dash-hover-text:hover,
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  padding: 4px 2px;
+  padding: 6px 4px;
   text-align: center;
 }
 
 .dash-cv-pipeline__step span {
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.25;
 }
 
@@ -118,7 +176,13 @@ a.dash-cv-pipeline__step--link:hover span {
   color: var(--brand-primary-hover);
 }
 
-@media (min-width: 768px) {
+@container (min-width: 280px) {
+  .dash-cv-pipeline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 470px) {
   .dash-cv-pipeline {
     display: flex;
     align-items: center;
@@ -128,6 +192,11 @@ a.dash-cv-pipeline__step--link:hover span {
 
   .dash-cv-pipeline__step {
     flex: 1 1 0%;
+    padding: 4px 2px;
+  }
+
+  .dash-cv-pipeline__step span {
+    font-size: 10.5px;
   }
 
   .dash-cv-pipeline__arrow {
