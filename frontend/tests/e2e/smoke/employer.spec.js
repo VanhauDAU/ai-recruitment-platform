@@ -797,6 +797,14 @@ test('employer dashboard: active campaigns, 6 CV statuses, interviews and due ta
     expect(tasksBox.y).toBeGreaterThan(interviewsBox.y)
   }
   await expectNoHorizontalOverflow(page)
+  await expect.poll(() => page.evaluate(() => {
+    const content = document.querySelector('main.workspace-content')
+    if (!content) return 0
+    return Math.max(
+      content.scrollWidth - content.clientWidth,
+      ...Array.from(content.querySelectorAll('.dash-cv-pipeline')).map((el) => el.scrollWidth - el.clientWidth),
+    )
+  })).toBeLessThanOrEqual(1)
 })
 
 test('employer company settings: a new member sees only the personal request state', { tag: '@responsive' }, async ({ page }) => {

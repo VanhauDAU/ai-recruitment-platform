@@ -96,17 +96,17 @@ function InterviewCard({
 }) {
   return (
     <section
-      className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_12px_35px_-26px_rgba(15,23,42,.45)]"
+      className="flex min-w-0 flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_12px_35px_-26px_rgba(15,23,42,.45)] sm:p-5"
       aria-labelledby="dashboard-interviews-title"
     >
-      <div className="mb-3.5 flex items-start justify-between gap-2.5">
-        <div className="flex min-w-0 items-start gap-2.5">
+      <div className="mb-3.5 flex flex-wrap items-start justify-between gap-2">
+        <div className="flex min-w-[180px] flex-1 items-start gap-2.5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
             <CalendarOutlined />
           </span>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 id="dashboard-interviews-title" className="text-base font-black text-slate-900">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h2 id="dashboard-interviews-title" className="whitespace-nowrap text-[15px] font-black text-slate-900 sm:text-base">
                 {m.employer_workspace_dash_interviews_title()}
               </h2>
               {canAccessCandidateData && interviews.length > 0 && (
@@ -122,7 +122,7 @@ function InterviewCard({
         </div>
         <Link
           to={connectPath('employer')}
-          className="inline-flex shrink-0 items-center gap-1 pt-1 text-xs font-bold !text-slate-600 transition employer-dash-hover-text"
+          className="ml-auto inline-flex shrink-0 items-center gap-1 whitespace-nowrap pt-1 text-xs font-bold !text-slate-600 transition employer-dash-hover-text"
         >
           {m.employer_workspace_dash_interviews_open_connect()} <ArrowRightOutlined />
         </Link>
@@ -209,17 +209,17 @@ function InterviewCard({
 function DueTasksCard({ tasks = [], canAccessCandidateData = false }) {
   return (
     <section
-      className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_12px_35px_-26px_rgba(15,23,42,.45)]"
+      className="flex min-w-0 flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_12px_35px_-26px_rgba(15,23,42,.45)] sm:p-5"
       aria-labelledby="dashboard-tasks-title"
     >
       <div className="mb-3.5 flex items-start justify-between gap-2.5">
-        <div className="flex min-w-0 items-start gap-2.5">
+        <div className="flex min-w-0 flex-1 items-start gap-2.5">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600">
             <ClockCircleOutlined />
           </span>
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 id="dashboard-tasks-title" className="text-base font-black text-slate-900">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h2 id="dashboard-tasks-title" className="whitespace-nowrap text-[15px] font-black text-slate-900 sm:text-base">
                 {m.employer_workspace_dash_tasks_title()}
               </h2>
               {tasks.length > 0 && (
@@ -255,7 +255,7 @@ function DueTasksCard({ tasks = [], canAccessCandidateData = false }) {
                   <span className={`ws-pill ws-tone-${tone}`}>{dueBadge}</span>
                   <span className="text-xs font-semibold text-slate-600">{meta.label}</span>
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center justify-between gap-2">
                   <p className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-900">
                     {task.subject_title}
                   </p>
@@ -285,7 +285,7 @@ export default function UpcomingScheduleAndTasksSection({
   onRetryReadiness,
 }) {
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex min-w-0 flex-col gap-5">
       <InterviewCard
         interviews={interviews}
         canAccessCandidateData={canAccessCandidateData}
