@@ -1,9 +1,6 @@
 """Đọc hội thoại theo góc nhìn một phía; mọi truy vấn đều lọc theo người gọi."""
 
-from datetime import timedelta
-
 from django.db.models import Exists, F, OuterRef, Prefetch, Q
-from django.utils import timezone
 
 from apps.applications.models import Application, CandidateBlock
 from apps.applications.selectors import candidate_published_history_queryset
@@ -12,7 +9,7 @@ from apps.employers.models import RecruiterProfile
 from apps.jobs.models import Job
 
 from ..domain import Role
-from ..models import Conversation, InterviewAppointment, Message
+from ..models import Conversation, Message
 
 MESSAGE_PAGE_MAX = 50
 
@@ -175,60 +172,3 @@ def personal_messages(user):
         .select_related('conversation__job', 'conversation__company')
         .order_by('created_at')
     ]
-
-
-def recruiter_active_interviews(user, *, now=None, limit=8):
-    """Các lịch phỏng vấn đang diễn ra hoặc sắp tới trên ProCV Connect (bỏ lịch hết hạn)."""
-    now = now or timezone.now()
-    # Giới hạn lookback để tránh quét lịch sử cũ; lọc ends_at chính xác bên dưới.
-    lookback = now - timedelta(hours=24)
-    blocked = CandidateBlock.objects.filter(
-        CandidateBlock.active_q(),
-        company_id=OuterRef('conversation__company_id'),
-        candidate_id=OuterRef('conversation__candidate_id'),
-    )
-    rows = (
-        InterviewAppointment.objects.filter(
-            conversation__job__posted_by=user,
-            status__in=(
-                InterviewAppointment.Status.ACCEPTED,
-                InterviewAppointment.Status.PROPOSED,
-                InterviewAppointment.Status.RESCHEDULE_REQUESTED,
-            ),
-            starts_at__gte=lookback,
-            application__is_current=True,
-            application__recruiter_deleted_at__isnull=True,
-        )
-        .exclude(application__status__in=Application.TERMINAL_STATUSES)
-        .exclude(Exists(blocked))
-        .select_related(
-            'conversation', 'conversation__candidate', 'conversation__job', 'application'
-        )
-        .order_by('starts_at', 'id')
-    )
-    active = []
-    for item in rows:
-        ends_at = item.starts_at + timedelta(minutes=item.duration_minutes)
-        if item.status == InterviewAppointment.Status.ACCEPTED:
-            if ends_at <= now:
-                continue
-            timing_state = 'ongoing' if item.starts_at <= now else 'upcoming'
-        else:
-            if item.starts_at <= now:
-                continue
-            timing_state = 'upcoming'
-        active.append(
-            {
-                'interview': item,
-                'ends_at': ends_at,
-                'timing_state': timing_state,
-            }
-        )
-    active.sort(
-        key=lambda entry: (
-            0 if entry['timing_state'] == 'ongoing' else 1,
-            entry['interview'].starts_at,
-            entry['interview'].id,
-        )
-    )
-    return active[:limit]

@@ -56,90 +56,27 @@ class ApplicationActivitySerializer(serializers.Serializer):
     count = serializers.IntegerField()
 
 
-class DashboardJobApplicationByStatusSerializer(serializers.Serializer):
-    submitted = serializers.IntegerField()
-    viewed = serializers.IntegerField()
-    shortlisted = serializers.IntegerField()
-    interviewed = serializers.IntegerField()
-    accepted = serializers.IntegerField()
-    rejected = serializers.IntegerField()
-    withdrawn = serializers.IntegerField()
-
-
-class DashboardJobApplicationSummarySerializer(serializers.Serializer):
-    total = serializers.IntegerField()
-    by_status = DashboardJobApplicationByStatusSerializer()
-
-
-class DashboardCampaignJobSerializer(serializers.Serializer):
+class RecentJobSerializer(serializers.Serializer):
     public_id = serializers.CharField()
-    code = serializers.CharField()
-    title = serializers.CharField(allow_blank=True)
+    title = serializers.CharField()
     status = serializers.CharField()
     status_label = serializers.CharField()
-    is_expired = serializers.BooleanField()
-    created_at = serializers.DateTimeField()
-    published_at = serializers.DateTimeField(allow_null=True)
-    first_approved_at = serializers.DateTimeField(allow_null=True)
     deadline = serializers.DateField(allow_null=True)
-    closes_on = serializers.DateField(allow_null=True)
-    view_count = serializers.IntegerField()
-    application_summary = DashboardJobApplicationSummarySerializer()
-
-
-class DashboardActiveCampaignSerializer(serializers.Serializer):
-    public_id = serializers.CharField()
-    name = serializers.CharField()
-    slug = serializers.CharField(allow_blank=True)
-    status = serializers.CharField()
-    status_label = serializers.CharField()
-    start_date = serializers.DateField(allow_null=True)
-    target_date = serializers.DateField(allow_null=True)
-    is_continuous = serializers.BooleanField()
-    headcount = serializers.IntegerField()
-    job_count = serializers.IntegerField()
-    active_job_count = serializers.IntegerField()
-    candidate_count = serializers.IntegerField()
     application_count = serializers.IntegerField()
-    unviewed_count = serializers.IntegerField()
-    accepted_count = serializers.IntegerField()
-    jobs = DashboardCampaignJobSerializer(many=True)
+    view_count = serializers.IntegerField()
+    published_at = serializers.DateTimeField(allow_null=True)
+    created_at = serializers.DateTimeField()
 
 
-class DashboardUpcomingInterviewSerializer(serializers.Serializer):
+class RecentApplicationSerializer(serializers.Serializer):
     public_id = serializers.CharField()
-    conversation_public_id = serializers.CharField()
-    application_public_id = serializers.CharField()
     candidate_name = serializers.CharField()
-    candidate_avatar_url = serializers.CharField(allow_null=True, allow_blank=True)
     job_public_id = serializers.CharField()
     job_title = serializers.CharField()
-    starts_at = serializers.DateTimeField()
-    ends_at = serializers.DateTimeField()
-    duration_minutes = serializers.IntegerField()
-    timing_state = serializers.ChoiceField(choices=['ongoing', 'upcoming'])
-    mode = serializers.ChoiceField(choices=['onsite', 'online', 'phone'])
-    location = serializers.CharField(allow_blank=True)
-    meeting_url = serializers.CharField(allow_blank=True)
+    submitted_cv_title = serializers.CharField(allow_blank=True)
     status = serializers.CharField()
-
-
-class DashboardDueTaskSerializer(serializers.Serializer):
-    id = serializers.CharField()
-    kind = serializers.ChoiceField(
-        choices=[
-            'job_expiring',
-            'campaign_ending',
-            'application_response_due',
-            'interview_decision_due',
-        ]
-    )
-    subject_public_id = serializers.CharField()
-    subject_title = serializers.CharField()
-    due_at = serializers.DateTimeField()
-    due_date = serializers.DateField()
-    count = serializers.IntegerField(allow_null=True)
-    urgency = serializers.ChoiceField(choices=['high', 'medium'])
+    status_label = serializers.CharField()
+    applied_at = serializers.DateTimeField()
 
 
 class FlashBadgeCriterionSerializer(serializers.Serializer):
@@ -172,10 +109,8 @@ class EmployerDashboardSerializer(serializers.Serializer):
     funnel = EmployerDashboardFunnelSerializer()
     application_activity = ApplicationActivitySerializer(many=True)
     flash_badge = FlashBadgeStateSerializer(allow_null=True)
-    active_campaigns = DashboardActiveCampaignSerializer(many=True)
-    active_campaigns_total = serializers.IntegerField()
-    upcoming_interviews = DashboardUpcomingInterviewSerializer(many=True)
-    due_tasks = DashboardDueTaskSerializer(many=True)
+    recent_jobs = RecentJobSerializer(many=True)
+    recent_applications = RecentApplicationSerializer(many=True)
 
 
 class AdminDashboardPeriodSerializer(serializers.Serializer):

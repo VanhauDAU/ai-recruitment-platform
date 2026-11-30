@@ -49,10 +49,10 @@ export default function RecruitmentFunnelCard({ funnel = {} }) {
   const chartLabel = STAGES.map(({ key, label }) => `${label}: ${numberFormatter.format(counts[key])}`).join(', ')
 
   return (
-    <section className="flex min-w-0 flex-col rounded-[20px] border border-slate-200/80 bg-white p-4 shadow-[0_12px_35px_-24px_rgba(15,23,42,.45)] sm:p-6" aria-labelledby="funnel-title">
+    <section className="flex flex-col rounded-[20px] border border-slate-200/80 bg-white p-5 shadow-[0_12px_35px_-24px_rgba(15,23,42,.45)] sm:p-6" aria-labelledby="funnel-title">
       <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
-        <div className="min-w-0 flex-1">
-          <h2 id="funnel-title" className="text-base font-black text-slate-900 sm:text-lg">{m.employer_workspace_dash_funnel_title()}</h2>
+        <div>
+          <h2 id="funnel-title" className="text-lg font-black text-slate-900">{m.employer_workspace_dash_funnel_title()}</h2>
           <p className="mt-1 text-xs leading-5 text-slate-500">{m.employer_workspace_dash_funnel_description()}</p>
         </div>
         <Link to={employerAppPath('/ho-so-ung-tuyen')} className="flex shrink-0 items-center gap-1 text-xs font-bold employer-dash-text">

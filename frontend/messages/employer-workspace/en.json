@@ -91,6 +91,24 @@
   "employer_workspace_auth_visual_growth": "New jobs, last 7 days",
   "employer_workspace_auth_footer_tagline": "The recruitment platform for businesses.",
   "employer_workspace_setup_notice": "Protecting candidate data is a shared responsibility. Complete your account details before you start hiring.",
+  "employer_workspace_dash_priority_eyebrow": "Today's priorities",
+  "employer_workspace_dash_priority_title": "Action items",
+  "employer_workspace_dash_new_applications": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} new application",
+        "countPlural=other": "{count} new applications"
+      }
+    }
+  ],
+  "employer_workspace_dash_new_applications_detail": "Review and update their status",
   "employer_workspace_dash_unpublished_drafts": [
     {
       "declarations": [
@@ -106,7 +124,14 @@
       }
     }
   ],
+  "employer_workspace_dash_drafts_detail": "Finish and publish so candidates can see them",
   "employer_workspace_dash_employer_verified": "Verified employer",
+  "employer_workspace_dash_complete_verification": "Complete verification",
+  "employer_workspace_dash_employer_verified_detail": "Your employer profile has been approved",
+  "employer_workspace_dash_complete_verification_detail": "Unlock more workspace features",
+  "employer_workspace_dash_company_fallback": "Your company",
+  "employer_workspace_dash_company_profile": "Company profile",
+  "employer_workspace_dash_company_size": "{size} employees",
   "employer_workspace_dash_step_company": "Update company",
   "employer_workspace_dash_step_representative_docs": "Submit representative documents",
   "employer_workspace_dash_step_data_processing_doc": "Submit personal data document",
@@ -119,10 +144,35 @@
   "employer_workspace_dash_journey_steps": "Verification steps",
   "employer_workspace_dash_first_job": "Post your first job",
   "employer_workspace_dash_first_job_cta": "Ready to hire? Post your first job to start receiving applications.",
+  "employer_workspace_dash_job_status_active": "Active",
+  "employer_workspace_dash_job_status_hidden": "Hidden",
+  "employer_workspace_dash_job_status_expired": "Expired",
+  "employer_workspace_dash_job_status_draft": "Draft",
+  "employer_workspace_dash_job_status_closed": "Closed",
+  "employer_workspace_dash_empty_jobs_title": "No job postings yet",
+  "employer_workspace_dash_empty_applications_title": "No applications yet",
+  "employer_workspace_dash_empty_jobs_text": "Create your first job posting to start reaching the right candidates.",
+  "employer_workspace_dash_empty_applications_text": "New applications appear here in real time.",
   "employer_workspace_dash_new_job": "Post a new job",
+  "employer_workspace_dash_recent_jobs_title": "Recent job postings",
+  "employer_workspace_dash_recent_jobs_description": "Status and performance of each posting",
   "employer_workspace_dash_view_all": "View all",
-  "employer_workspace_dash_job_created": "Created: {date}",
-  "employer_workspace_dash_job_posting_btn": "Job posting",
+  "employer_workspace_dash_job_created": "Created {date}",
+  "employer_workspace_dash_applications_unit": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "application",
+        "countPlural=other": "applications"
+      }
+    }
+  ],
   "employer_workspace_dash_views_unit": [
     {
       "declarations": [
@@ -138,54 +188,8 @@
       }
     }
   ],
-  "employer_workspace_dash_campaigns_title": "Recruitment campaigns",
-  "employer_workspace_dash_campaigns_description": "Active campaigns and their latest job postings",
-  "employer_workspace_dash_campaigns_create": "New campaign",
-  "employer_workspace_dash_campaigns_empty": "No active campaigns",
-  "employer_workspace_dash_campaigns_empty_hint": "Create a campaign to group job postings and track progress.",
-  "employer_workspace_dash_campaign_status_active": "Active",
-  "employer_workspace_dash_campaign_jobs_label": "Jobs",
-  "employer_workspace_dash_campaign_active_jobs_sub": "{count} active",
-  "employer_workspace_dash_campaign_candidates_label": "Candidates",
-  "employer_workspace_dash_campaign_applications_sub": "{count} CVs",
-  "employer_workspace_dash_campaign_new_cv_label": "New CVs",
-  "employer_workspace_dash_campaign_hired_label": "Hired",
-  "employer_workspace_dash_campaign_hired_target": "{accepted}/{target} target",
-  "employer_workspace_dash_campaign_manage_cv": "Manage CVs",
-  "employer_workspace_dash_campaign_detail": "Details",
-  "employer_workspace_dash_campaign_no_jobs": "No job postings in this campaign yet",
-  "employer_workspace_dash_campaign_no_active_jobs": "No active job postings in this campaign yet",
-  "employer_workspace_dash_campaign_all_jobs": "View all {count} job postings",
-  "employer_workspace_dash_campaign_period_continuous": "{start} · Ongoing",
-  "employer_workspace_dash_campaign_period_range": "{start} – {end}",
-  "employer_workspace_dash_campaign_on_launch": "On launch",
-  "employer_workspace_dash_campaign_no_end": "No end date",
-  "employer_workspace_dash_job_untitled": "Untitled job",
-  "employer_workspace_dash_job_deadline": "CV deadline: {date}",
-  "employer_workspace_dash_job_no_deadline": "No deadline",
-  "employer_workspace_dash_job_deadline_today": "Closes today",
-  "employer_workspace_dash_job_deadline_days": "{days}d left",
-  "employer_workspace_dash_job_total_cv": "Total CVs",
-  "employer_workspace_dash_interviews_title": "Interview schedule",
-  "employer_workspace_dash_interviews_description": "Upcoming and live interviews from ProCV Connect",
-  "employer_workspace_dash_interviews_empty": "No upcoming interviews",
-  "employer_workspace_dash_interviews_open_connect": "Open Connect",
-  "employer_workspace_dash_interviews_ongoing": "In progress",
-  "employer_workspace_dash_interviews_join": "Join",
-  "employer_workspace_dash_interviews_thread": "Chat",
-  "employer_workspace_dash_tasks_title": "Upcoming due tasks",
-  "employer_workspace_dash_tasks_description": "Job postings and applications needing attention soon",
-  "employer_workspace_dash_tasks_empty": "No tasks needing attention",
-  "employer_workspace_dash_task_job_expiring": "Job closing soon",
-  "employer_workspace_dash_task_campaign_ending": "Campaign ending soon",
-  "employer_workspace_dash_task_app_response_due": "{count} CVs due for reply",
-  "employer_workspace_dash_task_interview_decision": "{count} post-interview decisions pending",
-  "employer_workspace_dash_task_due_today": "Today",
-  "employer_workspace_dash_task_due_hours": "{hours}h left",
-  "employer_workspace_dash_task_due_days": "{days}d left",
-  "employer_workspace_dash_task_action_job": "View job",
-  "employer_workspace_dash_task_action_campaign": "View campaign",
-  "employer_workspace_dash_task_action_cv": "Review CVs",
+  "employer_workspace_dash_recent_applications_title": "Latest candidates",
+  "employer_workspace_dash_recent_applications_description": "Applications by date applied",
   "employer_workspace_dash_funnel_title": "Hiring funnel",
   "employer_workspace_dash_funnel_description": "Current applications that reached each hiring step",
   "employer_workspace_dash_funnel_received": "Received",
@@ -193,6 +197,20 @@
   "employer_workspace_dash_funnel_interviewed": "Interviewed",
   "employer_workspace_dash_funnel_accepted": "Hired",
   "employer_workspace_dash_funnel_rejected": "Rejected",
+  "employer_workspace_dash_flash_title": "Flash badge",
+  "employer_workspace_dash_flash_description": "Answer applications on time so your jobs carry the badge and rank higher.",
+  "employer_workspace_dash_flash_earned": "Earned",
+  "employer_workspace_dash_flash_not_earned": "Not yet",
+  "employer_workspace_dash_flash_met": "Met",
+  "employer_workspace_dash_flash_unmet": "Not met",
+  "employer_workspace_dash_flash_enough": "{value}/{target} applications due in the last {days} days",
+  "employer_workspace_dash_flash_rate": "Answered within {hours} hours: {value}% (needs {target}%)",
+  "employer_workspace_dash_flash_recent": "A decision on an application in the last {days} days",
+  "employer_workspace_dash_flash_no_overdue": "No overdue applications",
+  "employer_workspace_dash_flash_overdue": "Overdue applications waiting: {count}",
+  "employer_workspace_dash_flash_at_risk": "Applications becoming overdue within 24 hours: {count}",
+  "employer_workspace_dash_flash_reply": "Answer waiting applications",
+  "employer_workspace_dash_flash_hourly": "Recalculated every hour. Only shortlist, interview, hire or reject decisions count as answers.",
   "employer_workspace_dash_total_applications": "Total applications",
   "employer_workspace_dash_active_jobs": "Active jobs",
   "employer_workspace_dash_hidden_jobs": [
@@ -269,6 +287,7 @@
   "employer_workspace_dash_days_with_applications": "Days with applications",
   "employer_workspace_dash_verification_in_progress": "Employer verification in progress",
   "employer_workspace_dash_greeting": "Hello, {name}",
+  "employer_workspace_dash_greeting_subtitle": "See your hiring performance at a glance, prioritize new applications and pick up today's key tasks.",
   "employer_workspace_dash_manage_applications": "Manage applications",
   "employer_workspace_dash_load_error": "Couldn't load the employer dashboard.",
   "employer_workspace_check_connection": "Check your connection and try again.",
