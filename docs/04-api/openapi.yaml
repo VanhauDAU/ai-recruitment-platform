@@ -29089,256 +29089,6 @@ components:
       - template_renderer_version
       - version_kind
       - version_number
-    DashboardActiveCampaign:
-      type: object
-      properties:
-        public_id:
-          type: string
-        name:
-          type: string
-        slug:
-          type: string
-        status:
-          type: string
-        status_label:
-          type: string
-        start_date:
-          type: string
-          format: date
-          nullable: true
-        target_date:
-          type: string
-          format: date
-          nullable: true
-        is_continuous:
-          type: boolean
-        headcount:
-          type: integer
-        job_count:
-          type: integer
-        active_job_count:
-          type: integer
-        candidate_count:
-          type: integer
-        application_count:
-          type: integer
-        unviewed_count:
-          type: integer
-        accepted_count:
-          type: integer
-        jobs:
-          type: array
-          items:
-            $ref: '#/components/schemas/DashboardCampaignJob'
-      required:
-      - accepted_count
-      - active_job_count
-      - application_count
-      - candidate_count
-      - headcount
-      - is_continuous
-      - job_count
-      - jobs
-      - name
-      - public_id
-      - slug
-      - start_date
-      - status
-      - status_label
-      - target_date
-      - unviewed_count
-    DashboardCampaignJob:
-      type: object
-      properties:
-        public_id:
-          type: string
-        code:
-          type: string
-        title:
-          type: string
-        status:
-          type: string
-        status_label:
-          type: string
-        is_expired:
-          type: boolean
-        created_at:
-          type: string
-          format: date-time
-        published_at:
-          type: string
-          format: date-time
-          nullable: true
-        first_approved_at:
-          type: string
-          format: date-time
-          nullable: true
-        deadline:
-          type: string
-          format: date
-          nullable: true
-        closes_on:
-          type: string
-          format: date
-          nullable: true
-        view_count:
-          type: integer
-        application_summary:
-          $ref: '#/components/schemas/DashboardJobApplicationSummary'
-      required:
-      - application_summary
-      - closes_on
-      - code
-      - created_at
-      - deadline
-      - first_approved_at
-      - is_expired
-      - public_id
-      - published_at
-      - status
-      - status_label
-      - title
-      - view_count
-    DashboardDueTask:
-      type: object
-      properties:
-        id:
-          type: string
-        kind:
-          $ref: '#/components/schemas/DashboardDueTaskKindEnum'
-        subject_public_id:
-          type: string
-        subject_title:
-          type: string
-        due_at:
-          type: string
-          format: date-time
-        due_date:
-          type: string
-          format: date
-        count:
-          type: integer
-          nullable: true
-        urgency:
-          $ref: '#/components/schemas/UrgencyEnum'
-      required:
-      - count
-      - due_at
-      - due_date
-      - id
-      - kind
-      - subject_public_id
-      - subject_title
-      - urgency
-    DashboardDueTaskKindEnum:
-      enum:
-      - job_expiring
-      - campaign_ending
-      - application_response_due
-      - interview_decision_due
-      type: string
-      description: |-
-        * `job_expiring` - job_expiring
-        * `campaign_ending` - campaign_ending
-        * `application_response_due` - application_response_due
-        * `interview_decision_due` - interview_decision_due
-    DashboardJobApplicationByStatus:
-      type: object
-      properties:
-        submitted:
-          type: integer
-        viewed:
-          type: integer
-        shortlisted:
-          type: integer
-        interviewed:
-          type: integer
-        accepted:
-          type: integer
-        rejected:
-          type: integer
-        withdrawn:
-          type: integer
-      required:
-      - accepted
-      - interviewed
-      - rejected
-      - shortlisted
-      - submitted
-      - viewed
-      - withdrawn
-    DashboardJobApplicationSummary:
-      type: object
-      properties:
-        total:
-          type: integer
-        by_status:
-          $ref: '#/components/schemas/DashboardJobApplicationByStatus'
-      required:
-      - by_status
-      - total
-    DashboardUpcomingInterview:
-      type: object
-      properties:
-        public_id:
-          type: string
-        conversation_public_id:
-          type: string
-        application_public_id:
-          type: string
-        candidate_name:
-          type: string
-        candidate_avatar_url:
-          type: string
-          nullable: true
-        job_public_id:
-          type: string
-        job_title:
-          type: string
-        starts_at:
-          type: string
-          format: date-time
-        ends_at:
-          type: string
-          format: date-time
-        duration_minutes:
-          type: integer
-        timing_state:
-          $ref: '#/components/schemas/TimingStateEnum'
-        mode:
-          $ref: '#/components/schemas/DashboardUpcomingInterviewModeEnum'
-        location:
-          type: string
-        meeting_url:
-          type: string
-        status:
-          type: string
-      required:
-      - application_public_id
-      - candidate_avatar_url
-      - candidate_name
-      - conversation_public_id
-      - duration_minutes
-      - ends_at
-      - job_public_id
-      - job_title
-      - location
-      - meeting_url
-      - mode
-      - public_id
-      - starts_at
-      - status
-      - timing_state
-    DashboardUpcomingInterviewModeEnum:
-      enum:
-      - onsite
-      - online
-      - phone
-      type: string
-      description: |-
-        * `onsite` - onsite
-        * `online` - online
-        * `phone` - phone
     DataRequest:
       type: object
       properties:
@@ -29744,30 +29494,22 @@ components:
           allOf:
           - $ref: '#/components/schemas/FlashBadgeState'
           nullable: true
-        active_campaigns:
+        recent_jobs:
           type: array
           items:
-            $ref: '#/components/schemas/DashboardActiveCampaign'
-        active_campaigns_total:
-          type: integer
-        upcoming_interviews:
+            $ref: '#/components/schemas/RecentJob'
+        recent_applications:
           type: array
           items:
-            $ref: '#/components/schemas/DashboardUpcomingInterview'
-        due_tasks:
-          type: array
-          items:
-            $ref: '#/components/schemas/DashboardDueTask'
+            $ref: '#/components/schemas/RecentApplication'
       required:
       - account
-      - active_campaigns
-      - active_campaigns_total
       - application_activity
-      - due_tasks
       - flash_badge
       - funnel
+      - recent_applications
+      - recent_jobs
       - summary
-      - upcoming_interviews
     EmployerDashboardAccount:
       type: object
       properties:
@@ -38687,6 +38429,71 @@ components:
           maxLength: 500
       required:
       - reason
+    RecentApplication:
+      type: object
+      properties:
+        public_id:
+          type: string
+        candidate_name:
+          type: string
+        job_public_id:
+          type: string
+        job_title:
+          type: string
+        submitted_cv_title:
+          type: string
+        status:
+          type: string
+        status_label:
+          type: string
+        applied_at:
+          type: string
+          format: date-time
+      required:
+      - applied_at
+      - candidate_name
+      - job_public_id
+      - job_title
+      - public_id
+      - status
+      - status_label
+      - submitted_cv_title
+    RecentJob:
+      type: object
+      properties:
+        public_id:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        status_label:
+          type: string
+        deadline:
+          type: string
+          format: date
+          nullable: true
+        application_count:
+          type: integer
+        view_count:
+          type: integer
+        published_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - application_count
+      - created_at
+      - deadline
+      - public_id
+      - published_at
+      - status
+      - status_label
+      - title
+      - view_count
     RecommendationEnum:
       enum:
       - strong_yes
@@ -40972,14 +40779,6 @@ components:
         * `violet` - Tím
         * `slate` - Xám
         * `ocean` - Xanh biển
-    TimingStateEnum:
-      enum:
-      - ongoing
-      - upcoming
-      type: string
-      description: |-
-        * `ongoing` - ongoing
-        * `upcoming` - upcoming
     TokenActionRequest:
       type: object
       properties:
@@ -41105,14 +40904,6 @@ components:
       - original_filename
       - purpose
       - size_bytes
-    UrgencyEnum:
-      enum:
-      - high
-      - medium
-      type: string
-      description: |-
-        * `high` - high
-        * `medium` - medium
     UserCvSourceEnum:
       enum:
       - builder

@@ -76,10 +76,7 @@ export async function mockPublicApi(page) {
               summary: { jobs_total: 0, jobs_active: 0, jobs_draft: 0, job_views: 0, applications_total: 0, applications_new: 0, applications_shortlisted: 0, applications_interviewed: 0 },
               funnel: { received: 0, shortlisted: 0, interviewed: 0, accepted: 0, rejected: 0 },
               application_activity: Array.from({ length: 7 }, (_, index) => ({ date: `2026-07-${String(12 + index).padStart(2, '0')}`, count: 0 })),
-              active_campaigns: [],
-              active_campaigns_total: 0,
-              upcoming_interviews: [],
-              due_tasks: [],
+              recent_jobs: [], recent_applications: [],
             }
         : path === '/api/public/locations/'
           ? url.searchParams.get('level') === 'ward'
