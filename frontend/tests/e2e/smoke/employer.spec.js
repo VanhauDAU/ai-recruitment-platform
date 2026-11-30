@@ -594,6 +594,11 @@ test('employer dashboard: charts and action buttons stay visible and responsive'
   await page.goto('/tuyendung/app/tong-quan')
 
   await expect(page.getByRole('heading', { name: /Xin chào, Nguyễn An/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Chiến dịch tuyển dụng' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Lịch phỏng vấn' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Công việc sắp đến hạn' })).toBeVisible()
+  await expect(page.getByText('Không có lịch phỏng vấn sắp tới')).toBeVisible()
+  await expect(page.getByText('Không có việc làm nào cần chú ý')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Xu hướng hồ sơ ứng tuyển' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Phễu tuyển dụng' })).toBeVisible()
   await expect(page.getByRole('img', { name: /Biểu đồ đường cong hồ sơ ứng tuyển 7 ngày/ })).toBeVisible()
@@ -608,6 +613,188 @@ test('employer dashboard: charts and action buttons stay visible and responsive'
     await expectVisibleActionBackground(dashboardPrimaryAction)
     await dashboardSecondaryAction.hover()
     await expectVisibleActionBackground(dashboardSecondaryAction)
+  }
+  await expectNoHorizontalOverflow(page)
+})
+
+test('employer dashboard: active campaigns, 6 CV statuses, interviews and due tasks stay responsive', { tag: '@responsive' }, async ({ page }) => {
+  await mockPublicApi(page)
+  await setEmployerSession(page, {
+    email_verified: true,
+    employer_onboarding_required: false,
+    employer_onboarding_step: 'complete',
+    employer_verification_completed: true,
+  })
+  await page.route('http://localhost:8000/api/employer/me/', async (route) => {
+    await route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        public_id: 'rec_dashboard',
+        ...READY_EMPLOYER_READINESS,
+        onboarding: {
+          phone_verified: true,
+          company_linked: true,
+          business_doc_submitted: true,
+          candidate_dpa_submitted: true,
+          dpa_accepted: true,
+          verification_completed: true,
+          first_job_posted: true,
+        },
+      }),
+    })
+  })
+  await page.route('http://localhost:8000/api/employer/dashboard/', async (route) => {
+    await route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        account: {
+          public_id: '48261937',
+          company_name: 'Công ty Acme',
+          company_size: '25-99',
+          work_location_name: 'Hà Nội',
+          verification: { representative_verified: true },
+        },
+        summary: {
+          jobs_active: 3,
+          applications_total: 14,
+          applications_new: 4,
+          applications_shortlisted: 3,
+          applications_interviewed: 2,
+          job_views: 310,
+        },
+        funnel: { received: 14, shortlisted: 5, interviewed: 3, accepted: 1, rejected: 2 },
+        application_activity: Array.from({ length: 7 }, (_, index) => ({
+          date: `2026-07-${String(12 + index).padStart(2, '0')}`,
+          count: index + 1,
+        })),
+        active_campaigns_total: 1,
+        active_campaigns: [
+          {
+            public_id: 'camp_e2e_1',
+            name: 'Chiến dịch tuyển dụng kỹ sư công nghệ cao cấp 2026',
+            status: 'active',
+            start_date: '2026-11-01',
+            target_date: '2026-12-31',
+            is_continuous: false,
+            headcount: 6,
+            job_count: 4,
+            active_job_count: 3,
+            candidate_count: 11,
+            application_count: 14,
+            unviewed_count: 4,
+            accepted_count: 1,
+            jobs: [
+              {
+                public_id: 'jb_e2e_1',
+                code: 'JB881122',
+                title: 'Senior Fullstack Engineer (React & Django)',
+                status: 'active',
+                is_expired: false,
+                created_at: '2026-11-20T09:00:00Z',
+                deadline: '2026-12-15',
+                closes_on: '2026-12-15',
+                view_count: 180,
+                application_summary: {
+                  total: 9,
+                  by_status: {
+                    submitted: 3,
+                    viewed: 2,
+                    shortlisted: 2,
+                    interviewed: 1,
+                    accepted: 1,
+                    rejected: 0,
+                  },
+                },
+              },
+              {
+                public_id: 'jb_e2e_2',
+                code: 'JB881123',
+                title: 'Product Designer',
+                status: 'active',
+                is_expired: false,
+                created_at: '2026-11-18T09:00:00Z',
+                deadline: '2026-12-20',
+                closes_on: '2026-12-20',
+                view_count: 80,
+                application_summary: {
+                  total: 3,
+                  by_status: { submitted: 1, viewed: 1, shortlisted: 1, interviewed: 0, accepted: 0, rejected: 0 },
+                },
+              },
+              {
+                public_id: 'jb_e2e_3',
+                code: 'JB881124',
+                title: 'QA Automation Engineer',
+                status: 'active',
+                is_expired: false,
+                created_at: '2026-11-16T09:00:00Z',
+                deadline: null,
+                closes_on: null,
+                view_count: 50,
+                application_summary: {
+                  total: 2,
+                  by_status: { submitted: 0, viewed: 0, shortlisted: 0, interviewed: 1, accepted: 0, rejected: 1 },
+                },
+              },
+            ],
+          },
+        ],
+        upcoming_interviews: [
+          {
+            public_id: 'itv_e2e_1',
+            conversation_public_id: 'cnv_e2e_1',
+            application_public_id: 'app_e2e_1',
+            candidate_name: 'Phạm Hoàng Nam',
+            job_public_id: 'jb_e2e_1',
+            job_title: 'Senior Fullstack Engineer (React & Django)',
+            starts_at: '2026-11-30T11:30:00Z',
+            ends_at: '2026-11-30T12:30:00Z',
+            duration_minutes: 60,
+            timing_state: 'ongoing',
+            mode: 'online',
+            location: '',
+            meeting_url: 'https://meet.example.com/procv-e2e',
+            status: 'accepted',
+          },
+        ],
+        due_tasks: [
+          {
+            id: 'job_expiring:jb_e2e_1',
+            kind: 'job_expiring',
+            subject_public_id: 'jb_e2e_1',
+            subject_title: 'Senior Fullstack Engineer (React & Django)',
+            due_at: '2026-12-01T16:59:59Z',
+            due_date: '2026-12-01',
+            count: null,
+            urgency: 'high',
+          },
+        ],
+      }),
+    })
+  })
+
+  await page.goto('/tuyendung/app/tong-quan')
+
+  const campaignsRegion = page.getByRole('region', { name: /Chiến dịch tuyển dụng/ })
+  const interviewsRegion = page.getByRole('region', { name: /Lịch phỏng vấn/ })
+  const tasksRegion = page.getByRole('region', { name: /Công việc sắp đến hạn/ })
+  await expect(campaignsRegion.getByRole('link', { name: 'Chiến dịch tuyển dụng kỹ sư công nghệ cao cấp 2026' })).toBeVisible()
+  await expect(campaignsRegion.getByRole('link', { name: 'Senior Fullstack Engineer (React & Django)' })).toBeVisible()
+  await expect(campaignsRegion.getByText('Đang tuyển', { exact: true })).toHaveCount(0)
+  await expect(campaignsRegion.getByRole('link', { name: /Xem tất cả 4 tin tuyển dụng/ })).toBeVisible()
+
+  await expect(interviewsRegion.getByText('Phạm Hoàng Nam')).toBeVisible()
+  await expect(tasksRegion.getByText('Tin sắp hết hạn nhận CV')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Huy hiệu Sấm Chớp' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Công ty Acme' })).toHaveCount(0)
+  if (page.viewportSize().width >= 1280) {
+    const [campaignsBox, interviewsBox, tasksBox] = await Promise.all([
+      campaignsRegion.boundingBox(),
+      interviewsRegion.boundingBox(),
+      tasksRegion.boundingBox(),
+    ])
+    expect(interviewsBox.x).toBeGreaterThan(campaignsBox.x)
+    expect(tasksBox.y).toBeGreaterThan(interviewsBox.y)
   }
   await expectNoHorizontalOverflow(page)
 })
