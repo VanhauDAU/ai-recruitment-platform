@@ -37,13 +37,13 @@ export default function EmployerDashboardOverview() {
 
   if (dashboardQuery.isLoading) {
     return (
-      <div className="space-y-5">
+      <div className="min-w-0 space-y-5">
         <Skeleton active paragraph={{ rows: 2 }} />
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <Skeleton active paragraph={{ rows: 6 }} />
           <Skeleton active paragraph={{ rows: 6 }} />
         </div>
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
           <Skeleton active paragraph={{ rows: 8 }} />
           <Skeleton active paragraph={{ rows: 8 }} />
         </div>
@@ -84,7 +84,7 @@ export default function EmployerDashboardOverview() {
     : employerReadinessAction(jobBlocker?.action).to
 
   return (
-    <div className="space-y-5 pb-6 pt-3 sm:pt-5 xl:pt-6">
+    <div className="min-w-0 space-y-5 pb-6 pt-3 sm:pt-5 xl:pt-6">
       <DashboardHeader
         displayName={displayName}
         account={account}
@@ -98,12 +98,12 @@ export default function EmployerDashboardOverview() {
 
       <DashboardSummaryCards summary={summary} />
 
-      <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-stretch gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <ApplicationActivityCard activity={data.application_activity || []} />
         <RecruitmentFunnelCard funnel={data.funnel} />
       </div>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,3fr)]">
         <CampaignSpotlightSection
           campaigns={data.active_campaigns || []}
           totalActive={data.active_campaigns_total || 0}

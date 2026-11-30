@@ -52,11 +52,11 @@ export default function CampaignJobRow({ job, canAccessCandidateData }) {
   const manageCvPath = jobCvTarget(job.public_id, canAccessCandidateData)
 
   return (
-    <div data-testid={`dashboard-campaign-job-${job.public_id}`} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-stretch sm:gap-4 sm:px-5">
-      <div className="flex shrink-0 flex-row gap-2 sm:w-24 sm:flex-col">
+    <div data-testid={`dashboard-campaign-job-${job.public_id}`} className="flex min-w-0 flex-col gap-3 p-3.5 sm:flex-row sm:items-stretch sm:gap-4 sm:px-5 sm:py-4">
+      <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:w-24 sm:flex-col">
         <Link
           to={manageCvPath}
-          className="flex flex-1 flex-col items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-center transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)]"
+          className="flex flex-col items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-center transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)] sm:flex-1"
         >
           <strong className="text-base font-extrabold leading-tight tabular-nums employer-dash-text">
             {formatCount(summary.total)}
@@ -68,7 +68,7 @@ export default function CampaignJobRow({ job, canAccessCandidateData }) {
 
         <Link
           to={jobPath}
-          className="inline-flex flex-1 items-center justify-center rounded-xl border border-[var(--brand-primary)] !bg-white px-2.5 py-2 text-center text-xs font-semibold leading-tight employer-dash-text transition hover:!bg-[var(--brand-primary-soft)] sm:flex-none"
+          className="inline-flex items-center justify-center rounded-xl border border-[var(--brand-primary)] !bg-white px-2.5 py-2 text-center text-xs font-semibold leading-tight employer-dash-text transition hover:!bg-[var(--brand-primary-soft)]"
         >
           {m.employer_workspace_dash_job_posting_btn()}
         </Link>
@@ -113,7 +113,7 @@ export default function CampaignJobRow({ job, canAccessCandidateData }) {
           </Link>
         </div>
 
-        <div className="mt-3 border-t border-slate-100 pt-3">
+        <div className="dash-cv-pipeline-wrap mt-3 border-t border-slate-100 pt-3">
           <div className="dash-cv-pipeline">
             {CV_STATUS_ORDER.map((statusKey, index) => {
               const count = Number(byStatus[statusKey]) || 0
