@@ -86,7 +86,7 @@ def transition_alert(*, actor, alert, action, note=''):
 
 
 def escalate_to_incident(*, actor, alert, note=''):
-    """Nâng thành sự cố dữ liệu cá nhân: mốc thông báo 72 giờ theo Nghị định 13/2023."""
+    """Nâng thành sự cố dữ liệu cá nhân: mốc thông báo 72 giờ (Luật 91/2025/QH15, Nghị định 356/2025/NĐ-CP)."""
     with transaction.atomic():
         alert = SecurityAlert.objects.select_for_update().get(pk=alert.pk)
         if alert.incident_deadline is not None:

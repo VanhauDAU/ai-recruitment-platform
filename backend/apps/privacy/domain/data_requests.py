@@ -1,4 +1,4 @@
-"""Hằng số và quy tắc thời hạn thuần cho yêu cầu dữ liệu cá nhân (Nghị định 13/2023)."""
+"""Hằng số và quy tắc thời hạn thuần cho yêu cầu dữ liệu cá nhân (Luật 91/2025/QH15; 72 giờ là hạn nội bộ, chặt hơn luật)."""
 
 from datetime import timedelta
 
