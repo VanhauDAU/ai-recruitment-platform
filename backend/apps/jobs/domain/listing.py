@@ -9,6 +9,9 @@ MAX_LISTING_DAYS = 90
 CLOSING_SOON_DEFAULT_DAYS = 7
 CLOSING_SOON_MAX_DAYS = 30
 
+# Nhóm cache của danh sách tin công khai: tăng phiên bản là mọi trang cache hết hiệu lực.
+PUBLIC_JOB_LIST_CACHE = 'public-job-list'
+
 
 def job_presentation(job, *, closing_soon_within, today):
     """Nhãn trên thẻ tin, chỉ do hệ thống tính từ dữ liệu thật.

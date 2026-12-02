@@ -97,7 +97,7 @@ scripts/deploy/compose.sh exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_
   tải hoặc timeout, 500 kèm `canceling statement due to statement timeout` trong log là câu SQL
   vượt 15 s.
 - RAM còn dư nhiều ở `backend` → tăng `--workers` của gunicorn trong `docker-compose.prod.yml`
-  (hiện 4 worker × 2 thread = 8 slot) và `mem_limit`, đo lại.
+  (hiện 4 worker × 4 thread = 16 slot) và `mem_limit`, đo lại.
 
 Ghi số đo (p95 từng luồng, lỗi, CPU/RAM đỉnh, top SQL) vào
 `docs/06-deployment/huong-dan-deployment.md` mục kiểm tra sau deploy.

@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from common.api.caching import cache_public_get
 from common.api.throttling import ClientIPScopedRateThrottle
 
+from ...domain.listing import PUBLIC_JOB_LIST_CACHE
 from ...selectors.homepage import (
     DEFAULT_BEST_JOBS_ROTATION_SEED,
     build_homepage_best_jobs_queryset,
@@ -29,27 +30,49 @@ from ..serializers import JobDetailSerializer, PublicJobListSerializer, PublicJo
 # shared caches may keep a response for one.
 JOB_STATS_CACHE_CONTROL = 'public, max-age=60'
 
+# Every query parameter the public job list reads (filters, search, ordering, paging).
+# The response is the same for every visitor, so it is cached briefly per combination.
+JOB_LIST_QUERY_PARAMS = (
+    'view', 'page', 'page_size', 'ordering', 'search', 'search_by',
+    'category', 'location', 'work_type', 'employment_type', 'education_level',
+    'position_level', 'industry', 'company', 'campaign', 'experience_years',
+    'flash_badge', 'salary_negotiable', 'salary_bucket', 'salary_gte', 'salary_lte',
+)  # fmt: skip
+JOB_LIST_CACHE_SECONDS = 60
+# Long text the compact list card never shows; loading it made every page read the
+# full description, requirements and approval snapshot of 20 jobs.
+JOB_LIST_DEFERRED_FIELDS = (
+    'description', 'requirements', 'benefits', 'application_reasons',
+    'work_schedule_note', 'auto_rejection_email_body', 'approved_snapshot',
+)  # fmt: skip
+
 
 @extend_schema(
     tags=['jobs'],
     summary='Danh sách việc làm công khai (lọc, tìm kiếm, sắp xếp)',
     parameters=[OpenApiParameter('view', str, enum=['preview'])],
 )
+# Không cho trình duyệt giữ bản sao: tin bị ẩn phải biến mất ngay ở mọi nơi.
+@cache_public_get(
+    JOB_LIST_CACHE_SECONDS,
+    query_params=JOB_LIST_QUERY_PARAMS,
+    version_key=PUBLIC_JOB_LIST_CACHE,
+    browser_cache=False,
+)
 class JobListView(generics.ListAPIView):
     permission_classes = [permissions.AllowAny]
 
+    def _is_preview(self):
+        return self.request.query_params.get('view') == 'preview'
+
     def get_serializer_class(self):
-        return (
-            PublicJobPreviewSerializer
-            if self.request.query_params.get('view') == 'preview'
-            else PublicJobListSerializer
-        )
+        return PublicJobPreviewSerializer if self._is_preview() else PublicJobListSerializer
 
     def get_queryset(self):
-        return build_job_list_queryset(
-            self.request.query_params,
-            include_preview=self.request.query_params.get('view') == 'preview',
+        queryset = build_job_list_queryset(
+            self.request.query_params, include_preview=self._is_preview()
         )
+        return queryset if self._is_preview() else queryset.defer(*JOB_LIST_DEFERRED_FIELDS)
 
 
 @extend_schema(

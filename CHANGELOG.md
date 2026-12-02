@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Danh sách tin công khai có cache, không tải cột văn bản dài, gunicorn 16 slot
+
+- `GET /api/public/jobs/` cache 60 giây theo bộ tham số lọc (dùng chung cho mọi người xem). Khóa có số phiên bản: mọi lần ghi tin, công ty, NTD, hồ sơ xác thực, chiến dịch, tài khoản hay cấu hình đều tăng phiên bản (`bump_public_cache_version`), nên tin bị ẩn hoặc NTD bị khóa biến mất ngay; trình duyệt không được giữ bản sao.
+- Thẻ danh sách không còn đọc mô tả, yêu cầu, quyền lợi và bản chụp duyệt (`defer`); số truy vấn không đổi.
+- gunicorn của backend 4 worker × 2 thread → 4 worker × 4 thread.
+- Local, DB 1.194 tin: trang danh sách chưa cache khoảng 30–90 ms, đã cache khoảng 1 ms, không truy vấn.
+
 #### Fixed — API danh sách tin công khai chậm khoảng 10 lần vì dựng lại bộ tách tên miền mỗi lần
 
 - `employers/services/domain_claims/domains.py`: `_offline_tld_extract` tạo mới `tldextract.TLDExtract` (đọc lại cả danh sách hậu tố công khai, khoảng 20 ms) mỗi lần gọi; huy hiệu xác thực NTD gọi nó cho từng NTD trên mọi trang danh sách. Nay dựng bộ tách một lần mỗi tiến trình và ghi nhớ kết quả theo tên miền.
