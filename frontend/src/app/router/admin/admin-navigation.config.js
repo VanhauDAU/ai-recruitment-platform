@@ -63,9 +63,8 @@ export const ADMIN_NAVIGATION = [
     label: m.admin_nav_users(),
     iconKey: 'accounts',
     children: [
-      { key: 'candidate-accounts', label: m.admin_nav_candidates(), routeRef: 'accounts', query: { tab: 'candidate' } },
+      { key: 'candidate-accounts', label: m.admin_nav_candidates(), routeRef: 'accounts' },
       { key: 'blocked-accounts', label: m.admin_nav_users_restricted(), routeRef: 'accounts', query: { status: 'inactive,banned' } },
-      { key: 'all-accounts', label: m.admin_nav_users_all(), routeRef: 'accounts', access: { superuser: true } },
     ],
   },
   {

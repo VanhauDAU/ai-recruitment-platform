@@ -1,8 +1,7 @@
-import { Badge, Tag } from 'antd'
+import { Tag } from 'antd'
 import {
   ACCOUNT_ROLE_LABELS,
   ACCOUNT_STATUS_LABELS,
-  INVITATION_STATUS_LABELS,
 } from '@/entities/account/admin-account'
 
 const STATUS_COLORS = {
@@ -10,13 +9,6 @@ const STATUS_COLORS = {
   banned: 'red',
   inactive: 'orange',
   pending: 'blue',
-}
-
-const INVITATION_COLORS = {
-  accepted: 'green',
-  expired: 'default',
-  pending: 'processing',
-  revoked: 'red',
 }
 
 export function AccountStatusTag({ status }) {
@@ -33,14 +25,5 @@ export function AccountRoleTag({ role }) {
     <Tag color={colors[role] || 'default'} variant="filled">
       {ACCOUNT_ROLE_LABELS[role] || role}
     </Tag>
-  )
-}
-
-export function InvitationStatusTag({ status }) {
-  return (
-    <Badge
-      status={INVITATION_COLORS[status] || 'default'}
-      text={INVITATION_STATUS_LABELS[status] || status}
-    />
   )
 }

@@ -9,7 +9,6 @@ import { DataRequestQueue } from '@/features/admin/account/review-data-requests'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { AccessControl } from '@/widgets/admin/access-control'
-import { InvitationPanel } from '@/widgets/admin/account-management'
 import { PiiAccessLog } from '@/widgets/admin/pii-access'
 import { SecurityAlerts } from '@/widgets/admin/security-alerts'
 import { SecurityAuditLog } from '@/widgets/admin/security-audit'
@@ -17,17 +16,13 @@ import { SecurityCenterShell } from '@/widgets/admin/security-center'
 import { SecurityOverview } from '@/widgets/admin/security-overview'
 import { SecuritySessions } from '@/widgets/admin/security-sessions'
 
-function AccessControlWithInvitations() {
-  return <AccessControl invitations={<InvitationPanel />} />
-}
-
 // Slug giữ đúng path cũ (`/bao-mat/canh-bao`…) nên link đã gửi (Telegram, bookmark) vẫn mở đúng mục.
 const SECTIONS = [
   { key: 'tong-quan', area: 'monitor', superuser: true, label: m.admin_nav_security_overview, description: m.admin_security_section_overview_desc, icon: Activity, Content: SecurityOverview },
   { key: 'canh-bao', area: 'monitor', superuser: true, label: m.admin_nav_security_alerts, description: m.admin_security_section_alerts_desc, icon: ShieldAlert, Content: SecurityAlerts },
   { key: 'phien', area: 'monitor', superuser: true, label: m.admin_nav_security_sessions, description: m.admin_security_section_sessions_desc, icon: MonitorSmartphone, Content: SecuritySessions },
   { key: 'nhat-ky', area: 'audit', label: m.admin_nav_security_audit, description: m.admin_security_section_audit_desc, icon: ScrollText, Content: SecurityAuditLog },
-  { key: 'kiem-soat-truy-cap', area: 'access', superuser: true, label: m.admin_nav_access_control, description: m.admin_security_section_access_desc, icon: KeyRound, Content: AccessControlWithInvitations },
+  { key: 'kiem-soat-truy-cap', area: 'access', superuser: true, label: m.admin_nav_access_control, description: m.admin_security_section_access_desc, icon: KeyRound, Content: AccessControl },
   { key: 'yeu-cau-du-lieu', area: 'data', label: m.admin_security_nav_requests, description: m.admin_security_section_requests_desc, icon: FileLock2, Content: DataRequestQueue },
   { key: 'truy-cap-du-lieu', area: 'data', label: m.admin_nav_pii_access, description: m.admin_security_section_pii_desc, icon: Eye, Content: PiiAccessLog },
 ]

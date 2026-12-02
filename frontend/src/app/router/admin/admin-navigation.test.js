@@ -17,7 +17,7 @@ function tree(isSuperuser = false) {
 
 const leaves = (nodes) => flattenAdminNavigation(nodes)
 const leafKeys = (nodes) => leaves(nodes).map((leaf) => leaf.key)
-const SUPERUSER_ONLY = ['all-accounts', 'settings']
+const SUPERUSER_ONLY = ['settings']
 const active = (pathname, search = '', nodes = tree(true)) => (
   findActiveAdminNavigation(nodes, pathname, search)?.key
 )

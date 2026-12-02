@@ -12,11 +12,13 @@ Mọi thứ nằm trong **một** mục sidebar: **Bảo mật & dữ liệu** (
 | | Cảnh báo mối đe dọa | superuser | Xử lý cảnh báo do hệ thống tự phát hiện |
 | | Phiên & thiết bị | superuser | Xem ai đang đăng nhập, thu hồi phiên, đăng xuất toàn cổng |
 | Kiểm toán | Nhật ký kiểm toán | mọi admin | Admin thường xem thao tác của mình; superuser xem toàn hệ thống, xuất CSV, xem sự kiện đăng nhập |
-| Truy cập | Kiểm soát truy cập | superuser | Quản trị viên + TOTP, **lời mời quản trị**, quy tắc IP, ma trận quyền, chính sách |
+| Truy cập | Kiểm soát truy cập | superuser | Quản trị viên và người đang được mời (mời, gửi lại, thu hồi, đặt lại TOTP), quy tắc IP, ma trận quyền, chính sách |
 | Dữ liệu cá nhân | Yêu cầu dữ liệu | mọi admin | Xử lý yêu cầu xóa tài khoản / xuất dữ liệu (hạn 72 giờ) |
 | | Truy cập dữ liệu cá nhân | mọi admin | Ai đã xem/xuất dữ liệu cá nhân của ai |
 
 Link cũ (`/quan-tri/yeu-cau-du-lieu-ca-nhan`, `/quan-tri/tai-khoan?tab=admin|invitations`) tự chuyển về đúng mục mới.
+
+Mỗi loại tài khoản quản lý ở **đúng một chỗ**: ứng viên ở nhóm **Ứng viên** (`/quan-tri/tai-khoan`), nhà tuyển dụng ở **Doanh nghiệp**, quản trị viên ở **Bảo mật & dữ liệu → Kiểm soát truy cập**.
 
 ## 2. Chuẩn bị môi trường local
 
@@ -69,11 +71,12 @@ Cách thử: đăng nhập, đợi hơn 10 phút (hoặc đặt `ADMIN_REAUTH_MA
 
 ### 3.3 Mời quản trị viên
 
-1. **Kiểm soát truy cập → Lời mời → Mời Admin**: nhập email, họ tên, lý do.
+1. **Kiểm soát truy cập → Quản trị viên → Mời quản trị viên**: nhập email, họ tên, lý do. Người được mời hiện ngay trong danh sách với trạng thái **Chờ nhận lời mời**.
 2. Lấy link bằng `manage.py admin_invitation_link <email>` (mục 2), mở ở cửa sổ ẩn danh, đặt mật khẩu.
-   Mỗi lần **Gửi lại** hoặc **Thu hồi**, link cũ hết hiệu lực ("Liên kết mời không còn hiệu lực"): luôn dùng link mới nhất.
-3. Người mới đăng nhập sẽ phải đăng ký TOTP ngay.
-4. **Gửi lại** và **Thu hồi** nằm ở cuối mỗi dòng lời mời.
+   Mỗi lần **Gửi lại** hoặc **Thu hồi**, link cũ hết hiệu lực: luôn dùng link mới nhất.
+3. Người mới đăng nhập sẽ phải đăng ký TOTP ngay; trạng thái chuyển sang **Đang hoạt động**.
+4. **Thu hồi** lời mời của người chưa từng kích hoạt: tài khoản chờ bị xóa khỏi danh sách (lịch sử vẫn trong nhật ký). Nếu là cựu quản trị viên được mời lại, tài khoản chỉ bị khóa.
+5. Bấm tên một quản trị viên để mở chi tiết; nút quay lại đưa về đúng trang Kiểm soát truy cập.
 
 ### 3.4 Nhật ký kiểm toán
 

@@ -154,9 +154,9 @@ describe('DashboardLayout admin access', () => {
 
     await user.click(screen.getByRole('button', { name: 'Doanh nghiệp' }))
     expect(screen.getByRole('button', { name: 'Cần xử lý' })).toHaveAttribute('aria-expanded', 'false')
-    await user.click(screen.getByRole('button', { name: 'Người dùng' }))
+    await user.click(screen.getByRole('button', { name: 'Ứng viên' }))
     expect(screen.getByRole('button', { name: 'Doanh nghiệp' })).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('button', { name: 'Người dùng' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Ứng viên' })).toHaveAttribute('aria-expanded', 'true')
     view.unmount()
 
     renderDashboard(
@@ -165,7 +165,7 @@ describe('DashboardLayout admin access', () => {
       </MemoryRouter>,
     )
     expect(screen.getByRole('button', { name: 'Cần xử lý' })).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('button', { name: 'Người dùng' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Ứng viên' })).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('remembers a collapsed sidebar and peeks below the brand area', async () => {

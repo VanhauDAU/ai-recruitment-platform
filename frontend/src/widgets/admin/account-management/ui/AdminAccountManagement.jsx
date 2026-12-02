@@ -37,7 +37,6 @@ import {
   ACCOUNT_QUERY_KEYS,
   DEFAULT_FILTERS,
   filtersFromQuery,
-  INVITATION_QUERY_KEYS,
   PAGE_SIZES,
   pageSizeFromQuery,
   queryParams,
@@ -95,8 +94,8 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
   const apiScope = recruiterScope ? 'recruiters' : 'users'
   const { user } = useSession()
   const { isSuperuser } = useAdminAccess(user)
-  // "Tất cả người dùng" (gồm admin) chỉ dành cho superuser; quản trị viên và lời mời
-  // nằm ở Bảo mật & dữ liệu → Kiểm soát truy cập.
+  // Trang này chỉ quản lý ứng viên (NTD ở Doanh nghiệp, quản trị viên ở Bảo mật & dữ liệu →
+  // Kiểm soát truy cập); superuser mở link tab cũ được chuyển sang đúng nơi.
   const canManageAdmins = !recruiterScope && isSuperuser
   const navigate = useNavigate()
   const location = useLocation()
@@ -104,10 +103,7 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
   const queryClient = useQueryClient()
   const [editForm] = Form.useForm()
 
-  const accountTabs = useMemo(() => {
-    if (recruiterScope) return ['employer']
-    return canManageAdmins ? ['all', 'candidate'] : ['candidate']
-  }, [canManageAdmins, recruiterScope])
+  const accountTabs = useMemo(() => (recruiterScope ? ['employer'] : ['candidate']), [recruiterScope])
   const requestedTab = searchParams.get('tab') || accountTabs[0]
   const allowedTabs = [
     ...accountTabs,
@@ -213,9 +209,6 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
     if (key === accountTabs[0]) next.delete('tab')
     else next.set('tab', key)
     if (!accountTabs.includes(key)) ACCOUNT_QUERY_KEYS.forEach((queryKey) => next.delete(queryKey))
-    if (key !== 'invitations') {
-      INVITATION_QUERY_KEYS.forEach((queryKey) => next.delete(queryKey))
-    }
     if (key !== 'verification') {
       Object.values(VERIFICATION_QUERY_KEYS).forEach((queryKey) => next.delete(queryKey))
       next.delete('company')
@@ -255,7 +248,7 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
     origin: {
       pathname: location.pathname,
       search: location.search,
-      label: recruiterScope ? 'Danh sách nhà tuyển dụng' : 'Danh sách người dùng',
+      label: recruiterScope ? 'Danh sách nhà tuyển dụng' : 'Danh sách ứng viên',
     },
   }
   const stepQuickView = (offset) => {
@@ -366,11 +359,6 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
   )
 
   const tabs = [
-    ...(accountTabs.includes('all') ? [{
-      key: 'all',
-      label: `Tất cả người dùng (${summary.totals?.total || 0})`,
-      children: accountList,
-    }] : []),
     ...(accountTabs.includes('candidate') ? [{
       key: 'candidate',
       label: `Ứng viên (${summary.by_role?.candidate?.total || 0})`,
@@ -407,11 +395,13 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
 
   return (
     <section className="account-workspace">
-      <Tabs
-        activeKey={activeTab}
-        items={tabs.map(({ children: _children, ...tab }) => tab)}
-        onChange={changeTab}
-      />
+      {tabs.length > 1 && (
+        <Tabs
+          activeKey={activeTab}
+          items={tabs.map(({ children: _children, ...tab }) => tab)}
+          onChange={changeTab}
+        />
+      )}
       {tabs.find((tab) => tab.key === activeTab)?.children}
 
       <AccountQuickDrawer

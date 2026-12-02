@@ -7,15 +7,13 @@ import { Panel } from '@/shared/ui/layout'
 import AdminsTab from './AdminsTab'
 import PermissionMatrixTab from './PermissionMatrixTab'
 
-const TABS = ['admins', 'invitations', 'ip', 'matrix', 'policy']
+const TABS = ['admins', 'ip', 'matrix', 'policy']
 
-/**
- * Kiểm soát truy cập (superuser): quản trị viên + TOTP, lời mời, quy tắc IP, ma trận quyền,
- * chính sách. `invitations` là panel lời mời do page truyền vào (widget khác sở hữu).
- */
-export default function AccessControl({ invitations = null }) {
+/** Kiểm soát truy cập (superuser): quản trị viên + lời mời + TOTP, quy tắc IP, ma trận quyền, chính sách. */
+export default function AccessControl() {
   const [params, setParams] = useSearchParams()
   const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'admins'
+  const inviting = params.get('tab') === 'invitations'
   const page = Math.max(Number(params.get('page')) || 1, 1)
   const go = (next) => setParams(next === 'admins' ? {} : { tab: next })
 
@@ -27,7 +25,6 @@ export default function AccessControl({ invitations = null }) {
         onChange={go}
         items={[
           { value: 'admins', label: m.admin_access_tab_admins() },
-          ...(invitations ? [{ value: 'invitations', label: m.admin_access_tab_invitations() }] : []),
           { value: 'ip', label: m.admin_access_tab_ip() },
           { value: 'matrix', label: m.admin_access_tab_matrix() },
           { value: 'policy', label: m.admin_access_tab_policy() },
@@ -37,8 +34,7 @@ export default function AccessControl({ invitations = null }) {
         <SystemParametersPanel />
       ) : (
         <Panel flush>
-          {tab === 'admins' && <AdminsTab page={page} onPage={(next) => setParams(next > 1 ? { page: String(next) } : {})} />}
-          {tab === 'invitations' && invitations}
+          {tab === 'admins' && <AdminsTab page={page} openInvite={inviting} onPage={(next) => setParams(next > 1 ? { page: String(next) } : {})} />}
           {tab === 'ip' && <IpRulesManager />}
           {tab === 'matrix' && <PermissionMatrixTab />}
         </Panel>

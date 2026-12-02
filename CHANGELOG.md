@@ -8,6 +8,18 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Changed — Quản trị viên và lời mời một danh sách, trang Ứng viên chỉ còn ứng viên
+
+- Kiểm soát truy cập → Quản trị viên gộp quản trị viên và người đang được mời trong một bảng (trạng thái Đang hoạt
+  động / Chờ nhận lời mời / Lời mời hết hạn / Đã khóa), nút "Mời quản trị viên", Gửi lại / Thu hồi ngay trên dòng; bỏ
+  tab "Lời mời" và panel lời mời cũ. Bấm tên mở chi tiết, nút quay lại trở về Kiểm soát truy cập (trước đây về danh
+  sách ứng viên).
+- Thu hồi lời mời của người chưa từng kích hoạt xóa luôn tài khoản chờ (cựu admin được mời lại thì chỉ khóa); migration
+  `accounts.0011` dọn các tài khoản chờ của lời mời đã thu hồi trước đây.
+- Nhóm sidebar "Người dùng" đổi thành "Ứng viên" (Danh sách ứng viên, Ứng viên bị hạn chế), bỏ "Tất cả người dùng"
+  vốn chỉ gồm ứng viên + quản trị viên; `/quan-tri/tai-khoan` chỉ còn danh sách ứng viên. Mỗi loại tài khoản quản lý
+  ở một chỗ: ứng viên → Ứng viên, NTD → Doanh nghiệp, quản trị viên → Bảo mật & dữ liệu.
+
 #### Changed — "Bảo mật & dữ liệu" gom về một trang như Cấu hình hệ thống
 
 - Sidebar còn một mục "Bảo mật & dữ liệu" (badge = cảnh báo đang mở + yêu cầu dữ liệu đang chờ) thay cho nhóm 7 mục.

@@ -179,7 +179,7 @@ export const ADMIN_ROUTES = [
     id: 'accounts',
     segment: '/tai-khoan',
     lazyKey: 'AdminAccountsPage',
-    title: 'Tài khoản người dùng',
+    title: 'Ứng viên',
     showInNav: true,
   },
   {

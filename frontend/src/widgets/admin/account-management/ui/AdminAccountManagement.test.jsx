@@ -38,7 +38,7 @@ const SUMMARY = {
     unverified: 50,
   },
   by_role: {
-    candidate: { total: 180, active: 140, restricted: 15, unverified: 45 },
+    candidate: { total: 200, active: 150, restricted: 20, unverified: 50 },
     admin: { total: 20, active: 10, restricted: 5, unverified: 5 },
   },
   queues: { pending_admin_invitations: 2 },
@@ -186,22 +186,11 @@ describe('AdminAccountManagement overview', () => {
     expect(screen.getByRole('tab', { name: /Xác minh domain/ })).toBeInTheDocument()
   })
 
-  it('keeps admins and invitations out of the user directory (they live in access control)', async () => {
+  it('lists only candidates: admins live in access control, employers in Doanh nghiệp', async () => {
     renderWidget()
 
     await waitForSummary()
-    expect(screen.getByRole('tab', { name: /Tất cả người dùng/ })).toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: /Quản trị viên/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: /Lời mời quản trị/ })).not.toBeInTheDocument()
-  })
-
-  it('switches tabs on click', async () => {
-    renderWidget({ initialEntry: '/?verify_q=old' })
-
-    await waitForSummary()
-    screen.getByRole('tab', { name: /Ứng viên/ }).click()
-
-    await waitFor(() => expect(screen.getByRole('tab', { name: /Ứng viên/ })).toHaveAttribute('aria-selected', 'true'))
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
     await waitFor(() => expect(accountApi.getAdminAccounts).toHaveBeenCalledWith(
       expect.objectContaining({ role: 'candidate' }),
       expect.anything(),
@@ -211,13 +200,8 @@ describe('AdminAccountManagement overview', () => {
   it('limits a regular admin to candidate accounts, even from an admin-tab URL', async () => {
     renderWidget({ isSuperuser: false, initialEntry: '/?tab=invitations' })
 
-    expect(await screen.findByRole('tab', { name: /Ứng viên/ })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
-    expect(screen.queryByRole('tab', { name: /Tất cả người dùng/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: /Quản trị viên/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: /Lời mời quản trị/ })).not.toBeInTheDocument()
+    await waitForSummary()
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
     await waitFor(() => expect(accountApi.getAdminAccounts).toHaveBeenCalledWith(
       expect.objectContaining({ scope: 'users', role: 'candidate' }),
       expect.objectContaining({ signal: expect.any(AbortSignal) }),

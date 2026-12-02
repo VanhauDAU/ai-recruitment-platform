@@ -36,14 +36,6 @@ export const ACCOUNT_QUERY_KEYS = [
   'page',
   'page_size',
 ]
-export const INVITATION_QUERY_KEYS = [
-  'invite_q',
-  'invite_status',
-  'invite_by',
-  'invite_page',
-  'invite_ordering',
-]
-
 function rangeFromQuery(searchParams, fromKey, toKey) {
   const from = searchParams.get(fromKey)
   const to = searchParams.get(toKey)
