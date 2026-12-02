@@ -74,6 +74,7 @@ REST_FRAMEWORK = {
         'privacy_data_request': '10/day',
         'audit_log_export': '10/hour',
         'login': '5/min',
+        'mfa_verify': '10/min',
         'register': '5/min',
         'register_email_check': '12/min',
         'verify_email': '5/min',

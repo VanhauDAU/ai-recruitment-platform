@@ -247,6 +247,16 @@ OAUTH_CODE_TTL = config('OAUTH_CODE_TTL', default=60, cast=int)  # one_time_code
 # Team domain dạng `<team>.cloudflareaccess.com`; AUD lấy ở Access application.
 CLOUDFLARE_ACCESS_TEAM_DOMAIN = config('CLOUDFLARE_ACCESS_TEAM_DOMAIN', default='').strip()
 CLOUDFLARE_ACCESS_AUD = config('CLOUDFLARE_ACCESS_AUD', default='').strip()
+# Production bắt buộc Cloudflare Access (ADR-0037); chỉ đặt True khi chủ động chạy không có Access.
+CLOUDFLARE_ACCESS_OPTIONAL = config('CLOUDFLARE_ACCESS_OPTIONAL', default=False, cast=bool)
+
+# TOTP bắt buộc cho cổng quản trị (ADR-0037). Khóa Fernet mã hóa secret TOTP; để trống ở
+# local thì suy ra từ SECRET_KEY, production bắt buộc khóa riêng.
+ADMIN_MFA_REQUIRED = config('ADMIN_MFA_REQUIRED', default=True, cast=bool)
+ADMIN_MFA_ENCRYPTION_KEY = config('ADMIN_MFA_ENCRYPTION_KEY', default='').strip()
+ADMIN_MFA_ISSUER = config('ADMIN_MFA_ISSUER', default='ProCV Admin')
+# Thao tác nhạy cảm của admin cần xác thực lại (mã TOTP) trong khoảng này.
+ADMIN_REAUTH_MAX_AGE_MINUTES = config('ADMIN_REAUTH_MAX_AGE_MINUTES', default=10, cast=int)
 
 # API docs hữu ích ở local/staging, nhưng không public mặc định ở production.
 API_DOCS_ENABLED = config('API_DOCS_ENABLED', default=DEBUG, cast=bool)

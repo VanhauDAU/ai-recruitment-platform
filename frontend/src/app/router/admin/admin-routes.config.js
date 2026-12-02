@@ -113,6 +113,14 @@ export const ADMIN_ROUTES = [
     showInNav: true,
   },
   {
+    id: 'accessControl',
+    segment: '/bao-mat/kiem-soat-truy-cap',
+    lazyKey: 'AdminAccessControlPage',
+    title: 'Kiểm soát truy cập',
+    requireSuperuser: true,
+    showInNav: true,
+  },
+  {
     id: 'blog',
     segment: '/blog',
     lazyKey: 'AdminBlogManagementPage',

@@ -136,7 +136,10 @@ class ManagedAccountSerializer(serializers.ModelSerializer):
         return {'kind': 'admin'}
 
     def get_admin_access(self, obj) -> dict | None:
-        return admin_access_payload(obj)
+        payload = admin_access_payload(obj)
+        if payload is not None and hasattr(obj, 'admin_mfa_enabled'):
+            payload['mfa_enabled'] = obj.admin_mfa_enabled
+        return payload
 
     def get_invitation(self, obj) -> dict | None:
         invitations = getattr(obj, 'account_admin_invitations', [])

@@ -51,11 +51,11 @@ export default function AdminTopbar({
 }) {
   const navigate = useNavigate()
   const createItems = [
-    { key: '/blog/tao-moi', icon: <FileAddOutlined />, label: 'Bài viết cẩm nang' },
-    { key: '/tro-giup/tao-moi', icon: <ReadOutlined />, label: 'Nội dung FAQ & hướng dẫn' },
-    { key: '/thong-bao', icon: <NotificationOutlined />, label: 'Thông báo đa cổng' },
+    { key: '/blog/tao-moi', icon: <FileAddOutlined />, label: m.admin_topbar_new_blog() },
+    { key: '/tro-giup/tao-moi', icon: <ReadOutlined />, label: m.admin_topbar_new_faq() },
+    { key: '/thong-bao', icon: <NotificationOutlined />, label: m.admin_topbar_announcement() },
     ...(isSuperuser
-      ? [{ key: '/tai-khoan?tab=invitations', icon: <UserAddOutlined />, label: 'Mời quản trị viên' }]
+      ? [{ key: '/tai-khoan?tab=invitations', icon: <UserAddOutlined />, label: m.admin_topbar_invite_admin() }]
       : []),
     { type: 'divider' },
     { key: 'job-on-behalf', icon: <ThunderboltOutlined />, label: soon('Đăng tin hộ NTD'), disabled: true },
@@ -90,7 +90,7 @@ export default function AdminTopbar({
         <Button
           className="admin-icon-button admin-topbar__desktop-toggle"
           icon={sidebarCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-          aria-label={sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
+          aria-label={sidebarCollapsed ? m.admin_topbar_expand_nav() : m.admin_topbar_collapse_nav()}
           onClick={onToggleSidebar}
         />
         <div className="admin-topbar__location">

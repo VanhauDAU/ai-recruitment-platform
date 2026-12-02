@@ -601,6 +601,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedAdminJobList'
           description: ''
+  /api/admin/accounts/{public_id}/mfa-reset/:
+    post:
+      operationId: admin_accounts_mfa_reset_create
+      description: 'Superuser đặt lại TOTP cho một admin (mất điện thoại): xóa thiết
+        bị + thu hồi phiên.'
+      summary: Đặt lại xác thực hai bước của một quản trị viên
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin-accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMfaResetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminMfaResetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminMfaResetRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMfaStatus'
+          description: ''
   /api/admin/accounts/{public_id}/profile/:
     get:
       operationId: admin_accounts_profile_retrieve
@@ -7324,6 +7359,25 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/admin/security/permission-matrix/:
+    get:
+      operationId: admin_security_permission_matrix_list
+      description: 'Ai làm được gì trong API quản trị: admin thường hay chỉ superuser
+        (đọc từ code).'
+      summary: Ma trận quyền API quản trị
+      tags:
+      - security
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminPermissionMatrixRow'
+          description: ''
   /api/admin/site/announcements/:
     get:
       operationId: admin_site_announcements_list
@@ -8514,6 +8568,131 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminInvitationValidateResult'
+          description: ''
+  /api/auth/admin/mfa/:
+    get:
+      operationId: auth_admin_mfa_retrieve
+      summary: Trạng thái xác thực hai bước của tôi
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMfaStatus'
+          description: ''
+  /api/auth/admin/mfa/backup-codes/:
+    post:
+      operationId: auth_admin_mfa_backup_codes_create
+      summary: Tạo lại mã dự phòng (cần mã TOTP hiện tại)
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMfaCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminMfaCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminMfaCodeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMfaBackupCodes'
+          description: ''
+  /api/auth/admin/mfa/reauth/:
+    post:
+      operationId: auth_admin_mfa_reauth_create
+      summary: Xác thực lại bằng mã TOTP trước thao tác nhạy cảm
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMfaCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminMfaCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminMfaCodeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMfaReauthResult'
+          description: ''
+  /api/auth/admin/mfa/setup/:
+    post:
+      operationId: auth_admin_mfa_setup_create
+      summary: Tạo khóa TOTP để admin quét QR (bước đăng nhập, chưa có thiết bị)
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMfaTokenRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminMfaTokenRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminMfaTokenRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMfaSetup'
+          description: ''
+  /api/auth/admin/mfa/verify/:
+    post:
+      operationId: auth_admin_mfa_verify_create
+      summary: Nhập mã TOTP (hoặc mã dự phòng) để hoàn tất đăng nhập quản trị
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMfaVerifyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminMfaVerifyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminMfaVerifyRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMfaVerifyResult'
           description: ''
   /api/auth/avatar/:
     post:
@@ -22609,6 +22788,130 @@ components:
       required:
       - code
       - name
+    AdminMfaBackupCodes:
+      type: object
+      properties:
+        backup_codes:
+          type: array
+          items:
+            type: string
+      required:
+      - backup_codes
+    AdminMfaCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 20
+      required:
+      - code
+    AdminMfaReauthResult:
+      type: object
+      properties:
+        reauthenticated_at:
+          type: string
+          format: date-time
+      required:
+      - reauthenticated_at
+    AdminMfaResetRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - reason
+    AdminMfaSetup:
+      type: object
+      properties:
+        secret:
+          type: string
+        otpauth_url:
+          type: string
+      required:
+      - otpauth_url
+      - secret
+    AdminMfaStatus:
+      type: object
+      properties:
+        required:
+          type: boolean
+        enabled:
+          type: boolean
+        confirmed_at:
+          type: string
+          format: date-time
+          nullable: true
+        backup_codes_remaining:
+          type: integer
+      required:
+      - backup_codes_remaining
+      - confirmed_at
+      - enabled
+      - required
+    AdminMfaTokenRequest:
+      type: object
+      properties:
+        mfa_token:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - mfa_token
+    AdminMfaVerifyRequest:
+      type: object
+      properties:
+        mfa_token:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        code:
+          type: string
+          minLength: 1
+          maxLength: 20
+      required:
+      - code
+      - mfa_token
+    AdminMfaVerifyResult:
+      type: object
+      properties:
+        access:
+          type: string
+        backup_codes:
+          type: array
+          items:
+            type: string
+          nullable: true
+      required:
+      - access
+      - backup_codes
+    AdminPermissionMatrixRow:
+      type: object
+      properties:
+        path:
+          type: string
+        method:
+          type: string
+        action:
+          type: string
+        view:
+          type: string
+        description:
+          type: string
+        write:
+          type: boolean
+        superuser_only:
+          type: boolean
+      required:
+      - action
+      - description
+      - method
+      - path
+      - superuser_only
+      - view
+      - write
     AdminPinnedPost:
       type: object
       properties:
@@ -35158,6 +35461,12 @@ components:
           type: string
         code:
           type: string
+        mfa_required:
+          type: boolean
+        mfa_token:
+          type: string
+        enrollment_required:
+          type: boolean
     LogoutAllResponse:
       type: object
       properties:

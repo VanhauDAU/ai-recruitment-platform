@@ -8,6 +8,23 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Added — Trung tâm bảo mật GĐ3: TOTP bắt buộc cho admin, trang Kiểm soát truy cập (ADR-0037)
+
+- Đăng nhập cổng quản trị thành hai bước: mật khẩu đúng chỉ trả `mfa_token` (ký, hạn 5 phút, gắn IP + User-Agent);
+  `POST /api/auth/admin/mfa/verify/` nhận mã TOTP hoặc mã dự phòng rồi mới phát phiên (`auth_method='mfa'`). Admin
+  chưa có thiết bị phải quét QR đăng ký ngay (`/admin/mfa/setup/`), nhận 10 mã dự phòng một lần. TOTP RFC 6238 viết
+  bằng thư viện chuẩn, secret mã hóa Fernet (`ADMIN_MFA_ENCRYPTION_KEY`), chặn dùng lại mã trong cửa sổ 30 giây, sai
+  5 lần thì hủy challenge; mỗi lần sai ghi sự kiện `mfa_failed` (luật dò mã sinh cảnh báo).
+- Xác thực lại bằng TOTP (`/auth/admin/mfa/reauth/`, hạn `ADMIN_REAUTH_MAX_AGE_MINUTES`) trước thao tác nhạy cảm: xuất
+  nhật ký, đổi cấu hình hệ thống, tạo/gỡ quy tắc IP, đặt lại TOTP. Frontend tự mở hộp nhập mã khi gặp
+  `mfa_reauth_required` rồi gửi lại request (`shared/api/step-up.js`).
+- Superuser đặt lại TOTP của admin khác (`/api/admin/accounts/{id}/mfa-reset/`, kèm lý do, thu hồi phiên) hoặc qua lệnh
+  `manage.py reset_admin_mfa`. "Tài khoản của tôi" → Bảo mật có trạng thái TOTP và tạo lại mã dự phòng.
+- Production bắt buộc Cloudflare Access (`CLOUDFLARE_ACCESS_OPTIONAL=True` để bỏ qua có chủ đích) và khóa TOTP Fernet riêng.
+- Trang "Kiểm soát truy cập" (`/quan-tri/bao-mat/kiem-soat-truy-cap`, superuser): quản trị viên + cấp + trạng thái TOTP,
+  quy tắc IP (chặn có thời hạn, allowlist quản trị, chống tự khóa), ma trận quyền sinh từ `require_superuser` của view
+  (`/api/admin/security/permission-matrix/`), chính sách đăng nhập/phiên chỉ đọc.
+
 #### Added — Trung tâm bảo mật GĐ2: phát hiện mối đe dọa, quy tắc IP, cảnh báo realtime + Telegram
 
 - Luật phát hiện chạy ngay khi ghi `SecurityEvent`: dò mật khẩu một tài khoản (≥10 lần/15 phút), credential stuffing

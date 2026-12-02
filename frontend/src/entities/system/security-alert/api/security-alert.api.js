@@ -38,3 +38,8 @@ export async function createIpRule(payload) {
 export async function deleteIpRule(id) {
   await client.delete(`/admin/security/ip-rules/${id}/`)
 }
+
+export async function getPermissionMatrix({ signal } = {}) {
+  const { data } = await client.get('/admin/security/permission-matrix/', { signal })
+  return data
+}

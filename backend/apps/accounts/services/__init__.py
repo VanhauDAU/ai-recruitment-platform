@@ -15,6 +15,7 @@ from .admin_invitations import (
     resolve_admin_invitation,
     revoke_admin_invitation,
 )
+from .admin_mfa import AdminReauthRequired, require_recent_reauth
 from .auth_sessions import is_session_live
 from .captcha import verify_recaptcha, verify_request_captcha
 from .exceptions import AdminPermissionDenied, AdminResourceChanged, RegistrationClosed
@@ -34,6 +35,8 @@ from .verification_delivery import (
 )
 
 __all__ = [
+    'AdminReauthRequired',
+    'require_recent_reauth',
     'anonymize_account',
     'AdminPermissionDenied',
     'AdminResourceChanged',

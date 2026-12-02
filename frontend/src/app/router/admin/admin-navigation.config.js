@@ -89,8 +89,7 @@ export const ADMIN_NAVIGATION = [
     children: [
       { key: 'security-alerts', label: m.admin_nav_security_alerts(), badgeKey: 'security_alerts', routeRef: 'securityAlerts' },
       { key: 'security-audit', label: m.admin_nav_security_audit(), routeRef: 'securityAudit' },
-      // Admin accounts and invitations: a superuser-only tab bar until the access-control page lands.
-      { key: 'access-control', label: m.admin_nav_access_control(), badgeKey: 'admin_invitations', routeRef: 'accounts', query: { tab: 'admin' }, access: { superuser: true } },
+      { key: 'access-control', label: m.admin_nav_access_control(), badgeKey: 'admin_invitations', routeRef: 'accessControl' },
       { key: 'privacy-requests', label: m.admin_nav_queue_privacy_requests(), badgeKey: 'privacy_requests', routeRef: 'privacyRequests' },
     ],
   },

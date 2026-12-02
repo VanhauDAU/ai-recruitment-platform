@@ -535,6 +535,36 @@ msgstr "This email already has an active administrator account."
 msgid "Tài khoản đã có lời mời đang chờ xử lý."
 msgstr "This account already has a pending invitation."
 
+msgid "Phiên xác thực hai bước đã hết hạn. Vui lòng đăng nhập lại."
+msgstr "The two-step verification session has expired. Please sign in again."
+
+msgid "Mã xác thực không đúng hoặc đã hết hạn."
+msgstr "The verification code is wrong or has expired."
+
+msgid "Nhập mã xác thực hai bước để tiếp tục thao tác này."
+msgstr "Enter your two-step verification code to continue."
+
+msgid "Sai mã quá nhiều lần. Vui lòng đăng nhập lại."
+msgstr "Too many wrong codes. Please sign in again."
+
+msgid "Tài khoản đã bật xác thực hai bước."
+msgstr "Two-step verification is already enabled for this account."
+
+msgid "Chỉ tài khoản quản trị có xác thực hai bước."
+msgstr "Only administrator accounts use two-step verification."
+
+msgid "Cần phiên đăng nhập hiện tại để xác thực lại."
+msgstr "Your current session is required to confirm your identity."
+
+msgid "Không đọc được khóa xác thực hai bước. Liên hệ superuser để đặt lại."
+msgstr "Could not read the two-step key. Ask a superuser to reset it."
+
+msgid "Cần quét mã QR để đăng ký ứng dụng xác thực trước."
+msgstr "Scan the QR code to register your authenticator app first."
+
+msgid "Tài khoản chưa bật xác thực hai bước."
+msgstr "Two-step verification is not enabled for this account."
+
 msgid "Thiết bị không xác định"
 msgstr "Unknown device"
 

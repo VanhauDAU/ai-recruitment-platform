@@ -14,6 +14,7 @@ import {
 import { adminDashboardKeys, getAdminQueueSummary } from '@/entities/dashboard/admin-dashboard'
 import { ANNOUNCEMENT_SURFACES } from '@/entities/content/announcement'
 import { useSession } from '@/entities/account/session'
+import { AdminReauthGate } from '@/features/admin/account/verify-admin-mfa'
 import { BrandLogo } from '@/entities/system/site-settings'
 import { useRealtimeOpen } from '@/shared/api/use-realtime'
 import { adminPath } from '@/shared/config/portals'
@@ -188,6 +189,7 @@ export default function DashboardLayout() {
         },
       }}
     >
+      {isAdmin && <AdminReauthGate />}
       <Layout className="admin-shell">
         <a className="admin-skip-link" href="#admin-main">Bỏ qua điều hướng</a>
         <Sider

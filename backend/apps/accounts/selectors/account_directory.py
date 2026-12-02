@@ -34,6 +34,7 @@ from common.db.search import search_q
 from ..domain import recruiter_next_action as next_action
 from ..models import (
     AdminInvitation,
+    AdminMfaDevice,
     AuthSession,
     User,
 )
@@ -237,6 +238,9 @@ def accounts_queryset(actor, *, params=None):
                 distinct=True,
             ),
             last_session_seen_at=Max('auth_sessions__last_seen_at'),
+            admin_mfa_enabled=Exists(
+                AdminMfaDevice.objects.filter(user=OuterRef('pk'), confirmed_at__isnull=False)
+            ),
         )
         .distinct()
     )

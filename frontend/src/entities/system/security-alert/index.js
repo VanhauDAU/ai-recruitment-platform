@@ -2,6 +2,7 @@ export {
   actOnSecurityAlert,
   createIpRule,
   deleteIpRule,
+  getPermissionMatrix,
   getIpRules,
   getSecurityAlert,
   getSecurityAlerts,

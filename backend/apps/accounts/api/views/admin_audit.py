@@ -13,7 +13,7 @@ from apps.accounts.api.permissions import AdminPortalPermission, require_superus
 from common.files.csv_cells import safe_csv_cell
 
 from ...selectors import audit_logs_queryset
-from ...services import record_admin_action
+from ...services import record_admin_action, require_recent_reauth
 from ..serializers.admin_audit import AdminAuditLogQuerySerializer, AdminAuditLogSerializer
 
 EXPORT_ROW_LIMIT = 50_000
@@ -82,6 +82,7 @@ class AdminAuditLogViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
 
     @action(detail=False, methods=['get'])
     def export(self, request):
+        require_recent_reauth(request)
         query = self._query()
         queryset = self.get_queryset()[:EXPORT_ROW_LIMIT]
         record_admin_action(

@@ -121,3 +121,5 @@ MATCHING_PRECOMPUTE_ENABLED = False
 
 # Middleware quy tắc IP đọc DB ở request đầu tiên; test của apps.security tự bật lại.
 SECURITY_IP_RULES_ENABLED = False
+# Test đăng nhập admin cũ nhận token ngay; test TOTP tự bật lại.
+ADMIN_MFA_REQUIRED = False

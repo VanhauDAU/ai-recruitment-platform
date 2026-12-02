@@ -4,6 +4,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from apps.accounts.api.permissions import AdminPortalPermission
+from apps.accounts.services import require_recent_reauth
 from common.api.throttling import with_default_throttles
 
 from ...models import IPRule, SecurityAlert
@@ -91,10 +92,12 @@ class AdminIPRuleViewSet(
         return IPRule.objects.all()
 
     def create(self, request, *args, **kwargs):
+        require_recent_reauth(request)
         serializer = IPRuleCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         rule = create_ip_rule(actor=request.user, **serializer.validated_data)
         return Response(IPRuleSerializer(rule).data, status=status.HTTP_201_CREATED)
 
     def perform_destroy(self, instance):
+        require_recent_reauth(self.request)
         delete_ip_rule(actor=self.request.user, rule=instance)
