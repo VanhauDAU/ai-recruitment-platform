@@ -157,13 +157,14 @@ test('campaign sensitive tabs keep their URLs without mounting Apply CV or Activ
   await page.goto('/tuyendung/app/chien-dich/camp_private?active_tab=apply_cv')
 
   await expect(page).toHaveURL(/active_tab=apply_cv$/)
-  await expect(page.getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()
+  // Panel tab cũ còn trong DOM thêm một nhịp khi chuyển tab: tìm trong panel đang mở.
+  await expect(page.getByRole('tabpanel', { name: 'CV ứng tuyển' }).getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()
   await expect.poll(() => applicationCalls).toBe(0)
 
   await page.getByRole('tab', { name: 'Lịch sử hoạt động' }).click()
 
   await expect(page).toHaveURL(/active_tab=activity$/)
-  await expect(page.getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()
+  await expect(page.getByRole('tabpanel', { name: 'Lịch sử hoạt động' }).getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()
   await expect.poll(() => activityCalls).toBe(0)
   await expect.poll(() => applicationCalls).toBe(0)
 })
