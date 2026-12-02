@@ -2,9 +2,8 @@ import { APPLICATION_STATUS_TONES } from '@/entities/application/application'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { formatNumber } from '@/shared/lib/format'
-import { TextLink } from '@/shared/ui/core'
+import { Progress, TextLink } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
-import Meter from './Meter'
 
 // Mỗi bước phễu mang tone của trạng thái hồ sơ tương ứng.
 const STAGES = [
@@ -39,7 +38,7 @@ export default function RecruitmentFunnelPanel({ funnel = {} }) {
                   {index > 0 && received > 0 && <span className="ml-1.5 text-fg-subtle">{percentFormatter.format(share)}</span>}
                 </span>
               </div>
-              <Meter value={share * 100} tone={APPLICATION_STATUS_TONES[stage.status]} label={`${label}: ${formatNumber(count)}`} />
+              <Progress value={share * 100} tone={APPLICATION_STATUS_TONES[stage.status]} label={`${label}: ${formatNumber(count)}`} />
             </li>
           )
         })}

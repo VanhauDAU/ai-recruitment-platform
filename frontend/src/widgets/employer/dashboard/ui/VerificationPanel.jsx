@@ -5,9 +5,8 @@ import {
 } from '@/entities/account/employer-profile'
 import { m } from '@/shared/config/i18n'
 import { EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
-import { Alert, LinkButton, TextLink } from '@/shared/ui/core'
+import { Alert, LinkButton, Progress, TextLink } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
-import Meter from './Meter'
 
 const STEP_LABELS = {
   phone_verified: m.employer_workspace_verification_step_phone,
@@ -48,7 +47,7 @@ export default function VerificationPanel({ account = {}, blocker, hasPassword }
         </Alert>
       )}
       <div className="flex items-center gap-3">
-        <Meter value={(completed / total) * 100} label={m.employer_workspace_dash_journey_title()} />
+        <Progress value={(completed / total) * 100} label={m.employer_workspace_dash_journey_title()} />
         <span className="shrink-0 text-[13px] font-semibold tabular-nums text-fg-muted">
           {m.employer_workspace_dash_journey_progress({ completed, total })}
         </span>

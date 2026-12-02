@@ -464,7 +464,7 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   const workspace = page.getByTestId('employer-workspace')
   await expect(workspace).toBeVisible()
   await expect(workspace).toHaveCSS('height', `${page.viewportSize().height}px`)
-  await expect(page.getByTestId('employer-topbar')).toBeVisible()
+  await expect(page.getByTestId('workspace-topbar')).toBeVisible()
   await expectNoHorizontalOverflow(page)
   await expect(page.getByRole('link', { name: 'Xác thực số điện thoại' }).first()).toBeVisible()
   if (page.viewportSize().width < 1024) {
@@ -553,7 +553,7 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   if (page.viewportSize().width < 1024) {
     await page.getByRole('button', { name: 'Mở menu quản trị' }).click()
   }
-  const sidebarAccountLink = page.getByTestId('employer-sidebar').getByRole('link', { name: 'Thông tin tài khoản' })
+  const sidebarAccountLink = page.getByTestId('workspace-sidebar').getByRole('link', { name: 'Thông tin tài khoản' })
   await expect(sidebarAccountLink).toHaveAttribute('href', '/tuyendung/app/cai-dat/thong-tin-tai-khoan')
   await sidebarAccountLink.click()
   await expect(page).toHaveURL(/\/tuyendung\/app\/cai-dat\/thong-tin-tai-khoan$/)
