@@ -186,13 +186,13 @@ describe('AdminAccountManagement overview', () => {
     expect(screen.getByRole('tab', { name: /Xác minh domain/ })).toBeInTheDocument()
   })
 
-  it('shows admin accounts and invitations to a superuser only', async () => {
+  it('keeps admins and invitations out of the user directory (they live in access control)', async () => {
     renderWidget()
 
     await waitForSummary()
     expect(screen.getByRole('tab', { name: /Tất cả người dùng/ })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: /Quản trị viên/ })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: /Lời mời quản trị/ })).toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: /Quản trị viên/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: /Lời mời quản trị/ })).not.toBeInTheDocument()
   })
 
   it('switches tabs on click', async () => {

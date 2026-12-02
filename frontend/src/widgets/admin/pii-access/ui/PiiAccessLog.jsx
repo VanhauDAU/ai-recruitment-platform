@@ -8,7 +8,7 @@ import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Button, EmptyState, Input, Pagination, QueryState, Select } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
-import { Page, PageHeader, Panel, Toolbar } from '@/shared/ui/layout'
+import { Panel, Toolbar } from '@/shared/ui/layout'
 
 const PAGE_SIZE = 20
 const RESOURCES = {
@@ -52,9 +52,7 @@ export default function PiiAccessLog() {
   })
   const table = (rows) => <DataTable columns={COLUMNS} rows={rows} rowKey="id" loading={query.isPending} caption={m.admin_pii_title()} />
   return (
-    <Page>
-      <PageHeader title={m.admin_pii_title()} description={m.admin_pii_subtitle()} />
-      <Panel flush>
+    <Panel flush>
         <Toolbar
           start={(
             <Input
@@ -80,7 +78,6 @@ export default function PiiAccessLog() {
             <Pagination page={list.page} pageSize={PAGE_SIZE} total={query.data.count} onChange={list.setPage} />
           </div>
         )}
-      </Panel>
-    </Page>
+    </Panel>
   )
 }

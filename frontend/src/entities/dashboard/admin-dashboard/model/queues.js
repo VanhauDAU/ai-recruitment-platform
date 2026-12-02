@@ -46,7 +46,7 @@ export const QUEUE_CONFIG = {
   privacy_requests: {
     label: m.admin_nav_queue_privacy_requests(),
     hint: m.admin_queue_privacy_requests_hint(),
-    to: adminPath('/yeu-cau-du-lieu-ca-nhan'),
+    to: adminPath('/bao-mat/yeu-cau-du-lieu'),
   },
 }
 

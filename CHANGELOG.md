@@ -8,6 +8,20 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Changed — "Bảo mật & dữ liệu" gom về một trang như Cấu hình hệ thống
+
+- Sidebar còn một mục "Bảo mật & dữ liệu" (badge = cảnh báo đang mở + yêu cầu dữ liệu đang chờ) thay cho nhóm 7 mục.
+  Trang `/quan-tri/bao-mat/<mục>` có menu mục chia khu Giám sát · Kiểm toán · Truy cập · Dữ liệu cá nhân, trên màn hẹp
+  thành dải chip cuộn ngang. Slug giữ đúng path cũ nên link Telegram/bookmark vẫn mở đúng; `/yeu-cau-du-lieu-ca-nhan`
+  và `/privacy-requests` chuyển về `/bao-mat/yeu-cau-du-lieu`. Admin thường chỉ thấy Nhật ký, Yêu cầu dữ liệu, Truy cập
+  dữ liệu cá nhân.
+- Tab "Quản trị viên" và "Lời mời quản trị" bỏ khỏi trang Người dùng; lời mời thành tab "Lời mời" trong Kiểm soát truy
+  cập (link `/tai-khoan?tab=admin|invitations` cũ tự chuyển hướng). Danh sách quản trị viên có nút "Chi tiết".
+- Nhãn tiếng Việt cho các thao tác trong nhật ký (đổi cấu hình, xuất nhật ký, quy tắc IP, cảnh báo, thu hồi phiên…).
+- Lệnh `manage.py admin_invitation_link <email>` in link lời mời còn hiệu lực (email chạy chế độ console ở local).
+- Trang nhận lời mời bỏ phần dính sau token khi copy (vd. `\n\nLiên…` từ log JSON của worker), tránh báo nhầm "Liên kết mời không còn hiệu lực".
+- Hướng dẫn dùng và kiểm thử: [docs/05-huong-dan/huong-dan-trung-tam-bao-mat.md](docs/05-huong-dan/huong-dan-trung-tam-bao-mat.md).
+
 #### Added — Trung tâm bảo mật GĐ6: hardening hạ tầng (ADR-0037)
 
 - Nginx giới hạn tần suất theo IP client thật (sau realip Cloudflare): `/api/auth/` 10 r/s burst 20, phần còn lại

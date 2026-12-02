@@ -7,7 +7,6 @@ import { adminPath } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Badge, EmptyState, LinkButton, Pagination, QueryState } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
-import { Toolbar } from '@/shared/ui/layout'
 
 const PAGE_SIZE = 20
 const keyFor = (page) => ['access-control', 'admins', page]
@@ -52,14 +51,16 @@ export default function AdminsTab({ page, onPage }) {
       title: '',
       align: 'right',
       card: 'plain',
-      render: (account) => account.admin_access?.mfa_enabled && (
-        <ResetAdminMfaButton account={account} invalidateKey={['access-control', 'admins']} />
+      render: (account) => (
+        <div className="flex flex-wrap justify-end gap-1">
+          {account.admin_access?.mfa_enabled && <ResetAdminMfaButton account={account} invalidateKey={['access-control', 'admins']} />}
+          <LinkButton size="sm" variant="ghost" to={adminPath(`/tai-khoan/${account.public_id}`)}>{m.admin_access_open_account()}</LinkButton>
+        </div>
       ),
     },
   ]
   return (
     <>
-      <Toolbar end={<LinkButton to={adminPath('/tai-khoan?tab=admin')} size="sm">{m.admin_access_manage_accounts()}</LinkButton>} />
       <QueryState query={query} errorTitle={m.admin_access_load_error()} empty={<EmptyState icon={<UserCog />} title={m.admin_access_load_error()} />}>
         {(data) => <DataTable columns={columns} rows={data.results} caption={m.admin_access_tab_admins()} />}
       </QueryState>

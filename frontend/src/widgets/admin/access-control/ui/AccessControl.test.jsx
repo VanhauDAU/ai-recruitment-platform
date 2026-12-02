@@ -12,7 +12,7 @@ vi.mock('@/entities/system/security-alert', async (importOriginal) => ({
   getIpRules: api.getIpRules,
 }))
 
-const renderAt = (url) => render(withQueryClient(<MemoryRouter initialEntries={[url]}><AccessControl /></MemoryRouter>))
+const renderAt = (url) => render(withQueryClient(<MemoryRouter initialEntries={[url]}><AccessControl invitations={<p>invitation-panel</p>} /></MemoryRouter>))
 
 describe('AccessControl', () => {
   beforeEach(() => {
@@ -40,5 +40,12 @@ describe('AccessControl', () => {
 
     expect(await screen.findByText('POST /api/admin/security/ip-rules/')).toBeInTheDocument()
     expect(screen.getByText('Chỉ superuser')).toBeInTheDocument()
+  })
+
+  it('hosts the admin invitations as a tab', async () => {
+    renderAt('/?tab=invitations')
+
+    expect(await screen.findByText('invitation-panel')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Lời mời' })).toHaveAttribute('aria-selected', 'true')
   })
 })

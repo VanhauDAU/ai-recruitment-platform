@@ -26,7 +26,7 @@ export default function PortalKillSwitch() {
   })
   return (
     <>
-      <Button danger icon={<LogOut aria-hidden />} onClick={() => setOpen(true)}>{m.admin_sessions_kill()}</Button>
+      <Button size="sm" danger icon={<LogOut aria-hidden />} onClick={() => setOpen(true)}>{m.admin_sessions_kill()}</Button>
       <Dialog
         open={open}
         onClose={() => setOpen(false)}

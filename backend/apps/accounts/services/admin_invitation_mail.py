@@ -12,6 +12,15 @@ from ..models import AdminInvitation
 from .mailing import frontend_link, send_html_email
 
 
+def admin_invitation_link(invitation):
+    """Link đặt mật khẩu của lời mời (đúng phiên bản token hiện tại)."""
+    return frontend_link(
+        settings.ADMIN_INVITATION_PATH,
+        base_url=settings.ADMIN_FRONTEND_URL,
+        token=create_admin_invitation_token(invitation),
+    )
+
+
 def send_admin_invitation_email(invitation_public_id, token_version):
     invitation = (
         AdminInvitation.objects.select_related('user', 'invited_by')
@@ -24,11 +33,7 @@ def send_admin_invitation_email(invitation_public_id, token_version):
     )
     if invitation is None:
         return
-    link = frontend_link(
-        settings.ADMIN_INVITATION_PATH,
-        base_url=settings.ADMIN_FRONTEND_URL,
-        token=create_admin_invitation_token(invitation),
-    )
+    link = admin_invitation_link(invitation)
     with recipient_language(invitation.user):
         subject, text, html = _invitation_content(invitation, link)
     send_html_email(subject=subject, text=text, html=html, to=invitation.user.email)
