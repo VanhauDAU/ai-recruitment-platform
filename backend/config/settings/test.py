@@ -118,3 +118,6 @@ SECURE_HSTS_PRELOAD = False
 MATCHING_ENCODER_BACKEND = 'hashing'
 MATCHING_RERANKER_BACKEND = 'none'
 MATCHING_PRECOMPUTE_ENABLED = False
+
+# Middleware quy tắc IP đọc DB ở request đầu tiên; test của apps.security tự bật lại.
+SECURITY_IP_RULES_ENABLED = False

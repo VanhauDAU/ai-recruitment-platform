@@ -8,6 +8,21 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Added — Trung tâm bảo mật GĐ2: phát hiện mối đe dọa, quy tắc IP, cảnh báo realtime + Telegram
+
+- Luật phát hiện chạy ngay khi ghi `SecurityEvent`: dò mật khẩu một tài khoản (≥10 lần/15 phút), credential stuffing
+  (một IP thử ≥20 tài khoản/10 phút, tự chặn IP `SECURITY_AUTO_BLOCK_MINUTES`), password spraying, phát lại refresh
+  token, admin đăng nhập từ IP mới hoặc ngoài `SECURITY_ADMIN_HOME_COUNTRIES`, dò API quản trị (403 liên tục), bị
+  throttle liên tục, tệp tải lên chứa mã độc (ClamAV). Cảnh báo cùng fingerprint gộp lại, chỉ báo khi mới hoặc nâng mức.
+- `SecurityAlert` với vòng đời Mới → Đang xử lý → Đã xử lý/Báo nhầm, nâng thành sự cố (hạn thông báo 72 giờ theo Nghị
+  định 13/2023); mọi thao tác ghi nhật ký quản trị. API superuser `/api/admin/security/alerts/` (+ `summary`, `actions`).
+- `IPRule` + `IPRuleMiddleware`: chặn IP/dải IP (có hạn hoặc vĩnh viễn) và allowlist riêng cho `/api/admin/`; chặn
+  thao tác tự khóa chính mình; danh sách cache theo phiên bản. API `/api/admin/security/ip-rules/`.
+- Kênh báo: badge "Cảnh báo mối đe dọa" trên sidebar cập nhật realtime (`admin.queue.changed`), Telegram cho mức cao/
+  nghiêm trọng vào `SECURITY_TELEGRAM_CHAT_ID`. Hàm gửi Telegram tách ra `common/http/telegram.py`, dùng chung với góp ý.
+- Trang quản trị "Cảnh báo mối đe dọa" (`/quan-tri/bao-mat/canh-bao`, superuser): ô trạng thái, bảng, chi tiết bằng
+  chứng, xử lý kèm ghi chú, chặn IP 24 giờ, mở thẳng từ link `?alert=` trong tin Telegram.
+
 #### Added — Trung tâm bảo mật GĐ1: sự kiện bảo mật, nhật ký kiểm toán chống sửa ([ADR-0037](docs/adr/adr-0037-security-center.md))
 
 - App `apps/security` với `SecurityEvent` (chỉ thêm): đăng nhập thành công/thất bại, đăng xuất, phát lại refresh

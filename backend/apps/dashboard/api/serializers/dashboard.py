@@ -241,7 +241,14 @@ class AdminDashboardSerializer(serializers.Serializer):
     ai = AdminDashboardAiSerializer()
 
 
+class AdminBadgeCountSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    overdue = serializers.IntegerField()
+
+
 class AdminQueueSummarySerializer(serializers.Serializer):
     generated_at = serializers.DateTimeField()
     queues = AdminDashboardQueueSerializer(many=True)
     knowledge_review_overdue = serializers.IntegerField()
+    # Chỉ có với superuser: cảnh báo bảo mật đang mở / mức cao.
+    security_alerts = AdminBadgeCountSerializer(required=False)

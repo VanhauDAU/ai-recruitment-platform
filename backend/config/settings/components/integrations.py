@@ -258,3 +258,15 @@ CV_IMPORT_SOURCE_RETENTION_DAYS = config('CV_IMPORT_SOURCE_RETENTION_DAYS', defa
 TELEGRAM_BOT_TOKEN = config('TELEGRAM_BOT_TOKEN', default='').strip()
 TELEGRAM_FEEDBACK_CHAT_ID = config('TELEGRAM_FEEDBACK_CHAT_ID', default='').strip()
 TELEGRAM_TIMEOUT_SECONDS = config('TELEGRAM_TIMEOUT_SECONDS', default=5.0, cast=float)
+# Cảnh báo bảo mật mức cao/nghiêm trọng (ADR-0037); rỗng = chỉ báo trong app.
+SECURITY_TELEGRAM_CHAT_ID = config('SECURITY_TELEGRAM_CHAT_ID', default='').strip()
+# Quốc gia (mã CF-IPCountry) coi là bình thường khi quản trị viên đăng nhập.
+SECURITY_ADMIN_HOME_COUNTRIES = [
+    code.strip().upper()
+    for code in config('SECURITY_ADMIN_HOME_COUNTRIES', default='VN').split(',')
+    if code.strip()
+]
+# Middleware quy tắc IP (chặn/allowlist quản trị); settings test tắt để không lệch ngân sách truy vấn.
+SECURITY_IP_RULES_ENABLED = config('SECURITY_IP_RULES_ENABLED', default=True, cast=bool)
+# Tự chặn IP khi phát hiện credential stuffing (0 = tắt).
+SECURITY_AUTO_BLOCK_MINUTES = config('SECURITY_AUTO_BLOCK_MINUTES', default=60, cast=int)

@@ -18,6 +18,7 @@ export const AdminJobModerationDetailPage = lazy(() => import('@/pages/admin/job
 export const AdminCompanyReportsPage = lazy(() => import('@/pages/admin/companies/CompanyReports'))
 export const AdminDataRequestsPage = lazy(() => import('@/pages/admin/accounts/DataRequests'))
 export const AdminSecurityAuditPage = lazy(() => import('@/pages/admin/security/AuditLog'))
+export const AdminSecurityAlertsPage = lazy(() => import('@/pages/admin/security/Alerts'))
 export const AdminBlogManagementPage = lazy(() => import('@/pages/admin/blog/BlogManagement'))
 export const AdminBlogNewPage = lazy(() => import('@/pages/admin/blog/BlogNew'))
 export const AdminBlogEditPage = lazy(() => import('@/pages/admin/blog/BlogEdit'))
@@ -53,6 +54,7 @@ export const ADMIN_PAGE_BY_KEY = {
   AdminCompanyReportsPage,
   AdminDataRequestsPage,
   AdminSecurityAuditPage,
+  AdminSecurityAlertsPage,
   AdminBlogManagementPage,
   AdminBlogNewPage,
   AdminBlogEditPage,

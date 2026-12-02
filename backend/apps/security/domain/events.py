@@ -16,6 +16,14 @@ class EventKind(models.TextChoices):
     CF_ACCESS_DENIED = 'cf_access_denied', 'Cloudflare Access từ chối'
     THROTTLE_BLOCKED = 'throttle_blocked', 'Bị giới hạn tần suất'
     ADMIN_PERMISSION_DENIED = 'admin_permission_denied', 'Bị từ chối quyền quản trị'
+    IP_BLOCKED_REQUEST = 'ip_blocked_request', 'Yêu cầu từ IP bị chặn'
+    MFA_FAILED = 'mfa_failed', 'Sai mã xác thực hai bước'
+    MFA_ENROLLED = 'mfa_enrolled', 'Bật xác thực hai bước'
+    MFA_RESET = 'mfa_reset', 'Đặt lại xác thực hai bước'
+    SESSIONS_REVOKED = 'sessions_revoked', 'Thu hồi phiên hàng loạt'
+    NEW_DEVICE_LOGIN = 'new_device_login', 'Đăng nhập từ thiết bị mới'
+    PII_ACCESS = 'pii_access', 'Truy cập dữ liệu cá nhân'
+    UPLOAD_MALWARE = 'upload_malware', 'Tệp tải lên chứa mã độc'
 
 
 class Severity(models.TextChoices):
@@ -23,6 +31,7 @@ class Severity(models.TextChoices):
     LOW = 'low', 'Thấp'
     MEDIUM = 'medium', 'Trung bình'
     HIGH = 'high', 'Cao'
+    CRITICAL = 'critical', 'Nghiêm trọng'
 
 
 DEFAULT_SEVERITY = {
@@ -38,4 +47,12 @@ DEFAULT_SEVERITY = {
     EventKind.CF_ACCESS_DENIED: Severity.MEDIUM,
     EventKind.THROTTLE_BLOCKED: Severity.LOW,
     EventKind.ADMIN_PERMISSION_DENIED: Severity.MEDIUM,
+    EventKind.IP_BLOCKED_REQUEST: Severity.LOW,
+    EventKind.MFA_FAILED: Severity.MEDIUM,
+    EventKind.MFA_ENROLLED: Severity.INFO,
+    EventKind.MFA_RESET: Severity.MEDIUM,
+    EventKind.SESSIONS_REVOKED: Severity.MEDIUM,
+    EventKind.NEW_DEVICE_LOGIN: Severity.LOW,
+    EventKind.PII_ACCESS: Severity.INFO,
+    EventKind.UPLOAD_MALWARE: Severity.CRITICAL,
 }

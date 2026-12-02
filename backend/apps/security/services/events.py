@@ -13,7 +13,11 @@ from ..models import SecurityEvent
 
 # Throttle có thể chặn hàng trăm request/phút của cùng một nguồn: chỉ ghi lần
 # đầu trong mỗi cửa sổ, đủ để thấy ai bị chặn mà không tự làm phình bảng.
-_DEDUPE_SECONDS = {EventKind.THROTTLE_BLOCKED: 60, EventKind.ADMIN_PERMISSION_DENIED: 10}
+_DEDUPE_SECONDS = {
+    EventKind.THROTTLE_BLOCKED: 60,
+    EventKind.ADMIN_PERMISSION_DENIED: 3,
+    EventKind.IP_BLOCKED_REQUEST: 60,
+}
 
 
 def _is_duplicate(kind, ip, user, metadata):

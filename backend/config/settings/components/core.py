@@ -73,6 +73,8 @@ MIDDLEWARE = [
     'common.http.request_context.RequestContextMiddleware',
     'common.http.security.ApiSecurityHeadersMiddleware',
     'corsheaders.middleware.CorsMiddleware',
+    # Sau CORS để trình duyệt đọc được lý do 403; trước xác thực để IP bị chặn không tốn công (ADR-0037).
+    'apps.security.api.middleware.IPRuleMiddleware',
     'common.http.security.AuthCookieOriginMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     # Chọn ngôn ngữ theo Accept-Language do frontend gửi (vi/en, ADR-0023).

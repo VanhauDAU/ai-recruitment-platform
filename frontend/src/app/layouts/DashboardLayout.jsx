@@ -150,6 +150,7 @@ export default function DashboardLayout() {
   const navigationWithBadges = useMemo(() => attachBadgeCounts(navigation, {
     ...queueBadgeCounts(queueSummary.data),
     admin_invitations: { count: usersSummary.data?.queues?.pending_admin_invitations, overdue: 0 },
+    security_alerts: queueSummary.data?.security_alerts,
   }), [navigation, queueSummary.data, usersSummary.data])
   const palette = useAdminCommandPalette({ enabled: user?.role === 'admin' })
   const openSearch = () => {

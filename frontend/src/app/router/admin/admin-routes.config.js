@@ -105,6 +105,14 @@ export const ADMIN_ROUTES = [
     showInNav: true,
   },
   {
+    id: 'securityAlerts',
+    segment: '/bao-mat/canh-bao',
+    lazyKey: 'AdminSecurityAlertsPage',
+    title: 'Cảnh báo mối đe dọa',
+    requireSuperuser: true,
+    showInNav: true,
+  },
+  {
     id: 'blog',
     segment: '/blog',
     lazyKey: 'AdminBlogManagementPage',

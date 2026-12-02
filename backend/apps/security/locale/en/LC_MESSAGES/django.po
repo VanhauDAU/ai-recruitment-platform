@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: procv\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Địa chỉ IP của bạn đang bị chặn truy cập."
+msgstr "Your IP address is currently blocked."
+
+msgid "Cảnh báo không ở trạng thái cho phép thao tác này."
+msgstr "The alert is not in a state that allows this action."
+
+msgid "Cảnh báo này đã được nâng thành sự cố."
+msgstr "This alert has already been escalated to an incident."
+
+msgid "Dải IP quá rộng (tối đa /16 với IPv4)."
+msgstr "The IP range is too wide (at most /16 for IPv4)."
+
+msgid "Dải này chứa IP bạn đang dùng; bạn sẽ tự khóa mình."
+msgstr "This range contains your current IP; you would lock yourself out."
+
+msgid "Thêm dải chứa IP bạn đang dùng trước, nếu không bạn sẽ tự khóa mình."
+msgstr "Add a range containing your current IP first, or you will lock yourself out."
+
+msgid "Địa chỉ IP hoặc dải CIDR không hợp lệ."
+msgstr "Invalid IP address or CIDR range."
+
+msgid "Xóa quy tắc này sẽ chặn IP bạn đang dùng khỏi cổng quản trị."
+msgstr "Removing this rule would block your current IP from the admin portal."

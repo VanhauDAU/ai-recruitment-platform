@@ -7058,6 +7058,130 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminDataRequestSummary'
           description: ''
+  /api/admin/security/alerts/:
+    get:
+      operationId: admin_security_alerts_list
+      summary: Cảnh báo bảo mật
+      parameters:
+      - in: query
+        name: ip
+        schema:
+          type: string
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          maxLength: 40
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: rule
+        schema:
+          type: string
+          maxLength: 40
+      - in: query
+        name: severity
+        schema:
+          type: string
+          maxLength: 60
+      - in: query
+        name: status
+        schema:
+          type: string
+          maxLength: 40
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSecurityAlertList'
+          description: ''
+  /api/admin/security/alerts/{id}/:
+    get:
+      operationId: admin_security_alerts_retrieve
+      summary: Chi tiết cảnh báo bảo mật
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this security alert.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityAlert'
+          description: ''
+  /api/admin/security/alerts/{id}/actions/:
+    post:
+      operationId: admin_security_alerts_actions_create
+      summary: 'Xử lý cảnh báo: tiếp nhận, đã xử lý, báo nhầm, mở lại, nâng thành
+        sự cố'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this security alert.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityAlertActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SecurityAlertActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SecurityAlertActionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityAlert'
+          description: ''
+  /api/admin/security/alerts/summary/:
+    get:
+      operationId: admin_security_alerts_summary_retrieve
+      summary: Số cảnh báo theo trạng thái
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityAlertSummary'
+          description: ''
   /api/admin/security/events/:
     get:
       operationId: admin_security_events_list
@@ -7139,6 +7263,67 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedSecurityEventList'
           description: ''
+  /api/admin/security/ip-rules/:
+    get:
+      operationId: admin_security_ip_rules_list
+      summary: Quy tắc IP còn hiệu lực
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IPRule'
+          description: ''
+    post:
+      operationId: admin_security_ip_rules_create
+      summary: Chặn IP/dải IP hoặc thêm dải được vào quản trị
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IPRuleCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IPRuleCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IPRuleCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IPRule'
+          description: ''
+  /api/admin/security/ip-rules/{id}/:
+    delete:
+      operationId: admin_security_ip_rules_destroy
+      summary: Gỡ quy tắc IP
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this ip rule.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/admin/site/announcements/:
     get:
       operationId: admin_site_announcements_list
@@ -19068,6 +19253,16 @@ components:
       - public_id
       - source
       - target_type
+    AdminBadgeCount:
+      type: object
+      properties:
+        count:
+          type: integer
+        overdue:
+          type: integer
+      required:
+      - count
+      - overdue
     AdminBanner:
       type: object
       description: 'Bản quản trị: thêm đường dẫn ảnh gốc, lịch chạy và trạng thái
@@ -22776,6 +22971,8 @@ components:
             $ref: '#/components/schemas/AdminDashboardQueue'
         knowledge_review_overdue:
           type: integer
+        security_alerts:
+          $ref: '#/components/schemas/AdminBadgeCount'
       required:
       - generated_at
       - knowledge_review_overdue
@@ -32705,6 +32902,79 @@ components:
       required:
       - parent_id
       - parent_name
+    IPRule:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        cidr:
+          type: string
+          maxLength: 64
+        action:
+          $ref: '#/components/schemas/SecurityIPRuleActionEnum'
+        reason:
+          type: string
+          maxLength: 500
+        source:
+          allOf:
+          - $ref: '#/components/schemas/IPRuleSourceEnum'
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_by_email:
+          type: string
+          readOnly: true
+          default: ''
+        alert:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cidr
+      - created_at
+      - created_by_email
+      - id
+      - reason
+      - source
+    IPRuleCreateRequest:
+      type: object
+      properties:
+        cidr:
+          type: string
+          minLength: 1
+          maxLength: 64
+        action:
+          allOf:
+          - $ref: '#/components/schemas/SecurityIPRuleActionEnum'
+          default: block
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        alert:
+          type: integer
+          nullable: true
+      required:
+      - cidr
+      - reason
+    IPRuleSourceEnum:
+      enum:
+      - manual
+      - auto
+      type: string
+      description: |-
+        * `manual` - Thủ công
+        * `auto` - Tự động
     ImportanceEnum:
       enum:
       - required
@@ -36619,6 +36889,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RecruitmentCampaign'
+    PaginatedSecurityAlertList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SecurityAlert'
     PaginatedSecurityEventList:
       type: object
       required:
@@ -40431,6 +40724,30 @@ components:
         * `candidate` - candidate
         * `employer` - employer
         * `admin` - admin
+    RuleEnum:
+      enum:
+      - brute_force_account
+      - credential_stuffing
+      - password_spraying
+      - refresh_token_reuse
+      - admin_new_location
+      - admin_probing
+      - throttle_abuse
+      - mfa_brute_force
+      - pii_mass_access
+      - upload_malware
+      type: string
+      description: |-
+        * `brute_force_account` - Dò mật khẩu một tài khoản
+        * `credential_stuffing` - Một IP thử nhiều tài khoản
+        * `password_spraying` - Dò mật khẩu diện rộng
+        * `refresh_token_reuse` - Phát lại refresh token
+        * `admin_new_location` - Quản trị viên đăng nhập từ nơi lạ
+        * `admin_probing` - Dò quyền API quản trị
+        * `throttle_abuse` - Liên tục vượt giới hạn tần suất
+        * `mfa_brute_force` - Dò mã xác thực hai bước
+        * `pii_mass_access` - Truy cập dữ liệu cá nhân hàng loạt
+        * `upload_malware` - Tệp tải lên chứa mã độc
     SalaryBucketEnum:
       enum:
       - u10
@@ -40881,6 +41198,142 @@ components:
         * `social_links` - social_links
         * `share` - share
         * `similar_companies` - similar_companies
+    SecurityAlert:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rule:
+          $ref: '#/components/schemas/RuleEnum'
+        severity:
+          $ref: '#/components/schemas/SecurityAlertSeverityEnum'
+        status:
+          $ref: '#/components/schemas/SecurityAlertStatusEnum'
+        user_public_id:
+          type: string
+          readOnly: true
+          default: ''
+        user_email:
+          type: string
+          readOnly: true
+          default: ''
+        ip:
+          type: string
+          nullable: true
+        evidence: {}
+        occurrences:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        first_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+        handled_by_email:
+          type: string
+          readOnly: true
+          default: ''
+        handled_at:
+          type: string
+          format: date-time
+          nullable: true
+        note:
+          type: string
+          maxLength: 1000
+        incident_deadline:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - first_seen_at
+      - handled_by_email
+      - id
+      - last_seen_at
+      - rule
+      - severity
+      - user_email
+      - user_public_id
+    SecurityAlertActionEnum:
+      enum:
+      - acknowledge
+      - resolve
+      - false_positive
+      - reopen
+      - escalate
+      type: string
+      description: |-
+        * `acknowledge` - acknowledge
+        * `resolve` - resolve
+        * `false_positive` - false_positive
+        * `reopen` - reopen
+        * `escalate` - escalate
+    SecurityAlertActionRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/SecurityAlertActionEnum'
+        note:
+          type: string
+          maxLength: 1000
+      required:
+      - action
+    SecurityAlertSeverityEnum:
+      enum:
+      - low
+      - medium
+      - high
+      - critical
+      type: string
+      description: |-
+        * `low` - Thấp
+        * `medium` - Trung bình
+        * `high` - Cao
+        * `critical` - Nghiêm trọng
+    SecurityAlertStatusEnum:
+      enum:
+      - open
+      - acknowledged
+      - resolved
+      - false_positive
+      type: string
+      description: |-
+        * `open` - Mới
+        * `acknowledged` - Đang xử lý
+        * `resolved` - Đã xử lý
+        * `false_positive` - Báo nhầm
+    SecurityAlertSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+        active:
+          type: integer
+        open:
+          type: integer
+        acknowledged:
+          type: integer
+        resolved:
+          type: integer
+        false_positive:
+          type: integer
+        urgent:
+          type: integer
+        incident:
+          type: integer
+      required:
+      - acknowledged
+      - active
+      - false_positive
+      - incident
+      - open
+      - resolved
+      - total
+      - urgent
     SecurityEvent:
       type: object
       properties:
@@ -40890,7 +41343,7 @@ components:
         kind:
           $ref: '#/components/schemas/SecurityEventKindEnum'
         severity:
-          $ref: '#/components/schemas/SeverityEnum'
+          $ref: '#/components/schemas/SecurityEventSeverityEnum'
         portal:
           type: string
           maxLength: 20
@@ -40940,6 +41393,14 @@ components:
       - cf_access_denied
       - throttle_blocked
       - admin_permission_denied
+      - ip_blocked_request
+      - mfa_failed
+      - mfa_enrolled
+      - mfa_reset
+      - sessions_revoked
+      - new_device_login
+      - pii_access
+      - upload_malware
       type: string
       description: |-
         * `login_success` - Đăng nhập thành công
@@ -40954,6 +41415,36 @@ components:
         * `cf_access_denied` - Cloudflare Access từ chối
         * `throttle_blocked` - Bị giới hạn tần suất
         * `admin_permission_denied` - Bị từ chối quyền quản trị
+        * `ip_blocked_request` - Yêu cầu từ IP bị chặn
+        * `mfa_failed` - Sai mã xác thực hai bước
+        * `mfa_enrolled` - Bật xác thực hai bước
+        * `mfa_reset` - Đặt lại xác thực hai bước
+        * `sessions_revoked` - Thu hồi phiên hàng loạt
+        * `new_device_login` - Đăng nhập từ thiết bị mới
+        * `pii_access` - Truy cập dữ liệu cá nhân
+        * `upload_malware` - Tệp tải lên chứa mã độc
+    SecurityEventSeverityEnum:
+      enum:
+      - info
+      - low
+      - medium
+      - high
+      - critical
+      type: string
+      description: |-
+        * `info` - Thông tin
+        * `low` - Thấp
+        * `medium` - Trung bình
+        * `high` - Cao
+        * `critical` - Nghiêm trọng
+    SecurityIPRuleActionEnum:
+      enum:
+      - block
+      - allow_admin
+      type: string
+      description: |-
+        * `block` - Chặn
+        * `allow_admin` - Cho phép vào quản trị
     SelectAccountRequest:
       type: object
       properties:
@@ -41105,18 +41596,6 @@ components:
       - preferred_language
       - public_id
       - role
-    SeverityEnum:
-      enum:
-      - info
-      - low
-      - medium
-      - high
-      type: string
-      description: |-
-        * `info` - Thông tin
-        * `low` - Thấp
-        * `medium` - Trung bình
-        * `high` - Cao
     SharedCvSummary:
       type: object
       properties:

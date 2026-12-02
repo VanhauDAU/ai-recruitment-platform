@@ -8,7 +8,7 @@ import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 
 /** Identity, account settings and sign-out on one row at the bottom of the admin sidebar. */
 export default function AdminSidebarFooter({ user, logout, collapsed = false, onNavigate }) {
-  const name = user?.full_name || user?.email || 'Quản trị viên'
+  const name = user?.full_name || user?.email || m.admin_default_name()
   const logoutButton = (
     <ConfirmAction
       title="Đăng xuất"

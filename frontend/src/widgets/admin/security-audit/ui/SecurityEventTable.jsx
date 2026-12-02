@@ -13,7 +13,7 @@ import { m } from '@/shared/config/i18n'
 import { Badge, Button, EmptyState, Pagination, QueryState } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { NetworkCell } from './audit-cells'
-import { formatDateTime } from './audit-format'
+import { formatDateTime } from '@/shared/lib/date-time'
 
 const PAGE_SIZE = 20
 
