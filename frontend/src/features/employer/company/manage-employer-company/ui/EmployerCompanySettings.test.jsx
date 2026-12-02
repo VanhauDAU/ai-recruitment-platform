@@ -41,9 +41,10 @@ vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
   ...api,
 }))
 vi.mock('@/shared/ui/rich-text/RichTextEditor', () => ({
-  default: ({ disabled, id, maxLength, onChange, placeholder, value = '' }) => (
+  default: ({ disabled, error, id, maxLength, onChange, placeholder, value = '' }) => (
     <textarea
       id={id}
+      aria-invalid={error || undefined}
       disabled={disabled}
       maxLength={maxLength}
       placeholder={placeholder}
@@ -53,7 +54,7 @@ vi.mock('@/shared/ui/rich-text/RichTextEditor', () => ({
   ),
 }))
 
-const hasFieldError = (control) => control.closest('.ant-form-item').classList.contains('ant-form-item-has-error')
+const hasFieldError = (control) => control.getAttribute('aria-invalid') === 'true'
 
 describe('EmployerCompanySettings', () => {
   beforeEach(() => {
@@ -92,8 +93,8 @@ describe('EmployerCompanySettings', () => {
       </QueryClientProvider>,
     )
 
-    expect(await screen.findByRole('tab', { name: /Tìm kiếm thông tin công ty/ })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tab', { name: /Tạo công ty mới/ })).toBeInTheDocument()
+    expect(await screen.findByRole('radio', { name: /Tìm kiếm thông tin công ty/ })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /Tạo công ty mới/ })).not.toBeChecked()
     expect(await screen.findByText('Công ty mới nhất')).toBeInTheDocument()
     expect(screen.getByTitle('Công nghệ thông tin · Phần mềm doanh nghiệp')).toBeInTheDocument()
     expect(api.getEmployerCompanyList).toHaveBeenCalledWith({ query: '', page: 1 })
@@ -156,7 +157,7 @@ describe('EmployerCompanySettings', () => {
       </QueryClientProvider>,
     )
 
-    fireEvent.click(await screen.findByRole('tab', { name: /Tạo công ty mới/ }))
+    fireEvent.click(await screen.findByRole('radio', { name: /Tạo công ty mới/ }))
     const taxCode = screen.getByRole('textbox', { name: /Mã số thuế/ })
     const description = screen.getByRole('textbox', { name: /Mô tả công ty/ })
     const submit = screen.getByRole('button', { name: 'Lưu và liên kết công ty' })
@@ -175,8 +176,6 @@ describe('EmployerCompanySettings', () => {
     fireEvent.change(description, { target: { value: 'a'.repeat(500) } })
     fireEvent.click(submit)
 
-    // antd giữ dòng lỗi cũ trong DOM suốt hiệu ứng ẩn (lâu hơn khi CI chậm), nên
-    // kiểm trạng thái hợp lệ của chính ô nhập thay vì chờ dòng chữ biến mất.
     await waitFor(() => {
       expect(hasFieldError(taxCode)).toBe(false)
       expect(hasFieldError(description)).toBe(false)
@@ -206,8 +205,8 @@ describe('EmployerCompanySettings', () => {
     expect(within(mineRequest).queryByText(/Ngày gửi gần nhất/)).not.toBeInTheDocument()
     expect(api.getEmployerCompanyUpdateRequests).toHaveBeenCalledWith({ scope: 'mine' })
     expect(api.getEmployerCompanyUpdateRequests).not.toHaveBeenCalledWith({ scope: 'company' })
-    expect(screen.queryByRole('tab', { name: /Tìm kiếm thông tin công ty/ })).not.toBeInTheDocument()
-    expect(screen.queryByRole('tab', { name: /Tạo công ty mới/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /Tìm kiếm thông tin công ty/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /Tạo công ty mới/ })).not.toBeInTheDocument()
   })
 
   it('keeps another member request and company history out of the employer page', async () => {
@@ -432,7 +431,7 @@ describe('EmployerCompanySettings', () => {
     })
 
     await waitFor(() => expect(submit).toBeDisabled())
-    expect(screen.getByRole('button', { name: 'Chọn logo' })).toBeDisabled()
+    expect(screen.getByLabelText(/Chọn logo/)).toBeDisabled()
     expect(screen.getByText('Không tải được dữ liệu yêu cầu chỉnh sửa')).toBeInTheDocument()
   })
 
@@ -484,7 +483,7 @@ describe('EmployerCompanySettings', () => {
     const updateRequest = screen.getByRole('region', { name: 'Yêu cầu của tôi' })
 
     expect(within(updateRequest).getByRole('button', { name: /Chỉnh sửa yêu cầu/ })).toBeEnabled()
-    expect(within(updateRequest).getByText('Đã gửi')).toBeInTheDocument()
+    expect(within(updateRequest).getByText('Đã gửi, chờ duyệt')).toBeInTheDocument()
     expect(within(updateRequest).getByText(/2026/)).toBeInTheDocument()
     expect(within(updateRequest).queryByText(/2035/)).not.toBeInTheDocument()
     expect(within(updateRequest).queryByText('Bị từ chối')).not.toBeInTheDocument()
@@ -662,9 +661,9 @@ describe('EmployerCompanySettings', () => {
     expect(await screen.findByText('Yêu cầu này cần bổ sung giấy tờ')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Chọn giấy tờ thay thế' }))
 
-    const dialog = screen.getByRole('dialog', { name: 'Xác nhận thay đổi thông tin pháp lý' })
+    const dialog = await screen.findByRole('dialog', { name: 'Xác nhận thay đổi thông tin pháp lý' })
     expect(within(dialog).getByText('Giấy tờ trước chưa đạt yêu cầu')).toBeInTheDocument()
-    expect(within(dialog).getByRole('button', { name: 'Chọn giấy đăng ký doanh nghiệp' })).toBeInTheDocument()
+    expect(within(dialog).getByLabelText(/Chọn giấy đăng ký doanh nghiệp/)).toBeInTheDocument()
     expect(within(dialog).getByText('Cần chọn tệp mới theo yêu cầu của quản trị viên.')).toBeInTheDocument()
   })
 
@@ -701,6 +700,49 @@ describe('EmployerCompanySettings', () => {
       .toBeDisabled()
     expect(within(requestRegion).queryByRole('button', { name: /Rút yêu cầu/ }))
       .not.toBeInTheDocument()
+  })
+
+  it('opens the edit form from ?update=true and asks for proof before a legal-name change', async () => {
+    api.getEmployerProfile.mockResolvedValue({
+      onboarding: { company_linked: true },
+      company_role: 'owner',
+      company: {
+        public_id: 'co_linked', business_type: 'enterprise', company_name: 'Công ty cũ', trade_name: 'Công ty cũ',
+        trade_name_same_as_registered: true, tax_code: '0101234567', has_no_logo: true, has_no_website: true,
+        website_url: '', email: 'hr@example.com', phone: '0912345678', address: 'Hà Nội', company_size: '25-99',
+        description: '<p>Giới thiệu</p>', employee_benefits: '', markets: [], target_customers: [],
+        industries_detail: [{ id: 1, name: 'IT - Phần mềm', is_primary: true }], images: [],
+      },
+    })
+    api.createEmployerCompanyUpdateRequest.mockResolvedValue({ public_id: 'cur_new' })
+    api.uploadEmployerCompanyDocument.mockResolvedValue({})
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter initialEntries={['/tuyendung/app/cai-dat/cong-ty?update=true']}><EmployerCompanySettings /></MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    fireEvent.change(await screen.findByRole('textbox', { name: /^Tên công ty/ }), { target: { value: 'Công ty mới' } })
+    const submit = screen.getByRole('button', { name: 'Gửi yêu cầu cập nhật' })
+    await waitFor(() => expect(submit).toBeEnabled())
+    fireEvent.click(submit)
+    const dialog = await screen.findByRole('dialog', { name: 'Xác nhận thay đổi thông tin pháp lý' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi yêu cầu duyệt' }))
+    expect(await within(dialog).findByText('Nhập lý do thay đổi.')).toBeInTheDocument()
+    expect(within(dialog).getByText('Chọn giấy đăng ký doanh nghiệp.')).toBeInTheDocument()
+
+    fireEvent.change(within(dialog).getByRole('textbox', { name: /Lý do thay đổi/ }), { target: { value: 'Đổi tên theo giấy phép mới' } })
+    const proof = new File(['pdf'], 'gpkd.pdf', { type: 'application/pdf' })
+    fireEvent.change(within(dialog).getByLabelText(/Chọn giấy đăng ký doanh nghiệp/), { target: { files: [proof] } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi yêu cầu duyệt' }))
+
+    await waitFor(() => expect(api.createEmployerCompanyUpdateRequest).toHaveBeenCalledWith({
+      changes: { company_name: 'Công ty mới', trade_name: 'Công ty mới' },
+      reason: 'Đổi tên theo giấy phép mới',
+      proof_type: 'business_registration',
+    }))
+    await waitFor(() => expect(api.uploadEmployerCompanyDocument).toHaveBeenCalledWith('business_registration', proof, expect.objectContaining({ updateRequest: 'cur_new' })))
   })
 
   it('auto-navigates to business license step after linking a company in verification flow', async () => {

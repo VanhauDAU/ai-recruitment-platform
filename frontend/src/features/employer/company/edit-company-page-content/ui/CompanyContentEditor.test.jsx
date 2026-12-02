@@ -21,7 +21,7 @@ const { pageApi, profileApi, toast } = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() },
 }))
 
-vi.mock('@/entities/company/employer-company-page', () => pageApi)
+vi.mock('@/entities/company/employer-company-page', async (importOriginal) => ({ ...(await importOriginal()), ...pageApi }))
 vi.mock('@/entities/account/employer-profile', () => profileApi)
 vi.mock('@/entities/job/job', () => ({
   jobKeys: { benefits: ['jobs', 'benefits'] },
@@ -117,7 +117,7 @@ describe('CompanyContentEditor', () => {
     expect(within(card('Giới thiệu')).getByText('Chờ duyệt')).toBeInTheDocument()
     expect(within(card('Văn hoá')).getByText('Chưa có')).toBeInTheDocument()
     expect(within(card('Mạng xã hội')).getByLabelText('Facebook')).toHaveValue('https://facebook.com/acme')
-    expect(screen.getByRole('region', { name: 'Yêu cầu cập nhật nội dung' })).toHaveTextContent('Cần bổ sung')
+    expect(screen.getByRole('region', { name: 'Yêu cầu cập nhật nội dung' })).toHaveTextContent('Cần chỉnh sửa')
   })
 
   it('saves only the keys of the edited card and adopts the returned workspace', async () => {

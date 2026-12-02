@@ -793,16 +793,19 @@ test('employer company settings: document revision request shows reason and repl
     })
   })
 
-  await page.goto('/tuyendung/app/cai-dat/cong-ty?update=true')
+  await page.goto('/tuyendung/app/cai-dat/cong-ty')
 
   await expect(page.getByText('Quản trị viên yêu cầu bổ sung giấy tờ')).toBeVisible()
   await expect(page.getByText('Ảnh bị mờ, vui lòng tải bản rõ đủ bốn góc.')).toBeVisible()
+  await expectNoHorizontalOverflow(page)
   await page.getByRole('button', { name: 'Bổ sung giấy tờ ngay' }).click()
+  // Chế độ sửa nằm trên URL (`?update=true`), cùng link "bước công ty" của luồng xác thực.
+  await expect(page).toHaveURL(/\?update=true/)
   await expect(page.getByText('Yêu cầu này cần bổ sung giấy tờ')).toBeVisible()
   await page.getByRole('button', { name: 'Chọn giấy tờ thay thế' }).click()
   const dialog = page.getByRole('dialog', { name: 'Xác nhận thay đổi thông tin pháp lý' })
   await expect(dialog.getByText('Giấy tờ trước chưa đạt yêu cầu')).toBeVisible()
-  await expect(dialog.getByRole('button', { name: 'Chọn giấy đăng ký doanh nghiệp' })).toBeVisible()
+  await expect(dialog.getByText('Chọn giấy đăng ký doanh nghiệp', { exact: true })).toBeVisible()
   await expectNoHorizontalOverflow(page)
 })
 
@@ -2314,8 +2317,8 @@ test('employer company settings: recent catalogue and full create form are respo
   await expect(page.getByText('25-99 nhân viên')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Chọn' })).toBeVisible()
   await expectNoHorizontalOverflow(page)
-  await page.getByRole('tab', { name: /Tạo công ty mới/ }).click()
-  await expect(page.getByRole('button', { name: 'Chọn logo' })).toBeVisible()
+  await page.getByRole('radio', { name: /Tạo công ty mới/ }).click()
+  await expect(page.getByText('Chọn logo', { exact: true })).toBeVisible()
   await expect(page.getByLabel('Mã số thuế')).toBeVisible()
   await expect(page.getByRole('link', { name: /Tra cứu.*thuế/i })).toHaveCount(0)
   await expect(page.getByText('Năm thành lập')).toHaveCount(0)
@@ -2323,7 +2326,7 @@ test('employer company settings: recent catalogue and full create form are respo
   await expect(page.getByRole('button', { name: /Lưu và liên kết công ty/ })).toBeVisible()
   await expectNoHorizontalOverflow(page)
 
-  await page.locator('label.ant-radio-button-wrapper').filter({ hasText: 'Hộ kinh doanh' }).click()
+  await page.getByRole('radio', { name: 'Hộ kinh doanh' }).click()
   await expect(page.getByLabel(/Mã số thuế người đại diện/)).toBeVisible()
   await expect(page.getByLabel(/Tên hộ kinh doanh/)).toBeVisible()
   await expectNoHorizontalOverflow(page)
@@ -2428,6 +2431,7 @@ test('employer company settings: pending values remain editable without creating
   await expect(page.getByRole('button', { name: 'Chỉnh sửa yêu cầu' })).toBeEnabled()
   await page.getByRole('button', { name: 'Chỉnh sửa yêu cầu' }).click()
 
+  await expect(page).toHaveURL(/\?update=true/)
   await expect(page.getByRole('button', { name: 'Quay lại thông tin công ty' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Gửi yêu cầu cập nhật' })).toBeDisabled()
   await expect(page.getByRole('textbox', { name: /^Website/ })).toHaveValue('https://fecredit.vn/abc')
@@ -2511,7 +2515,7 @@ test('employer company page: hiding a section updates the preview and saves the 
   const save = page.getByRole('button', { name: 'Lưu thay đổi' })
   await expect(save).toBeDisabled()
   // Từ 1200px bản xem trước đứng cạnh điều khiển; hẹp hơn thì mở trong drawer.
-  const sideBySide = page.viewportSize().width >= 1200
+  const sideBySide = page.viewportSize().width >= 1280
   const preview = sideBySide
     ? page.getByRole('complementary', { name: 'Xem trước trang công ty' })
     : page.getByRole('dialog', { name: 'Xem trước trang công ty' })
