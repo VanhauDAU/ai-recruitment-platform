@@ -528,7 +528,7 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await expectNoHorizontalOverflow(page)
 })
 
-test('employer dashboard: charts and action buttons stay visible and responsive', { tag: '@responsive' }, async ({ page }) => {
+test('employer dashboard: metrics, funnel and action buttons stay visible and responsive', { tag: '@responsive' }, async ({ page }) => {
   await mockPublicApi(page)
   await setEmployerSession(page, {
     email_verified: true,
@@ -558,9 +558,8 @@ test('employer dashboard: charts and action buttons stay visible and responsive'
   await page.goto('/tuyendung/app/tong-quan')
 
   await expect(page.getByRole('heading', { name: /Xin chào, Nguyễn An/ })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Xu hướng hồ sơ ứng tuyển' })).toBeVisible()
+  await expect(page.getByLabel('Số liệu tuyển dụng')).toContainText('Phỏng vấn sắp tới')
   await expect(page.getByRole('heading', { name: 'Phễu tuyển dụng' })).toBeVisible()
-  await expect(page.getByRole('img', { name: /Biểu đồ đường cong hồ sơ ứng tuyển 7 ngày/ })).toBeVisible()
   await expect(page.getByRole('list', { name: 'Phễu tuyển dụng' }).getByRole('listitem').first()).toContainText('Nhận hồ sơ: 0')
 
   const dashboardPrimaryAction = page.getByRole('link', { name: /Đăng tin mới/ }).first()

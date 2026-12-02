@@ -8,6 +8,19 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Changed — Cân lại bảng tin nhà tuyển dụng
+
+- Bố cục hai cột trên trang rộng: cột chính là tin gần đây và ứng viên mới nhất, cột phụ là phễu tuyển dụng,
+  lịch phỏng vấn sắp tới và Huy hiệu Sấm Chớp; mobile xếp một cột.
+- Mỗi tin gần đây có dải tiến độ hồ sơ 5 bước (nhận, phù hợp, phỏng vấn, trúng tuyển, không phù hợp), đếm cùng
+  cách với phễu; `recent_jobs[].pipeline` trong `/employer/dashboard/`.
+- Bốn ô số liệu đổi sang việc cần theo dõi: tin đang tuyển (kèm số tin hết hạn trong 7 ngày), hồ sơ mới, hồ sơ
+  7 ngày qua so với 7 ngày trước, phỏng vấn sắp tới (kèm số buổi hôm nay).
+- Khối "Lịch phỏng vấn sắp tới" (14 ngày, dùng API lịch sẵn có), bấm mở đúng buổi trên trang lịch; chỉ hiện khi
+  đã mở dữ liệu ứng viên.
+- Bỏ biểu đồ xu hướng 7 ngày (tổng tuần lên ô số liệu), thẻ công ty (mã NTD đã ở sidebar) và ô lượt xem;
+  API bỏ `application_activity`, `summary.job_views`, thông tin công ty trong `account`.
+
 #### Changed — Header và footer trang marketing NTD
 
 - Header: nav chữ xám đậm, trang đang mở có gạch chân màu thương hiệu (trước đây link bị style `a` của antd

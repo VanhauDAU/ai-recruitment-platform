@@ -23,11 +23,7 @@ class VerificationProgressSerializer(serializers.Serializer):
 
 class EmployerDashboardAccountSerializer(serializers.Serializer):
     public_id = serializers.CharField(help_text='Mã tài khoản NTD (8 chữ số).')
-    company_public_id = serializers.CharField(allow_null=True)
-    company_name = serializers.CharField(allow_blank=True)
     recruiter_verification_status = serializers.CharField()
-    company_size = serializers.CharField(allow_blank=True)
-    work_location_name = serializers.CharField(allow_blank=True)
     verification = VerificationProgressSerializer()
 
 
@@ -36,11 +32,15 @@ class EmployerDashboardSummarySerializer(serializers.Serializer):
     jobs_active = serializers.IntegerField()
     jobs_hidden = serializers.IntegerField()
     jobs_draft = serializers.IntegerField()
-    job_views = serializers.IntegerField()
+    jobs_expiring_soon = serializers.IntegerField(
+        help_text='Tin đang tuyển hết hạn nộp hoặc hết hiển thị trong 7 ngày tới.'
+    )
     applications_total = serializers.IntegerField()
     applications_new = serializers.IntegerField()
-    applications_shortlisted = serializers.IntegerField()
-    applications_interviewed = serializers.IntegerField()
+    applications_this_week = serializers.IntegerField(help_text='Hồ sơ nộp trong 7 ngày gần nhất.')
+    applications_last_week = serializers.IntegerField(help_text='Hồ sơ nộp trong 7 ngày trước đó.')
+    interviews_today = serializers.IntegerField()
+    interviews_upcoming = serializers.IntegerField()
 
 
 class EmployerDashboardFunnelSerializer(serializers.Serializer):
@@ -51,21 +51,15 @@ class EmployerDashboardFunnelSerializer(serializers.Serializer):
     rejected = serializers.IntegerField()
 
 
-class ApplicationActivitySerializer(serializers.Serializer):
-    date = serializers.DateField()
-    count = serializers.IntegerField()
-
-
 class RecentJobSerializer(serializers.Serializer):
     public_id = serializers.CharField()
     title = serializers.CharField()
     status = serializers.CharField()
     status_label = serializers.CharField()
     deadline = serializers.DateField(allow_null=True)
-    application_count = serializers.IntegerField()
     view_count = serializers.IntegerField()
-    published_at = serializers.DateTimeField(allow_null=True)
     created_at = serializers.DateTimeField()
+    pipeline = EmployerDashboardFunnelSerializer(help_text='Số hồ sơ đã tới từng bước của tin.')
 
 
 class RecentApplicationSerializer(serializers.Serializer):
@@ -107,7 +101,6 @@ class EmployerDashboardSerializer(serializers.Serializer):
     account = EmployerDashboardAccountSerializer()
     summary = EmployerDashboardSummarySerializer()
     funnel = EmployerDashboardFunnelSerializer()
-    application_activity = ApplicationActivitySerializer(many=True)
     flash_badge = FlashBadgeStateSerializer(allow_null=True)
     recent_jobs = RecentJobSerializer(many=True)
     recent_applications = RecentApplicationSerializer(many=True)
