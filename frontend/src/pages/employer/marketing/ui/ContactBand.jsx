@@ -1,5 +1,5 @@
-import { MailOutlined, PhoneOutlined } from '@ant-design/icons'
-import { settingText, useSiteSettings } from '@/entities/system/site-settings'
+import { MailIcon, PhoneIcon } from 'lucide-react'
+import { telHref, useSupportContacts } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
 
 function ContactCard({ icon, label, value, href }) {
@@ -21,15 +21,8 @@ function ContactCard({ icon, label, value, href }) {
 
 // Band liên hệ cuối trang: hotline 2 miền + email, dữ liệu từ site settings.
 export default function ContactBand() {
-  const { settings } = useSiteSettings()
-
-  const hotline = settingText(settings.hotline)
-  const hotlineNorth = settingText(settings.employer_hotline_north, hotline)
-  const hotlineSouth = settingText(settings.employer_hotline_south)
-  const email = settingText(settings.support_email)
+  const { hotlineNorth, hotlineSouth, email } = useSupportContacts()
   if (!hotlineNorth && !hotlineSouth && !email) return null
-
-  const telHref = (phone) => `tel:${phone.replace(/[^+\d]/g, '')}`
 
   return (
     <section className="bg-[var(--brand-primary-hover)]">
@@ -40,13 +33,13 @@ export default function ContactBand() {
         </div>
         <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {hotlineNorth && (
-            <ContactCard icon={<PhoneOutlined />} label={m.marketing_footer_hotline_north()} value={hotlineNorth} href={telHref(hotlineNorth)} />
+            <ContactCard icon={<PhoneIcon />} label={m.marketing_footer_hotline_north()} value={hotlineNorth} href={telHref(hotlineNorth)} />
           )}
           {hotlineSouth && (
-            <ContactCard icon={<PhoneOutlined />} label={m.marketing_footer_hotline_south()} value={hotlineSouth} href={telHref(hotlineSouth)} />
+            <ContactCard icon={<PhoneIcon />} label={m.marketing_footer_hotline_south()} value={hotlineSouth} href={telHref(hotlineSouth)} />
           )}
           {email && (
-            <ContactCard icon={<MailOutlined />} label={m.marketing_contact_band_support_email()} value={email} href={`mailto:${email}`} />
+            <ContactCard icon={<MailIcon />} label={m.marketing_contact_band_support_email()} value={email} href={`mailto:${email}`} />
           )}
         </div>
       </div>

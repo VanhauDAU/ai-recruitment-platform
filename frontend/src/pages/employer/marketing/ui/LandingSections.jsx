@@ -1,23 +1,14 @@
-import {
-  BarChartOutlined,
-  CheckCircleFilled,
-  DatabaseOutlined,
-  FundProjectionScreenOutlined,
-  NotificationOutlined,
-  RobotOutlined,
-  SafetyCertificateOutlined,
-  TeamOutlined,
-} from '@ant-design/icons'
+import { BotIcon, ChartColumnIcon, CircleCheckIcon, DatabaseIcon, KanbanIcon, MegaphoneIcon, ShieldCheckIcon, UsersIcon } from 'lucide-react'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { getLocale, m } from '@/shared/config/i18n'
 
 const FUNCTION_ITEMS = [
-  ['posting', NotificationOutlined, m.marketing_landing_functions_items_posting_title, m.marketing_landing_functions_items_posting_desc],
-  ['pipeline', FundProjectionScreenOutlined, m.marketing_landing_functions_items_pipeline_title, m.marketing_landing_functions_items_pipeline_desc],
-  ['matching', RobotOutlined, m.marketing_landing_functions_items_matching_title, m.marketing_landing_functions_items_matching_desc],
-  ['database', DatabaseOutlined, m.marketing_landing_functions_items_database_title, m.marketing_landing_functions_items_database_desc],
-  ['analytics', BarChartOutlined, m.marketing_landing_functions_items_analytics_title, m.marketing_landing_functions_items_analytics_desc],
-  ['branding', SafetyCertificateOutlined, m.marketing_landing_functions_items_branding_title, m.marketing_landing_functions_items_branding_desc],
+  ['posting', MegaphoneIcon, m.marketing_landing_functions_items_posting_title, m.marketing_landing_functions_items_posting_desc],
+  ['pipeline', KanbanIcon, m.marketing_landing_functions_items_pipeline_title, m.marketing_landing_functions_items_pipeline_desc],
+  ['matching', BotIcon, m.marketing_landing_functions_items_matching_title, m.marketing_landing_functions_items_matching_desc],
+  ['database', DatabaseIcon, m.marketing_landing_functions_items_database_title, m.marketing_landing_functions_items_database_desc],
+  ['analytics', ChartColumnIcon, m.marketing_landing_functions_items_analytics_title, m.marketing_landing_functions_items_analytics_desc],
+  ['branding', ShieldCheckIcon, m.marketing_landing_functions_items_branding_title, m.marketing_landing_functions_items_branding_desc],
 ]
 
 function Eyebrow({ children, light = false }) {
@@ -29,7 +20,7 @@ function CheckList({ items, light = false }) {
     <ul className="space-y-3">
       {items.map((item) => (
         <li key={item} className={`flex items-start gap-3 leading-7 ${light ? 'text-white/80' : 'text-slate-600'}`}>
-          <CheckCircleFilled className="mt-1.5 shrink-0 text-[var(--brand-primary)]" />
+          <CircleCheckIcon className="mt-1.5 shrink-0 text-[var(--brand-primary)]" />
           <span>{item}</span>
         </li>
       ))}
@@ -43,7 +34,7 @@ export function PlatformIntro() {
       <div className="relative min-h-80 overflow-hidden rounded-3xl bg-slate-950 p-7 text-white shadow-2xl shadow-[var(--brand-primary)]/15 sm:p-10">
         <div className="absolute -right-14 -top-14 h-48 w-48 rounded-full bg-[var(--brand-primary)]/20 blur-2xl" />
         <div className="relative">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand-primary)] text-2xl text-slate-950"><TeamOutlined /></div>
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand-primary)] text-2xl text-slate-950"><UsersIcon /></div>
           <p className="mt-8 text-sm font-bold text-white/50">Recruitment workspace</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {['Talent sourcing', 'CV screening', 'Hiring pipeline', 'Performance report'].map((label, index) => (
@@ -118,8 +109,8 @@ export function CoreFunctions() {
 
 export function ValuesSection() {
   const groups = [
-    ['business', BarChartOutlined, m.marketing_landing_values_business_title(), [m.marketing_landing_values_business_1(), m.marketing_landing_values_business_2(), m.marketing_landing_values_business_3()]],
-    ['recruiter', TeamOutlined, m.marketing_landing_values_recruiter_title(), [m.marketing_landing_values_recruiter_1(), m.marketing_landing_values_recruiter_2(), m.marketing_landing_values_recruiter_3()]],
+    ['business', ChartColumnIcon, m.marketing_landing_values_business_title(), [m.marketing_landing_values_business_1(), m.marketing_landing_values_business_2(), m.marketing_landing_values_business_3()]],
+    ['recruiter', UsersIcon, m.marketing_landing_values_recruiter_title(), [m.marketing_landing_values_recruiter_1(), m.marketing_landing_values_recruiter_2(), m.marketing_landing_values_recruiter_3()]],
   ]
   return (
     <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">

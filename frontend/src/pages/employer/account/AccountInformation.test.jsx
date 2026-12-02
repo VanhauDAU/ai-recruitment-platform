@@ -28,10 +28,10 @@ describe('EmployerAccountInformationPage', () => {
     const user = userEvent.setup()
     renderAt('/tuyendung/app/cai-dat/thong-tin-tai-khoan?tab=domain')
     expect(screen.getByRole('tab', { name: 'Tên miền công ty' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText('Thẻ tên miền')).toBeInTheDocument()
+    expect(await screen.findByText('Thẻ tên miền')).toBeInTheDocument()
 
     await user.click(screen.getByRole('tab', { name: 'Xác thực' }))
-    expect(screen.getByText('Thẻ cấp xác thực')).toBeInTheDocument()
+    expect(await screen.findByText('Thẻ cấp xác thực')).toBeInTheDocument()
     expect(screen.getByText('Thẻ dấu tick')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('?tab=verification')
 
@@ -39,9 +39,9 @@ describe('EmployerAccountInformationPage', () => {
     expect(screen.getByRole('status')).toHaveTextContent('')
   })
 
-  it('falls back to the account tab for an unknown tab', () => {
+  it('falls back to the account tab for an unknown tab', async () => {
     renderAt('/tuyendung/app/cai-dat/thong-tin-tai-khoan?tab=khac')
     expect(screen.getByRole('tab', { name: 'Tài khoản' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText('Thẻ thông tin')).toBeInTheDocument()
+    expect(await screen.findByText('Thẻ thông tin')).toBeInTheDocument()
   })
 })

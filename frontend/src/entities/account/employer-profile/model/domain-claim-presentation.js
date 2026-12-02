@@ -14,13 +14,16 @@ const STATUS_PRESENTATION = {
   legacy_inferred: { color: 'warning', label: m.employer_profile_domain_reverify() },
 }
 
+// `color` cho Tag antd (màn quản trị), `tone` cho Badge của design system.
+const TONE_BY_COLOR = { processing: 'info', warning: 'warning', success: 'success', error: 'danger', default: 'neutral' }
+
 export function domainClaimStatusPresentation(value) {
   const claim = typeof value === 'object' ? value : null
   const status = claim?.status || value
-  if (claim?.method === 'admin_manual' && status === 'pending') {
-    return { color: 'warning', label: m.employer_profile_domain_manual_review() }
-  }
-  return STATUS_PRESENTATION[status] || { color: 'default', label: status || m.employer_profile_domain_unverified() }
+  const presentation = claim?.method === 'admin_manual' && status === 'pending'
+    ? { color: 'warning', label: m.employer_profile_domain_manual_review() }
+    : STATUS_PRESENTATION[status] || { color: 'default', label: status || m.employer_profile_domain_unverified() }
+  return { ...presentation, tone: TONE_BY_COLOR[presentation.color] }
 }
 
 export function domainClaimAllows(claim, action) {

@@ -466,7 +466,7 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await expect(workspace).toHaveCSS('height', `${page.viewportSize().height}px`)
   await expect(page.getByTestId('workspace-topbar')).toBeVisible()
   await expectNoHorizontalOverflow(page)
-  await expect(page.getByRole('link', { name: 'Xác thực số điện thoại' }).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Xác thực số điện thoại' }).first()).toBeVisible()
   if (page.viewportSize().width < 1024) {
     await page.getByRole('button', { name: 'Mở menu quản trị' }).click()
   }
@@ -478,7 +478,7 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await expect(page.getByText('Xác thực địa chỉ email')).toHaveCount(0)
   await page.getByRole('button', { name: 'Cập nhật Xác thực số điện thoại' }).click()
   await expect(page.getByRole('dialog')).toContainText('Tài khoản của bạn chưa có mật khẩu do được đăng ký bằng Google')
-  await page.getByRole('button', { name: 'Cập nhật mật khẩu tại đây' }).click()
+  await page.getByRole('link', { name: 'Cập nhật mật khẩu tại đây' }).click()
   await expect(page).toHaveURL(/\/tuyendung\/app\/cai-dat\/mat-khau\?returnUrl=%2Ftuyendung%2Fapp%2Fxac-thuc-so-dien-thoai%3Ffrom%3Dverify$/)
   await expect(page).toHaveTitle('Thay đổi mật khẩu | ProCV cho Nhà tuyển dụng')
   await expectNoHorizontalOverflow(page)
@@ -543,7 +543,7 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await expectNoHorizontalOverflow(page)
 
   await page.goto('/tuyendung/app/cai-dat/chung')
-  await expect(page.getByText('Thông báo CV ứng tuyển', { exact: true })).toBeVisible()
+  await expect(page.getByText('Hồ sơ ứng tuyển mới', { exact: true })).toBeVisible()
   await expectNoHorizontalOverflow(page)
 
   await page.goto('/tuyendung/app/tong-quan')
@@ -893,7 +893,7 @@ test('employer workspace: submitted 5/5 verification shows pending-review label 
   await page.goto('/tuyendung/app/xac-thuc-tai-khoan')
 
   await expect(page.getByText('Hoàn thành 100%')).toHaveCount(0)
-  await expect(page.getByText('Đang chờ duyệt', { exact: true })).toBeVisible()
+  await expect(page.getByText('Đang chờ duyệt', { exact: true }).first()).toBeVisible()
   await expect(page.getByRole('heading', { level: 3 })).toHaveCount(5)
   await expectNoHorizontalOverflow(page)
 })

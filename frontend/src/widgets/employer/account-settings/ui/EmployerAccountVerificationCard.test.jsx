@@ -75,7 +75,7 @@ describe('EmployerAccountVerificationCard', () => {
 
     expect(screen.getByText('Cấp 1/3')).toBeInTheDocument()
     expect(screen.getByText('Hoàn thành')).toHaveTextContent('Hoàn thành 33%')
-    expect(businessDocumentStep.querySelector('.anticon-check-circle')).not.toBeInTheDocument()
+    expect(businessDocumentStep).not.toHaveAttribute('data-tone', 'success')
   })
 
   it('advances an approved recruiter case to level 3 independently of report history', () => {
@@ -158,6 +158,6 @@ describe('EmployerAccountVerificationCard', () => {
     const businessDocumentStep = screen.getByRole('link', {
       name: /Xác thực Giấy đăng ký doanh nghiệp/,
     })
-    expect(businessDocumentStep.querySelector('.anticon-check-circle')).not.toBeInTheDocument()
+    expect(businessDocumentStep).not.toHaveAttribute('data-tone', 'success')
   })
 })

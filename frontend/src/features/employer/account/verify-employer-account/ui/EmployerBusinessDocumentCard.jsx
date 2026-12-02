@@ -1,39 +1,26 @@
-import {
-  DownloadOutlined,
-  FileTextOutlined,
-  WarningFilled,
-} from '@ant-design/icons'
-import { Alert, Button, Tag } from 'antd'
+import { DownloadIcon, FileTextIcon, TriangleAlertIcon } from 'lucide-react'
 import { useState } from 'react'
-import EmployerDocumentUploadBox from './EmployerDocumentUploadBox'
 import { m } from '@/shared/config/i18n'
+import { Alert, Button, LinkButton } from '@/shared/ui/core'
+import { needsCorrection } from '../model/document-status'
+import DocumentStatusBadge from './DocumentStatusBadge'
+import EmployerDocumentUploadBox from './EmployerDocumentUploadBox'
 
+// Mẫu giấy ủy quyền và ảnh minh họa chưa có trong cấu hình hệ thống nên giữ ở đây.
 const AUTHORIZATION_TEMPLATE_URL = 'https://docs.google.com/document/d/1_cQDRuVuibU7XP1YPcsjpSYB8jokcqyR/edit?usp=sharing&ouid=111388583364027655585&rtpof=true&sd=true'
 const ACCEPTED_FILE_TYPES = '.jpeg,.jpg,.png,.pdf'
-const UPLOAD_HINT = m.employer_account_docs_upload_hint()
 const MAX_FILES_PER_DOCUMENT_TYPE = 10
-const DOCUMENT_STATUS = {
-  pending: { color: 'gold', label: m.employer_account_docs_status_pending() },
-  changes_requested: { color: 'orange', label: m.employer_account_docs_status_changes_requested() },
-  approved: { color: 'green', label: m.employer_account_docs_status_approved() },
-  rejected: { color: 'red', label: m.employer_account_docs_status_rejected() },
-}
 const SAMPLE_IMAGES = {
-  business: { src: '/images/employer/business-registration-sample.jpg', alt: m.employer_account_docs_sample_business_alt() },
-  authorization: { src: '/images/employer/authorization-sample.jpg', alt: m.employer_account_docs_sample_authorization_alt() },
-  identity: { src: '/images/employer/identity-sample.jpg', alt: m.employer_account_docs_sample_identity_alt() },
+  business: { src: '/images/employer/business-registration-sample.jpg', alt: m.employer_account_docs_sample_business_alt },
+  authorization: { src: '/images/employer/authorization-sample.jpg', alt: m.employer_account_docs_sample_authorization_alt },
+  identity: { src: '/images/employer/identity-sample.jpg', alt: m.employer_account_docs_sample_identity_alt },
 }
-
-function Illustration({ variant }) {
-  const image = SAMPLE_IMAGES[variant]
-
-  return <img src={image.src} alt={image.alt} className="h-[128px] max-w-[176px] rounded border border-slate-200 bg-white object-contain shadow-sm" loading="lazy" />
-}
+const documentKey = (document) => document.public_id || document.id
 
 function UploadNotice({ documentName }) {
   return (
-    <div className="mt-2 flex gap-2 rounded-lg bg-orange-50 px-3 py-2 text-xs leading-5 text-orange-600">
-      <WarningFilled className="mt-0.5 shrink-0" />
+    <div className="mt-2 flex gap-2 rounded-lg bg-warning-soft px-3 py-2 text-xs leading-5 text-warning">
+      <TriangleAlertIcon aria-hidden className="mt-0.5 shrink-0" />
       <ul className="list-disc space-y-0.5 pl-3">
         <li>{m.employer_account_docs_notice_complete()}</li>
         {documentName && <li>{m.employer_account_docs_notice_match_before()}{documentName}{m.employer_account_docs_notice_match_after()}</li>}
@@ -42,6 +29,68 @@ function UploadNotice({ documentName }) {
   )
 }
 
+// Một tệp đã nộp: mở xem, trạng thái, lý do bổ sung và (khi sửa) chọn tệp thay thế.
+function SubmittedDocument({ document, name, editing, disabled, replacement, onReplace, onViewDocument, viewingDocument, uploadState }) {
+  const [expanded, setExpanded] = useState(false)
+  const correction = needsCorrection(document.status)
+  const selected = Boolean(replacement?.length)
+  const replacing = correction || selected || expanded
+
+  return (
+    <div className="rounded-lg border border-line p-3">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={<FileTextIcon aria-hidden />}
+          aria-label={m.employer_account_docs_view_submitted_aria({ fileName: name })}
+          disabled={viewingDocument}
+          onClick={() => onViewDocument(document)}
+          className="max-w-full"
+        >
+          <span className="truncate">{viewingDocument ? m.employer_account_docs_opening_file() : name}</span>
+        </Button>
+        <DocumentStatusBadge status={document.status || 'pending'} />
+      </div>
+      {correction && (
+        <div className="mt-2">
+          <Alert tone={document.status === 'rejected' ? 'danger' : 'warning'} title={document.review_note || m.employer_account_docs_no_review_note()} />
+        </div>
+      )}
+      {editing && (
+        <div className="mt-3">
+          {!replacing ? (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-subtle px-3 py-2">
+              <span className="text-xs text-fg-subtle">{m.employer_account_docs_file_kept()}</span>
+              <Button size="sm" onClick={() => setExpanded(true)}>{m.employer_account_docs_replace_file()}</Button>
+            </div>
+          ) : (
+            <>
+              {!correction && !selected && (
+                <Button variant="link" size="sm" className="mb-1" onClick={() => setExpanded(false)}>{m.employer_account_docs_keep_file()}</Button>
+              )}
+              <EmployerDocumentUploadBox
+                accept={ACCEPTED_FILE_TYPES}
+                disabled={disabled}
+                files={replacement || []}
+                label={m.employer_account_docs_replacement_for({ fileName: name })}
+                onFilesChange={onReplace}
+                uploadHint={m.employer_account_docs_upload_hint()}
+                uploadState={uploadState}
+              />
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * Một loại giấy tờ (giấy phép, ủy quyền, định danh): đã nộp thì liệt kê tệp và trạng thái
+ * (sửa thì cho thay từng tệp, thêm ảnh định danh); chưa nộp thì ô chọn tệp. Bên phải là ảnh
+ * minh họa và mẫu tải về.
+ */
 export function EmployerBusinessDocumentCard({
   label,
   files,
@@ -50,8 +99,7 @@ export function EmployerBusinessDocumentCard({
   noticeDocument,
   showTemplate = false,
   disabled,
-  savedDocument,
-  savedDocuments,
+  savedDocuments = [],
   submittedFileLabel,
   onViewDocument,
   viewingDocument,
@@ -61,138 +109,44 @@ export function EmployerBusinessDocumentCard({
   allowNewFiles = false,
   uploadState,
 }) {
-  const [expandedReplacements, setExpandedReplacements] = useState({})
   const [addingFiles, setAddingFiles] = useState(false)
-  const submittedDocuments = savedDocuments?.length
-    ? savedDocuments
-    : savedDocument
-      ? [savedDocument]
-      : []
-  const supportsMultipleFiles = variant === 'identity'
+  const multiple = variant === 'identity'
+  const sample = SAMPLE_IMAGES[variant]
+  const uploadHint = multiple
+    ? m.employer_account_docs_upload_hint_max({ max: MAX_FILES_PER_DOCUMENT_TYPE })
+    : m.employer_account_docs_upload_hint()
 
   return (
-    <section className="min-w-0 rounded-lg border border-slate-200 p-4 sm:p-6">
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_220px]">
-        <div>
-          {submittedDocuments.length > 0 ? (
+    <section className="min-w-0 rounded-lg border border-line p-4 sm:p-5">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_200px]">
+        <div className="min-w-0">
+          {savedDocuments.length > 0 ? (
             <>
-              <h3 className="mb-2 text-sm font-semibold text-slate-800">{label} <span className="text-red-500">*</span></h3>
-              <div className="grid gap-1">
-                {submittedDocuments.map((document, index) => {
-                  const documentKey = document.public_id || document.id
-                  const displayedFileName = submittedFileLabel
-                    ? `${submittedFileLabel}${submittedDocuments.length > 1 ? ` ${index + 1}` : ''}`
-                    : document.file_name || `${label} ${index + 1}`
-                  const statusMeta = DOCUMENT_STATUS[document.status] || DOCUMENT_STATUS.pending
-                  const needsCorrection = ['rejected', 'changes_requested'].includes(document.status)
-                  const replacementSelected = Boolean(
-                    replacementFiles[documentKey]?.files?.length
-                    || replacementFiles[documentKey]?.length,
-                  )
-                  const replacementExpanded = Boolean(
-                    needsCorrection
-                    || replacementSelected
-                    || expandedReplacements[documentKey],
-                  )
-                  return (
-                    <div key={documentKey} className="rounded-lg border border-slate-200 p-3">
-                      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          aria-label={m.employer_account_docs_view_submitted_aria({ fileName: displayedFileName })}
-                          disabled={viewingDocument}
-                          onClick={() => onViewDocument(document)}
-                          className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-md border border-transparent px-2 py-1 text-sm font-medium text-slate-700 transition hover:border-[var(--brand-primary)]/40 hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-primary)] active:bg-[var(--brand-primary-soft)] disabled:cursor-wait disabled:opacity-60"
-                        >
-                          <FileTextOutlined className="shrink-0 text-[var(--brand-primary)]" />
-                          <span className="truncate">
-                            {viewingDocument ? m.employer_account_docs_opening_file() : displayedFileName}
-                          </span>
-                        </button>
-                        <Tag color={statusMeta.color} className="!m-0 !rounded-full !border-0">
-                          {statusMeta.label}
-                        </Tag>
-                      </div>
-                      {needsCorrection && (
-                        <Alert
-                          className="mt-2"
-                          type={document.status === 'rejected' ? 'error' : 'warning'}
-                          showIcon
-                          title={document.review_note || m.employer_account_docs_no_review_note()}
-                        />
-                      )}
-                      {editing && (
-                        <div className="mt-3">
-                          {!replacementExpanded ? (
-                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-slate-50 px-3 py-2">
-                              <span className="text-xs text-slate-500">{m.employer_account_docs_file_kept()}</span>
-                              <Button
-                                size="small"
-                                onClick={() => setExpandedReplacements((current) => ({
-                                  ...current,
-                                  [documentKey]: true,
-                                }))}
-                              >
-                                {m.employer_account_docs_replace_file()}
-                              </Button>
-                            </div>
-                          ) : (
-                            <>
-                              {!needsCorrection && !replacementSelected && (
-                                <Button
-                                  type="link"
-                                  size="small"
-                                  className="!mb-1 !px-0"
-                                  onClick={() => setExpandedReplacements((current) => ({
-                                    ...current,
-                                    [documentKey]: false,
-                                  }))}
-                                >
-                                  {m.employer_account_docs_keep_file()}
-                                </Button>
-                              )}
-                              <EmployerDocumentUploadBox
-                                accept={ACCEPTED_FILE_TYPES}
-                                disabled={disabled}
-                                files={
-                                  replacementFiles[documentKey]?.files
-                                  || replacementFiles[documentKey]
-                                  || []
-                                }
-                                label={m.employer_account_docs_replacement_for({ fileName: displayedFileName })}
-                                maxCount={1}
-                                onFilesChange={(nextFiles) => onReplacementFilesChange(
-                                  document,
-                                  nextFiles,
-                                )}
-                                uploadHint={UPLOAD_HINT}
-                                uploadState={uploadState}
-                              />
-                            </>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )
-                })}
+              <h3 className="mb-2 text-sm font-semibold text-fg">{label} <span className="text-danger">*</span></h3>
+              <div className="grid gap-2">
+                {savedDocuments.map((document, index) => (
+                  <SubmittedDocument
+                    key={documentKey(document)}
+                    document={document}
+                    name={`${submittedFileLabel}${savedDocuments.length > 1 ? ` ${index + 1}` : ''}`}
+                    editing={editing}
+                    disabled={disabled}
+                    replacement={replacementFiles[documentKey(document)]?.files}
+                    onReplace={(next) => onReplacementFilesChange(document, next)}
+                    onViewDocument={onViewDocument}
+                    viewingDocument={viewingDocument}
+                    uploadState={uploadState}
+                  />
+                ))}
               </div>
-              {editing && allowNewFiles && submittedDocuments.length < MAX_FILES_PER_DOCUMENT_TYPE && (
+              {editing && allowNewFiles && savedDocuments.length < MAX_FILES_PER_DOCUMENT_TYPE && (
                 <div className="mt-4">
-                  {!addingFiles && !(files || []).length ? (
-                    <Button onClick={() => setAddingFiles(true)}>
-                      {m.employer_account_docs_add_identity_images()}
-                    </Button>
+                  {!addingFiles && !files.length ? (
+                    <Button onClick={() => setAddingFiles(true)}>{m.employer_account_docs_add_identity_images()}</Button>
                   ) : (
                     <>
-                      {!(files || []).length && (
-                        <Button
-                          type="link"
-                          size="small"
-                          className="!mb-1 !px-0"
-                          onClick={() => setAddingFiles(false)}
-                        >
-                          {m.employer_account_docs_skip_add_file()}
-                        </Button>
+                      {!files.length && (
+                        <Button variant="link" size="sm" className="mb-1" onClick={() => setAddingFiles(false)}>{m.employer_account_docs_skip_add_file()}</Button>
                       )}
                       <EmployerDocumentUploadBox
                         accept={ACCEPTED_FILE_TYPES}
@@ -200,9 +154,9 @@ export function EmployerBusinessDocumentCard({
                         files={files}
                         onFilesChange={onFilesChange}
                         disabled={disabled}
-                        maxCount={MAX_FILES_PER_DOCUMENT_TYPE - submittedDocuments.length}
+                        maxCount={MAX_FILES_PER_DOCUMENT_TYPE - savedDocuments.length}
                         multiple
-                        uploadHint={m.employer_account_docs_upload_hint_max({ max: MAX_FILES_PER_DOCUMENT_TYPE })}
+                        uploadHint={uploadHint}
                         uploadState={uploadState}
                       />
                     </>
@@ -219,10 +173,8 @@ export function EmployerBusinessDocumentCard({
                 onFilesChange={onFilesChange}
                 disabled={disabled}
                 maxCount={MAX_FILES_PER_DOCUMENT_TYPE}
-                multiple={supportsMultipleFiles}
-                uploadHint={supportsMultipleFiles
-                  ? m.employer_account_docs_upload_hint_max({ max: MAX_FILES_PER_DOCUMENT_TYPE })
-                  : UPLOAD_HINT}
+                multiple={multiple}
+                uploadHint={uploadHint}
                 uploadState={uploadState}
               />
               <UploadNotice documentName={noticeDocument} />
@@ -230,9 +182,13 @@ export function EmployerBusinessDocumentCard({
           )}
         </div>
         <aside className="flex flex-col items-center gap-3 text-center">
-          <p className="text-sm font-medium text-slate-800">{m.employer_account_docs_sample()}</p>
-          <Illustration variant={variant} />
-          {showTemplate && <a href={AUTHORIZATION_TEMPLATE_URL} target="_blank" rel="noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-[var(--brand-primary)] px-4 py-2 text-center text-sm font-medium text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary-soft)] sm:w-auto"><DownloadOutlined />{m.employer_account_docs_download_authorization_template()}</a>}
+          <p className="text-sm font-medium text-fg">{m.employer_account_docs_sample()}</p>
+          <img src={sample.src} alt={sample.alt()} className="h-32 max-w-44 rounded border border-line bg-surface object-contain" loading="lazy" />
+          {showTemplate && (
+            <LinkButton href={AUTHORIZATION_TEMPLATE_URL} size="sm" icon={<DownloadIcon aria-hidden />}>
+              {m.employer_account_docs_download_authorization_template()}
+            </LinkButton>
+          )}
         </aside>
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { FileProtectOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
+import { FileCheckIcon, ShieldCheckIcon } from 'lucide-react'
 import { useLocation } from 'react-router'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
@@ -27,10 +27,10 @@ export default function EmployerLegal() {
   const isPrivacy = pathname.includes('chinh-sach-quyen-rieng')
   const title = isPrivacy ? m.marketing_meta_privacy() : m.marketing_meta_terms()
   const sections = isPrivacy ? privacySections : termsSections
-  const Icon = isPrivacy ? FileProtectOutlined : SafetyCertificateOutlined
+  const Icon = isPrivacy ? FileCheckIcon : ShieldCheckIcon
 
   return (
-    <main className="bg-slate-50 py-12 sm:py-16">
+    <div className="bg-slate-50 py-12 sm:py-16">
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <header className="rounded-3xl bg-[linear-gradient(135deg,var(--brand-surface-dark),var(--brand-primary-hover))] p-7 text-white shadow-xl shadow-[var(--brand-primary)]/10 sm:p-10">
           <Icon className="text-3xl text-[color-mix(in_srgb,var(--brand-primary)_40%,#fff)]" />
@@ -50,6 +50,6 @@ export default function EmployerLegal() {
           </div>
         </article>
       </div>
-    </main>
+    </div>
   )
 }

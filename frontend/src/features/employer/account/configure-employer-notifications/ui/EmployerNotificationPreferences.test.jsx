@@ -39,8 +39,9 @@ describe('EmployerNotificationPreferences', () => {
 
     expect(await screen.findByText('Quyết định xác thực quan trọng')).toBeInTheDocument()
     const switches = screen.getAllByRole('switch')
-    expect(switches[0]).toBeDisabled()
-    await user.click(switches[1])
+    expect(switches).toHaveLength(3)
+    expect(screen.getByText('Đang hoạt động')).toBeInTheDocument()
+    await user.click(screen.getByRole('switch', { name: 'Cập nhật từng giấy tờ xác thực' }))
     await waitFor(() => expect(api.updateEmployerNotificationPreferences.mock.calls[0]?.[0]).toEqual({
       intermediate_verification_email: false,
     }))
@@ -56,7 +57,7 @@ describe('EmployerNotificationPreferences', () => {
     )
 
     expect(await screen.findByText('Hồ sơ ứng tuyển mới')).toBeInTheDocument()
-    await user.click(screen.getAllByRole('switch')[2])
+    await user.click(screen.getByRole('switch', { name: 'Hồ sơ ứng tuyển mới' }))
     await waitFor(() => expect(api.updateEmployerNotificationPreferences.mock.calls[0]?.[0]).toEqual({
       new_application_email: false,
     }))

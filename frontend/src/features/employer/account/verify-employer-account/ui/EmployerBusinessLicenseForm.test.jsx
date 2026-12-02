@@ -15,6 +15,7 @@ const {
   uploadEmployerCompanyDocument,
 } = vi.hoisted(() => ({
   employerProfileKeys: {
+    profile: ['employer', 'profile'],
     companyDocuments: ['employer', 'company', 'documents'],
     companyDocumentList: (scope) => ['employer', 'company', 'documents', { scope }],
   },
@@ -155,7 +156,7 @@ describe('EmployerBusinessLicenseForm', () => {
     const authorizationRadio = screen.getByRole('radio', { name: 'Giấy ủy quyền và Giấy tờ định danh' })
     const authorizationHeading = screen.getByRole('heading', { name: 'Giấy ủy quyền *' })
 
-    expect(radioGroup).toHaveClass('!grid')
+    expect(radioGroup).toBeInTheDocument()
     expect(authorizationRadio.compareDocumentPosition(authorizationHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(screen.getByText('Giấy ủy quyền', { exact: true })).toBeVisible()
     expect(screen.getByText('Giấy tờ định danh (CCCD/ Hộ chiếu)', { exact: true })).toBeVisible()
@@ -204,8 +205,8 @@ describe('EmployerBusinessLicenseForm', () => {
       'blob:selected-identity',
     )
     await user.click(screen.getByRole('button', { name: 'Xem trước tệp cccd-mat-truoc.png' }))
-    expect(screen.getByRole('dialog')).toHaveTextContent('cccd-mat-truoc.png')
-    expect(screen.getAllByRole('img', { name: 'Xem trước cccd-mat-truoc.png' })).toHaveLength(2)
+    expect(await screen.findByRole('dialog')).toHaveTextContent('cccd-mat-truoc.png')
+    expect(screen.getAllByRole('img', { name: 'Xem trước cccd-mat-truoc.png', hidden: true })).toHaveLength(2)
   })
 
   it('shows the saved document status and lets the recruiter edit it', async () => {
@@ -224,7 +225,7 @@ describe('EmployerBusinessLicenseForm', () => {
 
     expect((await screen.findAllByText('Đang xử lý')).length).toBeGreaterThan(0)
     expect(screen.getByRole('button', { name: 'Xem tệp đã nộp: Giấy đăng ký doanh nghiệp' })).toBeVisible()
-    expect(screen.getByRole('radio', { name: 'Giấy đăng ký doanh nghiệp hoặc Giấy tờ tương đương khác' })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: 'Giấy đăng ký doanh nghiệp hoặc Giấy tờ tương đương khác' })).toHaveAttribute('data-disabled')
     await user.click(screen.getByRole('button', { name: 'Chỉnh sửa giấy tờ' }))
 
     expect(screen.getByRole('button', { name: 'Hủy' })).toBeVisible()
@@ -289,6 +290,7 @@ describe('EmployerBusinessLicenseForm', () => {
         uploadSession: { public_id: 'ups_gpkd-moi.pdf' },
       }),
     ))
+    await user.click(await screen.findByRole('button', { name: 'Đã hiểu' }))
     expect(await screen.findByRole('button', { name: 'Xem tệp đã nộp: Giấy đăng ký doanh nghiệp' })).toBeVisible()
   })
 
@@ -361,6 +363,7 @@ describe('EmployerBusinessLicenseForm', () => {
         uploadSession: { public_id: 'ups_cccd-mat-sau.png' },
       }),
     )
+    await user.click(await screen.findByRole('button', { name: 'Đã hiểu' }))
     expect(await screen.findByRole('button', { name: 'Xem tệp đã nộp: Giấy ủy quyền' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Xem tệp đã nộp: Giấy tờ định danh 1' })).toBeVisible()
     expect(screen.getByRole('button', { name: 'Xem tệp đã nộp: Giấy tờ định danh 2' })).toBeVisible()

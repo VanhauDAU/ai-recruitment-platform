@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { App } from 'antd'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { message } from '@/shared/lib/toast'
@@ -31,7 +30,7 @@ function renderPanel(entry = '/tuyendung/app/cai-dat/tich-hop') {
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[entry]}>
-        <App><SocialConnectionsPanel /></App>
+        <SocialConnectionsPanel />
       </MemoryRouter>
     </QueryClientProvider>,
   )
