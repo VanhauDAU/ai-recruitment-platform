@@ -33,12 +33,14 @@ test('admin threat alerts: badge, list, detail from deep link and resolve', { ta
 
   await page.goto('/quan-tri/bao-mat/canh-bao?alert=5')
 
-  await expect(page.getByRole('heading', { level: 1, name: 'Cảnh báo mối đe dọa' })).toBeVisible()
   const sheet = page.getByRole('dialog')
   await expect(sheet.getByText('"distinct_accounts": 21')).toBeVisible()
   await sheet.getByRole('button', { name: 'Đã xử lý' }).click()
   await expect.poll(() => actions.length).toBe(1)
   expect(actions[0]).toMatchObject({ action: 'resolve' })
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+  await expect(page.locator('#admin-main').getByRole('heading', { level: 1, name: 'Cảnh báo mối đe dọa' })).toBeVisible()
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
   expect(overflow).toBe(false)
