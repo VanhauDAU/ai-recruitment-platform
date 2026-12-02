@@ -5,6 +5,7 @@ import {
   FileSearchOutlined,
   InboxOutlined,
   ReadOutlined,
+  SafetyOutlined,
   SearchOutlined,
   SettingOutlined,
   TeamOutlined,
@@ -27,6 +28,7 @@ const ICONS = {
   dashboard: <AppstoreOutlined />,
   jobs: <FileSearchOutlined />,
   queues: <InboxOutlined />,
+  security: <SafetyOutlined />,
   settings: <SettingOutlined />,
 }
 

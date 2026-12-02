@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createAdminAccess } from '@/entities/account/admin-access'
 import { QUEUE_CONFIG } from '@/entities/dashboard/admin-dashboard'
-import { ADMIN_NAVIGATION } from './admin-navigation.config'
+import { ADMIN_NAVIGATION, QUEUES_OUTSIDE_QUEUE_GROUP } from './admin-navigation.config'
 import {
   buildAdminNavigation,
   findActiveAdminNavigation,
@@ -17,7 +17,7 @@ function tree(isSuperuser = false) {
 
 const leaves = (nodes) => flattenAdminNavigation(nodes)
 const leafKeys = (nodes) => leaves(nodes).map((leaf) => leaf.key)
-const SUPERUSER_ONLY = ['all-accounts', 'admin-accounts', 'admin-invitations', 'settings']
+const SUPERUSER_ONLY = ['all-accounts', 'access-control', 'settings']
 const active = (pathname, search = '', nodes = tree(true)) => (
   findActiveAdminNavigation(nodes, pathname, search)?.key
 )
@@ -31,36 +31,40 @@ describe('admin navigation tree', () => {
     expect(new Set(hrefs).size).toBe(hrefs.length)
   })
 
-  it('keeps superuser-only areas, including the whole system section, from a regular admin', () => {
+  it('keeps superuser-only areas, including system settings, from a regular admin', () => {
     const regular = tree()
     SUPERUSER_ONLY.forEach((key) => expect(leafKeys(regular)).not.toContain(key))
-    expect(regular.find((node) => node.key === 'system')?.children.map((leaf) => leaf.key))
-      .toBeUndefined()
+    expect(regular.find((node) => node.key === 'settings')).toBeUndefined()
+    expect(regular.find((node) => node.key === 'security')?.children.map((leaf) => leaf.key))
+      .toEqual(['security-audit', 'privacy-requests'])
     SUPERUSER_ONLY.forEach((key) => expect(leafKeys(tree(true))).toContain(key))
   })
 
-  it('collects every review queue, in the dashboard order, under one group', () => {
+  it('collects review queues, in the dashboard order, under one group', () => {
     const queues = tree().find((node) => node.key === 'queues')
     const queueLeaves = queues.children.filter((leaf) => QUEUE_CONFIG[leaf.badgeKey])
 
     expect(queues).toMatchObject({ defaultOpen: true })
-    expect(queueLeaves.map((leaf) => leaf.badgeKey)).toEqual(Object.keys(QUEUE_CONFIG))
+    expect(queueLeaves.map((leaf) => leaf.badgeKey)).toEqual(
+      Object.keys(QUEUE_CONFIG).filter((key) => !QUEUES_OUTSIDE_QUEUE_GROUP.includes(key)),
+    )
     queueLeaves.forEach((leaf) => expect(leaf.href).toBe(QUEUE_CONFIG[leaf.badgeKey].to))
   })
 
-  it('keeps queues out of the other groups so badges are counted once', () => {
-    tree(true)
-      .filter((node) => node.key !== 'queues')
-      .flatMap((node) => node.children || [])
-      .forEach((leaf) => expect(QUEUE_CONFIG[leaf.badgeKey]).toBeUndefined())
+  it('gives every queue exactly one sidebar leaf so badges are counted once', () => {
+    const queueLeaves = leaves(tree(true)).filter((leaf) => QUEUE_CONFIG[leaf.badgeKey])
+    expect(queueLeaves.map((leaf) => leaf.badgeKey).sort()).toEqual(Object.keys(QUEUE_CONFIG).sort())
+    queueLeaves.forEach((leaf) => expect(leaf.href).toBe(QUEUE_CONFIG[leaf.badgeKey].to))
   })
 
-  it('keeps the sidebar to the dashboard plus six collapsible groups', () => {
-    const [dashboard, ...groups] = tree(true)
+  it('keeps the sidebar to the dashboard, six groups and the settings leaf', () => {
+    const [dashboard, ...rest] = tree(true)
+    const settings = rest.pop()
     expect(dashboard.key).toBe('dashboard')
-    expect(groups.map((node) => node.key))
-      .toEqual(['queues', 'jobs', 'businesses', 'users', 'content', 'system'])
-    groups.forEach((node) => expect(node.children.length).toBeGreaterThan(0))
+    expect(settings).toMatchObject({ key: 'settings', href: '/quan-tri/cau-hinh' })
+    expect(rest.map((node) => node.key))
+      .toEqual(['queues', 'jobs', 'businesses', 'users', 'content', 'security'])
+    rest.forEach((node) => expect(node.children.length).toBeGreaterThan(0))
   })
 
   it('lights the queue for a queue tab and the directory for the plain list', () => {

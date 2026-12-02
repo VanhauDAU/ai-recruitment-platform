@@ -7,7 +7,7 @@ from .account_resource_holds import confirm_release_account_resource_holds
 from .account_security_actions import confirm_revoke_account_sessions, queue_account_security_email
 from .account_status import confirm_account_status, ensure_account_status_change_allowed
 from .admin_account_common import ensure_account_write_allowed
-from .admin_audit import record_admin_action, record_admin_self_action
+from .admin_audit import record_admin_action, record_admin_self_action, verify_audit_chain
 from .admin_invitations import (
     accept_admin_invitation,
     create_admin_invitation,
@@ -59,6 +59,7 @@ __all__ = [
     'queue_account_security_email',
     'record_admin_action',
     'record_admin_self_action',
+    'verify_audit_chain',
     'create_impact_token',
     'decode_impact_token',
     'resend_admin_invitation',

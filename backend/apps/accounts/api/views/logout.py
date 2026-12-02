@@ -15,6 +15,8 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from common.security.signals import emit_security_event
+
 from ...services.refresh_cookies import (
     PORTAL_ROLE_BY_NAME,
     VALID_PORTALS,
@@ -48,6 +50,7 @@ class LogoutView(APIView):
         token = refresh_from_request(request, portal=portal)
         if token:
             revoke_refresh(token)
+            emit_security_event('logout', request=request, portal=PORTAL_ROLE_BY_NAME[portal])
         response = Response({'detail': _('Đã đăng xuất.')}, status=status.HTTP_200_OK)
         return clear_refresh_cookie(response, portal=portal)
 
@@ -67,6 +70,7 @@ class LogoutAllView(APIView):
     )
     def post(self, request):
         revoke_refresh_tokens(request.user)
+        emit_security_event('logout_all', request=request, user=request.user)
         response = Response(
             {'detail': _('Đã đăng xuất khỏi tất cả thiết bị.')}, status=status.HTTP_200_OK
         )

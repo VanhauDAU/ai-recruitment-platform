@@ -112,6 +112,9 @@ CANDIDATE_NOTIFICATION_RETENTION_DAYS = config(
 # một thời gian để admin tra cứu, sau đó beat xóa (apps.accounts.services.retention).
 AUTH_SESSION_RETENTION_DAYS = config('AUTH_SESSION_RETENTION_DAYS', default=90, cast=int)
 AUTH_EMAIL_JOB_RETENTION_DAYS = config('AUTH_EMAIL_JOB_RETENTION_DAYS', default=30, cast=int)
+# Sự kiện bảo mật (đăng nhập, throttle…) và nhật ký quản trị (ADR-0037).
+SECURITY_EVENT_RETENTION_DAYS = config('SECURITY_EVENT_RETENTION_DAYS', default=180, cast=int)
+ADMIN_AUDIT_RETENTION_DAYS = config('ADMIN_AUDIT_RETENTION_DAYS', default=730, cast=int)
 EMPLOYER_DOMAIN_DNS_TIMEOUT_SECONDS = config(
     'EMPLOYER_DOMAIN_DNS_TIMEOUT_SECONDS', default=3.0, cast=float
 )
@@ -285,6 +288,14 @@ CELERY_BEAT_SCHEDULE = {
     'purge-expired-employer-event-history': {
         'task': 'apps.employers.tasks.notifications.purge_expired_employer_event_history',
         **_daily(2, 20),
+    },
+    'purge-expired-security-events': {
+        'task': 'apps.security.tasks.maintenance.purge_expired_security_events',
+        **_daily(2, 45),
+    },
+    'purge-expired-admin-audit-logs': {
+        'task': 'apps.accounts.tasks.maintenance.purge_expired_admin_audit_logs',
+        **_daily(2, 50),
     },
     'reconcile-company-domain-claims': {
         'task': 'apps.employers.tasks.domain_claims.reconcile_company_domain_claims',

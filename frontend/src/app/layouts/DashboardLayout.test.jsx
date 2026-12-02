@@ -209,8 +209,8 @@ describe('DashboardLayout admin access', () => {
       .toHaveClass('admin-nav__leaf--idle')
 
     // Opening another group closes the queues, which then show their total.
-    await user.click(within(navigation).getByRole('button', { name: 'Hệ thống' }))
-    expect(within(navigation).getByRole('link', { name: /Lời mời quản trị/ }))
+    await user.click(within(navigation).getByRole('button', { name: 'Bảo mật & dữ liệu' }))
+    expect(within(navigation).getByRole('link', { name: /Kiểm soát truy cập/ }))
       .toHaveTextContent('5')
     const queues = within(navigation).getByRole('button', { name: 'Cần xử lý' })
     expect(queues).toHaveAttribute('aria-expanded', 'false')

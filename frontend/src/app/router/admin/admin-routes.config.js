@@ -98,6 +98,13 @@ export const ADMIN_ROUTES = [
     showInNav: true,
   },
   {
+    id: 'securityAudit',
+    segment: '/bao-mat/nhat-ky',
+    lazyKey: 'AdminSecurityAuditPage',
+    title: 'Nhật ký kiểm toán',
+    showInNav: true,
+  },
+  {
     id: 'blog',
     segment: '/blog',
     lazyKey: 'AdminBlogManagementPage',

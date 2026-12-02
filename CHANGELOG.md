@@ -8,6 +8,24 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Added — Trung tâm bảo mật GĐ1: sự kiện bảo mật, nhật ký kiểm toán chống sửa ([ADR-0037](docs/adr/adr-0037-security-center.md))
+
+- App `apps/security` với `SecurityEvent` (chỉ thêm): đăng nhập thành công/thất bại, đăng xuất, phát lại refresh
+  token, đổi/đặt lại mật khẩu, captcha không đạt, Cloudflare Access từ chối, bị throttle, bị từ chối quyền ở
+  `/api/admin/`. Đăng nhập sai lưu HMAC của email, không lưu email thô; có IP, quốc gia (`CF-IPCountry`), User-Agent,
+  `sid`. Nơi phát gọi `common.security.signals.emit_security_event`, lỗi ghi sự kiện không làm hỏng request.
+  API superuser `GET /api/admin/security/events/`. Hạn lưu `SECURITY_EVENT_RETENTION_DAYS` (180 ngày).
+- `AdminAccessAuditLog` ghi thêm IP, User-Agent, `sid` của request (middleware `RequestContextMiddleware`), nối chuỗi
+  băm SHA-256 (`prev_hash`/`row_hash`, chèn tuần tự bằng advisory lock) và không sửa/xóa được qua model. Lệnh
+  `manage.py verify_audit_chain` chỉ ra dòng bị sửa hoặc mất. Hạn lưu `ADMIN_AUDIT_RETENTION_DAYS` (730 ngày).
+- `GET /api/admin/audit-logs/` lọc thêm theo người thực hiện, đối tượng, IP, khoảng ngày, tìm kiếm, sắp xếp phía
+  server; `GET /api/admin/audit-logs/export/` xuất CSV (superuser, 10 lần/giờ, chống chèn công thức, chính lượt xuất
+  được ghi nhật ký). Hàm chống chèn công thức CSV tách ra `common/files/csv_cells.py`, dùng chung với xuất hồ sơ NTD.
+- Trang quản trị "Nhật ký kiểm toán" (`/quan-tri/bao-mat/nhat-ky`, design system mới): tab Thao tác quản trị (admin
+  thường xem của mình, superuser mặc định toàn hệ thống, xuất CSV) và Sự kiện bảo mật (superuser).
+- Sidebar admin: nhóm mới "Bảo mật & dữ liệu" (Nhật ký kiểm toán, Kiểm soát truy cập thay hai mục Quản trị
+  viên/Lời mời, Yêu cầu dữ liệu cá nhân chuyển từ "Cần xử lý"); "Cấu hình hệ thống" thành mục đơn, bỏ nhóm "Hệ thống".
+
 #### Changed — Form đổi mật khẩu gọn hơn
 
 - Form dùng chung ba cổng xếp hai ô một hàng (Email | Mật khẩu hiện tại, Mật khẩu mới | Nhập lại), điều kiện mật

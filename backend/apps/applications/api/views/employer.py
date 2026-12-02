@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 from apps.accounts.api.permissions import IsEmployer
 from apps.employers.services import ensure_recruiter_candidate_data_access
 from apps.matching.selectors import application_cv_profile, application_match_detail
+from common.files.csv_cells import safe_csv_cell
 
 from ...models import Application
 from ...selectors import (
@@ -44,12 +45,6 @@ from ..serializers.employer import (
     PreviousSubmissionSerializer,
 )
 from ..serializers.history import ApplicationStatusHistorySerializer
-
-
-def _csv_cell(value):
-    """Prevent spreadsheet formula execution when the exported CSV is opened."""
-    text = str(value or '')
-    return f"'{text}" if text.startswith(('=', '+', '-', '@')) else text
 
 
 @extend_schema(tags=['applications'], summary='Hồ sơ ứng tuyển vào các tin của NTD')
@@ -157,11 +152,11 @@ class EmployerApplicationExportView(APIView):
         for application in queryset.iterator(chunk_size=200):
             writer.writerow(
                 [
-                    _csv_cell(application.candidate.full_name or application.candidate.email),
-                    _csv_cell(application.candidate.email),
-                    _csv_cell(application.job.title),
-                    _csv_cell(application.submitted_cv_title),
-                    _csv_cell(application.get_status_display()),
+                    safe_csv_cell(application.candidate.full_name or application.candidate.email),
+                    safe_csv_cell(application.candidate.email),
+                    safe_csv_cell(application.job.title),
+                    safe_csv_cell(application.submitted_cv_title),
+                    safe_csv_cell(application.get_status_display()),
                     application.applied_at.isoformat(),
                 ]
             )

@@ -27,6 +27,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.utils import datetime_from_epoch
 
 from common.http.client_ip import client_ip as _client_ip
+from common.security.signals import emit_security_event
 
 from ..models import AuthSession, User
 from .admin_audit import record_admin_self_action
@@ -181,6 +182,16 @@ def start_session(user, refresh, request, *, auth_method='password', oauth_provi
                 expires_at=expires_at,
             )
     refresh[SID_CLAIM] = str(session.id)
+    emit_security_event(
+        'login_success',
+        request=request,
+        user=user,
+        metadata={
+            'session_id': str(session.id),
+            'auth_method': auth_method,
+            'oauth_provider': oauth_provider,
+        },
+    )
     return session
 
 
@@ -382,6 +393,15 @@ def revoke_reused_refresh(raw_refresh):
         if session is None:
             return False
         revoke_session(session)
+    emit_security_event(
+        'refresh_reuse',
+        user=session.user,
+        metadata={
+            'session_id': str(session.id),
+            'session_ip': session.ip_address,
+            'session_device': session.device_label,
+        },
+    )
     return True
 
 

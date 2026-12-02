@@ -8,9 +8,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from common.api.throttling import ClientIPScopedRateThrottle, with_account_write_cap
+from common.security.signals import emit_security_event
 
 from ...services import password_reset as pr
 from ...services import verify_request_captcha
+from ...services.refresh_cookies import PORTAL_ROLE_BY_NAME
 from ..serializers import PasswordResetConfirmSerializer, PasswordResetRequestSerializer
 
 # Trả về cho MỌI email (tồn tại hay không) để không biến endpoint này thành công
@@ -37,9 +39,13 @@ class PasswordResetRequestView(APIView):
         serializer = PasswordResetRequestSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
 
-        pr.request_password_reset(
-            serializer.validated_data['email'],
-            serializer.validated_data.get('portal') or 'main',
+        portal = serializer.validated_data.get('portal') or 'main'
+        pr.request_password_reset(serializer.validated_data['email'], portal)
+        emit_security_event(
+            'password_reset_requested',
+            request=request,
+            identifier=serializer.validated_data['email'],
+            portal=PORTAL_ROLE_BY_NAME[portal],
         )
         return Response({'detail': _RESET_SENT_DETAIL})
 
@@ -101,4 +107,5 @@ class PasswordResetConfirmView(APIView):
             serializer.validated_data['password'],
             serializer.validated_data.get('portal'),
         )
+        emit_security_event('password_reset_completed', request=request, user=user)
         return Response({'detail': _('Đặt lại mật khẩu thành công.'), 'role': user.role})

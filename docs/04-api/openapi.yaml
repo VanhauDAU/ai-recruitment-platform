@@ -982,16 +982,42 @@ paths:
     get:
       operationId: admin_audit_logs_list
       description: |-
-        Nhật ký hoạt động cho trang Cài đặt tài khoản.
+        Nhật ký thao tác quản trị.
 
         Mặc định chỉ trả log của chính người gọi nên mọi quản trị viên đều xem được.
-        ``?scope=all`` mở rộng ra toàn hệ thống và chỉ dành cho superuser.
+        ``?scope=all`` mở rộng ra toàn hệ thống và chỉ dành cho superuser. Xuất CSV
+        chỉ dành cho superuser và chính lượt xuất cũng được ghi nhật ký.
       summary: Nhật ký hoạt động quản trị
       parameters:
       - in: query
         name: action
         schema:
           type: string
+          maxLength: 400
+      - in: query
+        name: actor
+        schema:
+          type: string
+          maxLength: 64
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: ip
+        schema:
+          type: string
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          maxLength: 40
       - name: page
         required: false
         in: query
@@ -1005,16 +1031,28 @@ paths:
         schema:
           type: integer
       - in: query
-        name: scope
+        name: q
         schema:
           type: string
+          maxLength: 200
+      - in: query
+        name: scope
+        schema:
           enum:
           - all
-        description: 'all: toàn hệ thống'
+          - ''
+          type: string
+        description: '* `all` - all'
+      - in: query
+        name: target_public_id
+        schema:
+          type: string
+          maxLength: 64
       - in: query
         name: target_type
         schema:
           type: string
+          maxLength: 32
       tags:
       - admin
       security:
@@ -1025,6 +1063,81 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedAdminAuditLogList'
+          description: ''
+  /api/admin/audit-logs/export/:
+    get:
+      operationId: admin_audit_logs_export_retrieve
+      description: |-
+        Nhật ký thao tác quản trị.
+
+        Mặc định chỉ trả log của chính người gọi nên mọi quản trị viên đều xem được.
+        ``?scope=all`` mở rộng ra toàn hệ thống và chỉ dành cho superuser. Xuất CSV
+        chỉ dành cho superuser và chính lượt xuất cũng được ghi nhật ký.
+      summary: Xuất nhật ký hoạt động quản trị ra CSV (superuser)
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+          maxLength: 400
+      - in: query
+        name: actor
+        schema:
+          type: string
+          maxLength: 64
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: ip
+        schema:
+          type: string
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          maxLength: 40
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 200
+      - in: query
+        name: scope
+        schema:
+          enum:
+          - all
+          - ''
+          type: string
+        description: '* `all` - all'
+      - in: query
+        name: target_public_id
+        schema:
+          type: string
+          maxLength: 64
+      - in: query
+        name: target_type
+        schema:
+          type: string
+          maxLength: 32
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/admin/blog/categories/:
     get:
@@ -6944,6 +7057,87 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AdminDataRequestSummary'
+          description: ''
+  /api/admin/security/events/:
+    get:
+      operationId: admin_security_events_list
+      description: Đăng nhập, đăng xuất, throttle, từ chối quyền… — chỉ superuser.
+      summary: Sự kiện bảo mật toàn hệ thống
+      parameters:
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: identifier
+        schema:
+          type: string
+          maxLength: 254
+      - in: query
+        name: ip
+        schema:
+          type: string
+      - in: query
+        name: kind
+        schema:
+          type: string
+          maxLength: 400
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          maxLength: 40
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: portal
+        schema:
+          enum:
+          - candidate
+          - employer
+          - admin
+          - ''
+          type: string
+        description: |-
+          * `candidate` - candidate
+          * `employer` - employer
+          * `admin` - admin
+      - in: query
+        name: severity
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: user
+        schema:
+          type: string
+          maxLength: 64
+      tags:
+      - security
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSecurityEventList'
           description: ''
   /api/admin/site/announcements/:
     get:
@@ -18842,6 +19036,10 @@ components:
           type: string
           readOnly: true
           default: ''
+        actor_public_id:
+          type: string
+          readOnly: true
+          default: ''
         actor_identifier:
           type: string
           maxLength: 255
@@ -18852,6 +19050,12 @@ components:
           type: string
           maxLength: 64
         payload: {}
+        ip:
+          type: string
+          nullable: true
+        user_agent:
+          type: string
+          maxLength: 400
         created_at:
           type: string
           format: date-time
@@ -18859,6 +19063,7 @@ components:
       required:
       - action
       - actor_email
+      - actor_public_id
       - created_at
       - public_id
       - source
@@ -36414,6 +36619,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RecruitmentCampaign'
+    PaginatedSecurityEventList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SecurityEvent'
     PaginatedTalentPoolEntryList:
       type: object
       required:
@@ -40653,6 +40881,79 @@ components:
         * `social_links` - social_links
         * `share` - share
         * `similar_companies` - similar_companies
+    SecurityEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/SecurityEventKindEnum'
+        severity:
+          $ref: '#/components/schemas/SeverityEnum'
+        portal:
+          type: string
+          maxLength: 20
+        user_public_id:
+          type: string
+          readOnly: true
+          default: ''
+        user_email:
+          type: string
+          readOnly: true
+          default: ''
+        ip:
+          type: string
+          nullable: true
+        country:
+          type: string
+          maxLength: 2
+        user_agent:
+          type: string
+          maxLength: 400
+        session_id:
+          type: string
+          format: uuid
+          nullable: true
+        metadata: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+      - user_email
+      - user_public_id
+    SecurityEventKindEnum:
+      enum:
+      - login_success
+      - login_failed
+      - logout
+      - logout_all
+      - refresh_reuse
+      - password_changed
+      - password_reset_requested
+      - password_reset_completed
+      - captcha_failed
+      - cf_access_denied
+      - throttle_blocked
+      - admin_permission_denied
+      type: string
+      description: |-
+        * `login_success` - Đăng nhập thành công
+        * `login_failed` - Đăng nhập thất bại
+        * `logout` - Đăng xuất
+        * `logout_all` - Đăng xuất mọi thiết bị
+        * `refresh_reuse` - Phát lại refresh token
+        * `password_changed` - Đổi mật khẩu
+        * `password_reset_requested` - Yêu cầu đặt lại mật khẩu
+        * `password_reset_completed` - Đặt lại mật khẩu
+        * `captcha_failed` - Captcha không đạt
+        * `cf_access_denied` - Cloudflare Access từ chối
+        * `throttle_blocked` - Bị giới hạn tần suất
+        * `admin_permission_denied` - Bị từ chối quyền quản trị
     SelectAccountRequest:
       type: object
       properties:
@@ -40804,6 +41105,18 @@ components:
       - preferred_language
       - public_id
       - role
+    SeverityEnum:
+      enum:
+      - info
+      - low
+      - medium
+      - high
+      type: string
+      description: |-
+        * `info` - Thông tin
+        * `low` - Thấp
+        * `medium` - Trung bình
+        * `high` - Cao
     SharedCvSummary:
       type: object
       properties:

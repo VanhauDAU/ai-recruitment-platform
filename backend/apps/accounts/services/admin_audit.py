@@ -56,3 +56,23 @@ def record_admin_action(
         source=source,
         actor_identifier=actor_identifier,
     )
+
+
+def verify_audit_chain(*, batch_size=2000):
+    """Kiểm tra chuỗi băm của nhật ký; trả ``{'checked': n, 'broken': [public_id…]}``.
+
+    Dòng đầu tiên còn lại là mốc neo: ``prev_hash`` của nó trỏ tới dòng đã bị dọn
+    theo hạn lưu nên không so được. Dòng cũ từ trước khi có chuỗi (``row_hash``
+    rỗng) được bỏ qua.
+    """
+    checked = 0
+    broken = []
+    previous = None
+    queryset = AdminAccessAuditLog.objects.exclude(row_hash='').order_by('id')
+    for row in queryset.iterator(chunk_size=batch_size):
+        checked += 1
+        linked = previous is None or row.prev_hash == previous
+        if not linked or row.compute_row_hash() != row.row_hash:
+            broken.append(row.public_id)
+        previous = row.row_hash
+    return {'checked': checked, 'broken': broken}

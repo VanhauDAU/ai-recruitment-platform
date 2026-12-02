@@ -34,6 +34,9 @@ msgstr "Enforcement evidence must be specific and at least 20 characters."
 msgid "Chọn nhóm vi phạm khi cấm tài khoản."
 msgstr "Select a violation category when banning an account."
 
+msgid "Ngày kết thúc phải sau ngày bắt đầu."
+msgstr "The end date must be after the start date."
+
 msgid "Họ tên cần ít nhất 2 ký tự."
 msgstr "Full name must be at least 2 characters."
 

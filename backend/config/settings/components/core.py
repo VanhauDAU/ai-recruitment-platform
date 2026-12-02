@@ -64,10 +64,13 @@ INSTALLED_APPS = [
     'apps.uploads',
     'apps.realtime',
     'apps.messaging',
+    'apps.security',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Đầu chuỗi: audit/sự kiện bảo mật đọc IP, User-Agent của request hiện tại.
+    'common.http.request_context.RequestContextMiddleware',
     'common.http.security.ApiSecurityHeadersMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'common.http.security.AuthCookieOriginMiddleware',
