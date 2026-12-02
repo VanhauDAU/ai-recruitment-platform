@@ -8,7 +8,7 @@ import {
   getCandidateJobAlerts,
 } from '@/entities/job/candidate-job-alert'
 import { getJobCategories, jobKeys } from '@/entities/job/job'
-import { getProvinces } from '@/entities/system/location'
+import { locationQueries } from '@/entities/system/location'
 import { useSession } from '@/entities/account/session'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
@@ -35,10 +35,8 @@ export default function CreateJobAlertModal({ initialValues, onClose, onCreated,
     staleTime: CATALOG_STALE_TIME,
   })
   const provincesQuery = useQuery({
-    queryKey: ['locations', 'provinces'],
-    queryFn: getProvinces,
+    ...locationQueries.provinces(),
     enabled: open,
-    staleTime: CATALOG_STALE_TIME,
   })
 
   const mutation = useMutation({

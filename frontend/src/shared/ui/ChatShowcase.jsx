@@ -1,4 +1,4 @@
-import { UserOutlined } from '@ant-design/icons'
+import { UserIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 const TYPING_MS = 950
@@ -127,7 +127,7 @@ function Avatar({ from }) {
         isUser ? 'bg-[var(--brand-primary)]' : 'bg-gray-400/20'
       }`}
     >
-      <UserOutlined className="text-[11px]" />
+      <UserIcon className="text-[11px]" />
     </div>
   )
 }

@@ -54,7 +54,7 @@
   border-bottom-color: color-mix(in srgb, var(--brand-primary) 45%, #fff);
 }
 
-.company-rich-editor__table-toolbar .ant-btn {
+.company-rich-editor__table-toolbar .ds-btn {
   min-height: 44px;
   min-width: 44px;
 }
@@ -111,12 +111,11 @@
   font-weight: 600;
 }
 
-.rich-table-insert__field .ant-input-number {
+.rich-table-insert__field .ds-control {
   min-height: 44px;
-  width: 100%;
 }
 
-.rich-table-insert > .ant-btn {
+.rich-table-insert > .ds-btn {
   min-height: 44px;
 }
 
@@ -246,7 +245,7 @@
   text-align: right;
 }
 
-.rich-image-library-modal .ant-modal-body {
+.rich-image-library-modal .ds-dialog__body {
   min-height: 460px;
 }
 

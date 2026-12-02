@@ -24,7 +24,7 @@ vi.mock('@/features/common/account/auth', () => ({
   RegistrationClosedNotice: () => null,
   SocialLoginButtons: () => null,
 }))
-vi.mock('@/entities/system/location', () => ({ getProvinces: mocks.getProvinces }))
+vi.mock('@/entities/system/location/api/location.api', () => ({ getProvinces: mocks.getProvinces }))
 vi.mock('@/entities/account/session', () => ({ useSession: () => ({ setCurrentUser: mocks.setCurrentUser }) }))
 vi.mock('@/shared/lib/toast', () => ({ message: { success: mocks.success } }))
 

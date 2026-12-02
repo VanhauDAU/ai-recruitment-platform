@@ -19,7 +19,7 @@ vi.mock('@/entities/job/job', () => ({
   getJobCategories: mocks.getJobCategories,
   getSkills: mocks.getSkills,
 }))
-vi.mock('@/entities/system/location', () => ({
+vi.mock('@/entities/system/location/api/location.api', () => ({
   getProvinces: mocks.getProvinces,
 }))
 

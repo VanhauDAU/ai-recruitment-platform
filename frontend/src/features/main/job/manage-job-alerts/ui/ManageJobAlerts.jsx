@@ -18,7 +18,7 @@ import {
   updateCandidateNotificationPreferences,
 } from '@/entities/notification/candidate-notification-preferences'
 import { getJobCategories, jobKeys } from '@/entities/job/job'
-import { getProvinces } from '@/entities/system/location'
+import { locationQueries } from '@/entities/system/location'
 import { useSession } from '@/entities/account/session'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
@@ -59,10 +59,8 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
     staleTime: CATALOG_STALE_TIME,
   })
   const provincesQuery = useQuery({
-    queryKey: ['locations', 'provinces'],
-    queryFn: getProvinces,
+    ...locationQueries.provinces(),
     enabled: editor?.mode === 'edit',
-    staleTime: CATALOG_STALE_TIME,
   })
 
   useEffect(() => {

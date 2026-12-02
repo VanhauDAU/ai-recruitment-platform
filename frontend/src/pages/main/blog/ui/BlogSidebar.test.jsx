@@ -19,7 +19,7 @@ vi.mock('@/entities/job/job', () => ({
   getJobSuggestions: vi.fn(() => Promise.resolve([])),
 }))
 
-vi.mock('@/entities/system/location', () => ({
+vi.mock('@/entities/system/location/api/location.api', () => ({
   getProvinces: vi.fn(() => Promise.resolve([])),
 }))
 

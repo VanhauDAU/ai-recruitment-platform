@@ -21,7 +21,7 @@ vi.mock('@/entities/job/job', async (importOriginal) => ({
   getJobCategories: async () => [],
 }))
 
-vi.mock('@/entities/system/location', async (importOriginal) => ({
+vi.mock('@/entities/system/location/api/location.api', async (importOriginal) => ({
   ...(await importOriginal()),
   getGeoWard: mocks.getGeoWard,
   searchGeoPlaces: mocks.searchGeoPlaces,

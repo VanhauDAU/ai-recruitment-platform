@@ -3,7 +3,7 @@ import { EyeIcon, SaveIcon, SendIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FormProvider, useFormState } from 'react-hook-form'
 import { getJobBenefits, getJobLanguages, getSkills, jobKeys } from '@/entities/job/job'
-import { getProvinces } from '@/entities/system/location'
+import { locationQueries } from '@/entities/system/location'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { applyServerErrors } from '@/shared/lib/forms'
@@ -60,7 +60,7 @@ export default function PostJobForm({
 }) {
   const appliedSuggestion = useRef(null)
   const [previewOpen, setPreviewOpen] = useState(false)
-  const provincesQuery = useQuery({ queryKey: ['locations', 'provinces'], queryFn: getProvinces })
+  const provincesQuery = useQuery(locationQueries.provinces())
   const benefitsQuery = useQuery({ queryKey: jobKeys.benefits, queryFn: getJobBenefits })
   const languagesQuery = useQuery({ queryKey: jobKeys.languages, queryFn: getJobLanguages })
   const skillsQuery = useQuery({ queryKey: jobKeys.skills, queryFn: () => getSkills() })

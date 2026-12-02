@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getIndustries, getJobCategories, getJobStats, jobKeys } from '@/entities/job/job'
-import { getProvinces } from '@/entities/system/location'
+import { locationQueries } from '@/entities/system/location'
 
 // Dữ liệu tĩnh của sidebar (danh mục, tỉnh thành, ngành) đổi rất chậm —
 // giữ tươi 5 phút để không refetch khi điều hướng qua lại.
@@ -19,9 +19,7 @@ export default function useJobSidebarData() {
     select: (stats) => Object.fromEntries((stats.demand || []).map((item) => [item.id, item.count])),
   })
   const provincesQuery = useQuery({
-    queryKey: ['locations', 'provinces'],
-    queryFn: getProvinces,
-    staleTime: SIDEBAR_STALE_MS,
+    ...locationQueries.provinces(),
   })
   const industriesQuery = useQuery({
     queryKey: jobKeys.industries,

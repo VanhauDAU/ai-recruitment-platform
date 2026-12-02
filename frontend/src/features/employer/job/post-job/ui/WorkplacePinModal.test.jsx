@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   resolveGeoPlace: vi.fn(),
 }))
 
-vi.mock('@/entities/system/location', () => ({
+vi.mock('@/entities/system/location/api/location.api', () => ({
   searchGeoPlaces: mocks.searchGeoPlaces,
   resolveGeoPlace: mocks.resolveGeoPlace,
 }))
