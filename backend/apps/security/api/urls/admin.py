@@ -4,11 +4,13 @@ from rest_framework.routers import SimpleRouter
 from apps.security.api.views.access import AdminPermissionMatrixView
 from apps.security.api.views.alerts import AdminIPRuleViewSet, AdminSecurityAlertViewSet
 from apps.security.api.views.events import AdminSecurityEventViewSet
+from apps.security.api.views.sessions import AdminSessionViewSet
 
 router = SimpleRouter()
 router.register('events', AdminSecurityEventViewSet, basename='admin-security-event')
 router.register('alerts', AdminSecurityAlertViewSet, basename='admin-security-alert')
 router.register('ip-rules', AdminIPRuleViewSet, basename='admin-security-ip-rule')
+router.register('sessions', AdminSessionViewSet, basename='admin-security-session')
 
 urlpatterns = [
     path(

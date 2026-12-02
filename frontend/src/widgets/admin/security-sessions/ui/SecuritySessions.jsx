@@ -1,0 +1,141 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { History, MonitorSmartphone } from 'lucide-react'
+import { useState } from 'react'
+import {
+  getAdminSessions,
+  getAdminSessionSummary,
+  revokeAdminSessions,
+  securityAlertKeys,
+} from '@/entities/system/security-alert'
+import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
+import { adminPath } from '@/shared/config/portals'
+import { useListParams } from '@/shared/hooks/use-list-params'
+import { formatDateTime } from '@/shared/lib/date-time'
+import { formatNumber } from '@/shared/lib/format'
+import { message } from '@/shared/lib/toast'
+import { Button, EmptyState, LinkButton, Pagination, QueryState, SearchInput } from '@/shared/ui/core'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { Page, PageHeader, Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
+import PortalKillSwitch from './PortalKillSwitch'
+import { authMethodLabel, PORTAL_OPTIONS } from './portal-options'
+
+const PAGE_SIZE = 20
+const HISTORY_URL = adminPath('/bao-mat/nhat-ky?tab=events&kind=login_success,login_failed')
+
+/** Phiên đang hoạt động toàn hệ thống; thu hồi từng phiên, theo IP, hàng loạt hoặc toàn cổng. */
+export default function SecuritySessions() {
+  const queryClient = useQueryClient()
+  const list = useListParams({ keys: ['portal', 'q', 'ip', 'ordering'] })
+  const [selected, setSelected] = useState([])
+  const query = useQuery({
+    queryKey: securityAlertKeys.sessionList(list.params),
+    queryFn: ({ signal }) => getAdminSessions({ ...list.params, signal }),
+    placeholderData: keepPreviousData,
+  })
+  const summary = useQuery({ queryKey: securityAlertKeys.sessionSummary, queryFn: ({ signal }) => getAdminSessionSummary({ signal }) })
+  const revoke = useMutation({
+    mutationFn: revokeAdminSessions,
+    onSuccess: (result) => {
+      message.success(m.admin_sessions_revoked({ count: result.revoked }))
+      setSelected([])
+      queryClient.invalidateQueries({ queryKey: securityAlertKeys.sessions })
+    },
+    onError: (error) => message.error(getApiErrorMessage(error, m.admin_sessions_failed())),
+  })
+
+  const columns = [
+    {
+      key: 'account',
+      title: m.admin_sessions_col_account(),
+      card: 'title',
+      minWidth: 200,
+      render: (row) => (
+        <div>
+          <div className="font-medium">{row.user_email}</div>
+          <div className="text-xs text-fg-muted">{PORTAL_OPTIONS.find((item) => item.value === row.portal)?.label}</div>
+        </div>
+      ),
+    },
+    { key: 'device', title: m.admin_sessions_col_device(), render: (row) => <span title={row.user_agent}>{row.device_label || '—'}</span> },
+    {
+      key: 'network',
+      title: m.admin_sessions_col_network(),
+      sortField: 'ip_address',
+      render: (row) => <code className="text-xs">{row.ip_address || '—'}{row.country ? ` · ${row.country}` : ''}</code>,
+    },
+    { key: 'method', title: m.admin_sessions_col_method(), render: (row) => authMethodLabel(row.auth_method) },
+    { key: 'last_seen_at', title: m.admin_sessions_col_seen(), sortField: 'last_seen_at', render: (row) => formatDateTime(row.last_seen_at) },
+    {
+      key: 'actions',
+      title: '',
+      align: 'right',
+      card: 'plain',
+      render: (row) => (
+        <div className="flex flex-wrap justify-end gap-1">
+          <Button size="sm" variant="ghost" danger onClick={() => revoke.mutate({ session_ids: [row.id] })}>{m.admin_sessions_revoke()}</Button>
+          {row.ip_address && (
+            <Button size="sm" variant="ghost" onClick={() => revoke.mutate({ ip: row.ip_address })}>{m.admin_sessions_revoke_ip()}</Button>
+          )}
+        </div>
+      ),
+    },
+  ]
+  const table = (rows) => (
+    <DataTable
+      columns={columns}
+      rows={rows}
+      rowKey="id"
+      loading={query.isPending}
+      ordering={list.filters.ordering}
+      onOrderingChange={list.setOrdering}
+      selectedKeys={selected}
+      onSelectionChange={setSelected}
+      bulkActions={(
+        <Button size="sm" danger loading={revoke.isPending} onClick={() => revoke.mutate({ session_ids: selected })}>
+          {m.admin_sessions_revoke_selected({ count: selected.length })}
+        </Button>
+      )}
+      caption={m.admin_sessions_title()}
+      className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
+    />
+  )
+  const tileCount = (key) => {
+    if (!summary.data) return undefined
+    return formatNumber(key ? summary.data[key]?.count : summary.data.total)
+  }
+
+  return (
+    <Page>
+      <PageHeader
+        title={m.admin_sessions_title()}
+        description={m.admin_sessions_subtitle()}
+        actions={(
+          <>
+            <LinkButton to={HISTORY_URL} icon={<History aria-hidden />}>{m.admin_sessions_history()}</LinkButton>
+            <PortalKillSwitch />
+          </>
+        )}
+      />
+      <StatTiles
+        ariaLabel={m.admin_sessions_tiles_aria()}
+        value={list.filters.portal}
+        onChange={(portal) => list.set({ portal })}
+        items={PORTAL_OPTIONS.map((item) => ({ key: item.value || 'all', value: item.value, label: item.label, count: tileCount(item.value) }))}
+      />
+      <Panel flush>
+        <Toolbar
+          start={<SearchInput value={list.search} onChange={list.setSearch} aria-label={m.admin_sessions_search()} placeholder={m.admin_sessions_search()} />}
+        />
+        <QueryState query={query} skeleton={table([])} errorTitle={m.admin_access_load_error()} empty={<EmptyState icon={<MonitorSmartphone />} title={m.admin_sessions_empty()} />}>
+          {(page) => table(page.results)}
+        </QueryState>
+        {query.data?.count > PAGE_SIZE && (
+          <div className="border-t border-line px-4 py-3">
+            <Pagination page={list.page} pageSize={PAGE_SIZE} total={query.data.count} onChange={list.setPage} />
+          </div>
+        )}
+      </Panel>
+    </Page>
+  )
+}

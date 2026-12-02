@@ -89,6 +89,7 @@ export const ADMIN_NAVIGATION = [
     children: [
       { key: 'security-alerts', label: m.admin_nav_security_alerts(), badgeKey: 'security_alerts', routeRef: 'securityAlerts' },
       { key: 'security-audit', label: m.admin_nav_security_audit(), routeRef: 'securityAudit' },
+      { key: 'security-sessions', label: m.admin_nav_security_sessions(), routeRef: 'securitySessions' },
       { key: 'access-control', label: m.admin_nav_access_control(), badgeKey: 'admin_invitations', routeRef: 'accessControl' },
       { key: 'privacy-requests', label: m.admin_nav_queue_privacy_requests(), badgeKey: 'privacy_requests', routeRef: 'privacyRequests' },
     ],

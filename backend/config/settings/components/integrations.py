@@ -278,5 +278,9 @@ SECURITY_ADMIN_HOME_COUNTRIES = [
 ]
 # Middleware quy tắc IP (chặn/allowlist quản trị); settings test tắt để không lệch ngân sách truy vấn.
 SECURITY_IP_RULES_ENABLED = config('SECURITY_IP_RULES_ENABLED', default=True, cast=bool)
+# Email "Đăng nhập từ thiết bị mới" cho ứng viên/NTD.
+SECURITY_NEW_DEVICE_EMAIL_ENABLED = config(
+    'SECURITY_NEW_DEVICE_EMAIL_ENABLED', default=True, cast=bool
+)
 # Tự chặn IP khi phát hiện credential stuffing (0 = tắt).
 SECURITY_AUTO_BLOCK_MINUTES = config('SECURITY_AUTO_BLOCK_MINUTES', default=60, cast=int)

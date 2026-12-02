@@ -7,4 +7,7 @@ export const securityAlertKeys = {
   detail: (id) => [...root, 'detail', String(id)],
   summary: [...root, 'summary'],
   ipRules: [...root, 'ip-rules'],
+  sessions: [...root, 'sessions'],
+  sessionList: (params = {}) => [...root, 'sessions', 'list', params],
+  sessionSummary: [...root, 'sessions', 'summary'],
 }

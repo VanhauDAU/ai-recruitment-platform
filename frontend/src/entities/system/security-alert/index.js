@@ -2,11 +2,15 @@ export {
   actOnSecurityAlert,
   createIpRule,
   deleteIpRule,
+  getAdminSessions,
+  getAdminSessionSummary,
   getPermissionMatrix,
   getIpRules,
   getSecurityAlert,
   getSecurityAlerts,
   getSecurityAlertSummary,
+  revokeAdminSessions,
+  revokePortalSessions,
 } from './api/security-alert.api'
 export { securityAlertKeys } from './api/security-alert.keys'
 export {

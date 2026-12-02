@@ -228,6 +228,8 @@ SPECTACULAR_SETTINGS = {
         'DataSubjectRequestKindEnum': 'apps.privacy.models.DataSubjectRequest.Kind',
         'DataSubjectRequestStatusEnum': 'apps.privacy.models.DataSubjectRequest.Status',
         'SecurityIPRuleActionEnum': 'apps.security.domain.IPRuleAction',
+        # Bộ candidate/employer/admin dùng chung cho vai trò và cổng (sự kiện, phiên bảo mật).
+        'RolesEnum': [('candidate', 'candidate'), ('employer', 'employer'), ('admin', 'admin')],
         'SecurityAlertActionEnum': [
             ('acknowledge', 'acknowledge'),
             ('resolve', 'resolve'),

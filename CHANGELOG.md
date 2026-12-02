@@ -8,6 +8,16 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Added — Trung tâm bảo mật GĐ4: phiên & thiết bị toàn hệ thống, email thiết bị mới
+
+- Trang "Phiên & thiết bị" (`/quan-tri/bao-mat/phien`, superuser): mọi phiên đang sống ở ba cổng, ô số phiên theo cổng,
+  tìm theo email/mã tài khoản, sắp xếp theo hoạt động/IP; thu hồi một phiên, hàng loạt, mọi phiên từ một IP (cần xác thực
+  lại), và "Đăng xuất toàn cổng" (tăng `auth_revision` của mọi tài khoản cổng đó trừ người thao tác, cần lý do + TOTP).
+  API `/api/admin/security/sessions/` (+ `summary`, `revoke`, `revoke-portal`); mọi thao tác ghi nhật ký và sự kiện.
+- `AuthSession` lưu quốc gia (`CF-IPCountry`). Ứng viên/NTD đăng nhập từ tổ hợp thiết bị + quốc gia chưa thấy trong 90
+  ngày nhận email "Đăng nhập từ thiết bị mới" (song ngữ, link tới trang bảo mật); bật/tắt bằng
+  `SECURITY_NEW_DEVICE_EMAIL_ENABLED`.
+
 #### Added — Trung tâm bảo mật GĐ3: TOTP bắt buộc cho admin, trang Kiểm soát truy cập (ADR-0037)
 
 - Đăng nhập cổng quản trị thành hai bước: mật khẩu đúng chỉ trả `mfa_token` (ký, hạn 5 phút, gắn IP + User-Agent);

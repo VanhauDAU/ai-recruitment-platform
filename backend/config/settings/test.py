@@ -123,3 +123,5 @@ MATCHING_PRECOMPUTE_ENABLED = False
 SECURITY_IP_RULES_ENABLED = False
 # Test đăng nhập admin cũ nhận token ngay; test TOTP tự bật lại.
 ADMIN_MFA_REQUIRED = False
+# Email thiết bị mới làm lệch đếm mail của test cũ; test riêng tự bật lại.
+SECURITY_NEW_DEVICE_EMAIL_ENABLED = False

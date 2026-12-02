@@ -121,6 +121,14 @@ export const ADMIN_ROUTES = [
     showInNav: true,
   },
   {
+    id: 'securitySessions',
+    segment: '/bao-mat/phien',
+    lazyKey: 'AdminSecuritySessionsPage',
+    title: 'Phiên & thiết bị',
+    requireSuperuser: true,
+    showInNav: true,
+  },
+  {
     id: 'blog',
     segment: '/blog',
     lazyKey: 'AdminBlogManagementPage',

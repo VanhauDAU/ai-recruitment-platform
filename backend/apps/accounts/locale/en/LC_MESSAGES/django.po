@@ -565,6 +565,15 @@ msgstr "Scan the QR code to register your authenticator app first."
 msgid "Tài khoản chưa bật xác thực hai bước."
 msgstr "Two-step verification is not enabled for this account."
 
+msgid "Chọn ít nhất một phiên hoặc một IP."
+msgstr "Select at least one session or an IP."
+
+msgid "Cổng không hợp lệ."
+msgstr "Invalid portal."
+
+msgid "Cần ghi lý do."
+msgstr "A reason is required."
+
 msgid "Thiết bị không xác định"
 msgstr "Unknown device"
 
@@ -762,6 +771,21 @@ msgstr "The data has changed. Please review the impact again before continuing."
 
 msgid "Địa điểm làm việc không tồn tại."
 msgstr "The work location does not exist."
+
+msgid "Tài khoản của bạn vừa đăng nhập từ %(device)s (%(where)s) lúc %(time)s."
+msgstr "Your account just signed in from %(device)s (%(where)s) at %(time)s."
+
+msgid "Nếu đó là bạn, không cần làm gì. Nếu không, hãy đổi mật khẩu ngay và đăng xuất các thiết bị khác."
+msgstr "If this was you, no action is needed. If not, change your password now and sign out your other devices."
+
+msgid "Kiểm tra bảo mật tài khoản"
+msgstr "Review account security"
+
+msgid "Đăng nhập %(site_name)s từ thiết bị mới"
+msgstr "New device sign-in to %(site_name)s"
+
+msgid "thiết bị không xác định"
+msgstr "an unknown device"
 
 msgid "Mã đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng thử lại."
 msgstr "The sign-in code is invalid or has expired. Please try again."

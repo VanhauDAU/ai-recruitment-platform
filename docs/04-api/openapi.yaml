@@ -7378,6 +7378,145 @@ paths:
                 items:
                   $ref: '#/components/schemas/AdminPermissionMatrixRow'
           description: ''
+  /api/admin/security/sessions/:
+    get:
+      operationId: admin_security_sessions_list
+      summary: Phiên đang hoạt động toàn hệ thống
+      parameters:
+      - in: query
+        name: auth_method
+        schema:
+          type: string
+          maxLength: 20
+      - in: query
+        name: country
+        schema:
+          type: string
+          maxLength: 2
+      - in: query
+        name: idle_minutes
+        schema:
+          type: integer
+          maximum: 43200
+          minimum: 1
+      - in: query
+        name: ip
+        schema:
+          type: string
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          maxLength: 40
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: portal
+        schema:
+          enum:
+          - candidate
+          - employer
+          - admin
+          - ''
+          type: string
+        description: |-
+          * `candidate` - candidate
+          * `employer` - employer
+          * `admin` - admin
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 254
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminSessionList'
+          description: ''
+  /api/admin/security/sessions/revoke/:
+    post:
+      operationId: admin_security_sessions_revoke_create
+      summary: Thu hồi các phiên được chọn hoặc mọi phiên từ một IP
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSessionRevokeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminSessionRevokeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminSessionRevokeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSessionRevokeResult'
+          description: ''
+  /api/admin/security/sessions/revoke-portal/:
+    post:
+      operationId: admin_security_sessions_revoke_portal_create
+      summary: Đăng xuất mọi tài khoản của một cổng (kill switch)
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminPortalRevokeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminPortalRevokeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminPortalRevokeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPortalRevokeResult'
+          description: ''
+  /api/admin/security/sessions/summary/:
+    get:
+      operationId: admin_security_sessions_summary_retrieve
+      summary: Số phiên đang hoạt động theo cổng
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSessionSummary'
+          description: ''
   /api/admin/site/announcements/:
     get:
       operationId: admin_site_announcements_list
@@ -22964,6 +23103,34 @@ components:
           type: boolean
       required:
       - post_public_id
+    AdminPortalRevokeRequest:
+      type: object
+      properties:
+        portal:
+          $ref: '#/components/schemas/RolesEnum'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - portal
+      - reason
+    AdminPortalRevokeResult:
+      type: object
+      properties:
+        portal:
+          type: string
+        reason:
+          type: string
+        accounts:
+          type: integer
+        sessions:
+          type: integer
+      required:
+      - accounts
+      - portal
+      - reason
+      - sessions
     AdminPostActionRequest:
       type: object
       properties:
@@ -23280,6 +23447,90 @@ components:
       - generated_at
       - knowledge_review_overdue
       - queues
+    AdminSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        portal:
+          $ref: '#/components/schemas/UserRoleEnum'
+        user_public_id:
+          type: string
+          readOnly: true
+        user_email:
+          type: string
+          readOnly: true
+        device_label:
+          type: string
+          maxLength: 120
+        user_agent:
+          type: string
+          maxLength: 400
+        ip_address:
+          type: string
+          nullable: true
+        country:
+          type: string
+          maxLength: 2
+        auth_method:
+          type: string
+          maxLength: 20
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - expires_at
+      - id
+      - last_seen_at
+      - portal
+      - user_email
+      - user_public_id
+    AdminSessionRevokeRequest:
+      type: object
+      properties:
+        session_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+        ip:
+          type: string
+          minLength: 1
+    AdminSessionRevokeResult:
+      type: object
+      properties:
+        revoked:
+          type: integer
+      required:
+      - revoked
+    AdminSessionSummary:
+      type: object
+      properties:
+        candidate:
+          $ref: '#/components/schemas/_PortalCount'
+        employer:
+          $ref: '#/components/schemas/_PortalCount'
+        admin:
+          $ref: '#/components/schemas/_PortalCount'
+        total:
+          type: integer
+      required:
+      - admin
+      - candidate
+      - employer
+      - total
     AdminSkill:
       type: object
       properties:
@@ -36512,6 +36763,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AdminPostList'
+    PaginatedAdminSessionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminSession'
     PaginatedAdminSkillList:
       type: object
       required:
@@ -42793,6 +43067,16 @@ components:
         * `private` - Private
         * `application_only` - Application only
         * `shared_link` - Shared link
+    _PortalCount:
+      type: object
+      properties:
+        count:
+          type: integer
+        users:
+          type: integer
+      required:
+      - count
+      - users
   securitySchemes:
     jwtAuth:
       type: http

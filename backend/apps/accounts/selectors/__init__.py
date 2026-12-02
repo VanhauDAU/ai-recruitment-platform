@@ -21,9 +21,12 @@ from .account_resources import (
     account_jobs_queryset,
 )
 from .admin_audit import audit_logs_queryset, current_audit_revision
+from .admin_sessions import admin_session_summary, admin_sessions_queryset
 from .users import auth_session_history, linked_oauth_provider
 
 __all__ = [
+    'admin_session_summary',
+    'admin_sessions_queryset',
     'account_applications_queryset',
     'account_campaigns_queryset',
     'account_consents_queryset',

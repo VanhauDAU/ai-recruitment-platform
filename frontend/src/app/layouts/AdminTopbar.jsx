@@ -58,7 +58,7 @@ export default function AdminTopbar({
       ? [{ key: '/tai-khoan?tab=invitations', icon: <UserAddOutlined />, label: m.admin_topbar_invite_admin() }]
       : []),
     { type: 'divider' },
-    { key: 'job-on-behalf', icon: <ThunderboltOutlined />, label: soon('Đăng tin hộ NTD'), disabled: true },
+    { key: 'job-on-behalf', icon: <ThunderboltOutlined />, label: soon(m.admin_topbar_post_for_employer()), disabled: true },
   ]
   const accountItems = [
     {
@@ -103,7 +103,7 @@ export default function AdminTopbar({
           )}
           {/* The page heading lives here, so every admin page shares one h1. */}
           <div className="admin-topbar__title">
-            Đang ở: <h1 className="admin-topbar__heading">{title || 'Quản trị hệ thống'}</h1>
+            {m.admin_topbar_current()} <h1 className="admin-topbar__heading">{title || m.admin_topbar_default_title()}</h1>
           </div>
         </div>
       </div>

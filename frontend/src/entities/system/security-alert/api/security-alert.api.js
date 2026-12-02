@@ -43,3 +43,24 @@ export async function getPermissionMatrix({ signal } = {}) {
   const { data } = await client.get('/admin/security/permission-matrix/', { signal })
   return data
 }
+
+export async function getAdminSessions({ signal, ...params } = {}) {
+  const { data } = await client.get('/admin/security/sessions/', { params: compact(params), signal })
+  return data
+}
+
+export async function getAdminSessionSummary({ signal } = {}) {
+  const { data } = await client.get('/admin/security/sessions/summary/', { signal })
+  return data
+}
+
+/** `{ session_ids }` hoặc `{ ip }`. */
+export async function revokeAdminSessions(payload) {
+  const { data } = await client.post('/admin/security/sessions/revoke/', payload)
+  return data
+}
+
+export async function revokePortalSessions(portal, reason) {
+  const { data } = await client.post('/admin/security/sessions/revoke-portal/', { portal, reason })
+  return data
+}
