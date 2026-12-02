@@ -42,6 +42,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
   "Điểm được tính thế nào" thu gọn được.
 - Tab "Thông tin ứng tuyển": lịch sử xử lý chuyển sang cột trái, CV chiếm trọn cột phải và dính khi cuộn.
 - Drawer phủ vùng nội dung làm tối và nhòe sidebar phía sau.
+- ProCV Connect: "Xem hồ sơ" mở drawer hồ sơ ngay trên hộp thư (`?application=`), đóng là về đúng cuộc trò chuyện;
+  API mới `GET employer/applications/<id>/` (một hồ sơ ở dạng dòng danh sách, không ghi nhận đã xem).
+- Nút "ProCV Connect" trên thanh trên: viên thuốc gradient xanh dương → xanh ngọc, vệt sáng chạy quanh viền
+  (tắt khi người dùng chọn giảm chuyển động), dưới 640px chỉ còn icon.
 - API: `GET employer/applications/` trả thêm `job_effective_state` (trạng thái hiệu lực của tin).
 - "Mời đánh giá" mở cho CV tải lên: người được mời đọc hồ sơ trích xuất (không email, số điện thoại, mục "khác")
   thay cho tệp gốc; chỉ khi ứng viên đồng ý phân tích bằng AI. Trang đánh giá công khai nhận `profile` thay `cv`.
