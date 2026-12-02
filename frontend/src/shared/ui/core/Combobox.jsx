@@ -13,7 +13,7 @@ const CREATE = Symbol('create')
 
 /**
  * Chọn có ô gõ để lọc (thay Select `showSearch`, `mode="multiple|tags"`, AutoComplete).
- * - `options`: `[{ value, label, description?, disabled? }]`; lọc không dấu theo `label`.
+ * - `options`: `[{ value, label, description?, disabled? }]`; lọc không dấu theo `label` và `description`.
  * - `multiple`: chọn nhiều, hiện chip; `creatable`: thêm giá trị gõ tay (tag).
  * - Tìm từ server: truyền `onSearch(query)` và `loading`; khi đó không lọc tại chỗ.
  * `value` là giá trị (hoặc mảng giá trị) nguyên thủy; `onChange` nhận cùng dạng.
@@ -32,6 +32,7 @@ export default function Combobox({
   name,
   onBlur,
   className,
+  popupClassName,
   invalid,
   disabled,
   id,
@@ -55,7 +56,7 @@ export default function Combobox({
 
   const items = useMemo(() => {
     const trimmed = query.trim()
-    const list = onSearch ? options : options.filter((option) => !trimmed || matchesQuery(option.label, trimmed))
+    const list = onSearch ? options : options.filter((option) => !trimmed || matchesQuery(`${option.label} ${option.description || ''}`, trimmed))
     const exists = options.some((option) => String(option.label).toLowerCase() === trimmed.toLowerCase())
     return creatable && trimmed && !exists ? [...list, { value: trimmed, label: trimmed, [CREATE]: true }] : list
   }, [creatable, onSearch, options, query])
@@ -141,7 +142,7 @@ export default function Combobox({
       </BaseCombobox.InputGroup>
       <BaseCombobox.Portal>
         <BaseCombobox.Positioner className="ds-positioner" sideOffset={4}>
-          <BaseCombobox.Popup className="ds-popup ds-popup--list">
+          <BaseCombobox.Popup className={cx('ds-popup ds-popup--list', popupClassName)}>
             {loading && !items.length
               ? <div className="ds-popup__status">{m.ui_loading()}</div>
               : <BaseCombobox.Empty className="ds-popup__empty">{emptyText}</BaseCombobox.Empty>}

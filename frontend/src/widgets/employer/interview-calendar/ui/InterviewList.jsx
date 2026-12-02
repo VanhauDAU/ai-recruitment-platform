@@ -44,17 +44,19 @@ export function InterviewRow({ interview, focused, onOpen }) {
         <People interview={interview} />
         <StatusDot tone={status.tone} className="ic-row__status">{status.label}</StatusDot>
       </button>
-      {joinable && (
-        <LinkButton
-          href={interview.meeting_url}
-          size="sm"
-          icon={<VideoIcon aria-hidden />}
-          className="ic-row__join"
-          aria-label={m.interview_join_with({ name: interview.candidate?.name || '' })}
-        >
-          {m.interview_join()}
-        </LinkButton>
-      )}
+      {/* Ô hành động luôn chiếm chỗ để cột của mọi dòng thẳng hàng, có nút "Tham gia" hay không. */}
+      <span className="ic-row__action">
+        {joinable && (
+          <LinkButton
+            href={interview.meeting_url}
+            size="sm"
+            icon={<VideoIcon aria-hidden />}
+            aria-label={m.interview_join_with({ name: interview.candidate?.name || '' })}
+          >
+            {m.interview_join()}
+          </LinkButton>
+        )}
+      </span>
     </li>
   )
 }

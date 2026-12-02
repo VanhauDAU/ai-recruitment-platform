@@ -36,7 +36,7 @@
   display: grid;
   min-width: 0;
   flex: 1;
-  grid-template-columns: 72px minmax(0, 2fr) minmax(0, 1.2fr) auto 150px;
+  grid-template-columns: 72px minmax(0, 2fr) minmax(0, 1.4fr) 72px 132px;
   align-items: center;
   gap: 16px;
   padding: 12px 16px;
@@ -57,7 +57,7 @@
 .ic-row__who span,
 .ic-row__place { overflow: hidden; color: var(--ds-fg-subtle); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .ic-row__status { justify-self: start; }
-.ic-row__join { flex: none; margin-right: 16px; }
+.ic-row__action { display: flex; width: 128px; flex: none; justify-content: flex-end; padding-right: 16px; }
 .ic-people { display: inline-flex; align-items: center; }
 .ic-people__avatar,
 .ic-people__more { margin-left: -6px; box-shadow: 0 0 0 2px var(--ds-surface); }
@@ -145,7 +145,8 @@
   .ic-row { flex-wrap: wrap; }
   .ic-row__main { grid-template-columns: 56px minmax(0, 1fr); gap: 4px 12px; padding: 12px; }
   .ic-row__status { grid-column: 2; }
-  .ic-row__join { margin: 0 12px 12px 80px; }
+  .ic-row__action { width: auto; padding: 0 12px 12px 80px; }
+  .ic-row__action:empty { display: none; }
   .ic-cell { min-height: 52px; padding: 4px 2px; text-align: center; }
   .ic-cell__chips { display: none; }
   .ic-cell__day { flex-direction: column; gap: 2px; height: auto; padding: 4px; }
