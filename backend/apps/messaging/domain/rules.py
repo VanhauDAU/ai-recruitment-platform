@@ -8,6 +8,8 @@ PREVIEW_CHARS = 140
 # Socket chỉ chuyển "đang soạn tin" tối đa một lần mỗi khoảng này cho một hội thoại.
 TYPING_MIN_INTERVAL_SECONDS = 3
 INTERVIEW_ACTIONS = ('accept', 'decline', 'reschedule')
+# Bộ cảm xúc thả vào tin: cố định để không phải kiểm tra emoji tùy ý, hợp ngữ cảnh tuyển dụng.
+REACTION_EMOJIS = ('👍', '❤️', '😆', '😮', '😢', '🙏')
 
 
 class Role(StrEnum):

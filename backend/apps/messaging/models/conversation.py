@@ -134,6 +134,9 @@ class Message(models.Model):
     attachment_type = models.CharField(max_length=120, blank=True)
     attachment_size = models.PositiveIntegerField(default=0)
     client_id = models.UUIDField(null=True, blank=True)
+    # Mỗi phía thả tối đa một cảm xúc vào một tin, lưu theo phía như trạng thái đọc.
+    candidate_reaction = models.CharField(max_length=16, blank=True)
+    recruiter_reaction = models.CharField(max_length=16, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     erased_at = models.DateTimeField(null=True, blank=True)
 
@@ -155,3 +158,10 @@ class Message(models.Model):
         if not self.public_id:
             self.public_id = generate_public_id('msg')
         super().save(*args, **kwargs)
+
+    @staticmethod
+    def reaction_field(role):
+        return 'candidate_reaction' if role == Role.CANDIDATE else 'recruiter_reaction'
+
+    def reaction(self, role):
+        return getattr(self, self.reaction_field(role))

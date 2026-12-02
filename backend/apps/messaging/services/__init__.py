@@ -28,6 +28,7 @@ from .presenters import (
     present_message,
 )
 from .privacy import erase_user_messages, typing_target
+from .reactions import react_to_message
 
 __all__ = [
     'attachment_max_bytes',
@@ -46,6 +47,7 @@ __all__ = [
     'present_conversation',
     'present_message',
     'propose_interview',
+    'react_to_message',
     'respond_to_interview',
     'schedule_interview_for_application',
     'send_attachment',

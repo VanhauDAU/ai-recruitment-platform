@@ -9,6 +9,7 @@ from ...domain import (
     MAX_BODY_CHARS,
     MAX_CALENDAR_RANGE_DAYS,
     MAX_INTERVIEWERS,
+    REACTION_EMOJIS,
 )
 from ...models import InterviewAppointment, Message
 
@@ -55,6 +56,11 @@ class SendMessageSerializer(serializers.Serializer):
 class SendFileSerializer(serializers.Serializer):
     client_id = serializers.UUIDField(required=False, allow_null=True)
     file = serializers.FileField()
+
+
+class ReactionSerializer(serializers.Serializer):
+    # Chuỗi rỗng là gỡ cảm xúc của phía mình.
+    emoji = serializers.ChoiceField(choices=REACTION_EMOJIS, allow_blank=True)
 
 
 class ReadSerializer(serializers.Serializer):

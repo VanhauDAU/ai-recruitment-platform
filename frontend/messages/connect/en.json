@@ -123,5 +123,16 @@
   "connect_unblocked_done": "Unblocked.",
   "connect_action_failed": "That did not work. Try again later.",
   "connect_locked_blocked_by_me": "You blocked messages in this conversation.",
-  "connect_locked_closed": "This application has a result, so the conversation is closed."
+  "connect_locked_closed": "This application has a result, so the conversation is closed.",
+  "connect_reaction_add": "React",
+  "connect_reaction_remove": "Tap to remove your reaction",
+  "connect_reaction_by": "{name}: {emoji}",
+  "connect_reaction_by_me": "You: {emoji}",
+  "connect_reaction_failed": "Couldn't add the reaction. Please try again.",
+  "connect_reaction_like": "Like",
+  "connect_reaction_love": "Love",
+  "connect_reaction_haha": "Haha",
+  "connect_reaction_wow": "Wow",
+  "connect_reaction_sad": "Sad",
+  "connect_reaction_thanks": "Thanks"
 }

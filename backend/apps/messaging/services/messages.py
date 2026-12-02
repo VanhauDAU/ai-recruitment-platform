@@ -115,14 +115,15 @@ def lock_conversation(user, role, public_id):
     return conversation
 
 
-def ensure_can_send(conversation, role):
+def ensure_can_send(conversation, role, *, limit=True):
+    """Chặn khi hội thoại khóa; ``limit=False`` bỏ qua giới hạn tin của ứng viên (thả cảm xúc)."""
     application = Application.objects.filter(
         job_id=conversation.job_id, candidate_id=conversation.candidate_id, is_current=True
     ).first()
     reason = lock_reason(conversation, role, application=application)
     if reason:
         raise PermissionDenied(LOCK_MESSAGES[reason])
-    if candidate_limit_remaining(conversation, role) == 0:
+    if limit and candidate_limit_remaining(conversation, role) == 0:
         raise PermissionDenied(_('Bạn đã gửi đủ số tin cho phép. Hãy chờ nhà tuyển dụng trả lời.'))
     return application
 

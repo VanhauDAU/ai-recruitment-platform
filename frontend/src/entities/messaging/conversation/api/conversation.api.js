@@ -44,6 +44,12 @@ export async function sendConversationMessage(portal, publicId, { file, ...paylo
   return data
 }
 
+/** Thả (`emoji`) hoặc gỡ (`''`) cảm xúc của phía mình; trả tin đã cập nhật. */
+export async function reactToMessage(portal, publicId, messageId, emoji) {
+  const { data } = await api.post(`${base(portal)}/${publicId}/messages/${messageId}/reaction/`, { emoji })
+  return data
+}
+
 export async function markConversationRead(portal, publicId, seq) {
   await api.post(`${base(portal)}/${publicId}/read/`, { seq })
 }

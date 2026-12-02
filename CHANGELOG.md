@@ -8,6 +8,15 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Added — ProCV Connect: thả cảm xúc vào tin nhắn
+
+- Rê chuột (máy cảm ứng: nút mờ luôn hiện) cạnh một tin để thả một trong 👍 ❤️ 😆 😮 😢 🙏; nhãn cảm xúc của
+  hai bên hiện dưới bong bóng, bấm nhãn để gỡ cảm xúc của mình. Mỗi phía một cảm xúc trên một tin, lưu theo phía
+  như trạng thái đọc nên bàn giao tin vẫn giữ.
+- `POST /{portal}/conversations/{id}/messages/{msg}/reaction/` (`emoji` rỗng là gỡ), throttle `chat_reaction`
+  60/phút; Message thêm `my_reaction`, `peer_reaction`; hai bên nhận `chat.message.updated`. Không tạo tin,
+  không tính chưa đọc; hội thoại khóa thì không thả được. Migration `messaging.0006_message_reactions`.
+
 #### Changed — Hồ sơ trích xuất đọc như CV: liên hệ có icon, link, dòng thời gian (`extract-v6`)
 
 - Hồ sơ trích xuất có khối liên hệ (email, số điện thoại, LinkedIn, GitHub, website) dạng chip có icon, bấm được;

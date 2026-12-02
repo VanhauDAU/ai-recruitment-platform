@@ -50,6 +50,7 @@ ID luôn là `public_id` (`cnv_…`, `msg_…`, `itv_…`). Thời gian ISO 8601
 | GET | `/{portal}/conversations/{id}/messages/?before=<seq>&after=<seq>&limit=30` | `{"results": [Message…] (seq tăng dần), "has_more": bool}`; `before` lấy trang cũ hơn, `after` bù tin |
 | POST | `/{portal}/conversations/{id}/messages/` | JSON `{"client_id": uuid, "kind": "text", "body": "…"}` · `{"client_id", "kind": "job", "job": "job_x"}` (NTD) · `{"client_id", "kind": "cv", "cv": "cv_x"}` (ứng viên) · multipart `client_id`, `file` (PDF/DOCX/PNG/JPG/WEBP) → kind `file` hoặc `image`. 201 tin mới, 200 khi trùng `client_id` |
 | POST | `/{portal}/conversations/{id}/read/` `{"seq": 12}` | 204 |
+| POST | `/{portal}/conversations/{id}/messages/{msg}/reaction/` `{"emoji": "👍"}` | Thả cảm xúc của phía mình (`👍 ❤️ 😆 😮 😢 🙏`), `""` là gỡ; trả Message. Không áp cho tin hệ thống/đã xóa; hội thoại khóa → 403 (giới hạn tin của ứng viên không áp). Throttle `chat_reaction` 60/phút |
 | POST | `/{portal}/conversations/{id}/clear/` | 204 — xóa phía mình: ẩn mọi tin hiện có khỏi danh sách và luồng của người gọi; tin mới hiện lại hội thoại |
 | POST | `/{portal}/conversations/{id}/block/` `{"blocked": bool}` | Chặn / gỡ chặn nhắn tin; trả `ConversationSerializer` (chỉ người chặn gỡ được) |
 | GET | `/{portal}/conversations/{id}/messages/{msg}/file/?download=1` | Stream tệp/ảnh/CV tệp; `Cache-Control: private, no-store` |
@@ -67,6 +68,7 @@ ID luôn là `public_id` (`cnv_…`, `msg_…`, `itv_…`). Thời gian ISO 8601
   "kind": "text | job | cv | file | image | interview | system",
   "sender_role": "candidate | recruiter | system", "mine": true,
   "body": "…", "created_at": "…",
+  "my_reaction": "❤️ | \"\"", "peer_reaction": "👍 | \"\"",
   "job": {"public_id","title","slug","salary_text","location_text","company_name","stopped": false} ,
   "cv": {"title": "…", "has_file": true, "cv_type": "builder|uploaded"},
   "file": {"name": "a.pdf", "content_type": "application/pdf", "size": 12345},
@@ -79,6 +81,9 @@ ID luôn là `public_id` (`cnv_…`, `msg_…`, `itv_…`). Thời gian ISO 8601
 ```
 
 Trường không thuộc `kind` là `null`. URL tệp/ảnh = `/{portal}/conversations/{id}/messages/{msg}/file/`.
+Mỗi phía (không phải từng người) có tối đa một cảm xúc trên một tin (`my_reaction`, `peer_reaction`;
+`""` khi chưa có, luôn rỗng với tin hệ thống/đã xóa); thả/đổi/gỡ không tạo tin, không tính chưa đọc,
+hai bên nhận `chat.message.updated`.
 `kind=cv` có `has_file` → mở bằng URL tệp; ngược lại NTD dùng `cv-export`.
 
 ## Lịch hẹn phỏng vấn
@@ -105,7 +110,7 @@ Server → client:
 
 ```json
 {"type": "chat.message.created", "conversation": "cnv_x", "message": {Message theo góc nhìn người nhận}, "unread_count": 2}
-{"type": "chat.message.updated", "conversation": "cnv_x", "message": {…}}
+{"type": "chat.message.updated", "conversation": "cnv_x", "message": {…}}   // thẻ lịch hẹn đổi, cảm xúc đổi
 {"type": "chat.read", "conversation": "cnv_x", "role": "candidate|recruiter", "last_read_seq": 12}
 {"type": "chat.conversation.updated", "conversation": "cnv_x"}   // chặn / gỡ chặn: tải lại ngữ cảnh
 {"type": "chat.typing", "conversation": "cnv_x", "role": "candidate|recruiter"}
