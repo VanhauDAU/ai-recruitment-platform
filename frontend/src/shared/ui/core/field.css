@@ -1,17 +1,20 @@
 /* Nhãn, mô tả và lỗi của một ô nhập (Field / FormField). */
-.ds-field { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
-.ds-field__label {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  color: var(--ds-fg);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
+/* Trong layer components: utility Tailwind của trang (layer utilities) đè được khi cần. */
+@layer components {
+  .ds-field { display: flex; min-width: 0; flex-direction: column; gap: 6px; }
+  .ds-field__label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    color: var(--ds-fg);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  /* Dấu * và "(Không bắt buộc)" vẽ bằng CSS để tên nhãn chỉ là chữ của nhãn. */
+  .ds-field__label[data-required]::after { color: var(--ds-danger); content: '*'; }
+  .ds-field__label[data-optional]::after { color: var(--ds-fg-subtle); font-weight: 400; content: '(' attr(data-optional) ')'; }
+  .ds-field__description { margin: 0; color: var(--ds-fg-subtle); font-size: 12.5px; line-height: 1.5; }
+  .ds-field__error { margin: 0; color: var(--ds-danger); font-size: 12.5px; line-height: 1.5; }
+  .ds-field--inline { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
 }
-/* Dấu * và "(Không bắt buộc)" vẽ bằng CSS để tên nhãn chỉ là chữ của nhãn. */
-.ds-field__label[data-required]::after { color: var(--ds-danger); content: '*'; }
-.ds-field__label[data-optional]::after { color: var(--ds-fg-subtle); font-weight: 400; content: '(' attr(data-optional) ')'; }
-.ds-field__description { margin: 0; color: var(--ds-fg-subtle); font-size: 12.5px; line-height: 1.5; }
-.ds-field__error { margin: 0; color: var(--ds-danger); font-size: 12.5px; line-height: 1.5; }
-.ds-field--inline { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }

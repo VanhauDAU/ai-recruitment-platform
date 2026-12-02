@@ -1,46 +1,49 @@
 /* Lightbox và FileDrop. */
-.ds-lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: var(--ds-z-overlay);
-  display: flex;
-  flex-direction: column;
-  background: rgb(15 23 42 / 0.92);
-  color: #ffffff;
-  outline: none;
-}
-.ds-lightbox__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; font-size: 13px; }
-.ds-lightbox__bar .ds-btn { color: #ffffff; }
-.ds-lightbox__bar .ds-btn:hover { background: rgb(255 255 255 / 0.12); }
-.ds-lightbox__stage { position: relative; display: flex; min-height: 0; flex: 1 1 auto; align-items: center; justify-content: center; padding: 0 56px 24px; }
-.ds-lightbox__image { max-width: 100%; max-height: 100%; border-radius: 6px; object-fit: contain; }
-.ds-lightbox__nav { position: absolute; top: 50%; transform: translateY(-50%); }
-.ds-lightbox__nav--prev { left: 8px; }
-.ds-lightbox__nav--next { right: 8px; }
-.ds-lightbox .ds-btn--secondary { border-color: rgb(255 255 255 / 0.2); background: rgb(15 23 42 / 0.6); color: #ffffff; }
-@media (max-width: 639.98px) { .ds-lightbox__stage { padding: 0 8px 16px; } }
+/* Trong layer components: utility Tailwind của trang (layer utilities) đè được khi cần. */
+@layer components {
+  .ds-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: var(--ds-z-overlay);
+    display: flex;
+    flex-direction: column;
+    background: rgb(15 23 42 / 0.92);
+    color: #ffffff;
+    outline: none;
+  }
+  .ds-lightbox__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; font-size: 13px; }
+  .ds-lightbox__bar .ds-btn { color: #ffffff; }
+  .ds-lightbox__bar .ds-btn:hover { background: rgb(255 255 255 / 0.12); }
+  .ds-lightbox__stage { position: relative; display: flex; min-height: 0; flex: 1 1 auto; align-items: center; justify-content: center; padding: 0 56px 24px; }
+  .ds-lightbox__image { max-width: 100%; max-height: 100%; border-radius: 6px; object-fit: contain; }
+  .ds-lightbox__nav { position: absolute; top: 50%; transform: translateY(-50%); }
+  .ds-lightbox__nav--prev { left: 8px; }
+  .ds-lightbox__nav--next { right: 8px; }
+  .ds-lightbox .ds-btn--secondary { border-color: rgb(255 255 255 / 0.2); background: rgb(15 23 42 / 0.6); color: #ffffff; }
+  @media (max-width: 639.98px) { .ds-lightbox__stage { padding: 0 8px 16px; } }
 
-.ds-filedrop {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 20px 16px;
-  border: 1px dashed var(--ds-line-strong);
-  border-radius: var(--ds-radius);
-  background: var(--ds-canvas);
-  color: var(--ds-fg-muted);
-  font-size: 13.5px;
-  text-align: center;
-  cursor: pointer;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  .ds-filedrop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 20px 16px;
+    border: 1px dashed var(--ds-line-strong);
+    border-radius: var(--ds-radius);
+    background: var(--ds-canvas);
+    color: var(--ds-fg-muted);
+    font-size: 13.5px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 120ms ease, background-color 120ms ease;
+  }
+  .ds-filedrop:hover,
+  .ds-filedrop[data-dragging] { border-color: var(--ds-brand); background: var(--ds-brand-soft); }
+  .ds-filedrop:focus-within { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }
+  .ds-filedrop[data-disabled] { cursor: not-allowed; opacity: 0.6; }
+  .ds-filedrop > svg { width: 22px; height: 22px; color: var(--ds-fg-subtle); }
+  .ds-filedrop__title { color: var(--ds-fg); font-weight: 600; }
+  .ds-filedrop__hint { color: var(--ds-fg-subtle); font-size: 12.5px; }
+  .ds-filedrop__input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ds-filedrop--compact { flex-direction: row; justify-content: center; padding: 10px 12px; }
 }
-.ds-filedrop:hover,
-.ds-filedrop[data-dragging] { border-color: var(--ds-brand); background: var(--ds-brand-soft); }
-.ds-filedrop:focus-within { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }
-.ds-filedrop[data-disabled] { cursor: not-allowed; opacity: 0.6; }
-.ds-filedrop > svg { width: 22px; height: 22px; color: var(--ds-fg-subtle); }
-.ds-filedrop__title { color: var(--ds-fg); font-weight: 600; }
-.ds-filedrop__hint { color: var(--ds-fg-subtle); font-size: 12.5px; }
-.ds-filedrop__input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.ds-filedrop--compact { flex-direction: row; justify-content: center; padding: 10px 12px; }

@@ -1,143 +1,146 @@
 /* Checkbox, Radio, Switch, Segmented, Rating. */
-.ds-check-label {
-  display: inline-flex;
-  min-width: 0;
-  align-items: flex-start;
-  gap: 8px;
-  color: var(--ds-fg);
-  font-size: 14px;
-  line-height: 20px;
-  cursor: pointer;
-}
-.ds-check-label[data-disabled] { color: var(--ds-fg-subtle); cursor: not-allowed; }
-.ds-check-label__text { min-width: 0; }
-.ds-check-label__description { display: block; color: var(--ds-fg-subtle); font-size: 12.5px; }
+/* Trong layer components: utility Tailwind của trang (layer utilities) đè được khi cần. */
+@layer components {
+  .ds-check-label {
+    display: inline-flex;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 8px;
+    color: var(--ds-fg);
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+  }
+  .ds-check-label[data-disabled] { color: var(--ds-fg-subtle); cursor: not-allowed; }
+  .ds-check-label__text { min-width: 0; }
+  .ds-check-label__description { display: block; color: var(--ds-fg-subtle); font-size: 12.5px; }
 
-.ds-checkbox,
-.ds-radio {
-  display: inline-flex;
-  width: 18px;
-  height: 18px;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  margin-top: 1px;
-  padding: 0;
-  border: 1.5px solid var(--ds-line-strong);
-  border-radius: 5px;
-  background: var(--ds-surface);
-  color: #ffffff;
-  cursor: inherit;
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-.ds-radio { border-radius: 999px; }
-.ds-checkbox:focus-visible,
-.ds-radio:focus-visible,
-.ds-switch:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }
-.ds-checkbox[data-checked],
-.ds-checkbox[data-indeterminate] { border-color: var(--ds-brand-strong); background: var(--ds-brand-strong); }
-.ds-radio[data-checked] { border-color: var(--ds-brand-strong); }
-.ds-checkbox[data-disabled],
-.ds-radio[data-disabled] { opacity: 0.5; }
-.ds-checkbox > span > svg { width: 13px; height: 13px; stroke-width: 3; }
-.ds-radio__dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ds-brand-strong); }
+  .ds-checkbox,
+  .ds-radio {
+    display: inline-flex;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    padding: 0;
+    border: 1.5px solid var(--ds-line-strong);
+    border-radius: 5px;
+    background: var(--ds-surface);
+    color: #ffffff;
+    cursor: inherit;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .ds-radio { border-radius: 999px; }
+  .ds-checkbox:focus-visible,
+  .ds-radio:focus-visible,
+  .ds-switch:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }
+  .ds-checkbox[data-checked],
+  .ds-checkbox[data-indeterminate] { border-color: var(--ds-brand-strong); background: var(--ds-brand-strong); }
+  .ds-radio[data-checked] { border-color: var(--ds-brand-strong); }
+  .ds-checkbox[data-disabled],
+  .ds-radio[data-disabled] { opacity: 0.5; }
+  .ds-checkbox > span > svg { width: 13px; height: 13px; stroke-width: 3; }
+  .ds-radio__dot { width: 8px; height: 8px; border-radius: 999px; background: var(--ds-brand-strong); }
 
-.ds-choice-group { display: flex; flex-direction: column; gap: 10px; }
-.ds-choice-group--row { flex-flow: row wrap; gap: 8px 20px; }
-.ds-choice-group--cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 8px; }
+  .ds-choice-group { display: flex; flex-direction: column; gap: 10px; }
+  .ds-choice-group--row { flex-flow: row wrap; gap: 8px 20px; }
+  .ds-choice-group--cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 8px; }
 
-/* Lựa chọn dạng thẻ: cả thẻ bấm được, viền nhấn khi chọn. */
-.ds-choice-card {
-  display: flex;
-  min-width: 0;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-radius);
-  background: var(--ds-surface);
-  cursor: pointer;
-}
-.ds-choice-card:hover { border-color: var(--ds-line-strong); }
-.ds-choice-card:has([data-checked]) { border-color: var(--ds-brand); background: var(--ds-brand-soft); }
-.ds-choice-card:has([data-disabled]) { cursor: not-allowed; opacity: 0.6; }
+  /* Lựa chọn dạng thẻ: cả thẻ bấm được, viền nhấn khi chọn. */
+  .ds-choice-card {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-radius);
+    background: var(--ds-surface);
+    cursor: pointer;
+  }
+  .ds-choice-card:hover { border-color: var(--ds-line-strong); }
+  .ds-choice-card:has([data-checked]) { border-color: var(--ds-brand); background: var(--ds-brand-soft); }
+  .ds-choice-card:has([data-disabled]) { cursor: not-allowed; opacity: 0.6; }
 
-.ds-switch {
-  position: relative;
-  display: inline-flex;
-  width: 36px;
-  height: 20px;
-  flex: none;
-  padding: 2px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--ds-line-strong);
-  cursor: pointer;
-  transition: background-color 150ms ease;
-}
-.ds-switch[data-checked] { background: var(--ds-brand-strong); }
-.ds-switch[data-disabled] { cursor: not-allowed; opacity: 0.5; }
-.ds-switch__thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 0.25);
-  transition: transform 150ms ease;
-}
-.ds-switch__thumb[data-checked] { transform: translateX(16px); }
+  .ds-switch {
+    position: relative;
+    display: inline-flex;
+    width: 36px;
+    height: 20px;
+    flex: none;
+    padding: 2px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ds-line-strong);
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+  .ds-switch[data-checked] { background: var(--ds-brand-strong); }
+  .ds-switch[data-disabled] { cursor: not-allowed; opacity: 0.5; }
+  .ds-switch__thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.25);
+    transition: transform 150ms ease;
+  }
+  .ds-switch__thumb[data-checked] { transform: translateX(16px); }
 
-.ds-segmented {
-  display: inline-flex;
-  max-width: 100%;
-  gap: 2px;
-  padding: 3px;
-  overflow-x: auto;
-  border-radius: var(--ds-radius);
-  background: var(--ds-subtle);
-  scrollbar-width: none;
-}
-.ds-segmented--block { display: flex; width: 100%; }
-.ds-segmented--block .ds-segmented__item { flex: 1 1 0; }
-.ds-segmented__item {
-  display: inline-flex;
-  height: calc(var(--ds-control) - 6px);
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--ds-fg-muted);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.ds-segmented__item:hover:not([data-pressed], [data-disabled]) { color: var(--ds-fg); }
-.ds-segmented__item[data-pressed] { background: var(--ds-surface); color: var(--ds-fg); box-shadow: 0 1px 2px rgb(15 23 42 / 0.08); }
-.ds-segmented__item[data-disabled] { cursor: not-allowed; opacity: 0.5; }
-.ds-segmented__item:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 1px; }
-.ds-segmented__item > svg { width: 15px; height: 15px; }
-.ds-segmented--sm .ds-segmented__item { height: calc(var(--ds-control-sm) - 6px); padding: 0 10px; }
-.ds-segmented__count { color: var(--ds-fg-subtle); font-variant-numeric: tabular-nums; font-weight: 500; }
+  .ds-segmented {
+    display: inline-flex;
+    max-width: 100%;
+    gap: 2px;
+    padding: 3px;
+    overflow-x: auto;
+    border-radius: var(--ds-radius);
+    background: var(--ds-subtle);
+    scrollbar-width: none;
+  }
+  .ds-segmented--block { display: flex; width: 100%; }
+  .ds-segmented--block .ds-segmented__item { flex: 1 1 0; }
+  .ds-segmented__item {
+    display: inline-flex;
+    height: calc(var(--ds-control) - 6px);
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ds-fg-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ds-segmented__item:hover:not([data-pressed], [data-disabled]) { color: var(--ds-fg); }
+  .ds-segmented__item[data-pressed] { background: var(--ds-surface); color: var(--ds-fg); box-shadow: 0 1px 2px rgb(15 23 42 / 0.08); }
+  .ds-segmented__item[data-disabled] { cursor: not-allowed; opacity: 0.5; }
+  .ds-segmented__item:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 1px; }
+  .ds-segmented__item > svg { width: 15px; height: 15px; }
+  .ds-segmented--sm .ds-segmented__item { height: calc(var(--ds-control-sm) - 6px); padding: 0 10px; }
+  .ds-segmented__count { color: var(--ds-fg-subtle); font-variant-numeric: tabular-nums; font-weight: 500; }
 
-.ds-rating { display: inline-flex; gap: 2px; }
-.ds-rating__star {
-  display: inline-flex;
-  padding: 2px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--ds-line-strong);
-  cursor: pointer;
+  .ds-rating { display: inline-flex; gap: 2px; }
+  .ds-rating__star {
+    display: inline-flex;
+    padding: 2px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ds-line-strong);
+    cursor: pointer;
+  }
+  .ds-rating__star[data-active] { color: #f59e0b; }
+  .ds-rating__star:focus-visible { outline: 2px solid var(--ds-brand-ring); }
+  .ds-rating__star > svg { width: 18px; height: 18px; fill: currentColor; }
+  .ds-rating[data-readonly] .ds-rating__star { cursor: default; }
+  .ds-choice-card { width: 100%; font: inherit; text-align: left; }
+  button.ds-choice-card:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }
 }
-.ds-rating__star[data-active] { color: #f59e0b; }
-.ds-rating__star:focus-visible { outline: 2px solid var(--ds-brand-ring); }
-.ds-rating__star > svg { width: 18px; height: 18px; fill: currentColor; }
-.ds-rating[data-readonly] .ds-rating__star { cursor: default; }
-.ds-choice-card { width: 100%; font: inherit; text-align: left; }
-button.ds-choice-card:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }
