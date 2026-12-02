@@ -87,7 +87,7 @@ describe('EmployerDashboardOverview', () => {
     expect(await screen.findByRole('heading', { name: 'Xu hướng hồ sơ ứng tuyển' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: /Biểu đồ đường cong hồ sơ ứng tuyển 7 ngày/ })).toBeInTheDocument()
     const funnel = screen.getByRole('list', { name: 'Phễu tuyển dụng' })
-    expect(within(funnel).getAllByRole('progressbar').map((bar) => bar.getAttribute('aria-label'))).toEqual([
+    expect(within(funnel).getAllByRole('listitem').map((item) => item.firstChild.textContent)).toEqual([
       'Nhận hồ sơ: 12', 'Phù hợp: 4', 'Phỏng vấn: 2', 'Trúng tuyển: 1', 'Không phù hợp: 3',
     ])
     expect(within(funnel).getByText('33,3%')).toBeInTheDocument()

@@ -99,6 +99,7 @@ export default function JobApplicationsTab({ job, summary, filter, onFilterChang
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <Toolbar
+        className="border-0 p-0"
         start={(
           <SearchInput
             aria-label={m.employer_job_cv_search_aria()}

@@ -146,7 +146,9 @@ export default function EmployerJobDetail({ publicId }) {
       />
       <Tabs
         ariaLabel={m.employer_job_detail_tabs_aria()}
-        panelClassName="pt-4"
+        className="min-w-0 rounded-xl border border-line bg-surface"
+        listClassName="px-3 sm:px-5"
+        panelClassName="p-4 sm:p-5"
         value={activeTab}
         onChange={(tab) => updateParams({ active_tab: tab })}
         items={tabs}
