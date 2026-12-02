@@ -145,7 +145,7 @@ describe('EmployerNotificationCenter', () => {
 describe('EmployerActivityFeed', () => {
   beforeEach(() => {
     api.getEmployerActivities.mockReset().mockImplementation(({ page }) => Promise.resolve({
-      count: 2,
+      count: 25,
       next: page === 1 ? 'next' : null,
       category_counts: { all: 2, applications: 1, jobs: 0, campaigns: 0, company: 1 },
       daily_counts: [{ date: '2026-11-21', count: 0 }, { date: '2026-11-22', count: 2 }],
@@ -155,21 +155,22 @@ describe('EmployerActivityFeed', () => {
     }))
   })
 
-  it('loads more history on demand and filters by period', async () => {
+  it('pages through the history and filters by period through the URL', async () => {
     const user = userEvent.setup()
     renderWidget(EmployerActivityFeed)
 
     expect(await screen.findByRole('link', { name: 'Có hồ sơ ứng tuyển mới' }))
       .toHaveAttribute('href', '/tuyendung/app/ho-so-ung-tuyen?application=app_1')
-    expect(screen.getByText('Đã hiển thị 1/2')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Lịch sử hoạt động' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Biểu đồ số hoạt động 14 ngày qua, tổng 2' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Xem thêm' }))
+    await user.click(screen.getByRole('button', { name: 'Trang 2' }))
     expect(await screen.findByText('Hồ sơ xác thực đã được duyệt')).toBeInTheDocument()
     expect(screen.getByText('Quản trị viên')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Xem thêm' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('location-search')).toHaveTextContent('?page=2')
 
     await user.click(screen.getByRole('button', { name: '30 ngày' }))
     await waitFor(() => expect(api.getEmployerActivities).toHaveBeenLastCalledWith({ days: '30', page: 1 }))
+    expect(screen.getByTestId('location-search')).toHaveTextContent('?days=30')
     expect(screen.getByRole('button', { name: 'Xóa bộ lọc' })).toBeInTheDocument()
   })
 })
