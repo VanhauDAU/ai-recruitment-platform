@@ -24919,17 +24919,6 @@ components:
       - submitted_cv_version
       - updated_at
       - viewed_at
-    ApplicationActivity:
-      type: object
-      properties:
-        date:
-          type: string
-          format: date
-        count:
-          type: integer
-      required:
-      - count
-      - date
     ApplicationBulkDeleteRequest:
       type: object
       description: Either the chosen applications, or every closed one under the list
@@ -30048,10 +30037,6 @@ components:
           $ref: '#/components/schemas/EmployerDashboardSummary'
         funnel:
           $ref: '#/components/schemas/EmployerDashboardFunnel'
-        application_activity:
-          type: array
-          items:
-            $ref: '#/components/schemas/ApplicationActivity'
         flash_badge:
           allOf:
           - $ref: '#/components/schemas/FlashBadgeState'
@@ -30066,7 +30051,6 @@ components:
             $ref: '#/components/schemas/RecentApplication'
       required:
       - account
-      - application_activity
       - flash_badge
       - funnel
       - recent_applications
@@ -30078,27 +30062,14 @@ components:
         public_id:
           type: string
           description: Mã tài khoản NTD (8 chữ số).
-        company_public_id:
-          type: string
-          nullable: true
-        company_name:
-          type: string
         recruiter_verification_status:
-          type: string
-        company_size:
-          type: string
-        work_location_name:
           type: string
         verification:
           $ref: '#/components/schemas/VerificationProgress'
       required:
-      - company_name
-      - company_public_id
-      - company_size
       - public_id
       - recruiter_verification_status
       - verification
-      - work_location_name
     EmployerDashboardFunnel:
       type: object
       properties:
@@ -30129,24 +30100,33 @@ components:
           type: integer
         jobs_draft:
           type: integer
-        job_views:
+        jobs_expiring_soon:
           type: integer
+          description: Tin đang tuyển hết hạn nộp hoặc hết hiển thị trong 7 ngày tới.
         applications_total:
           type: integer
         applications_new:
           type: integer
-        applications_shortlisted:
+        applications_this_week:
           type: integer
-        applications_interviewed:
+          description: Hồ sơ nộp trong 7 ngày gần nhất.
+        applications_last_week:
+          type: integer
+          description: Hồ sơ nộp trong 7 ngày trước đó.
+        interviews_today:
+          type: integer
+        interviews_upcoming:
           type: integer
       required:
-      - applications_interviewed
+      - applications_last_week
       - applications_new
-      - applications_shortlisted
+      - applications_this_week
       - applications_total
-      - job_views
+      - interviews_today
+      - interviews_upcoming
       - jobs_active
       - jobs_draft
+      - jobs_expiring_soon
       - jobs_hidden
       - jobs_total
     EmployerDpaAcceptanceRequest:
@@ -39080,23 +39060,20 @@ components:
           type: string
           format: date
           nullable: true
-        application_count:
-          type: integer
         view_count:
           type: integer
-        published_at:
-          type: string
-          format: date-time
-          nullable: true
         created_at:
           type: string
           format: date-time
+        pipeline:
+          allOf:
+          - $ref: '#/components/schemas/EmployerDashboardFunnel'
+          description: Số hồ sơ đã tới từng bước của tin.
       required:
-      - application_count
       - created_at
       - deadline
+      - pipeline
       - public_id
-      - published_at
       - status
       - status_label
       - title

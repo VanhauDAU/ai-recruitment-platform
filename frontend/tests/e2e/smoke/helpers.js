@@ -69,13 +69,11 @@ export async function mockPublicApi(page) {
         : path === '/api/employer/dashboard/'
           ? {
               account: {
-                public_id: '48261937', company_name: 'Công ty Acme',
-                company_size: '25-99', work_location_name: 'Hà Nội',
+                public_id: '48261937',
                 verification: { email_verified: true, phone_verified: false, company_linked: false, business_doc_submitted: false, candidate_dpa_submitted: false, dpa_accepted: false, representative_verified: false, first_job_posted: false },
               },
-              summary: { jobs_total: 0, jobs_active: 0, jobs_draft: 0, job_views: 0, applications_total: 0, applications_new: 0, applications_shortlisted: 0, applications_interviewed: 0 },
+              summary: { jobs_total: 0, jobs_active: 0, jobs_hidden: 0, jobs_draft: 0, jobs_expiring_soon: 0, applications_total: 0, applications_new: 0, applications_this_week: 0, applications_last_week: 0, interviews_today: 0, interviews_upcoming: 0 },
               funnel: { received: 0, shortlisted: 0, interviewed: 0, accepted: 0, rejected: 0 },
-              application_activity: Array.from({ length: 7 }, (_, index) => ({ date: `2026-07-${String(12 + index).padStart(2, '0')}`, count: 0 })),
               recent_jobs: [], recent_applications: [],
             }
         : path === '/api/public/locations/'
@@ -86,7 +84,7 @@ export async function mockPublicApi(page) {
             ? { count: 0, next: null, previous: null, results: [] }
             : ['/api/public/jobs/categories/', '/api/employer/industries/'].includes(path)
             ? []
-          : path === '/api/auth/sessions/'
+          : ['/api/auth/sessions/', '/api/employer/interviews/'].includes(path)
             ? []
           : path === '/api/public/applications/rules/'
             ? APPLICATION_RULES
