@@ -234,6 +234,30 @@ class CandidateNotificationApiTests(APITestCase):
         self.assertEqual(foreign.status_code, 404)
         self.assertEqual(read_all.data, {'updated': 0})
 
+    def test_connect_scope_keeps_only_chat_notices(self):
+        interview = emit_candidate_notification(
+            recipient=self.candidate,
+            event_type=Event.INTERVIEW_SCHEDULED,
+            dedupe_key='itv',
+            context=CONTEXT,
+        )
+        release_due_candidate_notifications()
+        scope = {'scope': 'connect'}
+
+        listing = self.client.get(reverse('candidate-notification-list'), scope)
+        count = self.client.get(reverse('candidate-notification-unread-count'), scope)
+        everything = self.client.get(reverse('candidate-notification-unread-count'))
+        read_all = self.client.post(reverse('candidate-notification-read-all') + '?scope=connect')
+
+        self.assertEqual(
+            [item['public_id'] for item in listing.data['results']], [interview.public_id]
+        )
+        self.assertEqual(count.data, {'count': 1})
+        self.assertEqual(everything.data, {'count': 2})
+        self.assertEqual(read_all.data, {'updated': 1})
+        self.delivered.refresh_from_db()
+        self.assertIsNone(self.delivered.read_at)
+
     def test_employer_cannot_use_candidate_inbox(self):
         employer = get_user_model().objects.create_user(
             email='notice-employer@example.com', password='password', role='employer'
