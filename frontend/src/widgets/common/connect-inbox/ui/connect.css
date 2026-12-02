@@ -270,13 +270,3 @@ a.connect-page__home:hover { color: var(--ds-fg); text-decoration: underline; }
 a.connect-page__home:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
 .connect-page__body { min-height: 0; flex: 1; }
 .connect-page__body .pc-inbox { border: 0; }
-
-/* ── Workspace NTD ──────────────────────────────────────── */
-.employer-connect { height: calc(var(--workspace-viewport, 100dvh) - 2 * var(--workspace-gutter, 0px)); min-height: 420px; }
-.employer-connect .pc-inbox { border-radius: 10px; }
-
-@media (max-width: 767px) {
-  .employer-connect { height: var(--workspace-viewport, 100dvh); margin: calc(-1 * var(--workspace-gutter, 0px)); }
-  .employer-connect .pc-inbox { border: 0; border-radius: 0; }
-}
-

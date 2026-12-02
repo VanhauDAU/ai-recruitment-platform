@@ -1,6 +1,6 @@
-import { DownloadOutlined, ReloadOutlined } from '@ant-design/icons'
-import { Button, Tooltip } from 'antd'
+import { DownloadIcon, RotateCwIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
+import { Button, Tooltip } from '@/shared/ui/core'
 import useApplicationCvDownload from '../model/use-application-cv-download'
 
 function safeFilename(name) {
@@ -10,10 +10,10 @@ function safeFilename(name) {
 export default function DownloadApplicationCvButton({ publicId, candidateName, sourceFile = false }) {
   const { download, working, failed } = useApplicationCvDownload(publicId, safeFilename(candidateName), { sourceFile })
   return (
-    <Tooltip title={m.employer_workspace_download_tooltip()}>
+    <Tooltip content={m.employer_workspace_download_tooltip()}>
       <Button
-        size="small"
-        icon={failed ? <ReloadOutlined /> : <DownloadOutlined />}
+        size="sm"
+        icon={failed ? <RotateCwIcon aria-hidden /> : <DownloadIcon aria-hidden />}
         loading={working}
         disabled={!publicId}
         onClick={download}

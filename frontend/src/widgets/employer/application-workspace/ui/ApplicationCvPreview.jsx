@@ -1,5 +1,4 @@
-import { ColumnWidthOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons'
-import { Alert, Button, Empty, Segmented, Skeleton, Tooltip } from 'antd'
+import { ScanIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react'
 import { useState } from 'react'
 import { applicationKeys, getApplicationCvFile } from '@/entities/application/application'
 import { CvDocumentPreview, UploadedCvPreview } from '@/entities/cv/cv'
@@ -7,9 +6,12 @@ import { DownloadApplicationCvButton } from '@/features/employer/candidate/downl
 import { ShareApplicationReviewButton } from '@/features/employer/candidate/share-application-review'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
+import { Alert, Button, EmptyState, IconButton, Segmented, SkeletonText } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 import { documentFromVersion } from '../model/application-workspace'
 import useCvZoom, { CV_PAGE_WIDTH } from '../model/use-cv-zoom'
 import ApplicationExtractedProfile from './ApplicationExtractedProfile'
+import './application-workspace.css'
 
 const SOURCE_LABELS = {
   builder: m.employer_workspace_app_cv_source_builder(),
@@ -19,25 +21,22 @@ const SOURCE_LABELS = {
 
 function ZoomControls({ zoom }) {
   return (
-    <div className="aw-zoom" role="group" aria-label={m.employer_workspace_app_zoom()} title={m.employer_workspace_app_zoom_hint()}>
-      <Tooltip title={m.employer_workspace_app_zoom_out()}>
-        <Button type="text" icon={<ZoomOutOutlined />} aria-label={m.employer_workspace_app_zoom_out()} disabled={!zoom.canZoomOut} onClick={zoom.zoomOut} />
-      </Tooltip>
-      <output className="aw-zoom__value" aria-live="polite">{Math.round(zoom.zoom * 100)}%</output>
-      <Tooltip title={m.employer_workspace_app_zoom_in()}>
-        <Button type="text" icon={<ZoomInOutlined />} aria-label={m.employer_workspace_app_zoom_in()} disabled={!zoom.canZoomIn} onClick={zoom.zoomIn} />
-      </Tooltip>
-      <Tooltip title={m.employer_workspace_app_zoom_fit()}>
-        <Button type="text" icon={<ColumnWidthOutlined />} aria-label={m.employer_workspace_app_zoom_fit()} disabled={zoom.isFit} onClick={zoom.reset} />
-      </Tooltip>
+    <div className="ml-auto inline-flex items-center gap-0.5" role="group" aria-label={m.employer_workspace_app_zoom()} title={m.employer_workspace_app_zoom_hint()}>
+      <IconButton size="sm" label={m.employer_workspace_app_zoom_out()} disabled={!zoom.canZoomOut} onClick={zoom.zoomOut}>
+        <ZoomOutIcon aria-hidden />
+      </IconButton>
+      <output className="min-w-11 text-center text-xs font-semibold text-fg-muted tabular-nums" aria-live="polite">{Math.round(zoom.zoom * 100)}%</output>
+      <IconButton size="sm" label={m.employer_workspace_app_zoom_in()} disabled={!zoom.canZoomIn} onClick={zoom.zoomIn}>
+        <ZoomInIcon aria-hidden />
+      </IconButton>
+      <IconButton size="sm" label={m.employer_workspace_app_zoom_fit()} disabled={zoom.isFit} onClick={zoom.reset}>
+        <ScanIcon aria-hidden />
+      </IconButton>
     </div>
   )
 }
 
-function Placeholder({ children }) {
-  return <div className="aw-cv-placeholder">{children}</div>
-}
-
+/** CV đã nộp (bản dựng hoặc tệp gốc) với thu phóng, tải PDF, mời đánh giá; hoặc hồ sơ trích xuất. */
 export default function ApplicationCvPreview({
   candidateName,
   selectedApplication,
@@ -46,7 +45,6 @@ export default function ApplicationCvPreview({
   loading,
   error,
   onRetry,
-  className = '',
 }) {
   // 'cv': CV gốc; 'profile': hồ sơ trích xuất từ CV đó (chỉ khi tính năng phân tích AI bật).
   const [view, setView] = useState('cv')
@@ -57,7 +55,7 @@ export default function ApplicationCvPreview({
   const previewDocument = sourceFile ? null : documentFromVersion(snapshot?.cv)
   const ready = Boolean(selectedPublicId && !loading && !error)
   const zoomable = ready && !showProfile && Boolean(previewDocument || sourceFile)
-  const zoom = useCvZoom(zoomable, selectedPublicId)
+  const { containerRef, ...zoom } = useCvZoom(zoomable, selectedPublicId)
   const cvTitle = snapshot?.submitted_cv_title
     || selectedApplication?.submitted_cv_title
     || selectedApplication?.cv_title
@@ -67,23 +65,16 @@ export default function ApplicationCvPreview({
     : SOURCE_LABELS[snapshot?.submitted_cv_source] || snapshot?.submitted_cv_source
 
   return (
-    <section
-      aria-label={m.employer_workspace_app_cv_preview()}
-      data-testid="application-cv-preview"
-      className={`aw-cv ${className}`}
-    >
-      <header className="aw-panel-head">
-        <div className="min-w-0">
-          <h2 className="aw-panel-title truncate">{selectedPublicId ? cvTitle : m.employer_workspace_app_cv_preview()}</h2>
-          {ready && snapshot && (
-            <p className="aw-panel-sub truncate">
-              {[sourceLabel, sourceFile ? m.employer_workspace_app_cv_uploaded_file() : m.employer_workspace_app_cv_snapshot()].filter(Boolean).join(' · ')}
-            </p>
-          )}
-        </div>
-        {profileAvailable && selectedPublicId && (
+    <div data-testid="application-cv-preview" className="min-w-0">
+      <Panel
+        flush
+        title={cvTitle}
+        description={ready && snapshot
+          ? [sourceLabel, sourceFile ? m.employer_workspace_app_cv_uploaded_file() : m.employer_workspace_app_cv_snapshot()].filter(Boolean).join(' · ')
+          : undefined}
+        actions={profileAvailable && (
           <Segmented
-            size="small"
+            size="sm"
             aria-label={m.employer_workspace_app_mode_aria()}
             value={view}
             onChange={setView}
@@ -93,9 +84,8 @@ export default function ApplicationCvPreview({
             ]}
           />
         )}
-      </header>
-      {selectedPublicId && (
-        <div className="aw-actionbar" role="toolbar" aria-label={m.employer_workspace_app_cv_actions()}>
+      >
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2" role="toolbar" aria-label={m.employer_workspace_app_cv_actions()}>
           <DownloadApplicationCvButton publicId={selectedPublicId} candidateName={candidateName} sourceFile={sourceFile} />
           <ShareApplicationReviewButton
             publicId={selectedPublicId}
@@ -105,62 +95,48 @@ export default function ApplicationCvPreview({
           />
           {zoomable && <ZoomControls zoom={zoom} />}
         </div>
-      )}
-
-      {showProfile && selectedPublicId && (
-        <div className="min-h-96 flex-1 overflow-y-auto bg-white">
-          <ApplicationExtractedProfile key={selectedPublicId} publicId={selectedPublicId} />
-        </div>
-      )}
-      <div ref={zoom.containerRef} className={`aw-cv-viewport${showProfile ? ' hidden' : ''}`}>
-        {!selectedPublicId && (
-          <Placeholder>
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={m.employer_workspace_app_select_cv_left()} />
-          </Placeholder>
-        )}
-        {selectedPublicId && loading && (
-          <div className="aw-cv-page aw-cv-page--loading">
-            <Skeleton active avatar paragraph={{ rows: 18 }} />
+        {showProfile && (
+          <div className="aw-cv-viewport bg-surface">
+            <ApplicationExtractedProfile key={selectedPublicId} publicId={selectedPublicId} />
           </div>
         )}
-        {selectedPublicId && !loading && error && (
-          <Alert
-            showIcon
-            type="error"
-            message={m.employer_workspace_app_cv_load_error()}
-            description={getApiErrorMessage(error, m.employer_workspace_try_again_later())}
-            action={<Button size="small" danger onClick={onRetry}>{m.employer_workspace_retry()}</Button>}
-          />
-        )}
-        {ready && !sourceFile && !previewDocument && (
-          <Placeholder>
-            <Empty description={m.employer_workspace_app_no_cv_preview()} />
-          </Placeholder>
-        )}
-        {ready && sourceFile && (
-          // Trình xem PDF tự vừa bề rộng khung (`view=FitH`), nên đổi bề rộng là đổi mức thu phóng.
-          <div className="aw-cv-stage aw-cv-stage--file">
-            <UploadedCvPreview
-              source={{ queryKey: applicationKeys.cvFile(selectedPublicId), load: () => getApplicationCvFile(selectedPublicId) }}
-              title={cvTitle}
-              className="aw-cv-file"
-              style={{ width: CV_PAGE_WIDTH * zoom.zoom }}
-            />
-          </div>
-        )}
-        {ready && previewDocument && (
-          <div className="aw-cv-stage">
-            <div className="aw-cv-page" style={{ zoom: zoom.zoom }}>
-              <CvDocumentPreview
-                document={previewDocument}
-                rendererKey={snapshot.cv.template_renderer_key}
-                assets={snapshot.cv.assets}
-                editorChrome={false}
+        <div ref={containerRef} className="aw-cv-viewport" hidden={showProfile}>
+          {loading && <div className="aw-cv-page aw-cv-page--loading"><SkeletonText lines={14} avatar /></div>}
+          {!loading && error && (
+            <Alert
+              tone="danger"
+              title={m.employer_workspace_app_cv_load_error()}
+              action={<Button size="sm" onClick={onRetry}>{m.employer_workspace_retry()}</Button>}
+            >
+              {getApiErrorMessage(error, m.employer_workspace_try_again_later())}
+            </Alert>
+          )}
+          {ready && !sourceFile && !previewDocument && <EmptyState compact title={m.employer_workspace_app_no_cv_preview()} />}
+          {ready && sourceFile && (
+            // Trình xem PDF tự vừa bề rộng khung (`view=FitH`), nên đổi bề rộng là đổi mức thu phóng.
+            <div className="aw-cv-stage aw-cv-stage--file">
+              <UploadedCvPreview
+                source={{ queryKey: applicationKeys.cvFile(selectedPublicId), load: () => getApplicationCvFile(selectedPublicId) }}
+                title={cvTitle}
+                className="aw-cv-file"
+                style={{ width: CV_PAGE_WIDTH * zoom.zoom }}
               />
             </div>
-          </div>
-        )}
-      </div>
-    </section>
+          )}
+          {ready && previewDocument && (
+            <div className="aw-cv-stage">
+              <div className="aw-cv-page" style={{ zoom: zoom.zoom }}>
+                <CvDocumentPreview
+                  document={previewDocument}
+                  rendererKey={snapshot.cv.template_renderer_key}
+                  assets={snapshot.cv.assets}
+                  editorChrome={false}
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </Panel>
+    </div>
   )
 }

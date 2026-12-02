@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { Button, Skeleton } from 'antd'
 import { applicationKeys, getRecruiterApplicationMatch } from '@/entities/application/application'
 import { FitBreakdown } from '@/entities/application/job-fit'
 import { m } from '@/shared/config/i18n'
+import { Button, SkeletonText } from '@/shared/ui/core'
 
 const POLL_MS = 5000
 const FAILED_COPY = {
@@ -30,11 +30,11 @@ export default function ApplicationMatchDetail({ application }) {
   return (
     <>
       <p className="fit-drawer__job">{m.employer_workspace_match_job({ job: application.job_title || '' })}</p>
-      {matchQuery.isLoading && <Skeleton active paragraph={{ rows: 8 }} />}
+      {matchQuery.isLoading && <SkeletonText lines={8} />}
       {matchQuery.isError && (
         <Note>
           {m.employer_workspace_app_fit_load_failed()}{' '}
-          <Button type="link" size="small" className="!p-0" onClick={() => matchQuery.refetch()}>
+          <Button variant="link" size="sm" onClick={() => matchQuery.refetch()}>
             {m.employer_workspace_app_fit_retry()}
           </Button>
         </Note>

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  apiOrdering,
   findCachedApplication,
-  initialsOf,
   pendingNoticeOf,
+  scopeBack,
   statusSteps,
+  tableOrdering,
 } from './application-workspace'
 
 describe('application workspace model', () => {
@@ -32,8 +34,28 @@ describe('application workspace model', () => {
     expect(pendingNoticeOf([{ to_status: 'viewed', can_undo: false }])).toBeNull()
   })
 
-  it('builds two-letter initials from the last words of a name', () => {
-    expect(initialsOf('Lê Văn Hậu')).toBe('VH')
-    expect(initialsOf('')).toBe('UV')
+  it('maps the column sort of the table onto the orderings the API knows', () => {
+    expect(tableOrdering('')).toBe('-applied_at')
+    expect(tableOrdering('oldest')).toBe('applied_at')
+    expect(tableOrdering('ai_match')).toBe('-ai_match')
+    // Cột ngày đổi qua lại mới ↔ cũ; tên và mức phù hợp bấm lần hai về mặc định.
+    expect(apiOrdering('', '-applied_at')).toBe('oldest')
+    expect(apiOrdering('-applied_at', 'applied_at')).toBe('')
+    expect(apiOrdering('candidate', '-applied_at')).toBe('name')
+    expect(apiOrdering('-candidate', 'candidate')).toBe('')
+    expect(apiOrdering('ai_match', '-applied_at')).toBe('ai_match')
+    expect(apiOrdering('', '-ai_match')).toBe('')
+  })
+
+  it('goes back to the job or the campaign the page was opened from', () => {
+    expect(scopeBack({ job: 'jb_1', campaign: 'cp_1' })).toEqual({
+      to: '/tuyendung/app/tin-tuyen-dung/jb_1',
+      label: 'Quay lại chi tiết tin tuyển dụng',
+    })
+    expect(scopeBack({ job: '', campaign: 'cp_1' })).toEqual({
+      to: '/tuyendung/app/chien-dich/cp_1?active_tab=apply_cv',
+      label: 'Quay lại chiến dịch tuyển dụng',
+    })
+    expect(scopeBack({ job: '', campaign: '' })).toBeNull()
   })
 })

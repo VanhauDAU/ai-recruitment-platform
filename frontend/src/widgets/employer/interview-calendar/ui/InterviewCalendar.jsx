@@ -1,28 +1,27 @@
-import { CalendarClockIcon, CalendarIcon, ClockIcon, HourglassIcon } from 'lucide-react'
-import { Alert, Button } from 'antd'
+import { CalendarClockIcon, CalendarIcon, ClockIcon, HourglassIcon, PlusIcon } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
-import { getIntlLocale, m } from '@/shared/config/i18n'
-import WorkspaceStatusTiles from '@/shared/ui/workspace-list/WorkspaceStatusTiles'
+import { m } from '@/shared/config/i18n'
+import { formatNumber } from '@/shared/lib/format'
+import { Alert, Button, EmptyState, QueryState, SkeletonText } from '@/shared/ui/core'
+import { Page, PageHeader, Panel, StatTiles } from '@/shared/ui/layout'
 import InterviewList from './InterviewList'
 import InterviewMonth from './InterviewMonth'
 import InterviewToolbar from './InterviewToolbar'
-import '@/shared/ui/workspace-list/workspace-list.css'
-import '@/shared/ui/workspace-list/workspace-table.css'
 import './interview-calendar.css'
 
 const InterviewQuickView = lazy(() => import('./InterviewQuickView'))
 const SchedulePicker = lazy(() => import('./SchedulePicker'))
 
 const TILES = [
-  { key: 'today', label: m.interview_tile_today(), icon: <ClockIcon />, count: 'today' },
-  { key: 'week', label: m.interview_tile_week(), icon: <CalendarClockIcon />, count: 'this_week' },
-  { key: 'month', label: m.interview_tile_month(), icon: <CalendarIcon />, count: 'this_month' },
-  { key: 'awaiting', label: m.interview_tile_awaiting(), icon: <HourglassIcon />, count: 'awaiting' },
+  { key: 'today', label: m.interview_tile_today(), icon: <ClockIcon aria-hidden />, count: 'today' },
+  { key: 'week', label: m.interview_tile_week(), icon: <CalendarClockIcon aria-hidden />, count: 'this_week' },
+  { key: 'month', label: m.interview_tile_month(), icon: <CalendarIcon aria-hidden />, count: 'this_month' },
+  { key: 'awaiting', label: m.interview_tile_awaiting(), icon: <HourglassIcon aria-hidden />, count: 'awaiting' },
 ]
 
 /**
  * Lịch phỏng vấn của NTD: ô số liệu (bấm để lọc), thanh công cụ, danh sách theo ngày hoặc
- * lịch tháng. Bấm một buổi: người tổ chức mở drawer hồ sơ (`onOpenApplication`, do trang
+ * lịch tháng. Bấm một buổi: người tổ chức mở Sheet hồ sơ (`onOpenApplication`, do trang
  * ghép); đồng nghiệp/owner xem bản chỉ đọc. `onSchedule(application)` mở form đặt lịch.
  */
 export default function InterviewCalendar({ calendar, onOpenApplication, onSchedule }) {
@@ -30,7 +29,7 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
   const [quick, setQuick] = useState(null)
   const { summary, view, filters, listQuery } = calendar
   // Ô "Chờ xác nhận" là bộ lọc trạng thái; ba ô còn lại là khoảng thời gian của danh sách.
-  const tile = filters.status === 'awaiting' ? 'awaiting' : view === 'list' && calendar.range
+  const tile = filters.status === 'awaiting' ? 'awaiting' : view === 'list' ? calendar.range : ''
   const quickInterview = quick || (calendar.focus && calendar.focus.access !== 'organizer' ? calendar.focus : null)
 
   function open(interview) {
@@ -43,69 +42,71 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
   }
 
   const empty = (
-    <div className="ic-empty">
-      <CalendarIcon aria-hidden />
-      <strong>{calendar.hasFilters ? m.interview_empty_filtered() : m.interview_empty_range()}</strong>
-      <p>{m.interview_empty_hint()}</p>
-      {calendar.hasFilters
+    <EmptyState
+      icon={<CalendarIcon />}
+      title={calendar.hasFilters ? m.interview_empty_filtered() : m.interview_empty_range()}
+      description={m.interview_empty_hint()}
+      action={calendar.hasFilters
         ? <Button onClick={calendar.clearFilters}>{m.interview_clear_filters()}</Button>
-        : onSchedule && <Button type="primary" onClick={() => setPicking(true)}>{m.interview_schedule()}</Button>}
-    </div>
+        : onSchedule && <Button variant="primary" onClick={() => setPicking(true)}>{m.interview_schedule()}</Button>}
+    />
   )
 
   return (
-    <section className="wt-page ic-page">
-      <WorkspaceStatusTiles
+    <Page width="wide">
+      <PageHeader
+        title={m.interview_page_title()}
+        actions={onSchedule && (
+          <Button variant="primary" icon={<PlusIcon aria-hidden />} onClick={() => setPicking(true)}>{m.interview_schedule()}</Button>
+        )}
+      />
+      <StatTiles
         ariaLabel={m.interview_tiles()}
         value={tile}
-        onChange={(value) => (value === 'awaiting'
+        onChange={(value) => (value === 'awaiting' || (!value && tile === 'awaiting')
           ? calendar.setFilters({ status: filters.status === 'awaiting' ? '' : 'awaiting' })
-          : calendar.setRange(value, { view: '', status: filters.status === 'awaiting' ? '' : filters.status }))}
+          : calendar.setRange(value || 'next30', { view: '', status: filters.status === 'awaiting' ? '' : filters.status }))}
         items={TILES.map((item) => ({
           key: item.key,
           value: item.key,
           label: item.label,
           icon: item.icon,
-          count: summary ? summary[item.count].toLocaleString(getIntlLocale()) : undefined,
+          count: summary ? formatNumber(summary[item.count]) : undefined,
         }))}
       />
       {summary?.reschedule_requested > 0 && filters.status !== 'reschedule_requested' && (
         <Alert
-          type="warning"
-          showIcon
-          className="ic-alert"
+          tone="warning"
           title={m.interview_reschedule_alert({ count: summary.reschedule_requested })}
           action={(
-            <Button size="small" type="link" onClick={() => calendar.setFilters({ status: 'reschedule_requested' })}>
+            <Button size="sm" variant="ghost" onClick={() => calendar.setFilters({ status: 'reschedule_requested' })}>
               {m.interview_reschedule_alert_action()}
             </Button>
           )}
         />
       )}
-      <div className="wt-table ic-panel" data-testid="interview-calendar">
-        <InterviewToolbar calendar={calendar} onSchedule={onSchedule ? () => setPicking(true) : undefined} />
-        {listQuery.isError ? (
-          <div className="p-3">
-            <Alert
-              showIcon
-              type="error"
-              title={m.interview_load_failed()}
-              action={<Button size="small" danger onClick={() => listQuery.refetch()}>{m.interview_retry()}</Button>}
-            />
+      <div data-testid="interview-calendar">
+        <Panel flush>
+          <InterviewToolbar calendar={calendar} />
+          <div className="[&>.ds-alert]:m-3">
+            {view === 'month' ? (
+              <QueryState query={listQuery} skeleton={<SkeletonText lines={8} className="p-4" />} isEmpty={() => false}>
+                <InterviewMonth calendar={calendar} onOpen={open} />
+              </QueryState>
+            ) : (
+              <QueryState query={listQuery} skeleton={<SkeletonText lines={6} className="p-4" />} empty={empty}>
+                <InterviewList
+                  interviews={calendar.interviews}
+                  focusId={calendar.highlightId}
+                  todayKey={calendar.todayKey}
+                  tomorrowKey={calendar.tomorrowKey}
+                  onOpen={open}
+                  empty={empty}
+                />
+              </QueryState>
+            )}
           </div>
-        ) : view === 'month' ? (
-          <InterviewMonth calendar={calendar} onOpen={open} />
-        ) : (
-          <InterviewList
-            interviews={calendar.interviews}
-            loading={listQuery.isLoading}
-            focusId={calendar.highlightId}
-            todayKey={calendar.todayKey}
-            tomorrowKey={calendar.tomorrowKey}
-            onOpen={open}
-            empty={empty}
-          />
-        )}
+        </Panel>
       </div>
       <Suspense fallback={null}>
         {quickInterview && <InterviewQuickView interview={quickInterview} onClose={closeQuick} />}
@@ -119,6 +120,6 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
           />
         )}
       </Suspense>
-    </section>
+    </Page>
   )
 }

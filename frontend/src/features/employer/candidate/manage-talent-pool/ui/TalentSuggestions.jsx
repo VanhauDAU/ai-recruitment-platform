@@ -1,20 +1,18 @@
-import { SendOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Empty, Select, Skeleton, Tag } from 'antd'
+import { SendIcon } from 'lucide-react'
 import { applicationKeys, getTalentSuggestions, inviteFromTalentPool } from '@/entities/application/application'
-import { getEmployerJobPage, jobKeys } from '@/entities/job/job'
+import { EmployerJobSelect } from '@/entities/job/job'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
 import { m } from '@/shared/config/i18n'
+import { message } from '@/shared/lib/toast'
+import { Badge, Button, EmptyState, QueryState, SkeletonText } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 
-/** Re-match pool members to one open job and invite them to apply. */
+const ACTIVE_JOBS = { status: 'active' }
+
+/** Xếp lại người trong kho theo một tin đang tuyển và mời họ ứng tuyển. */
 export default function TalentSuggestions({ jobPublicId, onJobChange }) {
   const queryClient = useQueryClient()
-  const jobParams = { status: 'active', page_size: 100 }
-  const jobsQuery = useQuery({
-    queryKey: jobKeys.employerList(jobParams),
-    queryFn: () => getEmployerJobPage(jobParams),
-  })
   const suggestionsQuery = useQuery({
     queryKey: applicationKeys.talentSuggestions(jobPublicId),
     queryFn: () => getTalentSuggestions(jobPublicId),
@@ -28,54 +26,56 @@ export default function TalentSuggestions({ jobPublicId, onJobChange }) {
     },
     onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_pool_invite_error())),
   })
-  const jobs = jobsQuery.data?.results || []
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h2 className="text-sm font-bold text-slate-900">{m.employer_workspace_pool_suggestions_title()}</h2>
-      <p className="mt-1 text-xs text-slate-500">{m.employer_workspace_pool_suggestions_description()}</p>
-      <Select
-        className="!mt-3 w-full"
+    <Panel
+      title={m.employer_workspace_pool_suggestions_title()}
+      description={m.employer_workspace_pool_suggestions_description()}
+      bodyClassName="flex flex-col gap-3"
+    >
+      <EmployerJobSelect
         aria-label={m.employer_workspace_pool_select_job()}
         placeholder={m.employer_workspace_pool_select_job()}
-        loading={jobsQuery.isPending}
-        value={jobPublicId || undefined}
-        options={jobs.map((job) => ({ value: job.public_id, label: job.title }))}
+        params={ACTIVE_JOBS}
+        value={jobPublicId}
         onChange={onJobChange}
-        showSearch
-        optionFilterProp="label"
       />
-      <div className="mt-3">
-        {!jobPublicId && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={m.employer_workspace_pool_select_job_hint()} />}
-        {jobPublicId && suggestionsQuery.isPending && <Skeleton active paragraph={{ rows: 3 }} />}
-        {suggestionsQuery.isError && <Alert showIcon type="error" title={m.employer_workspace_pool_suggestions_error()} />}
-        {suggestionsQuery.data?.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={m.employer_workspace_pool_suggestions_empty()} />}
-        <ul className="space-y-2">
-          {(suggestionsQuery.data || []).map(({ entry, score, reasons, already_invited: invited }) => (
-            <li key={entry.public_id} className="rounded-xl border border-slate-200 p-3">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-800">{entry.candidate_name}</p>
-                  <p className="truncate text-[11px] text-slate-500">{m.employer_workspace_pool_applied_before({ job: entry.source_job_title })}</p>
-                </div>
-                <Tag>{m.employer_workspace_pool_score({ score })}</Tag>
-              </div>
-              <div className="mt-2 flex flex-wrap gap-1">{reasons.map((reason) => <Tag key={reason}>{reason}</Tag>)}</div>
-              <Button
-                size="small"
-                type={invited ? 'default' : 'primary'}
-                icon={<SendOutlined />}
-                disabled={invited}
-                loading={inviteMutation.isPending && inviteMutation.variables?.entryId === entry.public_id}
-                className="!mt-2"
-                onClick={() => inviteMutation.mutate({ entryId: entry.public_id, name: entry.candidate_name })}
-              >
-                {invited ? m.employer_workspace_pool_invited() : m.employer_workspace_pool_invite()}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+      {!jobPublicId ? <EmptyState compact title={m.employer_workspace_pool_select_job_hint()} /> : (
+        <QueryState
+          query={suggestionsQuery}
+          skeleton={<SkeletonText lines={3} />}
+          errorTitle={m.employer_workspace_pool_suggestions_error()}
+          empty={<EmptyState compact title={m.employer_workspace_pool_suggestions_empty()} />}
+        >
+          {(suggestions) => (
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {suggestions.map(({ entry, score, reasons, already_invited: invited }) => (
+                <li key={entry.public_id} className="rounded-lg border border-line p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="m-0 truncate text-sm font-semibold">{entry.candidate_name}</p>
+                      <p className="m-0 truncate text-xs text-fg-subtle">{m.employer_workspace_pool_applied_before({ job: entry.source_job_title })}</p>
+                    </div>
+                    <Badge tone="brand">{m.employer_workspace_pool_score({ score })}</Badge>
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1">{reasons.map((reason) => <Badge key={reason}>{reason}</Badge>)}</div>
+                  <Button
+                    size="sm"
+                    className="mt-2"
+                    variant={invited ? 'secondary' : 'primary'}
+                    icon={<SendIcon aria-hidden />}
+                    disabled={invited}
+                    loading={inviteMutation.isPending && inviteMutation.variables?.entryId === entry.public_id}
+                    onClick={() => inviteMutation.mutate({ entryId: entry.public_id, name: entry.candidate_name })}
+                  >
+                    {invited ? m.employer_workspace_pool_invited() : m.employer_workspace_pool_invite()}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </QueryState>
+      )}
+    </Panel>
   )
 }

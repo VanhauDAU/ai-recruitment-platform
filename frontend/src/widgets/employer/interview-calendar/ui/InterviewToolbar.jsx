@@ -1,9 +1,12 @@
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ListIcon, PlusIcon, SearchIcon } from 'lucide-react'
-import { Button, DatePicker, Input, Segmented, Select } from 'antd'
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ListIcon } from 'lucide-react'
 import { getIntlLocale, m } from '@/shared/config/i18n'
-import dayjs from '@/shared/lib/dayjs'
+import { useListParams } from '@/shared/hooks/use-list-params'
+import { Button, Combobox, DateRangePicker, IconButton, SearchInput, Segmented, Select } from '@/shared/ui/core'
+import { Toolbar } from '@/shared/ui/layout'
 import { dayKey } from '../model/calendar-range'
 
+// Khoảng tự chọn tối đa ~3 tháng: danh sách theo ngày dài hơn khó đọc và nặng.
+const MAX_RANGE_DAYS = 91
 const RANGE_OPTIONS = [
   { value: 'today', label: m.interview_range_today() },
   { value: 'week', label: m.interview_range_week() },
@@ -11,6 +14,7 @@ const RANGE_OPTIONS = [
   { value: 'next30', label: m.interview_range_next30() },
 ]
 const STATUS_OPTIONS = [
+  { value: '', label: m.interview_filter_status_all() },
   { value: 'awaiting', label: m.interview_status_awaiting() },
   { value: 'confirmed', label: m.interview_status_confirmed() },
   { value: 'reschedule_requested', label: m.interview_status_reschedule_requested() },
@@ -18,16 +22,18 @@ const STATUS_OPTIONS = [
 ]
 
 /**
- * Same frame as the applications toolbar: view and period on the left, filters and
- * "Đặt lịch phỏng vấn" on the right. The month view swaps the period for ‹ month ›.
+ * Hàng trên: kiểu xem và khoảng thời gian (danh sách) hoặc ‹ tháng › (lịch tháng); hàng dưới:
+ * phạm vi công ty, người phỏng vấn, trạng thái và ô tìm (gõ tới đâu lọc tới đó).
  */
-export default function InterviewToolbar({ calendar, onSchedule }) {
+export default function InterviewToolbar({ calendar }) {
   const { view, range, filters, companyScope } = calendar
+  // Chỉ ô tìm đi qua useListParams (ghi `q` sau khi ngừng gõ); các lọc khác do lịch tự quản.
+  const { search, setSearch } = useListParams({ keys: ['q'] })
   const monthTitle = new Intl.DateTimeFormat(getIntlLocale(), { month: 'long', year: 'numeric' }).format(calendar.month)
 
   return (
-    <div className="wt-toolbar ic-toolbar">
-      <div className="ic-toolbar__period">
+    <>
+      <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2.5">
         <Segmented
           aria-label={m.interview_view()}
           value={view}
@@ -39,34 +45,47 @@ export default function InterviewToolbar({ calendar, onSchedule }) {
         />
         {view === 'list' ? (
           <>
-            <Segmented
-              aria-label={m.interview_range()}
-              value={range === 'custom' ? null : range}
-              onChange={(value) => calendar.setRange(value)}
-              options={RANGE_OPTIONS}
-              className="ic-toolbar__ranges"
-            />
-            <DatePicker.RangePicker
-              aria-label={m.interview_range_custom()}
-              format="DD/MM/YYYY"
-              allowClear={false}
-              value={range === 'custom' ? [dayjs(calendar.from), dayjs(calendar.to)] : null}
-              placeholder={[m.interview_range_from(), m.interview_range_to()]}
-              maxDate={dayjs(calendar.from).add(91, 'day')}
-              onChange={(values) => values && calendar.setCustomRange(dayKey(values[0].toDate()), dayKey(values[1].toDate()))}
-              className="ic-toolbar__dates"
-            />
+            <div className="max-w-full overflow-x-auto">
+              <Segmented
+                aria-label={m.interview_range()}
+                value={range === 'custom' ? null : range}
+                onChange={(value) => calendar.setRange(value)}
+                options={RANGE_OPTIONS}
+              />
+            </div>
+            <div className="w-full sm:w-64">
+              <DateRangePicker
+                aria-label={m.interview_range_custom()}
+                maxDays={MAX_RANGE_DAYS}
+                value={range === 'custom' ? { from: dayKey(calendar.from), to: dayKey(calendar.to) } : undefined}
+                placeholder={`${m.interview_range_from()} – ${m.interview_range_to()}`}
+                onChange={({ from, to }) => calendar.setCustomRange(from, to)}
+              />
+            </div>
           </>
         ) : (
-          <div className="ic-month-nav">
-            <Button icon={<ChevronLeftIcon />} aria-label={m.interview_month_previous()} onClick={() => calendar.shiftMonth(-1)} />
-            <strong className="ic-month-nav__title">{monthTitle}</strong>
-            <Button icon={<ChevronRightIcon />} aria-label={m.interview_month_next()} onClick={() => calendar.shiftMonth(1)} />
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:flex-none">
+            <IconButton label={m.interview_month_previous()} variant="secondary" onClick={() => calendar.shiftMonth(-1)}>
+              <ChevronLeftIcon aria-hidden />
+            </IconButton>
+            <strong className="min-w-0 flex-1 text-center text-[15px] capitalize sm:min-w-40">{monthTitle}</strong>
+            <IconButton label={m.interview_month_next()} variant="secondary" onClick={() => calendar.shiftMonth(1)}>
+              <ChevronRightIcon aria-hidden />
+            </IconButton>
             <Button onClick={() => calendar.setMonth(new Date())}>{m.interview_today()}</Button>
           </div>
         )}
       </div>
-      <div className="wt-filters ic-toolbar__filters">
+      <Toolbar
+        start={(
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            aria-label={m.interview_search()}
+            placeholder={m.interview_search_placeholder()}
+          />
+        )}
+      >
         {companyScope && (
           <Segmented
             aria-label={m.interview_scope()}
@@ -79,49 +98,25 @@ export default function InterviewToolbar({ calendar, onSchedule }) {
           />
         )}
         {companyScope && filters.scope === 'company' && (
-          <Select
-            size="large"
-            allowClear
-            showSearch={{ optionFilterProp: 'label' }}
-            aria-label={m.interview_member()}
-            placeholder={m.interview_member_all()}
-            value={filters.member || undefined}
-            popupMatchSelectWidth={false}
-            options={calendar.members.map((person) => ({ value: person.public_id, label: person.name }))}
-            onChange={(value) => calendar.setFilters({ member: value || '' })}
-          />
-        )}
-        <Select
-          size="large"
-          allowClear
-          aria-label={m.interview_filter_status()}
-          placeholder={m.interview_filter_status_all()}
-          value={filters.status || undefined}
-          popupMatchSelectWidth={false}
-          options={STATUS_OPTIONS}
-          onChange={(value) => calendar.setFilters({ status: value || '' })}
-        />
-        <Input
-          key={filters.q}
-          size="large"
-          allowClear
-          type="search"
-          className="wt-filters__search"
-          aria-label={m.interview_search()}
-          prefix={<SearchIcon className="text-slate-400" aria-hidden />}
-          placeholder={m.interview_search_placeholder()}
-          defaultValue={filters.q}
-          onChange={(event) => {
-            if (!event.target.value && filters.q) calendar.setFilters({ q: '' })
-          }}
-          onPressEnter={(event) => calendar.setFilters({ q: event.currentTarget.value.trim() })}
-        />
-        {onSchedule && (
-          <div className="wt-filters__extra">
-            <Button type="primary" size="large" icon={<PlusIcon />} onClick={onSchedule}>{m.interview_schedule()}</Button>
+          <div className="w-full sm:w-52">
+            <Combobox
+              aria-label={m.interview_member()}
+              placeholder={m.interview_member_all()}
+              value={filters.member}
+              options={calendar.members.map((person) => ({ value: person.public_id, label: person.name }))}
+              onChange={(value) => calendar.setFilters({ member: value })}
+            />
           </div>
         )}
-      </div>
-    </div>
+        <div className="w-full sm:w-48">
+          <Select
+            aria-label={m.interview_filter_status()}
+            value={filters.status}
+            options={STATUS_OPTIONS}
+            onChange={(value) => calendar.setFilters({ status: value })}
+          />
+        </div>
+      </Toolbar>
+    </>
   )
 }

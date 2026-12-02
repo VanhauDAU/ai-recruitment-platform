@@ -1,86 +1,29 @@
-import { CalendarOutlined, CloseOutlined, ExportOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons'
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Button, Drawer, Select } from 'antd'
+import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from 'lucide-react'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import {
   applicationKeys,
+  ApplicationStatusBadge,
   getApplicationHistory,
   getRecruiterApplicationSnapshot,
-  getRecruiterApplicationSubmissions,
 } from '@/entities/application/application'
 import { FitScoreChip } from '@/entities/application/job-fit'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
-import FolderTabs from '@/shared/ui/folder-tabs/FolderTabs'
-import { formatApplicationDate, initialsOf } from '../model/application-workspace'
+import { formatDate } from '@/shared/lib/format'
+import { Avatar, IconButton, Menu, Sheet, SheetTitle, SkeletonText, Tabs } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
+import { candidateNameOf } from '../model/application-workspace'
 import { canScheduleInterview, useApplicationInterviews } from '../model/interview-rounds'
 import ApplicationAssessmentSection from './ApplicationAssessmentSection'
 import ApplicationInfoTab from './ApplicationInfoTab'
 import ApplicationInterviewsTab from './ApplicationInterviewsTab'
 import ApplicationReviewsSection from './ApplicationReviewsSection'
-import { StatusPill } from './ApplicationTable'
 import InterviewBadge from './InterviewBadge'
-import MessageCandidateButton from './MessageCandidateButton'
 
-/** "Lần 3 · mới nhất ▾": xem lại CV và kết quả của các lần nộp trước vào cùng tin. */
-function SubmissionSwitcher({ application, value, onChange }) {
-  const number = application.submission_number || 1
-  const query = useQuery({
-    queryKey: applicationKeys.submissions(application.public_id),
-    queryFn: () => getRecruiterApplicationSubmissions(application.public_id),
-    enabled: number > 1,
-  })
-  if (number < 2) return null
-  const previous = Array.isArray(query.data) ? query.data : []
-  const options = [
-    { value: '', label: m.employer_workspace_app_submission_latest({ number }) },
-    ...previous.map((item, index) => ({
-      value: item.public_id,
-      label: `${m.employer_workspace_app_submission({ number: number - index - 1 })} · ${formatApplicationDate(item.applied_at)}`,
-    })),
-  ]
-  return (
-    <Select
-      size="small"
-      aria-label={m.employer_workspace_app_previous_submissions()}
-      loading={query.isLoading}
-      value={value}
-      options={options}
-      popupMatchSelectWidth={false}
-      onChange={(next) => onChange(next ? previous.find((item) => item.public_id === next) : null)}
-    />
-  )
-}
-
-// Tab Đánh giá AI tải khi mở, dùng chung chunk với drawer mức phù hợp ở trang tin/chiến dịch.
+// Tab Đánh giá AI tải khi mở, dùng chung chunk với Sheet mức phù hợp ở trang tin/chiến dịch.
 const ApplicationMatchDetail = lazy(() => import('@/features/employer/candidate/view-application-match').then((module) => ({ default: module.ApplicationMatchDetail })))
-
-/**
- * Vị trí vùng nội dung bên phải sidebar (`[data-workspace-main]` của layout), theo dõi khi
- * sidebar thu/mở hay cửa sổ đổi cỡ. `null` khi không có vùng này (trang ngoài layout, test).
- */
-function useWorkspaceFrame() {
-  const [frame, setFrame] = useState(null)
-  useEffect(() => {
-    const main = document.querySelector('[data-workspace-main]')
-    if (!main || typeof ResizeObserver === 'undefined') return undefined
-    const measure = () => {
-      const rect = main.getBoundingClientRect()
-      setFrame({ top: Math.round(rect.top), width: Math.round(rect.width) })
-    }
-    // ResizeObserver đo ngay lần đầu khi bắt đầu theo dõi.
-    const observer = new ResizeObserver(measure)
-    observer.observe(main)
-    window.addEventListener('resize', measure)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', measure)
-    }
-  }, [])
-  return frame
-}
 
 /** Snapshot and history of the shown submission (shared cache with the workspace hook). */
 function useSubmissionData(publicId) {
@@ -99,44 +42,50 @@ function useSubmissionData(publicId) {
   return { snapshotQuery, historyQuery }
 }
 
+/** ‹ 3 / 20 › trong danh sách đang xem (phím ←/→ cũng chuyển). */
+function SiblingNav({ workspace, tab }) {
+  const { previousApplication, nextApplication } = workspace
+  if (workspace.view !== 'list' || workspace.position <= 0) return null
+  return (
+    <span className="inline-flex items-center gap-0.5 text-[13px] text-fg-subtle tabular-nums">
+      <IconButton size="sm" label={m.employer_workspace_app_previous()} disabled={!previousApplication} onClick={() => workspace.openApplication(previousApplication, tab)}>
+        <ChevronLeftIcon aria-hidden />
+      </IconButton>
+      <span className="max-sm:hidden">{workspace.position} / {workspace.applicationCount}</span>
+      <IconButton size="sm" label={m.employer_workspace_app_next()} disabled={!nextApplication} onClick={() => workspace.openApplication(nextApplication, tab)}>
+        <ChevronRightIcon aria-hidden />
+      </IconButton>
+    </span>
+  )
+}
+
 /**
- * Chi tiết hồ sơ trượt từ phải: ứng viên ở trên, dưới là các tab Thông tin ứng tuyển,
- * Đánh giá AI, Bình luận, Phỏng vấn. ‹ › (và phím ←/→) chuyển hồ sơ trong danh sách.
+ * Chi tiết hồ sơ trên Sheet phủ vùng nội dung: đầu Sheet gọn (tên, trạng thái, tin, vài dữ
+ * kiện chính, ‹ ›, menu thêm), dưới là các tab Thông tin, Đánh giá AI, Nhận xét, Phỏng vấn.
  */
 export default function ApplicationDetailDrawer({ workspace }) {
-  const { activeTab, previousApplication, nextApplication } = workspace
+  const { activeTab, previousApplication, nextApplication, scheduleInterview } = workspace
   const open = Boolean(workspace.selectedPublicId)
-  // Giữ hồ sơ vừa đóng để nội dung còn nguyên trong lúc drawer trượt ra.
+  // Giữ hồ sơ vừa đóng để nội dung còn nguyên trong lúc Sheet trượt ra.
   const [shown, setShown] = useState({ id: workspace.selectedPublicId, application: workspace.selectedApplication })
   if (open && (shown.id !== workspace.selectedPublicId || shown.application !== workspace.selectedApplication)) {
     setShown({ id: workspace.selectedPublicId, application: workspace.selectedApplication })
   }
   const { id: selectedPublicId, application } = shown
-  const frame = useWorkspaceFrame()
   // Lần nộp cũ đang xem, chỉ của hồ sơ đang mở: chuyển hồ sơ là về lần mới nhất.
   const [olderSubmission, setOlderSubmission] = useState({ of: '', item: null })
   const submission = olderSubmission.of === selectedPublicId ? olderSubmission.item : null
   const setSubmission = (item) => setOlderSubmission({ of: selectedPublicId, item })
-  const shownId = submission?.public_id || selectedPublicId
-  const { snapshotQuery, historyQuery } = useSubmissionData(shownId)
+  const { snapshotQuery, historyQuery } = useSubmissionData(submission?.public_id || selectedPublicId)
   const snapshot = snapshotQuery.data
-  const candidateName = snapshot?.contact_name
-    || application?.candidate_name
-    || application?.candidate_email
-    || m.employer_workspace_app_candidate_fallback()
-  const email = snapshot?.contact_email || application?.candidate_email
+  const candidateName = snapshot?.contact_name || candidateNameOf(application)
   const openJobs = application?.candidate_open_jobs || 1
   const connectEnabled = useSiteSettings().settings.connect_enabled === true
-  const { scheduleInterview } = workspace
   const canSchedule = Boolean(scheduleInterview) && canScheduleInterview(application, connectEnabled)
   const { rounds } = useApplicationInterviews(selectedPublicId, { enabled: open && canSchedule })
-  // Thêm vòng mở thẳng form; lưu xong drawer sang tab Phỏng vấn để thấy vòng vừa gửi.
+  // Thêm vòng mở thẳng form; lưu xong Sheet sang tab Phỏng vấn để thấy vòng vừa gửi.
   // Đổi giờ một vòng nằm trên chính vòng đó (tab Phỏng vấn, thẻ chat).
-  const scheduleFromHeader = () => scheduleInterview(application, {
-    roundNumber: rounds.length + 1,
-    onDone: () => workspace.setTab('interviews'),
-  })
-  const moveToInterview = (target, moveOnly) => scheduleInterview(target, {
+  const scheduleNext = (target = application, moveOnly) => scheduleInterview(target, {
     roundNumber: rounds.length + 1,
     moveOnly,
     onDone: () => workspace.setTab('interviews'),
@@ -147,6 +96,7 @@ export default function ApplicationDetailDrawer({ workspace }) {
     const onKey = (event) => {
       const target = event.target
       if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
+      if (target instanceof HTMLElement && target.closest('[role="tablist"], [role="menu"], [role="radiogroup"]')) return
       if (event.key === 'ArrowLeft' && previousApplication) workspace.openApplication(previousApplication, activeTab)
       if (event.key === 'ArrowRight' && nextApplication) workspace.openApplication(nextApplication, activeTab)
     }
@@ -156,137 +106,123 @@ export default function ApplicationDetailDrawer({ workspace }) {
 
   const tabs = [
     {
-      key: 'info',
+      value: 'info',
       label: m.employer_workspace_app_tab_info(),
-      children: (
+      content: (
         <ApplicationInfoTab
           application={application}
           submission={submission}
+          onSubmissionChange={setSubmission}
           publicId={selectedPublicId}
           candidateName={candidateName}
           snapshotQuery={snapshotQuery}
           historyQuery={historyQuery}
           onDeleted={workspace.closeApplication}
-          onInterview={scheduleInterview ? moveToInterview : undefined}
+          onInterview={scheduleInterview ? (target, moveOnly) => scheduleNext(target, moveOnly) : undefined}
         />
       ),
     },
     application?.ai_match_status && {
-      key: 'ai',
+      value: 'ai',
       label: m.employer_workspace_app_tab_ai(),
-      children: <section className="aw-card aw-card--narrow"><Suspense fallback={null}><ApplicationMatchDetail application={application} /></Suspense></section>,
+      content: (
+        <Panel className="max-w-4xl">
+          <Suspense fallback={<SkeletonText lines={6} />}><ApplicationMatchDetail application={application} /></Suspense>
+        </Panel>
+      ),
     },
     {
-      key: 'comments',
+      value: 'comments',
       label: m.employer_workspace_app_tab_comments(),
-      children: (
-        <div className="aw-two-col">
-          <div className="aw-card"><ApplicationReviewsSection publicId={selectedPublicId} /></div>
-          {application && <div className="aw-card"><ApplicationAssessmentSection key={selectedPublicId} application={application} /></div>}
+      content: (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <ApplicationReviewsSection publicId={selectedPublicId} />
+          {application && <ApplicationAssessmentSection key={selectedPublicId} application={application} />}
         </div>
       ),
     },
     application && {
-      key: 'interviews',
+      value: 'interviews',
       label: m.employer_workspace_app_tab_interviews(),
-      children: <ApplicationInterviewsTab application={application} candidateName={candidateName} onSchedule={scheduleInterview} />,
+      content: <ApplicationInterviewsTab application={application} candidateName={candidateName} onSchedule={scheduleInterview} />,
     },
   ].filter(Boolean)
-  const tab = tabs.some((item) => item.key === activeTab) ? activeTab : 'info'
+  const tab = tabs.some((item) => item.value === activeTab) ? activeTab : 'info'
+  const facts = [
+    snapshot?.contact_email || application?.candidate_email || m.employer_workspace_app_no_email(),
+    snapshot?.contact_phone,
+    application && m.employer_workspace_app_submitted_on({ date: formatDate(application.applied_at) }),
+  ].filter(Boolean)
 
-  return (
-    <Drawer
-      open={open}
-      onClose={workspace.closeApplication}
-      placement="right"
-      // Panel phủ đúng vùng nội dung (sát mép sidebar, dưới thanh trên cùng); lớp mờ phủ phần còn lại.
-      size={frame ? frame.width : '100%'}
-      closable={false}
-      destroyOnHidden
-      className="aw-drawer"
-      rootClassName="aw-drawer-root"
-      rootStyle={frame ? { '--aw-drawer-top': `${frame.top}px` } : undefined}
-      styles={{ body: { padding: 0 } }}
-      aria-labelledby="application-drawer-title"
-    >
-      <div className="aw-drawer__inner" data-testid="application-inspector">
-        <header className="aw-drawer__head">
-          <div className="aw-drawer__bar">
-            <span className="aw-drawer__crumb">{application?.job_title || m.employer_workspace_app_inspector_title()}</span>
-            {workspace.view === 'list' && workspace.position > 0 && (
-              <span className="aw-drawer__nav">
-                <Button icon={<LeftOutlined />} aria-label={m.employer_workspace_app_previous()} disabled={!previousApplication} onClick={() => workspace.openApplication(previousApplication, tab)} />
-                <span>{workspace.position} / {workspace.applicationCount}</span>
-                <Button icon={<RightOutlined />} aria-label={m.employer_workspace_app_next()} disabled={!nextApplication} onClick={() => workspace.openApplication(nextApplication, tab)} />
-              </span>
-            )}
-            <Link className="aw-drawer__open" to={employerAppPath(`/ho-so-ung-tuyen?application=${encodeURIComponent(selectedPublicId)}`)} target="_blank" rel="noreferrer">
-              <ExportOutlined aria-hidden /> <span className="max-sm:hidden">{m.employer_workspace_app_open_new_tab()}</span>
-            </Link>
-            <Button type="text" icon={<CloseOutlined />} aria-label={m.employer_workspace_app_close()} onClick={workspace.closeApplication} />
-          </div>
-          <div className="aw-drawer__who">
-            <span className="aw-avatar aw-avatar--lg" aria-hidden>{initialsOf(candidateName)}</span>
-            <div className="min-w-0 flex-1">
-              <div className="aw-drawer__name">
-                <h2 id="application-drawer-title">{candidateName}</h2>
-                {application && <StatusPill status={application.status} />}
-                {application && <FitScoreChip status={application.ai_match_status} score={application.ai_match_score} level={application.ai_match_level} />}
-              </div>
-              <p className="aw-drawer__meta">
-                {[email || m.employer_workspace_app_no_email(), snapshot?.contact_phone].filter(Boolean).join(' · ')}
-              </p>
-              <div className="aw-drawer__meta">
-                {application && <SubmissionSwitcher application={application} value={submission?.public_id || ''} onChange={setSubmission} />}
-                {application && <span>{m.employer_workspace_app_submitted_on({ date: formatApplicationDate(application.applied_at, true) })}</span>}
-                {application && (
-                  <InterviewBadge
-                    application={application}
-                    onOpen={() => workspace.setTab('interviews')}
-                    onSchedule={canSchedule ? scheduleFromHeader : undefined}
-                  />
-                )}
-                {openJobs > 1 && application?.candidate_public_id && (
-                  <button
-                    type="button"
-                    className="aw-link"
-                    onClick={() => workspace.setListFilters({ candidate: application.candidate_public_id, job: '', campaign: '' })}
-                  >
-                    {m.employer_workspace_app_open_jobs({ count: openJobs })}
-                  </button>
-                )}
-              </div>
-            </div>
-            <div className="aw-drawer__actions">
-              <MessageCandidateButton application={application} />
-              {canSchedule && (
-                <Button icon={<CalendarOutlined />} onClick={scheduleFromHeader}>
-                  {rounds.length ? m.interview_add_round() : m.interview_schedule()}
-                </Button>
-              )}
-            </div>
-          </div>
-        </header>
-        {submission && (
-          <Alert
-            banner
-            type="info"
-            title={m.employer_workspace_app_viewing_old({ date: formatApplicationDate(submission.applied_at) })}
-            action={<Button size="small" type="link" onClick={() => setSubmission(null)}>{m.employer_workspace_app_back_to_latest()}</Button>}
-          />
-        )}
-        <div className="aw-drawer__body">
-          <FolderTabs
-            plain
-            destroyInactive
-            idPrefix="application-drawer"
-            ariaLabel={m.employer_workspace_app_tabs()}
-            items={tabs}
-            activeKey={tab}
-            onChange={workspace.setTab}
-          />
+  const header = (
+    <div className="flex min-w-0 items-start gap-3">
+      <Avatar name={candidateName} size="lg" className="max-sm:hidden" />
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          <SheetTitle className="ds-dialog__title m-0 truncate">{candidateName}</SheetTitle>
+          {application && <ApplicationStatusBadge status={application.status} />}
+          {application && <FitScoreChip status={application.ai_match_status} score={application.ai_match_score} level={application.ai_match_level} />}
+        </div>
+        <p className="m-0 mt-0.5 truncate text-sm text-fg-muted">{application?.job_title || m.employer_workspace_app_inspector_title()}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-fg-subtle">
+          {facts.map((fact) => <span key={fact} className="min-w-0 break-all">{fact}</span>)}
+          {application && (
+            <InterviewBadge
+              application={application}
+              onOpen={() => workspace.setTab('interviews')}
+              onSchedule={canSchedule ? () => scheduleNext() : undefined}
+            />
+          )}
         </div>
       </div>
-    </Drawer>
+    </div>
+  )
+
+  const actions = (
+    <div className="flex shrink-0 items-center gap-1">
+      <SiblingNav workspace={workspace} tab={tab} />
+      <Menu
+        trigger={<IconButton size="sm" label={m.employer_workspace_app_more_actions()}><EllipsisIcon aria-hidden /></IconButton>}
+        items={[
+          canSchedule && {
+            key: 'schedule',
+            label: rounds.length ? m.interview_add_round() : m.interview_schedule(),
+            onSelect: () => scheduleNext(),
+          },
+          openJobs > 1 && application?.candidate_public_id && {
+            key: 'candidate',
+            label: m.employer_workspace_app_open_jobs({ count: openJobs }),
+            onSelect: () => workspace.setListFilters({ candidate: application.candidate_public_id, job: '', campaign: '' }),
+          },
+          {
+            key: 'new-tab',
+            label: m.employer_workspace_app_open_new_tab(),
+            href: employerAppPath(`/ho-so-ung-tuyen?application=${encodeURIComponent(selectedPublicId)}`),
+          },
+        ]}
+      />
+    </div>
+  )
+
+  return (
+    <Sheet
+      open={open}
+      onClose={workspace.closeApplication}
+      size="content"
+      flush
+      header={header}
+      actions={actions}
+    >
+      <div className="min-h-full bg-canvas" data-testid="application-inspector">
+        <Tabs
+          ariaLabel={m.employer_workspace_app_tabs()}
+          items={tabs}
+          value={tab}
+          onChange={workspace.setTab}
+          listClassName="sticky top-0 z-10 bg-surface px-4 sm:px-5"
+          panelClassName="p-4 sm:p-5"
+        />
+      </div>
+    </Sheet>
   )
 }

@@ -1,9 +1,4 @@
-import {
-  AimOutlined,
-  ClockCircleOutlined,
-  EnvironmentOutlined,
-  RiseOutlined,
-} from '@ant-design/icons'
+import { ClockIcon, MapPinIcon, TargetIcon, TrendingUpIcon } from 'lucide-react'
 import {
   durationText,
   educationLevelLabel,
@@ -12,11 +7,14 @@ import {
   languageLevelLabel,
   positionLevelLabel,
 } from '@/entities/application/job-fit'
+import { candidateStateLabel } from '@/features/employer/candidate/search-candidates'
 import { m } from '@/shared/config/i18n'
 import { formatTimeAgo } from '@/shared/lib/date-time'
-import { candidateStateLabel } from '../model/invitation-state'
+import { Badge, Button, Checkbox } from '@/shared/ui/core'
 
 const RING = 2 * Math.PI * 21
+// Đã ứng tuyển / đã kết nối / chờ phản hồi / bị từ chối.
+const STATE_TONES = { applied: 'info', accepted: 'success', pending: 'warning', declined: 'neutral' }
 
 // Nhãn ngoại ngữ dùng chung viết thường để ghép trong câu ("tiếng Anh"); đầu dòng thì viết hoa.
 function capitalize(text) {
@@ -75,14 +73,14 @@ export default function CandidateCard({ candidate, selected, selectable, onSelec
   const months = candidate.experience_months
   return (
     <li className="cs-card" data-selected={selected || undefined} aria-labelledby={titleId}>
-      <input
-        type="checkbox"
-        className="cs-check"
-        checked={selected}
-        disabled={!selectable}
-        onChange={(event) => onSelect(candidate.ref, event.target.checked)}
-        aria-label={m.employer_workspace_search_select_one({ code: candidate.code })}
-      />
+      <span className="cs-check">
+        <Checkbox
+          checked={selected}
+          disabled={!selectable}
+          onChange={(checked) => onSelect(candidate.ref, checked)}
+          aria-label={m.employer_workspace_search_select_one({ code: candidate.code })}
+        />
+      </span>
       <div className="cs-card__who">
         <ScoreRing score={candidate.score} level={candidate.level} />
         <div className="cs-card__id">
@@ -94,20 +92,18 @@ export default function CandidateCard({ candidate, selected, selectable, onSelec
           <p className="cs-card__code">
             {candidate.code}
             {stateLabel && (
-              <span className="cs-state" data-state={candidate.applied ? 'applied' : candidate.invitation_status}>
-                {stateLabel}
-              </span>
+              <Badge tone={STATE_TONES[candidate.applied ? 'applied' : candidate.invitation_status || 'pending'] || 'neutral'}>{stateLabel}</Badge>
             )}
           </p>
         </div>
         <ul className="cs-facts">
-          <Fact icon={<RiseOutlined aria-hidden />}>{positionLevelLabel(candidate.position_level)}</Fact>
-          <Fact icon={<AimOutlined aria-hidden />}>
+          <Fact icon={<TrendingUpIcon aria-hidden />}>{positionLevelLabel(candidate.position_level)}</Fact>
+          <Fact icon={<TargetIcon aria-hidden />}>
             {candidate.desired_positions.length > 0
               && m.employer_workspace_search_wants({ positions: candidate.desired_positions.join(', ') })}
           </Fact>
-          <Fact icon={<EnvironmentOutlined aria-hidden />}>{candidate.provinces.join(', ')}</Fact>
-          <Fact icon={<ClockCircleOutlined aria-hidden />}>
+          <Fact icon={<MapPinIcon aria-hidden />}>{candidate.provinces.join(', ')}</Fact>
+          <Fact icon={<ClockIcon aria-hidden />}>
             {candidate.cv_updated_at
               && m.employer_workspace_search_updated({ time: formatTimeAgo(candidate.cv_updated_at, undefined, { inSentence: true }) })}
           </Fact>
@@ -135,9 +131,9 @@ export default function CandidateCard({ candidate, selected, selectable, onSelec
             </p>
           )}
           {hiddenJobs > 0 && (
-            <button type="button" className="cs-link" onClick={() => onOpen(candidate)}>
+            <Button variant="link" size="sm" className="cs-more" onClick={() => onOpen(candidate)}>
               {m.employer_workspace_search_more_jobs({ count: hiddenJobs })}
-            </button>
+            </Button>
           )}
         </Block>
         <div className="cs-card__pair">
@@ -175,16 +171,14 @@ export default function CandidateCard({ candidate, selected, selectable, onSelec
               })}
             </span>
             <ul>
-              {candidate.matched_skills.map((skill) => <li key={skill}>{skill}</li>)}
+              {candidate.matched_skills.map((skill) => <li key={skill}><Badge tone="brand">{skill}</Badge></li>)}
             </ul>
           </div>
         )}
       </div>
 
       <div className="cs-card__actions">
-        <button type="button" className="cs-btn" onClick={() => onOpen(candidate)}>
-          {m.employer_workspace_search_details()}
-        </button>
+        <Button className="flex-1 @min-[560px]:flex-none" onClick={() => onOpen(candidate)}>{m.employer_workspace_search_details()}</Button>
       </div>
     </li>
   )

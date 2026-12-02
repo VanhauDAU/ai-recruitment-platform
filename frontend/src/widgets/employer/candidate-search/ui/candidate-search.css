@@ -1,0 +1,156 @@
+/*
+ * Thẻ ứng viên của Tìm CV (tải lười cùng trang). Danh tính bị ẩn nên vòng điểm phù hợp đứng
+ * ở chỗ avatar; bố cục thẻ đổi theo bề ngang thật của danh sách (container query).
+ */
+.cs-list { margin: 0; padding: 0; list-style: none; container-type: inline-size; transition: opacity 0.15s; }
+.cs-list[data-stale] { opacity: 0.6; }
+
+.cs-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "check who"
+    "check body"
+    "check actions";
+  column-gap: 12px;
+  row-gap: 14px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-line);
+  font-size: 14px;
+}
+.cs-card:last-child { border-bottom: 0; }
+.cs-card[data-selected] { background: var(--ds-brand-soft); }
+.cs-check { grid-area: check; margin-top: 14px; }
+
+.cs-card__who {
+  grid-area: who;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 10px;
+  align-content: start;
+}
+.cs-card__id { min-width: 0; align-self: center; }
+.cs-card__title { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.35; }
+.cs-card__title button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.cs-card__title button:hover { color: var(--ds-brand-strong); }
+.cs-card__title button:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }
+.cs-card__code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 2px 0 0;
+  color: var(--ds-fg-subtle);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-facts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ds-fg-subtle);
+  font-size: 13px;
+}
+.cs-facts li { display: flex; gap: 8px; min-width: 0; }
+.cs-facts svg { flex: none; width: 14px; height: 14px; margin-top: 3px; color: var(--ds-fg-faint); }
+.cs-facts span { min-width: 0; overflow-wrap: anywhere; }
+
+/* Vòng điểm phù hợp */
+.cs-ring { --cs-ring: var(--ds-fg-faint); position: relative; display: grid; place-items: center; width: 48px; height: 48px; }
+.cs-ring[data-level="high"],
+.cs-ring[data-level="very_high"] { --cs-ring: var(--ds-brand); }
+.cs-ring[data-level="medium"] { --cs-ring: var(--ds-warning); }
+.cs-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.cs-ring circle { fill: none; stroke-width: 4; }
+.cs-ring__track { stroke: var(--ds-line); }
+.cs-ring__value { stroke: var(--cs-ring); stroke-linecap: round; }
+.cs-ring strong {
+  color: color-mix(in srgb, var(--cs-ring) 80%, var(--ds-fg));
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-card__body { grid-area: body; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cs-block h4 { margin: 0 0 6px; font-size: 13px; font-weight: 650; }
+.cs-block .cs-more { margin-top: 6px; }
+.cs-card__pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.cs-timeline,
+.cs-lines { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+
+/* Mốc kinh nghiệm: đường dọc nối các chấm, việc mới nhất ở trên. */
+.cs-timeline li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; padding: 0 0 8px 16px; }
+.cs-timeline li::before {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ds-surface);
+  box-shadow: inset 0 0 0 2px var(--ds-fg-faint);
+  content: "";
+}
+.cs-timeline li:first-child::before { box-shadow: inset 0 0 0 2px var(--ds-brand); }
+.cs-timeline li:not(:last-child)::after {
+  position: absolute;
+  top: 15px;
+  bottom: -2px;
+  left: 3px;
+  width: 1px;
+  background: var(--ds-line);
+  content: "";
+}
+.cs-timeline li:last-child { padding-bottom: 0; }
+.cs-timeline__when { color: var(--ds-fg-subtle); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cs-timeline__what { font-weight: 600; overflow-wrap: anywhere; }
+.cs-lines li { overflow-wrap: anywhere; }
+.cs-lines li + li { margin-top: 4px; }
+.cs-muted { margin: 0; color: var(--ds-fg-subtle); font-size: 13px; }
+.cs-skills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ds-fg-subtle); font-size: 12px; }
+.cs-skills ul { display: contents; }
+.cs-skills li { list-style: none; }
+.cs-card__actions { grid-area: actions; display: flex; }
+
+/* Danh sách đủ rộng: [tóm tắt | kinh nghiệm, học vấn, ngoại ngữ], nút dưới phần chi tiết;
+   rộng hơn nữa thì nút đứng thành cột riêng bên phải. */
+@container (min-width: 560px) {
+  .cs-card__pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .cs-timeline li { grid-template-columns: 128px minmax(0, 1fr); }
+  .cs-card__actions { justify-content: flex-end; }
+}
+@container (min-width: 680px) {
+  .cs-card {
+    grid-template-columns: auto 228px minmax(0, 1fr);
+    grid-template-areas:
+      "check who body"
+      "check who actions";
+    column-gap: 20px;
+  }
+}
+@container (min-width: 980px) {
+  .cs-card {
+    grid-template-columns: auto 248px minmax(0, 1fr) auto;
+    grid-template-areas: "check who body actions";
+  }
+  .cs-card__actions { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-list { transition: none; }
+}

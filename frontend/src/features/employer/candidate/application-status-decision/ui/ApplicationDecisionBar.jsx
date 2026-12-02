@@ -1,20 +1,15 @@
-import {
-  ClockCircleOutlined,
-  CloseCircleOutlined,
-  LikeOutlined,
-  TeamOutlined,
-  TrophyOutlined,
-} from '@ant-design/icons'
+import { CircleXIcon, ClockIcon, ThumbsUpIcon, TrophyIcon, UsersIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
+import { Button } from '@/shared/ui/core'
 import useApplicationDecision from '../model/use-application-decision'
 import useUndoCountdown from '../model/use-undo-countdown'
 import './application-decision.css'
 
 const DECISIONS = [
-  { status: 'shortlisted', label: m.employer_workspace_decision_shortlisted(), Icon: LikeOutlined },
-  { status: 'interviewed', label: m.employer_workspace_decision_interviewed(), Icon: TeamOutlined },
-  { status: 'accepted', label: m.employer_workspace_decision_accepted(), Icon: TrophyOutlined },
-  { status: 'rejected', label: m.employer_workspace_decision_rejected(), Icon: CloseCircleOutlined },
+  { status: 'shortlisted', label: m.employer_workspace_decision_shortlisted(), Icon: ThumbsUpIcon },
+  { status: 'interviewed', label: m.employer_workspace_decision_interviewed(), Icon: UsersIcon },
+  { status: 'accepted', label: m.employer_workspace_decision_accepted(), Icon: TrophyIcon },
+  { status: 'rejected', label: m.employer_workspace_decision_rejected(), Icon: CircleXIcon },
 ]
 
 /**
@@ -57,11 +52,9 @@ export default function ApplicationDecisionBar({ application, candidateName, pen
       </div>
       {canUndo && (
         <div className="decision-pending" role="status">
-          <ClockCircleOutlined aria-hidden />
+          <ClockIcon aria-hidden className="size-4" />
           <span>{m.employer_workspace_decision_notice_in({ seconds: undoSeconds })}</span>
-          <button type="button" className="decision-pending__undo" disabled={undoing} onClick={undo}>
-            {m.employer_workspace_decision_undo()}
-          </button>
+          <Button size="sm" loading={undoing} onClick={undo}>{m.employer_workspace_decision_undo()}</Button>
         </div>
       )}
       {final && !canUndo && <p className="decision-bar__hint">{m.employer_workspace_decision_final()}</p>}

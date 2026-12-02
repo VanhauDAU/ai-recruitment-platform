@@ -137,7 +137,7 @@ test('employer interview calendar: "Xem trên lịch" points at the interview wi
   await page.goto(`/tuyendung/app/lich-phong-van?view=month&month=${month}&day=${month}-${pad(day.getDate())}&highlight=itv_mine`)
 
   await expect(page.getByRole('grid', { name: 'Lịch phỏng vấn theo tháng' })).toBeVisible()
-  await expect(page.locator('.ic-row.is-focused')).toContainText('Nguyễn Minh Anh')
+  await expect(page.getByTestId('interview-calendar').locator('li[aria-current="true"]')).toContainText('Nguyễn Minh Anh')
   await expect(page.getByTestId('application-inspector')).toHaveCount(0)
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page).not.toHaveURL(/application=/)

@@ -1770,18 +1770,13 @@ test('employer applications: grouped CV workspace is clear across responsive lay
 
   await page.goto('/tuyendung/app/ho-so-ung-tuyen?job=jb_987ecf21d547&q=levanhaum%40gmail.com&application=app_befb3400ade3')
 
-  const candidateList = page.getByTestId('application-candidate-list')
-  const cvPreview = page.getByTestId('application-cv-preview')
+  // Hồ sơ mở trong Sheet phủ vùng nội dung; trang có nút quay lại tin vì mở theo `?job=`.
+  const sheet = page.getByRole('dialog', { name: 'Lê Văn Hậu' })
   const inspector = page.getByTestId('application-inspector')
-  const backToJobButton = page.getByRole('button', { name: 'Quay lại chi tiết tin tuyển dụng' })
-  await expect(backToJobButton).toBeVisible()
-  await expect(candidateList).toBeVisible()
-  await expect(candidateList.getByRole('combobox', { name: 'Lọc theo tin tuyển dụng' })).toBeVisible()
-  await expect(candidateList.getByRole('list', { name: 'Các CV của Lê Văn Hậu' })).toBeVisible()
-  await expect(candidateList.getByRole('button', { name: 'Xem CV Frontend 2026 của Lê Văn Hậu' })).toBeVisible()
-  await expect(candidateList.getByRole('button', { name: 'Xem CV Frontend bản đầu của Lê Văn Hậu' })).toBeVisible()
+  const cvPreview = sheet.getByTestId('application-cv-preview')
+  await expect(sheet).toBeVisible()
+  await expect(sheet.getByText('Senior Frontend Developer').first()).toBeVisible()
   await expect(cvPreview.getByLabel('Xem trước CV single_column_v1 trang 1')).toBeVisible()
-  // Nhắn tin đã bị gỡ khỏi hệ thống (#343): CV preview không còn lối vào nào.
   await expect(cvPreview.getByRole('button', { name: /Nhắn tin/ })).toHaveCount(0)
   const zoom = cvPreview.getByRole('group', { name: 'Thu phóng CV' })
   await zoom.getByRole('button', { name: 'Phóng to' }).click()
@@ -1793,34 +1788,21 @@ test('employer applications: grouped CV workspace is clear across responsive lay
 
   // Hồ sơ trích xuất từ CV đã nộp, xem thay cho CV gốc để đối chiếu.
   await cvPreview.getByText('Hồ sơ trích xuất', { exact: true }).click()
-  await expect(cvPreview.getByRole('heading', { name: /Kinh nghiệm/ })).toBeVisible()
   await expect(cvPreview.getByText('Công ty Sao Mai')).toBeVisible()
   await expect(cvPreview.getByText('03/2022 – nay')).toBeVisible()
-  await expect(cvPreview.getByText('Giảm 35% thời gian tải trang thanh toán.')).toBeVisible()
   await cvPreview.getByText('CV gốc', { exact: true }).click()
   await expect(cvPreview.getByLabel('Xem trước CV single_column_v1 trang 1')).toBeVisible()
 
-  const viewportWidth = page.viewportSize().width
-  if (viewportWidth < 768) {
-    await expect(inspector).toBeHidden()
-    await page.getByRole('tab', { name: 'Xử lý hồ sơ' }).click()
-    await expect(inspector).toBeVisible()
-    await expect(cvPreview).toBeHidden()
-  }
-  await expect(inspector.getByText('levanhaum@gmail.com', { exact: true }).first()).toBeVisible()
+  await expect(sheet.getByText('levanhaum@gmail.com', { exact: true }).first()).toBeVisible()
   await expect(inspector.getByText('Đà Nẵng, Làm việc từ xa')).toBeVisible()
   await expect(inspector.getByText(/Đã báo ứng viên/)).toBeVisible()
 
-  // Mức phù hợp do AI chấm: điểm ở đầu panel, bấm "Xem vì sao" mở bảng giải thích.
-  await expect(inspector.getByRole('heading', { name: 'Mức độ phù hợp (AI)' })).toBeVisible()
-  await expect(inspector.getByText('72').first()).toBeVisible()
-  await inspector.getByRole('button', { name: /Xem vì sao/ }).click()
-  const matchDrawer = page.getByRole('dialog').filter({ hasText: 'Điểm được tính thế nào' })
-  await expect(matchDrawer).toContainText('Đáp ứng 2/3 kỹ năng tin yêu cầu.')
-  await expect(matchDrawer).toContainText('Xây dựng design system bằng React cho 4 sản phẩm.')
-  await expect(matchDrawer).toContainText('GraphQL')
-  await page.keyboard.press('Escape')
-  await expect(matchDrawer).toBeHidden()
+  // Mức phù hợp do AI chấm nằm ở tab riêng, kèm giải thích cách tính.
+  await sheet.getByRole('tab', { name: 'Đánh giá AI' }).click()
+  await expect(inspector).toContainText('Điểm được tính thế nào')
+  await expect(inspector).toContainText('Xây dựng design system bằng React cho 4 sản phẩm.')
+  await expect(inspector).toContainText('GraphQL')
+  await sheet.getByRole('tab', { name: 'Thông tin ứng tuyển' }).click()
 
   const decisionBar = inspector.getByRole('group', { name: 'Quyết định cho hồ sơ' })
   await decisionBar.getByRole('button', { name: 'Phù hợp', exact: true }).click()
@@ -1830,54 +1812,43 @@ test('employer applications: grouped CV workspace is clear across responsive lay
   expect(decisions).toEqual(['shortlisted', 'undo'])
 
   await decisionBar.getByRole('button', { name: 'Không phù hợp' }).click()
-  await expect(page.getByRole('dialog')).toContainText('không thể đổi tiếp')
-  await page.getByRole('dialog').getByRole('button', { name: 'Đóng', exact: true }).click()
+  const confirm = page.getByRole('dialog', { name: 'Xác nhận không phù hợp' })
+  await expect(confirm).toContainText('không thể đổi tiếp')
+  await confirm.getByRole('button', { name: 'Đóng', exact: true }).click()
   expect(decisions).toEqual(['shortlisted', 'undo'])
-
-
-  if (viewportWidth >= 1280) {
-    // The sidebar opens the "Quản lý CV" group on this page and badges unread CVs.
-    await expect(page.getByRole('menuitem', { name: /CV ứng tuyển/ })).toBeVisible()
-    await expect(page.getByLabel('2 CV mới chưa xem').first()).toBeVisible()
-    const [listBox, previewBox, inspectorBox] = await Promise.all([
-      candidateList.boundingBox(), cvPreview.boundingBox(), inspector.boundingBox(),
-    ])
-    expect(listBox.x).toBeLessThan(previewBox.x)
-    expect(previewBox.x).toBeLessThan(inspectorBox.x)
-    expect(Math.abs(listBox.y - previewBox.y)).toBeLessThanOrEqual(2)
-    expect(Math.abs(previewBox.y - inspectorBox.y)).toBeLessThanOrEqual(2)
-  } else if (viewportWidth >= 768) {
-    const [listBox, previewBox, inspectorBox] = await Promise.all([
-      candidateList.boundingBox(), cvPreview.boundingBox(), inspector.boundingBox(),
-    ])
-    expect(listBox.x).toBeLessThan(previewBox.x)
-    expect(inspectorBox.y).toBeGreaterThan(previewBox.y)
-  }
   await expectNoHorizontalOverflow(page)
-  await backToJobButton.click()
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/sheet-${page.viewportSize().width}.png` })
+
+  // Đóng Sheet: bảng hồ sơ với bộ lọc của tin, sắp xếp ở tiêu đề cột.
+  await sheet.getByRole('button', { name: 'Đóng hộp thoại' }).click()
+  await expect(sheet).toBeHidden()
+  const candidateList = page.getByTestId('application-candidate-list')
+  await expect(candidateList.getByRole('combobox', { name: 'Lọc theo tin tuyển dụng' })).toBeVisible()
+  await expect(candidateList.getByRole('button', { name: 'Xem CV Frontend 2026 của Lê Văn Hậu' })).toBeVisible()
+  await expect(candidateList.getByRole('button', { name: 'Xem CV Frontend bản đầu của Lê Văn Hậu' })).toBeVisible()
+  await expectNoHorizontalOverflow(page)
+  await page.getByRole('button', { name: 'Quay lại chi tiết tin tuyển dụng' }).click()
   await expect(page).toHaveURL('/tuyendung/app/tin-tuyen-dung/jb_987ecf21d547')
 
-  // Xóa hồ sơ đã đóng: chỉ hàng đã đóng chọn được, xác nhận rồi mới gửi (ADR-0034).
+  // Xóa hồ sơ đã đóng: chọn dòng, xác nhận rồi mới gửi (ADR-0034).
   applications[1] = { ...applications[1], status: 'rejected', available_decisions: [] }
   const deletions = []
   await page.route('http://localhost:8000/api/employer/applications/delete/', async (route) => {
     deletions.push(route.request().postDataJSON())
     await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ deleted: 1, skipped: 0 }) })
   })
-  await page.goto('/tuyendung/app/ho-so-ung-tuyen?application=app_befb3400ade3')
-  await candidateList.getByRole('button', { name: 'Chọn', exact: true }).click()
-  await expect(candidateList.getByRole('button', { name: 'Chọn hồ sơ CV Frontend 2026 của Lê Văn Hậu' })).toBeDisabled()
-  await candidateList.getByRole('button', { name: 'Chọn hồ sơ CV Frontend bản đầu của Lê Văn Hậu' }).click()
-  if (process.env.SHOT_DIR) await page.waitForTimeout(600)
-  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/select-${viewportWidth}.png`, animations: 'disabled' })
-  await candidateList.getByRole('button', { name: /Xóa \(1\)/ }).click()
-  await expect(page.getByRole('dialog')).toContainText('không khôi phục được')
+  await page.goto('/tuyendung/app/ho-so-ung-tuyen')
+  await expect(page.getByRole('button', { name: /Quay lại/ })).toHaveCount(0)
+  await candidateList.locator('tr').filter({ has: page.getByRole('button', { name: 'Xem CV Frontend bản đầu của Lê Văn Hậu' }) }).getByRole('checkbox', { name: 'Chọn dòng' }).click()
+  const bulk = candidateList.getByRole('region', { name: 'Đã chọn 1' })
+  await bulk.getByRole('button', { name: /Xóa \(1\)/ }).click()
+  const deleteDialog = page.getByRole('dialog')
+  await expect(deleteDialog).toContainText('không khôi phục được')
   expect(deletions).toEqual([])
-  await page.getByRole('dialog').getByRole('button', { name: 'Xóa vĩnh viễn' }).click()
+  await deleteDialog.getByRole('button', { name: 'Xóa vĩnh viễn' }).click()
   await expect(page.getByText('Đã xóa 1 hồ sơ.')).toBeVisible()
   expect(deletions).toEqual([{ public_ids: ['app_previous'] }])
-  await expect(candidateList.getByRole('button', { name: 'Chọn', exact: true })).toBeVisible()
-  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/delete-${viewportWidth}.png` })
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/list-${page.viewportSize().width}.png` })
 })
 
 test('employer campaigns: status tabs and one next action per row', { tag: '@responsive' }, async ({ page }) => {

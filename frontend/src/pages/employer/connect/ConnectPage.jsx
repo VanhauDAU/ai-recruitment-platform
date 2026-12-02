@@ -8,7 +8,7 @@ import { m } from '@/shared/config/i18n'
 import { ConnectInbox } from '@/widgets/common/connect-inbox'
 import ConversationContext from './ui/ConversationContext'
 
-/** ProCV Connect inside the employer workspace; fills the area under the route bar. */
+/** ProCV Connect trong workspace NTD: hộp thư lấp đầy vùng nội dung (khung mới không có lề). */
 export default function EmployerConnectPage() {
   const { conversationId } = useParams()
   const [dialog, setDialog] = useState(null)
@@ -21,7 +21,7 @@ export default function EmployerConnectPage() {
   })
 
   return (
-    <div className="employer-connect">
+    <div className="h-[var(--workspace-viewport,100dvh)] min-h-[420px] [&_.pc-inbox]:rounded-none [&_.pc-inbox]:border-0">
       <ConnectInbox
         portal="employer"
         conversationId={conversationId}

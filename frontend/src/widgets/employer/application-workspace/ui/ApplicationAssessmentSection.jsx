@@ -1,61 +1,60 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button, Input, Rate } from 'antd'
-import { useState } from 'react'
+import { FormProvider } from 'react-hook-form'
 import {
   applicationKeys,
   replaceApplicationInPage,
   updateApplicationAssessment,
 } from '@/entities/application/application'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
 import { m } from '@/shared/config/i18n'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
+import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
+import { message } from '@/shared/lib/toast'
+import { Button, FormField, Rating, Textarea } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 
-/** Private note and rating; mount with `key={public_id}` to reset per application. */
+/** Ghi chú và chấm điểm nội bộ; gắn `key={public_id}` để làm mới theo từng hồ sơ. */
 export default function ApplicationAssessmentSection({ application }) {
   const queryClient = useQueryClient()
-  const [note, setNote] = useState(application.employer_note || '')
-  const [rating, setRating] = useState(application.employer_rating || null)
-  const dirty = note !== (application.employer_note || '') || rating !== (application.employer_rating || null)
-  useUnsavedChanges(dirty)
+  const form = useAppForm({
+    defaultValues: { employer_rating: application.employer_rating || 0, employer_note: application.employer_note || '' },
+  })
+  const { isDirty } = form.formState
+  useUnsavedChanges(isDirty)
 
   const saveMutation = useMutation({
-    mutationFn: () => updateApplicationAssessment(application.public_id, {
-      employer_note: note,
-      employer_rating: rating || null,
+    mutationFn: (values) => updateApplicationAssessment(application.public_id, {
+      employer_note: values.employer_note,
+      employer_rating: values.employer_rating || null,
     }),
     onSuccess: (updated) => {
       queryClient.setQueriesData(
         { queryKey: applicationKeys.recruiterLists() },
         (page) => replaceApplicationInPage(page, updated),
       )
+      form.reset({ employer_rating: updated.employer_rating || 0, employer_note: updated.employer_note || '' })
       message.success(m.employer_workspace_app_assessment_saved())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_app_assessment_save_error())),
+    onError: (error) => {
+      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error, m.employer_workspace_app_assessment_save_error()))
+    },
   })
 
   return (
-    <section className="aw-section space-y-3">
-      <div>
-        <h3 className="aw-section__title !mb-1">{m.employer_workspace_app_assessment_title()}</h3>
-        <p className="text-[11px] leading-5 text-slate-400">{m.employer_workspace_app_assessment_hint()}</p>
-      </div>
-      <div>
-        <p className="mb-1 text-[11px] font-semibold text-slate-500">{m.employer_workspace_app_fit()}</p>
-        <Rate aria-label={m.employer_workspace_app_fit_rating()} value={rating || 0} onChange={setRating} />
-      </div>
-      <Input.TextArea
-        aria-label={m.employer_workspace_app_internal_note()}
-        value={note}
-        rows={4}
-        maxLength={5000}
-        showCount
-        placeholder={m.employer_workspace_app_internal_note_placeholder()}
-        onChange={(event) => setNote(event.target.value)}
-      />
-      <Button block type="primary" loading={saveMutation.isPending} disabled={!dirty} onClick={() => saveMutation.mutate()}>
-        {m.employer_workspace_app_save_assessment()}
-      </Button>
-    </section>
+    <Panel title={m.employer_workspace_app_assessment_title()} description={m.employer_workspace_app_assessment_hint()}>
+      <FormProvider {...form}>
+        <form noValidate className="flex flex-col gap-3" onSubmit={form.handleSubmit((values) => saveMutation.mutate(values))}>
+          <FormField name="employer_rating" label={m.employer_workspace_app_fit()} group>
+            {(field) => <Rating label={m.employer_workspace_app_fit_rating()} value={field.value} onChange={field.onChange} />}
+          </FormField>
+          <FormField name="employer_note" label={m.employer_workspace_app_internal_note()}>
+            <Textarea rows={4} maxLength={5000} showCount placeholder={m.employer_workspace_app_internal_note_placeholder()} />
+          </FormField>
+          <Button type="submit" variant="primary" block loading={saveMutation.isPending} disabled={!isDirty}>
+            {m.employer_workspace_app_save_assessment()}
+          </Button>
+        </form>
+      </FormProvider>
+    </Panel>
   )
 }

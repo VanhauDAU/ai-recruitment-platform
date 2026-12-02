@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { withQueryClient } from '@/test/render-with-query-client'
 import CandidateSearchWorkspace from './CandidateSearchWorkspace'
@@ -9,12 +10,12 @@ const api = vi.hoisted(() => ({
   inviteSearchCandidate: vi.fn(),
   getEmployerJobPage: vi.fn(),
 }))
-vi.mock('../api/candidate-search.api', async (importOriginal) => ({
+vi.mock('@/features/employer/candidate/search-candidates/api/candidate-search.api', async (importOriginal) => ({
   ...(await importOriginal()),
   searchCandidates: api.searchCandidates,
   inviteSearchCandidate: api.inviteSearchCandidate,
 }))
-vi.mock('@/entities/job/job', async (importOriginal) => ({
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({
   ...(await importOriginal()),
   getEmployerJobPage: api.getEmployerJobPage,
   getJobCategories: vi.fn().mockResolvedValue([]),
@@ -52,6 +53,12 @@ const candidate = (overrides) => ({
   ...overrides,
 })
 
+function renderWorkspace() {
+  return render(withQueryClient(
+    <MemoryRouter initialEntries={['/tuyendung/app/tim-ung-vien?job=jb_1']}><CandidateSearchWorkspace /></MemoryRouter>,
+  ))
+}
+
 describe('CandidateSearchWorkspace', () => {
   beforeEach(() => {
     Object.values(api).forEach((mock) => mock.mockReset())
@@ -66,7 +73,7 @@ describe('CandidateSearchWorkspace', () => {
 
   it('shows the anonymous career card and invites the selected candidates', async () => {
     const user = userEvent.setup()
-    render(withQueryClient(<CandidateSearchWorkspace jobPublicId="jb_1" onJobChange={vi.fn()} />))
+    renderWorkspace()
 
     expect(await screen.findByText('UV-AB12CD')).toBeInTheDocument()
     expect(screen.getByText('Kinh nghiệm (2 năm 2 tháng)')).toBeInTheDocument()
@@ -77,28 +84,35 @@ describe('CandidateSearchWorkspace', () => {
     expect(screen.getByText('2 CV phù hợp')).toBeInTheDocument()
 
     // Ứng viên đã ứng tuyển không chọn được; "Chọn tất cả" chỉ lấy người mời được.
-    await user.click(screen.getByLabelText('Chọn tất cả'))
+    await user.click(screen.getByRole('checkbox', { name: 'Chọn tất cả' }))
     expect(screen.getByText('Đã chọn 1')).toBeInTheDocument()
-    await user.click(screen.getByText('Mời kết nối').closest('button'))
+    await user.click(screen.getByRole('button', { name: 'Mời kết nối' }))
     const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getByText('Mời kết nối').closest('button'))
+    await user.click(within(dialog).getByRole('button', { name: 'Mời kết nối' }))
 
     await waitFor(() => expect(api.inviteSearchCandidate).toHaveBeenCalledWith('r1', 'jb_1'))
     expect(api.inviteSearchCandidate).toHaveBeenCalledTimes(1)
   })
 
-  it('applies the filter form only when the search is submitted', async () => {
+  it('searches the keyword as it is typed and applies the filter form on submit', async () => {
     const user = userEvent.setup()
-    render(withQueryClient(<CandidateSearchWorkspace jobPublicId="jb_1" onJobChange={vi.fn()} />))
+    renderWorkspace()
     await screen.findByText('UV-AB12CD')
 
-    await user.click(screen.getByText('Bộ lọc').closest('button'))
-    await user.type(await screen.findByLabelText('Từ khóa cần tìm'), 'Laravel')
-    expect(api.searchCandidates).toHaveBeenCalledTimes(1)
-    await user.click(screen.getByText('Tìm CV').closest('button'))
-
+    await user.type(screen.getByRole('searchbox', { name: 'Từ khóa cần tìm' }), 'Laravel')
     await waitFor(() => expect(api.searchCandidates).toHaveBeenLastCalledWith(
       expect.objectContaining({ job: 'jb_1', q: 'Laravel', page: 1, page_size: 20 }),
+    ))
+
+    const calls = api.searchCandidates.mock.calls.length
+    await user.click(screen.getByRole('button', { name: 'Bộ lọc' }))
+    const sheet = await screen.findByRole('dialog', { name: 'Bộ lọc' })
+    await user.type(within(sheet).getByLabelText('Trường đã học'), 'Duy Tân')
+    expect(api.searchCandidates).toHaveBeenCalledTimes(calls)
+    await user.click(within(sheet).getByRole('button', { name: 'Tìm CV' }))
+
+    await waitFor(() => expect(api.searchCandidates).toHaveBeenLastCalledWith(
+      expect.objectContaining({ job: 'jb_1', q: 'Laravel', school: 'Duy Tân' }),
     ))
   })
 })
