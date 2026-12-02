@@ -1,21 +1,24 @@
-import { BellOutlined, CheckOutlined, SettingOutlined } from '@ant-design/icons'
-import { Badge, Button, Popover, Skeleton } from 'antd'
+import { Badge, Popover, Skeleton } from 'antd'
+import { BellIcon, CheckCheckIcon, SettingsIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { candidateNotificationTone } from '@/entities/notification/candidate-notification'
+import { candidateNotificationVisual } from '@/entities/notification/candidate-notification'
+import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { formatClockTime, formatRelativeDay, formatTimeAgo, localDayKey } from '@/shared/lib/date-time'
 import BottomSheet from '@/shared/ui/BottomSheet'
+import { Button, buttonClass } from '@/shared/ui/core'
 import LineIcon from '@/shared/ui/icons/LineIcon'
 import NotificationListItem from '@/shared/ui/NotificationListItem'
 import NotificationSoundToggle from '@/shared/ui/NotificationSoundToggle'
 import useCandidateNotifications from '../model/use-candidate-notifications'
-import { m } from '@/shared/config/i18n'
 
 const NOTIFICATION_SETTINGS_PATH = '/tai-khoan/cai-dat-nhan-email'
+const HOUR_MS = 36e5
 
 function PanelTitle({ unreadCount }) {
   return (
-    <span className="flex items-center gap-2 text-base font-bold text-slate-800">
+    <span className="flex items-center gap-2 whitespace-nowrap text-base font-bold text-slate-800">
       {m.candidate_notifications_title()}
       {unreadCount > 0 && (
         <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-600">{m.candidate_notifications_new({ count: unreadCount })}</span>
@@ -24,26 +27,48 @@ function PanelTitle({ unreadCount }) {
   )
 }
 
-function PanelActions({ notifications, iconOnly = false }) {
+function MarkAllButton({ notifications, iconOnly = false }) {
+  if (notifications.unreadCount === 0) return null
+  const label = m.candidate_notifications_mark_all()
   return (
-    <>
-      {notifications.unreadCount > 0 && (
-        <Button
-          type="text"
-          size="small"
-          icon={<CheckOutlined aria-hidden />}
-          aria-label={iconOnly ? m.candidate_notifications_mark_all() : undefined}
-          title={iconOnly ? m.candidate_notifications_mark_all() : undefined}
-          loading={notifications.markingAll}
-          onClick={notifications.markAllRead}
-          className="!text-[var(--brand-primary)]"
-        >
-          {!iconOnly && m.candidate_notifications_mark_all()}
-        </Button>
-      )}
-      <NotificationSoundToggle />
-    </>
+    <Button
+      variant="ghost"
+      size="sm"
+      icon={<CheckCheckIcon aria-hidden />}
+      aria-label={iconOnly ? label : undefined}
+      title={iconOnly ? label : undefined}
+      loading={notifications.markingAll}
+      onClick={notifications.markAllRead}
+      className="whitespace-nowrap !text-[var(--brand-primary)]"
+    >
+      {!iconOnly && label}
+    </Button>
   )
+}
+
+function SettingsIconLink({ onClick }) {
+  const label = m.candidate_notifications_settings()
+  return (
+    <Link to={NOTIFICATION_SETTINGS_PATH} onClick={onClick} aria-label={label} title={label} className={buttonClass({ variant: 'ghost', size: 'sm', iconOnly: true })}>
+      <SettingsIcon aria-hidden />
+    </Link>
+  )
+}
+
+/** Mốc giờ trong nhóm ngày: trong vài giờ gần đây ghi "x phút trước", còn lại chỉ ghi giờ (ngày đã ở tiêu đề nhóm). */
+function timeLabel(value, now) {
+  return now - new Date(value).getTime() < 6 * HOUR_MS ? formatTimeAgo(value, now) : formatClockTime(value)
+}
+
+function groupByDay(items) {
+  const groups = []
+  for (const item of items) {
+    const key = localDayKey(item.delivered_at)
+    const last = groups.at(-1)
+    if (last?.key === key) last.items.push(item)
+    else groups.push({ key, label: formatRelativeDay(item.delivered_at), items: [item] })
+  }
+  return groups
 }
 
 function NotificationList({ notifications, mobile, onOpen, emptyHint }) {
@@ -53,32 +78,38 @@ function NotificationList({ notifications, mobile, onOpen, emptyHint }) {
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-center px-6 py-10 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--brand-primary-soft)] text-2xl text-[var(--brand-primary)]">
-          <BellOutlined />
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]">
+          <BellIcon aria-hidden />
         </span>
         <p className="mt-3 text-sm font-semibold text-slate-800">{m.candidate_notifications_empty()}</p>
         <p className="mt-1 text-xs leading-5 text-slate-500">{emptyHint ?? m.candidate_notifications_empty_hint()}</p>
       </div>
     )
   }
-  return items.map((item) => (
-    <NotificationListItem
-      key={item.public_id}
-      item={item}
-      tone={candidateNotificationTone(item.event_type)}
-      time={item.delivered_at}
-      compact={!mobile}
-      onOpen={onOpen}
-    />
+  const now = Date.now()
+  return groupByDay(items).map((group) => (
+    <section key={group.key} aria-label={group.label}>
+      <h3 className="sticky top-0 z-[1] m-0 border-b border-slate-100 bg-slate-50 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+        {group.label}
+      </h3>
+      {group.items.map((item) => {
+        const { tone, icon } = candidateNotificationVisual(item.event_type)
+        return (
+          <NotificationListItem
+            key={item.public_id}
+            item={item}
+            tone={tone}
+            icon={icon}
+            time={item.delivered_at}
+            timeLabel={timeLabel(item.delivered_at, now)}
+            compact={!mobile}
+            emphasizeUnread
+            onOpen={onOpen}
+          />
+        )
+      })}
+    </section>
   ))
-}
-
-function SettingsLink({ onClick }) {
-  return (
-    <Link to={NOTIFICATION_SETTINGS_PATH} onClick={onClick} className="inline-flex items-center gap-1.5 text-xs font-semibold !text-[var(--brand-primary)]">
-      <SettingOutlined aria-hidden /> {m.candidate_notifications_settings()}
-    </Link>
-  )
 }
 
 /**
@@ -101,12 +132,15 @@ export function CandidateNotificationFeed({ notifications, emptyHint, label }) {
             <span className="text-xs text-slate-500">{m.candidate_notifications_new({ count: notifications.unreadCount })}</span>
           )}
         </span>
-        <div className="flex items-center gap-1"><PanelActions notifications={notifications} iconOnly /></div>
+        <div className="flex items-center gap-1">
+          <MarkAllButton notifications={notifications} iconOnly />
+          <NotificationSoundToggle />
+          <SettingsIconLink />
+        </div>
       </div>
       <div className="border-t border-gray-100">
         <NotificationList notifications={notifications} mobile emptyHint={emptyHint} onOpen={(item) => notifications.markRead(item)} />
       </div>
-      <div className="border-t border-gray-100 px-4 py-3"><SettingsLink /></div>
     </section>
   )
 }
@@ -138,6 +172,13 @@ export default function CandidateNotificationBell() {
     </Badge>
   )
 
+  const actions = (
+    <>
+      <NotificationSoundToggle />
+      <SettingsIconLink onClick={close} />
+    </>
+  )
+
   if (mobile) {
     return (
       <>
@@ -146,8 +187,7 @@ export default function CandidateNotificationBell() {
           open={open}
           onClose={close}
           title={<PanelTitle unreadCount={notifications.unreadCount} />}
-          extra={<PanelActions notifications={notifications} iconOnly />}
-          footer={<SettingsLink onClick={close} />}
+          extra={<><MarkAllButton notifications={notifications} iconOnly />{actions}</>}
         >
           <NotificationList notifications={notifications} mobile onOpen={handleOpenItem} />
         </BottomSheet>
@@ -156,17 +196,19 @@ export default function CandidateNotificationBell() {
   }
 
   const panel = (
-    <div className="w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl bg-white">
-      <div className="flex items-center justify-between gap-2 border-b border-gray-100 py-2.5 pl-4 pr-2">
+    <div className="w-[400px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl bg-white">
+      <div className="flex items-center justify-between gap-2 py-2.5 pl-4 pr-2">
         <PanelTitle unreadCount={notifications.unreadCount} />
-        <div className="flex items-center gap-1"><PanelActions notifications={notifications} /></div>
+        <div className="flex items-center gap-1">{actions}</div>
       </div>
-      <div className="max-h-[420px] overflow-y-auto overscroll-contain">
+      <div className="max-h-[440px] overflow-y-auto overscroll-contain border-t border-slate-100">
         <NotificationList notifications={notifications} onOpen={handleOpenItem} />
       </div>
-      <div className="border-t border-gray-100 px-4 py-2.5 text-right">
-        <SettingsLink onClick={close} />
-      </div>
+      {notifications.unreadCount > 0 && (
+        <div className="flex justify-center border-t border-slate-100 p-1.5">
+          <MarkAllButton notifications={notifications} />
+        </div>
+      )}
     </div>
   )
 
