@@ -61,11 +61,6 @@
 .fit-chip-button { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 999px; }
 .fit-chip-button:hover .fit-chip { border-color: color-mix(in srgb, var(--ds-brand) 55%, var(--ds-surface)); }
 .fit-chip-button:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
-.fit-drawer__job { margin: 0 0 14px; font-size: 13px; color: var(--ds-fg-subtle); }
-.fit-drawer__note { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ds-fg-subtle); }
-.fit-drawer__how { margin-top: 20px; padding: 12px 14px; border-radius: 12px; background: var(--ds-canvas); }
-.fit-drawer__how h3 { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--ds-fg); }
-.fit-drawer__how ul { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-left: 16px; font-size: 12px; line-height: 1.6; color: var(--ds-fg-subtle); }
 
 /* Nội dung từng mục của CV trong hồ sơ trích xuất. */
 .fit-section { padding-top: 14px; border-top: 1px solid var(--ds-subtle); }

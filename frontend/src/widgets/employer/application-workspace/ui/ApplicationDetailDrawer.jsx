@@ -13,12 +13,12 @@ import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { formatDate } from '@/shared/lib/format'
 import { Avatar, IconButton, Menu, Sheet, SheetTitle, SkeletonText, Tabs } from '@/shared/ui/core'
-import { Panel } from '@/shared/ui/layout'
 import { candidateNameOf } from '../model/application-workspace'
 import { canScheduleInterview, useApplicationInterviews } from '../model/interview-rounds'
 import ApplicationAssessmentSection from './ApplicationAssessmentSection'
 import ApplicationInfoTab from './ApplicationInfoTab'
 import ApplicationInterviewsTab from './ApplicationInterviewsTab'
+import ApplicationJobHistoryTab from './ApplicationJobHistoryTab'
 import ApplicationReviewsSection from './ApplicationReviewsSection'
 import InterviewBadge from './InterviewBadge'
 
@@ -61,7 +61,8 @@ function SiblingNav({ workspace, tab }) {
 
 /**
  * Chi tiết hồ sơ trên Sheet phủ vùng nội dung: đầu Sheet gọn (tên, trạng thái, tin, vài dữ
- * kiện chính, ‹ ›, menu thêm), dưới là các tab Thông tin, Đánh giá AI, Nhận xét, Phỏng vấn.
+ * kiện chính, ‹ ›, menu thêm), dưới là các tab Thông tin, Đánh giá AI, Lịch sử ứng tuyển, Nhận
+ * xét, Phỏng vấn.
  */
 export default function ApplicationDetailDrawer({ workspace }) {
   const { activeTab, previousApplication, nextApplication, scheduleInterview } = workspace
@@ -125,11 +126,12 @@ export default function ApplicationDetailDrawer({ workspace }) {
     application?.ai_match_status && {
       value: 'ai',
       label: m.employer_workspace_app_tab_ai(),
-      content: (
-        <Panel className="max-w-4xl">
-          <Suspense fallback={<SkeletonText lines={6} />}><ApplicationMatchDetail application={application} /></Suspense>
-        </Panel>
-      ),
+      content: <Suspense fallback={<SkeletonText lines={6} />}><ApplicationMatchDetail application={application} /></Suspense>,
+    },
+    application && {
+      value: 'history',
+      label: m.employer_workspace_app_tab_history(),
+      content: <ApplicationJobHistoryTab application={application} onOpen={(item) => workspace.openApplication(item)} />,
     },
     {
       value: 'comments',

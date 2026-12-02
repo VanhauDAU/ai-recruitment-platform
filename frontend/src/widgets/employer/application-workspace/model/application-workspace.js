@@ -2,7 +2,7 @@ import { applicationKeys } from '@/entities/application/application'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 
-export const DRAWER_TABS = ['info', 'ai', 'comments', 'interviews']
+export const DRAWER_TABS = ['info', 'ai', 'history', 'comments', 'interviews']
 
 // Ô trạng thái: 6 ô như các danh sách khác; "Đã kết thúc" gộp nhận việc, không phù hợp, đã rút.
 export const STATUS_TILES = [

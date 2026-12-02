@@ -39,7 +39,7 @@ export default function Sheet({
       }}
     >
       <BaseDialog.Portal>
-        {modal && <BaseDialog.Backdrop className="ds-backdrop" />}
+        {modal && <BaseDialog.Backdrop className={cx('ds-backdrop', size === 'content' && 'ds-backdrop--strong')} />}
         <FieldContext value={null}>
           <BaseDialog.Popup initialFocus={initialFocus} className={cx('ds-sheet', size !== 'sm' && `ds-sheet--${size}`, className)}>
             <div className="ds-sheet__header">

@@ -8,6 +8,8 @@
     background: rgb(15 23 42 / 0.4);
     transition: opacity 150ms ease;
   }
+  /* Sheet phủ vùng nội dung: phần còn hở chỉ là sidebar tối nên cần phủ đậm hơn và nhòe nhẹ. */
+  .ds-backdrop--strong { background: rgb(15 23 42 / 0.62); backdrop-filter: blur(2px); }
   .ds-backdrop[data-starting-style],
   .ds-backdrop[data-ending-style] { opacity: 0; }
 

@@ -15,6 +15,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
     job = serializers.CharField(source='job.public_id', read_only=True)
     cv = serializers.CharField(source='cv.public_id', read_only=True, default=None)
     job_title = serializers.CharField(source='job.title', read_only=True)
+    job_effective_state = serializers.CharField(read_only=True, default=None, allow_null=True)
     candidate_public_id = serializers.CharField(source='candidate.public_id', read_only=True)
     candidate_name = serializers.CharField(source='candidate.full_name', read_only=True)
     candidate_email = serializers.EmailField(source='candidate.email', read_only=True)
@@ -49,6 +50,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
             'public_id',
             'job',
             'job_title',
+            'job_effective_state',
             'candidate_public_id',
             'candidate_name',
             'candidate_email',

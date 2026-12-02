@@ -24707,6 +24707,10 @@ components:
         job_title:
           type: string
           readOnly: true
+        job_effective_state:
+          type: string
+          readOnly: true
+          nullable: true
         candidate_public_id:
           type: string
           readOnly: true
@@ -24873,6 +24877,7 @@ components:
       - in_talent_pool
       - interviewed_at
       - job
+      - job_effective_state
       - job_title
       - last_reminded_at
       - mass_apply_signal
