@@ -18,6 +18,7 @@ export default function RadioGroup({ options = [], value, onChange, variant = 'd
       onValueChange={(next) => onChange?.(byKey.get(next) ?? next)}
       name={name}
       disabled={field.disabled}
+      aria-label={props['aria-label']}
       aria-labelledby={field['aria-labelledby']}
       aria-describedby={field['aria-describedby']}
       aria-invalid={field['aria-invalid']}

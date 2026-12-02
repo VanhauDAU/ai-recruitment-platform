@@ -2,7 +2,7 @@ import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'
 import { Check, Minus } from 'lucide-react'
 import { cx } from '@/shared/lib/cx'
-import { useFieldControlProps } from './field-context'
+import { FieldContext, useFieldControlProps } from './field-context'
 import './choice.css'
 
 /**
@@ -58,11 +58,14 @@ export function CheckboxGroup({ options = [], value = [], onChange, direction = 
       aria-describedby={field['aria-describedby']}
       className={cx('ds-choice-group', direction === 'row' && 'ds-choice-group--row', className)}
     >
-      {options.map((option) => (
-        <Checkbox key={String(option.value)} value={option.value} disabled={option.disabled} description={option.description}>
-          {option.label}
-        </Checkbox>
-      ))}
+      {/* Từng ô tích có nhãn riêng: không nhận id/nhãn của Field bao ngoài nhóm. */}
+      <FieldContext value={null}>
+        {options.map((option) => (
+          <Checkbox key={String(option.value)} value={option.value} disabled={option.disabled} description={option.description}>
+            {option.label}
+          </Checkbox>
+        ))}
+      </FieldContext>
     </BaseCheckboxGroup>
   )
 }

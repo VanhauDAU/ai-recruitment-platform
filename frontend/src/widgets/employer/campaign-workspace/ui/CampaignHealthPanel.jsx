@@ -10,8 +10,6 @@ import { Panel } from '@/shared/ui/layout'
 import HealthTrendChart from './HealthTrendChart'
 import MetricTiles from './MetricTiles'
 
-// Progress tone brand đang ra màu --ds-progress (tím): đặt lại biến cho thanh màu thương hiệu.
-const BRAND_PROGRESS = { '--ds-progress': 'var(--ds-brand)' }
 const num = (value, digits = 1) => formatNumber(value, { maximumFractionDigits: digits })
 
 const STATUS = {
@@ -116,7 +114,7 @@ function Funnel({ health }) {
       title={<>{m.employer_campaign_health_funnel_title()}<HelpTip label={m.employer_campaign_health_funnel_help_label()}>{m.employer_campaign_health_funnel_help()}</HelpTip></>}
       description={m.employer_campaign_health_funnel_description()}
     >
-      <ol className="flex flex-col gap-2.5" style={BRAND_PROGRESS}>
+      <ol className="flex flex-col gap-2.5">
         {FUNNEL.map(([key, label]) => {
           const row = rows[key] || { count: 0, percent_of_applications: null }
           return (
@@ -142,7 +140,7 @@ function Budget({ budget }) {
       description={m.employer_campaign_health_budget_description()}
     >
       {budget.budget_max ? (
-        <div className="flex flex-col gap-2" style={BRAND_PROGRESS}>
+        <div className="flex flex-col gap-2">
           <p className="text-sm text-fg-muted"><strong className="text-xl font-semibold text-fg">{formatMoney(budget.spent)}</strong> / {formatMoney(budget.budget_max)}</p>
           <Progress value={budget.used_percent || 0} tone={budget.burn_ratio > 1.2 ? 'danger' : 'brand'} label={m.employer_campaign_health_budget_title()} />
           <p className="text-[13px] text-fg-muted">

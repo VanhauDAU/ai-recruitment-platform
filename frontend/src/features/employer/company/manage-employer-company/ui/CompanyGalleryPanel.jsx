@@ -5,7 +5,7 @@ import { message } from '@/shared/lib/toast'
 import { Badge, FileDrop, IconButton, Lightbox } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { COMPANY_GALLERY_LIMIT, COMPANY_IMAGE_ACCEPT } from '../model/company-form'
-import { useObjectUrls } from '../model/use-object-urls'
+import { useObjectUrls } from '@/shared/hooks/use-object-urls'
 
 const TILE = 'relative aspect-[3/2] min-w-0 overflow-hidden rounded-lg border border-line bg-subtle'
 const IMAGE = 'size-full object-cover'

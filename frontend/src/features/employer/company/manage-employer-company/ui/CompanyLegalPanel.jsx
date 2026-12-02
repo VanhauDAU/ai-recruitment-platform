@@ -5,7 +5,7 @@ import { m } from '@/shared/config/i18n'
 import { Button, Checkbox, FormField, Input, RadioGroup } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { companyTaxCodeValidationError } from '../model/company-form'
-import { useObjectUrl } from '../model/use-object-urls'
+import { useObjectUrl } from '@/shared/hooks/use-object-urls'
 import { controlOf, FULL, GRID } from './form-layout'
 
 /** Chứng minh tên thương mại đã chọn (tệp vừa chọn, tệp đã nộp hoặc website). */

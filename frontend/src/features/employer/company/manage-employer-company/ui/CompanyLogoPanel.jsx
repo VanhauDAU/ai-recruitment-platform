@@ -4,7 +4,7 @@ import { message } from '@/shared/lib/toast'
 import { Avatar, Checkbox, FileDrop, FormField } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { COMPANY_IMAGE_ACCEPT } from '../model/company-form'
-import { useObjectUrl } from '../model/use-object-urls'
+import { useObjectUrl } from '@/shared/hooks/use-object-urls'
 
 /** Logo: ảnh hiện tại/ảnh mới chọn, ô chọn tệp và lựa chọn "không có logo". */
 export default function CompanyLogoPanel({ uploads, currentUrl, disabled, household }) {

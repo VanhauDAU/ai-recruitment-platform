@@ -14,8 +14,6 @@ const JOB_STATES = [
   { key: 'draft_job_count', label: () => m.employer_campaign_jobs_status_draft(), tone: 'neutral' },
 ]
 
-// Progress tone brand đang ra màu --ds-progress (tím): đặt lại biến cho thanh màu thương hiệu.
-const BRAND_PROGRESS = { '--ds-progress': 'var(--ds-brand)' }
 const count = (value) => Number(value) || 0
 const detailPath = (campaign, suffix = '') => employerAppPath(`/chien-dich/${campaign.public_id}${suffix}`)
 
@@ -81,7 +79,7 @@ export function HiredCell({ campaign }) {
     <Tooltip content={m.employer_campaign_list_progress_tooltip()}>
       <div tabIndex={0} className="flex min-w-28 flex-col gap-1.5 rounded-sm">
         <span className="font-medium">{label}</span>
-        <div style={BRAND_PROGRESS}><Progress value={(hired / target) * 100} tone={hired >= target ? 'success' : 'brand'} label={label} /></div>
+        <div><Progress value={(hired / target) * 100} tone={hired >= target ? 'success' : 'brand'} label={label} /></div>
       </div>
     </Tooltip>
   )
