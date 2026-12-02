@@ -255,6 +255,15 @@ class EmployerApplicationCvProfileView(APIView):
 class EmployerApplicationAssessmentView(APIView):
     permission_classes = [IsEmployer]
 
+    @extend_schema(
+        summary='Một hồ sơ ứng tuyển ở dạng dòng của danh sách',
+        description='Cho drawer hồ sơ mở ngoài trang danh sách (ProCV Connect). Không ghi nhận đã xem.',
+        request=None,
+        responses={200: ApplicationSerializer},
+    )
+    def get(self, request, public_id):
+        return Response(_workspace_row(request, _recruiter_application(request, public_id)))
+
     def patch(self, request, public_id):
         application = _recruiter_application(request, public_id)
         serializer = ApplicationAssessmentSerializer(data=request.data)

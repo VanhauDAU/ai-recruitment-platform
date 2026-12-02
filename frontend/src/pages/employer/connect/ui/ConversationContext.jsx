@@ -1,4 +1,4 @@
-import { CalendarIcon } from 'lucide-react'
+import { CalendarIcon, FileUserIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
@@ -14,8 +14,11 @@ function Pair({ label, children }) {
   )
 }
 
-/** Right column of the employer inbox: the job, the application and the interview shortcut. */
-export default function ConversationContext({ conversation, onSchedule }) {
+/**
+ * Right column of the employer inbox: the job, the application and the interview shortcut.
+ * `onOpenApplication` opens the application drawer over the chat, so the recruiter stays here.
+ */
+export default function ConversationContext({ conversation, onSchedule, onOpenApplication }) {
   if (!conversation) return null
   const { application, job = {}, counterpart = {} } = conversation
   return (
@@ -36,9 +39,9 @@ export default function ConversationContext({ conversation, onSchedule }) {
         </Pair>
       </dl>
       {application && (
-        <Link to={`${employerAppPath('/ho-so-ung-tuyen')}?application=${encodeURIComponent(application.public_id)}`} className="pc-link pc-link--strong">
+        <Button block icon={<FileUserIcon aria-hidden />} onClick={() => onOpenApplication(application)}>
           {m.connect_context_open_application()}
-        </Link>
+        </Button>
       )}
       <Button block icon={<CalendarIcon aria-hidden />} disabled={!application || !conversation.can_send} onClick={onSchedule}>
         {m.connect_attach_interview()}

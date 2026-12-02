@@ -58,6 +58,12 @@ export async function getCandidateApplications() {
   return data.results || data
 }
 
+/** Một hồ sơ ở dạng dòng của danh sách (drawer mở ngoài trang danh sách); không ghi nhận đã xem. */
+export async function getRecruiterApplication(publicId) {
+  const { data } = await api.get(`/employer/applications/${encodeURIComponent(publicId)}/`)
+  return data
+}
+
 export async function getRecruiterApplicationPage(params = {}) {
   const { data } = await api.get('/employer/applications/', { params })
   return Array.isArray(data)
