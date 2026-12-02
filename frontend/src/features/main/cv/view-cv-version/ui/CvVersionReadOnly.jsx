@@ -1,7 +1,7 @@
 import { CopyOutlined } from '@ant-design/icons'
 import { Alert, Skeleton } from 'antd'
 import { useCallback, useEffect, useState } from 'react'
-import { FittedCvPreview, UploadedCvPreview } from '@/entities/cv/cv'
+import { FittedCvPreview, UploadedCvPages } from '@/entities/cv/cv'
 import { message } from '@/shared/lib/toast'
 
 export const VIEWER_ACTION_CLASS = 'inline-flex cursor-pointer items-center gap-1.5 rounded border-0 bg-transparent px-2.5 py-1.5 text-xs font-semibold !text-white transition hover:bg-white/15 disabled:cursor-wait disabled:opacity-60'
@@ -81,7 +81,7 @@ function CvVersionReadOnly({ load, inaccessibleMessage, shareToken, renderAction
       <main className="flex justify-center px-2 py-6 sm:px-4 sm:py-8">
         {showSourceFile ? (
           <div className="w-[820px] max-w-full bg-white shadow-[0_24px_64px_rgba(0,0,0,0.35)]" style={{ height: 'calc(100dvh - 6rem)' }}>
-            <UploadedCvPreview publicId={cv.public_id} shareToken={shareToken} title={cv.title} className="h-full w-full" />
+            <UploadedCvPages publicId={cv.public_id} shareToken={shareToken} title={cv.title} className="h-full w-full" />
           </div>
         ) : (
           <div className="w-[794px] max-w-full">
