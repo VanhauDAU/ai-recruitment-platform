@@ -1,5 +1,5 @@
 import { CircleAlertIcon } from 'lucide-react'
-import { Fragment, useEffect, useLayoutEffect, useRef } from 'react'
+import { Fragment, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 import {
   seenMessageSeq,
   setActiveConversation,
@@ -51,7 +51,7 @@ function Welcome({ conversation }) {
  * last read message, reactions (picker beside each delivered bubble while the
  * conversation is open). Mount with `key={conversation.public_id}` to reset scroll.
  */
-export default function MessageThread({ portal, conversation, typing = false, renderCvActions, renderInterviewActions }) {
+export default function MessageThread({ portal, conversation, typing = false, renderCvActions, renderInterviewActions, ref }) {
   const conversationId = conversation.public_id
   const thread = useConversationThread(portal, conversationId)
   const { retry } = useSendMessage(portal, conversationId)
@@ -61,6 +61,7 @@ export default function MessageThread({ portal, conversation, typing = false, re
   const scrollRef = useRef(null)
   const topRef = useRef(null)
   const stickRef = useRef(true)
+  const lastTopRef = useRef(0)
   const layoutRef = useRef({ firstSeq: null, lastKey: null, height: 0 })
   const seenSeq = seenMessageSeq(messages, conversation.peer_last_read_seq)
 
@@ -85,9 +86,36 @@ export default function MessageThread({ portal, conversation, typing = false, re
     layoutRef.current = { firstSeq: first, lastKey, height: element.scrollHeight }
   }, [messages, typing])
 
+  // Bàn phím điện thoại mở hoặc ô soạn tin giãn ra làm khung hẹp lại mà scrollTop giữ nguyên:
+  // tin mới nhất bị đẩy khuất dưới đáy. Đang bám đáy thì bám tiếp.
+  useEffect(() => {
+    const element = scrollRef.current
+    if (!element || typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(() => {
+      if (stickRef.current) element.scrollTop = element.scrollHeight
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  // Ô soạn tin gọi khi được chạm vào: đưa về tin mới nhất như các ứng dụng chat.
+  useImperativeHandle(ref, () => ({
+    scrollToLatest() {
+      const element = scrollRef.current
+      if (!element) return
+      stickRef.current = true
+      element.scrollTop = element.scrollHeight
+    },
+  }), [])
+
+  // Chỉ thôi bám đáy khi người dùng thật sự cuộn lên (scrollTop giảm). Khung hẹp lại vì bàn phím
+  // giữ nguyên scrollTop nhưng sự kiện scroll có thể đến trước ResizeObserver với khoảng hở lớn.
   const handleScroll = () => {
     const element = scrollRef.current
-    stickRef.current = element.scrollHeight - element.scrollTop - element.clientHeight < STICK_THRESHOLD_PX
+    const top = element.scrollTop
+    if (element.scrollHeight - top - element.clientHeight < STICK_THRESHOLD_PX) stickRef.current = true
+    else if (top < lastTopRef.current) stickRef.current = false
+    lastTopRef.current = top
   }
   const handleMediaLoad = () => {
     const element = scrollRef.current

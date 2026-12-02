@@ -1,0 +1,61 @@
+/*
+ * Thanh tab nổi ở đáy ProCV Connect trên điện thoại: viên thuốc mờ nền, tab đang mở có nền
+ * thương hiệu nhạt. Nội dung các tab chừa khoảng trống phía dưới để không bị thanh che.
+ */
+.connect-page { --connect-tabbar-space: calc(84px + env(safe-area-inset-bottom)); }
+
+.connect-tabbar {
+  position: fixed;
+  z-index: 20;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: 12px;
+  display: grid;
+  height: 60px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--ds-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-surface) 88%, transparent);
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.12), 0 2px 6px rgb(15 23 42 / 0.06);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+.connect-tabbar__tab {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ds-fg-subtle);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+.connect-tabbar__tab:active { transform: scale(0.94); }
+.connect-tabbar__tab[aria-current='page'] { background: var(--ds-brand-soft); color: var(--ds-brand-strong); }
+.connect-tabbar__tab:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: -2px; }
+.connect-tabbar__icon { position: relative; display: inline-flex; }
+.connect-tabbar__icon > svg { width: 24px; height: 24px; }
+.connect-tabbar__count { position: absolute; top: -7px; left: 14px; pointer-events: none; }
+.connect-tabbar__dot {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--ds-danger);
+  box-shadow: 0 0 0 2px var(--ds-surface);
+}
+@media (prefers-reduced-motion: reduce) { .connect-tabbar__tab { transition: none; } }
+
+/* Các tab chừa chỗ cho thanh nổi. */
+.connect-page__body--tabs .pc-list__scroll,
+.connect-page__pane { padding-bottom: var(--connect-tabbar-space); }
+.connect-page__pane { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.connect-page__pane > .pc-context, .connect-page__pane > .pc-note { padding: 12px 16px; }

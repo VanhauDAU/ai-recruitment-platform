@@ -20,6 +20,27 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - nginx micro-cache 5 giây (`snippets/public-microcache.conf`, vùng `procv_public`) cho GET `/api/public/jobs/`, `/api/public/companies/` và trang HTML SEO của khách: request lặp lại do nginx trả thẳng. Khóa gồm ngôn ngữ (Accept-Language) và Origin; có `Authorization` thì bỏ qua cache; response có Set-Cookie không cache. Khách chưa đăng nhập có thể thấy dữ liệu cũ tối đa khoảng 5 giây. Header `X-Cache-Status` để kiểm tra.
 - gunicorn 6 worker × 2 thread (giảm tranh chấp GIL khi tải cao), `mem_limit` backend 1.792 MB.
 
+#### Fixed — Popup đăng nhập và header ứng viên trên điện thoại
+
+- `Alert` dùng chung: nút đóng tách khỏi cụm hành động, luôn ở góc phải dòng đầu; dưới 640px chỉ nút hành động có chữ
+  mới xuống dòng (trước đây nút ✕ rơi xuống một dòng riêng, khung lỗi cao gấp đôi).
+- Popup đăng nhập ứng viên hiện mascot như trang `/dang-nhap`, tựa lên mép trên bottom sheet (mobile) hoặc hộp thoại.
+- Header ứng viên trên điện thoại gọn lại: logo biểu tượng (`brand_logo_mark_url`) thay logo đầy đủ, nút Danh mục thấp
+  và nhỏ hơn, nút ProCV Connect chỉ còn icon nét trơn như chuông thông báo (bỏ nền gradient, quầng sáng, vệt xoay).
+#### Added — ProCV Connect trên điện thoại: thanh tab dưới, thông báo riêng của chat
+
+- Trang chat ứng viên (`/procv-connect`) dưới 768px có thanh tab nổi: Tin nhắn (badge hội thoại chưa đọc), Việc đã
+  ứng tuyển (kèm nút Nhắn tin), Thông báo, Tài khoản (thẻ hồ sơ, mục quản lý, đăng xuất; chấm đỏ khi email chưa xác
+  thực). Thanh ẩn khi đang mở một cuộc trò chuyện; tab nằm ở `?tab=` để nút Back quay về đúng chỗ.
+- Tab Thông báo chỉ có thông báo sinh ra từ chat (lịch phỏng vấn mới, thay đổi, nhắc lịch), có nhãn "Chỉ thông báo từ
+  tin nhắn"; API `/api/candidate/notifications/` nhận `?scope=connect` cho danh sách, số chưa đọc và đánh dấu tất cả
+  đã đọc. Trên trang chat chỉ bật toast cho thông báo thuộc chat.
+
+#### Fixed — Khung chat bị bàn phím che tin mới nhất
+
+- Chạm vào ô soạn tin là khung về tin mới nhất; khung hẹp lại (bàn phím mở, ô soạn giãn) mà đang ở đáy thì giữ ở đáy.
+  Chỉ thôi bám đáy khi người dùng cuộn lên, nên sự kiện scroll đến sau lúc khung hẹp lại không còn làm tin mới bị che.
+
 #### Fixed — API danh sách tin công khai chậm khoảng 10 lần vì dựng lại bộ tách tên miền mỗi lần
 
 - `employers/services/domain_claims/domains.py`: `_offline_tld_extract` tạo mới `tldextract.TLDExtract` (đọc lại cả danh sách hậu tố công khai, khoảng 20 ms) mỗi lần gọi; huy hiệu xác thực NTD gọi nó cho từng NTD trên mọi trang danh sách. Nay dựng bộ tách một lần mỗi tiến trình và ghi nhớ kết quả theo tên miền.
