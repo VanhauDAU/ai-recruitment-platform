@@ -156,6 +156,51 @@ a.pc-conv--active::before { position: absolute; top: 0; bottom: 0; left: 0; widt
 .pc-msg__status--failed { color: var(--ds-danger); }
 .pc-msg__retry { height: 24px; padding: 0 6px; }
 
+/* Thả cảm xúc: nút cạnh bong bóng hiện khi rê chuột; máy cảm ứng luôn hiện mờ (như Zalo). */
+.pc-msg__main { display: flex; width: 100%; align-items: center; gap: 4px; }
+.pc-msg--mine .pc-msg__main { flex-direction: row-reverse; }
+.pc-react__trigger {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ds-fg-faint);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.pc-react__trigger svg { width: 16px; height: 16px; }
+.pc-react__trigger:hover { background: var(--ds-subtle); color: var(--ds-fg-muted); }
+.pc-msg:hover .pc-react__trigger, .pc-react__trigger:focus-visible, .pc-react__trigger[data-popup-open] { opacity: 1; }
+@media (hover: none) { .pc-react__trigger { opacity: 0.6; } }
+.pc-react__popup { padding: 4px; border-radius: 999px; }
+.pc-react__row { display: flex; gap: 2px; }
+.pc-react__item { width: 36px; height: 36px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font-size: 20px; line-height: 1; transition: transform 0.12s; }
+.pc-react__item:hover { background: var(--ds-subtle); transform: scale(1.15); }
+.pc-react__item[aria-pressed='true'] { background: var(--ds-brand-soft); }
+.pc-react__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: -6px 8px 0;
+  padding: 1px 6px;
+  border: 1px solid var(--ds-line);
+  border-radius: 999px;
+  background: var(--ds-surface);
+  color: var(--ds-fg-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+button.pc-react__badge { cursor: pointer; }
+button.pc-react__badge:hover { background: var(--ds-subtle); }
+.pc-react__count { font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { .pc-react__trigger, .pc-react__item { transition: none; } }
+
 /* Thẻ tin / CV / tệp / ảnh */
 .pc-card {
   display: flex;

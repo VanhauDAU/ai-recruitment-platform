@@ -259,6 +259,8 @@ def present_message(message, role):
     payload = message.payload or {}
     erased = message.erased_at is not None
     has_file = bool(message.attachment_key) and not erased
+    peer = Role.RECRUITER if role == Role.CANDIDATE else Role.CANDIDATE
+    reactable = kind != Message.Kind.SYSTEM and not erased
     return {
         'public_id': message.public_id,
         'seq': message.seq,
@@ -269,6 +271,8 @@ def present_message(message, role):
         'body': '' if erased else message.body,
         'erased': erased,
         'created_at': message.created_at,
+        'my_reaction': message.reaction(role) if reactable else '',
+        'peer_reaction': message.reaction(peer) if reactable else '',
         'job': payload.get('job') if kind == Message.Kind.JOB else None,
         'cv': (
             {

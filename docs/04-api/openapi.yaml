@@ -9880,6 +9880,45 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/candidate/conversations/{public_id}/messages/{message_id}/reaction/:
+    post:
+      operationId: candidate_conversations_messages_reaction_create
+      summary: Thả hoặc gỡ cảm xúc của phía mình vào một tin (emoji rỗng là gỡ)
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/candidate/conversations/{public_id}/read/:
     post:
       operationId: candidate_conversations_read_create
@@ -14954,6 +14993,45 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/employer/conversations/{public_id}/messages/{message_id}/reaction/:
+    post:
+      operationId: employer_conversations_messages_reaction_create
+      summary: Thả hoặc gỡ cảm xúc của phía mình vào một tin (emoji rỗng là gỡ)
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/employer/conversations/{public_id}/read/:
     post:
@@ -30926,6 +31004,17 @@ components:
         * `hidden` - Bị ẩn
         * `expired` - Hết hạn
         * `closed` - Ngừng tuyển
+    EmojiEnum:
+      enum:
+      - "\U0001F44D"
+      - ❤️
+      - "\U0001F606"
+      - "\U0001F62E"
+      - "\U0001F622"
+      - "\U0001F64F"
+      type: string
+      description: "* `\U0001F44D` - \U0001F44D\n* `❤️` - ❤️\n* `\U0001F606` - \U0001F606\n*
+        `\U0001F62E` - \U0001F62E\n* `\U0001F622` - \U0001F622\n* `\U0001F64F` - \U0001F64F"
     EmployerAccountVerification:
       type: object
       properties:
@@ -40166,6 +40255,15 @@ components:
       required:
       - revision_number
       - revision_token
+    ReactionRequest:
+      type: object
+      properties:
+        emoji:
+          oneOf:
+          - $ref: '#/components/schemas/EmojiEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - emoji
     ReadRequest:
       type: object
       properties:

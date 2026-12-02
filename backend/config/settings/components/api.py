@@ -98,6 +98,8 @@ REST_FRAMEWORK = {
         'realtime_ticket': '30/min',
         # ProCV Connect: gửi tin, mở hội thoại (ADR-0032).
         'chat_message_send': '30/min',
+        # Bấm đổi qua lại vài cảm xúc liền nhau là bình thường: rộng hơn gửi tin.
+        'chat_reaction': '60/min',
         'chat_conversation_start': '30/hour',
         'chat_interview': '30/hour',
         # Việc làm gần bạn: mỗi lần đổi bán kính/bộ lọc gọi danh sách + bản đồ.
