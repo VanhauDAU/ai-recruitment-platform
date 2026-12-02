@@ -47,9 +47,8 @@
       }
     }
   ],
-  "employer_workspace_nav_group_recruiting": "Recruiting",
   "employer_workspace_nav_group_sourcing": "Talent sourcing",
-  "employer_workspace_nav_group_company_account": "Company & account",
+  "employer_workspace_nav_group_account": "Account",
   "employer_workspace_nav_account_settings": "Account settings",
   "employer_workspace_nav_fallback_title": "Employer workspace",
   "employer_workspace_topbar_coming_tooltip": "{label} — coming in a future release",
