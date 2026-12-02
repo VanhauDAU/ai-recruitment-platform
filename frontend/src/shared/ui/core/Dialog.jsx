@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { IconButton } from './Button'
+import { FieldContext } from './field-context'
 import './button.css'
 import './dialog.css'
 
@@ -37,34 +38,36 @@ export default function Dialog({
     >
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="ds-backdrop" />
-        <BaseDialog.Popup
-          initialFocus={initialFocus}
-          className={cx('ds-dialog', size !== 'md' && `ds-dialog--${size}`, centered && 'ds-dialog--center', className)}
-        >
-          {title && (
-            <div className="ds-dialog__header">
-              <div className="ds-dialog__heading">
-                {title && <BaseDialog.Title className="ds-dialog__title">{title}</BaseDialog.Title>}
-                {description && <BaseDialog.Description className="ds-dialog__description">{description}</BaseDialog.Description>}
+        <FieldContext value={null}>
+          <BaseDialog.Popup
+            initialFocus={initialFocus}
+            className={cx('ds-dialog', size !== 'md' && `ds-dialog--${size}`, centered && 'ds-dialog--center', className)}
+          >
+            {title && (
+              <div className="ds-dialog__header">
+                <div className="ds-dialog__heading">
+                  {title && <BaseDialog.Title className="ds-dialog__title">{title}</BaseDialog.Title>}
+                  {description && <BaseDialog.Description className="ds-dialog__description">{description}</BaseDialog.Description>}
+                </div>
+                <BaseDialog.Close
+                  disabled={!dismissible}
+                  render={<IconButton label={m.ui_close_dialog()} size="sm" className="ds-dialog__close" />}
+                >
+                  <X aria-hidden />
+                </BaseDialog.Close>
               </div>
-              <BaseDialog.Close
-                disabled={!dismissible}
-                render={<IconButton label={m.ui_close_dialog()} size="sm" className="ds-dialog__close" />}
-              >
-                <X aria-hidden />
-              </BaseDialog.Close>
-            </div>
-          )}
-          {children !== undefined && children !== null && children !== false && (
-            <div className={cx('ds-dialog__body', bodyClassName)}>{children}</div>
-          )}
-          {footer && (
-            <div className="ds-dialog__footer">
-              {footerStart && <div className="ds-dialog__footer-start">{footerStart}</div>}
-              {footer}
-            </div>
-          )}
-        </BaseDialog.Popup>
+            )}
+            {children !== undefined && children !== null && children !== false && (
+              <div className={cx('ds-dialog__body', bodyClassName)}>{children}</div>
+            )}
+            {footer && (
+              <div className="ds-dialog__footer">
+                {footerStart && <div className="ds-dialog__footer-start">{footerStart}</div>}
+                {footer}
+              </div>
+            )}
+          </BaseDialog.Popup>
+        </FieldContext>
       </BaseDialog.Portal>
     </BaseDialog.Root>
   )

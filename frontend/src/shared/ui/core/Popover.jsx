@@ -1,5 +1,6 @@
 import { Popover as BasePopover } from '@base-ui/react/popover'
 import { cx } from '@/shared/lib/cx'
+import { FieldContext } from './field-context'
 import './overlay.css'
 
 /**
@@ -31,7 +32,8 @@ export default function Popover({
             style={{ '--ds-popover-width': typeof width === 'number' ? `${width}px` : width }}
           >
             {title && <BasePopover.Title className="ds-popover__title">{title}</BasePopover.Title>}
-            {children}
+            {/* Nội dung nổi không thuộc Field bao quanh nút mở. */}
+            <FieldContext value={null}>{children}</FieldContext>
           </BasePopover.Popup>
         </BasePopover.Positioner>
       </BasePopover.Portal>

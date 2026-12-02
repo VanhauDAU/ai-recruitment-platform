@@ -3,6 +3,7 @@ import { X } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { IconButton } from './Button'
+import { FieldContext } from './field-context'
 import './button.css'
 import './dialog.css'
 
@@ -39,24 +40,26 @@ export default function Sheet({
     >
       <BaseDialog.Portal>
         {modal && <BaseDialog.Backdrop className="ds-backdrop" />}
-        <BaseDialog.Popup initialFocus={initialFocus} className={cx('ds-sheet', size !== 'sm' && `ds-sheet--${size}`, className)}>
-          <div className="ds-sheet__header">
-            <div className="ds-dialog__heading">
-              {header ?? (
-                <>
-                  {title && <BaseDialog.Title className="ds-dialog__title">{title}</BaseDialog.Title>}
-                  {description && <BaseDialog.Description className="ds-dialog__description">{description}</BaseDialog.Description>}
-                </>
-              )}
+        <FieldContext value={null}>
+          <BaseDialog.Popup initialFocus={initialFocus} className={cx('ds-sheet', size !== 'sm' && `ds-sheet--${size}`, className)}>
+            <div className="ds-sheet__header">
+              <div className="ds-dialog__heading">
+                {header ?? (
+                  <>
+                    {title && <BaseDialog.Title className="ds-dialog__title">{title}</BaseDialog.Title>}
+                    {description && <BaseDialog.Description className="ds-dialog__description">{description}</BaseDialog.Description>}
+                  </>
+                )}
+              </div>
+              {actions}
+              <BaseDialog.Close disabled={!dismissible} render={<IconButton label={m.ui_close_dialog()} size="sm" />}>
+                <X aria-hidden />
+              </BaseDialog.Close>
             </div>
-            {actions}
-            <BaseDialog.Close disabled={!dismissible} render={<IconButton label={m.ui_close_dialog()} size="sm" />}>
-              <X aria-hidden />
-            </BaseDialog.Close>
-          </div>
-          <div className={cx('ds-sheet__body', flush && 'ds-sheet__body--flush')}>{children}</div>
-          {footer && <div className="ds-sheet__footer">{footer}</div>}
-        </BaseDialog.Popup>
+            <div className={cx('ds-sheet__body', flush && 'ds-sheet__body--flush')}>{children}</div>
+            {footer && <div className="ds-sheet__footer">{footer}</div>}
+          </BaseDialog.Popup>
+        </FieldContext>
       </BaseDialog.Portal>
     </BaseDialog.Root>
   )
