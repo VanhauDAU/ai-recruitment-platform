@@ -10,9 +10,9 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 #### Changed — Header và footer trang marketing NTD
 
-- Header: nav chữ xám đậm, trang đang mở có gạch chân màu thương hiệu (trước đây link bị style \`a\` của antd
+- Header: nav chữ xám đậm, trang đang mở có gạch chân màu thương hiệu (trước đây link bị style `a` của antd
   đè thành xanh dương), hotline dạng chip có nhãn, "Đăng nhập" dạng nút phụ cạnh "Đăng tin ngay", menu mobile
-  có nền nhạt cho mục đang mở. CSS riêng ngoài layer (\`employer-marketing.css\`) nên antd không đè được.
+  có nền nhạt cho mục đang mở. CSS riêng ngoài layer (`employer-marketing.css`) nên antd không đè được.
 - Footer nền tối đồng bộ khung NTD, logo nền tối, dải kêu gọi hành động (đăng tin / liên hệ; đã đăng nhập thì
   "Vào trang quản lý"), các cột liên kết và liên hệ rõ ràng.
 - Icon LinkedIn: chữ "in" khoét xuyên ô vuông, hiện đúng trên cả nền sáng lẫn nền tối.
