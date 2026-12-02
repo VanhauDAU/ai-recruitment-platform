@@ -18,6 +18,8 @@
 @media (prefers-reduced-motion: reduce) { .ds-popup { transition: none; } }
 
 .ds-popup--list { min-width: var(--anchor-width); }
+/* Danh sách có dòng mô tả dài (vd. chọn tin): rộng hơn ô chọn hẹp trên thanh lọc. */
+.ds-popup--wide { width: max(var(--anchor-width), 24rem); }
 .ds-list {
   max-height: min(320px, var(--available-height, 320px));
   overflow-y: auto;
