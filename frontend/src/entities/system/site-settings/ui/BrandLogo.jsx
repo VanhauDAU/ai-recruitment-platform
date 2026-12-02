@@ -16,7 +16,9 @@ export default function BrandLogo({
   const primaryColor = settingText(settings.brand_primary_color, DEFAULT_SITE_SETTINGS.brand_primary_color)
   const logoUrl = settingText(settings.brand_logo_url, DEFAULT_SITE_SETTINGS.brand_logo_url)
   const markUrl = settingText(settings.brand_logo_mark_url, logoUrl || DEFAULT_SITE_SETTINGS.brand_logo_mark_url)
-  const imageUrl = variant === 'mark' ? markUrl : logoUrl
+  // Nền tối (`dark`) dùng logo chữ sáng nếu có cấu hình; không có thì về logo đầy đủ.
+  const darkUrl = settingText(settings.brand_logo_dark_url, DEFAULT_SITE_SETTINGS.brand_logo_dark_url)
+  const imageUrl = variant === 'mark' ? markUrl : (dark && darkUrl) || logoUrl
   const shouldShowText = showText ?? (variant !== 'mark' && !logoUrl)
 
   return (
