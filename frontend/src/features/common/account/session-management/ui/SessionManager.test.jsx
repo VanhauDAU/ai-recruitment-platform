@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
-import { ConfigProvider } from 'antd'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import SessionManager from './SessionManager'
@@ -19,11 +18,9 @@ function renderManager() {
     defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
   })
   return render(
-    <ConfigProvider theme={{ token: { motion: false } }}>
-      <QueryClientProvider client={queryClient}>
-        <SessionManager />
-      </QueryClientProvider>
-    </ConfigProvider>,
+    <QueryClientProvider client={queryClient}>
+      <SessionManager />
+    </QueryClientProvider>,
   )
 }
 

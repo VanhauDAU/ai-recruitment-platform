@@ -1,8 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { ConfigProvider } from 'antd'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getButtonByText } from '@/test/antd-queries'
 import DataRequestsPanel from './DataRequestsPanel'
 
 const mocks = vi.hoisted(() => ({
@@ -28,9 +26,7 @@ const future = new Date(Date.now() + 86_400_000).toISOString()
 function renderPanel() {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
   return render(
-    <ConfigProvider theme={{ token: { motion: false } }}>
-      <QueryClientProvider client={queryClient}><DataRequestsPanel /></QueryClientProvider>
-    </ConfigProvider>,
+    <QueryClientProvider client={queryClient}><DataRequestsPanel /></QueryClientProvider>,
   )
 }
 
@@ -42,15 +38,15 @@ describe('DataRequestsPanel', () => {
   })
 
   it('sends an export request right away and an erasure request only after the confirmation', async () => {
-    const { container } = renderPanel()
-    fireEvent.click(await waitFor(() => getButtonByText(container, 'Yêu cầu xuất dữ liệu')))
+    renderPanel()
+    fireEvent.click(await screen.findByRole('button', { name: 'Yêu cầu xuất dữ liệu' }))
     await waitFor(() => expect(mocks.submitDataRequest.mock.calls[0][0]).toEqual({ kind: 'export' }))
 
-    fireEvent.click(getButtonByText(container, 'Yêu cầu xóa tài khoản'))
+    fireEvent.click(screen.getByRole('button', { name: 'Yêu cầu xóa tài khoản' }))
     const dialog = await screen.findByRole('dialog')
-    fireEvent.change(dialog.querySelector('textarea'), { target: { value: 'Không dùng nữa' } })
+    fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'Không dùng nữa' } })
     expect(mocks.submitDataRequest).toHaveBeenCalledTimes(1)
-    fireEvent.click(getButtonByText(dialog, 'Gửi yêu cầu xóa'))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Gửi yêu cầu xóa' }))
     await waitFor(() => expect(mocks.submitDataRequest.mock.calls[1][0]).toEqual({ kind: 'erasure', note: 'Không dùng nữa' }))
   })
 
@@ -61,13 +57,13 @@ describe('DataRequestsPanel', () => {
     ])
     mocks.fetchDataExport.mockResolvedValue(new Blob(['{}']))
     mocks.cancelDataRequest.mockResolvedValue({})
-    const { container } = renderPanel()
+    renderPanel()
 
     await screen.findByText('Xóa tài khoản', { selector: 'li div' })
-    expect(getButtonByText(container, 'Đang chờ xử lý')).toBeDisabled()
-    fireEvent.click(getButtonByText(container, 'Tải dữ liệu'))
+    expect(screen.getByRole('button', { name: 'Đang chờ xử lý' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Tải dữ liệu' }))
     await waitFor(() => expect(mocks.triggerBlobDownload).toHaveBeenCalledWith(expect.any(Blob), 'procv-data-dsr_export.json'))
-    fireEvent.click(getButtonByText(container, 'Hủy yêu cầu'))
+    fireEvent.click(screen.getByRole('button', { name: 'Hủy yêu cầu' }))
     await waitFor(() => expect(mocks.cancelDataRequest.mock.calls[0][0]).toBe('dsr_erase'))
   })
 })

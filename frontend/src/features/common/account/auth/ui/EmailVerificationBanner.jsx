@@ -1,4 +1,4 @@
-import { WarningFilled } from '@ant-design/icons'
+import { TriangleAlertIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSession } from '@/entities/account/session'
 import { m } from '@/shared/config/i18n'
@@ -13,7 +13,7 @@ export default function EmailVerificationBanner({ verificationPath }) {
   return (
     <div className="relative bg-red-600 text-white">
       <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-10 py-2.5 text-center text-sm">
-        <WarningFilled className="shrink-0 text-white/90" />
+        <TriangleAlertIcon aria-hidden className="shrink-0 text-white/90" />
         <span>
           {m.account_auth_email_unverified()}{' '}
           <Link

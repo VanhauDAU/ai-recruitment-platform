@@ -63,6 +63,22 @@ export const EMPLOYER_VERIFICATION_STEP_CONFIGS = Object.freeze([
   },
 ])
 
+/**
+ * Ba bước quyết định cấp xác thực tài khoản (số điện thoại, công ty, giấy tờ đã được duyệt) —
+ * danh sách gọn ở thẻ cấp xác thực và popover thanh bên. Hồ sơ bị yêu cầu bổ sung/thu hồi
+ * thì bước giấy tờ quay về chưa xong.
+ */
+export function resolveEmployerAccountLevelSteps(verification = {}, verificationCase = {}) {
+  const [phone, company, business] = EMPLOYER_VERIFICATION_STEP_CONFIGS
+  const businessApproved = Boolean(verification.business_doc_approved)
+    && !INVALIDATED_CASE_STATUSES.has(verificationCase?.status)
+  return [
+    { key: phone.key, label: phone.title(), to: phone.to, status: verification.phone_verified ? 'done' : 'todo' },
+    { key: company.key, label: company.title(), to: company.to, status: verification.company_linked ? 'done' : 'todo' },
+    { key: 'business_doc_approved', label: m.employer_account_level_step_business(), to: business.to, status: businessApproved ? 'done' : 'todo' },
+  ]
+}
+
 /** Append `from=verify` cleanly to an internal verification step path. */
 export function withVerificationFlowParam(path) {
   if (!path) return path

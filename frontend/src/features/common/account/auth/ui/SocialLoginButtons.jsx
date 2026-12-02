@@ -1,14 +1,15 @@
-import { LoadingOutlined } from '@ant-design/icons'
 import { useState } from 'react'
 import { oauthStartUrl } from '../api/auth.api'
 import { getReturnUrl } from '../model/return-url'
 import useOAuthPopupLogin from '../model/use-oauth-popup-login'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
+import { Spinner } from '@/shared/ui/core'
+import './auth.css'
 
 function GoogleIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
       <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
       <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
@@ -19,7 +20,7 @@ function GoogleIcon() {
 
 function FacebookIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true" fill="#1877F2">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="#1877F2">
       <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/>
     </svg>
   )
@@ -27,23 +28,17 @@ function FacebookIcon() {
 
 function LinkedInIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="w-5 h-5" aria-hidden="true" fill="#0A66C2">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="#0A66C2">
       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
     </svg>
   )
 }
 
+// Logo nhiều màu chính thức của từng nhà cung cấp (BrandIcon chỉ có một màu).
 const PROVIDERS = {
-  google: { label: 'Google', Icon: GoogleIcon, border: 'border-[#dadce0] hover:border-[#4285F4] hover:bg-blue-50/40' },
-  facebook: { label: 'Facebook', Icon: FacebookIcon, border: 'border-[#dadce0] hover:border-[#1877F2] hover:bg-blue-50/40' },
-  linkedin: { label: 'LinkedIn', Icon: LinkedInIcon, border: 'border-[#dadce0] hover:border-[#0A66C2] hover:bg-blue-50/40' },
-}
-
-const APPEARANCE_CLASSES = {
-  default: 'rounded-full bg-white text-gray-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-gray-200',
-  // EmployerAuthLayout luôn dùng nền sáng. Không để dark mode của portal khác
-  // làm nút thành nền tối rồi giữ chữ sáng khi hover sang nền Google nhạt.
-  employer: 'rounded-lg bg-white text-slate-700 hover:text-slate-900',
+  google: { label: 'Google', Icon: GoogleIcon },
+  facebook: { label: 'Facebook', Icon: FacebookIcon },
+  linkedin: { label: 'LinkedIn', Icon: LinkedInIcon },
 }
 
 // Đang đứng ở trang auth thì sau OAuth về trang chủ theo role; còn lại quay về trang hiện tại
@@ -79,19 +74,13 @@ export default function SocialLoginButtons({
   const supported = portal === 'employer' ? ['google'] : ['google', 'facebook', 'linkedin']
   const keys = providers || (Array.isArray(enabled) ? supported.filter((key) => enabled.includes(key)) : supported)
   if (!keys.length) return null
-  const appearanceClasses = APPEARANCE_CLASSES[appearance] || APPEARANCE_CLASSES.default
 
+  // Nút đầu chiếm cả hàng, các nút sau chia đôi từ màn rộng (3 nút = 1 + 2 nửa).
   return (
-    <div className="grid grid-cols-12 gap-3">
-      <style>{`
-        .social-oauth-btn { transition: all 0.18s ease; }
-        .social-oauth-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-      `}</style>
-      {keys.map((key, index) => {
-        const { label, Icon, border } = PROVIDERS[key]
+    <div className="auth-social" data-appearance={appearance}>
+      {keys.map((key) => {
+        const { label, Icon } = PROVIDERS[key]
         const busy = popupLogin.pending && activeKey === key
-        // Nút đầu chiếm cả hàng, các nút sau chia đôi (3 nút = 1 full + 2 nửa).
-        const span = index === 0 ? 'col-span-12' : 'col-span-12 sm:col-span-6'
         return (
           <button
             key={key}
@@ -106,9 +95,9 @@ export default function SocialLoginButtons({
               if (popupLogin.start((nonce) => oauthStartUrl(key, { ...options, mode: 'popup', nonce }))) return
               window.location.assign(oauthStartUrl(key, options))
             }}
-            className={`social-oauth-btn ${span} flex h-11 items-center justify-center gap-2 border px-4 text-sm font-medium cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${appearanceClasses} ${border}`}
+            className="auth-social__btn"
           >
-            {busy ? <LoadingOutlined aria-hidden="true" /> : <Icon />}
+            {busy ? <Spinner size={18} /> : <Icon />}
             <span>{appearance === 'employer' ? m.account_social_button({ action, provider: label }) : label}</span>
           </button>
         )

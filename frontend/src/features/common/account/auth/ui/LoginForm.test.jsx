@@ -50,17 +50,11 @@ describe('LoginForm submit button', () => {
     mocks.refreshSession.mockResolvedValue({ role: 'candidate' })
   })
 
-  it.each([
-    ['candidate', 'default'],
-    ['employer', 'employer'],
-    ['admin', 'default'],
-  ])('uses the shared animated button for the %s portal', (portal, appearance) => {
-    renderLoginForm({ portal, appearance })
+  it('submits with one primary button shared by every portal', () => {
+    renderLoginForm()
 
-    const button = screen.getByTestId('login-submit')
-    expect(button).toHaveAccessibleName('Đăng nhập')
-    expect(button.querySelector('.submit-btn__track')).toBeInTheDocument()
-    expect(button.querySelectorAll('.submit-btn__label')).toHaveLength(2)
+    expect(screen.getByTestId('login-submit')).toHaveAccessibleName('Đăng nhập')
+    expect(screen.getByTestId('login-submit')).toHaveAttribute('type', 'submit')
   })
 
   it('allows only one login request while a submission is pending', async () => {
@@ -88,7 +82,7 @@ describe('LoginForm submit button', () => {
     })
     expect(button).toBeDisabled()
     expect(button).toHaveAttribute('aria-busy', 'true')
-    expect(button).toHaveAccessibleName('Đang đăng nhập')
+    expect(button).toHaveAccessibleName('Đang đăng nhập...')
     expect(screen.getByPlaceholderText('ten@congty.com')).toBeDisabled()
     expect(screen.getByPlaceholderText('Nhập mật khẩu của bạn')).toBeDisabled()
 
@@ -100,7 +94,7 @@ describe('LoginForm submit button', () => {
     expect(mocks.success).toHaveBeenCalledWith('Đăng nhập thành công.', {
       className: 'app-toast--sound-done',
     })
-    expect(button).toHaveAttribute('aria-busy', 'false')
+    expect(button).not.toHaveAttribute('aria-busy')
   })
 
   it('drives the candidate mascot from email, password and visibility interactions', async () => {
@@ -119,7 +113,7 @@ describe('LoginForm submit button', () => {
     fireEvent.change(password, { target: { value: 'secret-password' } })
     expect(mascot()).toHaveAttribute('data-pose', 'coverEyes')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Hiện mật khẩu' }))
     expect(mascot()).toHaveAttribute('data-pose', 'peek')
 
     fireEvent.blur(password)

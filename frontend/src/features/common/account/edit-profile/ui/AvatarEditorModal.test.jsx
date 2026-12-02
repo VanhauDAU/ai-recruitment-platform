@@ -24,8 +24,9 @@ describe('AvatarEditorModal', () => {
     session.user = { avatar_url: 'https://cdn.example/avatar.jpg' }
   })
 
-  it('shows the current avatar and the TopCV-style controls', () => {
+  it('shows the current avatar and the TopCV-style controls', async () => {
     renderModal()
+    await screen.findByRole('dialog')
 
     expect(screen.getByRole('heading', { name: 'Chỉnh sửa ảnh đại diện' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Ảnh đại diện hiện tại' })).toHaveAttribute('src', 'https://cdn.example/avatar.jpg')
@@ -36,7 +37,6 @@ describe('AvatarEditorModal', () => {
 
   it('rejects unsupported or oversized files before reading them', async () => {
     renderModal()
-    // rc-upload gắn lại <input> sau mỗi lần chọn tệp nên phải truy vấn lại.
     const fileInput = () => document.querySelector('input[type="file"]')
 
     fireEvent.change(fileInput(), { target: { files: [new File(['x'], 'a.gif', { type: 'image/gif' })] } })
