@@ -20,6 +20,24 @@ export const PAGE_SIZE = 20
 // Bộ lọc của danh sách, bản đếm, xuất CSV và xóa hàng loạt (không gồm sắp xếp, trang).
 const FILTER_KEYS = ['campaign', 'job', 'status', 'scope', 'q', 'candidate']
 const EMPTY = []
+// Kiểu xem chọn lần trước: mở trang không có `?view=` (từ menu, từ một tin) thì dùng lại.
+export const VIEW_STORAGE_KEY = 'procv_employer_applications_view'
+
+function storedView() {
+  try {
+    return window.localStorage.getItem(VIEW_STORAGE_KEY) === 'kanban' ? 'kanban' : 'list'
+  } catch {
+    return 'list'
+  }
+}
+
+function rememberView(view) {
+  try {
+    window.localStorage.setItem(VIEW_STORAGE_KEY, view)
+  } catch {
+    // Trình duyệt chặn bộ nhớ: kiểu xem vẫn theo URL, chỉ không nhớ lần sau.
+  }
+}
 
 /**
  * Trạng thái trên URL và dữ liệu của trang hồ sơ: bộ lọc/tìm/sắp xếp/trang qua
@@ -44,7 +62,8 @@ export default function useApplicationWorkspace() {
   )
   // "Phù hợp nhất" đã lưu trong URL không còn hiệu lực khi tính năng tắt.
   const ordering = filters.ordering === 'ai_match' && !rankingEnabled ? '' : filters.ordering
-  const view = searchParams.get('view') === 'kanban' ? 'kanban' : 'list'
+  const urlView = searchParams.get('view')
+  const view = urlView === 'kanban' || urlView === 'list' ? urlView : storedView()
   const selectedPublicId = searchParams.get('application') || ''
   const activeTab = DRAWER_TABS.includes(searchParams.get('tab')) ? searchParams.get('tab') : 'info'
 
@@ -182,9 +201,13 @@ export default function useApplicationWorkspace() {
     activeTab,
     selectedKeys,
     setSelectedKeys: (keys) => setSelection({ list: listKey, keys }),
-    // Bỏ tin đang lọc thì không còn Kanban theo tin.
-    setListFilters: (values) => list.set(Object.hasOwn(values, 'job') && !values.job ? { ...values, view: '' } : values),
-    setView: (next) => list.set({ view: next === 'kanban' ? 'kanban' : '' }),
+    setListFilters: list.set,
+    // Kanban đã chia cột theo trạng thái nên bỏ ô trạng thái/"Cần chú ý" khi chuyển sang.
+    setView: (next) => {
+      const nextView = next === 'kanban' ? 'kanban' : 'list'
+      rememberView(nextView)
+      list.set(nextView === 'kanban' ? { view: nextView, status: '', scope: '' } : { view: nextView })
+    },
     clearFilters: list.clear,
     changePage: list.setPage,
     openApplication,

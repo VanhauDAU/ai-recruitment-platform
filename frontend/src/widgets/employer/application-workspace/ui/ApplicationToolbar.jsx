@@ -7,7 +7,7 @@ import { DeleteApplicationsButton } from '@/features/employer/candidate/delete-a
 
 /**
  * Thanh lọc trên bảng hồ sơ: tìm (gõ tới đâu lọc tới đó), tin, chiến dịch, kiểu xem; dưới là
- * bộ lọc nhanh "Cần chú ý" và "Xóa bộ lọc".
+ * bộ lọc nhanh "Cần chú ý" (chỉ ở bảng) và "Xóa bộ lọc".
  */
 export default function ApplicationToolbar({ workspace }) {
   const { filters, summary, view } = workspace
@@ -56,12 +56,15 @@ export default function ApplicationToolbar({ workspace }) {
         </div>
       </Toolbar>
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
-        <FilterChips
-          label={m.employer_workspace_app_attention()}
-          items={[{ value: 'unanswered', label: m.employer_workspace_app_filter_unanswered(), count: summary?.unanswered }]}
-          value={filters.scope === 'unanswered' ? 'unanswered' : ''}
-          onChange={(value) => workspace.setListFilters({ scope: value })}
-        />
+        {/* Kanban đã tách "Mới"/"Đã xem" thành cột riêng, lọc "Cần chú ý" chỉ có nghĩa ở bảng. */}
+        {view === 'list' && (
+          <FilterChips
+            label={m.employer_workspace_app_attention()}
+            items={[{ value: 'unanswered', label: m.employer_workspace_app_filter_unanswered(), count: summary?.unanswered }]}
+            value={filters.scope === 'unanswered' ? 'unanswered' : ''}
+            onChange={(value) => workspace.setListFilters({ scope: value })}
+          />
+        )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {/* Ô "Đã kết thúc": xóa một lần mọi hồ sơ đã đóng khớp bộ lọc, không chỉ trang đang xem. */}
           {closedTotal > 0 && (
