@@ -46,6 +46,19 @@ FRONTEND_PROCESS_KEYS = {
     'PROD': 'Vite built-in: generated mode flag, not a user-supplied variable',
 }
 
+# Keys no code reads: only docker-compose.prod.yml interpolates them (compose.sh
+# passes backend/.env and frontend/.env as --env-file). The gate still requires the
+# compose file to interpolate each one, so a removed use cannot leave a stale key.
+PROD_COMPOSE = Path('docker-compose.prod.yml')
+COMPOSE_ONLY_KEYS = {
+    BACKEND_TEMPLATE: {
+        'REDIS_PASSWORD': 'requirepass of redis-broker/redis-cache and the Redis URLs built from it',
+    },
+    FRONTEND_TEMPLATE: {
+        'CSP_MODE': 'build arg of the web image: CSP report-only or enforce (render-csp.sh)',
+    },
+}
+
 # Template values that intentionally differ from the code fallback.
 DOCUMENTED_DEFAULT_OVERRIDES = {
     'AI_MODEL_PRICING_USD': 'local zero-price map avoids accidental provider-cost claims',
@@ -181,6 +194,17 @@ def frontend_consumers() -> dict[str, set[str]]:
             for match in pattern.finditer(text):
                 consumers[match.group(1)].add(str(relative))
     return consumers
+
+
+def compose_consumers(template: Path) -> dict[str, set[str]]:
+    """Compose-only keys of ``template`` that docker-compose.prod.yml interpolates."""
+    text = (ROOT / PROD_COMPOSE).read_text(encoding='utf-8')
+    interpolated = set(re.findall(r'\$\{([A-Za-z_][A-Za-z0-9_]*)', text))
+    return {
+        key: {f'{PROD_COMPOSE}:interpolation'}
+        for key in COMPOSE_ONLY_KEYS.get(template, {})
+        if key in interpolated
+    }
 
 
 def config_contracts() -> dict[str, list[ConfigContract]]:
@@ -373,6 +397,12 @@ def main() -> int:
 
     backend_read = backend_consumers()
     frontend_read = frontend_consumers()
+    for consumers, template in (
+        (backend_read, BACKEND_TEMPLATE),
+        (frontend_read, FRONTEND_TEMPLATE),
+    ):
+        for key, locations in compose_consumers(template).items():
+            consumers[key] |= locations
     errors.extend(report_unowned('backend', backend_read, set(backend_declared), BACKEND_PROCESS_KEYS))
     errors.extend(
         report_unowned('frontend', frontend_read, set(frontend_declared), FRONTEND_PROCESS_KEYS)

@@ -8,6 +8,35 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Added — Trung tâm bảo mật GĐ6: hardening hạ tầng (ADR-0037)
+
+- Nginx giới hạn tần suất theo IP client thật (sau realip Cloudflare): `/api/auth/` 10 r/s burst 20, phần còn lại
+  của `/api/` 30 r/s burst 60, tối đa 50 request `/api/` đồng thời mỗi IP; vượt ngưỡng trả 429 JSON
+  (`code: rate_limited`, `Retry-After`). WebSocket `/ws/notifications/`, SPA và tệp tĩnh không bị giới hạn.
+- CSP chọn chế độ lúc build image `web` bằng `CSP_MODE` (`frontend/.env`, mặc định `report-only`; `enforce` đổi sang
+  `Content-Security-Policy` + `upgrade-insecure-requests`, giữ báo cáo về Sentry). HSTS ghi rõ vì sao chưa `preload`.
+- `docker-compose.prod.yml`: mọi service `no-new-privileges`; `cap_drop: ALL` cho mọi process Django/Celery, `db`,
+  hai Redis và `web` chỉ thêm lại capability entrypoint cần (đã thử với volume mới và volume cũ); `clamav` chưa
+  `cap_drop`. Hai Redis bắt buộc mật khẩu (`REDIS_PASSWORD` trong `backend/.env`, compose tự ghép vào
+  `REDIS_URL`/`CELERY_BROKER_URL`, `redis-cli` tự xác thực qua `REDISCLI_AUTH`). `beat` có healthcheck độ mới
+  của tệp lịch. `scripts/check_env_sync.py` nhận khóa chỉ compose prod nội suy (`REDIS_PASSWORD`, `CSP_MODE`).
+- `bootstrap_vps.sh` bỏ `NOPASSWD:ALL` của `deploy`: sudo chỉ theo danh sách lệnh vận hành tham số cố định (kiểm
+  `visudo -cf`), chạy lại bootstrap bằng bản root sở hữu `sudo procv-bootstrap-vps`; `deploy` vào nhóm
+  `systemd-journal` để đọc log không cần sudo.
+- `scripts/deploy/refresh_cloudflare_ips.sh` sinh lại `cloudflare-realip.conf` từ danh sách IP chính thức của
+  Cloudflare và báo khi tường lửa trong `bootstrap_vps.sh` lệch.
+- Security CI thêm bandit (Medium+), semgrep (`p/django`, `p/react`, `p/secrets`), trivy quét image `backend`/`web`
+  (CRITICAL có bản vá) và zizmor cho workflow; checkout không giữ token. Dependabot chờ 7 ngày với bản mới phát hành.
+  Các chỗ công cụ báo được sửa hoặc ghi lý do tại dòng: hash SHA-1 trong encoder dự phòng `usedforsecurity=False`,
+  `_csv_cell` chặn thêm ô bắt đầu bằng tab/CR, `nosec`/`nosemgrep` có lý do cho SQL ghép tên bảng nội bộ, URL cố
+  định và CSV đã qua `_csv_cell`.
+- Validator mật khẩu `common.auth.pwned_password` chặn mật khẩu đã lộ qua API range của Have I Been Pwned
+  (k-anonymity: chỉ 5 ký tự đầu SHA-1, `Add-Padding`, timeout 2 giây, lỗi mạng thì cho qua); bật bằng
+  `PASSWORD_BREACH_CHECK_ENABLED` (mặc định `True`, test tắt). `common/` có catalog en riêng (`LOCALE_PATHS`,
+  `python -m common.i18n_catalog update common`).
+- `huong-dan-deployment.md`: `REDIS_PASSWORD`, `CSP_MODE`, rate limit, sudo allowlist, làm mới IP Cloudflare;
+  ClamAV vẫn tắt (cần ~1,2 GB RAM), bật bằng `UPLOAD_QUARANTINE_ENABLED=True` + profile `scanner` khi VPS đủ RAM.
+
 #### Added — Trung tâm bảo mật GĐ5: Tổng quan bảo mật, nhật ký truy cập dữ liệu cá nhân
 
 - Trang "Tổng quan bảo mật" (`/quan-tri/bao-mat/tong-quan`, superuser): đăng nhập sai 24 giờ/7 ngày, cảnh báo đang mở

@@ -157,7 +157,8 @@ class EmployerApplicationExportView(APIView):
             ]
         )
         for application in queryset.iterator(chunk_size=200):
-            writer.writerow(
+            # Mọi ô do người dùng nhập đều qua safe_csv_cell (chặn công thức).
+            writer.writerow(  # nosemgrep: python.django.security.injection.csv-writer-injection.csv-writer-injection
                 [
                     safe_csv_cell(application.candidate.full_name or application.candidate.email),
                     safe_csv_cell(application.candidate.email),

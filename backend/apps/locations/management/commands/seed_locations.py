@@ -12,7 +12,8 @@ WARD_CODE_WIDTH = 5
 
 
 def fetch_json(url):
-    with urllib.request.urlopen(url, timeout=15) as response:
+    # URL luôn ghép từ hằng API_BASE (https), không nhận từ người dùng.
+    with urllib.request.urlopen(url, timeout=15) as response:  # nosec B310
         return json.loads(response.read().decode('utf-8'))
 
 

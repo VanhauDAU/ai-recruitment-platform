@@ -101,7 +101,8 @@ class AdminAuditLogViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
             yield '﻿'
             yield writer.writerow(_EXPORT_COLUMNS)
             for log in queryset.iterator(chunk_size=500):
-                yield writer.writerow(
+                # Ô do người dùng/payload sinh ra đều qua safe_csv_cell (chặn công thức).
+                yield writer.writerow(  # nosemgrep: python.django.security.injection.csv-writer-injection.csv-writer-injection
                     [
                         log.created_at.isoformat(),
                         safe_csv_cell(log.action),

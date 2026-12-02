@@ -175,7 +175,13 @@ AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
+    {
+        # Tự bỏ qua khi PASSWORD_BREACH_CHECK_ENABLED=False (settings test luôn tắt).
+        'NAME': 'common.auth.pwned_password.PwnedPasswordValidator',
+    },
 ]
+# Kiểm mật khẩu đã lộ qua API range của Have I Been Pwned (chỉ gửi 5 ký tự đầu SHA-1).
+PASSWORD_BREACH_CHECK_ENABLED = config('PASSWORD_BREACH_CHECK_ENABLED', default=True, cast=bool)
 
 
 # Internationalization
@@ -190,7 +196,9 @@ LANGUAGES = [
     ('en', 'English'),
 ]
 
-LOCALE_PATHS = [BASE_DIR / 'locale']
+# common/ không phải Django app nên catalog en của nó (python -m common.i18n_catalog
+# update common) phải khai ở đây.
+LOCALE_PATHS = [BASE_DIR / 'locale', BASE_DIR / 'common' / 'locale']
 
 TIME_ZONE = 'UTC'
 

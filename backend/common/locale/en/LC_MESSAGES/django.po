@@ -1,0 +1,14 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: procv\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Mật khẩu này đã xuất hiện trong các vụ rò rỉ dữ liệu, vui lòng chọn mật khẩu khác."
+msgstr "This password has appeared in a data breach. Please choose a different one."
+
+msgid "Mật khẩu không được nằm trong danh sách mật khẩu đã bị lộ."
+msgstr "Your password can’t be a password that has appeared in a data breach."

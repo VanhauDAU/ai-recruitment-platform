@@ -10,6 +10,13 @@
 
 name: procv
 
+# Hardening container (GĐ6, ADR-0037): mọi service bật no-new-privileges (tiến trình
+# không leo quyền qua setuid/file capability). cap_drop ALL ở mọi service; service
+# có entrypoint chạy bằng root rồi hạ quyền (postgres, redis, nginx) chỉ được thêm
+# lại đúng capability entrypoint cần — đã thử khởi động với volume mới và volume cũ.
+x-no-new-privileges: &no-new-privileges
+  - no-new-privileges:true
+
 x-default-logging: &default-logging
   driver: json-file
   options:
@@ -52,8 +59,10 @@ x-prod-env: &prod-env
   # Hai Redis tách vai trò (config/settings/components/tasks.py): cache đầy thì
   # đẩy key cũ ra, còn hàng đợi Celery + channel layer WebSocket không bao giờ
   # bị đẩy ra hay chặn ghi vì cache.
-  REDIS_URL: redis://redis-cache:6379/0
-  CELERY_BROKER_URL: redis://redis-broker:6379/0
+  # Hai Redis đều đòi mật khẩu (requirepass = REDIS_PASSWORD trong backend/.env,
+  # chỉ ký tự [A-Za-z0-9] vì nằm thẳng trong URL — sinh bằng `openssl rand -hex 32`).
+  REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD chưa đặt trong backend/.env}@redis-cache:6379/0
+  CELERY_BROKER_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD chưa đặt trong backend/.env}@redis-broker:6379/0
   CHANNEL_LAYER_REDIS_URL: ''
   # Media nằm trên R2; các root local chỉ còn là chỗ tạm trong container.
   R2_PUBLIC_BASE_URL: https://media.procv.site
@@ -101,6 +110,10 @@ x-backend: &backend
   env_file: ./backend/.env
   environment: *prod-env
   init: true
+  # Image chạy bằng appuser (uid 1000), không cần capability nào: Chromium xuất PDF
+  # chạy --no-sandbox (mặc định của Playwright), LibreOffice chỉ hạ rlimit.
+  security_opt: *no-new-privileges
+  cap_drop: [ALL]
   restart: unless-stopped
   logging: *default-logging
   networks: [procv]
@@ -127,6 +140,10 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     shm_size: 256m
+    security_opt: *no-new-privileges
+    # Entrypoint (root) sửa chủ/quyền PGDATA và /var/run/postgresql rồi gosu sang postgres.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
     mem_limit: 1280m
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
@@ -145,11 +162,20 @@ services:
     command: >-
       redis-server --appendonly yes --appendfsync everysec
       --maxmemory 192mb --maxmemory-policy noeviction
+      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD chưa đặt trong backend/.env}
+    environment:
+      # redis-cli (healthcheck, `compose.sh exec redis-broker redis-cli ...`) tự xác thực.
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD chưa đặt trong backend/.env}
     volumes:
       - redis_broker_data:/data
     mem_limit: 256m
+    security_opt: *no-new-privileges
+    # Entrypoint (root) duyệt /data (appendonlydir 700) và chown cho redis rồi gosu.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_READ_SEARCH, SETUID, SETGID]
     healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
+      # Sai mật khẩu redis-cli vẫn có thể thoát 0 với lỗi NOAUTH: phải thấy PONG.
+      test: ['CMD-SHELL', 'redis-cli ping | grep -q PONG']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -165,9 +191,15 @@ services:
     command: >-
       redis-server --save '' --appendonly no
       --maxmemory 384mb --maxmemory-policy allkeys-lru
+      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD chưa đặt trong backend/.env}
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD chưa đặt trong backend/.env}
     mem_limit: 448m
+    security_opt: *no-new-privileges
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_READ_SEARCH, SETUID, SETGID]
     healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
+      test: ['CMD-SHELL', 'redis-cli ping | grep -q PONG']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -344,6 +376,14 @@ services:
     pids_limit: 64
     # ~140 MB lúc rảnh cục bộ 25/11, ~245 MB trên VPS 26/11 (Sentry SDK + cấu hình đủ).
     mem_limit: 384m
+    # Beat ghi lại tệp lịch (sync ~3 phút/lần khi có job chạy; job 5 giây luôn có)
+    # nên tệp cũ hơn 10 phút nghĩa là beat treo hoặc không gửi được lên broker.
+    healthcheck:
+      test: ['CMD-SHELL', 'find /app/var/celerybeat -maxdepth 1 -name "schedule*" -mmin -10 | grep -q .']
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
     depends_on:
       redis-broker:
         condition: service_healthy
@@ -367,6 +407,9 @@ services:
     mem_limit: 4g
     cpus: 2
     init: true
+    # Chưa cap_drop: image chạy freshclam + clamd qua init riêng (đổi user, ghi
+    # /var/lib/clamav) và chưa thử được trên VPS vì service đang tắt.
+    security_opt: *no-new-privileges
     restart: unless-stopped
     logging: *default-logging
     networks: [procv]
@@ -386,6 +429,8 @@ services:
         VITE_ANNOUNCEMENT_ROLLOUT_SURFACES: ${VITE_ANNOUNCEMENT_ROLLOUT_SURFACES:-}
         VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
         VITE_SENTRY_ENVIRONMENT: ${VITE_SENTRY_ENVIRONMENT:-}
+        # report-only (mặc định) | enforce — xem frontend/docker/nginx/snippets/csp.conf.
+        CSP_MODE: ${CSP_MODE:-report-only}
         VITE_MAIN_HOST: procv.site
         VITE_EMPLOYER_HOST: tuyendung.procv.site
         VITE_ADMIN_HOST: quantri.procv.site
@@ -399,6 +444,11 @@ services:
       # cloudflare-origin-pull-ca.pem (CA công khai của Authenticated Origin Pulls).
       - ./deploy/certs:/etc/nginx/certs:ro
     mem_limit: 128m
+    security_opt: *no-new-privileges
+    # Master (root) mở cổng 80/443, đọc origin.key (chmod 600, chủ là user deploy)
+    # rồi hạ worker sang user nginx; CHOWN cho thư mục tạm /var/cache/nginx.
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE, CHOWN, DAC_READ_SEARCH, SETUID, SETGID]
     healthcheck:
       test: ['CMD', 'wget', '--quiet', '--tries=1', '--spider', 'http://127.0.0.1:8080/nginx-health']
       interval: 15s
