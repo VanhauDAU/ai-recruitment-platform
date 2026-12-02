@@ -1,6 +1,7 @@
 """Anonymous job discovery: search, the home-page boxes, market stats and detail."""
 
 import re
+from functools import partial
 
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
@@ -12,7 +13,7 @@ from rest_framework.views import APIView
 from common.api.caching import cache_public_get
 from common.api.throttling import ClientIPScopedRateThrottle
 
-from ...domain.listing import PUBLIC_JOB_LIST_CACHE
+from ...domain.listing import PUBLIC_JOB_LIST_CACHE, best_jobs_rotation_bucket
 from ...selectors.homepage import (
     DEFAULT_BEST_JOBS_ROTATION_SEED,
     build_homepage_best_jobs_queryset,
@@ -39,6 +40,16 @@ JOB_LIST_QUERY_PARAMS = (
     'flash_badge', 'salary_negotiable', 'salary_bucket', 'salary_gte', 'salary_lte',
 )  # fmt: skip
 JOB_LIST_CACHE_SECONDS = 60
+# Tin nổi bật đọc cùng bộ lọc với danh sách, thêm seed luân phiên.
+BEST_JOBS_QUERY_PARAMS = (*JOB_LIST_QUERY_PARAMS, 'rotation_seed')
+# Cache có phiên bản dùng chung cho mọi bề mặt tin công khai: ghi tin/công ty/NTD/chiến
+# dịch/cấu hình là hết hiệu lực ngay; không cho trình duyệt giữ bản sao.
+cache_public_jobs = partial(
+    cache_public_get,
+    JOB_LIST_CACHE_SECONDS,
+    version_key=PUBLIC_JOB_LIST_CACHE,
+    browser_cache=False,
+)
 # Long text the compact list card never shows; loading it made every page read the
 # full description, requirements and approval snapshot of 20 jobs.
 JOB_LIST_DEFERRED_FIELDS = (
@@ -52,13 +63,7 @@ JOB_LIST_DEFERRED_FIELDS = (
     summary='Danh sách việc làm công khai (lọc, tìm kiếm, sắp xếp)',
     parameters=[OpenApiParameter('view', str, enum=['preview'])],
 )
-# Không cho trình duyệt giữ bản sao: tin bị ẩn phải biến mất ngay ở mọi nơi.
-@cache_public_get(
-    JOB_LIST_CACHE_SECONDS,
-    query_params=JOB_LIST_QUERY_PARAMS,
-    version_key=PUBLIC_JOB_LIST_CACHE,
-    browser_cache=False,
-)
+@cache_public_jobs(query_params=JOB_LIST_QUERY_PARAMS)
 class JobListView(generics.ListAPIView):
     permission_classes = [permissions.AllowAny]
 
@@ -80,6 +85,10 @@ class JobListView(generics.ListAPIView):
     summary='Việc làm tốt nhất trên trang chủ (kèm rotation_seed)',
     parameters=[OpenApiParameter('rotation_seed', str)],
 )
+@cache_public_jobs(
+    query_params=BEST_JOBS_QUERY_PARAMS,
+    normalizers={'rotation_seed': best_jobs_rotation_bucket},
+)
 class HomepageBestJobListView(generics.ListAPIView):
     """Independently rotated jobs admitted to the homepage Best Jobs box."""
 
@@ -98,7 +107,7 @@ class HomepageBestJobListView(generics.ListAPIView):
         )
         if not self.ROTATION_SEED_PATTERN.fullmatch(rotation_seed):
             raise ValidationError({'rotation_seed': 'Invalid rotation seed.'})
-        return rotation_seed
+        return best_jobs_rotation_bucket(rotation_seed)
 
     def get_queryset(self):
         return build_homepage_best_jobs_queryset(
@@ -233,6 +242,7 @@ class JobStatsView(APIView):
         )
 
 
+@cache_public_jobs(query_params=('q', 'search_by'))
 class JobSuggestView(APIView):
     """Gợi ý từ khóa tìm kiếm dựa trên nội dung nhập (tên việc làm hoặc tên công ty)."""
 
@@ -261,6 +271,7 @@ class JobSuggestView(APIView):
 
 
 @extend_schema(tags=['jobs'], summary='Chi tiết việc làm theo slug')
+@cache_public_jobs()
 class JobDetailView(generics.RetrieveAPIView):
     serializer_class = JobDetailSerializer
     permission_classes = [permissions.AllowAny]

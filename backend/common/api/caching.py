@@ -37,20 +37,30 @@ def bump_public_cache_version(name):
         cache.set(_version_cache_key(name), 2, None)
 
 
-def _cache_key(request, query_params, version=''):
+def _cache_key(request, query_params, version='', normalizers=None):
+    normalizers = normalizers or {}
     query = '&'.join(
-        f'{name}={value}' for name in sorted(query_params) for value in request.GET.getlist(name)
+        f'{name}={normalizers.get(name, str)(value)}'
+        for name in sorted(query_params)
+        for value in request.GET.getlist(name)
     )
     raw = '|'.join((request.get_host(), request.path, get_language() or '', query, str(version)))
     return f'public-get:{sha256(raw.encode()).hexdigest()}'
 
 
 def cache_public_get(
-    seconds=PUBLIC_CACHE_SECONDS, *, query_params=(), version_key=None, browser_cache=True
+    seconds=PUBLIC_CACHE_SECONDS,
+    *,
+    query_params=(),
+    version_key=None,
+    browser_cache=True,
+    normalizers=None,
 ):
     """Class decorator: serve ``get`` from the cache for ``seconds``.
 
-    ``query_params`` must list every query parameter the view reads. Only
+    ``query_params`` must list every query parameter the view reads;
+    ``normalizers`` maps a parameter to the value the view really uses (two
+    raw values that give the same response share one entry). Only
     successful responses are cached; they also tell browsers and Cloudflare
     they may keep the copy for the same time. Only for views whose output does
     not depend on the account or cookies of the visitor.
@@ -62,7 +72,7 @@ def cache_public_get(
         @wraps(original_get)
         def get(self, request, *args, **kwargs):
             version = public_cache_version(version_key) if version_key else ''
-            key = _cache_key(request, query_params, version)
+            key = _cache_key(request, query_params, version, normalizers)
             cached = cache.get(key)
             if cached is not None:
                 return cached

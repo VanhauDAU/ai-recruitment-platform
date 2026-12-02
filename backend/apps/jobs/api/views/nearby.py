@@ -16,6 +16,13 @@ from ...selectors.nearby import (
     parse_nearby_origin,
 )
 from ..serializers import NearbyMarkerSerializer, PublicNearbyJobSerializer
+from .public import JOB_LIST_QUERY_PARAMS, cache_public_jobs
+
+# Toạ độ đã được làm tròn 3 chữ số khi đọc nên cache theo tham số vẫn chính xác.
+NEARBY_QUERY_PARAMS = (
+    *JOB_LIST_QUERY_PARAMS,
+    'lat', 'lng', 'radius_km', 'include_province_wide', 'include_remote',
+)  # fmt: skip
 
 NEARBY_PARAMETERS = [
     OpenApiParameter('lat', float, required=True, description='Vĩ độ (làm tròn 3 chữ số)'),
@@ -83,6 +90,7 @@ class _NearbyMixin:
         OpenApiParameter('ordering', str, enum=sorted(NEARBY_ORDERINGS)),
     ],
 )
+@cache_public_jobs(query_params=NEARBY_QUERY_PARAMS)
 class NearbyJobListView(_NearbyMixin, generics.ListAPIView):
     serializer_class = PublicNearbyJobSerializer
 
@@ -113,6 +121,7 @@ class NearbyJobListView(_NearbyMixin, generics.ListAPIView):
         },
     ),
 )
+@cache_public_jobs(query_params=NEARBY_QUERY_PARAMS)
 class NearbyJobMapView(_NearbyMixin, APIView):
     def get(self, request):
         points, truncated = build_nearby_markers(request.query_params, self.origin)
