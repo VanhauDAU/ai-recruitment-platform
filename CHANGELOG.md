@@ -8,6 +8,27 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Changed — Menu header ứng viên gọn và thẳng hàng
+
+- Gần 30 lĩnh vực từng xếp một cột làm menu cao quá màn hình. Nhóm nghề và lĩnh vực giờ chung một cột, mỗi
+  nhóm chia 3 cột; lĩnh vực hiện 12 mục đầu, "Xem tất cả" mở phần còn lại ngay trong menu.
+- Menu "Cẩm nang nghề nghiệp" căn trái theo nút như "Việc làm"/"Tạo CV" (trước căn giữa nút nên lệch sang trái
+  tới dưới logo), bỏ mũi tên, cùng bo góc và bóng.
+
+#### Fixed — Tab trang Tài khoản người dùng (quản trị)
+
+- Bấm tab "Ứng viên", "Quản trị viên", "Lời mời quản trị" không chuyển được: `VERIFICATION_QUERY_KEYS` đã đổi sang
+  object ở lần làm lại hàng chờ xác thực NTD nhưng `changeTab` vẫn gọi `.forEach`, ném lỗi trước khi đổi URL.
+  Thêm test bấm đổi tab.
+
+#### Changed — Tiếng tin nhắn ProCV Connect, nút tìm việc
+
+- Tiếng tin nhắn mới (`message.mp3`) đổi sang tiếng chuông tin nhắn mới, đã cắt lặng, mono 48 kbps (8 KB).
+- Tin đến đúng hội thoại đang mở (ứng viên và NTD) giờ có tiếng nhẹ, không toast; bên kia gửi liền nhiều tin chỉ
+  kêu một lần trong 2 giây, theo công tắc tắt chuông, chỉ một tab kêu. Tin ở hội thoại khác vẫn toast kèm tiếng.
+- Nút "Tìm kiếm" trên thanh tìm việc (`/viec-lam`) đổi sang nút kính (trắng mờ, viền sáng): trước đây cùng màu với cuối
+  gradient của thanh nên chìm vào nền khi admin đổi màu thương hiệu sang xanh đậm.
+
 #### Changed — Cân lại bảng tin nhà tuyển dụng
 
 - Bố cục hai cột trên trang rộng: cột chính là tin gần đây và ứng viên mới nhất, cột phụ là phễu tuyển dụng,

@@ -36,6 +36,23 @@ let sharedContext = null
 const sharedBuffers = new Map()
 
 /**
+ * Mở khoá âm thanh ở mỗi lần chạm/gõ phím khi còn gắn, để lần phát `onlyIfUnlocked` về sau
+ * (không do người dùng bấm, ví dụ tin nhắn vừa đến) có tiếng. Trả về hàm gỡ, hợp với useEffect.
+ */
+export function unlockSoundOnInteraction() {
+  const unlock = () => {
+    sharedContext ||= createAudioContext()
+    if (sharedContext && sharedContext.state !== 'running') sharedContext.resume().catch(() => {})
+  }
+  window.addEventListener('pointerdown', unlock, { capture: true, passive: true })
+  window.addEventListener('keydown', unlock, { capture: true })
+  return () => {
+    window.removeEventListener('pointerdown', unlock, { capture: true })
+    window.removeEventListener('keydown', unlock, { capture: true })
+  }
+}
+
+/**
  * Phát một hiệu ứng UI. Lần đầu phải gọi trong handler click/chạm để trình duyệt cho mở âm
  * thanh; `onlyIfUnlocked` cho lần phát không do người dùng bấm (ví dụ sách tự lật): chỉ phát
  * khi âm thanh đã được mở khoá trước đó. Tải ở lần phát đầu; tôn trọng công tắc tắt chuông

@@ -37,8 +37,12 @@ export const HEADER_NAVIGATION = [
           ],
         },
       ],
-      [{ title: 'Việc làm theo nhóm nghề', cols: 2, source: 'jobGroups' }],
-      [{ title: 'Việc làm theo lĩnh vực', source: 'industries' }],
+      // Gần 30 lĩnh vực xếp một cột làm menu cao quá màn hình: chia 3 cột, hiện
+      // `limit` mục đầu, phần còn lại mở bằng "Xem tất cả" ngay trong menu.
+      [
+        { title: 'Việc làm theo nhóm nghề', cols: 3, source: 'jobGroups' },
+        { title: 'Việc làm theo lĩnh vực', cols: 3, limit: 12, source: 'industries' },
+      ],
     ],
   },
   {

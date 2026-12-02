@@ -4,6 +4,7 @@ import { seenMessageSeq, setActiveConversation, systemMessageText, useSendMessag
 import { m } from '@/shared/config/i18n'
 import { formatClockTime, formatRelativeDay, localDayKey } from '@/shared/lib/date-time'
 import { useIntersection } from '@/shared/hooks/use-intersection'
+import { unlockSoundOnInteraction } from '@/shared/lib/sound-player'
 import { Avatar, Button, SkeletonText } from '@/shared/ui/core'
 import { useConversationThread } from '../model/use-conversation-thread'
 import { useMarkRead } from '../model/use-mark-read'
@@ -55,6 +56,8 @@ export default function MessageThread({ portal, conversation, typing = false, re
 
   useMarkRead(portal, conversationId, messages)
   useEffect(() => setActiveConversation(conversationId), [conversationId])
+  // Tin đến trong hội thoại đang mở có tiếng nhẹ (useConnectUnreadCount) khi người dùng đã chạm/gõ.
+  useEffect(unlockSoundOnInteraction, [])
   useIntersection(topRef, thread.loadOlder, { rootRef: scrollRef, enabled: thread.hasMore && !thread.loadingOlder })
 
   useLayoutEffect(() => {

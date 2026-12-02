@@ -195,6 +195,19 @@ describe('AdminAccountManagement overview', () => {
     expect(screen.getByRole('tab', { name: /Lời mời quản trị/ })).toBeInTheDocument()
   })
 
+  it('switches tabs on click', async () => {
+    renderWidget({ initialEntry: '/?verify_q=old' })
+
+    await waitForSummary()
+    screen.getByRole('tab', { name: /Ứng viên/ }).click()
+
+    await waitFor(() => expect(screen.getByRole('tab', { name: /Ứng viên/ })).toHaveAttribute('aria-selected', 'true'))
+    await waitFor(() => expect(accountApi.getAdminAccounts).toHaveBeenCalledWith(
+      expect.objectContaining({ role: 'candidate' }),
+      expect.anything(),
+    ))
+  })
+
   it('limits a regular admin to candidate accounts, even from an admin-tab URL', async () => {
     renderWidget({ isSuperuser: false, initialEntry: '/?tab=invitations' })
 
