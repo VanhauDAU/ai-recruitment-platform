@@ -8,6 +8,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Fixed — API danh sách tin công khai chậm khoảng 10 lần vì dựng lại bộ tách tên miền mỗi lần
+
+- `employers/services/domain_claims/domains.py`: `_offline_tld_extract` tạo mới `tldextract.TLDExtract` (đọc lại cả danh sách hậu tố công khai, khoảng 20 ms) mỗi lần gọi; huy hiệu xác thực NTD gọi nó cho từng NTD trên mọi trang danh sách. Nay dựng bộ tách một lần mỗi tiến trình và ghi nhớ kết quả theo tên miền.
+- Đo local trên DB 1.194 tin (lần gọi thứ hai): danh sách tin 393 → 31 ms, tin nổi bật 204 → 29 ms, tìm kiếm 197 → 24 ms, việc làm gần tôi 323 → 40 ms.
+
 #### Changed — Dẫn chiếu Luật Bảo vệ dữ liệu cá nhân 2025 thay Nghị định 13/2023
 
 - Chữ giao diện (trang quyền riêng tư của người dùng, hàng chờ yêu cầu dữ liệu, cảnh báo sự cố, nhật ký truy cập dữ liệu cá nhân) và chú thích mã dẫn chiếu Luật 91/2025/QH15 (hiệu lực 01/01/2026) và Nghị định 356/2025/NĐ-CP thay cho Nghị định 13/2023 đã hết hiệu lực.
