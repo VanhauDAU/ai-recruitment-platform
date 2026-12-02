@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -23,6 +23,16 @@ function renderModal(props) {
   return { onClose }
 }
 
+// Ngày 15 của tháng sau: luôn ở tương lai, qua đúng lịch của DatePicker.
+async function pickNextMonthDay(user) {
+  await user.click(screen.getByLabelText('Ngày'))
+  // Lịch tải lười cùng react-day-picker: lần đầu chậm hơn mặc định 1 giây.
+  await screen.findByRole('grid', {}, { timeout: 5000 })
+  await user.click(screen.getByRole('button', { name: /next month|tháng sau|tháng tiếp/i }))
+  const day = within(await screen.findByRole('grid')).getAllByRole('button').find((button) => button.textContent === '15')
+  await user.click(day)
+}
+
 describe('ScheduleInterviewModal', () => {
   beforeEach(() => {
     api.scheduleApplicationInterview.mockReset().mockResolvedValue({ public_id: 'itv_1', conversation_public_id: 'cnv_1' })
@@ -39,7 +49,7 @@ describe('ScheduleInterviewModal', () => {
     const { onClose } = renderModal({ roundNumber: 2 })
 
     expect(screen.getByPlaceholderText('Vòng 2')).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Ngày'), { target: { value: '2099-12-03' } })
+    await pickNextMonthDay(user)
     fireEvent.change(screen.getByLabelText('Giờ bắt đầu'), { target: { value: '10:30' } })
     await user.type(screen.getByLabelText('Địa điểm'), 'Tầng 5')
     await user.click(await screen.findByLabelText('Lan'))
@@ -76,7 +86,7 @@ describe('ScheduleInterviewModal', () => {
       previous: { public_id: 'itv_2', duration_minutes: 30, mode: 'online', meeting_url: 'https://meet.example.com/a', interviewers: [] },
     })
 
-    fireEvent.change(screen.getByLabelText('Ngày'), { target: { value: '2099-12-05' } })
+    await pickNextMonthDay(user)
     fireEvent.change(screen.getByLabelText('Giờ bắt đầu'), { target: { value: '09:00' } })
     await user.click(screen.getByRole('button', { name: 'Gửi lịch hẹn' }))
 
@@ -102,6 +112,8 @@ describe('ScheduleInterviewModal', () => {
     })
 
     expect(screen.getByLabelText('Ngày')).toBeDisabled()
+    // Hộp thoại đưa focus vào trong sau một nhịp; chờ xong rồi mới gõ.
+    await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement))
     const link = screen.getByLabelText('Link họp trực tuyến')
     await user.clear(link)
     await user.type(link, 'https://meet.example.com/b')

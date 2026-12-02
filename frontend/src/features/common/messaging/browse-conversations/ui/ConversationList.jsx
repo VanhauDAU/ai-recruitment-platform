@@ -1,4 +1,3 @@
-import { SearchOutlined } from '@ant-design/icons'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -7,7 +6,7 @@ import { useRealtimeOpen } from '@/shared/api/use-realtime'
 import { m } from '@/shared/config/i18n'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { useIntersection } from '@/shared/hooks/use-intersection'
-import { Avatar, Button, Skeleton } from '@/shared/ui/connect-kit'
+import { Avatar, Button, SearchInput, SkeletonText } from '@/shared/ui/core'
 import { formatConversationTime } from '../lib/conversation-time'
 import ConversationMenu from './ConversationMenu'
 
@@ -70,24 +69,19 @@ export default function ConversationList({ portal, activeId, emptyHint, extra })
           <h2 className="pc-list__title">{m.connect_list_title()}</h2>
           {extra}
         </div>
-        <label className="pc-search">
-          <SearchOutlined aria-hidden className="pc-search__icon" />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={portal === 'employer' ? m.connect_list_search_employer() : m.connect_list_search_candidate()}
-            aria-label={m.connect_list_search_label()}
-            className="pc-search__input"
-          />
-        </label>
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder={portal === 'employer' ? m.connect_list_search_employer() : m.connect_list_search_candidate()}
+          aria-label={m.connect_list_search_label()}
+        />
       </div>
       <div ref={scrollRef} className="pc-list__scroll">
-        {query.isPending && [0, 1, 2, 3, 4].map((key) => <Skeleton key={key} avatar className="pc-list__skeleton" />)}
+        {query.isPending && [0, 1, 2, 3, 4].map((key) => <SkeletonText key={key} avatar className="pc-list__skeleton" />)}
         {query.isError && (
           <div className="pc-note">
             <p>{m.connect_list_load_failed()}</p>
-            <Button variant="accent" onClick={() => query.refetch()}>{m.connect_retry()}</Button>
+            <Button variant="link" onClick={() => query.refetch()}>{m.connect_retry()}</Button>
           </div>
         )}
         {query.isSuccess && conversations.length === 0 && (
@@ -106,7 +100,7 @@ export default function ConversationList({ portal, activeId, emptyHint, extra })
           </ul>
         )}
         <div ref={sentinelRef} aria-hidden className="pc-list__sentinel" />
-        {query.isFetchingNextPage && <Skeleton avatar rows={1} className="pc-list__skeleton" />}
+        {query.isFetchingNextPage && <SkeletonText avatar lines={1} className="pc-list__skeleton" />}
       </div>
     </section>
   )

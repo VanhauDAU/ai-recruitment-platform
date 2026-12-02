@@ -37,10 +37,10 @@
   font-weight: 600;
 }
 
-.ic-day__head .anticon { color: #94a3b8; }
+.ic-day__head .lucide { color: #94a3b8; }
 .ic-day__date::first-letter { text-transform: uppercase; }
 .ic-day__head.is-today { background: color-mix(in srgb, var(--brand-primary) 7%, #fff); color: color-mix(in srgb, var(--brand-primary) 80%, #000); }
-.ic-day__head.is-today .anticon { color: var(--brand-primary); }
+.ic-day__head.is-today .lucide { color: var(--brand-primary); }
 .ic-day__tag { padding: 1px 8px; border-radius: 999px; background: var(--brand-primary); color: #fff; font-size: 11px; }
 .ic-day__count { margin-left: auto; color: #94a3b8; font-size: 12px; font-weight: 500; }
 .ic-rows { margin: 0; padding: 0; list-style: none; }
@@ -113,7 +113,7 @@
 .ic-people__more { background: #f1f5f9; }
 
 .ic-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 48px 16px; color: #64748b; text-align: center; }
-.ic-empty .anticon { margin-bottom: 4px; color: #cbd5e1; font-size: 32px; }
+.ic-empty .lucide { margin-bottom: 4px; color: #cbd5e1; font-size: 32px; }
 .ic-empty strong { color: #0f172a; font-size: 15px; }
 .ic-empty p { max-width: 420px; margin: 0 0 8px; font-size: 13px; }
 
@@ -172,8 +172,8 @@
 
 .ic-chip:hover { background: #f1f5f9; }
 .ic-chip:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 1px; }
-.ic-chip--accent { border-left-color: var(--brand-primary); background: color-mix(in srgb, var(--brand-primary) 7%, #fff); }
-.ic-chip--slate { border-left-color: #f59e0b; background: #fffbeb; }
+.ic-chip--success { border-left-color: var(--brand-primary); background: color-mix(in srgb, var(--brand-primary) 7%, #fff); }
+.ic-chip--warning { border-left-color: #f59e0b; background: #fffbeb; }
 .ic-chip--danger { border-left-color: #fca5a5; color: #94a3b8; text-decoration: line-through; }
 .ic-chip.is-focused { box-shadow: 0 0 0 2px var(--brand-primary); font-weight: 600; }
 .ic-chip--more { border-left-color: transparent; background: transparent; color: #64748b; font-weight: 600; }
@@ -182,12 +182,8 @@
 .ic-agenda { margin-top: 8px; border-top: 1px solid #eef2f6; }
 .ic-agenda__empty { margin: 0; padding: 16px; color: #64748b; font-size: 13px; text-align: center; }
 
-/* Hộp thoại xem nhanh và chọn hồ sơ (connect-kit) */
+/* Hộp thoại xem nhanh */
 dialog.pc-dialog.ic-quick { width: min(460px, calc(100vw - 32px)); }
-dialog.pc-dialog.ic-picker { width: min(520px, calc(100vw - 32px)); }
-.ic-picker .pc-choices { max-height: 360px; overflow-y: auto; }
-.ic-picker__item { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; }
-.ic-picker__empty { margin: 0; padding: 20px 8px; color: var(--pc-slate); font-size: 13px; text-align: center; }
 
 @media (max-width: 1023px) {
   .ic-row__main { grid-template-columns: 64px minmax(0, 1fr) auto; }

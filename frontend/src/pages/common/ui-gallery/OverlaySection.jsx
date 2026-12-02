@@ -1,8 +1,9 @@
 import { Bell, Copy, Ellipsis, ExternalLink, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { message } from '@/shared/lib/toast'
+import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
 import {
-  Badge, Button, ConfirmDialog, DescriptionList, Dialog, Field, IconButton, Input, Lightbox, Menu, Popover, Select, Sheet,
+  Badge, Button, DescriptionList, Dialog, Field, IconButton, Input, Lightbox, Menu, Popover, Select, Sheet,
   Tabs, Textarea, Tooltip,
 } from '@/shared/ui/core'
 import { CITY_OPTIONS, IMAGES } from './gallery-data'
@@ -51,14 +52,14 @@ export default function OverlaySection() {
           <Field label="Lời nhắn" optional><Textarea rows={3} /></Field>
         </div>
       </Dialog>
-      <ConfirmDialog
+      <ConfirmActionModal
         open={confirm}
         danger
         title="Xóa tin “Kế toán tổng hợp”?"
         description="Tin và 12 hồ sơ ứng tuyển sẽ bị xóa vĩnh viễn, không thể hoàn tác."
-        confirmLabel="Xóa tin"
-        onClose={() => setConfirm(false)}
-        onConfirm={() => new Promise((resolve) => setTimeout(resolve, 900)).then(() => message.success('Đã xóa tin'))}
+        confirmText="Xóa tin"
+        onCancel={() => setConfirm(false)}
+        onConfirm={() => setConfirm(false)}
       />
       <Sheet
         open={sheet}

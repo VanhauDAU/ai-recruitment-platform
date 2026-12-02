@@ -9,8 +9,9 @@
   font-weight: 600;
   line-height: 1.4;
 }
-.ds-field__required { color: var(--ds-danger); }
-.ds-field__optional { color: var(--ds-fg-subtle); font-weight: 400; }
+/* Dấu * và "(Không bắt buộc)" vẽ bằng CSS để tên nhãn chỉ là chữ của nhãn. */
+.ds-field__label[data-required]::after { color: var(--ds-danger); content: '*'; }
+.ds-field__label[data-optional]::after { color: var(--ds-fg-subtle); font-weight: 400; content: '(' attr(data-optional) ')'; }
 .ds-field__description { margin: 0; color: var(--ds-fg-subtle); font-size: 12.5px; line-height: 1.5; }
 .ds-field__error { margin: 0; color: var(--ds-danger); font-size: 12.5px; line-height: 1.5; }
 .ds-field--inline { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }

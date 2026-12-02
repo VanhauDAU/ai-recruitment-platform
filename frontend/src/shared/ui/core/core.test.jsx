@@ -5,9 +5,9 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { useAppForm } from '@/shared/lib/forms'
 import {
-  Alert, Button, Checkbox, Combobox, ConfirmDialog, Field, FormField, Input, LinkButton, QueryState, Select, Segmented,
+  Alert, Button, Checkbox, Combobox, Field, FormField, Input, LinkButton, QueryState, Select, Segmented,
 } from './index'
-import { pageWindow } from './pagination'
+import { pageWindow } from './page-window'
 
 describe('Button', () => {
   it('locks while loading and marks itself busy', () => {
@@ -92,29 +92,6 @@ describe('choices', () => {
     render(<Checkbox checked={false} onChange={onChange}>Đồng ý</Checkbox>)
     await user.click(screen.getByRole('checkbox', { name: 'Đồng ý' }))
     expect(onChange).toHaveBeenCalledWith(true)
-  })
-})
-
-describe('ConfirmDialog', () => {
-  it('locks while confirming and closes only after success', async () => {
-    const user = userEvent.setup()
-    const onClose = vi.fn()
-    let finish
-    const onConfirm = vi.fn(() => new Promise((resolve) => { finish = resolve }))
-    render(<ConfirmDialog open title="Xóa tin?" confirmLabel="Xóa" danger onConfirm={onConfirm} onClose={onClose} />)
-    await user.click(screen.getByRole('button', { name: 'Xóa' }))
-    expect(screen.getByRole('button', { name: 'Đóng' })).toBeDisabled()
-    finish()
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1))
-  })
-
-  it('stays open when the action fails', async () => {
-    const user = userEvent.setup()
-    const onClose = vi.fn()
-    render(<ConfirmDialog open title="Xóa tin?" confirmLabel="Xóa" onConfirm={() => Promise.reject(new Error('x'))} onClose={onClose} />)
-    await user.click(screen.getByRole('button', { name: 'Xóa' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Xóa' })).toBeEnabled())
-    expect(onClose).not.toHaveBeenCalled()
   })
 })
 

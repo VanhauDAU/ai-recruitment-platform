@@ -35,10 +35,14 @@ export default function Field({
     <FieldContext value={context}>
       <div className={cx('ds-field', inline && 'ds-field--inline', className)} role={group ? 'group' : undefined} aria-labelledby={group && label ? labelId : undefined}>
         {label && (
-          <LabelTag id={labelId} htmlFor={group ? undefined : id} className="ds-field__label">
+          <LabelTag
+            id={labelId}
+            htmlFor={group ? undefined : id}
+            className="ds-field__label"
+            data-required={required || undefined}
+            data-optional={optional ? m.ui_optional() : undefined}
+          >
             {label}
-            {required && <span aria-hidden className="ds-field__required">*</span>}
-            {optional && <span className="ds-field__optional">({m.ui_optional()})</span>}
           </LabelTag>
         )}
         {children}

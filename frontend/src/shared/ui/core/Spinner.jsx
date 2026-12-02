@@ -9,8 +9,7 @@ export default function Spinner({ size = 16, label = m.ui_loading(), className }
     <LoaderCircle
       role="status"
       aria-label={label}
-      width={size}
-      height={size}
+      style={{ width: size, height: size }}
       className={cx('ds-spin', className)}
     />
   )

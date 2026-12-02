@@ -1,10 +1,10 @@
-import { EnvironmentOutlined, LinkOutlined, PhoneOutlined, TeamOutlined, VideoCameraOutlined } from '@ant-design/icons'
+import { Link2Icon, MapPinIcon, PhoneIcon, UsersIcon, VideoIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
-import { StatusText } from '@/shared/ui/connect-kit'
+import { StatusDot } from '@/shared/ui/core'
 import { interviewDateParts, interviewModeLabel, interviewStatusTag, interviewTimeRange } from '../lib/interview-labels'
 import './interview.css'
 
-const MODE_ICONS = { onsite: EnvironmentOutlined, online: VideoCameraOutlined, phone: PhoneOutlined }
+const MODE_ICONS = { onsite: MapPinIcon, online: VideoIcon, phone: PhoneIcon }
 
 /**
  * One interview as a calendar stub. `title` is the round label, `children` extra lines
@@ -27,7 +27,7 @@ export default function InterviewStub({
 }) {
   const date = interviewDateParts(interview.starts_at)
   const status = interviewStatusTag(interview.display_status)
-  const ModeIcon = MODE_ICONS[interview.mode] || EnvironmentOutlined
+  const ModeIcon = MODE_ICONS[interview.mode] || MapPinIcon
   const muted = ['cancelled', 'superseded', 'declined'].includes(interview.display_status)
   const classes = [
     'iv-stub',
@@ -50,16 +50,16 @@ export default function InterviewStub({
             {title && <span className="iv-stub__round">{title}</span>}
           </div>
           <span className="iv-stub__line"><ModeIcon aria-hidden /> {interviewModeLabel(interview.mode)}</span>
-          {interview.location && <span className="iv-stub__line"><EnvironmentOutlined aria-hidden /> {interview.location}</span>}
+          {interview.location && <span className="iv-stub__line"><MapPinIcon aria-hidden /> {interview.location}</span>}
           {interview.meeting_url && (
             <span className="iv-stub__line">
-              <LinkOutlined aria-hidden />
+              <Link2Icon aria-hidden />
               <a href={interview.meeting_url} target="_blank" rel="noopener nofollow">{interview.meeting_url}</a>
             </span>
           )}
           {interview.interviewers?.length > 0 && (
             <span className="iv-stub__line">
-              <TeamOutlined aria-hidden /> {interview.interviewers.map((person) => person.name).join(', ')}
+              <UsersIcon aria-hidden /> {interview.interviewers.map((person) => person.name).join(', ')}
             </span>
           )}
           {children}
@@ -69,7 +69,7 @@ export default function InterviewStub({
               <strong>{viewer === 'candidate' ? m.interview_my_note() : m.interview_candidate_note()}</strong> “{interview.candidate_note}”
             </p>
           )}
-          <StatusText tone={status.tone}>{status.label}</StatusText>
+          <StatusDot tone={status.tone}>{status.label}</StatusDot>
         </div>
       </div>
       {actions}

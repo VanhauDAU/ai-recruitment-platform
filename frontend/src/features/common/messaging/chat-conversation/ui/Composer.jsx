@@ -1,11 +1,11 @@
-import { PaperClipOutlined, PlusOutlined, SendOutlined, SmileOutlined } from '@ant-design/icons'
+import { PaperclipIcon, PlusIcon, SendHorizontalIcon, SmileIcon } from 'lucide-react'
 import { lazy, Suspense, useRef, useState } from 'react'
 import { lockedReasonText, useConversationOptions, useSendMessage } from '@/entities/messaging/conversation'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { sendRealtime } from '@/shared/api/realtime-socket'
 import { m } from '@/shared/config/i18n'
 import { message as toast } from '@/shared/lib/toast'
-import { Button, IconButton, MenuList, Popover } from '@/shared/ui/connect-kit'
+import { Button, IconButton, Menu, Popover } from '@/shared/ui/core'
 import { shouldSendTyping } from '../model/realtime-sync'
 
 const EmojiPicker = lazy(() => import('./EmojiPicker'))
@@ -31,7 +31,7 @@ function autosize(element, { shrink = false } = {}) {
 function UnblockButton({ portal, conversationId }) {
   const { block } = useConversationOptions(portal, conversationId)
   return (
-    <Button variant="accent" loading={block.isPending} onClick={() => block.mutate(false)}>
+    <Button variant="link" loading={block.isPending} onClick={() => block.mutate(false)}>
       {m.connect_menu_unblock()}
     </Button>
   )
@@ -48,7 +48,6 @@ export default function Composer({ portal, conversation, attachItems = [] }) {
   const { settings } = useSiteSettings()
   const [text, setText] = useState('')
   const [emojiOpen, setEmojiOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
   const textareaRef = useRef(null)
   const fileRef = useRef(null)
   const typingSentRef = useRef(0)
@@ -116,36 +115,27 @@ export default function Composer({ portal, conversation, attachItems = [] }) {
   }
 
   const menuItems = [
-    ...attachItems.map(({ key, icon, label, disabled }) => ({ key, icon, label, disabled })),
-    { key: 'file', icon: <PaperClipOutlined />, label: m.connect_attach_file() },
+    ...attachItems.map(({ key, icon, label, disabled, onClick }) => ({ key, icon, label, disabled, onSelect: onClick })),
+    { key: 'file', icon: <PaperclipIcon aria-hidden />, label: m.connect_attach_file(), onSelect: () => fileRef.current?.click() },
   ]
-  const handleMenu = ({ key }) => {
-    setMenuOpen(false)
-    if (key === 'file') fileRef.current?.click()
-    else attachItems.find((item) => item.key === key)?.onClick?.()
-  }
 
   return (
     <div className="pc-composer">
       {remaining > 0 && <p className="pc-composer__hint">{m.connect_limit_remaining({ count: remaining })}</p>}
       <div className="pc-composer__row">
-        <Popover
-          open={menuOpen}
-          onOpenChange={setMenuOpen}
-          label={m.connect_attach_label()}
-          trigger={({ open, toggle }) => (
-            <IconButton label={m.connect_attach_label()} aria-expanded={open} aria-haspopup="menu" onClick={toggle}><PlusOutlined /></IconButton>
-          )}
-        >
-          <MenuList items={menuItems} onSelect={handleMenu} />
-        </Popover>
+        <Menu
+          side="top"
+          align="start"
+          items={menuItems}
+          trigger={<IconButton label={m.connect_attach_label()}><PlusIcon aria-hidden /></IconButton>}
+        />
         <Popover
           open={emojiOpen}
           onOpenChange={setEmojiOpen}
-          label={m.connect_emoji_label()}
-          trigger={({ open, toggle }) => (
-            <IconButton label={m.connect_emoji_label()} aria-expanded={open} onClick={toggle}><SmileOutlined /></IconButton>
-          )}
+          side="top"
+          width="auto"
+          flush
+          trigger={<IconButton label={m.connect_emoji_label()}><SmileIcon aria-hidden /></IconButton>}
         >
           <Suspense fallback={<div className="pc-emoji pc-emoji--loading" />}>
             <EmojiPicker onPick={insertEmoji} />
@@ -169,7 +159,7 @@ export default function Composer({ portal, conversation, attachItems = [] }) {
           className="pc-composer__input"
         />
         <IconButton label={m.connect_send()} disabled={!text.trim()} onClick={submit} className="pc-composer__send">
-          <SendOutlined />
+          <SendHorizontalIcon aria-hidden />
         </IconButton>
       </div>
     </div>

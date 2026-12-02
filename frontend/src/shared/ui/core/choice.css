@@ -139,3 +139,5 @@
 .ds-rating__star:focus-visible { outline: 2px solid var(--ds-brand-ring); }
 .ds-rating__star > svg { width: 18px; height: 18px; fill: currentColor; }
 .ds-rating[data-readonly] .ds-rating__star { cursor: default; }
+.ds-choice-card { width: 100%; font: inherit; text-align: left; }
+button.ds-choice-card:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }

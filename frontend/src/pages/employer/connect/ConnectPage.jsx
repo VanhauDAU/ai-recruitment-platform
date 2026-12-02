@@ -1,4 +1,4 @@
-import { CalendarOutlined, FileTextOutlined } from '@ant-design/icons'
+import { CalendarIcon, FileTextIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useParams } from 'react-router'
 import { InterviewActions, useInterviewDialog } from '@/features/employer/interview/manage-interview'
@@ -31,10 +31,10 @@ export default function EmployerConnectPage() {
           <ConversationContext conversation={conversation} onSchedule={() => schedule(conversation)} />
         )}
         attachItems={(conversation) => [
-          { key: 'job', icon: <FileTextOutlined />, label: m.connect_attach_job(), onClick: () => setDialog({ type: 'job', conversation }) },
+          { key: 'job', icon: <FileTextIcon />, label: m.connect_attach_job(), onClick: () => setDialog({ type: 'job', conversation }) },
           {
             key: 'interview',
-            icon: <CalendarOutlined />,
+            icon: <CalendarIcon />,
             label: m.connect_attach_interview(),
             disabled: !conversation.application,
             onClick: () => schedule(conversation),

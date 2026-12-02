@@ -51,5 +51,6 @@
   "ui_step_position": "Bước {current}/{total}",
   "ui_section_navigation": "Mục",
   "ui_rating": "{value} trên {max} sao",
-  "ui_color_hex": "Mã màu"
+  "ui_color_hex": "Mã màu",
+  "ui_close_dialog": "Đóng hộp thoại"
 }

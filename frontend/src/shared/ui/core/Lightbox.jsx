@@ -28,7 +28,7 @@ export default function Lightbox({ images = [], index, onIndexChange, onClose })
             <BaseDialog.Title render={<span />}>
               {images.length > 1 ? m.ui_image_position({ index: index + 1, total: images.length }) : image?.alt}
             </BaseDialog.Title>
-            <BaseDialog.Close render={<IconButton label={m.ui_close()} />}>
+            <BaseDialog.Close render={<IconButton label={m.ui_close_dialog()} />}>
               <X aria-hidden />
             </BaseDialog.Close>
           </div>

@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
-import { pageWindow } from './pagination'
+import { pageWindow } from './page-window'
 import Select from './Select'
 import './display.css'
 

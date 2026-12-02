@@ -1,4 +1,4 @@
-import { CalendarOutlined, ClockCircleOutlined, FieldTimeOutlined, HourglassOutlined } from '@ant-design/icons'
+import { CalendarClockIcon, CalendarIcon, ClockIcon, HourglassIcon } from 'lucide-react'
 import { Alert, Button } from 'antd'
 import { lazy, Suspense, useState } from 'react'
 import { getIntlLocale, m } from '@/shared/config/i18n'
@@ -14,10 +14,10 @@ const InterviewQuickView = lazy(() => import('./InterviewQuickView'))
 const SchedulePicker = lazy(() => import('./SchedulePicker'))
 
 const TILES = [
-  { key: 'today', label: m.interview_tile_today(), icon: <ClockCircleOutlined />, count: 'today' },
-  { key: 'week', label: m.interview_tile_week(), icon: <FieldTimeOutlined />, count: 'this_week' },
-  { key: 'month', label: m.interview_tile_month(), icon: <CalendarOutlined />, count: 'this_month' },
-  { key: 'awaiting', label: m.interview_tile_awaiting(), icon: <HourglassOutlined />, count: 'awaiting' },
+  { key: 'today', label: m.interview_tile_today(), icon: <ClockIcon />, count: 'today' },
+  { key: 'week', label: m.interview_tile_week(), icon: <CalendarClockIcon />, count: 'this_week' },
+  { key: 'month', label: m.interview_tile_month(), icon: <CalendarIcon />, count: 'this_month' },
+  { key: 'awaiting', label: m.interview_tile_awaiting(), icon: <HourglassIcon />, count: 'awaiting' },
 ]
 
 /**
@@ -44,7 +44,7 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
 
   const empty = (
     <div className="ic-empty">
-      <CalendarOutlined aria-hidden />
+      <CalendarIcon aria-hidden />
       <strong>{calendar.hasFilters ? m.interview_empty_filtered() : m.interview_empty_range()}</strong>
       <p>{m.interview_empty_hint()}</p>
       {calendar.hasFilters

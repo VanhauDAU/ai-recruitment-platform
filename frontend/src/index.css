@@ -44,6 +44,15 @@ body {
   }
 }
 
+/* Icon lucide cỡ 1em theo chữ của phần tử cha (như icon antd cũ); component đặt cỡ riêng
+   bằng selector cụ thể hơn. */
+.lucide {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+}
+
 /* Tailwind v4 Preflight đặt cursor: default cho button; khôi phục con trỏ tay
    cho mọi nút bấm còn hoạt động (trừ nút bị disabled giữ nguyên not-allowed). */
 @layer base {
@@ -90,21 +99,21 @@ body {
   }
 }
 
-/* Sonner renders directly under document.body, so it cannot be clipped by a
-   portal shell. `richColors` applies a distinct color/icon to every state. */
+/* Sonner nằm thẳng dưới body nên không bị khung portal cắt. Toast theo token (ADR-0036):
+   nền trắng, viền mảnh, chỉ icon mang màu trạng thái. */
 [data-sonner-toaster] {
-  --normal-bg: #fff;
-  --normal-text: #0f172a;
-  --normal-border: #cbd5e1;
+  --normal-bg: var(--ds-surface);
+  --normal-text: var(--ds-fg);
+  --normal-border: var(--ds-line);
   z-index: 2000 !important;
 }
 
 [data-sonner-toast].app-toast {
   align-items: flex-start;
-  border-radius: 10px;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
-  font-family: Inter, system-ui, sans-serif;
-  min-height: 58px;
+  border-radius: var(--ds-radius-panel);
+  box-shadow: var(--ds-shadow-overlay);
+  font-family: var(--ds-font);
+  min-height: 52px;
   padding: 14px 42px 14px 14px;
   white-space: normal;
   word-break: break-word;
@@ -116,17 +125,12 @@ body {
   line-height: 20px;
 }
 
-/* Sonner có rich color sẵn cho success/error/warning/info; loading dùng sắc tím
-   riêng để không bị lẫn với trạng thái thông tin trung tính. */
-[data-sonner-toast].app-toast[data-type='loading'] {
-  background: #f5f3ff;
-  border-color: #c4b5fd;
-  color: #5b21b6;
-}
-
-[data-sonner-toast].app-toast[data-type='loading'] .sonner-loading-bar {
-  background: #7c3aed;
-}
+[data-sonner-toast].app-toast [data-description] { color: var(--ds-fg-muted); }
+[data-sonner-toast].app-toast[data-type='success'] [data-icon] { color: var(--ds-success); }
+[data-sonner-toast].app-toast[data-type='error'] [data-icon] { color: var(--ds-danger); }
+[data-sonner-toast].app-toast[data-type='warning'] [data-icon] { color: var(--ds-warning); }
+[data-sonner-toast].app-toast[data-type='info'] [data-icon] { color: var(--ds-info); }
+[data-sonner-toast].app-toast[data-type='loading'] .sonner-loading-bar { background: var(--ds-fg-subtle); }
 
 @media (max-width: 640px) {
   [data-sonner-toaster] {

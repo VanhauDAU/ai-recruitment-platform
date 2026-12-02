@@ -318,8 +318,8 @@
 
 .aw-iv-badge:hover { border-color: color-mix(in srgb, var(--brand-primary) 45%, #fff); }
 .aw-iv-badge:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
-.aw-iv-badge--accent { border-color: color-mix(in srgb, var(--brand-primary) 35%, #fff); background: color-mix(in srgb, var(--brand-primary) 7%, #fff); color: color-mix(in srgb, var(--brand-primary) 80%, #000); }
-.aw-iv-badge--slate { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+.aw-iv-badge--success { border-color: color-mix(in srgb, var(--brand-primary) 35%, #fff); background: color-mix(in srgb, var(--brand-primary) 7%, #fff); color: color-mix(in srgb, var(--brand-primary) 80%, #000); }
+.aw-iv-badge--warning { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
 .aw-iv-badge--missing { border-style: dashed; color: #64748b; }
 
 .aw-iv-cta {

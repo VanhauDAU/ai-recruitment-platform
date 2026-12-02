@@ -41,17 +41,18 @@ export default function Dialog({
           initialFocus={initialFocus}
           className={cx('ds-dialog', size !== 'md' && `ds-dialog--${size}`, centered && 'ds-dialog--center', className)}
         >
-          {(title || dismissible) && (
+          {title && (
             <div className="ds-dialog__header">
               <div className="ds-dialog__heading">
                 {title && <BaseDialog.Title className="ds-dialog__title">{title}</BaseDialog.Title>}
                 {description && <BaseDialog.Description className="ds-dialog__description">{description}</BaseDialog.Description>}
               </div>
-              {dismissible && (
-                <BaseDialog.Close render={<IconButton label={m.ui_close()} size="sm" className="ds-dialog__close" />}>
-                  <X aria-hidden />
-                </BaseDialog.Close>
-              )}
+              <BaseDialog.Close
+                disabled={!dismissible}
+                render={<IconButton label={m.ui_close_dialog()} size="sm" className="ds-dialog__close" />}
+              >
+                <X aria-hidden />
+              </BaseDialog.Close>
             </div>
           )}
           {children !== undefined && children !== null && children !== false && (

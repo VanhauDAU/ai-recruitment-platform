@@ -53,6 +53,8 @@ export default function DatePicker({ value, onChange, min, max, disabledDates, p
       open={open}
       onOpenChange={setOpen}
       width="auto"
+      triggerId={field.id}
+      disabled={field.disabled}
       trigger={(
         <Trigger
           field={field}
@@ -114,6 +116,8 @@ export function DateRangePicker({ value, onChange, min, max, maxDays, placeholde
         if (!next) setDraft(null)
       }}
       width="auto"
+      triggerId={field.id}
+      disabled={field.disabled}
       trigger={<Trigger field={field} size={size} className={className} placeholder={placeholder} label={label} />}
     >
       <Suspense fallback={<SkeletonText lines={6} />}>

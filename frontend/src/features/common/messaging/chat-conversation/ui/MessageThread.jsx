@@ -1,10 +1,10 @@
-import { ExclamationCircleOutlined } from '@ant-design/icons'
+import { CircleAlertIcon } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useRef } from 'react'
 import { seenMessageSeq, setActiveConversation, systemMessageText, useSendMessage } from '@/entities/messaging/conversation'
 import { m } from '@/shared/config/i18n'
 import { formatClockTime, formatRelativeDay, localDayKey } from '@/shared/lib/date-time'
 import { useIntersection } from '@/shared/hooks/use-intersection'
-import { Avatar, Button, Skeleton } from '@/shared/ui/connect-kit'
+import { Avatar, Button, SkeletonText } from '@/shared/ui/core'
 import { useConversationThread } from '../model/use-conversation-thread'
 import { useMarkRead } from '../model/use-mark-read'
 import MessageContent, { CARD_KINDS } from './MessageContent'
@@ -17,8 +17,8 @@ function MessageStatus({ message, seen, onRetry }) {
   if (message.status === 'failed') {
     return (
       <span className="pc-msg__status pc-msg__status--failed">
-        <ExclamationCircleOutlined aria-hidden /> {m.connect_message_failed()}
-        <Button variant="accent" className="pc-msg__retry" onClick={() => onRetry(message)}>{m.connect_retry()}</Button>
+        <CircleAlertIcon aria-hidden /> {m.connect_message_failed()}
+        <Button variant="link" className="pc-msg__retry" onClick={() => onRetry(message)}>{m.connect_retry()}</Button>
       </span>
     )
   }
@@ -86,11 +86,11 @@ export default function MessageThread({ portal, conversation, typing = false, re
     <div ref={scrollRef} onScroll={handleScroll} className="pc-thread" role="log" aria-label={m.connect_thread_label()}>
       <div className="pc-thread__column">
         <div ref={topRef} className="pc-thread__sentinel" aria-hidden />
-        {(thread.isPending || thread.loadingOlder) && <Skeleton rows={3} className="pc-thread__skeleton" />}
+        {(thread.isPending || thread.loadingOlder) && <SkeletonText lines={3} className="pc-thread__skeleton" />}
         {thread.isError && (
           <div className="pc-note">
             <p>{m.connect_thread_load_failed()}</p>
-            <Button variant="accent" onClick={() => thread.refetch()}>{m.connect_retry()}</Button>
+            <Button variant="link" onClick={() => thread.refetch()}>{m.connect_retry()}</Button>
           </div>
         )}
         {thread.isSuccess && !messages.some((message) => message.kind !== 'system') && <Welcome conversation={conversation} />}

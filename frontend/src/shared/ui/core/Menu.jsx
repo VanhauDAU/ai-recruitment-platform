@@ -30,12 +30,13 @@ function Item({ item }) {
 /**
  * Menu thao tác (thay Dropdown). `trigger`: Button/IconButton. `items`: `[{ key, label,
  * icon?, description?, danger?, disabled?, onSelect? | to? | href? }]`, `{ type: 'separator' }`
- * hoặc nhóm `{ type: 'group', label, items }`. Mục `false`/`null` bị bỏ qua.
+ * hoặc nhóm `{ type: 'group', label, items }`. Mục `false`/`null` bị bỏ qua. `open` +
+ * `onOpenChange` khi nơi dùng cần biết menu đang mở (giữ nút hiện khi rê ra ngoài).
  */
-export default function Menu({ trigger, items = [], align = 'end', side = 'bottom', width, className }) {
+export default function Menu({ trigger, items = [], align = 'end', side = 'bottom', width, open, onOpenChange, className }) {
   const visible = items.filter(Boolean)
   return (
-    <BaseMenu.Root>
+    <BaseMenu.Root open={open} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
       <BaseMenu.Trigger render={trigger} />
       <BaseMenu.Portal>
         <BaseMenu.Positioner className="ds-positioner" side={side} align={align} sideOffset={4} collisionPadding={8}>

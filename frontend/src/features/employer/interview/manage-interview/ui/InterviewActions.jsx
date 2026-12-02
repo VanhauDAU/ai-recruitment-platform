@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { applicationKeys, decideApplicationStatus } from '@/entities/application/application'
 import { conversationKeys, storeThreadMessage } from '@/entities/messaging/conversation'
 import { cancelInterview, downloadInterviewCalendar, interviewKeys, isLiveInterview } from '@/entities/messaging/interview'
@@ -7,12 +7,13 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { message as toast } from '@/shared/lib/toast'
-import { Button, Dialog } from '@/shared/ui/connect-kit'
+import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
+import { Button, Dialog, Field, LinkButton, Textarea } from '@/shared/ui/core'
 
 const NOTE_MAX = 500
 
 /**
- * What the organizer does with one interview, as a row of connect-kit buttons for the
+ * What the organizer does with one interview, as a row of buttons for the
  * `actions` slot of `InterviewStub` (chat card, application drawer, calendar page):
  * join the call, reschedule, edit, cancel with a note for the candidate, and once the
  * accepted interview is over, record the result (Trúng tuyển / Không phù hợp).
@@ -27,7 +28,6 @@ export default function InterviewActions({
   showCalendar = true,
 }) {
   const queryClient = useQueryClient()
-  const noteId = useId()
   const [cancelling, setCancelling] = useState(false)
   const [deciding, setDeciding] = useState(null)
   const [note, setNote] = useState('')
@@ -76,58 +76,49 @@ export default function InterviewActions({
     <div className="iv-stub__actions">
       {actions.decide && (
         <>
-          <Button variant="accent" onClick={() => setDeciding('accepted')}>{m.interview_decide_accept()}</Button>
-          <Button variant="danger" onClick={() => setDeciding('rejected')}>{m.interview_decide_reject()}</Button>
+          <Button variant="link" onClick={() => setDeciding('accepted')}>{m.interview_decide_accept()}</Button>
+          <Button variant="ghost" danger onClick={() => setDeciding('rejected')}>{m.interview_decide_reject()}</Button>
         </>
       )}
-      {joinable && (
-        <a className="pc-btn pc-btn--accent" href={interview.meeting_url} target="_blank" rel="noopener nofollow">
-          {m.interview_join()}
-        </a>
-      )}
+      {joinable && <LinkButton variant="link" href={interview.meeting_url}>{m.interview_join()}</LinkButton>}
       {actions.reschedule && onReschedule && (
-        <Button variant={interview.status === 'reschedule_requested' ? 'accent' : 'ink'} onClick={() => onReschedule(interview)}>
+        <Button variant={interview.status === 'reschedule_requested' ? 'link' : 'ghost'} onClick={() => onReschedule(interview)}>
           {m.interview_reschedule()}
         </Button>
       )}
-      {actions.edit && onEdit && <Button onClick={() => onEdit(interview)}>{m.interview_edit()}</Button>}
+      {actions.edit && onEdit && <Button variant="ghost" onClick={() => onEdit(interview)}>{m.interview_edit()}</Button>}
       {showCalendar && live && (
-        <Button variant="muted" loading={download.isPending} onClick={() => download.mutate()}>{m.interview_add_to_calendar()}</Button>
+        <Button variant="ghost" loading={download.isPending} onClick={() => download.mutate()}>{m.interview_add_to_calendar()}</Button>
       )}
-      {actions.cancel && <Button variant="danger" onClick={() => setCancelling(true)}>{m.interview_cancel()}</Button>}
-      <Dialog
+      {actions.cancel && <Button variant="ghost" danger onClick={() => setCancelling(true)}>{m.interview_cancel()}</Button>}
+      <ConfirmActionModal
         open={Boolean(deciding)}
+        danger={deciding === 'rejected'}
         title={deciding === 'accepted' ? m.interview_decide_accept_title() : m.interview_decide_reject_title()}
-        onClose={() => setDeciding(null)}
-        footer={(
-          <>
-            <Button onClick={() => setDeciding(null)}>{m.interview_close()}</Button>
-            <Button variant="primary" loading={decision.isPending} onClick={() => decision.mutate(deciding)}>
-              {deciding === 'accepted' ? m.interview_decide_accept() : m.interview_decide_reject()}
-            </Button>
-          </>
-        )}
-      >
-        <p className="pc-dialog__hint">{m.interview_decide_text({ name: candidateName })}</p>
-      </Dialog>
+        description={m.interview_decide_text({ name: candidateName })}
+        cancelText={m.interview_close()}
+        confirmText={deciding === 'accepted' ? m.interview_decide_accept() : m.interview_decide_reject()}
+        confirmLoading={decision.isPending}
+        onCancel={() => setDeciding(null)}
+        onConfirm={() => decision.mutate(deciding)}
+      />
       <Dialog
         open={cancelling}
+        size="sm"
         title={m.interview_cancel_title()}
+        description={m.interview_cancel_text({ name: candidateName, time: formatDateTime(interview.starts_at) })}
+        dismissible={!cancel.isPending}
         onClose={() => setCancelling(false)}
         footer={(
           <>
-            <Button onClick={() => setCancelling(false)}>{m.interview_close()}</Button>
-            <Button variant="danger" loading={cancel.isPending} onClick={() => cancel.mutate()}>{m.interview_cancel()}</Button>
+            <Button disabled={cancel.isPending} onClick={() => setCancelling(false)}>{m.interview_close()}</Button>
+            <Button variant="primary" danger loading={cancel.isPending} onClick={() => cancel.mutate()}>{m.interview_cancel()}</Button>
           </>
         )}
       >
-        <p className="pc-dialog__hint">
-          {m.interview_cancel_text({ name: candidateName, time: formatDateTime(interview.starts_at) })}
-        </p>
-        <label className="pc-field" htmlFor={noteId}>
-          <span className="pc-field__label">{m.interview_cancel_note()}</span>
-          <textarea id={noteId} value={note} onChange={(event) => setNote(event.target.value)} maxLength={NOTE_MAX} rows={3} className="pc-input pc-input--area" />
-        </label>
+        <Field label={m.interview_cancel_note()} optional>
+          <Textarea value={note} onChange={(event) => setNote(event.target.value)} maxLength={NOTE_MAX} rows={3} />
+        </Field>
       </Dialog>
     </div>
   )

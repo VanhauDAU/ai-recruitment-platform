@@ -1,6 +1,6 @@
-import { ArrowLeftOutlined } from '@ant-design/icons'
+import { ArrowLeftIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
-import { Avatar, IconButton } from '@/shared/ui/connect-kit'
+import { Avatar, IconButton } from '@/shared/ui/core'
 
 /** Counterpart and job of the open conversation; `onBack` shows the mobile back button. */
 export default function ConversationHeader({ conversation, onBack, extra }) {
@@ -8,7 +8,7 @@ export default function ConversationHeader({ conversation, onBack, extra }) {
   const name = counterpart.name || m.connect_counterpart_fallback()
   return (
     <header className="pc-thread-head">
-      {onBack && <IconButton label={m.connect_back_to_list()} onClick={onBack}><ArrowLeftOutlined /></IconButton>}
+      {onBack && <IconButton label={m.connect_back_to_list()} onClick={onBack}><ArrowLeftIcon /></IconButton>}
       <Avatar src={counterpart.avatar_url} name={name} size={36} />
       <div className="pc-thread-head__text">
         <strong className="pc-thread-head__name">{name}</strong>

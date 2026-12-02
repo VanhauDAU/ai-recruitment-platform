@@ -51,5 +51,6 @@
   "ui_step_position": "Step {current} of {total}",
   "ui_section_navigation": "Sections",
   "ui_rating": "{value} of {max} stars",
-  "ui_color_hex": "Hex color"
+  "ui_color_hex": "Hex color",
+  "ui_close_dialog": "Close dialog"
 }

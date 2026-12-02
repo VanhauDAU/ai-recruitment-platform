@@ -1,4 +1,4 @@
-import { CalendarOutlined, LeftOutlined, PlusOutlined, RightOutlined, SearchOutlined, UnorderedListOutlined } from '@ant-design/icons'
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ListIcon, PlusIcon, SearchIcon } from 'lucide-react'
 import { Button, DatePicker, Input, Segmented, Select } from 'antd'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import dayjs from '@/shared/lib/dayjs'
@@ -33,8 +33,8 @@ export default function InterviewToolbar({ calendar, onSchedule }) {
           value={view}
           onChange={calendar.setView}
           options={[
-            { value: 'list', icon: <UnorderedListOutlined aria-hidden />, label: m.interview_view_list() },
-            { value: 'month', icon: <CalendarOutlined aria-hidden />, label: m.interview_view_month() },
+            { value: 'list', icon: <ListIcon aria-hidden />, label: m.interview_view_list() },
+            { value: 'month', icon: <CalendarIcon aria-hidden />, label: m.interview_view_month() },
           ]}
         />
         {view === 'list' ? (
@@ -59,9 +59,9 @@ export default function InterviewToolbar({ calendar, onSchedule }) {
           </>
         ) : (
           <div className="ic-month-nav">
-            <Button icon={<LeftOutlined />} aria-label={m.interview_month_previous()} onClick={() => calendar.shiftMonth(-1)} />
+            <Button icon={<ChevronLeftIcon />} aria-label={m.interview_month_previous()} onClick={() => calendar.shiftMonth(-1)} />
             <strong className="ic-month-nav__title">{monthTitle}</strong>
-            <Button icon={<RightOutlined />} aria-label={m.interview_month_next()} onClick={() => calendar.shiftMonth(1)} />
+            <Button icon={<ChevronRightIcon />} aria-label={m.interview_month_next()} onClick={() => calendar.shiftMonth(1)} />
             <Button onClick={() => calendar.setMonth(new Date())}>{m.interview_today()}</Button>
           </div>
         )}
@@ -108,7 +108,7 @@ export default function InterviewToolbar({ calendar, onSchedule }) {
           type="search"
           className="wt-filters__search"
           aria-label={m.interview_search()}
-          prefix={<SearchOutlined className="text-slate-400" aria-hidden />}
+          prefix={<SearchIcon className="text-slate-400" aria-hidden />}
           placeholder={m.interview_search_placeholder()}
           defaultValue={filters.q}
           onChange={(event) => {
@@ -118,7 +118,7 @@ export default function InterviewToolbar({ calendar, onSchedule }) {
         />
         {onSchedule && (
           <div className="wt-filters__extra">
-            <Button type="primary" size="large" icon={<PlusOutlined />} onClick={onSchedule}>{m.interview_schedule()}</Button>
+            <Button type="primary" size="large" icon={<PlusIcon />} onClick={onSchedule}>{m.interview_schedule()}</Button>
           </div>
         )}
       </div>

@@ -50,7 +50,7 @@ export default function Sheet({
               )}
             </div>
             {actions}
-            <BaseDialog.Close render={<IconButton label={m.ui_close()} size="sm" />}>
+            <BaseDialog.Close disabled={!dismissible} render={<IconButton label={m.ui_close_dialog()} size="sm" />}>
               <X aria-hidden />
             </BaseDialog.Close>
           </div>

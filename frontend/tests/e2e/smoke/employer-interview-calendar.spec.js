@@ -120,7 +120,7 @@ test('employer interview calendar: list, month and read-only view of an invited 
   const quick = page.getByRole('dialog', { name: 'Lê Hoà' })
   await expect(quick.getByText('Người tổ chức: Phạm Bình')).toBeVisible()
   await expect(quick.getByRole('button', { name: 'Hủy lịch' })).toHaveCount(0)
-  await quick.getByRole('button', { name: 'Đóng' }).click()
+  await quick.getByRole('button', { name: 'Đóng', exact: true }).click()
 
   await page.getByText('Tháng', { exact: true }).click()
   await expect(page).toHaveURL(/view=month/)

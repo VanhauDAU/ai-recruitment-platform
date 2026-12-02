@@ -1,9 +1,9 @@
-import { CalendarOutlined } from '@ant-design/icons'
+import { CalendarIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { Button } from '@/shared/ui/connect-kit'
+import { Button } from '@/shared/ui/core'
 
 function Pair({ label, children }) {
   return (
@@ -40,8 +40,8 @@ export default function ConversationContext({ conversation, onSchedule }) {
           {m.connect_context_open_application()}
         </Link>
       )}
-      <Button variant="quiet" block disabled={!application || !conversation.can_send} onClick={onSchedule}>
-        <CalendarOutlined aria-hidden /> {m.connect_attach_interview()}
+      <Button block icon={<CalendarIcon aria-hidden />} disabled={!application || !conversation.can_send} onClick={onSchedule}>
+        {m.connect_attach_interview()}
       </Button>
     </div>
   )

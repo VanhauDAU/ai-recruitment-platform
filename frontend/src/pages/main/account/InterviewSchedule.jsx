@@ -1,6 +1,5 @@
-import { CalendarOutlined, MessageOutlined } from '@ant-design/icons'
+import { CalendarIcon, MessageCircleIcon } from 'lucide-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Skeleton } from 'antd'
 import { useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { connectPath } from '@/entities/messaging/conversation'
@@ -15,7 +14,7 @@ import { InterviewResponse } from '@/features/main/interview/respond-interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { message as toast } from '@/shared/lib/toast'
-import { Button } from '@/shared/ui/connect-kit'
+import { Button, LinkButton, SkeletonText } from '@/shared/ui/core'
 import './interview-schedule.css'
 
 const TABS = [
@@ -28,7 +27,7 @@ function CalendarButton({ interview }) {
     mutationFn: () => downloadInterviewCalendar('candidate', interview.public_id),
     onError: (error) => toast.error(getApiErrorMessage(error, m.interview_calendar_failed())),
   })
-  return <Button variant="muted" loading={download.isPending} onClick={() => download.mutate()}>{m.interview_add_to_calendar()}</Button>
+  return <Button variant="ghost" loading={download.isPending} onClick={() => download.mutate()}>{m.interview_add_to_calendar()}</Button>
 }
 
 /** One interview with the company, its answer buttons, the call link and a calendar file. */
@@ -50,7 +49,7 @@ function InterviewItem({ interview, focused }) {
           ? <InterviewResponse interview={interview} conversationId={interview.conversation_public_id} />
           : (live && (
             <div className="iv-stub__actions">
-              {joinable && <a className="pc-btn pc-btn--accent" href={interview.meeting_url} target="_blank" rel="noopener nofollow">{m.interview_join()}</a>}
+              {joinable && <LinkButton variant="link" href={interview.meeting_url}>{m.interview_join()}</LinkButton>}
               <CalendarButton interview={interview} />
             </div>
           ))}
@@ -66,7 +65,7 @@ function InterviewItem({ interview, focused }) {
         </span>
         {interview.conversation_public_id && (
           <Link className="iv-schedule__chat" to={connectPath('candidate', interview.conversation_public_id)}>
-            <MessageOutlined aria-hidden /> {m.interview_open_chat()}
+            <MessageCircleIcon aria-hidden /> {m.interview_open_chat()}
           </Link>
         )}
       </InterviewStub>
@@ -100,7 +99,7 @@ export default function InterviewSchedule() {
           </button>
         ))}
       </div>
-      {query.isLoading && <Skeleton active paragraph={{ rows: 4 }} />}
+      {query.isLoading && <SkeletonText lines={4} />}
       {query.isError && (
         <p className="iv-schedule__empty" role="alert">
           {m.interview_load_failed()}{' '}
@@ -109,7 +108,7 @@ export default function InterviewSchedule() {
       )}
       {query.isSuccess && interviews.length === 0 && (
         <div className="iv-schedule__empty">
-          <CalendarOutlined aria-hidden />
+          <CalendarIcon aria-hidden />
           <p>{when === 'past' ? m.interview_candidate_empty_past() : m.interview_candidate_empty()}</p>
           {when === 'upcoming' && <Link to="/tai-khoan/viec-lam-da-ung-tuyen">{m.interview_candidate_applied_link()}</Link>}
         </div>

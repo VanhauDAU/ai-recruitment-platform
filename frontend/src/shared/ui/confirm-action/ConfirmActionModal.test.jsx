@@ -1,6 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Button, ConfigProvider } from 'antd'
 import { describe, expect, it, vi } from 'vitest'
 import ConfirmAction from './ConfirmAction'
 import ConfirmActionModal from './ConfirmActionModal'
@@ -10,7 +9,7 @@ function HookHarness({ onCancel, onConfirm, onDismiss }) {
   const { confirmationModal, requestConfirmation } = useConfirmAction()
   return (
     <>
-      <Button onClick={() => requestConfirmation({
+      <button type="button" onClick={() => requestConfirmation({
         danger: true,
         description: 'Nội dung sẽ bị xóa vĩnh viễn.',
         onCancel,
@@ -20,14 +19,14 @@ function HookHarness({ onCancel, onConfirm, onDismiss }) {
       })}
       >
         Mở xác nhận
-      </Button>
+      </button>
       {confirmationModal}
     </>
   )
 }
 
 describe('ConfirmActionModal', () => {
-  it('renders the standard accessible confirmation layout', () => {
+  it('renders the standard accessible confirmation layout', async () => {
     render(
       <ConfirmActionModal
         danger
@@ -41,8 +40,8 @@ describe('ConfirmActionModal', () => {
 
     expect(screen.getByRole('dialog', { name: 'Xóa thông báo' })).toBeInTheDocument()
     expect(screen.getByText('thực tập sinh')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Đóng' })).toHaveFocus()
     expect(screen.getByRole('button', { name: 'Đóng hộp thoại' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Đóng' })).toHaveFocus())
   })
 
   it('keeps cancel and dismiss behavior distinct', async () => {
@@ -106,16 +105,14 @@ describe('ConfirmAction', () => {
     const user = userEvent.setup()
     const action = vi.fn(() => new Promise((resolve) => window.setTimeout(resolve, 30)))
     render(
-      <ConfigProvider theme={{ token: { motion: false } }}>
-        <ConfirmAction
-          danger
-          description="Thao tác này không thể hoàn tác."
-          onConfirm={action}
-          title="Xóa dữ liệu"
-        >
-          <Button>Xóa</Button>
-        </ConfirmAction>
-      </ConfigProvider>,
+      <ConfirmAction
+        danger
+        description="Thao tác này không thể hoàn tác."
+        onConfirm={action}
+        title="Xóa dữ liệu"
+      >
+        <button type="button">Xóa</button>
+      </ConfirmAction>,
     )
 
     const trigger = screen.getByRole('button', { name: 'Xóa' })
@@ -133,17 +130,15 @@ describe('ConfirmAction', () => {
     const onConfirmError = vi.fn()
     const action = vi.fn(() => deferred.promise)
     render(
-      <ConfigProvider theme={{ token: { motion: false } }}>
-        <ConfirmAction
-          danger
-          description="Dữ liệu sẽ không thể khôi phục."
-          onConfirm={action}
-          onConfirmError={onConfirmError}
-          title="Xóa dữ liệu"
-        >
-          <Button>Xóa</Button>
-        </ConfirmAction>
-      </ConfigProvider>,
+      <ConfirmAction
+        danger
+        description="Dữ liệu sẽ không thể khôi phục."
+        onConfirm={action}
+        onConfirmError={onConfirmError}
+        title="Xóa dữ liệu"
+      >
+        <button type="button">Xóa</button>
+      </ConfirmAction>,
     )
 
     await user.click(screen.getByRole('button', { name: 'Xóa' }))

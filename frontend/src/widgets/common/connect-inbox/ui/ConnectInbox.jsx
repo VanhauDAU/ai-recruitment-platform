@@ -1,4 +1,4 @@
-import { ProfileOutlined } from '@ant-design/icons'
+import { IdCardIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { connectPath, useConversation } from '@/entities/messaging/conversation'
@@ -7,19 +7,18 @@ import { ConversationList } from '@/features/common/messaging/browse-conversatio
 import { Composer, ConversationHeader, MessageThread, useConnectRealtime } from '@/features/common/messaging/chat-conversation'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
-import BottomSheet from '@/shared/ui/BottomSheet'
-import { Button, IconButton, SidePanel, Skeleton } from '@/shared/ui/connect-kit'
+import { Button, Dialog, IconButton, Sheet, SkeletonText } from '@/shared/ui/core'
 import './connect.css'
 
 function ThreadPane({ portal, conversationId, onBack, contextButton, attachItems, renderCvActions, renderInterviewActions, typing }) {
   const query = useConversation(portal, conversationId)
   const conversation = query.data
-  if (query.isPending) return <div className="pc-inbox__state"><Skeleton avatar rows={3} className="pc-inbox__skeleton" /></div>
+  if (query.isPending) return <div className="pc-inbox__state"><SkeletonText avatar lines={3} className="pc-inbox__skeleton" /></div>
   if (!conversation) {
     return (
       <div className="pc-inbox__state pc-note">
         <p>{m.connect_thread_not_found()}</p>
-        {onBack && <Button variant="accent" onClick={onBack}>{m.connect_back_to_list()}</Button>}
+        {onBack && <Button variant="link" onClick={onBack}>{m.connect_back_to_list()}</Button>}
       </div>
     )
   }
@@ -69,14 +68,14 @@ export default function ConnectInbox({
   if (settings.connect_enabled !== true) {
     return (
       <div className="pc-inbox pc-inbox--state">
-        {loading ? <Skeleton rows={4} className="pc-inbox__skeleton" /> : <p className="pc-note">{m.connect_disabled()}</p>}
+        {loading ? <SkeletonText lines={4} className="pc-inbox__skeleton" /> : <p className="pc-note">{m.connect_disabled()}</p>}
       </div>
     )
   }
 
   const hasContext = Boolean(renderContext) && (contextWithoutConversation || conversation)
   const contextButton = hasContext && !wide ? (
-    <IconButton label={contextTitle} onClick={() => setContextFor(conversationId || '')}><ProfileOutlined /></IconButton>
+    <IconButton label={contextTitle} onClick={() => setContextFor(conversationId || '')}><IdCardIcon /></IconButton>
   ) : null
   const showList = medium || !conversationId
   const showThread = medium || Boolean(conversationId)
@@ -117,14 +116,14 @@ export default function ConnectInbox({
         </aside>
       )}
       {!wide && hasContext && medium && (
-        <SidePanel open={contextOpen} onClose={closeContext} title={contextTitle} closeLabel={m.connect_close()}>
+        <Sheet open={contextOpen} onClose={closeContext} title={contextTitle}>
           {context}
-        </SidePanel>
+        </Sheet>
       )}
       {!medium && hasContext && (
-        <BottomSheet open={contextOpen} onClose={closeContext} title={contextTitle}>
+        <Dialog open={contextOpen} onClose={closeContext} title={contextTitle}>
           <div className="pc-inbox__sheet">{context}</div>
-        </BottomSheet>
+        </Dialog>
       )}
     </div>
   )

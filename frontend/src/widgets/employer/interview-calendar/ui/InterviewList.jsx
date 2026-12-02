@@ -1,10 +1,9 @@
-import { CalendarOutlined, VideoCameraOutlined } from '@ant-design/icons'
-import { Skeleton } from 'antd'
+import { CalendarIcon, VideoIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { interviewModeLabel, interviewStatusTag, isLiveInterview } from '@/entities/messaging/interview'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { formatClockTime } from '@/shared/lib/date-time'
-import { StatusText } from '@/shared/ui/connect-kit'
+import { SkeletonText, StatusDot } from '@/shared/ui/core'
 import { groupByDay } from '../model/calendar-range'
 
 const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(-2).map((part) => part[0]).join('').toUpperCase()
@@ -45,11 +44,11 @@ export function InterviewRow({ interview, focused, onOpen }) {
         </span>
         <span className="ic-row__place">{place}</span>
         <People interview={interview} />
-        <StatusText tone={status.tone} className="ic-row__status">{status.label}</StatusText>
+        <StatusDot tone={status.tone} className="ic-row__status">{status.label}</StatusDot>
       </button>
       {joinable && (
         <a className="ic-row__join" href={interview.meeting_url} target="_blank" rel="noopener nofollow" aria-label={m.interview_join_with({ name: interview.candidate?.name || '' })}>
-          <VideoCameraOutlined aria-hidden /> <span>{m.interview_join()}</span>
+          <VideoIcon aria-hidden /> <span>{m.interview_join()}</span>
         </a>
       )}
     </li>
@@ -71,7 +70,7 @@ export default function InterviewList({ interviews, loading, focusId, todayKey, 
   if (loading) {
     return (
       <div className="ic-list" aria-busy>
-        {[1, 2, 3].map((item) => <Skeleton key={item} active title={{ width: '30%' }} paragraph={{ rows: 1, width: '80%' }} className="ic-skeleton" />)}
+        {[1, 2, 3].map((item) => <SkeletonText key={item} lines={2} className="ic-skeleton" />)}
       </div>
     )
   }
@@ -84,7 +83,7 @@ export default function InterviewList({ interviews, loading, focusId, todayKey, 
         return (
           <section key={group.key} className="ic-day" aria-labelledby={`ic-day-${group.key}`}>
             <h3 id={`ic-day-${group.key}`} className={`ic-day__head${group.key === todayKey ? ' is-today' : ''}`}>
-              <CalendarOutlined aria-hidden />
+              <CalendarIcon aria-hidden />
               <span className="ic-day__date">{title.text}</span>
               {title.tag && <span className="ic-day__tag">{title.tag}</span>}
               <span className="ic-day__count">{m.interview_count({ count: group.items.length })}</span>

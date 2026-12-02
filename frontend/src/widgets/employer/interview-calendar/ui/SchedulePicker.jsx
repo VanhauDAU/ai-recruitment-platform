@@ -1,9 +1,8 @@
-import { SearchOutlined } from '@ant-design/icons'
 import { useQuery } from '@tanstack/react-query'
 import { useDeferredValue, useState } from 'react'
 import { applicationKeys, getRecruiterApplicationPage, RECRUITER_APPLICATION_STATUS_LABELS } from '@/entities/application/application'
 import { m } from '@/shared/config/i18n'
-import { Button, Dialog } from '@/shared/ui/connect-kit'
+import { Button, ChoiceCard, Dialog, EmptyState, SearchInput, SkeletonText } from '@/shared/ui/core'
 
 // Hồ sơ còn đang xét: mới, đã xem, phù hợp, đang phỏng vấn.
 const OPEN_STATUSES = ['submitted', 'viewed', 'shortlisted', 'interviewed']
@@ -23,32 +22,28 @@ export default function SchedulePicker({ onPick, onClose }) {
   const rows = (result.data?.results || []).filter((item) => OPEN_STATUSES.includes(item.status) && !item.candidate_blocked)
 
   return (
-    <Dialog open className="ic-picker" title={m.interview_pick_title()} onClose={onClose} footer={<Button onClick={onClose}>{m.interview_close()}</Button>}>
-      <p className="pc-dialog__hint">{m.interview_pick_hint()}</p>
-      <label className="pc-search">
-        <SearchOutlined className="pc-search__icon" aria-hidden />
-        <input
-          type="search"
-          className="pc-search__input"
-          value={query}
-          placeholder={m.interview_pick_search()}
-          aria-label={m.interview_pick_search()}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </label>
-      <div className="pc-choices" aria-busy={result.isFetching}>
-        {rows.map((application) => (
-          <button key={application.public_id} type="button" className="pc-choice ic-picker__item" onClick={() => onPick(application)}>
-            <span className="pc-choice__text">
-              <span className="pc-choice__title">{application.candidate_name || application.candidate_email}</span>
-              <span className="pc-choice__meta">
-                {application.job_title} · {RECRUITER_APPLICATION_STATUS_LABELS[application.status]}
-                {application.next_interview ? ` · ${m.interview_has_schedule()}` : ''}
-              </span>
-            </span>
-          </button>
-        ))}
-        {!result.isLoading && rows.length === 0 && <p className="ic-picker__empty">{m.interview_pick_empty()}</p>}
+    <Dialog
+      open
+      size="lg"
+      title={m.interview_pick_title()}
+      description={m.interview_pick_hint()}
+      onClose={onClose}
+      footer={<Button onClick={onClose}>{m.interview_close()}</Button>}
+    >
+      <div className="flex flex-col gap-3">
+        <SearchInput value={query} onChange={setQuery} placeholder={m.interview_pick_search()} aria-label={m.interview_pick_search()} />
+        {result.isLoading && <SkeletonText lines={3} />}
+        <div className="flex flex-col gap-2" aria-busy={result.isFetching}>
+          {rows.map((application) => (
+            <ChoiceCard
+              key={application.public_id}
+              title={application.candidate_name || application.candidate_email}
+              description={`${application.job_title} · ${RECRUITER_APPLICATION_STATUS_LABELS[application.status]}${application.next_interview ? ` · ${m.interview_has_schedule()}` : ''}`}
+              onClick={() => onPick(application)}
+            />
+          ))}
+        </div>
+        {!result.isLoading && rows.length === 0 && <EmptyState compact title={m.interview_pick_empty()} />}
       </div>
     </Dialog>
   )
