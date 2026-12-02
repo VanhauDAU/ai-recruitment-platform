@@ -46,8 +46,9 @@ function AdminBrand({ collapsed = false, action = null }) {
     <div className={`admin-sider__brand ${collapsed ? 'admin-sider__brand--collapsed' : ''}`}>
       <BrandLogo
         dark
+        variant={collapsed ? 'icon' : 'full'}
         className={collapsed ? 'justify-center' : 'min-w-0'}
-        imageClassName={collapsed ? 'h-8 w-8 object-contain object-left' : 'h-8 max-w-[148px]'}
+        imageClassName={collapsed ? 'h-8 w-8 rounded-lg' : 'h-8 max-w-[148px]'}
         textClassName="text-sm"
       />
       {!collapsed && <span className="admin-sider__product">Quản trị hệ thống</span>}

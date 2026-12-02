@@ -16,12 +16,13 @@ function readCollapsed(key) {
 }
 
 /**
- * Khung workspace (NTD, sau này admin): `brand` (logo), `sidebarHeader` (dưới logo, vd. tài
+ * Khung workspace (NTD, sau này admin): `brand` (logo), `brandCompact` (logo thu gọn khi sidebar
+ * thu gọn và trên thanh trên mobile; mặc định là `brand`), `sidebarHeader` (dưới logo, vd. tài
  * khoản), `nav` (NavMenu), `sidebarFooter`, `topbar` (nút bên phải thanh trên), `topbarStart`,
  * `banner` (dải thông báo trên nội dung). `tone="dark"` cho sidebar và thanh trên nền tối.
  * Trạng thái thu gọn sidebar lưu theo `storageKey`; drawer trên màn hẹp tự đóng khi đổi trang.
  */
-export default function AppShell({ brand, sidebarHeader, nav, sidebarFooter, topbar, topbarStart, banner, tone = 'light', storageKey = 'ds-shell-collapsed', children, ...props }) {
+export default function AppShell({ brand, brandCompact = brand, sidebarHeader, nav, sidebarFooter, topbar, topbarStart, banner, tone = 'light', storageKey = 'ds-shell-collapsed', children, ...props }) {
   const [collapsed, setCollapsed] = useState(() => readCollapsed(storageKey))
   const [drawer, setDrawer] = useState(false)
   const { pathname } = useLocation()
@@ -50,7 +51,7 @@ export default function AppShell({ brand, sidebarHeader, nav, sidebarFooter, top
   return (
     <div className={tone === 'dark' ? 'ds-shell ds-shell--dark' : 'ds-shell'} data-collapsed={collapsed} {...props}>
       <aside className="ds-shell__sidebar" data-testid="workspace-sidebar">
-        <div className="ds-shell__brand">{brand}</div>
+        <div className="ds-shell__brand">{collapsed ? brandCompact : brand}</div>
         {sidebar(collapsed)}
         <div className="ds-shell__footer">
           <Button
@@ -84,7 +85,7 @@ export default function AppShell({ brand, sidebarHeader, nav, sidebarFooter, top
             <IconButton label={m.ui_open_navigation()} className="ds-shell__mobile-only" onClick={() => setDrawer(true)}>
               <MenuIcon aria-hidden />
             </IconButton>
-            <span className="ds-shell__mobile-only">{brand}</span>
+            <span className="ds-shell__mobile-only">{brandCompact}</span>
             {topbarStart}
           </div>
           <div className="ds-shell__topbar-end">{topbar}</div>
