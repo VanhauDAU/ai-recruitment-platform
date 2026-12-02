@@ -44,3 +44,33 @@
   --ds-font: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ds-z-overlay: 1100;
 }
+
+/* Chế độ tối (hiện chỉ trang đăng nhập/đăng ký bật, qua class .dark trên <html>). */
+.dark {
+  --ds-canvas: #0b1220;
+  --ds-surface: #111827;
+  --ds-subtle: #1f2937;
+  --ds-line: #273244;
+  --ds-line-strong: #374151;
+
+  --ds-fg: #f1f5f9;
+  --ds-fg-muted: #cbd5e1;
+  --ds-fg-subtle: #94a3b8;
+  --ds-fg-faint: #64748b;
+
+  --ds-brand-strong: color-mix(in oklab, var(--ds-brand) 88%, #ffffff);
+  --ds-brand-soft: color-mix(in oklab, var(--ds-brand) 16%, #111827);
+
+  --ds-success: #4ade80;
+  --ds-success-soft: rgb(34 197 94 / 0.14);
+  --ds-warning: #fbbf24;
+  --ds-warning-soft: rgb(245 158 11 / 0.14);
+  --ds-danger: #f87171;
+  --ds-danger-soft: rgb(239 68 68 / 0.14);
+  --ds-info: #60a5fa;
+  --ds-info-soft: rgb(59 130 246 / 0.14);
+  --ds-progress: #a78bfa;
+  --ds-progress-soft: rgb(139 92 246 / 0.16);
+  --ds-shadow-overlay: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+}
+
