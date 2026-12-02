@@ -19,6 +19,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Local: các API của luồng khách khi đã cache 1–3 ms (chưa cache 14–58 ms).
 - nginx micro-cache 5 giây (`snippets/public-microcache.conf`, vùng `procv_public`) cho GET `/api/public/jobs/`, `/api/public/companies/` và trang HTML SEO của khách: request lặp lại do nginx trả thẳng. Khóa gồm ngôn ngữ (Accept-Language) và Origin; có `Authorization` thì bỏ qua cache; response có Set-Cookie không cache. Khách chưa đăng nhập có thể thấy dữ liệu cũ tối đa khoảng 5 giây. Header `X-Cache-Status` để kiểm tra.
 - gunicorn 6 worker × 2 thread (giảm tranh chấp GIL khi tải cao), `mem_limit` backend 1.792 MB.
+#### Fixed — CV tải lên bị cắt mép trên iPhone, giờ vừa khung và thu phóng được
+
+- Safari trên iPhone bỏ qua `view=FitH` của trình xem PDF trong `iframe`, vẽ trang ở cỡ gốc rồi cắt mép phải.
+  CV tải lên (PDF, hoặc DOCX máy chủ đã đổi sang PDF) giờ vẽ bằng pdf.js (`UploadedCvPages`, gói `pdfjs-dist` bản
+  legacy, chỉ nạp khi mở CV): mặc định vừa bề rộng khung, phóng to tới 300% bằng nút, chụm hai ngón hoặc
+  Ctrl/⌘ + cuộn, nút "Vừa khung" để quay về; trang được vẽ lại cho nét khi ngừng thu phóng.
+- Áp dụng ở hộp thoại "Hồ sơ NTD nhìn thấy", trang xem/chia sẻ CV và khung xem CV ứng tuyển của nhà tuyển dụng
+  (cụm thu phóng cũ chỉ còn cho CV dựng sẵn). Gỡ `UploadedCvPreview` (iframe) không còn nơi dùng.
 
 #### Fixed — Popup đăng nhập và header ứng viên trên điện thoại
 

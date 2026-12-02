@@ -729,7 +729,7 @@ test('candidate smoke: uploaded CVs show the original file, a recruiter-search s
 
   // Link chia sẻ của CV tải lên hiển thị tệp gốc thay vì version rỗng.
   await page.goto('/cv/chia-se/tok_up')
-  await expect(page.getByTitle('CV tải lên')).toBeAttached()
+  await expect(page.getByRole('region', { name: 'CV tải lên' })).toBeVisible()
 })
 
 test('candidate smoke: applied jobs list every status and say when the employer stopped recruiting', async ({ page }) => {
