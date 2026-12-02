@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Changed — Form đổi mật khẩu gọn hơn
+
+- Form dùng chung ba cổng xếp hai ô một hàng (Email | Mật khẩu hiện tại, Mật khẩu mới | Nhập lại), điều kiện mật
+  khẩu trải hết chiều ngang dưới hai ô mới; ô "Đăng xuất khỏi các thiết bị khác" cùng hàng với nút Hủy/Cập nhật
+  (căn phải). Di động vẫn một cột. Trang mật khẩu NTD nới khung lên `max-w-3xl`.
+
 #### Changed — Trang "Thông tin cá nhân" của ứng viên
 
 - "Hồ sơ cá nhân" đổi tên thành "Thông tin cá nhân" (menu tài khoản, tiêu đề trang). Thêm ô Ngày sinh (chặn ngày
