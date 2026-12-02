@@ -18,6 +18,7 @@ import { BrandLogo } from '@/entities/system/site-settings'
 import { useRealtimeOpen } from '@/shared/api/use-realtime'
 import { adminPath } from '@/shared/config/portals'
 import { AnnouncementStrip } from '@/widgets/common/announcement-strip'
+import { LoadingState } from '@/shared/ui/core'
 import { ADMIN_ROUTES } from '../router/admin/admin-routes.config'
 import { ADMIN_NAVIGATION } from '../router/admin/admin-navigation.config'
 import {
@@ -279,7 +280,7 @@ export default function DashboardLayout() {
           />
           <Content className="workspace-content">
             <div id="admin-main" ref={mainRef} tabIndex={-1} className="admin-main workspace-page">
-              <Outlet context={{ adminAccess }} />
+              <Suspense fallback={<LoadingState fill delay={150} />}><Outlet context={{ adminAccess }} /></Suspense>
             </div>
           </Content>
         </Layout>

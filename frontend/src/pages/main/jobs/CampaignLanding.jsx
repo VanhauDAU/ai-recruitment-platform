@@ -7,6 +7,7 @@ import { campaignKeys, getPublicCampaign } from '@/entities/campaign/campaign'
 import { getJobs } from '@/entities/job/job'
 import { useSession } from '@/entities/account/session'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
+import { LoadingState } from '@/shared/ui/core'
 import JobCard from './ui/JobCard'
 import JobCardSkeleton from './ui/JobCardSkeleton'
 import './campaign-landing.css'
@@ -50,7 +51,7 @@ export default function CampaignLanding() {
     ...(isOpen ? {} : { robots: 'noindex, nofollow' }),
   })
 
-  if (campaignQuery.isLoading) return <Skeleton active className="cpg-page cpg-page--loading" paragraph={{ rows: 8 }} />
+  if (campaignQuery.isLoading) return <LoadingState delay={600} fallback={<Skeleton active className="cpg-page cpg-page--loading" paragraph={{ rows: 8 }} />} />
   if (campaignQuery.isError) {
     return (
       <Result

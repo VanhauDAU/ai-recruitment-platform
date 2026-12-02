@@ -15,6 +15,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { adminPath } from '@/shared/config/portals'
 import { message } from '@/shared/lib/toast'
+import { LoadingState } from '@/shared/ui/core'
 
 export default function AcceptAdminInvitation() {
   const [searchParams] = useSearchParams()
@@ -57,7 +58,7 @@ export default function AcceptAdminInvitation() {
   }
 
   if (query.isLoading) {
-    return <Skeleton active paragraph={{ rows: 6 }} />
+    return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 6 }} />} />
   }
 
   if (result) {

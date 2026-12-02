@@ -2,6 +2,7 @@ import { Skeleton } from 'antd'
 import { useEffect, useState } from 'react'
 import { getCvSampleContents } from '@/entities/cv/cv-template'
 import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
+import { LoadingState } from '@/shared/ui/core'
 
 export default function SampleLibraryPanel({ locale, disabled, onApply }) {
   const [samples, setSamples] = useState(null)
@@ -13,7 +14,7 @@ export default function SampleLibraryPanel({ locale, disabled, onApply }) {
     getCvSampleContents(locale).then((data) => { if (active) setSamples(data) }).catch(() => { if (active) setSamples([]) })
     return () => { active = false }
   }, [locale])
-  if (!samples) return <Skeleton active paragraph={{ rows: 5 }} />
+  if (!samples) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 5 }} />} />
   const applySelectedSample = async () => {
     if (!selected) return
     setApplying(true)

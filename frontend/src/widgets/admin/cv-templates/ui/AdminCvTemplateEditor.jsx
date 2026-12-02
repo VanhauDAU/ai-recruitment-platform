@@ -9,6 +9,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { adminPath } from '@/shared/config/portals'
 import { message } from '@/shared/lib/toast'
 import { AdminPanel } from '@/shared/ui/admin'
+import { LoadingState } from '@/shared/ui/core'
 import { STATUS_TAGS, draftVersion, failingChecks, publishedVersion, replaceVersion } from '../model/templates'
 import InfoCard from './editor/InfoCard'
 import PublishModal from './editor/PublishModal'
@@ -78,7 +79,7 @@ export default function AdminCvTemplateEditor() {
     onError: (error) => message.error(getApiErrorMessage(error, 'Chưa xuất bản được; kiểm tra các mục còn thiếu.')),
   })
 
-  if (isLoading) return <Skeleton active paragraph={{ rows: 10 }} />
+  if (isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 10 }} />} />
   if (isError) return <Alert type="error" showIcon message="Không tải được mẫu CV." />
 
   const status = STATUS_TAGS[template.lifecycle_status]

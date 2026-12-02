@@ -7,6 +7,7 @@ import { adminCvPositions, getAdminCvPosition } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { adminPath } from '@/shared/config/portals'
 import { message } from '@/shared/lib/toast'
+import { LoadingState } from '@/shared/ui/core'
 import CandidatePreviewPanel from './CandidatePreviewPanel'
 import PositionFieldsEditor from './PositionFieldsEditor'
 import SampleContentGrid from './SampleContentGrid'
@@ -39,7 +40,7 @@ export default function AdminCvPositionDetail() {
   })
   const tab = params.get('tab') in PARTS ? params.get('tab') : 'sections'
   const part = (key, content) => ({ key, label: PARTS[key].label, children: <div className="space-y-3"><p className="text-sm text-slate-500">{PARTS[key].hint}</p>{content}</div> })
-  if (isLoading) return <Skeleton active paragraph={{ rows: 8 }} />
+  if (isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 8 }} />} />
   if (isError) return <Alert type="error" showIcon message="Không tải được vị trí." />
   return <div className="space-y-4">
     <header className="flex flex-wrap items-center gap-x-3 gap-y-2">

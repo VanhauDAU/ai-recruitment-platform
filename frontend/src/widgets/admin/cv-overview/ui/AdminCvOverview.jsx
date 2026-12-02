@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { getAdminCvOverview } from '@/entities/cv/cv-template'
 import { adminPath } from '@/shared/config/portals'
 import { AdminPanel, AdminStatCard } from '@/shared/ui/admin'
+import { LoadingState } from '@/shared/ui/core'
 
 // Việc cần làm: mỗi dòng nói rõ việc và dẫn tới đúng trang xử lý; dòng bằng 0 không hiện.
 const TODOS = [
@@ -19,7 +20,7 @@ const percent = (value) => (value === null || value === undefined ? '—' : `${v
 
 export default function AdminCvOverview() {
   const { data, isLoading, isError } = useQuery({ queryKey: ['admin-cv-overview'], queryFn: getAdminCvOverview })
-  if (isLoading) return <Skeleton active paragraph={{ rows: 6 }} />
+  if (isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 6 }} />} />
   if (isError) return <Alert type="error" showIcon message="Không tải được số liệu Mẫu CV." />
   const todos = TODOS.filter((todo) => data.todos[todo.key] > 0)
   return <div className="space-y-4">

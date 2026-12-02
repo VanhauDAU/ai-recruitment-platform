@@ -10,6 +10,7 @@ import {
   formatDomainClaimDate,
 } from '@/entities/account/employer-profile'
 import { useRealtimeOpen } from '@/shared/api/use-realtime'
+import { LoadingState } from '@/shared/ui/core'
 
 const METHOD_LABELS = {
   dns_txt: 'DNS TXT',
@@ -90,7 +91,7 @@ export default function AdminCompanyDomainDetailDrawer({ publicId, onClose }) {
       title="Chi tiết xác minh tên miền"
       destroyOnHidden
     >
-      {detailQuery.isLoading && <Skeleton active paragraph={{ rows: 12 }} />}
+      {detailQuery.isLoading && <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 12 }} />} />}
       {detailQuery.isError && (
         <Alert
           type="error"

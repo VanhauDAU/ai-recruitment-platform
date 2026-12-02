@@ -10,6 +10,7 @@ import { useSiteSettings } from '@/entities/system/site-settings'
 import { CandidateApplicationActions } from '@/features/main/application/manage-candidate-application'
 import { m } from '@/shared/config/i18n'
 import { MASCOT_SCENES, MascotEmpty } from '@/shared/ui/mascot'
+import { LoadingState } from '@/shared/ui/core'
 import {
   APPLICATION_STAGES,
   buildApplicationTimeline,
@@ -224,7 +225,7 @@ export default function AppliedJobs() {
   // Chỉ tin đầu tiên mở sẵn; các tin sau đóng cho tới khi người dùng bấm mở.
   const [toggledIds, setToggledIds] = useState(() => new Set())
 
-  if (applicationsQuery.isLoading) return <Skeleton active paragraph={{ rows: 10 }} />
+  if (applicationsQuery.isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 10 }} />} />
 
   // Earlier submissions replaced by a resubmission are history, not listed.
   const applications = (applicationsQuery.data || []).filter((item) => item.is_current !== false)

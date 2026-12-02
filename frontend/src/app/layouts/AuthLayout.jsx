@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { CloseOutlined } from '@ant-design/icons'
 import { ConfigProvider, theme as antdTheme } from 'antd'
 import { Outlet, useLocation, useNavigate } from 'react-router'
@@ -6,6 +7,7 @@ import ThemeToggle from '@/shared/ui/ThemeToggle'
 import { useConsentedColorScheme } from '@/entities/system/consent'
 import { m } from '@/shared/config/i18n'
 import { getCurrentPortal } from '@/shared/config/portals'
+import { LoadingState } from '@/shared/ui/core'
 
 export default function AuthLayout() {
   const [scheme, toggleScheme] = useConsentedColorScheme()
@@ -69,7 +71,7 @@ export default function AuthLayout() {
                   }
                 : undefined}
             >
-              <Outlet />
+              <Suspense fallback={<LoadingState fill delay={150} />}><Outlet /></Suspense>
             </div>
           </main>
         </div>

@@ -16,6 +16,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { message } from '@/shared/lib/toast'
+import { LoadingState } from '@/shared/ui/core'
 import {
   EMPTY_FILTERS,
   PAGE_SIZE,
@@ -220,7 +221,7 @@ export default function SkillCatalog() {
       {skillsQuery.isError && (
         <Alert type="error" showIcon message={m.admin_catalog_load_failed()} action={<Button size="small" onClick={() => skillsQuery.refetch()}>{m.admin_catalog_retry()}</Button>} />
       )}
-      {skillsQuery.isPending && <Skeleton active title={false} paragraph={{ rows: 10 }} />}
+      {skillsQuery.isPending && <LoadingState delay={600} fallback={<Skeleton active title={false} paragraph={{ rows: 10 }} />} />}
       {skillsQuery.isSuccess && (screens.md ? (
         <Table
           rowKey="id"
