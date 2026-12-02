@@ -46,6 +46,15 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - "Mời đánh giá" mở cho CV tải lên: người được mời đọc hồ sơ trích xuất (không email, số điện thoại, mục "khác")
   thay cho tệp gốc; chỉ khi ứng viên đồng ý phân tích bằng AI. Trang đánh giá công khai nhận `profile` thay `cv`.
 
+#### Changed — Tải CV nhanh hơn, linh vật khi chờ
+
+- CV tải lên: bản PDF đã nộp (không đổi) được giữ trong cache 6 giờ; mở lại không chờ kho R2
+  (đo local: lần đầu 360–500 ms, các lần sau 25–47 ms). Danh sách hồ sơ trả `submitted_cv_has_file` để tệp
+  tải song song với bản CV thay vì chờ nó xong.
+- `LoadingState` (core): linh vật ProCV chạy (cùng ảnh màn tải trang chủ) kèm lời nhắn; chờ ngắn vẫn hiện
+  skeleton, quá 600 ms (CV: 300 ms) mới hiện linh vật. Dùng trong `QueryState`, khung CV (cả trang của ứng viên),
+  trang con tải lười của cổng NTD (khung vẫn giữ) và các tab tải lười.
+
 #### Changed — CI frontend
 
 - Cache `node_modules` theo lockfile + phiên bản Node.
