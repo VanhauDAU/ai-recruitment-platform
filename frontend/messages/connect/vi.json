@@ -134,5 +134,11 @@
   "connect_reaction_haha": "Haha",
   "connect_reaction_wow": "Ngạc nhiên",
   "connect_reaction_sad": "Buồn",
-  "connect_reaction_thanks": "Cảm ơn"
+  "connect_reaction_thanks": "Cảm ơn",
+  "connect_tabs_label": "Điều hướng ProCV Connect",
+  "connect_tab_chats": "Tin nhắn",
+  "connect_tab_jobs": "Việc đã ứng tuyển",
+  "connect_tab_menu": "Tài khoản",
+  "connect_notifications_empty_hint": "Lịch phỏng vấn nhà tuyển dụng gửi trong cuộc trò chuyện, thay đổi lịch và lời nhắc sẽ xuất hiện ở đây.",
+  "connect_notifications_scope": "Chỉ thông báo từ tin nhắn"
 }

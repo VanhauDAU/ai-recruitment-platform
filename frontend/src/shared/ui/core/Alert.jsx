@@ -20,15 +20,11 @@ export default function Alert({ tone = 'info', title, icon, action, onClose, cla
         {title && <p className="ds-alert__title">{title}</p>}
         {children && <div className="ds-alert__description">{children}</div>}
       </div>
-      {(action || onClose) && (
-        <div className="ds-alert__action">
-          {action}
-          {onClose && (
-            <IconButton label={m.ui_close()} size="sm" onClick={onClose}>
-              <X aria-hidden />
-            </IconButton>
-          )}
-        </div>
+      {action && <div className="ds-alert__action">{action}</div>}
+      {onClose && (
+        <IconButton label={m.ui_close()} size="sm" className="ds-alert__close" onClick={onClose}>
+          <X aria-hidden />
+        </IconButton>
       )}
     </div>
   )

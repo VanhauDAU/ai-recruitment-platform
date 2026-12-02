@@ -11588,6 +11588,13 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - connect
+        description: '`connect`: chỉ thông báo của ProCV Connect (lịch phỏng vấn).'
       tags:
       - candidate
       security:
@@ -11626,6 +11633,14 @@ paths:
     post:
       operationId: candidate_notifications_read_all_create
       summary: Đánh dấu tất cả thông báo đã đọc
+      parameters:
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - connect
+        description: '`connect`: chỉ thông báo của ProCV Connect (lịch phỏng vấn).'
       tags:
       - candidate
       security:
@@ -11641,6 +11656,14 @@ paths:
     get:
       operationId: candidate_notifications_unread_count_retrieve
       summary: Số thông báo chưa đọc
+      parameters:
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - connect
+        description: '`connect`: chỉ thông báo của ProCV Connect (lịch phỏng vấn).'
       tags:
       - candidate
       security:

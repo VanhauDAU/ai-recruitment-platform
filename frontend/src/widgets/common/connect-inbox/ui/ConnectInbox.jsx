@@ -1,5 +1,5 @@
 import { IdCardIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { connectPath, useConversation } from '@/entities/messaging/conversation'
 import { useSiteSettings } from '@/entities/system/site-settings'
@@ -13,6 +13,7 @@ import './connect.css'
 function ThreadPane({ portal, conversationId, onBack, contextButton, attachItems, renderCvActions, renderInterviewActions, typing }) {
   const query = useConversation(portal, conversationId)
   const conversation = query.data
+  const threadRef = useRef(null)
   if (query.isPending) return <div className="pc-inbox__state"><SkeletonText avatar lines={3} className="pc-inbox__skeleton" /></div>
   if (!conversation) {
     return (
@@ -27,13 +28,16 @@ function ThreadPane({ portal, conversationId, onBack, contextButton, attachItems
       <ConversationHeader conversation={conversation} onBack={onBack} extra={contextButton} />
       <MessageThread
         key={conversationId}
+        ref={threadRef}
         portal={portal}
         conversation={conversation}
         typing={typing}
         renderCvActions={(message) => renderCvActions?.(message, conversation)}
         renderInterviewActions={(message) => renderInterviewActions?.(message, conversation)}
       />
-      <Composer key={`composer-${conversationId}`} portal={portal} conversation={conversation} attachItems={attachItems?.(conversation) || []} />
+      <Composer key={`composer-${conversationId}`} portal={portal} conversation={conversation} attachItems={attachItems?.(conversation) || []}
+        onFocus={() => threadRef.current?.scrollToLatest()}
+      />
     </>
   )
 }

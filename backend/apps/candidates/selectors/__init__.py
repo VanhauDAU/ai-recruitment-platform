@@ -1,7 +1,11 @@
 """Read queries for the candidates domain."""
 
 from .email_notifications import candidate_email_notification_settings_for_user
-from .notifications import candidate_notification_queryset, candidate_unread_notification_count
+from .notifications import (
+    SCOPE_CONNECT,
+    candidate_notification_queryset,
+    candidate_unread_notification_count,
+)
 from .profiles import (
     ai_recommendation_consent,
     candidate_job_preference_for_user,
@@ -12,6 +16,7 @@ from .profiles import (
 __all__ = [
     'candidate_email_notification_settings_for_user',
     'candidate_job_preference_for_user',
+    'SCOPE_CONNECT',
     'candidate_notification_queryset',
     'candidate_profile_for_user',
     'candidate_unread_notification_count',

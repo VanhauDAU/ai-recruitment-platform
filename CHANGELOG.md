@@ -17,6 +17,26 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Cùng cơ chế cache có phiên bản cho chi tiết tin (API và trang SEO `/viec-lam/<slug>`), tin nổi bật, gợi ý từ khóa, việc làm gần tôi (danh sách và bản đồ; toạ độ vốn đã làm tròn 3 chữ số).
 - Tin nổi bật: seed luân phiên ngẫu nhiên của mỗi lần tải trang được gom vào 16 nhóm `r0`…`r15` (`best_jobs_rotation_bucket`) để cache được; cùng seed vẫn cùng nhóm nên phân trang ổn định, trang chủ vẫn luân phiên giữa các lượt vào.
 - Local: các API của luồng khách khi đã cache 1–3 ms (chưa cache 14–58 ms).
+#### Fixed — Popup đăng nhập và header ứng viên trên điện thoại
+
+- `Alert` dùng chung: nút đóng tách khỏi cụm hành động, luôn ở góc phải dòng đầu; dưới 640px chỉ nút hành động có chữ
+  mới xuống dòng (trước đây nút ✕ rơi xuống một dòng riêng, khung lỗi cao gấp đôi).
+- Popup đăng nhập ứng viên hiện mascot như trang `/dang-nhap`, tựa lên mép trên bottom sheet (mobile) hoặc hộp thoại.
+- Header ứng viên trên điện thoại gọn lại: logo biểu tượng (`brand_logo_mark_url`) thay logo đầy đủ, nút Danh mục thấp
+  và nhỏ hơn, nút ProCV Connect chỉ còn icon nét trơn như chuông thông báo (bỏ nền gradient, quầng sáng, vệt xoay).
+#### Added — ProCV Connect trên điện thoại: thanh tab dưới, thông báo riêng của chat
+
+- Trang chat ứng viên (`/procv-connect`) dưới 768px có thanh tab nổi: Tin nhắn (badge hội thoại chưa đọc), Việc đã
+  ứng tuyển (kèm nút Nhắn tin), Thông báo, Tài khoản (thẻ hồ sơ, mục quản lý, đăng xuất; chấm đỏ khi email chưa xác
+  thực). Thanh ẩn khi đang mở một cuộc trò chuyện; tab nằm ở `?tab=` để nút Back quay về đúng chỗ.
+- Tab Thông báo chỉ có thông báo sinh ra từ chat (lịch phỏng vấn mới, thay đổi, nhắc lịch), có nhãn "Chỉ thông báo từ
+  tin nhắn"; API `/api/candidate/notifications/` nhận `?scope=connect` cho danh sách, số chưa đọc và đánh dấu tất cả
+  đã đọc. Trên trang chat chỉ bật toast cho thông báo thuộc chat.
+
+#### Fixed — Khung chat bị bàn phím che tin mới nhất
+
+- Chạm vào ô soạn tin là khung về tin mới nhất; khung hẹp lại (bàn phím mở, ô soạn giãn) mà đang ở đáy thì giữ ở đáy.
+  Chỉ thôi bám đáy khi người dùng cuộn lên, nên sự kiện scroll đến sau lúc khung hẹp lại không còn làm tin mới bị che.
 
 #### Fixed — API danh sách tin công khai chậm khoảng 10 lần vì dựng lại bộ tách tên miền mỗi lần
 

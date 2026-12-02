@@ -46,7 +46,7 @@ function PanelActions({ notifications, iconOnly = false }) {
   )
 }
 
-function NotificationList({ notifications, mobile, onOpen }) {
+function NotificationList({ notifications, mobile, onOpen, emptyHint }) {
   const { items, isPending, isError } = notifications
   if (isPending) return <div className="p-4"><Skeleton active avatar paragraph={{ rows: 2 }} /></div>
   if (isError) return <p className="p-5 text-center text-xs text-red-600">{m.candidate_notifications_error()}</p>
@@ -57,7 +57,7 @@ function NotificationList({ notifications, mobile, onOpen }) {
           <BellOutlined />
         </span>
         <p className="mt-3 text-sm font-semibold text-slate-800">{m.candidate_notifications_empty()}</p>
-        <p className="mt-1 text-xs leading-5 text-slate-500">{m.candidate_notifications_empty_hint()}</p>
+        <p className="mt-1 text-xs leading-5 text-slate-500">{emptyHint ?? m.candidate_notifications_empty_hint()}</p>
       </div>
     )
   }
@@ -78,6 +78,36 @@ function SettingsLink({ onClick }) {
     <Link to={NOTIFICATION_SETTINGS_PATH} onClick={onClick} className="inline-flex items-center gap-1.5 text-xs font-semibold !text-[var(--brand-primary)]">
       <SettingOutlined aria-hidden /> {m.candidate_notifications_settings()}
     </Link>
+  )
+}
+
+/**
+ * Danh sách thông báo nhúng thẳng trong trang (tab Thông báo của ProCV Connect trên mobile).
+ * `notifications` lấy từ `useCandidateNotifications({ open: true })` do trang giữ để badge và
+ * danh sách dùng chung một lần đăng ký realtime. `label`: nhãn phạm vi (icon + chữ) ở đầu danh sách.
+ */
+export function CandidateNotificationFeed({ notifications, emptyHint, label }) {
+  return (
+    <section className="flex min-h-0 flex-col">
+      {/* Tiêu đề "Thông báo" đã nằm ở thanh trên của trang; ở đây chỉ còn số mới và thao tác. */}
+      <div className="flex min-h-12 items-center justify-between gap-2 px-4 py-2">
+        <span className="flex min-w-0 flex-wrap items-center gap-2">
+          {label && (
+            <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-[var(--brand-primary-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--brand-primary-hover)]">
+              {label}
+            </span>
+          )}
+          {notifications.unreadCount > 0 && (
+            <span className="text-xs text-slate-500">{m.candidate_notifications_new({ count: notifications.unreadCount })}</span>
+          )}
+        </span>
+        <div className="flex items-center gap-1"><PanelActions notifications={notifications} iconOnly /></div>
+      </div>
+      <div className="border-t border-gray-100">
+        <NotificationList notifications={notifications} mobile emptyHint={emptyHint} onOpen={(item) => notifications.markRead(item)} />
+      </div>
+      <div className="border-t border-gray-100 px-4 py-3"><SettingsLink /></div>
+    </section>
   )
 }
 

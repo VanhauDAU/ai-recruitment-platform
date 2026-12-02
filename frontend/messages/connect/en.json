@@ -134,5 +134,11 @@
   "connect_reaction_haha": "Haha",
   "connect_reaction_wow": "Wow",
   "connect_reaction_sad": "Sad",
-  "connect_reaction_thanks": "Thanks"
+  "connect_reaction_thanks": "Thanks",
+  "connect_tabs_label": "ProCV Connect navigation",
+  "connect_tab_chats": "Messages",
+  "connect_tab_jobs": "Applied jobs",
+  "connect_tab_menu": "Account",
+  "connect_notifications_empty_hint": "Interview invitations sent in your chats, schedule changes and reminders will show up here.",
+  "connect_notifications_scope": "Message notifications only"
 }

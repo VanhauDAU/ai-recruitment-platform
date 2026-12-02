@@ -16,18 +16,20 @@
   }
   .ds-alert__icon { display: inline-flex; flex: none; margin-top: 1px; color: var(--ds-alert-fg, var(--ds-fg-muted)); }
   .ds-alert__icon > svg { width: 17px; height: 17px; }
-  .ds-alert__body { min-width: 0; flex: 1 1 auto; }
+  .ds-alert__body { min-width: 0; flex: 1 1 0%; }
   .ds-alert__title { margin: 0; font-weight: 600; }
   .ds-alert__description { margin: 0; color: var(--ds-fg-muted); }
   .ds-alert__title + .ds-alert__description { margin-top: 2px; }
   .ds-alert__action { display: inline-flex; flex: none; align-items: center; gap: 6px; margin: -4px 0; }
+  .ds-alert__close { flex: none; margin: -4px -4px -4px 0; }
   .ds-alert--info { --ds-alert-bg: var(--ds-info-soft); --ds-alert-line: color-mix(in oklab, var(--ds-info) 18%, transparent); --ds-alert-fg: var(--ds-info); }
   .ds-alert--success { --ds-alert-bg: var(--ds-success-soft); --ds-alert-line: color-mix(in oklab, var(--ds-success) 18%, transparent); --ds-alert-fg: var(--ds-success); }
   .ds-alert--warning { --ds-alert-bg: var(--ds-warning-soft); --ds-alert-line: color-mix(in oklab, var(--ds-warning) 22%, transparent); --ds-alert-fg: var(--ds-warning); }
   .ds-alert--danger { --ds-alert-bg: var(--ds-danger-soft); --ds-alert-line: color-mix(in oklab, var(--ds-danger) 18%, transparent); --ds-alert-fg: var(--ds-danger); }
   @media (max-width: 639.98px) {
     .ds-alert { flex-wrap: wrap; }
-    .ds-alert__action { width: 100%; margin: 4px 0 0 27px; }
+    /* Chỉ nút hành động xuống dòng; nút đóng ở lại góc phải dòng đầu. */
+    .ds-alert__action { order: 1; width: 100%; margin: 4px 0 0 27px; }
   }
 
   .ds-badge {
