@@ -8,6 +8,7 @@ export default function RegistrationClosedNotice({ loginPath }) {
     <div role="status">
       <EmptyState
         icon={<CirclePauseIcon />}
+        titleAs="h2"
         title={m.auth_registration_closed_title()}
         description={m.auth_registration_closed_text()}
         action={<LinkButton to={loginPath} variant="primary">{m.auth_registration_closed_login()}</LinkButton>}

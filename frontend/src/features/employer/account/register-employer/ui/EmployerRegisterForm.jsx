@@ -92,7 +92,9 @@ export default function EmployerRegisterForm({ consentFields, detailsFields, ren
                     prefix={<MailIcon aria-hidden />}
                     placeholder="hr@congty.vn"
                     onBlur={() => {
-                      field.onBlur()
+                      // Ô tự focus trên desktop: rời ô trống (bấm "Quy định", Google…) chưa báo
+                      // lỗi bắt buộc; ô trống chỉ báo khi bấm "Tiếp tục".
+                      if (field.value) field.onBlur()
                       registration.checkEmail()
                     }}
                   />

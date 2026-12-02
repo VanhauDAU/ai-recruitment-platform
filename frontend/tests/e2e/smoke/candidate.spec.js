@@ -828,7 +828,7 @@ test('candidate smoke: avatar editor crops a square image before uploading', { t
     context.fillRect(0, 0, 640, 400)
     return canvas.toDataURL('image/png').split(',')[1]
   })
-  await page.locator('.ant-modal input[type="file"]').first()
+  await page.getByRole('dialog').locator('input[type="file"]').first()
     .setInputFiles({ name: 'avatar.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })
 
   const cropFrame = page.getByRole('group', { name: /Vùng cắt 320×320 px/ })

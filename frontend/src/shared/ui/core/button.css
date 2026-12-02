@@ -1,8 +1,12 @@
 /* Nút của design system (ADR-0036). Biến thể: primary, secondary, ghost, link; `danger`
    đổi tông đỏ cho mọi biến thể. Cỡ: sm 32px, md 36px, lg 40px. */
+/* `display` nằm trong layer để utility ẩn/hiện theo màn (`hidden`, `md:hidden`) đè được; phần còn
+   lại ngoài layer để thắng reset thẻ `a` của antd (antd không đặt display). */
+@layer components {
+  .ds-btn { display: inline-flex; }
+}
 .ds-btn {
   --ds-btn-h: var(--ds-control);
-  display: inline-flex;
   height: var(--ds-btn-h);
   min-width: 0;
   flex-shrink: 0;

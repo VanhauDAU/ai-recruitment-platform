@@ -1,6 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { expectAnimatedLoginButton, mockPublicApi } from './helpers'
 
+// Sidebar trên desktop; dưới 1024px menu nằm trong drawer mở bằng nút "Mở menu".
+async function openWorkspaceNav(page) {
+  if (page.viewportSize().width >= 1024) return page.getByTestId('workspace-sidebar')
+  await page.getByRole('button', { name: 'Mở menu' }).click()
+  return page.getByRole('dialog', { name: 'Mục' })
+}
+
 async function expectNoHorizontalOverflow(page) {
   await expect.poll(() => page.evaluate(() => {
     const root = document.documentElement
@@ -425,13 +432,13 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await expect(page.getByTestId('workspace-topbar')).toBeVisible()
   await expectNoHorizontalOverflow(page)
   await expect(page.getByRole('heading', { name: 'Xác thực số điện thoại' }).first()).toBeVisible()
+  const nav = await openWorkspaceNav(page)
+  await expect(nav.getByRole('link', { name: 'Bảng tin' })).toBeVisible()
+  // Nhóm "Tài khoản" thu gọn sẵn; mở ra mới thấy "Cài đặt tài khoản".
+  await nav.getByRole('button', { name: 'Tài khoản', exact: true }).click()
+  await expect(nav.getByRole('link', { name: 'Cài đặt tài khoản' })).toBeVisible()
   if (page.viewportSize().width < 1024) {
-    await page.getByRole('button', { name: 'Mở menu quản trị' }).click()
-  }
-  await expect(page.getByRole('menuitem', { name: /Bảng tin/ })).toBeVisible()
-  await expect(page.getByRole('menuitem', { name: /Cài đặt tài khoản/ })).toBeVisible()
-  if (page.viewportSize().width < 1024) {
-    await page.getByRole('button', { name: 'Đóng menu quản trị' }).click()
+    await page.getByRole('button', { name: 'Đóng menu' }).click()
   }
   await expect(page.getByText('Xác thực địa chỉ email')).toHaveCount(0)
   await page.getByRole('button', { name: 'Cập nhật Xác thực số điện thoại' }).click()
@@ -508,10 +515,7 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await expect(page.getByRole('heading', { name: /Xin chào, Nguyễn An/ })).toBeVisible()
   await expectNoHorizontalOverflow(page)
 
-  if (page.viewportSize().width < 1024) {
-    await page.getByRole('button', { name: 'Mở menu quản trị' }).click()
-  }
-  const sidebarAccountLink = page.getByTestId('workspace-sidebar').getByRole('link', { name: 'Thông tin tài khoản' })
+  const sidebarAccountLink = (await openWorkspaceNav(page)).getByRole('link', { name: 'Thông tin tài khoản' })
   await expect(sidebarAccountLink).toHaveAttribute('href', '/tuyendung/app/cai-dat/thong-tin-tai-khoan')
   await sidebarAccountLink.click()
   await expect(page).toHaveURL(/\/tuyendung\/app\/cai-dat\/thong-tin-tai-khoan$/)
@@ -555,7 +559,7 @@ test('employer dashboard: charts and action buttons stay visible and responsive'
   await expect(page.getByRole('heading', { name: 'Xu hướng hồ sơ ứng tuyển' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Phễu tuyển dụng' })).toBeVisible()
   await expect(page.getByRole('img', { name: /Biểu đồ đường cong hồ sơ ứng tuyển 7 ngày/ })).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Phễu tuyển dụng' }).getByRole('progressbar', { name: 'Nhận hồ sơ: 0' })).toBeAttached()
+  await expect(page.getByRole('list', { name: 'Phễu tuyển dụng' }).getByRole('listitem').first()).toContainText('Nhận hồ sơ: 0')
 
   const dashboardPrimaryAction = page.getByRole('link', { name: /Đăng tin mới/ }).first()
   const dashboardSecondaryAction = page.getByRole('link', { name: /Quản lý hồ sơ/ })
@@ -2114,8 +2118,11 @@ test('employer campaign detail: TopCV-style workspace is responsive and uses API
   await expect(page.getByTestId('campaign-performance-tooltip')).toContainText('Lượt xem')
   await expect(page.getByTestId('campaign-performance-tooltip')).toContainText('Lượt ứng tuyển')
   await expect(page.getByRole('link', { name: 'Kiểm tra CV' })).toBeVisible()
-  await expect(page.getByRole('columnheader', { name: 'Số lần hiển thị' })).toBeVisible()
-  await expect(page.getByRole('columnheader', { name: /Tỷ lệ ứng tuyển/ })).toBeVisible()
+  // Dưới 640px bảng hiệu quả chuyển sang thẻ, không còn tiêu đề cột.
+  if (page.viewportSize().width >= 640) {
+    await expect(page.getByRole('columnheader', { name: 'Số lần hiển thị' })).toBeVisible()
+    await expect(page.getByRole('columnheader', { name: /Tỷ lệ ứng tuyển/ })).toBeVisible()
+  }
   await expect(page.getByRole('link', { name: 'Xem tin Kỹ sư Frontend' })).toHaveAttribute('href', '/viec-lam/ky-su-frontend')
   await expect(page.getByRole('link', { name: 'Xem tin Kỹ sư Frontend' })).toHaveAttribute('target', '_blank')
   await expect(page.getByRole('link', { name: 'Chỉnh sửa Kỹ sư Frontend' })).toBeVisible()

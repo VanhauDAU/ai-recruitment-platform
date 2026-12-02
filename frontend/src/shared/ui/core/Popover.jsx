@@ -6,12 +6,14 @@ import './overlay.css'
 /**
  * Nội dung nổi gắn với một nút (bộ lọc, chuông thông báo, chọn ngày). `trigger` là phần tử
  * bấm được (Button/IconButton); `triggerId` khi nút cần id cố định (nhãn `<label for>`).
- * `width` px; `flush` bỏ padding cho danh sách tràn viền.
+ * `width` px; `flush` bỏ padding cho danh sách tràn viền. `openOnHover` mở thêm khi rê chuột
+ * (giải thích dài cần cả bấm/chạm trên mobile, khác Tooltip chỉ rê/focus).
  */
 export default function Popover({
   trigger,
   triggerId,
   disabled = false,
+  openOnHover = false,
   title,
   open,
   onOpenChange,
@@ -24,7 +26,7 @@ export default function Popover({
 }) {
   return (
     <BasePopover.Root open={open} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
-      <BasePopover.Trigger id={triggerId} disabled={disabled} render={trigger} />
+      <BasePopover.Trigger id={triggerId} disabled={disabled} openOnHover={openOnHover} delay={300} render={trigger} />
       <BasePopover.Portal>
         <BasePopover.Positioner className="ds-positioner" side={side} align={align} sideOffset={6} collisionPadding={8}>
           <BasePopover.Popup

@@ -1,6 +1,6 @@
 import { CircleCheckIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
-import { Tooltip } from '@/shared/ui/core'
+import { Popover, Tooltip } from '@/shared/ui/core'
 
 function badgeTitle(criteria) {
   if (!criteria.length) return m.job_verified_employer()
@@ -47,15 +47,35 @@ export default function VerifiedEmployerBadge({
     : m.job_verified_employer()
   const label = appearance === 'label' ? m.job_verified_employer_short() : null
 
+  const badgeClass = `inline-flex shrink-0 items-center gap-1.5 rounded-full align-middle font-medium text-[#00b14f] outline-none ${appearance === 'label' ? 'text-xs' : ''} ${className}`
+  const icon = <CircleCheckIcon aria-hidden fill="currentColor" stroke="#fff" className="text-[15px]" />
+
+  // Có tiêu chí: Popover mở khi rê, focus hoặc bấm/chạm (mobile không có rê chuột).
+  if (hasCriteria) {
+    return (
+      <Popover
+        side="bottom"
+        width={300}
+        openOnHover
+        trigger={(
+          <button
+            type="button"
+            aria-label={ariaLabel}
+            className={`${badgeClass} cursor-help border-0 bg-transparent p-0 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2`}
+          >
+            {icon}
+            {label}
+          </button>
+        )}
+      >
+        {badgeTitle(criteria)}
+      </Popover>
+    )
+  }
   return (
     <Tooltip side="bottom" content={badgeTitle(criteria)}>
-      <span
-        role={hasCriteria ? 'button' : undefined}
-        tabIndex={hasCriteria ? 0 : undefined}
-        aria-label={ariaLabel}
-        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full align-middle font-medium text-[#00b14f] outline-none ${hasCriteria ? 'cursor-help focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2' : ''} ${appearance === 'label' ? 'text-xs' : ''} ${className}`}
-      >
-        <CircleCheckIcon aria-hidden fill="currentColor" stroke="#fff" className="text-[15px]" />
+      <span aria-label={ariaLabel} className={badgeClass}>
+        {icon}
         {label}
       </span>
     </Tooltip>
