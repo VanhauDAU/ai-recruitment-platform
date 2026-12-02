@@ -1,45 +1,62 @@
-import { HistoryIcon, LayoutDashboardIcon, LayoutTemplateIcon, MegaphoneIcon, SettingsIcon, BellIcon, FileTextIcon, UsersIcon } from 'lucide-react'
+import {
+  BellIcon,
+  Building2Icon,
+  CalendarClockIcon,
+  FileTextIcon,
+  HistoryIcon,
+  InboxIcon,
+  LayoutDashboardIcon,
+  MegaphoneIcon,
+  SearchIcon,
+  SettingsIcon,
+  UserStarIcon,
+  UserXIcon,
+} from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 
 const link = (path, label, icon) => ({ key: employerAppPath(path), to: employerAppPath(path), label, icon })
 
-export const CV_MANAGEMENT_MENU_KEY = 'cv-management'
-
 /**
- * Mục của sidebar NTD: chỉ trang đang hoạt động, theo thứ tự công việc. Công cụ CV gom một
- * nhóm; `unreadApplications` đánh số ở mục hồ sơ và chấm đỏ ở nhóm khi nhóm đang đóng.
+ * Mục của sidebar NTD, phẳng (không gập) và chia theo việc: xử lý tuyển dụng hằng ngày, tìm nguồn
+ * ứng viên, rồi công ty & tài khoản. `unreadApplications` đánh số ở mục "CV ứng tuyển".
  */
 export function employerNavItems({ unreadApplications = 0 } = {}) {
-  const applications = {
-    ...link('/ho-so-ung-tuyen', m.employer_workspace_title_applications()),
-    count: unreadApplications,
-    countLabel: m.employer_workspace_nav_unread_cv_count({ count: unreadApplications }),
-  }
   return [
     link('/tong-quan', m.employer_workspace_title_dashboard(), <LayoutDashboardIcon />),
-    { type: 'divider', key: 'divider-work' },
-    link('/chien-dich', m.employer_workspace_title_campaigns(), <MegaphoneIcon />),
-    link('/tin-tuyen-dung', m.employer_workspace_title_jobs(), <FileTextIcon />),
-    link('/trang-cong-ty', m.employer_workspace_title_company_page(), <LayoutTemplateIcon />),
     {
-      key: CV_MANAGEMENT_MENU_KEY,
-      label: m.employer_workspace_nav_cv_management(),
-      icon: <UsersIcon />,
-      dot: unreadApplications > 0,
-      dotLabel: m.employer_workspace_nav_has_unread_cv(),
-      children: [
-        applications,
-        link('/lich-phong-van', m.interview_page_title()),
-        link('/tim-ung-vien', m.employer_workspace_title_candidate_search()),
-        link('/kho-ung-vien', m.employer_workspace_title_talent_pool()),
-        link('/ung-vien-bi-chan', m.employer_workspace_title_candidate_blocks()),
+      key: 'recruiting',
+      label: m.employer_workspace_nav_group_recruiting(),
+      items: [
+        link('/chien-dich', m.employer_workspace_title_campaigns(), <MegaphoneIcon />),
+        link('/tin-tuyen-dung', m.employer_workspace_title_jobs(), <FileTextIcon />),
+        {
+          ...link('/ho-so-ung-tuyen', m.employer_workspace_title_applications(), <InboxIcon />),
+          count: unreadApplications,
+          countLabel: m.employer_workspace_nav_unread_cv_count({ count: unreadApplications }),
+        },
+        link('/lich-phong-van', m.interview_page_title(), <CalendarClockIcon />),
       ],
     },
-    { type: 'divider', key: 'divider-account' },
-    link('/thong-bao', m.employer_workspace_title_notifications(), <BellIcon />),
-    link('/lich-su-hoat-dong', m.employer_workspace_title_activities(), <HistoryIcon />),
-    link('/cai-dat/thong-tin-tai-khoan', m.employer_workspace_nav_account_settings(), <SettingsIcon />),
+    {
+      key: 'sourcing',
+      label: m.employer_workspace_nav_group_sourcing(),
+      items: [
+        link('/tim-ung-vien', m.employer_workspace_title_candidate_search(), <SearchIcon />),
+        link('/kho-ung-vien', m.employer_workspace_title_talent_pool(), <UserStarIcon />),
+        link('/ung-vien-bi-chan', m.employer_workspace_title_candidate_blocks(), <UserXIcon />),
+      ],
+    },
+    {
+      key: 'company-account',
+      label: m.employer_workspace_nav_group_company_account(),
+      items: [
+        link('/trang-cong-ty', m.employer_workspace_title_company_page(), <Building2Icon />),
+        link('/thong-bao', m.employer_workspace_title_notifications(), <BellIcon />),
+        link('/lich-su-hoat-dong', m.employer_workspace_title_activities(), <HistoryIcon />),
+        link('/cai-dat/thong-tin-tai-khoan', m.employer_workspace_nav_account_settings(), <SettingsIcon />),
+      ],
+    },
   ]
 }
 
