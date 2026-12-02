@@ -1,5 +1,5 @@
 export const candidateNotificationKeys = {
   all: ['candidate-notifications'],
-  list: (page) => ['candidate-notifications', 'list', page],
-  unread: () => ['candidate-notifications', 'unread'],
+  list: (page, scope = 'all') => ['candidate-notifications', 'list', scope, page],
+  unread: (scope = 'all') => ['candidate-notifications', 'unread', scope],
 }

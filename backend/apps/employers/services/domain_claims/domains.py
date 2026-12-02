@@ -1,5 +1,6 @@
 """Company domain rules: normalisation, the public-email exclusion and the DNS TXT challenge."""
 
+import functools
 import hashlib
 import secrets
 
@@ -19,17 +20,31 @@ class DomainClaimError(ValueError):
         super().__init__(detail)
 
 
+@functools.cache
+def _tld_extractor():
+    """One extractor per process: building it parses the bundled PSL (~20 ms each time)."""
+
+    import tldextract
+
+    return tldextract.TLDExtract(suffix_list_urls=())
+
+
+@functools.lru_cache(maxsize=4096)
 def _offline_tld_extract(domain):
-    """Resolve a registrable suffix without downloading the PSL at runtime."""
+    """Resolve a registrable suffix without downloading the PSL at runtime.
+
+    Cached per domain: the trust badge checks the same employer domains on every public
+    job list, so recomputing it per request dominated the response time.
+    """
 
     try:
-        import tldextract
+        extractor = _tld_extractor()
     except ImportError as error:
         raise DomainClaimError(
             'domain_validation_unavailable',
             gettext('Dịch vụ kiểm tra hậu tố tên miền chưa sẵn sàng.'),
         ) from error
-    result = tldextract.TLDExtract(suffix_list_urls=())(domain)
+    result = extractor(domain)
     return bool(result.domain and result.suffix)
 
 

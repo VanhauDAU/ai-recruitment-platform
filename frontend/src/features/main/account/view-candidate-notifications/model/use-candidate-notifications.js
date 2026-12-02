@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { applicationKeys } from '@/entities/application/application'
 import {
+  CONNECT_NOTIFICATION_EVENTS,
   candidateNotificationKeys,
   getCandidateNotifications,
   getCandidateNotificationUnreadCount,
@@ -17,19 +18,20 @@ const FALLBACK_POLL_MS = 60_000
 /**
  * Badge cập nhật qua WebSocket, polling chỉ là dự phòng; danh sách chỉ tải
  * khi mở panel. Socket chỉ báo "có thay đổi": nội dung luôn lấy lại qua REST.
+ * `scope: 'connect'` (trang ProCV Connect): chỉ thông báo của chat, kể cả toast.
  */
-export default function useCandidateNotifications({ open }) {
+export default function useCandidateNotifications({ open, scope }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const live = useRealtimeOpen()
   const unreadQuery = useQuery({
-    queryKey: candidateNotificationKeys.unread(),
-    queryFn: getCandidateNotificationUnreadCount,
+    queryKey: candidateNotificationKeys.unread(scope),
+    queryFn: () => getCandidateNotificationUnreadCount(scope),
     refetchInterval: live ? false : FALLBACK_POLL_MS,
   })
   const listQuery = useQuery({
-    queryKey: candidateNotificationKeys.list(1),
-    queryFn: () => getCandidateNotifications(1),
+    queryKey: candidateNotificationKeys.list(1, scope),
+    queryFn: () => getCandidateNotifications(1, scope),
     enabled: open,
   })
   const refresh = () => queryClient.invalidateQueries({ queryKey: candidateNotificationKeys.all })
@@ -45,11 +47,12 @@ export default function useCandidateNotifications({ open }) {
     // Quyết định của nhà tuyển dụng đổi luôn trạng thái ở "Việc làm đã ứng tuyển".
     queryClient.invalidateQueries({ queryKey: applicationKeys.candidateList })
     const notice = event.notification || {}
+    if (scope === 'connect' && !CONNECT_NOTIFICATION_EVENTS.has(notice.event_type)) return
     announceNotice({ id: notice.public_id, title: notice.title, path: notice.action_path, onOpen: navigate })
   })
 
   const readMutation = useMutation({ mutationFn: (publicId) => markCandidateNotificationRead(publicId), onSuccess: refresh })
-  const readAllMutation = useMutation({ mutationFn: () => markAllCandidateNotificationsRead(), onSuccess: refresh })
+  const readAllMutation = useMutation({ mutationFn: () => markAllCandidateNotificationsRead(scope), onSuccess: refresh })
 
   return {
     unreadCount: unreadQuery.data?.count || 0,

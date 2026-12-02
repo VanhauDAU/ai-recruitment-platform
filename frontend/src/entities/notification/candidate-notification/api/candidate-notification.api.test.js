@@ -23,8 +23,18 @@ describe('candidate notification API', () => {
     await markAllCandidateNotificationsRead()
 
     expect(get).toHaveBeenNthCalledWith(1, '/candidate/notifications/', { params: { page: 2 } })
-    expect(get).toHaveBeenNthCalledWith(2, '/candidate/notifications/unread-count/')
+    expect(get).toHaveBeenNthCalledWith(2, '/candidate/notifications/unread-count/', { params: {} })
     expect(post).toHaveBeenNthCalledWith(1, '/candidate/notifications/cno_1/read/')
-    expect(post).toHaveBeenNthCalledWith(2, '/candidate/notifications/read-all/')
+    expect(post).toHaveBeenNthCalledWith(2, '/candidate/notifications/read-all/', null, { params: {} })
+  })
+
+  it('narrows to ProCV Connect notices with scope', async () => {
+    await getCandidateNotifications(1, 'connect')
+    await getCandidateNotificationUnreadCount('connect')
+    await markAllCandidateNotificationsRead('connect')
+
+    expect(get).toHaveBeenNthCalledWith(1, '/candidate/notifications/', { params: { page: 1, scope: 'connect' } })
+    expect(get).toHaveBeenNthCalledWith(2, '/candidate/notifications/unread-count/', { params: { scope: 'connect' } })
+    expect(post).toHaveBeenCalledWith('/candidate/notifications/read-all/', null, { params: { scope: 'connect' } })
   })
 })

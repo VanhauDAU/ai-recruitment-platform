@@ -37,7 +37,7 @@
   "common_maintenance_contact": "Cần hỗ trợ gấp: {contact}",
   "common_maintenance_retry": "Tải lại trang",
   "privacy_requests_title": "Quyền đối với dữ liệu cá nhân",
-  "privacy_requests_subtitle": "Theo Nghị định 13/2023, bạn có thể nhận bản sao dữ liệu hoặc yêu cầu xóa tài khoản. Yêu cầu được xử lý trong vòng 72 giờ.",
+  "privacy_requests_subtitle": "Theo Luật Bảo vệ dữ liệu cá nhân 2025, bạn có thể nhận bản sao dữ liệu hoặc yêu cầu xóa tài khoản. ProCV xử lý yêu cầu trong vòng 72 giờ.",
   "privacy_export_title": "Xuất dữ liệu của tôi",
   "privacy_export_desc": "Nhận file JSON gồm thông tin tài khoản, hồ sơ và hoạt động của bạn. File tải được trong 7 ngày sau khi yêu cầu được duyệt.",
   "privacy_export_action": "Yêu cầu xuất dữ liệu",

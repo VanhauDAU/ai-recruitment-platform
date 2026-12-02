@@ -197,7 +197,7 @@ test('admin privacy data requests: tiles, filters, detail drawer, and decision w
 
   await expect(page.getByTestId('admin-privacy-row-dsr_cand_1')).toBeVisible()
   await expect(page.getByText('Nguyễn Minh An')).toBeVisible()
-  await expect(page.getByText('Có 1 yêu cầu đã quá hạn xử lý 72 giờ (Nghị định 13/2023)')).toBeVisible()
+  await expect(page.getByText('Có 1 yêu cầu đã quá hạn xử lý nội bộ 72 giờ')).toBeVisible()
 
   // Kiểm tra không tràn ngang trên mọi viewport (desktop / tablet / mobile)
   const overflow = await page.evaluate(

@@ -37,7 +37,7 @@
   "common_maintenance_contact": "Need urgent help: {contact}",
   "common_maintenance_retry": "Reload page",
   "privacy_requests_title": "Your personal data rights",
-  "privacy_requests_subtitle": "Under Decree 13/2023 you can get a copy of your data or ask us to delete your account. Requests are handled within 72 hours.",
+  "privacy_requests_subtitle": "Under the 2025 Personal Data Protection Law you can get a copy of your data or ask us to delete your account. ProCV handles requests within 72 hours.",
   "privacy_export_title": "Export my data",
   "privacy_export_desc": "Get a JSON file with your account details, profile and activity. You can download it for 7 days after the request is approved.",
   "privacy_export_action": "Request data export",

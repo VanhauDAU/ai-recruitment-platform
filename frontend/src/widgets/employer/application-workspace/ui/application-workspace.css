@@ -12,16 +12,14 @@
   background: var(--ds-subtle);
 }
 .aw-cv-stage { display: flex; justify-content: center; width: max-content; min-width: 100%; }
-.aw-cv-stage--file { height: 100%; }
-.aw-cv-page,
-.aw-cv-file {
+.aw-cv-page {
   border-radius: 2px;
   background: #fff;
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.08), 0 8px 24px rgb(15 23 42 / 0.06);
 }
 .aw-cv-page { height: fit-content; overflow: hidden; }
 .aw-cv-page--loading { width: 100%; max-width: 48rem; margin: 0 auto; padding: 32px; }
-.aw-cv-file { height: 100%; min-height: 24rem; }
+.aw-cv-file { height: 100%; min-height: 24rem; border-radius: 6px; }
 
 /* Kanban: cột cuộn ngang, cột nhận thả viền màu thương hiệu, cột không nhận thả mờ đi. */
 .aw-kanban {

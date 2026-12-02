@@ -54,5 +54,11 @@
   "ui_section_navigation": "Mục",
   "ui_rating": "{value} trên {max} sao",
   "ui_color_hex": "Mã màu",
-  "ui_close_dialog": "Đóng hộp thoại"
+  "ui_close_dialog": "Đóng hộp thoại",
+  "ui_zoom": "Thu phóng",
+  "ui_zoom_in": "Phóng to",
+  "ui_zoom_out": "Thu nhỏ",
+  "ui_zoom_fit": "Vừa khung",
+  "ui_cv_file_failed": "Không thể hiển thị tệp CV",
+  "ui_cv_uploaded": "CV tải lên"
 }

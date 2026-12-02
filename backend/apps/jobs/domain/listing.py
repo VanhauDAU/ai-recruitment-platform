@@ -9,6 +9,24 @@ MAX_LISTING_DAYS = 90
 CLOSING_SOON_DEFAULT_DAYS = 7
 CLOSING_SOON_MAX_DAYS = 30
 
+# Nhóm cache của danh sách tin công khai: tăng phiên bản là mọi trang cache hết hiệu lực.
+PUBLIC_JOB_LIST_CACHE = 'public-job-list'
+
+# Box "Việc làm nổi bật": frontend tạo seed ngẫu nhiên mỗi lần tải trang. Gom seed vào
+# 16 nhóm cố định để kết quả cache được mà trang chủ vẫn luân phiên giữa các lượt vào;
+# cùng một seed luôn ra cùng nhóm nên phân trang của một khách vẫn ổn định.
+BEST_JOBS_ROTATION_BUCKETS = 16
+
+
+def best_jobs_rotation_bucket(seed):
+    """Seed thô -> tên nhóm ``r0``…``r15`` (tên nhóm đưa vào lại thì giữ nguyên)."""
+    import hashlib
+
+    if seed.startswith('r') and seed[1:].isdigit() and int(seed[1:]) < BEST_JOBS_ROTATION_BUCKETS:
+        return seed
+    bucket = int(hashlib.md5(seed.encode()).hexdigest(), 16) % BEST_JOBS_ROTATION_BUCKETS  # noqa: S324
+    return f'r{bucket}'
+
 
 def job_presentation(job, *, closing_soon_within, today):
     """Nhãn trên thẻ tin, chỉ do hệ thống tính từ dữ liệu thật.

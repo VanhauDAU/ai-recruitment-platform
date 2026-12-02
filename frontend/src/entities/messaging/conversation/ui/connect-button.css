@@ -2,7 +2,7 @@
  * Nút thương hiệu "ProCV Connect" trên thanh trên của cả cổng ứng viên lẫn NTD: nền gradient,
  * vệt sáng chạy quanh viền; dưới 640px chỉ còn icon tròn. Màu đặt bằng biến: mặc định là
  * gradient xanh dương → xanh ngọc của thanh trên tối NTD; `data-tone="brand"` theo màu
- * thương hiệu hệ thống (header ứng viên).
+ * thương hiệu hệ thống (header ứng viên); trên mobile bản brand chỉ còn icon trơn.
  */
 .procv-connect {
   --pc-bg: linear-gradient(90deg, #1d5fd8 0%, #1690cc 55%, #16bfb6 100%);
@@ -77,4 +77,10 @@
 @media (max-width: 639.98px) {
   .procv-connect { width: 32px; justify-content: center; padding: 0; }
   .procv-connect__label { display: none; }
+  /* Header ứng viên: icon trơn như chuông thông báo bên cạnh, bỏ nền, viền sáng và vệt xoay. */
+  .procv-connect[data-tone='brand'] { width: 40px; height: 40px; border: 0; background: transparent; box-shadow: none; color: #334155; }
+  .procv-connect[data-tone='brand']:hover { filter: none; background: #f1f5f9; box-shadow: none; color: var(--brand-primary); }
+  .procv-connect[data-tone='brand']::before { content: none; }
+  .procv-connect[data-tone='brand'] .procv-connect__icon { width: 22px; height: 22px; color: currentColor; fill: none; filter: none; stroke-width: 1.8; }
+  .procv-connect[data-tone='brand'] .procv-connect__count { top: 2px; right: 0; }
 }

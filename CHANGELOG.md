@@ -6,8 +6,70 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-03
+
+#### Changed — Danh sách tin công khai có cache, không tải cột văn bản dài, gunicorn 16 slot
+
+- `GET /api/public/jobs/` cache 60 giây theo bộ tham số lọc (dùng chung cho mọi người xem). Khóa có số phiên bản: mọi lần ghi tin, công ty, NTD, hồ sơ xác thực, chiến dịch, tài khoản hay cấu hình đều tăng phiên bản (`bump_public_cache_version`), nên tin bị ẩn hoặc NTD bị khóa biến mất ngay; trình duyệt không được giữ bản sao.
+- Thẻ danh sách không còn đọc mô tả, yêu cầu, quyền lợi và bản chụp duyệt (`defer`); số truy vấn không đổi.
+- gunicorn của backend 4 worker × 2 thread → 4 worker × 4 thread.
+- Local, DB 1.194 tin: trang danh sách chưa cache khoảng 30–90 ms, đã cache khoảng 1 ms, không truy vấn.
+- Cùng cơ chế cache có phiên bản cho chi tiết tin (API và trang SEO `/viec-lam/<slug>`), tin nổi bật, gợi ý từ khóa, việc làm gần tôi (danh sách và bản đồ; toạ độ vốn đã làm tròn 3 chữ số).
+- Tin nổi bật: seed luân phiên ngẫu nhiên của mỗi lần tải trang được gom vào 16 nhóm `r0`…`r15` (`best_jobs_rotation_bucket`) để cache được; cùng seed vẫn cùng nhóm nên phân trang ổn định, trang chủ vẫn luân phiên giữa các lượt vào.
+- Local: các API của luồng khách khi đã cache 1–3 ms (chưa cache 14–58 ms).
+- nginx micro-cache 5 giây (`snippets/public-microcache.conf`, vùng `procv_public`) cho GET `/api/public/jobs/`, `/api/public/companies/` và trang HTML SEO của khách: request lặp lại do nginx trả thẳng. Khóa gồm ngôn ngữ (Accept-Language) và Origin; có `Authorization` thì bỏ qua cache; response có Set-Cookie không cache. Khách chưa đăng nhập có thể thấy dữ liệu cũ tối đa khoảng 5 giây. Header `X-Cache-Status` để kiểm tra.
+- gunicorn 6 worker × 2 thread (giảm tranh chấp GIL khi tải cao), `mem_limit` backend 1.792 MB.
+#### Fixed — CV tải lên bị cắt mép trên iPhone, giờ vừa khung và thu phóng được
+
+- Safari trên iPhone bỏ qua `view=FitH` của trình xem PDF trong `iframe`, vẽ trang ở cỡ gốc rồi cắt mép phải.
+  CV tải lên (PDF, hoặc DOCX máy chủ đã đổi sang PDF) giờ vẽ bằng pdf.js (`UploadedCvPages`, gói `pdfjs-dist` bản
+  legacy, chỉ nạp khi mở CV): mặc định vừa bề rộng khung, phóng to tới 300% bằng nút, chụm hai ngón hoặc
+  Ctrl/⌘ + cuộn, nút "Vừa khung" để quay về; trang được vẽ lại cho nét khi ngừng thu phóng.
+- Áp dụng ở hộp thoại "Hồ sơ NTD nhìn thấy", trang xem/chia sẻ CV và khung xem CV ứng tuyển của nhà tuyển dụng
+  (cụm thu phóng cũ chỉ còn cho CV dựng sẵn). Gỡ `UploadedCvPreview` (iframe) không còn nơi dùng.
+
+#### Fixed — Popup đăng nhập và header ứng viên trên điện thoại
+
+- `Alert` dùng chung: nút đóng tách khỏi cụm hành động, luôn ở góc phải dòng đầu; dưới 640px chỉ nút hành động có chữ
+  mới xuống dòng (trước đây nút ✕ rơi xuống một dòng riêng, khung lỗi cao gấp đôi).
+- Popup đăng nhập ứng viên hiện mascot như trang `/dang-nhap`, tựa lên mép trên bottom sheet (mobile) hoặc hộp thoại.
+- Header ứng viên trên điện thoại gọn lại: logo biểu tượng (`brand_logo_mark_url`) thay logo đầy đủ, nút Danh mục thấp
+  và nhỏ hơn, nút ProCV Connect chỉ còn icon nét trơn như chuông thông báo (bỏ nền gradient, quầng sáng, vệt xoay).
+#### Added — ProCV Connect trên điện thoại: thanh tab dưới, thông báo riêng của chat
+
+- Trang chat ứng viên (`/procv-connect`) dưới 768px có thanh tab nổi: Tin nhắn (badge hội thoại chưa đọc), Việc đã
+  ứng tuyển (kèm nút Nhắn tin), Thông báo, Tài khoản (thẻ hồ sơ, mục quản lý, đăng xuất; chấm đỏ khi email chưa xác
+  thực). Thanh ẩn khi đang mở một cuộc trò chuyện; tab nằm ở `?tab=` để nút Back quay về đúng chỗ.
+- Tab Thông báo chỉ có thông báo sinh ra từ chat (lịch phỏng vấn mới, thay đổi, nhắc lịch), có nhãn "Chỉ thông báo từ
+  tin nhắn"; API `/api/candidate/notifications/` nhận `?scope=connect` cho danh sách, số chưa đọc và đánh dấu tất cả
+  đã đọc. Trên trang chat chỉ bật toast cho thông báo thuộc chat.
+
+#### Fixed — Khung chat bị bàn phím che tin mới nhất
+
+- Chạm vào ô soạn tin là khung về tin mới nhất; khung hẹp lại (bàn phím mở, ô soạn giãn) mà đang ở đáy thì giữ ở đáy.
+  Chỉ thôi bám đáy khi người dùng cuộn lên, nên sự kiện scroll đến sau lúc khung hẹp lại không còn làm tin mới bị che.
+
+#### Fixed — API danh sách tin công khai chậm khoảng 10 lần vì dựng lại bộ tách tên miền mỗi lần
+
+- `employers/services/domain_claims/domains.py`: `_offline_tld_extract` tạo mới `tldextract.TLDExtract` (đọc lại cả danh sách hậu tố công khai, khoảng 20 ms) mỗi lần gọi; huy hiệu xác thực NTD gọi nó cho từng NTD trên mọi trang danh sách. Nay dựng bộ tách một lần mỗi tiến trình và ghi nhớ kết quả theo tên miền.
+- Đo local trên DB 1.194 tin (lần gọi thứ hai): danh sách tin 393 → 31 ms, tin nổi bật 204 → 29 ms, tìm kiếm 197 → 24 ms, việc làm gần tôi 323 → 40 ms.
+
+#### Changed — Dẫn chiếu Luật Bảo vệ dữ liệu cá nhân 2025 thay Nghị định 13/2023
+
+- Chữ giao diện (trang quyền riêng tư của người dùng, hàng chờ yêu cầu dữ liệu, cảnh báo sự cố, nhật ký truy cập dữ liệu cá nhân) và chú thích mã dẫn chiếu Luật 91/2025/QH15 (hiệu lực 01/01/2026) và Nghị định 356/2025/NĐ-CP thay cho Nghị định 13/2023 đã hết hiệu lực.
+- Hạn 72 giờ xử lý yêu cầu xóa/xuất dữ liệu ghi rõ là hạn nội bộ của ProCV (chặt hơn thời hạn 20–30 ngày của luật mới), không còn gán cho văn bản pháp luật.
+- Chưa sửa: các bài trung tâm trợ giúp seed sẵn (`knowledgebase/seed_data`) còn nhắc Nghị định 13/2023.
+
 ### 2026-12-02
 
+#### Fixed — CI trên `main` xanh lại sau #557
+
+- E2E nhóm CV ứng tuyển: mốc kinh nghiệm đang làm của hồ sơ trích xuất (extract-v6) giờ hiện nhãn "Hiện tại" thay
+  cho chữ "nay"; test kiểm tra theo giao diện mới.
+- E2E `announcement-admin` (mobile) và báo cáo tin của ứng viên: click tab antd và chọn option lúc ngăn/dropdown còn
+  chạy hiệu ứng có thể bị rơi trên runner CI; dùng helper `selectTab`/`chooseSelectOption` có sẵn.
+- `secrets-scan`: hai phát hiện `generic-api-key` ở commit f40e5266 là dương tính giả (vector tham chiếu RFC 6238 trong
+  test TOTP, khóa giả trong test giao diện); ghi vào `.gitleaksignore`.
 #### Added — Kết quả tập test của mô hình đối sánh (chạy một lần)
 
 - Chạy `evaluate.py --split test --final` một lần trên tập test vàng (200 cặp, 20 tin), cùng bộ
