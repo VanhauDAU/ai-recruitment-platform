@@ -42,7 +42,7 @@ function UnblockButton({ portal, conversationId }) {
  * left alone), emoji panel loads on first open, one "+" menu holds the portal
  * attach items and "send a file". A locked conversation shows one line instead.
  */
-export default function Composer({ portal, conversation, attachItems = [] }) {
+export default function Composer({ portal, conversation, attachItems = [], onFocus }) {
   const conversationId = conversation.public_id
   const { send } = useSendMessage(portal, conversationId)
   const { settings } = useSiteSettings()
@@ -148,6 +148,7 @@ export default function Composer({ portal, conversation, attachItems = [] }) {
           value={text}
           maxLength={MAX_TEXT_LENGTH + 200}
           onChange={handleChange}
+          onFocus={onFocus}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
               event.preventDefault()

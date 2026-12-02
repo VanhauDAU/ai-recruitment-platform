@@ -24,6 +24,7 @@ from common.metrics import record_metric
 from common.outbox import MAX_DELIVERY_ATTEMPTS, is_sending_fresh, stale_sending_before
 
 from ..models import CandidateNotification
+from ..selectors.notifications import candidate_inbox_queryset
 from .notification_emails import APPLIED_JOBS_PATH, render_notification_email
 from .notification_events import EVENTS, render_text, switch_enabled
 
@@ -324,10 +325,12 @@ def mark_candidate_notification_read(user, public_id):
     return CandidateNotification.objects.get(pk=notification.pk)
 
 
-def mark_all_candidate_notifications_read(user):
-    updated = CandidateNotification.objects.filter(
-        recipient=user, delivered_at__isnull=False, show_in_inbox=True, read_at__isnull=True
-    ).update(read_at=timezone.now())
+def mark_all_candidate_notifications_read(user, scope=None):
+    updated = (
+        candidate_inbox_queryset(user, scope)
+        .filter(read_at__isnull=True)
+        .update(read_at=timezone.now())
+    )
     if updated:
         push_to_user(user.pk, _READ_EVENT)
     return updated
