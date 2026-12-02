@@ -24,7 +24,6 @@ from apps.employers.models import Company
 from apps.employers.tests.factories import make_employer_ready
 from apps.jobs.models import Job
 from apps.jobs.tests.factories import open_visibility_window
-from apps.messaging.models import Conversation, InterviewAppointment
 
 from ..models import Application
 
@@ -218,33 +217,6 @@ class RecruiterWorkspaceApiTests(APITestCase):
             format='json',
         )
         self.assertEqual(refused.data, {'changed': 0, 'skipped': 1})
-
-    def test_interviews_list_is_private_to_the_job_poster(self):
-        conversation = Conversation.objects.create(
-            job=self.job,
-            company=self.job.company,
-            candidate=self.candidate,
-            origin=Conversation.Origin.APPLICATION,
-        )
-        InterviewAppointment.objects.create(
-            conversation=conversation,
-            application=self.application,
-            proposed_by=self.employer,
-            starts_at=timezone.now() + timedelta(days=2),
-            mode=InterviewAppointment.Mode.ONLINE,
-            meeting_url='https://meet.example.com/abc',
-        )
-
-        response = self.client.get(self.url('recruiter-application-interviews'))
-        self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]['conversation'], conversation.public_id)
-        self.assertEqual(response.data[0]['status'], InterviewAppointment.Status.PROPOSED)
-
-        self.login(self.outsider)
-        self.assertEqual(
-            self.client.get(self.url('recruiter-application-interviews')).status_code, 404
-        )
 
     def test_assessment_patch_ignores_status(self):
         response = self.client.patch(

@@ -18,6 +18,7 @@ export const CANDIDATE_MENU = [
     items: [
       { key: 'saved-jobs', label: 'Việc làm đã lưu', path: '/viec-lam-da-luu' },
       { key: 'applied-jobs', label: 'Việc làm đã ứng tuyển', path: accountPath('viec-lam-da-ung-tuyen') },
+      { key: 'interviews', label: m.interview_candidate_title(), path: accountPath('lich-phong-van') },
       { key: 'matching-jobs', label: 'Việc làm phù hợp với bạn', path: accountPath('viec-lam-phu-hop') },
       { key: 'followed-companies', label: 'Công ty đang theo dõi', path: accountPath('cong-ty-dang-theo-doi') },
       { key: 'talent-pools', label: 'Nhà tuyển dụng lưu hồ sơ', path: accountPath('kho-ung-vien-tiem-nang') },

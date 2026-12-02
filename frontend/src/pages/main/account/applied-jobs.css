@@ -489,3 +489,34 @@ a.applied-job__title:hover {
     animation: none;
   }
 }
+
+.applied-job__summary {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Trong cột tóm tắt, dòng trạng thái không co giãn theo chiều dọc. */
+.applied-job__summary .applied-job__headline {
+  flex: none;
+}
+
+.applied-job__interview {
+  align-items: center;
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--brand-primary) 8%, #fff);
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--brand-primary) 80%, #000);
+  display: inline-flex;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  gap: 6px;
+  padding: 4px 12px;
+}
+
+.applied-job__interview:hover {
+  background: color-mix(in srgb, var(--brand-primary) 14%, #fff);
+}

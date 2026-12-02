@@ -21,6 +21,8 @@ from apps.jobs.selectors import publicly_available_job_filter
 from apps.locations.models import Location
 from common.storage.media import media_url_from_value
 
+from .interviews import next_interview_of
+
 
 class RecruiterApplicationSnapshotSerializer(serializers.ModelSerializer):
     application_public_id = serializers.CharField(source='public_id', read_only=True)
@@ -231,6 +233,7 @@ class CandidateApplicationSerializer(serializers.ModelSerializer):
     candidate_status = serializers.SerializerMethodField()
     timeline = serializers.SerializerMethodField()
     actions = serializers.SerializerMethodField()
+    next_interview = serializers.SerializerMethodField()
 
     CANDIDATE_STATUS = {
         Application.Status.SUBMITTED: gettext_lazy('Đã nộp hồ sơ'),
@@ -241,6 +244,9 @@ class CandidateApplicationSerializer(serializers.ModelSerializer):
         Application.Status.REJECTED: gettext_lazy('Chưa phù hợp'),
         Application.Status.WITHDRAWN: gettext_lazy('Bạn đã rút hồ sơ'),
     }
+
+    def get_next_interview(self, obj) -> dict | None:
+        return next_interview_of(obj)
 
     def get_recruiter_deleted(self, obj) -> bool:
         return obj.recruiter_deleted_at is not None
@@ -341,6 +347,7 @@ class CandidateApplicationSerializer(serializers.ModelSerializer):
             'cover_letter',
             'status',
             'candidate_status',
+            'next_interview',
             'timeline',
             'is_current',
             'withdrawn_at',

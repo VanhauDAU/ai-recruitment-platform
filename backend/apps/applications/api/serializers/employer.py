@@ -6,6 +6,7 @@ from apps.matching.selectors import match_status
 
 from ...models import Application, CandidateBlock
 from ...services import available_status_decisions
+from .interviews import next_interview_of
 
 
 class ApplicationSerializer(serializers.ModelSerializer):
@@ -40,6 +41,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
     ai_match_score = serializers.IntegerField(read_only=True, default=None, allow_null=True)
     ai_match_level = serializers.CharField(read_only=True, default=None, allow_null=True)
     ai_match_status = serializers.SerializerMethodField()
+    next_interview = serializers.SerializerMethodField()
 
     class Meta:
         model = Application
@@ -76,6 +78,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
             'ai_match_score',
             'ai_match_level',
             'ai_match_status',
+            'next_interview',
             'viewed_at',
             'shortlisted_at',
             'interviewed_at',
@@ -92,6 +95,9 @@ class ApplicationSerializer(serializers.ModelSerializer):
             score=getattr(obj, 'ai_match_score', None),
             state=getattr(obj, 'ai_match_state', None),
         )
+
+    def get_next_interview(self, obj) -> dict | None:
+        return next_interview_of(obj)
 
     def get_candidate_account_restricted(self, obj) -> bool:
         return not is_account_accessible(obj.candidate)
@@ -169,23 +175,6 @@ class ApplicationStatusCountsSerializer(serializers.Serializer):
     total = serializers.IntegerField()
     unanswered = serializers.IntegerField()
     by_status = serializers.DictField(child=serializers.IntegerField())
-
-
-class ApplicationInterviewSerializer(serializers.Serializer):
-    """One interview appointment of an application, read-only."""
-
-    public_id = serializers.CharField()
-    conversation = serializers.CharField(source='conversation.public_id')
-    starts_at = serializers.DateTimeField()
-    duration_minutes = serializers.IntegerField()
-    mode = serializers.CharField()
-    location = serializers.CharField()
-    meeting_url = serializers.CharField()
-    note = serializers.CharField()
-    status = serializers.CharField()
-    candidate_note = serializers.CharField()
-    responded_at = serializers.DateTimeField(allow_null=True)
-    created_at = serializers.DateTimeField()
 
 
 class ApplicationBulkDeleteSerializer(serializers.Serializer):

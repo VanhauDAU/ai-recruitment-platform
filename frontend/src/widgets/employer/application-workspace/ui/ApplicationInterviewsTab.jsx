@@ -1,94 +1,104 @@
-import { CalendarOutlined } from '@ant-design/icons'
-import { useQuery } from '@tanstack/react-query'
-import { Alert, Button, Empty, Skeleton } from 'antd'
-import { Link } from 'react-router'
-import { applicationKeys, getRecruiterApplicationInterviews } from '@/entities/application/application'
-import { connectPath, useStartConversation } from '@/entities/messaging/conversation'
+import { CalendarOutlined, HistoryOutlined } from '@ant-design/icons'
+import { Skeleton } from 'antd'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router'
+import { connectPath } from '@/entities/messaging/conversation'
+import { InterviewStub, interviewRoundLabel, isLiveInterview } from '@/entities/messaging/interview'
 import { useSiteSettings } from '@/entities/system/site-settings'
-import { getIntlLocale, m } from '@/shared/config/i18n'
-
-
-const MODE_LABELS = {
-  onsite: m.employer_workspace_app_interview_mode_onsite(),
-  online: m.employer_workspace_app_interview_mode_online(),
-  phone: m.employer_workspace_app_interview_mode_phone(),
-}
-const STATUS_LABELS = {
-  proposed: m.employer_workspace_app_interview_status_proposed(),
-  accepted: m.employer_workspace_app_interview_status_accepted(),
-  declined: m.employer_workspace_app_interview_status_declined(),
-  reschedule_requested: m.employer_workspace_app_interview_status_reschedule_requested(),
-  cancelled: m.employer_workspace_app_interview_status_cancelled(),
-  superseded: m.employer_workspace_app_interview_status_superseded(),
-}
-const STATUS_TONES = { proposed: 'amber', accepted: 'emerald', reschedule_requested: 'orange', declined: 'red', cancelled: 'slate', superseded: 'slate' }
-const ACTIVE = ['proposed', 'accepted', 'reschedule_requested']
-
-function when(interview) {
-  const start = new Date(interview.starts_at)
-  const end = new Date(start.getTime() + interview.duration_minutes * 60_000)
-  const time = (date) => date.toLocaleTimeString(getIntlLocale(), { hour: '2-digit', minute: '2-digit' })
-  const day = start.toLocaleDateString(getIntlLocale(), { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })
-  return `${time(start)} – ${time(end)} · ${day}`
-}
-
-function InterviewItem({ interview, current }) {
-  const place = interview.mode === 'online' ? interview.meeting_url : interview.location
-  return (
-    <li className={`aw-interview${current ? ' is-current' : ''}`}>
-      <div className="aw-interview__head">
-        <strong>{when(interview)}</strong>
-        <span className={`ws-pill ws-pill--status ws-tone-${STATUS_TONES[interview.status] || 'slate'}`}>{STATUS_LABELS[interview.status] || interview.status}</span>
-      </div>
-      <p className="aw-interview__meta">{[MODE_LABELS[interview.mode], place].filter(Boolean).join(' · ')}</p>
-      {interview.note && <p className="aw-interview__note">{interview.note}</p>}
-      {interview.candidate_note && (
-        <p className="aw-interview__note"><span>{m.employer_workspace_app_interview_candidate_note()}</span> “{interview.candidate_note}”</p>
-      )}
-    </li>
-  )
-}
+import { InterviewActions } from '@/features/employer/interview/manage-interview'
+import { m } from '@/shared/config/i18n'
+import { employerAppPath } from '@/shared/config/portals'
+import { calendarLinkOf, canScheduleInterview, useApplicationInterviews } from '../model/interview-rounds'
 
 /**
- * Lịch phỏng vấn của hồ sơ. Hẹn hoặc đổi lịch mở hội thoại ProCV Connect của hồ sơ,
- * nơi có form hẹn và ứng viên trả lời ngay trên thẻ lịch.
+ * Các vòng phỏng vấn của hồ sơ, mới nhất trên cùng. Nhiều vòng có thể cùng sắp diễn ra
+ * (tô sáng, đủ thao tác); "Thêm vòng" luôn tạo vòng mới, "Đổi giờ" chỉ thay đúng vòng đó.
+ * Lịch đã bị thay gom vào "Lịch đã thay đổi".
  */
-export default function ApplicationInterviewsTab({ application }) {
+export default function ApplicationInterviewsTab({ application, candidateName, onSchedule }) {
   const connectEnabled = useSiteSettings().settings.connect_enabled === true
-  const start = useStartConversation('employer')
-  const query = useQuery({
-    queryKey: applicationKeys.interviews(application.public_id),
-    queryFn: () => getRecruiterApplicationInterviews(application.public_id),
-  })
-  const interviews = query.data || []
-  const active = interviews.find((item) => ACTIVE.includes(item.status))
-  const canSchedule = connectEnabled && !['withdrawn', 'rejected'].includes(application.status) && !application.candidate_blocked
+  // Đang ở trang lịch (drawer mở từ đó) thì không cần lối "Xem trên lịch".
+  const onCalendar = useLocation().pathname === employerAppPath('/lich-phong-van')
+  const [showReplaced, setShowReplaced] = useState(false)
+  const { query, rounds, replaced, next } = useApplicationInterviews(application.public_id)
+  const canSchedule = canScheduleInterview(application, connectEnabled) && Boolean(onSchedule)
+  const conversationId = rounds[0]?.conversation_public_id || replaced[0]?.conversation_public_id
+
+  const open = (mode, previous = null) => onSchedule(application, { mode, previous, roundNumber: rounds.length + 1 })
 
   return (
     <section className="aw-card space-y-4" aria-labelledby="application-interviews-title">
       <div className="aw-card__head">
         <h3 id="application-interviews-title">{m.employer_workspace_app_tab_interviews()}</h3>
         {canSchedule && (
-          <Button type="primary" icon={<CalendarOutlined />} loading={start.isPending} onClick={() => start.mutate({ application: application.public_id })}>
-            {active ? m.employer_workspace_app_interview_reschedule() : m.employer_workspace_app_schedule_interview()}
-          </Button>
+          <button type="button" className="aw-iv-cta" onClick={() => open('create')}>
+            <CalendarOutlined aria-hidden />
+            {rounds.length ? m.interview_add_round() : m.interview_schedule()}
+          </button>
         )}
       </div>
-      <p className="aw-card__hint">{m.employer_workspace_app_interview_hint()}</p>
+      <p className="aw-card__hint">{m.interview_tab_hint()}</p>
       {query.isLoading && <Skeleton active paragraph={{ rows: 3 }} />}
       {query.isError && (
-        <Alert type="error" showIcon title={m.employer_workspace_app_interview_load_error()} action={<Button size="small" onClick={() => query.refetch()}>{m.employer_workspace_retry()}</Button>} />
+        <p className="aw-iv-error" role="alert">
+          {m.interview_load_failed()}{' '}
+          <button type="button" className="aw-link" onClick={() => query.refetch()}>{m.interview_retry()}</button>
+        </p>
       )}
-      {!query.isLoading && !query.isError && interviews.length === 0 && (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={m.employer_workspace_app_interview_empty()} />
+      {query.isSuccess && rounds.length === 0 && (
+        <div className="aw-iv-empty">
+          <CalendarOutlined aria-hidden />
+          <p>{m.interview_empty()}</p>
+        </div>
       )}
-      {interviews.length > 0 && (
-        <ol className="aw-interviews">
-          {interviews.map((interview) => <InterviewItem key={interview.public_id} interview={interview} current={interview === active} />)}
+      {rounds.length > 0 && (
+        <ol className="aw-iv-rounds">
+          {[...rounds].reverse().map((interview, index) => {
+            const number = rounds.length - index
+            return (
+              <li key={interview.public_id}>
+                <InterviewStub
+                  interview={interview}
+                  title={interviewRoundLabel(interview, number)}
+                  current={isLiveInterview(interview)}
+                  actions={(
+                    <InterviewActions
+                      interview={interview}
+                      candidateName={candidateName}
+                      conversationId={interview.conversation_public_id || ''}
+                      onReschedule={(item) => open('reschedule', item)}
+                      onEdit={(item) => open('edit', item)}
+                    />
+                  )}
+                />
+              </li>
+            )
+          })}
         </ol>
       )}
-      {active && (
-        <Link className="aw-link" to={connectPath('employer', active.conversation)}>{m.employer_workspace_app_interview_open_chat()}</Link>
+      {replaced.length > 0 && (
+        <div className="aw-iv-replaced">
+          <button type="button" className="aw-link" aria-expanded={showReplaced} onClick={() => setShowReplaced((value) => !value)}>
+            <HistoryOutlined aria-hidden /> {m.interview_replaced({ count: replaced.length })}
+          </button>
+          {showReplaced && (
+            <ol className="aw-iv-rounds aw-iv-rounds--quiet">
+              {replaced.map((interview) => (
+                <li key={interview.public_id}><InterviewStub interview={interview} showNotes={false} /></li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
+      {(conversationId || (next && !onCalendar)) && (
+        <div className="aw-iv-links">
+          {conversationId && <Link className="aw-link" to={connectPath('employer', conversationId)}>{m.interview_open_chat()}</Link>}
+          {next && !onCalendar && (
+            <Link className="aw-link" to={employerAppPath(calendarLinkOf(next))}>
+              {m.interview_view_on_calendar()}
+            </Link>
+          )}
+        </div>
       )}
     </section>
   )

@@ -49,12 +49,16 @@ def send_unread_message_emails(now=None):
 def send_interview_reminders(now=None):
     """Nhắc hai bên trước 24 giờ và 1 giờ; lịch đặt sát giờ chỉ nhận lần nhắc 1 giờ."""
     now = now or timezone.now()
-    accepted = InterviewAppointment.objects.select_related(
-        'conversation__job__posted_by',
-        'conversation__company',
-        'conversation__candidate',
-        'application',
-    ).filter(status=InterviewAppointment.Status.ACCEPTED, starts_at__gt=now)
+    accepted = (
+        InterviewAppointment.objects.select_related(
+            'conversation__job__posted_by',
+            'conversation__company',
+            'conversation__candidate',
+            'application',
+        )
+        .prefetch_related('interviewers')
+        .filter(status=InterviewAppointment.Status.ACCEPTED, starts_at__gt=now)
+    )
     sent = 0
     for interview in accepted.filter(
         starts_at__lte=now + timedelta(hours=1), reminded_1h_at__isnull=True

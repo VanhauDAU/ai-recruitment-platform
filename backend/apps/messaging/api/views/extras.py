@@ -181,7 +181,7 @@ class MessageCvExportDownloadView(PortalView):
         return response
 
 
-class _InterviewView(PortalView):
+class InterviewWriteView(PortalView):
     throttle_classes = with_account_write_cap(WriteScopedRateThrottle)
     throttle_scope = 'chat_interview'
 
@@ -192,7 +192,7 @@ class _InterviewView(PortalView):
     request=InterviewCreateSerializer,
     responses={201: OpenApiTypes.OBJECT},
 )
-class InterviewCreateView(_InterviewView):
+class InterviewCreateView(InterviewWriteView):
     def post(self, request, public_id):
         serializer = InterviewCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -215,7 +215,7 @@ def _card(interview, role):
     request=InterviewRespondSerializer,
     responses={200: OpenApiTypes.OBJECT},
 )
-class InterviewRespondView(_InterviewView):
+class InterviewRespondView(InterviewWriteView):
     def post(self, request, public_id):
         serializer = InterviewRespondSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -234,7 +234,7 @@ class InterviewRespondView(_InterviewView):
     request=InterviewCancelSerializer,
     responses={200: OpenApiTypes.OBJECT},
 )
-class InterviewCancelView(_InterviewView):
+class InterviewCancelView(InterviewWriteView):
     def post(self, request, public_id):
         serializer = InterviewCancelSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

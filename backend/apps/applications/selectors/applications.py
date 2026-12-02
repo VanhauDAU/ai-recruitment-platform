@@ -21,6 +21,7 @@ from django.utils import timezone
 from apps.candidates.models import CandidateNotification
 from apps.employers.models import RecruiterProfile
 from apps.matching.selectors import application_match_annotations
+from apps.messaging.models import InterviewAppointment
 
 from ..models import (
     Application,
@@ -56,6 +57,7 @@ def candidate_applications_queryset(candidate):
             'preferred_locations',
             Prefetch('status_history', queryset=candidate_published_history_queryset()),
             'reminders',
+            live_interviews_prefetch(),
         )
         .order_by('-applied_at')
     )
@@ -147,6 +149,28 @@ def employer_application_status_counts(employer, job_public_id=None, **filters):
     }
 
 
+def live_interviews_prefetch(now=None):
+    """Lịch hẹn còn hiệu lực của hồ sơ (cũ nhất trước) cho nhãn "PV 03/12 10:30".
+
+    Buổi dài nhất 8 giờ nên lọc thô theo giờ bắt đầu; serializer bỏ buổi đã kết thúc.
+    """
+    now = now or timezone.now()
+    return Prefetch(
+        'interviews',
+        queryset=InterviewAppointment.objects.filter(
+            status__in=(
+                InterviewAppointment.Status.PROPOSED,
+                InterviewAppointment.Status.ACCEPTED,
+                InterviewAppointment.Status.RESCHEDULE_REQUESTED,
+            ),
+            starts_at__gte=now - timedelta(hours=8),
+        )
+        .only('id', 'public_id', 'application_id', 'starts_at', 'duration_minutes', 'status')
+        .order_by('starts_at'),
+        to_attr='live_interviews',
+    )
+
+
 def employer_applications_queryset(
     employer,
     job_public_id=None,
@@ -170,6 +194,7 @@ def employer_applications_queryset(
         )
         .prefetch_related(
             'preferred_locations',
+            live_interviews_prefetch(),
         )
         .annotate(
             candidate_blocked=Exists(
@@ -367,8 +392,3 @@ def previous_submissions_queryset(application):
         is_current=False,
         recruiter_deleted_at__isnull=True,
     ).order_by('-applied_at', '-id')
-
-
-def application_interviews_queryset(application):
-    """Lịch phỏng vấn của một hồ sơ, mới nhất trước (đọc cho tab Phỏng vấn)."""
-    return application.interviews.select_related('conversation').order_by('-created_at', '-id')

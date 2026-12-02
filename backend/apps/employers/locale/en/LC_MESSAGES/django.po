@@ -760,6 +760,12 @@ msgstr "The candidate responded to the interview"
 msgid "Sắp đến giờ phỏng vấn"
 msgstr "Interview coming up"
 
+msgid "Bạn được mời phỏng vấn ứng viên"
+msgstr "You were invited to interview a candidate"
+
+msgid "Buổi phỏng vấn có thay đổi"
+msgstr "An interview changed"
+
 msgid "Ứng viên đồng ý kết nối"
 msgstr "Candidate accepted connection"
 

@@ -2,7 +2,6 @@
 
 from .applications import (
     admin_job_applications_queryset,
-    application_interviews_queryset,
     candidate_applications_queryset,
     candidate_published_history_queryset,
     employer_application_queryset,
@@ -36,7 +35,6 @@ __all__ = [
     'recruiter_talent_pool_queryset',
     'talent_suggestions_for_job',
     'admin_job_applications_queryset',
-    'application_interviews_queryset',
     'employer_application_status_counts',
     'candidate_applications_queryset',
     'employer_application_queryset',

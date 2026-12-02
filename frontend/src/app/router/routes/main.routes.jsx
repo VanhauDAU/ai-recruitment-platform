@@ -26,6 +26,7 @@ import {
   FollowedCompaniesPage,
   ForgotPasswordPage,
   HomePage,
+  InterviewSchedulePage,
   JobDetailPage,
   JobComparisonPage,
   JobAlertSettingsPage,
@@ -63,6 +64,7 @@ import { AuthLayout, MainLayout, OnboardingLayout } from '../lazy/layouts.js'
 const ACCOUNT_PAGE_BY_KEY = {
   'saved-jobs': SavedJobsPage,
   'applied-jobs': AppliedJobsPage,
+  interviews: InterviewSchedulePage,
   'followed-companies': FollowedCompaniesPage,
   'personal-info': PersonalInfoPage,
   'my-cv': MyCvsPage,

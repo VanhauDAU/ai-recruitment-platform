@@ -12,6 +12,7 @@ import { getIntlLocale, m } from '@/shared/config/i18n'
 import WorkspaceStatusTiles from '@/shared/ui/workspace-list/WorkspaceStatusTiles'
 import { STATUS_TILES } from '../model/application-workspace'
 import useApplicationWorkspace from '../model/use-application-workspace'
+import useInterviewScheduler from '../model/use-interview-scheduler'
 import ApplicationDetailDrawer from './ApplicationDetailDrawer'
 import ApplicationTable from './ApplicationTable'
 import ApplicationToolbar from './ApplicationToolbar'
@@ -34,7 +35,8 @@ const TILE_ICONS = {
 
 /** Hồ sơ ứng tuyển của NTD: ô trạng thái, bảng (hoặc Kanban theo tin) và drawer chi tiết. */
 export default function EmployerApplicationWorkspace() {
-  const workspace = useApplicationWorkspace()
+  const scheduler = useInterviewScheduler()
+  const workspace = { ...useApplicationWorkspace(), scheduleInterview: scheduler.schedule }
   const { summary, filters, view } = workspace
   const counts = summary && { all: summary.total, ...summary.by_status }
   const toolbar = <ApplicationToolbar workspace={workspace} />
@@ -72,6 +74,7 @@ export default function EmployerApplicationWorkspace() {
         <ApplicationTable workspace={workspace} toolbar={toolbar} />
       )}
       <ApplicationDetailDrawer workspace={workspace} />
+      {scheduler.dialog}
     </section>
   )
 }

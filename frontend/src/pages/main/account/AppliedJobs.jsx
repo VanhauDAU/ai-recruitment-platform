@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CANDIDATE_APPLICATION_FILTERS, applicationKeys, getCandidateApplications, useApplicationRules } from '@/entities/application/application'
 import { useStartConversation } from '@/entities/messaging/conversation'
+import { interviewShortDate, interviewStatusTag } from '@/entities/messaging/interview'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { CandidateApplicationActions } from '@/features/main/application/manage-candidate-application'
 import { m } from '@/shared/config/i18n'
@@ -165,10 +166,21 @@ function ApplicationCard({ application, expanded, onToggle }) {
       </div>
 
       <div className="applied-job__status">
-        <p className={`applied-job__headline applied-job__headline--${headline.tone}`}>
-          {headline.text}
-          {headline.time && <time> ({headline.time})</time>}
-        </p>
+        <div className="applied-job__summary">
+          <p className={`applied-job__headline applied-job__headline--${headline.tone}`}>
+            {headline.text}
+            {headline.time && <time> ({headline.time})</time>}
+          </p>
+          {application.next_interview && (
+            <Link to={`/tai-khoan/lich-phong-van?itv=${application.next_interview.public_id}`} className="applied-job__interview">
+              <CalendarOutlined aria-hidden />
+              {m.interview_badge_candidate({
+                time: interviewShortDate(application.next_interview.starts_at),
+                status: interviewStatusTag(application.next_interview.display_status).label,
+              })}
+            </Link>
+          )}
+        </div>
         <div className="applied-job__actions">
           <MessageRecruiterButton application={application} />
           <CandidateApplicationActions application={application} />

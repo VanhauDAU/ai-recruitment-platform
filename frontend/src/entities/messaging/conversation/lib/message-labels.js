@@ -32,37 +32,6 @@ export function lockedReasonText(reason) {
   return (LOCKED_REASONS[reason] || m.connect_locked_unavailable)()
 }
 
-export const INTERVIEW_MODES = [
-  ['onsite', m.connect_interview_mode_onsite],
-  ['online', m.connect_interview_mode_online],
-  ['phone', m.connect_interview_mode_phone],
-]
-const MODE_LABELS = Object.fromEntries(INTERVIEW_MODES)
-
-export function interviewModeLabel(mode) {
-  return MODE_LABELS[mode]?.() || mode || ''
-}
-
-// Chấm trạng thái: xám khi chờ/đã diễn ra, màu nhấn khi đã nhận, đỏ trầm khi từ chối/hủy.
-const INTERVIEW_STATUSES = {
-  proposed: [m.connect_interview_status_proposed, 'fog'],
-  accepted: [m.connect_interview_status_accepted, 'accent'],
-  declined: [m.connect_interview_status_declined, 'danger'],
-  reschedule_requested: [m.connect_interview_status_reschedule_requested, 'slate'],
-  cancelled: [m.connect_interview_status_cancelled, 'danger'],
-  superseded: [m.connect_interview_status_superseded, 'fog'],
-}
-
-/**
- * `{ label, tone }` — tone is fog, accent, slate or danger (a 6px dot + text). An
- * accepted interview whose time is over reads "Đã diễn ra".
- */
-export function interviewStatusTag(status, { ended = false } = {}) {
-  if (status === 'accepted' && ended) return { label: m.connect_interview_status_ended(), tone: 'fog' }
-  const [label, tone] = INTERVIEW_STATUSES[status] || [() => status || '', 'fog']
-  return { label: label(), tone }
-}
-
 const SYSTEM_EVENTS = {
   started: () => m.connect_system_started(),
   interview_accepted: (actor) => m.connect_system_interview_accepted({ actor }),

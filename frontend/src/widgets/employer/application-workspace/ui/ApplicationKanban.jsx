@@ -13,11 +13,12 @@ import { useApplicationDecision } from '@/features/employer/candidate/applicatio
 import { m } from '@/shared/config/i18n'
 import { formatApplicationDate, initialsOf, KANBAN_COLUMNS } from '../model/application-workspace'
 import ApplicationRowMenu from './ApplicationRowMenu'
+import InterviewBadge from './InterviewBadge'
 
 const COLUMN_SIZE = 20
 const nameOf = (application) => application.candidate_name || application.candidate_email || m.employer_workspace_app_candidate_fallback()
 
-function KanbanCard({ application, overlay = false, onOpen, onDecide }) {
+function KanbanCard({ application, overlay = false, onOpen, onDecide, onSchedule }) {
   const name = nameOf(application)
   const submission = application.submission_number || 1
   return (
@@ -26,9 +27,10 @@ function KanbanCard({ application, overlay = false, onOpen, onDecide }) {
         <span className="aw-avatar aw-avatar--sm" aria-hidden>{initialsOf(name)}</span>
         <button type="button" className="aw-kcard__name" onClick={() => onOpen?.()}>{name}</button>
         {application.status === 'submitted' && <span className="aw-new">{m.employer_workspace_app_new_badge()}</span>}
-        {!overlay && <ApplicationRowMenu application={application} candidateName={name} onOpen={onOpen} onDecide={onDecide} />}
+        {!overlay && <ApplicationRowMenu application={application} candidateName={name} onOpen={onOpen} onDecide={onDecide} onSchedule={onSchedule} />}
       </div>
       <FitScoreChip status={application.ai_match_status} score={application.ai_match_score} level={application.ai_match_level} />
+      {!overlay && <InterviewBadge application={application} onOpen={() => onOpen?.('interviews')} onSchedule={onSchedule} />}
       <p className="aw-kcard__meta">
         {formatApplicationDate(application.applied_at)}
         {submission > 1 && ` · ${m.employer_workspace_app_resubmitted({ number: submission })}`}
@@ -37,16 +39,16 @@ function KanbanCard({ application, overlay = false, onOpen, onDecide }) {
   )
 }
 
-function DraggableCard({ application, onOpen, onDecide }) {
+function DraggableCard({ application, onOpen, onDecide, onSchedule }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: application.public_id, data: { application } })
   return (
     <li ref={setNodeRef} {...attributes} {...listeners} className={isDragging ? 'aw-kcard-slot is-dragging' : 'aw-kcard-slot'}>
-      <KanbanCard application={application} onOpen={onOpen} onDecide={onDecide} />
+      <KanbanCard application={application} onOpen={onOpen} onDecide={onDecide} onSchedule={onSchedule} />
     </li>
   )
 }
 
-function KanbanColumn({ status, params, dragging, onOpen, onDecide }) {
+function KanbanColumn({ status, params, dragging, onOpen, onDecide, onSchedule }) {
   const columnParams = { ...params, status, page_size: COLUMN_SIZE }
   const query = useInfiniteQuery({
     queryKey: applicationKeys.recruiterKanban(columnParams),
@@ -83,6 +85,7 @@ function KanbanColumn({ status, params, dragging, onOpen, onDecide }) {
             application={application}
             onOpen={(tab) => onOpen(application, tab)}
             onDecide={(next) => onDecide(next, application)}
+            onSchedule={() => onSchedule(application)}
           />
         ))}
       </ul>
@@ -101,7 +104,10 @@ function KanbanColumn({ status, params, dragging, onOpen, onDecide }) {
  */
 export default function ApplicationKanban({ workspace }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
-  const { confirmationModal, decide } = useApplicationDecision(null, '')
+  // Thả vào cột "Phỏng vấn" mở form đặt lịch (có nút chỉ chuyển trạng thái).
+  const { confirmationModal, decide } = useApplicationDecision(null, '', {
+    onInterview: (target, moveOnly) => workspace.scheduleInterview(target, { moveOnly }),
+  })
   const [dragging, setDragging] = useState(null)
   const { ordering, filterParams } = workspace
   const { status: _status, scope: _scope, ...params } = filterParams
@@ -130,6 +136,7 @@ export default function ApplicationKanban({ workspace }) {
             dragging={dragging}
             onOpen={workspace.openApplication}
             onDecide={decide}
+            onSchedule={workspace.scheduleInterview}
           />
         ))}
       </div>

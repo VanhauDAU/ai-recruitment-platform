@@ -74,6 +74,7 @@ export function employerNavItems({ unreadApplications = 0 } = {}) {
           m.employer_workspace_title_applications(),
           countLabel(m.employer_workspace_title_applications(), unreadApplications),
         ),
+        link('/lich-phong-van', m.interview_page_title()),
         link('/tim-ung-vien', m.employer_workspace_title_candidate_search()),
         link('/kho-ung-vien', m.employer_workspace_title_talent_pool()),
         link('/ung-vien-bi-chan', m.employer_workspace_title_candidate_blocks()),
@@ -99,7 +100,7 @@ export function employerRouteTitle(pathname) {
 }
 
 const SECTION_PATHS = [
-  '/tong-quan', '/chien-dich', '/tin-tuyen-dung', '/trang-cong-ty', '/ho-so-ung-tuyen',
+  '/tong-quan', '/chien-dich', '/tin-tuyen-dung', '/trang-cong-ty', '/ho-so-ung-tuyen', '/lich-phong-van',
   '/kho-ung-vien', '/tim-ung-vien', '/ung-vien-bi-chan', '/thong-bao', '/lich-su-hoat-dong',
 ].map((path) => employerAppPath(path))
 

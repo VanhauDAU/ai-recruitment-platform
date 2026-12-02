@@ -102,9 +102,10 @@ function StatusStepper({ application }) {
 /**
  * Tab "Thông tin ứng tuyển": trái là trạng thái, quyết định và chi tiết ứng tuyển; phải là
  * CV đã nộp và lịch sử trạng thái. `submission` là một lần nộp cũ, chỉ để xem.
+ * `onInterview(application, moveOnly)`: chuyển sang "Phỏng vấn" mở form đặt lịch.
  */
 export default function ApplicationInfoTab({
-  application, submission, publicId, candidateName, snapshotQuery, historyQuery, onDeleted,
+  application, submission, publicId, candidateName, snapshotQuery, historyQuery, onDeleted, onInterview,
 }) {
   const snapshot = snapshotQuery.data
   const history = historyQuery.data || []
@@ -137,6 +138,7 @@ export default function ApplicationInfoTab({
                   application={application}
                   candidateName={candidateName}
                   pendingNotice={pendingNoticeOf(history)}
+                  onInterview={onInterview}
                 />
               </div>
               <div className="aw-actions__side">

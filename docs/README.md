@@ -33,6 +33,7 @@ việc chuyển vào [`archive/`](archive/README.md).
 | [dac-ta-onboarding-ung-vien.md](01-phan-tich/dac-ta-onboarding-ung-vien.md) | Luồng onboarding và hồ sơ nhu cầu việc làm của ứng viên |
 | [dac-ta-tim-viec-gan-day.md](01-phan-tich/dac-ta-tim-viec-gan-day.md) | Việc làm gần tôi: tìm việc theo khoảng cách, bản đồ, tọa độ nơi làm việc |
 | [dac-ta-procv-connect.md](01-phan-tich/dac-ta-procv-connect.md) | ProCV Connect: lời mời kết nối và nhắn tin NTD ↔ ứng viên |
+| [dac-ta-lich-phong-van.md](01-phan-tich/dac-ta-lich-phong-van.md) | Lịch phỏng vấn: điểm vào đặt lịch, trang lịch NTD và ứng viên, người phỏng vấn, .ics |
 | [dac-ta-trung-tam-tro-giup.md](01-phan-tich/dac-ta-trung-tam-tro-giup.md) | Trung tâm trợ giúp: bài viết, revision, quyền và API |
 | [dac-ta-thong-bao-da-cong.md](01-phan-tich/dac-ta-thong-bao-da-cong.md) | Thông báo đa cổng: surface, targeting, vòng đời, theme và analytics |
 

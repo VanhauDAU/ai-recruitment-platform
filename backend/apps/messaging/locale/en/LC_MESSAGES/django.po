@@ -10,6 +10,18 @@ msgstr ""
 msgid "Chọn đúng một hồ sơ ứng tuyển hoặc một lời mời kết nối."
 msgstr "Choose exactly one application or one connection invitation."
 
+msgid "Trạng thái lịch hẹn không hợp lệ."
+msgstr "Invalid interview status."
+
+msgid "Hãy chọn khoảng ngày."
+msgstr "Choose a date range."
+
+msgid "Ngày kết thúc phải sau ngày bắt đầu."
+msgstr "The end date must be after the start date."
+
+msgid "Chỉ xem tối đa %(days)s ngày một lần."
+msgstr "You can view at most %(days)s days at a time."
+
 msgid "Bạn chưa thể nhắn tin về tin tuyển dụng này."
 msgstr "You cannot message about this job yet."
 
@@ -25,17 +37,26 @@ msgstr "The file is damaged or not in the declared format."
 msgid "ProCV Connect đang tạm tắt."
 msgstr "ProCV Connect is temporarily turned off."
 
-msgid "Chỉ hẹn phỏng vấn với hồ sơ đang xét tuyển."
-msgstr "Interviews can only be scheduled for applications still under review."
-
-msgid "Giờ hẹn phải ở tương lai."
-msgstr "The interview time must be in the future."
+msgid "Chỉ mời được đồng nghiệp đang hoạt động trong công ty."
+msgstr "You can only invite active colleagues of your company."
 
 msgid "Hãy nhập link họp trực tuyến."
 msgstr "Enter the online meeting link."
 
 msgid "Hãy nhập địa điểm phỏng vấn."
 msgstr "Enter the interview location."
+
+msgid "Vòng này không còn đổi giờ được."
+msgstr "This round can no longer be rescheduled."
+
+msgid "Trùng giờ với một vòng khác của hồ sơ này."
+msgstr "This overlaps another round of this application."
+
+msgid "Chỉ hẹn phỏng vấn với hồ sơ đang xét tuyển."
+msgstr "Interviews can only be scheduled for applications still under review."
+
+msgid "Giờ hẹn phải ở tương lai."
+msgstr "The interview time must be in the future."
 
 msgid "Phản hồi không hợp lệ."
 msgstr "Invalid response."
@@ -45,6 +66,15 @@ msgstr "This interview is no longer awaiting a response."
 
 msgid "Lịch hẹn này không thể hủy."
 msgstr "This interview cannot be cancelled."
+
+msgid "Lịch hẹn này không còn sửa được."
+msgstr "This interview can no longer be edited."
+
+msgid "Mời tối đa %(count)s người phỏng vấn."
+msgstr "Invite at most %(count)s interviewers."
+
+msgid "%(name)s chưa đủ điều kiện xem dữ liệu ứng viên."
+msgstr "%(name)s is not yet allowed to access candidate data."
 
 msgid "Cuộc trò chuyện hiện không nhận tin nhắn."
 msgstr "This conversation is not accepting messages right now."
@@ -82,11 +112,32 @@ msgstr "Messages can be at most %(max)s characters."
 msgid "Loại tin nhắn không hợp lệ."
 msgstr "Invalid message type."
 
+msgid "%(actor)s mời bạn phỏng vấn ứng viên %(candidate)s, vị trí %(job)s, lúc %(time)s."
+msgstr "%(actor)s invited you to interview %(candidate)s for %(job)s at %(time)s."
+
+msgid "Địa điểm hoặc link buổi phỏng vấn %(candidate)s (%(job)s) đã thay đổi."
+msgstr "The location or link of the interview with %(candidate)s (%(job)s) has changed."
+
+msgid "Buổi phỏng vấn %(candidate)s (%(job)s) lúc %(time)s đã bị hủy."
+msgstr "The interview with %(candidate)s (%(job)s) at %(time)s was cancelled."
+
+msgid "Ứng viên %(candidate)s đã nhận lịch phỏng vấn lúc %(time)s (%(job)s)."
+msgstr "%(candidate)s accepted the interview at %(time)s (%(job)s)."
+
+msgid "Ứng viên %(candidate)s đã từ chối lịch phỏng vấn (%(job)s)."
+msgstr "%(candidate)s declined the interview (%(job)s)."
+
+msgid "Ứng viên %(candidate)s đề nghị đổi giờ phỏng vấn (%(job)s)."
+msgstr "%(candidate)s asked for another interview time (%(job)s)."
+
+msgid "Phỏng vấn"
+msgstr "Interview"
+
 msgid "Bạn có %(count)s tin nhắn mới từ %(sender)s"
 msgstr "You have %(count)s new messages from %(sender)s"
 
-msgid "Lịch phỏng vấn vị trí %(job)s"
-msgstr "Interview for %(job)s"
+msgid "Sắp đến giờ phỏng vấn vị trí %(job)s (%(time)s)."
+msgstr "The interview for %(job)s is coming up (%(time)s)."
 
 msgid "Ứng viên"
 msgstr "Candidate"
@@ -100,11 +151,14 @@ msgstr "The candidate declined the interview for %(job)s."
 msgid "Ứng viên đề nghị đổi giờ phỏng vấn vị trí %(job)s."
 msgstr "The candidate asked to reschedule the interview for %(job)s."
 
-msgid "Sắp đến giờ phỏng vấn vị trí %(job)s (%(time)s)."
-msgstr "The interview for %(job)s is coming up (%(time)s)."
+msgid "Đã hủy lịch phỏng vấn vị trí %(job)s"
+msgstr "Interview cancelled for %(job)s"
 
-msgid "Phỏng vấn %(job)s"
-msgstr "Interview: %(job)s"
+msgid "Lịch phỏng vấn vị trí %(job)s"
+msgstr "Interview for %(job)s"
+
+msgid "ứng viên"
+msgstr "the candidate"
 
 msgid "Đã nộp hồ sơ"
 msgstr "Application submitted"
@@ -127,26 +181,35 @@ msgstr "Not a fit"
 msgid "Đã rút hồ sơ"
 msgstr "Withdrawn"
 
+msgid "Lịch phỏng vấn đã bị hủy"
+msgstr "The interview was cancelled"
+
 msgid "Lịch phỏng vấn đã được xác nhận"
 msgstr "Interview confirmed"
 
 msgid "Địa điểm / link họp:"
 msgstr "Location / meeting link:"
 
+msgid "Tệp lịch đính kèm gỡ buổi hẹn khỏi lịch của bạn."
+msgstr "The attached calendar file removes the interview from your calendar."
+
 msgid "Tệp lịch đính kèm giúp bạn thêm buổi hẹn vào lịch của mình."
 msgstr "The attached calendar file adds the interview to your calendar."
 
-msgid "Mở cuộc trò chuyện"
-msgstr "Open conversation"
+msgid "Xem lịch phỏng vấn"
+msgstr "View interviews"
 
 msgid "Phỏng vấn vị trí <strong>%(job)s</strong> tại %(company)s lúc <strong>%(time)s</strong>, khoảng %(minutes)s phút."
 msgstr "Interview for <strong>%(job)s</strong> at %(company)s at <strong>%(time)s</strong>, about %(minutes)s minutes."
 
+msgid "Lịch phỏng vấn đã bị hủy."
+msgstr "The interview was cancelled."
+
 msgid "Phỏng vấn vị trí %(job)s tại %(company)s lúc %(time)s, khoảng %(minutes)s phút."
 msgstr "Interview for %(job)s at %(company)s at %(time)s, about %(minutes)s minutes."
 
-msgid "Mở cuộc trò chuyện: %(url)s"
-msgstr "Open conversation: %(url)s"
+msgid "Xem lịch phỏng vấn: %(url)s"
+msgstr "View interviews: %(url)s"
 
 msgid "Bạn có tin nhắn mới trên ProCV Connect"
 msgstr "You have new messages on ProCV Connect"
@@ -154,8 +217,14 @@ msgstr "You have new messages on ProCV Connect"
 msgid "Vì quyền riêng tư, nội dung tin nhắn chỉ hiển thị khi bạn đăng nhập ProCV."
 msgstr "For your privacy, message content is only shown after you sign in to ProCV."
 
+msgid "Mở cuộc trò chuyện"
+msgstr "Open conversation"
+
 msgid "<strong>%(sender)s</strong> đã gửi %(count)s tin nhắn về vị trí <strong>%(job)s</strong> mà bạn chưa đọc."
 msgstr "<strong>%(sender)s</strong> sent %(count)s unread messages about <strong>%(job)s</strong>."
 
 msgid "%(sender)s đã gửi %(count)s tin nhắn về vị trí %(job)s mà bạn chưa đọc."
 msgstr "%(sender)s sent %(count)s unread messages about %(job)s."
+
+msgid "Mở cuộc trò chuyện: %(url)s"
+msgstr "Open conversation: %(url)s"
