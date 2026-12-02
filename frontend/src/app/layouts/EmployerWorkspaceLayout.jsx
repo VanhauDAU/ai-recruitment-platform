@@ -1,10 +1,10 @@
-import { CircleHelpIcon, LogOutIcon, MessageCircleIcon, PlusIcon, SearchIcon, SettingsIcon } from 'lucide-react'
+import { CircleHelpIcon, LogOutIcon, PlusIcon, SearchIcon, SettingsIcon } from 'lucide-react'
 import { Suspense } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { ANNOUNCEMENT_SURFACES } from '@/entities/content/announcement'
 import { useEmployerReadiness } from '@/entities/account/employer-profile'
 import { useSession } from '@/entities/account/session'
-import { useConnectUnreadCount } from '@/entities/messaging/conversation'
+import { ConnectButton, useConnectUnreadCount } from '@/entities/messaging/conversation'
 import { BrandLogo, useSiteSettings } from '@/entities/system/site-settings'
 import {
   getEmployerAccountVerificationLevel,
@@ -15,7 +15,7 @@ import { AnnouncementStrip } from '@/widgets/common/announcement-strip'
 import { EmployerNotificationBell } from '@/widgets/employer/notification-center'
 import { m } from '@/shared/config/i18n'
 import { EMPLOYER_ACCOUNT_SETTINGS_URL, employerAppPath } from '@/shared/config/portals'
-import { Avatar, CountBadge, LinkButton, LoadingState, Menu, Popover, Tooltip } from '@/shared/ui/core'
+import { Avatar, LinkButton, LoadingState, Menu, Popover, Tooltip } from '@/shared/ui/core'
 import { AppShell, NavMenu } from '@/shared/ui/layout'
 import { useShell } from '@/shared/ui/layout/shell-context'
 import EmployerAccountVerificationPopover from './EmployerAccountVerificationPopover'
@@ -109,18 +109,7 @@ export default function EmployerWorkspaceLayout() {
           <LinkButton to={employerAppPath('/tim-ung-vien')} variant="ghost" size="sm" icon={<SearchIcon aria-hidden />} className="ew-topbar__wide">
             {m.employer_workspace_topbar_search_cv()}
           </LinkButton>
-          {connectEnabled && (
-            // Nút thương hiệu "ProCV Connect": chữ hiện sẵn nên không cần Tooltip; dưới 640px chỉ còn icon.
-            <Link
-              to={employerAppPath('/procv-connect')}
-              className="ew-connect"
-              aria-label={unreadConversations ? m.connect_open_inbox_unread({ count: unreadConversations }) : m.connect_open_inbox()}
-            >
-              <MessageCircleIcon aria-hidden className="ew-connect__icon" fill="currentColor" strokeWidth={1.5} />
-              <span className="ew-connect__label" aria-hidden><strong>ProCV</strong> Connect</span>
-              <CountBadge count={unreadConversations} className="ew-connect__count" aria-hidden />
-            </Link>
-          )}
+          {connectEnabled && <ConnectButton to={employerAppPath('/procv-connect')} unread={unreadConversations} />}
           <EmployerNotificationBell />
           <LanguageSwitcher />
           <Menu

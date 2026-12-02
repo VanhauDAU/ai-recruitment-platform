@@ -8,6 +8,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Changed — Header ứng viên dùng nút "ProCV Connect" như cổng NTD
+
+- Icon tin nhắn tròn ở header ứng viên thay bằng nút thương hiệu "ProCV Connect" (viên thuốc gradient, vệt sáng chạy
+  quanh viền, số hội thoại có tin mới) như thanh trên NTD; màu theo màu thương hiệu hệ thống (`--brand-primary`),
+  NTD giữ gradient xanh. Dưới 640px chỉ còn icon tròn.
+- Nút tách thành `ConnectButton` dùng chung trong `entities/messaging/conversation` (CSS đi kèm, prop `tone`);
+  icon dùng `LineIcon` tự vendor nên header ứng viên không kéo `lucide-react` vào bundle khởi tạo.
+
 #### Changed — Kanban CV ứng tuyển xem được mọi tin, nhớ kiểu xem
 
 - Kanban không còn bắt chọn một tin trước: mở được cho mọi tin, một chiến dịch hoặc một tin. Khi bảng gồm nhiều tin,
