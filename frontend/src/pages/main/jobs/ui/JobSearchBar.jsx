@@ -84,7 +84,7 @@ export default function JobSearchBar({
             size="large"
             aria-label="Tìm kiếm"
             onClick={() => onRunSearch()}
-            className="job-search-bar__submit md:!h-11 !rounded-lg !font-bold !bg-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)]"
+            className="job-search-bar__submit md:!h-11 !rounded-lg !font-bold"
           >
             <SearchOutlined className="job-search-bar__submit-icon" />
             <span className="job-search-bar__submit-label">Tìm kiếm</span>

@@ -35,4 +35,22 @@ describe('DesktopNavigation', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).toHaveAttribute('aria-haspopup', 'menu')
   })
+
+  it('chỉ hiện `limit` mục đầu của nhóm dài, "Xem tất cả" mở phần còn lại', () => {
+    const items = Array.from({ length: 5 }, (_, index) => ({ label: `Lĩnh vực ${index + 1}`, to: `/viec-lam?nganh=${index}` }))
+    render(
+      <DesktopNavigation
+        menus={[{ ...MENUS[0], columns: [[{ title: 'Lĩnh vực', cols: 3, limit: 3, items }]] }]}
+        openKey="jobs"
+        pathname="/"
+        onOpen={vi.fn()}
+        onSelect={vi.fn()}
+      />,
+    )
+
+    expect(screen.queryByRole('button', { name: /Lĩnh vực 4/ })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Xem tất cả \(5\)/ }))
+    expect(screen.getByRole('button', { name: /Lĩnh vực 5/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Xem tất cả/ })).not.toBeInTheDocument()
+  })
 })

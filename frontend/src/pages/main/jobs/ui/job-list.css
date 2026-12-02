@@ -15,6 +15,21 @@
   padding-top: 0;
 }
 
+/* Nền thanh là gradient xanh theo màu thương hiệu (admin đổi được): nút xanh chìm vào
+   nền, nút trắng lẫn với các ô nhập. Nút kính (trắng mờ, viền sáng, chữ trắng) cùng kiểu
+   chip lọc ở mobile, tách khỏi ô nhập mà không chói, hợp mọi sắc xanh. */
+.job-search-bar__submit.ant-btn {
+  background: rgb(255 255 255 / 0.16) !important;
+  border: 1px solid rgb(255 255 255 / 0.6) !important;
+  color: #fff !important;
+}
+
+.job-search-bar__submit.ant-btn:hover {
+  background: rgb(255 255 255 / 0.28) !important;
+  border-color: #fff !important;
+  color: #fff !important;
+}
+
 @media (min-width: 768px) {
   .job-search-bar__submit {
     padding-inline: 32px !important;
@@ -56,7 +71,6 @@
     width: 40px;
     height: 40px !important;
     padding: 0 !important;
-    border: 1px solid rgb(255 255 255 / 0.55) !important;
   }
 
   .job-search-bar__submit-label {

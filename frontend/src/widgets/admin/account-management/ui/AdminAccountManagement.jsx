@@ -215,7 +215,7 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
       INVITATION_QUERY_KEYS.forEach((queryKey) => next.delete(queryKey))
     }
     if (key !== 'verification') {
-      VERIFICATION_QUERY_KEYS.forEach((queryKey) => next.delete(queryKey))
+      Object.values(VERIFICATION_QUERY_KEYS).forEach((queryKey) => next.delete(queryKey))
       next.delete('company')
     }
     setSearchParams(next)
