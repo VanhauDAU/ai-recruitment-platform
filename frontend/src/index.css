@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./shared/ui/theme/tokens.css";
 @import "./shared/ui/theme/tailwind-theme.css";
+@import "./shared/ui/theme/candidate-skin.css";
 
 /* Utility của cổng nhà tuyển dụng nằm ở stylesheet tải lười
    (app/layouts/employer-portal.css), không vào CSS khởi tạo của trang ứng viên. */

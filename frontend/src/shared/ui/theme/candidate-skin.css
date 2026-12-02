@@ -1,0 +1,53 @@
+/*
+ * Skin cổng ứng viên: component core mang đúng dáng giao diện ứng viên trước khi bỏ antd.
+ * Giá trị lấy từ token antd của ConfigProvider gốc cũ (colorPrimary = màu thương hiệu, radius 8,
+ * control 32px, chữ nút thường). Đặt trên <html> (app/router/PortalSkin) để cả Dialog/Popover
+ * portal ra body cũng nhận; `:root[…]` thắng `:root` của tokens.css bất kể thứ tự nạp CSS.
+ * Cổng NTD/quản trị không có thuộc tính này nên giữ token mặc định.
+ */
+:root[data-skin='candidate'] {
+  --ds-fg: rgb(0 0 0 / 0.88);
+  --ds-fg-muted: rgb(0 0 0 / 0.65);
+  --ds-fg-subtle: rgb(0 0 0 / 0.45);
+  --ds-fg-faint: rgb(0 0 0 / 0.25);
+  --ds-line: #f0f0f0;
+  --ds-line-strong: #d9d9d9;
+  --ds-subtle: rgb(0 0 0 / 0.04);
+
+  /* Nút chính dùng màu thương hiệu thô; rê chuột sáng lên như antd. */
+  --ds-brand-strong: var(--ds-brand);
+  --ds-brand-hover: color-mix(in srgb, var(--ds-brand) 88%, #ffffff);
+  --ds-brand-ring: color-mix(in srgb, var(--ds-brand) 30%, transparent);
+
+  --ds-danger: #ff4d4f;
+  --ds-danger-soft: #fff2f0;
+  --ds-warning: #faad14;
+  --ds-warning-soft: #fffbe6;
+  --ds-success: #52c41a;
+  --ds-success-soft: #f6ffed;
+  --ds-info: #1677ff;
+  --ds-info-soft: #e6f4ff;
+
+  --ds-radius: 8px;
+  --ds-radius-panel: 10px;
+  --ds-radius-sheet: 20px;
+  --ds-control-sm: 24px;
+  --ds-control: 32px;
+  --ds-control-lg: 40px;
+  --ds-shadow-overlay: 0 6px 16px 0 rgb(0 0 0 / 0.08), 0 3px 6px -4px rgb(0 0 0 / 0.12), 0 9px 28px 8px rgb(0 0 0 / 0.05);
+  --ds-focus-ring: 0 0 0 2px color-mix(in srgb, var(--ds-brand) 16%, transparent);
+
+  --ds-btn-weight: 400;
+  --ds-btn-px: 15px;
+  --ds-btn-px-sm: 7px;
+  --ds-btn-px-lg: 15px;
+  --ds-btn-font-sm: 14px;
+  --ds-btn-font-lg: 16px;
+  --ds-btn-shadow: 0 2px 0 rgb(0 0 0 / 0.02);
+  --ds-btn-primary-shadow: 0 2px 0 color-mix(in srgb, var(--ds-brand) 10%, transparent);
+  --ds-btn-hover-border: var(--ds-brand-hover);
+  --ds-btn-hover-bg: var(--ds-surface);
+  --ds-btn-hover-fg: var(--ds-brand-hover);
+  --ds-control-px: 11px;
+  --ds-control-hover-border: var(--ds-brand-hover);
+}

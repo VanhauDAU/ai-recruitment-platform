@@ -13,14 +13,14 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 14px;
+  padding: 0 var(--ds-btn-px, 14px);
   border: 1px solid transparent;
   border-radius: var(--ds-radius);
   background: transparent;
   color: var(--ds-fg);
   font: inherit;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: var(--ds-btn-weight, 600);
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
@@ -34,15 +34,15 @@
 .ds-btn[aria-busy='true'] { cursor: progress; }
 .ds-btn > svg { width: 16px; height: 16px; flex: none; }
 
-.ds-btn--sm { --ds-btn-h: var(--ds-control-sm); padding: 0 10px; font-size: 13px; gap: 5px; }
-.ds-btn--lg { --ds-btn-h: var(--ds-control-lg); padding: 0 18px; }
+.ds-btn--sm { --ds-btn-h: var(--ds-control-sm); padding: 0 var(--ds-btn-px-sm, 10px); font-size: var(--ds-btn-font-sm, 13px); gap: 5px; }
+.ds-btn--lg { --ds-btn-h: var(--ds-control-lg); padding: 0 var(--ds-btn-px-lg, 18px); font-size: var(--ds-btn-font-lg, 14px); }
 .ds-btn--block { width: 100%; }
 
-.ds-btn--primary { background: var(--ds-brand-strong); color: #ffffff; }
-.ds-btn--primary:hover:not(:disabled, [aria-disabled='true']) { background: color-mix(in oklab, var(--ds-brand-strong) 88%, #000000); }
+.ds-btn--primary { background: var(--ds-brand-strong); color: #ffffff; box-shadow: var(--ds-btn-primary-shadow, none); }
+.ds-btn--primary:hover:not(:disabled, [aria-disabled='true']) { background: var(--ds-brand-hover, color-mix(in oklab, var(--ds-brand-strong) 88%, #000000)); }
 
-.ds-btn--secondary { border-color: var(--ds-line-strong); background: var(--ds-surface); }
-.ds-btn--secondary:hover:not(:disabled, [aria-disabled='true']) { border-color: var(--ds-fg-faint); background: var(--ds-subtle); }
+.ds-btn--secondary { border-color: var(--ds-line-strong); background: var(--ds-surface); box-shadow: var(--ds-btn-shadow, none); }
+.ds-btn--secondary:hover:not(:disabled, [aria-disabled='true']) { border-color: var(--ds-btn-hover-border, var(--ds-fg-faint)); background: var(--ds-btn-hover-bg, var(--ds-subtle)); color: var(--ds-btn-hover-fg, inherit); }
 
 .ds-btn--ghost { color: var(--ds-fg-muted); }
 .ds-btn--ghost:hover:not(:disabled, [aria-disabled='true']) { background: var(--ds-subtle); color: var(--ds-fg); }
