@@ -325,7 +325,8 @@ export default function EmployerWorkspaceLayout() {
           </div>
         </Sider>
 
-        <Layout className="!min-h-0 !min-w-0 !overflow-hidden !bg-[#edf1f5]">
+        {/* Vùng bên phải sidebar: drawer chi tiết của trang đo vùng này để phủ đúng tới mép sidebar. */}
+        <Layout data-workspace-main className="!min-h-0 !min-w-0 !overflow-hidden !bg-[#edf1f5]">
           <div className="flex min-h-11 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 py-2 sm:min-h-12 sm:px-6">
             <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
               {(isJobForm || isCampaignDetail || (isApplicationWorkspace && (applicationJobId || applicationCampaignId))) && (

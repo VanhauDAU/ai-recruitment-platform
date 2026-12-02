@@ -6,6 +6,30 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-02
+
+#### Changed — Làm lại màn Hồ sơ ứng tuyển của nhà tuyển dụng
+
+- `/tuyendung/app/ho-so-ung-tuyen` bỏ bố cục 3 cột và nhóm theo email:
+  - 6 ô trạng thái có số đếm.
+  - Bảng cùng khung với danh sách tin: mỗi dòng một hồ sơ, mới nhất trước, có nhãn "Nộp lại lần N" và
+    "Ứng tuyển N tin" (bấm để lọc theo ứng viên).
+  - Bộ lọc theo thứ tự Chiến dịch → Tin tuyển dụng → Sắp xếp → Tìm kiếm.
+  - Chọn nhiều để đổi trạng thái hoặc xóa; menu ⋯ trên từng dòng.
+- Kanban theo trạng thái khi lọc một tin: kéo thả đổi trạng thái, chỉ cột hợp lệ nhận thả.
+- Chi tiết mở trong drawer phủ tới mép sidebar, có 4 tab:
+  - Thông tin ứng tuyển: các bước trạng thái, quyết định, CV gốc và lịch sử.
+  - Đánh giá AI.
+  - Bình luận.
+  - Phỏng vấn: liệt kê lịch hẹn của hồ sơ; hẹn hoặc đổi lịch mở hội thoại ProCV Connect.
+- Drawer có ‹ › để chuyển hồ sơ và bộ chọn xem lại các lần nộp trước.
+- API mới:
+  - `GET employer/applications/summary/`
+  - `POST employer/applications/bulk-status/`
+  - `GET employer/applications/<id>/interviews/`
+- Danh sách nhận thêm `candidate`, `status=closed`; trả thêm `candidate_public_id`,
+  `candidate_open_jobs`. Xuất CSV nhận `ids`.
+
 ### 2026-11-30
 
 #### Fixed — Liên kết hỏng làm Docs CI đỏ

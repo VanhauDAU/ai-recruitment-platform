@@ -1,36 +1,57 @@
+import { applicationKeys } from '@/entities/application/application'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 
-function candidateKey(application) {
-  const email = application.candidate_email?.trim().toLocaleLowerCase('vi-VN')
-  // The list API does not expose a candidate id. Email is the only stable
-  // identity available; without it, keep records separate to avoid merging
-  // unrelated candidates who happen to share a display name.
-  return email ? `email:${email}` : `application:${application.public_id}`
-}
+export const DRAWER_TABS = ['info', 'ai', 'comments', 'interviews']
+
+// Ô trạng thái: 6 ô như các danh sách khác; "Đã kết thúc" gộp nhận việc, không phù hợp, đã rút.
+export const STATUS_TILES = [
+  { key: 'all', value: '', label: m.employer_workspace_app_tile_all() },
+  { key: 'submitted', value: 'submitted', label: m.employer_workspace_app_tile_new() },
+  { key: 'viewed', value: 'viewed', label: m.employer_workspace_app_tile_viewed() },
+  { key: 'shortlisted', value: 'shortlisted', label: m.employer_workspace_app_tile_shortlisted() },
+  { key: 'interviewed', value: 'interviewed', label: m.employer_workspace_app_tile_interviewed() },
+  { key: 'closed', value: 'closed', label: m.employer_workspace_app_tile_closed() },
+]
+
+// Cột Kanban theo thứ tự quy trình; hồ sơ ứng viên đã rút không có cột.
+export const KANBAN_COLUMNS = ['submitted', 'viewed', 'shortlisted', 'interviewed', 'accepted', 'rejected']
+
+// Các bước hồ sơ đi qua và mốc thời gian ghi nhận bước đó.
+const STEPS = [
+  ['submitted', 'applied_at'],
+  ['viewed', 'viewed_at'],
+  ['shortlisted', 'shortlisted_at'],
+  ['interviewed', 'interviewed_at'],
+  ['accepted', 'accepted_at'],
+]
 
 /**
- * Groups CVs by candidate in the order the server returned them: a candidate
- * sits where their first CV ranks (newest, best AI match…), and their CVs keep
- * that order inside the group.
+ * Bước của thanh tiến trình: `done` đã qua (có mốc), `current` là trạng thái hiện tại,
+ * `todo` chưa tới. Hồ sơ không phù hợp hoặc đã rút dừng ở bước xa nhất đã qua.
  */
-export function groupApplicationsByCandidate(applications = []) {
-  const groups = new Map()
-
-  applications.forEach((application) => {
-    const key = candidateKey(application)
-    const current = groups.get(key) || {
-      key,
-      candidateName: application.candidate_name || application.candidate_email || m.employer_workspace_app_candidate_fallback(),
-      candidateEmail: application.candidate_email || '',
-      restricted: false,
-      applications: [],
-    }
-    current.applications.push(application)
-    current.restricted ||= Boolean(application.candidate_account_restricted)
-    groups.set(key, current)
+export function statusSteps(application) {
+  const status = application?.status
+  const currentIndex = STEPS.findIndex(([step]) => step === status)
+  // Lần nộp cũ chỉ có `furthest_stage` (bước xa nhất đã tới) thay cho từng mốc.
+  const reached = STEPS.findIndex(([step]) => step === application?.furthest_stage)
+  return STEPS.map(([step, field], index) => {
+    const at = application?.[field] || null
+    const passed = at || index < currentIndex || index <= reached
+    const state = index === currentIndex ? 'current' : passed ? 'done' : 'todo'
+    return { step, at, state }
   })
+}
 
-  return [...groups.values()]
+/** A recruiter row of `publicId` from any cached list page or Kanban column. */
+export function findCachedApplication(queryClient, publicId) {
+  for (const [, data] of queryClient.getQueriesData({ queryKey: applicationKeys.recruiterLists() })) {
+    const pages = data?.pages || [data]
+    for (const page of pages) {
+      const row = page?.results?.find((item) => item.public_id === publicId)
+      if (row) return row
+    }
+  }
+  return null
 }
 
 export function documentFromVersion(version) {

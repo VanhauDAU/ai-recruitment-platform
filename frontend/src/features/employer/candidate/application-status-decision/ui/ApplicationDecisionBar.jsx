@@ -46,8 +46,9 @@ export default function ApplicationDecisionBar({ application, candidateName, pen
               disabled={current || deciding || !allowed.includes(status)}
               onClick={() => decide(status)}
             >
-              <Icon aria-hidden />
-              <span>{label}</span>
+              <span className="decision-btn__icon" aria-hidden><Icon /></span>
+              <span className="decision-btn__label">{label}</span>
+              {current && <span className="decision-btn__tag">{m.employer_workspace_decision_current()}</span>}
             </button>
           )
         })}

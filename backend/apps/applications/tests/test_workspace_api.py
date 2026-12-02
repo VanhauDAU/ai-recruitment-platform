@@ -24,6 +24,7 @@ from apps.employers.models import Company
 from apps.employers.tests.factories import make_employer_ready
 from apps.jobs.models import Job
 from apps.jobs.tests.factories import open_visibility_window
+from apps.messaging.models import Conversation, InterviewAppointment
 
 from ..models import Application
 
@@ -136,6 +137,114 @@ class RecruiterWorkspaceApiTests(APITestCase):
         refused = self.client.post(self.url('recruiter-application-decision-undo'))
         self.assertEqual(refused.status_code, 409)
         self.assertEqual(refused.data['code'], 'STATUS_UNDO_UNAVAILABLE')
+
+    def _second_job(self, title='Data Engineer'):
+        return Job.objects.create(
+            posted_by=self.employer,
+            company=self.job.company,
+            title=title,
+            description='Workspace API tests.',
+            status=Job.Status.ACTIVE,
+            **open_visibility_window(),
+        )
+
+    def _apply(self, job):
+        snapshot = create_application_snapshot(self.cv, self.candidate)
+        return Application.objects.create(
+            candidate=self.candidate,
+            job=job,
+            cv=self.cv,
+            submitted_cv_version=snapshot,
+            submitted_cv_title=self.cv.title,
+            submitted_cv_source=self.cv.source,
+        )
+
+    def test_list_counts_candidate_open_jobs_and_filters_by_candidate(self):
+        other = self._apply(self._second_job())
+
+        rows = self.client.get(reverse('recruiter-application-list')).data['results']
+        self.assertEqual({row['candidate_open_jobs'] for row in rows}, {2})
+        self.assertEqual(rows[0]['candidate_public_id'], self.candidate.public_id)
+
+        filtered = self.client.get(
+            reverse('recruiter-application-list'),
+            {'candidate': self.candidate.public_id, 'job': other.job.public_id},
+        ).data['results']
+        self.assertEqual([row['public_id'] for row in filtered], [other.public_id])
+
+    def test_closed_status_group_and_summary_counts(self):
+        other = self._apply(self._second_job())
+        self.decide(Status.REJECTED)
+
+        closed = self.client.get(reverse('recruiter-application-list'), {'status': 'closed'})
+        self.assertEqual(
+            [row['public_id'] for row in closed.data['results']], [self.application.public_id]
+        )
+        summary = self.client.get(reverse('recruiter-application-summary'), {'status': 'viewed'})
+        self.assertEqual(summary.status_code, 200, summary.data)
+        self.assertEqual(summary.data['total'], 2)
+        self.assertEqual(summary.data['unanswered'], 1)
+        self.assertEqual(summary.data['by_status'][Status.SUBMITTED], 1)
+        self.assertEqual(summary.data['by_status']['closed'], 1)
+        scoped = self.client.get(
+            reverse('recruiter-application-summary'), {'job': other.job.public_id}
+        )
+        self.assertEqual(scoped.data['total'], 1)
+
+        self.login(self.outsider)
+        self.assertEqual(self.client.get(reverse('recruiter-application-summary')).data['total'], 0)
+
+    def test_bulk_status_skips_illegal_moves_and_foreign_applications(self):
+        other = self._apply(self._second_job())
+        self.decide(Status.REJECTED)
+
+        response = self.client.post(
+            reverse('recruiter-application-bulk-status'),
+            {
+                'public_ids': [self.application.public_id, other.public_id, 'app_missing'],
+                'status': Status.SHORTLISTED,
+            },
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data, {'changed': 1, 'skipped': 2})
+        other.refresh_from_db()
+        self.assertEqual(other.status, Status.SHORTLISTED)
+        self.login(self.outsider)
+        refused = self.client.post(
+            reverse('recruiter-application-bulk-status'),
+            {'public_ids': [other.public_id], 'status': Status.REJECTED},
+            format='json',
+        )
+        self.assertEqual(refused.data, {'changed': 0, 'skipped': 1})
+
+    def test_interviews_list_is_private_to_the_job_poster(self):
+        conversation = Conversation.objects.create(
+            job=self.job,
+            company=self.job.company,
+            candidate=self.candidate,
+            origin=Conversation.Origin.APPLICATION,
+        )
+        InterviewAppointment.objects.create(
+            conversation=conversation,
+            application=self.application,
+            proposed_by=self.employer,
+            starts_at=timezone.now() + timedelta(days=2),
+            mode=InterviewAppointment.Mode.ONLINE,
+            meeting_url='https://meet.example.com/abc',
+        )
+
+        response = self.client.get(self.url('recruiter-application-interviews'))
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]['conversation'], conversation.public_id)
+        self.assertEqual(response.data[0]['status'], InterviewAppointment.Status.PROPOSED)
+
+        self.login(self.outsider)
+        self.assertEqual(
+            self.client.get(self.url('recruiter-application-interviews')).status_code, 404
+        )
 
     def test_assessment_patch_ignores_status(self):
         response = self.client.patch(

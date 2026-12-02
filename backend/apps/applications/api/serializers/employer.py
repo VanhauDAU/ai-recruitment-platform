@@ -14,6 +14,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
     job = serializers.CharField(source='job.public_id', read_only=True)
     cv = serializers.CharField(source='cv.public_id', read_only=True, default=None)
     job_title = serializers.CharField(source='job.title', read_only=True)
+    candidate_public_id = serializers.CharField(source='candidate.public_id', read_only=True)
     candidate_name = serializers.CharField(source='candidate.full_name', read_only=True)
     candidate_email = serializers.EmailField(source='candidate.email', read_only=True)
     candidate_account_status = serializers.CharField(source='candidate.status', read_only=True)
@@ -31,6 +32,8 @@ class ApplicationSerializer(serializers.ModelSerializer):
     in_talent_pool = serializers.BooleanField(read_only=True, default=False)
     mass_apply_signal = serializers.SerializerMethodField()
     submission_number = serializers.IntegerField(read_only=True, default=1)
+    # Số hồ sơ hiện tại của ứng viên vào các tin của NTD này (gồm hồ sơ này).
+    candidate_open_jobs = serializers.IntegerField(read_only=True, default=1)
     last_reminded_at = serializers.DateTimeField(read_only=True, default=None)
     # Mức phù hợp do AI chấm trên bản CV đã nộp. Cả ba rỗng khi tính năng tắt; điểm và
     # mức chỉ có khi `ai_match_status = ready`.
@@ -44,6 +47,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
             'public_id',
             'job',
             'job_title',
+            'candidate_public_id',
             'candidate_name',
             'candidate_email',
             'candidate_account_status',
@@ -67,6 +71,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
             'candidate_note',
             'applied_at',
             'submission_number',
+            'candidate_open_jobs',
             'last_reminded_at',
             'ai_match_score',
             'ai_match_level',
@@ -146,6 +151,41 @@ class ApplicationAssessmentSerializer(serializers.Serializer):
 
 class ApplicationStatusDecisionSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Application.DECISION_STATUSES)
+
+
+class ApplicationBulkStatusSerializer(serializers.Serializer):
+    public_ids = serializers.ListField(
+        child=serializers.CharField(max_length=50), allow_empty=False, max_length=100
+    )
+    status = serializers.ChoiceField(choices=Application.DECISION_STATUSES)
+
+
+class ApplicationBulkStatusResultSerializer(serializers.Serializer):
+    changed = serializers.IntegerField()
+    skipped = serializers.IntegerField()
+
+
+class ApplicationStatusCountsSerializer(serializers.Serializer):
+    total = serializers.IntegerField()
+    unanswered = serializers.IntegerField()
+    by_status = serializers.DictField(child=serializers.IntegerField())
+
+
+class ApplicationInterviewSerializer(serializers.Serializer):
+    """One interview appointment of an application, read-only."""
+
+    public_id = serializers.CharField()
+    conversation = serializers.CharField(source='conversation.public_id')
+    starts_at = serializers.DateTimeField()
+    duration_minutes = serializers.IntegerField()
+    mode = serializers.CharField()
+    location = serializers.CharField()
+    meeting_url = serializers.CharField()
+    note = serializers.CharField()
+    status = serializers.CharField()
+    candidate_note = serializers.CharField()
+    responded_at = serializers.DateTimeField(allow_null=True)
+    created_at = serializers.DateTimeField()
 
 
 class ApplicationBulkDeleteSerializer(serializers.Serializer):

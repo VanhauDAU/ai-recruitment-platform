@@ -61,15 +61,6 @@
 .fit-chip-button { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 999px; }
 .fit-chip-button:hover .fit-chip { border-color: color-mix(in srgb, var(--brand-primary) 55%, #fff); }
 .fit-chip-button:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
-.fit-card { padding: 12px 16px; border-bottom: 1px solid #f1f5f9; }
-.fit-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.fit-card__head h3 { margin: 0; font-size: 13px; font-weight: 800; color: #0f172a; }
-.fit-card__link {
-  display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 0; border: 0; background: none;
-  font-size: 12px; font-weight: 600; color: var(--brand-primary-hover); cursor: pointer;
-}
-.fit-card__link:hover { text-decoration: underline; }
-.fit-card__link .anticon { font-size: 9px; }
 .fit-drawer__job { margin: 0 0 14px; font-size: 13px; color: #64748b; }
 .fit-drawer__note { margin: 0; font-size: 13px; line-height: 1.6; color: #64748b; }
 .fit-drawer__how { margin-top: 20px; padding: 12px 14px; border-radius: 12px; background: #f8fafc; }
