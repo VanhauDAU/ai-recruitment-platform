@@ -597,7 +597,7 @@ test('employer dashboard: charts and action buttons stay visible and responsive'
   await expect(page.getByRole('heading', { name: 'Xu hướng hồ sơ ứng tuyển' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Phễu tuyển dụng' })).toBeVisible()
   await expect(page.getByRole('img', { name: /Biểu đồ đường cong hồ sơ ứng tuyển 7 ngày/ })).toBeVisible()
-  await expect(page.getByRole('img', { name: /^Phễu tuyển dụng: Nhận hồ sơ: 0/ })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Phễu tuyển dụng' }).getByRole('progressbar', { name: 'Nhận hồ sơ: 0' })).toBeAttached()
 
   const dashboardPrimaryAction = page.getByRole('link', { name: /Đăng tin mới/ }).first()
   const dashboardSecondaryAction = page.getByRole('link', { name: /Quản lý hồ sơ/ })
@@ -838,8 +838,9 @@ test('employer workspace: completed verification redirects away from the checkli
   await expect(page).toHaveURL(/\/tuyendung\/app\/tong-quan$/)
   await expect(page.getByRole('heading', { name: /Xin chào, Nguyễn An/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Xác thực thông tin' })).toHaveCount(0)
-  await expect(page.getByLabel('Các bước xác thực').getByRole('link')).toHaveCount(5)
-  await expect(page.getByLabel('Đăng tin tuyển dụng đầu tiên')).toBeVisible()
+  // One verification block lists the steps still missing in the dashboard read model.
+  await expect(page.getByRole('list', { name: 'Các bước xác thực' }).getByRole('link')).toHaveCount(5)
+  await expect(page.getByRole('link', { name: /Đăng tin mới/ }).first()).toHaveAttribute('href', '/tuyendung/app/tin-tuyen-dung/tao-moi')
   await expectNoHorizontalOverflow(page)
 })
 

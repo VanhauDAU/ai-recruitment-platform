@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
-import FlashBadgeProgressCard from './FlashBadgeProgressCard'
+import FlashBadgePanel from './FlashBadgePanel'
 
 const badge = (overrides = {}) => ({
   enabled: true,
@@ -20,14 +20,15 @@ const badge = (overrides = {}) => ({
 })
 
 function renderCard(value) {
-  return render(<MemoryRouter><FlashBadgeProgressCard badge={value} /></MemoryRouter>)
+  return render(<MemoryRouter><FlashBadgePanel badge={value} /></MemoryRouter>)
 }
 
-describe('FlashBadgeProgressCard', () => {
+describe('FlashBadgePanel', () => {
   it('lists each criterion and sends the recruiter to the waiting applications', () => {
     renderCard(badge())
 
-    expect(screen.getByText('Chưa đạt', { selector: 'span.rounded-full' })).toBeVisible()
+    expect(screen.getByText('Chưa đạt', { selector: '.ds-badge__text' })).toBeVisible()
+    expect(screen.getAllByRole('img', { name: 'Chưa đạt' })).toHaveLength(2)
     expect(screen.getByText('Phản hồi trong 72 giờ: 50% (cần từ 80%)')).toBeVisible()
     expect(screen.getByText('2 hồ sơ đang chờ quá hạn')).toBeVisible()
     expect(screen.getByText('1 hồ sơ sẽ quá hạn trong 24 giờ tới')).toBeVisible()
@@ -50,7 +51,7 @@ describe('FlashBadgeProgressCard', () => {
     expect(screen.getByText('Đang đạt')).toBeVisible()
     expect(screen.queryByRole('link')).toBeNull()
 
-    rerender(<MemoryRouter><FlashBadgeProgressCard badge={badge({ enabled: false })} /></MemoryRouter>)
+    rerender(<MemoryRouter><FlashBadgePanel badge={badge({ enabled: false })} /></MemoryRouter>)
     expect(screen.queryByText('Huy hiệu Sấm Chớp')).toBeNull()
   })
 })

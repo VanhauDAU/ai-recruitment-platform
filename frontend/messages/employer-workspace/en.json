@@ -91,24 +91,6 @@
   "employer_workspace_auth_visual_growth": "New jobs, last 7 days",
   "employer_workspace_auth_footer_tagline": "The recruitment platform for businesses.",
   "employer_workspace_setup_notice": "Protecting candidate data is a shared responsibility. Complete your account details before you start hiring.",
-  "employer_workspace_dash_priority_eyebrow": "Today's priorities",
-  "employer_workspace_dash_priority_title": "Action items",
-  "employer_workspace_dash_new_applications": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} new application",
-        "countPlural=other": "{count} new applications"
-      }
-    }
-  ],
-  "employer_workspace_dash_new_applications_detail": "Review and update their status",
   "employer_workspace_dash_unpublished_drafts": [
     {
       "declarations": [
@@ -124,11 +106,6 @@
       }
     }
   ],
-  "employer_workspace_dash_drafts_detail": "Finish and publish so candidates can see them",
-  "employer_workspace_dash_employer_verified": "Verified employer",
-  "employer_workspace_dash_complete_verification": "Complete verification",
-  "employer_workspace_dash_employer_verified_detail": "Your employer profile has been approved",
-  "employer_workspace_dash_complete_verification_detail": "Unlock more workspace features",
   "employer_workspace_dash_company_fallback": "Your company",
   "employer_workspace_dash_company_profile": "Company profile",
   "employer_workspace_dash_company_size": "{size} employees",
@@ -136,19 +113,10 @@
   "employer_workspace_dash_step_representative_docs": "Submit representative documents",
   "employer_workspace_dash_step_data_processing_doc": "Submit personal data document",
   "employer_workspace_dash_step_dpa": "Accept the DPA",
-  "employer_workspace_dash_important_notice": "Important notice",
-  "employer_workspace_dash_candidate_data_protected": "Candidate data is protected",
   "employer_workspace_dash_candidate_data_default": "Complete verification to unlock access to candidate data.",
   "employer_workspace_dash_journey_title": "Complete your hiring workspace",
-  "employer_workspace_dash_journey_progress": "{completed}/{total} verification steps · Protect your account and candidate data",
+  "employer_workspace_dash_journey_progress": "{completed}/{total} steps",
   "employer_workspace_dash_journey_steps": "Verification steps",
-  "employer_workspace_dash_first_job": "Post your first job",
-  "employer_workspace_dash_first_job_cta": "Ready to hire? Post your first job to start receiving applications.",
-  "employer_workspace_dash_job_status_active": "Active",
-  "employer_workspace_dash_job_status_hidden": "Hidden",
-  "employer_workspace_dash_job_status_expired": "Expired",
-  "employer_workspace_dash_job_status_draft": "Draft",
-  "employer_workspace_dash_job_status_closed": "Closed",
   "employer_workspace_dash_empty_jobs_title": "No job postings yet",
   "employer_workspace_dash_empty_applications_title": "No applications yet",
   "employer_workspace_dash_empty_jobs_text": "Create your first job posting to start reaching the right candidates.",
@@ -283,14 +251,9 @@
     }
   ],
   "employer_workspace_dash_daily_peak": "Daily peak",
-  "employer_workspace_dash_seven_day_total": "7-day total",
-  "employer_workspace_dash_days_with_applications": "Days with applications",
-  "employer_workspace_dash_verification_in_progress": "Employer verification in progress",
   "employer_workspace_dash_greeting": "Hello, {name}",
-  "employer_workspace_dash_greeting_subtitle": "See your hiring performance at a glance, prioritize new applications and pick up today's key tasks.",
   "employer_workspace_dash_manage_applications": "Manage applications",
   "employer_workspace_dash_load_error": "Couldn't load the employer dashboard.",
-  "employer_workspace_check_connection": "Check your connection and try again.",
   "employer_workspace_retry": "Try again",
   "employer_workspace_app_source_applied": "Candidate applied directly",
   "employer_workspace_app_source_recommended": "System recommendation",
@@ -535,8 +498,6 @@
   "employer_workspace_activity_period_all": "All time",
   "employer_workspace_activity_period_days": "{days} days",
   "employer_workspace_activity_empty_filtered": "No activity in this group or period",
-  "employer_workspace_load_more": "Load more",
-  "employer_workspace_shown_of": "Showing {shown} of {total}",
   "employer_workspace_notifications_unread_only": "Unread only",
   "employer_workspace_notifications_mark_read": "Mark as read",
   "employer_workspace_notifications_empty_filtered": "No notifications match these filters",
