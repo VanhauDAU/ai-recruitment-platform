@@ -8,6 +8,36 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Changed — Design system mới cho cổng nhà tuyển dụng, bỏ antd (ADR-0036)
+
+- Bộ giao diện tự sở hữu trên Base UI + Tailwind thay antd, phong cách tối giản trung tính
+  ([design-system.md](docs/08-frontend/design-system.md), xem trực quan ở `/__ui` khi chạy dev):
+  - Token `--ds-*` một nơi (`shared/ui/theme`), có sẵn giá trị tối; utility Tailwind `bg-surface`, `text-fg-muted`…
+  - `shared/ui/core`: khoảng 40 component (nút, ô nhập, Select/Combobox, DatePicker, Dialog, Sheet, Menu, Tabs,
+    Badge, Alert, EmptyState, QueryState, Pagination, FileDrop, Lightbox…), `shared/ui/data-table` (sort theo
+    `aria-sort`, chọn dòng, tự thành thẻ khi hẹp), `shared/ui/layout` (AppShell, Page, PageHeader, Panel, Toolbar…).
+  - Form dùng react-hook-form (`useAppForm`, `applyServerErrors` thay các hàm map lỗi DRF tự viết); icon lucide-react.
+- Toàn bộ cổng NTD chuyển sang bộ mới, giữ URL, API và nghiệp vụ:
+  - Khung riêng `EmployerWorkspaceLayout` (sidebar và thanh trên nền tối, tách khỏi layout admin); mỗi trang tự có
+    tiêu đề, nút quay lại và hành động chính. Sidebar: trang dùng hằng ngày luôn hiện, "Nguồn ứng viên" và
+    "Tài khoản" là nhóm mở/thu.
+  - Bảng tin (một khối xác thực, phễu 3D), tin tuyển dụng (danh sách, chi tiết, form đăng tin), hồ sơ ứng tuyển,
+    tìm CV, kho ứng viên, danh sách chặn, lịch phỏng vấn, công ty và trang công ty, chiến dịch, tài khoản và
+    cài đặt, đăng nhập/đăng ký NTD.
+  - Một kiểu xác nhận (`ConfirmAction`), một kiểu tải/lỗi/trống (`QueryState`), một bảng dữ liệu, pill trạng thái
+    do entity sở hữu; helper chép nhiều nơi (initials, tiền, ngày, số điện thoại, nhãn tin, bước xác thực) gom về
+    `shared/lib` và entity.
+- Khối dùng chung đổi theo, nên cũng đổi giao diện ở cổng ứng viên/quản trị nơi chúng xuất hiện: hộp xác nhận,
+  ProCV Connect (bỏ connect-kit), banner cookie, toast, chuông thông báo.
+- Số đo: tệp import antd 575 → 375 (cổng NTD 165 → 0, khóa bằng ratchet `scripts/check-antd-usage.mjs` trong
+  `npm run lint`); selector `.ant-*` trong CSS 465 → 253. Bundle khởi tạo 260,6 KiB JS / 30,9 KiB CSS (trần 268/35);
+  utility của cổng NTD nằm trong `employer-portal.css` tải lười, guard năng lực NTD tải lười.
+
+#### Changed — CI frontend
+
+- Cache `node_modules` theo lockfile + phiên bản Node.
+- Test đơn vị 10 shard × 1 worker → 4 shard × 2 worker; e2e smoke 7 shard → 4 (desktop 2, tablet 1, mobile 1).
+
 #### Added — Lịch phỏng vấn (ADR-0035)
 
 - Trang `/tuyendung/app/lich-phong-van` (menu Quản lý CV):
