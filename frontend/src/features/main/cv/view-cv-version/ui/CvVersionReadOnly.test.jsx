@@ -10,7 +10,7 @@ vi.mock('@/entities/cv/cv', () => ({
     preview(props)
     return <div data-testid="immutable-preview">{props.rendererKey}</div>
   },
-  UploadedCvPreview: ({ publicId }) => <div data-testid="source-file-preview">{publicId}</div>,
+  UploadedCvPages: ({ publicId }) => <div data-testid="source-file-preview">{publicId}</div>,
 }))
 
 const immutableResponse = {

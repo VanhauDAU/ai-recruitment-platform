@@ -1,7 +1,7 @@
 import { ScanIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react'
 import { useState } from 'react'
 import { applicationKeys, getApplicationCvFile } from '@/entities/application/application'
-import { CvDocumentPreview, UploadedCvPreview } from '@/entities/cv/cv'
+import { CvDocumentPreview, UploadedCvPages } from '@/entities/cv/cv'
 import { DownloadApplicationCvButton } from '@/features/employer/candidate/download-application-cv'
 import { ShareApplicationReviewButton } from '@/features/employer/candidate/share-application-review'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
@@ -9,7 +9,7 @@ import { m } from '@/shared/config/i18n'
 import { Alert, Button, EmptyState, IconButton, LoadingState, Segmented, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { documentFromVersion } from '../model/application-workspace'
-import useCvZoom, { CV_PAGE_WIDTH } from '../model/use-cv-zoom'
+import useCvZoom from '../model/use-cv-zoom'
 import ApplicationExtractedProfile from './ApplicationExtractedProfile'
 import './application-workspace.css'
 
@@ -54,7 +54,8 @@ export default function ApplicationCvPreview({
   const sourceFile = Boolean(snapshot?.cv?.has_source_file)
   const previewDocument = sourceFile ? null : documentFromVersion(snapshot?.cv)
   const ready = Boolean(selectedPublicId && !loading && !error)
-  const zoomable = ready && !showProfile && Boolean(previewDocument || sourceFile)
+  // Tệp gốc có thanh thu phóng riêng trong trình xem PDF; cụm nút này chỉ cho bản dựng.
+  const zoomable = ready && !showProfile && Boolean(previewDocument)
   const { containerRef, ...zoom } = useCvZoom(zoomable, selectedPublicId)
   const cvTitle = snapshot?.submitted_cv_title
     || selectedApplication?.submitted_cv_title
@@ -115,15 +116,12 @@ export default function ApplicationCvPreview({
           )}
           {ready && !sourceFile && !previewDocument && <EmptyState compact title={m.employer_workspace_app_no_cv_preview()} />}
           {ready && sourceFile && (
-            // Trình xem PDF tự vừa bề rộng khung (`view=FitH`), nên đổi bề rộng là đổi mức thu phóng.
-            <div className="aw-cv-stage aw-cv-stage--file">
-              <UploadedCvPreview
-                source={{ queryKey: applicationKeys.cvFile(selectedPublicId), load: () => getApplicationCvFile(selectedPublicId) }}
-                title={cvTitle}
-                className="aw-cv-file"
-                style={{ width: CV_PAGE_WIDTH * zoom.zoom }}
-              />
-            </div>
+            // Vẽ bằng pdf.js: vừa bề rộng khung kể cả Safari trên iPhone, tự thu phóng bên trong.
+            <UploadedCvPages
+              source={{ queryKey: applicationKeys.cvFile(selectedPublicId), load: () => getApplicationCvFile(selectedPublicId) }}
+              title={cvTitle}
+              className="aw-cv-file"
+            />
           )}
           {ready && previewDocument && (
             <div className="aw-cv-stage">

@@ -54,5 +54,11 @@
   "ui_section_navigation": "Sections",
   "ui_rating": "{value} of {max} stars",
   "ui_color_hex": "Hex color",
-  "ui_close_dialog": "Close dialog"
+  "ui_close_dialog": "Close dialog",
+  "ui_zoom": "Zoom",
+  "ui_zoom_in": "Zoom in",
+  "ui_zoom_out": "Zoom out",
+  "ui_zoom_fit": "Fit to width",
+  "ui_cv_file_failed": "Could not display the CV file",
+  "ui_cv_uploaded": "Uploaded CV"
 }

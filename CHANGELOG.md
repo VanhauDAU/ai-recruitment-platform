@@ -8,6 +8,15 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Fixed — CV tải lên bị cắt mép trên iPhone, giờ vừa khung và thu phóng được
+
+- Safari trên iPhone bỏ qua `view=FitH` của trình xem PDF trong `iframe`, vẽ trang ở cỡ gốc rồi cắt mép phải.
+  CV tải lên (PDF, hoặc DOCX máy chủ đã đổi sang PDF) giờ vẽ bằng pdf.js (`UploadedCvPages`, gói `pdfjs-dist` bản
+  legacy, chỉ nạp khi mở CV): mặc định vừa bề rộng khung, phóng to tới 300% bằng nút, chụm hai ngón hoặc
+  Ctrl/⌘ + cuộn, nút "Vừa khung" để quay về; trang được vẽ lại cho nét khi ngừng thu phóng.
+- Áp dụng ở hộp thoại "Hồ sơ NTD nhìn thấy", trang xem/chia sẻ CV và khung xem CV ứng tuyển của nhà tuyển dụng
+  (cụm thu phóng cũ chỉ còn cho CV dựng sẵn). Gỡ `UploadedCvPreview` (iframe) không còn nơi dùng.
+
 #### Fixed — Popup đăng nhập và header ứng viên trên điện thoại
 
 - `Alert` dùng chung: nút đóng tách khỏi cụm hành động, luôn ở góc phải dòng đầu; dưới 640px chỉ nút hành động có chữ

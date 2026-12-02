@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Grid, Modal, Skeleton, Tabs } from 'antd'
 import { ExtractedProfile } from '@/entities/application/job-fit'
-import { FittedCvPreview, getCvOwnerView, UploadedCvPreview } from '@/entities/cv/cv'
+import { FittedCvPreview, getCvOwnerView, UploadedCvPages } from '@/entities/cv/cv'
 import { m } from '@/shared/config/i18n'
 import { LoadingState } from '@/shared/ui/core'
 import { getCvExtractedProfile } from '../api/recruiter-profile.api'
@@ -20,7 +20,8 @@ function CvColumn({ cv }) {
     enabled: cv.cv_type !== 'uploaded',
   })
   if (cv.cv_type === 'uploaded') {
-    return <UploadedCvPreview publicId={cv.public_id} title={cv.title} className="rp-file" />
+    // Vẽ bằng pdf.js: Safari trên iPhone cắt trang trong trình xem PDF của trình duyệt.
+    return <UploadedCvPages publicId={cv.public_id} title={cv.title} className="rp-file" />
   }
   if (isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 10 }} />} />
   if (isError || !data) return <p className="rp-muted">{m.candidate_recruiter_profile_cv_failed()}</p>

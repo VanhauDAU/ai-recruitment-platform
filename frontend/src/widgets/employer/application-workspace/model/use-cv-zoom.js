@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 // Bề rộng trang CV ở mức 100% (khớp `usePreviewFitZoom`).
-export const CV_PAGE_WIDTH = 842
+const CV_PAGE_WIDTH = 842
 const STEPS = [0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2]
 const MIN = STEPS[0]
 const MAX = STEPS.at(-1)
