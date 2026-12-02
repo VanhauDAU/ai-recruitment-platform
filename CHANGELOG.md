@@ -33,6 +33,17 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
   `npm run lint`); selector `.ant-*` trong CSS 465 → 253. Bundle khởi tạo 260,6 KiB JS / 30,9 KiB CSS (trần 268/35);
   utility của cổng NTD nằm trong `employer-portal.css` tải lười, guard năng lực NTD tải lười.
 
+#### Added — Drawer hồ sơ ứng tuyển
+
+- Tab "Lịch sử ứng tuyển": các tin của công ty mà ứng viên đang ứng tuyển, mới nhất trước, kèm trạng thái tin,
+  trạng thái hồ sơ, ngày ứng tuyển; "Xem chi tiết" chuyển drawer sang hồ sơ đó.
+- Tab "Đánh giá AI" làm lại: vòng điểm và kết luận, thẻ từng tiêu chí, kỹ năng có/thiếu kèm câu trích CV,
+  thêm "Yêu cầu của tin" (đạt / một phần / chưa thấy, kèm câu trích) vốn có trong kết quả nhưng chưa hiển thị;
+  "Điểm được tính thế nào" thu gọn được.
+- Tab "Thông tin ứng tuyển": lịch sử xử lý chuyển sang cột trái, CV chiếm trọn cột phải và dính khi cuộn.
+- Drawer phủ vùng nội dung làm tối và nhòe sidebar phía sau.
+- API: `GET employer/applications/` trả thêm `job_effective_state` (trạng thái hiệu lực của tin).
+
 #### Changed — CI frontend
 
 - Cache `node_modules` theo lockfile + phiên bản Node.
