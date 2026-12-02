@@ -8,6 +8,17 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Danh sách tin công khai có cache, không tải cột văn bản dài, gunicorn 16 slot
+
+- `GET /api/public/jobs/` cache 60 giây theo bộ tham số lọc (dùng chung cho mọi người xem). Khóa có số phiên bản: mọi lần ghi tin, công ty, NTD, hồ sơ xác thực, chiến dịch, tài khoản hay cấu hình đều tăng phiên bản (`bump_public_cache_version`), nên tin bị ẩn hoặc NTD bị khóa biến mất ngay; trình duyệt không được giữ bản sao.
+- Thẻ danh sách không còn đọc mô tả, yêu cầu, quyền lợi và bản chụp duyệt (`defer`); số truy vấn không đổi.
+- gunicorn của backend 4 worker × 2 thread → 4 worker × 4 thread.
+- Local, DB 1.194 tin: trang danh sách chưa cache khoảng 30–90 ms, đã cache khoảng 1 ms, không truy vấn.
+- Cùng cơ chế cache có phiên bản cho chi tiết tin (API và trang SEO `/viec-lam/<slug>`), tin nổi bật, gợi ý từ khóa, việc làm gần tôi (danh sách và bản đồ; toạ độ vốn đã làm tròn 3 chữ số).
+- Tin nổi bật: seed luân phiên ngẫu nhiên của mỗi lần tải trang được gom vào 16 nhóm `r0`…`r15` (`best_jobs_rotation_bucket`) để cache được; cùng seed vẫn cùng nhóm nên phân trang ổn định, trang chủ vẫn luân phiên giữa các lượt vào.
+- Local: các API của luồng khách khi đã cache 1–3 ms (chưa cache 14–58 ms).
+- nginx micro-cache 5 giây (`snippets/public-microcache.conf`, vùng `procv_public`) cho GET `/api/public/jobs/`, `/api/public/companies/` và trang HTML SEO của khách: request lặp lại do nginx trả thẳng. Khóa gồm ngôn ngữ (Accept-Language) và Origin; có `Authorization` thì bỏ qua cache; response có Set-Cookie không cache. Khách chưa đăng nhập có thể thấy dữ liệu cũ tối đa khoảng 5 giây. Header `X-Cache-Status` để kiểm tra.
+- gunicorn 6 worker × 2 thread (giảm tranh chấp GIL khi tải cao), `mem_limit` backend 1.792 MB.
 #### Fixed — CV tải lên bị cắt mép trên iPhone, giờ vừa khung và thu phóng được
 
 - Safari trên iPhone bỏ qua `view=FitH` của trình xem PDF trong `iframe`, vẽ trang ở cỡ gốc rồi cắt mép phải.

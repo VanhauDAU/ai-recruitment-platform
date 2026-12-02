@@ -224,21 +224,22 @@ services:
     <<: *backend
     environment:
       <<: *prod-env
-      # Chỉ tiến trình web: một query chậm không được giữ slot gunicorn (8 slot).
+      # Chỉ tiến trình web: một query chậm không được giữ slot gunicorn (12 slot).
       DB_STATEMENT_TIMEOUT_MS: '15000'
       DB_IDLE_IN_TRANSACTION_TIMEOUT_MS: '30000'
     command: >-
       gunicorn config.wsgi:application
       --bind 0.0.0.0:8000
-      --workers 4 --threads 2
+      --workers 6 --threads 2
       --timeout 90 --graceful-timeout 30
       --max-requests 1000 --max-requests-jitter 100
       --worker-tmp-dir /dev/shm
     # Không bật access log của gunicorn: nginx đã ghi mỗi request một lần.
     # --worker-tmp-dir /dev/shm: heartbeat của worker không chặn khi đĩa chậm.
     pids_limit: 256
-    # Đo trên VPS 26/11 sau khi nạp dữ liệu: ~920 MB (sát trần 1 GB cũ).
-    mem_limit: 1280m
+    # Đo trên VPS 26/11 sau khi nạp dữ liệu: ~920 MB với 4 worker; 6 worker (03/12, giảm
+    # tranh chấp GIL khi tải cao) cần thêm ~2 worker x 230 MB.
+    mem_limit: 1792m
     healthcheck:
       # Readiness (DB + 2 Redis): deploy.sh chờ healthy nghĩa là sẵn sàng phục vụ.
       # Host + proto như request đi qua nginx; không thì ALLOWED_HOSTS trả 400
