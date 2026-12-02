@@ -47,6 +47,8 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Logo nền tối: cấu hình mới `brand_logo_dark_url` (nhóm "Logo & biểu tượng", mặc định
   `/images/logo/logo-full-dark.webp`); thanh bên NTD, trang thiết lập NTD và thanh bên quản trị dùng logo này,
   bỏ ô nền trắng bọc logo. Môi trường đã chạy cần `seed_sitecontent` để có khóa mới.
+- Sidebar thu gọn (NTD, quản trị) và thanh trên mobile của NTD dùng favicon làm logo thu gọn (`BrandLogo variant="icon"`,
+  `AppShell brandCompact`).
 - Nút "ProCV Connect" trên thanh trên: viên thuốc gradient xanh dương → xanh ngọc, vệt sáng chạy quanh viền
   (tắt khi người dùng chọn giảm chuyển động), dưới 640px chỉ còn icon.
 - API: `GET employer/applications/` trả thêm `job_effective_state` (trạng thái hiệu lực của tin).
