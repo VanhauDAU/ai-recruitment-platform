@@ -278,6 +278,9 @@ dụng`, `Quản trị ProCV`. Riêng trang chủ dùng nguyên `seo_default_tit
   `scripts/check-antd-usage.mjs` (số tệp mỗi vùng chỉ giảm, `--update` sau khi giảm). Design
   system không được import antd. Icon dùng `lucide-react` (tên `XxxIcon`), logo mạng xã hội
   `shared/ui/icons/BrandIcon`.
+- Cổng ứng viên dùng cùng component nhưng giữ giao diện cũ qua skin token (`data-skin="candidate"`
+  trên `<html>`, `shared/ui/theme/candidate-skin.css`); xem mục "Skin cổng ứng viên" của
+  design-system.md trước khi đổi màn ứng viên.
 - Trang workspace NTD tự đặt `Page` + `PageHeader` (tiêu đề, quay lại, hành động chính); layout
   không suy tiêu đề hay nút quay lại từ URL.
 - Component core mang CSS riêng (`ds-*`, đặt cạnh component). Utility Tailwind trong
