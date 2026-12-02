@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react'
 import { ProcvMascot } from '@/shared/ui/mascot'
+import { prefersReducedMotion } from '@/shared/lib/motion'
 
 const PHASES = [
   { emotion: 'happy', pose: 'wave' },
   { emotion: 'thinking', pose: 'neutral' },
   { emotion: 'success', pose: 'thumbsUp' },
 ]
-
-function prefersReducedMotion() {
-  if (typeof window === 'undefined') return false
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-}
 
 export default function HomeHeroMascot() {
   const [phase, setPhase] = useState(0)

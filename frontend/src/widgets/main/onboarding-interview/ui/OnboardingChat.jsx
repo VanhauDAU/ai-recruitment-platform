@@ -4,6 +4,7 @@ import { Button } from 'antd'
 import { jobPreferenceFieldErrors, saveJobPreferences, useJobPreferenceCatalog } from '@/features/main/job/configure-job-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { useReducedMotion } from '@/shared/hooks/use-reduced-motion'
 import { useVisualViewportBottomInset } from '@/shared/hooks/use-visual-viewport-bottom-inset'
 import { ProcvMascot } from '@/shared/ui/mascot'
 import { buildTranscript } from '../model/chat-transcript'
@@ -53,7 +54,7 @@ function useTypingPause(liveId, reducedMotion) {
  */
 export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, user }) {
   const catalog = useJobPreferenceCatalog()
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const reducedMotion = useReducedMotion()
   // Ẩn/thu gọn bằng JS thay vì class `hidden sm:*`: nút dùng chung đã có
   // `inline-flex` nên hai utility display sẽ tranh nhau theo thứ tự stylesheet.
   const compact = !useMediaQuery('(min-width: 640px)')

@@ -6,7 +6,7 @@ import { submitFeedback } from '../api/submit-feedback.api'
 import { useSession } from '@/entities/account/session'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
-import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { useReducedMotion } from '@/shared/hooks/use-reduced-motion'
 import AnimatedEmoji from '@/shared/ui/AnimatedEmoji'
 
 // Chủ đề góp ý — khớp Feedback.Category ở backend.
@@ -53,7 +53,7 @@ function FeedbackModal({ open, onClose }) {
   const [topicError, setTopicError] = useState(false)
   const [satisfaction, setSatisfaction] = useState(null)
   const [hoveredSatisfaction, setHoveredSatisfaction] = useState(null)
-  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const reduceMotion = useReducedMotion()
   const [submitting, setSubmitting] = useState(false)
   const [form] = Form.useForm()
 

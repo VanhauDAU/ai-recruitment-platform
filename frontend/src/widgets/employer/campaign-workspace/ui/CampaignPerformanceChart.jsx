@@ -2,7 +2,7 @@ import { ChartLine } from 'lucide-react'
 import { useId, useMemo, useState } from 'react'
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 import { getIntlLocale, m } from '@/shared/config/i18n'
-import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { useReducedMotion } from '@/shared/hooks/use-reduced-motion'
 import { EmptyState } from '@/shared/ui/core'
 
 const SERIES = [
@@ -116,7 +116,7 @@ function EmptyChart({ summaryId }) {
 
 export default function CampaignPerformanceChart({ data = [] }) {
   const [activeIndex, setActiveIndex] = useState(null)
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const reducedMotion = useReducedMotion()
   const generatedId = useId().replaceAll(':', '')
   const summaryId = `campaign-chart-summary-${generatedId}`
   const tooltipId = `campaign-chart-tooltip-${generatedId}`

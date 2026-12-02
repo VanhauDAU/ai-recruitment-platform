@@ -17,6 +17,7 @@ import { cx } from '@/shared/lib/cx'
 import { Alert, Badge, Button, EmptyState, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import './application-match.css'
+import { prefersReducedMotion } from '@/shared/lib/motion'
 
 const POLL_MS = 5000
 const FAILED_COPY = {
@@ -43,12 +44,10 @@ function Meter({ value, index = 0 }) {
 
 const RING_RADIUS = 42
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
-const reducedMotion = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-
 /** Vòng điểm tổng: cung quét tới điểm kèm núm ở đầu cung, số ở giữa đếm lên cùng nhịp. */
 function ScoreRing({ score }) {
   const gradientId = `amx-${useId().replace(/[^\w-]/g, '')}`
-  const still = reducedMotion()
+  const still = prefersReducedMotion()
   const counted = useCountUp(score, { duration: 1100, enabled: !still })
   const ratio = Math.min(100, Math.max(0, score)) / 100
   const offset = RING_LENGTH * (1 - ratio)

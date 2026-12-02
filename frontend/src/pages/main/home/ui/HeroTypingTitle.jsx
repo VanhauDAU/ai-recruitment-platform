@@ -1,6 +1,7 @@
 import { Typography } from 'antd'
 import { useEffect, useState } from 'react'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { useReducedMotion } from '@/shared/hooks/use-reduced-motion'
 
 const TAGLINES = ['Tạo CV chuyên nghiệp', 'Tìm việc nhanh chóng', 'Tuyển dụng hiệu quả']
 const PHRASES = TAGLINES.map((phrase) => Array.from(phrase))
@@ -42,7 +43,7 @@ function useTypewriter(enabled) {
 /** Tiêu đề hero: điện thoại gõ lần lượt từng vế; desktop và người tắt chuyển động thấy câu tĩnh. */
 export default function HeroTypingTitle({ siteName }) {
   const isPhone = useMediaQuery('(max-width: 767px)')
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const reducedMotion = useReducedMotion()
   const typing = isPhone && !reducedMotion
   const { text, resting } = useTypewriter(typing)
   const fullTitle = `${siteName} — ${TAGLINES.join(', ')}`

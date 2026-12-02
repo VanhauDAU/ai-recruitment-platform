@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-
-const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+import { prefersReducedMotion } from '@/shared/lib/motion'
 
 // Số đếm từ 0 tới `target` trong `duration` ms (một lần khi kết quả hiện ra).
 // Người dùng bật "giảm chuyển động" thì hiện ngay giá trị cuối.

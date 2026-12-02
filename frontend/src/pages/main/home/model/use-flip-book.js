@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { useReducedMotion } from '@/shared/hooks/use-reduced-motion'
 import { playSoundEffect } from '@/shared/lib/sound-player'
 
 const AUTO_FLIP_MS = 5000
@@ -21,7 +21,7 @@ export const CLOSED = -1
  * `count` là tổng số trang kể cả bìa, luôn lẻ (bìa + các cặp trang).
  */
 export function useFlipBook(count) {
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const reducedMotion = useReducedMotion()
   const [first, setFirst] = useState(CLOSED)
   const [turning, setTurning] = useState(null)
   const [playing, setPlaying] = useState(true)

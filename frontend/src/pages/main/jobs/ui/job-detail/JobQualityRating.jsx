@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { message } from '@/shared/lib/toast'
-import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { useReducedMotion } from '@/shared/hooks/use-reduced-motion'
 import AnimatedEmoji from '@/shared/ui/AnimatedEmoji'
 import './job-rating.css'
 
@@ -39,7 +39,7 @@ export default function JobQualityRating({ jobId }) {
   ))
   const [showThanks, setShowThanks] = useState(false)
   const [hovered, setHovered] = useState(null)
-  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const reduceMotion = useReducedMotion()
   const selectedOption = RATING_OPTIONS.find((option) => option.value === selected)
   const needsReason = selected !== null && selected <= 3
   const canSubmit = selected !== null && (!needsReason || issues.length > 0)

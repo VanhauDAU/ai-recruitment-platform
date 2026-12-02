@@ -1,13 +1,10 @@
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { m } from '@/shared/config/i18n'
+import { prefersReducedMotion } from '@/shared/lib/motion'
 
 const AUTO_SLIDE_MS = 5000
 const SWIPE_MIN_PX = 40
-
-function prefersReducedMotion() {
-  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-}
 
 /**
  * Carousel mờ dần giữa các slide. Tự chuyển mỗi 5 giây; dừng khi rê chuột,

@@ -2,7 +2,7 @@ import { MailFilled, PhoneFilled } from '@ant-design/icons'
 import { useMemo, useState } from 'react'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
-import ChatShowcase from '@/shared/ui/ChatShowcase'
+import ChatShowcase from './ChatShowcase'
 
 const HOTLINE_BG_URL = '/images/home/hotline-bg.webp'
 const HOTLINE_ILLUSTRATION_URL = '/images/home/hotline-consultation.webp'
