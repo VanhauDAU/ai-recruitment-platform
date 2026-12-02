@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Fixed — Popup đăng nhập và header ứng viên trên điện thoại
+
+- `Alert` dùng chung: nút đóng tách khỏi cụm hành động, luôn ở góc phải dòng đầu; dưới 640px chỉ nút hành động có chữ
+  mới xuống dòng (trước đây nút ✕ rơi xuống một dòng riêng, khung lỗi cao gấp đôi).
+- Popup đăng nhập ứng viên hiện mascot như trang `/dang-nhap`, tựa lên mép trên bottom sheet (mobile) hoặc hộp thoại.
+- Header ứng viên trên điện thoại gọn lại: logo biểu tượng (`brand_logo_mark_url`) thay logo đầy đủ, nút Danh mục thấp
+  và nhỏ hơn, nút ProCV Connect chỉ còn icon nét trơn như chuông thông báo (bỏ nền gradient, quầng sáng, vệt xoay).
 #### Added — ProCV Connect trên điện thoại: thanh tab dưới, thông báo riêng của chat
 
 - Trang chat ứng viên (`/procv-connect`) dưới 768px có thanh tab nổi: Tin nhắn (badge hội thoại chưa đọc), Việc đã

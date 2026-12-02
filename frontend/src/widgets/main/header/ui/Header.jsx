@@ -151,15 +151,17 @@ export default function Header({ editorMode = false }) {
             <LineIcon name="arrowLeft" />
           </button>
         )}
-        <BrandLogo variant="full" className="shrink-0 cursor-pointer whitespace-nowrap" imageClassName="h-7 max-w-[112px] sm:h-9 sm:max-w-[190px]" />
+        {/* Điện thoại chỉ dùng logo biểu tượng để chừa chỗ cho nút Danh mục và các icon. */}
+        <BrandLogo variant="mark" className="shrink-0 cursor-pointer md:hidden" imageClassName="h-8 w-8" />
+        <BrandLogo variant="full" className="shrink-0 cursor-pointer whitespace-nowrap max-md:hidden" imageClassName="h-9 max-w-[190px]" />
         {/* Trình chỉnh sửa CV trên điện thoại cần chỗ cho chuông, tin nhắn, avatar. */}
         {!editorMode && <button
           type="button"
           aria-label={m.candidate_header_open_categories()}
           onClick={() => setMobileOpen(true)}
-          className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--brand-primary-soft)] pl-2.5 pr-3 text-sm font-semibold text-[var(--brand-primary-hover)] transition active:scale-95 md:hidden"
+          className="flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-[var(--brand-primary-soft)] px-2.5 text-[13px] font-semibold text-[var(--brand-primary-hover)] transition active:scale-95 md:hidden"
         >
-          <LineIcon name="layoutGrid" className="text-base" /> {m.candidate_header_categories()}
+          <LineIcon name="layoutGrid" className="text-[15px]" /> {m.candidate_header_categories()}
         </button>}
         <DesktopNavigation
           menus={menus}

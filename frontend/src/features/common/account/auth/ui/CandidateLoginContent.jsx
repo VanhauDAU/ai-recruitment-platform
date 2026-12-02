@@ -22,7 +22,8 @@ export default function CandidateLoginContent({ onSuccess }) {
       <SocialLoginButtons portal="main" action={m.account_social_action_login()} onSuccess={onSuccess} />
       <p className="auth-divider my-4">{m.account_auth_or_email()}</p>
 
-      <LoginForm portal="main" expectedRoles={['candidate']} onSuccess={onSuccess} withMascot={!onSuccess} />
+      {/* Trong popup mascot định vị theo khung hộp thoại nên tựa lên mép trên của sheet. */}
+      <LoginForm portal="main" expectedRoles={['candidate']} onSuccess={onSuccess} withMascot />
 
       <p className="auth-note">
         {m.account_auth_no_account()}{' '}
