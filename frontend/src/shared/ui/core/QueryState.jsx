@@ -36,5 +36,6 @@ function defaultIsEmpty(data) {
   if (data === null || data === undefined) return true
   if (Array.isArray(data)) return data.length === 0
   if (Array.isArray(data.results)) return data.results.length === 0
-  return false
+  // Object rỗng (API trả `{}`) là không có dữ liệu, không để children đọc `results` undefined.
+  return typeof data === 'object' && Object.keys(data).length === 0
 }
