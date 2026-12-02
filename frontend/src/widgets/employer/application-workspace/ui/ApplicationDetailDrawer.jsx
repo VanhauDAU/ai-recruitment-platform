@@ -12,7 +12,7 @@ import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { formatDate } from '@/shared/lib/format'
-import { Avatar, IconButton, Menu, Sheet, SheetTitle, SkeletonText, Tabs } from '@/shared/ui/core'
+import { Avatar, IconButton, LoadingState, Menu, Sheet, SheetTitle, SkeletonText, Tabs } from '@/shared/ui/core'
 import { candidateNameOf } from '../model/application-workspace'
 import { canScheduleInterview, useApplicationInterviews } from '../model/interview-rounds'
 import ApplicationAssessmentSection from './ApplicationAssessmentSection'
@@ -126,7 +126,7 @@ export default function ApplicationDetailDrawer({ workspace }) {
     application?.ai_match_status && {
       value: 'ai',
       label: m.employer_workspace_app_tab_ai(),
-      content: <Suspense fallback={<SkeletonText lines={6} />}><ApplicationMatchDetail application={application} /></Suspense>,
+      content: <Suspense fallback={<LoadingState fill delay={300} fallback={<SkeletonText lines={6} />} />}><ApplicationMatchDetail application={application} /></Suspense>,
     },
     application && {
       value: 'history',

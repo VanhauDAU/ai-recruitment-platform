@@ -8,7 +8,7 @@ import { CompanyPageEditors } from '@/features/employer/company/manage-company-p
 import { employerAppPath } from '@/shared/config/portals'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
-import { EmptyState, LinkButton, QueryState, Sheet, SkeletonText, Tabs } from '@/shared/ui/core'
+import { EmptyState, LinkButton, LoadingState, QueryState, Sheet, SkeletonText, Tabs } from '@/shared/ui/core'
 import { Page, PageHeader, Panel } from '@/shared/ui/layout'
 import CompanyPageHeader from './CompanyPageHeader'
 import CompanyPagePreview from './CompanyPagePreview'
@@ -28,7 +28,7 @@ const WORKSPACE_TABS = [
     label: m.employer_company_tab_content(),
     visible: (page) => Boolean(page.content_form),
     render: ({ page, focusCard }) => (
-      <Suspense fallback={<SkeletonText lines={8} />}>
+      <Suspense fallback={<LoadingState delay={300} fallback={<SkeletonText lines={8} />} />}>
         <CompanyContentEditor page={page} focusCard={focusCard} />
       </Suspense>
     ),

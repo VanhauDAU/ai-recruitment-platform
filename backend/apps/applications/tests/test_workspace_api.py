@@ -165,6 +165,7 @@ class RecruiterWorkspaceApiTests(APITestCase):
         self.assertEqual({row['candidate_open_jobs'] for row in rows}, {2})
         self.assertEqual(rows[0]['candidate_public_id'], self.candidate.public_id)
         self.assertEqual({row['job_effective_state'] for row in rows}, {'active'})
+        self.assertEqual({row['submitted_cv_has_file'] for row in rows}, {False})
 
         filtered = self.client.get(
             reverse('recruiter-application-list'),

@@ -7,6 +7,8 @@
   "ui_clear_search": "Clear search",
   "ui_search": "Search",
   "ui_loading": "Loading…",
+  "ui_loading_wait": "Loading, just a moment…",
+  "ui_loading_cv": "Loading the CV…",
   "ui_load_failed": "Couldn't load the data.",
   "ui_retry": "Try again",
   "ui_empty": "Nothing here yet",

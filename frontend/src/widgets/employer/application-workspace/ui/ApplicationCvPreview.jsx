@@ -6,7 +6,7 @@ import { DownloadApplicationCvButton } from '@/features/employer/candidate/downl
 import { ShareApplicationReviewButton } from '@/features/employer/candidate/share-application-review'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { Alert, Button, EmptyState, IconButton, Segmented, SkeletonText } from '@/shared/ui/core'
+import { Alert, Button, EmptyState, IconButton, LoadingState, Segmented, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { documentFromVersion } from '../model/application-workspace'
 import useCvZoom, { CV_PAGE_WIDTH } from '../model/use-cv-zoom'
@@ -103,7 +103,7 @@ export default function ApplicationCvPreview({
           </div>
         )}
         <div ref={containerRef} className="aw-cv-viewport" hidden={showProfile}>
-          {loading && <div className="aw-cv-page aw-cv-page--loading"><SkeletonText lines={14} avatar /></div>}
+          {loading && <LoadingState fill label={m.ui_loading_cv()} delay={300} fallback={<div className="aw-cv-page aw-cv-page--loading"><SkeletonText lines={14} avatar /></div>} />}
           {!loading && error && (
             <Alert
               tone="danger"

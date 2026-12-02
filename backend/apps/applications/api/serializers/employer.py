@@ -29,6 +29,8 @@ class ApplicationSerializer(serializers.ModelSerializer):
     submitted_cv_version = serializers.CharField(
         source='submitted_cv_version.public_id', read_only=True
     )
+    # Nộp bằng tệp tải lên: trình xem tải tệp song song với bản CV thay vì chờ nó.
+    submitted_cv_has_file = serializers.SerializerMethodField()
     available_decisions = serializers.SerializerMethodField()
     candidate_blocked = serializers.BooleanField(read_only=True, default=False)
     in_talent_pool = serializers.BooleanField(read_only=True, default=False)
@@ -59,6 +61,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
             'cv',
             'cv_title',
             'submitted_cv_version',
+            'submitted_cv_has_file',
             'submitted_cv_title',
             'submitted_cv_source',
             'cover_letter',
@@ -97,6 +100,10 @@ class ApplicationSerializer(serializers.ModelSerializer):
             score=getattr(obj, 'ai_match_score', None),
             state=getattr(obj, 'ai_match_state', None),
         )
+
+    def get_submitted_cv_has_file(self, obj) -> bool:
+        version = obj.submitted_cv_version
+        return bool(version and version.source_file_key)
 
     def get_next_interview(self, obj) -> dict | None:
         return next_interview_of(obj)

@@ -2,10 +2,12 @@ import { m } from '@/shared/config/i18n'
 import Alert from './Alert'
 import Button from './Button'
 import EmptyState from './EmptyState'
+import LoadingState from './LoadingState'
 import { SkeletonText } from './Skeleton'
 
 /**
- * Ba trạng thái của một truy vấn react-query trước khi có dữ liệu: đang tải (`skeleton`),
+ * Ba trạng thái của một truy vấn react-query trước khi có dữ liệu: đang tải (`skeleton`, chờ
+ * quá 600 ms thì thay bằng linh vật đang tải),
  * lỗi kèm nút thử lại, trống (`empty`). Có dữ liệu thì render `children` (hàm nhận
  * `query.data` hoặc node). `isEmpty(data)` mặc định coi mảng rỗng/`results` rỗng là trống.
  * Đang tải lại với dữ liệu cũ vẫn hiện dữ liệu cũ.
@@ -18,7 +20,7 @@ export default function QueryState({
   isEmpty = defaultIsEmpty,
   children,
 }) {
-  if (query.isPending && query.data === undefined) return skeleton
+  if (query.isPending && query.data === undefined) return <LoadingState fallback={skeleton} delay={600} />
   if (query.isError && query.data === undefined) {
     return (
       <Alert

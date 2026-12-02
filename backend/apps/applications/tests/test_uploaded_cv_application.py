@@ -128,6 +128,21 @@ class UploadedCvApplicationTests(APITestCase):
         self.client.force_authenticate(self.outsider)
         self.assertEqual(self.cv_file(application).status_code, 404)
 
+    def test_list_flags_the_file_and_reopening_reads_the_cached_copy(self):
+        application = self.submitted()
+        self.client.force_authenticate(self.employer)
+
+        rows = self.client.get(reverse('recruiter-application-list')).data['results']
+        first = b''.join(self.cv_file(application).streaming_content)
+        # The submitted copy never changes, so a later read must not need object storage.
+        private_media_storage().delete(application.submitted_cv_version.source_file_key)
+        again = self.cv_file(application)
+
+        self.assertEqual([row['submitted_cv_has_file'] for row in rows], [True])
+        self.assertEqual(first, pdf_bytes())
+        self.assertEqual(again.status_code, 200)
+        self.assertEqual(b''.join(again.streaming_content), pdf_bytes())
+
     def test_recruiter_keeps_the_file_after_the_candidate_deletes_the_cv(self):
         application = self.submitted()
         with self.captureOnCommitCallbacks(execute=True):

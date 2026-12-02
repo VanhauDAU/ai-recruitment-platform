@@ -1,4 +1,5 @@
 import { CircleHelpIcon, LogOutIcon, MessageCircleIcon, PlusIcon, SearchIcon, SettingsIcon } from 'lucide-react'
+import { Suspense } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { ANNOUNCEMENT_SURFACES } from '@/entities/content/announcement'
 import { useEmployerReadiness } from '@/entities/account/employer-profile'
@@ -14,7 +15,7 @@ import { AnnouncementStrip } from '@/widgets/common/announcement-strip'
 import { EmployerNotificationBell } from '@/widgets/employer/notification-center'
 import { m } from '@/shared/config/i18n'
 import { EMPLOYER_ACCOUNT_SETTINGS_URL, employerAppPath } from '@/shared/config/portals'
-import { Avatar, CountBadge, LinkButton, Menu, Popover, Tooltip } from '@/shared/ui/core'
+import { Avatar, CountBadge, LinkButton, LoadingState, Menu, Popover, Tooltip } from '@/shared/ui/core'
 import { AppShell, NavMenu } from '@/shared/ui/layout'
 import { useShell } from '@/shared/ui/layout/shell-context'
 import EmployerAccountVerificationPopover from './EmployerAccountVerificationPopover'
@@ -148,7 +149,8 @@ export default function EmployerWorkspaceLayout() {
         />
       )}
     >
-      <Outlet />
+      {/* Trang con tải lười: linh vật chờ ngay trong vùng nội dung, khung vẫn giữ nguyên. */}
+      <Suspense fallback={<LoadingState fill delay={150} />}><Outlet /></Suspense>
     </AppShell>
   )
 }

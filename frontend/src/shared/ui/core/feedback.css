@@ -107,6 +107,18 @@
   @keyframes ds-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
   @media (prefers-reduced-motion: reduce) { .ds-skeleton { animation: none; } }
 
+  .ds-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 28px 16px;
+    text-align: center;
+  }
+  .ds-loading--fill { min-height: min(420px, 60vh); }
+  .ds-loading__label { margin: 0; color: var(--ds-fg-subtle); font-size: 13px; font-weight: 500; }
+
   .ds-empty {
     display: flex;
     flex-direction: column;

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import {
   applicationKeys,
+  getApplicationCvFile,
   getRecruiterApplicationPage,
   getRecruiterApplicationSnapshot,
   getRecruiterApplicationSummary,
@@ -92,6 +93,16 @@ export default function useApplicationWorkspace() {
     queryKey: applicationKeys.recruiterSnapshot(selectedPublicId),
     queryFn: () => getRecruiterApplicationSnapshot(selectedPublicId),
     enabled: Boolean(selectedPublicId),
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  })
+
+  // An uploaded file is known from the list row, so its download starts together
+  // with the snapshot instead of after it (same query the CV viewer reads).
+  useQuery({
+    queryKey: applicationKeys.cvFile(selectedPublicId),
+    queryFn: () => getApplicationCvFile(selectedPublicId),
+    enabled: Boolean(selectedPublicId && selectedApplication?.submitted_cv_has_file),
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   })

@@ -24736,6 +24736,9 @@ components:
         submitted_cv_version:
           type: string
           readOnly: true
+        submitted_cv_has_file:
+          type: boolean
+          readOnly: true
         submitted_cv_title:
           type: string
           readOnly: true
@@ -24888,6 +24891,7 @@ components:
       - source
       - status
       - submission_number
+      - submitted_cv_has_file
       - submitted_cv_source
       - submitted_cv_title
       - submitted_cv_version

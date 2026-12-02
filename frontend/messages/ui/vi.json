@@ -7,6 +7,8 @@
   "ui_clear_search": "Xóa nội dung tìm kiếm",
   "ui_search": "Tìm kiếm",
   "ui_loading": "Đang tải…",
+  "ui_loading_wait": "Đang tải, chờ chút nhé…",
+  "ui_loading_cv": "Đang tải CV…",
   "ui_load_failed": "Không tải được dữ liệu.",
   "ui_retry": "Thử lại",
   "ui_empty": "Chưa có dữ liệu",

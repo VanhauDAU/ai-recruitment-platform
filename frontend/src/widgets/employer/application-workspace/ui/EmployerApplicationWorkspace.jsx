@@ -8,7 +8,7 @@ import { m } from '@/shared/config/i18n'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { formatNumber } from '@/shared/lib/format'
 import { message } from '@/shared/lib/toast'
-import { Badge, Button, SkeletonText } from '@/shared/ui/core'
+import { Badge, Button, LoadingState, SkeletonText } from '@/shared/ui/core'
 import { Page, PageHeader, Panel, StatTiles } from '@/shared/ui/layout'
 import { scopeBack, STATUS_TILES } from '../model/application-workspace'
 import useApplicationWorkspace from '../model/use-application-workspace'
@@ -104,7 +104,7 @@ export default function EmployerApplicationWorkspace() {
         <Panel flush>
           <ApplicationToolbar workspace={workspace} />
           {view === 'kanban' ? (
-            <Suspense fallback={<SkeletonText lines={6} className="p-4" />}>
+            <Suspense fallback={<LoadingState delay={300} fallback={<SkeletonText lines={6} className="p-4" />} />}>
               <ApplicationKanban workspace={workspace} />
             </Suspense>
           ) : (
