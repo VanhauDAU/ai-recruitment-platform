@@ -554,19 +554,38 @@ theo rubric (`ml/labeling/calibration_labels.json`), không dùng để huấn l
 vị cosine của cặp nhãn 0, `high` là phân vị 90 của cặp nhãn 3–4; hai ngưỡng cross-encoder
 (0,853 và 0,063) chọn trên 358 cặp yêu cầu–câu CV thật sao cho precision của "đạt" từ 0,85.
 
-Kết quả trên validation của tập vàng (100 cặp, 10 tin; `ml/reports/eval_validation.md`):
+Kết quả trên validation của tập vàng (100 cặp, 10 tin; `ml/reports/eval_validation.md`, đo lại
+02/12/2026 trên mã có `extract-v6` để cùng phiên bản mã với lần chạy test):
 
 | Cấu hình | Spearman | NDCG@5 | Kappa mức hiển thị | Nhãn 0: trung vị / cao nhất |
 | --- | ---: | ---: | ---: | ---: |
 | Luật `profile-rule-v2` | 0,628 | 0,874 | – | – |
-| `hybrid-v2`, mô hình gốc | 0,698 | 0,857 | 0,663 | 11 / 46 |
-| `hybrid-v3`, mô hình gốc (đang chạy) | 0,705 | 0,870 | 0,697 | 13 / 47 |
-| `hybrid-v3`, `e5-base-wise-v1` | 0,815 | 0,874 | 0,708 | 6 / 36 |
-| **`hybrid-v3`, `e5-base-wise-v1` + `req-ce-v1`** | **0,822** | **0,921** | **0,733** | **6 / 36** |
+| `hybrid-v2`, mô hình gốc | 0,697 | 0,857 | 0,663 | 11 / 46 |
+| `hybrid-v3`, mô hình gốc | 0,703 | 0,870 | 0,697 | 13 / 47 |
+| `hybrid-v3`, `e5-base-wise-v1` | 0,815 | 0,874 | 0,701 | 6 / 36 |
+| **`hybrid-v3`, `e5-base-wise-v1` + `req-ce-v1`** | **0,824** | **0,921** | **0,726** | **6 / 36** |
 
-Hiệu số Spearman của cấu hình cuối so với `hybrid-v3` mô hình gốc là +0,117, khoảng tin cậy
-95% theo bootstrap ghép cặp theo tin 0,030 đến 0,212 (không chứa 0). Cặp tin tiếng Anh – CV
+Hiệu số Spearman của cấu hình cuối so với `hybrid-v3` mô hình gốc là +0,121, khoảng tin cậy
+95% theo bootstrap ghép cặp theo tin 0,030 đến 0,225 (không chứa 0). Lần đo đầu ngày 27/11 (trước
+`extract-v6`) cho 0,822 / kappa 0,733 / +0,117; chỉ các dòng `hybrid` đổi, cosine giữ nguyên. Cặp tin tiếng Anh – CV
 tiếng Việt và ngược lại: 0,834. Điểm trung bình tăng dần theo nhãn 0 → 4.
+
+**Tập test (200 cặp, 20 tin), chạy một lần ngày 02/12/2026** trên `main` 031a9229, cùng bộ cờ
+với validation (`ml/reports/eval_test.md`; không chạy lại):
+
+| Cấu hình | Spearman | NDCG@5 | Kappa mức hiển thị | Nhãn 0: trung vị / cao nhất |
+| --- | ---: | ---: | ---: | ---: |
+| TF-IDF | 0,388 | 0,676 | – | – |
+| BM25 | 0,292 | 0,685 | – | – |
+| Luật `profile-rule-v2` | 0,518 | 0,835 | – | – |
+| `hybrid-v3`, mô hình gốc | 0,674 | 0,856 | 0,609 | 10 / 60 |
+| `hybrid-v3`, `e5-base-wise-v1` | 0,718 | 0,907 | 0,640 | 6 / 50 |
+| **`hybrid-v3`, `e5-base-wise-v1` + `req-ce-v1`** | **0,704** | **0,886** | **0,651** | **8 / 51** |
+
+Trên test, cấu hình cuối vẫn hơn hẳn TF-IDF và BM25, nhưng hiệu số so với `hybrid-v3` mô hình
+gốc chỉ còn +0,030 (khoảng tin cậy −0,030 đến 0,105, chứa 0): mức cải thiện thấy ở validation
+chưa lặp lại được ở mức có ý nghĩa thống kê. Cross-encoder không giúp trên test (bỏ nó: 0,718 /
+0,907). Cặp khác ngôn ngữ (53 cặp): 0,839.
 
 Các phép đo khác:
 
@@ -597,8 +616,7 @@ mô hình sinh viết nên số trên tập vàng có thể lạc quan (vì vậ
 CV của phần test xuất hiện trong phần train (tin thì không); validation chỉ có 10 tin nên
 khoảng tin cậy rộng; tiêu chí học vấn gần như không mang tín hiệu (Spearman −0,04).
 
-Chưa làm: chạy tập test một lần (27/12/2026, `evaluate.py --split test --final`); lượt huấn
-luyện chỉ dùng dữ liệu công khai để tách phần đóng góp của CV tổng hợp; lượt gán nhãn thứ hai
+Chưa làm: lượt huấn luyện chỉ dùng dữ liệu công khai để tách phần đóng góp của CV tổng hợp; lượt gán nhãn thứ hai
 cho tập hiệu chỉnh; Tìm CV dùng nhóm kỹ năng thay thế.
 
 ## Việc còn mở
@@ -607,5 +625,6 @@ cho tập hiệu chỉnh; Tìm CV dùng nhóm kỹ năng thay thế.
   theo người dùng ngoài throttle `cv_import`.
 - Chưa có trích xuất kỹ năng tự động vào `CvSkill` và OCR cho PDF scan. Hai Site Setting không có code đọc
   (`ai_cv_review_enabled`, `ai_daily_request_limit`) đã được gỡ theo ADR-0026.
-- Đối sánh ngữ nghĩa (mục 7): tập test chưa chạy (27/12); số năm kinh nghiệm còn nhẹ trong
+- Đối sánh ngữ nghĩa (mục 7): trên tập test, mô hình đã tinh chỉnh chưa hơn mô hình gốc một cách
+  có ý nghĩa và cross-encoder không giúp; số năm kinh nghiệm còn nhẹ trong
   điểm tổng khi chuyên môn khớp hoàn toàn (CV 9 tháng với tin yêu cầu 5 năm vẫn đạt mức cao).
