@@ -8,6 +8,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Fixed — Bộ lọc tin trùng tên, cột lịch phỏng vấn lệch (NTD)
+
+- Ô chọn tin (lọc hồ sơ ứng tuyển, kho ứng viên, tìm CV) chỉ hiện tên nên hai tin trùng tên không biết chọn tin
+  nào. Mỗi mục giờ có thêm dòng "mã tin · trạng thái · nơi làm · số ứng viên", danh sách xổ rộng tối thiểu 24rem;
+  `Combobox` lọc theo cả tên và dòng mô tả nên gõ mã tin là ra.
+- Danh sách lịch phỏng vấn lệch cột: nút "Tham gia" nằm ngoài lưới làm dòng có nút hẹp lại, trạng thái bị đẩy
+  sang trái. Mỗi dòng giờ giữ sẵn ô hành động cố định, cột người phỏng vấn và trạng thái cũng cố định độ rộng.
+
 #### Changed — Menu header ứng viên gọn và thẳng hàng
 
 - Gần 30 lĩnh vực từng xếp một cột làm menu cao quá màn hình. Nhóm nghề và lĩnh vực giờ chung một cột, mỗi
