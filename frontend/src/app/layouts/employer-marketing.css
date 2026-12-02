@@ -1,0 +1,87 @@
+/*
+ * Header trang marketing NTD. CSS ngoài layer: trang này còn style toàn cục của antd cho thẻ `a`
+ * (đè utility Tailwind trong layer, làm link thành xanh dương), nên màu link đặt bằng class riêng.
+ */
+.mk-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid var(--ds-line);
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: saturate(1.4) blur(10px);
+}
+.mk-header__inner {
+  display: flex;
+  max-width: 80rem;
+  height: 4.25rem;
+  align-items: center;
+  gap: 2rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+@media (min-width: 640px) { .mk-header__inner { padding: 0 1.5rem; } }
+@media (min-width: 1024px) { .mk-header__inner { padding: 0 2rem; } }
+.mk-header__brand { display: inline-flex; min-width: 0; flex: none; align-items: center; }
+
+/* Nav: chữ xám đậm, trang đang mở đậm hơn kèm gạch chân màu thương hiệu sát đáy header. */
+.mk-nav { display: none; height: 100%; align-items: stretch; gap: 0.25rem; }
+@media (min-width: 1024px) { .mk-nav { display: flex; } }
+.mk-nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  color: var(--ds-fg-muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+.mk-nav__link:hover { color: var(--ds-fg); }
+.mk-nav__link:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: -6px; border-radius: 8px; }
+.mk-nav__link.active { color: var(--ds-fg); font-weight: 600; }
+.mk-nav__link.active::after {
+  content: '';
+  position: absolute;
+  right: 0.75rem;
+  bottom: -1px;
+  left: 0.75rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ds-brand);
+}
+/* Trong menu mobile: danh sách dọc, mục đang mở có nền nhạt thay cho gạch chân. */
+.mk-nav--stacked { display: flex; height: auto; flex-direction: column; gap: 0.25rem; }
+.mk-nav--stacked .mk-nav__link { min-height: 2.75rem; border-radius: var(--ds-radius); font-size: 1rem; }
+.mk-nav--stacked .mk-nav__link.active { background: var(--ds-brand-soft); color: var(--ds-brand-strong); }
+.mk-nav--stacked .mk-nav__link.active::after { display: none; }
+
+.mk-header__actions { display: flex; min-width: 0; align-items: center; gap: 0.5rem; margin-left: auto; }
+.mk-header__auth { display: inline-flex; align-items: center; gap: 0.5rem; }
+.mk-header__divider { width: 1px; height: 1.5rem; margin: 0 0.25rem; background: var(--ds-line); }
+
+/* Hotline: icon tròn nền thương hiệu nhạt, nhãn nhỏ phía trên số. */
+.mk-hotline { display: inline-flex; align-items: center; gap: 0.625rem; color: var(--ds-fg); text-decoration: none; }
+.mk-hotline:hover .mk-hotline__number { color: var(--ds-brand-strong); }
+.mk-hotline__icon {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--ds-brand-soft);
+  color: var(--ds-brand-strong);
+}
+.mk-hotline__icon svg { width: 1rem; height: 1rem; }
+.mk-hotline__text { display: flex; flex-direction: column; line-height: 1.15; }
+.mk-hotline__label { color: var(--ds-fg-subtle); font-size: 0.6875rem; font-weight: 500; }
+.mk-hotline__number { color: var(--ds-fg); font-size: 0.9375rem; font-weight: 700; font-variant-numeric: tabular-nums; transition: color 150ms ease; }
+
+/* Ẩn/hiện theo màn bằng class riêng (cùng lý do: không phụ thuộc utility trong layer). */
+.mk-only-sm, .mk-only-md, .mk-only-xl { display: none; }
+@media (min-width: 640px) { .mk-only-sm { display: inline-flex; } }
+@media (min-width: 768px) { .mk-only-md { display: inline-flex; } .mk-below-md { display: none; } }
+@media (min-width: 1024px) { .mk-below-lg { display: none; } }
+@media (min-width: 1280px) { .mk-only-xl { display: inline-flex; } }

@@ -13,6 +13,8 @@ vi.mock('@/entities/system/site-settings', async (importOriginal) => ({
   useSupportContacts: () => ({ hotlineNorth: '', hotlineSouth: '', email: site.settings.support_email || '' }),
 }))
 
+vi.mock('@/entities/account/session', () => ({ useSession: () => ({ isAuthenticated: false, user: null }) }))
+
 const openSettings = vi.hoisted(() => vi.fn())
 vi.mock('@/entities/system/consent', () => ({ useConsent: () => ({ isEnabled: true, openSettings }) }))
 
