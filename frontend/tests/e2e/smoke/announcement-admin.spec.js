@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { API_ROUTE, mockPublicApi } from './helpers'
+import { API_ROUTE, mockPublicApi, selectTab } from './helpers'
 
 const REVISION = {
   number: 1,
@@ -246,12 +246,13 @@ test('announcement admin: create, publish and stale conflict stay responsive', {
   await expect(page.getByRole('region', { name: 'Mô phỏng ưu tiên' })).toBeVisible()
   await page.getByRole('button', { name: 'Tạo bản nháp' }).click()
   await expect(page.getByRole('tab', { name: 'Revision (1)' })).toBeVisible()
-  await page.getByRole('tab', { name: 'Hiệu quả' }).click()
+  // Ngăn chi tiết vừa trượt vào trên mobile: click tab đầu tiên có thể bị rơi.
+  await selectTab(page, 'Hiệu quả')
   await expect(page.getByRole('region', { name: 'Hiệu quả thông báo' }))
     .toContainText('Số liệu chỉ gồm người dùng đã bật Analytics.')
   await expect(page.getByRole('region', { name: 'Hiệu quả thông báo' }))
     .toContainText('125')
-  await page.getByRole('tab', { name: 'Audit (1)' }).click()
+  await selectTab(page, 'Audit (1)')
   await expect(
     page.getByRole('tabpanel', { name: 'Audit (1)' })
       .getByText('Tạo thông báo', { exact: true }),
