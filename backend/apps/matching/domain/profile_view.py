@@ -9,16 +9,20 @@ theo người xem:
 | Chức danh, kỹ năng theo nhóm, số tháng và mức kinh nghiệm, học vấn, cấp bậc, ngoại ngữ | có | có |
 | Nội dung từng mục của CV (`sections`: tóm tắt, từng công việc kèm mô tả, dự án, học vấn, kỹ năng, chứng chỉ, giải thưởng, hoạt động, ngoại ngữ) | có | có |
 | Mục `other` của CV tải lên (chữ không xếp được vào mục nào, có thể lẫn thông tin cá nhân) | có | không |
+| Liên hệ (`contacts`: email, số điện thoại, LinkedIn, GitHub, website) | có | không |
+| Đường dẫn tới hồ sơ cá nhân (GitHub, LinkedIn, mạng xã hội) trong nội dung các mục | có | thay bằng `[liên kết]` |
 | Câu bằng chứng, `chunks` | không | không |
 
-Email và số điện thoại đã bị bỏ ngay khi trích xuất (`make_sections`); phần đầu trang,
-thông tin cá nhân và người tham chiếu của CV tải lên không được đưa vào `sections`. Tên
-ứng viên có thể xuất hiện trong câu văn, nên bên trả kết quả cho nhà tuyển dụng tìm kiếm
-còn che họ tên bằng `redact_name`.
+Email và số điện thoại đã bị bỏ khỏi `sections` ngay khi trích xuất (`make_sections`);
+phần đầu trang, thông tin cá nhân và người tham chiếu của CV tải lên không được đưa vào
+`sections`. Tên ứng viên có thể xuất hiện trong câu văn, nên bên trả kết quả cho nhà tuyển
+dụng tìm kiếm còn che họ tên bằng `redact_name`.
 
 Hàm thuần, không đọc DB: selectors (ứng viên và nhà tuyển dụng xem hồ sơ của một CV cụ
 thể) và services (tìm ứng viên) cùng dùng.
 """
+
+from .links import redact_profile_links
 
 OWNER = 'owner'
 RECRUITER_SEARCH = 'recruiter_search'
@@ -34,9 +38,24 @@ def _skill_groups(skills):
     return [{'group': group, 'skills': names} for group, names in groups.items()]
 
 
+def _anonymous_item(item):
+    return {
+        **item,
+        'title': redact_profile_links(item['title']),
+        'subtitle': redact_profile_links(item['subtitle']),
+        'lines': [redact_profile_links(line) for line in item['lines']],
+    }
+
+
 def _sections(profile, audience):
-    hidden = ('other',) if audience == RECRUITER_SEARCH else ()
-    return [section for section in profile.get('sections') or [] if section['key'] not in hidden]
+    sections = profile.get('sections') or []
+    if audience != RECRUITER_SEARCH:
+        return sections
+    return [
+        {**section, 'items': [_anonymous_item(item) for item in section['items']]}
+        for section in sections
+        if section['key'] != 'other'
+    ]
 
 
 def public_cv_profile(profile, *, audience):
@@ -60,6 +79,7 @@ def public_cv_profile(profile, *, audience):
             for row in profile.get('languages') or []
         ],
         'sections': _sections(profile, audience),
+        'contacts': (profile.get('contacts') or []) if audience == OWNER else [],
         'missing': (profile.get('quality') or {}).get('missing', []),
     }
 

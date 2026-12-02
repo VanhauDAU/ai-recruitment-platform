@@ -137,11 +137,13 @@ def cv_profile_json(
     languages,
     chunks,
     sections,
+    contacts,
 ):
     """Lắp `profile_json` của CV và liệt kê tiêu chí thiếu dữ liệu.
 
     `experience` là {months, basis, items}; `months = None` nghĩa là không xác định.
-    `sections` (từ `make_sections`) là nội dung đầy đủ theo mục để hiển thị.
+    `sections` (từ `make_sections`) là nội dung đầy đủ theo mục để hiển thị; `contacts`
+    (từ `contacts.cv_contacts`) là liên hệ của CV, cũng chỉ để hiển thị.
     """
     months = experience['months']
     present = {
@@ -167,6 +169,7 @@ def cv_profile_json(
         'locations': [],
         'chunks': chunks,
         'sections': sections,
+        'contacts': contacts,
         'quality': {
             'char_count': sum(len(chunk['text']) for chunk in chunks),
             'chunk_count': len(chunks),

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "profile_json (extract-v5)",
+  "title": "profile_json (extract-v6)",
   "description": "Hồ sơ đã chuẩn hóa của một CV hoặc một tin tuyển dụng: đầu vào của bước mã hóa và chấm điểm. Lưu ở MatchDocument.profile_json.",
   "oneOf": [
     {
@@ -140,7 +140,8 @@
         "locations",
         "chunks",
         "quality",
-        "sections"
+        "sections",
+        "contacts"
       ],
       "properties": {
         "kind": {
@@ -361,6 +362,47 @@
                     }
                   }
                 }
+              }
+            }
+          }
+        },
+        "contacts": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Liên hệ của CV (email, số điện thoại, LinkedIn, GitHub, website…) chỉ để hiển thị cho người xem được CV gốc; không dùng để chấm điểm.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "value",
+              "url"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "email",
+                  "phone",
+                  "linkedin",
+                  "github",
+                  "gitlab",
+                  "behance",
+                  "dribbble",
+                  "facebook",
+                  "instagram",
+                  "tiktok",
+                  "youtube",
+                  "x",
+                  "website"
+                ]
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "pattern": "^(https?://|mailto:|tel:)"
               }
             }
           }

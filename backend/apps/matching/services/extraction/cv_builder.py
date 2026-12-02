@@ -11,6 +11,7 @@ from common.vietnam_time import vietnam_today
 
 from ..skills import cv_skills
 from . import facts
+from .contacts import cv_contacts
 from .profile import MAX_CV_CHUNKS, cv_profile_json, display_item, make_chunks, make_sections
 from .text import detect_language, join_parts, plain_text, split_sentences
 
@@ -106,6 +107,11 @@ def _display_blocks(content_json):
     return blocks
 
 
+def _contacts(personal):
+    """Email, số điện thoại và website ứng viên khai ở phần thông tin cá nhân."""
+    return cv_contacts([_field(personal, key) for key in ('email', 'phone', 'website')])
+
+
 def _latest_role(experience_items):
     """Chức danh của việc đang làm, hoặc việc kết thúc gần nhất."""
     latest = max(
@@ -195,4 +201,5 @@ def cv_profile(content_json, catalog, *, today=None):
         languages=facts.cv_languages(language_lines),
         chunks=chunks,
         sections=make_sections(_display_blocks(content_json)),
+        contacts=_contacts(content_json.get('personal_info') or {}),
     )
