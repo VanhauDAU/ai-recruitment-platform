@@ -23,7 +23,7 @@ import useUnreadApplicationCount from './use-unread-application-count'
 import '@/shared/ui/theme/employer-portal.css'
 import './employer-workspace.css'
 
-/** Tài khoản ở chân sidebar: tên, mã NTD, cấp xác thực (rê để xem các bước). */
+/** Tài khoản ở đầu sidebar: tên, mã NTD, cấp xác thực (bấm để xem các bước). */
 function SidebarAccount({ user, verification, level }) {
   const { collapsed } = useShell()
   const name = user?.full_name || m.employer_workspace_employer_fallback_name()
@@ -94,10 +94,11 @@ export default function EmployerWorkspaceLayout() {
   return (
     <AppShell
       data-testid="employer-workspace"
+      tone="dark"
       storageKey="employer-sidebar-collapsed"
-      brand={<BrandLogo to={employerAppPath('/tong-quan')} className="ew-brand" imageClassName="h-7 max-w-[132px]" textClassName="text-sm" />}
+      brand={<BrandLogo dark to={employerAppPath('/tong-quan')} className="ew-brand" imageClassName="h-6 max-w-[120px]" textClassName="text-sm" />}
+      sidebarHeader={<SidebarAccount user={user} verification={effectiveVerification} level={level} />}
       nav={<NavMenu items={employerNavItems({ unreadApplications })} activeKey={employerSelectedMenuKey(pathname)} />}
-      sidebarFooter={<SidebarAccount user={user} verification={effectiveVerification} level={level} />}
       topbar={(
         <>
           <LinkButton to={employerAppPath('/tin-tuyen-dung/tao-moi')} variant="primary" size="sm" icon={<PlusIcon aria-hidden />} className="ew-topbar__wide">

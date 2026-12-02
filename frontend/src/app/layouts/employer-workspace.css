@@ -1,21 +1,30 @@
-/* Phần riêng của workspace NTD trên AppShell: khối tài khoản ở chân sidebar, nút thanh trên. */
-.ew-brand { min-width: 0; }
+/* Phần riêng của workspace NTD trên AppShell (khung tối): khối tài khoản đầu sidebar, nút thanh trên. */
+.ew-brand { min-width: 0; padding: 4px 8px; border-radius: var(--ds-radius); background: #ffffff; }
+.ew-brand:focus-visible { outline: 2px solid rgb(255 255 255 / 0.6); outline-offset: 2px; }
 
-.ew-account { display: flex; flex-direction: column; gap: 4px; }
+.ew-account {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--ds-chrome-line);
+  border-radius: var(--ds-radius-panel);
+  background: rgb(255 255 255 / 0.04);
+}
 .ew-account__identity {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: 10px;
-  padding: 6px;
+  padding: 4px;
   border-radius: var(--ds-radius);
-  color: var(--ds-fg);
+  color: var(--ds-chrome-fg);
   text-decoration: none;
 }
-.ew-account__identity:hover { background: var(--ds-subtle); }
+.ew-account__identity:hover { background: var(--ds-chrome-hover); color: var(--ds-chrome-fg); }
 .ew-account__text { display: flex; min-width: 0; flex-direction: column; font-size: 13px; line-height: 1.35; }
 .ew-account__text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ew-account__text span { overflow: hidden; color: var(--ds-fg-subtle); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.ew-account__text span { overflow: hidden; color: var(--ds-chrome-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .ew-account__level {
   display: flex;
   align-items: center;
@@ -24,15 +33,16 @@
   border: 0;
   border-radius: 6px;
   background: transparent;
-  color: var(--ds-fg-subtle);
+  color: var(--ds-chrome-muted);
   font: inherit;
   font-size: 12px;
+  text-align: left;
   cursor: pointer;
 }
-.ew-account__level strong { color: var(--ds-brand-strong); }
-.ew-account__level:hover { background: var(--ds-subtle); }
-.ew-account__level:focus-visible { outline: 2px solid var(--ds-brand-ring); }
-.ew-account--rail { display: flex; justify-content: center; padding: 4px 0; }
+.ew-account__level strong { color: color-mix(in oklab, var(--ds-brand) 70%, #ffffff); }
+.ew-account__level:hover { background: var(--ds-chrome-hover); color: var(--ds-chrome-fg); }
+.ew-account__level:focus-visible { outline: 2px solid rgb(255 255 255 / 0.6); }
+.ew-account--rail { display: flex; justify-content: center; padding: 2px 0; border: 0; background: transparent; }
 
 .ew-topbar__connect { position: relative; text-decoration: none; }
 .ew-topbar__count { position: absolute; top: 2px; right: 2px; pointer-events: none; }
@@ -45,5 +55,5 @@
   background: transparent;
   cursor: pointer;
 }
-.ew-topbar__account:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }
+.ew-topbar__account:focus-visible { outline: 2px solid rgb(255 255 255 / 0.6); outline-offset: 2px; }
 @media (max-width: 767.98px) { .ew-topbar__wide { display: none; } }

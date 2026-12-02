@@ -16,11 +16,12 @@ function readCollapsed(key) {
 }
 
 /**
- * Khung workspace (NTD, sau này admin): `brand` (logo), `nav` (NavMenu), `sidebarFooter`,
- * `topbar` (nút bên phải thanh trên), `topbarStart`, `banner` (dải thông báo trên nội dung).
+ * Khung workspace (NTD, sau này admin): `brand` (logo), `sidebarHeader` (dưới logo, vd. tài
+ * khoản), `nav` (NavMenu), `sidebarFooter`, `topbar` (nút bên phải thanh trên), `topbarStart`,
+ * `banner` (dải thông báo trên nội dung). `tone="dark"` cho sidebar và thanh trên nền tối.
  * Trạng thái thu gọn sidebar lưu theo `storageKey`; drawer trên màn hẹp tự đóng khi đổi trang.
  */
-export default function AppShell({ brand, nav, sidebarFooter, topbar, topbarStart, banner, storageKey = 'ds-shell-collapsed', children, ...props }) {
+export default function AppShell({ brand, sidebarHeader, nav, sidebarFooter, topbar, topbarStart, banner, tone = 'light', storageKey = 'ds-shell-collapsed', children, ...props }) {
   const [collapsed, setCollapsed] = useState(() => readCollapsed(storageKey))
   const [drawer, setDrawer] = useState(false)
   const { pathname } = useLocation()
@@ -40,13 +41,14 @@ export default function AppShell({ brand, nav, sidebarFooter, topbar, topbarStar
 
   const sidebar = (rail) => (
     <ShellContext value={{ collapsed: rail, closeDrawer: () => setDrawer(false) }}>
+      {sidebarHeader && <div className="ds-shell__header">{sidebarHeader}</div>}
       <nav aria-label={m.ui_section_navigation()} className="ds-shell__nav">{nav}</nav>
       {sidebarFooter && <div className="ds-shell__footer">{sidebarFooter}</div>}
     </ShellContext>
   )
 
   return (
-    <div className="ds-shell" data-collapsed={collapsed} {...props}>
+    <div className={tone === 'dark' ? 'ds-shell ds-shell--dark' : 'ds-shell'} data-collapsed={collapsed} {...props}>
       <aside className="ds-shell__sidebar" data-testid="workspace-sidebar">
         <div className="ds-shell__brand">{brand}</div>
         {sidebar(collapsed)}
@@ -67,7 +69,7 @@ export default function AppShell({ brand, nav, sidebarFooter, topbar, topbarStar
       <BaseDialog.Root open={drawer} onOpenChange={setDrawer}>
         <BaseDialog.Portal>
           <BaseDialog.Backdrop className="ds-backdrop" />
-          <BaseDialog.Popup className="ds-shell-drawer" aria-label={m.ui_section_navigation()}>
+          <BaseDialog.Popup className={tone === 'dark' ? 'ds-shell-drawer ds-shell-drawer--dark' : 'ds-shell-drawer'} aria-label={m.ui_section_navigation()}>
             <div className="ds-shell__brand">
               {brand}
               <BaseDialog.Close render={<IconButton label={m.ui_close_navigation()} />}><XIcon aria-hidden /></BaseDialog.Close>

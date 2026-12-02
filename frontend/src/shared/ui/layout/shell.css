@@ -31,6 +31,7 @@
 .ds-shell[data-collapsed='true'] .ds-shell__sidebar { width: 64px; }
 .ds-shell__brand { display: flex; height: var(--ds-shell-topbar); flex: none; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--ds-line); }
 .ds-shell[data-collapsed='true'] .ds-shell__brand { justify-content: center; padding: 0 8px; }
+.ds-shell__header { flex: none; padding: 8px 8px 4px; }
 .ds-shell__nav { min-height: 0; flex: 1 1 auto; overflow-x: hidden; overflow-y: auto; padding: 8px; }
 .ds-shell__footer { flex: none; padding: 8px; border-top: 1px solid var(--ds-line); }
 .ds-shell__collapse { width: 100%; justify-content: flex-start; color: var(--ds-fg-subtle); }
@@ -124,3 +125,38 @@
 .ds-shell[data-collapsed='true'] .ds-shell__sidebar .ds-nav__item > .ds-count,
 .ds-shell[data-collapsed='true'] .ds-shell__sidebar .ds-nav__item > .ds-nav__dot { position: absolute; top: 4px; right: 8px; }
 .ds-shell[data-collapsed='true'] .ds-shell__sidebar .ds-nav__item > .ds-count { min-width: 8px; height: 8px; padding: 0; font-size: 0; }
+
+/* Biến thể khung tối (sidebar + thanh trên nền màu thương hiệu đậm). */
+.ds-shell--dark .ds-shell__sidebar,
+.ds-shell--dark .ds-shell__topbar,
+.ds-shell-drawer.ds-shell-drawer--dark {
+  --ds-shell-fg: var(--ds-chrome-fg);
+  border-color: var(--ds-chrome-line);
+  background: var(--ds-chrome);
+  color: var(--ds-chrome-fg);
+}
+.ds-shell--dark .ds-shell__brand,
+.ds-shell--dark .ds-shell__footer,
+.ds-shell-drawer--dark .ds-shell__brand,
+.ds-shell-drawer--dark .ds-shell__footer { border-color: var(--ds-chrome-line); }
+.ds-shell--dark .ds-shell__sidebar .ds-nav__item,
+.ds-shell-drawer--dark .ds-nav__item { color: var(--ds-chrome-muted); }
+.ds-shell--dark .ds-shell__sidebar .ds-nav__item:hover,
+.ds-shell-drawer--dark .ds-nav__item:hover { background: var(--ds-chrome-hover); color: var(--ds-chrome-fg); }
+.ds-shell--dark .ds-shell__sidebar .ds-nav__item[aria-current='page'],
+.ds-shell--dark .ds-shell__sidebar .ds-nav__item[data-active],
+.ds-shell-drawer--dark .ds-nav__item[aria-current='page'],
+.ds-shell-drawer--dark .ds-nav__item[data-active] { background: var(--ds-chrome-active); color: #ffffff; }
+.ds-shell--dark .ds-shell__sidebar .ds-nav__chevron,
+.ds-shell-drawer--dark .ds-nav__chevron { color: var(--ds-chrome-muted); }
+.ds-shell--dark .ds-nav__divider,
+.ds-shell-drawer--dark .ds-nav__divider { background: var(--ds-chrome-line); }
+.ds-shell--dark .ds-shell__sidebar .ds-btn--ghost,
+.ds-shell--dark .ds-shell__topbar .ds-btn--ghost,
+.ds-shell-drawer--dark .ds-btn--ghost { color: var(--ds-chrome-muted); }
+.ds-shell--dark .ds-shell__sidebar .ds-btn--ghost:hover:not(:disabled),
+.ds-shell--dark .ds-shell__topbar .ds-btn--ghost:hover:not(:disabled),
+.ds-shell-drawer--dark .ds-btn--ghost:hover:not(:disabled) { background: var(--ds-chrome-hover); color: var(--ds-chrome-fg); }
+.ds-shell--dark .ds-shell__topbar .ds-btn--primary { background: var(--ds-brand); }
+.ds-shell--dark .ds-shell__topbar .ds-btn--primary:hover:not(:disabled) { background: color-mix(in oklab, var(--ds-brand) 88%, #ffffff); }
+.ds-shell--dark :focus-visible { outline-color: rgb(255 255 255 / 0.6); }
