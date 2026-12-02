@@ -26582,13 +26582,23 @@ components:
       - slug
     CandidateProfileRead:
       type: object
-      description: Minimal profile data rendered by onboarding and job-preference
+      description: Profile fields rendered by personal info, onboarding and job-preference
         settings.
       properties:
         gender:
           type: string
           readOnly: true
+        date_of_birth:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        bio:
+          type: string
+          readOnly: true
       required:
+      - bio
+      - date_of_birth
       - gender
     CandidateReadAll:
       type: object
@@ -36941,12 +36951,18 @@ components:
           type: boolean
     PatchedCandidateProfileUpdateRequest:
       type: object
-      description: Write DTO for the only candidate-profile field exposed by current
-        forms.
+      description: Write DTO for the candidate-profile fields exposed by account forms.
       properties:
         gender:
           type: string
           maxLength: 20
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        bio:
+          type: string
+          maxLength: 1000
     PatchedCategoryWriteRequest:
       type: object
       properties:

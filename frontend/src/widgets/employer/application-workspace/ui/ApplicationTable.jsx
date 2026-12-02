@@ -17,7 +17,7 @@ import { m } from '@/shared/config/i18n'
 import { formatClockTime } from '@/shared/lib/date-time'
 import { formatDate } from '@/shared/lib/format'
 import { message } from '@/shared/lib/toast'
-import { Button, EmptyState, Menu, Pagination, QueryState } from '@/shared/ui/core'
+import { Badge, Button, EmptyState, Menu, Pagination, QueryState } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { apiOrdering, candidateNameOf, tableOrdering } from '../model/application-workspace'
 import ApplicationRowMenu from './ApplicationRowMenu'
@@ -140,10 +140,20 @@ export default function ApplicationTable({ workspace }) {
     },
     rankingEnabled && {
       key: 'fit',
-      title: m.employer_workspace_app_fit(),
+      // Điểm AI chỉ là tham khảo: nhãn ngay ở tiêu đề để NTD không coi đó là kết luận.
+      title: (
+        <span className="inline-flex items-center gap-1.5" title={m.employer_workspace_app_fit_reference_hint()}>
+          {m.employer_workspace_app_fit()}
+          <Badge>{m.employer_workspace_app_fit_reference()}</Badge>
+        </span>
+      ),
+      label: `${m.employer_workspace_app_fit()} (${m.employer_workspace_app_fit_reference()})`,
       sortField: 'ai_match',
-      render: (application) => (
-        <FitScoreChip status={application.ai_match_status} score={application.ai_match_score} level={application.ai_match_level} />
+      // Bấm chip mở drawer thẳng tab Đánh giá AI (tab chỉ có khi hồ sơ có trạng thái đối sánh).
+      render: (application) => application.ai_match_status && (
+        <button type="button" className="fit-chip-button" aria-label={m.employer_workspace_match_open_aria()} onClick={() => open(application, 'ai')}>
+          <FitScoreChip status={application.ai_match_status} score={application.ai_match_score} level={application.ai_match_level} />
+        </button>
       ),
     },
     {

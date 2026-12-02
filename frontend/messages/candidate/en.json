@@ -283,5 +283,12 @@
   "candidate_cv_book_cover_edition": "A collection of {count} CV templates",
   "candidate_cv_book_cover_label": "Cover",
   "candidate_cv_book_open_hint": "Tap to open",
-  "candidate_cv_book_open_label": "Open the CV template book"
+  "candidate_cv_book_open_label": "Open the CV template book",
+  "candidate_header_view_all": "View all ({total})",
+  "candidate_personal_info_title": "Personal information",
+  "candidate_personal_info_dob": "Date of birth",
+  "candidate_personal_info_bio": "About me",
+  "candidate_personal_info_bio_placeholder": "A few lines about you: your field, strengths and what you are looking for.",
+  "candidate_personal_info_load_error": "Could not load your personal information.",
+  "candidate_personal_info_retry": "Try again"
 }

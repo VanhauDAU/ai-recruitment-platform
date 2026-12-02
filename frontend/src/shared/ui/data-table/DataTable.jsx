@@ -35,7 +35,8 @@ const keyOf = (row, rowKey) => (typeof rowKey === 'function' ? rowKey(row) : row
 
 /**
  * Bảng dữ liệu (thay Table của antd).
- * - `columns`: `[{ key, title, render?(row), sortField?, align?, width?, sticky?, card? }]`;
+ * - `columns`: `[{ key, title, label?, render?(row), sortField?, align?, width?, sticky?, card? }]`;
+ *   `label`: chữ thuần cho nhãn ô ở chế độ thẻ khi `title` là phần tử.
  *   `card`: 'title' | 'plain' | 'hidden' quyết định cột trong chế độ thẻ.
  * - Sắp xếp phía server: `ordering` + `onOrderingChange(next)`; tiêu đề có `aria-sort`.
  * - Chọn dòng theo trang: `selectedKeys` + `onSelectionChange(keys)`; `bulkActions` hiện
@@ -193,7 +194,7 @@ export default function DataTable({
                       <td
                         key={column.key}
                         className={cellClass(column)}
-                        data-label={column.card ? undefined : typeof column.title === 'string' ? column.title : undefined}
+                        data-label={column.card ? undefined : column.label ?? (typeof column.title === 'string' ? column.title : undefined)}
                         data-card={column.card}
                       >
                         {column.render ? column.render(row) : row[column.key]}

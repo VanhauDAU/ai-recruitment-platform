@@ -9,3 +9,7 @@ export async function updateCandidateProfile(profile) {
   const { data } = await api.patch('/candidate/profile/', profile)
   return data
 }
+
+export const candidateProfileKeys = {
+  me: ['candidate-profile', 'me'],
+}

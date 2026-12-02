@@ -100,10 +100,10 @@ def _record_consent(
 
 @transaction.atomic
 def update_candidate_profile(profile, changes):
-    """Apply validated profile fields (currently only ``gender``) and save."""
+    """Apply validated profile fields (gender, date of birth, bio) and save only those."""
     for field, value in changes.items():
         setattr(profile, field, value)
-    profile.save()
+    profile.save(update_fields=[*changes, 'updated_at'])
     return profile
 
 

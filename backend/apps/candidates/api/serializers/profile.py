@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.jobs.models import JobCategory
@@ -59,21 +60,49 @@ class CandidatePreferredProvinceReadSerializer(serializers.Serializer):
     code = serializers.CharField(source='location.code', read_only=True)
 
 
+# Trường hồ sơ ứng viên mà giao diện được đọc/sửa: giới tính (cài đặt gợi ý việc làm),
+# ngày sinh và giới thiệu (trang "Thông tin cá nhân").
+CANDIDATE_PROFILE_FIELDS = ['gender', 'date_of_birth', 'bio']
+BIO_MAX_LENGTH = 1000
+MIN_CANDIDATE_AGE = 15
+
+
 class CandidateProfileReadSerializer(serializers.ModelSerializer):
-    """Minimal profile data rendered by onboarding and job-preference settings."""
+    """Profile fields rendered by personal info, onboarding and job-preference settings."""
 
     class Meta:
         model = CandidateProfile
-        fields = ['gender']
+        fields = CANDIDATE_PROFILE_FIELDS
         read_only_fields = fields
 
 
 class CandidateProfileUpdateSerializer(serializers.ModelSerializer):
-    """Write DTO for the only candidate-profile field exposed by current forms."""
+    """Write DTO for the candidate-profile fields exposed by account forms."""
+
+    bio = serializers.CharField(
+        max_length=BIO_MAX_LENGTH,
+        allow_blank=True,
+        required=False,
+        error_messages={'max_length': f'Giới thiệu tối đa {BIO_MAX_LENGTH} ký tự.'},
+    )
 
     class Meta:
         model = CandidateProfile
-        fields = ['gender']
+        fields = CANDIDATE_PROFILE_FIELDS
+        extra_kwargs = {'date_of_birth': {'allow_null': True}}
+
+    def validate_date_of_birth(self, value):
+        if value is None:
+            return None
+        today = timezone.localdate()
+        if value > today:
+            raise serializers.ValidationError('Ngày sinh không được ở tương lai.')
+        if value.year < 1900:
+            raise serializers.ValidationError('Ngày sinh không hợp lệ.')
+        age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
+        if age < MIN_CANDIDATE_AGE:
+            raise serializers.ValidationError(f'Bạn cần đủ {MIN_CANDIDATE_AGE} tuổi.')
+        return value
 
 
 # Mọi nơi giao diện bật/tắt cho NTD tìm thấy CV; ghi vào nhật ký đồng ý để biết

@@ -182,6 +182,8 @@
   "employer_workspace_app_assessment_hint": "Chỉ tài khoản nhà tuyển dụng của bạn nhìn thấy.",
   "employer_workspace_app_fit": "Mức độ phù hợp",
   "employer_workspace_app_fit_rating": "Mức độ phù hợp của ứng viên",
+  "employer_workspace_app_fit_reference": "Tham khảo",
+  "employer_workspace_app_fit_reference_hint": "Điểm do AI chấm từ CV, chỉ để tham khảo. Hãy tự xem hồ sơ trước khi quyết định.",
   "employer_workspace_app_internal_note": "Ghi chú nội bộ",
   "employer_workspace_app_internal_note_placeholder": "Ghi lại điểm mạnh, điều cần xác minh hoặc bước tiếp theo...",
   "employer_workspace_app_save_assessment": "Lưu đánh giá",
