@@ -6,6 +6,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from apps.accounts.api.permissions import AdminPortalPermission
+from common.security.signals import emit_security_event
 
 from ...selectors import admin_cvs_queryset
 from ...services import admin_cv_content, lock_cv, unlock_cv
@@ -49,6 +50,12 @@ class AdminUserCvViewSet(viewsets.ReadOnlyModelViewSet):
             actor=request.user,
             reason=self._reason(request),
             request=request,
+        )
+        emit_security_event(
+            'pii_access',
+            request=request,
+            user=request.user,
+            metadata={'resource': 'user_cv', 'subject': cv.user.public_id, 'cv': cv.public_id},
         )
         response = Response(
             {

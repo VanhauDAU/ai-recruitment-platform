@@ -64,3 +64,13 @@ export async function revokePortalSessions(portal, reason) {
   const { data } = await client.post('/admin/security/sessions/revoke-portal/', { portal, reason })
   return data
 }
+
+export async function getSecurityOverview({ signal } = {}) {
+  const { data } = await client.get('/admin/security/overview/', { signal })
+  return data
+}
+
+export async function getPiiAccess({ signal, ...params } = {}) {
+  const { data } = await client.get('/admin/security/pii-access/', { params: compact(params), signal })
+  return data
+}

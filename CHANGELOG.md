@@ -8,6 +8,18 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Added — Trung tâm bảo mật GĐ5: Tổng quan bảo mật, nhật ký truy cập dữ liệu cá nhân
+
+- Trang "Tổng quan bảo mật" (`/quan-tri/bao-mat/tong-quan`, superuser): đăng nhập sai 24 giờ/7 ngày, cảnh báo đang mở
+  (mức cao), request bị chặn và số IP đang chặn, phiên đang sống theo cổng, lượt truy cập dữ liệu cá nhân và yêu cầu
+  DLCN quá hạn; biểu đồ 14 ngày; checklist cấu hình đọc từ settings thật (Cloudflare Access, TOTP bắt buộc + mọi admin
+  đã đăng ký, ≤3 superuser, quy tắc IP, Telegram, ClamAV, email thiết bị mới, DEBUG); 5 cảnh báo mới nhất.
+  API `/api/admin/security/overview/` (cache 60 giây).
+- Sự kiện `pii_access` khi admin xem dữ liệu nhạy cảm của tài khoản, admin mở nội dung CV người dùng, NTD tải PDF CV
+  ứng tuyển, NTD xuất CSV hồ sơ; luật "truy cập dữ liệu cá nhân hàng loạt" (≥100 lượt/giờ) sinh cảnh báo.
+- Trang "Truy cập dữ liệu cá nhân" (`/quan-tri/bao-mat/truy-cap-du-lieu`): admin thường xem lượt của mình, superuser xem
+  toàn hệ thống; lọc theo loại dữ liệu và mã chủ thể. API `/api/admin/security/pii-access/`.
+
 #### Added — Trung tâm bảo mật GĐ4: phiên & thiết bị toàn hệ thống, email thiết bị mới
 
 - Trang "Phiên & thiết bị" (`/quan-tri/bao-mat/phien`, superuser): mọi phiên đang sống ở ba cổng, ô số phiên theo cổng,

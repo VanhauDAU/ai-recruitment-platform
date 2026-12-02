@@ -17,6 +17,7 @@ import { useSession } from '@/entities/account/session'
 import { AdminReauthGate } from '@/features/admin/account/verify-admin-mfa'
 import { BrandLogo } from '@/entities/system/site-settings'
 import { useRealtimeOpen } from '@/shared/api/use-realtime'
+import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { AnnouncementStrip } from '@/widgets/common/announcement-strip'
 import { LoadingState } from '@/shared/ui/core'
@@ -191,7 +192,7 @@ export default function DashboardLayout() {
     >
       {isAdmin && <AdminReauthGate />}
       <Layout className="admin-shell">
-        <a className="admin-skip-link" href="#admin-main">Bỏ qua điều hướng</a>
+        <a className="admin-skip-link" href="#admin-main">{m.admin_skip_nav()}</a>
         <Sider
           className="admin-sider"
           width={280}

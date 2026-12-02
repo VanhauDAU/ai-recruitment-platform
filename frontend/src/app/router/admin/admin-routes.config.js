@@ -129,6 +129,21 @@ export const ADMIN_ROUTES = [
     showInNav: true,
   },
   {
+    id: 'securityOverview',
+    segment: '/bao-mat/tong-quan',
+    lazyKey: 'AdminSecurityOverviewPage',
+    title: 'Tổng quan bảo mật',
+    requireSuperuser: true,
+    showInNav: true,
+  },
+  {
+    id: 'piiAccess',
+    segment: '/bao-mat/truy-cap-du-lieu',
+    lazyKey: 'AdminPiiAccessPage',
+    title: 'Truy cập dữ liệu cá nhân',
+    showInNav: true,
+  },
+  {
     id: 'blog',
     segment: '/blog',
     lazyKey: 'AdminBlogManagementPage',

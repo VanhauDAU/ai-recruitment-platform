@@ -11,18 +11,18 @@ export default function AdminSidebarFooter({ user, logout, collapsed = false, on
   const name = user?.full_name || user?.email || m.admin_default_name()
   const logoutButton = (
     <ConfirmAction
-      title="Đăng xuất"
-      description="Bạn có chắc muốn đăng xuất khỏi phiên này? Bạn sẽ cần đăng nhập lại để tiếp tục quản lý hệ thống."
-      confirmText="Đăng xuất"
-      cancelText="Ở lại"
+      title={m.admin_sidebar_logout()}
+      description={m.admin_sidebar_logout_confirm()}
+      confirmText={m.admin_sidebar_logout()}
+      cancelText={m.admin_sidebar_stay()}
       danger
       onConfirm={logout}
     >
       <Button
         className="admin-sider-footer__logout"
         icon={<LogoutOutlined />}
-        aria-label="Đăng xuất"
-        title="Đăng xuất"
+        aria-label={m.admin_sidebar_logout()}
+        title={m.admin_sidebar_logout()}
         type="text"
       />
     </ConfirmAction>

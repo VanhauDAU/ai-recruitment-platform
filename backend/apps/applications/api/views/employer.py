@@ -14,6 +14,7 @@ from apps.accounts.api.permissions import IsEmployer
 from apps.employers.services import ensure_recruiter_candidate_data_access
 from apps.matching.selectors import application_cv_profile, application_match_detail
 from common.files.csv_cells import safe_csv_cell
+from common.security.signals import emit_security_event
 
 from ...models import Application
 from ...selectors import (
@@ -135,6 +136,12 @@ class EmployerApplicationExportView(APIView):
         )
         if public_ids := [value for value in request.query_params.getlist('ids') if value]:
             queryset = queryset.filter(public_id__in=public_ids)
+        emit_security_event(
+            'pii_access',
+            request=request,
+            user=request.user,
+            metadata={'resource': 'applications_csv', 'count': queryset.count()},
+        )
         response = HttpResponse(content_type='text/csv; charset=utf-8')
         response['Content-Disposition'] = 'attachment; filename="campaign-applications.csv"'
         response.write('\ufeff')

@@ -26,7 +26,7 @@ describe('ADMIN_ROUTES contract', () => {
 
   it('limits superuser-only routes to security pages and site settings', () => {
     expect(ADMIN_ROUTES.filter((route) => route.requireSuperuser).map((route) => route.segment))
-      .toEqual(['/bao-mat/canh-bao', '/bao-mat/kiem-soat-truy-cap', '/bao-mat/phien', '/cau-hinh'])
+      .toEqual(['/bao-mat/canh-bao', '/bao-mat/kiem-soat-truy-cap', '/bao-mat/phien', '/bao-mat/tong-quan', '/cau-hinh'])
   })
 
   it('stays import-free for direct Playwright consumption', () => {

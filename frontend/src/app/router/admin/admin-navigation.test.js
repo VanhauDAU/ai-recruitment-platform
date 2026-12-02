@@ -17,7 +17,7 @@ function tree(isSuperuser = false) {
 
 const leaves = (nodes) => flattenAdminNavigation(nodes)
 const leafKeys = (nodes) => leaves(nodes).map((leaf) => leaf.key)
-const SUPERUSER_ONLY = ['all-accounts', 'security-alerts', 'security-sessions', 'access-control', 'settings']
+const SUPERUSER_ONLY = ['all-accounts', 'security-overview', 'security-alerts', 'security-sessions', 'access-control', 'settings']
 const active = (pathname, search = '', nodes = tree(true)) => (
   findActiveAdminNavigation(nodes, pathname, search)?.key
 )
@@ -36,7 +36,7 @@ describe('admin navigation tree', () => {
     SUPERUSER_ONLY.forEach((key) => expect(leafKeys(regular)).not.toContain(key))
     expect(regular.find((node) => node.key === 'settings')).toBeUndefined()
     expect(regular.find((node) => node.key === 'security')?.children.map((leaf) => leaf.key))
-      .toEqual(['security-audit', 'privacy-requests'])
+      .toEqual(['security-audit', 'privacy-requests', 'pii-access'])
     SUPERUSER_ONLY.forEach((key) => expect(leafKeys(tree(true))).toContain(key))
   })
 

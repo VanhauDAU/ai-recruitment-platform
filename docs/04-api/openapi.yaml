@@ -7359,6 +7359,24 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/admin/security/overview/:
+    get:
+      operationId: admin_security_overview_retrieve
+      description: KPI, xu hướng 14 ngày, cảnh báo mới nhất và checklist cấu hình
+        bảo mật.
+      summary: Tổng quan bảo mật
+      tags:
+      - security
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/admin/security/permission-matrix/:
     get:
       operationId: admin_security_permission_matrix_list
@@ -7377,6 +7395,70 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/AdminPermissionMatrixRow'
+          description: ''
+  /api/admin/security/pii-access/:
+    get:
+      operationId: admin_security_pii_access_list
+      description: |-
+        Ai đã xem/xuất dữ liệu cá nhân của ai. Admin thường chỉ thấy lượt của mình;
+        ``?scope=all`` (superuser) gồm cả nhà tuyển dụng tải/xuất CV.
+      summary: Nhật ký truy cập dữ liệu cá nhân
+      parameters:
+      - in: query
+        name: actor
+        schema:
+          type: string
+          maxLength: 64
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: resource
+        schema:
+          type: string
+          maxLength: 40
+      - in: query
+        name: scope
+        schema:
+          enum:
+          - all
+          - ''
+          type: string
+        description: '* `all` - all'
+      - in: query
+        name: subject
+        schema:
+          type: string
+          maxLength: 64
+      tags:
+      - security
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSecurityEventList'
           description: ''
   /api/admin/security/sessions/:
     get:

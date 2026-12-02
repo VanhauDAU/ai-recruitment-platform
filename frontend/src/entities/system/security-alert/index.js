@@ -5,10 +5,12 @@ export {
   getAdminSessions,
   getAdminSessionSummary,
   getPermissionMatrix,
+  getPiiAccess,
   getIpRules,
   getSecurityAlert,
   getSecurityAlerts,
   getSecurityAlertSummary,
+  getSecurityOverview,
   revokeAdminSessions,
   revokePortalSessions,
 } from './api/security-alert.api'
