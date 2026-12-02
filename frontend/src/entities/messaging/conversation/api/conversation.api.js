@@ -98,20 +98,3 @@ export async function getShareableJobs() {
   const { data } = await api.get(`${base('employer')}/shareable-jobs/`)
   return data
 }
-
-/** Returns the interview Message (`kind=interview`). */
-export async function scheduleInterview(publicId, payload) {
-  const { data } = await api.post(`${base('employer')}/${publicId}/interviews/`, payload)
-  return data
-}
-
-export async function cancelInterview(interviewId, note = '') {
-  const { data } = await api.post(`/employer/interviews/${interviewId}/cancel/`, note ? { note } : {})
-  return data
-}
-
-/** `action`: accept | decline | reschedule. */
-export async function respondToInterview(interviewId, { action, note = '' }) {
-  const { data } = await api.post(`/candidate/interviews/${interviewId}/respond/`, note ? { action, note } : { action })
-  return data
-}

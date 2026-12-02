@@ -8,6 +8,36 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Added — Lịch phỏng vấn (ADR-0035)
+
+- Trang `/tuyendung/app/lich-phong-van` (menu Quản lý CV):
+  - 4 ô số liệu (hôm nay, tuần này, tháng này, chờ ứng viên xác nhận) bấm để lọc.
+  - Danh sách theo ngày và lịch tháng tự dựng; lọc trạng thái, tìm kiếm, owner xem cả công ty theo thành viên.
+  - Bấm một buổi: người tổ chức mở drawer hồ sơ ngay tại trang (tab Phỏng vấn); người được mời và owner xem bản chỉ đọc.
+  - Nhắc khi có ứng viên xin đổi giờ; nút "Đặt lịch phỏng vấn" chọn hồ sơ rồi mở form.
+- Một form đặt lịch cho mọi nơi (Connect, drawer, menu ⋯, Kanban, trang lịch), dựng bằng connect-kit thay antd:
+  tên vòng, ngày + giờ, thời lượng, hình thức, nơi gặp, người phỏng vấn cùng công ty, cảnh báo trùng giờ.
+- Chọn "Phỏng vấn" ở thanh trạng thái hoặc kéo thẻ Kanban vào cột "Phỏng vấn" mở form
+  (có "Chỉ chuyển trạng thái, đặt lịch sau"); bảng và Kanban hiện nhãn buổi sắp tới hoặc "Chưa có lịch".
+- Một hồ sơ có nhiều vòng phỏng vấn song song: "Thêm vòng" luôn tạo vòng mới, "Đổi giờ" chỉ thay đúng
+  vòng đó (`replaces`), hai vòng của cùng hồ sơ không được trùng giờ; bỏ ràng buộc một-lịch-chờ của ADR-0032.
+- Tab Phỏng vấn của drawer chia theo vòng, mỗi vòng sắp tới có đủ thao tác; header drawer thêm vòng bằng một lần bấm.
+- Trang `/tai-khoan/lich-phong-van` cho ứng viên: sắp tới / đã qua, trả lời tại thẻ, tải `.ics`;
+  "Việc làm đã ứng tuyển" hiện giờ phỏng vấn.
+- Backend: `round_name`, `interviewers`, `ics_sequence` cho lịch hẹn; API `employer/interviews/` (danh sách, đặt lịch
+  từ hồ sơ, summary, conflicts, PATCH, `.ics`), `employer/interviewers/`, `candidate/interviews/`;
+  `next_interview` trên danh sách hồ sơ hai phía; thông báo và nhắc giờ cho người phỏng vấn; `.ics` CANCEL khi hủy/thay giờ.
+
+#### Changed
+
+- Thông báo lịch hẹn trỏ về trang lịch (ứng viên, người được mời) hoặc tab Phỏng vấn của hồ sơ (người tổ chức).
+- Giờ trong email/thông báo nhắc lịch hiển thị theo giờ Việt Nam (trước đây là UTC).
+- Style connect-kit tách thành `connect-kit.css` nạp cùng bộ khối; khối "cuống lịch" dùng chung ở `entities/messaging/interview`.
+
+#### Removed
+
+- `GET employer/applications/<id>/interviews/` (thay bằng `GET employer/interviews/?application=`).
+
 #### Changed — Làm lại màn Hồ sơ ứng tuyển của nhà tuyển dụng
 
 - `/tuyendung/app/ho-so-ung-tuyen` bỏ bố cục 3 cột và nhóm theo email:

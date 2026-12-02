@@ -77,12 +77,6 @@ export async function decideApplicationStatuses(publicIds, status) {
   return data
 }
 
-/** Interview appointments of one application, newest first. */
-export async function getRecruiterApplicationInterviews(publicId) {
-  const { data } = await api.get(`/employer/applications/${publicId}/interviews/`)
-  return data
-}
-
 export async function exportRecruiterApplications(params = {}) {
   const { data, headers } = await api.get('/employer/applications/export/', {
     params,

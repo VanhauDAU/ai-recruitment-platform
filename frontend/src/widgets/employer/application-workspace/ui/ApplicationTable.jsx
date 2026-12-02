@@ -18,6 +18,7 @@ import { message } from '@/shared/lib/toast'
 import WorkspaceListFooter from '@/shared/ui/workspace-list/WorkspaceListFooter'
 import { formatApplicationDate, initialsOf } from '../model/application-workspace'
 import ApplicationRowMenu from './ApplicationRowMenu'
+import InterviewBadge from './InterviewBadge'
 
 const nameOf = (application) => application.candidate_name || application.candidate_email || m.employer_workspace_app_candidate_fallback()
 const cvTitleOf = (application) => application.submitted_cv_title || application.cv_title || m.employer_workspace_app_cv_fallback()
@@ -65,7 +66,7 @@ function BulkStatusButton({ publicIds, onDone }) {
   )
 }
 
-function ApplicationRow({ application, rankingEnabled, checked, onCheck, onOpen, onDecide }) {
+function ApplicationRow({ application, rankingEnabled, checked, onCheck, onOpen, onDecide, onSchedule }) {
   const name = nameOf(application)
   const unread = application.status === 'submitted'
   const submission = application.submission_number || 1
@@ -123,8 +124,9 @@ function ApplicationRow({ application, rankingEnabled, checked, onCheck, onOpen,
           <FitScoreChip status={application.ai_match_status} score={application.ai_match_score} level={application.ai_match_level} />
         </div>
       )}
-      <div className="wt-cell wt-cell--status">
+      <div className="wt-cell wt-cell--status aw-cell--status">
         <StatusPill status={application.status} />
+        <InterviewBadge application={application} onOpen={() => onOpen('interviews')} onSchedule={onSchedule} />
       </div>
       <div className="wt-cell">
         <span className="wt-label">{m.employer_workspace_app_applied_date()}</span>
@@ -134,7 +136,7 @@ function ApplicationRow({ application, rankingEnabled, checked, onCheck, onOpen,
         </span>
       </div>
       <div className="wt-cell wt-cell--actions aw-cell--menu">
-        <ApplicationRowMenu application={application} candidateName={name} onOpen={onOpen} onDecide={onDecide} />
+        <ApplicationRowMenu application={application} candidateName={name} onOpen={onOpen} onDecide={onDecide} onSchedule={onSchedule} />
       </div>
     </div>
   )
@@ -143,8 +145,12 @@ function ApplicationRow({ application, rankingEnabled, checked, onCheck, onOpen,
 /** Bảng hồ sơ: chọn nhiều để đổi trạng thái/xóa, mỗi dòng một hồ sơ hiện tại. */
 export default function ApplicationTable({ workspace, toolbar }) {
   const { applications, listQuery, checked, setChecked, rankingEnabled } = workspace
-  // Một hook cho cả bảng: quyết định áp cho đúng dòng được chọn trong menu.
-  const { confirmationModal, decide } = useApplicationDecision(null, '')
+  // Một hook cho cả bảng: quyết định áp cho đúng dòng được chọn trong menu; chuyển sang
+  // "Phỏng vấn" mở form đặt lịch.
+  const { scheduleInterview } = workspace
+  const { confirmationModal, decide } = useApplicationDecision(null, '', {
+    onInterview: (target, moveOnly) => scheduleInterview(target, { moveOnly }),
+  })
   const ids = applications.map((item) => item.public_id)
   const chosen = ids.filter((id) => checked.has(id))
   const chosenClosed = applications
@@ -239,6 +245,7 @@ export default function ApplicationTable({ workspace, toolbar }) {
                   ? workspace.setListFilters({ candidate: application.candidate_public_id, job: '', campaign: '' })
                   : workspace.openApplication(application, tab))}
                 onDecide={(status) => decide(status, application)}
+                onSchedule={() => scheduleInterview(application)}
               />
             ))}
           </div>

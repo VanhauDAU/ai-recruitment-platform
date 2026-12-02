@@ -14,11 +14,19 @@ from .interviews import (
     cancel_interview,
     propose_interview,
     respond_to_interview,
+    schedule_interview_for_application,
+    update_interview_details,
 )
 from .messages import send_message
-from .notifications import send_interview_calendar
+from .notifications import interview_ics, send_interview_calendar
 from .policy import attachment_max_bytes, connect_enabled
-from .presenters import job_card, present_conversation, present_message
+from .presenters import (
+    job_card,
+    present_calendar_interview,
+    present_candidate_interview,
+    present_conversation,
+    present_message,
+)
 from .privacy import erase_user_messages, typing_target
 
 __all__ = [
@@ -28,14 +36,18 @@ __all__ = [
     'candidate_limit_remaining',
     'connect_enabled',
     'erase_user_messages',
+    'interview_ics',
     'job_card',
     'lock_reason',
     'mark_read',
     'open_message_file',
+    'present_calendar_interview',
+    'present_candidate_interview',
     'present_conversation',
     'present_message',
     'propose_interview',
     'respond_to_interview',
+    'schedule_interview_for_application',
     'send_attachment',
     'send_interview_calendar',
     'send_interview_reminders',
@@ -45,4 +57,5 @@ __all__ = [
     'start_candidate_conversation',
     'start_recruiter_conversation',
     'typing_target',
+    'update_interview_details',
 ]

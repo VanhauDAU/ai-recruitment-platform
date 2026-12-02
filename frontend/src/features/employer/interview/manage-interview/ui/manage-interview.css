@@ -1,0 +1,44 @@
+/* Form đặt lịch phỏng vấn: khung connect-kit, thêm hàng ngày–giờ, chip người phỏng vấn. */
+dialog.pc-dialog.iv-form-dialog { width: min(560px, calc(100vw - 32px)); }
+
+.iv-form__when { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.iv-form__when .pc-field__error { grid-column: 1 / -1; }
+.pc-input:disabled { color: var(--pc-slate); cursor: not-allowed; opacity: 0.75; }
+.pc-field:disabled .pc-segmented { opacity: 0.6; }
+.pc-field:disabled .pc-segmented__option span { cursor: not-allowed; }
+
+.iv-form__hint { margin: 0; color: var(--pc-fog); font-size: 12px; }
+.iv-form__notice { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--pc-mist); color: var(--pc-slate); font-size: 13px; }
+.iv-form__notice--quote { white-space: pre-wrap; }
+.iv-form__warning { display: flex; align-items: flex-start; gap: 8px; margin: -4px 0 0; color: #92400e; font-size: 13px; }
+.iv-form__warning .anticon { margin-top: 3px; flex: none; }
+.iv-form__secondary { margin-right: auto; }
+
+.iv-people { display: flex; flex-wrap: wrap; gap: 6px; }
+.iv-people__chip { position: relative; }
+.iv-people__chip input { position: absolute; opacity: 0; pointer-events: none; }
+
+.iv-people__chip span {
+  display: inline-flex;
+  height: 30px;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--pc-line);
+  border-radius: 999px;
+  color: var(--pc-slate);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.iv-people__chip input:checked + span { border-color: var(--pc-accent); background: var(--pc-mine); color: var(--pc-accent-text); font-weight: 600; }
+.iv-people__chip.is-blocked span { border-style: dashed; color: var(--pc-fog); cursor: not-allowed; }
+.iv-people__chip input:focus-visible + span { outline: 2px solid var(--pc-accent); outline-offset: 1px; }
+
+@media (max-width: 639px) {
+  dialog.pc-dialog.iv-form-dialog { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+  .iv-form-dialog .pc-dialog__inner { height: 100%; max-height: 100dvh; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .iv-form__when { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .iv-form__when > .pc-field:first-child { grid-column: 1 / -1; }
+  .iv-form-dialog .pc-dialog__footer { flex-wrap: wrap; }
+  .iv-form__secondary { width: 100%; margin-right: 0; order: 3; }
+}

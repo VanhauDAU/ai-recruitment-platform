@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router'
 import { useConnectUnreadCount } from '@/entities/messaging/conversation'
 import { BrandLogo, useSiteSettings } from '@/entities/system/site-settings'
 import { AppliedJobsPanel } from '@/features/main/messaging/browse-applied-jobs'
-import { InterviewResponse } from '@/features/main/messaging/respond-interview'
+import { InterviewResponse } from '@/features/main/interview/respond-interview'
 import { ShareCvModal } from '@/features/main/messaging/share-cv'
 import { m } from '@/shared/config/i18n'
 import { ConnectInbox } from '@/widgets/common/connect-inbox'
@@ -34,7 +34,9 @@ export default function ConnectPage() {
           attachItems={(conversation) => [
             { key: 'cv', icon: <FileTextOutlined />, label: m.connect_attach_cv(), onClick: () => setSharingCv(conversation) },
           ]}
-          renderInterviewActions={(message, conversation) => <InterviewResponse conversation={conversation} message={message} />}
+          renderInterviewActions={(message, conversation) => (
+            <InterviewResponse interview={message.interview} conversationId={conversation.public_id} />
+          )}
         />
       </main>
       {sharingCv && <ShareCvModal conversation={sharingCv} onClose={() => setSharingCv(null)} />}

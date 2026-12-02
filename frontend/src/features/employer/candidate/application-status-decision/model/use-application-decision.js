@@ -23,8 +23,10 @@ const TERMINAL_COPY = {
  * notice by a short undo window (15 s by default), so the decision toast
  * offers "Hoàn tác" for exactly that long. `decide(status, target)` also acts
  * on another application (a list row, a Kanban card) without its own hook.
+ * `onInterview(target, moveOnly)` takes over a move to "Phỏng vấn": the owner opens the
+ * interview form, and `moveOnly()` changes the status without a time ("đặt lịch sau").
  */
-export default function useApplicationDecision(application, candidateName) {
+export default function useApplicationDecision(application, candidateName, { onInterview } = {}) {
   const queryClient = useQueryClient()
   const { confirmationModal, requestConfirmation } = useConfirmAction()
   const publicId = application?.public_id
@@ -72,6 +74,10 @@ export default function useApplicationDecision(application, candidateName) {
   function decide(status, target = application) {
     if (!target?.public_id || decideMutation.isPending || status === target.status) return
     const variables = { target: target.public_id, status }
+    if (status === 'interviewed' && onInterview) {
+      onInterview(target, () => decideMutation.mutate(variables))
+      return
+    }
     if (!TERMINAL_APPLICATION_STATUSES.includes(status)) {
       decideMutation.mutate(variables)
       return

@@ -14,7 +14,6 @@ export const applicationKeys = {
   recruiterCvProfile: (publicId) => ['applications', 'recruiter-cv-profile', publicId],
   history: (publicId) => ['applications', 'history', publicId],
   submissions: (publicId) => ['applications', 'submissions', publicId],
-  interviews: (publicId) => ['applications', 'interviews', publicId],
   reviewLinks: (publicId) => ['applications', 'review-links', publicId],
   reviews: (publicId) => ['applications', 'reviews', publicId],
   publicReview: (token) => ['applications', 'public-review', token],

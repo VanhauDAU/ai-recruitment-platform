@@ -1,0 +1,52 @@
+/*
+ * Cuống lịch của một buổi phỏng vấn: ô ngày bên trái, giờ / nơi gặp / trạng thái bên
+ * phải. Cùng một khối cho thẻ chat ProCV Connect, tab Phỏng vấn của hồ sơ, trang lịch
+ * của NTD và của ứng viên. Token màu --pc-* đến từ connect-kit.css.
+ */
+.iv-stub {
+  overflow: hidden;
+  border: 1px solid var(--pc-line);
+  border-radius: 12px;
+  background: var(--pc-paper);
+  color: var(--pc-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.iv-stub--compact { width: min(300px, 100%); }
+.iv-stub--current { border-color: color-mix(in srgb, var(--pc-accent) 55%, var(--pc-line)); box-shadow: 0 0 0 3px var(--pc-mine); }
+.iv-stub--muted .iv-stub__date { background: transparent; }
+.iv-stub--muted .iv-stub__time, .iv-stub--muted .iv-stub__day { color: var(--pc-slate); }
+.iv-stub__zones { display: flex; }
+
+.iv-stub__date {
+  display: flex;
+  width: 64px;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 4px;
+  background: var(--pc-mist);
+  line-height: 1.2;
+}
+
+.iv-stub__weekday, .iv-stub__month { color: var(--pc-slate); font-size: 12px; }
+.iv-stub__day { margin: 2px 0; font-size: 26px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.iv-stub__info { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; padding: 10px 12px; }
+.iv-stub__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.iv-stub__time { font-size: 15px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.iv-stub__round { color: var(--pc-slate); font-size: 13px; font-weight: 600; }
+.iv-stub__line { display: flex; min-width: 0; align-items: center; gap: 6px; color: var(--pc-slate); font-size: 13px; overflow-wrap: anywhere; }
+.iv-stub__line .anticon { flex: none; font-size: 16px; }
+.iv-stub__line a { overflow: hidden; color: var(--pc-accent-text); text-overflow: ellipsis; white-space: nowrap; }
+.iv-stub__line a:hover { text-decoration: underline; }
+.iv-stub__note { margin: 0; color: var(--pc-slate); font-size: 13px; white-space: pre-wrap; }
+.iv-stub__note strong { color: var(--pc-ink); font-weight: 600; }
+.iv-stub__actions { display: flex; flex-wrap: wrap; border-top: 1px solid var(--pc-line); }
+.iv-stub__actions > .pc-btn { height: 40px; min-width: 0; flex: 1 1 auto; border-radius: 0; }
+.iv-stub__actions > .pc-btn + .pc-btn { border-left: 1px solid var(--pc-line); }
+
+@media (min-width: 640px) {
+  .iv-stub:not(.iv-stub--compact) .iv-stub__date { width: 76px; }
+}

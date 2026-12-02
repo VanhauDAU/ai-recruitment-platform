@@ -11,6 +11,14 @@ from ..views.extras import (
     MessageCvExportView,
     ShareableJobsView,
 )
+from ..views.interviews import (
+    InterviewCalendarView,
+    InterviewConflictsView,
+    InterviewDetailView,
+    InterviewersView,
+    InterviewIcsView,
+    InterviewSummaryView,
+)
 from ._shared import conversation_routes
 
 
@@ -45,6 +53,20 @@ urlpatterns = [
         'conversations/<str:public_id>/messages/<str:message_id>/cv-export/<str:export_id>/download/',
         _view(MessageCvExportDownloadView),
         name='employer-conversation-cv-export-download',
+    ),
+    path('interviews/', _view(InterviewCalendarView), name='employer-interviews'),
+    path('interviews/summary/', _view(InterviewSummaryView), name='employer-interview-summary'),
+    path(
+        'interviews/conflicts/',
+        _view(InterviewConflictsView),
+        name='employer-interview-conflicts',
+    ),
+    path('interviewers/', _view(InterviewersView), name='employer-interviewers'),
+    path('interviews/<str:public_id>/', _view(InterviewDetailView), name='employer-interview'),
+    path(
+        'interviews/<str:public_id>/calendar.ics',
+        _view(InterviewIcsView),
+        name='employer-interview-ics',
     ),
     path(
         'interviews/<str:public_id>/cancel/',

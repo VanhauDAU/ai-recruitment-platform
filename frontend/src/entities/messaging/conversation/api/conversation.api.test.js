@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  cancelInterview,
   clearConversation,
   downloadMessageCvExport,
   getConnectAppliedJobs,
@@ -15,8 +14,6 @@ import {
   getShareableJobs,
   markConversationRead,
   requestMessageCvExport,
-  respondToInterview,
-  scheduleInterview,
   sendConversationMessage,
   setConversationBlocked,
   startConversation,
@@ -107,26 +104,5 @@ describe('conversation API', () => {
     expect(get).toHaveBeenLastCalledWith('/candidate/conversations/shareable-cvs/')
     await getShareableJobs()
     expect(get).toHaveBeenLastCalledWith('/employer/conversations/shareable-jobs/')
-  })
-
-  it('schedules, cancels and answers interviews, sending a note only when given', async () => {
-    await scheduleInterview('cv_1', { starts_at: '2026-12-01T09:00:00+07:00', mode: 'online' })
-    expect(post).toHaveBeenLastCalledWith('/employer/conversations/cv_1/interviews/', {
-      starts_at: '2026-12-01T09:00:00+07:00',
-      mode: 'online',
-    })
-
-    await cancelInterview('iv_1')
-    expect(post).toHaveBeenLastCalledWith('/employer/interviews/iv_1/cancel/', {})
-    await cancelInterview('iv_1', 'Đổi lịch')
-    expect(post).toHaveBeenLastCalledWith('/employer/interviews/iv_1/cancel/', { note: 'Đổi lịch' })
-
-    await respondToInterview('iv_1', { action: 'accept' })
-    expect(post).toHaveBeenLastCalledWith('/candidate/interviews/iv_1/respond/', { action: 'accept' })
-    await respondToInterview('iv_1', { action: 'reschedule', note: 'Chiều thứ Sáu' })
-    expect(post).toHaveBeenLastCalledWith('/candidate/interviews/iv_1/respond/', {
-      action: 'reschedule',
-      note: 'Chiều thứ Sáu',
-    })
   })
 })

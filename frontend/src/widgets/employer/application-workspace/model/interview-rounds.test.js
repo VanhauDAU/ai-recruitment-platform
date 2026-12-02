@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest'
+import { calendarLinkOf, splitRounds } from './interview-rounds'
+
+const at = (day, status, display_status) => ({ public_id: `itv_${day}`, starts_at: new Date(2026, 11, day, 9).toISOString(), status, display_status })
+
+describe('interview rounds', () => {
+  it('orders rounds, sets replaced proposals apart and finds the next live round', () => {
+    const { rounds, replaced, next } = splitRounds([
+      at(7, 'accepted', 'confirmed'),
+      at(5, 'proposed', 'awaiting'),
+      at(1, 'accepted', 'done'),
+      at(3, 'superseded', 'superseded'),
+    ])
+    expect(rounds.map((item) => item.public_id)).toEqual(['itv_1', 'itv_5', 'itv_7'])
+    expect(replaced.map((item) => item.public_id)).toEqual(['itv_3'])
+    expect(next.public_id).toBe('itv_5')
+    expect(splitRounds([at(1, 'accepted', 'done')]).next).toBeNull()
+  })
+
+  it('points at the interview on the calendar without opening it', () => {
+    expect(calendarLinkOf({ public_id: 'itv_1', starts_at: new Date(2026, 0, 9, 10).toISOString() }))
+      .toBe('/lich-phong-van?view=month&month=2026-01&day=2026-01-09&highlight=itv_1')
+  })
+})

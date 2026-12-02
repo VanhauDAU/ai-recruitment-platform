@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import {
   applicationKeys,
@@ -12,25 +12,13 @@ import {
 import { campaignKeys, getCampaignOptions } from '@/entities/campaign/campaign'
 import { getEmployerJobPage, jobKeys } from '@/entities/job/job'
 import { useSiteSettings } from '@/entities/system/site-settings'
-import { DRAWER_TABS, findCachedApplication } from './application-workspace'
+import { DRAWER_TABS } from './application-workspace'
+import useCachedApplication from './use-cached-application'
 
 export const PAGE_SIZE = 20
 const EMPTY_SET = new Set()
-const LIST_SCOPE = applicationKeys.recruiterLists()[1]
 // Bộ lọc của danh sách, bản đếm, xuất CSV và xóa hàng loạt (không gồm sắp xếp, trang).
 const FILTER_KEYS = ['campaign', 'job', 'status', 'scope', 'q', 'candidate']
-
-/** The cached row of `publicId` from any list page or Kanban column, kept in sync with the cache. */
-function useCachedApplication(publicId) {
-  const queryClient = useQueryClient()
-  const cache = queryClient.getQueryCache()
-  // Chỉ nghe kết quả mới của danh sách/cột Kanban; sự kiện "added" phát ra ngay lúc
-  // component khác dựng query trong render và không được làm workspace render lại.
-  const subscribe = useCallback((notify) => cache.subscribe((event) => {
-    if (event.type === 'updated' && event.query.queryKey[1] === LIST_SCOPE) notify()
-  }), [cache])
-  return useSyncExternalStore(subscribe, () => (publicId ? findCachedApplication(queryClient, publicId) : null))
-}
 
 /** URL-driven state and server data of the applications workspace. */
 export default function useApplicationWorkspace() {

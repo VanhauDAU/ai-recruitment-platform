@@ -21,6 +21,7 @@ JOBS_PATH = employer_app_path('/tin-tuyen-dung')
 APPLICATIONS_PATH = employer_app_path('/ho-so-ung-tuyen')
 CANDIDATE_SEARCH_PATH = employer_app_path('/tim-ung-vien')
 CONNECT_PATH = employer_app_path('/procv-connect')
+INTERVIEWS_PATH = employer_app_path('/lich-phong-van')
 DASHBOARD_PATH = employer_app_path('/tong-quan')
 CAMPAIGNS_PATH = employer_app_path('/chien-dich')
 INTEGRATIONS_PATH = employer_app_path('/cai-dat/tich-hop')
@@ -82,13 +83,23 @@ EVENT_PRESENTATION = {
         gettext_lazy('Ứng viên đã rút hồ sơ'),
         APPLICATIONS_PATH,
     ),
+    # Người tổ chức xử lý phản hồi ở tab Phỏng vấn của hồ sơ; người phỏng vấn được mời
+    # (không mở được hồ sơ) xem buổi hẹn trên trang lịch phỏng vấn.
     EmployerNotification.EventType.INTERVIEW_RESPONDED: (
         gettext_lazy('Ứng viên đã phản hồi lịch phỏng vấn'),
-        CONNECT_PATH,
+        APPLICATIONS_PATH,
     ),
     EmployerNotification.EventType.INTERVIEW_REMINDER: (
         gettext_lazy('Sắp đến giờ phỏng vấn'),
-        CONNECT_PATH,
+        INTERVIEWS_PATH,
+    ),
+    EmployerNotification.EventType.INTERVIEW_ASSIGNED: (
+        gettext_lazy('Bạn được mời phỏng vấn ứng viên'),
+        INTERVIEWS_PATH,
+    ),
+    EmployerNotification.EventType.INTERVIEW_UPDATED: (
+        gettext_lazy('Buổi phỏng vấn có thay đổi'),
+        INTERVIEWS_PATH,
     ),
     EmployerNotification.EventType.SEARCH_INVITATION_ACCEPTED: (
         gettext_lazy('Ứng viên đồng ý kết nối'),

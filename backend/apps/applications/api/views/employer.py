@@ -16,7 +16,6 @@ from apps.matching.selectors import application_cv_profile, application_match_de
 
 from ...models import Application
 from ...selectors import (
-    application_interviews_queryset,
     employer_application_queryset,
     employer_application_status_counts,
     employer_applications_queryset,
@@ -39,7 +38,6 @@ from ..serializers.employer import (
     ApplicationBulkStatusResultSerializer,
     ApplicationBulkStatusSerializer,
     ApplicationDecisionResultSerializer,
-    ApplicationInterviewSerializer,
     ApplicationSerializer,
     ApplicationStatusCountsSerializer,
     ApplicationStatusDecisionSerializer,
@@ -344,15 +342,3 @@ class EmployerApplicationHistoryView(generics.ListAPIView):
             undoable = undoable_status_history(application, user=self.request.user)
             context['undoable_history_id'] = undoable.pk if undoable else None
         return context
-
-
-@extend_schema(tags=['applications'], summary='Lịch phỏng vấn của hồ sơ (mới nhất trước)')
-class EmployerApplicationInterviewsView(generics.ListAPIView):
-    permission_classes = [IsEmployer]
-    serializer_class = ApplicationInterviewSerializer
-    pagination_class = None
-
-    def get_queryset(self):
-        return application_interviews_queryset(
-            _recruiter_application(self.request, self.kwargs['public_id'])
-        )

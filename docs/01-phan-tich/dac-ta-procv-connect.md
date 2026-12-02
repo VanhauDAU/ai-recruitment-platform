@@ -138,7 +138,8 @@ stateDiagram-v2
   "Phỏng vấn" (lịch mới, đổi giờ) thì báo riêng về lịch hẹn. Nhờ vậy hồ sơ có lịch không còn bị
   tính "chưa phản hồi" (không bị nhắc/tự từ chối nhầm).
 - Ứng viên xin đổi giờ → thẻ phía NTD có "Đổi giờ": form điền sẵn hình thức, địa điểm/link, ghi
-  chú và hiện ghi chú của ứng viên; gửi là lịch mới thay lịch cũ.
+  chú và hiện ghi chú của ứng viên; gửi là lịch mới thay đúng vòng đó (các vòng khác giữ nguyên,
+  xem [Lịch phỏng vấn](dac-ta-lich-phong-van.md)).
 - Qua giờ hẹn đã nhận: thẻ ghi "Đã diễn ra"; phía NTD có Trúng tuyển / Không phù hợp (quyết định
   hồ sơ bình thường, có cửa sổ hoàn tác). Không còn trạng thái "đã phỏng vấn" riêng của lịch.
 - Chờ kết quả: mốc là lúc buổi hẹn kết thúc (`Application.interview_ended_at`), không có lịch thì
@@ -174,7 +175,7 @@ Chi tiết từng luồng ở sơ đồ tuần tự 43–47.
 | --- | --- | --- |
 | `Conversation` (`cnv`) | `job`, `candidate`, `company`, `origin` (application/invitation), `last_seq`, `last_message_at`, `last_message_preview`, `last_message_kind`, `last_sender_role`, `candidate_/recruiter_last_read_seq`, `candidate_/recruiter_unread`, `candidate_/recruiter_emailed_seq`, `recruiter_replied_at` | Duy nhất `(job, candidate)`; phía NTD = `job.posted_by` |
 | `Message` (`msg`) | `conversation`, `seq`, `sender` (null = hệ thống), `sender_role`, `kind`, `body`, `payload` (snapshot thẻ, sự kiện hệ thống), `shared_job`, `cv_version`, `interview`, `attachment_*`, `client_id`, `created_at`, `erased_at` | Duy nhất `(conversation, seq)` và `(sender, client_id)` |
-| `InterviewAppointment` (`itv`) | `conversation`, `application`, `proposed_by`, `starts_at`, `duration_minutes`, `mode`, `location`, `meeting_url`, `note`, `status`, `candidate_note`, `responded_at`, `reminded_24h_at`, `reminded_1h_at` | Tối đa một lịch `proposed` mỗi hồ sơ |
+| `InterviewAppointment` (`itv`) | `conversation`, `application`, `proposed_by`, `starts_at`, `duration_minutes`, `mode`, `location`, `meeting_url`, `note`, `status`, `candidate_note`, `responded_at`, `reminded_24h_at`, `reminded_1h_at`, `round_name`, `interviewers`, `ics_sequence` | Nhiều vòng mỗi hồ sơ, các vòng còn hiệu lực không trùng giờ (ADR-0035) |
 
 ## 9. API
 

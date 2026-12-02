@@ -1,19 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  interviewModeLabel,
-  interviewStatusTag,
-  lockedReasonText,
-  messagePreview,
-  systemMessageText,
-} from './message-labels'
-
-describe('interviewStatusTag', () => {
-  it('reads an accepted interview whose time is over as having taken place', () => {
-    expect(interviewStatusTag('accepted')).toEqual({ label: 'Đã nhận', tone: 'accent' })
-    expect(interviewStatusTag('accepted', { ended: true })).toEqual({ label: 'Đã diễn ra', tone: 'fog' })
-    expect(interviewStatusTag('cancelled', { ended: true }).tone).toBe('danger')
-  })
-})
+import { lockedReasonText, messagePreview, systemMessageText } from './message-labels'
 
 describe('messagePreview', () => {
   it('collapses text whitespace and labels the other kinds', () => {
@@ -32,18 +18,10 @@ describe('messagePreview', () => {
   })
 })
 
-describe('lockedReasonText and interviewModeLabel', () => {
-  it('falls back to the generic reason and to the raw mode', () => {
+describe('lockedReasonText', () => {
+  it('falls back to the generic reason', () => {
     expect(lockedReasonText('blocked')).toBe('Ứng viên đang bị công ty chặn nên không gửi được tin.')
     expect(lockedReasonText('whatever')).toBe('Cuộc trò chuyện hiện không nhận tin nhắn.')
-    expect(interviewModeLabel('onsite')).toBe('Trực tiếp')
-    expect(interviewModeLabel('carrier-pigeon')).toBe('carrier-pigeon')
-    expect(interviewModeLabel(undefined)).toBe('')
-  })
-
-  it('shows an unknown interview status as its code', () => {
-    expect(interviewStatusTag('proposed')).toEqual({ label: 'Chờ phản hồi', tone: 'fog' })
-    expect(interviewStatusTag('mystery')).toEqual({ label: 'mystery', tone: 'fog' })
   })
 })
 

@@ -1,0 +1,21 @@
+{% extends "candidates/email/_layout.html" %}
+{% load i18n %}
+{% block body %}
+  {% if cancelled %}
+  <div style="margin:0 0 18px;padding:16px 18px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0">
+    <div style="font-size:17px;font-weight:800;color:#334155">{% translate "Lịch phỏng vấn đã bị hủy" %}</div>
+  {% else %}
+  <div style="margin:0 0 18px;padding:16px 18px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0">
+    <div style="font-size:17px;font-weight:800;color:#14532d">{% translate "Lịch phỏng vấn đã được xác nhận" %}</div>
+  {% endif %}
+    <p style="margin:8px 0 0;line-height:1.6;color:{% if cancelled %}#475569{% else %}#166534{% endif %}">
+      {% if round_name %}<strong>{{ round_name }}</strong> · {% endif %}
+      {% blocktranslate trimmed with job=job_title company=company_name time=starts_at_text minutes=duration_minutes %}
+      Phỏng vấn vị trí <strong>{{ job }}</strong> tại {{ company }} lúc <strong>{{ time }}</strong>, khoảng {{ minutes }} phút.
+      {% endblocktranslate %}
+    </p>
+    {% if where %}<p style="margin:8px 0 0;line-height:1.6;color:{% if cancelled %}#475569{% else %}#166534{% endif %}">{% translate "Địa điểm / link họp:" %} {{ where }}</p>{% endif %}
+  </div>
+  <p style="margin:0 0 18px;line-height:1.6">{% if cancelled %}{% translate "Tệp lịch đính kèm gỡ buổi hẹn khỏi lịch của bạn." %}{% else %}{% translate "Tệp lịch đính kèm giúp bạn thêm buổi hẹn vào lịch của mình." %}{% endif %}</p>
+  <p style="margin:0"><a href="{{ action_url }}" style="display:inline-block;padding:11px 18px;border-radius:8px;background:{{ brand.primary_color }};color:#fff;text-decoration:none;font-weight:700">{% translate "Xem lịch phỏng vấn" %}</a></p>
+{% endblock %}

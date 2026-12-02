@@ -1,7 +1,7 @@
 /**
  * Quiet text button of ProCV Connect. Variants: accent, ink, muted, danger
  * (text only), primary (solid, dialog confirm only), quiet (mist fill, block).
- * Styles live in the lazy connect.css of the Connect pages.
+ * Styles live in connect-kit.css, loaded with the kit.
  */
 export default function Button({ variant = 'ink', loading = false, disabled = false, block = false, className = '', type = 'button', children, ...props }) {
   return (

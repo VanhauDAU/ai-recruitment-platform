@@ -24,7 +24,6 @@ from ..views.employer import (
     EmployerApplicationDecisionView,
     EmployerApplicationExportView,
     EmployerApplicationHistoryView,
-    EmployerApplicationInterviewsView,
     EmployerApplicationListView,
     EmployerApplicationSubmissionsView,
     EmployerApplicationSummaryView,
@@ -181,11 +180,6 @@ urlpatterns = [
         'applications/<str:public_id>/submissions/',
         EmployerApplicationSubmissionsView.as_view(),
         name='recruiter-application-submissions',
-    ),
-    path(
-        'applications/<str:public_id>/interviews/',
-        EmployerApplicationInterviewsView.as_view(),
-        name='recruiter-application-interviews',
     ),
     path(
         'applications/<str:public_id>/history/',

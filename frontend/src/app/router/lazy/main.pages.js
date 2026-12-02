@@ -24,6 +24,7 @@ export const JobAlertSettingsPage = lazy(() => import('@/pages/main/account/JobA
 export const MatchingJobsPage = lazy(() => import('@/pages/main/account/MatchingJobs'))
 export const JobPreferenceSettingsPage = lazy(() => import('@/pages/main/account/JobPreferenceSettings'))
 export const AppliedJobsPage = lazy(() => import('@/pages/main/account/AppliedJobs'))
+export const InterviewSchedulePage = lazy(() => import('@/pages/main/account/InterviewSchedule'))
 export const FollowedCompaniesPage = lazy(() => import('@/pages/main/account/FollowedCompanies'))
 export const EmployerConnectionsPage = lazy(() => import('@/pages/main/account/EmployerConnections'))
 export const TalentPoolsPage = lazy(() => import('@/pages/main/account/TalentPools'))

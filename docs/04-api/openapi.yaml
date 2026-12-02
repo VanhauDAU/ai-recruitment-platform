@@ -10098,6 +10098,57 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedFollowedCompanyList'
           description: ''
+  /api/candidate/interviews/:
+    get:
+      operationId: candidate_interviews_retrieve
+      summary: 'Lịch phỏng vấn của ứng viên: sắp tới hoặc đã qua'
+      parameters:
+      - in: query
+        name: when
+        schema:
+          enum:
+          - upcoming
+          - past
+          type: string
+          default: upcoming
+          minLength: 1
+        description: |-
+          * `upcoming` - upcoming
+          * `past` - past
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/candidate/interviews/{public_id}/calendar.ics:
+    get:
+      operationId: candidate_interviews_calendar.ics_retrieve
+      summary: Tải tệp .ics của buổi phỏng vấn (phía ứng viên)
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/calendar:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/candidate/interviews/{public_id}/respond/:
     post:
       operationId: candidate_interviews_respond_create
@@ -11227,29 +11278,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedApplicationStatusHistoryList'
-          description: ''
-  /api/employer/applications/{public_id}/interviews/:
-    get:
-      operationId: employer_applications_interviews_list
-      summary: Lịch phỏng vấn của hồ sơ (mới nhất trước)
-      parameters:
-      - in: path
-        name: public_id
-        schema:
-          type: string
-        required: true
-      tags:
-      - applications
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/ApplicationInterview'
           description: ''
   /api/employer/applications/{public_id}/review-links/:
     get:
@@ -14269,6 +14297,253 @@ paths:
                 items:
                   $ref: '#/components/schemas/Industry'
           description: ''
+  /api/employer/interviewers/:
+    get:
+      operationId: employer_interviewers_retrieve
+      summary: Đồng nghiệp cùng công ty mời được làm người phỏng vấn
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/employer/interviews/:
+    get:
+      operationId: employer_interviews_retrieve
+      summary: Lịch phỏng vấn của NTD theo khoảng ngày (hoặc của một hồ sơ)
+      parameters:
+      - in: query
+        name: application
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: interview
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
+        name: job
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
+        name: member
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
+        name: mode
+        schema:
+          enum:
+          - onsite
+          - online
+          - phone
+          - ''
+          type: string
+        description: |-
+          * `onsite` - Onsite
+          * `online` - Online
+          * `phone` - Phone
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: scope
+        schema:
+          enum:
+          - mine
+          - company
+          type: string
+          default: mine
+          minLength: 1
+        description: |-
+          * `mine` - mine
+          * `company` - company
+      - in: query
+        name: status
+        schema:
+          type: string
+          maxLength: 200
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: employer_interviews_create
+      summary: Đặt lịch phỏng vấn cho một hồ sơ (tự mở hội thoại ProCV Connect)
+      parameters:
+      - in: query
+        name: application
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: interview
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
+        name: job
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
+        name: member
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
+        name: mode
+        schema:
+          enum:
+          - onsite
+          - online
+          - phone
+          - ''
+          type: string
+        description: |-
+          * `onsite` - Onsite
+          * `online` - Online
+          * `phone` - Phone
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: scope
+        schema:
+          enum:
+          - mine
+          - company
+          type: string
+          default: mine
+          minLength: 1
+        description: |-
+          * `mine` - mine
+          * `company` - company
+      - in: query
+        name: status
+        schema:
+          type: string
+          maxLength: 200
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationInterviewCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApplicationInterviewCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApplicationInterviewCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/employer/interviews/{public_id}/:
+    patch:
+      operationId: employer_interviews_partial_update
+      summary: Sửa tên vòng, người phỏng vấn, địa điểm, link hoặc ghi chú của lịch
+        hẹn
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedInterviewUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedInterviewUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedInterviewUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/employer/interviews/{public_id}/calendar.ics:
+    get:
+      operationId: employer_interviews_calendar.ics_retrieve
+      summary: Tải tệp .ics của buổi phỏng vấn (phía NTD)
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/calendar:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/employer/interviews/{public_id}/cancel/:
     post:
       operationId: employer_interviews_cancel_create
@@ -14292,6 +14567,80 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/InterviewCancelRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/employer/interviews/conflicts/:
+    get:
+      operationId: employer_interviews_conflicts_retrieve
+      summary: Buổi phỏng vấn trùng giờ của người tổ chức và người phỏng vấn
+      parameters:
+      - in: query
+        name: duration_minutes
+        schema:
+          type: integer
+          maximum: 480
+          minimum: 15
+          default: 60
+      - in: query
+        name: exclude
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
+        name: interviewers
+        schema:
+          type: string
+          maxLength: 600
+      - in: query
+        name: starts_at
+        schema:
+          type: string
+          format: date-time
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/employer/interviews/summary/:
+    get:
+      operationId: employer_interviews_summary_retrieve
+      summary: Số buổi phỏng vấn hôm nay, tuần này, tháng này và việc cần làm
+      parameters:
+      - in: query
+        name: member
+        schema:
+          type: string
+          maxLength: 50
+      - in: query
+        name: scope
+        schema:
+          enum:
+          - mine
+          - company
+          type: string
+          default: mine
+          minLength: 1
+        description: |-
+          * `mine` - mine
+          * `company` - company
+      tags:
+      - messaging
       security:
       - jwtAuth: []
       responses:
@@ -24465,6 +24814,11 @@ components:
           type: string
           nullable: true
           readOnly: true
+        next_interview:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
         viewed_at:
           type: string
           format: date-time
@@ -24522,6 +24876,7 @@ components:
       - job_title
       - last_reminded_at
       - mass_apply_signal
+      - next_interview
       - public_id
       - rejected_at
       - shortlisted_at
@@ -24606,51 +24961,58 @@ components:
       required:
       - application
       - candidate_notice_at
-    ApplicationInterview:
+    ApplicationInterviewCreateRequest:
       type: object
-      description: One interview appointment of an application, read-only.
       properties:
-        public_id:
+        round_name:
           type: string
-        conversation:
-          type: string
+          default: ''
+          maxLength: 100
         starts_at:
           type: string
           format: date-time
         duration_minutes:
           type: integer
+          maximum: 480
+          minimum: 15
+          default: 60
         mode:
-          type: string
+          $ref: '#/components/schemas/InterviewModeEnum'
         location:
           type: string
+          default: ''
+          maxLength: 255
         meeting_url:
-          type: string
+          oneOf:
+          - type: string
+            format: uri
+            default: ''
+            maxLength: 500
+          - type: string
+            maxLength: 0
         note:
           type: string
-        status:
+          default: ''
+          maxLength: 2000
+        interviewers:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 10
+        replaces:
           type: string
-        candidate_note:
+          default: ''
+          maxLength: 50
+        application:
           type: string
-        responded_at:
-          type: string
-          format: date-time
-          nullable: true
-        created_at:
-          type: string
-          format: date-time
+          minLength: 1
+          maxLength: 50
       required:
-      - candidate_note
-      - conversation
-      - created_at
-      - duration_minutes
-      - location
-      - meeting_url
+      - application
       - mode
-      - note
-      - public_id
-      - responded_at
       - starts_at
-      - status
     ApplicationReview:
       type: object
       properties:
@@ -25577,6 +25939,11 @@ components:
         candidate_status:
           type: string
           readOnly: true
+        next_interview:
+          type: object
+          additionalProperties: {}
+          nullable: true
+          readOnly: true
         timeline:
           type: array
           items:
@@ -25661,6 +26028,7 @@ components:
       - job_slug
       - job_stopped_at
       - job_title
+      - next_interview
       - preferred_location_ids
       - preferred_location_names
       - public_id
@@ -31175,6 +31543,8 @@ components:
       - application_withdrawn
       - interview_responded
       - interview_reminder
+      - interview_assigned
+      - interview_updated
       - search_invitation_accepted
       - search_invitation_declined
       - application_awaiting_reply
@@ -31214,6 +31584,8 @@ components:
         * `application_withdrawn` - Ứng viên đã rút hồ sơ
         * `interview_responded` - Ứng viên đã phản hồi lịch phỏng vấn
         * `interview_reminder` - Sắp đến giờ phỏng vấn
+        * `interview_assigned` - Bạn được mời phỏng vấn ứng viên
+        * `interview_updated` - Buổi phỏng vấn có thay đổi
         * `search_invitation_accepted` - Ứng viên đồng ý kết nối
         * `search_invitation_declined` - Ứng viên từ chối lời mời kết nối
         * `application_awaiting_reply` - Hồ sơ đang chờ phản hồi
@@ -32178,19 +32550,13 @@ components:
           type: string
           default: ''
           maxLength: 1000
-    InterviewCreateModeEnum:
-      enum:
-      - onsite
-      - online
-      - phone
-      type: string
-      description: |-
-        * `onsite` - Onsite
-        * `online` - Online
-        * `phone` - Phone
     InterviewCreateRequest:
       type: object
       properties:
+        round_name:
+          type: string
+          default: ''
+          maxLength: 100
         starts_at:
           type: string
           format: date-time
@@ -32200,7 +32566,7 @@ components:
           minimum: 15
           default: 60
         mode:
-          $ref: '#/components/schemas/InterviewCreateModeEnum'
+          $ref: '#/components/schemas/InterviewModeEnum'
         location:
           type: string
           default: ''
@@ -32217,9 +32583,30 @@ components:
           type: string
           default: ''
           maxLength: 2000
+        interviewers:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 10
+        replaces:
+          type: string
+          default: ''
+          maxLength: 50
       required:
       - mode
       - starts_at
+    InterviewModeEnum:
+      enum:
+      - onsite
+      - online
+      - phone
+      type: string
+      description: |-
+        * `onsite` - Onsite
+        * `online` - Online
+        * `phone` - Phone
     InterviewRespondActionEnum:
       enum:
       - accept
@@ -36969,6 +37356,32 @@ components:
           type: boolean
         campaign_weekly_report_email:
           type: boolean
+    PatchedInterviewUpdateRequest:
+      type: object
+      properties:
+        round_name:
+          type: string
+          maxLength: 100
+        location:
+          type: string
+          maxLength: 255
+        meeting_url:
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        note:
+          type: string
+          maxLength: 2000
+        interviewers:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 10
     PatchedJobAlertWriteRequest:
       type: object
       properties:

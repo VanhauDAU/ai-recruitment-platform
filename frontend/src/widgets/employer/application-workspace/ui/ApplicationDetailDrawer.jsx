@@ -10,15 +10,18 @@ import {
   getRecruiterApplicationSubmissions,
 } from '@/entities/application/application'
 import { FitScoreChip } from '@/entities/application/job-fit'
+import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import FolderTabs from '@/shared/ui/folder-tabs/FolderTabs'
 import { formatApplicationDate, initialsOf } from '../model/application-workspace'
+import { canScheduleInterview, useApplicationInterviews } from '../model/interview-rounds'
 import ApplicationAssessmentSection from './ApplicationAssessmentSection'
 import ApplicationInfoTab from './ApplicationInfoTab'
 import ApplicationInterviewsTab from './ApplicationInterviewsTab'
 import ApplicationReviewsSection from './ApplicationReviewsSection'
 import { StatusPill } from './ApplicationTable'
+import InterviewBadge from './InterviewBadge'
 import MessageCandidateButton from './MessageCandidateButton'
 
 /** "Lần 3 · mới nhất ▾": xem lại CV và kết quả của các lần nộp trước vào cùng tin. */
@@ -123,6 +126,21 @@ export default function ApplicationDetailDrawer({ workspace }) {
     || m.employer_workspace_app_candidate_fallback()
   const email = snapshot?.contact_email || application?.candidate_email
   const openJobs = application?.candidate_open_jobs || 1
+  const connectEnabled = useSiteSettings().settings.connect_enabled === true
+  const { scheduleInterview } = workspace
+  const canSchedule = Boolean(scheduleInterview) && canScheduleInterview(application, connectEnabled)
+  const { rounds } = useApplicationInterviews(selectedPublicId, { enabled: open && canSchedule })
+  // Thêm vòng mở thẳng form; lưu xong drawer sang tab Phỏng vấn để thấy vòng vừa gửi.
+  // Đổi giờ một vòng nằm trên chính vòng đó (tab Phỏng vấn, thẻ chat).
+  const scheduleFromHeader = () => scheduleInterview(application, {
+    roundNumber: rounds.length + 1,
+    onDone: () => workspace.setTab('interviews'),
+  })
+  const moveToInterview = (target, moveOnly) => scheduleInterview(target, {
+    roundNumber: rounds.length + 1,
+    moveOnly,
+    onDone: () => workspace.setTab('interviews'),
+  })
 
   useEffect(() => {
     if (!open) return undefined
@@ -149,6 +167,7 @@ export default function ApplicationDetailDrawer({ workspace }) {
           snapshotQuery={snapshotQuery}
           historyQuery={historyQuery}
           onDeleted={workspace.closeApplication}
+          onInterview={scheduleInterview ? moveToInterview : undefined}
         />
       ),
     },
@@ -170,7 +189,7 @@ export default function ApplicationDetailDrawer({ workspace }) {
     application && {
       key: 'interviews',
       label: m.employer_workspace_app_tab_interviews(),
-      children: <ApplicationInterviewsTab application={application} />,
+      children: <ApplicationInterviewsTab application={application} candidateName={candidateName} onSchedule={scheduleInterview} />,
     },
   ].filter(Boolean)
   const tab = tabs.some((item) => item.key === activeTab) ? activeTab : 'info'
@@ -220,6 +239,13 @@ export default function ApplicationDetailDrawer({ workspace }) {
               <div className="aw-drawer__meta">
                 {application && <SubmissionSwitcher application={application} value={submission?.public_id || ''} onChange={setSubmission} />}
                 {application && <span>{m.employer_workspace_app_submitted_on({ date: formatApplicationDate(application.applied_at, true) })}</span>}
+                {application && (
+                  <InterviewBadge
+                    application={application}
+                    onOpen={() => workspace.setTab('interviews')}
+                    onSchedule={canSchedule ? scheduleFromHeader : undefined}
+                  />
+                )}
                 {openJobs > 1 && application?.candidate_public_id && (
                   <button
                     type="button"
@@ -233,9 +259,9 @@ export default function ApplicationDetailDrawer({ workspace }) {
             </div>
             <div className="aw-drawer__actions">
               <MessageCandidateButton application={application} />
-              {application && tab !== 'interviews' && (
-                <Button icon={<CalendarOutlined />} onClick={() => workspace.setTab('interviews')}>
-                  {m.employer_workspace_app_schedule_interview()}
+              {canSchedule && (
+                <Button icon={<CalendarOutlined />} onClick={scheduleFromHeader}>
+                  {rounds.length ? m.interview_add_round() : m.interview_schedule()}
                 </Button>
               )}
             </div>

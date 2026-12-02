@@ -266,13 +266,6 @@
 .aw-steps__ended { margin: 0; padding: 8px 12px; border-radius: 8px; background: #f8fafc; color: #475569; font-size: 12px; }
 
 /* Lịch phỏng vấn */
-.aw-interviews { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.aw-interview { padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 10px; }
-.aw-interview.is-current { border-color: color-mix(in srgb, var(--brand-primary) 45%, #fff); }
-.aw-interview__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; color: #0f172a; font-size: 13px; }
-.aw-interview__meta { margin: 4px 0 0; color: #475569; font-size: 12px; overflow-wrap: anywhere; }
-.aw-interview__note { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: #f8fafc; color: #334155; font-size: 12px; white-space: pre-wrap; }
-.aw-interview__note span { color: #64748b; }
 
 /* ---------- Kanban ---------- */
 .aw-kanban {
@@ -303,3 +296,53 @@
 }
 .aw-kcard__name:hover { color: var(--brand-primary-hover); }
 .aw-kcard__meta { margin: 0; color: #94a3b8; font-size: 11px; }
+
+/* ── Lịch phỏng vấn trong không gian hồ sơ (ADR-0035) ───────────── */
+.aw-cell--status { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+
+.aw-iv-badge {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #fff;
+  color: #334155;
+  cursor: pointer;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.aw-iv-badge:hover { border-color: color-mix(in srgb, var(--brand-primary) 45%, #fff); }
+.aw-iv-badge:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+.aw-iv-badge--accent { border-color: color-mix(in srgb, var(--brand-primary) 35%, #fff); background: color-mix(in srgb, var(--brand-primary) 7%, #fff); color: color-mix(in srgb, var(--brand-primary) 80%, #000); }
+.aw-iv-badge--slate { border-color: #fcd34d; background: #fffbeb; color: #92400e; }
+.aw-iv-badge--missing { border-style: dashed; color: #64748b; }
+
+.aw-iv-cta {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--brand-primary);
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.aw-iv-cta:hover { background: color-mix(in srgb, var(--brand-primary) 88%, #000); }
+.aw-iv-cta:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+.aw-iv-rounds { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.aw-iv-rounds--quiet { margin-top: 10px; opacity: 0.85; }
+.aw-iv-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 12px; border: 1px dashed #e2e8f0; border-radius: 12px; color: #64748b; font-size: 13px; text-align: center; }
+.aw-iv-empty .anticon { color: #94a3b8; font-size: 24px; }
+.aw-iv-empty p { margin: 0; }
+.aw-iv-error { margin: 0; color: #b91c1c; font-size: 13px; }
+.aw-iv-links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
