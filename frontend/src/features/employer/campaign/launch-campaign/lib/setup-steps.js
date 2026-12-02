@@ -1,5 +1,5 @@
-import dayjs from '@/shared/lib/dayjs'
-import { getIntlLocale, m } from '@/shared/config/i18n'
+import { m } from '@/shared/config/i18n'
+import { formatDate, formatMoney } from '@/shared/lib/format'
 
 // Trạng thái từng bước thiết lập được suy ra từ dữ liệu thật, không từ vị trí bước.
 
@@ -18,8 +18,6 @@ export const CHECK_STEP = {
   jobs: 'jobs',
   job_content: 'jobs',
 }
-
-const shortDate = (value) => dayjs(value).format('DD/MM')
 
 const vacancies = (jobs) => jobs.reduce((sum, job) => sum + (job.number_of_vacancies || 0), 0)
 
@@ -41,11 +39,9 @@ export function setupStepStates(campaign, overview, channelCount = 0) {
   const goalDone = Boolean(campaign.is_continuous || campaign.target_date)
   const end = campaign.is_continuous
     ? m.employer_campaign_info_continuous()
-    : m.employer_campaign_steps_until({ date: shortDate(campaign.target_date) })
+    : m.employer_campaign_steps_until({ date: formatDate(campaign.target_date) })
   const budget = campaign.budget_max
-    ? m.employer_campaign_steps_budget({
-        amount: m.employer_campaign_money({ amount: Number(campaign.budget_max).toLocaleString(getIntlLocale()) }),
-      })
+    ? m.employer_campaign_steps_budget({ amount: formatMoney(campaign.budget_max) })
     : ''
   const selection = jobSelection(overview)
   const failing = (overview.check?.items || []).filter((item) => !item.ok).length

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { chooseSelectOption, mockPublicApi } from './helpers'
+import { mockPublicApi } from './helpers'
 
 const DENIED_PROFILE = {
   public_id: 'rec_readiness_denied',
@@ -159,11 +159,7 @@ test('campaign sensitive tabs keep their URLs without mounting Apply CV or Activ
   await expect(page.getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()
   await expect.poll(() => applicationCalls).toBe(0)
 
-  if (page.viewportSize().width < 640) {
-    await chooseSelectOption(page, page.getByRole('combobox', { name: 'Chọn nội dung chiến dịch' }), /Lịch sử hoạt động/)
-  } else {
-    await page.getByRole('tab', { name: 'Lịch sử hoạt động' }).click()
-  }
+  await page.getByRole('tab', { name: 'Lịch sử hoạt động' }).click()
 
   await expect(page).toHaveURL(/active_tab=activity$/)
   await expect(page.getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()

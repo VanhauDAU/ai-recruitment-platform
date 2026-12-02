@@ -1,11 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { App } from 'antd'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { message } from '@/shared/lib/toast'
-import AddChannelModal from './AddChannelModal'
+import AddChannelDialog from './AddChannelDialog'
 
 const mocks = vi.hoisted(() => ({
   getCampaignChannels: vi.fn(),
@@ -37,12 +36,12 @@ function renderModal() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter><App><AddChannelModal campaign={{ public_id: 'camp_1' }} open onClose={() => {}} /></App></MemoryRouter>
+      <MemoryRouter><AddChannelDialog campaign={{ public_id: 'camp_1' }} open onClose={() => {}} /></MemoryRouter>
     </QueryClientProvider>,
   )
 }
 
-describe('AddChannelModal', () => {
+describe('AddChannelDialog', () => {
   beforeEach(() => {
     Object.values(mocks).forEach((mock) => mock.mockReset())
     vi.spyOn(message, 'success').mockImplementation(() => {})
@@ -59,12 +58,10 @@ describe('AddChannelModal', () => {
 
     const auto = await screen.findByRole('region', { name: 'ProCV tự đăng' })
     const manual = screen.getByRole('region', { name: 'Bạn tự đăng' })
-    expect(within(auto).getAllByRole('radio').map((tile) => tile.textContent)).toEqual([
-      'Fanpage FacebookĐã kết nối · Propos',
-      'InstagramChưa kết nối',
-      'ThreadsChưa kết nối',
-      'LinkedInChưa kết nối',
-    ])
+    expect(within(auto).getAllByRole('radio')).toHaveLength(4)
+    expect(within(auto).getByRole('radio', { name: /Fanpage Facebook\s*Đã kết nối · Propos/ })).toBeInTheDocument()
+    expect(within(auto).getByRole('radio', { name: /Instagram\s*Chưa kết nối/ })).toBeInTheDocument()
+    expect(within(auto).getByRole('radio', { name: /LinkedIn\s*Chưa kết nối/ })).toBeInTheDocument()
     expect(within(manual).getByRole('radio', { name: /Nhóm Facebook/ })).toBeInTheDocument()
     expect(within(manual).queryByRole('radio', { name: /LinkedIn/ })).not.toBeInTheDocument()
   })

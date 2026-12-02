@@ -7,10 +7,8 @@ import CampaignSetupWizard from './CampaignSetupWizard'
 
 const mocks = vi.hoisted(() => ({ getCampaign: vi.fn(), getCampaignLaunch: vi.fn() }))
 
-vi.mock('@/entities/campaign/campaign', () => ({
-  CAMPAIGN_SETUP_STATUSES: ['draft', 'scheduled'],
-  CAMPAIGN_STATUS_LABELS: { draft: 'Nháp', active: 'Đang mở' },
-  campaignKeys: { detail: (id) => ['campaigns', 'detail', id] },
+vi.mock('@/entities/campaign/campaign', async (importOriginal) => ({
+  ...await importOriginal(),
   getCampaign: mocks.getCampaign,
 }))
 vi.mock('@/features/employer/campaign/launch-campaign', () => ({
@@ -26,13 +24,18 @@ vi.mock('@/features/employer/campaign/launch-campaign', () => ({
     channels: { done: false, summary: 'Không bắt buộc, thêm sau cũng được' },
     launch: { done: false, ready: false, summary: 'Còn 1 điều kiện chưa đạt' },
   }),
-  useCampaignLaunch: () => ({ isLoading: false, data: { draft_jobs: [] }, error: null }),
-  CampaignJobSelection: () => <p>Bước chọn tin</p>,
+  useCampaignLaunch: () => ({ isPending: false, data: { draft_jobs: [] }, error: null }),
+  CampaignJobSelection: ({ renderActions }) => (
+    <>
+      <p>Bước chọn tin</p>
+      {renderActions({ save: () => {}, pending: false, status: 'Đã chọn 1 tin', ready: true })}
+    </>
+  ),
   CampaignLaunchReview: () => <p>Bước kích hoạt</p>,
 }))
 vi.mock('@/features/employer/campaign/manage-campaign-channels', () => ({
   useCampaignChannels: () => ({ data: [] }),
-  CampaignChannelBoard: () => <p>Bảng kênh</p>,
+  CampaignChannelPicker: () => <p>Chọn kênh</p>,
 }))
 vi.mock('@/features/employer/campaign/manage-campaigns', () => ({
   CampaignInfoForm: ({ onSaved }) => <button type="button" onClick={onSaved}>Lưu mục tiêu giả</button>,
@@ -73,6 +76,19 @@ describe('CampaignSetupWizard', () => {
     expect(screen.getByTestId('search')).toHaveTextContent('?step=jobs')
     expect(screen.getByRole('button', { name: /Tin tuyển dụng/ })).toHaveAttribute('aria-current', 'step')
     expect(screen.getByText('Chưa chọn tin nào')).toBeInTheDocument()
+  })
+
+  it('shares one footer across steps: status, back and the primary action', async () => {
+    const user = userEvent.setup()
+    mocks.getCampaign.mockResolvedValue({ public_id: 'camp_1', name: 'Tuyển Backend', status: 'draft' })
+    renderWizard('/tuyendung/app/chien-dich/camp_1/thiet-lap?step=jobs')
+
+    expect(await screen.findByText('Đã chọn 1 tin')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Lưu và tiếp tục' })).toBeEnabled()
+    await user.click(screen.getByRole('button', { name: 'Quay lại' }))
+
+    expect(await screen.findByRole('button', { name: 'Lưu mục tiêu giả' })).toBeInTheDocument()
+    expect(screen.getByTestId('search')).toHaveTextContent('?step=goal')
   })
 
   it('jumps to a step from the rail', async () => {

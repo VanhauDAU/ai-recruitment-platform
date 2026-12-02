@@ -29,15 +29,10 @@ const mocks = vi.hoisted(() => ({
   },
 }))
 
-vi.mock('@/entities/campaign/campaign', () => ({
-  campaignKeys: {
-    all: ['campaigns'],
-    detail: (id) => ['campaigns', 'detail', id],
-    report: (id) => ['campaigns', 'report', id],
-  },
+vi.mock('@/entities/campaign/campaign', async (importOriginal) => ({
+  ...await importOriginal(),
   getCampaign: mocks.getCampaign,
   getCampaignReport: mocks.getCampaignReport,
-  updateCampaign: vi.fn(),
 }))
 vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
   ...await importOriginal(),
@@ -60,7 +55,9 @@ vi.mock('./CampaignActivityPanel', () => ({
 }))
 vi.mock('./CampaignOverviewPanel', () => ({ default: () => <p>Tổng quan chiến dịch</p> }))
 vi.mock('./CampaignJobsPanel', () => ({ default: () => <p>Tin tuyển dụng chiến dịch</p> }))
-vi.mock('./CampaignWorkspaceHero', () => ({ default: ({ campaign }) => <h1>{campaign.name}</h1> }))
+vi.mock('./CampaignHeader', () => ({ default: ({ campaign }) => <h1>{campaign.name}</h1> }))
+vi.mock('./CampaignHealthPanel', () => ({ default: () => null }))
+vi.mock('./CampaignChannelsPanel', () => ({ default: () => null }))
 
 function LocationProbe() {
   const location = useLocation()

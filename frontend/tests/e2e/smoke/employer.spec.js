@@ -1936,8 +1936,7 @@ test('employer campaigns: status tabs and one next action per row', { tag: '@res
   await expect(statusTabs.getByRole('button', { name: 'Nháp 0' })).toBeVisible()
   const attention = page.getByRole('group', { name: 'Lọc nhanh chiến dịch cần xử lý' })
   await expect(attention.getByRole('button', { name: /CV chưa xem\s*1/ })).toBeEnabled()
-  await expect(attention.getByRole('button', { name: /Có tin hết hạn\s*0/ })).toBeDisabled()
-  await expect(page.getByRole('combobox', { name: 'Sắp xếp chiến dịch' })).toBeVisible()
+  await expect(attention.getByRole('button', { name: /Có tin hết hạn\s*0/ })).toHaveAttribute('aria-pressed', 'false')
   const row = page.getByTestId('campaign-row-camp_frontend')
   await expect(row.getByRole('link', { name: 'Tuyển Frontend' })).toHaveAttribute('href', '/tuyendung/app/chien-dich/camp_frontend')
   await expect(row.getByText('Đã tuyển 1/2')).toBeVisible()
@@ -1957,8 +1956,8 @@ test('employer campaigns: status tabs and one next action per row', { tag: '@res
   await expect(page).toHaveURL(/scope=needs_review/)
   await expect.poll(() => listRequests.at(-1)?.get('scope')).toBe('needs_review')
 
-  // Tạo chiến dịch đi qua wizard thiết lập, không còn hộp thoại chỉ nhập tên.
-  await expect(page.getByRole('link', { name: 'Thêm chiến dịch mới' })).toHaveAttribute('href', '/tuyendung/app/chien-dich/tao-moi')
+  // Tạo chiến dịch đi qua wizard thiết lập, nút chính nằm ở đầu trang.
+  await expect(page.getByRole('link', { name: 'Tạo chiến dịch' })).toHaveAttribute('href', '/tuyendung/app/chien-dich/tao-moi')
 })
 
 test('employer campaign detail: TopCV-style workspace is responsive and uses API data', { tag: '@responsive' }, async ({ page }) => {
@@ -2151,11 +2150,8 @@ test('employer campaign detail: TopCV-style workspace is responsive and uses API
   })
 
   const compactCampaignTabs = page.viewportSize().width < 640
+  // Dải tab cuộn ngang trên mobile, không còn Select riêng.
   const chooseCampaignTab = async (label) => {
-    if (compactCampaignTabs) {
-      await chooseSelectOption(page, page.getByRole('combobox', { name: 'Chọn nội dung chiến dịch' }), label)
-      return
-    }
     await page.getByRole('tab', { name: label }).click()
   }
 
@@ -2167,22 +2163,19 @@ test('employer campaign detail: TopCV-style workspace is responsive and uses API
   await expect(page.getByRole('button', { name: 'Thao tác khác' })).toBeVisible()
   await expect(page.getByTestId('campaign-hero')).toContainText('Cần 2 người (tổng 2 tin)')
   await expect(page.getByRole('link', { name: 'Đăng thêm tin' })).toHaveAttribute('href', '/tuyendung/app/tin-tuyen-dung/tao-moi?campaign=camp_frontend')
+  await expect(page.getByRole('link', { name: 'Về danh sách chiến dịch' })).toHaveAttribute('href', '/tuyendung/app/chien-dich')
   await expect(page.getByText('Ứng viên duy nhất', { exact: true })).toBeVisible()
   await expect(page.getByText('Hồ sơ mới / chưa xem')).toBeVisible()
   await expect(page.getByText('Phân bổ trạng thái hồ sơ')).toBeVisible()
   await expect(page.getByRole('img', { name: 'Biểu đồ lượt hiển thị, lượt xem và lượt ứng tuyển' })).toBeVisible()
-  if (compactCampaignTabs) {
-    await expect(page.getByRole('combobox', { name: 'Chọn nội dung chiến dịch' })).toBeVisible()
-  } else {
-    await expect(page.getByRole('tab', { name: 'Tổng quan' })).toHaveAttribute('aria-selected', 'true')
-  }
+  await expect(page.getByRole('tab', { name: 'Tổng quan' })).toHaveAttribute('aria-selected', 'true')
   await expectNoHorizontalOverflow(page)
 
   await chooseCampaignTab('CV ứng tuyển')
   await expect(page).toHaveURL(/active_tab=apply_cv/)
   await expect(page.getByPlaceholder('Tìm ứng viên, CV hoặc tin...')).toBeVisible()
   await expect(page.getByText('Tìm thấy 1 hồ sơ ứng tuyển')).toBeVisible()
-  await expect(page.getByText('Hồ sơ chưa xem 1')).toBeVisible()
+  await expect(page.getByRole('button', { name: /Hồ sơ chưa xem\s*1/ })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Xuất danh sách CV' })).toBeEnabled()
   await expect(page.getByText('Trần Minh')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Xử lý' })).toHaveCount(0)
@@ -2229,7 +2222,8 @@ test('employer campaign detail: TopCV-style workspace is responsive and uses API
   await expect(applicationsMetric).toContainText('1')
 
   const requestsBeforeStatusFilter = performanceRequestCount
-  await chooseSelectOption(page, page.getByRole('combobox', { name: 'Lọc bảng theo trạng thái' }), /^Đang tuyển$/)
+  await page.getByRole('combobox', { name: 'Lọc bảng theo trạng thái' }).click()
+  await page.getByRole('option', { name: 'Đang tuyển', exact: true }).click()
   await expect(performanceTable.getByRole('link', { name: 'Kỹ sư Frontend', exact: true })).toBeVisible()
   await expect(performanceTable.getByRole('link', { name: 'Backend Engineer', exact: true })).toHaveCount(0)
   expect(performanceRequestCount).toBe(requestsBeforeStatusFilter)
@@ -2237,8 +2231,7 @@ test('employer campaign detail: TopCV-style workspace is responsive and uses API
   await expect(impressionsMetric).toContainText('30')
   await expectNoHorizontalOverflow(page)
 
-  await page.getByRole('combobox', { name: 'Khoảng thời gian báo cáo' }).click()
-  await page.getByText('30 ngày qua', { exact: true }).last().click()
+  await page.getByRole('group', { name: 'Khoảng thời gian báo cáo' }).getByRole('button', { name: '30 ngày qua' }).click()
   await expect.poll(() => performanceDays).toBe(30)
   await expect.poll(() => performanceJob).toBe('job_backend')
   await expect(page.getByRole('img', { name: 'Biểu đồ lượt hiển thị, lượt xem và lượt ứng tuyển' })).toBeVisible()
