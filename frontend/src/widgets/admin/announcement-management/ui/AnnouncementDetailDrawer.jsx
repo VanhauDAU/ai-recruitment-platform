@@ -22,6 +22,7 @@ import {
   ANNOUNCEMENT_LIFECYCLE_STATES,
   latestAnnouncementRevision,
 } from '@/entities/content/announcement'
+import { useState } from 'react'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { LoadingState } from '@/shared/ui/core'
 import {
@@ -92,6 +93,9 @@ export default function AnnouncementDetailDrawer({
   open,
   pendingType,
 }) {
+  // Tab giữ nguyên khi chi tiết tải lại (sau thao tác/refetch); chỉ về tab đầu khi mở thông báo khác.
+  const [tabState, setTabState] = useState({ id: null, key: 'overview' })
+  const activeTab = tabState.id === detail?.public_id ? tabState.key : 'overview'
   const revision = detail ? latestAnnouncementRevision(detail) : null
   const isArchived = detail?.lifecycle_state === ANNOUNCEMENT_LIFECYCLE_STATES.ARCHIVED
   const isDraft = detail?.lifecycle_state === ANNOUNCEMENT_LIFECYCLE_STATES.DRAFT
@@ -198,6 +202,8 @@ export default function AnnouncementDetailDrawer({
             </Space>
           </div>
           <Tabs
+            activeKey={activeTab}
+            onChange={(key) => setTabState({ id: detail.public_id, key })}
             items={[
               {
                 key: 'overview',
