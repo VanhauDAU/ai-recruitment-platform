@@ -33,6 +33,7 @@ viết ADR mới và cập nhật cột "Thay thế bởi" ở bảng dưới.
 | [0034](adr-0034-recruiter-application-deletion.md) | NTD xóa hẳn hồ sơ đã đóng, ứng viên giữ lịch sử | Chấp nhận | |
 | [0035](adr-0035-interview-calendar.md) | Lịch phỏng vấn: người phỏng vấn cùng công ty, một luồng đặt lịch | Chấp nhận | |
 | [0036](adr-0036-design-system.md) | Design system ProCV thay antd (Base UI + component tự sở hữu) | Chấp nhận | |
+| [0037](adr-0037-security-center.md) | Trung tâm bảo mật quản trị: sự kiện bảo mật, audit nối chuỗi băm, TOTP admin | Chấp nhận | Sửa một phần 0016, 0033 |
 
 ## Vì sao không có 0001–0011
 
@@ -46,6 +47,6 @@ CHANGELOG không trỏ nhầm sang quyết định khác.
 
 ## Viết ADR mới
 
-1. Lấy số kế tiếp (hiện là 0036). Tên file `adr-NNNN-<slug-ngắn>.md`.
+1. Lấy số kế tiếp (hiện là 0038). Tên file `adr-NNNN-<slug-ngắn>.md`.
 2. Bắt đầu bằng các dòng `**Trạng thái:**`, `**Ngày:**`, và `**Thay thế:**` nếu có.
 3. Thêm một dòng vào bảng trên và link từ đặc tả hoặc tài liệu kiến trúc liên quan.

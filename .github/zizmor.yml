@@ -1,0 +1,8 @@
+# Cấu hình zizmor (job zizmor-workflows trong .github/workflows/security-ci.yml).
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # Action chính chủ của GitHub ghim theo tag phiên bản (@v7) như các workflow
+        # hiện có; action bên thứ ba (nếu thêm) vẫn phải ghim theo commit SHA.
+        actions/*: ref-pin

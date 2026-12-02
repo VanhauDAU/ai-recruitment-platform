@@ -9,6 +9,7 @@ import {
 } from '@/entities/company/admin-employer-verification'
 import { companyReportKeys } from '@/entities/company/company-report'
 import { adminDashboardKeys } from '@/entities/dashboard/admin-dashboard'
+import { securityAlertKeys } from '@/entities/system/security-alert'
 import { adminJobKeys } from '@/entities/job/admin-job'
 import { jobReportKeys } from '@/entities/job/job-report'
 import { useRealtimeEvents } from '@/shared/api/use-realtime'
@@ -28,6 +29,7 @@ export const ADMIN_QUEUE_QUERY_KEYS = {
   company_reports: [companyReportKeys.adminLists],
   privacy_requests: [dataRequestKeys.adminLists],
   admin_invitations: [[...adminAccountKeys.all, 'invitations'], [...adminAccountKeys.all, 'summary']],
+  security_alerts: [securityAlertKeys.all],
 }
 const ALL_QUEUES = Object.keys(ADMIN_QUEUE_QUERY_KEYS)
 

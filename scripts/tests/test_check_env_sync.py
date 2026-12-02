@@ -6,7 +6,15 @@ from unittest import TestCase
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-from check_env_sync import ConfigContract, local_env_report, normalized_value  # noqa: E402
+from check_env_sync import (  # noqa: E402
+    BACKEND_TEMPLATE,
+    COMPOSE_ONLY_KEYS,
+    FRONTEND_TEMPLATE,
+    ConfigContract,
+    compose_consumers,
+    local_env_report,
+    normalized_value,
+)
 from sync_local_env import render  # noqa: E402
 
 
@@ -37,6 +45,11 @@ class EnvTemplateValidationTests(TestCase):
         for name in ('MISSING', 'UNKNOWN', 'DUPLICATE', 'NUMBER'):
             self.assertIn(name, rendered)
         self.assertNotIn(secret_value, rendered)
+
+
+    def test_compose_only_keys_are_interpolated_by_the_prod_compose_file(self):
+        for template in (BACKEND_TEMPLATE, FRONTEND_TEMPLATE):
+            self.assertEqual(set(compose_consumers(template)), set(COMPOSE_ONLY_KEYS[template]))
 
 
 class SyncLocalEnvTests(TestCase):

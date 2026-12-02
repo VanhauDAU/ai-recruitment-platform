@@ -52,7 +52,7 @@ class AccountManagementG3ApiTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()['admin_access'], {'is_superuser': False})
+        self.assertEqual(response.json()['admin_access'], {'is_superuser': False, 'mfa_enabled': False})
 
     def test_me_exposes_admin_tier_only_for_admins(self):
         candidate = User.objects.create_user(

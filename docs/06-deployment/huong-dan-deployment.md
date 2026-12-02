@@ -61,7 +61,8 @@ link email, thông báo) và `VITE_*_HOST` (build frontend) phải khớp `serve
 | `beat`, `web` | 384 MB, 128 MB | |
 
 Tổng trần ~13,2 GB: cần máy **≥ 12–16 GB RAM** (bootstrap tạo thêm 4 GB swap).
-ClamAV đang tắt mặc định (`UPLOAD_QUARANTINE_ENABLED: 'False'`, upload đi luồng cũ):
+ClamAV **vẫn tắt** (rà soát GĐ6 bảo mật, ADR-0037): cần ~1,2 GB RAM lúc rảnh mà VPS hiện
+chưa dư. Upload đi luồng cũ (`UPLOAD_QUARANTINE_ENABLED: 'False'`); khi VPS đủ RAM thì
 bật lại bằng cách đặt cờ `'True'` trong `x-prod-env` và chạy compose với
 `--profile scanner`. Không có ClamAV thì tổng ~8 GB, sát trần máy 8 GB. Đo trên VPS 16 GB lúc rảnh sau khi nạp
 dữ liệu (26/11): backend ~920 MB, worker ~560 MB, ai-worker ~355 MB, ml-worker
@@ -192,16 +193,41 @@ ssh root@<ip-vps> bash bootstrap_vps.sh
 ```
 
 Script cài Docker + Compose (`live-restore`: container sống qua lần khởi động lại
-dockerd), tạo user `deploy` (chép SSH key của root, sudo không mật khẩu). Khi
+dockerd), tạo user `deploy` (chép SSH key của root, nhóm `docker` + `systemd-journal`,
+sudo chỉ theo danh sách lệnh — xem bên dưới). Khi
 `deploy` đã có key: SSH chỉ còn `deploy` bằng key (`PermitRootLogin no`,
 `AllowUsers deploy`) — phiên root đang chạy không bị ngắt, nhưng từ đó chạy lại
-script bằng `ssh deploy@<ip-vps> sudo bash bootstrap_vps.sh`. Tường lửa: ufw chỉ
+script bằng `ssh deploy@<ip-vps> sudo procv-bootstrap-vps` (bản do root sở hữu mà
+script tự cài vào `/usr/local/sbin`). Tường lửa: ufw chỉ
 mở 22; cổng 80/443 do Docker publish (đi vòng qua ufw) được unit systemd
 `procv-cloudflare-firewall` chặn ở chain `DOCKER-USER`, chỉ chừa dải IPv4 của
 Cloudflare, áp lại mỗi khi Docker khởi động. Thêm fail2ban, tự cài bản vá bảo mật
 và tự khởi động lại lúc 04:30 khi cần, swap 4 GB, múi giờ Việt Nam. Dải IP
 Cloudflare nằm ở hai nơi — script này và `cloudflare-realip.conf` — đổi thì đổi
-cả hai rồi chạy lại script. Sau đó đăng nhập bằng `deploy`:
+cả hai rồi chạy lại script (`scripts/deploy/refresh_cloudflare_ips.sh` sinh lại
+`cloudflare-realip.conf` và báo khi danh sách trong script lệch, mục 8).
+
+**sudo của `deploy`** (`/etc/sudoers.d/90-procv-deploy`, kiểm bằng `visudo -cf`
+trước khi thay): không còn `NOPASSWD:ALL`, chỉ các lệnh vận hành với tham số cố định —
+`procv-bootstrap-vps`, `apt-get update`, `apt-get -y upgrade`, `systemctl restart
+docker|procv-cloudflare-firewall|fail2ban`, `systemctl reboot`, `ufw status verbose`,
+`iptables -S DOCKER-USER|PROCV-CLOUDFLARE`, `fail2ban-client status [sshd]`,
+`fail2ban-client set sshd unbanip <ip>`. Script deploy/backup/restore không dùng
+sudo; xem log bằng `journalctl` không cần sudo (nhóm `systemd-journal`). Lệnh mở
+pager/shell (`sudo journalctl`, `sudo systemctl status`, `sudo bash`) cố ý không có.
+VPS cũ còn `NOPASSWD:ALL`: chạy một lần `sudo bash scripts/deploy/bootstrap_vps.sh`
+(sudo cũ còn hiệu lực) là thay xong. Áp **bản mới** của script từ repo, hoặc cần
+root cho việc ngoài danh sách: nhóm `docker` vẫn tương đương root nên dùng lối thoát
+khẩn cấp có chủ đích (mọi lần dùng phải ghi lại):
+
+```bash
+docker run --rm -it --privileged --pid=host -v /:/host debian:stable-slim chroot /host bash /srv/procv/scripts/deploy/bootstrap_vps.sh
+```
+
+Allowlist sudo là lớp phòng thủ thêm (thu hẹp và ghi log `/var/log/auth.log`), không
+thay ranh giới quyền thật là nhóm `docker`.
+
+Sau đó đăng nhập bằng `deploy`:
 
 ```bash
 git clone https://github.com/VanhauDAU/ai-recruitment-platform.git /srv/procv
@@ -230,6 +256,8 @@ cd /srv/procv && cp backend/.env.example backend/.env && cp frontend/.env.exampl
 | --- | --- |
 | `SECRET_KEY`, `JWT_SIGNING_KEY` | Hai chuỗi khác nhau: `openssl rand -base64 48` |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Ví dụ `procv` / `procv` / `openssl rand -hex 24` (không dùng `postgres`, tránh ký tự `$`) |
+| `REDIS_PASSWORD` | `openssl rand -hex 32` (chỉ chữ/số vì nằm trong URL). Bắt buộc: compose dừng nếu trống. Đặt `requirepass` cho cả `redis-broker` và `redis-cache` và tự ghép vào `REDIS_URL`/`CELERY_BROKER_URL`; `redis-cli` trong hai container tự xác thực qua `REDISCLI_AUTH`. Bật trên VPS đang chạy: thêm khóa rồi `scripts/deploy/deploy.sh` (redis và mọi process Django được tạo lại cùng lượt) |
+| `PASSWORD_BREACH_CHECK_ENABLED` | Mẫu `True`: đăng ký/đổi/đặt lại mật khẩu bị từ chối nếu mật khẩu đã lộ (Have I Been Pwned, chỉ gửi 5 ký tự đầu SHA-1, `Add-Padding`). API lỗi hoặc quá 2 giây thì cho qua; cần outbound HTTPS tới `api.pwnedpasswords.com` |
 | `EMAIL_HOST*`, `EMAIL_FROM_ADDRESS` | SMTP thật theo bước 1.10 (ví dụ Resend: `smtp.resend.com` / `resend` / API key / `no-reply@procv.site`); `DEFAULT_FROM_EMAIL` để trống |
 | `RECAPTCHA_SECRET_KEY` | Secret key của site đã đăng ký `procv.site` |
 | `R2_ENDPOINT_URL`, 3 cặp `R2_*_ACCESS_KEY_ID/SECRET_ACCESS_KEY`, 3 `R2_*_BUCKET` | Theo bước 1.5 |
@@ -258,7 +286,8 @@ Cùng DSN đó, lúc build image `web` nginx dựng endpoint báo cáo CSP của
 (`report-uri` + `report-to`, mục 9).
 `VITE_API_BASE_URL` và `VITE_PUBLIC_ASSET_BASE_URL` do compose đặt sẵn
 (`/api`, `https://media.procv.site`). Mọi `VITE_*` bị nhúng vào JS lúc build:
-đổi giá trị thì phải build lại image `web`.
+đổi giá trị thì phải build lại image `web`. `CSP_MODE` (mặc định `report-only`)
+chọn chế độ CSP của nginx lúc build image `web` — xem mục 6.
 
 Đặt chứng chỉ origin:
 
@@ -358,8 +387,19 @@ scripts/deploy/compose.sh exec ml-worker python manage.py matching_backfill --in
 - Xuất PDF một CV thành công (worker → `http://web:8080/cv-print.html`).
 - Danh sách thiết bị đăng nhập hiện **IP thật** của bạn, không phải `172.28.0.10`.
 - `https://procv.site/robots.txt`, `/sitemap.xml` trả nội dung của Django.
-- `curl -sI https://procv.site/viec-lam` có `Content-Security-Policy-Report-Only`,
+- `curl -sI https://procv.site/viec-lam` có `Content-Security-Policy-Report-Only`
+  (hoặc `Content-Security-Policy` khi `CSP_MODE=enforce`),
   `Strict-Transport-Security`, `Permissions-Policy`; `/.vite/manifest.json` trả 404.
+  HSTS cố ý **không** có `preload`: vào danh sách preload của trình duyệt gần như không
+  rút lại được, đòi mọi subdomain (kể cả sau này) chạy HTTPS rồi mới nộp tại
+  hstspreload.org — khi quyết định thì bật cùng lúc ở `security-headers.conf` và
+  `SECURE_HSTS_PRELOAD`.
+- **Rate limit nginx:** `for i in $(seq 40); do curl -s -o /dev/null -w '%{http_code}\n' https://procv.site/api/auth/me/; done | sort | uniq -c`
+  thấy một phần trả `429` (JSON `code: rate_limited`). Ngưỡng theo IP client thật (sau
+  `cloudflare-realip.conf`): `/api/auth/` 10 r/s, burst 20; phần còn lại của `/api/`
+  30 r/s, burst 60; tối đa 50 request `/api/` đồng thời mỗi IP. WebSocket, SPA và tệp
+  tĩnh không bị giới hạn; throttle DRF vẫn là lớp chính. Nhiều người sau cùng một NAT
+  (văn phòng, trường học) bị 429 thì nới ở `frontend/docker/nginx/procv.conf`.
 - `curl -s https://procv.site/api/health/ready/` trả
   `{"status": "ok", "checks": {"database": "ok", "cache": "ok", "broker": "ok"}}`;
   một phụ thuộc lỗi thì 503 với `"error"` ở mục đó (chi tiết trong log backend).
@@ -368,15 +408,27 @@ scripts/deploy/compose.sh exec ml-worker python manage.py matching_backfill --in
   `sudo iptables -S DOCKER-USER` có hai rule nhảy sang `PROCV-CLOUDFLARE`.
 - Redis đúng vai trò:
   `scripts/deploy/compose.sh exec redis-cache redis-cli config get maxmemory-policy`
-  ra `allkeys-lru`, `redis-broker` ra `noeviction`.
+  ra `allkeys-lru`, `redis-broker` ra `noeviction`. Có mật khẩu:
+  `scripts/deploy/compose.sh exec redis-cache sh -c 'env -u REDISCLI_AUTH redis-cli ping'`
+  trả `NOAUTH`.
+- Container hardening: `docker inspect procv-backend-1 --format '{{.HostConfig.SecurityOpt}} {{.HostConfig.CapDrop}}'`
+  ra `[no-new-privileges:true] [ALL]`. Mọi service bật `no-new-privileges`; backend/
+  worker/beat/realtime/migrate chạy bằng `appuser`, `cap_drop: ALL`. `db`, hai Redis và
+  `web` có entrypoint chạy root rồi hạ quyền nên được thêm lại đúng capability cần
+  (`db`: CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID; Redis: CHOWN, DAC_READ_SEARCH,
+  SETUID, SETGID; `web`: NET_BIND_SERVICE, CHOWN, DAC_READ_SEARCH — đọc `origin.key`
+  chmod 600 —, SETUID, SETGID). `clamav` chỉ có `no-new-privileges`, chưa `cap_drop`.
 - `scripts/deploy/compose.sh ps` thấy `worker`, `ai-worker`, `ml-worker` *healthy*
-  (`celery inspect ping`); `logs beat` liệt kê lịch, file lịch nằm trên volume
-  `beat_schedule` nên deploy lại không làm lỡ job hằng ngày.
+  (`celery inspect ping`); `beat` *healthy* khi tệp lịch trên volume `beat_schedule`
+  được ghi trong 10 phút gần nhất (beat ghi ~3 phút/lần nhờ job 5 giây); `logs beat`
+  liệt kê lịch, deploy lại không làm lỡ job hằng ngày.
 - **CSP:** mở đủ ba cổng (đăng nhập, đăng tin, xem CV, bản đồ, reCAPTCHA, video
   nhúng) với DevTools mở; khi console và mục *Security* của project Sentry frontend
-  không còn vi phạm CSP, đổi `Content-Security-Policy-Report-Only` thành
-  `Content-Security-Policy` trong `frontend/docker/nginx/snippets/csp.conf` rồi deploy
-  lại để bắt đầu chặn. Có `VITE_SENTRY_DSN` thì
+  không còn vi phạm CSP, đặt `CSP_MODE=enforce` trong `frontend/.env` rồi
+  `scripts/deploy/deploy.sh` (build lại `web`) để bắt đầu chặn: `render-csp.sh` đổi tên
+  header thành `Content-Security-Policy`, thêm `upgrade-insecure-requests`, giữ
+  `report-uri`/`report-to`. Quay lại chỉ báo cáo: `CSP_MODE=report-only` rồi deploy. Mặc
+  định vẫn `report-only` cho tới khi soát xong báo cáo trên Sentry. Có `VITE_SENTRY_DSN` thì
   `curl -sI https://procv.site/viec-lam` phải thấy `report-uri https://<host>/api/<id>/security/...`
   cuối header CSP và `Reporting-Endpoints: csp-endpoint="..."`.
 - **Cloudflare Access (admin):** cửa sổ ẩn danh mở `https://quantri.procv.site/dang-nhap`
@@ -445,7 +497,16 @@ scripts/deploy/compose.sh exec backend python manage.py shell
 
 Dải IP Cloudflare trong `frontend/docker/nginx/snippets/cloudflare-realip.conf`
 và `scripts/deploy/bootstrap_vps.sh` lấy từ `https://www.cloudflare.com/ips-v4` và
-`ips-v6`; soát lại mỗi lần nâng cấp.
+`ips-v6`; soát lại mỗi lần nâng cấp bằng (trên máy dev, cần mạng; CI không chạy):
+
+```bash
+scripts/deploy/refresh_cloudflare_ips.sh
+```
+
+Script sinh lại `cloudflare-realip.conf` (chỉ nhận dòng đúng dạng CIDR), in khi tệp
+đổi, và thoát mã 2 nếu dải IPv4 trong tường lửa của `bootstrap_vps.sh` lệch — sửa vòng
+`for cidr in` ở đó rồi chạy lại bootstrap. Commit thay đổi rồi `deploy.sh` để build lại
+`web`.
 
 ## 9. Giám sát, log và chịu lỗi
 

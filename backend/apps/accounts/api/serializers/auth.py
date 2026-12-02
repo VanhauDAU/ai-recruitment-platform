@@ -8,6 +8,8 @@ from rest_framework import serializers
 from rest_framework_simplejwt.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenObtainSerializer
 
+from common.security.signals import emit_security_event
+
 from ...models import User
 from ...services import login_guard, password_setup_code
 from ...services.access import is_account_accessible
@@ -150,6 +152,15 @@ class PasswordChangeSerializer(serializers.Serializer):
         return attrs
 
 
+def _login_failure_reason(user):
+    # Chỉ ghi vào sự kiện bảo mật cho superuser; phản hồi API vẫn một thông báo chung.
+    if user is None:
+        return 'unknown_account'
+    if not is_account_accessible(user):
+        return 'inaccessible'
+    return 'bad_password'
+
+
 class LoginCredentialsSerializer(TokenObtainSerializer):
     """Xác thực email/mật khẩu mà chưa phát JWT.
 
@@ -190,6 +201,13 @@ class LoginCredentialsSerializer(TokenObtainSerializer):
 
         if user is None or not user.check_password(password) or not is_account_accessible(user):
             login_guard.register_failure(email, self.portal)
+            emit_security_event(
+                'login_failed',
+                request=self.context.get('request'),
+                identifier=email,
+                portal=role,
+                metadata={'reason': _login_failure_reason(user)},
+            )
             raise AuthenticationFailed(
                 self.error_messages['no_active_account'], 'no_active_account'
             )

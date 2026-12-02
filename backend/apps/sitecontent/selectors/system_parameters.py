@@ -104,6 +104,25 @@ def system_parameters():
                     _configured(settings.RECAPTCHA_SECRET_KEY),
                     help_text='Bắt buộc ở production; khi đã cấu hình, mọi form đăng nhập/đăng ký đều kiểm tra.',
                 ),
+                _param(
+                    'ADMIN_MFA_REQUIRED',
+                    'Xác thực hai bước (TOTP) cho quản trị',
+                    _on_off(settings.ADMIN_MFA_REQUIRED),
+                    help_text='Admin nhập mã từ ứng dụng xác thực sau mật khẩu; chưa đăng ký thì phải đăng ký ngay.',
+                ),
+                _param(
+                    'ADMIN_REAUTH_MAX_AGE_MINUTES',
+                    'Xác thực lại trước thao tác nhạy cảm',
+                    _span(settings.ADMIN_REAUTH_MAX_AGE_MINUTES),
+                    help_text='Xuất nhật ký, đổi cấu hình, quy tắc IP, đặt lại TOTP, thu hồi phiên hàng loạt.',
+                ),
+                _param(
+                    'CLOUDFLARE_ACCESS_AUD',
+                    'Cloudflare Access trước cổng quản trị',
+                    _configured(
+                        settings.CLOUDFLARE_ACCESS_TEAM_DOMAIN and settings.CLOUDFLARE_ACCESS_AUD
+                    ),
+                ),
             ],
         },
         {

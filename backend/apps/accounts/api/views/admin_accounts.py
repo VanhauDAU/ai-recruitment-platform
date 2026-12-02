@@ -9,6 +9,7 @@ from rest_framework.response import Response
 
 from apps.accounts.api.permissions import AdminPortalPermission
 from common.api.params import parse_bool
+from common.security.signals import emit_security_event
 
 from ...domain.recruiter_next_action import next_action_codes
 from ...models import User
@@ -181,6 +182,12 @@ class AdminAccountViewSet(
                 target_type='user',
                 target_public_id=user.public_id,
                 payload={'user_public_id': user.public_id},
+            )
+            emit_security_event(
+                'pii_access',
+                request=request,
+                user=request.user,
+                metadata={'resource': 'account_profile', 'subject': user.public_id},
             )
         return Response(
             AdminAccountProfileSerializer(

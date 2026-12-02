@@ -13,7 +13,7 @@ from django.core.management import call_command
 from django.db.models import Q
 from django.utils import timezone
 
-from ..models import AuthEmailJob, AuthSession
+from ..models import AdminAccessAuditLog, AuthEmailJob, AuthSession
 
 
 def flush_expired_jwt_tokens():
@@ -58,4 +58,15 @@ def purge_finished_auth_email_jobs(*, now=None):
         .exclude(kind=AuthEmailJob.Kind.WELCOME)
         .delete()
     )
+    return deleted
+
+
+def purge_expired_admin_audit_logs(*, now=None):
+    """Xóa nhật ký quản trị quá ``ADMIN_AUDIT_RETENTION_DAYS``; trả số dòng đã xóa.
+
+    Xóa bằng queryset (không qua ``delete()`` của model) và luôn cắt từ đầu chuỗi
+    nên phần còn lại vẫn kiểm được bằng ``verify_audit_chain``.
+    """
+    cutoff = (now or timezone.now()) - timedelta(days=settings.ADMIN_AUDIT_RETENTION_DAYS)
+    deleted, _ = AdminAccessAuditLog.objects.filter(created_at__lt=cutoff).delete()
     return deleted

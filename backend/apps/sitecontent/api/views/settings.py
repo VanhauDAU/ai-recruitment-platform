@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.api.permissions import AdminPortalPermission
 from apps.accounts.selectors import audit_logs_queryset
+from apps.accounts.services import require_recent_reauth
 from common.api.throttling import with_account_write_cap
 from common.storage.media import media_url_from_value
 
@@ -86,6 +87,7 @@ class AdminSiteSettingView(APIView):
         return Response({'groups': groups})
 
     def patch(self, request):
+        require_recent_reauth(request)
         values = request.data.get('values')
         if isinstance(values, str):
             try:

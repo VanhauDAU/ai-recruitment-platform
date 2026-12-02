@@ -27,6 +27,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.utils import datetime_from_epoch
 
 from common.http.client_ip import client_ip as _client_ip
+from common.http.request_context import request_fingerprint
+from common.security.signals import emit_security_event
 
 from ..models import AuthSession, User
 from .admin_audit import record_admin_self_action
@@ -123,6 +125,7 @@ def start_session(user, refresh, request, *, auth_method='password', oauth_provi
     expires_at = now + policy_for(user.role).max_age
     new_jti = refresh[api_settings.JTI_CLAIM]
 
+    is_new_session = False
     with transaction.atomic():
         matches = []
         if client_ip and user_agent:
@@ -178,9 +181,25 @@ def start_session(user, refresh, request, *, auth_method='password', oauth_provi
                 device_label=parse_device_label(user_agent),
                 user_agent=user_agent,
                 ip_address=client_ip,
+                country=request_fingerprint(request)['country'],
                 expires_at=expires_at,
             )
+            is_new_session = True
     refresh[SID_CLAIM] = str(session.id)
+    if is_new_session and request is not None:
+        from .new_device import notify_new_device
+
+        notify_new_device(session, request)
+    emit_security_event(
+        'login_success',
+        request=request,
+        user=user,
+        metadata={
+            'session_id': str(session.id),
+            'auth_method': auth_method,
+            'oauth_provider': oauth_provider,
+        },
+    )
     return session
 
 
@@ -382,6 +401,15 @@ def revoke_reused_refresh(raw_refresh):
         if session is None:
             return False
         revoke_session(session)
+    emit_security_event(
+        'refresh_reuse',
+        user=session.user,
+        metadata={
+            'session_id': str(session.id),
+            'session_ip': session.ip_address,
+            'session_device': session.device_label,
+        },
+    )
     return True
 
 

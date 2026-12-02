@@ -1,10 +1,17 @@
 """Audit log and invitations for administrator accounts."""
 
-from django.db import models
+from django.db import connection, models, transaction
+from django.utils import timezone
 
 from common.db.public_id import generate_public_id
+from common.http.request_context import current_request, request_fingerprint
 
+from ..domain.audit_chain import audit_row_hash
 from .user import User
+
+# Khóa advisory giữ thứ tự chèn để hai giao dịch đồng thời không cùng nối vào
+# một dòng cuối và rẽ nhánh chuỗi băm.
+_AUDIT_CHAIN_LOCK = 7_310_037
 
 
 class AdminAccessAuditLogManager(models.Manager):
@@ -47,7 +54,13 @@ class AdminAccessAuditLog(models.Model):
     target_type = models.CharField(max_length=32)
     target_public_id = models.CharField(max_length=64, blank=True)
     payload = models.JSONField(default=dict, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    ip = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.CharField(max_length=400, blank=True)
+    session_id = models.UUIDField(null=True, blank=True)
+    prev_hash = models.CharField(max_length=64, blank=True)
+    row_hash = models.CharField(max_length=64, blank=True)
+    # Đặt trong save() trước khi băm, nên không dùng auto_now_add.
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
 
     objects = AdminAccessAuditLogManager()
 
@@ -66,9 +79,48 @@ class AdminAccessAuditLog(models.Model):
         return f'{self.action}:{self.target_type}:{self.target_public_id}'
 
     def save(self, *args, **kwargs):
+        if self.pk is not None:
+            raise RuntimeError('Nhật ký quản trị chỉ thêm, không được sửa.')
         if not self.public_id:
             self.public_id = generate_public_id('alog')
-        super().save(*args, **kwargs)
+        if self.ip is None and not self.user_agent:
+            fingerprint = request_fingerprint(current_request())
+            self.ip = fingerprint['ip']
+            self.user_agent = fingerprint['user_agent']
+            self.session_id = self.session_id or fingerprint['session_id']
+        with transaction.atomic():
+            if connection.vendor == 'postgresql':
+                with connection.cursor() as cursor:
+                    cursor.execute('SELECT pg_advisory_xact_lock(%s)', [_AUDIT_CHAIN_LOCK])
+            self.created_at = timezone.now()
+            self.prev_hash = (
+                AdminAccessAuditLog.objects.exclude(row_hash='')
+                .order_by('-id')
+                .values_list('row_hash', flat=True)
+                .first()
+                or ''
+            )
+            self.row_hash = self.compute_row_hash()
+            super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise RuntimeError('Nhật ký quản trị chỉ được xóa bởi tác vụ dọn dữ liệu theo hạn lưu.')
+
+    def compute_row_hash(self):
+        return audit_row_hash(
+            public_id=self.public_id,
+            created_at=self.created_at,
+            source=self.source,
+            actor_identifier=self.actor_identifier,
+            action=self.action,
+            target_type=self.target_type,
+            target_public_id=self.target_public_id,
+            payload=self.payload,
+            ip=self.ip,
+            user_agent=self.user_agent,
+            session_id=self.session_id,
+            prev_hash=self.prev_hash,
+        )
 
 
 class AdminInvitation(models.Model):

@@ -1,9 +1,27 @@
 import { ConfigProvider } from 'antd'
-import { AuthLogo, LoginForm } from '@/features/common/account/auth'
+import { useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
+import { useSession } from '@/entities/account/session'
+import { AuthLogo, getReturnUrl, LoginForm } from '@/features/common/account/auth'
+import { AdminMfaChallenge } from '@/features/admin/account/verify-admin-mfa'
+import { m } from '@/shared/config/i18n'
+import { message } from '@/shared/lib/toast'
 
 // Cổng quản trị — sau này chạy trên subdomain riêng (vd. admin.procv.vn).
 // Không có link đăng ký: tài khoản admin chỉ tạo qua backend.
+// Mật khẩu đúng chỉ mở bước hai: nhập mã TOTP (đăng ký ngay nếu chưa có, ADR-0037).
 export default function AdminLogin({ destinationResolver }) {
+  const [challenge, setChallenge] = useState(null)
+  const { refreshSession } = useSession()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+
+  async function finish() {
+    const user = await refreshSession()
+    message.success(m.account_auth_login_success())
+    navigate(destinationResolver(user, getReturnUrl(searchParams)), { replace: true })
+  }
+
   return (
     <ConfigProvider theme={{ token: { borderRadius: 10 } }}>
       <div className="w-full">
@@ -17,17 +35,22 @@ export default function AdminLogin({ destinationResolver }) {
           </p>
         </div>
 
-        <LoginForm
-          portal="admin"
-          expectedRoles={['admin']}
-          forgotPasswordLink={null}
-          passwordHelp={(
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Quên mật khẩu? Liên hệ kỹ thuật
-            </span>
-          )}
-          destinationResolver={destinationResolver}
-        />
+        {challenge ? (
+          <AdminMfaChallenge challenge={challenge} onDone={finish} onRestart={() => setChallenge(null)} />
+        ) : (
+          <LoginForm
+            portal="admin"
+            expectedRoles={['admin']}
+            forgotPasswordLink={null}
+            passwordHelp={(
+              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                Quên mật khẩu? Liên hệ kỹ thuật
+              </span>
+            )}
+            destinationResolver={destinationResolver}
+            onMfaRequired={setChallenge}
+          />
+        )}
       </div>
     </ConfigProvider>
   )

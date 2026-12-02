@@ -13,6 +13,8 @@ from rest_framework.views import APIView
 from apps.accounts.api.permissions import IsEmployer
 from apps.employers.services import ensure_recruiter_candidate_data_access
 from apps.matching.selectors import application_cv_profile, application_match_detail
+from common.files.csv_cells import safe_csv_cell
+from common.security.signals import emit_security_event
 
 from ...models import Application
 from ...selectors import (
@@ -44,12 +46,6 @@ from ..serializers.employer import (
     PreviousSubmissionSerializer,
 )
 from ..serializers.history import ApplicationStatusHistorySerializer
-
-
-def _csv_cell(value):
-    """Prevent spreadsheet formula execution when the exported CSV is opened."""
-    text = str(value or '')
-    return f"'{text}" if text.startswith(('=', '+', '-', '@')) else text
 
 
 @extend_schema(tags=['applications'], summary='Hồ sơ ứng tuyển vào các tin của NTD')
@@ -140,6 +136,12 @@ class EmployerApplicationExportView(APIView):
         )
         if public_ids := [value for value in request.query_params.getlist('ids') if value]:
             queryset = queryset.filter(public_id__in=public_ids)
+        emit_security_event(
+            'pii_access',
+            request=request,
+            user=request.user,
+            metadata={'resource': 'applications_csv', 'count': queryset.count()},
+        )
         response = HttpResponse(content_type='text/csv; charset=utf-8')
         response['Content-Disposition'] = 'attachment; filename="campaign-applications.csv"'
         response.write('\ufeff')
@@ -155,13 +157,14 @@ class EmployerApplicationExportView(APIView):
             ]
         )
         for application in queryset.iterator(chunk_size=200):
-            writer.writerow(
+            # Mọi ô do người dùng nhập đều qua safe_csv_cell (chặn công thức).
+            writer.writerow(  # nosemgrep: python.django.security.injection.csv-writer-injection.csv-writer-injection
                 [
-                    _csv_cell(application.candidate.full_name or application.candidate.email),
-                    _csv_cell(application.candidate.email),
-                    _csv_cell(application.job.title),
-                    _csv_cell(application.submitted_cv_title),
-                    _csv_cell(application.get_status_display()),
+                    safe_csv_cell(application.candidate.full_name or application.candidate.email),
+                    safe_csv_cell(application.candidate.email),
+                    safe_csv_cell(application.job.title),
+                    safe_csv_cell(application.submitted_cv_title),
+                    safe_csv_cell(application.get_status_display()),
                     application.applied_at.isoformat(),
                 ]
             )

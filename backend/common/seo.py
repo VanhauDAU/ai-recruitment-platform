@@ -62,7 +62,8 @@ def truncate_text(value, limit=160):
 def _fetch_frontend_shell(url, _cache_bucket):
     request = Request(url, headers={'User-Agent': 'ProCV-SEO-Shell/1.0'})
     try:
-        with urlopen(request, timeout=settings.FRONTEND_SHELL_TIMEOUT_SECONDS) as response:
+        # url là FRONTEND_SHELL_URL do vận hành cấu hình (http://web:8080/), không từ request.
+        with urlopen(request, timeout=settings.FRONTEND_SHELL_TIMEOUT_SECONDS) as response:  # nosec B310
             content_type = response.headers.get_content_charset() or 'utf-8'
             return response.read().decode(content_type)
     except (OSError, UnicodeDecodeError, URLError) as error:

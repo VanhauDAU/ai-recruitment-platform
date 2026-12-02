@@ -9,8 +9,12 @@ import { m } from '@/shared/config/i18n'
  *
  * Queue leaves follow `QUEUE_CONFIG` in `entities/dashboard/admin-dashboard`
  * (same order and destination), so the sidebar, the bell and the dashboard
- * send an administrator to the same list.
+ * send an administrator to the same list. A queue that belongs to another
+ * area (personal-data requests live with security) keeps its badge there and
+ * is listed in `QUEUES_OUTSIDE_QUEUE_GROUP`.
  */
+export const QUEUES_OUTSIDE_QUEUE_GROUP = ['privacy_requests']
+
 export const ADMIN_NAVIGATION = [
   {
     key: 'dashboard',
@@ -32,7 +36,6 @@ export const ADMIN_NAVIGATION = [
       { key: 'queue-domain-verification', label: m.admin_nav_queue_domain_verification(), badgeKey: 'domain_verification', routeRef: 'recruiters', query: { tab: 'domain-verification' } },
       { key: 'queue-company-joins', label: m.admin_nav_queue_company_joins(), badgeKey: 'company_join_requests', routeRef: 'companies', query: { tab: 'join-requests' } },
       { key: 'queue-company-updates', label: m.admin_nav_queue_company_updates(), badgeKey: 'company_updates', routeRef: 'companies', query: { tab: 'updates' } },
-      { key: 'queue-privacy-requests', label: m.admin_nav_queue_privacy_requests(), badgeKey: 'privacy_requests', routeRef: 'privacyRequests' },
       { key: 'queue-knowledge-overdue', label: m.admin_nav_queue_knowledge_overdue(), badgeKey: 'knowledge_overdue', routeRef: 'knowledgebase', query: { review_due: 'overdue' } },
     ],
   },
@@ -80,13 +83,23 @@ export const ADMIN_NAVIGATION = [
     ],
   },
   {
-    key: 'system',
-    label: m.admin_nav_system(),
-    iconKey: 'settings',
+    key: 'security',
+    label: m.admin_nav_security(),
+    iconKey: 'security',
     children: [
-      { key: 'admin-accounts', label: m.admin_nav_admins(), routeRef: 'accounts', query: { tab: 'admin' }, access: { superuser: true } },
-      { key: 'admin-invitations', label: m.admin_nav_admin_invitations(), badgeKey: 'admin_invitations', routeRef: 'accounts', query: { tab: 'invitations' }, access: { superuser: true } },
-      { key: 'settings', label: m.admin_nav_settings(), routeRef: 'settings' },
+      { key: 'security-overview', label: m.admin_nav_security_overview(), routeRef: 'securityOverview' },
+      { key: 'security-alerts', label: m.admin_nav_security_alerts(), badgeKey: 'security_alerts', routeRef: 'securityAlerts' },
+      { key: 'security-audit', label: m.admin_nav_security_audit(), routeRef: 'securityAudit' },
+      { key: 'security-sessions', label: m.admin_nav_security_sessions(), routeRef: 'securitySessions' },
+      { key: 'access-control', label: m.admin_nav_access_control(), badgeKey: 'admin_invitations', routeRef: 'accessControl' },
+      { key: 'privacy-requests', label: m.admin_nav_queue_privacy_requests(), badgeKey: 'privacy_requests', routeRef: 'privacyRequests' },
+      { key: 'pii-access', label: m.admin_nav_pii_access(), routeRef: 'piiAccess' },
     ],
+  },
+  {
+    key: 'settings',
+    label: m.admin_nav_settings(),
+    iconKey: 'settings',
+    routeRef: 'settings',
   },
 ]

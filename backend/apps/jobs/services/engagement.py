@@ -109,9 +109,11 @@ def _increment_engagement(job_ids, *, field):
     for job_id in job_ids:
         params += [job_id, tracking_date, *(int(name == field) for name in ENGAGEMENT_COUNTERS)]
     values = ', '.join(['(%s, %s, %s, %s)'] * len(job_ids))
+    # Tên bảng lấy từ _meta, field đã kiểm trong ENGAGEMENT_COUNTERS ở trên; giá trị
+    # đi qua params. Không có phần nào từ người dùng ghép vào câu SQL.
     with connection.cursor() as cursor:
         cursor.execute(
-            f'INSERT INTO {table} (job_id, date, impression_count, view_count) VALUES {values} '
+            f'INSERT INTO {table} (job_id, date, impression_count, view_count) VALUES {values} '  # nosec B608
             f'ON CONFLICT (job_id, date) DO UPDATE SET {field} = {table}.{field} + EXCLUDED.{field}',
             params,
         )

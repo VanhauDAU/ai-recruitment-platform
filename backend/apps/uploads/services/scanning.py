@@ -25,6 +25,7 @@ from apps.uploads.models import (
 )
 from common.db.public_id import generate_public_id
 from common.metrics import record_metric
+from common.security.signals import emit_security_event
 from common.storage.r2 import private_media_storage, quarantine_storage
 
 from .errors import UploadServiceError, upload_error
@@ -292,6 +293,11 @@ def _finish_malicious(claim, result):
                 'lock_version',
                 'updated_at',
             ]
+        )
+        emit_security_event(
+            'upload_malware',
+            user=session.owner,
+            metadata={'upload_session': str(session.public_id), 'signature_sha256': signature_hash},
         )
         _finish_attempt(
             claim,

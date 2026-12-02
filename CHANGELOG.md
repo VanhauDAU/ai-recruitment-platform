@@ -8,6 +8,107 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Added — Trung tâm bảo mật GĐ6: hardening hạ tầng (ADR-0037)
+
+- Nginx giới hạn tần suất theo IP client thật (sau realip Cloudflare): `/api/auth/` 10 r/s burst 20, phần còn lại
+  của `/api/` 30 r/s burst 60, tối đa 50 request `/api/` đồng thời mỗi IP; vượt ngưỡng trả 429 JSON
+  (`code: rate_limited`, `Retry-After`). WebSocket `/ws/notifications/`, SPA và tệp tĩnh không bị giới hạn.
+- CSP chọn chế độ lúc build image `web` bằng `CSP_MODE` (`frontend/.env`, mặc định `report-only`; `enforce` đổi sang
+  `Content-Security-Policy` + `upgrade-insecure-requests`, giữ báo cáo về Sentry). HSTS ghi rõ vì sao chưa `preload`.
+- `docker-compose.prod.yml`: mọi service `no-new-privileges`; `cap_drop: ALL` cho mọi process Django/Celery, `db`,
+  hai Redis và `web` chỉ thêm lại capability entrypoint cần (đã thử với volume mới và volume cũ); `clamav` chưa
+  `cap_drop`. Hai Redis bắt buộc mật khẩu (`REDIS_PASSWORD` trong `backend/.env`, compose tự ghép vào
+  `REDIS_URL`/`CELERY_BROKER_URL`, `redis-cli` tự xác thực qua `REDISCLI_AUTH`). `beat` có healthcheck độ mới
+  của tệp lịch. `scripts/check_env_sync.py` nhận khóa chỉ compose prod nội suy (`REDIS_PASSWORD`, `CSP_MODE`).
+- `bootstrap_vps.sh` bỏ `NOPASSWD:ALL` của `deploy`: sudo chỉ theo danh sách lệnh vận hành tham số cố định (kiểm
+  `visudo -cf`), chạy lại bootstrap bằng bản root sở hữu `sudo procv-bootstrap-vps`; `deploy` vào nhóm
+  `systemd-journal` để đọc log không cần sudo.
+- `scripts/deploy/refresh_cloudflare_ips.sh` sinh lại `cloudflare-realip.conf` từ danh sách IP chính thức của
+  Cloudflare và báo khi tường lửa trong `bootstrap_vps.sh` lệch.
+- Security CI thêm bandit (Medium+), semgrep (`p/django`, `p/react`, `p/secrets`), trivy quét image `backend`/`web`
+  (CRITICAL có bản vá) và zizmor cho workflow; checkout không giữ token. Dependabot chờ 7 ngày với bản mới phát hành.
+  Các chỗ công cụ báo được sửa hoặc ghi lý do tại dòng: hash SHA-1 trong encoder dự phòng `usedforsecurity=False`,
+  `_csv_cell` chặn thêm ô bắt đầu bằng tab/CR, `nosec`/`nosemgrep` có lý do cho SQL ghép tên bảng nội bộ, URL cố
+  định và CSV đã qua `_csv_cell`.
+- Validator mật khẩu `common.auth.pwned_password` chặn mật khẩu đã lộ qua API range của Have I Been Pwned
+  (k-anonymity: chỉ 5 ký tự đầu SHA-1, `Add-Padding`, timeout 2 giây, lỗi mạng thì cho qua); bật bằng
+  `PASSWORD_BREACH_CHECK_ENABLED` (mặc định `True`, test tắt). `common/` có catalog en riêng (`LOCALE_PATHS`,
+  `python -m common.i18n_catalog update common`).
+- `huong-dan-deployment.md`: `REDIS_PASSWORD`, `CSP_MODE`, rate limit, sudo allowlist, làm mới IP Cloudflare;
+  ClamAV vẫn tắt (cần ~1,2 GB RAM), bật bằng `UPLOAD_QUARANTINE_ENABLED=True` + profile `scanner` khi VPS đủ RAM.
+
+#### Added — Trung tâm bảo mật GĐ5: Tổng quan bảo mật, nhật ký truy cập dữ liệu cá nhân
+
+- Trang "Tổng quan bảo mật" (`/quan-tri/bao-mat/tong-quan`, superuser): đăng nhập sai 24 giờ/7 ngày, cảnh báo đang mở
+  (mức cao), request bị chặn và số IP đang chặn, phiên đang sống theo cổng, lượt truy cập dữ liệu cá nhân và yêu cầu
+  DLCN quá hạn; biểu đồ 14 ngày; checklist cấu hình đọc từ settings thật (Cloudflare Access, TOTP bắt buộc + mọi admin
+  đã đăng ký, ≤3 superuser, quy tắc IP, Telegram, ClamAV, email thiết bị mới, DEBUG); 5 cảnh báo mới nhất.
+  API `/api/admin/security/overview/` (cache 60 giây).
+- Sự kiện `pii_access` khi admin xem dữ liệu nhạy cảm của tài khoản, admin mở nội dung CV người dùng, NTD tải PDF CV
+  ứng tuyển, NTD xuất CSV hồ sơ; luật "truy cập dữ liệu cá nhân hàng loạt" (≥100 lượt/giờ) sinh cảnh báo.
+- Trang "Truy cập dữ liệu cá nhân" (`/quan-tri/bao-mat/truy-cap-du-lieu`): admin thường xem lượt của mình, superuser xem
+  toàn hệ thống; lọc theo loại dữ liệu và mã chủ thể. API `/api/admin/security/pii-access/`.
+
+#### Added — Trung tâm bảo mật GĐ4: phiên & thiết bị toàn hệ thống, email thiết bị mới
+
+- Trang "Phiên & thiết bị" (`/quan-tri/bao-mat/phien`, superuser): mọi phiên đang sống ở ba cổng, ô số phiên theo cổng,
+  tìm theo email/mã tài khoản, sắp xếp theo hoạt động/IP; thu hồi một phiên, hàng loạt, mọi phiên từ một IP (cần xác thực
+  lại), và "Đăng xuất toàn cổng" (tăng `auth_revision` của mọi tài khoản cổng đó trừ người thao tác, cần lý do + TOTP).
+  API `/api/admin/security/sessions/` (+ `summary`, `revoke`, `revoke-portal`); mọi thao tác ghi nhật ký và sự kiện.
+- `AuthSession` lưu quốc gia (`CF-IPCountry`). Ứng viên/NTD đăng nhập từ tổ hợp thiết bị + quốc gia chưa thấy trong 90
+  ngày nhận email "Đăng nhập từ thiết bị mới" (song ngữ, link tới trang bảo mật); bật/tắt bằng
+  `SECURITY_NEW_DEVICE_EMAIL_ENABLED`.
+
+#### Added — Trung tâm bảo mật GĐ3: TOTP bắt buộc cho admin, trang Kiểm soát truy cập (ADR-0037)
+
+- Đăng nhập cổng quản trị thành hai bước: mật khẩu đúng chỉ trả `mfa_token` (ký, hạn 5 phút, gắn IP + User-Agent);
+  `POST /api/auth/admin/mfa/verify/` nhận mã TOTP hoặc mã dự phòng rồi mới phát phiên (`auth_method='mfa'`). Admin
+  chưa có thiết bị phải quét QR đăng ký ngay (`/admin/mfa/setup/`), nhận 10 mã dự phòng một lần. TOTP RFC 6238 viết
+  bằng thư viện chuẩn, secret mã hóa Fernet (`ADMIN_MFA_ENCRYPTION_KEY`), chặn dùng lại mã trong cửa sổ 30 giây, sai
+  5 lần thì hủy challenge; mỗi lần sai ghi sự kiện `mfa_failed` (luật dò mã sinh cảnh báo).
+- Xác thực lại bằng TOTP (`/auth/admin/mfa/reauth/`, hạn `ADMIN_REAUTH_MAX_AGE_MINUTES`) trước thao tác nhạy cảm: xuất
+  nhật ký, đổi cấu hình hệ thống, tạo/gỡ quy tắc IP, đặt lại TOTP. Frontend tự mở hộp nhập mã khi gặp
+  `mfa_reauth_required` rồi gửi lại request (`shared/api/step-up.js`).
+- Superuser đặt lại TOTP của admin khác (`/api/admin/accounts/{id}/mfa-reset/`, kèm lý do, thu hồi phiên) hoặc qua lệnh
+  `manage.py reset_admin_mfa`. "Tài khoản của tôi" → Bảo mật có trạng thái TOTP và tạo lại mã dự phòng.
+- Production bắt buộc Cloudflare Access (`CLOUDFLARE_ACCESS_OPTIONAL=True` để bỏ qua có chủ đích) và khóa TOTP Fernet riêng.
+- Trang "Kiểm soát truy cập" (`/quan-tri/bao-mat/kiem-soat-truy-cap`, superuser): quản trị viên + cấp + trạng thái TOTP,
+  quy tắc IP (chặn có thời hạn, allowlist quản trị, chống tự khóa), ma trận quyền sinh từ `require_superuser` của view
+  (`/api/admin/security/permission-matrix/`), chính sách đăng nhập/phiên chỉ đọc.
+
+#### Added — Trung tâm bảo mật GĐ2: phát hiện mối đe dọa, quy tắc IP, cảnh báo realtime + Telegram
+
+- Luật phát hiện chạy ngay khi ghi `SecurityEvent`: dò mật khẩu một tài khoản (≥10 lần/15 phút), credential stuffing
+  (một IP thử ≥20 tài khoản/10 phút, tự chặn IP `SECURITY_AUTO_BLOCK_MINUTES`), password spraying, phát lại refresh
+  token, admin đăng nhập từ IP mới hoặc ngoài `SECURITY_ADMIN_HOME_COUNTRIES`, dò API quản trị (403 liên tục), bị
+  throttle liên tục, tệp tải lên chứa mã độc (ClamAV). Cảnh báo cùng fingerprint gộp lại, chỉ báo khi mới hoặc nâng mức.
+- `SecurityAlert` với vòng đời Mới → Đang xử lý → Đã xử lý/Báo nhầm, nâng thành sự cố (hạn thông báo 72 giờ theo Nghị
+  định 13/2023); mọi thao tác ghi nhật ký quản trị. API superuser `/api/admin/security/alerts/` (+ `summary`, `actions`).
+- `IPRule` + `IPRuleMiddleware`: chặn IP/dải IP (có hạn hoặc vĩnh viễn) và allowlist riêng cho `/api/admin/`; chặn
+  thao tác tự khóa chính mình; danh sách cache theo phiên bản. API `/api/admin/security/ip-rules/`.
+- Kênh báo: badge "Cảnh báo mối đe dọa" trên sidebar cập nhật realtime (`admin.queue.changed`), Telegram cho mức cao/
+  nghiêm trọng vào `SECURITY_TELEGRAM_CHAT_ID`. Hàm gửi Telegram tách ra `common/http/telegram.py`, dùng chung với góp ý.
+- Trang quản trị "Cảnh báo mối đe dọa" (`/quan-tri/bao-mat/canh-bao`, superuser): ô trạng thái, bảng, chi tiết bằng
+  chứng, xử lý kèm ghi chú, chặn IP 24 giờ, mở thẳng từ link `?alert=` trong tin Telegram.
+
+#### Added — Trung tâm bảo mật GĐ1: sự kiện bảo mật, nhật ký kiểm toán chống sửa ([ADR-0037](docs/adr/adr-0037-security-center.md))
+
+- App `apps/security` với `SecurityEvent` (chỉ thêm): đăng nhập thành công/thất bại, đăng xuất, phát lại refresh
+  token, đổi/đặt lại mật khẩu, captcha không đạt, Cloudflare Access từ chối, bị throttle, bị từ chối quyền ở
+  `/api/admin/`. Đăng nhập sai lưu HMAC của email, không lưu email thô; có IP, quốc gia (`CF-IPCountry`), User-Agent,
+  `sid`. Nơi phát gọi `common.security.signals.emit_security_event`, lỗi ghi sự kiện không làm hỏng request.
+  API superuser `GET /api/admin/security/events/`. Hạn lưu `SECURITY_EVENT_RETENTION_DAYS` (180 ngày).
+- `AdminAccessAuditLog` ghi thêm IP, User-Agent, `sid` của request (middleware `RequestContextMiddleware`), nối chuỗi
+  băm SHA-256 (`prev_hash`/`row_hash`, chèn tuần tự bằng advisory lock) và không sửa/xóa được qua model. Lệnh
+  `manage.py verify_audit_chain` chỉ ra dòng bị sửa hoặc mất. Hạn lưu `ADMIN_AUDIT_RETENTION_DAYS` (730 ngày).
+- `GET /api/admin/audit-logs/` lọc thêm theo người thực hiện, đối tượng, IP, khoảng ngày, tìm kiếm, sắp xếp phía
+  server; `GET /api/admin/audit-logs/export/` xuất CSV (superuser, 10 lần/giờ, chống chèn công thức, chính lượt xuất
+  được ghi nhật ký). Hàm chống chèn công thức CSV tách ra `common/files/csv_cells.py`, dùng chung với xuất hồ sơ NTD.
+- Trang quản trị "Nhật ký kiểm toán" (`/quan-tri/bao-mat/nhat-ky`, design system mới): tab Thao tác quản trị (admin
+  thường xem của mình, superuser mặc định toàn hệ thống, xuất CSV) và Sự kiện bảo mật (superuser).
+- Sidebar admin: nhóm mới "Bảo mật & dữ liệu" (Nhật ký kiểm toán, Kiểm soát truy cập thay hai mục Quản trị
+  viên/Lời mời, Yêu cầu dữ liệu cá nhân chuyển từ "Cần xử lý"); "Cấu hình hệ thống" thành mục đơn, bỏ nhóm "Hệ thống".
+
 #### Changed — Form đổi mật khẩu gọn hơn
 
 - Form dùng chung ba cổng xếp hai ô một hàng (Email | Mật khẩu hiện tại, Mật khẩu mới | Nhập lại), điều kiện mật

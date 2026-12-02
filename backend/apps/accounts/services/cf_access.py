@@ -17,6 +17,8 @@ from django.conf import settings
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import PermissionDenied
 
+from common.security.signals import emit_security_event
+
 ACCESS_HEADER = 'Cf-Access-Jwt-Assertion'
 ACCESS_COOKIE = 'CF_Authorization'
 # Khóa ký của Access xoay vòng định kỳ; PyJWKClient tự tải lại khi gặp kid lạ.
@@ -54,6 +56,14 @@ def require_access(request):
     """Raise 403 nếu request không mang phiên Cloudflare Access hợp lệ (khi đã bật)."""
     if not is_enforced():
         return
+    try:
+        _verify_access(request)
+    except CloudflareAccessRequired:
+        emit_security_event('cf_access_denied', request=request, portal='admin')
+        raise
+
+
+def _verify_access(request):
     denied = CloudflareAccessRequired(
         _('Cần xác thực Cloudflare Access trước khi đăng nhập trang quản trị.')
     )

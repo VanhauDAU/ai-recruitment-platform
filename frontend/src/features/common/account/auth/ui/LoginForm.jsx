@@ -24,11 +24,13 @@ import './auth.css'
  * - `expectedRoles`: kiểm tra lại phía client — sai role thì đăng xuất và báo lỗi.
  * - `forgotPasswordLink`: null để ẩn (cổng admin); `passwordHelp` thay thế khi ẩn.
  * - `onSuccess`: nhúng trong popup thì gọi callback thay vì điều hướng.
+ * - `onMfaRequired`: cổng admin nhận challenge TOTP (`mfa_token`) thay vì phiên.
  */
 export default function LoginForm({
   portal,
   expectedRoles,
   onSuccess,
+  onMfaRequired,
   forgotPasswordLink = MAIN_FORGOT_PASSWORD_URL,
   passwordHelp = null,
   withMascot = false,
@@ -89,7 +91,11 @@ export default function LoginForm({
     setLoading(true)
     try {
       const captchaToken = await executeRecaptcha('login')
-      await login({ ...values, captcha_token: captchaToken, portal })
+      const result = await login({ ...values, captcha_token: captchaToken, portal })
+      if (result?.mfa_required && onMfaRequired) {
+        onMfaRequired(result)
+        return
+      }
       const user = await refreshSession()
       if (expectedRoles && !expectedRoles.includes(user.role)) {
         clearPassword()

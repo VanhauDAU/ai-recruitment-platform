@@ -12,7 +12,7 @@ chạy được. Module này làm đúng phần dự án cần, bằng Python th
 
 Msgid của dự án là tiếng Việt (ngôn ngữ mặc định), nên chỉ cần catalog ``en``.
 
-Dùng: ``python -m common.i18n_catalog update apps/employers`` rồi điền
+Dùng: ``python -m common.i18n_catalog update apps/employers`` (hoặc ``common``) rồi điền
 ``msgstr`` còn trống, chạy lại ``update`` để biên dịch ``.mo``.
 """
 
@@ -275,9 +275,14 @@ def app_dirs():
     return sorted(path for path in (BACKEND_DIR / 'apps').iterdir() if (path / 'apps.py').exists())
 
 
+def catalog_dirs():
+    """Mọi thư mục có catalog en: từng app và ``common/`` (khai ở LOCALE_PATHS)."""
+    return [*app_dirs(), BACKEND_DIR / 'common']
+
+
 def main(argv):
     command, *targets = argv
-    dirs = [BACKEND_DIR / target for target in targets] or app_dirs()
+    dirs = [BACKEND_DIR / target for target in targets] or catalog_dirs()
     if command == 'update':
         for app_dir in dirs:
             missing = update(app_dir)
