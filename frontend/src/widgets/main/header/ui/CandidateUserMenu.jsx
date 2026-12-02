@@ -2,16 +2,14 @@ import {
   CaretRightOutlined, CheckCircleFilled, IdcardOutlined,
   LogoutOutlined, WarningFilled,
 } from '@ant-design/icons'
-import { Avatar, Badge, Dropdown } from 'antd'
+import { Avatar, Dropdown } from 'antd'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { CANDIDATE_MENU } from '@/entities/account/account'
-import { connectPath, useConnectUnreadCount } from '@/entities/messaging/conversation'
+import { ConnectButton, connectPath, useConnectUnreadCount } from '@/entities/messaging/conversation'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { CandidateNotificationBell } from '@/features/main/account/view-candidate-notifications'
-import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
-import LineIcon from '@/shared/ui/icons/LineIcon'
 
 const SECTIONS = CANDIDATE_MENU
 
@@ -137,18 +135,7 @@ export function CandidateAccountPanel({ user, logout, onClose, className = '' })
 /** Lối vào ProCV Connect kèm số hội thoại có tin mới; ẩn khi admin tắt tính năng. */
 function ConnectShortcut() {
   const unread = useConnectUnreadCount('candidate')
-  return (
-    <Link
-      to={connectPath('candidate')}
-      aria-label={unread ? m.connect_open_inbox_unread({ count: unread }) : m.connect_open_inbox()}
-      title={m.connect_title()}
-      className="flex h-10 w-10 items-center justify-center rounded-full text-[22px] !text-slate-700 transition hover:bg-slate-100 hover:!text-[var(--brand-primary)] active:scale-95"
-    >
-      <Badge count={unread} size="small" overflowCount={99} offset={[2, -2]}>
-        <LineIcon name="messageCircleMore" strokeWidth={1.8} className="block text-[22px] text-current" />
-      </Badge>
-    </Link>
-  )
+  return <ConnectButton to={connectPath('candidate')} unread={unread} tone="brand" />
 }
 
 /**
