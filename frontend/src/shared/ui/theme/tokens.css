@@ -31,6 +31,9 @@
   --ds-danger-soft: #fef2f2;
   --ds-info: #1d4ed8;
   --ds-info-soft: #eff6ff;
+  /* Bước đang diễn ra của một quy trình (hồ sơ đang phỏng vấn). */
+  --ds-progress: #6d28d9;
+  --ds-progress-soft: #f5f3ff;
 
   --ds-radius: 8px;
   --ds-radius-panel: 12px;

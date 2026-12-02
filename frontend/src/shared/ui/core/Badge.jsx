@@ -4,7 +4,7 @@ import { cx } from '@/shared/lib/cx'
 import './feedback.css'
 
 /**
- * Nhãn ngắn (thay Tag). `tone`: neutral, brand, success, warning, danger, info. `variant`
+ * Nhãn ngắn (thay Tag). `tone`: neutral, brand, success, warning, danger, info, progress. `variant`
  * soft (mặc định) hoặc outline. `onRemove` thêm nút bỏ (bộ lọc đang áp dụng).
  */
 export default function Badge({ tone = 'neutral', variant = 'soft', size = 'md', icon, onRemove, className, children, ...props }) {

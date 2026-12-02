@@ -24,5 +24,7 @@
   --color-danger-soft: var(--ds-danger-soft);
   --color-info: var(--ds-info);
   --color-info-soft: var(--ds-info-soft);
+  --color-progress: var(--ds-progress);
+  --color-progress-soft: var(--ds-progress-soft);
   --shadow-overlay: var(--ds-shadow-overlay);
 }

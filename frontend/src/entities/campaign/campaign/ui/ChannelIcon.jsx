@@ -1,30 +1,23 @@
-import {
-  FacebookFilled,
-  GlobalOutlined,
-  InstagramFilled,
-  LinkedinFilled,
-  MailFilled,
-  MessageFilled,
-  QrcodeOutlined,
-  ShareAltOutlined,
-  TeamOutlined,
-  ThreadsFilled,
-  TikTokOutlined,
-} from '@ant-design/icons'
+import { GlobeIcon, MailIcon, QrCodeIcon, Share2Icon, UsersIcon } from 'lucide-react'
+import BrandIcon from '@/shared/ui/icons/BrandIcon'
+
+const brand = (name) => function Brand() {
+  return <BrandIcon brand={name} />
+}
 
 // Biểu tượng và màu nhận diện của từng nền tảng (màu chỉ dùng cho ô biểu tượng).
 const KINDS = {
-  facebook_page: { icon: FacebookFilled, color: '#1877f2' },
-  facebook_group: { icon: TeamOutlined, color: '#1877f2' },
-  instagram: { icon: InstagramFilled, color: '#d62976' },
-  threads: { icon: ThreadsFilled, color: '#111827' },
-  linkedin: { icon: LinkedinFilled, color: '#0a66c2' },
-  zalo: { icon: MessageFilled, color: '#0068ff' },
-  tiktok: { icon: TikTokOutlined, color: '#111827' },
-  email: { icon: MailFilled, color: '#b45309' },
-  website: { icon: GlobalOutlined, color: '#047857' },
-  qr_offline: { icon: QrcodeOutlined, color: '#334155' },
-  other: { icon: ShareAltOutlined, color: '#64748b' },
+  facebook_page: { icon: brand('facebook'), color: '#1877f2' },
+  facebook_group: { icon: UsersIcon, color: '#1877f2' },
+  instagram: { icon: brand('instagram'), color: '#d62976' },
+  threads: { icon: brand('threads'), color: '#111827' },
+  linkedin: { icon: brand('linkedin'), color: '#0a66c2' },
+  zalo: { icon: brand('zalo'), color: '#0068ff' },
+  tiktok: { icon: brand('tiktok'), color: '#111827' },
+  email: { icon: MailIcon, color: '#b45309' },
+  website: { icon: GlobeIcon, color: '#047857' },
+  qr_offline: { icon: QrCodeIcon, color: '#334155' },
+  other: { icon: Share2Icon, color: '#64748b' },
 }
 
 const SIZES = {

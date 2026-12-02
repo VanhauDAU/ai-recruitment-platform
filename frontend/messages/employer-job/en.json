@@ -750,5 +750,6 @@
   "employer_job_location_pin_far": "The pin is about {km} km from the selected ward centre — check the ward or address.",
   "employer_job_location_pin_save": "Save location",
   "employer_job_location_pin_remove": "Remove pin",
-  "employer_job_location_pin_map_label": "Map for choosing the workplace location"
+  "employer_job_location_pin_map_label": "Map for choosing the workplace location",
+  "employer_job_select_placeholder": "Choose a job"
 }

@@ -52,6 +52,7 @@
 .ds-badge--success { --ds-badge-bg: var(--ds-success-soft); --ds-badge-fg: var(--ds-success); --ds-badge-line: color-mix(in oklab, var(--ds-success) 25%, transparent); }
 .ds-badge--warning { --ds-badge-bg: var(--ds-warning-soft); --ds-badge-fg: var(--ds-warning); --ds-badge-line: color-mix(in oklab, var(--ds-warning) 28%, transparent); }
 .ds-badge--danger { --ds-badge-bg: var(--ds-danger-soft); --ds-badge-fg: var(--ds-danger); --ds-badge-line: color-mix(in oklab, var(--ds-danger) 25%, transparent); }
+.ds-badge--progress { --ds-badge-bg: var(--ds-progress-soft); --ds-badge-fg: var(--ds-progress); --ds-badge-line: color-mix(in oklab, var(--ds-progress) 25%, transparent); }
 .ds-badge--info { --ds-badge-bg: var(--ds-info-soft); --ds-badge-fg: var(--ds-info); --ds-badge-line: color-mix(in oklab, var(--ds-info) 25%, transparent); }
 .ds-badge__remove {
   display: inline-flex;
@@ -88,6 +89,7 @@
 .ds-status--warning { --ds-status: #f59e0b; }
 .ds-status--danger { --ds-status: var(--ds-danger); }
 .ds-status--info { --ds-status: var(--ds-info); }
+.ds-status--progress { --ds-status: var(--ds-progress); }
 
 .ds-skeleton {
   display: block;

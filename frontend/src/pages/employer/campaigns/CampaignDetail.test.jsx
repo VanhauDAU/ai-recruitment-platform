@@ -11,7 +11,7 @@ const { getCampaign, getCampaignJobPerformance, getCampaignReport } = vi.hoisted
 }))
 
 vi.mock('@/entities/campaign/campaign', () => ({
-  CAMPAIGN_STATUS_COLORS: { active: 'green' },
+  CAMPAIGN_STATUS_TONES: { active: 'success' },
   CAMPAIGN_STATUS_LABELS: { active: 'Đang mở' },
   CAMPAIGN_SETUP_STATUSES: ['draft', 'scheduled'],
   campaignKeys: {

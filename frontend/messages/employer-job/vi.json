@@ -610,5 +610,6 @@
   "employer_job_location_pin_far": "Ghim cách tâm phường/xã đã chọn khoảng {km} km — kiểm tra lại phường/xã hoặc địa chỉ.",
   "employer_job_location_pin_save": "Lưu vị trí",
   "employer_job_location_pin_remove": "Bỏ ghim",
-  "employer_job_location_pin_map_label": "Bản đồ chọn vị trí nơi làm việc"
+  "employer_job_location_pin_map_label": "Bản đồ chọn vị trí nơi làm việc",
+  "employer_job_select_placeholder": "Chọn tin tuyển dụng"
 }

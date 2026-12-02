@@ -9,13 +9,14 @@ export const CAMPAIGN_STATUS_LABELS = {
   cancelled: m.campaign_status_cancelled(),
 }
 
-export const CAMPAIGN_STATUS_COLORS = {
-  draft: 'default',
-  scheduled: 'cyan',
-  active: 'green',
-  paused: 'orange',
-  completed: 'blue',
-  cancelled: 'red',
+// Tone của design system (Badge/StatusDot).
+export const CAMPAIGN_STATUS_TONES = {
+  draft: 'neutral',
+  scheduled: 'info',
+  active: 'success',
+  paused: 'warning',
+  completed: 'brand',
+  cancelled: 'danger',
 }
 
 // Attention filters (`scope`) of the list; counts come from `attention_counts`.
