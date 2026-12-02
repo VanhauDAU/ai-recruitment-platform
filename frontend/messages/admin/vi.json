@@ -1246,5 +1246,8 @@
   "admin_sidebar_logout": "Đăng xuất",
   "admin_sidebar_logout_confirm": "Bạn có chắc muốn đăng xuất khỏi phiên này? Bạn sẽ cần đăng nhập lại để tiếp tục quản lý hệ thống.",
   "admin_sidebar_stay": "Ở lại",
-  "admin_skip_nav": "Bỏ qua điều hướng"
+  "admin_skip_nav": "Bỏ qua điều hướng",
+  "admin_mfa_backup_download": "Tải xuống (.txt)",
+  "admin_mfa_backup_file_title": "Mã dự phòng xác thực hai bước — ProCV quản trị",
+  "admin_mfa_backup_file_note": "Tạo ngày {date}. Mỗi mã dùng một lần. Cất ở nơi an toàn, không chia sẻ."
 }

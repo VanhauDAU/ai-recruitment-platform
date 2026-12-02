@@ -1246,5 +1246,8 @@
   "admin_sidebar_logout": "Sign out",
   "admin_sidebar_logout_confirm": "Sign out of this session? You will need to sign in again to keep managing the system.",
   "admin_sidebar_stay": "Stay",
-  "admin_skip_nav": "Skip navigation"
+  "admin_skip_nav": "Skip navigation",
+  "admin_mfa_backup_download": "Download (.txt)",
+  "admin_mfa_backup_file_title": "Two-step backup codes — ProCV admin",
+  "admin_mfa_backup_file_note": "Created {date}. Each code works once. Keep them safe and never share them."
 }

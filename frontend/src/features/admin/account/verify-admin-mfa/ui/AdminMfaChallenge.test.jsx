@@ -31,6 +31,7 @@ describe('AdminMfaChallenge', () => {
 
     expect(api.verifyAdminMfa).toHaveBeenCalledWith('t', '123456')
     expect(await screen.findByText('abcd-efgh')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tải xuống (.txt)' })).toBeInTheDocument()
     expect(onDone).not.toHaveBeenCalled()
     await userEvent.click(screen.getByRole('button', { name: 'Tôi đã lưu, tiếp tục' }))
     expect(onDone).toHaveBeenCalled()
