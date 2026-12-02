@@ -126,7 +126,9 @@ describe('DashboardLayout admin access', () => {
 
     const navigation = screen.getByRole('navigation', { name: 'Điều hướng quản trị' })
     expect(within(navigation).getAllByRole('button', { expanded: false }).length
-      + within(navigation).getAllByRole('button', { expanded: true }).length).toBe(6)
+      + within(navigation).getAllByRole('button', { expanded: true }).length).toBe(5)
+    expect(within(navigation).getByRole('link', { name: 'Bảo mật & dữ liệu' }))
+      .toHaveAttribute('href', '/quan-tri/bao-mat')
     expect(within(navigation).queryByText('Vận hành')).not.toBeInTheDocument()
     const home = within(navigation).getByRole('link', { name: 'Tổng quan' })
     expect(home).toHaveAttribute('href', '/quan-tri/tong-quan')
@@ -152,9 +154,9 @@ describe('DashboardLayout admin access', () => {
 
     await user.click(screen.getByRole('button', { name: 'Doanh nghiệp' }))
     expect(screen.getByRole('button', { name: 'Cần xử lý' })).toHaveAttribute('aria-expanded', 'false')
-    await user.click(screen.getByRole('button', { name: 'Người dùng' }))
+    await user.click(screen.getByRole('button', { name: 'Ứng viên' }))
     expect(screen.getByRole('button', { name: 'Doanh nghiệp' })).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('button', { name: 'Người dùng' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Ứng viên' })).toHaveAttribute('aria-expanded', 'true')
     view.unmount()
 
     renderDashboard(
@@ -163,7 +165,7 @@ describe('DashboardLayout admin access', () => {
       </MemoryRouter>,
     )
     expect(screen.getByRole('button', { name: 'Cần xử lý' })).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('button', { name: 'Người dùng' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Ứng viên' })).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('remembers a collapsed sidebar and peeks below the brand area', async () => {
@@ -209,9 +211,7 @@ describe('DashboardLayout admin access', () => {
       .toHaveClass('admin-nav__leaf--idle')
 
     // Opening another group closes the queues, which then show their total.
-    await user.click(within(navigation).getByRole('button', { name: 'Bảo mật & dữ liệu' }))
-    expect(within(navigation).getByRole('link', { name: /Kiểm soát truy cập/ }))
-      .toHaveTextContent('5')
+    await user.click(within(navigation).getByRole('button', { name: 'Nội dung' }))
     const queues = within(navigation).getByRole('button', { name: 'Cần xử lý' })
     expect(queues).toHaveAttribute('aria-expanded', 'false')
     expect(within(queues).getByLabelText('16 mục đang chờ, có mục quá hạn'))

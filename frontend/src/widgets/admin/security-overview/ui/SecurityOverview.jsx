@@ -13,7 +13,7 @@ import { adminPath } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { formatNumber } from '@/shared/lib/format'
 import { Badge, LinkButton, QueryState, TextLink } from '@/shared/ui/core'
-import { Page, PageHeader, Panel } from '@/shared/ui/layout'
+import { Panel } from '@/shared/ui/layout'
 import './security-overview.css'
 
 const POSTURE_LABELS = {
@@ -50,7 +50,7 @@ function Overview({ data }) {
   const { kpis, alerts, sessions } = data
   const trend = data.trend.map((row) => ({ ...row, label: row.date.slice(5).split('-').reverse().join('/') }))
   return (
-    <>
+    <div className="grid gap-4">
       <div className="so-kpis">
         <Kpi label={m.admin_overview_kpi_failed()} value={kpis.failed_logins_24h} hint={m.admin_overview_kpi_failed_week({ count: formatNumber(kpis.failed_logins_7d) })} />
         <Kpi label={m.admin_overview_kpi_alerts()} value={alerts.active} hint={m.admin_overview_kpi_alerts_urgent({ count: alerts.urgent })} tone={alerts.urgent ? 'alert' : undefined} />
@@ -101,7 +101,7 @@ function Overview({ data }) {
           </ul>
         ) : <p className="so-kpi__hint">{m.admin_overview_no_alerts()}</p>}
       </Panel>
-    </>
+    </div>
   )
 }
 
@@ -109,11 +109,8 @@ function Overview({ data }) {
 export default function SecurityOverview() {
   const query = useQuery({ queryKey: securityAlertKeys.overview, queryFn: ({ signal }) => getSecurityOverview({ signal }), refetchInterval: 60_000 })
   return (
-    <Page>
-      <PageHeader title={m.admin_overview_title()} description={m.admin_overview_subtitle()} />
-      <QueryState query={query} errorTitle={m.admin_access_load_error()}>
+    <QueryState query={query} errorTitle={m.admin_access_load_error()}>
         {(data) => <Overview data={data} />}
-      </QueryState>
-    </Page>
+    </QueryState>
   )
 }

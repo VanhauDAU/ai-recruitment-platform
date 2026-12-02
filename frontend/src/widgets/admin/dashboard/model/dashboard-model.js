@@ -9,7 +9,7 @@ export const DASHBOARD_LINKS = {
   knowledgeOverdue: adminPath('/tro-giup?review_due=overdue'),
   recruiters: adminPath('/nha-tuyen-dung'),
   companies: adminPath('/cong-ty'),
-  candidates: adminPath('/tai-khoan?tab=candidate'),
+  candidates: adminPath('/tai-khoan'),
 }
 
 export const ACTIVITY_METRICS = [

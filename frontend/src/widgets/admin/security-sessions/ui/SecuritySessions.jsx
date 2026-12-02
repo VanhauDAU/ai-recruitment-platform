@@ -16,7 +16,7 @@ import { formatNumber } from '@/shared/lib/format'
 import { message } from '@/shared/lib/toast'
 import { Button, EmptyState, LinkButton, Pagination, QueryState, SearchInput } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
-import { Page, PageHeader, Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
+import { Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
 import PortalKillSwitch from './PortalKillSwitch'
 import { authMethodLabel, PORTAL_OPTIONS } from './portal-options'
 
@@ -106,17 +106,7 @@ export default function SecuritySessions() {
   }
 
   return (
-    <Page>
-      <PageHeader
-        title={m.admin_sessions_title()}
-        description={m.admin_sessions_subtitle()}
-        actions={(
-          <>
-            <LinkButton to={HISTORY_URL} icon={<History aria-hidden />}>{m.admin_sessions_history()}</LinkButton>
-            <PortalKillSwitch />
-          </>
-        )}
-      />
+    <div className="grid gap-4">
       <StatTiles
         ariaLabel={m.admin_sessions_tiles_aria()}
         value={list.filters.portal}
@@ -126,6 +116,12 @@ export default function SecuritySessions() {
       <Panel flush>
         <Toolbar
           start={<SearchInput value={list.search} onChange={list.setSearch} aria-label={m.admin_sessions_search()} placeholder={m.admin_sessions_search()} />}
+          end={(
+            <>
+              <LinkButton size="sm" to={HISTORY_URL} icon={<History aria-hidden />}>{m.admin_sessions_history()}</LinkButton>
+              <PortalKillSwitch />
+            </>
+          )}
         />
         <QueryState query={query} skeleton={table([])} errorTitle={m.admin_access_load_error()} empty={<EmptyState icon={<MonitorSmartphone />} title={m.admin_sessions_empty()} />}>
           {(page) => table(page.results)}
@@ -136,6 +132,6 @@ export default function SecuritySessions() {
           </div>
         )}
       </Panel>
-    </Page>
+    </div>
   )
 }

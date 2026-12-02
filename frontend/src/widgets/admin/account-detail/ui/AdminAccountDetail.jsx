@@ -292,7 +292,11 @@ export default function AdminAccountDetail({ publicId, routeScope = 'users' }) {
   })
 
   const activeTab = searchParams.get('tab') || 'overview'
-  const fallbackPath = adminPath(routeScope === 'recruiters' ? '/nha-tuyen-dung' : '/tai-khoan')
+  // Quản trị viên được quản lý ở Bảo mật & dữ liệu → Kiểm soát truy cập, không ở danh sách ứng viên.
+  const isAdminAccount = account?.role === 'admin'
+  const fallbackPath = adminPath(
+    routeScope === 'recruiters' ? '/nha-tuyen-dung' : isAdminAccount ? '/bao-mat/kiem-soat-truy-cap' : '/tai-khoan',
+  )
   const origin = location.state?.origin
   const safeOrigin = (
     origin?.pathname?.startsWith(adminPath('/'))
@@ -302,7 +306,7 @@ export default function AdminAccountDetail({ publicId, routeScope = 'users' }) {
     ? `${safeOrigin.pathname}${safeOrigin.search || ''}`
     : fallbackPath
   const backLabel = safeOrigin?.label || (
-    routeScope === 'recruiters' ? 'Danh sách nhà tuyển dụng' : 'Danh sách người dùng'
+    routeScope === 'recruiters' ? 'Danh sách nhà tuyển dụng' : isAdminAccount ? m.admin_access_title() : 'Danh sách ứng viên'
   )
 
   const profilePanel = account && (

@@ -17,7 +17,7 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { formatNumber } from '@/shared/lib/format'
 import { Badge, EmptyState, Pagination, QueryState } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
-import { Page, PageHeader, Panel, StatTiles } from '@/shared/ui/layout'
+import { Panel, StatTiles } from '@/shared/ui/layout'
 import SecurityAlertSheet from './SecurityAlertSheet'
 import './security-alerts.css'
 
@@ -102,8 +102,7 @@ export default function SecurityAlerts() {
   )
 
   return (
-    <Page>
-      <PageHeader title={m.admin_alerts_title()} description={m.admin_alerts_subtitle()} />
+    <div className="grid gap-4">
       <StatTiles
         ariaLabel={m.admin_alerts_tiles_aria()}
         value={status}
@@ -132,6 +131,6 @@ export default function SecurityAlerts() {
         )}
       </Panel>
       <SecurityAlertSheet alert={selectedId ? detail.data : null} onClose={() => select(null)} />
-    </Page>
+    </div>
   )
 }

@@ -55,7 +55,7 @@ export default function AdminTopbar({
     { key: '/tro-giup/tao-moi', icon: <ReadOutlined />, label: m.admin_topbar_new_faq() },
     { key: '/thong-bao', icon: <NotificationOutlined />, label: m.admin_topbar_announcement() },
     ...(isSuperuser
-      ? [{ key: '/tai-khoan?tab=invitations', icon: <UserAddOutlined />, label: m.admin_topbar_invite_admin() }]
+      ? [{ key: '/bao-mat/kiem-soat-truy-cap?tab=invitations', icon: <UserAddOutlined />, label: m.admin_topbar_invite_admin() }]
       : []),
     { type: 'divider' },
     { key: 'job-on-behalf', icon: <ThunderboltOutlined />, label: soon(m.admin_topbar_post_for_employer()), disabled: true },

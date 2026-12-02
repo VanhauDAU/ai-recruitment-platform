@@ -12,13 +12,6 @@ export const ACCOUNT_STATUS_LABELS = {
   pending: 'Chờ kích hoạt',
 }
 
-export const INVITATION_STATUS_LABELS = {
-  accepted: 'Đã chấp nhận',
-  expired: 'Hết hạn',
-  pending: 'Đang chờ',
-  revoked: 'Đã thu hồi',
-}
-
 export function adminTierLabel(adminAccess) {
   return adminAccess?.is_superuser ? 'Superuser' : 'Quản trị viên'
 }

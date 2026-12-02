@@ -62,6 +62,7 @@ function AdminBrand({ collapsed = false, action = null }) {
 function hasBadgeKey(nodes, badgeKeys) {
   return nodes.some((node) => (
     badgeKeys.includes(node.badgeKey)
+    || node.badgeKeys?.some((key) => badgeKeys.includes(key))
     || (node.children && hasBadgeKey(node.children, badgeKeys))
   ))
 }
@@ -71,7 +72,10 @@ function attachBadgeCounts(nodes, counts) {
     const children = node.children
       ? attachBadgeCounts(node.children, counts)
       : undefined
-    const own = node.badgeKey ? counts[node.badgeKey] : null
+    const own = (node.badgeKeys || (node.badgeKey ? [node.badgeKey] : []))
+      .map((key) => counts[key])
+      .filter(Boolean)
+      .reduce((total, item) => ({ count: total.count + Number(item.count || 0), overdue: total.overdue + Number(item.overdue || 0) }), { count: 0, overdue: 0 })
     const sum = (field) => children?.reduce((total, child) => total + Number(child[field] || 0), 0) || 0
     return {
       ...node,

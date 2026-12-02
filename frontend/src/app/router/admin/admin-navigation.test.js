@@ -17,7 +17,7 @@ function tree(isSuperuser = false) {
 
 const leaves = (nodes) => flattenAdminNavigation(nodes)
 const leafKeys = (nodes) => leaves(nodes).map((leaf) => leaf.key)
-const SUPERUSER_ONLY = ['all-accounts', 'security-overview', 'security-alerts', 'security-sessions', 'access-control', 'settings']
+const SUPERUSER_ONLY = ['settings']
 const active = (pathname, search = '', nodes = tree(true)) => (
   findActiveAdminNavigation(nodes, pathname, search)?.key
 )
@@ -35,8 +35,8 @@ describe('admin navigation tree', () => {
     const regular = tree()
     SUPERUSER_ONLY.forEach((key) => expect(leafKeys(regular)).not.toContain(key))
     expect(regular.find((node) => node.key === 'settings')).toBeUndefined()
-    expect(regular.find((node) => node.key === 'security')?.children.map((leaf) => leaf.key))
-      .toEqual(['security-audit', 'privacy-requests', 'pii-access'])
+    // Mục bảo mật cho mọi admin; trang tự ẩn phần chỉ dành cho superuser.
+    expect(regular.find((node) => node.key === 'security')).toMatchObject({ href: '/quan-tri/bao-mat' })
     SUPERUSER_ONLY.forEach((key) => expect(leafKeys(tree(true))).toContain(key))
   })
 
@@ -51,20 +51,27 @@ describe('admin navigation tree', () => {
     queueLeaves.forEach((leaf) => expect(leaf.href).toBe(QUEUE_CONFIG[leaf.badgeKey].to))
   })
 
-  it('gives every queue exactly one sidebar leaf so badges are counted once', () => {
-    const queueLeaves = leaves(tree(true)).filter((leaf) => QUEUE_CONFIG[leaf.badgeKey])
-    expect(queueLeaves.map((leaf) => leaf.badgeKey).sort()).toEqual(Object.keys(QUEUE_CONFIG).sort())
-    queueLeaves.forEach((leaf) => expect(leaf.href).toBe(QUEUE_CONFIG[leaf.badgeKey].to))
+  it('counts every queue badge on exactly one sidebar leaf', () => {
+    const keysOf = (leaf) => leaf.badgeKeys || (leaf.badgeKey ? [leaf.badgeKey] : [])
+    const queueKeys = leaves(tree(true)).flatMap(keysOf).filter((key) => QUEUE_CONFIG[key])
+    expect(queueKeys.sort()).toEqual(Object.keys(QUEUE_CONFIG).sort())
+    QUEUES_OUTSIDE_QUEUE_GROUP.forEach((key) => {
+      const leaf = leaves(tree(true)).find((item) => keysOf(item).includes(key))
+      expect(QUEUE_CONFIG[key].to.startsWith(leaf.href)).toBe(true)
+    })
   })
 
-  it('keeps the sidebar to the dashboard, six groups and the settings leaf', () => {
-    const [dashboard, ...rest] = tree(true)
-    const settings = rest.pop()
-    expect(dashboard.key).toBe('dashboard')
-    expect(settings).toMatchObject({ key: 'settings', href: '/quan-tri/cau-hinh' })
-    expect(rest.map((node) => node.key))
-      .toEqual(['queues', 'jobs', 'businesses', 'users', 'content', 'security'])
-    rest.forEach((node) => expect(node.children.length).toBeGreaterThan(0))
+  it('keeps the sidebar to the dashboard, five groups, security and settings', () => {
+    const nodes = tree(true)
+    expect(nodes.map((node) => node.key))
+      .toEqual(['dashboard', 'queues', 'jobs', 'businesses', 'users', 'content', 'security', 'settings'])
+    nodes.filter((node) => node.children).forEach((node) => expect(node.children.length).toBeGreaterThan(0))
+    expect(nodes.find((node) => node.key === 'settings')).toMatchObject({ href: '/quan-tri/cau-hinh' })
+  })
+
+  it('lights the security leaf on every security section', () => {
+    expect(active('/quan-tri/bao-mat/canh-bao')).toBe('security')
+    expect(active('/quan-tri/bao-mat/yeu-cau-du-lieu')).toBe('security')
   })
 
   it('lights the queue for a queue tab and the directory for the plain list', () => {

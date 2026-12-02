@@ -14,7 +14,7 @@ import { useListParams } from '@/shared/hooks/use-list-params'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { message } from '@/shared/lib/toast'
 import { Button, DateRangePicker, Input, SearchInput, Segmented, Select, Tabs } from '@/shared/ui/core'
-import { Page, PageHeader, Panel, Toolbar } from '@/shared/ui/layout'
+import { Panel, Toolbar } from '@/shared/ui/layout'
 import AuditActionTable from './AuditActionTable'
 import SecurityEventTable from './SecurityEventTable'
 import './security-audit.css'
@@ -70,16 +70,7 @@ export default function SecurityAuditLog() {
   )
 
   return (
-    <Page>
-      <PageHeader
-        title={m.admin_security_audit_title()}
-        description={m.admin_security_audit_subtitle()}
-        actions={isSuperuser && tab === 'actions' && (
-          <Button icon={<Download aria-hidden />} loading={exportMutation.isPending} onClick={() => exportMutation.mutate()}>
-            {m.admin_security_export()}
-          </Button>
-        )}
-      />
+    <div className="grid gap-4">
       {isSuperuser && (
         <Tabs
           ariaLabel={m.admin_security_tabs_aria()}
@@ -104,6 +95,7 @@ export default function SecurityAuditLog() {
                 />
               )}
               end={isSuperuser && (
+                <>
                 <Segmented
                   aria-label={m.admin_security_scope_aria()}
                   size="sm"
@@ -114,6 +106,10 @@ export default function SecurityAuditLog() {
                     { value: 'mine', label: m.admin_security_scope_mine() },
                   ]}
                 />
+                <Button size="sm" icon={<Download aria-hidden />} loading={exportMutation.isPending} onClick={() => exportMutation.mutate()}>
+                  {m.admin_security_export()}
+                </Button>
+                </>
               )}
             >
               {filterControls(
@@ -156,6 +152,6 @@ export default function SecurityAuditLog() {
           </>
         )}
       </Panel>
-    </Page>
+    </div>
   )
 }

@@ -39,9 +39,11 @@ Lớp bảo vệ đã có khá đủ nhưng nằm rải rác và chỉ phản �
 5. **TOTP bắt buộc cho admin** (GĐ3), ứng viên và NTD không đổi. Production bắt buộc cấu hình
    Cloudflare Access, chỉ bỏ qua khi khai báo tường minh.
 6. **Cảnh báo** đi qua thông báo realtime trong app cho superuser và Telegram (chỉ mức cao).
-7. **Sidebar admin**: nhóm "Bảo mật & dữ liệu" gom nhật ký, cảnh báo, phiên, kiểm soát truy cập
-   và yêu cầu dữ liệu cá nhân (hàng chờ này vẫn ở `QUEUE_CONFIG` của dashboard và chuông);
-   "Cấu hình hệ thống" thành mục đơn.
+7. **Một mục sidebar "Bảo mật & dữ liệu"** (`/quan-tri/bao-mat/<mục>`), bên trong có menu mục như
+   Cấu hình hệ thống: Giám sát (tổng quan, cảnh báo, phiên), Kiểm toán (nhật ký), Truy cập (quản trị
+   viên + TOTP, lời mời, quy tắc IP, ma trận quyền, chính sách), Dữ liệu cá nhân (yêu cầu, lịch sử truy
+   cập). Badge = cảnh báo đang mở + yêu cầu dữ liệu đang chờ. Mục chỉ dành cho superuser được ẩn ngay
+   trong trang. Quản trị viên và lời mời không còn là tab ở trang Người dùng. "Cấu hình hệ thống" là mục đơn.
 
 ## Lộ trình
 

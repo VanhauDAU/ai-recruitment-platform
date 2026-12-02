@@ -78,6 +78,7 @@ ADR-0037.
 | [quan-tri-thong-bao-da-cong.md](05-huong-dan/quan-tri-thong-bao-da-cong.md) | Thao tác quản trị thông báo đa cổng |
 | [quy-trinh-pull-request.md](05-huong-dan/quy-trinh-pull-request.md) | Nhánh, commit, PR, CHANGELOG và cổng kiểm tra |
 | [tieu-chuan-kiem-thu.md](05-huong-dan/tieu-chuan-kiem-thu.md) | Chuẩn test: tầng đặt test, ngân sách thời gian, chia shard CI, lệnh chạy nhanh |
+| [huong-dan-trung-tam-bao-mat.md](05-huong-dan/huong-dan-trung-tam-bao-mat.md) | Dùng và kiểm thử Trung tâm bảo mật: TOTP admin, cảnh báo, quy tắc IP, phiên, nhật ký, dữ liệu cá nhân |
 
 ## 06-deployment
 

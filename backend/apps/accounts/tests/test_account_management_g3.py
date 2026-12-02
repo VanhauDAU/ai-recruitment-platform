@@ -52,7 +52,9 @@ class AccountManagementG3ApiTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()['admin_access'], {'is_superuser': False, 'mfa_enabled': False})
+        self.assertEqual(
+            response.json()['admin_access'], {'is_superuser': False, 'mfa_enabled': False}
+        )
 
     def test_me_exposes_admin_tier_only_for_admins(self):
         candidate = User.objects.create_user(
@@ -396,8 +398,25 @@ class AccountManagementG3ApiTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200, response.data)
-        invitation.refresh_from_db()
-        self.assertEqual(invitation.status, AdminInvitation.Status.REVOKED)
+        self.assertEqual(response.json()['status'], AdminInvitation.Status.REVOKED)
+        # Người chưa từng kích hoạt: tài khoản chờ bị xóa, chỉ còn dấu vết trong nhật ký.
+        self.assertFalse(AdminInvitation.objects.filter(pk=invitation.pk).exists())
+        self.assertFalse(User.objects.filter(pk=invitation.user_id).exists())
+        log = AdminAccessAuditLog.objects.get(action='revoke_admin_invitation')
+        self.assertTrue(log.payload['account_removed'])
+
+    def test_revoking_a_reinvited_former_admin_keeps_the_account(self):
+        invitation = AdminInvitation.objects.get(public_id=self.invite().json()['public_id'])
+        User.objects.filter(pk=invitation.user_id).update(last_login=timezone.now())
+
+        self.client.post(
+            reverse('admin-account-invitation-revoke', kwargs={'public_id': invitation.public_id}),
+            {'reason': 'Không cần nữa'},
+            format='json',
+        )
+
+        user = User.objects.get(pk=invitation.user_id)
+        self.assertEqual(user.status, User.Status.INACTIVE)
 
     def test_candidate_email_can_have_a_separate_pending_admin_account(self):
         User.objects.create_user(

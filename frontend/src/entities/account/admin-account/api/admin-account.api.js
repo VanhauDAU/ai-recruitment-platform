@@ -116,10 +116,6 @@ export function unlinkEmployerCompany(publicId, reason, impactToken) {
   }))
 }
 
-export function getAdminInvitations(params = {}, { signal } = {}) {
-  return data(client.get('/admin/account-invitations/', { params, signal }))
-}
-
 export function createAdminInvitation(payload) {
   return data(client.post('/admin/account-invitations/', payload))
 }
