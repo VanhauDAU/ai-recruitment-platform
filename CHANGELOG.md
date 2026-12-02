@@ -43,6 +43,8 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Tab "Thông tin ứng tuyển": lịch sử xử lý chuyển sang cột trái, CV chiếm trọn cột phải và dính khi cuộn.
 - Drawer phủ vùng nội dung làm tối và nhòe sidebar phía sau.
 - API: `GET employer/applications/` trả thêm `job_effective_state` (trạng thái hiệu lực của tin).
+- "Mời đánh giá" mở cho CV tải lên: người được mời đọc hồ sơ trích xuất (không email, số điện thoại, mục "khác")
+  thay cho tệp gốc; chỉ khi ứng viên đồng ý phân tích bằng AI. Trang đánh giá công khai nhận `profile` thay `cv`.
 
 #### Changed — CI frontend
 
