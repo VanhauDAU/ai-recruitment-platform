@@ -185,7 +185,7 @@ describe('DataRequestQueue', () => {
     const row = await screen.findByTestId('admin-privacy-row-dsr_1')
     expect(mocks.getAdminDataRequests.mock.calls[0][0]).toEqual({ status: 'pending', page: 1 })
     expect(row.textContent).toContain('ungvien@example.com')
-    expect(screen.getByText('Có 1 yêu cầu đã quá hạn xử lý 72 giờ (Nghị định 13/2023)')).toBeInTheDocument()
+    expect(screen.getByText('Có 1 yêu cầu đã quá hạn xử lý nội bộ 72 giờ')).toBeInTheDocument()
 
     fireEvent.click(row.querySelector('button[aria-label="Hoàn tất"]'))
     const dialog = await screen.findByRole('dialog')
@@ -193,12 +193,12 @@ describe('DataRequestQueue', () => {
     expect(dialog.textContent).toContain('CV thư viện xóa vĩnh viễn')
     expect(mocks.completeAdminDataRequest).not.toHaveBeenCalled()
 
-    const presetBtn = within(dialog).getByText('Đã xác minh danh tính và ẩn danh hóa tài khoản theo Nghị định 13/2023.')
+    const presetBtn = within(dialog).getByText('Đã xác minh danh tính và ẩn danh hóa tài khoản theo Luật Bảo vệ dữ liệu cá nhân 2025.')
     fireEvent.click(presetBtn)
     fireEvent.click(getButtonByText(dialog, 'Xác nhận xóa tài khoản'))
     await waitFor(() => expect(mocks.completeAdminDataRequest).toHaveBeenCalledWith(
       'dsr_1',
-      'Đã xác minh danh tính và ẩn danh hóa tài khoản theo Nghị định 13/2023.',
+      'Đã xác minh danh tính và ẩn danh hóa tài khoản theo Luật Bảo vệ dữ liệu cá nhân 2025.',
     ))
   })
 

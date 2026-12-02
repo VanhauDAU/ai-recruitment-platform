@@ -1,6 +1,6 @@
 import api from '@/shared/api/client'
 
-// Yêu cầu của chủ thể dữ liệu (Nghị định 13/2023): người dùng gửi ở /shared,
+// Yêu cầu của chủ thể dữ liệu (Luật 91/2025/QH15): người dùng gửi ở /shared,
 // quản trị viên xử lý ở /admin.
 export const dataRequestKeys = {
   mine: ['privacy-requests', 'mine'],

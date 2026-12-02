@@ -6,6 +6,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-03
+
+#### Changed — Dẫn chiếu Luật Bảo vệ dữ liệu cá nhân 2025 thay Nghị định 13/2023
+
+- Chữ giao diện (trang quyền riêng tư của người dùng, hàng chờ yêu cầu dữ liệu, cảnh báo sự cố, nhật ký truy cập dữ liệu cá nhân) và chú thích mã dẫn chiếu Luật 91/2025/QH15 (hiệu lực 01/01/2026) và Nghị định 356/2025/NĐ-CP thay cho Nghị định 13/2023 đã hết hiệu lực.
+- Hạn 72 giờ xử lý yêu cầu xóa/xuất dữ liệu ghi rõ là hạn nội bộ của ProCV (chặt hơn thời hạn 20–30 ngày của luật mới), không còn gán cho văn bản pháp luật.
+- Chưa sửa: các bài trung tâm trợ giúp seed sẵn (`knowledgebase/seed_data`) còn nhắc Nghị định 13/2023.
+
 ### 2026-12-02
 
 #### Added — Kết quả tập test của mô hình đối sánh (chạy một lần)

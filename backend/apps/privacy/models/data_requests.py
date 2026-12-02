@@ -7,7 +7,7 @@ from common.db.public_id import generate_public_id
 
 
 class DataSubjectRequest(models.Model):
-    """Yêu cầu của chủ thể dữ liệu (Nghị định 13/2023): xóa tài khoản hoặc xuất dữ liệu.
+    """Yêu cầu của chủ thể dữ liệu (Luật 91/2025/QH15): xóa tài khoản hoặc xuất dữ liệu.
 
     Người dùng gửi từ trang cài đặt tài khoản; quản trị viên xử lý trong hàng
     chờ. Bản ghi giữ lại sau khi xóa tài khoản làm bằng chứng đã đáp ứng yêu
