@@ -44,6 +44,9 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Drawer phủ vùng nội dung làm tối và nhòe sidebar phía sau.
 - ProCV Connect: "Xem hồ sơ" mở drawer hồ sơ ngay trên hộp thư (`?application=`), đóng là về đúng cuộc trò chuyện;
   API mới `GET employer/applications/<id>/` (một hồ sơ ở dạng dòng danh sách, không ghi nhận đã xem).
+- Logo nền tối: cấu hình mới `brand_logo_dark_url` (nhóm "Logo & biểu tượng", mặc định
+  `/images/logo/logo-full-dark.webp`); thanh bên NTD, trang thiết lập NTD và thanh bên quản trị dùng logo này,
+  bỏ ô nền trắng bọc logo. Môi trường đã chạy cần `seed_sitecontent` để có khóa mới.
 - Nút "ProCV Connect" trên thanh trên: viên thuốc gradient xanh dương → xanh ngọc, vệt sáng chạy quanh viền
   (tắt khi người dùng chọn giảm chuyển động), dưới 640px chỉ còn icon.
 - API: `GET employer/applications/` trả thêm `job_effective_state` (trạng thái hiệu lực của tin).

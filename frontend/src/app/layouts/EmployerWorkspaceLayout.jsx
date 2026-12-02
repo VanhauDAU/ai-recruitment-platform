@@ -97,7 +97,7 @@ export default function EmployerWorkspaceLayout() {
       data-testid="employer-workspace"
       tone="dark"
       storageKey="employer-sidebar-collapsed"
-      brand={<BrandLogo dark to={employerAppPath('/tong-quan')} className="ew-brand" imageClassName="h-6 max-w-[120px]" textClassName="text-sm" />}
+      brand={<BrandLogo dark to={employerAppPath('/tong-quan')} className="ew-brand" imageClassName="h-7 max-w-[140px]" textClassName="text-sm" />}
       sidebarHeader={<SidebarAccount user={user} verification={effectiveVerification} level={level} />}
       nav={<NavMenu items={employerNavItems({ unreadApplications })} activeKey={employerSelectedMenuKey(pathname)} />}
       topbar={(
