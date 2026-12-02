@@ -1,158 +1,156 @@
-import { Form } from 'antd'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
-import { AI_JOB_MODES, AiJobGenerationPanel } from '@/features/employer/job/generate-job-post'
-import { createJobFormValues, PostJobForm } from '@/features/employer/job/post-job'
-import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
-import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
-import JobCreationModeChooser from './JobCreationModeChooser'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { useNavigate, useSearchParams } from 'react-router'
+import { useSession } from '@/entities/account/session'
+import { campaignKeys, createCampaign, getCampaignOptions } from '@/entities/campaign/campaign'
+import {
+  createSkill,
+  employerJobPath,
+  getEmployerJob,
+  getJobCategories,
+  getJobPostingContext,
+  jobHoldDescription,
+  jobHoldTitle,
+  jobKeys,
+  publishEmployerJob,
+  saveEmployerJob,
+} from '@/entities/job/job'
+import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
+import { employerAppPath } from '@/shared/config/portals'
+import { useSmartBack } from '@/shared/hooks/use-smart-back'
+import { toastSoundOptions } from '@/shared/lib/sound-effects'
+import { message } from '@/shared/lib/toast'
+import { Alert, LinkButton, SkeletonText } from '@/shared/ui/core'
+import { PageHeader } from '@/shared/ui/layout'
+import { jobMutationErrorMessage } from '../lib/job-mutation-error'
+import JobEditorWorkspace from './JobEditorWorkspace'
 
-const EMPTY_DRAFTS = {
-  ai_brief: {
-    position: '',
-    position_level: undefined,
-    employment_type: undefined,
-    work_types: [],
-    responsibilities: '',
-    requirements: '',
-    preferred_skills: '',
-    notes: '',
-  },
-  jd_text: { source_text: '' },
-}
+/** Trang tạo/sửa tin: tải dữ liệu, lưu nháp/đăng tin và ghép luồng soạn tin. */
+export default function EmployerJobEditor({ publicId }) {
+  const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { user } = useSession()
+  const editing = Boolean(publicId)
+  const back = useSmartBack(editing ? employerJobPath(publicId) : employerAppPath('/tin-tuyen-dung'))
+  const returnToSetup = searchParams.get('return') === 'setup'
+  const campaignFromUrl = searchParams.get('campaign')
+  const detailQuery = useQuery({ queryKey: jobKeys.employerDetail(publicId), queryFn: () => getEmployerJob(publicId), enabled: editing })
+  const categoriesQuery = useQuery({ queryKey: jobKeys.categories, queryFn: () => getJobCategories() })
+  const campaignsQuery = useQuery({ queryKey: campaignKeys.options, queryFn: getCampaignOptions })
+  const postingContextQuery = useQuery({ queryKey: jobKeys.postingContext, queryFn: getJobPostingContext })
+  const quickCampaign = useMutation({
+    mutationFn: createCampaign,
+    onSuccess: (campaign) => {
+      queryClient.setQueryData(campaignKeys.options, (current = []) => [campaign, ...current])
+      queryClient.invalidateQueries({ queryKey: campaignKeys.all })
+      message.success(m.employer_job_edit_campaign_created())
+    },
+    onError: (error) => message.error(getApiErrorMessage(error)),
+  })
+  const draft = useMutation({
+    mutationFn: (payload) => saveEmployerJob(payload, publicId),
+    onSuccess: (job) => {
+      queryClient.invalidateQueries({ queryKey: ['jobs'] })
+      message.success(job.status === 'draft' ? m.employer_job_edit_draft_saved() : m.employer_job_edit_changes_saved())
+      // Mở từ trình thiết lập chiến dịch: quay lại bước chọn tin.
+      if (returnToSetup && job.campaign) {
+        navigate(employerAppPath(`/chien-dich/${job.campaign}/thiet-lap?step=jobs`))
+        return
+      }
+      navigate(employerJobPath(job.public_id, '/chinh-sua'), { replace: true })
+    },
+    onError: (error) => message.error(getApiErrorMessage(error, m.employer_job_edit_draft_save_failed()), { duration: 5000, id: 'post-job-draft-error' }),
+  })
+  const publish = useMutation({
+    mutationFn: ({ payload, acceptedStatementVersion }) => publishEmployerJob(payload, publicId, acceptedStatementVersion),
+    onSuccess: (job) => {
+      queryClient.invalidateQueries({ queryKey: ['jobs'] })
+      // Chỉ lần đăng đầu là mốc ăn mừng; cập nhật tin đang chạy giữ toast thường.
+      if (!publicId || detailQuery.data?.status === 'draft') message.success(m.employer_job_edit_published(), toastSoundOptions('celebrate'))
+      else message.success(m.employer_job_edit_updated())
+      // Vừa đăng/cập nhật: mở thẻ thông tin để NTD soát lại tin.
+      navigate(employerJobPath(job.public_id, '?active_tab=job'))
+    },
+    onError: (error) => message.error(jobMutationErrorMessage(error, m.employer_job_edit_publish_failed()), { duration: 5000, id: 'post-job-submit-error' }),
+  })
+  const createSkillMutation = useMutation({
+    mutationFn: createSkill,
+    onSuccess: (skill) => {
+      queryClient.setQueryData(jobKeys.skills, (current = []) => (
+        current.some((item) => item.id === skill.id) ? current : [...current, skill].sort((left, right) => left.name.localeCompare(right.name, 'vi'))
+      ))
+    },
+  })
+  const initialValues = useMemo(() => detailQuery.data || {
+    campaign: campaignFromUrl || undefined,
+    application_contact: {
+      recipient_name: user?.full_name || '',
+      phone: user?.phone || '',
+      emails: user?.email ? [{ email: user.email }] : [],
+    },
+  }, [campaignFromUrl, detailQuery.data, user])
 
-export default function EmployerJobEditor({
-  initialValues,
-  isEditing = false,
-  onPublish,
-  onSaveDraft,
-  savedAt = 0,
-  ...formProps
-}) {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [form] = Form.useForm()
-  const [drafts, setDrafts] = useState(EMPTY_DRAFTS)
-  const [generatedResult, setGeneratedResult] = useState(null)
-  const [formDirty, setFormDirty] = useState(false)
-  const { confirmationModal, requestConfirmation } = useConfirmAction()
-  const requestedMode = searchParams.get('mode')
-  const mode = isEditing
-    ? 'manual'
-    : requestedMode === 'manual' || AI_JOB_MODES.has(requestedMode)
-      ? requestedMode
-      : null
-  const generationPublicId = isEditing ? null : searchParams.get('generation')
-  const showsForm = mode === 'manual' || generatedResult?.status === 'completed'
-  const attributedGenerationId = generatedResult?.status === 'completed'
-    ? generatedResult.public_id
-    : null
+  const header = (
+    <PageHeader
+      onBack={back}
+      title={editing ? m.employer_workspace_title_job_edit() : m.employer_workspace_title_job_new()}
+      description={detailQuery.data?.title}
+    />
+  )
+  if (detailQuery.isLoading || postingContextQuery.isLoading) return <>{header}<SkeletonText lines={10} /></>
+  if (detailQuery.isError) return <>{header}<Alert tone="danger" title={m.employer_job_edit_load_failed()} /></>
+  // Backend từ chối sửa khi tin đang bị giữ, trừ khi quản trị viên yêu cầu chỉnh sửa.
+  const hold = detailQuery.data?.visibility_hold
+  if (hold && !hold.editable) {
+    return (
+      <>
+        {header}
+        <Alert tone="warning" title={jobHoldTitle(hold)} action={<LinkButton size="sm" to={employerJobPath(publicId)}>{m.employer_job_edit_back_to_detail()}</LinkButton>}>
+          {jobHoldDescription(hold)}
+        </Alert>
+      </>
+    )
+  }
 
-  const setUrlState = useCallback((updates) => {
-    const next = new URLSearchParams(searchParams)
-    Object.entries(updates).forEach(([key, value]) => {
-      if (value) next.set(key, value)
-      else next.delete(key)
-    })
-    setSearchParams(next, { replace: true })
-  }, [searchParams, setSearchParams])
-
-  const chooseMode = useCallback((nextMode) => {
-    setGeneratedResult(null)
-    setFormDirty(false)
-    setUrlState({ mode: nextMode, generation: null })
-  }, [setUrlState])
-
-  const returnToChooser = useCallback(() => {
-    const reset = () => {
-      form.resetFields()
-      form.setFieldsValue(createJobFormValues(initialValues))
-      setGeneratedResult(null)
-      setFormDirty(false)
-      setUrlState({ mode: null, generation: null })
-    }
-
-    if (!formDirty && !generatedResult) {
-      setUrlState({ mode: null, generation: null })
-      return
-    }
-
-    requestConfirmation({
-      title: m.employer_job_mode_change_title(),
-      description: m.employer_job_mode_change_description(),
-      confirmText: m.employer_job_mode_change_confirm(),
-      cancelText: m.employer_job_mode_change_cancel(),
-      onConfirm: reset,
-    })
-  }, [form, formDirty, generatedResult, initialValues, requestConfirmation, setUrlState])
-
-  const handleSuggestionReady = useCallback((generation) => {
-    setGeneratedResult((current) => (
-      current?.public_id === generation.public_id ? current : generation
-    ))
-  }, [])
-
-  const useManual = useCallback((generation) => {
-    const completedGeneration = generation?.status === 'completed' ? generation : null
-    setGeneratedResult(completedGeneration)
-    setUrlState({
-      mode: 'manual',
-      generation: completedGeneration?.public_id || null,
-    })
-  }, [setUrlState])
-
-  // Lưu nháp thành công giữ nguyên component (trang tạo → trang sửa cùng một
-  // element), nên trang cha báo mốc lưu để xóa cờ "đã sửa".
-  useEffect(() => {
-    if (savedAt) setFormDirty(false)
-  }, [savedAt])
-
-  const currentDraft = useMemo(() => drafts[mode] || EMPTY_DRAFTS.ai_brief, [drafts, mode])
-  // Brief AI đã gõ nhưng chưa tạo bản nháp chỉ sống trong state; kết quả đã tạo
-  // thì khôi phục được qua tham số `generation` trên URL.
-  const hasUnsentBrief = AI_JOB_MODES.has(mode) && !generationPublicId
-    && JSON.stringify(currentDraft) !== JSON.stringify(EMPTY_DRAFTS[mode] || EMPTY_DRAFTS.ai_brief)
-  useUnsavedChanges(formDirty || hasUnsentBrief)
-  const updateCurrentDraft = useCallback((nextDraft) => {
-    setDrafts((current) => ({ ...current, [mode]: nextDraft }))
-  }, [mode])
+  const isDraft = !publicId || detailQuery.data?.status === 'draft'
+  const mutationError = draft.error || publish.error
+  const notices = [
+    hold && { key: 'hold', tone: 'warning', title: jobHoldTitle(hold), description: hold.request_note || jobHoldDescription(hold) },
+    (categoriesQuery.isError || campaignsQuery.isError || postingContextQuery.isError) && {
+      key: 'catalogs', tone: 'warning', title: m.employer_job_edit_catalogs_failed(), description: m.employer_job_edit_catalogs_failed_hint(),
+    },
+    mutationError && {
+      key: 'save', tone: 'danger', title: m.employer_job_form_save_failed(), description: jobMutationErrorMessage(mutationError, m.employer_job_edit_save_failed()),
+    },
+  ]
+  const withAttribution = (payload, generationId) => (!publicId && generationId ? { ...payload, ai_generation_public_id: generationId } : payload)
 
   return (
-    <div className="min-w-0 space-y-4">
-      {!mode && <JobCreationModeChooser onChoose={chooseMode} />}
-
-      {AI_JOB_MODES.has(mode) && generatedResult?.status !== 'completed' && (
-        <AiJobGenerationPanel
-          draft={currentDraft}
-          generationPublicId={generationPublicId}
-          mode={mode}
-          onChooseAnother={returnToChooser}
-          onDraftChange={updateCurrentDraft}
-          onGenerationChange={(publicId) => setUrlState({ generation: publicId })}
-          onSuggestionReady={handleSuggestionReady}
-          onUseManual={useManual}
-        />
-      )}
-
-      {showsForm && (
-        <PostJobForm
-          {...formProps}
-          aiSuggestion={generatedResult?.suggestion}
-          aiSuggestionKey={generatedResult?.public_id}
-          form={form}
-          initialValues={initialValues}
-          onAiSuggestionApplied={() => setFormDirty(false)}
-          onValuesChange={() => setFormDirty(true)}
-          onSaveDraft={(payload) => onSaveDraft(payload, attributedGenerationId)}
-          onPublish={(payload, acceptedStatementVersion) => onPublish(
-            payload,
-            attributedGenerationId,
-            acceptedStatementVersion,
-          )}
-        />
-      )}
-
-      {confirmationModal}
-    </div>
+    <>
+      {header}
+      <JobEditorWorkspace
+        initialValues={initialValues}
+        isEditing={editing}
+        campaigns={campaignsQuery.data || []}
+        categories={categoriesQuery.data || []}
+        postingContext={postingContextQuery.data}
+        defaultDeadlineDays={editing ? null : postingContextQuery.data?.default_deadline_days ?? 30}
+        maxDeadlineDays={postingContextQuery.data?.max_deadline_days ?? 90}
+        isDraft={isDraft}
+        requiresNewCredit={isDraft}
+        submitLabel={isDraft ? m.employer_job_form_post() : m.employer_job_form_save_and_update()}
+        submitting={draft.isPending || publish.isPending}
+        savedAt={draft.isSuccess ? draft.submittedAt : 0}
+        notices={notices}
+        serverError={mutationError}
+        creatingCampaign={quickCampaign.isPending}
+        onCreateCampaign={(name) => quickCampaign.mutateAsync({ name, activate: true })}
+        onCreateSkill={(name) => createSkillMutation.mutateAsync(name)}
+        onSaveDraft={(payload, generationId) => draft.mutate(withAttribution(payload, generationId))}
+        onPublish={(payload, generationId, acceptedStatementVersion) => publish.mutate({ payload: withAttribution(payload, generationId), acceptedStatementVersion })}
+      />
+    </>
   )
 }

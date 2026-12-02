@@ -115,9 +115,10 @@ test('job detail keeps aggregate CV count but does not request or render candida
 
   await expect(page).toHaveURL(/\/tuyendung\/app\/tin-tuyen-dung\/jb_private\?active_tab=apply_cv$/)
   await expect(page.getByRole('heading', { name: 'Kỹ sư bảo mật' })).toBeVisible()
-  await expect(page.getByTestId('job-metric-total-cvs')).toContainText('8')
-  await expect(page.getByTestId('job-metric-unviewed-cvs')).toContainText('3')
-  await expect(page.getByTestId('job-metric-unanswered-cvs')).toContainText('5')
+  const metrics = page.getByRole('group', { name: 'Số liệu của tin' })
+  await expect(metrics.getByRole('button', { name: /Ứng viên\s*8/ })).toBeVisible()
+  await expect(metrics.getByRole('button', { name: /CV chưa xem\s*3/ })).toBeVisible()
+  await expect(metrics.getByRole('button', { name: /Chưa phản hồi\s*5/ })).toBeVisible()
   await expect(page.getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()
   await expect(page.getByText('Tên ứng viên không được hiển thị')).toHaveCount(0)
   await expect.poll(() => applicationCalls).toBe(0)

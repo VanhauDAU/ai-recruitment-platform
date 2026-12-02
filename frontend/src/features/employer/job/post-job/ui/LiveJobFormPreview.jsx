@@ -1,13 +1,13 @@
-import { Form } from 'antd'
 import { useDeferredValue, useMemo } from 'react'
+import { useWatch } from 'react-hook-form'
 import JobFormPreview from './JobFormPreview'
 
 const EMPTY_VALUES = {}
 
 // Bản xem trước tự theo dõi toàn bộ giá trị và vẽ ở mức ưu tiên thấp, để ô đang gõ
 // không phải chờ nó.
-export default function LiveJobFormPreview({ form, categories, campaigns, benefits, ...props }) {
-  const watched = Form.useWatch([], form)
+export default function LiveJobFormPreview({ categories, campaigns, benefits, ...props }) {
+  const watched = useWatch()
   const values = useDeferredValue(watched || EMPTY_VALUES)
   const names = useMemo(() => ({
     categoryName: categories.find((item) => item.id === values.category_assignments?.[0]?.category)?.name,

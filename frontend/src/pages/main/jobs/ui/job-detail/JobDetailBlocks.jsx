@@ -1,5 +1,6 @@
 import { EnvironmentOutlined, GiftOutlined, GlobalOutlined, ToolOutlined } from '@ant-design/icons'
 import { useEffect, useRef, useState } from 'react'
+import { jobScheduleDays, jobScheduleTime } from '@/entities/job/job'
 import { readNearbyOrigin } from '@/entities/system/location'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { formatDistance, haversineKm } from '@/shared/lib/geo'
@@ -192,17 +193,9 @@ function workplaceAddressLabel(address, provinceName) {
   return '(Tất cả phường/xã)'
 }
 
-const WEEKDAY_LABELS = { 1: 'Thứ 2', 2: 'Thứ 3', 3: 'Thứ 4', 4: 'Thứ 5', 5: 'Thứ 6', 6: 'Thứ 7', 7: 'Chủ nhật' }
-
 function scheduleLabel(item) {
   if (!item.weekday_from || !item.weekday_to) return item.note
-  const days = item.weekday_from === item.weekday_to
-    ? WEEKDAY_LABELS[item.weekday_from]
-    : `${WEEKDAY_LABELS[item.weekday_from]} - ${WEEKDAY_LABELS[item.weekday_to]}`
-  const time = item.start_time && item.end_time
-    ? `, ${item.start_time.slice(0, 5)} - ${item.end_time.slice(0, 5)}${item.is_overnight ? ' hôm sau' : ''}`
-    : ''
-  return `${days}${time}`
+  return [jobScheduleDays(item), jobScheduleTime(item)].filter(Boolean).join(', ')
 }
 
 export function WorkScheduleList({ schedules, note }) {

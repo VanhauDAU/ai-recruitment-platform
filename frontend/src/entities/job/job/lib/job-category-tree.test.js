@@ -2,6 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildCategoryTree,
+  categoryPath,
+  isSpecializationLeaf,
   nodeCheckState,
   reduceToCategoryIds,
   selectedLeafSet,
@@ -60,5 +62,19 @@ describe('job category tree selection', () => {
 
   it('expands the remaining branch when one profession is removed from a selected group', () => {
     expect(toggleCategoryIds(11, [1], tree)).toEqual([10])
+  })
+
+  it('walks a node back to its root and only lets specialization leaves be assigned', () => {
+    const typed = buildCategoryTree([
+      { id: 1, name: 'CNTT', parent: null, category_type: 'occupation_group' },
+      { id: 2, name: 'Phần mềm', parent: 1, category_type: 'domain' },
+      { id: 3, name: 'Backend', parent: 2, category_type: 'specialization' },
+      { id: 4, name: 'Dữ liệu', parent: 1, category_type: 'domain' },
+    ])
+    expect(categoryPath(typed, 3).map(({ id }) => id)).toEqual([1, 2, 3])
+    expect(categoryPath(typed, 99)).toEqual([])
+    expect(isSpecializationLeaf(typed, typed.byId.get(3))).toBe(true)
+    expect(isSpecializationLeaf(typed, typed.byId.get(4))).toBe(false)
+    expect(isSpecializationLeaf(typed, typed.byId.get(2))).toBe(false)
   })
 })

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import JobCategoryTreePicker from './JobCategoryTreePicker'
@@ -30,7 +30,7 @@ describe('JobCategoryTreePicker', () => {
 
     expect(screen.getByLabelText('Ngành nghề đã chọn')).toHaveTextContent('Frontend Developer')
     await user.click(screen.getByRole('button', { name: 'Ngành nghề' }))
-    expect(screen.getByRole('dialog', { name: 'Chọn Danh mục nghề, Nghề hoặc Vị trí chuyên môn' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Chọn Danh mục nghề, Nghề hoặc Vị trí chuyên môn' })).toBeInTheDocument()
     expect(screen.getByRole('checkbox', { name: 'Chọn danh mục nghề Công nghệ thông tin' })).toBePartiallyChecked()
 
     await user.click(screen.getByRole('button', { name: 'Chọn vị trí chuyên môn Backend Developer' }))
@@ -46,11 +46,11 @@ describe('JobCategoryTreePicker', () => {
     render(<JobCategoryTreePicker ariaLabel="Ngành nghề" categories={categories} />)
 
     await user.click(screen.getByRole('button', { name: 'Ngành nghề' }))
-    const searchInput = screen.getByRole('textbox', { name: 'Tìm kiếm ngành nghề' })
+    const searchInput = await screen.findByRole('searchbox', { name: 'Tìm kiếm ngành nghề' })
     await user.type(searchInput, 'backend')
 
-    expect(screen.getByRole('button', { name: 'Chọn vị trí chuyên môn Backend Developer' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Chọn vị trí chuyên môn Frontend Developer' })).not.toBeInTheDocument()
+    expect(screen.getByRole('checkbox', { name: 'Chọn vị trí chuyên môn Backend Developer' })).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Chọn vị trí chuyên môn Frontend Developer' })).not.toBeInTheDocument()
 
     await user.clear(searchInput)
     await user.type(searchInput, 'dieu duong')
@@ -62,10 +62,32 @@ describe('JobCategoryTreePicker', () => {
     render(<JobCategoryTreePicker ariaLabel="Ngành nghề" categories={categories} />)
 
     await user.click(screen.getByRole('button', { name: 'Ngành nghề' }))
-    const groupButton = screen.getByRole('button', { name: 'Mở danh mục nghề Kinh doanh' })
+    const groupButton = await screen.findByRole('button', { name: 'Mở danh mục nghề Kinh doanh' })
     groupButton.focus()
     await user.keyboard('{Enter}')
 
     expect(screen.getByRole('checkbox', { name: 'Chọn nghề Bán hàng' })).toBeInTheDocument()
+  })
+
+  it('assigns one specialization and keeps other nodes locked', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    const typed = [
+      { id: 1, name: 'Công nghệ thông tin', parent: null, category_type: 'occupation_group' },
+      { id: 10, name: 'Phần mềm', parent: 1, category_type: 'domain' },
+      { id: 11, name: 'Dữ liệu', parent: 1, category_type: 'domain' },
+      { id: 100, name: 'Backend Engineer', parent: 10, category_type: 'specialization' },
+    ]
+    render(<JobCategoryTreePicker multiple={false} ariaLabel="Vị trí chuyên môn" categories={typed} value={100} onChange={onChange} />)
+
+    expect(screen.getByRole('button', { name: 'Vị trí chuyên môn' })).toHaveTextContent('Backend Engineer')
+    await user.click(screen.getByRole('button', { name: 'Vị trí chuyên môn' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Chọn vị trí chuyên môn' })
+    expect(within(dialog).getByRole('button', { name: 'Chọn nghề Dữ liệu' })).toBeDisabled()
+    expect(within(dialog).getByRole('button', { name: 'Chọn vị trí chuyên môn Backend Engineer' })).toHaveAttribute('aria-pressed', 'true')
+
+    await user.type(within(dialog).getByRole('searchbox'), 'phan mem')
+    await user.click(within(dialog).getByRole('button', { name: 'Chọn vị trí chuyên môn Backend Engineer' }))
+    expect(onChange).toHaveBeenCalledWith(100)
   })
 })

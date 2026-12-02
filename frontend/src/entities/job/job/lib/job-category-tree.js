@@ -73,3 +73,21 @@ export function toggleCategoryIds(id, appliedIds, tree) {
   return reduceToCategoryIds(next, groups, childrenOf, leavesUnder)
 }
 
+
+/** Các node từ gốc tới `id` (rỗng khi không có trong cây). */
+export function categoryPath(tree, id) {
+  const path = []
+  const visited = new Set()
+  let node = tree.byId.get(Number(id)) ?? tree.byId.get(id)
+  while (node && !visited.has(node.id)) {
+    visited.add(node.id)
+    path.unshift(node)
+    node = tree.byId.get(categoryParentId(node))
+  }
+  return path
+}
+
+/** Chọn một vị trí: chỉ lá loại `specialization` gán được cho tin. */
+export function isSpecializationLeaf(tree, category) {
+  return category?.category_type === 'specialization' && !(tree.childrenOf[category.id] || []).length
+}

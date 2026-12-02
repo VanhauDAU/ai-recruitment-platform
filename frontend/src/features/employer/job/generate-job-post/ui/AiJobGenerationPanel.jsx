@@ -1,12 +1,9 @@
-import {
-  ReloadOutlined,
-  RobotOutlined,
-  StopOutlined,
-} from '@ant-design/icons'
+import { BanIcon, BotIcon, RotateCwIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Form, Tag } from 'antd'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { cx } from '@/shared/lib/cx'
+import { Alert, Badge, Button } from '@/shared/ui/core'
 import { ProcvMascot } from '@/shared/ui/mascot'
 import {
   cancelJobAiGeneration,
@@ -59,14 +56,10 @@ function GenerationProgress({ generation, hasError = false }) {
     : cancelled
       ? m.employer_job_ai_title_cancelled()
       : m.employer_job_ai_title_create()
-  const palette = failed
-    ? 'border-rose-200 bg-rose-50/70'
-    : cancelled
-      ? 'border-amber-200 bg-amber-50/70'
-      : 'border-[var(--brand-primary)]/20 bg-[var(--brand-primary-soft)]'
+  const palette = failed ? 'bg-danger-soft' : cancelled ? 'bg-warning-soft' : 'bg-brand-soft'
 
   return (
-    <div className={`flex min-w-0 flex-col items-center gap-4 rounded-xl border p-5 text-center sm:flex-row sm:text-left ${palette}`}>
+    <div className={cx('flex min-w-0 flex-col items-center gap-4 rounded-xl p-5 text-center sm:flex-row sm:text-left', palette)}>
       <ProcvMascot
         blink
         emotion={failed ? 'error' : 'thinking'}
@@ -78,10 +71,10 @@ function GenerationProgress({ generation, hasError = false }) {
       />
       <div className="min-w-0 flex-1" aria-live="polite" role="status">
         <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-          {active && <RobotOutlined aria-hidden="true" className="text-[var(--brand-primary)]" />}
-          <h1 className="break-words text-xl font-bold text-slate-900">{title}</h1>
+          {active && <BotIcon aria-hidden="true" className="text-brand-strong" />}
+          <h2 className="m-0 break-words text-lg font-semibold">{title}</h2>
         </div>
-        <p className="mt-1 break-words text-sm text-slate-600">
+        <p className="m-0 mt-1 break-words text-sm text-fg-muted">
           {active
             ? m.employer_job_ai_active_hint({ phase: phaseLabel })
             : failed
@@ -172,114 +165,81 @@ export default function AiJobGenerationPanel({
 
   if (generation?.status === 'completed' && generation.suggestion) return null
 
-  return (
-    <section className="min-w-0 space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" aria-label={m.employer_job_ai_panel_aria()}>
-      {!generationPublicId && !createMutation.isPending && (
-        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Tag color="green">{m.employer_job_ai_tag()}</Tag>
-              <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                {mode === 'ai_brief' ? m.employer_job_ai_mode_brief() : m.employer_job_ai_mode_jd()}
-              </span>
-            </div>
-            <h1 className="mt-2 break-words text-xl font-bold text-slate-900">{m.employer_job_ai_title_create()}</h1>
-            <p className="mt-1 max-w-3xl break-words text-sm leading-6 text-slate-600">
-              {m.employer_job_ai_disclaimer()}
-            </p>
-          </div>
-          <Button
-            className="!self-start"
-            loading={cancelMutation.isPending}
-            onClick={() => leaveGeneration(onChooseAnother)}
-          >
-            {m.employer_job_ai_change_mode()}
-          </Button>
-        </div>
-      )}
+  const failure = error
+    ? { title: m.employer_job_ai_update_failed(), description: getApiErrorMessage(error, m.employer_job_ai_retry_or_manual()) }
+    : generation?.status === 'failed' ? { title: m.employer_job_ai_title_failed(), description: generationErrorCopy(generation.error_code) } : null
+  const warnings = generation?.warnings || []
 
+  return (
+    <section className="flex min-w-0 flex-col gap-4 rounded-xl border border-line bg-surface p-4 sm:p-6" aria-label={m.employer_job_ai_panel_aria()}>
       {!generationPublicId && !createMutation.isPending && (
-        <Form layout="vertical" onFinish={generate}>
-          {mode === 'ai_brief'
-            ? <GuidedBriefFields draft={draft} onDraftChange={onDraftChange} />
-            : <PastedJdField draft={draft} onDraftChange={onDraftChange} />}
-          {createMutation.error && (
-            <div className="mb-4 space-y-3">
-              <GenerationProgress generation={{ status: 'failed', phase: 'failed' }} hasError />
-              <Alert
-                type="error"
-                showIcon
-                title={m.employer_job_ai_title_failed()}
-                description={getApiErrorMessage(createMutation.error, m.employer_job_ai_check_and_retry())}
-              />
+        <>
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge tone="brand">{m.employer_job_ai_tag()}</Badge>
+                <span className="text-xs font-medium text-fg-subtle">{mode === 'ai_brief' ? m.employer_job_ai_mode_brief() : m.employer_job_ai_mode_jd()}</span>
+              </div>
+              <h2 className="m-0 mt-2 break-words text-lg font-semibold">{m.employer_job_ai_title_create()}</h2>
+              <p className="m-0 mt-1 max-w-3xl break-words text-sm text-fg-muted">{m.employer_job_ai_disclaimer()}</p>
             </div>
-          )}
-          <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
-            <Button onClick={() => leaveGeneration(onUseManual)}>{m.employer_job_ai_switch_manual()}</Button>
-            <Button type="primary" htmlType="submit" disabled={!canGenerate}>
-              {m.employer_job_ai_generate()}
+            <Button className="self-start" loading={cancelMutation.isPending} onClick={() => leaveGeneration(onChooseAnother)}>
+              {m.employer_job_ai_change_mode()}
             </Button>
           </div>
-        </Form>
+          <form
+            noValidate
+            className="flex flex-col gap-4"
+            onSubmit={(event) => {
+              event.preventDefault()
+              generate()
+            }}
+          >
+            {mode === 'ai_brief'
+              ? <GuidedBriefFields draft={draft} onDraftChange={onDraftChange} />
+              : <PastedJdField draft={draft} onDraftChange={onDraftChange} />}
+            {createMutation.error && (
+              <>
+                <GenerationProgress generation={{ status: 'failed', phase: 'failed' }} hasError />
+                <Alert tone="danger" title={m.employer_job_ai_title_failed()}>
+                  {getApiErrorMessage(createMutation.error, m.employer_job_ai_check_and_retry())}
+                </Alert>
+              </>
+            )}
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button onClick={() => leaveGeneration(onUseManual)}>{m.employer_job_ai_switch_manual()}</Button>
+              <Button type="submit" variant="primary" disabled={!canGenerate}>{m.employer_job_ai_generate()}</Button>
+            </div>
+          </form>
+        </>
       )}
 
       {(generationPublicId || createMutation.isPending) && (
         <>
-          <GenerationProgress
-            generation={generation || { status: 'queued', phase: 'queued' }}
-            hasError={Boolean(error)}
-          />
-          {error && (
-            <Alert
-              type="error"
-              showIcon
-              title={m.employer_job_ai_update_failed()}
-              description={getApiErrorMessage(error, m.employer_job_ai_retry_or_manual())}
-            />
+          <GenerationProgress generation={generation || { status: 'queued', phase: 'queued' }} hasError={Boolean(error)} />
+          {(failure || warnings.length > 0) && (
+            <Alert tone={failure ? 'danger' : 'warning'} title={failure?.title || m.employer_job_ai_review_needed()}>
+              {failure?.description && <p className="m-0">{failure.description}</p>}
+              {warnings.length > 0 && (
+                <>
+                  {failure && <p className="m-0 mt-2 font-semibold text-fg">{m.employer_job_ai_review_needed()}</p>}
+                  <ul className="m-0 list-disc pl-5">{warnings.map((warning) => <li key={warning}>{warningCopy(warning)}</li>)}</ul>
+                </>
+              )}
+            </Alert>
           )}
-          {generation?.status === 'failed' && (
-            <Alert
-              type="error"
-              showIcon
-              title={m.employer_job_ai_title_failed()}
-              description={generationErrorCopy(generation.error_code)}
-            />
-          )}
-          {generation?.warnings?.length > 0 && (
-            <Alert
-              type="warning"
-              showIcon
-              title={m.employer_job_ai_review_needed()}
-              description={<ul className="list-disc pl-5">{generation.warnings.map((warning) => <li key={warning}>{warningCopy(warning)}</li>)}</ul>}
-            />
-          )}
-          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
-            {isGenerationActive(generation) && (
-              <Button
-                danger
-                icon={<StopOutlined aria-hidden="true" />}
-                loading={cancelMutation.isPending}
-                onClick={() => cancelMutation.mutate()}
-              >
-                {m.employer_job_ai_cancel_generation()}
-              </Button>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
+            {generation?.status !== 'completed' && (
+              <Button loading={cancelMutation.isPending} onClick={() => leaveGeneration(onUseManual)}>{m.employer_job_ai_switch_manual()}</Button>
             )}
             {terminalFailure && (
-              <Button
-                icon={<ReloadOutlined aria-hidden="true" />}
-                loading={createMutation.isPending}
-                disabled={!canGenerate}
-                onClick={generate}
-              >
+              <Button icon={<RotateCwIcon aria-hidden />} loading={createMutation.isPending} disabled={!canGenerate} onClick={generate}>
                 {m.employer_job_ai_retry()}
               </Button>
             )}
-            {generation?.status !== 'completed' && (
-              <Button
-                loading={cancelMutation.isPending}
-                onClick={() => leaveGeneration(onUseManual)}
-              >
-                {m.employer_job_ai_switch_manual()}
+            {isGenerationActive(generation) && (
+              <Button danger icon={<BanIcon aria-hidden />} loading={cancelMutation.isPending} onClick={() => cancelMutation.mutate()}>
+                {m.employer_job_ai_cancel_generation()}
               </Button>
             )}
           </div>

@@ -1,169 +1,138 @@
-import { DeleteOutlined, DownOutlined, MinusCircleFilled, PlusOutlined } from '@ant-design/icons'
-import { Button, Form, Input } from 'antd'
+import { ChevronDownIcon, ChevronUpIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
+import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
+import { m } from '@/shared/config/i18n'
+import { cx } from '@/shared/lib/cx'
+import { Button, CountBadge, Field, FormField, IconButton, Input } from '@/shared/ui/core'
 import RichTextEditor from '@/shared/ui/rich-text/RichTextEditor'
 import JobLocationFields from './JobLocationFields'
 import JobScheduleFields from './JobScheduleFields'
-import { m } from '@/shared/config/i18n'
 
-const contentRule = (message) => ({
-  validator(_, value) {
-    const text = String(value || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
-    return text ? Promise.resolve() : Promise.reject(new Error(message))
-  },
-})
+const MAX_REASONS = 3
+const hasContent = (message) => (value) => (
+  Boolean(String(value || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()) || message
+)
+const RICH_FIELDS = [
+  { name: 'description', label: m.employer_job_preview_description, required: m.employer_job_form_description_required, placeholder: m.employer_job_form_description_placeholder },
+  { name: 'requirements', label: m.employer_job_preview_requirements, required: m.employer_job_form_requirements_required, placeholder: m.employer_job_form_requirements_placeholder },
+  { name: 'benefits', label: m.employer_job_preview_benefits, required: m.employer_job_form_benefits_required, placeholder: m.employer_job_form_benefits_placeholder },
+]
 
-// Chỉ để đăng ký benefit_ids vào form store; các nút chọn bên dưới ghi giá trị qua form.setFieldValue.
-function BenefitIdsField() {
-  return null
+function ApplicationReasons() {
+  const { fields, append, remove } = useFieldArray({ name: 'application_reasons' })
+  return (
+    <Field group label={m.employer_job_form_reasons_title()} description={m.employer_job_form_reasons_hint()} optional>
+      <div className="flex flex-col gap-2">
+        {fields.map((field, index) => (
+          <div key={field.id} className="flex items-start gap-2">
+            <FormField
+              name={`application_reasons.${index}.value`}
+              className="min-w-0 flex-1"
+              rules={{
+                validate: (value) => Boolean(String(value || '').trim()) || m.employer_job_form_reason_required(),
+                maxLength: { value: 160, message: m.employer_job_form_reason_too_long() },
+              }}
+            >
+              <Input maxLength={160} aria-label={m.employer_job_form_reason_n({ index: index + 1 })} placeholder={m.employer_job_form_reason_n({ index: index + 1 })} />
+            </FormField>
+            <IconButton danger label={m.employer_job_form_remove_reason({ index: index + 1 })} onClick={() => remove(index)}>
+              <Trash2Icon aria-hidden />
+            </IconButton>
+          </div>
+        ))}
+        <Button className="self-start" icon={<PlusIcon aria-hidden />} disabled={fields.length >= MAX_REASONS} onClick={() => append({ value: '' })}>
+          {m.employer_job_form_add_reason({ count: fields.length })}
+        </Button>
+      </div>
+    </Field>
+  )
 }
 
-export default function JobDescriptionFields({ form, provinces, benefits }) {
-  const selectedBenefitIds = Form.useWatch('benefit_ids', form) || []
-  const [showAdditionalBenefits, setShowAdditionalBenefits] = useState(selectedBenefitIds.length > 0)
-  const benefitGroups = [
+function BenefitPicker({ benefits }) {
+  const { setValue } = useFormContext()
+  const selected = useWatch({ name: 'benefit_ids' }) || []
+  const [open, setOpen] = useState(selected.length > 0)
+  const groups = [
     { key: 'allowance', label: m.employer_job_form_benefit_allowance() },
     { key: 'equipment', label: m.employer_job_form_benefit_equipment() },
     { key: 'welfare', label: m.employer_job_form_benefit_welfare() },
-  ].map((group) => ({
-    ...group,
-    options: benefits
-      .filter((item) => item.category === group.key)
-      .map((item) => ({ value: item.id, label: item.name })),
-  })).filter((group) => group.options.length)
+  ]
+    .map((group) => ({ ...group, options: benefits.filter((item) => item.category === group.key) }))
+    .filter((group) => group.options.length)
+  const toggle = (id) => setValue(
+    'benefit_ids',
+    selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id],
+    { shouldDirty: true },
+  )
 
-  function toggleBenefit(benefitId) {
-    const nextIds = selectedBenefitIds.includes(benefitId)
-      ? selectedBenefitIds.filter((id) => id !== benefitId)
-      : [...selectedBenefitIds, benefitId]
-    form.setFieldValue('benefit_ids', nextIds)
-  }
   return (
-    <>
-      <Form.Item
-        name="description"
-        label={m.employer_job_preview_description()}
-        validateTrigger="onChange"
-        rules={[contentRule(m.employer_job_form_description_required())]}
-      >
-        <RichTextEditor contentClassName="post-job-rich-editor__content" minHeight={230} placeholder={m.employer_job_form_description_placeholder()} />
-      </Form.Item>
-      <Form.Item
-        name="requirements"
-        label={m.employer_job_preview_requirements()}
-        validateTrigger="onChange"
-        rules={[contentRule(m.employer_job_form_requirements_required())]}
-      >
-        <RichTextEditor contentClassName="post-job-rich-editor__content" minHeight={230} placeholder={m.employer_job_form_requirements_placeholder()} />
-      </Form.Item>
-      <Form.Item
-        name="benefits"
-        label={m.employer_job_preview_benefits()}
-        validateTrigger="onChange"
-        rules={[contentRule(m.employer_job_form_benefits_required())]}
-      >
-        <RichTextEditor contentClassName="post-job-rich-editor__content" minHeight={230} placeholder={m.employer_job_form_benefits_placeholder()} />
-      </Form.Item>
-      <div className="mb-6 rounded-xl border border-[var(--brand-primary)]/20 bg-[var(--brand-primary-soft)] p-4 sm:p-5">
-        <div>
-          <h3 className="font-semibold text-slate-800">{m.employer_job_form_reasons_title()}</h3>
-          <p className="mt-1 text-sm leading-6 text-slate-600">
-            {m.employer_job_form_reasons_hint()}
+    <div className="flex flex-col gap-3 rounded-lg border border-line p-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <p className="m-0 text-sm font-semibold">{m.employer_job_form_extra_benefits()}</p>
+          <p className="m-0 mt-0.5 text-sm text-fg-muted">
+            {m.employer_job_form_extra_benefits_hint()} <strong className="text-fg">{m.employer_job_form_extra_benefits_highlight()}</strong>
           </p>
         </div>
-        <Form.List name="application_reasons">
-          {(fields, { add, remove }) => (
-            <div className="mt-3 space-y-2">
-              {fields.map((field, index) => (
-                <div key={field.key} className="flex items-start gap-2">
-                  <Form.Item
-                    {...field}
-                    className="!mb-0 min-w-0 flex-1"
-                    rules={[
-                      { required: true, whitespace: true, message: m.employer_job_form_reason_required() },
-                      { max: 160, message: m.employer_job_form_reason_too_long() },
-                    ]}
-                  >
-                    <Input maxLength={160} showCount placeholder={m.employer_job_form_reason_n({ index: index + 1 })} />
-                  </Form.Item>
-                  <Button
-                    aria-label={m.employer_job_form_remove_reason({ index: index + 1 })}
-                    type="text"
-                    danger
-                    icon={<DeleteOutlined />}
-                    onClick={() => remove(field.name)}
-                  />
-                </div>
-              ))}
-              <Button
-                aria-label={m.employer_job_form_add_reason({ count: fields.length })}
-                type="dashed"
-                className="!w-full sm:!w-auto"
-                icon={<PlusOutlined />}
-                disabled={fields.length >= 3}
-                onClick={() => add('')}
-              >
-                {m.employer_job_form_add_reason({ count: fields.length })}
-              </Button>
-            </div>
-          )}
-        </Form.List>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={open}
+          iconRight={open ? <ChevronUpIcon aria-hidden /> : <ChevronDownIcon aria-hidden />}
+          onClick={() => setOpen((current) => !current)}
+        >
+          {open ? m.employer_job_form_collapse() : m.employer_job_form_add_info()}
+          <CountBadge count={selected.length} />
+        </Button>
       </div>
-      <div className="mb-6 rounded-xl border border-[var(--brand-primary)]/20 bg-white p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <div className="font-semibold text-slate-800">{m.employer_job_form_extra_benefits()}</div>
-            <p className="mt-1 text-sm text-slate-700">{m.employer_job_form_extra_benefits_hint()} <strong>{m.employer_job_form_extra_benefits_highlight()}</strong></p>
+      {open && groups.map((group) => (
+        <div key={group.key} role="group" aria-label={group.label} className="grid gap-2 border-t border-line pt-3 sm:grid-cols-[160px_minmax(0,1fr)]">
+          <p className="m-0 text-sm font-medium text-fg-muted">{group.label}</p>
+          <div className="flex flex-wrap gap-2">
+            {group.options.map((option) => {
+              const active = selected.includes(option.id)
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggle(option.id)}
+                  className={cx(
+                    'rounded-full border px-3 py-1 text-sm transition-colors',
+                    active ? 'border-brand-strong bg-brand-soft text-brand-strong' : 'border-line bg-subtle text-fg-muted hover:border-brand-strong',
+                  )}
+                >
+                  {option.name}
+                </button>
+              )
+            })}
           </div>
-          <Button
-            type="link"
-            className="!h-auto !self-start !p-0"
-            icon={showAdditionalBenefits ? <MinusCircleFilled /> : <DownOutlined />}
-            onClick={() => setShowAdditionalBenefits((current) => !current)}
-          >
-            <span>{showAdditionalBenefits ? m.employer_job_form_collapse() : m.employer_job_form_add_info()}</span>
-            <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--brand-primary-soft)] px-1.5 py-0.5 text-xs font-semibold text-[var(--brand-primary)]">
-              {selectedBenefitIds.length}
-            </span>
-          </Button>
         </div>
-        {/* Field phải nằm ngoài khối thu gọn: nếu unmount theo panel thì benefit_ids rời khỏi store và số đã chọn về 0. */}
-        <Form.Item name="benefit_ids" noStyle><BenefitIdsField /></Form.Item>
-        {showAdditionalBenefits && (
-          <div className="mt-3">
-            {benefitGroups.map((group) => (
-              <section
-                key={group.key}
-                className="grid gap-3 border-t border-slate-100 py-4 first:border-t-0 sm:grid-cols-[180px_minmax(0,1fr)] sm:py-5"
-              >
-                <h4 className="font-semibold text-slate-700">{group.label}</h4>
-                <div className="flex flex-wrap gap-2">
-                  {group.options.map((option) => {
-                    const selected = selectedBenefitIds.includes(option.value)
-                    return (
-                      <button
-                        key={option.value}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => toggleBenefit(option.value)}
-                        className={`cursor-pointer rounded-full border px-3 py-1 text-sm transition-colors ${selected
-                          ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]'
-                          : 'border-transparent bg-slate-100 text-slate-600 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary)]'
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    )
-                  })}
-                </div>
-              </section>
-            ))}
-          </div>
-        )}
-      </div>
-      <div className="mb-2 text-sm font-semibold text-slate-700">{m.employer_job_form_work_area()} <span className="text-red-500">*</span></div>
-      <JobLocationFields form={form} provinces={provinces} />
+      ))}
+    </div>
+  )
+}
+
+export default function JobDescriptionFields({ provinces, benefits }) {
+  return (
+    <div className="flex flex-col gap-5">
+      {RICH_FIELDS.map((item) => (
+        <FormField key={item.name} name={item.name} label={item.label()} required rules={{ validate: hasContent(item.required()) }}>
+          {(field) => (
+            <RichTextEditor
+              value={field.value || ''}
+              onChange={field.onChange}
+              error={Boolean(field.fieldState.error)}
+              minHeight={230}
+              placeholder={item.placeholder()}
+            />
+          )}
+        </FormField>
+      ))}
+      <ApplicationReasons />
+      <BenefitPicker benefits={benefits} />
+      <JobLocationFields provinces={provinces} />
       <JobScheduleFields />
-    </>
+    </div>
   )
 }

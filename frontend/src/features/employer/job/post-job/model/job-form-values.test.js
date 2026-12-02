@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { buildJobPayload, capitalizeTitleWords, createAiJobFormPatch, createJobFormValues, DEFAULT_AUTO_REJECTION_EMAIL, getJobFormProgress, normalizeRichTextHtml } from './job-form-values'
+import { getJobFormProgress } from './job-form-progress'
+import { buildJobPayload, capitalizeTitleWords, createAiJobFormPatch, createJobFormValues, DEFAULT_AUTO_REJECTION_EMAIL, normalizeRichTextHtml } from './job-form-values'
 
 describe('manual job form values', () => {
   it('suggests a 30-day deadline for a new job without replacing an existing deadline', () => {
@@ -13,9 +14,9 @@ describe('manual job form values', () => {
       { defaultDeadlineDays: 30 },
     )
 
-    expect(created.deadline.diff(today, 'day')).toBe(30)
+    expect(Math.round((new Date(`${created.deadline}T00:00:00`) - today) / 86_400_000)).toBe(30)
     expect(created).not.toHaveProperty('requested_visibility_days')
-    expect(edited.deadline.format('YYYY-MM-DD')).toBe('2026-12-31')
+    expect(edited.deadline).toBe('2026-12-31')
   })
 
   it('capitalizes the first letter of each title word without lowercasing the remaining characters', () => {
@@ -69,7 +70,7 @@ describe('manual job form values', () => {
       application_contact: { emails: [{ email: 'HR@Example.com' }] },
     })
 
-    expect(values.deadline.format('YYYY-MM-DD')).toBe('2026-08-20')
+    expect(values.deadline).toBe('2026-08-20')
     expect(values.category_assignments.map((item) => item.category)).toEqual([12])
     expect(values.domain_category_ids).toEqual([18, 19])
     expect(values.work_areas).toEqual([{
@@ -83,7 +84,7 @@ describe('manual job form values', () => {
     expect(values.required_skill_ids).toEqual([3])
     expect(values.preferred_skill_ids).toEqual([4])
     expect(values.benefit_ids).toEqual([8])
-    expect(values.work_schedules[0].start_time.format('HH:mm:ss')).toBe('08:00:00')
+    expect(values.work_schedules[0]).toMatchObject({ start_time: '08:00', end_time: '17:30' })
     expect(values.language_requirements).toEqual([{ id: 9, language: 2, proficiency_level: 'working' }])
     expect(values.salary_type).toBe('fixed')
     expect(values.salary_min).toBe(15_000_000)
@@ -162,13 +163,13 @@ describe('manual job form values', () => {
       work_schedules: [{
         weekday_from: 1,
         weekday_to: 5,
-        start_time: { format: () => '08:00:00' },
-        end_time: { format: () => '17:00:00' },
+        start_time: '08:00',
+        end_time: '17:00',
       }, {
         weekday_from: 6,
         weekday_to: 6,
-        start_time: { format: () => '09:00:00' },
-        end_time: null,
+        start_time: '09:00',
+        end_time: '',
       }],
       required_skill_ids: [3],
       preferred_skill_ids: [3, 4],
@@ -353,5 +354,12 @@ describe('manual job form values', () => {
       { location: 2, address_detail: '1 Tràng Tiền', latitude: 21.02, longitude: 105.85, sort_order: 0 },
       { location: 3, address_detail: '', sort_order: 1 },
     ])
+  })
+
+  it('keeps reasons as field-array rows in the form and plain strings in the payload', () => {
+    expect(createJobFormValues({ application_reasons: ['Lương tốt', 'Đội trẻ'] }).application_reasons)
+      .toEqual([{ value: 'Lương tốt' }, { value: 'Đội trẻ' }])
+    expect(buildJobPayload({ application_reasons: [{ value: ' Lương tốt ' }, { value: '' }] }).application_reasons)
+      .toEqual(['Lương tốt'])
   })
 })
