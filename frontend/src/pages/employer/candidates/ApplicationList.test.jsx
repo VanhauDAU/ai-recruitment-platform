@@ -262,7 +262,7 @@ describe('EmployerApplicationList', () => {
     renderPage('/tuyendung/app/ho-so-ung-tuyen')
 
     await user.type(await screen.findByRole('combobox', { name: 'Lọc theo tin tuyển dụng' }), 'Backend')
-    await user.click(await screen.findByRole('option', { name: 'Kỹ sư Backend' }))
+    await user.click(await screen.findByRole('option', { name: /^Kỹ sư Backend/ }))
     await user.click(await screen.findByRole('button', { name: /Ngày ứng tuyển/ }))
     await user.click(screen.getByRole('button', { name: /Đã kết thúc/ }))
 
