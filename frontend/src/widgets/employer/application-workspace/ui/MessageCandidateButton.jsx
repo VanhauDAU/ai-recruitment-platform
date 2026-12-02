@@ -15,7 +15,6 @@ export default function MessageCandidateButton({ application }) {
   if (!enabled || !application || ['withdrawn', 'rejected'].includes(application.status) || application.candidate_blocked) return null
   return (
     <Button
-      size="small"
       type="primary"
       icon={<MessageOutlined />}
       loading={start.isPending}

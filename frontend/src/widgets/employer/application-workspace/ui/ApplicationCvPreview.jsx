@@ -10,7 +10,6 @@ import { m } from '@/shared/config/i18n'
 import { documentFromVersion } from '../model/application-workspace'
 import useCvZoom, { CV_PAGE_WIDTH } from '../model/use-cv-zoom'
 import ApplicationExtractedProfile from './ApplicationExtractedProfile'
-import MessageCandidateButton from './MessageCandidateButton'
 
 const SOURCE_LABELS = {
   builder: m.employer_workspace_app_cv_source_builder(),
@@ -22,14 +21,14 @@ function ZoomControls({ zoom }) {
   return (
     <div className="aw-zoom" role="group" aria-label={m.employer_workspace_app_zoom()} title={m.employer_workspace_app_zoom_hint()}>
       <Tooltip title={m.employer_workspace_app_zoom_out()}>
-        <Button size="small" type="text" icon={<ZoomOutOutlined />} aria-label={m.employer_workspace_app_zoom_out()} disabled={!zoom.canZoomOut} onClick={zoom.zoomOut} />
+        <Button type="text" icon={<ZoomOutOutlined />} aria-label={m.employer_workspace_app_zoom_out()} disabled={!zoom.canZoomOut} onClick={zoom.zoomOut} />
       </Tooltip>
       <output className="aw-zoom__value" aria-live="polite">{Math.round(zoom.zoom * 100)}%</output>
       <Tooltip title={m.employer_workspace_app_zoom_in()}>
-        <Button size="small" type="text" icon={<ZoomInOutlined />} aria-label={m.employer_workspace_app_zoom_in()} disabled={!zoom.canZoomIn} onClick={zoom.zoomIn} />
+        <Button type="text" icon={<ZoomInOutlined />} aria-label={m.employer_workspace_app_zoom_in()} disabled={!zoom.canZoomIn} onClick={zoom.zoomIn} />
       </Tooltip>
       <Tooltip title={m.employer_workspace_app_zoom_fit()}>
-        <Button size="small" type="text" icon={<ColumnWidthOutlined />} aria-label={m.employer_workspace_app_zoom_fit()} disabled={zoom.isFit} onClick={zoom.reset} />
+        <Button type="text" icon={<ColumnWidthOutlined />} aria-label={m.employer_workspace_app_zoom_fit()} disabled={zoom.isFit} onClick={zoom.reset} />
       </Tooltip>
     </div>
   )
@@ -71,7 +70,7 @@ export default function ApplicationCvPreview({
     <section
       aria-label={m.employer_workspace_app_cv_preview()}
       data-testid="application-cv-preview"
-      className={`flex min-h-0 min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:col-span-2 md:col-start-2 md:row-start-1 xl:col-span-6 xl:col-start-4 xl:h-full ${className}`}
+      className={`aw-cv ${className}`}
     >
       <header className="aw-panel-head">
         <div className="min-w-0">
@@ -97,7 +96,6 @@ export default function ApplicationCvPreview({
       </header>
       {selectedPublicId && (
         <div className="aw-actionbar" role="toolbar" aria-label={m.employer_workspace_app_cv_actions()}>
-          <MessageCandidateButton application={selectedApplication} />
           <DownloadApplicationCvButton publicId={selectedPublicId} candidateName={candidateName} sourceFile={sourceFile} />
           <ShareApplicationReviewButton
             publicId={selectedPublicId}

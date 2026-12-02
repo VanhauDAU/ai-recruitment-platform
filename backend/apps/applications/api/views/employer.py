@@ -16,7 +16,9 @@ from apps.matching.selectors import application_cv_profile, application_match_de
 
 from ...models import Application
 from ...selectors import (
+    application_interviews_queryset,
     employer_application_queryset,
+    employer_application_status_counts,
     employer_applications_queryset,
     previous_submissions_queryset,
     recruiter_application_history_queryset,
@@ -24,6 +26,7 @@ from ...selectors import (
 from ...services import (
     InvalidApplicationStatusTransition,
     change_application_status,
+    change_application_statuses,
     delete_recruiter_applications,
     undo_latest_status_change,
     undoable_status_history,
@@ -33,8 +36,12 @@ from ..serializers.employer import (
     ApplicationAssessmentSerializer,
     ApplicationBulkDeleteResultSerializer,
     ApplicationBulkDeleteSerializer,
+    ApplicationBulkStatusResultSerializer,
+    ApplicationBulkStatusSerializer,
     ApplicationDecisionResultSerializer,
+    ApplicationInterviewSerializer,
     ApplicationSerializer,
+    ApplicationStatusCountsSerializer,
     ApplicationStatusDecisionSerializer,
     PreviousSubmissionSerializer,
 )
@@ -57,12 +64,64 @@ class EmployerApplicationListView(generics.ListAPIView):
         return employer_applications_queryset(
             self.request.user,
             self.request.query_params.get('job'),
-            status=self.request.query_params.get('status'),
-            campaign=self.request.query_params.get('campaign'),
-            q=self.request.query_params.get('q'),
-            scope=self.request.query_params.get('scope'),
             ordering=self.request.query_params.get('ordering'),
+            **_list_filters(self.request.query_params),
         )
+
+
+def _list_filters(params):
+    """Bộ lọc dùng chung của danh sách, bản đếm, xuất CSV và xóa hàng loạt."""
+    return {key: params.get(key) for key in ('status', 'campaign', 'q', 'scope', 'candidate')}
+
+
+@extend_schema(
+    tags=['applications'],
+    summary='Số hồ sơ theo trạng thái với cùng bộ lọc của danh sách',
+    description='Bỏ qua `status`; `by_status.closed` gộp nhận việc, không phù hợp và đã rút.',
+    responses={200: ApplicationStatusCountsSerializer},
+)
+class EmployerApplicationSummaryView(APIView):
+    permission_classes = [IsEmployer]
+
+    def get(self, request):
+        ensure_recruiter_candidate_data_access(request.user)
+        return Response(
+            employer_application_status_counts(
+                request.user, request.query_params.get('job'), **_list_filters(request.query_params)
+            )
+        )
+
+
+# One request changes at most this many; each keeps its own undo window.
+BULK_STATUS_LIMIT = 100
+
+
+@extend_schema(
+    tags=['applications'],
+    summary='NTD chuyển trạng thái nhiều hồ sơ một lần',
+    description=(
+        f'Tối đa {BULK_STATUS_LIMIT} hồ sơ. Hồ sơ không thể chuyển sang trạng thái này '
+        '(sai bước, tài khoản bị hạn chế) tính vào `skipped`.'
+    ),
+    request=ApplicationBulkStatusSerializer,
+    responses={200: ApplicationBulkStatusResultSerializer},
+)
+class EmployerApplicationBulkStatusView(APIView):
+    permission_classes = [IsEmployer]
+
+    def post(self, request):
+        ensure_recruiter_candidate_data_access(request.user)
+        serializer = ApplicationBulkStatusSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        public_ids = serializer.validated_data['public_ids'][:BULK_STATUS_LIMIT]
+        applications = employer_application_queryset(request.user).filter(
+            public_id__in=public_ids, is_current=True
+        )
+        changed, skipped = change_application_statuses(
+            applications, changed_by=request.user, status=serializer.validated_data['status']
+        )
+        skipped += len(set(public_ids)) - changed - skipped
+        return Response({'changed': changed, 'skipped': skipped})
 
 
 @extend_schema(
@@ -78,12 +137,11 @@ class EmployerApplicationExportView(APIView):
         queryset = employer_applications_queryset(
             request.user,
             request.query_params.get('job'),
-            status=request.query_params.get('status'),
-            campaign=request.query_params.get('campaign'),
-            q=request.query_params.get('q'),
-            scope=request.query_params.get('scope'),
             ordering=request.query_params.get('ordering'),
+            **_list_filters(request.query_params),
         )
+        if public_ids := [value for value in request.query_params.getlist('ids') if value]:
+            queryset = queryset.filter(public_id__in=public_ids)
         response = HttpResponse(content_type='text/csv; charset=utf-8')
         response['Content-Disposition'] = 'attachment; filename="campaign-applications.csv"'
         response.write('\ufeff')
@@ -138,12 +196,7 @@ class EmployerApplicationBulkDeleteView(APIView):
         if serializer.validated_data['all_closed']:
             params = request.query_params
             queryset = employer_applications_queryset(
-                request.user,
-                params.get('job'),
-                status=params.get('status'),
-                campaign=params.get('campaign'),
-                q=params.get('q'),
-                scope=params.get('scope'),
+                request.user, params.get('job'), **_list_filters(params)
             ).filter(status__in=Application.TERMINAL_STATUSES)
             public_ids = list(queryset.values_list('public_id', flat=True)[:BULK_DELETE_LIMIT])
         deleted, skipped = delete_recruiter_applications(request.user, public_ids)
@@ -291,3 +344,15 @@ class EmployerApplicationHistoryView(generics.ListAPIView):
             undoable = undoable_status_history(application, user=self.request.user)
             context['undoable_history_id'] = undoable.pk if undoable else None
         return context
+
+
+@extend_schema(tags=['applications'], summary='Lịch phỏng vấn của hồ sơ (mới nhất trước)')
+class EmployerApplicationInterviewsView(generics.ListAPIView):
+    permission_classes = [IsEmployer]
+    serializer_class = ApplicationInterviewSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        return application_interviews_queryset(
+            _recruiter_application(self.request, self.kwargs['public_id'])
+        )

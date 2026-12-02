@@ -1,21 +1,27 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import {
-  groupApplicationsByCandidate,
+  findCachedApplication,
   initialsOf,
   pendingNoticeOf,
+  statusSteps,
 } from './application-workspace'
 
 describe('application workspace model', () => {
-  it('groups candidate emails case-insensitively and keeps the server ranking', () => {
-    const groups = groupApplicationsByCandidate([
-      { public_id: 'app_best', candidate_email: 'hau@example.com', applied_at: '2026-07-01' },
-      { public_id: 'app_other', candidate_email: 'an@example.com', applied_at: '2026-09-01' },
-      { public_id: 'app_second', candidate_email: 'HAU@example.com', applied_at: '2026-08-01' },
-    ])
+  it('marks passed, current and remaining steps from the status timestamps', () => {
+    const steps = statusSteps({ status: 'shortlisted', applied_at: 'a', viewed_at: 'b', shortlisted_at: 'c' })
+    expect(steps.map((step) => step.state)).toEqual(['done', 'done', 'current', 'todo', 'todo'])
+    // Hồ sơ không phù hợp dừng ở bước xa nhất đã qua; lần nộp cũ chỉ có furthest_stage.
+    expect(statusSteps({ status: 'rejected', applied_at: 'a', viewed_at: 'b' }).map((step) => step.state))
+      .toEqual(['done', 'done', 'todo', 'todo', 'todo'])
+    expect(statusSteps({ status: 'rejected', applied_at: 'a', furthest_stage: 'interviewed' }).map((step) => step.state))
+      .toEqual(['done', 'done', 'done', 'done', 'todo'])
+  })
 
-    expect(groups.map((group) => group.candidateEmail)).toEqual(['hau@example.com', 'an@example.com'])
-    expect(groups[0].applications.map((item) => item.public_id)).toEqual(['app_best', 'app_second'])
+  it('finds a row in cached list pages and Kanban columns', () => {
+    const row = { public_id: 'app_2' }
+    const queryClient = { getQueriesData: () => [[['list'], { results: [{ public_id: 'app_1' }] }], [['kanban'], { pages: [{ results: [row] }] }]] }
+    expect(findCachedApplication(queryClient, 'app_2')).toBe(row)
+    expect(findCachedApplication(queryClient, 'app_3')).toBeNull()
   })
 
   it('exposes only the decision the recruiter can still undo', () => {

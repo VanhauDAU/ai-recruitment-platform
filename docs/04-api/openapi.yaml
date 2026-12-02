@@ -11228,6 +11228,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedApplicationStatusHistoryList'
           description: ''
+  /api/employer/applications/{public_id}/interviews/:
+    get:
+      operationId: employer_applications_interviews_list
+      summary: Lịch phỏng vấn của hồ sơ (mới nhất trước)
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApplicationInterview'
+          description: ''
   /api/employer/applications/{public_id}/review-links/:
     get:
       operationId: employer_applications_review_links_list
@@ -11411,6 +11434,35 @@ paths:
                 items:
                   $ref: '#/components/schemas/PreviousSubmission'
           description: ''
+  /api/employer/applications/bulk-status/:
+    post:
+      operationId: employer_applications_bulk_status_create
+      description: Tối đa 100 hồ sơ. Hồ sơ không thể chuyển sang trạng thái này (sai
+        bước, tài khoản bị hạn chế) tính vào `skipped`.
+      summary: NTD chuyển trạng thái nhiều hồ sơ một lần
+      tags:
+      - applications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationBulkStatusRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApplicationBulkStatusRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApplicationBulkStatusRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationBulkStatusResult'
+          description: ''
   /api/employer/applications/delete/:
     post:
       operationId: employer_applications_delete_create
@@ -11455,6 +11507,23 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/employer/applications/summary/:
+    get:
+      operationId: employer_applications_summary_retrieve
+      description: Bỏ qua `status`; `by_status.closed` gộp nhận việc, không phù hợp
+        và đã rút.
+      summary: Số hồ sơ theo trạng thái với cùng bộ lọc của danh sách
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationStatusCounts'
           description: ''
   /api/employer/campaigns/:
     get:
@@ -24289,6 +24358,9 @@ components:
         job_title:
           type: string
           readOnly: true
+        candidate_public_id:
+          type: string
+          readOnly: true
         candidate_name:
           type: string
           readOnly: true
@@ -24373,6 +24445,10 @@ components:
           type: integer
           readOnly: true
           default: 1
+        candidate_open_jobs:
+          type: integer
+          readOnly: true
+          default: 1
         last_reminded_at:
           type: string
           format: date-time
@@ -24433,6 +24509,8 @@ components:
       - candidate_email
       - candidate_name
       - candidate_note
+      - candidate_open_jobs
+      - candidate_public_id
       - cover_letter
       - cv
       - cv_title
@@ -24491,6 +24569,31 @@ components:
       required:
       - deleted
       - skipped
+    ApplicationBulkStatusRequest:
+      type: object
+      properties:
+        public_ids:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 100
+        status:
+          $ref: '#/components/schemas/ApplicationStatusDecisionStatusEnum'
+      required:
+      - public_ids
+      - status
+    ApplicationBulkStatusResult:
+      type: object
+      properties:
+        changed:
+          type: integer
+        skipped:
+          type: integer
+      required:
+      - changed
+      - skipped
     ApplicationDecisionResult:
       type: object
       properties:
@@ -24503,6 +24606,51 @@ components:
       required:
       - application
       - candidate_notice_at
+    ApplicationInterview:
+      type: object
+      description: One interview appointment of an application, read-only.
+      properties:
+        public_id:
+          type: string
+        conversation:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+        mode:
+          type: string
+        location:
+          type: string
+        meeting_url:
+          type: string
+        note:
+          type: string
+        status:
+          type: string
+        candidate_note:
+          type: string
+        responded_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - candidate_note
+      - conversation
+      - created_at
+      - duration_minutes
+      - location
+      - meeting_url
+      - mode
+      - note
+      - public_id
+      - responded_at
+      - starts_at
+      - status
     ApplicationReview:
       type: object
       properties:
@@ -24566,6 +24714,21 @@ components:
         * `applied` - Applied
         * `recommended` - Recommended
         * `invited` - Invited
+    ApplicationStatusCounts:
+      type: object
+      properties:
+        total:
+          type: integer
+        unanswered:
+          type: integer
+        by_status:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+      - by_status
+      - total
+      - unanswered
     ApplicationStatusDecisionRequest:
       type: object
       properties:

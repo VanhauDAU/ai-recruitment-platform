@@ -1,66 +1,77 @@
-import { m } from '@/shared/config/i18n'
+import {
+  CheckCircleOutlined,
+  EyeOutlined,
+  FlagOutlined,
+  LikeOutlined,
+  MailOutlined,
+  ProfileOutlined,
+  TeamOutlined,
+} from '@ant-design/icons'
+import { lazy, Suspense } from 'react'
+import { getIntlLocale, m } from '@/shared/config/i18n'
+import WorkspaceStatusTiles from '@/shared/ui/workspace-list/WorkspaceStatusTiles'
+import { STATUS_TILES } from '../model/application-workspace'
 import useApplicationWorkspace from '../model/use-application-workspace'
-import ApplicationCandidateList from './ApplicationCandidateList'
-import ApplicationCvPreview from './ApplicationCvPreview'
-import ApplicationInspectorPanel from './ApplicationInspectorPanel'
+import ApplicationDetailDrawer from './ApplicationDetailDrawer'
+import ApplicationTable from './ApplicationTable'
+import ApplicationToolbar from './ApplicationToolbar'
+import '@/shared/ui/workspace-list/workspace-list.css'
+import '@/shared/ui/workspace-list/workspace-table.css'
 import './application-workspace.css'
 
-const MOBILE_TABS = [['cv', m.employer_workspace_app_cv_preview()], ['info', m.employer_workspace_app_inspector_title()]]
 
+// Kanban (kèm dnd-kit) chỉ tải khi chọn kiểu xem Kanban.
+const ApplicationKanban = lazy(() => import('./ApplicationKanban'))
+
+const TILE_ICONS = {
+  all: <ProfileOutlined />,
+  submitted: <MailOutlined />,
+  viewed: <EyeOutlined />,
+  shortlisted: <LikeOutlined />,
+  interviewed: <TeamOutlined />,
+  closed: <FlagOutlined />,
+}
+
+/** Hồ sơ ứng tuyển của NTD: ô trạng thái, bảng (hoặc Kanban theo tin) và drawer chi tiết. */
 export default function EmployerApplicationWorkspace() {
   const workspace = useApplicationWorkspace()
-  const { selectedApplication, selectedPublicId, snapshotQuery, historyQuery, mobilePanel } = workspace
-  const candidateName = snapshotQuery.data?.contact_name
-    || selectedApplication?.candidate_name
-    || selectedApplication?.candidate_email
-    || m.employer_workspace_app_candidate_fallback()
+  const { summary, filters, view } = workspace
+  const counts = summary && { all: summary.total, ...summary.by_status }
+  const toolbar = <ApplicationToolbar workspace={workspace} />
+  const candidateName = filters.candidate && workspace.applications[0]?.candidate_name
 
   return (
-    <section className="space-y-4 pb-5 pt-3">
-      <div className="grid min-w-0 gap-4 md:grid-cols-3 xl:h-[calc(100dvh-10rem)] xl:min-h-96 xl:grid-cols-12">
-        <ApplicationCandidateList
-          workspace={workspace}
-          onKeywordSubmit={(value) => workspace.setListFilters({ q: value.trim() })}
+    <section className="wt-page aw-page">
+      {view === 'list' && (
+        <WorkspaceStatusTiles
+          ariaLabel={m.employer_workspace_app_filter_status()}
+          value={filters.status}
+          onChange={(value) => workspace.setListFilters({ status: value, scope: '' })}
+          items={STATUS_TILES.map((tile) => ({
+            ...tile,
+            icon: TILE_ICONS[tile.key],
+            count: counts?.[tile.key] === undefined ? undefined : counts[tile.key].toLocaleString(getIntlLocale()),
+          }))}
         />
-        {selectedPublicId && (
-          <div role="tablist" aria-label={m.employer_workspace_app_mobile_tabs()} className="aw-tabs">
-            {MOBILE_TABS.map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={mobilePanel === key}
-                className="aw-tab"
-                onClick={() => workspace.setMobilePanel(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-        <ApplicationCvPreview
-          className={mobilePanel === 'cv' ? '' : 'max-md:hidden'}
-          candidateName={candidateName}
-          selectedApplication={selectedApplication}
-          selectedPublicId={selectedPublicId}
-          snapshot={snapshotQuery.data}
-          loading={snapshotQuery.isLoading}
-          error={snapshotQuery.error}
-          onRetry={() => snapshotQuery.refetch()}
-        />
-        <ApplicationInspectorPanel
-          className={mobilePanel === 'info' ? '' : 'max-md:hidden'}
-          candidateName={candidateName}
-          selectedApplication={selectedApplication}
-          selectedPublicId={selectedPublicId}
-          snapshot={snapshotQuery.data}
-          history={historyQuery.data || []}
-          historyLoading={historyQuery.isLoading}
-          historyError={historyQuery.error}
-          onRetryHistory={() => historyQuery.refetch()}
-          onDeleted={workspace.clearSelection}
-        />
-      </div>
+      )}
+      {filters.candidate && (
+        <div className="aw-candidate-filter" role="status">
+          <CheckCircleOutlined aria-hidden />
+          <span>{candidateName ? m.employer_workspace_app_candidate_filter({ name: candidateName }) : m.employer_workspace_app_candidate_filter_unknown()}</span>
+          <button type="button" className="ws-link-button" onClick={() => workspace.setListFilters({ candidate: '' })}>
+            {m.employer_workspace_app_candidate_filter_clear()}
+          </button>
+        </div>
+      )}
+      {view === 'kanban' ? (
+        <>
+          <div className="wt-table">{toolbar}</div>
+          <Suspense fallback={null}><ApplicationKanban workspace={workspace} /></Suspense>
+        </>
+      ) : (
+        <ApplicationTable workspace={workspace} toolbar={toolbar} />
+      )}
+      <ApplicationDetailDrawer workspace={workspace} />
     </section>
   )
 }

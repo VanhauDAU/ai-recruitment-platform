@@ -21,7 +21,8 @@ const TERMINAL_COPY = {
 /**
  * Recruiter decisions on one application. The server delays the candidate
  * notice by a short undo window (15 s by default), so the decision toast
- * offers "Hoàn tác" for exactly that long.
+ * offers "Hoàn tác" for exactly that long. `decide(status, target)` also acts
+ * on another application (a list row, a Kanban card) without its own hook.
  */
 export default function useApplicationDecision(application, candidateName) {
   const queryClient = useQueryClient()
@@ -35,6 +36,9 @@ export default function useApplicationDecision(application, candidateName) {
     )
     queryClient.invalidateQueries({ queryKey: applicationKeys.history(updated.public_id) })
     queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterUnreadCount() })
+    // Status counts and Kanban columns move with the decision.
+    queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterSummary() })
+    queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterKanban() })
   }
 
   const undoMutation = useMutation({
@@ -47,7 +51,7 @@ export default function useApplicationDecision(application, candidateName) {
   })
 
   const decideMutation = useMutation({
-    mutationFn: (status) => decideApplicationStatus(publicId, status),
+    mutationFn: ({ target, status }) => decideApplicationStatus(target, status),
     onSuccess: ({ application: updated, candidate_notice_at: noticeAt }) => {
       sync(updated)
       const seconds = secondsUntil(noticeAt)
@@ -65,16 +69,20 @@ export default function useApplicationDecision(application, candidateName) {
     onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_decision_update_error())),
   })
 
-  function decide(status) {
-    if (!publicId || decideMutation.isPending || status === application.status) return
+  function decide(status, target = application) {
+    if (!target?.public_id || decideMutation.isPending || status === target.status) return
+    const variables = { target: target.public_id, status }
     if (!TERMINAL_APPLICATION_STATUSES.includes(status)) {
-      decideMutation.mutate(status)
+      decideMutation.mutate(variables)
       return
     }
+    const name = target === application
+      ? candidateName
+      : target.candidate_name || target.candidate_email || candidateName
     requestConfirmation({
       ...TERMINAL_COPY[status],
-      description: m.employer_workspace_decision_confirm_description({ name: candidateName, status: RECRUITER_APPLICATION_STATUS_LABELS[status] }),
-      onConfirm: () => decideMutation.mutateAsync(status),
+      description: m.employer_workspace_decision_confirm_description({ name, status: RECRUITER_APPLICATION_STATUS_LABELS[status] }),
+      onConfirm: () => decideMutation.mutateAsync(variables),
     })
   }
 

@@ -420,8 +420,10 @@ pages/main/jobs/JobDetail (placement="sidebar": slot dưới thông tin công ty
 
 ```text
 pages/employer/candidates/ApplicationList
-  → widgets/employer/application-workspace (3 cột, URL state, CSS lazy)
-    → features/employer/candidate/application-status-decision (4 quyết định, xác nhận trạng thái cuối, hoàn tác)
+  → widgets/employer/application-workspace (ô trạng thái + bảng wt-table | Kanban theo tin, drawer chi tiết 4 tab, URL state, CSS lazy)
+    → features/employer/candidate/application-status-decision (4 quyết định, xác nhận trạng thái cuối, hoàn tác; hook dùng chung cho dòng/thẻ Kanban)
+    → features/employer/candidate/view-application-match (ApplicationMatchDetail trong tab Đánh giá AI)
+    → entities/messaging/conversation (tab Phỏng vấn: liệt kê lịch; hẹn/đổi lịch mở hội thoại ProCV Connect)
     → features/employer/candidate/download-application-cv (yêu cầu PDF, poll, lưu file)
     → features/employer/candidate/share-application-review (tạo/thu hồi link mời đánh giá)
     → features/employer/candidate/block-candidate (chặn ứng viên từ hồ sơ)
@@ -446,6 +448,12 @@ pages/employer/candidates/ApplicationList
   không có nút Quay lại) kèm số CV chưa xem từ
   `applicationKeys.recruiterUnreadCount()`; mở hồ sơ hoặc ra quyết định phải
   invalidate key này. Các mục còn lại là "Sắp mở" theo lộ trình.
+- Bố cục (thiết kế 02/12): 6 ô trạng thái (`summary/`, "Đã kết thúc" = `status=closed`), bảng cùng
+  khung `shared/ui/workspace-list` với danh sách tin; bộ lọc Chiến dịch → Tin → Sắp xếp → Tìm kiếm;
+  chọn nhiều đổi trạng thái (`bulk-status/`) hoặc xóa hồ sơ đã đóng. Kanban chỉ bật khi lọc một tin
+  (`?view=kanban`), kéo thả bằng `@dnd-kit/core`, chỉ cột nằm trong `available_decisions` nhận thả.
+  Drawer gắn vào vùng `[data-workspace-main]` của layout nên phủ tới mép sidebar; URL
+  `?application=&tab=info|ai|comments|interviews`, Back đóng drawer.
 - Style riêng nằm ở `application-workspace.css` và `application-decision.css`
   (lazy theo route) để không tăng CSS khởi tạo.
 - Tìm CV (`/tuyendung/app/tim-ung-vien`, nút "Tìm CV" trên header và mục ở nhóm "Quản lý

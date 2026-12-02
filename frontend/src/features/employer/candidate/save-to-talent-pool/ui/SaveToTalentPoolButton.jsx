@@ -8,7 +8,7 @@ import { message } from '@/shared/lib/toast'
 import { m } from '@/shared/config/i18n'
 
 /** Keep a candidate for later openings; the candidate is told and may withdraw. */
-export default function SaveToTalentPoolButton({ application, candidateName, block = false }) {
+export default function SaveToTalentPoolButton({ application, candidateName, block = false, size = 'small', type = 'default' }) {
   const [open, setOpen] = useState(false)
   const queryClient = useQueryClient()
   const mutation = useMutation({
@@ -22,11 +22,11 @@ export default function SaveToTalentPoolButton({ application, candidateName, blo
   })
 
   if (application.in_talent_pool) {
-    return <Button size="small" block={block} icon={<StarFilled className="text-amber-500" />} disabled>{m.employer_workspace_pool_in_pool()}</Button>
+    return <Button size={size} type={type} block={block} icon={<StarFilled className="text-amber-500" />} disabled>{m.employer_workspace_pool_in_pool()}</Button>
   }
   return (
     <>
-      <Button size="small" block={block} icon={<StarOutlined />} onClick={() => setOpen(true)}>{m.employer_workspace_pool_save()}</Button>
+      <Button size={size} type={type} block={block} icon={<StarOutlined />} onClick={() => setOpen(true)}>{m.employer_workspace_pool_save()}</Button>
       <Modal open={open} title={m.employer_workspace_pool_save_title({ name: candidateName })} footer={null} destroyOnHidden onCancel={() => setOpen(false)}>
         <p className="text-xs leading-5 text-slate-500">
           {m.employer_workspace_pool_save_intro()}

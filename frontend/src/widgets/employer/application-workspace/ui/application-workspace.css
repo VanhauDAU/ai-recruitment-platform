@@ -25,79 +25,24 @@
 }
 .aw-panel-title { margin: 0; white-space: nowrap; font-size: 15px; font-weight: 700; color: #0f172a; }
 .aw-panel-sub { margin: 2px 0 0; font-size: 12px; color: #64748b; }
-.aw-panel-meta { font-size: 12px; color: #64748b; white-space: nowrap; }
 .aw-count {
   padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #475569;
   font-size: 11px; font-weight: 700; white-space: nowrap;
 }
 
-/* Bộ lọc: tìm kiếm và tin tuyển dụng chiếm cả hàng; trạng thái + sắp xếp chung một hàng. */
-.aw-filters {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
-  padding: 12px; border-bottom: 1px solid #f1f5f9;
-}
-.aw-filters__wide { grid-column: 1 / -1; }
-
-/* Thanh xóa ở đáy danh sách, chỉ hiện khi đang chọn hồ sơ. */
-.aw-bulk {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px;
-  padding: 8px 12px; border-top: 1px solid #e2e8f0; background: #f8fafc;
-}
-.aw-bulk .ant-checkbox-wrapper { font-size: 12px; }
-.aw-bulk .aw-bulk__all { flex-basis: 100%; justify-content: flex-start; height: auto; padding: 0; font-size: 12px; }
-.aw-check { flex-shrink: 0; margin-top: 3px; font-size: 16px; color: var(--brand-primary); }
-.aw-row:disabled { cursor: not-allowed; opacity: .45; }
-.aw-group__items .aw-row[aria-pressed] { padding-left: 40px; }
-.aw-panel-head .aw-select-toggle { padding-inline: 6px; font-weight: 600; color: var(--brand-primary-hover); }
-
-/* Danh sách ứng viên: dòng phẳng, ngăn bằng đường kẻ mảnh. */
-.aw-list, .aw-group__items { margin: 0; padding: 0; list-style: none; }
-.aw-list > li + li { border-top: 1px solid #f1f5f9; }
 .aw-avatar {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   width: 32px; height: 32px; border-radius: 999px; background: #f1f5f9; color: #475569;
   font-size: 12px; font-weight: 700;
 }
-.aw-row {
-  position: relative; display: flex; align-items: flex-start; gap: 10px; width: 100%;
-  padding: 10px 12px; border: 0; background: transparent; text-align: left; cursor: pointer;
-  transition: background-color .15s;
+/* Khung CV trong tab Thông tin ứng tuyển. */
+.aw-cv {
+  display: flex; min-width: 0; flex-direction: column; overflow: hidden;
+  border: 1px solid #e2e8f0; border-radius: 10px; background: #fff;
 }
-.aw-row:hover { background: #f8fafc; }
-.aw-row:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: -2px; }
-.aw-row[aria-current='true'] { background: var(--brand-primary-soft); }
-.aw-row[aria-current='true']::before {
-  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--brand-primary);
-}
-.aw-row[aria-current='true'] .aw-avatar { background: #fff; color: var(--brand-primary-hover); }
-.aw-row__body { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
-.aw-row__top { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.aw-row__top > .fit-chip, .aw-row__top > .fit-chip-empty { flex-shrink: 0; margin-left: auto; }
-.aw-row__name, .aw-row__title {
-  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: 13px; line-height: 20px; color: #1e293b;
-}
-.aw-row__name { font-weight: 600; }
-.aw-row__title { font-weight: 500; }
-.aw-row__sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: #64748b; }
-.aw-row__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 11px; color: #94a3b8; }
-.aw-status { display: inline-flex; align-items: center; gap: 5px; color: #475569; font-weight: 500; }
-.aw-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--aw-dot); }
-/* Hồ sơ chưa xem: tên đậm và chấm màu thương hiệu trước tên. */
-.aw-row.is-unread .aw-row__name, .aw-row.is-unread .aw-row__title,
-.aw-group__head.is-unread .aw-row__name { font-weight: 700; color: #0f172a; }
-.aw-row.is-unread .aw-row__name::after, .aw-row.is-unread .aw-row__title::after {
-  content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%;
-  vertical-align: middle; background: var(--brand-primary);
-}
-
-/* Ứng viên nộp nhiều CV: tên một lần, các CV thụt vào thẳng dưới tên. */
-.aw-group__head { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px 4px; }
-.aw-group__count { margin-left: auto; flex-shrink: 0; font-size: 11px; color: #94a3b8; }
-.aw-group__items .aw-row { padding-left: 54px; }
-.aw-group__items .aw-row::after {
-  content: ''; position: absolute; left: 27px; top: 0; bottom: 0; width: 1px; background: #e2e8f0;
-}
+/* Phần đầu drawer (ứng viên + tab) cao khoảng --aw-drawer-head; CV vừa phần còn lại của khung nhìn. */
+.aw-drawer-root { --aw-drawer-head: 260px; }
+.aw-cv .aw-cv-viewport { flex: none; height: clamp(320px, calc(100dvh - var(--aw-drawer-top, 0px) - var(--aw-drawer-head) - 140px), 900px); }
 
 /* Thao tác với CV, trên thanh riêng để tiêu đề không bị ép. */
 .aw-actionbar {
@@ -126,7 +71,7 @@
   border: 1px dashed #cbd5e1; border-radius: 12px; background: #fff;
 }
 
-/* Inspector */
+/* Mục trong các tab của drawer */
 .aw-section { padding: 14px 16px; border-bottom: 1px solid #f1f5f9; }
 .aw-section:last-child { border-bottom: 0; }
 .aw-section__title {
@@ -141,11 +86,9 @@
 .aw-info--block { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .aw-info dd.aw-info__text { padding: 8px 10px; border-radius: 8px; background: #f8fafc; white-space: pre-wrap; font-weight: 400; color: #475569; }
 
-/* Hồ sơ trích xuất đặt ở cột giữa, thay cho CV gốc khi chọn "Hồ sơ trích xuất". */
+/* Hồ sơ trích xuất, thay cho CV gốc khi chọn "Hồ sơ trích xuất". */
 .aw-profile { max-width: 760px; margin: 0 auto; padding: 18px 20px 24px; }
 .aw-profile__note { margin: 0 0 14px; padding: 8px 12px; border-radius: 10px; background: #f8fafc; font-size: 12px; line-height: 1.6; color: #64748b; }
-
-.aw-hero { padding: 16px; border-bottom: 1px solid #f1f5f9; }
 
 /* History timeline */
 .aw-timeline { margin: 0; padding: 0; list-style: none; }
@@ -168,17 +111,7 @@
 .aw-notice--scheduled { color: #b45309; }
 .aw-notice--superseded, .aw-notice--undone { color: #94a3b8; }
 
-/* Mobile panel switcher */
-.aw-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
-.aw-tab { border: 0; border-radius: 9px; padding: 8px 12px; background: transparent; color: #64748b; font-size: 13px; font-weight: 700; cursor: pointer; }
-.aw-tab[aria-selected='true'] { background: var(--brand-primary-soft); color: var(--brand-primary-hover); }
-@media (min-width: 768px) { .aw-tabs { display: none; } }
-
 .aw-review-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-
-/* Secondary actions under the decisions: two equal, quiet buttons. */
-.aw-secondary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.aw-secondary-actions .ant-btn { height: 34px; border-radius: 10px; font-size: 12px; font-weight: 600; }
 
 /* Trust flag (blocklisted / mass applying): soft strip, text gets the full width. */
 .aw-flag { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border: 1px solid; border-radius: 10px; }
@@ -198,5 +131,175 @@
   border-radius: 2px;
   box-shadow: 0 1px 3px rgb(15 23 42 / .08), 0 8px 24px rgb(15 23 42 / .06);
 }
-/* Ở màn rộng cột có chiều cao cố định: tệp lấp đầy khung xem. */
-@media (min-width: 1280px) { .aw-cv-stage--file, .aw-cv-file { height: 100%; } }
+/* Tệp lấp đầy khung xem có chiều cao cố định. */
+.aw-cv-stage--file, .aw-cv .aw-cv-file { height: 100%; }
+
+/* ---------- Bảng hồ sơ (khung wt-table dùng chung) ---------- */
+.aw-table { --wt-cols: 48px minmax(260px, 1.2fr) minmax(220px, 1fr) 160px 130px 56px; }
+.aw-table.has-fit { --wt-cols: 48px minmax(260px, 1.2fr) minmax(220px, 1fr) 190px 160px 130px 56px; }
+.aw-toolbar-filters .ant-segmented { flex-shrink: 0; }
+.aw-toolbar-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.aw-row { cursor: pointer; }
+.aw-row.is-checked { background: var(--brand-primary-soft); }
+.aw-cell--check { display: flex; align-items: center; justify-content: center; }
+.wt-row > .aw-cell--candidate { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; }
+.aw-cell--menu { align-items: center !important; }
+.aw-name { display: flex; min-width: 0; align-items: center; gap: 8px; }
+.aw-name__button { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; }
+/* Hồ sơ chưa xem: tên đậm hơn, nhãn "Mới" ở cột trạng thái. */
+.aw-name__button.is-unread { font-weight: 700; }
+.aw-new {
+  flex-shrink: 0; padding: 0 6px; border-radius: 4px; background: #eff6ff; color: #1d4ed8;
+  font-size: 11px; font-weight: 600; line-height: 18px;
+}
+.aw-link {
+  border: 0; background: none; padding: 0; cursor: pointer;
+  color: var(--brand-primary-hover) !important; font-size: 12px; font-weight: 600;
+}
+.aw-link:hover { text-decoration: underline; }
+.aw-cell__strong { color: #0f172a; font-size: 13px; font-weight: 500; }
+.aw-cell__muted { color: #64748b; font-size: 12px; }
+.aw-row-skeleton { grid-column: 1 / -1; }
+.aw-bulk {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding: 10px 16px; border-bottom: 1px solid #e2e8f0; background: var(--brand-primary-soft);
+  color: var(--brand-primary-hover); font-size: 13px;
+}
+.aw-bulk__spacer { flex: 1; }
+.aw-bulk--quiet { justify-content: flex-end; padding-block: 6px; background: #fff; }
+.aw-candidate-filter {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px;
+  border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #334155; font-size: 13px;
+}
+.aw-candidate-filter .anticon { color: var(--brand-primary); }
+@container (max-width: 1079px) {
+  .aw-row { grid-template-columns: 32px minmax(0, 1fr) auto; grid-template-areas: none; }
+  .aw-row > .wt-cell { grid-column: 2; }
+  .aw-row > .aw-cell--check { grid-column: 1; grid-row: 1; align-items: flex-start; padding-top: 8px; }
+  .aw-row > .wt-cell--main { grid-row: 1; }
+  .aw-row > .aw-cell--menu { grid-column: 3; grid-row: 1; }
+  .aw-row > .wt-cell--status { flex-direction: row; }
+}
+
+/* ---------- Drawer chi tiết ---------- */
+/* Biểu tượng thao tác trong drawer: to, rõ, dễ bấm. */
+.aw-drawer__bar .anticon, .aw-drawer__actions .anticon, .aw-zoom .anticon, .aw-actionbar .anticon { font-size: 16px; }
+.aw-drawer__bar .anticon-close { font-size: 18px; }
+.aw-drawer__open { gap: 6px; font-size: 13px; }
+
+/* Panel bắt đầu dưới thanh trên cùng; lớp nền làm mờ sidebar và thanh trên cùng phía sau. */
+.aw-drawer-root .ant-drawer-content-wrapper { top: var(--aw-drawer-top, 0); }
+.aw-drawer-root .ant-drawer-mask {
+  background: rgb(15 23 42 / .28);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.aw-drawer .ant-drawer-body { background: #f8fafc; }
+.aw-drawer__inner { display: flex; min-height: 100%; flex-direction: column; }
+.aw-drawer__head { padding: 12px 20px 14px; border-bottom: 1px solid #e2e8f0; background: #fff; }
+.aw-drawer__bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.aw-drawer__crumb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #64748b; font-size: 12px; }
+.aw-drawer__nav { display: inline-flex; align-items: center; gap: 6px; color: #64748b; font-size: 12px; font-variant-numeric: tabular-nums; }
+.aw-drawer__open { display: inline-flex; align-items: center; gap: 4px; color: #475569 !important; font-size: 12px; }
+.aw-drawer__who { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
+.aw-drawer__name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.aw-drawer__name h2 { margin: 0; color: #0f172a; font-size: 18px; font-weight: 600; }
+.aw-drawer__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 0; color: #64748b; font-size: 12px; }
+.aw-drawer__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.aw-drawer__body { flex: 1; padding: 12px 20px 24px; --ftabs-surface: #f8fafc; }
+.aw-avatar--lg { width: 48px; height: 48px; font-size: 15px; }
+.aw-avatar--sm { width: 26px; height: 26px; font-size: 10px; }
+
+.aw-card { container-type: inline-size; padding: 18px 20px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; }
+.aw-card--narrow { max-width: 880px; margin-top: 16px; }
+.aw-card__title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; color: #0f172a; font-size: 14px; font-weight: 600; }
+.aw-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.aw-card__head h3 { margin: 0; color: #0f172a; font-size: 14px; font-weight: 600; }
+.aw-card__hint { margin: 0; color: #64748b; font-size: 12px; }
+.aw-card .aw-section { padding: 0; border: 0; }
+.aw-info-grid, .aw-two-col { display: grid; gap: 16px; padding-top: 16px; }
+.aw-info-grid__main, .aw-info-grid__side { display: flex; min-width: 0; flex-direction: column; gap: 16px; }
+/* Thao tác của thẻ trạng thái: chuyển trạng thái | với ứng viên, ngăn bằng đường kẻ. */
+.aw-actions { display: grid; gap: 16px; padding-top: 16px; border-top: 1px solid #f1f5f9; }
+.aw-actions__main, .aw-actions__side { display: flex; min-width: 0; flex-direction: column; gap: 8px; }
+.aw-actions__side { padding-top: 16px; border-top: 1px dashed #e2e8f0; }
+.aw-actions__side .ant-btn { justify-content: flex-start; height: 40px; padding-inline: 10px; font-weight: 500; }
+.aw-actions__side .ant-btn:not(.ant-btn-dangerous) { color: #334155; }
+.aw-eyebrow { margin: 0; color: #64748b; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+@container (min-width: 560px) {
+  .aw-actions { grid-template-columns: minmax(0, 1fr) 200px; gap: 0; }
+  .aw-actions__main { padding-right: 20px; }
+  .aw-actions__side { padding: 0 0 0 20px; border-top: 0; border-left: 1px solid #e2e8f0; }
+}
+
+@media (min-width: 1024px) {
+  /* Cột CV dính trong khung nhìn khi cuộn; nội dung dài hơn thì cuộn trong cột. */
+  .aw-info-grid__side {
+    position: sticky; top: 12px;
+    max-height: calc(100dvh - var(--aw-drawer-top, 0px) - var(--aw-drawer-head) - 24px);
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  }
+  /* CV hẹp hơn cột trạng thái/thông tin để đọc thông tin không phải cuộn ngang. */
+  .aw-info-grid { grid-template-columns: minmax(0, 1.45fr) minmax(420px, 1fr); align-items: start; }
+  .aw-two-col { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+  .aw-info { grid-template-columns: 140px minmax(0, 1fr); font-size: 13px; }
+}
+
+/* Các bước trạng thái: chấm nối bằng đường kẻ, bước hiện tại viền màu thương hiệu. */
+.aw-steps { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; margin: 0; padding: 0; list-style: none; }
+.aw-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.aw-step + .aw-step::before {
+  content: ''; position: absolute; top: 13px; right: calc(50% + 16px); left: calc(-50% + 16px);
+  height: 2px; background: #e2e8f0;
+}
+.aw-step.is-done::before, .aw-step.is-current::before { background: var(--brand-primary); }
+.aw-step__dot {
+  display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center;
+  border: 1px solid #cbd5e1; border-radius: 50%; background: #fff; color: #94a3b8; font-size: 13px; font-weight: 700;
+}
+.aw-step.is-done .aw-step__dot { border-color: var(--brand-primary); background: var(--brand-primary); color: #fff; }
+.aw-step.is-current .aw-step__dot { border: 2px solid var(--brand-primary); color: var(--brand-primary-hover); }
+.aw-step__label { color: #0f172a; font-size: 12px; font-weight: 500; }
+.aw-step.is-todo .aw-step__label { color: #94a3b8; }
+.aw-step.is-current .aw-step__label { font-weight: 600; }
+.aw-step__date { min-height: 16px; color: #94a3b8; font-size: 11px; }
+.aw-steps__ended { margin: 0; padding: 8px 12px; border-radius: 8px; background: #f8fafc; color: #475569; font-size: 12px; }
+
+/* Lịch phỏng vấn */
+.aw-interviews { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.aw-interview { padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 10px; }
+.aw-interview.is-current { border-color: color-mix(in srgb, var(--brand-primary) 45%, #fff); }
+.aw-interview__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; color: #0f172a; font-size: 13px; }
+.aw-interview__meta { margin: 4px 0 0; color: #475569; font-size: 12px; overflow-wrap: anywhere; }
+.aw-interview__note { margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: #f8fafc; color: #334155; font-size: 12px; white-space: pre-wrap; }
+.aw-interview__note span { color: #64748b; }
+
+/* ---------- Kanban ---------- */
+.aw-kanban {
+  display: grid; grid-auto-columns: minmax(240px, 1fr); grid-auto-flow: column; gap: 12px;
+  overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory;
+}
+.aw-kcol {
+  display: flex; min-height: 420px; flex-direction: column; gap: 8px; padding: 8px;
+  border: 1.5px solid transparent; border-radius: 10px; background: #f1f5f9; scroll-snap-align: start;
+  transition: opacity .15s, border-color .15s, background-color .15s;
+}
+.aw-kcol.is-allowed { border-color: color-mix(in srgb, var(--brand-primary) 45%, #fff); }
+.aw-kcol.is-over { background: var(--brand-primary-soft); }
+.aw-kcol.is-blocked { opacity: .5; }
+.aw-kcol__head { display: flex; align-items: center; gap: 8px; padding: 4px 6px; }
+.aw-kcol__head h3 { flex: 1; margin: 0; color: #0f172a; font-size: 13px; font-weight: 600; }
+.aw-kcol__count { padding: 0 7px; border-radius: 999px; background: #fff; color: #64748b; font-size: 11px; font-weight: 600; }
+.aw-kcol__empty { margin: 0; padding: 16px 8px; border: 1px dashed #cbd5e1; border-radius: 8px; color: #94a3b8; font-size: 12px; text-align: center; }
+.aw-kcol__list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.aw-kcard-slot { touch-action: manipulation; }
+.aw-kcard-slot.is-dragging { opacity: .4; }
+.aw-kcard { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; cursor: grab; }
+.aw-kcard.is-overlay { box-shadow: 0 10px 24px rgb(15 23 42 / .12); cursor: grabbing; }
+.aw-kcard__head { display: flex; align-items: center; gap: 8px; }
+.aw-kcard__name {
+  flex: 1; min-width: 0; overflow: hidden; border: 0; background: none; padding: 0; text-align: left;
+  color: #0f172a; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+}
+.aw-kcard__name:hover { color: var(--brand-primary-hover); }
+.aw-kcard__meta { margin: 0; color: #94a3b8; font-size: 11px; }

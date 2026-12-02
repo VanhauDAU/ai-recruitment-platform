@@ -7,13 +7,11 @@ import { DEFAULT_SITE_SETTINGS, SiteSettingsContext } from '@/entities/system/si
 import ApplicationCvPreview from './ApplicationCvPreview'
 
 const api = vi.hoisted(() => ({ getApplicationCvFile: vi.fn(), requestApplicationCvExport: vi.fn() }))
-const connect = vi.hoisted(() => ({ startConversation: vi.fn() }))
 vi.mock('@/entities/application/application', async (importOriginal) => ({ ...(await importOriginal()), ...api }))
-vi.mock('@/entities/messaging/conversation/api/conversation.api', async (importOriginal) => ({ ...(await importOriginal()), ...connect }))
 vi.mock('@/shared/lib/download-blob', () => ({ triggerBlobDownload: vi.fn() }))
 
-function renderPreview(snapshot, { application = { job_title: 'Kỹ sư' }, connectEnabled = false } = {}) {
-  const settings = { ...DEFAULT_SITE_SETTINGS, connect_enabled: connectEnabled }
+function renderPreview(snapshot, { application = { job_title: 'Kỹ sư' } } = {}) {
+  const settings = DEFAULT_SITE_SETTINGS
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <SiteSettingsContext.Provider value={{ settings, loading: false, error: null, retry: () => {} }}>
@@ -51,32 +49,5 @@ describe('ApplicationCvPreview', () => {
 
     await waitFor(() => expect(api.getApplicationCvFile).toHaveBeenCalledWith('app_1', { download: true }))
     expect(api.requestApplicationCvExport).not.toHaveBeenCalled()
-  })
-
-  it('opens the ProCV Connect conversation from the CV toolbar', async () => {
-    const user = userEvent.setup()
-    connect.startConversation.mockResolvedValue({ public_id: 'cnv_1' })
-    renderPreview(
-      { submitted_cv_title: 'cv.pdf', cv: { has_source_file: true } },
-      { application: { public_id: 'app_1', job_title: 'Kỹ sư', status: 'viewed' }, connectEnabled: true },
-    )
-
-    await user.click(screen.getByRole('button', { name: /Nhắn tin/ }))
-
-    await waitFor(() => expect(connect.startConversation).toHaveBeenCalledWith('employer', { application: 'app_1' }))
-  })
-
-  it('hides the message button when the feature is off or the candidate withdrew or is blocked', () => {
-    const snapshot = { submitted_cv_title: 'cv.pdf', cv: { has_source_file: true } }
-    const { unmount } = renderPreview(snapshot, { application: { public_id: 'app_1', status: 'viewed' } })
-    expect(screen.queryByRole('button', { name: /Nhắn tin/ })).not.toBeInTheDocument()
-    unmount()
-
-    const { unmount: unmountWithdrawn } = renderPreview(snapshot, { application: { public_id: 'app_1', status: 'withdrawn' }, connectEnabled: true })
-    expect(screen.queryByRole('button', { name: /Nhắn tin/ })).not.toBeInTheDocument()
-    unmountWithdrawn()
-
-    renderPreview(snapshot, { application: { public_id: 'app_1', status: 'rejected' }, connectEnabled: true })
-    expect(screen.queryByRole('button', { name: /Nhắn tin/ })).not.toBeInTheDocument()
   })
 })

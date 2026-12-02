@@ -65,9 +65,29 @@ export async function getRecruiterApplicationPage(params = {}) {
     : data
 }
 
+/** Counts per status under the list filters: `{ total, unanswered, by_status }`. */
+export async function getRecruiterApplicationSummary(params = {}) {
+  const { data } = await api.get('/employer/applications/summary/', { params })
+  return data
+}
+
+/** One decision for many applications; returns `{ changed, skipped }`. */
+export async function decideApplicationStatuses(publicIds, status) {
+  const { data } = await api.post('/employer/applications/bulk-status/', { public_ids: publicIds, status })
+  return data
+}
+
+/** Interview appointments of one application, newest first. */
+export async function getRecruiterApplicationInterviews(publicId) {
+  const { data } = await api.get(`/employer/applications/${publicId}/interviews/`)
+  return data
+}
+
 export async function exportRecruiterApplications(params = {}) {
   const { data, headers } = await api.get('/employer/applications/export/', {
     params,
+    // `ids` repeats (`ids=a&ids=b`) so the server can read it as a list.
+    paramsSerializer: { indexes: null },
     responseType: 'blob',
   })
   return {

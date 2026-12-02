@@ -226,6 +226,7 @@ SPECTACULAR_SETTINGS = {
         'DataSubjectRequestStatusEnum': 'apps.privacy.models.DataSubjectRequest.Status',
         'CvCategoryTypeEnum': 'apps.cv_templates.models.CvCategory.CategoryType',
         'ExperienceBandEnum': 'apps.cv_templates.models.ExperienceBand',
+        'ApplicationStatusDecisionStatusEnum': 'apps.applications.models.Application.DECISION_STATUSES',
         'ReportResolutionEnum': [('upheld', 'upheld'), ('dismissed', 'dismissed')],
         'VerificationReviewDecisionEnum': [
             ('approved', 'approved'),

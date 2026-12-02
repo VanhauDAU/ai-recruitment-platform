@@ -18,13 +18,16 @@ from ..views.employer import (
     EmployerApplicationAiMatchView,
     EmployerApplicationAssessmentView,
     EmployerApplicationBulkDeleteView,
+    EmployerApplicationBulkStatusView,
     EmployerApplicationCvProfileView,
     EmployerApplicationDecisionUndoView,
     EmployerApplicationDecisionView,
     EmployerApplicationExportView,
     EmployerApplicationHistoryView,
+    EmployerApplicationInterviewsView,
     EmployerApplicationListView,
     EmployerApplicationSubmissionsView,
+    EmployerApplicationSummaryView,
 )
 from ..views.reviews import (
     RecruiterApplicationReviewListView,
@@ -93,6 +96,16 @@ urlpatterns = [
         'applications/export/',
         EmployerApplicationExportView.as_view(),
         name='recruiter-application-export',
+    ),
+    path(
+        'applications/summary/',
+        EmployerApplicationSummaryView.as_view(),
+        name='recruiter-application-summary',
+    ),
+    path(
+        'applications/bulk-status/',
+        EmployerApplicationBulkStatusView.as_view(),
+        name='recruiter-application-bulk-status',
     ),
     path(
         'applications/delete/',
@@ -168,6 +181,11 @@ urlpatterns = [
         'applications/<str:public_id>/submissions/',
         EmployerApplicationSubmissionsView.as_view(),
         name='recruiter-application-submissions',
+    ),
+    path(
+        'applications/<str:public_id>/interviews/',
+        EmployerApplicationInterviewsView.as_view(),
+        name='recruiter-application-interviews',
     ),
     path(
         'applications/<str:public_id>/history/',
