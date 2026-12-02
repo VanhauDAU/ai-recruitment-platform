@@ -17,6 +17,8 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Cùng cơ chế cache có phiên bản cho chi tiết tin (API và trang SEO `/viec-lam/<slug>`), tin nổi bật, gợi ý từ khóa, việc làm gần tôi (danh sách và bản đồ; toạ độ vốn đã làm tròn 3 chữ số).
 - Tin nổi bật: seed luân phiên ngẫu nhiên của mỗi lần tải trang được gom vào 16 nhóm `r0`…`r15` (`best_jobs_rotation_bucket`) để cache được; cùng seed vẫn cùng nhóm nên phân trang ổn định, trang chủ vẫn luân phiên giữa các lượt vào.
 - Local: các API của luồng khách khi đã cache 1–3 ms (chưa cache 14–58 ms).
+- nginx micro-cache 5 giây (`snippets/public-microcache.conf`, vùng `procv_public`) cho GET `/api/public/jobs/`, `/api/public/companies/` và trang HTML SEO của khách: request lặp lại do nginx trả thẳng. Khóa gồm ngôn ngữ (Accept-Language) và Origin; có `Authorization` thì bỏ qua cache; response có Set-Cookie không cache. Khách chưa đăng nhập có thể thấy dữ liệu cũ tối đa khoảng 5 giây. Header `X-Cache-Status` để kiểm tra.
+- gunicorn 6 worker × 2 thread (giảm tranh chấp GIL khi tải cao), `mem_limit` backend 1.792 MB.
 
 #### Fixed — API danh sách tin công khai chậm khoảng 10 lần vì dựng lại bộ tách tên miền mỗi lần
 

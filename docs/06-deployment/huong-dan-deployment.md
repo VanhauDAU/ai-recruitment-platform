@@ -51,7 +51,7 @@ link email, thông báo) và `VITE_*_HOST` (build frontend) phải khớp `serve
 | `db` | 1,25 GB | `shared_buffers=512MB` |
 | `redis-broker` | 256 MB | `maxmemory 192mb`, `noeviction`, AOF — hàng đợi Celery + channel layer WebSocket |
 | `redis-cache` | 448 MB | `maxmemory 384mb`, `allkeys-lru`, không lưu đĩa — cache, token xác thực, throttle |
-| `backend` | 1,25 GB | gunicorn 4 worker × 4 thread |
+| `backend` | 1,75 GB | gunicorn 6 worker × 2 thread |
 | `realtime` | 384 MB | daphne, chỉ `/ws/` |
 | `worker` | 1,125 GB | concurrency 3: `default`, `cv-export` (Chromium xuất PDF CV + báo cáo chiến dịch), `upload-scan`, `candidate-email` |
 | `email-worker` | 512 MB | concurrency 1: `auth-email`, `auth-sms` — OTP/đặt lại mật khẩu không chờ sau PDF |
