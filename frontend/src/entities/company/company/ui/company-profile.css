@@ -142,19 +142,32 @@
   line-height: 1rem;
 }
 
-/* Hai lớp selector để thắng style CSS-in-JS của antd Image (chèn sau lúc chạy). */
-.company-profile-gallery .company-profile-gallery__frame {
+.company-profile-gallery__frame {
   display: block;
+  width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
+  border: 0;
   border-radius: 0.75rem;
   background: #f1f5f9;
+  padding: 0;
+  cursor: zoom-in;
 }
 
-.company-profile-gallery figure .company-profile-gallery__image {
+.company-profile-gallery__frame:focus-visible {
+  outline: 2px solid var(--company-accent);
+  outline-offset: 2px;
+}
+
+.company-profile-gallery__image {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.2s ease;
+}
+
+.company-profile-gallery__frame:hover .company-profile-gallery__image {
+  transform: scale(1.03);
 }
 
 @media (min-width: 640px) {

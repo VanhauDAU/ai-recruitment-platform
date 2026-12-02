@@ -6,6 +6,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import CodeBadge from '@/shared/ui/code-badge/CodeBadge'
+import { LoadingState } from '@/shared/ui/core'
 import DataRequestDetailAudit from './DataRequestDetailAudit'
 import {
   AccountInfoSection,
@@ -92,7 +93,7 @@ export default function DataRequestDetailDrawer({
         </div>
       )}
     >
-      {detailQuery.isLoading && <Skeleton active paragraph={{ rows: 12 }} />}
+      {detailQuery.isLoading && <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 12 }} />} />}
 
       {detailQuery.isError && (
         <Alert

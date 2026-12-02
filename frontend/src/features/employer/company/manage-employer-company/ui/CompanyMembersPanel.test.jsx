@@ -57,6 +57,16 @@ describe('company members tab', () => {
     expect(screen.getByText('Chưa nộp hồ sơ xác thực')).toBeInTheDocument()
     expect(screen.getAllByText('tin đang tuyển', { exact: false }).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: 'Quản lý Chủ A' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/quyền biên tập/i)).not.toBeInTheDocument()
+  })
+
+  it('shows the page editor right as a label only', async () => {
+    getCompanyMembers.mockResolvedValue([MEMBERS[0], { ...MEMBERS[1], page_editor_grant_id: 'peg_1' }])
+    render(withQueryClient(<CompanyMembersPanel />))
+
+    expect(await screen.findByText('Biên tập viên')).toBeInTheDocument()
+    const menu = await openMenu('Phạm Thu Hà')
+    expect(within(menu).queryByText(/biên tập/i)).not.toBeInTheDocument()
   })
 
   it('transfers the manager role to a verified member after confirmation', async () => {
@@ -94,9 +104,10 @@ describe('company members tab', () => {
 
     expect(await screen.findByText(/3 tin \(1 đang tuyển\) · 4 hồ sơ chờ phản hồi/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Tiếp quản' }))
-    await userEvent.click(await screen.findByLabelText('Chọn người nhận tin tuyển dụng'))
-    await userEvent.click(await screen.findByTitle(/Phạm Thu Hà/))
-    await userEvent.click(screen.getByRole('button', { name: 'Giao tin' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Giao tin của Lý Cũ' })
+    await userEvent.click(within(dialog).getByRole('combobox', { name: 'Chọn người nhận tin tuyển dụng' }))
+    await userEvent.click(await screen.findByRole('option', { name: /Phạm Thu Hà/ }))
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Giao tin' }))
 
     await waitFor(() => expect(handOverCompanyResources).toHaveBeenCalledWith('old_1', 'mem_1'))
   })

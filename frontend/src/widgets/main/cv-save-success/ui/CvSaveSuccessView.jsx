@@ -17,6 +17,7 @@ import { formatLocations, formatSalary, getCvJobRecommendations, jobDetailPath }
 import { CvDownloadButton } from '@/features/main/cv/export-cv-pdf'
 import { RecruiterVisibilityControl } from '@/features/main/cv/update-recruiter-visibility'
 import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
+import { LoadingState } from '@/shared/ui/core'
 
 function displayCvTitle(title) {
   const normalized = (title || '').trim()
@@ -279,7 +280,7 @@ export default function CvSaveSuccessView({ publicId, savedCv = null, savedVersi
           <section>
             <h2 className="mb-4 text-2xl font-extrabold text-[#26384a]">Việc làm {jobs.focus_keyword && <>&ldquo;{jobs.focus_keyword}&rdquo; </>}phù hợp với CV của bạn</h2>
             {!recommendations ? (
-              <Skeleton active paragraph={{ rows: 5 }} />
+              <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 5 }} />} />
             ) : jobs.consent_required ? (
               <div className="rounded-2xl border border-[var(--brand-primary)]/20 bg-white p-7 text-center shadow-sm">
                 <SafetyCertificateOutlined className="text-3xl text-[var(--brand-primary)]" />

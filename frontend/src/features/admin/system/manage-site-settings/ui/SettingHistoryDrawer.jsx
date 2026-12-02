@@ -1,6 +1,7 @@
 import { Alert, Button, Drawer, Empty, Skeleton } from 'antd'
 import { useEffect, useState } from 'react'
 import { getIntlLocale, m } from '@/shared/config/i18n'
+import { LoadingState } from '@/shared/ui/core'
 import { getSettingHistory } from '../api/manage-site-settings.api'
 import { formatSettingValue } from '../model/setting-values'
 import './site-settings.css'
@@ -26,7 +27,7 @@ export default function SettingHistoryDrawer({ setting, onClose, onUseValue }) {
       title={setting ? m.admin_settings_history_title({ label: setting.label }) : ''}
       size="min(420px, 100vw)"
     >
-      {state.loading && <Skeleton active paragraph={{ rows: 6 }} />}
+      {state.loading && <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 6 }} />} />}
       {state.failed && <Alert type="error" showIcon title={m.admin_settings_history_load_failed()} />}
       {!state.loading && !state.failed && state.rows.length === 0 && (
         <Empty description={m.admin_settings_history_empty()} />

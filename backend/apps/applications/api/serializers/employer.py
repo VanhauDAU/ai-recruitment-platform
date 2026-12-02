@@ -15,6 +15,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
     job = serializers.CharField(source='job.public_id', read_only=True)
     cv = serializers.CharField(source='cv.public_id', read_only=True, default=None)
     job_title = serializers.CharField(source='job.title', read_only=True)
+    job_effective_state = serializers.CharField(read_only=True, default=None, allow_null=True)
     candidate_public_id = serializers.CharField(source='candidate.public_id', read_only=True)
     candidate_name = serializers.CharField(source='candidate.full_name', read_only=True)
     candidate_email = serializers.EmailField(source='candidate.email', read_only=True)
@@ -28,6 +29,8 @@ class ApplicationSerializer(serializers.ModelSerializer):
     submitted_cv_version = serializers.CharField(
         source='submitted_cv_version.public_id', read_only=True
     )
+    # Nộp bằng tệp tải lên: trình xem tải tệp song song với bản CV thay vì chờ nó.
+    submitted_cv_has_file = serializers.SerializerMethodField()
     available_decisions = serializers.SerializerMethodField()
     candidate_blocked = serializers.BooleanField(read_only=True, default=False)
     in_talent_pool = serializers.BooleanField(read_only=True, default=False)
@@ -49,6 +52,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
             'public_id',
             'job',
             'job_title',
+            'job_effective_state',
             'candidate_public_id',
             'candidate_name',
             'candidate_email',
@@ -57,6 +61,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
             'cv',
             'cv_title',
             'submitted_cv_version',
+            'submitted_cv_has_file',
             'submitted_cv_title',
             'submitted_cv_source',
             'cover_letter',
@@ -95,6 +100,10 @@ class ApplicationSerializer(serializers.ModelSerializer):
             score=getattr(obj, 'ai_match_score', None),
             state=getattr(obj, 'ai_match_state', None),
         )
+
+    def get_submitted_cv_has_file(self, obj) -> bool:
+        version = obj.submitted_cv_version
+        return bool(version and version.source_file_key)
 
     def get_next_interview(self, obj) -> dict | None:
         return next_interview_of(obj)

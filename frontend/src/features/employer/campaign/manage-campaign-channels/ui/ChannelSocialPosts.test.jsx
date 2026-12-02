@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { message } from '@/shared/lib/toast'
 import ChannelSocialPosts from './ChannelSocialPosts'
-import ChannelPostSection from './ChannelPostSection'
+import ChannelSheet from './ChannelSheet'
 
 const mocks = vi.hoisted(() => ({
   getChannelPosts: vi.fn(),
@@ -47,15 +47,17 @@ function renderWith(Component) {
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
-        <Component campaign={campaign} channel={channel} network={facebook} editable />
+        <Component campaign={campaign} channel={channel} network={facebook} editable onClose={() => {}} />
       </MemoryRouter>
     </QueryClientProvider>,
   )
 }
+// Lựa chọn thời điểm "Đăng ngay" trùng tên nút gửi: lấy đúng nút submit.
+const postNow = (scope) => scope.getAllByRole('button', { name: 'Đăng ngay' }).find((button) => button.type === 'submit')
 const renderPosts = () => renderWith(ChannelSocialPosts)
-const renderComposer = () => renderWith(ChannelPostSection)
+const renderComposer = () => renderWith(ChannelSheet)
 
-describe('ChannelSocialPosts', () => {
+describe('channel posts and the composer screen', () => {
   beforeEach(() => {
     Object.values(mocks).forEach((mock) => mock.mockReset())
     mocks.getChannelPostImageChoices.mockResolvedValue({ company_images: [] })
@@ -75,7 +77,7 @@ describe('ChannelSocialPosts', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(3)
     expect(screen.getByText('Bài số 1')).toBeInTheDocument()
 
-    await user.click(within(screen.getByRole('listitem', { name: '2' })).getByRole('button'))
+    await user.click(within(screen.getByRole('navigation')).getAllByRole('button').at(-1))
     expect(within(screen.getByRole('list', { name: /Fanpage Facebook/ })).getAllByRole('listitem')).toHaveLength(2)
     expect(screen.getByText('Bài số 4')).toBeInTheDocument()
     expect(screen.queryByText('Bài số 1')).not.toBeInTheDocument()
@@ -112,7 +114,7 @@ describe('ChannelSocialPosts', () => {
     const drawer = await screen.findByRole('dialog')
     expect(await within(drawer).findByLabelText('Xem trước bài đăng')).toHaveTextContent('Tuyển gấp')
     expect(within(drawer).getByText(/mạng xã hội sẽ hiện dạng chữ/)).toBeInTheDocument()
-    await user.click(within(drawer).getByRole('button', { name: 'Đăng ngay' }))
+    await user.click(postNow(within(drawer)))
 
     await waitFor(() => expect(mocks.scheduleChannelPost).toHaveBeenCalledWith('camp_1', 'chn_1', {
       connection: 'soc_1',
@@ -137,7 +139,7 @@ describe('ChannelSocialPosts', () => {
     await user.click(await within(drawer).findByRole('button', { name: /Dùng ảnh bìa công ty/ }))
     expect(within(drawer).getByRole('img', { name: 'Ảnh 1 của bài' })).toBeInTheDocument()
     expect(within(drawer).queryByText(/mạng xã hội sẽ hiện dạng chữ/)).not.toBeInTheDocument()
-    await user.click(within(drawer).getByRole('button', { name: 'Đăng ngay' }))
+    await user.click(postNow(within(drawer)))
 
     await waitFor(() => expect(mocks.scheduleChannelPost).toHaveBeenCalledWith('camp_1', 'chn_1', expect.objectContaining({
       images: ['employers/cmp/covers/a.jpg'],
@@ -153,8 +155,8 @@ describe('ChannelSocialPosts', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Soạn bài' }))
     const drawer = await screen.findByRole('dialog')
-    await user.click(await within(drawer).findByText('Đăng nhiều lần'))
-    await user.click(within(drawer).getByRole('checkbox', { name: '3 ngày' }))
+    await user.click(await within(drawer).findByRole('button', { name: 'Đăng nhiều lần' }))
+    await user.click(await within(drawer).findByRole('checkbox', { name: '3 ngày' }))
     await user.click(within(drawer).getByRole('button', { name: 'Hẹn 3 bài' }))
 
     await waitFor(() => expect(mocks.scheduleChannelPost).toHaveBeenCalledTimes(3))
@@ -182,14 +184,15 @@ describe('ChannelSocialPosts', () => {
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter>
-          <ChannelPostSection campaign={campaign} channel={{ ...channel, kind: 'instagram', kind_label: 'Instagram', label: 'Instagram' }} editable />
+          <ChannelSheet campaign={campaign} channel={{ ...channel, kind: 'instagram', kind_label: 'Instagram', label: 'Instagram' }} editable onClose={() => {}} />
         </MemoryRouter>
       </QueryClientProvider>,
     )
 
     await user.click(await screen.findByRole('button', { name: 'Soạn bài' }))
     const drawer = await screen.findByRole('dialog')
-    await user.click(await within(drawer).findByRole('button', { name: 'Đăng ngay' }))
+    await within(drawer).findAllByRole('button', { name: 'Đăng ngay' })
+    await user.click(postNow(within(drawer)))
     expect(await within(drawer).findByText('Instagram cần ít nhất một ảnh.')).toBeInTheDocument()
     expect(mocks.scheduleChannelPost).not.toHaveBeenCalled()
 
@@ -197,7 +200,7 @@ describe('ChannelSocialPosts', () => {
     const preview = within(drawer).getByLabelText('Xem trước bài đăng')
     const image = within(preview).getByRole('img', { name: 'Ảnh 1 của bài' })
     expect(image.compareDocumentPosition(within(preview).getByText('Tuyển gấp')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    await user.click(within(drawer).getByRole('button', { name: 'Đăng ngay' }))
+    await user.click(postNow(within(drawer)))
 
     await waitFor(() => expect(mocks.scheduleChannelPost).toHaveBeenCalledWith('camp_1', 'chn_1', expect.objectContaining({
       connection: 'soc_ig',
@@ -221,7 +224,8 @@ describe('ChannelSocialPosts', () => {
     render(
       <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
         <MemoryRouter>
-          <ChannelPostSection
+          <ChannelSheet
+            onClose={() => {}}
             campaign={campaign}
             channel={{ ...channel, kind: 'threads', kind_label: 'Threads', label: 'Threads', link: 'https://procv.vn/r/AbC123xy' }}
             editable

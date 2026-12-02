@@ -47,5 +47,7 @@ export function useApplicationInterviews(applicationId, { enabled = true } = {})
     queryFn: () => getInterviews({ application: applicationId }),
     enabled: enabled && Boolean(applicationId),
   })
-  return { query, ...splitRounds(query.data) }
+  // API trả mảng; dạng trang (`results`) cũng đọc được để drawer không sập vì dữ liệu lạ.
+  const interviews = Array.isArray(query.data) ? query.data : query.data?.results || []
+  return { query, ...splitRounds(interviews) }
 }

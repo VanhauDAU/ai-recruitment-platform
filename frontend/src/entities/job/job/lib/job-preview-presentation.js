@@ -1,15 +1,6 @@
 import { m } from '@/shared/config/i18n'
 import { WORK_TYPE_LABELS } from './job-options'
-
-const WEEKDAY_LABELS = {
-  1: m.job_weekday_mon(),
-  2: m.job_weekday_tue(),
-  3: m.job_weekday_wed(),
-  4: m.job_weekday_thu(),
-  5: m.job_weekday_fri(),
-  6: m.job_weekday_sat(),
-  7: m.job_weekday_sun(),
-}
+import { jobScheduleDays, jobScheduleTime } from './job-requirement-labels'
 
 function uniqueLines(lines) {
   return [...new Set(lines.map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean))]
@@ -43,14 +34,8 @@ export function previewLocationLines(job) {
 
 function scheduleLine(item) {
   if (!item.weekday_from || !item.weekday_to) return item.note || ''
-  const days = item.weekday_from === item.weekday_to
-    ? WEEKDAY_LABELS[item.weekday_from]
-    : `${WEEKDAY_LABELS[item.weekday_from]} - ${WEEKDAY_LABELS[item.weekday_to]}`
-  const time = item.start_time && item.end_time
-    ? `${item.start_time.slice(0, 5)} - ${item.end_time.slice(0, 5)}${item.is_overnight ? m.job_schedule_next_day() : ''}`
-    : ''
   const note = item.note?.trim() ? ` (${item.note.trim()})` : ''
-  return [days, time].filter(Boolean).join(', ') + note
+  return [jobScheduleDays(item), jobScheduleTime(item)].filter(Boolean).join(', ') + note
 }
 
 export function previewScheduleLines(job) {

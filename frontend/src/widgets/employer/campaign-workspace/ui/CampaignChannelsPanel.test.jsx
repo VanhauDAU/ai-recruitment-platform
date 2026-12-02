@@ -1,31 +1,17 @@
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import CampaignChannelsPanel from './CampaignChannelsPanel'
 
 vi.mock('@/features/employer/campaign/manage-campaign-channels', () => ({
-  CampaignChannelBoard: () => <p>Bảng kênh</p>,
-  ChannelReport: () => <p>Bảng nguồn</p>,
+  CampaignChannelsList: ({ campaign }) => <p>Danh sách kênh của {campaign.public_id}</p>,
+  ChannelReport: ({ campaignId }) => <p>Bảng nguồn của {campaignId}</p>,
 }))
 
 describe('CampaignChannelsPanel', () => {
-  it('keeps one section open at a time and builds the report only once opened', async () => {
-    const user = userEvent.setup()
+  it('shows the channel list and the source comparison for the campaign', () => {
     render(<CampaignChannelsPanel campaign={{ public_id: 'camp_1' }} />)
-    const channels = screen.getByRole('button', { name: 'Kênh phân phối' })
-    const report = screen.getByRole('button', { name: 'Hiệu quả theo nguồn' })
 
-    expect(channels).toHaveAttribute('aria-expanded', 'true')
-    expect(report).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByText('Bảng kênh')).toBeInTheDocument()
-    expect(screen.queryByText('Bảng nguồn')).not.toBeInTheDocument()
-
-    await user.click(report)
-    expect(report).toHaveAttribute('aria-expanded', 'true')
-    expect(channels).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByText('Bảng nguồn')).toBeInTheDocument()
-
-    await user.click(report)
-    expect(report).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByText('Danh sách kênh của camp_1')).toBeInTheDocument()
+    expect(screen.getByText('Bảng nguồn của camp_1')).toBeInTheDocument()
   })
 })

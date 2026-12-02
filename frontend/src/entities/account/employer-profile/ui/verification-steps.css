@@ -1,0 +1,58 @@
+/* Bước xác thực NTD (entity employer-profile). Nạp cùng chunk dùng nó. */
+.vsteps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+
+.vsteps__item {
+  --vs-tone: var(--ds-fg-subtle);
+  --vs-tone-soft: var(--ds-subtle);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+.vsteps__item + .vsteps__item { border-top: 1px solid var(--ds-line); }
+.vsteps__item[data-tone='success'] { --vs-tone: var(--ds-success); --vs-tone-soft: var(--ds-success-soft); }
+.vsteps__item[data-tone='warning'] { --vs-tone: var(--ds-warning); --vs-tone-soft: var(--ds-warning-soft); }
+.vsteps__item[data-tone='danger'] { --vs-tone: var(--ds-danger); --vs-tone-soft: var(--ds-danger-soft); }
+
+.vsteps__icon {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--vs-tone-soft);
+  color: var(--vs-tone);
+  font-size: 18px;
+}
+.vsteps__text { min-width: 0; }
+.vsteps__title { margin: 0; color: var(--ds-fg); font-size: 14px; font-weight: 600; line-height: 20px; }
+.vsteps__item[data-tone='success'] .vsteps__title { color: var(--ds-fg-muted); }
+.vsteps__description { margin: 2px 0 0; color: var(--ds-fg-subtle); font-size: 13px; line-height: 18px; }
+.vsteps__end { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.vsteps__done { color: var(--ds-success); font-size: 13px; font-weight: 600; }
+
+@media (max-width: 479.98px) {
+  .vsteps__item { grid-template-columns: auto minmax(0, 1fr); }
+  .vsteps__end { grid-column: 2; justify-content: flex-start; }
+}
+
+.vsteps--compact { gap: 2px; }
+.vsteps__link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 8px;
+  border-radius: var(--ds-radius);
+  color: var(--ds-fg);
+  font-size: 14px;
+  text-decoration: none;
+}
+.vsteps__link:hover { background: var(--ds-subtle); color: var(--ds-fg); }
+.vsteps__link:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 1px; }
+.vsteps__link > .lucide:first-child { color: var(--ds-fg-faint); }
+.vsteps__link[data-tone='success'] > .lucide:first-child { color: var(--ds-success); }
+.vsteps__label { min-width: 0; flex: 1; }
+.vsteps__arrow { color: var(--ds-fg-faint); }

@@ -240,8 +240,8 @@ msgstr "A candidate is waiting for your response to their application for %(job)
 msgid "%(count)s hồ sơ vị trí %(job)s đang chờ bạn phản hồi."
 msgstr "%(count)s applications for %(job)s are waiting for your response."
 
-msgid "CV này là tệp ứng viên tải lên nên không thể ẩn thông tin liên hệ để chia sẻ."
-msgstr "This CV is a file uploaded by the candidate, so contact details cannot be hidden for sharing."
+msgid "CV tải lên chỉ chia sẻ được dưới dạng hồ sơ trích xuất đã ẩn thông tin liên hệ, mà hồ sơ này chưa có (ứng viên không đồng ý phân tích bằng AI hoặc chưa đọc được tệp)."
+msgstr "An uploaded CV can only be shared as its extracted profile with contact details hidden, and this application has none (the candidate did not opt in to AI analysis or the file could not be read)."
 
 msgid "%(reviewer)s đã gửi đánh giá \"%(recommendation)s\" cho hồ sơ %(candidate)s — %(job)s."
 msgstr "%(reviewer)s submitted a \"%(recommendation)s\" review for %(candidate)s — %(job)s."

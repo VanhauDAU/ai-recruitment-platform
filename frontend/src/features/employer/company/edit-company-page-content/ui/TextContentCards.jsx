@@ -1,6 +1,7 @@
-import { Form, Input } from 'antd'
+import { useWatch } from 'react-hook-form'
 import { parseCompanyVideoUrl } from '@/entities/company/company'
 import { m } from '@/shared/config/i18n'
+import { FormField, Input } from '@/shared/ui/core'
 import RichTextEditor from '@/shared/ui/rich-text/RichTextEditor'
 import { cardStatus, changedFields, contentValue } from '../model/content-form'
 import ContentCard from './ContentCard'
@@ -8,7 +9,6 @@ import { GalleryField, ImageField } from './ImageFields'
 
 const HTTP_URL = /^https?:\/\/\S+$/i
 const PROVIDER_LABELS = { youtube: 'YouTube', vimeo: 'Vimeo' }
-
 const MEDIA_ERROR_FIELDS = { logo_pending: 'logo_file', logo: 'logo_file', cover_pending: 'cover_file', cover: 'cover_file' }
 
 export function HeroCard({ page, readOnly }) {
@@ -21,25 +21,30 @@ export function HeroCard({ page, readOnly }) {
       description={m.employer_company_hero_description()}
       {...cardStatus(page, 'hero')}
       readOnly={readOnly}
-      initialValues={{ headline, logo_file: null, cover_file: null }}
+      defaultValues={{ headline, logo_file: null, cover_file: null }}
       errorName={([field, ...rest]) => [MEDIA_ERROR_FIELDS[field] || field, ...rest]}
+      afterSave={(values) => ({ ...values, logo_file: null, cover_file: null })}
       toSubmission={(values) => ({
         changes: changedFields({ headline: (values.headline || '').trim() }, { headline }),
         files: { logo: values.logo_file, cover: values.cover_file },
       })}
     >
-      {({ readOnly: locked }) => (
+      {({ locked }) => (
         <>
-          <Form.Item name="headline" label={m.employer_company_hero_headline()}>
-            <Input maxLength={page.registry.limits?.headline ?? 160} showCount placeholder={m.employer_company_hero_headline_placeholder()} />
-          </Form.Item>
-          <div className="company-content-media-row">
-            <Form.Item name="logo_file" label="Logo">
-              <ImageField label="Logo" currentUrl={form.pending?.logo_url || form.published.logo_url} disabled={locked} />
-            </Form.Item>
-            <Form.Item name="cover_file" label={m.employer_company_cover()} className="company-content-media-row__wide">
-              <ImageField label={m.employer_company_cover()} wide currentUrl={form.pending?.cover_image_url || form.published.cover_image_url} disabled={locked} />
-            </Form.Item>
+          <FormField name="headline" label={m.employer_company_hero_headline()}>
+            <Input disabled={locked} maxLength={page.registry.limits?.headline ?? 160} placeholder={m.employer_company_hero_headline_placeholder()} />
+          </FormField>
+          <div className="grid gap-4">
+            <FormField name="logo_file" label="Logo">
+              {({ value, onChange }) => (
+                <ImageField label="Logo" value={value} onChange={onChange} currentUrl={form.pending?.logo_url || form.published.logo_url} disabled={locked} />
+              )}
+            </FormField>
+            <FormField name="cover_file" label={m.employer_company_cover()}>
+              {({ value, onChange }) => (
+                <ImageField label={m.employer_company_cover()} wide value={value} onChange={onChange} currentUrl={form.pending?.cover_image_url || form.published.cover_image_url} disabled={locked} />
+              )}
+            </FormField>
           </div>
         </>
       )}
@@ -61,13 +66,22 @@ export function RichTextCard({ page, card, readOnly }) {
       title={title}
       {...cardStatus(page, card)}
       readOnly={readOnly}
-      initialValues={{ [field]: initial }}
+      defaultValues={{ [field]: initial }}
       toSubmission={(values) => ({ changes: changedFields({ [field]: values[field] || '' }, { [field]: initial }) })}
     >
-      {({ readOnly: locked }) => (
-        <Form.Item name={field} label={label}>
-          <RichTextEditor maxLength={10000} disabled={locked} placeholder={m.employer_company_rich_text_placeholder({ label: label.toLowerCase() })} />
-        </Form.Item>
+      {({ locked }) => (
+        <FormField name={field} label={label}>
+          {({ value, onChange, fieldState }) => (
+            <RichTextEditor
+              value={value || ''}
+              onChange={onChange}
+              maxLength={10000}
+              disabled={locked}
+              error={Boolean(fieldState.error)}
+              placeholder={m.employer_company_rich_text_placeholder({ label: label.toLowerCase() })}
+            />
+          )}
+        </FormField>
       )}
     </ContentCard>
   )
@@ -82,36 +96,37 @@ export function GalleryCard({ page, readOnly }) {
       title={m.employer_company_gallery_title()}
       {...cardStatus(page, 'gallery')}
       readOnly={readOnly}
-      initialValues={{ gallery: { deletions, files: [] } }}
+      defaultValues={{ gallery: { deletions, files: [] } }}
       errorName={([field, ...rest]) => (['gallery_deletions', 'gallery_pending', 'gallery'].includes(field) ? ['gallery'] : [field, ...rest])}
+      afterSave={({ gallery }) => ({ gallery: { deletions: gallery.deletions, files: [] } })}
       toSubmission={({ gallery }) => ({
         changes: changedFields({ gallery_deletions: gallery.deletions }, { gallery_deletions: deletions }),
         files: { gallery: gallery.files },
       })}
     >
-      {({ readOnly: locked }) => (
-        <Form.Item name="gallery" label={m.employer_company_gallery_label()}>
-          <GalleryField
-            published={form.published.gallery || []}
-            additions={form.pending?.gallery_additions || []}
-            limit={page.registry.limits?.gallery ?? 10}
-            disabled={locked}
-          />
-        </Form.Item>
+      {({ locked }) => (
+        <FormField name="gallery" label={m.employer_company_gallery_label()}>
+          {({ value, onChange }) => (
+            <GalleryField
+              value={value}
+              onChange={onChange}
+              published={form.published.gallery || []}
+              additions={form.pending?.gallery_additions || []}
+              limit={page.registry.limits?.gallery ?? 10}
+              disabled={locked}
+            />
+          )}
+        </FormField>
       )}
     </ContentCard>
   )
 }
 
-function videoRule(_, value) {
-  return !value?.trim() || parseCompanyVideoUrl(value)
-    ? Promise.resolve()
-    : Promise.reject(new Error(m.employer_company_video_invalid()))
-}
+const videoRule = (value) => !value?.trim() || Boolean(parseCompanyVideoUrl(value)) || m.employer_company_video_invalid()
 
-function VideoHint({ form }) {
-  const video = parseCompanyVideoUrl(Form.useWatch('video_url', form))
-  return video ? <p className="company-content-hint" role="status">{m.employer_company_video_hint({ provider: PROVIDER_LABELS[video.provider], id: video.video_id })}</p> : null
+function VideoHint() {
+  const video = parseCompanyVideoUrl(useWatch({ name: 'video_url' }))
+  return video ? <p className="m-0 text-sm text-fg-muted" role="status">{m.employer_company_video_hint({ provider: PROVIDER_LABELS[video.provider], id: video.video_id })}</p> : null
 }
 
 export function VideoCard({ page, readOnly }) {
@@ -122,15 +137,15 @@ export function VideoCard({ page, readOnly }) {
       title="Video"
       {...cardStatus(page, 'video')}
       readOnly={readOnly}
-      initialValues={{ video_url: initial }}
+      defaultValues={{ video_url: initial }}
       toSubmission={(values) => ({ changes: changedFields({ video_url: (values.video_url || '').trim() }, { video_url: initial }) })}
     >
-      {({ form }) => (
+      {({ locked }) => (
         <>
-          <Form.Item name="video_url" label={m.employer_company_video_label()} rules={[{ validator: videoRule }]}>
-            <Input inputMode="url" maxLength={300} placeholder="https://www.youtube.com/watch?v=…" />
-          </Form.Item>
-          <VideoHint form={form} />
+          <FormField name="video_url" label={m.employer_company_video_label()} rules={{ validate: videoRule }}>
+            <Input disabled={locked} inputMode="url" maxLength={300} placeholder="https://www.youtube.com/watch?v=…" />
+          </FormField>
+          <VideoHint />
         </>
       )}
     </ContentCard>
@@ -147,24 +162,26 @@ export function SocialLinksCard({ page, readOnly }) {
       title={m.employer_company_social_title()}
       {...cardStatus(page, 'social_links')}
       readOnly={readOnly}
-      initialValues={{ social_links: initial }}
+      defaultValues={{ social_links: initial }}
       toSubmission={(values) => {
         const links = Object.fromEntries(networks.map(({ key }) => [key, (values.social_links?.[key] || '').trim()]))
         return { changes: changedFields({ social_links: links }, { social_links: initial }) }
       }}
     >
-      <div className="company-content-grid">
-        {networks.map((network) => (
-          <Form.Item
-            key={network.key}
-            name={['social_links', network.key]}
-            label={network.label}
-            rules={[{ pattern: HTTP_URL, message: m.employer_company_social_url_invalid() }]}
-          >
-            <Input inputMode="url" maxLength={300} placeholder={network.placeholder} />
-          </Form.Item>
-        ))}
-      </div>
+      {({ locked }) => (
+        <div className="grid gap-4 md:grid-cols-2">
+          {networks.map((network) => (
+            <FormField
+              key={network.key}
+              name={`social_links.${network.key}`}
+              label={network.label}
+              rules={{ validate: (value) => !value?.trim() || HTTP_URL.test(value.trim()) || m.employer_company_social_url_invalid() }}
+            >
+              <Input disabled={locked} inputMode="url" maxLength={300} placeholder={network.placeholder} />
+            </FormField>
+          ))}
+        </div>
+      )}
     </ContentCard>
   )
 }

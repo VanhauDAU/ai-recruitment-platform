@@ -23,6 +23,7 @@ import {
   latestAnnouncementRevision,
 } from '@/entities/content/announcement'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { LoadingState } from '@/shared/ui/core'
 import {
   KIND_LABELS,
   STATUS_COLORS,
@@ -129,7 +130,7 @@ export default function AnnouncementDetailDrawer({
           action={<Button onClick={onReload}>Tải bản mới nhất</Button>}
         />
       )}
-      {loading && <Skeleton active paragraph={{ rows: 10 }} />}
+      {loading && <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 10 }} />} />}
       {error && (
         <Alert
           type="error"

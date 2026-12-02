@@ -11,6 +11,7 @@ vi.mock('../lazy/layouts.js', () => ({
   EmployerAuthLayout: () => null,
   EmployerMarketingLayout: () => null,
   EmployerSetupLayout: () => null,
+  EmployerWorkspaceLayout: () => null,
   MainLayout: () => null,
   OnboardingLayout: () => null,
 }))

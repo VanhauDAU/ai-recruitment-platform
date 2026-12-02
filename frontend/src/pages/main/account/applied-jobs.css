@@ -350,7 +350,7 @@ a.applied-job__title:hover {
   border-color: #f59e0b;
 }
 
-.applied-job__step-label .anticon {
+.applied-job__step-label .lucide {
   color: #94a3b8;
   font-size: 11px;
   margin-left: 3px;
@@ -377,13 +377,13 @@ a.applied-job__title:hover {
   width: 100%;
 }
 
-.applied-job__details-toggle .anticon {
+.applied-job__details-toggle .lucide {
   color: #94a3b8;
   font-size: 12px;
   transition: transform 0.2s;
 }
 
-.applied-job__details-toggle[aria-expanded='true'] .anticon {
+.applied-job__details-toggle[aria-expanded='true'] .lucide {
   transform: rotate(180deg);
 }
 

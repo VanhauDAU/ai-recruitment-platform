@@ -1,11 +1,12 @@
-import { DeleteOutlined, MoreOutlined, StopOutlined, UnlockOutlined } from '@ant-design/icons'
+import { BanIcon, EllipsisIcon, LockOpenIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { connectPath, useConversationOptions } from '@/entities/messaging/conversation'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { message as toast } from '@/shared/lib/toast'
-import { Button, Dialog, IconButton, MenuList, Popover } from '@/shared/ui/connect-kit'
+import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
+import { IconButton, Menu } from '@/shared/ui/core'
 
 /** Nút 3 chấm của một dòng hội thoại: xóa phía mình, chặn / bỏ chặn nhắn tin. */
 export default function ConversationMenu({ portal, conversation, active }) {
@@ -19,18 +20,15 @@ export default function ConversationMenu({ portal, conversation, active }) {
 
   const items = [
     blocked
-      ? { key: 'unblock', icon: <UnlockOutlined />, label: m.connect_menu_unblock() }
-      : { key: 'block', icon: <StopOutlined />, label: m.connect_menu_block() },
-    { key: 'delete', icon: <DeleteOutlined />, label: m.connect_menu_delete() },
+      ? {
+        key: 'unblock',
+        icon: <LockOpenIcon aria-hidden />,
+        label: m.connect_menu_unblock(),
+        onSelect: () => block.mutate(false, { onSuccess: () => toast.success(m.connect_unblocked_done()), onError: fail }),
+      }
+      : { key: 'block', icon: <BanIcon aria-hidden />, label: m.connect_menu_block(), onSelect: () => setConfirm('block') },
+    { key: 'delete', icon: <Trash2Icon aria-hidden />, label: m.connect_menu_delete(), danger: true, onSelect: () => setConfirm('delete') },
   ]
-  const select = (item) => {
-    setOpen(false)
-    if (item.key === 'unblock') {
-      block.mutate(false, { onSuccess: () => toast.success(m.connect_unblocked_done()), onError: fail })
-    } else {
-      setConfirm(item.key)
-    }
-  }
   const run = () => {
     if (confirm === 'delete') {
       clear.mutate(undefined, {
@@ -54,37 +52,23 @@ export default function ConversationMenu({ portal, conversation, active }) {
 
   return (
     <div className={`pc-conv-item__menu${open || confirm ? ' pc-conv-item__menu--open' : ''}`}>
-      <Popover
+      <Menu
         open={open}
         onOpenChange={setOpen}
-        align="end"
-        side="bottom"
-        label={m.connect_menu_label()}
-        trigger={({ toggle }) => (
-          <IconButton label={m.connect_menu_label()} aria-expanded={open} onClick={toggle}>
-            <MoreOutlined />
-          </IconButton>
-        )}
-      >
-        <MenuList items={items} onSelect={select} />
-      </Popover>
-      <Dialog
+        items={items}
+        trigger={<IconButton label={m.connect_menu_label()} size="sm"><EllipsisIcon aria-hidden /></IconButton>}
+      />
+      <ConfirmActionModal
         open={Boolean(confirm)}
+        danger={confirm === 'delete'}
         title={confirm === 'delete' ? m.connect_delete_title() : m.connect_block_title({ name })}
-        onClose={() => setConfirm(null)}
-        footer={(
-          <>
-            <Button variant="ink" onClick={() => setConfirm(null)}>{m.connect_cancel()}</Button>
-            <Button variant="primary" loading={clear.isPending || block.isPending} onClick={run}>
-              {confirm === 'delete' ? m.connect_menu_delete() : m.connect_menu_block()}
-            </Button>
-          </>
-        )}
-      >
-        <p className="pc-dialog__hint">
-          {confirm === 'delete' ? m.connect_delete_text({ name }) : m.connect_block_text()}
-        </p>
-      </Dialog>
+        description={confirm === 'delete' ? m.connect_delete_text({ name }) : m.connect_block_text()}
+        cancelText={m.connect_cancel()}
+        confirmText={confirm === 'delete' ? m.connect_menu_delete() : m.connect_menu_block()}
+        confirmLoading={clear.isPending || block.isPending}
+        onCancel={() => setConfirm(null)}
+        onConfirm={run}
+      />
     </div>
   )
 }

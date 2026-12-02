@@ -1,17 +1,15 @@
-import { ClockCircleOutlined } from '@ant-design/icons'
 import { useMutation } from '@tanstack/react-query'
-import { Button, Result } from 'antd'
-import { Link, useInRouterContext } from 'react-router'
-import dayjs from '@/shared/lib/dayjs'
+import { ClockIcon } from 'lucide-react'
 import { cancelMyCompanyJoinRequest } from '@/entities/account/employer-profile'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
 import { m } from '@/shared/config/i18n'
+import { EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
+import { formatDateTime } from '@/shared/lib/date-time'
 import { message } from '@/shared/lib/toast'
+import { Button, EmptyState, LinkButton } from '@/shared/ui/core'
 
-/** A join request waiting for its decider (owner, or admin); cancel it to pick another company. */
+/** Yêu cầu tham gia đang chờ người duyệt (quản lý công ty hoặc quản trị viên); hủy để chọn công ty khác. */
 export default function PendingCompanyJoin({ joinRequest, onChanged }) {
-  const inRouter = useInRouterContext()
   const cancel = useMutation({
     mutationFn: cancelMyCompanyJoinRequest,
     onSuccess: async () => {
@@ -20,38 +18,25 @@ export default function PendingCompanyJoin({ joinRequest, onChanged }) {
     },
     onError: (error) => message.error(getApiErrorMessage(error, m.employer_company_join_cancel_failed())),
   })
-  const backButton = inRouter ? (
-    <Link key="back" to={EMPLOYER_VERIFY_URL}>
-      <Button type="primary">{m.employer_company_join_back_to_verify()}</Button>
-    </Link>
-  ) : (
-    <a key="back" href={EMPLOYER_VERIFY_URL}>
-      <Button type="primary">{m.employer_company_join_back_to_verify()}</Button>
-    </a>
-  )
   return (
-    <Result
-      icon={<ClockCircleOutlined className="text-amber-500" />}
+    <EmptyState
+      icon={<ClockIcon className="text-warning" />}
       title={m.employer_company_join_pending_title({ company: joinRequest.company_name })}
-      subTitle={(
-        <div className="space-y-2">
-          <p>
-            {m.employer_company_join_pending_subtitle({
-              time: dayjs(joinRequest.created_at).format('DD/MM/YYYY HH:mm'),
-              decider: joinRequest.awaiting_admin
-                ? m.employer_company_join_decider_admin()
-                : m.employer_company_join_decider_owner(),
-            })}
-          </p>
-          <p className="text-xs text-slate-500">{m.employer_company_join_parallel_hint()}</p>
+      description={(
+        <>
+          {m.employer_company_join_pending_subtitle({
+            time: formatDateTime(joinRequest.created_at),
+            decider: joinRequest.awaiting_admin ? m.employer_company_join_decider_admin() : m.employer_company_join_decider_owner(),
+          })}
+          <span className="mt-2 block text-xs text-fg-subtle">{m.employer_company_join_parallel_hint()}</span>
+        </>
+      )}
+      action={(
+        <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row">
+          <Button loading={cancel.isPending} onClick={() => cancel.mutate()}>{m.employer_company_join_cancel()}</Button>
+          <LinkButton variant="primary" to={EMPLOYER_VERIFY_URL}>{m.employer_company_join_back_to_verify()}</LinkButton>
         </div>
       )}
-      extra={[
-        backButton,
-        <Button key="cancel" loading={cancel.isPending} onClick={() => cancel.mutate()}>
-          {m.employer_company_join_cancel()}
-        </Button>,
-      ]}
     />
   )
 }

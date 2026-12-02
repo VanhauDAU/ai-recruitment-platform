@@ -12,6 +12,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
+import { LoadingState } from '@/shared/ui/core'
 import { BENEFIT_CATEGORIES, LOOKUPS, notifyWithUndo } from '../model/catalog'
 import { foldText } from '../model/category-tree'
 import './catalog.css'
@@ -168,7 +169,7 @@ export default function LookupCatalog({ kind }) {
       {config.reorder && !term && <p className="skill-catalog__muted">{m.admin_catalog_benefit_order_help()}</p>}
 
       {query.isError && <Alert type="error" showIcon message={m.admin_catalog_load_failed()} action={<Button size="small" onClick={() => query.refetch()}>{m.admin_catalog_retry()}</Button>} />}
-      {query.isPending && <Skeleton active title={false} paragraph={{ rows: 8 }} />}
+      {query.isPending && <LoadingState delay={600} fallback={<Skeleton active title={false} paragraph={{ rows: 8 }} />} />}
       {query.isSuccess && (
         <Table
           rowKey="id"

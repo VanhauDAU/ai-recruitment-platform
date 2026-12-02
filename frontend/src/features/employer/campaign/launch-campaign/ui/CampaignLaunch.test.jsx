@@ -13,8 +13,8 @@ const mocks = vi.hoisted(() => ({
   getJobPostingContext: vi.fn(),
 }))
 
-vi.mock('@/entities/campaign/campaign', () => ({
-  campaignKeys: { all: ['campaigns'], launch: (id) => ['campaigns', 'launch', id] },
+vi.mock('@/entities/campaign/campaign', async (importOriginal) => ({
+  ...await importOriginal(),
   saveCampaignLaunchSelection: mocks.saveCampaignLaunchSelection,
   launchCampaign: mocks.launchCampaign,
 }))
@@ -22,6 +22,20 @@ vi.mock('@/entities/job/job', () => ({
   jobKeys: { postingContext: ['jobs', 'posting-context'] },
   getJobPostingContext: mocks.getJobPostingContext,
 }))
+
+// Hàng nút do wizard vẽ; ở đây vẽ tối giản để bấm được hành động của bước.
+const selectionActions = ({ save, pending, status }) => (
+  <>
+    <p>{status}</p>
+    <button type="button" disabled={pending} onClick={save}>Lưu và tiếp tục</button>
+  </>
+)
+const launchActions = ({ launch, blocked, status, label }) => (
+  <>
+    <p>{status}</p>
+    <button type="button" disabled={Boolean(blocked)} onClick={launch}>{label}</button>
+  </>
+)
 
 const campaign = { public_id: 'camp_1', name: 'Tuyển Backend', status: 'draft', start_date: '2026-12-01' }
 const overview = {
@@ -59,7 +73,7 @@ describe('campaign launch steps', () => {
     const user = userEvent.setup()
     const onSaved = vi.fn()
     mocks.saveCampaignLaunchSelection.mockResolvedValue(overview)
-    renderWithClient(<CampaignJobSelection campaign={campaign} overview={overview} onSaved={onSaved} />)
+    renderWithClient(<CampaignJobSelection campaign={campaign} overview={overview} onSaved={onSaved} renderActions={selectionActions} />)
 
     await user.click(screen.getByRole('checkbox', { name: /Backend đang tuyển/ }))
     await user.click(screen.getByRole('button', { name: 'Lưu và tiếp tục' }))
@@ -80,7 +94,7 @@ describe('campaign launch steps', () => {
     const user = userEvent.setup()
     const onLaunched = vi.fn()
     mocks.launchCampaign.mockResolvedValue({ public_id: 'camp_1', status: 'scheduled' })
-    renderWithClient(<CampaignLaunchReview campaign={campaign} overview={overview} onLaunched={onLaunched} />)
+    renderWithClient(<CampaignLaunchReview campaign={campaign} overview={overview} onLaunched={onLaunched} renderActions={launchActions} />)
 
     const submit = screen.getByRole('button', { name: 'Kích hoạt chiến dịch' })
     expect(submit).toBeDisabled()
@@ -100,6 +114,7 @@ describe('campaign launch steps', () => {
     renderWithClient(
       <CampaignLaunchReview
         campaign={campaign}
+        renderActions={launchActions}
         overview={{
           ...overview,
           can_schedule: false,
@@ -112,11 +127,11 @@ describe('campaign launch steps', () => {
       />,
     )
 
-    expect(screen.getByRole('heading', { name: 'Còn 1 việc trước khi kích hoạt' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Còn 2 việc trước khi kích hoạt' })).toBeInTheDocument()
     expect(screen.getByText('Chọn tin.')).toBeInTheDocument()
-    expect(screen.getByText('Còn 1 việc cần xong trước khi kích hoạt.')).toBeInTheDocument()
+    expect(screen.getByText('Còn 2 việc cần xong trước khi kích hoạt.')).toBeInTheDocument()
     expect(screen.getByText('Tin nháp còn thiếu: benefits')).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /Lên lịch/ })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: /Lên lịch/ })).toHaveAttribute('aria-disabled', 'true')
     expect(screen.getByRole('button', { name: 'Kích hoạt chiến dịch' })).toBeDisabled()
   })
 

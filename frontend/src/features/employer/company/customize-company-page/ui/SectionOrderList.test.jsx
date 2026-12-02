@@ -77,7 +77,7 @@ describe('SectionOrderList', () => {
   it('disables every control for a read-only viewer', () => {
     renderList({ disabled: true })
 
-    screen.getAllByRole('switch').forEach((control) => expect(control).toBeDisabled())
+    screen.getAllByRole('switch').forEach((control) => expect(control).toHaveAttribute('data-disabled'))
     screen.getAllByRole('button').forEach((control) => expect(control).toBeDisabled())
   })
 })

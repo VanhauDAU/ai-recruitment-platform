@@ -7,6 +7,7 @@ import { adminCvSamples, archiveAdminCvSample, generateAdminCvSamples, publishAd
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
 import { AdminPanel } from '@/shared/ui/admin'
+import { LoadingState } from '@/shared/ui/core'
 import { bandLabel, localeLabel, sampleDocument } from '../model/catalog'
 import SampleEditorDrawer from './SampleEditorDrawer'
 
@@ -35,7 +36,7 @@ export default function ReviewQueue() {
     },
     onError: (error) => message.error(getApiErrorMessage(error, 'Không thể thực hiện thao tác.')),
   })
-  if (isLoading) return <Skeleton active paragraph={{ rows: 6 }} />
+  if (isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 6 }} />} />
   if (data.length === 0) return <Empty description="Không có bản nào chờ duyệt. Bản AI viết xong sẽ hiện ở đây." />
   const selected = data.find((sample) => sample.public_id === selectedId) || data[0]
   return <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">

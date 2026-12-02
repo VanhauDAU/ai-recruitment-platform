@@ -1,6 +1,5 @@
 import { DndContext, DragOverlay, PointerSensor, useDraggable, useDroppable, useSensor, useSensors } from '@dnd-kit/core'
 import { useInfiniteQuery } from '@tanstack/react-query'
-import { Button, Empty, Skeleton } from 'antd'
 import { useState } from 'react'
 import {
   APPLICATION_STATUS_TONES,
@@ -11,28 +10,32 @@ import {
 import { FitScoreChip } from '@/entities/application/job-fit'
 import { useApplicationDecision } from '@/features/employer/candidate/application-status-decision'
 import { m } from '@/shared/config/i18n'
-import { formatApplicationDate, initialsOf, KANBAN_COLUMNS } from '../model/application-workspace'
+import { formatDate } from '@/shared/lib/format'
+import { Avatar, Badge, Button, CountBadge, EmptyState, SkeletonText, StatusDot } from '@/shared/ui/core'
+import { candidateNameOf, KANBAN_COLUMNS } from '../model/application-workspace'
 import ApplicationRowMenu from './ApplicationRowMenu'
 import InterviewBadge from './InterviewBadge'
+import './application-workspace.css'
 
 const COLUMN_SIZE = 20
-const nameOf = (application) => application.candidate_name || application.candidate_email || m.employer_workspace_app_candidate_fallback()
 
 function KanbanCard({ application, overlay = false, onOpen, onDecide, onSchedule }) {
-  const name = nameOf(application)
+  const name = candidateNameOf(application)
   const submission = application.submission_number || 1
   return (
-    <article className={`aw-kcard${overlay ? ' is-overlay' : ''}`}>
-      <div className="aw-kcard__head">
-        <span className="aw-avatar aw-avatar--sm" aria-hidden>{initialsOf(name)}</span>
-        <button type="button" className="aw-kcard__name" onClick={() => onOpen?.()}>{name}</button>
-        {application.status === 'submitted' && <span className="aw-new">{m.employer_workspace_app_new_badge()}</span>}
-        {!overlay && <ApplicationRowMenu application={application} candidateName={name} onOpen={onOpen} onDecide={onDecide} onSchedule={onSchedule} />}
+    <article className="aw-kcard" data-overlay={overlay || undefined}>
+      <div className="flex min-w-0 items-center gap-2">
+        <Avatar name={name} size="xs" />
+        <button type="button" className="min-w-0 flex-1 truncate text-left text-[13px] font-semibold hover:text-brand-strong" onClick={() => onOpen?.()}>
+          {name}
+        </button>
+        {application.status === 'submitted' && <Badge tone="brand">{m.employer_workspace_app_new_badge()}</Badge>}
+        {!overlay && <ApplicationRowMenu application={application} onOpen={onOpen} onDecide={onDecide} onSchedule={onSchedule} />}
       </div>
       <FitScoreChip status={application.ai_match_status} score={application.ai_match_score} level={application.ai_match_level} />
       {!overlay && <InterviewBadge application={application} onOpen={() => onOpen?.('interviews')} onSchedule={onSchedule} />}
-      <p className="aw-kcard__meta">
-        {formatApplicationDate(application.applied_at)}
+      <p className="m-0 text-xs text-fg-faint">
+        {formatDate(application.applied_at)}
         {submission > 1 && ` · ${m.employer_workspace_app_resubmitted({ number: submission })}`}
       </p>
     </article>
@@ -42,7 +45,7 @@ function KanbanCard({ application, overlay = false, onOpen, onDecide, onSchedule
 function DraggableCard({ application, onOpen, onDecide, onSchedule }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: application.public_id, data: { application } })
   return (
-    <li ref={setNodeRef} {...attributes} {...listeners} className={isDragging ? 'aw-kcard-slot is-dragging' : 'aw-kcard-slot'}>
+    <li ref={setNodeRef} {...attributes} {...listeners} className="aw-kcard-slot" data-dragging={isDragging || undefined}>
       <KanbanCard application={application} onOpen={onOpen} onDecide={onDecide} onSchedule={onSchedule} />
     </li>
   )
@@ -61,24 +64,29 @@ function KanbanColumn({ status, params, dragging, onOpen, onDecide, onSchedule }
   const { setNodeRef, isOver } = useDroppable({ id: status, disabled: !allowed })
   const rows = query.data?.pages.flatMap((page) => page.results || []) || []
   const count = query.data?.pages[0]?.count ?? 0
-  const state = dragging ? (allowed ? ' is-allowed' : ' is-blocked') : ''
+  const label = RECRUITER_APPLICATION_STATUS_LABELS[status]
 
   return (
     <section
       ref={setNodeRef}
-      aria-label={RECRUITER_APPLICATION_STATUS_LABELS[status]}
-      className={`aw-kcol${state}${isOver && allowed ? ' is-over' : ''}`}
+      aria-label={label}
+      className="aw-kcol"
+      data-drop={dragging ? (allowed ? 'allowed' : 'blocked') : undefined}
+      data-over={(isOver && allowed) || undefined}
     >
-      <header className="aw-kcol__head">
-        <span className={`ws-dot ws-tone-${APPLICATION_STATUS_TONES[status]}`} aria-hidden />
-        <h3>{RECRUITER_APPLICATION_STATUS_LABELS[status]}</h3>
-        <span className="aw-kcol__count">{count}</span>
+      <header className="flex items-center gap-2 px-1.5 py-1">
+        <h3 className="m-0 flex-1 text-[13px] font-semibold">
+          <StatusDot tone={APPLICATION_STATUS_TONES[status]}>{label}</StatusDot>
+        </h3>
+        <CountBadge count={count} muted />
       </header>
-      {query.isLoading && <Skeleton active paragraph={{ rows: 3 }} />}
+      {query.isLoading && <SkeletonText lines={3} />}
       {!query.isLoading && rows.length === 0 && (
-        <p className="aw-kcol__empty">{allowed ? m.employer_workspace_app_kanban_drop({ status: RECRUITER_APPLICATION_STATUS_LABELS[status] }) : m.employer_workspace_app_kanban_empty()}</p>
+        <p className="m-0 rounded-lg border border-dashed border-line-strong px-2 py-4 text-center text-xs text-fg-faint">
+          {allowed ? m.employer_workspace_app_kanban_drop({ status: label }) : m.employer_workspace_app_kanban_empty()}
+        </p>
       )}
-      <ul className="aw-kcol__list">
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {rows.map((application) => (
           <DraggableCard
             key={application.public_id}
@@ -90,7 +98,7 @@ function KanbanColumn({ status, params, dragging, onOpen, onDecide, onSchedule }
         ))}
       </ul>
       {query.hasNextPage && (
-        <Button type="text" size="small" loading={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>
+        <Button variant="ghost" size="sm" loading={query.isFetchingNextPage} onClick={() => query.fetchNextPage()}>
           {m.employer_workspace_app_kanban_more({ count: count - rows.length })}
         </Button>
       )}
@@ -111,10 +119,10 @@ export default function ApplicationKanban({ workspace }) {
   const [dragging, setDragging] = useState(null)
   const { ordering, filterParams } = workspace
   const { status: _status, scope: _scope, ...params } = filterParams
-  if (ordering !== 'newest') params.ordering = ordering
+  if (ordering) params.ordering = ordering
 
   if (!workspace.filters.job) {
-    return <div className="wt-empty"><Empty description={m.employer_workspace_app_kanban_pick_job()} /></div>
+    return <EmptyState title={m.employer_workspace_app_kanban_pick_job()} />
   }
 
   return (

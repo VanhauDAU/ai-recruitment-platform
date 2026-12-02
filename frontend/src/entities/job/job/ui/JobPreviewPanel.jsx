@@ -1,9 +1,4 @@
-import {
-  ClockCircleOutlined,
-  EnvironmentOutlined,
-  EyeOutlined,
-  SafetyCertificateOutlined,
-} from '@ant-design/icons'
+import { ClockIcon, EyeIcon, MapPinIcon, ShieldCheckIcon } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import {
@@ -128,17 +123,17 @@ export default function JobPreviewPanel({
         <div className="mt-5 flex flex-wrap gap-2">
           {locationLabel && (
             <span className="inline-flex items-center gap-1 rounded bg-gray-100 px-2 py-1 text-[11px] font-medium text-gray-500">
-              <EnvironmentOutlined /> {locationLabel}
+              <MapPinIcon /> {locationLabel}
             </span>
           )}
           {job.experience_years && (
             <span className="inline-flex items-center gap-1 rounded bg-gray-100 px-2 py-1 text-[11px] font-medium text-gray-500">
-              <SafetyCertificateOutlined /> {EXPERIENCE_YEARS_LABELS[job.experience_years]}
+              <ShieldCheckIcon /> {EXPERIENCE_YEARS_LABELS[job.experience_years]}
             </span>
           )}
           {deadlineLabel && (
             <span className="inline-flex items-center gap-1 rounded bg-gray-100 px-2 py-1 text-[11px] font-medium text-gray-500">
-              <ClockCircleOutlined /> {deadlineLabel}
+              <ClockIcon /> {deadlineLabel}
             </span>
           )}
         </div>
@@ -174,7 +169,7 @@ export default function JobPreviewPanel({
           onClick={onViewDetail}
           className="inline-flex h-10 flex-[2] cursor-pointer items-center justify-center gap-2 rounded-md bg-[var(--brand-primary)] text-sm font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"
         >
-          <EyeOutlined className="text-xs" />
+          <EyeIcon className="text-xs" />
           {m.common_show_details()}
         </button>
       </div>

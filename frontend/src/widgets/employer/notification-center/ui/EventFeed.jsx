@@ -1,8 +1,6 @@
-import { Button, Tooltip } from 'antd'
 import { Fragment } from 'react'
-import { Link } from 'react-router'
-import { employerNotificationTone } from '@/entities/notification/employer-notification'
 import { m } from '@/shared/config/i18n'
+import { cx } from '@/shared/lib/cx'
 import {
   formatClockTime,
   formatDateTime,
@@ -10,59 +8,63 @@ import {
   formatTimeAgo,
   localDayKey,
 } from '@/shared/lib/date-time'
-import DuotoneIcon from '@/shared/ui/icons/DuotoneIcon'
-import { EMPLOYER_EVENT_CATEGORIES, EVENT_ICONS } from '../model/event-filters'
-import '@/shared/ui/workspace-list/workspace-list.css'
-import './event-feed.css'
+import { Pagination, SkeletonText, TextLink } from '@/shared/ui/core'
+import { Page, PageHeader, Panel } from '@/shared/ui/layout'
+import { EMPLOYER_EVENT_CATEGORIES } from '../model/event-filters'
+import { EVENT_FEED_PAGE_SIZE } from '../model/use-event-feed'
 
-const CATEGORIES = Object.fromEntries(EMPLOYER_EVENT_CATEGORIES.map((item) => [item.value, item]))
+export function FeedSkeleton() {
+  return <div className="p-4"><SkeletonText avatar lines={3} /></div>
+}
 
 /**
- * Two columns from 1024px: a side rail (summary + group navigation) and the
- * feed. Below that the rail stacks on top and the groups scroll sideways.
+ * Khuôn trang thông báo/nhật ký: đầu trang, cột lọc nhóm bên trái (desktop) hoặc dải cuộn
+ * ngang (mobile), và một Panel chứa danh sách.
  */
-export function FeedLayout({ titleId, title, side, children }) {
+export function FeedPage({ header, nav, aside, children }) {
   return (
-    <section className="ef-shell" aria-labelledby={titleId}>
-      <h1 id={titleId} className="sr-only">{title}</h1>
-      <aside className="ef-side">{side}</aside>
-      <div className="ef-main">{children}</div>
-    </section>
+    <Page>
+      <PageHeader {...header} />
+      <div className="grid items-start gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-4">
+          {nav}
+          {aside}
+        </div>
+        <Panel flush>{children}</Panel>
+      </div>
+    </Page>
   )
 }
 
-/** Big number on a quiet card: "3 chưa đọc", "32 hoạt động". */
-export function FeedSummary({ eyebrow, value, unit, hint, children }) {
-  return (
-    <div className="ef-summary">
-      <p className="ef-summary__eyebrow">{eyebrow}</p>
-      <p className="ef-summary__figure">
-        <span className="ef-summary__value">{value ?? '–'}</span>
-        <span className="ef-summary__unit">{unit}</span>
-      </p>
-      {hint && <p className="ef-summary__hint">{hint}</p>}
-      {children}
-    </div>
-  )
-}
-
-/** Group navigation; the selected group filters the feed. */
+/** Nhóm sự kiện; nhóm đang chọn lọc danh sách. `items`: `{ value, countKey, icon, label }`. */
 export function CategoryNav({ value, counts, onChange, items = EMPLOYER_EVENT_CATEGORIES }) {
   return (
-    <div role="group" aria-label={m.employer_workspace_event_category_aria()} className="ef-nav">
+    <div
+      role="group"
+      aria-label={m.employer_workspace_event_category_aria()}
+      className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:p-0"
+    >
       {items.map((item) => {
+        const Icon = item.icon
         const count = counts?.[item.countKey]
+        const active = value === item.value
         return (
           <button
             key={item.countKey}
             type="button"
-            aria-pressed={value === item.value}
-            className="ef-nav__item"
+            aria-pressed={active}
             onClick={() => onChange(item.value)}
+            className={cx(
+              'flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3 text-left text-[13px] font-medium',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
+              active
+                ? 'border-brand bg-brand-soft text-brand-strong'
+                : 'border-line bg-surface text-fg-muted hover:border-line-strong hover:text-fg lg:border-transparent lg:bg-transparent lg:hover:bg-subtle',
+            )}
           >
-            <DuotoneIcon name={item.icon} className="ef-nav__icon" />
-            <span className="ef-nav__label">{item.label}</span>
-            <span className={`ef-nav__count${count ? '' : ' is-zero'}`}>{count ?? ''}</span>
+            <Icon aria-hidden className={cx('size-4 shrink-0', !active && 'text-fg-faint')} />
+            <span className="whitespace-nowrap">{item.label}</span>
+            <span className={cx('ml-auto min-w-4 text-right text-xs tabular-nums', !count && 'text-fg-faint')}>{count ?? ''}</span>
           </button>
         )
       })}
@@ -70,31 +72,23 @@ export function CategoryNav({ value, counts, onChange, items = EMPLOYER_EVENT_CA
   )
 }
 
-/** Header of the feed column: the open group (or `title`) and its view switch. */
-export function FeedToolbar({ category, title, children }) {
+/** Đầu Panel danh sách: tên nhóm đang mở bên trái, công cụ lọc bên phải. */
+export function FeedToolbar({ title, children }) {
   return (
-    <div className="ef-toolbar">
-      <h2 className="ef-toolbar__title">{title || (CATEGORIES[category] || CATEGORIES['']).label}</h2>
-      <div className="ef-toolbar__tools">{children}</div>
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+      <h2 className="m-0 text-[15px] font-semibold text-fg">{title}</h2>
+      <div className="flex flex-wrap items-center gap-2">{children}</div>
     </div>
   )
 }
 
-/** Segmented switch; `options` are `{ value, label }`. */
-export function Segmented({ label, value, options, onChange }) {
-  return (
-    <div role="group" aria-label={label} className="ef-segmented">
-      {options.map((option) => (
-        <button key={option.value || 'all'} type="button" aria-pressed={value === option.value} onClick={() => onChange(option.value)}>
-          {option.label}
-        </button>
-      ))}
-    </div>
-  )
+/** Nhãn ngày nhỏ ("Hôm nay", "Hôm qua", thứ) trên một nhóm dòng. */
+export function DayLabel({ children }) {
+  return <h3 className="m-0 px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-fg-faint">{children}</h3>
 }
 
-/** Rows under day labels ("Hôm nay", "Hôm qua", weekday). */
-export function EventDayGroups({ items, timeOf, renderRow, variant = 'list' }) {
+/** Dòng nhóm theo ngày. */
+export function EventDayGroups({ items, timeOf, renderRow }) {
   const groups = []
   items.forEach((item) => {
     const day = localDayKey(timeOf(item))
@@ -102,69 +96,65 @@ export function EventDayGroups({ items, timeOf, renderRow, variant = 'list' }) {
     groups.at(-1).items.push(item)
   })
   return groups.map((group) => (
-    <section key={group.day} className="ef-group">
-      <h3 className="ef-day"><span>{formatRelativeDay(timeOf(group.items[0]))}</span></h3>
-      <div className={`ef-rows ef-rows--${variant}`}>
-        {group.items.map((item) => <Fragment key={item.public_id}>{renderRow(item)}</Fragment>)}
-      </div>
+    <section key={group.day} className="border-b border-line pb-1 last:border-b-0">
+      <DayLabel>{formatRelativeDay(timeOf(group.items[0]))}</DayLabel>
+      {group.items.map((item) => <Fragment key={item.public_id}>{renderRow(item)}</Fragment>)}
     </section>
   ))
 }
 
+const SEVERITY_DOTS = { warning: 'bg-warning', danger: 'bg-danger' }
+
 function EventTime({ time }) {
   const today = localDayKey(time) === localDayKey(new Date())
   return (
-    <Tooltip title={formatDateTime(time)}>
-      <time dateTime={time} className="ef-row__time">{today ? formatTimeAgo(time) : formatClockTime(time)}</time>
-    </Tooltip>
+    <time dateTime={time} title={formatDateTime(time)} className="whitespace-nowrap text-xs tabular-nums text-fg-subtle">
+      {today ? formatTimeAgo(time) : formatClockTime(time)}
+    </time>
   )
 }
 
 /**
- * One event in neutral tones: what happened, the title linking to the page
- * that handles it, an optional message, then group and meta. Only warnings
- * and failures carry color, as a small dot on the icon.
+ * Một sự kiện tông trung tính: icon việc đã xảy ra (chấm màu khi cần chú ý), tiêu đề dẫn tới
+ * trang xử lý (bấm cả dòng), nội dung, dòng phụ; bên phải là giờ hoặc `side` và `actions`.
  */
-export function EventRow({ event, title, time, message, meta, unread = false, onOpen, actions }) {
-  const category = CATEGORIES[event.category] || CATEGORIES.company
-  const severity = employerNotificationTone(event.event_type)
+export function EventRow({ icon: Icon, severity, eyebrow, title, to, onOpen, message, meta, unread = false, time, side, actions }) {
   return (
-    <article className={`ef-row${unread ? ' is-unread' : ''}`}>
-      <span aria-hidden className="ef-row__icon" data-severity={severity}>
-        <DuotoneIcon name={EVENT_ICONS[event.event_type] || category.icon} />
+    <article className="relative flex gap-3 px-4 py-2.5 hover:bg-subtle">
+      <span aria-hidden className="relative grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-surface text-fg-muted">
+        <Icon className="size-4" />
+        {SEVERITY_DOTS[severity] && <span className={cx('absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-surface', SEVERITY_DOTS[severity])} />}
       </span>
-      <div className="ef-row__body">
-        <div className="ef-row__head">
-          {event.action_path
-            ? <Link className="ef-row__title" to={event.action_path} onClick={() => onOpen?.(event)}>{title}</Link>
-            : <span className="ef-row__title">{title}</span>}
-          {unread && <span className="ef-row__dot" aria-label={m.ui_notification_unread()} />}
+      <div className="min-w-0 flex-1">
+        {eyebrow && <p className="m-0 text-xs font-semibold text-fg-subtle">{eyebrow}</p>}
+        <div className="flex items-start gap-2">
+          {to
+            ? (
+              <TextLink quiet to={to} onClick={() => onOpen?.()} className={cx('min-w-0 text-sm after:absolute after:inset-0', unread ? 'font-semibold' : 'font-medium')}>
+                {title}
+              </TextLink>
+            )
+            : <p className={cx('m-0 min-w-0 text-sm text-fg', unread ? 'font-semibold' : 'font-medium')}>{title}</p>}
+          {unread && <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand" role="img" aria-label={m.ui_notification_unread()} />}
         </div>
-        {message && <p className="ef-row__message">{message}</p>}
-        <p className="ef-row__meta">
-          <span>{category.label}</span>
-          {meta}
-        </p>
+        {message && <p className="m-0 mt-0.5 line-clamp-2 text-[13px] text-fg-muted">{message}</p>}
+        {meta && <p className="m-0 mt-1 flex flex-wrap gap-x-3 text-xs text-fg-subtle">{meta}</p>}
       </div>
-      <div className="ef-row__side">
-        <EventTime time={time} />
-        <div className="ef-row__actions">{actions}</div>
+      <div className="relative z-10 flex shrink-0 flex-col items-end gap-1">
+        {time && <EventTime time={time} />}
+        {side}
+        {actions}
       </div>
     </article>
   )
 }
 
-/** "Showing 20 of 54" with a button for the next page. */
-export function EventFeedFooter({ shown, total, query }) {
+/** Phân trang dưới danh sách. */
+export function FeedPagination({ page, total, onChange }) {
   if (!total) return null
   return (
-    <div className="ef-footer">
-      <span>{m.employer_workspace_shown_of({ shown, total })}</span>
-      {query.hasNextPage && (
-        <Button loading={query.isFetchingNextPage} onClick={() => query.fetchNextPage()} className="ef-more">
-          {m.employer_workspace_load_more()}
-        </Button>
-      )}
+    <div className="border-t border-line px-4 py-3">
+      <Pagination page={page} pageSize={EVENT_FEED_PAGE_SIZE} total={total} onChange={onChange} />
     </div>
   )
 }

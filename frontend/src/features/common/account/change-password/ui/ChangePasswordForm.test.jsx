@@ -1,5 +1,4 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { App } from 'antd'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -38,16 +37,14 @@ function renderForm(props = {}) {
   })
 
   return render(
-    <App>
-      <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={['/start']}>
           <Routes>
             <Route path="/start" element={<ChangePasswordForm {...props} />} />
             <Route path="/employer-phone" element={<p>Đích xác thực employer</p>} />
           </Routes>
         </MemoryRouter>
-      </QueryClientProvider>
-    </App>,
+    </QueryClientProvider>,
   )
 }
 
@@ -90,15 +87,11 @@ describe('ChangePasswordForm', () => {
       target: { value: 'CurrentPassword1' },
     })
     const passwordInput = screen.getByLabelText('Mật khẩu mới')
-    fireEvent.focus(passwordInput)
-    await waitFor(() => {
-      expect(screen.getByText('Chưa đạt yêu cầu')).toBeInTheDocument()
-    })
+    fireEvent.change(passwordInput, { target: { value: 'careerflow' } })
+    expect(await screen.findByText('Mật khẩu yếu')).toBeInTheDocument()
     fireEvent.change(passwordInput, { target: { value: 'CareerFlow872' } })
-    await waitFor(() => {
-      expect(screen.getByText('Đạt yêu cầu cơ bản')).toBeInTheDocument()
-    })
-    expect(screen.queryByText('Mật khẩu mạnh')).not.toBeInTheDocument()
+    expect(await screen.findByText('Mật khẩu mạnh')).toBeInTheDocument()
+    expect(screen.getByLabelText('Điều kiện mật khẩu')).not.toHaveTextContent('ký tự đặc biệt')
     fireEvent.change(screen.getByLabelText('Nhập lại mật khẩu mới'), {
       target: { value: 'CareerFlow872' },
     })
@@ -122,7 +115,7 @@ describe('ChangePasswordForm', () => {
 
     renderForm({ showEmail: true })
 
-    const alert = await screen.findByRole('alert')
+    const alert = (await screen.findByText('Tài khoản chưa có mật khẩu đăng nhập')).closest('[role="status"]')
     expect(alert).toHaveTextContent('Tài khoản chưa có mật khẩu đăng nhập')
     expect(alert).toHaveTextContent('candidate@example.com')
     expect(alert).toHaveTextContent('10 phút')
@@ -150,7 +143,7 @@ describe('ChangePasswordForm', () => {
 
     renderForm({ showEmail: true })
 
-    await screen.findByRole('alert')
+    await screen.findByText('Tài khoản chưa có mật khẩu đăng nhập')
     fireEvent.change(screen.getByLabelText('Mã xác minh qua email'), { target: { value: '000000' } })
     fireEvent.change(screen.getByLabelText('Mật khẩu mới'), { target: { value: 'CareerFlow872' } })
     fireEvent.change(screen.getByLabelText('Nhập lại mật khẩu mới'), { target: { value: 'CareerFlow872' } })
@@ -169,7 +162,7 @@ describe('ChangePasswordForm', () => {
 
     renderForm()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('không cần mã xác minh')
+    expect(await screen.findByText(/không cần mã xác minh/)).toBeInTheDocument()
     expect(screen.queryByLabelText('Mã xác minh qua email')).not.toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Mật khẩu mới'), { target: { value: 'CareerFlow872' } })
     fireEvent.change(screen.getByLabelText('Nhập lại mật khẩu mới'), { target: { value: 'CareerFlow872' } })
@@ -179,7 +172,7 @@ describe('ChangePasswordForm', () => {
     const codeInput = await screen.findByLabelText('Mã xác minh qua email')
     expect(mocks.changeCurrentPassword.mock.calls[0][0]).not.toHaveProperty('email_code')
     expect(mocks.message.warning).toHaveBeenCalled()
-    expect(screen.getByRole('alert')).toHaveTextContent('Gửi mã')
+    expect(screen.getByRole('button', { name: 'Gửi mã' })).toBeInTheDocument()
     expect(screen.getByLabelText('Mật khẩu mới')).toHaveValue('CareerFlow872')
 
     fireEvent.change(codeInput, { target: { value: '123456' } })

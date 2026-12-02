@@ -1,40 +1,33 @@
-import {
-  CheckCircleFilled,
-  FundProjectionScreenOutlined,
-  NotificationOutlined,
-  RobotOutlined,
-  SafetyCertificateOutlined,
-} from '@ant-design/icons'
-import { Button } from 'antd'
-import { Link } from 'react-router'
+import { BotIcon, CircleCheckIcon, KanbanIcon, MegaphoneIcon, ShieldCheckIcon } from 'lucide-react'
 import { employerAppPath, employerMarketingPath } from '@/shared/config/portals'
 import { m } from '@/shared/config/i18n'
+import { LinkButton } from '@/shared/ui/core'
 
 const SECTIONS = [
   {
     key: 'posting',
-    Icon: NotificationOutlined,
+    Icon: MegaphoneIcon,
     title: m.marketing_services_page_sections_posting_title,
     desc: m.marketing_services_page_sections_posting_desc,
     benefits: [m.marketing_services_page_sections_posting_benefits_1, m.marketing_services_page_sections_posting_benefits_2, m.marketing_services_page_sections_posting_benefits_3],
   },
   {
     key: 'pipeline',
-    Icon: FundProjectionScreenOutlined,
+    Icon: KanbanIcon,
     title: m.marketing_services_page_sections_pipeline_title,
     desc: m.marketing_services_page_sections_pipeline_desc,
     benefits: [m.marketing_services_page_sections_pipeline_benefits_1, m.marketing_services_page_sections_pipeline_benefits_2, m.marketing_services_page_sections_pipeline_benefits_3],
   },
   {
     key: 'ai',
-    Icon: RobotOutlined,
+    Icon: BotIcon,
     title: m.marketing_services_page_sections_ai_title,
     desc: m.marketing_services_page_sections_ai_desc,
     benefits: [m.marketing_services_page_sections_ai_benefits_1, m.marketing_services_page_sections_ai_benefits_2, m.marketing_services_page_sections_ai_benefits_3],
   },
   {
     key: 'branding',
-    Icon: SafetyCertificateOutlined,
+    Icon: ShieldCheckIcon,
     title: m.marketing_services_page_sections_branding_title,
     desc: m.marketing_services_page_sections_branding_desc,
     benefits: [m.marketing_services_page_sections_branding_benefits_1, m.marketing_services_page_sections_branding_benefits_2, m.marketing_services_page_sections_branding_benefits_3],
@@ -67,9 +60,9 @@ export default function EmployerServices() {
           <span className="rounded-full border border-[var(--brand-primary)]/20 bg-white px-4 py-2 text-xs font-extrabold uppercase tracking-[0.16em] text-[var(--brand-primary-hover)]">{m.marketing_services_page_eyebrow()}</span>
           <h1 className="mx-auto mt-6 max-w-4xl text-3xl font-black leading-tight text-slate-950 sm:text-5xl">{m.marketing_services_page_title()}</h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-600">{m.marketing_services_page_subtitle()}</p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row [&_a]:w-full sm:[&_a]:w-auto [&_.ant-btn]:w-full sm:[&_.ant-btn]:w-auto">
-            <Link to={employerAppPath('/dang-ky')}><Button type="primary" size="large" shape="round" className="!h-12 !px-7">{m.marketing_common_start_now()}</Button></Link>
-            <Link to={employerMarketingPath('/lien-he')}><Button size="large" shape="round" className="!h-12 !px-7">{m.marketing_nav_contact()}</Button></Link>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <LinkButton to={employerAppPath('/dang-ky')} variant="primary" size="lg">{m.marketing_common_start_now()}</LinkButton>
+            <LinkButton to={employerMarketingPath('/lien-he')} size="lg">{m.marketing_nav_contact()}</LinkButton>
           </div>
         </div>
       </section>
@@ -83,7 +76,7 @@ export default function EmployerServices() {
               <h2 className="mt-4 text-3xl font-extrabold text-slate-950">{title()}</h2>
               <p className="mt-4 text-lg leading-8 text-slate-600">{desc()}</p>
               <ul className="mt-6 space-y-3">
-                {benefits.map((benefit, i) => <li key={i} className="flex items-start gap-3 leading-7 text-slate-600"><CheckCircleFilled className="mt-1.5 text-[var(--brand-primary)]" />{benefit()}</li>)}
+                {benefits.map((benefit, i) => <li key={i} className="flex items-start gap-3 leading-7 text-slate-600"><CircleCheckIcon className="mt-1.5 text-[var(--brand-primary)]" />{benefit()}</li>)}
               </ul>
             </div>
           </section>
@@ -93,7 +86,7 @@ export default function EmployerServices() {
       <section className="bg-slate-950 px-4 py-14 text-white">
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
           <div><h2 className="text-2xl font-bold">{m.marketing_services_page_cta_title()}</h2><p className="mt-2 text-white/60">{m.marketing_services_page_cta_desc()}</p></div>
-          <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row [&_a]:w-full sm:[&_a]:w-auto [&_.ant-btn]:w-full sm:[&_.ant-btn]:w-auto"><Link to={employerAppPath('/dang-ky')}><Button type="primary" size="large" shape="round">{m.marketing_common_register()}</Button></Link><Link to={employerMarketingPath('/lien-he')}><Button ghost size="large" shape="round">{m.marketing_nav_contact()}</Button></Link></div>
+          <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto sm:flex-row"><LinkButton to={employerAppPath('/dang-ky')} variant="primary" size="lg">{m.marketing_common_register()}</LinkButton><LinkButton to={employerMarketingPath('/lien-he')} size="lg">{m.marketing_nav_contact()}</LinkButton></div>
         </div>
       </section>
     </>

@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { EmailVerificationBanner, LoginPromptProvider } from '@/features/common/account/auth'
 import { SavedJobsProvider } from '@/features/main/job/saved-jobs'
@@ -11,6 +12,7 @@ import { Footer } from '@/widgets/main/footer'
 import { JobPreferencesReminder } from '@/widgets/main/job-preferences-reminder'
 import { Header, MobileTabBar } from '@/widgets/main/header'
 import { PopularSearches } from '@/widgets/main/popular-searches'
+import { LoadingState } from '@/shared/ui/core'
 
 export default function MainLayout() {
   const { pathname } = useLocation()
@@ -19,7 +21,7 @@ export default function MainLayout() {
   // Trang xem CV (chủ sở hữu và link chia sẻ) tự có thanh thao tác toàn màn hình.
   const isCvViewer = /^\/cv\/[^/]+\/xem\/?$/.test(pathname) || pathname.startsWith('/cv/chia-se/')
 
-  if (isCvViewer) return <Outlet />
+  if (isCvViewer) return <Suspense fallback={<LoadingState fill delay={150} />}><Outlet /></Suspense>
 
   if (isCvRoute) {
     return (
@@ -35,7 +37,7 @@ export default function MainLayout() {
                 stickyOffset="4rem"
               />
               <main className="min-h-0 flex-1">
-                <Outlet />
+                <Suspense fallback={<LoadingState fill delay={150} />}><Outlet /></Suspense>
               </main>
               <FeedbackLauncher placement="editor" />
             </div>
@@ -67,7 +69,7 @@ export default function MainLayout() {
             {/* min-h-screen giữ footer + PopularSearches luôn nằm dưới fold, kể cả khi
                 nội dung async chưa về — tránh footer bị đẩy xuống gây layout shift (CLS). */}
             <main className="flex-1 min-h-screen">
-              <Outlet />
+              <Suspense fallback={<LoadingState fill delay={150} />}><Outlet /></Suspense>
             </main>
             <PopularSearches />
             <Footer />

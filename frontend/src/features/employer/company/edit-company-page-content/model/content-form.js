@@ -1,11 +1,12 @@
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 
+/** Trạng thái của từng khối nội dung → tone Badge + nhãn. */
 export const CONTENT_STATUS = {
-  published: ['green', m.employer_company_content_status_published()],
-  pending: ['gold', m.employer_company_content_status_pending()],
-  changes_requested: ['orange', m.employer_company_content_status_changes_requested()],
-  empty: ['default', m.employer_company_content_status_empty()],
+  published: { tone: 'success', label: m.employer_company_content_status_published() },
+  pending: { tone: 'progress', label: m.employer_company_content_status_pending() },
+  changes_requested: { tone: 'warning', label: m.employer_company_content_status_changes_requested() },
+  empty: { tone: 'neutral', label: m.employer_company_content_status_empty() },
 }
 
 // Mục của thước đo hoàn thiện → thẻ nội dung chứa trường đó.
@@ -38,7 +39,7 @@ export function changedFields(next, initial) {
 
 /**
  * Lỗi 400 `{field: [câu]}` (danh sách/đối tượng lồng theo chỉ số/khoá) thành
- * `[{ name: path[], errors }]` cho `form.setFields`. Chấp nhận cả dạng bọc trong `changes`.
+ * `[{ name: path[], errors }]`; thẻ nối `path` bằng dấu chấm để gán vào form. Chấp nhận cả dạng bọc trong `changes`.
  */
 export function contentFieldErrors(data, path = []) {
   if (path.length === 0 && data?.changes && typeof data.changes === 'object') {

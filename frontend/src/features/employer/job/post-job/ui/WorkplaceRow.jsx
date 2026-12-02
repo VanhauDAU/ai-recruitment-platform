@@ -1,73 +1,54 @@
-import { CloseOutlined, EnvironmentOutlined } from '@ant-design/icons'
-import { Button, Form, Input, Select } from 'antd'
-import { useRef, useState } from 'react'
+import { MapPinIcon, XIcon } from 'lucide-react'
+import { useState } from 'react'
+import { useFormContext, useWatch } from 'react-hook-form'
 import { useBasemap } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
-import { focusAfterOpen, sameId } from '../lib/location-ids'
+import { Button, Combobox, FormField, IconButton, Input } from '@/shared/ui/core'
+import { sameId } from '../lib/location-ids'
 import WorkplacePinModal from './WorkplacePinModal'
 
 // Một nơi làm việc trong vùng: phường/xã + địa chỉ chi tiết + ghim tùy chọn (ADR-0029).
-export default function WorkplaceRow({ form, areaIndex, index, wards, provinceId, loading, onRemove }) {
-  const basePath = ['work_areas', areaIndex, 'workplaces', index]
-  const locationPath = [areaIndex, 'workplaces', index, 'location']
-  const wardSelectRef = useRef(null)
+export default function WorkplaceRow({ areaIndex, index, wards, provinceId, loading, onRemove }) {
+  const { setValue, getValues } = useFormContext()
+  const base = `work_areas.${areaIndex}.workplaces.${index}`
   // Chưa cấu hình bản đồ Việt Nam thì không ghim được: tọa độ lấy từ địa chỉ/tâm phường.
   const canPin = Boolean(useBasemap())
   const [pinOpen, setPinOpen] = useState(false)
-  const workplace = Form.useWatch(basePath, { form, preserve: true }) || {}
+  const workplace = useWatch({ name: base }) || {}
   // "Tất cả" (cả tỉnh) không có điểm trên bản đồ: chỉ ghim cho phường/xã cụ thể.
   const ward = workplace.location && !sameId(workplace.location, provinceId)
     ? wards.find((item) => sameId(item.id, workplace.location))
     : null
-  const clearPin = () => form.setFieldValue([...basePath, 'pin'], null)
+  // Đổi phường hoặc địa chỉ thì ghim cũ không còn đúng: bỏ để hệ thống geocode lại.
+  const clearPin = () => {
+    if (getValues(`${base}.pin`)) setValue(`${base}.pin`, null, { shouldDirty: true })
+  }
 
   return (
-    <div className="relative grid gap-2 pr-9 sm:grid-cols-[minmax(180px,1fr)_minmax(220px,1fr)]">
-      <Form.Item
-        className="!mb-0"
-        name={locationPath}
-        rules={[{ required: true, message: m.employer_job_location_ward_required() }]}
-      >
-        <Select
-          ref={wardSelectRef}
+    <div className="grid gap-2 rounded-lg bg-subtle p-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start">
+      <FormField name={`${base}.location`} rules={{ required: m.employer_job_location_ward_required(), onChange: clearPin }}>
+        <Combobox
           aria-label={m.employer_job_location_ward_aria({ index: index + 1, area: areaIndex + 1 })}
-          showSearch
-          optionFilterProp="label"
           loading={loading}
           placeholder={m.employer_job_location_choose_ward()}
-          onOpenChange={(nextOpen) => {
-            if (nextOpen) focusAfterOpen(wardSelectRef)
-          }}
-          onChange={clearPin}
-          options={wards.map((item) => ({
-            value: item.id,
-            label: item.name,
-          }))}
+          options={wards.map((item) => ({ value: item.id, label: item.name }))}
         />
-      </Form.Item>
-      <Form.Item
-        className="!mb-0"
-        name={[areaIndex, 'workplaces', index, 'address_detail']}
-      >
-        {/* Sửa địa chỉ thì ghim cũ không còn đúng: bỏ để hệ thống geocode lại. */}
+      </FormField>
+      <FormField name={`${base}.address_detail`} rules={{ onChange: clearPin }}>
         <Input
           aria-label={m.employer_job_location_address_aria({ index: index + 1, area: areaIndex + 1 })}
           placeholder={m.employer_job_location_address_placeholder()}
-          onChange={clearPin}
         />
-      </Form.Item>
-      <Form.Item hidden name={[areaIndex, 'workplaces', index, 'pin']}><Input /></Form.Item>
+      </FormField>
+      <IconButton className="justify-self-end" label={m.employer_job_location_remove_ward_aria({ index: index + 1, area: areaIndex + 1 })} onClick={onRemove}>
+        <XIcon aria-hidden />
+      </IconButton>
       {ward && canPin && (
-        <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
-          <Button
-            size="small"
-            type={workplace.pin ? 'default' : 'dashed'}
-            icon={<EnvironmentOutlined />}
-            onClick={() => setPinOpen(true)}
-          >
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-3">
+          <Button size="sm" variant={workplace.pin ? 'secondary' : 'ghost'} icon={<MapPinIcon aria-hidden />} onClick={() => setPinOpen(true)}>
             {workplace.pin ? m.employer_job_location_pin_set() : m.employer_job_location_pin_add()}
           </Button>
-          {!workplace.pin && <span className="text-xs text-slate-500">{m.employer_job_location_pin_hint()}</span>}
+          {!workplace.pin && <span className="text-xs text-fg-muted">{m.employer_job_location_pin_hint()}</span>}
           <WorkplacePinModal
             open={pinOpen}
             pin={workplace.pin}
@@ -75,19 +56,12 @@ export default function WorkplaceRow({ form, areaIndex, index, wards, provinceId
             ward={ward}
             onClose={() => setPinOpen(false)}
             onSave={(pin) => {
-              form.setFieldValue([...basePath, 'pin'], pin)
+              setValue(`${base}.pin`, pin, { shouldDirty: true })
               setPinOpen(false)
             }}
           />
         </div>
       )}
-      <Button
-        className="!absolute right-0 top-0"
-        type="text"
-        icon={<CloseOutlined />}
-        aria-label={m.employer_job_location_remove_ward_aria({ index: index + 1, area: areaIndex + 1 })}
-        onClick={onRemove}
-      />
     </div>
   )
 }

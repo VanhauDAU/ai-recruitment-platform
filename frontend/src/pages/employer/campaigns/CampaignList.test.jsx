@@ -71,24 +71,40 @@ describe('CampaignList', () => {
     })
   })
 
-  it('orders by status by default and filters through the status tabs with counts', async () => {
+  it('uses the API default order and filters through the status tiles with counts', async () => {
     renderPage()
 
     const tabs = await screen.findByRole('group', { name: 'Lọc chiến dịch theo trạng thái' })
     await waitFor(() => expect(within(tabs).getByRole('button', { name: /Nháp\s*1/ })).toBeInTheDocument())
-    expect(getCampaigns).toHaveBeenCalledWith({ page: 1, ordering: 'status' })
+    expect(getCampaigns).toHaveBeenCalledWith({ page: 1 })
     expect(within(tabs).getByRole('button', { name: /Tất cả\s*3/ })).toHaveAttribute('aria-pressed', 'true')
 
     fireEvent.click(within(tabs).getByRole('button', { name: /Đã kết thúc\s*1/ }))
 
-    await waitFor(() => expect(getCampaigns).toHaveBeenLastCalledWith({ page: 1, ordering: 'status', status: 'ended' }))
+    await waitFor(() => expect(getCampaigns).toHaveBeenLastCalledWith({ page: 1, status: 'ended' }))
+  })
+
+  it('sorts from the column headers with the orders the API supports', async () => {
+    renderPage()
+
+    const nameHeader = await screen.findByRole('columnheader', { name: /Chiến dịch/ })
+    expect(nameHeader).toHaveAttribute('aria-sort', 'none')
+    fireEvent.click(within(nameHeader).getByRole('button'))
+    await waitFor(() => expect(getCampaigns).toHaveBeenLastCalledWith({ page: 1, ordering: 'name' }))
+    expect(screen.getByRole('columnheader', { name: /Chiến dịch/ })).toHaveAttribute('aria-sort', 'ascending')
+
+    fireEvent.click(within(screen.getByRole('columnheader', { name: /Kỳ chạy/ })).getByRole('button'))
+    await waitFor(() => expect(getCampaigns).toHaveBeenLastCalledWith({ page: 1, ordering: 'oldest' }))
+    fireEvent.click(within(screen.getByRole('columnheader', { name: /Kỳ chạy/ })).getByRole('button'))
+    await waitFor(() => expect(getCampaigns).toHaveBeenLastCalledWith({ page: 1, ordering: 'newest' }))
+    expect(screen.getByRole('columnheader', { name: /Kỳ chạy/ })).toHaveAttribute('aria-sort', 'descending')
   })
 
   it('toggles an attention chip inside the open tab and keeps the order when filters clear', async () => {
     renderPage('/tuyendung/app/chien-dich?ordering=name')
 
     const chips = await screen.findByRole('group', { name: 'Lọc nhanh chiến dịch cần xử lý' })
-    expect(await within(chips).findByRole('button', { name: /Có tin hết hạn\s*0/ })).toBeDisabled()
+    expect(await within(chips).findByRole('button', { name: /Có tin hết hạn\s*0/ })).toHaveAttribute('aria-pressed', 'false')
     fireEvent.click(within(chips).getByRole('button', { name: /CV chưa xem\s*1/ }))
 
     await waitFor(() => expect(getCampaigns).toHaveBeenLastCalledWith({ page: 1, ordering: 'name', scope: 'needs_review' }))
@@ -96,14 +112,13 @@ describe('CampaignList', () => {
     await waitFor(() => expect(getCampaigns).toHaveBeenLastCalledWith({ page: 1, ordering: 'name' }))
   })
 
-  it('searches on Enter and sends the query to the API', async () => {
+  it('searches as the recruiter types and sends the trimmed query to the API', async () => {
     renderPage()
     const search = screen.getByRole('searchbox', { name: 'Tìm chiến dịch' })
 
     fireEvent.change(search, { target: { value: ' Frontend ' } })
-    fireEvent.keyDown(search, { key: 'Enter', code: 'Enter' })
 
-    await waitFor(() => expect(getCampaigns).toHaveBeenLastCalledWith({ page: 1, ordering: 'status', q: 'Frontend' }))
+    await waitFor(() => expect(getCampaigns).toHaveBeenLastCalledWith({ page: 1, q: 'Frontend' }))
   })
 
   it('shows one next action per campaign, its job states and the hiring progress', async () => {

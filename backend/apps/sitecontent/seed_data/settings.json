@@ -72,6 +72,23 @@
     }
   },
   {
+    "key": "brand_logo_dark_url",
+    "label": "Logo trên nền tối",
+    "group": "brand",
+    "section": "Logo & biểu tượng",
+    "value_type": "image",
+    "value": "/images/logo/logo-full-dark.webp",
+    "is_public": true,
+    "description": "Logo ngang cho nền tối: thanh bên và thanh trên cổng nhà tuyển dụng, thanh bên quản trị.",
+    "help": "Chữ sáng trên nền trong suốt. Để trống thì nền tối dùng logo đầy đủ.",
+    "options": {
+      "applies_to": [
+        "Cổng nhà tuyển dụng",
+        "Cổng quản trị"
+      ]
+    }
+  },
+  {
     "key": "brand_favicon_url",
     "label": "Favicon",
     "group": "brand",

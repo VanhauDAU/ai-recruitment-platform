@@ -10,10 +10,10 @@ import {
 
 describe('interview labels', () => {
   it('maps every display status to one label and tone', () => {
-    expect(interviewStatusTag('confirmed')).toEqual({ label: 'Đã xác nhận', tone: 'accent' })
-    expect(interviewStatusTag('done').tone).toBe('fog')
+    expect(interviewStatusTag('confirmed')).toEqual({ label: 'Đã xác nhận', tone: 'success' })
+    expect(interviewStatusTag('done').tone).toBe('neutral')
     expect(interviewStatusTag('cancelled').tone).toBe('danger')
-    expect(interviewStatusTag('mystery')).toEqual({ label: 'mystery', tone: 'fog' })
+    expect(interviewStatusTag('mystery')).toEqual({ label: 'mystery', tone: 'neutral' })
   })
 
   it('knows which interviews still hold a slot', () => {

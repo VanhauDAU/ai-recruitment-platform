@@ -1,17 +1,18 @@
-import { GlobalOutlined } from '@ant-design/icons'
-import { Dropdown } from 'antd'
+import { CheckIcon, GlobeIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useSession } from '@/entities/account/session'
 import { changeLocale, getLocale, m, SUPPORTED_LOCALES } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
 import { allowNextUnload, hasUnsavedChanges } from '@/shared/lib/unsaved-changes'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
+import { Button, Menu } from '@/shared/ui/core'
 import { savePreferredLanguage } from '../api/preferred-language.api'
 
 // Tên ngôn ngữ luôn hiển thị bằng chính ngôn ngữ đó (chuẩn chung của bộ chọn ngôn ngữ).
 const LANGUAGE_LABELS = { vi: m.common_language_vi, en: m.common_language_en }
 
-export default function LanguageSwitcher({ className = '' }) {
+/** Bộ chọn ngôn ngữ (vi/en) trên thanh trên của các layout NTD. */
+export default function LanguageSwitcher({ className }) {
   const { isAuthenticated } = useSession()
   const [saving, setSaving] = useState(false)
   const { confirmationModal, requestConfirmation } = useConfirmAction()
@@ -57,24 +58,19 @@ export default function LanguageSwitcher({ className = '' }) {
 
   return (
     <>
-      <Dropdown
-        menu={{
-          selectedKeys: [current],
-          items: SUPPORTED_LOCALES.map((locale) => ({ key: locale, label: LANGUAGE_LABELS[locale]() })),
-          onClick: ({ key }) => handleChange(key),
-        }}
-        trigger={['click']}
-        disabled={saving}
-      >
-        <button
-          type="button"
-          aria-label={m.common_language_switcher_label()}
-          className={`flex h-9 items-center gap-1.5 rounded-full border border-gray-200 px-3 text-sm font-semibold text-gray-600 transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] ${className}`}
-        >
-          <GlobalOutlined />
-          <span className="uppercase">{current}</span>
-        </button>
-      </Dropdown>
+      <Menu
+        trigger={(
+          <Button variant="ghost" size="sm" disabled={saving} aria-label={m.common_language_switcher_label()} icon={<GlobeIcon aria-hidden />} className={className}>
+            <span className="uppercase">{current}</span>
+          </Button>
+        )}
+        items={SUPPORTED_LOCALES.map((locale) => ({
+          key: locale,
+          label: LANGUAGE_LABELS[locale](),
+          icon: locale === current ? <CheckIcon aria-hidden /> : <span aria-hidden />,
+          onSelect: () => handleChange(locale),
+        }))}
+      />
       {confirmationModal}
     </>
   )

@@ -10,6 +10,7 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { formatClockTime, formatDateTime } from '@/shared/lib/date-time'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { LoadingState } from '@/shared/ui/core'
 import {
   ACTIVITY_ACTOR_LABELS,
   ACTIVITY_CATEGORIES,
@@ -114,7 +115,7 @@ export default function AccountActivityTimeline({ compact = false, limit, public
           ))}
         </div>
       )}
-      {activity.isLoading && <Skeleton active paragraph={{ rows: compact ? 3 : 6 }} title={false} />}
+      {activity.isLoading && <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: compact ? 3 : 6 }} title={false} />} />}
       {activity.isError && (
         <Alert
           showIcon

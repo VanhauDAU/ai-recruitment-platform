@@ -164,12 +164,25 @@ class RecruiterWorkspaceApiTests(APITestCase):
         rows = self.client.get(reverse('recruiter-application-list')).data['results']
         self.assertEqual({row['candidate_open_jobs'] for row in rows}, {2})
         self.assertEqual(rows[0]['candidate_public_id'], self.candidate.public_id)
+        self.assertEqual({row['job_effective_state'] for row in rows}, {'active'})
+        self.assertEqual({row['submitted_cv_has_file'] for row in rows}, {False})
 
         filtered = self.client.get(
             reverse('recruiter-application-list'),
             {'candidate': self.candidate.public_id, 'job': other.job.public_id},
         ).data['results']
         self.assertEqual([row['public_id'] for row in filtered], [other.public_id])
+
+    def test_one_application_reads_as_a_list_row_without_marking_it_viewed(self):
+        url = reverse('recruiter-application-assessment', args=[self.application.public_id])
+
+        row = self.client.get(url)
+
+        self.assertEqual(row.status_code, 200, row.data)
+        self.assertEqual(row.data['public_id'], self.application.public_id)
+        self.assertEqual(row.data['candidate_public_id'], self.candidate.public_id)
+        self.application.refresh_from_db()
+        self.assertEqual(self.application.status, Application.Status.SUBMITTED)
 
     def test_closed_status_group_and_summary_counts(self):
         other = self._apply(self._second_job())

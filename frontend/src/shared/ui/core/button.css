@@ -1,0 +1,75 @@
+/* Nút của design system (ADR-0036). Biến thể: primary, secondary, ghost, link; `danger`
+   đổi tông đỏ cho mọi biến thể. Cỡ: sm 32px, md 36px, lg 40px. */
+/* `display` nằm trong layer để utility ẩn/hiện theo màn (`hidden`, `md:hidden`) đè được; phần còn
+   lại ngoài layer để thắng reset thẻ `a` của antd (antd không đặt display). */
+@layer components {
+  .ds-btn { display: inline-flex; }
+}
+.ds-btn {
+  --ds-btn-h: var(--ds-control);
+  height: var(--ds-btn-h);
+  min-width: 0;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius);
+  background: transparent;
+  color: var(--ds-fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+.ds-btn:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }
+.ds-btn:disabled,
+.ds-btn[aria-disabled='true'] { cursor: not-allowed; opacity: 0.5; }
+.ds-btn[aria-busy='true'] { cursor: progress; }
+.ds-btn > svg { width: 16px; height: 16px; flex: none; }
+
+.ds-btn--sm { --ds-btn-h: var(--ds-control-sm); padding: 0 10px; font-size: 13px; gap: 5px; }
+.ds-btn--lg { --ds-btn-h: var(--ds-control-lg); padding: 0 18px; }
+.ds-btn--block { width: 100%; }
+
+.ds-btn--primary { background: var(--ds-brand-strong); color: #ffffff; }
+.ds-btn--primary:hover:not(:disabled, [aria-disabled='true']) { background: color-mix(in oklab, var(--ds-brand-strong) 88%, #000000); }
+
+.ds-btn--secondary { border-color: var(--ds-line-strong); background: var(--ds-surface); }
+.ds-btn--secondary:hover:not(:disabled, [aria-disabled='true']) { border-color: var(--ds-fg-faint); background: var(--ds-subtle); }
+
+.ds-btn--ghost { color: var(--ds-fg-muted); }
+.ds-btn--ghost:hover:not(:disabled, [aria-disabled='true']) { background: var(--ds-subtle); color: var(--ds-fg); }
+
+.ds-btn--link { height: auto; padding: 0; color: var(--ds-brand-strong); font-weight: 600; }
+.ds-btn--link:hover:not(:disabled, [aria-disabled='true']) { text-decoration: underline; text-underline-offset: 3px; }
+
+.ds-btn--danger.ds-btn--primary { background: var(--ds-danger); }
+.ds-btn--danger.ds-btn--primary:hover:not(:disabled, [aria-disabled='true']) { background: color-mix(in oklab, var(--ds-danger) 88%, #000000); }
+.ds-btn--danger:not(.ds-btn--primary) { color: var(--ds-danger); }
+.ds-btn--danger.ds-btn--ghost:hover:not(:disabled, [aria-disabled='true']) { background: var(--ds-danger-soft); color: var(--ds-danger); }
+
+.ds-btn--icon { width: var(--ds-btn-h); padding: 0; }
+
+.ds-spin { animation: ds-spin 0.8s linear infinite; }
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ds-spin { animation-duration: 2.4s; } }
+
+@media (max-width: 639.98px) {
+  /* Nút trong vùng thao tác của form/dialog chiếm hết bề ngang trên mobile. */
+  .ds-actions--stack-mobile .ds-btn { width: 100%; }
+}
+
+/* Liên kết trong chữ. Class thường (không layer) nên thắng style thẻ a mặc định của antd
+   khi hai hệ còn chạy song song. `quiet`: màu chữ thường, chỉ đổi màu khi rê. */
+.ds-link { color: var(--ds-brand-strong); text-decoration: none; }
+.ds-link:hover { color: var(--ds-brand-strong); text-decoration: underline; text-underline-offset: 3px; }
+.ds-link--quiet { color: var(--ds-fg); }
+.ds-link--quiet:hover { color: var(--ds-brand-strong); text-decoration: none; }
+.ds-link:focus-visible { border-radius: 2px; outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }

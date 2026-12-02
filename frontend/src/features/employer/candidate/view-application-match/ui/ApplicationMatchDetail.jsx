@@ -1,8 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
-import { Button, Skeleton } from 'antd'
+import { CircleCheckIcon, CircleDashedIcon, CircleMinusIcon, InfoIcon, SparklesIcon } from 'lucide-react'
 import { applicationKeys, getRecruiterApplicationMatch } from '@/entities/application/application'
-import { FitBreakdown } from '@/entities/application/job-fit'
+import {
+  confidenceLabel,
+  criterionLabel,
+  criterionStatusLabel,
+  criterionSummary,
+  fitLevelLabel,
+  groupMissingSkills,
+} from '@/entities/application/job-fit'
 import { m } from '@/shared/config/i18n'
+import { formatDateTime } from '@/shared/lib/date-time'
+import { cx } from '@/shared/lib/cx'
+import { Alert, Badge, Button, EmptyState, SkeletonText } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 
 const POLL_MS = 5000
 const FAILED_COPY = {
@@ -10,14 +21,194 @@ const FAILED_COPY = {
   cv_insufficient_content: () => m.employer_workspace_app_fit_failed_cv(),
   job_text_too_short: () => m.employer_workspace_app_fit_failed_job(),
 }
+// Màu theo mức: chỉ mức phù hợp trở lên dùng màu thương hiệu.
+const LEVEL_TONES = { very_high: 'text-brand-strong', high: 'text-brand-strong', medium: 'text-warning', low: 'text-fg-muted' }
+const REQUIREMENT = {
+  met: { icon: CircleCheckIcon, className: 'text-success', label: () => m.employer_workspace_match_requirement_met() },
+  partial: { icon: CircleDashedIcon, className: 'text-warning', label: () => m.employer_workspace_match_requirement_partial() },
+  unmet: { icon: CircleMinusIcon, className: 'text-fg-faint', label: () => m.employer_workspace_match_requirement_unmet() },
+}
+const QUOTE = 'mt-1 block border-l-2 border-line pl-2 text-xs leading-5 text-fg-subtle [overflow-wrap:anywhere]'
 
-function Note({ children }) {
-  return <p className="fit-drawer__note">{children}</p>
+function Meter({ value }) {
+  return (
+    <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-subtle">
+      <span className="block h-full rounded-full bg-brand" style={{ width: `${value}%` }} />
+    </span>
+  )
+}
+
+/** Vòng điểm tổng: cung tô theo điểm, số ở giữa. */
+function ScoreRing({ score }) {
+  const radius = 42
+  const length = 2 * Math.PI * radius
+  return (
+    <div className="relative size-24 shrink-0" role="img" aria-label={m.fit_score_aria({ score })}>
+      <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
+        <circle cx="50" cy="50" r={radius} fill="none" strokeWidth="9" className="stroke-subtle" />
+        <circle
+          cx="50"
+          cy="50"
+          r={radius}
+          fill="none"
+          strokeWidth="9"
+          strokeLinecap="round"
+          className="stroke-brand"
+          strokeDasharray={length}
+          strokeDashoffset={length * (1 - score / 100)}
+        />
+      </svg>
+      <span aria-hidden className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+        <strong className="text-[28px] font-bold tabular-nums text-fg">{score}</strong>
+        <span className="mt-1 text-[11px] text-fg-faint">/100</span>
+      </span>
+    </div>
+  )
+}
+
+function Verdict({ application, match }) {
+  const { overall, flags = {} } = match.result
+  const notes = [
+    confidenceLabel(overall.confidence),
+    flags.relevance_discount_applied && m.fit_note_relevance_discount(),
+    flags.language_cap_applied && m.fit_note_language_cap(),
+    flags.experience_estimated && m.fit_note_experience_estimated(),
+  ].filter(Boolean)
+  return (
+    <Panel>
+      <div className="flex flex-col gap-4 @lg:flex-row @lg:items-center">
+        <ScoreRing score={overall.score} />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <p className={cx('m-0 flex items-center gap-2 text-lg font-semibold', LEVEL_TONES[overall.level])}>
+            <SparklesIcon aria-hidden />
+            {fitLevelLabel(overall.level)}
+          </p>
+          <p className="m-0 text-[13px] text-fg-muted">{m.employer_workspace_match_job({ job: application.job_title || '' })}</p>
+          {match.analysed_at && (
+            <p className="m-0 text-xs text-fg-faint">{m.employer_workspace_match_analysed_at({ time: formatDateTime(match.analysed_at) })}</p>
+          )}
+          {notes.length > 0 && <p className="m-0 mt-1 rounded-lg bg-subtle px-3 py-2 text-xs leading-5 text-fg-muted">{notes.join(' ')}</p>}
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+function Criteria({ components }) {
+  return (
+    <Panel title={m.employer_workspace_match_criteria_title()}>
+      <ul className="m-0 grid list-none gap-3 p-0 @lg:grid-cols-2 @4xl:grid-cols-3">
+        {components.map((component) => {
+          const scored = component.status === 'ok'
+          const summary = component.summary || criterionSummary(component)
+          return (
+            <li key={component.key} className="flex flex-col gap-2 rounded-lg border border-line p-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[13px] font-semibold text-fg">{criterionLabel(component.key)}</span>
+                {scored
+                  ? <strong className="text-base font-semibold tabular-nums text-fg">{component.score}</strong>
+                  : <span className="text-xs text-fg-faint">{criterionStatusLabel(component.status)}</span>}
+              </div>
+              {scored && <Meter value={component.score} />}
+              {summary && <p className="m-0 text-xs leading-5 text-fg-subtle">{summary}</p>}
+            </li>
+          )
+        })}
+      </ul>
+    </Panel>
+  )
+}
+
+function Skills({ skills }) {
+  const missing = groupMissingSkills(skills.missing)
+  return (
+    <Panel title={m.employer_workspace_match_skills_title()} bodyClassName="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <p className="m-0 text-xs font-semibold text-fg-subtle">{m.fit_skills_matched({ count: skills.matched.length })}</p>
+        {skills.matched.length ? (
+          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+            {skills.matched.map((skill) => (
+              <li key={skill.name} className="flex gap-2 text-[13px]">
+                <CircleCheckIcon aria-hidden className="mt-0.5 text-success" />
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-1.5 font-medium text-fg">
+                    {skill.name}
+                    {skill.importance === 'preferred' && <Badge>{m.fit_skill_preferred()}</Badge>}
+                    {!skill.evidence && <Badge>{m.fit_skill_listed_only()}</Badge>}
+                  </span>
+                  {skill.evidence && <q className={QUOTE}>{skill.evidence}</q>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="m-0 text-xs text-fg-faint">{m.fit_skills_matched_empty()}</p>}
+      </div>
+      {missing.length > 0 && (
+        <div className="flex flex-col gap-2 border-t border-line pt-4">
+          <p className="m-0 text-xs font-semibold text-fg-subtle">{m.fit_skills_missing({ count: missing.length })}</p>
+          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
+            {missing.map((skill) => (
+              <li key={skill.key}>
+                <Badge tone={skill.importance === 'required' ? 'warning' : 'neutral'}>
+                  {skill.names.join(' / ')}
+                  {skill.importance !== 'required' && ` · ${m.fit_skill_preferred()}`}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Panel>
+  )
+}
+
+function Requirements({ requirements }) {
+  const reached = requirements.filter((row) => row.status !== 'unmet').length
+  return (
+    <Panel
+      title={m.employer_workspace_match_requirements_title()}
+      actions={<Badge tone="brand">{m.employer_workspace_match_requirements_reached({ reached, total: requirements.length })}</Badge>}
+    >
+      <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        {requirements.map((row, index) => {
+          const meta = REQUIREMENT[row.status] || REQUIREMENT.unmet
+          const Icon = meta.icon
+          return (
+            <li key={`${index}-${row.text}`} className="flex gap-2 text-[13px]">
+              <Icon role="img" aria-label={meta.label()} className={cx('mt-0.5 shrink-0', meta.className)} />
+              <span className="min-w-0">
+                <span className="text-fg">{row.text}</span>
+                {row.evidence && <q className={QUOTE}>{row.evidence}</q>}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+    </Panel>
+  )
+}
+
+function HowScored() {
+  return (
+    <details className="rounded-xl border border-line bg-surface px-4 py-3 text-[13px]">
+      <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold text-fg [&::-webkit-details-marker]:hidden">
+        <InfoIcon aria-hidden className="text-fg-subtle" />
+        {m.employer_workspace_match_how_title()}
+      </summary>
+      <ul className="m-0 mt-2 flex flex-col gap-1.5 pl-6 text-xs leading-5 text-fg-subtle">
+        <li>{m.employer_workspace_match_how_weights()}</li>
+        <li>{m.employer_workspace_match_how_source()}</li>
+        <li>{m.employer_workspace_match_how_relevance()}</li>
+        <li>{m.employer_workspace_app_fit_disclaimer()}</li>
+      </ul>
+    </details>
+  )
 }
 
 /**
- * Giải thích mức phù hợp của một hồ sơ: điểm tổng, từng tiêu chí kèm lý do, kỹ năng có và
- * còn thiếu kèm câu trích từ CV đã nộp, và cách tính điểm. Đang phân tích thì hỏi lại mỗi 5 giây.
+ * Giải thích mức phù hợp của một hồ sơ: vòng điểm và kết luận, từng tiêu chí, kỹ năng có/thiếu
+ * kèm câu trích CV, yêu cầu của tin đáp ứng tới đâu, và cách tính điểm. Bố cục theo bề ngang
+ * vùng chứa (tab rộng của drawer hay Sheet hẹp). Đang phân tích thì hỏi lại mỗi 5 giây.
  */
 export default function ApplicationMatchDetail({ application }) {
   const matchQuery = useQuery({
@@ -27,37 +218,35 @@ export default function ApplicationMatchDetail({ application }) {
   })
   const match = matchQuery.data
 
+  if (matchQuery.isLoading) return <SkeletonText lines={8} />
+  if (matchQuery.isError) {
+    return (
+      <Alert
+        tone="danger"
+        title={m.employer_workspace_app_fit_load_failed()}
+        action={<Button size="sm" variant="ghost" onClick={() => matchQuery.refetch()}>{m.employer_workspace_app_fit_retry()}</Button>}
+      />
+    )
+  }
+  if (match?.status !== 'ready' || !match.result) {
+    const description = {
+      pending: m.employer_workspace_app_fit_pending(),
+      not_consented: m.employer_workspace_app_fit_not_consented(),
+      failed: `${m.employer_workspace_app_fit_failed()} ${FAILED_COPY[match?.error_code]?.() || ''}`.trim(),
+    }[match?.status]
+    return <EmptyState icon={<SparklesIcon />} title={m.employer_workspace_app_tab_ai()} description={description} />
+  }
+
+  const { components, skills, requirements = [] } = match.result
   return (
-    <>
-      <p className="fit-drawer__job">{m.employer_workspace_match_job({ job: application.job_title || '' })}</p>
-      {matchQuery.isLoading && <Skeleton active paragraph={{ rows: 8 }} />}
-      {matchQuery.isError && (
-        <Note>
-          {m.employer_workspace_app_fit_load_failed()}{' '}
-          <Button type="link" size="small" className="!p-0" onClick={() => matchQuery.refetch()}>
-            {m.employer_workspace_app_fit_retry()}
-          </Button>
-        </Note>
-      )}
-      {match?.status === 'pending' && <Note>{m.employer_workspace_app_fit_pending()}</Note>}
-      {match?.status === 'not_consented' && <Note>{m.employer_workspace_app_fit_not_consented()}</Note>}
-      {match?.status === 'failed' && (
-        <Note>{m.employer_workspace_app_fit_failed()} {FAILED_COPY[match.error_code]?.() || ''}</Note>
-      )}
-      {match?.status === 'ready' && match.result && (
-        <>
-          <FitBreakdown result={match.result} />
-          <section className="fit-drawer__how" aria-labelledby="match-how-title">
-            <h3 id="match-how-title">{m.employer_workspace_match_how_title()}</h3>
-            <ul>
-              <li>{m.employer_workspace_match_how_weights()}</li>
-              <li>{m.employer_workspace_match_how_source()}</li>
-              <li>{m.employer_workspace_match_how_relevance()}</li>
-              <li>{m.employer_workspace_app_fit_disclaimer()}</li>
-            </ul>
-          </section>
-        </>
-      )}
-    </>
+    <div className="@container flex min-w-0 flex-col gap-4">
+      <Verdict application={application} match={match} />
+      <Criteria components={components} />
+      <div className={cx('grid items-start gap-4', requirements.length > 0 && '@4xl:grid-cols-2')}>
+        <Skills skills={skills} />
+        {requirements.length > 0 && <Requirements requirements={requirements} />}
+      </div>
+      <HowScored />
+    </div>
   )
 }

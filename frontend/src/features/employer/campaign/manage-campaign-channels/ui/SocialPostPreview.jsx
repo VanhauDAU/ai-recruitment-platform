@@ -1,7 +1,8 @@
-import { GlobalOutlined, LikeOutlined, MessageOutlined, ShareAltOutlined } from '@ant-design/icons'
+import { Globe, MessageCircle, Share2, ThumbsUp } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { isPublicLink } from '../lib/channel-kinds'
+import './social-post-preview.css'
 
 const CLAMP = 320
 
@@ -37,7 +38,7 @@ export default function SocialPostPreview({ name, avatarUrl, meta, text, link, l
           : <span className="ch-post__avatar is-letter" aria-hidden>{(name || 'P').slice(0, 1)}</span>}
         <div>
           <strong>{name}</strong>
-          <span className="ch-post__meta">{meta} <GlobalOutlined aria-hidden /></span>
+          <span className="ch-post__meta">{meta} <Globe aria-hidden /></span>
         </div>
       </header>
       {mediaFirst && media}
@@ -61,9 +62,9 @@ export default function SocialPostPreview({ name, avatarUrl, meta, text, link, l
         <p className="ch-post__note">{m.employer_campaign_preview_local_link()}</p>
       ))}
       <footer className="ch-post__bar" aria-hidden>
-        <span><LikeOutlined /> {m.employer_campaign_preview_like()}</span>
-        <span><MessageOutlined /> {m.employer_campaign_preview_comment()}</span>
-        <span><ShareAltOutlined /> {m.employer_campaign_preview_share()}</span>
+        <span><ThumbsUp /> {m.employer_campaign_preview_like()}</span>
+        <span><MessageCircle /> {m.employer_campaign_preview_comment()}</span>
+        <span><Share2 /> {m.employer_campaign_preview_share()}</span>
       </footer>
     </figure>
   )

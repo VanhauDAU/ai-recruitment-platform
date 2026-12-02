@@ -3,6 +3,7 @@ import { Alert, Button, Card, Descriptions, Skeleton, Statistic, Tag } from 'ant
 import { useCallback, useEffect, useState } from 'react'
 import { getAiRuntimeOverview } from '@/entities/system/ai-runtime'
 import { getIntlLocale } from '@/shared/config/i18n'
+import { LoadingState } from '@/shared/ui/core'
 
 const EMPTY_OBJECT = Object.freeze({})
 
@@ -125,7 +126,7 @@ export default function AiRuntimeOverview() {
   }, [load])
 
   if (!overview && !error) {
-    return <Skeleton active paragraph={{ rows: 5 }} />
+    return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 5 }} />} />
   }
 
   if (!overview) {

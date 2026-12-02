@@ -17,6 +17,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
+import { LoadingState } from '@/shared/ui/core'
 import { PLACEMENT_LABELS } from '../model/banner-form'
 import BannerFormDrawer from './BannerFormDrawer'
 import BannerRow from './BannerRow'
@@ -87,7 +88,7 @@ export default function BannerManager({ renderPreview }) {
       </div>
       <p className="text-xs text-slate-500">{placement === HOME_HERO_PLACEMENT ? m.admin_banner_hero_tip() : m.admin_banner_placement_tip()}</p>
 
-      {isLoading && <Skeleton active paragraph={{ rows: 3 }} />}
+      {isLoading && <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 3 }} />} />}
       {isError && <Alert type="error" showIcon message={m.admin_banner_load_failed()} />}
       {!isLoading && !isError && banners.length === 0 && (
         <Empty description={m.admin_banner_empty()}>

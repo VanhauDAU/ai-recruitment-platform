@@ -1,4 +1,3 @@
-import { Skeleton } from 'antd'
 import { useMemo } from 'react'
 import { interviewStatusTag } from '@/entities/messaging/interview'
 import { getIntlLocale, m } from '@/shared/config/i18n'
@@ -20,14 +19,12 @@ function weekdayNames() {
  * grid — on phones the cells only carry a count, the agenda does the rest.
  */
 export default function InterviewMonth({ calendar, onOpen }) {
-  const { monthDays, interviews, listQuery, selectedDay, todayKey, tomorrowKey } = calendar
+  const { monthDays, interviews, selectedDay, todayKey, tomorrowKey } = calendar
   const byDay = useMemo(() => new Map(groupByDay(interviews).map((group) => [group.key, group.items])), [interviews])
   const names = useMemo(() => weekdayNames(), [])
   const inMonth = monthDays.some((day) => day.key === todayKey && !day.outside)
   const agendaKey = selectedDay || (inMonth ? todayKey : '')
   const agenda = agendaKey ? byDay.get(agendaKey) || [] : []
-
-  if (listQuery.isLoading) return <Skeleton active paragraph={{ rows: 8 }} className="ic-skeleton" />
 
   return (
     <div className="ic-month">
@@ -39,14 +36,15 @@ export default function InterviewMonth({ calendar, onOpen }) {
           <div key={week} className="ic-grid__row" role="row">
             {monthDays.slice(week * 7, week * 7 + 7).map((day) => {
               const items = byDay.get(day.key) || []
-              const classes = [
-                'ic-cell',
-                day.outside && 'is-outside',
-                day.key === todayKey && 'is-today',
-                day.key === agendaKey && 'is-selected',
-              ].filter(Boolean).join(' ')
               return (
-                <div key={day.key} role="gridcell" className={classes} aria-selected={day.key === agendaKey}>
+                <div
+                  key={day.key}
+                  role="gridcell"
+                  className="ic-cell"
+                  data-outside={day.outside || undefined}
+                  data-today={day.key === todayKey || undefined}
+                  aria-selected={day.key === agendaKey}
+                >
                   <button
                     type="button"
                     className="ic-cell__day"
@@ -64,7 +62,9 @@ export default function InterviewMonth({ calendar, onOpen }) {
                       <li key={interview.public_id}>
                         <button
                           type="button"
-                          className={`ic-chip ic-chip--${interviewStatusTag(interview.display_status).tone}${interview.public_id === calendar.highlightId ? ' is-focused' : ''}`}
+                          className="ic-chip"
+                          data-tone={interviewStatusTag(interview.display_status).tone}
+                          aria-current={interview.public_id === calendar.highlightId || undefined}
                           title={`${interview.candidate?.name} · ${interview.job?.title}`}
                           onClick={() => onOpen(interview)}
                         >
@@ -75,7 +75,7 @@ export default function InterviewMonth({ calendar, onOpen }) {
                     ))}
                     {items.length > VISIBLE_CHIPS && (
                       <li>
-                        <button type="button" className="ic-chip ic-chip--more" onClick={() => calendar.showDay(day.key)}>
+                        <button type="button" className="ic-chip" data-more onClick={() => calendar.showDay(day.key)}>
                           {m.interview_more({ count: items.length - VISIBLE_CHIPS })}
                         </button>
                       </li>

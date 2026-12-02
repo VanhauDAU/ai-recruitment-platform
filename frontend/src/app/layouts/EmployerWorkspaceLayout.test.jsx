@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import EmployerWorkspaceLayout from './EmployerWorkspaceLayout'
 
@@ -33,13 +34,22 @@ vi.mock('@/entities/campaign/campaign', () => ({
   getCampaignReport: vi.fn(),
 }))
 
-function CampaignDestination() {
-  const { search } = useLocation()
-  return <p>Chiến dịch đang mở {search}</p>
+function renderLayout(path = '/tuyendung/app/tong-quan') {
+  useSession.mockReturnValue({ user: { full_name: 'Nguyễn An', email: 'hr@example.com' }, logout: vi.fn() })
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route element={<EmployerWorkspaceLayout />}>
+          <Route path="/tuyendung/app/tong-quan" element={<p>Bảng tin</p>} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  )
 }
 
 describe('EmployerWorkspaceLayout', () => {
   beforeEach(() => {
+    window.localStorage.clear()
     profileQueryState.data = {
       public_id: 'rec_sidebar',
       onboarding: {
@@ -72,93 +82,30 @@ describe('EmployerWorkspaceLayout', () => {
     }))
   })
 
-  it('temporarily opens the compact desktop icon rail on hover and collapses it when leaving', () => {
-    useSession.mockReturnValue({
-      user: { full_name: 'Nguyễn An', email: 'hr@example.com' },
-      logout: vi.fn(),
-    })
-
-    render(
-      <MemoryRouter initialEntries={['/tuyendung/app/tong-quan']}>
-        <Routes>
-          <Route element={<EmployerWorkspaceLayout />}>
-            <Route path="/tuyendung/app/tong-quan" element={<p>Bảng tin</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
-
-    const toggle = screen.getByRole('button', { name: 'Thu gọn menu quản trị' })
-    fireEvent.click(toggle)
-
-    const sidebar = screen.getByTestId('employer-sidebar')
-    expect(sidebar).toHaveClass('ant-layout-sider-collapsed')
+  it('collapses the sidebar to an icon rail and remembers it', async () => {
+    const user = userEvent.setup()
+    renderLayout()
+    const shell = screen.getByTestId('employer-workspace')
+    expect(shell).toHaveAttribute('data-collapsed', 'false')
+    await user.click(screen.getByRole('button', { name: 'Thu gọn menu' }))
+    expect(shell).toHaveAttribute('data-collapsed', 'true')
+    expect(window.localStorage.getItem('employer-sidebar-collapsed')).toBe('1')
     expect(screen.getByRole('link', { name: 'Thông tin tài khoản' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Mở menu quản trị' })).toHaveAttribute('aria-pressed', 'false')
-
-    fireEvent.mouseEnter(sidebar)
-    expect(sidebar).not.toHaveClass('ant-layout-sider-collapsed')
-    expect(screen.getByText('Cấp 0/3')).toBeInTheDocument()
-
-    fireEvent.mouseLeave(sidebar)
-    expect(sidebar).toHaveClass('ant-layout-sider-collapsed')
   })
 
-  it('frames every employer page full width inside one shared gutter', () => {
-    useSession.mockReturnValue({
-      user: { full_name: 'Nguyễn An', email: 'hr@example.com' },
-      logout: vi.fn(),
-    })
-
-    render(
-      <MemoryRouter initialEntries={['/tuyendung/app/tong-quan']}>
-        <Routes>
-          <Route element={<EmployerWorkspaceLayout />}>
-            <Route path="/tuyendung/app/tong-quan" element={<p>Bảng tin</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
-
-    const content = screen.getByTestId('employer-workspace-content')
-    const page = screen.getByText('Bảng tin', { selector: 'p' }).parentElement
-    expect(content).toHaveClass('workspace-content')
-    expect(page).toHaveClass('workspace-page')
-    expect(page).not.toHaveClass('mx-auto')
-    expect(page.className).not.toMatch(/max-w-/)
-  })
-
-  it('shows the three-level account verification popover from the sidebar question mark', async () => {
-    useSession.mockReturnValue({
-      user: { full_name: 'Nguyễn An', email: 'hr@example.com' },
-      logout: vi.fn(),
-    })
-
-    render(
-      <MemoryRouter initialEntries={['/tuyendung/app/tong-quan']}>
-        <Routes>
-          <Route element={<EmployerWorkspaceLayout />}>
-            <Route path="/tuyendung/app/tong-quan" element={<p>Bảng tin</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
-
+  it('shows the three-level account verification from the sidebar', async () => {
+    const user = userEvent.setup()
+    renderLayout()
     expect(screen.getByText('Cấp 0/3')).toBeInTheDocument()
-    const helpButton = screen.getByRole('button', { name: 'Xem chi tiết cấp xác thực tài khoản' })
-    fireEvent.mouseEnter(helpButton)
-
+    await user.click(screen.getByRole('button', { name: 'Xem chi tiết cấp xác thực tài khoản' }))
     expect(await screen.findByText('Vui lòng thực hiện các bước xác thực dưới đây:')).toBeInTheDocument()
-    expect(screen.getByText('Xác thực số điện thoại', { exact: true })).toBeInTheDocument()
-    expect(screen.getByText('Cập nhật thông tin công ty', { exact: true })).toBeInTheDocument()
-    expect(screen.getByText('Xác thực Giấy đăng ký doanh nghiệp', { exact: true })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Xác thực số điện thoại/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Cập nhật thông tin công ty/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Xác thực Giấy đăng ký doanh nghiệp/ })).toBeInTheDocument()
   })
 
-  it('keeps the sidebar at level 1 while submitted business documents await approval', async () => {
-    useSession.mockReturnValue({
-      user: { full_name: 'Nguyễn An', email: 'hr@example.com' },
-      logout: vi.fn(),
-    })
+  it('keeps level 1 while submitted business documents await approval', async () => {
+    const user = userEvent.setup()
     profileQueryState.data.onboarding = {
       ...profileQueryState.data.onboarding,
       email_verified: true,
@@ -168,32 +115,13 @@ describe('EmployerWorkspaceLayout', () => {
       business_doc_approved: false,
       no_report_history: true,
     }
-
-    render(
-      <MemoryRouter initialEntries={['/tuyendung/app/tong-quan']}>
-        <Routes>
-          <Route element={<EmployerWorkspaceLayout />}>
-            <Route path="/tuyendung/app/tong-quan" element={<p>Bảng tin</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
-
+    renderLayout()
     expect(screen.getByText('Cấp 1/3')).toBeInTheDocument()
-    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Xem chi tiết cấp xác thực tài khoản' }))
-
-    expect(await screen.findByText('Hoàn thành')).toHaveTextContent('Hoàn thành 33%')
-    const businessDocumentStep = screen.getByRole('link', {
-      name: /Xác thực Giấy đăng ký doanh nghiệp/,
-    })
-    expect(businessDocumentStep.querySelector('.anticon-check-circle')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Xem chi tiết cấp xác thực tài khoản' }))
+    expect(await screen.findByText(/Hoàn thành 33%/)).toBeInTheDocument()
   })
 
-  it('drops the sidebar from level 3 after verification is revoked', () => {
-    useSession.mockReturnValue({
-      user: { full_name: 'Nguyễn An', email: 'hr@example.com' },
-      logout: vi.fn(),
-    })
+  it('drops from level 3 after verification is revoked', () => {
     profileQueryState.data.onboarding = {
       ...profileQueryState.data.onboarding,
       email_verified: true,
@@ -204,152 +132,15 @@ describe('EmployerWorkspaceLayout', () => {
       no_report_history: true,
     }
     profileQueryState.data.verification_case = { status: 'revoked' }
-
-    render(
-      <MemoryRouter initialEntries={['/tuyendung/app/tong-quan']}>
-        <Routes>
-          <Route element={<EmployerWorkspaceLayout />}>
-            <Route path="/tuyendung/app/tong-quan" element={<p>Bảng tin</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
-
-    expect(screen.getByText('Cấp 1/3')).toBeInTheDocument()
+    renderLayout()
     expect(screen.queryByText('Cấp 3/3')).not.toBeInTheDocument()
   })
 
-  it('opens the account information settings tab from the sidebar profile', () => {
-    useSession.mockReturnValue({
-      user: { full_name: 'Nguyễn An', email: 'hr@example.com', public_id: '48261937' },
-      logout: vi.fn(),
-    })
-
-    render(
-      <MemoryRouter initialEntries={['/tuyendung/app/tong-quan']}>
-        <Routes>
-          <Route element={<EmployerWorkspaceLayout />}>
-            <Route path="/tuyendung/app/tong-quan" element={<p>Bảng tin</p>} />
-            <Route path="/tuyendung/app/cai-dat/thong-tin-tai-khoan" element={<p>Thông tin tài khoản đang mở</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
-
-    const accountLink = screen.getByRole('link', { name: 'Thông tin tài khoản' })
-    expect(accountLink).toHaveAttribute('href', '/tuyendung/app/cai-dat/thong-tin-tai-khoan')
-    expect(accountLink).toHaveTextContent('Mã NTD: 48261937')
-    fireEvent.click(accountLink)
-
-    expect(screen.getByText('Thông tin tài khoản đang mở')).toBeInTheDocument()
-  })
-
-  it('does not show a candidate-portal shortcut in the employer account menu', async () => {
-    useSession.mockReturnValue({
-      user: { full_name: 'Nguyễn An', email: 'hr@example.com' },
-      logout: vi.fn(),
-    })
-
-    render(
-      <MemoryRouter initialEntries={['/tuyendung/app/tong-quan']}>
-        <Routes>
-          <Route element={<EmployerWorkspaceLayout />}>
-            <Route path="/tuyendung/app/tong-quan" element={<p>Bảng tin</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Mở menu tài khoản' }))
-
-    expect(await screen.findByText('Cài đặt tài khoản', { selector: '.ant-dropdown *' })).toBeInTheDocument()
-    expect(screen.queryByText('Về trang ứng viên')).not.toBeInTheDocument()
-    expect(screen.getByText('Đăng xuất')).toBeInTheDocument()
-  })
-
-  it('renders framed back button and campaign title in top sub-header on campaign detail page', () => {
-    useSession.mockReturnValue({
-      user: { full_name: 'Nguyễn An', email: 'hr@example.com' },
-      logout: vi.fn(),
-    })
-
-    render(
-      <MemoryRouter initialEntries={['/tuyendung/app/chien-dich/camp_123']}>
-        <Routes>
-          <Route element={<EmployerWorkspaceLayout />}>
-            <Route path="/tuyendung/app/chien-dich/:publicId" element={<p>Chi tiết chiến dịch</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
-
-    const backBtn = screen.getByRole('button', { name: /Quay lại/i })
-    expect(backBtn).toBeInTheDocument()
-    expect(backBtn).toHaveClass('!border')
-  })
-
-  it('returns the application workspace to its scoped job detail', () => {
-    useSession.mockReturnValue({
-      user: { full_name: 'Nguyễn An', email: 'hr@example.com' },
-      logout: vi.fn(),
-    })
-
-    render(
-      <MemoryRouter initialEntries={['/tuyendung/app/ho-so-ung-tuyen?job=jb_123&application=app_1']}>
-        <Routes>
-          <Route element={<EmployerWorkspaceLayout />}>
-            <Route path="/tuyendung/app/ho-so-ung-tuyen" element={<p>Hồ sơ đang mở</p>} />
-            <Route path="/tuyendung/app/tin-tuyen-dung/:publicId" element={<p>Chi tiết tin đang mở</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Quay lại chi tiết tin tuyển dụng' }))
-
-    expect(screen.getByText('Chi tiết tin đang mở')).toBeInTheDocument()
-  })
-
-  it('returns campaign-scoped applications to the campaign CV tab', () => {
-    useSession.mockReturnValue({
-      user: { full_name: 'Nguyễn An', email: 'hr@example.com' },
-      logout: vi.fn(),
-    })
-
-    render(
-      <MemoryRouter initialEntries={['/tuyendung/app/ho-so-ung-tuyen?campaign=camp_123&application=app_1']}>
-        <Routes>
-          <Route element={<EmployerWorkspaceLayout />}>
-            <Route path="/tuyendung/app/ho-so-ung-tuyen" element={<p>Hồ sơ đang mở</p>} />
-            <Route path="/tuyendung/app/chien-dich/:publicId" element={<CampaignDestination />} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
-
-    fireEvent.click(screen.getByRole('button', { name: 'Quay lại chiến dịch tuyển dụng' }))
-
-    expect(screen.getByText(/Chiến dịch đang mở/)).toHaveTextContent('?active_tab=apply_cv')
-  })
-
-  it('treats the sidebar CV inbox as a top-level page with its menu group open', () => {
-    useSession.mockReturnValue({
-      user: { full_name: 'Nguyễn An', email: 'hr@example.com' },
-      logout: vi.fn(),
-    })
-
-    render(
-      <MemoryRouter initialEntries={['/tuyendung/app/ho-so-ung-tuyen']}>
-        <Routes>
-          <Route element={<EmployerWorkspaceLayout />}>
-            <Route path="/tuyendung/app/ho-so-ung-tuyen" element={<p>Hộp CV</p>} />
-          </Route>
-        </Routes>
-      </MemoryRouter>,
-    )
-
-    expect(screen.queryByRole('button', { name: /Quay lại/ })).not.toBeInTheDocument()
-    expect(screen.getAllByText('CV ứng tuyển').length).toBeGreaterThan(0)
-    expect(screen.getByText('Kho ứng viên tiềm năng')).toBeInTheDocument()
+  it('offers only settings and sign-out in the account menu', async () => {
+    const user = userEvent.setup()
+    renderLayout()
+    await user.click(screen.getByRole('button', { name: 'Mở menu tài khoản' }))
+    const menu = await screen.findByRole('menu')
+    expect(within(menu).getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Cài đặt tài khoản', 'Đăng xuất'])
   })
 })

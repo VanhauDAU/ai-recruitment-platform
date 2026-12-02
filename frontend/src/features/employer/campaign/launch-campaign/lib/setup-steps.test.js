@@ -20,7 +20,8 @@ describe('setup step states', () => {
     )
 
     expect(jobSelection(overview)).toEqual({ toPublish: 1, toAttach: 1, already: 0, total: 2, headcount: 4 })
-    expect(states.goal).toEqual({ done: true, summary: 'Đến 31/12, ngân sách tối đa 15.000.000 đ' })
+    expect(states.goal.done).toBe(true)
+    expect(states.goal.summary).toMatch(/^Đến 31\/12\/2026, ngân sách tối đa 15\.000\.000\s₫$/)
     expect(states.jobs).toEqual({ done: true, summary: '1 tin sẽ đăng, 1 tin sẽ gắn, tuyển 4 người' })
     expect(states.launch).toMatchObject({ ready: false, summary: 'Còn 1 điều kiện chưa đạt' })
     expect(states.channels).toEqual({ done: false, summary: 'Không bắt buộc, thêm sau cũng được' })

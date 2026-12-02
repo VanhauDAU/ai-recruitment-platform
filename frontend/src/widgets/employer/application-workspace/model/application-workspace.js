@@ -1,7 +1,8 @@
 import { applicationKeys } from '@/entities/application/application'
-import { getIntlLocale, m } from '@/shared/config/i18n'
+import { m } from '@/shared/config/i18n'
+import { employerAppPath } from '@/shared/config/portals'
 
-export const DRAWER_TABS = ['info', 'ai', 'comments', 'interviews']
+export const DRAWER_TABS = ['info', 'ai', 'history', 'comments', 'interviews']
 
 // Ô trạng thái: 6 ô như các danh sách khác; "Đã kết thúc" gộp nhận việc, không phù hợp, đã rút.
 export const STATUS_TILES = [
@@ -12,6 +13,39 @@ export const STATUS_TILES = [
   { key: 'interviewed', value: 'interviewed', label: m.employer_workspace_app_tile_interviewed() },
   { key: 'closed', value: 'closed', label: m.employer_workspace_app_tile_closed() },
 ]
+
+// Thứ tự hồ sơ của API (`newest` mặc định, `oldest`, `name`, `ai_match`) ↔ trạng thái sắp
+// xếp theo cột của DataTable. Cột ngày đổi qua lại mới ↔ cũ; cột tên chỉ tăng, cột phù hợp
+// chỉ giảm (API không có chiều ngược lại), bấm lần nữa về mặc định.
+const TABLE_ORDERING = { oldest: 'applied_at', name: 'candidate', ai_match: '-ai_match' }
+
+export function tableOrdering(apiOrdering) {
+  return TABLE_ORDERING[apiOrdering] || '-applied_at'
+}
+
+export function apiOrdering(next, current) {
+  if (next === 'applied_at') return 'oldest'
+  if (next === 'candidate') return 'name'
+  if (next === 'ai_match' || next === '-ai_match') return 'ai_match'
+  // Bỏ sắp xếp ngày (đang mới nhất) thì chuyển sang cũ nhất, để cột ngày luôn bấm được.
+  if (next === '' && current === '-applied_at') return 'oldest'
+  return ''
+}
+
+/**
+ * Nút quay lại khi trang hồ sơ mở từ một tin hoặc chiến dịch (`?job=` / `?campaign=`); mở
+ * từ menu thì là hộp thư gốc, không có nút quay lại.
+ */
+export function scopeBack({ job, campaign }) {
+  if (job) return { to: employerAppPath(`/tin-tuyen-dung/${encodeURIComponent(job)}`), label: m.employer_workspace_back_to_job_detail() }
+  if (campaign) {
+    return {
+      to: employerAppPath(`/chien-dich/${encodeURIComponent(campaign)}?active_tab=apply_cv`),
+      label: m.employer_workspace_back_to_campaign(),
+    }
+  }
+  return null
+}
 
 // Cột Kanban theo thứ tự quy trình; hồ sơ ứng viên đã rút không có cột.
 export const KANBAN_COLUMNS = ['submitted', 'viewed', 'shortlisted', 'interviewed', 'accepted', 'rejected']
@@ -64,21 +98,17 @@ export function documentFromVersion(version) {
   }
 }
 
-export function formatApplicationDate(value, withTime = false) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString(getIntlLocale(), {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
-  })
+/** NTD còn nhắn tin được với ứng viên (Connect bật, hồ sơ chưa rút/loại, ứng viên chưa bị chặn). */
+export function canMessageCandidate(application, connectEnabled) {
+  return connectEnabled
+    && Boolean(application)
+    && !['withdrawn', 'rejected'].includes(application.status)
+    && !application.candidate_blocked
 }
 
-export function initialsOf(name) {
-  const words = (name || '').trim().split(/\s+/).filter(Boolean)
-  return words.slice(-2).map((word) => word[0]).join('').toLocaleUpperCase('vi-VN') || 'UV'
+/** Tên hiển thị của ứng viên trong một hồ sơ. */
+export function candidateNameOf(application) {
+  return application?.candidate_name || application?.candidate_email || m.employer_workspace_app_candidate_fallback()
 }
 
 /** The decision the recruiter can still undo: its notice has not been delivered. */

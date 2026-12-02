@@ -10,12 +10,14 @@ from rest_framework.test import APIClient, APITestCase
 
 from apps.accounts.services import issue_tokens
 from apps.cv_templates.tests.factories import fill_cv_for_application, make_published_template
-from apps.cvs.models import CvAccessLog
+from apps.cvs.models import CvAccessLog, CvVersion
 from apps.cvs.services import create_application_snapshot, create_user_cv
 from apps.employers.models import Company, EmployerNotification
 from apps.employers.tests.factories import make_employer_ready
 from apps.jobs.models import Job
 from apps.jobs.tests.factories import open_visibility_window
+from apps.matching.domain import EXTRACTOR_VERSION, model_version
+from apps.matching.models import MatchDocument
 
 from ..models import Application, ApplicationReviewLink
 from ..services import deidentified_content
@@ -107,6 +109,74 @@ class ApplicationReviewLinkTests(APITestCase):
                 access_channel=CvAccessLog.AccessChannel.SHARED_LINK,
             ).exists()
         )
+
+    def uploaded(self, *, consented=True):
+        """Turn the submitted CV into an uploaded file, as `_copy_source_file` stores it."""
+        # Phiên bản CV không sửa được qua model; dựng dữ liệu bằng update trực tiếp.
+        CvVersion.objects.filter(pk=self.application.submitted_cv_version_id).update(
+            source_file_key='applications/review.pdf'
+        )
+        self.application.refresh_from_db()
+        self.application.allow_ai_analysis = consented
+        self.application.save(update_fields=['allow_ai_analysis'])
+
+    def extracted(self):
+        item = {'title': 'Kỹ sư dữ liệu', 'subtitle': 'Data Co', 'start': None, 'end': None}
+        MatchDocument.objects.create(
+            kind=MatchDocument.Kind.CV,
+            cv_version=self.application.submitted_cv_version,
+            content_hash='c' * 64,
+            extractor_version=EXTRACTOR_VERSION,
+            model_version=model_version(),
+            status=MatchDocument.Status.READY,
+            profile_json={
+                'source': 'upload',
+                'title': 'Data Engineer',
+                'skills': [{'name': 'Python', 'group': '', 'evidence': 'Câu bằng chứng'}],
+                'experience': {
+                    'months': 24,
+                    'band': '2',
+                    'basis': 'dates',
+                    'items': [{'text': 'x'}],
+                },
+                'sections': [
+                    {
+                        'key': 'experience',
+                        'items': [{**item, 'lines': ['Dựng pipeline Spark']}],
+                    },
+                    {'key': 'other', 'items': [{**item, 'lines': ['Ngày sinh 01/01/1995']}]},
+                ],
+                'quality': {'missing': []},
+            },
+        )
+
+    def test_uploaded_cv_without_an_extracted_profile_cannot_be_shared(self):
+        self.uploaded(consented=False)
+        self.extracted()
+
+        response = self.client.post(
+            self.url('recruiter-application-review-links'), {'reviewer_name': 'An'}, format='json'
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('hồ sơ trích xuất', str(response.data['detail']))
+
+    def test_uploaded_cv_is_shared_as_its_anonymous_extracted_profile(self):
+        self.uploaded()
+        self.extracted()
+        _link, token = self.create_link()
+
+        data = self.public().get(reverse('public-application-review', args=[token])).data
+
+        self.assertIsNone(data['cv'])
+        self.assertEqual(data['profile']['title'], 'Data Engineer')
+        self.assertEqual(
+            [section['key'] for section in data['profile']['sections']], ['experience']
+        )
+        text = str(data['profile'])
+        self.assertIn('Dựng pipeline Spark', text)
+        for hidden in ('Ngày sinh', 'Câu bằng chứng'):
+            self.assertNotIn(hidden, text)
 
     def test_referees_and_contacts_are_removed(self):
         content = deidentified_content(

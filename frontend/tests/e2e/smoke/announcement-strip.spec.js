@@ -219,14 +219,15 @@ test('announcement strip: employer workspace keeps its measured 100dvh shell', {
   await expectHealthyStrip(
     page,
     FEEDS.employer_workspace,
-    page.getByTestId('employer-topbar'),
+    page.getByTestId('workspace-topbar'),
   )
   await expect(page.getByTestId('employer-workspace')).toHaveCSS(
     'height',
     `${page.viewportSize().height}px`,
   )
-  await expect.poll(() => page.getByTestId('employer-workspace').evaluate(
-    (element) => element.style.getPropertyValue('--announcement-strip-height'),
+  // The strip publishes its height on the shell column; the scroll area sizes from it.
+  await expect.poll(() => page.getByTestId('workspace-content').evaluate(
+    (element) => getComputedStyle(element).getPropertyValue('--announcement-strip-height'),
   )).toMatch(/^\d+px$/)
   expect(pageErrors).toEqual([])
 })

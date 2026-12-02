@@ -1,10 +1,10 @@
-import { FileTextOutlined, UserOutlined } from '@ant-design/icons'
+import { FileTextIcon, UserIcon } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
 import { downloadInterviewCalendar, InterviewStub, interviewRoundLabel, isLiveInterview } from '@/entities/messaging/interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { message as toast } from '@/shared/lib/toast'
-import { Button, Dialog } from '@/shared/ui/connect-kit'
+import { Button, Dialog, LinkButton } from '@/shared/ui/core'
 
 /**
  * Read-only view of an interview for those who do not own the application: a colleague
@@ -20,33 +20,30 @@ export default function InterviewQuickView({ interview, onClose }) {
   return (
     <Dialog
       open
-      className="ic-quick"
       title={interview.candidate?.name || m.interview_title()}
+      description={interview.access === 'interviewer' ? m.interview_quick_invited() : m.interview_quick_company()}
       onClose={onClose}
       footer={(
         <>
           <Button onClick={onClose}>{m.interview_close()}</Button>
           {live && interview.mode === 'online' && interview.meeting_url && (
-            <a className="pc-btn pc-btn--primary" href={interview.meeting_url} target="_blank" rel="noopener nofollow">{m.interview_join()}</a>
+            <LinkButton variant="primary" href={interview.meeting_url}>{m.interview_join()}</LinkButton>
           )}
         </>
       )}
     >
-      <p className="pc-dialog__hint">
-        {interview.access === 'interviewer' ? m.interview_quick_invited() : m.interview_quick_company()}
-      </p>
       <InterviewStub
         interview={interview}
         title={interviewRoundLabel(interview)}
         actions={live ? (
           <div className="iv-stub__actions">
-            <Button variant="muted" loading={download.isPending} onClick={() => download.mutate()}>{m.interview_add_to_calendar()}</Button>
+            <Button variant="ghost" loading={download.isPending} onClick={() => download.mutate()}>{m.interview_add_to_calendar()}</Button>
           </div>
         ) : null}
       >
-        <span className="iv-stub__line"><FileTextOutlined aria-hidden /> {interview.job?.title}</span>
+        <span className="iv-stub__line"><FileTextIcon aria-hidden /> {interview.job?.title}</span>
         {interview.organizer && (
-          <span className="iv-stub__line"><UserOutlined aria-hidden /> {m.interview_organizer({ name: interview.organizer.name })}</span>
+          <span className="iv-stub__line"><UserIcon aria-hidden /> {m.interview_organizer({ name: interview.organizer.name })}</span>
         )}
       </InterviewStub>
     </Dialog>

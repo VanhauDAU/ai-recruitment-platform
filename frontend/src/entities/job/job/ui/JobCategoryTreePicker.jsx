@@ -1,125 +1,128 @@
-import {
-  CloseCircleFilled,
-  DownOutlined,
-  LeftOutlined,
-  LoadingOutlined,
-  RightOutlined,
-  SearchOutlined,
-  UnorderedListOutlined,
-} from '@ant-design/icons'
-import { Button, Checkbox, Input, Modal } from 'antd'
+import { ChevronsUpDownIcon, ListIcon, LoaderCircleIcon, XIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { m } from '@/shared/config/i18n'
+import { cx } from '@/shared/lib/cx'
+import { Badge, Button, Dialog, SearchInput } from '@/shared/ui/core'
+import { useFieldControlProps } from '@/shared/ui/core/field-context'
 import {
   buildCategoryTree,
-  nodeCheckState,
+  categoryPath,
+  isSpecializationLeaf,
   reduceToCategoryIds,
   selectedLeafSet,
   toggleNodeLeaves,
 } from '../lib/job-category-tree'
+import CategoryBrowser from './CategoryBrowser'
+import '@/shared/ui/core/control.css'
 
-function normalizeSearch(value = '') {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/đ/g, 'd')
-    .trim()
-}
+const ALL_GROUP_ID = '__all__'
+const validIds = (value) => [...new Set((Array.isArray(value) ? value : [])
+  .map(Number)
+  .filter((item) => Number.isInteger(item) && item > 0))]
 
+/**
+ * Chọn ngành nghề trên cây danh mục (danh mục nghề → nghề → vị trí chuyên môn).
+ * - Chọn nhiều (mặc định, bộ lọc tìm việc): tích cả nhánh, bấm "Chọn ngành nghề" để áp dụng;
+ *   `value` là danh sách ID rút gọn.
+ * - `multiple={false}` (gán chuyên môn cho tin): chỉ lá loại chuyên môn chọn được, bấm là chọn;
+ *   `value` là một ID.
+ * Ô tìm lọc không dấu trên toàn cây.
+ */
 export default function JobCategoryTreePicker({
-  ariaLabel = m.job_category_picker_label(),
   categories = [],
-  className = '',
-  disabled = false,
-  id,
-  loading = false,
+  value,
   onChange = () => {},
-  placeholder = m.job_category_picker_all(),
+  onBlur,
+  multiple = true,
+  ariaLabel = multiple ? m.job_category_picker_label() : undefined,
+  placeholder = multiple ? m.job_category_picker_all() : m.ui_select_placeholder(),
+  size = multiple ? 'lg' : 'md',
   showSelectionChips = false,
-  value = [],
+  loading = false,
+  className,
+  invalid,
+  disabled,
+  id,
+  ref,
 }) {
+  const field = useFieldControlProps({ id, invalid, disabled })
   const tree = useMemo(() => buildCategoryTree(categories), [categories])
-  const { byId, childrenOf, groups, leavesUnder } = tree
-  const selectedIds = useMemo(
-    () => [...new Set((Array.isArray(value) ? value : [])
-      .map(Number)
-      .filter((item) => Number.isInteger(item) && item > 0))],
-    [value],
-  )
-  const appliedLeaves = useMemo(
-    () => selectedLeafSet(selectedIds, leavesUnder),
-    [leavesUnder, selectedIds],
-  )
+  const selectedIds = useMemo(() => (multiple ? validIds(value) : []), [multiple, value])
+  const appliedLeaves = useMemo(() => selectedLeafSet(selectedIds, tree.leavesUnder), [selectedIds, tree])
   const [open, setOpen] = useState(false)
-  const [selectedLeaves, setSelectedLeaves] = useState(new Set())
-  const [activeId, setActiveId] = useState(null)
-  const [detailOpen, setDetailOpen] = useState(false)
+  const [draftLeaves, setDraftLeaves] = useState(() => new Set())
   const [query, setQuery] = useState('')
+  const selectedNode = multiple ? null : tree.byId.get(Number(value))
 
-  function openModal() {
-    setSelectedLeaves(new Set(appliedLeaves))
-    setActiveId((current) => current ?? groups[0]?.id)
-    setDetailOpen(false)
+  // Cây chưa nối được tới lá chuyên môn nào thì gom mọi chuyên môn vào một nhóm phẳng.
+  const groups = useMemo(() => {
+    if (multiple || tree.groups.some((group) => tree.leavesUnder(group.id).some((leaf) => isSpecializationLeaf(tree, tree.byId.get(leaf))))) {
+      return tree.groups
+    }
+    return [{ id: ALL_GROUP_ID, name: m.job_category_picker_all() }]
+  }, [multiple, tree])
+  const picker = {
+    tree,
+    groups,
+    multiple,
+    value: selectedNode?.id,
+    selectedLeaves: draftLeaves,
+    initialGroupId: selectedNode ? categoryPath(tree, selectedNode.id)[0]?.id : undefined,
+    childrenOf: (node) => (node.id === ALL_GROUP_ID
+      ? categories.filter((item) => isSpecializationLeaf(tree, item))
+      : tree.childrenOf[node.id] || []),
+    onToggle: (nodeId) => setDraftLeaves((current) => toggleNodeLeaves(nodeId, current, tree.leavesUnder)),
+    onPick: (nodeId) => {
+      onChange(nodeId)
+      setOpen(false)
+    },
+  }
+
+  function openDialog() {
+    setDraftLeaves(new Set(appliedLeaves))
     setQuery('')
     setOpen(true)
   }
 
-  function toggle(idToToggle) {
-    setSelectedLeaves((current) => toggleNodeLeaves(idToToggle, current, leavesUnder))
-  }
-
-  function apply() {
-    onChange(reduceToCategoryIds(selectedLeaves, groups, childrenOf, leavesUnder))
+  function close() {
     setOpen(false)
+    onBlur?.()
   }
 
-  const normalizedQuery = normalizeSearch(query)
-  const matches = (category) => normalizeSearch(category.name).includes(normalizedQuery)
-  const matchesDeep = (category) => (
-    matches(category) || (childrenOf[category.id] || []).some(matchesDeep)
-  )
-  const visibleGroups = normalizedQuery ? groups.filter(matchesDeep) : groups
-  const activeGroup = visibleGroups.find((group) => group.id === activeId) || visibleGroups[0]
-  const visibleJobs = (childrenOf[activeGroup?.id] || [])
-    .filter((job) => !normalizedQuery || matchesDeep(job))
+  const hasValue = multiple ? appliedLeaves.size > 0 : Boolean(selectedNode)
+  const label = multiple
+    ? hasValue ? m.job_category_picker_selected_count({ count: selectedIds.length }) : placeholder
+    : selectedNode?.name || placeholder
 
   return (
     <div className={className}>
       <div className="relative w-full">
         <button
-          id={id}
+          ref={ref}
+          id={field.id}
           type="button"
           aria-label={ariaLabel}
           aria-haspopup="dialog"
           aria-expanded={open}
-          disabled={disabled || loading}
-          onClick={openModal}
-          className={`flex min-h-10 w-full items-center gap-2 rounded-lg border bg-white px-3 text-left transition disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 ${
-            appliedLeaves.size
-              ? 'border-[var(--brand-primary)] pr-8'
-              : 'border-gray-300 hover:border-[var(--brand-primary)]'
-          }`}
+          aria-invalid={field['aria-invalid']}
+          aria-describedby={field['aria-describedby']}
+          data-invalid={field.invalid || undefined}
+          disabled={field.disabled || loading}
+          onClick={openDialog}
+          className={cx('ds-control ds-control--trigger w-full', size !== 'md' && `ds-control--${size}`, multiple && hasValue && 'pr-9')}
         >
-          {loading
-            ? <LoadingOutlined className="text-[var(--brand-primary)]" />
-            : <UnorderedListOutlined className="text-[var(--brand-primary)]" />}
-          <span className="min-w-0 flex-1 truncate font-medium text-slate-700">
-            {appliedLeaves.size ? m.job_category_picker_selected_count({ count: selectedIds.length }) : placeholder}
-          </span>
-          {!appliedLeaves.size && !loading && <DownOutlined className="text-xs text-gray-400" />}
+          {multiple && (loading ? <LoaderCircleIcon aria-hidden className="ds-spin text-brand-strong" /> : <ListIcon aria-hidden className="text-brand-strong" />)}
+          <span className="ds-control__value" data-placeholder={hasValue ? undefined : ''}>{label}</span>
+          {!(multiple && hasValue) && <ChevronsUpDownIcon aria-hidden className="ds-control__chevron" />}
         </button>
-        {appliedLeaves.size > 0 && !disabled && (
+        {multiple && hasValue && !field.disabled && (
           <button
             type="button"
             aria-label={m.job_category_picker_clear_all()}
-            onClick={(event) => {
-              event.stopPropagation()
-              onChange([])
-            }}
-            className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center justify-center border-0 bg-transparent p-0 text-gray-400 transition hover:text-red-500"
+            onClick={() => onChange([])}
+            className="ds-control__clear absolute right-2 top-1/2 -translate-y-1/2"
           >
-            <CloseCircleFilled className="text-base" />
+            <XIcon aria-hidden />
           </button>
         )}
       </div>
@@ -127,153 +130,51 @@ export default function JobCategoryTreePicker({
       {showSelectionChips && selectedIds.length > 0 && (
         <div aria-label={m.job_category_picker_selected()} className="mt-2 flex flex-wrap gap-2">
           {selectedIds.map((categoryId) => {
-            const label = byId.get(categoryId)?.name || m.job_category_picker_fallback({ id: categoryId })
+            const name = tree.byId.get(categoryId)?.name || m.job_category_picker_fallback({ id: categoryId })
             return (
-              <span key={categoryId} className="inline-flex min-h-7 max-w-full items-center gap-1 rounded-full bg-[var(--brand-primary-soft)] px-2.5 text-xs font-semibold text-[var(--brand-primary-hover)]">
-                <span className="min-w-0 truncate">{label}</span>
-                <button
-                  type="button"
-                  aria-label={m.job_category_picker_remove({ label })}
-                  onClick={() => onChange(selectedIds.filter((item) => item !== categoryId))}
-                  className="grid h-5 w-5 shrink-0 place-items-center rounded-full border-0 bg-transparent text-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)]"
-                >
-                  ×
-                </button>
-              </span>
+              <Badge key={categoryId} tone="brand" onRemove={() => onChange(selectedIds.filter((item) => item !== categoryId))}>
+                {name}
+              </Badge>
             )
           })}
         </div>
       )}
 
-      <Modal
+      <Dialog
         open={open}
-        onCancel={() => setOpen(false)}
-        footer={null}
-        width={880}
-        style={{ maxWidth: 'calc(100vw - 24px)', top: 20 }}
-        styles={{ body: { maxWidth: '100%' } }}
-        title={m.job_category_picker_title()}
-      >
-        <Input
-          allowClear
-          aria-label={m.job_category_picker_search()}
-          placeholder={m.job_category_picker_search_placeholder()}
-          prefix={<SearchOutlined className="text-gray-400" />}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          className="my-3"
-        />
-        <div className="overflow-hidden rounded-lg border border-gray-100 md:grid md:grid-cols-[280px_1fr]">
-          <div className={`border-r border-gray-100 ${detailOpen ? 'hidden md:block' : 'block'}`}>
-            <p className="px-4 pb-1 pt-3 text-xs font-semibold tracking-wide text-gray-400">{m.job_category_picker_groups_heading()}</p>
-            <ul className="h-80 overflow-auto md:h-96">
-              {visibleGroups.map((group) => {
-                const state = nodeCheckState(group.id, selectedLeaves, leavesUnder)
-                return (
-                  <li
-                    key={group.id}
-                    onMouseEnter={() => setActiveId(group.id)}
-                    className={`flex items-center gap-2.5 pl-4 ${
-                      activeGroup?.id === group.id
-                        ? 'bg-[var(--brand-primary-soft)] font-medium text-[var(--brand-primary)]'
-                        : 'hover:bg-gray-50'
-                    }`}
-                  >
-                    <Checkbox
-                      aria-label={m.job_category_picker_select_group({ name: group.name })}
-                      checked={state.checked}
-                      indeterminate={state.indeterminate}
-                      onChange={() => toggle(group.id)}
-                    />
-                    <button
-                      type="button"
-                      aria-label={m.job_category_picker_open_group({ name: group.name })}
-                      onClick={() => {
-                        setActiveId(group.id)
-                        setDetailOpen(true)
-                      }}
-                      className="flex min-w-0 flex-1 items-center gap-2 py-2.5 pr-4 text-left"
-                    >
-                      <span className="flex-1">{group.name}</span>
-                      <RightOutlined className="text-[10px] text-gray-300" />
-                    </button>
-                  </li>
-                )
-              })}
-              {!visibleGroups.length && (
-                <li className="px-4 py-8 text-center text-sm text-slate-500">{m.job_category_picker_empty()}</li>
-              )}
-            </ul>
-          </div>
-
-          <div className={`${detailOpen ? 'block' : 'hidden'} md:block`}>
-            <button
-              type="button"
-              onClick={() => setDetailOpen(false)}
-              className="flex items-center gap-1.5 px-4 py-2 text-sm text-[var(--brand-primary)] md:hidden"
-            >
-              <LeftOutlined className="text-xs" /> {m.job_category_picker_label()}
-            </button>
-            <div className="grid grid-cols-1 px-4 pb-1 pt-2 text-xs font-semibold tracking-wide text-gray-400 md:grid-cols-[220px_1fr] md:pt-3">
-              <span>{m.job_category_picker_jobs_heading()}</span><span className="hidden md:block">{m.job_category_picker_positions_heading()}</span>
-            </div>
-            <div className="h-80 divide-y divide-gray-50 overflow-auto md:h-96">
-              {visibleJobs.map((job) => {
-                const state = nodeCheckState(job.id, selectedLeaves, leavesUnder)
-                const positions = (childrenOf[job.id] || []).filter(
-                  (position) => !normalizedQuery || matches(job) || matches(position),
-                )
-                return (
-                  <div key={job.id} className="grid grid-cols-1 gap-2 px-4 py-3 md:grid-cols-[220px_1fr] md:gap-3">
-                    <label className="flex cursor-pointer items-start gap-2.5">
-                      <Checkbox
-                        aria-label={m.job_category_picker_select_job({ name: job.name })}
-                        checked={state.checked}
-                        indeterminate={state.indeterminate}
-                        onChange={() => toggle(job.id)}
-                      />
-                      <span className={state.checked || state.indeterminate ? 'font-medium text-[var(--brand-primary)]' : ''}>
-                        {job.name}
-                      </span>
-                    </label>
-                    <div className="flex flex-wrap gap-2">
-                      {positions.map((position) => {
-                        const positionState = nodeCheckState(position.id, selectedLeaves, leavesUnder)
-                        return (
-                          <button
-                            key={position.id}
-                            type="button"
-                            aria-label={m.job_category_picker_select_position({ name: position.name })}
-                            aria-pressed={positionState.checked}
-                            onClick={() => toggle(position.id)}
-                            className={`rounded-full px-3 py-1 text-sm transition ${
-                              positionState.checked
-                                ? 'bg-[var(--brand-primary)] text-white'
-                                : 'bg-gray-100 text-gray-700 hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary)]'
-                            }`}
-                          >
-                            {position.name}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <Button type="link" className="!px-0" disabled={!selectedLeaves.size} onClick={() => setSelectedLeaves(new Set())}>
-            {m.job_category_picker_clear()}{selectedLeaves.size > 0 && ` (${selectedLeaves.size})`}
+        onClose={close}
+        size="xl"
+        title={multiple ? m.job_category_picker_title() : m.job_category_picker_title_single()}
+        footerStart={multiple && (
+          <Button variant="link" disabled={!draftLeaves.size} onClick={() => setDraftLeaves(new Set())}>
+            {m.job_category_picker_clear()}{draftLeaves.size > 0 && ` (${draftLeaves.size})`}
           </Button>
-          <div className="flex gap-2">
-            <Button onClick={() => setOpen(false)}>{m.common_action_cancel()}</Button>
-            <Button type="primary" onClick={apply}>{m.job_category_picker_apply()}</Button>
-          </div>
+        )}
+        footer={multiple && (
+          <>
+            <Button onClick={close}>{m.common_action_cancel()}</Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                onChange(reduceToCategoryIds(draftLeaves, tree.groups, tree.childrenOf, tree.leavesUnder))
+                close()
+              }}
+            >
+              {m.job_category_picker_apply()}
+            </Button>
+          </>
+        )}
+      >
+        <div className="space-y-3">
+          <SearchInput
+            aria-label={m.job_category_picker_search()}
+            placeholder={m.job_category_picker_search_placeholder()}
+            value={query}
+            onChange={setQuery}
+          />
+          <CategoryBrowser picker={picker} query={query} />
         </div>
-      </Modal>
+      </Dialog>
     </div>
   )
 }

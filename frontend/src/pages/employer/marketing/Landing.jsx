@@ -1,6 +1,4 @@
-import { ArrowRightOutlined, CheckCircleFilled, RobotOutlined } from '@ant-design/icons'
-import { Button } from 'antd'
-import { Link } from 'react-router'
+import { ArrowRightIcon, BotIcon, CircleCheckIcon } from 'lucide-react'
 import { employerAppPath, employerMarketingPath } from '@/shared/config/portals'
 import ContactBand from './ui/ContactBand'
 import StatsBand from './ui/StatsBand'
@@ -12,6 +10,7 @@ import {
   ValuesSection,
 } from './ui/LandingSections'
 import { m } from '@/shared/config/i18n'
+import { LinkButton } from '@/shared/ui/core'
 
 function HeroSection() {
   const jobs = [m.marketing_landing_hero_jobs_1(), m.marketing_landing_hero_jobs_2(), m.marketing_landing_hero_jobs_3()]
@@ -22,18 +21,18 @@ function HeroSection() {
       <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-center lg:px-8 lg:py-20">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-[var(--brand-primary)]/20 bg-white px-4 py-2 text-xs font-extrabold uppercase tracking-[0.14em] text-[var(--brand-primary-hover)] shadow-sm">
-            <RobotOutlined /> {m.marketing_landing_hero_eyebrow()}
+            <BotIcon /> {m.marketing_landing_hero_eyebrow()}
           </span>
           <h1 className="mt-6 max-w-3xl text-3xl font-black leading-[1.12] tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
             {m.marketing_landing_hero_title()}
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{m.marketing_landing_hero_subtitle()}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row [&_a]:w-full sm:[&_a]:w-auto [&_.ant-btn]:w-full sm:[&_.ant-btn]:w-auto">
-            <Link to={employerAppPath('/dang-ky')}><Button type="primary" size="large" shape="round" className="!h-12 !px-7">{m.marketing_landing_hero_primary_cta()} <ArrowRightOutlined /></Button></Link>
-            <Link to={employerMarketingPath('/dich-vu')}><Button size="large" shape="round" className="!h-12 !px-7">{m.marketing_landing_hero_secondary_cta()}</Button></Link>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <LinkButton to={employerAppPath('/dang-ky')} variant="primary" size="lg" iconRight={<ArrowRightIcon aria-hidden />}>{m.marketing_landing_hero_primary_cta()}</LinkButton>
+            <LinkButton to={employerMarketingPath('/dich-vu')} size="lg">{m.marketing_landing_hero_secondary_cta()}</LinkButton>
           </div>
           <div className="mt-7 flex flex-col gap-3 text-sm font-semibold text-slate-600 sm:flex-row sm:flex-wrap sm:gap-x-5">
-            {[m.marketing_landing_hero_benefits_1(), m.marketing_landing_hero_benefits_2(), m.marketing_landing_hero_benefits_3()].map((benefit) => <span key={benefit} className="flex items-center gap-2"><CheckCircleFilled className="text-[var(--brand-primary)]" />{benefit}</span>)}
+            {[m.marketing_landing_hero_benefits_1(), m.marketing_landing_hero_benefits_2(), m.marketing_landing_hero_benefits_3()].map((benefit) => <span key={benefit} className="flex items-center gap-2"><CircleCheckIcon className="text-[var(--brand-primary)]" />{benefit}</span>)}
           </div>
         </div>
 

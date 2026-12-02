@@ -125,12 +125,12 @@ test.beforeEach(async ({ page }) => {
 
 test('employer notification and activity routes are usable and responsive', { tag: '@responsive' }, async ({ page }) => {
   await page.goto('/tuyendung/app/thong-bao')
-  await expect(page.getByRole('heading', { name: 'Thông báo hệ thống' })).toBeAttached()
+  await expect(page.getByRole('heading', { level: 1, name: 'Thông báo hệ thống' })).toBeVisible()
   const groups = page.getByRole('group', { name: 'Lọc theo nhóm' })
   await expect(groups.getByRole('button', { name: /Công ty & xác thực\s*1/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Hồ sơ xác thực cần bổ sung' }).first()).toHaveAttribute('href', '/tuyendung/app/xac-thuc-tai-khoan')
   await expect(page.getByRole('button', { name: 'Đánh dấu đã đọc' })).toBeVisible()
-  await expect(page.locator('.ant-badge-count')).toContainText('1')
+  await expect(page.getByRole('button', { name: 'Thông báo, 1 chưa đọc' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Từ hệ thống' }).getByText('Hệ thống bảo trì từ 22:00 đến 23:00 tối nay.')).toBeVisible()
   await expectNoHorizontalOverflow(page)
 
@@ -138,7 +138,7 @@ test('employer notification and activity routes are usable and responsive', { ta
   await expect(page).toHaveURL(/unread=true/)
 
   await page.goto('/tuyendung/app/lich-su-hoat-dong')
-  await expect(page.getByRole('heading', { name: 'Lịch sử hoạt động' })).toBeAttached()
+  await expect(page.getByRole('heading', { level: 1, name: 'Lịch sử hoạt động' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Hồ sơ xác thực cần bổ sung' })).toHaveAttribute('href', '/tuyendung/app/xac-thuc-tai-khoan')
   await expect(page.getByText('Quản trị viên')).toBeVisible()
   await page.getByRole('button', { name: '30 ngày' }).click()

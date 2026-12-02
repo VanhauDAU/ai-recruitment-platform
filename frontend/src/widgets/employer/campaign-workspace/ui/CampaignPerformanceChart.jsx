@@ -1,13 +1,16 @@
-import { Empty } from 'antd'
-import { useEffect, useId, useMemo, useState } from 'react'
+import { ChartLine } from 'lucide-react'
+import { useId, useMemo, useState } from 'react'
 import { Area, CartesianGrid, ComposedChart, Line, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 import { getIntlLocale, m } from '@/shared/config/i18n'
+import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { EmptyState } from '@/shared/ui/core'
 
 const SERIES = [
-  { key: 'impressions', label: m.employer_campaign_metric_impressions(), color: 'var(--brand-primary)', axis: 'reach', kind: 'area' },
-  { key: 'views', label: m.employer_campaign_chart_views(), color: '#2563eb', axis: 'response', kind: 'line' },
-  { key: 'applications', label: m.employer_campaign_metric_applications(), color: '#7c3aed', axis: 'response', kind: 'line' },
+  { key: 'impressions', label: m.employer_campaign_metric_impressions(), color: 'var(--ds-brand)', axis: 'reach', kind: 'area' },
+  { key: 'views', label: m.employer_campaign_chart_views(), color: 'var(--ds-info)', axis: 'response', kind: 'line' },
+  { key: 'applications', label: m.employer_campaign_metric_applications(), color: 'var(--ds-progress)', axis: 'response', kind: 'line' },
 ]
+const AXIS_TICK = { fill: 'var(--ds-fg-subtle)', fontSize: 11 }
 const VIETNAMESE_NUMBER = new Intl.NumberFormat(getIntlLocale())
 const COMPACT_NUMBER = new Intl.NumberFormat(getIntlLocale(), { notation: 'compact', maximumFractionDigits: 1 })
 const CHART_LABEL = m.employer_campaign_chart_label()
@@ -39,27 +42,6 @@ function dateParts(value) {
 function formatAxisNumber(value) {
   const parsed = numberValue(value)
   return Math.abs(parsed) >= 1000 ? COMPACT_NUMBER.format(parsed) : VIETNAMESE_NUMBER.format(parsed)
-}
-
-function usePrefersReducedMotion() {
-  const [reducedMotion, setReducedMotion] = useState(() => (
-    typeof window !== 'undefined'
-      && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-  ))
-  useEffect(() => {
-    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)')
-    if (!media) return undefined
-
-    const updatePreference = () => setReducedMotion(media.matches)
-    updatePreference()
-    if (media.addEventListener) {
-      media.addEventListener('change', updatePreference)
-      return () => media.removeEventListener('change', updatePreference)
-    }
-    media.addListener?.(updatePreference)
-    return () => media.removeListener?.(updatePreference)
-  }, [])
-  return reducedMotion
 }
 
 function interactionBounds(index, length) {
@@ -96,15 +78,15 @@ function PerformanceTooltip({ item }) {
     <div
       role="tooltip"
       data-testid="campaign-performance-tooltip"
-      className="w-56 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-600 shadow-xl"
+      className="w-56 rounded-lg border border-line bg-surface p-3 text-xs text-fg-muted shadow-overlay"
     >
-      <p className="mb-2.5 font-semibold text-slate-800">{dateParts(item.date).detailed}</p>
+      <p className="mb-2.5 font-semibold text-fg">{dateParts(item.date).detailed}</p>
       <div className="space-y-2">
         {SERIES.map((series) => (
           <div key={series.key} className="flex items-center gap-2.5">
-            <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white" style={{ backgroundColor: series.color }} />
+            <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: series.color }} />
             <span className="min-w-0 flex-1">{series.label}</span>
-            <strong className="font-semibold tabular-nums text-slate-800">
+            <strong className="font-semibold tabular-nums text-fg">
               {VIETNAMESE_NUMBER.format(numberValue(item[series.key]))}
             </strong>
           </div>
@@ -121,9 +103,9 @@ function EmptyChart({ summaryId }) {
         role="img"
         aria-label={CHART_LABEL}
         aria-describedby={summaryId}
-        className="flex min-h-64 flex-col justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50"
+        className="flex min-h-64 flex-col justify-center rounded-lg border border-dashed border-line bg-subtle"
       >
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={m.employer_campaign_chart_empty()} />
+        <EmptyState compact icon={<ChartLine />} title={m.employer_campaign_chart_empty()} />
       </div>
       <figcaption id={summaryId} className="sr-only">
         {m.employer_campaign_chart_empty_caption()}
@@ -134,7 +116,7 @@ function EmptyChart({ summaryId }) {
 
 export default function CampaignPerformanceChart({ data = [] }) {
   const [activeIndex, setActiveIndex] = useState(null)
-  const reducedMotion = usePrefersReducedMotion()
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const generatedId = useId().replaceAll(':', '')
   const summaryId = `campaign-chart-summary-${generatedId}`
   const tooltipId = `campaign-chart-tooltip-${generatedId}`
@@ -154,7 +136,7 @@ export default function CampaignPerformanceChart({ data = [] }) {
 
   return (
     <figure data-testid="campaign-performance-chart" className="min-w-0" onMouseLeave={clearActive}>
-      <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-b from-white to-slate-50">
+      <div className="relative overflow-hidden rounded-lg border border-line bg-surface">
         <div
           role="img"
           aria-label={CHART_LABEL}
@@ -182,12 +164,12 @@ export default function CampaignPerformanceChart({ data = [] }) {
                   <stop offset="100%" stopColor={SERIES[0].color} stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} stroke="#e2e8f0" strokeDasharray="3 5" />
+              <CartesianGrid vertical={false} stroke="var(--ds-line)" strokeDasharray="3 5" />
               <XAxis
                 dataKey="date"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: '#64748b', fontSize: 11 }}
+                tick={AXIS_TICK}
                 tickFormatter={(value) => dateParts(value).short}
                 minTickGap={28}
                 height={30}
@@ -196,7 +178,7 @@ export default function CampaignPerformanceChart({ data = [] }) {
                 yAxisId="reach"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: '#94a3b8', fontSize: 11 }}
+                tick={AXIS_TICK}
                 tickFormatter={formatAxisNumber}
                 allowDecimals={false}
                 width={46}
@@ -206,7 +188,7 @@ export default function CampaignPerformanceChart({ data = [] }) {
                 orientation="right"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: '#94a3b8', fontSize: 11 }}
+                tick={AXIS_TICK}
                 tickFormatter={formatAxisNumber}
                 allowDecimals={false}
                 width={44}
@@ -259,7 +241,7 @@ export default function CampaignPerformanceChart({ data = [] }) {
                 aria-label={pointLabel(item)}
                 aria-pressed={activeIndex === index}
                 aria-describedby={activeIndex === index ? tooltipId : undefined}
-                className="pointer-events-auto absolute inset-y-0 cursor-crosshair rounded-sm bg-transparent outline-none transition-colors focus-visible:bg-[var(--brand-primary-soft)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--brand-primary)]/25"
+                className="pointer-events-auto absolute inset-y-0 cursor-crosshair rounded-sm bg-transparent outline-none transition-colors focus-visible:bg-brand-soft focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/25"
                 style={sharedStyle}
                 onMouseEnter={() => setActiveIndex(index)}
                 onFocus={() => setActiveIndex(index)}
@@ -282,10 +264,10 @@ export default function CampaignPerformanceChart({ data = [] }) {
             <span
               aria-hidden
               data-testid="campaign-chart-active-marker"
-              className="pointer-events-none absolute inset-y-0 w-px bg-slate-400 shadow-sm"
+              className="pointer-events-none absolute inset-y-0 w-px bg-fg-faint"
               style={{ left: `${activeBounds.point}%` }}
             >
-              <span className="absolute -left-1.5 -top-0.5 h-3 w-3 rounded-full border-2 border-white bg-[var(--brand-primary)] shadow" />
+              <span className="absolute -top-0.5 -left-1.5 size-3 rounded-full border-2 border-surface bg-brand" />
             </span>
           )}
         </div>
@@ -298,7 +280,7 @@ export default function CampaignPerformanceChart({ data = [] }) {
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1">
-        <ul aria-label={m.employer_campaign_chart_legend_aria()} className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600">
+        <ul aria-label={m.employer_campaign_chart_legend_aria()} className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-fg-muted">
           {SERIES.map((series) => (
             <li key={series.key} className="inline-flex items-center gap-2">
               <span className="relative h-2.5 w-5" aria-hidden>
@@ -309,7 +291,7 @@ export default function CampaignPerformanceChart({ data = [] }) {
             </li>
           ))}
         </ul>
-        <span className="hidden text-xs text-slate-400 lg:inline">{m.employer_campaign_chart_hint()}</span>
+        <span className="hidden text-xs text-fg-subtle lg:inline">{m.employer_campaign_chart_hint()}</span>
       </div>
       <figcaption id={summaryId} className="sr-only">{chartSummary(availableData)}</figcaption>
     </figure>

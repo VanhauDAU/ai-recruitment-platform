@@ -13,24 +13,24 @@ export function interviewModeLabel(mode) {
 }
 
 // Một bộ nhãn cho mọi màn (`display_status` do server tính từ trạng thái + giờ hẹn).
-// Tone theo chấm StatusText: fog chờ/đã qua, accent đã chốt, slate cần NTD xử lý, danger dừng.
+// Tone theo StatusDot/Badge: neutral chờ/đã qua, success đã chốt, warning cần NTD xử lý, danger dừng.
 const DISPLAY = {
-  awaiting: [m.interview_status_awaiting, 'fog'],
-  confirmed: [m.interview_status_confirmed, 'accent'],
-  ongoing: [m.interview_status_ongoing, 'accent'],
-  done: [m.interview_status_done, 'fog'],
-  reschedule_requested: [m.interview_status_reschedule_requested, 'slate'],
+  awaiting: [m.interview_status_awaiting, 'neutral'],
+  confirmed: [m.interview_status_confirmed, 'success'],
+  ongoing: [m.interview_status_ongoing, 'success'],
+  done: [m.interview_status_done, 'neutral'],
+  reschedule_requested: [m.interview_status_reschedule_requested, 'warning'],
   declined: [m.interview_status_declined, 'danger'],
   cancelled: [m.interview_status_cancelled, 'danger'],
-  superseded: [m.interview_status_superseded, 'fog'],
-  expired: [m.interview_status_expired, 'fog'],
+  superseded: [m.interview_status_superseded, 'neutral'],
+  expired: [m.interview_status_expired, 'neutral'],
 }
 
 export const INTERVIEW_DISPLAY_STATUSES = Object.keys(DISPLAY)
 
 /** `{ label, tone }` of a `display_status`; an unknown code reads as itself. */
 export function interviewStatusTag(displayStatus) {
-  const [label, tone] = DISPLAY[displayStatus] || [() => displayStatus || '', 'fog']
+  const [label, tone] = DISPLAY[displayStatus] || [() => displayStatus || '', 'neutral']
   return { label: label(), tone }
 }
 

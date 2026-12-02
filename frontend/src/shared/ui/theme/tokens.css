@@ -1,0 +1,84 @@
+/*
+ * Token của design system ProCV (ADR-0036). Nguồn duy nhất cho màu, bo góc, bóng và cỡ
+ * control; component core (`shared/ui/core`) đọc trực tiếp các biến `--ds-*`, còn Tailwind
+ * nhận chúng qua `tailwind-theme.css`. `--brand-primary` do SiteSettingsProvider đặt lúc
+ * chạy theo màu admin chọn.
+ */
+:root {
+  --ds-canvas: #f8fafc;
+  --ds-surface: #ffffff;
+  --ds-subtle: #f1f5f9;
+  --ds-line: #e2e8f0;
+  --ds-line-strong: #cbd5e1;
+
+  --ds-fg: #0f172a;
+  --ds-fg-muted: #475569;
+  --ds-fg-subtle: #64748b;
+  --ds-fg-faint: #94a3b8;
+
+  --ds-brand: var(--brand-primary, #00b14f);
+  /* Nền nút chính và chữ nhấn: #00b14f trên nền trắng chỉ đạt ~2,6:1, trộn đen 30%
+     để chữ trắng trên nút và chữ màu trên nền trắng đều đạt 4,5:1. */
+  --ds-brand-strong: color-mix(in oklab, var(--ds-brand) 70%, #000000);
+  --ds-brand-soft: color-mix(in oklab, var(--ds-brand) 9%, #ffffff);
+  --ds-brand-ring: color-mix(in oklab, var(--ds-brand) 45%, transparent);
+
+  --ds-success: #15803d;
+  --ds-success-soft: #f0fdf4;
+  --ds-warning: #b45309;
+  --ds-warning-soft: #fffbeb;
+  --ds-danger: #b91c1c;
+  --ds-danger-soft: #fef2f2;
+  --ds-info: #1d4ed8;
+  --ds-info-soft: #eff6ff;
+  /* Bước đang diễn ra của một quy trình (hồ sơ đang phỏng vấn). */
+  --ds-progress: #6d28d9;
+  --ds-progress-soft: #f5f3ff;
+
+  /* Nền tối của khung workspace (sidebar + thanh trên), theo màu thương hiệu. */
+  --ds-chrome: color-mix(in srgb, var(--ds-brand) 14%, #0f172a);
+  --ds-chrome-fg: #f1f5f9;
+  --ds-chrome-muted: rgb(226 232 240 / 0.72);
+  --ds-chrome-line: rgb(255 255 255 / 0.08);
+  --ds-chrome-hover: rgb(255 255 255 / 0.08);
+  --ds-chrome-active: color-mix(in oklab, var(--ds-brand) 32%, transparent);
+
+  --ds-radius: 8px;
+  --ds-radius-panel: 12px;
+  --ds-shadow-overlay: 0 12px 32px -8px rgb(15 23 42 / 0.18), 0 2px 6px rgb(15 23 42 / 0.06);
+  --ds-control-sm: 32px;
+  --ds-control: 36px;
+  --ds-control-lg: 40px;
+  --ds-font: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ds-z-overlay: 1100;
+}
+
+/* Chế độ tối (hiện chỉ trang đăng nhập/đăng ký bật, qua class .dark trên <html>). */
+.dark {
+  --ds-canvas: #0b1220;
+  --ds-surface: #111827;
+  --ds-subtle: #1f2937;
+  --ds-line: #273244;
+  --ds-line-strong: #374151;
+
+  --ds-fg: #f1f5f9;
+  --ds-fg-muted: #cbd5e1;
+  --ds-fg-subtle: #94a3b8;
+  --ds-fg-faint: #64748b;
+
+  --ds-brand-strong: color-mix(in oklab, var(--ds-brand) 88%, #ffffff);
+  --ds-brand-soft: color-mix(in oklab, var(--ds-brand) 16%, #111827);
+
+  --ds-success: #4ade80;
+  --ds-success-soft: rgb(34 197 94 / 0.14);
+  --ds-warning: #fbbf24;
+  --ds-warning-soft: rgb(245 158 11 / 0.14);
+  --ds-danger: #f87171;
+  --ds-danger-soft: rgb(239 68 68 / 0.14);
+  --ds-info: #60a5fa;
+  --ds-info-soft: rgb(59 130 246 / 0.14);
+  --ds-progress: #a78bfa;
+  --ds-progress-soft: rgb(139 92 246 / 0.16);
+  --ds-shadow-overlay: 0 12px 32px -8px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+}
+

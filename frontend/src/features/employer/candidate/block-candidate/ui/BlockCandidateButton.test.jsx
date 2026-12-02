@@ -20,7 +20,7 @@ describe('BlockCandidateButton', () => {
 
     await user.click(screen.getByRole('button', { name: /Chặn ứng viên/ }))
     const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getByLabelText('Hồ sơ giả mạo'))
+    await user.click(within(dialog).getByRole('radio', { name: 'Hồ sơ giả mạo' }))
     await user.click(within(dialog).getByRole('checkbox'))
     await user.click(within(dialog).getByRole('button', { name: /Chặn ứng viên/ }))
 

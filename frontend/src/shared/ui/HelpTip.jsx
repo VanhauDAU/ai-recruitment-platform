@@ -1,7 +1,8 @@
-import { QuestionCircleOutlined } from '@ant-design/icons'
-import { Tooltip } from 'antd'
+import { CircleHelp } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
+import Tooltip from '@/shared/ui/core/Tooltip'
 
+// Style nội tuyến: file nằm ngoài vùng utility của cổng NTD, không thêm CSS khởi tạo.
 const BUTTON_STYLE = {
   display: 'inline-flex',
   alignItems: 'center',
@@ -9,9 +10,8 @@ const BUTTON_STYLE = {
   padding: 0,
   border: 0,
   background: 'none',
-  color: '#94a3b8',
+  color: 'var(--ds-fg-faint)',
   cursor: 'help',
-  fontSize: '0.9em',
   verticalAlign: 'middle',
   lineHeight: 1,
 }
@@ -19,9 +19,9 @@ const BUTTON_STYLE = {
 // Icon "?" cạnh một chỉ số: rê chuột hoặc focus bằng bàn phím để đọc giải thích.
 export default function HelpTip({ children, label = m.ui_help_tip_label() }) {
   return (
-    <Tooltip title={children} styles={{ root: { maxWidth: 320 } }}>
+    <Tooltip content={children}>
       <button type="button" style={BUTTON_STYLE} aria-label={label} onClick={(event) => event.stopPropagation()}>
-        <QuestionCircleOutlined aria-hidden />
+        <CircleHelp aria-hidden width="1em" height="1em" />
       </button>
     </Tooltip>
   )

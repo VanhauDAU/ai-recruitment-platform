@@ -14,15 +14,15 @@ export const RECRUITER_APPLICATION_STATUS_LABELS = Object.fromEntries(RECRUITER_
 export const APPLICATION_DECISION_STATUSES = ['shortlisted', 'interviewed', 'accepted', 'rejected']
 export const TERMINAL_APPLICATION_STATUSES = ['accepted', 'rejected', 'withdrawn']
 
-// Tone names; each surface maps them onto its own CSS (`*-tone-<name>`).
+// Tone của design system (Badge/StatusDot): mỗi bước quy trình một màu dễ phân biệt.
 export const APPLICATION_STATUS_TONES = {
-  submitted: 'sky',
-  viewed: 'cyan',
-  shortlisted: 'emerald',
-  interviewed: 'violet',
-  accepted: 'teal',
-  rejected: 'slate',
-  withdrawn: 'slate',
+  submitted: 'brand',
+  viewed: 'neutral',
+  shortlisted: 'info',
+  interviewed: 'progress',
+  accepted: 'success',
+  rejected: 'danger',
+  withdrawn: 'neutral',
 }
 
 // Nhãn ngắn cho bộ lọc ở trang "Việc làm đã ứng tuyển"; nhãn dài bên dưới dùng cho mốc tiến trình.
@@ -55,10 +55,10 @@ export function replaceApplicationInPage(page, application) {
 
 // Mirrors ApplicationReview.Recommendation.
 export const REVIEW_RECOMMENDATIONS = [
-  { value: 'strong_yes', label: m.application_review_strong_yes(), tone: 'emerald' },
-  { value: 'yes', label: m.application_review_yes(), tone: 'teal' },
-  { value: 'no', label: m.application_review_no(), tone: 'amber' },
-  { value: 'strong_no', label: m.application_review_strong_no(), tone: 'rose' },
+  { value: 'strong_yes', label: m.application_review_strong_yes(), tone: 'success' },
+  { value: 'yes', label: m.application_review_yes(), tone: 'brand' },
+  { value: 'no', label: m.application_review_no(), tone: 'warning' },
+  { value: 'strong_no', label: m.application_review_strong_no(), tone: 'danger' },
 ]
 
 // Mirrors CandidateBlock.Reason.

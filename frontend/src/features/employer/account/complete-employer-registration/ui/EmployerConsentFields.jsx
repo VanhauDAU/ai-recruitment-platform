@@ -1,46 +1,25 @@
-import { Checkbox, Form } from 'antd'
-import { Link } from 'react-router'
 import { useSiteSettings } from '@/entities/system/site-settings'
-import { employerMarketingPath } from '@/shared/config/portals'
 import { m } from '@/shared/config/i18n'
+import { employerMarketingPath } from '@/shared/config/portals'
+import { Checkbox, FormField, TextLink } from '@/shared/ui/core'
 
+/** Đồng ý điều khoản (bắt buộc) và nhận tin tiếp thị; `compact` bỏ khung và lời dẫn. */
 export default function EmployerConsentFields({ compact = false }) {
   const { siteName } = useSiteSettings()
   return (
-    <div className={compact ? 'space-y-3' : 'space-y-3 rounded-xl border border-[var(--brand-primary)]/20 bg-[var(--brand-primary-soft)] p-4'}>
-      {!compact && (
-        <p className="text-sm leading-6 text-slate-600">
-          {m.employer_account_consent_intro({ siteName })}
-        </p>
-      )}
-      <Form.Item
-        name="terms_accepted"
-        valuePropName="checked"
-        required
-        className="!mb-0"
-        rules={[{
-          validator: (_, value) => value
-            ? Promise.resolve()
-            : Promise.reject(new Error(m.employer_account_consent_required())),
-        }]}
-      >
-        <Checkbox className="!items-start">
-          <span className="text-sm leading-6 text-slate-700">
-            {m.employer_account_consent_terms_before()}{' '}
-            <Link target="_blank" to={employerMarketingPath('/dieu-khoan-dich-vu')} className="font-semibold !text-[var(--brand-primary-hover)] hover:underline">{m.employer_account_consent_terms_link()}</Link>
-            {' '}{m.employer_account_consent_and()}{' '}
-            <Link target="_blank" to={employerMarketingPath('/chinh-sach-quyen-rieng')} className="font-semibold !text-[var(--brand-primary-hover)] hover:underline">{m.employer_account_consent_privacy_link()}</Link>.
-            <span className="ml-1 text-red-500" aria-hidden="true">*</span>
-          </span>
+    <div className={compact ? 'flex flex-col gap-3' : 'flex flex-col gap-3 rounded-lg border border-line bg-brand-soft p-4'}>
+      {!compact && <p className="text-sm leading-6 text-fg-muted">{m.employer_account_consent_intro({ siteName })}</p>}
+      <FormField name="terms_accepted" valueProp="checked" required rules={{ validate: (value) => value === true || m.employer_account_consent_required() }}>
+        <Checkbox>
+          {m.employer_account_consent_terms_before()}{' '}
+          <TextLink to={employerMarketingPath('/dieu-khoan-dich-vu')} target="_blank" className="font-semibold">{m.employer_account_consent_terms_link()}</TextLink>
+          {' '}{m.employer_account_consent_and()}{' '}
+          <TextLink to={employerMarketingPath('/chinh-sach-quyen-rieng')} target="_blank" className="font-semibold">{m.employer_account_consent_privacy_link()}</TextLink>.
         </Checkbox>
-      </Form.Item>
-      <Form.Item name="marketing_opt_in" valuePropName="checked" className="!mb-0">
-        <Checkbox className="!items-start">
-          <span className="text-sm leading-6 text-slate-600">
-            {m.employer_account_consent_marketing()}
-          </span>
-        </Checkbox>
-      </Form.Item>
+      </FormField>
+      <FormField name="marketing_opt_in" valueProp="checked">
+        <Checkbox>{m.employer_account_consent_marketing()}</Checkbox>
+      </FormField>
     </div>
   )
 }

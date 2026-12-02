@@ -1,6 +1,6 @@
-import { getIntlLocale, m } from '@/shared/config/i18n'
-
-export const money = (value) => m.employer_campaign_money({ amount: Number(value || 0).toLocaleString(getIntlLocale()) })
+import { CAMPAIGN_CHANNEL_KINDS } from '@/entities/campaign/campaign'
+import { m } from '@/shared/config/i18n'
+import { formatNumber } from '@/shared/lib/format'
 
 export function postText(content = {}) {
   const tags = (content.hashtags || []).map((tag) => `#${tag.replace(/^#/, '')}`).join(' ')
@@ -28,3 +28,29 @@ export function isPublicLink(link) {
     return false
   }
 }
+
+export const kindLabel = (kind) => CAMPAIGN_CHANNEL_KINDS.find((item) => item.value === kind)?.label || ''
+const normalize = (label) => label.trim().toLowerCase()
+export const takenChannelLabels = (channels = []) => new Set(channels.map((channel) => normalize(channel.label)))
+export const isLabelTaken = (label, taken) => taken.has(normalize(label))
+
+// Tên gợi ý không được trùng kênh đã có (backend bắt tên duy nhất trong chiến dịch), trùng thì
+// đánh số tiếp. Một kênh đăng được nhiều bài cho nhiều tin, nên tên chỉ để phân biệt nơi đăng.
+export function suggestChannelLabel(kind, taken) {
+  const base = kindLabel(kind)
+  let label = base
+  for (let index = 2; taken.has(normalize(label)); index += 1) label = `${base} ${index}`
+  return label
+}
+
+// Link theo dõi của kênh: trang chiến dịch, trang công ty, rồi từng tin.
+const PAGE_LABELS = {
+  landing: () => m.employer_campaign_post_target_landing(),
+  company: () => m.employer_campaign_post_target_company(),
+}
+export const linkLabel = (link) => PAGE_LABELS[link.key]?.() || m.employer_campaign_link_job({ title: link.label })
+
+/** "12,5%" theo ngôn ngữ giao diện; thiếu số thì "—". */
+export const formatPercent = (value) => (value == null ? '—' : `${formatNumber(value, { maximumFractionDigits: 1 })}%`)
+/** Phần `part` trên `whole` dạng phần trăm; không có mẫu số thì "—". */
+export const percentOf = (part, whole) => (whole ? formatPercent((part * 100) / whole) : '—')

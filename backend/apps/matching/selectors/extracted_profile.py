@@ -13,6 +13,7 @@ __all__ = [
     'cv_profile_document',
     'owner_cv_profile',
     'public_cv_profile',
+    'reviewer_cv_profile',
 ]
 
 
@@ -52,7 +53,11 @@ def application_cv_profile(application):
     """
     if not application.allow_ai_analysis:
         return {'status': 'not_consented', 'error_code': '', 'profile': None}
-    document = (
+    return _profile_state(_application_document(application))
+
+
+def _application_document(application):
+    return (
         MatchDocument.objects.filter(
             kind=MatchDocument.Kind.CV,
             cv_version_id=application.submitted_cv_version_id,
@@ -62,7 +67,21 @@ def application_cv_profile(application):
         .order_by('-pk')
         .first()
     )
-    return _profile_state(document)
+
+
+def reviewer_cv_profile(application):
+    """Hồ sơ trích xuất cho người được mời đánh giá một CV tải lên; None nếu chưa có.
+
+    Tệp gốc không che được liên hệ, nên người ngoài đọc bản trích xuất: email và số điện
+    thoại đã bỏ từ lúc trích xuất, mục `other` (có thể lẫn thông tin cá nhân) bị bỏ như ở
+    Tìm CV. Họ tên vẫn hiện như CV dựng trên web. Chỉ có khi ứng viên đồng ý phân tích bằng AI.
+    """
+    if not application.allow_ai_analysis:
+        return None
+    document = _application_document(application)
+    if document is None or document.status != MatchDocument.Status.READY:
+        return None
+    return public_cv_profile(document.profile_json, audience=RECRUITER_SEARCH)
 
 
 def owner_cv_profile(cv):

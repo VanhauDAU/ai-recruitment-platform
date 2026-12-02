@@ -2,6 +2,7 @@ import { Alert, Skeleton, Tag, Tooltip } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { useEffect, useState } from 'react'
 import { m } from '@/shared/config/i18n'
+import { LoadingState } from '@/shared/ui/core'
 import { getSystemParameters } from '../api/manage-site-settings.api'
 import './site-settings.css'
 
@@ -21,7 +22,7 @@ export default function SystemParametersPanel() {
     <section className="settings-section">
       <h3 className="settings-section__title">{m.admin_settings_system_title()}</h3>
       <p className="settings-section__description">{m.admin_settings_system_description()}</p>
-      {state.loading && <Skeleton active paragraph={{ rows: 6 }} />}
+      {state.loading && <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 6 }} />} />}
       {state.failed && <Alert type="error" showIcon title={m.admin_settings_system_load_failed()} />}
       {state.groups.map((group) => (
         <div key={group.key} className="settings-params">

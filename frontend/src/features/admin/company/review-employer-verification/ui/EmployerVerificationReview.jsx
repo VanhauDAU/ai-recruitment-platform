@@ -35,6 +35,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
+import { LoadingState } from '@/shared/ui/core'
 import {
   documentPreviewKind,
   resolveDocumentMimeType,
@@ -136,7 +137,7 @@ function DocumentPreview({ verificationCase, document }) {
   }, [previewKind, query.data])
 
   if (!document) return <Empty description="Chọn giấy tờ để xem" />
-  if (query.isLoading) return <Skeleton active paragraph={{ rows: 8 }} />
+  if (query.isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 8 }} />} />
   if (query.isError) {
     return (
       <Alert
@@ -147,7 +148,7 @@ function DocumentPreview({ verificationCase, document }) {
       />
     )
   }
-  if (!objectUrl) return <Skeleton active paragraph={{ rows: 8 }} />
+  if (!objectUrl) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 8 }} />} />
 
   const downloadDocument = async () => {
     setDownloading(true)
@@ -229,7 +230,7 @@ function DocumentPreview({ verificationCase, document }) {
       <div className="verification-preview-shell">
         {actions}
         {textLoading ? (
-          <Skeleton active paragraph={{ rows: 10 }} />
+          <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 10 }} />} />
         ) : (
           <pre className="verification-document-text" tabIndex={0}>
             {textContent || 'Tệp không có nội dung văn bản.'}
@@ -404,7 +405,7 @@ export default function EmployerVerificationReview({
       </div>
     )
   }
-  if (query.isLoading) return <Skeleton active paragraph={{ rows: 12 }} />
+  if (query.isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 12 }} />} />
   if (query.isError || !verificationCase) {
     return (
       <Alert

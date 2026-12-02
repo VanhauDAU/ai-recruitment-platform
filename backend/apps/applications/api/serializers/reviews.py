@@ -5,6 +5,7 @@ from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.cvs.services import asset_map
+from apps.matching.selectors import reviewer_cv_profile
 from common.portal_paths import employer_marketing_path
 
 from ...models import ApplicationReview, ApplicationReviewLink
@@ -118,7 +119,11 @@ def reviewer_payload(link, request):
             or _('Ứng viên')
         ),
         'submitted_cv_title': application.submitted_cv_title,
-        'cv': {
+        # CV tải lên: người đánh giá đọc hồ sơ trích xuất ẩn danh thay cho tệp gốc.
+        'profile': reviewer_cv_profile(application) if version.source_file_key else None,
+        'cv': None
+        if version.source_file_key
+        else {
             'schema_version': version.schema_version,
             'content_json': content,
             'layout_json': version.layout_json,

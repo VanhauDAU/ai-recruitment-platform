@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { CvChoice } from '@/entities/cv/cv'
 import { ProcvMascot } from '@/shared/ui/mascot'
+import { LoadingState } from '@/shared/ui/core'
 import { analysisErrorCopy, isAnalysisActive, requestErrorCopy } from '../model/job-fit'
 import { useJobFit } from '../model/use-job-fit'
 import JobFitResult from './JobFitResult'
@@ -16,7 +17,7 @@ function formatTime(value) {
 }
 
 function CvPicker({ cvs, loading, selectedId, onSelect, onAnalyze, busy }) {
-  if (loading) return <Skeleton active paragraph={{ rows: 3 }} title={false} />
+  if (loading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 3 }} title={false} />} />
   if (!cvs.length) {
     return (
       <div className="jf-empty-state">

@@ -1,4 +1,4 @@
-import { FileImageOutlined, FileTextOutlined, PaperClipOutlined } from '@ant-design/icons'
+import { FileImageIcon, FileTextIcon, PaperclipIcon } from 'lucide-react'
 import { Fragment } from 'react'
 import { Link } from 'react-router'
 import { jobDetailPath } from '@/entities/job/job'
@@ -6,7 +6,7 @@ import { InterviewStub } from '@/entities/messaging/interview'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { linkifyParts } from '@/shared/lib/linkify'
-import { Button } from '@/shared/ui/connect-kit'
+import { Button } from '@/shared/ui/core'
 import { downloadMessageFile, useMessageImageUrl } from '../model/use-message-file'
 
 function formatSize(bytes) {
@@ -58,11 +58,11 @@ function CvCard({ portal, conversationId, message, renderCvActions }) {
   const { cv } = message
   const delivered = Boolean(message.public_id)
   const action = delivered && cv.has_file
-    ? <Button variant="accent" className="pc-card__action" onClick={() => downloadMessageFile(portal, conversationId, message, `${cv.title}.pdf`)}>{m.connect_card_cv_open()}</Button>
+    ? <Button variant="link" className="pc-card__action" onClick={() => downloadMessageFile(portal, conversationId, message, `${cv.title}.pdf`)}>{m.connect_card_cv_open()}</Button>
     : delivered ? renderCvActions?.(message) : null
   return (
     <DocumentCard
-      icon={<FileTextOutlined />}
+      icon={<FileTextIcon />}
       title={cv.title}
       meta={cv.cv_type === 'builder' ? m.connect_card_cv_builder() : m.connect_card_cv_uploaded()}
       action={action}
@@ -74,12 +74,12 @@ function FileCard({ portal, conversationId, message }) {
   const { file } = message
   return (
     <DocumentCard
-      icon={<PaperClipOutlined />}
+      icon={<PaperclipIcon />}
       title={file.name}
       meta={formatSize(file.size)}
       action={message.public_id && (
         <Button
-          variant="accent"
+          variant="link"
           className="pc-card__action"
           aria-label={m.connect_card_file_download({ name: file.name })}
           onClick={() => downloadMessageFile(portal, conversationId, message, file.name)}
@@ -93,7 +93,7 @@ function FileCard({ portal, conversationId, message }) {
 
 function ImageMessage({ portal, conversationId, message, onLoad }) {
   const { url, failed } = useMessageImageUrl(portal, conversationId, message)
-  if (failed) return <DocumentCard icon={<FileImageOutlined />} title={m.connect_card_image_failed()} />
+  if (failed) return <DocumentCard icon={<FileImageIcon />} title={m.connect_card_image_failed()} />
   if (!url) return <span className="pc-image pc-image--loading" aria-hidden />
   return (
     <a href={url} target="_blank" rel="noopener" className="pc-image">

@@ -1,16 +1,15 @@
-import { BarChartOutlined, HeartOutlined, RobotOutlined } from '@ant-design/icons'
-import { Button } from 'antd'
-import { Link } from 'react-router'
+import { BotIcon, ChartColumnIcon, HeartIcon } from 'lucide-react'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { employerAppPath, employerMarketingPath } from '@/shared/config/portals'
 import ContactBand from './ui/ContactBand'
 import StatsBand from './ui/StatsBand'
 import { m } from '@/shared/config/i18n'
+import { LinkButton } from '@/shared/ui/core'
 
 const VALUE_ITEMS = [
-  { key: 'ai', icon: <RobotOutlined />, title: m.marketing_about_values_ai_title, desc: m.marketing_about_values_ai_desc },
-  { key: 'efficiency', icon: <BarChartOutlined />, title: m.marketing_about_values_efficiency_title, desc: m.marketing_about_values_efficiency_desc },
-  { key: 'companion', icon: <HeartOutlined />, title: m.marketing_about_values_companion_title, desc: m.marketing_about_values_companion_desc },
+  { key: 'ai', icon: <BotIcon />, title: m.marketing_about_values_ai_title, desc: m.marketing_about_values_ai_desc },
+  { key: 'efficiency', icon: <ChartColumnIcon />, title: m.marketing_about_values_efficiency_title, desc: m.marketing_about_values_efficiency_desc },
+  { key: 'companion', icon: <HeartIcon />, title: m.marketing_about_values_companion_title, desc: m.marketing_about_values_companion_desc },
 ]
 
 export default function EmployerAbout() {
@@ -27,13 +26,9 @@ export default function EmployerAbout() {
             {m.marketing_about_hero_title()}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-gray-600">{m.marketing_about_hero_subtitle()}</p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row [&_a]:w-full sm:[&_a]:w-auto [&_.ant-btn]:w-full sm:[&_.ant-btn]:w-auto">
-            <Link to={employerAppPath('/dang-ky')}>
-              <Button type="primary" size="large" shape="round" className="!h-12 !px-7">{m.marketing_common_register()}</Button>
-            </Link>
-            <Link to={employerMarketingPath('/lien-he')}>
-              <Button size="large" shape="round" className="!h-12 !px-7">{m.marketing_common_consult()}</Button>
-            </Link>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <LinkButton to={employerAppPath('/dang-ky')} variant="primary" size="lg">{m.marketing_common_register()}</LinkButton>
+            <LinkButton to={employerMarketingPath('/lien-he')} size="lg">{m.marketing_common_consult()}</LinkButton>
           </div>
         </div>
       </section>

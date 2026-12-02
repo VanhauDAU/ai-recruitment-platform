@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { adminCvSamples, archiveAdminCvSample, generateAdminCvSamples, getCvPositionPreview, publishAdminCvSample } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
+import { LoadingState } from '@/shared/ui/core'
 import { BANDS, LOCALES } from '../model/catalog'
 import SampleEditorDrawer from './SampleEditorDrawer'
 
@@ -73,7 +74,7 @@ export default function SampleContentGrid({ profile, onChanged }) {
     },
     onError: (error) => message.error(getApiErrorMessage(error, 'Không thể thực hiện thao tác.')),
   })
-  if (isLoading) return <Skeleton active paragraph={{ rows: 6 }} />
+  if (isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 6 }} />} />
   const visible = data.filter((sample) => sample.status !== 'archived')
   return <div className="space-y-3">
     <p className="text-xs text-slate-500"><strong>Bản chung</strong> dùng cho mọi vị trí (tự thay tên vị trí); <strong>bản riêng</strong> viết đúng cho nghề này. Bản mới chỉ đến tay ứng viên khi bấm "Dùng".</p>

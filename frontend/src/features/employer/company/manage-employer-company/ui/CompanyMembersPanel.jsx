@@ -1,12 +1,6 @@
-import { HistoryOutlined, TeamOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Avatar, Button, Empty, Segmented, Skeleton } from 'antd'
+import { HistoryIcon, UsersIcon } from 'lucide-react'
 import { useState } from 'react'
-import {
-  employerCompanyPageKeys,
-  grantEmployerCompanyPageEditor,
-  revokeEmployerCompanyPageEditor,
-} from '@/entities/company/employer-company-page'
 import {
   employerProfileKeys,
   getCompanyMembers,
@@ -15,41 +9,39 @@ import {
   removeCompanyMember,
   transferCompanyOwnership,
 } from '@/entities/account/employer-profile'
+import { employerCompanyPageKeys } from '@/entities/company/employer-company-page'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { message } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
+import { Alert, Avatar, Button, EmptyState, Pagination, Segmented, SkeletonText } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 import CompanyJoinRequestsPanel from './CompanyJoinRequestsPanel'
-import CompanyMemberCard from './CompanyMemberCard'
-import HandoverModal from './HandoverModal'
+import { HandoverDialog, RemoveMemberDialog } from './CompanyMemberDialogs'
+import CompanyMemberRow from './CompanyMemberRow'
 
+const PAGE_SIZE = 10
 const FILTERS = [
   { value: 'all', label: m.employer_company_members_filter_all() },
   { value: 'verified', label: m.employer_company_verified() },
   { value: 'unverified', label: m.employer_company_unverified() },
 ]
+const titleWith = (Icon, text) => <span className="inline-flex items-center gap-2"><Icon aria-hidden className="size-4" />{text}</span>
 
 /**
- * The company manager's tab: approve who joins ("duyệt tham gia"), then manage
- * every member — their own account verification, recruiting activity, page
- * editing right, the manager role and removal.
+ * Tab "Thành viên" của quản lý công ty: duyệt người xin vào, danh sách thành viên (xác thực, hoạt
+ * động tuyển dụng, chuyển quyền, giao tin, gỡ) và người đã rời còn đứng tên tin tuyển dụng.
  */
 export default function CompanyMembersPanel({ onRefresh }) {
   const queryClient = useQueryClient()
   const [filter, setFilter] = useState('all')
+  const [page, setPage] = useState(1)
   const [handoverSource, setHandoverSource] = useState(null)
+  const [removing, setRemoving] = useState(null)
   const { confirmationModal, requestConfirmation } = useConfirmAction()
-  const membersQuery = useQuery({
-    queryKey: employerProfileKeys.companyMembers,
-    queryFn: ({ signal }) => getCompanyMembers({ signal }),
-    retry: false,
-  })
-  const formerQuery = useQuery({
-    queryKey: employerProfileKeys.formerCompanyMembers,
-    queryFn: ({ signal }) => getFormerCompanyMembers({ signal }),
-    retry: false,
-  })
+  const membersQuery = useQuery({ queryKey: employerProfileKeys.companyMembers, queryFn: ({ signal }) => getCompanyMembers({ signal }), retry: false })
+  const formerQuery = useQuery({ queryKey: employerProfileKeys.formerCompanyMembers, queryFn: ({ signal }) => getFormerCompanyMembers({ signal }), retry: false })
   const refreshMembers = () => Promise.all([
     queryClient.invalidateQueries({ queryKey: employerProfileKeys.companyMembers }),
     queryClient.invalidateQueries({ queryKey: employerCompanyPageKeys.editors }),
@@ -65,10 +57,11 @@ export default function CompanyMembersPanel({ onRefresh }) {
   })
 
   const members = membersQuery.data || []
+  const former = formerQuery.data || []
   const verified = members.filter((member) => member.is_verified).length
-  const shown = members.filter((member) => (
-    filter === 'all' || (filter === 'verified') === member.is_verified
-  ))
+  const shown = members.filter((member) => filter === 'all' || (filter === 'verified') === member.is_verified)
+  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE))
+  const currentPage = Math.min(page, pageCount)
 
   const transfer = (member) => requestConfirmation({
     title: m.employer_company_member_transfer(),
@@ -82,19 +75,11 @@ export default function CompanyMembersPanel({ onRefresh }) {
       refreshProfile: true,
     }),
   })
-  const toggleEditor = (member) => action.mutate({
-    member: member.member_id,
-    run: () => (member.page_editor_grant_id
-      ? revokeEmployerCompanyPageEditor(member.page_editor_grant_id)
-      : grantEmployerCompanyPageEditor(member.member_id)),
-    done: member.page_editor_grant_id ? m.employer_company_members_editor_revoked() : m.employer_company_members_editor_granted(),
-  })
   const handOver = (source, target) => action.mutateAsync({
     member: source.member_id,
     run: () => handOverCompanyResources(source.member_id, target),
     done: m.employer_company_members_handover_done({ name: source.display_name }),
-  }).then(() => setHandoverSource(null), () => {})
-  const former = formerQuery.data || []
+  })
   const remove = (member, reason) => action.mutateAsync({
     member: member.member_id,
     run: () => removeCompanyMember(member.member_id, reason),
@@ -102,81 +87,77 @@ export default function CompanyMembersPanel({ onRefresh }) {
   })
 
   return (
-    <div className="company-members">
+    <div className="grid gap-4">
       <CompanyJoinRequestsPanel onDecided={refreshMembers} />
 
-      <section className="company-members__section" aria-label={m.employer_company_members_title()}>
-        <header className="company-members__header">
-          <div>
-            <h2><TeamOutlined /> {m.employer_company_members_title()}</h2>
-            {membersQuery.isSuccess && (
-              <p>{m.employer_company_members_summary({ count: members.length, verified })}</p>
-            )}
-          </div>
-          {members.length > 1 && <Segmented size="small" value={filter} onChange={setFilter} options={FILTERS} />}
-        </header>
-        <p className="company-members__hint">
-          {m.employer_company_members_hint()}
-        </p>
-        {membersQuery.isLoading && <Skeleton active avatar paragraph={{ rows: 3 }} />}
+      <Panel
+        flush
+        title={titleWith(UsersIcon, m.employer_company_members_title())}
+        description={membersQuery.isSuccess ? m.employer_company_members_summary({ count: members.length, verified }) : undefined}
+        actions={members.length > 1 && (
+          <Segmented
+            size="sm"
+            aria-label={m.employer_company_members_title()}
+            value={filter}
+            onChange={(next) => {
+              setFilter(next)
+              setPage(1)
+            }}
+            options={FILTERS}
+          />
+        )}
+        footer={shown.length > PAGE_SIZE && <Pagination page={currentPage} pageSize={PAGE_SIZE} total={shown.length} onChange={setPage} />}
+      >
+        <p className="m-0 border-b border-line px-4 py-3 text-xs text-fg-muted sm:px-5">{m.employer_company_members_hint()}</p>
+        {membersQuery.isPending && <div className="p-4"><SkeletonText lines={3} avatar /></div>}
         {membersQuery.isError && (
-          <Alert type="warning" showIcon title={getApiErrorMessage(membersQuery.error, m.employer_company_members_verify_required())} />
+          <div className="p-4"><Alert tone="warning" title={getApiErrorMessage(membersQuery.error, m.employer_company_members_verify_required())} /></div>
         )}
-        {membersQuery.isSuccess && !shown.length && (
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={m.employer_company_members_empty()} />
-        )}
-        <div className="company-members__list">
-          {shown.map((member) => (
-            <CompanyMemberCard
+        {membersQuery.isSuccess && !shown.length && <EmptyState compact title={m.employer_company_members_empty()} />}
+        <ul className="m-0 list-none p-0">
+          {shown.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map((member) => (
+            <CompanyMemberRow
               key={member.member_id}
               member={member}
               busy={action.isPending && action.variables?.member === member.member_id}
               onTransfer={transfer}
-              onToggleEditor={toggleEditor}
               onHandover={setHandoverSource}
-              onRemove={remove}
+              onRemove={setRemoving}
             />
           ))}
-        </div>
-      </section>
+        </ul>
+      </Panel>
 
       {former.length > 0 && (
-        <section className="company-members__section" aria-label={m.employer_company_former_title()}>
-          <header className="company-members__header">
-            <div>
-              <h2><HistoryOutlined /> {m.employer_company_former_title()}</h2>
-              <p>{m.employer_company_former_hint()}</p>
-            </div>
-          </header>
-          <ul className="company-join-requests">
+        <Panel flush title={titleWith(HistoryIcon, m.employer_company_former_title())} description={m.employer_company_former_hint()}>
+          <ul className="m-0 list-none p-0">
             {former.map((person) => (
-              <li key={person.member_id} className="company-join-request">
-                <Avatar size={40} src={person.avatar_url || undefined} className="company-member__avatar">
-                  {!person.avatar_url && person.display_name.charAt(0).toLocaleUpperCase('vi-VN')}
-                </Avatar>
-                <span className="company-join-request__info">
-                  <strong>{person.display_name}</strong>
-                  <span>
-                    {m.employer_company_former_workload({ jobs: person.job_count, active: person.active_job_count, unanswered: person.unanswered_application_count })}
-                    {person.open_campaign_count > 0 && ` · ${m.employer_company_former_campaigns({ count: person.open_campaign_count })}`}
-                  </span>
-                  {person.left_at && <small>{m.employer_company_former_left({ date: formatDateTime(person.left_at) })}</small>}
-                </span>
-                <span className="company-join-request__actions">
-                  <Button type="primary" onClick={() => setHandoverSource(person)}>{m.employer_company_former_take_over()}</Button>
-                </span>
+              <li key={person.member_id} className="flex flex-col gap-3 border-t border-line px-4 py-3 first:border-t-0 sm:flex-row sm:items-center sm:px-5">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  <Avatar src={person.avatar_url || undefined} name={person.display_name} size="lg" />
+                  <div className="grid min-w-0 text-sm">
+                    <strong className="truncate font-semibold text-fg">{person.display_name}</strong>
+                    <span className="text-fg-muted">
+                      {m.employer_company_former_workload({ jobs: person.job_count, active: person.active_job_count, unanswered: person.unanswered_application_count })}
+                      {person.open_campaign_count > 0 && ` · ${m.employer_company_former_campaigns({ count: person.open_campaign_count })}`}
+                    </span>
+                    {person.left_at && <span className="text-xs text-fg-subtle">{m.employer_company_former_left({ date: formatDateTime(person.left_at) })}</span>}
+                  </div>
+                </div>
+                <Button size="sm" variant="primary" onClick={() => setHandoverSource(person)}>{m.employer_company_former_take_over()}</Button>
               </li>
             ))}
           </ul>
-        </section>
+        </Panel>
       )}
-      <HandoverModal
+      <HandoverDialog
         source={handoverSource}
         members={members}
         busy={action.isPending}
         onConfirm={handOver}
         onClose={() => setHandoverSource(null)}
       />
+      <RemoveMemberDialog member={removing} busy={action.isPending} onConfirm={remove} onClose={() => setRemoving(null)} />
       {confirmationModal}
     </div>
   )

@@ -90,7 +90,11 @@ export default defineConfig(({ mode }) => {
         // (25/11: JS khởi tạo -52 KiB, CSS -1,7 KiB). check:architecture chặn
         // barrel có lệnh chạy lúc import.
         treeshake: {
-          moduleSideEffects: [{ test: /[\\/]src[\\/](features|entities|widgets)[\\/].*[\\/]index\.js$/, sideEffects: false }],
+          moduleSideEffects: [
+            { test: /[\\/]src[\\/](features|entities|widgets)[\\/].*[\\/]index\.js$/, sideEffects: false },
+            // Barrel của design system chỉ re-export; CSS nằm ở từng component.
+            { test: /[\\/]src[\\/]shared[\\/]ui[\\/](core|layout)[\\/]index\.js$/, sideEffects: false },
+          ],
         },
         // cv-print.html: trang in PDF do worker mở bằng Chromium (CVT-2).
         input: {

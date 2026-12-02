@@ -20,6 +20,7 @@ from django.utils import timezone
 
 from apps.candidates.models import CandidateNotification
 from apps.employers.models import RecruiterProfile
+from apps.jobs.models import Job, job_effective_state_expression
 from apps.matching.selectors import application_match_annotations
 from apps.messaging.models import InterviewAppointment
 
@@ -222,6 +223,13 @@ def employer_applications_queryset(
                 .annotate(total=Func(F('id'), function='COUNT'))
                 .values('total'),
                 output_field=IntegerField(),
+            ),
+            # Trạng thái hiệu lực của tin (đang tuyển, hết hạn, đã đóng…) cho lịch sử ứng tuyển.
+            job_effective_state=Subquery(
+                Job.objects.filter(pk=OuterRef('job_id'))
+                .annotate(state=job_effective_state_expression())
+                .values('state')[:1],
+                output_field=CharField(),
             ),
             last_reminded_at=Subquery(
                 ApplicationReminder.objects.filter(application_id=OuterRef('pk'))

@@ -1,4 +1,4 @@
-import { PlayCircleFilled } from '@ant-design/icons'
+import { CirclePlayIcon } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
 
@@ -37,7 +37,7 @@ export default function CompanyVideo({ video, title }) {
       {video.provider === 'youtube' && (
         <img src={`https://i.ytimg.com/vi/${video.video_id}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" />
       )}
-      <PlayCircleFilled className="company-profile-video__play" aria-hidden="true" />
+      <CirclePlayIcon className="company-profile-video__play" aria-hidden="true" />
       <span className="company-profile-video__provider">{provider}</span>
     </button>
   )

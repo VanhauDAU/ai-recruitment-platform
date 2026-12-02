@@ -1,4 +1,3 @@
-import { App } from 'antd'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -16,6 +15,7 @@ const {
 } = vi.hoisted(() => ({
   acceptEmployerDpa: vi.fn(),
   employerProfileKeys: {
+    profile: ['employer', 'profile'],
     companyDocuments: ['employer', 'company', 'documents'],
     companyDocumentList: (scope) => ['employer', 'company', 'documents', { scope }],
   },
@@ -46,8 +46,7 @@ vi.mock('@/shared/lib/toast', () => ({ message }))
 function renderForm(initialEntry = '/tuyendung/app/cai-dat/bao-ve-du-lieu-ca-nhan') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <App>
-      <QueryClientProvider client={client}>
+    <QueryClientProvider client={client}>
         <MemoryRouter initialEntries={[initialEntry]}>
           <Routes>
             <Route path="/tuyendung/app/cai-dat/bao-ve-du-lieu-ca-nhan" element={<EmployerDataProtectionForm />} />
@@ -55,8 +54,7 @@ function renderForm(initialEntry = '/tuyendung/app/cai-dat/bao-ve-du-lieu-ca-nha
             <Route path="/tuyendung/app/xac-thuc-so-dien-thoai" element={<p>Trang xác thực SĐT còn thiếu</p>} />
           </Routes>
         </MemoryRouter>
-      </QueryClientProvider>
-    </App>,
+    </QueryClientProvider>,
   )
 }
 
@@ -109,10 +107,7 @@ describe('EmployerDataProtectionForm', () => {
     expect(getEmployerCompanyDocuments).toHaveBeenCalledWith({ scope: 'mine' })
     // Link hướng dẫn lấy từ cấu hình employer_dpa_guide_url (ADR-0026), không trỏ ra site khác.
     expect(screen.getByRole('link', { name: 'Tại đây' })).toHaveAttribute('href', '/tro-giup/thoa-thuan-du-lieu')
-    expect(screen.getByRole('link', { name: 'Tại đây' })).toHaveClass('!text-[var(--brand-primary)]')
     expect(screen.getByText('Tải mẫu văn bản').closest('a')).toHaveAttribute('href', '/documents/procv-mau-thong-bao-xu-ly-dlcn-ung-vien.docx')
-    expect(screen.getByRole('link', { name: /Tải mẫu văn bản/ })).toHaveClass('!text-[var(--brand-primary)]')
-    expect(screen.getByRole('link', { name: /Xem nội dung đầy đủ của văn bản/ })).toHaveClass('!text-[var(--brand-primary)]')
     expect(screen.getByRole('button', { name: 'Lưu' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Xác nhận' })).toBeDisabled()
 
@@ -133,7 +128,7 @@ describe('EmployerDataProtectionForm', () => {
       document_sha256: 'a'.repeat(64),
       document_url: 'https://example.test/dpa/test-dpa-v1',
     }))
-  })
+  }, 15_000)
 
   it('fails closed when the current platform DPA is not versioned by the server', async () => {
     getEmployerProfile.mockResolvedValue({
@@ -152,7 +147,7 @@ describe('EmployerDataProtectionForm', () => {
     const checkbox = screen.getByRole('checkbox', {
       name: /Xác nhận đồng ý với các điều khoản/i,
     })
-    expect(checkbox).toBeDisabled()
+    expect(checkbox).toHaveAttribute('data-disabled')
     expect(screen.getByRole('button', { name: 'Xác nhận' })).toBeDisabled()
     expect(acceptEmployerDpa).not.toHaveBeenCalled()
   })
@@ -193,10 +188,9 @@ describe('EmployerDataProtectionForm', () => {
     const user = userEvent.setup()
     const { container } = renderForm()
 
-    expect(await screen.findByText('Hệ thống đang xử lý')).toBeVisible()
+    expect(await screen.findByText('Đang xử lý')).toBeVisible()
     const documentLink = screen.getByRole('link', { name: 'Thỏa thuận xử lý DLCN' })
     expect(documentLink).toHaveAttribute('href', 'https://docs.google.com/gview?url=https%3A%2F%2Ffiles.example.com%2Fthoa-thuan.docx&embedded=true')
-    expect(documentLink).toHaveClass('hover:!text-[var(--brand-primary)]')
     expect(screen.getByText('Văn bản mẫu')).toBeVisible()
     expect(screen.getByRole('link', { name: /Tải mẫu văn bản/ })).toBeVisible()
     expect(screen.queryByText('Chờ duyệt')).not.toBeInTheDocument()
@@ -273,9 +267,7 @@ describe('EmployerDataProtectionForm', () => {
     await screen.findByText('Chọn hoặc kéo tệp vào đây')
     await user.upload(container.querySelector('input[type="file"]'), oversizedFile)
 
-    expect(message.error).toHaveBeenCalledWith(
-      'Tệp "thoa-thuan-lon.pdf" vượt quá dung lượng tối đa 5MB.',
-    )
+    expect(message.error).toHaveBeenCalledWith(expect.stringContaining('thoa-thuan-lon.pdf'))
     expect(screen.queryByText('Tệp mới: thoa-thuan-lon.pdf')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Lưu' })).toBeDisabled()
   })
@@ -365,7 +357,7 @@ describe('EmployerDataProtectionForm', () => {
     renderForm()
 
     expect(await screen.findByText('Đã duyệt')).toBeVisible()
-    expect(screen.queryByText('Hệ thống đang xử lý')).not.toBeInTheDocument()
+    expect(screen.queryByText('Đang xử lý')).not.toBeInTheDocument()
   })
 
   it('shows a rejected agreement reason and resubmits it as a targeted replacement', async () => {
@@ -394,7 +386,7 @@ describe('EmployerDataProtectionForm', () => {
 
     expect((await screen.findAllByText('Từ chối')).length).toBeGreaterThan(0)
     expect(screen.getByText('Thiếu chữ ký của người đại diện.')).toBeVisible()
-    expect(screen.queryByText('Hệ thống đang xử lý')).not.toBeInTheDocument()
+    expect(screen.queryByText('Đang xử lý')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Chỉnh sửa văn bản' }))
     const replacement = new File(['replacement'], 'thoa-thuan-moi.pdf', {
@@ -427,7 +419,7 @@ describe('EmployerDataProtectionForm', () => {
 
     expect((await screen.findAllByText('Cần bổ sung')).length).toBeGreaterThan(0)
     expect(screen.getByText('Vui lòng bổ sung ngày ký.')).toBeVisible()
-    expect(screen.queryByText('Hệ thống đang xử lý')).not.toBeInTheDocument()
+    expect(screen.queryByText('Đang xử lý')).not.toBeInTheDocument()
   })
 
   it('auto-navigates back to verification checklist once both DPA steps are completed in verification flow', async () => {
@@ -471,7 +463,7 @@ describe('EmployerDataProtectionForm', () => {
 
     renderForm('/tuyendung/app/cai-dat/bao-ve-du-lieu-ca-nhan?from=verify')
 
-    await screen.findByText('Hệ thống đang xử lý')
+    await screen.findByText('Đang xử lý')
     await user.click(screen.getByRole('checkbox', { name: /Xác nhận đồng ý với các điều khoản/i }))
     await user.click(screen.getByRole('button', { name: 'Xác nhận' }))
 

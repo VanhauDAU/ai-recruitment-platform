@@ -1,15 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
-import { applicationKeys, getRecruiterApplicationPage } from '@/entities/application/application'
+import { applicationKeys, getRecruiterApplication, getRecruiterApplicationPage } from '@/entities/application/application'
 import { employerAppPath } from '@/shared/config/portals'
 import { DRAWER_TABS } from './application-workspace'
 import useCachedApplication from './use-cached-application'
 
 /**
- * The application drawer outside the applications page (the interview calendar). Reads
- * `application` / `tab` from the URL like the workspace does, so Back closes it.
- * `siblings` (`[{ public_id, job, candidate }]`, in screen order) drive ‹ › and let the
- * row be fetched when no list holds it yet (one current application per job + candidate).
+ * The application drawer outside the applications page (interview calendar, ProCV Connect).
+ * Reads `application` / `tab` from the URL like the workspace does, so Back closes it.
+ * `siblings` (`[{ public_id, job, candidate }]`, in screen order) drive ‹ ›. A row no list
+ * holds yet is fetched by its id and cached as a one-row page under the list keys, so
+ * status changes patch it like any list.
  */
 export default function useStandaloneDrawer({ siblings = [], scheduleInterview } = {}) {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -21,11 +22,15 @@ export default function useStandaloneDrawer({ siblings = [], scheduleInterview }
   const cached = useCachedApplication(selectedPublicId)
   const index = siblings.findIndex((item) => item.public_id === selectedPublicId)
   const current = siblings[index]
-  const params = current ? { job: current.job, candidate: current.candidate, page_size: 1 } : null
+  const params = current
+    ? { job: current.job, candidate: current.candidate, page_size: 1 }
+    : { application: selectedPublicId }
   const rowQuery = useQuery({
-    queryKey: applicationKeys.recruiterList(params || {}),
-    queryFn: () => getRecruiterApplicationPage(params),
-    enabled: Boolean(params) && !cached,
+    queryKey: applicationKeys.recruiterList(params),
+    queryFn: current
+      ? () => getRecruiterApplicationPage(params)
+      : async () => ({ count: 1, results: [await getRecruiterApplication(selectedPublicId)] }),
+    enabled: Boolean(selectedPublicId) && !cached,
   })
   const fetched = rowQuery.data?.results?.find((item) => item.public_id === selectedPublicId) || null
 

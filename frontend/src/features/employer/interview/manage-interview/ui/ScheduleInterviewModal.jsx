@@ -1,4 +1,4 @@
-import { WarningOutlined } from '@ant-design/icons'
+import { TriangleAlertIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -17,7 +17,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { message as toast } from '@/shared/lib/toast'
-import { Button, Dialog } from '@/shared/ui/connect-kit'
+import { Button, DatePicker, Dialog, Field, Input, Segmented, Select, Textarea, TimeField } from '@/shared/ui/core'
 import {
   DURATION_OPTIONS,
   initialInterviewValues,
@@ -42,17 +42,6 @@ const TITLES = {
   edit: m.interview_form_title_edit,
 }
 
-function Field({ id, label, error, hint, children }) {
-  return (
-    <div className="pc-field">
-      <label htmlFor={id} className="pc-field__label">{label}</label>
-      {children}
-      {hint}
-      {error && <p id={`${id}-error`} className="pc-field__error">{error}</p>}
-    </div>
-  )
-}
-
 /** Busy colleagues at the chosen time: a warning only, saving stays allowed. */
 function ConflictHint({ values, exclude }) {
   const [openedAt] = useState(() => Date.now())
@@ -73,7 +62,7 @@ function ConflictHint({ values, exclude }) {
   if (!conflicts.length) return null
   return (
     <p className="iv-form__warning" role="status">
-      <WarningOutlined aria-hidden />
+      <TriangleAlertIcon aria-hidden />
       <span>
         {conflicts.map((item) => m.interview_form_conflict({
           time: interviewTimeRange(item.starts_at, (new Date(item.ends_at) - new Date(item.starts_at)) / 60_000),
@@ -84,15 +73,18 @@ function ConflictHint({ values, exclude }) {
   )
 }
 
-function InterviewerPicker({ id, value, onChange }) {
+function InterviewerPicker({ value, onChange }) {
   const query = useQuery({ queryKey: interviewKeys.interviewers(), queryFn: getInterviewers, staleTime: 5 * 60_000 })
   const colleagues = query.data || []
   if (!query.isLoading && !colleagues.length) return null
   const blocked = colleagues.some((person) => !person.eligible)
   const toggle = (publicId) => onChange(value.includes(publicId) ? value.filter((item) => item !== publicId) : [...value, publicId])
   return (
-    <fieldset className="pc-field" aria-describedby={`${id}-hint`}>
-      <legend className="pc-field__label">{m.interview_form_interviewers()}</legend>
+    <Field
+      group
+      label={m.interview_form_interviewers()}
+      description={`${m.interview_form_interviewers_hint()}${blocked ? ` ${m.interview_form_interviewers_blocked_hint()}` : ''}`}
+    >
       <div className="iv-people">
         {colleagues.map((person) => (
           <label
@@ -110,11 +102,7 @@ function InterviewerPicker({ id, value, onChange }) {
           </label>
         ))}
       </div>
-      <p id={`${id}-hint`} className="iv-form__hint">
-        {m.interview_form_interviewers_hint()}
-        {blocked && ` ${m.interview_form_interviewers_blocked_hint()}`}
-      </p>
-    </fieldset>
+    </Field>
   )
 }
 
@@ -144,7 +132,8 @@ export default function ScheduleInterviewModal({
   const [values, setValues] = useState(() => initialInterviewValues({ previous, mode, roundNumber }))
   const [errors, setErrors] = useState({})
   const [today] = useState(() => toDateInput(new Date()))
-  const set = (key) => (event) => setValues((current) => ({ ...current, [key]: event.target.value }))
+  const setValue = (key) => (value) => setValues((current) => ({ ...current, [key]: value }))
+  const set = (key) => (event) => setValue(key)(event.target.value)
   const errorOf = (key) => (errors[key] ? ERROR_TEXT[key][errors[key]]() : '')
   const conversation = target?.conversation
 
@@ -187,127 +176,76 @@ export default function ScheduleInterviewModal({
   return (
     <Dialog
       open
-      className="iv-form-dialog"
+      size="lg"
       title={TITLES[mode]()}
+      description={who || job ? m.interview_form_for({ name: who, job }) : undefined}
+      dismissible={!mutation.isPending}
       onClose={onClose}
+      footerStart={onStatusOnly && (
+        <Button variant="ghost" onClick={() => { onStatusOnly(); onClose() }}>{m.interview_form_status_only()}</Button>
+      )}
       footer={(
         <>
-          {onStatusOnly && (
-            <Button variant="muted" className="iv-form__secondary" onClick={() => { onStatusOnly(); onClose() }}>
-              {m.interview_form_status_only()}
-            </Button>
-          )}
-          <Button variant="ink" onClick={onClose}>{m.interview_form_cancel()}</Button>
+          <Button disabled={mutation.isPending} onClick={onClose}>{m.interview_form_cancel()}</Button>
           <Button variant="primary" type="submit" form={formId} loading={mutation.isPending}>
             {editing ? m.interview_form_save() : m.interview_form_send()}
           </Button>
         </>
       )}
     >
-      {(who || job) && <p className="pc-dialog__hint">{m.interview_form_for({ name: who, job })}</p>}
       {mode === 'reschedule' && <p className="iv-form__notice">{m.interview_form_reconfirm()}</p>}
       {previous?.candidate_note && mode !== 'edit' && (
         <p className="iv-form__notice iv-form__notice--quote">{m.interview_form_candidate_note({ note: previous.candidate_note })}</p>
       )}
-      <form id={formId} noValidate onSubmit={submit} className="pc-form">
-        <Field id={`${formId}-round`} label={m.interview_form_round()}>
-          <input
-            id={`${formId}-round`}
+      <form id={formId} noValidate onSubmit={submit} className="iv-form">
+        <Field label={m.interview_form_round()}>
+          <Input
             value={values.roundName}
             maxLength={100}
             placeholder={values.roundHint ? m.interview_round({ number: values.roundHint }) : m.interview_form_round_placeholder()}
             onChange={set('roundName')}
-            className="pc-input"
           />
         </Field>
         <div className="iv-form__when">
-          <Field id={`${formId}-date`} label={m.interview_form_date()} error={errorOf('startsAt')}>
-            <input
-              id={`${formId}-date`}
-              type="date"
-              value={values.date}
-              min={today}
-              disabled={editing}
-              onChange={set('date')}
-              aria-invalid={Boolean(errors.startsAt)}
-              aria-describedby={errors.startsAt ? `${formId}-date-error` : undefined}
-              className="pc-input"
-            />
+          <Field label={m.interview_form_date()} error={errorOf('startsAt')} required>
+            <DatePicker value={values.date} min={today} disabled={editing} onChange={setValue('date')} />
           </Field>
-          <Field id={`${formId}-time`} label={m.interview_form_time()}>
-            <input
-              id={`${formId}-time`}
-              type="time"
-              step={TIME_STEP_SECONDS}
-              value={values.time}
-              disabled={editing}
-              onChange={set('time')}
-              aria-invalid={Boolean(errors.startsAt)}
-              className="pc-input"
-            />
+          <Field label={m.interview_form_time()} required>
+            <TimeField value={values.time} step={TIME_STEP_SECONDS} disabled={editing} invalid={Boolean(errors.startsAt)} onChange={setValue('time')} />
           </Field>
-          <Field id={`${formId}-duration`} label={m.interview_form_duration()}>
-            <select id={`${formId}-duration`} value={values.duration} disabled={editing} onChange={set('duration')} className="pc-input">
-              {DURATION_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{m.interview_duration({ minutes })}</option>)}
-            </select>
+          <Field label={m.interview_form_duration()}>
+            <Select
+              value={values.duration}
+              disabled={editing}
+              onChange={setValue('duration')}
+              options={DURATION_OPTIONS.map((minutes) => ({ value: String(minutes), label: m.interview_duration({ minutes }) }))}
+            />
           </Field>
         </div>
         {editing
           ? <p className="iv-form__hint">{m.interview_form_edit_locked()}</p>
           : <ConflictHint values={values} exclude={mode === 'reschedule' ? previous?.public_id : ''} />}
-        <fieldset className="pc-field" disabled={editing}>
-          <legend className="pc-field__label">{m.interview_form_mode()}</legend>
-          <div className="pc-segmented">
-            {INTERVIEW_MODES.map(([value, label]) => (
-              <label key={value} className="pc-segmented__option">
-                <input type="radio" name={`${formId}-mode`} value={value} checked={values.mode === value} onChange={set('mode')} />
-                <span>{label()}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <Field group label={m.interview_form_mode()} disabled={editing}>
+          <Segmented
+            block
+            value={values.mode}
+            onChange={setValue('mode')}
+            options={INTERVIEW_MODES.map(([value, label]) => ({ value, label: label(), disabled: editing }))}
+          />
+        </Field>
         {values.mode === 'onsite' && (
-          <Field id={`${formId}-location`} label={m.interview_form_location()} error={errorOf('location')}>
-            <input
-              id={`${formId}-location`}
-              value={values.location}
-              maxLength={255}
-              onChange={set('location')}
-              aria-invalid={Boolean(errors.location)}
-              className="pc-input"
-            />
+          <Field label={m.interview_form_location()} error={errorOf('location')} required>
+            <Input value={values.location} maxLength={255} onChange={set('location')} />
           </Field>
         )}
         {values.mode === 'online' && (
-          <Field id={`${formId}-url`} label={m.interview_form_meeting_url()} error={errorOf('meetingUrl')}>
-            <input
-              id={`${formId}-url`}
-              type="url"
-              inputMode="url"
-              placeholder="https://"
-              value={values.meetingUrl}
-              maxLength={500}
-              onChange={set('meetingUrl')}
-              aria-invalid={Boolean(errors.meetingUrl)}
-              className="pc-input"
-            />
+          <Field label={m.interview_form_meeting_url()} error={errorOf('meetingUrl')} required>
+            <Input type="url" inputMode="url" placeholder="https://" value={values.meetingUrl} maxLength={500} onChange={set('meetingUrl')} />
           </Field>
         )}
-        <InterviewerPicker
-          id={`${formId}-people`}
-          value={values.interviewers}
-          onChange={(interviewers) => setValues((current) => ({ ...current, interviewers }))}
-        />
-        <Field id={`${formId}-note`} label={m.interview_form_note()}>
-          <textarea
-            id={`${formId}-note`}
-            value={values.note}
-            maxLength={2000}
-            rows={3}
-            onChange={set('note')}
-            placeholder={m.interview_form_note_hint()}
-            className="pc-input pc-input--area"
-          />
+        <InterviewerPicker value={values.interviewers} onChange={setValue('interviewers')} />
+        <Field label={m.interview_form_note()} optional>
+          <Textarea value={values.note} maxLength={2000} rows={3} onChange={set('note')} placeholder={m.interview_form_note_hint()} />
         </Field>
       </form>
     </Dialog>

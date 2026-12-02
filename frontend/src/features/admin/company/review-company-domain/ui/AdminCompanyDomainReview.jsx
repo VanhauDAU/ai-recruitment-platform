@@ -27,6 +27,7 @@ import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ImpactFacts from '@/shared/ui/confirm-action/ImpactFacts'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 import useImpactConfirmation from '@/shared/ui/confirm-action/use-impact-confirmation'
+import { LoadingState } from '@/shared/ui/core'
 import AdminCompanyDomainDetailDrawer from './AdminCompanyDomainDetailDrawer'
 import AdminCompanyDomainSummaryCards from './AdminCompanyDomainSummaryCards'
 import { getIntlLocale } from '@/shared/config/i18n'
@@ -244,7 +245,7 @@ export default function AdminCompanyDomainReview() {
         <Select value={filters.status} options={STATUS_OPTIONS} onChange={(status) => setFilters((current) => ({ ...current, status, page: 1 }))} />
         <Select value={filters.method} options={METHOD_OPTIONS} onChange={(method) => setFilters((current) => ({ ...current, method, page: 1 }))} />
       </div>
-      {claimsQuery.isLoading && <Skeleton active paragraph={{ rows: 8 }} />}
+      {claimsQuery.isLoading && <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 8 }} />} />}
       {claimsQuery.isError && <Alert type="error" showIcon title="Không tải được hàng đợi xác minh domain" action={<Button onClick={() => claimsQuery.refetch()}>Thử lại</Button>} />}
       {claimsQuery.isSuccess && result.results.length === 0 && <Alert type="info" showIcon title="Không có domain phù hợp bộ lọc" />}
       <div className="grid gap-4">

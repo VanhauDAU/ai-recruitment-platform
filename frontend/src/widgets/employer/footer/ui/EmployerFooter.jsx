@@ -1,18 +1,11 @@
-import {
-  EnvironmentOutlined,
-  FacebookFilled,
-  LinkedinFilled,
-  MailOutlined,
-  PhoneOutlined,
-  TikTokOutlined,
-  YoutubeFilled,
-} from '@ant-design/icons'
+import { MailIcon, MapPinIcon, PhoneIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { CookieSettingsButton } from '@/features/common/privacy/cookie-consent'
-import { BrandLogo, DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
+import { BrandLogo, DEFAULT_SITE_SETTINGS, settingText, telHref, useSiteSettings, useSupportContacts } from '@/entities/system/site-settings'
 import { employerAppPath, employerMarketingPath, MAIN_PORTAL_URL, mainSitePath } from '@/shared/config/portals'
 import { m } from '@/shared/config/i18n'
+import BrandIcon from '@/shared/ui/icons/BrandIcon'
 
 function FooterLink({ href, children }) {
   const className = 'text-sm text-slate-600 transition-colors hover:text-[var(--brand-primary)]'
@@ -32,15 +25,10 @@ function ContactRow({ icon, href, children }) {
   return href ? <a href={href}>{content}</a> : content
 }
 
-const telHref = (phone) => `tel:${phone.replace(/[^+\d]/g, '')}`
-
 export default function EmployerFooter() {
   const { settings, siteName } = useSiteSettings()
 
-  const hotline = settingText(settings.hotline)
-  const hotlineNorth = settingText(settings.employer_hotline_north, hotline)
-  const hotlineSouth = settingText(settings.employer_hotline_south)
-  const email = settingText(settings.support_email)
+  const { hotlineNorth, hotlineSouth, email } = useSupportContacts()
   const address = settingText(settings.contact_address)
   const companyName = settingText(settings.footer_company_name)
   const businessLicense = settingText(settings.footer_business_license)
@@ -60,10 +48,10 @@ export default function EmployerFooter() {
   ]
 
   const socials = useMemo(() => [
-    { label: 'Facebook', href: settingText(settings.footer_facebook_url), icon: <FacebookFilled /> },
-    { label: 'LinkedIn', href: settingText(settings.footer_linkedin_url), icon: <LinkedinFilled /> },
-    { label: 'YouTube', href: settingText(settings.footer_youtube_url), icon: <YoutubeFilled /> },
-    { label: 'TikTok', href: settingText(settings.footer_tiktok_url), icon: <TikTokOutlined /> },
+    { label: 'Facebook', href: settingText(settings.footer_facebook_url), icon: <BrandIcon brand="facebook" /> },
+    { label: 'LinkedIn', href: settingText(settings.footer_linkedin_url), icon: <BrandIcon brand="linkedin" /> },
+    { label: 'YouTube', href: settingText(settings.footer_youtube_url), icon: <BrandIcon brand="youtube" /> },
+    { label: 'TikTok', href: settingText(settings.footer_tiktok_url), icon: <BrandIcon brand="tiktok" /> },
   ].filter((item) => item.href && settings.footer_show_socials !== false), [settings])
 
   return (
@@ -117,17 +105,17 @@ export default function EmployerFooter() {
           <h2 className="mb-4 text-sm font-bold text-slate-900">{m.marketing_footer_contact_title()}</h2>
           <div className="space-y-3">
             {hotlineNorth && (
-              <ContactRow icon={<PhoneOutlined />} href={telHref(hotlineNorth)}>
+              <ContactRow icon={<PhoneIcon />} href={telHref(hotlineNorth)}>
                 {m.marketing_footer_hotline_north()}: <span className="font-semibold">{hotlineNorth}</span>
               </ContactRow>
             )}
             {hotlineSouth && (
-              <ContactRow icon={<PhoneOutlined />} href={telHref(hotlineSouth)}>
+              <ContactRow icon={<PhoneIcon />} href={telHref(hotlineSouth)}>
                 {m.marketing_footer_hotline_south()}: <span className="font-semibold">{hotlineSouth}</span>
               </ContactRow>
             )}
-            {email && <ContactRow icon={<MailOutlined />} href={`mailto:${email}`}>{email}</ContactRow>}
-            {address && <ContactRow icon={<EnvironmentOutlined />}>{address}</ContactRow>}
+            {email && <ContactRow icon={<MailIcon />} href={`mailto:${email}`}>{email}</ContactRow>}
+            {address && <ContactRow icon={<MapPinIcon />}>{address}</ContactRow>}
           </div>
         </div>}
       </div>

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,20 +10,11 @@ const { getCampaign, getCampaignJobPerformance, getCampaignReport } = vi.hoisted
   getCampaignReport: vi.fn(),
 }))
 
-vi.mock('@/entities/campaign/campaign', () => ({
-  CAMPAIGN_STATUS_COLORS: { active: 'green' },
-  CAMPAIGN_STATUS_LABELS: { active: 'Đang mở' },
-  CAMPAIGN_SETUP_STATUSES: ['draft', 'scheduled'],
-  campaignKeys: {
-    all: ['campaigns'],
-    detail: (id) => ['campaigns', 'detail', id],
-    jobPerformance: (id, days) => ['campaigns', 'job-performance', id, days],
-    report: (id) => ['campaigns', 'report', id],
-  },
+vi.mock('@/entities/campaign/campaign', async (importOriginal) => ({
+  ...await importOriginal(),
   getCampaign,
   getCampaignJobPerformance,
   getCampaignReport,
-  updateCampaign: vi.fn(),
 }))
 vi.mock('@/features/employer/campaign/manage-campaigns', () => ({
   CampaignInfoForm: ({ campaign }) => <p>Thông tin của {campaign.name}</p>,
@@ -102,8 +93,8 @@ describe('CampaignDetail', () => {
     expect(screen.queryByText(/Insight/)).not.toBeInTheDocument()
     expect(screen.getByText('Tin đang tuyển')).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Tổng quan' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tab', { name: 'CV ứng tuyển' })).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Tin tuyển dụng' })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /CV ứng tuyển/ })).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: /Tin tuyển dụng/ })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Lịch sử hoạt động' })).toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'Ứng viên đã xem tin' })).not.toBeInTheDocument()
   })
@@ -113,17 +104,23 @@ describe('CampaignDetail', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Sửa thông tin' }))
 
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
-    expect(screen.getByText('Sửa thông tin chiến dịch', { selector: '.ant-modal-title *' })).toBeInTheDocument()
-    expect(screen.getByText('Thông tin của Tuyển Frontend')).toBeInTheDocument()
+    const sheet = await screen.findByRole('dialog', { name: 'Sửa thông tin chiến dịch' })
+    expect(within(sheet).getByText('Thông tin của Tuyển Frontend')).toBeInTheDocument()
   })
 
   it('switches content and keeps active_tab in the URL', async () => {
     renderPage()
 
-    fireEvent.click(await screen.findByRole('tab', { name: 'Tin tuyển dụng' }))
+    fireEvent.click(await screen.findByRole('tab', { name: /Tin tuyển dụng/ }))
 
     await waitFor(() => expect(screen.getByText('Báo cáo Tin tuyển dụng:')).toBeInTheDocument())
-    expect(screen.getByRole('tab', { name: 'Tin tuyển dụng' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: /Tin tuyển dụng/ })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('links back to the campaign list from the page header', async () => {
+    renderPage()
+
+    expect(await screen.findByRole('link', { name: 'Về danh sách chiến dịch' })).toHaveAttribute('href', '/tuyendung/app/chien-dich')
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tuyển Frontend' })).toBeInTheDocument()
   })
 })

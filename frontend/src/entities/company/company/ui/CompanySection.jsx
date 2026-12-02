@@ -1,38 +1,18 @@
-import {
-  BankOutlined,
-  CalendarOutlined,
-  DollarOutlined,
-  EnvironmentOutlined,
-  FacebookFilled,
-  GiftOutlined,
-  GlobalOutlined,
-  HeartOutlined,
-  InfoCircleOutlined,
-  InstagramOutlined,
-  LaptopOutlined,
-  LinkedinFilled,
-  TeamOutlined,
-  TikTokOutlined,
-  YoutubeFilled,
-} from '@ant-design/icons'
+import { BadgeDollarSignIcon, CalendarIcon, GiftIcon, GlobeIcon, HeartIcon, InfoIcon, LandmarkIcon, LaptopIcon, MapPinIcon, UsersIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { sanitizeHtml } from '@/shared/lib/sanitize-html'
 import RichContent from '@/shared/ui/rich-text/RichContent'
 import ShareButtons from '@/shared/ui/ShareButtons'
+import BrandIcon from '@/shared/ui/icons/BrandIcon'
 import { companyVideoEmbed } from '../lib/company-video'
 import CompanyGallery from './CompanyGallery'
 import CompanyVideo from './CompanyVideo'
 
 const HTTP_URL = /^https?:\/\//i
 // Icon chỉ là trang trí theo nhóm danh mục; `icon` của danh mục chưa có định dạng chung.
-const BENEFIT_ICONS = { allowance: DollarOutlined, equipment: LaptopOutlined, welfare: HeartOutlined }
-const SOCIAL_ICONS = {
-  facebook: FacebookFilled,
-  linkedin: LinkedinFilled,
-  youtube: YoutubeFilled,
-  tiktok: TikTokOutlined,
-  instagram: InstagramOutlined,
-}
+const BENEFIT_ICONS = { allowance: BadgeDollarSignIcon, equipment: LaptopIcon, welfare: HeartIcon }
+// Mạng có logo trong BrandIcon; mạng lạ dùng icon quả địa cầu.
+const BRAND_NETWORKS = new Set(['facebook', 'linkedin', 'youtube', 'tiktok', 'instagram'])
 
 // Khối rich text chỉ được hiển thị khi còn chữ hoặc ảnh sau khi sanitize.
 function hasRichText(html) {
@@ -44,11 +24,11 @@ function hasRichText(html) {
 // Icon chỉ là trang trí: mục có key lạ vẫn hiển thị với icon mặc định.
 function factIcon(key) {
   switch (key) {
-    case 'company_size': return <TeamOutlined />
-    case 'industries': return <BankOutlined />
-    case 'founded_year': return <CalendarOutlined />
-    case 'website': return <GlobalOutlined />
-    default: return <InfoCircleOutlined />
+    case 'company_size': return <UsersIcon />
+    case 'industries': return <LandmarkIcon />
+    case 'founded_year': return <CalendarIcon />
+    case 'website': return <GlobeIcon />
+    default: return <InfoIcon />
   }
 }
 
@@ -86,7 +66,7 @@ function CompanyOffices({ items }) {
     <ul className="space-y-3">
       {items.map((office, index) => (
         <li key={`${office.label}-${index}`} className="flex items-start gap-2.5 text-sm">
-          <EnvironmentOutlined className="mt-0.5 text-gray-400" aria-hidden="true" />
+          <MapPinIcon className="mt-0.5 text-gray-400" aria-hidden="true" />
           <div className="min-w-0">
             {(office.label || office.is_headquarters) && (
               <p className="text-xs text-gray-500">
@@ -111,7 +91,7 @@ function CompanyBenefits({ items, html }) {
       {items.length > 0 && (
         <ul className="company-profile-benefits">
           {items.map((item, index) => {
-            const Icon = BENEFIT_ICONS[item.category] || GiftOutlined
+            const Icon = BENEFIT_ICONS[item.category] || GiftIcon
             return (
               <li key={`${item.name}-${index}`} className="company-profile-benefit">
                 <span className="company-profile-benefit__icon" aria-hidden="true"><Icon /></span>
@@ -133,11 +113,10 @@ function CompanySocialLinks({ items }) {
   return (
     <ul className="company-profile-social">
       {items.map((item) => {
-        const Icon = SOCIAL_ICONS[item.network] || GlobalOutlined
         return (
           <li key={`${item.network}-${item.url}`}>
             <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" aria-label={item.label || item.network} className="company-profile-social__link">
-              <Icon aria-hidden="true" />
+              {BRAND_NETWORKS.has(item.network) ? <BrandIcon brand={item.network} /> : <GlobeIcon aria-hidden="true" />}
             </a>
           </li>
         )

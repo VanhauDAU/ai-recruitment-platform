@@ -32,6 +32,7 @@ viết ADR mới và cập nhật cột "Thay thế bởi" ở bảng dưới.
 | [0033](adr-0033-portal-session-policy.md) | Hạn phiên đăng nhập riêng theo cổng | Chấp nhận | |
 | [0034](adr-0034-recruiter-application-deletion.md) | NTD xóa hẳn hồ sơ đã đóng, ứng viên giữ lịch sử | Chấp nhận | |
 | [0035](adr-0035-interview-calendar.md) | Lịch phỏng vấn: người phỏng vấn cùng công ty, một luồng đặt lịch | Chấp nhận | |
+| [0036](adr-0036-design-system.md) | Design system ProCV thay antd (Base UI + component tự sở hữu) | Chấp nhận | |
 
 ## Vì sao không có 0001–0011
 

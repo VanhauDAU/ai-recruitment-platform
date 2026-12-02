@@ -24,13 +24,13 @@ describe('EmployerVerificationChecklist', () => {
     )
 
     const title = screen.getByText('Nộp giấy tờ chứng minh quyền đại diện')
-    const stepRow = title.closest('.grid')
+    const stepRow = title.closest('li')
 
     expect(stepRow).not.toBeNull()
     expect(within(stepRow).queryByText('Hoàn tất')).not.toBeInTheDocument()
     expect(within(stepRow).getByRole('button', { name: 'Cập nhật Nộp giấy tờ chứng minh quyền đại diện' })).toBeInTheDocument()
-    expect(stepRow.querySelector('.anticon-clock-circle')).toBeInTheDocument()
-    expect(stepRow.querySelector('.anticon-check-circle')).not.toBeInTheDocument()
+    expect(stepRow).toHaveAttribute('data-tone', 'warning')
+    expect(within(stepRow).getByText('Đang chờ duyệt')).toBeInTheDocument()
     expect(screen.getByText('Hoàn thành 20%')).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(5)
     expect(screen.queryByText('Xác minh email')).not.toBeInTheDocument()
@@ -47,10 +47,10 @@ describe('EmployerVerificationChecklist', () => {
       </MemoryRouter>,
     )
 
-    const stepRow = screen.getByText('Nộp giấy tờ chứng minh quyền đại diện').closest('.grid')
+    const stepRow = screen.getByText('Nộp giấy tờ chứng minh quyền đại diện').closest('li')
 
     expect(within(stepRow).getByText('Hoàn tất')).toBeInTheDocument()
-    expect(stepRow.querySelector('.anticon-check-circle')).toBeInTheDocument()
+    expect(stepRow).toHaveAttribute('data-tone', 'success')
   })
 
   it('hides 100% and shows Đang chờ duyệt label when all 5 steps are submitted but unapproved', () => {
@@ -76,14 +76,14 @@ describe('EmployerVerificationChecklist', () => {
       </MemoryRouter>,
     )
 
-    const businessRow = screen.getByText('Nộp giấy tờ chứng minh quyền đại diện').closest('.grid')
-    const candidateDpaRow = screen.getByText('Nộp văn bản xử lý dữ liệu ứng viên').closest('.grid')
+    const businessRow = screen.getByText('Nộp giấy tờ chứng minh quyền đại diện').closest('li')
+    const candidateDpaRow = screen.getByText('Nộp văn bản xử lý dữ liệu ứng viên').closest('li')
 
     expect(screen.queryByText('Hoàn thành 100%')).not.toBeInTheDocument()
-    expect(screen.getByText('Đang chờ duyệt')).toBeVisible()
-    expect(businessRow.querySelector('.anticon-clock-circle')).toBeInTheDocument()
+    expect(screen.getAllByText('Đang chờ duyệt')[0]).toBeVisible()
+    expect(businessRow).toHaveAttribute('data-tone', 'warning')
     expect(within(businessRow).queryByText('Hoàn tất')).not.toBeInTheDocument()
-    expect(candidateDpaRow.querySelector('.anticon-clock-circle')).toBeInTheDocument()
+    expect(candidateDpaRow).toHaveAttribute('data-tone', 'warning')
     expect(within(candidateDpaRow).queryByText('Hoàn tất')).not.toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(5)
   })
@@ -101,7 +101,7 @@ describe('EmployerVerificationChecklist', () => {
       </MemoryRouter>,
     )
 
-    const stepRow = screen.getByText('Nộp giấy tờ chứng minh quyền đại diện').closest('.grid')
+    const stepRow = screen.getByText('Nộp giấy tờ chứng minh quyền đại diện').closest('li')
 
     expect(within(stepRow).queryByText('Hoàn tất')).not.toBeInTheDocument()
     expect(within(stepRow).getByRole('button', { name: 'Cập nhật Nộp giấy tờ chứng minh quyền đại diện' })).toBeInTheDocument()

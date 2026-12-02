@@ -2,9 +2,11 @@
 
 import logging
 from copy import deepcopy
+from hashlib import sha256
 from io import BytesIO
 from uuid import uuid4
 
+from django.core.cache import cache
 from django.core.files.storage import default_storage
 from django.db import transaction
 from django.db.models import Q
@@ -185,9 +187,34 @@ def open_uploaded_cv_pdf(cv):
     return _open_source_pdf(cv.file_url, cv.file_type)
 
 
+# A submitted file never changes (each application owns a private copy), so small PDFs
+# are kept in the cache: reopening an application no longer waits on object storage.
+SNAPSHOT_PDF_CACHE_SECONDS = 6 * 60 * 60
+SNAPSHOT_PDF_CACHE_MAX_BYTES = 5 * 1024 * 1024
+
+
+def _snapshot_pdf_cache_key(file_key):
+    return f'cv-snapshot-pdf:{sha256(file_key.encode()).hexdigest()}'
+
+
 def open_snapshot_source_pdf(version):
     """The file submitted with an application, as a PDF stream; None for builder CVs."""
-    return _open_source_pdf(version.source_file_key, version.source_file_type)
+    if not version.source_file_key or version.source_file_type != 'pdf':
+        return _open_source_pdf(version.source_file_key, version.source_file_type)
+    cache_key = _snapshot_pdf_cache_key(version.source_file_key)
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return BytesIO(cached)
+    stream = _open_source_pdf(version.source_file_key, version.source_file_type)
+    if stream is None:
+        return None
+    with stream:
+        data = stream.read(SNAPSHOT_PDF_CACHE_MAX_BYTES + 1)
+        if len(data) > SNAPSHOT_PDF_CACHE_MAX_BYTES:
+            data += stream.read()
+        else:
+            cache.set(cache_key, data, SNAPSHOT_PDF_CACHE_SECONDS)
+    return BytesIO(data)
 
 
 @transaction.atomic

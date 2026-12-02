@@ -11040,6 +11040,28 @@ paths:
                 $ref: '#/components/schemas/PaginatedApplicationList'
           description: ''
   /api/employer/applications/{public_id}/:
+    get:
+      operationId: employer_applications_retrieve
+      description: Cho drawer hồ sơ mở ngoài trang danh sách (ProCV Connect). Không
+        ghi nhận đã xem.
+      summary: Một hồ sơ ứng tuyển ở dạng dòng của danh sách
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
     patch:
       operationId: employer_applications_partial_update
       summary: NTD cập nhật ghi chú và đánh giá nội bộ (không đổi trạng thái)
@@ -24707,6 +24729,10 @@ components:
         job_title:
           type: string
           readOnly: true
+        job_effective_state:
+          type: string
+          readOnly: true
+          nullable: true
         candidate_public_id:
           type: string
           readOnly: true
@@ -24731,6 +24757,9 @@ components:
           readOnly: true
         submitted_cv_version:
           type: string
+          readOnly: true
+        submitted_cv_has_file:
+          type: boolean
           readOnly: true
         submitted_cv_title:
           type: string
@@ -24873,6 +24902,7 @@ components:
       - in_talent_pool
       - interviewed_at
       - job
+      - job_effective_state
       - job_title
       - last_reminded_at
       - mass_apply_signal
@@ -24883,6 +24913,7 @@ components:
       - source
       - status
       - submission_number
+      - submitted_cv_has_file
       - submitted_cv_source
       - submitted_cv_title
       - submitted_cv_version

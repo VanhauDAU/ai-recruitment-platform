@@ -96,6 +96,63 @@ export function hasCompanyFormValueChanges(values = {}, initialValues = {}) {
   })
 }
 
+/** Giá trị mở form: hồ sơ công ty (đè bản chờ duyệt của tôi) hoặc mặc định khi tạo mới. */
+export function companyFormDefaults(company, pendingChanges) {
+  return company ? companyToForm(company, pendingChanges || {}) : { ...DEFAULT_COMPANY_FORM }
+}
+
+/** Đưa giá trị form về payload: bỏ website khi không có, tên thương mại theo tên pháp lý khi trùng. */
+export function normalizeCompanyValues(values) {
+  return {
+    ...values,
+    website_url: values.has_no_website ? '' : values.website_url,
+    trade_name: values.trade_name_same_as_registered ? values.company_name : values.trade_name,
+    employee_benefits: values.employee_benefits || '',
+  }
+}
+
+/** Đổi tên đăng ký hoặc mã số thuế cần lý do và giấy tờ chứng minh. */
+export function isSensitiveCompanyChange(values, company) {
+  return Boolean(company) && (values.company_name !== company.company_name || values.tax_code !== company.tax_code)
+}
+
+/**
+ * Tên thương mại bắt buộc khi không trùng tên pháp lý — trừ dữ liệu cũ chưa từng có tên thương
+ * mại: chỉ bắt buộc khi người dùng đụng tới hoặc yêu cầu đang chờ đã đổi trường đó.
+ */
+export function isTradeNameRequired(values, { company, pendingChanges = {}, touched = false }) {
+  if (values.trade_name_same_as_registered) return false
+  return !company
+    || Boolean(company.trade_name?.trim())
+    || touched
+    || Object.hasOwn(pendingChanges, 'trade_name')
+    || Object.hasOwn(pendingChanges, 'trade_name_same_as_registered')
+}
+
+export const COMPANY_PHONE_PATTERN = /^\+?[0-9 .()-]{8,20}$/
+export const COMPANY_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+export function isWebsiteUrl(value) {
+  try {
+    return ['http:', 'https:'].includes(new URL(value).protocol)
+  } catch {
+    return false
+  }
+}
+
+/** Giấy tờ chứng minh (tên thương mại, thay đổi pháp lý): ảnh hoặc PDF tối đa 5 MB. */
+export const PROOF_FILE_ACCEPT = '.jpeg,.jpg,.png,.pdf'
+
+export function validateProofFile(file) {
+  const extension = file?.name?.split('.').pop()?.toLowerCase()
+  if (!['jpeg', 'jpg', 'png', 'pdf'].includes(extension)) return m.employer_company_form_proof_file_type()
+  if (file.size > 5 * 1024 * 1024) return m.employer_company_form_proof_file_size()
+  return ''
+}
+
+export const COMPANY_IMAGE_ACCEPT = '.jpg,.jpeg,.png,.webp'
+export const COMPANY_GALLERY_LIMIT = 10
+
 export function validateCompanyImage(file) {
   const allowed = ['image/jpeg', 'image/png', 'image/webp']
   if (!allowed.includes(file.type)) return m.employer_company_image_type()
