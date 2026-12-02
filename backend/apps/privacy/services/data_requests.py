@@ -1,4 +1,4 @@
-"""Quyền của chủ thể dữ liệu (Nghị định 13/2023): xóa tài khoản và xuất dữ liệu.
+"""Quyền của chủ thể dữ liệu (Luật 91/2025/QH15): xóa tài khoản và xuất dữ liệu.
 
 Người dùng tự gửi yêu cầu; quản trị viên duyệt trong hàng chờ. Xóa tài khoản
 theo chính sách giữ dữ liệu hiện có: CV trong thư viện bị xóa cứng, bản chụp CV

@@ -6,6 +6,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-03
+
+#### Changed — Dẫn chiếu Luật Bảo vệ dữ liệu cá nhân 2025 thay Nghị định 13/2023
+
+- Chữ giao diện (trang quyền riêng tư của người dùng, hàng chờ yêu cầu dữ liệu, cảnh báo sự cố, nhật ký truy cập dữ liệu cá nhân) và chú thích mã dẫn chiếu Luật 91/2025/QH15 (hiệu lực 01/01/2026) và Nghị định 356/2025/NĐ-CP thay cho Nghị định 13/2023 đã hết hiệu lực.
+- Hạn 72 giờ xử lý yêu cầu xóa/xuất dữ liệu ghi rõ là hạn nội bộ của ProCV (chặt hơn thời hạn 20–30 ngày của luật mới), không còn gán cho văn bản pháp luật.
+- Chưa sửa: các bài trung tâm trợ giúp seed sẵn (`knowledgebase/seed_data`) còn nhắc Nghị định 13/2023.
+
 ### 2026-12-02
 
 #### Fixed — CI trên `main` xanh lại sau #557
@@ -16,6 +24,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
   chạy hiệu ứng có thể bị rơi trên runner CI; dùng helper `selectTab`/`chooseSelectOption` có sẵn.
 - `secrets-scan`: hai phát hiện `generic-api-key` ở commit f40e5266 là dương tính giả (vector tham chiếu RFC 6238 trong
   test TOTP, khóa giả trong test giao diện); ghi vào `.gitleaksignore`.
+#### Added — Kết quả tập test của mô hình đối sánh (chạy một lần)
+
+- Chạy `evaluate.py --split test --final` một lần trên tập test vàng (200 cặp, 20 tin), cùng bộ
+  cờ với validation; kết quả ở `ml/reports/eval_test.{md,json}`. Cấu hình sản phẩm
+  (`hybrid-v3`, `e5-base-wise-v1` + `req-ce-v1`) đạt Spearman 0,704, NDCG@5 0,886 (TF-IDF 0,388,
+  BM25 0,292); hơn mô hình gốc +0,030, khoảng tin cậy chứa 0.
+- Đo lại validation trên cùng mã (có `extract-v6`): cấu hình sản phẩm 0,822 → 0,824, kappa
+  0,733 → 0,726; cập nhật `eval_validation.{md,json}`, mục 7 thuật toán AI và bảng tiến độ.
 
 #### Changed — Header ứng viên dùng nút "ProCV Connect" như cổng NTD
 
