@@ -138,8 +138,8 @@ function TextBlock({ children }) {
 }
 
 /**
- * Tab "Thông tin ứng tuyển": trái là trạng thái, quyết định và chi tiết ứng tuyển; phải là
- * CV đã nộp và lịch sử trạng thái. `submission` là một lần nộp cũ, chỉ để xem.
+ * Tab "Thông tin ứng tuyển": trái là trạng thái, quyết định, chi tiết ứng tuyển và lịch sử xử
+ * lý; phải là CV đã nộp. `submission` là một lần nộp cũ, chỉ để xem.
  * `onInterview(application, moveOnly)`: chuyển sang "Phỏng vấn" mở form đặt lịch.
  */
 export default function ApplicationInfoTab({
@@ -251,9 +251,19 @@ export default function ApplicationInfoTab({
             />
           )}
         </Panel>
+
+        <Panel title={m.employer_workspace_app_history()}>
+          <ApplicationHistoryTimeline
+            items={history}
+            loading={historyQuery.isLoading}
+            error={historyQuery.error}
+            onRetry={() => historyQuery.refetch()}
+          />
+        </Panel>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-4">
+      {/* CV chiếm trọn cột phải và dính khi cuộn cột trái. */}
+      <div className="min-w-0 lg:sticky lg:top-0">
         <ApplicationCvPreview
           candidateName={candidateName}
           selectedApplication={application}
@@ -263,14 +273,6 @@ export default function ApplicationInfoTab({
           error={snapshotQuery.error}
           onRetry={() => snapshotQuery.refetch()}
         />
-        <Panel title={m.employer_workspace_app_history()}>
-          <ApplicationHistoryTimeline
-            items={history}
-            loading={historyQuery.isLoading}
-            error={historyQuery.error}
-            onRetry={() => historyQuery.refetch()}
-          />
-        </Panel>
       </div>
     </div>
   )
