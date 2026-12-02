@@ -77,7 +77,7 @@ luyện ở [`ml/`](../ml/README.md).
 | Giai đoạn | Trạng thái | Ghi chú |
 | --- | --- | --- |
 | Nền tảng `apps/matching`, pgvector, 100 tin thật, 100 CV tổng hợp | ✅ | |
-| Trích xuất hồ sơ `extract-v5` (PDF hai cột, chức danh CV tải lên, nội dung từng mục, gạch đầu dòng không mở mục) | ✅ | |
+| Trích xuất hồ sơ `extract-v6` (PDF hai cột, chức danh CV tải lên, nội dung từng mục, gạch đầu dòng không mở mục, liên hệ, từng việc theo mốc thời gian) | ✅ | Sau deploy chạy `matching_backfill` (xem vận hành) |
 | Đo lường trên tập vàng 30 tin / 300 cặp (`matching_evaluate`) | ✅ | Số đo ở [`ml/reports/eval_validation.md`](../ml/reports/eval_validation.md) |
 | Gợi ý việc làm theo ngữ nghĩa | ✅ | |
 | `hybrid-v2` phần không cần huấn luyện | ✅ | Bỏ địa điểm, trần theo mức liên quan |

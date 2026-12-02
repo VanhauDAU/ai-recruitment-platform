@@ -25,7 +25,7 @@ from apps.jobs.models import JobCategory
 from apps.locations.models import Location
 from apps.sitecontent.models import SiteSetting
 
-from ..domain import RECRUITER_SEARCH, public_cv_profile, redact_name, search_card
+from ..domain import OWNER, RECRUITER_SEARCH, public_cv_profile, redact_name, search_card
 from ..models import MatchDocument, jobs_for_profile
 from ..services import SkillCatalog, ensure_cv_document, ensure_job_document, get_encoder
 from .test_api import MatchingApiBase
@@ -136,6 +136,32 @@ class ExtractedProfileTests(SearchBase):
         for hidden in ('bí mật', 'Ngày sinh', 'Nguyễn Văn An'):
             self.assertNotIn(hidden, text)
         self.assertEqual([section['key'] for section in shown['sections']], ['experience'])
+
+    def test_contacts_and_profile_links_only_reach_the_owner_audience(self):
+        item = {'title': 'Lập trình viên', 'subtitle': '', 'start': None, 'end': None}
+        lines = ['Mã nguồn: https://github.com/annguyen/shop, demo tại https://shop.vercel.app.']
+        profile = {
+            'sections': [{'key': 'projects', 'items': [{**item, 'lines': lines}]}],
+            'contacts': [
+                {
+                    'kind': 'github',
+                    'value': 'github.com/annguyen',
+                    'url': 'https://github.com/annguyen',
+                }
+            ],
+        }
+
+        owner = public_cv_profile(profile, audience=OWNER)
+        anonymous = public_cv_profile(profile, audience=RECRUITER_SEARCH)
+
+        self.assertEqual(owner['contacts'], profile['contacts'])
+        self.assertEqual(owner['sections'][0]['items'][0]['lines'], lines)
+        self.assertEqual(anonymous['contacts'], [])
+        # Repo mang tên người dùng nên bị che; trang demo của dự án giữ nguyên.
+        self.assertEqual(
+            anonymous['sections'][0]['items'][0]['lines'],
+            ['Mã nguồn: [liên kết], demo tại https://shop.vercel.app.'],
+        )
 
 
 class CandidateSearchTests(SearchBase):

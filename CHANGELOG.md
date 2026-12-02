@@ -8,6 +8,19 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Changed — Hồ sơ trích xuất đọc như CV: liên hệ có icon, link, dòng thời gian (`extract-v6`)
+
+- Hồ sơ trích xuất có khối liên hệ (email, số điện thoại, LinkedIn, GitHub, website) dạng chip có icon, bấm được;
+  chỉ chủ CV và NTD xem hồ sơ ứng tuyển thấy. Tìm CV và người đánh giá ngoài không nhận liên hệ, đường dẫn GitHub/
+  LinkedIn/mạng xã hội trong nội dung bị thay bằng `[liên kết]`.
+- Kinh nghiệm, học vấn, dự án có mốc thời gian hiện thành dòng thời gian: chức danh, công ty (trường) có icon, mốc và
+  thời lượng ("2 năm 7 tháng"), nhãn "Hiện tại" cho việc đang làm. Tiêu đề mục và ô số liệu có icon; đường dẫn trong
+  nội dung thành link (chỉ http/https).
+- CV tải lên: mục kinh nghiệm/học vấn tách thành từng việc theo dòng ngày (trước đây một khối chữ), đọc link gắn vào
+  icon trong PDF/DOCX (annotation), ghép chữ số in giãn cách khi đọc ngày.
+- `EXTRACTOR_VERSION` lên `extract-v6`: sau deploy chạy `matching_backfill --inline` rồi `--only applications --inline`
+  (xem [vận hành](docs/06-deployment/van-hanh-va-kill-switch.md#đổi-phiên-bản-trích-xuất-extractorversion)).
+
 #### Fixed — CV tải lên: dòng "• Website dự án:" không còn mở mục Dự án (`extract-v5`)
 
 - Khi đọc PDF tải lên, dòng gạch đầu dòng nằm giữa các gạch đầu dòng cùng ký hiệu là nội dung của mục đang đọc,

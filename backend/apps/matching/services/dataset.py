@@ -7,16 +7,20 @@ CV tổng hợp), nên không xuất CV của người dùng thật.
 from pathlib import Path
 
 from apps.cv_templates.models import CvLanguage
-from apps.cvs.services import CvDocumentRejected, cv_content_from_generated, extract_cv_text
+from apps.cvs.services import (
+    CvDocumentRejected,
+    cv_content_from_generated,
+    extract_cv_links,
+    extract_cv_text,
+)
 
-from .documents import document_text, read_uploaded_cv_text
+from .documents import document_text, file_cv_profile, read_uploaded_cv
 from .extraction import (
     EXTRACTOR_VERSION,
     ExtractionError,
     cv_profile,
     job_profile,
     job_text_chunks,
-    text_cv_profile,
 )
 from .extraction.facts import requirement_kind
 from .skills import SkillCatalog
@@ -26,14 +30,15 @@ FILE_TYPES = {'.pdf': 'pdf', '.docx': 'docx'}
 
 def _text_profile(read, catalog):
     try:
-        return {'profile': text_cv_profile(read(), catalog)}
+        return {'profile': file_cv_profile(read, catalog)}
     except (CvDocumentRejected, ExtractionError) as error:
         return {'error': error.code}
 
 
 def _read_file(path):
+    file_type = FILE_TYPES[path.suffix.lower()]
     with path.open('rb') as source:
-        return extract_cv_text(source, FILE_TYPES[path.suffix.lower()])
+        return extract_cv_text(source, file_type), extract_cv_links(source, file_type)
 
 
 def export_skills(catalog=None):
@@ -67,7 +72,7 @@ def export_cvs(cvs, catalog=None):
             'cv_type': cv.cv_type,
         }
         if cv.cv_type == cv.CvType.UPLOADED:
-            row.update(_text_profile(lambda cv=cv: read_uploaded_cv_text(cv), catalog))
+            row.update(_text_profile(lambda cv=cv: read_uploaded_cv(cv), catalog))
         elif cv.latest_version is not None:
             row['version_id'] = cv.latest_version.pk
             row['profile'] = cv_profile(cv.latest_version.content_json, catalog)

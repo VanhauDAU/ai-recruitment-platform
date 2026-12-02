@@ -72,17 +72,21 @@ def has_date(line):
     return re.search(_DATE, line, re.IGNORECASE) is not None
 
 
+def _is_range(start, separator, end):
+    # Hai năm đứng cạnh nhau không có dấu nối ("IELTS 2019 2021") không phải một khoảng.
+    year_only = _BARE_YEAR.fullmatch(start) or _BARE_YEAR.fullmatch(end)
+    return not (separator.isspace() and year_only)
+
+
 def date_ranges(line, now):
     """Các khoảng (tháng đầu, tháng cuối) ghi trong một dòng; "nay"/"present" là `now`."""
     ranges = []
     for start, separator, end in _RANGE.findall(line):
-        year_only = _BARE_YEAR.fullmatch(start) is not None
-        # Hai năm đứng cạnh nhau không có dấu nối ("IELTS 2019 2021") không phải một khoảng.
-        if separator.isspace() and (year_only or _BARE_YEAR.fullmatch(end)):
+        if not _is_range(start, separator, end):
             continue
         first = _month(start, end=False)
         finish = now if re.fullmatch(_NOW, end, re.IGNORECASE) else _month(end, end=True)
-        if year_only:
+        if _BARE_YEAR.fullmatch(start):
             finish = max(finish, first + MIN_YEAR_ONLY_MONTHS - 1)
         ranges.append((first, finish))
     return ranges
@@ -95,13 +99,9 @@ _NOW_FIRST = re.compile(rf'\s*({_NOW})\b', re.IGNORECASE)
 STACKED_END_LINES = 2
 
 
-def stacked_range(lines, index, now):
-    """Khoảng ngày in thành hai dòng (mốc đầu ở dòng này, mốc cuối đứng riêng ở dòng dưới).
-
-    Trả `((tháng đầu, tháng cuối), chỉ số dòng chứa mốc cuối)` hoặc None. Mẫu CV hai
-    cột hay in "11/2023" rồi "11/2024" (hoặc "Hiện tại") chồng lên nhau bên lề.
-    """
-    dates = re.findall(_DATE, lines[index], re.IGNORECASE)
+def _stacked(lines, index):
+    """(mốc đầu dạng match, mốc cuối, chỉ số dòng mốc cuối, vị trí hết mốc cuối) hoặc None."""
+    dates = list(re.finditer(_DATE, lines[index], re.IGNORECASE))
     if len(dates) != 1:
         return None
     for offset in range(1, STACKED_END_LINES + 1):
@@ -111,16 +111,70 @@ def stacked_range(lines, index, now):
         # "Hiện tại" có thể đã được nối với dòng chức danh đứng sau nó.
         match = _END_ONLY.fullmatch(following) or _NOW_FIRST.match(following)
         if match:
-            end = match.group(1)
-            finish = now if re.fullmatch(_NOW, end, re.IGNORECASE) else _month(end, end=True)
-            return (_month(dates[0], end=False), finish), index + offset
+            return dates[0], match.group(1), index + offset, match.end()
     return None
+
+
+def stacked_range(lines, index, now):
+    """Khoảng ngày in thành hai dòng (mốc đầu ở dòng này, mốc cuối đứng riêng ở dòng dưới).
+
+    Trả `((tháng đầu, tháng cuối), chỉ số dòng chứa mốc cuối)` hoặc None. Mẫu CV hai
+    cột hay in "11/2023" rồi "11/2024" (hoặc "Hiện tại") chồng lên nhau bên lề.
+    """
+    found = _stacked(lines, index)
+    if found is None:
+        return None
+    start, end, end_index, _ = found
+    finish = now if re.fullmatch(_NOW, end, re.IGNORECASE) else _month(end, end=True)
+    return (_month(start.group(), end=False), finish), end_index
 
 
 def open_start_date(line):
     """Dòng chỉ ghi một mốc bắt đầu (mẫu CV in việc đang làm là "2026-03"); tháng hoặc None."""
     match = _DATE_ONLY.fullmatch(line)
     return _month(match.group(1), end=False) if match else None
+
+
+def _label(value):
+    """Mốc thời gian → 'YYYY-MM'; CV chỉ ghi năm thì giữ 'YYYY' (không bịa ra tháng)."""
+    value = value.strip()
+    if _BARE_YEAR.fullmatch(value):
+        return value
+    month = _month(value, end=False)
+    return f'{month // 12:04d}-{month % 12 + 1:02d}'
+
+
+def _end_label(value):
+    return None if re.fullmatch(_NOW, value.strip(), re.IGNORECASE) else _label(value)
+
+
+def date_span(line):
+    """Mốc của một mục để hiển thị: `(đầu, cuối, (vị trí đầu, vị trí cuối))` hoặc None.
+
+    Cùng luật với `date_ranges` và `open_start_date`, nhưng giữ đúng độ chi tiết CV ghi:
+    'YYYY-MM' hoặc 'YYYY'; cuối là None khi CV ghi "nay"/"present" hoặc chỉ ghi mốc bắt
+    đầu (việc đang làm). Vị trí là đoạn chữ của khoảng ngày trong dòng, để cắt ra.
+    """
+    for match in _RANGE.finditer(line):
+        start, separator, end = match.groups()
+        if _is_range(start, separator, end):
+            return _label(start), _end_label(end), match.span()
+    match = _DATE_ONLY.fullmatch(line)
+    if match:
+        return _label(match.group(1)), None, match.span()
+    return None
+
+
+def stacked_span(lines, index):
+    """Như `stacked_range` cho hiển thị.
+
+    `(đầu, cuối, (vị trí mốc đầu trong dòng), chỉ số dòng mốc cuối, vị trí hết mốc cuối)`.
+    """
+    found = _stacked(lines, index)
+    if found is None:
+        return None
+    start, end, end_index, end_at = found
+    return _label(start.group()), _end_label(end), start.span(), end_index, end_at
 
 
 # ---------------------------------------------------------------- học vấn
@@ -168,6 +222,38 @@ _SCHOOL_WORDS = (
 
 def mentions_school(text):
     return _mentions(_folded(text), _SCHOOL_WORDS)
+
+
+# Tên một tổ chức (công ty, trường), không phải chức danh hay tên bằng cấp.
+_ORGANIZATION_WORDS = (
+    'công ty', 'cty', 'tnhh', 'cổ phần', 'tập đoàn', 'company', 'corp', 'corporation', 'inc',
+    'ltd', 'llc', 'jsc', 'group',
+    'trường', 'đại học', 'đh', 'học viện', 'thpt', 'university', 'college', 'academy', 'institute',
+    'school',
+)  # fmt: skip
+
+
+def names_organization(text):
+    return _mentions(_folded(text), _ORGANIZATION_WORDS)
+
+
+# Địa danh hay đi kèm tên trường, tên công ty ("FPT University · Ho Chi Minh City, Vietnam").
+_PLACE_WORDS = (
+    'việt nam', 'vietnam', 'thành phố', 'tp', 'city', 'hà nội', 'ha noi', 'hanoi', 'hồ chí minh',
+    'ho chi minh', 'hcm', 'đà nẵng', 'da nang', 'cần thơ', 'can tho', 'hải phòng', 'huế',
+)  # fmt: skip
+_FIELD_WORDS = ('chuyên ngành', 'ngành', 'major', 'diploma', 'degree', 'bằng')
+
+
+def names_place(text):
+    return _mentions(_folded(text), _PLACE_WORDS)
+
+
+def names_degree(text):
+    """Có ghi bằng cấp hay ngành học ("Cử nhân CNTT", "Major: Software Engineering")."""
+    folded = _folded(text)
+    words = [word for _, group in _DEGREE_WORDS for word in group] + list(_FIELD_WORDS)
+    return _mentions(folded, words) or _MASTER_DEGREE.search(folded) is not None
 
 
 # ---------------------------------------------------------------- cấp bậc

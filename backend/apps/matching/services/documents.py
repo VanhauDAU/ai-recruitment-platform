@@ -15,6 +15,7 @@ from django.db import IntegrityError, transaction
 from apps.cvs.models import UserCv
 from apps.cvs.services import (
     CvDocumentRejected,
+    extract_cv_links,
     extract_cv_text,
     open_snapshot_source_pdf,
     open_uploaded_cv_pdf,
@@ -40,21 +41,28 @@ def content_hash(value):
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
-def _pdf_text(source):
+def _read_pdf(source):
+    """(chữ, đích liên kết lưu trong tệp) của một PDF."""
     if source is None:
         raise ExtractionError('cv_text_unavailable')
     with source:
-        return extract_cv_text(source, 'pdf')
+        return extract_cv_text(source, 'pdf'), extract_cv_links(source, 'pdf')
 
 
-def read_uploaded_cv_text(cv):
-    """Chữ của tệp CV tải lên (DOCX được đổi sang PDF trước khi đọc)."""
-    return _pdf_text(open_uploaded_cv_pdf(cv))
+def read_uploaded_cv(cv):
+    """(chữ, liên kết) của tệp CV tải lên (DOCX được đổi sang PDF trước khi đọc)."""
+    return _read_pdf(open_uploaded_cv_pdf(cv))
 
 
-def read_snapshot_cv_text(cv_version):
-    """Chữ của tệp đã nộp kèm một hồ sơ ứng tuyển (bản sao riêng của bản chụp)."""
-    return _pdf_text(open_snapshot_source_pdf(cv_version))
+def read_snapshot_cv(cv_version):
+    """(chữ, liên kết) của tệp đã nộp kèm một hồ sơ ứng tuyển (bản sao riêng của bản chụp)."""
+    return _read_pdf(open_snapshot_source_pdf(cv_version))
+
+
+def file_cv_profile(read, catalog):
+    """Hồ sơ của một CV dạng tệp; `read()` trả (chữ, liên kết)."""
+    text, links = read()
+    return text_cv_profile(text, catalog, links=links)
 
 
 def job_content_hash(job):
@@ -87,11 +95,13 @@ def cv_source(cv_version):
         digest = content_hash(
             {'file': cv_version.source_file_key, 'type': cv_version.source_file_type}
         )
-        return digest, lambda catalog: text_cv_profile(read_snapshot_cv_text(cv_version), catalog)
+        return digest, lambda catalog: file_cv_profile(
+            lambda: read_snapshot_cv(cv_version), catalog
+        )
     cv = cv_version.cv
     if cv is not None and cv.cv_type == UserCv.CvType.UPLOADED:
         digest = content_hash({'file': cv.file_url, 'type': cv.file_type})
-        return digest, lambda catalog: text_cv_profile(read_uploaded_cv_text(cv), catalog)
+        return digest, lambda catalog: file_cv_profile(lambda: read_uploaded_cv(cv), catalog)
     digest = content_hash(cv_version.content_json)
     return digest, lambda catalog: cv_profile(cv_version.content_json, catalog)
 
