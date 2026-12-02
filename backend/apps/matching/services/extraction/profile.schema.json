@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "profile_json (extract-v4)",
+  "title": "profile_json (extract-v5)",
   "description": "Hồ sơ đã chuẩn hóa của một CV hoặc một tin tuyển dụng: đầu vào của bước mã hóa và chấm điểm. Lưu ở MatchDocument.profile_json.",
   "oneOf": [
     {

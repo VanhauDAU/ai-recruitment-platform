@@ -298,6 +298,20 @@ class UploadedProfileTests(SimpleTestCase):
         self.assertEqual(layout.section('references'), ['Trần Bình'])
         self.assertEqual(layout.section('activities'), ['Tình nguyện viên'])
 
+    def test_bulleted_line_naming_a_section_stays_in_its_list(self):
+        layout = read_layout(
+            'Nguyễn An\nKINH NGHIỆM LÀM VIỆC\nCông ty A  03/2023 - 03/2024\n'
+            '• Xây dựng website bán hàng\n• Website dự án:\n• https://a.vn\n'
+            'Công ty B  05/2022 - 01/2023\n• Website dự án:\n• https://b.vn\n'
+            '► Dự án\nỨng dụng quản lý kho'
+        )
+
+        # "• Website dự án:" giữa các gạch đầu dòng là nội dung việc làm, không mở mục Dự án;
+        # tiêu đề trang trí bằng ký hiệu đứng một mình vẫn là tiêu đề.
+        self.assertIn('Công ty B  05/2022 - 01/2023', layout.section('experience'))
+        self.assertIn('• https://b.vn', layout.section('experience'))
+        self.assertEqual(layout.section('projects'), ['Ứng dụng quản lý kho'])
+
     def test_free_form_closing_section_is_not_part_of_the_section_above(self):
         layout = read_layout(
             'Nguyễn An\nDanh hiệu và giải thưởng\n2025 Giải Nhất cuộc thi lập trình\n'

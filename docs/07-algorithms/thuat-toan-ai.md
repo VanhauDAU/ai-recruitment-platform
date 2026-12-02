@@ -269,7 +269,7 @@ trạng thái ở [tiến độ dự án](../TIEN-DO-DU-AN.md#aiml-chạy-local)
   (`ml/requirements.txt`, `ml/scripts/smoke_mps.py`); mô hình nền là
   `intfloat/multilingual-e5-base`.
 
-Trích xuất hồ sơ (`apps/matching/services/extraction/`, phiên bản `extract-v4`):
+Trích xuất hồ sơ (`apps/matching/services/extraction/`, phiên bản `extract-v5`):
 CV builder, CV tải lên và tin tuyển dụng đều thành `profile_json` gồm kỹ năng,
 kinh nghiệm, học vấn, cấp bậc, ngoại ngữ, địa điểm và các chunk (đoạn văn để
 tính vector). Cấu trúc của `profile_json` được mô tả bằng JSON Schema ở
@@ -281,7 +281,7 @@ tính vector). Cấu trúc của `profile_json` được mô tả bằng JSON Sc
 | `text.py` | NFC, tách câu, nối dòng PDF bị ngắt (không nối dòng bắt đầu bằng ngày), nhận diện ngôn ngữ (tỷ lệ chữ cái riêng của tiếng Việt) |
 | `facts.py` | Khoảng ngày (03/2021, 2021-03, Sep 2021, T9/2021, "tháng 9 năm 2021", "Hiện tại", khoảng in thành hai dòng, khoảng chỉ ghi năm tính từ giữa năm), bậc học (từ chỉ bằng cấp trước tên trường, so theo ranh giới từ), cấp bậc (chỉ từ khóa chức danh rõ nghĩa), từ chỉ nghề để nhận chức danh, mức ngoại ngữ (từ chỉ mức, IELTS/TOEIC/JLPT…) |
 | `cv_builder.py` | Đọc trường có cấu trúc của `content_json`; số tháng và bậc học dùng chung hàm với trường matching của CV |
-| `cv_upload.py` | Chia mục theo dòng tiêu đề, nhận ra bố cục PDF bị đảo, tính số tháng theo bốn trường hợp (`experience.basis`), chức danh (`title`) từ đầu trang hoặc các việc, cấp bậc theo việc gần nhất |
+| `cv_upload.py` | Chia mục theo dòng tiêu đề (dòng gạch đầu dòng giữa các gạch đầu dòng cùng ký hiệu là nội dung, không phải tiêu đề), nhận ra bố cục PDF bị đảo, tính số tháng theo bốn trường hợp (`experience.basis`), chức danh (`title`) từ đầu trang hoặc các việc, cấp bậc theo việc gần nhất |
 | `job.py` | Trường có cấu trúc của tin; chunk là tên vị trí (tiêu đề đã bỏ lương, địa điểm, giới tính), từng câu yêu cầu, mô tả, tên kỹ năng |
 | `services/skills.py` | Khớp tên và alias của danh mục kỹ năng, nguồn `declared`/`listed`/`text`/`job`; nhóm "Phẩm chất cá nhân" và "Tên vị trí" không được đếm |
 

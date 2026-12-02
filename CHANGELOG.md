@@ -8,6 +8,15 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Fixed — CV tải lên: dòng "• Website dự án:" không còn mở mục Dự án (`extract-v5`)
+
+- Khi đọc PDF tải lên, dòng gạch đầu dòng nằm giữa các gạch đầu dòng cùng ký hiệu là nội dung của mục đang đọc,
+  không phải tiêu đề, dù có chữ "dự án", "kỹ năng"… Trước đây "• Website dự án:" trong một việc làm khiến phần còn
+  lại của mục Kinh nghiệm (cả công ty kế tiếp) bị đưa sang mục Dự án ở hồ sơ NTD xem. Tiêu đề trang trí bằng ký hiệu
+  đứng một mình ("► Dự án") vẫn là tiêu đề.
+- `EXTRACTOR_VERSION` lên `extract-v5`: sau deploy chạy `matching_backfill --only cvs --inline` rồi
+  `matching_backfill --only applications --inline` trong ml-worker để trích lại hồ sơ CV và bản CV đã nộp.
+
 #### Changed — Quản trị viên và lời mời một danh sách, trang Ứng viên chỉ còn ứng viên
 
 - Kiểm soát truy cập → Quản trị viên gộp quản trị viên và người đang được mời trong một bảng (trạng thái Đang hoạt

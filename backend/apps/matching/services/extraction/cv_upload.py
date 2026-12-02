@@ -98,12 +98,30 @@ def _continues_section(line, section, current):
     return current == 'skills' and heading_section(' '.join(line.split()[:2])) == 'skills'
 
 
+def _bullet(line):
+    """Ký hiệu gạch đầu dòng của dòng ("•", "-"…); số thứ tự ("1.") không tính."""
+    match = BULLET.match(line)
+    marker = match.group().strip() if match else ''
+    return '' if marker[:1].isdigit() else marker
+
+
+def _is_list_item(lines, index):
+    """Dòng nằm trong một danh sách gạch đầu dòng: dòng liền trước hoặc liền sau cùng ký hiệu.
+
+    "• Website dự án:" giữa các gạch đầu dòng của một việc làm là nội dung, không phải
+    tiêu đề mục Dự án. Tiêu đề trang trí bằng ký hiệu ("► Kinh nghiệm") đứng một mình.
+    """
+    marker = _bullet(lines[index])
+    neighbours = lines[max(index - 1, 0) : index] + lines[index + 1 : index + 2]
+    return bool(marker) and any(_bullet(line) == marker for line in neighbours)
+
+
 def read_layout(text):
     segments = [('header', [])]
-    for line in (raw.strip() for raw in normalize_text(text).split('\n')):
-        if not line or _NOISE_LINE.search(line):
-            continue
-        section = _heading(line)
+    lines = [line.strip() for line in normalize_text(text).split('\n')]
+    lines = [line for line in lines if line and not _NOISE_LINE.search(line)]
+    for index, line in enumerate(lines):
+        section = None if _is_list_item(lines, index) else _heading(line)
         if section and _continues_section(line, section, segments[-1][0]):
             # "Tools: Git, Docker" trong mục kỹ năng: nhãn con, nội dung là phần sau dấu hai chấm.
             label, _, value = line.partition(':')
