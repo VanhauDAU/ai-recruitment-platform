@@ -684,7 +684,7 @@
   "employer_workspace_app_kanban_drop": "Drop to move to {status}",
   "employer_workspace_app_kanban_empty": "No applications",
   "employer_workspace_app_kanban_more": "Show {count} more",
-  "employer_workspace_app_kanban_pick_job": "Pick a job to see its pipeline",
+  "employer_workspace_app_kanban_only_job": "Show only applications for {job}",
   "employer_workspace_app_move_to": "Move to",
   "employer_workspace_app_new_badge": "New",
   "employer_workspace_app_next": "Next application",

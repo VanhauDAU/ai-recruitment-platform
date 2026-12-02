@@ -153,6 +153,7 @@ const params = () => new URLSearchParams(screen.getByTestId('location-search').t
 
 describe('EmployerApplicationList', () => {
   beforeEach(() => {
+    window.localStorage.clear()
     Object.values(mocks).forEach((mock) => mock.mockReset())
     mocks.getCampaignOptions.mockResolvedValue([{ public_id: 'cp_1', name: 'Tuyển Q4' }])
     mocks.getRecruiterApplicationPage.mockResolvedValue({
@@ -389,5 +390,35 @@ describe('EmployerApplicationList', () => {
       expect(within(board).getByRole('region', { name })).toBeVisible()
     }
     await waitFor(() => expect(mocks.getRecruiterApplicationPage).toHaveBeenCalledWith(expect.objectContaining({ job: 'jb_1', status: 'interviewed', page: 1 })))
+  })
+
+  it('shows the Kanban across every job and narrows to the job a card names', async () => {
+    const user = userEvent.setup()
+    mocks.getRecruiterApplicationPage.mockImplementation(async ({ status }) => (status === 'viewed'
+      ? { count: 1, next: null, previous: null, results: [{ ...APPLICATIONS[0], job: 'jb_2', job_title: 'Kỹ sư Backend' }] }
+      : { count: 0, next: null, previous: null, results: [] }))
+    renderPage('/tuyendung/app/ho-so-ung-tuyen?view=kanban')
+
+    const column = within(await screen.findByTestId('application-kanban')).getByRole('region', { name: 'Đã xem' })
+    await user.click(await within(column).findByRole('button', { name: 'Kỹ sư Backend' }))
+    await waitFor(() => expect(params().get('job')).toBe('jb_2'))
+    expect(params().get('view')).toBe('kanban')
+    expect(mocks.getRecruiterApplicationPage).toHaveBeenCalledWith(expect.objectContaining({ job: 'jb_2', status: 'viewed' }))
+  })
+
+  it('remembers the chosen view and keeps the Kanban when the job filter is cleared', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderPage('/tuyendung/app/ho-so-ung-tuyen?job=jb_1&status=viewed')
+    await user.click(await screen.findByRole('button', { name: 'Kanban' }))
+    expect(await screen.findByTestId('application-kanban')).toBeVisible()
+    expect(params().get('status')).toBeNull()
+
+    await user.click(await screen.findByRole('button', { name: /^Bỏ Tin:/ }))
+    await waitFor(() => expect(params().get('job')).toBeNull())
+    expect(screen.getByTestId('application-kanban')).toBeVisible()
+    unmount()
+
+    renderPage('/tuyendung/app/ho-so-ung-tuyen')
+    expect(await screen.findByTestId('application-kanban')).toBeVisible()
   })
 })

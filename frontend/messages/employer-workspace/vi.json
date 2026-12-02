@@ -530,7 +530,7 @@
   "employer_workspace_app_kanban_drop": "Thả để chuyển sang {status}",
   "employer_workspace_app_kanban_empty": "Chưa có hồ sơ",
   "employer_workspace_app_kanban_more": "Xem thêm {count}",
-  "employer_workspace_app_kanban_pick_job": "Chọn một tin tuyển dụng để xem theo quy trình",
+  "employer_workspace_app_kanban_only_job": "Chỉ xem hồ sơ của tin {job}",
   "employer_workspace_app_move_to": "Chuyển trạng thái",
   "employer_workspace_app_new_badge": "Mới",
   "employer_workspace_app_next": "Hồ sơ sau",

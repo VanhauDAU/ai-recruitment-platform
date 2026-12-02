@@ -8,6 +8,15 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Changed — Kanban CV ứng tuyển xem được mọi tin, nhớ kiểu xem
+
+- Kanban không còn bắt chọn một tin trước: mở được cho mọi tin, một chiến dịch hoặc một tin. Khi bảng gồm nhiều tin,
+  thẻ ghi tên tin ứng tuyển, bấm vào để chỉ xem tin đó.
+- Trang nhớ kiểu xem chọn lần trước (Bảng/Kanban), kể cả khi mở từ menu hay từ chi tiết tin; bỏ lọc tin không còn
+  đá về bảng.
+- Chuyển sang Kanban bỏ lọc ô trạng thái và "Cần chú ý" (cột đã tách theo trạng thái); chip "Cần chú ý" chỉ hiện ở
+  bảng.
+
 #### Added — ProCV Connect: thả cảm xúc vào tin nhắn
 
 - Rê chuột (máy cảm ứng: nút mờ luôn hiện) cạnh một tin để thả một trong 👍 ❤️ 😆 😮 😢 🙏; nhãn cảm xúc của

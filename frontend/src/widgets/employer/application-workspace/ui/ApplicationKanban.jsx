@@ -11,7 +11,7 @@ import { FitScoreChip } from '@/entities/application/job-fit'
 import { useApplicationDecision } from '@/features/employer/candidate/application-status-decision'
 import { m } from '@/shared/config/i18n'
 import { formatDate } from '@/shared/lib/format'
-import { Avatar, Badge, Button, CountBadge, EmptyState, SkeletonText, StatusDot } from '@/shared/ui/core'
+import { Avatar, Badge, Button, CountBadge, SkeletonText, StatusDot } from '@/shared/ui/core'
 import { candidateNameOf, KANBAN_COLUMNS } from '../model/application-workspace'
 import ApplicationRowMenu from './ApplicationRowMenu'
 import InterviewBadge from './InterviewBadge'
@@ -19,7 +19,7 @@ import './application-workspace.css'
 
 const COLUMN_SIZE = 20
 
-function KanbanCard({ application, overlay = false, onOpen, onDecide, onSchedule }) {
+function KanbanCard({ application, overlay = false, onOpen, onDecide, onSchedule, onFilterJob }) {
   const name = candidateNameOf(application)
   const submission = application.submission_number || 1
   return (
@@ -32,6 +32,17 @@ function KanbanCard({ application, overlay = false, onOpen, onDecide, onSchedule
         {application.status === 'submitted' && <Badge tone="brand">{m.employer_workspace_app_new_badge()}</Badge>}
         {!overlay && <ApplicationRowMenu application={application} onOpen={onOpen} onDecide={onDecide} onSchedule={onSchedule} />}
       </div>
+      {/* Bảng gồm nhiều tin: thẻ ghi tin ứng tuyển, bấm để chỉ xem tin đó. */}
+      {onFilterJob && application.job_title && (
+        <button
+          type="button"
+          className="truncate text-left text-xs text-fg-subtle hover:text-brand-strong"
+          title={m.employer_workspace_app_kanban_only_job({ job: application.job_title })}
+          onClick={onFilterJob}
+        >
+          {application.job_title}
+        </button>
+      )}
       <FitScoreChip status={application.ai_match_status} score={application.ai_match_score} level={application.ai_match_level} />
       {!overlay && <InterviewBadge application={application} onOpen={() => onOpen?.('interviews')} onSchedule={onSchedule} />}
       <p className="m-0 text-xs text-fg-faint">
@@ -42,16 +53,16 @@ function KanbanCard({ application, overlay = false, onOpen, onDecide, onSchedule
   )
 }
 
-function DraggableCard({ application, onOpen, onDecide, onSchedule }) {
+function DraggableCard({ application, ...handlers }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: application.public_id, data: { application } })
   return (
     <li ref={setNodeRef} {...attributes} {...listeners} className="aw-kcard-slot" data-dragging={isDragging || undefined}>
-      <KanbanCard application={application} onOpen={onOpen} onDecide={onDecide} onSchedule={onSchedule} />
+      <KanbanCard application={application} {...handlers} />
     </li>
   )
 }
 
-function KanbanColumn({ status, params, dragging, onOpen, onDecide, onSchedule }) {
+function KanbanColumn({ status, params, dragging, onOpen, onDecide, onSchedule, onFilterJob }) {
   const columnParams = { ...params, status, page_size: COLUMN_SIZE }
   const query = useInfiniteQuery({
     queryKey: applicationKeys.recruiterKanban(columnParams),
@@ -94,6 +105,7 @@ function KanbanColumn({ status, params, dragging, onOpen, onDecide, onSchedule }
             onOpen={(tab) => onOpen(application, tab)}
             onDecide={(next) => onDecide(next, application)}
             onSchedule={() => onSchedule(application)}
+            onFilterJob={onFilterJob && (() => onFilterJob(application.job))}
           />
         ))}
       </ul>
@@ -107,7 +119,7 @@ function KanbanColumn({ status, params, dragging, onOpen, onDecide, onSchedule }
 }
 
 /**
- * Kanban theo trạng thái cho một tin. Kéo thẻ sang cột khác là ra quyết định (xác nhận +
+ * Kanban theo trạng thái cho phạm vi đang lọc (mọi tin, một chiến dịch hay một tin). Kéo thẻ sang cột khác là ra quyết định (xác nhận +
  * hoàn tác như nút); chỉ cột hợp lệ nhận thả. Menu ⋯ trên thẻ thay kéo thả cho bàn phím.
  */
 export default function ApplicationKanban({ workspace }) {
@@ -120,10 +132,7 @@ export default function ApplicationKanban({ workspace }) {
   const { ordering, filterParams } = workspace
   const { status: _status, scope: _scope, ...params } = filterParams
   if (ordering) params.ordering = ordering
-
-  if (!workspace.filters.job) {
-    return <EmptyState title={m.employer_workspace_app_kanban_pick_job()} />
-  }
+  const filterJob = params.job ? undefined : (job) => workspace.setListFilters({ job })
 
   return (
     <DndContext
@@ -145,6 +154,7 @@ export default function ApplicationKanban({ workspace }) {
             onOpen={workspace.openApplication}
             onDecide={decide}
             onSchedule={workspace.scheduleInterview}
+            onFilterJob={filterJob}
           />
         ))}
       </div>
