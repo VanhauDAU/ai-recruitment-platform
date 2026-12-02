@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Fixed — Khung lỗi và mascot của popup đăng nhập trên điện thoại
+
+- `Alert` dùng chung: nút đóng tách khỏi cụm hành động, luôn ở góc phải dòng đầu; dưới 640px chỉ nút hành động có chữ
+  mới xuống dòng (trước đây nút ✕ rơi xuống một dòng riêng, khung lỗi cao gấp đôi).
+- Popup đăng nhập ứng viên hiện mascot như trang `/dang-nhap`, tựa lên mép trên bottom sheet (mobile) hoặc hộp thoại.
+
 #### Changed — Dẫn chiếu Luật Bảo vệ dữ liệu cá nhân 2025 thay Nghị định 13/2023
 
 - Chữ giao diện (trang quyền riêng tư của người dùng, hàng chờ yêu cầu dữ liệu, cảnh báo sự cố, nhật ký truy cập dữ liệu cá nhân) và chú thích mã dẫn chiếu Luật 91/2025/QH15 (hiệu lực 01/01/2026) và Nghị định 356/2025/NĐ-CP thay cho Nghị định 13/2023 đã hết hiệu lực.
