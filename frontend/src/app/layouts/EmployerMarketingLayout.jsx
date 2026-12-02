@@ -1,4 +1,4 @@
-import { MenuIcon } from 'lucide-react'
+import { MenuIcon, PhoneIcon } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { EmailVerificationBanner } from '@/features/common/account/auth'
@@ -13,6 +13,7 @@ import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
 import { getLocale, m } from '@/shared/config/i18n'
 import { IconButton, LinkButton, Sheet } from '@/shared/ui/core'
 import '@/shared/ui/theme/employer-portal.css'
+import './employer-marketing.css'
 
 // Tiêu đề tab theo ngôn ngữ đang chọn; route-metadata giữ bản tiếng Việt làm mặc định.
 const META_TITLE_BY_PATH = {
@@ -33,23 +34,26 @@ const NAV_ITEMS = [
 
 function NavLinks({ className, onNavigate }) {
   return (
-    <nav className={className}>
+    <nav className={className} aria-label={m.marketing_nav_menu_title()}>
       {NAV_ITEMS.map((item) => (
-        <NavLink
-          key={item.key}
-          to={item.to}
-          end={item.end}
-          onClick={onNavigate}
-          className={({ isActive }) => (
-            isActive
-              ? 'relative font-semibold text-brand-strong after:absolute after:-bottom-2 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-brand'
-              : 'relative font-semibold text-fg-muted transition-colors hover:text-brand-strong'
-          )}
-        >
+        <NavLink key={item.key} to={item.to} end={item.end} onClick={onNavigate} className="mk-nav__link">
           {item.label()}
         </NavLink>
       ))}
     </nav>
+  )
+}
+
+/** Hotline dạng chip: nhãn nhỏ phía trên số để người xem biết gọi để làm gì. */
+function HotlineChip({ phone }) {
+  return (
+    <SupportContact phone={phone} icon={false} className="mk-hotline">
+      <span className="mk-hotline__icon" aria-hidden><PhoneIcon /></span>
+      <span className="mk-hotline__text">
+        <span className="mk-hotline__label">{m.marketing_nav_hotline()}</span>
+        <span className="mk-hotline__number">{phone}</span>
+      </span>
+    </SupportContact>
   )
 }
 
@@ -68,40 +72,43 @@ export default function EmployerMarketingLayout() {
     <LinkButton to={HOME_BY_ROLE.employer} variant="primary" block={block} onClick={closeMenu}>{m.marketing_nav_go_to_dashboard()}</LinkButton>
   ) : (
     <>
-      <LinkButton to={employerAppPath('/dang-nhap')} block={block} onClick={closeMenu}>{m.marketing_nav_login()}</LinkButton>
+      <LinkButton to={employerAppPath('/dang-nhap')} variant="ghost" block={block} onClick={closeMenu}>{m.marketing_nav_login()}</LinkButton>
       <LinkButton to={employerAppPath('/dang-ky')} variant="primary" block={block} onClick={closeMenu}>{m.marketing_nav_post_job()}</LinkButton>
     </>
   ))
-  const hotline = hotlineNorth && <SupportContact phone={hotlineNorth} className="text-sm font-semibold text-brand-strong" />
 
   return (
     <div className="min-h-screen bg-surface text-fg">
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-8">
-            <BrandLogo to={employerMarketingPath('')} variant="full" className="flex min-w-0 items-center" imageClassName="h-8 max-w-[150px] sm:h-9 sm:max-w-[190px]" />
-            <NavLinks className="hidden items-center gap-7 text-sm lg:flex" />
-          </div>
-
-          <div className="flex items-center gap-2">
-            {hotline && <span className="hidden xl:inline-flex">{hotline}</span>}
-            <span className="hidden sm:block"><LanguageSwitcher /></span>
-            <div className="hidden items-center gap-2 md:flex">{authButtons(false)}</div>
+      <header className="mk-header">
+        <div className="mk-header__inner">
+          <BrandLogo to={employerMarketingPath('')} variant="full" className="mk-header__brand" imageClassName="h-8 max-w-[150px] sm:h-9 sm:max-w-[176px]" />
+          <NavLinks className="mk-nav" />
+          <div className="mk-header__actions">
+            {hotlineNorth && <span className="mk-only-xl"><HotlineChip phone={hotlineNorth} /></span>}
+            <span className="mk-only-sm"><LanguageSwitcher /></span>
+            <span className="mk-header__divider mk-only-md" aria-hidden />
+            <span className="mk-header__auth mk-only-md">{authButtons(false)}</span>
             {/* Điện thoại: lối đăng nhập luôn hiện, không phải mở menu mới thấy. */}
-            {!isEmployer && <LinkButton to={employerAppPath('/dang-nhap')} size="sm" className="md:hidden">{m.marketing_nav_login()}</LinkButton>}
-            <IconButton label={m.marketing_nav_open_menu()} variant="secondary" className="lg:hidden" onClick={() => setMenuOpen(true)}>
-              <MenuIcon aria-hidden />
-            </IconButton>
+            {!isEmployer && (
+              <span className="mk-below-md">
+                <LinkButton to={employerAppPath('/dang-nhap')} size="sm">{m.marketing_nav_login()}</LinkButton>
+              </span>
+            )}
+            <span className="mk-below-lg">
+              <IconButton label={m.marketing_nav_open_menu()} variant="secondary" onClick={() => setMenuOpen(true)}>
+                <MenuIcon aria-hidden />
+              </IconButton>
+            </span>
           </div>
         </div>
       </header>
 
       <Sheet open={menuOpen} onClose={closeMenu} title={m.marketing_nav_menu_title()}>
         <div className="flex flex-col gap-8">
-          <NavLinks className="flex flex-col gap-5 text-base" onNavigate={closeMenu} />
+          <NavLinks className="mk-nav mk-nav--stacked" onNavigate={closeMenu} />
           <div className="flex flex-col gap-3">{authButtons(true)}</div>
-          <div className="flex items-center justify-between border-t border-line pt-5">
-            {hotline}
+          <div className="flex items-center justify-between gap-3 border-t border-line pt-5">
+            {hotlineNorth ? <HotlineChip phone={hotlineNorth} /> : <span />}
             <LanguageSwitcher />
           </div>
         </div>
@@ -112,7 +119,7 @@ export default function EmployerMarketingLayout() {
         path={pathname}
         locale={language}
         verificationPath={employerAppPath('/xac-thuc-email')}
-        stickyOffset="4rem"
+        stickyOffset="4.25rem"
         legacy={(
           <EmailVerificationBanner
             verificationPath={employerAppPath('/xac-thuc-email')}
