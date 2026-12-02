@@ -240,6 +240,7 @@ class AuthEmailJob(models.Model):
         EMAIL_CHANGED_NOTICE = 'email_changed_notice', 'Email changed security notice'
         ACCOUNT_STATUS_NOTICE = 'account_status_notice', 'Account status security notice'
         PASSWORD_SETUP_CODE = 'password_setup_code', 'Password setup verification code'
+        NEW_DEVICE_NOTICE = 'new_device_notice', 'New device sign-in notice'
 
     class Status(models.TextChoices):
         PENDING = 'pending', 'Pending'
@@ -297,6 +298,8 @@ class AuthSession(models.Model):
     auth_revision = models.PositiveBigIntegerField(default=1)
     device_label = models.CharField(max_length=120, blank=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
+    # Mã quốc gia từ header Cloudflare (CF-IPCountry), dùng cho cảnh báo thiết bị/nơi lạ.
+    country = models.CharField(max_length=2, blank=True)
     user_agent = models.CharField(max_length=400, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     last_seen_at = models.DateTimeField(auto_now_add=True)
@@ -319,3 +322,8 @@ class AuthSession(models.Model):
 
     def __str__(self):
         return f'{self.user_id}:{self.portal}:{self.device_label}'
+
+    @staticmethod
+    def live_q(now=None):
+        """Phiên còn sống: chưa thu hồi và chưa quá hạn tuyệt đối."""
+        return models.Q(revoked_at__isnull=True, expires_at__gt=now or timezone.now())

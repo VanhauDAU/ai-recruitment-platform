@@ -84,6 +84,7 @@ api_portal_patterns = [
                 ('knowledgebase/', 'apps.knowledgebase.api.urls.admin'),
                 ('skills/', 'apps.skills.api.urls.admin'),
                 ('privacy/', 'apps.privacy.api.urls.admin'),
+                ('security/', 'apps.security.api.urls.admin'),
             )
         ),
     ),

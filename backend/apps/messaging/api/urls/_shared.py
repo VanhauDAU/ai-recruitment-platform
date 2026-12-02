@@ -9,6 +9,7 @@ from ..views.conversations import (
     ConversationListCreateView,
     ConversationMessageFileView,
     ConversationMessageListCreateView,
+    ConversationMessageReactionView,
     ConversationReadView,
     ConversationUnreadCountView,
 )
@@ -58,5 +59,10 @@ def conversation_routes(portal, role, permission):
             'conversations/<str:public_id>/messages/<str:message_id>/file/',
             view(ConversationMessageFileView),
             name=f'{portal}-conversation-message-file',
+        ),
+        path(
+            'conversations/<str:public_id>/messages/<str:message_id>/reaction/',
+            view(ConversationMessageReactionView),
+            name=f'{portal}-conversation-message-reaction',
         ),
     ]

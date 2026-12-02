@@ -11,6 +11,7 @@ import {
 import { getLocale } from '@/shared/config/i18n'
 import { getCurrentPortal } from '@/shared/config/portals'
 import { notifyMaintenance } from './maintenance-events'
+import { requestStepUp, STEP_UP_ERROR_CODE } from './step-up'
 
 // Fallback localhost CHỈ dành cho dev/test. Build production thiếu
 // VITE_API_BASE_URL phải fail ngay lúc load — nếu không, app prod sẽ im lặng
@@ -89,6 +90,15 @@ client.interceptors.response.use(
         clearTokens()
         notifySessionExpired()
       }
+    }
+    if (
+      error.response?.status === 403
+      && error.response?.data?.code === STEP_UP_ERROR_CODE
+      && originalRequest
+      && !originalRequest._stepUp
+    ) {
+      originalRequest._stepUp = true
+      if (await requestStepUp()) return client(originalRequest)
     }
     if (
       error.response?.status === 403

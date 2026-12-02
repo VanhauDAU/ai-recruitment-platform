@@ -1,5 +1,8 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.cvs.models import UserCv
@@ -55,7 +58,7 @@ class CandidateProfileApiTests(TestCase):
     def test_profile_is_owned_by_request_user_and_returns_settings_fields_only(self):
         response = self.client.get('/api/candidate/profile/')
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(set(response.data), {'gender'})
+        self.assertEqual(set(response.data), {'gender', 'date_of_birth', 'bio'})
 
         response = self.client.patch(
             '/api/candidate/profile/',
@@ -63,9 +66,46 @@ class CandidateProfileApiTests(TestCase):
             format='json',
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data, {'gender': 'male'})
+        self.assertEqual(response.data, {'gender': 'male', 'date_of_birth': None, 'bio': ''})
         self.user.candidate_profile.refresh_from_db()
         self.assertEqual(self.user.candidate_profile.gender, 'male')
+
+    def test_personal_info_saves_date_of_birth_and_bio(self):
+        response = self.client.patch(
+            '/api/candidate/profile/',
+            {'date_of_birth': '2002-05-14', 'bio': '  Lập trình viên backend.  '},
+            format='json',
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['date_of_birth'], '2002-05-14')
+        self.assertEqual(response.data['bio'], 'Lập trình viên backend.')
+
+        response = self.client.patch(
+            '/api/candidate/profile/', {'date_of_birth': None}, format='json'
+        )
+        self.assertEqual(response.status_code, 200)
+        self.user.candidate_profile.refresh_from_db()
+        self.assertIsNone(self.user.candidate_profile.date_of_birth)
+        self.assertEqual(self.user.candidate_profile.bio, 'Lập trình viên backend.')
+
+    def test_personal_info_rejects_invalid_date_of_birth_and_long_bio(self):
+        today = timezone.localdate()
+        cases = {
+            'date_of_birth': [
+                (today + timedelta(days=1)).isoformat(),
+                (today - timedelta(days=365 * 10)).isoformat(),
+                '1899-12-31',
+            ],
+            'bio': ['x' * 1001],
+        }
+        for field, values in cases.items():
+            for value in values:
+                with self.subTest(field=field, value=value[:20]):
+                    response = self.client.patch(
+                        '/api/candidate/profile/', {field: value}, format='json'
+                    )
+                    self.assertEqual(response.status_code, 400)
+                    self.assertIn(field, response.data)
 
     def preference_payload(self, **overrides):
         payload = {

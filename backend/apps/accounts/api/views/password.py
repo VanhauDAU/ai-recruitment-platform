@@ -10,6 +10,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from common.api.throttling import with_account_write_cap
+from common.security.signals import emit_security_event
 
 from ...services import auth_sessions, password_setup_code
 from ...services.password import change_password
@@ -91,6 +92,12 @@ class PasswordChangeView(APIView):
             request,
             password=serializer.validated_data['password'],
             logout_all_sessions=serializer.validated_data['logout_all_sessions'],
+        )
+        emit_security_event(
+            'password_changed',
+            request=request,
+            user=user,
+            metadata={'logout_all_sessions': serializer.validated_data['logout_all_sessions']},
         )
         response = Response(
             {

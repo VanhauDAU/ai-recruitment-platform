@@ -10,6 +10,8 @@ from .audit import record_application_snapshot_access, record_cv_access
 from .completeness import application_readiness_issues, is_unsaved_builder_baseline
 from .cv_document import (
     CvDocumentRejected,
+    contact_matches,
+    extract_cv_links,
     extract_cv_text,
     heading_section,
     read_cv_document,
@@ -100,6 +102,8 @@ __all__ = [
     'CvCreateInProgress',
     'CvLifecyclePolicyError',
     'CvDocumentRejected',
+    'contact_matches',
+    'extract_cv_links',
     'extract_cv_text',
     'heading_section',
     'read_cv_document',

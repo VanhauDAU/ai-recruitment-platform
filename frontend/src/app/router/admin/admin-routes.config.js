@@ -91,11 +91,26 @@ export const ADMIN_ROUTES = [
     showInNav: true,
   },
   {
-    id: 'privacyRequests',
-    segment: '/yeu-cau-du-lieu-ca-nhan',
-    lazyKey: 'AdminDataRequestsPage',
-    title: 'Yêu cầu dữ liệu cá nhân',
+    id: 'securityCenter',
+    segment: '/bao-mat',
+    lazyKey: 'AdminSecurityCenterPage',
+    title: 'Bảo mật & dữ liệu',
     showInNav: true,
+  },
+  {
+    // Hàng chờ có path tĩnh để link cũ (/yeu-cau-du-lieu-ca-nhan, /privacy-requests) chuyển hướng tới.
+    id: 'securityPrivacyRequests',
+    segment: '/bao-mat/yeu-cau-du-lieu',
+    lazyKey: 'AdminSecurityCenterPage',
+    title: 'Bảo mật & dữ liệu',
+    showInNav: false,
+  },
+  {
+    id: 'securityCenterSection',
+    segment: '/bao-mat/:section',
+    lazyKey: 'AdminSecurityCenterPage',
+    title: 'Bảo mật & dữ liệu',
+    showInNav: false,
   },
   {
     id: 'blog',
@@ -164,7 +179,7 @@ export const ADMIN_ROUTES = [
     id: 'accounts',
     segment: '/tai-khoan',
     lazyKey: 'AdminAccountsPage',
-    title: 'Tài khoản người dùng',
+    title: 'Ứng viên',
     showInNav: true,
   },
   {

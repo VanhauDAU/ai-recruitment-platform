@@ -34,6 +34,9 @@ msgstr "Enforcement evidence must be specific and at least 20 characters."
 msgid "Chọn nhóm vi phạm khi cấm tài khoản."
 msgstr "Select a violation category when banning an account."
 
+msgid "Ngày kết thúc phải sau ngày bắt đầu."
+msgstr "The end date must be after the start date."
+
 msgid "Họ tên cần ít nhất 2 ký tự."
 msgstr "Full name must be at least 2 characters."
 
@@ -532,6 +535,45 @@ msgstr "This email already has an active administrator account."
 msgid "Tài khoản đã có lời mời đang chờ xử lý."
 msgstr "This account already has a pending invitation."
 
+msgid "Phiên xác thực hai bước đã hết hạn. Vui lòng đăng nhập lại."
+msgstr "The two-step verification session has expired. Please sign in again."
+
+msgid "Mã xác thực không đúng hoặc đã hết hạn."
+msgstr "The verification code is wrong or has expired."
+
+msgid "Nhập mã xác thực hai bước để tiếp tục thao tác này."
+msgstr "Enter your two-step verification code to continue."
+
+msgid "Sai mã quá nhiều lần. Vui lòng đăng nhập lại."
+msgstr "Too many wrong codes. Please sign in again."
+
+msgid "Tài khoản đã bật xác thực hai bước."
+msgstr "Two-step verification is already enabled for this account."
+
+msgid "Chỉ tài khoản quản trị có xác thực hai bước."
+msgstr "Only administrator accounts use two-step verification."
+
+msgid "Cần phiên đăng nhập hiện tại để xác thực lại."
+msgstr "Your current session is required to confirm your identity."
+
+msgid "Không đọc được khóa xác thực hai bước. Liên hệ superuser để đặt lại."
+msgstr "Could not read the two-step key. Ask a superuser to reset it."
+
+msgid "Cần quét mã QR để đăng ký ứng dụng xác thực trước."
+msgstr "Scan the QR code to register your authenticator app first."
+
+msgid "Tài khoản chưa bật xác thực hai bước."
+msgstr "Two-step verification is not enabled for this account."
+
+msgid "Chọn ít nhất một phiên hoặc một IP."
+msgstr "Select at least one session or an IP."
+
+msgid "Cổng không hợp lệ."
+msgstr "Invalid portal."
+
+msgid "Cần ghi lý do."
+msgstr "A reason is required."
+
 msgid "Thiết bị không xác định"
 msgstr "Unknown device"
 
@@ -729,6 +771,21 @@ msgstr "The data has changed. Please review the impact again before continuing."
 
 msgid "Địa điểm làm việc không tồn tại."
 msgstr "The work location does not exist."
+
+msgid "Tài khoản của bạn vừa đăng nhập từ %(device)s (%(where)s) lúc %(time)s."
+msgstr "Your account just signed in from %(device)s (%(where)s) at %(time)s."
+
+msgid "Nếu đó là bạn, không cần làm gì. Nếu không, hãy đổi mật khẩu ngay và đăng xuất các thiết bị khác."
+msgstr "If this was you, no action is needed. If not, change your password now and sign out your other devices."
+
+msgid "Kiểm tra bảo mật tài khoản"
+msgstr "Review account security"
+
+msgid "Đăng nhập %(site_name)s từ thiết bị mới"
+msgstr "New device sign-in to %(site_name)s"
+
+msgid "thiết bị không xác định"
+msgstr "an unknown device"
 
 msgid "Mã đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng thử lại."
 msgstr "The sign-in code is invalid or has expired. Please try again."

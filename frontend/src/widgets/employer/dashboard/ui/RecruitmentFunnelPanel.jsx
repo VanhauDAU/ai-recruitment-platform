@@ -4,15 +4,16 @@ import { employerAppPath } from '@/shared/config/portals'
 import { formatNumber } from '@/shared/lib/format'
 import { TextLink } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
+import { FUNNEL_STAGES } from '../lib/funnel-stages'
 import './recruitment-funnel.css'
 
-// Mỗi tầng: [mép, sáng, vành] của cùng một sắc để tạo khối 3D.
-const STAGES = [
-  { key: 'received', label: m.employer_workspace_dash_funnel_received, shades: ['#6b778a', '#c3cbd7', '#d5dbe4'] },
-  { key: 'shortlisted', label: m.employer_workspace_dash_funnel_shortlisted, shades: ['#c98a12', '#fbd166', '#fde08f'] },
-  { key: 'interviewed', label: m.employer_workspace_dash_funnel_interviewed, shades: ['#3c6bd6', '#93b4fb', '#b4cbfd'] },
-  { key: 'accepted', label: m.employer_workspace_dash_funnel_accepted, shades: ['#1a9e6c', '#64dcad', '#94e9c7'] },
-  { key: 'rejected', label: m.employer_workspace_dash_funnel_rejected, shades: ['#d4475a', '#f8a3ab', '#fbc0c5'] },
+// Mỗi tầng: [mép, sáng, vành] của cùng một sắc để tạo khối 3D, theo thứ tự FUNNEL_STAGES.
+const SHADES = [
+  ['#6b778a', '#c3cbd7', '#d5dbe4'],
+  ['#c98a12', '#fbd166', '#fde08f'],
+  ['#3c6bd6', '#93b4fb', '#b4cbfd'],
+  ['#1a9e6c', '#64dcad', '#94e9c7'],
+  ['#d4475a', '#f8a3ab', '#fbc0c5'],
 ]
 
 // Hình học SVG (đơn vị viewBox). Nhãn nằm bên trái phễu nên tâm phễu lệch phải.
@@ -25,10 +26,10 @@ const TAPER = 27 // độ thu hẹp trong một tầng
 const RIM_OVERHANG = 6 // vành tầng dưới lộ ra quá tầng trên
 const TILT = 0.09 // ry / rx của elip: góc nhìn xuống miệng phễu
 
-const LAYERS = STAGES.map((stage, index) => {
+const LAYERS = FUNNEL_STAGES.map((stage, index) => {
   const top = TOP_HALF_WIDTH - index * (TAPER - RIM_OVERHANG)
   const y = 18 + index * LAYER_STEP
-  return { ...stage, index, top, bottom: top - TAPER, y, bottomY: y + LAYER_HEIGHT }
+  return { ...stage, shades: SHADES[index], index, top, bottom: top - TAPER, y, bottomY: y + LAYER_HEIGHT }
 })
 const LAST = LAYERS[LAYERS.length - 1]
 const HEIGHT = Math.ceil(LAST.bottomY + LAST.bottom * TILT + 16)

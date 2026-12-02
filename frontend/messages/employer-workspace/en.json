@@ -106,9 +106,6 @@
       }
     }
   ],
-  "employer_workspace_dash_company_fallback": "Your company",
-  "employer_workspace_dash_company_profile": "Company profile",
-  "employer_workspace_dash_company_size": "{size} employees",
   "employer_workspace_dash_step_company": "Update company",
   "employer_workspace_dash_step_representative_docs": "Submit representative documents",
   "employer_workspace_dash_step_data_processing_doc": "Submit personal data document",
@@ -123,24 +120,9 @@
   "employer_workspace_dash_empty_applications_text": "New applications appear here in real time.",
   "employer_workspace_dash_new_job": "Post a new job",
   "employer_workspace_dash_recent_jobs_title": "Recent job postings",
-  "employer_workspace_dash_recent_jobs_description": "Status and performance of each posting",
+  "employer_workspace_dash_recent_jobs_description": "Application progress for each job",
   "employer_workspace_dash_view_all": "View all",
   "employer_workspace_dash_job_created": "Created {date}",
-  "employer_workspace_dash_applications_unit": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "application",
-        "countPlural=other": "applications"
-      }
-    }
-  ],
   "employer_workspace_dash_views_unit": [
     {
       "declarations": [
@@ -159,7 +141,7 @@
   "employer_workspace_dash_recent_applications_title": "Latest candidates",
   "employer_workspace_dash_recent_applications_description": "Applications by date applied",
   "employer_workspace_dash_funnel_title": "Hiring funnel",
-  "employer_workspace_dash_funnel_description": "Current applications that reached each hiring step",
+  "employer_workspace_dash_funnel_description": "Applications at each step",
   "employer_workspace_dash_funnel_received": "Received",
   "employer_workspace_dash_funnel_shortlisted": "Shortlisted",
   "employer_workspace_dash_funnel_interviewed": "Interviewed",
@@ -179,7 +161,6 @@
   "employer_workspace_dash_flash_at_risk": "Applications becoming overdue within 24 hours: {count}",
   "employer_workspace_dash_flash_reply": "Answer waiting applications",
   "employer_workspace_dash_flash_hourly": "Recalculated every hour. Only shortlist, interview, hire or reject decisions count as answers.",
-  "employer_workspace_dash_total_applications": "Total applications",
   "employer_workspace_dash_active_jobs": "Active jobs",
   "employer_workspace_dash_hidden_jobs": [
     {
@@ -196,61 +177,8 @@
       }
     }
   ],
-  "employer_workspace_dash_new_applications_to_review": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} new application to review",
-        "countPlural=other": "{count} new applications to review"
-      }
-    }
-  ],
   "employer_workspace_dash_new_applications_label": "New applications",
-  "employer_workspace_dash_shortlisted_interviewed": "{shortlisted} shortlisted · {interviewed} interviewing",
-  "employer_workspace_dash_job_views": "Job views",
-  "employer_workspace_dash_conversion_rate": "{rate}% view-to-application rate",
   "employer_workspace_dash_metrics": "Hiring metrics",
-  "employer_workspace_dash_new_applications_unit": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "new application",
-        "countPlural=other": "new applications"
-      }
-    }
-  ],
-  "employer_workspace_dash_activity_title": "Application trends",
-  "employer_workspace_dash_activity_description": "Last 7 days",
-  "employer_workspace_dash_this_week": "This week",
-  "employer_workspace_dash_daily_average": "Daily average",
-  "employer_workspace_dash_activity_chart": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "7-day application trend chart, {count} application in total",
-        "countPlural=other": "7-day application trend chart, {count} applications in total"
-      }
-    }
-  ],
-  "employer_workspace_dash_daily_peak": "Daily peak",
   "employer_workspace_dash_greeting": "Hello, {name}",
   "employer_workspace_dash_manage_applications": "Manage applications",
   "employer_workspace_dash_load_error": "Couldn't load the employer dashboard.",
@@ -310,6 +238,8 @@
   "employer_workspace_app_assessment_hint": "Only visible to your employer account.",
   "employer_workspace_app_fit": "Fit",
   "employer_workspace_app_fit_rating": "Candidate fit rating",
+  "employer_workspace_app_fit_reference": "Reference",
+  "employer_workspace_app_fit_reference_hint": "AI score from the CV, for reference only. Review the application yourself before deciding.",
   "employer_workspace_app_internal_note": "Internal note",
   "employer_workspace_app_internal_note_placeholder": "Note strengths, things to verify or next steps...",
   "employer_workspace_app_save_assessment": "Save assessment",
@@ -754,7 +684,7 @@
   "employer_workspace_app_kanban_drop": "Drop to move to {status}",
   "employer_workspace_app_kanban_empty": "No applications",
   "employer_workspace_app_kanban_more": "Show {count} more",
-  "employer_workspace_app_kanban_pick_job": "Pick a job to see its pipeline",
+  "employer_workspace_app_kanban_only_job": "Show only applications for {job}",
   "employer_workspace_app_move_to": "Move to",
   "employer_workspace_app_new_badge": "New",
   "employer_workspace_app_next": "Next application",
@@ -790,5 +720,19 @@
   "employer_workspace_app_export_failed": "Couldn't export the CV list.",
   "employer_workspace_decision_current": "Current",
   "employer_workspace_app_candidate_actions": "Candidate",
-  "employer_workspace_notifications_unread": "Notifications, {count} unread"
+  "employer_workspace_notifications_unread": "Notifications, {count} unread",
+  "employer_workspace_dash_job_deadline": "Closes {date}",
+  "employer_workspace_dash_job_pipeline": "Application progress",
+  "employer_workspace_dash_expiring_jobs": "Closing within 7 days: {count}",
+  "employer_workspace_dash_applications_of_total": "Out of {count} in total",
+  "employer_workspace_dash_week_applications": "Applications, last 7 days",
+  "employer_workspace_dash_week_change_up": "Up {count} on the previous 7 days",
+  "employer_workspace_dash_week_change_down": "Down {count} on the previous 7 days",
+  "employer_workspace_dash_week_change_none": "Same as the previous 7 days",
+  "employer_workspace_dash_upcoming_interviews": "Upcoming interviews",
+  "employer_workspace_dash_interviews_today": "Today: {count}",
+  "employer_workspace_dash_interviews_title": "Upcoming interviews",
+  "employer_workspace_dash_interviews_description": "Active interviews in the next 14 days",
+  "employer_workspace_dash_interviews_empty": "No interviews in the next 14 days.",
+  "employer_workspace_dash_interviews_open_calendar": "Open calendar"
 }

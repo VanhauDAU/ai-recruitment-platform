@@ -262,6 +262,63 @@ def scrub_contacts(text):
     return _PHONE.sub('', _EMAIL.sub('', text))
 
 
+def contact_matches(text):
+    """Email addresses and phone numbers in `text`, in reading order: `[(kind, value)]`."""
+    found = [(match.start(), 'email', match.group()) for match in _EMAIL.finditer(text)]
+    # Digits inside an email address are not a phone number.
+    blanked = _EMAIL.sub(lambda match: ' ' * len(match.group()), text)
+    found += [(match.start(), 'phone', match.group().strip()) for match in _PHONE.finditer(blanked)]
+    return [(kind, value) for _, kind, value in sorted(found)]
+
+
+MAX_CV_LINKS = 20
+
+
+def _pdf_links(source):
+    from pypdf import PdfReader
+
+    for page in PdfReader(source).pages:
+        for annotation in page.get('/Annots') or []:
+            action = annotation.get_object().get('/A')
+            uri = action.get_object().get('/URI') if action is not None else None
+            if uri:
+                yield uri.decode('latin-1') if isinstance(uri, bytes) else str(uri)
+
+
+def _docx_links(source):
+    from docx import Document
+
+    for relation in Document(source).part.rels.values():
+        if relation.is_external and relation.reltype.endswith('/hyperlink'):
+            yield relation.target_ref
+
+
+def extract_cv_links(source, file_type):
+    """Link targets stored in the file, including ones it never prints.
+
+    CV templates often show a GitHub or LinkedIn icon whose address lives only in
+    the link annotation, so the text layer has no trace of it. Links are optional:
+    an unreadable structure gives an empty list rather than rejecting the file.
+    """
+    readers = {'pdf': _pdf_links, 'docx': _docx_links}
+    if file_type not in readers:
+        return []
+    links = []
+    try:
+        source.seek(0)
+        for link in readers[file_type](source):
+            link = link.strip()
+            if link and link not in links:
+                links.append(link)
+            if len(links) == MAX_CV_LINKS:
+                break
+    except Exception:  # noqa: BLE001 - PDF/DOCX parsers raise arbitrary types on bad input
+        return links
+    finally:
+        source.seek(0)
+    return links
+
+
 def read_cv_document(source, file_type):
     """Extract text and reject files that do not meet the standards or are not a CV."""
     text = extract_cv_text(source, file_type)

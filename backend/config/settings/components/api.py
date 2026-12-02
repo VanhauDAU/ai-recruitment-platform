@@ -72,7 +72,9 @@ REST_FRAMEWORK = {
         'cv_asset_upload': '60/hour',
         'avatar_upload': '20/hour',
         'privacy_data_request': '10/day',
+        'audit_log_export': '10/hour',
         'login': '5/min',
+        'mfa_verify': '10/min',
         'register': '5/min',
         'register_email_check': '12/min',
         'verify_email': '5/min',
@@ -96,6 +98,8 @@ REST_FRAMEWORK = {
         'realtime_ticket': '30/min',
         # ProCV Connect: gửi tin, mở hội thoại (ADR-0032).
         'chat_message_send': '30/min',
+        # Bấm đổi qua lại vài cảm xúc liền nhau là bình thường: rộng hơn gửi tin.
+        'chat_reaction': '60/min',
         'chat_conversation_start': '30/hour',
         'chat_interview': '30/hour',
         # Việc làm gần bạn: mỗi lần đổi bán kính/bộ lọc gọi danh sách + bản đồ.
@@ -225,6 +229,16 @@ SPECTACULAR_SETTINGS = {
         'UserCvSourceEnum': 'apps.cvs.models.UserCv.Source',
         'DataSubjectRequestKindEnum': 'apps.privacy.models.DataSubjectRequest.Kind',
         'DataSubjectRequestStatusEnum': 'apps.privacy.models.DataSubjectRequest.Status',
+        'SecurityIPRuleActionEnum': 'apps.security.domain.IPRuleAction',
+        # Bộ candidate/employer/admin dùng chung cho vai trò và cổng (sự kiện, phiên bảo mật).
+        'RolesEnum': [('candidate', 'candidate'), ('employer', 'employer'), ('admin', 'admin')],
+        'SecurityAlertActionEnum': [
+            ('acknowledge', 'acknowledge'),
+            ('resolve', 'resolve'),
+            ('false_positive', 'false_positive'),
+            ('reopen', 'reopen'),
+            ('escalate', 'escalate'),
+        ],
         'CvCategoryTypeEnum': 'apps.cv_templates.models.CvCategory.CategoryType',
         'ExperienceBandEnum': 'apps.cv_templates.models.ExperienceBand',
         'ApplicationStatusDecisionStatusEnum': 'apps.applications.models.Application.DECISION_STATUSES',

@@ -2,71 +2,86 @@
 
 from datetime import timedelta
 
-from django.db.models import Count, Q, Sum, Value
-from django.db.models.functions import Coalesce, TruncDate
+from django.db.models import Count, Q
+from django.utils import timezone
 
 from apps.applications.models import Application
 from apps.applications.selectors import recruiter_flash_badge_state
 from apps.employers.models import RecruiterProfile
 from apps.employers.selectors import build_employer_onboarding_steps, build_employer_readiness
 from apps.jobs.models import Job, JobState, job_effective_state_expression, job_state_counts
-from common.vietnam_time import VIETNAM_TZ, vietnam_day_start, vietnam_today
+from apps.messaging.selectors import interview_summary, recruiter_interviews_queryset
+from common.vietnam_time import vietnam_day_start, vietnam_today
+
+# Tin đang tuyển sắp hết hạn nộp hồ sơ hoặc hết thời gian hiển thị trong chừng này ngày.
+EXPIRING_WITHIN_DAYS = 7
+RECENT_LIMIT = 5
 
 
-def _summary(jobs, applications):
-    states = job_state_counts(jobs)
-    views = jobs.aggregate(total=Coalesce(Sum('view_count'), Value(0)))['total']
+def _reached(prefix=''):
+    """Số hồ sơ đã tới từng bước: hồ sơ phỏng vấn rồi bị loại vẫn tính ở các bước đã qua.
+
+    ``prefix`` là đường quan hệ khi đếm qua tin (``applications__``); khi đó chỉ đếm hồ sơ
+    hiện hành, giống tập ``applications`` của bảng tin.
+    """
+    current = {f'{prefix}is_current': True} if prefix else {}
+
+    def count(**lookups):
+        conditions = {**current, **{f'{prefix}{key}': value for key, value in lookups.items()}}
+        return Count(f'{prefix}id', filter=Q(**conditions)) if conditions else Count('id')
+
+    return {
+        'received': count(),
+        'shortlisted': count(shortlisted_at__isnull=False),
+        'interviewed': count(interviewed_at__isnull=False),
+        'accepted': count(accepted_at__isnull=False),
+        'rejected': count(status=Application.Status.REJECTED),
+    }
+
+
+def _summary(user, jobs, applications):
+    now = timezone.now()
+    today = vietnam_today(now)
+    states = job_state_counts(jobs, at=now)
+    expiring = (
+        jobs.annotate(state=job_effective_state_expression(at=now))
+        .filter(state=JobState.ACTIVE)
+        .filter(
+            Q(deadline__lte=today + timedelta(days=EXPIRING_WITHIN_DAYS))
+            | Q(visibility_ends_at__lte=now + timedelta(days=EXPIRING_WITHIN_DAYS))
+        )
+        .count()
+    )
+    # Hai cửa sổ 7 ngày liền nhau theo lịch Việt Nam, tính cả hôm nay.
+    this_week = vietnam_day_start(today - timedelta(days=6))
+    last_week = vietnam_day_start(today - timedelta(days=13))
     application_counts = applications.aggregate(
         total=Count('id'),
         new=Count('id', filter=Q(status=Application.Status.SUBMITTED)),
-        shortlisted=Count('id', filter=Q(status=Application.Status.SHORTLISTED)),
-        interviewed=Count('id', filter=Q(status=Application.Status.INTERVIEWED)),
+        this_week=Count('id', filter=Q(applied_at__gte=this_week)),
+        last_week=Count('id', filter=Q(applied_at__gte=last_week, applied_at__lt=this_week)),
     )
+    interviews = interview_summary(recruiter_interviews_queryset(user), now=now)
     return {
         'jobs_total': sum(states.values()),
         'jobs_active': states[JobState.ACTIVE],
         'jobs_hidden': states[JobState.HIDDEN],
         'jobs_draft': states[JobState.DRAFT],
-        'job_views': views,
+        'jobs_expiring_soon': expiring,
         'applications_total': application_counts['total'],
         'applications_new': application_counts['new'],
-        'applications_shortlisted': application_counts['shortlisted'],
-        'applications_interviewed': application_counts['interviewed'],
+        'applications_this_week': application_counts['this_week'],
+        'applications_last_week': application_counts['last_week'],
+        'interviews_today': interviews['today'],
+        'interviews_upcoming': interviews['upcoming'],
     }
-
-
-def _funnel(applications):
-    # Reached counts: an application that was interviewed and later rejected
-    # still counts at every step it went through.
-    return applications.aggregate(
-        received=Count('id'),
-        shortlisted=Count('id', filter=Q(shortlisted_at__isnull=False)),
-        interviewed=Count('id', filter=Q(interviewed_at__isnull=False)),
-        accepted=Count('id', filter=Q(accepted_at__isnull=False)),
-        rejected=Count('id', filter=Q(status=Application.Status.REJECTED)),
-    )
-
-
-def _application_activity(applications):
-    start = vietnam_today() - timedelta(days=6)
-    daily = {
-        item['day']: item['count']
-        for item in applications.filter(applied_at__gte=vietnam_day_start(start))
-        .annotate(day=TruncDate('applied_at', tzinfo=VIETNAM_TZ))
-        .values('day')
-        .annotate(count=Count('id'))
-        .order_by('day')
-    }
-    return [
-        {
-            'date': (start + timedelta(days=offset)),
-            'count': daily.get(start + timedelta(days=offset), 0),
-        }
-        for offset in range(7)
-    ]
 
 
 def _recent_jobs(jobs):
+    rows = jobs.annotate(
+        effective_state=job_effective_state_expression(),
+        **{f'pipeline_{key}': value for key, value in _reached('applications__').items()},
+    ).order_by('-created_at')[:RECENT_LIMIT]
     return [
         {
             'public_id': job.public_id,
@@ -74,14 +89,11 @@ def _recent_jobs(jobs):
             'status': job.effective_state,
             'status_label': JobState(job.effective_state).label,
             'deadline': job.deadline,
-            'application_count': job.application_count,
             'view_count': job.view_count,
-            'published_at': job.published_at,
             'created_at': job.created_at,
+            'pipeline': {key: getattr(job, f'pipeline_{key}') for key in _reached()},
         }
-        for job in jobs.annotate(effective_state=job_effective_state_expression()).order_by(
-            '-created_at'
-        )[:5]
+        for job in rows
     ]
 
 
@@ -99,7 +111,7 @@ def _recent_applications(applications):
         }
         for application in applications.filter(recruiter_deleted_at__isnull=True)
         .select_related('candidate', 'job')
-        .order_by('-applied_at')[:5]
+        .order_by('-applied_at')[:RECENT_LIMIT]
     ]
 
 
@@ -108,7 +120,6 @@ def build_employer_dashboard(user):
         'user',
         'company',
         'verification_case',
-        'work_location',
     ).get(user=user)
     jobs = Job.objects.filter(posted_by=user)
     applications = Application.objects.filter(job__posted_by=user, is_current=True)
@@ -120,20 +131,13 @@ def build_employer_dashboard(user):
     return {
         'account': {
             'public_id': user.public_id,
-            'company_public_id': company.public_id if company else None,
-            'company_name': company.company_name if company else '',
             'recruiter_verification_status': (
                 verification_case.status if verification_case else 'none'
             ),
-            'company_size': company.company_size if company else '',
-            'work_location_name': recruiter.work_location.name
-            if recruiter.work_location_id
-            else '',
             'verification': verification,
         },
-        'summary': _summary(jobs, applications),
-        'funnel': _funnel(applications),
-        'application_activity': _application_activity(applications),
+        'summary': _summary(user, jobs, applications),
+        'funnel': applications.aggregate(**_reached()),
         # Huy hiệu Sấm Chớp (ADR-0027): tiến độ của chính người đăng tin tại công ty này.
         'flash_badge': recruiter_flash_badge_state(company_id=company.pk, user_id=user.pk)
         if company

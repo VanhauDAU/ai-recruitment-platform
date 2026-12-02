@@ -335,6 +335,22 @@ Quay lui: trả ba biến về cột "Mặc định của mã" (và `mem_limit` 
 `multilingual-e5-base/zs-v1` trên máy chủ (1,1 GB đĩa) khi không còn cần đường quay lui này;
 xóa nó **không** giảm RAM, vì `ml-worker` mỗi lúc chỉ nạp một bi-encoder.
 
+### Đổi phiên bản trích xuất (`EXTRACTOR_VERSION`)
+
+Phiên bản trích xuất nằm trong khóa của `MatchDocument`, nên sau khi deploy một phiên bản mới
+(gần nhất: `extract-v6`, 02/12) mọi hồ sơ trích xuất cũ không còn được dùng: trang "Hồ sơ NTD
+nhìn thấy", tab hồ sơ trích xuất của NTD và Tìm CV hiện "đang xử lý"/trống cho tới khi trích
+lại. Ngay sau deploy:
+
+```bash
+scripts/deploy/compose.sh exec ml-worker python manage.py matching_backfill --inline
+scripts/deploy/compose.sh exec ml-worker python manage.py matching_backfill --only applications --inline
+```
+
+Lệnh đầu trích lại tin và phiên bản mới nhất của mọi CV; lệnh sau chấm lại hồ sơ ứng tuyển và
+dựng lại hồ sơ trích xuất của bản CV đã nộp (CV tải lên đọc lại tệp từ R2). Local dùng
+`docker compose exec ml-worker …` với cùng tham số.
+
 ## AI tạo tin tuyển dụng
 
 Kiến trúc xem [`ai-tao-tin-tuyen-dung.md`](../07-algorithms/ai-tao-tin-tuyen-dung.md)

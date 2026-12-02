@@ -62,7 +62,8 @@ Ký hiệu: ✅ chạy trên `dev` · 🟨 một phần (ghi rõ phần còn thi
 | Cấu hình hệ thống | ✅ | [ADR-0026](adr/adr-0026-settings-contract.md), [danh mục key](05-huong-dan/cau-hinh-site-settings.md) |
 | Nội dung: FAQ, hướng dẫn, blog, banner, thông báo đa cổng | ✅ | [ADR-0024](adr/adr-0024-content-publish-without-review.md), [thông báo đa cổng](01-phan-tich/dac-ta-thong-bao-da-cong.md) |
 | Mẫu CV và CV người dùng | ✅ | |
-| Bảo vệ đăng nhập admin | 🟨 | Cloudflare Access trước `quantri.procv.site` (và `procv.site/quan-tri*`, `/admin*` cũ); MFA trong ứng dụng để sau go-live. 2FA cũ ➖ theo [ADR-0016](adr/adr-0016-remove-two-factor-auth.md) |
+| Bảo vệ đăng nhập admin | ✅ | TOTP bắt buộc trong ứng dụng + Cloudflare Access bắt buộc ở production ([ADR-0037](adr/adr-0037-security-center.md)); 2FA cho ứng viên/NTD vẫn ➖ theo [ADR-0016](adr/adr-0016-remove-two-factor-auth.md) |
+| Trung tâm bảo mật (sự kiện, nhật ký kiểm toán, cảnh báo, phiên, kiểm soát truy cập) | ✅ | 6 GĐ theo [ADR-0037](adr/adr-0037-security-center.md); còn mở: chuyển CSP sang enforce sau khi soát báo cáo Sentry, bật ClamAV khi VPS đủ RAM |
 | Phòng ban, chức danh, nhân viên quản trị | ➖ | Còn hai cấp superuser/admin theo [ADR-0018](adr/adr-0018-remove-admin-rbac.md) |
 | Song ngữ vi/en | 🟨 | Còn 2.650 dòng chữ viết cứng ở `features/admin`, `widgets/admin`, `pages/admin` |
 
@@ -76,7 +77,7 @@ luyện ở [`ml/`](../ml/README.md).
 | Giai đoạn | Trạng thái | Ghi chú |
 | --- | --- | --- |
 | Nền tảng `apps/matching`, pgvector, 100 tin thật, 100 CV tổng hợp | ✅ | |
-| Trích xuất hồ sơ `extract-v4` (PDF hai cột, chức danh CV tải lên, nội dung từng mục) | ✅ | |
+| Trích xuất hồ sơ `extract-v6` (PDF hai cột, chức danh CV tải lên, nội dung từng mục, gạch đầu dòng không mở mục, liên hệ, từng việc theo mốc thời gian) | ✅ | Sau deploy chạy `matching_backfill` (xem vận hành) |
 | Đo lường trên tập vàng 30 tin / 300 cặp (`matching_evaluate`) | ✅ | Số đo ở [`ml/reports/eval_validation.md`](../ml/reports/eval_validation.md) |
 | Gợi ý việc làm theo ngữ nghĩa | ✅ | |
 | `hybrid-v2` phần không cần huấn luyện | ✅ | Bỏ địa điểm, trần theo mức liên quan |

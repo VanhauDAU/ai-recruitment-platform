@@ -27,6 +27,9 @@ SIMPLE_JWT = {**SIMPLE_JWT, 'SIGNING_KEY': SECRET_KEY}
 # that cost is paid once per test. Tests only need a hasher that round-trips
 # through set_password/check_password; this setting is test-only.
 PASSWORD_HASHERS = ['django.contrib.auth.hashers.MD5PasswordHasher']
+# Test không gọi mạng: validator Have I Been Pwned tự bỏ qua (test riêng bật lại
+# bằng override_settings và giả lập HTTP).
+PASSWORD_BREACH_CHECK_ENABLED = False
 
 # Test files must never land in a developer's real media roots. Each run gets
 # its own temporary tree; the roots stay distinct and non-nested like production.
@@ -118,3 +121,10 @@ SECURE_HSTS_PRELOAD = False
 MATCHING_ENCODER_BACKEND = 'hashing'
 MATCHING_RERANKER_BACKEND = 'none'
 MATCHING_PRECOMPUTE_ENABLED = False
+
+# Middleware quy tắc IP đọc DB ở request đầu tiên; test của apps.security tự bật lại.
+SECURITY_IP_RULES_ENABLED = False
+# Test đăng nhập admin cũ nhận token ngay; test TOTP tự bật lại.
+ADMIN_MFA_REQUIRED = False
+# Email thiết bị mới làm lệch đếm mail của test cũ; test riêng tự bật lại.
+SECURITY_NEW_DEVICE_EMAIL_ENABLED = False

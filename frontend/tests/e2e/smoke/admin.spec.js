@@ -170,7 +170,7 @@ test('admin account management: filters, table actions and quick detail are resp
   // Accordion: the current page's group opens and closes the queues.
   await expect(adminNavigation.getByRole('button', { name: 'Cần xử lý' }))
     .toHaveAttribute('aria-expanded', 'false')
-  await expect(adminNavigation.getByRole('button', { name: 'Người dùng' }))
+  await expect(adminNavigation.getByRole('button', { name: 'Ứng viên' }))
     .toHaveAttribute('aria-expanded', 'true')
   await expect(adminNavigation.getByText('Tài khoản cá nhân')).toHaveCount(0)
   if (usesNavigationDrawer) {
@@ -366,9 +366,7 @@ test('regular admin: candidate accounts only, no admin accounts, invitations or 
   })
 
   await page.goto('/quan-tri/tai-khoan?tab=invitations')
-  await expect(page.getByRole('tab', { name: /Ứng viên/ })).toHaveAttribute('aria-selected', 'true', {
-    timeout: 15_000,
-  })
+  await expect.poll(() => accountRequests, { timeout: 15_000 }).toContain('candidate')
   await expect(page.getByRole('tab', { name: /Quản trị viên/ })).toHaveCount(0)
   await expect(page.getByRole('tab', { name: /Lời mời quản trị/ })).toHaveCount(0)
   await expect(page.getByRole('tab', { name: /Tất cả người dùng/ })).toHaveCount(0)

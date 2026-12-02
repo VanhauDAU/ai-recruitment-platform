@@ -43,7 +43,10 @@ email nhắc cho tới khi đủ điều kiện lại.
 - Khi NTD chưa trả lời lần nào, ứng viên gửi tối đa `connect_candidate_unanswered_limit`
   tin (mặc định 3). NTD trả lời một lần thì bỏ giới hạn này.
 - Throttle: `chat_message_send` 30 tin/phút/người; `chat_conversation_start` 30/giờ;
-  cộng trần ghi theo tài khoản (ADR-0031).
+  `chat_reaction` 60/phút; cộng trần ghi theo tài khoản (ADR-0031).
+- Thả cảm xúc: mỗi phía một cảm xúc trên một tin (bộ cố định 👍 ❤️ 😆 😮 😢 🙏), bấm lại để gỡ.
+  Không tạo tin, không tính chưa đọc, không gửi email; hội thoại khóa thì không thả được,
+  giới hạn tin của ứng viên khi NTD chưa trả lời không áp.
 - Ứng viên rút hồ sơ → hội thoại chỉ đọc tới khi nộp lại. Tin ngừng tuyển/ẩn vẫn nhắn
   được, thẻ tin ghi "Đã ngừng tuyển".
 - Đổi trạng thái hồ sơ **không** sinh tin hệ thống (cửa sổ hoàn tác 15 giây, chuông đã báo).

@@ -18,6 +18,7 @@ import { useNavigate } from 'react-router'
 import { adminTierLabel } from '@/entities/account/admin-account'
 import { adminPath } from '@/shared/config/portals'
 import { AdminQueueBell } from '@/widgets/admin/queue-bell'
+import { m } from '@/shared/config/i18n'
 
 const { Header } = Layout
 
@@ -50,14 +51,14 @@ export default function AdminTopbar({
 }) {
   const navigate = useNavigate()
   const createItems = [
-    { key: '/blog/tao-moi', icon: <FileAddOutlined />, label: 'Bài viết cẩm nang' },
-    { key: '/tro-giup/tao-moi', icon: <ReadOutlined />, label: 'Nội dung FAQ & hướng dẫn' },
-    { key: '/thong-bao', icon: <NotificationOutlined />, label: 'Thông báo đa cổng' },
+    { key: '/blog/tao-moi', icon: <FileAddOutlined />, label: m.admin_topbar_new_blog() },
+    { key: '/tro-giup/tao-moi', icon: <ReadOutlined />, label: m.admin_topbar_new_faq() },
+    { key: '/thong-bao', icon: <NotificationOutlined />, label: m.admin_topbar_announcement() },
     ...(isSuperuser
-      ? [{ key: '/tai-khoan?tab=invitations', icon: <UserAddOutlined />, label: 'Mời quản trị viên' }]
+      ? [{ key: '/bao-mat/kiem-soat-truy-cap?tab=invitations', icon: <UserAddOutlined />, label: m.admin_topbar_invite_admin() }]
       : []),
     { type: 'divider' },
-    { key: 'job-on-behalf', icon: <ThunderboltOutlined />, label: soon('Đăng tin hộ NTD'), disabled: true },
+    { key: 'job-on-behalf', icon: <ThunderboltOutlined />, label: soon(m.admin_topbar_post_for_employer()), disabled: true },
   ]
   const accountItems = [
     {
@@ -71,9 +72,9 @@ export default function AdminTopbar({
       ),
     },
     { type: 'divider' },
-    { key: '/tai-khoan-cua-toi', icon: <UserOutlined />, label: 'Hồ sơ của tôi' },
-    { key: '/tai-khoan-cua-toi?tab=security', icon: <SafetyCertificateOutlined />, label: 'Bảo mật và phiên đăng nhập' },
-    { key: '/tai-khoan-cua-toi?tab=activity', icon: <HistoryOutlined />, label: 'Nhật ký hoạt động' },
+    { key: '/tai-khoan-cua-toi', icon: <UserOutlined />, label: m.admin_topbar_my_profile() },
+    { key: '/tai-khoan-cua-toi?tab=security', icon: <SafetyCertificateOutlined />, label: m.admin_topbar_security_sessions() },
+    { key: '/tai-khoan-cua-toi?tab=activity', icon: <HistoryOutlined />, label: m.admin_topbar_activity() },
   ]
   const go = ({ key }) => navigate(adminPath(key))
 
@@ -89,7 +90,7 @@ export default function AdminTopbar({
         <Button
           className="admin-icon-button admin-topbar__desktop-toggle"
           icon={sidebarCollapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-          aria-label={sidebarCollapsed ? 'Mở rộng thanh điều hướng' : 'Thu gọn thanh điều hướng'}
+          aria-label={sidebarCollapsed ? m.admin_topbar_expand_nav() : m.admin_topbar_collapse_nav()}
           onClick={onToggleSidebar}
         />
         <div className="admin-topbar__location">
@@ -102,7 +103,7 @@ export default function AdminTopbar({
           )}
           {/* The page heading lives here, so every admin page shares one h1. */}
           <div className="admin-topbar__title">
-            Đang ở: <h1 className="admin-topbar__heading">{title || 'Quản trị hệ thống'}</h1>
+            {m.admin_topbar_current()} <h1 className="admin-topbar__heading">{title || m.admin_topbar_default_title()}</h1>
           </div>
         </div>
       </div>
@@ -121,7 +122,7 @@ export default function AdminTopbar({
           <button type="button" className="admin-user" aria-label="Menu tài khoản">
             <Avatar className="admin-user__avatar" size={36} src={user?.avatar_url || undefined} icon={<UserOutlined />} />
             <span className="admin-user__meta">
-              <strong>{user?.full_name || 'Quản trị viên'}</strong>
+              <strong>{user?.full_name || m.admin_default_name()}</strong>
               <span>{adminTierLabel(user?.admin_access)}</span>
             </span>
           </button>

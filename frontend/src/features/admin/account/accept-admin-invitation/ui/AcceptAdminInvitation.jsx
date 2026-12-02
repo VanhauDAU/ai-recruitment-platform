@@ -19,7 +19,8 @@ import { LoadingState } from '@/shared/ui/core'
 
 export default function AcceptAdminInvitation() {
   const [searchParams] = useSearchParams()
-  const token = searchParams.get('token') || ''
+  // Token ký của Django chỉ gồm chữ, số và `-_:`; bỏ phần dính theo khi copy (vd. `\n\nLiên…` từ log).
+  const token = (searchParams.get('token') || '').match(/^[\w:-]*/)[0]
   const [form] = Form.useForm()
   const [submitting, setSubmitting] = useState(false)
   const [result, setResult] = useState(null)

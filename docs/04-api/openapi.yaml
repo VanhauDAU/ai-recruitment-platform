@@ -601,6 +601,41 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedAdminJobList'
           description: ''
+  /api/admin/accounts/{public_id}/mfa-reset/:
+    post:
+      operationId: admin_accounts_mfa_reset_create
+      description: 'Superuser đặt lại TOTP cho một admin (mất điện thoại): xóa thiết
+        bị + thu hồi phiên.'
+      summary: Đặt lại xác thực hai bước của một quản trị viên
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin-accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMfaResetRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminMfaResetRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminMfaResetRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMfaStatus'
+          description: ''
   /api/admin/accounts/{public_id}/profile/:
     get:
       operationId: admin_accounts_profile_retrieve
@@ -982,16 +1017,42 @@ paths:
     get:
       operationId: admin_audit_logs_list
       description: |-
-        Nhật ký hoạt động cho trang Cài đặt tài khoản.
+        Nhật ký thao tác quản trị.
 
         Mặc định chỉ trả log của chính người gọi nên mọi quản trị viên đều xem được.
-        ``?scope=all`` mở rộng ra toàn hệ thống và chỉ dành cho superuser.
+        ``?scope=all`` mở rộng ra toàn hệ thống và chỉ dành cho superuser. Xuất CSV
+        chỉ dành cho superuser và chính lượt xuất cũng được ghi nhật ký.
       summary: Nhật ký hoạt động quản trị
       parameters:
       - in: query
         name: action
         schema:
           type: string
+          maxLength: 400
+      - in: query
+        name: actor
+        schema:
+          type: string
+          maxLength: 64
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: ip
+        schema:
+          type: string
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          maxLength: 40
       - name: page
         required: false
         in: query
@@ -1005,16 +1066,28 @@ paths:
         schema:
           type: integer
       - in: query
-        name: scope
+        name: q
         schema:
           type: string
+          maxLength: 200
+      - in: query
+        name: scope
+        schema:
           enum:
           - all
-        description: 'all: toàn hệ thống'
+          - ''
+          type: string
+        description: '* `all` - all'
+      - in: query
+        name: target_public_id
+        schema:
+          type: string
+          maxLength: 64
       - in: query
         name: target_type
         schema:
           type: string
+          maxLength: 32
       tags:
       - admin
       security:
@@ -1025,6 +1098,81 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedAdminAuditLogList'
+          description: ''
+  /api/admin/audit-logs/export/:
+    get:
+      operationId: admin_audit_logs_export_retrieve
+      description: |-
+        Nhật ký thao tác quản trị.
+
+        Mặc định chỉ trả log của chính người gọi nên mọi quản trị viên đều xem được.
+        ``?scope=all`` mở rộng ra toàn hệ thống và chỉ dành cho superuser. Xuất CSV
+        chỉ dành cho superuser và chính lượt xuất cũng được ghi nhật ký.
+      summary: Xuất nhật ký hoạt động quản trị ra CSV (superuser)
+      parameters:
+      - in: query
+        name: action
+        schema:
+          type: string
+          maxLength: 400
+      - in: query
+        name: actor
+        schema:
+          type: string
+          maxLength: 64
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: ip
+        schema:
+          type: string
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          maxLength: 40
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 200
+      - in: query
+        name: scope
+        schema:
+          enum:
+          - all
+          - ''
+          type: string
+        description: '* `all` - all'
+      - in: query
+        name: target_public_id
+        schema:
+          type: string
+          maxLength: 64
+      - in: query
+        name: target_type
+        schema:
+          type: string
+          maxLength: 32
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/admin/blog/categories/:
     get:
@@ -6945,6 +7093,512 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminDataRequestSummary'
           description: ''
+  /api/admin/security/alerts/:
+    get:
+      operationId: admin_security_alerts_list
+      summary: Cảnh báo bảo mật
+      parameters:
+      - in: query
+        name: ip
+        schema:
+          type: string
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          maxLength: 40
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: rule
+        schema:
+          type: string
+          maxLength: 40
+      - in: query
+        name: severity
+        schema:
+          type: string
+          maxLength: 60
+      - in: query
+        name: status
+        schema:
+          type: string
+          maxLength: 40
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSecurityAlertList'
+          description: ''
+  /api/admin/security/alerts/{id}/:
+    get:
+      operationId: admin_security_alerts_retrieve
+      summary: Chi tiết cảnh báo bảo mật
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this security alert.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityAlert'
+          description: ''
+  /api/admin/security/alerts/{id}/actions/:
+    post:
+      operationId: admin_security_alerts_actions_create
+      summary: 'Xử lý cảnh báo: tiếp nhận, đã xử lý, báo nhầm, mở lại, nâng thành
+        sự cố'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this security alert.
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SecurityAlertActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SecurityAlertActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SecurityAlertActionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityAlert'
+          description: ''
+  /api/admin/security/alerts/summary/:
+    get:
+      operationId: admin_security_alerts_summary_retrieve
+      summary: Số cảnh báo theo trạng thái
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SecurityAlertSummary'
+          description: ''
+  /api/admin/security/events/:
+    get:
+      operationId: admin_security_events_list
+      description: Đăng nhập, đăng xuất, throttle, từ chối quyền… — chỉ superuser.
+      summary: Sự kiện bảo mật toàn hệ thống
+      parameters:
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: identifier
+        schema:
+          type: string
+          maxLength: 254
+      - in: query
+        name: ip
+        schema:
+          type: string
+      - in: query
+        name: kind
+        schema:
+          type: string
+          maxLength: 400
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          maxLength: 40
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: portal
+        schema:
+          enum:
+          - candidate
+          - employer
+          - admin
+          - ''
+          type: string
+        description: |-
+          * `candidate` - candidate
+          * `employer` - employer
+          * `admin` - admin
+      - in: query
+        name: severity
+        schema:
+          type: string
+          maxLength: 100
+      - in: query
+        name: user
+        schema:
+          type: string
+          maxLength: 64
+      tags:
+      - security
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSecurityEventList'
+          description: ''
+  /api/admin/security/ip-rules/:
+    get:
+      operationId: admin_security_ip_rules_list
+      summary: Quy tắc IP còn hiệu lực
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IPRule'
+          description: ''
+    post:
+      operationId: admin_security_ip_rules_create
+      summary: Chặn IP/dải IP hoặc thêm dải được vào quản trị
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IPRuleCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IPRuleCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IPRuleCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IPRule'
+          description: ''
+  /api/admin/security/ip-rules/{id}/:
+    delete:
+      operationId: admin_security_ip_rules_destroy
+      summary: Gỡ quy tắc IP
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this ip rule.
+        required: true
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/admin/security/overview/:
+    get:
+      operationId: admin_security_overview_retrieve
+      description: KPI, xu hướng 14 ngày, cảnh báo mới nhất và checklist cấu hình
+        bảo mật.
+      summary: Tổng quan bảo mật
+      tags:
+      - security
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/admin/security/permission-matrix/:
+    get:
+      operationId: admin_security_permission_matrix_list
+      description: 'Ai làm được gì trong API quản trị: admin thường hay chỉ superuser
+        (đọc từ code).'
+      summary: Ma trận quyền API quản trị
+      tags:
+      - security
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminPermissionMatrixRow'
+          description: ''
+  /api/admin/security/pii-access/:
+    get:
+      operationId: admin_security_pii_access_list
+      description: |-
+        Ai đã xem/xuất dữ liệu cá nhân của ai. Admin thường chỉ thấy lượt của mình;
+        ``?scope=all`` (superuser) gồm cả nhà tuyển dụng tải/xuất CV.
+      summary: Nhật ký truy cập dữ liệu cá nhân
+      parameters:
+      - in: query
+        name: actor
+        schema:
+          type: string
+          maxLength: 64
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: resource
+        schema:
+          type: string
+          maxLength: 40
+      - in: query
+        name: scope
+        schema:
+          enum:
+          - all
+          - ''
+          type: string
+        description: '* `all` - all'
+      - in: query
+        name: subject
+        schema:
+          type: string
+          maxLength: 64
+      tags:
+      - security
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSecurityEventList'
+          description: ''
+  /api/admin/security/sessions/:
+    get:
+      operationId: admin_security_sessions_list
+      summary: Phiên đang hoạt động toàn hệ thống
+      parameters:
+      - in: query
+        name: auth_method
+        schema:
+          type: string
+          maxLength: 20
+      - in: query
+        name: country
+        schema:
+          type: string
+          maxLength: 2
+      - in: query
+        name: idle_minutes
+        schema:
+          type: integer
+          maximum: 43200
+          minimum: 1
+      - in: query
+        name: ip
+        schema:
+          type: string
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          maxLength: 40
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: portal
+        schema:
+          enum:
+          - candidate
+          - employer
+          - admin
+          - ''
+          type: string
+        description: |-
+          * `candidate` - candidate
+          * `employer` - employer
+          * `admin` - admin
+      - in: query
+        name: q
+        schema:
+          type: string
+          maxLength: 254
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminSessionList'
+          description: ''
+  /api/admin/security/sessions/revoke/:
+    post:
+      operationId: admin_security_sessions_revoke_create
+      summary: Thu hồi các phiên được chọn hoặc mọi phiên từ một IP
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSessionRevokeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminSessionRevokeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminSessionRevokeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSessionRevokeResult'
+          description: ''
+  /api/admin/security/sessions/revoke-portal/:
+    post:
+      operationId: admin_security_sessions_revoke_portal_create
+      summary: Đăng xuất mọi tài khoản của một cổng (kill switch)
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminPortalRevokeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminPortalRevokeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminPortalRevokeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPortalRevokeResult'
+          description: ''
+  /api/admin/security/sessions/summary/:
+    get:
+      operationId: admin_security_sessions_summary_retrieve
+      summary: Số phiên đang hoạt động theo cổng
+      tags:
+      - admin
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSessionSummary'
+          description: ''
   /api/admin/site/announcements/:
     get:
       operationId: admin_site_announcements_list
@@ -8136,6 +8790,131 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminInvitationValidateResult'
           description: ''
+  /api/auth/admin/mfa/:
+    get:
+      operationId: auth_admin_mfa_retrieve
+      summary: Trạng thái xác thực hai bước của tôi
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMfaStatus'
+          description: ''
+  /api/auth/admin/mfa/backup-codes/:
+    post:
+      operationId: auth_admin_mfa_backup_codes_create
+      summary: Tạo lại mã dự phòng (cần mã TOTP hiện tại)
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMfaCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminMfaCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminMfaCodeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMfaBackupCodes'
+          description: ''
+  /api/auth/admin/mfa/reauth/:
+    post:
+      operationId: auth_admin_mfa_reauth_create
+      summary: Xác thực lại bằng mã TOTP trước thao tác nhạy cảm
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMfaCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminMfaCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminMfaCodeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMfaReauthResult'
+          description: ''
+  /api/auth/admin/mfa/setup/:
+    post:
+      operationId: auth_admin_mfa_setup_create
+      summary: Tạo khóa TOTP để admin quét QR (bước đăng nhập, chưa có thiết bị)
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMfaTokenRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminMfaTokenRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminMfaTokenRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMfaSetup'
+          description: ''
+  /api/auth/admin/mfa/verify/:
+    post:
+      operationId: auth_admin_mfa_verify_create
+      summary: Nhập mã TOTP (hoặc mã dự phòng) để hoàn tất đăng nhập quản trị
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMfaVerifyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminMfaVerifyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminMfaVerifyRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMfaVerifyResult'
+          description: ''
   /api/auth/avatar/:
     post:
       operationId: auth_avatar_create
@@ -9100,6 +9879,45 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/candidate/conversations/{public_id}/messages/{message_id}/reaction/:
+    post:
+      operationId: candidate_conversations_messages_reaction_create
+      summary: Thả hoặc gỡ cảm xúc của phía mình vào một tin (emoji rỗng là gỡ)
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/candidate/conversations/{public_id}/read/:
     post:
@@ -14176,6 +14994,45 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/employer/conversations/{public_id}/messages/{message_id}/reaction/:
+    post:
+      operationId: employer_conversations_messages_reaction_create
+      summary: Thả hoặc gỡ cảm xúc của phía mình vào một tin (emoji rỗng là gỡ)
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReactionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/employer/conversations/{public_id}/read/:
     post:
       operationId: employer_conversations_read_create
@@ -18842,6 +19699,10 @@ components:
           type: string
           readOnly: true
           default: ''
+        actor_public_id:
+          type: string
+          readOnly: true
+          default: ''
         actor_identifier:
           type: string
           maxLength: 255
@@ -18852,6 +19713,12 @@ components:
           type: string
           maxLength: 64
         payload: {}
+        ip:
+          type: string
+          nullable: true
+        user_agent:
+          type: string
+          maxLength: 400
         created_at:
           type: string
           format: date-time
@@ -18859,10 +19726,21 @@ components:
       required:
       - action
       - actor_email
+      - actor_public_id
       - created_at
       - public_id
       - source
       - target_type
+    AdminBadgeCount:
+      type: object
+      properties:
+        count:
+          type: integer
+        overdue:
+          type: integer
+      required:
+      - count
+      - overdue
     AdminBanner:
       type: object
       description: 'Bản quản trị: thêm đường dẫn ảnh gốc, lịch chạy và trạng thái
@@ -22209,6 +23087,130 @@ components:
       required:
       - code
       - name
+    AdminMfaBackupCodes:
+      type: object
+      properties:
+        backup_codes:
+          type: array
+          items:
+            type: string
+      required:
+      - backup_codes
+    AdminMfaCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 20
+      required:
+      - code
+    AdminMfaReauthResult:
+      type: object
+      properties:
+        reauthenticated_at:
+          type: string
+          format: date-time
+      required:
+      - reauthenticated_at
+    AdminMfaResetRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - reason
+    AdminMfaSetup:
+      type: object
+      properties:
+        secret:
+          type: string
+        otpauth_url:
+          type: string
+      required:
+      - otpauth_url
+      - secret
+    AdminMfaStatus:
+      type: object
+      properties:
+        required:
+          type: boolean
+        enabled:
+          type: boolean
+        confirmed_at:
+          type: string
+          format: date-time
+          nullable: true
+        backup_codes_remaining:
+          type: integer
+      required:
+      - backup_codes_remaining
+      - confirmed_at
+      - enabled
+      - required
+    AdminMfaTokenRequest:
+      type: object
+      properties:
+        mfa_token:
+          type: string
+          minLength: 1
+          maxLength: 1000
+      required:
+      - mfa_token
+    AdminMfaVerifyRequest:
+      type: object
+      properties:
+        mfa_token:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        code:
+          type: string
+          minLength: 1
+          maxLength: 20
+      required:
+      - code
+      - mfa_token
+    AdminMfaVerifyResult:
+      type: object
+      properties:
+        access:
+          type: string
+        backup_codes:
+          type: array
+          items:
+            type: string
+          nullable: true
+      required:
+      - access
+      - backup_codes
+    AdminPermissionMatrixRow:
+      type: object
+      properties:
+        path:
+          type: string
+        method:
+          type: string
+        action:
+          type: string
+        view:
+          type: string
+        description:
+          type: string
+        write:
+          type: boolean
+        superuser_only:
+          type: boolean
+      required:
+      - action
+      - description
+      - method
+      - path
+      - superuser_only
+      - view
+      - write
     AdminPinnedPost:
       type: object
       properties:
@@ -22261,6 +23263,34 @@ components:
           type: boolean
       required:
       - post_public_id
+    AdminPortalRevokeRequest:
+      type: object
+      properties:
+        portal:
+          $ref: '#/components/schemas/RolesEnum'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - portal
+      - reason
+    AdminPortalRevokeResult:
+      type: object
+      properties:
+        portal:
+          type: string
+        reason:
+          type: string
+        accounts:
+          type: integer
+        sessions:
+          type: integer
+      required:
+      - accounts
+      - portal
+      - reason
+      - sessions
     AdminPostActionRequest:
       type: object
       properties:
@@ -22571,10 +23601,96 @@ components:
             $ref: '#/components/schemas/AdminDashboardQueue'
         knowledge_review_overdue:
           type: integer
+        security_alerts:
+          $ref: '#/components/schemas/AdminBadgeCount'
       required:
       - generated_at
       - knowledge_review_overdue
       - queues
+    AdminSession:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        portal:
+          $ref: '#/components/schemas/UserRoleEnum'
+        user_public_id:
+          type: string
+          readOnly: true
+        user_email:
+          type: string
+          readOnly: true
+        device_label:
+          type: string
+          maxLength: 120
+        user_agent:
+          type: string
+          maxLength: 400
+        ip_address:
+          type: string
+          nullable: true
+        country:
+          type: string
+          maxLength: 2
+        auth_method:
+          type: string
+          maxLength: 20
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - expires_at
+      - id
+      - last_seen_at
+      - portal
+      - user_email
+      - user_public_id
+    AdminSessionRevokeRequest:
+      type: object
+      properties:
+        session_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 200
+        ip:
+          type: string
+          minLength: 1
+    AdminSessionRevokeResult:
+      type: object
+      properties:
+        revoked:
+          type: integer
+      required:
+      - revoked
+    AdminSessionSummary:
+      type: object
+      properties:
+        candidate:
+          $ref: '#/components/schemas/_PortalCount'
+        employer:
+          $ref: '#/components/schemas/_PortalCount'
+        admin:
+          $ref: '#/components/schemas/_PortalCount'
+        total:
+          type: integer
+      required:
+      - admin
+      - candidate
+      - employer
+      - total
     AdminSkill:
       type: object
       properties:
@@ -24919,17 +26035,6 @@ components:
       - submitted_cv_version
       - updated_at
       - viewed_at
-    ApplicationActivity:
-      type: object
-      properties:
-        date:
-          type: string
-          format: date
-        count:
-          type: integer
-      required:
-      - count
-      - date
     ApplicationBulkDeleteRequest:
       type: object
       description: Either the chosen applications, or every closed one under the list
@@ -26593,13 +27698,23 @@ components:
       - slug
     CandidateProfileRead:
       type: object
-      description: Minimal profile data rendered by onboarding and job-preference
+      description: Profile fields rendered by personal info, onboarding and job-preference
         settings.
       properties:
         gender:
           type: string
           readOnly: true
+        date_of_birth:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        bio:
+          type: string
+          readOnly: true
       required:
+      - bio
+      - date_of_birth
       - gender
     CandidateReadAll:
       type: object
@@ -29889,6 +31004,17 @@ components:
         * `hidden` - Bị ẩn
         * `expired` - Hết hạn
         * `closed` - Ngừng tuyển
+    EmojiEnum:
+      enum:
+      - "\U0001F44D"
+      - ❤️
+      - "\U0001F606"
+      - "\U0001F62E"
+      - "\U0001F622"
+      - "\U0001F64F"
+      type: string
+      description: "* `\U0001F44D` - \U0001F44D\n* `❤️` - ❤️\n* `\U0001F606` - \U0001F606\n*
+        `\U0001F62E` - \U0001F62E\n* `\U0001F622` - \U0001F622\n* `\U0001F64F` - \U0001F64F"
     EmployerAccountVerification:
       type: object
       properties:
@@ -30048,10 +31174,6 @@ components:
           $ref: '#/components/schemas/EmployerDashboardSummary'
         funnel:
           $ref: '#/components/schemas/EmployerDashboardFunnel'
-        application_activity:
-          type: array
-          items:
-            $ref: '#/components/schemas/ApplicationActivity'
         flash_badge:
           allOf:
           - $ref: '#/components/schemas/FlashBadgeState'
@@ -30066,7 +31188,6 @@ components:
             $ref: '#/components/schemas/RecentApplication'
       required:
       - account
-      - application_activity
       - flash_badge
       - funnel
       - recent_applications
@@ -30078,27 +31199,14 @@ components:
         public_id:
           type: string
           description: Mã tài khoản NTD (8 chữ số).
-        company_public_id:
-          type: string
-          nullable: true
-        company_name:
-          type: string
         recruiter_verification_status:
-          type: string
-        company_size:
-          type: string
-        work_location_name:
           type: string
         verification:
           $ref: '#/components/schemas/VerificationProgress'
       required:
-      - company_name
-      - company_public_id
-      - company_size
       - public_id
       - recruiter_verification_status
       - verification
-      - work_location_name
     EmployerDashboardFunnel:
       type: object
       properties:
@@ -30129,24 +31237,33 @@ components:
           type: integer
         jobs_draft:
           type: integer
-        job_views:
+        jobs_expiring_soon:
           type: integer
+          description: Tin đang tuyển hết hạn nộp hoặc hết hiển thị trong 7 ngày tới.
         applications_total:
           type: integer
         applications_new:
           type: integer
-        applications_shortlisted:
+        applications_this_week:
           type: integer
-        applications_interviewed:
+          description: Hồ sơ nộp trong 7 ngày gần nhất.
+        applications_last_week:
+          type: integer
+          description: Hồ sơ nộp trong 7 ngày trước đó.
+        interviews_today:
+          type: integer
+        interviews_upcoming:
           type: integer
       required:
-      - applications_interviewed
+      - applications_last_week
       - applications_new
-      - applications_shortlisted
+      - applications_this_week
       - applications_total
-      - job_views
+      - interviews_today
+      - interviews_upcoming
       - jobs_active
       - jobs_draft
+      - jobs_expiring_soon
       - jobs_hidden
       - jobs_total
     EmployerDpaAcceptanceRequest:
@@ -32510,6 +33627,79 @@ components:
       required:
       - parent_id
       - parent_name
+    IPRule:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        cidr:
+          type: string
+          maxLength: 64
+        action:
+          $ref: '#/components/schemas/SecurityIPRuleActionEnum'
+        reason:
+          type: string
+          maxLength: 500
+        source:
+          allOf:
+          - $ref: '#/components/schemas/IPRuleSourceEnum'
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_by_email:
+          type: string
+          readOnly: true
+          default: ''
+        alert:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cidr
+      - created_at
+      - created_by_email
+      - id
+      - reason
+      - source
+    IPRuleCreateRequest:
+      type: object
+      properties:
+        cidr:
+          type: string
+          minLength: 1
+          maxLength: 64
+        action:
+          allOf:
+          - $ref: '#/components/schemas/SecurityIPRuleActionEnum'
+          default: block
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+        alert:
+          type: integer
+          nullable: true
+      required:
+      - cidr
+      - reason
+    IPRuleSourceEnum:
+      enum:
+      - manual
+      - auto
+      type: string
+      description: |-
+        * `manual` - Thủ công
+        * `auto` - Tự động
     ImportanceEnum:
       enum:
       - required
@@ -34693,6 +35883,12 @@ components:
           type: string
         code:
           type: string
+        mfa_required:
+          type: boolean
+        mfa_token:
+          type: string
+        enrollment_required:
+          type: boolean
     LogoutAllResponse:
       type: object
       properties:
@@ -35738,6 +36934,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AdminPostList'
+    PaginatedAdminSessionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminSession'
     PaginatedAdminSkillList:
       type: object
       required:
@@ -36424,6 +37643,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RecruitmentCampaign'
+    PaginatedSecurityAlertList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SecurityAlert'
+    PaginatedSecurityEventList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SecurityEvent'
     PaginatedTalentPoolEntryList:
       type: object
       required:
@@ -36961,12 +38226,18 @@ components:
           type: boolean
     PatchedCandidateProfileUpdateRequest:
       type: object
-      description: Write DTO for the only candidate-profile field exposed by current
-        forms.
+      description: Write DTO for the candidate-profile fields exposed by account forms.
       properties:
         gender:
           type: string
           maxLength: 20
+        date_of_birth:
+          type: string
+          format: date
+          nullable: true
+        bio:
+          type: string
+          maxLength: 1000
     PatchedCategoryWriteRequest:
       type: object
       properties:
@@ -38984,6 +40255,15 @@ components:
       required:
       - revision_number
       - revision_token
+    ReactionRequest:
+      type: object
+      properties:
+        emoji:
+          oneOf:
+          - $ref: '#/components/schemas/EmojiEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - emoji
     ReadRequest:
       type: object
       properties:
@@ -39080,23 +40360,20 @@ components:
           type: string
           format: date
           nullable: true
-        application_count:
-          type: integer
         view_count:
           type: integer
-        published_at:
-          type: string
-          format: date-time
-          nullable: true
         created_at:
           type: string
           format: date-time
+        pipeline:
+          allOf:
+          - $ref: '#/components/schemas/EmployerDashboardFunnel'
+          description: Số hồ sơ đã tới từng bước của tin.
       required:
-      - application_count
       - created_at
       - deadline
+      - pipeline
       - public_id
-      - published_at
       - status
       - status_label
       - title
@@ -40210,6 +41487,30 @@ components:
         * `candidate` - candidate
         * `employer` - employer
         * `admin` - admin
+    RuleEnum:
+      enum:
+      - brute_force_account
+      - credential_stuffing
+      - password_spraying
+      - refresh_token_reuse
+      - admin_new_location
+      - admin_probing
+      - throttle_abuse
+      - mfa_brute_force
+      - pii_mass_access
+      - upload_malware
+      type: string
+      description: |-
+        * `brute_force_account` - Dò mật khẩu một tài khoản
+        * `credential_stuffing` - Một IP thử nhiều tài khoản
+        * `password_spraying` - Dò mật khẩu diện rộng
+        * `refresh_token_reuse` - Phát lại refresh token
+        * `admin_new_location` - Quản trị viên đăng nhập từ nơi lạ
+        * `admin_probing` - Dò quyền API quản trị
+        * `throttle_abuse` - Liên tục vượt giới hạn tần suất
+        * `mfa_brute_force` - Dò mã xác thực hai bước
+        * `pii_mass_access` - Truy cập dữ liệu cá nhân hàng loạt
+        * `upload_malware` - Tệp tải lên chứa mã độc
     SalaryBucketEnum:
       enum:
       - u10
@@ -40660,6 +41961,253 @@ components:
         * `social_links` - social_links
         * `share` - share
         * `similar_companies` - similar_companies
+    SecurityAlert:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rule:
+          $ref: '#/components/schemas/RuleEnum'
+        severity:
+          $ref: '#/components/schemas/SecurityAlertSeverityEnum'
+        status:
+          $ref: '#/components/schemas/SecurityAlertStatusEnum'
+        user_public_id:
+          type: string
+          readOnly: true
+          default: ''
+        user_email:
+          type: string
+          readOnly: true
+          default: ''
+        ip:
+          type: string
+          nullable: true
+        evidence: {}
+        occurrences:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        first_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+        last_seen_at:
+          type: string
+          format: date-time
+          readOnly: true
+        handled_by_email:
+          type: string
+          readOnly: true
+          default: ''
+        handled_at:
+          type: string
+          format: date-time
+          nullable: true
+        note:
+          type: string
+          maxLength: 1000
+        incident_deadline:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - first_seen_at
+      - handled_by_email
+      - id
+      - last_seen_at
+      - rule
+      - severity
+      - user_email
+      - user_public_id
+    SecurityAlertActionEnum:
+      enum:
+      - acknowledge
+      - resolve
+      - false_positive
+      - reopen
+      - escalate
+      type: string
+      description: |-
+        * `acknowledge` - acknowledge
+        * `resolve` - resolve
+        * `false_positive` - false_positive
+        * `reopen` - reopen
+        * `escalate` - escalate
+    SecurityAlertActionRequest:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/SecurityAlertActionEnum'
+        note:
+          type: string
+          maxLength: 1000
+      required:
+      - action
+    SecurityAlertSeverityEnum:
+      enum:
+      - low
+      - medium
+      - high
+      - critical
+      type: string
+      description: |-
+        * `low` - Thấp
+        * `medium` - Trung bình
+        * `high` - Cao
+        * `critical` - Nghiêm trọng
+    SecurityAlertStatusEnum:
+      enum:
+      - open
+      - acknowledged
+      - resolved
+      - false_positive
+      type: string
+      description: |-
+        * `open` - Mới
+        * `acknowledged` - Đang xử lý
+        * `resolved` - Đã xử lý
+        * `false_positive` - Báo nhầm
+    SecurityAlertSummary:
+      type: object
+      properties:
+        total:
+          type: integer
+        active:
+          type: integer
+        open:
+          type: integer
+        acknowledged:
+          type: integer
+        resolved:
+          type: integer
+        false_positive:
+          type: integer
+        urgent:
+          type: integer
+        incident:
+          type: integer
+      required:
+      - acknowledged
+      - active
+      - false_positive
+      - incident
+      - open
+      - resolved
+      - total
+      - urgent
+    SecurityEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/SecurityEventKindEnum'
+        severity:
+          $ref: '#/components/schemas/SecurityEventSeverityEnum'
+        portal:
+          type: string
+          maxLength: 20
+        user_public_id:
+          type: string
+          readOnly: true
+          default: ''
+        user_email:
+          type: string
+          readOnly: true
+          default: ''
+        ip:
+          type: string
+          nullable: true
+        country:
+          type: string
+          maxLength: 2
+        user_agent:
+          type: string
+          maxLength: 400
+        session_id:
+          type: string
+          format: uuid
+          nullable: true
+        metadata: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - kind
+      - user_email
+      - user_public_id
+    SecurityEventKindEnum:
+      enum:
+      - login_success
+      - login_failed
+      - logout
+      - logout_all
+      - refresh_reuse
+      - password_changed
+      - password_reset_requested
+      - password_reset_completed
+      - captcha_failed
+      - cf_access_denied
+      - throttle_blocked
+      - admin_permission_denied
+      - ip_blocked_request
+      - mfa_failed
+      - mfa_enrolled
+      - mfa_reset
+      - sessions_revoked
+      - new_device_login
+      - pii_access
+      - upload_malware
+      type: string
+      description: |-
+        * `login_success` - Đăng nhập thành công
+        * `login_failed` - Đăng nhập thất bại
+        * `logout` - Đăng xuất
+        * `logout_all` - Đăng xuất mọi thiết bị
+        * `refresh_reuse` - Phát lại refresh token
+        * `password_changed` - Đổi mật khẩu
+        * `password_reset_requested` - Yêu cầu đặt lại mật khẩu
+        * `password_reset_completed` - Đặt lại mật khẩu
+        * `captcha_failed` - Captcha không đạt
+        * `cf_access_denied` - Cloudflare Access từ chối
+        * `throttle_blocked` - Bị giới hạn tần suất
+        * `admin_permission_denied` - Bị từ chối quyền quản trị
+        * `ip_blocked_request` - Yêu cầu từ IP bị chặn
+        * `mfa_failed` - Sai mã xác thực hai bước
+        * `mfa_enrolled` - Bật xác thực hai bước
+        * `mfa_reset` - Đặt lại xác thực hai bước
+        * `sessions_revoked` - Thu hồi phiên hàng loạt
+        * `new_device_login` - Đăng nhập từ thiết bị mới
+        * `pii_access` - Truy cập dữ liệu cá nhân
+        * `upload_malware` - Tệp tải lên chứa mã độc
+    SecurityEventSeverityEnum:
+      enum:
+      - info
+      - low
+      - medium
+      - high
+      - critical
+      type: string
+      description: |-
+        * `info` - Thông tin
+        * `low` - Thấp
+        * `medium` - Trung bình
+        * `high` - Cao
+        * `critical` - Nghiêm trọng
+    SecurityIPRuleActionEnum:
+      enum:
+      - block
+      - allow_admin
+      type: string
+      description: |-
+        * `block` - Chặn
+        * `allow_admin` - Cho phép vào quản trị
     SelectAccountRequest:
       type: object
       properties:
@@ -41699,6 +43247,16 @@ components:
         * `private` - Private
         * `application_only` - Application only
         * `shared_link` - Shared link
+    _PortalCount:
+      type: object
+      properties:
+        count:
+          type: integer
+        users:
+          type: integer
+      required:
+      - count
+      - users
   securitySchemes:
     jwtAuth:
       type: http

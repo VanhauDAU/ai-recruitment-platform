@@ -52,7 +52,8 @@
 .fit-profile { display: flex; flex-direction: column; gap: 14px; font-size: 13px; line-height: 1.5; color: var(--ds-fg-muted); }
 .fit-profile__title { margin: 0; font-size: 16px; font-weight: 800; color: var(--ds-fg); overflow-wrap: anywhere; }
 .fit-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 0; }
-.fit-fact dt { font-size: 11px; font-weight: 600; color: var(--ds-fg-faint); }
+.fit-fact dt { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--ds-fg-faint); }
+.fit-fact dt svg { width: 13px; height: 13px; flex: none; }
 .fit-fact dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 0; font-weight: 600; color: var(--ds-fg); }
 .fit-profile__group + .fit-profile__group { margin-top: 8px; }
 .fit-profile__group-name { margin: 0 0 4px; font-size: 12px; color: var(--ds-fg-subtle); }
@@ -65,6 +66,7 @@
 /* Nội dung từng mục của CV trong hồ sơ trích xuất. */
 .fit-section { padding-top: 14px; border-top: 1px solid var(--ds-subtle); }
 .fit-section__title { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; font-weight: 800; color: var(--ds-fg); }
+.fit-section__icon { width: 16px; height: 16px; flex: none; color: var(--ds-brand-strong); }
 .fit-section__count { padding: 0 7px; border-radius: 999px; background: var(--ds-subtle); font-size: 11px; font-weight: 600; color: var(--ds-fg-subtle); }
 .fit-section__items { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .fit-entry__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; color: var(--ds-fg); overflow-wrap: anywhere; }
@@ -72,3 +74,40 @@
 .fit-entry__period { margin: 2px 0 0; font-size: 12px; color: var(--ds-fg-faint); font-variant-numeric: tabular-nums; }
 .fit-entry__lines { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; color: var(--ds-fg-muted); }
 .fit-entry__lines li { overflow-wrap: anywhere; }
+
+/* Phần đầu: chức danh và liên hệ (chip có icon, bấm được). */
+.fit-profile__head { display: flex; flex-direction: column; gap: 8px; }
+.fit-contacts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fit-contact {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px;
+  border: 1px solid var(--ds-line); border-radius: 999px; background: var(--ds-surface);
+  font-size: 12px; color: var(--ds-fg-muted); text-decoration: none;
+}
+.fit-contact span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fit-contact:hover { border-color: color-mix(in srgb, var(--ds-brand) 55%, var(--ds-surface)); color: var(--ds-brand-strong); }
+.fit-contact:focus-visible, .fit-link:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
+.fit-contact__icon { width: 14px; height: 14px; flex: none; color: var(--ds-fg-subtle); }
+.fit-contact:hover .fit-contact__icon { color: inherit; }
+.fit-link { color: var(--ds-brand-strong); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+
+/* Dòng thời gian của kinh nghiệm, học vấn, dự án: chấm trên một đường dọc, mục đang làm tô màu nhấn. */
+.fit-timeline { position: relative; display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0 0 0 20px; list-style: none; }
+.fit-timeline::before { content: ''; position: absolute; top: 6px; bottom: 6px; left: 5px; width: 2px; border-radius: 1px; background: var(--ds-line-strong); }
+.fit-timeline__item { position: relative; min-width: 0; }
+.fit-timeline__item::before {
+  content: ''; position: absolute; top: 5px; left: -20px; width: 12px; height: 12px; box-sizing: border-box;
+  border: 2px solid var(--ds-line-strong); border-radius: 50%; background: var(--ds-surface);
+}
+.fit-timeline__item--current::before { border-color: var(--ds-brand); background: var(--ds-brand); box-shadow: 0 0 0 3px var(--ds-brand-soft); }
+.fit-timeline__title { margin: 0; font-weight: 700; color: var(--ds-fg); overflow-wrap: anywhere; }
+.fit-timeline__place { display: flex; align-items: flex-start; gap: 5px; margin: 2px 0 0; font-weight: 600; color: var(--ds-fg-muted); overflow-wrap: anywhere; }
+.fit-timeline__place svg { width: 14px; height: 14px; flex: none; margin-top: 3px; color: var(--ds-fg-faint); }
+.fit-timeline__period { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 3px 0 0; font-size: 12px; color: var(--ds-fg-faint); font-variant-numeric: tabular-nums; }
+.fit-timeline__period > span + span::before { content: '·'; margin-right: 10px; }
+.fit-timeline__now { margin-left: 4px; padding: 0 7px; border-radius: 999px; background: var(--ds-brand-soft); font-weight: 600; color: var(--ds-brand-strong); }
+.fit-entry__lines--bulleted li { position: relative; padding-left: 12px; }
+.fit-entry__lines--bulleted li::before { content: ''; position: absolute; top: 0.65em; left: 2px; width: 4px; height: 4px; border-radius: 50%; background: var(--ds-line-strong); }
+
+@media (max-width: 480px) {
+  .fit-facts { grid-template-columns: 1fr; }
+}

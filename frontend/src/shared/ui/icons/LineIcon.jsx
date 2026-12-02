@@ -12,23 +12,18 @@ const ICONS = {
     'M15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z',
     'M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z',
   ],
-  messageCircleMore: [
-    'M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719',
-    'M8 12h.01',
-    'M12 12h.01',
-    'M16 12h.01',
-  ],
+  messageCircle: ['M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719'],
   search: ['m21 21-4.34-4.34', 'M11 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z'],
 }
 
-/** Icon nét (stroke) 1em theo cỡ chữ của phần tử cha, như icon antd. */
-export default function LineIcon({ name, className = '', strokeWidth = 2 }) {
+/** Icon nét (stroke) 1em theo cỡ chữ của phần tử cha, như icon antd; `fill` tô kín hình. */
+export default function LineIcon({ name, className = '', strokeWidth = 2, fill = 'none' }) {
   return (
     <svg
       viewBox="0 0 24 24"
       width="1em"
       height="1em"
-      fill="none"
+      fill={fill}
       stroke="currentColor"
       strokeWidth={strokeWidth}
       strokeLinecap="round"

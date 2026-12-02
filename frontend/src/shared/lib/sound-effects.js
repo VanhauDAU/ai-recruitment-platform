@@ -30,6 +30,15 @@ export const SOUND_EFFECTS = Object.freeze({
     volume: 0.35,
     preload: false,
   }),
+  // Tin đến đúng hội thoại đang mở trên tab đang nhìn: cùng tiếng nhưng nhỏ, không
+  // toast — người dùng đã thấy tin, tiếng chỉ để báo bên kia vừa trả lời.
+  messageInView: Object.freeze({
+    src: '/audio/effects/message.mp3',
+    toastClassName: 'app-toast--sound-message-in-view',
+    volume: 0.15,
+    preload: false,
+    followsMute: true,
+  }),
   // Mốc đáng ăn mừng (nộp hồ sơ, đăng tin, kích hoạt chiến dịch…): hiếm khi
   // phát nên không tải sẵn, chỉ fetch ở lần phát đầu.
   celebrate: Object.freeze({

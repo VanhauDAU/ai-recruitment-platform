@@ -22,6 +22,7 @@ from apps.cvs.services import (
 from apps.employers.services import ensure_recruiter_candidate_data_access
 from common.api.params import parse_bool
 from common.api.throttling import WriteScopedRateThrottle, with_default_throttles
+from common.security.signals import emit_security_event
 from common.storage.r2 import private_media_storage
 
 from ...models import Application
@@ -116,6 +117,12 @@ class RecruiterApplicationCvExportDownloadView(APIView):
             raise Http404
         handle = private_media_storage().open(export.storage_key, 'rb')
         record_application_cv_download(application, actor=request.user, request=request)
+        emit_security_event(
+            'pii_access',
+            request=request,
+            user=request.user,
+            metadata={'resource': 'cv_pdf', 'subject': application.candidate.public_id},
+        )
         return FileResponse(
             handle,
             as_attachment=True,

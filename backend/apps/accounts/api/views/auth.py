@@ -14,7 +14,7 @@ from common.api.throttling import (
 )
 
 from ...models import User
-from ...services import cf_access, verify_request_captcha
+from ...services import admin_mfa, cf_access, verify_request_captcha
 from ...services.profile import remove_avatar, replace_avatar, update_own_profile
 from ...services.refresh_cookies import set_refresh_cookie
 from ...services.registration import register_account
@@ -102,6 +102,9 @@ class RegisterEmailAvailabilityView(APIView):
                 'access': serializers.CharField(required=False),
                 'detail': serializers.CharField(required=False),
                 'code': serializers.CharField(required=False),
+                'mfa_required': serializers.BooleanField(required=False),
+                'mfa_token': serializers.CharField(required=False),
+                'enrollment_required': serializers.BooleanField(required=False),
             },
         )
     },
@@ -121,6 +124,9 @@ class LoginView(APIView):
         serializer = self.serializer_class(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         user = serializer.user
+        if user.is_admin_role and admin_mfa.mfa_enforced():
+            # Bước hai bắt buộc (ADR-0037): chưa phát phiên cho tới khi nhập đúng mã TOTP.
+            return Response(admin_mfa.issue_challenge(user, request))
         tokens = issue_tokens(user, request, auth_method='password')
         response = Response({'access': tokens['access']})
         return set_refresh_cookie(response, tokens['refresh'], user=user)

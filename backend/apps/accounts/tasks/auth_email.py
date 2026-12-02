@@ -14,6 +14,7 @@ from ..models import AuthEmailJob
 from ..services import (
     admin_invitation_mail,
     email_verification,
+    new_device,
     password_reset,
     password_setup_code,
     welcome,
@@ -125,6 +126,9 @@ def _send(job):
             after_status=job.context.get('after_status', ''),
             occurred_at=job.context.get('occurred_at', ''),
         )
+        return True
+    if job.kind == AuthEmailJob.Kind.NEW_DEVICE_NOTICE:
+        new_device.send_new_device_notice(job.user, job.context)
         return True
     if job.kind == AuthEmailJob.Kind.PASSWORD_SETUP_CODE:
         return password_setup_code.send_code_email(

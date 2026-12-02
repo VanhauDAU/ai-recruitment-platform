@@ -1,3 +1,5 @@
+import { m } from '@/shared/config/i18n'
+
 /**
  * Nhãn tiếng Việt cho `action` của AdminAccessAuditLog.
  *
@@ -6,6 +8,25 @@
  * nhật ký không được biến mất chỉ vì thiếu bản dịch.
  */
 export const AUDIT_ACTION_LABELS = {
+  // Trung tâm bảo mật (ADR-0037) và các thao tác hay gặp.
+  site_setting_update: m.admin_audit_site_setting_update(),
+  audit_log_export: m.admin_audit_audit_log_export(),
+  reveal_account_sensitive_profile: m.admin_audit_reveal_account_sensitive_profile(),
+  security_alert_acknowledge: m.admin_audit_security_alert_acknowledge(),
+  security_alert_resolve: m.admin_audit_security_alert_resolve(),
+  security_alert_false_positive: m.admin_audit_security_alert_false_positive(),
+  security_alert_reopen: m.admin_audit_security_alert_reopen(),
+  security_alert_escalate: m.admin_audit_security_alert_escalate(),
+  security_ip_rule_create: m.admin_audit_security_ip_rule_create(),
+  security_ip_rule_delete: m.admin_audit_security_ip_rule_delete(),
+  revoke_sessions_bulk: m.admin_audit_revoke_sessions_bulk(),
+  revoke_portal_sessions: m.admin_audit_revoke_portal_sessions(),
+  self_mfa_backup_codes: m.admin_audit_self_mfa_backup_codes(),
+  privacy_request_completed: m.admin_audit_privacy_request_completed(),
+  privacy_request_rejected: m.admin_audit_privacy_request_rejected(),
+  decide_employer_verification: m.admin_audit_decide_employer_verification(),
+  suspend_account: m.admin_audit_suspend_account(),
+
   // Thao tác bảo mật do chính tài khoản thực hiện (tiền tố `self_`).
   self_password_change: 'Đổi mật khẩu',
   self_profile_update: 'Cập nhật hồ sơ',
@@ -13,10 +34,10 @@ export const AUDIT_ACTION_LABELS = {
   self_session_revoke_others: 'Đăng xuất các thiết bị khác',
 
   // Hành động đã gỡ — ADR-0016. Giữ nhãn để nhật ký cũ vẫn đọc được.
-  self_mfa_enable: 'Bật xác thực hai yếu tố',
+  self_mfa_enable: m.admin_audit_self_mfa_enable(),
   self_mfa_disable: 'Tắt xác thực hai yếu tố',
   self_backup_codes_regenerate: 'Tạo lại mã dự phòng',
-  reset_account_mfa: 'Đặt lại xác thực đa yếu tố',
+  reset_account_mfa: m.admin_audit_reset_account_mfa(),
   bootstrap_mfa: 'Khởi tạo MFA qua CLI',
 
   // Thao tác phân quyền (RBAC).

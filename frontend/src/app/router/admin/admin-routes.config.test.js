@@ -8,7 +8,8 @@ import { ADMIN_ROUTES } from './admin-routes.config'
 
 describe('ADMIN_ROUTES contract', () => {
   it('keeps the lazy registry and route config in sync both ways', () => {
-    expect(ADMIN_ROUTES.map((route) => route.lazyKey).sort()).toEqual(
+    // Nhiều route có thể dùng chung một page (vd. các mục của Bảo mật & dữ liệu).
+    expect([...new Set(ADMIN_ROUTES.map((route) => route.lazyKey))].sort()).toEqual(
       Object.keys(ADMIN_PAGE_BY_KEY).sort(),
     )
   })
@@ -24,10 +25,9 @@ describe('ADMIN_ROUTES contract', () => {
     })
   })
 
-  it('keeps site settings as the only superuser-only route', () => {
-    expect(ADMIN_ROUTES.filter((route) => route.requireSuperuser)).toEqual([
-      expect.objectContaining({ segment: '/cau-hinh' }),
-    ])
+  it('keeps site settings as the only superuser-only route; security sections gate inside the page', () => {
+    expect(ADMIN_ROUTES.filter((route) => route.requireSuperuser).map((route) => route.segment))
+      .toEqual(['/cau-hinh'])
   })
 
   it('stays import-free for direct Playwright consumption', () => {

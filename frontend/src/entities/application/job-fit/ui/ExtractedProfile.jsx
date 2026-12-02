@@ -1,4 +1,6 @@
+import { ClockIcon, GlobeIcon, GraduationCapIcon, LanguagesIcon, LayersIcon, LinkIcon, MailIcon, PhoneIcon, TagsIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
+import BrandIcon from '@/shared/ui/icons/BrandIcon'
 import {
   durationText,
   educationLevelLabel,
@@ -6,85 +8,63 @@ import {
   languageLevelLabel,
   positionLevelLabel,
 } from '../model/job-fit'
+import ProfileSection from './ProfileSection'
 import './job-fit.css'
 
-const SECTION_LABELS = {
-  summary: () => m.fit_profile_section_summary(),
-  experience: () => m.fit_profile_section_experience(),
-  projects: () => m.fit_profile_section_projects(),
-  education: () => m.fit_profile_section_education(),
-  skills: () => m.fit_profile_section_skills(),
-  certifications: () => m.fit_profile_section_certifications(),
-  awards: () => m.fit_profile_section_awards(),
-  activities: () => m.fit_profile_section_activities(),
-  languages: () => m.fit_profile_section_languages(),
-  interests: () => m.fit_profile_section_interests(),
-  other: () => m.fit_profile_section_other(),
+const BRANDS = new Set(['linkedin', 'github', 'facebook', 'instagram', 'tiktok', 'youtube', 'x'])
+const CONTACT_ICONS = { email: MailIcon, phone: PhoneIcon, website: GlobeIcon }
+const CONTACT_LABELS = {
+  email: () => m.fit_profile_contact_email(),
+  phone: () => m.fit_profile_contact_phone(),
+  website: () => m.fit_profile_contact_website(),
 }
 
-function Fact({ label, children }) {
+function ContactIcon({ kind }) {
+  if (BRANDS.has(kind)) return <BrandIcon brand={kind} className="fit-contact__icon" />
+  const Icon = CONTACT_ICONS[kind] || LinkIcon
+  return <Icon className="fit-contact__icon" aria-hidden="true" />
+}
+
+/** Email, số điện thoại, LinkedIn, GitHub, website: chỉ có khi người xem được phép (backend lọc). */
+function Contacts({ contacts }) {
+  if (!contacts?.length) return null
+  return (
+    <ul className="fit-contacts" aria-label={m.fit_profile_contacts()}>
+      {contacts.map((contact) => {
+        const external = contact.url.startsWith('http')
+        return (
+          <li key={contact.url}>
+            <a
+              className="fit-contact"
+              href={contact.url}
+              title={CONTACT_LABELS[contact.kind]?.() || contact.value}
+              {...(external && { target: '_blank', rel: 'noopener noreferrer nofollow' })}
+            >
+              <ContactIcon kind={contact.kind} />
+              <span>{contact.value}</span>
+            </a>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function Fact({ icon: Icon, label, children }) {
   return (
     <div className="fit-fact">
-      <dt>{label}</dt>
+      <dt><Icon aria-hidden="true" />{label}</dt>
       <dd>{children || m.fit_profile_unknown()}</dd>
     </div>
   )
 }
 
-// 'YYYY-MM' → 'MM/YYYY'; giá trị khác giữ nguyên.
-function month(value) {
-  const [year, monthPart] = String(value).split('-')
-  return monthPart ? `${monthPart}/${year}` : String(value)
-}
-
-function period(item) {
-  if (!item.start && !item.end) return ''
-  if (!item.start) return month(item.end)
-  return `${month(item.start)} – ${item.end ? month(item.end) : m.fit_profile_present()}`
-}
-
-function SectionItem({ item }) {
-  const heading = item.title || item.subtitle
-  return (
-    <li className="fit-entry">
-      {heading && (
-        <p className="fit-entry__head">
-          <strong>{heading}</strong>
-          {item.title && item.subtitle && <span className="fit-entry__sub">{item.subtitle}</span>}
-        </p>
-      )}
-      {period(item) && <p className="fit-entry__period">{period(item)}</p>}
-      {item.lines.length > 0 && (
-        <ul className="fit-entry__lines">
-          {item.lines.map((line, index) => <li key={index}>{line}</li>)}
-        </ul>
-      )}
-    </li>
-  )
-}
-
-function Section({ section }) {
-  const count = section.items.length
-  // Mục có nhiều mục con (công việc, bằng cấp…) ghi số lượng cạnh tiêu đề.
-  const countable = count > 1 || Boolean(section.items[0]?.title)
-  return (
-    <section className="fit-section">
-      <h4 className="fit-section__title">
-        {SECTION_LABELS[section.key]?.() || section.key}
-        {countable && <span className="fit-section__count">{count}</span>}
-      </h4>
-      <ul className="fit-section__items">
-        {section.items.map((item, index) => <SectionItem key={index} item={item} />)}
-      </ul>
-    </section>
-  )
-}
-
 /**
- * Hồ sơ trích xuất từ một CV (`public_cv_profile` của backend): chức danh, các số liệu tóm
- * tắt, kỹ năng nhận ra theo danh mục và nội dung đầy đủ từng mục của CV (tóm tắt, từng công
- * việc kèm mô tả, dự án, học vấn, chứng chỉ, ngoại ngữ…). Chỉ đọc. Dùng cho ứng viên xem
- * trước "hồ sơ NTD nhìn thấy" và cho nhà tuyển dụng (hồ sơ ứng tuyển, Tìm CV).
+ * Hồ sơ trích xuất từ một CV (`public_cv_profile` của backend): chức danh, liên hệ (khi người
+ * xem được phép), các số liệu tóm tắt, kỹ năng nhận ra theo danh mục và nội dung đầy đủ từng
+ * mục của CV; kinh nghiệm, học vấn, dự án có mốc thời gian hiện thành dòng thời gian, đường dẫn
+ * trong chữ thành link. Chỉ đọc. Dùng cho ứng viên xem trước "hồ sơ NTD nhìn thấy" và cho nhà
+ * tuyển dụng (hồ sơ ứng tuyển, Tìm CV).
  */
 export default function ExtractedProfile({ profile }) {
   const { experience } = profile
@@ -92,9 +72,12 @@ export default function ExtractedProfile({ profile }) {
   const sections = profile.sections || []
   return (
     <div className="fit-profile">
-      <p className="fit-profile__title">{profile.title || m.fit_profile_title_unknown()}</p>
+      <div className="fit-profile__head">
+        <p className="fit-profile__title">{profile.title || m.fit_profile_title_unknown()}</p>
+        <Contacts contacts={profile.contacts} />
+      </div>
       <dl className="fit-facts">
-        <Fact label={m.fit_criterion_experience()}>
+        <Fact icon={ClockIcon} label={m.fit_criterion_experience()}>
           {experience.months != null && (
             <>
               {durationText(experience.months)}
@@ -102,9 +85,9 @@ export default function ExtractedProfile({ profile }) {
             </>
           )}
         </Fact>
-        <Fact label={m.fit_criterion_education()}>{educationLevelLabel(profile.education_level)}</Fact>
-        <Fact label={m.fit_criterion_position_level()}>{positionLevelLabel(profile.position_level)}</Fact>
-        <Fact label={m.fit_criterion_languages()}>
+        <Fact icon={GraduationCapIcon} label={m.fit_criterion_education()}>{educationLevelLabel(profile.education_level)}</Fact>
+        <Fact icon={LayersIcon} label={m.fit_criterion_position_level()}>{positionLevelLabel(profile.position_level)}</Fact>
+        <Fact icon={LanguagesIcon} label={m.fit_criterion_languages()}>
           {profile.languages.length > 0 && profile.languages
             .map((row) => [languageLabel(row.code), languageLevelLabel(row.level)].filter(Boolean).join(' · '))
             .join(', ')}
@@ -114,6 +97,7 @@ export default function ExtractedProfile({ profile }) {
       {groups.length > 0 && (
         <section className="fit-section">
           <h4 className="fit-section__title">
+            <TagsIcon className="fit-section__icon" aria-hidden="true" />
             {m.fit_profile_skills_heading()}
             <span className="fit-section__count">{groups.reduce((total, group) => total + group.skills.length, 0)}</span>
           </h4>
@@ -128,7 +112,7 @@ export default function ExtractedProfile({ profile }) {
         </section>
       )}
 
-      {sections.map((section) => <Section key={section.key} section={section} />)}
+      {sections.map((section) => <ProfileSection key={section.key} section={section} />)}
       {sections.length === 0 && <p className="fit-empty">{m.fit_profile_sections_empty()}</p>}
     </div>
   )

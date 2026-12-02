@@ -1,13 +1,21 @@
 import { CircleAlertIcon } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useRef } from 'react'
-import { seenMessageSeq, setActiveConversation, systemMessageText, useSendMessage } from '@/entities/messaging/conversation'
+import {
+  seenMessageSeq,
+  setActiveConversation,
+  systemMessageText,
+  useMessageReaction,
+  useSendMessage,
+} from '@/entities/messaging/conversation'
 import { m } from '@/shared/config/i18n'
 import { formatClockTime, formatRelativeDay, localDayKey } from '@/shared/lib/date-time'
 import { useIntersection } from '@/shared/hooks/use-intersection'
+import { unlockSoundOnInteraction } from '@/shared/lib/sound-player'
 import { Avatar, Button, SkeletonText } from '@/shared/ui/core'
 import { useConversationThread } from '../model/use-conversation-thread'
 import { useMarkRead } from '../model/use-mark-read'
 import MessageContent, { CARD_KINDS } from './MessageContent'
+import { ReactionBadge, ReactionPicker } from './MessageReactions'
 
 // Cách đáy dưới ngưỡng này thì tin mới tự cuộn xuống; xa hơn là người dùng đang đọc lại.
 const STICK_THRESHOLD_PX = 120
@@ -40,12 +48,15 @@ function Welcome({ conversation }) {
 /**
  * Message history of one conversation: day separators, bubbles grouped by side,
  * cards by kind, older pages when scrolling up (position kept), "Đã xem" under my
- * last read message. Mount with `key={conversation.public_id}` to reset scroll.
+ * last read message, reactions (picker beside each delivered bubble while the
+ * conversation is open). Mount with `key={conversation.public_id}` to reset scroll.
  */
 export default function MessageThread({ portal, conversation, typing = false, renderCvActions, renderInterviewActions }) {
   const conversationId = conversation.public_id
   const thread = useConversationThread(portal, conversationId)
   const { retry } = useSendMessage(portal, conversationId)
+  const react = useMessageReaction(portal, conversationId)
+  const onReact = conversation.can_send ? react : null
   const { messages } = thread
   const scrollRef = useRef(null)
   const topRef = useRef(null)
@@ -55,6 +66,8 @@ export default function MessageThread({ portal, conversation, typing = false, re
 
   useMarkRead(portal, conversationId, messages)
   useEffect(() => setActiveConversation(conversationId), [conversationId])
+  // Tin đến trong hội thoại đang mở có tiếng nhẹ (useConnectUnreadCount) khi người dùng đã chạm/gõ.
+  useEffect(unlockSoundOnInteraction, [])
   useIntersection(topRef, thread.loadOlder, { rootRef: scrollRef, enabled: thread.hasMore && !thread.loadingOlder })
 
   useLayoutEffect(() => {
@@ -122,19 +135,20 @@ export default function MessageThread({ portal, conversation, typing = false, re
               />
             )
             const counterpart = conversation.counterpart || {}
+            const reactable = onReact && message.public_id && !message.erased
             const bubble = (
               <div className={`pc-msg ${message.mine ? 'pc-msg--mine' : 'pc-msg--theirs'}${grouped ? ' pc-msg--grouped' : ''}`}>
-                {card ? (
-                  <>
-                    {content}
-                    {time}
-                  </>
-                ) : (
-                  <div className={`pc-msg__bubble${message.status === 'failed' ? ' pc-msg__bubble--failed' : ''}`}>
-                    <span className="pc-msg__text">{content}</span>
-                    {time}
-                  </div>
-                )}
+                <div className="pc-msg__main">
+                  {card ? content : (
+                    <div className={`pc-msg__bubble${message.status === 'failed' ? ' pc-msg__bubble--failed' : ''}`}>
+                      <span className="pc-msg__text">{content}</span>
+                      {time}
+                    </div>
+                  )}
+                  {reactable && <ReactionPicker message={message} onReact={onReact} />}
+                </div>
+                <ReactionBadge message={message} peerName={counterpart.name} onReact={onReact} />
+                {card && time}
                 {message.mine && <MessageStatus message={message} seen={message.seq === seenSeq} onRetry={retry} />}
               </div>
             )

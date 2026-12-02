@@ -66,4 +66,5 @@ class AdminQueueSummaryView(APIView):
         tags=['admin-dashboard'],
     )
     def get(self, request):
-        return Response(AdminQueueSummarySerializer(build_admin_queue_summary()).data)
+        summary = build_admin_queue_summary(include_security=request.user.is_superuser)
+        return Response(AdminQueueSummarySerializer(summary).data)

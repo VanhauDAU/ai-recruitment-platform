@@ -16,6 +16,7 @@ class AuthCookieOriginMiddleware:
     _PATHS = {
         '/api/auth/register/',
         '/api/auth/login/',
+        '/api/auth/admin/mfa/verify/',
         '/api/auth/logout/',
         '/api/auth/logout-all/',
         '/api/auth/refresh/',

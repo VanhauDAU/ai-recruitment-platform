@@ -175,14 +175,43 @@ def revoke_admin_invitation(invitation, *, reason, actor):
                 'updated_at',
             ]
         )
+        removed = _discard_unactivated_invitee(invitation.user)
         record_admin_action(
             **admin_actor_kwargs(actor),
             action='revoke_admin_invitation',
             target_type='admin_invitation',
             target_public_id=invitation.public_id,
-            payload={'user_public_id': invitation.user.public_id, 'reason': reason},
+            payload={
+                'user_public_id': invitation.user.public_id,
+                'email': invitation.user.email,
+                'reason': reason,
+                'account_removed': removed,
+            },
         )
         return invitation
+
+
+def _discard_unactivated_invitee(user):
+    """Thu hồi lời mời của người chưa từng kích hoạt: xóa luôn tài khoản chờ.
+
+    Tài khoản chỉ là chỗ giữ email cho lời mời (chưa đặt mật khẩu, chưa đăng nhập), giữ lại
+    chỉ làm danh sách quản trị viên có dòng thừa. Lịch sử vẫn nằm trong nhật ký kiểm toán.
+    Cựu quản trị viên được mời lại (đã từng kích hoạt) thì chỉ khóa lại, không xóa.
+    """
+    never_activated = (
+        user.last_login is None
+        and not user.has_usable_password()
+        and not AdminInvitation.objects.filter(
+            user=user, status=AdminInvitation.Status.ACCEPTED
+        ).exists()
+    )
+    if not never_activated:
+        user.status = User.Status.INACTIVE
+        user.save(update_fields=['status', 'updated_at'])
+        return False
+    AdminInvitation.objects.filter(user=user).delete()
+    user.delete()
+    return True
 
 
 def resolve_admin_invitation(token):

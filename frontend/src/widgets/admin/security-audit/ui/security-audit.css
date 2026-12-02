@@ -1,0 +1,10 @@
+/* Style riêng trang Nhật ký kiểm toán: nạp cùng chunk lazy, không vào CSS khởi tạo. */
+.sa-mono { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 0.75rem; }
+.sa-sub { font-size: 0.75rem; color: var(--color-fg-muted); }
+.sa-ua { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sa-field { width: 13rem; }
+.sa-field--range { width: 15rem; }
+@media (max-width: 639px) { .sa-field, .sa-field--range { width: 100%; } }
+.sa-payload { max-height: 60vh; overflow: auto; border-radius: 0.5rem; background: var(--color-subtle, #f6f7f9); padding: 0.75rem; font-size: 0.75rem; white-space: pre-wrap; word-break: break-word; }
+.sa-detail { display: grid; gap: 0.75rem; font-size: 0.875rem; }
+.sa-footer { border-top: 1px solid var(--color-line); padding: 0.75rem 1rem; }

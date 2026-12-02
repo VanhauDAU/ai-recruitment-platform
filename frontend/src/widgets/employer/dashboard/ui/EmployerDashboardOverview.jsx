@@ -14,24 +14,26 @@ import { getIntlLocale, m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { LinkButton, QueryState, Skeleton } from '@/shared/ui/core'
 import { Page, PageHeader } from '@/shared/ui/layout'
-import ApplicationTrendPanel from './ApplicationTrendPanel'
-import CompanyPanel from './CompanyPanel'
 import DashboardStats from './DashboardStats'
 import FlashBadgePanel from './FlashBadgePanel'
 import { RecentApplicationsPanel, RecentJobsPanel } from './RecentRecruitmentPanels'
 import RecruitmentFunnelPanel from './RecruitmentFunnelPanel'
+import UpcomingInterviewsPanel from './UpcomingInterviewsPanel'
 import VerificationPanel from './VerificationPanel'
 
 const todayFormatter = new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+
+// Cột chính: việc theo từng tin và ứng viên; cột phụ: phễu, lịch hẹn, huy hiệu.
+const COLUMNS = 'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]'
 
 const loading = (
   <div className="flex flex-col gap-4" aria-busy="true">
     <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
       {[0, 1, 2, 3].map((index) => <Skeleton key={index} height={84} radius={12} />)}
     </div>
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-      <Skeleton height={320} radius={12} />
-      <Skeleton height={320} radius={12} />
+    <div className={COLUMNS}>
+      <Skeleton height={480} radius={12} />
+      <Skeleton height={360} radius={12} />
     </div>
   </div>
 )
@@ -60,7 +62,7 @@ export default function EmployerDashboardOverview() {
   const displayName = user?.full_name || user?.email || m.employer_workspace_employer_fallback_name()
 
   return (
-    <Page>
+    <Page width="wide">
       <PageHeader
         title={m.employer_workspace_dash_greeting({ name: displayName })}
         meta={<span className="inline-block first-letter:uppercase">{today}</span>}
@@ -82,11 +84,7 @@ export default function EmployerDashboardOverview() {
               hasPassword={Boolean(user?.has_usable_password)}
             />
             <DashboardStats summary={data.summary} />
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-              <ApplicationTrendPanel activity={data.application_activity} />
-              <RecruitmentFunnelPanel funnel={data.funnel} />
-            </div>
-            <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+            <div className={COLUMNS}>
               <div className="flex min-w-0 flex-col gap-4">
                 <RecentJobsPanel jobs={data.recent_jobs} jobActionTarget={jobActionTarget} />
                 {canAccessCandidateData ? (
@@ -102,9 +100,11 @@ export default function EmployerDashboardOverview() {
                   />
                 )}
               </div>
-              <div className="grid min-w-0 items-start gap-4 md:grid-cols-2 xl:grid-cols-1">
+              <div className="flex min-w-0 flex-col gap-4">
+                <RecruitmentFunnelPanel funnel={data.funnel} />
+                {/* Lịch hẹn có tên ứng viên: chỉ hiện khi đã mở dữ liệu ứng viên. */}
+                {canAccessCandidateData && <UpcomingInterviewsPanel />}
                 <FlashBadgePanel badge={data.flash_badge} />
-                <CompanyPanel account={data.account} />
               </div>
             </div>
           </>

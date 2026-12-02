@@ -53,6 +53,15 @@ export function replaceMessage(thread, message) {
   return { ...thread, messages: mergeMessages(thread.messages, [message]) }
 }
 
+/** Shallow-patch one delivered message by `public_id` (optimistic reaction). */
+export function patchMessage(thread, publicId, patch) {
+  if (!thread || !publicId) return thread
+  return {
+    ...thread,
+    messages: thread.messages.map((message) => (message.public_id === publicId ? { ...message, ...patch } : message)),
+  }
+}
+
 /** The newest page from the server against what the cache already holds. */
 export function reconcileLatest(previous, page) {
   const fresh = page?.results || []

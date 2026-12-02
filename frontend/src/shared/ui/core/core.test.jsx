@@ -76,6 +76,18 @@ describe('choices', () => {
     expect(screen.queryByRole('option', { name: 'Hải Phòng' })).not.toBeInTheDocument()
   })
 
+  it('also matches the option description, so same-named items stay findable', async () => {
+    const user = userEvent.setup()
+    const options = [
+      { value: 'a', label: 'Kế toán', description: 'JOB-001 · Hà Nội' },
+      { value: 'b', label: 'Kế toán', description: 'JOB-002 · Đà Nẵng' },
+    ]
+    render(<Combobox aria-label="Tin" value="" onChange={vi.fn()} options={options} />)
+    await user.type(screen.getByRole('combobox', { name: 'Tin' }), 'ke toan da nang')
+    expect(await screen.findByRole('option', { name: /JOB-002/ })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: /JOB-001/ })).not.toBeInTheDocument()
+  })
+
   it('keeps Segmented on a value when the active item is pressed again', async () => {
     const user = userEvent.setup()
     const onChange = vi.fn()

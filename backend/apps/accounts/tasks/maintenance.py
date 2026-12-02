@@ -31,3 +31,10 @@ def purge_finished_auth_email_jobs():
     deleted = retention.purge_finished_auth_email_jobs()
     logger.info('Đã xóa %s auth email job đã xong.', deleted)
     return deleted
+
+
+@shared_task
+def purge_expired_admin_audit_logs():
+    deleted = retention.purge_expired_admin_audit_logs()
+    logger.info('Đã xóa %s dòng nhật ký quản trị quá hạn lưu.', deleted)
+    return deleted

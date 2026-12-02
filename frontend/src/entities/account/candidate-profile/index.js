@@ -1,1 +1,1 @@
-export { getCandidateProfile, updateCandidateProfile } from './api/candidate-profile.api'
+export { candidateProfileKeys, getCandidateProfile, updateCandidateProfile } from './api/candidate-profile.api'

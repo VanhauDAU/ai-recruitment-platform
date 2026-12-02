@@ -123,5 +123,16 @@
   "connect_unblocked_done": "Đã bỏ chặn.",
   "connect_action_failed": "Không thực hiện được, thử lại sau.",
   "connect_locked_blocked_by_me": "Bạn đã chặn tin nhắn trong cuộc trò chuyện này.",
-  "connect_locked_closed": "Hồ sơ đã có kết quả nên cuộc trò chuyện đã đóng."
+  "connect_locked_closed": "Hồ sơ đã có kết quả nên cuộc trò chuyện đã đóng.",
+  "connect_reaction_add": "Thả cảm xúc",
+  "connect_reaction_remove": "Bấm để gỡ cảm xúc của bạn",
+  "connect_reaction_by": "{name}: {emoji}",
+  "connect_reaction_by_me": "Bạn: {emoji}",
+  "connect_reaction_failed": "Chưa thả được cảm xúc. Hãy thử lại.",
+  "connect_reaction_like": "Thích",
+  "connect_reaction_love": "Yêu thích",
+  "connect_reaction_haha": "Haha",
+  "connect_reaction_wow": "Ngạc nhiên",
+  "connect_reaction_sad": "Buồn",
+  "connect_reaction_thanks": "Cảm ơn"
 }

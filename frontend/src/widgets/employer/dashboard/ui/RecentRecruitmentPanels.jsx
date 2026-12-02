@@ -3,12 +3,31 @@ import { ApplicationStatusBadge, CandidateCell } from '@/entities/application/ap
 import { JobStatusBadge } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
+import { cx } from '@/shared/lib/cx'
 import { formatDate, formatNumber } from '@/shared/lib/format'
 import { EmptyState, LinkButton, TextLink } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
+import { FUNNEL_STAGES } from '../lib/funnel-stages'
 
 const JOBS_PATH = employerAppPath('/tin-tuyen-dung')
 const APPLICATIONS_PATH = employerAppPath('/ho-so-ung-tuyen')
+
+/** Số hồ sơ của một tin đã tới từng bước, cùng cách đếm với phễu tuyển dụng. */
+function JobPipeline({ pipeline = {} }) {
+  return (
+    <ol aria-label={m.employer_workspace_dash_job_pipeline()} className="m-0 mt-2 grid list-none grid-cols-5 rounded-lg bg-subtle p-0">
+      {FUNNEL_STAGES.map(({ key, label }) => {
+        const count = Number(pipeline[key] || 0)
+        return (
+          <li key={key} className="flex min-w-0 flex-col items-center px-1 py-1.5 text-center">
+            <span className={cx('text-sm font-semibold tabular-nums', count ? 'text-fg' : 'text-fg-faint')}>{formatNumber(count)}</span>
+            <span className="text-xs leading-tight text-fg-subtle">{label()}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
 
 function RecentPanel({ title, description, to, children }) {
   return (
@@ -29,17 +48,20 @@ export function RecentJobsPanel({ jobs = [], jobActionTarget }) {
       {jobs.length ? (
         <ul className="m-0 list-none divide-y divide-line p-0">
           {jobs.map((job) => (
-            <li key={job.public_id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
-              <div className="min-w-0 flex-1">
-                <TextLink quiet to={`${JOBS_PATH}/${job.public_id}`} className="block truncate text-sm font-semibold">{job.title}</TextLink>
-                <p className="mt-0.5 text-[13px] text-fg-subtle">
-                  {m.employer_workspace_dash_job_created({ date: formatDate(job.created_at) })}
-                  {' · '}{formatNumber(job.application_count)} {m.employer_workspace_dash_applications_unit({ count: job.application_count })}
-                  {' · '}{formatNumber(job.view_count)} {m.employer_workspace_dash_views_unit({ count: job.view_count })}
-                </p>
+            <li key={job.public_id} className="px-4 py-3">
+              <div className="flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <TextLink quiet to={`${JOBS_PATH}/${job.public_id}`} className="block truncate text-sm font-semibold">{job.title}</TextLink>
+                  <p className="mt-0.5 text-[13px] text-fg-subtle">
+                    {m.employer_workspace_dash_job_created({ date: formatDate(job.created_at) })}
+                    {job.deadline && <>{' · '}{m.employer_workspace_dash_job_deadline({ date: formatDate(job.deadline) })}</>}
+                    {' · '}{formatNumber(job.view_count)} {m.employer_workspace_dash_views_unit({ count: job.view_count })}
+                  </p>
+                </div>
+                {/* Bảng tin trả trạng thái hiệu lực trong `status`. */}
+                <JobStatusBadge job={{ effective_state: job.status, status: job.status_label }} className="shrink-0" />
               </div>
-              {/* Bảng tin trả trạng thái hiệu lực trong `status`. */}
-              <JobStatusBadge job={{ effective_state: job.status, status: job.status_label }} className="self-start sm:self-center" />
+              <JobPipeline pipeline={job.pipeline} />
             </li>
           ))}
         </ul>

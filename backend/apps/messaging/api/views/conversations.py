@@ -31,6 +31,7 @@ from ...services import (
     open_message_file,
     present_conversation,
     present_message,
+    react_to_message,
     send_attachment,
     send_message,
     set_conversation_block,
@@ -41,6 +42,7 @@ from ..serializers import (
     BlockSerializer,
     ConversationQuerySerializer,
     MessagesQuerySerializer,
+    ReactionSerializer,
     ReadSerializer,
     SendFileSerializer,
     SendMessageSerializer,
@@ -256,6 +258,25 @@ class ConversationReadView(PortalView):
         serializer.is_valid(raise_exception=True)
         mark_read(conversation, self.role, serializer.validated_data['seq'])
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(
+    tags=['messaging'],
+    summary='Thả hoặc gỡ cảm xúc của phía mình vào một tin (emoji rỗng là gỡ)',
+    request=ReactionSerializer,
+    responses={200: OpenApiTypes.OBJECT},
+)
+class ConversationMessageReactionView(PortalView):
+    throttle_classes = with_account_write_cap(WriteScopedRateThrottle)
+    throttle_scope = 'chat_reaction'
+
+    def post(self, request, public_id, message_id):
+        serializer = ReactionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        message = react_to_message(
+            request.user, self.role, public_id, message_id, serializer.validated_data['emoji']
+        )
+        return Response(present_message(message, self.role))
 
 
 @extend_schema(

@@ -13,6 +13,7 @@ import { Drawer, Tag } from 'antd'
 import { useEffect, useState } from 'react'
 import { blogCategoryPath, blogPostPath, getBlogCategories, getBlogHome } from '@/entities/content/blog'
 import { BrandLogo } from '@/entities/system/site-settings'
+import { m } from '@/shared/config/i18n'
 import { flattenMenuItems, isMenuActive } from '../model/header-navigation-config'
 
 const HANDBOOK_ICONS = [CompassOutlined, BulbOutlined, DollarOutlined, ReadOutlined, RocketOutlined, LineChartOutlined]
@@ -71,9 +72,6 @@ export function DesktopNavigation({ menus, openKey, pathname, onOpen, onSelect }
               <span className={`absolute bottom-0 left-0 h-0.5 rounded-full bg-[var(--brand-primary)] transition-all duration-200 ${
                 active ? 'w-full opacity-100' : 'w-0 opacity-0'
               }`} />
-              {open && menu.key === 'handbook' && (
-                <span className="absolute -bottom-2 left-1/2 z-50 h-4 w-4 -translate-x-1/2 rotate-45 rounded-sm border-l border-t border-gray-100 bg-white" />
-              )}
             </button>
 
             {open && (
@@ -94,26 +92,46 @@ function GroupSkeleton({ className = '' }) {
   ))
 }
 
+const GROUP_GRID = { 2: 'grid grid-cols-2 gap-x-8', 3: 'grid grid-cols-3 gap-x-6' }
+
+function MenuGroup({ group, onSelect }) {
+  const [expanded, setExpanded] = useState(false)
+  const collapsed = Boolean(group.limit) && !expanded && group.items.length > group.limit
+  const items = collapsed ? group.items.slice(0, group.limit) : group.items
+  return (
+    <div>
+      {group.title && (
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+          {group.title}
+        </p>
+      )}
+      <div className={GROUP_GRID[group.cols] || ''}>
+        {group.loading
+          ? <GroupSkeleton />
+          : items.map((item) => (
+            <NavigationItem key={item.label} item={item} onSelect={onSelect} />
+          ))}
+      </div>
+      {collapsed && (
+        <button
+          type="button"
+          onClick={() => setExpanded(true)}
+          className="mt-1 inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-[var(--brand-primary)] hover:underline"
+        >
+          {m.candidate_header_view_all({ total: group.items.length })} <DownOutlined className="text-[10px]" />
+        </button>
+      )}
+    </div>
+  )
+}
+
 function StandardDropdown({ menu, onSelect }) {
   return (
     <div className="absolute left-0 top-full z-40 flex w-max max-w-[calc(100vw-3rem)] divide-x divide-gray-100 rounded-xl border border-gray-100 bg-white py-4 shadow-xl">
       {menu.columns.map((column, columnIndex) => (
         <div key={columnIndex} className="space-y-5 px-6">
           {column.map((group, groupIndex) => (
-            <div key={groupIndex}>
-              {group.title && (
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                  {group.title}
-                </p>
-              )}
-              <div className={group.cols === 2 ? 'grid grid-cols-2 gap-x-8' : ''}>
-                {group.loading
-                  ? <GroupSkeleton />
-                  : group.items.map((item) => (
-                    <NavigationItem key={item.label} item={item} onSelect={onSelect} />
-                  ))}
-              </div>
-            </div>
+            <MenuGroup key={groupIndex} group={group} onSelect={onSelect} />
           ))}
         </div>
       ))}
@@ -121,6 +139,8 @@ function StandardDropdown({ menu, onSelect }) {
   )
 }
 
+// Căn trái theo nút như menu Việc làm/Tạo CV; nút cách mép trái màn hình ~24rem nên
+// bề rộng giới hạn theo phần còn lại để không tràn ở màn 1024px.
 function HandbookDropdown({ onSelect }) {
   const [categories, setCategories] = useState([])
   const [featured, setFeatured] = useState([])
@@ -133,7 +153,7 @@ function HandbookDropdown({ onSelect }) {
   }, [])
 
   return (
-    <div className="absolute left-1/2 top-full z-40 grid w-[min(52rem,calc(100vw-2rem))] -translate-x-1/2 grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl shadow-slate-900/15">
+    <div className="absolute left-0 top-full z-40 grid w-[min(52rem,calc(100vw-24.5rem))] grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl">
       <div className="border-r border-slate-100 p-4">
         <div className="space-y-0.5">
           {categories.length > 0 ? categories.map((category, index) => {

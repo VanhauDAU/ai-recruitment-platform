@@ -72,6 +72,7 @@ HIGH_RISK_WRITE_SCOPES = {
     'OwnDataRequestListCreateView': ('privacy_data_request', {'POST'}),
     'ConversationListCreateView': ('chat_conversation_start', {'POST'}),
     'ConversationMessageListCreateView': ('chat_message_send', {'POST'}),
+    'ConversationMessageReactionView': ('chat_reaction', {'POST'}),
     'MessageCvExportView': ('application_cv_export', {'POST'}),
     'InterviewCreateView': ('chat_interview', {'POST'}),
     'InterviewRespondView': ('chat_interview', {'POST'}),

@@ -2,25 +2,20 @@
 
 from __future__ import annotations
 
-import logging
 from html import escape
 
-import requests
 from django.conf import settings
 from django.utils import timezone
 
+from common.http.telegram import TELEGRAM_MESSAGE_LIMIT, send_telegram_message
+from common.http.telegram import (
+    TelegramDeliveryError as TelegramDeliveryError,  # task thử lại theo lỗi này
+)
+
 from ..models import Feedback
 
-logger = logging.getLogger(__name__)
-
-TELEGRAM_API = 'https://api.telegram.org/bot{token}/sendMessage'
-TELEGRAM_MESSAGE_LIMIT = 4096
 SITE_URL = 'https://procv.site'
 CATEGORY_ICONS = {Feedback.Category.BUG: '🐞'}
-
-
-class TelegramDeliveryError(Exception):
-    """Lỗi tạm thời (mạng, 429, 5xx): task thử lại."""
 
 
 def telegram_feedback_enabled():
@@ -78,27 +73,6 @@ def send_feedback_to_telegram(feedback_id, *, session=None):
     feedback = Feedback.objects.select_related('user').filter(pk=feedback_id).first()
     if feedback is None:
         return False
-    session = session or requests
-    try:
-        response = session.post(
-            TELEGRAM_API.format(token=settings.TELEGRAM_BOT_TOKEN),
-            json={
-                'chat_id': settings.TELEGRAM_FEEDBACK_CHAT_ID,
-                'text': feedback_message(feedback),
-                'parse_mode': 'HTML',
-                'disable_web_page_preview': True,
-            },
-            timeout=settings.TELEGRAM_TIMEOUT_SECONDS,
-        )
-    except (requests.Timeout, requests.ConnectionError) as error:
-        raise TelegramDeliveryError('telegram_unreachable') from error
-    if response.status_code == 429 or response.status_code >= 500:
-        raise TelegramDeliveryError(f'telegram_{response.status_code}')
-    if response.status_code >= 400:
-        # Sai token/chat ID: thử lại không giúp gì. Không ghi token ra log.
-        logger.warning(
-            'Telegram rejected feedback notification.',
-            extra={'feedback_id': feedback_id, 'status_code': response.status_code},
-        )
-        return False
-    return True
+    return send_telegram_message(
+        settings.TELEGRAM_FEEDBACK_CHAT_ID, feedback_message(feedback), session=session
+    )

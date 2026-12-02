@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
@@ -57,7 +59,6 @@ class EmployerDashboardApiTests(APITestCase):
         response = self.client.get(reverse('employer-dashboard'))
 
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
-        self.assertEqual(response.data['account']['company_name'], 'Công ty Acme')
         self.assertTrue(response.data['account']['verification']['account_ready'])
         self.assertEqual(response.data['summary']['jobs_total'], 2)
         # The recruiter is not verified yet, so the active job is hidden from candidates.
@@ -68,11 +69,60 @@ class EmployerDashboardApiTests(APITestCase):
         )
         self.assertEqual(response.data['summary']['jobs_draft'], 1)
         self.assertNotIn('jobs_pending', response.data['summary'])
-        self.assertEqual(response.data['summary']['job_views'], 130)
         self.assertEqual(response.data['summary']['applications_total'], 0)
+        self.assertEqual(response.data['summary']['interviews_upcoming'], 0)
         self.assertNotIn('recruitment_need', response.data)
-        self.assertEqual(len(response.data['application_activity']), 7)
         self.assertEqual(len(response.data['recent_jobs']), 2)
+        self.assertEqual(
+            response.data['recent_jobs'][1]['pipeline'],
+            {'received': 0, 'shortlisted': 0, 'interviewed': 0, 'accepted': 0, 'rejected': 0},
+        )
+
+    def _apply(self, job, email, **fields):
+        candidate = User.objects.create_user(
+            email=email, password='Password@123', role=User.Role.CANDIDATE
+        )
+        cv = UserCv.objects.create(user=candidate, title='CV')
+        return Application.objects.create(
+            candidate=candidate,
+            job=job,
+            cv=cv,
+            submitted_cv_version=create_initial_document(cv, candidate),
+            submitted_cv_title=cv.title,
+            **fields,
+        )
+
+    def test_dashboard_counts_each_job_pipeline_and_the_last_two_weeks(self):
+        job = Job.objects.get(posted_by=self.user, status=Job.Status.ACTIVE)
+        now = timezone.now()
+        self._apply(job, 'a@example.com', shortlisted_at=now, interviewed_at=now)
+        self._apply(
+            job,
+            'b@example.com',
+            shortlisted_at=now,
+            status=Application.Status.REJECTED,
+        )
+        old = self._apply(job, 'c@example.com')
+        Application.objects.filter(pk=old.pk).update(applied_at=now - timedelta(days=10))
+        replaced = self._apply(job, 'd@example.com')
+        Application.objects.filter(pk=replaced.pk).update(is_current=False)
+
+        response = self.client.get(reverse('employer-dashboard'))
+
+        summary = response.data['summary']
+        self.assertEqual(summary['applications_total'], 3)
+        self.assertEqual(summary['applications_this_week'], 2)
+        self.assertEqual(summary['applications_last_week'], 1)
+        pipeline = next(
+            item['pipeline']
+            for item in response.data['recent_jobs']
+            if item['public_id'] == job.public_id
+        )
+        self.assertEqual(
+            pipeline,
+            {'received': 3, 'shortlisted': 2, 'interviewed': 1, 'accepted': 0, 'rejected': 1},
+        )
+        self.assertEqual(pipeline, dict(response.data['funnel']))
 
     def test_candidate_cannot_read_employer_dashboard(self):
         candidate = User.objects.create_user(

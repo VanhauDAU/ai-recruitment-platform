@@ -2,11 +2,13 @@
 # Khởi tạo VPS Ubuntu 24.04 mới cho ProCV. Lần đầu chạy bằng root:
 #   scp scripts/deploy/bootstrap_vps.sh root@<ip-vps>:
 #   ssh root@<ip-vps> bash bootstrap_vps.sh
-# Sau lần đầu root không SSH được nữa; chạy lại (an toàn, idempotent) bằng:
-#   ssh deploy@<ip-vps> sudo bash bootstrap_vps.sh
+# Sau lần đầu root không SSH được nữa. Script tự cài bản của mình (chủ root) vào
+# /usr/local/sbin/procv-bootstrap-vps; chạy lại bản đó (an toàn, idempotent) bằng:
+#   ssh deploy@<ip-vps> sudo procv-bootstrap-vps
+# Áp bản mới của script từ repo: xem huong-dan-deployment.md (mục sudo của deploy).
 #
 # Việc làm: cập nhật hệ thống, Docker Engine + Compose plugin (live-restore),
-# user `deploy` (SSH key, sudo), SSH chỉ cho `deploy` bằng key, ufw chỉ mở 22,
+# user `deploy` (SSH key, sudo theo danh sách lệnh), SSH chỉ cho `deploy` bằng key, ufw chỉ mở 22,
 # chỉ dải IP Cloudflare vào 80/443 (chain DOCKER-USER, áp lại mỗi khi Docker
 # khởi động), fail2ban, tự cập nhật bảo mật + tự khởi động lại 04:30, swap 4 GB,
 # múi giờ Việt Nam, thư mục /srv/procv.
@@ -60,12 +62,35 @@ echo "==> User $DEPLOY_USER"
 if ! id "$DEPLOY_USER" >/dev/null 2>&1; then
   adduser --disabled-password --gecos '' "$DEPLOY_USER"
 fi
-usermod -aG docker "$DEPLOY_USER"
-# Root không SSH được nữa nên `deploy` cần sudo để quản trị máy. Nhóm docker vốn
-# đã tương đương root, sudo không mở thêm quyền thực chất; user không có mật khẩu
-# nên dùng NOPASSWD.
+# systemd-journal: đọc `journalctl` không cần sudo (sudo journalctl mở pager
+# less chạy bằng root, thoát ra shell được).
+usermod -aG docker,systemd-journal "$DEPLOY_USER"
+# Bản script này do root sở hữu: sudoers chỉ cho chạy lại đúng bản đã cài, không
+# phải tệp trong /srv/procv mà `deploy` sửa được.
+self_path="$(readlink -f "${BASH_SOURCE[0]}")"
+if [[ "$self_path" != /usr/local/sbin/procv-bootstrap-vps ]]; then
+  install -m 0755 -o root -g root "$self_path" /usr/local/sbin/procv-bootstrap-vps
+fi
+# Root không SSH được nữa nên `deploy` cần sudo cho vài việc quản trị; chỉ mở đúng
+# các lệnh vận hành (tham số cố định, sudo so khớp nguyên văn) thay vì ALL. Script
+# deploy/backup không gọi sudo. Nhóm docker vẫn tương đương root, nên đây là lớp
+# phòng thủ thêm (mọi lệnh sudo ghi vào /var/log/auth.log), không phải ranh giới
+# tuyệt đối. Không cho lệnh mở pager/editor/shell (journalctl, systemctl status,
+# apt-get -o ..., bash).
 sudoers_file="/etc/sudoers.d/90-procv-$DEPLOY_USER"
-echo "$DEPLOY_USER ALL=(ALL) NOPASSWD:ALL" > "$sudoers_file.tmp"
+cat > "$sudoers_file.tmp" <<SUDOERS
+# Sinh bởi scripts/deploy/bootstrap_vps.sh — sửa ở đó rồi chạy lại.
+Cmnd_Alias PROCV_ADMIN = /usr/local/sbin/procv-bootstrap-vps, \\
+  /usr/bin/apt-get update, /usr/bin/apt-get -y upgrade, \\
+  /usr/bin/systemctl restart docker, \\
+  /usr/bin/systemctl restart procv-cloudflare-firewall, \\
+  /usr/bin/systemctl restart fail2ban, /usr/bin/systemctl reboot, \\
+  /usr/sbin/ufw status verbose, \\
+  /usr/sbin/iptables -S DOCKER-USER, /usr/sbin/iptables -S PROCV-CLOUDFLARE, \\
+  /usr/bin/fail2ban-client status, /usr/bin/fail2ban-client status sshd, \\
+  /usr/bin/fail2ban-client set sshd unbanip *
+$DEPLOY_USER ALL=(root) NOPASSWD: PROCV_ADMIN
+SUDOERS
 chmod 440 "$sudoers_file.tmp"
 visudo -cf "$sudoers_file.tmp" >/dev/null
 mv "$sudoers_file.tmp" "$sudoers_file"
@@ -77,7 +102,7 @@ fi
 
 echo "==> SSH"
 # Chỉ khóa SSH khi `deploy` đã có key, tránh tự khóa mình ngoài VPS. Phiên root
-# đang chạy script không bị ngắt; từ lần sau dùng `deploy` + sudo.
+# đang chạy script không bị ngắt; từ lần sau dùng `deploy` + sudo procv-bootstrap-vps.
 if [[ -s "/home/$DEPLOY_USER/.ssh/authorized_keys" ]]; then
   cat > /etc/ssh/sshd_config.d/60-procv.conf <<SSHD
 PasswordAuthentication no

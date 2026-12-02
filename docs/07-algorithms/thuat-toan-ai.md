@@ -269,7 +269,7 @@ trạng thái ở [tiến độ dự án](../TIEN-DO-DU-AN.md#aiml-chạy-local)
   (`ml/requirements.txt`, `ml/scripts/smoke_mps.py`); mô hình nền là
   `intfloat/multilingual-e5-base`.
 
-Trích xuất hồ sơ (`apps/matching/services/extraction/`, phiên bản `extract-v4`):
+Trích xuất hồ sơ (`apps/matching/services/extraction/`, phiên bản `extract-v6`):
 CV builder, CV tải lên và tin tuyển dụng đều thành `profile_json` gồm kỹ năng,
 kinh nghiệm, học vấn, cấp bậc, ngoại ngữ, địa điểm và các chunk (đoạn văn để
 tính vector). Cấu trúc của `profile_json` được mô tả bằng JSON Schema ở
@@ -281,7 +281,8 @@ tính vector). Cấu trúc của `profile_json` được mô tả bằng JSON Sc
 | `text.py` | NFC, tách câu, nối dòng PDF bị ngắt (không nối dòng bắt đầu bằng ngày), nhận diện ngôn ngữ (tỷ lệ chữ cái riêng của tiếng Việt) |
 | `facts.py` | Khoảng ngày (03/2021, 2021-03, Sep 2021, T9/2021, "tháng 9 năm 2021", "Hiện tại", khoảng in thành hai dòng, khoảng chỉ ghi năm tính từ giữa năm), bậc học (từ chỉ bằng cấp trước tên trường, so theo ranh giới từ), cấp bậc (chỉ từ khóa chức danh rõ nghĩa), từ chỉ nghề để nhận chức danh, mức ngoại ngữ (từ chỉ mức, IELTS/TOEIC/JLPT…) |
 | `cv_builder.py` | Đọc trường có cấu trúc của `content_json`; số tháng và bậc học dùng chung hàm với trường matching của CV |
-| `cv_upload.py` | Chia mục theo dòng tiêu đề, nhận ra bố cục PDF bị đảo, tính số tháng theo bốn trường hợp (`experience.basis`), chức danh (`title`) từ đầu trang hoặc các việc, cấp bậc theo việc gần nhất |
+| `cv_upload.py` | Chia mục theo dòng tiêu đề (dòng gạch đầu dòng giữa các gạch đầu dòng cùng ký hiệu là nội dung, không phải tiêu đề), nhận ra bố cục PDF bị đảo, tính số tháng theo bốn trường hợp (`experience.basis`), chức danh (`title`) từ đầu trang hoặc các việc, cấp bậc theo việc gần nhất; tách mục kinh nghiệm/học vấn thành từng việc theo dòng ngày để hiển thị |
+| `contacts.py`, `domain/links.py` | Liên hệ để hiển thị (`contacts`): email, số điện thoại, trang hồ sơ (GitHub, LinkedIn…), website; loại liên kết theo tên miền |
 | `job.py` | Trường có cấu trúc của tin; chunk là tên vị trí (tiêu đề đã bỏ lương, địa điểm, giới tính), từng câu yêu cầu, mô tả, tên kỹ năng |
 | `services/skills.py` | Khớp tên và alias của danh mục kỹ năng, nguồn `declared`/`listed`/`text`/`job`; nhóm "Phẩm chất cá nhân" và "Tên vị trí" không được đếm |
 
@@ -475,13 +476,36 @@ phép NTD tìm kiếm" (mỗi ứng viên một CV) theo mức phù hợp (`serv
    phần đầu trang, mục "Thông tin thêm"; họ tên trong câu văn bị che), kết quả chấm không kèm
    câu trích.
 
-**Hồ sơ trích xuất để hiển thị (`extract-v4`).** Ngoài các trường dùng để chấm, `profile_json`
+**Hồ sơ trích xuất để hiển thị (`extract-v4`, bổ sung ở `extract-v6`).** Ngoài các trường dùng để chấm, `profile_json`
 có `sections`: nội dung đầy đủ từng mục của CV. `chunks` (đầu vào của bước chấm, tối đa 40 câu)
 không đổi nên điểm không đổi. Với PDF tải lên, thứ tự đọc và việc chia mục dựa trên luật
 (`apps/cvs/services/pdf_layout.py`, `cv_document.py`, `extraction/cv_upload.py`): tìm khe giữa
 hai cột, ghép phần tiếp của một cột qua trang theo vị trí ngang, nhận tiêu đề mục theo bảng từ
 khóa (kể cả tiêu đề ngắt hai dòng), coi dòng cùng mục dưới một tiêu đề là nội dung. Giới hạn:
 ô quá hẹp khiến tệp ngắt giữa từ, tiêu đề lạ không có trong bảng từ khóa.
+
+`extract-v6` (02/12) thêm hai phần, cũng chỉ để hiển thị, không vào `chunks`:
+
+- `contacts`: email, số điện thoại, trang hồ sơ và website của ứng viên, lấy từ phần đầu trang
+  và mục thông tin cá nhân của CV tải lên (email và trang hồ sơ thì lấy cả ở mục khác, trừ
+  người tham chiếu), từ `personal_info` của CV builder, và từ đích liên kết lưu trong tệp
+  (`cvs.services.extract_cv_links`: annotation URI của PDF, hyperlink của DOCX). Mẫu CV hay
+  gắn link vào icon GitHub/LinkedIn mà không in địa chỉ; trên 27 CV thật thu thêm 02/12, 19
+  tệp có loại link này. Từ đích liên kết chỉ nhận email, số điện thoại và trang hồ sơ của một
+  người (`github.com/an`, `linkedin.com/in/an`), không nhận repo hay trang demo của dự án.
+- Mục kinh nghiệm và học vấn của CV tải lên tách thành từng mục con theo dòng có mốc thời gian
+  (`_dated_items`): dòng ngắn liền trên dòng ngày và dòng chức danh ngay dưới là phần đầu của
+  mục; phần có từ chỉ nghề (bằng cấp) là `title`, tên công ty (trường), địa điểm là `subtitle`;
+  nhãn "Position:", "Duration:" được bỏ; mốc giữ đúng độ chi tiết CV ghi (`YYYY-MM` hoặc
+  `YYYY`, `end = null` là đến nay). Chữ số in giãn cách ("0 5 / 2 0 2 6") được ghép lại trước
+  khi đọc ngày, nên số tháng kinh nghiệm của các CV đó cũng đọc được. Trên 27 CV thật: 19/22 CV
+  có mục kinh nghiệm tách được thành dòng thời gian, 45/45 việc có mốc có chức danh.
+
+Danh sách trắng `domain/profile_view.py` chỉ trả `contacts` cho chủ CV và NTD xem hồ sơ ứng
+tuyển (đã có CV gốc); Tìm CV và người đánh giá ngoài nhận danh sách rỗng, và đường dẫn tới
+trang hồ sơ cá nhân trong nội dung các mục bị thay bằng `[liên kết]` (tên người dùng trong
+đường dẫn đủ để biết là ai); trang dự án, website công ty giữ nguyên. Giao diện
+(`entities/application/job-fit`) gắn link cho đường dẫn theo cùng quy tắc, chỉ http/https.
 
 Không tìm bằng câu tự do: so ngữ nghĩa một câu truy vấn cần mã hóa nó bằng mô hình, mà tiến
 trình web không có mô hình; tin tuyển dụng là "câu truy vấn" đã được mã hóa sẵn. Đo trên DB

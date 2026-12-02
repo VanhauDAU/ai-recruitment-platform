@@ -181,6 +181,9 @@ msgstr "Not a fit"
 msgid "Đã rút hồ sơ"
 msgstr "Withdrawn"
 
+msgid "Cảm xúc không hợp lệ."
+msgstr "Invalid reaction."
+
 msgid "Lịch phỏng vấn đã bị hủy"
 msgstr "The interview was cancelled"
 

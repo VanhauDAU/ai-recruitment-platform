@@ -52,6 +52,7 @@ from apps.jobs.selectors import admin_job_management_summary
 from apps.knowledgebase.selectors import admin_article_summary
 from apps.matching.models import MatchAnalysis
 from apps.privacy.selectors import pending_data_requests
+from apps.security.selectors import security_alert_summary
 from apps.sitecontent.selectors import moderation_sla_hours, report_sla_hours
 from common.vietnam_time import VIETNAM_TZ, vietnam_day_start, vietnam_today
 
@@ -420,12 +421,19 @@ def build_admin_dashboard(*, days=DEFAULT_DASHBOARD_PERIOD):
     }
 
 
-def build_admin_queue_summary():
-    """Queue counts only: cheap enough for the admin shell to poll for badges."""
+def build_admin_queue_summary(*, include_security=False):
+    """Queue counts only: cheap enough for the admin shell to poll for badges.
+
+    ``include_security`` (superuser) thêm số cảnh báo bảo mật đang mở cho badge.
+    """
     now = timezone.now()
     queues, extra = _queues(now, admin_job_management_summary())
-    return {
+    summary = {
         'generated_at': now,
         'queues': queues,
         'knowledge_review_overdue': extra['knowledge_review_overdue'],
     }
+    if include_security:
+        alerts = security_alert_summary()
+        summary['security_alerts'] = {'count': alerts['active'], 'overdue': alerts['urgent']}
+    return summary

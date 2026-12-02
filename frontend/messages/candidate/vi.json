@@ -283,5 +283,12 @@
   "candidate_cv_book_cover_edition": "Bộ sưu tập {count} mẫu CV",
   "candidate_cv_book_cover_label": "Bìa",
   "candidate_cv_book_open_hint": "Chạm để mở",
-  "candidate_cv_book_open_label": "Mở sổ tay mẫu CV"
+  "candidate_cv_book_open_label": "Mở sổ tay mẫu CV",
+  "candidate_header_view_all": "Xem tất cả ({total})",
+  "candidate_personal_info_title": "Thông tin cá nhân",
+  "candidate_personal_info_dob": "Ngày sinh",
+  "candidate_personal_info_bio": "Giới thiệu bản thân",
+  "candidate_personal_info_bio_placeholder": "Vài câu về bạn: lĩnh vực đang làm, điểm mạnh, điều bạn đang tìm kiếm.",
+  "candidate_personal_info_load_error": "Không tải được thông tin cá nhân.",
+  "candidate_personal_info_retry": "Thử lại"
 }

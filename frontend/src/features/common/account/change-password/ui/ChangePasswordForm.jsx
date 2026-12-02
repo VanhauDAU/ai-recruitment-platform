@@ -134,10 +134,11 @@ export default function ChangePasswordForm({
 
   return (
     <FormProvider {...form}>
-      <form noValidate className="flex w-full flex-col gap-4" onSubmit={form.handleSubmit(submit)}>
-        {checking && <SkeletonText lines={2} />}
+      {/* Hai ô một hàng từ sm (một cột trên di động); thông báo, điều kiện mật khẩu và hàng nút trải hết chiều ngang. */}
+      <form noValidate className="grid w-full gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit(submit)}>
+        {checking && <SkeletonText lines={2} className="sm:col-span-2" />}
         {!hasPassword && !checking && (
-          <Alert tone="info" title={m.account_password_no_password_title()}>
+          <Alert tone="info" title={m.account_password_no_password_title()} className="sm:col-span-2">
             {needsCode
               ? m.account_password_code_desc({ email: user?.email || '', minutes: codeMinutes })
               : m.account_password_google_recent_desc()}
@@ -161,7 +162,6 @@ export default function ChangePasswordForm({
         >
           <PasswordInput autoComplete="new-password" placeholder={m.account_password_new_required()} prefix={<LockIcon aria-hidden />} />
         </FormField>
-        <PasswordRequirements password={password} />
         <FormField
           name="confirm_password"
           label={m.account_password_confirm()}
@@ -172,14 +172,18 @@ export default function ChangePasswordForm({
         >
           <PasswordInput autoComplete="new-password" placeholder={m.account_password_confirm()} prefix={<LockIcon aria-hidden />} />
         </FormField>
-        <FormField name="logout_all_sessions" valueProp="checked">
-          <Checkbox>{m.account_password_logout_others()}</Checkbox>
-        </FormField>
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-start">
-          <Button onClick={() => form.reset(defaultValues)}>{m.account_password_cancel()}</Button>
-          <Button type="submit" variant="primary" loading={mutation.isPending} disabled={checking}>
-            {hasPassword ? m.account_password_submit_update() : m.account_password_submit_create()}
-          </Button>
+        {/* Sau ô nhập lại để hai ô mật khẩu mới nằm cùng hàng. */}
+        <PasswordRequirements password={password} className="sm:col-span-2" />
+        <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+          <FormField name="logout_all_sessions" valueProp="checked">
+            <Checkbox>{m.account_password_logout_others()}</Checkbox>
+          </FormField>
+          <div className="flex flex-col-reverse gap-2 sm:flex-row">
+            <Button onClick={() => form.reset(defaultValues)}>{m.account_password_cancel()}</Button>
+            <Button type="submit" variant="primary" loading={mutation.isPending} disabled={checking}>
+              {hasPassword ? m.account_password_submit_update() : m.account_password_submit_create()}
+            </Button>
+          </div>
         </div>
       </form>
     </FormProvider>

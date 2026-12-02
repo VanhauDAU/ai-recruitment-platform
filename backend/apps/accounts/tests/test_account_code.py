@@ -9,7 +9,7 @@ from django.test import TestCase
 from common.tests.migration_case import MigrationTestCase
 
 from ..domain.account_code import ACCOUNT_CODE_REGEX, random_account_code
-from ..models import AdminAccessAuditLog, User
+from ..models import User
 from ..selectors import accounts_queryset
 from .factories import make_admin
 
@@ -93,14 +93,16 @@ class NumericPublicIdMigrationTests(MigrationTestCase):
             payload={'user_public_id': 'usr_61050a7e141d'},
         )
 
-        self.migrate(self.after)
+        apps = self.migrate(self.after)
+        # Model lịch sử: bảng nhật ký ở 0005 chưa có các cột thêm sau (ip, row_hash…).
+        Log = apps.get_model('accounts', 'AdminAccessAuditLog')
 
         new_code = User.objects.get(pk=legacy.pk).public_id
         self.assertRegex(new_code, ACCOUNT_CODE_REGEX)
         self.assertEqual(User.objects.get(pk=kept.pk).public_id, '34567890')
-        timeline = AdminAccessAuditLog.objects.get(public_id='alog_1')
+        timeline = Log.objects.get(public_id='alog_1')
         self.assertEqual(timeline.target_public_id, new_code)
         self.assertEqual(timeline.payload, {'user_public_id': new_code, 'reason': 'Spam'})
-        decision = AdminAccessAuditLog.objects.get(public_id='alog_2')
+        decision = Log.objects.get(public_id='alog_2')
         self.assertEqual(decision.target_public_id, 'evc_1')
         self.assertEqual(decision.payload, {'user_public_id': new_code})

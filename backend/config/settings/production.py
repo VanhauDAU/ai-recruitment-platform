@@ -138,6 +138,20 @@ if bool(CLOUDFLARE_ACCESS_TEAM_DOMAIN) != bool(CLOUDFLARE_ACCESS_AUD):
         '(thiếu một trong hai thì khóa Access cho admin không bật).'
     )
 
+if not (CLOUDFLARE_ACCESS_TEAM_DOMAIN and CLOUDFLARE_ACCESS_AUD) and not CLOUDFLARE_ACCESS_OPTIONAL:
+    _errors.append(
+        'Cloudflare Access cho cổng quản trị là bắt buộc ở production (ADR-0037); đặt '
+        'CLOUDFLARE_ACCESS_TEAM_DOMAIN + CLOUDFLARE_ACCESS_AUD, hoặc CLOUDFLARE_ACCESS_OPTIONAL=True.'
+    )
+
+if ADMIN_MFA_REQUIRED:
+    try:
+        Fernet(ADMIN_MFA_ENCRYPTION_KEY.encode())
+    except (TypeError, ValueError):
+        _errors.append('ADMIN_MFA_ENCRYPTION_KEY phải là Fernet key hợp lệ (TOTP quản trị).')
+    if ADMIN_MFA_ENCRYPTION_KEY in {SECRET_KEY, SIMPLE_JWT.get('SIGNING_KEY', '')} - {''}:
+        _errors.append('ADMIN_MFA_ENCRYPTION_KEY không được trùng SECRET_KEY/JWT_SIGNING_KEY.')
+
 if not CORS_ALLOWED_ORIGINS:
     _errors.append('CORS_ALLOWED_ORIGINS là bắt buộc ở production (origin frontend).')
 _insecure_origins = [origin for origin in CORS_ALLOWED_ORIGINS if not origin.startswith('https://')]

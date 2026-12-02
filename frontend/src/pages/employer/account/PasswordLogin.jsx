@@ -23,7 +23,7 @@ export default function EmployerPasswordLogin() {
   return (
     <EmployerAccountSettingsShell title={m.employer_account_page_password_title()} description={m.employer_account_page_password_desc()}>
       <Panel title={m.employer_account_settings_nav_password()}>
-        <div className="max-w-xl"><ChangePasswordForm successRedirect={phoneVerificationReturnUrl(getReturnUrl(searchParams))} /></div>
+        <div className="max-w-3xl"><ChangePasswordForm successRedirect={phoneVerificationReturnUrl(getReturnUrl(searchParams))} /></div>
       </Panel>
       <Panel title={m.account_sessions_title()} description={m.account_sessions_subtitle()}>
         <SessionManager heading={false} />

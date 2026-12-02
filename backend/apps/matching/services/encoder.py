@@ -69,7 +69,7 @@ class HashingEncoder:
         words = _WORD.findall(unicodedata.normalize('NFC', text).casefold())
         vector = np.zeros(EMBEDDING_DIMENSIONS, dtype=np.float32)
         for token in words + [f'{a}_{b}' for a, b in zip(words, words[1:], strict=False)]:
-            digest = hashlib.sha1(token.encode()).digest()
+            digest = hashlib.sha1(token.encode(), usedforsecurity=False).digest()
             index = int.from_bytes(digest[:4], 'big') % EMBEDDING_DIMENSIONS
             vector[index] += 1.0 if digest[4] % 2 else -1.0
         return vector

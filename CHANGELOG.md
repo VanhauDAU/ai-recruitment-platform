@@ -8,6 +8,239 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Changed — Header ứng viên dùng nút "ProCV Connect" như cổng NTD
+
+- Icon tin nhắn tròn ở header ứng viên thay bằng nút thương hiệu "ProCV Connect" (viên thuốc gradient, vệt sáng chạy
+  quanh viền, số hội thoại có tin mới) như thanh trên NTD; màu theo màu thương hiệu hệ thống (`--brand-primary`),
+  NTD giữ gradient xanh. Dưới 640px chỉ còn icon tròn.
+- Nút tách thành `ConnectButton` dùng chung trong `entities/messaging/conversation` (CSS đi kèm, prop `tone`);
+  icon dùng `LineIcon` tự vendor nên header ứng viên không kéo `lucide-react` vào bundle khởi tạo.
+
+#### Changed — Kanban CV ứng tuyển xem được mọi tin, nhớ kiểu xem
+
+- Kanban không còn bắt chọn một tin trước: mở được cho mọi tin, một chiến dịch hoặc một tin. Khi bảng gồm nhiều tin,
+  thẻ ghi tên tin ứng tuyển, bấm vào để chỉ xem tin đó.
+- Trang nhớ kiểu xem chọn lần trước (Bảng/Kanban), kể cả khi mở từ menu hay từ chi tiết tin; bỏ lọc tin không còn
+  đá về bảng.
+- Chuyển sang Kanban bỏ lọc ô trạng thái và "Cần chú ý" (cột đã tách theo trạng thái); chip "Cần chú ý" chỉ hiện ở
+  bảng.
+
+#### Added — ProCV Connect: thả cảm xúc vào tin nhắn
+
+- Rê chuột (máy cảm ứng: nút mờ luôn hiện) cạnh một tin để thả một trong 👍 ❤️ 😆 😮 😢 🙏; nhãn cảm xúc của
+  hai bên hiện dưới bong bóng, bấm nhãn để gỡ cảm xúc của mình. Mỗi phía một cảm xúc trên một tin, lưu theo phía
+  như trạng thái đọc nên bàn giao tin vẫn giữ.
+- `POST /{portal}/conversations/{id}/messages/{msg}/reaction/` (`emoji` rỗng là gỡ), throttle `chat_reaction`
+  60/phút; Message thêm `my_reaction`, `peer_reaction`; hai bên nhận `chat.message.updated`. Không tạo tin,
+  không tính chưa đọc; hội thoại khóa thì không thả được. Migration `messaging.0006_message_reactions`.
+
+#### Changed — Hồ sơ trích xuất đọc như CV: liên hệ có icon, link, dòng thời gian (`extract-v6`)
+
+- Hồ sơ trích xuất có khối liên hệ (email, số điện thoại, LinkedIn, GitHub, website) dạng chip có icon, bấm được;
+  chỉ chủ CV và NTD xem hồ sơ ứng tuyển thấy. Tìm CV và người đánh giá ngoài không nhận liên hệ, đường dẫn GitHub/
+  LinkedIn/mạng xã hội trong nội dung bị thay bằng `[liên kết]`.
+- Kinh nghiệm, học vấn, dự án có mốc thời gian hiện thành dòng thời gian: chức danh, công ty (trường) có icon, mốc và
+  thời lượng ("2 năm 7 tháng"), nhãn "Hiện tại" cho việc đang làm. Tiêu đề mục và ô số liệu có icon; đường dẫn trong
+  nội dung thành link (chỉ http/https).
+- CV tải lên: mục kinh nghiệm/học vấn tách thành từng việc theo dòng ngày (trước đây một khối chữ), đọc link gắn vào
+  icon trong PDF/DOCX (annotation), ghép chữ số in giãn cách khi đọc ngày.
+- `EXTRACTOR_VERSION` lên `extract-v6`: sau deploy chạy `matching_backfill --inline` rồi `--only applications --inline`
+  (xem [vận hành](docs/06-deployment/van-hanh-va-kill-switch.md#đổi-phiên-bản-trích-xuất-extractorversion)).
+
+#### Fixed — CV tải lên: dòng "• Website dự án:" không còn mở mục Dự án (`extract-v5`)
+
+- Khi đọc PDF tải lên, dòng gạch đầu dòng nằm giữa các gạch đầu dòng cùng ký hiệu là nội dung của mục đang đọc,
+  không phải tiêu đề, dù có chữ "dự án", "kỹ năng"… Trước đây "• Website dự án:" trong một việc làm khiến phần còn
+  lại của mục Kinh nghiệm (cả công ty kế tiếp) bị đưa sang mục Dự án ở hồ sơ NTD xem. Tiêu đề trang trí bằng ký hiệu
+  đứng một mình ("► Dự án") vẫn là tiêu đề.
+- `EXTRACTOR_VERSION` lên `extract-v5`: sau deploy chạy `matching_backfill --only cvs --inline` rồi
+  `matching_backfill --only applications --inline` trong ml-worker để trích lại hồ sơ CV và bản CV đã nộp.
+
+#### Changed — Quản trị viên và lời mời một danh sách, trang Ứng viên chỉ còn ứng viên
+
+- Kiểm soát truy cập → Quản trị viên gộp quản trị viên và người đang được mời trong một bảng (trạng thái Đang hoạt
+  động / Chờ nhận lời mời / Lời mời hết hạn / Đã khóa), nút "Mời quản trị viên", Gửi lại / Thu hồi ngay trên dòng; bỏ
+  tab "Lời mời" và panel lời mời cũ. Bấm tên mở chi tiết, nút quay lại trở về Kiểm soát truy cập (trước đây về danh
+  sách ứng viên).
+- Thu hồi lời mời của người chưa từng kích hoạt xóa luôn tài khoản chờ (cựu admin được mời lại thì chỉ khóa); migration
+  `accounts.0011` dọn các tài khoản chờ của lời mời đã thu hồi trước đây.
+- Nhóm sidebar "Người dùng" đổi thành "Ứng viên" (Danh sách ứng viên, Ứng viên bị hạn chế), bỏ "Tất cả người dùng"
+  vốn chỉ gồm ứng viên + quản trị viên; `/quan-tri/tai-khoan` chỉ còn danh sách ứng viên. Mỗi loại tài khoản quản lý
+  ở một chỗ: ứng viên → Ứng viên, NTD → Doanh nghiệp, quản trị viên → Bảo mật & dữ liệu.
+
+#### Changed — "Bảo mật & dữ liệu" gom về một trang như Cấu hình hệ thống
+
+- Sidebar còn một mục "Bảo mật & dữ liệu" (badge = cảnh báo đang mở + yêu cầu dữ liệu đang chờ) thay cho nhóm 7 mục.
+  Trang `/quan-tri/bao-mat/<mục>` có menu mục chia khu Giám sát · Kiểm toán · Truy cập · Dữ liệu cá nhân, trên màn hẹp
+  thành dải chip cuộn ngang. Slug giữ đúng path cũ nên link Telegram/bookmark vẫn mở đúng; `/yeu-cau-du-lieu-ca-nhan`
+  và `/privacy-requests` chuyển về `/bao-mat/yeu-cau-du-lieu`. Admin thường chỉ thấy Nhật ký, Yêu cầu dữ liệu, Truy cập
+  dữ liệu cá nhân.
+- Tab "Quản trị viên" và "Lời mời quản trị" bỏ khỏi trang Người dùng; lời mời thành tab "Lời mời" trong Kiểm soát truy
+  cập (link `/tai-khoan?tab=admin|invitations` cũ tự chuyển hướng). Danh sách quản trị viên có nút "Chi tiết".
+- Nhãn tiếng Việt cho các thao tác trong nhật ký (đổi cấu hình, xuất nhật ký, quy tắc IP, cảnh báo, thu hồi phiên…).
+- Lệnh `manage.py admin_invitation_link <email>` in link lời mời còn hiệu lực (email chạy chế độ console ở local).
+- Trang nhận lời mời bỏ phần dính sau token khi copy (vd. `\n\nLiên…` từ log JSON của worker), tránh báo nhầm "Liên kết mời không còn hiệu lực".
+- Hướng dẫn dùng và kiểm thử: [docs/05-huong-dan/huong-dan-trung-tam-bao-mat.md](docs/05-huong-dan/huong-dan-trung-tam-bao-mat.md).
+
+#### Added — Trung tâm bảo mật GĐ6: hardening hạ tầng (ADR-0037)
+
+- Nginx giới hạn tần suất theo IP client thật (sau realip Cloudflare): `/api/auth/` 10 r/s burst 20, phần còn lại
+  của `/api/` 30 r/s burst 60, tối đa 50 request `/api/` đồng thời mỗi IP; vượt ngưỡng trả 429 JSON
+  (`code: rate_limited`, `Retry-After`). WebSocket `/ws/notifications/`, SPA và tệp tĩnh không bị giới hạn.
+- CSP chọn chế độ lúc build image `web` bằng `CSP_MODE` (`frontend/.env`, mặc định `report-only`; `enforce` đổi sang
+  `Content-Security-Policy` + `upgrade-insecure-requests`, giữ báo cáo về Sentry). HSTS ghi rõ vì sao chưa `preload`.
+- `docker-compose.prod.yml`: mọi service `no-new-privileges`; `cap_drop: ALL` cho mọi process Django/Celery, `db`,
+  hai Redis và `web` chỉ thêm lại capability entrypoint cần (đã thử với volume mới và volume cũ); `clamav` chưa
+  `cap_drop`. Hai Redis bắt buộc mật khẩu (`REDIS_PASSWORD` trong `backend/.env`, compose tự ghép vào
+  `REDIS_URL`/`CELERY_BROKER_URL`, `redis-cli` tự xác thực qua `REDISCLI_AUTH`). `beat` có healthcheck độ mới
+  của tệp lịch. `scripts/check_env_sync.py` nhận khóa chỉ compose prod nội suy (`REDIS_PASSWORD`, `CSP_MODE`).
+- `bootstrap_vps.sh` bỏ `NOPASSWD:ALL` của `deploy`: sudo chỉ theo danh sách lệnh vận hành tham số cố định (kiểm
+  `visudo -cf`), chạy lại bootstrap bằng bản root sở hữu `sudo procv-bootstrap-vps`; `deploy` vào nhóm
+  `systemd-journal` để đọc log không cần sudo.
+- `scripts/deploy/refresh_cloudflare_ips.sh` sinh lại `cloudflare-realip.conf` từ danh sách IP chính thức của
+  Cloudflare và báo khi tường lửa trong `bootstrap_vps.sh` lệch.
+- Security CI thêm bandit (Medium+), semgrep (`p/django`, `p/react`, `p/secrets`), trivy quét image `backend`/`web`
+  (CRITICAL có bản vá) và zizmor cho workflow; checkout không giữ token. Dependabot chờ 7 ngày với bản mới phát hành.
+  Các chỗ công cụ báo được sửa hoặc ghi lý do tại dòng: hash SHA-1 trong encoder dự phòng `usedforsecurity=False`,
+  `_csv_cell` chặn thêm ô bắt đầu bằng tab/CR, `nosec`/`nosemgrep` có lý do cho SQL ghép tên bảng nội bộ, URL cố
+  định và CSV đã qua `_csv_cell`.
+- Validator mật khẩu `common.auth.pwned_password` chặn mật khẩu đã lộ qua API range của Have I Been Pwned
+  (k-anonymity: chỉ 5 ký tự đầu SHA-1, `Add-Padding`, timeout 2 giây, lỗi mạng thì cho qua); bật bằng
+  `PASSWORD_BREACH_CHECK_ENABLED` (mặc định `True`, test tắt). `common/` có catalog en riêng (`LOCALE_PATHS`,
+  `python -m common.i18n_catalog update common`).
+- `huong-dan-deployment.md`: `REDIS_PASSWORD`, `CSP_MODE`, rate limit, sudo allowlist, làm mới IP Cloudflare;
+  ClamAV vẫn tắt (cần ~1,2 GB RAM), bật bằng `UPLOAD_QUARANTINE_ENABLED=True` + profile `scanner` khi VPS đủ RAM.
+
+#### Added — Trung tâm bảo mật GĐ5: Tổng quan bảo mật, nhật ký truy cập dữ liệu cá nhân
+
+- Trang "Tổng quan bảo mật" (`/quan-tri/bao-mat/tong-quan`, superuser): đăng nhập sai 24 giờ/7 ngày, cảnh báo đang mở
+  (mức cao), request bị chặn và số IP đang chặn, phiên đang sống theo cổng, lượt truy cập dữ liệu cá nhân và yêu cầu
+  DLCN quá hạn; biểu đồ 14 ngày; checklist cấu hình đọc từ settings thật (Cloudflare Access, TOTP bắt buộc + mọi admin
+  đã đăng ký, ≤3 superuser, quy tắc IP, Telegram, ClamAV, email thiết bị mới, DEBUG); 5 cảnh báo mới nhất.
+  API `/api/admin/security/overview/` (cache 60 giây).
+- Sự kiện `pii_access` khi admin xem dữ liệu nhạy cảm của tài khoản, admin mở nội dung CV người dùng, NTD tải PDF CV
+  ứng tuyển, NTD xuất CSV hồ sơ; luật "truy cập dữ liệu cá nhân hàng loạt" (≥100 lượt/giờ) sinh cảnh báo.
+- Trang "Truy cập dữ liệu cá nhân" (`/quan-tri/bao-mat/truy-cap-du-lieu`): admin thường xem lượt của mình, superuser xem
+  toàn hệ thống; lọc theo loại dữ liệu và mã chủ thể. API `/api/admin/security/pii-access/`.
+
+#### Added — Trung tâm bảo mật GĐ4: phiên & thiết bị toàn hệ thống, email thiết bị mới
+
+- Trang "Phiên & thiết bị" (`/quan-tri/bao-mat/phien`, superuser): mọi phiên đang sống ở ba cổng, ô số phiên theo cổng,
+  tìm theo email/mã tài khoản, sắp xếp theo hoạt động/IP; thu hồi một phiên, hàng loạt, mọi phiên từ một IP (cần xác thực
+  lại), và "Đăng xuất toàn cổng" (tăng `auth_revision` của mọi tài khoản cổng đó trừ người thao tác, cần lý do + TOTP).
+  API `/api/admin/security/sessions/` (+ `summary`, `revoke`, `revoke-portal`); mọi thao tác ghi nhật ký và sự kiện.
+- `AuthSession` lưu quốc gia (`CF-IPCountry`). Ứng viên/NTD đăng nhập từ tổ hợp thiết bị + quốc gia chưa thấy trong 90
+  ngày nhận email "Đăng nhập từ thiết bị mới" (song ngữ, link tới trang bảo mật); bật/tắt bằng
+  `SECURITY_NEW_DEVICE_EMAIL_ENABLED`.
+
+#### Added — Trung tâm bảo mật GĐ3: TOTP bắt buộc cho admin, trang Kiểm soát truy cập (ADR-0037)
+
+- Đăng nhập cổng quản trị thành hai bước: mật khẩu đúng chỉ trả `mfa_token` (ký, hạn 5 phút, gắn IP + User-Agent);
+  `POST /api/auth/admin/mfa/verify/` nhận mã TOTP hoặc mã dự phòng rồi mới phát phiên (`auth_method='mfa'`). Admin
+  chưa có thiết bị phải quét QR đăng ký ngay (`/admin/mfa/setup/`), nhận 10 mã dự phòng một lần. TOTP RFC 6238 viết
+  bằng thư viện chuẩn, secret mã hóa Fernet (`ADMIN_MFA_ENCRYPTION_KEY`), chặn dùng lại mã trong cửa sổ 30 giây, sai
+  5 lần thì hủy challenge; mỗi lần sai ghi sự kiện `mfa_failed` (luật dò mã sinh cảnh báo).
+- Xác thực lại bằng TOTP (`/auth/admin/mfa/reauth/`, hạn `ADMIN_REAUTH_MAX_AGE_MINUTES`) trước thao tác nhạy cảm: xuất
+  nhật ký, đổi cấu hình hệ thống, tạo/gỡ quy tắc IP, đặt lại TOTP. Frontend tự mở hộp nhập mã khi gặp
+  `mfa_reauth_required` rồi gửi lại request (`shared/api/step-up.js`).
+- Superuser đặt lại TOTP của admin khác (`/api/admin/accounts/{id}/mfa-reset/`, kèm lý do, thu hồi phiên) hoặc qua lệnh
+  `manage.py reset_admin_mfa`. "Tài khoản của tôi" → Bảo mật có trạng thái TOTP và tạo lại mã dự phòng.
+- Production bắt buộc Cloudflare Access (`CLOUDFLARE_ACCESS_OPTIONAL=True` để bỏ qua có chủ đích) và khóa TOTP Fernet riêng.
+- Trang "Kiểm soát truy cập" (`/quan-tri/bao-mat/kiem-soat-truy-cap`, superuser): quản trị viên + cấp + trạng thái TOTP,
+  quy tắc IP (chặn có thời hạn, allowlist quản trị, chống tự khóa), ma trận quyền sinh từ `require_superuser` của view
+  (`/api/admin/security/permission-matrix/`), chính sách đăng nhập/phiên chỉ đọc.
+
+#### Added — Trung tâm bảo mật GĐ2: phát hiện mối đe dọa, quy tắc IP, cảnh báo realtime + Telegram
+
+- Luật phát hiện chạy ngay khi ghi `SecurityEvent`: dò mật khẩu một tài khoản (≥10 lần/15 phút), credential stuffing
+  (một IP thử ≥20 tài khoản/10 phút, tự chặn IP `SECURITY_AUTO_BLOCK_MINUTES`), password spraying, phát lại refresh
+  token, admin đăng nhập từ IP mới hoặc ngoài `SECURITY_ADMIN_HOME_COUNTRIES`, dò API quản trị (403 liên tục), bị
+  throttle liên tục, tệp tải lên chứa mã độc (ClamAV). Cảnh báo cùng fingerprint gộp lại, chỉ báo khi mới hoặc nâng mức.
+- `SecurityAlert` với vòng đời Mới → Đang xử lý → Đã xử lý/Báo nhầm, nâng thành sự cố (hạn thông báo 72 giờ theo Nghị
+  định 13/2023); mọi thao tác ghi nhật ký quản trị. API superuser `/api/admin/security/alerts/` (+ `summary`, `actions`).
+- `IPRule` + `IPRuleMiddleware`: chặn IP/dải IP (có hạn hoặc vĩnh viễn) và allowlist riêng cho `/api/admin/`; chặn
+  thao tác tự khóa chính mình; danh sách cache theo phiên bản. API `/api/admin/security/ip-rules/`.
+- Kênh báo: badge "Cảnh báo mối đe dọa" trên sidebar cập nhật realtime (`admin.queue.changed`), Telegram cho mức cao/
+  nghiêm trọng vào `SECURITY_TELEGRAM_CHAT_ID`. Hàm gửi Telegram tách ra `common/http/telegram.py`, dùng chung với góp ý.
+- Trang quản trị "Cảnh báo mối đe dọa" (`/quan-tri/bao-mat/canh-bao`, superuser): ô trạng thái, bảng, chi tiết bằng
+  chứng, xử lý kèm ghi chú, chặn IP 24 giờ, mở thẳng từ link `?alert=` trong tin Telegram.
+
+#### Added — Trung tâm bảo mật GĐ1: sự kiện bảo mật, nhật ký kiểm toán chống sửa ([ADR-0037](docs/adr/adr-0037-security-center.md))
+
+- App `apps/security` với `SecurityEvent` (chỉ thêm): đăng nhập thành công/thất bại, đăng xuất, phát lại refresh
+  token, đổi/đặt lại mật khẩu, captcha không đạt, Cloudflare Access từ chối, bị throttle, bị từ chối quyền ở
+  `/api/admin/`. Đăng nhập sai lưu HMAC của email, không lưu email thô; có IP, quốc gia (`CF-IPCountry`), User-Agent,
+  `sid`. Nơi phát gọi `common.security.signals.emit_security_event`, lỗi ghi sự kiện không làm hỏng request.
+  API superuser `GET /api/admin/security/events/`. Hạn lưu `SECURITY_EVENT_RETENTION_DAYS` (180 ngày).
+- `AdminAccessAuditLog` ghi thêm IP, User-Agent, `sid` của request (middleware `RequestContextMiddleware`), nối chuỗi
+  băm SHA-256 (`prev_hash`/`row_hash`, chèn tuần tự bằng advisory lock) và không sửa/xóa được qua model. Lệnh
+  `manage.py verify_audit_chain` chỉ ra dòng bị sửa hoặc mất. Hạn lưu `ADMIN_AUDIT_RETENTION_DAYS` (730 ngày).
+- `GET /api/admin/audit-logs/` lọc thêm theo người thực hiện, đối tượng, IP, khoảng ngày, tìm kiếm, sắp xếp phía
+  server; `GET /api/admin/audit-logs/export/` xuất CSV (superuser, 10 lần/giờ, chống chèn công thức, chính lượt xuất
+  được ghi nhật ký). Hàm chống chèn công thức CSV tách ra `common/files/csv_cells.py`, dùng chung với xuất hồ sơ NTD.
+- Trang quản trị "Nhật ký kiểm toán" (`/quan-tri/bao-mat/nhat-ky`, design system mới): tab Thao tác quản trị (admin
+  thường xem của mình, superuser mặc định toàn hệ thống, xuất CSV) và Sự kiện bảo mật (superuser).
+- Sidebar admin: nhóm mới "Bảo mật & dữ liệu" (Nhật ký kiểm toán, Kiểm soát truy cập thay hai mục Quản trị
+  viên/Lời mời, Yêu cầu dữ liệu cá nhân chuyển từ "Cần xử lý"); "Cấu hình hệ thống" thành mục đơn, bỏ nhóm "Hệ thống".
+
+#### Changed — Form đổi mật khẩu gọn hơn
+
+- Form dùng chung ba cổng xếp hai ô một hàng (Email | Mật khẩu hiện tại, Mật khẩu mới | Nhập lại), điều kiện mật
+  khẩu trải hết chiều ngang dưới hai ô mới; ô "Đăng xuất khỏi các thiết bị khác" cùng hàng với nút Hủy/Cập nhật
+  (căn phải). Di động vẫn một cột. Trang mật khẩu NTD nới khung lên `max-w-3xl`.
+
+#### Changed — Trang "Thông tin cá nhân" của ứng viên
+
+- "Hồ sơ cá nhân" đổi tên thành "Thông tin cá nhân" (menu tài khoản, tiêu đề trang). Thêm ô Ngày sinh (chặn ngày
+  tương lai và dưới 15 tuổi) và Giới thiệu bản thân (tối đa 1.000 ký tự). Form xếp hai ô một hàng, một cột trên di động.
+- API `/api/candidate/profile/` đọc/sửa thêm `date_of_birth`, `bio`; lưu chỉ ghi các trường được gửi.
+- Cột "Mức độ phù hợp" trong bảng hồ sơ ứng tuyển của NTD có nhãn "Tham khảo" (rê chuột: điểm AI chỉ để tham khảo,
+  NTD tự xem hồ sơ trước khi quyết định); chế độ thẻ trên di động ghi "Mức độ phù hợp (Tham khảo)".
+- Tab "Đánh giá AI" trong drawer hồ sơ: vòng điểm quét tới điểm và số đếm lên cùng nhịp, thanh tiêu chí hiện lần
+  lượt (tắt khi người dùng chọn giảm chuyển động); thêm test bấm chip mức phù hợp mở thẳng tab này.
+- Nút "Xem tất cả" trong menu lĩnh vực ở header dùng khóa i18n (đưa chốt chuỗi viết cứng của `widgets/main` về đúng trần).
+#### Fixed — Bộ lọc tin trùng tên, cột lịch phỏng vấn lệch (NTD)
+
+- Ô chọn tin (lọc hồ sơ ứng tuyển, kho ứng viên, tìm CV) chỉ hiện tên nên hai tin trùng tên không biết chọn tin
+  nào. Mỗi mục giờ có thêm dòng "mã tin · trạng thái · nơi làm · số ứng viên", danh sách xổ rộng tối thiểu 24rem;
+  `Combobox` lọc theo cả tên và dòng mô tả nên gõ mã tin là ra.
+- Danh sách lịch phỏng vấn lệch cột: nút "Tham gia" nằm ngoài lưới làm dòng có nút hẹp lại, trạng thái bị đẩy
+  sang trái. Mỗi dòng giờ giữ sẵn ô hành động cố định, cột người phỏng vấn và trạng thái cũng cố định độ rộng.
+
+#### Changed — Menu header ứng viên gọn và thẳng hàng
+
+- Gần 30 lĩnh vực từng xếp một cột làm menu cao quá màn hình. Nhóm nghề và lĩnh vực giờ chung một cột, mỗi
+  nhóm chia 3 cột; lĩnh vực hiện 12 mục đầu, "Xem tất cả" mở phần còn lại ngay trong menu.
+- Menu "Cẩm nang nghề nghiệp" căn trái theo nút như "Việc làm"/"Tạo CV" (trước căn giữa nút nên lệch sang trái
+  tới dưới logo), bỏ mũi tên, cùng bo góc và bóng.
+
+#### Fixed — Tab trang Tài khoản người dùng (quản trị)
+
+- Bấm tab "Ứng viên", "Quản trị viên", "Lời mời quản trị" không chuyển được: `VERIFICATION_QUERY_KEYS` đã đổi sang
+  object ở lần làm lại hàng chờ xác thực NTD nhưng `changeTab` vẫn gọi `.forEach`, ném lỗi trước khi đổi URL.
+  Thêm test bấm đổi tab.
+
+#### Changed — Tiếng tin nhắn ProCV Connect, nút tìm việc
+
+- Tiếng tin nhắn mới (`message.mp3`) đổi sang tiếng chuông tin nhắn mới, đã cắt lặng, mono 48 kbps (8 KB).
+- Tin đến đúng hội thoại đang mở (ứng viên và NTD) giờ có tiếng nhẹ, không toast; bên kia gửi liền nhiều tin chỉ
+  kêu một lần trong 2 giây, theo công tắc tắt chuông, chỉ một tab kêu. Tin ở hội thoại khác vẫn toast kèm tiếng.
+- Nút "Tìm kiếm" trên thanh tìm việc (`/viec-lam`) đổi sang nút kính (trắng mờ, viền sáng): trước đây cùng màu với cuối
+  gradient của thanh nên chìm vào nền khi admin đổi màu thương hiệu sang xanh đậm.
+
+#### Changed — Cân lại bảng tin nhà tuyển dụng
+
+- Bố cục hai cột trên trang rộng: cột chính là tin gần đây và ứng viên mới nhất, cột phụ là phễu tuyển dụng,
+  lịch phỏng vấn sắp tới và Huy hiệu Sấm Chớp; mobile xếp một cột.
+- Mỗi tin gần đây có dải tiến độ hồ sơ 5 bước (nhận, phù hợp, phỏng vấn, trúng tuyển, không phù hợp), đếm cùng
+  cách với phễu; `recent_jobs[].pipeline` trong `/employer/dashboard/`.
+- Bốn ô số liệu đổi sang việc cần theo dõi: tin đang tuyển (kèm số tin hết hạn trong 7 ngày), hồ sơ mới, hồ sơ
+  7 ngày qua so với 7 ngày trước, phỏng vấn sắp tới (kèm số buổi hôm nay).
+- Khối "Lịch phỏng vấn sắp tới" (14 ngày, dùng API lịch sẵn có), bấm mở đúng buổi trên trang lịch; chỉ hiện khi
+  đã mở dữ liệu ứng viên.
+- Bỏ biểu đồ xu hướng 7 ngày (tổng tuần lên ô số liệu), thẻ công ty (mã NTD đã ở sidebar) và ô lượt xem;
+  API bỏ `application_activity`, `summary.job_views`, thông tin công ty trong `account`.
+
 #### Changed — Header và footer trang marketing NTD
 
 - Header: nav chữ xám đậm, trang đang mở có gạch chân màu thương hiệu (trước đây link bị style `a` của antd

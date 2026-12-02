@@ -52,6 +52,13 @@ describe('AcceptAdminInvitation', () => {
     )
   })
 
+  it('ignores text pasted after the token (e.g. a newline copied from a log)', async () => {
+    renderFeature('/quan-tri/loi-moi?token=abc%3A1x%3Asig-_9%5Cn%5CnLi%C3%AAn')
+
+    await screen.findByRole('heading', { name: 'Hoàn tất tài khoản quản trị' })
+    expect(api.validateAdminInvitation).toHaveBeenCalledWith('abc:1x:sig-_9', expect.anything())
+  })
+
   it('activates the account after setting a password', async () => {
     const user = userEvent.setup()
     api.acceptAdminInvitation.mockResolvedValue({

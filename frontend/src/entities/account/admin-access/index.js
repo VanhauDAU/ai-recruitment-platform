@@ -3,7 +3,7 @@ export {
   firstAccessibleAdminRoute,
 } from './model/access-policy'
 export { adminAccessKeys } from './api/admin-access.keys'
-export { getAdminAuditLogs } from './api/admin-access.api'
+export { downloadAdminAuditLogs, getAdminAuditLogs } from './api/admin-access.api'
 export {
   auditActionLabel,
   auditSourceLabel,

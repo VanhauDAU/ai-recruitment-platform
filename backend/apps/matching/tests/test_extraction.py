@@ -124,6 +124,23 @@ class FactsTests(SimpleTestCase):
         # Dòng dưới không phải một mốc thời gian đứng riêng thì không ghép.
         self.assertIsNone(facts.stacked_range(['2026-03', 'Kế toán viên', 'Công ty C'], 0, NOW))
 
+    def test_date_span_keeps_what_the_cv_wrote(self):
+        cases = {
+            'Công ty A  03/2022 - Nay': ('2022-03', None, (11, 24)),
+            'Backend Developer | Sep 2019 – Jul 2020': ('2019-09', '2020-07', (20, 39)),
+            # CV chỉ ghi năm thì giữ năm, không bịa ra tháng như khi tính số tháng kinh nghiệm.
+            'Đại học B 2015 - 2019': ('2015', '2019', (10, 21)),
+            '2026-03': ('2026-03', None, (0, 7)),
+        }
+        for line, expected in cases.items():
+            with self.subTest(line=line):
+                self.assertEqual(facts.date_span(line), expected)
+        self.assertIsNone(facts.date_span('IELTS 2019 2021'))
+        self.assertEqual(
+            facts.stacked_span(['12/2024 CÔNG TY B', 'Hiện tại Manual Tester'], 0),
+            ('2024-12', None, (0, 7), 1, 8),
+        )
+
     def test_degree_words_win_over_institution_names(self):
         self.assertEqual(facts.education_level('Cao đẳng Kế toán — Trường Đại học X'), 'college')
         self.assertEqual(facts.education_level('National University of Economics'), 'university')
@@ -298,6 +315,20 @@ class UploadedProfileTests(SimpleTestCase):
         self.assertEqual(layout.section('references'), ['Trần Bình'])
         self.assertEqual(layout.section('activities'), ['Tình nguyện viên'])
 
+    def test_bulleted_line_naming_a_section_stays_in_its_list(self):
+        layout = read_layout(
+            'Nguyễn An\nKINH NGHIỆM LÀM VIỆC\nCông ty A  03/2023 - 03/2024\n'
+            '• Xây dựng website bán hàng\n• Website dự án:\n• https://a.vn\n'
+            'Công ty B  05/2022 - 01/2023\n• Website dự án:\n• https://b.vn\n'
+            '► Dự án\nỨng dụng quản lý kho'
+        )
+
+        # "• Website dự án:" giữa các gạch đầu dòng là nội dung việc làm, không mở mục Dự án;
+        # tiêu đề trang trí bằng ký hiệu đứng một mình vẫn là tiêu đề.
+        self.assertIn('Công ty B  05/2022 - 01/2023', layout.section('experience'))
+        self.assertIn('• https://b.vn', layout.section('experience'))
+        self.assertEqual(layout.section('projects'), ['Ứng dụng quản lý kho'])
+
     def test_free_form_closing_section_is_not_part_of_the_section_above(self):
         layout = read_layout(
             'Nguyễn An\nDanh hiệu và giải thưởng\n2025 Giải Nhất cuộc thi lập trình\n'
@@ -336,6 +367,94 @@ class UploadedProfileTests(SimpleTestCase):
         shown = json.dumps(profile['sections'], ensure_ascii=False)
         for hidden in ('example.com', '0901234567', 'Trần Bình', 'Nguyễn An'):
             self.assertNotIn(hidden, shown)
+        self.assertEqual(schema_errors(profile), [])
+
+    def test_dated_lines_split_experience_and_education_into_items(self):
+        text = (
+            'Nguyễn An\nan@example.com\nMục tiêu nghề nghiệp\n' + 'x ' * 150 + '\n'
+            'Kinh nghiệm làm việc\n'
+            'Công ty A  0 3 / 2 0 2 2 - Nay\nKế toán viên\n• Lập báo cáo thuế hằng tháng.\n'
+            'Công ty B\nPosition: Kế toán tổng hợp  Duration: 01/2020 - 02/2022\n'
+            'Project: Chuyển đổi phần mềm kế toán\n• Đối chiếu công nợ với khách hàng.\n'
+            'Backend Developer | Công ty C · Remote | Sep 2018 – Dec 2019\n• Viết API thanh toán.\n'
+            'Học vấn\nTrường Đại học D  2014 - 2018\nCử nhân Kế toán\n'
+        )
+        profile = text_cv_profile(text, catalog(), today=TODAY)
+        sections = {section['key']: section['items'] for section in profile['sections']}
+
+        self.assertEqual(
+            [(i['title'], i['subtitle'], i['start'], i['end']) for i in sections['experience']],
+            [
+                # Chữ số in giãn cách vẫn đọc được ngày; "Nay" là đang làm.
+                ('Kế toán viên', 'Công ty A', '2022-03', None),
+                # Nhãn "Position:", "Duration:" được bỏ; dòng dự án ở dưới vẫn là nội dung.
+                ('Kế toán tổng hợp', 'Công ty B', '2020-01', '2022-02'),
+                ('Backend Developer', 'Công ty C · Remote', '2018-09', '2019-12'),
+            ],
+        )
+        self.assertEqual(
+            sections['experience'][1]['lines'],
+            ['Project: Chuyển đổi phần mềm kế toán', '• Đối chiếu công nợ với khách hàng.'],
+        )
+        self.assertEqual(
+            [(i['title'], i['subtitle'], i['start'], i['end']) for i in sections['education']],
+            [('Cử nhân Kế toán', 'Trường Đại học D', '2014', '2018')],
+        )
+        self.assertEqual(schema_errors(profile), [])
+
+    def test_section_without_dates_stays_one_block(self):
+        profile = text_cv_profile(
+            'Nguyễn An\nKinh nghiệm làm việc\nCông ty A\nKế toán viên\n• Lập báo cáo thuế.\n'
+            + 'x ' * 200,
+            catalog(),
+            today=TODAY,
+        )
+        experience = next(s for s in profile['sections'] if s['key'] == 'experience')
+        self.assertEqual(len(experience['items']), 1)
+        self.assertEqual(
+            (experience['items'][0]['title'], experience['items'][0]['start']), ('', None)
+        )
+        self.assertIn('• Lập báo cáo thuế.', experience['items'][0]['lines'])
+
+    def test_contacts_come_from_the_header_and_the_file_links(self):
+        text = (
+            'Nguyễn An\nan@example.com | 0901 234 567 | linkedin.com/in/an-nguyen-123456789\n'
+            'www.an-portfolio.dev\n'
+            'Dự án\nCửa hàng trực tuyến github.com/annguyen/shop, doanh thu 500.000.000 đồng.\n'
+            'Người giới thiệu\nTrần Bình binh@example.com\n'
+        ) + 'x ' * 150
+        links = [
+            'https://github.com/annguyen',
+            'https://github.com/annguyen/shop',
+            'https://shop-demo.vercel.app/',
+            'mailto:an@example.com',
+        ]
+
+        contacts = text_cv_profile(text, catalog(), links=links, today=TODAY)['contacts']
+
+        self.assertEqual(
+            [(contact['kind'], contact['value'], contact['url']) for contact in contacts],
+            [
+                ('email', 'an@example.com', 'mailto:an@example.com'),
+                ('phone', '0901 234 567', 'tel:0901234567'),
+                (
+                    'linkedin',
+                    'linkedin.com/in/an-nguyen-123456789',
+                    'https://linkedin.com/in/an-nguyen-123456789',
+                ),
+                # Repo và trang demo của dự án không phải liên hệ.
+                ('github', 'github.com/annguyen', 'https://github.com/annguyen'),
+                ('website', 'an-portfolio.dev', 'https://www.an-portfolio.dev'),
+            ],
+        )
+
+    def test_builder_contacts_come_from_personal_info(self):
+        document = builder_document(section('skills', {'name': 'ReactJS', 'level': 4}))
+        document['personal_info'].update(phone='0901234567', website='https://github.com/an')
+        profile = cv_profile(document, catalog(), today=TODAY)
+        self.assertEqual(
+            [contact['kind'] for contact in profile['contacts']], ['email', 'phone', 'github']
+        )
         self.assertEqual(schema_errors(profile), [])
 
     def test_builder_sections_are_structured_items(self):

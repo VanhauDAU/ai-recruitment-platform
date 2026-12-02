@@ -49,7 +49,7 @@ việc chuyển vào [`archive/`](archive/README.md).
 ## adr — Quyết định kiến trúc
 
 [Danh sách đầy đủ, trạng thái và quan hệ thay thế](adr/README.md) của ADR-0012 đến
-ADR-0034.
+ADR-0037.
 
 ## 03-database
 
@@ -78,6 +78,7 @@ ADR-0034.
 | [quan-tri-thong-bao-da-cong.md](05-huong-dan/quan-tri-thong-bao-da-cong.md) | Thao tác quản trị thông báo đa cổng |
 | [quy-trinh-pull-request.md](05-huong-dan/quy-trinh-pull-request.md) | Nhánh, commit, PR, CHANGELOG và cổng kiểm tra |
 | [tieu-chuan-kiem-thu.md](05-huong-dan/tieu-chuan-kiem-thu.md) | Chuẩn test: tầng đặt test, ngân sách thời gian, chia shard CI, lệnh chạy nhanh |
+| [huong-dan-trung-tam-bao-mat.md](05-huong-dan/huong-dan-trung-tam-bao-mat.md) | Dùng và kiểm thử Trung tâm bảo mật: TOTP admin, cảnh báo, quy tắc IP, phiên, nhật ký, dữ liệu cá nhân |
 
 ## 06-deployment
 

@@ -6,6 +6,7 @@ from django.test import SimpleTestCase
 from ..services.cv_document import (
     CvDocumentRejected,
     clean_document_text,
+    extract_cv_links,
     heading_section,
     looks_like_cv,
     read_cv_document,
@@ -33,6 +34,30 @@ class CvRecognitionTests(SimpleTestCase):
             source = BytesIO(content)
             self.assertIn('an.nguyen@example.com', read_cv_document(source, file_type))
             self.assertEqual(source.tell(), 0)
+
+    def test_links_stored_in_the_file_are_read_even_when_not_printed(self):
+        from docx import Document
+        from docx.opc.constants import RELATIONSHIP_TYPE
+        from pypdf import PdfReader, PdfWriter
+        from pypdf.annotations import Link
+
+        writer = PdfWriter(clone_from=PdfReader(BytesIO(pdf_bytes())))
+        for url in ('https://github.com/an', 'mailto:an@example.com', 'https://github.com/an'):
+            writer.add_annotation(0, Link(rect=(50, 700, 120, 712), url=url))
+        pdf = BytesIO()
+        writer.write(pdf)
+        document = Document(BytesIO(docx_bytes()))
+        document.part.relate_to('https://linkedin.com/in/an', RELATIONSHIP_TYPE.HYPERLINK, True)
+        docx = BytesIO()
+        document.save(docx)
+
+        self.assertEqual(
+            extract_cv_links(pdf, 'pdf'), ['https://github.com/an', 'mailto:an@example.com']
+        )
+        self.assertEqual(pdf.tell(), 0)
+        self.assertEqual(extract_cv_links(docx, 'docx'), ['https://linkedin.com/in/an'])
+        # A broken structure yields no links instead of failing the CV read.
+        self.assertEqual(extract_cv_links(BytesIO(b'not a pdf'), 'pdf'), [])
 
     def test_rejection_codes_for_scans_and_non_cv_files(self):
         cases = (
