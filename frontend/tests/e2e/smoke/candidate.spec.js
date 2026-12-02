@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { APPLICATION_RULES, mockPublicApi } from './helpers'
+import { APPLICATION_RULES, chooseSelectOption, mockPublicApi } from './helpers'
 
 const API_ROUTE = /^https?:\/\/[^/]+\/api\/.*$/
 const EMAIL_NOTIFICATION_DEFAULTS = {
@@ -657,10 +657,7 @@ test('candidate smoke: verified badge and job report modal work on desktop and m
   })).toBeVisible()
   await expect(dialog.getByText('Junior NodeJS')).toBeVisible()
 
-  await dialog.getByRole('combobox', { name: 'Lý do báo cáo' }).click()
-  await page.locator('.ant-select-item-option-content', {
-    hasText: 'Lừa đảo, thu phí ứng viên',
-  }).click()
+  await chooseSelectOption(page, dialog.getByRole('combobox', { name: 'Lý do báo cáo' }), 'Lừa đảo, thu phí ứng viên')
   await dialog.getByRole('textbox', { name: 'Mô tả chi tiết' })
     .fill('Nhà tuyển dụng yêu cầu ứng viên đóng phí.')
   await dialog.getByRole('button', { name: 'Gửi báo cáo' }).click()

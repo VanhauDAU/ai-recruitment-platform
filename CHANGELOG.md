@@ -16,6 +16,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Fixed — CI trên `main` xanh lại sau #557
+
+- E2E nhóm CV ứng tuyển: mốc kinh nghiệm đang làm của hồ sơ trích xuất (extract-v6) giờ hiện nhãn "Hiện tại" thay
+  cho chữ "nay"; test kiểm tra theo giao diện mới.
+- E2E `announcement-admin` (mobile) và báo cáo tin của ứng viên: click tab antd và chọn option lúc ngăn/dropdown còn
+  chạy hiệu ứng có thể bị rơi trên runner CI; dùng helper `selectTab`/`chooseSelectOption` có sẵn.
+- `secrets-scan`: hai phát hiện `generic-api-key` ở commit f40e5266 là dương tính giả (vector tham chiếu RFC 6238 trong
+  test TOTP, khóa giả trong test giao diện); ghi vào `.gitleaksignore`.
 #### Added — Kết quả tập test của mô hình đối sánh (chạy một lần)
 
 - Chạy `evaluate.py --split test --final` một lần trên tập test vàng (200 cặp, 20 tin), cùng bộ

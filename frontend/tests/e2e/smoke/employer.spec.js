@@ -1739,7 +1739,8 @@ test('employer applications: grouped CV workspace is clear across responsive lay
   // Hồ sơ trích xuất từ CV đã nộp, xem thay cho CV gốc để đối chiếu.
   await cvPreview.getByText('Hồ sơ trích xuất', { exact: true }).click()
   await expect(cvPreview.getByText('Công ty Sao Mai')).toBeVisible()
-  await expect(cvPreview.getByText('03/2022 – nay')).toBeVisible()
+  // extract-v6: mốc đang làm hiển thị nhãn "Hiện tại" thay cho chữ "nay".
+  await expect(cvPreview.getByText(/03\/2022 –\s*Hiện tại/)).toBeVisible()
   await cvPreview.getByText('CV gốc', { exact: true }).click()
   await expect(cvPreview.getByLabel('Xem trước CV single_column_v1 trang 1')).toBeVisible()
 
