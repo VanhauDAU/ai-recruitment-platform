@@ -458,7 +458,9 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   const authorizationRadio = page.getByRole('radio', { name: 'Giấy ủy quyền và Giấy tờ định danh' })
   await expect(businessRegistrationRadio).toBeChecked()
   await expect(page.getByRole('img', { name: 'Minh họa giấy chứng nhận đăng ký doanh nghiệp' })).toHaveAttribute('src', '/images/employer/business-registration-sample.jpg')
-  expect((await authorizationRadio.boundingBox()).y).toBeGreaterThan((await businessRegistrationRadio.boundingBox()).y)
+  // Hai thẻ cạnh nhau trên màn rộng, xếp dọc trên điện thoại: ủy quyền luôn đứng sau.
+  const [businessBox, authorizationBox] = [await businessRegistrationRadio.boundingBox(), await authorizationRadio.boundingBox()]
+  expect(authorizationBox.y > businessBox.y || authorizationBox.x > businessBox.x).toBe(true)
 
   await authorizationRadio.check()
   const authorizationHeading = page.getByRole('heading', { name: 'Giấy ủy quyền *' })
