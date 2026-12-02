@@ -6,4 +6,4 @@ import { lazy } from 'react'
 export const LegacyPathFallbackPage = lazy(() => import('../redirects/LegacyPathFallback'))
 
 // Trang xem mẫu design system (/__ui): chỉ có khi chạy dev, bản build bỏ hẳn nhánh này.
-export const UiGalleryPage = import.meta.env.DEV ? lazy(() => import('@/pages/common/ui-gallery/UiGallery')) : null
+export const UiGalleryPage = import.meta.env.PROD ? null : lazy(() => import('@/pages/common/ui-gallery/UiGallery'))
