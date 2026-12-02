@@ -91,7 +91,9 @@ export default function ApplicationCvPreview({
             publicId={selectedPublicId}
             candidateName={candidateName}
             jobTitle={selectedApplication?.job_title || ''}
-            disabledReason={sourceFile ? m.employer_workspace_app_share_disabled_uploaded() : ''}
+            // CV tải lên chia sẻ bằng hồ sơ trích xuất, chỉ có khi ứng viên đồng ý phân tích AI.
+            sharesProfile={sourceFile}
+            disabledReason={sourceFile && !snapshot?.allow_ai_analysis ? m.employer_workspace_app_share_disabled_uploaded() : ''}
           />
           {zoomable && <ZoomControls zoom={zoom} />}
         </div>

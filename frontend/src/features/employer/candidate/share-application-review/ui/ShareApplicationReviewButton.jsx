@@ -130,9 +130,10 @@ function ShareDialogBody({ publicId, candidateName, jobTitle }) {
 
 /**
  * Mời người phụ trách (không cần tài khoản) đánh giá hồ sơ này qua link.
+ * `sharesProfile`: CV tải lên, người nhận đọc hồ sơ trích xuất thay cho tệp gốc.
  * `disabledReason` giải thích vì sao hồ sơ không chia sẻ được.
  */
-export default function ShareApplicationReviewButton({ publicId, candidateName, jobTitle, disabledReason = '' }) {
+export default function ShareApplicationReviewButton({ publicId, candidateName, jobTitle, sharesProfile = false, disabledReason = '' }) {
   const [open, setOpen] = useState(false)
   const trigger = (
     <Button size="sm" icon={<Share2Icon aria-hidden />} disabled={!publicId || Boolean(disabledReason)} onClick={() => setOpen(true)}>
@@ -147,7 +148,7 @@ export default function ShareApplicationReviewButton({ publicId, candidateName, 
         size="lg"
         onClose={() => setOpen(false)}
         title={m.employer_workspace_share_modal_title()}
-        description={m.employer_workspace_share_intro()}
+        description={sharesProfile ? m.employer_workspace_share_intro_profile() : m.employer_workspace_share_intro()}
       >
         {open && <ShareDialogBody publicId={publicId} candidateName={candidateName} jobTitle={jobTitle} />}
       </Dialog>

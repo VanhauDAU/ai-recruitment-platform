@@ -42,12 +42,22 @@ describe('ApplicationCvPreview', () => {
 
     expect(await screen.findByTitle('cv.pdf')).toHaveAttribute('src', expect.stringContaining('blob:cv-file'))
     expect(screen.getByText('CV tải lên · Tệp CV ứng viên đã nộp')).toBeInTheDocument()
-    // Không ẩn danh được tệp nên không mời người ngoài đánh giá.
+    // Ứng viên không đồng ý phân tích AI: không có hồ sơ trích xuất để chia sẻ thay tệp.
     expect(screen.getByRole('button', { name: /Mời đánh giá/ })).toBeDisabled()
 
     await user.click(screen.getByRole('button', { name: /Tải PDF/ }))
 
     await waitFor(() => expect(api.getApplicationCvFile).toHaveBeenCalledWith('app_1', { download: true }))
     expect(api.requestApplicationCvExport).not.toHaveBeenCalled()
+  })
+
+  it('invites a reviewer for an uploaded CV through its extracted profile when the candidate opted in to AI', async () => {
+    const user = userEvent.setup()
+    renderPreview({ submitted_cv_title: 'cv.pdf', allow_ai_analysis: true, cv: { has_source_file: true } })
+
+    const invite = screen.getByRole('button', { name: /Mời đánh giá/ })
+    expect(invite).toBeEnabled()
+    await user.click(invite)
+    expect(await screen.findByRole('dialog')).toHaveTextContent('CV này là tệp tải lên nên họ xem hồ sơ trích xuất từ CV')
   })
 })

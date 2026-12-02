@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ClipboardCheckIcon, EyeOffIcon, LinkIcon } from 'lucide-react'
 import { useParams } from 'react-router'
 import { applicationKeys, getPublicApplicationReview } from '@/entities/application/application'
+import { ExtractedProfile } from '@/entities/application/job-fit'
 import { CvDocumentPreview } from '@/entities/cv/cv'
 import { ReviewScorecardForm } from '@/features/employer/candidate/submit-application-review'
 import { m } from '@/shared/config/i18n'
@@ -49,12 +50,15 @@ export default function ApplicationReview() {
         <p className="m-0 mt-1 text-xs text-fg-subtle">{m.employer_job_review_sent_to({ name: data.reviewer_name, date: formatDateTime(data.expires_at) })}</p>
         {data.message && <p className="m-0 mt-3 rounded-lg bg-subtle p-3 text-sm text-fg-muted">“{data.message}”</p>}
         <p className="m-0 mt-3 flex items-center gap-1.5 text-xs text-fg-subtle">
-          <EyeOffIcon aria-hidden className="size-3.5" /> {m.employer_job_review_deidentified()}
+          <EyeOffIcon aria-hidden className="size-3.5" /> {data.profile ? m.employer_job_review_deidentified_profile() : m.employer_job_review_deidentified()}
         </p>
       </header>
       <div className="grid items-start gap-4 lg:grid-cols-12">
         <section aria-label={m.employer_job_review_cv_aria()} className="min-w-0 overflow-hidden rounded-xl border border-line bg-subtle lg:col-span-8">
-          {data.cv?.template_renderer_key ? (
+          {data.profile ? (
+            // CV tải lên: hồ sơ trích xuất thay cho tệp gốc (tệp không che được liên hệ).
+            <div className="m-3 rounded-lg bg-surface p-5"><ExtractedProfile profile={data.profile} /></div>
+          ) : data.cv?.template_renderer_key ? (
             <div ref={containerRef} className="flex w-full justify-center p-3">
               <div className="h-fit overflow-hidden rounded-sm bg-white shadow-overlay" style={{ zoom }}>
                 <CvDocumentPreview

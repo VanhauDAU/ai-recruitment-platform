@@ -644,6 +644,7 @@
   "employer_job_review_invite": "{company} invites you to review an application",
   "employer_job_review_sent_to": "Sent to {name} · Expires {date}",
   "employer_job_review_deidentified": "Photo, email, phone number, address and references are hidden for an unbiased review.",
+  "employer_job_review_deidentified_profile": "This is the profile extracted from the candidate's uploaded CV file; email, phone, photo and other personal details were removed for a fair review.",
   "employer_job_review_cv_aria": "Candidate CV",
   "employer_job_review_no_preview": "This CV has no preview yet",
   "employer_job_review_scorecard": "Scorecard",

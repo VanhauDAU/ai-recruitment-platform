@@ -13,6 +13,7 @@ from .extracted_profile import (
     cv_profile_document,
     owner_cv_profile,
     public_cv_profile,
+    reviewer_cv_profile,
 )
 from .profiles import (
     cvs_for_profile,
@@ -39,6 +40,7 @@ __all__ = [
     'cv_profile_document',
     'owner_cv_profile',
     'public_cv_profile',
+    'reviewer_cv_profile',
     'application_match_annotations',
     'application_match_detail',
     'match_status',
