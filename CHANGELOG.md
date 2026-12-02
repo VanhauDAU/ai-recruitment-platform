@@ -8,6 +8,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Popup thông báo của ứng viên dễ đọc hơn
+
+- Header một dòng (tiêu đề + số mới, nút âm thanh, nút cài đặt dạng icon); "Đánh dấu đã đọc" xuống chân popup, chỉ hiện khi còn thông báo chưa đọc.
+- Danh sách chia nhóm theo ngày ("Hôm nay", "Hôm qua", …) với tiêu đề dính khi cuộn; trong 6 giờ gần nhất ghi "x phút trước", còn lại chỉ ghi giờ.
+- Mỗi loại sự kiện có icon riêng (`candidateNotificationVisual` thay `candidateNotificationTone`): lịch phỏng vấn, trúng tuyển, NTD xem/tải hồ sơ, lời mời ứng tuyển, chưa phù hợp…
+- Dòng chưa đọc có nền xanh nhạt, dòng đã đọc tiêu đề nhạt hơn. `NotificationListItem` thêm prop tùy chọn `icon`, `timeLabel`, `emphasizeUnread`; cổng NTD không đổi.
+- Bottom sheet trên mobile và tab Thông báo của ProCV Connect dùng chung cách hiển thị mới.
+
 #### Changed — Danh sách tin công khai có cache, không tải cột văn bản dài, gunicorn 16 slot
 
 - `GET /api/public/jobs/` cache 60 giây theo bộ tham số lọc (dùng chung cho mọi người xem). Khóa có số phiên bản: mọi lần ghi tin, công ty, NTD, hồ sơ xác thực, chiến dịch, tài khoản hay cấu hình đều tăng phiên bản (`bump_public_cache_version`), nên tin bị ẩn hoặc NTD bị khóa biến mất ngay; trình duyệt không được giữ bản sao.
