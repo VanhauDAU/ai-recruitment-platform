@@ -4,7 +4,7 @@ import { expectAnimatedLoginButton, mockPublicApi } from './helpers'
 // Sidebar trên desktop; dưới 1024px menu nằm trong drawer mở bằng nút "Mở menu".
 async function openWorkspaceNav(page) {
   if (page.viewportSize().width >= 1024) return page.getByTestId('workspace-sidebar')
-  await page.getByRole('button', { name: 'Mở menu' }).click()
+  await page.getByRole('button', { name: 'Mở menu', exact: true }).click()
   return page.getByRole('dialog', { name: 'Mục' })
 }
 
@@ -133,7 +133,7 @@ test('employer smoke: language switcher renders English copy', { tag: '@responsi
 
   // Dưới breakpoint sm switcher nằm trong drawer hamburger.
   if (page.viewportSize().width < 640) {
-    await page.getByRole('button', { name: 'Mở menu' }).click()
+    await page.getByRole('button', { name: 'Mở menu', exact: true }).click()
   }
   await page.getByRole('button', { name: /Đổi ngôn ngữ/ }).last().click()
   await page.getByRole('menuitem', { name: 'English', exact: true }).click()
@@ -438,7 +438,7 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await nav.getByRole('button', { name: 'Tài khoản', exact: true }).click()
   await expect(nav.getByRole('link', { name: 'Cài đặt tài khoản' })).toBeVisible()
   if (page.viewportSize().width < 1024) {
-    await page.getByRole('button', { name: 'Đóng menu' }).click()
+    await page.getByRole('button', { name: 'Đóng menu', exact: true }).click()
   }
   await expect(page.getByText('Xác thực địa chỉ email')).toHaveCount(0)
   await page.getByRole('button', { name: 'Cập nhật Xác thực số điện thoại' }).click()
@@ -449,8 +449,8 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await expectNoHorizontalOverflow(page)
 
   await page.goto('/tuyendung/app/cai-dat/cong-ty?update=true')
-  await expect(page.getByRole('tab', { name: /Tìm kiếm thông tin công ty/ })).toBeVisible()
-  await expect(page.getByRole('tab', { name: /Tạo công ty mới/ })).toBeVisible()
+  await expect(page.getByRole('radio', { name: /Tìm kiếm thông tin công ty/ })).toBeVisible()
+  await expect(page.getByRole('radio', { name: /Tạo công ty mới/ })).toBeVisible()
   await expectNoHorizontalOverflow(page)
 
   await page.goto('/tuyendung/app/cai-dat/giay-phep-kinh-doanh')

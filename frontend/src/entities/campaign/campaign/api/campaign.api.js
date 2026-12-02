@@ -44,7 +44,9 @@ export async function getCampaignActivities(publicId, params = {}) {
 
 export async function getCampaignOptions() {
   const { data } = await api.get('/employer/campaigns/options/')
-  return data.results || data
+  // Luôn trả mảng để Select dựng option không sập khi API trả dạng lạ.
+  const items = Array.isArray(data) ? data : data?.results
+  return Array.isArray(items) ? items : []
 }
 
 export async function getCampaignReport(publicId) {
