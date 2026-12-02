@@ -238,6 +238,8 @@
   "employer_workspace_app_assessment_hint": "Only visible to your employer account.",
   "employer_workspace_app_fit": "Fit",
   "employer_workspace_app_fit_rating": "Candidate fit rating",
+  "employer_workspace_app_fit_reference": "Reference",
+  "employer_workspace_app_fit_reference_hint": "AI score from the CV, for reference only. Review the application yourself before deciding.",
   "employer_workspace_app_internal_note": "Internal note",
   "employer_workspace_app_internal_note_placeholder": "Note strengths, things to verify or next steps...",
   "employer_workspace_app_save_assessment": "Save assessment",

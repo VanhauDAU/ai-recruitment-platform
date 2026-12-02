@@ -1,0 +1,73 @@
+/* Kết luận mức phù hợp (tab Đánh giá AI): vòng điểm quét theo điểm, số đếm lên cùng nhịp,
+   núm ở đầu cung nháy một lần khi dừng; chữ bên cạnh và thanh tiêu chí hiện lần lượt.
+   CSS nạp cùng chunk lười của tab, không vào CSS khởi tạo. Màu theo mức: phù hợp trở lên
+   dùng màu thương hiệu, trung bình hổ phách, thấp thang xám. */
+.amx-verdict {
+  --amx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --amx-sweep: 1100ms;
+  --amx-a: var(--ds-brand);
+  --amx-b: var(--ds-brand-strong);
+  --amx-soft: var(--ds-brand-soft);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--amx-soft) 70%, transparent) 0%, transparent 55%),
+    var(--ds-surface);
+}
+.amx-verdict--medium { --amx-a: var(--ds-warning); --amx-b: var(--ds-warning); --amx-soft: var(--ds-warning-soft); }
+.amx-verdict--low { --amx-a: var(--ds-fg-faint); --amx-b: var(--ds-fg-subtle); --amx-soft: var(--ds-subtle); }
+
+.amx-ring { position: relative; flex-shrink: 0; width: 108px; height: 108px; }
+.amx-ring::before {
+  content: ''; position: absolute; inset: 15px; border-radius: 50%;
+  background: radial-gradient(circle, var(--ds-surface) 55%, color-mix(in srgb, var(--amx-soft) 85%, var(--ds-surface)) 100%);
+  animation: amx-fade 600ms var(--amx-ease) both;
+}
+.amx-ring svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+.amx-ring__track { stroke: var(--ds-subtle); }
+.amx-ring__stop-a { stop-color: var(--amx-a); }
+.amx-ring__stop-b { stop-color: var(--amx-b); }
+.amx-ring__arc { animation: amx-sweep var(--amx-sweep) var(--amx-ease) both; }
+.amx-ring__knob {
+  transform-box: view-box; transform-origin: 50px 50px; transform: rotate(var(--amx-turn));
+  animation: amx-turn var(--amx-sweep) var(--amx-ease) both;
+}
+.amx-ring__dot { fill: var(--ds-surface); stroke: var(--amx-b); stroke-width: 2.5; }
+.amx-ring__ping {
+  fill: var(--amx-a); opacity: 0; transform-box: fill-box; transform-origin: center;
+  animation: amx-ping 900ms ease-out calc(var(--amx-sweep) - 80ms) both;
+}
+.amx-ring__value {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1;
+}
+.amx-ring__value strong {
+  font-size: 30px; font-weight: 800; color: var(--ds-fg); font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+  animation: amx-pop 460ms cubic-bezier(0.2, 1.4, 0.4, 1) calc(var(--amx-sweep) - 120ms) both;
+}
+.amx-ring__value span { margin-top: 4px; font-size: 11px; color: var(--ds-fg-faint); }
+
+.amx-spark { animation: amx-twinkle 900ms var(--amx-ease) 250ms both; }
+
+/* Chữ bên cạnh vòng hiện lần lượt từ dưới lên. */
+.amx-rise > * { animation: amx-rise 520ms var(--amx-ease) both; }
+.amx-rise > :nth-child(1) { animation-delay: 120ms; }
+.amx-rise > :nth-child(2) { animation-delay: 200ms; }
+.amx-rise > :nth-child(3) { animation-delay: 280ms; }
+.amx-rise > :nth-child(4) { animation-delay: 380ms; }
+
+/* Thanh điểm từng tiêu chí mọc từ trái, nối tiếp nhau. */
+.amx-meter > span { transform-origin: left center; animation: amx-grow 900ms var(--amx-ease) both; animation-delay: calc(var(--amx-i, 0) * 70ms + 250ms); }
+
+@keyframes amx-fade { from { opacity: 0; transform: scale(0.85); } }
+@keyframes amx-sweep { from { stroke-dashoffset: var(--amx-len); } }
+@keyframes amx-turn { from { transform: rotate(0deg); } }
+@keyframes amx-ping { 0% { opacity: 0.45; transform: scale(1); } 100% { opacity: 0; transform: scale(2.6); } }
+@keyframes amx-pop { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes amx-twinkle { 0% { opacity: 0; transform: scale(0.4) rotate(-30deg); } 60% { opacity: 1; transform: scale(1.15) rotate(8deg); } 100% { transform: none; } }
+@keyframes amx-rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes amx-grow { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .amx-ring::before, .amx-ring__arc, .amx-ring__knob, .amx-ring__value strong, .amx-spark,
+  .amx-rise > *, .amx-meter > span { animation: none; }
+  .amx-ring__ping { display: none; }
+}

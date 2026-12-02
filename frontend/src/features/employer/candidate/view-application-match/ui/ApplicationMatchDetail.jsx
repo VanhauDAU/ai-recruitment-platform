@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useId } from 'react'
 import { CircleCheckIcon, CircleDashedIcon, CircleMinusIcon, InfoIcon, SparklesIcon } from 'lucide-react'
 import { applicationKeys, getRecruiterApplicationMatch } from '@/entities/application/application'
 import {
@@ -10,10 +11,12 @@ import {
   groupMissingSkills,
 } from '@/entities/application/job-fit'
 import { m } from '@/shared/config/i18n'
+import { useCountUp } from '@/shared/hooks/use-count-up'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { cx } from '@/shared/lib/cx'
 import { Alert, Badge, Button, EmptyState, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
+import './application-match.css'
 
 const POLL_MS = 5000
 const FAILED_COPY = {
@@ -30,37 +33,60 @@ const REQUIREMENT = {
 }
 const QUOTE = 'mt-1 block border-l-2 border-line pl-2 text-xs leading-5 text-fg-subtle [overflow-wrap:anywhere]'
 
-function Meter({ value }) {
+function Meter({ value, index = 0 }) {
   return (
-    <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-subtle">
+    <span aria-hidden className="amx-meter block h-1.5 overflow-hidden rounded-full bg-subtle" style={{ '--amx-i': index }}>
       <span className="block h-full rounded-full bg-brand" style={{ width: `${value}%` }} />
     </span>
   )
 }
 
-/** Vòng điểm tổng: cung tô theo điểm, số ở giữa. */
+const RING_RADIUS = 42
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS
+const reducedMotion = () => typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+
+/** Vòng điểm tổng: cung quét tới điểm kèm núm ở đầu cung, số ở giữa đếm lên cùng nhịp. */
 function ScoreRing({ score }) {
-  const radius = 42
-  const length = 2 * Math.PI * radius
+  const gradientId = `amx-${useId().replace(/[^\w-]/g, '')}`
+  const still = reducedMotion()
+  const counted = useCountUp(score, { duration: 1100, enabled: !still })
+  const ratio = Math.min(100, Math.max(0, score)) / 100
+  const offset = RING_LENGTH * (1 - ratio)
   return (
-    <div className="relative size-24 shrink-0" role="img" aria-label={m.fit_score_aria({ score })}>
-      <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
-        <circle cx="50" cy="50" r={radius} fill="none" strokeWidth="9" className="stroke-subtle" />
+    <div
+      className="amx-ring"
+      role="img"
+      aria-label={m.fit_score_aria({ score })}
+      style={{ '--amx-len': `${RING_LENGTH}px`, '--amx-turn': `${ratio * 360}deg` }}
+    >
+      <svg viewBox="0 0 100 100" aria-hidden>
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" className="amx-ring__stop-a" />
+            <stop offset="100%" className="amx-ring__stop-b" />
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r={RING_RADIUS} fill="none" strokeWidth="8" className="amx-ring__track" />
         <circle
           cx="50"
           cy="50"
-          r={radius}
+          r={RING_RADIUS}
           fill="none"
-          strokeWidth="9"
+          strokeWidth="8"
           strokeLinecap="round"
-          className="stroke-brand"
-          strokeDasharray={length}
-          strokeDashoffset={length * (1 - score / 100)}
+          className="amx-ring__arc"
+          stroke={`url(#${gradientId})`}
+          strokeDasharray={`${RING_LENGTH}px`}
+          strokeDashoffset={`${offset}px`}
         />
+        <g className="amx-ring__knob">
+          <circle cx={50 + RING_RADIUS} cy="50" r="5" className="amx-ring__ping" />
+          <circle cx={50 + RING_RADIUS} cy="50" r="5" className="amx-ring__dot" />
+        </g>
       </svg>
-      <span aria-hidden className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-        <strong className="text-[28px] font-bold tabular-nums text-fg">{score}</strong>
-        <span className="mt-1 text-[11px] text-fg-faint">/100</span>
+      <span aria-hidden className="amx-ring__value">
+        <strong>{still ? score : counted}</strong>
+        <span>/100</span>
       </span>
     </div>
   )
@@ -75,12 +101,12 @@ function Verdict({ application, match }) {
     flags.experience_estimated && m.fit_note_experience_estimated(),
   ].filter(Boolean)
   return (
-    <Panel>
+    <Panel className={`amx-verdict amx-verdict--${overall.level}`}>
       <div className="flex flex-col gap-4 @lg:flex-row @lg:items-center">
         <ScoreRing score={overall.score} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="amx-rise flex min-w-0 flex-1 flex-col gap-1.5">
           <p className={cx('m-0 flex items-center gap-2 text-lg font-semibold', LEVEL_TONES[overall.level])}>
-            <SparklesIcon aria-hidden />
+            <SparklesIcon aria-hidden className="amx-spark" />
             {fitLevelLabel(overall.level)}
           </p>
           <p className="m-0 text-[13px] text-fg-muted">{m.employer_workspace_match_job({ job: application.job_title || '' })}</p>
@@ -98,7 +124,7 @@ function Criteria({ components }) {
   return (
     <Panel title={m.employer_workspace_match_criteria_title()}>
       <ul className="m-0 grid list-none gap-3 p-0 @lg:grid-cols-2 @4xl:grid-cols-3">
-        {components.map((component) => {
+        {components.map((component, index) => {
           const scored = component.status === 'ok'
           const summary = component.summary || criterionSummary(component)
           return (
@@ -109,7 +135,7 @@ function Criteria({ components }) {
                   ? <strong className="text-base font-semibold tabular-nums text-fg">{component.score}</strong>
                   : <span className="text-xs text-fg-faint">{criterionStatusLabel(component.status)}</span>}
               </div>
-              {scored && <Meter value={component.score} />}
+              {scored && <Meter value={component.score} index={index} />}
               {summary && <p className="m-0 text-xs leading-5 text-fg-subtle">{summary}</p>}
             </li>
           )
@@ -240,8 +266,9 @@ export default function ApplicationMatchDetail({ application }) {
   const { components, skills, requirements = [] } = match.result
   return (
     <div className="@container flex min-w-0 flex-col gap-4">
-      <Verdict application={application} match={match} />
-      <Criteria components={components} />
+      {/* key: chuyển sang hồ sơ khác trong drawer thì chạy lại hiệu ứng. */}
+      <Verdict key={`v-${application.public_id}`} application={application} match={match} />
+      <Criteria key={`c-${application.public_id}`} components={components} />
       <div className={cx('grid items-start gap-4', requirements.length > 0 && '@4xl:grid-cols-2')}>
         <Skills skills={skills} />
         {requirements.length > 0 && <Requirements requirements={requirements} />}

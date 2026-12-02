@@ -13,6 +13,7 @@ import { Drawer, Tag } from 'antd'
 import { useEffect, useState } from 'react'
 import { blogCategoryPath, blogPostPath, getBlogCategories, getBlogHome } from '@/entities/content/blog'
 import { BrandLogo } from '@/entities/system/site-settings'
+import { m } from '@/shared/config/i18n'
 import { flattenMenuItems, isMenuActive } from '../model/header-navigation-config'
 
 const HANDBOOK_ICONS = [CompassOutlined, BulbOutlined, DollarOutlined, ReadOutlined, RocketOutlined, LineChartOutlined]
@@ -117,7 +118,7 @@ function MenuGroup({ group, onSelect }) {
           onClick={() => setExpanded(true)}
           className="mt-1 inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-[var(--brand-primary)] hover:underline"
         >
-          Xem tất cả ({group.items.length}) <DownOutlined className="text-[10px]" />
+          {m.candidate_header_view_all({ total: group.items.length })} <DownOutlined className="text-[10px]" />
         </button>
       )}
     </div>

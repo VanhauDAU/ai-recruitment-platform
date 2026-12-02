@@ -8,6 +8,16 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Changed — Trang "Thông tin cá nhân" của ứng viên
+
+- "Hồ sơ cá nhân" đổi tên thành "Thông tin cá nhân" (menu tài khoản, tiêu đề trang). Thêm ô Ngày sinh (chặn ngày
+  tương lai và dưới 15 tuổi) và Giới thiệu bản thân (tối đa 1.000 ký tự). Form xếp hai ô một hàng, một cột trên di động.
+- API `/api/candidate/profile/` đọc/sửa thêm `date_of_birth`, `bio`; lưu chỉ ghi các trường được gửi.
+- Cột "Mức độ phù hợp" trong bảng hồ sơ ứng tuyển của NTD có nhãn "Tham khảo" (rê chuột: điểm AI chỉ để tham khảo,
+  NTD tự xem hồ sơ trước khi quyết định); chế độ thẻ trên di động ghi "Mức độ phù hợp (Tham khảo)".
+- Tab "Đánh giá AI" trong drawer hồ sơ: vòng điểm quét tới điểm và số đếm lên cùng nhịp, thanh tiêu chí hiện lần
+  lượt (tắt khi người dùng chọn giảm chuyển động); thêm test bấm chip mức phù hợp mở thẳng tab này.
+- Nút "Xem tất cả" trong menu lĩnh vực ở header dùng khóa i18n (đưa chốt chuỗi viết cứng của `widgets/main` về đúng trần).
 #### Fixed — Bộ lọc tin trùng tên, cột lịch phỏng vấn lệch (NTD)
 
 - Ô chọn tin (lọc hồ sơ ứng tuyển, kho ứng viên, tìm CV) chỉ hiện tên nên hai tin trùng tên không biết chọn tin
