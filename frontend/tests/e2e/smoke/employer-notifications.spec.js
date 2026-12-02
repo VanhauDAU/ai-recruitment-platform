@@ -130,7 +130,7 @@ test('employer notification and activity routes are usable and responsive', { ta
   await expect(groups.getByRole('button', { name: /Công ty & xác thực\s*1/ })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Hồ sơ xác thực cần bổ sung' }).first()).toHaveAttribute('href', '/tuyendung/app/xac-thuc-tai-khoan')
   await expect(page.getByRole('button', { name: 'Đánh dấu đã đọc' })).toBeVisible()
-  await expect(page.locator('.ant-badge-count')).toContainText('1')
+  await expect(page.getByRole('button', { name: 'Thông báo, 1 chưa đọc' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Từ hệ thống' }).getByText('Hệ thống bảo trì từ 22:00 đến 23:00 tối nay.')).toBeVisible()
   await expectNoHorizontalOverflow(page)
 

@@ -32,7 +32,6 @@ import {
   saveSidebarPreference,
   SIDEBAR_COLLAPSED_KEY,
 } from './admin-sidebar-storage'
-import EmployerWorkspaceLayout from './EmployerWorkspaceLayout'
 import { useAdminCommandPalette } from './use-admin-command-palette'
 import { useAdminQueueRealtime } from './use-admin-queue-realtime'
 import '@/shared/ui/workspace-page/workspace-page.css'
@@ -149,7 +148,6 @@ export default function DashboardLayout() {
     ...queueBadgeCounts(queueSummary.data),
     admin_invitations: { count: usersSummary.data?.queues?.pending_admin_invitations, overdue: 0 },
   }), [navigation, queueSummary.data, usersSummary.data])
-  // Employers share this layout component; the shortcut belongs to admins only.
   const palette = useAdminCommandPalette({ enabled: user?.role === 'admin' })
   const openSearch = () => {
     setMobileNavOpen(false)
@@ -173,8 +171,6 @@ export default function DashboardLayout() {
     setMobileNavOpen(false)
     setSidebarPeek(false)
   }, [pathname])
-
-  if (user?.role === 'employer') return <EmployerWorkspaceLayout />
 
   return (
     <ConfigProvider

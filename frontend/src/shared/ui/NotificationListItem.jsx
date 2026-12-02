@@ -1,13 +1,13 @@
-import { CheckCircleFilled, ExclamationCircleFilled, InfoCircleFilled } from '@ant-design/icons'
+import { CircleAlertIcon, CircleCheckIcon, InfoIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 
 const TONE_STYLES = {
-  success: ['bg-emerald-50 text-emerald-600', CheckCircleFilled],
-  warning: ['bg-amber-50 text-amber-600', ExclamationCircleFilled],
-  danger: ['bg-red-50 text-red-600', ExclamationCircleFilled],
-  info: ['bg-sky-50 text-sky-600', InfoCircleFilled],
+  success: ['bg-emerald-50 text-emerald-600', CircleCheckIcon],
+  warning: ['bg-amber-50 text-amber-600', CircleAlertIcon],
+  danger: ['bg-red-50 text-red-600', CircleAlertIcon],
+  info: ['bg-sky-50 text-sky-600', InfoIcon],
 }
 
 /** One inbox row shared by the employer and candidate notification centers. */

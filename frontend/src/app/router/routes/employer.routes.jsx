@@ -1,11 +1,10 @@
 import { Navigate, Route } from 'react-router'
 import { employerAppPath, employerMarketingPath } from '@/shared/config/portals'
 import AuthGuard from '../guards/AuthGuard'
-import CandidateDataGuard from '../guards/CandidateDataGuard'
 import EmployerOnboardingGuard from '../guards/EmployerOnboardingGuard'
 import GuestGuard from '../guards/GuestGuard'
-import JobWorkspaceGuard from '../guards/JobWorkspaceGuard'
 import RoleGuard from '../guards/RoleGuard'
+import { CandidateDataGuard, JobWorkspaceGuard } from '../lazy/employer.guards.js'
 import {
   EmployerAboutPage,
   EmployerActivitiesPage,
@@ -43,7 +42,7 @@ import {
   EmployerVerifyPage,
 } from '../lazy/employer.pages.js'
 import { ForgotPasswordPage, OAuthCallbackPage, ResetPasswordPage, VerifyEmailPage } from '../lazy/main.pages.js'
-import { DashboardLayout, EmployerAuthLayout, EmployerMarketingLayout, EmployerSetupLayout } from '../lazy/layouts.js'
+import { EmployerAuthLayout, EmployerMarketingLayout, EmployerSetupLayout, EmployerWorkspaceLayout } from '../lazy/layouts.js'
 
 export function employerRoutes() {
   return [
@@ -104,7 +103,7 @@ export function employerRoutes() {
           <Route path={employerAppPath('/hoan-thien-ho-so')} element={<EmployerOnboardingPage />} />
         </Route>
         <Route element={<EmployerOnboardingGuard />}>
-          <Route element={<DashboardLayout />}>
+          <Route element={<EmployerWorkspaceLayout />}>
             <Route path={employerAppPath('/xac-thuc-tai-khoan')} element={<EmployerVerifyPage />} />
             <Route path={employerAppPath('/xac-thuc-so-dien-thoai')} element={<EmployerPhoneVerifyPage />} />
             <Route path={employerAppPath('/cai-dat/thong-tin-tai-khoan')} element={<EmployerAccountInformationPage />} />

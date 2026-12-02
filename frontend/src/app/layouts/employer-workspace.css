@@ -1,335 +1,49 @@
-/* Employer workspace sidebar: dark like the topbar, so both read as one
- * frame around the light content. Rows share the admin sidebar's shape and
- * take their accent from the brand color set in site settings. Loaded with
- * the lazy workspace layout, not the initial CSS. */
-.employer-sider.ant-layout-sider {
-  background: var(--brand-surface-dark);
-  border-right: 1px solid rgb(255 255 255 / 0.06);
-}
+/* Phần riêng của workspace NTD trên AppShell: khối tài khoản ở chân sidebar, nút thanh trên. */
+.ew-brand { min-width: 0; }
 
-.employer-sider__profile {
-  border-bottom: 1px solid rgb(255 255 255 / 0.08);
-  display: grid;
-  flex: none;
-  gap: 6px;
-  padding: 14px 14px 12px;
-}
-
-.employer-sider__profile--compact {
-  justify-items: center;
-  padding: 12px 0;
-}
-
-.employer-sider__identity {
-  align-items: center;
-  border-radius: 10px;
-  color: inherit;
+.ew-account { display: flex; flex-direction: column; gap: 4px; }
+.ew-account__identity {
   display: flex;
+  min-width: 0;
+  align-items: center;
   gap: 10px;
-  margin: -4px;
-  min-width: 0;
-  padding: 4px;
-  transition: background-color 160ms ease;
+  padding: 6px;
+  border-radius: var(--ds-radius);
+  color: var(--ds-fg);
+  text-decoration: none;
 }
-
-.employer-sider__identity:hover {
-  background: rgb(255 255 255 / 0.06);
-}
-
-.employer-sider__identity:focus-visible {
-  outline: 2px solid var(--brand-primary);
-  outline-offset: 1px;
-}
-
-.employer-sider__avatar.ant-avatar {
-  background: rgb(255 255 255 / 0.12);
-  color: #e2e8f0;
-  flex: none;
-  font-weight: 700;
-}
-
-.employer-sider__text {
+.ew-account__identity:hover { background: var(--ds-subtle); }
+.ew-account__text { display: flex; min-width: 0; flex-direction: column; font-size: 13px; line-height: 1.35; }
+.ew-account__text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ew-account__text span { overflow: hidden; color: var(--ds-fg-subtle); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.ew-account__level {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.employer-sider__code {
-  color: #94a3b8;
-  font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.4;
-}
-
-.employer-sider__name {
-  color: #f8fafc;
-  font-size: 14px;
-  font-weight: 700;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.employer-sider__verification {
   align-items: center;
-  color: #94a3b8;
-  display: flex;
-  font-size: 11.5px;
   gap: 4px;
-  padding-left: 46px;
-  white-space: nowrap;
-}
-
-.employer-sider__verification strong {
-  color: color-mix(in srgb, var(--brand-primary) 55%, #ffffff);
-  font-weight: 700;
-}
-
-.employer-sider__help {
-  background: none;
+  padding: 4px 6px;
   border: 0;
-  color: #64748b;
-  cursor: help;
-  display: inline-flex;
-  padding: 0;
-  transition: color 150ms ease;
-}
-
-.employer-sider__help:hover,
-.employer-sider__help:focus-visible {
-  color: #cbd5e1;
-}
-
-.employer-nav.ant-menu {
+  border-radius: 6px;
   background: transparent;
-  border-inline-end: 0 !important;
-  padding: 10px 12px 16px;
+  color: var(--ds-fg-subtle);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
 }
+.ew-account__level strong { color: var(--ds-brand-strong); }
+.ew-account__level:hover { background: var(--ds-subtle); }
+.ew-account__level:focus-visible { outline: 2px solid var(--ds-brand-ring); }
+.ew-account--rail { display: flex; justify-content: center; padding: 4px 0; }
 
-.employer-nav.ant-menu .ant-menu-sub.ant-menu-inline {
-  background: transparent;
-}
-
-/* Rows: top-level items and group titles share one shape with the admin sidebar. */
-.employer-nav.ant-menu .ant-menu-item,
-.employer-nav.ant-menu .ant-menu-submenu-title {
-  align-items: center;
-  border-radius: 9px;
-  color: #cbd5e1;
-  display: flex;
-  font-size: 13.5px;
-  font-weight: 500;
-  height: 38px;
-  line-height: 38px;
-  margin: 2px 0;
-  overflow: visible;
-  padding-inline: 10px !important;
-  position: relative;
-  transition: background-color 160ms ease, color 160ms ease;
-  width: 100%;
-}
-
-.employer-nav.ant-menu .ant-menu-item .anticon,
-.employer-nav.ant-menu .ant-menu-submenu-title .anticon {
-  color: #94a3b8;
-  font-size: 16px;
-  transition: color 160ms ease;
-}
-
-.employer-nav.ant-menu .ant-menu-title-content {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.employer-nav.ant-menu .anticon + .ant-menu-title-content {
-  margin-inline-start: 10px;
-}
-
-.employer-nav.ant-menu .ant-menu-submenu-arrow {
-  color: #94a3b8;
-  inset-inline-end: 12px;
-}
-
-.employer-nav.ant-menu .ant-menu-item:not(.ant-menu-item-selected):hover,
-.employer-nav.ant-menu .ant-menu-submenu-title:hover {
-  background: rgb(255 255 255 / 0.06);
-  color: #ffffff;
-}
-
-.employer-nav.ant-menu .ant-menu-item:hover .anticon,
-.employer-nav.ant-menu .ant-menu-submenu-title:hover .anticon {
-  color: #e2e8f0;
-}
-
-/* antd paints submenu titles dark on hover, focus and while open (light
- * theme tokens); the dark rail keeps them light in every state. */
-.employer-nav.ant-menu .ant-menu-submenu-title:hover,
-.employer-nav.ant-menu .ant-menu-submenu-active > .ant-menu-submenu-title,
-.employer-nav.ant-menu .ant-menu-submenu-open > .ant-menu-submenu-title,
-.employer-nav.ant-menu .ant-menu-submenu-title:hover .ant-menu-submenu-arrow,
-.employer-nav.ant-menu .ant-menu-submenu-active > .ant-menu-submenu-title .ant-menu-submenu-arrow,
-.employer-nav.ant-menu .ant-menu-item:not(.ant-menu-item-selected):active,
-.employer-nav.ant-menu .ant-menu-submenu-title:active {
-  color: #ffffff !important;
-}
-
-.employer-nav.ant-menu .ant-menu-submenu-title:active,
-.employer-nav.ant-menu .ant-menu-item:not(.ant-menu-item-selected):active {
-  background: rgb(255 255 255 / 0.1);
-}
-
-/* A group holding the current page only darkens; the page itself carries the tint. */
-.employer-nav.ant-menu .ant-menu-submenu-selected > .ant-menu-submenu-title {
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.employer-nav.ant-menu .ant-menu-submenu-selected > .ant-menu-submenu-title .anticon {
-  color: color-mix(in srgb, var(--brand-primary) 55%, #ffffff);
-}
-
-/* Children hang off a thin guide line under the group icon. */
-.employer-nav.ant-menu .ant-menu-sub.ant-menu-inline {
-  border-left: 1px solid rgb(255 255 255 / 0.1);
-  margin: 2px 0 6px 19px;
-  padding: 2px 0 2px 10px;
-}
-
-.employer-nav.ant-menu .ant-menu-sub .ant-menu-item {
-  color: #94a3b8;
-  font-size: 13px;
-  height: 34px;
-  line-height: 34px;
-  margin: 1px 0;
-}
-
-.employer-nav.ant-menu .ant-menu-item::before {
-  background: var(--brand-primary);
-  border-radius: 0 3px 3px 0;
-  content: '';
-  height: 18px;
-  left: -12px;
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%) scaleY(0);
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-  width: 3px;
-}
-
-/* The bar sits on the guide line. */
-.employer-nav.ant-menu .ant-menu-sub .ant-menu-item::before {
-  left: -11px;
-}
-
-.employer-nav.ant-menu .ant-menu-item-selected,
-.employer-nav.ant-menu .ant-menu-item-selected:hover {
-  background: color-mix(in srgb, var(--brand-primary) 22%, transparent);
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.employer-nav.ant-menu .ant-menu-item-selected::before {
-  transform: translateY(-50%) scaleY(1);
-}
-
-.employer-nav.ant-menu .ant-menu-item-selected .anticon {
-  color: color-mix(in srgb, var(--brand-primary) 55%, #ffffff);
-}
-
-.employer-nav.ant-menu .ant-menu-item-divider {
-  border-color: rgb(255 255 255 / 0.08);
-  margin: 8px 10px;
-}
-
-.employer-nav.ant-menu-inline-collapsed .ant-menu-item-divider {
-  margin-inline: 6px;
-}
-
-.employer-nav__row {
-  align-items: center;
-  display: flex;
-  gap: 8px;
-  justify-content: space-between;
-}
-
-.employer-nav__label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.employer-nav__count {
-  align-items: center;
-  background: var(--brand-primary);
-  border-radius: 999px;
-  color: #ffffff;
+.ew-topbar__connect { position: relative; text-decoration: none; }
+.ew-topbar__count { position: absolute; top: 2px; right: 2px; pointer-events: none; }
+.ew-topbar__account {
   display: inline-flex;
-  flex: none;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  height: 20px;
-  justify-content: center;
-  line-height: 1;
-  min-width: 20px;
-  padding: 0 6px;
-}
-
-.employer-nav__dot {
-  background: var(--brand-primary);
+  margin-left: 4px;
+  padding: 2px;
+  border: 0;
   border-radius: 999px;
-  display: inline-block;
-  height: 7px;
-  margin-left: 6px;
-  vertical-align: middle;
-  width: 7px;
+  background: transparent;
+  cursor: pointer;
 }
-
-/* Icon rail: labels and children move into hover popups. */
-.employer-nav.ant-menu-inline-collapsed {
-  padding-inline: 8px;
-  width: 100%;
-}
-
-.employer-nav.ant-menu-inline-collapsed > .ant-menu-item,
-.employer-nav.ant-menu-inline-collapsed > .ant-menu-submenu > .ant-menu-submenu-title {
-  justify-content: center;
-  padding-inline: 0 !important;
-}
-
-.employer-nav.ant-menu-inline-collapsed > .ant-menu-item::before {
-  left: -8px;
-}
-
-.employer-nav.ant-menu-inline-collapsed .anticon {
-  font-size: 18px !important;
-}
-
-/* antd keeps the hidden label in the flow (opacity 0), which pushes icons left. */
-.employer-nav.ant-menu-inline-collapsed > .ant-menu-item .ant-menu-title-content,
-.employer-nav.ant-menu-inline-collapsed > .ant-menu-submenu > .ant-menu-submenu-title .ant-menu-title-content,
-.employer-nav.ant-menu-inline-collapsed .ant-menu-submenu-arrow {
-  display: none !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .employer-nav.ant-menu .ant-menu-item,
-  .employer-nav.ant-menu .ant-menu-submenu-title,
-  .employer-nav.ant-menu .ant-menu-item::before,
-  .employer-sider__identity {
-    transition: none;
-  }
-}
-
-/* Topbar shares the sidebar's brand-derived dark surface. */
-.employer-topbar.ant-layout-header { background: var(--brand-surface-dark); }
-
-.employer-topbar-action--prominent {
-  border-color: color-mix(in srgb, var(--brand-primary) 45%, transparent);
-  background: color-mix(in srgb, var(--brand-primary) 15%, transparent);
-  color: color-mix(in srgb, var(--brand-primary) 55%, #ffffff);
-}
+.ew-topbar__account:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }
+@media (max-width: 767.98px) { .ew-topbar__wide { display: none; } }

@@ -598,5 +598,6 @@
   "employer_workspace_app_delete_all_title": "Xóa mọi hồ sơ đã đóng theo bộ lọc?",
   "employer_workspace_app_export_failed": "Không thể xuất danh sách CV.",
   "employer_workspace_decision_current": "Hiện tại",
-  "employer_workspace_app_candidate_actions": "Với ứng viên"
+  "employer_workspace_app_candidate_actions": "Với ứng viên",
+  "employer_workspace_notifications_unread": "Thông báo, {count} chưa đọc"
 }

@@ -822,5 +822,6 @@
   "employer_workspace_app_delete_all_title": "Delete every closed application in this filter?",
   "employer_workspace_app_export_failed": "Couldn't export the CV list.",
   "employer_workspace_decision_current": "Current",
-  "employer_workspace_app_candidate_actions": "Candidate"
+  "employer_workspace_app_candidate_actions": "Candidate",
+  "employer_workspace_notifications_unread": "Notifications, {count} unread"
 }

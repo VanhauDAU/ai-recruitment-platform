@@ -1,4 +1,4 @@
-import { ReloadOutlined } from '@ant-design/icons'
+import { RotateCwIcon } from 'lucide-react'
 import { Button, Empty, Result, Skeleton, Tooltip } from 'antd'
 import { employerNotificationKeys, getEmployerActivities } from '@/entities/notification/employer-notification'
 import { m } from '@/shared/config/i18n'
@@ -87,7 +87,7 @@ export default function EmployerActivityFeed() {
           <Result
             status="error"
             title={m.employer_workspace_activity_load_error()}
-            extra={<Button icon={<ReloadOutlined />} onClick={() => query.refetch()}>{m.employer_workspace_retry()}</Button>}
+            extra={<Button icon={<RotateCwIcon />} onClick={() => query.refetch()}>{m.employer_workspace_retry()}</Button>}
           />
         )}
         {!query.isPending && !query.isError && items.length === 0 && (

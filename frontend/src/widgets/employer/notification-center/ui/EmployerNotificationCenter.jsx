@@ -1,4 +1,4 @@
-import { ReloadOutlined } from '@ant-design/icons'
+import { RotateCwIcon } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button, Empty, Result, Skeleton, Tooltip } from 'antd'
 import {
@@ -105,7 +105,7 @@ export default function EmployerNotificationCenter() {
             <Result
               status="error"
               title={m.employer_workspace_notifications_load_error()}
-              extra={<Button icon={<ReloadOutlined />} onClick={() => announcements.query.refetch()}>{m.employer_workspace_retry()}</Button>}
+              extra={<Button icon={<RotateCwIcon />} onClick={() => announcements.query.refetch()}>{m.employer_workspace_retry()}</Button>}
             />
           )}
           {announcements.query.isSuccess && (announcements.items.length
@@ -120,7 +120,7 @@ export default function EmployerNotificationCenter() {
             <Result
               status="error"
               title={m.employer_workspace_notifications_load_error()}
-              extra={<Button icon={<ReloadOutlined />} onClick={() => query.refetch()}>{m.employer_workspace_retry()}</Button>}
+              extra={<Button icon={<RotateCwIcon />} onClick={() => query.refetch()}>{m.employer_workspace_retry()}</Button>}
             />
           )}
           {!query.isPending && !query.isError && items.length === 0 && (

@@ -2,15 +2,15 @@ import { describe, expect, it, vi } from 'vitest'
 import AuthGuard from '../guards/AuthGuard'
 import EmployerOnboardingGuard from '../guards/EmployerOnboardingGuard'
 import RoleGuard from '../guards/RoleGuard'
-import CandidateDataGuard from '../guards/CandidateDataGuard'
+import { CandidateDataGuard } from '../lazy/employer.guards.js'
 import { EmployerCompanyWorkspacePage, EmployerConnectPage } from '../lazy/employer.pages.js'
 import { employerRoutes } from './employer.routes'
 
 vi.mock('../lazy/layouts.js', () => ({
-  DashboardLayout: () => null,
   EmployerAuthLayout: () => null,
   EmployerMarketingLayout: () => null,
   EmployerSetupLayout: () => null,
+  EmployerWorkspaceLayout: () => null,
 }))
 
 /** Chuỗi element bọc ngoài route có `path`, từ ngoài vào trong. */
