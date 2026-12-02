@@ -44,8 +44,61 @@
 .ew-account__level:focus-visible { outline: 2px solid rgb(255 255 255 / 0.6); }
 .ew-account--rail { display: flex; justify-content: center; padding: 2px 0; border: 0; background: transparent; }
 
-.ew-topbar__connect { position: relative; text-decoration: none; }
-.ew-topbar__count { position: absolute; top: 2px; right: 2px; pointer-events: none; }
+/* Nút "ProCV Connect" trên thanh trên tối: viên thuốc gradient xanh dương → xanh ngọc, viền sáng. */
+.ew-connect {
+  position: relative;
+  display: inline-flex;
+  height: 32px;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px 0 10px;
+  border: 1px solid rgb(125 232 228 / 0.28);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1d5fd8 0%, #1690cc 55%, #16bfb6 100%);
+  box-shadow: 0 0 14px rgb(45 212 191 / 0.32), inset 0 1px 0 rgb(255 255 255 / 0.22);
+  color: #ffffff;
+  font-size: 13.5px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: box-shadow 160ms ease, filter 160ms ease;
+}
+.ew-connect:hover { filter: brightness(1.08); box-shadow: 0 0 20px rgb(45 212 191 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.28); }
+.ew-connect:focus-visible { outline: 2px solid #5eead4; outline-offset: 2px; }
+.ew-connect__icon { width: 18px; height: 18px; color: #d8fbff; filter: drop-shadow(0 1px 1px rgb(15 23 42 / 0.25)); }
+.ew-connect__label { color: #a8f3ee; font-weight: 500; letter-spacing: 0.01em; }
+.ew-connect__label strong { color: #ffffff; font-weight: 700; }
+.ew-connect__count { position: absolute; z-index: 1; top: -5px; right: -5px; pointer-events: none; }
+/* Vệt sáng chạy vòng quanh viền: vòng conic xoay, chỉ giữ phần viền bằng mask. */
+@property --ew-connect-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.ew-connect::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--ew-connect-angle),
+    transparent 0deg 200deg,
+    rgb(103 232 249 / 0.5) 260deg,
+    #ffffff 315deg,
+    #99f6e4 335deg,
+    transparent 360deg
+  );
+  filter: drop-shadow(0 0 3px #5eead4) drop-shadow(0 0 6px rgb(94 234 212 / 0.7));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: ew-connect-orbit 3.2s linear infinite;
+  pointer-events: none;
+}
+@keyframes ew-connect-orbit { to { --ew-connect-angle: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .ew-connect::before { animation: none; } }
+@media (max-width: 639.98px) {
+  .ew-connect { width: 32px; justify-content: center; padding: 0; }
+  .ew-connect__label { display: none; }
+}
 .ew-topbar__account {
   display: inline-flex;
   margin-left: 4px;

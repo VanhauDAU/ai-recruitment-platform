@@ -109,16 +109,16 @@ export default function EmployerWorkspaceLayout() {
             {m.employer_workspace_topbar_search_cv()}
           </LinkButton>
           {connectEnabled && (
-            <Tooltip content={m.connect_title()}>
-              <Link
-                to={employerAppPath('/procv-connect')}
-                className="ds-btn ds-btn--ghost ds-btn--icon ew-topbar__connect"
-                aria-label={unreadConversations ? m.connect_open_inbox_unread({ count: unreadConversations }) : m.connect_open_inbox()}
-              >
-                <MessageCircleIcon aria-hidden />
-                <CountBadge count={unreadConversations} className="ew-topbar__count" aria-hidden />
-              </Link>
-            </Tooltip>
+            // Nút thương hiệu "ProCV Connect": chữ hiện sẵn nên không cần Tooltip; dưới 640px chỉ còn icon.
+            <Link
+              to={employerAppPath('/procv-connect')}
+              className="ew-connect"
+              aria-label={unreadConversations ? m.connect_open_inbox_unread({ count: unreadConversations }) : m.connect_open_inbox()}
+            >
+              <MessageCircleIcon aria-hidden className="ew-connect__icon" fill="currentColor" strokeWidth={1.5} />
+              <span className="ew-connect__label" aria-hidden><strong>ProCV</strong> Connect</span>
+              <CountBadge count={unreadConversations} className="ew-connect__count" aria-hidden />
+            </Link>
           )}
           <EmployerNotificationBell />
           <LanguageSwitcher />
