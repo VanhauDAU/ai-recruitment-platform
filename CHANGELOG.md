@@ -54,6 +54,9 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - `LoadingState` (core): linh vật ProCV chạy (cùng ảnh màn tải trang chủ) kèm lời nhắn; chờ ngắn vẫn hiện
   skeleton, quá 600 ms (CV: 300 ms) mới hiện linh vật. Dùng trong `QueryState`, khung CV (cả trang của ứng viên),
   trang con tải lười của cổng NTD (khung vẫn giữ) và các tab tải lười.
+- Cổng ứng viên và quản trị: mọi layout (ứng viên, quản trị, đăng nhập, onboarding) chờ trang tải lười bằng
+  linh vật trong vùng nội dung thay cho màn trắng toàn trang; 35 khối dùng skeleton antd cho cả vùng đang tải
+  chuyển sang `LoadingState` (vẫn skeleton khi tải nhanh). `<Spin>` antd vốn đã dùng linh vật.
 
 #### Changed — CI frontend
 
