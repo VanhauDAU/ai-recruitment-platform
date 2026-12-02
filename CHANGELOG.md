@@ -8,6 +8,15 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-02
 
+#### Added — Kết quả tập test của mô hình đối sánh (chạy một lần)
+
+- Chạy `evaluate.py --split test --final` một lần trên tập test vàng (200 cặp, 20 tin), cùng bộ
+  cờ với validation; kết quả ở `ml/reports/eval_test.{md,json}`. Cấu hình sản phẩm
+  (`hybrid-v3`, `e5-base-wise-v1` + `req-ce-v1`) đạt Spearman 0,704, NDCG@5 0,886 (TF-IDF 0,388,
+  BM25 0,292); hơn mô hình gốc +0,030, khoảng tin cậy chứa 0.
+- Đo lại validation trên cùng mã (có `extract-v6`): cấu hình sản phẩm 0,822 → 0,824, kappa
+  0,733 → 0,726; cập nhật `eval_validation.{md,json}`, mục 7 thuật toán AI và bảng tiến độ.
+
 #### Changed — Header ứng viên dùng nút "ProCV Connect" như cổng NTD
 
 - Icon tin nhắn tròn ở header ứng viên thay bằng nút thương hiệu "ProCV Connect" (viên thuốc gradient, vệt sáng chạy

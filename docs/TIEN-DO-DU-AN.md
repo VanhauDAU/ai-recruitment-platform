@@ -78,14 +78,14 @@ luyện ở [`ml/`](../ml/README.md).
 | --- | --- | --- |
 | Nền tảng `apps/matching`, pgvector, 100 tin thật, 100 CV tổng hợp | ✅ | |
 | Trích xuất hồ sơ `extract-v6` (PDF hai cột, chức danh CV tải lên, nội dung từng mục, gạch đầu dòng không mở mục, liên hệ, từng việc theo mốc thời gian) | ✅ | Sau deploy chạy `matching_backfill` (xem vận hành) |
-| Đo lường trên tập vàng 30 tin / 300 cặp (`matching_evaluate`) | ✅ | Số đo ở [`ml/reports/eval_validation.md`](../ml/reports/eval_validation.md) |
+| Đo lường trên tập vàng 30 tin / 300 cặp (`matching_evaluate`) | ✅ | Số đo ở [`ml/reports/eval_validation.md`](../ml/reports/eval_validation.md), [`eval_test.md`](../ml/reports/eval_test.md) |
 | Gợi ý việc làm theo ngữ nghĩa | ✅ | |
 | `hybrid-v2` phần không cần huấn luyện | ✅ | Bỏ địa điểm, trần theo mức liên quan |
 | NTD xếp hạng hồ sơ, hồ sơ trích xuất, Tìm CV | ✅ | |
-| Dữ liệu huấn luyện, bi-encoder `e5-base-wise-v1`, cross-encoder `req-ce-v1` | ✅ | Validation: Spearman 0,705 → 0,822, NDCG@5 0,870 → 0,921 ([mục 7](07-algorithms/thuat-toan-ai.md)) |
+| Dữ liệu huấn luyện, bi-encoder `e5-base-wise-v1`, cross-encoder `req-ce-v1` | ✅ | Validation: Spearman 0,703 → 0,824, NDCG@5 0,870 → 0,921 ([mục 7](07-algorithms/thuat-toan-ai.md)) |
 | Công thức `hybrid-v3`, cross-encoder trong `ml-worker`, `result_json` bản 3 | ✅ | |
 | Cấu hình production dùng hai mô hình mới | ✅ | Từ 27/11; [quy trình và quay lui](06-deployment/van-hanh-va-kill-switch.md#bật-mô-hình-đã-huấn-luyện-e5-base-wise-v1--req-ce-v1) |
-| Chạy tập test một lần, nghiệm thu | ⬜ | 27/12/2026, chỉ chạy một lần; người đã chấm mù 50 cặp (kappa 0,915) |
+| Chạy tập test một lần, nghiệm thu | ✅ | 02/12/2026: Spearman 0,704, NDCG@5 0,886; hơn mô hình gốc +0,030, chưa có ý nghĩa thống kê |
 | Tìm ứng viên bằng câu tự do | ⬜ | Web không có torch; hiện tìm theo tin đang tuyển |
 
 ## Hạ tầng và vận hành
@@ -104,7 +104,6 @@ Sắp theo hạn. Khi xong một việc, xóa dòng ở đây và sửa trạng 
 | Việc | Hạn hoặc điều kiện | Ghi chú |
 | --- | --- | --- |
 | Go-live procv.site | 2/12/2026 | Tài khoản ngoài và các bước trong ngày ở [go-live](06-deployment/go-live.md) |
-| Chạy tập test của mô hình đối sánh | 27/12/2026 | Chỉ chạy một lần (`evaluate.py --split test --final`) |
 | Báo cáo đồ án, slide, diễn tập demo | Nộp 12/2026 | Sau khi sửa nguồn sơ đồ, vẽ lại hình bằng `sh docs/01-phan-tich/mo-hinh-hoa-yeu-cau/cong-cu/build.sh` |
 | Kích hoạt ER-3, bằng chứng DPA, gateway SMS | Khi có nhà cung cấp production | [vận hành](06-deployment/van-hanh-va-kill-switch.md) |
 | Sửa lời cảnh báo email tên miền ở trang đăng ký NTD | Không chặn | Câu `employer_account_register_domain_warning` hứa giới hạn "mua hoặc sử dụng" không tồn tại |

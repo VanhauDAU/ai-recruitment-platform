@@ -102,6 +102,7 @@ ml/
     train_cv_gate.md, train_pairs.md, reranker_pairs.md  dữ liệu huấn luyện (quality_gate.py, build_train_pairs.py, build_requirement_pairs.py);
                           train_pairs.md là tập của ft-v1 (chạy không kèm --mined/--ordinal)
     eval_validation.{md,json}  bảng đo trên validation            (evaluate.py)
+    eval_test.{md,json}   bảng đo trên test, đã chạy một lần 02/12/2026 (evaluate.py --split test --final)
     error_analysis_validation.md  lỗi của công thức đang chạy     (error_analysis.py)
     recommendations.{md,json}  đo gợi ý việc làm; recommendations_<phiên bản>.{md,json} cho mô hình khác gốc (evaluate_recommendations.py)
     score_floor.md        ngưỡng 30 điểm của gợi ý việc làm và Tìm CV khi đổi mô hình (check_score_floor.py)
