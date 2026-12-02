@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { chooseSelectOption, expectAnimatedLoginButton, mockPublicApi } from './helpers'
+import { expectAnimatedLoginButton, mockPublicApi } from './helpers'
 
 async function expectNoHorizontalOverflow(page) {
   await expect.poll(() => page.evaluate(() => {
