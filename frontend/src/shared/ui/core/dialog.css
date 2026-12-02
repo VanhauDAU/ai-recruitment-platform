@@ -1,0 +1,119 @@
+/* Dialog (giữa màn, thành bottom sheet dưới 640px) và Sheet (trượt từ phải). */
+.ds-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ds-z-overlay);
+  background: rgb(15 23 42 / 0.4);
+  transition: opacity 150ms ease;
+}
+.ds-backdrop[data-starting-style],
+.ds-backdrop[data-ending-style] { opacity: 0; }
+
+.ds-dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--ds-z-overlay);
+  display: flex;
+  width: min(var(--ds-dialog-width, 480px), calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  flex-direction: column;
+  border-radius: var(--ds-radius-panel);
+  background: var(--ds-surface);
+  color: var(--ds-fg);
+  box-shadow: var(--ds-shadow-overlay);
+  font-size: 14px;
+  outline: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+.ds-dialog[data-starting-style],
+.ds-dialog[data-ending-style] { opacity: 0; transform: translate(-50%, -48%) scale(0.98); }
+.ds-dialog--sm { --ds-dialog-width: 400px; }
+.ds-dialog--lg { --ds-dialog-width: 640px; }
+.ds-dialog--xl { --ds-dialog-width: 880px; }
+
+.ds-dialog__header { display: flex; align-items: flex-start; gap: 12px; padding: 18px 20px 0; }
+.ds-dialog__heading { min-width: 0; flex: 1 1 auto; }
+.ds-dialog__title { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.4; }
+.ds-dialog__description { margin: 4px 0 0; color: var(--ds-fg-muted); font-size: 13.5px; line-height: 1.5; }
+.ds-dialog__close { margin: -6px -8px 0 0; }
+.ds-dialog__body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px; }
+.ds-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--ds-line);
+}
+.ds-dialog__footer-start { margin-right: auto; }
+.ds-dialog__body:empty { display: none; }
+
+@media (max-width: 639.98px) {
+  .ds-dialog:not(.ds-dialog--center) {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    border-radius: var(--ds-radius-panel) var(--ds-radius-panel) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: none;
+  }
+  .ds-dialog:not(.ds-dialog--center)[data-starting-style],
+  .ds-dialog:not(.ds-dialog--center)[data-ending-style] { opacity: 1; transform: translateY(100%); }
+  .ds-dialog__footer { flex-direction: column-reverse; align-items: stretch; }
+  .ds-dialog__footer .ds-btn { width: 100%; }
+  .ds-dialog__footer-start { margin-right: 0; }
+}
+
+.ds-sheet {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--ds-z-overlay);
+  display: flex;
+  width: min(var(--ds-sheet-width, 480px), 100vw);
+  flex-direction: column;
+  border-left: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  color: var(--ds-fg);
+  box-shadow: var(--ds-shadow-overlay);
+  font-size: 14px;
+  outline: none;
+  transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ds-sheet[data-starting-style],
+.ds-sheet[data-ending-style] { transform: translateX(100%); }
+.ds-sheet--md { --ds-sheet-width: 640px; }
+.ds-sheet--lg { --ds-sheet-width: 880px; }
+/* Phủ đúng vùng nội dung của AppShell (chừa sidebar), như drawer hồ sơ ứng tuyển. */
+.ds-sheet--content { --ds-sheet-width: calc(100vw - var(--ds-shell-offset, 0px)); border-left: 0; }
+.ds-sheet__header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--ds-line);
+}
+.ds-sheet__body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 20px; }
+.ds-sheet__body--flush { padding: 0; }
+.ds-sheet__footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--ds-line);
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-dialog, .ds-sheet, .ds-backdrop { transition: none; }
+}
+.ds-dialog__header + .ds-dialog__footer { padding-top: 16px; border-top: 0; }

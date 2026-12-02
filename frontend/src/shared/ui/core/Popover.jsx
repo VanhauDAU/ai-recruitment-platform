@@ -1,0 +1,40 @@
+import { Popover as BasePopover } from '@base-ui/react/popover'
+import { cx } from '@/shared/lib/cx'
+import './overlay.css'
+
+/**
+ * Nội dung nổi gắn với một nút (bộ lọc, chuông thông báo, chọn ngày). `trigger` là phần tử
+ * bấm được (Button/IconButton). `width` px; `flush` bỏ padding cho danh sách tràn viền.
+ */
+export default function Popover({
+  trigger,
+  title,
+  open,
+  onOpenChange,
+  side = 'bottom',
+  align = 'start',
+  width = 320,
+  flush = false,
+  className,
+  children,
+}) {
+  return (
+    <BasePopover.Root open={open} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
+      <BasePopover.Trigger render={trigger} />
+      <BasePopover.Portal>
+        <BasePopover.Positioner className="ds-positioner" side={side} align={align} sideOffset={6} collisionPadding={8}>
+          <BasePopover.Popup
+            className={cx('ds-popup ds-popover', flush && 'ds-popover--flush', className)}
+            style={{ '--ds-popover-width': typeof width === 'number' ? `${width}px` : width }}
+          >
+            {title && <BasePopover.Title className="ds-popover__title">{title}</BasePopover.Title>}
+            {children}
+          </BasePopover.Popup>
+        </BasePopover.Positioner>
+      </BasePopover.Portal>
+    </BasePopover.Root>
+  )
+}
+
+/** Nút đóng popover từ bên trong nội dung. */
+export const PopoverClose = BasePopover.Close

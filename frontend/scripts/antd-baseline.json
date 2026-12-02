@@ -1,0 +1,17 @@
+{
+  "app": 15,
+  "entities": 19,
+  "features/admin": 67,
+  "features/common": 45,
+  "features/employer": 88,
+  "features/main": 52,
+  "pages/admin": 5,
+  "pages/common": 1,
+  "pages/employer": 28,
+  "pages/main": 80,
+  "shared": 20,
+  "widgets/admin": 90,
+  "widgets/common": 5,
+  "widgets/employer": 57,
+  "widgets/main": 30
+}

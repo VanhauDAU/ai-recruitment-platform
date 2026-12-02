@@ -11,6 +11,7 @@
   "plugin.inlang.messageFormat": {
     "pathPattern": [
       "./messages/common/{locale}.json",
+      "./messages/ui/{locale}.json",
       "./messages/employer/{locale}.json",
       "./messages/admin/{locale}.json",
       "./messages/employer-company/{locale}.json",

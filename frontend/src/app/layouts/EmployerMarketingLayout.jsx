@@ -12,6 +12,7 @@ import { AnnouncementStrip } from '@/widgets/common/announcement-strip'
 import { employerAppPath, employerMarketingPath, HOME_BY_ROLE } from '@/shared/config/portals'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
 import { getLocale, m } from '@/shared/config/i18n'
+import '@/shared/ui/theme/employer-portal.css'
 
 // Tiêu đề tab theo ngôn ngữ đang chọn; route-metadata giữ bản tiếng Việt làm mặc định.
 const META_TITLE_BY_PATH = {

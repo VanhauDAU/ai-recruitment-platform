@@ -1,0 +1,148 @@
+/* Bề mặt chung của ô nhập: input, textarea, select, combobox, number, date, time. */
+.ds-control {
+  --ds-control-h: var(--ds-control);
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ds-control-h);
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--ds-line-strong);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+  color: var(--ds-fg);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.ds-control:hover:not([data-disabled]) { border-color: var(--ds-fg-faint); }
+.ds-control:focus-within,
+.ds-control[data-popup-open] {
+  border-color: var(--ds-brand);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ds-brand) 16%, transparent);
+}
+.ds-control[data-invalid] { border-color: var(--ds-danger); }
+.ds-control[data-invalid]:focus-within { box-shadow: 0 0 0 3px color-mix(in oklab, var(--ds-danger) 14%, transparent); }
+.ds-control[data-disabled] { background: var(--ds-subtle); color: var(--ds-fg-subtle); cursor: not-allowed; }
+.ds-control--sm { --ds-control-h: var(--ds-control-sm); font-size: 13px; }
+.ds-control--lg { --ds-control-h: var(--ds-control-lg); }
+
+.ds-control__input {
+  width: 100%;
+  min-width: 0;
+  height: calc(var(--ds-control-h) - 2px);
+  flex: 1 1 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+.ds-control__input::placeholder { color: var(--ds-fg-faint); }
+.ds-control__input:disabled { cursor: not-allowed; }
+.ds-control__affix { display: inline-flex; flex: none; align-items: center; color: var(--ds-fg-subtle); font-size: 13px; }
+.ds-control__affix > svg { width: 16px; height: 16px; }
+.ds-control__clear {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ds-fg-subtle);
+  cursor: pointer;
+}
+.ds-control__clear:hover { background: var(--ds-subtle); color: var(--ds-fg); }
+.ds-control__clear > svg { width: 14px; height: 14px; }
+
+textarea.ds-control,
+.ds-control--textarea { display: block; min-height: 80px; padding: 8px 10px; resize: vertical; }
+.ds-control--textarea:focus { border-color: var(--ds-brand); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ds-brand) 16%, transparent); outline: none; }
+.ds-control--textarea[aria-invalid='true'] { border-color: var(--ds-danger); }
+.ds-control--textarea::placeholder { color: var(--ds-fg-faint); }
+.ds-textarea { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.ds-textarea__count { align-self: flex-end; color: var(--ds-fg-subtle); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* Nút mở danh sách (Select, DatePicker): cả ô là một nút. */
+.ds-control--trigger { justify-content: space-between; text-align: left; cursor: pointer; }
+.ds-control__value { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-control__value[data-placeholder] { color: var(--ds-fg-faint); }
+.ds-control__chevron { width: 16px; height: 16px; flex: none; color: var(--ds-fg-subtle); }
+
+/* Ô số: nút tăng/giảm ở hai bên. */
+.ds-number__step {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ds-fg-subtle);
+  cursor: pointer;
+}
+.ds-number__step:hover:not(:disabled) { background: var(--ds-subtle); color: var(--ds-fg); }
+.ds-number__step:disabled { cursor: not-allowed; opacity: 0.4; }
+.ds-number__step > svg { width: 14px; height: 14px; }
+.ds-number__input { font-variant-numeric: tabular-nums; }
+
+/* Chip đã chọn trong combobox nhiều giá trị. */
+.ds-control--chips { flex-wrap: wrap; height: auto; padding: 3px 6px; }
+.ds-chips { display: contents; }
+.ds-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px 2px 8px;
+  border-radius: 6px;
+  background: var(--ds-subtle);
+  color: var(--ds-fg);
+  font-size: 13px;
+  line-height: 20px;
+}
+.ds-chip__remove {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ds-fg-subtle);
+  cursor: pointer;
+}
+.ds-chip__remove:hover { background: var(--ds-line); color: var(--ds-fg); }
+.ds-chip__remove > svg { width: 12px; height: 12px; }
+.ds-control--chips .ds-control__input { min-width: 80px; height: 28px; flex: 1 1 80px; }
+
+@supports (-webkit-touch-callout: none) {
+  /* iOS phóng to trang khi focus ô chữ dưới 16px. */
+  .ds-control,
+  .ds-control__input { font-size: 16px; }
+}
+
+.ds-color-swatch {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--ds-line);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+.ds-color-swatch::-webkit-color-swatch-wrapper { padding: 0; }
+.ds-color-swatch::-webkit-color-swatch { border: 0; border-radius: 5px; }
+
+.ds-calendar-footer { display: flex; justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--ds-line); }

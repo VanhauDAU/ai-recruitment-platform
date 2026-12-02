@@ -1,0 +1,25 @@
+/* Lịch của react-day-picker theo token (chỉ tải cùng DatePicker). */
+.ds-calendar {
+  --rdp-accent-color: var(--ds-brand-strong);
+  --rdp-accent-background-color: var(--ds-brand-soft);
+  --rdp-day-height: 36px;
+  --rdp-day-width: 36px;
+  --rdp-day_button-height: 34px;
+  --rdp-day_button-width: 34px;
+  --rdp-day_button-border-radius: 8px;
+  --rdp-selected-border: 0;
+  --rdp-today-color: var(--ds-brand-strong);
+  --rdp-range_middle-background-color: var(--ds-brand-soft);
+  --rdp-range_start-date-background-color: var(--ds-brand-strong);
+  --rdp-range_end-date-background-color: var(--ds-brand-strong);
+  --rdp-nav-height: 36px;
+  color: var(--ds-fg);
+  font-size: 13.5px;
+}
+.ds-calendar .rdp-day_button:hover:not(:disabled) { background: var(--ds-subtle); }
+.ds-calendar .rdp-selected .rdp-day_button { background: var(--ds-brand-strong); color: #ffffff; font-weight: 600; }
+.ds-calendar .rdp-range_middle .rdp-day_button { background: transparent; color: var(--ds-fg); font-weight: 400; }
+.ds-calendar .rdp-caption_label { font-size: 14px; font-weight: 600; }
+.ds-calendar .rdp-weekday { color: var(--ds-fg-subtle); font-size: 12px; font-weight: 500; }
+.ds-calendar .rdp-chevron { fill: var(--ds-fg-muted); }
+.ds-calendar .rdp-months { flex-wrap: nowrap; }

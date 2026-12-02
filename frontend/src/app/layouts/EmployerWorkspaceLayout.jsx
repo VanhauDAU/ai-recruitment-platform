@@ -45,6 +45,7 @@ import {
 } from './EmployerWorkspaceNavigation'
 import '@/shared/ui/workspace-page/workspace-page.css'
 import './employer-workspace.css'
+import '@/shared/ui/theme/employer-portal.css'
 
 const { Header, Sider, Content } = Layout
 

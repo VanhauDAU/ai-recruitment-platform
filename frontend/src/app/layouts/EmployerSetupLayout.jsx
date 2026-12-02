@@ -5,6 +5,7 @@ import { useSession } from '@/entities/account/session'
 import { BrandLogo, DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { LanguageSwitcher } from '@/features/common/preferences/switch-language'
 import { m } from '@/shared/config/i18n'
+import '@/shared/ui/theme/employer-portal.css'
 
 export default function EmployerSetupLayout() {
   const { user, logout } = useSession()

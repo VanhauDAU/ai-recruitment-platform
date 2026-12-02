@@ -1,4 +1,14 @@
 @import "tailwindcss";
+@import "./shared/ui/theme/tokens.css";
+@import "./shared/ui/theme/tailwind-theme.css";
+
+/* Utility của cổng nhà tuyển dụng nằm ở stylesheet tải lười
+   (app/layouts/employer-portal.css), không vào CSS khởi tạo của trang ứng viên. */
+@source not "./pages/employer";
+@source not "./widgets/employer";
+@source not "./features/employer";
+@source not "./app/layouts/Employer*";
+@source not "./pages/common/ui-gallery";
 
 /* Class-based dark mode (project-wide strategy): toggled via .dark on <html>,
    see entities/consent/model/use-consented-color-scheme.js. */

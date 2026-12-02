@@ -17,7 +17,14 @@ const MESSAGES_DIR = path.join(FRONTEND_DIR, 'messages')
 const SRC_DIR = path.join(FRONTEND_DIR, 'src')
 const BASELINE_PATH = path.join(FRONTEND_DIR, 'scripts/i18n-baseline.json')
 const VIETNAMESE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i
-const SKIPPED = [/\.test\.jsx?$/, /\/tests?\//, /^src\/test\//, /^src\/shared\/config\/i18n\/paraglide\//]
+const SKIPPED = [
+  /\.test\.jsx?$/,
+  /\/tests?\//,
+  /^src\/test\//,
+  /^src\/shared\/config\/i18n\/paraglide\//,
+  // Trang xem mẫu design system chỉ chạy ở dev (không vào bản build), dữ liệu mẫu viết thẳng.
+  /^src\/pages\/common\/ui-gallery\//,
+]
 
 const errors = []
 

@@ -8,6 +8,7 @@ import { ReviewScorecardForm } from '@/features/employer/candidate/submit-applic
 import { usePreviewFitZoom } from '@/shared/hooks/use-preview-fit-zoom'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { m } from '@/shared/config/i18n'
+import '@/shared/ui/theme/employer-portal.css'
 
 /** Public page behind a review link: a de-identified CV and a scorecard. */
 export default function ApplicationReview() {
