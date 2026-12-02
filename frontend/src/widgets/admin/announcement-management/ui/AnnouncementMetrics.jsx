@@ -15,6 +15,7 @@ import {
   getAdminAnnouncementMetrics,
 } from '@/entities/content/announcement'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { LoadingState } from '@/shared/ui/core'
 import { SURFACE_LABELS } from '../model/announcement-options'
 import { getIntlLocale } from '@/shared/config/i18n'
 
@@ -108,7 +109,7 @@ export default function AnnouncementMetrics({ publicId }) {
           onChange={setDays}
         />
       </div>
-      {query.isLoading && <Skeleton active paragraph={{ rows: 7 }} />}
+      {query.isLoading && <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 7 }} />} />}
       {query.isError && (
         <Alert
           type="error"

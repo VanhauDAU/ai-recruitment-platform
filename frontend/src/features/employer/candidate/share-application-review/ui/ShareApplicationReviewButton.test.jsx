@@ -57,8 +57,8 @@ describe('ShareApplicationReviewButton', () => {
 
     await user.click(screen.getByRole('button', { name: /Mời đánh giá/ }))
     await user.click(await screen.findByRole('button', { name: 'Thu hồi' }))
-    const confirm = await screen.findByText('Thu hồi link đánh giá')
-    await user.click(within(confirm.closest('.ant-modal')).getByRole('button', { name: 'Thu hồi' }))
+    const confirm = await screen.findByRole('dialog', { name: 'Thu hồi link đánh giá' })
+    await user.click(within(confirm).getByRole('button', { name: 'Thu hồi' }))
 
     await waitFor(() => expect(api.revokeApplicationReviewLink).toHaveBeenCalledWith('app_1', 'arl_1'))
   })

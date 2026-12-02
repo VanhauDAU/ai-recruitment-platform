@@ -14,7 +14,7 @@ vi.mock('@/entities/application/application', async (importOriginal) => ({
   getTalentSuggestions: api.getTalentSuggestions,
   inviteFromTalentPool: api.inviteFromTalentPool,
 }))
-vi.mock('@/entities/job/job', async (importOriginal) => ({
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({
   ...(await importOriginal()),
   getEmployerJobPage: api.getEmployerJobPage,
 }))

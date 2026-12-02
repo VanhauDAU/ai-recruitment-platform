@@ -1,21 +1,15 @@
-import {
-  ClockCircleOutlined,
-  EnvironmentOutlined,
-  MailOutlined,
-  MessageOutlined,
-  PhoneOutlined,
-} from '@ant-design/icons'
-import { Button } from 'antd'
+import { ClockIcon, MailIcon, MapPinIcon, MessageCircleIcon, PhoneIcon } from 'lucide-react'
 import { useState } from 'react'
-import { settingText, useSiteSettings } from '@/entities/system/site-settings'
+import { settingText, telHref, useSiteSettings, useSupportContacts } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
+import { Button, LinkButton } from '@/shared/ui/core'
 
 function InfoRow({ icon, label, value, href }) {
   const Container = href ? 'a' : 'div'
   return (
     <Container
       href={href}
-      className="flex items-start gap-3 rounded-2xl border border-gray-100 !bg-white p-5 shadow-sm transition hover:border-[var(--brand-primary)]/40"
+      className="flex items-start gap-3 rounded-xl border border-line bg-surface p-5 transition hover:border-brand"
     >
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
         {icon}
@@ -47,15 +41,9 @@ function ContactMap({ url }) {
 
   return (
     <div className="mt-8 flex flex-col items-center gap-2 rounded-2xl border border-dashed border-gray-300 px-4 py-8 text-center">
-      <Button
-        shape="round"
-        icon={<EnvironmentOutlined />}
-        {...(embeddable
-          ? { onClick: () => setOpen(true) }
-          : { href: url, target: '_blank', rel: 'noreferrer' })}
-      >
-        {m.marketing_contact_map_show()}
-      </Button>
+      {embeddable
+        ? <Button icon={<MapPinIcon aria-hidden />} onClick={() => setOpen(true)}>{m.marketing_contact_map_show()}</Button>
+        : <LinkButton href={url} icon={<MapPinIcon aria-hidden />}>{m.marketing_contact_map_show()}</LinkButton>}
       <p className="text-xs text-gray-500">{m.marketing_contact_map_note()}</p>
     </div>
   )
@@ -63,17 +51,12 @@ function ContactMap({ url }) {
 
 export default function EmployerContact() {
   const { settings } = useSiteSettings()
-
-  const hotline = settingText(settings.hotline)
-  const hotlineNorth = settingText(settings.employer_hotline_north, hotline)
-  const hotlineSouth = settingText(settings.employer_hotline_south)
-  const email = settingText(settings.support_email)
+  const { hotlineNorth, hotlineSouth, email } = useSupportContacts()
   const address = settingText(settings.contact_address)
   const workingHours = settingText(settings.contact_working_hours)
   const zaloUrl = settingText(settings.contact_zalo_url)
   const messengerUrl = settingText(settings.contact_messenger_url)
   const mapEmbedUrl = settingText(settings.contact_map_embed_url)
-  const telHref = (phone) => `tel:${phone.replace(/[^+\d]/g, '')}`
 
   return (
     <>
@@ -93,27 +76,23 @@ export default function EmployerContact() {
         <h2 className="text-center text-2xl font-bold text-gray-950">{m.marketing_contact_info_title()}</h2>
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {hotlineNorth && (
-            <InfoRow icon={<PhoneOutlined />} label={m.marketing_footer_hotline_north()} value={hotlineNorth} href={telHref(hotlineNorth)} />
+            <InfoRow icon={<PhoneIcon />} label={m.marketing_footer_hotline_north()} value={hotlineNorth} href={telHref(hotlineNorth)} />
           )}
           {hotlineSouth && (
-            <InfoRow icon={<PhoneOutlined />} label={m.marketing_footer_hotline_south()} value={hotlineSouth} href={telHref(hotlineSouth)} />
+            <InfoRow icon={<PhoneIcon />} label={m.marketing_footer_hotline_south()} value={hotlineSouth} href={telHref(hotlineSouth)} />
           )}
-          {email && <InfoRow icon={<MailOutlined />} label={m.marketing_contact_band_support_email()} value={email} href={`mailto:${email}`} />}
-          {workingHours && <InfoRow icon={<ClockCircleOutlined />} label={m.marketing_contact_band_working_hours()} value={workingHours} />}
-          {address && <InfoRow icon={<EnvironmentOutlined />} label={m.marketing_contact_address()} value={address} />}
+          {email && <InfoRow icon={<MailIcon />} label={m.marketing_contact_band_support_email()} value={email} href={`mailto:${email}`} />}
+          {workingHours && <InfoRow icon={<ClockIcon />} label={m.marketing_contact_band_working_hours()} value={workingHours} />}
+          {address && <InfoRow icon={<MapPinIcon />} label={m.marketing_contact_address()} value={address} />}
         </div>
 
         {(zaloUrl || messengerUrl) && (
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             {zaloUrl && (
-              <a href={zaloUrl} target="_blank" rel="noreferrer">
-                <Button shape="round" icon={<MessageOutlined />}>{m.marketing_contact_chat_zalo()}</Button>
-              </a>
+              <LinkButton href={zaloUrl} icon={<MessageCircleIcon aria-hidden />}>{m.marketing_contact_chat_zalo()}</LinkButton>
             )}
             {messengerUrl && (
-              <a href={messengerUrl} target="_blank" rel="noreferrer">
-                <Button shape="round" icon={<MessageOutlined />}>{m.marketing_contact_chat_messenger()}</Button>
-              </a>
+              <LinkButton href={messengerUrl} icon={<MessageCircleIcon aria-hidden />}>{m.marketing_contact_chat_messenger()}</LinkButton>
             )}
           </div>
         )}

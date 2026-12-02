@@ -1,6 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "employer_campaign_money": "{amount} VND",
   "employer_campaign_explain": "About {label}",
   "employer_campaign_retry": "Retry",
   "employer_campaign_try_again_later": "Please try again later.",
@@ -166,7 +165,6 @@
   "employer_campaign_jobs_add": "Add job posting",
   "employer_campaign_jobs_paused_description": "You can still add or edit jobs. Active jobs are hidden for now and go live again when you resume the campaign, if they haven't expired.",
   "employer_campaign_jobs_load_error": "Couldn't load the job report",
-  "employer_campaign_jobs_view_all": "View all jobs",
   "employer_campaign_jobs_empty": "This campaign has no job postings yet",
   "employer_campaign_jobs_report_label": "Job report:",
   "employer_campaign_untitled_draft": "Untitled draft",
@@ -216,7 +214,6 @@
   "employer_campaign_jobs_table_description": "Compare all jobs over the report period, independent of the chart scope.",
   "employer_campaign_jobs_status_filter_aria": "Filter table by status",
   "employer_campaign_jobs_all_statuses": "All statuses",
-  "employer_campaign_jobs_col_actions": "Actions",
   "employer_campaign_jobs_col_job": "Job posting",
   "employer_campaign_jobs_deadline": "Deadline {date}",
   "employer_campaign_jobs_col_impressions": "Impressions",
@@ -335,20 +332,14 @@
   "employer_campaign_info_notes_placeholder": "Hiring context and specific requirements for this round",
   "employer_campaign_cv_candidate_fallback": "Candidate",
   "employer_campaign_cv_export_error": "Couldn't export the CV list.",
-  "employer_campaign_cv_filters": "Filters",
   "employer_campaign_cv_search_placeholder": "Search candidates, CVs or jobs...",
   "employer_campaign_cv_filter_job_aria": "Filter by job posting",
   "employer_campaign_cv_all_jobs": "All job postings",
   "employer_campaign_untitled_job": "Untitled job",
   "employer_campaign_cv_filter_scope_aria": "Filter CV scope",
-  "employer_campaign_cv_scope_all": "Show all applications",
   "employer_campaign_cv_scope_unread": "Unviewed applications",
   "employer_campaign_cv_scope_unanswered": "Unanswered applications",
   "employer_campaign_cv_filter_status_aria": "Filter by status",
-  "employer_campaign_cv_sort_aria": "Sort CVs",
-  "employer_campaign_cv_sort_newest": "Newest",
-  "employer_campaign_cv_sort_oldest": "Oldest",
-  "employer_campaign_cv_sort_name": "Candidate name",
   "employer_campaign_cv_reset": "Reset",
   "employer_campaign_cv_found": [
     {
@@ -427,6 +418,7 @@
   "employer_campaign_fb_quick_times_aria": "Quick time options",
   "employer_campaign_fb_first_time": "First post",
   "employer_campaign_fb_post_time": "Post time",
+  "employer_campaign_fb_time": "Time",
   "employer_campaign_fb_post_time_required": "Select a post time.",
   "employer_campaign_fb_repeat_after": "Repost after",
   "employer_campaign_fb_repeat_extra": "Reposting puts the post back in the feed of followers who missed it the first time.",
@@ -457,8 +449,6 @@
   "employer_campaign_activity_job_rejected": "Rejected",
   "employer_campaign_activity_reason_policy_hold": "Held due to account status",
   "employer_campaign_activity_reason_review_completed": "Account resource review completed",
-  "employer_campaign_activity_unknown_day": "Unknown date",
-  "employer_campaign_activity_unknown_time": "Unknown time",
   "employer_campaign_activity_initial": "Created",
   "employer_campaign_activity_unknown": "Unknown",
   "employer_campaign_activity_job_fallback": "Job posting",
@@ -862,10 +852,9 @@
   "employer_campaign_list_empty_filtered": "No campaigns match your filters",
   "employer_campaign_list_empty": "No campaigns yet",
   "employer_campaign_list_col_campaign": "Campaign",
-  "employer_campaign_list_col_last_activity": "Last activity",
+  "employer_campaign_list_col_period": "Period",
   "employer_campaign_list_status_tabs_aria": "Filter campaigns by status",
   "employer_campaign_list_search_placeholder": "Search by campaign name or code",
-  "employer_campaign_list_sort_aria": "Sort campaigns",
   "employer_campaign_list_load_error": "Couldn't load campaigns.",
   "employer_campaign_add_channel_auto_title": "ProCV posts for you",
   "employer_campaign_add_channel_auto_desc": "Schedules, publishes and removes posts when the campaign ends. Connect the account once.",
@@ -932,7 +921,6 @@
   "employer_campaign_hero_target_help": "Total openings across the campaign's jobs. Change the openings on each job to change the target.",
   "employer_campaign_hero_run_days": "Days running",
   "employer_campaign_hero_run_days_help": "Days the campaign actually ran, excluding paused time and time waiting to launch. Used for CV velocity and the forecast.",
-  "employer_campaign_hero_end_not_set": "not set",
   "employer_campaign_hero_budget_range": "{min} to {max}",
   "employer_campaign_hero_budget_max": "up to {max}",
   "employer_campaign_hero_not_set": "Not set",
@@ -1031,7 +1019,6 @@
   "employer_campaign_tab_channels": "Channels & sources",
   "employer_campaign_workspace_load_error": "Couldn't load campaign details",
   "employer_campaign_workspace_report_error": "Some summary metrics couldn't be loaded.",
-  "employer_campaign_workspace_select_aria": "Select campaign section",
   "employer_campaign_workspace_tabs_aria": "Campaign sections",
   "employer_campaign_workspace_edit_title": "Edit campaign details",
   "employer_campaign_setup_goal_title": "Campaign details",
@@ -1049,6 +1036,7 @@
   "employer_campaign_setup_open_campaign": "Open campaign",
   "employer_campaign_setup_create_and_continue": "Create and continue",
   "employer_campaign_setup_continue": "Continue",
+  "employer_campaign_setup_back": "Back",
   "employer_campaign_setup_rail_aria": "Campaign setup steps",
   "employer_campaign_board_load_error": "Couldn't load channels.",
   "employer_campaign_board_note": "Each place you post is a channel with its own link, so you know which ones bring in applications.",
@@ -1063,7 +1051,6 @@
   "employer_campaign_images_attached_aria": "Attached images",
   "employer_campaign_images_alt": "Image {index}",
   "employer_campaign_images_remove_aria": "Remove image {index}",
-  "employer_campaign_images_too_large": "\"{name}\" is larger than 5 MB.",
   "employer_campaign_images_uploading": "Uploading...",
   "employer_campaign_images_upload": "Upload image",
   "employer_campaign_images_use": "Use {label}",
@@ -1080,7 +1067,6 @@
   "employer_campaign_export_error": "Couldn't download the report. Please try again.",
   "employer_campaign_export_aria": "Download campaign report",
   "employer_campaign_export_download": "Download {format}",
-  "employer_campaign_candidates_initials_fallback": "C",
   "employer_campaign_candidates_none": "No candidates yet",
   "employer_campaign_candidates_count": [
     {
@@ -1094,21 +1080,6 @@
       "match": {
         "countPlural=one": "{count} candidate",
         "countPlural=other": "{count} candidates"
-      }
-    }
-  ],
-  "employer_campaign_candidates_extra": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} more candidate",
-        "countPlural=other": "{count} more candidates"
       }
     }
   ],
@@ -1127,7 +1098,6 @@
       }
     }
   ],
-  "employer_campaign_candidates_unviewed": "{count} unviewed",
   "employer_campaign_jobs_summary_total": [
     {
       "declarations": [
@@ -1143,23 +1113,10 @@
       }
     }
   ],
-  "employer_campaign_jobs_summary_headcount_tooltip": "Total openings across the campaign's jobs",
-  "employer_campaign_jobs_summary_headcount": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "Hiring {count} person",
-        "countPlural=other": "Hiring {count} people"
-      }
-    }
-  ],
   "employer_campaign_channels_report_title": "Performance by source",
+  "employer_campaign_channels_col_channel": "Channel",
+  "employer_campaign_channels_posted": "Posted",
+  "employer_campaign_channels_not_posted": "Not posted",
   "employer_campaign_channels_report_intro": "An application is credited to a channel when the candidate visited through that channel's link within 30 days before applying. Candidates who haven't accepted analytics cookies are only counted if they apply during that same visit.",
   "employer_campaign_post_jobs": "Jobs in this post",
   "employer_campaign_post_no_jobs": "The campaign has no open jobs yet.",
@@ -1175,8 +1132,10 @@
   "employer_campaign_link_job": "Job: {title}",
   "employer_campaign_link_copy_aria": "Copy link {label}",
   "employer_campaign_link_qr_for": "QR code for link",
+  "employer_campaign_link_qr_alt": "QR code for {label}",
   "employer_campaign_post_manual_note": "Write the post, copy it and paste it on {kind}. Once posted, mark it as posted.",
   "employer_campaign_composer_open": "Write post",
+  "employer_campaign_composer_back": "Back to channel",
   "employer_campaign_composer_edit": "Edit",
   "employer_campaign_composer_title": "Write a post for {label}",
   "employer_campaign_composer_save_copy": "Save and copy",
@@ -1195,10 +1154,8 @@
   "employer_campaign_list_progress_tooltip": "Hired candidates against the total openings of the campaign's jobs",
   "employer_campaign_list_attention_label": "Needs attention",
   "employer_campaign_list_attention_aria": "Quick filters for campaigns that need attention",
-  "employer_campaign_list_result_count": "{count} campaigns",
   "employer_campaign_list_clear_filters": "Clear filters",
-  "employer_campaign_list_range": "Showing {first}–{last} of {total} campaigns",
-  "employer_campaign_list_loading_aria": "Loading campaigns",
   "employer_campaign_list_create_first": "Create your first campaign",
+  "employer_campaign_list_create": "Create campaign",
   "employer_campaign_list_new_count": "{count} new"
 }

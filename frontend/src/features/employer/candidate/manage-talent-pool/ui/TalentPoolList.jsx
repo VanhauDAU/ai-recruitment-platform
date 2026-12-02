@@ -1,20 +1,28 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Empty, Input, Skeleton, Tag } from 'antd'
-import { useState } from 'react'
-import { Link } from 'react-router'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { applicationKeys, getTalentPool, removeFromTalentPool } from '@/entities/application/application'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
+import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { message } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
-import { m } from '@/shared/config/i18n'
+import { Badge, Button, EmptyState, Pagination, QueryState, SearchInput, SkeletonText, TextLink } from '@/shared/ui/core'
+import { Panel, Toolbar } from '@/shared/ui/layout'
 
+const PAGE_SIZE = 20
+
+/** Kho ứng viên tiềm năng: tìm theo tên/email/thẻ (gõ tới đâu lọc tới đó), bỏ khỏi kho. */
 export default function TalentPoolList() {
-  const [q, setQ] = useState('')
+  const list = useListParams({ keys: ['q'] })
   const queryClient = useQueryClient()
   const { confirmationModal, requestConfirmation } = useConfirmAction()
-  const query = useQuery({ queryKey: applicationKeys.talentPool({ q }), queryFn: () => getTalentPool({ q }) })
+  const params = { q: list.filters.q, page: list.page }
+  const query = useQuery({
+    queryKey: applicationKeys.talentPool(params),
+    queryFn: () => getTalentPool({ ...(params.q ? { q: params.q } : {}), page: params.page }),
+    placeholderData: keepPreviousData,
+  })
   const removeMutation = useMutation({
     mutationFn: (publicId) => removeFromTalentPool(publicId),
     onSuccess: () => {
@@ -23,7 +31,6 @@ export default function TalentPoolList() {
     },
     onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_pool_remove_error())),
   })
-  const entries = query.data?.results || []
 
   function remove(entry) {
     requestConfirmation({
@@ -36,38 +43,60 @@ export default function TalentPoolList() {
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <Input.Search allowClear aria-label={m.employer_workspace_pool_search()} placeholder={m.employer_workspace_pool_search_placeholder()} onSearch={(value) => setQ(value.trim())} />
-      <div className="mt-3">
-        {query.isPending && <Skeleton active paragraph={{ rows: 5 }} />}
-        {query.isError && <Alert showIcon type="error" title={m.employer_workspace_pool_load_error()} />}
-        {!query.isPending && !query.isError && entries.length === 0 && <Empty description={m.employer_workspace_pool_empty()} className="py-8" />}
-        <ul className="space-y-2">
-          {entries.map((entry) => (
-            <li key={entry.public_id} className="rounded-xl border border-slate-200 p-3">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-slate-800">{entry.candidate_name}</p>
-                  <p className="truncate text-xs text-slate-500">{entry.candidate_email}</p>
-                  {entry.source_application_public_id && (
-                    <Link
-                      to={`${employerAppPath('/ho-so-ung-tuyen')}?job=${entry.source_job_public_id}&application=${entry.source_application_public_id}`}
-                      className="text-[11px] font-semibold text-[var(--brand-primary)]"
-                    >
-                      {m.employer_workspace_pool_source_application({ job: entry.source_job_title })}
-                    </Link>
-                  )}
-                </div>
-                <Button size="small" onClick={() => remove(entry)}>{m.employer_workspace_pool_remove()}</Button>
-              </div>
-              {entry.tags.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{entry.tags.map((tag) => <Tag key={tag} color="blue">{tag}</Tag>)}</div>}
-              {entry.note && <p className="mt-2 text-xs text-slate-600">{entry.note}</p>}
-              <p className="mt-1 text-[11px] text-slate-400">{m.employer_workspace_pool_saved_meta({ saved: formatDateTime(entry.created_at), expires: formatDateTime(entry.expires_at) })}</p>
-            </li>
-          ))}
-        </ul>
+    <Panel flush>
+      <Toolbar
+        start={(
+          <SearchInput
+            value={list.search}
+            onChange={list.setSearch}
+            aria-label={m.employer_workspace_pool_search()}
+            placeholder={m.employer_workspace_pool_search_placeholder()}
+          />
+        )}
+      />
+      <div className="[&>.ds-alert]:m-3">
+        <QueryState
+          query={query}
+          skeleton={<SkeletonText lines={5} className="p-4" />}
+          errorTitle={m.employer_workspace_pool_load_error()}
+          empty={<EmptyState title={m.employer_workspace_pool_empty()} />}
+        >
+          {(data) => (
+            <ul className={`m-0 list-none p-0 transition-opacity ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
+              {data.results.map((entry) => (
+                <li key={entry.public_id} className="flex flex-col gap-2 border-b border-line px-4 py-3 last:border-b-0 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="m-0 truncate text-sm font-semibold">{entry.candidate_name}</p>
+                    <p className="m-0 truncate text-[13px] text-fg-subtle">{entry.candidate_email}</p>
+                    {entry.source_application_public_id && (
+                      <TextLink
+                        className="text-[13px]"
+                        to={`${employerAppPath('/ho-so-ung-tuyen')}?job=${entry.source_job_public_id}&application=${entry.source_application_public_id}`}
+                      >
+                        {m.employer_workspace_pool_source_application({ job: entry.source_job_title })}
+                      </TextLink>
+                    )}
+                    {entry.tags.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1">{entry.tags.map((tag) => <Badge key={tag} tone="info">{tag}</Badge>)}</div>
+                    )}
+                    {entry.note && <p className="m-0 mt-2 text-[13px] text-fg-muted">{entry.note}</p>}
+                    <p className="m-0 mt-1 text-xs text-fg-faint">
+                      {m.employer_workspace_pool_saved_meta({ saved: formatDateTime(entry.created_at), expires: formatDateTime(entry.expires_at) })}
+                    </p>
+                  </div>
+                  <Button size="sm" className="shrink-0 self-start" onClick={() => remove(entry)}>{m.employer_workspace_pool_remove()}</Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </QueryState>
       </div>
+      {query.data?.count > 0 && (
+        <div className="border-t border-line px-4 py-3 empty:hidden">
+          <Pagination page={list.page} pageSize={PAGE_SIZE} total={query.data.count} onChange={list.setPage} />
+        </div>
+      )}
       {confirmationModal}
-    </section>
+    </Panel>
   )
 }

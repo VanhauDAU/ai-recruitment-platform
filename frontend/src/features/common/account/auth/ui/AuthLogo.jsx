@@ -1,13 +1,14 @@
 import { BrandLogo } from '@/entities/system/site-settings'
 
-export default function AuthLogo({ className = '' }) {
+/** Logo thu nhỏ trên đầu form xác thực; `align="start"` khi tiêu đề canh trái. */
+export default function AuthLogo({ align = 'center', className = '' }) {
   return (
     <BrandLogo
       variant="mark"
       showText={false}
-      className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl transition hover:-translate-y-0.5 ${className}`}
+      className={`flex h-12 w-12 items-center justify-center rounded-xl ${align === 'center' ? 'mx-auto' : ''} ${className}`}
       imageClassName="h-full w-full object-contain"
-      markClassName="h-14 w-14 rounded-2xl text-base shadow-lg shadow-[var(--brand-primary)]/25"
+      markClassName="h-12 w-12 rounded-xl text-base"
     />
   )
 }

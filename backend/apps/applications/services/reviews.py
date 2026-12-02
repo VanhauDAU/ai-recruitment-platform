@@ -18,6 +18,7 @@ from apps.cvs.models import CvAccessLog
 from apps.cvs.services import record_application_snapshot_access
 from apps.employers.models import EmployerNotification
 from apps.employers.services import emit_employer_event
+from apps.matching.selectors import reviewer_cv_profile
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path
 
@@ -45,11 +46,18 @@ class ReviewNotShareable(ValueError):
 @transaction.atomic
 def create_review_link(application, *, actor, reviewer_name, message='', expires_in_days=7):
     """Return ``(link, raw_token)``; the raw token is never persisted."""
-    # Reviewers only ever see a de-identified CV, and contact details cannot be
-    # stripped from a file the candidate uploaded.
-    if application.submitted_cv_version.source_file_key:
+    # Reviewers only ever see a de-identified CV. Contact details cannot be stripped
+    # from a file the candidate uploaded, so such a CV is shared as its extracted
+    # profile (`reviewer_cv_profile`) and needs one.
+    if (
+        application.submitted_cv_version.source_file_key
+        and reviewer_cv_profile(application) is None
+    ):
         raise ReviewNotShareable(
-            _('CV này là tệp ứng viên tải lên nên không thể ẩn thông tin liên hệ để chia sẻ.')
+            _(
+                'CV tải lên chỉ chia sẻ được dưới dạng hồ sơ trích xuất đã ẩn thông tin liên hệ, '
+                'mà hồ sơ này chưa có (ứng viên không đồng ý phân tích bằng AI hoặc chưa đọc được tệp).'
+            )
         )
     raw_token = secrets.token_urlsafe(32)
     link = ApplicationReviewLink.objects.create(

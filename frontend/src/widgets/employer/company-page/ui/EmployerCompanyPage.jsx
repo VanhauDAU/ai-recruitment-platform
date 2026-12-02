@@ -1,44 +1,41 @@
-import { EditOutlined, EyeOutlined, LayoutOutlined, TeamOutlined } from '@ant-design/icons'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Drawer, Empty, Grid, Result, Skeleton } from 'antd'
+import { Building2Icon, LayoutPanelTopIcon, PencilLineIcon, UsersIcon } from 'lucide-react'
 import { Suspense, useState } from 'react'
-import { Link } from 'react-router'
 import { employerCompanyPageKeys, getEmployerCompanyPage } from '@/entities/company/employer-company-page'
 import { CompanyLayoutControls, useCompanyLayoutDraft } from '@/features/employer/company/customize-company-page'
 import { CompanyCompletenessMeter, CompanyContentEditor } from '@/features/employer/company/edit-company-page-content'
 import { CompanyPageEditors } from '@/features/employer/company/manage-company-page-editors'
 import { employerAppPath } from '@/shared/config/portals'
 import { m } from '@/shared/config/i18n'
-import FolderTabs from '@/shared/ui/folder-tabs/FolderTabs'
+import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { EmptyState, LinkButton, LoadingState, QueryState, Sheet, SkeletonText, Tabs } from '@/shared/ui/core'
+import { Page, PageHeader, Panel } from '@/shared/ui/layout'
 import CompanyPageHeader from './CompanyPageHeader'
 import CompanyPagePreview from './CompanyPagePreview'
-import '../employer-company-page.css'
 
 // Thêm tab mới bằng một phần tử: `visible(page)` đọc payload, `render` nhận ngữ cảnh workspace.
 const WORKSPACE_TABS = [
   {
-    key: 'layout',
-    icon: <LayoutOutlined />,
+    value: 'layout',
+    icon: <LayoutPanelTopIcon aria-hidden />,
     label: m.employer_company_tab_layout(),
     visible: () => true,
-    render: ({ page, controller }) => (
-      <CompanyLayoutControls page={page} controller={controller} readOnlyReason={page.permissions.blockers?.[0]?.message} />
-    ),
+    render: ({ page, controller }) => <CompanyLayoutControls page={page} controller={controller} />,
   },
   {
-    key: 'content',
-    icon: <EditOutlined />,
+    value: 'content',
+    icon: <PencilLineIcon aria-hidden />,
     label: m.employer_company_tab_content(),
     visible: (page) => Boolean(page.content_form),
     render: ({ page, focusCard }) => (
-      <Suspense fallback={<Skeleton active paragraph={{ rows: 8 }} />}>
+      <Suspense fallback={<LoadingState delay={300} fallback={<SkeletonText lines={8} />} />}>
         <CompanyContentEditor page={page} focusCard={focusCard} />
       </Suspense>
     ),
   },
   {
-    key: 'editors',
-    icon: <TeamOutlined />,
+    value: 'editors',
+    icon: <UsersIcon aria-hidden />,
     label: m.employer_company_tab_editors(),
     visible: (page) => Boolean(page.permissions.can_manage_editors),
     render: () => <CompanyPageEditors />,
@@ -47,7 +44,8 @@ const WORKSPACE_TABS = [
 
 function CompanyPageWorkspace({ page }) {
   const controller = useCompanyLayoutDraft(page)
-  const { xl } = Grid.useBreakpoint()
+  // Từ 1280px bản xem trước đứng cạnh điều khiển; hẹp hơn thì mở trong Sheet.
+  const wide = useMediaQuery('(min-width: 1280px)')
   const [previewOpen, setPreviewOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('layout')
   const [focusCard, setFocusCard] = useState(null)
@@ -68,47 +66,46 @@ function CompanyPageWorkspace({ page }) {
   }
 
   return (
-    <div className="employer-company-page">
+    <>
       <CompanyPageHeader
         page={page}
+        onPreview={wide ? undefined : () => setPreviewOpen(true)}
         completeness={page.completeness && (
           <CompanyCompletenessMeter completeness={page.completeness} onOpenItem={openContentCard} />
         )}
       />
-      <div className="employer-company-page__body">
-        <FolderTabs
-          idPrefix="company-page"
-          className="employer-company-page__tabs"
-          panelClassName="employer-company-page__tab-panel"
+      <div className="grid min-w-0 items-start gap-4 xl:grid-cols-[minmax(24rem,2fr)_minmax(0,3fr)]">
+        <Tabs
           ariaLabel={m.employer_company_workspace_label()}
-          activeKey={activeTab}
+          value={activeTab}
           onChange={setActiveTab}
+          className="min-w-0"
+          panelClassName="pt-4"
           items={WORKSPACE_TABS.filter((tab) => tab.visible(page)).map((tab) => ({
-            key: tab.key,
+            value: tab.value,
             icon: tab.icon,
             label: tab.label,
-            children: tab.render({ page, controller, focusCard }),
+            content: tab.render({ page, controller, focusCard }),
           }))}
-          extra={!xl && (
-            <Button size="small" icon={<EyeOutlined aria-hidden="true" />} onClick={() => setPreviewOpen(true)}>{m.employer_company_preview_title()}</Button>
-          )}
         />
-        {xl && (
-          <aside className="employer-company-page__panel employer-company-page__aside" aria-label={m.employer_company_preview_page()}>
-            <CompanyPagePreview {...previewProps} />
+        {wide && (
+          <aside className="sticky top-4 min-w-0" aria-label={m.employer_company_preview_page()}>
+            <Panel title={m.employer_company_preview_title()}>
+              <CompanyPagePreview {...previewProps} wide />
+            </Panel>
           </aside>
         )}
       </div>
-      {!xl && (
-        <Drawer open={previewOpen} onClose={() => setPreviewOpen(false)} size={480} title={m.employer_company_preview_page()} destroyOnHidden>
-          <CompanyPagePreview {...previewProps} defaultDevice="mobile" />
-        </Drawer>
+      {!wide && (
+        <Sheet open={previewOpen} onClose={() => setPreviewOpen(false)} size="content" title={m.employer_company_preview_page()}>
+          <CompanyPagePreview {...previewProps} />
+        </Sheet>
       )}
-    </div>
+    </>
   )
 }
 
-/** Workspace "Trang công ty" của nhà tuyển dụng: bố cục tức thì, nội dung chờ duyệt, người biên tập và bản xem trước. */
+/** Workspace "Trang công ty" của nhà tuyển dụng: bố cục tức thì, nội dung, người biên tập và bản xem trước. */
 export default function EmployerCompanyPage() {
   const query = useQuery({
     queryKey: employerCompanyPageKeys.page,
@@ -116,34 +113,24 @@ export default function EmployerCompanyPage() {
     // Lỗi 4xx (404: chưa liên kết công ty) không đổi khi thử lại; lỗi khác thử thêm một lần.
     retry: (failureCount, error) => !(error?.response?.status < 500) && failureCount < 1,
   })
-
-  if (query.isPending) {
-    return (
-      <div className="employer-company-page__panel" aria-label={m.employer_company_page_loading()} aria-busy="true">
-        <Skeleton active paragraph={{ rows: 10 }} />
-      </div>
-    )
-  }
-  if (query.error?.response?.status === 404) {
-    return (
-      <div className="employer-company-page__panel">
-        <Empty description={m.employer_company_page_not_linked()}>
-          <Link to={employerAppPath('/cai-dat/cong-ty')} className="text-sm font-semibold !text-[var(--brand-primary)] hover:underline">
-            {m.employer_company_update_info()}
-          </Link>
-        </Empty>
-      </div>
-    )
-  }
-  if (query.isError) {
-    return (
-      <Result
-        status="error"
-        title={m.employer_company_page_load_error()}
-        extra={<Button type="primary" onClick={() => query.refetch()}>{m.employer_company_retry()}</Button>}
-      />
-    )
-  }
-
-  return <CompanyPageWorkspace page={query.data} />
+  return (
+    <Page width="wide">
+      {query.data === undefined && <PageHeader title={m.employer_company_header_title()} />}
+      {query.error?.response?.status === 404 ? (
+        <EmptyState
+          icon={<Building2Icon />}
+          title={m.employer_company_page_not_linked()}
+          action={<LinkButton variant="primary" to={employerAppPath('/cai-dat/cong-ty')}>{m.employer_company_update_info()}</LinkButton>}
+        />
+      ) : (
+        <QueryState
+          query={query}
+          errorTitle={m.employer_company_page_load_error()}
+          skeleton={<div aria-busy="true" aria-label={m.employer_company_page_loading()}><SkeletonText lines={10} /></div>}
+        >
+          {(page) => <CompanyPageWorkspace page={page} />}
+        </QueryState>
+      )}
+    </Page>
+  )
 }

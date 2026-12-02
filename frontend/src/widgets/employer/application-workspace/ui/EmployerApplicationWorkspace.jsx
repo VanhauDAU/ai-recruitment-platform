@@ -1,66 +1,119 @@
+import { useMutation } from '@tanstack/react-query'
+import { DownloadIcon, EyeIcon, FlagIcon, LayersIcon, MailIcon, ThumbsUpIcon, UsersIcon } from 'lucide-react'
+import { lazy, Suspense } from 'react'
+import { useNavigate } from 'react-router'
+import { exportRecruiterApplications } from '@/entities/application/application'
+import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
+import { triggerBlobDownload } from '@/shared/lib/download-blob'
+import { formatNumber } from '@/shared/lib/format'
+import { message } from '@/shared/lib/toast'
+import { Badge, Button, LoadingState, SkeletonText } from '@/shared/ui/core'
+import { Page, PageHeader, Panel, StatTiles } from '@/shared/ui/layout'
+import { scopeBack, STATUS_TILES } from '../model/application-workspace'
 import useApplicationWorkspace from '../model/use-application-workspace'
-import ApplicationCandidateList from './ApplicationCandidateList'
-import ApplicationCvPreview from './ApplicationCvPreview'
-import ApplicationInspectorPanel from './ApplicationInspectorPanel'
-import './application-workspace.css'
+import useInterviewScheduler from '../model/use-interview-scheduler'
+import ApplicationDetailDrawer from './ApplicationDetailDrawer'
+import ApplicationTable from './ApplicationTable'
+import ApplicationToolbar from './ApplicationToolbar'
 
-const MOBILE_TABS = [['cv', m.employer_workspace_app_cv_preview()], ['info', m.employer_workspace_app_inspector_title()]]
+// Kanban (kèm dnd-kit) chỉ tải khi chọn kiểu xem Kanban.
+const ApplicationKanban = lazy(() => import('./ApplicationKanban'))
 
+const TILE_ICONS = {
+  all: <LayersIcon aria-hidden />,
+  submitted: <MailIcon aria-hidden />,
+  viewed: <EyeIcon aria-hidden />,
+  shortlisted: <ThumbsUpIcon aria-hidden />,
+  interviewed: <UsersIcon aria-hidden />,
+  closed: <FlagIcon aria-hidden />,
+}
+
+/** Phạm vi đang xem (tin, chiến dịch, một ứng viên) dạng chip bỏ được; không có thì `null`. */
+function scopeChips(workspace) {
+  const { filters, scopeNames, setListFilters } = workspace
+  const chips = [
+    filters.job && {
+      key: 'job',
+      label: m.employer_workspace_app_scope_job({ name: scopeNames.job || m.employer_workspace_app_job() }),
+      clear: { job: '' },
+    },
+    filters.campaign && {
+      key: 'campaign',
+      label: m.employer_workspace_app_scope_campaign({ name: scopeNames.campaign || m.employer_workspace_app_filter_campaign() }),
+      clear: { campaign: '', job: '' },
+    },
+    filters.candidate && {
+      key: 'candidate',
+      label: scopeNames.candidate
+        ? m.employer_workspace_app_candidate_filter({ name: scopeNames.candidate })
+        : m.employer_workspace_app_candidate_filter_unknown(),
+      clear: { candidate: '' },
+    },
+  ].filter(Boolean)
+  if (!chips.length) return null
+  return chips.map((chip) => (
+    <Badge key={chip.key} tone="brand" size="lg" className="max-w-full" onRemove={() => setListFilters(chip.clear)}>{chip.label}</Badge>
+  ))
+}
+
+function ExportButton({ workspace }) {
+  const exportMutation = useMutation({
+    mutationFn: () => exportRecruiterApplications({ ...workspace.filterParams, ordering: workspace.ordering || 'newest' }),
+    onSuccess: ({ blob, filename }) => triggerBlobDownload(blob, filename),
+    onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_app_export_failed())),
+  })
+  return (
+    <Button icon={<DownloadIcon aria-hidden />} loading={exportMutation.isPending} onClick={() => exportMutation.mutate()}>
+      {m.employer_workspace_app_export()}
+    </Button>
+  )
+}
+
+/** CV ứng tuyển của NTD: ô trạng thái, bảng (hoặc Kanban theo tin) và Sheet chi tiết. */
 export default function EmployerApplicationWorkspace() {
-  const workspace = useApplicationWorkspace()
-  const { selectedApplication, selectedPublicId, snapshotQuery, historyQuery, mobilePanel } = workspace
-  const candidateName = snapshotQuery.data?.contact_name
-    || selectedApplication?.candidate_name
-    || selectedApplication?.candidate_email
-    || m.employer_workspace_app_candidate_fallback()
+  const navigate = useNavigate()
+  const scheduler = useInterviewScheduler()
+  const workspace = { ...useApplicationWorkspace(), scheduleInterview: scheduler.schedule }
+  const { summary, filters, view } = workspace
+  const counts = summary && { all: summary.total, ...summary.by_status }
+  const back = scopeBack(filters)
 
   return (
-    <section className="space-y-4 pb-5 pt-3">
-      <div className="grid min-w-0 gap-4 md:grid-cols-3 xl:h-[calc(100dvh-10rem)] xl:min-h-96 xl:grid-cols-12">
-        <ApplicationCandidateList
-          workspace={workspace}
-          onKeywordSubmit={(value) => workspace.setListFilters({ q: value.trim() })}
+    <Page width="wide">
+      <PageHeader
+        title={m.employer_workspace_title_applications()}
+        onBack={back ? () => navigate(back.to) : undefined}
+        backLabel={back?.label}
+        meta={scopeChips(workspace)}
+        actions={<ExportButton workspace={workspace} />}
+      />
+      {view === 'list' && (
+        <StatTiles
+          ariaLabel={m.employer_workspace_app_filter_status()}
+          value={filters.status}
+          onChange={(value) => workspace.setListFilters({ status: value, scope: '' })}
+          items={STATUS_TILES.map((tile) => ({
+            ...tile,
+            icon: TILE_ICONS[tile.key],
+            count: counts?.[tile.key] === undefined ? undefined : formatNumber(counts[tile.key]),
+          }))}
         />
-        {selectedPublicId && (
-          <div role="tablist" aria-label={m.employer_workspace_app_mobile_tabs()} className="aw-tabs">
-            {MOBILE_TABS.map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={mobilePanel === key}
-                className="aw-tab"
-                onClick={() => workspace.setMobilePanel(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-        <ApplicationCvPreview
-          className={mobilePanel === 'cv' ? '' : 'max-md:hidden'}
-          candidateName={candidateName}
-          selectedApplication={selectedApplication}
-          selectedPublicId={selectedPublicId}
-          snapshot={snapshotQuery.data}
-          loading={snapshotQuery.isLoading}
-          error={snapshotQuery.error}
-          onRetry={() => snapshotQuery.refetch()}
-        />
-        <ApplicationInspectorPanel
-          className={mobilePanel === 'info' ? '' : 'max-md:hidden'}
-          candidateName={candidateName}
-          selectedApplication={selectedApplication}
-          selectedPublicId={selectedPublicId}
-          snapshot={snapshotQuery.data}
-          history={historyQuery.data || []}
-          historyLoading={historyQuery.isLoading}
-          historyError={historyQuery.error}
-          onRetryHistory={() => historyQuery.refetch()}
-          onDeleted={workspace.clearSelection}
-        />
+      )}
+      <div data-testid="application-candidate-list">
+        <Panel flush>
+          <ApplicationToolbar workspace={workspace} />
+          {view === 'kanban' ? (
+            <Suspense fallback={<LoadingState delay={300} fallback={<SkeletonText lines={6} className="p-4" />} />}>
+              <ApplicationKanban workspace={workspace} />
+            </Suspense>
+          ) : (
+            <ApplicationTable workspace={workspace} />
+          )}
+        </Panel>
       </div>
-    </section>
+      <ApplicationDetailDrawer workspace={workspace} />
+      {scheduler.dialog}
+    </Page>
   )
 }

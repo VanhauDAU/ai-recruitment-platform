@@ -113,7 +113,7 @@ class InterviewTests(ConversationMixin, APITestCase):
         self.assertEqual((card['status'], card['duration_minutes']), ('proposed', 45))
         self.assertTrue(card['actions']['cancel'])
         # Gửi lịch là mời phỏng vấn: hồ sơ "Mới" chuyển "Phỏng vấn", ứng viên nhận
-        # đúng một thông báo (mời phỏng vấn, báo ngay, trỏ vào hội thoại).
+        # đúng một thông báo (mời phỏng vấn, báo ngay, trỏ vào trang lịch phỏng vấn).
         self.application.refresh_from_db()
         self.assertEqual(self.application.status, 'interviewed')
         notices = list(
@@ -122,7 +122,7 @@ class InterviewTests(ConversationMixin, APITestCase):
             )
         )
         self.assertEqual([item.event_type for item in notices], ['application_interviewed'])
-        self.assertIn(self.conversation_id, notices[0].action_path)
+        self.assertEqual(notices[0].action_path, '/tai-khoan/lich-phong-van')
         self.assertLessEqual(notices[0].deliver_after, timezone.now())
         pushed = [
             event['message']['interview']
@@ -136,12 +136,22 @@ class InterviewTests(ConversationMixin, APITestCase):
         past = (timezone.now() - timedelta(hours=1)).isoformat()
         self.assertEqual(self.propose(starts_at=past).status_code, 400)
 
-    def test_a_new_proposal_supersedes_the_open_one(self):
+    def test_rounds_run_side_by_side_and_a_reschedule_replaces_only_its_round(self):
         first = self.propose().data['interview']['public_id']
-        self.propose()
+        second = self.propose(starts_at=(timezone.now() + timedelta(days=4)).isoformat())
+        self.assertEqual(second.status_code, 201, second.data)
+        self.assertEqual(InterviewAppointment.objects.filter(status='proposed').count(), 2)
 
+        clash = self.propose(starts_at=(timezone.now() + timedelta(days=4, minutes=15)).isoformat())
+        self.assertEqual(clash.status_code, 400)
+
+        moved = self.propose(
+            starts_at=(timezone.now() + timedelta(days=6)).isoformat(), replaces=first
+        )
+        self.assertEqual(moved.status_code, 201, moved.data)
         self.assertEqual(InterviewAppointment.objects.get(public_id=first).status, 'superseded')
-        self.assertEqual(InterviewAppointment.objects.filter(status='proposed').count(), 1)
+        self.assertEqual(InterviewAppointment.objects.filter(status='proposed').count(), 2)
+        self.assertEqual(self.propose(replaces=first).status_code, 400)
 
     def test_candidate_accepts_and_both_get_a_calendar_email(self):
         enable_email_notifications()
@@ -228,7 +238,9 @@ class InterviewTests(ConversationMixin, APITestCase):
             if item['kind'] == 'interview'
         )['interview']
 
-        moved = self.propose(starts_at=(timezone.now() + timedelta(days=5)).isoformat())
+        moved = self.propose(
+            starts_at=(timezone.now() + timedelta(days=5)).isoformat(), replaces=interview_id
+        )
 
         self.assertTrue(card['actions']['reschedule'])
         self.assertEqual(moved.status_code, 201, moved.data)
@@ -258,21 +270,34 @@ class InterviewTests(ConversationMixin, APITestCase):
 
     def test_after_the_interview_the_recruiter_decides_on_the_card(self):
         interview_id = self.propose().data['interview']['public_id']
+        later_id = self.propose(starts_at=(timezone.now() + timedelta(days=4)).isoformat()).data[
+            'interview'
+        ]['public_id']
         self.respond(interview_id, 'accept')
+        self.respond(later_id, 'accept')
         InterviewAppointment.objects.filter(public_id=interview_id).update(
             starts_at=timezone.now() - timedelta(hours=2)
         )
         self.login(self.recruiter)
 
-        messages = self.client.get(
-            reverse('employer-conversation-messages', args=[self.conversation_id])
-        ).data['results']
-        card = next(item for item in messages if item['kind'] == 'interview')['interview']
+        def card():
+            messages = self.client.get(
+                reverse('employer-conversation-messages', args=[self.conversation_id])
+            ).data['results']
+            return next(
+                item['interview']
+                for item in messages
+                if item['kind'] == 'interview' and item['interview']['public_id'] == interview_id
+            )
 
-        self.assertTrue(card['ended'])
-        self.assertTrue(card['actions']['decide'])
-        self.assertFalse(card['actions']['cancel'])
-        self.assertEqual(card['application_public_id'], self.application.public_id)
+        # Còn một vòng đã nhận phía sau: chưa ra kết quả trên thẻ vòng đầu.
+        self.assertTrue(card()['ended'])
+        self.assertFalse(card()['actions']['decide'])
+        self.client.post(reverse('employer-interview-cancel', args=[later_id]), {}, format='json')
+        last = card()
+        self.assertTrue(last['actions']['decide'])
+        self.assertFalse(last['actions']['cancel'])
+        self.assertEqual(last['application_public_id'], self.application.public_id)
 
 
 class BackgroundAndPrivacyTests(ConversationMixin, APITestCase):

@@ -27,6 +27,7 @@ Ký hiệu: ✅ chạy trên `dev` · 🟨 một phần (ghi rõ phần còn thi
 | Xem độ phù hợp CV–tin (AI local) | 🟨 | Chạy với mô hình gốc và `hybrid-v2` phần luật; mô hình fine-tune chưa xong, xem [AI/ML](#aiml-chạy-local) |
 | Thông báo realtime, hoàn tác 15 giây, tab bar và thông báo trên mobile | ✅ | [ADR-0028](adr/adr-0028-realtime-notifications.md) |
 | ProCV Connect: lời mời kết nối, nhắn tin, lịch phỏng vấn | ✅ | [ADR-0032](adr/adr-0032-procv-connect-messaging.md), [đặc tả](01-phan-tich/dac-ta-procv-connect.md) |
+| Lịch phỏng vấn: trang lịch NTD/ứng viên, người phỏng vấn cùng công ty | ✅ | [ADR-0035](adr/adr-0035-interview-calendar.md), [đặc tả](01-phan-tich/dac-ta-lich-phong-van.md) |
 | Trung tâm trợ giúp, blog cẩm nang (có đọc bằng giọng nói) | ✅ | [đặc tả trợ giúp](01-phan-tich/dac-ta-trung-tam-tro-giup.md) |
 | Đồng ý cookie: chỉ đo lường và lưu tùy chọn khi được phép, trang chính sách cookie, mở lại cài đặt ở cả hai cổng | ✅ | [cookie consent và lượt xem](04-api/dong-y-cookie-va-luot-xem-tin.md) |
 | Yêu cầu xóa tài khoản và dữ liệu cá nhân | 🟨 | Gửi yêu cầu vào hàng chờ admin; tự phục vụ xuất/xóa để sau go-live |
@@ -47,6 +48,7 @@ Ký hiệu: ✅ chạy trên `dev` · 🟨 một phần (ghi rõ phần còn thi
 | Tìm CV ẩn danh theo tin, mời ứng tuyển | ✅ | [đặc tả ProCV Connect](01-phan-tich/dac-ta-procv-connect.md) |
 | Thông báo hệ thống, lịch sử hoạt động, huy hiệu Sấm Chớp | ✅ | [ADR-0027](adr/adr-0027-flash-badge-responsiveness.md) |
 | Song ngữ vi/en | ✅ | [ADR-0023](adr/adr-0023-i18n-vi-en.md) |
+| Giao diện design system mới, không còn antd | ✅ | [ADR-0036](adr/adr-0036-design-system.md), [design system](08-frontend/design-system.md) |
 | Gói dịch vụ trả phí, quota mua tin | ➖ | Gỡ theo [ADR-0015](adr/adr-0015-remove-commercial-services.md) |
 
 ## Cổng quản trị
@@ -108,6 +110,7 @@ Sắp theo hạn. Khi xong một việc, xóa dòng ở đây và sửa trạng 
 | Thông báo nộp lại hồ sơ theo cấu hình | Không chặn | Câu báo lỗi ghi cứng "5 phút", "2 lượt" ở `apps/applications/services/applications.py`, trong khi giới hạn thật đọc từ cấu hình (`policy.reapply_cooldown`, `max_applications_per_job`) |
 | Bộ lọc việc làm đã lưu và đánh giá chất lượng tin | Không chặn | "Lưu bộ lọc" ghi `saved_job_filter` nhưng không nơi nào đọc lại; đánh giá chất lượng tin chỉ nằm trong localStorage, không gửi về máy chủ |
 | Song ngữ cổng ứng viên và quản trị | Không chặn | Giảm dần số trong `i18n-baseline.json`, CI chặn tăng |
+| Chuyển cổng ứng viên và quản trị sang design system, gỡ antd | Không chặn | Đợt sau ADR-0036; còn 375 tệp import antd, `antd-baseline.json` chặn tăng |
 
 ## Quy tắc cập nhật
 

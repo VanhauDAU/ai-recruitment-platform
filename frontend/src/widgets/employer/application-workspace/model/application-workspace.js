@@ -1,36 +1,91 @@
-import { getIntlLocale, m } from '@/shared/config/i18n'
+import { applicationKeys } from '@/entities/application/application'
+import { m } from '@/shared/config/i18n'
+import { employerAppPath } from '@/shared/config/portals'
 
-function candidateKey(application) {
-  const email = application.candidate_email?.trim().toLocaleLowerCase('vi-VN')
-  // The list API does not expose a candidate id. Email is the only stable
-  // identity available; without it, keep records separate to avoid merging
-  // unrelated candidates who happen to share a display name.
-  return email ? `email:${email}` : `application:${application.public_id}`
+export const DRAWER_TABS = ['info', 'ai', 'history', 'comments', 'interviews']
+
+// Ô trạng thái: 6 ô như các danh sách khác; "Đã kết thúc" gộp nhận việc, không phù hợp, đã rút.
+export const STATUS_TILES = [
+  { key: 'all', value: '', label: m.employer_workspace_app_tile_all() },
+  { key: 'submitted', value: 'submitted', label: m.employer_workspace_app_tile_new() },
+  { key: 'viewed', value: 'viewed', label: m.employer_workspace_app_tile_viewed() },
+  { key: 'shortlisted', value: 'shortlisted', label: m.employer_workspace_app_tile_shortlisted() },
+  { key: 'interviewed', value: 'interviewed', label: m.employer_workspace_app_tile_interviewed() },
+  { key: 'closed', value: 'closed', label: m.employer_workspace_app_tile_closed() },
+]
+
+// Thứ tự hồ sơ của API (`newest` mặc định, `oldest`, `name`, `ai_match`) ↔ trạng thái sắp
+// xếp theo cột của DataTable. Cột ngày đổi qua lại mới ↔ cũ; cột tên chỉ tăng, cột phù hợp
+// chỉ giảm (API không có chiều ngược lại), bấm lần nữa về mặc định.
+const TABLE_ORDERING = { oldest: 'applied_at', name: 'candidate', ai_match: '-ai_match' }
+
+export function tableOrdering(apiOrdering) {
+  return TABLE_ORDERING[apiOrdering] || '-applied_at'
+}
+
+export function apiOrdering(next, current) {
+  if (next === 'applied_at') return 'oldest'
+  if (next === 'candidate') return 'name'
+  if (next === 'ai_match' || next === '-ai_match') return 'ai_match'
+  // Bỏ sắp xếp ngày (đang mới nhất) thì chuyển sang cũ nhất, để cột ngày luôn bấm được.
+  if (next === '' && current === '-applied_at') return 'oldest'
+  return ''
 }
 
 /**
- * Groups CVs by candidate in the order the server returned them: a candidate
- * sits where their first CV ranks (newest, best AI match…), and their CVs keep
- * that order inside the group.
+ * Nút quay lại khi trang hồ sơ mở từ một tin hoặc chiến dịch (`?job=` / `?campaign=`); mở
+ * từ menu thì là hộp thư gốc, không có nút quay lại.
  */
-export function groupApplicationsByCandidate(applications = []) {
-  const groups = new Map()
-
-  applications.forEach((application) => {
-    const key = candidateKey(application)
-    const current = groups.get(key) || {
-      key,
-      candidateName: application.candidate_name || application.candidate_email || m.employer_workspace_app_candidate_fallback(),
-      candidateEmail: application.candidate_email || '',
-      restricted: false,
-      applications: [],
+export function scopeBack({ job, campaign }) {
+  if (job) return { to: employerAppPath(`/tin-tuyen-dung/${encodeURIComponent(job)}`), label: m.employer_workspace_back_to_job_detail() }
+  if (campaign) {
+    return {
+      to: employerAppPath(`/chien-dich/${encodeURIComponent(campaign)}?active_tab=apply_cv`),
+      label: m.employer_workspace_back_to_campaign(),
     }
-    current.applications.push(application)
-    current.restricted ||= Boolean(application.candidate_account_restricted)
-    groups.set(key, current)
-  })
+  }
+  return null
+}
 
-  return [...groups.values()]
+// Cột Kanban theo thứ tự quy trình; hồ sơ ứng viên đã rút không có cột.
+export const KANBAN_COLUMNS = ['submitted', 'viewed', 'shortlisted', 'interviewed', 'accepted', 'rejected']
+
+// Các bước hồ sơ đi qua và mốc thời gian ghi nhận bước đó.
+const STEPS = [
+  ['submitted', 'applied_at'],
+  ['viewed', 'viewed_at'],
+  ['shortlisted', 'shortlisted_at'],
+  ['interviewed', 'interviewed_at'],
+  ['accepted', 'accepted_at'],
+]
+
+/**
+ * Bước của thanh tiến trình: `done` đã qua (có mốc), `current` là trạng thái hiện tại,
+ * `todo` chưa tới. Hồ sơ không phù hợp hoặc đã rút dừng ở bước xa nhất đã qua.
+ */
+export function statusSteps(application) {
+  const status = application?.status
+  const currentIndex = STEPS.findIndex(([step]) => step === status)
+  // Lần nộp cũ chỉ có `furthest_stage` (bước xa nhất đã tới) thay cho từng mốc.
+  const reached = STEPS.findIndex(([step]) => step === application?.furthest_stage)
+  return STEPS.map(([step, field], index) => {
+    const at = application?.[field] || null
+    const passed = at || index < currentIndex || index <= reached
+    const state = index === currentIndex ? 'current' : passed ? 'done' : 'todo'
+    return { step, at, state }
+  })
+}
+
+/** A recruiter row of `publicId` from any cached list page or Kanban column. */
+export function findCachedApplication(queryClient, publicId) {
+  for (const [, data] of queryClient.getQueriesData({ queryKey: applicationKeys.recruiterLists() })) {
+    const pages = data?.pages || [data]
+    for (const page of pages) {
+      const row = page?.results?.find((item) => item.public_id === publicId)
+      if (row) return row
+    }
+  }
+  return null
 }
 
 export function documentFromVersion(version) {
@@ -43,21 +98,17 @@ export function documentFromVersion(version) {
   }
 }
 
-export function formatApplicationDate(value, withTime = false) {
-  if (!value) return '—'
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date.toLocaleString(getIntlLocale(), {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
-  })
+/** NTD còn nhắn tin được với ứng viên (Connect bật, hồ sơ chưa rút/loại, ứng viên chưa bị chặn). */
+export function canMessageCandidate(application, connectEnabled) {
+  return connectEnabled
+    && Boolean(application)
+    && !['withdrawn', 'rejected'].includes(application.status)
+    && !application.candidate_blocked
 }
 
-export function initialsOf(name) {
-  const words = (name || '').trim().split(/\s+/).filter(Boolean)
-  return words.slice(-2).map((word) => word[0]).join('').toLocaleUpperCase('vi-VN') || 'UV'
+/** Tên hiển thị của ứng viên trong một hồ sơ. */
+export function candidateNameOf(application) {
+  return application?.candidate_name || application?.candidate_email || m.employer_workspace_app_candidate_fallback()
 }
 
 /** The decision the recruiter can still undo: its notice has not been delivered. */

@@ -27,7 +27,7 @@ describe('ConversationMenu', () => {
     renderMenu({})
 
     await user.click(screen.getByRole('button', { name: 'Tùy chọn cuộc trò chuyện' }))
-    await user.click(screen.getByRole('menuitem', { name: /Xóa cuộc trò chuyện/ }))
+    await user.click(await screen.findByRole('menuitem', { name: /Xóa cuộc trò chuyện/ }))
     expect(screen.getByText(/chỉ bị xóa ở phía bạn/)).toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: 'Xóa cuộc trò chuyện' }).at(-1))
 
@@ -40,7 +40,7 @@ describe('ConversationMenu', () => {
     renderMenu({ blocked_by_me: true })
 
     await user.click(screen.getByRole('button', { name: 'Tùy chọn cuộc trò chuyện' }))
-    await user.click(screen.getByRole('menuitem', { name: /Bỏ chặn/ }))
+    await user.click(await screen.findByRole('menuitem', { name: /Bỏ chặn/ }))
 
     await waitFor(() => expect(api.setConversationBlocked).toHaveBeenCalledWith('candidate', 'cnv_1', false))
   })

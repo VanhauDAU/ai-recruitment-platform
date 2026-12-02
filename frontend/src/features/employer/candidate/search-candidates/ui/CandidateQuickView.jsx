@@ -1,19 +1,18 @@
-import { MessageOutlined, SendOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Drawer, Grid, Skeleton } from 'antd'
+import { MessageCircleIcon, SendIcon } from 'lucide-react'
 import { ExtractedProfile, FitBreakdown } from '@/entities/application/job-fit'
 import { useStartConversation } from '@/entities/messaging/conversation'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
+import { Alert, Button, Sheet, SkeletonText } from '@/shared/ui/core'
 import { candidateSearchKeys, getCandidateSearchDetail, inviteSearchCandidate } from '../api/candidate-search.api'
 import { candidateStateLabel } from '../model/invitation-state'
 
 /** Xem nhanh một ứng viên: hồ sơ trích xuất ẩn danh, mức phù hợp với tin, mời kết nối. */
 export default function CandidateQuickView({ candidate, jobPublicId, onClose }) {
   const queryClient = useQueryClient()
-  const wide = Grid.useBreakpoint().md
   const detailQuery = useQuery({
     queryKey: candidateSearchKeys.detail(candidate.ref, jobPublicId),
     queryFn: () => getCandidateSearchDetail(candidate.ref, jobPublicId),
@@ -37,22 +36,23 @@ export default function CandidateQuickView({ candidate, jobPublicId, onClose }) 
   const detail = detailQuery.data
   const state = detail || candidate
   const invitationId = state.invitation_public_id
+  const connected = !state.applied && state.invitation_status === 'accepted'
 
   return (
-    <Drawer
+    <Sheet
       open
+      size="md"
       onClose={onClose}
-      placement={wide ? 'right' : 'bottom'}
-      size={wide ? 560 : '92%'}
       title={m.employer_workspace_search_quick_view_title({ code: candidate.code })}
       footer={(
-        <div className="cs-drawer-footer">
-          <p>{m.employer_workspace_search_privacy_note()}</p>
-          {!state.applied && state.invitation_status === 'accepted' ? (
+        <div className="flex w-full flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="m-0 text-xs text-fg-subtle">{m.employer_workspace_search_privacy_note()}</p>
+          {connected ? (
             connectEnabled && invitationId && (
               <Button
-                type="primary"
-                icon={<MessageOutlined />}
+                variant="primary"
+                className="shrink-0"
+                icon={<MessageCircleIcon aria-hidden />}
                 loading={startConversation.isPending}
                 onClick={() => startConversation.mutate({ invitation: invitationId })}
               >
@@ -61,8 +61,9 @@ export default function CandidateQuickView({ candidate, jobPublicId, onClose }) 
             )
           ) : (
             <Button
-              type="primary"
-              icon={<SendOutlined />}
+              variant="primary"
+              className="shrink-0"
+              icon={<SendIcon aria-hidden />}
               disabled={state.applied || state.invited}
               loading={inviteMutation.isPending}
               onClick={() => inviteMutation.mutate()}
@@ -73,22 +74,22 @@ export default function CandidateQuickView({ candidate, jobPublicId, onClose }) 
         </div>
       )}
     >
-      {detailQuery.isLoading && <Skeleton active paragraph={{ rows: 10 }} />}
+      {detailQuery.isLoading && <SkeletonText lines={10} />}
       {detailQuery.isError && (
-        <p className="cs-muted">{getApiErrorMessage(detailQuery.error, m.employer_workspace_search_load_failed())}</p>
+        <Alert tone="danger" title={getApiErrorMessage(detailQuery.error, m.employer_workspace_search_load_failed())} />
       )}
       {detail && (
-        <div className="cs-quick">
+        <div className="flex flex-col gap-6">
           <section aria-labelledby="cs-profile-title">
-            <h3 id="cs-profile-title" className="cs-heading">{m.employer_workspace_search_profile_heading()}</h3>
+            <h3 id="cs-profile-title" className="m-0 mb-2.5 text-[13px] font-semibold text-fg-subtle">{m.employer_workspace_search_profile_heading()}</h3>
             <ExtractedProfile profile={detail.profile} />
           </section>
           <section aria-labelledby="cs-fit-title">
-            <h3 id="cs-fit-title" className="cs-heading">{m.employer_workspace_search_fit_heading()}</h3>
+            <h3 id="cs-fit-title" className="m-0 mb-2.5 text-[13px] font-semibold text-fg-subtle">{m.employer_workspace_search_fit_heading()}</h3>
             <FitBreakdown result={detail.result} showEvidence={false} />
           </section>
         </div>
       )}
-    </Drawer>
+    </Sheet>
   )
 }

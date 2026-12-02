@@ -1,21 +1,29 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import {
-  groupApplicationsByCandidate,
-  initialsOf,
+  apiOrdering,
+  findCachedApplication,
   pendingNoticeOf,
+  scopeBack,
+  statusSteps,
+  tableOrdering,
 } from './application-workspace'
 
 describe('application workspace model', () => {
-  it('groups candidate emails case-insensitively and keeps the server ranking', () => {
-    const groups = groupApplicationsByCandidate([
-      { public_id: 'app_best', candidate_email: 'hau@example.com', applied_at: '2026-07-01' },
-      { public_id: 'app_other', candidate_email: 'an@example.com', applied_at: '2026-09-01' },
-      { public_id: 'app_second', candidate_email: 'HAU@example.com', applied_at: '2026-08-01' },
-    ])
+  it('marks passed, current and remaining steps from the status timestamps', () => {
+    const steps = statusSteps({ status: 'shortlisted', applied_at: 'a', viewed_at: 'b', shortlisted_at: 'c' })
+    expect(steps.map((step) => step.state)).toEqual(['done', 'done', 'current', 'todo', 'todo'])
+    // Hồ sơ không phù hợp dừng ở bước xa nhất đã qua; lần nộp cũ chỉ có furthest_stage.
+    expect(statusSteps({ status: 'rejected', applied_at: 'a', viewed_at: 'b' }).map((step) => step.state))
+      .toEqual(['done', 'done', 'todo', 'todo', 'todo'])
+    expect(statusSteps({ status: 'rejected', applied_at: 'a', furthest_stage: 'interviewed' }).map((step) => step.state))
+      .toEqual(['done', 'done', 'done', 'done', 'todo'])
+  })
 
-    expect(groups.map((group) => group.candidateEmail)).toEqual(['hau@example.com', 'an@example.com'])
-    expect(groups[0].applications.map((item) => item.public_id)).toEqual(['app_best', 'app_second'])
+  it('finds a row in cached list pages and Kanban columns', () => {
+    const row = { public_id: 'app_2' }
+    const queryClient = { getQueriesData: () => [[['list'], { results: [{ public_id: 'app_1' }] }], [['kanban'], { pages: [{ results: [row] }] }]] }
+    expect(findCachedApplication(queryClient, 'app_2')).toBe(row)
+    expect(findCachedApplication(queryClient, 'app_3')).toBeNull()
   })
 
   it('exposes only the decision the recruiter can still undo', () => {
@@ -26,8 +34,28 @@ describe('application workspace model', () => {
     expect(pendingNoticeOf([{ to_status: 'viewed', can_undo: false }])).toBeNull()
   })
 
-  it('builds two-letter initials from the last words of a name', () => {
-    expect(initialsOf('Lê Văn Hậu')).toBe('VH')
-    expect(initialsOf('')).toBe('UV')
+  it('maps the column sort of the table onto the orderings the API knows', () => {
+    expect(tableOrdering('')).toBe('-applied_at')
+    expect(tableOrdering('oldest')).toBe('applied_at')
+    expect(tableOrdering('ai_match')).toBe('-ai_match')
+    // Cột ngày đổi qua lại mới ↔ cũ; tên và mức phù hợp bấm lần hai về mặc định.
+    expect(apiOrdering('', '-applied_at')).toBe('oldest')
+    expect(apiOrdering('-applied_at', 'applied_at')).toBe('')
+    expect(apiOrdering('candidate', '-applied_at')).toBe('name')
+    expect(apiOrdering('-candidate', 'candidate')).toBe('')
+    expect(apiOrdering('ai_match', '-applied_at')).toBe('ai_match')
+    expect(apiOrdering('', '-ai_match')).toBe('')
+  })
+
+  it('goes back to the job or the campaign the page was opened from', () => {
+    expect(scopeBack({ job: 'jb_1', campaign: 'cp_1' })).toEqual({
+      to: '/tuyendung/app/tin-tuyen-dung/jb_1',
+      label: 'Quay lại chi tiết tin tuyển dụng',
+    })
+    expect(scopeBack({ job: '', campaign: 'cp_1' })).toEqual({
+      to: '/tuyendung/app/chien-dich/cp_1?active_tab=apply_cv',
+      label: 'Quay lại chiến dịch tuyển dụng',
+    })
+    expect(scopeBack({ job: '', campaign: '' })).toBeNull()
   })
 })

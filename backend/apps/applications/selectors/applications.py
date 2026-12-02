@@ -20,7 +20,9 @@ from django.utils import timezone
 
 from apps.candidates.models import CandidateNotification
 from apps.employers.models import RecruiterProfile
+from apps.jobs.models import Job, job_effective_state_expression
 from apps.matching.selectors import application_match_annotations
+from apps.messaging.models import InterviewAppointment
 
 from ..models import (
     Application,
@@ -56,6 +58,7 @@ def candidate_applications_queryset(candidate):
             'preferred_locations',
             Prefetch('status_history', queryset=candidate_published_history_queryset()),
             'reminders',
+            live_interviews_prefetch(),
         )
         .order_by('-applied_at')
     )
@@ -81,6 +84,94 @@ def _recent_jobs_applied_count():
     )
 
 
+# Nhóm trạng thái lọc được bằng một giá trị `status` (ô "Đã kết thúc").
+STATUS_GROUPS = {'closed': Application.TERMINAL_STATUSES}
+
+
+def _current_employer_applications(employer):
+    # Recruiters work on the current application only; replaced ones are history.
+    return Application.objects.filter(
+        job__posted_by=employer, is_current=True, recruiter_deleted_at__isnull=True
+    )
+
+
+def _filter_employer_applications(
+    queryset, job_public_id=None, *, status=None, campaign=None, q=None, scope=None, candidate=None
+):
+    if job_public_id:
+        queryset = queryset.filter(job__public_id=job_public_id)
+    if status in STATUS_GROUPS:
+        queryset = queryset.filter(status__in=STATUS_GROUPS[status])
+    elif status:
+        queryset = queryset.filter(status=status)
+    if campaign:
+        queryset = queryset.filter(job__campaign__public_id=campaign)
+    if candidate:
+        queryset = queryset.filter(candidate__public_id=candidate)
+    if q:
+        queryset = queryset.filter(
+            Q(candidate__full_name__icontains=q)
+            | Q(candidate__email__icontains=q)
+            | Q(job__title__icontains=q)
+            | Q(submitted_cv_title__icontains=q)
+        )
+    if scope == 'unread':
+        queryset = queryset.filter(status=Application.Status.SUBMITTED)
+    elif scope == 'unanswered':
+        queryset = queryset.filter(status__in=Application.UNANSWERED_STATUSES)
+    return queryset
+
+
+def employer_application_status_counts(employer, job_public_id=None, **filters):
+    """Số hồ sơ hiện tại theo từng trạng thái, cùng bộ lọc với danh sách (trừ `status`)."""
+    filters.pop('status', None)
+    rows = (
+        _filter_employer_applications(
+            _current_employer_applications(employer), job_public_id, **filters
+        )
+        .order_by()
+        .values('status')
+        .annotate(total=Count('id'))
+    )
+    by_status = {value: 0 for value in Application.Status.values}
+    for row in rows:
+        by_status[row['status']] = row['total']
+    by_status.update(
+        {
+            group: sum(by_status[value] for value in values)
+            for group, values in STATUS_GROUPS.items()
+        }
+    )
+    unanswered = sum(by_status[value] for value in Application.UNANSWERED_STATUSES)
+    return {
+        'total': sum(by_status[value] for value in Application.Status.values),
+        'unanswered': unanswered,
+        'by_status': by_status,
+    }
+
+
+def live_interviews_prefetch(now=None):
+    """Lịch hẹn còn hiệu lực của hồ sơ (cũ nhất trước) cho nhãn "PV 03/12 10:30".
+
+    Buổi dài nhất 8 giờ nên lọc thô theo giờ bắt đầu; serializer bỏ buổi đã kết thúc.
+    """
+    now = now or timezone.now()
+    return Prefetch(
+        'interviews',
+        queryset=InterviewAppointment.objects.filter(
+            status__in=(
+                InterviewAppointment.Status.PROPOSED,
+                InterviewAppointment.Status.ACCEPTED,
+                InterviewAppointment.Status.RESCHEDULE_REQUESTED,
+            ),
+            starts_at__gte=now - timedelta(hours=8),
+        )
+        .only('id', 'public_id', 'application_id', 'starts_at', 'duration_minutes', 'status')
+        .order_by('starts_at'),
+        to_attr='live_interviews',
+    )
+
+
 def employer_applications_queryset(
     employer,
     job_public_id=None,
@@ -89,13 +180,11 @@ def employer_applications_queryset(
     campaign=None,
     q=None,
     scope=None,
+    candidate=None,
     ordering=None,
 ):
-    # Recruiters work on the current application only; replaced ones are history.
     queryset = (
-        Application.objects.filter(
-            job__posted_by=employer, is_current=True, recruiter_deleted_at__isnull=True
-        )
+        _current_employer_applications(employer)
         .select_related(
             'candidate',
             'job',
@@ -106,6 +195,7 @@ def employer_applications_queryset(
         )
         .prefetch_related(
             'preferred_locations',
+            live_interviews_prefetch(),
         )
         .annotate(
             candidate_blocked=Exists(
@@ -134,6 +224,13 @@ def employer_applications_queryset(
                 .values('total'),
                 output_field=IntegerField(),
             ),
+            # Trạng thái hiệu lực của tin (đang tuyển, hết hạn, đã đóng…) cho lịch sử ứng tuyển.
+            job_effective_state=Subquery(
+                Job.objects.filter(pk=OuterRef('job_id'))
+                .annotate(state=job_effective_state_expression())
+                .values('state')[:1],
+                output_field=CharField(),
+            ),
             last_reminded_at=Subquery(
                 ApplicationReminder.objects.filter(application_id=OuterRef('pk'))
                 .order_by('-created_at')
@@ -142,27 +239,35 @@ def employer_applications_queryset(
             recent_jobs_applied=Coalesce(
                 Subquery(_recent_jobs_applied_count(), output_field=IntegerField()), 0
             ),
+            # Số hồ sơ hiện tại của ứng viên vào các tin của chính NTD này ("Ứng tuyển N tin").
+            candidate_open_jobs=Coalesce(
+                Subquery(
+                    Application.objects.filter(
+                        candidate_id=OuterRef('candidate_id'),
+                        job__posted_by_id=OuterRef('job__posted_by_id'),
+                        is_current=True,
+                        recruiter_deleted_at__isnull=True,
+                    )
+                    .order_by()
+                    .annotate(total=Func(F('id'), function='COUNT'))
+                    .values('total'),
+                    output_field=IntegerField(),
+                ),
+                1,
+            ),
             # Mức phù hợp do AI chấm trên bản CV đã nộp (chỉ hồ sơ ứng viên đồng ý).
             **application_match_annotations(),
         )
     )
-    if job_public_id:
-        queryset = queryset.filter(job__public_id=job_public_id)
-    if status:
-        queryset = queryset.filter(status=status)
-    if campaign:
-        queryset = queryset.filter(job__campaign__public_id=campaign)
-    if q:
-        queryset = queryset.filter(
-            Q(candidate__full_name__icontains=q)
-            | Q(candidate__email__icontains=q)
-            | Q(job__title__icontains=q)
-            | Q(submitted_cv_title__icontains=q)
-        )
-    if scope == 'unread':
-        queryset = queryset.filter(status=Application.Status.SUBMITTED)
-    elif scope == 'unanswered':
-        queryset = queryset.filter(status__in=Application.UNANSWERED_STATUSES)
+    queryset = _filter_employer_applications(
+        queryset,
+        job_public_id,
+        status=status,
+        campaign=campaign,
+        q=q,
+        scope=scope,
+        candidate=candidate,
+    )
     if ordering == 'ai_match':
         # Hồ sơ chưa có điểm (đang phân tích, không tham gia) đứng sau, theo ngày nộp.
         return queryset.order_by(F('ai_match_score').desc(nulls_last=True), '-applied_at', '-id')

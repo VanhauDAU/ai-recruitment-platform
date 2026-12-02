@@ -18,6 +18,7 @@ import { BrandLogo } from '@/entities/system/site-settings'
 import { useRealtimeOpen } from '@/shared/api/use-realtime'
 import { adminPath } from '@/shared/config/portals'
 import { AnnouncementStrip } from '@/widgets/common/announcement-strip'
+import { LoadingState } from '@/shared/ui/core'
 import { ADMIN_ROUTES } from '../router/admin/admin-routes.config'
 import { ADMIN_NAVIGATION } from '../router/admin/admin-navigation.config'
 import {
@@ -32,7 +33,6 @@ import {
   saveSidebarPreference,
   SIDEBAR_COLLAPSED_KEY,
 } from './admin-sidebar-storage'
-import EmployerWorkspaceLayout from './EmployerWorkspaceLayout'
 import { useAdminCommandPalette } from './use-admin-command-palette'
 import { useAdminQueueRealtime } from './use-admin-queue-realtime'
 import '@/shared/ui/workspace-page/workspace-page.css'
@@ -45,8 +45,10 @@ function AdminBrand({ collapsed = false, action = null }) {
   return (
     <div className={`admin-sider__brand ${collapsed ? 'admin-sider__brand--collapsed' : ''}`}>
       <BrandLogo
+        dark
+        variant={collapsed ? 'icon' : 'full'}
         className={collapsed ? 'justify-center' : 'min-w-0'}
-        imageClassName={collapsed ? 'h-8 w-8 object-contain object-left' : 'h-8 max-w-[148px]'}
+        imageClassName={collapsed ? 'h-8 w-8 rounded-lg' : 'h-8 max-w-[148px]'}
         textClassName="text-sm"
       />
       {!collapsed && <span className="admin-sider__product">Quản trị hệ thống</span>}
@@ -149,7 +151,6 @@ export default function DashboardLayout() {
     ...queueBadgeCounts(queueSummary.data),
     admin_invitations: { count: usersSummary.data?.queues?.pending_admin_invitations, overdue: 0 },
   }), [navigation, queueSummary.data, usersSummary.data])
-  // Employers share this layout component; the shortcut belongs to admins only.
   const palette = useAdminCommandPalette({ enabled: user?.role === 'admin' })
   const openSearch = () => {
     setMobileNavOpen(false)
@@ -173,8 +174,6 @@ export default function DashboardLayout() {
     setMobileNavOpen(false)
     setSidebarPeek(false)
   }, [pathname])
-
-  if (user?.role === 'employer') return <EmployerWorkspaceLayout />
 
   return (
     <ConfigProvider
@@ -283,7 +282,7 @@ export default function DashboardLayout() {
           />
           <Content className="workspace-content">
             <div id="admin-main" ref={mainRef} tabIndex={-1} className="admin-main workspace-page">
-              <Outlet context={{ adminAccess }} />
+              <Suspense fallback={<LoadingState fill delay={150} />}><Outlet context={{ adminAccess }} /></Suspense>
             </div>
           </Content>
         </Layout>

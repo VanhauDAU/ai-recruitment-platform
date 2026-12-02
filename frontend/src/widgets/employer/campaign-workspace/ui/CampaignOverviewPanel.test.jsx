@@ -67,9 +67,9 @@ describe('CampaignOverviewPanel', () => {
       funnel: { submitted: 2, viewed: 2, shortlisted: 0, interviewed: 0, accepted: 1, rejected: 1 },
     })
 
-    const candidates = screen.getByText('Ứng viên duy nhất').closest('article')
+    const candidates = screen.getByText('Ứng viên duy nhất').parentElement
     expect(within(candidates).getByText('4')).toBeInTheDocument()
-    const applications = screen.getByText('Hồ sơ ứng tuyển').closest('article')
+    const applications = screen.getByText('Hồ sơ ứng tuyển').parentElement
     expect(within(applications).getByText('6')).toBeInTheDocument()
     expect(screen.getByText('CV mới chưa xem')).toBeInTheDocument()
     expect(screen.getByText('Tin đã hết hạn')).toBeInTheDocument()

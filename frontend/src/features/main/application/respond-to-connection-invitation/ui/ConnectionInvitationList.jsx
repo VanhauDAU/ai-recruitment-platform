@@ -17,6 +17,7 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { message } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { MascotEmpty } from '@/shared/ui/mascot'
+import { LoadingState } from '@/shared/ui/core'
 
 const STATUS_TAGS = {
   accepted: { color: 'success', label: m.candidate_connections_status_accepted },
@@ -82,7 +83,7 @@ export default function ConnectionInvitationList() {
     })
   }
 
-  if (query.isPending) return <Skeleton active paragraph={{ rows: 4 }} className="px-5 py-6 sm:px-6" />
+  if (query.isPending) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 4 }} className="px-5 py-6 sm:px-6" />} />
   if (query.isError) return <Alert showIcon type="error" className="!mx-5 !my-6 sm:!mx-6" title={m.candidate_connections_load_failed()} />
   const invitations = query.data || []
   if (!invitations.length) {

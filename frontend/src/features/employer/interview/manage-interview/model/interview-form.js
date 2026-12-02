@@ -1,0 +1,80 @@
+export const DURATION_OPTIONS = [15, 30, 45, 60, 90, 120]
+// Giờ hẹn chọn theo bước 15 phút (ô time của trình duyệt dùng giây).
+export const TIME_STEP_SECONDS = 15 * 60
+
+const pad = (number) => String(number).padStart(2, '0')
+
+/** `YYYY-MM-DD` of a local date (value of `<input type="date">`). */
+export function toDateInput(date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+/** `HH:mm` of a local time (value of `<input type="time">`). */
+export function toTimeInput(date) {
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+/** Local start of the form as a Date, or null while the date or the time is missing. */
+export function startOf(values) {
+  if (!values.date || !values.time) return null
+  const start = new Date(`${values.date}T${values.time}`)
+  return Number.isNaN(start.getTime()) ? null : start
+}
+
+/**
+ * Starting values. `previous` (an interview) prefills a reschedule or an edit: same
+ * round, place, people and note; a reschedule leaves the new time empty, an edit
+ * keeps it (locked in the form).
+ */
+export function initialInterviewValues({ previous = null, mode = 'create', roundNumber = 0 } = {}) {
+  const start = previous && mode === 'edit' ? new Date(previous.starts_at) : null
+  return {
+    roundName: previous?.round_name || '',
+    roundHint: roundNumber,
+    date: start ? toDateInput(start) : '',
+    time: start ? toTimeInput(start) : '',
+    duration: String(previous?.duration_minutes || 60),
+    mode: previous?.mode || 'onsite',
+    location: previous?.location || '',
+    meetingUrl: previous?.meeting_url || '',
+    interviewers: (previous?.interviewers || []).map((person) => person.public_id),
+    note: previous?.note || '',
+  }
+}
+
+/**
+ * Field errors (keys of the form) checked in the browser before the API checks
+ * again. An edit keeps its time, so only the place is checked. `now` for tests.
+ */
+export function validateInterview(values, { now = new Date(), editing = false } = {}) {
+  const errors = {}
+  if (!editing) {
+    const start = startOf(values)
+    if (!start) errors.startsAt = 'required'
+    else if (start <= now) errors.startsAt = 'future'
+  }
+  if (values.mode === 'onsite' && !values.location.trim()) errors.location = 'required'
+  if (values.mode === 'online' && !/^https?:\/\/\S+$/i.test(values.meetingUrl.trim())) errors.meetingUrl = 'invalid'
+  return errors
+}
+
+/** Body of `PATCH /employer/interviews/{id}/`: what may change without a new time. */
+export function interviewUpdatePayload(values) {
+  return {
+    round_name: values.roundName.trim(),
+    location: values.mode === 'onsite' ? values.location.trim() : '',
+    meeting_url: values.mode === 'online' ? values.meetingUrl.trim() : '',
+    interviewers: values.interviewers,
+    note: values.note.trim(),
+  }
+}
+
+/** Body of a new proposal (`POST /employer/interviews/` or the conversation route). */
+export function interviewPayload(values) {
+  return {
+    ...interviewUpdatePayload(values),
+    starts_at: startOf(values).toISOString(),
+    duration_minutes: Number(values.duration),
+    mode: values.mode,
+  }
+}

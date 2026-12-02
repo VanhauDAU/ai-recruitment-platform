@@ -58,6 +58,12 @@ export async function getCandidateApplications() {
   return data.results || data
 }
 
+/** Một hồ sơ ở dạng dòng của danh sách (drawer mở ngoài trang danh sách); không ghi nhận đã xem. */
+export async function getRecruiterApplication(publicId) {
+  const { data } = await api.get(`/employer/applications/${encodeURIComponent(publicId)}/`)
+  return data
+}
+
 export async function getRecruiterApplicationPage(params = {}) {
   const { data } = await api.get('/employer/applications/', { params })
   return Array.isArray(data)
@@ -65,9 +71,23 @@ export async function getRecruiterApplicationPage(params = {}) {
     : data
 }
 
+/** Counts per status under the list filters: `{ total, unanswered, by_status }`. */
+export async function getRecruiterApplicationSummary(params = {}) {
+  const { data } = await api.get('/employer/applications/summary/', { params })
+  return data
+}
+
+/** One decision for many applications; returns `{ changed, skipped }`. */
+export async function decideApplicationStatuses(publicIds, status) {
+  const { data } = await api.post('/employer/applications/bulk-status/', { public_ids: publicIds, status })
+  return data
+}
+
 export async function exportRecruiterApplications(params = {}) {
   const { data, headers } = await api.get('/employer/applications/export/', {
     params,
+    // `ids` repeats (`ids=a&ids=b`) so the server can read it as a list.
+    paramsSerializer: { indexes: null },
     responseType: 'blob',
   })
   return {

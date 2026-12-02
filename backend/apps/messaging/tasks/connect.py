@@ -22,12 +22,18 @@ def send_interview_reminders():
     retry_backoff=True,
     max_retries=3,
 )
-def send_interview_calendar(interview_id):
+def send_interview_calendar(interview_id, cancelled=False, recipient_ids=None):
     interview = (
         InterviewAppointment.objects.select_related(
-            'conversation__job__posted_by', 'conversation__company', 'conversation__candidate'
+            'conversation__job__posted_by',
+            'conversation__company',
+            'conversation__candidate',
+            'application',
         )
+        .prefetch_related('interviewers')
         .filter(pk=interview_id)
         .first()
     )
-    return _send_calendar(interview) if interview else 0
+    if interview is None:
+        return 0
+    return _send_calendar(interview, cancelled=cancelled, recipient_ids=recipient_ids)

@@ -221,11 +221,13 @@ SPECTACULAR_SETTINGS = {
         'CompanyDomainClaimStatusEnum': 'apps.employers.models.CompanyDomainClaim.Status',
         'CompanyReportReasonEnum': 'apps.employers.models.CompanyReport.Reason',
         'EmployerNotificationEventTypeEnum': 'apps.employers.models.EmployerNotification.EventType',
+        'InterviewModeEnum': 'apps.messaging.models.InterviewAppointment.Mode',
         'UserCvSourceEnum': 'apps.cvs.models.UserCv.Source',
         'DataSubjectRequestKindEnum': 'apps.privacy.models.DataSubjectRequest.Kind',
         'DataSubjectRequestStatusEnum': 'apps.privacy.models.DataSubjectRequest.Status',
         'CvCategoryTypeEnum': 'apps.cv_templates.models.CvCategory.CategoryType',
         'ExperienceBandEnum': 'apps.cv_templates.models.ExperienceBand',
+        'ApplicationStatusDecisionStatusEnum': 'apps.applications.models.Application.DECISION_STATUSES',
         'ReportResolutionEnum': [('upheld', 'upheld'), ('dismissed', 'dismissed')],
         'VerificationReviewDecisionEnum': [
             ('approved', 'approved'),

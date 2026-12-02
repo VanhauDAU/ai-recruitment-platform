@@ -6,6 +6,133 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-02
+
+#### Changed — Header và footer trang marketing NTD
+
+- Header: nav chữ xám đậm, trang đang mở có gạch chân màu thương hiệu (trước đây link bị style `a` của antd
+  đè thành xanh dương), hotline dạng chip có nhãn, "Đăng nhập" dạng nút phụ cạnh "Đăng tin ngay", menu mobile
+  có nền nhạt cho mục đang mở. CSS riêng ngoài layer (`employer-marketing.css`) nên antd không đè được.
+- Footer nền tối đồng bộ khung NTD, logo nền tối, dải kêu gọi hành động (đăng tin / liên hệ; đã đăng nhập thì
+  "Vào trang quản lý"), các cột liên kết và liên hệ rõ ràng.
+- Icon LinkedIn: chữ "in" khoét xuyên ô vuông, hiện đúng trên cả nền sáng lẫn nền tối.
+
+#### Changed — Design system mới cho cổng nhà tuyển dụng, bỏ antd (ADR-0036)
+
+- Bộ giao diện tự sở hữu trên Base UI + Tailwind thay antd, phong cách tối giản trung tính
+  ([design-system.md](docs/08-frontend/design-system.md), xem trực quan ở `/__ui` khi chạy dev):
+  - Token `--ds-*` một nơi (`shared/ui/theme`), có sẵn giá trị tối; utility Tailwind `bg-surface`, `text-fg-muted`…
+  - `shared/ui/core`: khoảng 40 component (nút, ô nhập, Select/Combobox, DatePicker, Dialog, Sheet, Menu, Tabs,
+    Badge, Alert, EmptyState, QueryState, Pagination, FileDrop, Lightbox…), `shared/ui/data-table` (sort theo
+    `aria-sort`, chọn dòng, tự thành thẻ khi hẹp), `shared/ui/layout` (AppShell, Page, PageHeader, Panel, Toolbar…).
+  - Form dùng react-hook-form (`useAppForm`, `applyServerErrors` thay các hàm map lỗi DRF tự viết); icon lucide-react.
+- Toàn bộ cổng NTD chuyển sang bộ mới, giữ URL, API và nghiệp vụ:
+  - Khung riêng `EmployerWorkspaceLayout` (sidebar và thanh trên nền tối, tách khỏi layout admin); mỗi trang tự có
+    tiêu đề, nút quay lại và hành động chính. Sidebar: trang dùng hằng ngày luôn hiện, "Nguồn ứng viên" và
+    "Tài khoản" là nhóm mở/thu.
+  - Bảng tin (một khối xác thực, phễu 3D), tin tuyển dụng (danh sách, chi tiết, form đăng tin), hồ sơ ứng tuyển,
+    tìm CV, kho ứng viên, danh sách chặn, lịch phỏng vấn, công ty và trang công ty, chiến dịch, tài khoản và
+    cài đặt, đăng nhập/đăng ký NTD.
+  - Một kiểu xác nhận (`ConfirmAction`), một kiểu tải/lỗi/trống (`QueryState`), một bảng dữ liệu, pill trạng thái
+    do entity sở hữu; helper chép nhiều nơi (initials, tiền, ngày, số điện thoại, nhãn tin, bước xác thực) gom về
+    `shared/lib` và entity.
+- Khối dùng chung đổi theo, nên cũng đổi giao diện ở cổng ứng viên/quản trị nơi chúng xuất hiện: hộp xác nhận,
+  ProCV Connect (bỏ connect-kit), banner cookie, toast, chuông thông báo.
+- Số đo: tệp import antd 575 → 375 (cổng NTD 165 → 0, khóa bằng ratchet `scripts/check-antd-usage.mjs` trong
+  `npm run lint`); selector `.ant-*` trong CSS 465 → 253. Bundle khởi tạo 260,6 KiB JS / 30,9 KiB CSS (trần 268/35);
+  utility của cổng NTD nằm trong `employer-portal.css` tải lười, guard năng lực NTD tải lười.
+
+#### Added — Drawer hồ sơ ứng tuyển
+
+- Tab "Lịch sử ứng tuyển": các tin của công ty mà ứng viên đang ứng tuyển, mới nhất trước, kèm trạng thái tin,
+  trạng thái hồ sơ, ngày ứng tuyển; "Xem chi tiết" chuyển drawer sang hồ sơ đó.
+- Tab "Đánh giá AI" làm lại: vòng điểm và kết luận, thẻ từng tiêu chí, kỹ năng có/thiếu kèm câu trích CV,
+  thêm "Yêu cầu của tin" (đạt / một phần / chưa thấy, kèm câu trích) vốn có trong kết quả nhưng chưa hiển thị;
+  "Điểm được tính thế nào" thu gọn được.
+- Tab "Thông tin ứng tuyển": lịch sử xử lý chuyển sang cột trái, CV chiếm trọn cột phải và dính khi cuộn.
+- Drawer phủ vùng nội dung làm tối và nhòe sidebar phía sau.
+- ProCV Connect: "Xem hồ sơ" mở drawer hồ sơ ngay trên hộp thư (`?application=`), đóng là về đúng cuộc trò chuyện;
+  API mới `GET employer/applications/<id>/` (một hồ sơ ở dạng dòng danh sách, không ghi nhận đã xem).
+- Logo nền tối: cấu hình mới `brand_logo_dark_url` (nhóm "Logo & biểu tượng", mặc định
+  `/images/logo/logo-full-dark.webp`); thanh bên NTD, trang thiết lập NTD và thanh bên quản trị dùng logo này,
+  bỏ ô nền trắng bọc logo. Môi trường đã chạy cần `seed_sitecontent` để có khóa mới.
+- Sidebar thu gọn (NTD, quản trị) và thanh trên mobile của NTD dùng favicon làm logo thu gọn (`BrandLogo variant="icon"`,
+  `AppShell brandCompact`).
+- Nút "ProCV Connect" trên thanh trên: viên thuốc gradient xanh dương → xanh ngọc, vệt sáng chạy quanh viền
+  (tắt khi người dùng chọn giảm chuyển động), dưới 640px chỉ còn icon.
+- API: `GET employer/applications/` trả thêm `job_effective_state` (trạng thái hiệu lực của tin).
+- "Mời đánh giá" mở cho CV tải lên: người được mời đọc hồ sơ trích xuất (không email, số điện thoại, mục "khác")
+  thay cho tệp gốc; chỉ khi ứng viên đồng ý phân tích bằng AI. Trang đánh giá công khai nhận `profile` thay `cv`.
+
+#### Changed — Tải CV nhanh hơn, linh vật khi chờ
+
+- CV tải lên: bản PDF đã nộp (không đổi) được giữ trong cache 6 giờ; mở lại không chờ kho R2
+  (đo local: lần đầu 360–500 ms, các lần sau 25–47 ms). Danh sách hồ sơ trả `submitted_cv_has_file` để tệp
+  tải song song với bản CV thay vì chờ nó xong.
+- `LoadingState` (core): linh vật ProCV chạy (cùng ảnh màn tải trang chủ) kèm lời nhắn; chờ ngắn vẫn hiện
+  skeleton, quá 600 ms (CV: 300 ms) mới hiện linh vật. Dùng trong `QueryState`, khung CV (cả trang của ứng viên),
+  trang con tải lười của cổng NTD (khung vẫn giữ) và các tab tải lười.
+- Cổng ứng viên và quản trị: mọi layout (ứng viên, quản trị, đăng nhập, onboarding) chờ trang tải lười bằng
+  linh vật trong vùng nội dung thay cho màn trắng toàn trang; 35 khối dùng skeleton antd cho cả vùng đang tải
+  chuyển sang `LoadingState` (vẫn skeleton khi tải nhanh). `<Spin>` antd vốn đã dùng linh vật.
+
+#### Changed — CI frontend
+
+- Cache `node_modules` theo lockfile + phiên bản Node.
+- Test đơn vị 10 shard × 1 worker → 4 shard × 2 worker; e2e smoke 7 shard → 4 (desktop 2, tablet 1, mobile 1).
+
+#### Added — Lịch phỏng vấn (ADR-0035)
+
+- Trang `/tuyendung/app/lich-phong-van` (menu Quản lý CV):
+  - 4 ô số liệu (hôm nay, tuần này, tháng này, chờ ứng viên xác nhận) bấm để lọc.
+  - Danh sách theo ngày và lịch tháng tự dựng; lọc trạng thái, tìm kiếm, owner xem cả công ty theo thành viên.
+  - Bấm một buổi: người tổ chức mở drawer hồ sơ ngay tại trang (tab Phỏng vấn); người được mời và owner xem bản chỉ đọc.
+  - Nhắc khi có ứng viên xin đổi giờ; nút "Đặt lịch phỏng vấn" chọn hồ sơ rồi mở form.
+- Một form đặt lịch cho mọi nơi (Connect, drawer, menu ⋯, Kanban, trang lịch), dựng bằng connect-kit thay antd:
+  tên vòng, ngày + giờ, thời lượng, hình thức, nơi gặp, người phỏng vấn cùng công ty, cảnh báo trùng giờ.
+- Chọn "Phỏng vấn" ở thanh trạng thái hoặc kéo thẻ Kanban vào cột "Phỏng vấn" mở form
+  (có "Chỉ chuyển trạng thái, đặt lịch sau"); bảng và Kanban hiện nhãn buổi sắp tới hoặc "Chưa có lịch".
+- Một hồ sơ có nhiều vòng phỏng vấn song song: "Thêm vòng" luôn tạo vòng mới, "Đổi giờ" chỉ thay đúng
+  vòng đó (`replaces`), hai vòng của cùng hồ sơ không được trùng giờ; bỏ ràng buộc một-lịch-chờ của ADR-0032.
+- Tab Phỏng vấn của drawer chia theo vòng, mỗi vòng sắp tới có đủ thao tác; header drawer thêm vòng bằng một lần bấm.
+- Trang `/tai-khoan/lich-phong-van` cho ứng viên: sắp tới / đã qua, trả lời tại thẻ, tải `.ics`;
+  "Việc làm đã ứng tuyển" hiện giờ phỏng vấn.
+- Backend: `round_name`, `interviewers`, `ics_sequence` cho lịch hẹn; API `employer/interviews/` (danh sách, đặt lịch
+  từ hồ sơ, summary, conflicts, PATCH, `.ics`), `employer/interviewers/`, `candidate/interviews/`;
+  `next_interview` trên danh sách hồ sơ hai phía; thông báo và nhắc giờ cho người phỏng vấn; `.ics` CANCEL khi hủy/thay giờ.
+
+#### Changed
+
+- Thông báo lịch hẹn trỏ về trang lịch (ứng viên, người được mời) hoặc tab Phỏng vấn của hồ sơ (người tổ chức).
+- Giờ trong email/thông báo nhắc lịch hiển thị theo giờ Việt Nam (trước đây là UTC).
+- Style connect-kit tách thành `connect-kit.css` nạp cùng bộ khối; khối "cuống lịch" dùng chung ở `entities/messaging/interview`.
+
+#### Removed
+
+- `GET employer/applications/<id>/interviews/` (thay bằng `GET employer/interviews/?application=`).
+
+#### Changed — Làm lại màn Hồ sơ ứng tuyển của nhà tuyển dụng
+
+- `/tuyendung/app/ho-so-ung-tuyen` bỏ bố cục 3 cột và nhóm theo email:
+  - 6 ô trạng thái có số đếm.
+  - Bảng cùng khung với danh sách tin: mỗi dòng một hồ sơ, mới nhất trước, có nhãn "Nộp lại lần N" và
+    "Ứng tuyển N tin" (bấm để lọc theo ứng viên).
+  - Bộ lọc theo thứ tự Chiến dịch → Tin tuyển dụng → Sắp xếp → Tìm kiếm.
+  - Chọn nhiều để đổi trạng thái hoặc xóa; menu ⋯ trên từng dòng.
+- Kanban theo trạng thái khi lọc một tin: kéo thả đổi trạng thái, chỉ cột hợp lệ nhận thả.
+- Chi tiết mở trong drawer phủ tới mép sidebar, có 4 tab:
+  - Thông tin ứng tuyển: các bước trạng thái, quyết định, CV gốc và lịch sử.
+  - Đánh giá AI.
+  - Bình luận.
+  - Phỏng vấn: liệt kê lịch hẹn của hồ sơ; hẹn hoặc đổi lịch mở hội thoại ProCV Connect.
+- Drawer có ‹ › để chuyển hồ sơ và bộ chọn xem lại các lần nộp trước.
+- API mới:
+  - `GET employer/applications/summary/`
+  - `POST employer/applications/bulk-status/`
+  - `GET employer/applications/<id>/interviews/`
+- Danh sách nhận thêm `candidate`, `status=closed`; trả thêm `candidate_public_id`,
+  `candidate_open_jobs`. Xuất CSV nhận `ids`.
+
 ### 2026-11-30
 
 #### Fixed — Liên kết hỏng làm Docs CI đỏ

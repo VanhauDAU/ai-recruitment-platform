@@ -350,7 +350,7 @@ a.applied-job__title:hover {
   border-color: #f59e0b;
 }
 
-.applied-job__step-label .anticon {
+.applied-job__step-label .lucide {
   color: #94a3b8;
   font-size: 11px;
   margin-left: 3px;
@@ -377,13 +377,13 @@ a.applied-job__title:hover {
   width: 100%;
 }
 
-.applied-job__details-toggle .anticon {
+.applied-job__details-toggle .lucide {
   color: #94a3b8;
   font-size: 12px;
   transition: transform 0.2s;
 }
 
-.applied-job__details-toggle[aria-expanded='true'] .anticon {
+.applied-job__details-toggle[aria-expanded='true'] .lucide {
   transform: rotate(180deg);
 }
 
@@ -488,4 +488,35 @@ a.applied-job__title:hover {
   .applied-job__step--done .applied-job__dot {
     animation: none;
   }
+}
+
+.applied-job__summary {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Trong cột tóm tắt, dòng trạng thái không co giãn theo chiều dọc. */
+.applied-job__summary .applied-job__headline {
+  flex: none;
+}
+
+.applied-job__interview {
+  align-items: center;
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--brand-primary) 8%, #fff);
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--brand-primary) 80%, #000);
+  display: inline-flex;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  gap: 6px;
+  padding: 4px 12px;
+}
+
+.applied-job__interview:hover {
+  background: color-mix(in srgb, var(--brand-primary) 14%, #fff);
 }

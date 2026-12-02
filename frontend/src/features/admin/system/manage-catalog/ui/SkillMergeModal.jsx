@@ -12,6 +12,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { message } from '@/shared/lib/toast'
+import { LoadingState } from '@/shared/ui/core'
 import { usageText } from '../model/catalog'
 
 /** Gộp `source` vào kỹ năng khác; xem trước số dòng sẽ chuyển rồi mới xác nhận. */
@@ -74,7 +75,7 @@ export default function SkillMergeModal({ source, onClose, onMerged }) {
             <span className="skill-merge__skill">{target.name}</span>
           </div>
         )}
-        {preview.isFetching && <Skeleton active title={false} paragraph={{ rows: 2 }} />}
+        {preview.isFetching && <LoadingState delay={600} fallback={<Skeleton active title={false} paragraph={{ rows: 2 }} />} />}
         {preview.isSuccess && !preview.isFetching && (
           <>
             <p className="skill-merge__moved">{m.admin_catalog_merge_moved({ usage: usageText(preview.data.moved) })}</p>

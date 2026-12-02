@@ -133,4 +133,22 @@ describe('company page section types (CP-6)', () => {
     expect(branch).toHaveTextContent('Chi nhánh2 Lê LợiTP. Hồ Chí Minh')
     expect(branch).not.toHaveTextContent('Trụ sở chính')
   })
+
+  it('opens gallery photos in a lightbox and steps through them', async () => {
+    const user = userEvent.setup()
+    renderProfile({
+      sections: [{
+        key: 'gallery',
+        type: 'gallery',
+        title: 'Thư viện ảnh',
+        items: [{ image_url: 'https://cdn.example/1.png', caption: 'Văn phòng' }, { image_url: 'https://cdn.example/2.png', caption: '' }],
+      }],
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Văn phòng' }))
+    const lightbox = await screen.findByRole('dialog')
+    expect(within(lightbox).getByRole('img')).toHaveAttribute('src', 'https://cdn.example/1.png')
+    await user.click(within(lightbox).getByRole('button', { name: 'Tiếp' }))
+    expect(within(lightbox).getByRole('img')).toHaveAttribute('alt', 'Thư viện ảnh 2')
+  })
 })

@@ -1,6 +1,6 @@
-import { CheckCircleFilled } from '@ant-design/icons'
-import { Tooltip } from 'antd'
+import { CircleCheckIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
+import { Popover, Tooltip } from '@/shared/ui/core'
 
 function badgeTitle(criteria) {
   if (!criteria.length) return m.job_verified_employer()
@@ -12,7 +12,7 @@ function badgeTitle(criteria) {
       <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
         {criteria.map((item) => (
           <li key={item.key} className="flex items-start gap-2 text-xs leading-[18px]">
-            <CheckCircleFilled className="mt-[3px] shrink-0 text-[#00b14f]" />
+            <CircleCheckIcon aria-hidden fill="currentColor" stroke="#fff" className="mt-[3px] shrink-0 text-[#00b14f]" />
             <span className="min-w-0 break-words">{item.label}</span>
           </li>
         ))}
@@ -47,21 +47,35 @@ export default function VerifiedEmployerBadge({
     : m.job_verified_employer()
   const label = appearance === 'label' ? m.job_verified_employer_short() : null
 
-  return (
-    <Tooltip
-      placement="bottom"
-      color="#1f2733"
-      trigger={['hover', 'focus', 'click']}
-      styles={{ root: { maxWidth: 'min(340px, calc(100vw - 32px))' } }}
-      title={badgeTitle(criteria)}
-    >
-      <span
-        role={hasCriteria ? 'button' : undefined}
-        tabIndex={hasCriteria ? 0 : undefined}
-        aria-label={ariaLabel}
-        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full align-middle font-medium text-[#00b14f] outline-none ${hasCriteria ? 'cursor-help focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2' : ''} ${appearance === 'label' ? 'text-xs' : ''} ${className}`}
+  const badgeClass = `inline-flex shrink-0 items-center gap-1.5 rounded-full align-middle font-medium text-[#00b14f] outline-none ${appearance === 'label' ? 'text-xs' : ''} ${className}`
+  const icon = <CircleCheckIcon aria-hidden fill="currentColor" stroke="#fff" className="text-[15px]" />
+
+  // Có tiêu chí: Popover mở khi rê, focus hoặc bấm/chạm (mobile không có rê chuột).
+  if (hasCriteria) {
+    return (
+      <Popover
+        side="bottom"
+        width={300}
+        openOnHover
+        trigger={(
+          <button
+            type="button"
+            aria-label={ariaLabel}
+            className={`${badgeClass} cursor-help border-0 bg-transparent p-0 focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2`}
+          >
+            {icon}
+            {label}
+          </button>
+        )}
       >
-        <CheckCircleFilled className="text-[15px] !text-[#00b14f]" />
+        {badgeTitle(criteria)}
+      </Popover>
+    )
+  }
+  return (
+    <Tooltip side="bottom" content={badgeTitle(criteria)}>
+      <span aria-label={ariaLabel} className={badgeClass}>
+        {icon}
         {label}
       </span>
     </Tooltip>

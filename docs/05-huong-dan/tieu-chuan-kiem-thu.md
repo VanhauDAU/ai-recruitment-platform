@@ -81,9 +81,10 @@ do đo được trong PR.
 
 - Chờ theo trạng thái (`expect(locator).toHaveValue/toBeVisible`), không chờ theo
   thời gian.
-- Với Select/Tab của antd, dùng helper thử lại trong `tests/e2e/smoke/helpers.js`
-  (`chooseSelectOption`, `selectTab`): chỉ coi là xong khi control hiển thị đúng
-  giá trị.
+- Màn đã chuyển sang design system (ADR-0036) truy vấn theo role/nhãn: Select/Combobox
+  là `combobox` + `option`, Tab là `tab`, hộp thoại là `dialog` có tên. Màn còn dùng antd
+  (cổng ứng viên, quản trị) vẫn dùng helper thử lại `chooseSelectOption`, `selectTab`
+  trong `tests/e2e/smoke/helpers.js`.
 - Mọi API đều được mock (`mockPublicApi` và `page.route`); E2E không cần backend.
 - **Viewport**: desktop chạy mọi test; tablet và mobile chỉ chạy test gắn
   `{ tag: '@responsive' }`. Gắn tag khi test kiểm bố cục, tràn ngang
@@ -124,7 +125,7 @@ Cục bộ chỉ chạy test liên quan tới phần sửa. CI của PR là lầ
 | Workflow | Job song song | Job tổng hợp (required check giữ nguyên tên) |
 | --- | --- | --- |
 | Backend | `backend-static` (ruff, import-linter, layering, `check`, migration, OpenAPI; không cần DB) và `backend-tests` 3 shard (nạp DB test đã migrate từ cache) | `backend-checks`: gộp coverage, ratchet 84%, ngân sách thời gian → `quality` |
-| Frontend | `static-quality` (lint, kiến trúc, build, bundle), `coverage-shard` 10 shard, `e2e-smoke-shard` 7 shard (desktop 3, tablet 2, mobile 2) | `coverage`, `e2e-smoke`, `build`, `bundle-budget` → `frontend-final-gate` |
+| Frontend | `static-quality` (lint, kiến trúc, build, bundle), `coverage-shard` 4 shard × 2 worker, `e2e-smoke-shard` 4 shard (desktop 2, tablet 1, mobile 1); `node_modules` cache theo hash lockfile | `coverage`, `e2e-smoke`, `build`, `bundle-budget` → `frontend-final-gate` |
 
 Shard được cân theo thời lượng đã đo, không theo số file:
 
@@ -132,6 +133,10 @@ Shard được cân theo thời lượng đã đo, không theo số file:
   `duration_based_chunks` (giữ thứ tự TestCase trước TransactionTestCase).
 - Frontend: `frontend/scripts/plan-vitest-shards.mjs` đọc
   `frontend/tests/vitest-durations.json`, xếp tham lam file lâu nhất vào shard nhẹ nhất.
+
+Số job ít là chủ ý: giới hạn job chạy đồng thời của tài khoản làm job chờ runner lâu hơn
+thời gian chạy thật (12/2026: `static-quality` 36 giây nhưng chờ 3,5 phút khi 10 + 7 shard
+cùng xếp hàng). Tăng shard chỉ khi một shard vượt 5 phút.
 
 Backend còn cache DB test đã migrate (`scripts/ci/test_db_template.sh`, khóa cache
 là hash của migration, `common/db/` và `requirements.txt`): shard trúng cache nạp

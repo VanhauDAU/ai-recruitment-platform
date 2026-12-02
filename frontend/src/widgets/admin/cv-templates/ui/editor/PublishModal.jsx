@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { downloadAdminTemplateTestPdf, getAdminTemplateTestPdf, requestAdminTemplateTestPdf } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
+import { LoadingState } from '@/shared/ui/core'
 
 // Mục chưa đạt → sửa ở đâu trên trang chỉnh sửa.
 const FIX_HINTS = {
@@ -53,7 +54,7 @@ export default function PublishModal({ open, onClose, template, draft, checklist
   const refreshChecklist = () => queryClient.invalidateQueries({ queryKey: ['admin-cv-checklist', template.public_id] })
   return <Modal open={open} onCancel={onClose} destroyOnHidden title={`Xuất bản phiên bản ${draft?.version_number ?? ''}`} width={520}
     footer={[<Button key="cancel" onClick={onClose}>Để sau</Button>, <Button key="publish" type="primary" disabled={!ready} loading={publishing} onClick={onPublish}>Xuất bản</Button>]}>
-    {!checklist ? <Skeleton active paragraph={{ rows: 4 }} /> : <div className="space-y-3">
+    {!checklist ? <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 4 }} />} /> : <div className="space-y-3">
       <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">{items.map((item) => <li key={item.key} className="flex items-start gap-2.5 px-3 py-2.5 text-sm">
         {item.ok ? <CheckCircleFilled className="mt-0.5 !text-emerald-500" /> : <CloseCircleFilled className="mt-0.5 !text-rose-400" />}
         <span className="min-w-0 flex-1"><span className={item.ok ? 'text-slate-700' : 'font-medium text-slate-900'}>{item.label}</span>

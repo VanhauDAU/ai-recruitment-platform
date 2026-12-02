@@ -1,30 +1,27 @@
-import {
-  ClockCircleOutlined,
-  CloseCircleOutlined,
-  LikeOutlined,
-  TeamOutlined,
-  TrophyOutlined,
-} from '@ant-design/icons'
+import { CircleXIcon, ClockIcon, ThumbsUpIcon, TrophyIcon, UsersIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
+import { Button } from '@/shared/ui/core'
 import useApplicationDecision from '../model/use-application-decision'
 import useUndoCountdown from '../model/use-undo-countdown'
 import './application-decision.css'
 
 const DECISIONS = [
-  { status: 'shortlisted', label: m.employer_workspace_decision_shortlisted(), Icon: LikeOutlined },
-  { status: 'interviewed', label: m.employer_workspace_decision_interviewed(), Icon: TeamOutlined },
-  { status: 'accepted', label: m.employer_workspace_decision_accepted(), Icon: TrophyOutlined },
-  { status: 'rejected', label: m.employer_workspace_decision_rejected(), Icon: CloseCircleOutlined },
+  { status: 'shortlisted', label: m.employer_workspace_decision_shortlisted(), Icon: ThumbsUpIcon },
+  { status: 'interviewed', label: m.employer_workspace_decision_interviewed(), Icon: UsersIcon },
+  { status: 'accepted', label: m.employer_workspace_decision_accepted(), Icon: TrophyIcon },
+  { status: 'rejected', label: m.employer_workspace_decision_rejected(), Icon: CircleXIcon },
 ]
 
 /**
  * `pendingNotice` is the latest history row the recruiter may still undo
- * (`can_undo`): its notice has not reached the candidate yet.
+ * (`can_undo`): its notice has not reached the candidate yet. `onInterview` see
+ * `useApplicationDecision`.
  */
-export default function ApplicationDecisionBar({ application, candidateName, pendingNotice }) {
+export default function ApplicationDecisionBar({ application, candidateName, pendingNotice, onInterview }) {
   const { confirmationModal, decide, deciding, refreshHistory, undo, undoing } = useApplicationDecision(
     application,
     candidateName,
+    { onInterview },
   )
   // Hidden the moment the window closes: the server would refuse the undo anyway.
   const undoSeconds = useUndoCountdown(pendingNotice?.deliver_at, refreshHistory)
@@ -46,19 +43,18 @@ export default function ApplicationDecisionBar({ application, candidateName, pen
               disabled={current || deciding || !allowed.includes(status)}
               onClick={() => decide(status)}
             >
-              <Icon aria-hidden />
-              <span>{label}</span>
+              <span className="decision-btn__icon" aria-hidden><Icon /></span>
+              <span className="decision-btn__label">{label}</span>
+              {current && <span className="decision-btn__tag">{m.employer_workspace_decision_current()}</span>}
             </button>
           )
         })}
       </div>
       {canUndo && (
         <div className="decision-pending" role="status">
-          <ClockCircleOutlined aria-hidden />
+          <ClockIcon aria-hidden className="size-4" />
           <span>{m.employer_workspace_decision_notice_in({ seconds: undoSeconds })}</span>
-          <button type="button" className="decision-pending__undo" disabled={undoing} onClick={undo}>
-            {m.employer_workspace_decision_undo()}
-          </button>
+          <Button size="sm" loading={undoing} onClick={undo}>{m.employer_workspace_decision_undo()}</Button>
         </div>
       )}
       {final && !canUndo && <p className="decision-bar__hint">{m.employer_workspace_decision_final()}</p>}

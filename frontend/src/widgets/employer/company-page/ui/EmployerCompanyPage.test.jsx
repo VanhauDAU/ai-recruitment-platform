@@ -91,8 +91,8 @@ describe('EmployerCompanyPage', () => {
     renderWorkspace()
     expect(screen.getByLabelText('Đang tải trang công ty')).toBeInTheDocument()
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Trang công ty' })).toBeInTheDocument()
-    expect(screen.getByText('ACME Việt Nam')).toBeInTheDocument()
+    expect(await screen.findByText('ACME Việt Nam')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Trang công ty' })).toBeInTheDocument()
     const stats = screen.getByRole('list', { name: 'Số liệu trang công ty' })
     expect(stats).toHaveTextContent('1.200 người theo dõi')
     expect(stats).toHaveTextContent('5 việc làm đang tuyển')
@@ -111,10 +111,10 @@ describe('EmployerCompanyPage', () => {
       blockers: [{ code: 'OWNER_NOT_VERIFIED', message }],
     }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    expect(await screen.findByText(message)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Xác thực tài khoản' })).toHaveAttribute('href', '/tuyendung/app/xac-thuc-tai-khoan')
-    expect(screen.getAllByText(message)).toHaveLength(2)
-    screen.getAllByRole('switch').forEach((control) => expect(control).toBeDisabled())
+    expect(screen.getByText('Bạn chỉ có quyền xem bố cục trang công ty.')).toBeInTheDocument()
+    screen.getAllByRole('switch').forEach((control) => expect(control).toHaveAttribute('data-disabled'))
     screen.getAllByRole('radio').forEach((control) => expect(control).toBeDisabled())
     expect(screen.queryByRole('button', { name: 'Lưu thay đổi' })).not.toBeInTheDocument()
     expect(screen.queryByRole('tab', { name: 'Người biên tập' })).not.toBeInTheDocument()
@@ -127,7 +127,7 @@ describe('EmployerCompanyPage', () => {
       blockers: [{ code: 'NO_GRANT', message: 'Bạn chưa được chủ sở hữu cấp quyền biên tập trang công ty.' }],
     }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Bạn chưa được chủ sở hữu cấp quyền biên tập')
+    expect(await screen.findByText(/Bạn chưa được chủ sở hữu cấp quyền biên tập/)).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Xác thực tài khoản' })).not.toBeInTheDocument()
   })
 
@@ -171,10 +171,11 @@ describe('EmployerCompanyPage', () => {
 
     await user.click(await screen.findByRole('button', { name: /Xem trước/ }))
     const preview = await screen.findByRole('dialog')
-    expect(await within(preview).findByRole('region', { name: 'Giới thiệu công ty' })).toBeInTheDocument()
+    // Lần đầu mở bản xem trước còn tải lười bộ hiển thị trang công ty.
+    expect(await within(preview).findByRole('region', { name: 'Giới thiệu công ty' }, { timeout: 5000 })).toBeInTheDocument()
     expect(within(preview).getByRole('list', { name: 'Tin ghim trong bản xem trước' })).toHaveTextContent('Nổi bật Kế toán trưởng')
 
-    await user.click(within(preview).getByRole('button', { name: 'Close' }))
+    await user.click(within(preview).getByRole('button', { name: 'Đóng hộp thoại' }))
     await user.click(screen.getByRole('switch', { name: 'Hiển thị Giới thiệu công ty' }))
     await user.click(screen.getByRole('button', { name: /Xem trước/ }))
 
@@ -192,8 +193,8 @@ describe('EmployerCompanyPage', () => {
     expect(within(meter).getByRole('progressbar', { name: 'Độ hoàn thiện' })).toHaveAttribute('aria-valuenow', '40')
     expect(meter).toHaveTextContent('40%hoàn thiện · 1/2 mục')
 
-    await user.click(within(meter).getByText('Còn 1 mục nên bổ sung'))
-    await user.click(within(meter).getByRole('button', { name: 'Bổ sung video' }))
+    await user.click(within(meter).getByRole('button', { name: 'Còn 1 mục nên bổ sung' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Bổ sung video' }))
 
     expect(screen.getByRole('tab', { name: 'Nội dung' })).toHaveAttribute('aria-selected', 'true')
     expect(await screen.findByText('Trình sửa nội dung → company-content-video')).toBeInTheDocument()

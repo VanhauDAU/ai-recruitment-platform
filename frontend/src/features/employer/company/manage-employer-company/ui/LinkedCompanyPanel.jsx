@@ -1,274 +1,181 @@
-import { BankOutlined, EditOutlined, LinkOutlined, UploadOutlined } from '@ant-design/icons'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Avatar, Button, Image, Skeleton, Tag } from 'antd'
+import { ExternalLinkIcon, PencilIcon, UploadIcon } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
-import {
-  changeEmployerCompanyUpdateRequestLifecycle,
-  employerProfileKeys,
-  getEmployerCompanyUpdateRequests,
-} from '@/entities/account/employer-profile'
-import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { companyValueLabel } from '@/entities/account/employer-profile'
+import { CompanyUpdateRequestBadge } from '@/entities/company/employer-company-page'
+import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
-import { sanitizeHtml } from '@/shared/lib/sanitize-html'
-import { message } from '@/shared/lib/toast'
-import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
-import CompanyForm from './CompanyForm'
+import { formatDateTime } from '@/shared/lib/date-time'
 import CodeBadge from '@/shared/ui/code-badge/CodeBadge'
-import { getIntlLocale, m } from '@/shared/config/i18n'
+import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
+import { Alert, Avatar, Badge, Button, DescriptionList, Lightbox, SkeletonText, TextLink } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
+import RichContent from '@/shared/ui/rich-text/RichContent'
+import { documentLabel } from '../model/company-documents'
 
-const UPDATE_REQUEST_STATUS = {
-  pending: ['processing', m.employer_company_update_status_pending()],
-  submitted: ['processing', m.employer_company_update_status_submitted()],
-  in_review: ['processing', m.employer_company_request_in_review()],
-  changes_requested: ['warning', m.employer_company_update_status_changes_requested()],
-  approved: ['success', m.employer_company_update_status_approved()],
-  rejected: ['error', m.employer_company_update_status_rejected()],
-  withdrawn: ['default', m.employer_company_update_status_withdrawn()],
-  cancelled: ['default', m.employer_company_update_status_cancelled()],
-}
+const sizeLabel = (size) => (size ? m.employer_company_size_employees({ size }) : '')
+const listValue = (field, value) => (Array.isArray(value) ? value.map((item) => companyValueLabel(field, item)).join(', ') : value) || ''
+const richValue = (html) => (html ? <RichContent html={html} /> : '')
 
-const DOCUMENT_LABELS = {
-  business_registration: m.employer_company_doc_business_registration(),
-  trade_name_proof: m.employer_company_doc_trade_name_proof(),
-  authorization_letter: m.employer_company_doc_authorization_letter(),
-  identity_document: m.employer_company_doc_identity_document(),
-}
-
-export default function LinkedCompanyPanel({ profile, catalogs, industries, onRefresh }) {
-  const [editing, setEditing] = useState(false)
-  const queryClient = useQueryClient()
-  const company = profile.company
-  const owner = profile.company_role === 'owner'
-  const canRequestUpdate = Boolean(company)
-  const mineQuery = useQuery({
-    queryKey: employerProfileKeys.companyUpdateRequestList('mine'),
-    queryFn: () => getEmployerCompanyUpdateRequests({ scope: 'mine' }),
-    enabled: canRequestUpdate,
-  })
-  const mineRequests = mineQuery.data || []
-  const latestRequest = mineRequests[0]
-  const activeRequest = mineRequests.find((item) => (
-    ['pending', 'submitted', 'in_review', 'changes_requested'].includes(item.status)
-  ))
-  const editableRequest = activeRequest && activeRequest.status !== 'in_review'
-    ? activeRequest
-    : null
-  const documentsRequiringAction = (editableRequest?.documents || []).filter((document) => (
-    document.is_current && ['changes_requested', 'rejected'].includes(document.status)
-  ))
-  const hasDocumentAction = documentsRequiringAction.length > 0
-  const [defaultRequestStatusColor, defaultRequestStatusText] = UPDATE_REQUEST_STATUS[latestRequest?.status] || []
-  const requestStatusColor = hasDocumentAction ? 'warning' : defaultRequestStatusColor
-  const requestStatusText = hasDocumentAction ? m.employer_company_update_needs_documents() : defaultRequestStatusText
-  const requestQueryHasError = mineQuery.isError
-  const requestQueryFetching = mineQuery.isFetching
-  const closeMutation = useMutation({
-    mutationFn: ({ request, action }) => changeEmployerCompanyUpdateRequestLifecycle(
-      request.public_id,
-      action,
-      { lock_version: request.lock_version },
-    ),
-    onSuccess: async () => {
-      message.success(m.employer_company_request_withdrawn())
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: employerProfileKeys.companyUpdateRequestList('mine'),
-          exact: true,
-        }),
-        onRefresh?.(),
-      ])
-    },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_company_update_withdraw_failed())),
-  })
-  const writeLocked = requestQueryHasError
-    || !mineQuery.isSuccess
-    || requestQueryFetching
-    || closeMutation.isPending
-
-  const retryRequestQuery = () => mineQuery.refetch()
-
-  const requestError = requestQueryHasError && (
-    <Alert
-      type="error"
-      showIcon
-      title={m.employer_company_update_load_error()}
-      description={m.employer_company_update_load_error_hint()}
-      action={<Button loading={requestQueryFetching} onClick={retryRequestQuery}>{m.employer_company_retry()}</Button>}
-    />
-  )
-
-  if (editing) {
-    return (
-      <div className="linked-company-panel">
-        {requestError}
-        <CompanyForm
-          company={company}
-          pendingRequest={editableRequest}
-          catalogs={catalogs}
-          industries={industries}
-          canManageMedia={owner}
-          disabled={writeLocked}
-          onCompleted={async () => { setEditing(false); await onRefresh() }}
-          onCancel={() => setEditing(false)}
-        />
-      </div>
-    )
+/** Nhãn của nút sửa theo yêu cầu đang mở (bổ sung giấy tờ, sửa và gửi lại, tạo mới…). */
+function editLabel(request) {
+  if (request.documents.length) return m.employer_company_update_add_documents()
+  if (request.inReview) return m.employer_company_request_in_review()
+  if (request.editable) {
+    return request.editable.status === 'changes_requested' ? m.employer_company_update_edit_resubmit() : m.employer_company_update_edit_request()
   }
+  return m.employer_company_update_create_request()
+}
 
-  const latestSubmittedAt = formatDateTime(latestRequest?.submitted_at)
-  const rejectionReason = latestRequest?.status === 'rejected'
-    ? latestRequest.rejection_reason
-      || latestRequest.review_note
-      || m.employer_company_update_no_reason()
+/** "Yêu cầu của tôi": trạng thái yêu cầu cập nhật gần nhất, nút sửa/tạo và rút yêu cầu. */
+function MyUpdateRequest({ request, onEdit }) {
+  const { query, latest } = request
+  const submittedAt = formatDateTime(latest?.submitted_at, { dateStyle: 'medium', fallback: '' })
+  const rejection = latest?.status === 'rejected'
+    ? latest.rejection_reason || latest.review_note || m.employer_company_update_no_reason()
     : ''
-
   return (
-    <div className="linked-company-panel">
-      {requestError}
-
-      <section className="company-update-request" aria-label={m.employer_company_update_mine()} aria-busy={mineQuery.isLoading || undefined}>
-        {mineQuery.isLoading ? (
-          <Skeleton className="company-update-request__skeleton" active paragraph={{ rows: 1 }} />
-        ) : (
-          <>
-            <div>
-              <h2>{m.employer_company_update_mine()}</h2>
-              {mineQuery.isError && <p>{m.employer_company_update_status_unknown()}</p>}
-              {!mineQuery.isError && latestSubmittedAt && <p>{m.employer_company_update_last_sent({ date: latestSubmittedAt })}</p>}
-              {!mineQuery.isError && rejectionReason && (
-                <p className="company-update-request__rejection">{m.employer_company_update_rejection({ reason: rejectionReason })}</p>
+    <section
+      aria-label={m.employer_company_update_mine()}
+      aria-busy={query.isPending || undefined}
+      className="flex flex-col gap-3 rounded-xl border border-line bg-subtle px-4 py-3 sm:flex-row sm:items-center"
+    >
+      {query.isPending && query.isFetching ? <SkeletonText lines={1} className="flex-1" /> : (
+        <>
+          <div className="min-w-0 flex-1 text-sm">
+            <h2 className="m-0 text-sm font-semibold text-fg">{m.employer_company_update_mine()}</h2>
+            {query.isError && <p className="m-0 text-fg-muted">{m.employer_company_update_status_unknown()}</p>}
+            {!query.isError && submittedAt && <p className="m-0 text-fg-muted">{m.employer_company_update_last_sent({ date: submittedAt })}</p>}
+            {!query.isError && rejection && <p className="m-0 text-danger">{m.employer_company_update_rejection({ reason: rejection })}</p>}
+          </div>
+          {!query.isError && (
+            <div className="flex flex-wrap items-center gap-2">
+              {request.documents.length
+                ? <Badge tone="warning">{m.employer_company_update_needs_documents()}</Badge>
+                : <CompanyUpdateRequestBadge status={latest?.status} />}
+              <Button
+                size="sm"
+                icon={request.documents.length ? <UploadIcon aria-hidden /> : <PencilIcon aria-hidden />}
+                disabled={request.writeLocked || request.inReview}
+                onClick={onEdit}
+              >
+                {editLabel(request)}
+              </Button>
+              {request.canWithdraw && (
+                <ConfirmAction
+                  title={m.employer_company_request_withdraw_title()}
+                  description={<>{m.employer_company_update_withdraw_confirm()}<br />{m.employer_company_update_withdraw_hint()}</>}
+                  confirmText={m.employer_company_request_withdraw()}
+                  cancelText={m.employer_company_close()}
+                  danger
+                  onConfirm={() => request.withdraw.mutateAsync()}
+                >
+                  <Button size="sm" variant="ghost" danger disabled={request.writeLocked}>{m.employer_company_request_withdraw()}</Button>
+                </ConfirmAction>
               )}
             </div>
-            {!mineQuery.isError && canRequestUpdate && (
-              <div className="company-update-request__actions">
-                {requestStatusText && <Tag color={requestStatusColor}>{requestStatusText}</Tag>}
-                <Button
-                  type="link"
-                  disabled={writeLocked || activeRequest?.status === 'in_review'}
-                  aria-label={
-                    hasDocumentAction
-                      ? m.employer_company_update_add_documents()
-                      : activeRequest?.status === 'in_review'
-                        ? m.employer_company_request_in_review()
-                        : undefined
-                  }
-                  icon={hasDocumentAction ? <UploadOutlined /> : <EditOutlined />}
-                  onClick={() => setEditing(true)}
-                >
-                  {hasDocumentAction
-                    ? m.employer_company_update_add_documents()
-                    : editableRequest
-                      ? activeRequest.status === 'changes_requested'
-                        ? m.employer_company_update_edit_resubmit()
-                        : m.employer_company_update_edit_request()
-                      : activeRequest?.status === 'in_review'
-                        ? m.employer_company_request_in_review()
-                        : m.employer_company_update_create_request()}
-                </Button>
-                {activeRequest?.allowed_actions?.includes('withdraw') && (
-                  <ConfirmAction
-                    title={m.employer_company_request_withdraw_title()}
-                    description={(
-                      <>
-                        {m.employer_company_update_withdraw_confirm()}
-                        <br />
-                        {m.employer_company_update_withdraw_hint()}
-                      </>
-                    )}
-                    confirmText={m.employer_company_request_withdraw()}
-                    cancelText={m.employer_company_close()}
-                    danger
-                    onConfirm={() => closeMutation.mutateAsync({
-                      request: activeRequest,
-                      action: 'withdraw',
-                    })}
-                  >
-                    <Button type="link" danger disabled={writeLocked}>
-                      {m.employer_company_request_withdraw()}
-                    </Button>
-                  </ConfirmAction>
-                )}
-              </div>
-            )}
-          </>
-        )}
-      </section>
-
-      {hasDocumentAction && (
-        <Alert
-          className="company-update-document-request"
-          type="warning"
-          showIcon
-          title={m.employer_company_update_documents_requested()}
-          description={(
-            <div className="company-update-document-request__content">
-              <ul>
-                {documentsRequiringAction.map((document) => (
-                  <li key={document.public_id || document.id}>
-                    <strong>{document.doc_type_label || DOCUMENT_LABELS[document.doc_type] || document.doc_type}</strong>
-                    <span>{document.review_note || m.employer_company_update_document_default_note()}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button type="primary" disabled={writeLocked} aria-label={m.employer_company_update_add_documents_now()} icon={<UploadOutlined />} onClick={() => setEditing(true)}>
-                {m.employer_company_update_add_documents_now()}
-              </Button>
-            </div>
           )}
-        />
+        </>
       )}
-
-      <section className="linked-company-card">
-        <header className="linked-company-card__header">
-          <Avatar shape="square" size={60} src={company.logo_url || undefined} icon={<BankOutlined />} className="linked-company-card__logo" />
-          <div className="min-w-0">
-            <div className="linked-company-card__name"><h2>{company.company_name}</h2></div>
-            <p>{company.address || m.employer_company_address_unknown()} <span aria-hidden="true">|</span> {company.company_size ? m.employer_company_size_employees({ size: company.company_size }) : m.employer_company_size_unknown()}</p>
-            <p className="linked-company-card__fixed-note">{m.employer_company_linked_fixed_note()}</p>
-            <Link to={employerAppPath('/trang-cong-ty')} className="company-setting-link">{m.employer_company_customize_public_page()}</Link>
-          </div>
-        </header>
-
-        <dl className="linked-company-details">
-          {company.code && <Detail label={m.ui_code_company()}><CodeBadge code={company.code} /></Detail>}
-          <Detail label={m.employer_company_tax_code()} value={company.tax_code} />
-          <Detail label="Website" value={company.has_no_website ? m.employer_company_no_website() : company.website_url} link={!company.has_no_website} />
-          <Detail label={m.employer_company_industries()} value={(company.industries_detail || []).map((item) => item.name).join(', ')} />
-          <Detail label={m.employer_company_primary_industry()} value={(company.industries_detail || []).find((item) => item.is_primary)?.name} />
-          <Detail label={m.employer_company_markets()} value={formatValue(company.markets)} />
-          <Detail label={m.employer_company_target_customers()} value={formatValue(company.target_customers)} />
-          <Detail label={m.employer_company_size()} value={company.company_size ? m.employer_company_size_employees({ size: company.company_size }) : ''} />
-          <Detail label="Email" value={company.email} />
-          <Detail label={m.employer_company_phone()} value={company.phone} />
-          <Detail label={m.employer_company_address()} value={company.address} />
-          <Detail label={m.employer_company_description()} html={company.description} />
-          <Detail label={m.employer_company_employee_benefits()} html={company.employee_benefits} />
-          <Detail label={m.employer_company_images()} value={company.images?.length ? null : ''}>
-            {company.images?.length > 0 && <div className="linked-company-gallery">{company.images.map((item) => <Image key={item.id} src={item.image_url} alt={m.employer_company_image_alt()} />)}</div>}
-          </Detail>
-        </dl>
-      </section>
-    </div>
+    </section>
   )
 }
 
-function Detail({ label, value, link = false, html, children }) {
-  const content = children || (html
-    ? <div className="company-rich-output" dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }} />
-    : link && value ? <a href={value} target="_blank" rel="noreferrer" className="company-setting-link"><LinkOutlined /> {value}</a>
-      : value || '--')
-  return <div className="linked-company-details__row"><dt>{label}:</dt><dd>{content}</dd></div>
-}
+/**
+ * Chế độ xem của công ty đang liên kết: một vùng thông báo (lỗi đồng bộ yêu cầu → giấy tờ bị trả
+ * lại → `notice` của trang), yêu cầu cập nhật của tôi và hồ sơ công ty.
+ */
+export default function LinkedCompanyPanel({ profile, request, notice, onEdit }) {
+  const company = profile.company
+  const [viewing, setViewing] = useState(null)
+  const images = (company.images || []).map((image) => ({ src: image.image_url, alt: m.employer_company_image_alt() }))
+  const industries = company.industries_detail || []
+  const alert = request.query.isError ? (
+    <Alert
+      tone="danger"
+      title={m.employer_company_update_load_error()}
+      action={<Button size="sm" loading={request.query.isFetching} onClick={() => request.query.refetch()}>{m.employer_company_retry()}</Button>}
+    >
+      {m.employer_company_update_load_error_hint()}
+    </Alert>
+  ) : request.documents.length ? (
+    <Alert
+      tone="warning"
+      title={m.employer_company_update_documents_requested()}
+      action={<Button size="sm" variant="primary" icon={<UploadIcon aria-hidden />} disabled={request.writeLocked} onClick={onEdit}>{m.employer_company_update_add_documents_now()}</Button>}
+    >
+      <ul className="m-0 grid list-none gap-1 p-0">
+        {request.documents.map((document) => (
+          <li key={document.public_id || document.id}>
+            <strong>{documentLabel(document)}:</strong> {document.review_note || m.employer_company_update_document_default_note()}
+          </li>
+        ))}
+      </ul>
+    </Alert>
+  ) : notice
 
-function formatValue(value) {
-  if (Array.isArray(value)) return value.length ? value.join(', ') : '--'
-  return value || '--'
-}
-
-function formatDateTime(value) {
-  if (!value) return ''
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat(getIntlLocale(), { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }).format(date)
+  return (
+    <div className="grid gap-4">
+      {alert}
+      <MyUpdateRequest request={request} onEdit={onEdit} />
+      <Panel>
+        <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
+          <Avatar variant="logo" size={64} src={company.logo_url || undefined} name={company.company_name} />
+          <div className="grid min-w-0 flex-1 gap-1">
+            <h2 className="m-0 break-words text-lg font-semibold text-fg">{company.company_name}</h2>
+            <p className="m-0 text-sm text-fg-muted">
+              {company.address || m.employer_company_address_unknown()} · {sizeLabel(company.company_size) || m.employer_company_size_unknown()}
+            </p>
+            <p className="m-0 text-xs text-fg-subtle">{m.employer_company_linked_fixed_note()}</p>
+            <TextLink to={employerAppPath('/trang-cong-ty')} className="w-fit text-sm">{m.employer_company_customize_public_page()}</TextLink>
+          </div>
+        </div>
+        <div className="mt-5 border-t border-line pt-5">
+          <DescriptionList
+            columns={2}
+            emptyValue="—"
+            items={[
+              company.code && { key: 'code', label: m.ui_code_company(), value: <CodeBadge code={company.code} /> },
+              { key: 'tax', label: m.employer_company_tax_code(), value: company.tax_code },
+              {
+                key: 'website',
+                label: 'Website',
+                value: company.has_no_website ? m.employer_company_no_website() : company.website_url && (
+                  <TextLink href={company.website_url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1 break-all">
+                    {company.website_url} <ExternalLinkIcon aria-hidden className="size-3.5 shrink-0" />
+                  </TextLink>
+                ),
+              },
+              { key: 'industries', label: m.employer_company_industries(), value: industries.map((item) => item.name).join(', ') },
+              { key: 'primary', label: m.employer_company_primary_industry(), value: industries.find((item) => item.is_primary)?.name },
+              { key: 'size', label: m.employer_company_size(), value: sizeLabel(company.company_size) },
+              { key: 'markets', label: m.employer_company_markets(), value: listValue('markets', company.markets) },
+              { key: 'customers', label: m.employer_company_target_customers(), value: listValue('target_customers', company.target_customers) },
+              { key: 'email', label: 'Email', value: company.email },
+              { key: 'phone', label: m.employer_company_phone(), value: company.phone },
+              { key: 'address', label: m.employer_company_address(), value: company.address, full: true },
+              { key: 'description', label: m.employer_company_description(), value: richValue(company.description), full: true },
+              { key: 'benefits', label: m.employer_company_employee_benefits(), value: richValue(company.employee_benefits), full: true },
+              images.length > 0 && {
+                key: 'images',
+                label: m.employer_company_images(),
+                full: true,
+                value: (
+                  <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 lg:grid-cols-4">
+                    {images.map((image, index) => (
+                      <li key={image.src} className="aspect-[3/2] overflow-hidden rounded-lg border border-line">
+                        <button type="button" className="block size-full cursor-zoom-in" onClick={() => setViewing(index)}>
+                          <img src={image.src} alt={image.alt} className="size-full object-cover" loading="lazy" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ),
+              },
+            ]}
+          />
+        </div>
+      </Panel>
+      <Lightbox images={images} index={viewing} onIndexChange={setViewing} onClose={() => setViewing(null)} />
+    </div>
+  )
 }

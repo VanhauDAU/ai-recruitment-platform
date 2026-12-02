@@ -7,13 +7,11 @@ import { DEFAULT_SITE_SETTINGS, SiteSettingsContext } from '@/entities/system/si
 import ApplicationCvPreview from './ApplicationCvPreview'
 
 const api = vi.hoisted(() => ({ getApplicationCvFile: vi.fn(), requestApplicationCvExport: vi.fn() }))
-const connect = vi.hoisted(() => ({ startConversation: vi.fn() }))
 vi.mock('@/entities/application/application', async (importOriginal) => ({ ...(await importOriginal()), ...api }))
-vi.mock('@/entities/messaging/conversation/api/conversation.api', async (importOriginal) => ({ ...(await importOriginal()), ...connect }))
 vi.mock('@/shared/lib/download-blob', () => ({ triggerBlobDownload: vi.fn() }))
 
-function renderPreview(snapshot, { application = { job_title: 'Kỹ sư' }, connectEnabled = false } = {}) {
-  const settings = { ...DEFAULT_SITE_SETTINGS, connect_enabled: connectEnabled }
+function renderPreview(snapshot, { application = { job_title: 'Kỹ sư' } } = {}) {
+  const settings = DEFAULT_SITE_SETTINGS
   return render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <SiteSettingsContext.Provider value={{ settings, loading: false, error: null, retry: () => {} }}>
@@ -44,7 +42,7 @@ describe('ApplicationCvPreview', () => {
 
     expect(await screen.findByTitle('cv.pdf')).toHaveAttribute('src', expect.stringContaining('blob:cv-file'))
     expect(screen.getByText('CV tải lên · Tệp CV ứng viên đã nộp')).toBeInTheDocument()
-    // Không ẩn danh được tệp nên không mời người ngoài đánh giá.
+    // Ứng viên không đồng ý phân tích AI: không có hồ sơ trích xuất để chia sẻ thay tệp.
     expect(screen.getByRole('button', { name: /Mời đánh giá/ })).toBeDisabled()
 
     await user.click(screen.getByRole('button', { name: /Tải PDF/ }))
@@ -53,30 +51,13 @@ describe('ApplicationCvPreview', () => {
     expect(api.requestApplicationCvExport).not.toHaveBeenCalled()
   })
 
-  it('opens the ProCV Connect conversation from the CV toolbar', async () => {
+  it('invites a reviewer for an uploaded CV through its extracted profile when the candidate opted in to AI', async () => {
     const user = userEvent.setup()
-    connect.startConversation.mockResolvedValue({ public_id: 'cnv_1' })
-    renderPreview(
-      { submitted_cv_title: 'cv.pdf', cv: { has_source_file: true } },
-      { application: { public_id: 'app_1', job_title: 'Kỹ sư', status: 'viewed' }, connectEnabled: true },
-    )
+    renderPreview({ submitted_cv_title: 'cv.pdf', allow_ai_analysis: true, cv: { has_source_file: true } })
 
-    await user.click(screen.getByRole('button', { name: /Nhắn tin/ }))
-
-    await waitFor(() => expect(connect.startConversation).toHaveBeenCalledWith('employer', { application: 'app_1' }))
-  })
-
-  it('hides the message button when the feature is off or the candidate withdrew or is blocked', () => {
-    const snapshot = { submitted_cv_title: 'cv.pdf', cv: { has_source_file: true } }
-    const { unmount } = renderPreview(snapshot, { application: { public_id: 'app_1', status: 'viewed' } })
-    expect(screen.queryByRole('button', { name: /Nhắn tin/ })).not.toBeInTheDocument()
-    unmount()
-
-    const { unmount: unmountWithdrawn } = renderPreview(snapshot, { application: { public_id: 'app_1', status: 'withdrawn' }, connectEnabled: true })
-    expect(screen.queryByRole('button', { name: /Nhắn tin/ })).not.toBeInTheDocument()
-    unmountWithdrawn()
-
-    renderPreview(snapshot, { application: { public_id: 'app_1', status: 'rejected' }, connectEnabled: true })
-    expect(screen.queryByRole('button', { name: /Nhắn tin/ })).not.toBeInTheDocument()
+    const invite = screen.getByRole('button', { name: /Mời đánh giá/ })
+    expect(invite).toBeEnabled()
+    await user.click(invite)
+    expect(await screen.findByRole('dialog')).toHaveTextContent('CV này là tệp tải lên nên họ xem hồ sơ trích xuất từ CV')
   })
 })

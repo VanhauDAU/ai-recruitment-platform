@@ -8,7 +8,7 @@ import {
   useStartConversation,
 } from '@/entities/messaging/conversation'
 import { m } from '@/shared/config/i18n'
-import { Avatar, Pill, Skeleton } from '@/shared/ui/connect-kit'
+import { Avatar, Badge, Button, SkeletonText } from '@/shared/ui/core'
 
 /** Right column of the candidate inbox: jobs applied to, each with "Nhắn tin". */
 export default function AppliedJobsPanel({ activeId }) {
@@ -17,7 +17,7 @@ export default function AppliedJobsPanel({ activeId }) {
   const start = useStartConversation('candidate')
   const items = query.data || []
 
-  if (query.isPending) return [0, 1, 2].map((key) => <Skeleton key={key} avatar rows={2} className="pc-context__skeleton" />)
+  if (query.isPending) return [0, 1, 2].map((key) => <SkeletonText key={key} avatar lines={2} className="pc-context__skeleton" />)
   if (query.isError) return <p className="pc-note">{m.connect_applied_load_failed()}</p>
   if (!items.length) {
     return (
@@ -38,16 +38,17 @@ export default function AppliedJobsPanel({ activeId }) {
               <span className="pc-context__row-sub">{item.company?.name}</span>
             </span>
             {conversationId === activeId && activeId ? (
-              <Pill current>{m.connect_context_current()}</Pill>
+              <Badge tone="brand">{m.connect_context_current()}</Badge>
             ) : conversationId ? (
-              <Pill onClick={() => navigate(connectPath('candidate', conversationId))}>{m.connect_message_action()}</Pill>
+              <Button size="sm" onClick={() => navigate(connectPath('candidate', conversationId))}>{m.connect_message_action()}</Button>
             ) : item.can_start && (
-              <Pill
+              <Button
+                size="sm"
                 loading={start.isPending && start.variables?.job === item.job.public_id}
                 onClick={() => start.mutate({ job: item.job.public_id })}
               >
                 {m.connect_message_action()}
-              </Pill>
+              </Button>
             )}
           </li>
         )

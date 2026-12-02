@@ -206,14 +206,17 @@ dụng`, `Quản trị ProCV`. Riêng trang chủ dùng nguyên `seo_default_tit
   `npm run check:bundle-budget` dùng manifest này để ghi mọi JavaScript chunk
   vào `dist/bundle-stats.json`, gồm static import, dynamic import và stylesheet
   trực tiếp của chunk.
-- Hai budget initial vẫn là gate fail build: JavaScript gzip `256 KiB`, CSS
-  gzip `35 KiB`. Ngày 25/11/2026 trần hạ từ 334/38,5 KiB sau khi build đo còn
-  252,1/33,6 KiB (xem hai mục dưới). Không nới trần cho code tính năng; thứ chỉ
-  một route dùng phải nằm sau dynamic import.
+- Hai budget initial là gate fail build: JavaScript gzip `268 KiB`, CSS gzip `35 KiB`
+  (`scripts/check-bundle-budget.mjs` ghi lịch sử từng lần đổi trần). 02/12/2026 build đo
+  khoảng 256/30 KiB sau khi guard năng lực NTD tải lười và utility NTD ra stylesheet riêng.
+  Không nới trần cho code tính năng; thứ chỉ một route dùng phải nằm sau dynamic import.
 - Thư viện mà bundle đầu import tĩnh gom vào một chunk `vendor`
   (`codeSplitting.groups` với tag `$initial` trong `vite.config.js`), React ở
   chunk `react` riêng. Antd của route lazy vẫn để bundler tự tách: gom chung theo
   số route dùng làm Home nặng gấp đôi (đã thử 25/11).
+- Guard chỉ cổng NTD dùng (`CandidateDataGuard`, `JobWorkspaceGuard`) khai báo qua
+  `app/router/lazy/employer.guards.js`: chúng kéo API hồ sơ NTD và màn chặn, để tĩnh thì
+  cả trang ứng viên mang theo (~11 KiB gzip).
 - `index.js` của slice trong `features`, `entities`, `widgets` được khai báo
   không có side effect, nên bundler đi thẳng tới module được dùng thay vì kéo cả
   barrel: guard chỉ cần `withReturnUrl` không còn kéo form đăng nhập vào bundle
@@ -266,6 +269,21 @@ dụng`, `Quản trị ProCV`. Riêng trang chủ dùng nguyên `seo_default_tit
   `tests/e2e/smoke/employer.spec.js`, gồm kiểm tra hiển thị và không tràn ngang ở
   cả ba Playwright project.
 
+## Design system (ADR-0036)
+
+- Giao diện mới dùng `@/shared/ui/core` (component trên Base UI), `@/shared/ui/layout` (AppShell,
+  Page, PageHeader, Panel…), `@/shared/ui/data-table/DataTable`; token ở `shared/ui/theme`.
+  Bảng "Cần X → dùng Y" và cách viết form/test: [design-system.md](../docs/08-frontend/design-system.md).
+- Không thêm import `antd`/`@ant-design/*` mới: `npm run lint` chạy ratchet
+  `scripts/check-antd-usage.mjs` (số tệp mỗi vùng chỉ giảm, `--update` sau khi giảm). Design
+  system không được import antd. Icon dùng `lucide-react` (tên `XxxIcon`), logo mạng xã hội
+  `shared/ui/icons/BrandIcon`.
+- Trang workspace NTD tự đặt `Page` + `PageHeader` (tiêu đề, quay lại, hành động chính); layout
+  không suy tiêu đề hay nút quay lại từ URL.
+- Component core mang CSS riêng (`ds-*`, đặt cạnh component). Utility Tailwind trong
+  `pages|widgets|features/employer` và `app/layouts/Employer*` sinh vào
+  `shared/ui/theme/employer-portal.css` (tải lười cùng layout NTD), không vào CSS khởi tạo.
+
 ## Xác nhận hành động trong ứng dụng
 
 - Xác nhận nhị phân trong giao diện phải dùng
@@ -310,7 +328,8 @@ dạng `jb_…`/`co_…` cho người dùng.
   thái controlled, đưa trang về trang 1 khi đổi sort và giữ thứ tự mặc định ổn
   định khi người dùng bỏ chọn sorter.
 - Khi thêm bảng hoặc cột mới, bổ sung regression kiểm tra icon sorter, query
-  ordering tăng/giảm và thứ tự kết quả.
+  ordering tăng/giảm và thứ tự kết quả. Bảng trên `DataTable` kiểm tra bằng `aria-sort` của
+  tiêu đề cột (`sortField` + `ordering`/`onOrderingChange`), không theo class antd.
 
 ## Cấu trúc hiện tại
 
@@ -353,8 +372,10 @@ Slice nào sở hữu module nào (cẩm nang, CV Builder, chiến dịch, ProCV
 - **Đổi ngôn ngữ:** tải lại trang. Bộ chọn
   `features/common/preferences/switch-language` lưu vào tài khoản trước nếu đã
   đăng nhập. Chỉ đặt bộ chọn ở vùng đã dịch xong.
-- **Thư viện UI:** locale antd đặt ở `app/providers/ui-locale.js`. dayjs import
-  từ `@/shared/lib/dayjs` (oxlint chặn import trực tiếp `dayjs`).
+- **Thư viện UI:** locale antd (màn chưa chuyển) đặt ở `app/providers/ui-locale.js`; lịch
+  của design system lấy locale react-day-picker theo `getLocale()`; chuỗi của component core
+  là khóa `ui_*` (`messages/ui`). dayjs import từ `@/shared/lib/dayjs` (oxlint chặn import
+  trực tiếp `dayjs`).
 - **Axios:** gửi `Accept-Language`; backend tự dịch thông báo và nhãn `*_label`.
 - **Nội dung từ site settings:** song ngữ đọc trường `<tên>_${getLocale()}`; giá
   trị tiếng Anh rỗng phải fallback về tiếng Việt.

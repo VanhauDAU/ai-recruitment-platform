@@ -56,10 +56,10 @@ describe('CampaignHealthPanel', () => {
 
     expect(await screen.findByRole('heading', { name: 'Chậm tiến độ' })).toBeInTheDocument()
     expect(screen.getByText('Dự báo tuyển được khoảng 6/20 người trước 08/12/2026.')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: '4 điều cần chú ý' })).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('4 điều cần chú ý')
     expect(screen.getByText('6 hồ sơ chờ xem quá 48 giờ')).toBeInTheDocument()
     expect(screen.getByText('Nhóm IT (0 lượt bấm)')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Xem CV →' })).toHaveAttribute('href', '/?active_tab=apply_cv')
+    expect(screen.getByRole('link', { name: 'Xem CV' })).toHaveAttribute('href', '/?active_tab=apply_cv')
     expect(screen.getByText('66,7%')).toBeInTheDocument()
     expect(screen.getByText('Biểu đồ xuất hiện sau 2 ngày theo dõi.')).toBeInTheDocument()
   })

@@ -5,10 +5,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CANDIDATE_APPLICATION_FILTERS, applicationKeys, getCandidateApplications, useApplicationRules } from '@/entities/application/application'
 import { useStartConversation } from '@/entities/messaging/conversation'
+import { interviewShortDate, interviewStatusTag } from '@/entities/messaging/interview'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { CandidateApplicationActions } from '@/features/main/application/manage-candidate-application'
 import { m } from '@/shared/config/i18n'
 import { MASCOT_SCENES, MascotEmpty } from '@/shared/ui/mascot'
+import { LoadingState } from '@/shared/ui/core'
 import {
   APPLICATION_STAGES,
   buildApplicationTimeline,
@@ -165,10 +167,21 @@ function ApplicationCard({ application, expanded, onToggle }) {
       </div>
 
       <div className="applied-job__status">
-        <p className={`applied-job__headline applied-job__headline--${headline.tone}`}>
-          {headline.text}
-          {headline.time && <time> ({headline.time})</time>}
-        </p>
+        <div className="applied-job__summary">
+          <p className={`applied-job__headline applied-job__headline--${headline.tone}`}>
+            {headline.text}
+            {headline.time && <time> ({headline.time})</time>}
+          </p>
+          {application.next_interview && (
+            <Link to={`/tai-khoan/lich-phong-van?itv=${application.next_interview.public_id}`} className="applied-job__interview">
+              <CalendarOutlined aria-hidden />
+              {m.interview_badge_candidate({
+                time: interviewShortDate(application.next_interview.starts_at),
+                status: interviewStatusTag(application.next_interview.display_status).label,
+              })}
+            </Link>
+          )}
+        </div>
         <div className="applied-job__actions">
           <MessageRecruiterButton application={application} />
           <CandidateApplicationActions application={application} />
@@ -212,7 +225,7 @@ export default function AppliedJobs() {
   // Chỉ tin đầu tiên mở sẵn; các tin sau đóng cho tới khi người dùng bấm mở.
   const [toggledIds, setToggledIds] = useState(() => new Set())
 
-  if (applicationsQuery.isLoading) return <Skeleton active paragraph={{ rows: 10 }} />
+  if (applicationsQuery.isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 10 }} />} />
 
   // Earlier submissions replaced by a resubmission are history, not listed.
   const applications = (applicationsQuery.data || []).filter((item) => item.is_current !== false)

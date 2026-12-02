@@ -6,22 +6,16 @@ import {
   formatEducation,
   formatSalary,
   getSalaryDisplayNote,
+  jobAgeLabel,
+  jobGenderLabel,
+  jobScheduleDays,
+  jobScheduleTime,
   POSITION_LEVEL_LABELS,
   WORK_TYPE_LABELS,
 } from '@/entities/job/job'
 import { getIntlLocale } from '@/shared/config/i18n'
 
 export const MISSING_VALUE = 'Chưa cập nhật'
-
-const GENDER_LABELS = {
-  any: 'Không yêu cầu',
-  female: 'Nữ',
-  male: 'Nam',
-}
-
-const WEEKDAY_LABELS = {
-  1: 'Thứ 2', 2: 'Thứ 3', 3: 'Thứ 4', 4: 'Thứ 5', 5: 'Thứ 6', 6: 'Thứ 7', 7: 'Chủ nhật',
-}
 
 function cleanText(value) {
   return String(value || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
@@ -103,10 +97,7 @@ function workTypesValue(job) {
 }
 
 function ageValue(job) {
-  if (job.age_min && job.age_max) return simple(`${job.age_min}–${job.age_max} tuổi`)
-  if (job.age_min) return simple(`Từ ${job.age_min} tuổi`)
-  if (job.age_max) return simple(`Đến ${job.age_max} tuổi`)
-  return simple(null)
+  return simple(jobAgeLabel(job) || null)
 }
 
 function deadlineValue(job) {
@@ -117,13 +108,7 @@ function deadlineValue(job) {
 
 function scheduleLabel(item) {
   if (!item.weekday_from || !item.weekday_to) return item.note
-  const days = item.weekday_from === item.weekday_to
-    ? WEEKDAY_LABELS[item.weekday_from]
-    : `${WEEKDAY_LABELS[item.weekday_from]}–${WEEKDAY_LABELS[item.weekday_to]}`
-  const time = item.start_time && item.end_time
-    ? `${item.start_time.slice(0, 5)}–${item.end_time.slice(0, 5)}${item.is_overnight ? ' hôm sau' : ''}`
-    : ''
-  return [days, time, item.note].filter(Boolean).join(', ')
+  return [jobScheduleDays(item, '–'), jobScheduleTime(item, '–'), item.note].filter(Boolean).join(', ')
 }
 
 function languageLabel(item) {
@@ -154,7 +139,7 @@ const overviewRows = [
   },
   { key: 'position', label: 'Cấp bậc', value: (job) => simple(POSITION_LEVEL_LABELS[job.position_level]) },
   { key: 'age', label: 'Độ tuổi', value: ageValue },
-  { key: 'gender', label: 'Giới tính', value: (job) => simple(GENDER_LABELS[job.gender_requirement]) },
+  { key: 'gender', label: 'Giới tính', value: (job) => simple(jobGenderLabel(job.gender_requirement)) },
   { key: 'vacancies', label: 'Số lượng tuyển', value: (job) => simple(job.number_of_vacancies == null ? 'Không giới hạn' : `${job.number_of_vacancies} người`) },
   { key: 'deadline', label: 'Hạn nộp', value: deadlineValue },
   { key: 'published', label: 'Ngày đăng', value: (job) => simple(dateLabel(job.first_approved_at || job.published_at), job.first_approved_at || job.published_at) },

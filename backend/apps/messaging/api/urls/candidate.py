@@ -4,6 +4,7 @@ from apps.accounts.api.permissions import IsCandidate
 
 from ...domain import Role
 from ..views.extras import AppliedJobsView, InterviewRespondView, ShareableCvsView
+from ..views.interviews import CandidateInterviewIcsView, CandidateInterviewListView
 from ._shared import conversation_routes
 
 
@@ -22,6 +23,12 @@ urlpatterns = [
         'conversations/shareable-cvs/',
         _view(ShareableCvsView),
         name='candidate-conversation-shareable-cvs',
+    ),
+    path('interviews/', _view(CandidateInterviewListView), name='candidate-interviews'),
+    path(
+        'interviews/<str:public_id>/calendar.ics',
+        _view(CandidateInterviewIcsView),
+        name='candidate-interview-ics',
     ),
     path(
         'interviews/<str:public_id>/respond/',

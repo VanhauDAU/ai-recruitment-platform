@@ -1,0 +1,50 @@
+// @vitest-environment node
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  cancelInterview,
+  getInterviewConflicts,
+  getInterviews,
+  respondToInterview,
+  scheduleApplicationInterview,
+  scheduleInterview,
+  updateInterview,
+} from './interview.api'
+
+const { get, post, patch } = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), patch: vi.fn() }))
+
+vi.mock('@/shared/api/client', () => ({ default: { get, post, patch } }))
+
+describe('interview API', () => {
+  beforeEach(() => {
+    for (const fn of [get, post, patch]) fn.mockReset().mockResolvedValue({ data: { ok: true } })
+  })
+
+  it('schedules from an application or a conversation and edits details', async () => {
+    await scheduleApplicationInterview({ application: 'app_1', mode: 'online' })
+    expect(post).toHaveBeenLastCalledWith('/employer/interviews/', { application: 'app_1', mode: 'online' })
+    await scheduleInterview('cnv_1', { mode: 'onsite' })
+    expect(post).toHaveBeenLastCalledWith('/employer/conversations/cnv_1/interviews/', { mode: 'onsite' })
+    await updateInterview('itv_1', { note: 'x' })
+    expect(patch).toHaveBeenLastCalledWith('/employer/interviews/itv_1/', { note: 'x' })
+  })
+
+  it('cancels and answers, sending a note only when given', async () => {
+    await cancelInterview('itv_1')
+    expect(post).toHaveBeenLastCalledWith('/employer/interviews/itv_1/cancel/', {})
+    await cancelInterview('itv_1', 'Đổi lịch')
+    expect(post).toHaveBeenLastCalledWith('/employer/interviews/itv_1/cancel/', { note: 'Đổi lịch' })
+    await respondToInterview('itv_1', { action: 'accept' })
+    expect(post).toHaveBeenLastCalledWith('/candidate/interviews/itv_1/respond/', { action: 'accept' })
+    await respondToInterview('itv_1', { action: 'reschedule', note: 'Chiều thứ Sáu' })
+    expect(post).toHaveBeenLastCalledWith('/candidate/interviews/itv_1/respond/', { action: 'reschedule', note: 'Chiều thứ Sáu' })
+  })
+
+  it('reads the calendar and the busy slots with flat query params', async () => {
+    await getInterviews({ date_from: '2026-12-01', date_to: '2026-12-31' })
+    expect(get).toHaveBeenLastCalledWith('/employer/interviews/', { params: { date_from: '2026-12-01', date_to: '2026-12-31' } })
+    await getInterviewConflicts({ startsAt: '2026-12-03T03:30:00.000Z', duration: 60, interviewers: ['1', '2'] })
+    expect(get).toHaveBeenLastCalledWith('/employer/interviews/conflicts/', {
+      params: { starts_at: '2026-12-03T03:30:00.000Z', duration_minutes: 60, interviewers: '1,2', exclude: undefined },
+    })
+  })
+})

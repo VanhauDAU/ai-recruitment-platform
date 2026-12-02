@@ -14,7 +14,7 @@ from apps.applications.models import Application
 from apps.jobs.services import salary_text
 from common.storage.media import media_url_from_value
 
-from ..domain import Role
+from ..domain import Role, interview_display_status
 from ..models import InterviewAppointment, Message
 
 CANDIDATE_STATUS_LABELS = {
@@ -115,43 +115,142 @@ def present_conversation(
     }
 
 
-def _interview(interview, role):
-    if interview is None:
-        return None
-    now = timezone.now()
-    ended = now >= interview.starts_at + timedelta(minutes=interview.duration_minutes)
-    is_open = interview.status == InterviewAppointment.Status.PROPOSED
-    active = interview.status in (
-        InterviewAppointment.Status.PROPOSED,
-        InterviewAppointment.Status.RESCHEDULE_REQUESTED,
-        InterviewAppointment.Status.ACCEPTED,
-    )
+def _interview_fields(interview, now):
+    """Phần chung của mọi cách trình bày một buổi hẹn (thẻ chat, trang lịch hai phía)."""
     return {
         'public_id': interview.public_id,
+        'round_name': interview.round_name,
         'starts_at': interview.starts_at,
+        'ends_at': interview.starts_at + timedelta(minutes=interview.duration_minutes),
         'duration_minutes': interview.duration_minutes,
         'mode': interview.mode,
         'location': interview.location,
         'meeting_url': interview.meeting_url,
         'note': interview.note,
         'status': interview.status,
+        'display_status': str(
+            interview_display_status(
+                interview.status, interview.starts_at, interview.duration_minutes, now
+            )
+        ),
         'candidate_note': interview.candidate_note,
         'responded_at': interview.responded_at,
-        'ended': ended,
-        'actions': {
-            'respond': role == Role.CANDIDATE and is_open and interview.starts_at > now,
-            'cancel': role == Role.RECRUITER and active and not ended,
-            # Ứng viên xin đổi giờ (hoặc NTD tự đổi trước giờ hẹn): mở form với chi tiết cũ.
-            'reschedule': role == Role.RECRUITER and active and not ended,
-            # Qua giờ hẹn đã nhận: NTD ra kết quả ngay trên thẻ (Trúng tuyển / Không phù hợp).
-            'decide': role == Role.RECRUITER
-            and ended
-            and interview.status == InterviewAppointment.Status.ACCEPTED
-            and interview.application.status == Application.Status.INTERVIEWED,
+    }
+
+
+def _person(user):
+    return {'public_id': user.public_id, 'name': user.full_name or user.email}
+
+
+def _recruiter_actions(interview, now):
+    """Thao tác của người tổ chức, chung cho thẻ chat, drawer hồ sơ và trang lịch.
+
+    Ứng viên xin đổi giờ (hoặc NTD tự đổi trước giờ hẹn) thì mở form với chi tiết cũ;
+    qua giờ hẹn đã nhận thì NTD ra kết quả (Trúng tuyển / Không phù hợp).
+    """
+    ended = now >= interview.starts_at + timedelta(minutes=interview.duration_minutes)
+    active = interview.status in (
+        InterviewAppointment.Status.PROPOSED,
+        InterviewAppointment.Status.RESCHEDULE_REQUESTED,
+        InterviewAppointment.Status.ACCEPTED,
+    )
+    application = interview.application
+    # Còn vòng đã nhận diễn ra muộn hơn thì chưa chốt kết quả (mốc = vòng muộn nhất).
+    last_round_over = (
+        application.interview_ended_at is None or now >= application.interview_ended_at
+    )
+    return {
+        'cancel': active and not ended,
+        'reschedule': active and not ended,
+        'edit': active and not ended,
+        'decide': ended
+        and interview.status == InterviewAppointment.Status.ACCEPTED
+        and application.status == Application.Status.INTERVIEWED
+        and last_round_over,
+    }
+
+
+def present_calendar_interview(interview, viewer, now=None):
+    """Buổi hẹn trên trang lịch NTD.
+
+    Chỉ người tổ chức (người đăng tin) thấy email ứng viên, mã hồ sơ, hội thoại và thao
+    tác được; người phỏng vấn được mời và owner xem cả công ty nhận bản rút gọn.
+    """
+    now = now or timezone.now()
+    conversation = interview.conversation
+    organizer = conversation.job.posted_by
+    interviewers = list(interview.interviewers.all())
+    if organizer and organizer.pk == viewer.pk:
+        access = 'organizer'
+    elif any(user.pk == viewer.pk for user in interviewers):
+        access = 'interviewer'
+    else:
+        access = 'company'
+    is_organizer = access == 'organizer'
+    candidate = conversation.candidate
+    return {
+        **_interview_fields(interview, now),
+        'access': access,
+        'candidate': {
+            'name': candidate.full_name or _('Ứng viên'),
+            'public_id': candidate.public_id if is_organizer else None,
+            'email': candidate.email if is_organizer else None,
         },
-        'application_public_id': interview.application.public_id
-        if role == Role.RECRUITER
-        else None,
+        'job': {'public_id': conversation.job.public_id, 'title': conversation.job.title},
+        'organizer': _person(organizer) if organizer else None,
+        'interviewers': [_person(user) for user in interviewers],
+        'application_public_id': interview.application.public_id if is_organizer else None,
+        'application_status': interview.application.status if is_organizer else None,
+        'conversation_public_id': conversation.public_id if is_organizer else None,
+        'actions': _recruiter_actions(interview, now)
+        if is_organizer
+        else dict.fromkeys(('cancel', 'reschedule', 'edit', 'decide'), False),
+    }
+
+
+def present_candidate_interview(interview, now=None):
+    now = now or timezone.now()
+    conversation = interview.conversation
+    company = conversation.company
+    return {
+        **_interview_fields(interview, now),
+        'job': {
+            'public_id': conversation.job.public_id,
+            'title': conversation.job.title,
+            'slug': conversation.job.slug,
+        },
+        'company': {
+            'name': company.company_name,
+            'logo_url': media_url_from_value(company.logo_url) or None,
+        },
+        'conversation_public_id': conversation.public_id,
+        'actions': {
+            'respond': interview.status == InterviewAppointment.Status.PROPOSED
+            and interview.starts_at > now,
+        },
+    }
+
+
+def _interview(interview, role):
+    if interview is None:
+        return None
+    now = timezone.now()
+    is_recruiter = role == Role.RECRUITER
+    actions = (
+        _recruiter_actions(interview, now)
+        if is_recruiter
+        else dict.fromkeys(('cancel', 'reschedule', 'edit', 'decide'), False)
+    )
+    return {
+        **_interview_fields(interview, now),
+        'ended': now >= interview.starts_at + timedelta(minutes=interview.duration_minutes),
+        'actions': {
+            **actions,
+            'respond': role == Role.CANDIDATE
+            and interview.status == InterviewAppointment.Status.PROPOSED
+            and interview.starts_at > now,
+        },
+        'application_public_id': interview.application.public_id if is_recruiter else None,
     }
 
 

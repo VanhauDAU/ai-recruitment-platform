@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import CampaignApplyCvPanel from './CampaignApplyCvPanel'
 
@@ -11,15 +11,13 @@ const mocks = vi.hoisted(() => ({
   getRecruiterApplicationPage: vi.fn(),
 }))
 
-vi.mock('@/entities/application/application', () => ({
-  applicationKeys: { recruiterList: (params) => ['applications', 'recruiter-list', params] },
+vi.mock('@/entities/application/application', async (importOriginal) => ({
+  ...await importOriginal(),
   exportRecruiterApplications: mocks.exportRecruiterApplications,
   getRecruiterApplicationPage: mocks.getRecruiterApplicationPage,
-  RECRUITER_APPLICATION_STATUSES: [['submitted', 'Tiếp nhận'], ['accepted', 'Đã nhận offer']],
-  RECRUITER_APPLICATION_STATUS_LABELS: { submitted: 'Tiếp nhận', accepted: 'Đã nhận offer' },
 }))
-vi.mock('@/entities/campaign/campaign', () => ({
-  campaignKeys: { report: (id) => ['campaigns', 'report', id] },
+vi.mock('@/entities/campaign/campaign', async (importOriginal) => ({
+  ...await importOriginal(),
   getCampaignReport: mocks.getCampaignReport,
 }))
 vi.mock('@/entities/job/job', () => ({
@@ -31,8 +29,11 @@ function renderPanel() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
-        <CampaignApplyCvPanel publicId="camp_1" />
+      <MemoryRouter initialEntries={['/campaign']}>
+        <Routes>
+          <Route path="/campaign" element={<CampaignApplyCvPanel publicId="camp_1" />} />
+          <Route path="/tuyendung/app/ho-so-ung-tuyen" element={<p>Trang hồ sơ ứng tuyển</p>} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -60,11 +61,31 @@ describe('CampaignApplyCvPanel', () => {
     renderPanel()
 
     expect(await screen.findByText('Nguyễn An')).toBeInTheDocument()
-    expect(screen.getByText('Đã nhận offer')).toBeInTheDocument()
+    expect(screen.getByText('Trúng tuyển')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /chi tiết/i })).toHaveAttribute(
       'href',
       '/tuyendung/app/ho-so-ung-tuyen?campaign=camp_1&application=app_1',
     )
     expect(screen.queryByLabelText('Cập nhật trạng thái hồ sơ')).not.toBeInTheDocument()
+  })
+
+  it('sorts from the column headers and keeps the API orders', async () => {
+    renderPanel()
+    await screen.findByText('Nguyễn An')
+    expect(mocks.getRecruiterApplicationPage).toHaveBeenLastCalledWith(expect.objectContaining({ ordering: 'newest', campaign: 'camp_1', latest: 1 }))
+    expect(screen.getByRole('columnheader', { name: /Ngày ứng tuyển/ })).toHaveAttribute('aria-sort', 'descending')
+
+    fireEvent.click(within(screen.getByRole('columnheader', { name: /Ngày ứng tuyển/ })).getByRole('button'))
+    await waitFor(() => expect(mocks.getRecruiterApplicationPage).toHaveBeenLastCalledWith(expect.objectContaining({ ordering: 'oldest' })))
+    fireEvent.click(within(screen.getByRole('columnheader', { name: /Ứng viên/ })).getByRole('button'))
+    await waitFor(() => expect(mocks.getRecruiterApplicationPage).toHaveBeenLastCalledWith(expect.objectContaining({ ordering: 'name' })))
+  })
+
+  it('opens the application in the applications page when a row is clicked', async () => {
+    renderPanel()
+
+    fireEvent.click(await screen.findByText('Kỹ sư Frontend'))
+
+    expect(await screen.findByText('Trang hồ sơ ứng tuyển')).toBeInTheDocument()
   })
 })

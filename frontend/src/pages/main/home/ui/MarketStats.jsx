@@ -4,6 +4,7 @@ import { Select, Skeleton } from 'antd'
 import { useMemo, useState } from 'react'
 import { formatNumber as fmt, getJobStats, jobKeys } from '@/entities/job/job'
 import { useCountUp } from '@/shared/hooks/use-count-up'
+import { LoadingState } from '@/shared/ui/core'
 import { useInViewOnce } from '../model/use-in-view-once'
 import LatestJobsFeed from './LatestJobsFeed'
 import { DemandChart, GrowthChart } from './MarketCharts'
@@ -66,7 +67,7 @@ export default function MarketStats() {
       </h2>
 
       {!stats ? (
-        <Skeleton active paragraph={{ rows: 6 }} className="[&_.ant-skeleton-title]:!bg-white/10 [&_.ant-skeleton-paragraph_li]:!bg-white/10" />
+        <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 6 }} className="[&_.ant-skeleton-title]:!bg-white/10 [&_.ant-skeleton-paragraph_li]:!bg-white/10" />} />
       ) : (
         <div data-reveal-stagger className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-6">
           <LatestJobsFeed jobs={latest} enabled={hasEnteredView} />

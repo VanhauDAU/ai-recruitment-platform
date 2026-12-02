@@ -19,6 +19,7 @@ import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
 import { AdminPanel } from '@/shared/ui/admin'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
+import { LoadingState } from '@/shared/ui/core'
 
 // Nhóm cũ (trước khi gom nhóm theo ADR-0026) để link/bookmark cũ vẫn mở đúng chỗ.
 const LEGACY_GROUPS = { general: 'brand', candidate: 'cv', security: 'operations', upload: 'operations', payment: 'operations' }
@@ -131,7 +132,7 @@ export default function AdminSettings() {
               type="error"
             />
           ) : (
-            <Skeleton active paragraph={{ rows: 10 }} />
+            <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 10 }} />} />
           )}
         </AdminPanel>
       </div>

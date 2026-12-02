@@ -1,4 +1,3 @@
-import { App } from 'antd'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -43,7 +42,6 @@ function renderPhoneVerification(initialEntry = '/tuyendung/app/xac-thuc-so-dien
   })
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <App>
         <QueryClientProvider client={client}>
           <Routes>
             <Route path="/tuyendung/app/xac-thuc-so-dien-thoai" element={<EmployerPhoneVerification />} />
@@ -51,7 +49,6 @@ function renderPhoneVerification(initialEntry = '/tuyendung/app/xac-thuc-so-dien
             <Route path="/tuyendung/app/xac-thuc-tai-khoan" element={<p>Trang checklist xác thực</p>} />
           </Routes>
         </QueryClientProvider>
-      </App>
     </MemoryRouter>,
   )
 }

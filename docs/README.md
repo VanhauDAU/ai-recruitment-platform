@@ -33,6 +33,7 @@ việc chuyển vào [`archive/`](archive/README.md).
 | [dac-ta-onboarding-ung-vien.md](01-phan-tich/dac-ta-onboarding-ung-vien.md) | Luồng onboarding và hồ sơ nhu cầu việc làm của ứng viên |
 | [dac-ta-tim-viec-gan-day.md](01-phan-tich/dac-ta-tim-viec-gan-day.md) | Việc làm gần tôi: tìm việc theo khoảng cách, bản đồ, tọa độ nơi làm việc |
 | [dac-ta-procv-connect.md](01-phan-tich/dac-ta-procv-connect.md) | ProCV Connect: lời mời kết nối và nhắn tin NTD ↔ ứng viên |
+| [dac-ta-lich-phong-van.md](01-phan-tich/dac-ta-lich-phong-van.md) | Lịch phỏng vấn: điểm vào đặt lịch, trang lịch NTD và ứng viên, người phỏng vấn, .ics |
 | [dac-ta-trung-tam-tro-giup.md](01-phan-tich/dac-ta-trung-tam-tro-giup.md) | Trung tâm trợ giúp: bài viết, revision, quyền và API |
 | [dac-ta-thong-bao-da-cong.md](01-phan-tich/dac-ta-thong-bao-da-cong.md) | Thông báo đa cổng: surface, targeting, vòng đời, theme và analytics |
 
@@ -110,6 +111,7 @@ ADR-0034.
 | Tài liệu | Nội dung |
 | --- | --- |
 | [cau-truc-frontend.md](08-frontend/cau-truc-frontend.md) | Tóm tắt stack, ba cổng, layer, routing và phiên đăng nhập |
+| [design-system.md](08-frontend/design-system.md) | Design system thay antd: token, component core, khuôn trang, bảng "Cần X → dùng Y" |
 | [ban-do-so-huu.md](08-frontend/ban-do-so-huu.md) | Module nghiệp vụ nào nằm ở slice nào, public API và quy tắc riêng từng module |
 | [quan-ly-tin-cong-quan-tri.md](08-frontend/quan-ly-tin-cong-quan-tri.md) | Module quản lý tin tuyển dụng của quản trị viên |
 | [dai-thong-bao-da-cong.md](08-frontend/dai-thong-bao-da-cong.md) | Runtime dải thông báo đa cổng |

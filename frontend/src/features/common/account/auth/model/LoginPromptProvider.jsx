@@ -1,5 +1,6 @@
-import { Modal, Skeleton } from 'antd'
 import { Suspense, lazy, useCallback, useMemo, useRef, useState } from 'react'
+import { m } from '@/shared/config/i18n'
+import { Dialog, SkeletonText } from '@/shared/ui/core'
 import LoginPromptContext from './login-prompt-context'
 
 // Lazy để reCAPTCHA + form đăng nhập không nằm trong bundle chính (chỉ nạp khi
@@ -12,7 +13,7 @@ const LazyLoginModalContent = lazy(() => import('../ui/LoginModalContent'))
  * ngay tại trang, thay vì điều hướng sang /login và mất ngữ cảnh.
  *
  * `promptLogin(onSuccess?)`: onSuccess chạy sau khi đăng nhập thành công (vd. lưu
- * lại bộ lọc vừa bấm). reCAPTCHA chỉ nạp khi modal mở (destroyOnHidden).
+ * lại bộ lọc vừa bấm). reCAPTCHA chỉ nạp khi popup mở (Dialog chỉ dựng nội dung khi mở).
  */
 export default function LoginPromptProvider({ children }) {
   const [open, setOpen] = useState(false)
@@ -40,23 +41,11 @@ export default function LoginPromptProvider({ children }) {
   return (
     <LoginPromptContext.Provider value={value}>
       {children}
-      <Modal
-        open={open}
-        onCancel={close}
-        footer={null}
-        centered
-        width={640}
-        destroyOnHidden
-        styles={{
-          container: { borderRadius: 28, padding: 0, overflow: 'hidden' },
-          // Co theo màn hình: mobile ~20px, desktop giữ 40/48/36px như trước.
-          body: { padding: 'clamp(20px, 6vw, 40px) clamp(18px, 6vw, 48px) clamp(18px, 5vw, 36px)' },
-        }}
-      >
-        <Suspense fallback={<Skeleton active paragraph={{ rows: 6 }} />}>
+      <Dialog open={open} onClose={close} title={m.account_auth_candidate_welcome()}>
+        <Suspense fallback={<SkeletonText lines={6} />}>
           <LazyLoginModalContent onSuccess={handleSuccess} />
         </Suspense>
-      </Modal>
+      </Dialog>
     </LoginPromptContext.Provider>
   )
 }

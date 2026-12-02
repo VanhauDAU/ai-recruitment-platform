@@ -1,8 +1,7 @@
-import { CopyOutlined, LinkOutlined, RobotOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Checkbox, DatePicker, Drawer, Dropdown, Form, Input, Segmented, Select, Skeleton } from 'antd'
-import { useLayoutEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { ArrowLeft, Copy, Link2, Sparkles } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { FormProvider, useWatch } from 'react-hook-form'
 import {
   campaignKeys,
   generateCampaignChannelContent,
@@ -13,14 +12,18 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { EMPLOYER_INTEGRATIONS_URL } from '@/shared/config/portals'
-import dayjs from '@/shared/lib/dayjs'
+import { formatDateTime } from '@/shared/lib/date-time'
+import { useAppForm } from '@/shared/lib/forms'
 import { message } from '@/shared/lib/toast'
-import { copyText, postText } from '../lib/channel-kinds'
-import PostImagePicker from './PostImagePicker'
+import { Alert, Button, FormField, Menu, Select, SkeletonText, Textarea, TextLink } from '@/shared/ui/core'
+import { StickyActions } from '@/shared/ui/layout'
+import { copyText, linkLabel, postText } from '../lib/channel-kinds'
+import { plannedTimes, schedulePresets, scheduledDate } from '../lib/post-schedule'
+import { useRefreshChannels } from '../model/use-campaign-channels'
+import PostScheduleFields from './PostScheduleFields'
 import SocialPostPreview from './SocialPostPreview'
 
-const REPEATS = [3, 7, 14]
-const when = (value) => dayjs(value).format('HH:mm, DD/MM')
+const MESSAGE_ID = 'post-message'
 const FALLBACK_NOTES = {
   ai_disabled: () => m.employer_campaign_content_ai_disabled(),
   ai_failed: () => m.employer_campaign_content_ai_failed(),
@@ -31,179 +34,103 @@ const TARGETS = [
   { value: 'company', label: () => m.employer_campaign_post_target_company(), hint: () => m.employer_campaign_post_target_company_hint() },
 ]
 const sameJobs = (a = [], b = []) => a.length === b.length && a.every((id) => b.includes(id))
-const linkLabel = (link) => (
-  link.key === 'landing' ? m.employer_campaign_post_target_landing()
-    : link.key === 'company' ? m.employer_campaign_post_target_company()
-      : m.employer_campaign_link_job({ title: link.label })
-)
-
-// Tiêu đề tin trong chip ngắn: dài hơn chip thì trượt qua lại chậm để đọc hết.
-function MarqueeText({ children }) {
-  const ref = useRef(null)
-  const [shift, setShift] = useState(0)
-  useLayoutEffect(() => {
-    const element = ref.current
-    if (!element) return undefined
-    const measure = () => setShift(Math.max(0, element.scrollWidth - element.clientWidth))
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [children])
-  return (
-    <span ref={ref} className={`ch-marquee ${shift ? 'is-moving' : ''}`} style={shift ? { '--marquee-shift': `-${shift}px` } : undefined}>
-      <span className="ch-marquee__text">{children}</span>
-    </span>
-  )
-}
 
 // Chọn tin trong bài bằng chip; để trống là tin mới nhất đang mở.
 function JobChips({ options, value = [], onChange }) {
-  if (!options.length) return <p className="ch-section-note">{m.employer_campaign_post_no_jobs()}</p>
+  if (!options.length) return <p className="text-[13px] text-fg-muted">{m.employer_campaign_post_no_jobs()}</p>
   const toggle = (id) => onChange(value.includes(id) ? value.filter((item) => item !== id) : [...value, id])
   return (
-    <>
-      <div className="ch-chips ch-jobchips" role="group" aria-label={m.employer_campaign_post_jobs()}>
-        {options.map((job) => (
-          <button key={job.value} type="button" title={job.label} className={`ch-chip ${value.includes(job.value) ? 'is-on' : ''}`} aria-pressed={value.includes(job.value)} onClick={() => toggle(job.value)}>
-            <MarqueeText>{job.label}</MarqueeText>
-          </button>
-        ))}
+    <div className="flex flex-col gap-1.5">
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((job) => {
+          const active = value.includes(job.value)
+          return (
+            <button
+              key={job.value}
+              type="button"
+              title={job.label}
+              aria-pressed={active}
+              className={`max-w-52 truncate rounded-full border px-2.5 py-0.5 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-brand ${active ? 'border-brand bg-brand-soft text-brand-strong' : 'border-line text-fg-muted hover:border-brand'}`}
+              onClick={() => toggle(job.value)}
+            >
+              {job.label}
+            </button>
+          )
+        })}
       </div>
-      {!value.length && <p className="ch-section-note">{m.employer_campaign_post_jobs_default()}</p>}
-    </>
+      {!value.length && <p className="text-xs text-fg-subtle">{m.employer_campaign_post_jobs_default()}</p>}
+    </div>
   )
 }
 
-// Khung giờ người tìm việc hay lướt mạng xã hội: tối, sáng sớm và giờ nghỉ trưa.
-function presets(now = dayjs()) {
-  const tonight = now.hour(20).minute(0).second(0)
-  const tomorrow = now.add(1, 'day')
-  return [
-    { label: m.employer_campaign_fb_preset_tonight(), value: tonight.isAfter(now.add(10, 'minute')) ? tonight : tonight.add(1, 'day') },
-    { label: m.employer_campaign_fb_preset_tomorrow_morning(), value: tomorrow.hour(8).minute(0).second(0) },
-    { label: m.employer_campaign_fb_preset_tomorrow_noon(), value: tomorrow.hour(12).minute(0).second(0) },
-  ]
-}
-
-function plannedTimes({ timing, scheduled_for: at, repeats = [] }) {
-  const first = timing === 'now' ? null : at
-  if (timing !== 'series') return [first]
-  return [first, ...repeats.map((days) => (first || dayjs()).add(days, 'day'))]
-}
-
-// Phần riêng của kênh tự đăng: tài khoản, ảnh, đăng ngay / hẹn giờ / đăng nhiều lần.
-function SocialAccountFields({ campaign, channel, network, values, form, times, connections }) {
+function Preview({ campaign, channel, network, page, autoPost }) {
+  const values = useWatch()
+  const scheduled = scheduledDate(values.scheduled_date, values.scheduled_time)
+  let meta = channel.kind_label
+  if (autoPost) meta = values.timing === 'now' || !scheduled ? m.employer_campaign_fb_just_now() : formatDateTime(scheduled)
   return (
-    <>
-      <Form.Item label={network.label} name="connection" rules={[{ required: true, message: m.employer_campaign_fb_pick_page({ network: network.label }) }]}>
-        <Select
-          options={connections.map((item) => ({
-            value: item.public_id,
-            label: item.simulated ? m.employer_campaign_fb_simulated({ name: item.account_name }) : item.account_name,
-          }))}
-        />
-      </Form.Item>
-      <Form.Item
-        label={m.employer_campaign_fb_images()}
-        name="images"
-        rules={network.capabilities.requires_image ? [{ required: true, type: 'array', min: 1, message: m.employer_campaign_images_required({ network: network.platform }) }] : []}
-      >
-        <PostImagePicker campaignId={campaign.public_id} channelId={channel.public_id} max={network.capabilities.max_images} />
-      </Form.Item>
-      <Form.Item label={m.employer_campaign_fb_timing()} name="timing">
-        <Segmented
-          block
-          options={[
-            { value: 'now', label: m.employer_campaign_fb_post_now() },
-            { value: 'later', label: m.employer_campaign_fb_timing_later() },
-            { value: 'series', label: m.employer_campaign_fb_timing_series() },
-          ]}
-        />
-      </Form.Item>
-      {values.timing !== 'now' && (
-        <>
-          <div className="ch-chips" role="group" aria-label={m.employer_campaign_fb_quick_times_aria()}>
-            {presets().map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                className={`ch-chip ${values.scheduled_for?.isSame?.(item.value, 'minute') ? 'is-on' : ''}`}
-                onClick={() => form.setFieldValue('scheduled_for', item.value)}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-          <Form.Item label={values.timing === 'series' ? m.employer_campaign_fb_first_time() : m.employer_campaign_fb_post_time()} name="scheduled_for" rules={[{ required: true, message: m.employer_campaign_fb_post_time_required() }]}>
-            <DatePicker
-              showTime={{ format: 'HH:mm', minuteStep: 5 }}
-              format="HH:mm DD/MM/YYYY"
-              allowClear={false}
-              disabledDate={(day) => day.isBefore(dayjs(), 'day')}
-              className="!w-full"
-            />
-          </Form.Item>
-        </>
+    <aside className="flex flex-col gap-2.5 rounded-xl bg-subtle p-3.5 lg:sticky lg:top-0">
+      <p className="text-[13px] text-fg-muted">{autoPost ? m.employer_campaign_fb_preview({ network: network.platform }) : m.employer_campaign_preview_manual()}</p>
+      <SocialPostPreview
+        name={autoPost ? page?.account_name || network.label : channel.label}
+        avatarUrl={autoPost ? page?.account_picture_url : undefined}
+        meta={meta}
+        text={values.message || ''}
+        images={(values.images || []).map((image) => image.url)}
+        link={channel.kind.startsWith('facebook') || channel.kind === 'threads' ? channel.link : ''}
+        variant={network?.key}
+        imageRatio={network?.capabilities.image_ratio}
+        linkTitle={campaign.name}
+      />
+      {autoPost && campaign.status !== 'active' && (
+        <Alert tone="warning" title={m.employer_campaign_fb_not_running()}>{m.employer_campaign_fb_not_running_description()}</Alert>
       )}
-      {values.timing === 'series' && (
-        <>
-          <Form.Item
-            label={m.employer_campaign_fb_repeat_after()}
-            name="repeats"
-            extra={m.employer_campaign_fb_repeat_extra()}
-            rules={[{ required: true, type: 'array', min: 1, message: m.employer_campaign_fb_repeat_required() }]}
-          >
-            <Checkbox.Group options={REPEATS.map((days) => ({ value: days, label: m.employer_campaign_fb_days({ count: days }) }))} />
-          </Form.Item>
-          <ol className="ch-plan" aria-label={m.employer_campaign_fb_plan_aria()}>
-            {times.map((at, index) => <li key={index}>{at ? when(at) : m.employer_campaign_fb_right_now()}</li>)}
-          </ol>
-        </>
-      )}
-    </>
+    </aside>
   )
 }
 
-// Soạn một bài của kênh trong một ngăn: tin trong bài, link dẫn tới, nội dung (AI hoặc
-// tự viết) và xem trước. Kênh có mạng tự đăng (``network``) đăng ngay/hẹn giờ; kênh khác
-// lưu rồi sao chép để tự đăng.
-export default function PostComposer({ campaign, channel, network, open, onClose }) {
-  const [form] = Form.useForm()
+function ComposerForm({ campaign, channel, network, connections, onBack, onDone }) {
   const queryClient = useQueryClient()
-  const values = Form.useWatch([], form) || {}
-  const caret = useRef(null)
+  const refreshChannels = useRefreshChannels(campaign.public_id)
+  const autoPost = connections.length > 0
   const initialText = postText(channel.rendered_content)
+  const preset = schedulePresets()[0]
+  const form = useAppForm({
+    defaultValues: {
+      jobs: channel.jobs,
+      target: channel.target,
+      message: initialText,
+      connection: connections[0]?.public_id || '',
+      timing: 'now',
+      scheduled_date: preset.date,
+      scheduled_time: preset.time,
+      repeats: [7],
+      images: [],
+    },
+  })
+  const caret = useRef(null)
   // Tin/link mà nội dung hiện tại được soạn theo; đổi khác thì link trong bài đã cũ.
   const [draftedFor, setDraftedFor] = useState({ jobs: channel.jobs, target: channel.target })
-  const connectionsQuery = useQuery({ queryKey: campaignKeys.socialConnections, queryFn: getSocialConnections, enabled: open && Boolean(network) })
-  const connections = (connectionsQuery.data || []).filter((item) => item.status === 'connected' && item.network === network?.key)
-  // Chưa kết nối tài khoản của mạng thì soạn để chép và tự đăng, như kênh đăng tay.
-  const autoPost = connections.length > 0
-  const loadingPages = Boolean(network) && connectionsQuery.isLoading
-  const notConnected = Boolean(network) && !connectionsQuery.isLoading && !autoPost
-  const page = connections.find((item) => item.public_id === values.connection) || connections[0]
-  const jobOptions = channel.links
-    .filter((link) => link.key !== 'landing' && link.key !== 'company')
-    .map((link) => ({ value: link.key, label: link.label }))
-  const times = plannedTimes(values)
-  const stale = Boolean(values.message) && (values.target !== draftedFor.target || !sameJobs(values.jobs, draftedFor.jobs))
-  const refresh = () => {
-    queryClient.invalidateQueries({ queryKey: campaignKeys.channels(campaign.public_id) })
-    queryClient.invalidateQueries({ queryKey: campaignKeys.channelReport(campaign.public_id) })
-  }
+  const [jobs, target, text, timing, connection, repeats] = useWatch({
+    control: form.control,
+    name: ['jobs', 'target', 'message', 'timing', 'connection', 'repeats'],
+  })
+  const stale = Boolean(text) && (target !== draftedFor.target || !sameJobs(jobs, draftedFor.jobs))
+  const page = connections.find((item) => item.public_id === connection) || connections[0]
+  const jobOptions = channel.links.filter((link) => !['landing', 'company'].includes(link.key)).map((link) => ({ value: link.key, label: link.label }))
+  const postsKey = campaignKeys.channelPosts(campaign.public_id, channel.public_id)
 
   // Chèn link theo dõi vào chỗ con trỏ cuối cùng trong ô nội dung; chưa đặt con trỏ thì vào cuối bài.
   function insertLink(link) {
-    const current = form.getFieldValue('message') || ''
+    const current = form.getValues('message') || ''
     const [start, end] = caret.current || [current.length, current.length]
     const before = current.slice(0, start)
     const piece = `${before && !/\s$/.test(before) ? ' ' : ''}${link.url} `
-    form.setFieldValue('message', `${before}${piece}${current.slice(end)}`)
+    form.setValue('message', `${before}${piece}${current.slice(end)}`, { shouldDirty: true, shouldValidate: form.formState.isSubmitted })
     caret.current = [start + piece.length, start + piece.length]
     message.success(m.employer_campaign_composer_link_inserted({ label: linkLabel(link) }))
     requestAnimationFrame(() => {
-      const textarea = document.getElementById('post-message')
+      const textarea = document.getElementById(MESSAGE_ID)
       textarea?.focus()
       textarea?.setSelectionRange(...caret.current)
     })
@@ -211,14 +138,14 @@ export default function PostComposer({ campaign, channel, network, open, onClose
 
   const generate = useMutation({
     mutationFn: async () => {
-      const { jobs = [], target } = form.getFieldsValue(['jobs', 'target'])
-      await updateCampaignChannel(campaign.public_id, channel.public_id, { jobs, target })
+      const scope = { jobs: form.getValues('jobs') || [], target: form.getValues('target') }
+      await updateCampaignChannel(campaign.public_id, channel.public_id, scope)
       const data = await generateCampaignChannelContent(campaign.public_id, channel.public_id)
-      return { ...data, scope: { jobs, target } }
+      return { ...data, scope }
     },
     onSuccess: (data) => {
-      refresh()
-      form.setFieldValue('message', postText(data.rendered_content))
+      refreshChannels()
+      form.setValue('message', postText(data.rendered_content), { shouldDirty: true, shouldValidate: form.formState.isSubmitted })
       setDraftedFor(data.scope)
       message[data.fallback_reason ? 'info' : 'success'](FALLBACK_NOTES[data.fallback_reason]?.() || m.employer_campaign_content_ai_done())
     },
@@ -226,155 +153,116 @@ export default function PostComposer({ campaign, channel, network, open, onClose
   })
   const submit = useMutation({
     mutationFn: async (data) => {
-      // Lưu tin, link và nội dung vào kênh trước, để link của bài tự đăng và bản nháp khớp.
+      // Lưu tin, link và nội dung vào kênh trước để link của bài tự đăng và bản nháp khớp.
       await updateCampaignChannel(campaign.public_id, channel.public_id, {
         jobs: data.jobs || [],
         target: data.target,
         ...(data.message !== initialText && { content: { body: data.message } }),
       })
       if (!autoPost) return
-      for (const at of plannedTimes(data)) {
+      for (const time of plannedTimes(data)) {
         await scheduleChannelPost(campaign.public_id, channel.public_id, {
           connection: data.connection,
           message: data.message,
-          images: (data.images || []).map((image) => image.path),
-          scheduled_for: at ? at.toISOString() : null,
+          images: data.images.map((image) => image.path),
+          scheduled_for: time ? time.toISOString() : null,
         })
       }
     },
     onSuccess: (_, data) => {
-      refresh()
-      queryClient.invalidateQueries({ queryKey: campaignKeys.channelPosts(campaign.public_id, channel.public_id) })
-      if (autoPost) {
-        message.success(data.timing === 'now' ? m.employer_campaign_fb_sent({ network: network.platform }) : m.employer_campaign_fb_scheduled({ count: plannedTimes(data).length }))
-      } else {
-        copyText(data.message, m.employer_campaign_content_copy_label(), message)
-      }
-      onClose()
+      refreshChannels()
+      queryClient.invalidateQueries({ queryKey: postsKey })
+      if (!autoPost) copyText(data.message, m.employer_campaign_content_copy_label(), message)
+      else if (data.timing === 'now') message.success(m.employer_campaign_fb_sent({ network: network.platform }))
+      else message.success(m.employer_campaign_fb_scheduled({ count: plannedTimes(data).length }))
+      onDone()
     },
     onError: (error) => {
-      queryClient.invalidateQueries({ queryKey: campaignKeys.channelPosts(campaign.public_id, channel.public_id) })
+      queryClient.invalidateQueries({ queryKey: postsKey })
       message.error(getApiErrorMessage(error, m.employer_campaign_fb_schedule_error()))
     },
   })
 
   let submitLabel = m.employer_campaign_composer_save_copy()
-  if (autoPost && values.timing === 'now') submitLabel = m.employer_campaign_fb_post_now()
-  else if (autoPost && values.timing === 'series') submitLabel = m.employer_campaign_fb_schedule_count({ count: times.length })
+  if (autoPost && timing === 'now') submitLabel = m.employer_campaign_fb_post_now()
+  else if (autoPost && timing === 'series') submitLabel = m.employer_campaign_fb_schedule_count({ count: repeats.length + 1 })
   else if (autoPost) submitLabel = m.employer_campaign_fb_schedule()
 
   return (
-    <Drawer
-      open={open}
-      onClose={onClose}
-      destroyOnHidden
-      size="min(980px, 100vw)"
-      title={m.employer_campaign_composer_title({ label: channel.label })}
-      className="ch-composer"
-      extra={(
-        <Button
-          type="primary"
-          icon={autoPost ? null : <CopyOutlined aria-hidden />}
-          loading={submit.isPending}
-          disabled={loadingPages}
-          onClick={() => form.submit()}
-        >
-          {submitLabel}
-        </Button>
-      )}
-    >
-      {loadingPages ? <Skeleton active paragraph={{ rows: 6 }} /> : (
-        <>
-          {notConnected && (
-            <Alert
-              type="info"
-              showIcon
-              style={{ marginBottom: 16 }}
-              title={m.employer_campaign_fb_no_connection({ network: network.label })}
-              description={<>{m.employer_campaign_fb_connect_prefix({ network: network.label })}<Link to={EMPLOYER_INTEGRATIONS_URL}>{m.employer_campaign_fb_account_settings()}</Link>{m.employer_campaign_fb_connect_suffix()}</>}
-            />
-          )}
-          <div className="ch-composer__grid">
-            <Form
-              form={form}
-              layout="vertical"
-              requiredMark={false}
-              initialValues={{
-                jobs: channel.jobs,
-                target: channel.target,
-                message: initialText,
-                connection: connections[0]?.public_id,
-                timing: 'now',
-                scheduled_for: presets()[0].value,
-                repeats: [7],
-                images: [],
-              }}
-              onFinish={(data) => submit.mutate(data)}
-            >
-              <div className="ch-composer__scope">
-                <Form.Item label={m.employer_campaign_post_jobs()} name="jobs">
-                  <JobChips options={jobOptions} />
-                </Form.Item>
-                <Form.Item label={m.employer_campaign_post_target()} name="target" extra={TARGETS.find((item) => item.value === values.target)?.hint()}>
-                  <Select options={TARGETS.map((item) => ({ value: item.value, label: item.label() }))} />
-                </Form.Item>
-              </div>
-              <div className="ch-composer__label">
-                <label htmlFor="post-message">{m.employer_campaign_fb_content()}</label>
-                <span className="ch-composer__tools">
-                  <Dropdown
-                    trigger={['click']}
-                    rootClassName="ch-linkmenu"
-                    menu={{
-                      items: channel.links.map((link) => ({ key: link.key, label: <span title={linkLabel(link)}>{linkLabel(link)}</span> })),
-                      onClick: ({ key }) => insertLink(channel.links.find((link) => link.key === key)),
-                    }}
-                  >
-                    <Button size="small" icon={<LinkOutlined aria-hidden />}>{m.employer_campaign_composer_insert_link()}</Button>
-                  </Dropdown>
-                  <Button size="small" icon={<RobotOutlined aria-hidden />} loading={generate.isPending} onClick={() => generate.mutate()}>
-                    {values.message ? m.employer_campaign_content_regenerate() : m.employer_campaign_content_generate()}
+    <FormProvider {...form}>
+      <form noValidate className="flex flex-col gap-5" onSubmit={form.handleSubmit((data) => submit.mutate(data))}>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="flex min-w-0 flex-col gap-4">
+            <div className="grid gap-4 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+              <FormField name="jobs" label={m.employer_campaign_post_jobs()} group>
+                {({ value, onChange }) => <JobChips options={jobOptions} value={value} onChange={onChange} />}
+              </FormField>
+              <FormField name="target" label={m.employer_campaign_post_target()} description={TARGETS.find((item) => item.value === target)?.hint()}>
+                <Select options={TARGETS.map((item) => ({ value: item.value, label: item.label() }))} />
+              </FormField>
+            </div>
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor={MESSAGE_ID} className="text-sm font-medium text-fg">{m.employer_campaign_fb_content()}</label>
+                <span className="flex flex-wrap gap-1.5">
+                  <Menu
+                    width={320}
+                    trigger={<Button size="sm" icon={<Link2 aria-hidden />}>{m.employer_campaign_composer_insert_link()}</Button>}
+                    items={channel.links.map((link) => ({ key: link.key, label: <span className="block truncate">{linkLabel(link)}</span>, onSelect: () => insertLink(link) }))}
+                  />
+                  <Button size="sm" icon={<Sparkles aria-hidden />} loading={generate.isPending} onClick={() => generate.mutate()}>
+                    {text ? m.employer_campaign_content_regenerate() : m.employer_campaign_content_generate()}
                   </Button>
                 </span>
               </div>
-              {stale && <p className="ch-scope__stale" role="status">{m.employer_campaign_post_regenerate_hint()}</p>}
-              <Form.Item
+              {stale && <p role="status" className="rounded-lg bg-warning-soft px-3 py-1.5 text-[13px] text-fg">{m.employer_campaign_post_regenerate_hint()}</p>}
+              <FormField
                 name="message"
-                className="ch-composer__message"
-                extra={m.employer_campaign_composer_message_hint()}
-                rules={[{ required: true, whitespace: true, message: m.employer_campaign_fb_content_required() }]}
+                id={MESSAGE_ID}
+                description={m.employer_campaign_composer_message_hint()}
+                rules={{ validate: (value) => Boolean(value.trim()) || m.employer_campaign_fb_content_required() }}
               >
-                <Input.TextArea
-                  id="post-message"
-                  autoSize={{ minRows: 7, maxRows: 14 }}
+                <Textarea
+                  rows={9}
                   maxLength={network?.capabilities.max_chars ?? 3000}
                   showCount
                   placeholder={m.employer_campaign_composer_message_placeholder()}
                   onSelect={(event) => { caret.current = [event.target.selectionStart, event.target.selectionEnd] }}
                 />
-              </Form.Item>
-              {autoPost && <SocialAccountFields campaign={campaign} channel={channel} network={network} values={values} form={form} times={times} connections={connections} />}
-            </Form>
-            <aside className="ch-composer__preview">
-              <p className="ch-section-note">{autoPost ? m.employer_campaign_fb_preview({ network: network.platform }) : m.employer_campaign_preview_manual()}</p>
-              <SocialPostPreview
-                name={autoPost ? page?.account_name || network.label : channel.label}
-                avatarUrl={autoPost ? page?.account_picture_url : undefined}
-                meta={!autoPost ? channel.kind_label : values.timing === 'now' || !values.scheduled_for ? m.employer_campaign_fb_just_now() : when(values.scheduled_for)}
-                text={values.message || ''}
-                images={(values.images || []).map((image) => image.url)}
-                link={channel.kind.startsWith('facebook') || channel.kind === 'threads' ? channel.link : ''}
-                variant={network?.key}
-                imageRatio={network?.capabilities.image_ratio}
-                linkTitle={campaign.name}
-              />
-              {autoPost && campaign.status !== 'active' && (
-                <Alert type="warning" showIcon title={m.employer_campaign_fb_not_running()} description={m.employer_campaign_fb_not_running_description()} />
-              )}
-            </aside>
+              </FormField>
+            </div>
+            {autoPost && <PostScheduleFields campaign={campaign} channel={channel} network={network} connections={connections} />}
           </div>
-        </>
+          <Preview campaign={campaign} channel={channel} network={network} page={page} autoPost={autoPost} />
+        </div>
+        <StickyActions>
+          <Button icon={<ArrowLeft aria-hidden />} disabled={submit.isPending} onClick={onBack}>{m.employer_campaign_composer_back()}</Button>
+          <Button type="submit" variant="primary" icon={autoPost ? null : <Copy aria-hidden />} loading={submit.isPending}>{submitLabel}</Button>
+        </StickyActions>
+      </form>
+    </FormProvider>
+  )
+}
+
+/**
+ * Soạn một bài của kênh, là một màn trong Sheet chi tiết kênh: tin trong bài, link dẫn tới,
+ * nội dung (AI hoặc tự viết) và xem trước. Kênh có mạng tự đăng đã kết nối thì đăng ngay hoặc
+ * hẹn giờ; còn lại lưu rồi sao chép để tự đăng.
+ */
+export default function PostComposer({ campaign, channel, network, onBack, onDone }) {
+  const connectionsQuery = useQuery({ queryKey: campaignKeys.socialConnections, queryFn: getSocialConnections, enabled: Boolean(network) })
+  const connections = (connectionsQuery.data || []).filter((item) => item.status === 'connected' && item.network === network?.key)
+  if (network && connectionsQuery.isPending) return <SkeletonText lines={8} />
+  return (
+    <div className="flex flex-col gap-4">
+      {network && !connections.length && (
+        <Alert tone="info" title={m.employer_campaign_fb_no_connection({ network: network.label })}>
+          {m.employer_campaign_fb_connect_prefix({ network: network.label })}
+          <TextLink to={EMPLOYER_INTEGRATIONS_URL}>{m.employer_campaign_fb_account_settings()}</TextLink>
+          {m.employer_campaign_fb_connect_suffix()}
+        </Alert>
       )}
-    </Drawer>
+      <ComposerForm campaign={campaign} channel={channel} network={network} connections={connections} onBack={onBack} onDone={onDone} />
+    </div>
   )
 }

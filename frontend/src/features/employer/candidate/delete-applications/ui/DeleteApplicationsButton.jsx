@@ -1,16 +1,16 @@
-import { DeleteOutlined } from '@ant-design/icons'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button } from 'antd'
+import { Trash2Icon } from 'lucide-react'
 import { applicationKeys, deleteRecruiterApplications } from '@/entities/application/application'
 import { jobKeys } from '@/entities/job/job'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
+import { Button } from '@/shared/ui/core'
 
 /**
  * Xóa hẳn hồ sơ đã đóng khỏi phía nhà tuyển dụng. `publicIds` là các hồ sơ đã chọn;
- * bỏ trống thì xóa mọi hồ sơ đã đóng khớp `filters`.
+ * bỏ trống thì xóa mọi hồ sơ đã đóng khớp `filters`. Các prop còn lại đi vào nút.
  */
 export default function DeleteApplicationsButton({
   publicIds, filters, title, label, onDeleted, disabled, ...buttonProps
@@ -45,7 +45,7 @@ export default function DeleteApplicationsButton({
       onConfirm={() => mutation.mutateAsync()}
       onConfirmError={() => {}}
     >
-      <Button size="small" danger icon={<DeleteOutlined />} disabled={disabled} loading={mutation.isPending} {...buttonProps}>
+      <Button size="sm" danger icon={<Trash2Icon aria-hidden />} disabled={disabled} loading={mutation.isPending} {...buttonProps}>
         {label}
       </Button>
     </ConfirmAction>

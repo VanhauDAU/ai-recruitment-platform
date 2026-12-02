@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { Skeleton } from 'antd'
 import { useEffect, useState } from 'react'
+import { m } from '@/shared/config/i18n'
+import { LoadingState, SkeletonText } from '@/shared/ui/core'
 import { getSharedCvFile, getUploadedCvFile } from '../api/cv.api'
 
 // Chỉ hiển thị trang CV: ẩn thanh công cụ, bảng điều hướng và thanh cuộn của trình xem PDF.
@@ -37,7 +38,7 @@ export default function UploadedCvPreview({ publicId, shareToken, source, title,
   if (isLoading || !url) {
     return (
       <div className={`p-4 ${className}`} style={style}>
-        <Skeleton active paragraph={{ rows: 12 }} />
+        <LoadingState fill label={m.ui_loading_cv()} delay={300} fallback={<SkeletonText lines={12} />} />
       </div>
     )
   }

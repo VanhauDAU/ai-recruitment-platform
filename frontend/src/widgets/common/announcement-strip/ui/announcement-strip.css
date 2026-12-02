@@ -1,8 +1,9 @@
 .announcement-strip {
-  --announcement-accent: #0f766e;
-  --announcement-bg-from: #ecfdf5;
-  --announcement-bg-to: #f0fdfa;
-  --announcement-fg: #134e4a;
+  /* Màu mặc định theo token; thông báo của admin đặt lại 4 biến này qua style. */
+  --announcement-accent: var(--ds-brand-strong);
+  --announcement-bg-from: var(--ds-brand-soft);
+  --announcement-bg-to: var(--ds-surface);
+  --announcement-fg: var(--ds-fg);
   --announcement-strip-sticky-top: 0px;
   background:
     radial-gradient(circle at 18% -80%, color-mix(in srgb, var(--announcement-accent) 18%, transparent), transparent 45%),
@@ -51,40 +52,35 @@
 
 .announcement-strip--critical,
 .announcement-strip--warning {
-  --announcement-accent: #dc2626;
-  --announcement-bg-from: #fff1f2;
-  --announcement-bg-to: #fff7ed;
-  --announcement-fg: #881337;
+  --announcement-accent: var(--ds-danger);
+  --announcement-bg-from: var(--ds-danger-soft);
+  --announcement-bg-to: var(--ds-surface);
 }
 
 .announcement-strip--security {
-  --announcement-accent: #b45309;
-  --announcement-bg-from: #fffbeb;
-  --announcement-bg-to: #fff7ed;
-  --announcement-fg: #78350f;
+  --announcement-accent: var(--ds-warning);
+  --announcement-bg-from: var(--ds-warning-soft);
+  --announcement-bg-to: var(--ds-surface);
 }
 
 .announcement-strip--compliance,
 .announcement-strip--maintenance {
-  --announcement-accent: #c2410c;
-  --announcement-bg-from: #fff7ed;
-  --announcement-bg-to: #fffbeb;
-  --announcement-fg: #7c2d12;
+  --announcement-accent: var(--ds-warning);
+  --announcement-bg-from: var(--ds-warning-soft);
+  --announcement-bg-to: var(--ds-surface);
 }
 
 .announcement-strip--success {
-  --announcement-accent: #15803d;
-  --announcement-bg-from: #f0fdf4;
-  --announcement-bg-to: #ecfdf5;
-  --announcement-fg: #14532d;
+  --announcement-accent: var(--ds-success);
+  --announcement-bg-from: var(--ds-success-soft);
+  --announcement-bg-to: var(--ds-surface);
 }
 
 .announcement-strip--event,
 .announcement-strip--feature {
-  --announcement-accent: #6d28d9;
-  --announcement-bg-from: #f5f3ff;
-  --announcement-bg-to: #faf5ff;
-  --announcement-fg: #4c1d95;
+  --announcement-accent: var(--ds-progress);
+  --announcement-bg-from: var(--ds-progress-soft);
+  --announcement-bg-to: var(--ds-surface);
 }
 
 .announcement-strip__inner {
@@ -111,14 +107,19 @@
   color: var(--announcement-accent);
   display: inline-flex;
   flex: 0 0 auto;
-  font-size: 16px;
   justify-content: center;
+}
+
+.announcement-strip__icon > svg,
+.announcement-strip__button > svg {
+  height: 16px;
+  width: 16px;
 }
 
 .announcement-strip__badge {
   background: var(
     --announcement-badge-bg,
-    color-mix(in srgb, var(--announcement-accent) 12%, white)
+    color-mix(in srgb, var(--announcement-accent) 12%, var(--ds-surface))
   );
   border: 1px solid var(
     --announcement-badge-border,
@@ -166,9 +167,14 @@
   will-change: transform;
 }
 
+/* Hai class để thắng màu thẻ a mặc định mà không cần !important. */
+.announcement-strip .announcement-strip__cta,
+.announcement-strip .announcement-strip__cta:hover {
+  color: var(--announcement-accent);
+}
+
 .announcement-strip__cta {
   align-items: center;
-  color: var(--announcement-accent) !important;
   display: inline-flex;
   flex: 0 0 auto;
   font-size: 12px;
@@ -177,6 +183,11 @@
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--announcement-accent) 38%, transparent);
   text-underline-offset: 3px;
+}
+
+.announcement-strip__cta > svg {
+  height: 12px;
+  width: 12px;
 }
 
 .announcement-strip__controls {
@@ -210,10 +221,6 @@
   min-width: 44px;
   padding: 0;
   width: 44px;
-}
-
-.announcement-strip__button .anticon {
-  color: inherit;
 }
 
 .announcement-strip__button:hover,

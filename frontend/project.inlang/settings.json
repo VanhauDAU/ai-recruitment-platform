@@ -11,6 +11,7 @@
   "plugin.inlang.messageFormat": {
     "pathPattern": [
       "./messages/common/{locale}.json",
+      "./messages/ui/{locale}.json",
       "./messages/employer/{locale}.json",
       "./messages/admin/{locale}.json",
       "./messages/employer-company/{locale}.json",
@@ -20,7 +21,8 @@
       "./messages/employer-workspace/{locale}.json",
       "./messages/shared/{locale}.json",
       "./messages/candidate/{locale}.json",
-      "./messages/connect/{locale}.json"
+      "./messages/connect/{locale}.json",
+      "./messages/interview/{locale}.json"
     ]
   }
 }

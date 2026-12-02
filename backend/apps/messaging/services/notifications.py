@@ -12,6 +12,7 @@ from django.db import transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _lazy
 
 from apps.accounts.services import is_account_accessible
 from apps.candidates.models import CandidateNotification
@@ -23,6 +24,7 @@ from apps.sitecontent.selectors import business_emails_enabled, email_sender
 from common.email import send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path
+from common.vietnam_time import vietnam_now
 
 from ..domain import Role
 
@@ -30,6 +32,9 @@ logger = logging.getLogger(__name__)
 
 CANDIDATE_CONNECT_PATH = '/procv-connect'
 EMPLOYER_CONNECT_PATH = employer_app_path('/procv-connect')
+CANDIDATE_INTERVIEWS_PATH = '/tai-khoan/lich-phong-van'
+EMPLOYER_INTERVIEWS_PATH = employer_app_path('/lich-phong-van')
+EMPLOYER_APPLICATIONS_PATH = employer_app_path('/ho-so-ung-tuyen')
 
 
 def conversation_path(conversation, role):
@@ -40,6 +45,28 @@ def conversation_path(conversation, role):
 def conversation_url(conversation, role):
     origin = settings.FRONTEND_URL if role == Role.CANDIDATE else settings.EMPLOYER_FRONTEND_URL
     return f'{origin.rstrip("/")}{conversation_path(conversation, role)}'
+
+
+def interview_path(interview, role):
+    """Nơi xử lý một buổi hẹn: UV ở trang lịch của mình, người tổ chức ở tab Phỏng vấn của
+    hồ sơ, người phỏng vấn được mời ở trang lịch phỏng vấn."""
+    if role == Role.CANDIDATE:
+        return f'{CANDIDATE_INTERVIEWS_PATH}?itv={interview.public_id}'
+    if role == Role.RECRUITER:
+        return (
+            f'{EMPLOYER_APPLICATIONS_PATH}?application={interview.application.public_id}'
+            '&tab=interviews'
+        )
+    return f'{EMPLOYER_INTERVIEWS_PATH}?itv={interview.public_id}'
+
+
+def interview_url(interview, role):
+    origin = settings.FRONTEND_URL if role == Role.CANDIDATE else settings.EMPLOYER_FRONTEND_URL
+    return f'{origin.rstrip("/")}{interview_path(interview, role)}'
+
+
+def _time_text(value):
+    return vietnam_now(value).strftime('%H:%M %d/%m/%Y')
 
 
 def _context(conversation):
@@ -58,13 +85,13 @@ def notify_candidate_interview(conversation, interview, *, scheduled):
     emit_candidate_notification(
         recipient=conversation.candidate,
         event_type=event,
-        dedupe_key=f'{event}:{interview.public_id}:{interview.status}',
+        dedupe_key=f'{event}:{interview.public_id}:{interview.status}:{interview.ics_sequence}',
         context=_context(conversation),
         metadata={
             'application_public_id': interview.application.public_id,
             'company_public_id': conversation.company.public_id,
         },
-        action_path=conversation_path(conversation, Role.CANDIDATE),
+        action_path=interview_path(interview, Role.CANDIDATE),
     )
 
 
@@ -83,20 +110,69 @@ def notify_recruiter_interview(conversation, interview, action):
             message=message,
             subject_public_id=interview.public_id,
             metadata={'application_public_id': interview.application.public_id},
-            action_path=conversation_path(conversation, Role.RECRUITER),
+            action_path=interview_path(interview, Role.RECRUITER),
         )
     if action == 'accept':
-        interview_id = interview.pk
+        enqueue_interview_calendar(interview)
 
-        def enqueue():
-            from ..tasks import send_interview_calendar
 
-            try:
-                send_interview_calendar.delay(interview_id)
-            except Exception:  # noqa: BLE001 - lịch vẫn hiện trong ProCV Connect
-                logger.exception('Unable to enqueue interview calendar %s.', interview_id)
+INTERVIEWER_MESSAGES = {
+    'assigned': _lazy(
+        '%(actor)s mời bạn phỏng vấn ứng viên %(candidate)s, vị trí %(job)s, lúc %(time)s.'
+    ),
+    'updated': _lazy('Địa điểm hoặc link buổi phỏng vấn %(candidate)s (%(job)s) đã thay đổi.'),
+    'cancelled': _lazy('Buổi phỏng vấn %(candidate)s (%(job)s) lúc %(time)s đã bị hủy.'),
+    'accept': _lazy('Ứng viên %(candidate)s đã nhận lịch phỏng vấn lúc %(time)s (%(job)s).'),
+    'decline': _lazy('Ứng viên %(candidate)s đã từ chối lịch phỏng vấn (%(job)s).'),
+    'reschedule': _lazy('Ứng viên %(candidate)s đề nghị đổi giờ phỏng vấn (%(job)s).'),
+}
 
-        transaction.on_commit(enqueue)
+
+def notify_interviewers(interview, users, *, event, actor=None):
+    """Báo đồng nghiệp được mời phỏng vấn; họ xem buổi hẹn trên trang lịch phỏng vấn."""
+    conversation = interview.conversation
+    event_type = (
+        EmployerNotification.EventType.INTERVIEW_ASSIGNED
+        if event == 'assigned'
+        else EmployerNotification.EventType.INTERVIEW_UPDATED
+    )
+    for user in users:
+        with recipient_language(user):
+            message = str(INTERVIEWER_MESSAGES[event]) % {
+                'actor': (actor.full_name or actor.email) if actor else '',
+                'candidate': conversation.candidate.full_name or _('ứng viên'),
+                'job': conversation.job.title,
+                'time': _time_text(interview.starts_at),
+            }
+        emit_employer_event(
+            recipient=user,
+            event_type=event_type,
+            dedupe_key=(
+                f'interviewer-{event}:{interview.public_id}:{user.pk}:{interview.ics_sequence}'
+            ),
+            message=message,
+            actor=actor,
+            subject_public_id=interview.public_id,
+            action_path=interview_path(interview, None),
+        )
+
+
+def enqueue_interview_calendar(interview, *, cancelled=False, recipients=None):
+    """Gửi tệp .ics sau khi transaction ghi xong; lỗi hàng đợi không chặn thao tác."""
+    interview_id = interview.pk
+    recipient_ids = [user.pk for user in recipients] if recipients is not None else None
+
+    def enqueue():
+        from ..tasks import send_interview_calendar
+
+        try:
+            send_interview_calendar.delay(
+                interview_id, cancelled=cancelled, recipient_ids=recipient_ids
+            )
+        except Exception:  # noqa: BLE001 - lịch vẫn hiện trong ProCV Connect
+            logger.exception('Unable to enqueue interview calendar %s.', interview_id)
+
+    transaction.on_commit(enqueue)
 
 
 def notify_interview_reminder(interview, *, hours):
@@ -110,55 +186,61 @@ def notify_interview_reminder(interview, *, hours):
             'application_public_id': interview.application.public_id,
             'company_public_id': conversation.company.public_id,
         },
-        action_path=conversation_path(conversation, Role.CANDIDATE),
+        action_path=interview_path(interview, Role.CANDIDATE),
     )
     recruiter = conversation.job.posted_by
-    with recipient_language(recruiter):
-        emit_employer_event(
-            recipient=recruiter,
-            event_type=EmployerNotification.EventType.INTERVIEW_REMINDER,
-            dedupe_key=f'interview-reminder-{hours}h:{interview.public_id}',
-            message=_('Sắp đến giờ phỏng vấn vị trí %(job)s (%(time)s).')
-            % {
+    organizer = [(recruiter, Role.RECRUITER)] if recruiter else []
+    for user, role in [*organizer, *((user, None) for user in interview.interviewers.all())]:
+        with recipient_language(user):
+            message = _('Sắp đến giờ phỏng vấn vị trí %(job)s (%(time)s).') % {
                 'job': conversation.job.title,
-                'time': timezone.localtime(interview.starts_at).strftime('%H:%M %d/%m/%Y'),
-            },
+                'time': _time_text(interview.starts_at),
+            }
+        emit_employer_event(
+            recipient=user,
+            event_type=EmployerNotification.EventType.INTERVIEW_REMINDER,
+            dedupe_key=f'interview-reminder-{hours}h:{interview.public_id}:{user.pk}',
+            message=message,
             subject_public_id=interview.public_id,
-            metadata={'application_public_id': interview.application.public_id},
-            action_path=conversation_path(conversation, Role.RECRUITER),
+            metadata={'application_public_id': interview.application.public_id} if role else None,
+            action_path=interview_path(interview, None),
         )
 
 
-def _ics(interview):
+def interview_ics(interview, *, cancelled=False):
+    """Tệp iCalendar của buổi hẹn; cùng UID qua mọi lần cập nhật, hủy thì METHOD:CANCEL."""
+
     def stamp(value):
         return value.astimezone(UTC).strftime('%Y%m%dT%H%M%SZ')
-
-    conversation = interview.conversation
-    end = interview.starts_at + timedelta(minutes=interview.duration_minutes)
-    where = interview.meeting_url or interview.location
 
     def escape(text):
         return (
             str(text)
             .replace('\\', '\\\\')
-            .replace(';', '\;')
+            .replace(';', '\\;')
             .replace(',', '\\,')
             .replace('\n', '\\n')
         )
 
+    conversation = interview.conversation
+    end = interview.starts_at + timedelta(minutes=interview.duration_minutes)
+    where = interview.meeting_url or interview.location
+    title = interview.round_name or _('Phỏng vấn')
     lines = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
         'PRODID:-//ProCV//ProCV Connect//VI',
-        'METHOD:PUBLISH',
+        f'METHOD:{"CANCEL" if cancelled else "PUBLISH"}',
         'BEGIN:VEVENT',
         f'UID:{interview.public_id}@procv',
+        f'SEQUENCE:{interview.ics_sequence + (1 if cancelled else 0)}',
         f'DTSTAMP:{stamp(timezone.now())}',
         f'DTSTART:{stamp(interview.starts_at)}',
         f'DTEND:{stamp(end)}',
-        f'SUMMARY:{escape(_("Phỏng vấn %(job)s") % {"job": conversation.job.title})}',
+        f'SUMMARY:{escape(f"{title} · {conversation.job.title} · {conversation.company.company_name}")}',
         f'LOCATION:{escape(where)}',
         f'DESCRIPTION:{escape(interview.note)}',
+        f'STATUS:{"CANCELLED" if cancelled else "CONFIRMED"}',
         'END:VEVENT',
         'END:VCALENDAR',
     ]
@@ -189,33 +271,45 @@ def _candidate_sender(conversation, role):
     return email_sender_company_name(conversation.company.public_id)
 
 
-def send_interview_calendar(interview):
-    """Email kèm tệp .ics cho hai bên khi ứng viên nhận lịch; trả số email đã gửi."""
+def send_interview_calendar(interview, *, cancelled=False, recipient_ids=None):
+    """Email kèm tệp .ics cho UV, người tổ chức và người phỏng vấn; trả số email đã gửi.
+
+    Gửi khi UV nhận lịch, khi nơi gặp đổi và khi lịch đã nhận bị hủy hay thay giờ.
+    ``recipient_ids`` giới hạn người nhận (người phỏng vấn vừa được thêm).
+    """
     if not business_emails_enabled():
         return 0
     conversation = interview.conversation
     sent = 0
-    ics = ('phong-van.ics', _ics(interview), 'text/calendar')
-    for role, user in (
-        (Role.CANDIDATE, conversation.candidate),
-        (Role.RECRUITER, conversation.job.posted_by),
-    ):
+    ics = ('phong-van.ics', interview_ics(interview, cancelled=cancelled), 'text/calendar')
+    organizer = conversation.job.posted_by
+    people = [(Role.CANDIDATE, conversation.candidate)]
+    if organizer:
+        people.append((Role.RECRUITER, organizer))
+    people += [(None, user) for user in interview.interviewers.all()]
+    for role, user in people:
+        if recipient_ids is not None and user.pk not in recipient_ids:
+            continue
         if not is_account_accessible(user) or not user.email:
             continue
         with recipient_language(user):
-            subject = _('Lịch phỏng vấn vị trí %(job)s') % {'job': conversation.job.title}
+            subject = (
+                _('Đã hủy lịch phỏng vấn vị trí %(job)s')
+                if cancelled
+                else _('Lịch phỏng vấn vị trí %(job)s')
+            ) % {'job': conversation.job.title}
         _send(
             user,
             subject,
-            'interview_accepted',
+            'interview_calendar',
             {
                 **_context(conversation),
-                'starts_at_text': timezone.localtime(interview.starts_at).strftime(
-                    '%H:%M %d/%m/%Y'
-                ),
+                'cancelled': cancelled,
+                'round_name': interview.round_name,
+                'starts_at_text': _time_text(interview.starts_at),
                 'duration_minutes': interview.duration_minutes,
                 'where': interview.meeting_url or interview.location,
-                'action_url': conversation_url(conversation, role),
+                'action_url': interview_url(interview, role),
             },
             attachment=ics,
             on_behalf_of=_candidate_sender(conversation, role),

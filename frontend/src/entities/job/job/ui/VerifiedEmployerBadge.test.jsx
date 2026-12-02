@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { App } from 'antd'
 import { describe, expect, it } from 'vitest'
 import VerifiedEmployerBadge from './VerifiedEmployerBadge'
 
@@ -13,7 +12,7 @@ const CRITERIA = [
 ]
 
 function renderBadge(props) {
-  return render(<App><VerifiedEmployerBadge {...props} /></App>)
+  return render(<VerifiedEmployerBadge {...props} />)
 }
 
 describe('VerifiedEmployerBadge', () => {
@@ -56,6 +55,6 @@ describe('VerifiedEmployerBadge', () => {
       showCriteria: true,
     })
 
-    expect(container.querySelector('.anticon')).toBeNull()
+    expect(container).toBeEmptyDOMElement()
   })
 })

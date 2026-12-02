@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -167,8 +167,8 @@ describe('CampaignJobsPanel', () => {
     renderPanel()
     await screen.findByText('Báo cáo Tin tuyển dụng:')
 
-    await user.click(screen.getByRole('combobox', { name: 'Khoảng thời gian báo cáo' }))
-    await user.click(await screen.findByText('30 ngày qua', { selector: '.ant-select-item-option-content' }))
+    const range = screen.getByRole('group', { name: 'Khoảng thời gian báo cáo' })
+    await user.click(within(range).getByRole('button', { name: '30 ngày qua' }))
 
     await waitFor(() => expect(mocks.getCampaignJobPerformance).toHaveBeenLastCalledWith('camp_1', 30, ''))
   })
@@ -208,10 +208,8 @@ describe('CampaignJobsPanel', () => {
     renderPanel()
 
     expect(await screen.findAllByText('Tạm ẩn')).not.toHaveLength(0)
-    // Without an href the anchor is no longer exposed as a link.
-    const publicPage = screen.getByLabelText('Xem tin Kỹ sư Frontend')
-    expect(publicPage).toHaveAttribute('aria-disabled', 'true')
-    expect(publicPage).not.toHaveAttribute('href')
+    expect(screen.getByRole('button', { name: 'Xem tin Kỹ sư Frontend' })).toBeDisabled()
+    expect(screen.queryByRole('link', { name: 'Xem tin Kỹ sư Frontend' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Chỉnh sửa Kỹ sư Frontend' }))
       .not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Chỉnh sửa Backend Engineer' })).toBeInTheDocument()
@@ -240,9 +238,6 @@ describe('CampaignJobsPanel', () => {
     expect(await screen.findByRole('link', {
       name: 'Chỉnh sửa Kỹ sư Frontend',
     })).toBeInTheDocument()
-    expect(screen.getByLabelText('Xem tin Kỹ sư Frontend')).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
+    expect(screen.getByRole('button', { name: 'Xem tin Kỹ sư Frontend' })).toBeDisabled()
   })
 })

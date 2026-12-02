@@ -1,0 +1,30 @@
+/*
+ * Ánh xạ token sang utility Tailwind (`bg-surface`, `text-fg-muted`, `border-line`,
+ * `bg-brand-soft`…). `inline` giữ tham chiếu tới biến `--ds-*` để màu thương hiệu đổi
+ * lúc chạy. Được import bởi mọi stylesheet có Tailwind (index.css, employer-portal.css).
+ */
+@theme inline {
+  --color-canvas: var(--ds-canvas);
+  --color-surface: var(--ds-surface);
+  --color-subtle: var(--ds-subtle);
+  --color-line: var(--ds-line);
+  --color-line-strong: var(--ds-line-strong);
+  --color-fg: var(--ds-fg);
+  --color-fg-muted: var(--ds-fg-muted);
+  --color-fg-subtle: var(--ds-fg-subtle);
+  --color-fg-faint: var(--ds-fg-faint);
+  --color-brand: var(--ds-brand);
+  --color-brand-strong: var(--ds-brand-strong);
+  --color-brand-soft: var(--ds-brand-soft);
+  --color-success: var(--ds-success);
+  --color-success-soft: var(--ds-success-soft);
+  --color-warning: var(--ds-warning);
+  --color-warning-soft: var(--ds-warning-soft);
+  --color-danger: var(--ds-danger);
+  --color-danger-soft: var(--ds-danger-soft);
+  --color-info: var(--ds-info);
+  --color-info-soft: var(--ds-info-soft);
+  --color-progress: var(--ds-progress);
+  --color-progress-soft: var(--ds-progress-soft);
+  --shadow-overlay: var(--ds-shadow-overlay);
+}

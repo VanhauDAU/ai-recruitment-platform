@@ -110,8 +110,8 @@ EVENTS = {
     Event.INTERVIEW_SCHEDULED: EventSpec(
         title='{company_name} mời bạn phỏng vấn',
         message=(
-            '{company_name} đã gửi lịch phỏng vấn vị trí {job_title} trong ProCV Connect. '
-            'Hãy mở cuộc trò chuyện để nhận lịch, từ chối hoặc đề nghị giờ khác.'
+            '{company_name} đã gửi lịch phỏng vấn vị trí {job_title}. '
+            'Hãy mở lịch phỏng vấn để nhận lịch, từ chối hoặc đề nghị giờ khác.'
         ),
         action_label='Xem lịch hẹn',
     ),

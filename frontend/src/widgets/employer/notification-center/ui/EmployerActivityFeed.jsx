@@ -1,42 +1,42 @@
-import { ReloadOutlined } from '@ant-design/icons'
-import { Button, Empty, Result, Skeleton, Tooltip } from 'antd'
-import { employerNotificationKeys, getEmployerActivities } from '@/entities/notification/employer-notification'
-import { m } from '@/shared/config/i18n'
-import dayjs from '@/shared/lib/dayjs'
-import { EMPLOYER_ACTIVITY_PERIODS } from '../model/event-filters'
+import { employerNotificationKeys, employerNotificationTone, getEmployerActivities } from '@/entities/notification/employer-notification'
+import { getIntlLocale, m } from '@/shared/config/i18n'
+import { cx } from '@/shared/lib/cx'
+import { formatNumber } from '@/shared/lib/format'
+import { Button, EmptyState, QueryState, Segmented } from '@/shared/ui/core'
+import { ALL, EMPLOYER_ACTIVITY_PERIODS, EVENT_CATEGORY_BY_VALUE, EVENT_ICONS, eventCategory } from '../model/event-filters'
 import useEventFeed from '../model/use-event-feed'
 import {
   CategoryNav,
   EventDayGroups,
-  EventFeedFooter,
   EventRow,
-  FeedLayout,
-  FeedSummary,
+  FeedPage,
+  FeedPagination,
   FeedToolbar,
-  Segmented,
+  FeedSkeleton,
 } from './EventFeed'
 
 const FILTER_KEYS = ['category', 'days']
-const formatDay = (value) => dayjs(value).format('DD/MM')
+const dayFormatter = new Intl.DateTimeFormat(getIntlLocale(), { day: '2-digit', month: '2-digit' })
+const formatDay = (value) => dayFormatter.format(new Date(`${value}T00:00:00`))
 
-/** Bars of the last 14 days (`daily_counts`); today in the accent color. */
+/** Cột số hoạt động 14 ngày qua (`daily_counts`); hôm nay mang màu thương hiệu. */
 function ActivitySpark({ days }) {
   if (!days?.length) return null
   const total = days.reduce((sum, day) => sum + day.count, 0)
   const peak = Math.max(...days.map((day) => day.count), 1)
   return (
-    <div className="ef-spark">
-      <div role="img" aria-label={m.employer_workspace_activity_chart_aria({ total })} className="ef-spark__bars">
+    <div className="hidden rounded-xl border border-line bg-surface p-3 lg:block">
+      <div role="img" aria-label={m.employer_workspace_activity_chart_aria({ total })} className="flex h-10 items-end gap-[3px]">
         {days.map((day, index) => (
-          <Tooltip key={day.date} title={m.employer_workspace_activity_chart_day({ date: formatDay(day.date), count: day.count })}>
-            <span
-              className={`ef-spark__bar${day.count ? '' : ' is-empty'}${index === days.length - 1 ? ' is-today' : ''}`}
-              style={{ height: `${Math.max(8, Math.round((day.count / peak) * 100))}%` }}
-            />
-          </Tooltip>
+          <span
+            key={day.date}
+            title={m.employer_workspace_activity_chart_day({ date: formatDay(day.date), count: day.count })}
+            className={cx('min-h-[3px] flex-1 rounded-sm', index === days.length - 1 ? 'bg-brand' : day.count ? 'bg-line-strong' : 'bg-subtle')}
+            style={{ height: `${Math.max(8, Math.round((day.count / peak) * 100))}%` }}
+          />
         ))}
       </div>
-      <div aria-hidden className="ef-spark__axis">
+      <div aria-hidden className="mt-1.5 flex justify-between text-[11px] tabular-nums text-fg-faint">
         <span>{formatDay(days[0].date)}</span>
         <span>{m.employer_workspace_activity_chart_title()}</span>
         <span>{formatDay(days.at(-1).date)}</span>
@@ -46,76 +46,71 @@ function ActivitySpark({ days }) {
 }
 
 export default function EmployerActivityFeed() {
-  const { filters, setFilters, clearFilters, query, items, firstPage } = useEventFeed({
+  const { list, query } = useEventFeed({
     filterKeys: FILTER_KEYS,
     queryKey: employerNotificationKeys.activityList,
     fetchPage: getEmployerActivities,
   })
-  const total = firstPage?.count || 0
-  const hasFilters = Boolean(filters.category || filters.days)
+  const page = query.data
+  const clearButton = list.hasFilters && <Button variant="ghost" size="sm" onClick={list.clear}>{m.employer_workspace_clear_filters()}</Button>
 
   return (
-    <FeedLayout
-      titleId="employer-activity-title"
-      title={m.employer_workspace_title_activities()}
-      side={(
-        <>
-          <FeedSummary
-            eyebrow={m.employer_workspace_title_activities()}
-            value={firstPage ? total : undefined}
-            unit={m.employer_workspace_activity_unit()}
-            hint={m.employer_workspace_activity_hero_hint()}
-          >
-            <ActivitySpark days={firstPage?.daily_counts} />
-          </FeedSummary>
-          <CategoryNav value={filters.category} counts={firstPage?.category_counts} onChange={(category) => setFilters({ category })} />
-        </>
-      )}
+    <FeedPage
+      header={{
+        title: m.employer_workspace_title_activities(),
+        description: m.employer_workspace_activity_hero_hint(),
+        meta: page && <span><strong className="font-semibold text-fg">{formatNumber(page.count || 0)}</strong> {m.employer_workspace_activity_unit()}</span>,
+      }}
+      nav={<CategoryNav value={list.filters.category} counts={page?.category_counts} onChange={(category) => list.set({ category })} />}
+      aside={<ActivitySpark days={page?.daily_counts} />}
     >
-      <FeedToolbar category={filters.category}>
-        {hasFilters && <button type="button" className="ws-link-button" onClick={clearFilters}>{m.employer_workspace_clear_filters()}</button>}
+      <FeedToolbar title={(EVENT_CATEGORY_BY_VALUE[list.filters.category] || EVENT_CATEGORY_BY_VALUE['']).label}>
+        {clearButton}
         <Segmented
-          label={m.employer_workspace_activity_period_aria()}
-          value={filters.days}
+          size="sm"
+          aria-label={m.employer_workspace_activity_period_aria()}
+          value={list.filters.days || ALL}
           options={EMPLOYER_ACTIVITY_PERIODS}
-          onChange={(days) => setFilters({ days })}
+          onChange={(days) => list.set({ days: days === ALL ? '' : days })}
         />
       </FeedToolbar>
-      <div aria-busy={query.isFetching}>
-        {query.isPending && <div className="p-4"><Skeleton active avatar paragraph={{ rows: 4 }} /></div>}
-        {query.isError && (
-          <Result
-            status="error"
-            title={m.employer_workspace_activity_load_error()}
-            extra={<Button icon={<ReloadOutlined />} onClick={() => query.refetch()}>{m.employer_workspace_retry()}</Button>}
-          />
-        )}
-        {!query.isPending && !query.isError && items.length === 0 && (
-          <Empty
-            className="py-12"
-            image={Empty.PRESENTED_IMAGE_SIMPLE}
-            description={hasFilters ? m.employer_workspace_activity_empty_filtered() : m.employer_workspace_activity_empty()}
-          >
-            {hasFilters && <Button onClick={clearFilters}>{m.employer_workspace_clear_filters()}</Button>}
-          </Empty>
-        )}
-        <div className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
-          <EventDayGroups
-            variant="timeline"
-            items={items}
-            timeOf={(activity) => activity.occurred_at}
-            renderRow={(activity) => (
-              <EventRow
-                event={activity}
-                title={activity.summary}
-                time={activity.occurred_at}
-                meta={<span>{activity.actor_name}</span>}
+      <div aria-busy={query.isFetching} className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
+        <QueryState
+          query={query}
+          skeleton={<FeedSkeleton />}
+          errorTitle={m.employer_workspace_activity_load_error()}
+          empty={(
+            <EmptyState
+              compact
+              title={list.hasFilters ? m.employer_workspace_activity_empty_filtered() : m.employer_workspace_activity_empty()}
+              action={clearButton}
+            />
+          )}
+        >
+          {(data) => (
+            <>
+              <EventDayGroups
+                items={data.results}
+                timeOf={(activity) => activity.occurred_at}
+                renderRow={(activity) => {
+                  const category = eventCategory(activity.category)
+                  return (
+                    <EventRow
+                      icon={EVENT_ICONS[activity.event_type] || category.icon}
+                      severity={employerNotificationTone(activity.event_type)}
+                      title={activity.summary}
+                      to={activity.action_path}
+                      meta={<><span>{category.label}</span><span>{activity.actor_name}</span></>}
+                      time={activity.occurred_at}
+                    />
+                  )
+                }}
               />
-            )}
-          />
-        </div>
-        <EventFeedFooter shown={items.length} total={total} query={query} />
+              <FeedPagination page={list.page} total={data.count} onChange={list.setPage} />
+            </>
+          )}
+        </QueryState>
       </div>
-    </FeedLayout>
+    </FeedPage>
   )
 }

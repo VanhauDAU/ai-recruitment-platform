@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { chooseSelectOption, mockPublicApi } from './helpers'
+import { mockPublicApi } from './helpers'
 
 const DENIED_PROFILE = {
   public_id: 'rec_readiness_denied',
@@ -115,9 +115,10 @@ test('job detail keeps aggregate CV count but does not request or render candida
 
   await expect(page).toHaveURL(/\/tuyendung\/app\/tin-tuyen-dung\/jb_private\?active_tab=apply_cv$/)
   await expect(page.getByRole('heading', { name: 'Kỹ sư bảo mật' })).toBeVisible()
-  await expect(page.getByTestId('job-metric-total-cvs')).toContainText('8')
-  await expect(page.getByTestId('job-metric-unviewed-cvs')).toContainText('3')
-  await expect(page.getByTestId('job-metric-unanswered-cvs')).toContainText('5')
+  const metrics = page.getByRole('group', { name: 'Số liệu của tin' })
+  await expect(metrics.getByRole('button', { name: /Ứng viên\s*8/ })).toBeVisible()
+  await expect(metrics.getByRole('button', { name: /CV chưa xem\s*3/ })).toBeVisible()
+  await expect(metrics.getByRole('button', { name: /Chưa phản hồi\s*5/ })).toBeVisible()
   await expect(page.getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()
   await expect(page.getByText('Tên ứng viên không được hiển thị')).toHaveCount(0)
   await expect.poll(() => applicationCalls).toBe(0)
@@ -156,17 +157,14 @@ test('campaign sensitive tabs keep their URLs without mounting Apply CV or Activ
   await page.goto('/tuyendung/app/chien-dich/camp_private?active_tab=apply_cv')
 
   await expect(page).toHaveURL(/active_tab=apply_cv$/)
-  await expect(page.getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()
+  // Panel tab cũ còn trong DOM thêm một nhịp khi chuyển tab: tìm trong panel đang mở.
+  await expect(page.getByRole('tabpanel', { name: 'CV ứng tuyển' }).getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()
   await expect.poll(() => applicationCalls).toBe(0)
 
-  if (page.viewportSize().width < 640) {
-    await chooseSelectOption(page, page.getByRole('combobox', { name: 'Chọn nội dung chiến dịch' }), /Lịch sử hoạt động/)
-  } else {
-    await page.getByRole('tab', { name: 'Lịch sử hoạt động' }).click()
-  }
+  await page.getByRole('tab', { name: 'Lịch sử hoạt động' }).click()
 
   await expect(page).toHaveURL(/active_tab=activity$/)
-  await expect(page.getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()
+  await expect(page.getByRole('tabpanel', { name: 'Lịch sử hoạt động' }).getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()
   await expect.poll(() => activityCalls).toBe(0)
   await expect.poll(() => applicationCalls).toBe(0)
 })

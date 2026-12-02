@@ -9,7 +9,11 @@ vi.mock('@/entities/system/site-settings', async (importOriginal) => ({
   ...await importOriginal(),
   BrandLogo: () => null,
   useSiteSettings: () => ({ settings: site.settings, siteName: 'ProCV' }),
+  // Hook này đọc thẳng model nội bộ nên không đi qua mock useSiteSettings ở trên.
+  useSupportContacts: () => ({ hotlineNorth: '', hotlineSouth: '', email: site.settings.support_email || '' }),
 }))
+
+vi.mock('@/entities/account/session', () => ({ useSession: () => ({ isAuthenticated: false, user: null }) }))
 
 const openSettings = vi.hoisted(() => vi.fn())
 vi.mock('@/entities/system/consent', () => ({ useConsent: () => ({ isEnabled: true, openSettings }) }))

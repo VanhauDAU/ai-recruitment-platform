@@ -1,5 +1,7 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router'
 import { BrandLogo } from '@/entities/system/site-settings'
+import { LoadingState } from '@/shared/ui/core'
 
 const BG_IMAGE = '/images/onboarding/bg-step-1.webp'
 
@@ -27,7 +29,7 @@ export default function OnboardingLayout() {
         </div>
       </header>
       <main className="flex min-h-0 flex-1 flex-col">
-        <Outlet />
+        <Suspense fallback={<LoadingState fill delay={150} />}><Outlet /></Suspense>
       </main>
     </div>
   )

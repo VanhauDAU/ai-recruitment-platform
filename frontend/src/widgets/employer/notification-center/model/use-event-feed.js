@@ -1,47 +1,20 @@
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
-import { useCallback, useMemo } from 'react'
-import { useSearchParams } from 'react-router'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { useListParams } from '@/shared/hooks/use-list-params'
+
+// Page size of the notification and history endpoints (DRF `PAGE_SIZE`).
+export const EVENT_FEED_PAGE_SIZE = 20
 
 /**
- * URL-backed filters plus "load more" pages of a feed endpoint. Filters live in
- * the query string so a link or back/forward restores the same view.
+ * One page of a feed endpoint with its filters and page on the URL, so a link or
+ * back/forward restores the same view. `filterKeys` are the query params of the API.
  */
 export default function useEventFeed({ filterKeys, queryKey, fetchPage }) {
-  const [searchParams, setSearchParams] = useSearchParams()
-  // `filterKeys` must be a module constant so the memo only follows the URL.
-  const filters = useMemo(
-    () => Object.fromEntries(filterKeys.map((key) => [key, searchParams.get(key) || ''])),
-    [filterKeys, searchParams],
-  )
-  const params = useMemo(
-    () => Object.fromEntries(Object.entries(filters).filter(([, value]) => value)),
-    [filters],
-  )
-  const query = useInfiniteQuery({
-    queryKey: queryKey(params),
-    queryFn: ({ pageParam }) => fetchPage({ ...params, page: pageParam }),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage, pages) => (lastPage?.next ? pages.length + 1 : undefined),
-    // Keep the rows and tab counts on screen while another filter loads.
+  const list = useListParams({ keys: filterKeys, searchKey: null })
+  const query = useQuery({
+    queryKey: queryKey(list.params),
+    queryFn: () => fetchPage(list.params),
+    // Keep the rows and group counts on screen while another filter or page loads.
     placeholderData: keepPreviousData,
   })
-  const setFilters = useCallback((next) => {
-    setSearchParams((current) => {
-      const nextParams = new URLSearchParams(current)
-      Object.entries(next).forEach(([key, value]) => {
-        if (value) nextParams.set(key, String(value))
-        else nextParams.delete(key)
-      })
-      return nextParams
-    }, { replace: true })
-  }, [setSearchParams])
-  const pages = query.data?.pages || []
-  return {
-    filters,
-    setFilters,
-    clearFilters: () => setSearchParams({}, { replace: true }),
-    query,
-    items: pages.flatMap((page) => page?.results || []),
-    firstPage: pages[0],
-  }
+  return { list, query }
 }

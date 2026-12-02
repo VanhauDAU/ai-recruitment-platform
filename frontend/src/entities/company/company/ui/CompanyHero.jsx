@@ -1,9 +1,4 @@
-import {
-  GlobalOutlined,
-  SolutionOutlined,
-  TeamOutlined,
-  UsergroupAddOutlined,
-} from '@ant-design/icons'
+import { ClipboardListIcon, GlobeIcon, UserPlusIcon, UsersIcon } from 'lucide-react'
 import CompanyLogo from './CompanyLogo'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 
@@ -66,7 +61,7 @@ export default function CompanyHero({ profile, actions, titleAs: Title = 'h1' })
               rel="noopener noreferrer nofollow"
               className="company-profile-website"
             >
-              <GlobalOutlined aria-hidden="true" />
+              <GlobeIcon aria-hidden="true" />
               <span className="truncate">{websiteLabel(identity.website_url)}</span>
             </a>
           )}
@@ -83,15 +78,15 @@ export default function CompanyHero({ profile, actions, titleAs: Title = 'h1' })
           )}
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
             {stats?.company_size_display && (
-              <HeroStat icon={<TeamOutlined />}>{stats.company_size_display}</HeroStat>
+              <HeroStat icon={<UsersIcon />}>{stats.company_size_display}</HeroStat>
             )}
-            <HeroStat icon={<SolutionOutlined />}>
+            <HeroStat icon={<ClipboardListIcon />}>
               {jobCount > 0
                 ? m.company_hero_open_jobs({ count: jobCount.toLocaleString(getIntlLocale()) })
                 : m.company_hero_no_open_jobs()}
             </HeroStat>
             {followerCount > 0 && (
-              <HeroStat icon={<UsergroupAddOutlined />}>
+              <HeroStat icon={<UserPlusIcon />}>
                 {m.company_hero_followers({ count: followerCount.toLocaleString(getIntlLocale()) })}
               </HeroStat>
             )}

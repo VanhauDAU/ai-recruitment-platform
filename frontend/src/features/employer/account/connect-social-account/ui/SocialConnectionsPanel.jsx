@@ -1,10 +1,9 @@
+import { Share2Icon, UsersIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, App, Avatar, Button, Empty, Modal, Radio, Skeleton, Tag } from 'antd'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import {
   campaignKeys,
-  ChannelIcon,
   disconnectSocialConnection,
   getPendingSocialAccounts,
   getSocialConnections,
@@ -15,14 +14,27 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
-import './social-connections.css'
+import { Alert, Avatar, Badge, Button, Dialog, EmptyState, QueryState, RadioGroup, SkeletonText } from '@/shared/ui/core'
+import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
+import BrandIcon from '@/shared/ui/icons/BrandIcon'
 
 const CALLBACK_ERRORS = {
   denied: (network) => m.employer_account_social_error_denied({ network }),
   expired: () => m.employer_account_social_error_expired(),
   provider: (network) => m.employer_account_social_error_provider({ network }),
 }
-const STATUS_COLORS = { connected: 'green', expired: 'orange' }
+const STATUS_TONES = { connected: 'success', expired: 'warning' }
+// Kênh của mạng → logo; nhóm Facebook không có logo riêng nên dùng biểu tượng nhóm.
+const BRAND_BY_KIND = { facebook_page: 'facebook', instagram: 'instagram', threads: 'threads', linkedin: 'linkedin', zalo: 'zalo', tiktok: 'tiktok' }
+
+function NetworkIcon({ kind }) {
+  const brand = BRAND_BY_KIND[kind]
+  return (
+    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-subtle text-lg text-fg">
+      {brand ? <BrandIcon brand={brand} /> : kind === 'facebook_group' ? <UsersIcon aria-hidden /> : <Share2Icon aria-hidden />}
+    </span>
+  )
+}
 
 function AccountPicker({ network, nonce, onDone }) {
   const queryClient = useQueryClient()
@@ -32,7 +44,7 @@ function AccountPicker({ network, nonce, onDone }) {
     queryFn: () => getPendingSocialAccounts(network.key, nonce),
     retry: false,
   })
-  const mutation = useMutation({
+  const select = useMutation({
     mutationFn: () => selectSocialAccount(network.key, nonce, accountId),
     onSuccess: (connection) => {
       queryClient.invalidateQueries({ queryKey: campaignKeys.socialConnections })
@@ -41,74 +53,88 @@ function AccountPicker({ network, nonce, onDone }) {
     },
     onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_social_page_save_failed())),
   })
-  const accounts = accountsQuery.data || []
 
   return (
-    <Modal
+    <Dialog
       open
+      onClose={onDone}
+      dismissible={!select.isPending}
       title={m.employer_account_social_picker_title({ network: network.label })}
-      okText={m.employer_account_social_picker_ok()}
-      cancelText={m.employer_account_docs_cancel()}
-      okButtonProps={{ disabled: !accountId }}
-      confirmLoading={mutation.isPending}
-      onCancel={onDone}
-      onOk={() => mutation.mutate()}
-    >
-      {accountsQuery.isLoading && <Skeleton active paragraph={{ rows: 3 }} />}
-      {accountsQuery.isError && <Alert type="error" showIcon title={getApiErrorMessage(accountsQuery.error, m.employer_account_social_picker_expired())} />}
-      {accountsQuery.isSuccess && accounts.length === 0 && (
-        <Empty description={m.employer_account_social_picker_empty({ network: network.label })} />
+      footer={(
+        <>
+          <Button onClick={onDone} disabled={select.isPending}>{m.employer_account_docs_cancel()}</Button>
+          <Button variant="primary" disabled={!accountId} loading={select.isPending} onClick={() => select.mutate()}>
+            {m.employer_account_social_picker_ok()}
+          </Button>
+        </>
       )}
-      <Radio.Group value={accountId} onChange={(event) => setAccountId(event.target.value)} className="sc-pages">
-        {accounts.map((account) => (
-          <Radio key={account.id} value={account.id}>
-            <span className="sc-page">
-              <Avatar src={account.picture_url || undefined} size="small">{account.name.slice(0, 1)}</Avatar>
-              {account.name}
-            </span>
-          </Radio>
-        ))}
-      </Radio.Group>
-    </Modal>
+    >
+      {accountsQuery.isError ? (
+        <Alert tone="danger" title={getApiErrorMessage(accountsQuery.error, m.employer_account_social_picker_expired())} />
+      ) : (
+        <QueryState
+          query={accountsQuery}
+          skeleton={<SkeletonText lines={3} />}
+          empty={<EmptyState compact title={m.employer_account_social_picker_empty({ network: network.label })} />}
+        >
+          {(accounts) => (
+            <RadioGroup
+              value={accountId}
+              onChange={setAccountId}
+              options={accounts.map((account) => ({
+                value: account.id,
+                label: (
+                  <span className="inline-flex items-center gap-2">
+                    <Avatar src={account.picture_url || undefined} name={account.name} size="sm" />
+                    {account.name}
+                  </span>
+                ),
+              }))}
+            />
+          )}
+        </QueryState>
+      )}
+    </Dialog>
   )
 }
 
-// Một mạng: biểu tượng, các tài khoản đã kết nối và nút kết nối (OAuth của mạng đó).
+// Một mạng: logo, các tài khoản đã kết nối và nút kết nối (OAuth của mạng đó).
 function NetworkCard({ network, connections, connecting, onConnect, onDisconnect }) {
+  const headingId = `sc-${network.key}`
   return (
-    <section className="sc-network" aria-labelledby={`sc-${network.key}`}>
-      <header className="sc-network__head">
-        <ChannelIcon kind={network.channel_kind} />
-        <h3 id={`sc-${network.key}`}>{network.label}</h3>
-        {network.simulated && <Tag>{m.employer_account_social_simulated({ network: network.platform })}</Tag>}
+    <section className="flex min-w-0 flex-col gap-3 rounded-xl border border-line bg-surface p-4" aria-labelledby={headingId}>
+      <header className="flex flex-wrap items-center gap-2.5">
+        <NetworkIcon kind={network.channel_kind} />
+        <h3 id={headingId} className="text-sm font-semibold text-fg">{network.label}</h3>
+        {network.simulated && <Badge tone="warning">{m.employer_account_social_simulated({ network: network.platform })}</Badge>}
       </header>
       {connections.length === 0 ? (
-        <p className="sc-network__empty">{m.employer_account_social_empty({ network: network.label })}</p>
+        <p className="text-sm text-fg-subtle">{m.employer_account_social_empty({ network: network.label })}</p>
       ) : (
-        <ul className="sc-accounts">
+        <ul className="flex flex-col gap-2">
           {connections.map((connection) => (
-            <li key={connection.public_id} className="sc-account">
-              <Avatar src={connection.account_picture_url || undefined}>{connection.account_name.slice(0, 1)}</Avatar>
-              <span className="sc-account__info">
-                <span className="sc-account__name" title={connection.account_name}>{connection.account_name}</span>
-                <Tag color={STATUS_COLORS[connection.status]}>{connection.status_label}</Tag>
+            <li key={connection.public_id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5">
+              <Avatar src={connection.account_picture_url || undefined} name={connection.account_name} />
+              <span className="flex min-w-0 flex-col items-start gap-0.5">
+                <span className="max-w-full truncate text-sm font-medium text-fg" title={connection.account_name}>{connection.account_name}</span>
+                <Badge tone={STATUS_TONES[connection.status] || 'neutral'}>{connection.status_label}</Badge>
               </span>
-              <Button size="small" type="text" danger onClick={() => onDisconnect(connection)}>{m.employer_account_social_disconnect()}</Button>
+              <Button size="sm" variant="ghost" danger onClick={() => onDisconnect(connection)}>{m.employer_account_social_disconnect()}</Button>
             </li>
           ))}
         </ul>
       )}
-      <Button loading={connecting} onClick={() => onConnect(network.key)} className="sc-network__connect">
+      <Button loading={connecting} onClick={() => onConnect(network.key)} className="self-start">
         {connections.length ? m.employer_account_social_connect_more() : m.employer_account_social_connect({ network: network.label })}
       </Button>
     </section>
   )
 }
 
-// Kết nối tài khoản mạng xã hội để kênh chiến dịch tự đăng bài.
+/** Kết nối tài khoản mạng xã hội để kênh chiến dịch tự đăng bài. */
 export default function SocialConnectionsPanel() {
-  const { modal } = App.useApp()
   const queryClient = useQueryClient()
+  const { requestConfirmation, confirmationModal } = useConfirmAction()
   const [searchParams, setSearchParams] = useSearchParams()
   const networksQuery = useSocialNetworks()
   const connectionsQuery = useQuery({ queryKey: campaignKeys.socialConnections, queryFn: getSocialConnections })
@@ -128,21 +154,20 @@ export default function SocialConnectionsPanel() {
   const nonce = searchParams.get('social_select')
   const callbackError = callbackNetwork && CALLBACK_ERRORS[searchParams.get('social_error')]?.(callbackNetwork.platform)
   const clearCallback = () => setSearchParams({}, { replace: true })
-  const confirmDisconnect = (connection) => modal.confirm({
+  const confirmDisconnect = (connection) => requestConfirmation({
     title: m.employer_account_social_disconnect_title({ name: connection.account_name }),
-    content: m.employer_account_social_disconnect_desc(),
-    okText: m.employer_account_social_disconnect(),
-    okButtonProps: { danger: true },
-    cancelText: m.employer_account_docs_cancel(),
-    onOk: () => disconnect.mutateAsync(connection.public_id),
+    description: m.employer_account_social_disconnect_desc(),
+    confirmText: m.employer_account_social_disconnect(),
+    danger: true,
+    onConfirm: () => disconnect.mutateAsync(connection.public_id),
   })
 
   return (
-    <div className="sc-panel">
-      <p className="sc-intro">{m.employer_account_social_intro()}</p>
-      {callbackError && <Alert type="warning" showIcon closable title={callbackError} onClose={clearCallback} />}
-      {networksQuery.isLoading || connectionsQuery.isLoading ? <Skeleton active paragraph={{ rows: 4 }} /> : (
-        <div className="sc-networks">
+    <div className="flex flex-col gap-4">
+      <p className="max-w-prose text-sm leading-6 text-fg-muted">{m.employer_account_social_intro()}</p>
+      {callbackError && <Alert tone="warning" title={callbackError} onClose={clearCallback} />}
+      {networksQuery.isLoading || connectionsQuery.isLoading ? <SkeletonText lines={4} /> : (
+        <div className="grid gap-3 md:grid-cols-2">
           {networks.map((network) => (
             <NetworkCard
               key={network.key}
@@ -156,6 +181,7 @@ export default function SocialConnectionsPanel() {
         </div>
       )}
       {nonce && callbackNetwork && <AccountPicker network={callbackNetwork} nonce={nonce} onDone={clearCallback} />}
+      {confirmationModal}
     </div>
   )
 }

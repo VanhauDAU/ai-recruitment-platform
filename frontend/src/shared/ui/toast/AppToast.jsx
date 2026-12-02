@@ -9,7 +9,6 @@ export default function AppToast() {
       expand
       gap={10}
       position="top-right"
-      richColors
       toastOptions={{ className: 'app-toast' }}
       visibleToasts={3}
     />

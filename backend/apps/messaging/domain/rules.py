@@ -1,5 +1,6 @@
 """Hằng số và hàm thuần của ProCV Connect."""
 
+from datetime import timedelta
 from enum import StrEnum
 
 MAX_BODY_CHARS = 2000
@@ -42,3 +43,36 @@ def message_preview(body):
     """Một dòng ngắn cho danh sách hội thoại; tin không phải chữ để giao diện tự ghi."""
     text = ' '.join((body or '').split())
     return text if len(text) <= PREVIEW_CHARS else f'{text[: PREVIEW_CHARS - 1]}…'
+
+
+MAX_INTERVIEWERS = 10
+# Lịch trang lịch phỏng vấn đọc một lần tối đa chừng này ngày (đủ một quý).
+MAX_CALENDAR_RANGE_DAYS = 92
+
+
+class InterviewDisplay(StrEnum):
+    """Một bộ nhãn cho mọi màn: ghép trạng thái lưu với giờ hẹn hiện tại."""
+
+    AWAITING = 'awaiting'
+    CONFIRMED = 'confirmed'
+    ONGOING = 'ongoing'
+    DONE = 'done'
+    RESCHEDULE_REQUESTED = 'reschedule_requested'
+    DECLINED = 'declined'
+    CANCELLED = 'cancelled'
+    SUPERSEDED = 'superseded'
+    # Lời mời chưa được trả lời mà giờ hẹn đã qua.
+    EXPIRED = 'expired'
+
+
+def interview_display_status(status, starts_at, duration_minutes, now):
+    end = starts_at + timedelta(minutes=duration_minutes)
+    if status == 'accepted':
+        if now >= end:
+            return InterviewDisplay.DONE
+        return InterviewDisplay.ONGOING if now >= starts_at else InterviewDisplay.CONFIRMED
+    if status in ('proposed', 'reschedule_requested') and now >= starts_at:
+        return InterviewDisplay.EXPIRED
+    if status == 'proposed':
+        return InterviewDisplay.AWAITING
+    return InterviewDisplay(status)

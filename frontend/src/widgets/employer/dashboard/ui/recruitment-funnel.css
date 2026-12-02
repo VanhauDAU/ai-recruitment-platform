@@ -1,0 +1,38 @@
+/*
+ * Phễu tuyển dụng 3D: các tầng vẽ bằng SVG, nhãn bước là HTML để vẫn đọc rõ khi SVG thu nhỏ
+ * trên màn hẹp. Tailwind không diễn đạt gọn vị trí nhãn theo hình học SVG nên để CSS riêng.
+ */
+.rf-funnel {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.rf-funnel svg { display: block; width: 100%; height: auto; overflow: visible; }
+.rf-funnel__count { fill: #ffffff; font-size: 32px; font-weight: 800; }
+.rf-funnel__label {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  transform: translateY(-50%);
+  color: var(--ds-fg-muted);
+  font-size: clamp(0.75rem, 2.6vw, 0.875rem);
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: right;
+  white-space: nowrap;
+}
+.rf-funnel__label small { color: var(--ds-fg-subtle); font-size: 0.6875rem; font-weight: 500; }
+.rf-funnel__layer {
+  transition: filter 0.2s ease;
+  animation: rf-funnel-in 0.5s ease-out both;
+  animation-delay: calc(var(--rf-index) * 70ms);
+}
+.rf-funnel__layer:hover { filter: brightness(1.06); }
+@keyframes rf-funnel-in {
+  from { opacity: 0; transform: translateY(-10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-funnel__layer { animation: none; }
+}

@@ -54,13 +54,8 @@
 /* The logo is drawn for light backgrounds, so it sits on a small white plate
  * inside the dark brand strip. */
 .admin-sider__brand > a {
-  background: #ffffff;
   border-radius: 8px;
-  padding: 4px 8px;
-}
-
-.admin-sider__brand--collapsed > a {
-  padding: 4px;
+  padding: 4px 2px;
 }
 
 /* Ant Layout đặt width: 100% cho cột nội dung; khi đứng cạnh Sider, giá trị đó

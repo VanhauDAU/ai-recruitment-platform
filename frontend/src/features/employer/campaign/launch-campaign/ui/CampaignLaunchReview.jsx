@@ -1,53 +1,45 @@
-import { CalendarOutlined, CheckOutlined, ExclamationOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Checkbox } from 'antd'
+import { Check, CircleAlert } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { campaignKeys, launchCampaign } from '@/entities/campaign/campaign'
 import { getJobPostingContext, jobKeys } from '@/entities/job/job'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
 import { EMPLOYER_VERIFY_URL, employerAppPath } from '@/shared/config/portals'
-import { message } from '@/shared/lib/toast'
+import { formatDate } from '@/shared/lib/format'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
+import { message } from '@/shared/lib/toast'
+import { Alert, Button, Checkbox, Field, LinkButton, RadioGroup } from '@/shared/ui/core'
 import { CHECK_STEP, jobSelection, SETUP_STEPS } from '../lib/setup-steps'
-import './launch-campaign.css'
-import { getIntlLocale, m } from '@/shared/config/i18n'
 
-const formatDate = (value) => (value ? new Date(value).toLocaleDateString(getIntlLocale()) : '')
 const STEP_TITLES = Object.fromEntries(SETUP_STEPS.map((step) => [step.key, step.title]))
 
 function FixAction({ item, onGoToStep }) {
   const step = CHECK_STEP[item.code]
-  if (step) {
-    return <Button size="small" onClick={() => onGoToStep?.(step)}>{m.employer_campaign_launch_fix_in_step({ step: STEP_TITLES[step] })}</Button>
-  }
-  if (item.code === 'publication') {
-    return <Link to={EMPLOYER_VERIFY_URL} className="cl-fix-link">{m.employer_campaign_launch_account_requirements()}</Link>
-  }
+  if (step) return <Button size="sm" onClick={() => onGoToStep?.(step)}>{m.employer_campaign_launch_fix_in_step({ step: STEP_TITLES[step] })}</Button>
+  if (item.code === 'publication') return <LinkButton size="sm" variant="link" to={EMPLOYER_VERIFY_URL}>{m.employer_campaign_launch_account_requirements()}</LinkButton>
   return null
 }
 
-function ModeOption({ value, current, disabled, icon, title, text, onSelect }) {
-  const selected = value === current
+// Một dòng của danh sách việc còn thiếu: điều kiện chưa đạt hoặc tin có vấn đề.
+function TodoItem({ title, detail, action }) {
   return (
-    <label className={`cl-mode${selected ? ' is-selected' : ''}${disabled ? ' is-disabled' : ''}`}>
-      <input
-        type="radio"
-        name="launch-mode"
-        value={value}
-        checked={selected}
-        disabled={disabled}
-        onChange={() => onSelect(value)}
-        className="cl-mode__input"
-      />
-      <span className="cl-mode__icon" aria-hidden>{icon}</span>
-      <span className="cl-mode__title">{title}</span>
-      <span className="cl-mode__text">{text}</span>
-    </label>
+    <li className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:gap-3">
+      <CircleAlert aria-hidden className="mt-0.5 hidden size-4 shrink-0 text-warning sm:block" />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-sm font-medium text-fg">{title}</span>
+        {detail && <span className="text-[13px] text-fg-muted">{detail}</span>}
+      </span>
+      {action}
+    </li>
   )
 }
 
-export default function CampaignLaunchReview({ campaign, overview, onLaunched, onGoToStep }) {
+/**
+ * Bước kích hoạt: việc còn thiếu (dẫn về đúng bước sửa), cách kích hoạt, cam kết.
+ * `renderActions({ launch, pending, blocked, status, label })` vẽ hàng nút cuối bước.
+ */
+export default function CampaignLaunchReview({ campaign, overview, onLaunched, onGoToStep, renderActions }) {
   const queryClient = useQueryClient()
   const [mode, setMode] = useState(campaign.status === 'scheduled' && overview.can_schedule ? 'scheduled' : 'now')
   const [accepted, setAccepted] = useState(false)
@@ -56,24 +48,23 @@ export default function CampaignLaunchReview({ campaign, overview, onLaunched, o
   const failing = check.items.filter((item) => !item.ok)
   const passing = check.items.filter((item) => item.ok)
   const selection = jobSelection(overview)
+  const startDate = formatDate(campaign.start_date, { fallback: '' })
   const mutation = useMutation({
-    mutationFn: () => launchCampaign(campaign.public_id, {
-      mode,
-      acceptedStatementVersion: overview.statement_version,
-    }),
+    mutationFn: () => launchCampaign(campaign.public_id, { mode, acceptedStatementVersion: overview.statement_version }),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: campaignKeys.all })
       queryClient.invalidateQueries({ queryKey: ['jobs'] })
       message.success(result.status === 'scheduled'
-        ? m.employer_campaign_launch_scheduled_success({ date: formatDate(campaign.start_date) })
+        ? m.employer_campaign_launch_scheduled_success({ date: startDate })
         : m.employer_campaign_launch_success(), toastSoundOptions('celebrate'))
       onLaunched?.(result)
     },
     onError: (error) => message.error(getApiErrorMessage(error, m.employer_campaign_launch_error()), { duration: 6 }),
   })
-  const failedJobs = mutation.error?.response?.data?.jobs || []
-  const blockedReason = !check.ready
-    ? m.employer_campaign_launch_blocked_todo({ count: failing.length })
+  const jobProblems = [...check.job_problems, ...(mutation.error?.response?.data?.jobs || [])]
+  const todoCount = failing.length + jobProblems.length
+  const blocked = !check.ready
+    ? m.employer_campaign_launch_blocked_todo({ count: Math.max(todoCount, 1) })
     : !accepted ? m.employer_campaign_launch_blocked_commit() : ''
   const effects = [
     selection.toPublish && m.employer_campaign_launch_effect_publish({ count: selection.toPublish }),
@@ -81,108 +72,83 @@ export default function CampaignLaunchReview({ campaign, overview, onLaunched, o
   ].filter(Boolean)
 
   return (
-    <div className="cl-step">
+    <div className="flex flex-col gap-5">
       {overview.last_error?.error && (
-        <div className="cl-callout cl-callout--error" role="alert">
-          <strong>{m.employer_campaign_launch_last_error()}</strong>
-          <span>{getApiErrorMessage({ response: { data: overview.last_error.error } }, m.employer_campaign_launch_check_below())}</span>
-        </div>
+        <Alert tone="danger" title={m.employer_campaign_launch_last_error()}>
+          {getApiErrorMessage({ response: { data: overview.last_error.error } }, m.employer_campaign_launch_check_below())}
+        </Alert>
       )}
 
-      {failing.length > 0 ? (
-        <section className="cl-todo" aria-labelledby="cl-todo-title">
-          <h3 id="cl-todo-title" className="cl-todo__title">{m.employer_campaign_launch_todo_title({ count: failing.length })}</h3>
-          <ul className="cl-todo__list">
+      {todoCount > 0 ? (
+        <section aria-labelledby="launch-todo-title" className="overflow-hidden rounded-lg border border-warning/40 bg-warning-soft/40">
+          <h3 id="launch-todo-title" className="border-b border-warning/30 px-4 py-2.5 text-sm font-semibold text-fg">
+            {m.employer_campaign_launch_todo_title({ count: todoCount })}
+          </h3>
+          <ul className="divide-y divide-warning/20">
             {failing.map((item) => (
-              <li key={item.code} className="cl-todo__item">
-                <span className="cl-mark cl-mark--todo" aria-hidden><ExclamationOutlined /></span>
-                <span className="cl-todo__body">
-                  <span className="cl-todo__label">{item.label}</span>
-                  {item.detail && <span className="cl-todo__detail">{item.detail}</span>}
-                </span>
-                <FixAction item={item} onGoToStep={onGoToStep} />
-              </li>
+              <TodoItem key={item.code} title={item.label} detail={item.detail} action={<FixAction item={item} onGoToStep={onGoToStep} />} />
+            ))}
+            {jobProblems.map((job) => (
+              <TodoItem
+                key={job.public_id}
+                title={job.title || job.public_id}
+                detail={job.problems?.join(' ') || getApiErrorMessage({ response: { data: job.error } }, '')}
+                action={<LinkButton size="sm" variant="link" to={employerAppPath(`/tin-tuyen-dung/${job.public_id}/chinh-sua`)}>{m.employer_campaign_launch_edit_job()}</LinkButton>}
+              />
             ))}
           </ul>
         </section>
       ) : (
-        <div className="cl-callout cl-callout--ok">
-          <strong>{m.employer_campaign_launch_all_met()}</strong>
-          <span>{m.employer_campaign_launch_all_met_description()}</span>
-        </div>
+        <Alert tone="success" title={m.employer_campaign_launch_all_met()}>{m.employer_campaign_launch_all_met_description()}</Alert>
       )}
 
-      {[...check.job_problems, ...failedJobs].map((job) => (
-        <div key={job.public_id} className="cl-callout cl-callout--warn">
-          <strong>{job.title || job.public_id}</strong>
-          <span>{job.problems?.join(' ') || getApiErrorMessage({ response: { data: job.error } }, '')}</span>
-          <Link to={employerAppPath(`/tin-tuyen-dung/${job.public_id}/chinh-sua`)} className="cl-fix-link">{m.employer_campaign_launch_edit_job()}</Link>
-        </div>
-      ))}
-
       {passing.length > 0 && (
-        <details className="cl-passed">
-          <summary>{m.employer_campaign_launch_passed({ count: passing.length })}</summary>
-          <ul>
+        <details className="text-[13px]">
+          <summary className="cursor-pointer font-medium text-success">{m.employer_campaign_launch_passed({ count: passing.length })}</summary>
+          <ul className="mt-2 flex flex-col gap-1.5">
             {passing.map((item) => (
-              <li key={item.code}>
-                <span className="cl-mark cl-mark--ok" aria-hidden><CheckOutlined /></span>
-                {item.label}
-              </li>
+              <li key={item.code} className="flex items-center gap-2 text-fg-muted"><Check aria-hidden className="size-4 text-success" />{item.label}</li>
             ))}
           </ul>
         </details>
       )}
 
-      <h3 id="cl-modes-title" className="cl-group__title">{m.employer_campaign_launch_modes()}</h3>
-      <div role="radiogroup" aria-labelledby="cl-modes-title" className="cl-modes">
-        <ModeOption
-          value="now"
-          current={mode}
-          onSelect={setMode}
-          icon={<ThunderboltOutlined />}
-          title={m.employer_campaign_launch_now()}
-          text={m.employer_campaign_launch_now_text()}
+      <Field label={m.employer_campaign_launch_modes()} group>
+        <RadioGroup
+          variant="card"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: 'now', label: m.employer_campaign_launch_now(), description: m.employer_campaign_launch_now_text() },
+            {
+              value: 'scheduled',
+              disabled: !overview.can_schedule,
+              label: overview.can_schedule ? m.employer_campaign_launch_schedule_on({ date: startDate }) : m.employer_campaign_launch_schedule(),
+              description: overview.can_schedule ? m.employer_campaign_launch_schedule_text() : m.employer_campaign_launch_schedule_disabled(),
+            },
+          ]}
         />
-        <ModeOption
-          value="scheduled"
-          current={mode}
-          onSelect={setMode}
-          disabled={!overview.can_schedule}
-          icon={<CalendarOutlined />}
-          title={overview.can_schedule
-            ? m.employer_campaign_launch_schedule_on({ date: formatDate(campaign.start_date) })
-            : m.employer_campaign_launch_schedule()}
-          text={overview.can_schedule
-            ? m.employer_campaign_launch_schedule_text()
-            : m.employer_campaign_launch_schedule_disabled()}
-        />
-      </div>
+      </Field>
 
       {effects.length > 0 && (
-        <p className="cl-effects">
+        <p className="border-l-2 border-brand pl-3 text-sm text-fg">
           {m.employer_campaign_launch_effects({ effects: effects.join(m.employer_campaign_launch_and()) })}
         </p>
       )}
 
-      <Checkbox className="cl-commit" checked={accepted} onChange={(event) => setAccepted(event.target.checked)}>
-        {contextQuery.data?.responsibility_statement?.text
-          || m.employer_campaign_launch_commitment()}
-      </Checkbox>
-
-      <div className="cl-bar">
-        <span className={`cl-bar__status${blockedReason ? ' is-empty' : ''}`}>
-          {blockedReason || (mode === 'scheduled' ? m.employer_campaign_launch_ready_schedule() : m.employer_campaign_launch_ready_now())}
-        </span>
-        <Button
-          type="primary"
-          disabled={Boolean(blockedReason)}
-          loading={mutation.isPending}
-          onClick={() => mutation.mutate()}
-        >
-          {mode === 'scheduled' ? m.employer_campaign_launch_schedule_button() : m.employer_campaign_launch_button()}
-        </Button>
+      <div className="rounded-lg bg-subtle px-4 py-3">
+        <Checkbox checked={accepted} onChange={setAccepted}>
+          <span className="text-[13px] text-fg">{contextQuery.data?.responsibility_statement?.text || m.employer_campaign_launch_commitment()}</span>
+        </Checkbox>
       </div>
+
+      {renderActions?.({
+        launch: () => mutation.mutate(),
+        pending: mutation.isPending,
+        blocked,
+        status: blocked || (mode === 'scheduled' ? m.employer_campaign_launch_ready_schedule() : m.employer_campaign_launch_ready_now()),
+        label: mode === 'scheduled' ? m.employer_campaign_launch_schedule_button() : m.employer_campaign_launch_button(),
+      })}
     </div>
   )
 }

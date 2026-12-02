@@ -203,6 +203,23 @@ def change_application_status(application, *, changed_by, status, notify_now=Fal
     return application, notice
 
 
+def change_application_statuses(applications, *, changed_by, status):
+    """Apply one decision to many applications; returns ``(changed, skipped)``.
+
+    Each application keeps its own transaction, undo window and candidate notice;
+    those the decision does not fit (wrong stage, restricted account) are skipped.
+    """
+    changed = skipped = 0
+    for application in applications:
+        try:
+            change_application_status(application, changed_by=changed_by, status=status)
+        except InvalidApplicationStatusTransition:
+            skipped += 1
+        else:
+            changed += 1
+    return changed, skipped
+
+
 @transaction.atomic
 def reject_blocked_application(application, *, blocked_by):
     """Answer an unanswered application on a colleague's job after a company block.

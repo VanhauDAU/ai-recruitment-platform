@@ -19,6 +19,9 @@ const mocks = vi.hoisted(() => ({
   triggerBlobDownload: vi.fn(),
   cvPreview: vi.fn(),
   getEmployerJobPage: vi.fn(),
+  getRecruiterApplicationSummary: vi.fn(),
+  decideApplicationStatuses: vi.fn(),
+  getCampaignOptions: vi.fn(),
 }))
 
 vi.mock('@/entities/application/application', async (importOriginal) => ({
@@ -33,11 +36,18 @@ vi.mock('@/entities/application/application', async (importOriginal) => ({
   getApplicationCvExport: mocks.getApplicationCvExport,
   downloadApplicationCv: mocks.downloadApplicationCv,
   getApplicationReviews: mocks.getApplicationReviews,
+  getRecruiterApplicationSummary: mocks.getRecruiterApplicationSummary,
+  decideApplicationStatuses: mocks.decideApplicationStatuses,
 }))
 
-vi.mock('@/entities/job/job', async (importOriginal) => ({
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({
   ...(await importOriginal()),
   getEmployerJobPage: mocks.getEmployerJobPage,
+}))
+
+vi.mock('@/entities/campaign/campaign', async (importOriginal) => ({
+  ...(await importOriginal()),
+  getCampaignOptions: mocks.getCampaignOptions,
 }))
 
 vi.mock('@/shared/lib/download-blob', () => ({ triggerBlobDownload: mocks.triggerBlobDownload }))
@@ -57,6 +67,7 @@ const APPLICATIONS = [
     candidate_email: 'an@example.com',
     job_title: 'Kỹ sư Frontend',
     submitted_cv_title: 'CV Frontend 2026',
+    cover_letter: 'Em mong được phỏng vấn.',
     applied_at: '2026-07-22T08:00:00+07:00',
     status: 'viewed',
     available_decisions: DECISIONS,
@@ -75,6 +86,9 @@ const APPLICATIONS = [
     available_decisions: DECISIONS,
     mass_apply_signal: { jobs: 6, window_days: 14 },
     source: 'applied',
+    submission_number: 2,
+    candidate_public_id: '12345678',
+    candidate_open_jobs: 2,
   },
 ]
 const VIEWED_ROW = {
@@ -113,7 +127,12 @@ function snapshotFor(publicId) {
 
 function LocationProbe() {
   const location = useLocation()
-  return <output data-testid="location-search">{location.search}</output>
+  return (
+    <>
+      <output data-testid="location-path">{location.pathname}</output>
+      <output data-testid="location-search">{location.search}</output>
+    </>
+  )
 }
 
 function renderPage(initialEntry = '/tuyendung/app/ho-so-ung-tuyen?job=jb_1&q=an%40example.com&application=app_1') {
@@ -130,11 +149,17 @@ function renderPage(initialEntry = '/tuyendung/app/ho-so-ung-tuyen?job=jb_1&q=an
   )
 }
 
+const params = () => new URLSearchParams(screen.getByTestId('location-search').textContent)
+
 describe('EmployerApplicationList', () => {
   beforeEach(() => {
     Object.values(mocks).forEach((mock) => mock.mockReset())
+    mocks.getCampaignOptions.mockResolvedValue([{ public_id: 'cp_1', name: 'Tuyển Q4' }])
     mocks.getRecruiterApplicationPage.mockResolvedValue({
       count: 2, next: null, previous: null, results: APPLICATIONS,
+    })
+    mocks.getRecruiterApplicationSummary.mockResolvedValue({
+      total: 2, unanswered: 2, by_status: { submitted: 1, viewed: 1, shortlisted: 0, interviewed: 0, accepted: 0, rejected: 0, withdrawn: 0, closed: 0 },
     })
     mocks.getRecruiterApplicationSnapshot.mockImplementation(async (publicId) => snapshotFor(publicId))
     mocks.getApplicationHistory.mockResolvedValue([VIEWED_ROW])
@@ -147,61 +172,75 @@ describe('EmployerApplicationList', () => {
     })
   })
 
-  it('renders the three-column workspace with decisions, PDF download and a disabled message action', async () => {
-    renderPage()
+  it('lists one row per application under status tiles and the shared filters', async () => {
+    renderPage('/tuyendung/app/ho-so-ung-tuyen')
 
-    const candidateList = await screen.findByTestId('application-candidate-list')
-    const preview = screen.getByTestId('application-cv-preview')
-    const inspector = screen.getByTestId('application-inspector')
-
-    expect(within(candidateList).getByRole('heading', { name: 'Ứng viên' })).toBeVisible()
-    expect(within(candidateList).getByRole('combobox', { name: 'Lọc trạng thái hồ sơ' })).toBeVisible()
-    expect(within(candidateList).getByRole('combobox', { name: 'Lọc theo tin tuyển dụng' })).toBeVisible()
-    expect(within(candidateList).getByRole('combobox', { name: 'Sắp xếp hồ sơ' })).toBeVisible()
-    // Hai CV của cùng một người: tên hiện một lần, các CV xếp ngay dưới.
-    const cvs = await within(candidateList).findByRole('list', { name: 'Các CV của Nguyễn An' })
-    expect(within(cvs).getAllByRole('button')).toHaveLength(2)
-    expect(within(candidateList).getByText('2 CV')).toBeVisible()
-    expect(within(preview).getByRole('heading', { name: 'CV Frontend 2026' })).toBeVisible()
-    expect(within(preview).getByRole('button', { name: /Tải PDF/ })).toBeEnabled()
-    expect(within(inspector).getByRole('heading', { name: 'Xử lý hồ sơ' })).toBeVisible()
-    const decisions = await within(inspector).findByRole('group', { name: 'Quyết định cho hồ sơ' })
-    expect(within(decisions).getAllByRole('button')).toHaveLength(4)
-    expect(await screen.findByTestId('canonical-cv-preview')).toBeVisible()
-    expect(await within(inspector).findByText(/Đã báo ứng viên/)).toBeVisible()
-    expect(await within(inspector).findByText('Anh Minh')).toBeVisible()
-    expect(within(preview).getByRole('button', { name: /Mời đánh giá/ })).toBeEnabled()
-    expect(mocks.cvPreview).toHaveBeenCalledWith(expect.objectContaining({
-      rendererKey: 'modern-green',
-      editorChrome: false,
-    }))
+    const table = await screen.findByTestId('application-candidate-list')
+    expect(await screen.findByRole('button', { name: /Chưa xem\s*1/ })).toBeVisible()
+    for (const name of ['Lọc theo chiến dịch', 'Lọc theo tin tuyển dụng']) {
+      expect(within(table).getByRole('combobox', { name })).toBeVisible()
+    }
+    expect(within(table).getByRole('searchbox', { name: 'Tìm ứng viên hoặc CV' })).toBeVisible()
+    expect(await within(table).findByRole('button', { name: 'Xem CV Frontend 2026 của Nguyễn An' })).toBeVisible()
+    expect(within(table).getByRole('button', { name: 'Xem CV Frontend cập nhật của Nguyễn An' })).toBeVisible()
+    expect(within(table).getByText('Nộp lại lần 2')).toBeVisible()
+    // Sắp xếp ở tiêu đề cột: mặc định mới nhất trước.
+    expect(within(table).getByRole('columnheader', { name: /Ngày ứng tuyển/ })).toHaveAttribute('aria-sort', 'descending')
+    expect(within(table).queryByRole('combobox', { name: 'Sắp xếp hồ sơ' })).toBeNull()
+    expect(screen.queryByTestId('application-inspector')).toBeNull()
+    // Mở từ menu: không có nút quay lại.
+    expect(screen.queryByRole('button', { name: /Quay lại/ })).toBeNull()
   })
 
-  it('keeps list filters in the URL when another CV of the grouped candidate is selected', async () => {
-    const user = userEvent.setup()
+  it('opens the drawer with the CV, status steps, decisions and history', async () => {
     renderPage()
 
-    const candidateList = await screen.findByTestId('application-candidate-list')
-    await user.click(await within(candidateList).findByRole('button', {
-      name: 'Xem CV Frontend cập nhật của Nguyễn An',
-    }))
+    const inspector = await screen.findByRole('dialog')
+    const preview = within(inspector).getByTestId('application-cv-preview')
+    expect(within(inspector).getByRole('heading', { name: 'Nguyễn An' })).toBeVisible()
+    expect(within(inspector).getByRole('list', { name: 'Các bước của hồ sơ' })).toBeVisible()
+    const decisions = await within(inspector).findByRole('group', { name: 'Quyết định cho hồ sơ' })
+    expect(within(decisions).getAllByRole('button')).toHaveLength(4)
+    expect(within(preview).getByRole('heading', { name: 'CV Frontend 2026' })).toBeVisible()
+    expect(within(preview).getByRole('button', { name: /Tải PDF/ })).toBeEnabled()
+    expect(within(preview).getByRole('button', { name: /Mời đánh giá/ })).toBeEnabled()
+    expect(await screen.findByTestId('canonical-cv-preview')).toBeVisible()
+    expect(await within(inspector).findByText(/Đã báo ứng viên/)).toBeVisible()
+    expect(within(inspector).getByText('Em mong được phỏng vấn.')).toBeVisible()
+    expect(mocks.cvPreview).toHaveBeenCalledWith(expect.objectContaining({ rendererKey: 'modern-green', editorChrome: false }))
+  })
+
+  it('opens a row in the drawer, keeps the filters and steps to the next application', async () => {
+    const user = userEvent.setup()
+    renderPage('/tuyendung/app/ho-so-ung-tuyen?job=jb_1&q=an%40example.com')
+
+    const table = await screen.findByTestId('application-candidate-list')
+    await user.click(await within(table).findByRole('button', { name: 'Xem CV Frontend 2026 của Nguyễn An' }))
+    const inspector = await screen.findByRole('dialog')
+    await user.click(within(inspector).getByRole('button', { name: 'Hồ sơ sau' }))
 
     await waitFor(() => {
-      const params = new URLSearchParams(screen.getByTestId('location-search').textContent)
-      expect(params.get('job')).toBe('jb_1')
-      expect(params.get('q')).toBe('an@example.com')
-      expect(params.get('application')).toBe('app_2')
+      expect(params().get('job')).toBe('jb_1')
+      expect(params().get('q')).toBe('an@example.com')
+      expect(params().get('application')).toBe('app_2')
     })
     await waitFor(() => expect(mocks.getRecruiterApplicationSnapshot).toHaveBeenCalledWith('app_2'))
   })
 
-  it('flags mass applying with a block action', async () => {
+  it('flags mass applying and filters to every application of the candidate', async () => {
+    const user = userEvent.setup()
     renderPage('/tuyendung/app/ho-so-ung-tuyen?job=jb_1&application=app_2')
 
-    const inspector = await screen.findByTestId('application-inspector')
+    const inspector = await screen.findByRole('dialog')
     expect(await within(inspector).findByText('Có dấu hiệu ứng tuyển hàng loạt')).toBeVisible()
-    expect(within(inspector).getByText(/6 tin của bạn trong 14 ngày/)).toBeVisible()
     expect(within(inspector).getAllByRole('button', { name: /Chặn ứng viên/ }).length).toBeGreaterThan(0)
+    await user.click(screen.getByRole('button', { name: 'Thao tác khác' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Ứng tuyển 2 tin' }))
+
+    await waitFor(() => {
+      expect(params().get('candidate')).toBe('12345678')
+      expect(params().get('job')).toBeNull()
+    })
   })
 
   it('zooms the CV in and back to the panel width', async () => {
@@ -212,52 +251,51 @@ describe('EmployerApplicationList', () => {
     const zoom = await within(preview).findByRole('group', { name: 'Thu phóng CV' })
     const level = within(zoom).getByRole('status')
     const fitted = level.textContent
-    expect(within(zoom).getByRole('button', { name: 'Vừa khung' })).toBeDisabled()
-
     await user.click(within(zoom).getByRole('button', { name: 'Phóng to' }))
     expect(level.textContent).not.toBe(fitted)
     await user.click(within(zoom).getByRole('button', { name: 'Vừa khung' }))
     expect(level.textContent).toBe(fitted)
   })
 
-  it('filters by job and sorts through the URL', async () => {
+  it('filters by job, status tile and column sort through the URL', async () => {
     const user = userEvent.setup()
-    renderPage()
+    renderPage('/tuyendung/app/ho-so-ung-tuyen')
 
-    await user.click(await screen.findByRole('combobox', { name: 'Lọc theo tin tuyển dụng' }))
-    await user.click(await screen.findByTitle('Kỹ sư Backend'))
-    await user.click(screen.getByRole('combobox', { name: 'Sắp xếp hồ sơ' }))
-    await user.click(await screen.findByTitle('Cũ nhất'))
+    await user.type(await screen.findByRole('combobox', { name: 'Lọc theo tin tuyển dụng' }), 'Backend')
+    await user.click(await screen.findByRole('option', { name: 'Kỹ sư Backend' }))
+    await user.click(await screen.findByRole('button', { name: /Ngày ứng tuyển/ }))
+    await user.click(screen.getByRole('button', { name: /Đã kết thúc/ }))
 
     await waitFor(() => {
-      const params = new URLSearchParams(screen.getByTestId('location-search').textContent)
-      expect(params.get('job')).toBe('jb_2')
-      expect(params.get('ordering')).toBe('oldest')
-      expect(params.get('application')).toBeNull()
+      expect(params().get('job')).toBe('jb_2')
+      expect(params().get('ordering')).toBe('oldest')
+      expect(params().get('status')).toBe('closed')
     })
+    expect(mocks.getRecruiterApplicationSummary).toHaveBeenLastCalledWith({ job: 'jb_2', status: 'closed' })
   })
 
-  it('filters by status through the URL', async () => {
+  it('moves the selected applications in bulk', async () => {
     const user = userEvent.setup()
-    renderPage()
+    mocks.decideApplicationStatuses.mockResolvedValue({ changed: 2, skipped: 0 })
+    renderPage('/tuyendung/app/ho-so-ung-tuyen')
 
-    await user.click(await screen.findByRole('combobox', { name: 'Lọc trạng thái hồ sơ' }))
-    await user.click(await screen.findByTitle('Phỏng vấn'))
+    const table = await screen.findByTestId('application-candidate-list')
+    await within(table).findByRole('button', { name: 'Xem CV Frontend 2026 của Nguyễn An' })
+    await user.click(within(table).getByRole('checkbox', { name: 'Chọn tất cả dòng trên trang' }))
+    const bulk = within(table).getByRole('region', { name: 'Đã chọn 2' })
+    await user.click(within(bulk).getByRole('button', { name: 'Chuyển trạng thái' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Phù hợp' }))
 
-    await waitFor(() => {
-      const params = new URLSearchParams(screen.getByTestId('location-search').textContent)
-      expect(params.get('status')).toBe('interviewed')
-    })
+    await waitFor(() => expect(mocks.decideApplicationStatuses).toHaveBeenCalledWith(['app_1', 'app_2'], 'shortlisted'))
   })
 
-  it('saves only the private note and rating', async () => {
+  it('saves only the private note and rating from the comments tab', async () => {
     const user = userEvent.setup()
-    mocks.updateApplicationAssessment.mockImplementation(async (publicId, payload) => ({
-      ...APPLICATIONS[0], ...payload,
-    }))
-    renderPage()
+    mocks.updateApplicationAssessment.mockImplementation(async (publicId, payload) => ({ ...APPLICATIONS[0], ...payload }))
+    renderPage('/tuyendung/app/ho-so-ung-tuyen?job=jb_1&application=app_1&tab=comments')
 
-    const inspector = await screen.findByTestId('application-inspector')
+    const inspector = await screen.findByRole('dialog')
+    expect(await within(inspector).findByText('Anh Minh')).toBeVisible()
     const note = await within(inspector).findByLabelText('Ghi chú nội bộ')
     await user.clear(note)
     await user.type(note, 'Mời phỏng vấn vòng kỹ thuật')
@@ -279,7 +317,7 @@ describe('EmployerApplicationList', () => {
     mocks.undoApplicationStatusChange.mockResolvedValue(APPLICATIONS[0])
     renderPage()
 
-    const inspector = await screen.findByTestId('application-inspector')
+    const inspector = await screen.findByRole('dialog')
     const decisions = await within(inspector).findByRole('group', { name: 'Quyết định cho hồ sơ' })
     mocks.getApplicationHistory.mockResolvedValue([
       VIEWED_ROW,
@@ -300,12 +338,12 @@ describe('EmployerApplicationList', () => {
     })
     renderPage()
 
-    const inspector = await screen.findByTestId('application-inspector')
+    const inspector = await screen.findByRole('dialog')
     const decisions = await within(inspector).findByRole('group', { name: 'Quyết định cho hồ sơ' })
     await user.click(within(decisions).getByRole('button', { name: 'Không phù hợp' }))
     expect(mocks.decideApplicationStatus).not.toHaveBeenCalled()
 
-    const dialog = await screen.findByRole('dialog')
+    const dialog = (await screen.findByText('Xác nhận không phù hợp')).closest('[role="dialog"]')
     await user.click(within(dialog).getByRole('button', { name: 'Không phù hợp' }))
     await waitFor(() => expect(mocks.decideApplicationStatus).toHaveBeenCalledWith('app_1', 'rejected'))
   })
@@ -322,5 +360,34 @@ describe('EmployerApplicationList', () => {
 
     await waitFor(() => expect(mocks.triggerBlobDownload).toHaveBeenCalledWith(blob, 'CV - Nguyễn An.pdf'))
     expect(mocks.requestApplicationCvExport).toHaveBeenCalledWith('app_1')
+  })
+
+  it('goes back to the job or campaign the page was opened from', async () => {
+    const user = userEvent.setup()
+    renderPage('/tuyendung/app/ho-so-ung-tuyen?job=jb_1')
+    await user.click(await screen.findByRole('button', { name: 'Quay lại chi tiết tin tuyển dụng' }))
+    expect(mocks.getRecruiterApplicationPage).toHaveBeenCalled()
+    await waitFor(() => expect(screen.getByTestId('location-path')).toHaveTextContent('/tuyendung/app/tin-tuyen-dung/jb_1'))
+  })
+
+  it('returns to the campaign CV tab and the scope chip clears the campaign', async () => {
+    const user = userEvent.setup()
+    renderPage('/tuyendung/app/ho-so-ung-tuyen?campaign=cp_1')
+    expect(await screen.findByText('Chiến dịch: Tuyển Q4')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Quay lại chiến dịch tuyển dụng' }))
+    await waitFor(() => {
+      expect(screen.getByTestId('location-path')).toHaveTextContent('/tuyendung/app/chien-dich/cp_1')
+      expect(params().get('active_tab')).toBe('apply_cv')
+    })
+  })
+
+  it('shows one column per status when a job is viewed as Kanban', async () => {
+    renderPage('/tuyendung/app/ho-so-ung-tuyen?job=jb_1&view=kanban')
+
+    const board = await screen.findByTestId('application-kanban')
+    for (const name of ['Mới', 'Đã xem', 'Phù hợp', 'Phỏng vấn', 'Trúng tuyển', 'Không phù hợp']) {
+      expect(within(board).getByRole('region', { name })).toBeVisible()
+    }
+    await waitFor(() => expect(mocks.getRecruiterApplicationPage).toHaveBeenCalledWith(expect.objectContaining({ job: 'jb_1', status: 'interviewed', page: 1 })))
   })
 })

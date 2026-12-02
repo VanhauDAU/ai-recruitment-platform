@@ -1,0 +1,7 @@
+/* Chuông thông báo trên thanh trên của workspace NTD. */
+.nb-trigger { position: relative; }
+.nb-trigger__count { position: absolute; top: 2px; right: 2px; pointer-events: none; }
+.nb-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--ds-line); font-size: 14px; }
+.nb-head__actions { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+.nb-list { max-height: min(440px, calc(100dvh - 140px)); overflow-y: auto; }
+.nb-pad { padding: 16px; }

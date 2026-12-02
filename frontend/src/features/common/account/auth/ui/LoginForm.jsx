@@ -1,30 +1,29 @@
-import { LockOutlined, MailOutlined } from '@ant-design/icons'
-import { Alert, Form, Input } from 'antd'
+import { EyeIcon, EyeOffIcon, LockIcon, MailIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { FormProvider } from 'react-hook-form'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useSession } from '@/entities/account/session'
 import { getApiErrorMessage, getOAuthErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
+import { MAIN_FORGOT_PASSWORD_URL } from '@/shared/config/portals'
+import { useAppForm } from '@/shared/lib/forms'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
 import { message } from '@/shared/lib/toast'
-import { MAIN_FORGOT_PASSWORD_URL } from '@/shared/config/portals'
-import { useSession } from '@/entities/account/session'
+import { Alert, Button, FormField, Input, TextLink } from '@/shared/ui/core'
 import { login } from '../api/auth.api'
-import { getReturnUrl } from '../model/return-url'
+import { EMAIL_PATTERN } from '../model/email'
 import { getAuthDestination } from '../model/password-login-destination'
-import AuthFormStyles from './AuthFormStyles'
+import { getReturnUrl } from '../model/return-url'
 import AuthMascot from './AuthMascot'
-import LoginSubmitButton from './LoginSubmitButton'
-import { m } from '@/shared/config/i18n'
-
-export { AuthFormStyles }
+import './auth.css'
 
 /**
- * Form đăng nhập dùng chung cho 3 cổng (main / tuyendung / admin).
+ * Form đăng nhập dùng chung 3 cổng (main / tuyendung / admin).
  * - `portal`: gửi kèm payload để backend chặn sai role trước khi phát token.
- * - `expectedRoles`: fallback check phía client — sai role thì logout + báo lỗi.
- * - `forgotPasswordLink`: null để ẩn (cổng admin).
- * - `passwordHelp`: hướng dẫn thay thế ở hàng nhãn mật khẩu khi không có link.
- * - `onSuccess`: nếu truyền (vd. nhúng trong modal), gọi callback thay vì điều hướng.
+ * - `expectedRoles`: kiểm tra lại phía client — sai role thì đăng xuất và báo lỗi.
+ * - `forgotPasswordLink`: null để ẩn (cổng admin); `passwordHelp` thay thế khi ẩn.
+ * - `onSuccess`: nhúng trong popup thì gọi callback thay vì điều hướng.
  */
 export default function LoginForm({
   portal,
@@ -33,14 +32,8 @@ export default function LoginForm({
   forgotPasswordLink = MAIN_FORGOT_PASSWORD_URL,
   passwordHelp = null,
   withMascot = false,
-  appearance = 'default',
   destinationResolver = (user, returnUrl) => getAuthDestination({ user, returnUrl }),
 }) {
-  // Cổng NTD/admin chạy subdomain riêng -> link tuyệt đối, không đi qua router.
-  const ForgotLink = forgotPasswordLink?.startsWith('http') ? 'a' : Link
-  const forgotLinkProps = forgotPasswordLink?.startsWith('http')
-    ? { href: forgotPasswordLink }
-    : { to: forgotPasswordLink }
   const { logout, refreshSession } = useSession()
   const navigate = useNavigate()
   const location = useLocation()
@@ -54,39 +47,35 @@ export default function LoginForm({
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [validationFailed, setValidationFailed] = useState(false)
   const submitLockedRef = useRef(false)
-  const [form] = Form.useForm()
-  const emailValue = Form.useWatch('email', form) || ''
-  const passwordValue = Form.useWatch('password', form) || ''
+  // Không tự focus ô lỗi: linh vật cần giữ trạng thái "chưa hợp lệ" sau khi bấm gửi.
+  const form = useAppForm({ defaultValues: { email: '', password: '' }, shouldFocusError: false })
+  const [emailValue, passwordValue] = form.watch(['email', 'password'])
   const returnUrl = getReturnUrl(searchParams)
-  const employerAppearance = appearance === 'employer'
-  const credentialsReady = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue.trim()) && passwordValue.length > 0
+  const credentialsReady = EMAIL_PATTERN.test(emailValue.trim()) && passwordValue.length > 0
+  // Cổng NTD/admin chạy subdomain riêng -> link tuyệt đối, không đi qua router.
+  const forgotLinkProps = forgotPasswordLink?.startsWith('http') ? { href: forgotPasswordLink } : { to: forgotPasswordLink }
+  const VisibilityIcon = passwordVisible ? EyeOffIcon : EyeIcon
+  const notice = error || warning
 
-  function navigateAfterLogin(user) {
-    navigate(destinationResolver(user, returnUrl), { replace: true })
-  }
-
-  function clearPassword() {
-    form.resetFields(['password'])
-  }
-
-  function focusMascotField(field) {
+  const clearPassword = () => form.resetField('password')
+  const focusMascotField = (field) => {
     setValidationFailed(false)
     setActiveMascotField(field)
+  }
+  const mascotBlur = (field) => () => {
+    field.onBlur()
+    setActiveMascotField(null)
   }
 
   useEffect(() => {
     if (!searchParams.has('oauth_error')) return
     const nextParams = new URLSearchParams(searchParams)
     nextParams.delete('oauth_error')
-    navigate(
-      { search: nextParams.toString() ? `?${nextParams.toString()}` : '' },
-      { replace: true },
-    )
+    navigate({ search: nextParams.toString() ? `?${nextParams.toString()}` : '' }, { replace: true })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function onFinish(values) {
-    // React state có thể chưa render kịp giữa hai click/Enter liên tiếp. Ref này
-    // khóa đồng bộ trong cùng event loop để chỉ phát đúng một request đăng nhập.
+  async function submit(values) {
+    // State chưa kịp render giữa hai lần bấm/Enter liên tiếp: ref khóa đồng bộ để chỉ gửi một request.
     if (submitLockedRef.current) return
     if (!executeRecaptcha) {
       clearPassword()
@@ -110,43 +99,30 @@ export default function LoginForm({
       }
       message.success(m.account_auth_login_success(), toastSoundOptions('done'))
       if (onSuccess) onSuccess(user)
-      else navigateAfterLogin(user)
+      else navigate(destinationResolver(user, returnUrl), { replace: true })
     } catch (err) {
       clearPassword()
-      if (err.response?.status === 429) {
-        setError(m.account_auth_rate_limited())
-      } else {
-        setError(getApiErrorMessage(err, m.account_auth_invalid_credentials()))
-      }
+      setError(err.response?.status === 429
+        ? m.account_auth_rate_limited()
+        : getApiErrorMessage(err, m.account_auth_invalid_credentials()))
     } finally {
       submitLockedRef.current = false
       setLoading(false)
     }
   }
 
+  function rejectInvalid() {
+    clearPassword()
+    setActiveMascotField(null)
+    setValidationFailed(true)
+  }
+
   return (
     <>
-      <AuthFormStyles />
-
-      {error && (
-        <Alert
-          type="error"
-          message={error}
-          showIcon
-          className="mb-4 !rounded-xl login-field"
-          closable
-          onClose={() => setError('')}
-        />
-      )}
-      {warning && (
-        <Alert
-          type="warning"
-          message={warning}
-          showIcon
-          closable
-          className="mb-4 !rounded-xl login-field"
-          onClose={() => setWarning('')}
-        />
+      {notice && (
+        <div className="mb-4">
+          <Alert tone={error ? 'danger' : 'warning'} title={notice} onClose={() => (error ? setError('') : setWarning(''))} />
+        </div>
       )}
 
       {withMascot && (
@@ -160,90 +136,74 @@ export default function LoginForm({
         />
       )}
 
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={onFinish}
-        onFinishFailed={() => {
-          clearPassword()
-          setActiveMascotField(null)
-          setValidationFailed(true)
-        }}
-        requiredMark={false}
-        className="space-y-0"
-      >
-        <div className="login-field">
-          <Form.Item
+      <FormProvider {...form}>
+        <form noValidate className="auth-form" onSubmit={form.handleSubmit(submit, rejectInvalid)}>
+          <FormField
             name="email"
-            label={<span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Email</span>}
-            rules={[
-              { required: true, message: m.account_auth_email_required() },
-              { type: 'email', message: m.account_auth_email_invalid() },
-            ]}
+            label={m.account_auth_email()}
+            rules={{
+              required: m.account_auth_email_required(),
+              pattern: { value: EMAIL_PATTERN, message: m.account_auth_email_invalid() },
+            }}
           >
-            <Input
-              size="large"
-              disabled={loading}
-              autoComplete="email"
-              prefix={<MailOutlined className="text-[var(--brand-primary)]" />}
-              placeholder="ten@congty.com"
-              onFocus={() => focusMascotField('email')}
-              onBlur={() => setActiveMascotField(null)}
-              className={`${employerAppearance ? '!rounded-lg !h-12' : '!rounded-full !h-11'} !text-base`}
-            />
-          </Form.Item>
-        </div>
-
-        <div className="login-field">
-          {/* Label row: tách khỏi Form.Item để justify-between hoạt động đúng */}
-          <div className="flex items-center justify-between mb-1.5">
-            <label
-              htmlFor="login_password"
-              className="text-sm font-semibold text-gray-700 dark:text-gray-300 cursor-default"
-            >
-              {m.account_auth_password()}
-            </label>
-            {forgotPasswordLink && (
-              <ForgotLink
-                {...forgotLinkProps}
-                className="text-xs font-medium text-[var(--brand-primary)] hover:text-[var(--brand-primary-hover)] hover:underline underline-offset-2 transition-colors"
-                tabIndex={-1}
-              >
-                {m.account_auth_forgot_password()}
-              </ForgotLink>
+            {({ fieldState: _fieldState, ...field }) => (
+              <Input
+                {...field}
+                size="lg"
+                type="email"
+                disabled={loading}
+                autoComplete="email"
+                prefix={<MailIcon aria-hidden />}
+                placeholder={m.account_auth_email_placeholder()}
+                onFocus={() => focusMascotField('email')}
+                onBlur={mascotBlur(field)}
+              />
             )}
-            {!forgotPasswordLink && passwordHelp}
-          </div>
-          <Form.Item
-            name="password"
-            id="login_password"
-            rules={[{ required: true, message: m.account_auth_password_required() }]}
-            className="!mb-4"
-          >
-            <Input.Password
-              size="large"
-              disabled={loading}
-              autoComplete="current-password"
-              prefix={<LockOutlined className="text-[var(--brand-primary)]" />}
-              placeholder={m.account_auth_password_placeholder()}
-              onFocus={() => focusMascotField('password')}
-              onBlur={() => setActiveMascotField(null)}
-              visibilityToggle={{
-                visible: passwordVisible,
-                onVisibleChange: (visible) => {
-                  setPasswordVisible(visible)
-                  focusMascotField('password')
-                },
-              }}
-              className={`${employerAppearance ? '!rounded-lg !h-12' : '!rounded-full !h-11'} !text-base`}
-            />
-          </Form.Item>
-        </div>
+          </FormField>
 
-        <div className="login-field pt-1">
-          <LoginSubmitButton loading={loading} employerAppearance={employerAppearance} />
-        </div>
-      </Form>
+          <FormField name="password" label={m.account_auth_password()} rules={{ required: m.account_auth_password_required() }}>
+            {({ fieldState: _fieldState, ...field }) => (
+              <Input
+                {...field}
+                size="lg"
+                type={passwordVisible ? 'text' : 'password'}
+                disabled={loading}
+                autoComplete="current-password"
+                prefix={<LockIcon aria-hidden />}
+                placeholder={m.account_auth_password_placeholder()}
+                onFocus={() => focusMascotField('password')}
+                onBlur={mascotBlur(field)}
+                suffix={(
+                  // Ô mật khẩu tự dựng (thay PasswordInput) vì linh vật cần biết lúc đang hiện mật khẩu.
+                  <button
+                    type="button"
+                    className="ds-control__clear"
+                    aria-label={passwordVisible ? m.ui_hide_password() : m.ui_show_password()}
+                    aria-pressed={passwordVisible}
+                    onClick={() => {
+                      setPasswordVisible((visible) => !visible)
+                      focusMascotField('password')
+                    }}
+                  >
+                    <VisibilityIcon aria-hidden />
+                  </button>
+                )}
+              />
+            )}
+          </FormField>
+          {(forgotPasswordLink || passwordHelp) && (
+            <div className="auth-form__row-end">
+              {forgotPasswordLink
+                ? <TextLink {...forgotLinkProps} className="text-sm">{m.account_auth_forgot_password()}</TextLink>
+                : passwordHelp}
+            </div>
+          )}
+
+          <Button type="submit" variant="primary" size="lg" block loading={loading} data-testid="login-submit">
+            {loading ? m.account_auth_signing_in_ellipsis() : m.account_social_action_login()}
+          </Button>
+        </form>
+      </FormProvider>
     </>
   )
 }

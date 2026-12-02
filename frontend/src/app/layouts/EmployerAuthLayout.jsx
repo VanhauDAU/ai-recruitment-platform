@@ -1,13 +1,13 @@
-import { BankOutlined, BarChartOutlined, FileTextOutlined, RobotOutlined, TeamOutlined } from '@ant-design/icons'
+import { BarChart3Icon, BotIcon, Building2Icon, FileTextIcon, UsersIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { ConfigProvider } from 'antd'
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3'
 import { Outlet, useLocation } from 'react-router'
 import { formatNumber, getJobStats, jobKeys } from '@/entities/job/job'
-import { DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
+import { useSiteSettings } from '@/entities/system/site-settings'
 import { LanguageSwitcher } from '@/features/common/preferences/switch-language'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import '@/shared/ui/theme/employer-portal.css'
 
 // Số liệu thật của nền tảng (API công khai, cache 5 phút); chỉ tải khi panel hiện (≥ lg).
 function PlatformStatsVisual({ siteName }) {
@@ -22,7 +22,7 @@ function PlatformStatsVisual({ siteName }) {
       <div className="absolute -right-10 top-36 h-48 w-48 rounded-full border border-emerald-400/15" />
       <div className="relative">
         <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-bold uppercase tracking-[0.18em] text-[color-mix(in_srgb,var(--brand-primary)_40%,#fff)]">
-          <RobotOutlined /> AI Recruitment Workspace
+          <BotIcon aria-hidden /> AI Recruitment Workspace
         </span>
         <h2 className="mt-6 max-w-lg text-3xl font-black leading-tight xl:text-4xl">
           {m.employer_workspace_auth_visual_title()}
@@ -35,13 +35,13 @@ function PlatformStatsVisual({ siteName }) {
       <div className="relative mx-auto w-full max-w-md rounded-3xl border border-white/10 bg-white/[0.07] p-5 shadow-2xl shadow-black/30 backdrop-blur">
         <div className="flex items-center justify-between border-b border-white/10 pb-4">
           <div><p className="text-xs font-bold uppercase tracking-widest text-[color-mix(in_srgb,var(--brand-primary)_40%,#fff)]">{m.employer_workspace_auth_visual_eyebrow()}</p><p className="mt-1 font-bold">{m.employer_workspace_auth_visual_live({ siteName })}</p></div>
-          <BarChartOutlined className="text-2xl text-[color-mix(in_srgb,var(--brand-primary)_40%,#fff)]" />
+          <BarChart3Icon aria-hidden className="text-2xl text-[color-mix(in_srgb,var(--brand-primary)_40%,#fff)]" />
         </div>
         <div className="mt-5 grid grid-cols-3 gap-3">
           {[
-            [m.employer_workspace_auth_visual_candidates(), stats?.candidates, <TeamOutlined key="team" />],
-            [m.employer_workspace_auth_visual_jobs(), stats?.active_jobs, <FileTextOutlined key="jobs" />],
-            [m.employer_workspace_auth_visual_companies(), stats?.companies, <BankOutlined key="companies" />],
+            [m.employer_workspace_auth_visual_candidates(), stats?.candidates, <UsersIcon key="team" aria-hidden />],
+            [m.employer_workspace_auth_visual_jobs(), stats?.active_jobs, <FileTextIcon key="jobs" aria-hidden />],
+            [m.employer_workspace_auth_visual_companies(), stats?.companies, <Building2Icon key="companies" aria-hidden />],
           ].map(([label, value, icon]) => (
             <div key={label} className="rounded-2xl bg-black/15 p-3">
               <span className="text-[color-mix(in_srgb,var(--brand-primary)_40%,#fff)]">{icon}</span>
@@ -71,28 +71,25 @@ function PlatformStatsVisual({ siteName }) {
 
 export default function EmployerAuthLayout() {
   const { pathname } = useLocation()
-  const { settings, siteName } = useSiteSettings()
-  const brandColor = settingText(settings.brand_primary_color, DEFAULT_SITE_SETTINGS.brand_primary_color)
+  const { siteName } = useSiteSettings()
   const isWide = pathname.endsWith('/dang-ky') || pathname.endsWith('/hoan-thien-ho-so')
 
   return (
-    <ConfigProvider theme={{ token: { borderRadius: 10, colorPrimary: brandColor } }}>
-      <GoogleReCaptchaProvider reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}>
-        <div className="min-h-dvh overflow-x-clip bg-white text-slate-900 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(360px,1fr)]">
-          <div className="flex min-h-dvh min-w-0 flex-col bg-[linear-gradient(180deg,#ffffff_0%,#ffffff_76%,#f6fbf8_100%)]">
-            <div className="flex justify-end px-3 pt-3 sm:px-8"><LanguageSwitcher /></div>
-            <main className="flex min-w-0 flex-1 justify-center px-3 pb-6 pt-2 sm:px-8 sm:py-8 lg:px-10 lg:py-12">
-              <div className={`w-full ${isWide ? 'max-w-4xl' : 'max-w-xl self-center'}`}>
-                <Outlet />
-              </div>
-            </main>
-            <footer className="px-4 py-5 text-center text-xs leading-5 text-slate-400 sm:px-6">
-              © {new Date().getFullYear()} {siteName}. {m.employer_workspace_auth_footer_tagline()}
-            </footer>
-          </div>
-          <PlatformStatsVisual siteName={siteName} />
+    <GoogleReCaptchaProvider reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}>
+      <div className="min-h-dvh overflow-x-clip bg-surface text-fg lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(360px,1fr)]">
+        <div className="flex min-h-dvh min-w-0 flex-col bg-surface">
+          <div className="flex justify-end px-4 pt-3 sm:px-8"><LanguageSwitcher /></div>
+          <main className="flex min-w-0 flex-1 justify-center px-4 pb-6 pt-2 sm:px-8 sm:py-8 lg:px-10 lg:py-12">
+            <div className={`w-full ${isWide ? 'max-w-2xl' : 'max-w-md self-center'}`}>
+              <Outlet />
+            </div>
+          </main>
+          <footer className="px-4 py-5 text-center text-xs leading-5 text-fg-faint sm:px-6">
+            © {new Date().getFullYear()} {siteName}. {m.employer_workspace_auth_footer_tagline()}
+          </footer>
         </div>
-      </GoogleReCaptchaProvider>
-    </ConfigProvider>
+        <PlatformStatsVisual siteName={siteName} />
+      </div>
+    </GoogleReCaptchaProvider>
   )
 }

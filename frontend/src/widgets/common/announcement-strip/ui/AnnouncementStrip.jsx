@@ -1,4 +1,3 @@
-import { CloseOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   ANNOUNCEMENT_ANIMATIONS,
@@ -8,18 +7,17 @@ import {
 } from '@/entities/content/announcement'
 import { useConsent } from '@/entities/system/consent'
 import { useSession } from '@/entities/account/session'
+import { m } from '@/shared/config/i18n'
 import { flushAnnouncementEvents } from '../model/announcement-events'
 import { isAnnouncementSurfaceEnabled } from '../model/announcement-rollout'
-import {
-  readLocalDismissal,
-  storeLocalDismissal,
-} from '../model/local-dismissal'
+import { readLocalDismissal, storeLocalDismissal } from '../model/local-dismissal'
 import { resolveAnnouncementQueue } from '../model/priority-resolver'
 import { buildSystemAnnouncements } from '../model/system-announcements'
 import { buildAnnouncementStripVisual } from '../model/strip-visual-style'
 import { useAnnouncementTracking } from '../model/use-announcement-tracking'
 import { ANNOUNCEMENT_POLL_MS, useAnnouncementFeed } from '../model/use-announcement-feed'
 import { useReducedMotion } from '../model/use-reduced-motion'
+import AnnouncementControls from './AnnouncementControls'
 import AnnouncementCta from './AnnouncementCta'
 import AnnouncementIcon from './AnnouncementIcon'
 import AnnouncementMessage from './AnnouncementMessage'
@@ -58,24 +56,8 @@ function AnnouncementStripRuntime({
     surface,
   })
   const systemItems = useMemo(() => buildSystemAnnouncements({
-    employerReadiness,
-    employerReadinessReady,
-    employerProfile,
-    employerProfileReady,
-    locale,
-    surface,
-    user,
-    verificationPath,
-  }), [
-    employerReadiness,
-    employerReadinessReady,
-    employerProfile,
-    employerProfileReady,
-    locale,
-    surface,
-    user,
-    verificationPath,
-  ])
+    employerReadiness, employerReadinessReady, employerProfile, employerProfileReady, locale, surface, user, verificationPath,
+  }), [employerReadiness, employerReadinessReady, employerProfile, employerProfileReady, locale, surface, user, verificationPath])
   const queue = useMemo(
     () => resolveAnnouncementQueue([
       ...systemItems,
@@ -238,7 +220,7 @@ function AnnouncementStripRuntime({
       data-announcement-source={active.source}
       data-announcement-remote-enabled={feed?.remoteEnabled ? 'true' : 'false'}
       data-announcement-has-bg={visual.hasBackgroundImage ? 'true' : 'false'}
-      aria-label="Thông báo hệ thống"
+      aria-label={m.common_announcement_strip_label()}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
@@ -266,43 +248,13 @@ function AnnouncementStripRuntime({
             onActivate={trackCta}
           />
         </div>
-        <div className="announcement-strip__controls">
-          {visibleQueue.length > 1 && (
-            <>
-              <button
-                type="button"
-                className="announcement-strip__button"
-                aria-label="Thông báo trước"
-                onClick={() => moveManually(-1)}
-              >
-                <LeftOutlined />
-              </button>
-              <span className="announcement-strip__position" aria-hidden>
-                {`${(activeIndex % visibleQueue.length) + 1}/${visibleQueue.length}`}
-              </span>
-              <button
-                type="button"
-                className="announcement-strip__button"
-                aria-label="Thông báo tiếp theo"
-                onClick={() => moveManually(1)}
-              >
-                <RightOutlined />
-              </button>
-            </>
-          )}
-          {dismissible && (
-            <button
-              type="button"
-              className="announcement-strip__button"
-              aria-label={active.dismiss.mode === ANNOUNCEMENT_DISMISS_MODES.SNOOZE
-                ? 'Tạm ẩn thông báo'
-                : 'Đóng thông báo'}
-              onClick={dismissActive}
-            >
-              <CloseOutlined />
-            </button>
-          )}
-        </div>
+        <AnnouncementControls
+          position={activeIndex % Math.max(visibleQueue.length, 1)}
+          count={visibleQueue.length}
+          dismissMode={dismissible ? active.dismiss.mode : null}
+          onMove={moveManually}
+          onDismiss={dismissActive}
+        />
         <span className="sr-only" aria-live="polite" aria-atomic="true">
           {manualAnnouncement}
         </span>
