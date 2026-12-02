@@ -6,8 +6,7 @@ import { candidateNotificationVisual } from '@/entities/notification/candidate-n
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { formatClockTime, formatRelativeDay, formatTimeAgo, localDayKey } from '@/shared/lib/date-time'
-import BottomSheet from '@/shared/ui/BottomSheet'
-import { Button, buttonClass } from '@/shared/ui/core'
+import { Button, buttonClass, Sheet } from '@/shared/ui/core'
 import LineIcon from '@/shared/ui/icons/LineIcon'
 import NotificationListItem from '@/shared/ui/NotificationListItem'
 import NotificationSoundToggle from '@/shared/ui/NotificationSoundToggle'
@@ -183,14 +182,14 @@ export default function CandidateNotificationBell() {
     return (
       <>
         {trigger}
-        <BottomSheet
+        <Sheet side="bottom" flush
           open={open}
           onClose={close}
           title={<PanelTitle unreadCount={notifications.unreadCount} />}
-          extra={<><MarkAllButton notifications={notifications} iconOnly />{actions}</>}
+          actions={<><MarkAllButton notifications={notifications} iconOnly />{actions}</>}
         >
           <NotificationList notifications={notifications} mobile onOpen={handleOpenItem} />
-        </BottomSheet>
+        </Sheet>
       </>
     )
   }

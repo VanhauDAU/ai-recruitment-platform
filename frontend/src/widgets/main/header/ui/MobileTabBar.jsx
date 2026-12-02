@@ -9,7 +9,7 @@ import { ACCOUNT_ROOT } from '@/entities/account/account'
 import { useSession } from '@/entities/account/session'
 import { useHideOnScroll } from '@/shared/hooks/use-hide-on-scroll'
 import { EMPLOYER_PORTAL_URL, HOME_BY_ROLE } from '@/shared/config/portals'
-import BottomSheet from '@/shared/ui/BottomSheet'
+import { Sheet } from '@/shared/ui/core'
 import { CandidateAccountPanel } from './CandidateUserMenu'
 import { HEADER_NAVIGATION, isMenuActive } from '../model/header-navigation-config'
 import { m } from '@/shared/config/i18n'
@@ -144,7 +144,7 @@ export default function MobileTabBar() {
         </ul>
       </nav>
 
-      <BottomSheet
+      <Sheet side="bottom" flush
         open={accountOpen}
         onClose={() => setAccountOpen(false)}
         title={<span className="text-base font-bold text-slate-800">{m.candidate_tab_account()}</span>}
@@ -155,7 +155,7 @@ export default function MobileTabBar() {
           logout={logout}
           onClose={() => setAccountOpen(false)}
         />
-      </BottomSheet>
+      </Sheet>
     </>
   )
 }

@@ -96,6 +96,33 @@
   .ds-sheet--lg { --ds-sheet-width: 880px; }
   /* Phủ đúng vùng nội dung của AppShell (chừa sidebar), như drawer hồ sơ ứng tuyển. */
   .ds-sheet--content { --ds-sheet-width: calc(100vw - var(--ds-shell-offset, 0px)); border-left: 0; }
+  .ds-sheet--left { right: auto; left: 0; border-right: 1px solid var(--ds-line); border-left: 0; }
+  .ds-sheet--left[data-starting-style],
+  .ds-sheet--left[data-ending-style] { transform: translateX(-100%); }
+  .ds-sheet--bottom {
+    top: auto;
+    left: 0;
+    width: 100%;
+    max-height: 85dvh;
+    border-left: 0;
+    border-radius: var(--ds-radius-sheet, 16px) var(--ds-radius-sheet, 16px) 0 0;
+    overflow: hidden;
+  }
+  .ds-sheet--bottom[data-starting-style],
+  .ds-sheet--bottom[data-ending-style] { transform: translateY(100%); }
+  .ds-sheet--bottom .ds-sheet__header { position: relative; align-items: center; padding: 20px 12px 10px 16px; }
+  .ds-sheet--bottom .ds-sheet__body { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  .ds-sheet--bottom .ds-sheet__body--flush { padding-bottom: env(safe-area-inset-bottom); }
+  .ds-sheet__grabber {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--ds-line);
+    transform: translateX(-50%);
+  }
   .ds-sheet__header {
     display: flex;
     flex: none;

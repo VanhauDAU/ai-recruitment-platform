@@ -5,7 +5,8 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { useAppForm } from '@/shared/lib/forms'
 import {
-  Alert, Button, Checkbox, Combobox, Field, FormField, Input, LinkButton, QueryState, Select, Segmented,
+  Alert, Button, Checkbox, Combobox, Field, FormField, Input, LinkButton, QueryState, ResultState, Select, Segmented,
+  Sheet, Slider,
 } from './index'
 import { pageWindow } from './page-window'
 
@@ -136,5 +137,47 @@ describe('pageWindow', () => {
     expect(pageWindow(1, 1)).toEqual([1])
     expect(pageWindow(5, 10)).toEqual([1, 'gap', 4, 5, 6, 'gap', 10])
     expect(pageWindow(2, 4)).toEqual([1, 2, 3, 4])
+  })
+})
+
+describe('Sheet', () => {
+  it('slides from the bottom with a grabber and closes from the close button', async () => {
+    const onClose = vi.fn()
+    render(<Sheet open side="bottom" flush title="Chia sẻ" onClose={onClose}>Nội dung</Sheet>)
+    const sheet = screen.getByRole('dialog', { name: 'Chia sẻ' })
+    expect(sheet).toHaveClass('ds-sheet--bottom')
+    expect(sheet.querySelector('.ds-sheet__grabber')).not.toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: /đóng/i }))
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('ignores size on the bottom side and keeps it on the sides', () => {
+    const { rerender } = render(<Sheet open side="bottom" size="lg" title="A">x</Sheet>)
+    expect(screen.getByRole('dialog')).not.toHaveClass('ds-sheet--lg')
+    rerender(<Sheet open side="left" size="lg" title="A">x</Sheet>)
+    expect(screen.getByRole('dialog')).toHaveClass('ds-sheet--left', 'ds-sheet--lg')
+  })
+})
+
+describe('ResultState', () => {
+  it('uses the illustration for 404 and an icon for error, with the title as a heading', () => {
+    const { container, rerender } = render(<ResultState status="404" title="Không tìm thấy" action={<Button>Về trang chủ</Button>} />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Không tìm thấy' })).toBeInTheDocument()
+    expect(container.querySelector('img.ds-result__image')).not.toBeNull()
+    rerender(<ResultState status="error" title="Lỗi" description="Thử lại sau" />)
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('.ds-result__icon svg')).not.toBeNull()
+    expect(screen.getByText('Thử lại sau')).toBeInTheDocument()
+  })
+})
+
+describe('Slider', () => {
+  it('moves by step with the keyboard and reports the value', async () => {
+    const onChange = vi.fn()
+    render(<Slider aria-label="Lề trang" min={5} max={16} defaultValue={10} onChange={onChange} />)
+    const thumb = screen.getByRole('slider', { name: 'Lề trang' })
+    thumb.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(onChange).toHaveBeenLastCalledWith(11)
   })
 })

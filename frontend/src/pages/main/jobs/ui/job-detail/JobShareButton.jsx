@@ -13,7 +13,7 @@ import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { buildShareLinks, canUseWebShare, openShareWindow, shareViaWebApi } from '@/shared/lib/share-links'
-import BottomSheet from '@/shared/ui/BottomSheet'
+import { Sheet } from '@/shared/ui/core'
 import ShareButtons from '@/shared/ui/ShareButtons'
 
 const NETWORKS = [
@@ -64,9 +64,9 @@ export default function JobShareButton({ job }) {
   return (
     <>
       {trigger}
-      <BottomSheet open={open} onClose={() => setOpen(false)} title={m.candidate_job_share_title()}>
+      <Sheet side="bottom" flush open={open} onClose={() => setOpen(false)} title={m.candidate_job_share_title()}>
         {open && <JobShareSheetBody job={job} />}
-      </BottomSheet>
+      </Sheet>
     </>
   )
 }

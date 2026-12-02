@@ -1,6 +1,6 @@
 import { Download, Pencil, Plus, Trash2 } from 'lucide-react'
 import {
-  Alert, Avatar, Badge, Button, CountBadge, DescriptionList, EmptyState, IconButton, LinkButton, Progress, Skeleton,
+  Alert, Avatar, Badge, Button, CountBadge, DescriptionList, EmptyState, IconButton, LinkButton, Progress, ResultState, Skeleton,
   SkeletonText, Spinner, StatusDot, Timeline,
 } from '@/shared/ui/core'
 import GallerySection, { Row } from './GallerySection'
@@ -80,6 +80,10 @@ export default function BasicsSection() {
           <div className="rounded-xl border border-line">
             <EmptyState scene="emptyStateJobs" title="Bạn chưa đăng tin nào" description="Đăng tin đầu tiên để bắt đầu nhận hồ sơ." action={<Button variant="primary" icon={<Plus aria-hidden />}>Đăng tin</Button>} />
           </div>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <div className="rounded-xl border border-line"><ResultState status="404" titleAs="p" title="Không tìm thấy công ty" description="Trang công ty này không tồn tại hoặc không còn được hiển thị." action={<Button variant="primary">Xem danh sách công ty</Button>} /></div>
+          <div className="rounded-xl border border-line"><ResultState status="error" titleAs="p" title="Chưa tải được trung tâm trợ giúp" description="Kết nối có thể đang gián đoạn." action={<Button variant="primary">Thử lại</Button>} /></div>
         </div>
       </GallerySection>
       <GallerySection id="display" title="Hiển thị thông tin">
