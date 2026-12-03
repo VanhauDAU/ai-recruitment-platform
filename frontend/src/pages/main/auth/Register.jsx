@@ -1,29 +1,28 @@
-import { ArrowRightIcon, LockIcon, MailIcon, PhoneIcon, UserIcon } from 'lucide-react'
-import { Checkbox, Form, Input } from 'antd'
+import { ArrowRightIcon, CircleCheckIcon, CircleXIcon, LockIcon, MailIcon, PhoneIcon, UserIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { FormProvider, useWatch } from 'react-hook-form'
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
+import { useAppForm } from '@/shared/lib/forms'
 import { message } from '@/shared/lib/toast'
 import {
   AuthLogo,
   AuthMascot,
   checkRegistrationEmail,
   getAuthDestination,
-  getPasswordRequirements,
   getReturnUrl,
-  PasswordRequirements,
-  passwordValidationRule,
   register,
   RegistrationClosedNotice,
   SocialLoginButtons,
 } from '@/features/common/account/auth'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
+import { passwordError, PasswordRequirements, validatePassword } from '@/entities/account/account'
 import { useSession } from '@/entities/account/session'
 import { m } from '@/shared/config/i18n'
 import './register.css'
-import { Alert } from '@/shared/ui/core'
+import { Alert, Checkbox, FormField, Input, PasswordInput, Spinner } from '@/shared/ui/core'
 
 // Link văn bản pháp lý lấy từ cấu hình (nhóm Pháp lý & đồng ý); chưa có trang thì chỉ hiện chữ.
 function LegalLink({ href, children }) {
@@ -36,8 +35,17 @@ function LegalLink({ href, children }) {
   )
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMPTY = { full_name: '', email: '', password: '', confirm_password: '', terms: false }
+const LABEL = 'text-sm font-semibold text-gray-700 dark:text-gray-300'
+const CONTROL = '!rounded-full !h-11 !text-base'
+
 // Trạng thái kiểm tra email hiện bằng biểu tượng trong ô để form không đổi chiều cao.
-const EMAIL_VALIDATE_STATUS = { checking: 'validating', available: 'success', taken: 'error' }
+const EMAIL_STATUS_ICON = {
+  checking: <Spinner size={14} />,
+  available: <CircleCheckIcon aria-hidden className="text-[#52c41a]" />,
+  taken: <CircleXIcon aria-hidden className="text-[#ff4d4f]" />,
+}
 
 export default function Register() {
   const { settings, siteName } = useSiteSettings()
@@ -52,23 +60,22 @@ export default function Register() {
   const [passwordVisibility, setPasswordVisibility] = useState({ password: false, confirm_password: false })
   const [validationFailed, setValidationFailed] = useState(false)
   const [emailCheck, setEmailCheck] = useState({ status: 'idle', message: '' })
-  const [form] = Form.useForm()
-  const password = Form.useWatch('password', form) || ''
-  const email = Form.useWatch('email', form) || ''
-  const confirmPassword = Form.useWatch('confirm_password', form) || ''
-  const fullName = Form.useWatch('full_name', form) || ''
-  const termsAccepted = Boolean(Form.useWatch('terms', form))
+  const form = useAppForm({ defaultValues: EMPTY })
+  const [fullName = '', email = '', password = '', confirmPassword = '', termsAccepted] = useWatch({
+    control: form.control,
+    name: ['full_name', 'email', 'password', 'confirm_password', 'terms'],
+  })
   const registrationReady = (
     fullName.trim().length > 0
     && emailCheck.status === 'available'
-    && Object.values(getPasswordRequirements(password)).every(Boolean)
+    && Boolean(password) && !passwordError(password)
     && confirmPassword === password
-    && termsAccepted
+    && Boolean(termsAccepted)
   )
 
   useEffect(() => {
     const normalized = email.trim().toLowerCase()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
+    if (!EMAIL_PATTERN.test(normalized)) {
       setEmailCheck({ status: 'idle', message: '' })
       return undefined
     }
@@ -97,7 +104,8 @@ export default function Register() {
   }, [email])
 
   function clearPasswords() {
-    form.resetFields(['password', 'confirm_password'])
+    form.resetField('password')
+    form.resetField('confirm_password')
   }
 
   function switchMode(nextMode) {
@@ -112,7 +120,7 @@ export default function Register() {
 
   async function onFinish(values) {
     if (emailCheck.status === 'taken') {
-      form.setFields([{ name: 'email', errors: ['Email này đã được sử dụng.'] }])
+      form.setError('email', { type: 'server', message: 'Email này đã được sử dụng.' })
       return
     }
     if (!executeRecaptcha) {
@@ -198,160 +206,157 @@ export default function Register() {
             <Alert tone="error" title={error} className="mb-4 !rounded-xl" onClose={() => setError('')} />
           )}
 
-          <Form
-            form={form}
-            layout="vertical"
-            onFinish={onFinish}
-            onFinishFailed={() => {
-              clearPasswords()
-              setActiveMascotField(null)
-              setValidationFailed(true)
-            }}
-            requiredMark={false}
-          >
-            <div className="reg-grid">
-              <Form.Item
-                name="full_name"
-                label={<span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Họ và tên</span>}
-                rules={[{ required: true, message: 'Vui lòng nhập họ tên' }]}
-              >
-                <Input
-                  size="large"
-                  prefix={<UserIcon />}
-                  autoComplete="name"
-                  placeholder="Nhập họ và tên"
-                  className="!rounded-full !h-11 !text-base"
-                />
-              </Form.Item>
-              <Form.Item
-                name="email"
-                label={<span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Email</span>}
-                rules={[
-                  { required: true, message: 'Vui lòng nhập email' },
-                  { type: 'email', message: 'Email không hợp lệ' },
-                ]}
-                validateStatus={EMAIL_VALIDATE_STATUS[emailCheck.status]}
-                hasFeedback={emailCheck.status in EMAIL_VALIDATE_STATUS}
-                help={emailCheck.message || undefined}
-              >
-                <Input
-                  size="large"
-                  autoComplete="email"
-                  prefix={<MailIcon />}
-                  placeholder="ten@email.com"
-                  onFocus={() => focusMascotField('email')}
-                  onBlur={() => setActiveMascotField(null)}
-                  className="!rounded-full !h-11 !text-base"
-                />
-              </Form.Item>
-              <Form.Item
-                name="password"
-                validateTrigger="onBlur"
-                label={<span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Mật khẩu</span>}
-                rules={[
-                  { required: true, message: 'Vui lòng nhập mật khẩu' },
-                  { validator: passwordValidationRule },
-                ]}
-              >
-                <Input.Password
-                  size="large"
-                  autoComplete="new-password"
-                  prefix={<LockIcon />}
-                  placeholder="Nhập mật khẩu"
-                  onFocus={() => focusMascotField('password')}
-                  onBlur={() => setActiveMascotField(null)}
-                  visibilityToggle={{
-                    visible: passwordVisibility.password,
-                    onVisibleChange: (visible) => {
-                      setPasswordVisibility((current) => ({ ...current, password: visible }))
-                      focusMascotField('password')
-                    },
-                  }}
-                  className="!rounded-full !h-11 !text-base"
-                />
-              </Form.Item>
-              {password && (
-                <div className="reg-requirements">
-                  <PasswordRequirements password={password} />
-                </div>
-              )}
-              <Form.Item
-                name="confirm_password"
-                label={<span className="text-sm font-semibold text-gray-700 dark:text-gray-300">Xác nhận mật khẩu</span>}
-                dependencies={['password']}
-                rules={[
-                  { required: true, message: 'Vui lòng xác nhận mật khẩu' },
-                  ({ getFieldValue }) => ({
-                    validator(_, value) {
-                      if (!value || getFieldValue('password') === value) return Promise.resolve()
-                      return Promise.reject(new Error('Mật khẩu xác nhận không khớp'))
-                    },
-                  }),
-                ]}
-              >
-                <Input.Password
-                  size="large"
-                  autoComplete="new-password"
-                  prefix={<LockIcon />}
-                  placeholder="Nhập lại mật khẩu"
-                  onFocus={() => focusMascotField('confirm_password')}
-                  onBlur={() => setActiveMascotField(null)}
-                  visibilityToggle={{
-                    visible: passwordVisibility.confirm_password,
-                    onVisibleChange: (visible) => {
-                      setPasswordVisibility((current) => ({ ...current, confirm_password: visible }))
-                      focusMascotField('confirm_password')
-                    },
-                  }}
-                  className="!rounded-full !h-11 !text-base"
-                />
-              </Form.Item>
-            </div>
-            <Form.Item
-              name="terms"
-              className="reg-terms"
-              valuePropName="checked"
-              rules={[
-                {
-                  validator: (_, value) => (
-                    value ? Promise.resolve() : Promise.reject(new Error('Bạn cần đồng ý với điều khoản để tiếp tục'))
-                  ),
-                },
-              ]}
+          <FormProvider {...form}>
+            <form
+              noValidate
+              onSubmit={form.handleSubmit(onFinish, () => {
+                clearPasswords()
+                setActiveMascotField(null)
+                setValidationFailed(true)
+              })}
             >
-              <Checkbox className="!items-start">
-                <span className="text-sm text-gray-600 dark:text-gray-300">
-                  Tôi đã đọc và đồng ý với{' '}
-                  <LegalLink href={settings.legal_terms_url}>Điều khoản dịch vụ</LegalLink>{' '}
-                  và{' '}
-                  <LegalLink href={settings.legal_privacy_url}>Chính sách quyền riêng tư</LegalLink>{' '}
-                  của {siteName}.
-                </span>
-              </Checkbox>
-            </Form.Item>
-            <button
-              type="submit"
-              disabled={loading}
-              className="reg-submit flex h-11 w-full items-center justify-center gap-2.5 rounded-full px-6 text-base font-bold text-white cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
-            >
-              {loading ? (
-                <>
-                  <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="white" strokeWidth="4"/>
-                    <path className="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                  </svg>
-                  Đang tạo tài khoản...
-                </>
-              ) : (
-                <>
-                  Đăng ký
-                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/20">
-                    <ArrowRightIcon className="text-xs" />
+              <div className="reg-grid">
+                <FormField
+                  name="full_name"
+                  required={false}
+                  label={<span className={LABEL}>Họ và tên</span>}
+                  rules={{ required: 'Vui lòng nhập họ tên' }}
+                >
+                  <Input size="lg" prefix={<UserIcon />} autoComplete="name" placeholder="Nhập họ và tên" className={CONTROL} />
+                </FormField>
+                <FormField
+                  name="email"
+                  required={false}
+                  label={<span className={LABEL}>Email</span>}
+                  rules={{
+                    required: 'Vui lòng nhập email',
+                    pattern: { value: EMAIL_PATTERN, message: 'Email không hợp lệ' },
+                  }}
+                  description={emailCheck.message || undefined}
+                  className={emailCheck.status === 'taken' ? 'reg-email--taken' : undefined}
+                >
+                  {({ fieldState, ...field }) => (
+                    <Input
+                      {...field}
+                      size="lg"
+                      autoComplete="email"
+                      prefix={<MailIcon />}
+                      suffix={EMAIL_STATUS_ICON[emailCheck.status]}
+                      invalid={emailCheck.status === 'taken' || Boolean(fieldState.error)}
+                      placeholder="ten@email.com"
+                      onFocus={() => focusMascotField('email')}
+                      onBlur={() => {
+                        field.onBlur()
+                        setActiveMascotField(null)
+                      }}
+                      className={CONTROL}
+                    />
+                  )}
+                </FormField>
+                <FormField
+                  name="password"
+                  required={false}
+                  label={<span className={LABEL}>Mật khẩu</span>}
+                  rules={{ required: 'Vui lòng nhập mật khẩu', validate: validatePassword() }}
+                >
+                  {({ fieldState: _fieldState, ...field }) => (
+                    <PasswordInput
+                      {...field}
+                      size="lg"
+                      autoComplete="new-password"
+                      prefix={<LockIcon />}
+                      placeholder="Nhập mật khẩu"
+                      onFocus={() => focusMascotField('password')}
+                      onBlur={() => {
+                        field.onBlur()
+                        setActiveMascotField(null)
+                      }}
+                      visible={passwordVisibility.password}
+                      onVisibleChange={(visible) => {
+                        setPasswordVisibility((current) => ({ ...current, password: visible }))
+                        focusMascotField('password')
+                      }}
+                      className={CONTROL}
+                    />
+                  )}
+                </FormField>
+                {password && (
+                  <div className="reg-requirements">
+                    <PasswordRequirements password={password} />
+                  </div>
+                )}
+                <FormField
+                  name="confirm_password"
+                  required={false}
+                  label={<span className={LABEL}>Xác nhận mật khẩu</span>}
+                  rules={{
+                    required: 'Vui lòng xác nhận mật khẩu',
+                    validate: (value, values) => !value || value === values.password || 'Mật khẩu xác nhận không khớp',
+                    deps: ['password'],
+                  }}
+                >
+                  {({ fieldState: _fieldState, ...field }) => (
+                    <PasswordInput
+                      {...field}
+                      size="lg"
+                      autoComplete="new-password"
+                      prefix={<LockIcon />}
+                      placeholder="Nhập lại mật khẩu"
+                      onFocus={() => focusMascotField('confirm_password')}
+                      onBlur={() => {
+                        field.onBlur()
+                        setActiveMascotField(null)
+                      }}
+                      visible={passwordVisibility.confirm_password}
+                      onVisibleChange={(visible) => {
+                        setPasswordVisibility((current) => ({ ...current, confirm_password: visible }))
+                        focusMascotField('confirm_password')
+                      }}
+                      className={CONTROL}
+                    />
+                  )}
+                </FormField>
+              </div>
+              <FormField
+                name="terms"
+                valuePropName="checked"
+                className="reg-terms"
+                rules={{ validate: (value) => Boolean(value) || 'Bạn cần đồng ý với điều khoản để tiếp tục' }}
+              >
+                <Checkbox>
+                  <span className="text-sm text-gray-600 dark:text-gray-300">
+                    Tôi đã đọc và đồng ý với{' '}
+                    <LegalLink href={settings.legal_terms_url}>Điều khoản dịch vụ</LegalLink>{' '}
+                    và{' '}
+                    <LegalLink href={settings.legal_privacy_url}>Chính sách quyền riêng tư</LegalLink>{' '}
+                    của {siteName}.
                   </span>
-                </>
-              )}
-            </button>
-          </Form>
+                </Checkbox>
+              </FormField>
+              <button
+                type="submit"
+                disabled={loading}
+                className="reg-submit flex h-11 w-full items-center justify-center gap-2.5 rounded-full px-6 text-base font-bold text-white cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+              >
+                {loading ? (
+                  <>
+                    <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="white" strokeWidth="4"/>
+                      <path className="opacity-75" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                    </svg>
+                    Đang tạo tài khoản...
+                  </>
+                ) : (
+                  <>
+                    Đăng ký
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/20">
+                      <ArrowRightIcon className="text-xs" />
+                    </span>
+                  </>
+                )}
+              </button>
+            </form>
+          </FormProvider>
         </>
       )}
 

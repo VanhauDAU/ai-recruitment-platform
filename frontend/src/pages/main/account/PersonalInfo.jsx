@@ -106,7 +106,7 @@ export default function PersonalInfo() {
                 maxLength: { value: 255, message: 'Họ và tên quá dài.' },
               }}
             >
-              {(field) => <Input {...field} placeholder="Nhập họ và tên" onClear={() => field.onChange('')} />}
+              {({ fieldState: _fieldState, ...field }) => <Input {...field} placeholder="Nhập họ và tên" onClear={() => field.onChange('')} />}
             </FormField>
 
             <FormField name="date_of_birth" label={label(m.candidate_personal_info_dob())}>
@@ -118,7 +118,7 @@ export default function PersonalInfo() {
               label={label('Số điện thoại')}
               rules={{ pattern: { value: PHONE_PATTERN, message: 'Số điện thoại không hợp lệ (VD: 0912345678).' } }}
             >
-              {(field) => <Input {...field} placeholder="Nhập số điện thoại" inputMode="tel" onClear={() => field.onChange('')} />}
+              {({ fieldState: _fieldState, ...field }) => <Input {...field} placeholder="Nhập số điện thoại" inputMode="tel" onClear={() => field.onChange('')} />}
             </FormField>
 
             <Field

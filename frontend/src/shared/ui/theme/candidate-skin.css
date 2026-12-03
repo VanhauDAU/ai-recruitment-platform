@@ -199,3 +199,8 @@
 /* Button type="link" của antd dùng màu liên kết (#1677ff), không phải màu thương hiệu. */
 :root[data-skin='candidate'] .ds-btn--link { color: #1677ff; font-weight: 400; }
 :root[data-skin='candidate'] .ds-btn--link:hover:not(:disabled, [aria-disabled='true']) { color: #69b1ff; text-decoration: none; }
+/* Ô nhập antd: icon đầu/cuối cỡ theo chữ, sát chữ 4px, màu chữ; nút mắt mật khẩu xám nhạt. */
+:root[data-skin='candidate'] .ds-control { gap: 4px; }
+:root[data-skin='candidate'] .ds-control__affix { color: inherit; font-size: inherit; }
+:root[data-skin='candidate'] .ds-control__affix > svg { width: 1em; height: 1em; }
+:root[data-skin='candidate'] .ds-control__clear { color: rgb(0 0 0 / 0.45); }

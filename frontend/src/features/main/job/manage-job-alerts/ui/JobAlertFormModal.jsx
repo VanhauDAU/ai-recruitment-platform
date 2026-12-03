@@ -117,7 +117,7 @@ export default function JobAlertFormModal({
             }}
             required
           >
-            {(field) => (
+            {({ fieldState: _fieldState, ...field }) => (
               <Input
                 {...field}
                 autoFocus
@@ -142,7 +142,7 @@ export default function JobAlertFormModal({
               />
             </FormField>
             <FormField name="province_id" label="Tỉnh/Thành phố" className={FIELD}>
-              {(field) => (
+              {({ fieldState: _fieldState, ...field }) => (
                 <Combobox
                   {...field}
                   loading={provincesLoading}
