@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { RotateCwIcon } from 'lucide-react'
-import { Alert } from 'antd'
 import { getCandidateJobPreferences } from '@/entities/job/candidate-preferences'
 import { getCandidateProfile, updateCandidateProfile } from '@/entities/account/candidate-profile'
 import { jobKeys } from '@/entities/job/job'
@@ -9,7 +8,7 @@ import { JobPreferencesForm } from '@/features/main/job/configure-job-preference
 import { useSession } from '@/entities/account/session'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import PageLoading from '@/shared/ui/PageLoading'
-import { Button } from '@/shared/ui/core'
+import { Alert, Button } from '@/shared/ui/core'
 
 export default function JobPreferenceSettings() {
   const { setCurrentUser, user } = useSession()
@@ -45,20 +44,20 @@ export default function JobPreferenceSettings() {
   if (loadError) {
     return (
       <Alert
-        showIcon
-        type="error"
-        title="Chưa tải được cài đặt gợi ý việc làm"
-        description={loadError}
-        action={(
-          <Button
+ 
+ tone="error"
+ title="Chưa tải được cài đặt gợi ý việc làm"
+ description={loadError}
+ action={(
+ <Button
  aria-label="Thử lại"
  icon={<RotateCwIcon />}
  onClick={() => setReloadVersion((version) => version + 1)}
  >
-            Thử lại
-          </Button>
-        )}
-      />
+ Thử lại
+ </Button>
+ )}
+ />
     )
   }
 

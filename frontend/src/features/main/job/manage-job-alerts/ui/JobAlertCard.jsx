@@ -1,5 +1,4 @@
 import { PencilIcon, Trash2Icon } from 'lucide-react'
-import { Switch } from 'antd'
 import { Link } from 'react-router'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 import {
@@ -13,7 +12,7 @@ import {
   labelFor,
   jobAlertResultsPath,
 } from '../model/job-alert-form'
-import { Button } from '@/shared/ui/core'
+import { Button, Switch } from '@/shared/ui/core'
 
 function CriteriaChip({ children }) {
   if (!children) return null
@@ -101,12 +100,12 @@ export default function JobAlertCard({
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-medium text-slate-500">Nhận tin</span>
             <Switch
-              aria-label={`Nhận thông báo ${alert.keyword}`}
-              checked={Boolean(alert.is_active)}
-              loading={toggling}
-              disabled={interactionsDisabled}
-              onChange={(checked) => onToggle(alert, checked)}
-            />
+ aria-label={`Nhận thông báo ${alert.keyword}`}
+ checked={Boolean(alert.is_active)}
+ loading={toggling}
+ disabled={interactionsDisabled}
+ onChange={(checked) => onToggle(alert, checked)}
+ />
           </div>
         </div>
       </div>

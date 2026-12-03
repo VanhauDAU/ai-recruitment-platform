@@ -88,6 +88,9 @@
     transition: transform 150ms ease;
   }
   .ds-switch__thumb[data-checked] { transform: translateX(16px); }
+  .ds-switch--sm { width: 28px; height: 16px; }
+  .ds-switch--sm .ds-switch__thumb { width: 12px; height: 12px; }
+  .ds-switch--sm .ds-switch__thumb[data-checked] { transform: translateX(12px); }
 
   .ds-segmented {
     display: inline-flex;

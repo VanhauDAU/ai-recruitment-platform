@@ -1,7 +1,8 @@
 import { Select as BaseSelect } from '@base-ui/react/select'
-import { Check, ChevronsUpDown } from 'lucide-react'
+import { Check, ChevronDown, ChevronsUpDown } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
+import { currentSkin } from '@/shared/ui/theme/skin'
 import { useFieldControlProps } from './field-context'
 import './control.css'
 import './overlay.css'
@@ -86,7 +87,8 @@ export default function Select({
         <BaseSelect.Value className="ds-control__value" data-placeholder={hasValue ? undefined : ''}>
           {display}
         </BaseSelect.Value>
-        <BaseSelect.Icon render={<ChevronsUpDown aria-hidden className="ds-control__chevron" />} />
+        {/* Cổng ứng viên giữ mũi tên xuống đơn như Select antd cũ. */}
+        <BaseSelect.Icon render={currentSkin() === 'candidate' ? <ChevronDown aria-hidden className="ds-control__chevron" /> : <ChevronsUpDown aria-hidden className="ds-control__chevron" />} />
       </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner className="ds-positioner" sideOffset={4} alignItemWithTrigger={false}>

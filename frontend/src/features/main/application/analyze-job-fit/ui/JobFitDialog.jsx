@@ -1,9 +1,9 @@
-import { Alert, Modal } from 'antd'
+import { Modal } from 'antd'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { CvChoice } from '@/entities/cv/cv'
 import { ProcvMascot } from '@/shared/ui/mascot'
-import { Button, LoadingState, SkeletonBlock } from '@/shared/ui/core'
+import { Alert, Button, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 import { analysisErrorCopy, isAnalysisActive, requestErrorCopy } from '../model/job-fit'
 import { useJobFit } from '../model/use-job-fit'
 import JobFitResult from './JobFitResult'
@@ -105,10 +105,10 @@ export default function JobFitDialog({ job, onClose, onApply }) {
           </div>
         )}
 
-        {fit.requestError && <Alert type="error" showIcon message={requestErrorCopy(fit.requestError)} />}
+        {fit.requestError && <Alert tone="error" title={requestErrorCopy(fit.requestError)} />}
         {!showPicker && isAnalysisActive(analysis) && <Progress status={analysis.status} cvTitle={analysis.cv?.title} />}
         {!showPicker && analysis?.status === 'failed' && (
-          <Alert type="warning" showIcon message={analysisErrorCopy(analysis.error_code)} />
+          <Alert tone="warning" title={analysisErrorCopy(analysis.error_code)} />
         )}
         {showResult && (
           <JobFitResult

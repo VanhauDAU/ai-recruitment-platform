@@ -1,11 +1,10 @@
 import { Fragment } from 'react'
 import { MapPinIcon } from 'lucide-react'
-import { Pagination } from 'antd'
 import { m } from '@/shared/config/i18n'
 import { PAGE_SIZE } from '../../lib/job-list-params'
 import { shortPlaceName } from '../../lib/nearby-params'
 import NearbyJobCard from './NearbyJobCard'
-import { Button, SkeletonBlock } from '@/shared/ui/core'
+import { Button, Pagination, SkeletonBlock } from '@/shared/ui/core'
 
 function groupHeading(kind, provinceName) {
   if (kind === 'province_wide') return m.candidate_nearby_group_province({ province: shortPlaceName(provinceName || '') })
@@ -85,15 +84,15 @@ export default function NearbyResults({
         )
       })}
       {count > PAGE_SIZE && (
-        <Pagination
-          className="nearby-results__pagination"
-          current={page}
-          pageSize={PAGE_SIZE}
-          total={count}
-          showSizeChanger={false}
-          onChange={onPageChange}
-          size="small"
-        />
+        <Pagination showRange={false}
+ className="nearby-results__pagination"
+ page={page}
+ pageSize={PAGE_SIZE}
+ total={count}
+ 
+ onChange={onPageChange}
+ size="sm"
+ />
       )}
     </div>
   )

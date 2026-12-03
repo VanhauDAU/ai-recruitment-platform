@@ -8,18 +8,34 @@ import './display.css'
 /**
  * Phân trang phía server. Hiện "1–20 trên 120" và các trang; trên mobile chỉ còn trước/sau
  * và trang hiện tại. `pageSizeOptions` + `onPageSizeChange` cho phép đổi số dòng.
+ * `showRange={false}` bỏ dòng khoảng; `simple` chỉ còn trước / "trang / tổng" / sau (khi chỗ
+ * hẹp); `size="sm"` ô trang 24px.
  */
-export default function Pagination({ page, pageSize, total, onChange, pageSizeOptions, onPageSizeChange, className }) {
+export default function Pagination({
+  page,
+  pageSize,
+  total,
+  onChange,
+  pageSizeOptions,
+  onPageSizeChange,
+  showRange = true,
+  simple = false,
+  size,
+  className,
+  'aria-label': label = m.ui_pagination_label(),
+}) {
   const pageCount = Math.max(1, Math.ceil((total || 0) / pageSize))
   if (!total) return null
   const number = new Intl.NumberFormat(getIntlLocale())
   const from = (page - 1) * pageSize + 1
   const to = Math.min(page * pageSize, total)
   return (
-    <nav aria-label={m.ui_pagination_label()} className={cx('ds-pagination', className)}>
-      <span className="ds-pagination__range">
-        {m.ui_pagination_range({ from: number.format(from), to: number.format(to), total: number.format(total) })}
-      </span>
+    <nav aria-label={label} className={cx('ds-pagination', size === 'sm' && 'ds-pagination--sm', className)}>
+      {showRange && (
+        <span className="ds-pagination__range">
+          {m.ui_pagination_range({ from: number.format(from), to: number.format(to), total: number.format(total) })}
+        </span>
+      )}
       <div className="ds-pagination__pages">
         {pageSizeOptions && onPageSizeChange && (
           <Select
@@ -36,7 +52,8 @@ export default function Pagination({ page, pageSize, total, onChange, pageSizeOp
             <button type="button" className="ds-pager" disabled={page <= 1} aria-label={m.ui_pagination_prev()} onClick={() => onChange(page - 1)}>
               <ChevronLeft aria-hidden />
             </button>
-            {pageWindow(page, pageCount).map((item, index) => (item === 'gap'
+            {simple && <span className="ds-pager ds-pager--simple" aria-current="page">{number.format(page)} / {number.format(pageCount)}</span>}
+            {!simple && pageWindow(page, pageCount).map((item, index) => (item === 'gap'
               ? <span key={`gap-${index}`} className="ds-pager ds-pager--gap" aria-hidden>…</span>
               : (
                 <button

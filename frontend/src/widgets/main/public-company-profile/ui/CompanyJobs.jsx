@@ -1,6 +1,5 @@
 import { RotateCwIcon, SearchIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Pagination } from 'antd'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
@@ -12,6 +11,7 @@ import {
 import { COMPANY_JOBS_PAGE_SIZE, useCompanyJobs } from '../model/use-company-jobs'
 import CompanyJobCard from './CompanyJobCard'
 import { getIntlLocale, m } from '@/shared/config/i18n'
+import { Pagination } from '@/shared/ui/core'
 
 const PREVIEW_COUNT = 5
 const SKELETON_COUNT = 3
@@ -251,13 +251,13 @@ export function CompanyJobsTab({ company, q, location, category, page }) {
 
           {count > COMPANY_JOBS_PAGE_SIZE && (
             <div className="mt-6 flex justify-center">
-              <Pagination
-                current={page}
-                pageSize={COMPANY_JOBS_PAGE_SIZE}
-                total={count}
-                showSizeChanger={false}
-                onChange={(nextPage) => show({ q, page: nextPage })}
-              />
+              <Pagination showRange={false}
+ page={page}
+ pageSize={COMPANY_JOBS_PAGE_SIZE}
+ total={count}
+ 
+ onChange={(nextPage) => show({ q, page: nextPage })}
+ />
             </div>
           )}
         </section>

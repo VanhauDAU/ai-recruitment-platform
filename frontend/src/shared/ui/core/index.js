@@ -1,6 +1,7 @@
 // Bộ component core của design system ProCV (ADR-0036). Mỗi component tự import CSS của
 // nó nên chunk chỉ kéo style của thứ thực sự dùng; barrel này chỉ re-export.
 export { default as Alert } from './Alert'
+export { default as Autocomplete } from './Autocomplete'
 export { default as Avatar } from './Avatar'
 export { CountBadge, default as Badge, StatusDot } from './Badge'
 export { default as Button, IconButton, LinkButton, TextLink } from './Button'

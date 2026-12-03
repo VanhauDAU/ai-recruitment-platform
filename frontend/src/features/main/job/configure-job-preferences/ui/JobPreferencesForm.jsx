@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
-import { Checkbox, Form, InputNumber, Radio, Select, Switch } from 'antd'
+import { Checkbox, Form, InputNumber, Radio, Select } from 'antd'
 import { ListIcon, UserIcon } from 'lucide-react'
 import { RECRUITER_VISIBILITY_QUERY_KEY } from '@/entities/job/candidate-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
@@ -18,7 +18,7 @@ import { useJobPreferenceCatalog } from '../model/use-job-preference-catalog'
 import DesiredPositionTagsInput from './DesiredPositionTagsInput'
 import JobSpecializationPicker from './JobSpecializationPicker'
 import { getIntlLocale } from '@/shared/config/i18n'
-import { Button } from '@/shared/ui/core'
+import { Button, Switch } from '@/shared/ui/core'
 
 const DROPDOWN_CLASS_NAME = '!rounded-2xl !p-1 !shadow-lg [&_.ant-select-item-option]:!rounded-xl'
 
@@ -250,7 +250,7 @@ export default function JobPreferencesForm({ preference, profile, onProfileSaved
       ) : (
         <div className="mb-2 flex items-center gap-3">
           <Form.Item name="willing_to_relocate" valuePropName="checked" noStyle>
-            <Switch checkedChildren="Có" unCheckedChildren="Không" size="small" />
+            <Switch checkedChildren="Có" unCheckedChildren="Không" size="sm" />
           </Form.Item>
           <span className="text-xs text-slate-700">Sẵn sàng thay đổi địa điểm làm việc</span>
         </div>

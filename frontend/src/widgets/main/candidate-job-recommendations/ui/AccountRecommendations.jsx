@@ -1,12 +1,11 @@
 import { RotateCwIcon, SettingsIcon } from 'lucide-react'
-import { Alert, Pagination } from 'antd'
 import { Link } from 'react-router'
 import { EnableAiRecommendationButton } from '@/features/main/job/toggle-ai-recommendation'
 import { m } from '@/shared/config/i18n'
 import { MascotEmpty, ProcvMascot } from '@/shared/ui/mascot'
 import MatchingJobCard from './MatchingJobCard'
 import SetupState from './SetupState'
-import { Button, SkeletonBlock } from '@/shared/ui/core'
+import { Alert, Button, Pagination, SkeletonBlock } from '@/shared/ui/core'
 
 const SETTINGS_PATH = '/tai-khoan/cai-dat-goi-y-viec-lam'
 
@@ -59,12 +58,12 @@ export default function AccountRecommendations({ data, hiddenIds, hide, page, pe
       {query.isPending && <AccountLoading />}
       {query.isError && (
         <Alert
-          showIcon
-          type="error"
-          title="Không thể tải việc làm phù hợp"
-          description="Kết nối chưa ổn định. Vui lòng thử lại."
-          action={<Button icon={<RotateCwIcon />} onClick={() => query.refetch()}>Thử lại</Button>}
-        />
+ 
+ tone="error"
+ title="Không thể tải việc làm phù hợp"
+ description="Kết nối chưa ổn định. Vui lòng thử lại."
+ action={<Button icon={<RotateCwIcon />} onClick={() => query.refetch()}>Thử lại</Button>}
+ />
       )}
       {data?.status === 'preferences_required' && <SetupState cvEnabled={data.cv_recommendations_enabled} />}
       {data?.status === 'consent_required' && <SetupState consentRequired />}
@@ -110,13 +109,13 @@ export default function AccountRecommendations({ data, hiddenIds, hide, page, pe
 
           {(data.pagination?.total_pages || 0) > 1 && (
             <div className="flex justify-center rounded-2xl border border-slate-200 bg-white py-4">
-              <Pagination
-                current={page}
-                pageSize={data.pagination.page_size}
-                total={data.pagination.total}
-                showSizeChanger={false}
-                onChange={setPage}
-              />
+              <Pagination showRange={false}
+ page={page}
+ pageSize={data.pagination.page_size}
+ total={data.pagination.total}
+ 
+ onChange={setPage}
+ />
             </div>
           )}
         </>

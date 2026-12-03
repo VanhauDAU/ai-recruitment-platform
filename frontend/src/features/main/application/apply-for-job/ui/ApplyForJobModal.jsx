@@ -1,7 +1,7 @@
 // Modal ứng tuyển: compose UI từ model hook + các section component.
 // Nghiệp vụ (load CV, upload, validate, submit) nằm ở ../model/use-apply-form.
 import { ChevronDownIcon, CircleAlertIcon, FolderIcon, ShieldCheckIcon } from 'lucide-react'
-import { Alert, Checkbox, Modal, Select, Spin } from 'antd'
+import { Checkbox, Modal, Select, Spin } from 'antd'
 import { CvChoice } from '@/entities/cv/cv'
 import { DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { INITIAL_VISIBLE_CVS, UPLOAD_CHOICE_ID, useApplyForm } from '../model/use-apply-form'
@@ -9,7 +9,7 @@ import ContactFields from './ContactFields'
 import CoverLetterField from './CoverLetterField'
 import UploadChoice from './UploadChoice'
 import './apply-form.css'
-import { Button } from '@/shared/ui/core'
+import { Alert, Button } from '@/shared/ui/core'
 
 export default function ApplyForJobModal({
   open,
@@ -74,7 +74,7 @@ export default function ApplyForJobModal({
           </p>
         )}
         {form.error && (
-          <Alert type="error" showIcon title={form.error} closable onClose={() => form.setError('')} className="af-alert" />
+          <Alert tone="error" title={form.error} onClose={() => form.setError('')} className="af-alert" />
         )}
 
         <section aria-labelledby="application-cv-heading">

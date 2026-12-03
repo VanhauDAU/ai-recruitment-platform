@@ -1,11 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert } from 'antd'
 import { applicationKeys, getMyTalentPools, withdrawFromTalentPool } from '@/entities/application/application'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { message } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
-import { Button, EmptyState, LoadingState, SkeletonBlock } from '@/shared/ui/core'
+import { Alert, Button, EmptyState, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 
 /** Which employers keep the candidate's profile, and the right to leave. */
 export default function MyTalentPools() {
@@ -33,7 +32,7 @@ export default function MyTalentPools() {
   }
 
   if (query.isPending) return <LoadingState delay={600} fallback={<SkeletonBlock rows={4} className="p-5" />} />
-  if (query.isError) return <Alert showIcon type="error" className="!m-5" title="Không tải được danh sách" />
+  if (query.isError) return <Alert tone="error" className="!m-5" title="Không tải được danh sách" />
   if (!entries.length) {
     return <EmptyState illustration="default" className="py-10" description="Chưa nhà tuyển dụng nào lưu hồ sơ của bạn vào kho ứng viên tiềm năng" />
   }

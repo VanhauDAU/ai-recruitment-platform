@@ -1,12 +1,12 @@
 import { CloudUploadIcon, FileCheck2Icon, FolderOpenIcon, LockIcon, UsersIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Alert } from 'antd'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { getMyCvs } from '@/entities/cv/cv'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { UploadCvForm } from '@/features/main/cv/upload-cv'
 import UploadCvSuccess from './ui/UploadCvSuccess'
+import { Alert } from '@/shared/ui/core'
 
 const BENEFITS = [
   { icon: FolderOpenIcon, tone: 'bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]', title: 'Luôn sẵn trong tài khoản', text: 'Xem bản gốc và quản lý CV của bạn ở mọi thiết bị.' },
@@ -41,11 +41,11 @@ export default function UploadCv() {
           </p>
           {limitReached && (
             <Alert
-              type="warning"
-              showIcon
-              title={`Hiện tại tài khoản của bạn chỉ hỗ trợ tạo ${maxCvs} CV!`}
-              description={<>Hãy xóa bớt CV không dùng trong <Link to="/tai-khoan/cv-cua-toi">CV của tôi</Link> để tải CV mới.</>}
-            />
+ tone="warning"
+ 
+ title={`Hiện tại tài khoản của bạn chỉ hỗ trợ tạo ${maxCvs} CV!`}
+ description={<>Hãy xóa bớt CV không dùng trong <Link to="/tai-khoan/cv-cua-toi">CV của tôi</Link> để tải CV mới.</>}
+ />
           )}
           <UploadCvForm disabled={limitReached} onUploaded={setUploadedCv} />
 

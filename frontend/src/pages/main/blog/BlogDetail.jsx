@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Drawer, Tag } from 'antd'
+import { Drawer } from 'antd'
 import { Link, useParams } from 'react-router'
 import { BLOG_ROOT, BlogPostContent, blogCategoryPath, formatBlogDate, getBlogCategories, getBlogPost } from '@/entities/content/blog'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
@@ -175,9 +175,9 @@ export default function BlogDetail() {
                         to={`${BLOG_ROOT}?tag=${encodeURIComponent(tag.slug)}`}
                         className="!text-inherit no-underline"
                       >
-                        <Tag className="m-0 cursor-pointer !border-slate-200 !bg-slate-50 !text-slate-700 hover:!border-[var(--brand-primary)] hover:!bg-[var(--brand-primary-soft)] hover:!text-[var(--brand-primary)]">
+                        <span className="inline-block rounded border px-[7px] text-xs leading-5 cursor-pointer border-slate-200 bg-slate-50 text-slate-700 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary)]">
                           {tag.name}
-                        </Tag>
+                        </span>
                       </Link>
                     ))}
                   </div>

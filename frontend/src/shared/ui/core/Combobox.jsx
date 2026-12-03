@@ -1,9 +1,10 @@
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
-import { Check, ChevronsUpDown, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronsUpDown, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { matchesQuery } from '@/shared/lib/text'
+import { currentSkin } from '@/shared/ui/theme/skin'
 import { useFieldControlProps } from './field-context'
 import Spinner from './Spinner'
 import './control.css'
@@ -137,7 +138,7 @@ export default function Combobox({
           </BaseCombobox.Clear>
         )}
         <BaseCombobox.Trigger className="ds-control__clear" aria-label={placeholder}>
-          <ChevronsUpDown aria-hidden />
+          {currentSkin() === 'candidate' ? <ChevronDown aria-hidden /> : <ChevronsUpDown aria-hidden />}
         </BaseCombobox.Trigger>
       </BaseCombobox.InputGroup>
       <BaseCombobox.Portal>

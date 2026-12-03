@@ -1,6 +1,5 @@
 import { BanIcon, CalendarIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, FileTextIcon, InfoIcon, MessageCircleIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Pagination } from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CANDIDATE_APPLICATION_FILTERS, applicationKeys, getCandidateApplications, useApplicationRules } from '@/entities/application/application'
@@ -10,7 +9,7 @@ import { useSiteSettings } from '@/entities/system/site-settings'
 import { CandidateApplicationActions } from '@/features/main/application/manage-candidate-application'
 import { m } from '@/shared/config/i18n'
 import { MASCOT_SCENES, MascotEmpty } from '@/shared/ui/mascot'
-import { Button, EmptyState, LoadingState, SkeletonBlock, Tooltip } from '@/shared/ui/core'
+import { Button, EmptyState, LoadingState, Pagination, SkeletonBlock, Tooltip } from '@/shared/ui/core'
 import {
   APPLICATION_STAGES,
   buildApplicationTimeline,
@@ -284,14 +283,14 @@ export default function AppliedJobs() {
             {!visible.length && <EmptyState illustration="default" description="Không có hồ sơ nào ở trạng thái này" />}
           </div>
           {visible.length > PAGE_SIZE && (
-            <Pagination
-              className="applied-jobs__pagination"
-              current={page}
-              pageSize={PAGE_SIZE}
-              total={visible.length}
-              onChange={changePage}
-              showSizeChanger={false}
-            />
+            <Pagination showRange={false}
+ className="applied-jobs__pagination"
+ page={page}
+ pageSize={PAGE_SIZE}
+ total={visible.length}
+ onChange={changePage}
+ 
+ />
           )}
         </>
       )}

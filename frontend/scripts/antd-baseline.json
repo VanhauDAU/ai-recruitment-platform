@@ -4,14 +4,14 @@
   "features/admin": 67,
   "features/common": 21,
   "features/employer": 0,
-  "features/main": 31,
+  "features/main": 20,
   "pages/admin": 5,
   "pages/common": 0,
   "pages/employer": 0,
-  "pages/main": 26,
+  "pages/main": 16,
   "shared": 6,
   "widgets/admin": 89,
   "widgets/common": 0,
   "widgets/employer": 0,
-  "widgets/main": 5
+  "widgets/main": 1
 }

@@ -1,8 +1,8 @@
-import { Switch } from 'antd'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { useAiRecommendation } from '../model/use-ai-recommendation'
 import AiRecommendationConfirmModal from './AiRecommendationConfirmModal'
+import { Switch } from '@/shared/ui/core'
 
 // Công tắc "Gợi ý việc làm": bật hay tắt đều hỏi lại bằng popup trước khi lưu.
 export default function AiRecommendationSwitch() {
@@ -21,12 +21,12 @@ export default function AiRecommendationSwitch() {
   return (
     <>
       <Switch
-        aria-label={m.candidate_reco_toggle_label()}
-        checked={enabled}
-        disabled={loading}
-        loading={saving}
-        onChange={(next) => setPending(next ? 'enable' : 'disable')}
-      />
+ aria-label={m.candidate_reco_toggle_label()}
+ checked={enabled}
+ disabled={loading}
+ loading={saving}
+ onChange={(next) => setPending(next ? 'enable' : 'disable')}
+ />
       <AiRecommendationConfirmModal mode={pending} saving={saving} onCancel={() => setPending(null)} onConfirm={confirm} />
     </>
   )

@@ -1,5 +1,4 @@
 import { ArrowRightIcon, CheckIcon, CircleCheckIcon, MapPinIcon, PencilIcon, RotateCwIcon, ShieldCheckIcon, StarIcon } from 'lucide-react'
-import { Alert } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { toBlob } from 'html-to-image'
 import { Link } from 'react-router'
@@ -8,7 +7,7 @@ import { formatLocations, formatSalary, getCvJobRecommendations, jobDetailPath }
 import { CvDownloadButton } from '@/features/main/cv/export-cv-pdf'
 import { RecruiterVisibilityControl } from '@/features/main/cv/update-recruiter-visibility'
 import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
-import { Button, LoadingState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
+import { Alert, Button, LoadingState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
 
 function displayCvTitle(title) {
   const normalized = (title || '').trim()
@@ -244,7 +243,7 @@ export default function CvSaveSuccessView({ publicId, savedCv = null, savedVersi
     return () => { active = false }
   }, [cv?.latest_version_public_id, previewRetry, publicId, version])
 
-  if (error) return <div className="mx-auto max-w-3xl px-4 py-16"><Alert showIcon type="error" title="Không thể tải CV vừa lưu" description="Vui lòng quay lại trang quản lý CV và thử lại." action={<Link to="/tai-khoan/cv-cua-toi">Quản lý CV</Link>} /></div>
+  if (error) return <div className="mx-auto max-w-3xl px-4 py-16"><Alert tone="error" title="Không thể tải CV vừa lưu" description="Vui lòng quay lại trang quản lý CV và thử lại." action={<Link to="/tai-khoan/cv-cua-toi">Quản lý CV</Link>} /></div>
   if (!cv) return <div className="mx-auto grid max-w-[1180px] gap-6 px-4 py-8 lg:grid-cols-[410px_1fr]"><SkeletonBlock rows={16} /><SkeletonBlock rows={14} /></div>
 
   const jobs = recommendations || { results: [], related_positions: [], focus_keyword: '' }

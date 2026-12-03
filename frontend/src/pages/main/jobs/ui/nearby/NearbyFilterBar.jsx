@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { CrosshairIcon, FilterIcon, SearchIcon } from 'lucide-react'
-import { Badge, Checkbox, Drawer, Select } from 'antd'
+import { Checkbox, Drawer, Select } from 'antd'
 import { SALARY_RANGES } from '@/entities/job/job'
 import { searchGeoPlaces } from '@/entities/system/location'
 import { m } from '@/shared/config/i18n'
-import { Button } from '@/shared/ui/core'
+import { Button, CountBadge } from '@/shared/ui/core'
 
 // Gói miễn phí của Geoapify (GEOCODING_PROVIDER=geoapify) bắt buộc ghi công cạnh
 // kết quả; nhận ra qua tiền tố ref của gợi ý nên đổi nhà cung cấp không phải sửa đây.
@@ -198,11 +198,15 @@ export default function NearbyFilterBar({
             aria-label={m.candidate_nearby_radius()}
             popupMatchSelectWidth={false}
           />
-          <Badge count={activeFilters} size="small" color="var(--brand-primary)">
+          <span className="relative inline-flex">
             <Button icon={<FilterIcon />} onClick={() => setSheetOpen(true)}>
               {m.candidate_nearby_filters()}
             </Button>
-          </Badge>
+            <CountBadge
+              count={activeFilters}
+              className="pointer-events-none absolute right-0 top-0 h-[14px] min-w-[14px] translate-x-1/2 -translate-y-1/2 !bg-[var(--brand-primary)] !px-1 text-xs shadow-[0_0_0_1px_#fff]"
+            />
+          </span>
           {viewSwitch}
         </div>
       ) : (

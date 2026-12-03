@@ -1,5 +1,4 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Spin } from 'antd'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import {
@@ -21,6 +20,7 @@ import CatalogFilterBar from './ui/CatalogFilterBar'
 import CatalogHeader from './ui/CatalogHeader'
 import LayoutFilters from './ui/LayoutFilters'
 import { EmptyState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
+import BrandLoader from '@/shared/ui/BrandLoader'
 
 const CATALOG_STALE_MS = 60_000
 
@@ -161,7 +161,7 @@ export default function TemplateCatalog() {
                 ))}
               </div>
               <div ref={sentinelRef} className="flex justify-center py-6">
-                {isFetchingNextPage && <Spin />}
+                {isFetchingNextPage && <BrandLoader size={40} />}
               </div>
             </>
           )}

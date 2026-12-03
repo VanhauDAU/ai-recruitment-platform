@@ -1,10 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
-import { Alert, Form, Input, Modal, Radio, Select } from 'antd'
+import { Form, Input, Modal, Radio, Select } from 'antd'
 import { useEffect } from 'react'
 import { COMPANY_REPORT_REASON_OPTIONS, submitCompanyReport } from '@/entities/company/company-report'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
-import { Button } from '@/shared/ui/core'
+import { Alert, Button } from '@/shared/ui/core'
 
 const DETAIL_MAX_LENGTH = 2000
 const OTHER_DETAIL_MIN_LENGTH = 10
@@ -69,11 +69,11 @@ export default function ReportCompanyModal({ company, sections = [], open, onClo
       </p>
       {isRejected(mutation.error) && (
         <Alert
-          className="mb-4"
-          showIcon
-          type="warning"
-          title={getApiErrorMessage(mutation.error, 'Bạn đã báo cáo công ty này và báo cáo đang chờ xử lý.')}
-        />
+ className="mb-4"
+ 
+ tone="warning"
+ title={getApiErrorMessage(mutation.error, 'Bạn đã báo cáo công ty này và báo cáo đang chờ xử lý.')}
+ />
       )}
       <Form
         form={form}

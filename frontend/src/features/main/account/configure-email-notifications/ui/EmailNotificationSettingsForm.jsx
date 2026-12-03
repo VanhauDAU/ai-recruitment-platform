@@ -1,5 +1,4 @@
 import { CircleAlertIcon, LockIcon, RotateCwIcon } from 'lucide-react'
-import { Alert, Switch } from 'antd'
 import { Link } from 'react-router'
 import { PREFERENCE_ISSUES } from '@/entities/notification/candidate-notification-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
@@ -11,7 +10,7 @@ import {
 } from '../model/notification-setting-groups'
 import useNotificationSettings from '../model/use-notification-settings'
 import './notification-settings.css'
-import { Button, SkeletonBlock } from '@/shared/ui/core'
+import { Alert, Button, SkeletonBlock, Switch } from '@/shared/ui/core'
 
 function SettingsSkeleton() {
   return (
@@ -30,25 +29,25 @@ function IssueAlert({ code }) {
   if (!issue) return null
   return (
     <Alert
-      showIcon
-      className="!mt-2"
-      type={issue.type}
-      title={issue.title}
-      description={issue.description}
-      action={<Link to={issue.actionPath} className="font-semibold hover:underline">{issue.actionLabel}</Link>}
-    />
+ 
+ className="!mt-2"
+ tone={issue.type}
+ title={issue.title}
+ description={issue.description}
+ action={<Link to={issue.actionPath} className="font-semibold hover:underline">{issue.actionLabel}</Link>}
+ />
   )
 }
 
 function ChannelSwitch({ field, settings, disabled = false }) {
   return (
     <Switch
-      aria-label={SETTING_LABELS[field]}
-      checked={Boolean(settings.preferences[field])}
-      disabled={disabled}
-      loading={settings.isSaving(field)}
-      onChange={(checked) => settings.change(field, checked)}
-    />
+ aria-label={SETTING_LABELS[field]}
+ checked={Boolean(settings.preferences[field])}
+ disabled={disabled}
+ loading={settings.isSaving(field)}
+ onChange={(checked) => settings.change(field, checked)}
+ />
   )
 }
 
@@ -86,12 +85,12 @@ export default function EmailNotificationSettingsForm() {
     <div>
       {preferences.email_delivery_enabled === false && (
         <Alert
-          showIcon
-          type="warning"
-          className="!m-5"
-          title="Email đang tạm dừng trên toàn hệ thống"
-          description="Quản trị viên đã tạm tắt email. Thông báo trên web vẫn hoạt động; lựa chọn email của bạn được giữ nguyên."
-        />
+ 
+ tone="warning"
+ className="!m-5"
+ title="Email đang tạm dừng trên toàn hệ thống"
+ description="Quản trị viên đã tạm tắt email. Thông báo trên web vẫn hoạt động; lựa chọn email của bạn được giữ nguyên."
+ />
       )}
 
       <Section id="notification-group-applications" title="Hồ sơ ứng tuyển" description="Chọn kênh nhận cho từng loại thông báo.">

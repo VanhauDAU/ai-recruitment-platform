@@ -1,5 +1,4 @@
 import { CopyIcon, PlusIcon, RotateCwIcon, XIcon } from 'lucide-react'
-import { Switch } from 'antd'
 import { useQueries } from '@tanstack/react-query'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -20,7 +19,7 @@ import {
 } from '../lib/comparison-presentation'
 import { comparisonSearchParams, parseComparisonSlugs } from '../model/comparison-url'
 import useJobComparison from '../model/use-job-comparison'
-import { SkeletonBlock } from '@/shared/ui/core'
+import { SkeletonBlock, Switch } from '@/shared/ui/core'
 
 function isNotFound(error) {
   return error?.response?.status === 404
@@ -318,7 +317,7 @@ export default function JobComparisonWorkspace() {
         <div className="my-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
           <p className="text-sm font-semibold text-slate-700">Đang so sánh {slugs.length}/3 việc làm</p>
           <div className="flex items-center gap-4">
-            <label className="inline-flex items-center gap-2 text-sm text-slate-600"><Switch size="small" checked={onlyDifferences} onChange={setOnlyDifferences} disabled={jobs.length < 2} /> Chỉ hiện điểm khác nhau</label>
+            <label className="inline-flex items-center gap-2 text-sm text-slate-600"><Switch size="sm" checked={onlyDifferences} onChange={setOnlyDifferences} disabled={jobs.length < 2} /> Chỉ hiện điểm khác nhau</label>
             <button type="button" onClick={handleClear} className="text-sm font-semibold text-slate-500 hover:text-slate-800">Xóa tất cả</button>
           </div>
         </div>

@@ -1,10 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { ChartColumnIcon, TrendingUpIcon } from 'lucide-react'
-import { Select } from 'antd'
 import { useMemo, useState } from 'react'
 import { formatNumber as fmt, getJobStats, jobKeys } from '@/entities/job/job'
 import { useCountUp } from '@/shared/hooks/use-count-up'
-import { LoadingState, SkeletonBlock } from '@/shared/ui/core'
+import { LoadingState, Select, SkeletonBlock } from '@/shared/ui/core'
 import { useInViewOnce } from '../model/use-in-view-once'
 import LatestJobsFeed from './LatestJobsFeed'
 import { DemandChart, GrowthChart } from './MarketCharts'
@@ -88,7 +87,7 @@ export default function MarketStats() {
                 title={demandTitle}
                 action={
                   <Select
-                    size="small"
+                    size="xs"
                     aria-label={m.candidate_market_demand_type()}
                     value={demandType}
                     onChange={changeDemandType}
@@ -96,7 +95,7 @@ export default function MarketStats() {
                       { value: 'category', label: 'Ngành nghề' },
                       { value: 'salary', label: 'Mức lương' },
                     ]}
-                    className="min-w-[116px] [&_.ant-select-selector]:!bg-white/10 [&_.ant-select-selector]:!border-white/20 [&_.ant-select-selection-item]:!text-white [&_.ant-select-arrow]:!text-white/70"
+                    className="min-w-[116px] !border-white/20 !bg-white/10 !text-white [&_.ds-control\_\_chevron]:!text-white/70"
                   />
                 }
               >

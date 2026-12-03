@@ -1,5 +1,4 @@
 import { SearchIcon } from 'lucide-react'
-import { Pagination } from 'antd'
 import { useMemo, useState } from 'react'
 import {
   KNOWLEDGE_ROOT,
@@ -13,7 +12,7 @@ import KnowledgeCategorySidebar from './KnowledgeCategorySidebar'
 import KnowledgeQuestionList from './KnowledgeQuestionList'
 import { KnowledgeError, KnowledgeLoading, KnowledgeNotFound } from './KnowledgeStates'
 import './public-knowledgebase.css'
-import { EmptyState } from '@/shared/ui/core'
+import { EmptyState, Pagination } from '@/shared/ui/core'
 
 function groupArticles(articles, categories) {
   const groups = new Map()
@@ -143,15 +142,15 @@ export default function PublicKnowledgeBrowser({ categorySlug }) {
           )}
 
           {state.data.count > state.pageSize && (
-            <Pagination
-              className="knowledge-pagination"
-              current={state.page}
-              pageSize={state.pageSize}
-              total={state.data.count}
-              showSizeChanger={false}
-              onChange={searchActive ? setSearchPage : state.setPage}
-              aria-label="Phân trang câu hỏi thường gặp"
-            />
+            <Pagination showRange={false}
+ className="knowledge-pagination"
+ page={state.page}
+ pageSize={state.pageSize}
+ total={state.data.count}
+ 
+ onChange={searchActive ? setSearchPage : state.setPage}
+ aria-label="Phân trang câu hỏi thường gặp"
+ />
           )}
         </main>
       </div>

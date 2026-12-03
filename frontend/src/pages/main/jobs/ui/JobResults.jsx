@@ -1,4 +1,3 @@
-import { Pagination, Select } from 'antd'
 import { SEARCH_BY_TABS } from '@/features/main/job/search-jobs'
 import { MascotEmpty } from '@/shared/ui/mascot'
 import { JOB_SORT_OPTIONS } from '../lib/job-sort-options'
@@ -6,7 +5,7 @@ import { PAGE_SIZE } from '../lib/job-list-params'
 import JobCard from './JobCard'
 import JobCardSkeleton from './JobCardSkeleton'
 import WardSuggestionCard from './WardSuggestionCard'
-import { Button } from '@/shared/ui/core'
+import { Button, Pagination, Select } from '@/shared/ui/core'
 
 export default function JobResults({
   count,
@@ -142,14 +141,14 @@ export default function JobResults({
 
       {count > PAGE_SIZE && (
         <div className="mt-6 flex justify-center">
-          <Pagination
-            current={page}
-            pageSize={PAGE_SIZE}
-            total={count}
-            simple={Boolean(quickViewJob)}
-            onChange={onPageChange}
-            showSizeChanger={false}
-          />
+          <Pagination showRange={false}
+ page={page}
+ pageSize={PAGE_SIZE}
+ total={count}
+ simple={Boolean(quickViewJob)}
+ onChange={onPageChange}
+ 
+ />
         </div>
       )}
 

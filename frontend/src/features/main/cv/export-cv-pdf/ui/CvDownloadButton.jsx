@@ -1,10 +1,10 @@
 import { CircleCheckIcon, DownloadIcon, LoaderCircleIcon, RotateCwIcon } from 'lucide-react'
-import { Alert, Modal, Progress } from 'antd'
+import { Modal, Progress } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { createCvPdfExport, downloadCvPdf, getCvPdfExport, retryCvPdfExport } from '@/entities/cv/cv'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { message } from '@/shared/lib/toast'
-import { Button } from '@/shared/ui/core'
+import { Alert, Button } from '@/shared/ui/core'
 
 
 /** Tạo PDF từ phiên bản đã lưu rồi tải về; `renderTrigger` đổi kiểu nút theo nơi đặt. */
@@ -85,7 +85,7 @@ export default function CvDownloadButton({ publicId, versionPublicId, title, ren
           </h3>
           <p className="mt-2 text-sm text-slate-500">PDF được tạo từ đúng phiên bản vừa lưu trên máy chủ.</p>
           <Progress className="mt-5" percent={progress} showInfo={false} strokeColor="var(--brand-primary)" />
-          {error && <Alert className="mt-4 text-left" type="error" showIcon title={error} />}
+          {error && <Alert className="mt-4 text-left" tone="error" title={error} />}
           {(error || job?.status === 'failed') && <Button className="mt-4" icon={<RotateCwIcon />} loading={submitting} onClick={retry}>Thử lại</Button>}
           {job?.status === 'completed' && <Button className="mt-4" onClick={() => setOpen(false)}>Đóng</Button>}
         </div>

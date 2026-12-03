@@ -1,6 +1,6 @@
 import { MailIcon, RotateCwIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Form, Input, Modal, Radio, Select } from 'antd'
+import { Form, Input, Modal, Radio, Select } from 'antd'
 import { useEffect } from 'react'
 import { JobCategoryTreePicker } from '@/entities/job/job'
 import { locationQueries } from '@/entities/system/location'
@@ -14,7 +14,7 @@ import {
   jobAlertFormValues,
   jobAlertPayload,
 } from '../model/job-alert-form'
-import { Button } from '@/shared/ui/core'
+import { Alert, Button } from '@/shared/ui/core'
 
 const POPUP_CLASS_NAME = '!rounded-xl !p-1 !shadow-lg [&_.ant-select-item-option]:!rounded-lg'
 
@@ -89,26 +89,26 @@ export default function JobAlertFormModal({
     >
       {initialValues?.prefillNotice && (
         <Alert
-          showIcon
-          type="info"
-          className="mb-4"
-          title="Kiểm tra lại bộ lọc chọn nhiều giá trị"
-          description={initialValues.prefillNotice}
-        />
+ 
+ tone="info"
+ className="mb-4"
+ title="Kiểm tra lại bộ lọc chọn nhiều giá trị"
+ description={initialValues.prefillNotice}
+ />
       )}
       {catalogError && (
         <Alert
-          showIcon
-          type="error"
-          className="mb-4"
-          title="Không thể tải đầy đủ ngành nghề hoặc địa điểm"
-          description="Vui lòng tải lại danh mục trước khi lưu thay đổi."
-          action={(
-            <Button icon={<RotateCwIcon />} loading={catalogRetrying} onClick={onRetryCatalog}>
-              Thử lại
-            </Button>
-          )}
-        />
+ 
+ tone="error"
+ className="mb-4"
+ title="Không thể tải đầy đủ ngành nghề hoặc địa điểm"
+ description="Vui lòng tải lại danh mục trước khi lưu thay đổi."
+ action={(
+ <Button icon={<RotateCwIcon />} loading={catalogRetrying} onClick={onRetryCatalog}>
+ Thử lại
+ </Button>
+ )}
+ />
       )}
       <Form
         id="candidate-job-alert-form"

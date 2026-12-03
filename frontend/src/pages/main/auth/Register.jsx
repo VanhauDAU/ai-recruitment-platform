@@ -1,5 +1,5 @@
 import { ArrowRightIcon, LockIcon, MailIcon, PhoneIcon, UserIcon } from 'lucide-react'
-import { Alert, Checkbox, Form, Input } from 'antd'
+import { Checkbox, Form, Input } from 'antd'
 import { useEffect, useState } from 'react'
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -23,6 +23,7 @@ import { settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { useSession } from '@/entities/account/session'
 import { m } from '@/shared/config/i18n'
 import './register.css'
+import { Alert } from '@/shared/ui/core'
 
 // Link văn bản pháp lý lấy từ cấu hình (nhóm Pháp lý & đồng ý); chưa có trang thì chỉ hiện chữ.
 function LegalLink({ href, children }) {
@@ -194,7 +195,7 @@ export default function Register() {
       ) : (
         <>
           {error && (
-            <Alert type="error" message={error} showIcon className="mb-4 !rounded-xl" closable onClose={() => setError('')} />
+            <Alert tone="error" title={error} className="mb-4 !rounded-xl" onClose={() => setError('')} />
           )}
 
           <Form

@@ -1,6 +1,5 @@
 import { MessageCircleIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Tag } from 'antd'
 import { Link } from 'react-router'
 import {
   applicationKeys,
@@ -17,11 +16,11 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { message } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { MascotEmpty } from '@/shared/ui/mascot'
-import { Button, LoadingState, SkeletonBlock } from '@/shared/ui/core'
+import { Alert, Button, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 
 const STATUS_TAGS = {
-  accepted: { color: 'success', label: m.candidate_connections_status_accepted },
-  declined: { color: 'default', label: m.candidate_connections_status_declined },
+  accepted: { className: 'border-[#b7eb8f] bg-[#f6ffed] text-[#52c41a]', label: m.candidate_connections_status_accepted },
+  declined: { className: 'border-[#d9d9d9] bg-black/[0.02] text-black/[0.88]', label: m.candidate_connections_status_declined },
 }
 
 function InvitationActions({ invitation, pending, onRespond }) {
@@ -84,7 +83,7 @@ export default function ConnectionInvitationList() {
   }
 
   if (query.isPending) return <LoadingState delay={600} fallback={<SkeletonBlock rows={4} className="px-5 py-6 sm:px-6" />} />
-  if (query.isError) return <Alert showIcon type="error" className="!mx-5 !my-6 sm:!mx-6" title={m.candidate_connections_load_failed()} />
+  if (query.isError) return <Alert tone="error" className="!mx-5 !my-6 sm:!mx-6" title={m.candidate_connections_load_failed()} />
   const invitations = query.data || []
   if (!invitations.length) {
     return <MascotEmpty className="py-10 sm:py-14" scene="emptyStateCv" description={m.candidate_connections_empty()} />
@@ -111,7 +110,7 @@ export default function ConnectionInvitationList() {
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
                   <span>{formatDateTime(invitation.invited_at)}</span>
                   {invitation.job_stopped_at && <span>· {m.candidate_connections_job_stopped()}</span>}
-                  {tag && <Tag color={tag.color} className="!m-0">{tag.label()}</Tag>}
+                  {tag && <span className={`inline-block rounded border px-[7px] text-xs leading-5 ${tag.className}`}>{tag.label()}</span>}
                 </p>
               </div>
             </div>

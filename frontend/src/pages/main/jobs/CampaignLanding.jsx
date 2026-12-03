@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query'
-import { Alert } from 'antd'
 import dayjs from '@/shared/lib/dayjs'
 import { Link, useParams } from 'react-router'
 import { useLoginPrompt } from '@/features/common/account/auth'
@@ -7,7 +6,7 @@ import { campaignKeys, getPublicCampaign } from '@/entities/campaign/campaign'
 import { getJobs } from '@/entities/job/job'
 import { useSession } from '@/entities/account/session'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
-import { EmptyState, LoadingState, ResultState, SkeletonBlock } from '@/shared/ui/core'
+import { Alert, EmptyState, LoadingState, ResultState, SkeletonBlock } from '@/shared/ui/core'
 import JobCard from './ui/JobCard'
 import JobCardSkeleton from './ui/JobCardSkeleton'
 import './campaign-landing.css'
@@ -80,7 +79,7 @@ export default function CampaignLanding() {
         {campaign.intro && <p className="cpg-hero__intro">{campaign.intro}</p>}
       </header>
 
-      {!isOpen && <Alert type={campaign.state === 'ended' ? 'info' : 'warning'} showIcon title={STATE_NOTES[campaign.state]} />}
+      {!isOpen && <Alert tone={campaign.state === 'ended' ? 'info' : 'warning'} title={STATE_NOTES[campaign.state]} />}
 
       <section className="cpg-jobs" aria-labelledby="cpg-jobs-title">
         <h2 id="cpg-jobs-title" className="cpg-jobs__title">

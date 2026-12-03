@@ -105,6 +105,8 @@
   .ds-pager:focus-visible { outline: 2px solid var(--ds-brand-ring); }
   .ds-pager > svg { width: 16px; height: 16px; }
   .ds-pager--gap { cursor: default; }
+  .ds-pager--simple, .ds-pager--simple[aria-current='page'] { background: transparent; color: var(--ds-fg); font-weight: 400; }
+  .ds-pagination--sm .ds-pager { min-width: 24px; height: 24px; }
   @media (max-width: 639.98px) {
     .ds-pager--number:not([aria-current='page']), .ds-pager--gap { display: none; }
   }
