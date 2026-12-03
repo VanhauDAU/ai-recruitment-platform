@@ -181,13 +181,13 @@ export default function Home() {
                   <LocationFilter value={locationIds} onChange={handleLocationApply} size="large" />
                 </div>
                 <Button
- variant="primary"
- size="lg"
- aria-label={searchLabel}
- icon={compactSearch ? <SearchIcon /> : null}
- onClick={handleSearch}
- className="home-search-submit !rounded-xl !font-bold !bg-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)] !shadow-lg"
- >
+                  variant="primary"
+                  size="lg"
+                  aria-label={searchLabel}
+                  icon={compactSearch ? <SearchIcon /> : null}
+                  onClick={handleSearch}
+                  className="home-search-submit !rounded-xl !font-bold !bg-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)] !shadow-lg"
+                >
                   {compactSearch ? null : searchLabel}
                 </Button>
               </div>

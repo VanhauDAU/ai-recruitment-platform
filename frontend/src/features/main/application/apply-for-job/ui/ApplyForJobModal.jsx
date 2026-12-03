@@ -179,13 +179,13 @@ export default function ApplyForJobModal({
           </Checkbox>
         </div>
         <Button
- block
- variant="primary"
- size="lg"
- loading={form.submitting}
- disabled={!form.selectionReady}
- onClick={form.submit}
- >
+          block
+          variant="primary"
+          size="lg"
+          loading={form.submitting}
+          disabled={!form.selectionReady}
+          onClick={form.submit}
+        >
           Nộp hồ sơ ứng tuyển
         </Button>
       </div>

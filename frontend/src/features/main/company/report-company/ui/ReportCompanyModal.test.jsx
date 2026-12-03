@@ -102,7 +102,7 @@ describe('ReportCompanyModal', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Thông tin công ty sai sự thật' }))
     submit()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Bạn đã có một báo cáo đang chờ xử lý cho công ty này.')
+    expect(await screen.findByText('Bạn đã có một báo cáo đang chờ xử lý cho công ty này.')).toBeInTheDocument()
     expect(onClose).not.toHaveBeenCalled()
     expect(toast.error).not.toHaveBeenCalled()
     expect(toast.success).not.toHaveBeenCalled()

@@ -206,22 +206,20 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
 
       {emailUnverified && (
         <Alert
- 
- tone="warning"
- title="Xác thực email để nhận thông báo việc làm"
- description="Chúng tôi chỉ gửi thông báo tới email đăng nhập đã được xác thực."
- action={<Link to="/tai-khoan/xac-thuc-email" className="font-semibold text-amber-700 hover:underline">Xác thực email</Link>}
- />
+          tone="warning"
+          title="Xác thực email để nhận thông báo việc làm"
+          description="Chúng tôi chỉ gửi thông báo tới email đăng nhập đã được xác thực."
+          action={<Link to="/tai-khoan/xac-thuc-email" className="font-semibold text-amber-700 hover:underline">Xác thực email</Link>}
+        />
       )}
 
       {PREFERENCE_ISSUES[preferenceIssue] && (
         <Alert
- 
- tone={PREFERENCE_ISSUES[preferenceIssue].type}
- title={PREFERENCE_ISSUES[preferenceIssue].title}
- description={PREFERENCE_ISSUES[preferenceIssue].description}
- action={<Link to={PREFERENCE_ISSUES[preferenceIssue].actionPath} className="font-semibold text-sky-700 hover:underline">{PREFERENCE_ISSUES[preferenceIssue].actionLabel}</Link>}
- />
+          tone={PREFERENCE_ISSUES[preferenceIssue].type}
+          title={PREFERENCE_ISSUES[preferenceIssue].title}
+          description={PREFERENCE_ISSUES[preferenceIssue].description}
+          action={<Link to={PREFERENCE_ISSUES[preferenceIssue].actionPath} className="font-semibold text-sky-700 hover:underline">{PREFERENCE_ISSUES[preferenceIssue].actionLabel}</Link>}
+        />
       )}
 
       <JobAlertPreferencePanel
@@ -243,11 +241,10 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
 
       {!masterEnabled && !preferencesQuery.isPending && (
         <Alert
- 
- tone="warning"
- title="Toàn bộ thông báo theo thiết lập đang tạm dừng"
- description="Các tiêu chí vẫn được giữ nguyên. Bật lại công tắc chung để tiếp tục nhận email."
- />
+          tone="warning"
+          title="Toàn bộ thông báo theo thiết lập đang tạm dừng"
+          description="Các tiêu chí vẫn được giữ nguyên. Bật lại công tắc chung để tiếp tục nhận email."
+        />
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
@@ -261,12 +258,11 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
         <JobAlertListSkeleton />
       ) : alertsQuery.isError ? (
         <Alert
- 
- tone="error"
- title="Không thể tải danh sách thông báo việc làm"
- description={getApiErrorMessage(alertsQuery.error, 'Vui lòng thử lại.')}
- action={<Button icon={<RotateCwIcon />} loading={alertsQuery.isFetching} onClick={() => alertsQuery.refetch()}>Thử lại</Button>}
- />
+          tone="error"
+          title="Không thể tải danh sách thông báo việc làm"
+          description={getApiErrorMessage(alertsQuery.error, 'Vui lòng thử lại.')}
+          action={<Button icon={<RotateCwIcon />} loading={alertsQuery.isFetching} onClick={() => alertsQuery.refetch()}>Thử lại</Button>}
+        />
       ) : alerts.length ? (
         <div className="space-y-3">
           {alerts.map((alert) => (

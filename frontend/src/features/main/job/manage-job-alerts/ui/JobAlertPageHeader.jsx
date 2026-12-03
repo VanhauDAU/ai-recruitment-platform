@@ -15,14 +15,14 @@ export default function JobAlertPageHeader({ createDisabled, limit, onCreate, us
           )}
         </div>
         <Button
- aria-label="Tạo thông báo việc làm mới"
- variant="primary"
- size="lg"
- icon={<PlusIcon />}
- disabled={createDisabled}
- onClick={onCreate}
- className="!h-11 !w-full !shrink-0 !rounded-full !border-white !bg-white !px-5 !font-bold !text-[var(--brand-primary-hover)] hover:!bg-[var(--brand-primary-soft)] sm:!w-auto"
- >
+          aria-label="Tạo thông báo việc làm mới"
+          variant="primary"
+          size="lg"
+          icon={<PlusIcon />}
+          disabled={createDisabled}
+          onClick={onCreate}
+          className="!h-11 !w-full !shrink-0 !rounded-full !border-white !bg-white !px-5 !font-bold !text-[var(--brand-primary-hover)] hover:!bg-[var(--brand-primary-soft)] sm:!w-auto"
+        >
           Tạo thông báo việc làm mới
         </Button>
       </div>

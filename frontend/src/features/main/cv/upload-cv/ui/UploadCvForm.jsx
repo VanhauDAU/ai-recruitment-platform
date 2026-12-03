@@ -53,13 +53,13 @@ export default function UploadCvForm({ onUploaded, disabled = false }) {
 
       <div className="flex justify-center">
         <Button
- variant="primary"
- size="lg"
- onClick={submit}
- loading={uploading}
- disabled={disabled || !file}
- className="!bg-[var(--brand-primary)] !font-bold disabled:!bg-slate-200"
- >
+          variant="primary"
+          size="lg"
+          onClick={submit}
+          loading={uploading}
+          disabled={disabled || !file}
+          className="!bg-[var(--brand-primary)] !font-bold disabled:!bg-slate-200"
+        >
           Tải CV lên
         </Button>
       </div>

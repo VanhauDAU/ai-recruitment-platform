@@ -21,12 +21,12 @@ export default function AiRecommendationSwitch() {
   return (
     <>
       <Switch
- aria-label={m.candidate_reco_toggle_label()}
- checked={enabled}
- disabled={loading}
- loading={saving}
- onChange={(next) => setPending(next ? 'enable' : 'disable')}
- />
+        aria-label={m.candidate_reco_toggle_label()}
+        checked={enabled}
+        disabled={loading}
+        loading={saving}
+        onChange={(next) => setPending(next ? 'enable' : 'disable')}
+      />
       <AiRecommendationConfirmModal mode={pending} saving={saving} onCancel={() => setPending(null)} onConfirm={confirm} />
     </>
   )

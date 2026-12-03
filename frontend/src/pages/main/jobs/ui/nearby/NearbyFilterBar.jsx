@@ -174,15 +174,15 @@ export default function NearbyFilterBar({
           aria-label={m.candidate_nearby_place_placeholder()}
         />
         <Button
- variant="primary"
- size="lg"
- icon={<CrosshairIcon />}
- loading={locating}
- onClick={onUseLocation}
- className="nearby-filter__locate"
- aria-label={m.candidate_nearby_use_location()}
- title={m.candidate_nearby_use_location()}
- >
+          variant="primary"
+          size="lg"
+          icon={<CrosshairIcon />}
+          loading={locating}
+          onClick={onUseLocation}
+          className="nearby-filter__locate"
+          aria-label={m.candidate_nearby_use_location()}
+          title={m.candidate_nearby_use_location()}
+        >
           <span className="nearby-filter__locate-text">{m.candidate_nearby_use_location()}</span>
         </Button>
       </div>
@@ -241,14 +241,14 @@ export default function NearbyFilterBar({
           title={m.candidate_nearby_filters()}
           footer={(
             <Button
- variant="primary"
- size="lg"
- block
- onClick={() => {
- setSheetOpen(false)
- onApply(draft)
- }}
- >
+              variant="primary"
+              size="lg"
+              block
+              onClick={() => {
+                setSheetOpen(false)
+                onApply(draft)
+              }}
+            >
               {m.candidate_nearby_show_results()}
             </Button>
           )}

@@ -41,11 +41,10 @@ export default function UploadCv() {
           </p>
           {limitReached && (
             <Alert
- tone="warning"
- 
- title={`Hiện tại tài khoản của bạn chỉ hỗ trợ tạo ${maxCvs} CV!`}
- description={<>Hãy xóa bớt CV không dùng trong <Link to="/tai-khoan/cv-cua-toi">CV của tôi</Link> để tải CV mới.</>}
- />
+              tone="warning"
+              title={`Hiện tại tài khoản của bạn chỉ hỗ trợ tạo ${maxCvs} CV!`}
+              description={<>Hãy xóa bớt CV không dùng trong <Link to="/tai-khoan/cv-cua-toi">CV của tôi</Link> để tải CV mới.</>}
+            />
           )}
           <UploadCvForm disabled={limitReached} onUploaded={setUploadedCv} />
 

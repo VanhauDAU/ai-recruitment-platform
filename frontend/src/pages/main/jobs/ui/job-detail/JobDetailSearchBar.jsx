@@ -59,11 +59,11 @@ export default function JobDetailSearchBar() {
             <LocationFilter value={selectedLocations} onChange={setSelectedLocations} size="large" />
           </div>
           <Button
- variant="primary"
- size="lg"
- onClick={runSearch}
- className="!h-11 !rounded-lg !border-white/20 !bg-white !px-7 !font-semibold !text-[var(--brand-primary)] hover:!bg-[var(--brand-primary-soft)]"
- >
+            variant="primary"
+            size="lg"
+            onClick={runSearch}
+            className="!h-11 !rounded-lg !border-white/20 !bg-white !px-7 !font-semibold !text-[var(--brand-primary)] hover:!bg-[var(--brand-primary-soft)]"
+          >
             Tìm kiếm
           </Button>
         </div>

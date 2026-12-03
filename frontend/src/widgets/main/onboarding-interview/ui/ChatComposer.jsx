@@ -32,23 +32,23 @@ export default function ChatComposer({
         <div className="flex shrink-0 items-center justify-end gap-2">
           {onCancel && (
             <Button
- onClick={onCancel}
- className="!h-10 !rounded-full !px-4 !font-medium !text-slate-500"
- variant="ghost"
- >
+              onClick={onCancel}
+              className="!h-10 !rounded-full !px-4 !font-medium !text-slate-500"
+              variant="ghost"
+            >
               Huỷ
             </Button>
           )}
           <Button
- variant="primary"
- // Icon chỉ trang trí: ẩn khỏi cây a11y để tên nút là "Gửi" chứ
- // không phải "send Gửi".
- icon={<SendIcon aria-hidden="true" />}
- loading={busy}
- disabled={catalog.loading && step.needsCatalog}
- onClick={() => onSend()}
- className="!h-10 !rounded-full !border-[var(--brand-primary)] !bg-[var(--brand-primary)] !px-6 !font-semibold hover:!bg-[var(--brand-primary-hover)]"
- >
+            variant="primary"
+            // Icon chỉ trang trí: ẩn khỏi cây a11y để tên nút là "Gửi" chứ
+            // không phải "send Gửi".
+            icon={<SendIcon aria-hidden="true" />}
+            loading={busy}
+            disabled={catalog.loading && step.needsCatalog}
+            onClick={() => onSend()}
+            className="!h-10 !rounded-full !border-[var(--brand-primary)] !bg-[var(--brand-primary)] !px-6 !font-semibold hover:!bg-[var(--brand-primary-hover)]"
+          >
             {sendLabel}
           </Button>
         </div>

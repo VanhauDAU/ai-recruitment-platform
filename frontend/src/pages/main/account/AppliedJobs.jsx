@@ -284,13 +284,12 @@ export default function AppliedJobs() {
           </div>
           {visible.length > PAGE_SIZE && (
             <Pagination showRange={false}
- className="applied-jobs__pagination"
- page={page}
- pageSize={PAGE_SIZE}
- total={visible.length}
- onChange={changePage}
- 
- />
+              className="applied-jobs__pagination"
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={visible.length}
+              onChange={changePage}
+            />
           )}
         </>
       )}

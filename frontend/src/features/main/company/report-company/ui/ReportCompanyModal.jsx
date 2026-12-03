@@ -69,11 +69,10 @@ export default function ReportCompanyModal({ company, sections = [], open, onClo
       </p>
       {isRejected(mutation.error) && (
         <Alert
- className="mb-4"
- 
- tone="warning"
- title={getApiErrorMessage(mutation.error, 'Bạn đã báo cáo công ty này và báo cáo đang chờ xử lý.')}
- />
+          className="mb-4"
+          tone="warning"
+          title={getApiErrorMessage(mutation.error, 'Bạn đã báo cáo công ty này và báo cáo đang chờ xử lý.')}
+        />
       )}
       <Form
         form={form}

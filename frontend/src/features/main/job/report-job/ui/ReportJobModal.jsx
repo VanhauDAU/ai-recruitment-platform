@@ -122,18 +122,18 @@ export default function ReportJobModal({
         </Form.Item>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button
- className="min-h-11 w-full sm:w-auto"
- disabled={mutation.isPending}
- onClick={handleClose}
- >
+            className="min-h-11 w-full sm:w-auto"
+            disabled={mutation.isPending}
+            onClick={handleClose}
+          >
             Hủy
           </Button>
           <Button
- className="min-h-11 w-full sm:w-auto"
- type="submit"
- loading={mutation.isPending}
- variant="primary"
- >
+            className="min-h-11 w-full sm:w-auto"
+            type="submit"
+            loading={mutation.isPending}
+            variant="primary"
+          >
             Gửi báo cáo
           </Button>
         </div>

@@ -44,20 +44,19 @@ export default function JobPreferenceSettings() {
   if (loadError) {
     return (
       <Alert
- 
- tone="error"
- title="Chưa tải được cài đặt gợi ý việc làm"
- description={loadError}
- action={(
- <Button
- aria-label="Thử lại"
- icon={<RotateCwIcon />}
- onClick={() => setReloadVersion((version) => version + 1)}
- >
- Thử lại
- </Button>
- )}
- />
+        tone="error"
+        title="Chưa tải được cài đặt gợi ý việc làm"
+        description={loadError}
+        action={(
+          <Button
+            aria-label="Thử lại"
+            icon={<RotateCwIcon />}
+            onClick={() => setReloadVersion((version) => version + 1)}
+          >
+            Thử lại
+          </Button>
+        )}
+      />
     )
   }
 

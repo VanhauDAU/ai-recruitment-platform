@@ -29,25 +29,24 @@ function IssueAlert({ code }) {
   if (!issue) return null
   return (
     <Alert
- 
- className="!mt-2"
- tone={issue.type}
- title={issue.title}
- description={issue.description}
- action={<Link to={issue.actionPath} className="font-semibold hover:underline">{issue.actionLabel}</Link>}
- />
+      className="!mt-2"
+      tone={issue.type}
+      title={issue.title}
+      description={issue.description}
+      action={<Link to={issue.actionPath} className="font-semibold hover:underline">{issue.actionLabel}</Link>}
+    />
   )
 }
 
 function ChannelSwitch({ field, settings, disabled = false }) {
   return (
     <Switch
- aria-label={SETTING_LABELS[field]}
- checked={Boolean(settings.preferences[field])}
- disabled={disabled}
- loading={settings.isSaving(field)}
- onChange={(checked) => settings.change(field, checked)}
- />
+      aria-label={SETTING_LABELS[field]}
+      checked={Boolean(settings.preferences[field])}
+      disabled={disabled}
+      loading={settings.isSaving(field)}
+      onChange={(checked) => settings.change(field, checked)}
+    />
   )
 }
 
@@ -85,12 +84,11 @@ export default function EmailNotificationSettingsForm() {
     <div>
       {preferences.email_delivery_enabled === false && (
         <Alert
- 
- tone="warning"
- className="!m-5"
- title="Email đang tạm dừng trên toàn hệ thống"
- description="Quản trị viên đã tạm tắt email. Thông báo trên web vẫn hoạt động; lựa chọn email của bạn được giữ nguyên."
- />
+          tone="warning"
+          className="!m-5"
+          title="Email đang tạm dừng trên toàn hệ thống"
+          description="Quản trị viên đã tạm tắt email. Thông báo trên web vẫn hoạt động; lựa chọn email của bạn được giữ nguyên."
+        />
       )}
 
       <Section id="notification-group-applications" title="Hồ sơ ứng tuyển" description="Chọn kênh nhận cho từng loại thông báo.">

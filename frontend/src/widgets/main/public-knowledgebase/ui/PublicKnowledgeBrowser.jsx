@@ -143,14 +143,13 @@ export default function PublicKnowledgeBrowser({ categorySlug }) {
 
           {state.data.count > state.pageSize && (
             <Pagination showRange={false}
- className="knowledge-pagination"
- page={state.page}
- pageSize={state.pageSize}
- total={state.data.count}
- 
- onChange={searchActive ? setSearchPage : state.setPage}
- aria-label="Phân trang câu hỏi thường gặp"
- />
+              className="knowledge-pagination"
+              page={state.page}
+              pageSize={state.pageSize}
+              total={state.data.count}
+              onChange={searchActive ? setSearchPage : state.setPage}
+              aria-label="Phân trang câu hỏi thường gặp"
+            />
           )}
         </main>
       </div>

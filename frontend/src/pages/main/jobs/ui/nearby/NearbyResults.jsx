@@ -85,14 +85,13 @@ export default function NearbyResults({
       })}
       {count > PAGE_SIZE && (
         <Pagination showRange={false}
- className="nearby-results__pagination"
- page={page}
- pageSize={PAGE_SIZE}
- total={count}
- 
- onChange={onPageChange}
- size="sm"
- />
+          className="nearby-results__pagination"
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={count}
+          onChange={onPageChange}
+          size="sm"
+        />
       )}
     </div>
   )

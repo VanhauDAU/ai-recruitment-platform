@@ -58,16 +58,16 @@ export default function JobAlertCard({
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <div className="flex items-center gap-0.5">
             <Button
- variant="ghost"
- shape="round"
- size="xs"
- title="Sửa"
- aria-label={`Chỉnh sửa ${alert.keyword}`}
- icon={<PencilIcon />}
- disabled={interactionsDisabled}
- onClick={() => onEdit(alert)}
- className="ds-btn--icon !h-8 !w-8 !text-slate-500 hover:!bg-[var(--brand-primary-soft)] hover:!text-[var(--brand-primary-hover)]"
- />
+              variant="ghost"
+              shape="round"
+              size="xs"
+              title="Sửa"
+              aria-label={`Chỉnh sửa ${alert.keyword}`}
+              icon={<PencilIcon />}
+              disabled={interactionsDisabled}
+              onClick={() => onEdit(alert)}
+              className="ds-btn--icon !h-8 !w-8 !text-slate-500 hover:!bg-[var(--brand-primary-soft)] hover:!text-[var(--brand-primary-hover)]"
+            />
             <ConfirmAction
               title="Xóa thông báo"
               description={(
@@ -84,28 +84,28 @@ export default function JobAlertCard({
               onConfirm={() => onDelete(alert)}
             >
               <Button
- danger
- variant="ghost"
- shape="round"
- size="xs"
- loading={deleting}
- title="Xóa"
- aria-label={`Xóa ${alert.keyword}`}
- icon={<Trash2Icon />}
- disabled={interactionsDisabled}
- className="ds-btn--icon !h-8 !w-8"
- />
+                danger
+                variant="ghost"
+                shape="round"
+                size="xs"
+                loading={deleting}
+                title="Xóa"
+                aria-label={`Xóa ${alert.keyword}`}
+                icon={<Trash2Icon />}
+                disabled={interactionsDisabled}
+                className="ds-btn--icon !h-8 !w-8"
+              />
             </ConfirmAction>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-medium text-slate-500">Nhận tin</span>
             <Switch
- aria-label={`Nhận thông báo ${alert.keyword}`}
- checked={Boolean(alert.is_active)}
- loading={toggling}
- disabled={interactionsDisabled}
- onChange={(checked) => onToggle(alert, checked)}
- />
+              aria-label={`Nhận thông báo ${alert.keyword}`}
+              checked={Boolean(alert.is_active)}
+              loading={toggling}
+              disabled={interactionsDisabled}
+              onChange={(checked) => onToggle(alert, checked)}
+            />
           </div>
         </div>
       </div>

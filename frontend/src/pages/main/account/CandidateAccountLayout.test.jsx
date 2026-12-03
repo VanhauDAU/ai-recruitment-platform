@@ -73,7 +73,7 @@ describe('CandidateAccountLayout', () => {
     renderAccount()
 
     const toggle = screen.getByRole('switch', { name: 'Gợi ý việc làm' })
-    await waitFor(() => expect(toggle).toBeEnabled())
+    await waitFor(() => expect(toggle).not.toHaveAttribute('aria-disabled'))
     expect(toggle).not.toBeChecked()
     fireEvent.click(toggle)
 

@@ -252,12 +252,11 @@ export function CompanyJobsTab({ company, q, location, category, page }) {
           {count > COMPANY_JOBS_PAGE_SIZE && (
             <div className="mt-6 flex justify-center">
               <Pagination showRange={false}
- page={page}
- pageSize={COMPANY_JOBS_PAGE_SIZE}
- total={count}
- 
- onChange={(nextPage) => show({ q, page: nextPage })}
- />
+                page={page}
+                pageSize={COMPANY_JOBS_PAGE_SIZE}
+                total={count}
+                onChange={(nextPage) => show({ q, page: nextPage })}
+              />
             </div>
           )}
         </section>

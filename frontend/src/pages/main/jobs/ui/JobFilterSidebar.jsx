@@ -190,11 +190,11 @@ export default function JobFilterSidebar({
               <span className="text-sm text-gray-500">triệu</span>
             </div>
             <Button
- block
- disabled={!salaryFrom && !salaryTo}
- onClick={onApplyCustomSalary}
- className="mt-2 !rounded-full"
- >
+              block
+              disabled={!salaryFrom && !salaryTo}
+              onClick={onApplyCustomSalary}
+              className="mt-2 !rounded-full"
+            >
               Áp dụng
             </Button>
           </FilterSection>
@@ -239,12 +239,12 @@ export default function JobFilterSidebar({
             : ''}
         </Button>
         <Button
- block
- variant="primary"
- icon={<PinIcon />}
- onClick={onSaveFilter}
- className="!rounded-full !bg-[var(--brand-primary)] !border-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)]"
- >
+          block
+          variant="primary"
+          icon={<PinIcon />}
+          onClick={onSaveFilter}
+          className="!rounded-full !bg-[var(--brand-primary)] !border-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)]"
+        >
           Lưu bộ lọc
         </Button>
       </div>

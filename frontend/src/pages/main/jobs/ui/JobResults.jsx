@@ -142,13 +142,12 @@ export default function JobResults({
       {count > PAGE_SIZE && (
         <div className="mt-6 flex justify-center">
           <Pagination showRange={false}
- page={page}
- pageSize={PAGE_SIZE}
- total={count}
- simple={Boolean(quickViewJob)}
- onChange={onPageChange}
- 
- />
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={count}
+            simple={Boolean(quickViewJob)}
+            onChange={onPageChange}
+          />
         </div>
       )}
 

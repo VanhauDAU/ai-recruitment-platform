@@ -9,13 +9,13 @@ export default function CvRecruiterSearchSwitch({ cv }) {
     <>
       <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600">
         <Switch
- aria-label="Cho phép NTD tìm kiếm CV này"
- size="sm"
- checked={enabled}
- loading={busy}
- onChange={setSearchable}
- className={enabled ? '!bg-[var(--brand-primary)]' : ''}
- />
+          aria-label="Cho phép NTD tìm kiếm CV này"
+          size="sm"
+          checked={enabled}
+          loading={busy}
+          onChange={setSearchable}
+          className={enabled ? '!bg-[var(--brand-primary)]' : ''}
+        />
         Cho phép NTD tìm kiếm
       </label>
       <RecruiterConsentModal {...consentModalProps} />

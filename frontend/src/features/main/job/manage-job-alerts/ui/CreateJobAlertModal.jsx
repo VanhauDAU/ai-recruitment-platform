@@ -84,12 +84,11 @@ export default function CreateJobAlertModal({ initialValues, onClose, onCreated,
     return (
       <Modal open title="Tạo thông báo việc làm mới" footer={null} onCancel={closeModal}>
         <Alert
- 
- tone="warning"
- title="Xác thực email để tạo thông báo"
- description="Thông báo việc làm chỉ được gửi tới email đăng nhập đã xác thực."
- action={<Link to="/tai-khoan/xac-thuc-email" onClick={closeModal} className="font-semibold text-amber-700 hover:underline">Xác thực email</Link>}
- />
+          tone="warning"
+          title="Xác thực email để tạo thông báo"
+          description="Thông báo việc làm chỉ được gửi tới email đăng nhập đã xác thực."
+          action={<Link to="/tai-khoan/xac-thuc-email" onClick={closeModal} className="font-semibold text-amber-700 hover:underline">Xác thực email</Link>}
+        />
       </Modal>
     )
   }
@@ -98,12 +97,11 @@ export default function CreateJobAlertModal({ initialValues, onClose, onCreated,
     return (
       <Modal open title="Tạo thông báo việc làm mới" footer={null} onCancel={closeModal}>
         <Alert
- 
- tone="error"
- title="Không thể kiểm tra giới hạn thông báo"
- description={getApiErrorMessage(alertsQuery.error, 'Vui lòng thử lại.')}
- action={<Button loading={alertsQuery.isFetching} onClick={() => alertsQuery.refetch()}>Thử lại</Button>}
- />
+          tone="error"
+          title="Không thể kiểm tra giới hạn thông báo"
+          description={getApiErrorMessage(alertsQuery.error, 'Vui lòng thử lại.')}
+          action={<Button loading={alertsQuery.isFetching} onClick={() => alertsQuery.refetch()}>Thử lại</Button>}
+        />
       </Modal>
     )
   }
@@ -112,12 +110,11 @@ export default function CreateJobAlertModal({ initialValues, onClose, onCreated,
     return (
       <Modal open title="Tạo thông báo việc làm mới" footer={null} onCancel={closeModal}>
         <Alert
- 
- tone="info"
- title="Bạn đã dùng hết 5 thông báo việc làm"
- description="Hãy chỉnh sửa hoặc xóa một thông báo hiện có trước khi tạo tiêu chí mới."
- action={<Button onClick={closeModal}>Đóng</Button>}
- />
+          tone="info"
+          title="Bạn đã dùng hết 5 thông báo việc làm"
+          description="Hãy chỉnh sửa hoặc xóa một thông báo hiện có trước khi tạo tiêu chí mới."
+          action={<Button onClick={closeModal}>Đóng</Button>}
+        />
       </Modal>
     )
   }
@@ -126,19 +123,18 @@ export default function CreateJobAlertModal({ initialValues, onClose, onCreated,
     return (
       <Modal open title="Tạo thông báo việc làm mới" footer={null} onCancel={closeModal}>
         <Alert
- 
- tone="error"
- title="Không thể tải danh mục tạo thông báo"
- description="Danh mục ngành nghề hoặc địa điểm chưa tải được. Vui lòng thử lại."
- action={(
- <Button
- loading={categoriesQuery.isFetching || provincesQuery.isFetching}
- onClick={() => Promise.all([categoriesQuery.refetch(), provincesQuery.refetch()])}
- >
- Thử lại
- </Button>
- )}
- />
+          tone="error"
+          title="Không thể tải danh mục tạo thông báo"
+          description="Danh mục ngành nghề hoặc địa điểm chưa tải được. Vui lòng thử lại."
+          action={(
+            <Button
+              loading={categoriesQuery.isFetching || provincesQuery.isFetching}
+              onClick={() => Promise.all([categoriesQuery.refetch(), provincesQuery.refetch()])}
+            >
+              Thử lại
+            </Button>
+          )}
+        />
       </Modal>
     )
   }

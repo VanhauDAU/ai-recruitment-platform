@@ -89,26 +89,24 @@ export default function JobAlertFormModal({
     >
       {initialValues?.prefillNotice && (
         <Alert
- 
- tone="info"
- className="mb-4"
- title="Kiểm tra lại bộ lọc chọn nhiều giá trị"
- description={initialValues.prefillNotice}
- />
+          tone="info"
+          className="mb-4"
+          title="Kiểm tra lại bộ lọc chọn nhiều giá trị"
+          description={initialValues.prefillNotice}
+        />
       )}
       {catalogError && (
         <Alert
- 
- tone="error"
- className="mb-4"
- title="Không thể tải đầy đủ ngành nghề hoặc địa điểm"
- description="Vui lòng tải lại danh mục trước khi lưu thay đổi."
- action={(
- <Button icon={<RotateCwIcon />} loading={catalogRetrying} onClick={onRetryCatalog}>
- Thử lại
- </Button>
- )}
- />
+          tone="error"
+          className="mb-4"
+          title="Không thể tải đầy đủ ngành nghề hoặc địa điểm"
+          description="Vui lòng tải lại danh mục trước khi lưu thay đổi."
+          action={(
+            <Button icon={<RotateCwIcon />} loading={catalogRetrying} onClick={onRetryCatalog}>
+              Thử lại
+            </Button>
+          )}
+        />
       )}
       <Form
         id="candidate-job-alert-form"

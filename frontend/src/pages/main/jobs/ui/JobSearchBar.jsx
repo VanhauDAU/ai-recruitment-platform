@@ -81,12 +81,12 @@ export default function JobSearchBar({
             />
           </div>
           <Button
- variant="primary"
- size="lg"
- aria-label="Tìm kiếm"
- onClick={() => onRunSearch()}
- className="job-search-bar__submit md:!h-11 !rounded-lg !font-bold"
- >
+            variant="primary"
+            size="lg"
+            aria-label="Tìm kiếm"
+            onClick={() => onRunSearch()}
+            className="job-search-bar__submit md:!h-11 !rounded-lg !font-bold"
+          >
             <SearchIcon className="job-search-bar__submit-icon" />
             <span className="job-search-bar__submit-label">Tìm kiếm</span>
           </Button>

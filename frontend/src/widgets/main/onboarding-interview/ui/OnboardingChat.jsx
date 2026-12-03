@@ -221,12 +221,12 @@ export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, 
           {chat.phase === 'greeting' && (
             <div className="flex justify-end">
               <Button
- variant="primary"
- icon={<ArrowRightIcon />}
- iconPlacement="end"
- onClick={chat.start}
- className="!h-10 !rounded-full !border-[var(--brand-primary)] !bg-[var(--brand-primary)] !px-7 !font-semibold hover:!bg-[var(--brand-primary-hover)]"
- >
+                variant="primary"
+                icon={<ArrowRightIcon />}
+                iconPlacement="end"
+                onClick={chat.start}
+                className="!h-10 !rounded-full !border-[var(--brand-primary)] !bg-[var(--brand-primary)] !px-7 !font-semibold hover:!bg-[var(--brand-primary-hover)]"
+              >
                 {START_REPLY}
               </Button>
             </div>
@@ -255,12 +255,12 @@ export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, 
           {chat.phase === 'ready' && (
             <div className="flex flex-col items-center gap-2">
               <Button
- variant="primary"
- icon={<ArrowRightIcon />}
- iconPlacement="end"
- onClick={onFinish}
- className="!h-11 !w-full !rounded-full !border-[var(--brand-primary)] !bg-[var(--brand-primary)] !px-7 !font-semibold hover:!bg-[var(--brand-primary-hover)] sm:!w-auto"
- >
+                variant="primary"
+                icon={<ArrowRightIcon />}
+                iconPlacement="end"
+                onClick={onFinish}
+                className="!h-11 !w-full !rounded-full !border-[var(--brand-primary)] !bg-[var(--brand-primary)] !px-7 !font-semibold hover:!bg-[var(--brand-primary-hover)] sm:!w-auto"
+              >
                 Xem việc làm dành riêng cho bạn
               </Button>
               <p className="text-xs text-slate-500">

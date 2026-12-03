@@ -52,12 +52,12 @@ export default function RecruiterVisibilityControl({ cvPublicId }) {
     <>
       <div className="flex items-center gap-3">
         <Switch
- aria-label="Cho phép nhà tuyển dụng tìm kiếm hồ sơ"
- checked={status.enabled}
- loading={updating}
- onChange={(checked) => checked ? setConfirmOpen(true) : persist(false)}
- className={status.enabled ? '!bg-[var(--brand-primary)]' : ''}
- />
+          aria-label="Cho phép nhà tuyển dụng tìm kiếm hồ sơ"
+          checked={status.enabled}
+          loading={updating}
+          onChange={(checked) => checked ? setConfirmOpen(true) : persist(false)}
+          className={status.enabled ? '!bg-[var(--brand-primary)]' : ''}
+        />
         <span className={`text-sm font-bold ${status.enabled ? 'text-[var(--brand-primary)]' : 'text-slate-500'}`}>
           {status.enabled ? 'Cho phép NTD tìm kiếm hồ sơ' : 'Chưa cho phép NTD tìm kiếm hồ sơ'}
         </span>

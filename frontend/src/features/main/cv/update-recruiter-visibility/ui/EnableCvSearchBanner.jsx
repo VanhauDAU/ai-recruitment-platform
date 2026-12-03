@@ -16,12 +16,12 @@ export default function EnableCvSearchBanner({ cv }) {
           {' '}Bật tìm việc để <strong>NTD tìm thấy CV này</strong> khi tính năng tìm ứng viên ra mắt.
         </p>
         <Button
- variant="primary"
- shape="round"
- loading={busy}
- onClick={() => setSearchable(true)}
- className="mt-3 !bg-[var(--brand-primary)] !font-semibold hover:!bg-[#009643]"
- >
+          variant="primary"
+          shape="round"
+          loading={busy}
+          onClick={() => setSearchable(true)}
+          className="mt-3 !bg-[var(--brand-primary)] !font-semibold hover:!bg-[#009643]"
+        >
           Bật tìm việc ngay
         </Button>
       </div>

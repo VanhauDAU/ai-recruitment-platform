@@ -34,11 +34,10 @@ export default function JobAlertPreferencePanel({
         <LoadingState delay={600} fallback={<SkeletonBlock rows={2} />} />
       ) : error ? (
         <Alert
- 
- tone="error"
- title="Không thể tải cài đặt nhận email"
- action={<Button icon={<RotateCwIcon />} onClick={onRetry}>Thử lại</Button>}
- />
+          tone="error"
+          title="Không thể tải cài đặt nhận email"
+          action={<Button icon={<RotateCwIcon />} onClick={onRetry}>Thử lại</Button>}
+        />
       ) : (
         <div className="grid gap-3 xl:grid-cols-2">
           <PreferenceRow
