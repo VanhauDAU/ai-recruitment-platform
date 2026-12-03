@@ -1,7 +1,7 @@
 import { MessageCircleIcon } from 'lucide-react'
-import { Tooltip } from 'antd'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
+import { Tooltip } from '@/shared/ui/core'
 import FeedbackModal from './FeedbackModal'
 
 // Vị trí theo trang: trang thường nằm trên thanh tab dưới (--page-bottom-bar-height);
@@ -20,7 +20,7 @@ export default function FeedbackLauncher({ placement = 'page' }) {
 
   return (
     <>
-      <Tooltip title={m.candidate_feedback_launcher()} placement="left">
+      <Tooltip content={m.candidate_feedback_launcher()} side="left">
         <button
           type="button"
           aria-label={m.candidate_feedback_launcher()}

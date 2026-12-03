@@ -1,5 +1,4 @@
 import { ChevronRightIcon, CircleCheckIcon, IdCardIcon, LogOutIcon, TriangleAlertIcon } from 'lucide-react'
-import { Avatar, Dropdown } from 'antd'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { CANDIDATE_MENU } from '@/entities/account/account'
@@ -7,6 +6,7 @@ import { ConnectButton, connectPath, useConnectUnreadCount } from '@/entities/me
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { CandidateNotificationBell } from '@/features/main/account/view-candidate-notifications'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { Avatar, Popover } from '@/shared/ui/core'
 
 const SECTIONS = CANDIDATE_MENU
 
@@ -152,25 +152,26 @@ export default function CandidateUserMenu({ user, logout, compactMobile = false 
 
       {connectEnabled && <ConnectShortcut />}
 
-      <Dropdown
+      <Popover
         open={open}
         onOpenChange={setOpen}
-        trigger={canHover ? ['hover', 'click'] : ['click']}
-        placement="bottomRight"
-        popupRender={() => (
-          <CandidateAccountPanel
-            user={user}
-            logout={logout}
-            onClose={() => setOpen(false)}
-            className="max-h-[calc(100dvh-5rem)] w-[360px] max-w-[calc(100vw-2rem)] rounded-2xl border border-gray-100 shadow-xl"
-          />
+        openOnHover={canHover}
+        align="end"
+        bare
+        trigger={(
+          <button type="button" aria-label="Mở menu tài khoản" className={`${desktopOnly} cursor-pointer items-center gap-1`}>
+            <Avatar size={38} src={user?.avatar_url || undefined} icon={<IdCardIcon />} />
+            <ChevronRightIcon className={`text-xs text-gray-400 transition-transform duration-300 ${open ? '-rotate-90' : 'rotate-90'}`} />
+          </button>
         )}
       >
-        <button type="button" aria-label="Mở menu tài khoản" aria-expanded={open} className={`${desktopOnly} cursor-pointer items-center gap-1`}>
-          <Avatar size={38} src={user?.avatar_url || undefined} icon={<IdCardIcon />} />
-          <ChevronRightIcon className={`text-xs text-gray-400 transition-transform duration-300 ${open ? '-rotate-90' : 'rotate-90'}`} />
-        </button>
-      </Dropdown>
+        <CandidateAccountPanel
+          user={user}
+          logout={logout}
+          onClose={() => setOpen(false)}
+          className="max-h-[calc(100dvh-5rem)] w-[360px] max-w-[calc(100vw-2rem)] rounded-2xl border border-gray-100 shadow-xl"
+        />
+      </Popover>
     </div>
   )
 }

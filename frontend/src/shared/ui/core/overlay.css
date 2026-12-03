@@ -60,6 +60,7 @@
 .ds-popover { width: var(--ds-popover-width, 320px); padding: 12px; }
 .ds-popover__title { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
 .ds-popover--flush { padding: 0; }
+.ds-popover--bare { max-width: calc(100vw - 16px); outline: none; }
 
 .ds-tooltip {
   max-width: 280px;

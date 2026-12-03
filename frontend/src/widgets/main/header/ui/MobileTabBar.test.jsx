@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { App } from 'antd'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import MobileTabBar from './MobileTabBar'
@@ -12,9 +11,9 @@ vi.mock('@/features/main/account/view-candidate-notifications', () => ({ Candida
 
 function renderTabBar(path = '/') {
   return render(
-    <App>
+    <>
       <MemoryRouter initialEntries={[path]}><MobileTabBar /></MemoryRouter>
-    </App>,
+    </>,
   )
 }
 

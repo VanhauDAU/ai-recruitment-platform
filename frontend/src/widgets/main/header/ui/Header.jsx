@@ -1,6 +1,5 @@
-import { Button } from 'antd'
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { EMPLOYER_PORTAL_URL, HOME_BY_ROLE } from '@/shared/config/portals'
 import { useLoginPrompt } from '@/features/common/account/auth'
 import { useSession } from '@/entities/account/session'
@@ -8,6 +7,7 @@ import { useHideOnScroll } from '@/shared/hooks/use-hide-on-scroll'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { holdKeyboardFocus } from '@/shared/lib/hold-keyboard-focus'
 import { BrandLogo, useSiteSettings } from '@/entities/system/site-settings'
+import { Button, buttonClass, LinkButton } from '@/shared/ui/core'
 import LineIcon from '@/shared/ui/icons/LineIcon'
 import CandidateUserMenu from './CandidateUserMenu'
 import { DesktopNavigation, MobileNavigation } from './HeaderNavigation'
@@ -27,18 +27,18 @@ function GuestActions({ mobile = false, compactMobile = false, onSelect, navigat
   if (mobile) {
     return (
       <>
-        <Button block type="primary" shape="round" onClick={handleLogin}>Đăng nhập</Button>
-        <Link to="/dang-ky" onClick={onSelect}><Button block shape="round">Đăng ký</Button></Link>
-        <a href={EMPLOYER_PORTAL_URL}><Button block ghost type="primary" shape="round">Đăng tuyển &amp; tìm hồ sơ</Button></a>
+        <Button block variant="primary" shape="round" onClick={handleLogin}>Đăng nhập</Button>
+        <LinkButton to="/dang-ky" block shape="round" onClick={onSelect}>Đăng ký</LinkButton>
+        <a href={EMPLOYER_PORTAL_URL} className={buttonClass({ variant: 'outline', shape: 'round', block: true })}>Đăng tuyển &amp; tìm hồ sơ</a>
       </>
     )
   }
   return (
     <>
-      <Link to="/dang-ky" className={`hidden cursor-pointer ${compactMobile ? 'md:inline-block' : 'sm:inline-block'}`}><Button className="cursor-pointer" shape="round">Đăng ký</Button></Link>
-      <Button className={`cursor-pointer ${compactMobile ? '!hidden md:!inline-flex' : ''}`} type="primary" shape="round" onClick={handleLogin}>Đăng nhập</Button>
-      <a href={EMPLOYER_PORTAL_URL} className="hidden cursor-pointer lg:inline-block">
-        <Button className="cursor-pointer" ghost type="primary" shape="round">Đăng tuyển &amp; tìm hồ sơ</Button>
+      <LinkButton to="/dang-ky" shape="round" className={`hidden ${compactMobile ? 'md:inline-flex' : 'sm:inline-flex'}`}>Đăng ký</LinkButton>
+      <Button className={compactMobile ? 'hidden md:inline-flex' : undefined} variant="primary" shape="round" onClick={handleLogin}>Đăng nhập</Button>
+      <a href={EMPLOYER_PORTAL_URL} className={buttonClass({ variant: 'outline', shape: 'round', className: 'hidden lg:inline-flex' })}>
+        Đăng tuyển &amp; tìm hồ sơ
       </a>
     </>
   )
@@ -61,8 +61,8 @@ function HeaderActions({ compactMobile, isAuthenticated, logout, navigate, user 
   }
   return (
     <div className={compactMobile ? 'hidden gap-2 md:flex' : 'flex gap-2'}>
-      <Button className="cursor-pointer" onClick={() => navigate(HOME_BY_ROLE[user?.role] || '/')}>Trang quản lý</Button>
-      <Button className="cursor-pointer" onClick={logout}>Đăng xuất</Button>
+      <Button onClick={() => navigate(HOME_BY_ROLE[user?.role] || '/')}>Trang quản lý</Button>
+      <Button onClick={logout}>Đăng xuất</Button>
     </div>
   )
 }

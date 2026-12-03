@@ -42,6 +42,8 @@
   .ds-dialog__title { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.4; }
   .ds-dialog__description { margin: 4px 0 0; color: var(--ds-fg-muted); font-size: 13.5px; line-height: 1.5; }
   .ds-dialog__close { margin: -6px -8px 0 0; }
+  /* Hộp thoại không tiêu đề (nội dung tự có tiêu đề riêng): nút đóng nổi góc phải. */
+  .ds-dialog__close--floating { position: absolute; top: 12px; right: 12px; z-index: 1; margin: 0; }
   .ds-dialog__body { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px; }
   .ds-dialog__footer {
     display: flex;

@@ -1,5 +1,4 @@
 import { ChevronRightIcon, ChevronUpIcon, CircleHelpIcon, HeadphonesIcon, HeartIcon, MailIcon, MessageCircleIcon, MessageSquareIcon, PhoneIcon, ShieldIcon, XIcon } from 'lucide-react'
-import { Badge, Modal, Tooltip } from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useLoginPrompt } from '@/features/common/account/auth'
@@ -11,8 +10,22 @@ import { useVisualViewportBottomInset } from '@/shared/hooks/use-visual-viewport
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
 import { knowledgebaseSupportLinks } from '../model/knowledgebase-support-links'
+import { CountBadge, Dialog, Tooltip } from '@/shared/ui/core'
 
 const MENU_ID = 'floating-actions-menu'
+
+// Số đếm đỏ ở góc trên phải nút tròn (như Badge nhỏ của antd trước đây).
+function WithCount({ count, className = '', children }) {
+  return (
+    <span className={`relative inline-flex ${className}`}>
+      {children}
+      <CountBadge
+        count={count}
+        className="pointer-events-none absolute right-1 top-1 h-[14px] min-w-[14px] translate-x-1/2 -translate-y-1/2 !px-1 text-xs shadow-[0_0_0_1px_#fff]"
+      />
+    </span>
+  )
+}
 
 export default function FloatingActions() {
   const navigate = useNavigate()
@@ -123,7 +136,7 @@ export default function FloatingActions() {
         }}
       >
         {showScrollTop && (
-          <Tooltip title="Lên đầu trang" placement="right">
+          <Tooltip content="Lên đầu trang" side="right">
             <button
               type="button"
               aria-label="Lên đầu trang"
@@ -155,8 +168,8 @@ export default function FloatingActions() {
             (speed dial). Desktop luôn hiện cả cụm, không có nút gom. */}
         <div id={MENU_ID} className="flex flex-col items-start gap-2.5 max-md:absolute max-md:bottom-[calc(100%+10px)] max-md:left-0 max-md:w-max">
         <div className={itemMotion} style={itemDelay(2)}>
-          <Tooltip title="Việc làm đã lưu" placement="right">
-            <Badge count={items.length} size="small" offset={[-4, 4]}>
+          <Tooltip content="Việc làm đã lưu" side="right">
+            <WithCount count={items.length}>
               <button
                 key={heartPulseKey}
                 type="button"
@@ -167,7 +180,7 @@ export default function FloatingActions() {
               >
                 <HeartIcon />
               </button>
-            </Badge>
+            </WithCount>
           </Tooltip>
         </div>
 
@@ -240,7 +253,7 @@ export default function FloatingActions() {
         </div>
         </div>
 
-        <Badge count={menuOpen ? 0 : items.length} size="small" offset={[-4, 4]} className="md:!hidden">
+        <WithCount count={menuOpen ? 0 : items.length} className="md:!hidden">
           <button
             key={heartPulseKey}
             type="button"
@@ -254,11 +267,11 @@ export default function FloatingActions() {
             <HeadphonesIcon aria-hidden className={`absolute transition duration-300 ${menuOpen ? 'rotate-90 scale-50 opacity-0' : ''}`} />
             <XIcon aria-hidden className={`absolute text-base transition duration-300 ${menuOpen ? '' : '-rotate-90 scale-50 opacity-0'}`} />
           </button>
-        </Badge>
+        </WithCount>
       </div>
 
       {/* ── Modal giữa màn hình "Bạn muốn?" (từ nút Góp ý) ── */}
-      <Modal open={wantOpen} onCancel={() => setWantOpen(false)} footer={null} centered width={560} title={null}>
+      <Dialog open={wantOpen} onClose={() => setWantOpen(false)} centered label={m.candidate_fab_contact_dialog_label()} className="[--ds-dialog-width:560px]">
         <div className="pt-2">
           <h3 className="text-center text-xl font-extrabold text-gray-900">Bạn muốn?</h3>
           <p className="mt-1 text-center text-sm text-gray-500">Chọn cách bạn muốn kết nối với {siteName}</p>
@@ -294,7 +307,7 @@ export default function FloatingActions() {
             <span>Bạn đang gửi góp ý/yêu cầu hỗ trợ tới {siteName} — Nền tảng kết nối Ứng viên và Nhà tuyển dụng. Nhà tuyển dụng sẽ không đọc được góp ý này.</span>
           </p>
         </div>
-      </Modal>
+      </Dialog>
 
       <FeedbackModal open={feedbackOpen} onClose={closeFeedback} />
     </>

@@ -1,9 +1,9 @@
 import { BadgeDollarSignIcon, BookIcon, BookOpenIcon, ChartLineIcon, ChevronDownIcon, ChevronRightIcon, CompassIcon, LightbulbIcon, RocketIcon } from 'lucide-react'
-import { Drawer, Tag } from 'antd'
 import { useEffect, useState } from 'react'
 import { blogCategoryPath, blogPostPath, getBlogCategories, getBlogHome } from '@/entities/content/blog'
 import { BrandLogo } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
+import { Sheet } from '@/shared/ui/core'
 import { flattenMenuItems, isMenuActive } from '../model/header-navigation-config'
 
 const HANDBOOK_ICONS = [CompassIcon, LightbulbIcon, BadgeDollarSignIcon, BookOpenIcon, RocketIcon, ChartLineIcon]
@@ -21,9 +21,9 @@ function NavigationItem({ item, onSelect, mobile = false }) {
       )}
       <span className={mobile ? '' : 'max-w-[220px]'}>{item.label}</span>
       {item.badge && (
-        <Tag color="green" className="!mr-0 !text-[10px] !leading-4 shrink-0">
+        <span className="shrink-0 rounded border border-[#b7eb8f] bg-[#f6ffed] px-[7px] text-[10px] leading-4 text-[#389e0d]">
           {item.badge}
-        </Tag>
+        </span>
       )}
       {!mobile && (
         <ChevronRightIcon className="shrink-0 -translate-x-1 text-[10px] text-[var(--brand-primary)] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
@@ -207,14 +207,13 @@ function HandbookDropdown({ onSelect }) {
 
 export function MobileNavigation({ children, menus, open, openKey, onClose, onOpen, onSelect }) {
   return (
-    <Drawer
+    <Sheet
       open={open}
       onClose={onClose}
-      placement="left"
-      size={300}
-      styles={{ body: { padding: 0 } }}
+      side="left"
+      flush
       title={<BrandLogo variant="full" imageClassName="h-8 max-w-[160px]" />}
-      className="md:hidden"
+      className="[--ds-sheet-width:300px] md:hidden"
     >
       <nav className="flex flex-col py-1">
         {menus.map((menu) => {
@@ -243,6 +242,6 @@ export function MobileNavigation({ children, menus, open, openKey, onClose, onOp
         })}
       </nav>
       {children}
-    </Drawer>
+    </Sheet>
   )
 }

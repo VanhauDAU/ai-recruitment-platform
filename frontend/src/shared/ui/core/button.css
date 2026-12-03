@@ -37,9 +37,13 @@
 .ds-btn--sm { --ds-btn-h: var(--ds-control-sm); padding: 0 var(--ds-btn-px-sm, 10px); font-size: var(--ds-btn-font-sm, 13px); gap: 5px; }
 .ds-btn--lg { --ds-btn-h: var(--ds-control-lg); padding: 0 var(--ds-btn-px-lg, 18px); font-size: var(--ds-btn-font-lg, 14px); }
 .ds-btn--block { width: 100%; }
+.ds-btn--round { border-radius: 999px; padding-inline: max(var(--ds-btn-px, 14px), calc(var(--ds-btn-h) / 2)); }
 
 .ds-btn--primary { background: var(--ds-brand-strong); color: #ffffff; box-shadow: var(--ds-btn-primary-shadow, none); }
 .ds-btn--primary:hover:not(:disabled, [aria-disabled='true']) { background: var(--ds-brand-hover, color-mix(in oklab, var(--ds-brand-strong) 88%, #000000)); }
+
+.ds-btn--outline { border-color: var(--ds-brand-strong); background: transparent; color: var(--ds-brand-strong); }
+.ds-btn--outline:hover:not(:disabled, [aria-disabled='true']) { border-color: var(--ds-brand-hover, var(--ds-brand-strong)); background: var(--ds-brand-soft); color: var(--ds-brand-hover, var(--ds-brand-strong)); }
 
 .ds-btn--secondary { border-color: var(--ds-line-strong); background: var(--ds-surface); box-shadow: var(--ds-btn-shadow, none); }
 .ds-btn--secondary:hover:not(:disabled, [aria-disabled='true']) { border-color: var(--ds-btn-hover-border, var(--ds-fg-faint)); background: var(--ds-btn-hover-bg, var(--ds-subtle)); color: var(--ds-btn-hover-fg, inherit); }

@@ -1,5 +1,4 @@
 import { CameraIcon, CircleCheckIcon, CircleHelpIcon, TriangleAlertIcon } from 'lucide-react'
-import { Avatar, Popover } from 'antd'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { AiPolicyLink, AiRecommendationSwitch } from '@/features/main/job/toggle-ai-recommendation'
@@ -7,6 +6,7 @@ import { m } from '@/shared/config/i18n'
 import { useSession } from '@/entities/account/session'
 import { AvatarEditorModal } from '@/features/common/account/edit-profile'
 import { useSiteSettings } from '@/entities/system/site-settings'
+import { Avatar, Popover } from '@/shared/ui/core'
 
 // Thẻ tài khoản gọn ở đầu cột trái: ảnh đại diện, tên, trạng thái xác thực email
 // và công tắc gợi ý việc làm bằng AI.
@@ -69,10 +69,17 @@ function SuggestionToggleRow() {
     <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-3 py-2.5 sm:px-4">
       <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
         {m.candidate_reco_toggle_label()}
-        <Popover content={help} trigger={['hover', 'click']} placement="bottom">
-          <button type="button" aria-label={m.candidate_reco_toggle_help_label()} className="cursor-pointer text-xs text-slate-400 hover:text-slate-600">
-            <CircleHelpIcon />
-          </button>
+        <Popover
+          openOnHover
+          align="center"
+          width="auto"
+          trigger={(
+            <button type="button" aria-label={m.candidate_reco_toggle_help_label()} className="cursor-pointer text-xs text-slate-400 hover:text-slate-600">
+              <CircleHelpIcon />
+            </button>
+          )}
+        >
+          {help}
         </Popover>
       </span>
       <AiRecommendationSwitch />

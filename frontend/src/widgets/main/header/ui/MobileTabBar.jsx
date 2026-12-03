@@ -1,5 +1,4 @@
 import { BookOpenIcon, FileSearchIcon, HouseIcon, UserIcon } from 'lucide-react'
-import { Avatar, Button } from 'antd'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useLoginPrompt } from '@/features/common/account/auth'
@@ -7,7 +6,7 @@ import { ACCOUNT_ROOT } from '@/entities/account/account'
 import { useSession } from '@/entities/account/session'
 import { useHideOnScroll } from '@/shared/hooks/use-hide-on-scroll'
 import { EMPLOYER_PORTAL_URL, HOME_BY_ROLE } from '@/shared/config/portals'
-import { Sheet } from '@/shared/ui/core'
+import { Avatar, Button, Sheet } from '@/shared/ui/core'
 import { CandidateAccountPanel } from './CandidateUserMenu'
 import { HEADER_NAVIGATION, isMenuActive } from '../model/header-navigation-config'
 import { m } from '@/shared/config/i18n'
@@ -54,16 +53,16 @@ function AccountSheetContent({ user, isAuthenticated, logout, onClose }) {
   if (isAuthenticated) {
     return (
       <div className="flex flex-col gap-2 p-4">
-        <Button block size="large" shape="round" type="primary" onClick={() => go(HOME_BY_ROLE[user?.role] || '/')}>{m.candidate_account_dashboard()}</Button>
-        <Button block size="large" shape="round" onClick={() => { onClose(); logout() }}>{m.candidate_account_logout()}</Button>
+        <Button block size="lg" shape="round" variant="primary" onClick={() => go(HOME_BY_ROLE[user?.role] || '/')}>{m.candidate_account_dashboard()}</Button>
+        <Button block size="lg" shape="round" onClick={() => { onClose(); logout() }}>{m.candidate_account_logout()}</Button>
       </div>
     )
   }
   return (
     <div className="flex flex-col gap-2 p-4">
       <p className="mb-1 text-sm text-slate-500">{m.candidate_account_guest_hint()}</p>
-      <Button block size="large" shape="round" type="primary" onClick={() => { onClose(); promptLogin() }}>{m.candidate_account_sign_in()}</Button>
-      <Button block size="large" shape="round" onClick={() => go('/dang-ky')}>{m.candidate_account_sign_up()}</Button>
+      <Button block size="lg" shape="round" variant="primary" onClick={() => { onClose(); promptLogin() }}>{m.candidate_account_sign_in()}</Button>
+      <Button block size="lg" shape="round" onClick={() => go('/dang-ky')}>{m.candidate_account_sign_up()}</Button>
       <a href={EMPLOYER_PORTAL_URL} className="mt-1 text-center text-sm font-semibold !text-[var(--brand-primary)]">
         {m.candidate_account_employer_cta()}
       </a>
@@ -129,7 +128,6 @@ export default function MobileTabBar() {
             >
               {isAuthenticated ? (
                 <Avatar
-                  aria-hidden
                   size={22}
                   src={user?.avatar_url || undefined}
                   icon={<UserIcon />}
