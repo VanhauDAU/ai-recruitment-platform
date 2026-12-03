@@ -10,7 +10,7 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 #### Changed — Trang xác thực tài khoản NTD chia đôi ảnh và nội dung
 
-- Từ 1024px trang `/app/xac-thuc-tai-khoan` chia đôi: ảnh minh họa phủ kín nửa trái (`object-fit: cover`, ảnh nên là 1200×1400 dọc, chủ thể trong khoảng 1100×1100 giữa ảnh), danh sách bước xác thực nửa phải. Màn hẹp hơn chỉ còn nội dung. CSS riêng `employer-verification.css` tải cùng trang.
+- Từ 1024px trang `/app/xac-thuc-tai-khoan` chia đôi: ảnh minh họa phủ kín nửa trái (`object-fit: cover`, ảnh nên là 1200×1400 dọc, chủ thể trong khoảng 1100×1100 giữa ảnh), danh sách bước xác thực nửa phải. Ảnh mới `site/illustrations/employer-verification-v2.webp` (896×1040) trên R2. Màn hẹp hơn chỉ còn nội dung. CSS riêng `employer-verification.css` tải cùng trang.
 
 #### Changed — Bảng tin NTD: khối xác thực dạng thẻ bước cuộn ngang
 

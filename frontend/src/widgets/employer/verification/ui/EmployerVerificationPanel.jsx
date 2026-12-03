@@ -9,7 +9,7 @@ import { Alert, Button, SkeletonText } from '@/shared/ui/core'
 import { Page, PageHeader, Panel } from '@/shared/ui/layout'
 import './employer-verification.css'
 
-const ILLUSTRATION = 'site/illustrations/employer-verification.webp'
+const ILLUSTRATION = 'site/illustrations/employer-verification-v2.webp'
 
 /**
  * Trang xác thực tài khoản NTD: năm bước chuẩn bị hồ sơ; đủ điều kiện thì về bảng tin.

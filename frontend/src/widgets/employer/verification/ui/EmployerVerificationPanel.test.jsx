@@ -68,7 +68,7 @@ describe('EmployerVerificationPanel readiness navigation', () => {
     renderPage()
 
     const img = screen.getByRole('img', { name: 'Minh họa xác thực tài khoản nhà tuyển dụng' })
-    expect(img).toHaveAttribute('src', expect.stringMatching(/\/site\/illustrations\/employer-verification\.webp$/))
+    expect(img).toHaveAttribute('src', expect.stringMatching(/\/site\/illustrations\/employer-verification-v2\.webp$/))
     expect(img.closest('.ev-split__media')).not.toBeNull()
 
     const checklist = screen.getByText('Checklist xác thực')
