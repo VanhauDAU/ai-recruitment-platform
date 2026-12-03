@@ -12,7 +12,7 @@ import {
 } from '@/entities/content/blog'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Combobox, EmptyState, QueryState, Switch } from '@/shared/ui/core'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 import { useSortableReorder } from '../model/use-sortable-reorder'
@@ -39,9 +39,9 @@ export default function PinManager() {
     mutationFn: ({ request }) => request(),
     onSuccess: async (_, { success }) => {
       await queryClient.invalidateQueries({ queryKey: adminBlogKeys.root })
-      message.success(success)
+      toast.success(success)
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể cập nhật bài ghim. Vui lòng thử lại.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể cập nhật bài ghim. Vui lòng thử lại.')),
   })
   const busy = operation.isPending || saving
   const runningKey = operation.isPending ? operation.variables.key : null

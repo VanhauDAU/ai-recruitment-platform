@@ -13,7 +13,7 @@ import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { isVietnameseMobile } from '@/shared/lib/phone'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Avatar, Badge, Button, Field, FormField, Input, QueryState, Select, SkeletonText, TextLink } from '@/shared/ui/core'
 import { Panel, StickyActions } from '@/shared/ui/layout'
 
@@ -90,10 +90,10 @@ export default function EmployerAccountInformation() {
       setCurrentUser(updated)
       form.reset({ full_name: updated.full_name, phone: updated.phone || '' })
       setPhoneEditing(false)
-      message.success(m.employer_account_info_saved())
+      toast.success(m.employer_account_info_saved())
     } catch (error) {
       if (!applyServerErrors(form, error, { fields: ['full_name', 'phone'] }).length) {
-        message.error(getApiErrorMessage(error, m.employer_account_info_save_failed()))
+        toast.error(getApiErrorMessage(error, m.employer_account_info_save_failed()))
       }
     } finally {
       setSaving(false)

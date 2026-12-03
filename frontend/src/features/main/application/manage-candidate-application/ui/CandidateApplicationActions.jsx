@@ -7,7 +7,7 @@ import {
   withdrawCandidateApplication,
 } from '@/entities/application/application'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Button, Tooltip } from '@/shared/ui/core'
 
@@ -24,16 +24,16 @@ export default function CandidateApplicationActions({ application }) {
     mutationFn: () => withdrawCandidateApplication(application.public_id),
     onSuccess: (saved) => {
       replaceCached(saved)
-      message.success('Đã rút CV.')
+      toast.success('Đã rút CV.')
     },
   })
   const remind = useMutation({
     mutationFn: () => remindRecruiterOfApplication(application.public_id),
     onSuccess: (saved) => {
       replaceCached(saved)
-      message.success('ProCV đã nhắc nhà tuyển dụng phản hồi hồ sơ của bạn.')
+      toast.success('ProCV đã nhắc nhà tuyển dụng phản hồi hồ sơ của bạn.')
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Chưa thể nhắc nhà tuyển dụng lúc này.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Chưa thể nhắc nhà tuyển dụng lúc này.')),
   })
 
   const remindLater = !actions.remind && actions.remind_available_at
@@ -65,7 +65,7 @@ export default function CandidateApplicationActions({ application }) {
             cancelText: 'Giữ CV',
             danger: true,
             onConfirm: () => withdraw.mutateAsync(),
-            onConfirmError: (error) => message.error(getApiErrorMessage(error, 'Không thể rút CV lúc này.')),
+            onConfirmError: (error) => toast.error(getApiErrorMessage(error, 'Không thể rút CV lúc này.')),
           })}
         >
           Rút CV

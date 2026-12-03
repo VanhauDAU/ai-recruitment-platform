@@ -4,7 +4,7 @@ import { applicationKeys, getCandidateBlocks, liftCandidateBlock } from '@/entit
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Badge, Button, EmptyState, Pagination, QueryState, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
@@ -25,9 +25,9 @@ export default function CandidateBlockList() {
     mutationFn: (publicId) => liftCandidateBlock(publicId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: applicationKeys.all })
-      message.success(m.employer_workspace_blocklist_lifted())
+      toast.success(m.employer_workspace_blocklist_lifted())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_blocklist_lift_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_workspace_blocklist_lift_error())),
   })
 
   function lift(block) {

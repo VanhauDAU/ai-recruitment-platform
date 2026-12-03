@@ -10,7 +10,7 @@ import { getJobCategories, jobKeys } from '@/entities/job/job'
 import { locationQueries } from '@/entities/system/location'
 import { useSession } from '@/entities/account/session'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { jobAlertErrorCode } from '../model/job-alert-form'
 import JobAlertFormModal from './JobAlertFormModal'
 import { Alert, Button, Dialog } from '@/shared/ui/core'
@@ -47,28 +47,28 @@ export default function CreateJobAlertModal({ initialValues, onClose, onCreated,
         remaining: Math.max(0, (current?.remaining ?? 1) - 1),
         results: [created, ...(current?.results || [])],
       }))
-      message.success('Đã tạo thông báo việc làm.')
+      toast.success('Đã tạo thông báo việc làm.')
       onCreated?.(created)
       closeModal()
     },
     onError: (error) => {
       const code = jobAlertErrorCode(error)
       if (code === 'duplicate_alert') {
-        message.error('Bạn đã có một thông báo với cùng tiêu chí.')
+        toast.error('Bạn đã có một thông báo với cùng tiêu chí.')
         return
       }
       if (code === 'alert_limit_reached') {
-        message.error('Bạn đã dùng hết 5 thông báo việc làm.')
+        toast.error('Bạn đã dùng hết 5 thông báo việc làm.')
         alertsQuery.refetch()
         return
       }
       if (code === 'email_unverified') {
         setEmailRejected(true)
         queryClient.invalidateQueries({ queryKey: alertListKey })
-        message.warning('Vui lòng xác thực email trước khi tạo thông báo việc làm.')
+        toast.warning('Vui lòng xác thực email trước khi tạo thông báo việc làm.')
         return
       }
-      message.error(getApiErrorMessage(error, 'Không thể tạo thông báo việc làm.'))
+      toast.error(getApiErrorMessage(error, 'Không thể tạo thông báo việc làm.'))
     },
   })
 

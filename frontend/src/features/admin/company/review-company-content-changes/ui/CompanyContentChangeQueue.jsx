@@ -10,7 +10,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { adminPath } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, Pagination, QueryState, SearchInput, Segmented, TextLink } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Toolbar } from '@/shared/ui/layout'
@@ -64,20 +64,20 @@ export default function CompanyContentChangeQueue({ companyPublicId }) {
     mutationFn: markAdminCompanyContentChangesReviewed,
     onSuccess: ({ count }) => {
       setSelected([])
-      message.success(`Đã đánh dấu ${count} thay đổi là đã xem.`)
+      toast.success(`Đã đánh dấu ${count} thay đổi là đã xem.`)
       refresh()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể đánh dấu đã xem.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể đánh dấu đã xem.')),
   })
   const revert = useMutation({
     mutationFn: (values) => revertAdminCompanyContentChange(reverting.public_id, values),
     onSuccess: () => {
-      message.success('Đã hoàn tác và thông báo cho nhà tuyển dụng.')
+      toast.success('Đã hoàn tác và thông báo cho nhà tuyển dụng.')
       setReverting(null)
       setSelected((ids) => ids.filter((id) => id !== reverting.public_id))
       refresh()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể hoàn tác thay đổi.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể hoàn tác thay đổi.')),
   })
   const unreviewed = status === 'unreviewed'
   const applySearch = (value) => {

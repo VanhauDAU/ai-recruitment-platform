@@ -51,7 +51,7 @@ vi.mock('@/entities/account/session', () => ({
     user: session.user,
   }),
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: toast }))
+vi.mock('@/shared/lib/toast', () => ({ toast: toast }))
 
 const ALERT = {
   public_id: 'alert_1',

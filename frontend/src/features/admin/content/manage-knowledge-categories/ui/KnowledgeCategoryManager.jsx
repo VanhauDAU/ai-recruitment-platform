@@ -8,7 +8,7 @@ import {
   reorderAdminKnowledgeCategories,
   setAdminKnowledgeCategoryActive,
 } from '@/entities/content/knowledgebase'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { EmptyState, IconButton, QueryState, Sheet, StatusDot, Switch } from '@/shared/ui/core'
 import KnowledgeCategoryForm from './KnowledgeCategoryForm'
@@ -62,18 +62,18 @@ export default function KnowledgeCategoryManager({ open, onClose }) {
   const stateMutation = useMutation({
     mutationFn: ({ category, active }) => setAdminKnowledgeCategoryActive(category.public_id, active, category.revision_token),
     onSuccess: () => {
-      message.success('Đã cập nhật trạng thái chuyên mục.')
+      toast.success('Đã cập nhật trạng thái chuyên mục.')
       refresh()
     },
-    onError: (error) => message.error(knowledgeErrorMessage(error)),
+    onError: (error) => toast.error(knowledgeErrorMessage(error)),
   })
   const reorderMutation = useMutation({
     mutationFn: reorderAdminKnowledgeCategories,
     onSuccess: () => {
-      message.success('Đã cập nhật thứ tự chuyên mục.')
+      toast.success('Đã cập nhật thứ tự chuyên mục.')
       refresh()
     },
-    onError: (error) => message.error(knowledgeErrorMessage(error)),
+    onError: (error) => toast.error(knowledgeErrorMessage(error)),
   })
 
   const move = (index, direction) => {

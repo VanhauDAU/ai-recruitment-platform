@@ -1,7 +1,7 @@
 import { Link2Icon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { buildShareLinks, openShareWindow } from '@/shared/lib/share-links'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import BrandIcon from '@/shared/ui/icons/BrandIcon'
 
 /** Nút chia sẻ trang hiện tại; container của nơi dùng quyết định bố cục dọc hay ngang. */
@@ -13,9 +13,9 @@ export default function ShareButtons({ copiedMessage = m.ui_share_link_copied() 
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(window.location.href)
-      message.success(copiedMessage)
+      toast.success(copiedMessage)
     } catch {
-      message.info(m.ui_share_copy_manually())
+      toast.info(m.ui_share_copy_manually())
     }
   }
 

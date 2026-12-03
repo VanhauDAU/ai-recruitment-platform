@@ -6,15 +6,15 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { getActionCopy, toPayload } from './editor-options'
 
 /** Gộp lỗi kiểm tra thành một thông báo: một lỗi thì nói thẳng, nhiều lỗi thì liệt kê. */
 function notifyInvalid(errors) {
   const messages = [...new Set(errors.map((error) => error?.message).filter(Boolean))]
-  if (messages.length === 1) message.error(messages[0], { duration: 5000 })
-  else if (messages.length > 1) message.error(`Vui lòng hoàn thiện: ${messages.join(' · ')}`, { duration: 6000 })
-  else message.error('Vui lòng kiểm tra lại các trường bắt buộc.', { duration: 5000 })
+  if (messages.length === 1) toast.error(messages[0], { duration: 5000 })
+  else if (messages.length > 1) toast.error(`Vui lòng hoàn thiện: ${messages.join(' · ')}`, { duration: 6000 })
+  else toast.error('Vui lòng kiểm tra lại các trường bắt buộc.', { duration: 5000 })
 }
 
 /**
@@ -38,10 +38,10 @@ export function useBlogPostWorkflow({ form, publicId, post, autosave }) {
   const create = useMutation({
     mutationFn: createAdminBlogPost,
     onSuccess: (created) => {
-      message.success('Đã tạo bản nháp bài viết.')
+      toast.success('Đã tạo bản nháp bài viết.')
       navigate(adminPath(`/blog/${created.public_id}/chinh-sua`), { replace: true })
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể tạo bản nháp. Hãy kiểm tra các trường bắt buộc.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể tạo bản nháp. Hãy kiểm tra các trường bắt buộc.')),
   })
 
   const closeAction = () => {
@@ -55,9 +55,9 @@ export function useBlogPostWorkflow({ form, publicId, post, autosave }) {
       queryClient.invalidateQueries({ queryKey: adminBlogKeys.root })
       invalidatePublicBlogCache(saved.slug)
       closeAction()
-      message.success(`${getActionCopy(name, post?.editorial_state)[2]} thành công.`)
+      toast.success(`${getActionCopy(name, post?.editorial_state)[2]} thành công.`)
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_blog_action_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_blog_action_failed())),
   })
 
   const startAction = async (name) => {

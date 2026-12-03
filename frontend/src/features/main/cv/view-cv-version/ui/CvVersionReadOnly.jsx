@@ -1,7 +1,7 @@
 import { CopyIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { FittedCvPreview, UploadedCvPages } from '@/entities/cv/cv'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, SkeletonBlock } from '@/shared/ui/core'
 
 export const VIEWER_ACTION_CLASS = 'inline-flex cursor-pointer items-center gap-1.5 rounded border-0 bg-transparent px-2.5 py-1.5 text-xs font-semibold !text-white transition hover:bg-white/15 disabled:cursor-wait disabled:opacity-60'
@@ -19,9 +19,9 @@ function CopyLinkAction() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href)
-      message.success('Đã sao chép liên kết CV vào bộ nhớ tạm.')
+      toast.success('Đã sao chép liên kết CV vào bộ nhớ tạm.')
     } catch {
-      message.error('Không thể sao chép liên kết.')
+      toast.error('Không thể sao chép liên kết.')
     }
   }
   return <button type="button" onClick={copy} className={VIEWER_ACTION_CLASS}><CopyIcon /> Sao chép liên kết</button>

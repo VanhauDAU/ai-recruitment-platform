@@ -13,7 +13,7 @@ import {
   startAdminCompanyUpdateReview,
 } from '@/entities/company/admin-employer-verification'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Button, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { statusTone } from '../model/status-tone'
@@ -77,11 +77,11 @@ export default function CompanyUpdateReviewPanel({ companyPublicId, requestPubli
       { decision, reason, ...revisionGuard() },
     ),
     onSuccess: async (_, { decision }) => {
-      message.success(DOCUMENT_DONE[decision])
+      toast.success(DOCUMENT_DONE[decision])
       setReasonState(null)
       await refresh()
     },
-    onError: (error) => message.error(getApiErrorMessage(error)),
+    onError: (error) => toast.error(getApiErrorMessage(error)),
   })
   const requestMutation = useMutation({
     mutationFn: ({ decision, note = '' }) => reviewAdminCompanyUpdateRequest(
@@ -90,7 +90,7 @@ export default function CompanyUpdateReviewPanel({ companyPublicId, requestPubli
     ),
     onSuccess: async (_, { decision }) => {
       setConflict(null)
-      message.success(REQUEST_DONE[decision])
+      toast.success(REQUEST_DONE[decision])
       setReasonState(null)
       setDetailsOpen(false)
       await refresh()
@@ -100,24 +100,24 @@ export default function CompanyUpdateReviewPanel({ companyPublicId, requestPubli
       if (error.response?.status === 409 && error.response?.data?.code === 'company_update_base_conflict') {
         setConflict({ versionKey, message: errorMessage })
       }
-      message.error(errorMessage)
+      toast.error(errorMessage)
     },
   })
   const startReviewMutation = useMutation({
     mutationFn: () => startAdminCompanyUpdateReview(updateRequest.public_id, revisionGuard()),
     onSuccess: async () => {
-      message.success('Đã nhận thẩm định đúng revision hiện hành.')
+      toast.success('Đã nhận thẩm định đúng revision hiện hành.')
       await refresh()
     },
-    onError: (error) => message.error(getApiErrorMessage(error)),
+    onError: (error) => toast.error(getApiErrorMessage(error)),
   })
   const taxLookupMutation = useMutation({
     mutationFn: () => refreshAdminCompanyUpdateTaxLookup(updateRequest.public_id),
     onSuccess: async () => {
-      message.success('Đã tạo yêu cầu tra cứu lại mã số thuế.')
+      toast.success('Đã tạo yêu cầu tra cứu lại mã số thuế.')
       await refresh()
     },
-    onError: (error) => message.error(getApiErrorMessage(error)),
+    onError: (error) => toast.error(getApiErrorMessage(error)),
   })
 
   async function openDocument(document) {
@@ -131,7 +131,7 @@ export default function CompanyUpdateReviewPanel({ companyPublicId, requestPubli
       window.open(url, '_blank', 'noopener,noreferrer')
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
     } catch (error) {
-      message.error(getApiErrorMessage(error, 'Không thể mở giấy tờ.'))
+      toast.error(getApiErrorMessage(error, 'Không thể mở giấy tờ.'))
     }
   }
 

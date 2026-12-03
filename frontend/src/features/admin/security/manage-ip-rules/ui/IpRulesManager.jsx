@@ -5,7 +5,7 @@ import { createIpRule, deleteIpRule, getIpRules, securityAlertKeys } from '@/ent
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Button, EmptyState, Field, Input, QueryState, Select } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Toolbar } from '@/shared/ui/layout'
@@ -29,7 +29,7 @@ export default function IpRulesManager() {
   const [draft, setDraft] = useState(EMPTY)
   const query = useQuery({ queryKey: securityAlertKeys.ipRules, queryFn: ({ signal }) => getIpRules({ signal }) })
   const refresh = () => queryClient.invalidateQueries({ queryKey: securityAlertKeys.ipRules })
-  const onError = (error) => message.error(getApiErrorMessage(error, m.admin_access_load_error()))
+  const onError = (error) => toast.error(getApiErrorMessage(error, m.admin_access_load_error()))
   const create = useMutation({
     mutationFn: () => {
       const duration = DURATIONS.find((item) => item.value === draft.duration)
@@ -41,7 +41,7 @@ export default function IpRulesManager() {
       })
     },
     onSuccess: () => {
-      message.success(m.admin_ip_added())
+      toast.success(m.admin_ip_added())
       setDraft(EMPTY)
       refresh()
     },
@@ -50,7 +50,7 @@ export default function IpRulesManager() {
   const remove = useMutation({
     mutationFn: (rule) => deleteIpRule(rule.id),
     onSuccess: () => {
-      message.success(m.admin_ip_removed())
+      toast.success(m.admin_ip_removed())
       refresh()
     },
     onError,

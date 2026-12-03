@@ -8,7 +8,7 @@ import {
 } from '@/entities/job/admin-job'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 import { Button, FormField, Select } from '@/shared/ui/core'
@@ -47,7 +47,7 @@ export default function JobVisibilityActions({ job }) {
       queryClient.setQueryData(adminJobKeys.detail(job.public_id), updated)
       queryClient.invalidateQueries({ queryKey: adminJobKeys.lists() })
       queryClient.invalidateQueries({ queryKey: adminJobKeys.summary })
-      message.success(ACTION_COPY[payload.action].done)
+      toast.success(ACTION_COPY[payload.action].done)
       closeDialog()
     },
     onError: (error) => {
@@ -55,7 +55,7 @@ export default function JobVisibilityActions({ job }) {
         queryClient.invalidateQueries({ queryKey: adminJobKeys.detail(job.public_id) })
       }
       if (!applyServerErrors(form, error, { fields: ['hold', 'reason_code', 'note'] }).length) {
-        message.error(getApiErrorMessage(error, 'Không thể cập nhật phạm vi hiển thị tin.'))
+        toast.error(getApiErrorMessage(error, 'Không thể cập nhật phạm vi hiển thị tin.'))
       }
     },
   })

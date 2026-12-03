@@ -25,7 +25,7 @@ vi.mock('@/features/admin/system/manage-site-settings/api/manage-site-settings.a
   updateAdminSettings: mocks.updateAdminSettings,
 }))
 vi.mock('@/shared/lib/toast', () => ({
-  message: { error: mocks.toastError, success: mocks.toastSuccess },
+  toast: { error: mocks.toastError, success: mocks.toastSuccess },
 }))
 
 const setting = (key, overrides = {}) => ({

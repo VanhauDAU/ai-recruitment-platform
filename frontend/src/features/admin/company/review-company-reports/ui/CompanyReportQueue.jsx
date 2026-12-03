@@ -14,7 +14,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { formatNumber } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, DescriptionList, EmptyState, Pagination, QueryState, SearchInput, Select } from '@/shared/ui/core'
 import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
@@ -82,12 +82,12 @@ export default function CompanyReportQueue() {
           apply_hold: action === 'uphold' && applyHold,
         })),
     onSuccess: (_report, { action }) => {
-      message.success(SUCCESS_MESSAGES[action])
+      toast.success(SUCCESS_MESSAGES[action])
       closeDecision()
       queryClient.invalidateQueries({ queryKey: companyReportKeys.adminLists })
     },
     onError: (error) => {
-      message.error(getApiErrorMessage(error, 'Không thể cập nhật báo cáo. Danh sách sẽ được tải lại.'))
+      toast.error(getApiErrorMessage(error, 'Không thể cập nhật báo cáo. Danh sách sẽ được tải lại.'))
       queryClient.invalidateQueries({ queryKey: companyReportKeys.adminLists })
     },
   })

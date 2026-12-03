@@ -21,7 +21,7 @@ vi.mock('@/entities/account/session', () => ({
   useSession: () => ({ setCurrentUser: mocks.setCurrentUser }),
 }))
 vi.mock('@/shared/lib/toast', () => ({
-  message: { success: mocks.success },
+  toast: { success: mocks.success },
 }))
 vi.mock('@/shared/ui/PageLoading', () => ({ default: () => <span>Loading</span> }))
 

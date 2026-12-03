@@ -1,7 +1,7 @@
 import { MonitorIcon, SmartphoneIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, QueryState, SkeletonText } from '@/shared/ui/core'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 import { listSessions, revokeOtherSessions, revokeSession } from '../api/session-management.api'
@@ -30,13 +30,13 @@ export default function SessionManager({ heading = true }) {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: SESSIONS_KEY })
   const revokeOne = useMutation({
     mutationFn: revokeSession,
-    onSuccess: () => { message.success(m.account_sessions_revoked()); invalidate() },
-    onError: () => message.error(m.account_sessions_revoke_failed()),
+    onSuccess: () => { toast.success(m.account_sessions_revoked()); invalidate() },
+    onError: () => toast.error(m.account_sessions_revoke_failed()),
   })
   const revokeOthers = useMutation({
     mutationFn: revokeOtherSessions,
-    onSuccess: () => { message.success(m.account_sessions_others_revoked()); invalidate() },
-    onError: () => message.error(m.account_sessions_others_revoke_failed()),
+    onSuccess: () => { toast.success(m.account_sessions_others_revoked()); invalidate() },
+    onError: () => toast.error(m.account_sessions_others_revoke_failed()),
   })
   const hasOthers = sessions.some((session) => !session.current)
   const revokeOthersButton = hasOthers && (

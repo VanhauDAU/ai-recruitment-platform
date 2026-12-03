@@ -1,6 +1,6 @@
 import { memo, useEffect, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { submitFeedback } from '../api/submit-feedback.api'
 import { useSession } from '@/entities/account/session'
@@ -87,10 +87,10 @@ function FeedbackModal({ open, onClose }) {
         page_url: `${window.location.pathname}${window.location.search}`.slice(0, 500),
         client_info: clientInfo(),
       })
-      message.success('Cảm ơn bạn đã góp ý! Chúng tôi sẽ xem xét sớm nhất.')
+      toast.success('Cảm ơn bạn đã góp ý! Chúng tôi sẽ xem xét sớm nhất.')
       onClose()
     } catch (error) {
-      message.error(getApiErrorMessage(error, 'Gửi góp ý thất bại, vui lòng thử lại.'))
+      toast.error(getApiErrorMessage(error, 'Gửi góp ý thất bại, vui lòng thử lại.'))
     } finally {
       setSubmitting(false)
     }

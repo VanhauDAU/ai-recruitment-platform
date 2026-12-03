@@ -2,7 +2,7 @@ import { EyeIcon, FileTextIcon, XIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getUploadStatePresentation } from '@/shared/api/upload-session'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, FileDrop } from '@/shared/ui/core'
 
 const MAX_FILE_SIZE_MB = 5
@@ -113,7 +113,7 @@ export default function EmployerDocumentUploadBox({
         title={multiple ? m.employer_account_upload_drop_many() : m.employer_account_upload_drop_one()}
         hint={uploadHint}
         onFiles={(picked) => onFilesChange(multiple ? [...files, ...picked].slice(-limit) : picked.slice(0, 1))}
-        onReject={(messages) => messages.forEach((text) => message.error(text))}
+        onReject={(messages) => messages.forEach((text) => toast.error(text))}
       />
       {uploadStateMeta && <p className={`mt-2 text-xs ${uploadStateMeta.tone}`} role="status">{uploadStateMeta.text}</p>}
       {files.length > 0 && (

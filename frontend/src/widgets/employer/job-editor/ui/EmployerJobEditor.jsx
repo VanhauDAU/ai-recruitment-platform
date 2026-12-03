@@ -20,7 +20,7 @@ import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { useSmartBack } from '@/shared/hooks/use-smart-back'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, LinkButton, SkeletonText } from '@/shared/ui/core'
 import { PageHeader } from '@/shared/ui/layout'
 import { jobMutationErrorMessage } from '../lib/job-mutation-error'
@@ -45,15 +45,15 @@ export default function EmployerJobEditor({ publicId }) {
     onSuccess: (campaign) => {
       queryClient.setQueryData(campaignKeys.options, (current = []) => [campaign, ...current])
       queryClient.invalidateQueries({ queryKey: campaignKeys.all })
-      message.success(m.employer_job_edit_campaign_created())
+      toast.success(m.employer_job_edit_campaign_created())
     },
-    onError: (error) => message.error(getApiErrorMessage(error)),
+    onError: (error) => toast.error(getApiErrorMessage(error)),
   })
   const draft = useMutation({
     mutationFn: (payload) => saveEmployerJob(payload, publicId),
     onSuccess: (job) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] })
-      message.success(job.status === 'draft' ? m.employer_job_edit_draft_saved() : m.employer_job_edit_changes_saved())
+      toast.success(job.status === 'draft' ? m.employer_job_edit_draft_saved() : m.employer_job_edit_changes_saved())
       // Mở từ trình thiết lập chiến dịch: quay lại bước chọn tin.
       if (returnToSetup && job.campaign) {
         navigate(employerAppPath(`/chien-dich/${job.campaign}/thiet-lap?step=jobs`))
@@ -61,19 +61,19 @@ export default function EmployerJobEditor({ publicId }) {
       }
       navigate(employerJobPath(job.public_id, '/chinh-sua'), { replace: true })
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_job_edit_draft_save_failed()), { duration: 5000, id: 'post-job-draft-error' }),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_job_edit_draft_save_failed()), { duration: 5000, id: 'post-job-draft-error' }),
   })
   const publish = useMutation({
     mutationFn: ({ payload, acceptedStatementVersion }) => publishEmployerJob(payload, publicId, acceptedStatementVersion),
     onSuccess: (job) => {
       queryClient.invalidateQueries({ queryKey: ['jobs'] })
       // Chỉ lần đăng đầu là mốc ăn mừng; cập nhật tin đang chạy giữ toast thường.
-      if (!publicId || detailQuery.data?.status === 'draft') message.success(m.employer_job_edit_published(), toastSoundOptions('celebrate'))
-      else message.success(m.employer_job_edit_updated())
+      if (!publicId || detailQuery.data?.status === 'draft') toast.success(m.employer_job_edit_published(), toastSoundOptions('celebrate'))
+      else toast.success(m.employer_job_edit_updated())
       // Vừa đăng/cập nhật: mở thẻ thông tin để NTD soát lại tin.
       navigate(employerJobPath(job.public_id, '?active_tab=job'))
     },
-    onError: (error) => message.error(jobMutationErrorMessage(error, m.employer_job_edit_publish_failed()), { duration: 5000, id: 'post-job-submit-error' }),
+    onError: (error) => toast.error(jobMutationErrorMessage(error, m.employer_job_edit_publish_failed()), { duration: 5000, id: 'post-job-submit-error' }),
   })
   const createSkillMutation = useMutation({
     mutationFn: createSkill,

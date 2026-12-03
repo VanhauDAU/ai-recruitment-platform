@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { getEmployerCompanyList, joinEmployerCompany } from '@/entities/account/employer-profile'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Avatar, Badge, Button, EmptyState, Pagination, QueryState, SearchInput, Skeleton } from '@/shared/ui/core'
 
 const PAGE_SIZE = 6
@@ -45,10 +45,10 @@ export default function CompanySearchPanel({ onLinked, onCreateInstead }) {
   const join = useMutation({
     mutationFn: joinEmployerCompany,
     onSuccess: async () => {
-      message.success(m.employer_company_join_sent())
+      toast.success(m.employer_company_join_sent())
       await onLinked()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_company_join_send_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_company_join_send_failed())),
   })
   const search = () => {
     setQuery(input.trim())

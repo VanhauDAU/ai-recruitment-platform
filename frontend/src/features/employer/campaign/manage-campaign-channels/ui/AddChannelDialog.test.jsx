@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import AddChannelDialog from './AddChannelDialog'
 
 const mocks = vi.hoisted(() => ({
@@ -44,7 +44,7 @@ function renderModal() {
 describe('AddChannelDialog', () => {
   beforeEach(() => {
     Object.values(mocks).forEach((mock) => mock.mockReset())
-    vi.spyOn(message, 'success').mockImplementation(() => {})
+    vi.spyOn(toast, 'success').mockImplementation(() => {})
     mocks.getCampaignChannels.mockResolvedValue([{ public_id: 'chn_1', kind: 'facebook_page', label: 'Fanpage Facebook' }])
     mocks.createCampaignChannel.mockResolvedValue({ public_id: 'chn_2' })
     mocks.useSocialNetworks.mockReturnValue({ data: NETWORKS, isLoading: false })

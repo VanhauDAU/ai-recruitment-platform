@@ -2,7 +2,7 @@ import { CircleCheckIcon, DownloadIcon, LoaderCircleIcon, RotateCwIcon } from 'l
 import { useEffect, useRef, useState } from 'react'
 import { createCvPdfExport, downloadCvPdf, getCvPdfExport, retryCvPdfExport } from '@/entities/cv/cv'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Dialog, Progress } from '@/shared/ui/core'
 import { m } from '@/shared/config/i18n'
 
@@ -32,7 +32,7 @@ export default function CvDownloadButton({ publicId, versionPublicId, title, ren
     downloadCvPdf(job.download_url)
       .then((blob) => {
         triggerBlobDownload(blob, `${title || 'CV'}.pdf`)
-        message.success('CV đã sẵn sàng và đang được tải xuống.')
+        toast.success('CV đã sẵn sàng và đang được tải xuống.')
       })
       .catch(() => setError('Không thể tải PDF. Vui lòng thử lại.'))
       .finally(() => setSubmitting(false))

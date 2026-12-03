@@ -14,7 +14,7 @@ const api = vi.hoisted(() => ({
 }))
 const message = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }))
 vi.mock('@/entities/notification/employer-notification', () => api)
-vi.mock('@/shared/lib/toast', () => ({ message }))
+vi.mock('@/shared/lib/toast', () => ({ toast: message }))
 
 describe('EmployerNotificationPreferences', () => {
   beforeEach(() => {

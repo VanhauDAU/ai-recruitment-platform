@@ -5,7 +5,7 @@ import { adminCvBackgrounds } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { sortRows } from '@/shared/lib/sort-rows'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, EmptyState, IconButton, Switch } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel } from '@/shared/ui/layout'
@@ -28,9 +28,9 @@ export default function BackgroundsTab() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
-      message.success(m.admin_cv_saved())
+      toast.success(m.admin_cv_saved())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_cv_background_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_cv_background_failed())),
   })
   const nameOf = (row) => row.title || row.public_id
   const columns = [

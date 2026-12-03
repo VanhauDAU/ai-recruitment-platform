@@ -23,7 +23,7 @@ vi.mock('@/entities/account/admin-account', () => ({
   releaseAccountResourceHolds: mocks.releaseAccountResourceHolds,
   revokeAccountSessions: mocks.revokeAccountSessions,
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: mocks.message }))
+vi.mock('@/shared/lib/toast', () => ({ toast: mocks.message }))
 
 const account = {
   public_id: 'usr-status-1',

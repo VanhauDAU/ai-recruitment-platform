@@ -8,7 +8,7 @@ import {
 import { cvApiErrorMessage, setCvRecruiterSearchable } from '@/entities/cv/cv'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 // CV khác của ứng viên đang bật tìm kiếm, đọc từ các danh sách CV đã tải.
 function otherSearchableCv(queryClient, cv) {
@@ -38,11 +38,11 @@ export function useCvRecruiterSearch(cv, { source = 'cv_library' } = {}) {
       const saved = await setCvRecruiterSearchable(cv.public_id, next)
       setEnabled(Boolean(saved.recruiter_searchable))
       queryClient.invalidateQueries({ queryKey: ['my-cvs'] })
-      if (!next) message.success('Đã ẩn CV này khỏi tìm kiếm của NTD.')
-      else if (replaced) message.success(m.candidate_recruiter_search_replaced({ title: replaced.title }))
-      else message.success('NTD đã có thể tìm thấy CV này.')
+      if (!next) toast.success('Đã ẩn CV này khỏi tìm kiếm của NTD.')
+      else if (replaced) toast.success(m.candidate_recruiter_search_replaced({ title: replaced.title }))
+      else toast.success('NTD đã có thể tìm thấy CV này.')
     } catch (error) {
-      message.error(cvApiErrorMessage(error, 'Không thể cập nhật quyền tìm kiếm CV lúc này.'))
+      toast.error(cvApiErrorMessage(error, 'Không thể cập nhật quyền tìm kiếm CV lúc này.'))
     } finally {
       setUpdating(false)
     }
@@ -62,7 +62,7 @@ export function useCvRecruiterSearch(cv, { source = 'cv_library' } = {}) {
       queryClient.setQueryData(RECRUITER_VISIBILITY_QUERY_KEY, saved)
       setConsentOpen(false)
     } catch (error) {
-      message.error(getApiErrorMessage(error, 'Không thể lưu sự đồng ý lúc này.'))
+      toast.error(getApiErrorMessage(error, 'Không thể lưu sự đồng ý lúc này.'))
       setUpdating(false)
       return
     }

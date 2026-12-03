@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Checkbox, QueryState, SkeletonText } from '@/shared/ui/core'
 import { suggestChannelLabel, takenChannelLabels } from '../lib/channel-kinds'
@@ -53,7 +53,7 @@ export default function CampaignChannelPicker({ campaign }) {
   const { confirmationModal, requestConfirmation } = useConfirmAction()
   const channels = channelsQuery.data || []
   const [pending, setPending] = useState(null)
-  const onError = (fallback) => (error) => message.error(getApiErrorMessage(error, fallback))
+  const onError = (fallback) => (error) => toast.error(getApiErrorMessage(error, fallback))
   // Khóa ô đang xử lý tới khi xong, tránh bấm hai lần tạo hai kênh.
   const busy = (kind, work) => {
     setPending(kind)

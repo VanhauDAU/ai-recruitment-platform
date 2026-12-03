@@ -16,7 +16,7 @@ const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error:
 
 vi.mock('@/entities/system/admin-catalog', async (importOriginal) => ({ ...(await importOriginal()), ...api }))
 vi.mock('@/entities/account/session', () => ({ useSession: () => ({ user: { admin_access: { is_superuser: true } } }) }))
-vi.mock('@/shared/lib/toast', () => ({ message: toast }))
+vi.mock('@/shared/lib/toast', () => ({ toast: toast }))
 
 const usage = { jobs: 12, cvs: 3, candidates: 0 }
 const skills = [

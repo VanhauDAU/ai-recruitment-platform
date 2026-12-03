@@ -8,7 +8,7 @@ import ConnectionInvitationList from './ConnectionInvitationList'
 
 const api = vi.hoisted(() => ({ getMyConnectionInvitations: vi.fn(), respondToConnectionInvitation: vi.fn() }))
 vi.mock('@/entities/application/application', async (importOriginal) => ({ ...(await importOriginal()), ...api }))
-vi.mock('@/shared/lib/toast', () => ({ message: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const invitation = (publicId, status = 'pending') => ({
   public_id: publicId, status, invited_at: '2026-11-25T09:00:00+07:00', responded_at: null,

@@ -16,7 +16,7 @@ vi.mock('@/features/common/account/edit-profile', () => ({
   updateProfile,
   AvatarEditorModal: ({ open }) => (open ? <div role="dialog" aria-label="avatar-editor" /> : null),
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: { error: vi.fn(), success: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 describe('AdminProfilePanel', () => {
   it('opens the shared avatar editor instead of uploading the raw file', async () => {

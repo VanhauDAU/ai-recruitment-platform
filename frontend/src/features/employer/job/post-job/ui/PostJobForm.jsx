@@ -7,7 +7,7 @@ import { locationQueries } from '@/entities/system/location'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { applyServerErrors } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Checkbox, FormField, Sheet } from '@/shared/ui/core'
 import { Panel, StickyActions } from '@/shared/ui/layout'
 import { scrollToSection } from '../lib/scroll-to-section'
@@ -96,7 +96,7 @@ export default function PostJobForm({
     (errors) => {
       const error = firstError(errors)
       if (error?.section) scrollToSection(error.section)
-      message.warning(error?.message || m.employer_job_form_complete_required(), { duration: 5000, id: 'post-job-validation-error' })
+      toast.warning(error?.message || m.employer_job_form_complete_required(), { duration: 5000, id: 'post-job-validation-error' })
     },
   )
   const catalogFailed = benefitsQuery.isError || languagesQuery.isError || skillsQuery.isError

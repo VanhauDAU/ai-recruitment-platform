@@ -8,7 +8,7 @@ import { useSiteSettings } from '@/entities/system/site-settings'
 import { FeedbackModal } from '@/features/main/account/submit-feedback'
 import { useVisualViewportBottomInset } from '@/shared/hooks/use-visual-viewport-bottom-inset'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { knowledgebaseSupportLinks } from '../model/knowledgebase-support-links'
 import { CountBadge, Dialog, Tooltip } from '@/shared/ui/core'
 
@@ -104,7 +104,7 @@ export default function FloatingActions() {
 
   function openZalo() {
     if (!zaloUrl) {
-      message.info('Kênh Zalo chưa được cấu hình.')
+      toast.info('Kênh Zalo chưa được cấu hình.')
       return
     }
     window.open(zaloUrl, '_blank', 'noreferrer')
@@ -121,7 +121,7 @@ export default function FloatingActions() {
       key: 'contact',
       icon: <PhoneIcon />,
       label: `Liên hệ ${siteName}`,
-      onClick: () => (hotline ? (window.location.href = `tel:${String(hotline).replace(/\s/g, '')}`) : message.info('Hotline chưa được cấu hình.')),
+      onClick: () => (hotline ? (window.location.href = `tel:${String(hotline).replace(/\s/g, '')}`) : toast.info('Hotline chưa được cấu hình.')),
     },
   ]
 

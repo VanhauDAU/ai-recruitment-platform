@@ -11,7 +11,7 @@ import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { cx } from '@/shared/lib/cx'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, IconButton, QueryState, SearchInput, Segmented, Select, Skeleton, TextLink } from '@/shared/ui/core'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 import { TEMPLATE_STATUSES, currentRendererKey, draftVersion } from '../model/templates'
@@ -120,7 +120,7 @@ export default function AdminCvTemplates() {
     },
     onError: (error) => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEY })
-      message.error(getApiErrorMessage(error, m.admin_cv_action_failed()))
+      toast.error(getApiErrorMessage(error, m.admin_cv_action_failed()))
     },
   })
   const reorder = (activeId, overId) => {

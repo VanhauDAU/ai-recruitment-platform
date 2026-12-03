@@ -16,7 +16,7 @@ import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { cx } from '@/shared/lib/cx'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Button, CountBadge, QueryState, Segmented, Sheet, SkeletonText } from '@/shared/ui/core'
 import { PageHeader, Panel } from '@/shared/ui/layout'
 import { TEMPLATE_STATUSES, VERSION_STATUSES, draftVersion, failingChecks, publishedVersion, replaceVersion } from '../model/templates'
@@ -120,7 +120,7 @@ function Editor({ template }) {
       queryClient.invalidateQueries({ queryKey: ['admin-cv-checklist', publicId] })
     },
     onError: (error) => {
-      message.error(getApiErrorMessage(error, m.admin_cv_save_failed()))
+      toast.error(getApiErrorMessage(error, m.admin_cv_save_failed()))
       queryClient.invalidateQueries({ queryKey })
     },
   })
@@ -130,9 +130,9 @@ function Editor({ template }) {
       setPublishOpen(false)
       queryClient.invalidateQueries({ queryKey })
       queryClient.invalidateQueries({ queryKey: ['admin-cv-templates'] })
-      message.success(m.admin_cv_published())
+      toast.success(m.admin_cv_published())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_cv_publish_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_cv_publish_failed())),
   })
   const config = (payload) => save.mutate({ kind: 'config', payload })
   const pendingLayout = save.isPending ? save.variables?.payload?.renderer_key : undefined

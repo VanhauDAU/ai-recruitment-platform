@@ -18,7 +18,7 @@ import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { formatDateTime, formatTimeAgo } from '@/shared/lib/date-time'
 import { formatDate } from '@/shared/lib/format'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, EmptyState, IconButton, LinkButton, Pagination, QueryState, SearchInput } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { FilterChips, Toolbar } from '@/shared/ui/layout'
@@ -83,7 +83,7 @@ export default function JobApplicationsTab({ job, summary, filter, onFilterChang
   const exportMutation = useMutation({
     mutationFn: () => exportRecruiterApplications(filterParams),
     onSuccess: ({ blob, filename }) => triggerBlobDownload(blob, filename),
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_job_cv_export_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_job_cv_export_failed())),
   })
 
   if (!summary.total) {

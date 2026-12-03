@@ -14,7 +14,7 @@ import { m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatElapsed } from '@/shared/lib/date-time'
 import { formatNumber } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, EmptyState, Pagination, QueryState } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, StatTiles } from '@/shared/ui/layout'
@@ -64,10 +64,10 @@ export default function DataRequestQueue() {
       ? rejectAdminDataRequest(row.public_id, note)
       : completeAdminDataRequest(row.public_id, note)),
     onSuccess: () => {
-      message.success(m.admin_privacy_done())
+      toast.success(m.admin_privacy_done())
       closeDecision()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_privacy_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_privacy_failed())),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: dataRequestKeys.adminLists })
       queryClient.invalidateQueries({ queryKey: dataRequestKeys.adminSummary })

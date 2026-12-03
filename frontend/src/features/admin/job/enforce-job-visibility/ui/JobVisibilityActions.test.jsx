@@ -10,7 +10,7 @@ vi.mock('@/entities/job/admin-job', async (importOriginal) => ({
   ...(await importOriginal()),
   decideAdminJob,
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: { error: vi.fn(), success: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 const job = { public_id: 'jb_1', title: 'Backend Engineer', review_token: 'token-1', state_actions: ['hide', 'restore'] }
 

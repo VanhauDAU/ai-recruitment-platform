@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { createAdminInvitation } from '@/entities/account/admin-account'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Dialog, Field, Input, Textarea } from '@/shared/ui/core'
 
 const EMPTY = { email: '', full_name: '', reason: '' }
@@ -20,7 +20,7 @@ export default function InviteAdminDialog({ defaultOpen = false, onInvited }) {
       reason: form.reason.trim(),
     }),
     onSuccess: () => {
-      message.success(m.admin_access_invite_sent({ email: form.email.trim() }))
+      toast.success(m.admin_access_invite_sent({ email: form.email.trim() }))
       setForm(EMPTY)
       setOpen(false)
       onInvited?.()

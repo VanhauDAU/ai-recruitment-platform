@@ -6,7 +6,7 @@ import { adminCvSamples, archiveAdminCvSample, generateAdminCvSamples, publishAd
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, QueryState } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { bandLabel, localeLabel, sampleDocument } from '../model/catalog'
@@ -60,9 +60,9 @@ export default function ReviewQueue() {
       queryClient.invalidateQueries({ queryKey: ['admin-cv-samples'] })
       queryClient.invalidateQueries({ queryKey: ['admin-cv-coverage'] })
       setEditing(null)
-      message.success(NOTICES[action]())
+      toast.success(NOTICES[action]())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_cv_action_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_cv_action_failed())),
   })
   const busy = (action) => act.isPending && act.variables?.action === action
 

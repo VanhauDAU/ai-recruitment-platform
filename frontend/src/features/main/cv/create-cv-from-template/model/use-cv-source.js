@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 import { getMyCvs, importCvFile, retryCvImport, waitForCvImport } from '@/entities/cv/cv'
 import { CV_EXPERIENCE_BANDS, CV_LANGUAGES, DEFAULT_CV_EXPERIENCE_BAND, getCvPositionOptions } from '@/entities/cv/cv-template'
 import { useSession } from '@/entities/account/session'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { createCvFromTemplate } from '../api/create-cv.api'
 import { createCvErrorMessage } from '../api/create-cv.errors'
 import { resolvePreviewSelection } from './preview-selection'
@@ -106,7 +106,7 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
 
   const pollImport = async (publicId) => {
     const analyzed = await waitForCvImport(publicId)
-    message.success('Đã phân tích CV và chuyển thành nội dung có thể chỉnh sửa.')
+    toast.success('Đã phân tích CV và chuyển thành nội dung có thể chỉnh sửa.')
     onCreated?.(analyzed)
   }
 
@@ -141,11 +141,11 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
       return
     }
     if (user?.role !== 'candidate') {
-      message.warning('Hãy đăng nhập bằng tài khoản ứng viên để tạo CV.')
+      toast.warning('Hãy đăng nhập bằng tài khoản ứng viên để tạo CV.')
       return
     }
     if (!user?.email_verified) {
-      message.warning('Bạn cần xác thực email trước khi tạo CV.')
+      toast.warning('Bạn cần xác thực email trước khi tạo CV.')
       return
     }
     inFlight.current = true
@@ -174,11 +174,11 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
         ...(source === 'sample' ? { position_public_id: position.public_id, experience_band: experienceBand } : {}),
         ...(source === 'previous' ? { source_cv_public_id: cvId } : {}),
       }, { idempotencyKey })
-      message.success('Đã tạo CV. Bạn có thể bắt đầu chỉnh sửa ngay.')
+      toast.success('Đã tạo CV. Bạn có thể bắt đầu chỉnh sửa ngay.')
       onCreated?.(cv)
     } catch (error) {
       if (source === 'upload') setImportError(importFailureMessage(error.code))
-      else message.error(createCvErrorMessage(error))
+      else toast.error(createCvErrorMessage(error))
     } finally {
       inFlight.current = false
       setSubmitting(false)

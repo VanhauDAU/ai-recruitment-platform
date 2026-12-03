@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { resendAdminInvitation, revokeAdminInvitation } from '@/entities/account/admin-account'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, Field, Input } from '@/shared/ui/core'
 
 /** Gửi lại / thu hồi lời mời ngay trên dòng của người được mời. Thu hồi xóa luôn tài khoản chờ. */
@@ -11,11 +11,11 @@ export default function InvitationActions({ account, onChanged }) {
   const invitation = account.invitation
   const [revoking, setRevoking] = useState(false)
   const [reason, setReason] = useState('')
-  const onError = (error) => message.error(getApiErrorMessage(error, m.admin_access_action_failed()))
+  const onError = (error) => toast.error(getApiErrorMessage(error, m.admin_access_action_failed()))
   const resend = useMutation({
     mutationFn: () => resendAdminInvitation(invitation.public_id),
     onSuccess: () => {
-      message.success(m.admin_access_resent())
+      toast.success(m.admin_access_resent())
       onChanged?.()
     },
     onError,
@@ -23,7 +23,7 @@ export default function InvitationActions({ account, onChanged }) {
   const revoke = useMutation({
     mutationFn: () => revokeAdminInvitation(invitation.public_id, reason.trim()),
     onSuccess: () => {
-      message.success(m.admin_access_revoked())
+      toast.success(m.admin_access_revoked())
       setRevoking(false)
       onChanged?.()
     },

@@ -5,7 +5,7 @@ import { changeEmployerCompanyUpdateRequestLifecycle, employerProfileKeys } from
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 import { Alert, Button } from '@/shared/ui/core'
 import { isDirectPublish } from '../model/content-form'
@@ -25,7 +25,7 @@ function WithdrawRequest({ request }) {
       request.lock_version === undefined ? {} : { lock_version: request.lock_version },
     ),
     onSuccess: () => {
-      message.success(m.employer_company_request_withdrawn())
+      toast.success(m.employer_company_request_withdrawn())
       queryClient.invalidateQueries({ queryKey: employerCompanyPageKeys.page })
       queryClient.invalidateQueries({ queryKey: employerProfileKeys.companyUpdateRequests })
     },
@@ -37,7 +37,7 @@ function WithdrawRequest({ request }) {
       description={m.employer_company_request_withdraw_description()}
       confirmText={m.employer_company_request_withdraw()}
       onConfirm={() => withdraw.mutateAsync()}
-      onConfirmError={(error) => message.error(getApiErrorMessage(error, m.employer_company_request_withdraw_failed()))}
+      onConfirmError={(error) => toast.error(getApiErrorMessage(error, m.employer_company_request_withdraw_failed()))}
     >
       <Button size="sm" danger>{m.employer_company_request_withdraw()}</Button>
     </ConfirmAction>

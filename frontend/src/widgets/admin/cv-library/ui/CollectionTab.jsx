@@ -8,7 +8,7 @@ import { m } from '@/shared/config/i18n'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { formatNumber } from '@/shared/lib/format'
 import { sortRows } from '@/shared/lib/sort-rows'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, ColorField, Dialog, EmptyState, FormField, IconButton, Input, Select, Switch } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel } from '@/shared/ui/layout'
@@ -120,10 +120,10 @@ export default function CollectionTab({ kind }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
       setEditing(null)
-      message.success(m.admin_cv_saved())
+      toast.success(m.admin_cv_saved())
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error, m.admin_cv_save_failed()))
+      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error, m.admin_cv_save_failed()))
     },
   })
   const open = (row) => {

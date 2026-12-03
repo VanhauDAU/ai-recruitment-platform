@@ -2,7 +2,7 @@ import { CircleHelpIcon, CopyIcon, HistoryIcon, Undo2Icon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, IconButton, Popover } from '@/shared/ui/core'
 import { formatSettingValue, isEqual } from '../model/setting-values'
 import SettingField from './SettingField'
@@ -22,7 +22,7 @@ function HelpContent({ setting, value, onResetDefault, onHistory }) {
   const copyKey = async () => {
     try {
       await navigator.clipboard.writeText(setting.key)
-      message.success(m.admin_settings_help_copied())
+      toast.success(m.admin_settings_help_copied())
     } catch {
       // Clipboard API có thể bị chặn; key vẫn hiển thị để chọn thủ công.
     }

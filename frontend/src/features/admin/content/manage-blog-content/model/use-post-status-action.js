@@ -4,7 +4,7 @@ import { adminBlogKeys, invalidatePublicBlogCache, runAdminBlogAction } from '@/
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { POST_STATUS_ACTIONS } from './post-status'
 
 /**
@@ -34,14 +34,14 @@ export function usePostStatusAction({ onDone } = {}) {
       onDone?.()
       if (failed.length) {
         const reason = getApiErrorMessage(failed[0].reason, m.admin_blog_status_failed())
-        message.error(m.admin_blog_status_partial({ done: results.length - failed.length, total: posts.length, reason }), { duration: 6000 })
+        toast.error(m.admin_blog_status_partial({ done: results.length - failed.length, total: posts.length, reason }), { duration: 6000 })
       } else if (posts.length > 1) {
-        message.success(`${action.successPrefix} ${posts.length} bài viết.`)
+        toast.success(`${action.successPrefix} ${posts.length} bài viết.`)
       } else {
-        message.success(`${action.confirmText} thành công.`)
+        toast.success(`${action.confirmText} thành công.`)
       }
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_blog_status_failed()), { duration: 5000 }),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_blog_status_failed()), { duration: 5000 }),
   })
 
   const request = (posts, actionName) => {

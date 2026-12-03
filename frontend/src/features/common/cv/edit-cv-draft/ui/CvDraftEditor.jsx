@@ -1,7 +1,7 @@
 import { GripVerticalIcon, PlusIcon, XIcon } from 'lucide-react'
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
 import { createPortal } from 'react-dom'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router'
@@ -330,10 +330,10 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     try {
       const uploaded = await uploadCvAsset(file)
       editor.rememberAsset(uploaded)
-      message.success('Đã tải ảnh. Hãy căn chỉnh vùng hiển thị.')
+      toast.success('Đã tải ảnh. Hãy căn chỉnh vùng hiển thị.')
       return uploaded
     } catch {
-      message.error('Không thể tải ảnh đại diện')
+      toast.error('Không thể tải ảnh đại diện')
       return null
     }
   }
@@ -363,8 +363,8 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     const version = await editor.saveVersion()
     if (version) {
       if (onSaved) onSaved({ cv: editor.cv, document: editor.document, version })
-      else message.success('Lưu CV thành công')
-    } else message.error('Không thể lưu phiên bản CV. Vui lòng thử lại.')
+      else toast.success('Lưu CV thành công')
+    } else toast.error('Không thể lưu phiên bản CV. Vui lòng thử lại.')
     return version
   }
   const confirmIncompleteCv = (snapshot) => {
@@ -400,7 +400,7 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
       onConfirm: async () => {
         const normalizedTitle = title.trim()
         if (!normalizedTitle) {
-          message.warning('Vui lòng nhập tên CV.')
+          toast.warning('Vui lòng nhập tên CV.')
           throw new Error('cv_title_required')
         }
         try {
@@ -408,7 +408,7 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
           await persistCv()
         } catch (renameError) {
           if (renameError?.message === 'cv_title_required') throw renameError
-          message.error('Không thể cập nhật tên CV. Vui lòng thử lại.')
+          toast.error('Không thể cập nhật tên CV. Vui lòng thử lại.')
           throw renameError
         }
       },

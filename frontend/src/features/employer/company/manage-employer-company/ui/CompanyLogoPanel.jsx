@@ -1,6 +1,6 @@
 import { useFormContext, useWatch } from 'react-hook-form'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Avatar, Checkbox, FileDrop, FormField } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { COMPANY_IMAGE_ACCEPT } from '../model/company-form'
@@ -27,7 +27,7 @@ export default function CompanyLogoPanel({ uploads, currentUrl, disabled, househ
             title={m.employer_company_form_choose_logo()}
             hint={m.employer_company_form_logo_hint()}
             onFiles={([file]) => uploads.chooseLogo(file) && setValue('has_no_logo', false, { shouldDirty: true })}
-            onReject={(errors) => errors.forEach((error) => message.error(error))}
+            onReject={(errors) => errors.forEach((error) => toast.error(error))}
           />
           <FormField name="has_no_logo" valueProp="checked">
             {(field) => (

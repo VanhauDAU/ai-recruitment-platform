@@ -1,6 +1,6 @@
 import { Link2Icon, ListIcon, PrinterIcon, Share2Icon } from 'lucide-react'
 import { useMemo } from 'react'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import {
   absoluteBlogShareUrl,
   buildBlogShareTargets,
@@ -36,9 +36,9 @@ export default function BlogShareRail({
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(shareUrl)
-      message.success('Đã sao chép đường dẫn bài viết.')
+      toast.success('Đã sao chép đường dẫn bài viết.')
     } catch {
-      message.info('Bạn có thể sao chép đường dẫn trên thanh địa chỉ.')
+      toast.info('Bạn có thể sao chép đường dẫn trên thanh địa chỉ.')
     }
   }
 

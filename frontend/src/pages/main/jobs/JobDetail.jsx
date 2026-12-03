@@ -11,7 +11,7 @@ import { useSession } from '@/entities/account/session'
 import { useSavedJob } from '@/features/main/job/saved-jobs'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { buildJobDetailAlertPrefill } from './lib/job-detail-alert-prefill'
 import JobDetailContent, { RelatedJobs } from './ui/job-detail/JobDetailContent'
 import { JobBreadcrumbs, JobDetailSkeleton, JobHero } from './ui/job-detail/JobDetailOverview'
@@ -58,7 +58,7 @@ export default function JobDetail() {
       return false
     }
     if (user?.role !== 'candidate') {
-      message.warning('Chỉ ứng viên mới có thể sử dụng tính năng này.')
+      toast.warning('Chỉ ứng viên mới có thể sử dụng tính năng này.')
       return false
     }
     return true
@@ -67,15 +67,15 @@ export default function JobDetail() {
   function handleApply() {
     if (!requireCandidate()) return
     if (applicationStatus.isPending) {
-      message.info('Bạn đã ứng tuyển tin này. Theo dõi hoặc rút hồ sơ trong mục "Việc làm đã ứng tuyển".')
+      toast.info('Bạn đã ứng tuyển tin này. Theo dõi hoặc rút hồ sơ trong mục "Việc làm đã ứng tuyển".')
       return
     }
     if (applicationStatus.isLimitReached) {
-      message.info('Bạn đã dùng hết 2 lượt ứng tuyển lại cho công việc này.')
+      toast.info('Bạn đã dùng hết 2 lượt ứng tuyển lại cho công việc này.')
       return
     }
     if (applicationStatus.isCoolingDown) {
-      message.warning('Vui lòng chờ đủ 5 phút kể từ lần ứng tuyển gần nhất trước khi ứng tuyển lại.')
+      toast.warning('Vui lòng chờ đủ 5 phút kể từ lần ứng tuyển gần nhất trước khi ứng tuyển lại.')
       return
     }
     setApplyOpen(true)
@@ -111,7 +111,7 @@ export default function JobDetail() {
       return
     }
     if (user?.role !== 'candidate') {
-      message.warning('Chỉ ứng viên mới có thể báo cáo tin tuyển dụng.')
+      toast.warning('Chỉ ứng viên mới có thể báo cáo tin tuyển dụng.')
       return
     }
     setReportOpen(true)

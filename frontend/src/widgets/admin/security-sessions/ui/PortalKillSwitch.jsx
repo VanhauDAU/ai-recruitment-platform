@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { revokePortalSessions, securityAlertKeys } from '@/entities/system/security-alert'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, Field, Input, Select } from '@/shared/ui/core'
 import { PORTAL_OPTIONS } from './portal-options'
 
@@ -17,12 +17,12 @@ export default function PortalKillSwitch() {
   const kill = useMutation({
     mutationFn: () => revokePortalSessions(portal, reason.trim()),
     onSuccess: (result) => {
-      message.success(m.admin_sessions_kill_done({ accounts: result.accounts, sessions: result.sessions }))
+      toast.success(m.admin_sessions_kill_done({ accounts: result.accounts, sessions: result.sessions }))
       setOpen(false)
       setReason('')
       queryClient.invalidateQueries({ queryKey: securityAlertKeys.sessions })
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_sessions_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_sessions_failed())),
   })
   return (
     <>

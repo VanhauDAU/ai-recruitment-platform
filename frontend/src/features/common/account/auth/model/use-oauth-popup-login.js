@@ -4,7 +4,7 @@ import { useSession } from '@/entities/account/session'
 import { getOAuthErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { completeOAuth } from '../api/auth.api'
 import { getAuthDestination } from './password-login-destination'
 import { getSafeReturnUrl } from './return-url'
@@ -33,18 +33,18 @@ export default function useOAuthPopupLogin({ portal, onSuccess }) {
     endFlow()
     if (error || !code) {
       setPending(false)
-      message.error(getOAuthErrorMessage(error || 'invalid_code'))
+      toast.error(getOAuthErrorMessage(error || 'invalid_code'))
       return
     }
     setPending(true)
     try {
       const { user } = await completeOAuth(code, portal)
       setCurrentUser(user)
-      message.success(m.account_auth_login_success(), toastSoundOptions('done'))
+      toast.success(m.account_auth_login_success(), toastSoundOptions('done'))
       if (onSuccess) onSuccess(user)
       else navigate(getAuthDestination({ user, returnUrl: getSafeReturnUrl(next) }), { replace: true })
     } catch {
-      message.error(getOAuthErrorMessage('complete_failed'))
+      toast.error(getOAuthErrorMessage('complete_failed'))
     } finally {
       setPending(false)
     }

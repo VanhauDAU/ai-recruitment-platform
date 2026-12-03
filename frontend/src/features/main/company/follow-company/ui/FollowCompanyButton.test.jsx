@@ -11,7 +11,7 @@ const { api, audience } = vi.hoisted(() => ({
 
 vi.mock('../api/follow-company.api', () => api)
 vi.mock('@/entities/account/session', () => ({ useCandidateAudience: () => audience.current }))
-vi.mock('@/shared/lib/toast', () => ({ message: { error: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { error: vi.fn() } }))
 
 const NOT_FOLLOWING = { following: false, notify_new_jobs: false, follower_count: 12 }
 const FOLLOWING = { following: true, notify_new_jobs: true, follower_count: 13 }

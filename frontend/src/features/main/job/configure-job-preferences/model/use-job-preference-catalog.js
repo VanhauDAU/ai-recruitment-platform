@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getJobCategories, getSkills } from '@/entities/job/job'
 import { getProvinces } from '@/entities/system/location'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 /** Danh mục ngành nghề + tỉnh/thành cho mọi bề mặt khai báo nhu cầu công việc. */
 export function useJobPreferenceCatalog({ includeSkills = false } = {}) {
@@ -20,7 +20,7 @@ export function useJobPreferenceCatalog({ includeSkills = false } = {}) {
         setSkills(skillData)
       })
       .catch(() => {
-        if (active) message.error('Không tải được danh mục. Vui lòng thử lại.')
+        if (active) toast.error('Không tải được danh mục. Vui lòng thử lại.')
       })
       .finally(() => {
         if (active) setLoading(false)

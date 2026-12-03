@@ -4,7 +4,7 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import { HOME_HERO_PLACEMENT, uploadAdminBannerImage } from '@/entities/content/banner'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, FileDrop } from '@/shared/ui/core'
 import { CROP_ASPECTS, CROP_OUTPUT_WIDTH, cropToFile } from '../model/crop-image'
 import BannerImageCropper from './BannerImageCropper'
@@ -39,7 +39,7 @@ export default function BannerImageField({ onChange, hint }) {
       setImage(saved.path, saved.url)
       setPending(null)
     } catch (error) {
-      message.error(getApiErrorMessage(error, m.admin_banner_upload_failed()))
+      toast.error(getApiErrorMessage(error, m.admin_banner_upload_failed()))
     } finally {
       setUploading(false)
     }
@@ -72,7 +72,7 @@ export default function BannerImageField({ onChange, hint }) {
           hint={hint}
           className="flex-1"
           onFiles={choose}
-          onReject={() => message.error(m.admin_banner_image_type())}
+          onReject={() => toast.error(m.admin_banner_image_type())}
         />
         {preview && (
           <Button variant="ghost" size="sm" danger icon={<Trash2Icon aria-hidden />} onClick={() => setImage('', '')}>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getCvPositionDetails, getCvPositionOptions } from '@/entities/cv/cv-template'
 import { POSITION_LEVEL_LABELS } from '@/entities/job/job'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Combobox } from '@/shared/ui/core'
 
 const LEVEL_OPTIONS = Object.entries(POSITION_LEVEL_LABELS).map(([value, label]) => ({ value, label }))
@@ -24,7 +24,7 @@ export default function CvProfilePanel({ cv, locale, disabled, onUpdate, onPosit
       await onUpdate(changes)
       if (after) await after()
     } catch {
-      message.error('Không thể lưu hồ sơ ứng tuyển')
+      toast.error('Không thể lưu hồ sơ ứng tuyển')
     } finally {
       setSaving(null)
     }

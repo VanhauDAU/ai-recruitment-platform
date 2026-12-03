@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { downloadAdminTemplateTestPdf, getAdminTemplateTestPdf, requestAdminTemplateTestPdf } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, LoadingState, SkeletonText } from '@/shared/ui/core'
 
 // Mục chưa đạt → sửa ở đâu trên trang chỉnh sửa.
@@ -36,7 +36,7 @@ function TestPdfButton({ template, draft, onReady }) {
   const request = useMutation({
     mutationFn: () => requestAdminTemplateTestPdf(template.public_id, draft.id, { locale: 'vi-VN' }),
     onSuccess: (result) => setPdfJob({ token: result.token, startedAt: Date.now() }),
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_cv_test_pdf_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_cv_test_pdf_failed())),
   })
   const open = async () => globalThis.open(URL.createObjectURL(await downloadAdminTemplateTestPdf(token)), '_blank', 'noopener')
   const status = job.data?.status

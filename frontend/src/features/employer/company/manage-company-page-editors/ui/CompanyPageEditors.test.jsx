@@ -15,7 +15,7 @@ const { api, toast } = vi.hoisted(() => ({
 }))
 
 vi.mock('@/entities/company/employer-company-page', () => api)
-vi.mock('@/shared/lib/toast', () => ({ message: toast }))
+vi.mock('@/shared/lib/toast', () => ({ toast: toast }))
 
 const GRANT = { public_id: 'cpg_1', granted_at: '2026-11-10T03:00:00Z', granted_by_name: 'Trần Chủ', effective: true }
 const OWNER = { member_id: 'rec_owner', display_name: 'Trần Chủ', position_title: 'Giám đốc', email_masked: 't***@acme.vn', company_role: 'owner', eligible: true, grant: null }

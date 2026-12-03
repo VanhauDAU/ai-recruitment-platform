@@ -16,7 +16,7 @@ const api = vi.hoisted(() => ({
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }))
 
 vi.mock('@/entities/system/admin-catalog', async (importOriginal) => ({ ...(await importOriginal()), ...api }))
-vi.mock('@/shared/lib/toast', () => ({ message: toast }))
+vi.mock('@/shared/lib/toast', () => ({ toast: toast }))
 
 const row = (id, name, category_type, parent = null, extra = {}) => ({
   id, name, category_type, parent, name_en: '', status: 'active', job_count: 0, child_count: 0, logo_preview: null, ...extra,

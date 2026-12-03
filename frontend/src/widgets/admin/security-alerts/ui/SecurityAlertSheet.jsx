@@ -14,7 +14,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, Sheet, Textarea } from '@/shared/ui/core'
 
 const ACTION_LABELS = {
@@ -30,12 +30,12 @@ export default function SecurityAlertSheet({ alert, onClose }) {
   const queryClient = useQueryClient()
   const [note, setNote] = useState('')
   const invalidate = () => queryClient.invalidateQueries({ queryKey: securityAlertKeys.all })
-  const onError = (error) => message.error(getApiErrorMessage(error, m.admin_alerts_action_failed()))
+  const onError = (error) => toast.error(getApiErrorMessage(error, m.admin_alerts_action_failed()))
 
   const act = useMutation({
     mutationFn: (action) => actOnSecurityAlert(alert.id, action, note),
     onSuccess: () => {
-      message.success(m.admin_alerts_action_done())
+      toast.success(m.admin_alerts_action_done())
       setNote('')
       invalidate()
     },
@@ -50,7 +50,7 @@ export default function SecurityAlertSheet({ alert, onClose }) {
       alert: alert.id,
     }),
     onSuccess: () => {
-      message.success(m.admin_alerts_blocked({ ip: alert.ip }))
+      toast.success(m.admin_alerts_blocked({ ip: alert.ip }))
       invalidate()
     },
     onError,

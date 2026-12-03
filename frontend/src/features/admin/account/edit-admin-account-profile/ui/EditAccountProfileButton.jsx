@@ -10,7 +10,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, FormField, Input, NumberField, Select, Textarea } from '@/shared/ui/core'
 
 const GENDER_OPTIONS = [
@@ -68,12 +68,12 @@ export default function EditAccountProfileButton({ account }) {
   const save = useMutation({
     mutationFn: (values) => updateAdminAccountProfile(publicId, values),
     onSuccess: async () => {
-      message.success('Đã cập nhật hồ sơ tài khoản.')
+      toast.success('Đã cập nhật hồ sơ tài khoản.')
       setOpen(false)
       await queryClient.invalidateQueries({ queryKey: adminAccountKeys.all })
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error))
+      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error))
     },
   })
 
@@ -87,7 +87,7 @@ export default function EditAccountProfileButton({ account }) {
       form.reset(initialValues(account, profile))
       setOpen(true)
     } catch (error) {
-      message.error(getApiErrorMessage(error))
+      toast.error(getApiErrorMessage(error))
     } finally {
       setLoading(false)
     }

@@ -9,7 +9,7 @@ import {
 } from '@/entities/job/job'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 
 function useJobMutation(mutationFn, success, failure) {
@@ -19,9 +19,9 @@ function useJobMutation(mutationFn, success, failure) {
     onSuccess: (_, publicId) => {
       queryClient.invalidateQueries({ queryKey: ['jobs', 'employer-list'] })
       queryClient.invalidateQueries({ queryKey: jobKeys.employerDetail(publicId) })
-      message.success(success())
+      toast.success(success())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, failure())),
+    onError: (error) => toast.error(getApiErrorMessage(error, failure())),
   })
 }
 

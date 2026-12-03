@@ -47,7 +47,7 @@ vi.mock('@/entities/account/session', () => ({
 
 vi.mock('../api/create-cv.api', () => ({ createCvFromTemplate: mocks.createCvFromTemplate }))
 
-vi.mock('@/shared/lib/toast', () => ({ message: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }))
 
 vi.mock('@/entities/system/site-settings', () => ({
   useSiteSettings: () => ({ siteName: 'ProCV' }),

@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useState } from 'react'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { useConsent } from '@/entities/system/consent'
 import { CookieConsentBanner, CookiePreferencesModal } from '@/features/common/privacy/cookie-consent'
 
@@ -36,12 +36,12 @@ export default function CookieConsentLayer() {
       if (error?.response?.status === 429) {
         const retryAfter = Number(error.response.headers?.['retry-after'])
         const minutes = Number.isFinite(retryAfter) ? Math.max(1, Math.ceil(retryAfter / 60)) : null
-        message.error(`Bạn vừa gửi quá nhiều lần. Vui lòng thử lại sau${minutes ? ` khoảng ${minutes} phút` : ' ít phút'}.`)
+        toast.error(`Bạn vừa gửi quá nhiều lần. Vui lòng thử lại sau${minutes ? ` khoảng ${minutes} phút` : ' ít phút'}.`)
         closeSettings()
       } else if (!error?.response) {
-        message.error('Không kết nối được máy chủ để lưu cookie. Vui lòng kiểm tra backend đang chạy.')
+        toast.error('Không kết nối được máy chủ để lưu cookie. Vui lòng kiểm tra backend đang chạy.')
       } else {
-        message.error('Không thể lưu lựa chọn cookie. Các cookie tùy chọn vẫn đang tắt.')
+        toast.error('Không thể lưu lựa chọn cookie. Các cookie tùy chọn vẫn đang tắt.')
       }
     } finally {
       setSaving(false)

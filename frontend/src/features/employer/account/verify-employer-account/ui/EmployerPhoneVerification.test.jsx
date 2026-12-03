@@ -19,8 +19,8 @@ const session = vi.hoisted(() => ({
   refreshSession: vi.fn(),
   user: { has_usable_password: true, phone: '' },
 }))
-const toast = vi.hoisted(() => ({
-  message: { error: vi.fn(), success: vi.fn() },
+const toastModule = vi.hoisted(() => ({
+  toast: { error: vi.fn(), success: vi.fn() },
 }))
 
 vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
@@ -34,7 +34,7 @@ vi.mock('@/entities/system/site-settings', async (importOriginal) => ({
   ...await importOriginal(),
   useSiteSettings: () => ({ settings: {} }),
 }))
-vi.mock('@/shared/lib/toast', () => toast)
+vi.mock('@/shared/lib/toast', () => toastModule)
 
 function renderPhoneVerification(initialEntry = '/tuyendung/app/xac-thuc-so-dien-thoai') {
   const client = new QueryClient({
@@ -60,8 +60,8 @@ describe('EmployerPhoneVerification', () => {
     })
     session.refreshSession.mockReset()
     session.user = { has_usable_password: true, phone: '' }
-    toast.message.error.mockReset()
-    toast.message.success.mockReset()
+    toastModule.toast.error.mockReset()
+    toastModule.toast.success.mockReset()
   })
 
   it('offers explicit phone change and voluntary re-verification after success', async () => {

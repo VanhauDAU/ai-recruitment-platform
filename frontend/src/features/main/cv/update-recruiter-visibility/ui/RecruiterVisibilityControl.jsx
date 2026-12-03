@@ -5,7 +5,7 @@ import {
   RECRUITER_VISIBILITY_QUERY_KEY,
   updateRecruiterVisibility,
 } from '@/entities/job/candidate-preferences'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import RecruiterConsentModal from './RecruiterConsentModal'
 import { Skeleton, Switch } from '@/shared/ui/core'
 
@@ -19,7 +19,7 @@ export default function RecruiterVisibilityControl({ cvPublicId }) {
     let active = true
     getRecruiterVisibility()
       .then((data) => { if (active) setStatus(data) })
-      .catch(() => { if (active) message.error('Không thể tải cài đặt hiển thị hồ sơ.') })
+      .catch(() => { if (active) toast.error('Không thể tải cài đặt hiển thị hồ sơ.') })
     return () => { active = false }
   }, [])
 
@@ -38,9 +38,9 @@ export default function RecruiterVisibilityControl({ cvPublicId }) {
       setConfirmOpen(false)
       queryClient.setQueryData(RECRUITER_VISIBILITY_QUERY_KEY, saved)
       if (!enabled) queryClient.invalidateQueries({ queryKey: ['my-cvs'] })
-      message.success(enabled ? 'Đã cho phép nhà tuyển dụng tìm kiếm hồ sơ.' : 'Đã tắt quyền tìm kiếm hồ sơ.')
+      toast.success(enabled ? 'Đã cho phép nhà tuyển dụng tìm kiếm hồ sơ.' : 'Đã tắt quyền tìm kiếm hồ sơ.')
     } catch {
-      message.error('Không thể cập nhật quyền tìm kiếm hồ sơ lúc này.')
+      toast.error('Không thể cập nhật quyền tìm kiếm hồ sơ lúc này.')
     } finally {
       setUpdating(false)
     }

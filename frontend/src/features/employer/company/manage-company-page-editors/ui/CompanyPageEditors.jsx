@@ -9,7 +9,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 import { Avatar, Badge, Button, EmptyState, QueryState, SkeletonText } from '@/shared/ui/core'
 
@@ -35,7 +35,7 @@ export default function CompanyPageEditors() {
     (rows = []) => rows.map((row) => (row.member_id === member.member_id ? member : row)),
   )
   const failed = (error, fallback) => {
-    message.error(getApiErrorMessage(error, fallback))
+    toast.error(getApiErrorMessage(error, fallback))
     // Lỗi thường do trạng thái thành viên đã đổi (hết xác thực, đã được cấp).
     query.refetch()
   }
@@ -43,14 +43,14 @@ export default function CompanyPageEditors() {
     mutationFn: grantEmployerCompanyPageEditor,
     onSuccess: (member) => {
       replaceMember(member)
-      message.success(m.employer_company_editors_grant_done({ name: memberName(member) }))
+      toast.success(m.employer_company_editors_grant_done({ name: memberName(member) }))
     },
     onError: (error) => failed(error, m.employer_company_editors_grant_failed()),
   })
 
   async function revoke(member) {
     replaceMember(await revokeEmployerCompanyPageEditor(member.grant.public_id))
-    message.success(m.employer_company_editors_revoke_done({ name: memberName(member) }))
+    toast.success(m.employer_company_editors_revoke_done({ name: memberName(member) }))
   }
 
   return (

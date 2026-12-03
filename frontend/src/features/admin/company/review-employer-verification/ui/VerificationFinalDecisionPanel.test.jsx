@@ -27,7 +27,7 @@ vi.mock('@/entities/company/admin-employer-verification', () => ({
 }))
 
 vi.mock('@/shared/lib/toast', () => ({
-  message: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn() },
 }))
 
 const approvedImpact = {

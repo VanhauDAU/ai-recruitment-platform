@@ -7,7 +7,7 @@ import {
 } from '@/entities/application/application'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { m } from '@/shared/config/i18n'
 
 const POLL_INTERVAL_MS = 2_000
@@ -57,7 +57,7 @@ export default function useApplicationCvDownload(publicId, filename, { sourceFil
     } catch (error) {
       if (run !== runRef.current) return
       setState('error')
-      message.error(error.response ? getApiErrorMessage(error, m.employer_workspace_download_error()) : error.message)
+      toast.error(error.response ? getApiErrorMessage(error, m.employer_workspace_download_error()) : error.message)
     }
   }
 

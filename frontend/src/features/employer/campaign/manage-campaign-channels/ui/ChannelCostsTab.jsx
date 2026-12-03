@@ -12,7 +12,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDate, formatMoney } from '@/shared/lib/format'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import HelpTip from '@/shared/ui/HelpTip'
 import { Button, DatePicker, EmptyState, FormField, IconButton, Input, NumberField, QueryState, SkeletonText, toDateKey } from '@/shared/ui/core'
 import { formatPercent } from '../lib/channel-kinds'
@@ -46,13 +46,13 @@ function CostForm({ campaign, channel, onAdded }) {
   const add = useMutation({
     mutationFn: (values) => addCampaignChannelCost(campaign.public_id, channel.public_id, { ...values, note: values.note.trim() }),
     onSuccess: (_, values) => {
-      message.success(m.employer_campaign_costs_recorded({ amount: formatMoney(values.amount) }))
+      toast.success(m.employer_campaign_costs_recorded({ amount: formatMoney(values.amount) }))
       form.reset({ note: '', amount: null, incurred_on: todayKey() })
       onAdded()
     },
     onError: (error) => {
       if (!applyServerErrors(form, error, { fields: ['note', 'amount', 'incurred_on'] }).length) {
-        message.error(getApiErrorMessage(error, m.employer_campaign_costs_add_error()))
+        toast.error(getApiErrorMessage(error, m.employer_campaign_costs_add_error()))
       }
     },
   })
@@ -94,7 +94,7 @@ export default function ChannelCostsTab({ campaign, channel, editable }) {
   const remove = useMutation({
     mutationFn: (costId) => deleteCampaignChannelCost(campaign.public_id, channel.public_id, costId),
     onSuccess: refresh,
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_campaign_costs_delete_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_costs_delete_error())),
   })
   const spent = Number(channel.cost || 0)
   const summary = [

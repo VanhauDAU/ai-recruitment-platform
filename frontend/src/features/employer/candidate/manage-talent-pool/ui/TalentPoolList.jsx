@@ -5,7 +5,7 @@ import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Badge, Button, EmptyState, Pagination, QueryState, SearchInput, SkeletonText, TextLink } from '@/shared/ui/core'
 import { Panel, Toolbar } from '@/shared/ui/layout'
@@ -27,9 +27,9 @@ export default function TalentPoolList() {
     mutationFn: (publicId) => removeFromTalentPool(publicId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: applicationKeys.all })
-      message.success(m.employer_workspace_pool_removed())
+      toast.success(m.employer_workspace_pool_removed())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_pool_remove_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_workspace_pool_remove_error())),
   })
 
   function remove(entry) {

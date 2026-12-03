@@ -11,7 +11,7 @@ const { deleteAvatar, uploadAvatar, setCurrentUser, session } = vi.hoisted(() =>
 
 vi.mock('../api/edit-profile.api', () => ({ deleteAvatar, uploadAvatar }))
 vi.mock('@/entities/account/session', () => ({ useSession: () => ({ user: session.user, setCurrentUser }) }))
-vi.mock('@/shared/lib/toast', () => ({ message: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 function renderModal(onClose = vi.fn()) {
   render(<AvatarEditorModal open onClose={onClose} />)

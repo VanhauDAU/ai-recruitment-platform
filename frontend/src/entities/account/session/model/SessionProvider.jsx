@@ -13,7 +13,7 @@ import {
   subscribeToSessionLogout,
   subscribeToPermissionDenied,
 } from '@/shared/api/token-store'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 const ADMIN_SESSION_REFRESH_INTERVAL_MS = 60_000
 const PERMISSION_DENIED_COOLDOWN_MS = 5_000
@@ -140,7 +140,7 @@ export default function SessionProvider({ children }) {
     if (!loggedInRef.current) return
     loggedInRef.current = false
     clearSessionState()
-    message.warning(m.session_expired())
+    toast.warning(m.session_expired())
     navigate(loginPathForCurrentPortal(), { replace: true })
   }), [clearSessionState, navigate])
 
@@ -151,7 +151,7 @@ export default function SessionProvider({ children }) {
       || now - permissionDeniedAt.current < PERMISSION_DENIED_COOLDOWN_MS
     ) return
     permissionDeniedAt.current = now
-    message.warning(m.session_permission_changed())
+    toast.warning(m.session_permission_changed())
     refreshSession().catch(() => {})
   }), [refreshSession])
 

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { useReducedMotion } from '@/shared/hooks/use-reduced-motion'
 import AnimatedEmoji from '@/shared/ui/AnimatedEmoji'
 import './job-rating.css'
@@ -60,7 +60,7 @@ export default function JobQualityRating({ jobId }) {
     window.localStorage.setItem(storageKey, JSON.stringify({ rating: selected, issues, submittedAt: Date.now() }))
     setHasSubmitted(true)
     setShowThanks(true)
-    message.success('Cảm ơn bạn đã gửi phản hồi về tin tuyển dụng này.')
+    toast.success('Cảm ơn bạn đã gửi phản hồi về tin tuyển dụng này.')
   }
 
   if (hasSubmitted) {

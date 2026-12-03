@@ -7,7 +7,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Button, Combobox, FormField, Input, Sheet, Switch, Textarea } from '@/shared/ui/core'
 import { SOURCE_LABELS, groupOptions, usageText } from '../model/catalog'
@@ -46,11 +46,11 @@ export default function SkillDrawer({ skill, groups, nextSkill, canMerge, onClos
       return editing ? updateAdminSkill(skill.id, payload) : createAdminSkill(payload)
     },
     onSuccess: (saved, { next }) => {
-      message.success(editing ? m.admin_catalog_item_saved({ name: saved.name }) : m.admin_catalog_item_created({ name: saved.name }))
+      toast.success(editing ? m.admin_catalog_item_saved({ name: saved.name }) : m.admin_catalog_item_created({ name: saved.name }))
       onSaved(next)
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error, { fields: FIELDS }).length) message.error(getApiErrorMessage(error, m.admin_catalog_action_failed()))
+      if (!applyServerErrors(form, error, { fields: FIELDS }).length) toast.error(getApiErrorMessage(error, m.admin_catalog_action_failed()))
     },
   })
 

@@ -9,7 +9,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, FormField, RadioGroup, Rating, Textarea } from '@/shared/ui/core'
 
 /** Phiếu chấm của người được mời đánh giá; gửi lại là cập nhật phiếu cũ. */
@@ -29,10 +29,10 @@ export default function ReviewScorecardForm({ token, review }) {
       queryClient.setQueryData(applicationKeys.publicReview(token), (current) => (
         current ? { ...current, review: saved } : current
       ))
-      message.success(m.employer_workspace_scorecard_sent())
+      toast.success(m.employer_workspace_scorecard_sent())
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error, m.employer_workspace_scorecard_send_error()))
+      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error, m.employer_workspace_scorecard_send_error()))
     },
   })
 

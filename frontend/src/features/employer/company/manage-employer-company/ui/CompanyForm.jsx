@@ -7,7 +7,7 @@ import { getUploadStatePresentation } from '@/shared/api/upload-session'
 import { m } from '@/shared/config/i18n'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button } from '@/shared/ui/core'
 import { StickyActions } from '@/shared/ui/layout'
 import { companyFormDefaults, hasCompanyFormValueChanges, isSensitiveCompanyChange, isTradeNameRequired } from '../model/company-form'
@@ -51,7 +51,7 @@ export default function CompanyForm({ catalogs, industries, disabled, company = 
   const submit = form.handleSubmit((formValues) => {
     if (locked) return
     if (isEdit && !hasChanges) {
-      message.info(m.employer_company_form_no_changes())
+      toast.info(m.employer_company_form_no_changes())
       return
     }
     if (isSensitiveCompanyChange(formValues, company)) {

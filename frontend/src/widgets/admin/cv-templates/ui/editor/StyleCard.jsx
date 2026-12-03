@@ -5,7 +5,7 @@ import { CV_FONT_FAMILIES } from '@/entities/cv/cv'
 import { adminCvColors } from '@/entities/cv/cv-template'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Field, Select, Slider } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 
@@ -67,8 +67,8 @@ export default function StyleCard({ template, version, onSaveColors, onSaveStyle
 
   const toggle = (color) => {
     const chosen = chosenIds.includes(color.public_id)
-    if (chosen && chosenIds.length === 1) return message.info(m.admin_cv_color_min())
-    if (!chosen && chosenIds.length >= MAX_COLORS) return message.info(m.admin_cv_color_max({ count: MAX_COLORS }))
+    if (chosen && chosenIds.length === 1) return toast.info(m.admin_cv_color_min())
+    if (!chosen && chosenIds.length >= MAX_COLORS) return toast.info(m.admin_cv_color_max({ count: MAX_COLORS }))
     const colorIds = chosen ? chosenIds.filter((id) => id !== color.public_id) : [...chosenIds, color.public_id]
     return onSaveColors({ colorIds, defaultId: colorIds.includes(defaultId) ? defaultId : colorIds[0] })
   }

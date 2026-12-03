@@ -3,7 +3,7 @@ import { changeEmployerCompanyUpdateRequestLifecycle, employerProfileKeys, getEm
 import { OPEN_UPDATE_REQUEST_STATUSES } from '@/entities/company/employer-company-page'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { documentsNeedingAction } from './company-documents'
 
 /**
@@ -25,13 +25,13 @@ export function useMyUpdateRequest({ enabled, onChanged }) {
   const withdraw = useMutation({
     mutationFn: () => changeEmployerCompanyUpdateRequestLifecycle(active.public_id, 'withdraw', { lock_version: active.lock_version }),
     onSuccess: async () => {
-      message.success(m.employer_company_request_withdrawn())
+      toast.success(m.employer_company_request_withdrawn())
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: employerProfileKeys.companyUpdateRequestList('mine'), exact: true }),
         onChanged?.(),
       ])
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_company_update_withdraw_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_company_update_withdraw_failed())),
   })
 
   return {

@@ -21,7 +21,7 @@ import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { formatNumber } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, EmptyState, Pagination, QueryState, SearchInput, Select, TextLink } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { FilterChips, Panel, Toolbar } from '@/shared/ui/layout'
@@ -122,7 +122,7 @@ export default function CampaignApplyCvPanel({ publicId }) {
   const exportMutation = useMutation({
     mutationFn: () => exportRecruiterApplications({ ...params, page: undefined, page_size: undefined }),
     onSuccess: ({ blob, filename }) => triggerBlobDownload(blob, filename),
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_campaign_cv_export_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_cv_export_error())),
   })
   const report = reportQuery.data || {}
   const total = applicationsQuery.data?.count || 0

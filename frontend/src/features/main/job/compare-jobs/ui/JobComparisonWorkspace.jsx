@@ -10,7 +10,7 @@ import {
   jobKeys,
   VerifiedEmployerBadge,
 } from '@/entities/job/job'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import RichContent from '@/shared/ui/rich-text/RichContent'
 import {
   COMPARISON_GROUPS,
@@ -276,9 +276,9 @@ export default function JobComparisonWorkspace() {
   async function handleCopyLink() {
     try {
       await navigator.clipboard.writeText(window.location.href)
-      message.success('Đã sao chép liên kết so sánh.')
+      toast.success('Đã sao chép liên kết so sánh.')
     } catch {
-      message.info('Bạn có thể sao chép liên kết trên thanh địa chỉ.')
+      toast.info('Bạn có thể sao chép liên kết trên thanh địa chỉ.')
     }
   }
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { FilterIcon } from 'lucide-react'
 import { useLoginPrompt } from '@/features/common/account/auth'
 import { CreateJobAlertModal } from '@/features/main/job/manage-job-alerts'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { useSession } from '@/entities/account/session'
 import { useHideOnScroll } from '@/shared/hooks/use-hide-on-scroll'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
@@ -158,12 +158,12 @@ export default function JobList() {
       // Đăng nhập xong lưu luôn bộ lọc vừa bấm, người dùng ở nguyên trang.
       promptLogin(() => {
         filters.persistFilter()
-        message.success('Đăng nhập thành công. Đã lưu bộ lọc.')
+        toast.success('Đăng nhập thành công. Đã lưu bộ lọc.')
       })
       return
     }
     filters.persistFilter()
-    message.success('Đã lưu bộ lọc hiện tại')
+    toast.success('Đã lưu bộ lọc hiện tại')
   }
 
   function createJobAlert() {

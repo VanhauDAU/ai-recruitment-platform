@@ -7,7 +7,7 @@ import { useAppForm } from '@/shared/lib/forms'
 import { withQueryClient } from '@/test/render-with-query-client'
 import PostJobForm from './PostJobForm'
 
-const toast = vi.hoisted(() => ({ message: { warning: vi.fn() } }))
+const toastModule = vi.hoisted(() => ({ toast: { warning: vi.fn() } }))
 
 vi.mock('@/entities/job/job', async (importOriginal) => ({
   ...await importOriginal(),
@@ -16,7 +16,7 @@ vi.mock('@/entities/job/job', async (importOriginal) => ({
   getSkills: vi.fn().mockResolvedValue([]),
 }))
 vi.mock('@/entities/system/location/api/location.api', () => ({ getProvinces: vi.fn().mockResolvedValue([]) }))
-vi.mock('@/shared/lib/toast', () => toast)
+vi.mock('@/shared/lib/toast', () => toastModule)
 vi.mock('./JobGeneralFields', async () => {
   const { FormField, Input } = await import('@/shared/ui/core')
   return {
@@ -59,7 +59,7 @@ describe('PostJobForm', () => {
     const user = userEvent.setup()
     const { onPublish } = renderForm({ defaultValues: { title: '' }, isDraft: true, postingContext: { job_postable: true, responsibility_statement: STATEMENT } })
     await user.click(screen.getByRole('button', { name: /Đăng tin/ }))
-    await waitFor(() => expect(toast.message.warning).toHaveBeenCalledWith('Nhập tiêu đề tin.', expect.anything()))
+    await waitFor(() => expect(toastModule.toast.warning).toHaveBeenCalledWith('Nhập tiêu đề tin.', expect.anything()))
     expect(onPublish).not.toHaveBeenCalled()
   })
 

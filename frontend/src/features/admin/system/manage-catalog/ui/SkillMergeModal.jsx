@@ -10,7 +10,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Combobox, Dialog, LoadingState, SkeletonText } from '@/shared/ui/core'
 import { usageText } from '../model/catalog'
 
@@ -39,7 +39,7 @@ export default function SkillMergeModal({ source, onClose, onMerged }) {
       reset()
       onMerged(merged)
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_catalog_action_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_catalog_action_failed())),
   })
   const skills = (candidates.data?.results ?? []).filter((skill) => skill.id !== source?.id)
   const dropped = preview.data ? Object.values(preview.data.dropped).reduce((sum, count) => sum + count, 0) : 0

@@ -14,7 +14,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Combobox, EmptyState, Pagination, QueryState } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel } from '@/shared/ui/layout'
@@ -77,7 +77,7 @@ export default function SkillCatalog() {
   const refresh = () => queryClient.invalidateQueries({ queryKey: adminCatalogKeys.root })
   const onError = (error) => {
     refresh()
-    message.error(getApiErrorMessage(error, m.admin_catalog_action_failed()))
+    toast.error(getApiErrorMessage(error, m.admin_catalog_action_failed()))
   }
 
   const update = useMutation({
@@ -115,7 +115,7 @@ export default function SkillCatalog() {
     bulk.mutate({ ids, changes })
     setSelected([])
     if (undoChanges) notifyWithUndo(text, () => bulk.mutate({ ids, changes: undoChanges }))
-    else message.success(text)
+    else toast.success(text)
   }
 
   const count = selected.length
@@ -203,7 +203,7 @@ export default function SkillCatalog() {
           setMerging(null)
           setEditing(null)
           refresh()
-          message.success(m.admin_catalog_merged({ name: target.name }))
+          toast.success(m.admin_catalog_merged({ name: target.name }))
         }}
       />
       <SkillGroupsModal open={groupsOpen} groups={groups} loading={groupsQuery.isPending} onClose={() => setGroupsOpen(false)} />

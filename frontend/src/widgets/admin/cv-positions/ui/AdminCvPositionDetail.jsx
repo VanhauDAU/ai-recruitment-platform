@@ -7,7 +7,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { cx } from '@/shared/lib/cx'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Field, QueryState, Segmented, SkeletonText, Switch, Tabs } from '@/shared/ui/core'
 import { PageHeader, Panel } from '@/shared/ui/layout'
 import CandidatePreviewPanel from './CandidatePreviewPanel'
@@ -35,9 +35,9 @@ function PositionSetup({ profile }) {
       queryClient.setQueryData(['admin-cv-position', publicId], updated)
       queryClient.invalidateQueries({ queryKey: ['admin-cv-positions'] })
       refreshPreview()
-      message.success(m.admin_cv_saved())
+      toast.success(m.admin_cv_saved())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_cv_save_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_cv_save_failed())),
   })
   const tab = params.get('tab') in PARTS ? params.get('tab') : 'sections'
   const content = {

@@ -9,7 +9,7 @@ import { adminPath } from '@/shared/config/portals'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { sortRows } from '@/shared/lib/sort-rows'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, Combobox, EmptyState, IconButton, LinkButton, Menu, Pagination, Progress, SearchInput, StatusDot, Tabs, TextLink } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
@@ -89,13 +89,13 @@ function PositionList({ onGenerate }) {
     mutationFn: async (file) => importAdminCvPositions(JSON.parse(await file.text())),
     onSuccess: (result) => {
       ['admin-cv-positions', 'admin-cv-coverage', 'admin-cv-samples'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }))
-      message.success(m.admin_cv_import_done({ positions: result.positions, samples: result.samples }))
+      toast.success(m.admin_cv_import_done({ positions: result.positions, samples: result.samples }))
     },
-    onError: (error) => message.error(error instanceof SyntaxError ? m.admin_cv_import_invalid() : getApiErrorMessage(error, m.admin_cv_import_failed())),
+    onError: (error) => toast.error(error instanceof SyntaxError ? m.admin_cv_import_invalid() : getApiErrorMessage(error, m.admin_cv_import_failed())),
   })
   const exportJson = () => exportAdminCvPositions()
     .then((data) => triggerBlobDownload(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'cv-positions.json'))
-    .catch((error) => message.error(getApiErrorMessage(error, m.admin_cv_action_failed())))
+    .catch((error) => toast.error(getApiErrorMessage(error, m.admin_cv_action_failed())))
 
   const coverageById = Object.fromEntries((coverage.data?.results || []).map((row) => [row.position_public_id, row.coverage]))
   const term = list.search.trim().toLocaleLowerCase('vi')

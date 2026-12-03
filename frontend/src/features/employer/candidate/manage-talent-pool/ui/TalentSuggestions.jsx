@@ -4,7 +4,7 @@ import { applicationKeys, getTalentSuggestions, inviteFromTalentPool } from '@/e
 import { EmployerJobSelect } from '@/entities/job/job'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, QueryState, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 
@@ -22,9 +22,9 @@ export default function TalentSuggestions({ jobPublicId, onJobChange }) {
     mutationFn: ({ entryId }) => inviteFromTalentPool(entryId, jobPublicId),
     onSuccess: (_data, { name }) => {
       queryClient.invalidateQueries({ queryKey: applicationKeys.talentSuggestions(jobPublicId) })
-      message.success(m.employer_workspace_pool_invited_success({ name }))
+      toast.success(m.employer_workspace_pool_invited_success({ name }))
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_pool_invite_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_workspace_pool_invite_error())),
   })
 
   return (

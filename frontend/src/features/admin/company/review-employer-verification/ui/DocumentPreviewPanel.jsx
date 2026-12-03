@@ -7,7 +7,7 @@ import {
   getAdminEmployerDocumentContent,
 } from '@/entities/company/admin-employer-verification'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, EmptyState, IconButton, LinkButton, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { documentPreviewKind, resolveDocumentMimeType } from '../model/document-preview'
@@ -79,7 +79,7 @@ export default function DocumentPreviewPanel({ verificationCase, document }) {
       URL.revokeObjectURL(url)
       await refreshCase()
     } catch (error) {
-      message.error(getApiErrorMessage(error))
+      toast.error(getApiErrorMessage(error))
     } finally {
       setDownloading(false)
     }

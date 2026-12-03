@@ -8,7 +8,7 @@ import { m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatDate, formatNumber } from '@/shared/lib/format'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Checkbox, EmptyState, IconButton, Pagination, QueryState, SearchInput, Select, Sheet } from '@/shared/ui/core'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
@@ -48,11 +48,11 @@ export default function AdminCvUserCvs() {
       if (kind === 'content') setContent({ ...result, public_id: row.public_id })
       else {
         queryClient.invalidateQueries({ queryKey: ['admin-user-cvs'] })
-        message.success(kind === 'lock' ? m.admin_cv_locked() : m.admin_cv_unlocked())
+        toast.success(kind === 'lock' ? m.admin_cv_locked() : m.admin_cv_unlocked())
       }
       closeAction()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_cv_action_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_cv_action_failed())),
   })
 
   const columns = [

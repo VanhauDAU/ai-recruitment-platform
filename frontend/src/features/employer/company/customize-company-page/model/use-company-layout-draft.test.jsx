@@ -13,7 +13,7 @@ const { api, toast } = vi.hoisted(() => ({
 }))
 
 vi.mock('@/entities/company/employer-company-page', () => api)
-vi.mock('@/shared/lib/toast', () => ({ message: toast }))
+vi.mock('@/shared/lib/toast', () => ({ toast: toast }))
 
 const LAYOUT = {
   section_order: ['about', 'jobs', 'benefits'],

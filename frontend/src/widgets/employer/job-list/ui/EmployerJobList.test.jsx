@@ -29,7 +29,7 @@ vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
   ...await importOriginal(),
   useEmployerReadiness: () => mocks.readiness,
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: mocks.message }))
+vi.mock('@/shared/lib/toast', () => ({ toast: mocks.message }))
 
 const ACTIVE = {
   public_id: 'job_active',

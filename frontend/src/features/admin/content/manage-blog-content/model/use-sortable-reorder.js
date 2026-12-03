@@ -1,7 +1,7 @@
 import { arrayMove } from '@dnd-kit/sortable'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 /**
  * Đổi thứ tự lạc quan cho danh sách kéo thả: ghi ngay vào cache (đánh lại `order`), gửi thứ tự
@@ -20,10 +20,10 @@ export function useSortableReorder({ queryKey, rows, save, successMessage, error
     setSaving(true)
     try {
       await save(next.map((item) => item.public_id))
-      message.success(successMessage)
+      toast.success(successMessage)
     } catch {
       queryClient.setQueryData(queryKey, rows)
-      message.error(errorMessage)
+      toast.error(errorMessage)
     } finally {
       setSaving(false)
     }

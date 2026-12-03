@@ -14,7 +14,7 @@ import { m } from '@/shared/config/i18n'
 import { EMPLOYER_INTEGRATIONS_URL } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, FormField, Menu, Select, SkeletonText, Textarea, TextLink } from '@/shared/ui/core'
 import { StickyActions } from '@/shared/ui/layout'
 import { copyText, linkLabel, postText } from '../lib/channel-kinds'
@@ -128,7 +128,7 @@ function ComposerForm({ campaign, channel, network, connections, onBack, onDone 
     const piece = `${before && !/\s$/.test(before) ? ' ' : ''}${link.url} `
     form.setValue('message', `${before}${piece}${current.slice(end)}`, { shouldDirty: true, shouldValidate: form.formState.isSubmitted })
     caret.current = [start + piece.length, start + piece.length]
-    message.success(m.employer_campaign_composer_link_inserted({ label: linkLabel(link) }))
+    toast.success(m.employer_campaign_composer_link_inserted({ label: linkLabel(link) }))
     requestAnimationFrame(() => {
       const textarea = document.getElementById(MESSAGE_ID)
       textarea?.focus()
@@ -147,9 +147,9 @@ function ComposerForm({ campaign, channel, network, connections, onBack, onDone 
       refreshChannels()
       form.setValue('message', postText(data.rendered_content), { shouldDirty: true, shouldValidate: form.formState.isSubmitted })
       setDraftedFor(data.scope)
-      message[data.fallback_reason ? 'info' : 'success'](FALLBACK_NOTES[data.fallback_reason]?.() || m.employer_campaign_content_ai_done())
+      toast[data.fallback_reason ? 'info' : 'success'](FALLBACK_NOTES[data.fallback_reason]?.() || m.employer_campaign_content_ai_done())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_campaign_content_generate_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_content_generate_error())),
   })
   const submit = useMutation({
     mutationFn: async (data) => {
@@ -172,14 +172,14 @@ function ComposerForm({ campaign, channel, network, connections, onBack, onDone 
     onSuccess: (_, data) => {
       refreshChannels()
       queryClient.invalidateQueries({ queryKey: postsKey })
-      if (!autoPost) copyText(data.message, m.employer_campaign_content_copy_label(), message)
-      else if (data.timing === 'now') message.success(m.employer_campaign_fb_sent({ network: network.platform }))
-      else message.success(m.employer_campaign_fb_scheduled({ count: plannedTimes(data).length }))
+      if (!autoPost) copyText(data.message, m.employer_campaign_content_copy_label(), toast)
+      else if (data.timing === 'now') toast.success(m.employer_campaign_fb_sent({ network: network.platform }))
+      else toast.success(m.employer_campaign_fb_scheduled({ count: plannedTimes(data).length }))
       onDone()
     },
     onError: (error) => {
       queryClient.invalidateQueries({ queryKey: postsKey })
-      message.error(getApiErrorMessage(error, m.employer_campaign_fb_schedule_error()))
+      toast.error(getApiErrorMessage(error, m.employer_campaign_fb_schedule_error()))
     },
   })
 

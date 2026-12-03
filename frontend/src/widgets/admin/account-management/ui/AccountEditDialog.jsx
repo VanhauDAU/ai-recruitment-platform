@@ -5,7 +5,7 @@ import { adminAccountKeys, updateAdminAccount } from '@/entities/account/admin-a
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, FormField, Input } from '@/shared/ui/core'
 
 /** Sửa họ tên và số điện thoại; email, loại tài khoản và quyền đi luồng riêng. */
@@ -20,12 +20,12 @@ export default function AccountEditDialog({ account, onClose, onSaved }) {
   const save = useMutation({
     mutationFn: (values) => updateAdminAccount(account.public_id, values),
     onSuccess: async (updated) => {
-      message.success('Đã cập nhật hồ sơ tài khoản.')
+      toast.success('Đã cập nhật hồ sơ tài khoản.')
       onSaved(updated)
       await queryClient.invalidateQueries({ queryKey: adminAccountKeys.all })
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error, 'Không thể cập nhật tài khoản.'))
+      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error, 'Không thể cập nhật tài khoản.'))
     },
   })
 

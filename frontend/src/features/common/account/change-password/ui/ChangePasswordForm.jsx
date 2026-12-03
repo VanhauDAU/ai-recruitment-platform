@@ -9,7 +9,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { setTokens } from '@/shared/api/token-store'
 import { m } from '@/shared/config/i18n'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Checkbox, Field, FormField, Input, PasswordInput, SkeletonText } from '@/shared/ui/core'
 import { changeCurrentPassword, getPasswordSetupRequirements, sendPasswordSetupCode } from '../api/change-password.api'
 
@@ -30,12 +30,12 @@ function EmailCodeField({ email, initialWait = 0 }) {
     onSuccess: (data) => {
       setSent(true)
       setWait(data.resend_after_seconds || 60)
-      message.success(m.account_password_code_sent({ email }))
+      toast.success(m.account_password_code_sent({ email }))
     },
     onError: (error) => {
       const retryAfter = error.response?.data?.retry_after
       if (retryAfter) setWait(retryAfter)
-      message.error(getApiErrorMessage(error, m.account_password_code_send_failed()))
+      toast.error(getApiErrorMessage(error, m.account_password_code_send_failed()))
     },
   })
   const label = wait > 0
@@ -106,7 +106,7 @@ export default function ChangePasswordForm({
       // Thay access token trong memory; backend đã xoay refresh cookie và `sid`.
       if (result.tokens) setTokens(result.tokens)
       if (result.user) setCurrentUser(result.user)
-      message.success(result.detail || m.account_password_updated())
+      toast.success(result.detail || m.account_password_updated())
       form.reset(defaultValues)
       onSuccess?.(result)
       if (successRedirect) navigate(successRedirect, { replace: true })
@@ -114,11 +114,11 @@ export default function ChangePasswordForm({
     onError: (error, payload) => {
       if (!hasPassword && !payload.email_code && error.response?.data?.email_code) {
         setCodeDemanded(true)
-        message.warning(m.account_password_google_expired())
+        toast.warning(m.account_password_google_expired())
         return
       }
       if (!applyServerErrors(form, error, { fields: SERVER_FIELDS }).length) {
-        message.error(getApiErrorMessage(error, m.account_password_update_failed()))
+        toast.error(getApiErrorMessage(error, m.account_password_update_failed()))
       }
     },
   })

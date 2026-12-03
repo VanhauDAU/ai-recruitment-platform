@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { campaignKeys, getChannelPostImageChoices, uploadChannelPostImage } from '@/entities/campaign/campaign'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, FileDrop } from '@/shared/ui/core'
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif'
@@ -20,7 +20,7 @@ export default function PostImagePicker({ campaignId, channelId, max, value = []
   })
   const upload = useMutation({
     mutationFn: (file) => uploadChannelPostImage(campaignId, channelId, file),
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_campaign_images_upload_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_images_upload_error())),
   })
   // Nhiều ảnh tải song song: mỗi ảnh xong phải nối vào danh sách mới nhất, không phải bản lúc bắt đầu.
   const latest = useRef(value)
@@ -64,7 +64,7 @@ export default function PostImagePicker({ campaignId, channelId, max, value = []
         disabled={full || upload.isPending}
         title={upload.isPending ? m.employer_campaign_images_uploading() : m.employer_campaign_images_upload()}
         hint={m.employer_campaign_images_note({ max })}
-        onReject={(messages) => messages.forEach((text) => message.error(text))}
+        onReject={(messages) => messages.forEach((text) => toast.error(text))}
         onFiles={(files) => files.slice(0, max - value.length).forEach((file) => upload.mutateAsync(file).then(add, () => {}))}
       />
       {companyImages.length > 0 && (

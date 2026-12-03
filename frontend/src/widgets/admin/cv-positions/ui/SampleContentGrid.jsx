@@ -5,7 +5,7 @@ import { adminCvSamples, archiveAdminCvSample, generateAdminCvSamples, getCvPosi
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, IconButton, SkeletonText } from '@/shared/ui/core'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 import { BANDS, LOCALES } from '../model/catalog'
@@ -110,9 +110,9 @@ export default function SampleContentGrid({ profile, onChanged }) {
       onChanged?.()
       setEditing(action === 'create' ? result : null)
       if (action === 'generate') setPollUntil(Date.now() + AI_POLL_MS)
-      if (NOTICES[action]) message.success(NOTICES[action]())
+      if (NOTICES[action]) toast.success(NOTICES[action]())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_cv_action_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_cv_action_failed())),
   })
   if (isPending) return <SkeletonText lines={6} />
   const visible = data.filter((sample) => sample.status !== 'archived')

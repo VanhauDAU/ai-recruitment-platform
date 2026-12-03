@@ -9,7 +9,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { adminPath } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, Pagination, QueryState, Segmented, TextLink } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
@@ -38,9 +38,9 @@ export default function AdminCompanyJoinRequestQueue({ companyPublicId }) {
     mutationFn: ({ publicId, decision }) => decideAdminCompanyJoinRequest(publicId, decision),
     onSuccess: (_saved, { decision }) => {
       queryClient.invalidateQueries({ queryKey: adminCompanyKeys.all })
-      message.success(decision === 'approve' ? 'Đã duyệt tham gia công ty.' : 'Đã từ chối yêu cầu.')
+      toast.success(decision === 'approve' ? 'Đã duyệt tham gia công ty.' : 'Đã từ chối yêu cầu.')
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể xử lý yêu cầu.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể xử lý yêu cầu.')),
   })
   const busy = (row, decision) => decide.isPending
     && decide.variables?.publicId === row.public_id

@@ -21,7 +21,7 @@ vi.mock('@/entities/campaign/campaign', () => ({
   getCampaignOptions: async () => [],
 }))
 vi.mock('@/entities/account/session', () => ({ useSession: () => ({ user: { email: 'hr@example.com', full_name: 'Nguyễn An', phone: '0901234567' } }) }))
-vi.mock('@/shared/lib/toast', () => ({ message: mocks.message }))
+vi.mock('@/shared/lib/toast', () => ({ toast: mocks.message }))
 vi.mock('./JobEditorWorkspace', () => ({
   default: ({ initialValues, notices, onPublish, onSaveDraft }) => (
     <div>

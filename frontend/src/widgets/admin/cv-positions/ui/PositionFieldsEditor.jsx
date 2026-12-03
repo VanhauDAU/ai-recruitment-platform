@@ -7,7 +7,7 @@ import { PositionDetailField } from '@/features/common/cv/edit-cv-draft'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, Checkbox, Dialog, EmptyState, FormField, IconButton, Input, Select, SkeletonText } from '@/shared/ui/core'
 import { CHOICE_TYPES, FIELD_TYPES, LIST_TYPES } from '../model/catalog'
 
@@ -114,10 +114,10 @@ export default function PositionFieldsEditor({ positionPublicId, onChanged }) {
       queryClient.invalidateQueries({ queryKey: ['admin-cv-positions'] })
       setEditing(null)
       onChanged?.()
-      message.success(m.admin_cv_saved())
+      toast.success(m.admin_cv_saved())
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error, m.admin_cv_field_save_failed()))
+      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error, m.admin_cv_field_save_failed()))
     },
   })
   const open = (row) => {

@@ -5,7 +5,7 @@ import { campaignKeys, cancelChannelPost, getChannelPosts, rescheduleChannelPost
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, LinkButton, Pagination, SkeletonText } from '@/shared/ui/core'
 import { summary } from '../lib/channel-kinds'
 
@@ -90,12 +90,12 @@ export default function ChannelSocialPosts({ campaign, channel, network, editabl
     refetchInterval: (query) => refreshEvery(query.state.data),
   })
   const refresh = () => queryClient.invalidateQueries({ queryKey: key })
-  const onError = (error) => message.error(getApiErrorMessage(error, m.employer_campaign_posts_update_error()))
+  const onError = (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_posts_update_error()))
   const cancel = useMutation({ mutationFn: (postId) => cancelChannelPost(campaign.public_id, channel.public_id, postId), onSuccess: refresh, onError })
   const retry = useMutation({
     mutationFn: (postId) => rescheduleChannelPost(campaign.public_id, channel.public_id, postId, new Date().toISOString()),
     onSuccess: () => {
-      message.success(m.employer_campaign_posts_retried())
+      toast.success(m.employer_campaign_posts_retried())
       refresh()
     },
     onError,

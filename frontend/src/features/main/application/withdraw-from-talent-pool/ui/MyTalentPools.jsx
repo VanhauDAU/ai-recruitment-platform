@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { applicationKeys, getMyTalentPools, withdrawFromTalentPool } from '@/entities/application/application'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Button, EmptyState, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 
@@ -15,9 +15,9 @@ export default function MyTalentPools() {
     mutationFn: (publicId) => withdrawFromTalentPool(publicId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: applicationKeys.myTalentPools })
-      message.success('Đã rút hồ sơ khỏi kho của nhà tuyển dụng.')
+      toast.success('Đã rút hồ sơ khỏi kho của nhà tuyển dụng.')
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể rút hồ sơ.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể rút hồ sơ.')),
   })
   const entries = query.data || []
 

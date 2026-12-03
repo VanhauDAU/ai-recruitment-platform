@@ -13,7 +13,7 @@ import { adminPath } from '@/shared/config/portals'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { formatNumber } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, EmptyState, LinkButton, Pagination, QueryState, SearchInput } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
@@ -37,11 +37,11 @@ export default function SecuritySessions() {
   const revoke = useMutation({
     mutationFn: revokeAdminSessions,
     onSuccess: (result) => {
-      message.success(m.admin_sessions_revoked({ count: result.revoked }))
+      toast.success(m.admin_sessions_revoked({ count: result.revoked }))
       setSelected([])
       queryClient.invalidateQueries({ queryKey: securityAlertKeys.sessions })
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_sessions_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_sessions_failed())),
   })
 
   const columns = [

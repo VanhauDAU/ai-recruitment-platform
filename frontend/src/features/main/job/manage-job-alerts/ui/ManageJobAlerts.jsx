@@ -20,7 +20,7 @@ import { getJobCategories, jobKeys } from '@/entities/job/job'
 import { locationQueries } from '@/entities/system/location'
 import { useSession } from '@/entities/account/session'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import {
   jobAlertErrorCode,
   jobAlertFormValues,
@@ -87,7 +87,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
     },
     onSuccess: (data) => {
       queryClient.setQueryData(preferenceKey, (current) => ({ ...current, ...data }))
-      message.success('Đã cập nhật cài đặt nhận thông báo.')
+      toast.success('Đã cập nhật cài đặt nhận thông báo.')
     },
     onError: (error, _variables, context) => {
       queryClient.setQueryData(preferenceKey, (current) => {
@@ -97,14 +97,14 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
       const code = jobAlertErrorCode(error)
       if (code === 'email_unverified') {
         setEmailUnverified(true)
-        message.warning('Vui lòng xác thực email trước khi bật thông báo.')
+        toast.warning('Vui lòng xác thực email trước khi bật thông báo.')
         return
       }
       if (['consent_required', 'preferences_required'].includes(code)) {
         setPreferenceIssue(code)
         return
       }
-      message.error(getApiErrorMessage(error, 'Không thể cập nhật cài đặt nhận thông báo.'))
+      toast.error(getApiErrorMessage(error, 'Không thể cập nhật cài đặt nhận thông báo.'))
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: preferenceKey }),
   })
@@ -117,12 +117,12 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
         results: (current?.results || []).map((item) => item.public_id === saved.public_id ? saved : item),
       }))
       setEditor(null)
-      message.success('Đã cập nhật thông báo việc làm.')
+      toast.success('Đã cập nhật thông báo việc làm.')
     },
     onError: (error) => {
       const code = jobAlertErrorCode(error)
       if (code === 'duplicate_alert') {
-        message.error('Bạn đã có một thông báo với cùng tiêu chí.')
+        toast.error('Bạn đã có một thông báo với cùng tiêu chí.')
         return
       }
       if (code === 'email_unverified') {
@@ -130,7 +130,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
         setEditor(null)
         return
       }
-      message.error(getApiErrorMessage(error, 'Không thể lưu thông báo việc làm.'))
+      toast.error(getApiErrorMessage(error, 'Không thể lưu thông báo việc làm.'))
     },
   })
 
@@ -155,10 +155,10 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
       queryClient.setQueryData(alertListKey, context?.previous)
       if (jobAlertErrorCode(error) === 'email_unverified') {
         setEmailUnverified(true)
-        message.warning('Vui lòng xác thực email trước khi bật thông báo này.')
+        toast.warning('Vui lòng xác thực email trước khi bật thông báo này.')
         return
       }
-      message.error(getApiErrorMessage(error, 'Không thể cập nhật trạng thái thông báo.'))
+      toast.error(getApiErrorMessage(error, 'Không thể cập nhật trạng thái thông báo.'))
     },
   })
 
@@ -170,9 +170,9 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
         remaining: Math.min(current?.limit ?? 5, (current?.remaining ?? 0) + 1),
         results: (current?.results || []).filter((item) => item.public_id !== publicId),
       }))
-      message.success('Đã xóa thông báo việc làm.')
+      toast.success('Đã xóa thông báo việc làm.')
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể xóa thông báo việc làm.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể xóa thông báo việc làm.')),
   })
 
   const listData = alertsQuery.data || { results: [], limit: 5, remaining: 5 }
@@ -232,7 +232,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
         onRetry={() => preferencesQuery.refetch()}
         onChange={(field, checked) => {
           if (checked && emailUnverified) {
-            message.warning('Vui lòng xác thực email trước khi bật thông báo.')
+            toast.warning('Vui lòng xác thực email trước khi bật thông báo.')
             return
           }
           preferenceMutation.mutate({ field, checked })
@@ -277,7 +277,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
               onEdit={(item) => setEditor({ mode: 'edit', alert: item })}
               onToggle={(item, checked) => {
                 if (checked && emailUnverified) {
-                  message.warning('Vui lòng xác thực email trước khi bật thông báo này.')
+                  toast.warning('Vui lòng xác thực email trước khi bật thông báo này.')
                   return
                 }
                 toggleMutation.mutate({ alert: item, checked })

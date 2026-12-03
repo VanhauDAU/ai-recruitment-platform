@@ -8,7 +8,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, FormField, Input } from '@/shared/ui/core'
 import { templateNameRules } from '../model/templates'
 import LayoutPicker from './LayoutPicker'
@@ -30,7 +30,7 @@ export default function CreateTemplateModal({ open, onClose }) {
       navigate(adminPath(`/cv/mau-cv/${template.public_id}`))
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error, m.admin_cv_create_failed()))
+      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error, m.admin_cv_create_failed()))
     },
   })
   const close = () => {

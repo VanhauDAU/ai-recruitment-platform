@@ -18,7 +18,7 @@ import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { useSmartBack } from '@/shared/hooks/use-smart-back'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Button, QueryState, SkeletonText } from '@/shared/ui/core'
 import { Page, PageHeader } from '@/shared/ui/layout'
 import { getEditorCompletion } from '../model/editor-completion'
@@ -59,17 +59,17 @@ export default function BlogPostEditor({ publicId }) {
     form.setValue('thumbnail_storage_key', saved.path)
     form.setValue('thumbnail_url', saved.url)
     autosave.markDirty()
-    message.success('Đã tải ảnh đại diện.')
+    toast.success('Đã tải ảnh đại diện.')
   }
   const uploadThumbnail = useMutation({
     mutationFn: uploadAdminBlogThumbnail,
     onSuccess: applyThumbnail,
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể tải ảnh đại diện.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể tải ảnh đại diện.')),
   })
   const importThumbnail = useMutation({
     mutationFn: importAdminBlogThumbnail,
     onSuccess: applyThumbnail,
-    onError: (error) => message.error([error.response?.data?.url].flat()[0] || m.admin_blog_thumbnail_link_error()),
+    onError: (error) => toast.error([error.response?.data?.url].flat()[0] || m.admin_blog_thumbnail_link_error()),
   })
 
   const title = values.title?.trim() || 'Bài viết chưa đặt tên'

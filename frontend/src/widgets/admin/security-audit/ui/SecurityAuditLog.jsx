@@ -12,7 +12,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, DateRangePicker, Input, SearchInput, Segmented, Select, Tabs } from '@/shared/ui/core'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 import AuditActionTable from './AuditActionTable'
@@ -51,7 +51,7 @@ export default function SecurityAuditLog() {
   const exportMutation = useMutation({
     mutationFn: () => downloadAdminAuditLogs({ ...actionList.params, scope }),
     onSuccess: (blob) => triggerBlobDownload(blob, `nhat-ky-quan-tri-${new Date().toISOString().slice(0, 10)}.csv`),
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_security_export_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_security_export_failed())),
   })
 
   const filterControls = (filterSelect) => (

@@ -10,7 +10,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Checkbox, DatePicker, FormField, Input, NumberField, Segmented, Select, Textarea } from '@/shared/ui/core'
 import { campaignInfoPayload, campaignInfoValues, campaignRunDays } from '../lib/campaign-info'
 
@@ -97,12 +97,12 @@ export default function CampaignInfoForm({ campaign, onSaved, renderActions }) {
       queryClient.setQueryData(campaignKeys.detail(updated.public_id), (current) => ({ ...current, ...updated }))
       queryClient.invalidateQueries({ queryKey: campaignKeys.all })
       form.reset(campaignInfoValues({ ...payload, ...updated }))
-      message.success(isNew ? m.employer_campaign_info_created() : m.employer_campaign_info_saved())
+      toast.success(isNew ? m.employer_campaign_info_created() : m.employer_campaign_info_saved())
       onSaved?.(updated)
     },
     onError: (error) => {
       if (!applyServerErrors(form, error, { fields: FIELDS }).length) {
-        message.error(getApiErrorMessage(error, m.employer_campaign_info_save_error()))
+        toast.error(getApiErrorMessage(error, m.employer_campaign_info_save_error()))
       }
     },
   })

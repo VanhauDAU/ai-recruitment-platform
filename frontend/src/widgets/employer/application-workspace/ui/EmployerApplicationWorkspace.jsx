@@ -8,7 +8,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { formatNumber } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, LoadingState, SkeletonText } from '@/shared/ui/core'
 import { Page, PageHeader, Panel, StatTiles } from '@/shared/ui/layout'
 import { scopeBack, STATUS_TILES } from '../model/application-workspace'
@@ -62,7 +62,7 @@ function ExportButton({ workspace }) {
   const exportMutation = useMutation({
     mutationFn: () => exportRecruiterApplications({ ...workspace.filterParams, ordering: workspace.ordering || 'newest' }),
     onSuccess: ({ blob, filename }) => triggerBlobDownload(blob, filename),
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_app_export_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_workspace_app_export_failed())),
   })
   return (
     <Button icon={<DownloadIcon aria-hidden />} loading={exportMutation.isPending} onClick={() => exportMutation.mutate()}>

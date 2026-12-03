@@ -18,7 +18,7 @@ vi.mock('@/entities/account/admin-account', () => ({
   changeAccountEmail: mocks.changeAccountEmail,
   getAccountEmailImpact: mocks.getAccountEmailImpact,
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: mocks.message }))
+vi.mock('@/shared/lib/toast', () => ({ toast: mocks.message }))
 
 const IMPACT = {
   before: { email: 'old@example.com' },

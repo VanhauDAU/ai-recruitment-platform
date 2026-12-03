@@ -14,7 +14,7 @@ import { useSession } from '@/entities/account/session'
 import { useLoginPrompt } from '@/features/common/account/auth'
 import { useSavedJob } from '@/features/main/job/saved-jobs'
 import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 function Chip({ children }) {
   return <span className="company-job-card__chip">{children}</span>
@@ -38,7 +38,7 @@ export default function CompanyJobCard({ job, pinned = false }) {
       return
     }
     if (user?.role !== 'candidate') {
-      message.warning('Chỉ ứng viên mới có thể lưu việc làm.')
+      toast.warning('Chỉ ứng viên mới có thể lưu việc làm.')
       return
     }
     toggleSaved()

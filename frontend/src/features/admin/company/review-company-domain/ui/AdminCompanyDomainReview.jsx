@@ -10,7 +10,7 @@ import {
 import { useRealtimeOpen } from '@/shared/api/use-realtime'
 import { m } from '@/shared/config/i18n'
 import { formatNumber } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, EmptyState, Pagination, QueryState, SearchInput, Select } from '@/shared/ui/core'
 import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
@@ -132,7 +132,7 @@ export default function AdminCompanyDomainReview() {
         review={review}
         onClose={() => setReview(null)}
         onDone={async () => {
-          message.success('Đã cập nhật xác minh domain.')
+          toast.success('Đã cập nhật xác minh domain.')
           setReview(null)
           await queryClient.invalidateQueries({ queryKey: adminCompanyDomainClaimKeys.all })
         }}

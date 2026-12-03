@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { campaignKeys, getSocialConnections, updateCampaignChannel } from '@/entities/campaign/campaign'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Checkbox, Input, SkeletonText } from '@/shared/ui/core'
 import { copyText, postText, summary } from '../lib/channel-kinds'
 import { useRefreshChannels } from '../model/use-campaign-channels'
@@ -23,7 +23,7 @@ function ManualPost({ campaign, channel, editable, text, onEdit }) {
   const update = useMutation({
     mutationFn: (payload) => updateCampaignChannel(campaign.public_id, channel.public_id, payload),
     onSuccess: refresh,
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_campaign_content_update_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_content_update_error())),
   })
   const jobs = channel.jobs.length ? m.employer_campaign_post_jobs_count({ count: channel.jobs.length }) : m.employer_campaign_post_jobs_newest()
 
@@ -32,7 +32,7 @@ function ManualPost({ campaign, channel, editable, text, onEdit }) {
       <p className="line-clamp-3 text-[13px] text-fg">{summary(text)}</p>
       <p className="text-xs text-fg-muted">{jobs} · {TARGET_LABELS[channel.target]?.()}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Button size="sm" icon={<Copy aria-hidden />} onClick={() => copyText(text, m.employer_campaign_content_copy_label(), message)}>
+        <Button size="sm" icon={<Copy aria-hidden />} onClick={() => copyText(text, m.employer_campaign_content_copy_label(), toast)}>
           {m.employer_campaign_content_copy()}
         </Button>
         {editable && <Button size="sm" icon={<PenLine aria-hidden />} onClick={onEdit}>{m.employer_campaign_composer_edit()}</Button>}
