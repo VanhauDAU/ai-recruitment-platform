@@ -16,14 +16,25 @@ BANNER_MAX_SIDE = 2400
 HERO_IMAGE_MAX_BYTES = 1536 * 1024
 HERO_IMAGE_MIN_SIZE = (960, 360)
 HERO_IMAGE_RATIO = (2.4, 3.0)
+# Banner Bảng tin NTD: khung 7:3, chuẩn 1400×600, hiện 2 banner cạnh nhau.
+EMPLOYER_IMAGE_MIN_SIZE = (1050, 450)
+EMPLOYER_IMAGE_RATIO = (2.2, 2.5)
 DEFAULT_MAX_BYTES = 1024 * 1024
 DEFAULT_MIN_SIZE = (400, 200)
 
 
 def _rules(placement, kind):
-    if placement == Banner.Placement.HOME_HERO and kind == Banner.Kind.IMAGE:
+    if kind == Banner.Kind.IMAGE and placement == Banner.Placement.HOME_HERO:
         return HERO_IMAGE_MAX_BYTES, HERO_IMAGE_MIN_SIZE, HERO_IMAGE_RATIO
+    if kind == Banner.Kind.IMAGE and placement == Banner.Placement.EMPLOYER_DASHBOARD:
+        return HERO_IMAGE_MAX_BYTES, EMPLOYER_IMAGE_MIN_SIZE, EMPLOYER_IMAGE_RATIO
     return DEFAULT_MAX_BYTES, DEFAULT_MIN_SIZE, None
+
+
+def _ratio_error(placement):
+    if placement == Banner.Placement.EMPLOYER_DASHBOARD:
+        return _('Banner Bảng tin nhà tuyển dụng cần tỉ lệ khoảng 7:3, ví dụ 1400×600 px.')
+    return _('Ảnh banner trang chủ cần tỉ lệ khoảng 8:3, ví dụ 1600×600 px.')
 
 
 def upload_banner_image(*, upload, placement, kind, request=None):
@@ -55,9 +66,7 @@ def upload_banner_image(*, upload, placement, kind, request=None):
             }
         )
     if ratio and not ratio[0] <= width / height <= ratio[1]:
-        raise ValidationError(
-            {'file': _('Ảnh banner trang chủ cần tỉ lệ khoảng 8:3, ví dụ 1600×600 px.')}
-        )
+        raise ValidationError({'file': _ratio_error(placement)})
 
     saved = save_image_upload(
         upload,

@@ -6,7 +6,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 import { Button, FileDrop } from '@/shared/ui/core'
-import { CROP_ASPECTS, CROP_OUTPUT_WIDTH, cropToFile } from '../model/crop-image'
+import { cropFrame, cropToFile } from '../model/crop-image'
 import BannerImageCropper from './BannerImageCropper'
 
 const ACCEPT = 'image/jpeg,image/png,image/webp'
@@ -47,16 +47,16 @@ export default function BannerImageField({ onChange, hint }) {
 
   function choose([file]) {
     const { placement, kind } = currentTarget()
-    // Chỉ carousel trang chủ có khung cố định; vị trí khác giữ nguyên ảnh gốc.
-    if (placement === HOME_HERO_PLACEMENT && CROP_ASPECTS[kind]) {
-      setPending({ source: URL.createObjectURL(file), name: file.name, kind })
+    const frame = cropFrame(placement, kind)
+    if (frame) {
+      setPending({ source: URL.createObjectURL(file), name: file.name, frame })
     } else {
       upload(file)
     }
   }
 
   async function confirmCrop(area) {
-    const cropped = await cropToFile(pending.source, area, { maxWidth: CROP_OUTPUT_WIDTH[pending.kind], name: pending.name })
+    const cropped = await cropToFile(pending.source, area, { maxWidth: pending.frame.width, name: pending.name })
     await upload(cropped)
   }
 
@@ -83,8 +83,8 @@ export default function BannerImageField({ onChange, hint }) {
       <BannerImageCropper
         key={pending?.source}
         source={pending?.source}
-        aspect={pending ? CROP_ASPECTS[pending.kind] : 1}
-        recommendedWidth={pending ? CROP_OUTPUT_WIDTH[pending.kind] : 0}
+        aspect={pending ? pending.frame.aspect : 1}
+        recommendedWidth={pending ? pending.frame.width : 0}
         busy={uploading}
         onCancel={() => setPending(null)}
         onConfirm={confirmCrop}

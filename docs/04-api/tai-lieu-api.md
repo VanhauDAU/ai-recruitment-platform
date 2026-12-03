@@ -737,7 +737,7 @@ Mã lỗi ổn định gồm `JOB_AI_DAILY_QUOTA_EXCEEDED` (429),
 | GET | `/api/public/site/settings/` | Cấu hình site công khai dạng `{key: value}` (chỉ key `is_public=true`), public. **Cache 1h**, tự invalidate khi admin sửa qua API/Django admin |
 | GET | `/api/public/site/link-groups/?placement=footer_seo` | Cụm link SEO đang bật kèm items đã resolve, public |
 | GET | `/api/public/site/link-groups/?placement=footer_nav` | Các cột menu điều hướng footer, public |
-| GET | `/api/public/site/banners/?placement=home_hero` | Banner đang bật theo order, public |
+| GET | `/api/public/site/banners/?placement=home_hero` | Banner đang bật theo order, public. `placement=employer_dashboard` là dải banner ảnh + link ở Bảng tin cổng NTD (chỉ nhận `kind=image`, ảnh 7:3) |
 | GET | `/api/admin/site/settings/` | **Superuser**: cấu hình gộp theo nhóm có key `{groups: [{key, label, area, area_label, settings: [...]}]}`; mỗi setting kèm `section`, `value_type`, `options`, `description`, `help`, `default_value`, `order`, `is_public` để frontend tự render form và nút "?" (ADR-0026) |
 | GET | `/api/admin/site/settings/{key}/history/` | **Superuser**: 20 lần đổi gần nhất của một key (audit `site_setting_update`) `{results: [{id, created_at, actor, before, after}]}` |
 | GET | `/api/admin/site/system-parameters/` | **Superuser**: thông số chỉ đọc lấy từ `.env`/code `{groups: [{key, label, items: [{key, label, value, source, help}]}]}`; secret chỉ báo đã/chưa cấu hình |

@@ -1,4 +1,4 @@
-import { HOME_HERO_PLACEMENT } from '@/entities/content/banner'
+import { EMPLOYER_DASHBOARD_PLACEMENT, HOME_HERO_PLACEMENT } from '@/entities/content/banner'
 import { m } from '@/shared/config/i18n'
 
 export const SCHEDULE_TAGS = {
@@ -10,11 +10,18 @@ export const SCHEDULE_TAGS = {
 
 export const PLACEMENT_LABELS = {
   home_hero: () => m.admin_banner_placement_home_hero(),
+  employer_dashboard: () => m.admin_banner_placement_employer_dashboard(),
   job_list_inline: () => m.admin_banner_placement_job_list_inline(),
   job_empty: () => m.admin_banner_placement_job_empty(),
   job_detail_sidebar: () => m.admin_banner_placement_job_detail_sidebar(),
   blog_sidebar: () => m.admin_banner_placement_blog_sidebar(),
   blog_inline: () => m.admin_banner_placement_blog_inline(),
+}
+
+// Gợi ý dưới thanh chọn vị trí; vị trí không có ở đây dùng `admin_banner_placement_tip`.
+export const PLACEMENT_TIPS = {
+  home_hero: () => m.admin_banner_hero_tip(),
+  employer_dashboard: () => m.admin_banner_employer_tip(),
 }
 
 const TEXT_FIELDS = ['eyebrow', 'title', 'subtitle', 'cta_label', 'cta_url', 'cta_secondary_label', 'cta_secondary_url']
@@ -34,7 +41,7 @@ const toIso = (local) => (local ? new Date(local).toISOString() : null)
 export function emptyBannerValues(placement) {
   return {
     placement,
-    kind: placement === HOME_HERO_PLACEMENT ? 'image' : 'promo',
+    kind: placement === HOME_HERO_PLACEMENT || placement === EMPLOYER_DASHBOARD_PLACEMENT ? 'image' : 'promo',
     theme: 'green',
     is_active: true,
     image_path: '',

@@ -67,6 +67,23 @@ describe('BannerFormSheet image upload', () => {
     expect(mocks.cropToFile).toHaveBeenCalledWith('blob:source', expect.objectContaining({ width: 1000 }), expect.objectContaining({ maxWidth: 1600 }))
   })
 
+  it('keeps employer dashboard banners to image + link and crops them to 7:3', async () => {
+    renderSheet({ placement: 'employer_dashboard' })
+    expect(screen.queryByText('Loại slide')).not.toBeInTheDocument()
+    expect(screen.queryByText('Chữ trên nút phụ')).not.toBeInTheDocument()
+    expect(screen.getByText(/Dùng link đầy đủ https/)).toBeInTheDocument()
+    chooseImage()
+
+    expect(await screen.findByTestId('cropper')).toHaveAttribute('data-aspect', String(7 / 3))
+    fireEvent.click(screen.getByRole('button', { name: 'Cắt và tải lên' }))
+
+    await waitFor(() => expect(mocks.uploadAdminBannerImage).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'bcons.webp' }),
+      { placement: 'employer_dashboard', kind: 'image' },
+    ))
+    expect(mocks.cropToFile).toHaveBeenCalledWith('blob:source', expect.anything(), expect.objectContaining({ maxWidth: 1400 }))
+  })
+
   it('uploads images of other placements without cropping', async () => {
     renderSheet({ placement: 'blog_sidebar' })
     const file = chooseImage()

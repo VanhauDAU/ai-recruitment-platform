@@ -5,8 +5,9 @@ export function chunkItems(items, size) {
 }
 
 // Carousel phân trang kéo được bằng pointer: quản lý page, drag offset và
-// chặn click phát sinh ngay sau khi thả kéo.
-export function usePagedDrag(totalPages) {
+// chặn click phát sinh ngay sau khi thả kéo. `loop`: qua trang cuối thì về trang
+// đầu (và ngược lại) thay vì dừng ở hai đầu.
+export function usePagedDrag(totalPages, { loop = false } = {}) {
   const [page, setPage] = useState(0)
   const [dragOffset, setDragOffset] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
@@ -17,7 +18,7 @@ export function usePagedDrag(totalPages) {
   if (page > lastPage) setPage(lastPage)
 
   function go(delta) {
-    setPage((p) => Math.min(Math.max(p + delta, 0), lastPage))
+    setPage((p) => (loop && totalPages > 1 ? (p + delta + totalPages) % totalPages : Math.min(Math.max(p + delta, 0), lastPage)))
   }
 
   function startDrag(e) {
@@ -77,8 +78,8 @@ export function usePagedDrag(totalPages) {
     page,
     dragOffset,
     isDragging,
-    canPrev: page > 0,
-    canNext: page < lastPage,
+    canPrev: loop ? lastPage > 0 : page > 0,
+    canNext: loop ? lastPage > 0 : page < lastPage,
     goPrev: () => go(-1),
     goNext: () => go(1),
     dragHandlers: {

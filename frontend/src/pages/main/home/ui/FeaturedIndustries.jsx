@@ -5,8 +5,8 @@ import { formatNumber } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
 import ArrowButton from '@/shared/ui/ArrowButton'
 import { categoryLogoUrlFor } from '../lib/logo-url'
-import { chunkItems, usePagedDrag } from '../model/use-paged-drag'
-import { PagedTrack } from './PagedCarousel'
+import { chunkItems, usePagedDrag } from '@/shared/hooks/use-paged-drag'
+import PagedTrack from '@/shared/ui/PagedTrack'
 import './home-showcase.css'
 
 const INDUSTRIES_PER_PAGE = 8

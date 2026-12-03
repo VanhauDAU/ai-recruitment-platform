@@ -555,9 +555,27 @@ test('employer dashboard: metrics, funnel and action buttons stay visible and re
     })
   })
 
+  await page.route('http://localhost:8000/api/public/site/banners/**', async (route) => {
+    await route.fulfill({
+      json: ['Ưu đãi Tết', 'Gói Top Max', 'Tìm CV'].map((title, index) => ({
+        id: index + 1,
+        kind: 'image',
+        title,
+        image_url: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
+        cta_url: `https://procv.site/uu-dai/${index + 1}`,
+      })),
+    })
+  })
+
   await page.goto('/tuyendung/app/tong-quan')
 
   await expect(page.getByRole('heading', { name: /Xin chào, Nguyễn An/ })).toBeVisible()
+  // Dải banner quảng bá: 2 banner một trang (1 trên điện thoại), bấm mở tab mới.
+  const promoBanners = page.getByRole('region', { name: 'Banner nổi bật' })
+  const firstBanner = promoBanners.getByRole('link', { name: 'Ưu đãi Tết' })
+  await expect(firstBanner).toBeVisible()
+  await expect(firstBanner).toHaveAttribute('target', '_blank')
+  await expect(promoBanners.getByRole('link')).toHaveCount(page.viewportSize().width >= 768 ? 2 : 1)
   await expect(page.getByLabel('Số liệu tuyển dụng')).toContainText('Phỏng vấn sắp tới')
   await expect(page.getByRole('heading', { name: 'Phễu tuyển dụng' })).toBeVisible()
   await expect(page.getByRole('list', { name: 'Phễu tuyển dụng' }).getByRole('listitem').first()).toContainText('Nhận hồ sơ: 0')

@@ -19,23 +19,32 @@ msgstr "Enter a banner title."
 msgid "Thời điểm kết thúc phải sau thời điểm bắt đầu."
 msgstr "The end time must be after the start time."
 
+msgid "Banner Bảng tin nhà tuyển dụng chỉ nhận loại ảnh + link."
+msgstr "Employer dashboard banners only accept the image + link type."
+
 msgid "Slide ảnh cần ảnh banner."
 msgstr "An image slide needs a banner image."
 
 msgid "Slide ảnh cần link hoặc công ty để mở khi bấm."
 msgstr "An image slide needs a link or a company to open on click."
 
+msgid "Nhập link mở khi bấm vào banner."
+msgstr "Enter the link that opens when the banner is clicked."
+
 msgid "%(company)s qua %(site)s"
 msgstr "%(company)s via %(site)s"
+
+msgid "Ảnh banner trang chủ cần tỉ lệ khoảng 8:3, ví dụ 1600×600 px."
+msgstr "Homepage banner images need an aspect ratio of about 8:3, for example 1600×600 px."
+
+msgid "Banner Bảng tin nhà tuyển dụng cần tỉ lệ khoảng 7:3, ví dụ 1400×600 px."
+msgstr "Employer dashboard banners need an aspect ratio of about 7:3, for example 1400×600 px."
 
 msgid "Chọn file ảnh."
 msgstr "Choose an image file."
 
 msgid "Chỉ nhận ảnh JPEG, PNG hoặc WebP."
 msgstr "Only JPEG, PNG or WebP images are accepted."
-
-msgid "Ảnh banner trang chủ cần tỉ lệ khoảng 8:3, ví dụ 1600×600 px."
-msgstr "Homepage banner images need an aspect ratio of about 8:3, for example 1600×600 px."
 
 msgid "Ảnh tối đa %(size)s KB."
 msgstr "Images can be at most %(size)s KB."

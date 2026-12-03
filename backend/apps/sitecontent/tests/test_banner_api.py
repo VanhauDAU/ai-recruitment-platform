@@ -157,6 +157,43 @@ class AdminBannerApiTests(APITestCase):
             self.upload(_image(800, 600), kind='promo').status_code, status.HTTP_201_CREATED
         )
 
+    def test_employer_dashboard_banner_is_image_with_link_only(self):
+        uploaded = self.upload(_image(1400, 600), placement='employer_dashboard')
+        self.assertEqual(uploaded.status_code, status.HTTP_201_CREATED, uploaded.data)
+        employer = {'placement': 'employer_dashboard', 'title': 'Ưu đãi Tết'}
+
+        self.assertIn('kind', self.create(**employer, kind='promo').data)
+        self.assertIn(
+            'cta_url',
+            self.create(
+                **employer,
+                kind='image',
+                image_url=uploaded.data['path'],
+                company=self.company.public_id,
+            ).data,
+        )
+        created = self.create(
+            **employer,
+            kind='image',
+            image_url=uploaded.data['path'],
+            cta_url='https://procv.site/bang-gia',
+        )
+        self.assertEqual(created.status_code, status.HTTP_201_CREATED, created.data)
+
+        public = self.client.get(reverse('site-banners'), {'placement': 'employer_dashboard'})
+        self.assertEqual([item['title'] for item in public.data], ['Ưu đãi Tết'])
+        hero = self.client.get(reverse('site-banners'), {'placement': 'home_hero'})
+        self.assertEqual(hero.data, [])
+
+    def test_employer_dashboard_image_upload_requires_7_3_ratio(self):
+        def upload(width, height):
+            return self.upload(_image(width, height), placement='employer_dashboard')
+
+        self.assertEqual(upload(1600, 600).status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(upload(900, 400).status_code, status.HTTP_400_BAD_REQUEST)
+        # Banner 1409×600 kiểu TopCV (tỉ lệ 2,35) hợp lệ.
+        self.assertEqual(upload(1409, 600).status_code, status.HTTP_201_CREATED)
+
     def test_update_reorder_and_delete(self):
         first = self.create(title='Một').data
         second = self.create(title='Hai', is_active=False).data

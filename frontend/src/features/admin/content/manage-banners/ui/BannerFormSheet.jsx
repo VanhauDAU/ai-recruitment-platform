@@ -4,6 +4,7 @@ import { FormProvider, useWatch } from 'react-hook-form'
 import {
   BANNER_KIND_LABELS,
   BANNER_KINDS,
+  EMPLOYER_DASHBOARD_PLACEMENT,
   HOME_HERO_PLACEMENT,
   createAdminBanner,
   updateAdminBanner,
@@ -55,6 +56,8 @@ export default function BannerFormSheet({ banner, onClose, onSaved, renderPrevie
   }, [banner, form])
   const [placement, kind] = useWatch({ control: form.control, name: ['placement', 'kind'] })
   const isHero = placement === HOME_HERO_PLACEMENT
+  // Bảng tin NTD chỉ nhận banner ảnh + link (backend chặn loại khác).
+  const isEmployer = placement === EMPLOYER_DASHBOARD_PLACEMENT
 
   const save = useMutation({
     mutationFn: (values) => (editing ? updateAdminBanner(shown.id, bannerPayload(values)) : createAdminBanner(bannerPayload(values))),
@@ -69,7 +72,9 @@ export default function BannerFormSheet({ banner, onClose, onSaved, renderPrevie
   })
 
   const titleLabel = kind === 'image' ? m.admin_banner_name() : kind === 'company' ? m.admin_banner_title_override() : m.admin_banner_title()
-  const imageHint = kind === 'image' && isHero ? m.admin_banner_image_hint_hero() : m.admin_banner_image_hint_promo()
+  const imageHint = isEmployer
+    ? m.admin_banner_image_hint_employer()
+    : kind === 'image' && isHero ? m.admin_banner_image_hint_hero() : m.admin_banner_image_hint_promo()
 
   return (
     <Sheet
@@ -139,12 +144,12 @@ export default function BannerFormSheet({ banner, onClose, onSaved, renderPrevie
             <FormField
               name="cta_url"
               label={kind === 'image' ? m.admin_banner_link() : m.admin_banner_cta_url()}
-              description={m.admin_banner_url_help()}
+              description={isEmployer ? m.admin_banner_url_help_employer() : m.admin_banner_url_help()}
               className={kind === 'image' ? 'sm:col-span-2' : undefined}
             >
-              <Input maxLength={300} placeholder="/viec-lam?search=IT" />
+              <Input maxLength={300} placeholder={isEmployer ? 'https://procv.site/…' : '/viec-lam?search=IT'} />
             </FormField>
-            {!isHero && (
+            {!isHero && !isEmployer && (
               <>
                 <FormField name="cta_secondary_label" label={m.admin_banner_cta_secondary_label()}>
                   <Input maxLength={100} />

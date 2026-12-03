@@ -3,8 +3,10 @@ import { m } from '@/shared/config/i18n'
 // Khớp Banner.Kind / Banner.Placement / Banner.Theme ở backend.
 export const BANNER_KINDS = ['image', 'promo', 'company', 'ai']
 export const HOME_HERO_PLACEMENT = 'home_hero'
+export const EMPLOYER_DASHBOARD_PLACEMENT = 'employer_dashboard'
 export const BANNER_PLACEMENTS = [
   HOME_HERO_PLACEMENT,
+  EMPLOYER_DASHBOARD_PLACEMENT,
   'job_list_inline',
   'job_empty',
   'job_detail_sidebar',
