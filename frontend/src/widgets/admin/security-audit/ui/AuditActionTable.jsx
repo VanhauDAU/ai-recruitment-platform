@@ -22,7 +22,18 @@ function columns(showActor) {
       render: (row) => <span className="font-medium">{auditActionLabel(row.action)}</span>,
     },
     ...(showActor
-      ? [{ key: 'actor', title: m.admin_security_col_actor(), minWidth: 180, render: (row) => row.actor_email || row.actor_identifier || '—' }]
+      ? [{
+          key: 'actor',
+          title: m.admin_security_col_actor(),
+          minWidth: 180,
+          // IP và thiết bị là dòng phụ của người thực hiện để bảng vừa vùng nội dung cạnh menu mục.
+          render: (row) => (
+            <div className="flex min-w-0 flex-col">
+              <span className="truncate">{row.actor_email || row.actor_identifier || '—'}</span>
+              <NetworkCell ip={row.ip} userAgent={row.user_agent} />
+            </div>
+          ),
+        }]
       : []),
     {
       key: 'target',
@@ -30,7 +41,7 @@ function columns(showActor) {
       render: (row) => <span className="sa-mono">{row.target_type}{row.target_public_id ? ` · ${row.target_public_id}` : ''}</span>,
     },
     { key: 'source', title: m.admin_security_col_source(), sortField: 'source', render: (row) => <Badge>{auditSourceLabel(row.source)}</Badge> },
-    { key: 'network', title: m.admin_security_col_network(), render: (row) => <NetworkCell ip={row.ip} userAgent={row.user_agent} /> },
+    ...(!showActor ? [{ key: 'network', title: m.admin_security_col_network(), render: (row) => <NetworkCell ip={row.ip} userAgent={row.user_agent} /> }] : []),
   ]
 }
 

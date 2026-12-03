@@ -73,7 +73,7 @@ describe('CompanyReportQueue', () => {
     const company = within(await findRow()).getByRole('link', { name: 'FPT Software' })
     expect(company).toHaveAttribute('href', '/quan-tri/cong-ty/co_ab12?tab=public-page')
     expect(screen.getByText('Mạo danh doanh nghiệp khác')).toBeVisible()
-    expect(screen.getByText('Phần: Giới thiệu công ty')).toBeVisible()
+    expect(screen.getByText(/Phần: Giới thiệu công ty/)).toBeVisible()
     expect(screen.queryByText('Đang tạm ẩn')).not.toBeInTheDocument()
     expect(screen.getByText(/1 báo cáo phù hợp/)).toBeVisible()
     expect(mocks.getAdminCompanyReports).toHaveBeenCalledWith(
@@ -176,8 +176,8 @@ describe('CompanyReportQueue', () => {
     renderQueue(`${ROUTE}?page=3`)
     await screen.findByText('FPT Software')
 
-    expect(document.querySelectorAll('th[aria-sort]')).toHaveLength(6)
-    expect(screen.getByRole('columnheader', { name: 'Thời điểm báo cáo' })).toHaveAttribute('aria-sort', 'descending')
+    expect(document.querySelectorAll('th[aria-sort]')).toHaveLength(4)
+    expect(screen.getByRole('columnheader', { name: 'Báo cáo lúc' })).toHaveAttribute('aria-sort', 'descending')
     expect(screen.getByRole('columnheader', { name: 'Thao tác' })).not.toHaveAttribute('aria-sort')
 
     fireEvent.click(screen.getByRole('button', { name: 'Công ty' }))
@@ -191,7 +191,7 @@ describe('CompanyReportQueue', () => {
     // Bỏ chọn sorter về mặc định (mới nhất trước); bấm tiếp cột thời điểm để sắp tăng dần.
     fireEvent.click(screen.getByRole('button', { name: 'Công ty' }))
     await waitFor(() => expect(lastParams().ordering).toBe('-created_at'))
-    fireEvent.click(screen.getByRole('button', { name: 'Thời điểm báo cáo' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Báo cáo lúc' }))
     await waitFor(() => expect(lastParams().ordering).toBe('created_at'))
   })
 })

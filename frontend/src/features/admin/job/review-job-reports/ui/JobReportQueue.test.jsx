@@ -131,25 +131,25 @@ describe('JobReportQueue', () => {
     await screen.findByText('Backend Engineer')
 
     const sortable = screen.getAllByRole('columnheader').filter((header) => header.hasAttribute('aria-sort'))
-    expect(sortable).toHaveLength(7)
+    expect(sortable).toHaveLength(4)
     expect(screen.getByRole('columnheader', { name: 'Thao tác' })).not.toHaveAttribute('aria-sort')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Công ty' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tin tuyển dụng' }))
     await waitFor(() => expect(mocks.getAdminJobReports).toHaveBeenLastCalledWith({
       status: 'pending',
-      ordering: 'company_name',
+      ordering: 'job_title',
       page: 1,
     }, { signal: expect.anything() }))
     expect(screen.getByTestId('location-search')).toHaveTextContent(
-      'report_ordering=company_name',
+      'report_ordering=job_title',
     )
     expect(screen.getByTestId('location-search')).not.toHaveTextContent('report_page=')
 
-    expect(screen.getByRole('columnheader', { name: 'Công ty' })).toHaveAttribute('aria-sort', 'ascending')
-    fireEvent.click(screen.getByRole('button', { name: 'Công ty' }))
+    expect(screen.getByRole('columnheader', { name: 'Tin tuyển dụng' })).toHaveAttribute('aria-sort', 'ascending')
+    fireEvent.click(screen.getByRole('button', { name: 'Tin tuyển dụng' }))
     await waitFor(() => expect(mocks.getAdminJobReports).toHaveBeenLastCalledWith({
       status: 'pending',
-      ordering: '-company_name',
+      ordering: '-job_title',
       page: 1,
     }, { signal: expect.anything() }))
   })

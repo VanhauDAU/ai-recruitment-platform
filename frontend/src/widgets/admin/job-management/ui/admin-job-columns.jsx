@@ -12,7 +12,7 @@ const count = (value) => formatNumber(value || 0)
 
 // Ô hai dòng: giá trị chính và chú thích nhỏ bên dưới.
 const twoLines = (main, sub, danger = false) => (
-  <div className="flex min-w-0 flex-col">
+  <div className="flex min-w-0 flex-col whitespace-nowrap">
     <span className={cx('font-medium', danger && 'text-danger')}>{main}</span>
     {sub && <span className="text-xs text-fg-muted">{sub}</span>}
   </div>
@@ -21,8 +21,9 @@ const twoLines = (main, sub, danger = false) => (
 export const adminJobDetailPath = (job) => adminPath(`/duyet-tin/${job.public_id}`)
 
 /**
- * Cột bảng tin của quản trị; `sortField` là `ordering` backend nhận (`company`, `employer`,
- * `pending_reports`…). `origin` (nơi quay về) đi theo state khi mở chi tiết.
+ * Cột bảng tin của quản trị, đủ gọn để vừa vùng nội dung ở màn 1280px: công ty và người đăng là
+ * dòng phụ của ô tin, ngày đăng lần đầu là dòng phụ của ngày tạo. `sortField` là `ordering`
+ * backend nhận. `origin` (nơi quay về) đi theo state khi mở chi tiết.
  */
 export function adminJobColumns({ openJob, origin }) {
   return [
@@ -31,21 +32,18 @@ export function adminJobColumns({ openJob, origin }) {
       title: m.admin_job_list_col_job(),
       sortField: 'title',
       card: 'title',
-      minWidth: 220,
+      minWidth: 260,
       render: (job) => (
-        <div className="flex min-w-0 flex-col items-start gap-1">
-          <TextLink to={adminJobDetailPath(job)} state={{ origin }} quiet className="font-semibold">{job.title}</TextLink>
-          <CodeBadge code={job.code} />
+        <div className="flex min-w-0 max-w-[19rem] flex-col items-start gap-1">
+          <TextLink to={adminJobDetailPath(job)} state={{ origin }} quiet className="line-clamp-2 font-semibold">{job.title}</TextLink>
+          <span className="flex w-full min-w-0 items-center gap-1.5 text-xs text-fg-muted">
+            <CodeBadge code={job.code} />
+            <span className="truncate" title={[job.company_name, job.employer_name, job.employer_email].filter(Boolean).join(' · ')}>
+              {[job.company_name, job.employer_name].filter(Boolean).join(' · ')}
+            </span>
+          </span>
         </div>
       ),
-    },
-    { key: 'company', title: m.admin_job_list_csv_company(), sortField: 'company', minWidth: 150, render: (job) => job.company_name },
-    {
-      key: 'employer',
-      title: m.admin_job_list_col_employer(),
-      sortField: 'employer',
-      minWidth: 160,
-      render: (job) => twoLines(job.employer_name, job.employer_email),
     },
     {
       key: 'status',
@@ -81,8 +79,16 @@ export function adminJobColumns({ openJob, origin }) {
       sortField: 'deadline',
       render: (job) => twoLines(formatAdminJobDate(job.deadline), job.is_expired && m.admin_job_list_deadline_passed(), job.is_expired),
     },
-    { key: 'created_at', title: m.admin_job_list_csv_created(), sortField: 'created_at', render: (job) => formatAdminJobDateTime(job.created_at) },
-    { key: 'submitted_at', title: m.admin_job_list_csv_submitted(), sortField: 'submitted_at', render: (job) => formatAdminJobDateTime(job.submitted_at) },
+    {
+      key: 'created_at',
+      title: m.admin_job_list_col_created(),
+      sortField: 'created_at',
+      render: (job) => (
+        <div title={formatAdminJobDateTime(job.created_at)}>
+          {twoLines(formatAdminJobDate(job.created_at), job.submitted_at && m.admin_job_list_first_posted({ date: formatAdminJobDate(job.submitted_at) }))}
+        </div>
+      ),
+    },
     {
       key: 'actions',
       title: <span className="sr-only">{m.admin_job_list_col_actions()}</span>,

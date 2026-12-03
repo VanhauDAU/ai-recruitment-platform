@@ -65,6 +65,9 @@
   }
   .ds-toolbar__grow { min-width: 200px; flex: 1 1 240px; }
   .ds-toolbar__end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+  /* Ô chọn đặt thẳng trong thanh lọc: rộng vừa nhãn thay vì giãn hết hàng; màn hẹp thì chia đều. */
+  .ds-toolbar > .ds-control--trigger { width: auto; min-width: 9.5rem; max-width: 15rem; flex: 0 1 auto; }
+  @media (max-width: 639.98px) { .ds-toolbar > .ds-control--trigger { max-width: none; flex: 1 1 9.5rem; } }
 
   .ds-sticky-actions {
     position: sticky;

@@ -1,6 +1,6 @@
 import { ArrowRightIcon } from 'lucide-react'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { Badge, Button } from '@/shared/ui/core'
+import { Badge, IconButton } from '@/shared/ui/core'
 
 const CHANGE_FIELD_LABELS = {
   address: 'Địa chỉ',
@@ -77,10 +77,10 @@ export function companyUpdateColumns({ onOpen }) {
       key: 'requester',
       title: 'Người đề nghị',
       sortField: 'requested_by__email',
-      minWidth: 200,
+      minWidth: 170,
       render: (row) => (
-        <div className="grid min-w-0">
-          <span className="truncate font-medium">{row.requested_by_email}</span>
+        <div className="grid min-w-0 max-w-[14rem]">
+          <span className="truncate font-medium" title={row.requested_by_email}>{row.requested_by_email}</span>
           <span className="truncate text-xs text-fg-muted">{row.requested_by_public_id}</span>
         </div>
       ),
@@ -116,9 +116,9 @@ export function companyUpdateColumns({ onOpen }) {
       align: 'right',
       card: 'plain',
       render: (row) => (
-        <Button size="sm" variant="primary" iconRight={<ArrowRightIcon aria-hidden />} onClick={() => onOpen(row)}>
-          Mở yêu cầu
-        </Button>
+        <IconButton size="sm" variant="secondary" label="Mở yêu cầu" onClick={() => onOpen(row)}>
+          <ArrowRightIcon aria-hidden />
+        </IconButton>
       ),
     },
   ]

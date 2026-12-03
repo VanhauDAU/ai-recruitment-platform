@@ -6,7 +6,10 @@ import { ReportActions } from './JobReportCells'
 
 const STATUS_TONES = { pending: 'warning', upheld: 'danger', dismissed: 'success' }
 
-/** Mọi cột dữ liệu sắp xếp phía server theo `ordering` backend nhận. */
+/**
+ * Cột hàng chờ báo cáo tin, gọn để vừa màn 1280px: công ty là dòng phụ của ô tin, người báo cáo
+ * là dòng phụ của ô báo cáo. Các cột còn lại sắp xếp phía server theo `ordering` backend nhận.
+ */
 export function jobReportColumns({ onDecide, busy }) {
   return [
     {
@@ -16,39 +19,36 @@ export function jobReportColumns({ onDecide, busy }) {
       card: 'title',
       minWidth: 220,
       render: (report) => (
-        <div className="min-w-0">
+        <div className="min-w-0 max-w-[20rem]">
           <TextLink
             quiet
-            className="font-semibold"
+            className="line-clamp-2 font-semibold"
             href={jobDetailPath({ slug: report.job_slug, brand_slug: report.brand_slug })}
             rel="noreferrer"
             target="_blank"
           >
             {report.job_title}
           </TextLink>
-          <p className="m-0 mt-0.5 font-mono text-xs text-fg-faint">{report.public_id}</p>
+          <p className="m-0 mt-0.5 truncate text-xs text-fg-muted" title={report.company_name}>{report.company_name}</p>
         </div>
       ),
     },
-    { key: 'company_name', title: 'Công ty', sortField: 'company_name', minWidth: 160 },
-    { key: 'reason', title: 'Lý do', sortField: 'reason', minWidth: 160, render: (report) => report.reason_label },
     {
-      key: 'detail',
-      title: 'Mô tả',
-      sortField: 'detail',
-      minWidth: 220,
+      key: 'reason',
+      title: 'Báo cáo',
+      sortField: 'reason',
+      minWidth: 260,
       render: (report) => (
-        <span className="line-clamp-3 whitespace-pre-wrap break-words text-fg-muted">
-          {report.detail || 'Không có mô tả bổ sung'}
-        </span>
+        <div className="min-w-0 max-w-[26rem]">
+          <p className="m-0 font-medium">{report.reason_label}</p>
+          <p className="m-0 line-clamp-2 whitespace-pre-wrap break-words text-[13px] text-fg-muted">
+            {report.detail || 'Không có mô tả bổ sung'}
+          </p>
+          <p className="m-0 mt-0.5 truncate text-xs text-fg-subtle" title={report.reporter_email}>
+            {report.reporter_email || 'Tài khoản đã xóa'}
+          </p>
+        </div>
       ),
-    },
-    {
-      key: 'reporter_email',
-      title: 'Người báo cáo',
-      sortField: 'reporter_email',
-      minWidth: 180,
-      render: (report) => <span className="break-all">{report.reporter_email || 'Tài khoản đã xóa'}</span>,
     },
     {
       key: 'status',
@@ -58,7 +58,7 @@ export function jobReportColumns({ onDecide, busy }) {
         <Badge tone={STATUS_TONES[report.status]}>{JOB_REPORT_STATUS_LABELS[report.status] || report.status}</Badge>
       ),
     },
-    { key: 'created_at', title: 'Thời điểm báo cáo', sortField: 'created_at', render: (report) => formatDateTime(report.created_at) },
+    { key: 'created_at', title: 'Báo cáo lúc', sortField: 'created_at', render: (report) => formatDateTime(report.created_at) },
     {
       key: 'actions',
       title: <span className="sr-only">Thao tác</span>,

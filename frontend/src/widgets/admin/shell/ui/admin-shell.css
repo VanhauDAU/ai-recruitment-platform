@@ -67,7 +67,7 @@
 
   /* Chuông hàng chờ. */
   .admin-bell__trigger { position: relative; }
-  .admin-bell__count { position: absolute; top: 2px; right: 2px; pointer-events: none; }
+  .admin-bell__count { position: absolute; top: -3px; right: -5px; pointer-events: none; box-shadow: 0 0 0 2px var(--ds-chrome); }
   .admin-bell__head { display: grid; gap: 2px; padding: 12px 16px 10px; border-bottom: 1px solid var(--ds-line); font-size: 14px; }
   .admin-bell__head span,
   .admin-bell__empty { color: var(--ds-fg-muted); font-size: 12px; }

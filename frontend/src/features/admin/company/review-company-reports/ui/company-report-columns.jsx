@@ -44,34 +44,22 @@ export function companyReportColumns({ origin, busy, onDecide, onFilterCompany }
     },
     {
       key: 'reason',
-      title: 'Lý do',
+      title: 'Báo cáo',
       sortField: 'reason',
-      minWidth: 180,
-      // Phần liên quan không phải field sắp xếp của máy chủ nên đi kèm lý do
-      // thay vì thành một cột dữ liệu không có sorter.
+      minWidth: 260,
+      // Phần liên quan, mô tả và người báo cáo đi kèm lý do để bảng vừa màn 1280px.
       render: (report) => (
-        <div className="grid gap-0.5">
-          <span className="font-medium">{report.reason_label}</span>
-          {report.section_title && <span className="text-xs text-fg-muted">{`Phần: ${report.section_title}`}</span>}
+        <div className="grid min-w-0 max-w-[26rem] gap-0.5">
+          <span className="font-medium">
+            {report.reason_label}
+            {report.section_title && <span className="font-normal text-fg-muted">{` · Phần: ${report.section_title}`}</span>}
+          </span>
+          <span className="line-clamp-2 whitespace-pre-wrap break-words text-[13px] text-fg-muted">
+            {report.detail || 'Không có mô tả bổ sung'}
+          </span>
+          <span className="truncate text-xs text-fg-subtle" title={report.reporter_email}>{report.reporter_email || 'Tài khoản đã xóa'}</span>
         </div>
       ),
-    },
-    {
-      key: 'detail',
-      title: 'Mô tả',
-      sortField: 'detail',
-      minWidth: 220,
-      render: (report) => (
-        <span className="line-clamp-3 whitespace-pre-wrap break-words text-fg-muted">
-          {report.detail || 'Không có mô tả bổ sung'}
-        </span>
-      ),
-    },
-    {
-      key: 'reporter_email',
-      title: 'Người báo cáo',
-      sortField: 'reporter_email',
-      render: (report) => <span className="break-all">{report.reporter_email || 'Tài khoản đã xóa'}</span>,
     },
     {
       key: 'status',
@@ -85,13 +73,13 @@ export function companyReportColumns({ origin, busy, onDecide, onFilterCompany }
     },
     {
       key: 'created_at',
-      title: 'Thời điểm báo cáo',
+      title: 'Báo cáo lúc',
       sortField: 'created_at',
       render: (report) => formatDateTime(report.created_at),
     },
     {
       key: 'actions',
-      title: 'Thao tác',
+      title: <span className="sr-only">Thao tác</span>,
       align: 'right',
       card: 'plain',
       // Báo cáo chờ thì kết luận; kết luận nào cũng gỡ được để báo cáo quay lại hàng chờ.
