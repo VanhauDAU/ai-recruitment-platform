@@ -1,0 +1,23 @@
+/*
+ * Trang xác thực tài khoản NTD: từ 1024px chia đôi, ảnh minh họa nửa trái phủ kín chiều cao
+ * (object-fit: cover, ảnh chuẩn 1200×1400 dọc), nội dung nửa phải; hẹp hơn chỉ còn nội dung.
+ * CSS riêng (tải lười cùng trang) để không đội CSS khởi tạo.
+ */
+.ev-panel { overflow: hidden; }
+.ev-split { display: grid; }
+.ev-split__media { display: none; position: relative; min-height: 100%; background: var(--ds-brand-soft); }
+.ev-split__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.ev-split__content { min-width: 0; padding: 20px; }
+
+@media (min-width: 1024px) {
+  .ev-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ev-split__media { display: block; }
+  .ev-split__content { padding: 28px 32px; }
+}

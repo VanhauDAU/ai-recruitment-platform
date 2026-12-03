@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Trang xác thực tài khoản NTD chia đôi ảnh và nội dung
+
+- Từ 1024px trang `/app/xac-thuc-tai-khoan` chia đôi: ảnh minh họa phủ kín nửa trái (`object-fit: cover`, ảnh nên là 1200×1400 dọc, chủ thể trong khoảng 1100×1100 giữa ảnh), danh sách bước xác thực nửa phải. Ảnh mới `site/illustrations/employer-verification-v2.webp` (896×1040) trên R2. Màn hẹp hơn chỉ còn nội dung. CSS riêng `employer-verification.css` tải cùng trang.
+
 #### Changed — Bảng tin NTD: khối xác thực dạng thẻ bước cuộn ngang
 
 - Khối "Hoàn thiện workspace tuyển dụng" có vòng tiến độ %, số bước và 6 thẻ bước cuộn ngang (5 bước xác thực + "Đăng tin tuyển dụng đầu tiên"), nút mũi tên cuộn từng thẻ. Bước cần làm đầu tiên viền xanh (`aria-current="step"`), bước xong có dấu tích, bước đăng tin khóa (xám, `aria-disabled`) khi workspace chưa được đăng tin. Trước đây chỉ liệt kê bước còn thiếu dạng chip.
