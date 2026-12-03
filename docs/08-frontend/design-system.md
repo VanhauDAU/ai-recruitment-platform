@@ -44,7 +44,9 @@ Tone dùng chung cho Badge, StatusDot, Alert, Progress: `neutral`, `brand`, `suc
 | Khung trang workspace | `Page` + `PageHeader` (tiêu đề h1, `back`/`onBack`, `actions`) | thanh tiêu đề trong layout |
 | Nhóm nội dung có viền | `Panel` (không lồng Panel trong Panel) | Card lồng Card |
 | Danh sách có lọc | `useListParams` + `Toolbar` + `StatTiles`/`FilterChips` + `DataTable` + `Pagination` + `QueryState` | lọc tự viết trong page |
-| Sắp xếp | tiêu đề cột của DataTable (`sortField`, `aria-sort`) | Select sắp xếp riêng |
+| Sắp xếp | tiêu đề cột của DataTable (`sortField`, `aria-sort`); danh sách server trả trọn thì `shared/lib/sort-rows.js` | Select sắp xếp riêng |
+| Tải lại / xuất CSV / in một bảng | `DataActions` (`shared/ui/data-table`) ở `end` của `Toolbar` | nút tự dựng từng màn |
+| Hành động quản trị cần lý do/tác động | `ActionDialog` (truyền `form` của `useAppForm`) + `ReasonField` + `ImpactFacts` (`shared/ui/confirm-action`) | Dialog + Textarea tự dựng |
 | Trạng thái domain | `ApplicationStatusBadge`, `JobStatusBadge`, `CampaignStatusBadge`, `InterviewStub` (entity) | map màu riêng từng màn |
 | Tải / lỗi / trống | `QueryState` (skeleton, Alert + Thử lại, `EmptyState`) | Skeleton/Alert/Empty viết tay |
 | Thông báo trong trang | `Alert` một dòng; gộp nhiều cảnh báo cùng chỗ thành một | Alert chồng nhau |
