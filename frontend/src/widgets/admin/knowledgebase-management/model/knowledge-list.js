@@ -28,11 +28,6 @@ export function knowledgeViewPatch(view) {
   return { ...Object.fromEntries(VIEW_KEYS.map((key) => [key, ''])), ...KNOWLEDGE_VIEWS[view] }
 }
 
-/** Màu kiểu antd của entity knowledgebase → tone của design system. */
-export function knowledgeTone(color) {
-  return { success: 'success', processing: 'info' }[color] ?? 'neutral'
-}
-
 export function isReviewOverdue(due, now = Date.now()) {
   return Boolean(due) && new Date(due).getTime() < now
 }

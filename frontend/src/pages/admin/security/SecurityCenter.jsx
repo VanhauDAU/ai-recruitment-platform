@@ -9,13 +9,15 @@ import { DataRequestQueue } from '@/features/admin/account/review-data-requests'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { Page, PageHeader } from '@/shared/ui/layout'
-import { AccessControl } from '@/widgets/admin/access-control'
-import { PiiAccessLog } from '@/widgets/admin/pii-access'
-import { SecurityAlerts } from '@/widgets/admin/security-alerts'
-import { SecurityAuditLog } from '@/widgets/admin/security-audit'
-import { SecurityCenterShell } from '@/widgets/admin/security-center'
-import { SecurityOverview } from '@/widgets/admin/security-overview'
-import { SecuritySessions } from '@/widgets/admin/security-sessions'
+import {
+  AccessControl,
+  PiiAccessLog,
+  SecurityAlerts,
+  SecurityAuditLog,
+  SecurityCenterShell,
+  SecurityOverview,
+  SecuritySessions,
+} from '@/widgets/admin/security'
 
 // Slug giữ đúng path cũ (`/bao-mat/canh-bao`…) nên link đã gửi (Telegram, bookmark) vẫn mở đúng mục.
 const SECTIONS = [

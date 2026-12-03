@@ -1,7 +1,6 @@
 import { m } from '@/shared/config/i18n'
 import { Page, PageHeader } from '@/shared/ui/layout'
-import { AdminCvTabs } from '@/widgets/admin/cv-nav'
-import { AdminCvLibrary } from '@/widgets/admin/cv-library'
+import { AdminCvLibrary, AdminCvTabs } from '@/widgets/admin/cv'
 
 export default function AdminCvLibraryPage() {
   return (

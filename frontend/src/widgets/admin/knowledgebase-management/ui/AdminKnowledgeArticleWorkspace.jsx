@@ -13,7 +13,6 @@ import { useSmartBack } from '@/shared/hooks/use-smart-back'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Badge, QueryState, SkeletonText } from '@/shared/ui/core'
 import { PageHeader } from '@/shared/ui/layout'
-import { knowledgeTone } from '../model/knowledge-list'
 
 function ArticleWorkspace({ article }) {
   const back = useSmartBack(adminPath('/tro-giup'))
@@ -39,7 +38,7 @@ function ArticleWorkspace({ article }) {
         onBack={goBack}
         title={article?.title || 'Tạo nội dung trợ giúp mới'}
         badge={article
-          ? knowledgeArticleState(article).map((tag) => <Badge key={tag.label} tone={knowledgeTone(tag.color)}>{tag.label}</Badge>)
+          ? knowledgeArticleState(article).map((tag) => <Badge key={tag.label} tone={tag.tone}>{tag.label}</Badge>)
           : <Badge>Bài mới</Badge>}
         description={article ? article.category.name : 'Khởi tạo FAQ hoặc hướng dẫn mới'}
         actions={article && (

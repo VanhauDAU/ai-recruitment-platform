@@ -1,9 +1,9 @@
 import { FileSearchIcon } from 'lucide-react'
+import { verificationStatusTone } from '@/entities/company/admin-employer-verification'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Alert, Badge, Button, DescriptionList, Dialog } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { FIELD_LABELS } from '../model/company-update-fields'
-import { statusTone } from '../model/status-tone'
 import ComparisonValue from './CompanyUpdateComparisonValue'
 import TaxLookupEvidenceCard from './TaxLookupEvidenceCard'
 
@@ -20,7 +20,7 @@ function ProofDocument({ document, canReview, documentLoading, onOpenDocument, o
         )}
       </div>
       <div className="flex flex-wrap items-center gap-1">
-        <Badge tone={statusTone(status)}>{document.status_label}</Badge>
+        <Badge tone={verificationStatusTone(status)}>{document.status_label}</Badge>
         <Button size="sm" variant="ghost" onClick={() => onOpenDocument(document)}>Mở</Button>
         {canReview && (
           <>
@@ -109,7 +109,7 @@ export default function CompanyUpdateComparisonDialog({
             {
               key: 'status',
               label: 'Trạng thái',
-              value: <Badge tone={statusTone(updateRequest.status)}>{updateRequest.status_label || updateRequest.status}</Badge>,
+              value: <Badge tone={verificationStatusTone(updateRequest.status)}>{updateRequest.status_label || updateRequest.status}</Badge>,
             },
             { key: 'revision', label: 'Phiên yêu cầu', value: `Lần gửi ${updateRequest.revision}` },
             { key: 'count', label: 'Số thay đổi', value: `${changes.length} mục` },

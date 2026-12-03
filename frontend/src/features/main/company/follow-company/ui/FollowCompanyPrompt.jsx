@@ -4,7 +4,7 @@ import { useCandidateAudience } from '@/entities/account/session'
 import { CompanyLogo } from '@/entities/company/company'
 import { m } from '@/shared/config/i18n'
 import { useCompanyFollow } from '../model/use-company-follow'
-import '../follow-company.css'
+import './follow-company.css'
 
 /**
  * Lời mời theo dõi dính giữa đáy màn hình khi `visible` (nút trong hero đã cuộn khỏi

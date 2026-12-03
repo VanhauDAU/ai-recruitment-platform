@@ -12,7 +12,7 @@ import { MascotEmpty } from '@/shared/ui/mascot'
 import { getFollowedCompanies } from '../api/follow-company.api'
 import { followCompanyKeys } from '../api/follow-company.keys'
 import { useCompanyFollow } from '../model/use-company-follow'
-import '../follow-company.css'
+import './follow-company.css'
 import { getIntlLocale } from '@/shared/config/i18n'
 
 const PAGE_SIZE = 10

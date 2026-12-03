@@ -1,6 +1,6 @@
 import { useParams } from 'react-router'
 import { Page } from '@/shared/ui/layout'
-import { AdminCvTemplateEditor } from '@/widgets/admin/cv-templates'
+import { AdminCvTemplateEditor } from '@/widgets/admin/cv'
 
 export default function AdminCvTemplateEditorPage() {
   const { publicId } = useParams()

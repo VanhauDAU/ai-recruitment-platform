@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { activeKnowledgeView, isReviewOverdue, knowledgeSummaryParams, knowledgeTone, knowledgeViewPatch } from './knowledge-list'
+import { activeKnowledgeView, isReviewOverdue, knowledgeSummaryParams, knowledgeViewPatch } from './knowledge-list'
 
 describe('knowledge list model', () => {
   it('keeps aggregate filters but drops pagination and ordering', () => {
@@ -18,12 +18,6 @@ describe('knowledge list model', () => {
     expect(activeKnowledgeView({ revision_status: 'DRAFT' })).toBe('drafts')
     expect(activeKnowledgeView({ review_due: 'due_soon' })).toBe('')
     expect(knowledgeViewPatch('overdue')).toEqual({ published: '', revision_status: '', review_due: 'overdue' })
-  })
-
-  it('maps entity colors to design-system tones', () => {
-    expect(knowledgeTone('success')).toBe('success')
-    expect(knowledgeTone('processing')).toBe('info')
-    expect(knowledgeTone('default')).toBe('neutral')
   })
 
   it('flags a review date only once it has passed', () => {

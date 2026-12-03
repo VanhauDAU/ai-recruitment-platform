@@ -32,7 +32,7 @@ describe('employer verification presentation', () => {
   it('renders an unknown backend status without exposing an empty label', () => {
     expect(verificationStatusMeta('archived')).toEqual({
       label: 'archived',
-      color: 'default',
+      tone: 'neutral',
     })
   })
 })

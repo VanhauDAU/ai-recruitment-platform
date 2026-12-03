@@ -11,7 +11,7 @@ import { START_REPLY } from '../model/interview-script'
 import { useInterviewChat } from '../model/use-interview-chat'
 import ChatComposer from './ChatComposer'
 import ChatMessage from './ChatMessage'
-import '../onboarding-interview.css'
+import './onboarding-interview.css'
 import { Button } from '@/shared/ui/core'
 
 /** Nhịp "robot đang gõ" trước mỗi tin nhắn, đủ để thấy đây là hội thoại. */

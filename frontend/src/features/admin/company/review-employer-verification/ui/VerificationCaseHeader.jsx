@@ -1,9 +1,8 @@
 import { EyeIcon } from 'lucide-react'
-import { verificationStatusMeta } from '@/entities/company/admin-employer-verification'
+import { verificationStatusMeta, verificationStatusTone } from '@/entities/company/admin-employer-verification'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Alert, Badge, Button } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
-import { statusTone } from '../model/status-tone'
 
 /** Đầu hồ sơ xác thực: công ty, người nộp, trạng thái, vài dữ kiện một dòng và nút nhận xử lý. */
 export default function VerificationCaseHeader({ verificationCase, pendingDocumentCount, starting, onStart }) {
@@ -26,7 +25,7 @@ export default function VerificationCaseHeader({ verificationCase, pendingDocume
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="m-0 text-base font-semibold text-fg">{company?.name || 'Chưa liên kết công ty'}</h2>
-            <Badge tone={statusTone(status)}>{verificationStatusMeta(status).label}</Badge>
+            <Badge tone={verificationStatusTone(status)}>{verificationStatusMeta(status).label}</Badge>
             {revision > 1 && <Badge>{`Phiên nộp lại ${revision}`}</Badge>}
             {pendingDocumentCount > 0 && <Badge tone="warning">{`${pendingDocumentCount} giấy tờ chờ duyệt`}</Badge>}
           </div>

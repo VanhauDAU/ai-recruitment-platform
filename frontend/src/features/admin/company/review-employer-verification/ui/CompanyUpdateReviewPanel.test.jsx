@@ -19,6 +19,7 @@ vi.mock('@/entities/company/admin-employer-verification', () => ({
   },
   COMPANY_UPDATE_REASONS: {},
   DOCUMENT_REVIEW_REASONS: {},
+  verificationStatusTone: () => 'neutral',
   ...api,
 }))
 

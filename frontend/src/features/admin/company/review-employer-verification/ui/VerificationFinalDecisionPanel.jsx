@@ -9,6 +9,7 @@ import {
   getAdminEmployerLifecycleImpact,
   unlockAdminEmployerVerificationResubmission,
   verificationStatusMeta,
+  verificationStatusTone,
 } from '@/entities/company/admin-employer-verification'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { cx } from '@/shared/lib/cx'
@@ -21,7 +22,6 @@ import useImpactConfirmation from '@/shared/ui/confirm-action/use-impact-confirm
 import { Alert, Badge, Button, Checkbox, FormField } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { decisionImpactFacts } from '../model/decision-impact-facts'
-import { statusTone } from '../model/status-tone'
 import { getTaxReviewState } from '../model/tax-review-state'
 import useNextVerificationCase from '../model/use-next-verification-case'
 import DecisionStatusNote from './DecisionStatusNote'
@@ -159,7 +159,7 @@ export default function VerificationFinalDecisionPanel({ verificationCase, taxEv
   return (
     <Panel
       title="2. Quyết định hồ sơ"
-      actions={<Badge tone={statusTone(status)}>{verificationStatusMeta(status).label}</Badge>}
+      actions={<Badge tone={verificationStatusTone(status)}>{verificationStatusMeta(status).label}</Badge>}
     >
       <div className="grid gap-3">
         {decided?.caseId === caseId && decided.type === 'decision' && <NextCase label={decided.label} nextCase={nextCase} />}

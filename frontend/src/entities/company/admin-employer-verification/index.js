@@ -32,6 +32,7 @@ export {
 export {
   documentStatusMeta,
   verificationStatusMeta,
+  verificationStatusTone,
   VERIFICATION_CHECK_LABELS,
 } from './model/presentation'
 export {

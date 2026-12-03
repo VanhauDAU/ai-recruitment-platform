@@ -2,21 +2,21 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowLeftRightIcon, EyeIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
-  adminEmployerVerificationKeys,
   COMPANY_UPDATE_REASONS,
   DOCUMENT_REVIEW_REASONS,
+  adminEmployerVerificationKeys,
   getAdminCompanyUpdateDocumentContent,
   getAdminCompanyUpdateRequest,
   refreshAdminCompanyUpdateTaxLookup,
   reviewAdminCompanyUpdateDocument,
   reviewAdminCompanyUpdateRequest,
   startAdminCompanyUpdateReview,
+  verificationStatusTone,
 } from '@/entities/company/admin-employer-verification'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Button, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
-import { statusTone } from '../model/status-tone'
 import CompanyUpdateComparisonDialog from './CompanyUpdateComparisonDialog'
 import ReviewReasonDialog from './ReviewReasonDialog'
 
@@ -190,7 +190,7 @@ export default function CompanyUpdateReviewPanel({ companyPublicId, requestPubli
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-1">
-            <Badge tone={statusTone(updateRequest.status)}>{updateRequest.status_label || updateRequest.status}</Badge>
+            <Badge tone={verificationStatusTone(updateRequest.status)}>{updateRequest.status_label || updateRequest.status}</Badge>
             <Badge>{`Lần gửi ${updateRequest.revision}`}</Badge>
             {updateRequest.is_sensitive && <Badge tone="warning">Có thay đổi pháp lý</Badge>}
           </div>
