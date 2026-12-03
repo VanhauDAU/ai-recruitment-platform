@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CameraIcon, CircleHelpIcon, UserIcon } from 'lucide-react'
 import { FormProvider } from 'react-hook-form'
-import dayjs from '@/shared/lib/dayjs'
 import { AvatarEditorModal, updateProfile } from '@/features/common/account/edit-profile'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useSession } from '@/entities/account/session'
 import { candidateProfileKeys, getCandidateProfile, updateCandidateProfile } from '@/entities/account/candidate-profile'
 import { m } from '@/shared/config/i18n'
+import { addYears, localDayKey } from '@/shared/lib/date-time'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
 import { Avatar, Button, DatePicker, Field, FormField, Input, SkeletonBlock, Textarea, Tooltip } from '@/shared/ui/core'
@@ -26,7 +26,7 @@ const label = (text, required = false) => (
 )
 
 // Chặn ngày tương lai và người chưa đủ 15 tuổi ngay trên lịch.
-const latestBirthDate = () => dayjs().subtract(MIN_AGE, 'year').format('YYYY-MM-DD')
+const latestBirthDate = () => localDayKey(addYears(new Date(), -MIN_AGE))
 
 // Trang "Thông tin cá nhân": họ tên + SĐT lưu vào tài khoản (/auth/me/), ngày sinh +
 // giới thiệu lưu vào hồ sơ ứng viên (/candidate/profile/); email khoá (đổi email đi qua

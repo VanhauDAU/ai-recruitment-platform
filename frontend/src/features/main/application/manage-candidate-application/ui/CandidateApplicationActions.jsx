@@ -1,12 +1,12 @@
 import { BellIcon, Undo2Icon } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import dayjs from '@/shared/lib/dayjs'
 import {
   applicationKeys,
   remindRecruiterOfApplication,
   withdrawCandidateApplication,
 } from '@/entities/application/application'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { formatDayMonthYear } from '@/shared/lib/date-time'
 import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Button, Tooltip } from '@/shared/ui/core'
@@ -41,7 +41,7 @@ export default function CandidateApplicationActions({ application }) {
   return (
     <div className="flex flex-wrap gap-2">
       {(actions.remind || remindLater) && (
-        <Tooltip content={remindLater ? `Bạn có thể nhắc từ ${dayjs(actions.remind_available_at).format('HH:mm DD/MM/YYYY')}` : null}>
+        <Tooltip content={remindLater ? `Bạn có thể nhắc từ ${formatDayMonthYear(actions.remind_available_at, { time: true, timeFirst: true })}` : null}>
           <Button
             size="xs"
             icon={<BellIcon aria-hidden="true" />}

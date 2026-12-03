@@ -2,7 +2,7 @@ import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useFormContext } from 'react-hook-form'
 import { m } from '@/shared/config/i18n'
-import dayjs from '@/shared/lib/dayjs'
+import { addDays, localDayKey, startOfDay } from '@/shared/lib/date-time'
 import { formatDate } from '@/shared/lib/format'
 import { Button, Combobox, DatePicker, Dialog, Field, FormField, Input, NumberField, parseDateKey } from '@/shared/ui/core'
 
@@ -62,8 +62,8 @@ export default function ApplicationInfoFields({
   const { setValue } = useFormContext()
   const [quickCreateOpen, setQuickCreateOpen] = useState(false)
   const maxDays = Number.isInteger(maxDeadlineDays) && maxDeadlineDays > 0 ? maxDeadlineDays : FALLBACK_MAX_DEADLINE_DAYS
-  const today = dayjs().startOf('day').format('YYYY-MM-DD')
-  const latest = dayjs().startOf('day').add(maxDays, 'day').format('YYYY-MM-DD')
+  const today = localDayKey(startOfDay())
+  const latest = localDayKey(addDays(new Date(), maxDays))
 
   async function createCampaign(name) {
     const campaign = await onCreateCampaign(name)

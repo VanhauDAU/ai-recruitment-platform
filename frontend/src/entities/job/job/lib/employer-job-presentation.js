@@ -1,7 +1,6 @@
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { employerAppPath, MAIN_PORTAL_URL } from '@/shared/config/portals'
-import dayjs from '@/shared/lib/dayjs'
-import { formatDateTime } from '@/shared/lib/date-time'
+import { addDays, daysBetween, formatDateTime, localDayKey, startOfDay } from '@/shared/lib/date-time'
 import { formatDate } from '@/shared/lib/format'
 import { jobDetailPath } from './job-paths'
 
@@ -78,7 +77,7 @@ export function jobHoldDescription(hold) {
  * Ô hạn nộp của một tin: ngày, đếm ngược và phần thời gian đăng đã trôi qua (chỉ với tin
  * ứng viên còn nộp được). `tone`: neutral | warning | danger | muted (nháp, đã đóng).
  */
-export function jobDeadlineMeta(job, now = dayjs()) {
+export function jobDeadlineMeta(job, now = new Date()) {
   // `closes_on` là mốc sớm hơn giữa hạn nộp và hết thời gian hiển thị.
   const closesOn = job.closes_on || job.deadline
   const date = closesOn ? formatDate(closesOn) : null
@@ -89,13 +88,11 @@ export function jobDeadlineMeta(job, now = dayjs()) {
   if (job.is_expired) return build(m.employer_job_list_deadline_expired(), 'warning')
   if (!closesOn) return build(m.employer_job_list_deadline_unlimited(), 'neutral')
 
-  const today = dayjs(now).startOf('day')
-  const deadline = dayjs(closesOn).startOf('day')
-  const daysLeft = deadline.diff(today, 'day')
-  const postedAt = dayjs(job.first_approved_at || job.published_at || job.created_at).startOf('day')
-  const window = deadline.diff(postedAt, 'day')
+  const daysLeft = daysBetween(now, closesOn)
+  const postedAt = job.first_approved_at || job.published_at || job.created_at
+  const window = daysBetween(postedAt, closesOn)
   const progress = window > 0
-    ? Math.min(100, Math.max(0, Math.round((today.diff(postedAt, 'day') / window) * 100)))
+    ? Math.min(100, Math.max(0, Math.round((daysBetween(postedAt, now) / window) * 100)))
     : null
   const tone = daysLeft <= 3 ? 'danger' : daysLeft <= 7 ? 'warning' : 'neutral'
   return build(daysLeft <= 0 ? m.employer_job_list_deadline_today() : m.employer_job_list_deadline_days_left({ days: daysLeft }), tone, progress)
@@ -108,23 +105,19 @@ export function formatApplyRate(applications, views) {
   return `${percent.format(Math.min(applications / views, 1) * 100)}%`
 }
 
-const DATE_KEY = 'YYYY-MM-DD'
-
 /**
  * Khoảng ngày chọn được khi gia hạn hoặc mở lại tin ("YYYY-MM-DD"). Gia hạn không lùi hạn
  * và không vượt thời gian công khai tính từ lần duyệt đầu; cả hai dừng ở ngày hết hiển thị.
  */
-export function deadlineBounds(job, action, policy, today = dayjs().startOf('day')) {
-  const start = dayjs(today).startOf('day')
-  const maximumByToday = start.add(policy.max_deadline_days, 'day')
+export function deadlineBounds(job, action, policy, today = new Date()) {
+  const start = startOfDay(today)
+  const maximumByToday = addDays(start, policy.max_deadline_days)
   const maximumByPublicLifetime = action === 'extend' && job.first_approved_at
-    ? dayjs(job.first_approved_at).startOf('day').add(policy.max_public_lifetime_days, 'day')
+    ? addDays(job.first_approved_at, policy.max_public_lifetime_days)
     : maximumByToday
-  const maximumByVisibility = job.visibility_ends_at
-    ? dayjs(job.visibility_ends_at).startOf('day')
-    : maximumByPublicLifetime
-  const maximumByPolicy = maximumByPublicLifetime.isBefore(maximumByToday, 'day') ? maximumByPublicLifetime : maximumByToday
-  const earliest = action === 'extend' && job.deadline ? dayjs(job.deadline).startOf('day') : start
-  const latest = maximumByVisibility.isBefore(maximumByPolicy, 'day') ? maximumByVisibility : maximumByPolicy
-  return { earliest: earliest.format(DATE_KEY), latest: latest.format(DATE_KEY) }
+  const maximumByVisibility = job.visibility_ends_at ? startOfDay(job.visibility_ends_at) : maximumByPublicLifetime
+  const maximumByPolicy = maximumByPublicLifetime < maximumByToday ? maximumByPublicLifetime : maximumByToday
+  const earliest = action === 'extend' && job.deadline ? startOfDay(job.deadline) : start
+  const latest = maximumByVisibility < maximumByPolicy ? maximumByVisibility : maximumByPolicy
+  return { earliest: localDayKey(earliest), latest: localDayKey(latest) }
 }

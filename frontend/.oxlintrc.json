@@ -33,10 +33,21 @@
         "paths": [
           {
             "name": "dayjs",
-            "message": "Import dayjs từ '@/shared/lib/dayjs' để dùng đúng locale giao diện."
+            "message": "Không dùng dayjs: ngày giờ dùng '@/shared/lib/date-time' (Intl + Date)."
+          },
+          {
+            "name": "antd",
+            "message": "Không dùng antd: dùng design system '@/shared/ui/core', '@/shared/ui/layout', '@/shared/ui/data-table' (ADR-0036)."
           }
         ],
         "patterns": [
+          {
+            "group": [
+              "@ant-design/*",
+              "antd/*"
+            ],
+            "message": "Không dùng antd/@ant-design: icon dùng lucide-react, component dùng design system (ADR-0036)."
+          },
           {
             "group": [
               "**/paraglide/*",
@@ -61,7 +72,6 @@
     },
     {
       "files": [
-        "src/shared/lib/dayjs.js",
         "src/shared/config/i18n/index.js",
         "**/*.test.js",
         "**/*.test.jsx",

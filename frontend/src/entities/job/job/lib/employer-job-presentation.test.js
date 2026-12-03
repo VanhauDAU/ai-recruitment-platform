@@ -1,4 +1,3 @@
-import dayjs from '@/shared/lib/dayjs'
 import { describe, expect, it } from 'vitest'
 import {
   deadlineBounds,
@@ -10,7 +9,7 @@ import {
   publicJobUrl,
 } from './employer-job-presentation'
 
-const NOW = dayjs('2026-11-15T10:00:00')
+const NOW = new Date('2026-11-15T10:00:00')
 
 describe('employer job presentation', () => {
   it('describes the deadline of every lifecycle state', () => {
@@ -63,7 +62,7 @@ describe('employer job presentation', () => {
 
   it('bounds an extension by the current deadline, public lifetime and visibility end', () => {
     const policy = { max_deadline_days: 90, max_public_lifetime_days: 60 }
-    const today = dayjs('2026-11-15')
+    const today = '2026-11-15'
     const job = { deadline: '2026-11-10', first_approved_at: '2026-10-01T00:00:00Z' }
     expect(deadlineBounds(job, 'extend', policy, today)).toEqual({ earliest: '2026-11-10', latest: '2026-11-30' })
     expect(deadlineBounds(job, 'reopen', policy, today)).toEqual({ earliest: '2026-11-15', latest: '2027-02-13' })

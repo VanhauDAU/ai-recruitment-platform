@@ -253,7 +253,7 @@ jobs:
           set -o pipefail
           # Two workers per runner (four vCPUs). One worker per runner across
           # ten runners left most of the wall time waiting for a free runner;
-          # the slow antd interaction suites of the employer portal are gone.
+          # the slow interaction suites of the old UI library are gone.
           #
           # Without --shard Vitest names every blob `blob.json`; the explicit
           # name keeps the eight uploads from overwriting each other on merge.

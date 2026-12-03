@@ -36,12 +36,54 @@ export function formatElapsed(from, now = Date.now()) {
   return m.common_elapsed_days({ count: Math.floor(hours / 24) })
 }
 
+const pad = (number) => String(number).padStart(2, '0')
+const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/
+
 /** "2026-11-19" in the viewer's local calendar — the key for grouping by day. */
 export function localDayKey(value) {
   const date = toDate(value)
   if (!date) return ''
-  const pad = (number) => String(number).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+/**
+ * 00:00 theo giờ máy của ngày chứa `value` (mặc định hôm nay). Chuỗi chỉ có ngày ("2026-11-19")
+ * đọc theo lịch địa phương để không lệch một ngày vì múi giờ.
+ */
+export function startOfDay(value = new Date()) {
+  const match = typeof value === 'string' && DATE_ONLY.exec(value)
+  const date = match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : new Date(value)
+  date.setHours(0, 0, 0, 0)
+  return date
+}
+
+/** Cộng `days` ngày (âm để lùi) vào đầu ngày của `value`. */
+export function addDays(value, days) {
+  const date = startOfDay(value)
+  date.setDate(date.getDate() + days)
+  return date
+}
+
+/** Cộng `years` năm (âm để lùi) vào đầu ngày của `value`. */
+export function addYears(value, years) {
+  const date = startOfDay(value)
+  date.setFullYear(date.getFullYear() + years)
+  return date
+}
+
+/** Số ngày lịch từ `from` tới `to` (âm khi `to` trước `from`). */
+export function daysBetween(from, to) {
+  return Math.round((startOfDay(to) - startOfDay(from)) / 864e5)
+}
+
+/** "15/11/2026" hoặc kèm giờ "09:30 15/11/2026" theo định dạng cố định (không phụ thuộc ngôn ngữ). */
+export function formatDayMonthYear(value, { separator = '/', time = false, seconds = false, timeFirst = false } = {}) {
+  const date = toDate(value)
+  if (!date) return ''
+  const day = [pad(date.getDate()), pad(date.getMonth() + 1), date.getFullYear()].join(separator)
+  if (!time) return day
+  const clock = [date.getHours(), date.getMinutes(), ...(seconds ? [date.getSeconds()] : [])].map(pad).join(':')
+  return timeFirst ? `${clock} ${day}` : `${day} ${clock}`
 }
 
 /** "Hôm nay" / "Hôm qua" / "Thứ Hai, 17/11/2026" — a day heading in the local calendar. */

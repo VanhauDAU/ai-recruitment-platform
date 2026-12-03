@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import dayjs from '@/shared/lib/dayjs'
 import { Link, useParams } from 'react-router'
 import { useLoginPrompt } from '@/features/common/account/auth'
 import { campaignKeys, getPublicCampaign } from '@/entities/campaign/campaign'
 import { getJobs } from '@/entities/job/job'
 import { useSession } from '@/entities/account/session'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
+import { formatDayMonthYear } from '@/shared/lib/date-time'
 import { Alert, EmptyState, LoadingState, ResultState, SkeletonBlock } from '@/shared/ui/core'
 import JobCard from './ui/JobCard'
 import JobCardSkeleton from './ui/JobCardSkeleton'
@@ -20,7 +20,7 @@ const STATE_NOTES = {
 function period(campaign) {
   if (campaign.is_continuous) return 'Tuyển liên tục'
   if (!campaign.target_date) return ''
-  return `Nhận hồ sơ đến ${dayjs(campaign.target_date).format('DD/MM/YYYY')}`
+  return `Nhận hồ sơ đến ${formatDayMonthYear(campaign.target_date)}`
 }
 
 export default function CampaignLanding() {
