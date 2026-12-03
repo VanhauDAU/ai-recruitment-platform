@@ -5,10 +5,9 @@ import { Link } from 'react-router'
 import { campaignKeys, getCampaignJobPerformance } from '@/entities/campaign/campaign'
 import { m } from '@/shared/config/i18n'
 import { formatNumber } from '@/shared/lib/format'
-import HelpTip from '@/shared/ui/HelpTip'
 import { CountBadge, EmptyState, QueryState, Segmented, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
-import { CAMPAIGN_FUNNEL_STAGES, CAMPAIGN_PERFORMANCE_METRICS, explainLabel, RANGE_OPTIONS } from './campaign-overview-options'
+import { CAMPAIGN_FUNNEL_STAGES, CAMPAIGN_PERFORMANCE_METRICS, RANGE_OPTIONS } from './campaign-overview-options'
 import CampaignPerformanceChart from './CampaignPerformanceChart'
 import MetricTiles from './MetricTiles'
 
@@ -43,17 +42,16 @@ function Performance({ campaign }) {
       <QueryState query={query} skeleton={<SkeletonText lines={6} />} errorTitle={m.employer_campaign_overview_performance_error()} isEmpty={() => false}>
         {(performance) => (
           <div className="flex flex-col gap-4">
-            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-              {CAMPAIGN_PERFORMANCE_METRICS.map((metric) => (
-                <div key={metric.key} className="rounded-lg bg-subtle px-3 py-2.5">
-                  <dt className="text-xs text-fg-muted">
-                    {metric.label()}
-                    <HelpTip label={explainLabel(metric.label())}>{metric.help()}</HelpTip>
-                  </dt>
-                  <dd className="mt-0.5 text-lg font-semibold text-fg tabular-nums">{metricValue(metric, performance.summary)}</dd>
-                </div>
-              ))}
-            </dl>
+            <MetricTiles
+              className="sm:grid-cols-5"
+              ariaLabel={m.employer_campaign_overview_performance_title()}
+              items={CAMPAIGN_PERFORMANCE_METRICS.map((metric) => ({
+                key: metric.key,
+                label: metric.label(),
+                value: metricValue(metric, performance.summary),
+                help: metric.help(),
+              }))}
+            />
             <CampaignPerformanceChart data={performance.daily || []} />
             <p className="flex items-start gap-2 text-xs text-fg-subtle">
               <ShieldCheck aria-hidden className="mt-0.5 size-3.5 shrink-0 text-brand-strong" />
@@ -165,17 +163,15 @@ function JobStates({ campaign, report }) {
   ]
   return (
     <Panel title={m.employer_campaign_overview_job_status_title()} description={m.employer_campaign_jobs_in_campaign({ count: formatNumber(total, { fallback: '0' }) })}>
-      <dl className="grid grid-cols-2 gap-2">
-        {items.map((item) => (
-          <div key={item.key} className="rounded-lg bg-subtle px-3 py-2.5">
-            <dt className="flex items-center gap-2 text-xs text-fg-muted">
-              <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: item.color }} />
-              {item.label}
-            </dt>
-            <dd className="mt-1 text-lg font-semibold tabular-nums">{formatNumber(item.value, { fallback: '0' })}</dd>
-          </div>
-        ))}
-      </dl>
+      <MetricTiles
+        className="grid-cols-2"
+        items={items.map((item) => ({
+          key: item.key,
+          icon: <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: item.color }} />,
+          label: item.label,
+          value: formatNumber(item.value, { fallback: '0' }),
+        }))}
+      />
     </Panel>
   )
 }

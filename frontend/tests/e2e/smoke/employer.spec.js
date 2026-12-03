@@ -2176,9 +2176,9 @@ test('employer campaign detail: TopCV-style workspace is responsive and uses API
   const performanceTable = page.getByTestId('campaign-performance-table')
   await expect(performanceTable.getByRole('link', { name: 'Kỹ sư Frontend', exact: true })).toBeVisible()
   await expect(performanceTable.getByRole('link', { name: 'Backend Engineer', exact: true })).toBeVisible()
-  const impressionsMetric = page.locator('article').filter({ hasText: 'Lượt hiển thị' })
-  const viewsMetric = page.locator('article').filter({ hasText: 'Lượt xem tin' })
-  const applicationsMetric = page.locator('article').filter({ hasText: 'Lượt ứng tuyển' })
+  const impressionsMetric = page.locator('.ds-stat').filter({ hasText: 'Lượt hiển thị' })
+  const viewsMetric = page.locator('.ds-stat').filter({ hasText: 'Lượt xem tin' })
+  const applicationsMetric = page.locator('.ds-stat').filter({ hasText: 'Lượt ứng tuyển' })
   await expect(impressionsMetric).toContainText('150')
   await expectNoHorizontalOverflow(page)
 

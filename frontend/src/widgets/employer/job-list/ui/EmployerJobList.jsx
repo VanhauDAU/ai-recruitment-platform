@@ -19,7 +19,7 @@ import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatNumber } from '@/shared/lib/format'
 import { Button, Combobox, EmptyState, LinkButton, Pagination, QueryState, SearchInput } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
-import { FilterChips, StatTiles, Toolbar } from '@/shared/ui/layout'
+import { FilterChips, Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
 import { jobListColumns } from './job-list-columns'
 
 const PAGE_SIZE = 20
@@ -86,63 +86,69 @@ export default function EmployerJobList() {
           count: counts ? formatNumber(counts[item.countKey] || 0) : undefined,
         }))}
       />
-      <Toolbar
-        start={(
-          <SearchInput
-            aria-label={m.employer_job_list_search_aria()}
-            placeholder={m.employer_job_list_search_placeholder()}
-            value={list.search}
-            onChange={list.setSearch}
-          />
-        )}
-        end={hasFilters && <Button variant="ghost" onClick={list.clear}>{m.employer_job_list_clear_filters()}</Button>}
-      >
-        <div className="w-full sm:w-64">
-          <Combobox
-            aria-label={m.employer_job_list_campaign_aria()}
-            options={campaignOptions}
-            loading={campaignsQuery.isPending}
-            // Chờ tên chiến dịch tải xong rồi mới hiện giá trị từ URL.
-            value={filters.campaign && !campaignsQuery.data ? '' : filters.campaign}
-            placeholder={m.employer_job_list_campaign_all()}
-            onChange={(campaign) => list.set({ campaign })}
-          />
-        </div>
-      </Toolbar>
-      <FilterChips
-        label={m.employer_job_list_attention_label()}
-        ariaLabel={m.employer_job_list_attention_aria()}
-        value={filters.attention}
-        onChange={(attention) => list.set({ attention })}
-        items={ATTENTION_FILTERS.map((item) => ({ value: item.value, label: item.label(), count: page?.attention_counts?.[item.value] }))}
-      />
-      <QueryState
-        query={jobsQuery}
-        errorTitle={m.employer_job_list_load_failed({ reason: getApiErrorMessage(jobsQuery.error, m.employer_job_detail_try_later()) })}
-        isEmpty={() => false}
-        skeleton={<DataTable columns={columns} loading caption={m.employer_job_list_loading_aria()} />}
-      >
-        {(data) => (
-          <div aria-busy={jobsQuery.isFetching} className={jobsQuery.isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
-            <DataTable
-              columns={columns}
-              rows={data.results || []}
-              ordering={filters.ordering}
-              onOrderingChange={list.setOrdering}
-              caption={m.employer_job_list_col_job()}
-              rowProps={(job) => ({ 'data-testid': `job-list-item-${job.public_id}` })}
-              empty={(
-                <EmptyState
-                  compact
-                  title={m.employer_job_list_no_match()}
-                  action={<Button onClick={list.clear}>{m.employer_job_list_clear_filters()}</Button>}
-                />
-              )}
+      <Panel flush>
+        <Toolbar
+          start={(
+            <SearchInput
+              aria-label={m.employer_job_list_search_aria()}
+              placeholder={m.employer_job_list_search_placeholder()}
+              value={list.search}
+              onChange={list.setSearch}
+            />
+          )}
+          end={hasFilters && <Button variant="ghost" onClick={list.clear}>{m.employer_job_list_clear_filters()}</Button>}
+        >
+          <div className="w-full sm:w-64">
+            <Combobox
+              aria-label={m.employer_job_list_campaign_aria()}
+              options={campaignOptions}
+              loading={campaignsQuery.isPending}
+              // Chờ tên chiến dịch tải xong rồi mới hiện giá trị từ URL.
+              value={filters.campaign && !campaignsQuery.data ? '' : filters.campaign}
+              placeholder={m.employer_job_list_campaign_all()}
+              onChange={(campaign) => list.set({ campaign })}
             />
           </div>
-        )}
-      </QueryState>
-      <Pagination page={list.page} pageSize={PAGE_SIZE} total={page?.count || 0} onChange={list.setPage} />
+        </Toolbar>
+        <div className="border-b border-line px-3 py-2.5">
+          <FilterChips
+            label={m.employer_job_list_attention_label()}
+            ariaLabel={m.employer_job_list_attention_aria()}
+            value={filters.attention}
+            onChange={(attention) => list.set({ attention })}
+            items={ATTENTION_FILTERS.map((item) => ({ value: item.value, label: item.label(), count: page?.attention_counts?.[item.value] }))}
+          />
+        </div>
+        <QueryState
+          query={jobsQuery}
+          errorTitle={m.employer_job_list_load_failed({ reason: getApiErrorMessage(jobsQuery.error, m.employer_job_detail_try_later()) })}
+          isEmpty={() => false}
+          skeleton={<DataTable columns={columns} loading caption={m.employer_job_list_loading_aria()} />}
+        >
+          {(data) => (
+            <div aria-busy={jobsQuery.isFetching} className={jobsQuery.isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
+              <DataTable
+                columns={columns}
+                rows={data.results || []}
+                ordering={filters.ordering}
+                onOrderingChange={list.setOrdering}
+                caption={m.employer_job_list_col_job()}
+                rowProps={(job) => ({ 'data-testid': `job-list-item-${job.public_id}` })}
+                empty={(
+                  <EmptyState
+                    compact
+                    title={m.employer_job_list_no_match()}
+                    action={<Button onClick={list.clear}>{m.employer_job_list_clear_filters()}</Button>}
+                  />
+                )}
+              />
+            </div>
+          )}
+        </QueryState>
+        <div className="border-t border-line px-4 py-3">
+          <Pagination page={list.page} pageSize={PAGE_SIZE} total={page?.count || 0} onChange={list.setPage} />
+        </div>
+      </Panel>
       {actions.confirmationModal}
     </>
   )

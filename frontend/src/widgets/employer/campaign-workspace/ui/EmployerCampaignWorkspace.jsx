@@ -17,6 +17,7 @@ import CampaignHeader from './CampaignHeader'
 import CampaignHealthPanel from './CampaignHealthPanel'
 import CampaignJobsPanel from './CampaignJobsPanel'
 import CampaignOverviewPanel from './CampaignOverviewPanel'
+import './campaign-workspace.css'
 
 const TABS = [
   { value: 'overview', label: () => m.employer_campaign_tab_overview(), icon: <LayoutGrid aria-hidden /> },
@@ -102,7 +103,7 @@ export default function EmployerCampaignWorkspace({ publicId }) {
         ariaLabel={m.employer_campaign_workspace_tabs_aria()}
         value={activeTab}
         onChange={selectTab}
-        panelClassName="pt-4"
+        className="campaign-tabs"
         items={TABS.map((tab) => ({
           value: tab.value,
           label: tab.label(),
