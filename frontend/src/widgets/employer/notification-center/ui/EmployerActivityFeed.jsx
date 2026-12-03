@@ -3,6 +3,7 @@ import { getIntlLocale, m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { formatNumber } from '@/shared/lib/format'
 import { Button, EmptyState, QueryState, Segmented } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import { ALL, EMPLOYER_ACTIVITY_PERIODS, EVENT_CATEGORY_BY_VALUE, EVENT_ICONS, eventCategory } from '../model/event-filters'
 import useEventFeed from '../model/use-event-feed'
 import {
@@ -16,6 +17,12 @@ import {
 } from './EventFeed'
 
 const FILTER_KEYS = ['category', 'days']
+const CSV_COLUMNS = [
+  { key: 'occurred_at', label: m.employer_workspace_csv_time() },
+  { label: m.employer_workspace_csv_category(), value: (activity) => eventCategory(activity.category).label },
+  { key: 'summary', label: m.employer_workspace_activity_csv_summary() },
+  { key: 'actor_name', label: m.employer_workspace_activity_csv_actor() },
+]
 const dayFormatter = new Intl.DateTimeFormat(getIntlLocale(), { day: '2-digit', month: '2-digit' })
 const formatDay = (value) => dayFormatter.format(new Date(`${value}T00:00:00`))
 
@@ -72,6 +79,14 @@ export default function EmployerActivityFeed() {
           value={list.filters.days || ALL}
           options={EMPLOYER_ACTIVITY_PERIODS}
           onChange={(days) => list.set({ days: days === ALL ? '' : days })}
+        />
+        <DataActions
+          rows={page?.results}
+          columns={CSV_COLUMNS}
+          filename={`lich-su-hoat-dong-trang-${list.page}`}
+          exportLabel={m.employer_workspace_export_scope({ count: page?.results?.length || 0, page: list.page })}
+          onRefresh={() => query.refetch()}
+          refreshing={query.isFetching}
         />
       </FeedToolbar>
       <div aria-busy={query.isFetching} className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>

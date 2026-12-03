@@ -1,11 +1,25 @@
 import { GlobeIcon } from 'lucide-react'
 import { domainClaimStatusPresentation, formatDomainClaimDate } from '@/entities/account/employer-profile'
 import { verificationStatusMeta } from '@/entities/company/admin-employer-verification'
+import { m } from '@/shared/config/i18n'
 import { Badge } from '@/shared/ui/core'
 import { METHOD_LABELS } from '../model/domain-review-options'
 import ClaimActions from './ClaimActions'
 
 const CAPTION = 'text-xs text-fg-muted'
+
+/** Cột CSV của hàng chờ tên miền: chữ thuần, cùng nhãn với bảng. */
+export const DOMAIN_CLAIM_CSV_COLUMNS = [
+  { key: 'domain', label: m.admin_company_domain_csv_domain() },
+  { key: 'company_name', label: m.admin_company_domain_csv_company() },
+  { key: 'company_tax_code', label: m.admin_company_domain_csv_tax_code() },
+  { label: m.admin_company_domain_csv_requester(), value: (claim) => claim.requested_by_email || claim.requested_by?.email },
+  { key: 'requested_by_email_verified', label: m.admin_company_domain_csv_email_verified() },
+  { label: m.admin_company_domain_csv_method(), value: (claim) => METHOD_LABELS[claim.method] || claim.method },
+  { key: 'manual_review_requested_at', label: m.admin_company_domain_csv_requested_at() },
+  { label: m.admin_company_domain_csv_status(), value: (claim) => domainClaimStatusPresentation(claim).label },
+  { key: 'review_reason', label: m.admin_company_domain_csv_reason() },
+]
 
 /** Cột hàng chờ tên miền. Backend xếp cố định (yêu cầu thủ công mới nhất trước) nên không có cột sắp xếp. */
 export function domainClaimColumns({ onReview, onOpenDetail }) {

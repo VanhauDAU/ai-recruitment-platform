@@ -1,4 +1,4 @@
-import { accountSubtitle, formatAdminDate } from '@/entities/account/admin-account'
+import { ACCOUNT_ROLE_LABELS, ACCOUNT_STATUS_LABELS, accountSubtitle, formatAdminDate } from '@/entities/account/admin-account'
 import { m } from '@/shared/config/i18n'
 import { AccountStatusBadge } from './AccountBadges'
 import { Caption, CompanyCell, DateCell, Identity, NextActionCell, RowActions, VerificationCell } from './AccountCells'
@@ -6,6 +6,30 @@ import { Caption, CompanyCell, DateCell, Identity, NextActionCell, RowActions, V
 const lastActivity = (row) => (row.last_activity_at
   ? m.admin_account_list_active_at({ date: formatAdminDate(row.last_activity_at) })
   : m.admin_account_list_never_active())
+
+// CSV chỉ gồm định danh, vai trò, trạng thái và mốc thời gian; không có trường bí mật nào.
+const ACCOUNT_CSV_HEAD = [
+  { key: 'full_name', label: m.admin_privacy_csv_name() },
+  { key: 'email', label: m.admin_privacy_csv_email() },
+  { label: m.admin_privacy_csv_role(), value: (row) => ACCOUNT_ROLE_LABELS[row.role] || row.role },
+]
+const ACCOUNT_CSV_TAIL = [
+  { label: m.admin_account_list_col_status(), value: (row) => ACCOUNT_STATUS_LABELS[row.status] || row.status },
+  { key: 'email_verified', label: m.admin_privacy_detail_email_verified() },
+  { key: 'last_activity_at', label: m.admin_account_list_col_activity() },
+  { key: 'date_joined', label: m.admin_account_list_col_joined() },
+]
+export const USER_CSV_COLUMNS = [
+  ...ACCOUNT_CSV_HEAD,
+  { label: m.admin_account_list_col_career(), value: accountSubtitle },
+  ...ACCOUNT_CSV_TAIL,
+]
+export const RECRUITER_CSV_COLUMNS = [
+  ...ACCOUNT_CSV_HEAD,
+  { label: m.admin_recruiter_list_col_company(), value: (row) => row.context?.company?.name },
+  { label: m.admin_recruiter_list_col_verification(), value: (row) => row.context?.verification?.status_label || m.admin_recruiter_not_submitted() },
+  ...ACCOUNT_CSV_TAIL,
+]
 
 const actionsColumn = (actions) => ({
   key: 'actions',

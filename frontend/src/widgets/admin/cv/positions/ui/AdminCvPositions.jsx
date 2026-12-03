@@ -11,6 +11,7 @@ import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { sortRows } from '@/shared/lib/sort-rows'
 import { toast } from '@/shared/lib/toast'
 import { Badge, Button, Combobox, EmptyState, IconButton, LinkButton, Menu, Pagination, Progress, SearchInput, StatusDot, Tabs, TextLink } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 import { TOTAL_VARIANTS, coverageSummary } from '../model/catalog'
@@ -75,6 +76,14 @@ const COLUMNS = [
     ),
   },
 ]
+const CSV_COLUMNS = [
+  { key: 'position_name', label: m.admin_cv_col_position() },
+  { key: 'industry_name', label: m.admin_cv_col_industry() },
+  { label: m.admin_cv_col_sections(), value: (row) => (row.section_preset?.length ? m.admin_cv_sections_chosen({ count: row.section_preset.length }) : m.admin_cv_default()) },
+  { key: 'field_count', label: m.admin_cv_col_fields() },
+  { label: m.admin_cv_col_content(), value: (row) => (row.summary.own ? m.admin_cv_coverage_own({ own: row.summary.own, total: TOTAL_VARIANTS }) : m.admin_cv_coverage_generic()) },
+  { label: m.admin_cv_col_active(), value: (row) => (row.is_active ? m.admin_cv_yes() : m.admin_cv_hidden()) },
+]
 const SORT_VALUES = { section_count: (row) => row.section_preset?.length || 0, coverage: (row) => row.summary.own }
 const byIndustryThenName = (left, right) => `${left.industry_name}${left.position_name}`.localeCompare(`${right.industry_name}${right.position_name}`, 'vi')
 
@@ -103,6 +112,7 @@ function PositionList({ onGenerate }) {
     .filter((row) => (!term || row.position_name.toLocaleLowerCase('vi').includes(term)) && (!list.filters.industry || row.industry_name === list.filters.industry))
     .sort(byIndustryThenName)
   const rows = sortRows(filtered, list.filters.ordering, SORT_VALUES)
+  const pageRows = rows.slice((list.page - 1) * PAGE_SIZE, list.page * PAGE_SIZE)
   const industries = [...new Set(all.map((row) => row.industry_name).filter(Boolean))].sort((left, right) => left.localeCompare(right, 'vi'))
 
   return (
@@ -111,6 +121,14 @@ function PositionList({ onGenerate }) {
         start={<SearchInput value={list.search} onChange={list.setSearch} aria-label={m.admin_cv_search_positions()} placeholder={m.admin_cv_search_positions()} />}
         end={(
           <>
+            <DataActions
+              rows={pageRows}
+              columns={CSV_COLUMNS}
+              filename={`vi-tri-cv-trang-${list.page}`}
+              exportLabel={m.admin_cv_positions_export({ count: pageRows.length, page: list.page })}
+              onRefresh={() => Promise.all([positions.refetch(), coverage.refetch()])}
+              refreshing={positions.isFetching || coverage.isFetching}
+            />
             <Button variant="primary" icon={<BotIcon aria-hidden />} onClick={onGenerate}>{m.admin_cv_generate()}</Button>
             <Menu
               trigger={<IconButton variant="secondary" label={m.ui_more_actions()}><EllipsisVerticalIcon aria-hidden /></IconButton>}
@@ -143,7 +161,7 @@ function PositionList({ onGenerate }) {
       </Toolbar>
       <DataTable
         columns={COLUMNS}
-        rows={rows.slice((list.page - 1) * PAGE_SIZE, list.page * PAGE_SIZE)}
+        rows={pageRows}
         loading={positions.isPending}
         rowKey="position_public_id"
         ordering={list.filters.ordering}

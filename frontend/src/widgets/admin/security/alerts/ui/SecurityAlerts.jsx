@@ -16,8 +16,9 @@ import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { formatNumber } from '@/shared/lib/format'
 import { Badge, EmptyState, Pagination, QueryState } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
-import { Panel, StatTiles } from '@/shared/ui/layout'
+import { Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
 import SecurityAlertSheet from './SecurityAlertSheet'
 import './security-alerts.css'
 
@@ -66,6 +67,16 @@ const COLUMNS = [
   },
 ]
 
+const CSV_COLUMNS = [
+  { label: m.admin_alerts_col_alert(), value: (alert) => securityAlertRuleLabel(alert.rule) },
+  { label: m.admin_security_col_severity(), value: (alert) => securityAlertSeverityLabel(alert.severity) },
+  { key: 'user_email', label: m.admin_security_col_account() },
+  { key: 'ip', label: m.admin_security_filter_ip() },
+  { key: 'occurrences', label: m.admin_alerts_col_occurrences() },
+  { key: 'last_seen_at', label: m.admin_alerts_col_last_seen() },
+  { label: m.admin_alerts_col_status(), value: (alert) => securityAlertStatusLabel(alert.status) },
+]
+
 /** Danh sách cảnh báo; `?alert=<id>` (link trong tin Telegram) mở thẳng chi tiết. */
 export default function SecurityAlerts() {
   const list = useListParams({ keys: ['status', 'ordering', 'alert'], searchKey: null })
@@ -77,6 +88,7 @@ export default function SecurityAlerts() {
     placeholderData: keepPreviousData,
   })
   const summary = useQuery({ queryKey: securityAlertKeys.summary, queryFn: ({ signal }) => getSecurityAlertSummary({ signal }) })
+  const alerts = query.data?.results || []
   const selectedId = list.filters.alert
   const detail = useQuery({
     queryKey: securityAlertKeys.detail(selectedId),
@@ -116,6 +128,18 @@ export default function SecurityAlerts() {
         }))}
       />
       <Panel flush>
+        <Toolbar
+          end={(
+            <DataActions
+              rows={alerts}
+              columns={CSV_COLUMNS}
+              filename={`canh-bao-bao-mat-trang-${list.page}`}
+              exportLabel={m.admin_alerts_export({ count: alerts.length, page: list.page })}
+              onRefresh={() => Promise.all([query.refetch(), summary.refetch()])}
+              refreshing={query.isFetching || summary.isFetching}
+            />
+          )}
+        />
         <QueryState
           query={query}
           skeleton={table([])}

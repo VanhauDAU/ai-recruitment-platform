@@ -8,9 +8,19 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Badge, Button, EmptyState, Pagination, QueryState, SearchInput, SkeletonText, TextLink } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 
 const PAGE_SIZE = 20
+const CSV_COLUMNS = [
+  { key: 'candidate_name', label: m.employer_workspace_app_candidate() },
+  { key: 'candidate_email', label: m.employer_workspace_csv_email() },
+  { key: 'source_job_title', label: m.employer_workspace_csv_source_job() },
+  { key: 'tags', label: m.employer_workspace_csv_tags() },
+  { key: 'note', label: m.employer_workspace_csv_note() },
+  { key: 'created_at', label: m.employer_workspace_pool_csv_saved_at() },
+  { key: 'expires_at', label: m.employer_workspace_csv_expires() },
+]
 
 /** Kho ứng viên tiềm năng: tìm theo tên/email/thẻ (gõ tới đâu lọc tới đó), bỏ khỏi kho. */
 export default function TalentPoolList() {
@@ -51,6 +61,16 @@ export default function TalentPoolList() {
             onChange={list.setSearch}
             aria-label={m.employer_workspace_pool_search()}
             placeholder={m.employer_workspace_pool_search_placeholder()}
+          />
+        )}
+        end={(
+          <DataActions
+            rows={query.data?.results}
+            columns={CSV_COLUMNS}
+            filename={`kho-ung-vien-trang-${list.page}`}
+            exportLabel={m.employer_workspace_export_scope({ count: query.data?.results?.length || 0, page: list.page })}
+            onRefresh={() => query.refetch()}
+            refreshing={query.isFetching}
           />
         )}
       />

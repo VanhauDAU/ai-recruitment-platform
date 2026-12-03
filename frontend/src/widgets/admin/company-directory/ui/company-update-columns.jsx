@@ -1,4 +1,5 @@
 import { ArrowRightIcon } from 'lucide-react'
+import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Badge, IconButton } from '@/shared/ui/core'
 
@@ -39,6 +40,20 @@ export const UPDATE_STATUS_OPTIONS = [
 ]
 
 const formatDate = (value) => formatDateTime(value, { fallback: 'Chưa gửi' })
+const sensitivityLabel = (row) => (row.is_sensitive ? m.admin_company_update_legal() : m.admin_company_update_operational())
+const statusLabel = (row) => UPDATE_STATUS_OPTIONS.find((option) => option.value === row.status)?.label || row.status_label || row.status
+
+/** Cột CSV của hàng chờ: chữ thuần, cùng nhãn với bảng. */
+export const COMPANY_UPDATE_CSV_COLUMNS = [
+  { label: m.admin_company_update_csv_company(), value: (row) => row.company?.name },
+  { label: m.admin_company_update_csv_tax_code(), value: (row) => row.company?.tax_code },
+  { label: m.admin_company_update_csv_status(), value: statusLabel },
+  { key: 'requested_by_email', label: m.admin_company_update_csv_requester() },
+  { label: m.admin_company_update_csv_changes(), value: (row) => Object.keys(row.changes || {}).map((field) => CHANGE_FIELD_LABELS[field] || field) },
+  { label: m.admin_company_update_csv_level(), value: sensitivityLabel },
+  { label: m.admin_company_update_csv_documents(), value: (row) => row.documents?.length || 0 },
+  { key: 'created_at', label: m.admin_company_update_csv_created() },
+]
 
 function changeSummary(changes) {
   const fields = Object.keys(changes || {})
@@ -92,7 +107,7 @@ export function companyUpdateColumns({ onOpen }) {
       sortField: 'is_sensitive',
       render: (row) => (
         <div className="grid justify-items-start gap-1">
-          <Badge tone={row.is_sensitive ? 'danger' : 'info'}>{row.is_sensitive ? 'Thay đổi pháp lý' : 'Thông tin vận hành'}</Badge>
+          <Badge tone={row.is_sensitive ? 'danger' : 'info'}>{sensitivityLabel(row)}</Badge>
           <span className="text-xs text-fg-muted">
             {row.documents?.length || 0} tài liệu{row.proof_type_label ? ` · ${row.proof_type_label}` : ''}
           </span>

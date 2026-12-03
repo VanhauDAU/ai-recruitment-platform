@@ -7,6 +7,7 @@ import { m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Button, EmptyState, Input, Pagination, QueryState, Select } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 
@@ -39,6 +40,16 @@ const COLUMNS = [
   { key: 'ip', title: m.admin_security_filter_ip(), render: (row) => <code className="text-xs">{row.ip || '—'}</code> },
 ]
 
+// Cùng các trường bảng đang hiện; không xuất metadata thô.
+const CSV_COLUMNS = [
+  { key: 'created_at', label: m.admin_security_col_time() },
+  { key: 'user_email', label: m.admin_pii_col_actor() },
+  { label: m.admin_pii_col_resource(), value: (row) => RESOURCES[row.metadata?.resource]?.() ?? row.metadata?.resource },
+  { label: m.admin_pii_col_rows(), value: (row) => row.metadata?.count },
+  { label: m.admin_pii_col_subject(), value: (row) => row.metadata?.subject },
+  { key: 'ip', label: m.admin_security_filter_ip() },
+]
+
 /** Ai đã xem/xuất dữ liệu cá nhân của ai; superuser thấy toàn hệ thống (gồm NTD tải CV). */
 export default function PiiAccessLog() {
   const { user } = useSession()
@@ -50,7 +61,8 @@ export default function PiiAccessLog() {
     queryFn: ({ signal }) => getPiiAccess({ ...params, signal }),
     placeholderData: keepPreviousData,
   })
-  const table = (rows) => <DataTable columns={COLUMNS} rows={rows} rowKey="id" loading={query.isPending} caption={m.admin_pii_title()} />
+  const rows = query.data?.results || []
+  const table = (results) => <DataTable columns={COLUMNS} rows={results} rowKey="id" loading={query.isPending} caption={m.admin_pii_title()} />
   return (
     <Panel flush>
         <Toolbar
@@ -66,7 +78,19 @@ export default function PiiAccessLog() {
               }}
             />
           )}
-          end={list.hasFilters && <Button variant="ghost" onClick={list.clear}>{m.admin_security_clear_filters()}</Button>}
+          end={(
+            <>
+              {list.hasFilters && <Button variant="ghost" onClick={list.clear}>{m.admin_security_clear_filters()}</Button>}
+              <DataActions
+                rows={rows}
+                columns={CSV_COLUMNS}
+                filename={`truy-cap-du-lieu-ca-nhan-trang-${list.page}`}
+                exportLabel={m.admin_pii_export({ count: rows.length, page: list.page })}
+                onRefresh={() => query.refetch()}
+                refreshing={query.isFetching}
+              />
+            </>
+          )}
         >
           <Select aria-label={m.admin_pii_col_resource()} value={list.filters.resource} options={RESOURCE_OPTIONS} onChange={(resource) => list.set({ resource })} />
         </Toolbar>

@@ -6,11 +6,12 @@ import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { formatDate, formatNumber } from '@/shared/lib/format'
 import { Alert, Button, EmptyState, LinkButton, QueryState, Segmented, Select, Skeleton, SkeletonText, TextLink } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel } from '@/shared/ui/layout'
 import HelpTip from '@/shared/ui/HelpTip'
 import { JobActions, JobStatus, Metric } from './JobReportCells'
-import { formatRate, JOB_STATUS } from './job-report'
+import { formatRate, JOB_STATUS, jobStatusText } from './job-report'
 import { RANGE_OPTIONS } from './campaign-overview-options'
 import CampaignPerformanceChart from './CampaignPerformanceChart'
 import MetricTiles from './MetricTiles'
@@ -20,6 +21,21 @@ const STATUS_FILTERS = {
   expired: (job) => job.is_expired,
 }
 const filterJobs = (jobs, status) => (status ? jobs.filter(STATUS_FILTERS[status] || ((job) => job.status === status)) : jobs)
+
+// Tin không có số đo (`available` false) để trống như dấu "—" trên bảng.
+const metric = (key) => (job) => (job.available ? job[key] : '')
+function csvColumns(campaignPaused) {
+  return [
+    { label: m.employer_campaign_jobs_col_job(), value: (job) => job.title || m.employer_campaign_untitled_draft() },
+    { label: m.employer_campaign_list_col_status(), value: (job) => jobStatusText(job, campaignPaused) },
+    { label: m.employer_job_list_col_closes(), value: (job) => job.deadline || m.employer_campaign_jobs_no_deadline() },
+    { label: m.employer_campaign_jobs_col_impressions(), value: metric('impressions') },
+    { label: m.employer_campaign_jobs_col_views(), value: metric('views') },
+    { label: m.employer_campaign_jobs_col_view_rate(), value: (job) => formatRate(job.view_rate) },
+    { label: m.employer_campaign_jobs_col_applications(), value: metric('applications') },
+    { label: m.employer_campaign_jobs_col_application_rate(), value: (job) => formatRate(job.application_rate) },
+  ]
+}
 
 /** Cột bảng "Hiệu quả theo từng tin". */
 function jobColumns({ campaignPaused, candidateDataAccess, selectedId, onViewReport }) {
@@ -132,6 +148,7 @@ export default function CampaignJobsPanel({ publicId, campaign, candidateDataAcc
           const jobs = performance.jobs
           const selected = jobs.find((job) => job.public_id === jobPublicId)
           const updating = query.isFetching && query.isPlaceholderData
+          const rows = filterJobs(jobs, status)
           return (
             <>
               <Panel
@@ -186,24 +203,34 @@ export default function CampaignJobsPanel({ publicId, campaign, candidateDataAcc
                 title={m.employer_campaign_jobs_table_title()}
                 description={m.employer_campaign_jobs_table_description()}
                 actions={(
-                  <div className="w-full sm:w-44">
-                    <Select
-                      aria-label={m.employer_campaign_jobs_status_filter_aria()}
-                      value={status}
-                      onChange={setStatus}
-                      options={[
-                        { value: '', label: m.employer_campaign_jobs_all_statuses() },
-                        ...Object.entries(JOB_STATUS).map(([value, item]) => ({ value, label: item.label() })),
-                        { value: 'expired', label: m.employer_campaign_jobs_expired() },
-                      ]}
+                  <>
+                    <div className="w-full sm:w-44">
+                      <Select
+                        aria-label={m.employer_campaign_jobs_status_filter_aria()}
+                        value={status}
+                        onChange={setStatus}
+                        options={[
+                          { value: '', label: m.employer_campaign_jobs_all_statuses() },
+                          ...Object.entries(JOB_STATUS).map(([value, item]) => ({ value, label: item.label() })),
+                          { value: 'expired', label: m.employer_campaign_jobs_expired() },
+                        ]}
+                      />
+                    </div>
+                    <DataActions
+                      rows={rows}
+                      columns={csvColumns(paused)}
+                      filename={`${campaign?.name || 'chien-dich'}-hieu-qua-theo-tin`}
+                      exportLabel={m.employer_campaign_jobs_export({ count: rows.length })}
+                      onRefresh={() => query.refetch()}
+                      refreshing={query.isFetching}
                     />
-                  </div>
+                  </>
                 )}
               >
                 <div data-testid="campaign-performance-table">
                   <DataTable
                     columns={jobColumns({ campaignPaused: paused, candidateDataAccess, selectedId: jobPublicId, onViewReport: (job) => setJobPublicId(job.public_id) })}
-                    rows={filterJobs(jobs, status)}
+                    rows={rows}
                     loading={updating && performance.range?.days !== days}
                     activeKey={jobPublicId}
                     caption={m.employer_campaign_jobs_table_title()}

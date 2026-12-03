@@ -1,19 +1,21 @@
-import { useMutation } from '@tanstack/react-query'
+import { useIsFetching, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Download } from 'lucide-react'
 import {
+  adminAccessKeys,
   auditActionLabel,
   AUDIT_ACTION_LABELS,
   downloadAdminAuditLogs,
   useAdminAccess,
 } from '@/entities/account/admin-access'
 import { useSession } from '@/entities/account/session'
-import { SECURITY_EVENT_KINDS, securityEventKindLabel } from '@/entities/system/security-event'
+import { SECURITY_EVENT_KINDS, securityEventKeys, securityEventKindLabel } from '@/entities/system/security-event'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { toast } from '@/shared/lib/toast'
 import { Button, DateRangePicker, Input, SearchInput, Segmented, Select, Tabs } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 import AuditActionTable from './AuditActionTable'
 import SecurityEventTable from './SecurityEventTable'
@@ -47,6 +49,14 @@ export default function SecurityAuditLog() {
   const clear = () => list.set(Object.fromEntries(FILTER_KEYS.map((key) => [key, ''])))
   const actionList = { ...list, hasFilters, clear, params: pick(list.params, ACTION_PARAMS) }
   const eventList = { ...list, hasFilters, clear, params: pick(list.params, EVENT_PARAMS) }
+
+  // Bảng nằm trong component con: tải lại theo khóa query của tab đang mở. CSV đã có nút xuất phía server.
+  const queryClient = useQueryClient()
+  const tableKey = tab === 'actions' ? adminAccessKeys.auditLogs() : securityEventKeys.all
+  const refreshing = useIsFetching({ queryKey: tableKey }) > 0
+  const dataActions = (
+    <DataActions allowExport={false} allowPrint={false} onRefresh={() => queryClient.invalidateQueries({ queryKey: tableKey })} refreshing={refreshing} />
+  )
 
   const exportMutation = useMutation({
     mutationFn: () => downloadAdminAuditLogs({ ...actionList.params, scope }),
@@ -94,21 +104,26 @@ export default function SecurityAuditLog() {
                   placeholder={m.admin_security_search_placeholder()}
                 />
               )}
-              end={isSuperuser && (
+              end={(
                 <>
-                <Segmented
-                  aria-label={m.admin_security_scope_aria()}
-                  size="sm"
-                  value={scope}
-                  onChange={(next) => list.set({ scope: next === 'all' ? '' : next })}
-                  options={[
-                    { value: 'all', label: m.admin_security_scope_all() },
-                    { value: 'mine', label: m.admin_security_scope_mine() },
-                  ]}
-                />
-                <Button size="sm" icon={<Download aria-hidden />} loading={exportMutation.isPending} onClick={() => exportMutation.mutate()}>
-                  {m.admin_security_export()}
-                </Button>
+                  {isSuperuser && (
+                    <>
+                      <Segmented
+                        aria-label={m.admin_security_scope_aria()}
+                        size="sm"
+                        value={scope}
+                        onChange={(next) => list.set({ scope: next === 'all' ? '' : next })}
+                        options={[
+                          { value: 'all', label: m.admin_security_scope_all() },
+                          { value: 'mine', label: m.admin_security_scope_mine() },
+                        ]}
+                      />
+                      <Button size="sm" icon={<Download aria-hidden />} loading={exportMutation.isPending} onClick={() => exportMutation.mutate()}>
+                        {m.admin_security_export()}
+                      </Button>
+                    </>
+                  )}
+                  {dataActions}
                 </>
               )}
             >
@@ -138,6 +153,7 @@ export default function SecurityAuditLog() {
                   }}
                 />
               )}
+              end={dataActions}
             >
               {filterControls(
                 <Select

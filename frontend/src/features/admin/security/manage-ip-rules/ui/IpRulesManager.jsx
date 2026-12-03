@@ -7,6 +7,7 @@ import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Button, EmptyState, Field, Input, QueryState, Select } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Toolbar } from '@/shared/ui/layout'
 
@@ -21,6 +22,13 @@ const ACTIONS = [
   { value: 'block', label: m.admin_ip_action_block() },
   { value: 'allow_admin', label: m.admin_ip_action_allow_admin() },
 ]
+const CSV_COLUMNS = [
+  { key: 'cidr', label: m.admin_ip_cidr() },
+  { label: m.admin_ip_action(), value: (rule) => (rule.action === 'block' ? m.admin_ip_action_block() : m.admin_ip_action_allow_admin()) },
+  { key: 'reason', label: m.admin_ip_reason() },
+  { label: m.admin_ip_source(), value: (rule) => (rule.source === 'auto' ? m.admin_ip_source_auto() : rule.created_by_email || m.admin_ip_source_manual()) },
+  { label: m.admin_ip_expires(), value: (rule) => rule.expires_at || m.admin_ip_never() },
+]
 const EMPTY = { cidr: '', action: 'block', reason: '', duration: '24h' }
 
 /** Danh sách và form thêm quy tắc IP (chặn / cho phép vào quản trị). */
@@ -28,6 +36,7 @@ export default function IpRulesManager() {
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState(EMPTY)
   const query = useQuery({ queryKey: securityAlertKeys.ipRules, queryFn: ({ signal }) => getIpRules({ signal }) })
+  const rules = query.data || []
   const refresh = () => queryClient.invalidateQueries({ queryKey: securityAlertKeys.ipRules })
   const onError = (error) => toast.error(getApiErrorMessage(error, m.admin_access_load_error()))
   const create = useMutation({
@@ -105,13 +114,23 @@ export default function IpRulesManager() {
           <Field label={m.admin_ip_reason()}><Input required maxLength={500} value={draft.reason} onChange={set('reason')} /></Field>
         </Toolbar>
       </form>
-      <div className="px-3 pt-3"><Alert tone="info" title={m.admin_ip_allow_hint()} /></div>
+      <div className="flex flex-wrap items-start gap-2 px-3 pt-3">
+        <Alert tone="info" title={m.admin_ip_allow_hint()} className="min-w-0 flex-1 basis-64" />
+        <DataActions
+          rows={rules}
+          columns={CSV_COLUMNS}
+          filename="quy-tac-ip"
+          exportLabel={m.admin_ip_export({ count: rules.length })}
+          onRefresh={() => query.refetch()}
+          refreshing={query.isFetching}
+        />
+      </div>
       <QueryState
         query={query}
         errorTitle={m.admin_access_load_error()}
         empty={<EmptyState icon={<Globe />} title={m.admin_ip_empty()} />}
       >
-        {(rules) => <DataTable columns={columns} rows={rules} rowKey="id" caption={m.admin_access_tab_ip()} />}
+        {(data) => <DataTable columns={columns} rows={data} rowKey="id" caption={m.admin_access_tab_ip()} />}
       </QueryState>
     </>
   )

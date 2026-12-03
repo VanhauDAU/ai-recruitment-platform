@@ -17,6 +17,17 @@ function aliasesCell(aliases) {
   )
 }
 
+/** Cột CSV của bảng kỹ năng: chữ thuần, cùng nhãn với bảng. */
+export const SKILL_CSV_COLUMNS = [
+  { key: 'name', label: m.admin_catalog_col_name() },
+  { key: 'group_name', label: m.admin_catalog_col_group() },
+  { key: 'aliases', label: m.admin_catalog_col_aliases() },
+  { label: m.admin_catalog_source(), value: (skill) => SOURCE_LABELS[skill.source]?.() || skill.source },
+  { key: 'created_at', label: m.admin_catalog_col_created() },
+  { key: 'usage_total', label: m.admin_catalog_col_usage() },
+  { key: 'is_active', label: m.admin_catalog_col_active() },
+]
+
 /** Cột bảng kỹ năng; tên, ngày thêm và lượt dùng sắp xếp phía server. */
 export function skillColumns({ options, onEdit, onAssignGroup, onToggle }) {
   return [

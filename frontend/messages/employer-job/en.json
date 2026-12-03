@@ -677,5 +677,7 @@
   "employer_job_location_pin_save": "Save location",
   "employer_job_location_pin_remove": "Remove pin",
   "employer_job_location_pin_map_label": "Map for choosing the workplace location",
-  "employer_job_select_placeholder": "Choose a job"
+  "employer_job_select_placeholder": "Choose a job",
+  "employer_job_list_csv_code": "Job code",
+  "employer_job_list_export_scope": "Export {count} jobs on page {page} as CSV"
 }

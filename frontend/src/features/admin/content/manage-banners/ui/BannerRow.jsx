@@ -6,7 +6,7 @@ import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Badge, IconButton, Switch } from '@/shared/ui/core'
-import { SCHEDULE_TAGS } from '../model/banner-form'
+import { SCHEDULE_TAGS, bannerName } from '../model/banner-form'
 
 function Thumbnail({ banner }) {
   const image = banner.image_url || banner.company?.cover_image_url
@@ -22,7 +22,7 @@ function scheduleText(banner) {
 export default function BannerRow({ banner, index, total, busy, onEdit, onDelete, onMove, onToggle }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: banner.id })
   const state = SCHEDULE_TAGS[banner.schedule_state] || SCHEDULE_TAGS.off
-  const name = banner.title || banner.company?.trade_name || banner.company?.company_name || '—'
+  const name = bannerName(banner)
   return (
     <li
       ref={setNodeRef}

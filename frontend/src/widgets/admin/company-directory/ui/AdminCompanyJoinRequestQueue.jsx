@@ -7,14 +7,25 @@ import {
   getAdminCompanyJoinRequests,
 } from '@/entities/company/admin-company'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, Pagination, QueryState, Segmented, TextLink } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 
 const PAGE_SIZE = 20
+const reviewerLabel = (row) => (row.awaiting_admin ? m.admin_join_request_reviewer_admin() : m.admin_join_request_reviewer_owner())
+const CSV_COLUMNS = [
+  { key: 'requester_name', label: m.admin_join_request_csv_requester() },
+  { key: 'requester_email', label: m.admin_join_request_csv_email() },
+  { key: 'requester_position', label: m.admin_join_request_csv_position() },
+  { key: 'company_name', label: m.admin_join_request_csv_company() },
+  { label: m.admin_join_request_csv_reviewer(), value: reviewerLabel },
+  { key: 'created_at', label: m.admin_join_request_csv_created() },
+]
 
 /**
  * "Duyệt tham gia" requests. Owners decide their own company's requests; an
@@ -68,9 +79,7 @@ export default function AdminCompanyJoinRequestQueue({ companyPublicId }) {
     {
       key: 'reviewer',
       title: 'Người duyệt',
-      render: (row) => (row.awaiting_admin
-        ? <Badge tone="warning">Quản trị viên</Badge>
-        : <Badge tone="info">Quản lý công ty</Badge>),
+      render: (row) => <Badge tone={row.awaiting_admin ? 'warning' : 'info'}>{reviewerLabel(row)}</Badge>,
     },
     { key: 'created_at', title: 'Gửi lúc', render: (row) => formatDateTime(row.created_at, { dateStyle: 'medium' }) },
     {
@@ -105,7 +114,18 @@ export default function AdminCompanyJoinRequestQueue({ companyPublicId }) {
       title="Yêu cầu tham gia công ty"
       description="Duyệt tham gia là việc của quản lý công ty. Quản trị viên chỉ duyệt khi công ty chưa có quản lý đã xác thực tài khoản."
     >
-      <Toolbar>
+      {/* Phạm vi và trang giữ trong state cục bộ nên không có liên kết chia sẻ. */}
+      <Toolbar
+        end={(
+          <DataActions
+            rows={query.data?.results || []}
+            columns={CSV_COLUMNS}
+            filename={`yeu-cau-tham-gia-cong-ty-trang-${page}`}
+            onRefresh={() => query.refetch()}
+            refreshing={query.isFetching}
+          />
+        )}
+      >
         <Segmented
           size="sm"
           value={scope}

@@ -1,15 +1,18 @@
 import { KanbanSquareIcon, ListIcon } from 'lucide-react'
 import { EmployerJobSelect } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
-import { Button, Combobox, SearchInput, Segmented } from '@/shared/ui/core'
+import { Button, Combobox, SearchInput, Segmented, Select } from '@/shared/ui/core'
 import { FilterChips, Toolbar } from '@/shared/ui/layout'
 import { DeleteApplicationsButton } from '@/features/employer/candidate/delete-applications'
+import { sortOptions } from '../model/application-workspace'
 import ApplicationFilterSheet from './ApplicationFilterSheet'
 
 /**
  * Thanh lọc trên bảng hồ sơ: tìm (gõ tới đâu lọc tới đó), tin, chiến dịch, kiểu xem; dưới là
  * bộ lọc nhanh "Cần chú ý" (chỉ ở bảng) và "Xóa bộ lọc". `compact` (điện thoại): tin, chiến dịch,
  * trạng thái và "Cần chú ý" gom vào nút "Bộ lọc" mở tấm đáy để danh sách lên ngay dưới ô tìm.
+ * Bảng trên màn rộng sắp xếp bằng tiêu đề cột; điện thoại (bảng thành thẻ) và Kanban không có
+ * tiêu đề cột nên có ô "Sắp xếp" riêng (gồm "Phù hợp nhất (AI)" khi bật xếp hạng).
  */
 export default function ApplicationToolbar({ workspace, counts, compact = false }) {
   const { filters, summary, view } = workspace
@@ -43,6 +46,14 @@ export default function ApplicationToolbar({ workspace, counts, compact = false 
           </>
         )}
       >
+        {(compact || view === 'kanban') && (
+          <Select
+            aria-label={m.employer_workspace_app_sort()}
+            options={sortOptions(workspace.rankingEnabled)}
+            value={workspace.ordering || 'newest'}
+            onChange={(value) => workspace.setOrdering(value === 'newest' ? '' : value)}
+          />
+        )}
         {!compact && (
           <>
             <div className="w-full sm:w-56">

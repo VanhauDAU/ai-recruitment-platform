@@ -8,6 +8,18 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — Cụm nút dữ liệu (tải lại · xuất CSV · in) trên mọi trang danh sách quản trị và NTD
+
+- `DataActions` gắn vào toàn bộ danh sách còn thiếu: 22 màn quản trị (hàng chờ công ty, báo cáo, xác minh tên miền, tài khoản, danh mục, thẻ/chuyên mục blog, banner, mẫu/vị trí/CV người dùng, cảnh báo, phiên, quản trị viên, IP, truy cập dữ liệu) và 11 màn NTD (tin, chiến dịch, hồ sơ, yêu cầu kết nối, lịch phỏng vấn, kho/chặn/tìm ứng viên, thông báo, lịch sử hoạt động, các tab danh sách của chiến dịch). Trang đã có xuất từ máy chủ (hồ sơ ứng tuyển, CV của tin/chiến dịch) giữ nút đó, chỉ thêm tải lại và in; nhật ký bảo mật chỉ thêm tải lại.
+- CSV và bản in dùng chung một bộ cột chỉ gồm thông tin người đọc cần (bỏ mã nội bộ, slug, thứ tự…); ngày giờ ISO thành "04/12/2026 18:30", tên file kèm ngày xuất. Cả hai mở đầu bằng nhận diện ProCV (tên miền), tên danh sách, thời điểm và số dòng.
+- Nút In không còn in cả khung ứng dụng: dựng tài liệu riêng trong iframe (`shared/lib/print-table.js`) có logo ProCV, tiêu đề, bảng lặp tiêu đề cột mỗi trang, cột số căn phải, khổ ngang khi từ 6 cột, chân trang "Xuất từ ProCV · procv.site" và số trang.
+
+#### Fixed — Nền cho menu lọc thông báo/nhật ký NTD, thanh tab trang công ty; sắp xếp hồ sơ trên mobile
+
+- Trang Thông báo hệ thống và Lịch sử hoạt động: cột lọc nhóm trên desktop nằm trong khối nền trắng như Panel.
+- Trang công ty: thanh tab Bố cục/Nội dung/Người biên tập dùng khung tab nổi bật của trang chiến dịch; khung tách thành `shared/ui/layout/tab-frame.css` (trang dùng tự import để CSS chỉ tải cùng trang).
+- Quản lý CV: ô "Sắp xếp hồ sơ" (mới/cũ nhất, tên, phù hợp nhất theo AI khi bật xếp hạng) trên điện thoại và ở chế độ Kanban, nơi không có tiêu đề cột để bấm.
+
 #### Changed — Trang chi tiết chiến dịch: thanh tab nổi bật, nội dung tab thành một vùng thống nhất
 
 - Thanh tab và nội dung các tab nằm chung một khung (`campaign-workspace.css`, CSS lười chỉ tải cùng trang): thanh tab nền trắng dính trên cùng khi cuộn, tab đang chọn nền xanh nhạt + gạch chân màu thương hiệu, số đếm dạng huy hiệu; vùng nội dung nền nhạt chứa các panel. Trên mobile khung tràn sát mép, dải tab cuộn ngang.

@@ -12,12 +12,26 @@ import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Checkbox, EmptyState, IconButton, Pagination, QueryState, SearchInput, Select, Sheet } from '@/shared/ui/core'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 
 const PAGE_SIZE = 20
 const SOURCES = { builder: m.admin_cv_source_builder, uploaded: m.admin_cv_source_uploaded, imported: m.admin_cv_source_imported }
 const STATUSES = { draft: m.admin_cv_cv_draft, published: m.admin_cv_cv_published, archived: m.admin_cv_cv_archived }
+// Chỉ thông tin quản lý như trên bảng, không có nội dung CV.
+const CSV_COLUMNS = [
+  { key: 'public_id', label: m.admin_cv_col_cv_id() },
+  { key: 'candidate_public_id', label: m.admin_cv_col_candidate_id() },
+  { key: 'template_name', label: m.admin_cv_col_template() },
+  { label: m.admin_cv_col_source(), value: (row) => SOURCES[row.source]?.() || row.source },
+  { label: m.admin_cv_filter_import_failed(), value: (row) => (row.import_status === 'failed' ? row.import_failure_code || m.admin_cv_unknown() : '') },
+  { key: 'language', label: m.admin_cv_col_language() },
+  { label: m.admin_cv_col_status(), value: (row) => STATUSES[row.lifecycle_status]?.() || row.lifecycle_status },
+  { key: 'is_locked', label: m.admin_cv_is_locked() },
+  { key: 'application_count', label: m.admin_cv_col_applications() },
+  { key: 'updated_at', label: m.admin_cv_col_updated() },
+]
 const options = (labels, allLabel) => [{ value: '', label: allLabel }, ...Object.entries(labels).map(([value, label]) => ({ value, label: label() }))]
 
 // Xem nội dung và khóa CV đều cần lý do; lý do được ghi nhật ký.
@@ -101,6 +115,7 @@ export default function AdminCvUserCvs() {
   const table = (rows) => (
     <DataTable columns={columns} rows={rows} loading={query.isPending} caption={m.admin_cv_tab_user_cvs()} className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined} />
   )
+  const cvs = query.data?.results || []
   const toggle = (key) => (checked) => list.set({ [key]: checked ? 'true' : '' })
   const reasonAction = action && REASON_ACTIONS[action.kind]
 
@@ -108,7 +123,19 @@ export default function AdminCvUserCvs() {
     <>
       <Alert tone="info" title={m.admin_cv_user_cvs_hint()} />
       <Panel flush>
-        <Toolbar start={<SearchInput value={list.search} onChange={list.setSearch} aria-label={m.admin_cv_search_cvs()} placeholder={m.admin_cv_search_cvs()} />}>
+        <Toolbar
+          start={<SearchInput value={list.search} onChange={list.setSearch} aria-label={m.admin_cv_search_cvs()} placeholder={m.admin_cv_search_cvs()} />}
+          end={(
+            <DataActions
+              rows={cvs}
+              columns={CSV_COLUMNS}
+              filename={`cv-ung-vien-trang-${list.page}`}
+              exportLabel={m.admin_cv_user_cvs_export({ count: cvs.length, page: list.page })}
+              onRefresh={() => query.refetch()}
+              refreshing={query.isFetching}
+            />
+          )}
+        >
           <Select aria-label={m.admin_cv_col_source()} value={list.filters.source} onChange={(source) => list.set({ source })} options={options(SOURCES, m.admin_cv_any_source())} className="w-full sm:w-40" />
           <Select aria-label={m.admin_cv_col_status()} value={list.filters.status} onChange={(status) => list.set({ status })} options={options(STATUSES, m.admin_cv_any_status())} className="w-full sm:w-40" />
           <Checkbox checked={list.filters.import_failed === 'true'} onChange={toggle('import_failed')}>{m.admin_cv_filter_import_failed()}</Checkbox>

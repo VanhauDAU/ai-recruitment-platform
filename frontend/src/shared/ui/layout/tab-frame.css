@@ -1,0 +1,54 @@
+/* Khung tab của trang workspace (chi tiết chiến dịch, trang công ty): thanh tab dính trên cùng nền
+   trắng, vùng nội dung nền nhạt gắn liền bên dưới để mọi khối của tab đọc như một vùng. Gắn
+   `className="ds-tab-frame"` cho Tabs. Không import trong shared: trang dùng tự import file này để
+   CSS chỉ tải cùng trang (giữ ngân sách CSS khởi tạo). */
+.ds-tab-frame {
+  border: 1px solid var(--ds-line);
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--ds-subtle) 70%, var(--ds-surface));
+}
+.ds-tab-frame > .ds-tabs__list {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  gap: 2px;
+  padding: 6px 8px 0;
+  border-bottom: 1px solid var(--ds-line);
+  border-radius: 15px 15px 0 0;
+  background: var(--ds-surface);
+  box-shadow: 0 1px 0 var(--ds-line), 0 6px 12px -10px rgb(15 23 42 / 0.25);
+}
+.ds-tab-frame .ds-tab {
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 10px 10px 0 0;
+  font-size: 14.5px;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.ds-tab-frame .ds-tab > svg { color: var(--ds-fg-subtle); }
+.ds-tab-frame .ds-tab:hover:not([data-disabled]):not([data-active]) { background: var(--ds-subtle); }
+.ds-tab-frame .ds-tab[data-active] { background: var(--ds-brand-soft); color: var(--ds-brand-strong); }
+.ds-tab-frame .ds-tab[data-active] > svg { color: var(--ds-brand-strong); }
+.ds-tab-frame .ds-tabs__indicator { height: 3px; border-radius: 3px 3px 0 0; background: var(--ds-brand); }
+.ds-tab-frame .ds-tab__count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ds-subtle);
+  color: var(--ds-fg-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.ds-tab-frame .ds-tab[data-active] .ds-tab__count { background: var(--ds-brand); color: #ffffff; }
+.ds-tab-frame > .ds-tabs__panel { padding: 20px; }
+@media (max-width: 767.98px) {
+  .ds-tab-frame { margin: 0 calc(var(--ds-page-gutter, 16px) * -1); border-width: 1px 0; border-radius: 0; }
+  .ds-tab-frame > .ds-tabs__list { padding: 4px 8px 0; border-radius: 0; }
+  .ds-tab-frame .ds-tab { height: 42px; padding: 0 12px; font-size: 14px; }
+  .ds-tab-frame > .ds-tabs__panel { padding: 12px var(--ds-page-gutter, 16px) 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-tab-frame .ds-tab, .ds-tab-frame .ds-tabs__indicator { transition: none; }
+}

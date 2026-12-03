@@ -10,7 +10,14 @@ import {
 } from 'lucide-react'
 import { useEmployerReadiness } from '@/entities/account/employer-profile'
 import { campaignKeys, getCampaignOptions } from '@/entities/campaign/campaign'
-import { EMPLOYER_JOB_STATUS_FILTERS, getEmployerJobPage, jobKeys } from '@/entities/job/job'
+import {
+  EMPLOYER_JOB_STATUS_FILTERS,
+  employerJobStatus,
+  formatLocations,
+  getEmployerJobPage,
+  jobDisplayTitle,
+  jobKeys,
+} from '@/entities/job/job'
 import { useJobActions } from '@/features/employer/job/manage-job'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
@@ -18,6 +25,7 @@ import { employerAppPath } from '@/shared/config/portals'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatNumber } from '@/shared/lib/format'
 import { Button, Combobox, EmptyState, LinkButton, Pagination, QueryState, SearchInput } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { FilterChips, Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
 import { jobListColumns } from './job-list-columns'
@@ -36,6 +44,18 @@ const STATUS_ICONS = {
 const ATTENTION_FILTERS = [
   { value: 'unviewed', label: m.employer_job_list_attention_unviewed },
   { value: 'expiring', label: m.employer_job_list_attention_expiring },
+]
+// CSV chỉ gồm số liệu bảng đã hiện; không có tên ứng viên của ô "Ứng viên gần đây".
+const CSV_COLUMNS = [
+  { key: 'code', label: m.employer_job_list_csv_code() },
+  { label: m.employer_job_list_col_job(), value: jobDisplayTitle },
+  { label: m.employer_job_list_col_status(), value: (job) => employerJobStatus(job).label },
+  { label: m.employer_job_preview_filter_location(), value: formatLocations },
+  { key: 'campaign_name', label: m.employer_campaign_list_col_campaign() },
+  { label: m.employer_job_list_col_candidates(), value: (job) => job.candidate_count ?? job.application_count ?? 0 },
+  { key: 'unviewed_application_count', label: m.employer_job_header_unviewed() },
+  { key: 'view_count', label: m.employer_job_list_col_views() },
+  { label: m.employer_job_list_col_closes(), value: (job) => job.closes_on || job.deadline },
 ]
 
 /** Danh sách tin của công ty: lọc trạng thái, việc cần xử lý, chiến dịch, tìm kiếm và sắp xếp theo cột. */
@@ -96,7 +116,19 @@ export default function EmployerJobList() {
               onChange={list.setSearch}
             />
           )}
-          end={hasFilters && <Button variant="ghost" onClick={list.clear}>{m.employer_job_list_clear_filters()}</Button>}
+          end={(
+            <>
+              {hasFilters && <Button variant="ghost" onClick={list.clear}>{m.employer_job_list_clear_filters()}</Button>}
+              <DataActions
+                rows={page?.results}
+                columns={CSV_COLUMNS}
+                filename={`tin-tuyen-dung-trang-${list.page}`}
+                exportLabel={m.employer_job_list_export_scope({ count: page?.results?.length || 0, page: list.page })}
+                onRefresh={() => jobsQuery.refetch()}
+                refreshing={jobsQuery.isFetching}
+              />
+            </>
+          )}
         >
           <div className="w-full sm:w-64">
             <Combobox

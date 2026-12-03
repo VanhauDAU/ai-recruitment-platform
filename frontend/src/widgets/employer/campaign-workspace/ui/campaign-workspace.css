@@ -1,58 +1,7 @@
-/* Khung tab của trang chi tiết chiến dịch: thanh tab dính trên cùng và vùng nội dung nền nhạt
-   gắn liền bên dưới, để mọi khối của tab đọc như một vùng. CSS lười, chỉ tải cùng trang này. */
-.campaign-tabs {
-  border: 1px solid var(--ds-line);
-  border-radius: 16px;
-  background: color-mix(in oklab, var(--ds-subtle) 70%, var(--ds-surface));
-}
-.campaign-tabs > .ds-tabs__list {
-  position: sticky;
-  z-index: 10;
-  top: 0;
-  gap: 2px;
-  padding: 6px 8px 0;
-  border-bottom: 1px solid var(--ds-line);
-  border-radius: 15px 15px 0 0;
-  background: var(--ds-surface);
-  box-shadow: 0 1px 0 var(--ds-line), 0 6px 12px -10px rgb(15 23 42 / 0.25);
-}
-.campaign-tabs .ds-tab {
-  height: 44px;
-  padding: 0 14px;
-  border-radius: 10px 10px 0 0;
-  font-size: 14.5px;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-.campaign-tabs .ds-tab > svg { color: var(--ds-fg-subtle); }
-.campaign-tabs .ds-tab:hover:not([data-disabled]):not([data-active]) { background: var(--ds-subtle); }
-.campaign-tabs .ds-tab[data-active] { background: var(--ds-brand-soft); color: var(--ds-brand-strong); }
-.campaign-tabs .ds-tab[data-active] > svg { color: var(--ds-brand-strong); }
-.campaign-tabs .ds-tabs__indicator { height: 3px; border-radius: 3px 3px 0 0; background: var(--ds-brand); }
-.campaign-tabs .ds-tab__count {
-  min-width: 22px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--ds-subtle);
-  color: var(--ds-fg-muted);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 18px;
-  text-align: center;
-}
-.campaign-tabs .ds-tab[data-active] .ds-tab__count { background: var(--ds-brand); color: #ffffff; }
-.campaign-tabs > .ds-tabs__panel { padding: 20px; }
+/* Riêng trang chi tiết chiến dịch, bổ sung cho khung tab chung `ds-tab-frame`. */
 /* Nhãn ô số liệu xuống dòng tự nhiên, dấu giải thích bám theo chữ thay vì dạt sang lề phải. */
 .campaign-tabs .ds-stat__label { display: block; line-height: 1.45; }
 .campaign-tabs .ds-stat__label > :first-child:not(button) { display: inline-block; margin-right: 6px; vertical-align: -2px; }
-@media (max-width: 767.98px) {
-  .campaign-tabs { margin: 0 calc(var(--ds-page-gutter, 16px) * -1); border-width: 1px 0; border-radius: 0; }
-  .campaign-tabs > .ds-tabs__list { padding: 4px 8px 0; border-radius: 0; }
-  .campaign-tabs .ds-tab { height: 42px; padding: 0 12px; font-size: 14px; }
-  .campaign-tabs > .ds-tabs__panel { padding: 12px var(--ds-page-gutter, 16px) 16px; }
-}
 @media (max-width: 639.98px) {
   .campaign-tabs .ds-stat-tiles > .ds-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .campaign-tabs .ds-tab, .campaign-tabs .ds-tabs__indicator { transition: none; }
 }
