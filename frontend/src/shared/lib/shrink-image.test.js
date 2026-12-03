@@ -51,4 +51,12 @@ describe('shrinkImage', () => {
     const png = bigFile()
     expect(await shrinkImage(png, LIMIT)).toBe(png)
   })
+
+  it('re-encodes a small image of another format when forced', async () => {
+    stubBrowser({ width: 400, height: 200 })
+    const gif = new File([new Uint8Array(500)], 'banner.gif', { type: 'image/gif' })
+
+    expect(await shrinkImage(gif, LIMIT)).toBe(gif)
+    expect(await shrinkImage(gif, { ...LIMIT, force: true })).toMatchObject({ name: 'banner.webp', type: 'image/webp' })
+  })
 })

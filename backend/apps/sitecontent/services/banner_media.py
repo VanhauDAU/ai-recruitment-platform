@@ -1,5 +1,6 @@
 """Upload ảnh banner (carousel trang chủ và các vị trí banner khác)."""
 
+from django.conf import settings
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
@@ -10,25 +11,22 @@ from ..models import Banner
 
 BANNER_DIRECTORY = 'site/banners'
 BANNER_MAX_SIDE = 2400
-# Slide "ảnh + link" của carousel trang chủ: khuyến nghị 1600×600 (8:3). Trang quản trị
-# cắt ảnh về đúng khung trước khi gửi; mức sàn 960×360 nhận được ảnh banner
-# 1000 px phổ biến mà vẫn đủ nét ở khung ~870 px của carousel.
-HERO_IMAGE_MAX_BYTES = 1536 * 1024
-HERO_IMAGE_MIN_SIZE = (960, 360)
-HERO_IMAGE_RATIO = (2.4, 3.0)
-# Banner Bảng tin NTD: khung 7:3, chuẩn 1400×600, hiện 2 banner cạnh nhau.
-EMPLOYER_IMAGE_MIN_SIZE = (1050, 450)
-EMPLOYER_IMAGE_RATIO = (2.2, 2.5)
-DEFAULT_MAX_BYTES = 1024 * 1024
-DEFAULT_MIN_SIZE = (400, 200)
+# Trang quản trị đã nén ảnh và cắt về đúng khung trước khi gửi (slide ảnh trang chủ
+# 1600×600, Bảng tin NTD 1400×600); server vẫn mã hóa lại và thu nhỏ về BANNER_MAX_SIDE.
+# Vì vậy trần dung lượng là trần chung của ảnh tải lên (IMAGE_UPLOAD_MAX_SIZE) và mức sàn
+# tính theo khung hiển thị thật thay vì kích thước khuyến nghị: carousel trang chủ rộng
+# ~870 px, mỗi banner Bảng tin NTD ~490 px. Vị trí khác chỉ chặn ảnh vụn, để các cỡ banner
+# phổ biến như 728×90 (chèn ngang) hay 300×600 (sidebar) vẫn nhận.
+FRAME_RULES = {
+    (Banner.Placement.HOME_HERO, Banner.Kind.IMAGE): ((800, 300), (2.4, 3.0)),
+    (Banner.Placement.EMPLOYER_DASHBOARD, Banner.Kind.IMAGE): ((700, 300), (2.2, 2.5)),
+}
+DEFAULT_MIN_SIZE = (200, 60)
 
 
 def _rules(placement, kind):
-    if kind == Banner.Kind.IMAGE and placement == Banner.Placement.HOME_HERO:
-        return HERO_IMAGE_MAX_BYTES, HERO_IMAGE_MIN_SIZE, HERO_IMAGE_RATIO
-    if kind == Banner.Kind.IMAGE and placement == Banner.Placement.EMPLOYER_DASHBOARD:
-        return HERO_IMAGE_MAX_BYTES, EMPLOYER_IMAGE_MIN_SIZE, EMPLOYER_IMAGE_RATIO
-    return DEFAULT_MAX_BYTES, DEFAULT_MIN_SIZE, None
+    """``(min_size, ratio)``; ``ratio`` là ``None`` khi vị trí không có khung cố định."""
+    return FRAME_RULES.get((placement, kind), (DEFAULT_MIN_SIZE, None))
 
 
 def _ratio_error(placement):
@@ -37,19 +35,34 @@ def _ratio_error(placement):
     return _('Ảnh banner trang chủ cần tỉ lệ khoảng 8:3, ví dụ 1600×600 px.')
 
 
+# EXIF Orientation 5–8 xoay 90°: ảnh chụp điện thoại lưu dọc nhưng hiển thị ngang.
+_ROTATED_ORIENTATIONS = {5, 6, 7, 8}
+
+
+def _displayed_size(image):
+    """Kích thước sau khi xoay theo EXIF, đúng như ảnh được lưu (``reencode_image`` xoay)."""
+    width, height = image.size
+    if image.getexif().get(0x0112) in _ROTATED_ORIENTATIONS:
+        return height, width
+    return width, height
+
+
 def upload_banner_image(*, upload, placement, kind, request=None):
     """Kiểm tra dung lượng, kích thước, tỉ lệ rồi lưu vào public media."""
     if upload is None:
         raise ValidationError({'file': _('Chọn file ảnh.')})
-    max_bytes, (min_width, min_height), ratio = _rules(placement, kind)
+    (min_width, min_height), ratio = _rules(placement, kind)
+    max_bytes = settings.IMAGE_UPLOAD_MAX_SIZE
     if getattr(upload, 'size', 0) > max_bytes:
-        raise ValidationError({'file': _('Ảnh tối đa %(size)s KB.') % {'size': max_bytes // 1024}})
+        raise ValidationError(
+            {'file': _('Ảnh tối đa %(size)s MB.') % {'size': f'{max_bytes / 1024 / 1024:g}'}}
+        )
     validate_image_upload(upload)
 
     upload.seek(0)
     try:
         with open_bounded_image(upload) as image:
-            width, height = image.size
+            width, height = _displayed_size(image)
             is_gif = image.format == 'GIF'
     except UnsafeImage as error:
         raise ValidationError({'file': _('Không đọc được file ảnh.')}) from error

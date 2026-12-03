@@ -46,8 +46,8 @@ msgstr "Choose an image file."
 msgid "Chỉ nhận ảnh JPEG, PNG hoặc WebP."
 msgstr "Only JPEG, PNG or WebP images are accepted."
 
-msgid "Ảnh tối đa %(size)s KB."
-msgstr "Images can be at most %(size)s KB."
+msgid "Ảnh tối đa %(size)s MB."
+msgstr "Images can be up to %(size)s MB."
 
 msgid "Không đọc được file ảnh."
 msgstr "The image file could not be read."

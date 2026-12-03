@@ -64,7 +64,7 @@ describe('BannerFormSheet image upload', () => {
       expect.objectContaining({ name: 'bcons.webp' }),
       { placement: 'home_hero', kind: 'image' },
     ))
-    expect(mocks.cropToFile).toHaveBeenCalledWith('blob:source', expect.objectContaining({ width: 1000 }), expect.objectContaining({ maxWidth: 1600 }))
+    expect(mocks.cropToFile).toHaveBeenCalledWith('blob:source', expect.objectContaining({ width: 1000 }), expect.objectContaining({ width: 1600, aspect: 8 / 3 }))
   })
 
   it('keeps employer dashboard banners to image + link and crops them to 7:3', async () => {
@@ -81,7 +81,7 @@ describe('BannerFormSheet image upload', () => {
       expect.objectContaining({ name: 'bcons.webp' }),
       { placement: 'employer_dashboard', kind: 'image' },
     ))
-    expect(mocks.cropToFile).toHaveBeenCalledWith('blob:source', expect.anything(), expect.objectContaining({ maxWidth: 1400 }))
+    expect(mocks.cropToFile).toHaveBeenCalledWith('blob:source', expect.anything(), expect.objectContaining({ width: 1400, aspect: 7 / 3 }))
   })
 
   it('uploads images of other placements without cropping', async () => {

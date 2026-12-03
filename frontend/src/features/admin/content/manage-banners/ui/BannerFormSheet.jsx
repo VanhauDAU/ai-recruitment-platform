@@ -72,9 +72,11 @@ export default function BannerFormSheet({ banner, onClose, onSaved, renderPrevie
   })
 
   const titleLabel = kind === 'image' ? m.admin_banner_name() : kind === 'company' ? m.admin_banner_title_override() : m.admin_banner_title()
+  // Chỉ carousel trang chủ và Bảng tin NTD có khung cắt; vị trí khác giữ tỉ lệ ảnh gốc.
   const imageHint = isEmployer
     ? m.admin_banner_image_hint_employer()
-    : kind === 'image' && isHero ? m.admin_banner_image_hint_hero() : m.admin_banner_image_hint_promo()
+    : !isHero ? m.admin_banner_image_hint_free()
+      : kind === 'image' ? m.admin_banner_image_hint_hero() : m.admin_banner_image_hint_promo()
 
   return (
     <Sheet

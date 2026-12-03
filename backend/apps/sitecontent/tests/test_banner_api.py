@@ -1,3 +1,4 @@
+import os
 from datetime import timedelta
 from io import BytesIO
 
@@ -24,6 +25,13 @@ def _image(width, height, fmt='PNG'):
     buffer = BytesIO()
     Image.new('RGB', (width, height), (16, 185, 129)).save(buffer, format=fmt)
     return SimpleUploadedFile(f'banner.{fmt.lower()}', buffer.getvalue(), f'image/{fmt.lower()}')
+
+
+def _noise_png(width, height):
+    """PNG nhiễu khó nén để vượt 1 MB như ảnh banner thiết kế thật."""
+    buffer = BytesIO()
+    Image.frombytes('RGB', (width, height), os.urandom(width * height * 3)).save(buffer, 'PNG')
+    return SimpleUploadedFile('heavy.png', buffer.getvalue(), 'image/png')
 
 
 class PublicBannerApiTests(APITestCase):
@@ -149,8 +157,9 @@ class AdminBannerApiTests(APITestCase):
 
     def test_hero_image_upload_requires_banner_ratio(self):
         self.assertEqual(self.upload(_image(1600, 1200)).status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(self.upload(_image(800, 300)).status_code, status.HTTP_400_BAD_REQUEST)
-        # Banner thiết kế sẵn 1000×360 (tỉ lệ 2,78) vẫn hợp lệ.
+        self.assertEqual(self.upload(_image(640, 240)).status_code, status.HTTP_400_BAD_REQUEST)
+        # Mức sàn theo khung ~870 px của carousel: banner 800×300 hay 1000×360 vẫn hợp lệ.
+        self.assertEqual(self.upload(_image(800, 300)).status_code, status.HTTP_201_CREATED)
         self.assertEqual(self.upload(_image(1000, 360)).status_code, status.HTTP_201_CREATED)
         # Ảnh minh họa của slide chữ không bị ràng buộc tỉ lệ 8:3.
         self.assertEqual(
@@ -190,9 +199,42 @@ class AdminBannerApiTests(APITestCase):
             return self.upload(_image(width, height), placement='employer_dashboard')
 
         self.assertEqual(upload(1600, 600).status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(upload(900, 400).status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(upload(560, 240).status_code, status.HTTP_400_BAD_REQUEST)
+        # Mỗi banner chỉ rộng ~490 px trên Bảng tin: ảnh 7:3 rộng 1000 px vẫn đủ nét.
+        self.assertEqual(upload(1000, 428).status_code, status.HTTP_201_CREATED)
         # Banner 1409×600 kiểu TopCV (tỉ lệ 2,35) hợp lệ.
         self.assertEqual(upload(1409, 600).status_code, status.HTTP_201_CREATED)
+
+    def test_common_banner_sizes_and_large_files_are_accepted(self):
+        # Ảnh chèn ngang 728×90 và thẻ sidebar 300×600 là cỡ banner phổ biến.
+        self.assertEqual(
+            self.upload(_image(728, 90), kind='promo', placement='blog_inline').status_code,
+            status.HTTP_201_CREATED,
+        )
+        self.assertEqual(
+            self.upload(_image(300, 600), kind='promo', placement='job_detail_sidebar').status_code,
+            status.HTTP_201_CREATED,
+        )
+        self.assertEqual(
+            self.upload(_image(150, 40), kind='promo', placement='blog_inline').status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
+        # PNG thiết kế nặng hơn 1 MB (mức trần cũ) vẫn nhận; server mã hóa lại khi lưu.
+        heavy = _noise_png(1600, 600)
+        self.assertGreater(heavy.size, 1024 * 1024)
+        uploaded = self.upload(heavy)
+        self.assertEqual(uploaded.status_code, status.HTTP_201_CREATED, uploaded.data)
+
+    def test_ratio_follows_exif_orientation(self):
+        # JPEG lưu dọc 600×1600, EXIF xoay 90° nên hiển thị (và được lưu) ngang 1600×600.
+        buffer = BytesIO()
+        exif = Image.Exif()
+        exif[0x0112] = 6
+        Image.new('RGB', (600, 1600), (16, 185, 129)).save(buffer, format='JPEG', exif=exif)
+        rotated = SimpleUploadedFile('phone.jpg', buffer.getvalue(), 'image/jpeg')
+        uploaded = self.upload(rotated)
+        self.assertEqual(uploaded.status_code, status.HTTP_201_CREATED, uploaded.data)
+        self.assertEqual((uploaded.data['width'], uploaded.data['height']), (1600, 600))
 
     def test_update_reorder_and_delete(self):
         first = self.create(title='Một').data

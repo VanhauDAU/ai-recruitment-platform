@@ -4,12 +4,18 @@ import { useFormContext, useWatch } from 'react-hook-form'
 import { HOME_HERO_PLACEMENT, uploadAdminBannerImage } from '@/entities/content/banner'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
+import { shrinkImage } from '@/shared/lib/shrink-image'
 import { toast } from '@/shared/lib/toast'
 import { Button, FileDrop } from '@/shared/ui/core'
 import { cropFrame, cropToFile } from '../model/crop-image'
 import BannerImageCropper from './BannerImageCropper'
 
-const ACCEPT = 'image/jpeg,image/png,image/webp'
+// Mọi ảnh trình duyệt đọc được; GIF/AVIF/BMP được đổi sang WebP (server chỉ nhận
+// JPEG/PNG/WebP). GIF động chỉ giữ khung đầu.
+const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp'
+const SERVER_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
+// Trùng trần cạnh server (BANNER_MAX_SIDE): ảnh lớn hơn được thu nhỏ và nén trên trình duyệt.
+const MAX_SIDE = 2400
 
 /**
  * Chọn ảnh -> cắt/căn theo khung của loại slide -> tải lên ngay. Control của ô `image_path` (đường
@@ -32,10 +38,13 @@ export default function BannerImageField({ onChange, hint }) {
     setValue('image_preview', url)
   }
 
-  async function upload(file) {
+  async function upload(file, { compress = false } = {}) {
     setUploading(true)
     try {
-      const saved = await uploadAdminBannerImage(file, currentTarget())
+      const ready = compress
+        ? await shrinkImage(file, { maxWidth: MAX_SIDE, maxHeight: MAX_SIDE, quality: 0.9, force: !SERVER_TYPES.has(file.type) })
+        : file
+      const saved = await uploadAdminBannerImage(ready, currentTarget())
       setImage(saved.path, saved.url)
       setPending(null)
     } catch (error) {
@@ -51,12 +60,12 @@ export default function BannerImageField({ onChange, hint }) {
     if (frame) {
       setPending({ source: URL.createObjectURL(file), name: file.name, frame })
     } else {
-      upload(file)
+      upload(file, { compress: true })
     }
   }
 
   async function confirmCrop(area) {
-    const cropped = await cropToFile(pending.source, area, { maxWidth: pending.frame.width, name: pending.name })
+    const cropped = await cropToFile(pending.source, area, { ...pending.frame, name: pending.name })
     await upload(cropped)
   }
 

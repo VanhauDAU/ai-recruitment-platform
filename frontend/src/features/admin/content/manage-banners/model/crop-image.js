@@ -25,13 +25,13 @@ function loadImage(src) {
 }
 
 /**
- * Vẽ vùng đã chọn (pixel của ảnh gốc) ra canvas đúng tỉ lệ khung.
- * Không phóng to: ảnh gốc nhỏ hơn `maxWidth` thì giữ nguyên độ phân giải vùng cắt.
+ * Vẽ vùng đã chọn (pixel của ảnh gốc) ra canvas đúng khung `width` × `width / aspect`.
+ * Vùng chọn nhỏ hơn (ảnh gốc nhỏ hoặc phóng to nhiều) được phóng lên cho đủ khung thay vì
+ * gửi ảnh nhỏ để server từ chối; hộp cắt đã cảnh báo khi ảnh có thể kém nét.
  */
-export async function cropToFile(src, area, { maxWidth, name = 'banner.webp' }) {
+export async function cropToFile(src, area, { width, aspect, name = 'banner.webp' }) {
   const image = await loadImage(src)
-  const width = Math.round(Math.min(maxWidth, area.width))
-  const height = Math.round(width * (area.height / area.width))
+  const height = Math.round(width / aspect)
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
