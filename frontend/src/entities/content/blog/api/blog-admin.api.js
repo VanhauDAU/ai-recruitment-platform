@@ -1,26 +1,7 @@
 import api from '@/shared/api/client'
-import { invalidateRequestCache } from '@/shared/api/request-deduplication'
 
 function data(request) {
   return request.then((response) => response.data)
-}
-
-export const adminBlogKeys = {
-  root: ['admin-blog'],
-  posts: (params = {}) => ['admin-blog', 'posts', params],
-  post: (publicId) => ['admin-blog', 'post', publicId],
-  summary: ['admin-blog', 'summary'],
-  categories: ['admin-blog', 'categories'],
-  tags: (params = {}) => ['admin-blog', 'tags', params],
-  media: (params = {}) => ['admin-blog', 'media', params],
-  pins: ['admin-blog', 'pins'],
-}
-
-export function invalidatePublicBlogCache(slug) {
-  invalidateRequestCache('blog-home')
-  invalidateRequestCache('blog-categories')
-  invalidateRequestCache('blog-pinned')
-  if (slug) invalidateRequestCache(`blog-post:${slug}`)
 }
 
 export function getAdminBlogPosts(params = {}, { signal } = {}) {
@@ -52,27 +33,15 @@ export function getAdminBlogCategories({ signal } = {}) {
 }
 
 export function createAdminBlogCategory(payload) {
-  return data(api.post('/admin/blog/categories/', payload)).then((result) => {
-    invalidateRequestCache('blog-categories')
-    invalidateRequestCache('blog-home')
-    return result
-  })
+  return data(api.post('/admin/blog/categories/', payload))
 }
 
 export function updateAdminBlogCategory(publicId, payload) {
-  return data(api.patch(`/admin/blog/categories/${publicId}/`, payload)).then((result) => {
-    invalidateRequestCache('blog-categories')
-    invalidateRequestCache('blog-home')
-    return result
-  })
+  return data(api.patch(`/admin/blog/categories/${publicId}/`, payload))
 }
 
 export function reorderAdminBlogCategories(publicIds) {
-  return data(api.post('/admin/blog/categories/reorder/', { public_ids: publicIds })).then((result) => {
-    invalidateRequestCache('blog-categories')
-    invalidateRequestCache('blog-home')
-    return result
-  })
+  return data(api.post('/admin/blog/categories/reorder/', { public_ids: publicIds }))
 }
 
 export function getAdminBlogTags(params = {}, { signal } = {}) {
@@ -102,31 +71,19 @@ export function getAdminBlogPins({ signal } = {}) {
 }
 
 export function createAdminBlogPin(payload) {
-  return data(api.post('/admin/blog/pins/', payload)).then((result) => {
-    invalidateRequestCache('blog-pinned')
-    return result
-  })
+  return data(api.post('/admin/blog/pins/', payload))
 }
 
 export function updateAdminBlogPin(publicId, payload) {
-  return data(api.patch(`/admin/blog/pins/${publicId}/`, payload)).then((result) => {
-    invalidateRequestCache('blog-pinned')
-    return result
-  })
+  return data(api.patch(`/admin/blog/pins/${publicId}/`, payload))
 }
 
 export function deleteAdminBlogPin(publicId) {
-  return data(api.delete(`/admin/blog/pins/${publicId}/`)).then((result) => {
-    invalidateRequestCache('blog-pinned')
-    return result
-  })
+  return data(api.delete(`/admin/blog/pins/${publicId}/`))
 }
 
 export function reorderAdminBlogPins(publicIds) {
-  return data(api.post('/admin/blog/pins/reorder/', { public_ids: publicIds })).then((result) => {
-    invalidateRequestCache('blog-pinned')
-    return result
-  })
+  return data(api.post('/admin/blog/pins/reorder/', { public_ids: publicIds }))
 }
 
 async function upload(path, file) {

@@ -1,4 +1,4 @@
-import { act, render, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CONSENT_STORAGE_KEY } from '../lib/consent-storage'
 import ConsentProvider from './ConsentProvider'
@@ -10,10 +10,9 @@ vi.mock('../api/consent.api', () => api)
 const ALL_ON = { necessary: true, preferences: true, analytics: true, marketing: true }
 const ALL_OFF = { necessary: true, preferences: false, analytics: false, marketing: false }
 
-let context
-function Probe() {
-  context = useConsent()
-  return null
+/** Live value of `useConsent()` under a real provider (`.current` follows re-renders). */
+function renderConsent() {
+  return renderHook(() => useConsent(), { wrapper: ConsentProvider }).result
 }
 
 function seedOptionalStorage() {
@@ -31,15 +30,15 @@ describe('ConsentProvider', () => {
 
   it('hides the banner for this session without recording a choice', async () => {
     api.getConsent.mockResolvedValue(null)
-    render(<ConsentProvider><Probe /></ConsentProvider>)
-    await waitFor(() => expect(context.status).toBe('ready'))
-    expect(context.isBannerVisible).toBe(true)
+    const context = renderConsent()
+    await waitFor(() => expect(context.current.status).toBe('ready'))
+    expect(context.current.isBannerVisible).toBe(true)
 
-    act(() => context.dismissBanner())
+    act(() => context.current.dismissBanner())
 
-    expect(context.isBannerVisible).toBe(false)
-    expect(context.isDecided).toBe(false)
-    expect(context.consent).toEqual(ALL_OFF)
+    expect(context.current.isBannerVisible).toBe(false)
+    expect(context.current.isDecided).toBe(false)
+    expect(context.current.consent).toEqual(ALL_OFF)
     expect(api.saveConsent).not.toHaveBeenCalled()
     expect(sessionStorage.getItem('procv_cookie_banner_dismissed')).toBe('1')
   })
@@ -47,9 +46,9 @@ describe('ConsentProvider', () => {
   it('purges optional storage the server-side consent does not allow', async () => {
     seedOptionalStorage()
     api.getConsent.mockResolvedValue({ ...ALL_OFF, preferences: true })
-    render(<ConsentProvider><Probe /></ConsentProvider>)
+    const context = renderConsent()
 
-    await waitFor(() => expect(context.status).toBe('ready'))
+    await waitFor(() => expect(context.current.status).toBe('ready'))
     expect(localStorage.getItem('search_history')).not.toBeNull()
     expect(localStorage.getItem('procv_campaign_ref_v1')).toBeNull()
   })
@@ -58,9 +57,9 @@ describe('ConsentProvider', () => {
     seedOptionalStorage()
     localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(ALL_ON))
     api.getConsent.mockRejectedValue(new Error('offline'))
-    render(<ConsentProvider><Probe /></ConsentProvider>)
+    const context = renderConsent()
 
-    await waitFor(() => expect(context.status).toBe('error'))
+    await waitFor(() => expect(context.current.status).toBe('error'))
     expect(localStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull()
     expect(localStorage.getItem('search_history')).toBeNull()
     expect(localStorage.getItem('saved_job_filter')).toBeNull()
@@ -68,12 +67,12 @@ describe('ConsentProvider', () => {
 
   it('deletes stored data as soon as the user withdraws a category', async () => {
     api.getConsent.mockResolvedValue(ALL_ON)
-    render(<ConsentProvider><Probe /></ConsentProvider>)
-    await waitFor(() => expect(context.status).toBe('ready'))
+    const context = renderConsent()
+    await waitFor(() => expect(context.current.status).toBe('ready'))
     seedOptionalStorage()
 
     api.saveConsent.mockResolvedValue(ALL_OFF)
-    await act(() => context.updateConsent(ALL_OFF))
+    await act(() => context.current.updateConsent(ALL_OFF))
 
     expect(localStorage.getItem('search_history')).toBeNull()
     expect(localStorage.getItem('saved_job_filter')).toBeNull()

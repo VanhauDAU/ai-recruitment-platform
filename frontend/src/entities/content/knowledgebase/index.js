@@ -1,5 +1,7 @@
 export * from './api/knowledgebase-admin.api'
 export * from './api/knowledgebase-public.api'
+export * from './api/knowledgebase-admin.keys'
+export * from './api/knowledgebase-public.keys'
 export * from './lib/knowledgebase-options'
 export * from './lib/knowledgebase-paths'
 export { default as KnowledgeArticleContent } from './ui/KnowledgeArticleContent'

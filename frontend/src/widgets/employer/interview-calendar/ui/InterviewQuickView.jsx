@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query'
 import { downloadInterviewCalendar, InterviewStub, interviewRoundLabel, isLiveInterview } from '@/entities/messaging/interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message as toast } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, LinkButton } from '@/shared/ui/core'
 
 /**

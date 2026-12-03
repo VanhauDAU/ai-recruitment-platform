@@ -5,7 +5,7 @@ import { adminCatalogKeys, getAdminJobCategories, updateAdminJobCategory } from 
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatNumber } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, IconButton, Input, QueryState, Select, Switch } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
@@ -66,7 +66,7 @@ export default function CategoryCatalog() {
       (current) => current?.map((row) => (row.id === category.id ? { ...row, ...changes } : row)),
     ),
     onSettled: () => queryClient.invalidateQueries({ queryKey: adminCatalogKeys.categories }),
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_catalog_action_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_catalog_action_failed())),
   })
   const toggle = (category, active) => {
     update.mutate({ category, changes: { status: active ? 'active' : 'inactive' } })

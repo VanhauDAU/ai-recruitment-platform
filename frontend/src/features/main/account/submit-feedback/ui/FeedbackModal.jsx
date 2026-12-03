@@ -1,6 +1,6 @@
-import { memo, useEffect, useState } from 'react'
+import { memo, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { submitFeedback } from '../api/submit-feedback.api'
 import { useSession } from '@/entities/account/session'
@@ -51,7 +51,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // Form góp ý sản phẩm (mở từ cụm nút nổi hoặc nút góp ý góc phải). Chủ đề + mức hài lòng là state
 // ngoài form (UI dạng chip/emoji) nên validate chủ đề thủ công.
-function FeedbackModal({ open, onClose }) {
+function FeedbackDialog({ open, onClose }) {
   const { isAuthenticated } = useSession()
   const { siteName } = useSiteSettings()
   const [topic, setTopic] = useState(null)
@@ -61,15 +61,6 @@ function FeedbackModal({ open, onClose }) {
   const reduceMotion = useReducedMotion()
   const [submitting, setSubmitting] = useState(false)
   const form = useAppForm({ defaultValues: EMPTY_VALUES })
-
-  // Mỗi lần mở lại là một lượt góp ý mới, không giữ nháp cũ.
-  useEffect(() => {
-    if (!open) return
-    setTopic(null)
-    setTopicError(false)
-    setSatisfaction(null)
-    form.reset(EMPTY_VALUES)
-  }, [open, form])
 
   async function handleFeedback(values) {
     if (!topic) {
@@ -87,10 +78,10 @@ function FeedbackModal({ open, onClose }) {
         page_url: `${window.location.pathname}${window.location.search}`.slice(0, 500),
         client_info: clientInfo(),
       })
-      message.success('Cảm ơn bạn đã góp ý! Chúng tôi sẽ xem xét sớm nhất.')
+      toast.success('Cảm ơn bạn đã góp ý! Chúng tôi sẽ xem xét sớm nhất.')
       onClose()
     } catch (error) {
-      message.error(getApiErrorMessage(error, 'Gửi góp ý thất bại, vui lòng thử lại.'))
+      toast.error(getApiErrorMessage(error, 'Gửi góp ý thất bại, vui lòng thử lại.'))
     } finally {
       setSubmitting(false)
     }
@@ -213,6 +204,14 @@ function FeedbackModal({ open, onClose }) {
       </FormProvider>
     </Dialog>
   )
+}
+
+// Mỗi lần mở lại là một lượt góp ý mới, không giữ nháp cũ: đổi `key` để form dựng lại từ đầu
+// (đóng thì giữ nguyên để hộp thoại chạy hiệu ứng đóng).
+function FeedbackModal({ open, onClose }) {
+  const [round, setRound] = useState({ open, count: 0 })
+  if (round.open !== open) setRound({ open, count: open ? round.count + 1 : round.count })
+  return <FeedbackDialog key={round.count} open={open} onClose={onClose} />
 }
 
 // Nơi mở (cụm nút nổi) vẽ lại theo cuộn/khung nhìn; memo để ô đang gõ không bị vẽ lại theo.

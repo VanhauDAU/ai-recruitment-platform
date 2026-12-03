@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { withQueryClient } from '@/test/render-with-query-client'
 import JobQuickView from './JobQuickView'
 
 const mocks = vi.hoisted(() => ({
@@ -13,7 +14,7 @@ vi.mock('react-router', async (importOriginal) => ({
   useNavigate: () => mocks.navigate,
 }))
 
-vi.mock('@/entities/job/job', async (importOriginal) => ({
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({
   ...await importOriginal(),
   getJobDetail: mocks.getJobDetail,
 }))
@@ -52,11 +53,11 @@ describe('JobQuickView company destination', () => {
   })
 
   async function openCompanyPage(job) {
-    render(
+    render(withQueryClient(
       <MemoryRouter>
         <JobQuickView job={job} onClose={vi.fn()} />
       </MemoryRouter>,
-    )
+    ))
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(400)

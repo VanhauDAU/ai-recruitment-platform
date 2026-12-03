@@ -5,7 +5,7 @@ import CompanyCard from './CompanyCard'
 import { CompanyDirectoryHero, CompanySearchHeader } from './CompanyDirectoryHero'
 import SearchCompanyCard from './SearchCompanyCard'
 import TopEmployersSidebar from './TopEmployersSidebar'
-import '../company-directory.css'
+import './company-directory.css'
 import { getIntlLocale } from '@/shared/config/i18n'
 
 const FEATURED_SKELETON_COUNT = 9

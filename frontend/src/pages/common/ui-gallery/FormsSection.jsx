@@ -6,7 +6,7 @@ import {
   Button, Checkbox, CheckboxGroup, ColorField, Combobox, DatePicker, DateRangePicker, Field, FileDrop, FormField,
   Input, NumberField, PasswordInput, RadioGroup, Rating, SearchInput, Segmented, Select, Switch, Textarea, TimeField,
 } from '@/shared/ui/core'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { CITY_OPTIONS, LEVEL_OPTIONS, SKILL_OPTIONS } from './gallery-data'
 import GallerySection, { Row } from './GallerySection'
 
@@ -14,7 +14,7 @@ function DemoForm() {
   const form = useAppForm({ defaultValues: { title: '', email: '', salary_min: null, salary_max: null, city: '', agree: false } })
   const onSubmit = form.handleSubmit(async () => {
     await new Promise((resolve) => setTimeout(resolve, 800))
-    message.success('Đã lưu tin tuyển dụng')
+    toast.success('Đã lưu tin tuyển dụng')
   })
   return (
     <FormProvider {...form}>
@@ -128,7 +128,7 @@ export default function FormsSection() {
         <Row label="Rating"><Rating value={stars} onChange={setStars} label="Đánh giá ứng viên" /><Rating value={3} readOnly /></Row>
         <Row label="FileDrop">
           <div className="w-full max-w-md">
-            <FileDrop accept=".pdf,.png,.jpg" maxSizeMb={5} hint="PDF, PNG, JPG tối đa 5 MB" onFiles={(files) => message.success(`Đã chọn ${files[0].name}`)} onReject={(errors) => message.error(errors[0])} />
+            <FileDrop accept=".pdf,.png,.jpg" maxSizeMb={5} hint="PDF, PNG, JPG tối đa 5 MB" onFiles={(files) => toast.success(`Đã chọn ${files[0].name}`)} onReject={(errors) => toast.error(errors[0])} />
           </div>
         </Row>
       </GallerySection>

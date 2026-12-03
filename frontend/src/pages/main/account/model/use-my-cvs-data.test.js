@@ -8,7 +8,8 @@ const mocks = vi.hoisted(() => ({
   getMyCvs: vi.fn(),
 }))
 
-vi.mock('@/entities/cv/cv', () => ({
+vi.mock('@/entities/cv/cv', async () => ({
+  ...(await vi.importActual('@/entities/cv/cv/api/cv.keys')),
   getMyCvs: mocks.getMyCvs,
 }))
 

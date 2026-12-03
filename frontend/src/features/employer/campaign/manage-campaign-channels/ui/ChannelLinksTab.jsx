@@ -1,7 +1,7 @@
 import { Copy, Download } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Field, Select, Skeleton } from '@/shared/ui/core'
 import { copyText, linkLabel } from '../lib/channel-kinds'
 
@@ -53,7 +53,7 @@ export default function ChannelLinksTab({ channel }) {
                   size="sm"
                   icon={<Copy aria-hidden />}
                   aria-label={m.employer_campaign_link_copy_aria({ label: linkLabel(link) })}
-                  onClick={() => copyText(link.url, 'link', message)}
+                  onClick={() => copyText(link.url, 'link', toast)}
                 >
                   {m.employer_campaign_link_copy()}
                 </Button>

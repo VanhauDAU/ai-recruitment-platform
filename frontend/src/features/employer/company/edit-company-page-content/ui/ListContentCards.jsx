@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
-import { getJobBenefits, jobKeys } from '@/entities/job/job'
+import { jobQueries } from '@/entities/job/job'
 import { locationQueries } from '@/entities/system/location'
 import { m } from '@/shared/config/i18n'
 import { Button, Checkbox, Combobox, FormField, Input } from '@/shared/ui/core'
@@ -28,7 +28,7 @@ function BenefitNotes({ catalogue, locked }) {
 export function BenefitsCard({ page, readOnly }) {
   const form = page.content_form
   const limit = page.registry.limits?.benefits ?? 8
-  const catalogueQuery = useQuery({ queryKey: jobKeys.benefits, queryFn: getJobBenefits, staleTime: 10 * 60_000 })
+  const catalogueQuery = useQuery({ ...jobQueries.benefits(), staleTime: 10 * 60_000 })
   const catalogue = asList(catalogueQuery.data)
   const benefits = (contentValue(form, 'benefits') || []).map(({ benefit_id: id, note }) => ({ benefit_id: id, note: note || '' }))
   const employeeBenefits = contentValue(form, 'employee_benefits') || ''

@@ -8,7 +8,7 @@ import { m } from '@/shared/config/i18n'
 import { EMPLOYER_VERIFY_URL, employerAppPath } from '@/shared/config/portals'
 import { formatDate } from '@/shared/lib/format'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Checkbox, Field, LinkButton, RadioGroup } from '@/shared/ui/core'
 import { CHECK_STEP, jobSelection, SETUP_STEPS } from '../lib/setup-steps'
 
@@ -53,13 +53,13 @@ export default function CampaignLaunchReview({ campaign, overview, onLaunched, o
     mutationFn: () => launchCampaign(campaign.public_id, { mode, acceptedStatementVersion: overview.statement_version }),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: campaignKeys.all })
-      queryClient.invalidateQueries({ queryKey: ['jobs'] })
-      message.success(result.status === 'scheduled'
+      queryClient.invalidateQueries({ queryKey: jobKeys.all })
+      toast.success(result.status === 'scheduled'
         ? m.employer_campaign_launch_scheduled_success({ date: startDate })
         : m.employer_campaign_launch_success(), toastSoundOptions('celebrate'))
       onLaunched?.(result)
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_campaign_launch_error()), { duration: 6 }),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_launch_error()), { duration: 6 }),
   })
   const jobProblems = [...check.job_problems, ...(mutation.error?.response?.data?.jobs || [])]
   const todoCount = failing.length + jobProblems.length

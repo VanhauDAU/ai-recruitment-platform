@@ -14,14 +14,14 @@ const mocks = vi.hoisted(() => ({
   message: { error: vi.fn(), success: vi.fn() },
 }))
 
-vi.mock('@/entities/job/job', async (importOriginal) => ({ ...await importOriginal(), ...Object.fromEntries(Object.entries(mocks).filter(([key]) => key !== 'message')) }))
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({ ...await importOriginal(), ...Object.fromEntries(Object.entries(mocks).filter(([key]) => key !== 'message')) }))
 vi.mock('@/entities/campaign/campaign', () => ({
   campaignKeys: { all: ['campaigns'], options: ['campaigns', 'options'] },
   createCampaign: vi.fn(),
   getCampaignOptions: async () => [],
 }))
 vi.mock('@/entities/account/session', () => ({ useSession: () => ({ user: { email: 'hr@example.com', full_name: 'Nguyễn An', phone: '0901234567' } }) }))
-vi.mock('@/shared/lib/toast', () => ({ message: mocks.message }))
+vi.mock('@/shared/lib/toast', () => ({ toast: mocks.message }))
 vi.mock('./JobEditorWorkspace', () => ({
   default: ({ initialValues, notices, onPublish, onSaveDraft }) => (
     <div>

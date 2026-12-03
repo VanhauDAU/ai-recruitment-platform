@@ -1,7 +1,8 @@
 import { ChevronDownIcon, ChevronUpIcon, FileTextIcon, LayoutGridIcon, MapPinIcon, TagsIcon, WrenchIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { getLinkGroups, useSiteSettings } from '@/entities/system/site-settings'
+import { siteSettingsQueries, useSiteSettings } from '@/entities/system/site-settings'
 
 // Số chip hiển thị trước khi thu gọn — nhóm khu vực/ngành nghề có thể rất dài.
 const VISIBLE_ITEMS = 10
@@ -80,12 +81,8 @@ function GroupCard({ group }) {
 }
 
 export default function PopularSearches() {
-  const [groups, setGroups] = useState([])
+  const { data: groups = [] } = useQuery(siteSettingsQueries.linkGroups('footer_seo'))
   const { settings } = useSiteSettings()
-
-  useEffect(() => {
-    getLinkGroups('footer_seo').then(setGroups).catch(() => {})
-  }, [])
 
   if (settings.home_show_popular_searches === false || !groups.length) return null
 

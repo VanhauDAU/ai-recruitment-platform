@@ -12,6 +12,9 @@ import { m } from '@/shared/config/i18n'
  * send an administrator to the same list. A queue that belongs to another
  * area (personal-data requests live in "Bảo mật & dữ liệu") is counted in that
  * leaf's `badgeKeys` and listed in `QUEUES_OUTSIDE_QUEUE_GROUP`.
+ * The queue group is `hideWhenEmpty`: the sidebar lists only queues with work
+ * waiting and drops the group when every queue is empty (the bell, the
+ * dashboard and the ⌘K palette still reach every queue).
  */
 export const QUEUES_OUTSIDE_QUEUE_GROUP = ['privacy_requests']
 
@@ -27,6 +30,7 @@ export const ADMIN_NAVIGATION = [
     label: m.admin_nav_queues(),
     iconKey: 'queues',
     defaultOpen: true,
+    hideWhenEmpty: true,
     children: [
       { key: 'queue-job-reports', label: m.admin_nav_queue_job_reports(), badgeKey: 'job_reports', routeRef: 'jobModeration', query: { tab: 'reports' } },
       { key: 'queue-company-reports', label: m.admin_nav_queue_company_reports(), badgeKey: 'company_reports', routeRef: 'companyReports' },

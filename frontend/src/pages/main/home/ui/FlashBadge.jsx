@@ -1,11 +1,14 @@
+import { useQuery } from '@tanstack/react-query'
 import { ArrowRightIcon, CircleCheckIcon, ZapIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { companyInitial, formatNumber as fmt, getJobs, jobDetailPath } from '@/entities/job/job'
+import { companyInitial, formatNumber as fmt, getJobs, jobDetailPath, jobKeys } from '@/entities/job/job'
 import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
 import { useCountUp } from '@/shared/hooks/use-count-up'
 import { m } from '@/shared/config/i18n'
 
+const FLASH_PARAMS = { flash_badge: 1, page_size: 20 }
+const EMPTY_JOBS = []
 const VISIBLE = 3
 const ROTATE_MS = 3500
 const ITEM_H = 72   // height của mỗi card (px)
@@ -77,22 +80,12 @@ function useJobQueue(jobs) {
 
 export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
   const navigate = useNavigate()
-  const [jobs, setJobs] = useState([])
-  const [count, setCount] = useState(0)
-  const [loaded, setLoaded] = useState(false)
+  const query = useQuery({ queryKey: jobKeys.list(FLASH_PARAMS), queryFn: () => getJobs(FLASH_PARAMS) })
+  const jobs = query.data?.results || query.data || EMPTY_JOBS
+  const count = query.data?.count ?? jobs.length
+  const loaded = !query.isPending
   const displayCount = useCountUp(count)
   const items = useJobQueue(jobs)
-
-  useEffect(() => {
-    getJobs({ flash_badge: 1, page_size: 20 })
-      .then((data) => {
-        const results = data.results || data
-        setJobs(results)
-        setCount(data.count ?? results.length)
-      })
-      .catch(() => {})
-      .finally(() => setLoaded(true))
-  }, [])
 
   if (loaded && jobs.length === 0) return null
 

@@ -8,7 +8,7 @@ const siteSettings = vi.hoisted(() => ({ settings: {} }))
 const mocks = vi.hoisted(() => ({ completeOAuth: vi.fn(), setCurrentUser: vi.fn(), error: vi.fn() }))
 vi.mock('@/entities/system/site-settings', () => ({ useSiteSettings: () => siteSettings }))
 vi.mock('@/entities/account/session', () => ({ useSession: () => ({ setCurrentUser: mocks.setCurrentUser }) }))
-vi.mock('@/shared/lib/toast', () => ({ message: { success: vi.fn(), error: mocks.error } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { success: vi.fn(), error: mocks.error } }))
 vi.mock('../api/auth.api', async (importOriginal) => ({
   ...(await importOriginal()),
   completeOAuth: mocks.completeOAuth,

@@ -13,10 +13,15 @@ export default function useToggleSavedJob({ candidateKey, items, publish }) {
   const [error, setError] = useState(null)
   const queryClient = useQueryClient()
 
-  useEffect(() => {
-    pendingJobIdsRef.current.clear()
+  // Đổi tài khoản: bỏ trạng thái chờ/lỗi của tài khoản cũ ngay trong lần vẽ này.
+  const [stateOwner, setStateOwner] = useState(candidateKey)
+  if (stateOwner !== candidateKey) {
+    setStateOwner(candidateKey)
     setPendingJobIds(new Set())
     setError(null)
+  }
+  useEffect(() => {
+    pendingJobIdsRef.current.clear()
   }, [candidateKey])
 
   const mutation = useMutation({

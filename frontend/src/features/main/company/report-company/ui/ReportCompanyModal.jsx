@@ -4,7 +4,7 @@ import { FormProvider } from 'react-hook-form'
 import { COMPANY_REPORT_REASON_OPTIONS, submitCompanyReport } from '@/entities/company/company-report'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Combobox, Dialog, FormField, RadioGroup, Textarea } from '@/shared/ui/core'
 
 const DETAIL_MAX_LENGTH = 2000
@@ -30,12 +30,12 @@ export default function ReportCompanyModal({ company, sections = [], open, onClo
   const mutation = useMutation({
     mutationFn: (payload) => submitCompanyReport(company.public_id, payload),
     onSuccess: () => {
-      message.success('Đã gửi báo cáo. Quản trị viên sẽ xem xét trước khi kết luận.')
+      toast.success('Đã gửi báo cáo. Quản trị viên sẽ xem xét trước khi kết luận.')
       onClose()
     },
     onError: (error) => {
       if (applyServerErrors(form, error, { fields: FIELDS }).length) return
-      if (!isRejected(error)) message.error(getApiErrorMessage(error, 'Không thể gửi báo cáo lúc này.'))
+      if (!isRejected(error)) toast.error(getApiErrorMessage(error, 'Không thể gửi báo cáo lúc này.'))
     },
   })
   const resetMutation = mutation.reset

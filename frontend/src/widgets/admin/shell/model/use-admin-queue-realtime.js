@@ -19,16 +19,16 @@ const FLUSH_DELAY_MS = 400
 
 /** Hàng chờ (khóa của `/admin/dashboard/queues/`) → tiền tố query của các màn hình hiển thị nó. */
 export const ADMIN_QUEUE_QUERY_KEYS = {
-  recruiter_verification: [adminEmployerVerificationKeys.all, [...adminAccountKeys.all, 'summary']],
+  recruiter_verification: [adminEmployerVerificationKeys.all, adminAccountKeys.summaries],
   domain_verification: [adminCompanyDomainClaimKeys.all],
   company_updates: [adminEmployerVerificationKeys.all, adminCompanyKeys.summary],
-  company_join_requests: [[...adminCompanyKeys.all, 'join-requests']],
-  company_content_changes: [[...adminCompanyKeys.all, 'content-changes']],
+  company_join_requests: [adminCompanyKeys.allJoinRequests()],
+  company_content_changes: [adminCompanyKeys.allContentChanges()],
   job_reports: [jobReportKeys.adminLists, adminJobKeys.summary],
   job_resubmissions: [adminJobKeys.lists(), adminJobKeys.summary],
   company_reports: [companyReportKeys.adminLists],
   privacy_requests: [dataRequestKeys.adminLists],
-  admin_invitations: [[...adminAccountKeys.all, 'invitations'], [...adminAccountKeys.all, 'summary']],
+  admin_invitations: [adminAccountKeys.allInvitations, adminAccountKeys.summaries],
   security_alerts: [securityAlertKeys.all],
 }
 const ALL_QUEUES = Object.keys(ADMIN_QUEUE_QUERY_KEYS)

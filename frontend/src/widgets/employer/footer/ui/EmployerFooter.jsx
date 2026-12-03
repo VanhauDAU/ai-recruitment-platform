@@ -1,5 +1,5 @@
 import { ArrowRightIcon, MailIcon, MapPinIcon, PhoneIcon } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { CookieSettingsButton } from '@/features/common/privacy/cookie-consent'
 import { useSession } from '@/entities/account/session'
@@ -34,11 +34,12 @@ export default function EmployerFooter() {
   const isEmployer = isAuthenticated && user?.role === 'employer'
 
   const { hotlineNorth, hotlineSouth, email } = useSupportContacts()
+  const [year] = useState(() => new Date().getFullYear())
   const address = settingText(settings.contact_address)
   const companyName = settingText(settings.footer_company_name)
   const businessLicense = settingText(settings.footer_business_license)
   const copyright = settingText(settings.footer_copyright, DEFAULT_SITE_SETTINGS.footer_copyright)
-    .replaceAll('{year}', String(new Date().getFullYear()))
+    .replaceAll('{year}', String(year))
     .replaceAll('{site_name}', siteName)
 
   const marketingLinks = [

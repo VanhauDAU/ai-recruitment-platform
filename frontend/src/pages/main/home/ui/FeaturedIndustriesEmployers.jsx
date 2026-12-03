@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { companyKeys, getPublicCompanies } from '@/entities/company/company'
-import { getJobStats, jobKeys } from '@/entities/job/job'
+import { jobQueries } from '@/entities/job/job'
 import FeaturedEmployers from './FeaturedEmployers'
 import FeaturedIndustries from './FeaturedIndustries'
 
@@ -12,8 +12,7 @@ import FeaturedIndustries from './FeaturedIndustries'
 export default function FeaturedIndustriesEmployers() {
   const navigate = useNavigate()
   const { data: stats = null } = useQuery({
-    queryKey: jobKeys.stats,
-    queryFn: getJobStats,
+    ...jobQueries.stats(),
     staleTime: 5 * 60_000,
   })
   const { data: featuredResponse = null } = useQuery({

@@ -36,9 +36,12 @@ export default function JobDetailContent({
   const [detailsOverflowing, setDetailsOverflowing] = useState(false)
   const detailsRef = useRef(null)
 
-  useEffect(() => {
+  // Sang tin khác: thu gọn mô tả ngay trong lần vẽ này.
+  const [expandedFor, setExpandedFor] = useState(job.public_id)
+  if (expandedFor !== job.public_id) {
+    setExpandedFor(job.public_id)
     setDetailsExpanded(false)
-  }, [job.public_id])
+  }
 
   useEffect(() => {
     const element = detailsRef.current

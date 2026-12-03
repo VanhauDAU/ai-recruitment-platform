@@ -19,7 +19,7 @@ vi.mock('@/entities/account/data-request', async (importOriginal) => ({
   fetchDataExport: mocks.fetchDataExport,
 }))
 vi.mock('@/shared/lib/download-blob', () => ({ triggerBlobDownload: mocks.triggerBlobDownload }))
-vi.mock('@/shared/lib/toast', () => ({ message: { error: vi.fn(), success: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 const future = new Date(Date.now() + 86_400_000).toISOString()
 

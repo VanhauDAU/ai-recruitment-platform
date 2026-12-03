@@ -7,7 +7,7 @@ import JobDeadlineDialog from './JobDeadlineDialog'
 const mocks = vi.hoisted(() => ({ reopenEmployerJob: vi.fn(), extendEmployerJob: vi.fn(), getJobPostingContext: vi.fn() }))
 
 vi.mock('@/entities/job/job', async (importOriginal) => ({ ...await importOriginal(), ...mocks }))
-vi.mock('@/shared/lib/toast', () => ({ message: { error: vi.fn(), success: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 const JOB = { public_id: 'jb_1', deadline: '2099-01-10' }
 

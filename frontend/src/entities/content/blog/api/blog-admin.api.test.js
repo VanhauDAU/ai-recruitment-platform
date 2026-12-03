@@ -11,22 +11,19 @@ import {
   saveAdminBlogDraft,
 } from './blog-admin.api'
 
-const { get, invalidateRequestCache, patch, post } = vi.hoisted(() => ({
+const { get, patch, post } = vi.hoisted(() => ({
   get: vi.fn(),
-  invalidateRequestCache: vi.fn(),
   patch: vi.fn(),
   post: vi.fn(),
 }))
 
 vi.mock('@/shared/api/client', () => ({ default: { get, patch, post } }))
-vi.mock('@/shared/api/request-deduplication', () => ({ invalidateRequestCache }))
 
 describe('blog admin API', () => {
   beforeEach(() => {
     get.mockReset().mockResolvedValue({ data: {} })
     patch.mockReset().mockResolvedValue({ data: {} })
     post.mockReset().mockResolvedValue({ data: {} })
-    invalidateRequestCache.mockReset()
   })
 
   it('keeps list filters and cancellation signal intact', async () => {
@@ -64,19 +61,16 @@ describe('blog admin API', () => {
     })
   })
 
-  it('creates a pin without requiring placement and clears the public pin cache', async () => {
+  it('creates a pin without requiring placement', async () => {
     const payload = { post_public_id: 'ps_123', order: 1, is_active: true }
     await createAdminBlogPin(payload)
     expect(post).toHaveBeenCalledWith('/admin/blog/pins/', payload)
-    expect(invalidateRequestCache).toHaveBeenCalledWith('blog-pinned')
   })
 
-  it('reorders categories and clears public category caches', async () => {
+  it('reorders categories by public id', async () => {
     await reorderAdminBlogCategories(['pcat_2', 'pcat_1'])
     expect(post).toHaveBeenCalledWith('/admin/blog/categories/reorder/', {
       public_ids: ['pcat_2', 'pcat_1'],
     })
-    expect(invalidateRequestCache).toHaveBeenCalledWith('blog-categories')
-    expect(invalidateRequestCache).toHaveBeenCalledWith('blog-home')
   })
 })

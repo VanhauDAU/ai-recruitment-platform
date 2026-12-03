@@ -1,5 +1,5 @@
 import { PlayIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { CANDIDATE_MENU, findGroupKeyByPath } from '@/entities/account/account'
 
@@ -11,10 +11,12 @@ export default function AccountSidebar({ onNavigate }) {
   // Mặc định mở nhóm chứa trang đang xem; vào lại trang khác thì mở nhóm đó.
   const [openKey, setOpenKey] = useState(() => findGroupKeyByPath(pathname) || CANDIDATE_MENU[0].key)
 
-  useEffect(() => {
+  const [openedFor, setOpenedFor] = useState(pathname)
+  if (openedFor !== pathname) {
+    setOpenedFor(pathname)
     const groupKey = findGroupKeyByPath(pathname)
     if (groupKey) setOpenKey(groupKey)
-  }, [pathname])
+  }
 
   return (
     <nav

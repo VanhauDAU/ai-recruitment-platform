@@ -10,7 +10,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { sortRows } from '@/shared/lib/sort-rows'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Button, EmptyState, IconButton, Pagination, QueryState, SearchInput, Switch } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
@@ -49,7 +49,7 @@ export default function BlogTagManagement() {
   const visibilityMutation = useMutation({
     mutationFn: ({ tag, is_active }) => updateAdminBlogTag(tag.public_id, { is_active }),
     onSuccess: refresh,
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể đổi trạng thái thẻ.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể đổi trạng thái thẻ.')),
   })
   const confirmDelete = (tag) => requestConfirmation({
     title: 'Xóa thẻ',
@@ -57,10 +57,10 @@ export default function BlogTagManagement() {
     confirmText: 'Xóa thẻ',
     danger: true,
     onConfirm: () => deleteAdminBlogTag(tag.public_id).then(() => {
-      message.success('Đã xóa thẻ không còn sử dụng.')
+      toast.success('Đã xóa thẻ không còn sử dụng.')
       refresh()
     }),
-    onConfirmError: (error) => message.error(getApiErrorMessage(error, 'Không thể xóa thẻ đang được sử dụng.')),
+    onConfirmError: (error) => toast.error(getApiErrorMessage(error, 'Không thể xóa thẻ đang được sử dụng.')),
   })
 
   const columns = [

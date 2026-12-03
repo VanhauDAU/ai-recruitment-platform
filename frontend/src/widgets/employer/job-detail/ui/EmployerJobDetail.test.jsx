@@ -30,7 +30,7 @@ vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
   EmployerReadinessGateState: () => <p>Dữ liệu ứng viên đang được bảo vệ</p>,
 }))
 vi.mock('@/entities/system/site-settings', () => ({ useSiteSettings: () => ({ settings: {} }) }))
-vi.mock('@/shared/lib/toast', () => ({ message: mocks.message }))
+vi.mock('@/shared/lib/toast', () => ({ toast: mocks.message }))
 
 const JOB = {
   public_id: 'jb_1',

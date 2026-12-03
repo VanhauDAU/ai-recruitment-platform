@@ -1,6 +1,6 @@
 import { RotateCwIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import {
   candidateJobAlertKeys,
@@ -16,11 +16,11 @@ import {
   PREFERENCE_ISSUES,
   updateCandidateNotificationPreferences,
 } from '@/entities/notification/candidate-notification-preferences'
-import { getJobCategories, jobKeys } from '@/entities/job/job'
+import { jobQueries } from '@/entities/job/job'
 import { locationQueries } from '@/entities/system/location'
 import { useSession } from '@/entities/account/session'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import {
   jobAlertErrorCode,
   jobAlertFormValues,
@@ -42,7 +42,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
   const [editor, setEditor] = useState(null)
   const [emailUnverified, setEmailUnverified] = useState(!user?.email_verified)
   const [preferenceIssue, setPreferenceIssue] = useState('')
-  const openedFromRoute = useRef(false)
+  const [routeOpenHandled, setRouteOpenHandled] = useState(false)
 
   const alertListKey = candidateJobAlertKeys.list()
   const preferenceKey = candidateNotificationPreferenceKeys.preferences()
@@ -53,8 +53,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
     retry: false,
   })
   const categoriesQuery = useQuery({
-    queryKey: jobKeys.categories,
-    queryFn: () => getJobCategories(),
+    ...jobQueries.categories(),
     enabled: editor?.mode === 'edit',
     staleTime: CATALOG_STALE_TIME,
   })
@@ -63,16 +62,19 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
     enabled: editor?.mode === 'edit',
   })
 
-  useEffect(() => {
-    if (!openCreateOnMount || openedFromRoute.current || alertsQuery.isPending) return
-    openedFromRoute.current = true
-    if (emailUnverified || alertsQuery.isError || (alertsQuery.data?.remaining ?? 0) <= 0) return
-    setEditor({ mode: 'create', initialValues: jobAlertFormValues(initialCreateValues) })
-  }, [alertsQuery.data?.remaining, alertsQuery.isError, alertsQuery.isPending, emailUnverified, initialCreateValues, openCreateOnMount])
+  // Mở từ đường dẫn "tạo thông báo": khi danh sách tải xong thì mở form một lần (nếu còn lượt).
+  if (openCreateOnMount && !routeOpenHandled && !alertsQuery.isPending) {
+    setRouteOpenHandled(true)
+    const canCreate = !emailUnverified && !alertsQuery.isError && (alertsQuery.data?.remaining ?? 0) > 0
+    if (canCreate) setEditor({ mode: 'create', initialValues: jobAlertFormValues(initialCreateValues) })
+  }
 
-  useEffect(() => {
+  // Phiên vừa báo email đã xác thực: bỏ cảnh báo chưa xác thực.
+  const [verifiedSeen, setVerifiedSeen] = useState(user?.email_verified)
+  if (verifiedSeen !== user?.email_verified) {
+    setVerifiedSeen(user?.email_verified)
     if (user?.email_verified) setEmailUnverified(false)
-  }, [user?.email_verified])
+  }
 
   const preferenceMutation = useMutation({
     mutationKey: candidateNotificationPreferenceMutationKey,
@@ -87,7 +89,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
     },
     onSuccess: (data) => {
       queryClient.setQueryData(preferenceKey, (current) => ({ ...current, ...data }))
-      message.success('Đã cập nhật cài đặt nhận thông báo.')
+      toast.success('Đã cập nhật cài đặt nhận thông báo.')
     },
     onError: (error, _variables, context) => {
       queryClient.setQueryData(preferenceKey, (current) => {
@@ -97,14 +99,14 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
       const code = jobAlertErrorCode(error)
       if (code === 'email_unverified') {
         setEmailUnverified(true)
-        message.warning('Vui lòng xác thực email trước khi bật thông báo.')
+        toast.warning('Vui lòng xác thực email trước khi bật thông báo.')
         return
       }
       if (['consent_required', 'preferences_required'].includes(code)) {
         setPreferenceIssue(code)
         return
       }
-      message.error(getApiErrorMessage(error, 'Không thể cập nhật cài đặt nhận thông báo.'))
+      toast.error(getApiErrorMessage(error, 'Không thể cập nhật cài đặt nhận thông báo.'))
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: preferenceKey }),
   })
@@ -117,12 +119,12 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
         results: (current?.results || []).map((item) => item.public_id === saved.public_id ? saved : item),
       }))
       setEditor(null)
-      message.success('Đã cập nhật thông báo việc làm.')
+      toast.success('Đã cập nhật thông báo việc làm.')
     },
     onError: (error) => {
       const code = jobAlertErrorCode(error)
       if (code === 'duplicate_alert') {
-        message.error('Bạn đã có một thông báo với cùng tiêu chí.')
+        toast.error('Bạn đã có một thông báo với cùng tiêu chí.')
         return
       }
       if (code === 'email_unverified') {
@@ -130,7 +132,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
         setEditor(null)
         return
       }
-      message.error(getApiErrorMessage(error, 'Không thể lưu thông báo việc làm.'))
+      toast.error(getApiErrorMessage(error, 'Không thể lưu thông báo việc làm.'))
     },
   })
 
@@ -155,10 +157,10 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
       queryClient.setQueryData(alertListKey, context?.previous)
       if (jobAlertErrorCode(error) === 'email_unverified') {
         setEmailUnverified(true)
-        message.warning('Vui lòng xác thực email trước khi bật thông báo này.')
+        toast.warning('Vui lòng xác thực email trước khi bật thông báo này.')
         return
       }
-      message.error(getApiErrorMessage(error, 'Không thể cập nhật trạng thái thông báo.'))
+      toast.error(getApiErrorMessage(error, 'Không thể cập nhật trạng thái thông báo.'))
     },
   })
 
@@ -170,9 +172,9 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
         remaining: Math.min(current?.limit ?? 5, (current?.remaining ?? 0) + 1),
         results: (current?.results || []).filter((item) => item.public_id !== publicId),
       }))
-      message.success('Đã xóa thông báo việc làm.')
+      toast.success('Đã xóa thông báo việc làm.')
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể xóa thông báo việc làm.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể xóa thông báo việc làm.')),
   })
 
   const listData = alertsQuery.data || { results: [], limit: 5, remaining: 5 }
@@ -232,7 +234,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
         onRetry={() => preferencesQuery.refetch()}
         onChange={(field, checked) => {
           if (checked && emailUnverified) {
-            message.warning('Vui lòng xác thực email trước khi bật thông báo.')
+            toast.warning('Vui lòng xác thực email trước khi bật thông báo.')
             return
           }
           preferenceMutation.mutate({ field, checked })
@@ -277,7 +279,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
               onEdit={(item) => setEditor({ mode: 'edit', alert: item })}
               onToggle={(item, checked) => {
                 if (checked && emailUnverified) {
-                  message.warning('Vui lòng xác thực email trước khi bật thông báo này.')
+                  toast.warning('Vui lòng xác thực email trước khi bật thông báo này.')
                   return
                 }
                 toggleMutation.mutate({ alert: item, checked })

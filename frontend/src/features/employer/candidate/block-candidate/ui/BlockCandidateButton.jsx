@@ -6,7 +6,7 @@ import { applicationKeys, blockCandidate, CANDIDATE_BLOCK_REASONS } from '@/enti
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Checkbox, Dialog, FormField, RadioGroup, Select, Textarea } from '@/shared/ui/core'
 
 const DURATIONS = [
@@ -33,10 +33,10 @@ function BlockForm({ id, application, candidateName, onDone, onPendingChange }) 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: applicationKeys.all })
       onDone()
-      message.success(m.employer_workspace_block_success({ name: candidateName }))
+      toast.success(m.employer_workspace_block_success({ name: candidateName }))
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error, m.employer_workspace_block_error()))
+      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error, m.employer_workspace_block_error()))
     },
   })
   return (

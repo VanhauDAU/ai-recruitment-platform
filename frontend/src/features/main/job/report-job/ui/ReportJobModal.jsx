@@ -7,7 +7,7 @@ import {
 } from '@/entities/job/job-report'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, FormField, Select, Textarea } from '@/shared/ui/core'
 
 const EMPTY = { reason: null, detail: '' }
@@ -23,14 +23,14 @@ export default function ReportJobModal({
   const mutation = useMutation({
     mutationFn: (payload) => submitJobReport(jobPublicId, payload),
     onSuccess: (report) => {
-      message.success('Đã gửi báo cáo. Quản trị viên sẽ xem xét trước khi kết luận.')
+      toast.success('Đã gửi báo cáo. Quản trị viên sẽ xem xét trước khi kết luận.')
       form.reset(EMPTY)
       onSubmitted?.(report)
       onClose()
     },
     onError: (error) => {
       if (!applyServerErrors(form, error, { fields: ['reason', 'detail'] }).length) {
-        message.error(getApiErrorMessage(error, 'Không thể gửi báo cáo lúc này.'))
+        toast.error(getApiErrorMessage(error, 'Không thể gửi báo cáo lúc này.'))
       }
     },
   })

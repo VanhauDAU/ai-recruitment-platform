@@ -1,6 +1,6 @@
 import { m } from '@/shared/config/i18n'
 import { formatNumber } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 export const PAGE_SIZE = 50
 const UNDO_DURATION = 15000
@@ -70,7 +70,7 @@ export function groupOptions(groups) {
 
 /** Thao tác đổi được ngay (ẩn/hiện, gán nhóm) áp dụng luôn, kèm nút Hoàn tác 15 giây. */
 export function notifyWithUndo(text, undo) {
-  message(text, { duration: UNDO_DURATION, action: { label: m.admin_catalog_undo(), onClick: undo } })
+  toast(text, { duration: UNDO_DURATION, action: { label: m.admin_catalog_undo(), onClick: undo } })
 }
 
 export const BENEFIT_CATEGORIES = [

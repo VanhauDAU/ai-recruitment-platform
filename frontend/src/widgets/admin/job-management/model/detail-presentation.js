@@ -60,10 +60,6 @@ export function formatAdminJobSalary(job) {
 
 
 // Tông Badge/StatusDot theo trạng thái tin: chỉ tin đang tuyển là xanh.
-export function adminJobStatusTone(job) {
-  return job?.status === 'active' ? 'success' : 'neutral'
-}
-
 /** Số tín hiệu tín nhiệm của NTD cần chú ý (xác thực hồ sơ, email, điện thoại, cấp tài khoản). */
 export function employerWarningCount(job) {
   return [

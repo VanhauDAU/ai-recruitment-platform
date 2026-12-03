@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   basemap: { id: 'vietmap', style: {}, attribution: '' },
 }))
 
-vi.mock('@/entities/job/job', async (importOriginal) => ({
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({
   ...(await importOriginal()),
   getNearbyJobs: mocks.getNearbyJobs,
   getNearbyJobMap: mocks.getNearbyJobMap,

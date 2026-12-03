@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ChannelSocialPosts from './ChannelSocialPosts'
 import ChannelSheet from './ChannelSheet'
 
@@ -63,7 +63,7 @@ describe('channel posts and the composer screen', () => {
     mocks.getChannelPostImageChoices.mockResolvedValue({ company_images: [] })
     mocks.useSocialNetworks.mockReturnValue({ data: [facebook], isLoading: false })
     mocks.updateCampaignChannel.mockResolvedValue(channel)
-    vi.spyOn(message, 'success').mockImplementation(() => {})
+    vi.spyOn(toast, 'success').mockImplementation(() => {})
   })
 
   it('shows three posts per page', async () => {

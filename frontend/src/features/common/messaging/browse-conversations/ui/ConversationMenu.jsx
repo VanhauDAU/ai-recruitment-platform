@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 import { connectPath, useConversationOptions } from '@/entities/messaging/conversation'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message as toast } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
 import { IconButton, Menu } from '@/shared/ui/core'
 

@@ -4,7 +4,7 @@ import { employerCompanyPageKeys, updateEmployerCompanyPageLayout } from '@/enti
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 const LAYOUT_FIELDS = ['section_order', 'hidden_sections', 'accent', 'pinned_job_public_ids']
 const STALE_CODE = 'COMPANY_PAGE_LAYOUT_STALE'
@@ -58,7 +58,7 @@ export function useCompanyLayoutDraft(page) {
       queryClient.setQueryData(employerCompanyPageKeys.page, nextPage)
       adopt(nextPage.layout)
       setNotice(null)
-      message.success(m.employer_company_layout_saved())
+      toast.success(m.employer_company_layout_saved())
     },
     onError: (error) => {
       const { status, data } = error?.response || {}
@@ -74,7 +74,7 @@ export function useCompanyLayoutDraft(page) {
         setDraft(base)
         setNotice({ type: 'error', text: getApiErrorMessage(error, m.employer_company_layout_forbidden()) })
       } else {
-        message.error(status === 400 ? badRequestMessage(error) : getApiErrorMessage(error, m.employer_company_layout_save_failed()))
+        toast.error(status === 400 ? badRequestMessage(error) : getApiErrorMessage(error, m.employer_company_layout_save_failed()))
         return
       }
       // Quyền hoặc tin ghim có thể đã đổi cùng lúc: tải lại toàn bộ workspace.

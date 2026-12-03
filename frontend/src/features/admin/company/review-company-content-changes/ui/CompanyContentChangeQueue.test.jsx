@@ -15,7 +15,7 @@ const { api, toast } = vi.hoisted(() => ({
 }))
 
 vi.mock('@/entities/company/admin-company', async (importOriginal) => ({ ...await importOriginal(), ...api }))
-vi.mock('@/shared/lib/toast', () => ({ message: toast }))
+vi.mock('@/shared/lib/toast', () => ({ toast: toast }))
 
 const CHANGE = {
   public_id: 'cch_1',

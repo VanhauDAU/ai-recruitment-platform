@@ -4,7 +4,7 @@ import { useSession } from '@/entities/account/session'
 import { AuthLogo, getReturnUrl, LoginForm } from '@/features/common/account/auth'
 import { AdminMfaChallenge } from '@/features/admin/account/verify-admin-mfa'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 // Trang nằm trong AuthLayout chung (không qua AdminWorkspaceLayout) nên tự nạp utility của cổng quản trị.
 import '@/shared/ui/theme/workspace-utilities.css'
 
@@ -19,7 +19,7 @@ export default function AdminLogin({ destinationResolver }) {
 
   async function finish() {
     const user = await refreshSession()
-    message.success(m.account_auth_login_success())
+    toast.success(m.account_auth_login_success())
     navigate(destinationResolver(user, getReturnUrl(searchParams)), { replace: true })
   }
 

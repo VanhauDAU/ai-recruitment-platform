@@ -3,7 +3,6 @@ import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getPublicCompanies } from '@/entities/company/company'
-import { getJobStats } from '@/entities/job/job'
 import FeaturedIndustriesEmployers from './FeaturedIndustriesEmployers'
 
 vi.mock('@/entities/company/company', async (importOriginal) => ({
@@ -11,9 +10,11 @@ vi.mock('@/entities/company/company', async (importOriginal) => ({
   getPublicCompanies: vi.fn(),
 }))
 
-vi.mock('@/entities/job/job', async (importOriginal) => ({
+const { getJobStats } = vi.hoisted(() => ({ getJobStats: vi.fn() }))
+
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({
   ...(await importOriginal()),
-  getJobStats: vi.fn(),
+  getJobStats,
 }))
 
 function renderSection() {

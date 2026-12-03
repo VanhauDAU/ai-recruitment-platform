@@ -9,7 +9,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, FormField, Rating, Textarea } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 
@@ -33,10 +33,10 @@ export default function ApplicationAssessmentSection({ application }) {
         (page) => replaceApplicationInPage(page, updated),
       )
       form.reset({ employer_rating: updated.employer_rating || 0, employer_note: updated.employer_note || '' })
-      message.success(m.employer_workspace_app_assessment_saved())
+      toast.success(m.employer_workspace_app_assessment_saved())
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error, m.employer_workspace_app_assessment_save_error()))
+      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error, m.employer_workspace_app_assessment_save_error()))
     },
   })
 

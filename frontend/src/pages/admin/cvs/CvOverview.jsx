@@ -3,8 +3,7 @@ import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { LinkButton } from '@/shared/ui/core'
 import { Page, PageHeader } from '@/shared/ui/layout'
-import { AdminCvTabs } from '@/widgets/admin/cv-nav'
-import { AdminCvOverview } from '@/widgets/admin/cv-overview'
+import { AdminCvOverview, AdminCvTabs } from '@/widgets/admin/cv'
 
 export default function AdminCvOverviewPage() {
   return (

@@ -4,12 +4,10 @@ import { prefersReducedMotion } from '@/shared/lib/motion'
 // Số đếm từ 0 tới `target` trong `duration` ms (một lần khi kết quả hiện ra).
 // Người dùng bật "giảm chuyển động" thì hiện ngay giá trị cuối.
 export function useCountUp(target, duration = 900) {
-  const [value, setValue] = useState(() => (prefersReducedMotion() ? target : 0))
+  const [reducedMotion] = useState(prefersReducedMotion)
+  const [value, setValue] = useState(0)
   useEffect(() => {
-    if (prefersReducedMotion()) {
-      setValue(target)
-      return undefined
-    }
+    if (reducedMotion) return undefined
     let frame
     const start = performance.now()
     const tick = (now) => {
@@ -19,8 +17,8 @@ export function useCountUp(target, duration = 900) {
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [target, duration])
-  return value
+  }, [target, duration, reducedMotion])
+  return reducedMotion ? target : value
 }
 
 // false ở lần vẽ đầu, true ngay sau đó: để CSS transition chạy từ trạng thái rỗng.

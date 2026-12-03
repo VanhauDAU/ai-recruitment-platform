@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { BellIcon } from 'lucide-react'
 import { submitFeedback } from '@/features/main/account/submit-feedback'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 // Cụm cuối danh sách kết quả (kiểu TopCV, hiện cả khi có lẫn không có kết quả):
 // chip danh mục nghề liên quan -> box đăng ký thông báo -> khảo sát hài lòng
@@ -84,7 +84,7 @@ function SatisfactionSurvey() {
       })
       setSubmitted(true)
     } catch {
-      message.error('Chưa gửi được đánh giá. Vui lòng thử lại.')
+      toast.error('Chưa gửi được đánh giá. Vui lòng thử lại.')
     } finally {
       setSending(false)
     }

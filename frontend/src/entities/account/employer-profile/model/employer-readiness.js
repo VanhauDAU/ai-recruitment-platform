@@ -16,7 +16,7 @@ export const EMPLOYER_CAPABILITIES = Object.freeze({
   JOB_APPROVAL: 'job_approval',
 })
 
-export const EMPLOYER_DPA_STATUSES = Object.freeze([
+const EMPLOYER_DPA_STATUSES = Object.freeze([
   'missing',
   'current',
   'legacy_unversioned',
@@ -26,7 +26,7 @@ export const EMPLOYER_DPA_STATUSES = Object.freeze([
   'unknown',
 ])
 
-export const EMPLOYER_READINESS_FIELDS = Object.freeze([
+const EMPLOYER_READINESS_FIELDS = Object.freeze([
   'job_workspace_ready',
   'verification_approved',
   'candidate_data_access',

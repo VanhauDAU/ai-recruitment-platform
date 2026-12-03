@@ -26,7 +26,7 @@ vi.mock('@/entities/account/session', () => ({
   }),
 }))
 vi.mock('@/shared/api/token-store', () => ({ setTokens: mocks.setTokens }))
-vi.mock('@/shared/lib/toast', () => ({ message: mocks.message }))
+vi.mock('@/shared/lib/toast', () => ({ toast: mocks.message }))
 
 function renderForm(props = {}) {
   const queryClient = new QueryClient({

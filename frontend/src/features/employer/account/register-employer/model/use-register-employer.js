@@ -8,7 +8,7 @@ import { EMPLOYER_ACCOUNT_VERIFY_URL } from '@/shared/config/portals'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { compactPhone } from '@/shared/lib/phone'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { isEmployerEmailAvailable, registerEmployer } from '../api/register-employer.api'
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -101,7 +101,7 @@ export function useRegisterEmployer() {
         captcha_token: await executeRecaptcha('register'),
       })
       setCurrentUser(result.user)
-      message.success(m.employer_account_register_success(), toastSoundOptions('celebrate'))
+      toast.success(m.employer_account_register_success(), toastSoundOptions('celebrate'))
       sessionStorage.removeItem(CONSENT_DRAFT_KEY)
       navigate(`${EMPLOYER_ACCOUNT_VERIFY_URL}?registered=1`, { replace: true })
     } catch (err) {

@@ -1,28 +1,22 @@
 import { CircleHelpIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { m } from '@/shared/config/i18n'
 import { Alert, Badge, LoadingState, SkeletonText, Tooltip } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { getSystemParameters } from '../api/manage-site-settings.api'
+import { adminSettingsKeys } from '../api/manage-site-settings.keys'
 
 /** Bảng thông số chỉ đọc do .env/mã nguồn quyết định (không bao giờ có secret). */
 export default function SystemParametersPanel() {
-  const [state, setState] = useState({ loading: true, groups: [], failed: false })
-
-  useEffect(() => {
-    let active = true
-    getSystemParameters()
-      .then((groups) => active && setState({ loading: false, groups, failed: false }))
-      .catch(() => active && setState({ loading: false, groups: [], failed: true }))
-    return () => { active = false }
-  }, [])
+  const query = useQuery({ queryKey: adminSettingsKeys.systemParameters, queryFn: getSystemParameters })
+  const groups = query.data ?? []
 
   return (
     <Panel title={m.admin_settings_system_title()} description={m.admin_settings_system_description()}>
-      {state.loading && <LoadingState delay={600} fallback={<SkeletonText lines={6} />} />}
-      {state.failed && <Alert tone="danger" title={m.admin_settings_system_load_failed()} />}
+      {query.isPending && <LoadingState delay={600} fallback={<SkeletonText lines={6} />} />}
+      {query.isError && <Alert tone="danger" title={m.admin_settings_system_load_failed()} />}
       <div className="grid gap-3">
-        {state.groups.map((group) => (
+        {groups.map((group) => (
           <div key={group.key}>
             <p className="mb-1 text-[13px] font-semibold">{group.label}</p>
             <dl>

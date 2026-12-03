@@ -8,7 +8,7 @@ export function savedDocumentsFromResponse(response) {
   return (Array.isArray(response) ? response : [response]).filter(Boolean)
 }
 
-export function replaceCachedDocuments(cachedDocuments, savedDocuments, selectedMethod) {
+function replaceCachedDocuments(cachedDocuments, savedDocuments, selectedMethod) {
   const savedIds = new Set(savedDocuments.map((document) => document.id))
   const savedTypes = new Set(selectedMethod
     ? ['business_registration', 'authorization_letter', 'identity_document']
@@ -57,7 +57,7 @@ export function documentStatus(documents) {
   return 'approved'
 }
 
-export async function uploadDocumentSet(docType, files, verificationMethod, options = {}) {
+async function uploadDocumentSet(docType, files, verificationMethod, options = {}) {
   const savedDocuments = []
   for (const [index, file] of files.entries()) {
     const documentOptions = {

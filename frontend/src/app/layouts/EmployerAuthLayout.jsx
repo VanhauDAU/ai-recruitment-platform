@@ -1,8 +1,9 @@
 import { BarChart3Icon, BotIcon, Building2Icon, FileTextIcon, UsersIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3'
 import { Outlet, useLocation } from 'react-router'
-import { formatNumber, getJobStats, jobKeys } from '@/entities/job/job'
+import { formatNumber, jobQueries } from '@/entities/job/job'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { LanguageSwitcher } from '@/features/common/preferences/switch-language'
 import { m } from '@/shared/config/i18n'
@@ -12,7 +13,7 @@ import '@/shared/ui/theme/workspace-utilities.css'
 // Số liệu thật của nền tảng (API công khai, cache 5 phút); chỉ tải khi panel hiện (≥ lg).
 function PlatformStatsVisual({ siteName }) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
-  const { data: stats } = useQuery({ queryKey: jobKeys.stats, queryFn: getJobStats, staleTime: 5 * 60_000, enabled: isDesktop })
+  const { data: stats } = useQuery({ ...jobQueries.stats(), staleTime: 5 * 60_000, enabled: isDesktop })
   const growth = stats?.growth || []
   const maxGrowth = Math.max(1, ...growth.map(({ count }) => count))
 
@@ -73,6 +74,7 @@ export default function EmployerAuthLayout() {
   const { pathname } = useLocation()
   const { siteName } = useSiteSettings()
   const isWide = pathname.endsWith('/dang-ky') || pathname.endsWith('/hoan-thien-ho-so')
+  const [year] = useState(() => new Date().getFullYear())
 
   return (
     <GoogleReCaptchaProvider reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}>
@@ -85,7 +87,8 @@ export default function EmployerAuthLayout() {
             </div>
           </main>
           <footer className="px-4 py-5 text-center text-xs leading-5 text-fg-faint sm:px-6">
-            © {new Date().getFullYear()} {siteName}. {m.employer_workspace_auth_footer_tagline()}
+            © {year} {siteName}.
+ {m.employer_workspace_auth_footer_tagline()}
           </footer>
         </div>
         <PlatformStatsVisual siteName={siteName} />

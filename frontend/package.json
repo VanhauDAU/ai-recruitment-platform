@@ -7,7 +7,7 @@
     "build:mascot-assets": "node scripts/build-mascot-assets.mjs",
     "dev": "vite",
     "build": "vite build",
-    "lint": "oxlint && node scripts/check-i18n.mjs && node scripts/check-antd-usage.mjs",
+    "lint": "oxlint && node scripts/check-i18n.mjs",
     "lint:fix": "oxlint --fix",
     "check:architecture": "depcruise src --config .dependency-cruiser.cjs && node scripts/check-architecture-rules.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
@@ -20,11 +20,9 @@
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test tests/e2e/smoke",
     "test:e2e:ui": "playwright test --ui",
-    "check:bundle-budget": "node scripts/check-bundle-budget.mjs",
-    "check:antd": "node scripts/check-antd-usage.mjs"
+    "check:bundle-budget": "node scripts/check-bundle-budget.mjs"
   },
   "dependencies": {
-    "@ant-design/icons": "^6.3.4",
     "@base-ui/react": "^1.9.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
@@ -40,9 +38,7 @@
     "@tiptap/extension-table": "^3.35.1",
     "@tiptap/react": "^3.35.1",
     "@tiptap/starter-kit": "^3.35.1",
-    "antd": "^6.7.2",
     "axios": "^1.21.1",
-    "dayjs": "^1.11.23",
     "dompurify": "^3.5.0",
     "html-to-image": "^1.11.13",
     "lucide-react": "^1.85.0",

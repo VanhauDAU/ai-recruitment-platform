@@ -37,12 +37,12 @@ export const SURFACE_LABELS = Object.freeze({
   [ANNOUNCEMENT_SURFACES.ADMIN_WORKSPACE]: 'Workspace quản trị',
 })
 
-export const AUDIENCE_LABELS = Object.freeze({
+const AUDIENCE_LABELS = Object.freeze({
   [ANNOUNCEMENT_AUDIENCES.GUEST]: 'Khách chưa đăng nhập',
   [ANNOUNCEMENT_AUDIENCES.AUTHENTICATED]: 'Đã đăng nhập',
 })
 
-export const ROLE_LABELS = Object.freeze({
+const ROLE_LABELS = Object.freeze({
   [ANNOUNCEMENT_ROLES.CANDIDATE]: 'Ứng viên',
   [ANNOUNCEMENT_ROLES.EMPLOYER]: 'Nhà tuyển dụng',
   [ANNOUNCEMENT_ROLES.ADMIN]: 'Quản trị viên',
@@ -69,7 +69,7 @@ export const STATUS_TONES = Object.freeze({
   ended: 'danger',
 })
 
-export const ICON_LABELS = Object.freeze({
+const ICON_LABELS = Object.freeze({
   [ANNOUNCEMENT_ICONS.ALERT_TRIANGLE]: 'Cảnh báo',
   [ANNOUNCEMENT_ICONS.BELL]: 'Chuông',
   [ANNOUNCEMENT_ICONS.CHECK_CIRCLE]: 'Hoàn tất',
@@ -81,25 +81,25 @@ export const ICON_LABELS = Object.freeze({
   [ANNOUNCEMENT_ICONS.WRENCH]: 'Công cụ',
 })
 
-export const ANIMATION_LABELS = Object.freeze({
+const ANIMATION_LABELS = Object.freeze({
   [ANNOUNCEMENT_ANIMATIONS.SLIDE]: 'Trượt dọc + mờ',
   [ANNOUNCEMENT_ANIMATIONS.FADE]: 'Mờ chuyển cảnh',
   [ANNOUNCEMENT_ANIMATIONS.STATIC]: 'Tĩnh',
 })
 
-export const DISMISS_LABELS = Object.freeze({
+const DISMISS_LABELS = Object.freeze({
   [ANNOUNCEMENT_DISMISS_MODES.LOCKED]: 'Không thể đóng',
   [ANNOUNCEMENT_DISMISS_MODES.CLOSE]: 'Cho phép đóng',
   [ANNOUNCEMENT_DISMISS_MODES.SNOOZE]: 'Cho phép nhắc lại sau',
 })
 
-export const THEME_MODE_LABELS = Object.freeze({
+const THEME_MODE_LABELS = Object.freeze({
   [ANNOUNCEMENT_THEME_MODES.KIND]: 'Theo loại thông báo',
   [ANNOUNCEMENT_THEME_MODES.PRESET]: 'Bảng màu có sẵn',
   [ANNOUNCEMENT_THEME_MODES.CUSTOM]: 'Màu tùy chỉnh',
 })
 
-export const THEME_PRESET_LABELS = Object.freeze({
+const THEME_PRESET_LABELS = Object.freeze({
   [ANNOUNCEMENT_THEME_PRESETS.BRAND]: 'Thương hiệu',
   [ANNOUNCEMENT_THEME_PRESETS.EMERALD]: 'Xanh ngọc',
   [ANNOUNCEMENT_THEME_PRESETS.AMBER]: 'Hổ phách',
@@ -109,19 +109,19 @@ export const THEME_PRESET_LABELS = Object.freeze({
   [ANNOUNCEMENT_THEME_PRESETS.OCEAN]: 'Xanh biển',
 })
 
-export const BG_FIT_LABELS = Object.freeze({
+const BG_FIT_LABELS = Object.freeze({
   [ANNOUNCEMENT_BG_FITS.COVER]: 'Phủ toàn dải',
   [ANNOUNCEMENT_BG_FITS.REPEAT_X]: 'Lặp ngang',
   [ANNOUNCEMENT_BG_FITS.CONTAIN]: 'Vừa khung',
 })
 
-export const BG_POSITION_LABELS = Object.freeze({
+const BG_POSITION_LABELS = Object.freeze({
   [ANNOUNCEMENT_BG_POSITIONS.CENTER]: 'Giữa',
   [ANNOUNCEMENT_BG_POSITIONS.TOP]: 'Trên',
   [ANNOUNCEMENT_BG_POSITIONS.BOTTOM]: 'Dưới',
 })
 
-export const BG_OVERLAY_LABELS = Object.freeze({
+const BG_OVERLAY_LABELS = Object.freeze({
   [ANNOUNCEMENT_BG_OVERLAYS.NONE]: 'Không phủ',
   [ANNOUNCEMENT_BG_OVERLAYS.LIGHT]: 'Phủ sáng',
   [ANNOUNCEMENT_BG_OVERLAYS.DARK]: 'Phủ tối',

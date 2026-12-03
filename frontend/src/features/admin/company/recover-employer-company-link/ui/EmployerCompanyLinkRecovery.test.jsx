@@ -9,10 +9,10 @@ const api = vi.hoisted(() => ({
   getEmployerCompanyUnlinkImpact: vi.fn(),
   unlinkEmployerCompany: vi.fn(),
 }))
-const toast = vi.hoisted(() => ({ message: { error: vi.fn(), success: vi.fn() } }))
+const toastModule = vi.hoisted(() => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 vi.mock('@/entities/account/admin-account', () => api)
-vi.mock('@/shared/lib/toast', () => toast)
+vi.mock('@/shared/lib/toast', () => toastModule)
 
 function renderRecovery(props = {}) {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
@@ -31,8 +31,8 @@ describe('EmployerCompanyLinkRecovery', () => {
   beforeEach(() => {
     api.getEmployerCompanyUnlinkImpact.mockReset()
     api.unlinkEmployerCompany.mockReset()
-    toast.message.error.mockReset()
-    toast.message.success.mockReset()
+    toastModule.toast.error.mockReset()
+    toastModule.toast.success.mockReset()
   })
 
   it('shows the impact on open and confirms a clean link in one click', async () => {

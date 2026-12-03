@@ -8,7 +8,7 @@ import {
   undoApplicationStatusChange,
 } from '@/entities/application/application'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { m } from '@/shared/config/i18n'
 import { secondsUntil } from './use-undo-countdown'
@@ -47,9 +47,9 @@ export default function useApplicationDecision(application, candidateName, { onI
     mutationFn: (publicId) => undoApplicationStatusChange(publicId),
     onSuccess: (updated) => {
       sync(updated)
-      message.success(m.employer_workspace_decision_undone())
+      toast.success(m.employer_workspace_decision_undone())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_decision_undo_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_workspace_decision_undo_error())),
   })
 
   const decideMutation = useMutation({
@@ -59,16 +59,16 @@ export default function useApplicationDecision(application, candidateName, { onI
       const seconds = secondsUntil(noticeAt)
       const title = m.employer_workspace_decision_moved({ status: RECRUITER_APPLICATION_STATUS_LABELS[updated.status] })
       if (!seconds) {
-        message.success(title)
+        toast.success(title)
         return
       }
-      message.success(title, {
+      toast.success(title, {
         description: m.employer_workspace_decision_moved_description({ seconds }),
         action: { label: m.employer_workspace_decision_undo(), onClick: () => undoMutation.mutate(updated.public_id) },
         duration: seconds * 1000,
       })
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_decision_update_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_workspace_decision_update_error())),
   })
 
   function decide(status, target = application) {

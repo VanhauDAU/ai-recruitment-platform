@@ -1,19 +1,15 @@
-import { useEffect, useState } from 'react'
-import { getCvSampleContents } from '@/entities/cv/cv-template'
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { cvTemplateKeys, getCvSampleContents } from '@/entities/cv/cv-template'
 import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
 import { LoadingState, SkeletonBlock } from '@/shared/ui/core'
 
 export default function SampleLibraryPanel({ locale, disabled, onApply }) {
-  const [samples, setSamples] = useState(null)
+  const samplesQuery = useQuery({ queryKey: cvTemplateKeys.sampleContents(locale), queryFn: () => getCvSampleContents(locale) })
   const [selected, setSelected] = useState(null)
   const [applying, setApplying] = useState(false)
-  useEffect(() => {
-    let active = true
-    setSamples(null)
-    getCvSampleContents(locale).then((data) => { if (active) setSamples(data) }).catch(() => { if (active) setSamples([]) })
-    return () => { active = false }
-  }, [locale])
-  if (!samples) return <LoadingState delay={600} fallback={<SkeletonBlock rows={5} />} />
+  if (samplesQuery.isPending) return <LoadingState delay={600} fallback={<SkeletonBlock rows={5} />} />
+  const samples = samplesQuery.data || []
   const applySelectedSample = async () => {
     if (!selected) return
     setApplying(true)

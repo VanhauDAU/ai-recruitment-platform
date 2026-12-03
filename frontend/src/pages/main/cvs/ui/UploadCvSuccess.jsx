@@ -1,7 +1,7 @@
 import { CircleCheckIcon, FolderOpenIcon, PencilIcon, TrophyIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
-import { CvTemplateCard, getCvTemplates } from '@/entities/cv/cv-template'
+import { cvTemplateKeys, CvTemplateCard, getCvTemplates } from '@/entities/cv/cv-template'
 import { LoadingState, SkeletonBlock } from '@/shared/ui/core'
 
 const CV_ONLINE_BENEFITS = [
@@ -22,7 +22,7 @@ function TemplateGrid({ templates, onUse }) {
 export default function UploadCvSuccess({ siteName, cvPublicId }) {
   const navigate = useNavigate()
   const { data, isLoading } = useQuery({
-    queryKey: ['cv-templates', 'upload-success'],
+    queryKey: cvTemplateKeys.showcase('upload-success'),
     queryFn: () => getCvTemplates(),
     staleTime: 5 * 60_000,
   })

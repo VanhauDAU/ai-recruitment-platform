@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { ChartColumnIcon, TrendingUpIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { formatNumber as fmt, getJobStats, jobKeys } from '@/entities/job/job'
+import { formatNumber as fmt, jobQueries } from '@/entities/job/job'
 import { useCountUp } from '@/shared/hooks/use-count-up'
 import { LoadingState, Select, SkeletonBlock } from '@/shared/ui/core'
 import { useInViewOnce } from '../model/use-in-view-once'
@@ -40,14 +40,14 @@ export default function MarketStats() {
   const [chartAnimKey, setChartAnimKey] = useState(0)
 
   const { data: stats = null } = useQuery({
-    queryKey: jobKeys.stats,
-    queryFn: getJobStats,
+    ...jobQueries.stats(),
     staleTime: 5 * 60_000,
   })
 
   const latest = useMemo(() => stats?.latest_jobs || [], [stats])
 
-  const today = new Date().toLocaleDateString(getIntlLocale())
+  const [openedAt] = useState(() => new Date())
+  const today = openedAt.toLocaleDateString(getIntlLocale())
   const demandData = useMemo(
     () => (demandType === 'salary' ? stats?.salary_demand || [] : stats?.demand || []),
     [demandType, stats],

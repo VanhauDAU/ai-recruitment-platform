@@ -5,9 +5,9 @@
 import { m } from '@/shared/config/i18n'
 
 export const AVATAR_ACCEPT = 'image/jpeg,image/png,image/webp'
-export const AVATAR_MAX_BYTES = 5 * 1024 * 1024
+const AVATAR_MAX_BYTES = 5 * 1024 * 1024
 export const AVATAR_MIN_SIDE = 200
-export const AVATAR_OUTPUT_SIZE = 400
+const AVATAR_OUTPUT_SIZE = 400
 const MIN_CROP_SIZE = 100
 const INITIAL_CROP_RATIO = 0.8
 

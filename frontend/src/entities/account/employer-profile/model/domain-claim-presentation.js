@@ -1,29 +1,26 @@
 import { getIntlLocale, m } from '@/shared/config/i18n'
 
 const STATUS_PRESENTATION = {
-  pending: { color: 'processing', label: m.employer_profile_domain_dns_pending() },
-  dns_pending: { color: 'processing', label: m.employer_profile_domain_dns_pending() },
-  manual_review: { color: 'warning', label: m.employer_profile_domain_manual_review() },
-  pending_manual_review: { color: 'warning', label: m.employer_profile_domain_manual_review() },
-  verified: { color: 'success', label: m.employer_profile_domain_verified() },
-  grace: { color: 'warning', label: m.employer_profile_domain_grace() },
-  grace_period: { color: 'warning', label: m.employer_profile_domain_grace() },
-  revoked: { color: 'error', label: m.employer_profile_domain_revoked() },
-  expired: { color: 'default', label: m.employer_profile_domain_expired() },
-  rejected: { color: 'error', label: m.employer_profile_domain_rejected() },
-  legacy_inferred: { color: 'warning', label: m.employer_profile_domain_reverify() },
+  pending: { tone: 'info', label: m.employer_profile_domain_dns_pending() },
+  dns_pending: { tone: 'info', label: m.employer_profile_domain_dns_pending() },
+  manual_review: { tone: 'warning', label: m.employer_profile_domain_manual_review() },
+  pending_manual_review: { tone: 'warning', label: m.employer_profile_domain_manual_review() },
+  verified: { tone: 'success', label: m.employer_profile_domain_verified() },
+  grace: { tone: 'warning', label: m.employer_profile_domain_grace() },
+  grace_period: { tone: 'warning', label: m.employer_profile_domain_grace() },
+  revoked: { tone: 'danger', label: m.employer_profile_domain_revoked() },
+  expired: { tone: 'neutral', label: m.employer_profile_domain_expired() },
+  rejected: { tone: 'danger', label: m.employer_profile_domain_rejected() },
+  legacy_inferred: { tone: 'warning', label: m.employer_profile_domain_reverify() },
 }
-
-// `color` cho Tag antd (màn quản trị), `tone` cho Badge của design system.
-const TONE_BY_COLOR = { processing: 'info', warning: 'warning', success: 'success', error: 'danger', default: 'neutral' }
 
 export function domainClaimStatusPresentation(value) {
   const claim = typeof value === 'object' ? value : null
   const status = claim?.status || value
-  const presentation = claim?.method === 'admin_manual' && status === 'pending'
-    ? { color: 'warning', label: m.employer_profile_domain_manual_review() }
-    : STATUS_PRESENTATION[status] || { color: 'default', label: status || m.employer_profile_domain_unverified() }
-  return { ...presentation, tone: TONE_BY_COLOR[presentation.color] }
+  if (claim?.method === 'admin_manual' && status === 'pending') {
+    return { tone: 'warning', label: m.employer_profile_domain_manual_review() }
+  }
+  return STATUS_PRESENTATION[status] || { tone: 'neutral', label: status || m.employer_profile_domain_unverified() }
 }
 
 export function domainClaimAllows(claim, action) {

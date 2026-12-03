@@ -13,7 +13,7 @@ import { employerCompanyPageKeys } from '@/entities/company/employer-company-pag
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Avatar, Button, EmptyState, Pagination, Segmented, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
@@ -50,10 +50,10 @@ export default function CompanyMembersPanel({ onRefresh }) {
   const action = useMutation({
     mutationFn: ({ run }) => run(),
     onSuccess: async (_result, { done, refreshProfile }) => {
-      message.success(done)
+      toast.success(done)
       await (refreshProfile ? onRefresh?.() : refreshMembers())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_company_members_action_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_company_members_action_failed())),
   })
 
   const members = membersQuery.data || []

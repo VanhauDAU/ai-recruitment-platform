@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ApplyForJobModal from './ApplyForJobModal'
@@ -29,7 +29,7 @@ describe('ApplyForJobModal', () => {
     Object.values(cvApi).forEach((mock) => mock.mockReset())
     applicationApi.submitJobApplication.mockReset()
     applicationApi.getCandidateApplications.mockReset().mockResolvedValue([])
-    vi.spyOn(message, 'success').mockImplementation(() => {})
+    vi.spyOn(toast, 'success').mockImplementation(() => {})
     cvApi.getMySavedCvs.mockResolvedValue([{
       public_id: 'cv_1',
       title: 'CV chính',
@@ -82,7 +82,7 @@ describe('ApplyForJobModal', () => {
       contactPhone: '',
       campaignRef: '',
     }))
-    expect(message.success).toHaveBeenCalledWith('Chúc mừng bạn đã ứng tuyển thành công!', { className: 'app-toast--sound-celebrate' })
+    expect(toast.success).toHaveBeenCalledWith('Chúc mừng bạn đã ứng tuyển thành công!', { className: 'app-toast--sound-celebrate' })
     expect(onClose).toHaveBeenCalledOnce()
   })
 

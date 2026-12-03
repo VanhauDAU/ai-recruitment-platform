@@ -15,7 +15,7 @@ import {
   useSettingsForm,
 } from '@/features/admin/system/manage-site-settings'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Button, EmptyState, Input, LoadingState, SkeletonText } from '@/shared/ui/core'
 import { Page, PageHeader, Panel, StickyActions } from '@/shared/ui/layout'
@@ -80,13 +80,13 @@ export default function AdminSettings() {
       const failed = Object.keys(result.errors)
       if (result.updated.some((key) => settingsByKey[key]?.is_public)) await refreshSiteSettings()
       if (failed.length) {
-        message.error(m.admin_settings_save_partial({ count: failed.length }))
+        toast.error(m.admin_settings_save_partial({ count: failed.length }))
         focusSetting(failed[0])
       } else if (result.updated.length) {
-        message.success(m.admin_settings_saved())
+        toast.success(m.admin_settings_saved())
       }
     } catch {
-      message.error(m.admin_settings_save_failed())
+      toast.error(m.admin_settings_save_failed())
     }
   }
 

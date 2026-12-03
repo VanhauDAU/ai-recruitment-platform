@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import {
+  candidatePreferenceKeys,
   getRecruiterVisibility,
-  RECRUITER_VISIBILITY_QUERY_KEY,
   updateRecruiterVisibility,
 } from '@/entities/job/candidate-preferences'
-import { message } from '@/shared/lib/toast'
+import { cvKeys } from '@/entities/cv/cv'
+import { toast } from '@/shared/lib/toast'
 import RecruiterConsentModal from './RecruiterConsentModal'
 import { Skeleton, Switch } from '@/shared/ui/core'
 
@@ -19,7 +20,7 @@ export default function RecruiterVisibilityControl({ cvPublicId }) {
     let active = true
     getRecruiterVisibility()
       .then((data) => { if (active) setStatus(data) })
-      .catch(() => { if (active) message.error('Không thể tải cài đặt hiển thị hồ sơ.') })
+      .catch(() => { if (active) toast.error('Không thể tải cài đặt hiển thị hồ sơ.') })
     return () => { active = false }
   }, [])
 
@@ -36,11 +37,11 @@ export default function RecruiterVisibilityControl({ cvPublicId }) {
       })
       setStatus(saved)
       setConfirmOpen(false)
-      queryClient.setQueryData(RECRUITER_VISIBILITY_QUERY_KEY, saved)
-      if (!enabled) queryClient.invalidateQueries({ queryKey: ['my-cvs'] })
-      message.success(enabled ? 'Đã cho phép nhà tuyển dụng tìm kiếm hồ sơ.' : 'Đã tắt quyền tìm kiếm hồ sơ.')
+      queryClient.setQueryData(candidatePreferenceKeys.recruiterVisibility, saved)
+      if (!enabled) queryClient.invalidateQueries({ queryKey: cvKeys.mine })
+      toast.success(enabled ? 'Đã cho phép nhà tuyển dụng tìm kiếm hồ sơ.' : 'Đã tắt quyền tìm kiếm hồ sơ.')
     } catch {
-      message.error('Không thể cập nhật quyền tìm kiếm hồ sơ lúc này.')
+      toast.error('Không thể cập nhật quyền tìm kiếm hồ sơ lúc này.')
     } finally {
       setUpdating(false)
     }

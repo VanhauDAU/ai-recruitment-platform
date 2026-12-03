@@ -4,8 +4,8 @@ import { formatDate } from '@/shared/lib/format'
 
 export const PAGE_SIZE = 20
 export const DEFAULT_STATUS = 'pending'
-export const SLA_HOURS = 72
-export const DUE_SOON_HOURS = 48
+const SLA_HOURS = 72
+const DUE_SOON_HOURS = 48
 
 // Tên query param trên URL (link cũ và chuông hàng chờ dùng `status`, `sla`).
 export const FILTER_KEYS = ['status', 'kind', 'role', 'sla', 'export_active', 'created_from', 'created_to', 'q', 'ordering']

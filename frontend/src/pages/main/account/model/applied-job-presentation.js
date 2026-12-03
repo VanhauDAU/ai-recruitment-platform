@@ -1,4 +1,4 @@
-import dayjs from '@/shared/lib/dayjs'
+import { formatDayMonthYear } from '@/shared/lib/date-time'
 import { CANDIDATE_APPLICATION_STATUS_LABELS } from '@/entities/application/application'
 
 export const APPLICATION_STAGES = [
@@ -13,9 +13,9 @@ export const APPLICATION_STAGES = [
 const STAGES_REACHED = { submitted: 2, viewed: 3, shortlisted: 4, interviewed: 5, accepted: 5, rejected: 5 }
 const MUTED_STATUSES = new Set(['rejected', 'withdrawn'])
 
-export function formatAppliedJobTime(value, pattern = 'DD-MM-YYYY HH:mm') {
-  const date = dayjs(value)
-  return value && date.isValid() ? date.format(pattern) : ''
+/** "15-11-2026 09:30" (kèm giây khi `seconds`, chỉ ngày khi `time: false`) cho mốc của đơn ứng tuyển. */
+export function formatAppliedJobTime(value, { time = true, seconds = false } = {}) {
+  return formatDayMonthYear(value, { separator: '-', time, seconds })
 }
 
 const DECIDED_STATUSES = ['accepted', 'rejected']
@@ -24,7 +24,7 @@ const DECIDED_STATUSES = ['accepted', 'rejected']
  * The employer stopping is the latest news: it closed the job without deciding,
  * and after anything the candidate did (a withdrawal before the stop included).
  */
-export function isJobStoppedNews(application) {
+function isJobStoppedNews(application) {
   if (!application.job_stopped_at || DECIDED_STATUSES.includes(application.status)) return false
   const [latest] = application.timeline || []
   return application.status !== 'withdrawn' || !latest
@@ -52,7 +52,7 @@ export function getApplicationHeadline(application) {
       text: application.status === 'viewed'
         ? 'NTD đã xem CV. ProCV đã nhắc NTD phản hồi CV của bạn'
         : 'ProCV đã nhắc NTD xem CV của bạn',
-      time: formatAppliedJobTime(latest.occurred_at, 'DD-MM-YYYY'),
+      time: formatAppliedJobTime(latest.occurred_at, { time: false }),
     }
   }
   return {

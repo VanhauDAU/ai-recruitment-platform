@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { blogPostPath, formatBlogDate } from '@/entities/content/blog'
 import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
 
-export function PostThumb({ post, className = '' }) {
+function PostThumb({ post, className = '' }) {
   return (
     <div className={`overflow-hidden bg-slate-100 ${className}`}>
       {post.thumbnail_url ? (

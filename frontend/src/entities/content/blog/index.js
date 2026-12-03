@@ -1,5 +1,7 @@
 export * from './api/blog-admin.api'
 export * from './api/blog.api'
+export * from './api/blog.keys'
+export * from './api/blog.queries'
 export * from './lib/blog-paths'
 export { blogStateTone } from './lib/blog-editorial-state'
 export { default as BlogPostContent } from './ui/BlogPostContent'

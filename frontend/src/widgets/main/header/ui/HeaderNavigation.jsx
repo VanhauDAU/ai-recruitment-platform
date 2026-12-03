@@ -1,6 +1,7 @@
+import { useQuery } from '@tanstack/react-query'
 import { BadgeDollarSignIcon, BookIcon, BookOpenIcon, ChartLineIcon, ChevronDownIcon, ChevronRightIcon, CompassIcon, LightbulbIcon, RocketIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { blogCategoryPath, blogPostPath, getBlogCategories, getBlogHome } from '@/entities/content/blog'
+import { useState } from 'react'
+import { blogCategoryPath, blogPostPath, blogQueries } from '@/entities/content/blog'
 import { BrandLogo } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
 import { Sheet } from '@/shared/ui/core'
@@ -132,15 +133,8 @@ function StandardDropdown({ menu, onSelect }) {
 // Căn trái theo nút như menu Việc làm/Tạo CV; nút cách mép trái màn hình ~24rem nên
 // bề rộng giới hạn theo phần còn lại để không tràn ở màn 1024px.
 function HandbookDropdown({ onSelect }) {
-  const [categories, setCategories] = useState([])
-  const [featured, setFeatured] = useState([])
-
-  useEffect(() => {
-    let cancelled = false
-    getBlogCategories().then((data) => { if (!cancelled) setCategories(data || []) }).catch(() => {})
-    getBlogHome().then((data) => { if (!cancelled) setFeatured((data?.featured || []).slice(0, 2)) }).catch(() => {})
-    return () => { cancelled = true }
-  }, [])
+  const { data: categories = [] } = useQuery(blogQueries.categories())
+  const { data: featured = [] } = useQuery({ ...blogQueries.home(), select: (data) => (data?.featured || []).slice(0, 2) })
 
   return (
     <div className="absolute left-0 top-full z-40 grid w-[min(52rem,calc(100vw-24.5rem))] grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] overflow-hidden rounded-xl border border-gray-100 bg-white shadow-xl">

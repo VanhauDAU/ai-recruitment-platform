@@ -1,18 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
+const canMatchMedia = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+
+/** `true` khi media query khớp; đọc thẳng từ trình duyệt và tự cập nhật khi khung nhìn đổi. */
 export function useMediaQuery(query) {
-  const [matches, setMatches] = useState(
-    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches,
-  )
-
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return undefined
+  const subscribe = useCallback((onChange) => {
+    if (!canMatchMedia()) return () => {}
     const mediaQuery = window.matchMedia(query)
-    const handleChange = (event) => setMatches(event.matches)
-    setMatches(mediaQuery.matches)
-    mediaQuery.addEventListener('change', handleChange)
-    return () => mediaQuery.removeEventListener('change', handleChange)
+    mediaQuery.addEventListener('change', onChange)
+    return () => mediaQuery.removeEventListener('change', onChange)
   }, [query])
-
-  return matches
+  return useSyncExternalStore(subscribe, () => canMatchMedia() && window.matchMedia(query).matches, () => false)
 }

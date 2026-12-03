@@ -1,17 +1,9 @@
-import { useEffect, useState } from 'react'
-import { bannerBackgroundStyle, getBanners } from '@/entities/content/banner'
+import { useQuery } from '@tanstack/react-query'
+import { bannerBackgroundStyle, bannerQueries } from '@/entities/content/banner'
 
 // Banner placement riêng để admin chủ động thêm/xóa/sắp xếp ảnh kèm URL cho sidebar.
 export default function JobSidebarPromos() {
-  const [banners, setBanners] = useState([])
-
-  useEffect(() => {
-    let cancelled = false
-    getBanners('job_detail_sidebar')
-      .then((items) => { if (!cancelled) setBanners(items.slice(0, 3)) })
-      .catch(() => { if (!cancelled) setBanners([]) })
-    return () => { cancelled = true }
-  }, [])
+  const { data: banners = [] } = useQuery({ ...bannerQueries.public('job_detail_sidebar'), select: (items) => items.slice(0, 3) })
 
   if (!banners.length) return null
   return (

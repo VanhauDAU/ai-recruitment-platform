@@ -16,13 +16,12 @@ vi.mock('@/entities/system/security-alert', async (importOriginal) => ({
   ...(await importOriginal()),
   getSecurityAlertSummary: () => Promise.resolve({ active: 4 }),
 }))
-const { stub } = vi.hoisted(() => ({ stub: (name) => ({ [name]: () => name }) }))
-vi.mock('@/widgets/admin/security-overview', () => stub('SecurityOverview'))
-vi.mock('@/widgets/admin/security-alerts', () => stub('SecurityAlerts'))
-vi.mock('@/widgets/admin/security-sessions', () => stub('SecuritySessions'))
-vi.mock('@/widgets/admin/security-audit', () => stub('SecurityAuditLog'))
-vi.mock('@/widgets/admin/access-control', () => stub('AccessControl'))
-vi.mock('@/widgets/admin/pii-access', () => stub('PiiAccessLog'))
+const { stub } = vi.hoisted(() => ({ stub: (...names) => Object.fromEntries(names.map((name) => [name, () => name])) }))
+// Giữ khung trang thật (SecurityCenterShell), thay nội dung từng mục bằng tên của nó.
+vi.mock('@/widgets/admin/security', async (importOriginal) => ({
+  ...(await importOriginal()),
+  ...stub('SecurityOverview', 'SecurityAlerts', 'SecuritySessions', 'SecurityAuditLog', 'AccessControl', 'PiiAccessLog'),
+}))
 vi.mock('@/features/admin/account/review-data-requests', () => stub('DataRequestQueue'))
 
 function renderAt(url) {

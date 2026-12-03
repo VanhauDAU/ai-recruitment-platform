@@ -6,7 +6,6 @@ import { cx } from '@/shared/lib/cx'
 import { formatNumber } from '@/shared/lib/format'
 import { Badge, buttonClass, IconButton, TextLink } from '@/shared/ui/core'
 import CodeBadge from '@/shared/ui/code-badge/CodeBadge'
-import { adminJobStatusTone } from '../model/detail-presentation'
 
 const count = (value) => formatNumber(value || 0)
 
@@ -51,7 +50,7 @@ export function adminJobColumns({ openJob, origin }) {
       sortField: 'status',
       render: (job) => (
         <div className="flex flex-wrap gap-1">
-          <Badge tone={adminJobStatusTone(job)}>{job.status_label || adminJobStatusMeta(job).label}</Badge>
+          <Badge tone={adminJobStatusMeta(job).tone}>{job.status_label || adminJobStatusMeta(job).label}</Badge>
           {job.is_expired && <Badge tone="warning">{m.admin_job_list_expired_pill()}</Badge>}
           {(job.policy_hold || job.moderation_hold) && <Badge tone="danger">{m.admin_job_list_held_pill()}</Badge>}
         </div>

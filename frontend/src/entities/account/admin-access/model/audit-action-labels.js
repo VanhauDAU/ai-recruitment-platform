@@ -109,7 +109,7 @@ export const AUDIT_ACTION_LABELS = {
   mark_email_verified: 'Đánh dấu email đã xác minh',
 }
 
-export const AUDIT_SOURCE_LABELS = {
+const AUDIT_SOURCE_LABELS = {
   api: 'Giao diện quản trị',
   management_command: 'Dòng lệnh',
   seed: 'Khởi tạo hệ thống',

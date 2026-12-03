@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { adminCompanyKeys, assignAdminCompanyOwner } from '@/entities/company/admin-company'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button } from '@/shared/ui/core'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
@@ -21,10 +21,10 @@ export default function AssignOwnerButton({ company, recruiter }) {
     mutationFn: ({ reason }) => assignAdminCompanyOwner(company.public_id, { recruiter: recruiter.public_id, reason: reason.trim() }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminCompanyKeys.detail(company.public_id) })
-      message.success('Đã chỉ định quản lý công ty mới.')
+      toast.success('Đã chỉ định quản lý công ty mới.')
       close()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể chỉ định quản lý công ty.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể chỉ định quản lý công ty.')),
   })
   return (
     <>

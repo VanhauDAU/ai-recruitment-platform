@@ -20,7 +20,7 @@ const api = vi.hoisted(() => ({
 }))
 
 vi.mock('@/entities/company/employer-company-page', () => api)
-vi.mock('@/entities/job/job', () => ({ jobKeys: { benefits: ['jobs', 'benefits'] }, getJobBenefits: vi.fn().mockResolvedValue([]) }))
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({ ...await importOriginal(), getJobBenefits: vi.fn().mockResolvedValue([]) }))
 // Tab "Nội dung" có test riêng; ở đây chỉ kiểm tra widget mở đúng thẻ được chọn.
 vi.mock('@/features/employer/company/edit-company-page-content', async (importOriginal) => ({
   ...(await importOriginal()),

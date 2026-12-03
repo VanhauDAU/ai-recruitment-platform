@@ -1,6 +1,6 @@
 # Design system ProCV
 
-Bộ giao diện thay antd (ADR-0036). Phong cách tối giản trung tính: nền trắng/xám rất nhạt,
+Bộ giao diện chung của cả ba cổng (ADR-0036, ADR-0038), thay antd. Phong cách tối giản trung tính: nền trắng/xám rất nhạt,
 chữ đậm rõ, màu thương hiệu chỉ cho hành động chính và trạng thái chọn, viền mảnh, bóng chỉ ở
 lớp nổi. Xem trực quan mọi component ở `/__ui` khi chạy `npm run dev`.
 
@@ -60,7 +60,7 @@ Tone dùng chung cho Badge, StatusDot, Alert, Progress: `neutral`, `brand`, `suc
 | Chọn số bằng thanh trượt | `Slider` (`onChange` khi kéo, `onChangeComplete` khi thả, `formatValue`, `dots`) | Slider antd |
 | Thao tác "…" | `Menu` + `IconButton` | Dropdown antd |
 | Chọn ngắn / dài | `Select` / `Combobox` (lọc không dấu, `multiple`, `creatable`, `onSearch`) | Select antd |
-| Ngày / khoảng ngày | `DatePicker` / `DateRangePicker` (giá trị `YYYY-MM-DD`) | DatePicker antd + dayjs |
+| Ngày / khoảng ngày | `DatePicker` / `DateRangePicker` (giá trị `YYYY-MM-DD`); tính ngày bằng `shared/lib/date-time` (`startOfDay`, `addDays`, `daysBetween`) | DatePicker antd + dayjs |
 | Tệp | `FileDrop` (lọc định dạng/cỡ; tải lên do nơi dùng) | Upload antd |
 | Ảnh phóng to | `Lightbox` | Image preview antd |
 | Liên kết dạng nút / trong chữ | `LinkButton` / `TextLink` | `<Link><Button/></Link>` |
@@ -133,5 +133,5 @@ return (
 - Truy vấn theo role/nhãn (`getByRole('dialog', { name })`, `aria-sort`), không theo class.
 - Popup Base UI mở bất đồng bộ: dùng `findByRole`; trước khi gõ trong hộp thoại vừa mở, chờ
   focus vào trong (`waitFor(() => expect(dialog).toContainElement(document.activeElement))`).
-- `npm run lint` chạy ratchet `scripts/check-antd-usage.mjs`: số tệp import antd mỗi vùng chỉ
-  được giảm (`--update` sau khi giảm). Design system không được import antd.
+- oxlint (`npm run lint`) chặn import `antd`, `@ant-design/*` và `dayjs` (đã gỡ khỏi dự án).
+- Thông báo dùng `toast` từ `@/shared/lib/toast` (Sonner); mock trong test: `vi.mock('@/shared/lib/toast', () => ({ toast: … }))`.

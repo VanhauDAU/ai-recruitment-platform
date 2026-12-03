@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ListIcon, MapPinIcon } from 'lucide-react'
-import { buildCategoryTree, getJobCategories, jobKeys } from '@/entities/job/job'
+import { buildCategoryTree, jobQueries } from '@/entities/job/job'
 import { resolveGeoPlace } from '@/entities/system/location'
 import { useBasemap, useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
@@ -47,8 +47,7 @@ export default function NearbyJobs() {
   const compact = useMediaQuery('(max-width: 639px)')
   const search = useNearbySearch(origin, filters, { enabled })
   const categoriesQuery = useQuery({
-    queryKey: jobKeys.categories,
-    queryFn: () => getJobCategories(),
+    ...jobQueries.categories(),
     staleTime: 5 * 60_000,
   })
   const categoryGroups = useMemo(() => buildCategoryTree(categoriesQuery.data || []).groups, [categoriesQuery.data])

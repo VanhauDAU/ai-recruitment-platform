@@ -7,7 +7,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { formatDate } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Checkbox, EmptyState, TextLink } from '@/shared/ui/core'
 
 const pick = (jobs, action) => new Set(jobs.filter((job) => job.action === action).map((job) => job.public_id))
@@ -92,10 +92,10 @@ export default function CampaignJobSelection({ campaign, overview, onSaved, rend
     mutationFn: () => saveCampaignLaunchSelection(campaign.public_id, { publishJobIds: [...publish], attachJobIds: [...attach] }),
     onSuccess: (data) => {
       queryClient.setQueryData(campaignKeys.launch(campaign.public_id), data)
-      message.success(m.employer_campaign_select_saved())
+      toast.success(m.employer_campaign_select_saved())
       onSaved?.(data)
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_campaign_select_save_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_select_save_error())),
   })
   const targetDate = campaign.is_continuous ? null : campaign.target_date
   const chosen = [

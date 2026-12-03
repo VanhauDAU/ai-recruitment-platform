@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { FormProvider } from 'react-hook-form'
-import { adminBlogKeys, createAdminBlogCategory, updateAdminBlogCategory } from '@/entities/content/blog'
+import { adminBlogKeys, createAdminBlogCategory, invalidatePublicBlogCache, updateAdminBlogCategory } from '@/entities/content/blog'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, FormField, Input, NumberField, Textarea } from '@/shared/ui/core'
 
 const FORM_ID = 'blog-category-form'
@@ -27,12 +27,13 @@ export default function CategoryFormDialog({ category, onClose }) {
   const save = useMutation({
     mutationFn: (payload) => (editing ? updateAdminBlogCategory(category.public_id, payload) : createAdminBlogCategory(payload)),
     onSuccess: () => {
-      message.success('Đã lưu danh mục.')
+      toast.success('Đã lưu danh mục.')
       queryClient.invalidateQueries({ queryKey: adminBlogKeys.root })
+      invalidatePublicBlogCache(queryClient)
       onClose()
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error, 'Không thể lưu danh mục.'))
+      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error, 'Không thể lưu danh mục.'))
     },
   })
 

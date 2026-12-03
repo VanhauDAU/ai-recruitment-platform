@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createCvSharedLink, deleteCv, duplicateCv, renameCv, setDefaultCv } from '@/entities/cv/cv'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 // Sở hữu state hiển thị (tên, CV chính) và toàn bộ hành động của một thẻ CV.
 export function useCvCardActions(cv, onRefresh) {
@@ -12,21 +12,23 @@ export function useCvCardActions(cv, onRefresh) {
   const [isDeleting, setIsDeleting] = useState(false)
 
   // Đồng bộ lại khi danh sách bên ngoài refresh và truyền cv mới xuống.
-  useEffect(() => {
+  const [syncedCv, setSyncedCv] = useState(cv)
+  if (syncedCv !== cv) {
+    setSyncedCv(cv)
     setIsMainCv(cv.is_default || false)
     setTitle(cv.title || '')
     setNewTitle(cv.title || '')
-  }, [cv])
+  }
 
   const toggleMain = async () => {
     const nextState = !isMainCv
     try {
       await setDefaultCv(cv.public_id, nextState)
       setIsMainCv(nextState)
-      message.success(nextState ? 'Đã đặt CV này làm CV chính.' : 'Đã bỏ đặt CV này làm CV chính.')
+      toast.success(nextState ? 'Đã đặt CV này làm CV chính.' : 'Đã bỏ đặt CV này làm CV chính.')
       onRefresh?.()
     } catch {
-      message.error('Không thể cập nhật trạng thái CV chính.')
+      toast.error('Không thể cập nhật trạng thái CV chính.')
     }
   }
 
@@ -38,9 +40,9 @@ export function useCvCardActions(cv, onRefresh) {
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(await buildShareUrl())
-      message.success('Đã sao chép liên kết chia sẻ CV.')
+      toast.success('Đã sao chép liên kết chia sẻ CV.')
     } catch {
-      message.error('Không thể tạo liên kết chia sẻ.')
+      toast.error('Không thể tạo liên kết chia sẻ.')
     }
   }
 
@@ -49,17 +51,17 @@ export function useCvCardActions(cv, onRefresh) {
       const shareUrl = await buildShareUrl()
       window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`, '_blank', 'noopener,noreferrer')
     } catch {
-      message.error('Không thể tạo liên kết chia sẻ.')
+      toast.error('Không thể tạo liên kết chia sẻ.')
     }
   }
 
   const duplicate = async () => {
     try {
       await duplicateCv(cv.public_id, `${title} (Bản sao)`)
-      message.success('Tạo bản sao CV thành công.')
+      toast.success('Tạo bản sao CV thành công.')
       onRefresh?.()
     } catch {
-      message.error('Không thể tạo bản sao CV.')
+      toast.error('Không thể tạo bản sao CV.')
     }
   }
 
@@ -70,17 +72,17 @@ export function useCvCardActions(cv, onRefresh) {
 
   const submitRename = async () => {
     if (!newTitle.trim()) {
-      message.warning('Vui lòng nhập tên CV.')
+      toast.warning('Vui lòng nhập tên CV.')
       return
     }
     try {
       const updated = await renameCv(cv.public_id, newTitle.trim())
       setTitle(updated.title)
-      message.success('Đổi tên CV thành công.')
+      toast.success('Đổi tên CV thành công.')
       setIsRenameOpen(false)
       onRefresh?.()
     } catch {
-      message.error('Không thể đổi tên CV.')
+      toast.error('Không thể đổi tên CV.')
     }
   }
 
@@ -88,11 +90,11 @@ export function useCvCardActions(cv, onRefresh) {
     setIsDeleting(true)
     try {
       await deleteCv(cv.public_id)
-      message.success('Đã xóa vĩnh viễn CV.')
+      toast.success('Đã xóa vĩnh viễn CV.')
       setIsDeleteConfirmationOpen(false)
       onRefresh?.()
     } catch {
-      message.error('Không thể xóa CV.')
+      toast.error('Không thể xóa CV.')
     } finally {
       setIsDeleting(false)
     }

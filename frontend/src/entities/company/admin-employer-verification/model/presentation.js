@@ -1,19 +1,19 @@
 export const EMPLOYER_VERIFICATION_STATUS = {
-  draft: { label: 'Chưa nộp', color: 'default' },
-  pending: { label: 'Chờ duyệt', color: 'gold' },
-  in_review: { label: 'Đang xử lý', color: 'blue' },
-  changes_requested: { label: 'Cần bổ sung', color: 'orange' },
-  rejected: { label: 'Bị từ chối', color: 'red' },
-  approved: { label: 'Đã xác thực', color: 'green' },
-  revoked: { label: 'Đã thu hồi', color: 'red' },
-  expired: { label: 'Hết hiệu lực', color: 'volcano' },
+  draft: { label: 'Chưa nộp', tone: 'neutral' },
+  pending: { label: 'Chờ duyệt', tone: 'warning' },
+  in_review: { label: 'Đang xử lý', tone: 'info' },
+  changes_requested: { label: 'Cần bổ sung', tone: 'warning' },
+  rejected: { label: 'Bị từ chối', tone: 'danger' },
+  approved: { label: 'Đã xác thực', tone: 'success' },
+  revoked: { label: 'Đã thu hồi', tone: 'danger' },
+  expired: { label: 'Hết hiệu lực', tone: 'warning' },
 }
 
 export const DOCUMENT_STATUS = {
-  pending: { label: 'Chờ duyệt', color: 'gold' },
-  changes_requested: { label: 'Cần bổ sung', color: 'orange' },
-  rejected: { label: 'Bị từ chối', color: 'red' },
-  approved: { label: 'Đã duyệt', color: 'green' },
+  pending: { label: 'Chờ duyệt', tone: 'warning' },
+  changes_requested: { label: 'Cần bổ sung', tone: 'warning' },
+  rejected: { label: 'Bị từ chối', tone: 'danger' },
+  approved: { label: 'Đã duyệt', tone: 'success' },
 }
 
 export const VERIFICATION_CHECK_LABELS = {
@@ -30,13 +30,19 @@ export const VERIFICATION_CHECK_LABELS = {
 export function verificationStatusMeta(status) {
   return EMPLOYER_VERIFICATION_STATUS[status] || {
     label: status || 'Chưa xác định',
-    color: 'default',
+    tone: 'neutral',
   }
+}
+
+/** Tone của design system cho trạng thái hồ sơ, giấy tờ và yêu cầu cập nhật công ty (`submitted`). */
+export function verificationStatusTone(status) {
+  if (status === 'submitted') return 'warning'
+  return (EMPLOYER_VERIFICATION_STATUS[status] || DOCUMENT_STATUS[status])?.tone ?? 'neutral'
 }
 
 export function documentStatusMeta(status) {
   return DOCUMENT_STATUS[status] || {
     label: status || 'Chưa xác định',
-    color: 'default',
+    tone: 'neutral',
   }
 }

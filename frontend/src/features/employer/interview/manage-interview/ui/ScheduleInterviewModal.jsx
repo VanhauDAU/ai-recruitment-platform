@@ -16,7 +16,7 @@ import {
 } from '@/entities/messaging/interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message as toast } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, DatePicker, Dialog, Field, Input, Segmented, Select, Textarea, TimeField } from '@/shared/ui/core'
 import {
   DURATION_OPTIONS,

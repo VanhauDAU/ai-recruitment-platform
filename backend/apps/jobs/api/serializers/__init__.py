@@ -68,6 +68,7 @@ from .reports import (
     JobReportCreateSerializer,
 )
 from .saved import SavedJobSerializer
+from .search_suggest import JobSuggestSerializer
 from .supporting import (
     JobApplicationContactSerializer,
     JobApplicationEmailSerializer,
@@ -136,6 +137,7 @@ __all__ = [
     'JobReportCreateSerializer',
     'JobReportCreatedSerializer',
     'JobSerializer',
+    'JobSuggestSerializer',
     'JobSkillSerializer',
     'JobStatusHistoryAdminSerializer',
     'JobWorkScheduleSerializer',

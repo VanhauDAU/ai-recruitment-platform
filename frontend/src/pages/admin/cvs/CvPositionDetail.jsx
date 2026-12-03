@@ -1,6 +1,6 @@
 import { useParams } from 'react-router'
 import { Page } from '@/shared/ui/layout'
-import { AdminCvPositionDetail } from '@/widgets/admin/cv-positions'
+import { AdminCvPositionDetail } from '@/widgets/admin/cv'
 
 export default function AdminCvPositionDetailPage() {
   const { publicId } = useParams()

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeftIcon, ChevronRightIcon, MapPinIcon, XIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { Button, Checkbox, Popover, SearchInput, SkeletonText } from '@/shared/ui/core'
 import { locationQueries } from '../api/location.queries'
@@ -9,9 +9,11 @@ import { locationQueries } from '../api/location.queries'
 // Applied value (props.value) is a flat id list — a province id means the whole
 // province, a ward id means that single ward. Regrouping ids back into draft
 // uses provinces + wardsCache (kept across open/close so re-opening restores checkboxes).
+const NO_PROVINCES = []
+
 export default function LocationFilter({ value = [], onChange, size = 'middle', displayLabel = '' }) {
   const queryClient = useQueryClient()
-  const { data: provinces = [] } = useQuery(locationQueries.provinces())
+  const { data: provinces = NO_PROVINCES } = useQuery(locationQueries.provinces())
   const [open, setOpen] = useState(false)
   const [wardsCache, setWardsCache] = useState({})
   const [activeId, setActiveId] = useState(null)
@@ -38,14 +40,18 @@ export default function LocationFilter({ value = [], onChange, size = 'middle', 
     return { draft, loose }
   }
 
-  // Rebuild draft from the applied value whenever the panel opens.
-  useEffect(() => {
-    if (!open || provinces.length === 0) return
-    const grouped = groupValue(value)
-    setDraft(grouped.draft)
-    setLoose(grouped.loose)
-    setWardView(false)
-  }, [open, provinces]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Rebuild draft from the applied value whenever the panel opens (or provinces
+  // arrive while it is open), during render rather than in an effect.
+  const [draftSource, setDraftSource] = useState({ open: false, provinces: NO_PROVINCES })
+  if (draftSource.open !== open || draftSource.provinces !== provinces) {
+    setDraftSource({ open, provinces })
+    if (open && provinces.length > 0) {
+      const grouped = groupValue(value)
+      setDraft(grouped.draft)
+      setLoose(grouped.loose)
+      setWardView(false)
+    }
+  }
 
   async function openProvince(pid) {
     setActiveId(pid)
@@ -71,12 +77,7 @@ export default function LocationFilter({ value = [], onChange, size = 'middle', 
   }
 
   function toggleProvince(pid) {
-    setDraft((prev) => {
-      const next = { ...prev }
-      if (next[pid]) delete next[pid]
-      else next[pid] = 'ALL'
-      return next
-    })
+    setDraft(({ [pid]: current, ...rest }) => (current ? rest : { ...rest, [pid]: 'ALL' }))
   }
 
   function toggleWard(pid, wid) {

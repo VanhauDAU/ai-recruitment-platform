@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { employerProfileKeys } from '@/entities/account/employer-profile'
+import { employerDashboardKeys } from '@/entities/dashboard/employer-dashboard'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { applyServerErrors } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { COMPANY_FORM_FIELDS } from './company-form'
 import { saveCompany } from './save-company'
 
@@ -18,14 +19,14 @@ export function useSaveCompany({ form, company, pendingRequest, uploads, onCompl
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: employerProfileKeys.company }),
         queryClient.invalidateQueries({ queryKey: employerProfileKeys.profile }),
-        queryClient.invalidateQueries({ queryKey: ['employer-dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: employerDashboardKeys.all }),
       ])
-      message.success(isEdit ? m.employer_company_form_update_sent() : m.employer_company_form_created())
+      toast.success(isEdit ? m.employer_company_form_update_sent() : m.employer_company_form_created())
       await onCompleted?.()
     },
     onError: (error) => {
       if (applyServerErrors(form, error, { fields: COMPANY_FORM_FIELDS }).length) return
-      message.error(getApiErrorMessage(error, isEdit ? m.employer_company_form_update_failed() : m.employer_company_form_create_failed()))
+      toast.error(getApiErrorMessage(error, isEdit ? m.employer_company_form_update_failed() : m.employer_company_form_create_failed()))
     },
   })
 }

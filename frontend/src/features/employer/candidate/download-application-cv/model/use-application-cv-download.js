@@ -7,7 +7,7 @@ import {
 } from '@/entities/application/application'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { m } from '@/shared/config/i18n'
 
 const POLL_INTERVAL_MS = 2_000
@@ -20,14 +20,15 @@ const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms) })
  */
 export default function useApplicationCvDownload(publicId, filename, { sourceFile = false } = {}) {
   const [state, setState] = useState('idle')
+  const [statePublicId, setStatePublicId] = useState(publicId)
   const runRef = useRef(0)
 
   // A run belongs to one application; switching CV or unmounting abandons it.
-  useEffect(() => {
-    runRef.current += 1
+  if (statePublicId !== publicId) {
+    setStatePublicId(publicId)
     setState('idle')
-  }, [publicId])
-  useEffect(() => () => { runRef.current += 1 }, [])
+  }
+  useEffect(() => () => { runRef.current += 1 }, [publicId])
 
   async function download() {
     if (!publicId || state === 'working') return
@@ -57,7 +58,7 @@ export default function useApplicationCvDownload(publicId, filename, { sourceFil
     } catch (error) {
       if (run !== runRef.current) return
       setState('error')
-      message.error(error.response ? getApiErrorMessage(error, m.employer_workspace_download_error()) : error.message)
+      toast.error(error.response ? getApiErrorMessage(error, m.employer_workspace_download_error()) : error.message)
     }
   }
 

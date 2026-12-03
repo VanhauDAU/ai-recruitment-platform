@@ -6,7 +6,7 @@ import { employerProfileKeys, withVerificationFlowParam } from '@/entities/accou
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { EMPLOYER_BUSINESS_LICENSE_URL, EMPLOYER_COMPANY_SETTINGS_URL, EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Dialog, Field, QueryState, RadioGroup, SkeletonText, TextLink } from '@/shared/ui/core'
 import { StickyActions } from '@/shared/ui/layout'
 import {
@@ -122,7 +122,7 @@ export default function EmployerBusinessLicenseForm() {
       setUploadState(null)
       const { profile } = await doc.refresh({ documents: false })
       if (doc.fromVerify) {
-        message.success(m.employer_account_docs_submitted_toast(), {
+        toast.success(m.employer_account_docs_submitted_toast(), {
           description: m.employer_account_docs_submitted_notice({ siteName: doc.siteName }),
         })
         doc.continueFlow(profile)
@@ -130,7 +130,7 @@ export default function EmployerBusinessLicenseForm() {
       }
       setSubmitted(true)
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_docs_save_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_account_docs_save_failed())),
   })
 
   function startEditing() {

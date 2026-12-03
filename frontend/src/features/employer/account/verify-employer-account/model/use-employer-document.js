@@ -8,11 +8,12 @@ import {
   hasVerificationFlowParam,
   resolveEmployerVerificationState,
 } from '@/entities/account/employer-profile'
+import { employerDashboardKeys } from '@/entities/dashboard/employer-dashboard'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 const OFFICE_EXTENSION_BY_TYPE = {
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
@@ -62,14 +63,14 @@ export function useEmployerDocument({ stepKey, route }) {
     },
     onError: (error, { previewWindow }) => {
       previewWindow.close()
-      message.error(getApiErrorMessage(error, m.employer_account_docs_open_failed()))
+      toast.error(getApiErrorMessage(error, m.employer_account_docs_open_failed()))
     },
   })
 
   function openDocument(document) {
     const previewWindow = window.open('', '_blank')
     if (!previewWindow) {
-      message.error(m.employer_account_docs_popup_blocked())
+      toast.error(m.employer_account_docs_popup_blocked())
       return
     }
     previewWindow.opener = null
@@ -81,7 +82,7 @@ export function useEmployerDocument({ stepKey, route }) {
     const [profileResult, documentsResult] = await Promise.all([
       profileQuery.refetch(),
       documents ? documentsQuery.refetch() : null,
-      queryClient.invalidateQueries({ queryKey: ['employer-dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: employerDashboardKeys.all }),
     ])
     return {
       profile: profileResult?.data || profileQuery.data || {},

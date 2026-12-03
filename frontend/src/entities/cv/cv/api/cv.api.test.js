@@ -6,21 +6,16 @@ import {
   deleteCv,
   duplicateCv,
   downloadCvPdf,
-  downloadCvThumbnail,
   getCv,
   getCvDraft,
   getCvOwnerView,
   getCvPdfExport,
-  getCvSharedLinks,
   getCvVersion,
-  getCvVersions,
   getMySavedCvs,
   getSharedCv,
   importCvFile,
   publishCvVersion,
-  revokeCvSharedLink,
   retryCvPdfExport,
-  requestCvThumbnail,
   saveCvVersion,
   switchCvTemplate,
   renameCv,
@@ -165,57 +160,34 @@ describe('CV V2 API', () => {
   it('uses V2 immutable owner/share endpoints and never sends a share token as a write payload', async () => {
     get.mockResolvedValueOnce({ data: { cv: { title: 'CV immutable' }, version: { public_id: 'cvv_2' } } })
     get.mockResolvedValueOnce({ data: { cv: { title: 'CV shared' }, version: { public_id: 'cvv_2' } } })
-    get.mockResolvedValueOnce({ data: [{ public_id: 'cvs_1' }] })
     post.mockResolvedValue({ data: { link: { public_id: 'cvs_1' }, token: 'raw-token-once' } })
-    remove.mockResolvedValue({ data: {} })
 
     await expect(getCvOwnerView('cv_1')).resolves.toMatchObject({ version: { public_id: 'cvv_2' } })
     await expect(getSharedCv('token/with-space')).resolves.toMatchObject({ cv: { title: 'CV shared' } })
-    await expect(getCvSharedLinks('cv_1')).resolves.toEqual([{ public_id: 'cvs_1' }])
     await expect(createCvSharedLink('cv_1', { version_public_id: 'cvv_2' })).resolves.toEqual({ link: { public_id: 'cvs_1' }, token: 'raw-token-once' })
-    await expect(revokeCvSharedLink('cv_1', 'cvs_1')).resolves.toBeUndefined()
 
     expect(get).toHaveBeenNthCalledWith(1, '/candidate/cvs/cv_1/view/')
     expect(get).toHaveBeenNthCalledWith(2, '/public/cvs/shares/token%2Fwith-space/')
-    expect(get).toHaveBeenNthCalledWith(3, '/candidate/cvs/cv_1/shared-links/')
     expect(post).toHaveBeenCalledWith('/candidate/cvs/cv_1/shared-links/', { version_public_id: 'cvv_2' })
-    expect(remove).toHaveBeenCalledWith('/candidate/cvs/cv_1/shared-links/cvs_1/')
   })
 
   it('uses owner-scoped immutable PDF export jobs and a controlled download endpoint', async () => {
-    get.mockResolvedValueOnce({ data: { results: [{ public_id: 'cvv_2', version_number: 2 }] } })
     get.mockResolvedValueOnce({ data: { public_id: 'cvv_2', content_json: { personal_info: { full_name: 'Saved' } } } })
     post.mockResolvedValueOnce({ data: { public_id: 'cve_1', status: 'pending', version_public_id: 'cvv_2' } })
     get.mockResolvedValueOnce({ data: { public_id: 'cve_1', status: 'completed', download_url: '/api/candidate/cvs/cv_1/exports/cve_1/download/' } })
     post.mockResolvedValueOnce({ data: { public_id: 'cve_1', status: 'pending' } })
     get.mockResolvedValueOnce({ data: new Blob(['%PDF-1.4']) })
 
-    await expect(getCvVersions('cv_1')).resolves.toEqual([{ public_id: 'cvv_2', version_number: 2 }])
     await expect(getCvVersion('cv_1', 'cvv_2')).resolves.toMatchObject({ public_id: 'cvv_2' })
     await expect(createCvPdfExport('cv_1', 'cvv_2')).resolves.toMatchObject({ status: 'pending' })
     await expect(getCvPdfExport('cv_1', 'cve_1')).resolves.toMatchObject({ status: 'completed' })
     await expect(retryCvPdfExport('cv_1', 'cve_1')).resolves.toMatchObject({ status: 'pending' })
     await expect(downloadCvPdf('/api/candidate/cvs/cv_1/exports/cve_1/download/')).resolves.toBeInstanceOf(Blob)
 
-    expect(get).toHaveBeenNthCalledWith(1, '/candidate/cvs/cv_1/versions/')
-    expect(get).toHaveBeenNthCalledWith(2, '/candidate/cvs/cv_1/versions/cvv_2/')
+    expect(get).toHaveBeenNthCalledWith(1, '/candidate/cvs/cv_1/versions/cvv_2/')
     expect(post).toHaveBeenNthCalledWith(1, '/candidate/cvs/cv_1/exports/', { version_public_id: 'cvv_2' })
-    expect(get).toHaveBeenNthCalledWith(3, '/candidate/cvs/cv_1/exports/cve_1/')
+    expect(get).toHaveBeenNthCalledWith(2, '/candidate/cvs/cv_1/exports/cve_1/')
     expect(post).toHaveBeenNthCalledWith(2, '/candidate/cvs/cv_1/exports/cve_1/retry/', {})
-    expect(get).toHaveBeenNthCalledWith(4, '/api/candidate/cvs/cv_1/exports/cve_1/download/', { responseType: 'blob' })
-  })
-
-  it('requests an idempotent private thumbnail job', async () => {
-    post.mockResolvedValue({ data: { status: 'pending', thumbnail_url: null } })
-
-    await expect(requestCvThumbnail('cv_1')).resolves.toEqual({ status: 'pending', thumbnail_url: null })
-    expect(post).toHaveBeenCalledWith('/candidate/cvs/cv_1/thumbnail/', {})
-  })
-
-  it('downloads a private thumbnail through the authenticated API client', async () => {
-    get.mockResolvedValue({ data: new Blob(['webp']) })
-
-    await expect(downloadCvThumbnail('/api/candidate/cvs/cv_1/thumbnail/')).resolves.toBeInstanceOf(Blob)
-    expect(get).toHaveBeenCalledWith('/api/candidate/cvs/cv_1/thumbnail/', { responseType: 'blob' })
+    expect(get).toHaveBeenNthCalledWith(3, '/api/candidate/cvs/cv_1/exports/cve_1/download/', { responseType: 'blob' })
   })
 })

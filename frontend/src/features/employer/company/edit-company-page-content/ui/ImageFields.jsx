@@ -2,13 +2,13 @@ import { ImageOffIcon, RotateCcwIcon, Trash2Icon } from 'lucide-react'
 import { useMemo } from 'react'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, FileDrop, IconButton } from '@/shared/ui/core'
 import { useObjectUrls } from '@/shared/hooks/use-object-urls'
 
 const IMAGE_TYPES = 'image/png,image/jpeg,image/webp'
 const MAX_MB = 5
-const reject = (messages) => messages.forEach((text) => message.error(text))
+const reject = (messages) => messages.forEach((text) => toast.error(text))
 const THUMB = 'relative aspect-[4/3] overflow-hidden rounded-lg border border-line bg-subtle'
 const NO_FILES = []
 

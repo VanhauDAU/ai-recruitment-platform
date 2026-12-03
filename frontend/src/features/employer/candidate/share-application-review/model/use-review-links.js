@@ -6,7 +6,7 @@ import {
   revokeApplicationReviewLink,
 } from '@/entities/application/application'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { m } from '@/shared/config/i18n'
 
 export default function useReviewLinks(publicId, { enabled }) {
@@ -26,9 +26,9 @@ export default function useReviewLinks(publicId, { enabled }) {
     mutationFn: (linkId) => revokeApplicationReviewLink(publicId, linkId),
     onSuccess: () => {
       refresh()
-      message.success(m.employer_workspace_share_revoked())
+      toast.success(m.employer_workspace_share_revoked())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_share_revoke_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_workspace_share_revoke_error())),
   })
   return { linksQuery, createMutation, revokeMutation }
 }

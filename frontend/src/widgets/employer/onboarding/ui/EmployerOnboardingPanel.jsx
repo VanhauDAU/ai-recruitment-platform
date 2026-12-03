@@ -12,7 +12,7 @@ import { EMPLOYER_ACCOUNT_VERIFY_URL, EMPLOYER_VERIFY_URL } from '@/shared/confi
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { compactPhone } from '@/shared/lib/phone'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Button, QueryState, SkeletonText } from '@/shared/ui/core'
 
 const CONSENT_DRAFT_KEY = 'employer_registration_consent'
@@ -56,7 +56,7 @@ export default function EmployerOnboardingPanel() {
       sessionStorage.removeItem(CONSENT_DRAFT_KEY)
       queryClient.setQueryData(employerProfileKeys.profile, profile)
       await refreshSession()
-      message.success(m.employer_account_onboarding_saved(), toastSoundOptions('celebrate'))
+      toast.success(m.employer_account_onboarding_saved(), toastSoundOptions('celebrate'))
     },
     onError: (requestError) => {
       if (!applyServerErrors(form, requestError, { fields: PROFILE_FIELDS }).length) {

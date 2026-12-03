@@ -194,7 +194,7 @@ describe('CV job recommendations API', () => {
 
     expect(get).toHaveBeenNthCalledWith(1, '/public/jobs/benefits/')
     expect(get).toHaveBeenNthCalledWith(2, '/public/jobs/languages/')
-    expect(get).toHaveBeenNthCalledWith(3, '/public/skills/')
+    expect(get).toHaveBeenNthCalledWith(3, '/public/skills/', { params: {} })
   })
 
   it('sends viewable job impressions as one credentialed batch', async () => {

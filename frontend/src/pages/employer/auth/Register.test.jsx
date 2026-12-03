@@ -26,7 +26,7 @@ vi.mock('@/features/common/account/auth', () => ({
 }))
 vi.mock('@/entities/system/location/api/location.api', () => ({ getProvinces: mocks.getProvinces }))
 vi.mock('@/entities/account/session', () => ({ useSession: () => ({ setCurrentUser: mocks.setCurrentUser }) }))
-vi.mock('@/shared/lib/toast', () => ({ message: { success: mocks.success } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { success: mocks.success } }))
 
 function renderPage() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })

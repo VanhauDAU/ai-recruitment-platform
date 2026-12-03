@@ -18,7 +18,8 @@ const mocks = vi.hoisted(() => ({
   session: { isAuthenticated: false, user: null },
 }))
 
-vi.mock('@/entities/cv/cv', () => ({
+vi.mock('@/entities/cv/cv', async () => ({
+  ...(await vi.importActual('@/entities/cv/cv/api/cv.keys')),
   getMyCvs: mocks.getMyCvs,
   getCvTemplatePreview: vi.fn(),
   importCvFile: vi.fn(),
@@ -26,7 +27,9 @@ vi.mock('@/entities/cv/cv', () => ({
   waitForCvImport: vi.fn(),
 }))
 
-vi.mock('@/entities/cv/cv-template', () => ({
+vi.mock('@/entities/cv/cv-template', async () => ({
+  ...(await vi.importActual('@/entities/cv/cv-template/api/cv-template.keys')),
+  ...(await vi.importActual('@/entities/cv/cv-template/api/cv-template-admin.keys')),
   CV_LANGUAGES: [
     { code: 'vi-VN', param: 'vi', label: 'Tiếng Việt' },
     { code: 'en-US', param: 'en', label: 'Tiếng Anh' },
@@ -47,7 +50,7 @@ vi.mock('@/entities/account/session', () => ({
 
 vi.mock('../api/create-cv.api', () => ({ createCvFromTemplate: mocks.createCvFromTemplate }))
 
-vi.mock('@/shared/lib/toast', () => ({ message: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() } }))
 
 vi.mock('@/entities/system/site-settings', () => ({
   useSiteSettings: () => ({ siteName: 'ProCV' }),

@@ -2,7 +2,7 @@ import { UserIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useSession } from '@/entities/account/session'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { deleteAvatar, uploadAvatar } from '../api/edit-profile.api'
 import {
   AVATAR_ACCEPT, AVATAR_MIN_SIDE, cropToFile, initialCrop, loadImageFile,
@@ -83,10 +83,10 @@ function AvatarEditor({ onClose }) {
     try {
       const updated = source ? await uploadAvatar(await cropToFile(source.image, crop)) : await deleteAvatar()
       setCurrentUser(updated)
-      message.success(source ? m.account_avatar_updated() : m.account_avatar_removed())
+      toast.success(source ? m.account_avatar_updated() : m.account_avatar_removed())
       onClose()
     } catch (saveError) {
-      message.error(getApiErrorMessage(saveError, m.account_avatar_save_failed()))
+      toast.error(getApiErrorMessage(saveError, m.account_avatar_save_failed()))
     } finally {
       setSaving(false)
     }

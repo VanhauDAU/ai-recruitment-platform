@@ -6,7 +6,7 @@ import { cancelInterview, downloadInterviewCalendar, interviewKeys, isLiveInterv
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message as toast } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
 import { Button, Dialog, Field, LinkButton, Textarea } from '@/shared/ui/core'
 

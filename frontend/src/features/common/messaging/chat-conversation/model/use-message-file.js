@@ -3,7 +3,7 @@ import { getMessageFile } from '@/entities/messaging/conversation'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
-import { message as toast } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 /**
  * Object URL of an image message. The file endpoint needs the Bearer token, so

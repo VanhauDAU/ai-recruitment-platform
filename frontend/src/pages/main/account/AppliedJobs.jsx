@@ -205,7 +205,7 @@ function ApplicationCard({ application, expanded, onToggle }) {
                 <li key={`${item.status}-${item.occurred_at}`} className="applied-job__event">
                   {index === 0 && <span className="applied-job__latest">Mới nhất</span>}
                   <span className="applied-job__event-label">{item.label}</span>
-                  <time>{formatAppliedJobTime(item.occurred_at, 'DD-MM-YYYY HH:mm:ss')}</time>
+                  <time>{formatAppliedJobTime(item.occurred_at, { seconds: true })}</time>
                 </li>
               ))}
             </ol>

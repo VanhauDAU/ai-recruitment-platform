@@ -2,9 +2,10 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getAiRuntimeOverview } from '@/entities/system/ai-runtime'
+import { withQueryClient } from '@/test/render-with-query-client'
 import AiRuntimeOverview from './AiRuntimeOverview'
 
-vi.mock('@/entities/system/ai-runtime', () => ({ getAiRuntimeOverview: vi.fn() }))
+vi.mock('@/entities/system/ai-runtime', async (importOriginal) => ({ ...await importOriginal(), getAiRuntimeOverview: vi.fn() }))
 
 const overview = {
   generations: {
@@ -36,7 +37,7 @@ describe('AiRuntimeOverview', () => {
   })
 
   it('shows runtime, queue, policy and 7/30-day operational metrics', async () => {
-    render(<AiRuntimeOverview />)
+    render(withQueryClient(<AiRuntimeOverview />))
 
     expect(await screen.findByText('Vận hành AI tạo tin tuyển dụng')).toBeInTheDocument()
     expect(screen.getByText('gemini-3.5-flash-lite')).toBeInTheDocument()
@@ -51,7 +52,7 @@ describe('AiRuntimeOverview', () => {
   it('uses safe defaults when optional aggregates are absent', async () => {
     getAiRuntimeOverview.mockResolvedValue({ runtime: { enabled: false } })
 
-    render(<AiRuntimeOverview />)
+    render(withQueryClient(<AiRuntimeOverview />))
 
     expect(await screen.findByText('disabled')).toBeInTheDocument()
     expect(screen.getAllByText('0').length).toBeGreaterThan(0)
@@ -64,7 +65,7 @@ describe('AiRuntimeOverview', () => {
       .mockRejectedValueOnce(new Error('network'))
       .mockResolvedValueOnce(overview)
 
-    render(<AiRuntimeOverview />)
+    render(withQueryClient(<AiRuntimeOverview />))
 
     expect(await screen.findByText('Không tải được số liệu vận hành AI tạo tin tuyển dụng.')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Thử lại' }))

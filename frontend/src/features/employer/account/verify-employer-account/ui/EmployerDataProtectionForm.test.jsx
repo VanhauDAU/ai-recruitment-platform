@@ -41,7 +41,7 @@ vi.mock('@/entities/system/site-settings', async (importOriginal) => ({
   ...await importOriginal(),
   useSiteSettings: () => ({ settings: { employer_dpa_guide_url: '/tro-giup/thoa-thuan-du-lieu' }, siteName: 'ProCV' }),
 }))
-vi.mock('@/shared/lib/toast', () => ({ message }))
+vi.mock('@/shared/lib/toast', () => ({ toast: message }))
 
 function renderForm(initialEntry = '/tuyendung/app/cai-dat/bao-ve-du-lieu-ca-nhan') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })

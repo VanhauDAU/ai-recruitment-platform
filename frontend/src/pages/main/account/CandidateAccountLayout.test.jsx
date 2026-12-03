@@ -24,7 +24,7 @@ vi.mock('@/entities/job/candidate-preferences', async (importOriginal) => ({
   getAiRecommendation,
   updateAiRecommendation,
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 function renderAccount(path = '/tai-khoan/thong-tin-ca-nhan', { aiEnabled = false } = {}) {
   getAiRecommendation.mockReset()

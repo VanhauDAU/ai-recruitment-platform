@@ -4,7 +4,7 @@ function normalizedWords(value) {
   return foldText(value).split(/[^a-z0-9]+/).filter(Boolean)
 }
 
-export function tagFingerprint(tag) {
+function tagFingerprint(tag) {
   const ignored = new Set(['nghe', 'tag', 'the'])
   const aliases = { sale: 'sales' }
   return normalizedWords(tag.name)

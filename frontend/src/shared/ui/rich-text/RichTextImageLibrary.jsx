@@ -1,7 +1,7 @@
 import { FileImageIcon, Link2Icon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Dialog, EmptyState, FileDrop, Input, SearchInput, Skeleton, Tabs } from '@/shared/ui/core'
 
 const DEFAULT_ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
@@ -73,7 +73,7 @@ export default function RichTextImageLibrary({
         if (controller.signal.aborted) return
         const text = errorMessage(requestError, m.ui_image_library_load_failed())
         setError(text)
-        message.error(text)
+        toast.error(text)
       } finally {
         if (!controller.signal.aborted) setLoading(false)
       }
@@ -84,15 +84,19 @@ export default function RichTextImageLibrary({
     }
   }, [onLoadImages, open, query, reloadKey])
 
-  useEffect(() => {
-    if (open) return
-    setSelected(null)
-    setAlt('')
-    setError('')
-    setActiveTab('library')
-    setExternalUrl('')
-    setExternalAlt('')
-  }, [open])
+  // Đóng hộp thoại: bỏ lựa chọn và chữ đang nhập ngay trong lần vẽ này, lần mở sau bắt đầu sạch.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (!open) {
+      setSelected(null)
+      setAlt('')
+      setError('')
+      setActiveTab('library')
+      setExternalUrl('')
+      setExternalAlt('')
+    }
+  }
 
   const choose = (item) => {
     setSelected(item)
@@ -113,11 +117,11 @@ export default function RichTextImageLibrary({
       setItems((current) => [uploaded, ...current.filter((item) => item.public_id !== uploaded.public_id)])
       choose(uploaded)
       setActiveTab('library')
-      message.success(m.ui_image_uploaded())
+      toast.success(m.ui_image_uploaded())
     } catch (uploadError) {
       const text = errorMessage(uploadError, m.ui_image_upload_failed({ hint: uploadHint }))
       setError(text)
-      message.error(text)
+      toast.error(text)
     } finally {
       setUploading(false)
     }
@@ -126,7 +130,7 @@ export default function RichTextImageLibrary({
   function rejectUpload() {
     const text = m.ui_image_only_supports({ hint: uploadHint })
     setError(text)
-    message.error(text)
+    toast.error(text)
   }
 
   const insert = () => {

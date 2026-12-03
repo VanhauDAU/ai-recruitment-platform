@@ -12,7 +12,7 @@ import {
 import { m } from '@/shared/config/i18n'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { matchesQuery } from '@/shared/lib/text'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Combobox, Field, FormField, IconButton, NumberField, Select } from '@/shared/ui/core'
 
 const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }))
@@ -54,7 +54,7 @@ function SkillCombobox({ value = [], onChange, skills, disabledIds = [], onCreat
       const skill = await onCreateSkill(created)
       onChange([...new Set(next.map((item) => (item === created ? skill.id : item)))])
     } catch {
-      message.error(m.employer_job_form_add_skill_failed())
+      toast.error(m.employer_job_form_add_skill_failed())
     }
   }
 

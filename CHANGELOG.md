@@ -8,6 +8,25 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Ô tìm việc làm và popup gợi ý thông minh hơn
+
+- `GET /public/jobs/suggest/` trả thêm nhóm gợi ý (bổ sung, `suggestions` giữ nguyên): `companies` (công ty có tin đang tuyển, logo, số tin), `categories` (ngành nghề đang hoạt động khớp tên, số tin), `did_you_mean` (gõ sai/không dấu liền như "ketoan", "markting" → cụm từ gần nhất trong tên tin, dùng pg_trgm) và `popular` khi ô trống (vị trí nhiều tin đang tuyển nhất). Selector mới `jobs.selectors.search_suggest`.
+- Popup tìm kiếm (trang chủ, danh sách việc làm): khi gõ chia nhóm Từ khóa / Công ty (mở trang công ty) / Ngành nghề (lọc `cat`), tô đậm không phân biệt dấu, dòng "Tìm “…”" và "Có phải bạn muốn tìm"; ô trống hiện lịch sử + vị trí đang tuyển nhiều. Duyệt bằng ↑/↓, Enter chọn, Esc đóng; gõ là mở lại popup.
+- Cột tin tuyển dụng có logo công ty, địa điểm, nguồn theo ngữ cảnh: tin khớp từ khóa (tìm theo tên việc không ra thì thử cả tên công ty) kèm "Xem tất cả N", gợi ý AI (% phù hợp) cho ứng viên đã đăng nhập, theo lần tìm gần nhất, rồi tin mới nhất. Dữ liệu qua TanStack Query, giữ kết quả cũ khi đang gõ nên không nháy.
+- Trang danh sách việc làm không có kết quả hiện "Có phải bạn muốn tìm: …".
+#### Changed — Menu quản trị: "Cần xử lý" chỉ hiện khi có việc
+
+- Nhóm "Cần xử lý" chỉ liệt kê hàng chờ đang có việc (số > 0) và ẩn hẳn khi mọi hàng chờ trống; chuông, bảng tổng quan và ⌘K vẫn tới được mọi hàng chờ. Nhóm hiện ra sau khi số liệu về vẫn tự mở nếu chưa nhóm nào mở.
+- Gạch ngăn nhóm trong menu (quản trị và NTD) mảnh hơn: thụt vào thẳng hàng chữ, nhạt hơn, khoảng cách quanh gạch còn một nửa.
+
+#### Changed — Frontend chỉ còn một thư viện giao diện, dọn kiến trúc (đợt 4/4)
+
+- Gỡ `antd`, `@ant-design/icons`, `dayjs`; oxlint chặn import lại. Ngày giờ qua `shared/lib/date-time` (thêm `startOfDay`, `addDays`, `addYears`, `daysBetween`, `formatDayMonthYear`), định dạng hiển thị giữ nguyên. Thông báo dùng `toast` (Sonner) thay bí danh `message` kiểu antd (263 tệp).
+- Tầng dữ liệu: hết `queryKey` viết thẳng (76 → 0) nhờ key factory và `queryOptions` dùng chung; đọc dữ liệu bằng `useEffect` chuyển sang react-query (blog, trang chủ, việc làm, footer, cấu hình, trình sửa CV…); xóa `request-deduplication`.
+- Cảnh báo oxlint 110 → 0 (đặt lại state đúng cách, bỏ hàm không thuần trong render, ref…); tách các tệp quá 300 dòng (trình sửa CV, Register, JobList, so sánh việc làm). Xóa code chết (hàm API không ai gọi, 65 export thừa, `FolderTabs`, 19 khóa i18n, CSS thừa).
+- Cấu trúc: widget quản trị 22 → 11 (gộp quản lý CV và bảo mật), CSS về `ui/`, entity trả `tone` thay màu antd. ADR-0038 ghi quyết định một thư viện giao diện cho toàn frontend.
+- Bundle khởi tạo giữ nguyên (162,6 KiB JS / 32,4 KiB CSS); `SiteSettingsProvider` đọc qua `queryClient.fetchQuery` để `QueryObserver` không vào trang đầu.
+
 #### Changed — Cổng quản trị gọn hơn: menu, bảng không cuộn ngang, chi tiết ứng viên
 
 - Menu quản trị thu/mở mượt, mỗi lúc một nhóm (mở nhóm này thì nhóm kia tự thu), "Cần xử lý" mở sẵn ở trang tổng quan, gạch ngang nhẹ ngăn các nhóm.

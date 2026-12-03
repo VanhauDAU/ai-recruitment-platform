@@ -1,5 +1,7 @@
 export * from './api/cv-template.api'
+export * from './api/cv-template.keys'
 export * from './api/cv-template-admin.api'
+export * from './api/cv-template-admin.keys'
 export * from './model/cv-languages'
 export * from './model/experience-bands'
 export * from './model/template-colors'

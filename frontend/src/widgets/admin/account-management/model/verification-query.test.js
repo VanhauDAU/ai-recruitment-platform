@@ -3,7 +3,6 @@ import {
   activeVerificationQuickChip,
   activeVerificationTile,
   buildVerificationApiParams,
-  DEFAULT_VERIFICATION_FILTERS,
   hasCustomVerificationFilters,
   verificationFiltersFromQuery,
 } from './verification-query'
@@ -11,7 +10,18 @@ import {
 describe('verification queue query helpers', () => {
   it('parses default filters cleanly', () => {
     const filters = verificationFiltersFromQuery(new URLSearchParams())
-    expect(filters).toEqual(DEFAULT_VERIFICATION_FILTERS)
+    expect(filters).toEqual({
+      q: '',
+      status: 'actionable',
+      document_type: '',
+      phone_verified: '',
+      age: '',
+      ordering: '-submitted_at',
+      company: '',
+      page: 1,
+      submitted_from: '',
+      submitted_to: '',
+    })
     expect(activeVerificationTile(filters)).toBe('actionable')
     expect(activeVerificationQuickChip(filters)).toBe('')
     expect(hasCustomVerificationFilters(filters)).toBe(false)

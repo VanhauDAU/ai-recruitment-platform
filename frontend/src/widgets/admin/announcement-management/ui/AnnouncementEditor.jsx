@@ -5,7 +5,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Sheet } from '@/shared/ui/core'
 import {
   announcementEditorIssues,
@@ -102,7 +102,7 @@ export default function AnnouncementEditor({ announcements = [], detail = null, 
     } catch (error) {
       const fields = applyServerErrors(form, error, { fields: ALL_FIELDS, aliases: SERVER_ALIASES })
       if (fields.length) setStep(stepOf(fields[0]))
-      else message.error(getApiErrorMessage(error))
+      else toast.error(getApiErrorMessage(error))
     }
   })
 

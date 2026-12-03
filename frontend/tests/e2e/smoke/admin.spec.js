@@ -182,9 +182,8 @@ test('admin account management: filters, row-to-detail navigation and queues are
   const adminNavigation = page.getByRole('navigation', { name: 'Mục' })
   await expect(adminNavigation.getByRole('link', { name: 'Tổng quan' }))
     .toHaveAttribute('href', '/quan-tri/tong-quan')
-  // Nhóm chứa trang hiện tại tự mở, các nhóm khác giữ đóng.
-  await expect(adminNavigation.getByRole('button', { name: 'Cần xử lý' }))
-    .toHaveAttribute('aria-expanded', 'false')
+  // Không hàng chờ nào có việc thì nhóm Cần xử lý ẩn; nhóm chứa trang hiện tại tự mở.
+  await expect(adminNavigation.getByRole('button', { name: 'Cần xử lý' })).toHaveCount(0)
   await expect(adminNavigation.getByRole('button', { name: 'Ứng viên' }))
     .toHaveAttribute('aria-expanded', 'true')
   await expect(adminNavigation.getByText('Tài khoản cá nhân')).toHaveCount(0)

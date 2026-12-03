@@ -20,22 +20,25 @@ export function useSettingsForm() {
   const [loadError, setLoadError] = useState(false)
   const [saving, setSaving] = useState(false)
 
-  const load = useCallback(async () => {
-    setLoadError(false)
-    try {
-      const response = await getAdminSettings()
+  // Chỉ đặt state khi có phản hồi (trong callback), nên gọi được thẳng từ effect.
+  const fetchSettings = useCallback(() => getAdminSettings().then(
+    (response) => {
       const map = valueMap(response.groups)
       setGroups(response.groups)
       setValues(map)
       setInitial(map)
       setFiles({})
       setErrors({})
-    } catch {
-      setLoadError(true)
-    }
-  }, [])
+    },
+    () => setLoadError(true),
+  ), [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { fetchSettings() }, [fetchSettings])
+  /** Nút "Thử lại": xóa lỗi cũ rồi tải lại. */
+  const load = useCallback(() => {
+    setLoadError(false)
+    return fetchSettings()
+  }, [fetchSettings])
 
   const settingsByKey = useMemo(() => Object.fromEntries(
     (groups || []).flatMap((group) => group.settings.map((setting) => [setting.key, { ...setting, group: group.key }])),

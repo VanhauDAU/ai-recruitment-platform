@@ -1,14 +1,16 @@
-import { CheckIcon, ClockIcon, XIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ClockIcon, TrendingUpIcon, XIcon } from 'lucide-react'
+import { useState } from 'react'
 import { formatNumber } from '@/entities/job/job'
-import { SEARCH_BY_TABS, clearHistory, getHistory, removeHistoryEntry } from '../model/search-history'
+import { m } from '@/shared/config/i18n'
+import { clearHistory, getHistory, removeHistoryEntry } from '../model/search-history'
+import { SearchOption, SectionTitle } from './SearchOption'
 
-export default function SearchHistorySection({ isOpen, onSearchByChange, onSelect, searchBy }) {
-  const [history, setHistory] = useState([])
-
-  useEffect(() => {
-    if (isOpen) setHistory(getHistory())
-  }, [isOpen])
+/**
+ * Cột trái khi ô trống: lịch sử tìm kiếm và vị trí đang tuyển nhiều. Popup chỉ dựng
+ * khi mở, nên đọc lịch sử một lần lúc dựng là đủ mới.
+ */
+export default function SearchHistorySection({ onSelect, popular = [] }) {
+  const [history, setHistory] = useState(getHistory)
 
   function removeEntry(event, entry) {
     event.stopPropagation()
@@ -23,16 +25,42 @@ export default function SearchHistorySection({ isOpen, onSearchByChange, onSelec
   }
 
   return (
-    <div className="w-full shrink-0 p-4 md:w-[420px]">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        <span className="shrink-0 text-sm text-gray-500">Tìm kiếm theo:</span>
-        {SEARCH_BY_TABS.map((tab) => {
-          const active = searchBy === tab.key
-          return <button key={tab.key} type="button" onClick={() => onSearchByChange?.(tab.key)} className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition ${active ? 'border-[var(--brand-primary)] bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]' : 'border-gray-200 text-gray-600 hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]'}`}>{active && <CheckIcon className="text-[10px]" />}{tab.label}</button>
-        })}
-      </div>
+    <div className="space-y-3 px-3 pb-3">
+      {history.length > 0 && (
+        <div>
+          <SectionTitle action={<button type="button" onClick={clearAll} className="cursor-pointer text-xs font-medium text-[var(--brand-primary)] hover:text-[var(--brand-primary-hover)]">{m.candidate_search_clear_all()}</button>}>
+            {m.candidate_search_recent()}
+          </SectionTitle>
+          <div role="listbox" aria-label={m.candidate_search_recent()}>
+            {history.map((entry) => (
+              <SearchOption key={`${entry.q}-${entry.by}`} id={`history-${entry.by}-${entry.q}`} onClick={() => onSelect(entry.q, entry.by)} className="!py-1.5">
+                <ClockIcon className="shrink-0 text-gray-300" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm text-gray-700">{entry.q}</span>
+                  {entry.count > 0 && <span className="block text-xs text-[var(--brand-primary)]">{m.candidate_search_open_jobs({ count: formatNumber(entry.count) })}</span>}
+                </span>
+                <span role="button" tabIndex={-1} aria-label={m.candidate_search_remove_entry({ query: entry.q })} onClick={(event) => removeEntry(event, entry)} className="shrink-0 cursor-pointer rounded p-0.5 text-gray-300 transition-all hover:text-gray-500 md:opacity-0 md:group-hover:opacity-100 md:group-data-[active=true]:opacity-100">
+                  <XIcon className="text-[10px]" />
+                </span>
+              </SearchOption>
+            ))}
+          </div>
+        </div>
+      )}
 
-      {history.length > 0 && <><div className="mb-2 mt-4 flex items-center justify-between"><span className="text-xs font-semibold uppercase tracking-wider text-gray-400">Từ khóa tìm kiếm gần đây</span><button onClick={clearAll} className="cursor-pointer text-xs font-medium text-[var(--brand-primary)] hover:text-[var(--brand-primary-hover)]">Xóa tất cả</button></div><ul className="space-y-0.5">{history.map((entry) => <li key={`${entry.q}-${entry.by}`}><button onClick={() => onSelect(entry.q, entry.by)} className="group flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-gray-50"><ClockIcon className="shrink-0" /><span className="min-w-0 flex-1"><span className="block truncate text-sm text-gray-700">{entry.q}</span>{entry.count > 0 && <span className="block text-xs text-[var(--brand-primary)]">{formatNumber(entry.count)} việc làm</span>}</span><span role="button" tabIndex={-1} onClick={(event) => removeEntry(event, entry)} className="shrink-0 cursor-pointer rounded p-0.5 text-gray-300 opacity-0 transition-all hover:text-gray-500 group-hover:opacity-100"><XIcon className="text-[10px]" /></span></button></li>)}</ul></>}
+      {popular.length > 0 && (
+        <div>
+          <SectionTitle><span className="inline-flex items-center gap-1"><TrendingUpIcon />{m.candidate_search_popular()}</span></SectionTitle>
+          <div role="listbox" aria-label={m.candidate_search_popular()} className="flex flex-wrap gap-1.5 px-1">
+            {popular.map((item) => (
+              <SearchOption key={item.term} id={`popular-${item.term}`} onClick={() => onSelect(item.term, 'title')} className="!w-auto !gap-1 !rounded-full border border-gray-200 !px-3 !py-1 text-xs text-gray-600 hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]">
+                {item.term}
+                <span className="text-gray-400">{formatNumber(item.open_jobs)}</span>
+              </SearchOption>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

@@ -13,7 +13,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Button, EmptyState, Pagination, QueryState, SearchInput, Select } from '@/shared/ui/core'
 import DataActions from '@/shared/ui/data-table/DataActions'
@@ -89,7 +89,7 @@ export default function AdminAnnouncementManagement() {
   const handleError = (error) => {
     const stale = getAnnouncementStaleConflict(error)
     if (stale) showConflict(stale)
-    else message.error(getApiErrorMessage(error))
+    else toast.error(getApiErrorMessage(error))
   }
 
   // Lỗi khác xung đột phiên bản được ném lại để trình soạn gắn vào đúng ô.
@@ -97,14 +97,14 @@ export default function AdminAnnouncementManagement() {
     try {
       if (editor.mode === 'create') {
         const created = await actions.create(payload)
-        message.success('Đã tạo bản nháp thông báo.')
+        toast.success('Đã tạo bản nháp thông báo.')
         openDetail(created.public_id)
       } else {
         await actions.createRevision(selectedId, {
           revision_token: detail.revision_token,
           revision: payload.revision,
         })
-        message.success('Đã tạo immutable revision mới.')
+        toast.success('Đã tạo immutable revision mới.')
       }
       setConflict(null)
       closeEditor()
@@ -120,7 +120,7 @@ export default function AdminAnnouncementManagement() {
     try {
       await actions[type](detail.public_id, { revision_token: detail.revision_token, ...extra })
       setConflict(null)
-      message.success(SUCCESS_MESSAGES[type])
+      toast.success(SUCCESS_MESSAGES[type])
     } catch (error) {
       handleError(error)
       if (throwOnError) throw error
@@ -159,10 +159,10 @@ export default function AdminAnnouncementManagement() {
     try {
       if (nameMode === 'rename') {
         await actions.rename(detail.public_id, payload)
-        message.success('Đã đổi tên vận hành.')
+        toast.success('Đã đổi tên vận hành.')
       } else {
         const duplicate = await actions.duplicate(detail.public_id, payload)
-        message.success('Đã tạo bản sao ở trạng thái draft.')
+        toast.success('Đã tạo bản sao ở trạng thái draft.')
         setSelectedId(duplicate.public_id)
       }
       setNameMode(null)

@@ -5,7 +5,7 @@ import { adminCatalogKeys, createAdminSkillGroup, updateAdminSkillGroup } from '
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatNumber } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, Dialog, Input, Select, Switch } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import InlineEdit from './InlineEdit'
@@ -15,13 +15,13 @@ export default function SkillGroupsModal({ open, groups, loading, onClose }) {
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
   const refresh = () => queryClient.invalidateQueries({ queryKey: adminCatalogKeys.root })
-  const onError = (error) => message.error(getApiErrorMessage(error, m.admin_catalog_action_failed()))
+  const onError = (error) => toast.error(getApiErrorMessage(error, m.admin_catalog_action_failed()))
   const create = useMutation({
     mutationFn: () => createAdminSkillGroup({ name: name.trim() }),
     onSuccess: (group) => {
       setName('')
       refresh()
-      message.success(m.admin_catalog_group_created({ name: group.name }))
+      toast.success(m.admin_catalog_group_created({ name: group.name }))
     },
     onError,
   })

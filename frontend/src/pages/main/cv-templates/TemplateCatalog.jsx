@@ -2,6 +2,7 @@ import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import {
+  cvTemplateKeys,
   CvTemplateCard,
   getCvCategories,
   getCvTemplates,
@@ -33,10 +34,12 @@ export default function TemplateCatalog() {
   const [params, setParams] = useSearchParams()
   const { locale, shortLabel: localeLabel, path: basePath } = catalogLocaleFromPath(pathname)
   const [selection, setSelection] = useState(null)
+  // Năm hiện tại trong tiêu đề/H1: đọc đồng hồ một lần khi mở trang, không mỗi lần render.
+  const [year] = useState(() => new Date().getFullYear())
   const sentinelRef = useRef(null)
   const layoutFilter = { anh: PHOTO_PARAMS[params.get('anh')] ? params.get('anh') : null, cot: ['1', '2'].includes(params.get('cot')) ? params.get('cot') : null }
 
-  const categoriesQuery = useQuery({ queryKey: ['cv-categories'], queryFn: getCvCategories, staleTime: CATALOG_STALE_MS })
+  const categoriesQuery = useQuery({ queryKey: cvTemplateKeys.categories(), queryFn: () => getCvCategories(), staleTime: CATALOG_STALE_MS })
   const categories = useMemo(() => categoriesQuery.data || [], [categoriesQuery.data])
   const categorySlug = catalogCategoryFromPath(pathname, basePath)
   const activeCategory = categories.find((category) => category.slug === categorySlug) || null
@@ -48,7 +51,7 @@ export default function TemplateCatalog() {
   // Có slug danh mục trên URL thì chờ danh sách danh mục để lọc đúng ngay lần đầu.
   const waitingCategory = Boolean(categorySlug) && categoriesQuery.isPending
   const templatesQuery = useInfiniteQuery({
-    queryKey: ['cv-templates', locale, filter],
+    queryKey: cvTemplateKeys.list(locale, filter),
     queryFn: ({ pageParam }) => getCvTemplates({ locale, page: pageParam, ...filter }),
     initialPageParam: 1,
     getNextPageParam: (lastPage, pages) => (lastPage.next ? pages.length + 1 : undefined),
@@ -63,7 +66,7 @@ export default function TemplateCatalog() {
   useDocumentMetadata(
     {
       // Khớp H1 của CatalogHeader và SEO shell server.
-      title: ['Mẫu CV xin việc', localeLabel, activeCategory?.name, 'chuẩn', new Date().getFullYear()]
+      title: ['Mẫu CV xin việc', localeLabel, activeCategory?.name, 'chuẩn', year]
         .filter(Boolean).join(' '),
       description: activeCategory
         ? `Khám phá mẫu CV ${localeLabel} ${activeCategory.name}, dễ chỉnh sửa và dùng ngay.`
@@ -105,7 +108,6 @@ export default function TemplateCatalog() {
     navigate({ pathname: catalogPathForCategory(newBase, activeCategory?.slug || null), search: params.toString() }, { replace: true })
   }
 
-  const year = new Date().getFullYear()
   const subtitle = loading
     ? 'Đang tải các mẫu CV phù hợp…'
     : `Tuyển chọn ${count} mẫu CV đa dạng phong cách, giúp bạn tạo dấu ấn cá nhân và kết nối mạnh mẽ hơn với nhà tuyển dụng.`

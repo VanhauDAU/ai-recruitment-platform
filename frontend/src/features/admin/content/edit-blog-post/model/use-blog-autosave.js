@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { adminBlogKeys, saveAdminBlogDraft } from '@/entities/content/blog'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { isBlogRevisionConflict } from './blog-save-error'
 import { toFormValues, toPayload } from './editor-options'
 
@@ -42,7 +42,7 @@ export function useBlogAutosave({ form, publicId, post, canEdit }) {
     },
     onError: (error) => {
       if (isBlogRevisionConflict(error)) setConflict(true)
-      else message.error('Không thể autosave bài viết. Hãy thử lưu lại.')
+      else toast.error('Không thể autosave bài viết. Hãy thử lưu lại.')
       setSaveState('error')
     },
   })
@@ -52,7 +52,7 @@ export function useBlogAutosave({ form, publicId, post, canEdit }) {
     const values = form.getValues()
     if (!values.title?.trim()) {
       if (notify) {
-        message.error('Nhập tiêu đề bài viết trước khi lưu.', { duration: 5000 })
+        toast.error('Nhập tiêu đề bài viết trước khi lưu.', { duration: 5000 })
         form.setFocus('title')
       }
       return null

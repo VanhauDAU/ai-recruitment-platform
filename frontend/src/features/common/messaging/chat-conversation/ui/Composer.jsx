@@ -4,7 +4,7 @@ import { lockedReasonText, useConversationOptions, useSendMessage } from '@/enti
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { sendRealtime } from '@/shared/api/realtime-socket'
 import { m } from '@/shared/config/i18n'
-import { message as toast } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, IconButton, Menu, Popover } from '@/shared/ui/core'
 import { shouldSendTyping } from '../model/realtime-sync'
 

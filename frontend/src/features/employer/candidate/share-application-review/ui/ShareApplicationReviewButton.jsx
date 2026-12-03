@@ -5,7 +5,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Badge, Button, Dialog, EmptyState, FormField, Input, LinkButton, Select, SkeletonText, Textarea, Tooltip } from '@/shared/ui/core'
 import useReviewLinks from '../model/use-review-links'
@@ -27,9 +27,9 @@ function mailtoLink({ url, candidateName, jobTitle }) {
 async function copy(url) {
   try {
     await navigator.clipboard.writeText(url)
-    message.success(m.employer_workspace_share_copied())
+    toast.success(m.employer_workspace_share_copied())
   } catch {
-    message.error(m.employer_workspace_share_copy_failed())
+    toast.error(m.employer_workspace_share_copy_failed())
   }
 }
 
@@ -47,7 +47,7 @@ function ShareDialogBody({ publicId, candidateName, jobTitle }) {
       setCreated(result)
       form.reset({ ...DEFAULTS, expires_in_days: values.expires_in_days })
     } catch (error) {
-      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error, m.employer_workspace_share_create_error()))
+      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error, m.employer_workspace_share_create_error()))
     }
   })
 

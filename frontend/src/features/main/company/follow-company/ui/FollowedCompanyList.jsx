@@ -1,6 +1,6 @@
 import { CompassIcon, RotateCwIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import {
   COMPANY_DIRECTORY_PATH,
@@ -12,7 +12,7 @@ import { MascotEmpty } from '@/shared/ui/mascot'
 import { getFollowedCompanies } from '../api/follow-company.api'
 import { followCompanyKeys } from '../api/follow-company.keys'
 import { useCompanyFollow } from '../model/use-company-follow'
-import '../follow-company.css'
+import './follow-company.css'
 import { getIntlLocale } from '@/shared/config/i18n'
 
 const PAGE_SIZE = 10
@@ -91,9 +91,7 @@ export default function FollowedCompanyList() {
   // nếu việc đó xảy ra ở tab khác thì máy chủ trả 404 cho trang này.
   const pageOutOfRange = data ? page > lastPage : page > 1 && error?.response?.status === 404
 
-  useEffect(() => {
-    if (pageOutOfRange) setPage(lastPage)
-  }, [lastPage, pageOutOfRange])
+  if (pageOutOfRange) setPage(lastPage)
 
   if (isPending || pageOutOfRange) {
     return (

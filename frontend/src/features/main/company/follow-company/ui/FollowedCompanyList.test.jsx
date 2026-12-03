@@ -16,7 +16,7 @@ const { api } = vi.hoisted(() => ({
 
 vi.mock('../api/follow-company.api', () => api)
 vi.mock('@/entities/account/session', () => ({ useCandidateAudience: () => 'candidate' }))
-vi.mock('@/shared/lib/toast', () => ({ message: { error: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { error: vi.fn() } }))
 
 function company(index, overrides = {}) {
   return {

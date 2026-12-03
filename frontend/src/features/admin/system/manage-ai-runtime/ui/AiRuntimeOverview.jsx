@@ -1,6 +1,6 @@
+import { useQuery } from '@tanstack/react-query'
 import { RotateCwIcon } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
-import { getAiRuntimeOverview } from '@/entities/system/ai-runtime'
+import { aiRuntimeKeys, getAiRuntimeOverview } from '@/entities/system/ai-runtime'
 import { m } from '@/shared/config/i18n'
 import { formatNumber } from '@/shared/lib/format'
 import { Alert, Badge, Button, DescriptionList, LoadingState, SkeletonText } from '@/shared/ui/core'
@@ -49,10 +49,6 @@ function statusTone(status) {
   if (['disabled', 'off'].includes(status)) return 'neutral'
   if (['degraded', 'recovering'].includes(status)) return 'warning'
   return 'danger'
-}
-
-function isCancelled(error, signal) {
-  return signal?.aborted || error?.name === 'AbortError' || error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED'
 }
 
 const periodOf = (overview, days) => ({
@@ -114,30 +110,15 @@ function OverviewBody({ overview }) {
 
 /** Số liệu vận hành AI tạo tin tuyển dụng (nhóm cấu hình AI): kết quả 7/30 ngày, chi phí, hàng đợi. */
 export default function AiRuntimeOverview() {
-  const [overview, setOverview] = useState(null)
-  const [failed, setFailed] = useState(false)
-  const [refreshing, setRefreshing] = useState(false)
-
-  const load = useCallback(async (signal) => {
-    setRefreshing(true)
-    try {
-      const response = await getAiRuntimeOverview({ signal })
-      if (!signal?.aborted) {
-        setOverview(asObject(response))
-        setFailed(false)
-      }
-    } catch (error) {
-      if (!isCancelled(error, signal)) setFailed(true)
-    } finally {
-      if (!signal?.aborted) setRefreshing(false)
-    }
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    load(controller.signal)
-    return () => controller.abort()
-  }, [load])
+  const query = useQuery({
+    queryKey: aiRuntimeKeys.overview,
+    queryFn: ({ signal }) => getAiRuntimeOverview({ signal }),
+    select: asObject,
+  })
+  // Làm mới lỗi vẫn giữ số liệu cũ, kèm cảnh báo phía trên.
+  const overview = query.data ?? null
+  const failed = query.isError
+  const load = () => query.refetch()
 
   const retry = <Button size="sm" onClick={() => load()}>{m.admin_ai_runtime_retry()}</Button>
   if (!overview && !failed) return <LoadingState delay={600} fallback={<SkeletonText lines={5} />} />
@@ -149,7 +130,7 @@ export default function AiRuntimeOverview() {
     <Panel
       title={m.admin_ai_runtime_title()}
       actions={(
-        <Button size="sm" aria-label={m.admin_ai_runtime_refresh_label()} icon={<RotateCwIcon aria-hidden />} loading={refreshing} onClick={() => load()}>
+        <Button size="sm" aria-label={m.admin_ai_runtime_refresh_label()} icon={<RotateCwIcon aria-hidden />} loading={query.isFetching} onClick={() => load()}>
           {m.admin_ai_runtime_refresh()}
         </Button>
       )}

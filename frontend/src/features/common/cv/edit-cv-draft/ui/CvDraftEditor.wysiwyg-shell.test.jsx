@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { withQueryClient } from '@/test/render-with-query-client'
 import { DEFAULT_SITE_SETTINGS, SiteSettingsContext } from '@/entities/system/site-settings'
 import CvDraftEditor from './CvDraftEditor'
 
@@ -61,12 +62,12 @@ describe('CV draft editor WYSIWYG shell', () => {
   })
 
   it('renders the six-tool shell when the rollout flag is enabled', async () => {
-    render(
+    render(withQueryClient(
       <>
         <SiteSettingsContext.Provider value={{ settings: { ...DEFAULT_SITE_SETTINGS, cv_builder_wysiwyg_enabled: true } }}>
           <CvDraftEditor publicId="cv_1" />
         </SiteSettingsContext.Provider>
-      </>,
+      </>),
     )
 
     expect(await screen.findByLabelText('CV A4 có thể chỉnh sửa')).toBeInTheDocument()

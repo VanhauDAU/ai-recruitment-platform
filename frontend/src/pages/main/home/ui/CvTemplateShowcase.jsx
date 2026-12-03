@@ -1,7 +1,7 @@
 import { ArrowRightIcon, BotIcon, FileTextIcon, PaletteIcon, PencilIcon, StarIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
-import { getCvTemplates } from '@/entities/cv/cv-template'
+import { cvTemplateKeys, getCvTemplates } from '@/entities/cv/cv-template'
 import CvFlipBook from './CvFlipBook'
 import './cv-showcase.css'
 
@@ -19,7 +19,7 @@ const SHOWCASE_LIMIT = 10
 export default function CvTemplateShowcase() {
   const navigate = useNavigate()
   const { data, isLoading } = useQuery({
-    queryKey: ['cv-templates', 'home-showcase'],
+    queryKey: cvTemplateKeys.showcase('home-showcase'),
     queryFn: () => getCvTemplates(),
     staleTime: 5 * 60_000,
   })

@@ -11,10 +11,8 @@ import {
   getEmployerPhoneChallenge,
   getEmployerProfile,
   joinEmployerCompany,
-  searchEmployerCompanies,
   sendEmployerPhoneOtp,
   saveEmployerCompanyTradeNameWebsite,
-  previewEmployerDataProcessingAgreement,
   uploadEmployerBusinessDocument,
   uploadEmployerCompanyDocument,
   uploadEmployerDataProcessingAgreement,
@@ -112,21 +110,6 @@ describe('employer profile API', () => {
     expect(formData.get('append')).toBeNull()
   })
 
-  it('requests a temporary PDF preview for a selected Word agreement', async () => {
-    const preview = new Blob(['preview'], { type: 'application/pdf' })
-    post.mockResolvedValue({ data: preview })
-    const file = new File(['agreement'], 'thoa-thuan.docx', {
-      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    })
-
-    await expect(previewEmployerDataProcessingAgreement(file)).resolves.toBe(preview)
-
-    const [url, formData, options] = post.mock.calls[0]
-    expect(url).toBe('/employer/company/documents/preview/')
-    expect(formData.get('file')).toBe(file)
-    expect(options).toEqual({ responseType: 'blob' })
-  })
-
   it('saves a trade-name proof website as multipart data', async () => {
     post.mockResolvedValue({ data: { id: 9, source_type: 'website' } })
 
@@ -152,12 +135,10 @@ describe('employer profile API', () => {
     const file = new File(['proof'], 'proof.pdf', { type: 'application/pdf' })
     get
       .mockResolvedValueOnce({ data: [{ id: 1, name: 'Công nghệ' }] })
-      .mockResolvedValueOnce({ data: { results: [{ public_id: 'co-1' }] } })
       .mockResolvedValueOnce({ data: [{ id: 2, doc_type: 'business_registration' }] })
     post.mockResolvedValue({ data: { ok: true } })
 
     await expect(getEmployerIndustries()).resolves.toHaveLength(1)
-    await expect(searchEmployerCompanies('Acme')).resolves.toEqual([{ public_id: 'co-1' }])
     await expect(getEmployerCompanyDocuments()).resolves.toHaveLength(1)
     await createEmployerCompany({ company_name: 'Acme' })
     await joinEmployerCompany({
@@ -169,7 +150,6 @@ describe('employer profile API', () => {
       uploadSession: { public_id: 'ups_dpa' },
     })
 
-    expect(get).toHaveBeenNthCalledWith(2, '/employer/company/search/', { params: { q: 'Acme' } })
     expect(post).toHaveBeenCalledWith('/employer/company/create/', { company_name: 'Acme' })
     expect(post).toHaveBeenCalledWith('/employer/company/join/', expect.any(FormData))
     const dpaBody = post.mock.calls.at(-1)[1]

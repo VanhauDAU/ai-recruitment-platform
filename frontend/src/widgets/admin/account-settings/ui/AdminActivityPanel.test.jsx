@@ -13,6 +13,7 @@ vi.mock('@/entities/account/session', () => ({ useSession }))
 vi.mock('@/features/common/account/session-management', () => ({
   groupSessions: (sessions) => sessions,
   listSessionHistory,
+  sessionManagementKeys: { history: ['auth-sessions', 'history'] },
 }))
 vi.mock('@/entities/account/admin-access', async (importOriginal) => ({
   ...(await importOriginal()),

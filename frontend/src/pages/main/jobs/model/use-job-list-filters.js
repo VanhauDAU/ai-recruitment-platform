@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { saveHistory } from '@/features/main/job/search-jobs'
 import { SALARY_RANGES } from '@/entities/job/job'
@@ -39,10 +39,12 @@ export default function useJobListFilters(provinces) {
   const searchParamKeyword = searchParams.get('search') || ''
   const hasFilters = FILTER_KEYS.some((key) => searchParams.has(key))
 
-  // Ô input đồng bộ theo URL (back/forward, xoá filter từ nơi khác).
-  useEffect(() => {
+  // Ô input đồng bộ theo URL (back/forward, xoá filter từ nơi khác) ngay trong lần vẽ này.
+  const [syncedKeyword, setSyncedKeyword] = useState(searchParamKeyword)
+  if (syncedKeyword !== searchParamKeyword) {
+    setSyncedKeyword(searchParamKeyword)
     setKeyword(searchParamKeyword)
-  }, [searchParamKeyword])
+  }
 
   const salaryDec = decodeSalary(searchParams.get('salary'))
   const matchedRange = SALARY_RANGES.find(

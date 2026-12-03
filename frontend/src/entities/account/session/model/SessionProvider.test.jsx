@@ -19,7 +19,7 @@ vi.mock('react-router', async (importOriginal) => ({
   ...await importOriginal(),
   useNavigate: () => navigate,
 }))
-vi.mock('@/shared/lib/toast', () => ({ message }))
+vi.mock('@/shared/lib/toast', () => ({ toast: message }))
 vi.mock('@/shared/config/i18n', async (importOriginal) => ({
   ...await importOriginal(),
   changeLocale,

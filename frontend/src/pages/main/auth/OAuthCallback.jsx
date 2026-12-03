@@ -10,7 +10,7 @@ import {
 import { useSession } from '@/entities/account/session'
 import { m } from '@/shared/config/i18n'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import PageLoading from '@/shared/ui/PageLoading'
 
 /**
@@ -46,7 +46,7 @@ export default function OAuthCallback({ portal = 'main', loginPath = '/dang-nhap
         .then((result) => {
           const { user } = result
           setCurrentUser(user)
-          message.success(m.account_auth_login_success(), toastSoundOptions('done'))
+          toast.success(m.account_auth_login_success(), toastSoundOptions('done'))
           navigate(getAuthDestination({ user, returnUrl: next }), { replace: true })
         })
         .catch(() => {

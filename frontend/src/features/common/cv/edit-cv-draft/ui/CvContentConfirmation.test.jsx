@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { withQueryClient } from '@/test/render-with-query-client'
 import SampleLibraryPanel from './panels/SampleLibraryPanel'
 import TemplateSwitcher from './TemplateSwitcher'
 
@@ -10,7 +11,7 @@ const mocks = vi.hoisted(() => ({
   getCvTemplates: vi.fn(),
 }))
 
-vi.mock('@/entities/cv/cv-template', () => mocks)
+vi.mock('@/entities/cv/cv-template', async () => ({ ...(await vi.importActual('@/entities/cv/cv-template/api/cv-template.keys')), ...mocks }))
 
 describe('CV content confirmations', () => {
   beforeEach(() => {
@@ -30,7 +31,7 @@ describe('CV content confirmations', () => {
   it('confirms a template switch and explains sections that will be hidden', async () => {
     const user = userEvent.setup()
     const onSwitch = vi.fn().mockResolvedValue({ draft: {} })
-    render(
+    render(withQueryClient(
       <>
         <TemplateSwitcher
           currentTemplatePublicId="template-current"
@@ -41,7 +42,7 @@ describe('CV content confirmations', () => {
           locale="vi-VN"
           onSwitch={onSwitch}
         />
-      </>,
+      </>),
     )
 
     await user.click(await screen.findByRole('button', { name: 'Mẫu mới' }))
@@ -59,7 +60,7 @@ describe('CV content confirmations', () => {
   it('confirms before replacing CV content with a sample', async () => {
     const user = userEvent.setup()
     const onApply = vi.fn().mockResolvedValue({ public_id: 'draft-1' })
-    render(<><SampleLibraryPanel locale="vi-VN" onApply={onApply} /></>)
+    render(withQueryClient(<><SampleLibraryPanel locale="vi-VN" onApply={onApply} /></>))
 
     await user.click(await screen.findByRole('button', { name: /Nội dung Marketing/ }))
 
@@ -73,7 +74,7 @@ describe('CV content confirmations', () => {
   it('keeps the template confirmation open when the switch is not saved', async () => {
     const user = userEvent.setup()
     const onSwitch = vi.fn().mockResolvedValue(null)
-    render(
+    render(withQueryClient(
       <>
         <TemplateSwitcher
           currentTemplatePublicId="template-current"
@@ -81,7 +82,7 @@ describe('CV content confirmations', () => {
           locale="vi-VN"
           onSwitch={onSwitch}
         />
-      </>,
+      </>),
     )
 
     await user.click(await screen.findByRole('button', { name: 'Mẫu mới' }))
@@ -97,7 +98,7 @@ describe('CV content confirmations', () => {
   it('keeps the sample confirmation open when applying the sample fails', async () => {
     const user = userEvent.setup()
     const onApply = vi.fn().mockResolvedValue(null)
-    render(<><SampleLibraryPanel locale="vi-VN" onApply={onApply} /></>)
+    render(withQueryClient(<><SampleLibraryPanel locale="vi-VN" onApply={onApply} /></>))
 
     await user.click(await screen.findByRole('button', { name: /Nội dung Marketing/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Sử dụng nội dung mẫu' })

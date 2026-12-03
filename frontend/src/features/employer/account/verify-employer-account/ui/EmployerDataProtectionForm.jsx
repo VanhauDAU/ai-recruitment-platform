@@ -5,7 +5,7 @@ import { settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { EMPLOYER_DATA_PROTECTION_URL } from '@/shared/config/portals'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { QueryState, SkeletonText } from '@/shared/ui/core'
 import { useEmployerDocument } from '../model/use-employer-document'
 import CandidateAgreementSection from './CandidateAgreementSection'
@@ -48,33 +48,33 @@ export default function EmployerDataProtectionForm() {
       onUploadStateChange: setUploadState,
     }),
     onSuccess: async () => {
-      message.success(m.employer_account_docs_modal_title(), { description: m.employer_account_dpa_upload_success({ siteName: doc.siteName }) })
+      toast.success(m.employer_account_docs_modal_title(), { description: m.employer_account_dpa_upload_success({ siteName: doc.siteName }) })
       resetAgreement()
       setUploadState(null)
       const { profile } = await doc.refresh()
       if (!isPlatformAccepted(profile)) {
         platformRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
-        message.info(m.employer_account_dpa_scroll_to_platform({ siteName: doc.siteName }))
+        toast.info(m.employer_account_dpa_scroll_to_platform({ siteName: doc.siteName }))
         return
       }
       doc.continueFlow(profile, 'candidate_dpa_submitted')
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_dpa_upload_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_account_dpa_upload_failed())),
   })
   const accept = useMutation({
     mutationFn: (policy) => acceptEmployerDpa(policy),
     onSuccess: async () => {
-      message.success(m.employer_account_dpa_accept_success({ siteName: doc.siteName }))
+      toast.success(m.employer_account_dpa_accept_success({ siteName: doc.siteName }))
       setPlatformAgreed(false)
       const { profile, documents } = await doc.refresh()
       if (!profile.onboarding?.candidate_dpa_submitted && !currentAgreements(documents).length) {
         candidateRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
-        message.info(m.employer_account_dpa_scroll_to_candidate())
+        toast.info(m.employer_account_dpa_scroll_to_candidate())
         return
       }
       doc.continueFlow(profile, 'dpa_accepted')
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_dpa_accept_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_account_dpa_accept_failed())),
   })
 
   const profile = doc.profile

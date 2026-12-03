@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { MonitorIcon, SmartphoneIcon } from 'lucide-react'
 import { Suspense, useMemo, useState } from 'react'
 import { CompanyLayoutPreview } from '@/entities/company/company'
-import { getJobBenefits, jobKeys } from '@/entities/job/job'
+import { jobQueries } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
 import { usePreviewFitZoom } from '@/shared/hooks/use-preview-fit-zoom'
 import { cx } from '@/shared/lib/cx'
@@ -28,8 +28,7 @@ export default function CompanyPagePreview({ content, layout, registry, pinnedJo
   const overlay = Boolean(pending && showPending)
   // Phúc lợi chờ duyệt chỉ có `benefit_id`: cần danh mục để hiện tên.
   const benefitsQuery = useQuery({
-    queryKey: jobKeys.benefits,
-    queryFn: getJobBenefits,
+    ...jobQueries.benefits(),
     enabled: overlay && Object.hasOwn(pending, 'benefits'),
     staleTime: 10 * 60_000,
   })

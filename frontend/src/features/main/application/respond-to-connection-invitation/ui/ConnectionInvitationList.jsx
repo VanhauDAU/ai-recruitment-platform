@@ -13,7 +13,7 @@ import { useSiteSettings } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { MascotEmpty } from '@/shared/ui/mascot'
 import { Alert, Button, LoadingState, SkeletonBlock } from '@/shared/ui/core'
@@ -60,11 +60,11 @@ export default function ConnectionInvitationList() {
       queryClient.setQueryData(applicationKeys.myConnectionInvitations, (current) => (
         current?.map((item) => (item.public_id === updated.public_id ? updated : item))
       ))
-      message.success(accept ? m.candidate_connections_accepted_toast() : m.candidate_connections_declined_toast())
+      toast.success(accept ? m.candidate_connections_accepted_toast() : m.candidate_connections_declined_toast())
     },
     onError: (error) => {
       queryClient.invalidateQueries({ queryKey: applicationKeys.myConnectionInvitations })
-      message.error(getApiErrorMessage(error, m.candidate_connections_respond_failed()))
+      toast.error(getApiErrorMessage(error, m.candidate_connections_respond_failed()))
     },
   })
 

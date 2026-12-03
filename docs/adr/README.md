@@ -34,6 +34,7 @@ viết ADR mới và cập nhật cột "Thay thế bởi" ở bảng dưới.
 | [0035](adr-0035-interview-calendar.md) | Lịch phỏng vấn: người phỏng vấn cùng công ty, một luồng đặt lịch | Chấp nhận | |
 | [0036](adr-0036-design-system.md) | Design system ProCV thay antd (Base UI + component tự sở hữu) | Chấp nhận | |
 | [0037](adr-0037-security-center.md) | Trung tâm bảo mật quản trị: sự kiện bảo mật, audit nối chuỗi băm, TOTP admin | Chấp nhận | Sửa một phần 0016, 0033 |
+| [0038](adr-0038-one-ui-library.md) | Một thư viện giao diện cho toàn frontend, cổng ứng viên giữ nhìn qua skin | Chấp nhận | Mở rộng 0036 |
 
 ## Vì sao không có 0001–0011
 

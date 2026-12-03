@@ -76,7 +76,7 @@ export const ANNOUNCEMENT_BG_OVERLAYS = Object.freeze({
 })
 
 /** Token màu dùng chung preview admin + runtime strip (AN-V). */
-export const ANNOUNCEMENT_PRESET_TOKENS = Object.freeze({
+const ANNOUNCEMENT_PRESET_TOKENS = Object.freeze({
   brand: { accent: '#0f766e', bgFrom: '#ecfdf5', bgTo: '#f0fdfa', fg: '#134e4a' },
   emerald: { accent: '#059669', bgFrom: '#ecfdf5', bgTo: '#d1fae5', fg: '#065f46' },
   amber: { accent: '#d97706', bgFrom: '#fffbeb', bgTo: '#fef3c7', fg: '#78350f' },
@@ -86,7 +86,7 @@ export const ANNOUNCEMENT_PRESET_TOKENS = Object.freeze({
   ocean: { accent: '#0284c7', bgFrom: '#f0f9ff', bgTo: '#e0f2fe', fg: '#0c4a6e' },
 })
 
-export const ANNOUNCEMENT_KIND_TOKENS = Object.freeze({
+const ANNOUNCEMENT_KIND_TOKENS = Object.freeze({
   critical: { accent: '#dc2626', bgFrom: '#fff1f2', bgTo: '#fff7ed', fg: '#881337' },
   security: { accent: '#b45309', bgFrom: '#fffbeb', bgTo: '#fff7ed', fg: '#78350f' },
   compliance: { accent: '#c2410c', bgFrom: '#fff7ed', bgTo: '#fffbeb', fg: '#7c2d12' },

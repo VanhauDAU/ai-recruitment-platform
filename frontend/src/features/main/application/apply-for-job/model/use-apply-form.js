@@ -5,7 +5,7 @@ import { getCandidateApplications, submitJobApplication } from '@/entities/appli
 import { readCampaignRef } from '@/entities/campaign/campaign'
 import { candidateNotificationKeys } from '@/entities/notification/candidate-notification'
 import { getMySavedCvs, importCvFile, isCvApplicationReady } from '@/entities/cv/cv'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
 
 export const INITIAL_VISIBLE_CVS = 5
@@ -60,18 +60,22 @@ export function useApplyForm({
   candidatePhone,
 }) {
   const queryClient = useQueryClient()
+  // Tin chỉ có một tỉnh/thành: chọn sẵn, ứng viên không phải mở danh sách.
+  const onlyProvinceId = workplaceGroups.length === 1 ? workplaceGroups[0].province_id : null
+  // Trang dựng lại modal (đổi `key`) mỗi lần mở, nên mọi state dưới đây bắt đầu từ
+  // giá trị khởi tạo cho từng lần ứng tuyển, không cần effect đặt lại.
   const [cvs, setCvs] = useState([])
   const [selectedCvId, setSelectedCvId] = useState()
   // Lần ứng tuyển gần nhất: gợi ý CV đã dùng và thư giới thiệu để dùng lại.
   const [lastAppliedCvId, setLastAppliedCvId] = useState(null)
   const [lastCoverLetter, setLastCoverLetter] = useState('')
-  const [preferredLocationIds, setPreferredLocationIds] = useState([])
+  const [preferredLocationIds, setPreferredLocationIds] = useState(() => (onlyProvinceId == null ? [] : [onlyProvinceId]))
   const [allowAiAnalysis, setAllowAiAnalysis] = useState(false)
   const [dataProcessingConsent, setDataProcessingConsent] = useState(false)
   const [uploadFile, setUploadFile] = useState(null)
   const [uploadedCv, setUploadedCv] = useState(null)
   const [showAllCvs, setShowAllCvs] = useState(false)
-  const [loadingCvs, setLoadingCvs] = useState(false)
+  const [loadingCvs, setLoadingCvs] = useState(open)
   const [uploading, setUploading] = useState(false)
   const [uploadState, setUploadState] = useState(null)
   const [submitting, setSubmitting] = useState(false)
@@ -79,34 +83,18 @@ export function useApplyForm({
   const fileInputRef = useRef(null)
   // Ô thư giới thiệu và ô liên hệ tự giữ chữ khi gõ (xem CoverLetterField,
   // ContactFields): mỗi phím không vẽ lại cả modal. Form đọc ref lúc nộp, chỉ nhận
-  // `contactComplete` khi nó đổi; `fieldsKey` đổi mỗi lần mở để các ô dựng lại từ ref.
+  // `contactComplete` khi nó đổi.
   const coverLetterRef = useRef('')
   const contactRef = useRef(contactValues(candidateName, candidateEmail, candidatePhone))
   const [contactComplete, setContactComplete] = useState(() => isContactComplete(contactValues(candidateName, candidateEmail, candidatePhone)))
-  const [fieldsKey, setFieldsKey] = useState(0)
   const locationOptions = workplaceGroups.map((group) => ({
     value: group.province_id,
     label: group.province_name,
   }))
-  // Tin chỉ có một tỉnh/thành: chọn sẵn, ứng viên không phải mở danh sách.
-  const onlyProvinceId = workplaceGroups.length === 1 ? workplaceGroups[0].province_id : null
 
   useEffect(() => {
     if (!open) return undefined
     let active = true
-    setLoadingCvs(true)
-    setError('')
-    coverLetterRef.current = ''
-    contactRef.current = contactValues(candidateName, candidateEmail, candidatePhone)
-    setContactComplete(isContactComplete(contactRef.current))
-    setFieldsKey((key) => key + 1)
-    setAllowAiAnalysis(false)
-    setDataProcessingConsent(false)
-    setPreferredLocationIds(onlyProvinceId == null ? [] : [onlyProvinceId])
-    setUploadFile(null)
-    setUploadedCv(null)
-    setUploadState(null)
-    setShowAllCvs(false)
     // Lịch sử ứng tuyển chỉ để gợi ý; lỗi tải không được chặn việc nộp hồ sơ.
     Promise.all([getMySavedCvs(), getCandidateApplications().catch(() => [])])
       .then(([items, applications]) => {
@@ -130,7 +118,7 @@ export function useApplyForm({
         if (active) setLoadingCvs(false)
       })
     return () => { active = false }
-  }, [open, jobPublicId, onlyProvinceId, candidateName, candidateEmail, candidatePhone])
+  }, [open, jobPublicId])
 
   function selectUploadFile(file) {
     if (!file) return
@@ -196,7 +184,7 @@ export function useApplyForm({
         contactPhone: contact.phone.trim(),
         campaignRef: readCampaignRef(),
       })
-      message.success('Chúc mừng bạn đã ứng tuyển thành công!', toastSoundOptions('celebrate'))
+      toast.success('Chúc mừng bạn đã ứng tuyển thành công!', toastSoundOptions('celebrate'))
       // The confirmation notice is already in the inbox; refresh the bell now.
       queryClient.invalidateQueries({ queryKey: candidateNotificationKeys.all })
       onSubmitted?.(application)
@@ -244,7 +232,6 @@ export function useApplyForm({
     locationOptions,
     needsLocation,
     coverLetterRef,
-    fieldsKey,
     allowAiAnalysis,
     setAllowAiAnalysis,
     dataProcessingConsent,

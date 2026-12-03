@@ -137,18 +137,24 @@ function distanceFromOrigin(origin, address) {
   return m.candidate_nearby_distance_from_you({ distance: formatDistance(haversineKm(origin, address), getIntlLocale()) })
 }
 
+/** Giữ tối đa `limit` địa chỉ đầu tiên (theo thứ tự nhóm), bỏ nhóm không còn địa chỉ. */
+function firstWorkplaces(groups, limit) {
+  const visible = []
+  let remaining = limit
+  for (const group of groups) {
+    const addresses = (group.addresses || []).slice(0, remaining)
+    remaining -= addresses.length
+    if (addresses.length) visible.push({ ...group, addresses })
+  }
+  return visible
+}
+
 export function WorkplaceGroups({ groups }) {
   const [expanded, setExpanded] = useState(false)
   const [origin] = useState(readNearbyOrigin)
   if (!groups?.length) return null
-  let remaining = MAX_VISIBLE_WORKPLACES
-  const visibleGroups = groups
-    .map((group) => {
-      const addresses = (group.addresses || []).slice(0, remaining)
-      remaining -= addresses.length
-      return { ...group, addresses }
-    })
-    .filter((group) => group.addresses.length > 0)
+  const visibleGroups = firstWorkplaces(groups, MAX_VISIBLE_WORKPLACES)
+
   const totalLocations = groups.reduce((total, group) => total + (group.addresses?.length || 0), 0)
   const hiddenLocations = Math.max(0, totalLocations - MAX_VISIBLE_WORKPLACES)
   const displayedGroups = expanded ? groups : visibleGroups

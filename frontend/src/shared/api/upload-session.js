@@ -76,7 +76,7 @@ function wait(delay, signal) {
   })
 }
 
-export async function createUploadSession(file, purpose) {
+async function createUploadSession(file, purpose) {
   const { data } = await api.post('/shared/uploads/sessions/', {
     purpose,
     original_filename: file.name,
@@ -86,19 +86,19 @@ export async function createUploadSession(file, purpose) {
   return data
 }
 
-export async function uploadSessionContent(publicId, file) {
+async function uploadSessionContent(publicId, file) {
   const formData = new FormData()
   formData.append('file', file)
   const { data } = await api.post(`/shared/uploads/sessions/${publicId}/content/`, formData)
   return data
 }
 
-export async function getUploadSession(publicId) {
+async function getUploadSession(publicId) {
   const { data } = await api.get(`/shared/uploads/sessions/${publicId}/`)
   return data
 }
 
-export async function retryUploadSession(publicId) {
+async function retryUploadSession(publicId) {
   const { data } = await api.post(`/shared/uploads/sessions/${publicId}/retry/`)
   return data
 }

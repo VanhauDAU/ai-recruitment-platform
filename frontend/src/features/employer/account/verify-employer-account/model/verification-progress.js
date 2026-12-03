@@ -1,4 +1,4 @@
-export const EMPLOYER_VERIFICATION_STEP_KEYS = [
+const EMPLOYER_VERIFICATION_STEP_KEYS = [
   'phone_verified',
   'company_linked',
   // Server clears this when the verification case expired, was revoked or

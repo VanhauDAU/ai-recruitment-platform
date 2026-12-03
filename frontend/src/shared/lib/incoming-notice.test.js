@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({ info: vi.fn() }))
-vi.mock('./toast', () => ({ message: { info: mocks.info } }))
+vi.mock('./toast', () => ({ toast: { info: mocks.info } }))
 
 async function load() {
   vi.resetModules()

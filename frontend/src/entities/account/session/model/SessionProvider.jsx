@@ -4,16 +4,18 @@ import { useNavigate } from 'react-router'
 import { changeLocale, m } from '@/shared/config/i18n'
 import { adminPath, employerAppPath, getCurrentPortal } from '@/shared/config/portals'
 import { getCurrentSessionUser, logoutAllDevices, logoutCurrentPortal } from '../api/session.api'
+import { sessionKeys } from '../api/session.keys'
 import SessionContext from './session-context'
 import {
   clearAllPortalSessions,
   clearCurrentPortalSession,
   clearTokens,
+  getAccessToken,
   subscribeToSessionExpired,
   subscribeToSessionLogout,
   subscribeToPermissionDenied,
 } from '@/shared/api/token-store'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 const ADMIN_SESSION_REFRESH_INTERVAL_MS = 60_000
 const PERMISSION_DENIED_COOLDOWN_MS = 5_000
@@ -92,28 +94,31 @@ export default function SessionProvider({ children }) {
     navigate(loginPathForCurrentPortal(), { replace: true })
   }, [clearSessionState, navigate])
 
-  const refreshSession = useCallback(async () => {
-    try {
-      const currentUser = await getCurrentSessionUser()
+  // Strict Mode/gọi chồng nhau dùng chung một request: refresh token xoay vòng chỉ dùng được một lần.
+  const refreshSession = useCallback(() => queryClient.fetchQuery({
+    queryKey: sessionKeys.current(getAccessToken()),
+    queryFn: getCurrentSessionUser,
+    staleTime: 0,
+    gcTime: 0,
+  }).then(
+    (currentUser) => {
       setUser(currentUser)
       lastRefreshAt.current = Date.now()
       return currentUser
-    } catch (error) {
+    },
+    (error) => {
       clearCurrentSession()
       throw error
-    }
-  }, [clearCurrentSession])
+    },
+  ), [clearCurrentSession, queryClient])
 
-  const restoreSession = useCallback(async () => {
-    try {
-      return await refreshSession()
-    } catch {
+  // Mọi state chỉ đổi khi có phản hồi (trong callback của promise), nên gọi thẳng từ effect được.
+  const restoreSession = useCallback(() => refreshSession()
+    .catch(() => {
       clearCurrentSession()
       return null
-    } finally {
-      setLoading(false)
-    }
-  }, [clearCurrentSession, refreshSession])
+    })
+    .finally(() => setLoading(false)), [clearCurrentSession, refreshSession])
 
   useEffect(() => {
     restoreSession()
@@ -140,7 +145,7 @@ export default function SessionProvider({ children }) {
     if (!loggedInRef.current) return
     loggedInRef.current = false
     clearSessionState()
-    message.warning(m.session_expired())
+    toast.warning(m.session_expired())
     navigate(loginPathForCurrentPortal(), { replace: true })
   }), [clearSessionState, navigate])
 
@@ -151,7 +156,7 @@ export default function SessionProvider({ children }) {
       || now - permissionDeniedAt.current < PERMISSION_DENIED_COOLDOWN_MS
     ) return
     permissionDeniedAt.current = now
-    message.warning(m.session_permission_changed())
+    toast.warning(m.session_permission_changed())
     refreshSession().catch(() => {})
   }), [refreshSession])
 

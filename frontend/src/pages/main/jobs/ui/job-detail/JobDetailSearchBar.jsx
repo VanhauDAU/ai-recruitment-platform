@@ -1,7 +1,8 @@
 import { SearchIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { getJobCategories, JobCategoryTreePicker } from '@/entities/job/job'
+import { JobCategoryTreePicker, jobQueries } from '@/entities/job/job'
 import { LocationFilter } from '@/entities/system/location'
 import { Button, Input } from '@/shared/ui/core'
 
@@ -9,18 +10,10 @@ import { Button, Input } from '@/shared/ui/core'
 // tìm việc, nhưng không mang theo state/phụ thuộc phức tạp của trang danh sách.
 export default function JobDetailSearchBar() {
   const navigate = useNavigate()
-  const [categories, setCategories] = useState([])
+  const { data: categories = [] } = useQuery(jobQueries.categories())
   const [keyword, setKeyword] = useState('')
   const [selectedCategories, setSelectedCategories] = useState([])
   const [selectedLocations, setSelectedLocations] = useState([])
-
-  useEffect(() => {
-    let cancelled = false
-    getJobCategories()
-      .then((items) => { if (!cancelled) setCategories(items) })
-      .catch(() => { if (!cancelled) setCategories([]) })
-    return () => { cancelled = true }
-  }, [])
 
   function runSearch() {
     const params = new URLSearchParams()

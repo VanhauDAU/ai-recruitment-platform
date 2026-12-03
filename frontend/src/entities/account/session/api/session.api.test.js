@@ -4,14 +4,12 @@ import { getCurrentSessionUser } from './session.api'
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   post: vi.fn(),
-  dedupeRequest: vi.fn((_, request) => request()),
   getAccessToken: vi.fn(),
   setTokens: vi.fn(),
   getCurrentPortal: vi.fn(() => 'main'),
 }))
 
 vi.mock('@/shared/api/client', () => ({ default: { get: mocks.get, post: mocks.post } }))
-vi.mock('@/shared/api/request-deduplication', () => ({ dedupeRequest: mocks.dedupeRequest }))
 vi.mock('@/shared/api/token-store', () => ({
   getAccessToken: mocks.getAccessToken,
   setTokens: mocks.setTokens,
@@ -21,12 +19,12 @@ vi.mock('@/shared/config/portals', () => ({ getCurrentPortal: mocks.getCurrentPo
 describe('session API', () => {
   beforeEach(() => Object.values(mocks).forEach((mock) => mock.mockClear()))
 
-  it('gets the current user under a token-specific deduplication key', async () => {
+  it('loads me directly when an access token is present', async () => {
     mocks.getAccessToken.mockReturnValue('access-token')
     mocks.get.mockResolvedValue({ data: { public_id: 'candidate-1' } })
 
     await expect(getCurrentSessionUser()).resolves.toEqual({ public_id: 'candidate-1' })
-    expect(mocks.dedupeRequest).toHaveBeenCalledWith('session-me:access-token', expect.any(Function))
+    expect(mocks.post).not.toHaveBeenCalled()
     expect(mocks.get).toHaveBeenCalledWith('/auth/me/')
   })
 

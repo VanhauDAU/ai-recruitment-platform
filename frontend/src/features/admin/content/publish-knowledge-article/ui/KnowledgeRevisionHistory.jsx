@@ -8,7 +8,7 @@ import {
 } from '@/entities/content/knowledgebase'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 import { Badge, Button, Dialog, Timeline } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
@@ -53,9 +53,9 @@ export default function KnowledgeRevisionHistory({ article, disabled }) {
     }),
     onSuccess: (saved, number) => {
       sync(saved)
-      message.success(`Đã công khai lại bản r${number}.`)
+      toast.success(`Đã công khai lại bản r${number}.`)
     },
-    onError: (error) => message.error(knowledgeErrorMessage(error)),
+    onError: (error) => toast.error(knowledgeErrorMessage(error)),
   })
 
   if (!revisions.length) return null

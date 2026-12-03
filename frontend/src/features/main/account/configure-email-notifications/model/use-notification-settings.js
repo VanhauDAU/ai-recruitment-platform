@@ -10,7 +10,7 @@ import {
   updateCandidateNotificationPreferences,
 } from '@/entities/notification/candidate-notification-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { SETTING_LABELS } from './notification-setting-groups'
 
 /**
@@ -40,7 +40,7 @@ export default function useNotificationSettings() {
     },
     onSuccess: (saved, { field, enabled }) => {
       queryClient.setQueryData(queryKey, (current) => ({ ...current, ...saved }))
-      if (enabled) message.success(`Đã bật: ${SETTING_LABELS[field]}.`)
+      if (enabled) toast.success(`Đã bật: ${SETTING_LABELS[field]}.`)
     },
     onError: (error, { field }, context) => {
       queryClient.setQueryData(queryKey, (current) => ({ ...current, [field]: context?.previousValue }))
@@ -49,7 +49,7 @@ export default function useNotificationSettings() {
         setIssues((current) => ({ ...current, [field]: code }))
         return
       }
-      message.error(getApiErrorMessage(error, 'Không thể lưu lựa chọn này. Thay đổi đã được hoàn tác.'))
+      toast.error(getApiErrorMessage(error, 'Không thể lưu lựa chọn này. Thay đổi đã được hoàn tác.'))
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey }),
   })

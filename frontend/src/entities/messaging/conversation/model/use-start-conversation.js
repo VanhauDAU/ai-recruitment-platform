@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { startConversation } from '../api/conversation.api'
 import { conversationKeys } from '../api/conversation.keys'
 import { connectPath } from '../lib/connect-paths'
@@ -23,6 +23,6 @@ export function useStartConversation(portal, { onStarted } = {}) {
       if (onStarted) onStarted(conversation)
       else navigate(connectPath(portal, conversation.public_id))
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.connect_start_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.connect_start_failed())),
   })
 }

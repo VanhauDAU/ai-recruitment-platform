@@ -11,7 +11,7 @@ import {
 } from '@/entities/account/admin-account'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ImpactFacts from '@/shared/ui/confirm-action/ImpactFacts'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
@@ -113,11 +113,11 @@ export default function useAccountSecurityOperations({
   const submit = async (values) => {
     try {
       if (!(await impactState.submit(values))) return
-      message.success(SUCCESS_MESSAGES[operation.kind] || `${operationTitle(operation)} thành công.`)
+      toast.success(SUCCESS_MESSAGES[operation.kind] || `${operationTitle(operation)} thành công.`)
       close()
       await queryClient.invalidateQueries({ queryKey: adminAccountKeys.all })
     } catch (error) {
-      message.error(getApiErrorMessage(error))
+      toast.error(getApiErrorMessage(error))
     }
   }
 

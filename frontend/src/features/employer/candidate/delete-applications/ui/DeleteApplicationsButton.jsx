@@ -4,7 +4,7 @@ import { applicationKeys, deleteRecruiterApplications } from '@/entities/applica
 import { jobKeys } from '@/entities/job/job'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 import { Button } from '@/shared/ui/core'
 
@@ -22,16 +22,16 @@ export default function DeleteApplicationsButton({
       publicIds ? undefined : filters,
     ),
     onSuccess: ({ deleted, skipped }) => {
-      if (deleted) message.success(m.employer_workspace_app_delete_done({ count: deleted }))
-      else message.info(m.employer_workspace_app_delete_none())
-      if (deleted && skipped) message.info(m.employer_workspace_app_delete_skipped({ count: skipped }))
+      if (deleted) toast.success(m.employer_workspace_app_delete_done({ count: deleted }))
+      else toast.info(m.employer_workspace_app_delete_none())
+      if (deleted && skipped) toast.info(m.employer_workspace_app_delete_skipped({ count: skipped }))
       // Bỏ chọn trước khi tải lại, để không đọc lại CV vừa xóa.
       if (deleted) onDeleted?.()
       queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterLists() })
       queryClient.invalidateQueries({ queryKey: applicationKeys.talentPool().slice(0, 2) })
       queryClient.invalidateQueries({ queryKey: jobKeys.all })
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_app_delete_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_workspace_app_delete_error())),
   })
 
   return (

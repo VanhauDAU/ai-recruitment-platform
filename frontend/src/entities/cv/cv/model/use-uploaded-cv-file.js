@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getSharedCvFile, getUploadedCvFile } from '../api/cv.api'
+import { cvKeys } from '../api/cv.keys'
 
 /**
  * Tệp gốc (PDF; DOCX đã được máy chủ đổi sang PDF) của một CV tải lên, dạng Blob.
@@ -8,8 +9,8 @@ import { getSharedCvFile, getUploadedCvFile } from '../api/cv.api'
  */
 export function useUploadedCvFile({ publicId, shareToken, source }) {
   const own = shareToken
-    ? { queryKey: ['cv', 'shared-source-file', shareToken], load: () => getSharedCvFile(shareToken) }
-    : { queryKey: ['cv', 'source-file', publicId], load: () => getUploadedCvFile(publicId) }
+    ? { queryKey: cvKeys.sharedSourceFile(shareToken), load: () => getSharedCvFile(shareToken) }
+    : { queryKey: cvKeys.sourceFile(publicId), load: () => getUploadedCvFile(publicId) }
   const { queryKey, load } = source || own
   return useQuery({ queryKey, queryFn: load, staleTime: Infinity })
 }

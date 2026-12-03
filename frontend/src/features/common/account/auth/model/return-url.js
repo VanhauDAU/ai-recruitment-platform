@@ -1,4 +1,4 @@
-export const RETURN_URL_PARAM = 'returnUrl'
+const RETURN_URL_PARAM = 'returnUrl'
 
 // Chỉ chấp nhận path nội bộ để chặn open redirect sau đăng nhập/OAuth.
 export function getSafeReturnUrl(value) {

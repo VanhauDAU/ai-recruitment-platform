@@ -2,7 +2,7 @@ import { SALARY_RANGES } from '@/entities/job/job'
 import { roundCoordinate } from '@/shared/lib/geo'
 
 // Khớp RADIUS_OPTIONS_KM của backend (apps/jobs/selectors/nearby.py).
-export const RADIUS_OPTIONS = [3, 5, 10, 20, 50]
+const RADIUS_OPTIONS = [3, 5, 10, 20, 50]
 
 export function radiusOptions(maxKm) {
   const options = RADIUS_OPTIONS.filter((km) => km <= maxKm)

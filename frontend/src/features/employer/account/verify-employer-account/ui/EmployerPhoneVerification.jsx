@@ -12,12 +12,13 @@ import {
   verifyEmployerPhoneOtp,
 } from '@/entities/account/employer-profile'
 import { useSession } from '@/entities/account/session'
+import { employerDashboardKeys } from '@/entities/dashboard/employer-dashboard'
 import { DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { EMPLOYER_PASSWORD_SETTINGS_URL, EMPLOYER_PHONE_VERIFY_URL, EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, EmptyState, LinkButton, QueryState, SkeletonText, TextLink } from '@/shared/ui/core'
 import { getPasswordSetupFromPhoneUrl } from '../model/phone-verification-navigation'
 import EmployerPhoneChallengeForm from './EmployerPhoneChallengeForm'
@@ -106,21 +107,21 @@ export default function EmployerPhoneVerification() {
     onSuccess: (data) => {
       setChallenge(data)
       setPasswordOpen(false)
-      message.success(m.employer_account_phone_send_accepted())
+      toast.success(m.employer_account_phone_send_accepted())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_phone_send_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_account_phone_send_failed())),
   })
   const verifyMutation = useMutation({
     mutationFn: (code) => verifyEmployerPhoneOtp(challenge.public_id, code),
     onSuccess: async () => {
       const mode = flowMode
-      if (mode === 'phone_change') message.success(m.employer_account_phone_new_verified())
-      else message.success(m.employer_account_phone_verified_toast(), toastSoundOptions('celebrate'))
+      if (mode === 'phone_change') toast.success(m.employer_account_phone_new_verified())
+      else toast.success(m.employer_account_phone_verified_toast(), toastSoundOptions('celebrate'))
       // Tải trạng thái mới trước khi đặt lại luồng, tránh chớp lại form trống.
       const [profileResult] = await Promise.all([
         profileQuery.refetch(),
         refreshSession(),
-        queryClient.invalidateQueries({ queryKey: ['employer-dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: employerDashboardKeys.all }),
         queryClient.invalidateQueries({ queryKey: employerProfileKeys.profile }),
       ])
       setChallenge(null)
@@ -131,7 +132,7 @@ export default function EmployerPhoneVerification() {
         navigate(next ? next.flowTo : EMPLOYER_VERIFY_URL, { replace: true })
       }
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_phone_invalid_code())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_account_phone_invalid_code())),
   })
 
   const resetFlow = () => {

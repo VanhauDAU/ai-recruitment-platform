@@ -23,12 +23,12 @@ const { pageApi, profileApi, toast } = vi.hoisted(() => ({
 
 vi.mock('@/entities/company/employer-company-page', async (importOriginal) => ({ ...(await importOriginal()), ...pageApi }))
 vi.mock('@/entities/account/employer-profile', () => profileApi)
-vi.mock('@/entities/job/job', () => ({
-  jobKeys: { benefits: ['jobs', 'benefits'] },
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({
+  ...await importOriginal(),
   getJobBenefits: vi.fn().mockResolvedValue([{ id: 7, name: 'Bảo hiểm sức khoẻ' }, { id: 8, name: 'Laptop' }]),
 }))
 vi.mock('@/entities/system/location/api/location.api', () => ({ getProvinces: vi.fn().mockResolvedValue([{ id: 1, name: 'Hà Nội' }, { id: 2, name: 'Đà Nẵng' }]) }))
-vi.mock('@/shared/lib/toast', () => ({ message: toast }))
+vi.mock('@/shared/lib/toast', () => ({ toast: toast }))
 vi.mock('@/shared/ui/rich-text/RichTextEditor', () => ({
   default: ({ disabled, value = '', onChange, placeholder }) => (
     <textarea aria-label={placeholder} disabled={disabled} value={value} onChange={(event) => onChange?.(event.target.value)} />

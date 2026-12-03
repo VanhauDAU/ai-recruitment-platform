@@ -19,7 +19,7 @@ function People({ interview }) {
 }
 
 /** One interview row: time, who and what, where, people, status; the row opens it. */
-export function InterviewRow({ interview, focused, onOpen }) {
+function InterviewRow({ interview, focused, onOpen }) {
   const ref = useRef(null)
   useEffect(() => {
     if (focused) ref.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })

@@ -10,6 +10,3 @@ export async function updateCandidateProfile(profile) {
   return data
 }
 
-export const candidateProfileKeys = {
-  me: ['candidate-profile', 'me'],
-}

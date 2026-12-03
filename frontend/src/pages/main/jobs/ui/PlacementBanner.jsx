@@ -1,19 +1,11 @@
-import { useEffect, useState } from 'react'
-import { bannerBackgroundStyle, getBanners } from '@/entities/content/banner'
+import { useQuery } from '@tanstack/react-query'
+import { bannerBackgroundStyle, bannerQueries } from '@/entities/content/banner'
 
 // Banner do admin cấu hình theo placement (job_empty, job_list_inline...):
 // lấy banner đầu tiên đang bật, cả khối là 1 link nếu có cta_url. Không có
 // banner nào thì tự ẩn.
 export default function PlacementBanner({ placement }) {
-  const [banner, setBanner] = useState(null)
-
-  useEffect(() => {
-    let cancelled = false
-    getBanners(placement)
-      .then((items) => { if (!cancelled) setBanner(items[0] || null) })
-      .catch(() => { if (!cancelled) setBanner(null) })
-    return () => { cancelled = true }
-  }, [placement])
+  const { data: banner = null } = useQuery({ ...bannerQueries.public(placement), select: (items) => items[0] || null })
 
   if (!banner) return null
 

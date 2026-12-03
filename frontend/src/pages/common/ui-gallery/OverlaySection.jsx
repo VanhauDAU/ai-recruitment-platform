@@ -1,6 +1,6 @@
 import { Bell, Copy, Ellipsis, ExternalLink, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
 import {
   Badge, Button, DescriptionList, Dialog, Field, IconButton, Input, Lightbox, Menu, Popover, Select, Sheet,
@@ -33,8 +33,8 @@ export default function OverlaySection() {
         <Menu
           trigger={<IconButton label="Thao tác khác" variant="secondary"><Ellipsis aria-hidden /></IconButton>}
           items={[
-            { key: 'edit', label: 'Sửa tin', icon: <Pencil aria-hidden />, onSelect: () => message.info('Sửa tin') },
-            { key: 'copy', label: 'Nhân bản', icon: <Copy aria-hidden />, onSelect: () => message.info('Đã nhân bản') },
+            { key: 'edit', label: 'Sửa tin', icon: <Pencil aria-hidden />, onSelect: () => toast.info('Sửa tin') },
+            { key: 'copy', label: 'Nhân bản', icon: <Copy aria-hidden />, onSelect: () => toast.info('Đã nhân bản') },
             { key: 'view', label: 'Xem trang tin', icon: <ExternalLink aria-hidden />, href: 'https://procv.site' },
             { type: 'separator' },
             { key: 'delete', label: 'Xóa tin', icon: <Trash2 aria-hidden />, danger: true, onSelect: () => setConfirm(true) },

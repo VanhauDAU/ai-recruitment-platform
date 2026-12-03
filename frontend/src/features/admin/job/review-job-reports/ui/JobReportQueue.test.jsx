@@ -39,7 +39,7 @@ vi.mock('@/entities/job/job-report', () => ({
 }))
 
 vi.mock('@/shared/lib/toast', () => ({
-  message: { error: vi.fn(), success: vi.fn() },
+  toast: { error: vi.fn(), success: vi.fn() },
 }))
 
 const REPORT = {

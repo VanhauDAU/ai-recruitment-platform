@@ -21,7 +21,7 @@ export const PAGE_SIZE = 20
 const FILTER_KEYS = ['campaign', 'job', 'status', 'scope', 'q', 'candidate']
 const EMPTY = []
 // Kiểu xem chọn lần trước: mở trang không có `?view=` (từ menu, từ một tin) thì dùng lại.
-export const VIEW_STORAGE_KEY = 'procv_employer_applications_view'
+const VIEW_STORAGE_KEY = 'procv_employer_applications_view'
 
 function storedView() {
   try {

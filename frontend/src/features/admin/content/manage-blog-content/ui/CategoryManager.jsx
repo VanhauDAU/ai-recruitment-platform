@@ -4,12 +4,13 @@ import { useState } from 'react'
 import {
   adminBlogKeys,
   getAdminBlogCategories,
+  invalidatePublicBlogCache,
   reorderAdminBlogCategories,
   updateAdminBlogCategory,
 } from '@/entities/content/blog'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, EmptyState, QueryState, Switch } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { useSortableReorder } from '../model/use-sortable-reorder'
@@ -31,8 +32,11 @@ export default function CategoryManager() {
   })
   const toggle = useMutation({
     mutationFn: ({ category, active }) => updateAdminBlogCategory(category.public_id, { is_active: active }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: adminBlogKeys.root }),
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_blog_category_toggle_failed())),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: adminBlogKeys.root })
+      invalidatePublicBlogCache(queryClient)
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_blog_category_toggle_failed())),
   })
 
   return (

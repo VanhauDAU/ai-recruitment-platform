@@ -14,7 +14,7 @@ vi.mock('@/entities/account/admin-account', () => ({
     : null,
   sendAdminAccountPasswordReset: mocks.sendAdminAccountPasswordReset,
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: mocks.message }))
+vi.mock('@/shared/lib/toast', () => ({ toast: mocks.message }))
 
 describe('SendAccountPasswordResetButton', () => {
   beforeEach(() => {

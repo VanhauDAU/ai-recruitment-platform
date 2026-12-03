@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { COMPANY_GALLERY_LIMIT, validateCompanyImage } from './company-form'
 
 const NO_IDS = []
@@ -24,7 +24,7 @@ export function useCompanyUploads({ company, pendingRequest }) {
   function chooseLogo(file) {
     const error = validateCompanyImage(file)
     if (error) {
-      message.error(error)
+      toast.error(error)
       return false
     }
     setLogoFile(file)
@@ -36,10 +36,10 @@ export function useCompanyUploads({ company, pendingRequest }) {
     const valid = []
     for (const file of files.slice(0, available)) {
       const error = validateCompanyImage(file)
-      if (error) message.error(`${file.name}: ${error}`)
+      if (error) toast.error(`${file.name}: ${error}`)
       else valid.push(file)
     }
-    if (files.length > available) message.warning(m.employer_company_form_gallery_limit())
+    if (files.length > available) toast.warning(m.employer_company_form_gallery_limit())
     if (valid.length) setGalleryFiles((current) => [...current, ...valid])
   }
 

@@ -1,9 +1,5 @@
 import api from '@/shared/api/client'
 import { fetchAllPages } from '@/shared/api/pagination'
-import { cachedRequest, dedupeRequest, invalidateRequestCache } from '@/shared/api/request-deduplication'
-
-const CATALOG_CACHE_TTL = 5 * 60 * 1000
-const STATS_CACHE_TTL = 60 * 1000
 
 export async function getJobs(params = {}) {
   const { data } = await api.get('/public/jobs/', { params })
@@ -53,10 +49,8 @@ export async function getInlineJobRecommendations({ excludedJobIds = [], ...para
 }
 
 export async function getJobDetail(slug) {
-  return dedupeRequest(`job-detail:${slug}`, async () => {
-    const { data } = await api.get(`/public/jobs/${slug}/`)
-    return data
-  })
+  const { data } = await api.get(`/public/jobs/${slug}/`)
+  return data
 }
 
 export async function recordJobView(slug) {
@@ -70,54 +64,45 @@ export async function recordJobImpressions(slugs) {
 }
 
 export async function getJobCategories(params = {}) {
-  const cacheKey = `job-categories:${JSON.stringify(params)}`
-  return cachedRequest(cacheKey, CATALOG_CACHE_TTL, () => fetchAllPages('/public/jobs/categories/', { all: '1', ...params }))
+  return fetchAllPages('/public/jobs/categories/', { all: '1', ...params })
 }
 
 export async function getJobBenefits() {
-  return cachedRequest('job-benefits', CATALOG_CACHE_TTL, async () => {
-    const { data } = await api.get('/public/jobs/benefits/')
-    return data.results || data
-  })
+  const { data } = await api.get('/public/jobs/benefits/')
+  return data.results || data
 }
 
 export async function getJobLanguages() {
-  return cachedRequest('job-languages', CATALOG_CACHE_TTL, async () => {
-    const { data } = await api.get('/public/jobs/languages/')
-    return data.results || data
-  })
+  const { data } = await api.get('/public/jobs/languages/')
+  return data.results || data
 }
 
 export async function getSkills(params = {}) {
-  if (Object.keys(params).length) {
-    const { data } = await api.get('/public/skills/', { params })
-    return data.results || data
-  }
-
-  return cachedRequest('skills', CATALOG_CACHE_TTL, async () => {
-    const { data } = await api.get('/public/skills/')
-    return data.results || data
-  })
+  const { data } = await api.get('/public/skills/', { params })
+  return data.results || data
 }
 
 export async function createSkill(name) {
   const { data } = await api.post('/public/skills/', { name })
-  invalidateRequestCache('skills')
   return data
 }
 
 export async function getJobStats() {
-  return cachedRequest('job-stats', STATS_CACHE_TTL, async () => {
-    const { data } = await api.get('/public/jobs/stats/')
-    return data
-  })
+  const { data } = await api.get('/public/jobs/stats/')
+  return data
 }
 
 export async function getIndustries() {
-  return cachedRequest('industries', CATALOG_CACHE_TTL, async () => {
-    const { data } = await api.get('/employer/industries/')
-    return data
-  })
+  const { data } = await api.get('/employer/industries/')
+  return data
+}
+
+/** Gợi ý nhóm cho ô tìm kiếm: từ khóa, công ty, ngành nghề, sửa lỗi gõ; q rỗng → từ khóa phổ biến. */
+export async function getJobSearchSuggestions(q, searchBy = 'title') {
+  const params = { q }
+  if (searchBy === 'company') params.search_by = 'company'
+  const { data } = await api.get('/public/jobs/suggest/', { params })
+  return data
 }
 
 export async function getJobSuggestions(q, searchBy = 'title') {

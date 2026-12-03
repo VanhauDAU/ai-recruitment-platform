@@ -1,8 +1,11 @@
 const root = ['admin-accounts']
+const invitationsRoot = [...root, 'invitations']
 
 export const adminAccountKeys = {
   all: root,
+  summaries: [...root, 'summary'],
   summary: (params = {}) => [...root, 'summary', params],
+  lists: [...root, 'list'],
   list: (params = {}) => [...root, 'list', params],
   detail: (publicId) => [...root, 'detail', publicId],
   profile: (publicId, reveal = false) => [...root, 'profile', publicId, { reveal }],
@@ -20,5 +23,7 @@ export const adminAccountKeys = {
     publicId,
     { category, limit },
   ],
-  invitations: (params = {}) => [...root, 'invitations', params],
+  allInvitations: invitationsRoot,
+  invitations: (params = {}) => [...invitationsRoot, params],
+  invitationValidation: (token) => [...root, 'invitation-validation', token],
 }

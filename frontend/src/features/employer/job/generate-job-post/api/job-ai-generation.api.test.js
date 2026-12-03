@@ -4,7 +4,6 @@ import {
   cancelJobAiGeneration,
   createJobAiGeneration,
   getJobAiGeneration,
-  sendJobAiGenerationFeedback,
 } from './job-ai-generation.api'
 
 const mocks = vi.hoisted(() => ({
@@ -34,18 +33,14 @@ describe('job AI generation API', () => {
     expect(mocks.post).toHaveBeenCalledWith('/employer/jobs/ai-generations/', payload)
   })
 
-  it('reads, cancels and sends feedback for an owned generation', async () => {
+  it('reads and cancels an owned generation', async () => {
     mocks.get.mockResolvedValue({ data: { public_id: 'generation_1' } })
-    mocks.post
-      .mockResolvedValueOnce({ data: { status: 'cancelled' } })
-      .mockResolvedValueOnce({ data: { value: 'helpful', reason: null } })
+    mocks.post.mockResolvedValueOnce({ data: { status: 'cancelled' } })
 
     await getJobAiGeneration('generation_1')
     await cancelJobAiGeneration('generation_1')
-    await sendJobAiGenerationFeedback('generation_1', { value: 'helpful' })
 
     expect(mocks.get).toHaveBeenCalledWith('/employer/jobs/ai-generations/generation_1/')
-    expect(mocks.post).toHaveBeenNthCalledWith(1, '/employer/jobs/ai-generations/generation_1/cancel/')
-    expect(mocks.post).toHaveBeenNthCalledWith(2, '/employer/jobs/ai-generations/generation_1/feedback/', { value: 'helpful' })
+    expect(mocks.post).toHaveBeenCalledWith('/employer/jobs/ai-generations/generation_1/cancel/')
   })
 })
