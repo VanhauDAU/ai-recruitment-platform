@@ -4,6 +4,7 @@ import { createCvPdfExport, downloadCvPdf, getCvPdfExport, retryCvPdfExport } fr
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { message } from '@/shared/lib/toast'
 import { Alert, Button, Dialog, Progress } from '@/shared/ui/core'
+import { m } from '@/shared/config/i18n'
 
 
 /** Tạo PDF từ phiên bản đã lưu rồi tải về; `renderTrigger` đổi kiểu nút theo nơi đặt. */
@@ -83,7 +84,7 @@ export default function CvDownloadButton({ publicId, versionPublicId, title, ren
             {job?.status === 'completed' ? 'CV đã sẵn sàng!' : 'Đang chuẩn bị CV của bạn'}
           </h3>
           <p className="mt-2 text-sm text-slate-500">PDF được tạo từ đúng phiên bản vừa lưu trên máy chủ.</p>
-          <Progress className="mt-5" value={progress} label="Tiến độ tạo PDF" />
+          <Progress className="mt-5" value={progress} label={m.candidate_cv_pdf_progress_label()} />
           {error && <Alert className="mt-4 text-left" tone="error" title={error} />}
           {(error || job?.status === 'failed') && <Button className="mt-4" icon={<RotateCwIcon />} loading={submitting} onClick={retry}>Thử lại</Button>}
           {job?.status === 'completed' && <Button className="mt-4" onClick={() => setOpen(false)}>Đóng</Button>}

@@ -295,5 +295,6 @@
   "candidate_fab_contact_dialog_label": "What would you like to do?",
   "candidate_cv_rename_input_label": "New CV name",
   "candidate_blog_search_keyword_label": "Position, company, keyword",
-  "candidate_blog_search_province_label": "Province/city"
+  "candidate_blog_search_province_label": "Province/city",
+  "candidate_cv_pdf_progress_label": "PDF progress"
 }

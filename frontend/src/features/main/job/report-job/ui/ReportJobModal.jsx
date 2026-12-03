@@ -1,13 +1,16 @@
 import { useMutation } from '@tanstack/react-query'
-import { Form, Input, Select } from 'antd'
 import { useEffect } from 'react'
+import { FormProvider } from 'react-hook-form'
 import {
   JOB_REPORT_REASON_OPTIONS,
   submitJobReport,
 } from '@/entities/job/job-report'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { message } from '@/shared/lib/toast'
-import { Button, Dialog } from '@/shared/ui/core'
+import { Button, Dialog, FormField, Select, Textarea } from '@/shared/ui/core'
+
+const EMPTY = { reason: null, detail: '' }
 
 export default function ReportJobModal({
   jobPublicId,
@@ -16,50 +19,48 @@ export default function ReportJobModal({
   onSubmitted,
   open,
 }) {
-  const [form] = Form.useForm()
+  const form = useAppForm({ defaultValues: EMPTY })
   const mutation = useMutation({
     mutationFn: (payload) => submitJobReport(jobPublicId, payload),
     onSuccess: (report) => {
       message.success('Đã gửi báo cáo. Quản trị viên sẽ xem xét trước khi kết luận.')
-      form.resetFields()
+      form.reset(EMPTY)
       onSubmitted?.(report)
       onClose()
     },
     onError: (error) => {
-      const fields = ['reason', 'detail']
-        .filter((name) => error?.response?.data?.[name])
-        .map((name) => ({
-          name,
-          errors: [].concat(error.response.data[name]),
-        }))
-      if (fields.length) form.setFields(fields)
-      else message.error(getApiErrorMessage(error, 'Không thể gửi báo cáo lúc này.'))
+      if (!applyServerErrors(form, error, { fields: ['reason', 'detail'] }).length) {
+        message.error(getApiErrorMessage(error, 'Không thể gửi báo cáo lúc này.'))
+      }
     },
   })
   const resetMutation = mutation.reset
+  const { reset } = form
 
   useEffect(() => {
     if (open) {
-      form.resetFields()
+      reset(EMPTY)
       resetMutation()
     }
-  }, [form, open, resetMutation])
+  }, [open, reset, resetMutation])
 
   function handleClose() {
     if (mutation.isPending) return
-    form.resetFields()
+    form.reset(EMPTY)
     onClose()
   }
 
   return (
-    <Dialog dismissible={!mutation.isPending}
+    <Dialog
+      dismissible={!mutation.isPending}
       centered
       onClose={handleClose}
       open={open}
+      className="[--ds-dialog-width:600px]"
       title={(
-        <h2 className="[--ds-dialog-width:600px] m-0 text-center text-xl font-bold text-[var(--brand-primary)] sm:text-2xl">
+        <span className="block text-center text-xl font-bold text-[var(--brand-primary)] sm:text-2xl">
           Phản ánh tin tuyển dụng không chính xác
-        </h2>
+        </span>
       )}
     >
       <p className="mx-auto mb-5 max-w-xl text-center text-sm leading-6 text-slate-600">
@@ -70,68 +71,59 @@ export default function ReportJobModal({
         <strong className="mr-2 font-semibold text-slate-900">Tin tuyển dụng:</strong>
         <span className="break-words">{jobTitle}</span>
       </p>
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={(values) => mutation.mutate({
-          reason: values.reason,
-          detail: values.detail?.trim() || '',
-        })}
-        requiredMark="optional"
-      >
-        <Form.Item
-          label="Lý do báo cáo"
-          name="reason"
-          rules={[{ required: true, message: 'Chọn lý do báo cáo.' }]}
+      <FormProvider {...form}>
+        <form
+          noValidate
+          className="ds-form-legacy"
+          onSubmit={form.handleSubmit((values) => mutation.mutate({
+            reason: values.reason,
+            detail: values.detail?.trim() || '',
+          }))}
         >
-          <Select
-            aria-label="Lý do báo cáo"
-            options={JOB_REPORT_REASON_OPTIONS}
-            placeholder="Chọn vấn đề bạn phát hiện"
-            size="large"
-          />
-        </Form.Item>
-        <Form.Item
-          dependencies={['reason']}
-          label="Mô tả chi tiết"
-          name="detail"
-          rules={[
-            ({ getFieldValue }) => ({
-              validator(_, value) {
-                if (getFieldValue('reason') !== 'other' || value?.trim()) {
-                  return Promise.resolve()
-                }
-                return Promise.reject(new Error('Mô tả cụ thể khi chọn “Lý do khác”.'))
-              },
-            }),
-          ]}
-        >
-          <Input.TextArea
-            aria-label="Mô tả chi tiết"
-            autoSize={{ minRows: 4, maxRows: 7 }}
-            maxLength={1000}
-            placeholder="Cung cấp thông tin giúp quản trị viên kiểm tra chính xác hơn."
-            showCount
-          />
-        </Form.Item>
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
-            className="min-h-11 w-full sm:w-auto"
-            disabled={mutation.isPending}
-            onClick={handleClose}
+          <FormField name="reason" label="Lý do báo cáo" required={false} rules={{ required: 'Chọn lý do báo cáo.' }}>
+            <Select
+              aria-label="Lý do báo cáo"
+              options={JOB_REPORT_REASON_OPTIONS}
+              placeholder="Chọn vấn đề bạn phát hiện"
+              size="lg"
+            />
+          </FormField>
+          <FormField
+            name="detail"
+            label="Mô tả chi tiết"
+            optional
+            rules={{
+              validate: (value, values) => values.reason !== 'other' || Boolean(value?.trim()) || 'Mô tả cụ thể khi chọn “Lý do khác”.',
+              deps: ['reason'],
+            }}
           >
-            Hủy
-          </Button>
-          <Button
-            className="min-h-11 w-full sm:w-auto"
-            type="submit"
-            loading={mutation.isPending}
-            variant="primary"
-          >
-            Gửi báo cáo
-          </Button>
-        </div>
-      </Form>
+            <Textarea
+              aria-label="Mô tả chi tiết"
+              rows={4}
+              maxLength={1000}
+              placeholder="Cung cấp thông tin giúp quản trị viên kiểm tra chính xác hơn."
+              showCount
+            />
+          </FormField>
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              className="min-h-11 w-full sm:w-auto"
+              disabled={mutation.isPending}
+              onClick={handleClose}
+            >
+              Hủy
+            </Button>
+            <Button
+              className="min-h-11 w-full sm:w-auto"
+              type="submit"
+              loading={mutation.isPending}
+              variant="primary"
+            >
+              Gửi báo cáo
+            </Button>
+          </div>
+        </form>
+      </FormProvider>
     </Dialog>
   )
 }

@@ -1,20 +1,22 @@
 import { useMutation } from '@tanstack/react-query'
-import { Form, Input, Radio, Select } from 'antd'
 import { useEffect } from 'react'
+import { FormProvider } from 'react-hook-form'
 import { COMPANY_REPORT_REASON_OPTIONS, submitCompanyReport } from '@/entities/company/company-report'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { message } from '@/shared/lib/toast'
-import { Alert, Button, Dialog } from '@/shared/ui/core'
+import { Alert, Button, Combobox, Dialog, FormField, RadioGroup, Textarea } from '@/shared/ui/core'
 
 const DETAIL_MAX_LENGTH = 2000
 const OTHER_DETAIL_MIN_LENGTH = 10
 
+const FIELDS = ['reason', 'section_key', 'detail']
+const EMPTY = { reason: null, section_key: '', detail: '' }
+
 // Lỗi của một ô là mảng thông báo dưới tên ô đó.
 function fieldErrors(error) {
   const data = error?.response?.data
-  return ['reason', 'section_key', 'detail']
-    .filter((name) => Array.isArray(data?.[name]))
-    .map((name) => ({ name, errors: data[name] }))
+  return FIELDS.filter((name) => Array.isArray(data?.[name]))
 }
 
 // Máy chủ từ chối cả báo cáo (`{"detail": "<chuỗi>"}`), điển hình là ứng viên
@@ -24,7 +26,7 @@ function isRejected(error) {
 }
 
 export default function ReportCompanyModal({ company, sections = [], open, onClose }) {
-  const [form] = Form.useForm()
+  const form = useAppForm({ defaultValues: EMPTY })
   const mutation = useMutation({
     mutationFn: (payload) => submitCompanyReport(company.public_id, payload),
     onSuccess: () => {
@@ -32,30 +34,32 @@ export default function ReportCompanyModal({ company, sections = [], open, onClo
       onClose()
     },
     onError: (error) => {
-      const fields = fieldErrors(error)
-      if (fields.length) form.setFields(fields)
-      else if (!isRejected(error)) message.error(getApiErrorMessage(error, 'Không thể gửi báo cáo lúc này.'))
+      if (applyServerErrors(form, error, { fields: FIELDS }).length) return
+      if (!isRejected(error)) message.error(getApiErrorMessage(error, 'Không thể gửi báo cáo lúc này.'))
     },
   })
   const resetMutation = mutation.reset
+  const { reset } = form
 
   useEffect(() => {
     if (open) {
-      form.resetFields()
+      reset(EMPTY)
       resetMutation()
     }
-  }, [form, open, resetMutation])
+  }, [open, reset, resetMutation])
 
   function close() {
     if (!mutation.isPending) onClose()
   }
 
   return (
-    <Dialog dismissible={!mutation.isPending}
+    <Dialog
+      dismissible={!mutation.isPending}
       centered
       onClose={close}
       open={open}
-      title={<h2 className="[--ds-dialog-width:560px] m-0 text-lg font-bold text-slate-900">Báo cáo thông tin công ty</h2>}
+      className="[--ds-dialog-width:560px]"
+      title={<span className="text-lg font-bold text-slate-900">Báo cáo thông tin công ty</span>}
     >
       <p className="mb-5 rounded-lg bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
         <strong className="mr-2 font-semibold text-slate-900">Công ty:</strong>
@@ -68,58 +72,57 @@ export default function ReportCompanyModal({ company, sections = [], open, onClo
           title={getApiErrorMessage(mutation.error, 'Bạn đã báo cáo công ty này và báo cáo đang chờ xử lý.')}
         />
       )}
-      <Form
-        form={form}
-        layout="vertical"
-        requiredMark="optional"
-        onFinish={(values) => mutation.mutate({
-          reason: values.reason,
-          section_key: values.section_key || '',
-          detail: values.detail?.trim() || '',
-        })}
-      >
-        <Form.Item label="Lý do báo cáo" name="reason" rules={[{ required: true, message: 'Chọn lý do báo cáo.' }]}>
-          <Radio.Group vertical options={COMPANY_REPORT_REASON_OPTIONS} />
-        </Form.Item>
-        {sections.length > 0 && (
-          <Form.Item label="Phần thông tin liên quan" name="section_key">
-            <Select
-              allowClear
-              aria-label="Phần thông tin liên quan"
-              options={sections.map(({ key, title }) => ({ value: key, label: title }))}
-              placeholder="Không chọn phần cụ thể"
-            />
-          </Form.Item>
-        )}
-        <Form.Item
-          dependencies={['reason']}
-          label="Mô tả chi tiết"
-          name="detail"
-          rules={[({ getFieldValue }) => ({
-            validator(_, value) {
-              return getFieldValue('reason') !== 'other' || (value || '').trim().length >= OTHER_DETAIL_MIN_LENGTH
-                ? Promise.resolve()
-                : Promise.reject(new Error(`Mô tả ít nhất ${OTHER_DETAIL_MIN_LENGTH} ký tự khi chọn “Lý do khác”.`))
-            },
-          })]}
+      <FormProvider {...form}>
+        <form
+          noValidate
+          className="ds-form-legacy"
+          onSubmit={form.handleSubmit((values) => mutation.mutate({
+            reason: values.reason,
+            section_key: values.section_key || '',
+            detail: values.detail?.trim() || '',
+          }))}
         >
-          <Input.TextArea
-            aria-label="Mô tả chi tiết"
-            autoSize={{ minRows: 4, maxRows: 7 }}
-            maxLength={DETAIL_MAX_LENGTH}
-            placeholder="Nêu thông tin chưa đúng và căn cứ để quản trị viên kiểm tra."
-            showCount
-          />
-        </Form.Item>
-        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button className="min-h-11 w-full sm:w-auto" disabled={mutation.isPending} onClick={close}>
-            Hủy
-          </Button>
-          <Button className="min-h-11 w-full sm:w-auto" type="submit" loading={mutation.isPending} variant="primary">
-            Gửi báo cáo
-          </Button>
-        </div>
-      </Form>
+          <FormField name="reason" label="Lý do báo cáo" group required={false} rules={{ required: 'Chọn lý do báo cáo.' }}>
+            <RadioGroup options={COMPANY_REPORT_REASON_OPTIONS} />
+          </FormField>
+          {sections.length > 0 && (
+            <FormField name="section_key" label="Phần thông tin liên quan" optional>
+              <Combobox
+                aria-label="Phần thông tin liên quan"
+                options={sections.map(({ key, title }) => ({ value: key, label: title }))}
+                placeholder="Không chọn phần cụ thể"
+              />
+            </FormField>
+          )}
+          <FormField
+            name="detail"
+            label="Mô tả chi tiết"
+            optional
+            rules={{
+              validate: (value, values) => values.reason !== 'other'
+                || (value || '').trim().length >= OTHER_DETAIL_MIN_LENGTH
+                || `Mô tả ít nhất ${OTHER_DETAIL_MIN_LENGTH} ký tự khi chọn “Lý do khác”.`,
+              deps: ['reason'],
+            }}
+          >
+            <Textarea
+              aria-label="Mô tả chi tiết"
+              rows={4}
+              maxLength={DETAIL_MAX_LENGTH}
+              placeholder="Nêu thông tin chưa đúng và căn cứ để quản trị viên kiểm tra."
+              showCount
+            />
+          </FormField>
+          <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button className="min-h-11 w-full sm:w-auto" disabled={mutation.isPending} onClick={close}>
+              Hủy
+            </Button>
+            <Button className="min-h-11 w-full sm:w-auto" type="submit" loading={mutation.isPending} variant="primary">
+              Gửi báo cáo
+            </Button>
+          </div>
+        </form>
+      </FormProvider>
     </Dialog>
   )
 }
