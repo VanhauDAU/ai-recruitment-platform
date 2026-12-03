@@ -50,7 +50,7 @@
   .ds-panel__header--plain { border-bottom: 0; padding-bottom: 0; }
   .ds-panel__title { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.4; }
   .ds-panel__description { margin: 2px 0 0; color: var(--ds-fg-subtle); font-size: 13px; }
-  .ds-panel__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .ds-panel__actions { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 6px; }
   .ds-panel__body { padding: 16px; }
   .ds-panel__body--flush { padding: 0; }
   .ds-panel__footer { padding: 10px 16px; border-top: 1px solid var(--ds-line); }

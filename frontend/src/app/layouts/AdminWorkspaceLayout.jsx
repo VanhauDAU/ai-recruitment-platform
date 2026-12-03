@@ -9,7 +9,7 @@ import {
   ShieldIcon,
   UsersIcon,
 } from 'lucide-react'
-import { lazy, Suspense, useEffect, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useAdminAccess } from '@/entities/account/admin-access'
 import { adminAccountKeys, getAdminAccountSummary } from '@/entities/account/admin-account'
@@ -26,6 +26,7 @@ import { AnnouncementStrip } from '@/widgets/common/announcement-strip'
 import {
   AdminAccountMenu,
   AdminBrand,
+  AdminCommandPalette,
   AdminCreateMenu,
   AdminQueueBell,
   AdminSearchButton,
@@ -43,8 +44,6 @@ import {
 } from '../router/admin/admin-navigation'
 import { ADMIN_ROUTES } from '../router/admin/admin-routes.config'
 import '@/shared/ui/theme/workspace-utilities.css'
-
-const AdminCommandPalette = lazy(() => import('@/widgets/admin/shell/ui/AdminCommandPalette'))
 
 const ICONS = {
   accounts: <UsersIcon />,

@@ -1,5 +1,6 @@
 import { adminPath } from '@/shared/config/portals'
 import { getIntlLocale } from '@/shared/config/i18n'
+import { formatNumber } from '@/shared/lib/format'
 
 export const DASHBOARD_LINKS = {
   activeJobs: adminPath('/duyet-tin?job_scope=active'),
@@ -19,17 +20,19 @@ export const ACTIVITY_METRICS = [
   { key: 'employers', label: 'NTD mới', unit: 'NTD mới' },
 ]
 
-const numberFormat = new Intl.NumberFormat(getIntlLocale())
-const compactFormat = new Intl.NumberFormat(getIntlLocale(), { notation: 'compact', maximumFractionDigits: 1 })
-const percentFormat = new Intl.NumberFormat(getIntlLocale(), { style: 'percent', maximumFractionDigits: 0 })
-const timeFormat = new Intl.DateTimeFormat(getIntlLocale(), { hour: '2-digit', minute: '2-digit' })
 const dayFormat = new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' })
+const shortDayFormat = new Intl.DateTimeFormat(getIntlLocale(), { day: '2-digit', month: '2-digit' })
+const longDayFormat = new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', day: '2-digit', month: '2-digit' })
+// Intl trả thứ viết thường ("thứ tư"); đứng đầu dòng thì viết hoa chữ đầu.
+const capitalize = (text) => text.charAt(0).toLocaleUpperCase() + text.slice(1)
+// Ngày "YYYY-MM-DD" của API theo lịch địa phương, không lệch múi giờ như `new Date('YYYY-MM-DD')`.
+const parseDay = (value) => new Date(`${value}T00:00:00`)
 
-export const formatNumber = (value) => numberFormat.format(Number(value || 0))
-export const formatCompact = (value) => compactFormat.format(Number(value || 0))
-export const formatPercent = (value) => percentFormat.format(Number.isFinite(value) ? value : 0)
-export const formatTime = (value) => timeFormat.format(new Date(value))
-export const formatToday = (date = new Date()) => dayFormat.format(date)
+export const formatToday = (date = new Date()) => capitalize(dayFormat.format(date))
+export const formatDayShort = (value) => shortDayFormat.format(parseDay(value))
+export const formatDayLong = (value) => capitalize(longDayFormat.format(parseDay(value)))
+
+export const formatPercent = (value) => formatNumber(Number.isFinite(value) ? value : 0, { style: 'percent', maximumFractionDigits: 0 })
 
 export function ratio(part, whole) {
   return whole > 0 ? part / whole : 0
