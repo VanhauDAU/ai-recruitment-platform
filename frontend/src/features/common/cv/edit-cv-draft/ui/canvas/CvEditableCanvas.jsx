@@ -1,6 +1,6 @@
 import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useDroppable } from '@dnd-kit/core'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { CONTACT_FIELDS, CvDocumentPreview, getCvUiText, getOrderedItems, getSectionDefinition, getSectionDisplayName, hasItemContent, sectionHasVisibleContent } from '@/entities/cv/cv'
@@ -196,7 +196,17 @@ function SectionToolbar({ sortable, sectionLabel, position, total, definition, o
   </div>
 }
 
-function SortableSection({ section, document, personal, assets, pageNumber, position, total, selection, onSelect, onRename, onItemChange, onAddItem, onRemoveItem, onMoveItem, onMoveSection, onRemoveSection, registerPendingEdit, onPersonalChange, onOpenAvatarEditor, inlineTextStyles, onInlineTextStyle }) {
+function SortableSectionView({ section, document, personal, assets, pageNumber, position, total, selection, actions, inlineTextStyles }) {
+  const { onSelect, registerPendingEdit, onPersonalChange, onInlineTextStyle } = actions
+  const id = section.instance_id
+  const onRename = (title) => actions.onRenameSection(id, title)
+  const onItemChange = (itemId, patch) => actions.onItemChange(id, itemId, patch)
+  const onAddItem = (afterItemId) => actions.onAddItem(id, afterItemId)
+  const onRemoveItem = (itemId) => actions.onRemoveItem(id, itemId)
+  const onMoveItem = (itemId, direction) => actions.onMoveItem(id, itemId, direction)
+  const onMoveSection = (direction) => actions.onMoveSectionDirection(id, direction)
+  const onRemoveSection = () => actions.onRemoveSection(id)
+  const onOpenAvatarEditor = actions.onOpenAvatarEditor
   const sortable = useSortable({ id: `section:${section.instance_id}:${pageNumber}` })
   const style = { transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition }
   const definition = getSectionDefinition(section.section_key)
@@ -259,27 +269,40 @@ function SortableSection({ section, document, personal, assets, pageNumber, posi
   </section>
 }
 
-function EditableRegion({ region, document, pageNumber, ...props }) {
+// Chữ ký những gì một mục hiển thị: mục không đổi thì không render lại khi sửa chỗ
+// khác (mọi hàm sửa trả về document mới nên không so được bằng tham chiếu).
+function sectionRenderKey({ section, document, personal, assets, pageNumber, position, total, selection, inlineTextStyles }) {
+  const id = section.instance_id
+  const personalBacked = getSectionDefinition(section.section_key)?.personalInfoBacked
+  const styles = Object.entries(inlineTextStyles || {}).filter(([key]) => key.startsWith(`item:${id}:`) || key === `section:${id}:title` || (personalBacked && key.startsWith('personal:')))
+  const selected = selection?.sectionId === id
+  return JSON.stringify([
+    section,
+    document.layout_json.item_orders?.[id],
+    document.content_json.sections.find((candidate) => candidate.instance_id === id)?.items?.map((item) => item.item_id),
+    document.content_json.locale,
+    document.style_json.theme_color,
+    personalBacked ? personal : null,
+    section.section_key === 'avatar' ? assets?.[personal.avatar_asset_id]?.url : null,
+    styles,
+    pageNumber, position, total,
+    selected ? selection.itemId || true : false,
+  ])
+}
+
+const SortableSection = memo(SortableSectionView, (previous, next) => previous.renderKey === next.renderKey)
+
+function EditableRegion({ region, document, pageNumber, actions, ...props }) {
   const droppable = useDroppable({ id: `region:${region.id}:${pageNumber}` })
   // Lên/xuống tính trên thứ tự đầy đủ của vùng, không theo phần nằm trên trang này.
   const regionOrder = document.layout_json.regions.find((candidate) => candidate.id === region.id)?.section_instance_ids || region.sections.map((section) => section.instance_id)
-  return <div key={`${region.id}:${pageNumber}`} ref={droppable.setNodeRef} className={`cv-region-body min-w-0 rounded-[2px] transition ${droppable.isOver ? 'bg-emerald-50/80 ring-2 ring-emerald-400' : ''}`}>{droppable.isOver && <div className="pointer-events-none absolute z-20 rounded-md border border-dashed border-emerald-500 bg-emerald-100 px-2 py-1 text-center text-[10px] font-bold text-emerald-800">Thả vào vùng này</div>}<SortableContext items={region.sections.map((section) => `section:${section.instance_id}:${pageNumber}`)} strategy={verticalListSortingStrategy}>{region.sections.map((section) => <SortableSection
-    key={section.instance_id}
-    section={section}
-    document={document}
-    pageNumber={pageNumber}
-    position={regionOrder.indexOf(section.instance_id)}
-    total={regionOrder.length}
-    {...props}
-    onRename={(title) => props.onRenameSection(section.instance_id, title)}
-    onItemChange={(itemId, patch) => props.onItemChange(section.instance_id, itemId, patch)}
-    onAddItem={(afterItemId) => props.onAddItem(section.instance_id, afterItemId)}
-    onRemoveItem={(itemId) => props.onRemoveItem(section.instance_id, itemId)}
-    onMoveItem={(itemId, direction) => props.onMoveItem(section.instance_id, itemId, direction)}
-    onMoveSection={(direction) => props.onMoveSectionDirection(section.instance_id, direction)}
-    onRemoveSection={() => props.onRemoveSection(section.instance_id)}
-  />)}</SortableContext></div>
+  return <div key={`${region.id}:${pageNumber}`} ref={droppable.setNodeRef} className={`cv-region-body min-w-0 rounded-[2px] transition ${droppable.isOver ? 'bg-emerald-50/80 ring-2 ring-emerald-400' : ''}`}>{droppable.isOver && <div className="pointer-events-none absolute z-20 rounded-md border border-dashed border-emerald-500 bg-emerald-100 px-2 py-1 text-center text-[10px] font-bold text-emerald-800">Thả vào vùng này</div>}<SortableContext items={region.sections.map((section) => `section:${section.instance_id}:${pageNumber}`)} strategy={verticalListSortingStrategy}>{region.sections.map((section) => {
+    const sectionProps = { ...props, section, document, pageNumber, position: regionOrder.indexOf(section.instance_id), total: regionOrder.length }
+    return <SortableSection key={section.instance_id} {...sectionProps} actions={actions} renderKey={sectionRenderKey(sectionProps)} />
+  })}</SortableContext></div>
 }
+
+const ACTION_NAMES = ['onSelect', 'onRenameSection', 'onItemChange', 'onAddItem', 'onRemoveItem', 'onMoveItem', 'onMoveSectionDirection', 'onRemoveSection', 'registerPendingEdit', 'onPersonalChange', 'onOpenAvatarEditor', 'onInlineTextStyle']
 
 export default function CvEditableCanvas({ editor, zoom, selection, onSelect, onMoveItemDirection, onMoveSectionDirection, onRenameSection, onItemChange, onAddItem, onRemoveItem, onRemoveSection, onPersonalChange, onAvatarUpload, onInlineTextStyle }) {
   const rendererKey = editor.cv.template_renderer_key || editor.cv.template_version
@@ -287,6 +310,12 @@ export default function CvEditableCanvas({ editor, zoom, selection, onSelect, on
   const locale = editor.document.content_json.locale
   const inlineTextStyles = editor.document.content_json.inline_text_styles || {}
   const [avatarEditorOpen, setAvatarEditorOpen] = useState(false)
+  // Hàm xử lý ổn định (đọc bản mới nhất qua ref) để mục đã memo vẫn gọi đúng.
+  const latestActions = useRef(null)
+  useLayoutEffect(() => {
+    latestActions.current = { onSelect, onRenameSection, onItemChange, onAddItem, onRemoveItem, onMoveItem: onMoveItemDirection, onMoveSectionDirection, onRemoveSection, registerPendingEdit: editor.registerPendingEdit, onPersonalChange, onOpenAvatarEditor: () => setAvatarEditorOpen(true), onInlineTextStyle }
+  })
+  const actions = useMemo(() => Object.fromEntries(ACTION_NAMES.map((name) => [name, (...args) => latestActions.current[name](...args)])), [])
   const historyKey = (event) => {
     if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'z') return
     event.preventDefault()
@@ -310,7 +339,7 @@ export default function CvEditableCanvas({ editor, zoom, selection, onSelect, on
     editorChrome={false}
     pageLabelVariant="badge"
     renderHeader={hasNameplate ? undefined : header}
-    renderRegion={(region, pageNumber) => <EditableRegion key={`${region.id}:${pageNumber}`} region={region} pageNumber={pageNumber} document={editor.document} personal={personal} assets={editor.assets} selection={selection} onSelect={onSelect} onRenameSection={onRenameSection} onItemChange={onItemChange} onAddItem={onAddItem} onRemoveItem={onRemoveItem} onMoveItem={onMoveItemDirection} onMoveSectionDirection={onMoveSectionDirection} onRemoveSection={onRemoveSection} registerPendingEdit={editor.registerPendingEdit} onPersonalChange={onPersonalChange} onOpenAvatarEditor={() => setAvatarEditorOpen(true)} inlineTextStyles={inlineTextStyles} onInlineTextStyle={onInlineTextStyle} />}
+    renderRegion={(region, pageNumber) => <EditableRegion key={`${region.id}:${pageNumber}`} region={region} pageNumber={pageNumber} document={editor.document} personal={personal} assets={editor.assets} selection={selection} inlineTextStyles={inlineTextStyles} actions={actions} />}
   /></div></div>
   <AvatarUploadModal
     open={avatarEditorOpen}
