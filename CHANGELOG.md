@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Cổng quản trị gọn hơn: menu, bảng không cuộn ngang, chi tiết ứng viên
+
+- Menu quản trị thu/mở mượt, mỗi lúc một nhóm (mở nhóm này thì nhóm kia tự thu), "Cần xử lý" mở sẵn ở trang tổng quan, gạch ngang nhẹ ngăn các nhóm.
+- Bảng danh sách (tin, báo cáo tin/công ty, công ty, cập nhật công ty, ứng viên, NTD, xác thực, tên miền, thông báo, blog, thẻ, cẩm nang, vị trí CV, yêu cầu dữ liệu, phiên, nhật ký) không còn cuộn ngang ở 1024/1280/1440px: thông tin phụ thành dòng phụ của ô chính, chuỗi dài cắt có title, cột thao tác chỉ còn icon. DataTable có `hideBelow: 'md'` ẩn cột phụ khi vùng bảng 641–960px. Ô chọn trong thanh lọc rộng vừa nhãn (thanh lọc thông báo, báo cáo công ty từng xếp mỗi ô một hàng).
+- Danh sách ứng viên/NTD bỏ xem nhanh: bấm dòng mở trang chi tiết, quay lại về đúng danh sách đã lọc. Chi tiết ứng viên có tổng quan hồ sơ nghề nghiệp, nhu cầu tìm việc, CV và đơn ứng tuyển gần nhất, khối tài khoản.
+- Cổng NTD: "CV ứng tuyển" trên điện thoại gom trạng thái, tin, chiến dịch vào nút "Bộ lọc" mở tấm đáy để danh sách lên ngay dưới ô tìm.
+
 #### Changed — Cổng quản trị chuyển hẳn sang design system, frontend hết antd (đợt 3/4)
 
 - Khung quản trị dùng `AppShell` như cổng NTD (`AdminWorkspaceLayout`): menu theo quyền kèm số hàng chờ (đỏ khi quá hạn), thanh trên có tìm trang ⌘K, "Tạo mới", chuông hàng chờ, menu tài khoản; mỗi trang tự có `PageHeader`. Bỏ ô trợ giúp và mục "Đăng tin hộ NTD" vốn chỉ là chỗ giữ chỗ "Sắp ra mắt".
