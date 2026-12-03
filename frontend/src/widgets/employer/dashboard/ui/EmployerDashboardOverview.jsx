@@ -15,6 +15,7 @@ import { employerAppPath } from '@/shared/config/portals'
 import { LinkButton, QueryState, Skeleton } from '@/shared/ui/core'
 import { Page, PageHeader } from '@/shared/ui/layout'
 import DashboardStats from './DashboardStats'
+import EmployerPromoBanners from './EmployerPromoBanners'
 import FlashBadgePanel from './FlashBadgePanel'
 import { RecentApplicationsPanel, RecentJobsPanel } from './RecentRecruitmentPanels'
 import RecruitmentFunnelPanel from './RecruitmentFunnelPanel'
@@ -75,6 +76,7 @@ export default function EmployerDashboardOverview() {
           </>
         )}
       />
+      <EmployerPromoBanners />
       <QueryState query={dashboardQuery} skeleton={loading} errorTitle={m.employer_workspace_dash_load_error()} isEmpty={() => false}>
         {(data) => (
           <>

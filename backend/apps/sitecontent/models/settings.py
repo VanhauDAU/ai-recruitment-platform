@@ -232,6 +232,8 @@ class Banner(models.Model):
         JOB_EMPTY = 'job_empty', 'Banner trang việc làm khi không có kết quả'
         # Chèn giữa danh sách kết quả tìm việc (sau vài tin đầu, kiểu box TopCV Pro).
         JOB_LIST_INLINE = 'job_list_inline', 'Banner chèn giữa danh sách việc làm'
+        # Dải banner ảnh + link ở Bảng tin cổng nhà tuyển dụng (2 banner một trang).
+        EMPLOYER_DASHBOARD = 'employer_dashboard', 'Banner Bảng tin nhà tuyển dụng'
 
     placement = models.CharField(
         max_length=30, choices=Placement.choices, default=Placement.HOME_HERO
@@ -281,6 +283,11 @@ class Banner(models.Model):
 
     def clean(self):
         errors = {}
+        if self.placement == self.Placement.EMPLOYER_DASHBOARD:
+            if self.kind != self.Kind.IMAGE:
+                errors['kind'] = _('Banner Bảng tin nhà tuyển dụng chỉ nhận loại ảnh + link.')
+            elif not self.cta_url:
+                errors['cta_url'] = _('Nhập link mở khi bấm vào banner.')
         if self.kind == self.Kind.COMPANY and not self.company_id:
             errors['company'] = _('Chọn công ty cho slide nhà tuyển dụng.')
         if self.kind == self.Kind.IMAGE:

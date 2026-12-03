@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import EmployerDashboardOverview from './EmployerDashboardOverview'
 
-const { getEmployerDashboard, getInterviews, readinessState, useSession } = vi.hoisted(() => ({
+const { getBanners, getEmployerDashboard, getInterviews, readinessState, useSession } = vi.hoisted(() => ({
+  getBanners: vi.fn(),
   getEmployerDashboard: vi.fn(),
   getInterviews: vi.fn(),
   readinessState: {
@@ -28,6 +29,10 @@ vi.mock('@/entities/dashboard/employer-dashboard', async (importOriginal) => ({
 vi.mock('@/entities/messaging/interview', async (importOriginal) => ({
   ...await importOriginal(),
   getInterviews,
+}))
+vi.mock('@/entities/content/banner/api/banner.api', async (importOriginal) => ({
+  ...await importOriginal(),
+  getBanners,
 }))
 vi.mock('@/entities/account/session', () => ({ useSession }))
 vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
@@ -53,6 +58,7 @@ describe('EmployerDashboardOverview', () => {
     readinessState.isAccessError = false
     readinessState.canAccessCandidateData = true
     getInterviews.mockReset().mockResolvedValue([])
+    getBanners.mockReset().mockResolvedValue([])
   })
   it('renders the summary, funnel and the missing verification steps', async () => {
     useSession.mockReturnValue({ user: { full_name: 'Nguyễn An', email: 'hr@example.com' } })
@@ -113,6 +119,18 @@ describe('EmployerDashboardOverview', () => {
       expect(link).toHaveAttribute('href', '/tuyendung/app/tin-tuyen-dung/tao-moi')
     ))
     expect(screen.getByRole('link', { name: 'Quản lý hồ sơ' })).toHaveAttribute('href', '/tuyendung/app/ho-so-ung-tuyen')
+  })
+
+  it('shows the promo banners independently of the dashboard request', async () => {
+    useSession.mockReturnValue({ user: { full_name: 'Nguyễn An' } })
+    getBanners.mockResolvedValue([{ id: 1, kind: 'image', title: 'Ưu đãi Tết', image_url: '/media/b.webp', cta_url: 'https://procv.site/uu-dai' }])
+    getEmployerDashboard.mockRejectedValue(new Error('offline'))
+
+    renderDashboard()
+
+    const banner = await screen.findByRole('link', { name: 'Ưu đãi Tết' })
+    expect(banner).toHaveAttribute('target', '_blank')
+    expect(getBanners).toHaveBeenCalledWith('employer_dashboard')
   })
 
   it('lists recent jobs with their pipeline, applications and upcoming interviews', async () => {

@@ -8,6 +8,17 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Fixed — Tải ảnh banner hay bị từ chối dù ảnh dùng tốt
+
+- Trình duyệt thu nhỏ (cạnh dài 2400 px) và nén ảnh sang WebP trước khi gửi; GIF/AVIF/BMP được đổi sang WebP thay vì báo sai định dạng. Hộp cắt luôn xuất đúng khung (1600×600 trang chủ, 1400×600 Bảng tin NTD), vùng chọn nhỏ được phóng lên thay vì gửi ảnh nhỏ để server từ chối.
+- Server bỏ trần riêng 1 MB / 1,5 MB, dùng trần chung `IMAGE_UPLOAD_MAX_SIZE` (5 MB). Mức sàn theo khung hiển thị thật: 800×300 slide ảnh trang chủ, 700×300 Bảng tin NTD, 200×60 vị trí khác (nhận banner 728×90, 300×600). Kích thước đọc theo EXIF Orientation nên ảnh chụp xoay không bị báo sai tỉ lệ.
+- Gợi ý ảnh ở vị trí không cắt khung không còn nói "khung 4:3, cắt sau khi chọn".
+
+#### Added — Dải banner quảng bá trên Bảng tin nhà tuyển dụng
+
+- Vị trí banner mới `employer_dashboard` (migration `sitecontent.0015`): chỉ nhận loại ảnh + link, bắt buộc có link; ảnh khung 7:3, chuẩn 1400×600. Admin quản lý ở `/quan-tri/banner` như các vị trí khác: form chỉ còn tên (alt), ảnh (cắt 7:3), link, hẹn giờ và bật/tắt.
+- Bảng tin NTD hiện banner ngay dưới lời chào: 2 banner một trang từ 768px (1 trên điện thoại), dải banner rộng tối đa 880px (mỗi banner ~434×186) để không chiếm chỗ số liệu, tự chuyển trang mỗi 5 giây và quay vòng; dừng khi rê chuột, focus bàn phím, đang kéo, tab ẩn hoặc bật giảm chuyển động. Bấm banner mở link ở tab mới. Query banner tách khỏi query dashboard nên lỗi hoặc chưa có banner không ảnh hưởng phần còn lại.
+- `usePagedDrag` chuyển sang `shared/hooks` (thêm tùy chọn `loop`) và `PagedTrack` sang `shared/ui` để cổng NTD dùng chung với trang chủ; trang ẩn của track được `inert`.
 #### Changed — Không tự xóa nhánh `dev` khi gộp PR "Dev"
 
 - Cài đặt repo "Automatically delete head branches" xóa luôn `dev` sau khi gộp PR dev → main (đã xảy ra sau #591); repo private gói Free không có branch protection để giữ. Đã tắt cài đặt; `.github/workflows/delete-merged-branch.yml` xóa nhánh nguồn của PR đã gộp, trừ `dev`/`main` và nhánh từ fork.

@@ -8025,6 +8025,7 @@ paths:
           enum:
           - blog_inline
           - blog_sidebar
+          - employer_dashboard
           - home_hero
           - job_detail_sidebar
           - job_empty
@@ -18248,6 +18249,7 @@ paths:
           enum:
           - blog_inline
           - blog_sidebar
+          - employer_dashboard
           - home_hero
           - job_detail_sidebar
           - job_empty
@@ -26595,6 +26597,7 @@ components:
       - blog_inline
       - job_empty
       - job_list_inline
+      - employer_dashboard
       type: string
       description: |-
         * `home_hero` - Carousel trang chủ
@@ -26603,6 +26606,7 @@ components:
         * `blog_inline` - Banner chèn giữa trang cẩm nang
         * `job_empty` - Banner trang việc làm khi không có kết quả
         * `job_list_inline` - Banner chèn giữa danh sách việc làm
+        * `employer_dashboard` - Banner Bảng tin nhà tuyển dụng
     BannerReorderRequest:
       type: object
       properties:
