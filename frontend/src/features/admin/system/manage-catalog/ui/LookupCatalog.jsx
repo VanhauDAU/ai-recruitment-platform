@@ -1,6 +1,5 @@
-import { ArrowDownOutlined, ArrowUpOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Empty, Input, Select, Skeleton, Switch, Table, Typography } from 'antd'
+import { ArrowDownIcon, ArrowUpIcon, ListIcon, PlusIcon, SearchIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
   adminCatalogKeys,
@@ -12,13 +11,15 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
-import { LoadingState } from '@/shared/ui/core'
+import { Button, EmptyState, IconButton, Input, QueryState, Select, Switch } from '@/shared/ui/core'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { Panel, Toolbar } from '@/shared/ui/layout'
 import { BENEFIT_CATEGORIES, LOOKUPS, notifyWithUndo } from '../model/catalog'
 import { foldText } from '../model/category-tree'
-import './catalog.css'
+import InlineEdit from './InlineEdit'
 
 /**
- * Danh mục nhỏ (phúc lợi, lĩnh vực công ty, ngôn ngữ): thêm ở hàng đầu, sửa ngay trên
+ * Danh mục nhỏ (phúc lợi, lĩnh vực công ty, ngôn ngữ): thêm ở thanh trên, sửa ngay trên
  * dòng, ẩn/hiện có hoàn tác; phúc lợi có thêm nhóm và thứ tự hiển thị.
  */
 export default function LookupCatalog({ kind }) {
@@ -31,6 +32,7 @@ export default function LookupCatalog({ kind }) {
   const rows = query.data ?? []
   const term = foldText(search.trim())
   const visible = term ? rows.filter((row) => foldText(row.name).includes(term)) : rows
+  const reorderable = config.reorder && !term
   const refresh = () => queryClient.invalidateQueries({ queryKey: key })
   const onError = (error) => {
     refresh()
@@ -70,20 +72,14 @@ export default function LookupCatalog({ kind }) {
       () => update.mutate({ row, changes: { is_active: !active } }),
     )
   }
-  const rename = (row, field, value) => {
-    const next = value.trim()
-    if (next && next !== row[field]) update.mutate({ row, changes: { [field]: next } })
-  }
+  const rename = (row, field, value) => update.mutate({ row, changes: { [field]: value } })
 
   const columns = [
     {
       key: 'name',
       title: m.admin_catalog_col_name(),
-      render: (row) => (
-        <Typography.Text strong editable={{ onChange: (value) => rename(row, 'name', value), triggerType: ['icon', 'text'] }}>
-          {row.name}
-        </Typography.Text>
-      ),
+      card: 'title',
+      render: (row) => <InlineEdit value={row.name} className="font-semibold" label={m.admin_catalog_rename({ name: row.name })} onSave={(value) => rename(row, 'name', value)} />,
     },
     config.extra === 'category' && {
       key: 'category',
@@ -91,96 +87,94 @@ export default function LookupCatalog({ kind }) {
       width: 220,
       render: (row) => (
         <Select
-          size="small"
-          className="skill-catalog__inline-group"
+          size="sm"
           aria-label={m.admin_catalog_benefit_category_for({ name: row.name })}
           value={row.category}
-          options={BENEFIT_CATEGORIES.map(([value, label]) => ({ value, label: label() }))}
+          options={BENEFIT_CATEGORIES}
           onChange={(category) => update.mutate({ row, changes: { category } })}
+          className="w-full max-w-48"
         />
       ),
     },
     config.extra === 'code' && {
       key: 'code',
       title: m.admin_catalog_language_code(),
-      width: 120,
-      render: (row) => <Typography.Text code editable={{ onChange: (value) => rename(row, 'code', value) }}>{row.code}</Typography.Text>,
+      width: 130,
+      render: (row) => <InlineEdit value={row.code} maxLength={20} className="font-mono text-[13px]" label={m.admin_catalog_edit_code({ name: row.name })} onSave={(value) => rename(row, 'code', value)} />,
     },
-    {
-      key: 'usage',
-      title: m.admin_catalog_col_usage(),
-      width: 200,
-      responsive: ['md'],
-      render: (row) => <span className="skill-catalog__muted">{config.usage(row)}</span>,
-    },
+    { key: 'usage', title: m.admin_catalog_col_usage(), width: 200, render: (row) => <span className="text-fg-subtle">{config.usage(row)}</span> },
     {
       key: 'active',
       title: m.admin_catalog_col_active(),
       width: 64,
-      render: (row) => <Switch size="small" checked={row.is_active} aria-label={m.admin_catalog_toggle_item({ name: row.name })} onChange={(active) => toggle(row, active)} />,
+      render: (row) => <Switch size="sm" checked={row.is_active} aria-label={m.admin_catalog_toggle_item({ name: row.name })} onChange={(active) => toggle(row, active)} />,
     },
-    config.reorder && !term && {
+    reorderable && {
       key: 'order',
+      title: '',
       width: 80,
-      render: (row, _, index) => (
-        <span className="catalog-tree__actions">
-          <Button size="small" type="text" icon={<ArrowUpOutlined />} aria-label={m.admin_catalog_move_up({ name: row.name })} disabled={index === 0 || reorder.isPending} onClick={() => move(index, -1)} />
-          <Button size="small" type="text" icon={<ArrowDownOutlined />} aria-label={m.admin_catalog_move_down({ name: row.name })} disabled={index === rows.length - 1 || reorder.isPending} onClick={() => move(index, 1)} />
-        </span>
-      ),
+      card: 'plain',
+      render: (row) => {
+        const index = rows.indexOf(row)
+        return (
+          <span className="inline-flex">
+            <IconButton size="sm" label={m.admin_catalog_move_up({ name: row.name })} disabled={index === 0 || reorder.isPending} onClick={() => move(index, -1)}>
+              <ArrowUpIcon aria-hidden />
+            </IconButton>
+            <IconButton size="sm" label={m.admin_catalog_move_down({ name: row.name })} disabled={index === rows.length - 1 || reorder.isPending} onClick={() => move(index, 1)}>
+              <ArrowDownIcon aria-hidden />
+            </IconButton>
+          </span>
+        )
+      },
     },
   ].filter(Boolean)
 
   return (
-    <div className="skill-catalog">
-      <div className="skill-catalog__toolbar">
-        <Input
-          allowClear
-          prefix={<SearchOutlined aria-hidden="true" />}
-          placeholder={m.admin_catalog_lookup_search()}
-          aria-label={m.admin_catalog_lookup_search()}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          className="skill-catalog__search"
-        />
-        <form
-          className="catalog-lookup__add"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (draft.name.trim() && (!config.extra || draft.extra.trim())) create.mutate()
-          }}
-        >
-          <Input value={draft.name} maxLength={255} placeholder={config.placeholder()} aria-label={config.placeholder()} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
-          {config.extra === 'category' && (
-            <Select
-              aria-label={m.admin_catalog_benefit_category()}
-              value={draft.extra}
-              options={BENEFIT_CATEGORIES.map(([value, label]) => ({ value, label: label() }))}
-              onChange={(extra) => setDraft({ ...draft, extra })}
-              className="skill-catalog__filter"
-            />
-          )}
-          {config.extra === 'code' && (
-            <Input value={draft.extra} maxLength={20} placeholder={m.admin_catalog_language_code()} aria-label={m.admin_catalog_language_code()} onChange={(event) => setDraft({ ...draft, extra: event.target.value })} className="catalog-lookup__code" />
-          )}
-          <Button type="primary" htmlType="submit" icon={<PlusOutlined />} loading={create.isPending}>{m.admin_catalog_add()}</Button>
-        </form>
-      </div>
-      {config.reorder && !term && <p className="skill-catalog__muted">{m.admin_catalog_benefit_order_help()}</p>}
-
-      {query.isError && <Alert type="error" showIcon message={m.admin_catalog_load_failed()} action={<Button size="small" onClick={() => query.refetch()}>{m.admin_catalog_retry()}</Button>} />}
-      {query.isPending && <LoadingState delay={600} fallback={<Skeleton active title={false} paragraph={{ rows: 8 }} />} />}
-      {query.isSuccess && (
-        <Table
-          rowKey="id"
-          size="middle"
-          columns={columns}
-          dataSource={visible}
-          pagination={false}
-          locale={{ emptyText: <Empty description={term ? m.admin_catalog_empty_search_items({ query: search.trim() }) : m.admin_catalog_empty_items()} /> }}
-          rowClassName={(row) => (row.is_active ? '' : 'skill-catalog__row is-hidden')}
-        />
-      )}
-    </div>
+    <Panel flush>
+      <Toolbar
+        start={(
+          <Input
+            prefix={<SearchIcon aria-hidden />}
+            placeholder={m.admin_catalog_lookup_search()}
+            aria-label={m.admin_catalog_lookup_search()}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            onClear={() => setSearch('')}
+          />
+        )}
+        end={(
+          <form
+            className="flex flex-wrap gap-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (draft.name.trim() && (!config.extra || draft.extra.trim())) create.mutate()
+            }}
+          >
+            <Input className="min-w-48 flex-1" value={draft.name} maxLength={255} placeholder={config.placeholder()} aria-label={config.placeholder()} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
+            {config.extra === 'category' && (
+              <Select aria-label={m.admin_catalog_benefit_category()} value={draft.extra} options={BENEFIT_CATEGORIES} onChange={(extra) => setDraft({ ...draft, extra })} className="w-44" />
+            )}
+            {config.extra === 'code' && (
+              <Input className="w-28" value={draft.extra} maxLength={20} placeholder={m.admin_catalog_language_code()} aria-label={m.admin_catalog_language_code()} onChange={(event) => setDraft({ ...draft, extra: event.target.value })} />
+            )}
+            <Button type="submit" variant="primary" icon={<PlusIcon aria-hidden />} loading={create.isPending}>{m.admin_catalog_add()}</Button>
+          </form>
+        )}
+      />
+      {reorderable && <p className="px-3 pt-2 text-xs text-fg-subtle">{m.admin_catalog_benefit_order_help()}</p>}
+      <QueryState query={query} errorTitle={m.admin_catalog_load_failed()} isEmpty={() => false}>
+        {() => (
+          <DataTable
+            columns={columns}
+            rows={visible}
+            rowKey="id"
+            empty={<EmptyState compact icon={<ListIcon />} title={term ? m.admin_catalog_empty_search_items({ query: search.trim() }) : m.admin_catalog_empty_items()} />}
+            rowProps={(row) => (row.is_active ? {} : { className: 'text-fg-subtle' })}
+            caption={config.title()}
+          />
+        )}
+      </QueryState>
+    </Panel>
   )
 }

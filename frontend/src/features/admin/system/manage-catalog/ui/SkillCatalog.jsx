@@ -1,7 +1,6 @@
-import { PlusOutlined } from '@ant-design/icons'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Empty, Grid, Pagination, Select, Skeleton, Switch, Table, Tag, Tooltip } from 'antd'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { PlusIcon, TagsIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useAdminAccess } from '@/entities/account/admin-access'
 import { useSession } from '@/entities/account/session'
 import {
@@ -14,49 +13,45 @@ import {
 } from '@/entities/system/admin-catalog'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import useDebouncedValue from '@/shared/hooks/use-debounced-value'
+import { useListParams } from '@/shared/hooks/use-list-params'
 import { message } from '@/shared/lib/toast'
-import { LoadingState } from '@/shared/ui/core'
+import { Button, Combobox, EmptyState, Pagination, QueryState } from '@/shared/ui/core'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { Panel } from '@/shared/ui/layout'
 import {
-  EMPTY_FILTERS,
+  DEFAULT_SKILL_ORDERING,
   PAGE_SIZE,
-  SOURCE_LABELS,
+  SKILL_FILTER_KEYS,
   emptyText,
-  formatCount,
   groupOptions,
   notifyWithUndo,
   skillListParams,
-  usageText,
+  skillOrdering,
 } from '../model/catalog'
+import { skillColumns } from './skill-columns'
 import SkillDrawer from './SkillDrawer'
 import SkillGroupsModal from './SkillGroupsModal'
 import SkillMergeModal from './SkillMergeModal'
 import SkillToolbar from './SkillToolbar'
-import './catalog.css'
 
-function isTyping(target) {
-  return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
-}
-
-function stop(event) {
-  event.stopPropagation()
-}
+const isTyping = (target) => target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
 
 /** Tab Kỹ năng: dọn danh mục bằng bộ lọc "Cần dọn", gán nhóm tại chỗ, chọn nhiều, gộp. */
 export default function SkillCatalog() {
   const queryClient = useQueryClient()
-  const screens = Grid.useBreakpoint()
   const { user } = useSession()
   const { isSuperuser } = useAdminAccess(user)
+  const list = useListParams({ keys: SKILL_FILTER_KEYS })
   const searchRef = useRef(null)
-  const [filters, setFilters] = useState(EMPTY_FILTERS)
-  const [page, setPage] = useState(1)
-  const [selected, setSelected] = useState([])
+  const [selection, setSelection] = useState({ key: '', ids: [] })
   const [editing, setEditing] = useState(null)
   const [merging, setMerging] = useState(null)
   const [groupsOpen, setGroupsOpen] = useState(false)
-  const search = useDebouncedValue(filters.search, 300)
-  const params = useMemo(() => skillListParams({ ...filters, search }, page), [filters, search, page])
+  const params = skillListParams(list.filters, list.page)
+  // Chọn theo trang đang xem: đổi bộ lọc/trang/thứ tự thì lựa chọn cũ tự hết hiệu lực.
+  const listKey = JSON.stringify(params)
+  const selected = selection.key === listKey ? selection.ids : []
+  const setSelected = (ids) => setSelection({ key: listKey, ids })
 
   const skillsQuery = useQuery({
     queryKey: adminCatalogKeys.skills(params),
@@ -68,7 +63,6 @@ export default function SkillCatalog() {
   const skills = skillsQuery.data?.results ?? []
   const groups = groupsQuery.data ?? []
   const options = groupOptions(groups)
-  const summary = summaryQuery.data
 
   useEffect(() => {
     const focusSearch = (event) => {
@@ -101,11 +95,6 @@ export default function SkillCatalog() {
     onError,
   })
 
-  const setFilter = (changes) => {
-    setFilters((current) => ({ ...current, ...changes }))
-    setPage(1)
-    setSelected([])
-  }
   const toggleActive = (skill, active) => {
     update.mutate({ skill, changes: { is_active: active } })
     notifyWithUndo(
@@ -129,144 +118,83 @@ export default function SkillCatalog() {
     else message.success(text)
   }
 
-  const groupCell = (skill) => (skill.group ? skill.group_name : (
-    <Select
-      size="small"
-      className="skill-catalog__inline-group"
-      placeholder={m.admin_catalog_choose_group()}
-      aria-label={m.admin_catalog_choose_group_for({ name: skill.name })}
-      options={options}
-      showSearch={{ optionFilterProp: 'label' }}
-      onClick={stop}
-      onChange={(groupId) => assignGroup(skill, groupId)}
-    />
-  ))
-  const activeSwitch = (skill) => (
-    <Switch
-      size="small"
-      checked={skill.is_active}
-      aria-label={m.admin_catalog_toggle_item({ name: skill.name })}
-      onClick={(checked, event) => {
-        stop(event)
-        toggleActive(skill, checked)
-      }}
-    />
+  const count = selected.length
+  const bulkActions = (
+    <>
+      <Combobox
+        size="sm"
+        placeholder={m.admin_catalog_bulk_group()}
+        aria-label={m.admin_catalog_bulk_group()}
+        options={options}
+        value=""
+        onChange={(group) => group && bulkUpdate({ group }, m.admin_catalog_bulk_grouped({ count }))}
+        className="w-44"
+      />
+      <Button size="sm" onClick={() => bulkUpdate({ is_active: false }, m.admin_catalog_bulk_hidden({ count }), { is_active: true })}>
+        {m.admin_catalog_hide()}
+      </Button>
+      <Button size="sm" onClick={() => bulkUpdate({ is_active: true }, m.admin_catalog_bulk_shown({ count }))}>{m.admin_catalog_show()}</Button>
+    </>
   )
-  const nameCell = (skill) => (
-    <span className="skill-catalog__name">
-      <button type="button" className="skill-catalog__name-button" onClick={() => setEditing(skill)}>{skill.name}</button>
-      {skill.source !== 'seed' && <span className="skill-catalog__source">{SOURCE_LABELS[skill.source]()}</span>}
-    </span>
-  )
-  const usageCell = (skill) => (
-    <Tooltip title={usageText(skill.usage)}>
-      <span className={skill.usage_total ? 'skill-catalog__usage' : 'skill-catalog__usage is-zero'}>{formatCount(skill.usage_total)}</span>
-    </Tooltip>
-  )
-  const aliasCell = (skill) => {
-    if (!skill.aliases.length) return <span className="skill-catalog__muted">—</span>
-    const rest = skill.aliases.slice(2)
-    return (
-      <span className="skill-catalog__aliases">
-        {skill.aliases.slice(0, 2).map((alias) => <Tag key={alias}>{alias}</Tag>)}
-        {rest.length > 0 && <Tooltip title={rest.join(', ')}><Tag>+{rest.length}</Tag></Tooltip>}
-      </span>
-    )
-  }
-
-  const columns = [
-    { key: 'name', title: m.admin_catalog_col_name(), render: nameCell },
-    { key: 'group', title: m.admin_catalog_col_group(), width: 200, render: groupCell },
-    { key: 'aliases', title: m.admin_catalog_col_aliases(), render: aliasCell },
-    { key: 'usage', title: m.admin_catalog_col_usage(), width: 72, align: 'right', render: usageCell },
-    { key: 'active', title: m.admin_catalog_col_active(), width: 64, render: activeSwitch },
-  ]
-  const pagination = {
-    current: page,
-    pageSize: PAGE_SIZE,
-    total: skillsQuery.data?.count ?? 0,
-    showSizeChanger: false,
-    size: 'small',
-    onChange: (next) => {
-      setPage(next)
-      setSelected([])
-    },
-  }
-  const editingIndex = editing?.id ? skills.findIndex((skill) => skill.id === editing.id) : -1
-  const nextSkill = editingIndex >= 0 ? skills[editingIndex + 1] : undefined
+  const filtered = list.filters.cleanup || list.filters.q
   const empty = (
-    <Empty description={emptyText(filters)}>
-      {!filters.cleanup && !filters.search && (
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({})}>{m.admin_catalog_add_skill()}</Button>
-      )}
-    </Empty>
+    <EmptyState
+      compact
+      icon={<TagsIcon />}
+      title={emptyText(list.filters)}
+      action={!filtered && <Button variant="primary" icon={<PlusIcon aria-hidden />} onClick={() => setEditing({})}>{m.admin_catalog_add_skill()}</Button>}
+    />
   )
+  const table = (rows) => (
+    <DataTable
+      columns={skillColumns({ options, onEdit: setEditing, onAssignGroup: assignGroup, onToggle: toggleActive })}
+      rows={rows}
+      rowKey="id"
+      loading={skillsQuery.isPending}
+      empty={empty}
+      ordering={list.filters.ordering || DEFAULT_SKILL_ORDERING}
+      onOrderingChange={(next) => list.setOrdering(skillOrdering(next))}
+      selectedKeys={selected}
+      onSelectionChange={setSelected}
+      bulkActions={bulkActions}
+      onRowClick={setEditing}
+      rowProps={(skill) => (skill.is_active ? {} : { className: 'text-fg-subtle' })}
+      caption={m.admin_catalog_tab_skills()}
+      className={skillsQuery.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
+    />
+  )
+  const editingIndex = editing?.id ? skills.findIndex((skill) => skill.id === editing.id) : -1
 
   return (
-    <div className="skill-catalog">
+    <Panel flush>
       <SkillToolbar
-        filters={filters}
-        summary={summary}
+        list={list}
+        summary={summaryQuery.data}
         options={options}
-        selected={selected}
         searchRef={searchRef}
-        showShortcut={screens.md}
-        onFilter={setFilter}
-        onBulk={bulkUpdate}
-        onClearSelection={() => setSelected([])}
         onAdd={() => setEditing({})}
         onGroups={() => setGroupsOpen(true)}
       />
-
-      {skillsQuery.isError && (
-        <Alert type="error" showIcon message={m.admin_catalog_load_failed()} action={<Button size="small" onClick={() => skillsQuery.refetch()}>{m.admin_catalog_retry()}</Button>} />
+      <QueryState query={skillsQuery} skeleton={table([])} errorTitle={m.admin_catalog_load_failed()} isEmpty={() => false}>
+        {() => table(skills)}
+      </QueryState>
+      {skillsQuery.data?.count > PAGE_SIZE && (
+        <div className="border-t border-line px-4 py-3">
+          <Pagination page={list.page} pageSize={PAGE_SIZE} total={skillsQuery.data.count} onChange={list.setPage} />
+        </div>
       )}
-      {skillsQuery.isPending && <LoadingState delay={600} fallback={<Skeleton active title={false} paragraph={{ rows: 10 }} />} />}
-      {skillsQuery.isSuccess && (screens.md ? (
-        <Table
-          rowKey="id"
-          size="middle"
-          columns={columns}
-          dataSource={skills}
-          loading={skillsQuery.isFetching && skillsQuery.isPlaceholderData}
-          pagination={pagination}
-          locale={{ emptyText: empty }}
-          rowSelection={{ selectedRowKeys: selected, onChange: setSelected }}
-          rowClassName={(skill) => (skill.is_active ? 'skill-catalog__row' : 'skill-catalog__row is-hidden')}
-          onRow={(skill) => ({ onClick: () => setEditing(skill) })}
-        />
-      ) : (
-        <>
-          {skills.length === 0 && empty}
-          <ul className="skill-catalog__cards" aria-label={m.admin_catalog_tab_skills()}>
-            {skills.map((skill) => (
-              <li key={skill.id} className={skill.is_active ? 'skill-catalog__card' : 'skill-catalog__card is-hidden'}>
-                <div className="skill-catalog__card-body">
-                  {nameCell(skill)}
-                  <span className="skill-catalog__card-meta">
-                    {groupCell(skill)}
-                    <span>{usageText(skill.usage)}</span>
-                  </span>
-                </div>
-                {activeSwitch(skill)}
-              </li>
-            ))}
-          </ul>
-          {skills.length > 0 && <Pagination {...pagination} align="center" />}
-        </>
-      ))}
 
       <SkillDrawer
         skill={editing}
         groups={groups}
-        nextSkill={nextSkill}
+        nextSkill={editingIndex >= 0 ? skills[editingIndex + 1] : undefined}
         canMerge={isSuperuser}
         onClose={() => setEditing(null)}
         onSaved={(next) => {
           refresh()
           setEditing(next ?? null)
         }}
-        onMerge={(skill) => setMerging(skill)}
+        onMerge={setMerging}
       />
       <SkillMergeModal
         source={merging}
@@ -279,6 +207,6 @@ export default function SkillCatalog() {
         }}
       />
       <SkillGroupsModal open={groupsOpen} groups={groups} loading={groupsQuery.isPending} onClose={() => setGroupsOpen(false)} />
-    </div>
+    </Panel>
   )
 }

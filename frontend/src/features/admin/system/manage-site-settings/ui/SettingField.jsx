@@ -1,61 +1,38 @@
-import { useEffect, useState } from 'react'
-import { Button, ColorPicker, Input, InputNumber, Select, Switch, Upload } from 'antd'
-import { UploadOutlined } from '@ant-design/icons'
+import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
+import { useObjectUrl } from '@/shared/hooks/use-object-urls'
+import { ColorField, Combobox, FileDrop, Input, NumberField, Select, Switch, Textarea } from '@/shared/ui/core'
 import SettingListEditor from './SettingListEditor'
 
-function ColorInput({ value, onChange, disabled }) {
-  return (
-    <div className="flex items-center gap-2">
-      <ColorPicker value={value} disabled={disabled} onChange={(c) => onChange(c.toHexString())} />
-      <span className="font-mono text-gray-500">{value}</span>
-    </div>
-  )
-}
+const finite = (value) => (Number.isFinite(value) ? value : undefined)
 
-function ImageInput({ value, onChange, onFileSelected, pendingFile, previewUrl, storedValue, disabled }) {
-  const [localPreviewUrl, setLocalPreviewUrl] = useState(null)
+function ImageInput({ value, onChange, onFileSelected, pendingFile, previewUrl, storedValue, label, disabled }) {
+  const localPreviewUrl = useObjectUrl(pendingFile)
   const manualPreviewUrl = value !== storedValue && /^(https?:)?\//.test(value) ? value : null
   const activePreviewUrl = localPreviewUrl || manualPreviewUrl || previewUrl
 
-  useEffect(() => {
-    if (!pendingFile) {
-      setLocalPreviewUrl(null)
-      return undefined
-    }
-    const objectUrl = URL.createObjectURL(pendingFile)
-    setLocalPreviewUrl(objectUrl)
-    return () => URL.revokeObjectURL(objectUrl)
-  }, [pendingFile])
-
-  const handleSelectFile = (file) => {
-    onFileSelected?.(file)
-    return false
-  }
-
   return (
-    <div className="flex items-center gap-3">
-      {activePreviewUrl ? (
-        <img src={activePreviewUrl} alt="" className="h-10 max-w-[120px] rounded border border-gray-200 object-contain bg-white p-1" />
-      ) : null}
+    <div className="flex flex-wrap items-center gap-2">
+      {activePreviewUrl && (
+        <img src={activePreviewUrl} alt="" className="h-10 max-w-[120px] rounded-md border border-line bg-surface object-contain p-1" />
+      )}
       <Input
+        aria-label={label}
         value={value}
-        onChange={(e) => {
-          onFileSelected?.(null)
-          onChange(e.target.value)
-        }}
         placeholder={m.admin_settings_image_placeholder()}
-        className="flex-1"
         disabled={disabled}
+        className="min-w-48 flex-1"
+        onChange={(event) => {
+          onFileSelected?.(null)
+          onChange(event.target.value)
+        }}
       />
-      <Upload accept="image/*" showUploadList={false} beforeUpload={handleSelectFile} disabled={disabled}>
-        <Button icon={<UploadOutlined />} disabled={disabled}>{m.admin_settings_image_choose()}</Button>
-      </Upload>
+      <FileDrop compact accept="image/*" title={m.admin_settings_image_choose()} disabled={disabled} onFiles={([file]) => onFileSelected?.(file)} />
     </div>
   )
 }
 
-function JsonInput({ value, onChange, disabled }) {
+function JsonInput({ value, onChange, label, disabled }) {
   const [text, setText] = useState(() => JSON.stringify(value ?? null, null, 2))
   const [invalid, setInvalid] = useState(false)
 
@@ -70,86 +47,52 @@ function JsonInput({ value, onChange, disabled }) {
 
   return (
     <div>
-      <Input.TextArea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={handleBlur}
-        autoSize={{ minRows: 2, maxRows: 8 }}
-        status={invalid ? 'error' : undefined}
-        className="font-mono"
-        disabled={disabled}
-      />
-      {invalid && <div className="mt-1 text-xs text-red-500">{m.admin_settings_json_invalid()}</div>}
+      <Textarea aria-label={label} rows={4} value={text} invalid={invalid} disabled={disabled} className="font-mono" onChange={(event) => setText(event.target.value)} onBlur={handleBlur} />
+      {invalid && <p className="mt-1 text-xs text-danger">{m.admin_settings_json_invalid()}</p>}
     </div>
   )
 }
 
-function JsonField({ setting, value, onChange, disabled }) {
-  const schema = setting.options?.schema
-  if (schema?.item === 'string') {
-    return (
-      <Select
-        mode="tags"
-        value={Array.isArray(value) ? value : []}
-        onChange={onChange}
-        open={false}
-        suffixIcon={null}
-        tokenSeparators={[',']}
-        placeholder={m.admin_settings_tags_placeholder()}
-        disabled={disabled}
-        className="w-full"
-      />
-    )
+function JsonField({ setting, value, onChange, label, disabled }) {
+  const item = setting.options?.schema?.item
+  const tagProps = { multiple: true, creatable: true, options: [], 'aria-label': label, placeholder: m.admin_settings_tags_placeholder(), emptyText: m.admin_settings_tags_placeholder(), disabled }
+  if (item === 'string') return <Combobox {...tagProps} value={Array.isArray(value) ? value : []} onChange={onChange} />
+  if (item === 'integer') {
+    const toNumbers = (items) => [...new Set(items.map(Number).filter(Number.isInteger))].sort((a, b) => a - b)
+    return <Combobox {...tagProps} value={Array.isArray(value) ? value.map(String) : []} onChange={(items) => onChange(toNumbers(items))} />
   }
-  if (schema?.item === 'integer') {
-    const toNumbers = (items) => items.map(Number).filter((item) => Number.isInteger(item))
-    return (
-      <Select
-        mode="tags"
-        value={Array.isArray(value) ? value.map(String) : []}
-        onChange={(items) => onChange([...new Set(toNumbers(items))].sort((a, b) => a - b))}
-        open={false}
-        suffixIcon={null}
-        tokenSeparators={[',', ' ']}
-        placeholder={m.admin_settings_tags_placeholder()}
-        disabled={disabled}
-        className="w-full"
-      />
-    )
-  }
-  if (schema?.item === 'object') {
-    return <SettingListEditor fields={schema.fields || []} value={value} onChange={onChange} disabled={disabled} />
-  }
-  return <JsonInput value={value} onChange={onChange} disabled={disabled} />
+  if (item === 'object') return <SettingListEditor fields={setting.options.schema.fields || []} value={value} onChange={onChange} disabled={disabled} />
+  return <JsonInput value={value} onChange={onChange} label={label} disabled={disabled} />
 }
 
-/** Render control nhập liệu theo value_type + options của setting (schema-driven). */
-export default function SettingField({ setting, value, onChange, pendingFile, onFileSelected, disabled = false, status }) {
-  const maxLength = Number.isInteger(setting.options?.max_length) ? setting.options.max_length : undefined
-  const textProps = { value, disabled, status, maxLength, showCount: Boolean(maxLength), onChange: (e) => onChange(e.target.value) }
+/** Control nhập liệu theo `value_type` + `options` của setting (schema-driven). */
+export default function SettingField({ setting, value, onChange, pendingFile, onFileSelected, disabled = false, invalid = false }) {
+  const options = setting.options || {}
+  const label = setting.label
+  const maxLength = Number.isInteger(options.max_length) ? options.max_length : undefined
+  const common = { 'aria-label': label, disabled, invalid }
   switch (setting.value_type) {
     case 'boolean':
-      return <Switch checked={!!value} onChange={onChange} disabled={disabled} />
+      return <Switch {...common} checked={Boolean(value)} onChange={onChange} />
     case 'number':
       return (
-        <InputNumber
+        <NumberField
+          {...common}
           value={value}
           onChange={onChange}
-          min={Number.isFinite(setting.options?.min) ? setting.options.min : undefined}
-          max={Number.isFinite(setting.options?.max) ? setting.options.max : undefined}
-          step={Number.isFinite(setting.options?.step) ? setting.options.step : undefined}
-          precision={setting.options?.integer ? 0 : setting.options?.precision}
-          disabled={disabled}
-          status={status}
-          className="!w-40"
+          min={finite(options.min)}
+          max={finite(options.max)}
+          step={finite(options.step)}
+          format={options.integer ? { maximumFractionDigits: 0 } : Number.isInteger(options.precision) ? { maximumFractionDigits: options.precision } : undefined}
+          className="w-40"
         />
       )
     case 'select':
-      return <Select value={value} onChange={onChange} options={setting.options?.choices || []} disabled={disabled} status={status} className="min-w-52" />
+      return <Select {...common} value={value} onChange={onChange} options={options.choices || []} className="w-full sm:w-auto sm:min-w-52" />
     case 'multiselect':
-      return <Select mode="multiple" value={Array.isArray(value) ? value : []} onChange={onChange} options={setting.options?.choices || []} disabled={disabled} status={status} className="w-full" />
+      return <Select {...common} multiple value={Array.isArray(value) ? value : []} onChange={onChange} options={options.choices || []} />
     case 'color':
-      return <ColorInput value={value} onChange={onChange} disabled={disabled} />
+      return <ColorField {...common} value={value} onChange={onChange} className="w-40" />
     case 'image':
       return (
         <ImageInput
@@ -159,14 +102,23 @@ export default function SettingField({ setting, value, onChange, pendingFile, on
           pendingFile={pendingFile}
           previewUrl={setting.display_value}
           storedValue={setting.value}
+          label={label}
           disabled={disabled}
         />
       )
     case 'textarea':
-      return <Input.TextArea {...textProps} autoSize={{ minRows: 2, maxRows: 6 }} />
+      return <Textarea {...common} rows={3} maxLength={maxLength} showCount={Boolean(maxLength)} value={value ?? ''} onChange={(event) => onChange(event.target.value)} />
     case 'json':
-      return <JsonField setting={setting} value={value} onChange={onChange} disabled={disabled} />
+      return <JsonField setting={setting} value={value} onChange={onChange} label={label} disabled={disabled} />
     default: // text, email, url
-      return <Input {...textProps} />
+      return (
+        <Input
+          {...common}
+          value={value ?? ''}
+          maxLength={maxLength}
+          suffix={maxLength ? <span className="text-xs text-fg-subtle tabular-nums">{m.ui_character_count({ count: String(value ?? '').length, max: maxLength })}</span> : null}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      )
   }
 }

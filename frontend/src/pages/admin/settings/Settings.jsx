@@ -1,5 +1,4 @@
-import { SearchOutlined } from '@ant-design/icons'
-import { Alert, Button, Empty, Input, Skeleton } from 'antd'
+import { SearchIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useSiteSettings } from '@/entities/system/site-settings'
@@ -17,9 +16,9 @@ import {
 } from '@/features/admin/system/manage-site-settings'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
-import { AdminPanel } from '@/shared/ui/admin'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
-import { LoadingState } from '@/shared/ui/core'
+import { Alert, Button, EmptyState, Input, LoadingState, SkeletonText } from '@/shared/ui/core'
+import { Page, PageHeader, Panel, StickyActions } from '@/shared/ui/layout'
 
 // Nhóm cũ (trước khi gom nhóm theo ADR-0026) để link/bookmark cũ vẫn mở đúng chỗ.
 const LEGACY_GROUPS = { general: 'brand', candidate: 'cv', security: 'operations', upload: 'operations', payment: 'operations' }
@@ -31,6 +30,7 @@ const sectionsOf = (settings) => settings.reduce((sections, setting) => {
   return sections
 }, [])
 
+/** Cấu hình hệ thống: menu nhóm bên trái (nhóm trên URL `?group=`), tìm kiếm mọi nhóm, lưu chung một lần. */
 export default function AdminSettings() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { confirmationModal, requestConfirmation } = useConfirmAction()
@@ -106,7 +106,7 @@ export default function AdminSettings() {
       description: (
         <>
           <p>{m.admin_settings_risky_description()}</p>
-          <ul className="settings-risky">
+          <ul className="mt-2 list-disc pl-5">
             {risky.map((setting) => (
               <li key={setting.key}>
                 <strong>{setting.label}</strong>: {formatSettingValue(setting, initial[setting.key])} → {formatSettingValue(setting, values[setting.key])}
@@ -119,23 +119,22 @@ export default function AdminSettings() {
     })
   }
 
+  const header = <PageHeader title={m.admin_nav_settings()} />
   if (!groups) {
     return (
-      <div className="space-y-5">
-        <AdminPanel>
-          {form.loadError ? (
-            <Alert
-              action={<Button onClick={form.load}>{m.admin_settings_retry()}</Button>}
-              description={m.admin_settings_load_error_description()}
-              showIcon
-              title={m.admin_settings_load_error_title()}
-              type="error"
-            />
-          ) : (
-            <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 10 }} />} />
-          )}
-        </AdminPanel>
-      </div>
+      <Page>
+        {header}
+        {form.loadError ? (
+          <Alert
+            tone="danger"
+            title={m.admin_settings_load_error_title()}
+            description={m.admin_settings_load_error_description()}
+            action={<Button size="sm" onClick={form.load}>{m.admin_settings_retry()}</Button>}
+          />
+        ) : (
+          <Panel><LoadingState delay={600} fallback={<SkeletonText lines={10} />} /></Panel>
+        )}
+      </Page>
     )
   }
 
@@ -161,57 +160,48 @@ export default function AdminSettings() {
   }
   const activeGroup = groups.find((group) => group.key === activeKey)
   const resultCount = visibleGroups.reduce((sum, group) => sum + group.settings.length, 0)
+  const dirtyCount = dirtyKeys.length
 
   return (
-    <>
-      <div className="space-y-5">
-        <div className="settings-layout">
-          <SettingsGroupNav
-            groups={groups}
-            activeKey={searching ? null : activeKey}
-            dirtyGroups={dirtyGroups}
-            errorGroups={errorGroups}
-            counts={matchCounts}
-            onSelect={selectGroup}
-          />
-          <div className="settings-main">
-            <div className="settings-toolbar">
-              <h2 className="settings-toolbar__title">
-                {searching ? m.admin_settings_search_results({ count: resultCount, query: query.trim() }) : activeGroup?.label}
-              </h2>
-              <Input
-                allowClear
-                className="settings-toolbar__search"
-                prefix={<SearchOutlined aria-hidden="true" />}
-                placeholder={m.admin_settings_search_placeholder()}
-                aria-label={m.admin_settings_search_label()}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </div>
-            {searching && !resultCount && <Empty description={m.admin_settings_search_empty({ query: query.trim() })} />}
-            {!searching && <SettingPreviews group={activeKey} values={values} settingsByKey={settingsByKey} />}
-            {!searching && activeKey === 'ai' && <AiRuntimeOverview />}
-            {visibleGroups.map((group) => sectionsOf(group.settings).map((section) => (
-              <section key={`${group.key}-${section.title}`} className="settings-section">
-                {searching && <p className="settings-section__group">{group.label}</p>}
-                <h3 className="settings-section__title">{section.title}</h3>
-                {section.settings.map(renderRow)}
-              </section>
-            )))}
-            {!searching && activeKey === 'operations' && <SystemParametersPanel />}
-            <div className="settings-savebar">
-              <span className={`settings-savebar__status${dirtyKeys.length ? '' : ' settings-savebar__status--idle'}`} aria-live="polite">
-                {dirtyKeys.length ? m.admin_settings_dirty_count({ count: dirtyKeys.length }) : m.admin_settings_no_changes()}
-              </span>
-              <div className="settings-savebar__actions">
-                <Button disabled={!dirtyKeys.length || form.saving} onClick={form.revertAll}>{m.admin_settings_revert_all()}</Button>
-                <Button type="primary" loading={form.saving} disabled={!dirtyKeys.length} onClick={handleSave}>
-                  {m.admin_settings_save()}
-                </Button>
-              </div>
-            </div>
+    <Page>
+      {header}
+      <div className="grid items-start gap-4 lg:grid-cols-[232px_minmax(0,1fr)]">
+        <SettingsGroupNav
+          groups={groups}
+          activeKey={searching ? null : activeKey}
+          dirtyGroups={dirtyGroups}
+          errorGroups={errorGroups}
+          counts={matchCounts}
+          onSelect={selectGroup}
+        />
+        <div className="grid min-w-0 gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <h2 className="text-base font-semibold">
+              {searching ? m.admin_settings_search_results({ count: resultCount, query: query.trim() }) : activeGroup?.label}
+            </h2>
+            <Input
+              className="w-full sm:max-w-xs"
+              prefix={<SearchIcon aria-hidden />}
+              placeholder={m.admin_settings_search_placeholder()}
+              aria-label={m.admin_settings_search_label()}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onClear={() => setQuery('')}
+            />
           </div>
+          {searching && !resultCount && <EmptyState compact title={m.admin_settings_search_empty({ query: query.trim() })} />}
+          {!searching && <SettingPreviews group={activeKey} values={values} settingsByKey={settingsByKey} />}
+          {!searching && activeKey === 'ai' && <AiRuntimeOverview />}
+          {visibleGroups.map((group) => sectionsOf(group.settings).map((section) => (
+            <Panel key={`${group.key}-${section.title}`} title={section.title} description={searching ? group.label : undefined} bodyClassName="py-1">
+              {section.settings.map(renderRow)}
+            </Panel>
+          )))}
+          {!searching && activeKey === 'operations' && <SystemParametersPanel />}
+          <StickyActions status={dirtyCount ? <span className="font-semibold text-fg">{m.admin_settings_dirty_count({ count: dirtyCount })}</span> : m.admin_settings_no_changes()}>
+            <Button disabled={!dirtyCount || form.saving} onClick={form.revertAll}>{m.admin_settings_revert_all()}</Button>
+            <Button variant="primary" loading={form.saving} disabled={!dirtyCount} onClick={handleSave}>{m.admin_settings_save()}</Button>
+          </StickyActions>
         </div>
       </div>
       <SettingHistoryDrawer
@@ -224,6 +214,6 @@ export default function AdminSettings() {
         }}
       />
       {confirmationModal}
-    </>
+    </Page>
   )
 }
