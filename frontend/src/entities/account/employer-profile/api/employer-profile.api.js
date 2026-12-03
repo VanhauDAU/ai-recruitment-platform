@@ -39,11 +39,10 @@ export async function getEmployerPhoneChallenge(publicId) {
   return data
 }
 
-/** Bằng chứng là `{ code }` (SMS do server gửi) hoặc `{ firebaseIdToken }` (kênh Firebase). */
-export async function verifyEmployerPhoneOtp(challengeId, { code, firebaseIdToken }) {
+export async function verifyEmployerPhoneOtp(challengeId, code) {
   const { data } = await api.post('/employer/phone/verify/', {
     challenge_id: challengeId,
-    ...(firebaseIdToken ? { firebase_id_token: firebaseIdToken } : { code }),
+    code,
   })
   return data
 }

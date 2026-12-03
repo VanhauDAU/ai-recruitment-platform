@@ -1,5 +1,6 @@
 from .domain_claims import reconcile_company_domain_claims
 from .notifications import purge_expired_employer_event_history
+from .phone_review import send_employer_phone_review
 from .phone_sms import (
     dispatch_employer_sms_challenge,
     purge_employer_sms_verification_data,
@@ -20,4 +21,5 @@ __all__ = [
     'recover_stale_employer_sms_dispatches',
     'purge_expired_employer_event_history',
     'reconcile_company_domain_claims',
+    'send_employer_phone_review',
 ]

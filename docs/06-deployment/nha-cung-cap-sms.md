@@ -8,8 +8,8 @@ khi hoàn tất gateway sandbox và rollout gate. Cụ thể:
 
 - adapter `http` trung lập (gateway JSON qua HTTPS); adapter `speedsms` đã gỡ 03/12/2026
   (tài khoản không gửi được, xem ADR-0039);
-- kênh `firebase` (ADR-0039): trình duyệt nhờ Firebase Phone Auth gửi và kiểm mã, server
-  chỉ kiểm ID token — xem mục "Kênh `firebase`" bên dưới;
+- kênh `firebase` (ADR-0039) đã gỡ: Google không gửi SMS thật khi chưa gắn thanh toán;
+- khi SMS tắt, NTD gửi yêu cầu và admin duyệt qua Telegram — mục "Kênh `admin_review`";
 - endpoint/UI dùng challenge ID; employer account PATCH không được đổi phone;
 - production giữ `EMPLOYER_SMS_OTP_ENABLED=False` cho tới khi Product/Ops duyệt
   gateway, sender và template;
@@ -50,11 +50,10 @@ tháng), sau đó retention task mới được phép xóa.
 Live API contract:
 
 - `POST /api/employer/phone/send-otp/` nhận `phone` (không hỏi lại mật khẩu từ
-  ADR-0039), trả `202` với trạng thái challenge redacted, `channel` và với kênh
-  `firebase` thêm cấu hình web Firebase;
+  ADR-0039), trả `202` với trạng thái challenge redacted và `channel`
+  (`sms` | `admin_review`);
 - `GET /api/employer/phone/challenges/{public_id}/` chỉ actor sở hữu được poll;
-- `POST /api/employer/phone/verify/` nhận exact `challenge_id` cùng `code` (kênh
-  `sms`) hoặc `firebase_id_token` (kênh `firebase`);
+- `POST /api/employer/phone/verify/` nhận exact `challenge_id,code` (chỉ kênh `sms`);
 - cooldown 60 giây, TTL 10 phút, tối đa năm lần sai; resend vô hiệu challenge
   active cũ;
 - số đã được NTD khác xác thực bị từ chối ngay ở `send-otp` (`409
@@ -99,26 +98,34 @@ cũ bị invalidated.
 
 Không ghi provider response body vào log vì body có thể phản chiếu phone/OTP.
 
-### Kênh `firebase` (Firebase Phone Auth, ADR-0039)
+### Kênh `admin_review`: admin duyệt qua Telegram (ADR-0040)
 
-Chọn bằng `EMPLOYER_SMS_PROVIDER=firebase`. Không có SmsProvider phía server và
-không qua Celery:
+Khi `EMPLOYER_SMS_OTP_ENABLED=False` mà đã có `TELEGRAM_BOT_TOKEN` và chat duyệt
+(`EMPLOYER_PHONE_REVIEW_TELEGRAM_CHAT_ID`, rỗng = `TELEGRAM_FEEDBACK_CHAT_ID`), hồ sơ NTD
+trả `phone_verification_mode=admin_review` và trang xác thực đổi sang "Gửi yêu cầu xác minh":
 
-1. `send-otp` tạo challenge `channel=firebase`, `status=sent`, không sinh OTP; trả
-   `firebase: {api_key, auth_domain, project_id}`.
-2. Trình duyệt tải lười `@firebase/auth`, chạy reCAPTCHA ẩn và
-   `signInWithPhoneNumber(+84…)`; Google gửi SMS. Người dùng nhập mã,
-   `confirm(code)` trả ID token; tài khoản Firebase bị xóa ngay sau đó.
-3. `verify` nhận `firebase_id_token`; server kiểm chữ ký theo JWKS
-   `securetoken@system.gserviceaccount.com`, `aud`/`iss` theo `FIREBASE_PROJECT_ID`,
-   `phone_number` trùng số challenge, `auth_time` không sớm hơn lúc tạo challenge.
-   Sai = một lần thử sai; Google không phản hồi = `503 PHONE_PROVIDER_UNAVAILABLE`.
+1. `send-otp` tạo challenge `channel=admin_review` (không OTP, hạn 24 giờ, vẫn chặn số
+   trùng và chờ 60 giây), task `send_employer_phone_review` (hàng `auth-sms`) gửi tin vào
+   chat duyệt: tên, email, công ty, số, mục đích, link hồ sơ NTD và hai nút Xác minh/Từ chối.
+2. Admin gọi tới số đó xác nhận chủ tài khoản rồi bấm nút. Telegram gọi
+   `POST /api/public/webhooks/telegram/phone-review/` với header
+   `X-Telegram-Bot-Api-Secret-Token = TELEGRAM_WEBHOOK_SECRET` (sai: 403; chưa đặt: 404).
+   Chỉ nút trong đúng chat duyệt có hiệu lực.
+3. Xác minh dùng chung `verify_phone_by_admin` (ghi sự kiện `admin_attested` và nhật ký quản
+   trị `source=telegram`, `actor_identifier=telegram:<id>:@<username>`); Từ chối ghi
+   `employer_phone_review_rejected`. Tin Telegram được sửa thành kết quả, bỏ nút.
+4. Trang NTD hỏi trạng thái mỗi 10 giây và tự chuyển bước khi được duyệt; bị từ chối hoặc
+   hết hạn thì gửi lại được.
 
-Thiết lập trên Firebase Console: bật Authentication → Sign-in method → Phone; thêm
-authorized domains `procv.site`, `tuyendung.procv.site`, `localhost`; Settings → SMS
-region policy chỉ cho phép Việt Nam; thêm số điện thoại thử cho demo; gửi SMS thật có
-thể cần gói Blaze (đặt cảnh báo ngân sách). Web API key lấy ở Project settings →
-General.
+Đăng ký webhook sau mỗi lần đổi secret hoặc domain:
+
+```bash
+scripts/deploy/compose.sh exec backend python manage.py set_telegram_webhook
+```
+
+Không có Telegram thì `phone_verification_mode=unavailable`: trang hiện hotline/email hỗ trợ;
+admin xác minh bằng nút "Xác minh" ở chi tiết NTD (`POST /api/admin/accounts/{id}/verify-phone/`)
+hoặc lệnh `verify_employer_phone` (mục 7).
 
 ## 4. Cấu hình
 
@@ -134,16 +141,14 @@ EMPLOYER_SMS_CHALLENGE_HMAC_KEY=
 EMPLOYER_SMS_CONNECT_TIMEOUT_SECONDS=2
 EMPLOYER_SMS_READ_TIMEOUT_SECONDS=5
 EMPLOYER_SMS_DISPATCH_STALE_SECONDS=300
-FIREBASE_PROJECT_ID=
-FIREBASE_WEB_API_KEY=
-FIREBASE_AUTH_DOMAIN=
+EMPLOYER_PHONE_REVIEW_TELEGRAM_CHAT_ID=
+TELEGRAM_WEBHOOK_SECRET=
 ```
 
 Yêu cầu production khi bật flag:
 
-- provider phải là `firebase` hoặc `http`; `fake`/`console` chỉ dùng development/test;
-- `firebase` cần `FIREBASE_PROJECT_ID` và `FIREBASE_WEB_API_KEY`; `http` cần token,
-  endpoint HTTPS, sender, template;
+- provider phải là `http`; `fake`/`console` chỉ dùng development/test;
+- `http` cần token, endpoint HTTPS, sender, template;
 - encryption key là Fernet key riêng;
 - HMAC key riêng có ít nhất 32 ký tự;
 - không dùng lại `SECRET_KEY` hoặc JWT signing key.
@@ -200,12 +205,12 @@ docker compose config
 docker compose config | grep 'default,auth-email,auth-sms,cv-export,upload-scan'
 ```
 
-## 7. Xác minh thủ công khi SMS còn tắt
+## 7. Xác minh thủ công
 
-Khi `EMPLOYER_SMS_OTP_ENABLED=False`, nhà tuyển dụng mới không tự chứng minh được số
-điện thoại, nên hồ sơ xác thực không duyệt được (`phone_verified` là điều kiện bắt
-buộc). Quản trị viên gọi đến đúng số NTD khai, xác nhận người nghe là chủ tài khoản
-(không hỏi mật khẩu hay OTP), rồi ghi nhận:
+NTD không nhận được mã (SMS tắt, gateway lỗi) thì gọi hỗ trợ. Quản trị viên gọi đến đúng
+số NTD khai, xác nhận người nghe là chủ tài khoản (không hỏi mật khẩu hay OTP), rồi ghi
+nhận bằng nút "Xác minh" ở dòng Số điện thoại trong chi tiết NTD (cổng quản trị), nút trên
+Telegram (mục "Kênh `admin_review`"), hoặc lệnh:
 
 ```bash
 scripts/deploy/compose.sh exec backend python manage.py verify_employer_phone <email-ntd> --phone 09xxxxxxxx --reason "Gọi xác nhận ngày ... với ..." --actor-email <email-admin>
@@ -216,4 +221,5 @@ scripts/deploy/compose.sh exec backend python manage.py verify_employer_phone <e
   `RecruiterProfile.has_verified_phone`. Số đã được NTD khác xác thực bị từ chối.
 - Ghi `EmployerPhoneVerificationEvent` (`reason_code=admin_attested`) và nhật ký quản
   trị `employer_phone_verified_by_admin` (actor, lý do, 3 số cuối — không lưu cả số).
-- Lệnh **từ chối chạy khi SMS đã bật**: lúc đó NTD tự xác thực bằng OTP.
+- Dùng được cả khi SMS đang bật (cho NTD không nhận được mã); `source` của nhật ký là
+  `api`, `telegram` hoặc `management_command` theo kênh.

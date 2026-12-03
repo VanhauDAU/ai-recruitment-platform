@@ -10,14 +10,13 @@ class PhoneOtp(models.Model):
 
     A challenge never persists a plaintext destination or OTP. The encrypted
     fields only bridge transaction commit to the asynchronous SMS worker and are
-    removed by the retention job. A ``firebase`` challenge carries no OTP: the
-    browser asks Firebase Auth to send and check the code, and the server only
-    accepts a Firebase ID token for the same number (ADR-0039).
+    removed by the retention job. An ``admin_review`` challenge carries no OTP:
+    an admin confirms the number from a Telegram message (ADR-0040).
     """
 
     class Channel(models.TextChoices):
         SMS = 'sms', 'Server-sent SMS'
-        FIREBASE = 'firebase', 'Firebase Phone Auth'
+        ADMIN_REVIEW = 'admin_review', 'Admin review via Telegram'
 
     class Purpose(models.TextChoices):
         INITIAL_VERIFICATION = 'initial_verification', 'Initial verification'

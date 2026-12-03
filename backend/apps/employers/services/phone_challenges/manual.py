@@ -1,19 +1,16 @@
-"""Admin-attested phone verification while SMS OTP is switched off.
+"""Admin-attested phone verification, from the admin portal or the CLI.
 
-Production keeps ``EMPLOYER_SMS_OTP_ENABLED=False`` until an SMS provider is
-approved (docs/06-deployment/nha-cung-cap-sms.md). Without SMS a recruiter can
-never prove a phone, so the verification case can never be approved. An admin
-who has confirmed the line out of band (a phone call) records that proof here.
+When the recruiter cannot receive the code (SMS switched off, gateway out of
+credit or refusing to send) they call support; an admin who has confirmed the
+line out of band records that proof here, whether or not SMS OTP is enabled.
 
 The write mirrors a successful SMS challenge (contact, verified and login phone
 become the same canonical number) so every gate keeps using
-``RecruiterProfile.has_verified_phone``. It refuses to run once SMS is live:
-then the recruiter proves the number themselves.
+``RecruiterProfile.has_verified_phone``.
 """
 
 from __future__ import annotations
 
-from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -29,7 +26,7 @@ AUDIT_ACTION = 'employer_phone_verified_by_admin'
 
 
 @transaction.atomic
-def verify_phone_by_admin(*, user, phone, reason, actor=None, actor_identifier=''):
+def verify_phone_by_admin(*, user, phone, reason, actor=None, actor_identifier='', source='api'):
     """Mark ``phone`` verified for the employer ``user`` on an admin's word.
 
     ``actor`` (an admin user) or ``actor_identifier`` (CLI identity) is stored in
@@ -37,10 +34,9 @@ def verify_phone_by_admin(*, user, phone, reason, actor=None, actor_identifier='
     number go into the audit payload.
     """
 
-    if settings.EMPLOYER_SMS_OTP_ENABLED:
+    if not user.is_employer:
         raise PhoneChallengeError(
-            'PHONE_SMS_ENABLED',
-            _('SMS đang bật: nhà tuyển dụng tự xác thực số điện thoại bằng mã OTP.'),
+            'PHONE_NOT_EMPLOYER', _('Chỉ xác minh số điện thoại cho tài khoản nhà tuyển dụng.')
         )
     reason = (reason or '').strip()
     if not reason:
@@ -98,7 +94,7 @@ def verify_phone_by_admin(*, user, phone, reason, actor=None, actor_identifier='
             'purpose': purpose,
             'reason': reason[:200],
         },
-        source='management_command',
+        source=source,
         actor_identifier=actor_identifier,
     )
     return recruiter

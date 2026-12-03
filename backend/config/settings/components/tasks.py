@@ -74,6 +74,7 @@ CELERY_TASK_DEFAULT_QUEUE = 'default'
 CELERY_TASK_ROUTES = {
     'apps.accounts.tasks.auth_email.*': {'queue': 'auth-email'},
     'apps.employers.tasks.phone_sms.*': {'queue': 'auth-sms'},
+    'apps.employers.tasks.phone_review.*': {'queue': 'auth-sms'},
     'apps.employers.tasks.tax_lookup.*': {'queue': 'default'},
     'apps.employers.tasks.domain_claims.*': {'queue': 'default'},
     # PDF báo cáo chiến dịch dùng Chromium như PDF CV: chung worker có /dev/shm lớn.

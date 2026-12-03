@@ -148,9 +148,7 @@ class HttpSmsProvider:
         return SmsDispatchReceipt(message_id=message_id.strip()[:255])
 
 
-PRODUCTION_SMS_PROVIDERS = frozenset({'firebase', 'http'})
-# Firebase Phone Auth gửi mã từ trình duyệt: không có SmsProvider phía server.
-CLIENT_SIDE_SMS_PROVIDERS = frozenset({'firebase'})
+PRODUCTION_SMS_PROVIDERS = frozenset({'http'})
 
 
 def sms_configuration_errors(*, require_enabled=False):
@@ -164,17 +162,10 @@ def sms_configuration_errors(*, require_enabled=False):
         return errors
 
     provider = settings.EMPLOYER_SMS_PROVIDER
-    if provider not in {'fake', 'console', 'firebase', 'http'}:
-        errors.append(
-            'EMPLOYER_SMS_PROVIDER phải là fake, console, firebase hoặc http khi bật SMS.'
-        )
+    if provider not in {'fake', 'console', 'http'}:
+        errors.append('EMPLOYER_SMS_PROVIDER phải là fake, console hoặc http khi bật SMS.')
     if settings.IS_PRODUCTION and provider not in PRODUCTION_SMS_PROVIDERS:
-        errors.append('Production chỉ cho phép EMPLOYER_SMS_PROVIDER=firebase hoặc http.')
-    if provider == 'firebase':
-        if not settings.FIREBASE_PROJECT_ID:
-            errors.append('FIREBASE_PROJECT_ID là bắt buộc.')
-        if not settings.FIREBASE_WEB_API_KEY:
-            errors.append('FIREBASE_WEB_API_KEY là bắt buộc.')
+        errors.append('Production chỉ cho phép EMPLOYER_SMS_PROVIDER=http.')
     if provider == 'http':
         endpoint = settings.EMPLOYER_SMS_ENDPOINT_URL
         if not endpoint:
@@ -226,8 +217,6 @@ def get_sms_provider() -> SmsProvider:
         if not settings.EMPLOYER_SMS_OTP_ENABLED:
             return DisabledSmsProvider()
         raise SmsProviderMisconfigured()
-    if settings.EMPLOYER_SMS_PROVIDER in CLIENT_SIDE_SMS_PROVIDERS:
-        raise SmsProviderMisconfigured('provider_client_side')
     if settings.EMPLOYER_SMS_PROVIDER == 'fake':
         return FakeSmsProvider()
     if settings.EMPLOYER_SMS_PROVIDER == 'console':

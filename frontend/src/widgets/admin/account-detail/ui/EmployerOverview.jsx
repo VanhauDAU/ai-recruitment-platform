@@ -1,5 +1,6 @@
 import { AccountActivityTimeline } from '@/entities/account/admin-account'
 import { recruiterVerificationMeta } from '@/entities/company/admin-company'
+import { VerifyEmployerPhoneButton } from '@/features/admin/account/verify-employer-phone'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime, formatElapsed } from '@/shared/lib/date-time'
 import { Badge, Button, DescriptionList, StatusDot } from '@/shared/ui/core'
@@ -33,7 +34,16 @@ export default function EmployerOverview({ account, profilePanel, onOpenTab }) {
     { key: 'role', label: m.admin_recruiter_role(), value: context.company_role_label || m.admin_recruiter_role_none() },
     { key: 'verification', label: m.admin_recruiter_verification(), value: <VerificationFact verification={context.verification || {}} /> },
     { key: 'email', label: 'Email', value: <Checked ok={account.email_verified} /> },
-    { key: 'phone', label: m.admin_recruiter_phone(), value: <Checked ok={context.phone_verified} /> },
+    {
+      key: 'phone',
+      label: m.admin_recruiter_phone(),
+      value: (
+        <span className="inline-flex flex-wrap items-center gap-2">
+          <Checked ok={context.phone_verified} />
+          {!context.phone_verified && <VerifyEmployerPhoneButton account={account} />}
+        </span>
+      ),
+    },
     {
       key: 'last_login',
       label: m.admin_recruiter_last_login(),

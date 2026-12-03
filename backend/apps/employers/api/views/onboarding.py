@@ -55,24 +55,13 @@ class RecruiterMeView(generics.RetrieveUpdateAPIView):
         return get_or_create_recruiter(self.request.user)
 
 
-FIREBASE_CONFIG_FIELD = inline_serializer(
-    'EmployerPhoneFirebaseConfig',
-    fields={
-        'api_key': serializers.CharField(),
-        'auth_domain': serializers.CharField(),
-        'project_id': serializers.CharField(),
-    },
-    required=False,
-)
-
-
 class SendPhoneOtpView(APIView):
     permission_classes = [IsEmployer]
     throttle_classes = with_account_write_cap(ClientIPScopedRateThrottle)
     throttle_scope = 'employer_phone_send'
 
     @extend_schema(
-        summary='Tạo challenge xác thực số điện thoại (server gửi SMS hoặc trả cấu hình Firebase)',
+        summary='Tạo yêu cầu xác thực số điện thoại (gửi mã SMS hoặc chờ admin duyệt)',
         request=inline_serializer(
             'SendPhoneOtp',
             fields={'phone': serializers.CharField(required=False)},
@@ -84,7 +73,6 @@ class SendPhoneOtpView(APIView):
                     'public_id': serializers.CharField(),
                     'purpose': serializers.CharField(),
                     'channel': serializers.ChoiceField(choices=PhoneOtp.Channel.choices),
-                    'firebase': FIREBASE_CONFIG_FIELD,
                     'status': serializers.CharField(),
                     'failure_code': serializers.CharField(),
                     'expires_at': serializers.DateTimeField(),
@@ -122,7 +110,6 @@ class PhoneChallengeView(APIView):
                 'public_id': serializers.CharField(),
                 'purpose': serializers.CharField(),
                 'channel': serializers.ChoiceField(choices=PhoneOtp.Channel.choices),
-                'firebase': FIREBASE_CONFIG_FIELD,
                 'status': serializers.CharField(),
                 'failure_code': serializers.CharField(),
                 'expires_at': serializers.DateTimeField(),
@@ -147,13 +134,12 @@ class VerifyPhoneOtpView(APIView):
     throttle_scope = 'employer_phone_verify'
 
     @extend_schema(
-        summary='Xác thực số điện thoại bằng mã OTP hoặc ID token Firebase',
+        summary='Xác thực mã OTP số điện thoại',
         request=inline_serializer(
             'VerifyPhoneOtp',
             fields={
                 'challenge_id': serializers.CharField(),
-                'code': serializers.CharField(required=False),
-                'firebase_id_token': serializers.CharField(required=False),
+                'code': serializers.CharField(),
             },
         ),
         responses={200: RecruiterProfileSerializer},
@@ -162,17 +148,15 @@ class VerifyPhoneOtpView(APIView):
     def post(self, request):
         challenge_id = (request.data.get('challenge_id') or '').strip()
         code = (request.data.get('code') or '').strip()
-        firebase_id_token = (request.data.get('firebase_id_token') or '').strip()
         if not challenge_id:
             raise ValidationError({'challenge_id': _('Thiếu yêu cầu xác thực.')})
-        if not code and not firebase_id_token:
+        if not code:
             raise ValidationError({'code': _('Nhập mã xác thực.')})
         try:
             recruiter = verify_sms_phone_challenge(
                 user=request.user,
                 public_id=challenge_id,
                 code=code,
-                firebase_id_token=firebase_id_token,
             )
         except PhoneChallengeError as error:
             raise PhoneChallengeResponse(error) from error
