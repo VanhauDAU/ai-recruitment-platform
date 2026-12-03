@@ -2,7 +2,7 @@
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -11,7 +11,7 @@ from apps.cvs.models import UserCv
 from apps.jobs.models import Job, JobCategory, JobCategoryLocalization
 
 from ..models import CvPositionField, CvPositionProfile, CvSampleContent
-from ..services import resolve_position_content
+from ..services import blank_cv_content, resolve_position_content
 
 
 def make_position(name, slug, fields=(), preset=()):
@@ -172,6 +172,25 @@ class PositionContentTests(TestCase):
         self.assertEqual(section['items'][0]['label'], 'sales_channels en')
         self.assertEqual(section['items'][0]['value'], [])
         self.assertIsNone(unknown.data['section'])
+
+
+class BlankCvContentTests(SimpleTestCase):
+    def test_blank_cv_starts_with_empty_standard_sections_in_its_language(self):
+        content = blank_cv_content('en-US')
+
+        sections = [(section['section_key'], section['title']) for section in content['sections']]
+        self.assertEqual(
+            sections,
+            [
+                ('summary', 'Career objective'),
+                ('experience', 'Work experience'),
+                ('education', 'Education'),
+                ('skills', 'Skills'),
+            ],
+        )
+        experience = content['sections'][1]['items'][0]
+        self.assertEqual((experience['role'], experience['company']), ('', ''))
+        self.assertEqual(content['personal_info']['full_name'], '')
 
 
 class CvTargetPositionTests(TestCase):

@@ -326,5 +326,14 @@
   "candidate_search_see_all": "See all {count}",
   "candidate_search_suggested_jobs": "Suggested jobs",
   "candidate_search_match_score": "{score}% match",
-  "candidate_search_no_jobs": "No matching jobs yet."
+  "candidate_search_no_jobs": "No matching jobs yet.",
+  "candidate_cv_creating_title": "Creating your CV",
+  "candidate_cv_creating_template": "{template} template",
+  "candidate_cv_creating_step_upload": "Reading and normalising your CV file",
+  "candidate_cv_creating_step_template": "Building the CV from the template",
+  "candidate_cv_creating_step_sample": "Filling in suggested content for the position",
+  "candidate_cv_creating_step_previous": "Copying content from your previous CV",
+  "candidate_cv_creating_step_profile": "Adding details from your profile",
+  "candidate_cv_creating_step_editor": "Opening the CV editor",
+  "candidate_cv_creating_note": "This only takes a few seconds, please keep this page open."
 }

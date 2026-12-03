@@ -93,6 +93,8 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
     document: plan.state === 'ready' ? previewQuery.data?.document || null : null,
     rendererKey: previewQuery.data?.renderer?.key,
     updating: previewQuery.isFetching,
+    // CV trống: bản xem trước điền chữ gợi ý để thấy bố cục mẫu.
+    blank: source === 'blank',
     loading: plan.state === 'waiting' || (plan.state === 'ready' && previewQuery.isPending),
     empty: plan.state === 'empty',
     unavailable: plan.state === 'unavailable',

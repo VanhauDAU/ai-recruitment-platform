@@ -92,17 +92,18 @@ describe('CV draft editor: canvas, save checks and design', () => {
     await screen.findByLabelText('CV A4 có thể chỉnh sửa')
     fireEvent.click(screen.getByRole('button', { name: 'Lưu CV' }))
     const dialog = await screen.findByRole('dialog', { name: 'Đặt tên cho CV của bạn' })
-    expect(within(dialog).getByText(/Vị trí ứng tuyển, Mục tiêu nghề nghiệp, Học vấn, Kinh nghiệm việc làm/)).toBeInTheDocument()
+    expect(within(dialog).getByText('4 mục còn trống')).toBeInTheDocument()
+    expect(within(dialog).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Vị trí ứng tuyển', 'Mục tiêu nghề nghiệp', 'Học vấn', 'Kinh nghiệm việc làm'])
     const titleInput = within(dialog).getByLabelText('Tên CV của bạn')
     expect(titleInput).toHaveValue('CV của Nguyễn An')
 
     // Xóa trắng thì không lưu.
     fireEvent.change(titleInput, { target: { value: '  ' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Tiếp tục' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu CV' }))
     expect(mocks.renameCv).not.toHaveBeenCalled()
 
     fireEvent.change(titleInput, { target: { value: 'CV Marketing - Nguyễn An' } })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Tiếp tục' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu CV' }))
 
     await waitFor(() => expect(mocks.renameCv).toHaveBeenCalledWith('cv_1', 'CV Marketing - Nguyễn An'))
     expect(await screen.findByText('Lưu CV thành công')).toBeInTheDocument()

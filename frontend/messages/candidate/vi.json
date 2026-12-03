@@ -326,5 +326,14 @@
   "candidate_search_see_all": "Xem tất cả {count}",
   "candidate_search_suggested_jobs": "Việc làm gợi ý",
   "candidate_search_match_score": "Phù hợp {score}%",
-  "candidate_search_no_jobs": "Chưa có việc làm phù hợp."
+  "candidate_search_no_jobs": "Chưa có việc làm phù hợp.",
+  "candidate_cv_creating_title": "Đang tạo CV cho bạn",
+  "candidate_cv_creating_template": "Mẫu {template}",
+  "candidate_cv_creating_step_upload": "Đọc và chuẩn hóa nội dung tệp CV",
+  "candidate_cv_creating_step_template": "Dựng khung CV theo mẫu",
+  "candidate_cv_creating_step_sample": "Điền nội dung gợi ý theo vị trí",
+  "candidate_cv_creating_step_previous": "Sao chép nội dung từ CV cũ",
+  "candidate_cv_creating_step_profile": "Lấy thông tin từ hồ sơ của bạn",
+  "candidate_cv_creating_step_editor": "Mở trình chỉnh sửa CV",
+  "candidate_cv_creating_note": "Chỉ mất vài giây, bạn đừng đóng trang nhé."
 }
