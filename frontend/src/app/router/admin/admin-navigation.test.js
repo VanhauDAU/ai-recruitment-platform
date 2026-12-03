@@ -3,9 +3,11 @@ import { createAdminAccess } from '@/entities/account/admin-access'
 import { QUEUE_CONFIG } from '@/entities/dashboard/admin-dashboard'
 import { ADMIN_NAVIGATION, QUEUES_OUTSIDE_QUEUE_GROUP } from './admin-navigation.config'
 import {
+  attachBadgeCounts,
   buildAdminNavigation,
   findActiveAdminNavigation,
   flattenAdminNavigation,
+  hideEmptyGroups,
 } from './admin-navigation'
 import { ADMIN_ROUTES } from './admin-routes.config'
 
@@ -66,6 +68,20 @@ describe('admin navigation tree', () => {
       .toEqual(['dashboard', 'queues', 'jobs', 'businesses', 'users', 'content', 'security', 'settings'])
     nodes.filter((node) => node.children).forEach((node) => expect(node.children.length).toBeGreaterThan(0))
     expect(nodes.find((node) => node.key === 'settings')).toMatchObject({ href: '/quan-tri/cau-hinh' })
+  })
+
+  it('lists only queues with work waiting and drops the queue group when all are empty', () => {
+    const visible = (counts) => hideEmptyGroups(attachBadgeCounts(tree(true), counts))
+    const queueGroup = visible({ job_reports: { count: 2, overdue: 1 }, company_updates: { count: 0, overdue: 0 } })
+      .find((node) => node.key === 'queues')
+    expect(queueGroup.children.map((leaf) => leaf.key)).toEqual(['queue-job-reports'])
+    expect(queueGroup.badgeCount).toBe(2)
+
+    const idle = visible({ privacy_requests: { count: 3, overdue: 0 } })
+    expect(idle.map((node) => node.key)).not.toContain('queues')
+    // Hàng chờ nằm ngoài nhóm (dữ liệu cá nhân) vẫn đếm trên mục của nó.
+    expect(idle.find((node) => node.key === 'security').badgeCount).toBe(3)
+    expect(idle.find((node) => node.key === 'content').children.length).toBeGreaterThan(0)
   })
 
   it('lights the security leaf on every security section', () => {

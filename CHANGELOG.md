@@ -14,6 +14,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Popup tìm kiếm (trang chủ, danh sách việc làm): khi gõ chia nhóm Từ khóa / Công ty (mở trang công ty) / Ngành nghề (lọc `cat`), tô đậm không phân biệt dấu, dòng "Tìm “…”" và "Có phải bạn muốn tìm"; ô trống hiện lịch sử + vị trí đang tuyển nhiều. Duyệt bằng ↑/↓, Enter chọn, Esc đóng; gõ là mở lại popup.
 - Cột tin tuyển dụng có logo công ty, địa điểm, nguồn theo ngữ cảnh: tin khớp từ khóa (tìm theo tên việc không ra thì thử cả tên công ty) kèm "Xem tất cả N", gợi ý AI (% phù hợp) cho ứng viên đã đăng nhập, theo lần tìm gần nhất, rồi tin mới nhất. Dữ liệu qua TanStack Query, giữ kết quả cũ khi đang gõ nên không nháy.
 - Trang danh sách việc làm không có kết quả hiện "Có phải bạn muốn tìm: …".
+#### Changed — Menu quản trị: "Cần xử lý" chỉ hiện khi có việc
+
+- Nhóm "Cần xử lý" chỉ liệt kê hàng chờ đang có việc (số > 0) và ẩn hẳn khi mọi hàng chờ trống; chuông, bảng tổng quan và ⌘K vẫn tới được mọi hàng chờ. Nhóm hiện ra sau khi số liệu về vẫn tự mở nếu chưa nhóm nào mở.
+- Gạch ngăn nhóm trong menu (quản trị và NTD) mảnh hơn: thụt vào thẳng hàng chữ, nhạt hơn, khoảng cách quanh gạch còn một nửa.
 
 #### Changed — Cổng quản trị gọn hơn: menu, bảng không cuộn ngang, chi tiết ứng viên
 

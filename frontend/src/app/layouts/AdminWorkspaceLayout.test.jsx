@@ -102,10 +102,12 @@ describe('AdminWorkspaceLayout', () => {
     renderLayout()
 
     expect(sidebar().getByRole('link', { name: 'Tổng quan' })).toHaveAttribute('aria-current', 'page')
-    const queues = sidebar().getByRole('button', { name: /Cần xử lý/ })
+    const queues = await sidebar().findByRole('button', { name: /Cần xử lý/ })
     const content = sidebar().getByRole('button', { name: /Nội dung/ })
     expect(queues).toHaveAttribute('aria-expanded', 'true')
-    expect(sidebar().getByRole('link', { name: 'Hậu kiểm nội dung' })).toHaveAttribute('href', '/quan-tri/cong-ty?tab=content-changes')
+    expect(sidebar().getByRole('link', { name: /^Xác minh tên miền/ })).toHaveAttribute('href', '/quan-tri/nha-tuyen-dung?tab=domain-verification')
+    // Hàng chờ đang trống không chiếm chỗ trên sidebar.
+    expect(sidebar().queryByRole('link', { name: /Hậu kiểm nội dung/ })).not.toBeInTheDocument()
 
     await user.click(content)
     expect(content).toHaveAttribute('aria-expanded', 'true')
@@ -115,14 +117,30 @@ describe('AdminWorkspaceLayout', () => {
     expect(content).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('separates every group from its neighbours with a divider', () => {
+  it('separates every group from its neighbours with a divider', async () => {
     useSession.mockReturnValue({ user: superuser(), logout: vi.fn() })
     renderLayout()
 
+    await sidebar().findByRole('button', { name: /Cần xử lý/ })
     const rows = [...screen.getByTestId('workspace-sidebar').querySelector('.ds-nav').children]
     const kinds = rows.map((row) => (row.getAttribute('role') === 'separator' ? '|' : row.querySelector('[aria-expanded]') ? 'G' : 'L'))
     // Tổng quan | 5 nhóm, mỗi nhóm cách nhau | Bảo mật và Cấu hình liền nhau.
     expect(kinds.join('')).toBe('L|G|G|G|G|G|LL')
+  })
+
+  it('hides the queue group when nothing is waiting', async () => {
+    getAdminQueueSummary.mockResolvedValue({
+      generated_at: '2026-11-16T08:00:00Z',
+      queues: [{ key: 'privacy_requests', count: 2, overdue: 0, oldest_at: '2026-11-15T08:00:00Z', sla_hours: 72 }],
+      knowledge_review_overdue: 0,
+    })
+    useSession.mockReturnValue({ user: superuser(), logout: vi.fn() })
+    renderLayout()
+
+    // Yêu cầu dữ liệu cá nhân vẫn đếm trên mục Bảo mật, nhưng nhóm Cần xử lý không còn mục nào.
+    expect(await within(sidebar().getByRole('link', { name: /^Bảo mật & dữ liệu/ })).findByLabelText('2 mục đang chờ')).toBeInTheDocument()
+    expect(sidebar().queryByRole('button', { name: /Cần xử lý/ })).not.toBeInTheDocument()
+    expect(sidebar().getByRole('button', { name: /Tin tuyển dụng/ })).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('counts queues on their leaves, totals the closed group and marks overdue work', async () => {
@@ -130,7 +148,7 @@ describe('AdminWorkspaceLayout', () => {
     useSession.mockReturnValue({ user: superuser(), logout: vi.fn() })
     renderLayout()
 
-    expect(await within(sidebar().getByRole('link', { name: /^Xác thực NTD/ })).findByLabelText('3 mục đang chờ'))
+    expect(within(await sidebar().findByRole('link', { name: /^Xác thực NTD/ })).getByLabelText('3 mục đang chờ'))
       .toHaveClass('ds-count--muted')
     expect(sidebar().getByRole('link', { name: /^Báo cáo tin/ })).toContainElement(sidebar().getByLabelText('4 mục đang chờ, có mục quá hạn'))
     const queues = sidebar().getByRole('button', { name: /Cần xử lý/ })

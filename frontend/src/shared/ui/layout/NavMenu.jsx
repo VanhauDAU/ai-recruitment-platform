@@ -75,7 +75,7 @@ function NavGroup({ item, activeKey, open, onToggle }) {
  * mở khi đang ở trang con, đang mở thì ẩn số tổng; sidebar thu gọn thì thành menu bật ra),
  * `{ type: 'divider' }`. `activeKey` là mục đang mở (nơi dùng tự quy trang chi tiết về mục cha).
  * `accordion`: mỗi lúc chỉ mở một nhóm, mở nhóm này thì nhóm kia tự thu (menu nhiều nhóm vẫn gọn).
- * `defaultOpenKey`: nhóm mở sẵn khi trang hiện tại không thuộc nhóm nào.
+ * `defaultOpenKey`: nhóm mở sẵn khi trang hiện tại không thuộc nhóm nào (kể cả khi nhóm hiện ra sau).
  */
 export default function NavMenu({ items, activeKey, accordion = false, defaultOpenKey }) {
   const activeGroup = items.find((item) => item.children?.some((child) => child.key === activeKey))?.key
@@ -84,10 +84,16 @@ export default function NavMenu({ items, activeKey, accordion = false, defaultOp
     return new Set(initial ? [initial] : [])
   })
   const [seenGroup, setSeenGroup] = useState(activeGroup)
+  const [seenDefault, setSeenDefault] = useState(defaultOpenKey)
   // Vào trang con của nhóm khác thì mở nhóm đó (cập nhật trong render khi trang đổi).
   if (seenGroup !== activeGroup) {
     setSeenGroup(activeGroup)
     if (activeGroup) setOpenKeys((current) => (accordion ? new Set([activeGroup]) : new Set([...current, activeGroup])))
+  }
+  // Nhóm mở sẵn xuất hiện muộn (như hàng chờ chỉ hiện khi có việc) thì mở nếu chưa nhóm nào mở.
+  if (seenDefault !== defaultOpenKey) {
+    setSeenDefault(defaultOpenKey)
+    if (defaultOpenKey && !activeGroup) setOpenKeys((current) => (current.size ? current : new Set([defaultOpenKey])))
   }
   const toggle = (key) => setOpenKeys((current) => {
     if (current.has(key)) {

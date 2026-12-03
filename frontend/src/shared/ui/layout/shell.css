@@ -87,7 +87,8 @@
 
 /* NavMenu */
 .ds-nav { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.ds-nav__divider { height: 1px; margin: 6px 4px; background: var(--ds-line); }
+/* Vạch ngăn nhóm: mảnh, thụt vào thẳng hàng chữ của mục (cột icon thông suốt), không chiếm chỗ. */
+.ds-nav__divider { height: 1px; margin: 3px 10px 3px 40px; background: var(--ds-line); opacity: 0.7; }
 .ds-nav__item {
   position: relative;
   display: flex;
@@ -125,6 +126,7 @@
 .ds-shell[data-collapsed='true'] .ds-shell__sidebar .ds-nav__chevron { display: none; }
 .ds-shell[data-collapsed='true'] .ds-shell__sidebar .ds-nav__item > .ds-count { position: absolute; top: 4px; right: 8px; }
 .ds-shell[data-collapsed='true'] .ds-shell__sidebar .ds-nav__item > .ds-count { min-width: 8px; height: 8px; padding: 0; font-size: 0; }
+.ds-shell[data-collapsed='true'] .ds-shell__sidebar .ds-nav__divider { margin-inline: 14px; }
 
 /* Biến thể khung tối (sidebar + thanh trên nền màu thương hiệu đậm). */
 .ds-shell--dark .ds-shell__sidebar,
