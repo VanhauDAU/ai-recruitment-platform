@@ -1,8 +1,7 @@
 import { CircleCheckIcon, CloudUploadIcon, FileTextIcon } from 'lucide-react'
-import { Upload } from 'antd'
 import { CV_ACCEPT, CV_UPLOAD_STANDARDS } from '../model/cv-upload-standards'
 import { useUploadCv } from '../model/use-upload-cv'
-import { Alert, Button } from '@/shared/ui/core'
+import { Alert, Button, FileDrop } from '@/shared/ui/core'
 
 /** Chọn/kéo thả một tệp CV, kiểm tra sớm rồi tải lên; báo `onUploaded(cv)` khi xong. */
 export default function UploadCvForm({ onUploaded, disabled = false }) {
@@ -11,15 +10,12 @@ export default function UploadCvForm({ onUploaded, disabled = false }) {
   return (
     <div className="space-y-4">
       <div>
-        <Upload.Dragger
+        <FileDrop
           accept={CV_ACCEPT}
-          multiple={false}
-          showUploadList={false}
+          filter={false}
           disabled={disabled || uploading}
-          beforeUpload={(picked) => {
-            choose(picked)
-            return Upload.LIST_IGNORE
-          }}
+          onFiles={([picked]) => choose(picked)}
+          aria-label="Tải lên CV từ máy tính"
           className="block"
         >
           <div className="px-4 py-3">
@@ -39,7 +35,7 @@ export default function UploadCvForm({ onUploaded, disabled = false }) {
               {file ? 'Chọn tệp khác' : 'Chọn CV'}
             </span>
           </div>
-        </Upload.Dragger>
+        </FileDrop>
       </div>
 
       <ul className="space-y-1 text-xs text-slate-500">
