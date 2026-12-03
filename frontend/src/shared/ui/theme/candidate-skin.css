@@ -166,7 +166,11 @@
 /* Dialog theo Modal antd cũ: rộng 520, đệm 20×24, tiêu đề 16/600, nút đóng ở góc, cách đỉnh 100px
    (centered thì giữa màn), không đổi thành tấm đáy trên điện thoại, nút chân đứng hàng ngang. */
 :root[data-skin='candidate'] {
-  & .ds-dialog { --ds-dialog-width: 520px; padding: 20px 24px; line-height: 1.5714285714; }
+  /* Rộng mặc định đặt ở :root (kế thừa) chứ không trên .ds-dialog: khối skin ngoài layer
+     thắng mọi utility, gán thẳng lên hộp thoại sẽ ép cả hộp tự đặt cỡ (`size`,
+     `[--ds-dialog-width:…]`) về 520px — hộp Xem trước CV cắt mất nửa trang A4. */
+  --ds-dialog-width: 520px;
+  & .ds-dialog { padding: 20px 24px; line-height: 1.5714285714; }
   & .ds-dialog--sm { --ds-dialog-width: 416px; }
   & .ds-dialog:not(.ds-dialog--center) { top: 100px; transform: translateX(-50%); }
   & .ds-dialog:not(.ds-dialog--center)[data-starting-style],
