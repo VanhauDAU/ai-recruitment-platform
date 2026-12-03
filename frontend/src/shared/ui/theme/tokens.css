@@ -4,7 +4,8 @@
  * nhận chúng qua `tailwind-theme.css`. `--brand-primary` do SiteSettingsProvider đặt lúc
  * chạy theo màu admin chọn.
  */
-:root {
+:root,
+.ds-native {
   --ds-canvas: #f8fafc;
   --ds-surface: #ffffff;
   --ds-subtle: #f1f5f9;
@@ -55,7 +56,8 @@
 }
 
 /* Chế độ tối (hiện chỉ trang đăng nhập/đăng ký bật, qua class .dark trên <html>). */
-.dark {
+.dark,
+.dark .ds-native {
   --ds-canvas: #0b1220;
   --ds-surface: #111827;
   --ds-subtle: #1f2937;

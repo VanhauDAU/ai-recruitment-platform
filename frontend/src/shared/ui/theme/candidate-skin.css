@@ -55,7 +55,21 @@
 /* Icon antd cũ là span inline nên chiếm chiều cao dòng; preflight Tailwind đặt svg `display:
    block`. Trả icon lucide về inline-block trong cổng ứng viên để căn dòng như trước (flex item
    vẫn được khối hóa nên nút/ô nhập của design system không đổi). */
-:root[data-skin='candidate'] .lucide { display: inline-block; }
+:where(:root[data-skin='candidate']) .lucide { display: inline-block; }
+
+/* Mũi tên antd (DownOutlined…) phủ ~84% khung icon, chevron lucide chỉ 50%: chevron thay từ icon
+   antd (còn mang cỡ chữ `text-[Npx]`/`text-xs`) phóng 1.68 lần, nét mảnh lại để giữ đúng dáng cũ
+   mà không đổi chỗ chiếm trên dòng (`scale` tách khỏi `rotate`/`translate` của Tailwind). */
+:root[data-skin='candidate'] .lucide:is(.lucide-chevron-down, .lucide-chevron-up, .lucide-chevron-left, .lucide-chevron-right):is([class*='text-['], .text-xs):not(.ds-native *) {
+  scale: 1.68;
+  stroke-width: 1.2;
+}
+
+/* Nút bo tròn antd giữ đệm ngang theo cỡ (15px), không nới thành nửa chiều cao như core. */
+:root[data-skin='candidate'] .ds-btn--round:not(.ds-native *) { padding-inline: var(--ds-btn-px); }
+:root[data-skin='candidate'] .ds-btn--round.ds-btn--lg:not(.ds-native *) { padding-inline: var(--ds-btn-px-lg); }
+:root[data-skin='candidate'] .ds-btn--round.ds-btn--sm:not(.ds-native *) { padding-inline: var(--ds-btn-px-sm, 10px); }
+:root[data-skin='candidate'] .ds-btn--round.ds-btn--xs:not(.ds-native *) { padding-inline: 7px; }
 
 /* Nút đóng của tấm đáy: tròn 36px, chữ xám như BottomSheet cũ. */
 :root[data-skin='candidate'] .ds-sheet--bottom .ds-sheet__header > .ds-btn--icon {
@@ -65,11 +79,11 @@
 }
 :root[data-skin='candidate'] .ds-sheet--bottom .ds-sheet__header > .ds-btn--icon > svg { width: 16px; height: 16px; }
 
-/* Lớp nổi của antd (popover, dropdown, modal, drawer) đặt line-height 1.5714 cho nội dung bên
+/* Lớp nổi của antd (popover, dropdown, modal, drawer) đặt line-height 1.5714285714 cho nội dung bên
    trong; giữ như vậy để các dòng chữ trong panel không thấp đi. */
-:root[data-skin='candidate'] :is(.ds-popup, .ds-dialog, .ds-sheet) { line-height: 1.5714; }
+:root[data-skin='candidate'] :is(.ds-popup, .ds-dialog, .ds-sheet) { line-height: 1.5714285714; }
 /* Dropdown antd với panel tự vẽ vẫn đặt cỡ chữ 14px cho gốc lớp nổi. */
-:root[data-skin='candidate'] .ds-popover--bare { font-size: 14px; line-height: 1.5714; }
+:root[data-skin='candidate'] .ds-popover--bare { font-size: 14px; line-height: 1.5714285714; }
 
 /* ---- Dáng từng component theo antd cũ (chỉ cổng ứng viên) ----
    CSS core nằm trong @layer components, khối này ngoài layer nên thắng cả trạng thái của core:
@@ -83,7 +97,7 @@
     background: rgb(0 0 0 / 0.85);
     box-shadow: var(--ds-shadow-overlay);
     font-size: 14px;
-    line-height: 1.5714;
+    line-height: 1.5714285714;
   }
 
   & .ds-option { min-height: 32px; padding: 5px 12px; border-radius: 4px; line-height: 22px; }
@@ -95,7 +109,7 @@
     gap: 8px;
     padding: 8px 12px;
     font-size: 14px;
-    line-height: 1.5714;
+    line-height: 1.5714285714;
   }
   & .ds-alert__icon > svg { width: 14px; height: 14px; }
   & .ds-alert__icon { margin-top: 4px; }
@@ -152,7 +166,7 @@
 /* Dialog theo Modal antd cũ: rộng 520, đệm 20×24, tiêu đề 16/600, nút đóng ở góc, cách đỉnh 100px
    (centered thì giữa màn), không đổi thành tấm đáy trên điện thoại, nút chân đứng hàng ngang. */
 :root[data-skin='candidate'] {
-  & .ds-dialog { --ds-dialog-width: 520px; padding: 20px 24px; line-height: 1.5714; }
+  & .ds-dialog { --ds-dialog-width: 520px; padding: 20px 24px; line-height: 1.5714285714; }
   & .ds-dialog--sm { --ds-dialog-width: 416px; }
   & .ds-dialog:not(.ds-dialog--center) { top: 100px; transform: translateX(-50%); }
   & .ds-dialog:not(.ds-dialog--center)[data-starting-style],
@@ -189,21 +203,24 @@
    đặt `ds-form-legacy` để mỗi ô cách nhau 24px như antd. */
 :root[data-skin='candidate'] {
   & .ds-field { gap: 8px; }
-  & .ds-field__label { display: inline-block; color: var(--ds-fg); font-size: 14px; font-weight: 400; line-height: 1.5714; }
+  & .ds-field__label { display: inline-block; color: var(--ds-fg); font-size: 14px; font-weight: 400; line-height: 1.5714285714; }
   & .ds-field__label[data-required]::after { content: none; }
   & .ds-field__label[data-required]::before { margin-inline-end: 4px; color: #ff4d4f; font-family: SimSun, sans-serif; content: '*'; }
-  & .ds-field__error, & .ds-field__description { font-size: 14px; line-height: 1.5714; }
+  & .ds-field__error, & .ds-field__description { font-size: 14px; line-height: 1.5714285714; }
   & .ds-field__description { color: rgb(0 0 0 / 0.45); }
   & .ds-form-legacy .ds-field { margin-bottom: 24px; }
 }
 /* Button type="link" của antd dùng màu liên kết (#1677ff), không phải màu thương hiệu. */
-:root[data-skin='candidate'] .ds-btn--link { color: #1677ff; font-weight: 400; }
-:root[data-skin='candidate'] .ds-btn--link:hover:not(:disabled, [aria-disabled='true']) { color: #69b1ff; text-decoration: none; }
+:root[data-skin='candidate'] .ds-btn--link:not(.ds-native *) { color: #1677ff; font-weight: 400; }
+:root[data-skin='candidate'] .ds-btn--link:hover:not(:disabled, [aria-disabled='true'], .ds-native *) { color: #69b1ff; text-decoration: none; }
 /* Ô nhập antd: icon đầu/cuối cỡ theo chữ, sát chữ 4px, màu chữ; nút mắt mật khẩu xám nhạt. */
 :root[data-skin='candidate'] .ds-control { gap: 4px; }
 :root[data-skin='candidate'] .ds-control__affix { color: inherit; font-size: inherit; }
 :root[data-skin='candidate'] .ds-control__affix > svg { width: 1em; height: 1em; }
 :root[data-skin='candidate'] .ds-control__clear { color: rgb(0 0 0 / 0.45); }
+/* Select antd có allowClear: nút xóa chỉ hiện khi rê chuột và thay chỗ mũi tên. */
+:root[data-skin='candidate'] .ds-control:not(:hover) > .ds-control__clear:has(+ .ds-control__clear):not(.ds-native *),
+:root[data-skin='candidate'] .ds-control:hover > .ds-control__clear:has(+ .ds-control__clear) + .ds-control__clear:not(.ds-native *) { display: none; }
 
 /* Khung kéo-thả theo Upload.Dragger antd: viền đứt #d9d9d9, nền xám rất nhạt, đệm dọc 16px. */
 :root[data-skin='candidate'] .ds-filedrop { gap: 0; padding: 16px 0; border-color: #d9d9d9; background: rgb(0 0 0 / 0.02); color: var(--ds-fg); font-size: 14px; text-align: center; }
@@ -214,3 +231,92 @@
 :root[data-skin='candidate'] .ds-slider__indicator { background: color-mix(in srgb, var(--ds-brand) 45%, #ffffff); }
 :root[data-skin='candidate'] .ds-slider__thumb { width: 10px; height: 10px; border-width: 2px; border-color: color-mix(in srgb, var(--ds-brand) 45%, #ffffff); }
 :root[data-skin='candidate'] .ds-slider__thumb:hover, :root[data-skin='candidate'] .ds-slider__thumb[data-dragging] { border-color: var(--ds-brand); }
+
+/* Chế độ tối (trang đăng nhập/đăng ký): token theo darkAlgorithm của antd cũ. */
+:root.dark[data-skin='candidate'] {
+  --ds-surface: #141414;
+  --ds-canvas: #000000;
+  --ds-fg: rgb(255 255 255 / 0.85);
+  --ds-fg-muted: rgb(255 255 255 / 0.65);
+  --ds-fg-subtle: rgb(255 255 255 / 0.45);
+  --ds-fg-faint: rgb(255 255 255 / 0.25);
+  --ds-line: #303030;
+  --ds-line-strong: #424242;
+  --ds-subtle: rgb(255 255 255 / 0.08);
+  --ds-skeleton-from: rgb(255 255 255 / 0.08);
+  --ds-skeleton-to: rgb(255 255 255 / 0.16);
+  --ds-danger-soft: #2c1618;
+  --ds-warning-soft: #2b2111;
+  --ds-success-soft: #162312;
+  --ds-info-soft: #111a2c;
+}
+:root.dark[data-skin='candidate'] {
+  & .ds-alert--info { --ds-alert-bg: #111a2c; --ds-alert-line: #15325b; }
+  & .ds-alert--success { --ds-alert-bg: #162312; --ds-alert-line: #274916; }
+  & .ds-alert--warning { --ds-alert-bg: #2b2111; --ds-alert-line: #594214; }
+  & .ds-alert--danger { --ds-alert-bg: #2c1618; --ds-alert-line: #5b2526; }
+}
+
+/* Gốc ứng dụng mang kiểu chữ của <App> antd cũ (.ant-app): 14px, line-height 1.5714285714, màu chữ
+   0.88, font Inter. Trước đây mọi trang ứng viên kế thừa từ đó. */
+:root[data-skin='candidate'] #root {
+  color: rgb(0 0 0 / 0.88);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5714285714;
+}
+:root.dark[data-skin='candidate'] #root { color: rgb(255 255 255 / 0.85); }
+
+/* Vùng vốn đã dùng design system trước khi bỏ antd (form đăng nhập, quên/đặt lại mật khẩu, đổi
+   mật khẩu, phiên đăng nhập…) đặt class `ds-native` để giữ dáng cũ: tokens.css khai lại token mặc
+   định trên `.ds-native`, biến chỉ skin có thì về giá trị dự phòng của core, còn quy tắc component
+   của skin bị gỡ bằng `revert-layer` (lùi về CSS core trong @layer components). */
+:root[data-skin='candidate'] .ds-native {
+  --ds-backdrop: initial;
+  --ds-brand-hover: initial;
+  --ds-btn-font-lg: initial;
+  --ds-btn-hover-bg: initial;
+  --ds-btn-hover-border: initial;
+  --ds-btn-hover-fg: initial;
+  --ds-btn-primary-shadow: initial;
+  --ds-btn-px-lg: initial;
+  --ds-btn-px: initial;
+  --ds-btn-shadow: initial;
+  --ds-btn-weight: initial;
+  --ds-control-hover-border: initial;
+  --ds-control-px: initial;
+  --ds-focus-ring: initial;
+  --ds-radius-sheet: initial;
+  --ds-skeleton-from: initial;
+  --ds-skeleton-to: initial;
+}
+/* Component có CSS core ngoài layer (nút, lớp nổi, lịch, khung ứng dụng) không gỡ được bằng
+   revert-layer — gỡ sẽ mất luôn kiểu core; quy tắc skin của chúng tự loại `.ds-native *`. */
+:root[data-skin='candidate'] :is(.ds-native[class*='ds-'], .ds-native [class*='ds-']):not([class*='ds-btn'], .ds-link, .ds-spin, [class*='ds-calendar'], [class*='ds-lightbox'], [class*='ds-group-label'], [class*='ds-list'], [class*='ds-option'], [class*='ds-popover'], [class*='ds-popup'], [class*='ds-positioner'], .ds-separator, [class*='ds-tooltip'], [class*='ds-nav'], [class*='ds-shell']) {
+  all: revert-layer;
+  --ds-alert-bg: revert-layer;
+  --ds-alert-line: revert-layer;
+  --ds-btn-h: revert-layer;
+}
+:root[data-skin='candidate'] .ds-native .ds-field__label::before,
+:root[data-skin='candidate'] .ds-native .ds-field__label::after { all: revert-layer; }
+:root[data-skin='candidate'] .ds-native .lucide { display: revert-layer; }
+
+/* Reset thẻ a của antd (`:where(.css-…) a`, độ ưu tiên 0,0,1, ngoài layer): mọi link trong ứng dụng
+   mang màu liên kết antd và nền trong suốt, thắng utility Tailwind trong layer — giao diện ứng viên
+   hiện tại dựa vào điều đó (link chỉ đổi màu khi có class CSS riêng hoặc utility `!`). */
+:where(:root[data-skin='candidate'] :is(#root, .ds-popup, .ds-dialog, .ds-sheet)) a {
+  color: #1677ff;
+  text-decoration: none;
+  background-color: transparent;
+  outline: none;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+:where(:root[data-skin='candidate'] :is(#root, .ds-popup, .ds-dialog, .ds-sheet)) a:hover { color: #69b1ff; }
+:where(:root[data-skin='candidate'] :is(#root, .ds-popup, .ds-dialog, .ds-sheet)) a:active { color: #0958d9; }
+:where(:root[data-skin='candidate'] :is(#root, .ds-popup, .ds-dialog, .ds-sheet)) a:is(:hover, :active, :focus) { outline: 0; }
+:where(:root[data-skin='candidate'] :is(#root, .ds-popup, .ds-dialog, .ds-sheet)) a[disabled] { color: rgb(0 0 0 / 0.25); cursor: not-allowed; }
+:where(:root.dark[data-skin='candidate'] :is(#root, .ds-popup, .ds-dialog, .ds-sheet)) a { color: #1668dc; }
+:where(:root.dark[data-skin='candidate'] :is(#root, .ds-popup, .ds-dialog, .ds-sheet)) a:hover { color: #3c89e8; }
+:where(:root.dark[data-skin='candidate'] :is(#root, .ds-popup, .ds-dialog, .ds-sheet)) a:active { color: #1554ad; }

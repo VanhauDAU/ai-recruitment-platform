@@ -127,9 +127,8 @@ export default function JobPreferencesForm({ preference, profile, onProfileSaved
                 required={false}
                 label={<span className={labelClassName}>Giới tính <span className="text-red-500">*</span></span>}
                 rules={{ required: 'Vui lòng chọn giới tính.' }}
-                className="!mb-0 mt-2"
               >
-                <RadioGroup direction="row" options={GENDER_OPTIONS} className="flex flex-wrap gap-x-6 gap-y-1" />
+                <RadioGroup direction="row" options={GENDER_OPTIONS} className="flex flex-wrap gap-x-4 gap-y-1" />
               </FormField>
             </section>
             <h2 className="flex items-center gap-2 pt-2 text-xs font-bold text-slate-700 uppercase tracking-wide"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-500"><ListIcon /></span>Nhu cầu công việc</h2>

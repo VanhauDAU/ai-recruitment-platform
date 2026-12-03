@@ -24,7 +24,7 @@
   padding: 0.25rem !important;
 }
 
-.onboarding-chat__dropdown .ant-select-item-option {
+.onboarding-chat__dropdown .ds-option {
   border-radius: 0.75rem !important;
 }
 
@@ -34,21 +34,18 @@
   width: 100% !important;
 }
 
-.onboarding-chat__salary-input .ant-input-number-input {
+.onboarding-chat__salary-input .ds-number__input {
   font-size: 1.125rem !important;
   font-weight: 600 !important;
   padding-right: 7.5rem !important;
 }
 
 .onboarding-chat__location-select {
+  border-radius: 0.75rem !important;
   min-height: 3rem !important;
   width: 100% !important;
 }
 
-.onboarding-chat__location-select .ant-select-selector {
-  border-radius: 0.75rem !important;
-  min-height: 3rem !important;
-}
 
 .onboarding-chat__list > * {
   animation: onboardingChatIn 0.26s ease-out both;

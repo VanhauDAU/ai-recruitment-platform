@@ -1,6 +1,6 @@
-import { ConfigProvider } from 'antd'
+import { ConfigProvider, theme } from 'antd'
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useOutletContext, useSearchParams } from 'react-router'
 import { useSession } from '@/entities/account/session'
 import { AuthLogo, getReturnUrl, LoginForm } from '@/features/common/account/auth'
 import { AdminMfaChallenge } from '@/features/admin/account/verify-admin-mfa'
@@ -15,6 +15,8 @@ export default function AdminLogin({ destinationResolver }) {
   const { refreshSession } = useSession()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
+  // AuthLayout không còn ConfigProvider: phần antd còn lại của trang tự theo chế độ sáng/tối.
+  const { scheme } = useOutletContext() ?? {}
 
   async function finish() {
     const user = await refreshSession()
@@ -23,7 +25,7 @@ export default function AdminLogin({ destinationResolver }) {
   }
 
   return (
-    <ConfigProvider theme={{ token: { borderRadius: 10 } }}>
+    <ConfigProvider theme={{ algorithm: scheme === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm, token: { borderRadius: 10 } }}>
       <div className="w-full">
         <div className="login-card mb-7 text-center">
           <AuthLogo className="mb-4" />

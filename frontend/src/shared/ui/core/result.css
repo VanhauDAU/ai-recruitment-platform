@@ -1,13 +1,13 @@
 /* ResultState: kích thước và khoảng cách giữ như antd Result trước đây. */
 @layer components {
   .ds-result { padding: 48px 32px; text-align: center; }
-  .ds-result__image { display: block; width: 250px; max-width: 100%; height: auto; margin: 0 auto 24px; }
+  .ds-result__image { display: block; width: 250px; max-width: 100%; height: 295px; margin: 0 auto 24px; object-fit: none; object-position: left top; }
   .ds-result__icon { display: inline-flex; margin-bottom: 24px; color: var(--ds-info); }
   .ds-result__icon > svg { width: 72px; height: 72px; }
   .ds-result--error .ds-result__icon { color: var(--ds-danger); }
   .ds-result--success .ds-result__icon { color: var(--ds-success); }
   .ds-result--warning .ds-result__icon { color: var(--ds-warning); }
   .ds-result__title { margin: 0; color: var(--ds-fg); font-size: 24px; font-weight: 400; line-height: 1.33; }
-  .ds-result__description { margin: 8px 0 0; color: var(--ds-fg-subtle); font-size: 14px; line-height: 1.57; }
+  .ds-result__description { margin: 8px 0 0; color: var(--ds-fg-subtle); font-size: 14px; line-height: 1.5714285714; }
   .ds-result__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 24px; }
 }

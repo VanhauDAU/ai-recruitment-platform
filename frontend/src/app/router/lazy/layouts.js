@@ -1,6 +1,7 @@
 /* oxlint-disable react/only-export-components -- Lazy route registry exports component values. */
 import { lazy } from 'react'
 
+export const AdminAntdScope = lazy(() => import('../../layouts/AdminAntdScope'))
 export const AuthLayout = lazy(() => import('../../layouts/AuthLayout'))
 export const DashboardLayout = lazy(() => import('../../layouts/DashboardLayout'))
 export const EmployerMarketingLayout = lazy(() => import('../../layouts/EmployerMarketingLayout'))

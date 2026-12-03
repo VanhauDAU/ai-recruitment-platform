@@ -6,6 +6,7 @@ import LegacyPathFallback from './LegacyPathFallback'
 import { LEGACY_ADMIN_PATHS, LEGACY_EMPLOYER_PATHS, LEGACY_MAIN_PATHS, resolveLegacyPath } from './legacy-paths'
 
 vi.mock('../lazy/layouts.js', () => ({
+  AdminAntdScope: () => null,
   AuthLayout: () => null,
   DashboardLayout: () => null,
   EmployerAuthLayout: () => null,

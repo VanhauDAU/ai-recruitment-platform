@@ -157,7 +157,7 @@
   .ds-empty__description { max-width: 420px; margin: 0; font-size: 13.5px; line-height: 1.5; }
   .ds-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
 
-  .ds-empty-plain { margin-inline: 8px; color: var(--ds-fg-subtle); font-size: 14px; line-height: 1.5714; text-align: center; }
+  .ds-empty-plain { margin-inline: 8px; color: var(--ds-fg-subtle); font-size: 14px; line-height: 1.5714285714; text-align: center; }
   .ds-empty-plain__image { height: 100px; margin-bottom: 8px; }
   .ds-empty-plain__image > img { height: 100%; margin: 0 auto; }
   .ds-empty-plain--simple { margin-block: 32px; }

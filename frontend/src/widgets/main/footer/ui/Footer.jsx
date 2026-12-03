@@ -107,10 +107,10 @@ export default function Footer() {
   )
 
   const socials = useMemo(() => [
-    { label: 'Facebook', href: settingText(settings.footer_facebook_url), icon: <BrandIcon brand="facebook" /> },
-    { label: 'LinkedIn', href: settingText(settings.footer_linkedin_url), icon: <BrandIcon brand="linkedin" /> },
-    { label: 'YouTube', href: settingText(settings.footer_youtube_url), icon: <BrandIcon brand="youtube" /> },
-    { label: 'TikTok', href: settingText(settings.footer_tiktok_url), icon: <BrandIcon brand="tiktok" /> },
+    { label: 'Facebook', href: settingText(settings.footer_facebook_url), icon: <BrandIcon brand="facebook-square" /> },
+    { label: 'LinkedIn', href: settingText(settings.footer_linkedin_url), icon: <BrandIcon brand="linkedin-square" /> },
+    { label: 'YouTube', href: settingText(settings.footer_youtube_url), icon: <BrandIcon brand="youtube-filled" /> },
+    { label: 'TikTok', href: settingText(settings.footer_tiktok_url), icon: <BrandIcon brand="tiktok-outline" /> },
   ].filter((item) => item.href), [settings])
   const showSocials = settings.footer_show_socials !== false && socials.length > 0
 

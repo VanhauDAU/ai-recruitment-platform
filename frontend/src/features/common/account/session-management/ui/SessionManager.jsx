@@ -52,7 +52,7 @@ export default function SessionManager({ heading = true }) {
   )
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="ds-native flex max-w-3xl flex-col gap-4">
       {heading ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>

@@ -28,6 +28,8 @@
 
 .reg-grid { display: grid; gap: 10px 16px; }
 :root .reg-grid .ds-field { gap: 4px; }
+/* Nhãn Form.Item antd cách ô nhập 8px: 4px gap + 4px đệm dưới (lỗi/mô tả vẫn sát ô 4px). */
+:root .reg-grid .ds-field__label { padding-bottom: 4px; }
 :root .reg-grid :is(.ds-field__error, .ds-field__description),
 :root .reg-terms .ds-field__error { font-size: 12px; line-height: 18px; }
 .reg-grid ul { margin: 0; }

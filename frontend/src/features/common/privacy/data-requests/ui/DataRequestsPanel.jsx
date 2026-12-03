@@ -19,7 +19,7 @@ const STATUS_TONES = { pending: 'warning', completed: 'success', rejected: 'dang
 
 function RightCard({ icon, title, description, children }) {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-line p-4">
+    <div className="ds-native flex flex-col gap-3 rounded-lg border border-line p-4">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 text-lg text-fg-faint">{icon}</span>
         <div className="min-w-0">

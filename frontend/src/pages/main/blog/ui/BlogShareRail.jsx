@@ -74,10 +74,10 @@ export default function BlogShareRail({
           </RailButton>
         )}
         <RailButton label="Chia sẻ qua Facebook" onClick={shareFacebook}>
-          <BrandIcon brand="facebook" />
+          <BrandIcon brand="facebook-square" />
         </RailButton>
         <RailButton label="Chia sẻ qua X (Twitter)" onClick={shareTwitter}>
-          <BrandIcon brand="x" />
+          <BrandIcon brand="twitter" />
         </RailButton>
         <RailButton label="In bài viết" onClick={() => window.print()}>
           <PrinterIcon aria-hidden />

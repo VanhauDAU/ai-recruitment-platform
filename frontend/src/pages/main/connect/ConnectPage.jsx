@@ -38,7 +38,7 @@ export default function ConnectPage() {
   const title = tabs && tab !== 'chats' ? CONNECT_TABS.find((item) => item.key === tab).label() : m.connect_title()
 
   return (
-    <div className="connect-page">
+    <div className="ds-native connect-page">
       <header className="connect-page__bar">
         <BrandLogo variant="mark" to="/" imageClassName="h-8" />
         <strong className="connect-page__title">{title}</strong>
