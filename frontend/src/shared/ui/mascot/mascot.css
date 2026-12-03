@@ -15,6 +15,11 @@
   width: 100%;
 }
 
+.procv-mascot__group {
+  inset: 0;
+  position: absolute;
+}
+
 .procv-mascot--float {
   animation: procvMascotFloat 3.2s ease-in-out infinite alternate;
 }

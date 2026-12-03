@@ -335,5 +335,11 @@
   "candidate_cv_creating_step_previous": "Copying content from your previous CV",
   "candidate_cv_creating_step_profile": "Adding details from your profile",
   "candidate_cv_creating_step_editor": "Opening the CV editor",
-  "candidate_cv_creating_note": "This only takes a few seconds, please keep this page open."
+  "candidate_cv_creating_note": "This only takes a few seconds, please keep this page open.",
+  "candidate_home_mascot_ask": "What job are you looking for?",
+  "candidate_home_mascot_ready": "Press Enter to search!",
+  "candidate_home_mascot_tip_hello": "Hi! I am the {site} AI assistant.",
+  "candidate_home_mascot_tip_search": "Type a job title and I will suggest as you type.",
+  "candidate_home_mascot_tip_chips": "Pick a suggestion below to search faster.",
+  "candidate_home_mascot_tip_cv": "Create a CV to get jobs that fit you."
 }

@@ -75,6 +75,7 @@ export default function Home() {
   const [searchBy, setSearchBy] = useState('title')
   const [locationIds, setLocationIds] = useState([])
   const [dropdownOpen, setDropdownOpen] = useState(false)
+  const [searchFocused, setSearchFocused] = useState(false)
   const searchBoxRef = useRef(null)
   const recommendationSummary = useHomeRecommendationSummary()
   // Dùng chung cache với MarketStats: không tải cả một trang tin chỉ để lấy tổng số.
@@ -155,7 +156,7 @@ export default function Home() {
           </p>
 
           <div data-enter="2" className="home-search-stage max-w-6xl mx-auto">
-            {showMascot && <HomeHeroMascot />}
+            {showMascot && <HomeHeroMascot keyword={keyword} searchFocused={searchFocused} />}
             <div
               ref={searchBoxRef}
               className="relative z-40 rounded-2xl border border-white/20 bg-white/95 p-2.5 shadow-2xl shadow-slate-900/15 backdrop-blur"
@@ -168,7 +169,8 @@ export default function Home() {
                   prefix={<SearchIcon />}
                   value={keyword}
                   onChange={(e) => { setKeyword(e.target.value); setDropdownOpen(true) }}
-                  onFocus={() => setDropdownOpen(true)}
+                  onFocus={() => { setDropdownOpen(true); setSearchFocused(true) }}
+                  onBlur={() => setSearchFocused(false)}
                   onKeyDown={(event) => { if (event.key === 'Enter') handleSearch() }}
                   className="!border-transparent !shadow-none home-search-keyword !rounded-xl !bg-gray-50 !px-3 !text-base"
                 />

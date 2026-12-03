@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Linh vật hero trang chủ chuyển động mềm và phản ứng với người dùng
+
+- Robot đứng ở hai mép trên ô tìm kiếm (cỡ 112px) thay vì tuần tra qua giữa che tiêu đề; hết một vòng nhịp thì lấy đà, nghiêng về hướng đi, lặn ra sau ô tìm kiếm rồi trồi lên ở mép kia.
+- Chuyển động phụ: thân co giãn theo nhịp lơ lửng, đầu đi trễ một nhịp quanh cổ, tay đung đưa quanh vai; đổi tư thế thì tay xoay từ vị trí cũ về (lò xo), đổi cảm xúc thì mặt nheo rồi mở.
+- Phản ứng: bấm vào ô tìm kiếm thì cúi nhìn và hỏi, đang gõ thì nghĩ, dừng tay thì giơ ngón cái nhắc Enter; rê chuột thì vẫy tay; bấm vào robot thì nảy lên và nói lần lượt các gợi ý; đầu và mắt nhìn theo con trỏ.
+- `ProcvMascot` có lớp móc cho thân, tay, nhóm đầu/mặt để nơi dùng tự thêm hiệu ứng; nơi dùng khác không đổi giao diện. CSS hiệu ứng nằm trong `home-mascot.css` (chunk lười); `prefers-reduced-motion` thì đứng yên.
+
 #### Added — Thu hồi tin nhắn trong ProCV Connect
 
 - Người gửi thu hồi được tin chữ, thẻ tin tuyển dụng, CV, tệp và ảnh của mình trong 60 giây sau khi gửi (`POST /{portal}/conversations/{id}/messages/{msg}/recall/`, throttle `chat_recall`); lời hẹn phỏng vấn và tin hệ thống không thu hồi.
