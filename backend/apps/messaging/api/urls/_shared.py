@@ -10,6 +10,7 @@ from ..views.conversations import (
     ConversationMessageFileView,
     ConversationMessageListCreateView,
     ConversationMessageReactionView,
+    ConversationMessageRecallView,
     ConversationReadView,
     ConversationUnreadCountView,
 )
@@ -64,5 +65,10 @@ def conversation_routes(portal, role, permission):
             'conversations/<str:public_id>/messages/<str:message_id>/reaction/',
             view(ConversationMessageReactionView),
             name=f'{portal}-conversation-message-reaction',
+        ),
+        path(
+            'conversations/<str:public_id>/messages/<str:message_id>/recall/',
+            view(ConversationMessageRecallView),
+            name=f'{portal}-conversation-message-recall',
         ),
     ]

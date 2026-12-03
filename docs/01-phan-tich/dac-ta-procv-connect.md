@@ -43,7 +43,10 @@ email nhắc cho tới khi đủ điều kiện lại.
 - Khi NTD chưa trả lời lần nào, ứng viên gửi tối đa `connect_candidate_unanswered_limit`
   tin (mặc định 3). NTD trả lời một lần thì bỏ giới hạn này.
 - Throttle: `chat_message_send` 30 tin/phút/người; `chat_conversation_start` 30/giờ;
-  `chat_reaction` 60/phút; cộng trần ghi theo tài khoản (ADR-0031).
+  `chat_reaction` 60/phút; `chat_recall` 30/phút; cộng trần ghi theo tài khoản (ADR-0031).
+- Thu hồi tin: người gửi thu hồi tin chữ/thẻ/tệp của mình trong 60 giây sau khi gửi (hỏi xác nhận
+  một lần); hai bên chỉ còn dòng "Tin nhắn đã được thu hồi", tệp bị xóa khỏi kho, cảm xúc bị gỡ.
+  Lời hẹn phỏng vấn không thu hồi (có luồng hủy riêng).
 - Thả cảm xúc: mỗi phía một cảm xúc trên một tin (bộ cố định 👍 ❤️ 😆 😮 😢 🙏), bấm lại để gỡ.
   Không tạo tin, không tính chưa đọc, không gửi email; hội thoại khóa thì không thả được,
   giới hạn tin của ứng viên khi NTD chưa trả lời không áp.
@@ -93,7 +96,7 @@ email nhắc cho tới khi đủ điều kiện lại.
 
 Kèm theo: "Đang soạn tin…", "Đã xem" ở tin cuối, ngăn ngày Hôm nay/Hôm qua, trạng thái
 gửi phía trình duyệt. Bảng emoji tự dựng, tải lười, không gọi CDN. Ngoài phạm vi bản đầu:
-sticker mascot ProCV, thu hồi tin, thả cảm xúc lên tin, mẫu trả lời nhanh của NTD, trạng
+sticker mascot ProCV, thu hồi tin, thả cảm xúc lên tin (hai mục này đã làm sau), mẫu trả lời nhanh của NTD, trạng
 thái "đang hoạt động".
 
 ## 5. Trạng thái tin nhắn (phía trình duyệt)
@@ -177,7 +180,7 @@ Chi tiết từng luồng ở sơ đồ tuần tự 43–47.
 | Bảng | Trường chính | Ràng buộc |
 | --- | --- | --- |
 | `Conversation` (`cnv`) | `job`, `candidate`, `company`, `origin` (application/invitation), `last_seq`, `last_message_at`, `last_message_preview`, `last_message_kind`, `last_sender_role`, `candidate_/recruiter_last_read_seq`, `candidate_/recruiter_unread`, `candidate_/recruiter_emailed_seq`, `recruiter_replied_at` | Duy nhất `(job, candidate)`; phía NTD = `job.posted_by` |
-| `Message` (`msg`) | `conversation`, `seq`, `sender` (null = hệ thống), `sender_role`, `kind`, `body`, `payload` (snapshot thẻ, sự kiện hệ thống), `shared_job`, `cv_version`, `interview`, `attachment_*`, `client_id`, `created_at`, `erased_at` | Duy nhất `(conversation, seq)` và `(sender, client_id)` |
+| `Message` (`msg`) | `conversation`, `seq`, `sender` (null = hệ thống), `sender_role`, `kind`, `body`, `payload` (snapshot thẻ, sự kiện hệ thống), `shared_job`, `cv_version`, `interview`, `attachment_*`, `client_id`, `created_at`, `erased_at`, `recalled_at` | Duy nhất `(conversation, seq)` và `(sender, client_id)` |
 | `InterviewAppointment` (`itv`) | `conversation`, `application`, `proposed_by`, `starts_at`, `duration_minutes`, `mode`, `location`, `meeting_url`, `note`, `status`, `candidate_note`, `responded_at`, `reminded_24h_at`, `reminded_1h_at`, `round_name`, `interviewers`, `ics_sequence` | Nhiều vòng mỗi hồ sơ, các vòng còn hiệu lực không trùng giờ (ADR-0035) |
 
 ## 9. API

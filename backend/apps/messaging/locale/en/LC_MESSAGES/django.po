@@ -184,6 +184,9 @@ msgstr "Withdrawn"
 msgid "Cảm xúc không hợp lệ."
 msgstr "Invalid reaction."
 
+msgid "Chỉ thu hồi được tin trong %(seconds)s giây sau khi gửi."
+msgstr "Messages can only be unsent within %(seconds)s seconds of sending."
+
 msgid "Lịch phỏng vấn đã bị hủy"
 msgstr "The interview was cancelled"
 

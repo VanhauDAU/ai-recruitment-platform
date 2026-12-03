@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — Thu hồi tin nhắn trong ProCV Connect
+
+- Người gửi thu hồi được tin chữ, thẻ tin tuyển dụng, CV, tệp và ảnh của mình trong 60 giây sau khi gửi (`POST /{portal}/conversations/{id}/messages/{msg}/recall/`, throttle `chat_recall`); lời hẹn phỏng vấn và tin hệ thống không thu hồi.
+- Thu hồi xóa nội dung với cả hai phía (giữ hàng để `seq` liền mạch), xóa tệp đính kèm khỏi kho, gỡ cảm xúc; bên kia nhận `chat.message.updated` ngay, danh sách hội thoại đổi xem trước thành "Tin nhắn đã được thu hồi".
+- Giao diện: nút thu hồi cạnh bong bóng của mình (hỏi xác nhận, tự ẩn khi hết 60 giây); tin đã thu hồi/xóa hiện một dòng chữ nghiêng trong khung viền thay cho bong bóng trống.
+
 #### Changed — Bảng dữ liệu có vách ngăn giữa các cột
 
 - `DataTable` (mọi bảng quản trị/NTD): đường kẻ dọc mảnh giữa các cột ở cả hàng tiêu đề và dòng dữ liệu, bỏ sau ô chọn/mở rộng; chế độ thẻ trên điện thoại giữ nguyên.

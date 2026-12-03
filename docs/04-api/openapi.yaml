@@ -9987,6 +9987,33 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/candidate/conversations/{public_id}/messages/{message_id}/recall/:
+    post:
+      operationId: candidate_conversations_messages_recall_create
+      summary: Thu hồi tin mình gửi với cả hai phía (trong 60 giây sau khi gửi)
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/candidate/conversations/{public_id}/read/:
     post:
       operationId: candidate_conversations_read_create
@@ -15173,6 +15200,33 @@ paths:
             schema:
               $ref: '#/components/schemas/ReactionRequest'
         required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/employer/conversations/{public_id}/messages/{message_id}/recall/:
+    post:
+      operationId: employer_conversations_messages_recall_create
+      summary: Thu hồi tin mình gửi với cả hai phía (trong 60 giây sau khi gửi)
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
       security:
       - jwtAuth: []
       responses:
