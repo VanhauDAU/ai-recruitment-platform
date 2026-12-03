@@ -2,7 +2,7 @@ import { InboxIcon, PaperclipIcon, Trash2Icon } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { getUploadStatePresentation } from '@/shared/api/upload-session'
-import { getIntlLocale } from '@/shared/config/i18n'
+import { getIntlLocale, m } from '@/shared/config/i18n'
 import { Combobox, FileDrop, IconButton } from '@/shared/ui/core'
 
 function SourceOption({ value, current, onSelect, title, note, disabled, children }) {
@@ -182,7 +182,7 @@ export default function CvSourcePanel({ cv, onBack, showActions = true }) {
             <FileDrop
               accept=".pdf,.docx"
               onFiles={([file]) => { setUploadFile(file); setImportError('') }}
-              aria-label="Chọn tệp CV"
+              aria-label={m.candidate_cv_source_file_label()}
             >
               <p className="mb-4 text-5xl text-[var(--brand-primary)]"><InboxIcon className="mx-auto" /></p>
               <p className="px-2 text-sm">Chọn hoặc kéo thả tệp CV vào đây</p>
@@ -192,7 +192,7 @@ export default function CvSourcePanel({ cv, onBack, showActions = true }) {
               <div className="mt-2 flex items-center gap-2 rounded px-1 py-0.5 text-sm text-slate-700 hover:bg-slate-50">
                 <PaperclipIcon aria-hidden className="shrink-0 text-slate-400" />
                 <span className="min-w-0 flex-1 truncate">{uploadFile.name}</span>
-                <IconButton label="Bỏ tệp đã chọn" size="xs" onClick={clearUpload}><Trash2Icon aria-hidden /></IconButton>
+                <IconButton label={m.candidate_cv_source_remove_file()} size="xs" onClick={clearUpload}><Trash2Icon aria-hidden /></IconButton>
               </div>
             )}
             {submitting && <p className="mt-2 text-xs leading-5 text-slate-500">Đang trích xuất và chuẩn hóa nội dung CV…</p>}

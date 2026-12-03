@@ -297,5 +297,8 @@
   "candidate_blog_search_keyword_label": "Vị trí, công ty, từ khóa",
   "candidate_blog_search_province_label": "Tỉnh/thành phố",
   "candidate_cv_pdf_progress_label": "Tiến độ tạo PDF",
-  "candidate_personal_info_email_hint": "Email dùng để đăng nhập, không đổi được tại đây."
+  "candidate_personal_info_email_hint": "Email dùng để đăng nhập, không đổi được tại đây.",
+  "candidate_cv_upload_drop_label": "Tải lên CV từ máy tính",
+  "candidate_cv_source_file_label": "Chọn tệp CV",
+  "candidate_cv_source_remove_file": "Bỏ tệp đã chọn"
 }

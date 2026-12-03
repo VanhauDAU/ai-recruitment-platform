@@ -297,5 +297,8 @@
   "candidate_blog_search_keyword_label": "Position, company, keyword",
   "candidate_blog_search_province_label": "Province/city",
   "candidate_cv_pdf_progress_label": "PDF progress",
-  "candidate_personal_info_email_hint": "Your sign-in email cannot be changed here."
+  "candidate_personal_info_email_hint": "Your sign-in email cannot be changed here.",
+  "candidate_cv_upload_drop_label": "Upload a CV from your computer",
+  "candidate_cv_source_file_label": "Choose a CV file",
+  "candidate_cv_source_remove_file": "Remove the selected file"
 }

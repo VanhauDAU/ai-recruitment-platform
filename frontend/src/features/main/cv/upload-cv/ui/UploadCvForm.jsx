@@ -2,6 +2,7 @@ import { CircleCheckIcon, CloudUploadIcon, FileTextIcon } from 'lucide-react'
 import { CV_ACCEPT, CV_UPLOAD_STANDARDS } from '../model/cv-upload-standards'
 import { useUploadCv } from '../model/use-upload-cv'
 import { Alert, Button, FileDrop } from '@/shared/ui/core'
+import { m } from '@/shared/config/i18n'
 
 /** Chọn/kéo thả một tệp CV, kiểm tra sớm rồi tải lên; báo `onUploaded(cv)` khi xong. */
 export default function UploadCvForm({ onUploaded, disabled = false }) {
@@ -15,7 +16,7 @@ export default function UploadCvForm({ onUploaded, disabled = false }) {
           filter={false}
           disabled={disabled || uploading}
           onFiles={([picked]) => choose(picked)}
-          aria-label="Tải lên CV từ máy tính"
+          aria-label={m.candidate_cv_upload_drop_label()}
           className="block"
         >
           <div className="px-4 py-3">
