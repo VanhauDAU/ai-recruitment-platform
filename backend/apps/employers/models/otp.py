@@ -10,8 +10,14 @@ class PhoneOtp(models.Model):
 
     A challenge never persists a plaintext destination or OTP. The encrypted
     fields only bridge transaction commit to the asynchronous SMS worker and are
-    removed by the retention job.
+    removed by the retention job. A ``firebase`` challenge carries no OTP: the
+    browser asks Firebase Auth to send and check the code, and the server only
+    accepts a Firebase ID token for the same number (ADR-0039).
     """
+
+    class Channel(models.TextChoices):
+        SMS = 'sms', 'Server-sent SMS'
+        FIREBASE = 'firebase', 'Firebase Phone Auth'
 
     class Purpose(models.TextChoices):
         INITIAL_VERIFICATION = 'initial_verification', 'Initial verification'
@@ -33,6 +39,7 @@ class PhoneOtp(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='phone_otps'
     )
     purpose = models.CharField(max_length=32, choices=Purpose.choices)
+    channel = models.CharField(max_length=16, choices=Channel.choices, default=Channel.SMS)
     dispatch_status = models.CharField(
         max_length=24,
         choices=DispatchStatus.choices,

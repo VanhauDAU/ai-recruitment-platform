@@ -7,7 +7,6 @@ import {
 } from '@/entities/account/employer-profile'
 import { publicAsset } from '@/shared/config/assets'
 import { m } from '@/shared/config/i18n'
-import { EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
 import { prefersReducedMotion } from '@/shared/lib/motion'
 import { Alert, LinkButton } from '@/shared/ui/core'
 import './verification-journey.css'
@@ -70,7 +69,7 @@ function StepCard({ step, active }) {
  * và bước đăng tin đầu tiên; bước đang cần làm được tô viền. Ẩn khi đã xong mọi bước, xác thực
  * còn hiệu lực và dữ liệu ứng viên đã mở.
  */
-export default function VerificationPanel({ account = {}, blocker, hasPassword, canPostJob, jobActionTarget }) {
+export default function VerificationPanel({ account = {}, blocker, canPostJob, jobActionTarget }) {
   const listRef = useRef(null)
   const verification = account.verification || {}
   const lifecycleTitle = LIFECYCLE_TITLES[account.recruiter_verification_status]
@@ -78,8 +77,7 @@ export default function VerificationPanel({ account = {}, blocker, hasPassword, 
     ...EMPLOYER_VERIFICATION_STEP_CONFIGS.map((step) => ({
       key: step.key,
       label: STEP_LABELS[step.key](),
-      // Chưa có mật khẩu thì trang xác thực hướng dẫn đặt mật khẩu trước khi xác thực SĐT.
-      to: step.key === 'phone_verified' && !hasPassword ? EMPLOYER_VERIFY_URL : step.to,
+      to: step.to,
       done: Boolean(verification[step.key]),
     })),
     {

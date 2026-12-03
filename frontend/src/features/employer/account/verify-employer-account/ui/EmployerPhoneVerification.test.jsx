@@ -17,7 +17,12 @@ const api = vi.hoisted(() => ({
 }))
 const session = vi.hoisted(() => ({
   refreshSession: vi.fn(),
-  user: { has_usable_password: true, phone: '' },
+  user: { phone: '' },
+}))
+const firebase = vi.hoisted(() => ({
+  confirmFirebasePhoneCode: vi.fn(),
+  firebasePhoneErrorMessage: vi.fn(() => null),
+  sendFirebasePhoneCode: vi.fn(),
 }))
 const toastModule = vi.hoisted(() => ({
   toast: { error: vi.fn(), success: vi.fn() },
@@ -35,6 +40,7 @@ vi.mock('@/entities/system/site-settings', async (importOriginal) => ({
   useSiteSettings: () => ({ settings: {} }),
 }))
 vi.mock('@/shared/lib/toast', () => toastModule)
+vi.mock('../api/firebase-phone', () => firebase)
 
 function renderPhoneVerification(initialEntry = '/tuyendung/app/xac-thuc-so-dien-thoai') {
   const client = new QueryClient({
@@ -59,7 +65,9 @@ describe('EmployerPhoneVerification', () => {
       if (typeof mock?.mockReset === 'function') mock.mockReset()
     })
     session.refreshSession.mockReset()
-    session.user = { has_usable_password: true, phone: '' }
+    session.user = { phone: '' }
+    firebase.confirmFirebasePhoneCode.mockReset()
+    firebase.sendFirebasePhoneCode.mockReset()
     toastModule.toast.error.mockReset()
     toastModule.toast.success.mockReset()
   })
@@ -85,7 +93,7 @@ describe('EmployerPhoneVerification', () => {
     expect(screen.queryByText(/gửi tới email/i)).not.toBeInTheDocument()
   })
 
-  it('creates one SMS challenge, polls it and never calls an availability oracle', async () => {
+  it('sends the code without asking for the password, polls it and never calls an availability oracle', async () => {
     api.getEmployerProfile.mockResolvedValue({
       contact_phone: '0912345678',
       onboarding: { phone_verified: false },
@@ -107,19 +115,42 @@ describe('EmployerPhoneVerification', () => {
 
     await screen.findByRole('heading', { name: 'Xác thực số điện thoại' })
     await user.click(screen.getByRole('button', { name: 'Gửi mã SMS' }))
-    await user.type(await screen.findByLabelText('Mật khẩu đăng nhập'), 'Password@123')
-    await user.click(screen.getByRole('button', { name: 'Xác nhận và gửi SMS' }))
 
     await waitFor(() => {
-      expect(api.sendEmployerPhoneOtp).toHaveBeenCalledWith(
-        '0912345678',
-        'Password@123',
-      )
+      expect(api.sendEmployerPhoneOtp).toHaveBeenCalledWith('0912345678')
       expect(api.getEmployerPhoneChallenge).toHaveBeenCalledWith('poc_live')
     })
     expect(await screen.findByText('Mã SMS đã được gửi')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Xác nhận mã SMS' })).toBeEnabled()
     expect(screen.queryByText(/email đăng nhập/i)).not.toBeInTheDocument()
+    expect(screen.queryByText('Mật khẩu đăng nhập')).not.toBeInTheDocument()
+    expect(firebase.sendFirebasePhoneCode).not.toHaveBeenCalled()
+  })
+
+  it('lets Firebase send and check the code, then sends only the ID token to the server', async () => {
+    api.getEmployerProfile
+      .mockResolvedValueOnce({ contact_phone: '0912345678', onboarding: { phone_verified: false } })
+      .mockResolvedValue({ verified_phone: '+84912345678', onboarding: { phone_verified: true } })
+    const firebaseConfig = { api_key: 'k', auth_domain: 'p.firebaseapp.com', project_id: 'p' }
+    const challenge = { public_id: 'poc_fb', channel: 'firebase', firebase: firebaseConfig, status: 'sent', can_verify: true }
+    api.sendEmployerPhoneOtp.mockResolvedValue(challenge)
+    api.getEmployerPhoneChallenge.mockResolvedValue(challenge)
+    api.verifyEmployerPhoneOtp.mockResolvedValue({ verified: true })
+    const confirmation = { confirm: vi.fn() }
+    firebase.sendFirebasePhoneCode.mockResolvedValue(confirmation)
+    firebase.confirmFirebasePhoneCode.mockResolvedValue('id-token')
+    const user = userEvent.setup()
+    renderPhoneVerification()
+
+    await screen.findByRole('heading', { name: 'Xác thực số điện thoại' })
+    await user.click(screen.getByRole('button', { name: 'Gửi mã SMS' }))
+    await user.type(await screen.findByPlaceholderText('000000'), '654321')
+    await user.click(screen.getByRole('button', { name: 'Xác nhận mã SMS' }))
+
+    await waitFor(() => expect(api.verifyEmployerPhoneOtp).toHaveBeenCalledWith('poc_fb', { firebaseIdToken: 'id-token' }))
+    expect(firebase.sendFirebasePhoneCode).toHaveBeenCalledWith(firebaseConfig, '0912345678')
+    expect(firebase.confirmFirebasePhoneCode).toHaveBeenCalledWith(confirmation, '654321')
+    expect(toastModule.toast.success).toHaveBeenCalledWith('Số điện thoại đã được xác thực.', expect.anything())
   })
 
   it('auto-navigates to the next incomplete step after OTP verification in verification flow', async () => {
@@ -151,8 +182,6 @@ describe('EmployerPhoneVerification', () => {
 
     await screen.findByRole('heading', { name: 'Xác thực số điện thoại' })
     await user.click(screen.getByRole('button', { name: 'Gửi mã SMS' }))
-    await user.type(await screen.findByLabelText('Mật khẩu đăng nhập'), 'Password@123')
-    await user.click(screen.getByRole('button', { name: 'Xác nhận và gửi SMS' }))
     await user.type(await screen.findByPlaceholderText('000000'), '123456')
     await user.click(screen.getByRole('button', { name: 'Xác nhận mã SMS' }))
 

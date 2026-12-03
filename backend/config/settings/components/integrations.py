@@ -179,14 +179,6 @@ EMPLOYER_SMS_ENDPOINT_URL = config('EMPLOYER_SMS_ENDPOINT_URL', default='').stri
 EMPLOYER_SMS_API_TOKEN = config('EMPLOYER_SMS_API_TOKEN', default='').strip()
 EMPLOYER_SMS_SENDER = config('EMPLOYER_SMS_SENDER', default='').strip()
 EMPLOYER_SMS_TEMPLATE_ID = config('EMPLOYER_SMS_TEMPLATE_ID', default='').strip()
-# Provider `speedsms`: EMPLOYER_SMS_API_TOKEN là access token SpeedSMS; sms_type 4
-# = brandname "Verify" (không cần đăng ký), 2 = đầu số ngẫu nhiên. Nội dung không
-# dấu và <= 160 ký tự để đi trọn một tin.
-EMPLOYER_SMS_SPEEDSMS_TYPE = config('EMPLOYER_SMS_SPEEDSMS_TYPE', default=4, cast=int)
-EMPLOYER_SMS_CONTENT_TEMPLATE = config('EMPLOYER_SMS_CONTENT_TEMPLATE', default='').strip() or (
-    'ProCV: Ma xac minh cua ban la {code}. Ma het han sau {ttl_minutes} phut. '
-    'Khong chia se ma nay voi bat ky ai.'
-)
 EMPLOYER_SMS_PAYLOAD_ENCRYPTION_KEY = config(
     'EMPLOYER_SMS_PAYLOAD_ENCRYPTION_KEY', default=''
 ).strip()
@@ -201,6 +193,14 @@ EMPLOYER_SMS_DISPATCH_STALE_SECONDS = config(
     'EMPLOYER_SMS_DISPATCH_STALE_SECONDS', default=300, cast=int
 )
 EMPLOYER_SMS_CHALLENGE_RETENTION_DAYS = 30
+# Provider `firebase` (ADR-0039): trình duyệt gọi Firebase Phone Auth gửi và kiểm mã,
+# server chỉ kiểm ID token theo project. Cấu hình web Firebase không phải bí mật:
+# API trả nó về cho trang xác thực nên frontend không cần biến môi trường riêng.
+FIREBASE_PROJECT_ID = config('FIREBASE_PROJECT_ID', default='').strip()
+FIREBASE_WEB_API_KEY = config('FIREBASE_WEB_API_KEY', default='').strip()
+FIREBASE_AUTH_DOMAIN = config('FIREBASE_AUTH_DOMAIN', default='').strip() or (
+    f'{FIREBASE_PROJECT_ID}.firebaseapp.com' if FIREBASE_PROJECT_ID else ''
+)
 EMPLOYER_SMS_EVENT_RETENTION_DAYS = 730
 
 # Xác thực email: TTL token (24h) và thời gian chờ giữa 2 lần gửi lại (giây).

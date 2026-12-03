@@ -46,6 +46,9 @@ msgstr "Your CV is missing information needed to apply: %(issues)s. Please updat
 msgid "Số năm kinh nghiệm \"đến\" phải lớn hơn hoặc bằng \"từ\"."
 msgstr "The \"to\" years of experience must be greater than or equal to \"from\"."
 
+msgid "Ngày kết thúc phải sau hoặc bằng ngày bắt đầu."
+msgstr "The end date must be on or after the start date."
+
 msgid "Hãy chọn hồ sơ, hoặc chọn xóa mọi hồ sơ đã đóng."
 msgstr "Choose applications, or choose to delete every closed one."
 

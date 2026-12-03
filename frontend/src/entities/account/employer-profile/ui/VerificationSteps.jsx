@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { m } from '@/shared/config/i18n'
-import { Badge, IconButton } from '@/shared/ui/core'
+import { Badge } from '@/shared/ui/core'
 import './verification-steps.css'
 
 const STEP_ICONS = {
@@ -43,15 +43,8 @@ function StatusIcon({ step, meta }) {
   return <Icon aria-hidden />
 }
 
-function StepAction({ step, onStepClick }) {
+function StepAction({ step }) {
   const label = step.actionLabel || step.label
-  if (onStepClick) {
-    return (
-      <IconButton label={label} onClick={() => onStepClick(step)}>
-        <ArrowRightIcon aria-hidden />
-      </IconButton>
-    )
-  }
   return (
     <Link to={step.to} aria-label={label} title={label} className="ds-btn ds-btn--ghost ds-btn--icon">
       <ArrowRightIcon aria-hidden />
@@ -62,10 +55,9 @@ function StepAction({ step, onStepClick }) {
 /**
  * Các bước xác thực NTD. `variant="list"`: mỗi bước một hàng (biểu tượng, tên, mô tả, trạng
  * thái, nút đi tới bước); `variant="compact"`: danh sách liên kết gọn cho thẻ/popover.
- * `steps`: `[{ key, label, description?, to, status, actionLabel? }]`; `onStepClick(step)`
- * thay điều hướng mặc định của nút (vd. hỏi mật khẩu trước khi xác thực số điện thoại).
+ * `steps`: `[{ key, label, description?, to, status, actionLabel? }]`.
  */
-export default function VerificationSteps({ steps = [], variant = 'list', onStepClick, className = '' }) {
+export default function VerificationSteps({ steps = [], variant = 'list', className = '' }) {
   if (variant === 'compact') {
     return (
       <ul className={`vsteps vsteps--compact ${className}`}>
@@ -100,7 +92,7 @@ export default function VerificationSteps({ steps = [], variant = 'list', onStep
               {meta.badge && <Badge tone={meta.tone}>{meta.badge()}</Badge>}
               {meta.complete
                 ? <span className="vsteps__done">{m.employer_profile_step_done()}</span>
-                : <StepAction step={step} onStepClick={onStepClick} />}
+                : <StepAction step={step} />}
             </div>
           </li>
         )

@@ -1,16 +1,9 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
-import { resolveEmployerVerificationState, VerificationSteps, withVerificationFlowParam } from '@/entities/account/employer-profile'
-import { useSession } from '@/entities/account/session'
-import { DEFAULT_SITE_SETTINGS, SupportContact, settingText, useSiteSettings } from '@/entities/system/site-settings'
+import { resolveEmployerVerificationState, VerificationSteps } from '@/entities/account/employer-profile'
+import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
-import { EMPLOYER_PASSWORD_SETTINGS_URL, EMPLOYER_PHONE_VERIFY_URL } from '@/shared/config/portals'
-import { Badge, Button, Dialog, LinkButton, Progress, TextLink } from '@/shared/ui/core'
-import { getPasswordSetupFromPhoneUrl } from '../model/phone-verification-navigation'
+import { Badge, Button, Progress } from '@/shared/ui/core'
 import { getEmployerVerificationProgress } from '../model/verification-progress'
 import EmployerVerificationLifecycleAlert from './EmployerVerificationLifecycleAlert'
-
-const PHONE_WITH_FLOW_URL = withVerificationFlowParam(EMPLOYER_PHONE_VERIFY_URL)
 
 function pendingApprovalBadge(status, statusLabel) {
   if (status === 'in_review') return { tone: 'info', label: m.employer_account_checklist_status_in_review() }
@@ -19,34 +12,9 @@ function pendingApprovalBadge(status, statusLabel) {
   return { tone: 'warning', label: m.employer_account_checklist_status_pending_header() }
 }
 
-// Tài khoản đăng ký bằng Google chưa có mật khẩu: phải đặt mật khẩu trước khi xác thực số điện thoại.
-function PasswordFirstDialog({ open, onClose }) {
-  const { settings } = useSiteSettings()
-  const supportEmail = settingText(settings.support_email, DEFAULT_SITE_SETTINGS.support_email)
-  return (
-    <Dialog open={open} onClose={onClose} title={m.employer_account_checklist_prompt_title()}>
-      <div className="flex flex-col gap-4 text-sm leading-6 text-fg-muted">
-        <p>{m.employer_account_checklist_prompt_1()}</p>
-        <p>{m.employer_account_checklist_prompt_2()}</p>
-        <LinkButton to={getPasswordSetupFromPhoneUrl(EMPLOYER_PASSWORD_SETTINGS_URL, PHONE_WITH_FLOW_URL)} variant="primary" block>
-          {m.employer_account_checklist_prompt_button()}
-        </LinkButton>
-        <div className="rounded-lg bg-subtle p-4 text-xs leading-5">
-          <p>{m.employer_account_checklist_support_intro()}</p>
-          <p>{m.employer_account_checklist_support_hotline()} <SupportContact icon={false} className="font-semibold text-brand-strong" /></p>
-          <p>Email: <TextLink href={`mailto:${supportEmail}`} className="font-semibold">{supportEmail}</TextLink></p>
-        </div>
-      </div>
-    </Dialog>
-  )
-}
-
 /** Năm bước chuẩn bị hồ sơ xác thực NTD với tiến độ và trạng thái chờ duyệt. */
 export default function EmployerVerificationChecklist({ profile, onContinue }) {
-  const { user } = useSession()
   const { siteName } = useSiteSettings()
-  const navigate = useNavigate()
-  const [passwordPromptOpen, setPasswordPromptOpen] = useState(false)
   const verificationCase = profile?.verification_case || {}
   const progress = getEmployerVerificationProgress(profile?.onboarding || {})
   const state = resolveEmployerVerificationState(profile, { siteName })
@@ -61,14 +29,6 @@ export default function EmployerVerificationChecklist({ profile, onContinue }) {
     status: state.verificationApproved && step.done ? 'approved' : step.status,
   }))
 
-  function openStep(step) {
-    if (step.key === 'phone_verified' && !user?.has_usable_password) {
-      setPasswordPromptOpen(true)
-      return
-    }
-    navigate(step.to)
-  }
-
   return (
     <div className="flex flex-col gap-5">
       <EmployerVerificationLifecycleAlert verificationCase={verificationCase} />
@@ -82,9 +42,8 @@ export default function EmployerVerificationChecklist({ profile, onContinue }) {
           : <strong className="text-sm text-brand-strong">{m.employer_account_checklist_progress({ percent: progress.percent })}</strong>}
       </div>
       <Progress value={progress.percent} label={m.employer_account_checklist_title()} />
-      <VerificationSteps steps={steps} onStepClick={openStep} />
+      <VerificationSteps steps={steps} />
       {onContinue && <Button variant="ghost" block onClick={onContinue}>{m.employer_account_checklist_later()}</Button>}
-      <PasswordFirstDialog open={passwordPromptOpen} onClose={() => setPasswordPromptOpen(false)} />
     </div>
   )
 }
