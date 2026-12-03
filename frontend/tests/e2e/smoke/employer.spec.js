@@ -1774,7 +1774,21 @@ test('employer applications: grouped CV workspace is clear across responsive lay
   await sheet.getByRole('button', { name: 'Đóng hộp thoại' }).click()
   await expect(sheet).toBeHidden()
   const candidateList = page.getByTestId('application-candidate-list')
-  await expect(candidateList.getByRole('combobox', { name: 'Lọc theo tin tuyển dụng' })).toBeVisible()
+  if (page.viewportSize().width < 640) {
+    // Điện thoại: trạng thái, tin, chiến dịch gom vào nút "Bộ lọc" (đang lọc theo một tin) mở tấm đáy.
+    await expect(page.getByRole('group', { name: 'Lọc trạng thái hồ sơ' })).toHaveCount(0)
+    await candidateList.getByRole('button', { name: 'Bộ lọc (1)' }).click()
+    const filterSheet = page.getByRole('dialog', { name: 'Bộ lọc' })
+    await expect(filterSheet.getByRole('group', { name: 'Lọc trạng thái hồ sơ' })).toBeVisible()
+    await expect(filterSheet.getByRole('combobox', { name: 'Tin tuyển dụng' })).toBeVisible()
+    await expect(filterSheet.getByRole('combobox', { name: 'Chiến dịch' })).toBeVisible()
+    await expectNoHorizontalOverflow(page)
+    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/filters-${page.viewportSize().width}.png` })
+    await filterSheet.getByRole('button', { name: 'Xem kết quả' }).click()
+    await expect(filterSheet).toBeHidden()
+  } else {
+    await expect(candidateList.getByRole('combobox', { name: 'Lọc theo tin tuyển dụng' })).toBeVisible()
+  }
   await expect(candidateList.getByRole('button', { name: 'Xem CV Frontend 2026 của Lê Văn Hậu' })).toBeVisible()
   await expect(candidateList.getByRole('button', { name: 'Xem CV Frontend bản đầu của Lê Văn Hậu' })).toBeVisible()
   await expectNoHorizontalOverflow(page)
