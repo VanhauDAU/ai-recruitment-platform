@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isUntitledCv, suggestedCvTitle, untitledCvTitle } from './cv-title'
+import { cvTitleSuggestions, isUntitledCv, untitledCvTitle } from './cv-title'
 
 describe('cv title', () => {
   it('treats blank and the placeholder title (any UI language) as untitled', () => {
@@ -10,8 +10,9 @@ describe('cv title', () => {
     expect(isUntitledCv('CV Marketing')).toBe(false)
   })
 
-  it('suggests "CV của {họ tên}" and nothing without a name', () => {
-    expect(suggestedCvTitle(' Lê Văn Hậu ')).toBe('CV của Lê Văn Hậu')
-    expect(suggestedCvTitle('')).toBe('')
+  it('suggests titles from the name and position, name first', () => {
+    expect(cvTitleSuggestions({ fullName: ' Lê Văn Hậu ', headline: 'Kỹ sư AI' })).toEqual(['CV của Lê Văn Hậu', 'CV Kỹ sư AI', 'CV Kỹ sư AI - Lê Văn Hậu'])
+    expect(cvTitleSuggestions({ fullName: 'An' })).toEqual(['CV của An'])
+    expect(cvTitleSuggestions({ fullName: '', headline: '' })).toEqual([])
   })
 })

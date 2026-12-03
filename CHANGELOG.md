@@ -8,6 +8,18 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Fixed — ProCV Connect ứng viên không cao hết màn hình
+
+- Quy tắc `all: revert-layer` của skin ứng viên khớp nhầm chính phần tử `.ds-native` (chữ "ds-native" chứa "ds-"), gỡ mất CSS ngoài layer của trang bọc: ProCV Connect mất `height: 100dvh` nên trống phần dưới, Lịch phỏng vấn (`iv-schedule`) mất viền/nền/khoảng cách, thư viện ảnh công ty mất bố cục. Nay chỉ khớp khi phần tử còn class `ds-*` khác (vd. `ds-dialog ds-native`), độ ưu tiên giữ nguyên.
+
+#### Changed — Lưu CV hiện bản xem trước ngay, hộp đặt tên mới, popup tạo CV, CV "từ đầu" có khung
+
+- Trang "Lưu CV thành công" hiện thẳng bản CV vừa lưu (thu nhỏ vừa khung, lật từng trang) thay vì chụp ảnh từng trang bằng `html-to-image` — thư viện này tải lại và nhúng base64 ~100 `@font-face` của `cv-fonts.css` cùng ảnh cho mỗi trang nên dòng "Đang tạo ảnh từ phiên bản CV vừa lưu…" kéo dài nhiều giây. Gỡ gói `html-to-image`. Smoke `cv-save-success.spec.js`.
+- Hộp "Đặt tên cho CV của bạn" thiết kế lại: biểu tượng + tiêu đề, ô "Tên CV của bạn" có bộ đếm ký tự, gợi ý bấm chọn nhanh ("CV của {họ tên}", "CV {vị trí}", "CV {vị trí} - {họ tên}"), mục còn trống hiện thành nhãn trong khung vàng, nút chính "Lưu CV".
+- Bấm "Tạo CV" ở trang mẫu hoặc hộp "Dùng mẫu" mở popup linh vật ProCV với các bước theo nguồn nội dung (dựng khung, điền nội dung gợi ý, lấy hồ sơ, mở trình sửa); không đóng được giữa chừng.
+- "Tạo CV từ đầu": nội dung trống nay có sẵn bốn mục chuẩn (Mục tiêu, Kinh nghiệm, Học vấn, Kỹ năng) ở dạng trống (`blank_cv_content`, dùng cho cả bản xem trước lẫn CV tạo ra) — trước chỉ có tên và liên hệ nên bản xem trước trắng trơn. Bản xem trước điền chữ gợi ý ("Họ và tên", "Vị trí công việc"…) để thấy bố cục mẫu.
+- Link trên trang lưu CV và breadcrumb trang mẫu không còn dính màu xanh dương mặc định của thẻ `a` (dùng `!text-*`).
+
 #### Fixed — Trình sửa CV: thanh Lưu CV bị header che, hỏi tên CV khi lưu
 
 - Bảng công cụ bên trái (Thêm mục…) cao hơn khung builder ~50px; bấm/gõ ở phần đáy bảng làm trình duyệt cuộn ngầm khung `overflow-hidden`, thanh "Lưu CV" trượt khuất sau header website. Bảng nay giới hạn theo chiều cao khung, khung builder và layout dùng `overflow-clip` để không thể bị cuộn ngầm. Smoke `cv-builder-chrome.spec.js` giữ hồi quy.

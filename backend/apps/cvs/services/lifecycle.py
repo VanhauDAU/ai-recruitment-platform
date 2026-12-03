@@ -12,10 +12,10 @@ from apps.cv_templates.models import (
     DEFAULT_EXPERIENCE_BAND,
     CvSampleContent,
     CvTemplate,
-    empty_content,
 )
 from apps.cv_templates.services import (
     CvCompositionError,
+    blank_cv_content,
     compose_cv_document,
     layout_for_content,
     overlay_actor_identity,
@@ -43,7 +43,7 @@ _CREATE_PENDING = 'pending'
 
 def _content_for_create(position, language, experience_band):
     if position is None:
-        return empty_content(language)
+        return blank_cv_content(language)
     return resolve_position_content(
         position=position,
         locale=language,

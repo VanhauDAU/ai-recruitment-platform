@@ -15,7 +15,7 @@ from apps.cv_templates.domain.content_tokens import materialize_tokens
 from apps.cv_templates.domain.section_registry import blank_section, get_section_contract
 from apps.jobs.models import JobCategory, JobCategoryLocalization
 
-from ..models import EXPERIENCE_BAND_ORDER, CvPositionProfile, CvSampleContent
+from ..models import EXPERIENCE_BAND_ORDER, CvPositionProfile, CvSampleContent, empty_content
 from .position_fields import SECTION_KEY as POSITION_DETAILS_KEY
 from .position_fields import apply_position_details
 
@@ -98,6 +98,18 @@ def _apply_section_preset(content, preset):
         key = section.get('section_key')
         section['enabled'] = enabled.get(key, False)
     sections.sort(key=lambda section: positions.get(section.get('section_key'), len(positions)))
+    return content
+
+
+# Khung của CV "Tạo từ đầu": các mục chuẩn ở dạng trống để ứng viên điền ngay,
+# thay vì một trang chỉ có tên (bản xem trước khi đó trắng trơn).
+BLANK_CV_SECTION_KEYS = ('summary', 'experience', 'education', 'skills')
+
+
+def blank_cv_content(locale):
+    """Nội dung CV trống có sẵn các mục chuẩn (mỗi mục một item trống)."""
+    content = empty_content(locale)
+    content['sections'] = [blank_section(key, locale, f'{key}_1') for key in BLANK_CV_SECTION_KEYS]
     return content
 
 

@@ -8,10 +8,9 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework.exceptions import ValidationError
 
-from apps.cv_templates.models.content_schema import empty_content
-
 from .composition import CvCompositionError, compose_cv_document, finalize_preview_document
 from .demo_identity import with_demo_identity
+from .position_content import blank_cv_content
 
 # Thời gian giữ document xem trước trong cache máy chủ (Redis).
 PREVIEW_CACHE_SECONDS = 300
@@ -33,7 +32,7 @@ def blank_position_content(*, locale, experience_band):
         'source': 'blank',
         'sample_content_public_id': None,
         'schema_version': 1,
-        'content_json': empty_content(locale),
+        'content_json': blank_cv_content(locale),
     }
 
 

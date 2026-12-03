@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { DEFAULT_CV_EXPERIENCE_BAND } from '@/entities/cv/cv-template'
 import { useCvSource } from '../model/use-cv-source'
+import CvCreatingDialog from './CvCreatingDialog'
 import CvSourcePanel from './CvSourcePanel'
 import CvSourcePreview from './CvSourcePreview'
 import { Dialog } from '@/shared/ui/core'
@@ -20,6 +21,7 @@ function ModalBody({ template, themeColor, locale, onCreated, onRequireLogin }) 
       <h3 className="mb-3.5 text-base font-bold text-[var(--brand-primary)]">Bạn muốn tạo CV từ?</h3>
       <CvSourcePanel cv={cv} />
     </div>
+    <CvCreatingDialog open={cv.submitting} source={cv.source} templateName={template.display_name} />
   </div>
 }
 
