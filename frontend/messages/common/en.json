@@ -175,5 +175,14 @@
   "common_cv_format_align_left": "Align left",
   "common_cv_format_align_center": "Align center",
   "common_cv_format_align_right": "Align right",
-  "common_cv_format_align_justify": "Justify"
+  "common_cv_format_align_justify": "Justify",
+  "common_cv_untitled_title": "Untitled CV",
+  "common_cv_suggested_title": "{name}'s CV",
+  "common_cv_title_dialog_title": "Name your CV",
+  "common_cv_title_dialog_hint": "A clear name makes your CVs easier to manage.",
+  "common_cv_title_dialog_label": "Your CV name",
+  "common_cv_title_dialog_placeholder": "e.g. Marketing CV - Nguyen An",
+  "common_cv_title_dialog_required": "Please enter a CV name.",
+  "common_cv_title_dialog_continue": "Continue",
+  "common_cv_title_dialog_incomplete": "Some sections are still empty: {sections}. Empty sections are hidden when the CV is viewed or downloaded."
 }

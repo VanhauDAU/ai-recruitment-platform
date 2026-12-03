@@ -7,7 +7,7 @@
 // danh sách vị trí) tự làm preview hiện ra mà không cần thao tác — lỗi CVT-0.
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { cvKeys, getMyCvs, importCvFile, retryCvImport, waitForCvImport } from '@/entities/cv/cv'
+import { cvKeys, getMyCvs, importCvFile, retryCvImport, untitledCvTitle, waitForCvImport } from '@/entities/cv/cv'
 import { cvTemplateKeys, CV_EXPERIENCE_BANDS, CV_LANGUAGES, DEFAULT_CV_EXPERIENCE_BAND, getCvPositionOptions } from '@/entities/cv/cv-template'
 import { useSession } from '@/entities/account/session'
 import { toast } from '@/shared/lib/toast'
@@ -155,7 +155,8 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
     try {
       if (source === 'upload') {
         setImportError('')
-        const queued = await importCvFile(uploadFile, uploadFile.name, {
+        // CV mới mang tên tạm; lần bấm "Lưu CV" đầu tiên trong builder sẽ hỏi tên.
+        const queued = await importCvFile(uploadFile, untitledCvTitle(), {
           templatePublicId: templateId,
           language: sampleLocale,
           themeColor,
@@ -166,9 +167,8 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
         await pollImport(queued.public_id)
         return
       }
-      const positionLabel = position?.display_name || position?.name_vi
       const cv = await createCvFromTemplate({
-        title: positionLabel && source === 'sample' ? `CV ${positionLabel} – ${template.display_name}` : `CV ${template.display_name}`,
+        title: untitledCvTitle(),
         template_public_id: templateId,
         language: source === 'sample' ? sampleLocale : locale,
         ...(themeColor ? { theme_color: themeColor } : {}),
