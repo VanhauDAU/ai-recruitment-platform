@@ -5,6 +5,9 @@ from tempfile import NamedTemporaryFile
 from django.core.management import call_command
 from django.test import TestCase
 
+from apps.employers.tests.factories import make_company, make_employer, publish_job
+from apps.jobs.models import JobSkill
+from apps.matching.models import MatchDocument
 from apps.skills.models import Skill, SkillGroup
 from apps.skills.selectors import skills_by_names
 from apps.skills.services import apply_skill_merge
@@ -33,6 +36,8 @@ class ApplySkillMergeTests(TestCase):
             report,
             {
                 'skills_created': 3,
+                'skills_renamed': 0,
+                'skills_merged': 0,
                 'aliases_added': 2,
                 'groups_created': 1,
                 'skills_grouped': 2,
@@ -93,3 +98,88 @@ class ApplySkillMergeTests(TestCase):
             call_command('apply_skill_merge', source.name, stdout=out)
 
         self.assertEqual(json.loads(out.getvalue())['aliases_added'], 2)
+
+    def test_rename_fixes_the_spelling_and_keeps_the_old_one_as_alias(self):
+        skill = Skill.objects.create(name='logistic')
+        Skill.objects.create(name='photoshop')
+
+        report = apply_skill_merge({'rename': {'logistic': 'Logistics', 'photoshop': 'Photoshop'}})
+
+        skill.refresh_from_db()
+        self.assertEqual((skill.name, skill.aliases), ('Logistics', ['logistic']))
+        # Chỉ khác chữ hoa thì không cần thêm tên gọi khác.
+        self.assertEqual(Skill.objects.get(name='Photoshop').aliases, [])
+        self.assertEqual(report['skills_renamed'], 2)
+        self.assertEqual(
+            apply_skill_merge({'rename': {'logistic': 'Logistics'}})['skills_renamed'], 0
+        )
+
+    def test_merge_moves_usages_and_rename_onto_an_existing_skill_merges(self):
+        employer = make_employer('hr@example.com')
+        job = publish_job(make_company(employer, name='Công ty A'), employer)
+        source = Skill.objects.create(name='SaaS/CRM')
+        Skill.objects.create(name='SaaS')
+        JobSkill.objects.create(job=job, skill=source)
+        Skill.objects.create(name='Vray')
+        Skill.objects.create(name='V-Ray')
+
+        report = apply_skill_merge({'rename': {'Vray': 'V-Ray'}, 'merge': {'SaaS/CRM': 'SaaS'}})
+
+        self.assertEqual(report['skills_merged'], 2)
+        self.assertEqual(JobSkill.objects.get(job=job).skill.name, 'SaaS')
+        self.assertEqual(Skill.objects.get(name='SaaS').aliases, ['SaaS/CRM'])
+        self.assertFalse(Skill.objects.filter(name__in=['SaaS/CRM', 'Vray']).exists())
+
+    def test_alias_already_held_by_another_skill_is_a_conflict(self):
+        Skill.objects.create(name='Kotlin Android', aliases=['Kotlin'])
+
+        report = apply_skill_merge({'aliases': {'Android (Kotlin)': ['Kotlin']}})
+
+        self.assertEqual(report['conflicts'], ['Kotlin'])
+        self.assertEqual(Skill.objects.get(name='Android (Kotlin)').aliases, [])
+
+    def test_renamed_and_regrouped_skills_update_stored_match_profiles(self):
+        skill = Skill.objects.create(name='photoshop')
+        other = Skill.objects.create(name='Excel')
+        employer = make_employer('hr@example.com')
+        document = MatchDocument.objects.create(
+            kind=MatchDocument.Kind.JOB,
+            job=publish_job(make_company(employer, name='Công ty A'), employer),
+            content_hash='x',
+            extractor_version='v',
+            model_version='m',
+            profile_json={
+                'skills': [
+                    {'skill_id': skill.pk, 'name': 'photoshop', 'group': '', 'counted': True},
+                    {'skill_id': other.pk, 'name': 'Excel', 'group': '', 'counted': True},
+                ]
+            },
+        )
+
+        apply_skill_merge(
+            {'rename': {'photoshop': 'Photoshop'}, 'groups': {'Thiết kế & đồ họa': ['Photoshop']}}
+        )
+
+        document.refresh_from_db()
+        self.assertEqual(
+            document.profile_json['skills'],
+            [
+                {
+                    'skill_id': skill.pk,
+                    'name': 'Photoshop',
+                    'group': 'Thiết kế & đồ họa',
+                    'counted': True,
+                },
+                {'skill_id': other.pk, 'name': 'Excel', 'group': '', 'counted': True},
+            ],
+        )
+
+    def test_seed_applies_the_catalog_and_keeps_aliases_added_later(self):
+        excel = Skill.objects.create(name='Excel', aliases=['Excel nâng cao'])
+
+        call_command('seed_skills', stdout=StringIO())
+
+        excel.refresh_from_db()
+        self.assertEqual(excel.aliases, ['Excel nâng cao', 'Microsoft Excel'])
+        self.assertEqual(Skill.objects.get(name='Photoshop').group.name, 'Thiết kế & đồ họa')
+        self.assertIn('Adobe Photoshop', Skill.objects.get(name='Photoshop').aliases)

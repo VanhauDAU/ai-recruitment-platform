@@ -14,6 +14,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Bảng danh sách (tin, báo cáo tin/công ty, công ty, cập nhật công ty, ứng viên, NTD, xác thực, tên miền, thông báo, blog, thẻ, cẩm nang, vị trí CV, yêu cầu dữ liệu, phiên, nhật ký) không còn cuộn ngang ở 1024/1280/1440px: thông tin phụ thành dòng phụ của ô chính, chuỗi dài cắt có title, cột thao tác chỉ còn icon. DataTable có `hideBelow: 'md'` ẩn cột phụ khi vùng bảng 641–960px. Ô chọn trong thanh lọc rộng vừa nhãn (thanh lọc thông báo, báo cáo công ty từng xếp mỗi ô một hàng).
 - Danh sách ứng viên/NTD bỏ xem nhanh: bấm dòng mở trang chi tiết, quay lại về đúng danh sách đã lọc. Chi tiết ứng viên có tổng quan hồ sơ nghề nghiệp, nhu cầu tìm việc, CV và đơn ứng tuyển gần nhất, khối tài khoản.
 - Cổng NTD: "CV ứng tuyển" trên điện thoại gom trạng thái, tin, chiến dịch vào nút "Bộ lọc" mở tấm đáy để danh sách lên ngay dưới ô tìm.
+#### Changed — Sắp xếp lại danh mục dữ liệu (kỹ năng, ngành nghề, lĩnh vực công ty)
+
+- Kỹ năng: 268 kỹ năng chưa có nhóm được xếp vào 32 nhóm (thêm 23 nhóm như Ngôn ngữ lập trình, Cloud, Marketing, Kế toán & thuế, Thiết kế & đồ họa…), thêm 120 tên gọi khác, sửa 23 tên viết sai ("photoshop", "logistic", "pjproject"…) và gộp 2 mục lỗi ("SaaS/CRM", "Thiết kế dòng gỗ óc chó"). Bảng nằm ở `apps/skills/seed_data/skill_catalog.json`, áp bằng `seed_skills`; chạy lại không đổi gì.
+- `apply_skill_merge` có thêm khóa `rename` và `merge`, coi tên gọi khác đã thuộc kỹ năng khác là xung đột. `seed_skills` cộng thêm tên gọi khác thay vì ghi đè (trước đây xóa mất "Excel nâng cao", "Viết test case"… do bảng gộp thêm).
+- Đổi tên hoặc nhóm kỹ năng (admin sửa, gán nhóm hàng loạt, bảng danh mục) cập nhật tên/nhóm trong hồ sơ đối sánh đã lưu (tín hiệu `skills_changed`), như khi gộp.
+- Ngành nghề: 8 → 16 nhóm nghề (Tài chính/Ngân hàng/Bảo hiểm, Y tế/Dược, Giáo dục/Đào tạo, Nhà hàng/Khách sạn/Du lịch, Xây dựng/Kiến trúc, Kỹ thuật/Sản xuất, Logistics/Xuất nhập khẩu/Mua hàng, Ngoại ngữ/Biên phiên dịch) và thêm nghề cho Kinh doanh, CNTT; 93 → 189 mục, vị trí mới có tên tiếng Anh.
+- Lĩnh vực công ty: migration `employers.0016` gộp 4 lĩnh vực trùng nghĩa do dữ liệu demo tạo ("Công nghệ thông tin" → "IT - Phần mềm", "Công nghệ - Viễn thông" → "Viễn thông", "Tài chính - Ngân hàng" → "Ngân hàng", "Sản xuất - Điện tử" → "Điện tử / Điện lạnh"), sửa "Thiết kế / Kiến trúc", thêm 17 lĩnh vực (Game, Ô tô / Xe máy, Thực phẩm / Đồ uống, Hàng không…).
+- Sau deploy chạy `seed_skills` và `seed_job_categories`.
 
 #### Changed — Cổng quản trị chuyển hẳn sang design system, frontend hết antd (đợt 3/4)
 

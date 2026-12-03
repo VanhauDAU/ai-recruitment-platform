@@ -5,14 +5,14 @@ DEMO_MEDIA_DIRECTORY = 'employers/demo'
 DEMO_BRAND_COLOURS = ['#0369a1', '#4338ca', '#6d28d9', '#be123c', '#c2410c', '#0f766e', '#334155']
 
 COMPANIES = [
-    ('FPT Software', '1000+', 'Công nghệ thông tin'),
-    ('Viettel Solutions', '1000+', 'Công nghệ - Viễn thông'),
-    ('VNG Corporation', '1000+', 'Công nghệ thông tin'),
-    ('Ngân hàng Techcombank', '1000+', 'Tài chính - Ngân hàng'),
+    ('FPT Software', '1000+', 'IT - Phần mềm'),
+    ('Viettel Solutions', '1000+', 'Viễn thông'),
+    ('VNG Corporation', '1000+', 'IT - Phần mềm'),
+    ('Ngân hàng Techcombank', '1000+', 'Ngân hàng'),
     ('Công ty CP MoMo', '500-1000', 'Fintech'),
     ('Shopee Việt Nam', '1000+', 'Thương mại điện tử'),
     ('Tập đoàn Vingroup', '1000+', 'Đa ngành'),
-    ('Công ty TNHH Quanta', '1000+', 'Sản xuất - Điện tử'),
+    ('Công ty TNHH Quanta', '1000+', 'Điện tử / Điện lạnh'),
 ]
 
 # top-level category name -> list of job titles

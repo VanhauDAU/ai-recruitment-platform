@@ -1,6 +1,14 @@
+import json
+from pathlib import Path
+
 from django.core.management.base import BaseCommand
 
 from apps.skills.models import Skill, SkillGroup
+from apps.skills.services import apply_skill_merge
+
+# Nhóm, tên gọi khác và các chỗ sửa cho phần danh mục ngoài SEED_SKILLS (kỹ năng nhập
+# từ tin thật). Chạy lại an toàn; xem apply_skill_merge.
+CATALOG = Path(__file__).resolve().parents[2] / 'seed_data' / 'skill_catalog.json'
 
 # Alias chỉ là cách viết khác của cùng một kỹ năng. Công cụ cụ thể (PyTorch, Jenkins,
 # Jest…) là kỹ năng riêng, không phải alias của khái niệm chung (Deep Learning, CI/CD,
@@ -59,12 +67,18 @@ class Command(BaseCommand):
         created, updated = 0, 0
         for name, group_name, aliases in SEED_SKILLS:
             group, _ = SkillGroup.objects.get_or_create(name=group_name)
-            _, was_created = Skill.objects.update_or_create(
-                name=name,
-                defaults={'group': group, 'aliases': aliases, 'is_active': True},
+            skill, was_created = Skill.objects.update_or_create(
+                name=name, defaults={'group': group, 'is_active': True}
             )
+            # Cộng thêm, không ghi đè: giữ tên gọi khác admin hay bảng gộp đã thêm.
+            missing = [alias for alias in aliases if alias not in (skill.aliases or [])]
+            if missing:
+                skill.aliases = [*(skill.aliases or []), *missing]
+                skill.save(update_fields=['aliases'])
             created += was_created
             updated += not was_created
         self.stdout.write(
             self.style.SUCCESS(f'Skills seeded: {created} created, {updated} updated.')
         )
+        report = apply_skill_merge(json.loads(CATALOG.read_text(encoding='utf-8')))
+        self.stdout.write(json.dumps(report, ensure_ascii=False))
