@@ -1,20 +1,19 @@
-import { Card } from 'antd'
 import { AdminMfaPanel } from '@/features/admin/account/manage-admin-mfa'
 import { ChangePasswordForm } from '@/features/common/account/change-password'
 import { SessionManager } from '@/features/common/account/session-management'
+import { m } from '@/shared/config/i18n'
+import { Panel } from '@/shared/ui/layout'
 
 export default function AdminSecurityPanel() {
   return (
-    <div className="space-y-5">
+    <div className="grid gap-4">
       <AdminMfaPanel />
-
-      <Card title="Đổi mật khẩu">
+      <Panel title="Đổi mật khẩu">
         <ChangePasswordForm defaultLogoutAllSessions />
-      </Card>
-
-      <Card title="Thiết bị đang đăng nhập">
-        <SessionManager />
-      </Card>
+      </Panel>
+      <Panel title={m.account_sessions_title()} description={m.account_sessions_subtitle()}>
+        <SessionManager heading={false} />
+      </Panel>
     </div>
   )
 }

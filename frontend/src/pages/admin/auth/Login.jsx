@@ -5,6 +5,8 @@ import { AuthLogo, getReturnUrl, LoginForm } from '@/features/common/account/aut
 import { AdminMfaChallenge } from '@/features/admin/account/verify-admin-mfa'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
+// Trang nằm trong AuthLayout chung (không qua AdminWorkspaceLayout) nên tự nạp utility của cổng quản trị.
+import '@/shared/ui/theme/workspace-utilities.css'
 
 // Cổng quản trị — sau này chạy trên subdomain riêng (vd. admin.procv.vn).
 // Không có link đăng ký: tài khoản admin chỉ tạo qua backend.

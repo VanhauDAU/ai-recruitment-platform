@@ -67,9 +67,8 @@ describe('AcceptAdminInvitation', () => {
     renderFeature()
     await screen.findByRole('heading', { name: 'Hoàn tất tài khoản quản trị' })
 
-    const passwordFields = screen.getAllByLabelText(/Mật khẩu mới|Xác nhận mật khẩu/)
-    await user.type(passwordFields[0], 'StrongPass123')
-    await user.type(passwordFields[1], 'StrongPass123')
+    await user.type(screen.getByLabelText('Mật khẩu mới'), 'StrongPass123')
+    await user.type(screen.getByLabelText('Nhập lại mật khẩu'), 'StrongPass123')
     await user.click(screen.getByRole('button', { name: 'Kích hoạt tài khoản' }))
 
     expect(await screen.findByText('Tài khoản Admin đã sẵn sàng')).toBeInTheDocument()
@@ -81,6 +80,19 @@ describe('AcceptAdminInvitation', () => {
         password_confirm: 'StrongPass123',
       })
     })
+  })
+
+  it('blocks a mismatched confirmation before calling the API', async () => {
+    const user = userEvent.setup()
+    renderFeature()
+    await screen.findByRole('heading', { name: 'Hoàn tất tài khoản quản trị' })
+
+    await user.type(screen.getByLabelText('Mật khẩu mới'), 'StrongPass123')
+    await user.type(screen.getByLabelText('Nhập lại mật khẩu'), 'StrongPass124')
+    await user.click(screen.getByRole('button', { name: 'Kích hoạt tài khoản' }))
+
+    expect(await screen.findByText('Mật khẩu nhập lại không khớp')).toBeInTheDocument()
+    expect(api.acceptAdminInvitation).not.toHaveBeenCalled()
   })
 
   it('rejects a missing token before any API request', () => {
