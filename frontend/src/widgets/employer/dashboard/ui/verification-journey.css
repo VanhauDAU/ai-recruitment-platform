@@ -1,0 +1,144 @@
+/*
+ * Khối xác thực Bảng tin NTD: vòng tiến độ, tiêu đề, thẻ bước cuộn ngang (220×74). Bước đang cần
+ * làm viền xanh, nút mũi tên đặc; bước xong có dấu tích, chữ nhạt; bước khóa xám. Họa tiết góc
+ * phải là ảnh trên R2. CSS riêng (tải lười cùng Bảng tin) để không đội CSS khởi tạo.
+ */
+.vj {
+  position: relative;
+  overflow: hidden;
+  padding: 16px 16px 10px;
+  border: 1px solid var(--ds-line);
+  border-radius: var(--ds-radius-panel);
+  background: var(--ds-surface);
+}
+.vj__decoration {
+  position: absolute;
+  top: -70px;
+  right: 40px;
+  width: 168px;
+  height: auto;
+  opacity: 0.9;
+  pointer-events: none;
+  user-select: none;
+}
+.vj__header { position: relative; display: flex; align-items: center; gap: 14px; }
+.vj__heading { min-width: 0; flex: 1; }
+.vj__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.vj__count { color: var(--ds-brand-strong); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vj__description { margin: 2px 0 0; color: var(--ds-fg-muted); font-size: 13.5px; line-height: 1.5; }
+.vj__actions { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
+.vj__arrow {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--ds-brand);
+  border-radius: 999px;
+  background: var(--ds-surface);
+  color: var(--ds-brand);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.vj__arrow:hover { background: var(--ds-brand); color: #fff; }
+.vj__arrow:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }
+.vj__arrow svg { width: 16px; height: 16px; }
+.vj__alert { position: relative; margin-top: 12px; }
+
+.vj-ring { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
+.vj-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.vj-ring circle { fill: none; stroke-width: 5; }
+.vj-ring__track { stroke: var(--ds-brand-soft); }
+.vj-ring__bar { stroke: var(--ds-brand); stroke-linecap: round; transition: stroke-dashoffset 0.6s ease; }
+.vj-ring span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-brand-strong);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.vj__steps {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0 0 8px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.vj__steps > li { flex: 0 0 220px; scroll-snap-align: start; }
+.vj-step {
+  position: relative;
+  display: grid;
+  height: 100%;
+  min-height: 74px;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px 40px 10px 12px;
+  border: 1px solid var(--ds-line);
+  border-radius: 12px;
+  background: var(--ds-surface);
+  color: var(--ds-fg);
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+a.vj-step:hover { border-color: var(--ds-line-strong); box-shadow: 0 2px 8px rgb(0 0 0 / 0.05); }
+a.vj-step:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 2px; }
+.vj-step__status { display: flex; color: var(--ds-fg-faint); }
+.vj-step__status svg { width: 18px; height: 18px; }
+.vj-step__title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.vj-step__go {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--ds-brand-soft);
+  color: var(--ds-brand);
+}
+.vj-step__go svg { width: 15px; height: 15px; }
+.vj-step[data-state='active'] { border-color: var(--ds-brand); }
+.vj-step[data-state='active'] .vj-step__title { color: var(--ds-brand-strong); }
+.vj-step[data-state='active'] .vj-step__go { background: var(--ds-brand); color: #fff; }
+.vj-step[data-state='done'] .vj-step__status { color: var(--ds-brand); }
+.vj-step[data-state='done'] .vj-step__title { color: var(--ds-fg-subtle); }
+.vj-step[data-state='locked'] { cursor: not-allowed; }
+.vj-step[data-state='locked'] .vj-step__title { color: var(--ds-fg-faint); }
+.vj-step[data-state='locked'] .vj-step__go { background: var(--ds-subtle); color: var(--ds-fg-faint); }
+
+@media (max-width: 639.98px) {
+  .vj__header { flex-wrap: wrap; align-items: flex-start; }
+  .vj__actions { width: 100%; }
+  .vj__arrow { display: none; }
+  .vj__decoration { right: -20px; }
+  .vj__steps > li { flex-basis: 200px; }
+}

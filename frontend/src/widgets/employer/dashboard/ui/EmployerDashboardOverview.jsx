@@ -21,21 +21,24 @@ import { RecentApplicationsPanel, RecentJobsPanel } from './RecentRecruitmentPan
 import RecruitmentFunnelPanel from './RecruitmentFunnelPanel'
 import UpcomingInterviewsPanel from './UpcomingInterviewsPanel'
 import VerificationPanel from './VerificationPanel'
+import './dashboard-overview.css'
 
 const todayFormatter = new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
 // Cột chính: việc theo từng tin và ứng viên; cột phụ: phễu, lịch hẹn, huy hiệu.
 const COLUMNS = 'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]'
 
+// Cùng lưới .ds-stat-tiles với số liệu thật để bố cục 2×2 cạnh banner không nhảy khi tải xong.
+const statsLoading = (
+  <div className="ds-stat-tiles" aria-busy="true">
+    {[0, 1, 2, 3].map((index) => <Skeleton key={index} height={84} radius={12} />)}
+  </div>
+)
+
 const loading = (
-  <div className="flex flex-col gap-4" aria-busy="true">
-    <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-      {[0, 1, 2, 3].map((index) => <Skeleton key={index} height={84} radius={12} />)}
-    </div>
-    <div className={COLUMNS}>
-      <Skeleton height={480} radius={12} />
-      <Skeleton height={360} radius={12} />
-    </div>
+  <div className={COLUMNS} aria-busy="true">
+    <Skeleton height={480} radius={12} />
+    <Skeleton height={360} radius={12} />
   </div>
 )
 
@@ -76,7 +79,13 @@ export default function EmployerDashboardOverview() {
           </>
         )}
       />
-      <EmployerPromoBanners />
+      {/* Banner tải riêng: lỗi dashboard vẫn hiện banner; số liệu nằm cạnh banner khi đủ rộng. */}
+      <div className="dash-top">
+        <div className="dash-top__grid">
+          <EmployerPromoBanners />
+          {dashboardQuery.isPending ? statsLoading : dashboardQuery.data && <DashboardStats summary={dashboardQuery.data.summary} />}
+        </div>
+      </div>
       <QueryState query={dashboardQuery} skeleton={loading} errorTitle={m.employer_workspace_dash_load_error()} isEmpty={() => false}>
         {(data) => (
           <>
@@ -84,8 +93,9 @@ export default function EmployerDashboardOverview() {
               account={data.account}
               blocker={readinessKnown && !readiness.candidateDataAccess ? candidateBlocker : null}
               hasPassword={Boolean(user?.has_usable_password)}
+              canPostJob={readinessKnown && readiness.jobWorkspaceReady}
+              jobActionTarget={jobActionTarget}
             />
-            <DashboardStats summary={data.summary} />
             <div className={COLUMNS}>
               <div className="flex min-w-0 flex-col gap-4">
                 <RecentJobsPanel jobs={data.recent_jobs} jobActionTarget={jobActionTarget} />

@@ -8,6 +8,16 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Bảng tin NTD: khối xác thực dạng thẻ bước cuộn ngang
+
+- Khối "Hoàn thiện workspace tuyển dụng" có vòng tiến độ %, số bước và 6 thẻ bước cuộn ngang (5 bước xác thực + "Đăng tin tuyển dụng đầu tiên"), nút mũi tên cuộn từng thẻ. Bước cần làm đầu tiên viền xanh (`aria-current="step"`), bước xong có dấu tích, bước đăng tin khóa (xám, `aria-disabled`) khi workspace chưa được đăng tin. Trước đây chỉ liệt kê bước còn thiếu dạng chip.
+- Khối hiện tới khi đăng tin đầu tiên (trước đây ẩn ngay khi xác thực xong). Họa tiết chấm góc phải là ảnh `site/illustrations/employer-verification-chevron.webp` trên R2; CSS riêng `verification-journey.css` tải cùng Bảng tin.
+
+#### Changed — Bảng tin NTD: số liệu lên cạnh dải banner trên màn rộng
+
+- Khi vùng nội dung rộng từ 1400px và có banner, 4 ô số liệu (tin đang tuyển, hồ sơ mới, hồ sơ 7 ngày, phỏng vấn sắp tới) nằm cạnh dải banner thành lưới 2×2 cao bằng banner, lấp khoảng trống bên phải. Hẹp hơn hoặc không có banner thì vẫn là một hàng dưới banner. Đo bằng container query nên đúng cả khi thu gọn sidebar.
+- Số liệu đọc thẳng từ query dashboard (khung chờ cùng lưới để không nhảy bố cục); khối xác thực tài khoản chuyển xuống dưới hàng banner + số liệu.
+
 #### Added — Sidebar NTD "Quản lý CV" và trang "Quản lý yêu cầu kết nối CV"
 
 - Nhóm sidebar có trang riêng (`NavMenu`: nhóm thêm `to` + `activeKey`): bấm tên là vào trang, chỉ nút mũi tên (nhãn "Mục con của …") mới mở/thu mục con; sidebar thu gọn thì menu bật ra có trang cha ở đầu. "CV ứng tuyển" thành nhóm **Quản lý CV** (vào danh sách CV, giữ số CV chưa xem) với mục con **Quản lý yêu cầu kết nối CV**; "Tài khoản" vào thẳng cài đặt tài khoản, bỏ mục con "Cài đặt tài khoản".
