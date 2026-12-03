@@ -1,5 +1,5 @@
 import { SearchIcon } from 'lucide-react'
-import { Empty, Pagination } from 'antd'
+import { Pagination } from 'antd'
 import { useMemo, useState } from 'react'
 import {
   KNOWLEDGE_ROOT,
@@ -13,6 +13,7 @@ import KnowledgeCategorySidebar from './KnowledgeCategorySidebar'
 import KnowledgeQuestionList from './KnowledgeQuestionList'
 import { KnowledgeError, KnowledgeLoading, KnowledgeNotFound } from './KnowledgeStates'
 import './public-knowledgebase.css'
+import { EmptyState } from '@/shared/ui/core'
 
 function groupArticles(articles, categories) {
   const groups = new Map()
@@ -103,7 +104,7 @@ export default function PublicKnowledgeBrowser({ categorySlug }) {
             <KnowledgeError onRetry={state.retry} />
           ) : state.data.results.length === 0 ? (
             <div className="knowledge-empty">
-              <Empty description={searchActive ? 'Không tìm thấy câu hỏi phù hợp.' : 'Chuyên mục chưa có câu hỏi công khai.'} />
+              <EmptyState illustration="default" description={searchActive ? 'Không tìm thấy câu hỏi phù hợp.' : 'Chuyên mục chưa có câu hỏi công khai.'} />
             </div>
           ) : searchActive ? (
             <div className="knowledge-groups">

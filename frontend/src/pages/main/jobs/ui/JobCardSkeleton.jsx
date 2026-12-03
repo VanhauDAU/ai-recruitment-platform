@@ -1,12 +1,12 @@
-import { Skeleton } from 'antd'
 import './job-card.css'
+import { Skeleton, SkeletonBlock } from '@/shared/ui/core'
 
 export default function JobCardSkeleton() {
   return (
     <div className="job-card flex gap-4 rounded-xl border border-gray-200 bg-white p-4">
-      <Skeleton.Avatar active shape="square" size={80} className="job-card__logo-skeleton !rounded-lg" />
+      <Skeleton width={80} height={80} radius={6} className="job-card__logo-skeleton !rounded-lg" />
       <div className="flex-1">
-        <Skeleton active title={{ width: '55%' }} paragraph={{ rows: 2, width: ['35%', '70%'] }} />
+        <SkeletonBlock title="55%" rows={2} widths={['35%', '70%']} />
       </div>
     </div>
   )

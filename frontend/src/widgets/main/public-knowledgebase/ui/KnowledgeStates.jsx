@@ -1,13 +1,14 @@
-import { Button, Result, Skeleton } from 'antd'
+import { Button, Result } from 'antd'
 import { Link } from 'react-router'
 import { KNOWLEDGE_ROOT } from '@/entities/content/knowledgebase'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 export function KnowledgeLoading() {
   return (
     <div className="knowledge-state knowledge-state--loading" aria-label="Đang tải nội dung trợ giúp">
-      <Skeleton active paragraph={{ rows: 2 }} />
-      <Skeleton active paragraph={{ rows: 5 }} />
-      <Skeleton active paragraph={{ rows: 5 }} />
+      <SkeletonBlock rows={2} />
+      <SkeletonBlock rows={5} />
+      <SkeletonBlock rows={5} />
     </div>
   )
 }

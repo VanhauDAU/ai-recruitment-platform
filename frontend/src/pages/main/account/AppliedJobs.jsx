@@ -1,6 +1,6 @@
 import { BanIcon, CalendarIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, FileTextIcon, InfoIcon, MessageCircleIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Empty, Pagination, Skeleton, Tooltip } from 'antd'
+import { Button, Pagination } from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CANDIDATE_APPLICATION_FILTERS, applicationKeys, getCandidateApplications, useApplicationRules } from '@/entities/application/application'
@@ -10,7 +10,7 @@ import { useSiteSettings } from '@/entities/system/site-settings'
 import { CandidateApplicationActions } from '@/features/main/application/manage-candidate-application'
 import { m } from '@/shared/config/i18n'
 import { MASCOT_SCENES, MascotEmpty } from '@/shared/ui/mascot'
-import { LoadingState } from '@/shared/ui/core'
+import { EmptyState, LoadingState, SkeletonBlock, Tooltip } from '@/shared/ui/core'
 import {
   APPLICATION_STAGES,
   buildApplicationTimeline,
@@ -113,7 +113,7 @@ function ApplicationProgress({ application }) {
             <span className="applied-job__step-label">
               {stopped ? 'NTD ngừng tuyển' : stage.label}
               {!stopped && stage.hint && (
-                <Tooltip title={stage.hint}>
+                <Tooltip content={stage.hint}>
                   <InfoIcon aria-label={stage.hint} />
                 </Tooltip>
               )}
@@ -225,7 +225,7 @@ export default function AppliedJobs() {
   // Chỉ tin đầu tiên mở sẵn; các tin sau đóng cho tới khi người dùng bấm mở.
   const [toggledIds, setToggledIds] = useState(() => new Set())
 
-  if (applicationsQuery.isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 10 }} />} />
+  if (applicationsQuery.isLoading) return <LoadingState delay={600} fallback={<SkeletonBlock rows={10} />} />
 
   // Earlier submissions replaced by a resubmission are history, not listed.
   const applications = (applicationsQuery.data || []).filter((item) => item.is_current !== false)
@@ -281,7 +281,7 @@ export default function AppliedJobs() {
                 onToggle={() => toggle(application.public_id)}
               />
             ))}
-            {!visible.length && <Empty description="Không có hồ sơ nào ở trạng thái này" />}
+            {!visible.length && <EmptyState illustration="default" description="Không có hồ sơ nào ở trạng thái này" />}
           </div>
           {visible.length > PAGE_SIZE && (
             <Pagination

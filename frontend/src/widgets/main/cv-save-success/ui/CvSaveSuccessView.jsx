@@ -1,5 +1,5 @@
 import { ArrowRightIcon, CheckIcon, CircleCheckIcon, MapPinIcon, PencilIcon, RotateCwIcon, ShieldCheckIcon, StarIcon } from 'lucide-react'
-import { Alert, Button, Skeleton } from 'antd'
+import { Alert, Button } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { toBlob } from 'html-to-image'
 import { Link } from 'react-router'
@@ -8,7 +8,7 @@ import { formatLocations, formatSalary, getCvJobRecommendations, jobDetailPath }
 import { CvDownloadButton } from '@/features/main/cv/export-cv-pdf'
 import { RecruiterVisibilityControl } from '@/features/main/cv/update-recruiter-visibility'
 import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
-import { LoadingState } from '@/shared/ui/core'
+import { LoadingState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
 
 function displayCvTitle(title) {
   const normalized = (title || '').trim()
@@ -97,7 +97,7 @@ function SavedVersionImage({ version, title, onError }) {
         <img src={imageUrl} alt={`Ảnh xem trước ${title}`} className="h-full w-full object-contain object-top" />
       ) : (
         <div className="w-full px-8 text-center">
-          <Skeleton.Image active className="!h-52 !w-full" />
+          <SkeletonImage className="!h-52 !w-full" />
           <p className="mt-4 text-sm font-medium text-slate-400">Đang tạo ảnh từ phiên bản CV vừa lưu…</p>
         </div>
       )}
@@ -130,7 +130,7 @@ function CvPreviewCard({ cv, version, publicId, previewError, onCaptureError, on
           </div>
         ) : (
           <div className="w-full px-8 text-center">
-            <Skeleton.Image active className="!h-52 !w-full" />
+            <SkeletonImage className="!h-52 !w-full" />
             <p className="mt-4 text-sm font-medium text-slate-400">Đang tải phiên bản CV vừa lưu…</p>
           </div>
         )}
@@ -245,7 +245,7 @@ export default function CvSaveSuccessView({ publicId, savedCv = null, savedVersi
   }, [cv?.latest_version_public_id, previewRetry, publicId, version])
 
   if (error) return <div className="mx-auto max-w-3xl px-4 py-16"><Alert showIcon type="error" title="Không thể tải CV vừa lưu" description="Vui lòng quay lại trang quản lý CV và thử lại." action={<Link to="/tai-khoan/cv-cua-toi">Quản lý CV</Link>} /></div>
-  if (!cv) return <div className="mx-auto grid max-w-[1180px] gap-6 px-4 py-8 lg:grid-cols-[410px_1fr]"><Skeleton active paragraph={{ rows: 16 }} /><Skeleton active paragraph={{ rows: 14 }} /></div>
+  if (!cv) return <div className="mx-auto grid max-w-[1180px] gap-6 px-4 py-8 lg:grid-cols-[410px_1fr]"><SkeletonBlock rows={16} /><SkeletonBlock rows={14} /></div>
 
   const jobs = recommendations || { results: [], related_positions: [], focus_keyword: '' }
   const viewAllPath = jobs.focus_keyword ? `/viec-lam?search=${encodeURIComponent(jobs.focus_keyword)}` : '/viec-lam'
@@ -271,7 +271,7 @@ export default function CvSaveSuccessView({ publicId, savedCv = null, savedVersi
           <section>
             <h2 className="mb-4 text-2xl font-extrabold text-[#26384a]">Việc làm {jobs.focus_keyword && <>&ldquo;{jobs.focus_keyword}&rdquo; </>}phù hợp với CV của bạn</h2>
             {!recommendations ? (
-              <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 5 }} />} />
+              <LoadingState delay={600} fallback={<SkeletonBlock rows={5} />} />
             ) : jobs.consent_required ? (
               <div className="rounded-2xl border border-[var(--brand-primary)]/20 bg-white p-7 text-center shadow-sm">
                 <ShieldCheckIcon className="text-3xl" />

@@ -1,6 +1,13 @@
+import { useCallback } from 'react'
 import { useJobImpression } from '../model/use-job-impression'
 
-export default function JobImpressionBoundary({ as: Component = 'div', slug, ...props }) {
+/** Bọc phần tử đếm lượt hiển thị tin; ghép ref với ref nơi dùng truyền vào (vd. Tooltip). */
+export default function JobImpressionBoundary({ as: Component = 'div', slug, ref, ...props }) {
   const impressionRef = useJobImpression(slug)
-  return <Component ref={impressionRef} {...props} />
+  const setRef = useCallback((node) => {
+    impressionRef.current = node
+    if (typeof ref === 'function') ref(node)
+    else if (ref) ref.current = node
+  }, [impressionRef, ref])
+  return <Component ref={setRef} {...props} />
 }

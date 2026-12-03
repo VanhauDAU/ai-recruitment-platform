@@ -1,7 +1,7 @@
 import { BellIcon, ChevronRightIcon } from 'lucide-react'
-import { Skeleton, Tooltip } from 'antd'
 import { Link } from 'react-router'
 import { formatNumber } from '@/entities/job/job'
+import { Skeleton, Tooltip } from '@/shared/ui/core'
 
 export default function JobListHeader({
   canCreateJobAlert = true,
@@ -29,12 +29,12 @@ export default function JobListHeader({
         <h1 className="job-list-title flex min-w-0 items-center gap-x-1.5 overflow-hidden whitespace-nowrap text-lg font-semibold text-gray-900">
           <span className="shrink-0">Tuyển dụng</span>
           {loading ? (
-            <Skeleton.Input active size="small" style={{ width: 90, verticalAlign: 'middle' }} />
+            <Skeleton width={90} height={24} className="inline-block align-middle" />
           ) : (
             <span className="shrink-0 text-[var(--brand-primary)]">{formatNumber(count)} việc làm</span>
           )}
           {!loading && contextLabel && (
-            <Tooltip title={fullContextLabel || contextLabel}>
+            <Tooltip content={fullContextLabel || contextLabel}>
               <span className={`min-w-0 truncate ${isLocationContext ? 'text-[var(--brand-primary)]' : ''}`}>
                 {contextLabel}
               </span>
@@ -49,7 +49,7 @@ export default function JobListHeader({
             <>
               <Link to="/viec-lam" className="shrink-0 hover:text-[var(--brand-primary)]">Việc làm</Link>
               <ChevronRightIcon className="shrink-0 text-[10px]" />
-              <Tooltip title={`${fullLocationSummary} mới (sau sáp nhập)`}>
+              <Tooltip content={`${fullLocationSummary} mới (sau sáp nhập)`}>
                 <span className="min-w-0 truncate text-gray-700">
                   {locationSummary} mới (sau sáp nhập)
                 </span>

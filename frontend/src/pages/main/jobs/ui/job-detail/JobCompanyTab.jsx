@@ -1,5 +1,4 @@
 import { ChevronRightIcon, ExternalLinkIcon } from 'lucide-react'
-import { Skeleton } from 'antd'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { COMPANY_JOBS_TAB, companyDetailPath, jobCompanyPath } from '@/entities/company/company'
@@ -7,6 +6,7 @@ import { EXPERIENCE_YEARS_LABELS, formatLocations, formatSalary, jobDetailPath }
 import { m } from '@/shared/config/i18n'
 import useCompanyOtherJobs from '../../model/use-company-other-jobs'
 import { CompanyCard } from './JobDetailSidebar'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 /** Tab "Công ty" trên mobile: thẻ công ty, giới thiệu, dải việc làm cùng công ty cuộn ngang. */
 export default function JobCompanyTab({ job, active }) {
@@ -67,7 +67,7 @@ function CompanyJobsRail({ job, enabled }) {
       </div>
       <div className="job-company-rail" aria-label={m.candidate_job_detail_company_jobs_rail()}>
         {isPending
-          ? <div className="job-company-rail__item job-company-mini"><Skeleton active title={false} paragraph={{ rows: 3 }} /></div>
+          ? <div className="job-company-rail__item job-company-mini"><SkeletonBlock title={false} rows={3} /></div>
           : jobs.map((item) => <CompanyJobMini key={item.public_id} job={item} />)}
       </div>
     </section>

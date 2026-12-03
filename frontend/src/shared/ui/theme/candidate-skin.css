@@ -47,6 +47,8 @@
   --ds-btn-hover-fg: var(--ds-brand-hover);
   --ds-control-px: 11px;
   --ds-backdrop: rgb(0 0 0 / 0.45);
+  --ds-skeleton-from: rgb(0 0 0 / 0.06);
+  --ds-skeleton-to: rgb(0 0 0 / 0.15);
   --ds-control-hover-border: var(--ds-brand-hover);
 }
 
@@ -68,3 +70,63 @@
 :root[data-skin='candidate'] :is(.ds-popup, .ds-dialog, .ds-sheet) { line-height: 1.5714; }
 /* Dropdown antd với panel tự vẽ vẫn đặt cỡ chữ 14px cho gốc lớp nổi. */
 :root[data-skin='candidate'] .ds-popover--bare { font-size: 14px; line-height: 1.5714; }
+
+/* ---- Dáng từng component theo antd cũ (chỉ cổng ứng viên) ----
+   CSS core nằm trong @layer components, khối này ngoài layer nên thắng cả trạng thái của core:
+   ghi đè màu nền/viền thì phải khai lại trạng thái chọn/bật ngay bên dưới. */
+:root[data-skin='candidate'] {
+  & .ds-tooltip {
+    min-height: 32px;
+    max-width: 250px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgb(0 0 0 / 0.85);
+    box-shadow: var(--ds-shadow-overlay);
+    font-size: 14px;
+    line-height: 1.5714;
+  }
+
+  & .ds-option { min-height: 32px; padding: 5px 12px; border-radius: 4px; line-height: 22px; }
+  & .ds-option[data-highlighted] { background: rgb(0 0 0 / 0.04); }
+  & .ds-option[data-selected] { background: color-mix(in srgb, var(--ds-brand) 15%, #ffffff); color: var(--ds-fg); }
+  & .ds-option__check { display: none; }
+
+  & .ds-alert {
+    gap: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+    line-height: 1.5714;
+  }
+  & .ds-alert__icon > svg { width: 14px; height: 14px; }
+  & .ds-alert__icon { margin-top: 4px; }
+  & .ds-alert__title { font-weight: 400; }
+  & .ds-alert__description { color: var(--ds-fg); }
+  & .ds-alert:has(.ds-alert__title + .ds-alert__description) { gap: 12px; padding: 20px 24px; }
+  & .ds-alert:has(.ds-alert__title + .ds-alert__description) .ds-alert__title { margin-bottom: 4px; font-size: 16px; }
+  & .ds-alert:has(.ds-alert__title + .ds-alert__description) .ds-alert__icon > svg { width: 24px; height: 24px; }
+  & .ds-alert--info { --ds-alert-bg: #e6f4ff; --ds-alert-line: #91caff; }
+  & .ds-alert--success { --ds-alert-bg: #f6ffed; --ds-alert-line: #b7eb8f; }
+  & .ds-alert--warning { --ds-alert-bg: #fffbe6; --ds-alert-line: #ffe58f; }
+  & .ds-alert--danger { --ds-alert-bg: #fff2f0; --ds-alert-line: #ffccc7; }
+
+  & .ds-pager { min-width: 32px; height: 32px; border: 1px solid transparent; border-radius: 8px; color: var(--ds-fg); }
+  & .ds-pager:hover:not(:disabled, [aria-current='page']) { background: rgb(0 0 0 / 0.06); }
+  & .ds-pager[aria-current='page'] { border-color: var(--ds-brand); background: var(--ds-surface); color: var(--ds-brand); }
+
+  & .ds-check-label { line-height: 22px; }
+  & .ds-checkbox, & .ds-radio { width: 16px; height: 16px; margin-top: 3px; border-width: 1px; border-color: #d9d9d9; }
+  & .ds-checkbox { border-radius: 4px; }
+  & .ds-checkbox:is([data-checked], [data-indeterminate]), & .ds-radio[data-checked] { border-color: var(--ds-brand); }
+  & .ds-checkbox > span > svg { width: 11px; height: 11px; }
+  & .ds-radio[data-checked] { background: var(--ds-brand); }
+  & .ds-radio__dot { width: 6px; height: 6px; background: #ffffff; }
+
+  & .ds-switch { width: 44px; height: 22px; background: rgb(0 0 0 / 0.25); }
+  & .ds-switch[data-checked] { background: var(--ds-brand); }
+  & .ds-switch__thumb { width: 18px; height: 18px; box-shadow: 0 2px 4px rgb(0 35 11 / 0.2); }
+  & .ds-switch__thumb[data-checked] { transform: translateX(22px); }
+
+  & .ds-segmented { gap: 0; padding: 2px; border-radius: 8px; background: #f5f5f5; }
+  & .ds-segmented__item { height: 28px; padding: 0 11px; color: rgb(0 0 0 / 0.65); font-size: 14px; font-weight: 400; }
+  & .ds-segmented__item[data-pressed] { color: var(--ds-fg); }
+}

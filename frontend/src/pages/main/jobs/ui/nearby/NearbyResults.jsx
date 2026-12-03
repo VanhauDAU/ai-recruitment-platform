@@ -1,10 +1,11 @@
 import { Fragment } from 'react'
 import { MapPinIcon } from 'lucide-react'
-import { Button, Pagination, Skeleton } from 'antd'
+import { Button, Pagination } from 'antd'
 import { m } from '@/shared/config/i18n'
 import { PAGE_SIZE } from '../../lib/job-list-params'
 import { shortPlaceName } from '../../lib/nearby-params'
 import NearbyJobCard from './NearbyJobCard'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 function groupHeading(kind, provinceName) {
   if (kind === 'province_wide') return m.candidate_nearby_group_province({ province: shortPlaceName(provinceName || '') })
@@ -41,7 +42,7 @@ export default function NearbyResults({
   if (loading) {
     return (
       <div className="nearby-results">
-        {[0, 1, 2].map((key) => <Skeleton key={key} active avatar paragraph={{ rows: 2 }} className="nearby-card" />)}
+        {[0, 1, 2].map((key) => <SkeletonBlock avatar rows={2} className="nearby-card" key={key} />)}
       </div>
     )
   }

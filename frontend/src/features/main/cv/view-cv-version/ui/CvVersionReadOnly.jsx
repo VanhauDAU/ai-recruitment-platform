@@ -1,8 +1,9 @@
 import { CopyIcon } from 'lucide-react'
-import { Alert, Skeleton } from 'antd'
+import { Alert } from 'antd'
 import { useCallback, useEffect, useState } from 'react'
 import { FittedCvPreview, UploadedCvPages } from '@/entities/cv/cv'
 import { message } from '@/shared/lib/toast'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 export const VIEWER_ACTION_CLASS = 'inline-flex cursor-pointer items-center gap-1.5 rounded border-0 bg-transparent px-2.5 py-1.5 text-xs font-semibold !text-white transition hover:bg-white/15 disabled:cursor-wait disabled:opacity-60'
 
@@ -55,7 +56,7 @@ function CvVersionReadOnly({ load, inaccessibleMessage, shareToken, renderAction
   if (!data) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-10">
-        <Skeleton active paragraph={{ rows: 12 }} />
+        <SkeletonBlock rows={12} />
       </main>
     )
   }

@@ -1,5 +1,4 @@
 import { CircleCheckIcon, EyeOffIcon, HeartIcon, MapPinIcon } from 'lucide-react'
-import { Tooltip } from 'antd'
 import { Link } from 'react-router'
 import {
   formatLocations,
@@ -13,6 +12,7 @@ import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
 import { m } from '@/shared/config/i18n'
 import { recommendationReasons } from '../model/recommendation-reasons'
 import './home-recommendations.css'
+import { Tooltip } from '@/shared/ui/core'
 
 // Thẻ gọn của khối gợi ý ở trang chủ; trang "Việc làm phù hợp" dùng MatchingJobCard.
 export default function CandidateRecommendationCard({ hidePending, job, onHide }) {
@@ -43,7 +43,7 @@ export default function CandidateRecommendationCard({ hidePending, job, onHide }
           </div>
 
           <div className="reco-card__actions">
-            <Tooltip title={saveLabel}>
+            <Tooltip content={saveLabel}>
               <button
                 type="button"
                 aria-label={saveLabel}
@@ -55,7 +55,7 @@ export default function CandidateRecommendationCard({ hidePending, job, onHide }
                 {saved ? <HeartIcon fill="currentColor" /> : <HeartIcon />}
               </button>
             </Tooltip>
-            <Tooltip title={m.candidate_reco_hide()}>
+            <Tooltip content={m.candidate_reco_hide()}>
               <button
                 type="button"
                 aria-label={m.candidate_reco_hide()}

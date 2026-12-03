@@ -98,7 +98,7 @@
   .ds-skeleton {
     display: block;
     border-radius: 6px;
-    background: linear-gradient(90deg, var(--ds-subtle) 25%, #e9eef5 37%, var(--ds-subtle) 63%);
+    background: linear-gradient(90deg, var(--ds-skeleton-from, var(--ds-subtle)) 25%, var(--ds-skeleton-to, #e9eef5) 37%, var(--ds-skeleton-from, var(--ds-subtle)) 63%);
     background-size: 400% 100%;
     animation: ds-shimmer 1.4s ease infinite;
   }
@@ -106,6 +106,15 @@
   .ds-skeleton-row { display: flex; align-items: center; gap: 10px; }
   .ds-skeleton-text > .ds-skeleton { height: 12px; }
   .ds-skeleton-text > .ds-skeleton:first-child { height: 16px; }
+  .ds-skeleton--image { display: flex; width: 96px; height: 96px; align-items: center; justify-content: center; color: var(--ds-fg-faint); }
+  .ds-skeleton--image > svg { width: 48px; height: 48px; max-width: 50%; max-height: 50%; opacity: 0.6; }
+  .ds-skb { display: flex; width: 100%; gap: 16px; }
+  .ds-skb__avatar { flex: none; }
+  .ds-skb__section { display: flex; min-width: 0; flex: 1 1 auto; flex-direction: column; }
+  .ds-skb__rows { display: flex; flex-direction: column; gap: 16px; }
+  .ds-skb__title + .ds-skb__rows { margin-top: 24px; }
+  .ds-skb--avatar .ds-skb__title { margin-top: 12px; }
+  .ds-skb--avatar .ds-skb__title + .ds-skb__rows { margin-top: 28px; }
   @keyframes ds-shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
   @media (prefers-reduced-motion: reduce) { .ds-skeleton { animation: none; } }
 
@@ -147,6 +156,13 @@
   .ds-empty__title { margin: 0; color: var(--ds-fg); font-size: 15px; font-weight: 600; }
   .ds-empty__description { max-width: 420px; margin: 0; font-size: 13.5px; line-height: 1.5; }
   .ds-empty__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+
+  .ds-empty-plain { margin-inline: 8px; color: var(--ds-fg-subtle); font-size: 14px; line-height: 1.5714; text-align: center; }
+  .ds-empty-plain__image { height: 100px; margin-bottom: 8px; }
+  .ds-empty-plain__image > img { height: 100%; margin: 0 auto; }
+  .ds-empty-plain--simple { margin-block: 32px; }
+  .ds-empty-plain--simple .ds-empty-plain__image { height: 40px; }
+  .ds-empty-plain__footer { margin-top: 16px; }
 
   .ds-progress { display: flex; align-items: center; gap: 10px; }
   .ds-progress__track { position: relative; height: 6px; flex: 1 1 auto; overflow: hidden; border-radius: 999px; background: var(--ds-subtle); }

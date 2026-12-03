@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CameraIcon, UserIcon } from 'lucide-react'
-import { Avatar, Button, DatePicker, Form, Input, Skeleton } from 'antd'
+import { Avatar, Button, DatePicker, Form, Input } from 'antd'
 import dayjs from '@/shared/lib/dayjs'
 import { AvatarEditorModal, updateProfile } from '@/features/common/account/edit-profile'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
@@ -9,6 +9,7 @@ import { useSession } from '@/entities/account/session'
 import { candidateProfileKeys, getCandidateProfile, updateCandidateProfile } from '@/entities/account/candidate-profile'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 // Số điện thoại VN: 0 hoặc +84 rồi 9-10 chữ số (khớp validate backend).
 const PHONE_PATTERN = /^(0|\+84)\d{9,10}$/
@@ -85,7 +86,7 @@ export default function PersonalInfo() {
       <AvatarEditorModal open={avatarOpen} onClose={() => setAvatarOpen(false)} />
 
       {profileQuery.isPending ? (
-        <Skeleton active className="mt-6" paragraph={{ rows: 5 }} />
+        <SkeletonBlock rows={5} className="mt-6" />
       ) : profileQuery.isError ? (
         // Không hiện form khi chưa đọc được hồ sơ: lưu lúc đó sẽ xoá ngày sinh/giới thiệu đang có.
         <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-slate-600">

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Empty, Result, Skeleton } from 'antd'
+import { Alert, Result } from 'antd'
 import dayjs from '@/shared/lib/dayjs'
 import { Link, useParams } from 'react-router'
 import { useLoginPrompt } from '@/features/common/account/auth'
@@ -7,7 +7,7 @@ import { campaignKeys, getPublicCampaign } from '@/entities/campaign/campaign'
 import { getJobs } from '@/entities/job/job'
 import { useSession } from '@/entities/account/session'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
-import { LoadingState } from '@/shared/ui/core'
+import { EmptyState, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 import JobCard from './ui/JobCard'
 import JobCardSkeleton from './ui/JobCardSkeleton'
 import './campaign-landing.css'
@@ -51,7 +51,7 @@ export default function CampaignLanding() {
     ...(isOpen ? {} : { robots: 'noindex, nofollow' }),
   })
 
-  if (campaignQuery.isLoading) return <LoadingState delay={600} fallback={<Skeleton active className="cpg-page cpg-page--loading" paragraph={{ rows: 8 }} />} />
+  if (campaignQuery.isLoading) return <LoadingState delay={600} fallback={<SkeletonBlock rows={8} className="cpg-page cpg-page--loading" />} />
   if (campaignQuery.isError) {
     return (
       <Result
@@ -89,7 +89,7 @@ export default function CampaignLanding() {
         {jobsQuery.isLoading
           ? Array.from({ length: 3 }, (_, index) => <JobCardSkeleton key={index} />)
           : jobs.length === 0
-            ? <Empty description="Hiện chưa có vị trí nào đang nhận hồ sơ." />
+            ? <EmptyState illustration="default" description="Hiện chưa có vị trí nào đang nhận hồ sơ." />
             : jobs.map((job) => (
                 <JobCard
                   key={job.public_id}

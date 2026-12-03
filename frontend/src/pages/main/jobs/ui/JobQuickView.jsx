@@ -1,5 +1,4 @@
 import { ChevronRightIcon, HeartIcon, XIcon } from 'lucide-react'
-import { Skeleton, Tooltip } from 'antd'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { jobCompanyPath } from '@/entities/company/company'
@@ -23,6 +22,7 @@ import { useJobView } from '@/features/main/job/track-job-engagement'
 import { normalizeRichTextHtml } from '@/shared/lib/rich-text-html'
 import { sanitizeHtml } from '@/shared/lib/sanitize-html'
 import { getIntlLocale } from '@/shared/config/i18n'
+import { SkeletonBlock, Tooltip } from '@/shared/ui/core'
 
 // Khối nội dung văn bản (mô tả/yêu cầu/quyền lợi...) — chỉ render khi có dữ liệu.
 function Section({ title, text }) {
@@ -157,7 +157,7 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
           >
             Ứng tuyển ngay
           </button>
-          <Tooltip title={isAuthenticated ? (saved ? <SavedJobTooltipContent /> : 'Lưu việc làm') : 'Hãy đăng nhập để lưu tin'}>
+          <Tooltip content={isAuthenticated ? (saved ? <SavedJobTooltipContent /> : 'Lưu việc làm') : 'Hãy đăng nhập để lưu tin'}>
             <button
               type="button"
               onClick={handleSave}
@@ -176,9 +176,9 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
       <div className="space-y-5 p-5">
         {loading ? (
           <>
-            <Skeleton active title={{ width: '35%' }} paragraph={{ rows: 4 }} />
-            <Skeleton active title={{ width: '30%' }} paragraph={{ rows: 3 }} />
-            <Skeleton active title={{ width: '25%' }} paragraph={{ rows: 4 }} />
+            <SkeletonBlock title="35%" rows={4} />
+            <SkeletonBlock title="30%" rows={3} />
+            <SkeletonBlock title="25%" rows={4} />
           </>
         ) : (
           <div className="space-y-5" style={{ animation: 'quickViewFade 0.3s ease both' }}>

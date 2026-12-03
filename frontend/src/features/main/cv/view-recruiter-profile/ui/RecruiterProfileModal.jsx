@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { Grid, Modal, Skeleton, Tabs } from 'antd'
+import { Grid, Modal, Tabs } from 'antd'
 import { ExtractedProfile } from '@/entities/application/job-fit'
 import { FittedCvPreview, getCvOwnerView, UploadedCvPages } from '@/entities/cv/cv'
 import { m } from '@/shared/config/i18n'
-import { LoadingState } from '@/shared/ui/core'
+import { LoadingState, SkeletonBlock } from '@/shared/ui/core'
 import { getCvExtractedProfile } from '../api/recruiter-profile.api'
 import './recruiter-profile.css'
 
@@ -23,7 +23,7 @@ function CvColumn({ cv }) {
     // Vẽ bằng pdf.js: Safari trên iPhone cắt trang trong trình xem PDF của trình duyệt.
     return <UploadedCvPages publicId={cv.public_id} title={cv.title} className="rp-file" />
   }
-  if (isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 10 }} />} />
+  if (isLoading) return <LoadingState delay={600} fallback={<SkeletonBlock rows={10} />} />
   if (isError || !data) return <p className="rp-muted">{m.candidate_recruiter_profile_cv_failed()}</p>
   const { version } = data
   return (
@@ -46,7 +46,7 @@ function ProfileColumn({ cv }) {
     queryFn: () => getCvExtractedProfile(cv.public_id),
     refetchInterval: (query) => (query.state.data?.status === 'pending' ? POLL_MS : false),
   })
-  if (isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 8 }} />} />
+  if (isLoading) return <LoadingState delay={600} fallback={<SkeletonBlock rows={8} />} />
   if (isError) return <p className="rp-muted">{m.candidate_recruiter_profile_load_failed()}</p>
   if (data.status === 'pending') {
     return <p className="rp-muted">{m.candidate_recruiter_profile_pending()}</p>

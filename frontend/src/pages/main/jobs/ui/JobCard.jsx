@@ -1,5 +1,4 @@
 import { HeartIcon } from 'lucide-react'
-import { Tooltip } from 'antd'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { companyDetailPath } from '@/entities/company/company'
@@ -25,6 +24,7 @@ import { useJobImpression } from '@/features/main/job/track-job-engagement'
 import './job-card.css'
 import { getIntlLocale } from '@/shared/config/i18n'
 import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
+import { Tooltip } from '@/shared/ui/core'
 
 function savedLabel(value) {
   const savedAt = new Date(value)
@@ -210,8 +210,8 @@ export default function JobCard({
 
         <div className={`job-card__footer mt-3 flex items-center justify-between gap-3 border-t pt-2.5 transition-colors group-hover:border-gray-200/70 border-gray-100`}>
           <Tooltip
-            placement="topLeft"
-            title={<RequirementTooltip details={requirementDetails} />}
+            side="top" align="start"
+            content={<RequirementTooltip details={requirementDetails} />}
           >
             <p className="job-card__requirements min-w-0 truncate text-xs text-gray-500">
               <span className="font-semibold text-gray-600"></span>
@@ -243,7 +243,7 @@ export default function JobCard({
               </button>
             )}
             {comparisonEnabled && <JobCompareButton job={job} variant="reveal" className="job-card__compare" />}
-            <Tooltip title={isAuthenticated ? (saved ? <SavedJobTooltipContent /> : 'Lưu việc làm') : 'Hãy đăng nhập để lưu tin'}>
+            <Tooltip content={isAuthenticated ? (saved ? <SavedJobTooltipContent /> : 'Lưu việc làm') : 'Hãy đăng nhập để lưu tin'}>
               <button
                 type="button"
                 onClick={toggleSave}

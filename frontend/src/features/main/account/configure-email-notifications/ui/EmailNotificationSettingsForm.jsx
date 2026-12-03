@@ -1,5 +1,5 @@
 import { CircleAlertIcon, LockIcon, RotateCwIcon } from 'lucide-react'
-import { Alert, Button, Skeleton, Switch } from 'antd'
+import { Alert, Button, Switch } from 'antd'
 import { Link } from 'react-router'
 import { PREFERENCE_ISSUES } from '@/entities/notification/candidate-notification-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
@@ -11,13 +11,14 @@ import {
 } from '../model/notification-setting-groups'
 import useNotificationSettings from '../model/use-notification-settings'
 import './notification-settings.css'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 function SettingsSkeleton() {
   return (
     <div aria-label="Đang tải cài đặt thông báo" role="status" className="space-y-4">
       {[0, 1].map((item) => (
         <div key={item} className="border-b border-slate-100 px-5 py-5 sm:px-6">
-          <Skeleton active title={{ width: '45%' }} paragraph={{ rows: 4 }} />
+          <SkeletonBlock title="45%" rows={4} />
         </div>
       ))}
     </div>

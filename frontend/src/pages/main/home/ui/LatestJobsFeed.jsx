@@ -1,5 +1,4 @@
 import { ArrowUpIcon } from 'lucide-react'
-import { Tooltip } from 'antd'
 import { useNavigate } from 'react-router'
 import {
   EMPLOYMENT_TYPE_LABELS,
@@ -15,6 +14,7 @@ import { DEMAND_COLORS } from '../lib/market-stats-palette'
 import { useLatestJobsFeed } from '../model/use-latest-jobs-feed'
 import { getIntlLocale } from '@/shared/config/i18n'
 import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
+import { Tooltip } from '@/shared/ui/core'
 
 function formatDate(value) {
   if (!value) return null
@@ -85,9 +85,9 @@ export default function LatestJobsFeed({ jobs, enabled }) {
         {feed.map((item, idx) => (
           <Tooltip
             key={item.uid}
-            placement="right"
-            title={item.exiting ? null : <LatestJobTooltip job={item.job} />}
-            styles={{ inner: { width: 300 } }}
+            side="right"
+            content={item.exiting ? null : <LatestJobTooltip job={item.job} />}
+            className="w-[300px] max-w-none"
           >
             <JobImpressionBoundary
               as="li"

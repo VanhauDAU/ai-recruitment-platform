@@ -1,5 +1,4 @@
 import { EyeIcon, HeartIcon, SendIcon, ZapIcon } from 'lucide-react'
-import { Skeleton } from 'antd'
 import { Link } from 'react-router'
 import {
   EXPERIENCE_YEARS_LABELS,
@@ -16,6 +15,7 @@ import { formatFlashBadgeStats, formatJobDate, isAcceptingApplications } from '.
 import JobApplicationClosed from './JobApplicationClosed'
 import JobShareButton from './JobShareButton'
 import { getIntlLocale } from '@/shared/config/i18n'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 const EMPTY_LABEL = 'Chưa cập nhật'
 
@@ -147,5 +147,5 @@ function HeroFact({ icon, label, value, note }) {
 }
 
 export function JobDetailSkeleton() {
-  return <><div className="job-detail-search h-[68px] bg-[var(--brand-primary)]" /><div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_320px]"><div className="space-y-5"><div className="rounded-2xl border border-gray-200 bg-white p-6"><Skeleton active title={{ width: '65%' }} paragraph={{ rows: 4 }} /></div><div className="rounded-2xl border border-gray-200 bg-white p-6"><Skeleton active paragraph={{ rows: 10 }} /></div></div><div className="rounded-2xl border border-gray-200 bg-white p-6"><Skeleton active avatar paragraph={{ rows: 6 }} /></div></div></>
+  return <><div className="job-detail-search h-[68px] bg-[var(--brand-primary)]" /><div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_320px]"><div className="space-y-5"><div className="rounded-2xl border border-gray-200 bg-white p-6"><SkeletonBlock title="65%" rows={4} /></div><div className="rounded-2xl border border-gray-200 bg-white p-6"><SkeletonBlock rows={10} /></div></div><div className="rounded-2xl border border-gray-200 bg-white p-6"><SkeletonBlock avatar rows={6} /></div></div></>
 }

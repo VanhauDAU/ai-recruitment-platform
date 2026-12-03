@@ -1,7 +1,7 @@
 import { ArrowLeftRightIcon, CheckIcon } from 'lucide-react'
-import { Tooltip } from 'antd'
 import { message } from '@/shared/lib/toast'
 import useJobComparison from '../model/use-job-comparison'
+import { Tooltip } from '@/shared/ui/core'
 
 const VARIANT_CLASSES = {
   compact: 'h-8 w-8 rounded-full',
@@ -51,5 +51,5 @@ export default function JobCompareButton({
   )
 
   if (showLabel) return button
-  return <Tooltip title={selected ? 'Đã thêm vào so sánh' : 'Thêm vào so sánh'}>{button}</Tooltip>
+  return <Tooltip content={selected ? 'Đã thêm vào so sánh' : 'Thêm vào so sánh'}>{button}</Tooltip>
 }

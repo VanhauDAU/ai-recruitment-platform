@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Drawer, Result, Skeleton, Tag } from 'antd'
+import { Drawer, Result, Tag } from 'antd'
 import { Link, useParams } from 'react-router'
 import { BLOG_ROOT, BlogPostContent, blogCategoryPath, formatBlogDate, getBlogCategories, getBlogPost } from '@/entities/content/blog'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
@@ -11,6 +11,7 @@ import BlogRelatedPosts from './ui/BlogRelatedPosts'
 import BlogShareRail from './ui/BlogShareRail'
 import BlogSidebar from './ui/BlogSidebar'
 import BlogToc from './ui/BlogToc'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 export default function BlogDetail() {
   const { slug } = useParams()
@@ -216,18 +217,18 @@ function DetailSkeleton() {
     <div className="bg-[#f7f9fc]">
       <div className="mx-auto max-w-6xl px-4 py-6">
         <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <Skeleton active paragraph={{ rows: 1 }} />
+          <SkeletonBlock rows={1} />
         </div>
         <div className="mt-6 lg:grid lg:grid-cols-12 lg:gap-6">
           <div className="lg:col-span-8">
             <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <Skeleton active paragraph={{ rows: 2 }} />
-              <Skeleton active paragraph={{ rows: 8 }} className="mt-6" />
+              <SkeletonBlock rows={2} />
+              <SkeletonBlock rows={8} className="mt-6" />
             </div>
           </div>
           <div className="mt-8 lg:col-span-4 lg:mt-0">
             <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <Skeleton active paragraph={{ rows: 4 }} />
+              <SkeletonBlock rows={4} />
             </div>
           </div>
         </div>

@@ -1,7 +1,8 @@
 import { RotateCwIcon } from 'lucide-react'
-import { Button, Result, Skeleton } from 'antd'
+import { Button, Result } from 'antd'
 import { Link } from 'react-router'
 import { COMPANY_DIRECTORY_PATH } from '@/entities/company/company'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 export function CompanyProfileSkeleton() {
   return (
@@ -9,14 +10,14 @@ export function CompanyProfileSkeleton() {
       <div className="mx-auto max-w-6xl px-4">
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
           <div className="h-28 motion-safe:animate-pulse bg-slate-100" />
-          <div className="p-6"><Skeleton active avatar={{ shape: 'square', size: 64 }} paragraph={{ rows: 2 }} /></div>
+          <div className="p-6"><SkeletonBlock avatar rows={2} /></div>
         </div>
         <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-5">
-            <div className="rounded-2xl border border-gray-200 bg-white p-6"><Skeleton active paragraph={{ rows: 4 }} /></div>
-            <div className="rounded-2xl border border-gray-200 bg-white p-6"><Skeleton active paragraph={{ rows: 6 }} /></div>
+            <div className="rounded-2xl border border-gray-200 bg-white p-6"><SkeletonBlock rows={4} /></div>
+            <div className="rounded-2xl border border-gray-200 bg-white p-6"><SkeletonBlock rows={6} /></div>
           </div>
-          <div className="rounded-2xl border border-gray-200 bg-white p-6"><Skeleton active paragraph={{ rows: 6 }} /></div>
+          <div className="rounded-2xl border border-gray-200 bg-white p-6"><SkeletonBlock rows={6} /></div>
         </div>
       </div>
     </div>

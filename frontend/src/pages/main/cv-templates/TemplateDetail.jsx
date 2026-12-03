@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, SettingsIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Drawer, Empty, Skeleton } from 'antd'
+import { Drawer } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { CvTemplateCard, TemplateColorSwatches, cvLanguage, getCvTemplate, getRelatedCvTemplates, templateColors } from '@/entities/cv/cv-template'
@@ -10,6 +10,7 @@ import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
 import { catalogLocaleFromPath, catalogPathForCategory } from './locale-paths'
 import { templateHeading } from './model/template-selection-params'
 import { useTemplateSelection } from './model/use-template-selection'
+import { EmptyState, SkeletonBlock } from '@/shared/ui/core'
 
 const DETAIL_STALE_MS = 5 * 60_000
 const editorPath = (cv) => `/cv/${cv.public_id}/chinh-sua?mode=create`
@@ -112,13 +113,15 @@ export default function TemplateDetail() {
   const { selection, update, hasQuery } = useTemplateSelection(locale, colors[0]?.slug)
 
   if (detail.isPending) {
-    return <div className="mx-auto max-w-7xl px-4 py-10"><Skeleton active avatar paragraph={{ rows: 8 }} /></div>
+    return <div className="mx-auto max-w-7xl px-4 py-10"><SkeletonBlock avatar rows={8} /></div>
   }
   if (!template) {
     return <div className="mx-auto max-w-7xl px-4 py-16 text-center">
-      <Empty description="Mẫu CV không tồn tại hoặc đã ngừng phát hành">
-        <Link to={basePath} className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"><ArrowLeftIcon /> Về kho mẫu</Link>
-      </Empty>
+      <EmptyState
+        illustration="default"
+        description="Mẫu CV không tồn tại hoặc đã ngừng phát hành"
+        action={<Link to={basePath} className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"><ArrowLeftIcon /> Về kho mẫu</Link>}
+      />
     </div>
   }
 

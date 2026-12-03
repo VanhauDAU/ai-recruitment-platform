@@ -1,5 +1,5 @@
 import { ChevronDownIcon, ChevronUpIcon, FilterIcon, LandmarkIcon, PinIcon, ZapIcon } from 'lucide-react'
-import { Button, Checkbox, InputNumber, Select, Skeleton } from 'antd'
+import { Button, Checkbox, InputNumber, Select } from 'antd'
 import {
   EMPLOYMENT_TYPE_LABELS,
   EXPERIENCE_YEARS_LABELS,
@@ -11,6 +11,7 @@ import {
 import { m } from '@/shared/config/i18n'
 import { VISIBLE_GROUPS } from '../lib/job-list-params'
 import { FilterSection, FilterSkeleton, MultiChips, SingleChips } from './FilterControls'
+import { Skeleton } from '@/shared/ui/core'
 
 export default function JobFilterSidebar({
   categoryCheckState,
@@ -159,7 +160,7 @@ export default function JobFilterSidebar({
         <div className="mt-4">
           <FilterSection title="Lĩnh vực công ty">
             {sidebarLoading ? (
-              <Skeleton.Input active size="medium" block />
+              <Skeleton height={32} />
             ) : (
               <Select
                 className="w-full"

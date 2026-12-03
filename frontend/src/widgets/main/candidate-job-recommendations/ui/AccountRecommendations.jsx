@@ -1,11 +1,12 @@
 import { RotateCwIcon, SettingsIcon } from 'lucide-react'
-import { Alert, Button, Pagination, Skeleton } from 'antd'
+import { Alert, Button, Pagination } from 'antd'
 import { Link } from 'react-router'
 import { EnableAiRecommendationButton } from '@/features/main/job/toggle-ai-recommendation'
 import { m } from '@/shared/config/i18n'
 import { MascotEmpty, ProcvMascot } from '@/shared/ui/mascot'
 import MatchingJobCard from './MatchingJobCard'
 import SetupState from './SetupState'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 const SETTINGS_PATH = '/tai-khoan/cai-dat-goi-y-viec-lam'
 
@@ -14,7 +15,7 @@ function AccountLoading() {
     <div className="space-y-3" aria-label="Đang tải việc làm phù hợp">
       {[0, 1, 2].map((item) => (
         <div key={item} className="rounded-2xl border border-slate-200 bg-white p-5">
-          <Skeleton active avatar paragraph={{ rows: 3 }} />
+          <SkeletonBlock avatar rows={3} />
         </div>
       ))}
     </div>

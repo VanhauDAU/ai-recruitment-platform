@@ -1,5 +1,5 @@
 import { CopyIcon, PlusIcon, RotateCwIcon, XIcon } from 'lucide-react'
-import { Skeleton, Switch } from 'antd'
+import { Switch } from 'antd'
 import { useQueries } from '@tanstack/react-query'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -20,6 +20,7 @@ import {
 } from '../lib/comparison-presentation'
 import { comparisonSearchParams, parseComparisonSlugs } from '../model/comparison-url'
 import useJobComparison from '../model/use-job-comparison'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 function isNotFound(error) {
   return error?.response?.status === 404
@@ -94,7 +95,7 @@ function JobHeader({ state, onRemove, tableHeader = false }) {
   const wrapper = tableHeader ? 'p-3 text-left' : 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm'
 
   if (query.isPending) {
-    return <div className={wrapper}><Skeleton active avatar paragraph={{ rows: 2 }} /></div>
+    return <div className={wrapper}><SkeletonBlock avatar rows={2} /></div>
   }
 
   if (query.isError) {

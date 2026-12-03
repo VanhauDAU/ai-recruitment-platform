@@ -1,6 +1,6 @@
-import { Skeleton } from 'antd'
 import { Suspense, useCallback } from 'react'
 import { useInViewOnce } from '../model/use-in-view-once'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 // Dựng sớm hơn lúc lộ ra một đoạn để chunk + API kịp về trước khi người dùng nhìn thấy.
 const MOUNT_MARGIN = '600px 0px'
@@ -35,7 +35,7 @@ export default function HomeSection({ children, reserve = 0, eager = false, clas
 function SectionSkeleton({ height }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8" style={{ minHeight: height }} aria-hidden="true">
-      <Skeleton active paragraph={{ rows: 6 }} />
+      <SkeletonBlock rows={6} />
     </div>
   )
 }

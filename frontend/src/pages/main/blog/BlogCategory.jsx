@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronDownIcon, LoaderCircleIcon } from 'lucide-react'
-import { Empty, Skeleton } from 'antd'
 import { Link, useParams } from 'react-router'
 import { getBanners } from '@/entities/content/banner'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
@@ -10,6 +9,7 @@ import { BlogCategoryNav } from './ui/BlogCategoryBar'
 import { BlogCardRow } from './ui/BlogCard'
 import BlogInlineBanner from './ui/BlogInlineBanner'
 import FeaturedPosts, { SectionHeading } from './ui/FeaturedPosts'
+import { EmptyState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
 
 const PAGE_SIZE = 12
 
@@ -102,7 +102,7 @@ export default function BlogCategory() {
         {loading ? (
           <CategorySkeleton />
         ) : posts.length === 0 ? (
-          <Empty description="Danh mục chưa có bài viết" className="py-16" />
+          <EmptyState illustration="default" description="Danh mục chưa có bài viết" className="py-16" />
         ) : (
           <>
             <div className="mt-6">
@@ -158,8 +158,8 @@ export default function BlogCategory() {
 function RowSkeleton() {
   return (
     <div className="flex gap-3 rounded-2xl border border-slate-200 p-3 sm:gap-4">
-      <Skeleton.Image active className="!h-24 !w-28 shrink-0 !rounded-xl sm:!w-40" />
-      <Skeleton active title paragraph={{ rows: 1 }} className="flex-1 self-center" />
+      <SkeletonImage className="!h-24 !w-28 shrink-0 !rounded-xl sm:!w-40" />
+      <SkeletonBlock rows={1} className="flex-1 self-center" />
     </div>
   )
 }
@@ -169,8 +169,8 @@ function CategorySkeleton() {
     <div className="mt-6">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 p-4">
-          <Skeleton.Image active className="!h-56 !w-full" />
-          <Skeleton active paragraph={{ rows: 2 }} className="mt-4" />
+          <SkeletonImage className="!h-56 !w-full" />
+          <SkeletonBlock rows={2} className="mt-4" />
         </div>
         <div className="flex flex-col gap-4">
           {Array.from({ length: 3 }).map((_, i) => <RowSkeleton key={i} />)}

@@ -1,9 +1,8 @@
 import { CircleCheckIcon, FolderOpenIcon, PencilIcon, TrophyIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Skeleton } from 'antd'
 import { Link, useNavigate } from 'react-router'
 import { CvTemplateCard, getCvTemplates } from '@/entities/cv/cv-template'
-import { LoadingState } from '@/shared/ui/core'
+import { LoadingState, SkeletonBlock } from '@/shared/ui/core'
 
 const CV_ONLINE_BENEFITS = [
   { icon: TrophyIcon, title: 'Ấn tượng hơn với NTD', text: 'Mẫu CV được thiết kế chuyên nghiệp, bố cục rõ ràng và thân thiện với phần mềm ATS.' },
@@ -51,7 +50,7 @@ export default function UploadCvSuccess({ siteName, cvPublicId }) {
           <h2 className="text-xl font-extrabold text-[#26384a] md:text-2xl">Dễ dàng vượt qua phần mềm ATS với CV Online chuẩn {siteName}</h2>
           <p className="mt-2 text-sm text-slate-600 md:text-base">Chọn mẫu yêu thích, hệ thống sẽ chuyển CV hiện tại của bạn sang định dạng tối ưu ATS chỉ trong vài giây.</p>
         </div>
-        {isLoading ? <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 8 }} />} /> : <TemplateGrid templates={templates.slice(0, 3)} onUse={openTemplate} />}
+        {isLoading ? <LoadingState delay={600} fallback={<SkeletonBlock rows={8} />} /> : <TemplateGrid templates={templates.slice(0, 3)} onUse={openTemplate} />}
 
         <div className="rounded-2xl bg-white p-6 shadow-[0_2px_14px_rgba(15,23,42,0.05)]">
           <h2 className="text-center text-xl font-extrabold text-[#00a848] md:text-2xl">Những lợi ích khi sử dụng CV Online</h2>

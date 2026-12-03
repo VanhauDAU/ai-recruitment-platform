@@ -1,5 +1,4 @@
 import { HeartIcon, InfoIcon, Trash2Icon } from 'lucide-react'
-import { Tooltip } from 'antd'
 import { Link } from 'react-router'
 import {
   formatJobPostedLabel,
@@ -12,6 +11,7 @@ import { useSavedJob } from '@/features/main/job/saved-jobs'
 import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
 import { m } from '@/shared/config/i18n'
 import { recommendationReasons } from '../model/recommendation-reasons'
+import { Popover, Tooltip } from '@/shared/ui/core'
 
 const ICON_BUTTON = 'grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full border border-slate-200 bg-white text-slate-500 transition disabled:cursor-wait disabled:opacity-50'
 
@@ -63,18 +63,23 @@ export default function MatchingJobCard({ hidePending, job, onHide }) {
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:flex-1">
                 {places && <span className="max-w-full truncate rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700">{places}</span>}
                 {reasons.length > 0 && (
-                  <Tooltip
-                    trigger={['hover', 'click']}
-                    title={(
-                      <ul className="list-disc space-y-0.5 py-0.5 pl-4 text-xs leading-5">
-                        {reasons.map((reason) => <li key={reason}>{reason}</li>)}
-                      </ul>
+                  // Giải thích cần mở được bằng chạm trên điện thoại: Popover mở khi rê và khi bấm, dáng tooltip.
+                  <Popover
+                    openOnHover
+                    side="top"
+                    align="center"
+                    bare
+                    className="ds-tooltip"
+                    trigger={(
+                      <button type="button" className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[var(--brand-primary)] underline underline-offset-2">
+                        <InfoIcon /> {m.candidate_reco_why()}
+                      </button>
                     )}
                   >
-                    <button type="button" className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[var(--brand-primary)] underline underline-offset-2">
-                      <InfoIcon /> {m.candidate_reco_why()}
-                    </button>
-                  </Tooltip>
+                    <ul className="list-disc space-y-0.5 py-0.5 pl-4 text-xs leading-5">
+                      {reasons.map((reason) => <li key={reason}>{reason}</li>)}
+                    </ul>
+                  </Popover>
                 )}
                 {posted && <span className="text-slate-400">{posted}</span>}
               </div>
@@ -86,7 +91,7 @@ export default function MatchingJobCard({ hidePending, job, onHide }) {
                 >
                   {m.candidate_reco_apply()}
                 </Link>
-                <Tooltip title={m.candidate_reco_hide()}>
+                <Tooltip content={m.candidate_reco_hide()}>
                   <button
                     type="button"
                     aria-label={m.candidate_reco_hide()}
@@ -97,7 +102,7 @@ export default function MatchingJobCard({ hidePending, job, onHide }) {
                     <Trash2Icon />
                   </button>
                 </Tooltip>
-                <Tooltip title={saveLabel}>
+                <Tooltip content={saveLabel}>
                   <button
                     type="button"
                     aria-label={saveLabel}

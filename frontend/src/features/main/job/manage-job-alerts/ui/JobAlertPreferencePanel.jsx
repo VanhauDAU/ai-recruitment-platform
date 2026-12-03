@@ -1,6 +1,6 @@
 import { CircleCheckIcon, MailIcon, RotateCwIcon, ShieldCheckIcon } from 'lucide-react'
-import { Alert, Button, Skeleton, Switch } from 'antd'
-import { LoadingState } from '@/shared/ui/core'
+import { Alert, Button, Switch } from 'antd'
+import { LoadingState, SkeletonBlock } from '@/shared/ui/core'
 
 function PreferenceRow({ checked, description, disabled, icon, label, loading, onChange }) {
   return (
@@ -32,7 +32,7 @@ export default function JobAlertPreferencePanel({
         <h2 className="text-sm font-bold text-slate-800">Cài đặt nhận email</h2>
       </div>
       {loading ? (
-        <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 2 }} />} />
+        <LoadingState delay={600} fallback={<SkeletonBlock rows={2} />} />
       ) : error ? (
         <Alert
           showIcon
