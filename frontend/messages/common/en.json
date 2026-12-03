@@ -179,10 +179,15 @@
   "common_cv_untitled_title": "Untitled CV",
   "common_cv_suggested_title": "{name}'s CV",
   "common_cv_title_dialog_title": "Name your CV",
-  "common_cv_title_dialog_hint": "A clear name makes your CVs easier to manage.",
   "common_cv_title_dialog_label": "Your CV name",
   "common_cv_title_dialog_placeholder": "e.g. Marketing CV - Nguyen An",
   "common_cv_title_dialog_required": "Please enter a CV name.",
-  "common_cv_title_dialog_continue": "Continue",
-  "common_cv_title_dialog_incomplete": "Some sections are still empty: {sections}. Empty sections are hidden when the CV is viewed or downloaded."
+  "common_cv_suggested_title_role": "{role} CV",
+  "common_cv_suggested_title_role_name": "{role} CV - {name}",
+  "common_cv_title_dialog_subtitle": "A clear name helps you find and pick the right CV when applying.",
+  "common_cv_title_dialog_counter": "{count}/{max}",
+  "common_cv_title_dialog_suggestions": "Suggestions",
+  "common_cv_title_dialog_incomplete_title": "{count} empty sections",
+  "common_cv_title_dialog_incomplete_note": "Empty sections are hidden when the CV is viewed or downloaded; you can fill them in later.",
+  "common_cv_title_dialog_save": "Save CV"
 }

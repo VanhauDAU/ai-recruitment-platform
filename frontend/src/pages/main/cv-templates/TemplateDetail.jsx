@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { cvTemplateKeys, CvTemplateCard, TemplateColorSwatches, cvLanguage, getCvTemplate, getRelatedCvTemplates, templateColors } from '@/entities/cv/cv-template'
 import { useLoginPrompt } from '@/features/common/account/auth'
-import { CvSourcePanel, CvSourcePreview, UseTemplateModal, useCvSource } from '@/features/main/cv/create-cv-from-template'
+import { CvCreatingDialog, CvSourcePanel, CvSourcePreview, useCvSource, UseTemplateModal } from '@/features/main/cv/create-cv-from-template'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
 import { catalogLocaleFromPath, catalogPathForCategory } from './locale-paths'
 import { templateHeading } from './model/template-selection-params'
@@ -54,12 +54,12 @@ function TemplateWorkspace({ template, colors, locale, basePath, selection, upda
 
   return <>
     <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] font-medium text-slate-500">
-      <Link to="/" className="transition hover:text-[var(--brand-primary)]">Trang chủ</Link>
+      <Link to="/" className="!text-slate-500 transition hover:!text-[var(--brand-primary)]">Trang chủ</Link>
       <span className="text-slate-400">/</span>
-      <Link to={basePath} className="transition hover:text-[var(--brand-primary)]">Mẫu CV {localeLabel}</Link>
+      <Link to={basePath} className="!text-slate-500 transition hover:!text-[var(--brand-primary)]">Mẫu CV {localeLabel}</Link>
       {category && <>
         <span className="text-slate-400">/</span>
-        <Link to={catalogPathForCategory(basePath, category.slug)} className="transition hover:text-[var(--brand-primary)]">{category.name}</Link>
+        <Link to={catalogPathForCategory(basePath, category.slug)} className="!text-slate-500 transition hover:!text-[var(--brand-primary)]">{category.name}</Link>
       </>}
       <span className="text-slate-400">/</span>
       <span className="font-semibold text-slate-800">{heading}</span>
@@ -92,6 +92,7 @@ function TemplateWorkspace({ template, colors, locale, basePath, selection, upda
         {createLabel}
       </button>
     </div>
+    <CvCreatingDialog open={cv.submitting} source={cv.source} templateName={template.display_name} />
     <Sheet
       open={sheetOpen}
       onClose={() => setSheetOpen(false)}

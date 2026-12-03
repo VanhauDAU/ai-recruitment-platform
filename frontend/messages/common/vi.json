@@ -179,10 +179,15 @@
   "common_cv_untitled_title": "CV chưa đặt tên",
   "common_cv_suggested_title": "CV của {name}",
   "common_cv_title_dialog_title": "Đặt tên cho CV của bạn",
-  "common_cv_title_dialog_hint": "Việc đặt tên cho CV sẽ khiến việc quản lý CV trở nên dễ dàng hơn.",
   "common_cv_title_dialog_label": "Tên CV của bạn",
   "common_cv_title_dialog_placeholder": "Ví dụ: CV Marketing - Nguyễn An",
   "common_cv_title_dialog_required": "Vui lòng nhập tên CV.",
-  "common_cv_title_dialog_continue": "Tiếp tục",
-  "common_cv_title_dialog_incomplete": "Một số mục chưa có nội dung: {sections}. Các mục trống sẽ tự động được ẩn khi xem hoặc tải CV."
+  "common_cv_suggested_title_role": "CV {role}",
+  "common_cv_suggested_title_role_name": "CV {role} - {name}",
+  "common_cv_title_dialog_subtitle": "Tên rõ ràng giúp bạn dễ tìm lại và chọn đúng CV khi ứng tuyển.",
+  "common_cv_title_dialog_counter": "{count}/{max}",
+  "common_cv_title_dialog_suggestions": "Gợi ý",
+  "common_cv_title_dialog_incomplete_title": "{count} mục còn trống",
+  "common_cv_title_dialog_incomplete_note": "Mục trống sẽ tự ẩn khi xem hoặc tải CV, bạn có thể bổ sung sau.",
+  "common_cv_title_dialog_save": "Lưu CV"
 }

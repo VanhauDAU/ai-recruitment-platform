@@ -8,7 +8,7 @@ from .composition import (
 )
 from .library import delete_library_item
 from .position_catalog import coverage_matrix, export_positions, import_positions
-from .position_content import PositionContentUnavailable, resolve_position_content
+from .position_content import PositionContentUnavailable, blank_cv_content, resolve_position_content
 from .position_fields import apply_position_details, position_details_section
 from .position_preview import blank_position_content, compose_position_preview
 from .printing import (
@@ -95,6 +95,7 @@ __all__ = [
     'delete_library_item',
     'enqueue_template_snapshots',
     'publish_template_version',
+    'blank_cv_content',
     'resolve_position_content',
     'retire_template_version',
 ]

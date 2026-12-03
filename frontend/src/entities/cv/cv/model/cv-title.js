@@ -12,8 +12,14 @@ export function isUntitledCv(title) {
   return !normalized || SUPPORTED_LOCALES.some((locale) => m.common_cv_untitled_title({}, { locale }).toLocaleLowerCase('vi') === normalized)
 }
 
-/** Tên gợi ý điền sẵn khi hỏi tên: "CV của {họ tên}". */
-export function suggestedCvTitle(fullName) {
+/** Tên gợi ý khi hỏi tên, cái đầu điền sẵn: "CV của {họ tên}", "CV {vị trí}", "CV {vị trí} - {họ tên}". */
+export function cvTitleSuggestions({ fullName, headline } = {}) {
   const name = fullName?.trim()
-  return name ? m.common_cv_suggested_title({ name }) : ''
+  const role = headline?.trim()
+  const titles = [
+    name && m.common_cv_suggested_title({ name }),
+    role && m.common_cv_suggested_title_role({ role }),
+    name && role && m.common_cv_suggested_title_role_name({ role, name }),
+  ]
+  return [...new Set(titles.filter(Boolean))]
 }

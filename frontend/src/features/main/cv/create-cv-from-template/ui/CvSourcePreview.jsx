@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { FittedCvPreview } from '@/entities/cv/cv'
+import { FittedCvPreview, withPlaceholderContent } from '@/entities/cv/cv'
 
 const NOTES = {
   empty: 'Chưa có nội dung CV mẫu cho ngôn ngữ này.',
@@ -10,9 +10,11 @@ const NOTES = {
 // Bản xem trước của lựa chọn hiện tại. Màu chủ đạo áp phía client nên đổi màu
 // tức thì, không gọi lại API; bản cũ mờ nhẹ trong lúc tải bản mới.
 export default function CvSourcePreview({ preview, themeColor }) {
-  const document = useMemo(() => (preview.document && themeColor
-    ? { ...preview.document, style_json: { ...preview.document.style_json, theme_color: themeColor } }
-    : preview.document), [preview.document, themeColor])
+  const document = useMemo(() => {
+    if (!preview.document) return null
+    const shown = preview.blank ? withPlaceholderContent(preview.document) : preview.document
+    return themeColor ? { ...shown, style_json: { ...shown.style_json, theme_color: themeColor } } : shown
+  }, [preview.document, preview.blank, themeColor])
   const note = ['empty', 'error', 'unavailable'].find((key) => preview[key])
   if (document) return <FittedCvPreview document={document} rendererKey={preview.rendererKey} updating={preview.updating} />
   return <div className="mx-auto flex aspect-[210/297] w-full max-w-[794px] items-center justify-center bg-white p-8 shadow-sm">
