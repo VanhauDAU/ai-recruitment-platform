@@ -125,8 +125,8 @@ export default function PersonalInfo() {
               label={(
                 <span className="inline-flex items-center gap-1">
                   {label('Email')}
-                  <Tooltip content="Email dùng để đăng nhập, không đổi được tại đây.">
-                    <CircleHelpIcon aria-label="Email dùng để đăng nhập, không đổi được tại đây." tabIndex={0} className="text-slate-400" />
+                  <Tooltip content={m.candidate_personal_info_email_hint()}>
+                    <CircleHelpIcon aria-label={m.candidate_personal_info_email_hint()} tabIndex={0} className="text-slate-400" />
                   </Tooltip>
                 </span>
               )}

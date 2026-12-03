@@ -296,5 +296,6 @@
   "candidate_cv_rename_input_label": "Tên CV mới",
   "candidate_blog_search_keyword_label": "Vị trí, công ty, từ khóa",
   "candidate_blog_search_province_label": "Tỉnh/thành phố",
-  "candidate_cv_pdf_progress_label": "Tiến độ tạo PDF"
+  "candidate_cv_pdf_progress_label": "Tiến độ tạo PDF",
+  "candidate_personal_info_email_hint": "Email dùng để đăng nhập, không đổi được tại đây."
 }
