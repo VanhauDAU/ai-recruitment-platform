@@ -1,22 +1,22 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CameraIcon, UserIcon } from 'lucide-react'
-import { Avatar, DatePicker, Form, Input } from 'antd'
+import { CameraIcon, CircleHelpIcon, UserIcon } from 'lucide-react'
+import { FormProvider } from 'react-hook-form'
 import dayjs from '@/shared/lib/dayjs'
 import { AvatarEditorModal, updateProfile } from '@/features/common/account/edit-profile'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useSession } from '@/entities/account/session'
 import { candidateProfileKeys, getCandidateProfile, updateCandidateProfile } from '@/entities/account/candidate-profile'
 import { m } from '@/shared/config/i18n'
+import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { message } from '@/shared/lib/toast'
-import { Button, SkeletonBlock } from '@/shared/ui/core'
+import { Avatar, Button, DatePicker, Field, FormField, Input, SkeletonBlock, Textarea, Tooltip } from '@/shared/ui/core'
 
 // Số điện thoại VN: 0 hoặc +84 rồi 9-10 chữ số (khớp validate backend).
 const PHONE_PATTERN = /^(0|\+84)\d{9,10}$/
 // Khớp validate backend (apps/candidates/api/serializers/profile.py).
 const MIN_AGE = 15
 const BIO_MAX_LENGTH = 1000
-const DATE_FORMAT = 'DD/MM/YYYY'
 const FIELD_NAMES = ['full_name', 'phone', 'date_of_birth', 'bio']
 
 const label = (text, required = false) => (
@@ -26,7 +26,7 @@ const label = (text, required = false) => (
 )
 
 // Chặn ngày tương lai và người chưa đủ 15 tuổi ngay trên lịch.
-const disabledBirthDate = (date) => date && date.isAfter(dayjs().subtract(MIN_AGE, 'year'), 'day')
+const latestBirthDate = () => dayjs().subtract(MIN_AGE, 'year').format('YYYY-MM-DD')
 
 // Trang "Thông tin cá nhân": họ tên + SĐT lưu vào tài khoản (/auth/me/), ngày sinh +
 // giới thiệu lưu vào hồ sơ ứng viên (/candidate/profile/); email khoá (đổi email đi qua
@@ -35,9 +35,18 @@ export default function PersonalInfo() {
   const { user, setCurrentUser } = useSession()
   const queryClient = useQueryClient()
   const profileQuery = useQuery({ queryKey: candidateProfileKeys.me, queryFn: getCandidateProfile })
-  const [form] = Form.useForm()
   const [saving, setSaving] = useState(false)
   const [avatarOpen, setAvatarOpen] = useState(false)
+
+  const form = useAppForm({
+    values: {
+      full_name: user?.full_name || '',
+      phone: user?.phone || '',
+      date_of_birth: profileQuery.data?.date_of_birth || '',
+      bio: profileQuery.data?.bio || '',
+    },
+    resetOptions: { keepDirtyValues: true },
+  })
 
   async function handleSave(values) {
     setSaving(true)
@@ -45,31 +54,22 @@ export default function PersonalInfo() {
       const [updatedUser, updatedProfile] = await Promise.all([
         updateProfile({ full_name: values.full_name.trim(), phone: (values.phone || '').trim() }),
         updateCandidateProfile({
-          date_of_birth: values.date_of_birth ? values.date_of_birth.format('YYYY-MM-DD') : null,
+          date_of_birth: values.date_of_birth || null,
           bio: (values.bio || '').trim(),
         }),
       ])
       setCurrentUser(updatedUser)
       queryClient.setQueryData(candidateProfileKeys.me, updatedProfile)
-      form.setFieldsValue({ full_name: updatedUser.full_name, phone: updatedUser.phone, bio: updatedProfile.bio })
+      form.reset({ ...values, full_name: updatedUser.full_name, phone: updatedUser.phone || '', bio: updatedProfile.bio || '' })
       message.success('Đã lưu thông tin cá nhân.')
     } catch (error) {
       // Ưu tiên gắn lỗi vào đúng ô nếu backend trả lỗi theo field.
-      const fieldErrors = error?.response?.data
-      if (fieldErrors && typeof fieldErrors === 'object' && !Array.isArray(fieldErrors)) {
-        const entries = Object.entries(fieldErrors).filter(([name]) => FIELD_NAMES.includes(name))
-        if (entries.length) {
-          form.setFields(entries.map(([name, errs]) => ({ name, errors: [].concat(errs) })))
-          return
-        }
-      }
+      if (applyServerErrors(form, error, { fields: FIELD_NAMES }).length) return
       message.error(getApiErrorMessage(error, 'Không lưu được thông tin. Vui lòng thử lại.'))
     } finally {
       setSaving(false)
     }
   }
-
-  const profile = profileQuery.data
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -94,68 +94,62 @@ export default function PersonalInfo() {
           <Button onClick={() => profileQuery.refetch()}>{m.candidate_personal_info_retry()}</Button>
         </div>
       ) : (
-        <Form
-          form={form}
-          layout="vertical"
-          requiredMark={false}
-          initialValues={{
-            full_name: user?.full_name || '',
-            phone: user?.phone || '',
-            date_of_birth: profile?.date_of_birth ? dayjs(profile.date_of_birth) : null,
-            bio: profile?.bio || '',
-          }}
-          onFinish={handleSave}
-          className="mt-5 grid gap-x-4 sm:grid-cols-2"
-        >
-          <Form.Item
-            name="full_name"
-            label={label('Họ và tên', true)}
-            rules={[
-              { required: true, whitespace: true, message: 'Vui lòng nhập họ và tên.' },
-              { min: 2, message: 'Họ và tên cần ít nhất 2 ký tự.' },
-              { max: 255, message: 'Họ và tên quá dài.' },
-            ]}
-          >
-            <Input placeholder="Nhập họ và tên" allowClear />
-          </Form.Item>
+        <FormProvider {...form}>
+          <form noValidate onSubmit={form.handleSubmit(handleSave)} className="ds-form-legacy grid gap-x-4 sm:grid-cols-2">
+            <FormField
+              name="full_name"
+              required={false}
+              label={label('Họ và tên', true)}
+              rules={{
+                validate: (value) => Boolean(String(value || '').trim()) || 'Vui lòng nhập họ và tên.',
+                minLength: { value: 2, message: 'Họ và tên cần ít nhất 2 ký tự.' },
+                maxLength: { value: 255, message: 'Họ và tên quá dài.' },
+              }}
+            >
+              {(field) => <Input {...field} placeholder="Nhập họ và tên" onClear={() => field.onChange('')} />}
+            </FormField>
 
-          <Form.Item name="date_of_birth" label={label(m.candidate_personal_info_dob())}>
-            <DatePicker
-              className="w-full"
-              format={DATE_FORMAT}
-              placeholder="DD/MM/YYYY"
-              disabledDate={disabledBirthDate}
-              defaultPickerValue={dayjs().subtract(22, 'year')}
-            />
-          </Form.Item>
+            <FormField name="date_of_birth" label={label(m.candidate_personal_info_dob())}>
+              <DatePicker className="w-full" placeholder="DD/MM/YYYY" max={latestBirthDate()} allowClear />
+            </FormField>
 
-          <Form.Item
-            name="phone"
-            label={label('Số điện thoại')}
-            rules={[{ pattern: PHONE_PATTERN, message: 'Số điện thoại không hợp lệ (VD: 0912345678).' }]}
-          >
-            <Input placeholder="Nhập số điện thoại" inputMode="tel" allowClear />
-          </Form.Item>
+            <FormField
+              name="phone"
+              label={label('Số điện thoại')}
+              rules={{ pattern: { value: PHONE_PATTERN, message: 'Số điện thoại không hợp lệ (VD: 0912345678).' } }}
+            >
+              {(field) => <Input {...field} placeholder="Nhập số điện thoại" inputMode="tel" onClear={() => field.onChange('')} />}
+            </FormField>
 
-          <Form.Item label={label('Email')} tooltip="Email dùng để đăng nhập, không đổi được tại đây.">
-            <Input value={user?.email || ''} disabled />
-          </Form.Item>
+            <Field
+              label={(
+                <span className="inline-flex items-center gap-1">
+                  {label('Email')}
+                  <Tooltip content="Email dùng để đăng nhập, không đổi được tại đây.">
+                    <CircleHelpIcon aria-label="Email dùng để đăng nhập, không đổi được tại đây." tabIndex={0} className="text-slate-400" />
+                  </Tooltip>
+                </span>
+              )}
+            >
+              <Input value={user?.email || ''} disabled />
+            </Field>
 
-          <Form.Item name="bio" label={label(m.candidate_personal_info_bio())} className="sm:col-span-2">
-            <Input.TextArea
-              autoSize={{ minRows: 3, maxRows: 8 }}
-              maxLength={BIO_MAX_LENGTH}
-              showCount
-              placeholder={m.candidate_personal_info_bio_placeholder()}
-            />
-          </Form.Item>
+            <FormField name="bio" label={label(m.candidate_personal_info_bio())} className="sm:col-span-2">
+              <Textarea
+                rows={3}
+                maxLength={BIO_MAX_LENGTH}
+                showCount
+                placeholder={m.candidate_personal_info_bio_placeholder()}
+              />
+            </FormField>
 
-          <Form.Item className="!mb-0 text-right sm:col-span-2">
-            <Button variant="primary" type="submit" loading={saving}>
-              Lưu thông tin
-            </Button>
-          </Form.Item>
-        </Form>
+            <div className="text-right sm:col-span-2">
+              <Button variant="primary" type="submit" loading={saving}>
+                Lưu thông tin
+              </Button>
+            </div>
+          </form>
+        </FormProvider>
       )}
     </section>
   )

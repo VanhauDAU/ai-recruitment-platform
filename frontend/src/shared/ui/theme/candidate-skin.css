@@ -196,3 +196,6 @@
   & .ds-field__description { color: rgb(0 0 0 / 0.45); }
   & .ds-form-legacy .ds-field { margin-bottom: 24px; }
 }
+/* Button type="link" của antd dùng màu liên kết (#1677ff), không phải màu thương hiệu. */
+:root[data-skin='candidate'] .ds-btn--link { color: #1677ff; font-weight: 400; }
+:root[data-skin='candidate'] .ds-btn--link:hover:not(:disabled, [aria-disabled='true']) { color: #69b1ff; text-decoration: none; }
