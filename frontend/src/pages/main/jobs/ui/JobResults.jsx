@@ -1,4 +1,5 @@
 import { SEARCH_BY_TABS } from '@/features/main/job/search-jobs'
+import { m } from '@/shared/config/i18n'
 import { MascotEmpty } from '@/shared/ui/mascot'
 import { JOB_SORT_OPTIONS } from '../lib/job-sort-options'
 import { PAGE_SIZE } from '../lib/job-list-params'
@@ -9,12 +10,14 @@ import { Button, Pagination, Select } from '@/shared/ui/core'
 
 export default function JobResults({
   count,
+  didYouMean,
   emptyExtra,
   footer,
   insertAfter = {},
   isAuthenticated,
   loading,
   onClearAll,
+  onDidYouMean,
   onPageChange,
   onRequireLogin,
   onSearchByChange,
@@ -91,6 +94,15 @@ export default function JobResults({
                   Rất tiếc, chưa tìm thấy công việc phù hợp với tiêu chí của bạn.
                   <br />
                   Hãy thử thay đổi từ khóa hoặc bộ lọc để mở rộng kết quả tìm kiếm.
+                  {didYouMean && (
+                    <span className="mt-3 block text-gray-600">
+                      {m.candidate_search_did_you_mean()}{' '}
+                      <button type="button" onClick={() => onDidYouMean?.(didYouMean)} className="cursor-pointer font-semibold text-[var(--brand-primary)] underline-offset-2 hover:underline">
+                        {didYouMean}
+                      </button>
+                      ?
+                    </span>
+                  )}
                 </span>
               }
             >

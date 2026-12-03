@@ -17854,7 +17854,21 @@ paths:
       operationId: public_jobs_suggest_retrieve
       description: Gợi ý từ khóa tìm kiếm dựa trên nội dung nhập (tên việc làm hoặc
         tên công ty).
-      summary: Gợi ý từ khóa tìm kiếm việc làm (autocomplete)
+      summary: 'Gợi ý ô tìm kiếm: từ khóa, công ty, ngành nghề, sửa lỗi gõ, từ khóa
+        phổ biến'
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: search_by
+        schema:
+          type: string
+          enum:
+          - both
+          - company
+          - title
       tags:
       - jobs
       security:
@@ -35545,12 +35559,32 @@ components:
       - to_status
     JobSuggest:
       type: object
+      description: Payload of the candidate search dropdown (``job_search_suggestions``).
       properties:
         suggestions:
           type: array
           items:
             type: string
+        companies:
+          type: array
+          items:
+            $ref: '#/components/schemas/SuggestedCompany'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/SuggestedCategory'
+        did_you_mean:
+          type: string
+          nullable: true
+        popular:
+          type: array
+          items:
+            $ref: '#/components/schemas/PopularSearchTerm'
       required:
+      - categories
+      - companies
+      - did_you_mean
+      - popular
       - suggestions
     JobVerification:
       type: object
@@ -39011,6 +39045,16 @@ components:
         * `temporary_lock` - Tạm giữ do khóa tài khoản
         * `ban_review` - Giữ để rà soát sau cấm
         * `legacy_lock` - Giữ do trạng thái khóa cũ
+    PopularSearchTerm:
+      type: object
+      properties:
+        term:
+          type: string
+        open_jobs:
+          type: integer
+      required:
+      - open_jobs
+      - term
     PostCategory:
       type: object
       description: Category link DTO used by navigation, cards, and post detail.
@@ -42762,6 +42806,37 @@ components:
       description: |-
         * `saved-job-similarity-v1` - saved-job-similarity-v1
         * `recent-active-fallback-v1` - recent-active-fallback-v1
+    SuggestedCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        open_jobs:
+          type: integer
+      required:
+      - id
+      - name
+      - open_jobs
+    SuggestedCompany:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        logo_url:
+          type: string
+          nullable: true
+          readOnly: true
+        open_jobs:
+          type: integer
+      required:
+      - logo_url
+      - name
+      - open_jobs
+      - slug
     Tag:
       type: object
       properties:

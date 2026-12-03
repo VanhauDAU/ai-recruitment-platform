@@ -169,7 +169,7 @@ export default function Home() {
                   placeholder={searchPlaceholder}
                   prefix={<SearchIcon />}
                   value={keyword}
-                  onChange={(e) => setKeyword(e.target.value)}
+                  onChange={(e) => { setKeyword(e.target.value); setDropdownOpen(true) }}
                   onFocus={() => setDropdownOpen(true)}
                   onKeyDown={(event) => { if (event.key === 'Enter') handleSearch() }}
                   className="!border-transparent !shadow-none home-search-keyword !rounded-xl !bg-gray-50 !px-3 !text-base"
