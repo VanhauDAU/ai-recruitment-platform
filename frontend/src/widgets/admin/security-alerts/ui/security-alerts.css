@@ -1,10 +1,10 @@
 /* Style riêng trang Cảnh báo mối đe dọa (chunk lazy). */
 .alerts-mono { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 0.75rem; }
-.alerts-sub { font-size: 0.75rem; color: var(--color-fg-muted); }
-.alerts-footer { border-top: 1px solid var(--color-line); padding: 0.75rem 1rem; }
+.alerts-sub { font-size: 0.75rem; color: var(--ds-fg-muted); }
+.alerts-footer { border-top: 1px solid var(--ds-line); padding: 0.75rem 1rem; }
 .alerts-detail { display: grid; gap: 1rem; font-size: 0.875rem; }
 .alerts-meta { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
-.alerts-meta dt { color: var(--color-fg-muted); }
-.alerts-evidence { max-height: 40vh; overflow: auto; border-radius: 0.5rem; background: var(--color-subtle, #f6f7f9); padding: 0.75rem; font-size: 0.75rem; white-space: pre-wrap; word-break: break-word; }
+.alerts-meta dt { color: var(--ds-fg-muted); }
+.alerts-evidence { max-height: 40vh; overflow: auto; border-radius: 0.5rem; background: var(--ds-subtle); padding: 0.75rem; font-size: 0.75rem; white-space: pre-wrap; word-break: break-word; }
 .alerts-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.alerts-incident { border-radius: 0.5rem; padding: 0.5rem 0.75rem; background: var(--color-danger-subtle, #fdecec); color: var(--color-danger, #b42318); font-weight: 600; }
+.alerts-incident { border-radius: 0.5rem; padding: 0.5rem 0.75rem; background: var(--ds-danger-soft); color: var(--ds-danger); font-weight: 600; }

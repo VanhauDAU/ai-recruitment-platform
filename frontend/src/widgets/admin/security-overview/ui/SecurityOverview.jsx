@@ -29,10 +29,10 @@ const POSTURE_LABELS = {
   password_breach_check: m.admin_posture_password_breach_check,
 }
 const SERIES = [
-  ['login_failed', m.admin_overview_series_failed, '#d92d20'],
-  ['throttle_blocked', m.admin_overview_series_throttled, '#f79009'],
-  ['ip_blocked_request', m.admin_overview_series_blocked, '#7a5af8'],
-  ['alerts', m.admin_overview_series_alerts, '#155eef'],
+  ['login_failed', m.admin_overview_series_failed, 'var(--ds-danger)'],
+  ['throttle_blocked', m.admin_overview_series_throttled, 'var(--ds-warning)'],
+  ['ip_blocked_request', m.admin_overview_series_blocked, 'var(--ds-progress)'],
+  ['alerts', m.admin_overview_series_alerts, 'var(--ds-info)'],
 ]
 const ALERTS_URL = adminPath('/bao-mat/canh-bao')
 
