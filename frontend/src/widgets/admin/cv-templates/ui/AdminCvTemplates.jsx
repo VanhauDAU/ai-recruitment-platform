@@ -1,99 +1,175 @@
-import { CopyOutlined, EyeInvisibleOutlined, EyeOutlined, HolderOutlined, PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { DndContext, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
 import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Empty, Input, Segmented, Select, Skeleton, Tag, Tooltip } from 'antd'
-import { useMemo, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { CopyIcon, EyeIcon, EyeOffIcon, FileTextIcon, GripVerticalIcon, PlusIcon } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
 import { RENDERER_CONTRACTS } from '@/entities/cv/cv'
 import { adminCvTemplates, duplicateAdminTemplate, reorderAdminTemplates, setAdminTemplateVisibility } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
+import { useListParams } from '@/shared/hooks/use-list-params'
+import { cx } from '@/shared/lib/cx'
 import { message } from '@/shared/lib/toast'
-import { STATUS_TAGS, currentRendererKey, draftVersion } from '../model/templates'
+import { Badge, Button, EmptyState, IconButton, QueryState, SearchInput, Segmented, Select, Skeleton, TextLink } from '@/shared/ui/core'
+import { Panel, Toolbar } from '@/shared/ui/layout'
+import { TEMPLATE_STATUSES, currentRendererKey, draftVersion } from '../model/templates'
 import CreateTemplateModal from './CreateTemplateModal'
 import LayoutSchematic from './LayoutSchematic'
 
-const STATUS_FILTERS = [{ value: 'all', label: 'Tất cả' }, ...Object.entries(STATUS_TAGS).map(([value, [, label]]) => ({ value, label }))]
+const QUERY_KEY = ['admin-cv-templates']
+const GRID = 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
 
 function TemplateCard({ template, sortable, onAction }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: template.public_id, disabled: !sortable })
-  const status = STATUS_TAGS[template.lifecycle_status] || STATUS_TAGS.draft
+  const status = TEMPLATE_STATUSES[template.lifecycle_status] || TEMPLATE_STATUSES.draft
   const rendererKey = currentRendererKey(template)
   const href = adminPath(`/cv/mau-cv/${template.public_id}`)
   const published = template.lifecycle_status === 'published'
-  return <article ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }} className={`group relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-[var(--brand-primary)]/40 hover:shadow-md ${isDragging ? 'z-10 opacity-60 shadow-lg' : ''}`}>
-    <Link to={href} tabIndex={-1} aria-hidden="true" className="block !bg-slate-50 px-6 pb-0 pt-4">
-      {template.thumbnail_url
-        ? <img src={template.thumbnail_url} alt="" loading="lazy" width={210} height={297} className="mx-auto aspect-[210/297] w-full rounded-t border border-b-0 border-slate-200 object-cover object-top shadow-sm" />
-        : <LayoutSchematic rendererKey={rendererKey} className="mx-auto w-full rounded-b-none border-b-0" />}
-    </Link>
-    <Tag color={status[0]} className="!absolute !right-2 !top-2 !mr-0 shadow-sm">{status[1]}</Tag>
-    <div className="flex flex-1 flex-col gap-1 border-t border-slate-100 p-3">
-      <Link to={href} className="truncate font-semibold !text-slate-900 hover:!text-[var(--brand-primary-hover)]">{template.name}</Link>
-      <p className="truncate text-xs text-slate-500">{RENDERER_CONTRACTS[rendererKey]?.label || 'Chưa chọn bố cục'} · {template.usage_count} lượt dùng</p>
-      <div className="mt-1 flex items-center gap-1">
-        <span className="flex flex-1 -space-x-1">{template.colors.slice(0, 6).map((color) => <span key={color.public_id} title={color.name} className="h-4 w-4 rounded-full border-2 border-white" style={{ background: color.hex_code }} />)}</span>
-        {draftVersion(template) && published && <Tooltip title="Có thay đổi chưa xuất bản"><span className="h-2 w-2 rounded-full bg-amber-400" /></Tooltip>}
-        <Tooltip title="Nhân bản"><Button size="small" type="text" icon={<CopyOutlined />} aria-label={`Nhân bản ${template.name}`} onClick={() => onAction('duplicate', template)} /></Tooltip>
-        {template.current_published_version_id && <Tooltip title={published ? 'Ẩn khỏi kho mẫu' : 'Hiện lại trên kho mẫu'}><Button size="small" type="text" icon={published ? <EyeInvisibleOutlined /> : <EyeOutlined />} aria-label={`${published ? 'Ẩn' : 'Hiện'} ${template.name}`} onClick={() => onAction('visibility', template)} /></Tooltip>}
-        {sortable && <Tooltip title="Kéo để đổi thứ tự"><Button size="small" type="text" icon={<HolderOutlined />} aria-label={`Kéo ${template.name}`} {...attributes} {...listeners} className="cursor-grab" /></Tooltip>}
+  const name = template.name
+  return (
+    <article
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={cx('relative flex flex-col overflow-hidden rounded-xl border border-line bg-surface transition hover:border-line-strong', isDragging && 'z-10 opacity-60 shadow-overlay')}
+    >
+      <Link to={href} tabIndex={-1} aria-hidden="true" className="block bg-subtle px-6 pt-4">
+        {template.thumbnail_url
+          ? <img src={template.thumbnail_url} alt="" loading="lazy" width={210} height={297} className="mx-auto aspect-[210/297] w-full rounded-t border border-b-0 border-line object-cover object-top" />
+          : <LayoutSchematic rendererKey={rendererKey} className="mx-auto w-full rounded-b-none border-b-0" />}
+      </Link>
+      <Badge tone={status.tone} className="absolute right-2 top-2">{status.label()}</Badge>
+      <div className="flex flex-1 flex-col gap-1 border-t border-line p-3">
+        <TextLink to={href} quiet className="truncate font-semibold">{name}</TextLink>
+        <p className="truncate text-xs text-fg-muted">
+          {m.admin_cv_template_meta({ layout: RENDERER_CONTRACTS[rendererKey]?.label || m.admin_cv_no_layout(), count: template.usage_count })}
+        </p>
+        <div className="mt-1 flex items-center gap-1">
+          <span className="flex flex-1 -space-x-1">
+            {template.colors.slice(0, 6).map((color) => (
+              <span key={color.public_id} title={color.name} className="size-4 rounded-full border-2 border-surface" style={{ background: color.hex_code }} />
+            ))}
+          </span>
+          {draftVersion(template) && published && (
+            <span role="img" aria-label={m.admin_cv_unpublished_changes()} title={m.admin_cv_unpublished_changes()} className="size-2 rounded-full bg-warning" />
+          )}
+          <IconButton size="sm" label={m.admin_cv_duplicate_named({ name })} onClick={() => onAction('duplicate', template)}>
+            <CopyIcon aria-hidden />
+          </IconButton>
+          {template.current_published_version_id && (
+            <IconButton size="sm" label={published ? m.admin_cv_hide_named({ name }) : m.admin_cv_show_named({ name })} onClick={() => onAction('visibility', template)}>
+              {published ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />}
+            </IconButton>
+          )}
+          {sortable && (
+            <IconButton size="sm" label={m.admin_cv_drag_named({ name })} className="cursor-grab" {...attributes} {...listeners}>
+              <GripVerticalIcon aria-hidden />
+            </IconButton>
+          )}
+        </div>
       </div>
-    </div>
-  </article>
+    </article>
+  )
 }
 
+function TemplateGrid({ templates, sortable, onAction, onReorder }) {
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
+  const onDragEnd = ({ active, over }) => {
+    if (over && active.id !== over.id) onReorder(active.id, over.id)
+  }
+  return (
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <SortableContext items={templates.map((template) => template.public_id)} strategy={rectSortingStrategy}>
+        <div className={cx(GRID, '2xl:grid-cols-6')}>
+          {templates.map((template) => <TemplateCard key={template.public_id} template={template} sortable={sortable} onAction={onAction} />)}
+        </div>
+      </SortableContext>
+    </DndContext>
+  )
+}
+
+const matches = (template, { q, status, layout }) => (!q || template.name.toLocaleLowerCase('vi').includes(q.toLocaleLowerCase('vi')))
+  && (!status || template.lifecycle_status === status)
+  && (!layout || currentRendererKey(template) === layout)
+
+/** Kho mẫu CV: lọc, kéo thả đổi thứ tự hiển thị, nhân bản, ẩn/hiện và tạo mẫu mới. */
 export default function AdminCvTemplates() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [params, setParams] = useSearchParams()
-  const [search, setSearch] = useState('')
-  const [status, setStatus] = useState('all')
-  const [layout, setLayout] = useState()
-  const creating = params.get('new') === '1'
-  const setCreating = (open) => setParams(open ? { new: '1' } : {}, { replace: true })
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
-  const { data = [], isLoading, isError } = useQuery({ queryKey: ['admin-cv-templates'], queryFn: () => adminCvTemplates.list() })
-  const filtered = useMemo(() => data.filter((template) => (!search || template.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')))
-    && (status === 'all' || template.lifecycle_status === status) && (!layout || currentRendererKey(template) === layout)), [data, search, status, layout])
+  const list = useListParams({ keys: ['q', 'status', 'layout', 'new'] })
+  const query = useQuery({ queryKey: QUERY_KEY, queryFn: () => adminCvTemplates.list() })
+  const templates = query.data || []
+  const filters = { ...list.filters, q: list.search.trim() }
+  const filtered = templates.filter((template) => matches(template, filters))
+  const sortable = filtered.length === templates.length
+  const setCreating = (open) => list.set({ new: open ? '1' : '' }, { replace: true })
+
   const act = useMutation({
-    mutationFn: ({ action, template, order }) => (action === 'duplicate' ? duplicateAdminTemplate(template.public_id) : action === 'reorder' ? reorderAdminTemplates(order) : setAdminTemplateVisibility(template.public_id, template.lifecycle_status !== 'published')),
+    mutationFn: ({ action, template, order }) => {
+      if (action === 'duplicate') return duplicateAdminTemplate(template.public_id)
+      if (action === 'reorder') return reorderAdminTemplates(order)
+      return setAdminTemplateVisibility(template.public_id, template.lifecycle_status !== 'published')
+    },
     onMutate: ({ action, order }) => {
-      if (action === 'reorder') queryClient.setQueryData(['admin-cv-templates'], (current) => order.map((id) => current.find((template) => template.public_id === id)))
+      if (action === 'reorder') queryClient.setQueryData(QUERY_KEY, (current) => order.map((id) => current.find((template) => template.public_id === id)))
     },
     onSuccess: (result, { action }) => {
-      queryClient.invalidateQueries({ queryKey: ['admin-cv-templates'] })
+      queryClient.invalidateQueries({ queryKey: QUERY_KEY })
       if (action === 'duplicate') navigate(adminPath(`/cv/mau-cv/${result.public_id}`))
     },
     onError: (error) => {
-      queryClient.invalidateQueries({ queryKey: ['admin-cv-templates'] })
-      message.error(getApiErrorMessage(error, 'Không thể thực hiện thao tác.'))
+      queryClient.invalidateQueries({ queryKey: QUERY_KEY })
+      message.error(getApiErrorMessage(error, m.admin_cv_action_failed()))
     },
   })
-  const sortable = filtered.length === data.length
-  const onDragEnd = ({ active, over }) => {
-    if (!over || active.id === over.id) return
-    const ids = data.map((template) => template.public_id)
-    act.mutate({ action: 'reorder', order: arrayMove(ids, ids.indexOf(active.id), ids.indexOf(over.id)) })
+  const reorder = (activeId, overId) => {
+    const ids = templates.map((template) => template.public_id)
+    act.mutate({ action: 'reorder', order: arrayMove(ids, ids.indexOf(activeId), ids.indexOf(overId)) })
   }
-  return <div className="space-y-3">
-    <div className="flex flex-wrap items-center gap-2">
-      <Input allowClear prefix={<SearchOutlined className="text-slate-400" />} placeholder="Tìm mẫu" onChange={(event) => setSearch(event.target.value)} className="!w-full sm:!w-56" />
-      <Segmented value={status} onChange={setStatus} options={STATUS_FILTERS} className="max-w-full overflow-x-auto" />
-      <Select allowClear placeholder="Mọi bố cục" value={layout} onChange={setLayout} options={Object.values(RENDERER_CONTRACTS).map((contract) => ({ value: contract.key, label: contract.label }))} className="w-full sm:w-52" />
-      <Button type="primary" icon={<PlusOutlined />} className="sm:ml-auto" onClick={() => setCreating(true)}>Tạo mẫu</Button>
-    </div>
-    <p className="text-xs text-slate-500">{sortable ? 'Kéo biểu tượng ⋮⋮ để đổi thứ tự trên kho mẫu.' : data.length > 0 ? 'Đang lọc: bỏ bộ lọc để kéo thả sắp xếp.' : null} Sửa mẫu đang hiển thị sẽ tạo bản nháp; CV đã tạo không bị ảnh hưởng.</p>
-    {isLoading && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{Array.from({ length: 5 }, (_, index) => <Skeleton.Node key={index} active className="!aspect-[3/4] !h-auto !w-full" />)}</div>}
-    {isError && <Alert type="error" showIcon message="Không tải được danh sách mẫu." />}
-    {!isLoading && data.length === 0 && <Empty description="Chưa có mẫu CV nào."><Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Tạo mẫu đầu tiên</Button></Empty>}
-    {!isLoading && data.length > 0 && filtered.length === 0 && <Empty description="Không có mẫu nào khớp bộ lọc." />}
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-      <SortableContext items={filtered.map((template) => template.public_id)} strategy={rectSortingStrategy}>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">{filtered.map((template) => <TemplateCard key={template.public_id} template={template} sortable={sortable} onAction={(action, row) => act.mutate({ action, template: row })} />)}</div>
-      </SortableContext>
-    </DndContext>
-    <CreateTemplateModal open={creating} onClose={() => setCreating(false)} />
-  </div>
+  const createButton = (label) => <Button variant="primary" icon={<PlusIcon aria-hidden />} onClick={() => setCreating(true)}>{label}</Button>
+  const counts = Object.fromEntries(Object.keys(TEMPLATE_STATUSES).map((status) => [status, templates.filter((template) => template.lifecycle_status === status).length]))
+
+  return (
+    <Panel flush>
+      <Toolbar
+        start={<SearchInput value={list.search} onChange={list.setSearch} aria-label={m.admin_cv_search_templates()} placeholder={m.admin_cv_search_templates()} />}
+        end={createButton(m.admin_cv_create_short())}
+      >
+        <Segmented
+          aria-label={m.admin_cv_filter_status()}
+          value={list.filters.status}
+          onChange={(status) => list.set({ status })}
+          options={[
+            { value: '', label: m.admin_cv_filter_all(), count: templates.length },
+            ...Object.entries(TEMPLATE_STATUSES).map(([value, status]) => ({ value, label: status.label(), count: counts[value] })),
+          ]}
+          className="max-w-full overflow-x-auto"
+        />
+        <Select
+          aria-label={m.admin_cv_filter_layout()}
+          value={list.filters.layout}
+          onChange={(layout) => list.set({ layout })}
+          options={[{ value: '', label: m.admin_cv_filter_any_layout() }, ...Object.values(RENDERER_CONTRACTS).map((contract) => ({ value: contract.key, label: contract.label }))]}
+          className="w-full sm:w-52"
+        />
+      </Toolbar>
+      <div className="grid gap-3 p-3">
+        <p className="text-xs text-fg-muted">
+          {sortable ? m.admin_cv_templates_hint_sortable() : m.admin_cv_templates_hint_filtered()} {m.admin_cv_templates_hint_draft()}
+        </p>
+        <QueryState
+          query={query}
+          skeleton={<div className={GRID}>{Array.from({ length: 5 }, (_, index) => <Skeleton key={index} height="auto" className="block aspect-[3/4]" />)}</div>}
+          errorTitle={m.admin_cv_templates_error()}
+          empty={<EmptyState icon={<FileTextIcon />} title={m.admin_cv_templates_empty()} action={createButton(m.admin_cv_create_first())} />}
+        >
+          {filtered.length
+            ? <TemplateGrid templates={filtered} sortable={sortable} onAction={(action, template) => act.mutate({ action, template })} onReorder={reorder} />
+            : <EmptyState compact title={m.admin_cv_templates_no_match()} action={<Button onClick={list.clear}>{m.admin_cv_clear_filters()}</Button>} />}
+        </QueryState>
+      </div>
+      <CreateTemplateModal open={list.filters.new === '1'} onClose={() => setCreating(false)} />
+    </Panel>
+  )
 }

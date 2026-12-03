@@ -13,21 +13,22 @@ const checklist = (failing) => ({ items: [
 const renderModal = (props) => render(withQueryClient(<PublishModal open template={template} draft={draft} onClose={vi.fn()} onPublish={vi.fn()} {...props} />))
 
 describe('PublishModal', () => {
-  it('blocks publishing and says where to fix each failing check', () => {
+  it('blocks publishing and says where to fix each failing check', async () => {
     const onPublish = vi.fn()
     renderModal({ checklist: checklist(true), onPublish })
 
+    const dialog = await screen.findByRole('dialog', { name: 'Xuất bản phiên bản 4' })
     expect(screen.getByRole('button', { name: 'Xuất bản' })).toBeDisabled()
-    expect(screen.getByText('Chọn ít nhất một màu ở khối Màu & chữ.')).toBeInTheDocument()
+    expect(dialog).toHaveTextContent('Chọn ít nhất một màu ở khối Màu & chữ.')
     expect(screen.getByRole('button', { name: /Xuất PDF thử/ })).toBeInTheDocument()
     expect(onPublish).not.toHaveBeenCalled()
   })
 
-  it('publishes once every check passes', () => {
+  it('publishes once every check passes', async () => {
     const onPublish = vi.fn()
     renderModal({ checklist: checklist(false), onPublish })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Xuất bản' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Xuất bản' }))
     expect(onPublish).toHaveBeenCalled()
     expect(screen.getByText(/CV ứng viên đã tạo vẫn giữ phiên bản cũ/)).toBeInTheDocument()
   })

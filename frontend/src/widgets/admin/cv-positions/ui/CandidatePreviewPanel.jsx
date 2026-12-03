@@ -1,10 +1,14 @@
-import { LoadingOutlined } from '@ant-design/icons'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Alert, Segmented, Select } from 'antd'
+import { LoaderCircleIcon } from 'lucide-react'
 import { useState } from 'react'
 import { FittedCvPreview } from '@/entities/cv/cv'
 import { DEFAULT_CV_EXPERIENCE_BAND, adminCvTemplates, previewAdminTemplate } from '@/entities/cv/cv-template'
+import { m } from '@/shared/config/i18n'
+import { Alert, Segmented, Select } from '@/shared/ui/core'
 import { BANDS, LOCALES } from '../model/catalog'
+
+const BAND_OPTIONS = BANDS.map((item) => ({ value: item.value, label: item.label, description: item.who }))
+const LOCALE_OPTIONS = LOCALES.map(({ value }) => ({ value, label: value === 'vi-VN' ? 'VI' : 'EN' }))
 
 // CV ứng viên thực sự nhận khi chọn vị trí này, theo mức kinh nghiệm, ngôn ngữ và
 // mẫu. Chỉ hiện nội dung đã lưu và đã xuất bản.
@@ -21,24 +25,38 @@ export default function CandidatePreviewPanel({ positionPublicId, positionName }
     enabled: Boolean(template),
     placeholderData: keepPreviousData,
   })
-  return <aside aria-label="CV ứng viên nhận" className="overflow-hidden rounded-[13px] border border-slate-200 bg-white shadow-sm">
-    <header className="space-y-2 border-b border-slate-100 p-3">
-      <p className="flex items-center justify-between gap-2 text-sm font-bold text-slate-900">
-        <span className="min-w-0 truncate">CV ứng viên nhận · {positionName}</span>
-        {preview.isFetching && <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-slate-500"><LoadingOutlined />Đang cập nhật</span>}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <Select size="small" aria-label="Số năm kinh nghiệm xem thử" value={band} onChange={setBand} options={BANDS.map((item) => ({ value: item.value, label: item.label, title: item.who }))} className="flex-[1_1_7rem]" />
-        <Select size="small" aria-label="Mẫu CV xem thử" value={template?.public_id} onChange={setTemplateId} loading={templates.isLoading} options={published.map((item) => ({ value: item.public_id, label: `Mẫu ${item.name}` }))} className="flex-[1_1_9rem]" />
-        <Segmented size="small" aria-label="Ngôn ngữ xem thử" value={locale} onChange={setLocale} options={LOCALES.map(({ value }) => ({ value, label: value === 'vi-VN' ? 'VI' : 'EN' }))} />
+  return (
+    <aside aria-label={m.admin_cv_received()} className="overflow-hidden rounded-xl border border-line bg-surface">
+      <header className="grid gap-2 border-b border-line p-3">
+        <p className="flex items-center justify-between gap-2 text-sm font-semibold">
+          <span className="min-w-0 truncate">{m.admin_cv_received_named({ name: positionName })}</span>
+          {preview.isFetching && (
+            <span className="flex shrink-0 items-center gap-1 text-xs font-normal text-fg-muted">
+              <LoaderCircleIcon aria-hidden className="size-3.5 animate-spin" />
+              {m.admin_cv_preview_updating()}
+            </span>
+          )}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Select size="sm" aria-label={m.admin_cv_received_band()} value={band} onChange={setBand} options={BAND_OPTIONS} className="flex-[1_1_7rem]" />
+          <Select
+            size="sm"
+            aria-label={m.admin_cv_received_template()}
+            value={template?.public_id}
+            onChange={setTemplateId}
+            options={published.map((item) => ({ value: item.public_id, label: m.admin_cv_template_named({ name: item.name }) }))}
+            className="flex-[1_1_9rem]"
+          />
+          <Segmented size="sm" aria-label={m.admin_cv_received_locale()} value={locale} onChange={setLocale} options={LOCALE_OPTIONS} />
+        </div>
+      </header>
+      <div className="grid gap-3 bg-subtle p-3 xl:max-h-[calc(var(--workspace-viewport,100dvh)-9rem)] xl:overflow-y-auto xl:[scrollbar-gutter:stable]">
+        {!templates.isLoading && !template && <Alert tone="info" title={m.admin_cv_received_no_template()} />}
+        {preview.isError && <Alert tone="warning" title={m.admin_cv_received_failed()} />}
+        {preview.data?.document
+          ? <FittedCvPreview document={preview.data.document} rendererKey={preview.data.renderer_key} updating={preview.isFetching} />
+          : template && !preview.isError && <div className="mx-auto aspect-[210/297] w-full animate-pulse rounded bg-surface" />}
       </div>
-    </header>
-    <div className="bg-slate-100 p-3 xl:max-h-[calc(100vh_-_var(--admin-topbar-height,72px)_-_9rem)] xl:overflow-y-auto xl:[scrollbar-gutter:stable]">
-      {!templates.isLoading && !template && <Alert type="info" showIcon message="Chưa có mẫu CV nào được xuất bản để xem thử." />}
-      {preview.isError && <Alert className="!mb-3" type="warning" showIcon message="Chưa xem thử được: vị trí chưa có nội dung cho lựa chọn này." />}
-      {preview.data?.document
-        ? <FittedCvPreview document={preview.data.document} rendererKey={preview.data.renderer_key} updating={preview.isFetching} />
-        : template && !preview.isError && <div className="mx-auto aspect-[210/297] w-full animate-pulse rounded bg-white" />}
-    </div>
-  </aside>
+    </aside>
+  )
 }

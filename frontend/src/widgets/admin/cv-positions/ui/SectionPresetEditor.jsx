@@ -1,11 +1,17 @@
-import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons'
-import { Button, Checkbox, Select, Tag } from 'antd'
+import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react'
 import { useState } from 'react'
 import { SECTION_REGISTRY, getSectionDisplayName } from '@/entities/cv/cv'
+import { m } from '@/shared/config/i18n'
+import { cx } from '@/shared/lib/cx'
+import { Badge, Button, Checkbox, Combobox, Field, IconButton } from '@/shared/ui/core'
 import { DEFAULT_SECTION_KEYS } from '../model/catalog'
 
+const MAX_KEYWORDS = 30
+const nameOf = (key) => getSectionDisplayName(key, 'vi-VN')
 // Mục do vị trí quyết định (tên, liên hệ, ảnh luôn có; thông tin riêng tự thêm).
-const CONFIGURABLE = Object.values(SECTION_REGISTRY).filter((definition) => !definition.personalInfoBacked && !definition.positionBacked && definition.key !== 'custom').map((definition) => definition.key)
+const CONFIGURABLE = Object.values(SECTION_REGISTRY)
+  .filter((definition) => !definition.personalInfoBacked && !definition.positionBacked && definition.key !== 'custom')
+  .map((definition) => definition.key)
 
 // Chưa chỉnh thì hiện đúng bộ mặc định đang áp dụng, để admin thấy trạng thái thật.
 function initialRows(preset) {
@@ -25,24 +31,54 @@ export default function SectionPresetEditor({ profile, saving, onSave }) {
     next.splice(index + offset, 0, row)
     setRows(next)
   }
+  const toggle = (key, enabled) => setRows(rows.map((item) => (item.key === key ? { ...item, enabled } : item)))
   const chosen = rows.filter((row) => row.enabled)
-  return <div className="space-y-4">
-    <div>
-      <p className="mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold">Mục xuất hiện trong CV <Tag color={customized ? 'blue' : 'default'} className="!mr-0">{customized ? 'Đã chỉnh riêng cho vị trí này' : 'Đang dùng mặc định'}</Tag></p>
-      <ol className="space-y-1">{rows.map((row, index) => <li key={row.key} className={`flex items-center gap-2 rounded-lg border px-3 py-1.5 ${row.enabled ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200'}`}>
-        <Checkbox checked={row.enabled} onChange={(event) => setRows(rows.map((item) => (item.key === row.key ? { ...item, enabled: event.target.checked } : item)))}>{getSectionDisplayName(row.key, 'vi-VN')}</Checkbox>
-        {row.enabled && <span className="text-xs text-slate-400">thứ {chosen.indexOf(row) + 1}</span>}
-        <span className="ml-auto flex gap-1"><Button size="small" type="text" icon={<ArrowUpOutlined />} aria-label={`Đưa ${getSectionDisplayName(row.key, 'vi-VN')} lên`} disabled={index === 0} onClick={() => move(index, -1)} /><Button size="small" type="text" icon={<ArrowDownOutlined />} aria-label={`Đưa ${getSectionDisplayName(row.key, 'vi-VN')} xuống`} disabled={index === rows.length - 1} onClick={() => move(index, 1)} /></span>
-      </li>)}</ol>
-      <p className="mt-2 text-xs text-slate-500">Mục được tick mà nội dung gợi ý chưa có sẽ hiện trống để ứng viên tự điền. Mục "Thông tin chuyên môn" (tab Thông tin riêng) tự đứng sau Kỹ năng.</p>
+
+  return (
+    <div className="grid gap-4">
+      <div>
+        <p className="mb-2 flex flex-wrap items-center gap-2 text-sm font-medium">
+          {m.admin_cv_preset_sections()}
+          <Badge tone={customized ? 'info' : 'neutral'}>{customized ? m.admin_cv_preset_custom() : m.admin_cv_preset_default()}</Badge>
+        </p>
+        <ol className="grid gap-1">
+          {rows.map((row, index) => {
+            const name = nameOf(row.key)
+            return (
+              <li key={row.key} className={cx('flex items-center gap-2 rounded-lg border px-3 py-1.5', row.enabled ? 'border-success/40 bg-success-soft/40' : 'border-line')}>
+                <Checkbox checked={row.enabled} onChange={(enabled) => toggle(row.key, enabled)}>{name}</Checkbox>
+                {row.enabled && <span className="text-xs text-fg-subtle">{m.admin_cv_preset_order({ index: chosen.indexOf(row) + 1 })}</span>}
+                <span className="ml-auto flex gap-1">
+                  <IconButton size="sm" label={m.admin_cv_move_up_named({ name })} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUpIcon aria-hidden /></IconButton>
+                  <IconButton size="sm" label={m.admin_cv_move_down_named({ name })} disabled={index === rows.length - 1} onClick={() => move(index, 1)}><ArrowDownIcon aria-hidden /></IconButton>
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+        <p className="mt-2 text-xs text-fg-muted">{m.admin_cv_preset_hint()}</p>
+      </div>
+      <Field label={m.admin_cv_keywords()} description={m.admin_cv_keywords_hint()}>
+        <Combobox
+          multiple
+          creatable
+          value={keywords}
+          options={keywords.map((keyword) => ({ value: keyword, label: keyword }))}
+          onChange={(next) => setKeywords(next.slice(0, MAX_KEYWORDS))}
+          placeholder={m.admin_cv_keywords_placeholder()}
+        />
+      </Field>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="primary"
+          loading={saving}
+          disabled={!chosen.length}
+          onClick={() => onSave({ section_preset: chosen.map((row) => ({ section_key: row.key, enabled: true })), keywords })}
+        >
+          {m.admin_cv_save()}
+        </Button>
+        {customized && <Button disabled={saving} onClick={() => onSave({ section_preset: [], keywords })}>{m.admin_cv_preset_reset()}</Button>}
+      </div>
     </div>
-    <label className="block text-sm font-semibold">Kỹ năng thường gặp của vị trí
-      <Select mode="tags" className="mt-1 w-full" aria-label="Kỹ năng thường gặp" value={keywords} onChange={setKeywords} tokenSeparators={[',']} maxCount={30} placeholder="Gõ rồi Enter, ví dụ: Python, Đàm phán" />
-      <span className="mt-1 block text-xs font-normal text-slate-500">AI dùng danh sách này khi viết nội dung gợi ý cho vị trí.</span>
-    </label>
-    <div className="flex flex-wrap gap-2">
-      <Button type="primary" loading={saving} disabled={chosen.length === 0} onClick={() => onSave({ section_preset: chosen.map((row) => ({ section_key: row.key, enabled: true })), keywords })}>Lưu</Button>
-      {customized && <Button disabled={saving} onClick={() => onSave({ section_preset: [], keywords })}>Về mặc định</Button>}
-    </div>
-  </div>
+  )
 }

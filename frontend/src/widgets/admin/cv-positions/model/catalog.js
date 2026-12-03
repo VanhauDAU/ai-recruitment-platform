@@ -1,8 +1,9 @@
 import { CV_EXPERIENCE_BANDS } from '@/entities/cv/cv-template'
+import { m } from '@/shared/config/i18n'
 
 // Từ vựng của trang "Nội dung theo vị trí" (khớp backend CVT-1b/CVT-3), viết bằng
 // lời thường để admin không cần biết thuật ngữ nội bộ.
-export const LOCALES = [{ value: 'vi-VN', label: 'Tiếng Việt' }, { value: 'en-US', label: 'Tiếng Anh' }]
+export const LOCALES = [{ value: 'vi-VN', label: m.admin_cv_locale_vi() }, { value: 'en-US', label: m.admin_cv_locale_en() }]
 
 // Bốn mức kinh nghiệm ứng viên chọn khi tạo CV (định nghĩa dùng chung với trang ứng viên).
 export const BANDS = CV_EXPERIENCE_BANDS
@@ -20,15 +21,17 @@ export function coverageSummary(coverage) {
 }
 
 export const FIELD_TYPES = [
-  { value: 'text', label: 'Văn bản ngắn' },
-  { value: 'long_text', label: 'Đoạn văn' },
-  { value: 'url', label: 'Liên kết' },
-  { value: 'number', label: 'Số' },
-  { value: 'date', label: 'Tháng/năm' },
-  { value: 'select', label: 'Chọn một' },
-  { value: 'multi_select', label: 'Chọn nhiều' },
-  { value: 'tags', label: 'Thẻ (gõ tự do)' },
+  { value: 'text', label: m.admin_cv_field_text() },
+  { value: 'long_text', label: m.admin_cv_field_long_text() },
+  { value: 'url', label: m.admin_cv_field_url() },
+  { value: 'number', label: m.admin_cv_field_number() },
+  { value: 'date', label: m.admin_cv_field_date() },
+  { value: 'select', label: m.admin_cv_field_select() },
+  { value: 'multi_select', label: m.admin_cv_field_multi_select() },
+  { value: 'tags', label: m.admin_cv_field_tags() },
 ]
+export const CHOICE_TYPES = ['select', 'multi_select']
+export const LIST_TYPES = ['multi_select', 'tags']
 
 // Document hiển thị được từ nội dung gợi ý (một cột), để xem trước mà không cần mẫu.
 export function sampleDocument(content, themeColor = '#00A66A') {

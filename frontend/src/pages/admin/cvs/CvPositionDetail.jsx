@@ -1,10 +1,12 @@
-import { AdminCvShell } from '@/widgets/admin/cv-nav'
+import { useParams } from 'react-router'
+import { Page } from '@/shared/ui/layout'
 import { AdminCvPositionDetail } from '@/widgets/admin/cv-positions'
 
 export default function AdminCvPositionDetailPage() {
+  const { publicId } = useParams()
   return (
-    <AdminCvShell>
-      <AdminCvPositionDetail />
-    </AdminCvShell>
+    <Page width="wide">
+      <AdminCvPositionDetail key={publicId} publicId={publicId} />
+    </Page>
   )
 }
