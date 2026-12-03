@@ -44,31 +44,43 @@ export default function ProcvMascot({
           src={MASCOT_ASSETS.shadows[resolvedShadow]}
         />
       )}
-      <Layer src={MASCOT_ASSETS.body} />
-      {arms.right && <Layer src={arms.right} />}
-      {arms.left && <Layer className={resolvedPose === 'wave' ? 'procv-mascot__arm-wave' : ''} src={arms.left} />}
+      <Layer className="procv-mascot__body" src={MASCOT_ASSETS.body} />
+      {/* key theo ảnh: đổi pose là dựng lại lớp tay để CSS của nơi dùng chạy hiệu ứng vào. */}
+      {arms.right && <Layer key={arms.right} className="procv-mascot__arm procv-mascot__arm--right" src={arms.right} />}
+      {arms.left && (
+        <Layer
+          key={arms.left}
+          className={`procv-mascot__arm procv-mascot__arm--left ${resolvedPose === 'wave' ? 'procv-mascot__arm-wave' : ''}`}
+          src={arms.left}
+        />
+      )}
       {arms.prop && <Layer className="procv-mascot__held-prop" src={arms.prop} />}
       {[].concat(arms.front ?? []).map((hand) => (
         <Layer key={hand} className="procv-mascot__hand-front" src={hand} />
       ))}
-      <Layer src={MASCOT_ASSETS.head} />
-      <Layer
-        className={`procv-mascot__eyes-current ${blink ? 'procv-mascot__eyes-base' : ''}`}
-        src={resolvedGaze === 'down' ? MASCOT_ASSETS.eyes.lookDown : MASCOT_ASSETS.eyes[resolvedEmotion]}
-        style={blink ? { animationDelay: blinkDelay } : undefined}
-      />
-      {blink && (
-        <Layer
-          className="procv-mascot__eyes-blink"
-          src={MASCOT_ASSETS.eyes.blink}
-          style={{ animationDelay: blinkDelay }}
-        />
-      )}
-      <Layer
-        className={talking ? 'procv-mascot__mouth-base' : ''}
-        src={MASCOT_ASSETS.mouths[resolvedEmotion]}
-      />
-      {talking && <Layer className="procv-mascot__mouth-talk" src={MASCOT_ASSETS.mouths.happy} />}
+      {/* Đầu và mặt là nhóm riêng để nơi dùng xoay đầu quanh cổ; mặt dựng lại khi đổi cảm xúc. */}
+      <span className="procv-mascot__group procv-mascot__head">
+        <Layer src={MASCOT_ASSETS.head} />
+        <span key={`${resolvedEmotion}-${resolvedGaze}`} className="procv-mascot__group procv-mascot__face">
+          <Layer
+            className={`procv-mascot__eyes-current ${blink ? 'procv-mascot__eyes-base' : ''}`}
+            src={resolvedGaze === 'down' ? MASCOT_ASSETS.eyes.lookDown : MASCOT_ASSETS.eyes[resolvedEmotion]}
+            style={blink ? { animationDelay: blinkDelay } : undefined}
+          />
+          {blink && (
+            <Layer
+              className="procv-mascot__eyes-blink"
+              src={MASCOT_ASSETS.eyes.blink}
+              style={{ animationDelay: blinkDelay }}
+            />
+          )}
+          <Layer
+            className={talking ? 'procv-mascot__mouth-base' : ''}
+            src={MASCOT_ASSETS.mouths[resolvedEmotion]}
+          />
+          {talking && <Layer className="procv-mascot__mouth-talk" src={MASCOT_ASSETS.mouths.happy} />}
+        </span>
+      </span>
       {(arms.face ?? []).map(({ side, src }) => (
         <Layer
           key={src}
