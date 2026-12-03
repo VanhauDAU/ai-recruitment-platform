@@ -33,11 +33,8 @@ export const RECRUITER_EXPORT_COLUMNS = [
 
 const actionsColumn = (actions) => ({
   key: 'actions',
-  title: <span className="sr-only">{m.admin_account_list_col_actions()}</span>,
-  label: m.admin_account_list_col_actions(),
   align: 'right',
   card: 'plain',
-  width: 52,
   render: (row) => <RowActions row={row} {...actions} />,
 })
 

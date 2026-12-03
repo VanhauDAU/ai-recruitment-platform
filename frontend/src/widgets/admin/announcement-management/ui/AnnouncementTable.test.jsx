@@ -34,7 +34,7 @@ describe('AnnouncementTable', () => {
     const headers = screen.getAllByRole('columnheader')
     expect(headers).toHaveLength(7)
     expect(headers.slice(0, 6).every((header) => header.hasAttribute('aria-sort'))).toBe(true)
-    expect(screen.getByRole('columnheader', { name: 'Thao tác' })).not.toHaveAttribute('aria-sort')
+    expect(screen.getByRole('columnheader', { name: 'Hành động' })).not.toHaveAttribute('aria-sort')
     expect(screen.getByRole('columnheader', { name: /Cập nhật/ })).toHaveAttribute('aria-sort', 'descending')
   })
 

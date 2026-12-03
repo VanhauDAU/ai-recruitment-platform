@@ -1,8 +1,7 @@
-import { MoreHorizontalIcon } from 'lucide-react'
 import { jobMenuItems } from '@/features/employer/job/manage-job'
 import { jobDisplayTitle, JobStatusBadge } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
-import { IconButton, Menu } from '@/shared/ui/core'
+import RowActions from '@/shared/ui/data-table/RowActions'
 import { CandidatesCell, DeadlineCell, JobCell, ViewsCell } from './JobListCells'
 
 /** Cột của bảng tin tuyển dụng; sắp xếp theo `ordering` cũ của API (`candidates`, `views`, `deadline`). */
@@ -15,24 +14,15 @@ export function jobListColumns({ actions, candidateDataAccess }) {
     { key: 'deadline', title: m.employer_job_list_col_closes(), sortField: 'deadline', width: 140, render: (job) => <DeadlineCell job={job} /> },
     {
       key: 'actions',
-      title: <span className="sr-only">{m.employer_job_list_col_actions()}</span>,
       align: 'right',
-      width: 56,
       card: 'plain',
-      render: (job) => {
-        const items = jobMenuItems(job, actions)
-        if (!items.length) return null
-        return (
-          <Menu
-            items={items}
-            trigger={(
-              <IconButton label={m.employer_job_list_more_actions({ title: jobDisplayTitle(job) })} disabled={actions.isBusy(job)}>
-                <MoreHorizontalIcon aria-hidden />
-              </IconButton>
-            )}
-          />
-        )
-      },
+      render: (job) => (
+        <RowActions
+          label={m.employer_job_list_more_actions({ title: jobDisplayTitle(job) })}
+          busy={actions.isBusy(job)}
+          items={jobMenuItems(job, actions)}
+        />
+      ),
     },
   ]
 }

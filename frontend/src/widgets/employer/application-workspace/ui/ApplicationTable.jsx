@@ -179,7 +179,6 @@ export default function ApplicationTable({ workspace }) {
     },
     {
       key: 'actions',
-      title: <span className="sr-only">{m.employer_workspace_app_actions()}</span>,
       align: 'right',
       card: 'plain',
       render: (application) => (

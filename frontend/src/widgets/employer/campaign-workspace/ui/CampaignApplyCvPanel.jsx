@@ -77,8 +77,7 @@ function columns(publicId, rankingEnabled) {
     },
     { key: 'status', title: m.employer_campaign_cv_col_status(), render: (application) => <ApplicationStatusBadge status={application.status} variant="dot" /> },
     {
-      key: 'open',
-      title: '',
+      key: 'actions',
       align: 'right',
       card: 'plain',
       render: (application) => <TextLink to={detailPath(publicId, application)}>{m.employer_campaign_cv_details()}</TextLink>,

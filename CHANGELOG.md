@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Bảng dữ liệu bỏ vách dọc; cột "Hành động" ghim phải, tối đa 2 nút + ⋯
+
+- `DataTable`: gỡ đường kẻ dọc giữa các cột (thêm ở #615), chỉ giữ kẻ ngang giữa các dòng; lề trái/phải của ô đầu/cuối rộng hơn, cả dòng đổi nền khi rê chuột.
+- Cột `key: 'actions'` không cần khai báo `title` mà có sẵn tiêu đề "Hành động" (`ui_col_actions`) và luôn ghim mép phải: bảng nhiều cột cuộn ngang, cột hành động đứng yên, chỉ đổ bóng mờ khi còn nội dung cuộn bên dưới; 30 bảng quản trị/NTD bỏ tiêu đề rỗng hoặc chỉ cho trình đọc màn hình, gỡ 6 khóa i18n "Thao tác" không còn dùng.
+- `RowActions` dùng chung cho cột hành động: tối đa 2 thao tác hiện thẳng trên dòng, từ thao tác thứ 3 gom vào nút ⋯ (5 thao tác → 2 nút + ⋯). Áp dụng cho bảng thẻ blog, yêu cầu dữ liệu cá nhân, xác minh tên miền, tài khoản admin, tin tuyển dụng NTD và tin trong chiến dịch (trước đây hoặc bày 3 nút, hoặc chỉ có ⋯ dù chỉ 2 thao tác).
+
 #### Changed — Linh vật hero trang chủ chuyển động mềm và phản ứng với người dùng
 
 - Robot đứng ở hai mép trên ô tìm kiếm (cỡ 112px) thay vì tuần tra qua giữa che tiêu đề; hết một vòng nhịp thì lấy đà, nghiêng về hướng đi, lặn ra sau ô tìm kiếm rồi trồi lên ở mép kia.

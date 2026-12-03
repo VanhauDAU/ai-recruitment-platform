@@ -141,7 +141,6 @@ export default function CompanyContentChangeQueue({ companyPublicId }) {
     },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (row) => row.status === 'unreviewed' && (

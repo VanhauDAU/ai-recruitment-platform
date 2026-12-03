@@ -13,7 +13,7 @@ const ROWS = [
 const COLUMNS = [
   { key: 'title', title: 'Tin', sortField: 'title', card: 'title' },
   { key: 'count', title: 'Hồ sơ', sortField: 'count', align: 'right' },
-  { key: 'actions', title: '', render: () => <button type="button">Sửa</button> },
+  { key: 'actions', render: () => <button type="button">Sửa</button> },
 ]
 
 function SortableTable(props) {
@@ -38,6 +38,12 @@ describe('DataTable', () => {
     expect(header).toHaveAttribute('aria-sort', 'ascending')
     await user.click(within(header).getByRole('button'))
     expect(header).toHaveAttribute('aria-sort', 'descending')
+  })
+
+  it('names and pins the actions column without explicit props', () => {
+    render(<DataTable columns={COLUMNS} rows={ROWS} />)
+    const header = screen.getByRole('columnheader', { name: 'Hành động' })
+    expect(header).toHaveClass('ds-table__cell--sticky-right')
   })
 
   it('selects every row on the page and shows bulk actions', async () => {

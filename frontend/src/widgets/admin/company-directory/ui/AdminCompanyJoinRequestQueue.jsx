@@ -84,7 +84,6 @@ export default function AdminCompanyJoinRequestQueue({ companyPublicId }) {
     { key: 'created_at', title: 'Gửi lúc', render: (row) => formatDateTime(row.created_at, { dateStyle: 'medium' }) },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (row) => (row.can_decide ? (

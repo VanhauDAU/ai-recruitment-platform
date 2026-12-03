@@ -121,15 +121,15 @@ describe('CampaignJobsPanel', () => {
     expect(screen.getByRole('img', { name: 'Biểu đồ lượt hiển thị, lượt xem và lượt ứng tuyển' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Số lần hiển thị' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: /Tỷ lệ xem tin/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Xem tin Kỹ sư Frontend' })).toHaveAttribute(
-      'href',
-      '/viec-lam/ky-su-frontend',
-    )
-    expect(screen.getByRole('link', { name: 'Xem tin Kỹ sư Frontend' })).toHaveAttribute('target', '_blank')
     expect(screen.getByRole('link', { name: 'Chỉnh sửa Kỹ sư Frontend' })).toHaveAttribute(
       'href',
       '/tuyendung/app/tin-tuyen-dung/job_1/chinh-sua',
     )
+    // Hơn 2 thao tác: báo cáo + sửa trên dòng, xem tin công khai trong menu ⋯.
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Mở thao tác cho Kỹ sư Frontend' }))
+    const publicLink = await screen.findByRole('menuitem', { name: 'Xem tin tuyển dụng' })
+    expect(publicLink).toHaveAttribute('href', '/viec-lam/ky-su-frontend')
+    expect(publicLink).toHaveAttribute('target', '_blank')
     expect(screen.getByRole('button', { name: 'Xem báo cáo Kỹ sư Frontend' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Xem báo cáo Backend Engineer' })).toBeInTheDocument()
     expect(screen.getByText('Lượt hiển thị', { selector: '.ds-stat__label' }).closest('.ds-stat')).toHaveTextContent('150')
@@ -238,6 +238,7 @@ describe('CampaignJobsPanel', () => {
     expect(await screen.findByRole('link', {
       name: 'Chỉnh sửa Kỹ sư Frontend',
     })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Xem tin Kỹ sư Frontend' })).toBeDisabled()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Mở thao tác cho Kỹ sư Frontend' }))
+    expect(await screen.findByRole('menuitem', { name: /Xem tin tuyển dụng/ })).toHaveAttribute('aria-disabled', 'true')
   })
 })

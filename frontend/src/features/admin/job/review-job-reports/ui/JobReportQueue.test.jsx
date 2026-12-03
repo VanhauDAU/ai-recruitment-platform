@@ -132,7 +132,7 @@ describe('JobReportQueue', () => {
 
     const sortable = screen.getAllByRole('columnheader').filter((header) => header.hasAttribute('aria-sort'))
     expect(sortable).toHaveLength(4)
-    expect(screen.getByRole('columnheader', { name: 'Thao tác' })).not.toHaveAttribute('aria-sort')
+    expect(screen.getByRole('columnheader', { name: 'Hành động' })).not.toHaveAttribute('aria-sort')
 
     fireEvent.click(screen.getByRole('button', { name: 'Tin tuyển dụng' }))
     await waitFor(() => expect(mocks.getAdminJobReports).toHaveBeenLastCalledWith({

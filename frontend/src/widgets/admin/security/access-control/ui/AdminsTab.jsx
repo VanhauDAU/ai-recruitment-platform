@@ -98,7 +98,6 @@ export default function AdminsTab({ page, onPage, openInvite = false }) {
     },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (account) => {

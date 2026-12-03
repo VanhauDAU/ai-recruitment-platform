@@ -99,7 +99,6 @@ export default function AdminCvUserCvs() {
     { key: 'updated_at', title: m.admin_cv_col_updated(), render: (row) => formatDate(row.updated_at) },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (row) => (

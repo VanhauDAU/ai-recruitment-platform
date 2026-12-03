@@ -126,15 +126,16 @@ describe('EmployerJobList', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
-  it('duplicates, closes and deletes from the row menu with confirmation', async () => {
+  it('duplicates from the row and closes/deletes from the ⋯ menu with confirmation', async () => {
     const user = userEvent.setup()
     mocks.duplicateEmployerJob.mockResolvedValue({})
     mocks.closeEmployerJob.mockResolvedValue({})
     mocks.deleteEmployerJob.mockResolvedValue({})
     renderList()
 
-    await user.click(await screen.findByRole('button', { name: 'Mở thao tác cho Kỹ sư Frontend' }))
-    await user.click(await screen.findByRole('menuitem', { name: /Sao chép thành bản nháp/ }))
+    // Hai thao tác đầu (Sửa, Sao chép) hiện trên dòng, phần còn lại trong menu ⋯.
+    const row = await screen.findByTestId('job-list-item-job_active')
+    await user.click(within(row).getByRole('button', { name: /Sao chép thành bản nháp/ }))
     await waitFor(() => expect(mocks.duplicateEmployerJob).toHaveBeenCalledWith('job_active', expect.anything()))
 
     await user.click(screen.getByRole('button', { name: 'Mở thao tác cho Kỹ sư Frontend' }))

@@ -78,7 +78,6 @@ export function domainClaimColumns({ onReview, onOpenDetail }) {
     },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (claim) => <ClaimActions claim={claim} onReview={onReview} onOpenDetail={onOpenDetail} />,

@@ -86,7 +86,6 @@ export default function SecuritySessions() {
     { key: 'last_seen_at', title: m.admin_sessions_col_seen(), sortField: 'last_seen_at', render: (row) => formatDateTime(row.last_seen_at) },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (row) => (

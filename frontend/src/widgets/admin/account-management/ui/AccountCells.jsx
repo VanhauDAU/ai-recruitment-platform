@@ -1,9 +1,10 @@
-import { EllipsisVerticalIcon, PencilIcon, ShieldCheckIcon } from 'lucide-react'
+import { PencilIcon, ShieldCheckIcon } from 'lucide-react'
 import { NextActionLabel, recruiterActionHref, recruiterNextAction } from '@/entities/account/admin-account'
 import { m } from '@/shared/config/i18n'
 import { formatClockTime, formatElapsed } from '@/shared/lib/date-time'
 import { formatDate } from '@/shared/lib/format'
-import { Avatar, Badge, IconButton, Menu, TextLink } from '@/shared/ui/core'
+import { Avatar, Badge, TextLink } from '@/shared/ui/core'
+import SharedRowActions from '@/shared/ui/data-table/RowActions'
 import { VERIFICATION_STATUS_TONES } from '../model/verification-query'
 
 // Chuỗi dài (email, tên công ty) cắt một dòng, rê chuột xem đủ: ô bảng không nới theo chữ.
@@ -38,15 +39,13 @@ export function DateCell({ value, empty }) {
 
 // Bấm dòng đã mở trang chi tiết; còn lại các thao tác phụ trong menu "…".
 export function RowActions({ row, onEdit, onSecurity, canEdit, canManageSecurity }) {
-  const items = [
-    canEdit(row) && { key: 'edit', icon: <PencilIcon aria-hidden />, label: m.admin_account_list_edit(), onSelect: () => onEdit(row) },
-    canManageSecurity(row) && { key: 'security', icon: <ShieldCheckIcon aria-hidden />, label: m.admin_account_list_security(), onSelect: () => onSecurity(row) },
-  ].filter(Boolean)
-  if (!items.length) return null
   return (
-    <Menu
-      items={items}
-      trigger={<IconButton size="sm" label={m.admin_account_list_more()}><EllipsisVerticalIcon aria-hidden /></IconButton>}
+    <SharedRowActions
+      label={m.admin_account_list_more()}
+      items={[
+        canEdit(row) && { key: 'edit', icon: <PencilIcon aria-hidden />, label: m.admin_account_list_edit(), onSelect: () => onEdit(row) },
+        canManageSecurity(row) && { key: 'security', icon: <ShieldCheckIcon aria-hidden />, label: m.admin_account_list_security(), onSelect: () => onSecurity(row) },
+      ]}
     />
   )
 }
