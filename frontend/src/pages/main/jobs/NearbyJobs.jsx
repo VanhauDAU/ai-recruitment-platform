@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ListIcon, MapPinIcon } from 'lucide-react'
-import { Segmented } from 'antd'
 import { buildCategoryTree, getJobCategories, jobKeys } from '@/entities/job/job'
 import { resolveGeoPlace } from '@/entities/system/location'
 import { useBasemap, useSiteSettings } from '@/entities/system/site-settings'
@@ -18,6 +17,7 @@ import NearbyFilterBar from './ui/nearby/NearbyFilterBar'
 import NearbyMapPanel from './ui/nearby/NearbyMapPanel'
 import NearbyResults, { NearbyPickPrompt } from './ui/nearby/NearbyResults'
 import './ui/nearby/nearby-jobs.css'
+import { Segmented } from '@/shared/ui/core'
 
 const EMPTY_SET = new Set()
 
@@ -118,7 +118,7 @@ export default function NearbyJobs() {
   const viewSwitch = hasMap && (
     <Segmented
       block={!compact}
-      size={compact ? 'middle' : 'large'}
+      size={compact ? 'md' : 'lg'}
       className="nearby-view-switch"
       value={view}
       onChange={setView}

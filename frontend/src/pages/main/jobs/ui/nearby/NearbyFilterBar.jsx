@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { CrosshairIcon, FilterIcon, SearchIcon } from 'lucide-react'
-import { Checkbox, Drawer, Select } from 'antd'
 import { SALARY_RANGES } from '@/entities/job/job'
 import { searchGeoPlaces } from '@/entities/system/location'
 import { m } from '@/shared/config/i18n'
-import { Button, CountBadge } from '@/shared/ui/core'
+import { Autocomplete, Button, Checkbox, CountBadge, Select, Sheet } from '@/shared/ui/core'
 
 // Gói miễn phí của Geoapify (GEOCODING_PROVIDER=geoapify) bắt buộc ghi công cạnh
 // kết quả; nhận ra qua tiền tố ref của gợi ý nên đổi nhà cung cấp không phải sửa đây.
@@ -81,6 +80,8 @@ export default function NearbyFilterBar({
   viewSwitch = null,
 }) {
   const [query, setQuery] = useState('')
+  // null: ô hiện nhãn vị trí đang dùng; chuỗi: người dùng đang gõ tìm.
+  const [typed, setTyped] = useState(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [draft, setDraft] = useState(filters)
   const suggestions = usePlaceSuggestions(query, focus)
@@ -112,7 +113,6 @@ export default function NearbyFilterBar({
         options={categoryOptions}
         onChange={(category) => setDraft((prev) => ({ ...prev, category }))}
         aria-label={m.candidate_nearby_all_categories()}
-        popupMatchSelectWidth={false}
       />
       <Select
         className="nearby-filter__select"
@@ -124,7 +124,7 @@ export default function NearbyFilterBar({
       <Checkbox
         className="nearby-filter__remote"
         checked={draft.remote}
-        onChange={(event) => setDraft((prev) => ({ ...prev, remote: event.target.checked }))}
+        onChange={(checked) => setDraft((prev) => ({ ...prev, remote: checked }))}
       >
         {m.candidate_nearby_include_remote()}
       </Checkbox>
@@ -135,41 +135,38 @@ export default function NearbyFilterBar({
     <section className="nearby-filter" aria-label={m.candidate_nearby_title()}>
       {/* Một ô vị trí: gõ tìm phường/xã, địa chỉ; nút ngắm bên phải điền vị trí hiện tại vào ô. */}
       <div className="nearby-filter__origin">
-        <Select
-          showSearch
-          size="large"
+        <Autocomplete
+          size="lg"
           className="nearby-filter__place"
           prefix={<SearchIcon aria-hidden />}
-          value={originLabel || null}
+          value={typed ?? originLabel ?? ''}
           placeholder={locating ? m.candidate_nearby_locating() : m.candidate_nearby_place_placeholder()}
-          filterOption={false}
-          onSearch={setQuery}
-          searchValue={query}
+          onChange={(text) => {
+            setTyped(text)
+            setQuery(text)
+          }}
+          onBlur={() => setTyped(null)}
           loading={suggestions.loading}
-          popupRender={(menu) => (
-            <>
-              {menu}
-              {credits && (
-                <p className="nearby-filter__credit">
-                  {m.candidate_nearby_place_credit()}
-                  {credits.map(([href, label]) => (
-                    <a key={href} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
-                  ))}
-                </p>
-              )}
-            </>
+          footer={credits && (
+            <p className="nearby-filter__credit">
+              {m.candidate_nearby_place_credit()}
+              {credits.map(([href, label]) => (
+                <a key={href} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+              ))}
+            </p>
           )}
-          notFoundContent={suggestions.searched
+          emptyText={suggestions.searched && query.trim()
             ? <p className="nearby-filter__empty">{m.candidate_nearby_place_not_found()}</p>
             : null}
-          options={suggestions.options.map((option) => ({
+          suggestions={suggestions.options.map((option) => ({
             value: option.ref,
             label: <SuggestionLabel option={option} />,
             option,
           }))}
           onSelect={(_, item) => {
+            setTyped(null)
             setQuery('')
-            onPickPlace(item.option)
+            if (item) onPickPlace(item.option)
           }}
           aria-label={m.candidate_nearby_place_placeholder()}
         />
@@ -196,7 +193,6 @@ export default function NearbyFilterBar({
             options={radiusChoices.map((km) => ({ value: km, label: m.candidate_nearby_radius_option({ km }) }))}
             onChange={onRadiusChange}
             aria-label={m.candidate_nearby_radius()}
-            popupMatchSelectWidth={false}
           />
           <span className="relative inline-flex">
             <Button icon={<FilterIcon />} onClick={() => setSheetOpen(true)}>
@@ -233,9 +229,8 @@ export default function NearbyFilterBar({
         </div>
       )}
       {compact && (
-        <Drawer
-          placement="bottom"
-          size="auto"
+        <Sheet
+          side="bottom"
           open={sheetOpen}
           onClose={() => setSheetOpen(false)}
           title={m.candidate_nearby_filters()}
@@ -254,7 +249,7 @@ export default function NearbyFilterBar({
           )}
         >
           <div className="nearby-filter__sheet">{fields}</div>
-        </Drawer>
+        </Sheet>
       )}
     </section>
   )

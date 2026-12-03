@@ -10,6 +10,7 @@ import { blogPostPath, getBlogPinnedPosts } from '@/entities/content/blog'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
 import { Autocomplete, Button, Combobox } from '@/shared/ui/core'
+import { m } from '@/shared/config/i18n'
 
 const ALL_PROVINCES = ''
 
@@ -109,12 +110,12 @@ function JobSearchCard() {
           onChange={setKeyword}
           onKeyDown={(e) => e.key === 'Enter' && submit()}
           placeholder="Vị trí, công ty, từ khóa..."
-          aria-label="Vị trí, công ty, từ khóa"
+          aria-label={m.candidate_blog_search_keyword_label()}
           className="w-full"
         />
         <div className="flex items-center gap-2">
           <Combobox
-            aria-label="Tỉnh/thành phố"
+            aria-label={m.candidate_blog_search_province_label()}
             value={provinceId}
             onChange={setProvinceId}
             options={[

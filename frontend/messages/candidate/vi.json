@@ -293,5 +293,7 @@
   "candidate_personal_info_retry": "Thử lại",
   "candidate_feedback_dialog_label": "Góp ý sản phẩm",
   "candidate_fab_contact_dialog_label": "Bạn muốn?",
-  "candidate_cv_rename_input_label": "Tên CV mới"
+  "candidate_cv_rename_input_label": "Tên CV mới",
+  "candidate_blog_search_keyword_label": "Vị trí, công ty, từ khóa",
+  "candidate_blog_search_province_label": "Tỉnh/thành phố"
 }

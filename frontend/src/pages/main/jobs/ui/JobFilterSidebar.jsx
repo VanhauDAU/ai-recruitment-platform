@@ -1,5 +1,4 @@
-import { ChevronDownIcon, ChevronUpIcon, FilterIcon, LandmarkIcon, PinIcon, ZapIcon } from 'lucide-react'
-import { Checkbox, InputNumber, Select } from 'antd'
+import { ChevronDownIcon, ChevronUpIcon, FilterIcon, PinIcon, ZapIcon } from 'lucide-react'
 import {
   EMPLOYMENT_TYPE_LABELS,
   EXPERIENCE_YEARS_LABELS,
@@ -11,7 +10,7 @@ import {
 import { m } from '@/shared/config/i18n'
 import { VISIBLE_GROUPS } from '../lib/job-list-params'
 import { FilterSection, FilterSkeleton, MultiChips, SingleChips } from './FilterControls'
-import { Button, Skeleton } from '@/shared/ui/core'
+import { Button, Checkbox, Combobox, NumberField, Skeleton } from '@/shared/ui/core'
 
 export default function JobFilterSidebar({
   categoryCheckState,
@@ -65,7 +64,7 @@ export default function JobFilterSidebar({
 
         <Checkbox
           checked={searchParams.get('fast') === '1'}
-          onChange={(event) => onUpdateParams({ fast: event.target.checked ? '1' : null })}
+          onChange={(checked) => onUpdateParams({ fast: checked ? '1' : null })}
           className="!mb-4"
         >
           <ZapIcon fill="currentColor" className="mr-1" aria-hidden="true" />
@@ -162,12 +161,9 @@ export default function JobFilterSidebar({
             {sidebarLoading ? (
               <Skeleton height={32} />
             ) : (
-              <Select
+              <Combobox
                 className="w-full"
-                allowClear
-                showSearch
                 placeholder="Tất cả lĩnh vực"
-                suffixIcon={<LandmarkIcon />}
                 value={searchParams.get('nganh') || undefined}
                 onChange={(value) => onUpdateParams({ nganh: value })}
                 options={industries.map((industry) => ({ value: String(industry.id), label: industry.name }))}
@@ -184,9 +180,9 @@ export default function JobFilterSidebar({
               options={[...SALARY_RANGES.map((range) => [range.key, range.label]), ['nego', 'Thoả thuận']]}
             />
             <div className="mt-3 flex items-center gap-2">
-              <InputNumber min={0} placeholder="Từ" value={salaryFrom} onChange={onSetSalaryFrom} className="!w-full" controls={false} />
+              <NumberField min={0} placeholder="Từ" value={salaryFrom} onChange={onSetSalaryFrom} className="!w-full" />
               <span className="text-gray-400">-</span>
-              <InputNumber min={0} placeholder="Đến" value={salaryTo} onChange={onSetSalaryTo} className="!w-full" controls={false} />
+              <NumberField min={0} placeholder="Đến" value={salaryTo} onChange={onSetSalaryTo} className="!w-full" />
               <span className="text-sm text-gray-500">triệu</span>
             </div>
             <Button

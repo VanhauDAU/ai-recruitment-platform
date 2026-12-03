@@ -1,9 +1,10 @@
 import { InboxIcon } from 'lucide-react'
-import { Select, Spin, Upload } from 'antd'
+import { Upload } from 'antd'
 import { Link } from 'react-router'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { getUploadStatePresentation } from '@/shared/api/upload-session'
 import { getIntlLocale } from '@/shared/config/i18n'
+import { Combobox } from '@/shared/ui/core'
 
 function SourceOption({ value, current, onSelect, title, note, disabled, children }) {
   const active = current === value
@@ -96,16 +97,13 @@ export default function CvSourcePanel({ cv, onBack, showActions = true }) {
               ))}
             </div>
             <p className="mb-1.5 mt-3 text-xs font-semibold text-slate-700">Chọn vị trí</p>
-            <Select
-              showSearch
-              virtual={false}
+            <Combobox
               className="w-full"
               placeholder="Nhập để tìm kiếm vị trí"
               loading={loadingPositions || preview.updating}
               value={position?.slug}
               onChange={(slug) => select({ positionSlug: slug })}
-              optionFilterProp="label"
-              notFoundContent={loadingPositions ? <Spin size="small" /> : 'Không tìm thấy vị trí chuyên môn'}
+              emptyText={loadingPositions ? 'Đang tải vị trí…' : 'Không tìm thấy vị trí chuyên môn'}
               options={positions.map((item) => ({
                 value: item.slug,
                 label: item.display_name || item.name_vi,

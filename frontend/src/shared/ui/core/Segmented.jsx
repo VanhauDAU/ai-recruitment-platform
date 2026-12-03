@@ -20,7 +20,7 @@ export default function Segmented({ options = [], value, onChange, size = 'md', 
       onValueChange={(next) => {
         if (next.length) onChange?.(byKey.get(next[0]) ?? next[0])
       }}
-      className={cx('ds-segmented', size === 'sm' && 'ds-segmented--sm', block && 'ds-segmented--block', className)}
+      className={cx('ds-segmented', size !== 'md' && `ds-segmented--${size}`, block && 'ds-segmented--block', className)}
       {...props}
     >
       {options.map((option) => (
