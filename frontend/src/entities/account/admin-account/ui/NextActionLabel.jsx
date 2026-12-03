@@ -1,12 +1,13 @@
-import './next-action-label.css'
+import { StatusDot } from '@/shared/ui/core'
 
-/** Tone dot + label for a `recruiterNextAction(...)` result. */
+const TONES = { critical: 'danger', warning: 'warning', info: 'info', muted: 'neutral' }
+
+/** Chấm màu + nhãn cho kết quả `recruiterNextAction(...)`. */
 export default function NextActionLabel({ action, prefix = '' }) {
   if (!action) return null
   return (
-    <span className={`next-action-label next-action-label--${action.tone}`}>
-      <i aria-hidden="true" />
+    <StatusDot tone={TONES[action.tone] ?? 'neutral'} className={action.tone === 'muted' ? 'text-fg-muted' : 'font-semibold'}>
       {`${prefix}${action.label}`}
-    </span>
+    </StatusDot>
   )
 }

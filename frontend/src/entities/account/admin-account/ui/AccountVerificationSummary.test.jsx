@@ -1,4 +1,3 @@
-import { App } from 'antd'
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import AccountVerificationSummary from './AccountVerificationSummary'
@@ -18,11 +17,7 @@ const ACCOUNT = {
 
 describe('AccountVerificationSummary', () => {
   it('shows the existing account facts an admin needs to verify identity', () => {
-    render(
-      <App>
-        <AccountVerificationSummary account={ACCOUNT} />
-      </App>,
-    )
+    render(<AccountVerificationSummary account={ACCOUNT} />)
 
     expect(screen.getByRole('region', {
       name: 'Thông tin tài khoản cần đối chiếu',
@@ -38,18 +33,14 @@ describe('AccountVerificationSummary', () => {
   })
 
   it('handles profile fields that have not been collected', () => {
-    render(
-      <App>
-        <AccountVerificationSummary
+    render(<AccountVerificationSummary
           account={{
             ...ACCOUNT,
             full_name: '',
             phone: '',
             last_login: null,
           }}
-        />
-      </App>,
-    )
+        />)
 
     expect(screen.getByText('Chưa cập nhật họ tên')).toBeInTheDocument()
     expect(screen.getByText('Chưa cập nhật / không có quyền xem')).toBeInTheDocument()

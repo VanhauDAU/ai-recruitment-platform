@@ -1,226 +1,58 @@
-/* Shared processing dialog (ActionDialog, ReasonField, ImpactFacts).
-   Loaded only by admin feature chunks, never by the initial bundle. */
-.action-dialog .ant-modal-container {
-  padding: 0;
-  overflow: hidden;
-  border-radius: 14px;
-}
-.action-dialog .ant-modal-header {
-  margin: 0;
-  padding: 18px 52px 0 20px;
-}
-.action-dialog .ant-modal-close {
-  top: 14px;
-  inset-inline-end: 14px;
-}
-.action-dialog__title {
-  margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 700;
-  line-height: 1.4;
-  color: #0f172a;
-  text-wrap: balance;
-}
-.action-dialog__target {
-  margin: 2px 0 0;
-  font-size: 0.8125rem;
-  font-weight: 400;
-  color: #64748b;
-  overflow-wrap: anywhere;
-}
-.action-dialog__body {
-  display: grid;
-  gap: 14px;
-  max-height: min(68vh, 640px);
-  padding: 16px 20px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.action-dialog__body .ant-form-item {
-  margin-bottom: 0;
-}
-.action-dialog__lead {
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: #475569;
-}
-.action-dialog__fields {
-  display: grid;
-  gap: 14px;
-}
-.action-dialog__footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 12px 20px;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
-}
-.action-dialog__hint {
-  margin-inline-end: auto;
-  font-size: 0.75rem;
-  color: #94a3b8;
-}
+/* Hộp xử lý dùng chung (ActionDialog, ReasonField, ImpactFacts) trên Dialog của design system.
+   Chỉ chunk quản trị tải, không vào bundle đầu. */
+@layer components {
+  .action-dialog__target { overflow-wrap: anywhere; }
+  .action-dialog__body { display: grid; gap: 14px; }
+  .action-dialog__lead { margin: 0; color: var(--ds-fg-muted); font-size: 14px; line-height: 1.5; }
+  .action-dialog__fields { display: grid; gap: 14px; }
+  .action-dialog__hint { color: var(--ds-fg-faint); font-size: 12px; }
 
-/* Reason field: preset chips above an editable textarea. */
-.reason-field__presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-.reason-field__preset {
-  min-height: 30px;
-  padding: 4px 10px;
-  border: 1px solid #e2e8f0;
-  border-radius: 999px;
-  background: #fff;
-  color: #334155;
-  font: inherit;
-  font-size: 0.8125rem;
-  line-height: 1.3;
-  text-align: start;
-  cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
-  touch-action: manipulation;
-}
-.reason-field__preset:hover {
-  border-color: var(--admin-primary, var(--brand-primary));
-  color: var(--admin-primary-hover, var(--brand-primary-hover));
-}
-.reason-field__preset[aria-pressed='true'] {
-  border-color: var(--admin-primary, var(--brand-primary));
-  background: var(--admin-primary-soft, var(--brand-primary-soft));
-  color: var(--admin-primary-hover, var(--brand-primary-hover));
-}
-.reason-field__preset:focus-visible {
-  outline: 2px solid var(--admin-primary, var(--brand-primary));
-  outline-offset: 2px;
-}
+  /* Gợi ý lý do: chip phía trên ô nhập. */
+  .reason-field__presets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .reason-field__preset {
+    min-height: 30px;
+    padding: 4px 10px;
+    border: 1px solid var(--ds-line);
+    border-radius: 999px;
+    background: var(--ds-surface);
+    color: var(--ds-fg);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.3;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: border-color 150ms, background-color 150ms, color 150ms;
+  }
+  .reason-field__preset:hover { border-color: var(--ds-brand); color: var(--ds-brand-strong); }
+  .reason-field__preset[aria-pressed='true'] { border-color: var(--ds-brand); background: var(--ds-brand-soft); color: var(--ds-brand-strong); }
+  .reason-field__preset:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
 
-/* Impact: one-line facts, then blockers and an optional disclosure. */
-.impact-facts {
-  display: grid;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #f8fafc;
-}
-.impact-facts__heading {
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: #334155;
-}
-.impact-facts__list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px 16px;
-  margin: 0;
-}
-.impact-facts__item {
-  min-width: 0;
-}
-.impact-facts__item dt {
-  font-size: 0.75rem;
-  color: #64748b;
-}
-.impact-facts__item dd {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: #0f172a;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-.impact-facts__item--warning dd { color: #b77900; }
-.impact-facts__item--danger dd { color: #d03b3b; }
-.impact-facts__item--success dd { color: #0a8a0a; }
-.impact-facts__notes {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.8125rem;
-  color: #475569;
-}
-.impact-facts details summary {
-  cursor: pointer;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--admin-primary-hover, var(--brand-primary-hover));
-}
-.impact-facts details[open] summary {
-  margin-bottom: 8px;
-}
-
-@media (max-width: 639px) {
-  .action-dialog-root .ant-modal-wrap {
-    display: flex;
-    align-items: flex-end;
-  }
-  .action-dialog.ant-modal {
-    width: 100% !important;
-    max-width: 100%;
-    margin: 0;
-    padding: 0;
-    top: 0;
-  }
-  .action-dialog .ant-modal-container {
-    display: flex;
-    flex-direction: column;
-    max-height: 92dvh;
-    border-radius: 16px 16px 0 0;
-  }
-  .action-dialog__body {
-    max-height: none;
-    flex: 1;
-  }
-  .action-dialog__footer {
+  /* Tác động: sự kiện một dòng, rồi điều chặn và phần mở rộng. */
+  .impact-facts {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-radius);
+    background: var(--ds-subtle);
   }
-  .action-dialog__hint {
-    display: none;
-  }
-}
+  .impact-facts__heading { margin: 0; color: var(--ds-fg-muted); font-size: 13px; font-weight: 650; }
+  .impact-facts__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin: 0; }
+  .impact-facts__item { min-width: 0; }
+  .impact-facts__item dt { color: var(--ds-fg-muted); font-size: 12px; }
+  .impact-facts__item dd { margin: 0; color: var(--ds-fg); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .impact-facts__item[data-tone='warning'] dd { color: var(--ds-warning); }
+  .impact-facts__item[data-tone='danger'] dd { color: var(--ds-danger); }
+  .impact-facts__item[data-tone='success'] dd { color: var(--ds-success); }
+  .impact-facts__notes { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; color: var(--ds-fg-muted); font-size: 13px; }
+  .impact-facts summary { color: var(--ds-brand-strong); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .impact-facts details[open] summary { margin-bottom: 8px; }
 
-/* Mở popup: các khối trong thân hiện lần lượt, nhẹ và nhanh */
-.action-dialog__body > * {
-  animation: action-dialog-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.action-dialog__body > :nth-child(2) { animation-delay: 0.04s; }
-.action-dialog__body > :nth-child(3) { animation-delay: 0.08s; }
-.action-dialog__body > :nth-child(n + 4) { animation-delay: 0.12s; }
-@keyframes action-dialog-in {
-  from { opacity: 0; transform: translateY(6px); }
-}
-
-/* Mobile: dạng bottom sheet thì trượt lên từ đáy thay cho phóng to */
-@media (max-width: 639px) {
-  .action-dialog-root .ant-modal-wrap .action-dialog.ant-zoom-enter,
-  .action-dialog-root .ant-modal-wrap .action-dialog.ant-zoom-appear {
-    animation-name: action-dialog-sheet-in;
-    transform: none;
+  @media (max-width: 639.98px) {
+    .action-dialog__hint { display: none; }
   }
-  .action-dialog-root .ant-modal-wrap .action-dialog.ant-zoom-leave {
-    animation-name: action-dialog-sheet-out;
+  @media (prefers-reduced-motion: reduce) {
+    .reason-field__preset { transition: none; }
   }
-  @keyframes action-dialog-sheet-in {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
-  }
-  @keyframes action-dialog-sheet-out {
-    to { transform: translateY(100%); }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reason-field__preset { transition: none; }
-  .action-dialog__body > * { animation: none; }
 }

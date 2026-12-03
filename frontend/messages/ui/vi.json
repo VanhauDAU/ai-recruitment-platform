@@ -60,5 +60,9 @@
   "ui_zoom_out": "Thu nhỏ",
   "ui_zoom_fit": "Vừa khung",
   "ui_cv_file_failed": "Không thể hiển thị tệp CV",
-  "ui_cv_uploaded": "CV tải lên"
+  "ui_cv_uploaded": "CV tải lên",
+  "ui_data_refresh": "Tải lại dữ liệu",
+  "ui_data_export_page": "Xuất CSV trang hiện tại",
+  "ui_data_export_empty": "Không có dữ liệu để xuất",
+  "ui_data_print": "In màn hình hoặc lưu PDF"
 }

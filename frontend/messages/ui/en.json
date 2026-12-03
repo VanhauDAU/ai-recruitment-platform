@@ -60,5 +60,9 @@
   "ui_zoom_out": "Zoom out",
   "ui_zoom_fit": "Fit to width",
   "ui_cv_file_failed": "Could not display the CV file",
-  "ui_cv_uploaded": "Uploaded CV"
+  "ui_cv_uploaded": "Uploaded CV",
+  "ui_data_refresh": "Reload data",
+  "ui_data_export_page": "Export this page as CSV",
+  "ui_data_export_empty": "Nothing to export",
+  "ui_data_print": "Print or save as PDF"
 }
