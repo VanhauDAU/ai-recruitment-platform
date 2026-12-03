@@ -80,7 +80,6 @@ export default function AnnouncementTable({ rows, loading, ordering, onOrderingC
     },
     {
       key: 'actions',
-      title: <span className="sr-only">Thao tác</span>,
       align: 'right',
       card: 'plain',
       render: (item) => (

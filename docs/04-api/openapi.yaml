@@ -9987,6 +9987,33 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/candidate/conversations/{public_id}/messages/{message_id}/recall/:
+    post:
+      operationId: candidate_conversations_messages_recall_create
+      summary: Thu hồi tin mình gửi với cả hai phía (trong 60 giây sau khi gửi)
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/candidate/conversations/{public_id}/read/:
     post:
       operationId: candidate_conversations_read_create
@@ -15173,6 +15200,33 @@ paths:
             schema:
               $ref: '#/components/schemas/ReactionRequest'
         required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/employer/conversations/{public_id}/messages/{message_id}/recall/:
+    post:
+      operationId: employer_conversations_messages_recall_create
+      summary: Thu hồi tin mình gửi với cả hai phía (trong 60 giây sau khi gửi)
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
       security:
       - jwtAuth: []
       responses:
@@ -21583,6 +21637,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AdminDashboardActivity'
+        activity_previous:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDashboardActivity'
         totals:
           $ref: '#/components/schemas/AdminDashboardTotals'
         jobs:
@@ -21599,19 +21657,46 @@ components:
             $ref: '#/components/schemas/AdminDashboardCategory'
         ai:
           $ref: '#/components/schemas/AdminDashboardAi'
+        engagement:
+          $ref: '#/components/schemas/AdminDashboardEngagement'
+        market:
+          $ref: '#/components/schemas/AdminDashboardMarket'
+        application_hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDashboardHour'
+        top_companies:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDashboardCompany'
       required:
       - activity
+      - activity_previous
       - ai
+      - application_hours
       - applications
       - content
+      - engagement
       - generated_at
       - jobs
       - kpis
+      - market
       - period
       - queues
       - top_categories
+      - top_companies
       - totals
       - trust
+    AdminDashboardActiveUsers:
+      type: object
+      properties:
+        candidates:
+          type: integer
+        employers:
+          type: integer
+      required:
+      - candidates
+      - employers
     AdminDashboardActivity:
       type: object
       properties:
@@ -21626,12 +21711,15 @@ components:
           type: integer
         applications:
           type: integer
+        views:
+          type: integer
       required:
       - applications
       - candidates
       - date
       - employers
       - jobs
+      - views
     AdminDashboardAi:
       type: object
       properties:
@@ -21657,6 +21745,16 @@ components:
       - avg_first_view_hours
       - funnel
       - stale_unviewed
+    AdminDashboardBucket:
+      type: object
+      properties:
+        key:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - key
     AdminDashboardCategory:
       type: object
       properties:
@@ -21672,6 +21770,26 @@ components:
       - active_jobs
       - applications
       - name
+      - public_id
+    AdminDashboardCompany:
+      type: object
+      properties:
+        public_id:
+          type: string
+        company_name:
+          type: string
+        logo_url:
+          type: string
+          readOnly: true
+        active_jobs:
+          type: integer
+        applications:
+          type: integer
+      required:
+      - active_jobs
+      - applications
+      - company_name
+      - logo_url
       - public_id
     AdminDashboardComparison:
       type: object
@@ -21690,6 +21808,22 @@ components:
           type: integer
       required:
       - knowledge_review_overdue
+    AdminDashboardEngagement:
+      type: object
+      properties:
+        active_users:
+          $ref: '#/components/schemas/AdminDashboardActiveUsers'
+        cvs_created:
+          $ref: '#/components/schemas/AdminDashboardComparison'
+        messages:
+          $ref: '#/components/schemas/AdminDashboardComparison'
+        interviews:
+          $ref: '#/components/schemas/AdminDashboardComparison'
+      required:
+      - active_users
+      - cvs_created
+      - interviews
+      - messages
     AdminDashboardFunnel:
       type: object
       properties:
@@ -21740,6 +21874,20 @@ components:
       - failures
       - invocations
       - total_tokens
+    AdminDashboardHour:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          description: 1 = thứ Hai … 7 = Chủ nhật
+        hour:
+          type: integer
+        count:
+          type: integer
+      required:
+      - count
+      - hour
+      - weekday
     AdminDashboardJobStates:
       type: object
       properties:
@@ -21786,11 +21934,56 @@ components:
           $ref: '#/components/schemas/AdminDashboardComparison'
         applications:
           $ref: '#/components/schemas/AdminDashboardComparison'
+        views:
+          $ref: '#/components/schemas/AdminDashboardComparison'
       required:
       - applications
       - candidates
       - employers
       - jobs
+      - views
+    AdminDashboardLocation:
+      type: object
+      properties:
+        name:
+          type: string
+        active_jobs:
+          type: integer
+        applications:
+          type: integer
+      required:
+      - active_jobs
+      - applications
+      - name
+    AdminDashboardMarket:
+      type: object
+      properties:
+        locations:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDashboardLocation'
+        salary_bands:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDashboardBucket'
+        experience:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDashboardBucket'
+        work_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDashboardBucket'
+        employment_types:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminDashboardBucket'
+      required:
+      - employment_types
+      - experience
+      - locations
+      - salary_bands
+      - work_types
     AdminDashboardMatch:
       type: object
       properties:

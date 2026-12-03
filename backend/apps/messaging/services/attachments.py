@@ -92,7 +92,7 @@ def send_attachment(user, role, public_id, *, client_id, upload):
 
 def open_message_file(message, role, *, viewer, request):
     """``(stream, content_type, filename)`` của tệp/ảnh/CV dạng tệp trong một tin."""
-    if message.erased_at is not None:
+    if message.erased_at is not None or message.recalled_at is not None:
         raise NotFound
     if message.kind == Message.Kind.CV:
         if role == Role.RECRUITER:

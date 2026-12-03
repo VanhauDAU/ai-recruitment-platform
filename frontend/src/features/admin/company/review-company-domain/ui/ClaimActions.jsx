@@ -1,29 +1,18 @@
 import { BanIcon, CheckIcon, EyeIcon, XIcon } from 'lucide-react'
-import { IconButton } from '@/shared/ui/core'
+import RowActions from '@/shared/ui/data-table/RowActions'
 import { isManualPending } from '../model/domain-review-options'
 
-/** Xem đầy đủ và các quyết định hợp lệ với trạng thái hiện tại, dạng nút icon cho bảng gọn. */
+/** Quyết định hợp lệ với trạng thái hiện tại hiện trên dòng; "Xem đầy đủ" vào menu ⋯ khi đã đủ hai nút. */
 export default function ClaimActions({ claim, onReview, onOpenDetail }) {
+  const manual = isManualPending(claim)
   return (
-    <div className="flex justify-end gap-1">
-      <IconButton size="sm" label="Xem đầy đủ" onClick={() => onOpenDetail(claim.public_id)}>
-        <EyeIcon aria-hidden />
-      </IconButton>
-      {isManualPending(claim) && (
-        <>
-          <IconButton size="sm" variant="secondary" label="Duyệt thủ công" onClick={() => onReview(claim, 'approve_manual')}>
-            <CheckIcon aria-hidden />
-          </IconButton>
-          <IconButton size="sm" variant="secondary" danger label="Từ chối" onClick={() => onReview(claim, 'reject_manual')}>
-            <XIcon aria-hidden />
-          </IconButton>
-        </>
-      )}
-      {claim.status === 'verified' && (
-        <IconButton size="sm" variant="secondary" danger label="Thu hồi" onClick={() => onReview(claim, 'revoke')}>
-          <BanIcon aria-hidden />
-        </IconButton>
-      )}
-    </div>
+    <RowActions
+      items={[
+        manual && { key: 'approve', iconOnly: true, variant: 'secondary', label: 'Duyệt thủ công', icon: <CheckIcon aria-hidden />, onSelect: () => onReview(claim, 'approve_manual') },
+        manual && { key: 'reject', iconOnly: true, variant: 'secondary', danger: true, label: 'Từ chối', icon: <XIcon aria-hidden />, onSelect: () => onReview(claim, 'reject_manual') },
+        claim.status === 'verified' && { key: 'revoke', iconOnly: true, variant: 'secondary', danger: true, label: 'Thu hồi', icon: <BanIcon aria-hidden />, onSelect: () => onReview(claim, 'revoke') },
+        { key: 'view', iconOnly: true, label: 'Xem đầy đủ', icon: <EyeIcon aria-hidden />, onSelect: () => onOpenDetail(claim.public_id) },
+      ]}
+    />
   )
 }

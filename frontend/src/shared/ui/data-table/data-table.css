@@ -15,14 +15,18 @@
     font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
+  /* Chỉ kẻ ngang giữa các dòng, không vách dọc: mắt đọc theo dòng, cột tách nhau bằng khoảng trắng. */
   .ds-table th,
   .ds-table td {
-    padding: 10px 12px;
+    padding: 11px 14px;
     border-bottom: 1px solid var(--ds-line);
     background: var(--ds-surface);
     text-align: left;
     vertical-align: middle;
+    transition: background-color 0.12s ease;
   }
+  .ds-table :is(th, td):first-child { padding-left: 16px; }
+  .ds-table :is(th, td):last-child { padding-right: 16px; }
   .ds-table th {
     position: sticky;
     top: 0;
@@ -37,11 +41,8 @@
     white-space: nowrap;
   }
   .ds-table tbody tr:last-child td { border-bottom: 0; }
-  /* Vách ngăn dọc giữa các cột; bỏ sau ô chọn/mở rộng (cột điều khiển, không phải dữ liệu). */
-  .ds-table :is(th, td) + :is(th, td) { border-left: 1px solid var(--ds-line); }
-  .ds-table :is(.ds-table__cell--select, .ds-table__cell--expand) + :is(th, td) { border-left: 0; }
   .ds-table tbody tr[data-clickable] { cursor: pointer; }
-  .ds-table tbody tr[data-clickable]:hover td,
+  .ds-table tbody tr[data-row-key]:hover td,
   .ds-table tbody tr[data-active] td { background: var(--ds-canvas); }
   .ds-table tbody tr[data-selected] td { background: var(--ds-brand-soft); }
   .ds-table tbody tr:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: -2px; }
@@ -53,7 +54,12 @@
   .ds-table__cell--sticky-right { position: sticky; right: 0; z-index: 1; }
   .ds-table th.ds-table__cell--sticky-left,
   .ds-table th.ds-table__cell--sticky-right { z-index: 2; }
+  /* Cột ghim chỉ đổ bóng mờ khi còn nội dung cuộn bên dưới nó (DataTable gắn data-more-*). */
+  .ds-table-scroll[data-more-end] .ds-table__cell--sticky-right { box-shadow: -12px 0 12px -12px rgb(15 23 42 / 0.22); }
+  .ds-table-scroll[data-more-start] .ds-table__cell--sticky-left { box-shadow: 12px 0 12px -12px rgb(15 23 42 / 0.22); }
   .ds-table__expanded td { background: var(--ds-canvas); }
+  /* RowActions: tối đa 2 nút trên dòng + nút ⋯ cho phần còn lại. */
+  .ds-row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; white-space: nowrap; }
 
   .ds-sort {
     display: inline-flex;
@@ -120,7 +126,6 @@
       font-size: 13.5px;
       text-align: left;
     }
-    .ds-table--cards tbody td[data-card='plain'].ds-table__cell--sticky-right { position: absolute; right: 8px; bottom: 8px; width: auto; }
     .ds-table--cards tbody td[data-label]::before {
       flex: none;
       min-width: 96px;

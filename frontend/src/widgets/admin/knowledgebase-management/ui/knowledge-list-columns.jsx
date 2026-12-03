@@ -40,7 +40,6 @@ export const knowledgeColumns = () => [
   { key: 'updated_at', title: m.admin_knowledge_list_col_updated(), sortField: 'updated_at', render: (article) => formatDate(article.updated_at) },
   {
     key: 'actions',
-    title: m.admin_knowledge_list_col_actions(),
     align: 'right',
     card: 'plain',
     render: (article) => (

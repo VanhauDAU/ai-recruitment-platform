@@ -94,7 +94,6 @@ export function companyReportColumns({ origin, busy, onDecide, onFilterCompany }
     },
     {
       key: 'actions',
-      title: <span className="sr-only">Thao tác</span>,
       align: 'right',
       card: 'plain',
       // Báo cáo chờ thì kết luận; kết luận nào cũng gỡ được để báo cáo quay lại hàng chờ.

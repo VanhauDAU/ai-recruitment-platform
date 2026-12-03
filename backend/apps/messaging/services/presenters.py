@@ -257,7 +257,9 @@ def _interview(interview, role):
 def present_message(message, role):
     kind = message.kind
     payload = message.payload or {}
-    erased = message.erased_at is not None
+    recalled = message.recalled_at is not None
+    # Tin bị xóa theo tài khoản hoặc người gửi thu hồi: chỉ còn khung, không còn nội dung.
+    erased = message.erased_at is not None or recalled
     has_file = bool(message.attachment_key) and not erased
     peer = Role.RECRUITER if role == Role.CANDIDATE else Role.CANDIDATE
     reactable = kind != Message.Kind.SYSTEM and not erased
@@ -269,11 +271,12 @@ def present_message(message, role):
         'sender_role': message.sender_role,
         'mine': message.sender_role == role and kind != Message.Kind.SYSTEM,
         'body': '' if erased else message.body,
-        'erased': erased,
+        'erased': message.erased_at is not None,
+        'recalled': recalled,
         'created_at': message.created_at,
         'my_reaction': message.reaction(role) if reactable else '',
         'peer_reaction': message.reaction(peer) if reactable else '',
-        'job': payload.get('job') if kind == Message.Kind.JOB else None,
+        'job': payload.get('job') if kind == Message.Kind.JOB and not erased else None,
         'cv': (
             {
                 'title': payload.get('cv_title', ''),

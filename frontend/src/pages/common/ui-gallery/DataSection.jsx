@@ -1,7 +1,8 @@
-import { CircleCheck, Clock, Ellipsis, Eye, FileText, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CircleCheck, Clock, Copy, Eye, FileText, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { Badge, Button, IconButton, Menu, Pagination, SearchInput, Select, Tabs, TextLink } from '@/shared/ui/core'
+import { Badge, Button, Pagination, SearchInput, Select, Tabs, TextLink } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
+import RowActions from '@/shared/ui/data-table/RowActions'
 import { FilterChips, PageHeader, Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
 import { JOBS, STATUS } from './gallery-data'
 import GallerySection from './GallerySection'
@@ -37,15 +38,15 @@ const COLUMNS = [
   { key: 'deadline', title: 'Hạn nộp', sortField: 'deadline', render: (job) => (job.deadline ? job.deadline.split('-').reverse().join('/') : '—') },
   {
     key: 'actions',
-    title: '',
     align: 'right',
     card: 'plain',
-    sticky: 'right',
-    render: () => (
-      <Menu
-        trigger={<IconButton label="Thao tác" size="sm"><Ellipsis aria-hidden /></IconButton>}
+    render: (job) => (
+      <RowActions
+        label={`Hành động với ${job.title}`}
         items={[
-          { key: 'edit', label: 'Sửa tin', icon: <Pencil aria-hidden /> },
+          { key: 'view', label: 'Xem', icon: <Eye aria-hidden /> },
+          { key: 'edit', label: 'Sửa', icon: <Pencil aria-hidden /> },
+          { key: 'copy', label: 'Nhân bản', icon: <Copy aria-hidden /> },
           { key: 'delete', label: 'Xóa', icon: <Trash2 aria-hidden />, danger: true },
         ]}
       />

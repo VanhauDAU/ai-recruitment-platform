@@ -8,6 +8,34 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Trang Tổng quan quản trị thêm biểu đồ thị trường, hành vi và chuyển đổi
+
+- Sáu thẻ KPI có sparkline theo ngày và mức tăng giảm so với kỳ trước; thêm lượt xem tin và tỷ lệ xem → nộp (đếm từ `JobEngagementDaily`).
+- Xu hướng hoạt động vẽ thêm đường nét đứt của kỳ liền trước để so sánh, có thêm chỉ số lượt xem tin.
+- Nhóm "Thị trường việc làm": tin đang tuyển theo tỉnh/thành (kèm hồ sơ/tin), phân bố mức lương công khai (tin thỏa thuận ghi riêng), cơ cấu theo kinh nghiệm/loại hình/hình thức, ngành nghề nhiều tin kèm mức cạnh tranh, và 5 doanh nghiệp nhận nhiều hồ sơ nhất (liên kết tới trang công ty).
+- Nhóm "Hành vi người dùng": bản đồ nhiệt thứ × giờ nộp hồ sơ (giờ Việt Nam) nêu cao điểm và tỷ lệ trong giờ hành chính; mức độ sử dụng gồm số người đăng nhập trong kỳ, CV tạo mới, tin nhắn ProCV Connect, lịch phỏng vấn.
+- API `GET /admin/dashboard/` thêm `activity_previous`, `kpis.views`, `engagement`, `market`, `application_hours`, `top_companies`; số truy vấn vẫn cố định theo dữ liệu (test query budget giữ nguyên). Selector mới ở `apps/dashboard/selectors/admin_insights.py`.
+- Chuỗi giao diện mới qua `messages/admin` (vi/en); CSS riêng trang ở `admin-dashboard.css` trong chunk lười.
+
+#### Changed — Bảng dữ liệu bỏ vách dọc; cột "Hành động" ghim phải, tối đa 2 nút + ⋯
+
+- `DataTable`: gỡ đường kẻ dọc giữa các cột (thêm ở #615), chỉ giữ kẻ ngang giữa các dòng; lề trái/phải của ô đầu/cuối rộng hơn, cả dòng đổi nền khi rê chuột.
+- Cột `key: 'actions'` không cần khai báo `title` mà có sẵn tiêu đề "Hành động" (`ui_col_actions`) và luôn ghim mép phải: bảng nhiều cột cuộn ngang, cột hành động đứng yên, chỉ đổ bóng mờ khi còn nội dung cuộn bên dưới; 30 bảng quản trị/NTD bỏ tiêu đề rỗng hoặc chỉ cho trình đọc màn hình, gỡ 6 khóa i18n "Thao tác" không còn dùng.
+- `RowActions` dùng chung cho cột hành động: tối đa 2 thao tác hiện thẳng trên dòng, từ thao tác thứ 3 gom vào nút ⋯ (5 thao tác → 2 nút + ⋯). Áp dụng cho bảng thẻ blog, yêu cầu dữ liệu cá nhân, xác minh tên miền, tài khoản admin, tin tuyển dụng NTD và tin trong chiến dịch (trước đây hoặc bày 3 nút, hoặc chỉ có ⋯ dù chỉ 2 thao tác).
+
+#### Changed — Linh vật hero trang chủ chuyển động mềm và phản ứng với người dùng
+
+- Robot đứng ở hai mép trên ô tìm kiếm (cỡ 112px) thay vì tuần tra qua giữa che tiêu đề; hết một vòng nhịp thì lấy đà, nghiêng về hướng đi, lặn ra sau ô tìm kiếm rồi trồi lên ở mép kia.
+- Chuyển động phụ: thân co giãn theo nhịp lơ lửng, đầu đi trễ một nhịp quanh cổ, tay đung đưa quanh vai; đổi tư thế thì tay xoay từ vị trí cũ về (lò xo), đổi cảm xúc thì mặt nheo rồi mở.
+- Phản ứng: bấm vào ô tìm kiếm thì cúi nhìn và hỏi, đang gõ thì nghĩ, dừng tay thì giơ ngón cái nhắc Enter; rê chuột thì vẫy tay; bấm vào robot thì nảy lên và nói lần lượt các gợi ý; đầu và mắt nhìn theo con trỏ.
+- `ProcvMascot` có lớp móc cho thân, tay, nhóm đầu/mặt để nơi dùng tự thêm hiệu ứng; nơi dùng khác không đổi giao diện. CSS hiệu ứng nằm trong `home-mascot.css` (chunk lười); `prefers-reduced-motion` thì đứng yên.
+
+#### Added — Thu hồi tin nhắn trong ProCV Connect
+
+- Người gửi thu hồi được tin chữ, thẻ tin tuyển dụng, CV, tệp và ảnh của mình trong 60 giây sau khi gửi (`POST /{portal}/conversations/{id}/messages/{msg}/recall/`, throttle `chat_recall`); lời hẹn phỏng vấn và tin hệ thống không thu hồi.
+- Thu hồi xóa nội dung với cả hai phía (giữ hàng để `seq` liền mạch), xóa tệp đính kèm khỏi kho, gỡ cảm xúc; bên kia nhận `chat.message.updated` ngay, danh sách hội thoại đổi xem trước thành "Tin nhắn đã được thu hồi".
+- Giao diện: nút thu hồi cạnh bong bóng của mình (hỏi xác nhận, tự ẩn khi hết 60 giây); tin đã thu hồi/xóa hiện một dòng chữ nghiêng trong khung viền thay cho bong bóng trống.
+
 #### Changed — Bảng dữ liệu có vách ngăn giữa các cột
 
 - `DataTable` (mọi bảng quản trị/NTD): đường kẻ dọc mảnh giữa các cột ở cả hàng tiêu đề và dòng dữ liệu, bỏ sau ô chọn/mở rộng; chế độ thẻ trên điện thoại giữ nguyên.

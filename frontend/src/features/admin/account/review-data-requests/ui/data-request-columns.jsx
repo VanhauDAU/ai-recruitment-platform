@@ -1,6 +1,7 @@
 import { CheckIcon, EyeIcon, XIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
-import { Badge, IconButton } from '@/shared/ui/core'
+import { Badge } from '@/shared/ui/core'
+import RowActions from '@/shared/ui/data-table/RowActions'
 import { Handler, Sla, Status, Subject } from './DataRequestCells'
 
 /**
@@ -43,26 +44,22 @@ export function dataRequestColumns({ onOpen, onDecide, busy }) {
     },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
-      render: (row) => (
-        <div className="flex justify-end gap-1 whitespace-nowrap">
-          <IconButton size="sm" label={m.admin_privacy_view_detail()} onClick={() => onOpen(row)}>
-            <EyeIcon aria-hidden />
-          </IconButton>
-          {row.status === 'pending' && (
-            <>
-              <IconButton size="sm" variant="secondary" danger={row.kind === 'erasure'} label={m.admin_privacy_complete()} disabled={busy} onClick={() => onDecide(row, 'complete')}>
-                <CheckIcon aria-hidden />
-              </IconButton>
-              <IconButton size="sm" variant="secondary" label={m.admin_privacy_reject()} disabled={busy} onClick={() => onDecide(row, 'reject')}>
-                <XIcon aria-hidden />
-              </IconButton>
-            </>
-          )}
-        </div>
-      ),
+      // Yêu cầu chờ: hai quyết định hiện trên dòng, "Xem chi tiết" vào menu ⋯.
+      render: (row) => {
+        const pending = row.status === 'pending'
+        return (
+          <RowActions
+            busy={busy}
+            items={[
+              pending && { key: 'complete', iconOnly: true, variant: 'secondary', danger: row.kind === 'erasure', label: m.admin_privacy_complete(), icon: <CheckIcon aria-hidden />, disabled: busy, onSelect: () => onDecide(row, 'complete') },
+              pending && { key: 'reject', iconOnly: true, variant: 'secondary', label: m.admin_privacy_reject(), icon: <XIcon aria-hidden />, disabled: busy, onSelect: () => onDecide(row, 'reject') },
+              { key: 'view', iconOnly: true, label: m.admin_privacy_view_detail(), icon: <EyeIcon aria-hidden />, onSelect: () => onOpen(row) },
+            ]}
+          />
+        )
+      },
     },
   ]
 }

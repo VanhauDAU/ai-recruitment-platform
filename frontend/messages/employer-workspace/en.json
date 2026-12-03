@@ -657,7 +657,6 @@
   "employer_workspace_app_delete_none": "Nothing to delete yet. Only closed applications whose outcome the candidate has received can be deleted.",
   "employer_workspace_app_delete_skipped": "{count} applications were kept because the candidate has not received the outcome yet.",
   "employer_workspace_app_delete_error": "Could not delete the applications.",
-  "employer_workspace_app_actions": "Actions",
   "employer_workspace_app_all_campaigns": "All campaigns",
   "employer_workspace_app_attention": "Needs attention",
   "employer_workspace_app_back_to_latest": "Back to latest",

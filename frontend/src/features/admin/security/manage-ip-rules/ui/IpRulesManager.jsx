@@ -82,7 +82,6 @@ export default function IpRulesManager() {
     { key: 'expires_at', title: m.admin_ip_expires(), render: (rule) => (rule.expires_at ? formatDateTime(rule.expires_at) : m.admin_ip_never()) },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (rule) => (

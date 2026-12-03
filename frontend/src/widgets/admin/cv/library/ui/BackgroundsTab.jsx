@@ -52,7 +52,6 @@ export default function BackgroundsTab() {
     },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (row) => (

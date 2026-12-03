@@ -126,8 +126,7 @@ export function companyUpdateColumns({ onOpen }) {
       ),
     },
     {
-      key: 'action',
-      title: '',
+      key: 'actions',
       align: 'right',
       card: 'plain',
       render: (row) => (

@@ -8,6 +8,7 @@ vi.mock('@/entities/messaging/conversation', () => ({
   setActiveConversation: vi.fn(),
   systemMessageText: () => '',
   useMessageReaction: () => vi.fn(),
+  useMessageRecall: () => vi.fn(),
   useSendMessage: () => ({ retry: vi.fn() }),
 }))
 vi.mock('../model/use-conversation-thread', () => ({

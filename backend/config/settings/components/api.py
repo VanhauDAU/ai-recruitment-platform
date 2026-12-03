@@ -101,6 +101,7 @@ REST_FRAMEWORK = {
         'chat_message_send': '30/min',
         # Bấm đổi qua lại vài cảm xúc liền nhau là bình thường: rộng hơn gửi tin.
         'chat_reaction': '60/min',
+        'chat_recall': '30/min',
         'chat_conversation_start': '30/hour',
         'chat_interview': '30/hour',
         # Việc làm gần bạn: mỗi lần đổi bán kính/bộ lọc gọi danh sách + bản đồ.

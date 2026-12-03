@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, ChevronRight } from 'lucide-react'
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import Checkbox from '@/shared/ui/core/Checkbox'
@@ -17,19 +17,53 @@ function SortButton({ column, ordering, onOrderingChange }) {
       data-active={state !== 'none' || undefined}
       onClick={() => onOrderingChange(nextOrdering(ordering, column.sortField))}
     >
-      {column.title}
+      {titleOf(column)}
       <Icon aria-hidden />
     </button>
   )
 }
 
+/** Cột `key: 'actions'` không cần khai báo `title` (mặc định "Hành động") và luôn ghim mép phải. */
+const isActions = (column) => column.key === 'actions'
+const titleOf = (column) => column.title || (isActions(column) ? m.ui_col_actions() : null)
+
+const labelOf = (column) => {
+  const title = titleOf(column)
+  return column.label ?? (typeof title === 'string' ? title : undefined)
+}
+
 function cellClass(column) {
+  const sticky = column.sticky ?? (isActions(column) ? 'right' : undefined)
   return cx(
     column.align && column.align !== 'left' && `ds-table__cell--${column.align}`,
-    column.sticky && `ds-table__cell--sticky-${column.sticky}`,
+    sticky && `ds-table__cell--sticky-${sticky}`,
     column.hideBelow && `ds-table__cell--hide-${column.hideBelow}`,
     column.className,
   )
+}
+
+/** Đánh dấu vùng cuộn còn nội dung bên phải/trái để cột ghim hiện bóng mờ (không kẻ vạch cứng). */
+function useScrollEdges() {
+  const ref = useRef(null)
+  useEffect(() => {
+    const node = ref.current
+    if (!node) return undefined
+    const update = () => {
+      const { scrollLeft, scrollWidth, clientWidth } = node
+      node.toggleAttribute('data-more-start', scrollLeft > 1)
+      node.toggleAttribute('data-more-end', scrollLeft + clientWidth < scrollWidth - 1)
+    }
+    update()
+    node.addEventListener('scroll', update, { passive: true })
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
+    observer?.observe(node)
+    if (node.firstElementChild) observer?.observe(node.firstElementChild)
+    return () => {
+      node.removeEventListener('scroll', update)
+      observer?.disconnect()
+    }
+  }, [])
+  return ref
 }
 
 const keyOf = (row, rowKey) => (typeof rowKey === 'function' ? rowKey(row) : row[rowKey])
@@ -39,7 +73,9 @@ const keyOf = (row, rowKey) => (typeof rowKey === 'function' ? rowKey(row) : row
  * - `columns`: `[{ key, title, label?, render?(row), sortField?, align?, width?, sticky?, card?, hideBelow? }]`;
  *   `label`: chữ thuần cho nhãn ô ở chế độ thẻ khi `title` là phần tử. `hideBelow: 'md'` ẩn cột phụ
  *   khi vùng bảng rộng 641–960px để bảng không cuộn ngang (dạng thẻ dưới 640px vẫn hiện đủ).
- *   `card`: 'title' | 'plain' | 'hidden' quyết định cột trong chế độ thẻ.
+ *   `card`: 'title' | 'plain' | 'hidden' quyết định cột trong chế độ thẻ. Cột thao tác đặt
+ *   `key: 'actions'` (không cần `title`): tiêu đề chung "Hành động" và ghim mép phải, các cột
+ *   khác cuộn ngang khi tràn.
  * - Sắp xếp phía server: `ordering` + `onOrderingChange(next)`; tiêu đề có `aria-sort`.
  * - Chọn dòng theo trang: `selectedKeys` + `onSelectionChange(keys)`; `bulkActions` hiện
  *   trên thanh khi có dòng được chọn.
@@ -67,6 +103,7 @@ export default function DataTable({
   className,
 }) {
   const [expanded, setExpanded] = useState(() => new Set())
+  const scrollRef = useScrollEdges()
   const selectable = Boolean(onSelectionChange)
   const selected = new Set(selectedKeys || [])
   const pageKeys = rows.map((row) => keyOf(row, rowKey))
@@ -109,7 +146,7 @@ export default function DataTable({
           </div>
         </div>
       )}
-      <div className="ds-table-scroll">
+      <div className="ds-table-scroll" ref={scrollRef}>
         <table className={cx('ds-table', cards && 'ds-table--cards')}>
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
@@ -136,7 +173,7 @@ export default function DataTable({
                 >
                   {column.sortField && onOrderingChange
                     ? <SortButton column={column} ordering={ordering} onOrderingChange={onOrderingChange} />
-                    : column.title}
+                    : titleOf(column)}
                 </th>
               ))}
             </tr>
@@ -198,7 +235,7 @@ export default function DataTable({
                       <td
                         key={column.key}
                         className={cellClass(column)}
-                        data-label={column.card ? undefined : column.label ?? (typeof column.title === 'string' ? column.title : undefined)}
+                        data-label={column.card ? undefined : labelOf(column)}
                         data-card={column.card}
                       >
                         {column.render ? column.render(row) : row[column.key]}

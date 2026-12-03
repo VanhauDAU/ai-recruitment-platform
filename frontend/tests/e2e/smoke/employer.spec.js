@@ -1030,9 +1030,10 @@ test('employer jobs: compact list keeps candidate previews and contextual action
     expect(rowHeight).toBeLessThan(140)
   }
 
-  // Mọi thao tác của dòng nằm trong menu "…".
+  // Hai thao tác đầu hiện trên dòng, phần còn lại trong menu "…".
+  await expect(activeJob.getByRole('link', { name: 'Chỉnh sửa tin' })).toBeVisible()
   await activeJob.getByRole('button', { name: 'Mở thao tác cho Kỹ sư Frontend React' }).click()
-  await expect(page.getByRole('menuitem', { name: /Sao chép thành bản nháp/ })).toBeVisible()
+  await expect(page.getByRole('menuitem', { name: /Ngừng tuyển/ })).toBeVisible()
   await page.keyboard.press('Escape')
 
   await page.getByRole('searchbox', { name: 'Tìm tin tuyển dụng' }).fill('Frontend')

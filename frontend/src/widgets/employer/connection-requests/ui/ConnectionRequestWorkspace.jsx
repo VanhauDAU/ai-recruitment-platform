@@ -84,7 +84,6 @@ function columns({ canMessage, startConversation }) {
     },
     canMessage && {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (invitation) => invitation.status === 'accepted' && (

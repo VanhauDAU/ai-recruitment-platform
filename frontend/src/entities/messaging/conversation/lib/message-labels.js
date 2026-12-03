@@ -7,6 +7,8 @@ const KIND_PREVIEWS = {
   image: m.connect_preview_image,
   interview: m.connect_preview_interview,
   system: m.connect_preview_system,
+  // Hội thoại có tin cuối vừa bị thu hồi (`last_message_kind`).
+  recalled: m.connect_preview_recalled,
 }
 
 /** One line for a list row or a toast: text as is, other kinds by label. */

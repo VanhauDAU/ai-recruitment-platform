@@ -50,6 +50,12 @@ export async function reactToMessage(portal, publicId, messageId, emoji) {
   return data
 }
 
+/** Thu hồi tin mình gửi (trong 60 giây); trả tin đã gỡ nội dung. */
+export async function recallMessage(portal, publicId, messageId) {
+  const { data } = await api.post(`${base(portal)}/${publicId}/messages/${messageId}/recall/`)
+  return data
+}
+
 export async function markConversationRead(portal, publicId, seq) {
   await api.post(`${base(portal)}/${publicId}/read/`, { seq })
 }

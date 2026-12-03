@@ -178,7 +178,7 @@ describe('CompanyReportQueue', () => {
 
     expect(document.querySelectorAll('th[aria-sort]')).toHaveLength(4)
     expect(screen.getByRole('columnheader', { name: 'Báo cáo lúc' })).toHaveAttribute('aria-sort', 'descending')
-    expect(screen.getByRole('columnheader', { name: 'Thao tác' })).not.toHaveAttribute('aria-sort')
+    expect(screen.getByRole('columnheader', { name: 'Hành động' })).not.toHaveAttribute('aria-sort')
 
     fireEvent.click(screen.getByRole('button', { name: 'Công ty' }))
     await waitFor(() => expect(lastParams()).toEqual({ status: 'pending', ordering: 'company_name', page: 1 }))

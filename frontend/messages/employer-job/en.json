@@ -476,7 +476,6 @@
   "employer_job_list_post_job_short": "Post",
   "employer_job_list_status_filter_aria": "Filter by job status",
   "employer_job_list_col_job": "Job posting",
-  "employer_job_list_col_actions": "Actions",
   "employer_job_list_load_failed": "Couldn't load job postings. {reason}",
   "employer_job_list_no_match": "No jobs match the filters",
   "employer_job_list_clear_filters": "Clear filters",

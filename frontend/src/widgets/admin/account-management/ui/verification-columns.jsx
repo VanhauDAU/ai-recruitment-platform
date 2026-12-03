@@ -85,7 +85,6 @@ export function verificationColumns(originState) {
     },
     {
       key: 'actions',
-      title: m.admin_verify_queue_col_actions(),
       align: 'right',
       card: 'plain',
       render: (row) => (

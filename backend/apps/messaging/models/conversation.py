@@ -139,6 +139,8 @@ class Message(models.Model):
     recruiter_reaction = models.CharField(max_length=16, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     erased_at = models.DateTimeField(null=True, blank=True)
+    # Người gửi thu hồi tin: xóa nội dung với cả hai phía, giữ hàng cho seq liền mạch.
+    recalled_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [

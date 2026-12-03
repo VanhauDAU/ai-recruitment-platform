@@ -71,6 +71,8 @@ export function useConnectRealtime({ portal, activeId }) {
         conversationKeys.messages(portal, conversationId),
         (thread) => replaceMessage(thread, event.message),
       )
+      // Thu hồi tin cuối đổi dòng xem trước trong danh sách hội thoại.
+      if (event.message.recalled) queryClient.invalidateQueries(listFilter)
       return
     }
     if (event.type === 'chat.read') {

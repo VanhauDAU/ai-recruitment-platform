@@ -86,9 +86,9 @@ describe('AccountList (recruiters)', () => {
 
     fireEvent.click(within(screen.getByTestId('admin-account-row-usr_recruiter')).getByText('Chờ duyệt'))
     expect(onOpenDetail).toHaveBeenCalledWith(recruiter)
-    // Link việc cần làm và nút "…" không mở chi tiết lần nữa.
+    // Link việc cần làm và nút hành động trên dòng không mở chi tiết lần nữa.
     fireEvent.click(screen.getByRole('link', { name: 'Duyệt xác thực' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Thao tác khác' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa hồ sơ' }))
     expect(onOpenDetail).toHaveBeenCalledTimes(1)
   })
 

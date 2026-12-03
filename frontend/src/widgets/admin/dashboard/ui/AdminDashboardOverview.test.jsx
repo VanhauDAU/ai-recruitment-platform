@@ -30,9 +30,13 @@ const payload = {
     employers: { current: 0, previous: 0 },
     jobs: { current: 1, previous: 4 },
     applications: { current: 0, previous: 0 },
+    views: { current: 0, previous: 0 },
   },
   activity: Array.from({ length: 7 }, (_, index) => ({
-    date: `2026-11-${10 + index}`, candidates: 0, employers: 0, jobs: 0, applications: 0,
+    date: `2026-11-${10 + index}`, candidates: 0, employers: 0, jobs: 0, applications: 0, views: 0,
+  })),
+  activity_previous: Array.from({ length: 7 }, (_, index) => ({
+    date: `2026-11-0${3 + index}`, candidates: 0, employers: 0, jobs: 0, applications: 0, views: 0,
   })),
   totals: { candidates: 10, employers: 2, companies: 1, jobs_active: 4 },
   jobs: { states: { draft: 0, active: 4, hidden: 0, expired: 0, closed: 0 }, held: 0, without_applications: 4, expiring_soon: 0 },
@@ -48,6 +52,37 @@ const payload = {
     match_analyses: { total: 0, succeeded: 0, failed: 0 },
     generation: { invocations: 0, failures: 0, total_tokens: 0, cost_usd: 0, avg_latency_ms: null },
   },
+  engagement: {
+    active_users: { candidates: 0, employers: 0 },
+    cvs_created: { current: 0, previous: 0 },
+    messages: { current: 0, previous: 0 },
+    interviews: { current: 0, previous: 0 },
+  },
+  market: { locations: [], salary_bands: [], experience: [], work_types: [], employment_types: [] },
+  application_hours: [],
+  top_companies: [],
+}
+
+const busy = {
+  ...payload,
+  kpis: {
+    ...payload.kpis,
+    applications: { current: 30, previous: 20 },
+    views: { current: 600, previous: 800 },
+  },
+  market: {
+    ...payload.market,
+    locations: [
+      { name: 'Thành phố Hà Nội', active_jobs: 12, applications: 30 },
+      { name: 'Tỉnh Ninh Bình', active_jobs: 3, applications: 0 },
+    ],
+    experience: [{ key: 'none', count: 3 }, { key: 'under_1', count: 1 }],
+  },
+  application_hours: [
+    { weekday: 2, hour: 9, count: 8 },
+    { weekday: 5, hour: 20, count: 2 },
+  ],
+  top_companies: [{ public_id: 'co_1', company_name: 'Công ty Alpha', logo_url: '', active_jobs: 4, applications: 30 }],
 }
 
 function Dashboard() {
@@ -87,6 +122,19 @@ describe('AdminDashboardOverview', () => {
       'href',
       '/quan-tri/duyet-tin?job_scope=active',
     )
+  })
+
+  it('explains market, behaviour and conversion blocks in plain words', async () => {
+    getAdminDashboard.mockResolvedValue(busy)
+    renderDashboard()
+
+    const kpis = await screen.findByRole('list', { name: 'Chỉ số 7 ngày qua' })
+    expect(within(kpis).getByText('5%')).toBeInTheDocument()
+    expect(screen.getByText('Hà Nội dẫn đầu với 12 tin đang tuyển')).toBeInTheDocument()
+    expect(screen.getByText('2,5 hồ sơ/tin')).toBeInTheDocument()
+    expect(screen.getByText('Cao điểm: Thứ Ba, 9–10 giờ · Thứ Ba đông nhất tuần')).toBeInTheDocument()
+    expect(screen.getByText(/80% nộp trong giờ hành chính/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Công ty Alpha/ })).toHaveAttribute('href', '/quan-tri/cong-ty/co_1')
   })
 
   it('offers a retry when the dashboard cannot load', async () => {

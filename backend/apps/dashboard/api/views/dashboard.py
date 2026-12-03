@@ -54,7 +54,8 @@ class AdminDashboardView(APIView):
     )
     def get(self, request):
         days = normalize_dashboard_period(request.query_params.get('period'))
-        return Response(AdminDashboardSerializer(build_admin_dashboard(days=days)).data)
+        data = build_admin_dashboard(days=days)
+        return Response(AdminDashboardSerializer(data, context={'request': request}).data)
 
 
 class AdminQueueSummaryView(APIView):

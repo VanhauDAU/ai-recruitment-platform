@@ -68,7 +68,6 @@ const COLUMNS = [
   },
   {
     key: 'actions',
-    title: '',
     align: 'right',
     card: 'plain',
     render: (row) => (

@@ -109,7 +109,8 @@ describe('AdminCompanyDomainReview', () => {
 
     const tiles = screen.getByRole('group', { name: 'Tổng quan xác minh tên miền' })
     await waitFor(() => expect(within(tiles).getByRole('button', { name: /Chờ duyệt thủ công/ })).toHaveTextContent('1'))
-    await userEvent.click(await screen.findByRole('button', { name: /Xem đầy đủ/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Thao tác khác' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Xem đầy đủ/ }))
 
     await waitFor(() => expect(api.detail).toHaveBeenCalledWith(
       'dmc_1',

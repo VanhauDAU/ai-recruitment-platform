@@ -34,6 +34,8 @@
   "ui_clear_selection": "Bỏ chọn",
   "ui_expand_row": "Mở rộng",
   "ui_collapse_row": "Thu gọn",
+  "ui_col_actions": "Hành động",
+  "ui_more_actions": "Thao tác khác",
   "ui_pick_date": "Chọn ngày",
   "ui_ok": "OK",
   "ui_range_today": "Hôm nay",

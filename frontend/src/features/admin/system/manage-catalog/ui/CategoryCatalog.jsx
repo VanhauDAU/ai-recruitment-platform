@@ -149,7 +149,6 @@ export default function CategoryCatalog() {
     },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       width: 88,
