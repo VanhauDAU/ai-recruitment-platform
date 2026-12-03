@@ -7,6 +7,7 @@ back to the administrators.
 """
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -17,9 +18,11 @@ from common.i18n import recipient_language
 
 from ..models import (
     Company,
+    CompanyDocument,
     CompanyJoinRequest,
     EmployerCompanyLinkEvent,
     EmployerNotification,
+    EmployerVerificationCase,
     RecruiterProfile,
 )
 from ..models.readiness import has_explicit_company_link
@@ -48,6 +51,23 @@ def _link(recruiter, company, role):
     recruiter.company = company
     recruiter.company_role = role
     recruiter.save(update_fields=['company', 'company_role', 'updated_at'])
+    _adopt_unlinked_evidence(recruiter, company)
+
+
+def _adopt_unlinked_evidence(recruiter, company):
+    """Hồ sơ nộp khi chưa có công ty (văn bản DLCN) thuộc về công ty liên kết đầu tiên.
+
+    Mọi chỗ đọc minh chứng đều lọc theo công ty hiện tại của NTD, nên tệp còn
+    ``company=None`` sẽ biến mất khỏi checklist ngay khi được duyệt tham gia.
+    """
+    EmployerVerificationCase.objects.filter(recruiter=recruiter, company__isnull=True).update(
+        company=company, updated_at=timezone.now()
+    )
+    CompanyDocument.objects.filter(
+        Q(recruiter=recruiter) | Q(verification_case__recruiter=recruiter),
+        company__isnull=True,
+        update_request__isnull=True,
+    ).update(company=company, updated_at=timezone.now())
 
 
 @transaction.atomic

@@ -132,7 +132,7 @@ describe('CampaignJobsPanel', () => {
     )
     expect(screen.getByRole('button', { name: 'Xem báo cáo Kỹ sư Frontend' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Xem báo cáo Backend Engineer' })).toBeInTheDocument()
-    expect(screen.getByText('Lượt hiển thị', { selector: 'p' }).closest('article')).toHaveTextContent('150')
+    expect(screen.getByText('Lượt hiển thị', { selector: '.ds-stat__label' }).closest('.ds-stat')).toHaveTextContent('150')
     expect(screen.getAllByText('20%').length).toBeGreaterThan(0)
     expect(screen.getAllByText('25%').length).toBeGreaterThan(0)
     expect(screen.getByText(/bao gồm ứng tuyển lại/)).toBeInTheDocument()
@@ -150,7 +150,7 @@ describe('CampaignJobsPanel', () => {
       7,
       'job_2',
     ))
-    await waitFor(() => expect(screen.getByText('Lượt hiển thị', { selector: 'p' }).closest('article')).toHaveTextContent('50'))
+    await waitFor(() => expect(screen.getByText('Lượt hiển thị', { selector: '.ds-stat__label' }).closest('.ds-stat')).toHaveTextContent('50'))
     expect(screen.getByText('Các chỉ số và biểu đồ đang hiển thị riêng tin đã chọn.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Xem báo cáo Backend Engineer' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('button', { name: 'Xem báo cáo tổng hợp' })).toBeInTheDocument()
@@ -159,7 +159,7 @@ describe('CampaignJobsPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Xem báo cáo tổng hợp' }))
 
     await waitFor(() => expect(screen.getByText('Tất cả 2 tin trong chiến dịch')).toBeInTheDocument())
-    expect(screen.getByText('Lượt hiển thị', { selector: 'p' }).closest('article')).toHaveTextContent('150')
+    expect(screen.getByText('Lượt hiển thị', { selector: '.ds-stat__label' }).closest('.ds-stat')).toHaveTextContent('150')
   })
 
   it('reloads the report when the recruiter selects 30 days', async () => {

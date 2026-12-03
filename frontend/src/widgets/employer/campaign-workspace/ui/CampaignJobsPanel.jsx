@@ -13,6 +13,7 @@ import { JobActions, JobStatus, Metric } from './JobReportCells'
 import { formatRate, JOB_STATUS } from './job-report'
 import { RANGE_OPTIONS } from './campaign-overview-options'
 import CampaignPerformanceChart from './CampaignPerformanceChart'
+import MetricTiles from './MetricTiles'
 
 const STATUS_FILTERS = {
   active: (job) => job.status === 'active' && !job.is_expired,
@@ -81,13 +82,8 @@ function ReportMetrics({ summary, updating }) {
     [m.employer_campaign_metric_application_rate(), formatRate(summary?.application_rate)],
   ]
   return (
-    <div className="grid grid-cols-2 gap-2 lg:grid-cols-5" aria-busy={updating}>
-      {items.map(([label, value], index) => (
-        <article key={label} className={`rounded-lg border border-line bg-surface px-3.5 py-3 ${index === 4 ? 'col-span-2 lg:col-span-1' : ''}`}>
-          <p className="text-xs text-fg-muted">{label}</p>
-          <strong className="mt-1 block text-lg font-semibold text-fg tabular-nums">{updating ? <Skeleton width={64} height={24} /> : value}</strong>
-        </article>
-      ))}
+    <div aria-busy={updating}>
+      <MetricTiles items={items.map(([label, value]) => ({ key: label, label, value: updating ? <Skeleton width={64} height={24} /> : value }))} />
     </div>
   )
 }
