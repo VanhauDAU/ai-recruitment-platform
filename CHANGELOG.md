@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Fixed — ProCV Connect ứng viên không cao hết màn hình
+
+- Quy tắc `all: revert-layer` của skin ứng viên khớp nhầm chính phần tử `.ds-native` (chữ "ds-native" chứa "ds-"), gỡ mất CSS ngoài layer của trang bọc: ProCV Connect mất `height: 100dvh` nên trống phần dưới, Lịch phỏng vấn (`iv-schedule`) mất viền/nền/khoảng cách, thư viện ảnh công ty mất bố cục. Nay chỉ khớp khi phần tử còn class `ds-*` khác (vd. `ds-dialog ds-native`), độ ưu tiên giữ nguyên.
+
 #### Fixed — Trình sửa CV: thanh Lưu CV bị header che, hỏi tên CV khi lưu
 
 - Bảng công cụ bên trái (Thêm mục…) cao hơn khung builder ~50px; bấm/gõ ở phần đáy bảng làm trình duyệt cuộn ngầm khung `overflow-hidden`, thanh "Lưu CV" trượt khuất sau header website. Bảng nay giới hạn theo chiều cao khung, khung builder và layout dùng `overflow-clip` để không thể bị cuộn ngầm. Smoke `cv-builder-chrome.spec.js` giữ hồi quy.
