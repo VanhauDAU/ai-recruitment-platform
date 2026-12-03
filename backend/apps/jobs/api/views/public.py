@@ -22,10 +22,15 @@ from ...selectors.homepage import (
 from ...selectors.listing import (
     build_job_list_queryset,
     job_detail_queryset,
-    suggest_job_search_terms,
 )
+from ...selectors.search_suggest import job_search_suggestions
 from ...selectors.stats import build_job_stats
-from ..serializers import JobDetailSerializer, PublicJobListSerializer, PublicJobPreviewSerializer
+from ..serializers import (
+    JobDetailSerializer,
+    JobSuggestSerializer,
+    PublicJobListSerializer,
+    PublicJobPreviewSerializer,
+)
 
 # The dashboard payload is cached server-side for five minutes; browsers and
 # shared caches may keep a response for one.
@@ -251,23 +256,19 @@ class JobSuggestView(APIView):
     throttle_scope = 'job_suggest'
 
     @extend_schema(
-        summary='Gợi ý từ khóa tìm kiếm việc làm (autocomplete)',
-        responses=inline_serializer(
-            'JobSuggest',
-            fields={
-                'suggestions': serializers.ListField(child=serializers.CharField()),
-            },
-        ),
+        summary='Gợi ý ô tìm kiếm: từ khóa, công ty, ngành nghề, sửa lỗi gõ, từ khóa phổ biến',
+        parameters=[
+            OpenApiParameter('q', str),
+            OpenApiParameter('search_by', str, enum=['title', 'company', 'both']),
+        ],
+        responses=JobSuggestSerializer,
         tags=['jobs'],
     )
     def get(self, request):
-        return Response(
-            {
-                'suggestions': suggest_job_search_terms(
-                    request.query_params.get('q'), request.query_params.get('search_by')
-                )
-            }
+        payload = job_search_suggestions(
+            request.query_params.get('q'), request.query_params.get('search_by')
         )
+        return Response(JobSuggestSerializer(payload, context={'request': request}).data)
 
 
 @extend_schema(tags=['jobs'], summary='Chi tiết việc làm theo slug')

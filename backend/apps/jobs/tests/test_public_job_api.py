@@ -16,7 +16,7 @@ from apps.employers.models import Company
 from apps.employers.tests.factories import make_employer_ready
 from apps.sitecontent.models import SiteSetting
 
-from ..models import Job, JobCategory, JobEngagementDaily
+from ..models import Job, JobCategory, JobCategoryAssignment, JobEngagementDaily
 from .factories import open_visibility_window
 
 
@@ -88,6 +88,62 @@ class JobSuggestionApiTests(APITestCase):
         self.assertEqual(search(search='dao dong', search_by='both'), [])
         suggestions = self.client.get(reverse('job-suggest'), {'q': 'dao', 'search_by': 'title'})
         self.assertEqual(suggestions.data['suggestions'], ['Trưởng phòng Đào tạo'])
+
+
+class GroupedJobSuggestionApiTests(APITestCase):
+    def setUp(self):
+        user = User.objects.create_user(
+            email='grouped-suggest@example.com', password='Password@123', role=User.Role.EMPLOYER
+        )
+        self.company = Company.objects.create(company_name='Vireo Software', created_by=user)
+        make_employer_ready(user, company=self.company, candidate_data=True)
+        self.category = JobCategory.objects.create(name='Kế toán')
+        JobCategory.objects.create(name='Kế toán kiểm toán', status=JobCategory.Status.INACTIVE)
+        for title in ('Kế toán tổng hợp', 'Kế toán tổng hợp', 'Lập trình viên Python'):
+            job = Job.objects.create(
+                posted_by=user,
+                company=self.company,
+                title=title,
+                description='Description',
+                status=Job.Status.ACTIVE,
+                **open_visibility_window(),
+            )
+            JobCategoryAssignment.objects.create(job=job, category=self.category)
+
+    def suggest(self, q, **params):
+        response = self.client.get(reverse('job-suggest'), {'q': q, **params})
+        self.assertEqual(response.status_code, 200)
+        return response.data
+
+    def test_empty_query_returns_titles_with_most_open_jobs(self):
+        data = self.suggest('')
+
+        self.assertEqual(data['suggestions'], [])
+        self.assertEqual(
+            data['popular'],
+            [
+                {'term': 'Kế toán tổng hợp', 'open_jobs': 2},
+                {'term': 'Lập trình viên Python', 'open_jobs': 1},
+            ],
+        )
+
+    def test_query_groups_companies_and_active_categories_with_open_job_counts(self):
+        company = self.suggest('vireo')['companies']
+        categories = self.suggest('ke toan')['categories']
+
+        self.assertEqual(
+            [(item['name'], item['slug'], item['open_jobs']) for item in company],
+            [('Vireo Software', self.company.slug, 3)],
+        )
+        self.assertEqual(categories, [{'id': self.category.id, 'name': 'Kế toán', 'open_jobs': 3}])
+
+    def test_typo_offers_the_closest_phrase_from_open_titles(self):
+        data = self.suggest('ketoan')
+
+        self.assertEqual(data['suggestions'], [])
+        self.assertEqual(data['did_you_mean'], 'Kế toán')
+        self.assertIsNone(self.suggest('zzqxw')['did_you_mean'])
+        self.assertIsNone(self.suggest('ke toan')['did_you_mean'])
 
 
 class JobViewTrackingApiTests(APITestCase):

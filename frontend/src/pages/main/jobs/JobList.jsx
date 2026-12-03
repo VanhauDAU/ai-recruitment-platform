@@ -29,6 +29,7 @@ import RelatedSearchesCard from './ui/RelatedSearchesCard'
 import useJobListData from './model/use-job-list-data'
 import useInlineJobRecommendations from './model/use-inline-job-recommendations'
 import useJobListFilters from './model/use-job-list-filters'
+import useDidYouMean from './model/use-did-you-mean'
 import useHanoiJobSuggestion from './model/use-hanoi-job-suggestion'
 import useJobLocationData from './model/use-job-location-data'
 import useJobSidebarData from './model/use-job-sidebar-data'
@@ -119,6 +120,8 @@ export default function JobList() {
     // showQuickExplore: scroller unmount/mount lại thì phải gắn lại listener.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sidebarLoading, groups.length, showQuickExplore])
+
+  const didYouMean = useDidYouMean({ keyword: searchParamKeyword, searchBy, empty: !loading && results.length === 0 })
 
   // Dropdown gợi ý là UI cục bộ của trang: đóng nó mỗi khi một tìm kiếm được chạy.
   function runSearch(nextKeyword, by) {
@@ -396,6 +399,8 @@ export default function JobList() {
 
           <JobResults
             count={count}
+            didYouMean={didYouMean}
+            onDidYouMean={(term) => handleDropdownSelect(term, searchBy)}
             emptyExtra={(
               <JobEmptyExtras
                 isAuthenticated={isAuthenticated}

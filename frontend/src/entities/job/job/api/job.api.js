@@ -120,6 +120,14 @@ export async function getIndustries() {
   })
 }
 
+/** Gợi ý nhóm cho ô tìm kiếm: từ khóa, công ty, ngành nghề, sửa lỗi gõ; q rỗng → từ khóa phổ biến. */
+export async function getJobSearchSuggestions(q, searchBy = 'title') {
+  const params = { q }
+  if (searchBy === 'company') params.search_by = 'company'
+  const { data } = await api.get('/public/jobs/suggest/', { params })
+  return data
+}
+
 export async function getJobSuggestions(q, searchBy = 'title') {
   const params = { q }
   if (searchBy === 'company') params.search_by = 'company'

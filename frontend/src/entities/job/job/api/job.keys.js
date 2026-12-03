@@ -20,6 +20,7 @@ export const jobKeys = {
   nearbyMap: (params) => [...jobKeys.all, 'nearby-map', normalizeListParams(params)],
   detail: (slug) => ['jobs', 'detail', slug],
   stats: ['jobs', 'stats'],
+  searchSuggest: (q, searchBy) => ['jobs', 'search-suggest', q, searchBy === 'company' ? 'company' : 'title'],
   categories: ['jobs', 'categories'],
   benefits: ['jobs', 'benefits'],
   languages: ['jobs', 'languages'],

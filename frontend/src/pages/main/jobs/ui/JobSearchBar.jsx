@@ -66,7 +66,7 @@ export default function JobSearchBar({
             placeholder="Vị trí tuyển dụng, tên công ty"
             prefix={<SearchIcon />}
             value={keyword}
-            onChange={(event) => onKeywordChange(event.target.value)}
+            onChange={(event) => { onKeywordChange(event.target.value); onDropdownOpen() }}
             onFocus={onDropdownOpen}
             onKeyDown={(event) => { if (event.key === 'Enter') onRunSearch() }}
             className="job-search-bar__keyword flex-1 md:!h-11 !rounded-lg"
