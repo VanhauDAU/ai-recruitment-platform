@@ -137,7 +137,7 @@ export default defineConfig(({ mode }) => {
       // (scripts/ci/check_test_budgets.mjs); locally the 5s default stays strict.
       testTimeout: isCI ? 10_000 : 5_000,
       css: false,
-      exclude: ['tests/e2e/**', 'node_modules/**', 'dist/**'],
+      exclude: ['tests/e2e/**', 'tests/visual/**', 'node_modules/**', 'dist/**'],
       coverage: {
         provider: 'v8',
         // CI only consumes the machine-readable summary. Avoid generating and

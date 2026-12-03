@@ -79,6 +79,14 @@ control 32/24/40px, chữ nút thường, viền/chữ trung tính và màu tr�
   `--ds-btn-hover-border|bg|fg`, `--ds-brand-hover`, `--ds-control-px`, `--ds-control-hover-border`,
   `--ds-focus-ring`, `--ds-radius-sheet`. Cần dáng khác thì thêm biến hoặc biến thể, không sửa CSS
   core cho một màn.
+- Skin cũng dựng lại phần antd từng áp cho cả ứng dụng: kiểu chữ của `.ant-app` (14px, line-height
+  1.5714285714, màu chữ 0.88) trên `#root`, reset thẻ `a` (màu link #1677ff, nền trong suốt, độ ưu
+  tiên 0,0,1 nên class CSS riêng vẫn thắng nhưng utility Tailwind trong layer thì không).
+- Vùng vốn đã dùng design system trước khi bỏ antd (form đăng nhập/quên mật khẩu, chọn danh mục nghề,
+  cookie, Connect, lịch phỏng vấn, bảo mật tài khoản…) đặt class `ds-native` để giữ dáng mặc định:
+  `tokens.css` khai lại token trên `.ds-native`, quy tắc component của skin bị gỡ bằng
+  `revert-layer`. Component có CSS core ngoài layer (nút, lớp nổi, lịch) thì quy tắc skin của nó tự
+  loại `:not(.ds-native *)`. Component mới viết cho cổng ứng viên dùng skin, không cần `ds-native`.
 - Trang `/__ui` có nút chuyển skin "Mặc định" / "Ứng viên".
 - So ảnh trước/sau: `frontend/playwright.visual.config.js` (chạy tay, ngoài CI). Phản hồi API ghi
   HAR từ backend local rồi phát lại; ảnh và HAR không commit. Dev server phải chạy cùng cổng lúc

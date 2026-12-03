@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Cổng ứng viên bỏ antd, giữ nguyên giao diện (đợt 2/4)
+
+- Toàn bộ `pages|widgets|features/main`, trình sửa CV và form tài khoản dùng design system; form antd chuyển sang react-hook-form (`useAppForm`, `FormField`); icon antd sang lucide. Số tệp còn import antd: 358 → 177 (chỉ còn cổng quản trị và phần dùng chung của nó).
+- antd rời provider gốc: bundle JS khởi tạo 260,5 → 162,8 KiB gzip, trần hạ còn 166 KiB. Cổng quản trị tạm bọc `AdminAntdScope` (tải lười) đến đợt 3.
+- Skin ứng viên mở rộng để giữ đúng dáng antd: Modal/Drawer/Form.Item/Select/Checkbox/Switch/Pagination/Upload, kiểu chữ và màu link toàn ứng dụng; class `ds-native` giữ dáng mặc định cho vùng vốn đã dùng design system. So ảnh 15 trang × 3 khung màn hình đạt ngưỡng 1%; khác biệt còn lại là glyph icon lucide.
+- `Button` thêm `outline`, `shape="round"`, cỡ `xs`; thêm `Autocomplete`, `SkeletonBlock`/`SkeletonImage`; `Alert`, `Pagination`, `Switch`, `Popover`, `Dialog`, `FileDrop`, `PasswordInput` thêm tùy chọn cần cho cổng ứng viên. Nút `block` co được trong hàng flex.
+
 #### Changed — Nền tảng chung để cả frontend dùng một thư viện UI (đợt 1/4)
 
 - Design system có thêm `Sheet` trượt trái/đáy (thay `BottomSheet` dựa trên Drawer antd), `ResultState` cho trang 404/không có quyền/lỗi (giữ minh họa cũ) và `Slider`.
