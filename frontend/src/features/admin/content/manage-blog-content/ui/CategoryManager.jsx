@@ -12,10 +12,18 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 import { Button, EmptyState, QueryState, Switch } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import { Panel } from '@/shared/ui/layout'
 import { useSortableReorder } from '../model/use-sortable-reorder'
 import CategoryFormDialog from './CategoryFormDialog'
 import SortableList from './SortableList'
+
+const CSV_COLUMNS = [
+  { key: 'name', label: m.admin_blog_category_col_name() },
+  { label: m.admin_blog_category_col_slug(), value: (category) => `/${category.slug}` },
+  { label: m.admin_blog_category_col_posts(), value: (category) => category.post_count ?? 0 },
+  { key: 'is_active', label: m.admin_blog_category_col_active() },
+]
 
 /** Danh mục bài viết: kéo thả đổi thứ tự hiển thị, bật/tắt, thêm/sửa trong hộp thoại. */
 export default function CategoryManager() {
@@ -44,7 +52,19 @@ export default function CategoryManager() {
       flush
       title="Danh mục bài viết"
       description="Giữ và kéo tay nắm để đổi thứ tự hiển thị. Tắt danh mục chỉ ẩn khỏi điều hướng và mục chuyên đề, không gỡ các bài viết đã xuất bản."
-      actions={<Button variant="primary" size="sm" icon={<PlusIcon aria-hidden />} onClick={() => setEditing({})}>Thêm danh mục</Button>}
+      actions={(
+        <>
+          <DataActions
+            rows={rows}
+            columns={CSV_COLUMNS}
+            filename="danh-muc-bai-viet"
+            exportLabel={m.admin_blog_category_export({ count: rows.length })}
+            onRefresh={() => query.refetch()}
+            refreshing={query.isFetching}
+          />
+          <Button variant="primary" size="sm" icon={<PlusIcon aria-hidden />} onClick={() => setEditing({})}>Thêm danh mục</Button>
+        </>
+      )}
     >
       <QueryState query={query} empty={<EmptyState compact icon={<FolderIcon />} title={m.admin_blog_category_empty()} />}>
         <SortableList

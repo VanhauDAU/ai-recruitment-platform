@@ -12,6 +12,7 @@ import { useNow } from '@/shared/hooks/use-now'
 import { formatTimeAgo } from '@/shared/lib/date-time'
 import { formatNumber } from '@/shared/lib/format'
 import { Button, EmptyState, IconButton, QueryState, Segmented } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import { ALL, EMPLOYER_EVENT_CATEGORIES, EVENT_CATEGORY_BY_VALUE, EVENT_ICONS, eventCategory } from '../model/event-filters'
 import useEventFeed from '../model/use-event-feed'
 import useSystemAnnouncements from '../model/use-system-announcements'
@@ -32,6 +33,13 @@ const SYSTEM = 'system'
 const NAV_ITEMS = [
   ...EMPLOYER_EVENT_CATEGORIES,
   { value: SYSTEM, countKey: SYSTEM, icon: BellRingIcon, label: m.employer_workspace_event_category_system() },
+]
+const CSV_COLUMNS = [
+  { key: 'created_at', label: m.employer_workspace_csv_time() },
+  { label: m.employer_workspace_csv_category(), value: (item) => eventCategory(item.category).label },
+  { key: 'title', label: m.employer_workspace_notifications_csv_title() },
+  { key: 'message', label: m.employer_workspace_notifications_csv_message() },
+  { key: 'is_read', label: m.employer_workspace_notifications_csv_read() },
 ]
 // Segmented needs a non-empty value for "all"; the URL keeps no `unread` param for it.
 const VIEW_OPTIONS = [
@@ -107,6 +115,16 @@ export default function EmployerNotificationCenter() {
             onChange={(unread) => list.set({ unread: unread === ALL ? '' : unread })}
           />
         )}
+        <DataActions
+          rows={page?.results}
+          columns={CSV_COLUMNS}
+          filename={`thong-bao-trang-${list.page}`}
+          exportLabel={m.employer_workspace_export_scope({ count: page?.results?.length || 0, page: list.page })}
+          onRefresh={() => feedQuery.refetch()}
+          refreshing={feedQuery.isFetching}
+          allowExport={!showSystem}
+          allowPrint={!showSystem}
+        />
       </FeedToolbar>
       <div aria-busy={feedQuery.isFetching} className={feedQuery.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}>
         <QueryState

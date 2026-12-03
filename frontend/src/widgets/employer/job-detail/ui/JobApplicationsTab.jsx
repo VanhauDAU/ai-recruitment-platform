@@ -8,6 +8,7 @@ import {
   CandidateCell,
   exportRecruiterApplications,
   getRecruiterApplicationPage,
+  RECRUITER_APPLICATION_CSV_COLUMNS,
 } from '@/entities/application/application'
 import { employerJobApplicationsPath } from '@/entities/job/job'
 import { useSiteSettings } from '@/entities/system/site-settings'
@@ -20,6 +21,7 @@ import { formatDate } from '@/shared/lib/format'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { toast } from '@/shared/lib/toast'
 import { Button, EmptyState, IconButton, LinkButton, Pagination, QueryState, SearchInput } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { FilterChips, Toolbar } from '@/shared/ui/layout'
 import {
@@ -110,6 +112,13 @@ export default function JobApplicationsTab({ job, summary, filter, onFilterChang
         )}
         end={(
           <>
+            <DataActions
+              rows={applicationsQuery.data?.results}
+              columns={RECRUITER_APPLICATION_CSV_COLUMNS}
+              allowExport={false}
+              onRefresh={() => applicationsQuery.refetch()}
+              refreshing={applicationsQuery.isFetching}
+            />
             <IconButton
               variant="secondary"
               label={m.employer_job_cv_export_aria()}

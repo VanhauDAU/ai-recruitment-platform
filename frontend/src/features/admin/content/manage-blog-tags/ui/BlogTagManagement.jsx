@@ -13,6 +13,7 @@ import { sortRows } from '@/shared/lib/sort-rows'
 import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Button, EmptyState, IconButton, Pagination, QueryState, SearchInput, Switch } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { FilterChips, Panel, Toolbar } from '@/shared/ui/layout'
 import { findSimilarTagGroups } from '../model/tag-groups'
@@ -22,6 +23,14 @@ import TagMergeDialog from './TagMergeDialog'
 
 const PAGE_SIZE = 20
 const TITLE = 'Quản lý thẻ bài viết'
+const visibilityLabel = (tag) => (tag.is_active ? m.admin_blog_tag_visible() : m.admin_blog_tag_hidden())
+const CSV_COLUMNS = [
+  { key: 'name', label: m.admin_blog_tag_csv_name() },
+  { key: 'slug', label: m.admin_blog_tag_csv_slug() },
+  { key: 'post_count', label: m.admin_blog_tag_csv_posts() },
+  { key: 'working_copy_count', label: m.admin_blog_tag_csv_drafts() },
+  { label: m.admin_blog_tag_csv_status(), value: visibilityLabel },
+]
 
 /** Chuẩn hóa thẻ bài viết: tìm, lọc hiển thị, bật/tắt, sửa, gộp thẻ trùng và xóa thẻ không còn dùng. */
 export default function BlogTagManagement() {
@@ -39,6 +48,7 @@ export default function BlogTagManagement() {
   })
   const tags = tagsQuery.data || []
   const rows = sortRows(filterTags(tags, { query, visibility }), ordering)
+  const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
   const similarGroups = findSimilarTagGroups(tags)
   const refresh = () => queryClient.invalidateQueries({ queryKey: adminBlogKeys.root })
   const filterBy = (setter) => (value) => {
@@ -91,7 +101,7 @@ export default function BlogTagManagement() {
             disabled={visibilityMutation.isPending}
             onChange={(is_active) => visibilityMutation.mutate({ tag, is_active })}
           />
-          {tag.is_active ? 'Hiển thị' : 'Đã ẩn'}
+          {visibilityLabel(tag)}
         </span>
       ),
     },
@@ -130,7 +140,19 @@ export default function BlogTagManagement() {
           />
         </div>
       )}
-      <Toolbar start={<SearchInput aria-label={m.admin_blog_tag_search()} placeholder="Tìm theo tên hoặc slug" value={query} onChange={filterBy(setQuery)} />}>
+      <Toolbar
+        start={<SearchInput aria-label={m.admin_blog_tag_search()} placeholder="Tìm theo tên hoặc slug" value={query} onChange={filterBy(setQuery)} />}
+        // Bộ lọc giữ trong state cục bộ nên không có liên kết chia sẻ.
+        end={(
+          <DataActions
+            rows={pageRows}
+            columns={CSV_COLUMNS}
+            filename={`the-bai-viet-trang-${page}`}
+            onRefresh={() => tagsQuery.refetch()}
+            refreshing={tagsQuery.isFetching}
+          />
+        )}
+      >
         <FilterChips
           ariaLabel={m.admin_blog_tag_visibility()}
           value={visibility}
@@ -144,7 +166,7 @@ export default function BlogTagManagement() {
       <QueryState query={tagsQuery} isEmpty={() => false} skeleton={<DataTable columns={columns} loading caption={TITLE} />}>
         <DataTable
           columns={columns}
-          rows={rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
+          rows={pageRows}
           caption={TITLE}
           ordering={ordering}
           onOrderingChange={filterBy(setOrdering)}

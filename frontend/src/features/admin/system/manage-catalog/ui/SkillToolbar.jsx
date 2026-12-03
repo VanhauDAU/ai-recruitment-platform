@@ -13,7 +13,7 @@ const SOURCE_OPTIONS = [
 const FILTER_CLASS = 'min-w-36 flex-1 sm:flex-none sm:w-40'
 
 /** Thanh tìm/lọc kỹ năng và dải "Cần dọn" (chỉ hiện chip còn việc). */
-export default function SkillToolbar({ list, summary, options, searchRef, onAdd, onGroups }) {
+export default function SkillToolbar({ list, summary, options, searchRef, onAdd, onGroups, dataActions }) {
   const { filters } = list
   const cleanupKeys = Object.keys(CLEANUP_FILTERS).filter((key) => summary?.[key] > 0 || filters.cleanup === key)
 
@@ -36,6 +36,7 @@ export default function SkillToolbar({ list, summary, options, searchRef, onAdd,
           <>
             <Button icon={<NetworkIcon aria-hidden />} onClick={onGroups}>{m.admin_catalog_groups()}</Button>
             <Button variant="primary" icon={<PlusIcon aria-hidden />} onClick={onAdd}>{m.admin_catalog_add_skill()}</Button>
+            {dataActions}
           </>
         )}
       >

@@ -551,5 +551,7 @@
   "employer_job_location_pin_save": "Lưu vị trí",
   "employer_job_location_pin_remove": "Bỏ ghim",
   "employer_job_location_pin_map_label": "Bản đồ chọn vị trí nơi làm việc",
-  "employer_job_select_placeholder": "Chọn tin tuyển dụng"
+  "employer_job_select_placeholder": "Chọn tin tuyển dụng",
+  "employer_job_list_csv_code": "Mã tin",
+  "employer_job_list_export_scope": "Xuất CSV {count} tin của trang {page}"
 }

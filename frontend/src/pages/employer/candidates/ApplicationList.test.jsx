@@ -392,6 +392,16 @@ describe('EmployerApplicationList', () => {
     await waitFor(() => expect(mocks.getRecruiterApplicationPage).toHaveBeenCalledWith(expect.objectContaining({ job: 'jb_1', status: 'interviewed', page: 1 })))
   })
 
+  it('sorts the Kanban from its own sort box since it has no column headers', async () => {
+    const user = userEvent.setup()
+    renderPage('/tuyendung/app/ho-so-ung-tuyen?job=jb_1&view=kanban')
+
+    await user.click(await screen.findByRole('combobox', { name: 'Sắp xếp hồ sơ' }))
+    await user.click(await screen.findByRole('option', { name: 'Nộp sớm nhất' }))
+    await waitFor(() => expect(params().get('ordering')).toBe('oldest'))
+    await waitFor(() => expect(mocks.getRecruiterApplicationPage).toHaveBeenCalledWith(expect.objectContaining({ ordering: 'oldest', status: 'viewed' })))
+  })
+
   it('shows the Kanban across every job and narrows to the job a card names', async () => {
     const user = userEvent.setup()
     mocks.getRecruiterApplicationPage.mockImplementation(async ({ status }) => (status === 'viewed'

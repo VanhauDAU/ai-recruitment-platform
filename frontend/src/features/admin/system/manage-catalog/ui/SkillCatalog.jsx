@@ -16,6 +16,7 @@ import { m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { toast } from '@/shared/lib/toast'
 import { Button, Combobox, EmptyState, Pagination, QueryState } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel } from '@/shared/ui/layout'
 import {
@@ -28,7 +29,7 @@ import {
   skillListParams,
   skillOrdering,
 } from '../model/catalog'
-import { skillColumns } from './skill-columns'
+import { SKILL_CSV_COLUMNS, skillColumns } from './skill-columns'
 import SkillDrawer from './SkillDrawer'
 import SkillGroupsModal from './SkillGroupsModal'
 import SkillMergeModal from './SkillMergeModal'
@@ -174,6 +175,15 @@ export default function SkillCatalog() {
         searchRef={searchRef}
         onAdd={() => setEditing({})}
         onGroups={() => setGroupsOpen(true)}
+        dataActions={(
+          <DataActions
+            rows={skills}
+            columns={SKILL_CSV_COLUMNS}
+            filename={`ky-nang-trang-${list.page}`}
+            onRefresh={() => Promise.all([skillsQuery.refetch(), summaryQuery.refetch()])}
+            refreshing={skillsQuery.isFetching || summaryQuery.isFetching}
+          />
+        )}
       />
       <QueryState query={skillsQuery} skeleton={table([])} errorTitle={m.admin_catalog_load_failed()} isEmpty={() => false}>
         {() => table(skills)}

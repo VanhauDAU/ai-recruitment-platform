@@ -17,6 +17,7 @@ import CampaignHeader from './CampaignHeader'
 import CampaignHealthPanel from './CampaignHealthPanel'
 import CampaignJobsPanel from './CampaignJobsPanel'
 import CampaignOverviewPanel from './CampaignOverviewPanel'
+import '@/shared/ui/layout/tab-frame.css'
 import './campaign-workspace.css'
 
 const TABS = [
@@ -103,7 +104,7 @@ export default function EmployerCampaignWorkspace({ publicId }) {
         ariaLabel={m.employer_campaign_workspace_tabs_aria()}
         value={activeTab}
         onChange={selectTab}
-        className="campaign-tabs"
+        className="ds-tab-frame campaign-tabs"
         items={TABS.map((tab) => ({
           value: tab.value,
           label: tab.label(),

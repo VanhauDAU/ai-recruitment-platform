@@ -97,6 +97,8 @@ export const MAIN_LOGIN_URL = mainSitePath('/dang-nhap')
 
 // Link từ cổng NTD/quản trị về trang ứng viên (trang chủ main).
 export const MAIN_PORTAL_URL = mainSitePath('/')
+/** Tên miền site chính ("procv.site") ghi trên bản xuất/in; dev cùng host thì là host hiện tại. */
+export const MAIN_SITE_DOMAIN = MAIN_HOST || window.location.host
 
 // Link recovery của ứng viên. Employer có route và template email riêng ở trên.
 export const MAIN_FORGOT_PASSWORD_URL = mainSitePath('/quen-mat-khau')

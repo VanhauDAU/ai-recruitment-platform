@@ -663,5 +663,14 @@
   "employer_campaign_list_clear_filters": "Xóa bộ lọc",
   "employer_campaign_list_create_first": "Tạo chiến dịch đầu tiên",
   "employer_campaign_list_create": "Tạo chiến dịch",
-  "employer_campaign_list_new_count": "{count} mới"
+  "employer_campaign_list_new_count": "{count} mới",
+  "employer_campaign_list_csv_hired": "Đã tuyển",
+  "employer_campaign_list_csv_headcount": "Chỉ tiêu",
+  "employer_campaign_list_export_scope": "Xuất CSV {count} chiến dịch của trang {page}",
+  "employer_campaign_jobs_export": "Xuất CSV {count} tin đang hiện",
+  "employer_campaign_activity_csv_time": "Thời gian",
+  "employer_campaign_activity_csv_event": "Sự kiện",
+  "employer_campaign_activity_csv_subject": "Đối tượng",
+  "employer_campaign_activity_csv_actor": "Người thực hiện",
+  "employer_campaign_activity_export_scope": "Xuất CSV {count} hoạt động của trang {page}"
 }

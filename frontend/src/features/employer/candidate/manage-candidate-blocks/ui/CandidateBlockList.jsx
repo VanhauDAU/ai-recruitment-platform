@@ -7,9 +7,23 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Badge, Button, EmptyState, Pagination, QueryState, SkeletonText } from '@/shared/ui/core'
-import { Panel } from '@/shared/ui/layout'
+import DataActions from '@/shared/ui/data-table/DataActions'
+import { Panel, Toolbar } from '@/shared/ui/layout'
 
 const PAGE_SIZE = 20
+const CSV_COLUMNS = [
+  { key: 'candidate_name', label: m.employer_workspace_app_candidate() },
+  { key: 'candidate_email', label: m.employer_workspace_csv_email() },
+  { key: 'reason_label', label: m.employer_workspace_block_reason() },
+  { key: 'source_job_title', label: m.employer_workspace_csv_source_job() },
+  { key: 'note', label: m.employer_workspace_csv_note() },
+  { key: 'blocked_by_name', label: m.employer_workspace_blocklist_csv_blocked_by() },
+  { key: 'created_at', label: m.employer_workspace_blocklist_csv_blocked_at() },
+  {
+    label: m.employer_workspace_csv_expires(),
+    value: (block) => block.expires_at || m.employer_workspace_blocklist_no_expiry(),
+  },
+]
 
 /** Ứng viên công ty đang chặn: lý do, người chặn, thời hạn; gỡ chặn sau khi xác nhận. */
 export default function CandidateBlockList() {
@@ -41,6 +55,18 @@ export default function CandidateBlockList() {
 
   return (
     <Panel flush>
+      <Toolbar
+        end={(
+          <DataActions
+            rows={query.data?.results}
+            columns={CSV_COLUMNS}
+            filename={`ung-vien-bi-chan-trang-${page}`}
+            exportLabel={m.employer_workspace_export_scope({ count: query.data?.results?.length || 0, page })}
+            onRefresh={() => query.refetch()}
+            refreshing={query.isFetching}
+          />
+        )}
+      />
       <div className="[&>.ds-alert]:m-3">
         <QueryState
           query={query}

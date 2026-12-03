@@ -1,6 +1,5 @@
-// @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { escapeCsvCell, serializeCsv } from './admin-csv'
+import { escapeCsvCell, exportFilename, serializeCsv, tableCellText } from './admin-csv'
 
 describe('admin CSV helpers', () => {
   it('escapes quotes and keeps every cell structurally safe', () => {
@@ -27,5 +26,17 @@ describe('admin CSV helpers', () => {
     )
 
     expect(csv).toBe('\uFEFF"Email","Nhãn"\r\n"a@example.com","mới | ưu tiên"')
+  })
+
+  it('opens with the ProCV preamble and a blank line before the header row', () => {
+    const csv = serializeCsv([{ name: 'An' }], [{ key: 'name', label: 'Tên' }], { preamble: ['ProCV · procv.site', 'Kho ứng viên'] })
+    expect(csv).toBe('\uFEFF"ProCV · procv.site"\r\n"Kho ứng viên"\r\n\r\n"Tên"\r\n"An"')
+  })
+
+  it('formats API dates for people and stamps the file name with the export day', () => {
+    expect(tableCellText('2026-12-04T09:05:00')).toBe('04/12/2026 09:05')
+    expect(tableCellText('2026-12-04')).toBe('04/12/2026')
+    expect(tableCellText(['a', null, '', 'b'])).toBe('a | b')
+    expect(exportFilename('Tin tuyển dụng trang 2', new Date(2026, 11, 4))).toBe('Tin-tuyen-dung-trang-2-2026-12-04')
   })
 })

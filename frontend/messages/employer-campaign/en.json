@@ -1157,5 +1157,14 @@
   "employer_campaign_list_clear_filters": "Clear filters",
   "employer_campaign_list_create_first": "Create your first campaign",
   "employer_campaign_list_create": "Create campaign",
-  "employer_campaign_list_new_count": "{count} new"
+  "employer_campaign_list_new_count": "{count} new",
+  "employer_campaign_list_csv_hired": "Hired",
+  "employer_campaign_list_csv_headcount": "Target",
+  "employer_campaign_list_export_scope": "Export {count} campaigns on page {page} as CSV",
+  "employer_campaign_jobs_export": "Export the {count} jobs shown as CSV",
+  "employer_campaign_activity_csv_time": "Time",
+  "employer_campaign_activity_csv_event": "Event",
+  "employer_campaign_activity_csv_subject": "Subject",
+  "employer_campaign_activity_csv_actor": "Performed by",
+  "employer_campaign_activity_export_scope": "Export {count} activities on page {page} as CSV"
 }

@@ -1,36 +1,14 @@
 import { ClockIcon, MapPinIcon, TargetIcon, TrendingUpIcon } from 'lucide-react'
-import {
-  durationText,
-  educationLevelLabel,
-  fitLevelLabel,
-  languageLabel,
-  languageLevelLabel,
-  positionLevelLabel,
-} from '@/entities/application/job-fit'
+import { durationText, educationLevelLabel, fitLevelLabel, positionLevelLabel } from '@/entities/application/job-fit'
 import { candidateStateLabel } from '@/features/employer/candidate/search-candidates'
 import { m } from '@/shared/config/i18n'
 import { formatTimeAgo } from '@/shared/lib/date-time'
 import { Badge, Button, Checkbox } from '@/shared/ui/core'
+import { educationText, experiencePeriod, languageText } from '../lib/candidate-text'
 
 const RING = 2 * Math.PI * 21
 // Đã ứng tuyển / đã kết nối / chờ phản hồi / bị từ chối.
 const STATE_TONES = { applied: 'info', accepted: 'success', pending: 'warning', declined: 'neutral' }
-
-// Nhãn ngoại ngữ dùng chung viết thường để ghép trong câu ("tiếng Anh"); đầu dòng thì viết hoa.
-function capitalize(text) {
-  return text.charAt(0).toLocaleUpperCase('vi') + text.slice(1)
-}
-
-// 'YYYY-MM' → 'MM/YYYY'.
-function month(value) {
-  const [year, part] = String(value).split('-')
-  return part ? `${part}/${year}` : String(value)
-}
-
-function period(item) {
-  if (!item.start) return item.end ? month(item.end) : ''
-  return `${month(item.start)} – ${item.end ? month(item.end) : m.fit_profile_present()}`
-}
 
 /** Vòng điểm phù hợp ở chỗ avatar: danh tính bị ẩn nên điểm là thứ nhận diện thẻ. */
 function ScoreRing({ score, level }) {
@@ -120,7 +98,7 @@ export default function CandidateCard({ candidate, selected, selectable, onSelec
             <ol className="cs-timeline">
               {candidate.experience.map((item, index) => (
                 <li key={index}>
-                  <span className="cs-timeline__when">{period(item) || m.fit_profile_unknown()}</span>
+                  <span className="cs-timeline__when">{experiencePeriod(item) || m.fit_profile_unknown()}</span>
                   <span className="cs-timeline__what">{item.title}</span>
                 </li>
               ))}
@@ -141,7 +119,7 @@ export default function CandidateCard({ candidate, selected, selectable, onSelec
             {candidate.education.length > 0 ? (
               <ul className="cs-lines">
                 {candidate.education.map((item, index) => (
-                  <li key={index}>{[item.title, item.subtitle].filter(Boolean).join(' – ')}</li>
+                  <li key={index}>{educationText(item)}</li>
                 ))}
               </ul>
             ) : (
@@ -152,9 +130,7 @@ export default function CandidateCard({ candidate, selected, selectable, onSelec
             {candidate.languages.length > 0 ? (
               <ul className="cs-lines">
                 {candidate.languages.map((item) => (
-                  <li key={item.code}>
-                    {capitalize([languageLabel(item.code), languageLevelLabel(item.level)].filter(Boolean).join(' – '))}
-                  </li>
+                  <li key={item.code}>{languageText(item)}</li>
                 ))}
               </ul>
             ) : (

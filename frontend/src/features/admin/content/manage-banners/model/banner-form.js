@@ -8,6 +8,8 @@ export const SCHEDULE_TAGS = {
   off: { tone: 'neutral', label: () => m.admin_banner_state_off() },
 }
 
+export const bannerName = (banner) => banner.title || banner.company?.trade_name || banner.company?.company_name || '—'
+
 export const PLACEMENT_LABELS = {
   home_hero: () => m.admin_banner_placement_home_hero(),
   employer_dashboard: () => m.admin_banner_placement_employer_dashboard(),

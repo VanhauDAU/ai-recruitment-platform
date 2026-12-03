@@ -13,6 +13,7 @@ import { Pagination, SkeletonText, TextLink } from '@/shared/ui/core'
 import { Page, PageHeader, Panel } from '@/shared/ui/layout'
 import { EMPLOYER_EVENT_CATEGORIES } from '../model/event-filters'
 import { EVENT_FEED_PAGE_SIZE } from '../model/use-event-feed'
+import './event-feed.css'
 
 export function FeedSkeleton() {
   return <div className="p-4"><SkeletonText avatar lines={3} /></div>
@@ -43,7 +44,7 @@ export function CategoryNav({ value, counts, onChange, items = EMPLOYER_EVENT_CA
     <div
       role="group"
       aria-label={m.employer_workspace_event_category_aria()}
-      className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:p-0"
+      className="ef-nav -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible"
     >
       {items.map((item) => {
         const Icon = item.icon

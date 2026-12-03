@@ -3,9 +3,24 @@ import {
   COMPANY_REPORT_STATUS_LABELS,
   COMPANY_REPORT_STATUS_TONES,
 } from '@/entities/company/company-report'
+import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Badge, Button, IconButton, TextLink } from '@/shared/ui/core'
+
+/** Cột CSV của hàng chờ báo cáo công ty: chữ thuần, cùng nhãn với bảng. */
+export const COMPANY_REPORT_CSV_COLUMNS = [
+  { label: m.admin_report_csv_company(), value: (report) => report.company?.display_name },
+  { key: 'reason_label', label: m.admin_report_csv_reason() },
+  { key: 'section_title', label: m.admin_report_csv_section() },
+  { key: 'detail', label: m.admin_report_csv_detail() },
+  { key: 'reporter_email', label: m.admin_report_csv_reporter() },
+  { label: m.admin_report_csv_status(), value: (report) => COMPANY_REPORT_STATUS_LABELS[report.status] || report.status },
+  { key: 'created_at', label: m.admin_report_csv_created() },
+  { key: 'resolved_by_email', label: m.admin_report_csv_resolver() },
+  { key: 'resolved_at', label: m.admin_report_csv_resolved_at() },
+  { key: 'resolution_note', label: m.admin_report_csv_note() },
+]
 
 /**
  * Cột của hàng chờ báo cáo công ty. `sortField` là field ordering gửi lên máy chủ;

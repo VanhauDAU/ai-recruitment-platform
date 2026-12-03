@@ -4,10 +4,12 @@ import { useEmployerReadiness } from '@/entities/account/employer-profile'
 import {
   CAMPAIGN_ATTENTION_SCOPES,
   CAMPAIGN_SETUP_STATUSES,
+  CAMPAIGN_STATUS_LABELS,
   CAMPAIGN_STATUS_TABS,
   campaignApiOrdering,
   campaignKeys,
   CampaignPeriod,
+  campaignPeriodLabel,
   CampaignStatusBadge,
   campaignTableOrdering,
   campaignUnviewedCount,
@@ -18,6 +20,7 @@ import { employerAppPath } from '@/shared/config/portals'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatNumber } from '@/shared/lib/format'
 import { Button, EmptyState, LinkButton, Pagination, QueryState, SearchInput } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { FilterChips, Page, PageHeader, Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
 import { CampaignCell, CandidatesCell, HiredCell, JobsCell } from './ui/CampaignCells'
@@ -32,6 +35,20 @@ const STATUS_ICONS = {
   ended: <CircleCheck aria-hidden />,
 }
 const CREATE_PATH = employerAppPath('/chien-dich/tao-moi')
+// Chỉ số đếm như bảng; không xuất tên ứng viên của ảnh đại diện.
+const CSV_COLUMNS = [
+  { key: 'name', label: m.employer_campaign_list_col_campaign() },
+  { label: m.employer_campaign_list_col_period(), value: campaignPeriodLabel },
+  { label: m.employer_campaign_list_col_status(), value: (campaign) => CAMPAIGN_STATUS_LABELS[campaign.status] || campaign.status },
+  { key: 'job_count', label: m.employer_campaign_jobs_col_job() },
+  { key: 'candidate_count', label: m.employer_campaign_cv_col_candidate() },
+  {
+    label: m.employer_campaign_report_applications(),
+    value: (campaign) => campaign.application_pair_count ?? campaign.application_submission_count ?? campaign.application_count,
+  },
+  { key: 'accepted_count', label: m.employer_campaign_list_csv_hired() },
+  { key: 'headcount', label: m.employer_campaign_list_csv_headcount() },
+]
 const detailPath = (campaign, suffix = '') => employerAppPath(`/chien-dich/${campaign.public_id}${suffix}`)
 
 // Việc kế tiếp hợp với trạng thái của dòng; dòng nào cũng mở được chi tiết bằng tên.
@@ -140,7 +157,19 @@ export default function CampaignList() {
               placeholder={m.employer_campaign_list_search_placeholder()}
             />
           )}
-          end={list.hasFilters && <Button variant="ghost" onClick={list.clear}>{m.employer_campaign_list_clear_filters()}</Button>}
+          end={(
+            <>
+              {list.hasFilters && <Button variant="ghost" onClick={list.clear}>{m.employer_campaign_list_clear_filters()}</Button>}
+              <DataActions
+                rows={data?.results}
+                columns={CSV_COLUMNS}
+                filename={`chien-dich-trang-${list.page}`}
+                exportLabel={m.employer_campaign_list_export_scope({ count: data?.results?.length || 0, page: list.page })}
+                onRefresh={() => campaignsQuery.refetch()}
+                refreshing={campaignsQuery.isFetching}
+              />
+            </>
+          )}
         />
         <div className="border-b border-line px-3 py-2.5">
           <FilterChips

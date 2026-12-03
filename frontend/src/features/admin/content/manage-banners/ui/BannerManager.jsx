@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { GalleryHorizontalIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
+  BANNER_KIND_LABELS,
   BANNER_PLACEMENTS,
   HOME_HERO_PLACEMENT,
   bannerKeys,
@@ -17,10 +18,21 @@ import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Button, EmptyState, QueryState, Select } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import { Panel, Toolbar } from '@/shared/ui/layout'
-import { PLACEMENT_LABELS, PLACEMENT_TIPS } from '../model/banner-form'
+import { PLACEMENT_LABELS, PLACEMENT_TIPS, SCHEDULE_TAGS, bannerName } from '../model/banner-form'
 import BannerFormSheet from './BannerFormSheet'
 import BannerRow from './BannerRow'
+
+const CSV_COLUMNS = [
+  { label: m.admin_banner_name(), value: bannerName },
+  { label: m.admin_banner_kind(), value: (banner) => BANNER_KIND_LABELS[banner.kind]?.() || banner.kind },
+  { label: m.admin_banner_company(), value: (banner) => banner.company?.company_name },
+  { label: m.admin_banner_col_state(), value: (banner) => (SCHEDULE_TAGS[banner.schedule_state] || SCHEDULE_TAGS.off).label() },
+  { key: 'is_active', label: m.admin_banner_active() },
+  { key: 'starts_at', label: m.admin_banner_schedule_start() },
+  { key: 'ends_at', label: m.admin_banner_schedule_end() },
+]
 
 /** Danh sách banner theo vị trí: bật/tắt, kéo thả hoặc nút lên/xuống để sắp thứ tự, sửa trong sheet. */
 export default function BannerManager({ renderPreview }) {
@@ -88,7 +100,19 @@ export default function BannerManager({ renderPreview }) {
             options={BANNER_PLACEMENTS.map((value) => ({ value, label: PLACEMENT_LABELS[value]() }))}
           />
         )}
-        end={addButton(m.admin_banner_add())}
+        end={(
+          <>
+            <DataActions
+              rows={banners}
+              columns={CSV_COLUMNS}
+              filename={`banner-${placement.replaceAll('_', '-')}`}
+              exportLabel={m.admin_banner_export({ count: banners.length })}
+              onRefresh={() => query.refetch()}
+              refreshing={query.isFetching}
+            />
+            {addButton(m.admin_banner_add())}
+          </>
+        )}
       />
       <p className="border-b border-line px-3 py-2 text-xs text-fg-subtle">
         {PLACEMENT_TIPS[placement]?.() ?? m.admin_banner_placement_tip()}
