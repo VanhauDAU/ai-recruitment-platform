@@ -823,8 +823,11 @@ test('employer workspace: completed verification redirects away from the checkli
   await expect(page).toHaveURL(/\/tuyendung\/app\/tong-quan$/)
   await expect(page.getByRole('heading', { name: /Xin chào, Nguyễn An/ })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Xác thực thông tin' })).toHaveCount(0)
-  // One verification block lists the steps still missing in the dashboard read model.
-  await expect(page.getByRole('list', { name: 'Các bước xác thực' }).getByRole('link')).toHaveCount(5)
+  // One verification block shows every step as a card: 5 verification steps + the first job,
+  // which is open (not locked) because the workspace may already post jobs.
+  const steps = page.getByRole('list', { name: 'Các bước xác thực' })
+  await expect(steps.getByRole('link')).toHaveCount(6)
+  await expect(steps.getByRole('link', { name: 'Đăng tin tuyển dụng đầu tiên' })).toHaveAttribute('href', '/tuyendung/app/tin-tuyen-dung/tao-moi')
   await expect(page.getByRole('link', { name: /Đăng tin mới/ }).first()).toHaveAttribute('href', '/tuyendung/app/tin-tuyen-dung/tao-moi')
   await expectNoHorizontalOverflow(page)
 })
