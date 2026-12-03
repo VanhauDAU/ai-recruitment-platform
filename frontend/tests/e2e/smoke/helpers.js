@@ -101,7 +101,7 @@ export async function expectAnimatedLoginButton(page) {
   await expect(button).toHaveAccessibleName('Đăng nhập')
 }
 
-// CI runners occasionally drop a click on an Ant Design tab, leaving the
+// CI runners occasionally drop a click on a tab, leaving the
 // previous tab selected. Click again until the tab reports itself selected.
 export async function selectTab(page, name) {
   const tab = page.getByRole('tab', { name })
@@ -111,12 +111,11 @@ export async function selectTab(page, name) {
   }).toPass()
 }
 
-// Ô chọn trong dạng nổi (antd ở cổng quản trị, design system ở cổng khác) đều nằm ngoài
-// select. Same failure mode: the option click can land while the dropdown is still
-// animating, leaving the field empty. Retry until the select itself displays the chosen
-// option instead of trusting the click.
-export const SELECT_ROOT_XPATH = 'xpath=ancestor-or-self::*[contains(concat(" ", @class, " "), " ant-select ") or contains(concat(" ", @class, " "), " ds-control ")][1]'
-export const visibleOptions = (page) => page.locator('.ant-select-dropdown:visible .ant-select-item-option, .ds-popup:visible [role="option"]')
+// Danh sách lựa chọn của Select/Combobox design system nằm trong popup ngoài ô chọn. The
+// option click can land while the popup is still animating, leaving the field empty. Retry
+// until the select itself displays the chosen option instead of trusting the click.
+export const SELECT_ROOT_XPATH = 'xpath=ancestor-or-self::*[contains(concat(" ", @class, " "), " ds-control ")][1]'
+export const visibleOptions = (page) => page.locator('.ds-popup:visible [role="option"]')
 
 // Giá trị đang chọn của ô: Select hiện thành chữ, Combobox giữ trong value của ô nhập.
 export async function expectSelectShows(select, text, options) {

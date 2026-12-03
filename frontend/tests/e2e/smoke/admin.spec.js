@@ -162,12 +162,12 @@ test('admin account management: filters, table actions and quick detail are resp
   await expect(page).toHaveURL('/quan-tri/tai-khoan')
   await expect.poll(() => pageErrors).toEqual([])
   if (usesNavigationDrawer) {
-    await page.getByRole('button', { name: 'Mở điều hướng' }).click()
+    await page.getByTestId('workspace-topbar').getByRole('button', { name: 'Mở menu' }).click()
   }
-  const adminNavigation = page.getByRole('navigation', { name: 'Điều hướng quản trị' })
+  const adminNavigation = page.getByRole('navigation', { name: 'Mục' })
   await expect(adminNavigation.getByRole('link', { name: 'Tổng quan' }))
     .toHaveAttribute('href', '/quan-tri/tong-quan')
-  // Accordion: the current page's group opens and closes the queues.
+  // Nhóm chứa trang hiện tại tự mở, các nhóm khác giữ đóng.
   await expect(adminNavigation.getByRole('button', { name: 'Cần xử lý' }))
     .toHaveAttribute('aria-expanded', 'false')
   await expect(adminNavigation.getByRole('button', { name: 'Ứng viên' }))
@@ -315,7 +315,7 @@ test('admin recruiter workspace: segments, next action and quick view', { tag: '
   await queueTile.click()
   await expect(page).toHaveURL(/next_action=admin_queue/)
   await expect(queueTile).toHaveAttribute('aria-pressed', 'true')
-  expect(listRequests.at(-1)).toMatchObject({ next_action: 'admin_queue', ordering: 'next_action' })
+  await expect.poll(() => listRequests.at(-1)).toMatchObject({ next_action: 'admin_queue', ordering: 'next_action' })
 
   const cta = page.getByRole('link', { name: 'Duyệt xác thực' }).first()
   await expect(cta).toHaveAttribute('href', '/quan-tri/nha-tuyen-dung/usr_overdue?tab=verification')
@@ -497,7 +497,7 @@ test('superuser recovers email, then sends password reset', { tag: '@responsive'
   await expect(emailDialog.getByText('0901234567')).toBeVisible()
   await expect(emailDialog.getByText('usr_recovery')).toBeVisible()
   await expect(emailDialog.getByText(/Không đọc sẵn dữ liệu/)).toBeVisible()
-  await expect(emailDialog.locator('label.ant-form-item-required')).toHaveText([
+  await expect(emailDialog.locator('.ds-field__label[data-required]')).toHaveText([
     'Email đăng nhập mới',
     'Lý do khôi phục',
     'Bằng chứng xác minh',
@@ -537,7 +537,7 @@ test('superuser recovers email, then sends password reset', { tag: '@responsive'
   await expect(resetDialog.getByText('Nguyễn Cần Hỗ Trợ')).toBeVisible()
   await expect(resetDialog.getByText('0901234567')).toBeVisible()
   await expect(resetDialog.getByText('usr_recovery')).toBeVisible()
-  await expect(resetDialog.locator('label.ant-form-item-required'))
+  await expect(resetDialog.locator('.ds-field__label[data-required]'))
     .toHaveText(['Lý do gửi liên kết'])
   await resetDialog.getByLabel('Lý do gửi liên kết').fill(
     'Đã hoàn tất đổi email theo runbook',
@@ -871,33 +871,26 @@ test('admin employer detail: company media and compact verification comparison r
     /\/quan-tri\/nha-tuyen-dung\/usr_employer\?tab=verification&company_update=cur_1$/,
   )
   await expect(page.getByRole('tab', { name: 'Xác thực' })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.getByRole('region', {
-    name: 'Hồ sơ đã hoàn tất toàn bộ điều kiện',
-  })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'Bảng trạng thái giấy tờ' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Đã duyệt, 3 giấy tờ' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Xem Giấy đăng ký doanh nghiệp' })).toBeVisible()
   await expect(page.getByText('Duyệt từng giấy tờ, rồi ra một quyết định chung cho hồ sơ.')).toBeVisible()
-  await expect(page.locator('.verification-review-workspace')).toBeVisible()
-  await expect(page.locator('.verification-review-main')).toBeVisible()
-  await expect(page.locator('.verification-review-rail')).toBeVisible()
-  await page.getByText('Xem điều kiện xác thực', { exact: true }).click()
-  await expect(page.getByRole('region', {
+  // Cột phải gom quyết định và tiến độ điều kiện; tiến độ luôn hiện (không còn nút mở riêng).
+  const decisionRail = page.getByRole('complementary', { name: 'Điều kiện và quyết định hồ sơ' })
+  await expect(decisionRail).toBeVisible()
+  await expect(decisionRail.getByRole('region', {
     name: 'Hồ sơ đã hoàn tất toàn bộ điều kiện',
   })).toBeVisible()
   await page.getByRole('button', { name: 'Xem 8 bước' }).click()
   await expect(page.getByRole('list', { name: 'Chi tiết 8 bước xác thực' })).toBeVisible()
   await expect(page.getByText('Địa chỉ đăng ký')).toHaveCount(0)
+  const zoomValue = page.getByRole('toolbar', { name: 'Điều khiển phóng thu giấy tờ' }).getByRole('status')
   await expect(page.getByRole('button', { name: 'Phóng to giấy tờ' })).toBeVisible()
-  await expect(page.locator('.verification-image-zoom-value')).toHaveText('Vừa khung')
+  await expect(zoomValue).toHaveText('Vừa khung')
   await page.getByRole('button', { name: 'Phóng to giấy tờ' }).click()
-  await expect(page.locator('.verification-image-zoom-value')).toHaveText('125%')
+  await expect(zoomValue).toHaveText('125%')
   await page.getByRole('button', { name: 'Đưa toàn bộ giấy tờ vừa khung xem' }).click()
-  await expect(page.locator('.verification-image-zoom-value')).toHaveText('Vừa khung')
-  await expect.poll(() => page.locator('.verification-review-layout').evaluate(
-    (element) => getComputedStyle(element).gap,
-  )).toBe('20px')
-  await expect(page.locator('.verification-final-actions')).toHaveCSS('display', 'grid')
+  await expect(zoomValue).toHaveText('Vừa khung')
   await expect(page.getByRole('button', { name: 'Duyệt hồ sơ' })).toHaveCSS('white-space', 'nowrap')
 
   await page.getByRole('button', { name: 'Duyệt hồ sơ' }).click()
@@ -913,9 +906,12 @@ test('admin employer detail: company media and compact verification comparison r
   await page.getByRole('button', { name: /Xem chi tiết và đối chiếu/ }).click()
   const dialog = page.getByRole('dialog', { name: 'Đối chiếu yêu cầu sửa thông tin công ty' })
   await expect(dialog).toBeVisible()
-  await expect(dialog.locator('.company-comparison-grid__header')).toContainText('Hiện tại')
-  await expect(dialog.locator('.company-comparison-grid__header')).toContainText('Đề xuất mới')
-  const tradeNameRow = dialog.locator('.company-comparison-grid__row').filter({ hasText: 'Tên thương mại' })
+  // Dưới 640px bảng đối chiếu đổi thành thẻ (ẩn hàng tiêu đề, nhãn cột đi theo từng ô).
+  if (page.viewportSize().width >= 640) {
+    await expect(dialog.getByRole('columnheader', { name: 'Hiện tại' })).toBeVisible()
+    await expect(dialog.getByRole('columnheader', { name: 'Đề xuất mới' })).toBeVisible()
+  }
+  const tradeNameRow = dialog.getByRole('row').filter({ hasText: 'Tên thương mại' })
   await expect(tradeNameRow.getByText('FPT Software')).toBeVisible()
   await expect(tradeNameRow.getByText('FPT Digital')).toBeVisible()
   await expect(dialog.getByRole('img', { name: 'Ảnh thư viện thêm mới 1' })).toBeVisible()
@@ -958,7 +954,7 @@ test('admin invitation acceptance activates the account with a password', async 
   await expect(page.getByRole('heading', { name: 'Hoàn tất tài khoản quản trị' })).toBeVisible()
   await expect(page.getByText('new-admin@example.com')).toBeVisible()
   await page.getByLabel('Mật khẩu mới').fill('StrongPass123')
-  await page.getByLabel('Xác nhận mật khẩu').fill('StrongPass123')
+  await page.getByLabel('Nhập lại mật khẩu').fill('StrongPass123')
   await page.getByRole('button', { name: 'Kích hoạt tài khoản' }).click()
   await expect(page.getByText('Tài khoản Admin đã sẵn sàng')).toBeVisible()
   await expect(page.getByText(/Đăng nhập cổng quản trị để bắt đầu làm việc/)).toBeVisible()
@@ -1151,6 +1147,7 @@ test('admin job management: list, detail and revision-bound hide workflow', { ta
     note: 'Cần xác minh lại nội dung.',
     review_token: 'signed-review-token',
   })
+  await expect(dialog).toBeHidden()
   await expect(page.getByRole('button', { name: 'Khôi phục hiển thị' })).toBeVisible()
   await expect(page.locator('html')).toHaveJSProperty(
     'scrollWidth',
@@ -1323,8 +1320,7 @@ test('admin company reports: queue resolves a report and can hide the company pa
   })
   await expect(page.getByText('Chưa có báo cáo trong hàng đợi.')).toBeVisible()
 
-  await page.getByRole('combobox', { name: 'Lọc trạng thái báo cáo' }).click()
-  await page.locator('.ant-select-item-option-content', { hasText: 'Đã xác nhận vi phạm' }).click()
+  await chooseSelectOption(page, page.getByRole('combobox', { name: 'Lọc trạng thái báo cáo' }), 'Đã xác nhận vi phạm')
   await expect(page).toHaveURL(/\/quan-tri\/bao-cao-cong-ty\?status=upheld$/)
   await expect(page.getByText('Đang tạm ẩn')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Gỡ kết luận' })).toBeVisible()
