@@ -2,11 +2,12 @@ import HelpTip from '@/shared/ui/HelpTip'
 import { StatTiles } from '@/shared/ui/layout'
 import { explainLabel } from './campaign-overview-options'
 
-/** Dải chỉ số chỉ đọc của các tab: nhãn (kèm giải thích nếu có), con số, dòng phụ. */
-export default function MetricTiles({ items, ariaLabel }) {
+/** Ô số liệu chỉ đọc, một kiểu chung cho mọi tab: nhãn (kèm giải thích nếu có), con số, dòng phụ. */
+export default function MetricTiles({ items, ariaLabel, className }) {
   return (
     <StatTiles
       ariaLabel={ariaLabel}
+      className={className}
       items={items.map((item) => ({
         key: item.key,
         icon: item.icon,

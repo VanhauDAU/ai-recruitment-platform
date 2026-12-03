@@ -6,6 +6,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-04
+
+#### Changed — Trang chi tiết chiến dịch: thanh tab nổi bật, nội dung tab thành một vùng thống nhất
+
+- Thanh tab và nội dung các tab nằm chung một khung (`campaign-workspace.css`, CSS lười chỉ tải cùng trang): thanh tab nền trắng dính trên cùng khi cuộn, tab đang chọn nền xanh nhạt + gạch chân màu thương hiệu, số đếm dạng huy hiệu; vùng nội dung nền nhạt chứa các panel. Trên mobile khung tràn sát mép, dải tab cuộn ngang.
+- Mọi ô số liệu trong các tab dùng chung một kiểu `MetricTiles`/`StatTiles` (KPI "Hiệu quả tin tuyển dụng", "Tình trạng tin tuyển dụng", báo cáo tab Tin tuyển dụng không còn ô nền xám riêng); nhãn dài xuống dòng tự nhiên, ô lẻ cuối hàng trên mobile chiếm cả hàng.
+- Danh sách Tin tuyển dụng: thanh tìm kiếm, chip "Cần xử lý", bảng và phân trang nằm trong một panel nền trắng thay vì trôi trên nền trang.
+
 ### 2026-12-03
 
 #### Changed — Xác minh SĐT NTD do admin duyệt qua Telegram, gỡ Firebase (ADR-0040)
