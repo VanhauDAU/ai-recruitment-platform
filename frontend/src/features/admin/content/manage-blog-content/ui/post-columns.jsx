@@ -8,11 +8,21 @@ import PostActionMenu from './PostActionMenu'
 import { editPath } from '../model/post-status'
 import PostCell from './PostCell'
 
+/** Cột bảng bài viết; tác giả là dòng phụ của danh mục để bảng vừa màn 1280px. */
 export function postColumns({ onAction }) {
   return [
-    { key: 'title', title: 'Bài viết', sortField: 'title', card: 'title', minWidth: 300, render: (post) => <PostCell post={post} /> },
-    { key: 'category', title: 'Danh mục', sortField: 'category', render: (post) => post.category?.name || 'Chưa phân loại' },
-    { key: 'author', title: 'Tác giả', sortField: 'author', render: (post) => post.author?.name || 'Không xác định' },
+    { key: 'title', title: 'Bài viết', sortField: 'title', card: 'title', minWidth: 270, render: (post) => <PostCell post={post} /> },
+    {
+      key: 'category',
+      title: 'Danh mục',
+      sortField: 'category',
+      render: (post) => (
+        <div className="flex max-w-[12rem] flex-col">
+          <span className="truncate">{post.category?.name || 'Chưa phân loại'}</span>
+          <span className="truncate text-xs text-fg-muted">{post.author?.name || 'Không xác định'}</span>
+        </div>
+      ),
+    },
     {
       key: 'editorial_state',
       title: 'Trạng thái',
@@ -20,18 +30,18 @@ export function postColumns({ onAction }) {
       render: (post) => <Badge tone={blogStateTone(post.editorial_state)}>{post.editorial_state_label}</Badge>,
     },
     {
-      key: 'completeness',
+      key: 'completeness', hideBelow: 'md',
       title: 'Hoàn thiện',
       sortField: 'completeness',
-      width: 140,
+      width: 120,
       render: (post) => <Progress value={post.completeness?.score} showValue label={m.admin_blog_completeness_label()} />,
     },
-    { key: 'view_count', title: 'Lượt xem', sortField: 'view_count', align: 'right', render: (post) => formatNumber(post.view_count || 0) },
+    { key: 'view_count', hideBelow: 'md', title: 'Lượt xem', sortField: 'view_count', align: 'right', render: (post) => formatNumber(post.view_count || 0) },
     {
-      key: 'updated_at',
+      key: 'updated_at', hideBelow: 'md',
       title: 'Cập nhật',
       sortField: 'updated_at',
-      render: (post) => <span title={formatDateTime(post.updated_at)}>{formatDate(post.updated_at)}</span>,
+      render: (post) => <span className="whitespace-nowrap" title={formatDateTime(post.updated_at)}>{formatDate(post.updated_at)}</span>,
     },
     {
       key: 'actions',

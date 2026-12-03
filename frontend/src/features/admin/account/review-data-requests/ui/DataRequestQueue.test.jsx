@@ -234,7 +234,6 @@ describe('DataRequestQueue', () => {
       ['Loại & Ghi chú', 'kind'],
       ['Gửi lúc & Hạn 72h', 'created_at'],
       ['Trạng thái', 'status'],
-      ['Xử lý bởi', 'handled_at'],
     ]) {
       const header = screen.getByRole('columnheader', { name })
       expect(header).toHaveAttribute('aria-sort', 'none')

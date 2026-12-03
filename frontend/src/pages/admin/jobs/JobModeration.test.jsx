@@ -73,7 +73,7 @@ describe('JobModeration', () => {
     )
     const row = screen.getByTestId('admin-job-row-job_active')
     expect(within(row).getByText('Đang tuyển')).toBeInTheDocument()
-    expect(within(row).getByText('Acme')).toBeInTheDocument()
+    expect(within(row).getByText(/^Acme/)).toBeInTheDocument()
     expect(within(row).getByText('2 tin đã đăng')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Duyệt tin' })).not.toBeInTheDocument()
     expect(within(row).getByRole('button', { name: 'Xem chi tiết' })).toBeVisible()
@@ -85,7 +85,7 @@ describe('JobModeration', () => {
     await screen.findByText('Backend Engineer')
 
     const sortable = screen.getAllByRole('columnheader').filter((header) => header.hasAttribute('aria-sort'))
-    expect(sortable).toHaveLength(9)
+    expect(sortable).toHaveLength(6)
     fireEvent.click(screen.getByRole('button', { name: 'Tin tuyển dụng' }))
 
     await waitFor(() => expect(getAdminJobs).toHaveBeenLastCalledWith(

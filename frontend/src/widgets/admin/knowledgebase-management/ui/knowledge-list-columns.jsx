@@ -16,7 +16,7 @@ export const knowledgeColumns = () => [
     title: m.admin_knowledge_list_col_article(),
     sortField: 'title',
     card: 'title',
-    minWidth: 280,
+    minWidth: 260,
     render: (article) => (
       <div className="min-w-0">
         <TextLink quiet to={articlePath(article)} className="font-medium">{titleOf(article)}</TextLink>
@@ -36,7 +36,7 @@ export const knowledgeColumns = () => [
     ),
   },
   { key: 'status', title: m.admin_knowledge_list_col_status(), sortField: 'revision_status', render: (article) => <StatusCell article={article} /> },
-  { key: 'review_due_at', title: m.admin_knowledge_list_col_review(), sortField: 'review_due_at', render: (article) => <ReviewCell due={article.review_due_at} /> },
+  { key: 'review_due_at', hideBelow: 'md', title: m.admin_knowledge_list_col_review(), sortField: 'review_due_at', render: (article) => <ReviewCell due={article.review_due_at} /> },
   { key: 'updated_at', title: m.admin_knowledge_list_col_updated(), sortField: 'updated_at', render: (article) => formatDate(article.updated_at) },
   {
     key: 'actions',

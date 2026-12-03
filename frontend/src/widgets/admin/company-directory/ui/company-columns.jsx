@@ -79,7 +79,7 @@ export function companyColumns({ onOpen, onOpenUpdates }) {
       minWidth: 280,
       render: (company) => companyIdentity(company, onOpen),
     },
-    { key: 'owner', title: m.admin_company_list_col_owner(), sortField: 'owner_count', minWidth: 180, render: ownerCell },
+    { key: 'owner', hideBelow: 'md', title: m.admin_company_list_col_owner(), sortField: 'owner_count', minWidth: 180, render: ownerCell },
     { key: 'recruiters', title: m.admin_company_list_col_recruiters(), sortField: 'recruiter_count', minWidth: 200, render: recruiterCell },
     {
       key: 'updates',

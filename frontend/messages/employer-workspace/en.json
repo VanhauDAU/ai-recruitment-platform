@@ -734,5 +734,10 @@
   "employer_workspace_dash_interviews_title": "Upcoming interviews",
   "employer_workspace_dash_interviews_description": "Active interviews in the next 14 days",
   "employer_workspace_dash_interviews_empty": "No interviews in the next 14 days.",
-  "employer_workspace_dash_interviews_open_calendar": "Open calendar"
+  "employer_workspace_dash_interviews_open_calendar": "Open calendar",
+  "employer_workspace_app_filters": "Filters",
+  "employer_workspace_app_filters_count": "Filters ({count})",
+  "employer_workspace_app_filters_done": "Show results",
+  "employer_workspace_app_status_label": "Status",
+  "employer_workspace_app_campaign_label": "Campaign"
 }

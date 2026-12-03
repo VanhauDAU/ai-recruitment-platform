@@ -48,13 +48,13 @@ const COLUMNS = [
     ),
   },
   {
-    key: 'section_preset',
+    key: 'section_preset', hideBelow: 'md',
     title: m.admin_cv_col_sections(),
     sortField: 'section_count',
     render: (row) => (row.section_preset?.length ? m.admin_cv_sections_chosen({ count: row.section_preset.length }) : <span className="text-fg-subtle">{m.admin_cv_default()}</span>),
   },
   {
-    key: 'field_count',
+    key: 'field_count', hideBelow: 'md',
     title: m.admin_cv_col_fields(),
     sortField: 'field_count',
     render: (row) => (row.field_count ? m.admin_cv_fields_count({ count: row.field_count }) : <span className="text-fg-subtle">{m.admin_cv_none_yet()}</span>),

@@ -9,6 +9,8 @@ import RecruiterDetail from './RecruiterDetail'
 const api = vi.hoisted(() => ({
   getAdminAccount: vi.fn(),
   getAdminAccountProfile: vi.fn(),
+  getAdminAccountResource: vi.fn(),
+  getAdminAccountActivity: vi.fn(),
   updateAdminAccountProfile: vi.fn(),
 }))
 
@@ -27,7 +29,29 @@ const CANDIDATE = {
   email_verified: true,
   has_usable_password: true,
   active_session_count: 1,
-  section_counts: { cvs: 2 },
+  avatar_url: '',
+  last_login: '2026-11-30T08:00:00Z',
+  date_joined: '2026-07-01T08:00:00Z',
+  section_counts: { cvs: 2, applications: 0, consents: 3 },
+  status_enforcement: { last_transition: null },
+  profile: {
+    headline: 'Kỹ sư dữ liệu',
+    current_position: 'Data Analyst',
+    experience_years: '3.0',
+    education_level: 'Đại học',
+    job_search_status: 'open_to_work',
+    preferred_work_type: 'hybrid',
+    expected_salary_min: '15000000.00',
+    expected_salary_max: '25000000.00',
+    github_url: 'https://github.com/khoa',
+    job_preferences_configured: true,
+    job_preference: {
+      desired_salary_vnd: null,
+      willing_to_relocate: false,
+      desired_specializations: [{ id: 1, name: 'Kỹ sư dữ liệu' }],
+      preferred_provinces: [{ id: 1, name: 'Đà Nẵng' }],
+    },
+  },
 }
 
 function Location() {
@@ -54,6 +78,14 @@ describe('AccountDetail page', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     api.getAdminAccount.mockResolvedValue(CANDIDATE)
+    api.getAdminAccountResource.mockResolvedValue({
+      count: 2,
+      results: [
+        { public_id: 'cv_1', title: 'CV Data Engineer', source_label: 'Tạo trên ProCV', template_name: 'Hiện đại', lifecycle_status_label: 'Đang dùng', processing_status_label: 'Đã xử lý', visibility_label: 'Riêng tư', is_default: true, updated_at: '2026-11-30T08:00:00Z' },
+        { public_id: 'cv_2', title: 'CV tải lên', source_label: 'Tải lên', template_name: null, lifecycle_status_label: 'Đang dùng', processing_status_label: 'Đã xử lý', visibility_label: 'Công khai', is_default: false, updated_at: '2026-11-20T08:00:00Z' },
+      ],
+    })
+    api.getAdminAccountActivity.mockResolvedValue({ results: [], next_cursor: null, category_counts: { all: 0 } })
   })
 
   it('puts the account in the page header with a back link to its list', async () => {
@@ -63,6 +95,50 @@ describe('AccountDetail page', () => {
     expect(screen.getByRole('link', { name: 'Danh sách ứng viên' })).toHaveAttribute('href', '/quan-tri/tai-khoan')
     expect(screen.getByText('khoa@example.com', { selector: 'span' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Tổng quan' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('shows the candidate career profile, recent CVs and account facts on the overview', async () => {
+    const user = userEvent.setup()
+    renderPage('/quan-tri/tai-khoan/usr_cand')
+
+    const career = await screen.findByRole('region', { name: 'Hồ sơ nghề nghiệp' })
+    expect(within(career).getByText('Kỹ sư dữ liệu', { selector: 'p' })).toBeInTheDocument()
+    expect(within(career).getByText('Đang tìm việc')).toBeInTheDocument()
+    expect(within(career).getByText('3 năm')).toBeInTheDocument()
+    expect(within(career).getByText(/15\.000\.000.*25\.000\.000/)).toBeInTheDocument()
+    expect(within(career).getByText('Đà Nẵng')).toBeInTheDocument()
+    expect(within(career).getByText('Làm việc linh hoạt / Hybrid')).toBeInTheDocument()
+    expect(within(career).getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/khoa')
+
+    const cvs = screen.getByRole('region', { name: 'CV của ứng viên' })
+    expect(await within(cvs).findByText('CV Data Engineer')).toBeInTheDocument()
+    expect(within(cvs).getByText('Mặc định')).toBeInTheDocument()
+    expect(screen.getByText('Ứng viên chưa ứng tuyển tin nào')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Tài khoản' })).getByText('Đã đặt mật khẩu')).toBeInTheDocument()
+
+    await user.click(within(screen.getByRole('group', { name: 'Số liệu ứng viên' })).getByRole('button', { name: /Quyết định đồng ý/ }))
+    expect(screen.getByLabelText('location')).toHaveTextContent('/quan-tri/tai-khoan/usr_cand?tab=consents')
+    expect(screen.getByRole('tab', { name: 'Consent & quyền riêng tư' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('keeps the back link on the filtered list the row was opened from', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[{
+          pathname: '/quan-tri/tai-khoan/usr_cand',
+          state: { origin: { pathname: '/quan-tri/tai-khoan', search: '?status=active&page=2', label: 'Danh sách ứng viên' } },
+        }]}
+        >
+          <Routes>
+            <Route path="/quan-tri/tai-khoan/:publicId" element={<AccountDetail />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+
+    expect(await screen.findByRole('link', { name: 'Danh sách ứng viên' }))
+      .toHaveAttribute('href', '/quan-tri/tai-khoan?status=active&page=2')
   })
 
   it('opens an employer on the recruiter route and keeps the requested tab', async () => {

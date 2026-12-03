@@ -8,7 +8,7 @@ import { listOrdering } from '../model/list-ordering'
 import { recruiterColumns, userColumns } from './account-columns'
 import AccountListToolbar from './AccountListToolbar'
 
-/** Danh sách ứng viên hoặc nhà tuyển dụng: ô số liệu, thanh lọc, bảng sắp xếp phía server. */
+/** Danh sách ứng viên hoặc nhà tuyển dụng: ô số liệu, thanh lọc, bảng sắp xếp phía server; bấm dòng mở chi tiết. */
 export default function AccountList({
   recruiterOnly,
   list,
@@ -20,7 +20,7 @@ export default function AccountList({
   originState,
   actions,
 }) {
-  const columns = recruiterOnly ? recruiterColumns(actions, originState) : userColumns(actions)
+  const columns = (recruiterOnly ? recruiterColumns : userColumns)(actions, originState)
   const ordering = list.filters.ordering || DEFAULT_ORDERING
   const table = (rows, loading = false) => (
     <DataTable
@@ -30,6 +30,7 @@ export default function AccountList({
       ordering={ordering}
       onOrderingChange={(next) => list.setOrdering(listOrdering(next, ordering, DEFAULT_ORDERING))}
       caption={recruiterOnly ? m.admin_recruiter_list_tiles_aria() : m.admin_account_list_tiles_aria()}
+      onRowClick={(row) => actions.onOpenDetail(row)}
       rowProps={(row) => ({ 'data-testid': `admin-account-row-${row.public_id}` })}
       empty={<EmptyState compact icon={<UsersIcon />} title={m.admin_account_list_empty()} />}
     />
@@ -43,7 +44,7 @@ export default function AccountList({
         <QueryState
           query={query}
           isEmpty={() => false}
-          errorTitle={recruiterOnly ? 'Không thể tải danh sách nhà tuyển dụng' : 'Không thể tải danh sách người dùng'}
+          errorTitle={recruiterOnly ? m.admin_recruiter_list_load_error() : m.admin_account_list_load_error()}
           skeleton={table([], true)}
         >
           {(data) => (

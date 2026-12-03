@@ -7,6 +7,7 @@ import AccountOverview from './AccountOverview'
 import AccountProfilePanel from './AccountProfilePanel'
 import AccountResourceTable from './AccountResourceTable'
 import AccountSecurityPanel from './AccountSecurityPanel'
+import CandidateOverview from './CandidateOverview'
 import EmployerOverview from './EmployerOverview'
 import EmployerRecruitment from './EmployerRecruitment'
 
@@ -60,10 +61,10 @@ export function accountTabs({ account, isSuperuser, companyUpdate, onOpenTab }) 
       activity('Nhật ký'),
     ]
   }
-  const overview = { value: 'overview', label: 'Tổng quan', content: <AccountOverview account={account} /> }
+  const overview = (content) => ({ value: 'overview', label: 'Tổng quan', content })
   if (account.role === 'candidate') {
     return [
-      overview,
+      overview(<CandidateOverview account={account} onOpenTab={onOpenTab} />),
       { value: 'profile', label: 'Hồ sơ cá nhân', content: <AccountProfilePanel publicId={publicId} account={account} /> },
       {
         value: 'preferences',
@@ -77,5 +78,5 @@ export function accountTabs({ account, isSuperuser, companyUpdate, onOpenTab }) 
       activity('Hoạt động'),
     ]
   }
-  return [overview, security, activity('Hoạt động')]
+  return [overview(<AccountOverview account={account} />), security, activity('Hoạt động')]
 }

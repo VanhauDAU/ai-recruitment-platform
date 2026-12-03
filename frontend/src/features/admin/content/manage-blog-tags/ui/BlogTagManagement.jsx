@@ -70,14 +70,14 @@ export default function BlogTagManagement() {
       sortField: 'name',
       card: 'title',
       render: (tag) => (
-        <div className="min-w-0">
+        <div className="min-w-0 max-w-[20rem]">
           <p className="truncate font-medium">{tag.name}</p>
           <p className="truncate text-xs text-fg-subtle">/{tag.slug}</p>
         </div>
       ),
     },
     { key: 'post_count', title: 'Số bài sử dụng', sortField: 'post_count', align: 'right' },
-    { key: 'working_copy_count', title: 'Bản sửa', sortField: 'working_copy_count', align: 'right' },
+    { key: 'working_copy_count', hideBelow: 'md', title: 'Bản sửa', sortField: 'working_copy_count', align: 'right' },
     {
       key: 'is_active',
       title: 'Trạng thái',

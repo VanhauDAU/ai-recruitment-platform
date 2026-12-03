@@ -9,11 +9,11 @@ const roleLabel = (account) => (account.role === 'employer' ? m.admin_privacy_ro
 export function Subject({ row }) {
   const { account } = row
   return (
-    <div className="grid min-w-0 gap-1">
-      <span className="font-medium">
+    <div className="grid min-w-0 max-w-[16rem] gap-1">
+      <span className="truncate font-medium">
         {account.is_deleted ? m.admin_privacy_anonymous_name() : (account.full_name || account.email)}
       </span>
-      <span className="break-all text-xs text-fg-muted">{account.email}</span>
+      <span className="truncate text-xs text-fg-muted" title={account.email}>{account.email}</span>
       <div className="flex flex-wrap items-center gap-1">
         <CodeBadge code={row.public_id} />
         <CodeBadge code={account.public_id} />
@@ -53,15 +53,15 @@ export function Status({ row }) {
 export function Handler({ row }) {
   if (!row.handled_at) {
     return (
-      <span className="text-fg-muted">
+      <span className="text-xs text-fg-muted">
         {row.status === 'cancelled' ? m.admin_privacy_user_cancelled_handler() : m.admin_privacy_unassigned()}
       </span>
     )
   }
   return (
-    <div className="grid gap-1">
-      <span className="break-all">{row.handled_by_email || '—'}</span>
-      <span className="text-xs tabular-nums text-fg-muted">{formatDateTime(row.handled_at)}</span>
+    <div className="grid min-w-0 text-xs text-fg-muted">
+      <span className="truncate" title={row.handled_by_email}>{row.handled_by_email || '—'}</span>
+      <span className="tabular-nums">{formatDateTime(row.handled_at)}</span>
     </div>
   )
 }

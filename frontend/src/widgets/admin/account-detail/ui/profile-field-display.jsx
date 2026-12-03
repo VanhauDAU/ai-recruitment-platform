@@ -43,6 +43,17 @@ export function ProfileFieldSection({ title, extra, children }) {
   )
 }
 
+/** Đoạn văn thuần (giới thiệu, mục tiêu nghề nghiệp): giữ xuống dòng của người viết. */
+export function ProfileTextBlock({ label, text }) {
+  return (
+    <ProfileFieldSection title={label}>
+      {isProfileValueEmpty(text)
+        ? <p className="m-0 text-sm text-fg-faint">{displayProfileValue('', text)}</p>
+        : <p className="m-0 max-h-[340px] overflow-auto whitespace-pre-line text-sm leading-relaxed text-fg [overflow-wrap:anywhere]">{text}</p>}
+    </ProfileFieldSection>
+  )
+}
+
 export function ProfileRichTextBlock({ label, html }) {
   return (
     <ProfileFieldSection title={label}>

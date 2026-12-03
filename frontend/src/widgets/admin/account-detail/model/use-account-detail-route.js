@@ -18,7 +18,7 @@ export function useAccountDetailRoute({ account, publicId, routeScope }) {
   const fallback = adminPath(isRecruiterRoute ? '/nha-tuyen-dung' : isAdminAccount ? '/bao-mat/kiem-soat-truy-cap' : '/tai-khoan')
   const back = safeOrigin ? `${safeOrigin.pathname}${safeOrigin.search || ''}` : fallback
   const backLabel = safeOrigin?.label || (
-    isRecruiterRoute ? 'Danh sách nhà tuyển dụng' : isAdminAccount ? m.admin_access_title() : m.admin_nav_candidates()
+    isRecruiterRoute ? m.admin_account_list_recruiters_origin() : isAdminAccount ? m.admin_access_title() : m.admin_nav_candidates()
   )
 
   // Segment URL của danh sách tương ứng với vai trò.

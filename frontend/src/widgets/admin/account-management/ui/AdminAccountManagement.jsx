@@ -36,7 +36,6 @@ import {
 import { activeRecruiterSegment, applyRecruiterSegment, RECRUITER_SEGMENTS } from '../model/recruiter-segments'
 import AccountEditDialog from './AccountEditDialog'
 import AccountList from './AccountList'
-import AccountQuickSheet from './AccountQuickSheet'
 import VerificationQueuePanel from './VerificationQueuePanel'
 
 const SEGMENT_ICONS = {
@@ -103,7 +102,6 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
   const invalidTab = searchParams.has('tab') && requestedTab !== activeTab && !legacyTab
 
   const pageSize = pageSizeFromQuery(searchParams)
-  const [selected, setSelected] = useState(null)
   const [editing, setEditing] = useState(null)
   const params = useMemo(() => accountApiParams(apiScope, list.params, pageSize), [apiScope, list.params, pageSize])
   const summaryParams = useMemo(() => ({ scope: apiScope }), [apiScope])
@@ -140,7 +138,6 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
 
   const summary = summaryQuery.data || {}
   const tileCount = (value) => (summaryQuery.data ? formatNumber(value || 0) : undefined)
-  const rows = accountsQuery.data?.results || []
 
   const changeTab = (key) => setSearchParams((current) => {
     const next = new URLSearchParams(current)
@@ -200,18 +197,14 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
     origin: {
       pathname: location.pathname,
       search: location.search,
-      label: recruiterScope ? 'Danh sách nhà tuyển dụng' : 'Danh sách ứng viên',
+      label: recruiterScope ? m.admin_account_list_recruiters_origin() : m.admin_nav_candidates(),
     },
   }
-  const openDetail = (account, tab = '') => {
+  const detailHref = (account, tab = '') => {
     const base = recruiterScope || account.role === 'employer' ? '/nha-tuyen-dung' : '/tai-khoan'
-    navigate(`${adminPath(`${base}/${account.public_id}`)}${tab ? `?tab=${tab}` : ''}`, { state: listOrigin })
+    return `${adminPath(`${base}/${account.public_id}`)}${tab ? `?tab=${tab}` : ''}`
   }
-  const stepQuickView = (offset) => {
-    const index = rows.findIndex((row) => row.public_id === selected?.public_id)
-    const next = rows[(index + offset + rows.length) % rows.length]
-    if (next) setSelected(next)
-  }
+  const openDetail = (account, tab) => navigate(detailHref(account, tab), { state: listOrigin })
   const canManageAccount = (account) => isSuperuser || account.role !== 'admin'
 
   const content = {
@@ -228,7 +221,7 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
       onPageSizeChange={recruiterScope ? changePageSize : undefined}
       originState={listOrigin}
       actions={{
-        onQuickView: setSelected,
+        detailHref,
         onOpenDetail: openDetail,
         onEdit: setEditing,
         onSecurity: (account) => openDetail(account, 'security'),
@@ -253,22 +246,7 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
         />
       )}
       {content}
-      <AccountQuickSheet
-        account={selected}
-        onClose={() => setSelected(null)}
-        onOpenDetail={openDetail}
-        onStep={recruiterScope && rows.length > 1 ? stepQuickView : undefined}
-        originState={listOrigin}
-        recruiterScope={recruiterScope}
-      />
-      <AccountEditDialog
-        account={editing}
-        onClose={() => setEditing(null)}
-        onSaved={(updated) => {
-          setEditing(null)
-          setSelected((current) => (current?.public_id === updated.public_id ? updated : current))
-        }}
-      />
+      <AccountEditDialog account={editing} onClose={() => setEditing(null)} onSaved={() => setEditing(null)} />
     </>
   )
 }

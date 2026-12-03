@@ -35,7 +35,7 @@ function renderList(filters = {}) {
     setOrdering: vi.fn(),
     clear: vi.fn(),
   }
-  const onQuickView = vi.fn()
+  const onOpenDetail = vi.fn()
   render(
     <MemoryRouter>
       <AccountList
@@ -46,8 +46,8 @@ function renderList(filters = {}) {
         query={{ data: { count: 1, results: [recruiter] }, isPending: false, isError: false }}
         pageSize={20}
         actions={{
-          onQuickView,
-          onOpenDetail: vi.fn(),
+          detailHref: (row) => `/quan-tri/nha-tuyen-dung/${row.public_id}`,
+          onOpenDetail,
           onEdit: vi.fn(),
           onSecurity: vi.fn(),
           canEdit: () => true,
@@ -56,7 +56,7 @@ function renderList(filters = {}) {
       />
     </MemoryRouter>,
   )
-  return { list, onQuickView }
+  return { list, onOpenDetail }
 }
 
 describe('AccountList (recruiters)', () => {
@@ -66,7 +66,8 @@ describe('AccountList (recruiters)', () => {
     headers.forEach((name) => expect(screen.getByRole('columnheader', { name })).toHaveAttribute('aria-sort'))
     const row = screen.getByTestId('admin-account-row-usr_recruiter')
 
-    expect(within(row).getByText('Trưởng phòng nhân sự · Quản lý công ty · Tham gia Chưa có')).toBeInTheDocument()
+    expect(within(row).getByText('Trưởng phòng nhân sự · Quản lý công ty')).toBeInTheDocument()
+    expect(within(row).getByText('Tham gia Chưa có')).toBeInTheDocument()
     expect(within(row).getByText('MST ***5678')).toBeInTheDocument()
     expect(within(row).getByText('Chờ 5 giờ')).toBeInTheDocument()
     expect(within(row).getByText('Hồ sơ xác thực chờ duyệt')).toBeInTheDocument()
@@ -78,12 +79,17 @@ describe('AccountList (recruiters)', () => {
     expect(list.setOrdering).toHaveBeenCalledWith('next_action')
   })
 
-  it('opens the quick view from the name and from the row action', () => {
-    const { onQuickView } = renderList()
-    fireEvent.click(screen.getByRole('button', { name: 'Xem nhanh Nhà tuyển dụng' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Xem nhanh' }))
-    expect(onQuickView).toHaveBeenCalledTimes(2)
-    expect(onQuickView).toHaveBeenCalledWith(recruiter)
+  it('opens the detail page from the row, with the name as a real link', () => {
+    const { onOpenDetail } = renderList()
+    expect(screen.getByRole('link', { name: 'Nhà tuyển dụng' })).toHaveAttribute('href', '/quan-tri/nha-tuyen-dung/usr_recruiter')
+    expect(screen.queryByRole('button', { name: /Xem nhanh/ })).not.toBeInTheDocument()
+
+    fireEvent.click(within(screen.getByTestId('admin-account-row-usr_recruiter')).getByText('Chờ duyệt'))
+    expect(onOpenDetail).toHaveBeenCalledWith(recruiter)
+    // Link việc cần làm và nút "…" không mở chi tiết lần nữa.
+    fireEvent.click(screen.getByRole('link', { name: 'Duyệt xác thực' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thao tác khác' }))
+    expect(onOpenDetail).toHaveBeenCalledTimes(1)
   })
 
   it('lists the advanced conditions in use as removable chips', () => {

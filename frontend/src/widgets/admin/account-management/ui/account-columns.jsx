@@ -1,6 +1,6 @@
 import { accountSubtitle, formatAdminDate } from '@/entities/account/admin-account'
 import { m } from '@/shared/config/i18n'
-import { AccountRoleBadge, AccountStatusBadge } from './AccountBadges'
+import { AccountStatusBadge } from './AccountBadges'
 import { Caption, CompanyCell, DateCell, Identity, NextActionCell, RowActions, VerificationCell } from './AccountCells'
 
 const lastActivity = (row) => (row.last_activity_at
@@ -9,33 +9,34 @@ const lastActivity = (row) => (row.last_activity_at
 
 const actionsColumn = (actions) => ({
   key: 'actions',
-  title: m.admin_account_list_col_actions(),
+  title: <span className="sr-only">{m.admin_account_list_col_actions()}</span>,
+  label: m.admin_account_list_col_actions(),
   align: 'right',
   card: 'plain',
+  width: 52,
   render: (row) => <RowActions row={row} {...actions} />,
 })
 
-/** Cột bảng ứng viên; mọi cột dữ liệu sắp xếp phía server. */
-export function userColumns(actions) {
+/**
+ * Cột bảng ứng viên; mọi cột dữ liệu sắp xếp phía server. Tên là link tới trang chi tiết
+ * (`actions.detailHref`), mang `originState` để nút quay lại về đúng danh sách đang lọc.
+ */
+export function userColumns(actions, originState) {
   return [
     {
       key: 'account',
       title: m.admin_account_list_col_account(),
       sortField: 'full_name',
       card: 'title',
-      minWidth: 240,
-      render: (row) => <Identity row={row} meta={row.public_id} onQuickView={actions.onQuickView} />,
+      render: (row) => <Identity row={row} meta={row.public_id} to={actions.detailHref(row)} state={originState} />,
     },
     {
-      key: 'role',
-      title: m.admin_account_list_col_role(),
-      sortField: 'role',
-      render: (row) => (
-        <div className="grid min-w-0 justify-items-start gap-1">
-          <AccountRoleBadge role={row.role} />
-          <Caption>{accountSubtitle(row)}</Caption>
-        </div>
-      ),
+      key: 'career',
+      title: m.admin_account_list_col_career(),
+      render: (row) => {
+        const subtitle = accountSubtitle(row)
+        return <div className="line-clamp-2 max-w-56 text-sm" title={subtitle}>{subtitle}</div>
+      },
     },
     {
       key: 'status',
@@ -60,6 +61,7 @@ export function userColumns(actions) {
       key: 'joined',
       title: m.admin_account_list_col_joined(),
       sortField: 'date_joined',
+      hideBelow: 'md',
       render: (row) => <DateCell value={row.date_joined} empty={formatAdminDate(null)} />,
     },
     actionsColumn(actions),
@@ -74,14 +76,9 @@ export function recruiterColumns(actions, originState) {
       title: m.admin_recruiter_list_col_recruiter(),
       sortField: 'full_name',
       card: 'title',
-      minWidth: 240,
       render: (row) => {
-        const meta = [
-          row.context?.position_title,
-          row.context?.company_role_label,
-          m.admin_account_list_joined_at({ date: formatAdminDate(row.date_joined) }),
-        ].filter(Boolean).join(' · ')
-        return <Identity row={row} meta={meta} onQuickView={actions.onQuickView} />
+        const meta = [row.context?.position_title, row.context?.company_role_label].filter(Boolean).join(' · ')
+        return <Identity row={row} meta={meta} to={actions.detailHref(row)} state={originState} />
       },
     },
     {
@@ -94,6 +91,7 @@ export function recruiterColumns(actions, originState) {
       key: 'verification',
       title: m.admin_recruiter_list_col_verification(),
       sortField: 'recruiter_profile__verification_case__status',
+      hideBelow: 'md',
       render: (row) => <VerificationCell verification={row.context?.verification} />,
     },
     {
@@ -106,10 +104,12 @@ export function recruiterColumns(actions, originState) {
       key: 'status',
       title: m.admin_recruiter_list_col_account(),
       sortField: 'status',
+      hideBelow: 'md',
       render: (row) => (
         <div className="grid justify-items-start gap-1">
           <AccountStatusBadge status={row.status} />
           <Caption>{lastActivity(row)}</Caption>
+          <Caption>{m.admin_account_list_joined_at({ date: formatAdminDate(row.date_joined) })}</Caption>
         </div>
       ),
     },

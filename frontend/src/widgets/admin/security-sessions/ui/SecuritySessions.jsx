@@ -57,14 +57,23 @@ export default function SecuritySessions() {
         </div>
       ),
     },
-    { key: 'device', title: m.admin_sessions_col_device(), render: (row) => <span title={row.user_agent}>{row.device_label || '—'}</span> },
+    {
+      key: 'device',
+      title: m.admin_sessions_col_device(),
+      // Cách đăng nhập là dòng phụ của thiết bị để bảng vừa vùng nội dung cạnh menu mục.
+      render: (row) => (
+        <div className="flex flex-col" title={row.user_agent}>
+          <span>{row.device_label || '—'}</span>
+          <span className="text-xs text-fg-muted">{authMethodLabel(row.auth_method)}</span>
+        </div>
+      ),
+    },
     {
       key: 'network',
       title: m.admin_sessions_col_network(),
       sortField: 'ip_address',
       render: (row) => <code className="text-xs">{row.ip_address || '—'}{row.country ? ` · ${row.country}` : ''}</code>,
     },
-    { key: 'method', title: m.admin_sessions_col_method(), render: (row) => authMethodLabel(row.auth_method) },
     { key: 'last_seen_at', title: m.admin_sessions_col_seen(), sortField: 'last_seen_at', render: (row) => formatDateTime(row.last_seen_at) },
     {
       key: 'actions',

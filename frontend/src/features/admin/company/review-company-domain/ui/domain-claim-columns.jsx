@@ -14,7 +14,7 @@ export function domainClaimColumns({ onReview, onOpenDetail }) {
       key: 'domain',
       title: 'Tên miền',
       card: 'title',
-      minWidth: 220,
+      minWidth: 180,
       render: (claim) => (
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 font-medium">
@@ -30,8 +30,8 @@ export function domainClaimColumns({ onReview, onOpenDetail }) {
       key: 'requester',
       title: 'Người yêu cầu',
       render: (claim) => (
-        <div className="min-w-0">
-          <div className="break-all text-sm">{claim.requested_by_email || claim.requested_by?.email || '—'}</div>
+        <div className="min-w-0 max-w-[15rem]">
+          <div className="truncate text-sm" title={claim.requested_by_email || claim.requested_by?.email}>{claim.requested_by_email || claim.requested_by?.email || '—'}</div>
           <div className={CAPTION}>{`Email đã xác thực: ${claim.requested_by_email_verified ? 'Có' : 'Chưa'}`}</div>
           {claim.requester_profile?.legal_status && (
             <div className={CAPTION}>{`Hồ sơ pháp lý: ${verificationStatusMeta(claim.requester_profile.legal_status).label}`}</div>
@@ -57,7 +57,7 @@ export function domainClaimColumns({ onReview, onOpenDetail }) {
         return (
           <div className="grid min-w-0 justify-items-start gap-1">
             <Badge tone={status.tone}>{status.label}</Badge>
-            {claim.review_reason && <div className="max-w-60 truncate text-xs text-fg-muted" title={claim.review_reason}>{claim.review_reason}</div>}
+            {claim.review_reason && <div className="max-w-48 truncate text-xs text-fg-muted" title={claim.review_reason}>{claim.review_reason}</div>}
           </div>
         )
       },

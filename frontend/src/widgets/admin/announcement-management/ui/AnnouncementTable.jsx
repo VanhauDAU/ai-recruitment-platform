@@ -2,7 +2,7 @@ import { ChevronRightIcon, ClockIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime, VN_TIME_ZONE } from '@/shared/lib/date-time'
 import { formatNumber } from '@/shared/lib/format'
-import { Badge, Button } from '@/shared/ui/core'
+import { Badge, IconButton } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { KIND_LABELS, STATUS_LABELS, STATUS_TONES, SURFACE_LABELS } from '../model/announcement-options'
 
@@ -12,9 +12,10 @@ const formatDate = (value, fallback = 'Không giới hạn') =>
 function Identity({ item }) {
   return (
     <div className="flex min-w-0 flex-col items-start gap-1">
-      <strong className="max-w-full truncate font-semibold text-fg">{item.internal_name}</strong>
+      <strong className="max-w-full truncate font-semibold text-fg" title={item.internal_name}>{item.internal_name}</strong>
       <span className="text-xs text-fg-muted">{item.public_id}</span>
       <div className="flex flex-wrap gap-1">
+        {item.kind && <Badge tone="info">{KIND_LABELS[item.kind] || item.kind}</Badge>}
         {item.surfaces.map((surface) => <Badge key={surface}>{SURFACE_LABELS[surface] || surface}</Badge>)}
       </div>
     </div>
@@ -35,53 +36,57 @@ function RevisionStatus({ item }) {
   )
 }
 
-const number = (key) => (item) => formatNumber(item[key], { fallback: '0' })
+const count = (value) => formatNumber(value, { fallback: '0' })
 
-/** Bảng thông báo: mọi cột dữ liệu sắp xếp phía server; bấm dòng để mở chi tiết. */
+/** Lượt hiển thị (số chính) cùng click, CTR và lượt đóng ở dòng phụ. */
+function Performance({ item }) {
+  return (
+    <div className="flex flex-col text-right">
+      <span className="font-medium">{count(item.impressions)} hiển thị</span>
+      <span className="text-xs text-fg-muted">
+        {count(item.clicks)} click · CTR {count(item.ctr)}% · {count(item.dismisses)} đóng
+      </span>
+    </div>
+  )
+}
+
+/**
+ * Bảng thông báo, gọn để vừa màn 1280px: loại nằm cùng nhãn surface, chỉ số hiệu quả gộp một ô.
+ * Các cột dữ liệu sắp xếp phía server; bấm dòng để mở chi tiết.
+ */
 export default function AnnouncementTable({ rows, loading, ordering, onOrderingChange, onOpen }) {
   const columns = [
-    { key: 'internal_name', title: 'Thông báo & surface', sortField: 'internal_name', card: 'title', minWidth: 240, render: (item) => <Identity item={item} /> },
+    { key: 'internal_name', title: 'Thông báo', sortField: 'internal_name', card: 'title', minWidth: 240, render: (item) => <Identity item={item} /> },
     { key: 'lifecycle_state', title: 'Trạng thái', sortField: 'lifecycle_state', minWidth: 160, render: (item) => <RevisionStatus item={item} /> },
     {
-      key: 'kind',
-      title: 'Loại',
-      sortField: 'kind',
-      render: (item) => (item.kind
-        ? <Badge tone="info">{KIND_LABELS[item.kind] || item.kind}</Badge>
-        : <span className="text-fg-subtle">Chưa phát hành</span>),
-    },
-    {
-      key: 'starts_at',
+      key: 'starts_at', hideBelow: 'md',
       title: 'Lịch hiển thị',
       sortField: 'starts_at',
-      minWidth: 170,
+      minWidth: 160,
       render: (item) => (
-        <div className="flex flex-col gap-0.5 text-xs text-fg-muted">
+        <div className="flex flex-col gap-0.5 whitespace-nowrap text-xs text-fg-muted">
           <span className="inline-flex items-center gap-1"><ClockIcon aria-hidden className="size-3" />{formatDate(item.starts_at, 'Hiệu lực ngay')}</span>
           <span>→ {formatDate(item.ends_at)}</span>
         </div>
       ),
     },
-    { key: 'priority', title: 'Ưu tiên', sortField: 'priority', align: 'center', render: (item) => item.priority ?? '—' },
-    { key: 'impressions', title: 'Hiển thị', sortField: 'impressions', align: 'right', render: number('impressions') },
-    { key: 'clicks', title: 'Click', sortField: 'clicks', align: 'right', render: number('clicks') },
-    { key: 'ctr', title: 'CTR', sortField: 'ctr', align: 'right', render: (item) => `${formatNumber(item.ctr, { fallback: '0' })}%` },
-    { key: 'dismisses', title: 'Dismiss', sortField: 'dismisses', align: 'right', render: number('dismisses') },
+    { key: 'priority', hideBelow: 'md', title: 'Ưu tiên', sortField: 'priority', align: 'center', render: (item) => item.priority ?? '—' },
+    { key: 'impressions', title: 'Hiệu quả', sortField: 'impressions', align: 'right', render: (item) => <Performance item={item} /> },
     {
       key: 'updated_at',
       title: 'Cập nhật',
       sortField: 'updated_at',
-      render: (item) => <span title={`Tạo lúc ${formatDate(item.created_at)}`}>{formatDate(item.updated_at, 'Chưa cập nhật')}</span>,
+      render: (item) => <span className="whitespace-nowrap" title={`Tạo lúc ${formatDate(item.created_at)}`}>{formatDate(item.updated_at, 'Chưa cập nhật')}</span>,
     },
     {
       key: 'actions',
-      title: 'Thao tác',
+      title: <span className="sr-only">Thao tác</span>,
       align: 'right',
       card: 'plain',
       render: (item) => (
-        <Button size="sm" variant="ghost" iconRight={<ChevronRightIcon aria-hidden />} onClick={() => onOpen(item.public_id)}>
-          Chi tiết
-        </Button>
+        <IconButton size="sm" label="Chi tiết" onClick={() => onOpen(item.public_id)}>
+          <ChevronRightIcon aria-hidden />
+        </IconButton>
       ),
     },
   ]

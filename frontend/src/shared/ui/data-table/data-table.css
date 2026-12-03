@@ -89,6 +89,11 @@
   .ds-table__bulk-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
   .ds-table__skeleton td { height: 52px; }
 
+  /* Cột phụ (`hideBelow: 'md'`) ẩn khi vùng bảng hẹp mà chưa đổi sang thẻ (vd. laptop 1024px còn sidebar). */
+  @container (min-width: 640.02px) and (max-width: 960px) {
+    .ds-table .ds-table__cell--hide-md { display: none; }
+  }
+
   @container (max-width: 640px) {
     .ds-table--cards thead { display: none; }
     .ds-table--cards,
