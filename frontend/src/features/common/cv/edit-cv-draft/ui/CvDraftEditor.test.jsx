@@ -1,6 +1,5 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { App } from 'antd'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_SITE_SETTINGS, SiteSettingsContext } from '@/entities/system/site-settings'
@@ -38,7 +37,7 @@ describe('CV draft editor', () => {
   it.each([true, false])('sends an uploaded CV to its read-only view instead of editing it (wysiwyg %s)', async (wysiwyg) => {
     mocks.getCv.mockResolvedValue({ public_id: 'cv_1', cv_type: 'uploaded', title: 'CV.pdf' })
     render(
-      <App>
+      <>
         <SiteSettingsContext.Provider value={{ settings: { ...DEFAULT_SITE_SETTINGS, cv_builder_wysiwyg_enabled: wysiwyg } }}>
           <MemoryRouter initialEntries={['/cv/cv_1/chinh-sua']}>
             <Routes>
@@ -47,7 +46,7 @@ describe('CV draft editor', () => {
             </Routes>
           </MemoryRouter>
         </SiteSettingsContext.Provider>
-      </App>,
+      </>,
     )
 
     expect(await screen.findByText('Trang xem CV')).toBeInTheDocument()

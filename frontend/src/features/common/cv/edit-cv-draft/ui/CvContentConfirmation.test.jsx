@@ -1,4 +1,3 @@
-import { App } from 'antd'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -32,7 +31,7 @@ describe('CV content confirmations', () => {
     const user = userEvent.setup()
     const onSwitch = vi.fn().mockResolvedValue({ draft: {} })
     render(
-      <App>
+      <>
         <TemplateSwitcher
           currentTemplatePublicId="template-current"
           currentSections={[
@@ -42,7 +41,7 @@ describe('CV content confirmations', () => {
           locale="vi-VN"
           onSwitch={onSwitch}
         />
-      </App>,
+      </>,
     )
 
     await user.click(await screen.findByRole('button', { name: 'Mẫu mới' }))
@@ -60,7 +59,7 @@ describe('CV content confirmations', () => {
   it('confirms before replacing CV content with a sample', async () => {
     const user = userEvent.setup()
     const onApply = vi.fn().mockResolvedValue({ public_id: 'draft-1' })
-    render(<App><SampleLibraryPanel locale="vi-VN" onApply={onApply} /></App>)
+    render(<><SampleLibraryPanel locale="vi-VN" onApply={onApply} /></>)
 
     await user.click(await screen.findByRole('button', { name: /Nội dung Marketing/ }))
 
@@ -75,14 +74,14 @@ describe('CV content confirmations', () => {
     const user = userEvent.setup()
     const onSwitch = vi.fn().mockResolvedValue(null)
     render(
-      <App>
+      <>
         <TemplateSwitcher
           currentTemplatePublicId="template-current"
           currentSections={[]}
           locale="vi-VN"
           onSwitch={onSwitch}
         />
-      </App>,
+      </>,
     )
 
     await user.click(await screen.findByRole('button', { name: 'Mẫu mới' }))
@@ -98,7 +97,7 @@ describe('CV content confirmations', () => {
   it('keeps the sample confirmation open when applying the sample fails', async () => {
     const user = userEvent.setup()
     const onApply = vi.fn().mockResolvedValue(null)
-    render(<App><SampleLibraryPanel locale="vi-VN" onApply={onApply} /></App>)
+    render(<><SampleLibraryPanel locale="vi-VN" onApply={onApply} /></>)
 
     await user.click(await screen.findByRole('button', { name: /Nội dung Marketing/ }))
     const dialog = await screen.findByRole('dialog', { name: 'Sử dụng nội dung mẫu' })
