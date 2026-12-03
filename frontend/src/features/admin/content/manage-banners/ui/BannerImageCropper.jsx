@@ -1,8 +1,9 @@
-import { ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons'
-import { Button, Modal, Slider } from 'antd'
+import { ZoomInIcon, ZoomOutIcon } from 'lucide-react'
 import { useState } from 'react'
 import Cropper from 'react-easy-crop'
 import { m } from '@/shared/config/i18n'
+import { cx } from '@/shared/lib/cx'
+import { Button, Dialog, Slider } from '@/shared/ui/core'
 
 const MIN_ZOOM = 1
 const MAX_ZOOM = 3
@@ -15,21 +16,23 @@ export default function BannerImageCropper({ source, aspect, recommendedWidth, b
   const tooSmall = area && area.width < recommendedWidth
 
   return (
-    <Modal
+    <Dialog
       open={Boolean(source)}
+      onClose={onCancel}
+      dismissible={!busy}
+      size="lg"
       title={m.admin_banner_crop_title()}
-      width={760}
-      onCancel={onCancel}
-      destroyOnHidden
-      footer={[
-        <Button key="reset" onClick={() => { setCrop({ x: 0, y: 0 }); setZoom(MIN_ZOOM) }}>{m.admin_banner_crop_reset()}</Button>,
-        <Button key="cancel" onClick={onCancel}>{m.admin_banner_crop_cancel()}</Button>,
-        <Button key="ok" type="primary" loading={busy} disabled={!area} onClick={() => onConfirm(area)}>
-          {m.admin_banner_crop_confirm()}
-        </Button>,
-      ]}
+      footerStart={(
+        <Button variant="ghost" onClick={() => { setCrop({ x: 0, y: 0 }); setZoom(MIN_ZOOM) }}>{m.admin_banner_crop_reset()}</Button>
+      )}
+      footer={(
+        <>
+          <Button disabled={busy} onClick={onCancel}>{m.admin_banner_crop_cancel()}</Button>
+          <Button variant="primary" loading={busy} disabled={!area} onClick={() => onConfirm(area)}>{m.admin_banner_crop_confirm()}</Button>
+        </>
+      )}
     >
-      <div className="relative h-72 overflow-hidden rounded-md bg-slate-900 sm:h-96">
+      <div className="relative h-64 overflow-hidden rounded-lg bg-fg sm:h-96">
         {source && (
           <Cropper
             image={source}
@@ -45,8 +48,8 @@ export default function BannerImageCropper({ source, aspect, recommendedWidth, b
           />
         )}
       </div>
-      <div className="mt-3 flex items-center gap-3">
-        <ZoomOutOutlined className="text-slate-500" />
+      <div className="mt-3 flex items-center gap-3 text-fg-subtle">
+        <ZoomOutIcon aria-hidden className="size-4 shrink-0" />
         <Slider
           className="flex-1"
           min={MIN_ZOOM}
@@ -54,15 +57,15 @@ export default function BannerImageCropper({ source, aspect, recommendedWidth, b
           step={0.01}
           value={zoom}
           onChange={setZoom}
-          tooltip={{ formatter: (value) => `${Math.round(value * 100)}%` }}
+          formatValue={(value) => `${Math.round(value * 100)}%`}
           aria-label={m.admin_banner_crop_zoom()}
         />
-        <ZoomInOutlined className="text-slate-500" />
+        <ZoomInIcon aria-hidden className="size-4 shrink-0" />
       </div>
-      <p className={`text-xs ${tooSmall ? 'text-amber-600' : 'text-slate-500'}`}>
+      <p className={cx('mt-2 text-xs', tooSmall ? 'text-warning' : 'text-fg-subtle')}>
         {area && m.admin_banner_crop_size({ width: Math.round(area.width), height: Math.round(area.height) })}
         {tooSmall ? ` · ${m.admin_banner_crop_small({ width: recommendedWidth })}` : ''}
       </p>
-    </Modal>
+    </Dialog>
   )
 }

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import BannerFormDrawer from './BannerFormDrawer'
+import BannerFormSheet from './BannerFormSheet'
 
 const mocks = vi.hoisted(() => ({
   uploadAdminBannerImage: vi.fn(),
@@ -26,12 +26,12 @@ vi.mock('react-easy-crop', async () => {
   }
 })
 
-function renderDrawer(banner) {
+function renderSheet(banner) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
-        <BannerFormDrawer banner={banner} onClose={vi.fn()} onSaved={vi.fn()} renderPreview={() => null} />
+        <BannerFormSheet banner={banner} onClose={vi.fn()} onSaved={vi.fn()} renderPreview={() => null} />
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -44,7 +44,7 @@ function chooseImage() {
   return file
 }
 
-describe('BannerFormDrawer image upload', () => {
+describe('BannerFormSheet image upload', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     globalThis.URL.createObjectURL = vi.fn(() => 'blob:source')
@@ -54,7 +54,7 @@ describe('BannerFormDrawer image upload', () => {
   })
 
   it('crops a new homepage image slide to 8:3 and uploads it with its real kind', async () => {
-    renderDrawer({ placement: 'home_hero' })
+    renderSheet({ placement: 'home_hero' })
     chooseImage()
 
     expect(await screen.findByTestId('cropper')).toHaveAttribute('data-aspect', String(8 / 3))
@@ -68,7 +68,7 @@ describe('BannerFormDrawer image upload', () => {
   })
 
   it('uploads images of other placements without cropping', async () => {
-    renderDrawer({ placement: 'blog_sidebar' })
+    renderSheet({ placement: 'blog_sidebar' })
     const file = chooseImage()
     await waitFor(() => expect(mocks.uploadAdminBannerImage).toHaveBeenCalledWith(file, { placement: 'blog_sidebar', kind: 'promo' }))
     expect(screen.queryByTestId('cropper')).not.toBeInTheDocument()
