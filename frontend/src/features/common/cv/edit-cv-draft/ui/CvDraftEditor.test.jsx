@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { App } from 'antd'
 import { MemoryRouter, Route, Routes } from 'react-router'
@@ -111,8 +112,8 @@ describe('CV draft editor', () => {
   it('switches the published template through V2 while preserving canonical content in the returned draft', async () => {
     renderLegacyEditor()
     await screen.findByLabelText('Họ và tên')
-    fireEvent.mouseDown(screen.getByLabelText('Mẫu CV'))
-    fireEvent.click(await screen.findByText('Hai cột'))
+    await userEvent.click(screen.getByRole('combobox', { name: 'Mẫu CV' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Hai cột' }))
     fireEvent.click(screen.getByRole('button', { name: 'Áp dụng mẫu CV' }))
 
     await waitFor(() => expect(mocks.switchCvTemplate).toHaveBeenCalledWith('cv_1', 'tpl_two', 0, expect.any(String)))

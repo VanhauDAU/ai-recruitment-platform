@@ -1,7 +1,7 @@
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from 'lucide-react'
-import { Button, Input, Select, Switch } from 'antd'
 import { useState } from 'react'
 import { canDragSection, getSectionDefinition } from '@/entities/cv/cv'
+import { Button, Input, Select, Switch } from '@/shared/ui/core'
 
 const SECTION_DRAG_TYPE = 'application/x-cv-section'
 
@@ -18,7 +18,7 @@ function SectionRow({ section, region, position, regionSections, regions, capabi
     <div draggable={canDrag} onDragStart={(event) => event.dataTransfer.setData(SECTION_DRAG_TYPE, section.instance_id)} onDragOver={allowDrop} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); const source = draggedSectionId(event); if (source) onDrop(source, region.id, position) }} className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3" data-section-instance-id={section.instance_id}>
       <span aria-hidden="true" className="cursor-grab text-slate-400">⠿</span><Switch aria-label={`Bật ${section.title}`} checked={section.enabled} onChange={(enabled) => onToggle(section.instance_id, enabled)} /><Input aria-label={`Tiêu đề ${section.instance_id}`} value={section.title} onChange={(event) => onRename(section.instance_id, event.target.value)} className="min-w-40 flex-1" /><span className="text-xs text-slate-500">{region.id}</span>
       {regions.length > 1 && capabilities.crossRegionDrag && <Select aria-label={`Chuyển ${section.instance_id} đến vùng`} value={region.id} options={regions.map((item) => ({ value: item.id, label: item.id }))} onChange={(targetRegionId) => onRegionChange(section.instance_id, targetRegionId)} className="min-w-28" />}
-      <Button size="small" aria-label={`Di chuyển ${section.instance_id} lên`} icon={<ArrowUpIcon />} disabled={position === 0} onClick={() => onMove(section.instance_id, -1)} /><Button size="small" aria-label={`Di chuyển ${section.instance_id} xuống`} icon={<ArrowDownIcon />} disabled={position === regionSections.length - 1} onClick={() => onMove(section.instance_id, 1)} /><Button size="small" danger aria-label={`Xóa ${section.instance_id}`} icon={<Trash2Icon />} onClick={() => onDelete(section.instance_id)} />
+      <Button size="xs" aria-label={`Di chuyển ${section.instance_id} lên`} icon={<ArrowUpIcon />} disabled={position === 0} onClick={() => onMove(section.instance_id, -1)} /><Button size="xs" aria-label={`Di chuyển ${section.instance_id} xuống`} icon={<ArrowDownIcon />} disabled={position === regionSections.length - 1} onClick={() => onMove(section.instance_id, 1)} /><Button size="xs" danger aria-label={`Xóa ${section.instance_id}`} icon={<Trash2Icon />} onClick={() => onDelete(section.instance_id)} />
     </div>
   )
 }

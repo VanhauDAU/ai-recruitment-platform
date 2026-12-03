@@ -208,3 +208,9 @@
 /* Khung kéo-thả theo Upload.Dragger antd: viền đứt #d9d9d9, nền xám rất nhạt, đệm dọc 16px. */
 :root[data-skin='candidate'] .ds-filedrop { gap: 0; padding: 16px 0; border-color: #d9d9d9; background: rgb(0 0 0 / 0.02); color: var(--ds-fg); font-size: 14px; text-align: center; }
 :root[data-skin='candidate'] .ds-filedrop:hover:not([data-disabled]), :root[data-skin='candidate'] .ds-filedrop[data-dragging] { border-color: var(--ds-brand-hover); background: rgb(0 0 0 / 0.02); }
+
+/* Slider antd: rãnh 4px xám rất nhạt, đoạn đã chọn màu viền thương hiệu, núm 10px viền 2px. */
+:root[data-skin='candidate'] .ds-slider__track { height: 4px; background: rgb(0 0 0 / 0.04); }
+:root[data-skin='candidate'] .ds-slider__indicator { background: color-mix(in srgb, var(--ds-brand) 45%, #ffffff); }
+:root[data-skin='candidate'] .ds-slider__thumb { width: 10px; height: 10px; border-width: 2px; border-color: color-mix(in srgb, var(--ds-brand) 45%, #ffffff); }
+:root[data-skin='candidate'] .ds-slider__thumb:hover, :root[data-skin='candidate'] .ds-slider__thumb[data-dragging] { border-color: var(--ds-brand); }

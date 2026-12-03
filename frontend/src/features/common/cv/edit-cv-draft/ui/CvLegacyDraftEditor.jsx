@@ -1,5 +1,4 @@
 import { SaveIcon, SendIcon } from 'lucide-react'
-import { Alert, Button, Select, Skeleton } from 'antd'
 import { Navigate } from 'react-router'
 import { CV_FONT_FAMILIES, CvDocumentPreview, addItem, addSection, availableSectionKeys, canDragItems, getEditorCapabilities, getOrderedItems, getOrderedSections, getSection, moveItemInLayout, moveItemToIndexInLayout, moveSection, moveSectionToRegion, removeItem, removeSection, renameSection, resizeRegionPair, richTextToText, setSectionEnabled, syncItemOrder, updateItem, updatePersonalInfo, updateStyle, updateSummary } from '@/entities/cv/cv'
 import useCvDraftEditor from '../model/use-cv-draft-editor'
@@ -11,13 +10,14 @@ import PersonalInfoForm from './PersonalInfoForm'
 import SectionManager from './SectionManager'
 import SummaryForm from './SummaryForm'
 import TemplateSwitcher from './TemplateSwitcher'
+import { Alert, Button, Select, SkeletonBlock } from '@/shared/ui/core'
 
 const FONT_OPTIONS = CV_FONT_FAMILIES.map((font) => ({ value: font, label: font }))
 
 export default function CvLegacyDraftEditor({ publicId }) {
   const editor = useCvDraftEditor(publicId)
-  if (editor.phase === 'loading' || !editor.document) return <div className="mx-auto max-w-7xl px-4 py-10"><Skeleton active paragraph={{ rows: 12 }} /></div>
-  if (!editor.cv) return <div className="mx-auto max-w-3xl px-4 py-12"><Alert type="error" showIcon title="Không thể tải CV" /></div>
+  if (editor.phase === 'loading' || !editor.document) return <div className="mx-auto max-w-7xl px-4 py-10"><SkeletonBlock rows={12} /></div>
+  if (!editor.cv) return <div className="mx-auto max-w-3xl px-4 py-12"><Alert tone="error" title="Không thể tải CV" /></div>
   if (editor.cv.cv_type === 'uploaded') return <Navigate to={`/cv/${editor.cv.public_id}/xem`} replace />
 
   const { content_json: content, style_json: style } = editor.document
@@ -32,9 +32,9 @@ export default function CvLegacyDraftEditor({ publicId }) {
   const blocked = editor.phase === 'conflict'
 
   return <div className="min-h-screen bg-slate-50 py-6"><main className="mx-auto max-w-[1600px] px-4">
-    <header className="mb-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between"><div><p className="text-sm font-semibold text-emerald-700">Trình chỉnh sửa CV dự phòng</p><h1 className="text-2xl font-extrabold text-slate-900">{editor.cv.title}</h1></div><div className="flex flex-wrap items-center gap-3"><EditorHistoryControls canUndo={editor.canUndo} canRedo={editor.canRedo} disabled={blocked} onUndo={editor.undo} onRedo={editor.redo} /><EditorSaveState phase={editor.phase} error={editor.error} onRetry={editor.retrySave} onReload={editor.reloadDraft} /><Button aria-label="Lưu phiên bản" type="primary" icon={<SaveIcon />} disabled={blocked} loading={editor.phase === 'saving'} onClick={editor.saveVersion}>Lưu phiên bản</Button><Button aria-label="Xuất bản CV" icon={<SendIcon />} disabled={blocked} onClick={editor.publishVersion}>Xuất bản</Button></div></header>
-    {editor.validationErrors.length > 0 && <Alert className="mb-4" type="warning" showIcon title="Kiểm tra CV trước khi lưu" description={<ul className="list-disc pl-5">{editor.validationErrors.map((error) => <li key={error}>{error}</li>)}</ul>} />}
-    {editor.lastVersion && <Alert className="mb-4" type="success" showIcon title={editor.lastVersion.version_kind === 'published' ? `Đã xuất bản phiên bản ${editor.lastVersion.version_number}` : `Đã tạo phiên bản ${editor.lastVersion.version_number}`} />}
+    <header className="mb-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between"><div><p className="text-sm font-semibold text-emerald-700">Trình chỉnh sửa CV dự phòng</p><h1 className="text-2xl font-extrabold text-slate-900">{editor.cv.title}</h1></div><div className="flex flex-wrap items-center gap-3"><EditorHistoryControls canUndo={editor.canUndo} canRedo={editor.canRedo} disabled={blocked} onUndo={editor.undo} onRedo={editor.redo} /><EditorSaveState phase={editor.phase} error={editor.error} onRetry={editor.retrySave} onReload={editor.reloadDraft} /><Button aria-label="Lưu phiên bản" variant="primary" icon={<SaveIcon />} disabled={blocked} loading={editor.phase === 'saving'} onClick={editor.saveVersion}>Lưu phiên bản</Button><Button aria-label="Xuất bản CV" icon={<SendIcon />} disabled={blocked} onClick={editor.publishVersion}>Xuất bản</Button></div></header>
+    {editor.validationErrors.length > 0 && <Alert className="mb-4" tone="warning" title="Kiểm tra CV trước khi lưu" description={<ul className="list-disc pl-5">{editor.validationErrors.map((error) => <li key={error}>{error}</li>)}</ul>} />}
+    {editor.lastVersion && <Alert className="mb-4" tone="success" title={editor.lastVersion.version_kind === 'published' ? `Đã xuất bản phiên bản ${editor.lastVersion.version_number}` : `Đã tạo phiên bản ${editor.lastVersion.version_number}`} />}
     <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(22rem,0.85fr)_minmax(36rem,1.15fr)]"><div className="min-w-0 space-y-5">
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 className="text-lg font-bold">Phong cách</h2><div className="mt-4 grid gap-4 sm:grid-cols-2"><label><span className="mb-1 block text-sm font-medium">Màu chủ đề</span><input aria-label="Màu chủ đề" type="color" value={style.theme_color} onChange={(event) => changeDocument((document) => ({ ...document, style_json: updateStyle(document.style_json, { theme_color: event.target.value.toUpperCase() }) }), 'Đổi màu CV')} className="h-10 w-full" /></label><label><span className="mb-1 block text-sm font-medium">Phông chữ</span><Select aria-label="Phông chữ" value={style.font_family} options={FONT_OPTIONS} onChange={(font_family) => changeDocument((document) => ({ ...document, style_json: updateStyle(document.style_json, { font_family }) }), 'Đổi font CV')} className="w-full" /></label></div></section>
       <TemplateSwitcher currentTemplatePublicId={editor.cv.template_public_id} locale={content.locale} disabled={blocked || editor.phase === 'saving'} onSwitch={editor.switchTemplate} />

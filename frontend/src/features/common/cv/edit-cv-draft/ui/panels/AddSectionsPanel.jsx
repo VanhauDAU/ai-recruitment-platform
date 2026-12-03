@@ -1,9 +1,9 @@
 import { GripVerticalIcon, PlusIcon } from 'lucide-react'
-import { Button, Input } from 'antd'
 import { useDraggable } from '@dnd-kit/core'
 import { useState } from 'react'
 import { getSectionDisplayName } from '@/entities/cv/cv'
 import { getRegionLabel } from '../../model/region-labels'
+import { Button, Input } from '@/shared/ui/core'
 
 function DraggableSectionChip({ sectionKey, locale, onAdd }) {
   const draggable = useDraggable({ id: `new:${sectionKey}` })
@@ -26,11 +26,11 @@ export default function AddSectionsPanel({ locale, availableKeys, sections, onAd
     <section>
       <h3 className="font-bold">Mục tùy chỉnh</h3>
       <p className="mb-3 text-xs text-slate-500">Tạo một mục riêng cho thông tin chưa có trong danh sách tiêu chuẩn.</p>
-      <div className="flex gap-2"><Input aria-label="Tiêu đề mục tùy chỉnh" value={customTitle} placeholder="Ví dụ: Thành tựu nổi bật" onChange={(event) => setCustomTitle(event.target.value)} onPressEnter={() => {
+      <div className="flex gap-2"><Input aria-label="Tiêu đề mục tùy chỉnh" value={customTitle} placeholder="Ví dụ: Thành tựu nổi bật" onChange={(event) => setCustomTitle(event.target.value)} onKeyDown={(event) => { if (event.key !== 'Enter') return;
         if (!customTitle.trim()) return
         onAddCustom(customTitle.trim())
         setCustomTitle('')
-      }} /><Button aria-label="Thêm mục tùy chỉnh" type="primary" icon={<PlusIcon />} disabled={!customTitle.trim()} onClick={() => {
+      }} /><Button aria-label="Thêm mục tùy chỉnh" variant="primary" icon={<PlusIcon />} disabled={!customTitle.trim()} onClick={() => {
         onAddCustom(customTitle.trim())
         setCustomTitle('')
       }}>Thêm</Button></div>

@@ -1,8 +1,7 @@
 import { DownloadIcon, EllipsisVerticalIcon, EyeIcon, FileTextIcon, Redo2Icon, SaveIcon, Undo2Icon } from 'lucide-react'
-import { Button, Dropdown } from 'antd'
-import { Link } from 'react-router'
 import InlineText from './canvas/InlineText'
 import EditorSaveState from './EditorSaveState'
+import { Button, Menu } from '@/shared/ui/core'
 
 export default function BuilderTopBar({ editor, onPreview, onSave }) {
   return <header aria-label="Thanh hành động CV" className="z-40 flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 md:px-5">
@@ -13,13 +12,15 @@ export default function BuilderTopBar({ editor, onPreview, onSave }) {
     </div>
     <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">
       <span className="hidden md:block"><EditorSaveState compact phase={editor.phase} savedAt={editor.savedAt} /></span>
-      <Button type="text" aria-label="Hoàn tác" icon={<Undo2Icon />} disabled={!editor.canUndo || editor.phase === 'conflict'} onClick={editor.undo} />
-      <Button type="text" aria-label="Làm lại" icon={<Redo2Icon />} disabled={!editor.canRedo || editor.phase === 'conflict'} onClick={editor.redo} />
+      <Button variant="ghost" aria-label="Hoàn tác" icon={<Undo2Icon />} disabled={!editor.canUndo || editor.phase === 'conflict'} onClick={editor.undo} />
+      <Button variant="ghost" aria-label="Làm lại" icon={<Redo2Icon />} disabled={!editor.canRedo || editor.phase === 'conflict'} onClick={editor.redo} />
       <Button aria-label="Xem trước" icon={<EyeIcon />} onClick={onPreview} className="rounded-full max-sm:!w-8 max-sm:!px-0"><span className="max-sm:!hidden">Xem trước</span></Button>
-      <Button aria-label="Lưu CV" type="primary" shape="round" icon={<SaveIcon />} loading={editor.phase === 'saving'} disabled={editor.phase === 'conflict'} onClick={onSave}>Lưu CV</Button>
-      <Dropdown menu={{ items: [
-        { key: 'export', label: <Link to={`/cv/${editor.cv.public_id}/xem`}>Xuất PDF</Link>, icon: <DownloadIcon /> },
-      ] }}><Button type="text" aria-label="Thao tác khác" icon={<EllipsisVerticalIcon />} /></Dropdown>
+      <Button aria-label="Lưu CV" variant="primary" shape="round" icon={<SaveIcon />} loading={editor.phase === 'saving'} disabled={editor.phase === 'conflict'} onClick={onSave}>Lưu CV</Button>
+      <Menu
+        align="start"
+        items={[{ key: 'export', label: 'Xuất PDF', icon: <DownloadIcon />, to: `/cv/${editor.cv.public_id}/xem` }]}
+        trigger={<Button variant="ghost" aria-label="Thao tác khác" icon={<EllipsisVerticalIcon />} />}
+      />
     </div>
   </header>
 }

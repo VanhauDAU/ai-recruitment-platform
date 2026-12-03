@@ -1,5 +1,4 @@
 import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon, PlusIcon, Trash2Icon } from 'lucide-react'
-import { Button, Select, Tooltip } from 'antd'
 import { useDroppable } from '@dnd-kit/core'
 import { useEffect, useRef, useState } from 'react'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -10,6 +9,7 @@ import InlineText from './InlineText'
 import PositionDetailField from './PositionDetailField'
 import RichTextArea from './RichTextArea'
 import AvatarUploadModal from './AvatarUploadModal'
+import { Button, Combobox, Tooltip } from '@/shared/ui/core'
 
 const CANVAS_ACTION_TONES = {
   default: 'border-slate-200 text-slate-600 hover:border-[var(--cv-theme)] hover:bg-[color:var(--cv-theme)] hover:text-white',
@@ -18,7 +18,7 @@ const CANVAS_ACTION_TONES = {
 }
 
 function CanvasActionButton({ label, ariaLabel = label, tone = 'default', className = '', children, ...props }) {
-  return <Tooltip title={label}><button type="button" aria-label={ariaLabel} className={`flex h-7 min-w-7 cursor-pointer items-center justify-center gap-1 rounded-md border bg-white px-1 text-xs font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-30 ${CANVAS_ACTION_TONES[tone]} ${className}`} {...props}>{children}</button></Tooltip>
+  return <Tooltip content={label}><button type="button" aria-label={ariaLabel} className={`flex h-7 min-w-7 cursor-pointer items-center justify-center gap-1 rounded-md border bg-white px-1 text-xs font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-30 ${CANVAS_ACTION_TONES[tone]} ${className}`} {...props}>{children}</button></Tooltip>
 }
 
 // Bậc học dùng chung từ vựng với tin tuyển dụng (matching CVT-3).
@@ -27,7 +27,7 @@ const DEGREE_LEVEL_OPTIONS = Object.entries(EDUCATION_LEVEL_LABELS).filter(([val
 function SkillLevelPicker({ value, itemId, onChange }) {
   const level = Number(value) || 0
   return <div className="flex shrink-0 items-center gap-0.5" role="group" aria-label={`Mức độ thành thạo ${itemId}`}>
-    {[1, 2, 3, 4, 5].map((notch) => <Tooltip key={notch} title={level === notch ? 'Bấm để bỏ mức độ' : `Mức ${notch}/5`}>
+    {[1, 2, 3, 4, 5].map((notch) => <Tooltip key={notch} content={level === notch ? 'Bấm để bỏ mức độ' : `Mức ${notch}/5`}>
       <button type="button" aria-label={`Mức độ ${notch} trên 5 ${itemId}`} aria-pressed={level >= notch} onClick={() => onChange(level === notch ? '' : notch)} className="flex h-5 w-4 cursor-pointer items-center justify-center">
         <span className={`h-1.5 w-3 rounded-full transition ${level >= notch ? 'bg-[var(--cv-theme)]' : 'bg-slate-200 hover:bg-slate-400'}`} />
       </button>
@@ -115,7 +115,7 @@ function ResizableAvatar({ avatar, personal, locale, onOpen, onSizeChange }) {
         ? <img src={avatar.url} alt={getCvUiText('upload_avatar', locale)} draggable={false} className="h-full w-full object-cover" style={{ objectPosition: `${position.x}% ${position.y}%`, transform: `scale(${zoom})`, transformOrigin: `${position.x}% ${position.y}%` }} />
         : <span className="flex h-full w-full items-center justify-center rounded-full bg-slate-200 px-2 text-center text-xs">{getCvUiText('upload_avatar', locale)}</span>}
     </button>
-    <Tooltip title="Kéo để đổi kích thước ảnh">
+    <Tooltip content="Kéo để đổi kích thước ảnh">
       <button
         type="button"
         aria-label="Thay đổi kích thước ảnh đại diện"
@@ -157,7 +157,7 @@ function SortableItem({ item, section, locale, position, total, selected, onSele
     onSelect(itemSelection)
   }} style={{ transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition }} className={`cv-editor-item group/item relative ${section.section_key === 'skills' ? 'mb-4' : 'mb-3'} outline-none ${sortable.isDragging ? 'opacity-35' : ''} ${sortable.isOver && !sortable.isDragging ? 'ring-2 ring-[var(--cv-theme)]' : ''}`}>
     {sortable.isOver && !sortable.isDragging && <div className="pointer-events-none absolute -top-2 left-2 right-2 z-20 border-t-2 border-emerald-500"><span className="relative -top-3 rounded-full bg-emerald-600 px-2 py-0.5 text-[9px] font-bold text-white">Thả item tại đây</span></div>}
-    <Tooltip title="Kéo để di chuyển nội dung"><button type="button" aria-label={`Kéo item ${item.item_id}`} className="absolute -left-8 top-1 flex h-8 w-8 cursor-grab items-center justify-center text-slate-400 opacity-100 lg:pointer-events-none lg:opacity-0 lg:group-hover/item:pointer-events-auto lg:group-hover/item:opacity-100 lg:group-focus-within/item:pointer-events-auto lg:group-focus-within/item:opacity-100" {...sortable.attributes} {...sortable.listeners}><GripVerticalIcon /></button></Tooltip>
+    <Tooltip content="Kéo để di chuyển nội dung"><button type="button" aria-label={`Kéo item ${item.item_id}`} className="absolute -left-8 top-1 flex h-8 w-8 cursor-grab items-center justify-center text-slate-400 opacity-100 lg:pointer-events-none lg:opacity-0 lg:group-hover/item:pointer-events-auto lg:group-hover/item:opacity-100 lg:group-focus-within/item:pointer-events-auto lg:group-focus-within/item:opacity-100" {...sortable.attributes} {...sortable.listeners}><GripVerticalIcon /></button></Tooltip>
     {fields.some((field) => dateFields.has(field) && field in item) && <div className="mb-1 flex items-center gap-1 text-slate-600"><InlineText value={item.start_date || ''} placeholder={getCvUiText('start_date', locale)} ariaLabel={`Từ ${item.item_id}`} className="min-w-28" onCommit={(value) => onChange({ start_date: value || null })} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[`item:${section.instance_id}:${item.item_id}:start_date`]} onMarksChange={(marks) => onInlineTextStyle(`item:${section.instance_id}:${item.item_id}:start_date`, marks)} defaultFontFamily={defaultFontFamily} /><span className="text-slate-400">–</span><InlineText value={item.end_date || ''} placeholder={getCvUiText('end_date', locale)} ariaLabel={`Đến ${item.item_id}`} className="min-w-28" onCommit={(value) => onChange({ end_date: value || null })} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[`item:${section.instance_id}:${item.item_id}:end_date`]} onMarksChange={(marks) => onInlineTextStyle(`item:${section.instance_id}:${item.item_id}:end_date`, marks)} defaultFontFamily={defaultFontFamily} /></div>}
     {fields.filter((field) => !dateFields.has(field) && field in item).map((field) => {
       const input = <InlineText value={item[field] || ''} placeholder={fieldPlaceholder(field)} ariaLabel={`${field} ${item.item_id}`} className="w-full" onCommit={(value) => onChange({ [field]: value })} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[`item:${section.instance_id}:${item.item_id}:${field}`]} onMarksChange={(marks) => onInlineTextStyle(`item:${section.instance_id}:${item.item_id}:${field}`, marks)} defaultFontFamily={defaultFontFamily} />
@@ -166,7 +166,7 @@ function SortableItem({ item, section, locale, position, total, selected, onSele
       if (field === 'name' && 'level' in item) return <div key={field} className="flex items-center justify-between gap-3 font-bold text-slate-800">{input}<SkillLevelPicker value={item.level} itemId={item.item_id} onChange={(level) => onChange({ level })} /></div>
       return <div key={field} className={titleFields.has(field) ? 'font-bold text-slate-800' : 'text-slate-600'}>{input}</div>
     })}
-    {section.section_key === 'education' && <Select size="small" variant="borderless" allowClear aria-label={`Bậc học ${item.item_id}`} placeholder="Bậc học (không in lên CV, dùng để gợi ý việc làm)" value={item.degree_level || undefined} options={DEGREE_LEVEL_OPTIONS} onChange={(degree_level) => onChange({ degree_level: degree_level || '' })} className="-mx-2 mb-1 w-[calc(100%+1rem)] text-slate-500" />}
+    {section.section_key === 'education' && <Combobox size="xs" aria-label={`Bậc học ${item.item_id}`} placeholder="Bậc học (không in lên CV, dùng để gợi ý việc làm)" value={item.degree_level || undefined} options={DEGREE_LEVEL_OPTIONS} onChange={(degree_level) => onChange({ degree_level: degree_level || '' })} className="-mx-2 mb-1 w-[calc(100%+1rem)] text-slate-500" />}
     {('description' in item && (section.section_key !== 'summary' || hasRichTextContent(item.description))) && <RichTextArea value={item.description} ariaLabel={`Mô tả ${item.item_id}`} placeholder={descriptionHint(section.section_key, locale)} onCommit={(description) => onChange({ description })} registerPendingEdit={registerPendingEdit} defaultFontFamily={defaultFontFamily} />}
     <div className="cv-item-toolbar absolute -bottom-3 right-0 z-10 flex items-center gap-1"><CanvasActionButton label="Di chuyển lên trên" ariaLabel={`Đưa item ${item.item_id} lên`} disabled={position === 0} onClick={() => onMove(-1)}><ArrowUpIcon /></CanvasActionButton><CanvasActionButton label="Di chuyển xuống dưới" ariaLabel={`Đưa item ${item.item_id} xuống`} disabled={position === total - 1} onClick={() => onMove(1)}><ArrowDownIcon /></CanvasActionButton><CanvasActionButton label="Xóa nội dung" ariaLabel={`Xóa item ${item.item_id}`} tone="danger" onClick={onRemove}><Trash2Icon /><span>Xóa</span></CanvasActionButton><CanvasActionButton label="Thêm nội dung ngay sau" ariaLabel={`Thêm nội dung sau ${item.item_id}`} tone="primary" onClick={onAddAfter}><PlusIcon /><span>Thêm</span></CanvasActionButton></div>
   </div>
@@ -174,7 +174,7 @@ function SortableItem({ item, section, locale, position, total, selected, onSele
 
 function SectionToolbar({ section, sortable, position, total, definition, onMoveSection, onRemoveSection }) {
   return <div className="cv-section-toolbar absolute -top-1 right-0 z-10 flex items-center gap-1">
-    <Tooltip title="Kéo để di chuyển mục"><button type="button" aria-label={`Kéo section ${section.instance_id}`} className="flex h-7 w-7 cursor-grab items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-[var(--cv-theme)] hover:bg-[color:var(--cv-theme)] hover:text-white" {...sortable.attributes} {...sortable.listeners}><GripVerticalIcon /></button></Tooltip>
+    <Tooltip content="Kéo để di chuyển mục"><button type="button" aria-label={`Kéo section ${section.instance_id}`} className="flex h-7 w-7 cursor-grab items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-[var(--cv-theme)] hover:bg-[color:var(--cv-theme)] hover:text-white" {...sortable.attributes} {...sortable.listeners}><GripVerticalIcon /></button></Tooltip>
     <CanvasActionButton label="Di chuyển mục lên trên" ariaLabel={`Đưa section ${section.instance_id} lên`} disabled={position === 0} onClick={() => onMoveSection(-1)}><ArrowUpIcon /></CanvasActionButton>
     <CanvasActionButton label="Di chuyển mục xuống dưới" ariaLabel={`Đưa section ${section.instance_id} xuống`} disabled={position === total - 1} onClick={() => onMoveSection(1)}><ArrowDownIcon /></CanvasActionButton>
     {definition?.deletable !== false && <CanvasActionButton label="Xóa mục" ariaLabel={`Xóa section ${section.instance_id}`} tone="danger" onClick={onRemoveSection}><Trash2Icon /><span>Xóa</span></CanvasActionButton>}
@@ -222,7 +222,7 @@ function SortableSection({ section, document, personal, assets, pageNumber, posi
     <div className="mb-3 flex items-center gap-2 border-b pb-2.5 text-sm font-bold uppercase tracking-wide text-[var(--cv-theme)]"><InlineText value={section.title || definition?.displayName || ''} placeholder={getCvUiText('section_title', locale)} ariaLabel={`Tiêu đề ${section.instance_id}`} onCommit={onRename} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[`section:${section.instance_id}:title`]} onMarksChange={(marks) => onInlineTextStyle(`section:${section.instance_id}:title`, marks)} defaultFontFamily={document.style_json.font_family} /><SectionToolbar section={section} sortable={sortable} position={position} total={total} definition={definition} onMoveSection={onMoveSection} onRemoveSection={onRemoveSection} /></div>
     {definition?.positionBacked && items.map((item) => <PositionDetailField key={item.item_id} item={item} locale={locale} onChange={(patch) => onItemChange(item.item_id, patch)} registerPendingEdit={registerPendingEdit} defaultFontFamily={document.style_json.font_family} />)}
     {!definition?.positionBacked && <SortableContext items={items.map((item) => `item:${section.instance_id}:${item.item_id}`)} strategy={verticalListSortingStrategy}>{items.map((item, itemPosition) => <SortableItem key={item.item_id} item={item} section={section} locale={locale} position={itemPosition} total={items.length} selected={selected && selection?.itemId === item.item_id} onSelect={onSelect} onChange={(patch) => onItemChange(item.item_id, patch)} onRemove={() => onRemoveItem(item.item_id)} onMove={(direction) => onMoveItem(item.item_id, direction)} onAddAfter={() => onAddItem(item.item_id)} registerPendingEdit={registerPendingEdit} defaultFontFamily={document.style_json.font_family} inlineTextStyles={inlineTextStyles} onInlineTextStyle={onInlineTextStyle} />)}</SortableContext>}
-    {!definition?.personalInfoBacked && !definition?.positionBacked && <Button size="small" type="primary" aria-label={getCvUiText('add_item', locale)} icon={<PlusIcon />} onClick={() => onAddItem()} className="!absolute -bottom-3 left-2 z-10 !border-emerald-600 !bg-emerald-600 !shadow-md transition-opacity hover:!border-emerald-700 hover:!bg-emerald-700 pointer-events-none opacity-0 group-hover/section:pointer-events-auto group-hover/section:opacity-100 group-focus-within/section:pointer-events-auto group-focus-within/section:opacity-100">{getCvUiText('add_item', locale)}</Button>}
+    {!definition?.personalInfoBacked && !definition?.positionBacked && <Button size="xs" variant="primary" aria-label={getCvUiText('add_item', locale)} icon={<PlusIcon />} onClick={() => onAddItem()} className="!absolute -bottom-3 left-2 z-10 !border-emerald-600 !bg-emerald-600 !shadow-md transition-opacity hover:!border-emerald-700 hover:!bg-emerald-700 pointer-events-none opacity-0 group-hover/section:pointer-events-auto group-hover/section:opacity-100 group-focus-within/section:pointer-events-auto group-focus-within/section:opacity-100">{getCvUiText('add_item', locale)}</Button>}
   </section>
 }
 

@@ -1,8 +1,8 @@
-import { Select } from 'antd'
 import { useEffect, useState } from 'react'
 import { getCvPositionDetails, getCvPositionOptions } from '@/entities/cv/cv-template'
 import { POSITION_LEVEL_LABELS } from '@/entities/job/job'
 import { message } from '@/shared/lib/toast'
+import { Combobox } from '@/shared/ui/core'
 
 const LEVEL_OPTIONS = Object.entries(POSITION_LEVEL_LABELS).map(([value, label]) => ({ value, label }))
 
@@ -37,12 +37,12 @@ export default function CvProfilePanel({ cv, locale, disabled, onUpdate, onPosit
     <p className="text-sm text-slate-500">Thông tin này không in lên CV. Hệ thống dùng nó để gợi ý việc làm phù hợp với bạn.</p>
     <label className="block">
       <span className="mb-1 block text-sm font-semibold text-slate-700">Vị trí mục tiêu</span>
-      <Select showSearch allowClear optionFilterProp="label" aria-label="Vị trí mục tiêu" className="w-full" placeholder="Chọn vị trí" loading={!positions || saving === 'position'} disabled={disabled || saving === 'position'} value={cv?.position_public_id || undefined} options={(positions || []).map((position) => ({ value: position.public_id, label: position.display_name }))} onChange={choosePosition} />
+      <Combobox aria-label="Vị trí mục tiêu" className="w-full" placeholder="Chọn vị trí" loading={!positions || saving === 'position'} disabled={disabled || saving === 'position'} value={cv?.position_public_id || undefined} options={(positions || []).map((position) => ({ value: position.public_id, label: position.display_name }))} onChange={choosePosition} />
       <span className="mt-1 block text-xs text-slate-500">Mục "Thông tin chuyên môn" trên CV dùng trường riêng của vị trí này.</span>
     </label>
     <label className="block">
       <span className="mb-1 block text-sm font-semibold text-slate-700">Cấp bậc mong muốn</span>
-      <Select allowClear aria-label="Cấp bậc mong muốn" className="w-full" placeholder="Chọn cấp bậc" loading={saving === 'level'} disabled={disabled || saving === 'level'} value={cv?.position_level || undefined} options={LEVEL_OPTIONS} onChange={(level) => save('level', { position_level: level || '' })} />
+      <Combobox aria-label="Cấp bậc mong muốn" className="w-full" placeholder="Chọn cấp bậc" loading={saving === 'level'} disabled={disabled || saving === 'level'} value={cv?.position_level || undefined} options={LEVEL_OPTIONS} onChange={(level) => save('level', { position_level: level || '' })} />
     </label>
   </div>
 }

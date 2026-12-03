@@ -2,7 +2,7 @@
   "app": 8,
   "entities": 3,
   "features/admin": 67,
-  "features/common": 21,
+  "features/common": 0,
   "features/employer": 0,
   "features/main": 0,
   "pages/admin": 5,

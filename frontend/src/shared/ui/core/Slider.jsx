@@ -25,6 +25,7 @@ export default function Slider({
 }) {
   const field = useFieldControlProps({ id, invalid, disabled, ...props })
   const steps = dots ? Math.round((max - min) / step) : 0
+  const current = value ?? defaultValue ?? min
   return (
     <BaseSlider.Root
       value={value}
@@ -41,7 +42,12 @@ export default function Slider({
         <BaseSlider.Track className="ds-slider__track">
           <BaseSlider.Indicator className="ds-slider__indicator" />
           {steps > 0 && steps <= 50 && Array.from({ length: steps + 1 }, (_, index) => (
-            <span key={index} aria-hidden className="ds-slider__dot" style={{ left: `${(index / steps) * 100}%` }} />
+            <span
+              key={index}
+              aria-hidden
+              className={min + index * step <= current ? 'ds-slider__dot ds-slider__dot--active' : 'ds-slider__dot'}
+              style={{ left: `${(index / steps) * 100}%` }}
+            />
           ))}
           <BaseSlider.Thumb
             id={field.id}

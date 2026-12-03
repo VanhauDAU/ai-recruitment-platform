@@ -1,5 +1,4 @@
 import { GripVerticalIcon } from 'lucide-react'
-import { Button, Modal, Slider } from 'antd'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -7,6 +6,7 @@ import { useState } from 'react'
 import { getSectionDisplayName } from '@/entities/cv/cv'
 import { getRegionLabel } from '../../model/region-labels'
 import LayoutResizeControls from '../LayoutResizeControls'
+import { Button, Dialog, Slider } from '@/shared/ui/core'
 
 function MiniSection({ instanceId, title, onLocate }) {
   const sortable = useSortable({ id: `mini-section:${instanceId}` })
@@ -43,6 +43,6 @@ export default function LayoutPanel({ regions, capabilities, onResize, sections,
       <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-1.5 shadow-inner">{rows.map(([row, rowRegions]) => <div key={row} className="flex gap-1">{rowRegions.map((region) => <MiniRegion key={region.id} region={region} titles={titles} onLocate={onLocate} />)}</div>)}</div>
     </section>
     <LayoutResizeControls regions={regions} capabilities={capabilities} onResize={onResize} />
-    <Modal open={guide} footer={null} onCancel={() => setGuide(false)} title="Hướng dẫn tùy chỉnh bố cục"><p className="font-semibold">Với tính năng Tùy chỉnh bố cục, bạn có thể:</p><ol className="mt-3 list-decimal space-y-2 pl-5"><li>Kéo khối trong sơ đồ (hoặc kéo mục ngay trên CV) để đổi vị trí, chuyển cột</li><li>Điều chỉnh độ rộng một cột trong CV</li><li>Điều chỉnh lề A4 để tối ưu không gian</li></ol></Modal>
+    <Dialog open={guide} onClose={() => setGuide(false)} title="Hướng dẫn tùy chỉnh bố cục"><p className="font-semibold">Với tính năng Tùy chỉnh bố cục, bạn có thể:</p><ol className="mt-3 list-decimal space-y-2 pl-5"><li>Kéo khối trong sơ đồ (hoặc kéo mục ngay trên CV) để đổi vị trí, chuyển cột</li><li>Điều chỉnh độ rộng một cột trong CV</li><li>Điều chỉnh lề A4 để tối ưu không gian</li></ol></Dialog>
   </div>
 }

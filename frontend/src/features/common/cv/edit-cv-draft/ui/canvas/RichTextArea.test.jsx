@@ -27,7 +27,7 @@ describe('RichTextArea', () => {
 
     expect(screen.getByRole('toolbar', { name: 'Định dạng văn bản' })).toHaveClass('fixed')
     expect(screen.getByText('Inter')).toBeInTheDocument()
-    expect(screen.getByRole('spinbutton', { name: 'Cỡ chữ vùng chọn' })).toHaveValue('14')
+    expect(screen.getByLabelText('Cỡ chữ vùng chọn')).toHaveValue('14')
   })
 
   it('formats the selected text once and retains the selection instead of duplicating editable content', () => {
