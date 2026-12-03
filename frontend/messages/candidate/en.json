@@ -341,5 +341,16 @@
   "candidate_home_mascot_tip_hello": "Hi! I am the {site} AI assistant.",
   "candidate_home_mascot_tip_search": "Type a job title and I will suggest as you type.",
   "candidate_home_mascot_tip_chips": "Pick a suggestion below to search faster.",
-  "candidate_home_mascot_tip_cv": "Create a CV to get jobs that fit you."
+  "candidate_home_mascot_tip_cv": "Create a CV to get jobs that fit you.",
+  "candidate_home_mascot_guest_name": "friend",
+  "candidate_home_mascot_greet_morning": "Good morning, {name}!",
+  "candidate_home_mascot_greet_noon": "Enjoy your lunch, {name}!",
+  "candidate_home_mascot_greet_afternoon": "Good afternoon, {name}!",
+  "candidate_home_mascot_greet_evening": "Good evening, {name}!",
+  "candidate_home_mascot_greet_late": "It is late, {name}. Take a quick look, then rest!",
+  "candidate_home_mascot_greet_christmas": "Merry Christmas, {name}!",
+  "candidate_home_mascot_nudge_matches": "Jobs matching your CV: {count}. Take a look!",
+  "candidate_home_mascot_nudge_setup": "Tell me what you want to do so I can suggest better jobs!",
+  "candidate_home_mascot_nudge_resume": "Continue searching “{keyword}”?",
+  "candidate_home_mascot_nudge_login": "Sign in and I will suggest jobs based on your CV!"
 }

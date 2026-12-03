@@ -71,4 +71,9 @@ export const MASCOT_SCENES = Object.freeze({
   searchJob: `${ROOT}/scenes/robot-search-job.webp`,
 })
 
+// Phụ kiện đội đầu theo mùa; không theo khung 500px như các lớp khác nên CSS tự đặt vị trí.
+export const MASCOT_HATS = Object.freeze({
+  santa: `${ROOT}/props/robot-prop-santa-hat.webp`,
+})
+
 export const MASCOT_FRAME_GRIP = `${ROOT}/arms/auth/robot-hands-frame-grip.webp`

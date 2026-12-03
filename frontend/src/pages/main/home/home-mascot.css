@@ -390,7 +390,7 @@
   .home-hero-mascot {
     --mascot-size: 112px;
     --mascot-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-    bottom: calc(100% - 16px);
+    bottom: calc(100% - 24px);
     /* Phần lặn quá giữa ô tìm kiếm bị cắt, không lòi xuống hàng gợi ý bên dưới. */
     clip-path: inset(-12rem -16rem -40px -16rem);
     display: block;
@@ -493,14 +493,14 @@
     animation: homeMascotBubbleIn 0.42s var(--mascot-spring) both;
     background: #fff;
     border-radius: 1rem;
-    bottom: calc(var(--mascot-size) * 0.62);
+    bottom: calc(var(--mascot-size) * 0.69);
     box-shadow: 0 12px 28px -12px rgb(15 23 42 / 0.5);
     color: rgb(30 41 59);
     font-size: 0.8125rem;
     font-weight: 600;
     left: calc(var(--mascot-size) - 8px);
     line-height: 1.35;
-    max-width: 12rem;
+    max-width: 15rem;
     padding: 0.5rem 0.75rem;
     position: absolute;
     text-align: left;
@@ -518,6 +518,30 @@
     position: absolute;
     transform: rotate(45deg);
     width: 12px;
+  }
+
+  /* Lời mời bấm được (việc phù hợp, tìm lại, đăng nhập): track không nhận chuột nên bật riêng. */
+  .home-hero-mascot__bubble--action {
+    align-items: center;
+    border: 0;
+    color: var(--brand-primary-hover) !important;
+    cursor: pointer;
+    display: inline-flex;
+    font-family: inherit;
+    gap: 0.375rem;
+    pointer-events: auto;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .home-hero-mascot__bubble--action:hover {
+    background: var(--brand-primary-soft, #ecfdf5) !important;
+    box-shadow: 0 14px 30px -12px rgb(15 23 42 / 0.6);
+  }
+
+  .home-hero-mascot__bubble-icon {
+    flex: none;
+    height: 0.875rem;
+    width: 0.875rem;
   }
 
   .home-hero-mascot[data-side='right'] .home-hero-mascot__bubble {

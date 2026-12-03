@@ -73,4 +73,15 @@ describe('ProcvMascot', () => {
     rerender(<ProcvMascot pose="peek" />)
     expect(container.querySelectorAll('.procv-mascot__face-arm')).toHaveLength(1)
   })
+
+  it('đội mũ trong nhóm đầu để lắc cùng đầu; tên mũ lạ thì bỏ qua', () => {
+    const { container, rerender } = render(<ProcvMascot hat="santa" />)
+    expect(container.querySelector('.procv-mascot__head > .procv-mascot__hat--santa')).toHaveAttribute(
+      'src',
+      expect.stringContaining('robot-prop-santa-hat.webp'),
+    )
+
+    rerender(<ProcvMascot hat="crown" />)
+    expect(container.querySelector('.procv-mascot__hat')).toBeNull()
+  })
 })

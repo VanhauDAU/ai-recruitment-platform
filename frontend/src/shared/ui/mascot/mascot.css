@@ -20,6 +20,19 @@
   position: absolute;
 }
 
+/* Mũ nằm trong nhóm đầu nên nghiêng/lắc cùng đầu. Ảnh mũ cắt sát viền (240×203),
+   chóp và quả bông chĩa sang trái; vành phải dừng trên mặt kính (mép trên ~22%,
+   mắt 29–34%) để không che mắt. */
+.procv-mascot__hat--santa {
+  height: auto;
+  inset: auto;
+  left: 28%;
+  top: -14%;
+  transform: rotate(-8deg);
+  transform-origin: 60% 85%;
+  width: 44%;
+}
+
 .procv-mascot--float {
   animation: procvMascotFloat 3.2s ease-in-out infinite alternate;
 }

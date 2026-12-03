@@ -156,7 +156,14 @@ export default function Home() {
           </p>
 
           <div data-enter="2" className="home-search-stage max-w-6xl mx-auto">
-            {showMascot && <HomeHeroMascot keyword={keyword} searchFocused={searchFocused} />}
+            {showMascot && (
+              <HomeHeroMascot
+                keyword={keyword}
+                searchFocused={searchFocused}
+                summary={recommendationSummary}
+                onResumeSearch={handleDropdownSelect}
+              />
+            )}
             <div
               ref={searchBoxRef}
               className="relative z-40 rounded-2xl border border-white/20 bg-white/95 p-2.5 shadow-2xl shadow-slate-900/15 backdrop-blur"

@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — Linh vật trang chủ chào theo tên, mời bấm theo tình trạng người dùng, đội mũ Noel
+
+- Lần đầu vào trang chủ trong phiên (sessionStorage), robot chào theo tên gọi (chữ cuối họ tên; khách là "bạn") và theo giờ: sáng, trưa, chiều, tối, khuya; ngày 24–25/12 chúc Giáng sinh. Chờ phiên đăng nhập tải xong mới chào.
+- Sau câu chào là một lời mời bấm được, theo thứ tự ưu tiên: có việc AI gợi ý → "Có N việc hợp với CV của bạn" mở trang việc phù hợp; chưa khai nhu cầu → trang thiết lập; có lần tìm trước → "Tìm tiếp “…” nhé?" tìm lại ngay; khách → đăng nhập. Lời mời giữ 7 giây, rê chuột lên thì giữ nguyên; bấm robot thì lời mời đứng đầu danh sách gợi ý.
+- Mũ Noel (`ProcvMascot` prop `hat="santa"`, nằm trong nhóm đầu nên lắc cùng đầu) đội suốt tháng 12.
+- Dữ liệu dùng lại thứ trang chủ đã có (phiên đăng nhập, tóm tắt gợi ý AI, lịch sử tìm kiếm trên máy), không thêm API.
+
 #### Changed — Trang Tổng quan quản trị thêm biểu đồ thị trường, hành vi và chuyển đổi
 
 - Sáu thẻ KPI có sparkline theo ngày và mức tăng giảm so với kỳ trước; thêm lượt xem tin và tỷ lệ xem → nộp (đếm từ `JobEngagementDaily`).
