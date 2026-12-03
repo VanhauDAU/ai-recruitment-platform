@@ -101,12 +101,16 @@ describe('EmployerDashboardOverview', () => {
     expect(within(funnel).getByText('33,3%')).toBeInTheDocument()
 
     // One verification block lists only the missing steps, with one primary action.
+    // Mọi bước là thẻ trong một hàng: bước xong có dấu, bước cần làm đầu tiên được đánh dấu.
     const steps = screen.getByRole('list', { name: 'Các bước xác thực' })
     expect(within(steps).getAllByRole('link').map((link) => link.textContent)).toEqual([
-      'Nộp giấy tờ đại diện', 'Nộp văn bản DLCN', 'Đồng ý thỏa thuận DPA',
+      'Xác thực số điện thoại (đã xong)', 'Cập nhật công ty (đã xong)', 'Nộp giấy tờ đại diện',
+      'Nộp văn bản DLCN', 'Đồng ý thỏa thuận DPA', 'Đăng tin tuyển dụng đầu tiên (đã xong)',
     ])
+    expect(within(steps).getByRole('link', { name: 'Nộp giấy tờ đại diện' })).toHaveAttribute('aria-current', 'step')
     expect(within(steps).getByRole('link', { name: 'Nộp văn bản DLCN' })).not.toHaveAttribute('target')
-    expect(screen.getByText('2/5 bước')).toBeInTheDocument()
+    expect(screen.getByText('3/6 bước')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Hoàn thiện workspace tuyển dụng' })).toHaveAttribute('aria-valuenow', '50')
     expect(screen.queryByText('Xác thực địa chỉ email')).not.toBeInTheDocument()
 
     const metrics = screen.getByLabelText('Số liệu tuyển dụng')
