@@ -1,22 +1,35 @@
+import { formatAdminJobDate, formatAdminJobDateTime } from '@/entities/job/admin-job'
+import { Badge, DescriptionList } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
+import { employerWarningCount, formatAdminJobSalary } from '../model/detail-presentation'
+
+/** Cột phải: số liệu nhanh của tin và tín nhiệm NTD để quyết định mà không phải đổi tab. */
 export default function AdminJobReviewSummary({ job }) {
-  const warningCount = [
-    !job.employer_verification_completed,
-    !job.employer_email_verified,
-    !job.employer_phone_verified,
-    Number(job.employer_account_level || 0) < 3,
-  ].filter(Boolean).length
+  const warningCount = employerWarningCount(job)
+  const reports = job.pending_report_count || 0
 
   return (
-    <aside className="admin-panel admin-job-review-summary">
-      <div>
-        <p className="admin-job-review-summary__label">Tóm tắt kiểm tra</p>
-        <strong>{warningCount ? `${warningCount} tín hiệu cần chú ý` : 'Chưa có cảnh báo tín nhiệm'}</strong>
-      </div>
-      <div className="admin-job-review-summary__metrics">
-        <span><strong>{job.pending_report_count || 0}</strong>Báo cáo chờ</span>
-        <span><strong>{job.published_job_count || 0}</strong>Tin đã đăng</span>
-        <span><strong>{job.employer_account_level || 0}</strong>Cấp tài khoản</span>
-      </div>
-    </aside>
+    <Panel
+      as="aside"
+      title="Tóm tắt kiểm tra"
+      className="xl:sticky xl:top-16"
+      actions={(
+        <Badge tone={warningCount ? 'warning' : 'success'}>
+          {warningCount ? `${warningCount} tín hiệu cần chú ý` : 'Chưa có cảnh báo tín nhiệm'}
+        </Badge>
+      )}
+    >
+      <DescriptionList
+        layout="inline"
+        items={[
+          { key: 'salary', label: 'Thu nhập', value: formatAdminJobSalary(job) },
+          { key: 'deadline', label: 'Hạn nộp', value: formatAdminJobDate(job.deadline) },
+          { key: 'submitted', label: 'Đăng lần đầu', value: formatAdminJobDateTime(job.submitted_at) },
+          { key: 'reports', label: 'Báo cáo chờ', value: <span className={reports ? 'font-semibold text-danger' : undefined}>{reports}</span> },
+          { key: 'published', label: 'Tin đã đăng', value: job.published_job_count || 0 },
+          { key: 'level', label: 'Cấp tài khoản', value: job.employer_account_level || 0 },
+        ]}
+      />
+    </Panel>
   )
 }

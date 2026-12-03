@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { App } from 'antd'
 import { MemoryRouter, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import JobReportQueue from './JobReportQueue'
@@ -32,11 +31,6 @@ vi.mock('@/entities/job/job-report', () => ({
     pending: 'Chờ xử lý',
     upheld: 'Đã xác nhận vi phạm',
     dismissed: 'Đã bác bỏ',
-  },
-  JOB_REPORT_STATUS_COLORS: {
-    pending: 'gold',
-    upheld: 'red',
-    dismissed: 'green',
   },
   JOB_REPORT_REASON_OPTIONS: [
     { value: 'fake_company', label: 'Công ty không có thật' },
@@ -77,10 +71,8 @@ function renderQueue(initialEntry = '/quan-tri/duyet-tin?tab=reports') {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[initialEntry]}>
-        <App>
-          <JobReportQueue />
-          <LocationProbe />
-        </App>
+        <JobReportQueue />
+        <LocationProbe />
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -103,13 +95,12 @@ describe('JobReportQueue', () => {
   it('resolves a pending report', async () => {
     renderQueue()
 
-    expect(screen.getByRole('heading', { name: 'Báo cáo vi phạm' })).toBeVisible()
     expect(await screen.findByText('Backend Engineer')).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận vi phạm' }))
-    fireEvent.change(screen.getByLabelText('Ghi chú xử lý'), {
+    const dialog = await screen.findByRole('dialog', { name: 'Xác nhận báo cáo vi phạm' })
+    fireEvent.change(within(dialog).getByRole('textbox', { name: 'Ghi chú xử lý' }), {
       target: { value: 'Đã kiểm tra.' },
     })
-    const dialog = screen.getByRole('dialog')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận vi phạm' }))
 
     await waitFor(() => expect(mocks.resolveAdminJobReport).toHaveBeenCalledWith('jrep_1', {
@@ -139,12 +130,11 @@ describe('JobReportQueue', () => {
     renderQueue('/quan-tri/duyet-tin?tab=reports&report_page=3')
     await screen.findByText('Backend Engineer')
 
-    const sortableHeaders = document.querySelectorAll('th.ant-table-column-has-sorters')
-    expect(sortableHeaders).toHaveLength(7)
-    expect(screen.getByRole('columnheader', { name: 'Thao tác' }))
-      .not.toHaveClass('ant-table-column-has-sorters')
+    const sortable = screen.getAllByRole('columnheader').filter((header) => header.hasAttribute('aria-sort'))
+    expect(sortable).toHaveLength(7)
+    expect(screen.getByRole('columnheader', { name: 'Thao tác' })).not.toHaveAttribute('aria-sort')
 
-    fireEvent.click(screen.getByRole('columnheader', { name: /Công ty/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Công ty' }))
     await waitFor(() => expect(mocks.getAdminJobReports).toHaveBeenLastCalledWith({
       status: 'pending',
       ordering: 'company_name',
@@ -155,7 +145,8 @@ describe('JobReportQueue', () => {
     )
     expect(screen.getByTestId('location-search')).not.toHaveTextContent('report_page=')
 
-    fireEvent.click(screen.getByRole('columnheader', { name: /Công ty/ }))
+    expect(screen.getByRole('columnheader', { name: 'Công ty' })).toHaveAttribute('aria-sort', 'ascending')
+    fireEvent.click(screen.getByRole('button', { name: 'Công ty' }))
     await waitFor(() => expect(mocks.getAdminJobReports).toHaveBeenLastCalledWith({
       status: 'pending',
       ordering: '-company_name',
@@ -174,17 +165,13 @@ describe('JobReportQueue', () => {
     renderQueue()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Gỡ kết luận' }))
-    const dialog = screen.getByRole('dialog')
+    const dialog = await screen.findByRole('dialog', { name: 'Gỡ kết luận vi phạm' })
+    const reason = within(dialog).getByRole('textbox', { name: /Lý do gỡ kết luận/ })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Gỡ kết luận' }))
-    expect(
-      await within(dialog).findByText('Nhập lý do gỡ kết luận.'),
-    ).toBeInTheDocument()
+    await waitFor(() => expect(reason).toHaveAttribute('aria-invalid', 'true'))
     expect(mocks.reverseAdminJobReport).not.toHaveBeenCalled()
 
-    fireEvent.change(
-      within(dialog).getByRole('textbox', { name: 'Lý do gỡ kết luận' }),
-      { target: { value: 'Bằng chứng mới xác nhận tin không vi phạm.' } },
-    )
+    fireEvent.change(reason, { target: { value: 'Bằng chứng mới xác nhận tin không vi phạm.' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Gỡ kết luận' }))
 
     await waitFor(() => expect(mocks.reverseAdminJobReport).toHaveBeenCalledWith(
