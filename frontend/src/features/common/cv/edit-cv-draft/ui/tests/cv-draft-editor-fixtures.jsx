@@ -1,5 +1,4 @@
 import { render } from '@testing-library/react'
-import { App } from 'antd'
 import { vi } from 'vitest'
 import { DEFAULT_SITE_SETTINGS, SiteSettingsContext } from '@/entities/system/site-settings'
 import AppToast from '@/shared/ui/toast/AppToast'
@@ -32,7 +31,7 @@ export function renderLegacyEditor() {
 }
 
 export function renderWysiwygEditor(props = {}) {
-  return render(<App><AppToast /><SiteSettingsContext.Provider value={{ settings: { ...DEFAULT_SITE_SETTINGS, cv_builder_wysiwyg_enabled: true } }}><CvDraftEditor publicId="cv_1" {...props} /></SiteSettingsContext.Provider></App>)
+  return render(<><AppToast /><SiteSettingsContext.Provider value={{ settings: { ...DEFAULT_SITE_SETTINGS, cv_builder_wysiwyg_enabled: true } }}><CvDraftEditor publicId="cv_1" {...props} /></SiteSettingsContext.Provider></>)
 }
 
 export function primeEditorMocks(mocks, templateMocks) {
