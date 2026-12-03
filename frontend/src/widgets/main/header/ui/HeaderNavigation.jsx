@@ -211,6 +211,7 @@ export function MobileNavigation({ children, menus, open, openKey, onClose, onOp
       open={open}
       onClose={onClose}
       side="left"
+      closePlacement="start"
       flush
       title={<BrandLogo variant="full" imageClassName="h-8 max-w-[160px]" />}
       className="[--ds-sheet-width:300px] md:hidden"
