@@ -10,6 +10,7 @@ function markStyle(marks = {}) {
     fontWeight: marks.bold ? 700 : undefined,
     fontStyle: marks.italic ? 'italic' : undefined,
     textDecoration: marks.underline ? 'underline' : undefined,
+    textAlign: marks.align,
   }
 }
 
@@ -73,6 +74,9 @@ export default function InlineText({ value = '', placeholder, ariaLabel, classNa
       marks: marksRef.current,
       onMark: (name, markValue) => apply({ [name]: markValue }),
       onToggle: (name) => { toggleMark(name); rootRef.current?.focus() },
+      align: marksRef.current.align || 'left',
+      // Trái là mặc định nên không lưu (null bị bỏ khi chuẩn hoá định dạng ô).
+      onAlign: (align) => apply({ align: align === 'left' ? null : align }),
       onLeave: () => { clearFormatTarget(rootRef); flush() },
     })
   }, [flush, toggleMark])

@@ -147,3 +147,23 @@ test('cv builder: a larger font pushes content to the next page instead of clipp
   expect(withoutHeights(after)).toEqual(withoutHeights(print))
   for (const builderPage of after) expect(Math.abs(builderPage.height - A4_HEIGHT_PX)).toBeLessThanOrEqual(1)
 })
+
+test('cv builder: the preview dialog is wide enough for a whole A4 page', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium', 'desktop dialog width')
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await mockEditorApi(page, 'sidebar_right_v1', cvDocument('sidebar_right_v1'))
+  await page.goto('/cv/cv_1/chinh-sua')
+  await expect(page.getByLabel('Xem trước CV sidebar_right_v1 trang 1').first()).toBeVisible()
+
+  await page.getByRole('button', { name: 'Xem trước' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Xem trước CV' })
+  await expect(dialog).toBeVisible()
+  // Skin ứng viên từng ép mọi hộp thoại về 520px, cắt mất cột phải của trang A4.
+  const fit = await dialog.evaluate((element) => {
+    const pageBox = element.querySelector('[data-cv-page]').getBoundingClientRect()
+    const box = element.getBoundingClientRect()
+    return { inside: pageBox.left >= box.left && pageBox.right <= box.right, width: box.width }
+  })
+  expect(fit.inside).toBe(true)
+  expect(fit.width).toBeGreaterThan(794)
+})

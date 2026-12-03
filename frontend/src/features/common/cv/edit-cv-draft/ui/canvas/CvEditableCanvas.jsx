@@ -1,15 +1,18 @@
 import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useDroppable } from '@dnd-kit/core'
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { CONTACT_FIELDS, CvDocumentPreview, getCvUiText, getOrderedItems, getSectionDefinition, getSectionDisplayName, hasItemContent, sectionHasVisibleContent } from '@/entities/cv/cv'
 import './editor-canvas.css'
 import { EDUCATION_LEVEL_LABELS } from '@/entities/job/job'
+import { DropHintContext } from '../../model/drop-hint'
+import { getRegionLabel } from '../../model/region-labels'
 import InlineText from './InlineText'
 import PositionDetailField from './PositionDetailField'
 import RichTextArea from './RichTextArea'
 import AvatarUploadModal from './AvatarUploadModal'
+import { m } from '@/shared/config/i18n'
 import { Button, Combobox, Tooltip } from '@/shared/ui/core'
 
 const CANVAS_ACTION_TONES = {
@@ -18,8 +21,8 @@ const CANVAS_ACTION_TONES = {
   primary: 'border-emerald-300 text-emerald-700 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white',
 }
 
-function CanvasActionButton({ label, ariaLabel = label, tone = 'default', className = '', children, ...props }) {
-  return <Tooltip content={label}><button type="button" aria-label={ariaLabel} className={`flex h-7 min-w-7 cursor-pointer items-center justify-center gap-1 rounded-md border bg-white px-1 text-xs font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-30 ${CANVAS_ACTION_TONES[tone]} ${className}`} {...props}>{children}</button></Tooltip>
+function CanvasActionButton({ label, ariaLabel = label, tone = 'default', compact = false, className = '', children, ...props }) {
+  return <Tooltip content={label}><button type="button" aria-label={ariaLabel} className={`flex ${compact ? 'h-6 min-w-6' : 'h-7 min-w-7'} cursor-pointer items-center justify-center gap-1 rounded-md border bg-white px-1 text-xs font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-30 ${CANVAS_ACTION_TONES[tone]} ${className}`} {...props}>{children}</button></Tooltip>
 }
 
 // Bậc học dùng chung từ vựng với tin tuyển dụng (matching CVT-3).
@@ -179,11 +182,20 @@ function SortableItem({ item, section, sectionLabel, locale, position, total, se
     if (event.currentTarget !== event.target || !['Enter', ' '].includes(event.key)) return
     event.preventDefault()
     onSelect(itemSelection)
-  }} style={{ transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition }} className={`cv-editor-item group/item relative rounded-[2px] outline-none ${itemIsPrinted(section, item) ? '' : 'cv-empty-field'} ${sortable.isDragging ? 'opacity-35' : ''} ${sortable.isOver && !sortable.isDragging ? 'ring-2 ring-[var(--cv-theme)]' : ''}`}>
-    {sortable.isOver && !sortable.isDragging && <div className="pointer-events-none absolute -top-2 left-2 right-2 z-20 border-t-2 border-emerald-500"><span className="relative -top-3 rounded-full bg-emerald-600 px-2 py-0.5 text-[9px] font-bold text-white">Thả item tại đây</span></div>}
+  }} style={{ transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition }} className={`cv-editor-item group/item relative rounded-[2px] outline-none ${itemIsPrinted(section, item) ? '' : 'cv-empty-field'} ${sortable.isDragging ? 'opacity-35' : ''}`}>
     <Tooltip content="Kéo để di chuyển nội dung"><button type="button" aria-label={`Kéo ${itemLabel}`} className="absolute -left-7 top-0 flex h-6 w-6 cursor-grab items-center justify-center text-slate-400 opacity-100 lg:pointer-events-none lg:opacity-0 lg:group-hover/item:pointer-events-auto lg:group-hover/item:opacity-100 lg:group-focus-within/item:pointer-events-auto lg:group-focus-within/item:opacity-100" {...sortable.attributes} {...sortable.listeners}><GripVerticalIcon /></button></Tooltip>
     {body}
-    <div className="cv-item-toolbar absolute -top-3.5 right-0 z-10 flex items-center gap-1"><CanvasActionButton label="Di chuyển lên trên" ariaLabel={`Đưa ${itemLabel} lên`} disabled={position === 0} onClick={() => onMove(-1)}><ArrowUpIcon /></CanvasActionButton><CanvasActionButton label="Di chuyển xuống dưới" ariaLabel={`Đưa ${itemLabel} xuống`} disabled={position === total - 1} onClick={() => onMove(1)}><ArrowDownIcon /></CanvasActionButton><CanvasActionButton label="Xóa nội dung" ariaLabel={`Xóa ${itemLabel}`} tone="danger" onClick={onRemove}><Trash2Icon /><span>Xóa</span></CanvasActionButton><CanvasActionButton label="Thêm nội dung ngay sau" ariaLabel={`Thêm nội dung sau ${itemLabel}`} tone="primary" onClick={onAddAfter}><PlusIcon /><span>Thêm</span></CanvasActionButton></div>
+    {/* Nằm hẳn phía trên nội dung (không đè dòng đang sửa, vd. chấm mức độ kỹ năng ở cột hẹp). */}
+    <div className="cv-item-toolbar absolute bottom-full right-0 z-20 flex items-center gap-0.5 rounded-md bg-white/95 p-0.5 shadow-md ring-1 ring-slate-200"><CanvasActionButton compact label="Di chuyển lên trên" ariaLabel={`Đưa ${itemLabel} lên`} disabled={position === 0} onClick={() => onMove(-1)}><ArrowUpIcon /></CanvasActionButton><CanvasActionButton compact label="Di chuyển xuống dưới" ariaLabel={`Đưa ${itemLabel} xuống`} disabled={position === total - 1} onClick={() => onMove(1)}><ArrowDownIcon /></CanvasActionButton><CanvasActionButton compact label="Xóa nội dung" ariaLabel={`Xóa ${itemLabel}`} tone="danger" onClick={onRemove}><Trash2Icon /></CanvasActionButton><CanvasActionButton compact label="Thêm nội dung ngay sau" ariaLabel={`Thêm nội dung sau ${itemLabel}`} tone="primary" onClick={onAddAfter}><PlusIcon /></CanvasActionButton></div>
+  </div>
+}
+
+// Vạch chèn khi kéo mục/khối mới: nằm ở khoảng trống trên hoặc dưới mục, không đè chữ.
+function DropLine({ position }) {
+  return <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 z-30 flex items-center ${position === 'after' ? '-bottom-3' : '-top-3'}`}>
+    <span className="h-0.5 flex-1 rounded-full bg-emerald-500" />
+    <span className="mx-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white shadow">{position === 'after' ? m.common_cv_drop_after() : m.common_cv_drop_before()}</span>
+    <span className="h-0.5 flex-1 rounded-full bg-emerald-500" />
   </div>
 }
 
@@ -196,7 +208,7 @@ function SectionToolbar({ sortable, sectionLabel, position, total, definition, o
   </div>
 }
 
-function SortableSectionView({ section, document, personal, assets, pageNumber, position, total, selection, actions, inlineTextStyles }) {
+function SortableSectionView({ section, document, personal, assets, pageNumber, regionKey, position, total, selection, actions, inlineTextStyles }) {
   const { onSelect, registerPendingEdit, onPersonalChange, onInlineTextStyle } = actions
   const id = section.instance_id
   const onRename = (title) => actions.onRenameSection(id, title)
@@ -207,7 +219,10 @@ function SortableSectionView({ section, document, personal, assets, pageNumber, 
   const onMoveSection = (direction) => actions.onMoveSectionDirection(id, direction)
   const onRemoveSection = () => actions.onRemoveSection(id)
   const onOpenAvatarEditor = actions.onOpenAvatarEditor
-  const sortable = useSortable({ id: `section:${section.instance_id}:${pageNumber}` })
+  const hint = useContext(DropHintContext)
+  const dropLine = hint?.overId === `section:${id}:${pageNumber}` && <DropLine position={hint.position} />
+  // regionKey: kéo vào khoảng trống của vùng thì chọn mục gần nhất trong vùng đó.
+  const sortable = useSortable({ id: `section:${section.instance_id}:${pageNumber}`, data: { regionKey } })
   const style = { transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition }
   const definition = getSectionDefinition(section.section_key)
   // Trang này có thể chỉ chứa một phần các nội dung của mục (mục bị chia trang);
@@ -220,7 +235,7 @@ function SortableSectionView({ section, document, personal, assets, pageNumber, 
   const selected = selection?.sectionId === section.instance_id
   const sectionSelection = { sectionId: section.instance_id, itemId: null }
   const printed = section.enabled !== false && sectionHasVisibleContent(section, personal, assets)
-  const sectionClass = `cv-editor-section cv-document-preview__section group/section relative mb-5 rounded-[2px] outline-none last:mb-0 ${printed ? '' : 'cv-unprinted-section'} ${sortable.isDragging ? 'opacity-35' : ''} ${sortable.isOver && !sortable.isDragging ? 'ring-2 ring-[var(--cv-theme)]' : ''}`
+  const sectionClass = `cv-editor-section cv-document-preview__section group/section relative mb-5 rounded-[2px] outline-none last:mb-0 ${printed ? '' : 'cv-unprinted-section'} ${sortable.isDragging ? 'opacity-35' : ''}`
   const sectionProps = {
     // Mục bị chia trang: chỉ phần đầu mang id để "định vị mục" cuộn tới đúng chỗ.
     id: !items.length || items[0].item_id === allItems[0]?.item_id ? `cv-section-${section.instance_id}` : undefined,
@@ -244,11 +259,12 @@ function SortableSectionView({ section, document, personal, assets, pageNumber, 
   }
   const nameStyle = (field) => ({ marks: inlineTextStyles?.[personalStyleId(field)], onMarksChange: (marks) => onInlineTextStyle(personalStyleId(field), marks) })
 
-  if (section.section_key === 'nameplate') return <section {...sectionProps} aria-label="Mục CV Danh thiếp" className={sectionClass}><div className={`text-2xl font-extrabold text-slate-900 ${personal.full_name ? '' : 'cv-empty-field'}`}><InlineText value={personal.full_name || ''} placeholder={getCvUiText('full_name', locale)} ariaLabel="Họ và tên inline" className="block" onCommit={(full_name) => onPersonalChange({ full_name })} registerPendingEdit={registerPendingEdit} {...nameStyle('full_name')} /></div><div className={`font-semibold text-[var(--cv-theme)] ${personal.headline ? '' : 'cv-empty-field'}`}><InlineText value={personal.headline || ''} placeholder={getCvUiText('headline', locale)} ariaLabel="Chức danh inline" className="block" onCommit={(headline) => onPersonalChange({ headline })} registerPendingEdit={registerPendingEdit} {...nameStyle('headline')} /></div></section>
-  if (section.section_key === 'contact') return <section {...sectionProps} aria-label="Mục CV Thông tin liên hệ" className={`${sectionClass} text-slate-600`}><ContactInputs personal={personal} locale={locale} onPersonalChange={onPersonalChange} registerPendingEdit={registerPendingEdit} inlineTextStyles={inlineTextStyles} onInlineTextStyle={onInlineTextStyle} /></section>
+  if (section.section_key === 'nameplate') return <section {...sectionProps} aria-label="Mục CV Danh thiếp" className={sectionClass}>{dropLine}<div className={`text-2xl font-extrabold text-slate-900 ${personal.full_name ? '' : 'cv-empty-field'}`}><InlineText value={personal.full_name || ''} placeholder={getCvUiText('full_name', locale)} ariaLabel="Họ và tên inline" className="block" onCommit={(full_name) => onPersonalChange({ full_name })} registerPendingEdit={registerPendingEdit} {...nameStyle('full_name')} /></div><div className={`font-semibold text-[var(--cv-theme)] ${personal.headline ? '' : 'cv-empty-field'}`}><InlineText value={personal.headline || ''} placeholder={getCvUiText('headline', locale)} ariaLabel="Chức danh inline" className="block" onCommit={(headline) => onPersonalChange({ headline })} registerPendingEdit={registerPendingEdit} {...nameStyle('headline')} /></div></section>
+  if (section.section_key === 'contact') return <section {...sectionProps} aria-label="Mục CV Thông tin liên hệ" className={`${sectionClass} text-slate-600`}>{dropLine}<ContactInputs personal={personal} locale={locale} onPersonalChange={onPersonalChange} registerPendingEdit={registerPendingEdit} inlineTextStyles={inlineTextStyles} onInlineTextStyle={onInlineTextStyle} /></section>
   if (section.section_key === 'avatar') {
     const avatar = assets?.[personal.avatar_asset_id]
     return <section {...sectionProps} aria-label="Mục CV Ảnh đại diện" className={`${sectionClass} flex justify-center`}>
+      {dropLine}
       <ResizableAvatar avatar={avatar} personal={personal} locale={locale} onOpen={onOpenAvatarEditor} onSizeChange={(avatar_size_mm) => onPersonalChange({ avatar_size_mm })} />
       <SectionToolbar sortable={sortable} sectionLabel={sectionLabel} position={position} total={total} definition={definition} onMoveSection={onMoveSection} onRemoveSection={onRemoveSection} />
     </section>
@@ -256,8 +272,8 @@ function SortableSectionView({ section, document, personal, assets, pageNumber, 
 
   const titleStyleId = `section:${section.instance_id}:title`
   return <section {...sectionProps} aria-label={`Mục CV ${section.title}`} className={sectionClass}>
-    {sortable.isOver && !sortable.isDragging && <div className="pointer-events-none absolute -top-2 left-2 right-2 z-20 border-t-2 border-emerald-500"><span className="relative -top-3 rounded-full bg-emerald-600 px-2 py-0.5 text-[9px] font-bold text-white">Thả mục tại đây</span></div>}
-    <h3 className="mb-3 border-b pb-2.5 text-sm font-bold uppercase tracking-wide text-[var(--cv-theme)]" style={{ borderColor: `${document.style_json.theme_color}55` }}><InlineText value={section.title || definition?.displayName || ''} placeholder={getCvUiText('section_title', locale)} ariaLabel={`Tiêu đề ${section.instance_id}`} onCommit={onRename} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[titleStyleId]} onMarksChange={(marks) => onInlineTextStyle(titleStyleId, marks)} /></h3>
+    {dropLine}
+    <h3 className="mb-3 border-b pb-2.5 text-sm font-bold uppercase tracking-wide text-[var(--cv-theme)]" style={{ borderColor: `${document.style_json.theme_color}55` }}><InlineText value={section.title || definition?.displayName || ''} placeholder={getCvUiText('section_title', locale)} ariaLabel={`Tiêu đề ${section.instance_id}`} className="block" onCommit={onRename} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[titleStyleId]} onMarksChange={(marks) => onInlineTextStyle(titleStyleId, marks)} /></h3>
     <SectionToolbar sortable={sortable} sectionLabel={sectionLabel} position={position} total={total} definition={definition} onMoveSection={onMoveSection} onRemoveSection={onRemoveSection} />
     {definition?.positionBacked && <dl className="space-y-2">{items.map((item) => <PositionDetailField key={item.item_id} item={item} sectionId={section.instance_id} locale={locale} onChange={(patch) => onItemChange(item.item_id, patch)} registerPendingEdit={registerPendingEdit} />)}</dl>}
     {!definition?.positionBacked && <SortableContext items={items.map((item) => `item:${section.instance_id}:${item.item_id}`)} strategy={verticalListSortingStrategy}><div className={section.section_key === 'skills' ? 'space-y-4' : section.section_key === 'summary' ? 'text-slate-700' : 'space-y-3'}>{items.map((item) => {
@@ -294,12 +310,14 @@ const SortableSection = memo(SortableSectionView, (previous, next) => previous.r
 
 function EditableRegion({ region, document, pageNumber, actions, ...props }) {
   const droppable = useDroppable({ id: `region:${region.id}:${pageNumber}` })
+  const hint = useContext(DropHintContext)
+  const dropAtEnd = hint?.overId === `region:${region.id}:${pageNumber}`
   // Lên/xuống tính trên thứ tự đầy đủ của vùng, không theo phần nằm trên trang này.
   const regionOrder = document.layout_json.regions.find((candidate) => candidate.id === region.id)?.section_instance_ids || region.sections.map((section) => section.instance_id)
-  return <div key={`${region.id}:${pageNumber}`} ref={droppable.setNodeRef} className={`cv-region-body min-w-0 rounded-[2px] transition ${droppable.isOver ? 'bg-emerald-50/80 ring-2 ring-emerald-400' : ''}`}>{droppable.isOver && <div className="pointer-events-none absolute z-20 rounded-md border border-dashed border-emerald-500 bg-emerald-100 px-2 py-1 text-center text-[10px] font-bold text-emerald-800">Thả vào vùng này</div>}<SortableContext items={region.sections.map((section) => `section:${section.instance_id}:${pageNumber}`)} strategy={verticalListSortingStrategy}>{region.sections.map((section) => {
-    const sectionProps = { ...props, section, document, pageNumber, position: regionOrder.indexOf(section.instance_id), total: regionOrder.length }
+  return <div key={`${region.id}:${pageNumber}`} ref={droppable.setNodeRef} className="cv-region-body min-w-0 rounded-[2px]"><SortableContext items={region.sections.map((section) => `section:${section.instance_id}:${pageNumber}`)} strategy={verticalListSortingStrategy}>{region.sections.map((section) => {
+    const sectionProps = { ...props, section, document, pageNumber, regionKey: `region:${region.id}:${pageNumber}`, position: regionOrder.indexOf(section.instance_id), total: regionOrder.length }
     return <SortableSection key={section.instance_id} {...sectionProps} actions={actions} renderKey={sectionRenderKey(sectionProps)} />
-  })}</SortableContext></div>
+  })}</SortableContext>{dropAtEnd && <div aria-hidden="true" className="pointer-events-none mt-2 rounded-md border-2 border-dashed border-emerald-500 bg-emerald-50 py-2 text-center text-[10px] font-bold text-emerald-700">{m.common_cv_drop_region_end({ region: getRegionLabel(region.id).toLowerCase() })}</div>}</div>
 }
 
 const ACTION_NAMES = ['onSelect', 'onRenameSection', 'onItemChange', 'onAddItem', 'onRemoveItem', 'onMoveItem', 'onMoveSectionDirection', 'onRemoveSection', 'registerPendingEdit', 'onPersonalChange', 'onOpenAvatarEditor', 'onInlineTextStyle']

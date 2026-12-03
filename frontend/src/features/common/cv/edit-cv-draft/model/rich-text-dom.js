@@ -40,10 +40,12 @@ export function domToRichText(root) {
     : [element])
   const blocks = (blockElements.length ? blockElements : [root]).map((element) => {
     const runs = normalizeRuns(collectRuns(element))
+    const align = element === root ? '' : element.style?.textAlign
     return {
       type: element.dataset?.richBlock === 'bullet' || element.tagName?.toLowerCase() === 'li' ? 'bullet' : 'paragraph',
       text: runs.map((run) => run.text).join(''),
       runs,
+      ...(['center', 'right', 'justify'].includes(align) ? { align } : {}),
     }
   }).filter((block) => block.text)
   return { format: 'rich_text_v2', content: blocks }
@@ -57,6 +59,7 @@ export function renderRichText(root, value) {
     const element = document.createElement('div')
     element.dataset.richBlock = block.type === 'bullet' ? 'bullet' : 'paragraph'
     if (block.type === 'bullet') element.className = 'cv-rich-text__bullet'
+    if (block.align) element.style.textAlign = block.align
     for (const run of block.runs || []) {
       const span = document.createElement('span')
       const marks = run.marks || {}

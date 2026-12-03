@@ -107,4 +107,19 @@ describe('RichTextArea', () => {
       expect.objectContaining({ text: 'cd', marks: { bold: true } }),
     ]))
   })
+
+  it('centers the paragraph holding the caret and keeps the alignment in the document', () => {
+    const onCommit = vi.fn()
+    renderWithToolbar(<RichTextArea value={richTextV2('abcdef')} ariaLabel="Mô tả" onCommit={onCommit} />)
+    const input = screen.getByRole('textbox', { name: 'Mô tả' })
+
+    fireEvent.focus(input)
+    selectText(input, 2, 2)
+    fireEvent.mouseUp(input)
+    fireEvent.click(screen.getByRole('button', { name: 'Căn giữa' }))
+
+    expect(onCommit.mock.calls.at(-1)[0].content[0]).toEqual(expect.objectContaining({ text: 'abcdef', align: 'center' }))
+    expect(input.querySelector('[data-rich-block]')).toHaveStyle({ textAlign: 'center' })
+    expect(screen.getByRole('button', { name: 'Căn giữa' })).toHaveAttribute('aria-pressed', 'true')
+  })
 })

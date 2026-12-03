@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BoldIcon, ChevronDownIcon, ItalicIcon, ListIcon, MinusIcon, PlusIcon, UnderlineIcon } from 'lucide-react'
+import { AlignCenterIcon, AlignJustifyIcon, AlignLeftIcon, AlignRightIcon, BoldIcon, ChevronDownIcon, ItalicIcon, ListIcon, MinusIcon, PlusIcon, UnderlineIcon } from 'lucide-react'
 import { CV_FONT_FAMILIES, getCvFontStack } from '@/entities/cv/cv'
 import { m } from '@/shared/config/i18n'
 import { Popover } from '@/shared/ui/core'
@@ -7,6 +7,12 @@ import { getFormatTarget, holdFormatTarget, isFormatToolbarFocus, registerFormat
 
 const MIN_SIZE = 8
 const MAX_SIZE = 32
+const ALIGN_OPTIONS = [
+  { value: 'left', icon: <AlignLeftIcon />, label: m.common_cv_format_align_left },
+  { value: 'center', icon: <AlignCenterIcon />, label: m.common_cv_format_align_center },
+  { value: 'right', icon: <AlignRightIcon />, label: m.common_cv_format_align_right },
+  { value: 'justify', icon: <AlignJustifyIcon />, label: m.common_cv_format_align_justify },
+]
 const PRESET_COLORS = ['#1F2937', '#475569', '#94A3B8', '#B91C1C', '#C2410C', '#047857', '#0E7490', '#1D4ED8', '#6D28D9']
 
 // Bấm nút trên thanh không được lấy focus/vùng chọn khỏi ô chữ đang sửa.
@@ -113,6 +119,8 @@ export default function FormatToolbar({ className = '', style }) {
     <ToolButton label={m.common_cv_format_italic()} pressed={Boolean(marks.italic)} disabled={disabled} onClick={() => target?.onToggle('italic')}><ItalicIcon /></ToolButton>
     <ToolButton label={m.common_cv_format_underline()} pressed={Boolean(marks.underline)} disabled={disabled} onClick={() => target?.onToggle('underline')}><UnderlineIcon /></ToolButton>
     {target?.onBullets && <ToolButton label={m.common_cv_format_bullets()} onClick={() => target.onBullets()}><ListIcon /></ToolButton>}
+    <span className="mx-0.5 h-5 w-px shrink-0 bg-slate-200" aria-hidden="true" />
+    {ALIGN_OPTIONS.map((option) => <ToolButton key={option.value} label={option.label()} pressed={!disabled && (target.align || 'left') === option.value} disabled={disabled || !target.onAlign} onClick={() => target?.onAlign?.(option.value)}>{option.icon}</ToolButton>)}
     <input ref={customColorRef} type="color" tabIndex={-1} aria-hidden="true" className="pointer-events-none absolute h-0 w-0 opacity-0" />
     {disabled && <span className="ml-1 truncate text-xs text-slate-400">{m.common_cv_format_idle_hint()}</span>}
     {target?.kind === 'rich' && !target.hasSelection && <span className="ml-1 truncate text-xs text-slate-400">{m.common_cv_format_selection_hint()}</span>}

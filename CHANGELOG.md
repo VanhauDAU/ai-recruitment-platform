@@ -8,6 +8,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — CV Builder: kéo thả rõ ràng, bảng Thêm mục mới, căn lề
+
+- Kéo mục/khối mới vào CV: bóng kéo luôn hiện (đưa ra `body`), canvas cuộn êm, chỉ nhận chỗ thả hợp lệ theo vị trí con trỏ và vạch "Thả lên trên/xuống dưới mục này"; khoảng trống giữa các mục chọn mục gần nhất, cột trống hiện khung "Thả vào cuối…".
+- Bảng "Thêm mục" (cũng là popup trên điện thoại): mỗi mục một dòng có mô tả ngắn, tay nắm kéo và nút "Thêm" riêng; "Mục trên CV" nhóm theo cột, bấm để đi tới.
+- Thanh nút của từng nội dung (lên/xuống/xoá/thêm) gọn thành biểu tượng và nằm phía trên nội dung, không đè chấm mức độ kỹ năng ở cột hẹp.
+- Căn lề trái/giữa/phải/đều hai bên: theo đoạn trong mô tả, theo cả ô với ô ngắn; ra cả PDF. Backend chấp nhận `align` ở đoạn rich text và định dạng ô.
+- Hộp thoại tự đặt cỡ ở cổng ứng viên không còn bị skin ép về 520px (hộp Xem trước CV cắt mất nửa trang A4; hộp chọn mẫu, ứng tuyển, hồ sơ NTD cũng bị hẹp).
+
 #### Changed — CV Builder khớp PDF và thao tác mượt hơn
 
 - Cỡ chữ gốc của trang CV cố định 14px: trước đây tính theo phần tử cha nên PDF (16px) to hơn builder ~14%, ngắt dòng và số trang khác nhau. CV đã lưu xuất lại sẽ nhỏ chữ hơn bản PDF cũ, đúng như khi soạn.

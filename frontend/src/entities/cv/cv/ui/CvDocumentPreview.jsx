@@ -23,9 +23,10 @@ function RichTextContent({ value }) {
       }
       return <span key={`${blockIndex}-${runIndex}`} style={style}>{run.text}</span>
     })
+    const align = block.align ? { textAlign: block.align } : undefined
     return block.type === 'bullet'
-      ? <ul key={blockIndex} className="ml-4 list-disc"><li>{content}</li></ul>
-      : <p key={blockIndex} className="whitespace-pre-line">{content}</p>
+      ? <ul key={blockIndex} className="ml-4 list-disc"><li style={align}>{content}</li></ul>
+      : <p key={blockIndex} className="whitespace-pre-line" style={align}>{content}</p>
   })
 }
 
@@ -37,6 +38,7 @@ function fieldStyle(marks) {
     fontWeight: marks?.bold ? 700 : undefined,
     fontStyle: marks?.italic ? 'italic' : undefined,
     textDecoration: marks?.underline ? 'underline' : undefined,
+    textAlign: marks?.align,
   }
 }
 
@@ -96,7 +98,7 @@ function SectionContent({ section, personal, assets, locale, inlineTextStyles = 
 function PreviewSection({ section, themeColor, personal, assets, locale, inlineTextStyles }) {
   if (!section.enabled || !sectionHasVisibleContent(section, personal, assets)) return null
   const definition = getSectionDefinition(section.section_key)
-  return <section data-section-id={section.instance_id} data-section-key={section.section_key} className="cv-document-preview__section mb-5 break-inside-avoid last:mb-0">{!definition?.personalInfoBacked && <h3 className="mb-3 border-b pb-2.5 text-sm font-bold uppercase tracking-wide" style={{ color: themeColor, borderColor: `${themeColor}55` }}><span style={fieldStyle(inlineTextStyles?.[`section:${section.instance_id}:title`])}>{section.title || getSectionDisplayName(section.section_key, locale)}</span></h3>}<SectionContent section={section} personal={personal} assets={assets} locale={locale} inlineTextStyles={inlineTextStyles} /></section>
+  return <section data-section-id={section.instance_id} data-section-key={section.section_key} className="cv-document-preview__section mb-5 break-inside-avoid last:mb-0">{!definition?.personalInfoBacked && <h3 className="mb-3 border-b pb-2.5 text-sm font-bold uppercase tracking-wide" style={{ color: themeColor, borderColor: `${themeColor}55`, textAlign: inlineTextStyles?.[`section:${section.instance_id}:title`]?.align }}><span style={fieldStyle(inlineTextStyles?.[`section:${section.instance_id}:title`])}>{section.title || getSectionDisplayName(section.section_key, locale)}</span></h3>}<SectionContent section={section} personal={personal} assets={assets} locale={locale} inlineTextStyles={inlineTextStyles} /></section>
 }
 
 function regionClassName(region) {
@@ -233,8 +235,13 @@ export default function CvDocumentPreview({ document, rendererKey, assets = {}, 
       setMeasurements(next)
     }
     measure()
+    // Đo ở khung hình sau: setState ngay trong callback gây cảnh báo "ResizeObserver loop".
+    let frame = 0
     const Observer = globalThis.ResizeObserver
-    const observer = Observer ? new Observer(measure) : null
+    const observer = Observer ? new Observer(() => {
+      globalThis.cancelAnimationFrame?.(frame)
+      frame = globalThis.requestAnimationFrame ? globalThis.requestAnimationFrame(measure) : measure()
+    }) : null
     observer?.observe(preview)
     if (printLayerRef.current) observer?.observe(printLayerRef.current)
     const fonts = globalThis.document.fonts
@@ -243,6 +250,7 @@ export default function CvDocumentPreview({ document, rendererKey, assets = {}, 
     fonts?.addEventListener?.('loadingdone', measure)
     return () => {
       observer?.disconnect()
+      globalThis.cancelAnimationFrame?.(frame)
       fonts?.removeEventListener?.('loadingdone', measure)
     }
   }, [document, editable, hasLayout, measureFromPrintLayer, pages.length, paginateItems, projection])

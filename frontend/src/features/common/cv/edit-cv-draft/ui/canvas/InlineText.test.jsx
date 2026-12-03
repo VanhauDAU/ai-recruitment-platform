@@ -90,4 +90,17 @@ describe('InlineText', () => {
 
     expect(input).toHaveTextContent('Trước')
   })
+
+  it('aligns the whole short field and drops the default left alignment', () => {
+    const onMarksChange = vi.fn()
+    const { rerender } = render(<><FormatToolbar /><InlineText value="Tên" ariaLabel="Ô" onCommit={vi.fn()} marks={{}} onMarksChange={onMarksChange} /></>)
+    fireEvent.focus(screen.getByRole('textbox', { name: 'Ô' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Căn phải' }))
+    expect(onMarksChange).toHaveBeenLastCalledWith({ align: 'right' })
+
+    rerender(<><FormatToolbar /><InlineText value="Tên" ariaLabel="Ô" onCommit={vi.fn()} marks={{ align: 'right' }} onMarksChange={onMarksChange} /></>)
+    expect(screen.getByRole('textbox', { name: 'Ô' })).toHaveStyle({ textAlign: 'right' })
+    fireEvent.click(screen.getByRole('button', { name: 'Căn trái' }))
+    expect(onMarksChange).toHaveBeenLastCalledWith({ align: null })
+  })
 })
