@@ -1,12 +1,10 @@
-import { UserOutlined } from '@ant-design/icons'
+import { UserIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { prefersReducedMotion } from '@/shared/lib/motion'
 
 const TYPING_MS = 950
 const READ_MS = 900
 const RESTART_MS = 3600
-
-const prefersReduced = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 export default function ChatShowcase({
   messages,
@@ -24,7 +22,7 @@ export default function ChatShowcase({
     timers.current.forEach(clearTimeout)
     timers.current = []
     
-    if (prefersReduced()) {
+    if (prefersReducedMotion()) {
       setCount(messages.length)
       return undefined
     }
@@ -127,7 +125,7 @@ function Avatar({ from }) {
         isUser ? 'bg-[var(--brand-primary)]' : 'bg-gray-400/20'
       }`}
     >
-      <UserOutlined className="text-[11px]" />
+      <UserIcon className="text-[11px]" />
     </div>
   )
 }

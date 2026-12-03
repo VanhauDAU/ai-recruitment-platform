@@ -3,6 +3,7 @@ import { Route, Routes } from 'react-router'
 import PageLoading from '@/shared/ui/PageLoading'
 import { IS_MAIN_HOST, SERVES_ADMIN, SERVES_EMPLOYER } from '@/shared/config/portals'
 import MaintenanceGate from './MaintenanceGate'
+import PortalSkin from './PortalSkin'
 import { LegacyPathFallbackPage, UiGalleryPage } from './lazy/common.pages'
 import { adminRoutes, employerRoutes, mainRoutes } from './routes'
 
@@ -10,6 +11,7 @@ import { adminRoutes, employerRoutes, mainRoutes } from './routes'
 export default function AppRouter() {
   return (
     <MaintenanceGate>
+      <PortalSkin />
       <Suspense fallback={<PageLoading />}>
         <Routes>
           {IS_MAIN_HOST && mainRoutes()}

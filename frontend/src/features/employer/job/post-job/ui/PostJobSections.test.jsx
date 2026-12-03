@@ -13,7 +13,7 @@ import JobGeneralFields from './JobGeneralFields'
 import JobLocationFields from './JobLocationFields'
 
 const mocks = vi.hoisted(() => ({ getWards: vi.fn() }))
-vi.mock('@/entities/system/location', () => ({ getWards: mocks.getWards }))
+vi.mock('@/entities/system/location/api/location.api', () => ({ getWards: mocks.getWards }))
 vi.mock('@/entities/system/site-settings', () => ({ useBasemap: () => null }))
 vi.mock('@/entities/application/application', () => ({
   useApplicationRules: () => ({

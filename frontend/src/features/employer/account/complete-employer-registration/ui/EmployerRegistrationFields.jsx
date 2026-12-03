@@ -1,6 +1,6 @@
 import { PhoneIcon, UserIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { getProvinces } from '@/entities/system/location'
+import { locationQueries } from '@/entities/system/location'
 import { m } from '@/shared/config/i18n'
 import { isVietnameseMobile } from '@/shared/lib/phone'
 import { Combobox, FormField, Input, RadioGroup } from '@/shared/ui/core'
@@ -13,7 +13,7 @@ const GENDER_OPTIONS = [
 
 /** Thông tin người đăng ký NTD (trong `FormProvider` của form đăng ký/hoàn thiện hồ sơ). */
 export default function EmployerRegistrationFields() {
-  const provincesQuery = useQuery({ queryKey: ['locations', 'provinces'], queryFn: getProvinces, staleTime: 10 * 60 * 1000 })
+  const provincesQuery = useQuery(locationQueries.provinces())
   const provinces = provincesQuery.data || []
   return (
     <div className="grid gap-4 md:grid-cols-2">

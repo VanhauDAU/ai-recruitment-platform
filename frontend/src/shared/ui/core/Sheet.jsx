@@ -8,9 +8,11 @@ import './button.css'
 import './dialog.css'
 
 /**
- * Panel trượt từ phải (thay Drawer): xem/sửa chi tiết mà không rời danh sách. `size`: sm
- * 480, md 640, lg 880, `content` phủ vùng nội dung của AppShell. `header` thay phần tiêu
- * đề mặc định khi cần nhiều thông tin; `actions` nằm cạnh nút đóng; `flush` bỏ padding thân.
+ * Panel trượt (thay Drawer). `side`: `right` (mặc định) xem/sửa chi tiết mà không rời danh
+ * sách; `left` cho menu điều hướng trên màn hẹp; `bottom` là tấm đáy cao theo nội dung (tối đa
+ * 85dvh) có thanh kéo. `size` (chỉ trái/phải): sm 480, md 640, lg 880, `content` phủ vùng nội
+ * dung của AppShell. `header` thay phần tiêu đề mặc định; `actions` nằm cạnh nút đóng; `flush`
+ * bỏ padding thân.
  */
 export default function Sheet({
   open,
@@ -20,6 +22,7 @@ export default function Sheet({
   header,
   actions,
   footer,
+  side = 'right',
   size = 'sm',
   flush = false,
   dismissible = true,
@@ -41,8 +44,12 @@ export default function Sheet({
       <BaseDialog.Portal>
         {modal && <BaseDialog.Backdrop className={cx('ds-backdrop', size === 'content' && 'ds-backdrop--strong')} />}
         <FieldContext value={null}>
-          <BaseDialog.Popup initialFocus={initialFocus} className={cx('ds-sheet', size !== 'sm' && `ds-sheet--${size}`, className)}>
+          <BaseDialog.Popup
+            initialFocus={initialFocus}
+            className={cx('ds-sheet', side !== 'right' && `ds-sheet--${side}`, side !== 'bottom' && size !== 'sm' && `ds-sheet--${size}`, className)}
+          >
             <div className="ds-sheet__header">
+              {side === 'bottom' && <span aria-hidden className="ds-sheet__grabber" />}
               <div className="ds-dialog__heading">
                 {header ?? (
                   <>

@@ -8,7 +8,8 @@ lớp nổi. Xem trực quan mọi component ở `/__ui` khi chạy `npm run dev
 
 ```text
 shared/ui/theme/      tokens.css (biến --ds-*), tailwind-theme.css (utility bg-surface…),
-                      employer-portal.css (utility của cổng NTD, tải lười)
+                      candidate-skin.css (token cổng ứng viên), employer-portal.css (utility
+                      của cổng NTD, tải lười)
 shared/ui/core/       component nguyên tử trên Base UI; mỗi component tự import CSS của nó
 shared/ui/data-table/ DataTable (+ ordering.js)
 shared/ui/layout/     AppShell, NavMenu, Page, PageHeader, Panel, Toolbar, StatTiles,
@@ -52,6 +53,9 @@ Tone dùng chung cho Badge, StatusDot, Alert, Progress: `neutral`, `brand`, `suc
 | Xác nhận có/không | `ConfirmAction` / `useConfirmAction` (`shared/ui/confirm-action`) | Dialog tự dựng, `window.confirm` |
 | Hộp thoại có form | `Dialog` (tự thành bottom sheet dưới 640px) | Modal antd |
 | Xem chi tiết không rời danh sách | `Sheet` (`size="content"` phủ vùng nội dung) | Drawer antd |
+| Menu trượt trái / tấm thao tác đáy trên điện thoại | `Sheet side="left"` / `Sheet side="bottom"` (thanh kéo, tối đa 85dvh) | Drawer antd, `BottomSheet` |
+| Cả trang không có gì để hiện (404, không có quyền, lỗi tải) | `ResultState` (`status` 404/403 có minh họa; error/success/warning/info dùng icon) | Result antd |
+| Chọn số bằng thanh trượt | `Slider` (`onChange` khi kéo, `onChangeComplete` khi thả, `formatValue`, `dots`) | Slider antd |
 | Thao tác "…" | `Menu` + `IconButton` | Dropdown antd |
 | Chọn ngắn / dài | `Select` / `Combobox` (lọc không dấu, `multiple`, `creatable`, `onSearch`) | Select antd |
 | Ngày / khoảng ngày | `DatePicker` / `DateRangePicker` (giá trị `YYYY-MM-DD`) | DatePicker antd + dayjs |
@@ -61,6 +65,24 @@ Tone dùng chung cho Badge, StatusDot, Alert, Progress: `neutral`, `brand`, `suc
 | Icon | `lucide-react` tên có hậu tố `Icon` (`SearchIcon`), logo mạng xã hội `BrandIcon` | `@ant-design/icons` |
 | Ngày giờ, số, tiền, chữ cái avatar | `shared/lib/date-time.js`, `shared/lib/format.js` | helper chép trong slice |
 | Số điện thoại VN | `shared/lib/phone.js` | regex riêng |
+
+## Skin cổng ứng viên
+
+Cổng ứng viên đổi sang design system nhưng **giữ nguyên giao diện cũ**. `PortalSkin`
+(`app/router`) đặt `data-skin="candidate"` lên `<html>` khi route thuộc cổng ứng viên;
+`candidate-skin.css` ghi đè token (`:root[data-skin='candidate']`): nút chính màu thương hiệu thô,
+control 32/24/40px, chữ nút thường, viền/chữ trung tính và màu trạng thái như antd cũ. Đặt ở
+`<html>` để Dialog/Popover/Sheet portal ra `body` cũng nhận.
+
+- Component core đọc thêm biến điều chỉnh có mặc định giữ nguyên cổng NTD: `--ds-btn-weight`,
+  `--ds-btn-px[-sm|-lg]`, `--ds-btn-font-sm|lg`, `--ds-btn-shadow`, `--ds-btn-primary-shadow`,
+  `--ds-btn-hover-border|bg|fg`, `--ds-brand-hover`, `--ds-control-px`, `--ds-control-hover-border`,
+  `--ds-focus-ring`, `--ds-radius-sheet`. Cần dáng khác thì thêm biến hoặc biến thể, không sửa CSS
+  core cho một màn.
+- Trang `/__ui` có nút chuyển skin "Mặc định" / "Ứng viên".
+- So ảnh trước/sau: `frontend/playwright.visual.config.js` (chạy tay, ngoài CI). Phản hồi API ghi
+  HAR từ backend local rồi phát lại; ảnh và HAR không commit. Dev server phải chạy cùng cổng lúc
+  ghi và lúc so (`VISUAL_BASE_URL`, mặc định `http://localhost:5193`) vì HAR khớp URL đầy đủ.
 
 ## Viết style
 

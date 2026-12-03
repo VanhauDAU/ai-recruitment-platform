@@ -1,5 +1,5 @@
 import { Suspense } from 'react'
-import { CloseOutlined } from '@ant-design/icons'
+import { XIcon } from 'lucide-react'
 import { ConfigProvider, theme as antdTheme } from 'antd'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3'
@@ -47,7 +47,7 @@ export default function AuthLayout() {
                 onClick={goBack}
                 className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] active:scale-95 dark:border-white/10 dark:bg-white/5 dark:text-gray-400"
               >
-                <CloseOutlined aria-hidden />
+                <XIcon aria-hidden />
               </button>
             )}
           </header>

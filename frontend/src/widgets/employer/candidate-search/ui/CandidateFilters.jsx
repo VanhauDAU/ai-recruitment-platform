@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useId } from 'react'
 import { educationLevelLabel, languageLabel, languageLevelLabel, positionLevelLabel } from '@/entities/application/job-fit'
 import { getJobCategories } from '@/entities/job/job'
-import { getProvinces } from '@/entities/system/location'
+import { locationQueries } from '@/entities/system/location'
 import { m } from '@/shared/config/i18n'
 import { Combobox, Field, Input, NumberField, Select } from '@/shared/ui/core'
 
@@ -35,7 +35,7 @@ export default function CandidateFilters({ value, onChange }) {
   const id = useId()
   const set = (key) => (next) => onChange({ ...value, [key]: next })
   const setText = (key) => (event) => onChange({ ...value, [key]: event.target.value })
-  const provincesQuery = useQuery({ queryKey: ['locations', 'provinces'], queryFn: getProvinces, staleTime: CATALOG_STALE })
+  const provincesQuery = useQuery(locationQueries.provinces())
   const categoriesQuery = useQuery({
     queryKey: ['job-categories', 'occupation-groups'],
     queryFn: () => getJobCategories(),

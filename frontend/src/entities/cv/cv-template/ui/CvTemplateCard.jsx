@@ -1,4 +1,4 @@
-import { CrownFilled } from '@ant-design/icons'
+import { CrownIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { templateColors, templatePreviewForColor } from '../model/template-colors'
@@ -64,7 +64,7 @@ export default function CvTemplateCard({ template, onUse, detailBasePath = '/mau
 
         {template.is_premium && (
           <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-400/95 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
-            <CrownFilled className="text-[9px]" /> PREMIUM
+            <CrownIcon className="text-[9px]" /> PREMIUM
           </span>
         )}
 

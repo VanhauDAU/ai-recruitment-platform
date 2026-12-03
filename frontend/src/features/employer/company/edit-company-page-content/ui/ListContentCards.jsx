@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 import { getJobBenefits, jobKeys } from '@/entities/job/job'
-import { getProvinces } from '@/entities/system/location'
+import { locationQueries } from '@/entities/system/location'
 import { m } from '@/shared/config/i18n'
 import { Button, Checkbox, Combobox, FormField, Input } from '@/shared/ui/core'
 import RichTextEditor from '@/shared/ui/rich-text/RichTextEditor'
@@ -161,7 +161,7 @@ function OfficeList({ limit, provinces, provincesLoading, locked }) {
 export function OfficesCard({ page, readOnly }) {
   const limit = page.registry.limits?.offices ?? 10
   const offices = (contentValue(page.content_form, 'offices') || []).map(toOffice)
-  const provincesQuery = useQuery({ queryKey: ['locations', 'provinces'], queryFn: getProvinces, staleTime: 10 * 60_000 })
+  const provincesQuery = useQuery(locationQueries.provinces())
   const provinces = asList(provincesQuery.data).map((item) => ({ value: item.id, label: item.name }))
 
   return (

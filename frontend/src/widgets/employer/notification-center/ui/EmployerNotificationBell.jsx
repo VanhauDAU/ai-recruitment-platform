@@ -1,4 +1,5 @@
 import { BellIcon } from 'lucide-react'
+import { NotificationListItem, NotificationSoundToggle } from '@/entities/notification/notification'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import {
@@ -12,8 +13,6 @@ import { useRealtimeOpen } from '@/shared/api/use-realtime'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { CountBadge, EmptyState, IconButton, Popover, QueryState, SkeletonText, TextLink } from '@/shared/ui/core'
-import NotificationListItem from '@/shared/ui/NotificationListItem'
-import NotificationSoundToggle from '@/shared/ui/NotificationSoundToggle'
 import { useEmployerNotificationRealtime } from '../model/use-employer-notification-realtime'
 import './notification-bell.css'
 

@@ -9,7 +9,7 @@
     min-height: var(--ds-control-h);
     align-items: center;
     gap: 8px;
-    padding: 0 10px;
+    padding: 0 var(--ds-control-px, 10px);
     border: 1px solid var(--ds-line-strong);
     border-radius: var(--ds-radius);
     background: var(--ds-surface);
@@ -19,11 +19,11 @@
     line-height: 1.4;
     transition: border-color 120ms ease, box-shadow 120ms ease;
   }
-  .ds-control:hover:not([data-disabled]) { border-color: var(--ds-fg-faint); }
+  .ds-control:hover:not([data-disabled]) { border-color: var(--ds-control-hover-border, var(--ds-fg-faint)); }
   .ds-control:focus-within,
   .ds-control[data-popup-open] {
     border-color: var(--ds-brand);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ds-brand) 16%, transparent);
+    box-shadow: var(--ds-focus-ring, 0 0 0 3px color-mix(in oklab, var(--ds-brand) 16%, transparent));
   }
   .ds-control[data-invalid] { border-color: var(--ds-danger); }
   .ds-control[data-invalid]:focus-within { box-shadow: 0 0 0 3px color-mix(in oklab, var(--ds-danger) 14%, transparent); }

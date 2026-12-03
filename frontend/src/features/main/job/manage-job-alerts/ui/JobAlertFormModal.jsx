@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Alert, Button, Form, Input, Modal, Radio, Select } from 'antd'
 import { useEffect } from 'react'
 import { JobCategoryTreePicker } from '@/entities/job/job'
-import { getWards } from '@/entities/system/location'
+import { locationQueries } from '@/entities/system/location'
 import {
   JOB_ALERT_EMPLOYMENT_TYPE_OPTIONS,
   JOB_ALERT_EXPERIENCE_OPTIONS,
@@ -40,10 +40,8 @@ export default function JobAlertFormModal({
   const editing = Boolean(alert)
   const title = editing ? 'Chỉnh sửa thông báo việc làm' : 'Tạo thông báo việc làm mới'
   const wardsQuery = useQuery({
-    queryKey: ['locations', 'wards', provinceId],
-    queryFn: () => getWards(provinceId),
+    ...locationQueries.wards(provinceId),
     enabled: open && Boolean(provinceId),
-    staleTime: 10 * 60 * 1000,
   })
 
   useEffect(() => {

@@ -1,8 +1,8 @@
-import { CloudUploadOutlined, FileImageOutlined, LinkOutlined, SearchOutlined } from '@ant-design/icons'
-import { Alert, Button, Empty, Input, Modal, Skeleton, Tabs, Upload } from 'antd'
+import { FileImageIcon, Link2Icon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
+import { Alert, Button, Dialog, EmptyState, FileDrop, Input, SearchInput, Skeleton, Tabs } from '@/shared/ui/core'
 
 const DEFAULT_ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024
@@ -100,12 +100,10 @@ export default function RichTextImageLibrary({
   }
 
   const upload = async (file) => {
-    if (!onUploadImage) return Upload.LIST_IGNORE
+    if (!onUploadImage) return
     if (!acceptedImageTypes.includes(file.type) || file.size > MAX_IMAGE_SIZE) {
-      const text = m.ui_image_only_supports({ hint: uploadHint })
-      setError(text)
-      message.error(text)
-      return Upload.LIST_IGNORE
+      rejectUpload()
+      return
     }
     setUploading(true)
     setError('')
@@ -123,7 +121,12 @@ export default function RichTextImageLibrary({
     } finally {
       setUploading(false)
     }
-    return Upload.LIST_IGNORE
+  }
+
+  function rejectUpload() {
+    const text = m.ui_image_only_supports({ hint: uploadHint })
+    setError(text)
+    message.error(text)
   }
 
   const insert = () => {
@@ -140,18 +143,16 @@ export default function RichTextImageLibrary({
 
   const library = (
     <div className="rich-image-library">
-      <Input
-        allowClear
+      <SearchInput
         aria-label={m.ui_image_search()}
-        prefix={<SearchOutlined />}
         placeholder={m.ui_image_search_placeholder()}
-        size="large"
+        size="lg"
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={setQuery}
       />
-      {error && <Alert className="mt-4" type="error" showIcon message={error} action={<Button size="small" onClick={() => setReloadKey((current) => current + 1)}>{m.ui_image_retry()}</Button>} />}
+      {error && <Alert className="mt-4" tone="danger" title={error} action={<Button size="sm" onClick={() => setReloadKey((current) => current + 1)}>{m.ui_image_retry()}</Button>} />}
       {loading ? (
-        <div className="rich-image-library__skeleton"><Skeleton.Image active /><Skeleton.Image active /><Skeleton.Image active /></div>
+        <div className="rich-image-library__skeleton">{[0, 1, 2].map((key) => <Skeleton key={key} height={120} radius={8} />)}</div>
       ) : items.length ? (
         <div className="rich-image-library__grid" role="listbox" aria-label={m.ui_image_library()}>
           {items.map((item) => (
@@ -170,43 +171,34 @@ export default function RichTextImageLibrary({
           ))}
         </div>
       ) : (
-        <Empty className="py-10" image={Empty.PRESENTED_IMAGE_SIMPLE} description={query ? m.ui_image_no_match() : m.ui_image_library_empty()} />
+        <EmptyState className="py-10" icon={<FileImageIcon />} description={query ? m.ui_image_no_match() : m.ui_image_library_empty()} />
       )}
     </div>
   )
 
   const uploader = (
     <div>
-      {error && <Alert className="mb-4" type="error" showIcon message={error} />}
-      <Upload.Dragger
+      {error && <Alert className="mb-4" tone="danger" title={error} />}
+      <FileDrop
         accept={acceptedImageTypes.join(',')}
-        beforeUpload={upload}
-        disabled={uploading}
-        multiple={false}
-        showUploadList={false}
-      >
-        <p className="ant-upload-drag-icon"><CloudUploadOutlined /></p>
-        <p className="ant-upload-text">{m.ui_image_drop()}</p>
-        <p className="ant-upload-hint">{uploadHint}</p>
-        {uploading && <Button className="mt-4" loading>{m.ui_image_uploading()}</Button>}
-      </Upload.Dragger>
+        disabled={uploading || !onUploadImage}
+        title={uploading ? m.ui_image_uploading() : m.ui_image_drop()}
+        hint={uploadHint}
+        onFiles={([file]) => upload(file)}
+        onReject={rejectUpload}
+      />
     </div>
   )
 
   const externalImage = (
     <div className="rich-image-library__external">
-      <Alert
-        type="info"
-        showIcon
-        message={m.ui_image_external_info()}
-        description={m.ui_image_external_warning()}
-      />
+      <Alert tone="info" title={m.ui_image_external_info()}>{m.ui_image_external_warning()}</Alert>
       <label htmlFor="rich-image-external-url">{m.ui_image_url()}</label>
       <Input
         id="rich-image-external-url"
         aria-label={m.ui_image_url()}
         placeholder="https://example.com/image.webp"
-        status={externalUrl && !isAllowedImageUrl(externalUrl) ? 'error' : undefined}
+        invalid={Boolean(externalUrl) && !isAllowedImageUrl(externalUrl)}
         value={externalUrl}
         onChange={(event) => setExternalUrl(event.target.value)}
       />
@@ -230,25 +222,27 @@ export default function RichTextImageLibrary({
     : Boolean(selected?.url)
 
   return (
-    <Modal
+    <Dialog
       className="rich-image-library-modal"
-      width={900}
+      size="xl"
       open={open}
-      title={<span><FileImageOutlined className="mr-2" />{m.ui_rich_insert_image()}</span>}
-      okText={m.ui_image_insert_into_post()}
-      cancelText={m.common_action_cancel()}
-      okButtonProps={{ disabled: !canInsert }}
-      onCancel={onCancel}
-      onOk={insert}
+      title={m.ui_rich_insert_image()}
+      onClose={onCancel}
+      footer={(
+        <>
+          <Button onClick={onCancel}>{m.common_action_cancel()}</Button>
+          <Button variant="primary" disabled={!canInsert} onClick={insert}>{m.ui_image_insert_into_post()}</Button>
+        </>
+      )}
     >
       <Tabs
-        activeKey={activeTab}
+        value={activeTab}
         onChange={(key) => { setActiveTab(key); setError('') }}
         items={[
-          { key: 'library', label: m.ui_image_library(), children: library },
-          { key: 'upload', label: m.ui_image_upload_new(), children: uploader },
+          { value: 'library', label: m.ui_image_library(), content: library },
+          { value: 'upload', label: m.ui_image_upload_new(), content: uploader },
           ...(allowExternalImage
-            ? [{ key: 'url', label: <span><LinkOutlined /> {m.ui_image_from_url()}</span>, children: externalImage }]
+            ? [{ value: 'url', icon: <Link2Icon aria-hidden />, label: m.ui_image_from_url(), content: externalImage }]
             : []),
         ]}
       />
@@ -262,6 +256,6 @@ export default function RichTextImageLibrary({
           </div>
         </div>
       )}
-    </Modal>
+    </Dialog>
   )
 }

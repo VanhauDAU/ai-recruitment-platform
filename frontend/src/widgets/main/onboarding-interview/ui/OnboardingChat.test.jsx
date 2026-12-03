@@ -13,7 +13,7 @@ vi.mock('@/entities/job/candidate-preferences', () => ({
   updateCandidateJobPreferences: mocks.updateCandidateJobPreferences,
 }))
 vi.mock('@/entities/job/job', () => ({ getJobCategories: mocks.getJobCategories }))
-vi.mock('@/entities/system/location', () => ({ getProvinces: mocks.getProvinces }))
+vi.mock('@/entities/system/location/api/location.api', () => ({ getProvinces: mocks.getProvinces }))
 
 const CATEGORIES = [
   { id: 1, name: 'Công nghệ thông tin', parent: null, category_type: 'group' },

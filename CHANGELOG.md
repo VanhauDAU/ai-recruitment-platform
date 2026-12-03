@@ -8,6 +8,16 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Nền tảng chung để cả frontend dùng một thư viện UI (đợt 1/4)
+
+- Design system có thêm `Sheet` trượt trái/đáy (thay `BottomSheet` dựa trên Drawer antd), `ResultState` cho trang 404/không có quyền/lỗi (giữ minh họa cũ) và `Slider`.
+- Skin cổng ứng viên: component core mang đúng dáng giao diện ứng viên hiện tại (màu thương hiệu, control 32px, chữ nút thường) qua token `:root[data-skin='candidate']`, để đợt sau đổi thư viện mà không đổi giao diện. Cổng NTD không đổi.
+- Spec so ảnh `playwright.visual.config.js` (chạy tay): 15 trang công khai và xác thực × 3 khung màn hình, dữ liệu phát lại từ HAR. Baseline chụp từ dev; khác biệt duy nhất đã chấp nhận là ô nhập/nút trang Quên mật khẩu về 32px như trang đăng nhập.
+- Gỡ antd khỏi trình soạn rich-text (cổng NTD hết kéo antd qua trình soạn), bộ lọc địa điểm, trang 404 chung và icon ở shared/entities; logo mạng xã hội khi chia sẻ dùng `BrandIcon`.
+- Tỉnh/phường dùng chung `locationQueries` (một khóa, một staleTime) thay 10 khai báo lệch nhau.
+- `NotificationListItem`/`NotificationSoundToggle` chuyển về `entities/notification/notification`; `ChatShowcase`/`BannerCarousel` về trang chủ; `useReducedMotion`/`prefersReducedMotion` dùng chung thay 13 chỗ tự gọi `matchMedia`.
+- Số tệp còn import antd: 374 → 358.
+
 #### Changed — Popup thông báo của ứng viên dễ đọc hơn
 
 - Header một dòng (tiêu đề + số mới, nút âm thanh, nút cài đặt dạng icon); "Đánh dấu đã đọc" xuống chân popup, chỉ hiện khi còn thông báo chưa đọc.

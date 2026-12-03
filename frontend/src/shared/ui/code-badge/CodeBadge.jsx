@@ -1,4 +1,4 @@
-import { CheckOutlined, CopyOutlined } from '@ant-design/icons'
+import { CheckIcon, CopyIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
@@ -37,7 +37,7 @@ export default function CodeBadge({ code, label, size = 'sm', className = '' }) 
       {label && <span className="code-badge__label">{label}</span>}
       <span className="code-badge__value" translate="no">{code}</span>
       <button type="button" className="code-badge__copy" onClick={copy} aria-label={copyLabel} title={copyLabel}>
-        {copied ? <CheckOutlined aria-hidden /> : <CopyOutlined aria-hidden />}
+        {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
       </button>
     </span>
   )

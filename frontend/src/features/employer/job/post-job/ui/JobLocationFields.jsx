@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { PlusIcon, Trash2Icon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
-import { getWards } from '@/entities/system/location'
+import { locationQueries } from '@/entities/system/location'
 import { m } from '@/shared/config/i18n'
 import { matchesQuery } from '@/shared/lib/text'
 import { Button, Checkbox, Combobox, FormField, IconButton, Popover, PopoverClose, SearchInput } from '@/shared/ui/core'
@@ -77,9 +77,7 @@ function WorkArea({ index, provinces, canRemove, onRemove }) {
   const workplaces = useFieldArray({ name: `${base}.workplaces` })
   const values = useWatch({ name: `${base}.workplaces` }) || []
   const wardsQuery = useQuery({
-    queryKey: ['locations', 'wards', provinceId],
-    queryFn: () => getWards(provinceId),
-    enabled: Boolean(provinceId),
+    ...locationQueries.wards(provinceId),
   })
   const wards = useMemo(() => (
     provinceId ? [{ id: provinceId, name: m.employer_job_location_all() }, ...(wardsQuery.data || [])] : []

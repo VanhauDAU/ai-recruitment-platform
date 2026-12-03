@@ -1,4 +1,4 @@
-import { ReloadOutlined } from '@ant-design/icons'
+import { RotateCwIcon } from 'lucide-react'
 import { BrandLogo } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
 
@@ -19,7 +19,7 @@ export default function MaintenanceScreen({ message, contact }) {
         <p className="maintenance__message">{message}</p>
         {contact && <p className="maintenance__contact">{m.common_maintenance_contact({ contact })}</p>}
         <button type="button" className="maintenance__retry" onClick={() => window.location.reload()}>
-          <ReloadOutlined aria-hidden="true" />
+          <RotateCwIcon aria-hidden="true" />
           {m.common_maintenance_retry()}
         </button>
       </div>

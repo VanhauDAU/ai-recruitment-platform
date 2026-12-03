@@ -27,3 +27,7 @@ blob-report/
 *.sln
 *.sw?
 src/shared/config/i18n/paraglide/
+
+# Ảnh và HAR so giao diện cục bộ (dữ liệu local, không commit)
+tests/visual/.snapshots/
+tests/visual/.har/
