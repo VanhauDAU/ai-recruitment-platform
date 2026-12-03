@@ -1,6 +1,7 @@
 import { DownloadIcon, EllipsisVerticalIcon, EyeIcon, FileTextIcon, Redo2Icon, SaveIcon, Undo2Icon } from 'lucide-react'
 import InlineText from './canvas/InlineText'
 import EditorSaveState from './EditorSaveState'
+import { m } from '@/shared/config/i18n'
 import { Button, Menu } from '@/shared/ui/core'
 
 export default function BuilderTopBar({ editor, onPreview, onSave }) {
@@ -18,7 +19,11 @@ export default function BuilderTopBar({ editor, onPreview, onSave }) {
       <Button aria-label="Lưu CV" variant="primary" shape="round" icon={<SaveIcon />} loading={editor.phase === 'saving'} disabled={editor.phase === 'conflict'} onClick={onSave}>Lưu CV</Button>
       <Menu
         align="start"
-        items={[{ key: 'export', label: 'Xuất PDF', icon: <DownloadIcon />, to: `/cv/${editor.cv.public_id}/xem` }]}
+        // PDF luôn dựng từ bản đã lưu: còn thay đổi chưa lưu thì lưu trước để file xuất
+        // ra đúng như trên builder.
+        items={[editor.phase === 'saved'
+          ? { key: 'export', label: 'Xuất PDF', icon: <DownloadIcon />, to: `/cv/${editor.cv.public_id}/xem` }
+          : { key: 'export', label: m.common_cv_export_save_first(), description: m.common_cv_export_from_saved(), icon: <DownloadIcon />, disabled: editor.phase === 'conflict', onSelect: onSave }]}
         trigger={<Button variant="ghost" aria-label="Thao tác khác" icon={<EllipsisVerticalIcon />} />}
       />
     </div>

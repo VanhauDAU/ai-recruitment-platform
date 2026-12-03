@@ -138,5 +138,7 @@
   "common_cv_format_underline": "Gạch chân (Ctrl+U)",
   "common_cv_format_bullets": "Danh sách gạch đầu dòng",
   "common_cv_format_idle_hint": "Bấm hoặc bôi đen chữ trên CV để định dạng",
-  "common_cv_format_selection_hint": "Bôi đen chữ để định dạng một phần"
+  "common_cv_format_selection_hint": "Bôi đen chữ để định dạng một phần",
+  "common_cv_export_save_first": "Lưu CV rồi xuất PDF",
+  "common_cv_export_from_saved": "PDF được tạo từ bản đã lưu"
 }

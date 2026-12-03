@@ -138,5 +138,7 @@
   "common_cv_format_underline": "Underline (Ctrl+U)",
   "common_cv_format_bullets": "Bulleted list",
   "common_cv_format_idle_hint": "Click or select text on the CV to format it",
-  "common_cv_format_selection_hint": "Select text to format part of it"
+  "common_cv_format_selection_hint": "Select text to format part of it",
+  "common_cv_export_save_first": "Save CV, then export PDF",
+  "common_cv_export_from_saved": "The PDF is created from the saved version"
 }
