@@ -4,6 +4,20 @@ from django.db.models import Q
 
 from common.db.public_id import generate_public_id
 
+# Phạm vi "connect": chỉ thông báo sinh ra từ ProCV Connect (buổi hẹn phỏng vấn).
+SCOPE_CONNECT = 'connect'
+CONNECT_EVENT_TYPES = ('interview_scheduled', 'interview_updated', 'interview_reminder')
+
+
+class CandidateNotificationQuerySet(models.QuerySet):
+    def inbox(self, user, scope=None):
+        """Only released notices on the website channel; scheduled, withdrawn or
+        web-disabled ones stay invisible. `scope='connect'` keeps the chat ones."""
+        queryset = self.filter(recipient=user, delivered_at__isnull=False, show_in_inbox=True)
+        if scope == SCOPE_CONNECT:
+            queryset = queryset.filter(event_type__in=CONNECT_EVENT_TYPES)
+        return queryset
+
 
 class CandidateNotification(models.Model):
     """One candidate-facing notice: the inbox item and its email outbox row.
@@ -70,6 +84,8 @@ class CandidateNotification(models.Model):
     email_last_error = models.TextField(blank=True)
     read_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = CandidateNotificationQuerySet.as_manager()
 
     class Meta:
         constraints = [
