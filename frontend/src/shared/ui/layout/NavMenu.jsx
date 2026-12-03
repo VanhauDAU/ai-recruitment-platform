@@ -24,16 +24,9 @@ function NavLink({ item, active }) {
   return collapsed ? <Tooltip content={item.label} side="right">{link}</Tooltip> : link
 }
 
-function NavGroup({ item, activeKey }) {
+function NavGroup({ item, activeKey, open, onToggle }) {
   const { collapsed, closeDrawer } = useShell()
   const containsActive = item.children.some((child) => child.key === activeKey)
-  const [open, setOpen] = useState(containsActive)
-  const [seenActive, setSeenActive] = useState(containsActive)
-  // Vào một trang con thì mở nhóm của nó (cập nhật trong render khi trang đổi).
-  if (containsActive !== seenActive) {
-    setSeenActive(containsActive)
-    if (containsActive) setOpen(true)
-  }
   if (collapsed) {
     return (
       <Menu
@@ -55,12 +48,13 @@ function NavGroup({ item, activeKey }) {
         className="ds-nav__item"
         aria-expanded={open}
         data-active={containsActive && !open ? '' : undefined}
-        onClick={() => setOpen((current) => !current)}
+        onClick={onToggle}
       >
         <ItemContent item={item} hideCount={open} />
         <ChevronRightIcon aria-hidden className="ds-nav__chevron" />
       </button>
-      {open && (
+      {/* Luôn gắn để thu/mở trượt mượt; `inert` khi thu để mục con không nhận focus. */}
+      <div className="ds-nav__collapse" data-open={open || undefined} inert={!open}>
         <ul className="ds-nav__children">
           {item.children.map((child) => (
             <li key={child.key}>
@@ -70,7 +64,7 @@ function NavGroup({ item, activeKey }) {
             </li>
           ))}
         </ul>
-      )}
+      </div>
     </>
   )
 }
@@ -79,17 +73,40 @@ function NavGroup({ item, activeKey }) {
  * Menu điều hướng của AppShell. `items`: `[{ key, label, icon, to, count?, countLabel?, countMuted? }]`
  * (`countMuted`: số xám cho việc chưa gấp), nhóm mở/thu `{ key, label, icon, children: [...] }` (tự
  * mở khi đang ở trang con, đang mở thì ẩn số tổng; sidebar thu gọn thì thành menu bật ra),
- * `{ type: 'divider' }`. `activeKey` là mục đang mở (nơi dùng tự quy trang chi
- * tiết về mục cha).
+ * `{ type: 'divider' }`. `activeKey` là mục đang mở (nơi dùng tự quy trang chi tiết về mục cha).
+ * `accordion`: mỗi lúc chỉ mở một nhóm, mở nhóm này thì nhóm kia tự thu (menu nhiều nhóm vẫn gọn).
+ * `defaultOpenKey`: nhóm mở sẵn khi trang hiện tại không thuộc nhóm nào.
  */
-export default function NavMenu({ items, activeKey }) {
+export default function NavMenu({ items, activeKey, accordion = false, defaultOpenKey }) {
+  const activeGroup = items.find((item) => item.children?.some((child) => child.key === activeKey))?.key
+  const [openKeys, setOpenKeys] = useState(() => {
+    const initial = activeGroup ?? defaultOpenKey
+    return new Set(initial ? [initial] : [])
+  })
+  const [seenGroup, setSeenGroup] = useState(activeGroup)
+  // Vào trang con của nhóm khác thì mở nhóm đó (cập nhật trong render khi trang đổi).
+  if (seenGroup !== activeGroup) {
+    setSeenGroup(activeGroup)
+    if (activeGroup) setOpenKeys((current) => (accordion ? new Set([activeGroup]) : new Set([...current, activeGroup])))
+  }
+  const toggle = (key) => setOpenKeys((current) => {
+    if (current.has(key)) {
+      const next = new Set(current)
+      next.delete(key)
+      return next
+    }
+    return accordion ? new Set([key]) : new Set([...current, key])
+  })
+
   return (
     <ul className="ds-nav">
       {items.map((item, index) => {
         if (item.type === 'divider') return <li key={item.key ?? `divider-${index}`} className="ds-nav__divider" role="separator" />
         return (
           <li key={item.key}>
-            {item.children ? <NavGroup item={item} activeKey={activeKey} /> : <NavLink item={item} active={item.key === activeKey} />}
+            {item.children
+              ? <NavGroup item={item} activeKey={activeKey} open={openKeys.has(item.key)} onToggle={() => toggle(item.key)} />
+              : <NavLink item={item} active={item.key === activeKey} />}
           </li>
         )
       })}

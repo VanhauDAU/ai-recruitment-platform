@@ -57,9 +57,9 @@ const ICONS = {
 }
 const USERS_SUMMARY_PARAMS = { scope: 'users' }
 
-/** Cây menu quản trị (đã gắn số hàng chờ) → mục của NavMenu; số chỉ đỏ khi có việc quá hạn. */
-function toNavItems(nodes) {
-  return nodes.map((node) => ({
+/** Một mục của cây menu quản trị (đã gắn số hàng chờ) → mục NavMenu; số chỉ đỏ khi có việc quá hạn. */
+function toNavItem(node) {
+  return {
     key: node.key,
     label: node.label,
     icon: node.iconKey ? ICONS[node.iconKey] ?? <LayoutDashboardIcon /> : undefined,
@@ -69,8 +69,17 @@ function toNavItems(nodes) {
     countLabel: (node.badgeOverdue ? m.admin_nav_pending_count_overdue : m.admin_nav_pending_count)({
       count: formatNumber(node.badgeCount),
     }),
-    ...(node.children ? { children: toNavItems(node.children) } : {}),
-  }))
+    ...(node.children ? { children: node.children.map(toNavItem) } : {}),
+  }
+}
+
+/** Mục cấp một của menu, có gạch ngang nhẹ ngăn trước và sau mỗi nhóm để các khối tách bạch. */
+function toNavItems(nodes) {
+  return nodes.flatMap((node, index) => {
+    const previous = nodes[index - 1]
+    const divider = previous && (node.children || previous.children) ? [{ type: 'divider', key: `divider-${node.key}` }] : []
+    return [...divider, toNavItem(node)]
+  })
 }
 
 /** Badge hàng chờ: socket báo đổi thì làm mới ngay, polling chỉ là dự phòng khi socket đóng. */
@@ -125,6 +134,7 @@ export default function AdminWorkspaceLayout() {
   const navItems = useMemo(() => toNavItems(navigation), [navigation])
   const destinations = useMemo(() => flattenAdminNavigation(navigation), [navigation])
   const activeKey = findActiveAdminNavigation(navigation, pathname, search)?.key
+  const defaultOpenKey = navigation.find((node) => node.defaultOpen)?.key
   const palette = useAdminCommandPalette({ enabled: isAdmin })
   const isSuperuser = Boolean(adminAccess?.isSuperuser)
 
@@ -137,7 +147,7 @@ export default function AdminWorkspaceLayout() {
         storageKey="procv_admin_sidebar_collapsed"
         brand={<AdminBrand />}
         brandCompact={<AdminBrand compact />}
-        nav={<NavMenu items={navItems} activeKey={activeKey} />}
+        nav={<NavMenu items={navItems} activeKey={activeKey} defaultOpenKey={defaultOpenKey} accordion />}
         topbarStart={<AdminSearchButton onClick={palette.openPalette} />}
         topbar={(
           <>

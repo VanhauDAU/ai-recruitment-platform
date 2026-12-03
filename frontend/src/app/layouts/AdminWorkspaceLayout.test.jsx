@@ -96,16 +96,33 @@ describe('AdminWorkspaceLayout', () => {
     expect(sidebar().getByRole('link', { name: /Bảo mật & dữ liệu/ })).toHaveAttribute('href', '/quan-tri/bao-mat')
   })
 
-  it('links every destination and marks the dashboard as the current page', async () => {
+  it('opens the review queues first and keeps one group open at a time', async () => {
     const user = userEvent.setup()
     useSession.mockReturnValue({ user: superuser(), logout: vi.fn() })
     renderLayout()
 
     expect(sidebar().getByRole('link', { name: 'Tổng quan' })).toHaveAttribute('aria-current', 'page')
-    await user.click(sidebar().getByRole('button', { name: /Cần xử lý/ }))
+    const queues = sidebar().getByRole('button', { name: /Cần xử lý/ })
+    const content = sidebar().getByRole('button', { name: /Nội dung/ })
+    expect(queues).toHaveAttribute('aria-expanded', 'true')
     expect(sidebar().getByRole('link', { name: 'Hậu kiểm nội dung' })).toHaveAttribute('href', '/quan-tri/cong-ty?tab=content-changes')
-    await user.click(sidebar().getByRole('button', { name: /Nội dung/ }))
+
+    await user.click(content)
+    expect(content).toHaveAttribute('aria-expanded', 'true')
+    expect(queues).toHaveAttribute('aria-expanded', 'false')
     expect(sidebar().getByRole('link', { name: 'Mẫu CV' })).toHaveAttribute('href', '/quan-tri/cv/tong-quan')
+    await user.click(content)
+    expect(content).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('separates every group from its neighbours with a divider', () => {
+    useSession.mockReturnValue({ user: superuser(), logout: vi.fn() })
+    renderLayout()
+
+    const rows = [...screen.getByTestId('workspace-sidebar').querySelector('.ds-nav').children]
+    const kinds = rows.map((row) => (row.getAttribute('role') === 'separator' ? '|' : row.querySelector('[aria-expanded]') ? 'G' : 'L'))
+    // Tổng quan | 5 nhóm, mỗi nhóm cách nhau | Bảo mật và Cấu hình liền nhau.
+    expect(kinds.join('')).toBe('L|G|G|G|G|G|LL')
   })
 
   it('counts queues on their leaves, totals the closed group and marks overdue work', async () => {
@@ -113,12 +130,12 @@ describe('AdminWorkspaceLayout', () => {
     useSession.mockReturnValue({ user: superuser(), logout: vi.fn() })
     renderLayout()
 
-    const queues = sidebar().getByRole('button', { name: /Cần xử lý/ })
-    expect(await within(queues).findByLabelText('16 mục đang chờ, có mục quá hạn')).not.toHaveClass('ds-count--muted')
-    await user.click(queues)
-    expect(within(sidebar().getByRole('link', { name: /^Xác thực NTD/ })).getByLabelText('3 mục đang chờ'))
+    expect(await within(sidebar().getByRole('link', { name: /^Xác thực NTD/ })).findByLabelText('3 mục đang chờ'))
       .toHaveClass('ds-count--muted')
     expect(sidebar().getByRole('link', { name: /^Báo cáo tin/ })).toContainElement(sidebar().getByLabelText('4 mục đang chờ, có mục quá hạn'))
+    const queues = sidebar().getByRole('button', { name: /Cần xử lý/ })
+    await user.click(queues)
+    expect(within(queues).getByLabelText('16 mục đang chờ, có mục quá hạn')).not.toHaveClass('ds-count--muted')
     expect(screen.getByRole('button', { name: '16 mục cần xử lý, 1 quá hạn' })).toBeInTheDocument()
   })
 
