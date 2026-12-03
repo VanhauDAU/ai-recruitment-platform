@@ -5,7 +5,8 @@ import { OwnerCvVersionView, SharedCvVersionView } from './CvVersionReadOnly'
 
 const preview = vi.fn()
 
-vi.mock('@/entities/cv/cv', () => ({
+vi.mock('@/entities/cv/cv', async () => ({
+  ...(await vi.importActual('@/entities/cv/cv/api/cv.keys')),
   FittedCvPreview: (props) => {
     preview(props)
     return <div data-testid="immutable-preview">{props.rendererKey}</div>

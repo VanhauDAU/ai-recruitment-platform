@@ -6,7 +6,7 @@ import {
   createCandidateJobAlert,
   getCandidateJobAlerts,
 } from '@/entities/job/candidate-job-alert'
-import { getJobCategories, jobKeys } from '@/entities/job/job'
+import { jobQueries } from '@/entities/job/job'
 import { locationQueries } from '@/entities/system/location'
 import { useSession } from '@/entities/account/session'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
@@ -29,8 +29,7 @@ export default function CreateJobAlertModal({ initialValues, onClose, onCreated,
     retry: false,
   })
   const categoriesQuery = useQuery({
-    queryKey: jobKeys.categories,
-    queryFn: () => getJobCategories(),
+    ...jobQueries.categories(),
     enabled: open,
     staleTime: CATALOG_STALE_TIME,
   })

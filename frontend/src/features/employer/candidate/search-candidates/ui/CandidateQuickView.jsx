@@ -7,7 +7,8 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Sheet, SkeletonText } from '@/shared/ui/core'
-import { candidateSearchKeys, getCandidateSearchDetail, inviteSearchCandidate } from '../api/candidate-search.api'
+import { getCandidateSearchDetail, inviteSearchCandidate } from '../api/candidate-search.api'
+import { candidateSearchKeys } from '../api/candidate-search.keys'
 import { candidateStateLabel } from '../model/invitation-state'
 
 /** Xem nhanh một ứng viên: hồ sơ trích xuất ẩn danh, mức phù hợp với tin, mời kết nối. */

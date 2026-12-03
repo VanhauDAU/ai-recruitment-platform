@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { getSiteSettings } from '../api/site-settings.api'
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo } from 'react'
+import { siteSettingsQueries } from '../api/site-settings.queries'
 import { DEFAULT_SITE_SETTINGS, SiteSettingsContext } from './site-settings-context'
 import { settingText } from './use-site-settings'
 
@@ -43,44 +44,10 @@ function ensureFaviconLink() {
   return link
 }
 
-const RETRY_DELAYS_MS = [250, 750]
-
-function wait(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
 export default function SiteSettingsProvider({ children }) {
-  const [settings, setSettings] = useState(DEFAULT_SITE_SETTINGS)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const requestId = useRef(0)
-
-  const loadSettings = useCallback(async () => {
-    const currentRequest = ++requestId.current
-    setLoading(true)
-    setError(null)
-
-    for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
-      try {
-        const data = await getSiteSettings()
-        if (currentRequest === requestId.current) setSettings(mergeSettings(data))
-        break
-      } catch (nextError) {
-        if (attempt === RETRY_DELAYS_MS.length) {
-          if (currentRequest === requestId.current) setError(nextError)
-          break
-        }
-        await wait(RETRY_DELAYS_MS[attempt])
-      }
-    }
-
-    if (currentRequest === requestId.current) setLoading(false)
-  }, [])
-
-  useEffect(() => {
-    loadSettings()
-    return () => { requestId.current += 1 }
-  }, [loadSettings])
+  const query = useQuery(siteSettingsQueries.public())
+  const { data, error, isFetching: loading, refetch: retry } = query
+  const settings = useMemo(() => mergeSettings(data), [data])
 
   useEffect(() => {
     const primaryColor = settingText(settings.brand_primary_color, DEFAULT_SITE_SETTINGS.brand_primary_color)
@@ -100,8 +67,8 @@ export default function SiteSettingsProvider({ children }) {
   }, [settings.brand_favicon_url])
 
   const value = useMemo(
-    () => ({ settings, loading, error, retry: loadSettings }),
-    [settings, loading, error, loadSettings],
+    () => ({ settings, loading, error, retry }),
+    [settings, loading, error, retry],
   )
 
   return (

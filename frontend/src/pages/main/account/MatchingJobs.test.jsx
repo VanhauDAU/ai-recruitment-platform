@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('@/entities/job/candidate-preferences', () => ({
-  AI_RECOMMENDATION_QUERY_KEY: ['candidate', 'ai-recommendation'],
+  candidatePreferenceKeys: { aiRecommendation: ['candidate', 'ai-recommendation'] },
   getAiRecommendation: vi.fn().mockResolvedValue({ enabled: false }),
   updateAiRecommendation: mocks.updateAiRecommendation,
 }))

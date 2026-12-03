@@ -1,4 +1,5 @@
 export { bannerKeys } from './api/banner.keys'
+export { bannerQueries } from './api/banner.queries'
 export {
   createAdminBanner,
   deleteAdminBanner,

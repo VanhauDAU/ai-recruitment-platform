@@ -41,7 +41,7 @@ export default function DocumentPreviewPanel({ verificationCase, document }) {
   const kind = documentPreviewKind(contentType)
   const imageError = Boolean(objectUrl) && brokenImageUrl === objectUrl
   const text = useQuery({
-    queryKey: [...adminEmployerVerificationKeys.document(caseId, document?.public_id), 'text', query.dataUpdatedAt],
+    queryKey: adminEmployerVerificationKeys.documentText(caseId, document?.public_id, query.dataUpdatedAt),
     queryFn: async () => (await blob.text()).slice(0, TEXT_LIMIT),
     enabled: kind === 'text' && Boolean(blob),
     staleTime: Infinity,

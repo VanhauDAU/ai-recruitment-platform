@@ -7,7 +7,7 @@ import { setCvRecruiterSearchable } from '@/entities/cv/cv'
 import EnableCvSearchBanner from './EnableCvSearchBanner'
 
 vi.mock('@/entities/job/candidate-preferences', () => ({
-  RECRUITER_VISIBILITY_QUERY_KEY: ['candidate', 'recruiter-visibility'],
+  candidatePreferenceKeys: { recruiterVisibility: ['candidate', 'recruiter-visibility'] },
   getRecruiterVisibility: vi.fn(),
   updateRecruiterVisibility: vi.fn(),
 }))

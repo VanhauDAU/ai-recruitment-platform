@@ -28,7 +28,7 @@ export function usePostStatusAction({ onDone } = {}) {
     },
     onSuccess: async (results, { posts, action }) => {
       const failed = results.filter((result) => result.status === 'rejected')
-      results.forEach((result) => result.status === 'fulfilled' && invalidatePublicBlogCache(result.value.slug || result.post.slug))
+      if (results.length > failed.length) invalidatePublicBlogCache(queryClient)
       await queryClient.invalidateQueries({ queryKey: adminBlogKeys.root })
       close()
       onDone?.()

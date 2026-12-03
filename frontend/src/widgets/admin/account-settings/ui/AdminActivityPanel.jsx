@@ -10,7 +10,7 @@ import {
   useAdminAccess,
 } from '@/entities/account/admin-access'
 import { useSession } from '@/entities/account/session'
-import { groupSessions, listSessionHistory } from '@/features/common/account/session-management'
+import { groupSessions, listSessionHistory, sessionManagementKeys } from '@/features/common/account/session-management'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Badge, EmptyState, Pagination, QueryState, Select, Switch } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
@@ -44,7 +44,7 @@ function sortSessions(rows, ordering) {
 
 function LoginHistoryPanel() {
   const [ordering, setOrdering] = useState('')
-  const history = useQuery({ queryKey: ['auth-sessions', 'history'], queryFn: listSessionHistory })
+  const history = useQuery({ queryKey: sessionManagementKeys.history, queryFn: listSessionHistory })
   return (
     <Panel flush title="Lịch sử đăng nhập" description="Mỗi thiết bị/IP chỉ hiển thị một lần. Nếu thấy thiết bị lạ, hãy đổi mật khẩu ngay.">
       <QueryState

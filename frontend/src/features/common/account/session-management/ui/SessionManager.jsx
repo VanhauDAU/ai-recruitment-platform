@@ -5,9 +5,9 @@ import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, QueryState, SkeletonText } from '@/shared/ui/core'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 import { listSessions, revokeOtherSessions, revokeSession } from '../api/session-management.api'
+import { sessionManagementKeys } from '../api/session-management.keys'
 import { groupSessions } from '../model/group-sessions'
 
-const SESSIONS_KEY = ['auth-sessions']
 const MOBILE_DEVICE = /iphone|ipad|android|mobile/i
 
 function timeAgo(iso) {
@@ -25,9 +25,9 @@ function timeAgo(iso) {
  */
 export default function SessionManager({ heading = true }) {
   const queryClient = useQueryClient()
-  const query = useQuery({ queryKey: SESSIONS_KEY, queryFn: listSessions })
+  const query = useQuery({ queryKey: sessionManagementKeys.active, queryFn: listSessions })
   const sessions = groupSessions(Array.isArray(query.data) ? query.data : [])
-  const invalidate = () => queryClient.invalidateQueries({ queryKey: SESSIONS_KEY })
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: sessionManagementKeys.all })
   const revokeOne = useMutation({
     mutationFn: revokeSession,
     onSuccess: () => { toast.success(m.account_sessions_revoked()); invalidate() },

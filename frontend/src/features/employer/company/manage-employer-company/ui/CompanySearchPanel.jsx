@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Building2Icon, PlusIcon, SearchXIcon } from 'lucide-react'
 import { useState } from 'react'
-import { getEmployerCompanyList, joinEmployerCompany } from '@/entities/account/employer-profile'
+import { employerProfileKeys, getEmployerCompanyList, joinEmployerCompany } from '@/entities/account/employer-profile'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
@@ -38,7 +38,7 @@ export default function CompanySearchPanel({ onLinked, onCreateInstead }) {
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(1)
   const companiesQuery = useQuery({
-    queryKey: ['employer', 'companies', query, page],
+    queryKey: employerProfileKeys.companyDirectoryPage(query, page),
     queryFn: () => getEmployerCompanyList({ query, page }),
     placeholderData: (previous) => previous,
   })

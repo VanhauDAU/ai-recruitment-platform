@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { estimateAdminCvGeneration, generateAdminCvSamples, getAdminCvGenerations } from '@/entities/cv/cv-template'
+import { adminCvKeys, estimateAdminCvGeneration, generateAdminCvSamples, getAdminCvGenerations } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatNumber } from '@/shared/lib/format'
@@ -55,9 +55,9 @@ export default function GenerateSamplesModal({ open, positions, initialPositionI
   const [batchId, setBatchId] = useState(null)
   const count = positionIds.length * locales.length * bands.length
   const tooMany = count > MAX_BATCH
-  const estimate = useQuery({ queryKey: ['admin-cv-generation-estimate', count], queryFn: () => estimateAdminCvGeneration(count), enabled: open && count > 0 && !tooMany })
+  const estimate = useQuery({ queryKey: adminCvKeys.generationEstimate(count), queryFn: () => estimateAdminCvGeneration(count), enabled: open && count > 0 && !tooMany })
   const generations = useQuery({
-    queryKey: ['admin-cv-generations', batchId],
+    queryKey: adminCvKeys.generations(batchId),
     queryFn: () => getAdminCvGenerations(batchId),
     enabled: Boolean(batchId),
     refetchInterval: (query) => (query.state.data?.every(isDone) ? false : 3000),

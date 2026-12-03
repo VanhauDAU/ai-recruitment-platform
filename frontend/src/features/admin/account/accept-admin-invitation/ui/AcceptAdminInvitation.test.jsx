@@ -12,7 +12,7 @@ const api = vi.hoisted(() => ({
 
 vi.mock('@/entities/account/admin-account', () => ({
   acceptAdminInvitation: api.acceptAdminInvitation,
-  adminAccountKeys: { all: ['admin-accounts'] },
+  adminAccountKeys: { all: ['admin-accounts'], invitationValidation: (token) => ['admin-accounts', 'invitation-validation', token] },
   validateAdminInvitation: api.validateAdminInvitation,
 }))
 

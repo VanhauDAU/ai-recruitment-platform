@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { LoaderCircleIcon } from 'lucide-react'
 import { useState } from 'react'
 import { FittedCvPreview } from '@/entities/cv/cv'
-import { DEFAULT_CV_EXPERIENCE_BAND, adminCvTemplates, previewAdminTemplate } from '@/entities/cv/cv-template'
+import { adminCvKeys, DEFAULT_CV_EXPERIENCE_BAND, adminCvTemplates, previewAdminTemplate } from '@/entities/cv/cv-template'
 import { m } from '@/shared/config/i18n'
 import { Alert, Segmented, Select } from '@/shared/ui/core'
 import { BANDS, LOCALES } from '../model/catalog'
@@ -16,11 +16,11 @@ export default function CandidatePreviewPanel({ positionPublicId, positionName }
   const [band, setBand] = useState(DEFAULT_CV_EXPERIENCE_BAND)
   const [locale, setLocale] = useState('vi-VN')
   const [templateId, setTemplateId] = useState()
-  const templates = useQuery({ queryKey: ['admin-cv-templates'], queryFn: () => adminCvTemplates.list() })
+  const templates = useQuery({ queryKey: adminCvKeys.templates, queryFn: () => adminCvTemplates.list() })
   const published = (templates.data || []).filter((template) => template.current_published_version_id)
   const template = published.find((item) => item.public_id === templateId) || published[0]
   const preview = useQuery({
-    queryKey: ['admin-cv-position-preview', positionPublicId, band, locale, template?.public_id],
+    queryKey: adminCvKeys.positionPreview(positionPublicId, band, locale, template?.public_id),
     queryFn: () => previewAdminTemplate(template.public_id, { position_public_id: positionPublicId, experience_band: band, locale }),
     enabled: Boolean(template),
     placeholderData: keepPreviousData,

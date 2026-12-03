@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { ChevronDownIcon, LoaderCircleIcon } from 'lucide-react'
 import { Link, useParams } from 'react-router'
-import { getBanners } from '@/entities/content/banner'
+import { bannerQueries } from '@/entities/content/banner'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
-import { BLOG_ROOT, getBlogCategories, getBlogPosts } from '@/entities/content/blog'
+import { BLOG_ROOT, blogQueries } from '@/entities/content/blog'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
 import { BlogCategoryNav } from './ui/BlogCategoryBar'
 import { BlogCardRow } from './ui/BlogCard'
 import BlogInlineBanner from './ui/BlogInlineBanner'
 import FeaturedPosts, { SectionHeading } from './ui/FeaturedPosts'
+import { useBlogPostFeed } from './model/use-blog-post-feed'
 import { EmptyState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
 
 const PAGE_SIZE = 12
@@ -18,43 +20,16 @@ const PAGE_SIZE = 12
 export default function BlogCategory() {
   const { categorySlug } = useParams()
   const { settings } = useSiteSettings()
-  const [categories, setCategories] = useState([])
-  const [banners, setBanners] = useState([])
-  const [posts, setPosts] = useState([])
-  const [page, setPage] = useState(1)
-  const [hasMore, setHasMore] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [loadingMore, setLoadingMore] = useState(false)
+  const { data: categories = [] } = useQuery(blogQueries.categories())
+  const { data: banners = [] } = useQuery(bannerQueries.public('blog_inline'))
+  // Đổi danh mục -> khóa mới, danh sách về trang đầu.
+  const { posts, loading, hasMore, loadingMore, loadMore } = useBlogPostFeed({ category: categorySlug }, { pageSize: PAGE_SIZE })
 
   const pageTitle = settingText(settings.blog_page_title, 'Cẩm nang nghề nghiệp')
   const activeCategory = useMemo(
     () => categories.find((c) => c.slug === categorySlug),
     [categories, categorySlug],
   )
-
-  useEffect(() => {
-    let cancelled = false
-    getBlogCategories().then((data) => { if (!cancelled) setCategories(data || []) }).catch(() => {})
-    getBanners('blog_inline').then((data) => { if (!cancelled) setBanners(data || []) }).catch(() => {})
-    return () => { cancelled = true }
-  }, [])
-
-  // Đổi danh mục -> reset danh sách và nạp trang đầu.
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    setPosts([])
-    setPage(1)
-    getBlogPosts({ category: categorySlug, page: 1, page_size: PAGE_SIZE })
-      .then((res) => {
-        if (cancelled) return
-        setPosts(res.results || [])
-        setHasMore(Boolean(res.next))
-      })
-      .catch(() => { if (!cancelled) { setPosts([]); setHasMore(false) } })
-      .finally(() => { if (!cancelled) setLoading(false) })
-    return () => { cancelled = true }
-  }, [categorySlug])
 
   useDocumentMetadata(
     activeCategory
@@ -65,21 +40,6 @@ export default function BlogCategory() {
         }
       : null,
   )
-
-  async function loadMore() {
-    const nextPage = page + 1
-    setLoadingMore(true)
-    try {
-      const res = await getBlogPosts({ category: categorySlug, page: nextPage, page_size: PAGE_SIZE })
-      setPosts((prev) => [...prev, ...(res.results || [])])
-      setPage(nextPage)
-      setHasMore(Boolean(res.next))
-    } catch {
-      setHasMore(false)
-    } finally {
-      setLoadingMore(false)
-    }
-  }
 
   const featured = posts.slice(0, 4)
   const listed = posts.slice(4)

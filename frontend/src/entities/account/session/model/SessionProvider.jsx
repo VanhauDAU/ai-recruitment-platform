@@ -4,11 +4,13 @@ import { useNavigate } from 'react-router'
 import { changeLocale, m } from '@/shared/config/i18n'
 import { adminPath, employerAppPath, getCurrentPortal } from '@/shared/config/portals'
 import { getCurrentSessionUser, logoutAllDevices, logoutCurrentPortal } from '../api/session.api'
+import { sessionKeys } from '../api/session.keys'
 import SessionContext from './session-context'
 import {
   clearAllPortalSessions,
   clearCurrentPortalSession,
   clearTokens,
+  getAccessToken,
   subscribeToSessionExpired,
   subscribeToSessionLogout,
   subscribeToPermissionDenied,
@@ -94,7 +96,13 @@ export default function SessionProvider({ children }) {
 
   const refreshSession = useCallback(async () => {
     try {
-      const currentUser = await getCurrentSessionUser()
+      // Strict Mode/gọi chồng nhau dùng chung một request: refresh token xoay vòng chỉ dùng được một lần.
+      const currentUser = await queryClient.fetchQuery({
+        queryKey: sessionKeys.current(getAccessToken()),
+        queryFn: getCurrentSessionUser,
+        staleTime: 0,
+        gcTime: 0,
+      })
       setUser(currentUser)
       lastRefreshAt.current = Date.now()
       return currentUser
@@ -102,7 +110,7 @@ export default function SessionProvider({ children }) {
       clearCurrentSession()
       throw error
     }
-  }, [clearCurrentSession])
+  }, [clearCurrentSession, queryClient])
 
   const restoreSession = useCallback(async () => {
     try {

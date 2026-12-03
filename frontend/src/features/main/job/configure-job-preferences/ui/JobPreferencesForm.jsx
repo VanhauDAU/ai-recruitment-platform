@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { FormProvider, useWatch } from 'react-hook-form'
 import { ListIcon, UserIcon } from 'lucide-react'
-import { RECRUITER_VISIBILITY_QUERY_KEY } from '@/entities/job/candidate-preferences'
+import { cvKeys } from '@/entities/cv/cv'
+import { candidatePreferenceKeys } from '@/entities/job/candidate-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
@@ -69,8 +70,8 @@ export default function JobPreferencesForm({ preference, profile, onProfileSaved
         saveJobPreferences({ ...preferenceValues, preferred_skill_ids: preservedSkillIds }, preference),
         variant === 'settings' ? onProfileSaved?.({ gender }) : null,
       ])
-      queryClient.invalidateQueries({ queryKey: RECRUITER_VISIBILITY_QUERY_KEY })
-      if (!saved.recruiter_visibility_consent) queryClient.invalidateQueries({ queryKey: ['my-cvs'] })
+      queryClient.invalidateQueries({ queryKey: candidatePreferenceKeys.recruiterVisibility })
+      if (!saved.recruiter_visibility_consent) queryClient.invalidateQueries({ queryKey: cvKeys.mine })
       toast.success('Đã lưu nhu cầu công việc của bạn.')
       onSaved?.(saved)
     } catch (error) {

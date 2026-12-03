@@ -8,6 +8,7 @@ import {
   hasVerificationFlowParam,
   resolveEmployerVerificationState,
 } from '@/entities/account/employer-profile'
+import { employerDashboardKeys } from '@/entities/dashboard/employer-dashboard'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
@@ -81,7 +82,7 @@ export function useEmployerDocument({ stepKey, route }) {
     const [profileResult, documentsResult] = await Promise.all([
       profileQuery.refetch(),
       documents ? documentsQuery.refetch() : null,
-      queryClient.invalidateQueries({ queryKey: ['employer-dashboard'] }),
+      queryClient.invalidateQueries({ queryKey: employerDashboardKeys.all }),
     ])
     return {
       profile: profileResult?.data || profileQuery.data || {},

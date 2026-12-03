@@ -3,6 +3,7 @@ import { CheckIcon, HistoryIcon, LoaderCircleIcon, RocketIcon } from 'lucide-rea
 import { useState } from 'react'
 import { RENDERER_CONTRACTS } from '@/entities/cv/cv'
 import {
+  adminCvKeys,
   adminCvTemplates,
   configureAdminTemplateVersion,
   createAdminTemplateVersion,
@@ -28,7 +29,7 @@ import TemplatePreview from './editor/TemplatePreview'
 import LayoutPicker from './LayoutPicker'
 
 function SaveState({ publicId }) {
-  const saving = useIsMutating({ mutationKey: ['admin-cv-template-save', publicId] })
+  const saving = useIsMutating({ mutationKey: adminCvKeys.templateSave(publicId) })
   return (
     <span className="hidden items-center gap-1 text-xs text-fg-muted sm:flex" aria-live="polite">
       {saving
@@ -95,17 +96,17 @@ function Editor({ template }) {
   const [pane, setPane] = useState('settings')
   const [historyOpen, setHistoryOpen] = useState(false)
   const [publishOpen, setPublishOpen] = useState(false)
-  const queryKey = ['admin-cv-template', publicId]
+  const queryKey = adminCvKeys.template(publicId)
   const draft = draftVersion(template)
   const working = draft || publishedVersion(template)
   const checklist = useQuery({
-    queryKey: ['admin-cv-checklist', publicId, draft?.id],
+    queryKey: adminCvKeys.checklist(publicId, draft?.id),
     queryFn: () => getAdminTemplateChecklist(publicId, draft.id),
     enabled: Boolean(draft),
   })
 
   const save = useMutation({
-    mutationKey: ['admin-cv-template-save', publicId],
+    mutationKey: adminCvKeys.templateSave(publicId),
     scope: { id: `admin-cv-template-${publicId}` },
     mutationFn: async ({ kind, payload }) => {
       if (kind === 'info') return { template: await adminCvTemplates.update(publicId, payload) }
@@ -116,8 +117,8 @@ function Editor({ template }) {
     },
     onSuccess: ({ template: next, version }) => {
       queryClient.setQueryData(queryKey, (current) => next || replaceVersion(current, version))
-      queryClient.invalidateQueries({ queryKey: ['admin-cv-templates'] })
-      queryClient.invalidateQueries({ queryKey: ['admin-cv-checklist', publicId] })
+      queryClient.invalidateQueries({ queryKey: adminCvKeys.templates })
+      queryClient.invalidateQueries({ queryKey: adminCvKeys.checklists(publicId) })
     },
     onError: (error) => {
       toast.error(getApiErrorMessage(error, m.admin_cv_save_failed()))
@@ -129,7 +130,7 @@ function Editor({ template }) {
     onSuccess: () => {
       setPublishOpen(false)
       queryClient.invalidateQueries({ queryKey })
-      queryClient.invalidateQueries({ queryKey: ['admin-cv-templates'] })
+      queryClient.invalidateQueries({ queryKey: adminCvKeys.templates })
       toast.success(m.admin_cv_published())
     },
     onError: (error) => toast.error(getApiErrorMessage(error, m.admin_cv_publish_failed())),
@@ -198,7 +199,7 @@ function Editor({ template }) {
 // lưu. Mẫu đang hiển thị được sửa trên bản nháp (tạo tự động ở thay đổi đầu tiên);
 // ứng viên chỉ thấy thay đổi sau khi xuất bản.
 export default function AdminCvTemplateEditor({ publicId }) {
-  const query = useQuery({ queryKey: ['admin-cv-template', publicId], queryFn: () => getAdminCvTemplate(publicId) })
+  const query = useQuery({ queryKey: adminCvKeys.template(publicId), queryFn: () => getAdminCvTemplate(publicId) })
   return (
     <QueryState query={query} skeleton={<SkeletonText lines={10} />} errorTitle={m.admin_cv_template_error()}>
       {(template) => <Editor template={template} />}

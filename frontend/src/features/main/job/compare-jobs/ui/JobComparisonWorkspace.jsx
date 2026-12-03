@@ -5,9 +5,8 @@ import { Link, useSearchParams } from 'react-router'
 import {
   companyInitial,
   formatSalary,
-  getJobDetail,
   jobDetailPath,
-  jobKeys,
+  jobQueries,
   VerifiedEmployerBadge,
 } from '@/entities/job/job'
 import { toast } from '@/shared/lib/toast'
@@ -225,8 +224,7 @@ export default function JobComparisonWorkspace() {
   )
   const queries = useQueries({
     queries: slugs.map((slug) => ({
-      queryKey: jobKeys.detail(slug),
-      queryFn: () => getJobDetail(slug),
+      ...jobQueries.detail(slug),
       retry: (failureCount, error) => !isNotFound(error) && failureCount < 1,
     })),
   })

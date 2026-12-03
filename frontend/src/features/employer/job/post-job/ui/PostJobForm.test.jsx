@@ -9,7 +9,7 @@ import PostJobForm from './PostJobForm'
 
 const toastModule = vi.hoisted(() => ({ toast: { warning: vi.fn() } }))
 
-vi.mock('@/entities/job/job', async (importOriginal) => ({
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({
   ...await importOriginal(),
   getJobBenefits: vi.fn().mockResolvedValue([]),
   getJobLanguages: vi.fn().mockResolvedValue([]),

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleMinusIcon, PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useId, useState } from 'react'
 import { FormProvider, useFieldArray } from 'react-hook-form'
-import { adminCvPositionFields } from '@/entities/cv/cv-template'
+import { adminCvKeys, adminCvPositionFields } from '@/entities/cv/cv-template'
 import { PositionDetailField } from '@/features/common/cv/edit-cv-draft'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
@@ -101,7 +101,7 @@ export default function PositionFieldsEditor({ positionPublicId, onChanged }) {
   const queryClient = useQueryClient()
   const form = useAppForm({ defaultValues: EMPTY })
   const [editing, setEditing] = useState(null)
-  const queryKey = ['admin-cv-position-fields', positionPublicId]
+  const queryKey = adminCvKeys.positionFields(positionPublicId)
   const { data = [], isPending } = useQuery({ queryKey, queryFn: () => adminCvPositionFields.list({ position: positionPublicId }) })
   const run = useMutation({
     mutationFn: ({ action, row, values }) => {
@@ -111,7 +111,7 @@ export default function PositionFieldsEditor({ positionPublicId, onChanged }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey })
-      queryClient.invalidateQueries({ queryKey: ['admin-cv-positions'] })
+      queryClient.invalidateQueries({ queryKey: adminCvKeys.positions })
       setEditing(null)
       onChanged?.()
       toast.success(m.admin_cv_saved())

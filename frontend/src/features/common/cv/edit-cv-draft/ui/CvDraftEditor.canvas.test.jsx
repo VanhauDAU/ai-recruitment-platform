@@ -21,6 +21,7 @@ vi.mock('@/entities/cv/cv', async (importOriginal) => ({
 
 vi.mock('@/entities/cv/cv-template', async (importOriginal) => ({
   CV_LANGUAGES: (await importOriginal()).CV_LANGUAGES,
+  cvTemplateKeys: (await importOriginal()).cvTemplateKeys,
   getCvTemplates: templateMocks.getCvTemplates,
   getCvBackgrounds: templateMocks.getCvBackgrounds,
   getCvSampleContents: templateMocks.getCvSampleContents,

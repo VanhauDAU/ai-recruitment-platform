@@ -12,6 +12,7 @@ import {
   verifyEmployerPhoneOtp,
 } from '@/entities/account/employer-profile'
 import { useSession } from '@/entities/account/session'
+import { employerDashboardKeys } from '@/entities/dashboard/employer-dashboard'
 import { DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
@@ -120,7 +121,7 @@ export default function EmployerPhoneVerification() {
       const [profileResult] = await Promise.all([
         profileQuery.refetch(),
         refreshSession(),
-        queryClient.invalidateQueries({ queryKey: ['employer-dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: employerDashboardKeys.all }),
         queryClient.invalidateQueries({ queryKey: employerProfileKeys.profile }),
       ])
       setChallenge(null)

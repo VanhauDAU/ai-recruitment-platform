@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2Icon, UploadIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { adminCvBackgrounds } from '@/entities/cv/cv-template'
+import { adminCvKeys, adminCvBackgrounds } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { sortRows } from '@/shared/lib/sort-rows'
@@ -18,7 +18,7 @@ export default function BackgroundsTab() {
   const queryClient = useQueryClient()
   const fileInput = useRef(null)
   const [ordering, setOrdering] = useState('')
-  const queryKey = ['admin-cv-library', 'backgrounds']
+  const queryKey = adminCvKeys.library('backgrounds')
   const query = useQuery({ queryKey, queryFn: () => adminCvBackgrounds.list() })
   const run = useMutation({
     mutationFn: ({ action, row, values, file }) => {

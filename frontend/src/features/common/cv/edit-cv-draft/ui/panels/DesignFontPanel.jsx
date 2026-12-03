@@ -1,7 +1,7 @@
+import { useQuery } from '@tanstack/react-query'
 import { CheckIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { CV_FONT_FAMILIES, getCvFontStack } from '@/entities/cv/cv'
-import { CV_LANGUAGES, getCvBackgrounds, getCvTemplates } from '@/entities/cv/cv-template'
+import { CV_LANGUAGES, cvTemplateKeys, getCvBackgrounds, getCvTemplates } from '@/entities/cv/cv-template'
 import ThemeColorControl from './ThemeColorControl'
 import './DesignFontPanel.css'
 import { Select, Slider } from '@/shared/ui/core'
@@ -13,17 +13,11 @@ const FONTS = CV_FONT_FAMILIES.map((value) => ({
 }))
 
 export default function DesignFontPanel({ editor, onStyle, onLocale }) {
-  const [colors, setColors] = useState([])
-  const [backgrounds, setBackgrounds] = useState([])
-
-  useEffect(() => {
-    getCvTemplates({ locale: editor.document.content_json.locale })
-      .then((data) => setColors((data?.results || []).find((item) => item.public_id === editor.cv.template_public_id)?.colors || []))
-      .catch(() => setColors([]))
-    getCvBackgrounds()
-      .then((data) => setBackgrounds(Array.isArray(data) ? data : []))
-      .catch(() => setBackgrounds([]))
-  }, [editor.cv.template_public_id, editor.document.content_json.locale])
+  const cvLocale = editor.document.content_json.locale
+  const templatesQuery = useQuery({ queryKey: cvTemplateKeys.forLocale(cvLocale), queryFn: () => getCvTemplates({ locale: cvLocale }) })
+  const backgroundsQuery = useQuery({ queryKey: cvTemplateKeys.backgrounds(), queryFn: getCvBackgrounds })
+  const colors = (templatesQuery.data?.results || []).find((item) => item.public_id === editor.cv.template_public_id)?.colors || []
+  const backgrounds = Array.isArray(backgroundsQuery.data) ? backgroundsQuery.data : []
 
   const style = editor.document.style_json
   const changeThemeColor = (theme_color) => onStyle({ theme_color })

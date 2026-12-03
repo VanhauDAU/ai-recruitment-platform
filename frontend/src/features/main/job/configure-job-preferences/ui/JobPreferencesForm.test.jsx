@@ -12,10 +12,11 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('@/entities/job/candidate-preferences', () => ({
-  RECRUITER_VISIBILITY_QUERY_KEY: ['candidate', 'recruiter-visibility'],
+  candidatePreferenceKeys: { recruiterVisibility: ['candidate', 'recruiter-visibility'] },
   updateCandidateJobPreferences: mocks.updateCandidateJobPreferences,
 }))
-vi.mock('@/entities/job/job', () => ({
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({
+  ...await importOriginal(),
   getJobCategories: mocks.getJobCategories,
   getSkills: mocks.getSkills,
 }))

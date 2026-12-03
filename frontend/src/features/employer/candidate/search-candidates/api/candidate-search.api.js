@@ -1,11 +1,5 @@
 import api from '@/shared/api/client'
 
-export const candidateSearchKeys = {
-  all: () => ['candidate-search'],
-  list: (params) => ['candidate-search', 'list', params],
-  detail: (ref, jobPublicId) => ['candidate-search', 'detail', ref, jobPublicId],
-}
-
 /** Ứng viên ẩn danh phù hợp với một tin: `{count, page_size, results}`. */
 export async function searchCandidates(params) {
   const { data } = await api.get('/employer/candidate-search/', { params })

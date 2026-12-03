@@ -7,11 +7,11 @@ import {
   createSkill,
   employerJobPath,
   getEmployerJob,
-  getJobCategories,
   getJobPostingContext,
   jobHoldDescription,
   jobHoldTitle,
   jobKeys,
+  jobQueries,
   publishEmployerJob,
   saveEmployerJob,
 } from '@/entities/job/job'
@@ -37,7 +37,7 @@ export default function EmployerJobEditor({ publicId }) {
   const returnToSetup = searchParams.get('return') === 'setup'
   const campaignFromUrl = searchParams.get('campaign')
   const detailQuery = useQuery({ queryKey: jobKeys.employerDetail(publicId), queryFn: () => getEmployerJob(publicId), enabled: editing })
-  const categoriesQuery = useQuery({ queryKey: jobKeys.categories, queryFn: () => getJobCategories() })
+  const categoriesQuery = useQuery(jobQueries.categories())
   const campaignsQuery = useQuery({ queryKey: campaignKeys.options, queryFn: getCampaignOptions })
   const postingContextQuery = useQuery({ queryKey: jobKeys.postingContext, queryFn: getJobPostingContext })
   const quickCampaign = useMutation({
@@ -52,7 +52,7 @@ export default function EmployerJobEditor({ publicId }) {
   const draft = useMutation({
     mutationFn: (payload) => saveEmployerJob(payload, publicId),
     onSuccess: (job) => {
-      queryClient.invalidateQueries({ queryKey: ['jobs'] })
+      queryClient.invalidateQueries({ queryKey: jobKeys.all })
       toast.success(job.status === 'draft' ? m.employer_job_edit_draft_saved() : m.employer_job_edit_changes_saved())
       // Mở từ trình thiết lập chiến dịch: quay lại bước chọn tin.
       if (returnToSetup && job.campaign) {
@@ -66,7 +66,7 @@ export default function EmployerJobEditor({ publicId }) {
   const publish = useMutation({
     mutationFn: ({ payload, acceptedStatementVersion }) => publishEmployerJob(payload, publicId, acceptedStatementVersion),
     onSuccess: (job) => {
-      queryClient.invalidateQueries({ queryKey: ['jobs'] })
+      queryClient.invalidateQueries({ queryKey: jobKeys.all })
       // Chỉ lần đăng đầu là mốc ăn mừng; cập nhật tin đang chạy giữ toast thường.
       if (!publicId || detailQuery.data?.status === 'draft') toast.success(m.employer_job_edit_published(), toastSoundOptions('celebrate'))
       else toast.success(m.employer_job_edit_updated())

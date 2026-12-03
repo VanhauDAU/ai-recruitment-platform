@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { adminCvCategories } from '@/entities/cv/cv-template'
+import { adminCvKeys, adminCvCategories } from '@/entities/cv/cv-template'
 import { m } from '@/shared/config/i18n'
 import { useAppForm } from '@/shared/lib/forms'
 import { Checkbox, Combobox, FormField, Input, Textarea } from '@/shared/ui/core'
@@ -18,7 +18,7 @@ const pickFields = (template) => Object.fromEntries(FIELDS.map((key) => [key, te
 export default function InfoCard({ template, onSave }) {
   const form = useAppForm({ defaultValues: pickFields(template) })
   const timer = useRef(null)
-  const categories = useQuery({ queryKey: ['admin-cv-library', 'categories'], queryFn: () => adminCvCategories.list() })
+  const categories = useQuery({ queryKey: adminCvKeys.library('categories'), queryFn: () => adminCvCategories.list() })
   const options = (categories.data || []).map((category) => ({
     value: category.public_id,
     label: category.name,

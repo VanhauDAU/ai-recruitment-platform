@@ -1,11 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import {
+  candidatePreferenceKeys,
   getRecruiterVisibility,
-  RECRUITER_VISIBILITY_QUERY_KEY,
   updateRecruiterVisibility,
 } from '@/entities/job/candidate-preferences'
-import { cvApiErrorMessage, setCvRecruiterSearchable } from '@/entities/cv/cv'
+import { cvApiErrorMessage, cvKeys, setCvRecruiterSearchable } from '@/entities/cv/cv'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
@@ -13,7 +13,7 @@ import { toast } from '@/shared/lib/toast'
 // CV khác của ứng viên đang bật tìm kiếm, đọc từ các danh sách CV đã tải.
 function otherSearchableCv(queryClient, cv) {
   return queryClient
-    .getQueriesData({ queryKey: ['my-cvs'] })
+    .getQueriesData({ queryKey: cvKeys.mine })
     .flatMap(([, data]) => (Array.isArray(data) ? data : []))
     .find((item) => item.recruiter_searchable && item.public_id !== cv.public_id)
 }
@@ -27,7 +27,7 @@ export function useCvRecruiterSearch(cv, { source = 'cv_library' } = {}) {
   const [enabled, setEnabled] = useState(Boolean(cv?.recruiter_searchable))
   const [updating, setUpdating] = useState(false)
   const [consentOpen, setConsentOpen] = useState(false)
-  const consent = useQuery({ queryKey: RECRUITER_VISIBILITY_QUERY_KEY, queryFn: getRecruiterVisibility, staleTime: 60_000 })
+  const consent = useQuery({ queryKey: candidatePreferenceKeys.recruiterVisibility, queryFn: getRecruiterVisibility, staleTime: 60_000 })
   // Popup "Quản lý danh sách" có thể đổi cờ này ở nơi khác.
   useEffect(() => setEnabled(Boolean(cv?.recruiter_searchable)), [cv?.recruiter_searchable])
 
@@ -37,7 +37,7 @@ export function useCvRecruiterSearch(cv, { source = 'cv_library' } = {}) {
       const replaced = next ? otherSearchableCv(queryClient, cv) : null
       const saved = await setCvRecruiterSearchable(cv.public_id, next)
       setEnabled(Boolean(saved.recruiter_searchable))
-      queryClient.invalidateQueries({ queryKey: ['my-cvs'] })
+      queryClient.invalidateQueries({ queryKey: cvKeys.mine })
       if (!next) toast.success('Đã ẩn CV này khỏi tìm kiếm của NTD.')
       else if (replaced) toast.success(m.candidate_recruiter_search_replaced({ title: replaced.title }))
       else toast.success('NTD đã có thể tìm thấy CV này.')
@@ -59,7 +59,7 @@ export function useCvRecruiterSearch(cv, { source = 'cv_library' } = {}) {
         source,
         source_path: window.location.pathname,
       })
-      queryClient.setQueryData(RECRUITER_VISIBILITY_QUERY_KEY, saved)
+      queryClient.setQueryData(candidatePreferenceKeys.recruiterVisibility, saved)
       setConsentOpen(false)
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Không thể lưu sự đồng ý lúc này.'))

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BotIcon, CheckIcon, PencilIcon, RotateCwIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { FittedCvPreview } from '@/entities/cv/cv'
-import { adminCvSamples, archiveAdminCvSample, generateAdminCvSamples, publishAdminCvSample } from '@/entities/cv/cv-template'
+import { adminCvKeys, adminCvSamples, archiveAdminCvSample, generateAdminCvSamples, publishAdminCvSample } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
@@ -47,7 +47,7 @@ export default function ReviewQueue() {
   const queryClient = useQueryClient()
   const [selectedId, setSelectedId] = useState(null)
   const [editing, setEditing] = useState(null)
-  const query = useQuery({ queryKey: ['admin-cv-samples', 'in_review'], queryFn: () => adminCvSamples.list({ status: 'in_review' }) })
+  const query = useQuery({ queryKey: adminCvKeys.samplesInReview(), queryFn: () => adminCvSamples.list({ status: 'in_review' }) })
   const act = useMutation({
     mutationFn: async ({ action, sample }) => {
       if (action === 'approve') return publishAdminCvSample(sample.public_id)
@@ -57,8 +57,8 @@ export default function ReviewQueue() {
       return archiveAdminCvSample(sample.public_id)
     },
     onSuccess: (_, { action }) => {
-      queryClient.invalidateQueries({ queryKey: ['admin-cv-samples'] })
-      queryClient.invalidateQueries({ queryKey: ['admin-cv-coverage'] })
+      queryClient.invalidateQueries({ queryKey: adminCvKeys.samples })
+      queryClient.invalidateQueries({ queryKey: adminCvKeys.coverage })
       setEditing(null)
       toast.success(NOTICES[action]())
     },

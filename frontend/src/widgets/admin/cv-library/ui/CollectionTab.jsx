@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useId, useState } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { adminCvCategories, adminCvColors } from '@/entities/cv/cv-template'
+import { adminCvKeys, adminCvCategories, adminCvColors } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
@@ -109,7 +109,7 @@ export default function CollectionTab({ kind }) {
   const form = useAppForm({ defaultValues: config.defaults })
   const [editing, setEditing] = useState(null)
   const [ordering, setOrdering] = useState('')
-  const queryKey = ['admin-cv-library', kind]
+  const queryKey = adminCvKeys.library(kind)
   const query = useQuery({ queryKey, queryFn: () => config.api.list() })
   const run = useMutation({
     mutationFn: ({ action, row, values }) => {

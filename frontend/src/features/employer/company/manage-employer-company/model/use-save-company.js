@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { employerProfileKeys } from '@/entities/account/employer-profile'
+import { employerDashboardKeys } from '@/entities/dashboard/employer-dashboard'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { applyServerErrors } from '@/shared/lib/forms'
@@ -18,7 +19,7 @@ export function useSaveCompany({ form, company, pendingRequest, uploads, onCompl
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: employerProfileKeys.company }),
         queryClient.invalidateQueries({ queryKey: employerProfileKeys.profile }),
-        queryClient.invalidateQueries({ queryKey: ['employer-dashboard'] }),
+        queryClient.invalidateQueries({ queryKey: employerDashboardKeys.all }),
       ])
       toast.success(isEdit ? m.employer_company_form_update_sent() : m.employer_company_form_created())
       await onCompleted?.()

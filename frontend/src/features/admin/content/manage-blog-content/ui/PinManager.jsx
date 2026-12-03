@@ -7,6 +7,7 @@ import {
   deleteAdminBlogPin,
   getAdminBlogPins,
   getAdminBlogPosts,
+  invalidatePublicBlogCache,
   reorderAdminBlogPins,
   updateAdminBlogPin,
 } from '@/entities/content/blog'
@@ -38,6 +39,7 @@ export default function PinManager() {
   const operation = useMutation({
     mutationFn: ({ request }) => request(),
     onSuccess: async (_, { success }) => {
+      invalidatePublicBlogCache(queryClient)
       await queryClient.invalidateQueries({ queryKey: adminBlogKeys.root })
       toast.success(success)
     },

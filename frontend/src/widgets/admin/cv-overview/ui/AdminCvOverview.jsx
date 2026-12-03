@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { BadgeDollarSignIcon, CircleCheckIcon, FileCheck2Icon, FileTextIcon, UploadIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { getAdminCvOverview } from '@/entities/cv/cv-template'
+import { adminCvKeys, getAdminCvOverview } from '@/entities/cv/cv-template'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { formatNumber } from '@/shared/lib/format'
@@ -70,7 +70,7 @@ function TopTemplates({ rows }) {
 
 /** Tổng quan Mẫu CV: số liệu chính, việc tồn đọng và mẫu được dùng nhiều. */
 export default function AdminCvOverview() {
-  const query = useQuery({ queryKey: ['admin-cv-overview'], queryFn: getAdminCvOverview })
+  const query = useQuery({ queryKey: adminCvKeys.overview(), queryFn: getAdminCvOverview })
   return (
     <QueryState query={query} skeleton={<SkeletonText lines={6} />} errorTitle={m.admin_cv_overview_error()}>
       {(data) => (

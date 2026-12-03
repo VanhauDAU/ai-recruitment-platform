@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { withQueryClient } from '@/test/render-with-query-client'
 import OnboardingChat from './OnboardingChat'
 
 const mocks = vi.hoisted(() => ({
@@ -12,7 +13,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/entities/job/candidate-preferences', () => ({
   updateCandidateJobPreferences: mocks.updateCandidateJobPreferences,
 }))
-vi.mock('@/entities/job/job', () => ({ getJobCategories: mocks.getJobCategories }))
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({
+  ...await importOriginal(),
+  getJobCategories: mocks.getJobCategories,
+}))
 vi.mock('@/entities/system/location/api/location.api', () => ({ getProvinces: mocks.getProvinces }))
 
 const CATEGORIES = [
@@ -33,7 +37,7 @@ function waitForBot(pattern, timeout = 3000) {
 }
 
 function renderChat(props = {}) {
-  return render(
+  return render(withQueryClient(
     <OnboardingChat
       onFinish={vi.fn()}
       onSaved={vi.fn()}
@@ -42,7 +46,7 @@ function renderChat(props = {}) {
       user={{ full_name: 'Hậu' }}
       {...props}
     />,
-  )
+  ))
 }
 
 async function openChat(user, props) {

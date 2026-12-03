@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useRef } from 'react'
 import { useNavigate } from 'react-router'
-import { getCandidateJobPreferences } from '@/entities/job/candidate-preferences'
+import { candidatePreferenceKeys, getCandidateJobPreferences } from '@/entities/job/candidate-preferences'
 import { jobKeys } from '@/entities/job/job'
 import { useSession } from '@/entities/account/session'
 import { OnboardingChat } from '@/widgets/main/onboarding-interview'
@@ -16,27 +16,24 @@ export default function OnboardUser() {
   const { setCurrentUser, user } = useSession()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  const [preference, setPreference] = useState(null)
-  const [loading, setLoading] = useState(true)
+  // Mỗi lần vào trang đọc lại nhu cầu (gcTime 0: không dùng bản cũ trong cache).
+  const preferenceQuery = useQuery({
+    queryKey: candidatePreferenceKeys.jobPreferences,
+    queryFn: getCandidateJobPreferences,
+    gcTime: 0,
+  })
   // Đích đến dựng từ nhu cầu vừa lưu; giữ ở ref vì chỉ đọc lúc rời trang.
   const targetRef = useRef('/viec-lam')
 
-  useEffect(() => {
-    let active = true
-    getCandidateJobPreferences()
-      .then((data) => { if (active) setPreference(data) })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [])
-
-  if (loading) return <PageLoading />
+  if (preferenceQuery.isPending) return <PageLoading />
 
   return (
     <OnboardingChat
-      preference={preference}
+      preference={preferenceQuery.data ?? null}
       user={user}
       onSaved={(saved) => {
         setCurrentUser({ ...user, job_preferences_configured: saved.job_preferences_configured })
+        queryClient.setQueryData(candidatePreferenceKeys.jobPreferences, saved)
         queryClient.removeQueries({ queryKey: jobKeys.candidateRecommendationsRoot })
         queryClient.removeQueries({ queryKey: jobKeys.inlineRecommendationsRoot })
         targetRef.current = buildPersonalizedJobsUrl(saved)

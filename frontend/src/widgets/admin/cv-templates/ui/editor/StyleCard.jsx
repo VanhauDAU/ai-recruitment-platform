@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { CheckIcon } from 'lucide-react'
 import { useState } from 'react'
 import { CV_FONT_FAMILIES } from '@/entities/cv/cv'
-import { adminCvColors } from '@/entities/cv/cv-template'
+import { adminCvKeys, adminCvColors } from '@/entities/cv/cv-template'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { toast } from '@/shared/lib/toast'
@@ -58,7 +58,7 @@ function DefaultColorPicker({ colors, defaultId, onChange }) {
 // Màu lưu ngay vào mẫu; font/cỡ chữ lưu vào bản nháp. Nơi dùng đặt `key` theo phiên bản
 // để font/cỡ chữ lấy lại giá trị của phiên bản mới.
 export default function StyleCard({ template, version, onSaveColors, onSaveStyle }) {
-  const library = useQuery({ queryKey: ['admin-cv-library', 'colors'], queryFn: () => adminCvColors.list() })
+  const library = useQuery({ queryKey: adminCvKeys.library('colors'), queryFn: () => adminCvColors.list() })
   const style = version?.default_style_json
   const [font, setFont] = useState(style?.font_family)
   const chosenIds = template.colors.map((color) => color.public_id)

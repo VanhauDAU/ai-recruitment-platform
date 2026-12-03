@@ -31,7 +31,7 @@ function DeadlineDialog({ job, action, onClose }) {
       : extendEmployerJob(job.public_id, deadline)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: jobKeys.employerDetail(job.public_id) })
-      queryClient.invalidateQueries({ queryKey: ['jobs', 'employer-list'] })
+      queryClient.invalidateQueries({ queryKey: jobKeys.employerLists })
       toast.success(m.employer_job_detail_deadline_updated())
       onClose()
     },

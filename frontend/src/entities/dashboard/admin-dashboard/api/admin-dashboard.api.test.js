@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest'
 import api from '@/shared/api/client'
-import { adminDashboardKeys, getAdminDashboard, getAdminQueueSummary } from './admin-dashboard.api'
+import { getAdminDashboard, getAdminQueueSummary } from './admin-dashboard.api'
+import { adminDashboardKeys } from './admin-dashboard.keys'
 
 vi.mock('@/shared/api/client', () => ({ default: { get: vi.fn() } }))
 

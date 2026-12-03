@@ -32,7 +32,7 @@ export default function AcceptAdminInvitation() {
     },
   })
   const query = useQuery({
-    queryKey: [...adminAccountKeys.all, 'invitation-validation', token],
+    queryKey: adminAccountKeys.invitationValidation(token),
     queryFn: ({ signal }) => validateAdminInvitation(token, { signal }),
     enabled: Boolean(token) && !accept.isSuccess,
     retry: false,

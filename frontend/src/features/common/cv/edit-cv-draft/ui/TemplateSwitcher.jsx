@@ -1,27 +1,17 @@
+import { useQuery } from '@tanstack/react-query'
 import { ArrowLeftRightIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { getCvTemplate, getCvTemplates } from '@/entities/cv/cv-template'
+import { cvTemplateKeys, getCvTemplate, getCvTemplates } from '@/entities/cv/cv-template'
 import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
 import { Button, LoadingState, Select, SkeletonBlock } from '@/shared/ui/core'
 
 export default function TemplateSwitcher({ currentTemplatePublicId, locale, disabled, onSwitch, currentSections }) {
-  const [templates, setTemplates] = useState([])
+  const templatesQuery = useQuery({ queryKey: cvTemplateKeys.forLocale(locale), queryFn: () => getCvTemplates({ locale }) })
+  const templates = templatesQuery.data?.results || []
   const [selected, setSelected] = useState(currentTemplatePublicId)
-  const [loading, setLoading] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const loading = busy || templatesQuery.isLoading
   const [confirmation, setConfirmation] = useState(null)
-
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    getCvTemplates({ locale }).then((data) => {
-      if (active) setTemplates(data.results)
-    }).catch(() => {
-      if (active) setTemplates([])
-    }).finally(() => {
-      if (active) setLoading(false)
-    })
-    return () => { active = false }
-  }, [locale])
 
   useEffect(() => setSelected(currentTemplatePublicId), [currentTemplatePublicId])
 
@@ -31,7 +21,7 @@ export default function TemplateSwitcher({ currentTemplatePublicId, locale, disa
     if (currentSections) {
       const template = templates.find((item) => item.public_id === selected)
       if (!template?.slug) return
-      setLoading(true)
+      setBusy(true)
       try {
         const detail = await getCvTemplate(template.slug, locale)
         const supported = new Set(detail.sections.map((section) => section.section_key))
@@ -40,24 +30,24 @@ export default function TemplateSwitcher({ currentTemplatePublicId, locale, disa
           hidden: currentSections.filter((section) => !supported.has(section.section_key)),
         })
       } finally {
-        setLoading(false)
+        setBusy(false)
       }
       return
     }
-    setLoading(true)
+    setBusy(true)
     await onSwitch(selected)
-    setLoading(false)
+    setBusy(false)
   }
 
   const confirmTemplateSwitch = async () => {
     if (!confirmation) return
-    setLoading(true)
+    setBusy(true)
     try {
       const result = await onSwitch(confirmation.template.public_id)
       if (result) setConfirmation(null)
       return result
     } finally {
-      setLoading(false)
+      setBusy(false)
     }
   }
 

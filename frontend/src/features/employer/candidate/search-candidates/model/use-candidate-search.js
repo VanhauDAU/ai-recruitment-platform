@@ -2,7 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
-import { candidateSearchKeys, inviteSearchCandidate, searchCandidates } from '../api/candidate-search.api'
+import { inviteSearchCandidate, searchCandidates } from '../api/candidate-search.api'
+import { candidateSearchKeys } from '../api/candidate-search.keys'
 
 /** Ứng viên ẩn danh phù hợp với tin `params.job` (`{ count, page_size, results }`). */
 export function useCandidateSearch(params) {

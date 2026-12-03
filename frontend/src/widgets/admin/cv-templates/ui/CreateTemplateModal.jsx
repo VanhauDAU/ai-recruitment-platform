@@ -3,7 +3,7 @@ import { useId } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { DEFAULT_LAYOUT_KEY } from '@/entities/cv/cv'
-import { adminCvTemplates } from '@/entities/cv/cv-template'
+import { adminCvKeys, adminCvTemplates } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
@@ -25,8 +25,8 @@ export default function CreateTemplateModal({ open, onClose }) {
   const create = useMutation({
     mutationFn: (values) => adminCvTemplates.create({ ...values, name: values.display_name_vi.trim() }),
     onSuccess: (template) => {
-      queryClient.invalidateQueries({ queryKey: ['admin-cv-templates'] })
-      queryClient.setQueryData(['admin-cv-template', template.public_id], template)
+      queryClient.invalidateQueries({ queryKey: adminCvKeys.templates })
+      queryClient.setQueryData(adminCvKeys.template(template.public_id), template)
       navigate(adminPath(`/cv/mau-cv/${template.public_id}`))
     },
     onError: (error) => {

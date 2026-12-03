@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { jobKeys } from '@/entities/job/job'
+import { createTestQueryClient } from '@/test/render-with-query-client'
 import JobPreferenceSettings from './JobPreferenceSettings'
 
 const mocks = vi.hoisted(() => ({
@@ -12,10 +13,12 @@ const mocks = vi.hoisted(() => ({
   user: { public_id: 'candidate_1', job_preferences_configured: true },
 }))
 
-vi.mock('@/entities/job/candidate-preferences', () => ({
+vi.mock('@/entities/job/candidate-preferences', async () => ({
+  ...await vi.importActual('@/entities/job/candidate-preferences/api/candidate-preferences.keys'),
   getCandidateJobPreferences: mocks.getCandidateJobPreferences,
 }))
-vi.mock('@/entities/account/candidate-profile', () => ({
+vi.mock('@/entities/account/candidate-profile', async () => ({
+  ...await vi.importActual('@/entities/account/candidate-profile/api/candidate-profile.keys'),
   getCandidateProfile: mocks.getCandidateProfile,
   updateCandidateProfile: vi.fn(),
 }))
@@ -89,7 +92,7 @@ describe('JobPreferenceSettings', () => {
 
   it('blocks the form on load failure and lets the candidate retry safely', async () => {
     const user = userEvent.setup()
-    const queryClient = new QueryClient()
+    const queryClient = createTestQueryClient()
     mocks.getCandidateJobPreferences
       .mockRejectedValueOnce({ response: { status: 503, data: {} } })
       .mockResolvedValueOnce({})

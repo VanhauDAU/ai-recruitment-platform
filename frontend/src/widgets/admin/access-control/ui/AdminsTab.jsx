@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import { UserCog } from 'lucide-react'
 import { useLocation } from 'react-router'
-import { getAdminAccounts } from '@/entities/account/admin-account'
+import { adminAccountKeys, getAdminAccounts } from '@/entities/account/admin-account'
 import { ResetAdminMfaButton } from '@/features/admin/account/manage-admin-mfa'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
@@ -14,7 +14,7 @@ import InvitationActions from './InvitationActions'
 import InviteAdminDialog from './InviteAdminDialog'
 
 const PAGE_SIZE = 20
-const LIST_KEY = ['access-control', 'admins']
+const ADMIN_LIST_PARAMS = { role: 'admin', scope: 'users' }
 
 /** Trạng thái hiển thị: lời mời đang chờ/hết hạn quan trọng hơn trạng thái tài khoản. */
 function statusOf(account) {
@@ -29,10 +29,10 @@ function statusOf(account) {
 export default function AdminsTab({ page, onPage, openInvite = false }) {
   const location = useLocation()
   const queryClient = useQueryClient()
-  const refresh = () => queryClient.invalidateQueries({ queryKey: LIST_KEY })
+  const refresh = () => queryClient.invalidateQueries({ queryKey: adminAccountKeys.lists })
   const query = useQuery({
-    queryKey: [...LIST_KEY, page],
-    queryFn: ({ signal }) => getAdminAccounts({ role: 'admin', scope: 'users', page }, { signal }),
+    queryKey: adminAccountKeys.list({ ...ADMIN_LIST_PARAMS, page }),
+    queryFn: ({ signal }) => getAdminAccounts({ ...ADMIN_LIST_PARAMS, page }, { signal }),
     placeholderData: keepPreviousData,
   })
   // Trang chi tiết tài khoản quay lại đúng chỗ này.
@@ -96,7 +96,7 @@ export default function AdminsTab({ page, onPage, openInvite = false }) {
           <div className="flex justify-end gap-1 whitespace-nowrap">
             {(kind === 'invited' || kind === 'expired') && account.invitation
               ? <InvitationActions account={account} onChanged={refresh} />
-              : account.admin_access?.mfa_enabled && <ResetAdminMfaButton account={account} invalidateKey={LIST_KEY} />}
+              : account.admin_access?.mfa_enabled && <ResetAdminMfaButton account={account} invalidateKey={adminAccountKeys.lists} />}
           </div>
         )
       },

@@ -1,9 +1,10 @@
+import { useQuery } from '@tanstack/react-query'
 import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleCheckIcon, MapPinIcon, PencilIcon, RotateCwIcon, ShieldCheckIcon, StarIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { toBlob } from 'html-to-image'
 import { Link } from 'react-router'
-import { CvDocumentPreview, getCv, getCvVersion } from '@/entities/cv/cv'
-import { formatLocations, formatSalary, getCvJobRecommendations, jobDetailPath } from '@/entities/job/job'
+import { CvDocumentPreview, cvKeys, getCv, getCvVersion } from '@/entities/cv/cv'
+import { formatLocations, formatSalary, getCvJobRecommendations, jobDetailPath, jobKeys } from '@/entities/job/job'
 import { CvDownloadButton } from '@/features/main/cv/export-cv-pdf'
 import { RecruiterVisibilityControl } from '@/features/main/cv/update-recruiter-visibility'
 import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
@@ -220,45 +221,28 @@ function JobCard({ job }) {
 }
 
 export default function CvSaveSuccessView({ publicId, savedCv = null, savedVersion = null }) {
-  const [cv, setCv] = useState(savedCv)
-  const [version, setVersion] = useState(savedVersion)
-  const [recommendations, setRecommendations] = useState(null)
-  const [error, setError] = useState(false)
   const [previewError, setPreviewError] = useState(false)
-  const [previewRetry, setPreviewRetry] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    getCv(publicId).then((value) => {
-      if (active) setCv(value)
-    }).catch(() => {
-      if (active && !savedCv) setError(true)
-    })
-    getCvJobRecommendations(publicId).then((value) => {
-      if (active) setRecommendations(value)
-    }).catch((recommendationError) => {
-      if (!active) return
-      setRecommendations({
-        results: [],
-        related_positions: [],
-        focus_keyword: '',
-        consent_required: recommendationError.response?.status === 403,
-      })
-    })
-    return () => { active = false }
-  }, [publicId, savedCv])
-
-  useEffect(() => {
-    if (version || !cv?.latest_version_public_id) return undefined
-    let active = true
-    setPreviewError(false)
-    getCvVersion(publicId, cv.latest_version_public_id).then((value) => {
-      if (active) setVersion(value)
-    }).catch(() => {
-      if (active) setPreviewError(true)
-    })
-    return () => { active = false }
-  }, [cv?.latest_version_public_id, previewRetry, publicId, version])
+  const cvQuery = useQuery({ queryKey: cvKeys.detail(publicId), queryFn: () => getCv(publicId) })
+  const cv = cvQuery.data || savedCv
+  const error = cvQuery.isError && !savedCv
+  // Lỗi gợi ý việc làm không chặn trang: thay bằng danh sách rỗng (403 = chưa đồng ý gợi ý).
+  const recommendationsQuery = useQuery({
+    queryKey: jobKeys.cvRecommendations(publicId),
+    queryFn: () => getCvJobRecommendations(publicId).catch((recommendationError) => ({
+      results: [],
+      related_positions: [],
+      focus_keyword: '',
+      consent_required: recommendationError.response?.status === 403,
+    })),
+  })
+  const recommendations = recommendationsQuery.data || null
+  const latestVersionId = cv?.latest_version_public_id
+  const versionQuery = useQuery({
+    queryKey: cvKeys.version(publicId, latestVersionId),
+    queryFn: () => getCvVersion(publicId, latestVersionId),
+    enabled: !savedVersion && Boolean(latestVersionId),
+  })
+  const version = savedVersion || versionQuery.data || null
 
   if (error) return <div className="mx-auto max-w-3xl px-4 py-16"><Alert tone="error" title="Không thể tải CV vừa lưu" description="Vui lòng quay lại trang quản lý CV và thử lại." action={<Link to="/tai-khoan/cv-cua-toi">Quản lý CV</Link>} /></div>
   if (!cv) return <div className="mx-auto grid max-w-[1180px] gap-6 px-4 py-8 lg:grid-cols-[410px_1fr]"><SkeletonBlock rows={16} /><SkeletonBlock rows={14} /></div>
@@ -274,9 +258,9 @@ export default function CvSaveSuccessView({ publicId, savedCv = null, savedVersi
               <CircleCheckIcon fill="currentColor" stroke="#fff" className="text-6xl" />
               <div><h1 className="text-2xl font-extrabold text-[#00a848]">Lưu CV thành công!</h1><p className="mt-1 leading-6 text-slate-600">Hồ sơ của bạn đã được cập nhật. Bạn có thể dùng CV này để ứng tuyển ngay.</p></div>
             </div>
-            <div className="mt-5"><CvPreviewCard cv={cv} version={version} publicId={publicId} previewError={previewError} onCaptureError={() => setPreviewError(true)} onRetryPreview={() => {
+            <div className="mt-5"><CvPreviewCard cv={cv} version={version} publicId={publicId} previewError={previewError || versionQuery.isError} onCaptureError={() => setPreviewError(true)} onRetryPreview={() => {
                 setPreviewError(false)
-                if (!version) setPreviewRetry((value) => value + 1)
+                if (!version) versionQuery.refetch()
               }} /></div>
             <Link to="/tai-khoan/cv-cua-toi" className="mt-5 flex w-full items-center justify-center gap-2 rounded-full border-2 border-[var(--brand-primary)] bg-white py-3 font-bold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary-soft)]">Tới trang quản lý CV <ArrowRightIcon /></Link>
           </div>

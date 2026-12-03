@@ -10,6 +10,7 @@ import {
   createJobAiGeneration,
   getJobAiGeneration,
 } from '../api/job-ai-generation.api'
+import { jobAiGenerationKeys } from '../api/job-ai-generation.keys'
 import {
   buildGenerationPayload,
   getGenerationListFieldError,
@@ -19,7 +20,6 @@ import {
 import { GuidedBriefFields, PastedJdField } from './GenerationInputFields'
 import { m } from '@/shared/config/i18n'
 
-const generationKey = (publicId) => ['job-ai-generation', publicId]
 const WARNING_COPY = {
   benefits_without_source_removed: m.employer_job_ai_warning_benefits_removed,
   invalid_employment_type_removed: m.employer_job_ai_warning_employment_type_removed,
@@ -100,7 +100,7 @@ export default function AiJobGenerationPanel({
   const [createdGeneration, setCreatedGeneration] = useState(null)
   const appliedGenerationRef = useRef(null)
   const generationQuery = useQuery({
-    queryKey: generationKey(generationPublicId),
+    queryKey: jobAiGenerationKeys.detail(generationPublicId),
     queryFn: () => getJobAiGeneration(generationPublicId),
     enabled: Boolean(generationPublicId),
     retry: false,
@@ -128,7 +128,7 @@ export default function AiJobGenerationPanel({
     mutationFn: () => cancelJobAiGeneration(generationPublicId),
     onSuccess: (result) => {
       setCreatedGeneration(result)
-      queryClient.setQueryData(generationKey(generationPublicId), result)
+      queryClient.setQueryData(jobAiGenerationKeys.detail(generationPublicId), result)
     },
   })
   useEffect(() => {

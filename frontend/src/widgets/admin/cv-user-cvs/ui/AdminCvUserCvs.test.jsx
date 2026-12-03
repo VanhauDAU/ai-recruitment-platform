@@ -5,8 +5,11 @@ import { lockAdminUserCv } from '@/entities/cv/cv-template'
 import { withQueryClient } from '@/test/render-with-query-client'
 import AdminCvUserCvs from './AdminCvUserCvs'
 
-vi.mock('@/entities/cv/cv', () => ({ FittedCvPreview: () => null }))
-vi.mock('@/entities/cv/cv-template', () => ({
+vi.mock('@/entities/cv/cv', async () => ({
+  ...(await vi.importActual('@/entities/cv/cv/api/cv.keys')), FittedCvPreview: () => null }))
+vi.mock('@/entities/cv/cv-template', async () => ({
+  ...(await vi.importActual('@/entities/cv/cv-template/api/cv-template.keys')),
+  ...(await vi.importActual('@/entities/cv/cv-template/api/cv-template-admin.keys')),
   getAdminUserCvs: vi.fn(async () => ({
     count: 1,
     results: [{ public_id: 'cv_1', candidate_public_id: 'usr_1', source: 'builder', lifecycle_status: 'published', application_count: 2, is_locked: false }],

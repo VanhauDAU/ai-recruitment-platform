@@ -1,5 +1,6 @@
 export * from './api/job.api'
 export * from './api/job.keys'
+export * from './api/job.queries'
 export * from './lib/job-paths'
 export * from './lib/job-posted-at'
 export * from './lib/employer-job-presentation'

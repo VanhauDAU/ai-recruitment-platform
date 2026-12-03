@@ -2,7 +2,7 @@ import { CloudUploadIcon, FileCheck2Icon, FolderOpenIcon, LockIcon, UsersIcon } 
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { getMyCvs } from '@/entities/cv/cv'
+import { cvKeys, getMyCvs } from '@/entities/cv/cv'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { UploadCvForm } from '@/features/main/cv/upload-cv'
 import UploadCvSuccess from './ui/UploadCvSuccess'
@@ -18,7 +18,7 @@ const BENEFITS = [
 export default function UploadCv() {
   const { siteName, settings } = useSiteSettings()
   const [uploadedCv, setUploadedCv] = useState(null)
-  const { data: cvs } = useQuery({ queryKey: ['my-cvs', 'upload-limit'], queryFn: getMyCvs })
+  const { data: cvs } = useQuery({ queryKey: cvKeys.mineUploadLimit(), queryFn: getMyCvs })
   const maxCvs = Number(settings.candidate_max_cvs) || 0
   const limitReached = maxCvs > 0 && (cvs?.length || 0) >= maxCvs
 

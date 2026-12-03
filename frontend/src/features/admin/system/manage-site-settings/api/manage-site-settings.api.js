@@ -1,9 +1,7 @@
 import api from '@/shared/api/client'
-import { invalidateRequestCache } from '@/shared/api/request-deduplication'
 
 async function patchAdminSettings(payload) {
   const { data } = await api.patch('/admin/site/settings/', payload)
-  invalidateRequestCache('site-settings')
   return data
 }
 

@@ -53,7 +53,7 @@ export function useBlogPostWorkflow({ form, publicId, post, autosave }) {
     onSuccess: (saved, { name }) => {
       queryClient.setQueryData(adminBlogKeys.post(publicId), saved)
       queryClient.invalidateQueries({ queryKey: adminBlogKeys.root })
-      invalidatePublicBlogCache(saved.slug)
+      invalidatePublicBlogCache(queryClient)
       closeAction()
       toast.success(`${getActionCopy(name, post?.editorial_state)[2]} thành công.`)
     },

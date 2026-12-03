@@ -2,7 +2,7 @@ import { BarChart3Icon, BotIcon, Building2Icon, FileTextIcon, UsersIcon } from '
 import { useQuery } from '@tanstack/react-query'
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3'
 import { Outlet, useLocation } from 'react-router'
-import { formatNumber, getJobStats, jobKeys } from '@/entities/job/job'
+import { formatNumber, jobQueries } from '@/entities/job/job'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { LanguageSwitcher } from '@/features/common/preferences/switch-language'
 import { m } from '@/shared/config/i18n'
@@ -12,7 +12,7 @@ import '@/shared/ui/theme/workspace-utilities.css'
 // Số liệu thật của nền tảng (API công khai, cache 5 phút); chỉ tải khi panel hiện (≥ lg).
 function PlatformStatsVisual({ siteName }) {
   const isDesktop = useMediaQuery('(min-width: 1024px)')
-  const { data: stats } = useQuery({ queryKey: jobKeys.stats, queryFn: getJobStats, staleTime: 5 * 60_000, enabled: isDesktop })
+  const { data: stats } = useQuery({ ...jobQueries.stats(), staleTime: 5 * 60_000, enabled: isDesktop })
   const growth = stats?.growth || []
   const maxGrowth = Math.max(1, ...growth.map(({ count }) => count))
 

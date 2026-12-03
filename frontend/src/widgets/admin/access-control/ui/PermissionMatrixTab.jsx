@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { getPermissionMatrix } from '@/entities/system/security-alert'
+import { getPermissionMatrix, securityAlertKeys } from '@/entities/system/security-alert'
 import { m } from '@/shared/config/i18n'
 import { Badge, Field, QueryState, SearchInput, Switch } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
@@ -32,7 +32,7 @@ const COLUMNS = [
 export default function PermissionMatrixTab() {
   const [query, setQuery] = useState('')
   const [onlySuperuser, setOnlySuperuser] = useState(false)
-  const matrix = useQuery({ queryKey: ['access-control', 'matrix'], queryFn: ({ signal }) => getPermissionMatrix({ signal }), staleTime: Infinity })
+  const matrix = useQuery({ queryKey: securityAlertKeys.permissionMatrix, queryFn: ({ signal }) => getPermissionMatrix({ signal }), staleTime: Infinity })
   const filter = (rows) => rows.filter((row) => (
     (!onlySuperuser || row.superuser_only) && row.path.toLowerCase().includes(query.trim().toLowerCase())
   ))

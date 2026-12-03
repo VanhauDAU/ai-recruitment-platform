@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { RotateCwIcon } from 'lucide-react'
-import { getCandidateJobPreferences } from '@/entities/job/candidate-preferences'
-import { getCandidateProfile, updateCandidateProfile } from '@/entities/account/candidate-profile'
+import { candidatePreferenceKeys, getCandidateJobPreferences } from '@/entities/job/candidate-preferences'
+import { candidateProfileKeys, getCandidateProfile, updateCandidateProfile } from '@/entities/account/candidate-profile'
 import { jobKeys } from '@/entities/job/job'
 import { JobPreferencesForm } from '@/features/main/job/configure-job-preferences'
 import { useSession } from '@/entities/account/session'
@@ -13,32 +12,22 @@ import { Alert, Button } from '@/shared/ui/core'
 export default function JobPreferenceSettings() {
   const { setCurrentUser, user } = useSession()
   const queryClient = useQueryClient()
-  const [preference, setPreference] = useState(null)
-  const [profile, setProfile] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState('')
-  const [reloadVersion, setReloadVersion] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    setLoading(true)
-    setLoadError('')
-    Promise.all([getCandidateJobPreferences(), getCandidateProfile()])
-      .then(([preferenceData, profileData]) => {
-        if (!active) return
-        setPreference(preferenceData)
-        setProfile(profileData)
-      })
-      .catch((error) => {
-        if (!active) return
-        setLoadError(getApiErrorMessage(
-          error,
-          'Không thể tải cài đặt gợi ý việc làm. Vui lòng thử lại.',
-        ))
-      })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [reloadVersion])
+  // Mỗi lần mở trang đọc lại dữ liệu mới (gcTime 0) như trước; lưu xong ghi thẳng vào cache.
+  const preferenceQuery = useQuery({
+    queryKey: candidatePreferenceKeys.jobPreferences,
+    queryFn: getCandidateJobPreferences,
+    gcTime: 0,
+  })
+  const profileQuery = useQuery({ queryKey: candidateProfileKeys.me, queryFn: getCandidateProfile, gcTime: 0 })
+  const queries = [preferenceQuery, profileQuery]
+  // Thử lại sau lỗi cũng hiện màn tải như lần đầu.
+  const loading = queries.some((query) => query.isPending || (query.isError && query.isFetching))
+  const failed = queries.find((query) => query.isError)
+  const loadError = failed
+    ? getApiErrorMessage(failed.error, 'Không thể tải cài đặt gợi ý việc làm. Vui lòng thử lại.')
+    : ''
+  const preference = preferenceQuery.data
+  const profile = profileQuery.data
 
   if (loading) return <PageLoading />
   if (loadError) {
@@ -51,7 +40,7 @@ export default function JobPreferenceSettings() {
           <Button
             aria-label="Thử lại"
             icon={<RotateCwIcon />}
-            onClick={() => setReloadVersion((version) => version + 1)}
+            onClick={() => queries.forEach((query) => query.isError && query.refetch())}
           >
             Thử lại
           </Button>
@@ -94,11 +83,11 @@ export default function JobPreferenceSettings() {
             )}
             onProfileSaved={async (values) => {
               const savedProfile = await updateCandidateProfile(values)
-              setProfile(savedProfile)
+              queryClient.setQueryData(candidateProfileKeys.me, savedProfile)
               return savedProfile
             }}
             onSaved={(saved) => {
-              setPreference(saved)
+              queryClient.setQueryData(candidatePreferenceKeys.jobPreferences, saved)
               setCurrentUser({ ...user, job_preferences_configured: saved.job_preferences_configured })
               queryClient.removeQueries({ queryKey: jobKeys.candidateRecommendationsRoot })
               queryClient.removeQueries({ queryKey: jobKeys.inlineRecommendationsRoot })

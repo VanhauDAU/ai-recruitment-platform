@@ -16,7 +16,7 @@ import {
   PREFERENCE_ISSUES,
   updateCandidateNotificationPreferences,
 } from '@/entities/notification/candidate-notification-preferences'
-import { getJobCategories, jobKeys } from '@/entities/job/job'
+import { jobQueries } from '@/entities/job/job'
 import { locationQueries } from '@/entities/system/location'
 import { useSession } from '@/entities/account/session'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
@@ -53,8 +53,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
     retry: false,
   })
   const categoriesQuery = useQuery({
-    queryKey: jobKeys.categories,
-    queryFn: () => getJobCategories(),
+    ...jobQueries.categories(),
     enabled: editor?.mode === 'edit',
     staleTime: CATALOG_STALE_TIME,
   })

@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { LoaderCircleIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { FittedCvPreview } from '@/entities/cv/cv'
-import { CV_EXPERIENCE_BANDS, DEFAULT_CV_EXPERIENCE_BAND, getCvPositionOptions, previewAdminTemplate } from '@/entities/cv/cv-template'
+import { cvTemplateKeys, adminCvKeys, CV_EXPERIENCE_BANDS, DEFAULT_CV_EXPERIENCE_BAND, getCvPositionOptions, previewAdminTemplate } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
@@ -39,13 +39,13 @@ export default function TemplatePreview({ template, version }) {
   const [band, setBand] = useState(DEFAULT_CV_EXPERIENCE_BAND)
   const [position, setPosition] = useState(null)
   const [color, setColor] = useState(null)
-  const positions = useQuery({ queryKey: ['cv-position-options', locale], queryFn: () => getCvPositionOptions(locale), staleTime: 10 * 60_000 })
+  const positions = useQuery({ queryKey: cvTemplateKeys.positionOptions(locale), queryFn: () => getCvPositionOptions(locale), staleTime: 10 * 60_000 })
   // Chưa chọn: lấy vị trí đầu tiên để bản xem trước có nội dung thật.
   const positionId = position ?? positions.data?.[0]?.public_id ?? BLANK
   const payload = { version_id: version.id, locale, experience_band: band, ...(positionId !== BLANK ? { position_public_id: positionId } : {}) }
   const revision = { renderer: version.renderer_key, layout: version.default_layout_json, style: version.default_style_json, sections: version.sections }
   const preview = useQuery({
-    queryKey: ['admin-cv-template-preview', template.public_id, payload, revision],
+    queryKey: adminCvKeys.templatePreview(template.public_id, payload, revision),
     queryFn: () => previewAdminTemplate(template.public_id, payload),
     enabled: !positions.isLoading,
     placeholderData: keepPreviousData,

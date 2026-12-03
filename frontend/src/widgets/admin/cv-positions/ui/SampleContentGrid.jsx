@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BotIcon, CircleCheckIcon, PencilIcon, Undo2Icon } from 'lucide-react'
 import { useState } from 'react'
-import { adminCvSamples, archiveAdminCvSample, generateAdminCvSamples, getCvPositionPreview, publishAdminCvSample } from '@/entities/cv/cv-template'
+import { adminCvKeys, adminCvSamples, archiveAdminCvSample, generateAdminCvSamples, getCvPositionPreview, publishAdminCvSample } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
@@ -82,7 +82,7 @@ export default function SampleContentGrid({ profile, onChanged }) {
   const queryClient = useQueryClient()
   const [editing, setEditing] = useState(null)
   const [pollUntil, setPollUntil] = useState(0)
-  const queryKey = ['admin-cv-samples', 'position', profile.position_public_id]
+  const queryKey = adminCvKeys.positionSamples(profile.position_public_id)
   // Sau khi nhờ AI viết, tự tải lại một lúc để bản chờ duyệt hiện ra.
   const { data = [], isPending } = useQuery({
     queryKey,
@@ -105,8 +105,8 @@ export default function SampleContentGrid({ profile, onChanged }) {
       })
     },
     onSuccess: (result, { action }) => {
-      queryClient.invalidateQueries({ queryKey: ['admin-cv-samples'] })
-      queryClient.invalidateQueries({ queryKey: ['admin-cv-coverage'] })
+      queryClient.invalidateQueries({ queryKey: adminCvKeys.samples })
+      queryClient.invalidateQueries({ queryKey: adminCvKeys.coverage })
       onChanged?.()
       setEditing(action === 'create' ? result : null)
       if (action === 'generate') setPollUntil(Date.now() + AI_POLL_MS)

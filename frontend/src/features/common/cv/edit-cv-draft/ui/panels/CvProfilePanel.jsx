@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { getCvPositionDetails, getCvPositionOptions } from '@/entities/cv/cv-template'
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { cvTemplateKeys, getCvPositionDetails, getCvPositionOptions } from '@/entities/cv/cv-template'
 import { POSITION_LEVEL_LABELS } from '@/entities/job/job'
 import { toast } from '@/shared/lib/toast'
 import { Combobox } from '@/shared/ui/core'
@@ -10,13 +11,11 @@ const LEVEL_OPTIONS = Object.entries(POSITION_LEVEL_LABELS).map(([value, label])
 // với tin tuyển dụng để gợi ý việc làm. Không in lên CV; đổi vị trí thì mục
 // "Thông tin chuyên môn" đổi theo trường riêng của vị trí mới.
 export default function CvProfilePanel({ cv, locale, disabled, onUpdate, onPositionDetails }) {
-  const [positions, setPositions] = useState(null)
+  const positionsQuery = useQuery({
+    queryKey: cvTemplateKeys.positionOptions(locale),
+    queryFn: ({ signal }) => getCvPositionOptions(locale, '', signal),
+  })
   const [saving, setSaving] = useState(null)
-  useEffect(() => {
-    const controller = new AbortController()
-    getCvPositionOptions(locale, '', controller.signal).then(setPositions).catch(() => { if (!controller.signal.aborted) setPositions([]) })
-    return () => controller.abort()
-  }, [locale])
 
   const save = async (field, changes, after) => {
     setSaving(field)
@@ -37,7 +36,7 @@ export default function CvProfilePanel({ cv, locale, disabled, onUpdate, onPosit
     <p className="text-sm text-slate-500">Thông tin này không in lên CV. Hệ thống dùng nó để gợi ý việc làm phù hợp với bạn.</p>
     <label className="block">
       <span className="mb-1 block text-sm font-semibold text-slate-700">Vị trí mục tiêu</span>
-      <Combobox aria-label="Vị trí mục tiêu" className="w-full" placeholder="Chọn vị trí" loading={!positions || saving === 'position'} disabled={disabled || saving === 'position'} value={cv?.position_public_id || undefined} options={(positions || []).map((position) => ({ value: position.public_id, label: position.display_name }))} onChange={choosePosition} />
+      <Combobox aria-label="Vị trí mục tiêu" className="w-full" placeholder="Chọn vị trí" loading={positionsQuery.isPending || saving === 'position'} disabled={disabled || saving === 'position'} value={cv?.position_public_id || undefined} options={(positionsQuery.data || []).map((position) => ({ value: position.public_id, label: position.display_name }))} onChange={choosePosition} />
       <span className="mt-1 block text-xs text-slate-500">Mục "Thông tin chuyên môn" trên CV dùng trường riêng của vị trí này.</span>
     </label>
     <label className="block">

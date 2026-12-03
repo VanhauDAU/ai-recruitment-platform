@@ -17,7 +17,7 @@ function useJobMutation(mutationFn, success, failure) {
   return useMutation({
     mutationFn,
     onSuccess: (_, publicId) => {
-      queryClient.invalidateQueries({ queryKey: ['jobs', 'employer-list'] })
+      queryClient.invalidateQueries({ queryKey: jobKeys.employerLists })
       queryClient.invalidateQueries({ queryKey: jobKeys.employerDetail(publicId) })
       toast.success(success())
     },

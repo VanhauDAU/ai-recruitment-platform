@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   message: { error: vi.fn(), success: vi.fn() },
 }))
 
-vi.mock('@/entities/job/job', async (importOriginal) => ({ ...await importOriginal(), ...Object.fromEntries(Object.entries(mocks).filter(([key]) => key !== 'message')) }))
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({ ...await importOriginal(), ...Object.fromEntries(Object.entries(mocks).filter(([key]) => key !== 'message')) }))
 vi.mock('@/entities/campaign/campaign', () => ({
   campaignKeys: { all: ['campaigns'], options: ['campaigns', 'options'] },
   createCampaign: vi.fn(),

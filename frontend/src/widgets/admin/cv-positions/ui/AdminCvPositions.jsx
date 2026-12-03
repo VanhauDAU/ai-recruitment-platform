@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BotIcon, ChevronRightIcon, DownloadIcon, EllipsisVerticalIcon, NetworkIcon, UploadIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { adminCvPositions, adminCvSamples, exportAdminCvPositions, getAdminCvCoverage, importAdminCvPositions } from '@/entities/cv/cv-template'
+import { adminCvKeys, adminCvPositions, adminCvSamples, exportAdminCvPositions, getAdminCvCoverage, importAdminCvPositions } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
@@ -18,7 +18,6 @@ import GenerateSamplesModal from './GenerateSamplesModal'
 import ReviewQueue from './ReviewQueue'
 
 const PAGE_SIZE = 20
-const REVIEW_KEY = ['admin-cv-samples', 'in_review']
 
 // Nội dung gợi ý của một vị trí bằng chữ: bao nhiêu bản riêng, còn lại dùng bản chung.
 function ContentStatus({ summary }) {
@@ -83,12 +82,12 @@ function PositionList({ onGenerate }) {
   const queryClient = useQueryClient()
   const list = useListParams({ keys: ['q', 'industry', 'ordering'] })
   const fileInput = useRef(null)
-  const positions = useQuery({ queryKey: ['admin-cv-positions'], queryFn: () => adminCvPositions.list() })
-  const coverage = useQuery({ queryKey: ['admin-cv-coverage'], queryFn: getAdminCvCoverage })
+  const positions = useQuery({ queryKey: adminCvKeys.positions, queryFn: () => adminCvPositions.list() })
+  const coverage = useQuery({ queryKey: adminCvKeys.coverage, queryFn: getAdminCvCoverage })
   const importJson = useMutation({
     mutationFn: async (file) => importAdminCvPositions(JSON.parse(await file.text())),
     onSuccess: (result) => {
-      ['admin-cv-positions', 'admin-cv-coverage', 'admin-cv-samples'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }))
+      [adminCvKeys.positions, adminCvKeys.coverage, adminCvKeys.samples].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }))
       toast.success(m.admin_cv_import_done({ positions: result.positions, samples: result.samples }))
     },
     onError: (error) => toast.error(error instanceof SyntaxError ? m.admin_cv_import_invalid() : getApiErrorMessage(error, m.admin_cv_import_failed())),
@@ -166,9 +165,9 @@ export default function AdminCvPositions() {
   const [params, setParams] = useSearchParams()
   const queryClient = useQueryClient()
   const [generating, setGenerating] = useState(false)
-  const positions = useQuery({ queryKey: ['admin-cv-positions'], queryFn: () => adminCvPositions.list(), enabled: generating })
-  const review = useQuery({ queryKey: REVIEW_KEY, queryFn: () => adminCvSamples.list({ status: 'in_review' }) })
-  const refresh = () => ['admin-cv-positions', 'admin-cv-coverage', 'admin-cv-samples'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }))
+  const positions = useQuery({ queryKey: adminCvKeys.positions, queryFn: () => adminCvPositions.list(), enabled: generating })
+  const review = useQuery({ queryKey: adminCvKeys.samplesInReview(), queryFn: () => adminCvSamples.list({ status: 'in_review' }) })
+  const refresh = () => [adminCvKeys.positions, adminCvKeys.coverage, adminCvKeys.samples].forEach((queryKey) => queryClient.invalidateQueries({ queryKey }))
   const tab = params.get('tab') === 'review' ? 'review' : 'positions'
 
   return (

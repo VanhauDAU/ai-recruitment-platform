@@ -12,7 +12,7 @@ import {
   uploadAdminBlogContentImage,
   uploadAdminBlogThumbnail,
 } from '@/entities/content/blog'
-import { getJobCategories } from '@/entities/job/job'
+import { jobQueries } from '@/entities/job/job'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
@@ -45,7 +45,7 @@ export default function BlogPostEditor({ publicId }) {
   })
   const categoriesQuery = useQuery({ queryKey: adminBlogKeys.categories, queryFn: getAdminBlogCategories })
   const tagsQuery = useQuery({ queryKey: adminBlogKeys.tags(), queryFn: ({ signal }) => getAdminBlogTags({}, { signal }) })
-  const jobsQuery = useQuery({ queryKey: ['job-categories', 'blog-editor'], queryFn: () => getJobCategories() })
+  const jobsQuery = useQuery(jobQueries.categories())
 
   const post = postQuery.data
   const isNew = !publicId

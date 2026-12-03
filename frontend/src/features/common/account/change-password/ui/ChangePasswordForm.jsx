@@ -12,6 +12,7 @@ import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Checkbox, Field, FormField, Input, PasswordInput, SkeletonText } from '@/shared/ui/core'
 import { changeCurrentPassword, getPasswordSetupRequirements, sendPasswordSetupCode } from '../api/change-password.api'
+import { changePasswordKeys } from '../api/change-password.keys'
 
 const SERVER_FIELDS = ['current_password', 'email_code', 'password']
 
@@ -82,7 +83,7 @@ export default function ChangePasswordForm({
   const password = form.watch('password')
   // Hỏi trước khi người dùng điền form xem phiên này có cần mã không.
   const requirements = useQuery({
-    queryKey: ['change-password', 'requirements'],
+    queryKey: changePasswordKeys.requirements,
     queryFn: getPasswordSetupRequirements,
     enabled: !hasPassword,
     staleTime: 0,

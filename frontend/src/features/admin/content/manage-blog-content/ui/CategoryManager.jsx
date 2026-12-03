@@ -4,6 +4,7 @@ import { useState } from 'react'
 import {
   adminBlogKeys,
   getAdminBlogCategories,
+  invalidatePublicBlogCache,
   reorderAdminBlogCategories,
   updateAdminBlogCategory,
 } from '@/entities/content/blog'
@@ -31,7 +32,10 @@ export default function CategoryManager() {
   })
   const toggle = useMutation({
     mutationFn: ({ category, active }) => updateAdminBlogCategory(category.public_id, { is_active: active }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: adminBlogKeys.root }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: adminBlogKeys.root })
+      invalidatePublicBlogCache(queryClient)
+    },
     onError: (error) => toast.error(getApiErrorMessage(error, m.admin_blog_category_toggle_failed())),
   })
 

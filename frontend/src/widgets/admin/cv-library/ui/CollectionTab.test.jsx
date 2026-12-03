@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { withQueryClient } from '@/test/render-with-query-client'
 import CollectionTab from './CollectionTab'
 
-vi.mock('@/entities/cv/cv-template', () => ({
+vi.mock('@/entities/cv/cv-template', async () => ({
+  ...(await vi.importActual('@/entities/cv/cv-template/api/cv-template.keys')),
+  ...(await vi.importActual('@/entities/cv/cv-template/api/cv-template-admin.keys')),
   adminCvCategories: { list: vi.fn() },
   adminCvColors: {
     list: vi.fn(async () => [

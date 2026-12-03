@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { EyeIcon, FileUserIcon, LockIcon, LockOpenIcon } from 'lucide-react'
 import { useState } from 'react'
 import { FittedCvPreview } from '@/entities/cv/cv'
-import { getAdminUserCvs, lockAdminUserCv, unlockAdminUserCv, viewAdminUserCvContent } from '@/entities/cv/cv-template'
+import { adminCvKeys, getAdminUserCvs, lockAdminUserCv, unlockAdminUserCv, viewAdminUserCvContent } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
@@ -33,7 +33,7 @@ export default function AdminCvUserCvs() {
   const form = useAppForm({ defaultValues: { reason: '' } })
   const [action, setAction] = useState(null)
   const [content, setContent] = useState(null)
-  const query = useQuery({ queryKey: ['admin-user-cvs', list.params], queryFn: () => getAdminUserCvs(list.params), placeholderData: keepPreviousData })
+  const query = useQuery({ queryKey: adminCvKeys.userCvList(list.params), queryFn: () => getAdminUserCvs(list.params), placeholderData: keepPreviousData })
   const closeAction = () => {
     form.reset({ reason: '' })
     setAction(null)
@@ -47,7 +47,7 @@ export default function AdminCvUserCvs() {
     onSuccess: (result, { kind, row }) => {
       if (kind === 'content') setContent({ ...result, public_id: row.public_id })
       else {
-        queryClient.invalidateQueries({ queryKey: ['admin-user-cvs'] })
+        queryClient.invalidateQueries({ queryKey: adminCvKeys.userCvs })
         toast.success(kind === 'lock' ? m.admin_cv_locked() : m.admin_cv_unlocked())
       }
       closeAction()

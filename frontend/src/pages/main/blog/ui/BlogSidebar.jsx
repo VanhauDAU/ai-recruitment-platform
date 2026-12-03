@@ -1,12 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ArrowRightIcon, SearchIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
-import { bannerBackgroundStyle, getBanners } from '@/entities/content/banner'
+import { bannerBackgroundStyle, bannerQueries } from '@/entities/content/banner'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
-import { getJobSuggestions } from '@/entities/job/job'
+import { getJobSuggestions, jobKeys } from '@/entities/job/job'
 import { locationQueries } from '@/entities/system/location'
-import { blogPostPath, getBlogPinnedPosts } from '@/entities/content/blog'
+import { blogPostPath, blogQueries } from '@/entities/content/blog'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
 import { Autocomplete, Button, Combobox } from '@/shared/ui/core'
@@ -18,15 +18,8 @@ const ALL_PROVINCES = ''
 export default function BlogSidebar() {
   const newTab = useNewTabLinkProps()
   const { settings } = useSiteSettings()
-  const [pinned, setPinned] = useState([])
-  const [banner, setBanner] = useState(null)
-
-  useEffect(() => {
-    let cancelled = false
-    getBlogPinnedPosts().then((data) => { if (!cancelled) setPinned(data || []) }).catch(() => {})
-    getBanners('blog_sidebar').then((data) => { if (!cancelled) setBanner((data || [])[0] || null) }).catch(() => {})
-    return () => { cancelled = true }
-  }, [])
+  const { data: pinned = [] } = useQuery(blogQueries.pinned())
+  const { data: banner = null } = useQuery({ ...bannerQueries.public('blog_sidebar'), select: (items) => items?.[0] || null })
 
   const docsTitle = settingText(settings.blog_support_docs_title, 'Tài liệu hỗ trợ tìm việc')
 
@@ -64,30 +57,21 @@ function JobSearchCard() {
   const newTab = useNewTabLinkProps()
   const { data: provinces = [] } = useQuery(locationQueries.provinces())
   const [keyword, setKeyword] = useState('')
-  const [suggestions, setSuggestions] = useState([])
-  const [loadingSuggestions, setLoadingSuggestions] = useState(false)
   const [provinceId, setProvinceId] = useState(ALL_PROVINCES)
   const debouncedKeyword = useDebouncedValue(keyword, 320)
   const query = keyword.trim()
+  const searchTerm = debouncedKeyword.trim()
 
   // Chỉ lấy cụm từ gợi ý sau khi người dùng dừng gõ. Chọn gợi ý chỉ điền
   // input; người dùng vẫn chọn địa điểm rồi mới thực hiện tìm kiếm.
-  useEffect(() => {
-    const searchTerm = debouncedKeyword.trim()
-    if (searchTerm.length < 2) {
-      setSuggestions([])
-      setLoadingSuggestions(false)
-      return undefined
-    }
-    let cancelled = false
-    setSuggestions([])
-    setLoadingSuggestions(true)
-    getJobSuggestions(searchTerm)
-      .then((items) => { if (!cancelled) setSuggestions(items.slice(0, 8)) })
-      .catch(() => { if (!cancelled) setSuggestions([]) })
-      .finally(() => { if (!cancelled) setLoadingSuggestions(false) })
-    return () => { cancelled = true }
-  }, [debouncedKeyword])
+  const suggestionsQuery = useQuery({
+    queryKey: jobKeys.suggestions(searchTerm),
+    queryFn: () => getJobSuggestions(searchTerm),
+    enabled: searchTerm.length >= 2,
+    select: (items) => items.slice(0, 8),
+  })
+  const suggestions = suggestionsQuery.data ?? []
+  const loadingSuggestions = suggestionsQuery.isFetching
 
   function submit(value) {
     const params = new URLSearchParams()

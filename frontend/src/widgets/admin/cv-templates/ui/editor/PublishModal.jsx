@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleCheckIcon, CircleXIcon, FileTextIcon } from 'lucide-react'
 import { useState } from 'react'
-import { downloadAdminTemplateTestPdf, getAdminTemplateTestPdf, requestAdminTemplateTestPdf } from '@/entities/cv/cv-template'
+import { adminCvKeys, downloadAdminTemplateTestPdf, getAdminTemplateTestPdf, requestAdminTemplateTestPdf } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
@@ -23,7 +23,7 @@ function TestPdfButton({ template, draft, onReady }) {
   const [pdfJob, setPdfJob] = useState(null)
   const token = pdfJob?.token
   const job = useQuery({
-    queryKey: ['admin-cv-test-pdf', token],
+    queryKey: adminCvKeys.testPdf(token),
     queryFn: async () => {
       const result = await getAdminTemplateTestPdf(token)
       if (result.status === 'ready') onReady()
@@ -77,7 +77,7 @@ export default function PublishModal({ open, onClose, template, draft, checklist
   const queryClient = useQueryClient()
   const items = checklist?.items || []
   const ready = items.length > 0 && items.every((item) => item.ok)
-  const refreshChecklist = () => queryClient.invalidateQueries({ queryKey: ['admin-cv-checklist', template.public_id] })
+  const refreshChecklist = () => queryClient.invalidateQueries({ queryKey: adminCvKeys.checklists(template.public_id) })
   return (
     <Dialog
       open={open}

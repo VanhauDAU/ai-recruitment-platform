@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { useLoginPrompt } from '@/features/common/account/auth'
 import { campaignKeys, getPublicCampaign } from '@/entities/campaign/campaign'
-import { getJobs } from '@/entities/job/job'
+import { getJobs, jobKeys } from '@/entities/job/job'
 import { useSession } from '@/entities/account/session'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
 import { formatDayMonthYear } from '@/shared/lib/date-time'
@@ -36,7 +36,7 @@ export default function CampaignLanding() {
   const isOpen = campaign?.state === 'open'
   const jobParams = isOpen ? { campaign: campaign.public_id } : { company: campaign?.company.public_id }
   const jobsQuery = useQuery({
-    queryKey: ['jobs', 'list', jobParams],
+    queryKey: jobKeys.list(jobParams),
     queryFn: () => getJobs(jobParams),
     enabled: Boolean(campaign),
   })

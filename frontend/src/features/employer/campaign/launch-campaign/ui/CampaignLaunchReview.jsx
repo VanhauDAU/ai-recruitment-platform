@@ -53,7 +53,7 @@ export default function CampaignLaunchReview({ campaign, overview, onLaunched, o
     mutationFn: () => launchCampaign(campaign.public_id, { mode, acceptedStatementVersion: overview.statement_version }),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: campaignKeys.all })
-      queryClient.invalidateQueries({ queryKey: ['jobs'] })
+      queryClient.invalidateQueries({ queryKey: jobKeys.all })
       toast.success(result.status === 'scheduled'
         ? m.employer_campaign_launch_scheduled_success({ date: startDate })
         : m.employer_campaign_launch_success(), toastSoundOptions('celebrate'))

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { FormProvider } from 'react-hook-form'
-import { adminBlogKeys, createAdminBlogCategory, updateAdminBlogCategory } from '@/entities/content/blog'
+import { adminBlogKeys, createAdminBlogCategory, invalidatePublicBlogCache, updateAdminBlogCategory } from '@/entities/content/blog'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
@@ -29,6 +29,7 @@ export default function CategoryFormDialog({ category, onClose }) {
     onSuccess: () => {
       toast.success('Đã lưu danh mục.')
       queryClient.invalidateQueries({ queryKey: adminBlogKeys.root })
+      invalidatePublicBlogCache(queryClient)
       onClose()
     },
     onError: (error) => {

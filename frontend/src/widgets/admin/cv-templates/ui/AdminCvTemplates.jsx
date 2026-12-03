@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CopyIcon, EyeIcon, EyeOffIcon, FileTextIcon, GripVerticalIcon, PlusIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { RENDERER_CONTRACTS } from '@/entities/cv/cv'
-import { adminCvTemplates, duplicateAdminTemplate, reorderAdminTemplates, setAdminTemplateVisibility } from '@/entities/cv/cv-template'
+import { adminCvKeys, adminCvTemplates, duplicateAdminTemplate, reorderAdminTemplates, setAdminTemplateVisibility } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
@@ -18,7 +18,6 @@ import { TEMPLATE_STATUSES, currentRendererKey, draftVersion } from '../model/te
 import CreateTemplateModal from './CreateTemplateModal'
 import LayoutSchematic from './LayoutSchematic'
 
-const QUERY_KEY = ['admin-cv-templates']
 const GRID = 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
 
 function TemplateCard({ template, sortable, onAction }) {
@@ -98,7 +97,7 @@ export default function AdminCvTemplates() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const list = useListParams({ keys: ['q', 'status', 'layout', 'new'] })
-  const query = useQuery({ queryKey: QUERY_KEY, queryFn: () => adminCvTemplates.list() })
+  const query = useQuery({ queryKey: adminCvKeys.templates, queryFn: () => adminCvTemplates.list() })
   const templates = query.data || []
   const filters = { ...list.filters, q: list.search.trim() }
   const filtered = templates.filter((template) => matches(template, filters))
@@ -112,14 +111,14 @@ export default function AdminCvTemplates() {
       return setAdminTemplateVisibility(template.public_id, template.lifecycle_status !== 'published')
     },
     onMutate: ({ action, order }) => {
-      if (action === 'reorder') queryClient.setQueryData(QUERY_KEY, (current) => order.map((id) => current.find((template) => template.public_id === id)))
+      if (action === 'reorder') queryClient.setQueryData(adminCvKeys.templates, (current) => order.map((id) => current.find((template) => template.public_id === id)))
     },
     onSuccess: (result, { action }) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: adminCvKeys.templates })
       if (action === 'duplicate') navigate(adminPath(`/cv/mau-cv/${result.public_id}`))
     },
     onError: (error) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEY })
+      queryClient.invalidateQueries({ queryKey: adminCvKeys.templates })
       toast.error(getApiErrorMessage(error, m.admin_cv_action_failed()))
     },
   })

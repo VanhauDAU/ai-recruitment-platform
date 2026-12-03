@@ -7,8 +7,8 @@
 // danh sách vị trí) tự làm preview hiện ra mà không cần thao tác — lỗi CVT-0.
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
-import { getMyCvs, importCvFile, retryCvImport, waitForCvImport } from '@/entities/cv/cv'
-import { CV_EXPERIENCE_BANDS, CV_LANGUAGES, DEFAULT_CV_EXPERIENCE_BAND, getCvPositionOptions } from '@/entities/cv/cv-template'
+import { cvKeys, getMyCvs, importCvFile, retryCvImport, waitForCvImport } from '@/entities/cv/cv'
+import { cvTemplateKeys, CV_EXPERIENCE_BANDS, CV_LANGUAGES, DEFAULT_CV_EXPERIENCE_BAND, getCvPositionOptions } from '@/entities/cv/cv-template'
 import { useSession } from '@/entities/account/session'
 import { toast } from '@/shared/lib/toast'
 import { createCvFromTemplate } from '../api/create-cv.api'
@@ -46,11 +46,11 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
   const [uploadState, setUploadState] = useState(null)
 
   const positionsQuery = useQuery({
-    queryKey: ['cv-position-options', sampleLocale],
+    queryKey: cvTemplateKeys.positionOptions(sampleLocale),
     queryFn: ({ signal }) => getCvPositionOptions(sampleLocale, '', signal),
     staleTime: POSITIONS_STALE_MS,
   })
-  const myCvsQuery = useQuery({ queryKey: ['my-cvs', candidateId], queryFn: getMyCvs, enabled: Boolean(candidateId) })
+  const myCvsQuery = useQuery({ queryKey: cvKeys.mineFor(candidateId), queryFn: getMyCvs, enabled: Boolean(candidateId) })
   const positions = positionsQuery.data || []
   const myCvs = candidateId ? myCvsQuery.data || [] : []
 
@@ -82,7 +82,7 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
     templatePublicId: templateId,
   })
   const previewQuery = useQuery({
-    queryKey: ['cv-template-preview', templateId, source, source === 'sample' ? [position?.public_id, sampleLocale, experienceBand] : null, source === 'previous' ? cvId : null, locale],
+    queryKey: cvTemplateKeys.preview(templateId, source, source === 'sample' ? [position?.public_id, sampleLocale, experienceBand] : null, source === 'previous' ? cvId : null, locale),
     queryFn: ({ signal }) => plan.load(signal),
     enabled: plan.state === 'ready',
     placeholderData: keepPreviousData,

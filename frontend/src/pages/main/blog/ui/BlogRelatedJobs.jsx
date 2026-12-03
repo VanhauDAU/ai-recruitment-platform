@@ -1,7 +1,8 @@
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { MapPinIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
-import { companyInitial, formatLocations, formatSalary, getJobs, JOB_LOGO_TINTS, jobDetailPath, JobPresentationLabels, JobPreviewPanel, stripCompanyPrefix } from '@/entities/job/job'
+import { companyInitial, formatLocations, formatSalary, getJobs, JOB_LOGO_TINTS, jobDetailPath, jobKeys, JobPresentationLabels, JobPreviewPanel, stripCompanyPrefix } from '@/entities/job/job'
 import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
 import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
 
@@ -9,22 +10,17 @@ import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
 export default function BlogRelatedJobs({ jobCategory }) {
   const newTab = useNewTabLinkProps()
   const navigate = useNavigate()
-  const [jobs, setJobs] = useState([])
   const [preview, setPreview] = useState({ job: null, anchor: null })
   const previewTimer = useRef(null)
   const closeTimer = useRef(null)
 
-  useEffect(() => {
-    if (!jobCategory?.id) return undefined
-    let cancelled = false
-    getJobs({ category: jobCategory.id, page_size: 20, view: 'preview' })
-      .then((data) => {
-        if (cancelled) return
-        setJobs(Array.isArray(data) ? data : data.results || [])
-      })
-      .catch(() => { if (!cancelled) setJobs([]) })
-    return () => { cancelled = true }
-  }, [jobCategory?.id])
+  const params = { category: jobCategory?.id, page_size: 20, view: 'preview' }
+  const { data: jobs = [] } = useQuery({
+    queryKey: jobKeys.list(params),
+    queryFn: () => getJobs(params),
+    enabled: Boolean(jobCategory?.id),
+    select: (data) => (Array.isArray(data) ? data : data.results || []),
+  })
 
   useEffect(() => () => {
     clearTimeout(previewTimer.current)

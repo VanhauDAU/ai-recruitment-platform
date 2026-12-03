@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { EyeIcon, SettingsIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { adminCvPositions, getAdminCvPosition } from '@/entities/cv/cv-template'
+import { adminCvKeys, adminCvPositions, getAdminCvPosition } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
@@ -28,12 +28,12 @@ function PositionSetup({ profile }) {
   const [params, setParams] = useSearchParams()
   const [pane, setPane] = useState('settings')
   // Mọi thay đổi đã lưu làm mới bản xem thử.
-  const refreshPreview = () => queryClient.invalidateQueries({ queryKey: ['admin-cv-position-preview'] })
+  const refreshPreview = () => queryClient.invalidateQueries({ queryKey: adminCvKeys.positionPreviews })
   const save = useMutation({
     mutationFn: (payload) => adminCvPositions.update(publicId, payload),
     onSuccess: (updated) => {
-      queryClient.setQueryData(['admin-cv-position', publicId], updated)
-      queryClient.invalidateQueries({ queryKey: ['admin-cv-positions'] })
+      queryClient.setQueryData(adminCvKeys.position(publicId), updated)
+      queryClient.invalidateQueries({ queryKey: adminCvKeys.positions })
       refreshPreview()
       toast.success(m.admin_cv_saved())
     },
@@ -98,7 +98,7 @@ function PositionSetup({ profile }) {
 
 /** Thiết lập CV dựng sẵn của một vị trí: các mục, câu hỏi riêng, nội dung gợi ý, kèm bản ứng viên nhận. */
 export default function AdminCvPositionDetail({ publicId }) {
-  const query = useQuery({ queryKey: ['admin-cv-position', publicId], queryFn: () => getAdminCvPosition(publicId) })
+  const query = useQuery({ queryKey: adminCvKeys.position(publicId), queryFn: () => getAdminCvPosition(publicId) })
   return (
     <QueryState query={query} skeleton={<SkeletonText lines={8} />} errorTitle={m.admin_cv_position_error()}>
       {(profile) => <PositionSetup profile={profile} />}
