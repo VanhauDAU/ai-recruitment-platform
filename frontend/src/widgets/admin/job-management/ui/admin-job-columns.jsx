@@ -32,9 +32,9 @@ export function adminJobColumns({ openJob, origin }) {
       title: m.admin_job_list_col_job(),
       sortField: 'title',
       card: 'title',
-      minWidth: 260,
+      minWidth: 240,
       render: (job) => (
-        <div className="flex min-w-0 max-w-[19rem] flex-col items-start gap-1">
+        <div className="flex min-w-0 max-w-[18rem] flex-col items-start gap-1">
           <TextLink to={adminJobDetailPath(job)} state={{ origin }} quiet className="line-clamp-2 font-semibold">{job.title}</TextLink>
           <span className="flex w-full min-w-0 items-center gap-1.5 text-xs text-fg-muted">
             <CodeBadge code={job.code} />
@@ -58,7 +58,7 @@ export function adminJobColumns({ openJob, origin }) {
       ),
     },
     {
-      key: 'pending_reports',
+      key: 'pending_reports', hideBelow: 'md',
       title: m.admin_job_list_col_signals(),
       sortField: 'pending_reports',
       render: (job) => twoLines(
@@ -80,7 +80,7 @@ export function adminJobColumns({ openJob, origin }) {
       render: (job) => twoLines(formatAdminJobDate(job.deadline), job.is_expired && m.admin_job_list_deadline_passed(), job.is_expired),
     },
     {
-      key: 'created_at',
+      key: 'created_at', hideBelow: 'md',
       title: m.admin_job_list_col_created(),
       sortField: 'created_at',
       render: (job) => (

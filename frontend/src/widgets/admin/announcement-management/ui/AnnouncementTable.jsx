@@ -59,7 +59,7 @@ export default function AnnouncementTable({ rows, loading, ordering, onOrderingC
     { key: 'internal_name', title: 'Thông báo', sortField: 'internal_name', card: 'title', minWidth: 240, render: (item) => <Identity item={item} /> },
     { key: 'lifecycle_state', title: 'Trạng thái', sortField: 'lifecycle_state', minWidth: 160, render: (item) => <RevisionStatus item={item} /> },
     {
-      key: 'starts_at',
+      key: 'starts_at', hideBelow: 'md',
       title: 'Lịch hiển thị',
       sortField: 'starts_at',
       minWidth: 160,
@@ -70,7 +70,7 @@ export default function AnnouncementTable({ rows, loading, ordering, onOrderingC
         </div>
       ),
     },
-    { key: 'priority', title: 'Ưu tiên', sortField: 'priority', align: 'center', render: (item) => item.priority ?? '—' },
+    { key: 'priority', hideBelow: 'md', title: 'Ưu tiên', sortField: 'priority', align: 'center', render: (item) => item.priority ?? '—' },
     { key: 'impressions', title: 'Hiệu quả', sortField: 'impressions', align: 'right', render: (item) => <Performance item={item} /> },
     {
       key: 'updated_at',

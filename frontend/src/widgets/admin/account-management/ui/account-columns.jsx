@@ -7,10 +7,6 @@ const lastActivity = (row) => (row.last_activity_at
   ? m.admin_account_list_active_at({ date: formatAdminDate(row.last_activity_at) })
   : m.admin_account_list_never_active())
 
-// Vùng bảng 640–960px (máy tính bảng, laptop nhỏ còn sidebar) chưa đủ chỗ cho mọi cột: ẩn cột phụ
-// (vẫn xem ở trang chi tiết). Dưới 640px DataTable đổi sang thẻ và hiện lại đủ.
-const WIDE_ONLY = '@min-[40rem]:@max-[60rem]:hidden'
-
 const actionsColumn = (actions) => ({
   key: 'actions',
   title: <span className="sr-only">{m.admin_account_list_col_actions()}</span>,
@@ -65,7 +61,7 @@ export function userColumns(actions, originState) {
       key: 'joined',
       title: m.admin_account_list_col_joined(),
       sortField: 'date_joined',
-      className: WIDE_ONLY,
+      hideBelow: 'md',
       render: (row) => <DateCell value={row.date_joined} empty={formatAdminDate(null)} />,
     },
     actionsColumn(actions),
@@ -95,7 +91,7 @@ export function recruiterColumns(actions, originState) {
       key: 'verification',
       title: m.admin_recruiter_list_col_verification(),
       sortField: 'recruiter_profile__verification_case__status',
-      className: WIDE_ONLY,
+      hideBelow: 'md',
       render: (row) => <VerificationCell verification={row.context?.verification} />,
     },
     {
@@ -108,7 +104,7 @@ export function recruiterColumns(actions, originState) {
       key: 'status',
       title: m.admin_recruiter_list_col_account(),
       sortField: 'status',
-      className: WIDE_ONLY,
+      hideBelow: 'md',
       render: (row) => (
         <div className="grid justify-items-start gap-1">
           <AccountStatusBadge status={row.status} />

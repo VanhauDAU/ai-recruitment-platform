@@ -69,7 +69,7 @@ export function verificationColumns(originState) {
       title: m.admin_verify_queue_col_readiness(),
       sortField: 'current_document_count',
       // Vùng bảng 640–960px ẩn cột này (vẫn xem trong hồ sơ xác thực); dưới 640px là thẻ, hiện đủ.
-      className: '@min-[40rem]:@max-[60rem]:hidden',
+      hideBelow: 'md',
       render: (row) => <Readiness row={row} />,
     },
     {

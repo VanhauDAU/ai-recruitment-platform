@@ -72,7 +72,7 @@ export function companyReportColumns({ origin, busy, onDecide, onFilterCompany }
       ),
     },
     {
-      key: 'created_at',
+      key: 'created_at', hideBelow: 'md',
       title: 'Báo cáo lúc',
       sortField: 'created_at',
       render: (report) => formatDateTime(report.created_at),

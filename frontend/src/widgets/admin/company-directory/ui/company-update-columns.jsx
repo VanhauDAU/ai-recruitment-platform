@@ -74,7 +74,7 @@ export function companyUpdateColumns({ onOpen }) {
       },
     },
     {
-      key: 'requester',
+      key: 'requester', hideBelow: 'md',
       title: 'Người đề nghị',
       sortField: 'requested_by__email',
       minWidth: 170,
@@ -87,7 +87,7 @@ export function companyUpdateColumns({ onOpen }) {
     },
     { key: 'changes', title: 'Nội dung thay đổi', sortField: 'change_count', minWidth: 240, render: (row) => changeSummary(row.changes) },
     {
-      key: 'sensitivity',
+      key: 'sensitivity', hideBelow: 'md',
       title: 'Mức độ & hồ sơ',
       sortField: 'is_sensitive',
       render: (row) => (

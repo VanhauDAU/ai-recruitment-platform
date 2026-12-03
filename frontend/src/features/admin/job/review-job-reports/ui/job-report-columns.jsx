@@ -17,9 +17,9 @@ export function jobReportColumns({ onDecide, busy }) {
       title: 'Tin tuyển dụng',
       sortField: 'job_title',
       card: 'title',
-      minWidth: 220,
+      minWidth: 200,
       render: (report) => (
-        <div className="min-w-0 max-w-[20rem]">
+        <div className="min-w-0 max-w-[18rem]">
           <TextLink
             quiet
             className="line-clamp-2 font-semibold"
@@ -37,7 +37,7 @@ export function jobReportColumns({ onDecide, busy }) {
       key: 'reason',
       title: 'Báo cáo',
       sortField: 'reason',
-      minWidth: 260,
+      minWidth: 220,
       render: (report) => (
         <div className="min-w-0 max-w-[26rem]">
           <p className="m-0 font-medium">{report.reason_label}</p>
@@ -58,7 +58,7 @@ export function jobReportColumns({ onDecide, busy }) {
         <Badge tone={STATUS_TONES[report.status]}>{JOB_REPORT_STATUS_LABELS[report.status] || report.status}</Badge>
       ),
     },
-    { key: 'created_at', title: 'Báo cáo lúc', sortField: 'created_at', render: (report) => formatDateTime(report.created_at) },
+    { key: 'created_at', hideBelow: 'md', title: 'Báo cáo lúc', sortField: 'created_at', render: (report) => formatDateTime(report.created_at) },
     {
       key: 'actions',
       title: <span className="sr-only">Thao tác</span>,

@@ -1,20 +1,28 @@
 import { BanIcon, CheckIcon, EyeIcon, XIcon } from 'lucide-react'
-import { Button } from '@/shared/ui/core'
+import { IconButton } from '@/shared/ui/core'
 import { isManualPending } from '../model/domain-review-options'
 
-/** Xem đầy đủ, và các quyết định hợp lệ với trạng thái hiện tại của yêu cầu. */
+/** Xem đầy đủ và các quyết định hợp lệ với trạng thái hiện tại, dạng nút icon cho bảng gọn. */
 export default function ClaimActions({ claim, onReview, onOpenDetail }) {
   return (
-    <div className="flex flex-wrap justify-end gap-1">
-      <Button size="sm" variant="ghost" icon={<EyeIcon aria-hidden />} onClick={() => onOpenDetail(claim.public_id)}>Xem đầy đủ</Button>
+    <div className="flex justify-end gap-1">
+      <IconButton size="sm" label="Xem đầy đủ" onClick={() => onOpenDetail(claim.public_id)}>
+        <EyeIcon aria-hidden />
+      </IconButton>
       {isManualPending(claim) && (
         <>
-          <Button size="sm" variant="primary" icon={<CheckIcon aria-hidden />} onClick={() => onReview(claim, 'approve_manual')}>Duyệt thủ công</Button>
-          <Button size="sm" danger icon={<XIcon aria-hidden />} onClick={() => onReview(claim, 'reject_manual')}>Từ chối</Button>
+          <IconButton size="sm" variant="secondary" label="Duyệt thủ công" onClick={() => onReview(claim, 'approve_manual')}>
+            <CheckIcon aria-hidden />
+          </IconButton>
+          <IconButton size="sm" variant="secondary" danger label="Từ chối" onClick={() => onReview(claim, 'reject_manual')}>
+            <XIcon aria-hidden />
+          </IconButton>
         </>
       )}
       {claim.status === 'verified' && (
-        <Button size="sm" danger icon={<BanIcon aria-hidden />} onClick={() => onReview(claim, 'revoke')}>Thu hồi</Button>
+        <IconButton size="sm" variant="secondary" danger label="Thu hồi" onClick={() => onReview(claim, 'revoke')}>
+          <BanIcon aria-hidden />
+        </IconButton>
       )}
     </div>
   )

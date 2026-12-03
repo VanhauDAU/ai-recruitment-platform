@@ -30,15 +30,15 @@ export function postColumns({ onAction }) {
       render: (post) => <Badge tone={blogStateTone(post.editorial_state)}>{post.editorial_state_label}</Badge>,
     },
     {
-      key: 'completeness',
+      key: 'completeness', hideBelow: 'md',
       title: 'Hoàn thiện',
       sortField: 'completeness',
       width: 120,
       render: (post) => <Progress value={post.completeness?.score} showValue label={m.admin_blog_completeness_label()} />,
     },
-    { key: 'view_count', title: 'Lượt xem', sortField: 'view_count', align: 'right', render: (post) => formatNumber(post.view_count || 0) },
+    { key: 'view_count', hideBelow: 'md', title: 'Lượt xem', sortField: 'view_count', align: 'right', render: (post) => formatNumber(post.view_count || 0) },
     {
-      key: 'updated_at',
+      key: 'updated_at', hideBelow: 'md',
       title: 'Cập nhật',
       sortField: 'updated_at',
       render: (post) => <span className="whitespace-nowrap" title={formatDateTime(post.updated_at)}>{formatDate(post.updated_at)}</span>,
