@@ -8,6 +8,15 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Sắp xếp lại danh mục dữ liệu (kỹ năng, ngành nghề, lĩnh vực công ty)
+
+- Kỹ năng: 268 kỹ năng chưa có nhóm được xếp vào 32 nhóm (thêm 23 nhóm như Ngôn ngữ lập trình, Cloud, Marketing, Kế toán & thuế, Thiết kế & đồ họa…), thêm 121 tên gọi khác, sửa 23 tên viết sai ("photoshop", "logistic", "pjproject"…) và gộp 2 mục lỗi ("SaaS/CRM", "Thiết kế dòng gỗ óc chó"). Bảng nằm ở `apps/skills/seed_data/skill_catalog.json`, áp bằng `seed_skills`; chạy lại không đổi gì.
+- `apply_skill_merge` có thêm khóa `rename` và `merge`, coi tên gọi khác đã thuộc kỹ năng khác là xung đột. `seed_skills` cộng thêm tên gọi khác thay vì ghi đè (trước đây xóa mất "Excel nâng cao", "Viết test case"… do bảng gộp thêm).
+- Đổi tên hoặc nhóm kỹ năng (admin sửa, gán nhóm hàng loạt, bảng danh mục) cập nhật tên/nhóm trong hồ sơ đối sánh đã lưu (tín hiệu `skills_changed`), như khi gộp.
+- Ngành nghề: 8 → 16 nhóm nghề (Tài chính/Ngân hàng/Bảo hiểm, Y tế/Dược, Giáo dục/Đào tạo, Nhà hàng/Khách sạn/Du lịch, Xây dựng/Kiến trúc, Kỹ thuật/Sản xuất, Logistics/Xuất nhập khẩu/Mua hàng, Ngoại ngữ/Biên phiên dịch) và thêm nghề cho Kinh doanh, CNTT; 93 → 189 mục, vị trí mới có tên tiếng Anh.
+- Lĩnh vực công ty: migration `employers.0016` gộp 4 lĩnh vực trùng nghĩa do dữ liệu demo tạo ("Công nghệ thông tin" → "IT - Phần mềm", "Công nghệ - Viễn thông" → "Viễn thông", "Tài chính - Ngân hàng" → "Ngân hàng", "Sản xuất - Điện tử" → "Điện tử / Điện lạnh"), sửa "Thiết kế / Kiến trúc", thêm 17 lĩnh vực (Game, Ô tô / Xe máy, Thực phẩm / Đồ uống, Hàng không…).
+- Sau deploy chạy `seed_skills` và `seed_job_categories`.
+
 #### Changed — Cổng quản trị chuyển hẳn sang design system, frontend hết antd (đợt 3/4)
 
 - Khung quản trị dùng `AppShell` như cổng NTD (`AdminWorkspaceLayout`): menu theo quyền kèm số hàng chờ (đỏ khi quá hạn), thanh trên có tìm trang ⌘K, "Tạo mới", chuông hàng chờ, menu tài khoản; mỗi trang tự có `PageHeader`. Bỏ ô trợ giúp và mục "Đăng tin hộ NTD" vốn chỉ là chỗ giữ chỗ "Sắp ra mắt".

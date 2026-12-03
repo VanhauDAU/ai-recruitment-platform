@@ -21,8 +21,10 @@ from apps.matching.services import (
     application_ranking_enabled,
     precompute_enabled,
     reassign_document_skill,
+    refresh_document_skills,
 )
-from apps.skills.signals import skill_merged
+from apps.skills.models import Skill
+from apps.skills.signals import skill_merged, skills_changed
 
 # Trường của tin ảnh hưởng tới hồ sơ đối sánh; lưu các trường khác thì bỏ qua.
 JOB_PROFILE_FIELDS = {
@@ -76,3 +78,8 @@ def score_new_application(sender, instance, created, **kwargs):
 @receiver(skill_merged, dispatch_uid='matching_reassign_merged_skill')
 def reassign_merged_skill(sender, source_id, target, **kwargs):
     reassign_document_skill(source_id, target)
+
+
+@receiver(skills_changed, dispatch_uid='matching_refresh_changed_skills')
+def refresh_changed_skills(sender, skill_ids, **kwargs):
+    refresh_document_skills(Skill.objects.filter(pk__in=skill_ids).select_related('group'))

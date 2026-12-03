@@ -26,7 +26,12 @@ from .application_ranking import (
     stale_application_ids,
 )
 from .candidate_search import ProfileFilters, candidate_search_enabled, rank_cvs_for_job
-from .documents import ensure_cv_document, ensure_job_document, reassign_document_skill
+from .documents import (
+    ensure_cv_document,
+    ensure_job_document,
+    reassign_document_skill,
+    refresh_document_skills,
+)
 from .encoder import get_encoder
 from .reranker import get_reranker
 from .skills import SkillCatalog
@@ -54,6 +59,7 @@ __all__ = [
     'get_reranker',
     'matching_enabled',
     'reassign_document_skill',
+    'refresh_document_skills',
     'recover_stale_analyses',
     'request_analysis',
 ]
