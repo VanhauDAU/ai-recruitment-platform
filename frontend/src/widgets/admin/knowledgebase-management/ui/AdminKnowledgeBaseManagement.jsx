@@ -1,80 +1,53 @@
-import {
-  BookOutlined,
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  FolderOpenOutlined,
-  SearchOutlined,
-  WarningOutlined,
-} from '@ant-design/icons'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { Alert, Button, Empty, Input, Select, Skeleton } from 'antd'
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router'
+import { BookOpenIcon, CircleCheckIcon, ClockIcon, FolderOpenIcon, TriangleAlertIcon } from 'lucide-react'
+import { useState } from 'react'
 import {
   adminKnowledgeKeys,
   getAdminKnowledgeArticles,
   getAdminKnowledgeArticleSummary,
   getAdminKnowledgeCategories,
   KNOWLEDGE_ARTICLE_TYPES,
-  knowledgeTypeLabel,
 } from '@/entities/content/knowledgebase'
 import { KnowledgeCategoryManager } from '@/features/admin/content/manage-knowledge-categories'
-import { getIntlLocale, m } from '@/shared/config/i18n'
-import { adminPath } from '@/shared/config/portals'
-import { AdminDataActions } from '@/shared/ui/admin'
-import WorkspaceListFooter from '@/shared/ui/workspace-list/WorkspaceListFooter'
-import WorkspaceQuickFilters from '@/shared/ui/workspace-list/WorkspaceQuickFilters'
-import WorkspaceSortHeader from '@/shared/ui/workspace-list/WorkspaceSortHeader'
-import WorkspaceStatusTiles from '@/shared/ui/workspace-list/WorkspaceStatusTiles'
+import { m } from '@/shared/config/i18n'
+import { useListParams } from '@/shared/hooks/use-list-params'
+import { formatNumber } from '@/shared/lib/format'
+import { Button, EmptyState, Pagination, QueryState, SearchInput, Select } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { FilterChips, Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
 import {
   activeKnowledgeView,
-  knowledgeListParams,
+  KNOWLEDGE_FILTER_KEYS,
   knowledgeSummaryParams,
   knowledgeViewPatch,
-  updateKnowledgeListParams,
-} from '../model/list-filters'
-import KnowledgeListRow from './KnowledgeListRow'
-import '@/shared/ui/workspace-list/workspace-list.css'
-import '@/shared/ui/workspace-list/workspace-table.css'
-import './admin-knowledgebase-management.css'
+} from '../model/knowledge-list'
+import { knowledgeColumns, knowledgeCsvColumns } from './knowledge-list-columns'
 
-const DEFAULT_ORDERING = 'order'
-const PAGE_SIZES = [10, 20, 40, 60]
-const formatCount = (value) => Number(value || 0).toLocaleString(getIntlLocale())
-
+const PAGE_SIZE = 20
 const TILES = [
-  { value: 'all', label: m.admin_knowledge_list_tile_all(), metric: 'total', icon: <BookOutlined /> },
-  { value: 'published', label: m.admin_knowledge_list_tile_published(), metric: 'published', icon: <CheckCircleOutlined /> },
-  { value: 'drafts', label: m.admin_knowledge_list_tile_drafts(), metric: 'drafts', icon: <ClockCircleOutlined /> },
-  { value: 'overdue', label: m.admin_knowledge_list_tile_overdue(), metric: 'overdue', icon: <WarningOutlined /> },
+  { value: 'all', label: m.admin_knowledge_list_tile_all, metric: 'total', icon: <BookOpenIcon aria-hidden /> },
+  { value: 'published', label: m.admin_knowledge_list_tile_published, metric: 'published', icon: <CircleCheckIcon aria-hidden /> },
+  { value: 'drafts', label: m.admin_knowledge_list_tile_drafts, metric: 'drafts', icon: <ClockIcon aria-hidden /> },
+  { value: 'overdue', label: m.admin_knowledge_list_tile_overdue, metric: 'overdue', icon: <TriangleAlertIcon aria-hidden /> },
 ]
-// Chips: [value, label, tone, filter key, filter value].
+// Chip lọc nhanh: mỗi chip đặt một query param.
 const CHIPS = [
-  ['due_soon', m.admin_knowledge_list_chip_due_soon(), 'amber', 'review_due', 'due_soon'],
-  ['archived', m.admin_knowledge_list_chip_archived(), 'slate', 'lifecycle', 'ARCHIVED'],
-]
-// [ordering field, header, ascending first]; null field = not sortable.
-const COLUMNS = [
-  ['title', m.admin_knowledge_list_col_article(), true],
-  ['category', m.admin_knowledge_list_col_category(), true],
-  ['revision_status', m.admin_knowledge_list_col_status(), true],
-  ['review_due_at', m.admin_knowledge_list_col_review(), true],
-  ['updated_at', m.admin_knowledge_list_col_updated(), false],
-  [null, m.admin_knowledge_list_col_actions()],
+  { value: 'due_soon', label: m.admin_knowledge_list_chip_due_soon, key: 'review_due', filter: 'due_soon' },
+  { value: 'archived', label: m.admin_knowledge_list_chip_archived, key: 'lifecycle', filter: 'ARCHIVED' },
 ]
 
+/** Danh sách FAQ/hướng dẫn: ô tổng quan, lọc, tìm kiếm, sắp xếp theo cột và quản lý chuyên mục. */
 export default function AdminKnowledgeBaseManagement() {
-  const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const list = useListParams({ keys: KNOWLEDGE_FILTER_KEYS })
+  const { filters } = list
   const [categoryOpen, setCategoryOpen] = useState(false)
-  const params = useMemo(() => knowledgeListParams(searchParams), [searchParams])
-  const [searchInput, setSearchInput] = useState(params.q || '')
-  const summaryParams = useMemo(() => knowledgeSummaryParams(params), [params])
+  const summaryParams = knowledgeSummaryParams(list.params)
   const categoriesQuery = useQuery({ queryKey: adminKnowledgeKeys.categories, queryFn: getAdminKnowledgeCategories })
   const articlesQuery = useQuery({
-    queryKey: adminKnowledgeKeys.articles(params),
-    queryFn: ({ signal }) => getAdminKnowledgeArticles(params, { signal }),
-    // Keep the rows on screen while the next page, filter or order loads.
+    queryKey: adminKnowledgeKeys.articles(list.params),
+    queryFn: ({ signal }) => getAdminKnowledgeArticles(list.params, { signal }),
+    // Giữ dòng trên màn khi trang, bộ lọc hoặc thứ tự kế tiếp đang tải.
     placeholderData: keepPreviousData,
   })
   const summaryQuery = useQuery({
@@ -82,181 +55,114 @@ export default function AdminKnowledgeBaseManagement() {
     queryFn: ({ signal }) => getAdminKnowledgeArticleSummary(summaryParams, { signal }),
   })
   const rows = articlesQuery.data?.results || []
-  const count = articlesQuery.data?.count || 0
-  const page = Number(params.page || 1)
-  const pageSize = Number(params.page_size || 20)
-  const ordering = params.ordering || DEFAULT_ORDERING
-  const update = (patch) => setSearchParams(updateKnowledgeListParams(searchParams, patch))
-  const openArticle = (article) => navigate(adminPath(`/tro-giup/${article.public_id}`))
-  const quickValue = CHIPS.find(([, , , key, value]) => params[key] === value)?.[0] || ''
-
-  useEffect(() => setSearchInput(params.q || ''), [params.q])
-
-  useEffect(() => {
-    const normalized = searchInput.trim()
-    if (normalized === (params.q || '')) return undefined
-    const timeoutId = window.setTimeout(() => {
-      setSearchParams(updateKnowledgeListParams(searchParams, { q: normalized }), { replace: true })
-    }, 400)
-    return () => window.clearTimeout(timeoutId)
-  }, [params.q, searchInput, searchParams, setSearchParams])
-
-  function chooseChip(value) {
-    const patch = Object.fromEntries(CHIPS.map(([, , , key]) => [key, undefined]))
-    const chip = CHIPS.find(([chipValue]) => chipValue === value)
-    if (chip) patch[chip[3]] = chip[4]
-    update(patch)
-  }
+  const columns = knowledgeColumns()
+  const chipValue = CHIPS.find((chip) => filters[chip.key] === chip.filter)?.value || ''
+  const chooseChip = (value) => list.set(Object.fromEntries(
+    CHIPS.map((chip) => [chip.key, chip.value === value ? chip.filter : '']),
+  ))
+  const table = (data) => (
+    <DataTable
+      columns={columns}
+      rows={data}
+      loading={articlesQuery.isPending}
+      ordering={filters.ordering}
+      onOrderingChange={list.setOrdering}
+      caption={m.admin_nav_knowledgebase()}
+      rowProps={(article) => ({ 'data-testid': `admin-knowledge-row-${article.public_id}` })}
+      className={articlesQuery.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
+    />
+  )
 
   return (
-    <div className="wt-page">
-      <div className="akl-tiles">
-        <WorkspaceStatusTiles
-          ariaLabel={m.admin_knowledge_list_tiles_aria()}
-          value={activeKnowledgeView(params)}
-          onChange={(view) => update(knowledgeViewPatch(view))}
-          items={TILES.map((tile) => ({
-            ...tile,
-            key: tile.value,
-            count: summaryQuery.data ? formatCount(summaryQuery.data[tile.metric]) : undefined,
-          }))}
-        />
-      </div>
-
-      <div className="wt-table wt-table--compact akl-table">
-        <div className="wt-toolbar">
-          <WorkspaceQuickFilters
-            label={m.admin_knowledge_list_quick_label()}
-            ariaLabel={m.admin_knowledge_list_quick_aria()}
-            items={CHIPS.map(([value, label, chipTone]) => ({ value, label, tone: chipTone }))}
-            value={quickValue}
-            onChange={chooseChip}
-            clearLabel={m.admin_knowledge_list_clear_filters()}
-            onClear={searchParams.size > 0 ? () => { setSearchInput(''); setSearchParams({}) } : undefined}
-          />
-          <div className="wt-filters">
-            <Select
-              aria-label={m.admin_knowledge_list_category_aria()}
-              value={params.category || ''}
-              options={[
-                { value: '', label: m.admin_knowledge_list_category_all() },
-                ...(categoriesQuery.data || []).map((item) => ({ value: item.slug, label: item.name })),
-              ]}
-              onChange={(value) => update({ category: value })}
-            />
-            <Select
-              aria-label={m.admin_knowledge_list_type_aria()}
-              value={params.type || ''}
-              options={[{ value: '', label: m.admin_knowledge_list_type_all() }, ...KNOWLEDGE_ARTICLE_TYPES]}
-              onChange={(value) => update({ type: value })}
-            />
-            <Input
-              allowClear
-              type="search"
-              className="wt-filters__search"
+    <>
+      <StatTiles
+        ariaLabel={m.admin_knowledge_list_tiles_aria()}
+        value={activeKnowledgeView(filters)}
+        onChange={(view) => list.set(knowledgeViewPatch(view))}
+        items={TILES.map((tile) => ({
+          key: tile.value,
+          value: tile.value,
+          label: tile.label(),
+          icon: tile.icon,
+          count: summaryQuery.data ? formatNumber(summaryQuery.data[tile.metric] || 0) : undefined,
+        }))}
+      />
+      <Panel flush>
+        <Toolbar
+          start={(
+            <SearchInput
               aria-label={m.admin_knowledge_list_search_aria()}
-              prefix={<SearchOutlined className="text-slate-400" aria-hidden />}
               placeholder={m.admin_knowledge_list_search_placeholder()}
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
+              value={list.search}
+              onChange={list.setSearch}
             />
-            <div className="wt-filters__extra">
-              <AdminDataActions
-                iconOnly
-                columns={[
-                  { key: 'public_id', label: m.admin_knowledge_list_csv_code() },
-                  { key: 'title', label: m.admin_knowledge_list_csv_title() },
-                  { label: m.admin_knowledge_list_col_category(), value: (row) => row.category?.name },
-                  { label: m.admin_knowledge_list_csv_type(), value: (row) => knowledgeTypeLabel(row.article_type) },
-                  { key: 'lifecycle_state', label: m.admin_knowledge_list_csv_lifecycle() },
-                  { label: m.admin_knowledge_list_csv_revision(), value: (row) => row.latest_revision?.status },
-                  { key: 'review_due_at', label: m.admin_knowledge_list_csv_review() },
-                  { key: 'updated_at', label: m.admin_knowledge_list_csv_updated() },
-                ]}
-                exportLabel={m.admin_knowledge_list_export_label()}
-                exportScopeLabel={m.admin_knowledge_list_export_scope({ count: rows.length, page })}
-                filename={`noi-dung-tro-giup-trang-${page}`}
+          )}
+          end={(
+            <>
+              {list.hasFilters && <Button variant="ghost" onClick={list.clear}>{m.admin_knowledge_list_clear_filters()}</Button>}
+              <DataActions
+                rows={rows}
+                columns={knowledgeCsvColumns()}
+                filename={`noi-dung-tro-giup-trang-${list.page}`}
+                exportLabel={m.admin_knowledge_list_export_scope({ count: rows.length, page: list.page })}
                 onRefresh={() => Promise.all([articlesQuery.refetch(), categoriesQuery.refetch(), summaryQuery.refetch()])}
                 refreshing={articlesQuery.isFetching || categoriesQuery.isFetching || summaryQuery.isFetching}
-                rows={rows}
               />
               <Button
-                icon={<FolderOpenOutlined />}
+                icon={<FolderOpenIcon aria-hidden />}
                 title={m.admin_knowledge_list_manage_categories()}
                 data-print-hide="true"
                 onClick={() => setCategoryOpen(true)}
               >
                 {m.admin_knowledge_list_categories()}
               </Button>
-            </div>
-          </div>
+            </>
+          )}
+        >
+          <Select
+            className="w-full sm:w-48"
+            aria-label={m.admin_knowledge_list_category_aria()}
+            value={filters.category}
+            onChange={(category) => list.set({ category })}
+            options={[
+              { value: '', label: m.admin_knowledge_list_category_all() },
+              ...(categoriesQuery.data || []).map((item) => ({ value: item.slug, label: item.name })),
+            ]}
+          />
+          <Select
+            className="w-full sm:w-44"
+            aria-label={m.admin_knowledge_list_type_aria()}
+            value={filters.type}
+            onChange={(type) => list.set({ type })}
+            options={[{ value: '', label: m.admin_knowledge_list_type_all() }, ...KNOWLEDGE_ARTICLE_TYPES]}
+          />
+        </Toolbar>
+        <div className="border-b border-line px-3 py-2.5">
+          <FilterChips
+            label={m.admin_knowledge_list_quick_label()}
+            ariaLabel={m.admin_knowledge_list_quick_aria()}
+            value={chipValue}
+            onChange={chooseChip}
+            items={CHIPS.map((chip) => ({ value: chip.value, label: chip.label() }))}
+          />
         </div>
-
-        <div className="wt-head">
-          {COLUMNS.map(([field, label, ascendingFirst]) => (
-            <span key={label}>
-              {field ? (
-                <WorkspaceSortHeader
-                  field={field}
-                  ordering={ordering}
-                  defaultOrdering={DEFAULT_ORDERING}
-                  ascendingFirst={ascendingFirst}
-                  onSort={(value) => update({ ordering: value === DEFAULT_ORDERING ? undefined : value })}
-                >
-                  {label}
-                </WorkspaceSortHeader>
-              ) : label}
-            </span>
-          ))}
+        <div className="[&>[role=alert]]:m-3">
+          <QueryState
+            query={articlesQuery}
+            skeleton={table([])}
+            errorTitle={m.admin_knowledge_list_load_error()}
+            empty={<EmptyState compact title={m.admin_knowledge_list_empty()} />}
+          >
+            {(page) => table(page.results)}
+          </QueryState>
         </div>
-
-        {articlesQuery.isError && (
-          <div className="p-3">
-            <Alert
-              action={<Button onClick={() => articlesQuery.refetch()}>{m.admin_knowledge_list_retry()}</Button>}
-              showIcon
-              title={m.admin_knowledge_list_load_error()}
-              type="error"
-            />
+        {articlesQuery.data?.count > PAGE_SIZE && (
+          <div className="border-t border-line px-4 py-3">
+            <Pagination page={list.page} pageSize={PAGE_SIZE} total={articlesQuery.data.count} onChange={list.setPage} />
           </div>
         )}
-
-        {articlesQuery.isLoading ? (
-          <div aria-label={m.admin_knowledge_list_loading_aria()}>
-            {[1, 2, 3, 4].map((item) => (
-              <div key={item} className="wt-row">
-                <Skeleton active title={{ width: '45%' }} paragraph={{ rows: 1 }} className="akl-skeleton" />
-              </div>
-            ))}
-          </div>
-        ) : rows.length === 0 && !articlesQuery.isError ? (
-          <div className="wt-empty">
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={m.admin_knowledge_list_empty()} />
-          </div>
-        ) : (
-          <div aria-busy={articlesQuery.isFetching} className={`transition-opacity ${articlesQuery.isPlaceholderData ? 'opacity-60' : ''}`}>
-            {rows.map((article) => <KnowledgeListRow key={article.public_id} article={article} onOpen={openArticle} />)}
-          </div>
-        )}
-      </div>
-
-      {count > 0 && (
-        <WorkspaceListFooter
-          summary={m.admin_knowledge_list_range({
-            first: (page - 1) * pageSize + 1,
-            last: Math.min(page * pageSize, count),
-            total: formatCount(count),
-          })}
-          page={page}
-          pageSize={pageSize}
-          total={count}
-          pageSizeOptions={PAGE_SIZES}
-          onChange={(nextPage) => update({ page: nextPage })}
-          onPageSizeChange={(size) => update({ page_size: size === 20 ? undefined : size })}
-        />
-      )}
-
+      </Panel>
       <KnowledgeCategoryManager open={categoryOpen} onClose={() => setCategoryOpen(false)} />
-    </div>
+    </>
   )
 }
