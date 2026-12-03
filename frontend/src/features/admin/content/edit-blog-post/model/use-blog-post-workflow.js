@@ -11,7 +11,7 @@ import { getActionCopy, toPayload } from './editor-options'
 
 /** Gộp lỗi kiểm tra thành một thông báo: một lỗi thì nói thẳng, nhiều lỗi thì liệt kê. */
 function notifyInvalid(errors) {
-  const messages = [...new Set(Object.values(errors).map((error) => error?.message).filter(Boolean))]
+  const messages = [...new Set(errors.map((error) => error?.message).filter(Boolean))]
   if (messages.length === 1) message.error(messages[0], { duration: 5000 })
   else if (messages.length > 1) message.error(`Vui lòng hoàn thiện: ${messages.join(' · ')}`, { duration: 6000 })
   else message.error('Vui lòng kiểm tra lại các trường bắt buộc.', { duration: 5000 })
@@ -30,7 +30,8 @@ export function useBlogPostWorkflow({ form, publicId, post, autosave }) {
 
   const validate = async () => {
     const valid = await form.trigger(undefined, { shouldFocus: true })
-    if (!valid) notifyInvalid(form.formState.errors)
+    // `form.formState` là ảnh chụp của lần render trước; getFieldState đọc lỗi vừa kiểm tra.
+    if (!valid) notifyInvalid(Object.keys(form.getValues()).map((name) => form.getFieldState(name).error))
     return valid
   }
 
