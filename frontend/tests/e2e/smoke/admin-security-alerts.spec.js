@@ -40,7 +40,7 @@ test('admin threat alerts: badge, list, detail from deep link and resolve', { ta
   expect(actions[0]).toMatchObject({ action: 'resolve' })
   await page.keyboard.press('Escape')
   await expect(sheet).toBeHidden()
-  await expect(page.locator('#admin-main').getByRole('heading', { level: 2, name: 'Cảnh báo mối đe dọa' })).toBeVisible()
+  await expect(page.getByTestId('workspace-content').getByRole('heading', { level: 2, name: 'Cảnh báo mối đe dọa' })).toBeVisible()
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
   expect(overflow).toBe(false)

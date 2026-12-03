@@ -9,9 +9,8 @@ const adminUser = {
   admin_access: { is_superuser: true },
 }
 
-// Trên thiết bị di động antd bỏ menu "…" và chỉ cho vuốt thanh tab, nên tab tràn
-// nằm ngoài khung nhìn. Chọn bằng bàn phím: focus khiến rc-tabs cuộn tab vào
-// khung nhìn, Enter kích hoạt tab.
+// Trên thiết bị di động thanh tab chỉ cuộn ngang, tab tràn nằm ngoài khung nhìn.
+// Chọn bằng bàn phím: focus cuộn tab vào khung nhìn, Enter kích hoạt tab.
 async function selectTab(page, name) {
   await page.getByRole('tab', { name, exact: true }).focus()
   await page.keyboard.press('Enter')
@@ -158,13 +157,16 @@ test('admin company directory: sidebar navigation, detail and owner roster', { t
   )
   await expect(page.getByRole('columnheader', { name: 'Hồ sơ pháp nhân' })).toHaveCount(0)
   await expect(page.getByRole('combobox', { name: 'Lọc trạng thái công ty' })).toHaveCount(0)
-  await expect(page.getByLabel('Công ty Alpha chưa cập nhật logo')).toBeVisible()
+  // Chưa có logo: ô logo hiện chữ cái thay thế ("A") thay vì ảnh.
+  const content = page.getByTestId('workspace-content')
+  await expect(content.getByText('A', { exact: true })).toBeVisible()
+  await expect(content.locator('img')).toHaveCount(0)
 
   // Two-level sidebar: the open group lists its pages as plain links.
-  if (usesDrawer) await page.getByRole('button', { name: 'Mở điều hướng' }).click()
+  if (usesDrawer) await page.getByRole('button', { name: 'Mở menu' }).click()
   const navigation = usesDrawer
-    ? page.getByRole('dialog').getByRole('navigation', { name: 'Điều hướng quản trị' })
-    : page.getByRole('navigation', { name: 'Điều hướng quản trị' })
+    ? page.getByRole('dialog').getByRole('navigation', { name: 'Mục' })
+    : page.getByTestId('workspace-sidebar').getByRole('navigation', { name: 'Mục' })
   await expect(navigation.getByRole('button', { name: 'Doanh nghiệp' }))
     .toHaveAttribute('aria-expanded', 'true')
   await expect(navigation.getByText('Thành viên')).toHaveCount(0)
@@ -175,32 +177,36 @@ test('admin company directory: sidebar navigation, detail and owner roster', { t
   await page.getByRole('button', { name: /Công ty Alpha/ }).click()
   await expect(page).toHaveURL('/quan-tri/cong-ty/co_alpha')
   await expect(page.getByRole('heading', { name: 'Công ty Alpha' })).toBeVisible()
-  await expect(page.locator('.company-directory__rich-text strong')).toHaveText('công nghệ')
-  await expect(page.locator('.company-directory__rich-text script')).toHaveCount(0)
+  await expect(content.locator('strong', { hasText: 'công nghệ' })).toBeVisible()
+  await expect(content.locator('script')).toHaveCount(0)
+  expect(await page.evaluate(() => window.bad)).toBeUndefined()
   await page.getByRole('tab', { name: 'Xác thực NTD' }).click()
-  await expect(page.locator('#admin-main').getByText('Xác thực nhà tuyển dụng')).toBeVisible()
+  await expect(content.getByText('Xác thực nhà tuyển dụng')).toBeVisible()
   await expect(page.getByText('Trạng thái pháp lý công ty')).toHaveCount(0)
   await page.getByRole('tab', { name: /Nhà tuyển dụng/ }).click()
   await expect(page.getByText('HR Manager')).toBeVisible()
-  await expect(page.getByLabel('Ảnh đại diện Owner chính')).toBeVisible()
-  await expect(
-    page.getByLabel('Nhà tuyển dụng (2)').getByText('Đã xác thực', { exact: true }),
-  ).toBeVisible()
+  const recruiters = page.getByRole('tabpanel', { name: 'Nhà tuyển dụng (2)' })
+  // Không có ảnh đại diện: chữ cái thay thế của "Owner chính".
+  await expect(recruiters.getByText('C', { exact: true })).toBeVisible()
+  await expect(recruiters.getByText('Đã xác thực', { exact: true })).toBeVisible()
   await selectTab(page, 'Tin tuyển dụng')
   await expect(page.getByText('Backend Engineer', { exact: true })).toBeVisible()
   await expect.poll(() => companyJobsRequest?.searchParams.get('company')).toBe('co_alpha')
   expect(companyJobsRequest.searchParams.get('ordering')).toBe('-created_at')
-  await expect(page.getByRole('columnheader', { name: 'Tạo lúc' })).toHaveAttribute(
-    'aria-sort',
-    'descending',
-  )
+  // Dưới 640px DataTable đổi sang thẻ (không có tiêu đề cột); thứ tự đã kiểm qua request.
+  if (testInfo.project.name !== 'mobile-chromium') {
+    await expect(page.getByRole('columnheader', { name: 'Tạo lúc' })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    )
+  }
 
   await page.goto('/quan-tri/cong-ty?tab=updates&company=co_alpha')
   await expect(page.getByRole('tab', { name: 'Yêu cầu cập nhật' })).toHaveAttribute(
     'aria-selected',
     'true',
   )
-  await expect(page.getByRole('textbox', { name: 'Tìm yêu cầu cập nhật' })).toBeVisible()
+  await expect(page.getByRole('searchbox', { name: 'Tìm yêu cầu cập nhật' })).toBeVisible()
   await expect(page.getByText('Ưu tiên yêu cầu có thay đổi pháp lý')).toBeVisible()
   await expect(page.locator('html')).toHaveJSProperty(
     'scrollWidth',
