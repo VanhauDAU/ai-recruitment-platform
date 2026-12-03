@@ -17,6 +17,7 @@
   font-size: 13.5px;
 }
 .ds-calendar .rdp-day_button:hover:not(:disabled) { background: var(--ds-subtle); }
+.ds-calendar .rdp-selected { font-size: inherit; }
 .ds-calendar .rdp-selected .rdp-day_button { background: var(--ds-brand-strong); color: #ffffff; font-weight: 600; }
 .ds-calendar .rdp-range_middle .rdp-day_button { background: transparent; color: var(--ds-fg); font-weight: 400; }
 .ds-calendar .rdp-caption_label { font-size: 14px; font-weight: 600; }

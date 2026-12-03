@@ -1,6 +1,7 @@
 import { ChevronRightIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { m } from '@/shared/config/i18n'
 import { CountBadge, Menu, Tooltip } from '@/shared/ui/core'
 import { useShell } from './shell-context'
 
@@ -26,33 +27,54 @@ function NavLink({ item, active }) {
 
 function NavGroup({ item, activeKey, open, onToggle }) {
   const { collapsed, closeDrawer } = useShell()
+  const selfActive = Boolean(item.to) && item.activeKey === activeKey
   const containsActive = item.children.some((child) => child.key === activeKey)
   if (collapsed) {
+    const own = item.to ? [{ key: item.activeKey, label: item.label, to: item.to }] : []
     return (
       <Menu
         side="right"
         align="start"
         trigger={(
-          <button type="button" className="ds-nav__item" data-active={containsActive || undefined} aria-label={item.label}>
+          <button type="button" className="ds-nav__item" data-active={selfActive || containsActive || undefined} aria-label={item.label}>
             <ItemContent item={item} />
           </button>
         )}
-        items={item.children.map((child) => ({ key: child.key, label: child.label, to: child.to }))}
+        items={[...own, ...item.children.map((child) => ({ key: child.key, label: child.label, to: child.to }))]}
       />
     )
   }
+  const collapsedActive = containsActive && !open ? '' : undefined
   return (
     <>
-      <button
-        type="button"
-        className="ds-nav__item"
-        aria-expanded={open}
-        data-active={containsActive && !open ? '' : undefined}
-        onClick={onToggle}
-      >
-        <ItemContent item={item} hideCount={open} />
-        <ChevronRightIcon aria-hidden className="ds-nav__chevron" />
-      </button>
+      {item.to ? (
+        // Nhóm có trang riêng: bấm tên vào trang, chỉ mũi tên mới mở/thu mục con.
+        <div className="ds-nav__row">
+          <Link
+            to={item.to}
+            className="ds-nav__item ds-nav__item--parent"
+            aria-current={selfActive ? 'page' : undefined}
+            data-active={collapsedActive}
+            onClick={closeDrawer}
+          >
+            <ItemContent item={item} />
+          </Link>
+          <button
+            type="button"
+            className="ds-nav__toggle"
+            aria-expanded={open}
+            aria-label={m.ui_nav_group_toggle({ label: item.label })}
+            onClick={onToggle}
+          >
+            <ChevronRightIcon aria-hidden className="ds-nav__chevron" />
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="ds-nav__item" aria-expanded={open} data-active={collapsedActive} onClick={onToggle}>
+          <ItemContent item={item} hideCount={open} />
+          <ChevronRightIcon aria-hidden className="ds-nav__chevron" />
+        </button>
+      )}
       {/* Luôn gắn để thu/mở trượt mượt; `inert` khi thu để mục con không nhận focus. */}
       <div className="ds-nav__collapse" data-open={open || undefined} inert={!open}>
         <ul className="ds-nav__children">
@@ -72,7 +94,8 @@ function NavGroup({ item, activeKey, open, onToggle }) {
 /**
  * Menu điều hướng của AppShell. `items`: `[{ key, label, icon, to, count?, countLabel?, countMuted? }]`
  * (`countMuted`: số xám cho việc chưa gấp), nhóm mở/thu `{ key, label, icon, children: [...] }` (tự
- * mở khi đang ở trang con, đang mở thì ẩn số tổng; sidebar thu gọn thì thành menu bật ra),
+ * mở khi đang ở trang con, đang mở thì ẩn số tổng; sidebar thu gọn thì thành menu bật ra). Nhóm có
+ * trang riêng thêm `to` + `activeKey` (khóa trang đó): bấm tên là vào trang, mũi tên mới mở/thu,
  * `{ type: 'divider' }`. `activeKey` là mục đang mở (nơi dùng tự quy trang chi tiết về mục cha).
  * `accordion`: mỗi lúc chỉ mở một nhóm, mở nhóm này thì nhóm kia tự thu (menu nhiều nhóm vẫn gọn).
  * `defaultOpenKey`: nhóm mở sẵn khi trang hiện tại không thuộc nhóm nào (kể cả khi nhóm hiện ra sau).

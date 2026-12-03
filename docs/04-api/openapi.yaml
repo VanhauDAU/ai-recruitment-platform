@@ -14646,6 +14646,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/CompanyUpdateRequest'
           description: ''
+  /api/employer/connection-invitations/:
+    get:
+      operationId: employer_connection_invitations_list
+      summary: Lời mời kết nối NTD đã gửi từ Tìm CV, lọc theo chiến dịch, trạng thái,
+        ngày gửi
+      parameters:
+      - in: query
+        name: campaign
+        schema:
+          type: string
+          default: ''
+          maxLength: 50
+      - in: query
+        name: invited_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: invited_to
+        schema:
+          type: string
+          format: date
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          enum:
+          - pending
+          - accepted
+          - declined
+          - ''
+          type: string
+          default: ''
+        description: |-
+          * `pending` - pending
+          * `accepted` - accepted
+          * `declined` - declined
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRecruiterConnectionInvitationList'
+          description: ''
   /api/employer/conversations/:
     get:
       operationId: employer_conversations_list
@@ -37681,6 +37740,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PublicNearbyJob'
+    PaginatedRecruiterConnectionInvitationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecruiterConnectionInvitation'
     PaginatedRecruitmentCampaignList:
       type: object
       required:
@@ -40786,6 +40868,47 @@ components:
       - status
       - submitted_cv_source
       - submitted_cv_title
+    RecruiterConnectionInvitation:
+      type: object
+      description: 'Lời mời kết nối NTD đã gửi: ứng viên vẫn ẩn danh bằng mã như ở
+        Tìm CV.'
+      properties:
+        public_id:
+          type: string
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        job:
+          allOf:
+          - $ref: '#/components/schemas/_InvitationJob'
+          readOnly: true
+        campaign:
+          allOf:
+          - $ref: '#/components/schemas/_InvitationCampaign'
+          readOnly: true
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/CandidateSearchInvitationStatusEnum'
+          readOnly: true
+        invited_at:
+          type: string
+          format: date-time
+          readOnly: true
+        responded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - campaign
+      - code
+      - invited_at
+      - job
+      - public_id
+      - responded_at
+      - status
     RecruiterCvExport:
       type: object
       properties:
@@ -43349,6 +43472,26 @@ components:
         * `private` - Private
         * `application_only` - Application only
         * `shared_link` - Shared link
+    _InvitationCampaign:
+      type: object
+      properties:
+        public_id:
+          type: string
+        name:
+          type: string
+      required:
+      - name
+      - public_id
+    _InvitationJob:
+      type: object
+      properties:
+        public_id:
+          type: string
+        title:
+          type: string
+      required:
+      - public_id
+      - title
     _PortalCount:
       type: object
       properties:

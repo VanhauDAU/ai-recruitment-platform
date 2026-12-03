@@ -45,7 +45,7 @@ Ký hiệu: ✅ chạy trên `dev` · 🟨 một phần (ghi rõ phần còn thi
 | Chiến dịch: vòng đời, đa kênh, nguồn ứng viên, tự đăng Facebook/Instagram/Threads/LinkedIn, sức khỏe | ✅ | [ADR-0020](adr/adr-0020-campaign-lifecycle-and-distribution.md), [ADR-0025](adr/adr-0025-campaign-social-networks.md), [sức khỏe](07-algorithms/suc-khoe-chien-dich.md) |
 | Hồ sơ ứng tuyển, kho ứng viên, chặn ứng viên, phễu trên trang chủ NTD | ✅ | [đặc tả tin và pipeline](01-phan-tich/dac-ta-chien-dich-va-tin-tuyen-dung.md) |
 | AI xếp hạng hồ sơ ứng tuyển, hồ sơ trích xuất | ✅ | Chỉ chấm hồ sơ ứng viên đồng ý; không tự loại theo điểm ([thuật toán AI](07-algorithms/thuat-toan-ai.md)) |
-| Tìm CV ẩn danh theo tin, mời ứng tuyển | ✅ | [đặc tả ProCV Connect](01-phan-tich/dac-ta-procv-connect.md) |
+| Tìm CV ẩn danh theo tin, mời kết nối, quản lý yêu cầu kết nối đã gửi | ✅ | [đặc tả ProCV Connect](01-phan-tich/dac-ta-procv-connect.md) |
 | Thông báo hệ thống, lịch sử hoạt động, huy hiệu Sấm Chớp | ✅ | [ADR-0027](adr/adr-0027-flash-badge-responsiveness.md) |
 | Song ngữ vi/en | ✅ | [ADR-0023](adr/adr-0023-i18n-vi-en.md) |
 | Giao diện design system mới, không còn antd (cả ba cổng) | ✅ | [ADR-0036](adr/adr-0036-design-system.md), [ADR-0038](adr/adr-0038-one-ui-library.md), [design system](08-frontend/design-system.md) |

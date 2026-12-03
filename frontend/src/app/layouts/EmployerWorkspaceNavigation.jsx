@@ -12,10 +12,15 @@ import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 
 const link = (path, label, icon) => ({ key: employerAppPath(path), to: employerAppPath(path), label, icon })
+/** Nhóm có trang riêng: bấm tên vào `path`, mũi tên mới mở mục con. */
+const group = (key, path, label, icon, children) => ({
+  key, to: employerAppPath(path), activeKey: employerAppPath(path), label, icon, children,
+})
 
 /**
  * Mục của sidebar NTD. Trang dùng hằng ngày luôn hiện; công cụ tìm nguồn ứng viên và các trang
- * tài khoản gom thành nhóm mở/thu. `unreadApplications` đánh số ở mục "CV ứng tuyển".
+ * tài khoản gom thành nhóm mở/thu. "Quản lý CV" và "Tài khoản" là nhóm có trang riêng (danh sách
+ * CV, cài đặt tài khoản). `unreadApplications` đánh số ở mục "Quản lý CV".
  */
 export function employerNavItems({ unreadApplications = 0 } = {}) {
   return [
@@ -24,7 +29,9 @@ export function employerNavItems({ unreadApplications = 0 } = {}) {
     link('/chien-dich', m.employer_workspace_title_campaigns(), <MegaphoneIcon />),
     link('/tin-tuyen-dung', m.employer_workspace_title_jobs(), <FileTextIcon />),
     {
-      ...link('/ho-so-ung-tuyen', m.employer_workspace_title_applications(), <InboxIcon />),
+      ...group('cv', '/ho-so-ung-tuyen', m.employer_workspace_nav_group_cv(), <InboxIcon />, [
+        link('/yeu-cau-ket-noi-cv', m.employer_workspace_title_connection_requests()),
+      ]),
       count: unreadApplications,
       countLabel: m.employer_workspace_nav_unread_cv_count({ count: unreadApplications }),
     },
@@ -41,21 +48,15 @@ export function employerNavItems({ unreadApplications = 0 } = {}) {
     },
     { type: 'divider', key: 'divider-company' },
     link('/trang-cong-ty', m.employer_workspace_title_company_page(), <Building2Icon />),
-    {
-      key: 'account',
-      label: m.employer_workspace_nav_group_account(),
-      icon: <UserCogIcon />,
-      children: [
-        link('/thong-bao', m.employer_workspace_title_notifications()),
-        link('/lich-su-hoat-dong', m.employer_workspace_title_activities()),
-        link('/cai-dat/thong-tin-tai-khoan', m.employer_workspace_nav_account_settings()),
-      ],
-    },
+    group('account', '/cai-dat/thong-tin-tai-khoan', m.employer_workspace_nav_group_account(), <UserCogIcon />, [
+      link('/thong-bao', m.employer_workspace_title_notifications()),
+      link('/lich-su-hoat-dong', m.employer_workspace_title_activities()),
+    ]),
   ]
 }
 
 const SECTION_PATHS = [
-  '/tong-quan', '/chien-dich', '/tin-tuyen-dung', '/trang-cong-ty', '/ho-so-ung-tuyen', '/lich-phong-van',
+  '/tong-quan', '/chien-dich', '/tin-tuyen-dung', '/trang-cong-ty', '/ho-so-ung-tuyen', '/yeu-cau-ket-noi-cv', '/lich-phong-van',
   '/kho-ung-vien', '/tim-ung-vien', '/ung-vien-bi-chan', '/thong-bao', '/lich-su-hoat-dong',
 ].map((path) => employerAppPath(path))
 

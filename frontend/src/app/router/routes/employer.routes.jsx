@@ -11,6 +11,7 @@ import {
   EmployerApplicationListPage,
   EmployerApplicationReviewPage,
   EmployerCandidateBlocksPage,
+  EmployerConnectionRequestsPage,
   EmployerCandidateSearchPage,
   EmployerTalentPoolPage,
   EmployerAccountInformationPage,
@@ -128,6 +129,7 @@ export function employerRoutes() {
               <Route path={employerAppPath('/tin-tuyen-dung/:publicId')} element={<EmployerJobDetailPage />} />
               <Route element={<CandidateDataGuard />}>
                 <Route path={employerAppPath('/ho-so-ung-tuyen')} element={<EmployerApplicationListPage />} />
+                <Route path={employerAppPath('/yeu-cau-ket-noi-cv')} element={<EmployerConnectionRequestsPage />} />
                 <Route path={employerAppPath('/lich-phong-van')} element={<EmployerInterviewCalendarPage />} />
                 <Route path={employerAppPath('/ung-vien-bi-chan')} element={<EmployerCandidateBlocksPage />} />
                 <Route path={employerAppPath('/kho-ung-vien')} element={<EmployerTalentPoolPage />} />
