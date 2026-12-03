@@ -1,25 +1,45 @@
 /* Khung trang "Bảo mật & dữ liệu": menu mục bên trái như Cấu hình hệ thống, chip cuộn ngang trên màn hẹp. */
-.sec-layout { display: grid; gap: 16px; grid-template-columns: 236px minmax(0, 1fr); align-items: start; }
-.sec-nav { background: var(--admin-surface, #fff); border: 1px solid var(--admin-border, #e2e8f0); border-radius: 13px; padding: 8px; position: sticky; top: calc(var(--admin-topbar-height, 56px) + 12px); }
-.sec-nav__area + .sec-nav__area { border-top: 1px solid var(--admin-border, #e2e8f0); margin-top: 6px; padding-top: 6px; }
-.sec-nav__area-label { color: var(--admin-text-muted, #64748b); font-size: 11px; font-weight: 700; letter-spacing: .04em; margin: 6px 8px 4px; text-transform: uppercase; }
-.sec-nav__item { align-items: center; border-radius: 8px; color: var(--admin-text, #0f172a); display: flex; font-size: 13px; gap: 8px; padding: 7px 8px; text-decoration: none; width: 100%; }
-.sec-nav__item svg { flex: none; height: 16px; width: 16px; }
-.sec-nav__item:hover { background: var(--admin-primary-soft, #eef4ff); }
-.sec-nav__item:focus-visible { outline: 2px solid var(--admin-primary, #155eef); outline-offset: 1px; }
-.sec-nav__item[aria-current='page'] { background: var(--admin-primary-soft, #eef4ff); color: var(--admin-primary, #155eef); font-weight: 600; }
-.sec-nav__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sec-nav__count { background: var(--admin-critical, #dc2626); border-radius: 999px; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; min-width: 18px; padding: 0 5px; text-align: center; }
-.sec-main { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
-/* Lưới bên trong các mục cũng không được nới rộng theo nội dung (bảng, dải tab) trên màn hẹp. */
-.sec-main .grid { grid-template-columns: minmax(0, 1fr); }
-.sec-head__title { font-size: 18px; font-weight: 700; margin: 0; }
-.sec-head__desc { color: var(--admin-text-muted, #64748b); font-size: 13px; margin: 2px 0 0; }
-@media (max-width: 991px) {
-  .sec-layout { grid-template-columns: 1fr; }
-  .sec-nav { display: flex; gap: 4px; overflow-x: auto; padding: 6px; position: sticky; top: var(--admin-topbar-height, 56px); z-index: 4; }
-  .sec-nav__area { display: contents; }
-  .sec-nav__area-label { display: none; }
-  .sec-nav__item { flex: none; width: auto; }
-  .sec-nav__label { overflow: visible; }
+@layer components {
+  .sec-layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); align-items: start; gap: 16px; }
+  .sec-nav {
+    position: sticky;
+    top: 12px;
+    padding: 8px;
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-radius-panel);
+    background: var(--ds-surface);
+  }
+  .sec-nav__area + .sec-nav__area { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ds-line); }
+  .sec-nav__area-label { margin: 6px 8px 4px; color: var(--ds-fg-subtle); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .sec-nav__item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: var(--ds-radius);
+    color: var(--ds-fg);
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .sec-nav__item svg { width: 16px; height: 16px; flex: none; color: var(--ds-fg-subtle); }
+  .sec-nav__item:hover { background: var(--ds-subtle); color: var(--ds-fg); }
+  .sec-nav__item:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: 1px; }
+  .sec-nav__item[aria-current='page'] { background: var(--ds-brand-soft); color: var(--ds-brand-strong); font-weight: 600; }
+  .sec-nav__item[aria-current='page'] svg { color: currentColor; }
+  .sec-nav__label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sec-main { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  /* Lưới bên trong các mục cũng không được nới rộng theo nội dung (bảng, dải tab) trên màn hẹp. */
+  .sec-main .grid { grid-template-columns: minmax(0, 1fr); }
+  .sec-head__title { margin: 0; font-size: 16px; font-weight: 650; }
+  .sec-head__desc { margin: 2px 0 0; color: var(--ds-fg-muted); font-size: 13px; }
+
+  @media (max-width: 991.98px) {
+    .sec-layout { grid-template-columns: 1fr; }
+    .sec-nav { top: 0; z-index: 4; display: flex; gap: 4px; padding: 6px; overflow-x: auto; }
+    .sec-nav__area { display: contents; }
+    .sec-nav__area-label { display: none; }
+    .sec-nav__item { width: auto; flex: none; }
+    .sec-nav__label { overflow: visible; }
+  }
 }

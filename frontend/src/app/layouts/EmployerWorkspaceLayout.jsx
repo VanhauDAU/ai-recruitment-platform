@@ -21,7 +21,7 @@ import { useShell } from '@/shared/ui/layout/shell-context'
 import EmployerAccountVerificationPopover from './EmployerAccountVerificationPopover'
 import { employerNavItems, employerSelectedMenuKey } from './EmployerWorkspaceNavigation'
 import useUnreadApplicationCount from './use-unread-application-count'
-import '@/shared/ui/theme/employer-portal.css'
+import '@/shared/ui/theme/workspace-utilities.css'
 import './employer-workspace.css'
 
 /** Tài khoản ở đầu sidebar: tên, mã NTD, cấp xác thực (bấm để xem các bước). */

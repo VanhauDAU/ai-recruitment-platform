@@ -146,6 +146,8 @@
 .ds-shell-drawer--dark .ds-nav__item[data-active] { background: var(--ds-chrome-active); color: #ffffff; }
 .ds-shell--dark .ds-shell__sidebar .ds-nav__chevron,
 .ds-shell-drawer--dark .ds-nav__chevron { color: var(--ds-chrome-muted); }
+.ds-shell--dark .ds-shell__sidebar .ds-count--muted,
+.ds-shell-drawer--dark .ds-count--muted { background: rgb(255 255 255 / 0.12); color: var(--ds-chrome-fg); }
 .ds-shell--dark .ds-nav__divider,
 .ds-shell-drawer--dark .ds-nav__divider { background: var(--ds-chrome-line); }
 .ds-shell--dark .ds-shell__sidebar .ds-btn--ghost,
