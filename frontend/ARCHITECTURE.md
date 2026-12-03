@@ -281,11 +281,13 @@ dụng`, `Quản trị ProCV`. Riêng trang chủ dùng nguyên `seo_default_tit
 - Cổng ứng viên dùng cùng component nhưng giữ giao diện cũ qua skin token (`data-skin="candidate"`
   trên `<html>`, `shared/ui/theme/candidate-skin.css`); xem mục "Skin cổng ứng viên" của
   design-system.md trước khi đổi màn ứng viên.
-- Trang workspace NTD tự đặt `Page` + `PageHeader` (tiêu đề, quay lại, hành động chính); layout
-  không suy tiêu đề hay nút quay lại từ URL.
+- Trang workspace NTD và quản trị tự đặt `Page` + `PageHeader` (tiêu đề, quay lại, hành động
+  chính); layout (`EmployerWorkspaceLayout`, `AdminWorkspaceLayout`, cùng trên `AppShell`) không
+  suy tiêu đề hay nút quay lại từ URL.
 - Component core mang CSS riêng (`ds-*`, đặt cạnh component). Utility Tailwind trong
-  `pages|widgets|features/employer` và `app/layouts/Employer*` sinh vào
-  `shared/ui/theme/employer-portal.css` (tải lười cùng layout NTD), không vào CSS khởi tạo.
+  `pages|widgets|features/employer|admin` và `app/layouts/Employer*|Admin*` sinh vào
+  `shared/ui/theme/workspace-utilities.css` (tải lười cùng layout NTD/quản trị), không vào CSS
+  khởi tạo.
 
 ## Xác nhận hành động trong ứng dụng
 
