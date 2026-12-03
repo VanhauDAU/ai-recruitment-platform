@@ -7,10 +7,14 @@ import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { Alert, Button, SkeletonText } from '@/shared/ui/core'
 import { Page, PageHeader, Panel } from '@/shared/ui/layout'
+import './employer-verification.css'
 
 const ILLUSTRATION = 'site/illustrations/employer-verification.webp'
 
-/** Trang xác thực tài khoản NTD: năm bước chuẩn bị hồ sơ; đủ điều kiện thì về bảng tin. */
+/**
+ * Trang xác thực tài khoản NTD: năm bước chuẩn bị hồ sơ; đủ điều kiện thì về bảng tin.
+ * Từ 1024px chia đôi: ảnh minh họa nửa trái, danh sách bước nửa phải.
+ */
 export default function EmployerVerificationPanel() {
   const navigate = useNavigate()
   const { user } = useSession()
@@ -29,19 +33,7 @@ export default function EmployerVerificationPanel() {
       />
     )
   } else {
-    body = (
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <EmployerVerificationChecklist profile={profile || {}} onContinue={() => navigate(employerAppPath('/tong-quan'), { replace: true })} />
-        <img
-          src={publicAsset(ILLUSTRATION)}
-          alt={m.employer_company_verify_illustration_alt()}
-          width={974}
-          height={794}
-          decoding="async"
-          className="hidden h-auto w-full rounded-lg bg-brand-soft object-contain lg:block"
-        />
-      </div>
-    )
+    body = <EmployerVerificationChecklist profile={profile || {}} onContinue={() => navigate(employerAppPath('/tong-quan'), { replace: true })} />
   }
 
   return (
@@ -50,7 +42,14 @@ export default function EmployerVerificationPanel() {
         title={<>{m.employer_company_verify_greeting()} <span className="text-brand-strong">{user?.full_name || user?.email}</span></>}
         description={m.employer_company_verify_intro()}
       />
-      <Panel>{body}</Panel>
+      <Panel flush className="ev-panel">
+        <div className="ev-split">
+          <div className="ev-split__media">
+            <img src={publicAsset(ILLUSTRATION)} alt={m.employer_company_verify_illustration_alt()} decoding="async" />
+          </div>
+          <div className="ev-split__content">{body}</div>
+        </div>
+      </Panel>
     </Page>
   )
 }
