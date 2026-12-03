@@ -193,14 +193,6 @@ EMPLOYER_SMS_DISPATCH_STALE_SECONDS = config(
     'EMPLOYER_SMS_DISPATCH_STALE_SECONDS', default=300, cast=int
 )
 EMPLOYER_SMS_CHALLENGE_RETENTION_DAYS = 30
-# Provider `firebase` (ADR-0039): trình duyệt gọi Firebase Phone Auth gửi và kiểm mã,
-# server chỉ kiểm ID token theo project. Cấu hình web Firebase không phải bí mật:
-# API trả nó về cho trang xác thực nên frontend không cần biến môi trường riêng.
-FIREBASE_PROJECT_ID = config('FIREBASE_PROJECT_ID', default='').strip()
-FIREBASE_WEB_API_KEY = config('FIREBASE_WEB_API_KEY', default='').strip()
-FIREBASE_AUTH_DOMAIN = config('FIREBASE_AUTH_DOMAIN', default='').strip() or (
-    f'{FIREBASE_PROJECT_ID}.firebaseapp.com' if FIREBASE_PROJECT_ID else ''
-)
 EMPLOYER_SMS_EVENT_RETENTION_DAYS = 730
 
 # Xác thực email: TTL token (24h) và thời gian chờ giữa 2 lần gửi lại (giây).
@@ -270,6 +262,14 @@ TELEGRAM_FEEDBACK_CHAT_ID = config('TELEGRAM_FEEDBACK_CHAT_ID', default='').stri
 TELEGRAM_TIMEOUT_SECONDS = config('TELEGRAM_TIMEOUT_SECONDS', default=5.0, cast=float)
 # Cảnh báo bảo mật mức cao/nghiêm trọng (ADR-0037); rỗng = chỉ báo trong app.
 SECURITY_TELEGRAM_CHAT_ID = config('SECURITY_TELEGRAM_CHAT_ID', default='').strip()
+# Xác minh SĐT NTD do admin duyệt qua Telegram khi SMS OTP tắt (ADR-0040): bot gửi yêu cầu
+# kèm nút Xác minh/Từ chối vào chat này (rỗng = dùng chat góp ý); Telegram gọi webhook với
+# header X-Telegram-Bot-Api-Secret-Token = TELEGRAM_WEBHOOK_SECRET (rỗng = tắt webhook).
+EMPLOYER_PHONE_REVIEW_TELEGRAM_CHAT_ID = (
+    config('EMPLOYER_PHONE_REVIEW_TELEGRAM_CHAT_ID', default='').strip()
+    or TELEGRAM_FEEDBACK_CHAT_ID
+)
+TELEGRAM_WEBHOOK_SECRET = config('TELEGRAM_WEBHOOK_SECRET', default='').strip()
 # Quốc gia (mã CF-IPCountry) coi là bình thường khi quản trị viên đăng nhập.
 SECURITY_ADMIN_HOME_COUNTRIES = [
     code.strip().upper()

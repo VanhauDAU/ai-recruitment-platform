@@ -1426,8 +1426,8 @@ msgstr "The recruiter already belongs to another DPA grace rollout."
 msgid "Số điện thoại này không dùng được cho tài khoản. Vui lòng dùng số khác."
 msgstr "This phone number cannot be used for the account. Please use another number."
 
-msgid "Xác thực SMS hiện chưa sẵn sàng. Vui lòng thử lại sau."
-msgstr "SMS verification is not available yet. Please try again later."
+msgid "Chưa xác thực số điện thoại tự động được. Vui lòng liên hệ bộ phận hỗ trợ."
+msgstr "Phone numbers cannot be verified automatically right now. Please contact support."
 
 msgid "Vui lòng chờ trước khi gửi lại mã."
 msgstr "Please wait before requesting a new code."
@@ -1450,20 +1450,20 @@ msgstr "The message was not sent successfully."
 msgid "Mã đã hết lượt xác thực."
 msgstr "The code has no verification attempts left."
 
+msgid "Yêu cầu này đang chờ quản trị viên xác minh."
+msgstr "This request is waiting for an administrator to verify it."
+
 msgid "Mục đích xác minh số điện thoại không hợp lệ."
 msgstr "Invalid phone verification purpose."
 
 msgid "Mã xác thực không đúng."
 msgstr "Incorrect verification code."
 
-msgid "Chưa kiểm tra được mã lúc này. Vui lòng thử lại sau ít phút."
-msgstr "The code cannot be checked right now. Please try again in a few minutes."
-
 msgid "Số điện thoại phải là số di động Việt Nam hợp lệ."
 msgstr "The phone number must be a valid Vietnamese mobile number."
 
-msgid "SMS đang bật: nhà tuyển dụng tự xác thực số điện thoại bằng mã OTP."
-msgstr "SMS is enabled: employers verify their phone number themselves with an OTP code."
+msgid "Chỉ xác minh số điện thoại cho tài khoản nhà tuyển dụng."
+msgstr "Phone numbers can only be verified for employer accounts."
 
 msgid "Cần ghi lý do xác minh thủ công."
 msgstr "A reason for manual verification is required."

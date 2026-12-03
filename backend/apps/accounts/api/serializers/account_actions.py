@@ -125,6 +125,10 @@ class ReasonSerializer(serializers.Serializer):
     reason = _strict_reason()
 
 
+class EmployerPhoneVerifySerializer(ReasonSerializer):
+    phone = serializers.CharField(max_length=32, trim_whitespace=True)
+
+
 class ReasonPreviewSerializer(serializers.Serializer):
     reason = _preview_reason()
 

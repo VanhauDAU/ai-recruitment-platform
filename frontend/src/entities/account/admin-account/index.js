@@ -25,6 +25,7 @@ export {
   updateAdminAccountProfile,
   unlinkEmployerCompany,
   validateAdminInvitation,
+  verifyAdminEmployerPhone,
 } from './api/admin-account.api'
 export {
   ACCOUNT_ROLE_LABELS,

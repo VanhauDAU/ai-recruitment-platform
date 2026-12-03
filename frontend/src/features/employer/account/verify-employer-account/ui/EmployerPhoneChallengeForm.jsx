@@ -8,6 +8,17 @@ import { Alert, Button, FormField, Input, Spinner } from '@/shared/ui/core'
 
 const ACTIVE_DISPATCH_STATES = new Set(['queued', 'dispatching', 'retry_pending'])
 
+// Yêu cầu chờ quản trị viên gọi xác nhận rồi duyệt qua Telegram (ADR-0040).
+function ReviewStatus({ challenge, error }) {
+  if (error) return <Alert tone="danger" title={m.employer_account_phone_status_failed_title()}>{m.employer_account_phone_status_failed_desc()}</Alert>
+  if (['queued', 'sent'].includes(challenge.status)) {
+    return <Alert tone="info" icon={<Spinner size={16} />} title={m.employer_account_phone_review_pending_title()}>{m.employer_account_phone_review_pending_desc()}</Alert>
+  }
+  if (challenge.status === 'verified') return <Alert tone="success" title={m.employer_account_phone_request_verified()} />
+  if (challenge.status === 'rejected') return <Alert tone="danger" title={m.employer_account_phone_review_rejected_title()}>{m.employer_account_phone_review_rejected_desc()}</Alert>
+  return <Alert tone="danger" title={m.employer_account_phone_review_failed_title()}>{m.employer_account_phone_review_failed_desc()}</Alert>
+}
+
 function ChallengeStatus({ challenge, error }) {
   if (error) return <Alert tone="danger" title={m.employer_account_phone_status_failed_title()}>{m.employer_account_phone_status_failed_desc()}</Alert>
   if (!challenge) return null
@@ -20,10 +31,11 @@ function ChallengeStatus({ challenge, error }) {
 }
 
 /**
- * Nhập số → gửi SMS → nhập mã. `flowMode="reverify"` khóa số đang dùng;
- * `onSend(phone)`, `onVerify(code)` do trang xác thực xử lý.
+ * Nhập số → gửi SMS → nhập mã; `mode="admin_review"`: nhập số → gửi yêu cầu → chờ quản trị viên
+ * duyệt. `flowMode="reverify"` khóa số đang dùng; `onSend(phone)`, `onVerify(code)` do trang xử lý.
  */
 export default function EmployerPhoneChallengeForm({
+  mode = 'sms',
   flowMode,
   initialPhone,
   challenge,
@@ -38,6 +50,7 @@ export default function EmployerPhoneChallengeForm({
   const form = useAppForm({ defaultValues: { phone: initialPhone || '', code: '' } })
   const phone = (form.watch('phone') || '').trim()
   const otpSent = Boolean(challenge?.public_id)
+  const review = mode === 'admin_review' || challenge?.channel === 'admin_review'
 
   useEffect(() => {
     form.setValue('code', '')
@@ -65,9 +78,17 @@ export default function EmployerPhoneChallengeForm({
               <Input size="lg" prefix={<PhoneIcon aria-hidden />} inputMode="tel" placeholder="0912 345 678" autoComplete="tel" disabled={flowMode === 'reverify'} />
             </FormField>
             <Button type="submit" variant="primary" size="lg" disabled={!isVietnameseMobile(phone)} loading={sendPending} className="sm:mt-6">
-              {m.employer_account_phone_send_code()}
+              {review ? m.employer_account_phone_review_request() : m.employer_account_phone_send_code()}
             </Button>
           </div>
+        ) : review ? (
+          <>
+            <ReviewStatus challenge={challenge} error={challengeError} />
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {challenge.can_retry && <Button onClick={() => onSend(phone)} loading={sendPending}>{m.employer_account_phone_review_resend()}</Button>}
+              {flowMode !== 'reverify' && <Button variant="ghost" onClick={onClearChallenge}>{m.employer_account_phone_change()}</Button>}
+            </div>
+          </>
         ) : (
           <>
             <ChallengeStatus challenge={challenge} error={challengeError} />

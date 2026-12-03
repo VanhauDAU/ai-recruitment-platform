@@ -472,8 +472,8 @@ class SmsLiveWorkflowApiTests(APITestCase):
         response = self.client.get(reverse('employer-phone-challenge', args=[challenge.public_id]))
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
-    def test_disabled_sms_fails_closed_without_creating_a_challenge(self):
-        with override_settings(EMPLOYER_SMS_OTP_ENABLED=False):
+    def test_without_sms_or_telegram_review_fails_closed_without_a_challenge(self):
+        with override_settings(EMPLOYER_SMS_OTP_ENABLED=False, TELEGRAM_BOT_TOKEN=''):
             response = self.client.post(
                 reverse('employer-phone-send-otp'),
                 {'phone': '0912345678'},

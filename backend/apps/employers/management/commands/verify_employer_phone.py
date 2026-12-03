@@ -19,8 +19,8 @@ def _resolve_admin(email):
 
 class Command(BaseCommand):
     help = (
-        'Xác minh số điện thoại cho nhà tuyển dụng khi SMS OTP đang tắt, sau khi quản trị '
-        'viên đã gọi xác nhận số. Ghi audit; từ chối chạy khi SMS đã bật.'
+        'Xác minh số điện thoại cho nhà tuyển dụng không nhận được mã SMS, sau khi quản trị '
+        'viên đã gọi xác nhận số. Ghi audit; trên giao diện là nút ở chi tiết tài khoản NTD.'
     )
 
     def add_arguments(self, parser):
@@ -64,6 +64,7 @@ class Command(BaseCommand):
                 reason=options['reason'],
                 actor=actor,
                 actor_identifier=actor_identifier,
+                source='management_command',
             )
         except ValidationError as error:
             raise CommandError(' '.join(error.messages)) from error
