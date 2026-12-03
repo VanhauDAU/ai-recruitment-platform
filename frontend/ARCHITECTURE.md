@@ -275,9 +275,7 @@ dụng`, `Quản trị ProCV`. Riêng trang chủ dùng nguyên `seo_default_tit
 - Giao diện mới dùng `@/shared/ui/core` (component trên Base UI), `@/shared/ui/layout` (AppShell,
   Page, PageHeader, Panel…), `@/shared/ui/data-table/DataTable`; token ở `shared/ui/theme`.
   Bảng "Cần X → dùng Y" và cách viết form/test: [design-system.md](../docs/08-frontend/design-system.md).
-- Không thêm import `antd`/`@ant-design/*` mới: `npm run lint` chạy ratchet
-  `scripts/check-antd-usage.mjs` (số tệp mỗi vùng chỉ giảm, `--update` sau khi giảm). Design
-  system không được import antd. Icon dùng `lucide-react` (tên `XxxIcon`), logo mạng xã hội
+- Không dùng `antd`/`@ant-design/*`/`dayjs` (đã gỡ, oxlint `no-restricted-imports` chặn; ADR-0038). Icon dùng `lucide-react` (tên `XxxIcon`), logo mạng xã hội
   `shared/ui/icons/BrandIcon`.
 - Cổng ứng viên dùng cùng component nhưng giữ giao diện cũ qua skin token (`data-skin="candidate"`
   trên `<html>`, `shared/ui/theme/candidate-skin.css`); xem mục "Skin cổng ứng viên" của
@@ -380,8 +378,8 @@ Slice nào sở hữu module nào (cẩm nang, CV Builder, chiến dịch, ProCV
   `features/common/preferences/switch-language` lưu vào tài khoản trước nếu đã
   đăng nhập. Chỉ đặt bộ chọn ở vùng đã dịch xong.
 - **Thư viện UI:** lịch của design system lấy locale react-day-picker theo `getLocale()`; chuỗi của component core
-  là khóa `ui_*` (`messages/ui`). dayjs import từ `@/shared/lib/dayjs` (oxlint chặn import
-  trực tiếp `dayjs`).
+  là khóa `ui_*` (`messages/ui`). Định dạng và tính ngày giờ qua `@/shared/lib/date-time`
+  (`Intl` + `Date`, không dùng thư viện ngày).
 - **Axios:** gửi `Accept-Language`; backend tự dịch thông báo và nhãn `*_label`.
 - **Nội dung từ site settings:** song ngữ đọc trường `<tên>_${getLocale()}`; giá
   trị tiếng Anh rỗng phải fallback về tiếng Việt.
