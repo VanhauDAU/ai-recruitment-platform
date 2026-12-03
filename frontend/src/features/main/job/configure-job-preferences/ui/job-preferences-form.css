@@ -1,2 +1,4 @@
-/* Ô form nhu cầu công việc: cách nhau 12px, nhãn cách ô 4px như form antd cũ (mb-3, pb-1). */
+/* Ô form nhu cầu công việc theo Form.Item antd cũ: cách nhau 12px, nhãn cách ô 4px, vùng điều
+   khiển cao tối thiểu 32px (radio/checkbox căn giữa theo chiều dọc trong vùng đó). */
 :root .job-preferences-form .ds-field { gap: 4px; margin-bottom: 12px; }
+:root .job-preferences-form .ds-field > :is(.ds-choice-group, .ds-check-label) { min-height: 32px; align-items: center; }
