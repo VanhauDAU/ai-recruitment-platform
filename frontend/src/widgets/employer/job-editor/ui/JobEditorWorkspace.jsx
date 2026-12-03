@@ -17,7 +17,9 @@ const EMPTY_DRAFTS = {
 /**
  * Luồng tạo/sửa tin: chọn cách tạo (thủ công, AI từ brief, AI từ JD) → AI soạn → form.
  * Cách tạo và mã lần tạo AI nằm trên URL (`mode`, `generation`) để tải lại vẫn tiếp tục.
- * `form` (react-hook-form) sống ở đây để đổi cách tạo thì đặt lại được.
+ * `form` (react-hook-form) sống ở đây để đổi cách tạo thì đặt lại được. `renderHeader(onBack)`
+ * vẽ đầu trang: khi đang soạn tin mới, "Quay lại" về màn chọn cách tạo (cách tạo đổi URL bằng
+ * replace nên lùi lịch sử sẽ rời hẳn trang).
  */
 export default function JobEditorWorkspace({
   initialValues,
@@ -26,6 +28,7 @@ export default function JobEditorWorkspace({
   onPublish,
   onSaveDraft,
   savedAt = 0,
+  renderHeader,
   ...formProps
 }) {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -102,6 +105,7 @@ export default function JobEditorWorkspace({
 
   return (
     <>
+      {renderHeader?.(mode && !isEditing ? returnToChooser : undefined)}
       {!mode && <JobCreationModeChooser onChoose={chooseMode} />}
       {AI_JOB_MODES.has(mode) && !completed && (
         <AiJobGenerationPanel

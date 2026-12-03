@@ -8,6 +8,17 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Trang đăng tin: mục lục có mục con, khối tự động thu gọn, màn chọn cách tạo tin có ảnh
+
+- Mục lục tiến độ bên trái (từ 1280px) là thẻ nền trắng, liệt kê mục con của từng phần với trạng thái đã điền/chưa điền/cần sửa; cột rộng 248px để tên phần không bị cắt.
+- "Tự động cập nhật trạng thái hồ sơ" thu gọn được (heading bọc nút, `aria-expanded`): công tắc luôn ở đầu khối, dòng tóm tắt nêu thời hạn; có ô lỗi thì tự mở và giữ mở. Thu gọn chỉ ẩn (`hidden`) để ô vẫn đăng ký kiểm tra.
+- Màn "Bạn muốn bắt đầu theo cách nào?" căn giữa vùng làm việc, mỗi lựa chọn có ảnh minh họa (`public/images/employer/job-mode/*.webp`). `RadioGroup` dạng thẻ nhận `option.media` (ảnh bo góc lọt trong thẻ).
+- "Tạo nhanh từ brief" đổi thành "Nhờ AI soạn tin"; các thông báo luồng AI bỏ chữ "brief".
+
+#### Fixed — Đang tạo tin bằng AI bấm "Quay lại" bị về danh sách tin
+
+- Cách tạo tin đổi URL bằng `replace` nên lùi lịch sử rời hẳn trang. Khi đang ở bước AI hoặc form của tin mới, nút "Quay lại" ở đầu trang về màn chọn cách tạo (hỏi xác nhận nếu đã nhập); từ màn chọn mới về danh sách.
+
 #### Changed — README viết lại, logo chữ trắng khi GitHub ở giao diện tối
 
 - Logo đầu README dùng `<picture>`: giao diện tối hiện bản chữ trắng nền trong suốt (`docs/assets/logo-readme-dark.png`, chuyển từ `logo-full-dark.webp`), giao diện sáng giữ bản chữ xanh đậm.
