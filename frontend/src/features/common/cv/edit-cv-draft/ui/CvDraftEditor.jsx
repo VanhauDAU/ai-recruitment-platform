@@ -1,5 +1,6 @@
-import { GripVerticalIcon, XIcon } from 'lucide-react'
-import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
+import { GripVerticalIcon, PlusIcon, XIcon } from 'lucide-react'
+import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { createPortal } from 'react-dom'
 import { message } from '@/shared/lib/toast'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -39,6 +40,7 @@ import { fitZoom, useBuilderUi } from '../model/use-builder-ui'
 import { BUILDER_TOOLS } from '../model/builder-tools'
 import useCvDraftEditor from '../model/use-cv-draft-editor'
 import { useFlipMove } from '../model/use-flip-move'
+import { DropHintContext, cvCollisionDetection, dropPosition, parseDndId } from '../model/drop-hint'
 import AddSectionsPanel from './panels/AddSectionsPanel'
 import AiSuggestPanel from './panels/AiSuggestPanel'
 import CvProfilePanel from './panels/CvProfilePanel'
@@ -55,12 +57,17 @@ import TemplateSwitcher from './TemplateSwitcher'
 import ToolSidebar from './ToolSidebar'
 import { Alert, Dialog, Input, Sheet, SkeletonBlock } from '@/shared/ui/core'
 
-// DnD ids share one namespace across the canvas ("section:", "item:",
-// "region:"), the layout mini-map ("mini-section:", "mini-region:") and the
-// add-section panel ("new:<section_key>").
-function parseDndId(value) {
-  const [type, sectionId, itemId] = String(value).split(':')
-  return { type, sectionId, itemId }
+// Toạ độ dọc của con trỏ trong lúc kéo (chuột hoặc chạm).
+function pointerY({ activatorEvent, delta }) {
+  const start = activatorEvent?.touches?.[0]?.clientY ?? activatorEvent?.clientY
+  return start == null ? null : start + (delta?.y || 0)
+}
+
+function hintFor(event) {
+  const { active, over } = event
+  if (!over || parseDndId(active.id).type === 'item') return null
+  const target = parseDndId(over.id)
+  return { overId: over.id, position: ['region', 'mini-region'].includes(target.type) ? 'end' : dropPosition(over, pointerY(event)) }
 }
 
 function hasCvValue(value) {
@@ -108,6 +115,8 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
   const [selection, setSelection] = useState(null)
   const [pendingFocus, setPendingFocus] = useState(null)
   const [activeDrag, setActiveDrag] = useState(null)
+  // Chỗ sẽ thả: trước/sau một mục hoặc cuối một vùng — vẽ vạch chỉ báo trên CV.
+  const [dropHint, setDropHint] = useState(null)
   const canvasAreaRef = useRef(null)
   const flip = useFlipMove(canvasAreaRef, builderUi.zoom)
   // Sau khi document đổi (đã render chỗ mới), cho mục vừa lên/xuống trượt tới chỗ mới.
@@ -247,33 +256,46 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     setPendingFocus({ sectionId: instanceId, itemId: firstItemId })
   }
 
-  // Where a dragged block should land: over a region drops at its end, over a
-  // section (canvas or mini-map) drops at that section's slot.
-  const dropTarget = (target) => {
+  // Chỗ thả: vào vùng thì cuối vùng; vào mục thì ngay trước hoặc ngay sau mục đó
+  // (theo nửa trên/dưới mà con trỏ đang nằm).
+  const dropTarget = (target, position) => {
     if (['region', 'mini-region'].includes(target.type)) {
       const region = regions.find((candidate) => candidate.id === target.sectionId)
       return region ? { regionId: region.id, index: region.section_instance_ids.length } : null
     }
     const region = regions.find((candidate) => (candidate.section_instance_ids || []).includes(target.sectionId))
-    return region ? { regionId: region.id, index: region.section_instance_ids.indexOf(target.sectionId) } : null
+    if (!region) return null
+    return { regionId: region.id, index: region.section_instance_ids.indexOf(target.sectionId) + (position === 'after' ? 1 : 0) }
   }
 
-  const handleDragEnd = ({ active, over }) => {
+  const endDrag = () => {
     setActiveDrag(null)
+    setDropHint(null)
+  }
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event
+    const hint = hintFor(event)
+    endDrag()
     if (!over || active.id === over.id) return
     const source = parseDndId(active.id)
     const target = parseDndId(over.id)
     if (source.type === 'new') {
-      const placement = dropTarget(target)
+      const placement = dropTarget(target, hint?.position)
       if (placement) addSectionAndSelect(source.sectionId, undefined, placement)
     } else if (['section', 'mini-section'].includes(source.type)) {
-      const placement = dropTarget(target)
+      const placement = dropTarget(target, hint?.position)
       if (placement) moveSectionToTargetRegion(source.sectionId, placement.regionId, placement.index)
     } else if (source.type === 'item' && target.type === 'item' && source.sectionId === target.sectionId) {
       const section = content.sections.find((candidate) => candidate.instance_id === source.sectionId)
       const targetIndex = getOrderedItems(editor.document, section).findIndex((item) => item.item_id === target.itemId)
       changeDocument((document) => moveItemToIndexInLayout(document, source.sectionId, source.itemId, targetIndex), 'Kéo item')
     }
+  }
+
+  const updateDropHint = (event) => {
+    const next = hintFor(event)
+    setDropHint((current) => (current?.overId === next?.overId && current?.position === next?.position ? current : next))
   }
 
   const dragPreview = activeDrag && (() => {
@@ -427,7 +449,7 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     confirmIncompleteCv(snapshot)
   }
 
-  return <DndContext sensors={dndSensors} collisionDetection={closestCenter} onDragStart={({ active }) => setActiveDrag(active.id)} onDragCancel={() => setActiveDrag(null)} onDragEnd={handleDragEnd}><div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#eef0f3]">
+  return <DndContext sensors={dndSensors} collisionDetection={cvCollisionDetection} autoScroll={{ threshold: { x: 0, y: 0.12 }, acceleration: 6 }} onDragStart={({ active }) => setActiveDrag(active.id)} onDragMove={updateDropHint} onDragOver={updateDropHint} onDragCancel={endDrag} onDragEnd={handleDragEnd}><DropHintContext value={activeDrag ? dropHint : null}><div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#eef0f3]">
     <BuilderTopBar editor={editor} onSave={saveCv} onPreview={() => { setPreviewDocument(editor.flushPendingEdits() || editor.document); setPreviewOpen(true) }} />
     {['failed', 'conflict'].includes(editor.phase) && <div className="z-30 border-b border-slate-200 bg-white px-4 py-2"><EditorSaveState phase={editor.phase} error={editor.error} savedAt={editor.savedAt} onRetry={editor.retrySave} onReload={editor.reloadDraft} /></div>}
     <div className="flex min-h-0 flex-1 gap-3 px-3 pb-3">
@@ -463,7 +485,7 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     <Sheet side="bottom" closePlacement="start" flush title={activeTitle} open={!isDesktop && mobilePanelOpen} onClose={() => setMobilePanelOpen(false)} className="h-[736px] max-h-[85dvh]">{activePanel}</Sheet>
     {confirmationModal}
     <Dialog open={previewOpen} onClose={() => { setPreviewOpen(false); setPreviewDocument(null) }} className="[--ds-dialog-width:1000px] !max-w-[96vw]" bodyClassName="max-h-[82vh] overflow-auto !bg-slate-200 !p-6" title="Xem trước CV"><CvDocumentPreview document={previewDocument || editor.document} rendererKey={editor.cv.template_renderer_key || editor.cv.template_version} assets={editor.assets} /></Dialog>
-  </div><DragOverlay dropAnimation={null}>{dragPreview && <div className="flex max-w-64 items-center gap-2 rounded-lg border-2 border-emerald-500 bg-white px-3 py-2 text-sm font-bold text-slate-800 shadow-xl"><GripVerticalIcon /><span className="truncate">{dragPreview}</span></div>}</DragOverlay></DndContext>
+  </div></DropHintContext>{globalThis.document && createPortal(<DragOverlay dropAnimation={null} zIndex={1200}>{/* Bóng kéo nằm dưới con trỏ để không che vạch chỉ báo chỗ thả. */}{dragPreview && <div className="mt-7 flex w-max max-w-64 cursor-grabbing items-center gap-2 rounded-lg border-2 border-emerald-500 bg-white/95 px-3 py-1.5 text-sm font-bold text-slate-800 shadow-xl">{parseDndId(activeDrag).type === 'new' ? <PlusIcon className="shrink-0 text-emerald-600" /> : <GripVerticalIcon className="shrink-0" />}<span className="truncate">{dragPreview}</span></div>}</DragOverlay>, globalThis.document.body)}</DndContext>
 }
 
 export default function CvDraftEditor({ publicId, onSaved }) {

@@ -301,8 +301,8 @@ test('candidate smoke: WYSIWYG CV editor uses the V2 draft lifecycle', async ({ 
   await page.getByLabel('Họ và tên inline').fill('Nguyễn Bình')
   await page.getByLabel('Họ và tên inline').press('Tab')
 
-  await page.getByRole('button', { name: 'Thêm mục' }).click()
-  await page.getByRole('button', { name: '+ Học vấn' }).click()
+  await page.getByRole('button', { name: 'Thêm mục', exact: true }).click()
+  await page.getByRole('button', { name: 'Thêm mục Học vấn' }).click()
   await expect(page.locator('#cv-section-education_1')).toBeVisible()
   await page.getByRole('button', { name: 'Đóng bảng công cụ' }).click()
   await page.getByLabel('Tiêu đề education_1').fill('Đào tạo')

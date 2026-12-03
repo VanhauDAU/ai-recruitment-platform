@@ -34,6 +34,7 @@ export function toRichTextV2(value) {
       type: block.type === 'bullet' ? 'bullet' : 'paragraph',
       text: block.text || '',
       runs: block.text ? [{ text: block.text }] : [],
+      ...(block.align && block.align !== 'left' ? { align: block.align } : {}),
     })),
   }
 }
@@ -99,5 +100,16 @@ export function toggleBulletBlocks(value, startBlock, endBlock = startBlock) {
   document.content = document.content.map((block, index) => (
     index >= startBlock && index <= endBlock ? { ...block, type: nextType } : block
   ))
+  return document
+}
+
+// Căn lề từng đoạn (khối) trong vùng chọn; trái là mặc định nên không lưu.
+export function setBlockAlign(value, startBlock, endBlock, align) {
+  const document = structuredClone(toRichTextV2(value))
+  document.content = document.content.map((block, index) => {
+    if (index < startBlock || index > endBlock) return block
+    const { align: _previous, ...rest } = block
+    return align && align !== 'left' ? { ...rest, align } : rest
+  })
   return document
 }

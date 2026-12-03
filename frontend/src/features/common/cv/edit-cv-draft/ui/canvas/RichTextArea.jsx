@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { setMarkInRange, toRichTextV2, toggleBooleanMarkInRange, toggleBulletBlocks } from '@/entities/cv/cv'
+import { setBlockAlign, setMarkInRange, toRichTextV2, toggleBooleanMarkInRange, toggleBulletBlocks } from '@/entities/cv/cv'
 import { domToRichText, renderRichText, restoreSelectionOffsets, selectionOffsets } from '../../model/rich-text-dom'
 import { SHORTCUT_MARKS, clearFormatTarget, isFormatToolbarFocus, setFormatTarget } from '../../model/format-target'
 import './RichTextArea.css'
@@ -95,7 +95,10 @@ export default function RichTextArea({ value, ariaLabel, placeholder, className 
     const root = rootRef.current
     if (!root) return
     const offsets = selectedOffsets()
-    const marks = offsets ? marksAtSelection(domToRichText(root), offsets) : {}
+    const source = domToRichText(root)
+    const marks = offsets ? marksAtSelection(source, offsets) : {}
+    const caret = offsets || liveOffsets()
+    const align = caret && source.content.length ? source.content[selectedBlockRange(source, caret).startBlock]?.align || 'left' : 'left'
     setFormatTarget({
       owner: rootRef,
       kind: 'rich',
@@ -106,6 +109,8 @@ export default function RichTextArea({ value, ariaLabel, placeholder, className 
       onMark: (name, markValue) => mark(name, markValue),
       onToggle: (name) => mark(name, true, true),
       onBullets: () => toggleBullets(),
+      align,
+      onAlign: (next) => alignBlocks(next),
       onLeave: () => { clearFormatTarget(rootRef); flush() },
     })
   // `mark`/`toggleBullets` chỉ đọc ref; tạo lại theo render là đủ.
@@ -150,6 +155,16 @@ export default function RichTextArea({ value, ariaLabel, placeholder, className 
       ? toggleBooleanMarkInRange(source, offsets.start, offsets.end, name)
       : setMarkInRange(source, offsets.start, offsets.end, name, markValue)
     applyFormat(next, offsets)
+  }
+
+  // Căn lề áp cho mọi đoạn có trong vùng chọn (hoặc đoạn đang đặt con trỏ).
+  function alignBlocks(align) {
+    const offsets = selectedOffsets() || liveOffsets()
+    if (!offsets) return
+    const source = domToRichText(rootRef.current)
+    if (!source.content.length) return
+    const { startBlock, endBlock } = selectedBlockRange(source, offsets)
+    applyFormat(setBlockAlign(source, startBlock, endBlock, align), offsets)
   }
 
   function toggleBullets() {
