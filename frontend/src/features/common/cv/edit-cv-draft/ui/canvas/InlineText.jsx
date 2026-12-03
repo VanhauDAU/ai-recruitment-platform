@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { BoldOutlined, ItalicOutlined, UnderlineOutlined } from '@ant-design/icons'
-import { Button, ColorPicker, InputNumber, Select } from 'antd'
+import { BoldIcon, ItalicIcon, UnderlineIcon } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { CV_FONT_FAMILIES } from '@/entities/cv/cv'
+import { Button, NumberField, Select } from '@/shared/ui/core'
+import ColorSwatch from './ColorSwatch'
 
 const FONTS = CV_FONT_FAMILIES.map((value) => ({ value, label: value }))
 
@@ -91,13 +92,13 @@ export default function InlineText({ value = '', placeholder, ariaLabel, classNa
   }
 
   const toolbar = toolbarPosition && globalThis.document && createPortal(<div ref={toolbarRef} role="toolbar" aria-label="Thao tác văn bản ngắn" className="fixed z-[1000] flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 shadow-xl" style={{ right: toolbarPosition.right, top: toolbarPosition.top, transform: toolbarPosition.openBelow ? undefined : 'translateY(-100%)' }} onBlurCapture={closeWhenFocusLeaves} onMouseDown={(event) => { if (event.target.closest?.('button')) event.preventDefault() }}>
-    <Select aria-label="Font văn bản" size="small" value={marks.font_family || defaultFontFamily} options={FONTS} className="w-28" onChange={(font_family) => updateMarks({ font_family })} />
-    <InputNumber aria-label="Cỡ chữ văn bản" size="small" min={8} max={32} value={marks.font_size_pt || 11} className="w-[4.7rem]" onChange={(font_size_pt) => font_size_pt && updateMarks({ font_size_pt })} />
-    <ColorPicker aria-label="Màu văn bản" size="small" value={marks.color || '#1F2937'} onOpenChange={(open) => { colorPickerOpenRef.current = open }} onChange={(_, color) => updateMarks({ color: color.toUpperCase() })} />
+    <Select aria-label="Font văn bản" size="xs" value={marks.font_family || defaultFontFamily} options={FONTS} className="w-28" onChange={(font_family) => updateMarks({ font_family })} />
+    <NumberField aria-label="Cỡ chữ văn bản" size="xs" min={8} max={32} value={marks.font_size_pt || 11} className="w-[4.7rem]" onChange={(font_size_pt) => font_size_pt && updateMarks({ font_size_pt })} />
+    <ColorSwatch label="Màu văn bản" value={marks.color || '#1F2937'} openRef={colorPickerOpenRef} onChange={(color) => updateMarks({ color: color.toUpperCase() })} />
     <span className="mx-0.5 h-5 w-px bg-slate-200" aria-hidden="true" />
-    <Button size="small" type={marks.bold ? 'primary' : 'default'} aria-label="In đậm văn bản" icon={<BoldOutlined />} onClick={() => updateMarks({ bold: !marks.bold })} />
-    <Button size="small" type={marks.italic ? 'primary' : 'default'} aria-label="In nghiêng văn bản" icon={<ItalicOutlined />} onClick={() => updateMarks({ italic: !marks.italic })} />
-    <Button size="small" type={marks.underline ? 'primary' : 'default'} aria-label="Gạch chân văn bản" icon={<UnderlineOutlined />} onClick={() => updateMarks({ underline: !marks.underline })} />
+    <Button size="xs" variant={marks.bold ? 'primary' : 'secondary'} aria-pressed={Boolean(marks.bold)} aria-label="In đậm văn bản" icon={<BoldIcon />} onClick={() => updateMarks({ bold: !marks.bold })} />
+    <Button size="xs" variant={marks.italic ? 'primary' : 'secondary'} aria-pressed={Boolean(marks.italic)} aria-label="In nghiêng văn bản" icon={<ItalicIcon />} onClick={() => updateMarks({ italic: !marks.italic })} />
+    <Button size="xs" variant={marks.underline ? 'primary' : 'secondary'} aria-pressed={Boolean(marks.underline)} aria-label="Gạch chân văn bản" icon={<UnderlineIcon />} onClick={() => updateMarks({ underline: !marks.underline })} />
   </div>, globalThis.document.body)
 
   return <><span

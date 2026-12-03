@@ -1,9 +1,9 @@
-import { InboxOutlined } from '@ant-design/icons'
-import { Select, Spin, Upload } from 'antd'
+import { InboxIcon, PaperclipIcon, Trash2Icon } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { getUploadStatePresentation } from '@/shared/api/upload-session'
-import { getIntlLocale } from '@/shared/config/i18n'
+import { getIntlLocale, m } from '@/shared/config/i18n'
+import { Combobox, FileDrop, IconButton } from '@/shared/ui/core'
 
 function SourceOption({ value, current, onSelect, title, note, disabled, children }) {
   const active = current === value
@@ -59,6 +59,7 @@ export default function CvSourcePanel({ cv, onBack, showActions = true }) {
     experienceBand,
     select,
     submitting,
+    uploadFile,
     setUploadFile,
     clearUpload,
     importCvId,
@@ -96,16 +97,13 @@ export default function CvSourcePanel({ cv, onBack, showActions = true }) {
               ))}
             </div>
             <p className="mb-1.5 mt-3 text-xs font-semibold text-slate-700">Chọn vị trí</p>
-            <Select
-              showSearch
-              virtual={false}
+            <Combobox
               className="w-full"
               placeholder="Nhập để tìm kiếm vị trí"
               loading={loadingPositions || preview.updating}
               value={position?.slug}
               onChange={(slug) => select({ positionSlug: slug })}
-              optionFilterProp="label"
-              notFoundContent={loadingPositions ? <Spin size="small" /> : 'Không tìm thấy vị trí chuyên môn'}
+              emptyText={loadingPositions ? 'Đang tải vị trí…' : 'Không tìm thấy vị trí chuyên môn'}
               options={positions.map((item) => ({
                 value: item.slug,
                 label: item.display_name || item.name_vi,
@@ -181,16 +179,22 @@ export default function CvSourcePanel({ cv, onBack, showActions = true }) {
           )}
         >
           <div>
-            <Upload.Dragger
+            <FileDrop
               accept=".pdf,.docx"
-              maxCount={1}
-              beforeUpload={(file) => { setUploadFile(file); setImportError(''); return false }}
-              onRemove={clearUpload}
+              onFiles={([file]) => { setUploadFile(file); setImportError('') }}
+              aria-label={m.candidate_cv_source_file_label()}
             >
-              <p className="ant-upload-drag-icon"><InboxOutlined /></p>
+              <p className="mb-4 text-5xl text-[var(--brand-primary)]"><InboxIcon className="mx-auto" /></p>
               <p className="px-2 text-sm">Chọn hoặc kéo thả tệp CV vào đây</p>
               <p className="px-2 text-xs text-slate-500">Hỗ trợ .pdf hoặc .docx, tối đa 5MB và 20 trang</p>
-            </Upload.Dragger>
+            </FileDrop>
+            {uploadFile && (
+              <div className="mt-2 flex items-center gap-2 rounded px-1 py-0.5 text-sm text-slate-700 hover:bg-slate-50">
+                <PaperclipIcon aria-hidden className="shrink-0 text-slate-400" />
+                <span className="min-w-0 flex-1 truncate">{uploadFile.name}</span>
+                <IconButton label={m.candidate_cv_source_remove_file()} size="xs" onClick={clearUpload}><Trash2Icon aria-hidden /></IconButton>
+              </div>
+            )}
             {submitting && <p className="mt-2 text-xs leading-5 text-slate-500">Đang trích xuất và chuẩn hóa nội dung CV…</p>}
             {uploadStateMeta && <p role="status" className={`mt-2 text-xs leading-5 ${uploadStateMeta.tone}`}>{uploadStateMeta.text}</p>}
             {importError && <p className="mt-2 text-xs leading-5 text-amber-600">{importError}</p>}

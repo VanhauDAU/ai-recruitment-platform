@@ -28,6 +28,7 @@
   .ds-control[data-invalid] { border-color: var(--ds-danger); }
   .ds-control[data-invalid]:focus-within { box-shadow: 0 0 0 3px color-mix(in oklab, var(--ds-danger) 14%, transparent); }
   .ds-control[data-disabled] { background: var(--ds-subtle); color: var(--ds-fg-subtle); cursor: not-allowed; }
+  .ds-control--xs { --ds-control-h: var(--ds-control-xs); padding: 0 7px; }
   .ds-control--sm { --ds-control-h: var(--ds-control-sm); font-size: 13px; }
   .ds-control--lg { --ds-control-h: var(--ds-control-lg); }
 

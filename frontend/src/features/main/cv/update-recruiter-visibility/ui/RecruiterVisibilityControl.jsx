@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Skeleton, Switch } from 'antd'
 import { useEffect, useState } from 'react'
 import {
   getRecruiterVisibility,
@@ -8,6 +7,7 @@ import {
 } from '@/entities/job/candidate-preferences'
 import { message } from '@/shared/lib/toast'
 import RecruiterConsentModal from './RecruiterConsentModal'
+import { Skeleton, Switch } from '@/shared/ui/core'
 
 export default function RecruiterVisibilityControl({ cvPublicId }) {
   const queryClient = useQueryClient()
@@ -46,7 +46,7 @@ export default function RecruiterVisibilityControl({ cvPublicId }) {
     }
   }
 
-  if (!status) return <Skeleton.Button active size="small" className="!w-72" />
+  if (!status) return <Skeleton height={24} className="!w-72" />
 
   return (
     <>

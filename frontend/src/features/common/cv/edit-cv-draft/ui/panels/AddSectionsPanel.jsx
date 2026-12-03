@@ -1,15 +1,15 @@
-import { HolderOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Input } from 'antd'
+import { GripVerticalIcon, PlusIcon } from 'lucide-react'
 import { useDraggable } from '@dnd-kit/core'
 import { useState } from 'react'
 import { getSectionDisplayName } from '@/entities/cv/cv'
 import { getRegionLabel } from '../../model/region-labels'
+import { Button, Input } from '@/shared/ui/core'
 
 function DraggableSectionChip({ sectionKey, locale, onAdd }) {
   const draggable = useDraggable({ id: `new:${sectionKey}` })
   return <button ref={draggable.setNodeRef} {...draggable.attributes} {...draggable.listeners} type="button" onClick={() => onAdd(sectionKey)} className={`flex min-h-16 cursor-grab items-center justify-between gap-1 rounded-lg border border-dashed border-emerald-300 bg-emerald-50 p-2 text-left text-sm font-semibold text-emerald-800 transition hover:border-emerald-500 hover:bg-emerald-100 ${draggable.isDragging ? 'opacity-40' : ''}`}>
     <span>+ {getSectionDisplayName(sectionKey, locale)}</span>
-    <HolderOutlined className="shrink-0 text-emerald-400" aria-hidden="true" />
+    <GripVerticalIcon className="shrink-0" aria-hidden="true" />
   </button>
 }
 
@@ -26,11 +26,11 @@ export default function AddSectionsPanel({ locale, availableKeys, sections, onAd
     <section>
       <h3 className="font-bold">Mục tùy chỉnh</h3>
       <p className="mb-3 text-xs text-slate-500">Tạo một mục riêng cho thông tin chưa có trong danh sách tiêu chuẩn.</p>
-      <div className="flex gap-2"><Input aria-label="Tiêu đề mục tùy chỉnh" value={customTitle} placeholder="Ví dụ: Thành tựu nổi bật" onChange={(event) => setCustomTitle(event.target.value)} onPressEnter={() => {
+      <div className="flex gap-2"><Input aria-label="Tiêu đề mục tùy chỉnh" value={customTitle} placeholder="Ví dụ: Thành tựu nổi bật" onChange={(event) => setCustomTitle(event.target.value)} onKeyDown={(event) => { if (event.key !== 'Enter') return;
         if (!customTitle.trim()) return
         onAddCustom(customTitle.trim())
         setCustomTitle('')
-      }} /><Button aria-label="Thêm mục tùy chỉnh" type="primary" icon={<PlusOutlined />} disabled={!customTitle.trim()} onClick={() => {
+      }} /><Button aria-label="Thêm mục tùy chỉnh" variant="primary" icon={<PlusIcon />} disabled={!customTitle.trim()} onClick={() => {
         onAddCustom(customTitle.trim())
         setCustomTitle('')
       }}>Thêm</Button></div>

@@ -1,4 +1,4 @@
-import { Skeleton } from 'antd'
+import { Skeleton } from '@/shared/ui/core'
 
 export function FilterSection({ title, children }) {
   return (
@@ -13,7 +13,7 @@ export function FilterSkeleton({ rows = 4 }) {
   return (
     <div className="space-y-2.5">
       {Array.from({ length: rows }).map((_, i) => (
-        <Skeleton.Input key={i} active size="small" style={{ width: `${70 - i * 8}%` }} block />
+        <Skeleton key={i} height={24} width={`${70 - i * 8}%`} />
       ))}
     </div>
   )

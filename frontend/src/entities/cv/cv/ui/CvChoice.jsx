@@ -58,7 +58,7 @@ export default function CvChoice({ cv, selected, onSelect, name = 'cv-choice', b
         <span className="cvc__actions">
           {statusText && (
             <span className={`cvc__status${tone === 'soft' ? ' cvc__status--soft' : ''}`}>
-              <InfoIcon /> {statusText}
+              <InfoIcon fill="currentColor" stroke="#fff" /> {statusText}
             </span>
           )}
           {editable && (

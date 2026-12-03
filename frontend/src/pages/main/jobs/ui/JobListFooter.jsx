@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BellOutlined } from '@ant-design/icons'
+import { BellIcon } from 'lucide-react'
 import { submitFeedback } from '@/features/main/account/submit-feedback'
 import { message } from '@/shared/lib/toast'
 
@@ -37,7 +37,7 @@ export default function JobListFooter({ relatedCategories, onCategorySelect, cat
           title="Sắp ra mắt"
           className="inline-flex w-fit shrink-0 cursor-not-allowed items-center gap-2 rounded-full bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-semibold text-white opacity-90"
         >
-          <BellOutlined /> Nhận thông báo
+          <BellIcon /> Nhận thông báo
         </span>
       </div>
 

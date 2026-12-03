@@ -1,7 +1,7 @@
-import { ShoppingOutlined } from '@ant-design/icons'
-import { Button } from 'antd'
+import { ShoppingBagIcon } from 'lucide-react'
 import { useCvRecruiterSearch } from '../model/use-cv-recruiter-search'
 import RecruiterConsentModal from './RecruiterConsentModal'
+import { Button } from '@/shared/ui/core'
 
 /** Mời bật tìm việc cho CV mới nhất chưa mở với NTD. */
 export default function EnableCvSearchBanner({ cv }) {
@@ -16,7 +16,7 @@ export default function EnableCvSearchBanner({ cv }) {
           {' '}Bật tìm việc để <strong>NTD tìm thấy CV này</strong> khi tính năng tìm ứng viên ra mắt.
         </p>
         <Button
-          type="primary"
+          variant="primary"
           shape="round"
           loading={busy}
           onClick={() => setSearchable(true)}
@@ -27,7 +27,7 @@ export default function EnableCvSearchBanner({ cv }) {
       </div>
       {/* Minh họa công tắc đang bật, dựng bằng CSS để không phải tải ảnh. */}
       <div aria-hidden="true" className="hidden h-16 w-32 shrink-0 items-center justify-between rounded-full bg-gradient-to-r from-[#2fbf71] to-[#00a848] px-3 shadow-[0_8px_20px_rgba(0,168,72,0.3)] sm:flex">
-        <ShoppingOutlined className="text-2xl text-white/90" />
+        <ShoppingBagIcon className="text-2xl" />
         <span className="h-11 w-11 rounded-full border-4 border-[var(--brand-primary)]/20 bg-white shadow-inner" />
       </div>
       <RecruiterConsentModal {...consentModalProps} />

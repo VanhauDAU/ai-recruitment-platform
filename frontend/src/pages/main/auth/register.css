@@ -27,16 +27,15 @@
 .reg-heading .reg-logo { flex-shrink: 0; height: 44px; margin: 0; width: 44px; }
 
 .reg-grid { display: grid; gap: 10px 16px; }
-.reg-grid .ant-form-item,
-.reg-terms.ant-form-item { margin-bottom: 0; }
-.reg-grid .ant-form-item-label { padding-bottom: 4px; }
-.reg-grid .ant-form-item-explain,
-.reg-terms .ant-form-item-explain { font-size: 12px; line-height: 18px; }
+:root .reg-grid .ds-field { gap: 4px; }
+/* Nhãn Form.Item antd cách ô nhập 8px: 4px gap + 4px đệm dưới (lỗi/mô tả vẫn sát ô 4px). */
+:root .reg-grid .ds-field__label { padding-bottom: 4px; }
+:root .reg-grid :is(.ds-field__error, .ds-field__description),
+:root .reg-terms .ds-field__error { font-size: 12px; line-height: 18px; }
 .reg-grid ul { margin: 0; }
 .reg-grid li { margin: 0; }
 .reg-terms { padding-block: 12px; }
-.reg-terms .ant-checkbox-label span { font-size: 13px; line-height: 20px; }
-.reg-terms .ant-checkbox-label { padding-inline-end: 0; }
+.reg-terms .ds-check-label__text span { font-size: 13px; line-height: 20px; }
 
 .reg-submit {
   background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-hover) 100%);
@@ -85,7 +84,7 @@
 
 @media (max-width: 639.98px) {
   /* Ẩn nhãn bằng mắt, trình đọc màn hình vẫn đọc; placeholder và biểu tượng giữ vai trò gợi ý. */
-  .reg-grid .ant-form-item-label {
+  .reg-grid .ds-field__label {
     clip-path: inset(50%);
     height: 1px;
     overflow: hidden;
@@ -122,3 +121,7 @@
   .auth-viewport:has(.reg-page) main { padding-bottom: 4px; }
   .reg-grid { row-gap: 5px; }
 }
+/* Email đã có người dùng: dòng nhắc dưới ô màu đỏ như help của Form.Item lỗi. */
+:root .reg-email--taken .ds-field__description { color: #ff4d4f; }
+/* Dòng đồng ý điều khoản cao tối thiểu 32px như Form.Item antd. */
+:root .reg-terms .ds-check-label { min-height: 32px; align-items: center; }

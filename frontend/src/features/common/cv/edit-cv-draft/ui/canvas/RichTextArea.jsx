@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { BoldOutlined, ItalicOutlined, UnorderedListOutlined, UnderlineOutlined } from '@ant-design/icons'
-import { Button, ColorPicker, InputNumber, Select } from 'antd'
+import { BoldIcon, ItalicIcon, ListIcon, UnderlineIcon } from 'lucide-react'
 import { CV_FONT_FAMILIES, setMarkInRange, toRichTextV2, toggleBooleanMarkInRange, toggleBulletBlocks } from '@/entities/cv/cv'
 import { domToRichText, renderRichText, restoreSelectionOffsets, selectionOffsets } from '../../model/rich-text-dom'
 import './RichTextArea.css'
+import { Button, NumberField, Select } from '@/shared/ui/core'
+import ColorSwatch from './ColorSwatch'
 
 const FONTS = CV_FONT_FAMILIES.map((value) => ({ value, label: value }))
 const DEFAULT_MARKS = Object.freeze({ font_family: 'Roboto', font_size_pt: 11, color: '#1F2937' })
@@ -182,14 +183,14 @@ export default function RichTextArea({ value, ariaLabel, placeholder, onCommit, 
   }
 
   const toolbar = focused && toolbarPosition && globalThis.document && createPortal(<div ref={toolbarRef} role="toolbar" aria-label="Định dạng văn bản" className="cv-rich-text__toolbar fixed z-[1000] flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-white p-1.5 shadow-xl" style={{ left: toolbarPosition.left, top: toolbarPosition.top, width: toolbarPosition.width, transform: toolbarPosition.openBelow ? undefined : 'translateY(-100%)' }} onBlurCapture={closeWhenFocusLeavesEditor} onPointerDownCapture={rememberSelection} onMouseDownCapture={rememberSelection} onMouseDown={(event) => { if (event.target.closest?.('button')) event.preventDefault() }}>
-    <Select aria-label="Font vùng chọn" size="small" value={activeMarks.font_family} options={FONTS} className="w-28" onChange={(font) => mark('font_family', font)} />
-    <InputNumber aria-label="Cỡ chữ vùng chọn" size="small" min={8} max={32} value={activeMarks.font_size_pt} className="w-[4.7rem]" onChange={(size) => size && mark('font_size_pt', size)} />
-    <ColorPicker aria-label="Màu vùng chọn" size="small" value={activeMarks.color} onOpenChange={(open) => { colorPickerOpenRef.current = open }} onChange={(_, hex) => mark('color', hex.toUpperCase())} />
+    <Select aria-label="Font vùng chọn" size="xs" value={activeMarks.font_family} options={FONTS} className="w-28" onChange={(font) => mark('font_family', font)} />
+    <NumberField aria-label="Cỡ chữ vùng chọn" size="xs" min={8} max={32} value={activeMarks.font_size_pt} className="w-[4.7rem]" onChange={(size) => size && mark('font_size_pt', size)} />
+    <ColorSwatch label="Màu vùng chọn" value={activeMarks.color} openRef={colorPickerOpenRef} onChange={(hex) => mark('color', hex.toUpperCase())} />
     <span className="mx-0.5 h-5 w-px bg-slate-200" aria-hidden="true" />
-    <Button size="small" type={activeMarks.bold ? 'primary' : 'default'} aria-label="In đậm" icon={<BoldOutlined />} onClick={() => mark('bold', true, true)} />
-    <Button size="small" type={activeMarks.italic ? 'primary' : 'default'} aria-label="In nghiêng" icon={<ItalicOutlined />} onClick={() => mark('italic', true, true)} />
-    <Button size="small" type={activeMarks.underline ? 'primary' : 'default'} aria-label="Gạch chân" icon={<UnderlineOutlined />} onClick={() => mark('underline', true, true)} />
-    <Button size="small" aria-label="Danh sách" icon={<UnorderedListOutlined />} onClick={toggleBullets} />
+    <Button size="xs" variant={activeMarks.bold ? 'primary' : 'secondary'} aria-pressed={Boolean(activeMarks.bold)} aria-label="In đậm" icon={<BoldIcon />} onClick={() => mark('bold', true, true)} />
+    <Button size="xs" variant={activeMarks.italic ? 'primary' : 'secondary'} aria-pressed={Boolean(activeMarks.italic)} aria-label="In nghiêng" icon={<ItalicIcon />} onClick={() => mark('italic', true, true)} />
+    <Button size="xs" variant={activeMarks.underline ? 'primary' : 'secondary'} aria-pressed={Boolean(activeMarks.underline)} aria-label="Gạch chân" icon={<UnderlineIcon />} onClick={() => mark('underline', true, true)} />
+    <Button size="xs" aria-label="Danh sách" icon={<ListIcon />} onClick={toggleBullets} />
   </div>, globalThis.document.body)
 
   return <div className="relative">

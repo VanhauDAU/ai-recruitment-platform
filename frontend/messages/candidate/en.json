@@ -290,5 +290,15 @@
   "candidate_personal_info_bio": "About me",
   "candidate_personal_info_bio_placeholder": "A few lines about you: your field, strengths and what you are looking for.",
   "candidate_personal_info_load_error": "Could not load your personal information.",
-  "candidate_personal_info_retry": "Try again"
+  "candidate_personal_info_retry": "Try again",
+  "candidate_feedback_dialog_label": "Product feedback",
+  "candidate_fab_contact_dialog_label": "What would you like to do?",
+  "candidate_cv_rename_input_label": "New CV name",
+  "candidate_blog_search_keyword_label": "Position, company, keyword",
+  "candidate_blog_search_province_label": "Province/city",
+  "candidate_cv_pdf_progress_label": "PDF progress",
+  "candidate_personal_info_email_hint": "Your sign-in email cannot be changed here.",
+  "candidate_cv_upload_drop_label": "Upload a CV from your computer",
+  "candidate_cv_source_file_label": "Choose a CV file",
+  "candidate_cv_source_remove_file": "Remove the selected file"
 }

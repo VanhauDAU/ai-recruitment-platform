@@ -1,4 +1,4 @@
-import { RightOutlined } from '@ant-design/icons'
+import { ChevronRightIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import ArrowButton from '@/shared/ui/ArrowButton'
@@ -47,7 +47,7 @@ export default function CategoryMenu({ categories, banner }) {
                 }`}
               >
                 <span className="truncate">{p.name}</span>
-                <RightOutlined className="text-[10px] shrink-0" />
+                <ChevronRightIcon className="text-[10px] shrink-0" />
               </button>
             </li>
           ))}

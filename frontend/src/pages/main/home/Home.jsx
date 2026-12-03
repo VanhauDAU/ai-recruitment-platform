@@ -1,5 +1,4 @@
-import { EnvironmentOutlined, FireOutlined, SearchOutlined } from '@ant-design/icons'
-import { Button, Input, Typography } from 'antd'
+import { FlameIcon, MapPinIcon, SearchIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { lazy, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -21,6 +20,7 @@ import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import './home-mascot.css'
 import './home-motion.css'
+import { Button, Input } from '@/shared/ui/core'
 
 // Khối dưới màn đầu tách chunk riêng: chỉ tải khi cuộn tới (HomeSection).
 const MarketStats = lazy(() => import('./ui/MarketStats'))
@@ -147,14 +147,14 @@ export default function Home() {
         <div className="relative z-10 max-w-6xl mx-auto px-4 pt-6 sm:pt-12 pb-16 text-center">
           {/* Điện thoại: bỏ huy hiệu số việc + câu phụ cho tiêu đề và ô tìm kiếm lên trên fold. */}
           <div data-enter="0" className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-4 py-1.5 text-sm font-semibold home-hero-muted shadow-sm backdrop-blur">
-            <FireOutlined className="text-amber-200" />
+            <FlameIcon />
             {formatNumber(jobCount)} việc làm đang tuyển hôm nay
           </div>
 
           <HeroTypingTitle siteName={siteName} />
-          <Typography.Paragraph data-enter="1" className="hidden sm:block home-hero-muted !text-base md:!text-lg !mb-0">
+          <p data-enter="1" className="hidden sm:block home-hero-muted !text-base md:!text-lg !mb-0">
             Tiếp lợi thế, nối thành công cùng nền tảng nhân sự ứng dụng AI.
-          </Typography.Paragraph>
+          </p>
 
           <div data-enter="2" className="home-search-stage max-w-6xl mx-auto">
             {showMascot && <HomeHeroMascot />}
@@ -165,25 +165,24 @@ export default function Home() {
               {/* Điện thoại: từ khoá một hàng, địa điểm + nút kính lúp chung hàng dưới (home-mascot.css). */}
               <div className="home-search-row">
                 <Input
-                  size="large"
-                  variant="borderless"
+                  size="lg"
                   placeholder={searchPlaceholder}
-                  prefix={<SearchOutlined className="text-[var(--brand-primary)]" />}
+                  prefix={<SearchIcon />}
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   onFocus={() => setDropdownOpen(true)}
-                  onPressEnter={handleSearch}
-                  className="home-search-keyword !rounded-xl !bg-gray-50 !px-3 !text-base"
+                  onKeyDown={(event) => { if (event.key === 'Enter') handleSearch() }}
+                  className="!border-transparent !shadow-none home-search-keyword !rounded-xl !bg-gray-50 !px-3 !text-base"
                 />
                 <div className="hidden md:block w-px bg-gray-200 my-2" />
                 <div className="home-search-location [&>button]:!rounded-xl [&>button]:!border-gray-200 max-md:[&>button]:!border-gray-300">
                   <LocationFilter value={locationIds} onChange={handleLocationApply} size="large" />
                 </div>
                 <Button
-                  type="primary"
-                  size="large"
+                  variant="primary"
+                  size="lg"
                   aria-label={searchLabel}
-                  icon={compactSearch ? <SearchOutlined /> : null}
+                  icon={compactSearch ? <SearchIcon /> : null}
                   onClick={handleSearch}
                   className="home-search-submit !rounded-xl !font-bold !bg-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)] !shadow-lg"
                 >
@@ -212,7 +211,7 @@ export default function Home() {
                   to="/viec-lam-gan-ban"
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-200 !bg-amber-300 px-3 py-1.5 text-[13px] font-bold !text-emerald-950 shadow-sm transition hover:-translate-y-0.5 hover:!bg-amber-200 hover:shadow-md"
                 >
-                  <EnvironmentOutlined aria-hidden />
+                  <MapPinIcon aria-hidden />
                   {m.candidate_nearby_hero_link()}
                 </Link>
               )}

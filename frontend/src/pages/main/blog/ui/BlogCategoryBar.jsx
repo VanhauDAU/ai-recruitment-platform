@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { LeftOutlined, RightOutlined } from '@ant-design/icons'
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { blogCategoryPath } from '@/entities/content/blog'
 
@@ -165,7 +165,7 @@ function Arrow({ direction, onClick }) {
         isLeft ? 'left-0' : 'right-0'
       }`}
     >
-      {isLeft ? <LeftOutlined /> : <RightOutlined />}
+      {isLeft ? <ChevronLeftIcon /> : <ChevronRightIcon />}
     </button>
   )
 }

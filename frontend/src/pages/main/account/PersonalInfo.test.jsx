@@ -47,7 +47,7 @@ describe('PersonalInfo', () => {
     const user = userEvent.setup()
     renderPage()
 
-    expect(await screen.findByDisplayValue('14/05/2002')).toBeInTheDocument()
+    expect(await screen.findByText('14/05/2002')).toBeInTheDocument()
     const bio = screen.getByDisplayValue('Backend dev')
     await user.clear(bio)
     await user.type(bio, '  Lập trình viên Python  ')

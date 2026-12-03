@@ -1,5 +1,6 @@
 /* Form ứng tuyển. Style riêng (không dùng utility) để không chạm ngân sách CSS khởi tạo. */
-.af-head { padding-right: 32px; }
+.af-head { display: block; padding-right: 32px; }
+.af-head__title, .af-head__job { display: block; }
 .af-head__title { font-size: 17px; font-weight: 700; line-height: 24px; color: #0f172a; }
 .af-head__job { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 400; color: #64748b; }
 .af-scroll { max-height: min(calc(100dvh - 240px), 760px); overflow-y: auto; padding: 12px 20px; background: #fff; scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
@@ -30,8 +31,8 @@
 .af-notice a { font-weight: 600; color: var(--brand-primary); text-decoration: underline; }
 .af-footer { border-top: 1px solid #e2e8f0; background: #fff; padding: 10px 20px 14px; box-shadow: 0 -8px 20px rgba(15, 23, 42, .06); }
 .af-consents { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-.af-consents .ant-checkbox-wrapper { font-size: 13px; line-height: 19px; color: #334155; }
-.af-consents .ant-checkbox { align-self: flex-start; margin-top: 2px; }
+.af-consents .ds-check-label { font-size: 13px; line-height: 19px; color: #334155; }
+.af-consents .ds-checkbox { align-self: flex-start; margin-top: 2px; }
 .af-underline { text-decoration: underline; }
 
 .af-upload { border: 1px dashed #cbd5e1; border-radius: 8px; padding: 8px 14px; cursor: pointer; transition: border-color .15s; }
@@ -63,5 +64,10 @@
   .af-scroll { max-height: calc(100dvh - 264px); padding: 10px 14px; }
   .af-footer { padding: 10px 14px 12px; }
   /* iOS Safari phóng to trang khi focus ô nhập chữ dưới 16px. */
-  .af-scroll .ant-input { font-size: 16px; }
+  .af-scroll .ds-control { font-size: 16px; }
 }
+
+/* Khung hộp thoại: đầu có đường kẻ, thân tự cuộn (.af-scroll) sát viền. */
+:root .af-modal.ds-dialog { padding: 0; overflow: hidden; border-radius: 8px; }
+:root .af-modal .ds-dialog__header { margin: 0; padding: 12px 52px 10px 20px; border-bottom: 1px solid #f1f2f4; }
+:root .af-modal .ds-dialog__body { padding: 0; }

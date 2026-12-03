@@ -1,14 +1,13 @@
-import { CheckCircleFilled, EditOutlined, FolderOpenOutlined, TrophyOutlined } from '@ant-design/icons'
+import { CircleCheckIcon, FolderOpenIcon, PencilIcon, TrophyIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Skeleton } from 'antd'
 import { Link, useNavigate } from 'react-router'
 import { CvTemplateCard, getCvTemplates } from '@/entities/cv/cv-template'
-import { LoadingState } from '@/shared/ui/core'
+import { LoadingState, SkeletonBlock } from '@/shared/ui/core'
 
 const CV_ONLINE_BENEFITS = [
-  { icon: TrophyOutlined, title: 'Ấn tượng hơn với NTD', text: 'Mẫu CV được thiết kế chuyên nghiệp, bố cục rõ ràng và thân thiện với phần mềm ATS.' },
-  { icon: EditOutlined, title: 'Chỉnh sửa online dễ dàng', text: 'Cập nhật thông tin nhanh chóng ở bất cứ đâu, trên mọi thiết bị.' },
-  { icon: FolderOpenOutlined, title: 'Quản lý CV thuận tiện', text: 'Lưu trữ, chỉnh sửa, xuất PDF và chia sẻ CV ngay trong tài khoản của bạn.' },
+  { icon: TrophyIcon, title: 'Ấn tượng hơn với NTD', text: 'Mẫu CV được thiết kế chuyên nghiệp, bố cục rõ ràng và thân thiện với phần mềm ATS.' },
+  { icon: PencilIcon, title: 'Chỉnh sửa online dễ dàng', text: 'Cập nhật thông tin nhanh chóng ở bất cứ đâu, trên mọi thiết bị.' },
+  { icon: FolderOpenIcon, title: 'Quản lý CV thuận tiện', text: 'Lưu trữ, chỉnh sửa, xuất PDF và chia sẻ CV ngay trong tài khoản của bạn.' },
 ]
 
 function TemplateGrid({ templates, onUse }) {
@@ -34,7 +33,7 @@ export default function UploadCvSuccess({ siteName, cvPublicId }) {
   return (
     <div className="bg-gradient-to-b from-[var(--brand-primary-soft)] via-white to-slate-50 pb-12">
       <section className="px-4 pb-8 pt-10 text-center">
-        <CheckCircleFilled className="text-5xl text-[#00b14f]" />
+        <CircleCheckIcon fill="currentColor" stroke="#fff" className="text-5xl" />
         <h1 className="mt-3 text-2xl font-extrabold text-[#00a848] md:text-3xl">Đã tải lên CV thành công!</h1>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Link to={`/cv/${cvPublicId}/xem`} target="_blank" rel="noopener noreferrer" className="rounded-full border-2 border-[var(--brand-primary)] !bg-white px-6 py-2.5 font-bold !text-[var(--brand-primary)] transition hover:!bg-[var(--brand-primary-soft)]">
@@ -51,7 +50,7 @@ export default function UploadCvSuccess({ siteName, cvPublicId }) {
           <h2 className="text-xl font-extrabold text-[#26384a] md:text-2xl">Dễ dàng vượt qua phần mềm ATS với CV Online chuẩn {siteName}</h2>
           <p className="mt-2 text-sm text-slate-600 md:text-base">Chọn mẫu yêu thích, hệ thống sẽ chuyển CV hiện tại của bạn sang định dạng tối ưu ATS chỉ trong vài giây.</p>
         </div>
-        {isLoading ? <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 8 }} />} /> : <TemplateGrid templates={templates.slice(0, 3)} onUse={openTemplate} />}
+        {isLoading ? <LoadingState delay={600} fallback={<SkeletonBlock rows={8} />} /> : <TemplateGrid templates={templates.slice(0, 3)} onUse={openTemplate} />}
 
         <div className="rounded-2xl bg-white p-6 shadow-[0_2px_14px_rgba(15,23,42,0.05)]">
           <h2 className="text-center text-xl font-extrabold text-[#00a848] md:text-2xl">Những lợi ích khi sử dụng CV Online</h2>

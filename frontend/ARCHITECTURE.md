@@ -206,13 +206,13 @@ dụng`, `Quản trị ProCV`. Riêng trang chủ dùng nguyên `seo_default_tit
   `npm run check:bundle-budget` dùng manifest này để ghi mọi JavaScript chunk
   vào `dist/bundle-stats.json`, gồm static import, dynamic import và stylesheet
   trực tiếp của chunk.
-- Hai budget initial là gate fail build: JavaScript gzip `268 KiB`, CSS gzip `35 KiB`
-  (`scripts/check-bundle-budget.mjs` ghi lịch sử từng lần đổi trần). 02/12/2026 build đo
-  khoảng 256/30 KiB sau khi guard năng lực NTD tải lười và utility NTD ra stylesheet riêng.
+- Hai budget initial là gate fail build: JavaScript gzip `166 KiB`, CSS gzip `35 KiB`
+  (`scripts/check-bundle-budget.mjs` ghi lịch sử từng lần đổi trần). 03/12/2026 antd rời
+  provider gốc (chỉ admin còn bọc `AdminAntdScope` tải lười), bundle đầu đo 162,8/33,2 KiB.
   Không nới trần cho code tính năng; thứ chỉ một route dùng phải nằm sau dynamic import.
 - Thư viện mà bundle đầu import tĩnh gom vào một chunk `vendor`
   (`codeSplitting.groups` với tag `$initial` trong `vite.config.js`), React ở
-  chunk `react` riêng. Antd của route lazy vẫn để bundler tự tách: gom chung theo
+  chunk `react` riêng. Antd (chỉ còn route admin) vẫn để bundler tự tách: gom chung theo
   số route dùng làm Home nặng gấp đôi (đã thử 25/11).
 - Guard chỉ cổng NTD dùng (`CandidateDataGuard`, `JobWorkspaceGuard`) khai báo qua
   `app/router/lazy/employer.guards.js`: chúng kéo API hồ sơ NTD và màn chặn, để tĩnh thì

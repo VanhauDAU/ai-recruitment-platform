@@ -1,11 +1,4 @@
-import {
-  EyeOutlined,
-  HeartFilled,
-  HeartOutlined,
-  SendOutlined,
-  ThunderboltFilled,
-} from '@ant-design/icons'
-import { Skeleton } from 'antd'
+import { EyeIcon, HeartIcon, SendIcon, ZapIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import {
   EXPERIENCE_YEARS_LABELS,
@@ -22,6 +15,7 @@ import { formatFlashBadgeStats, formatJobDate, isAcceptingApplications } from '.
 import JobApplicationClosed from './JobApplicationClosed'
 import JobShareButton from './JobShareButton'
 import { getIntlLocale } from '@/shared/config/i18n'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 const EMPTY_LABEL = 'Chưa cập nhật'
 
@@ -61,11 +55,11 @@ export function JobHero({ job, saved, applicationStatus, onApply, onSave, savePe
             <JobPresentationLabels job={job} />
             {published && <span>{published}</span>}
             <span className="job-hero__views" title={`${formatNumber(job.view_count)} lượt xem`}>
-              <EyeOutlined aria-hidden="true" /> {formatNumber(job.view_count)} lượt xem
+              <EyeIcon aria-hidden="true" /> {formatNumber(job.view_count)} lượt xem
             </span>
             {job.flash_badge_stats && (
               <span data-testid="flash-badge-stats">
-                <ThunderboltFilled className="text-amber-500" aria-hidden="true" /> {formatFlashBadgeStats(job.flash_badge_stats)}
+                <ZapIcon fill="currentColor" aria-hidden="true" /> {formatFlashBadgeStats(job.flash_badge_stats)}
               </span>
             )}
           </div>
@@ -101,7 +95,7 @@ export function JobHero({ job, saved, applicationStatus, onApply, onSave, savePe
           {isAcceptingApplications(job)
             ? (
                 <button type="button" onClick={onApply} disabled={applicationStatus.isLimitReached} className="job-hero__cta job-hero__apply">
-                  {applicationStatus.isResubmission ? <i className="fa-solid fa-arrow-rotate-right" aria-hidden="true" /> : <SendOutlined aria-hidden="true" />}
+                  {applicationStatus.isResubmission ? <i className="fa-solid fa-arrow-rotate-right" aria-hidden="true" /> : <SendIcon aria-hidden="true" />}
                   {applicationStatus.applyLabel}
                 </button>
               )
@@ -109,7 +103,7 @@ export function JobHero({ job, saved, applicationStatus, onApply, onSave, savePe
           <LatestApplicationNotice application={applicationStatus.latestApplication} />
         </div>
         <button type="button" onClick={onSave} disabled={savePending} aria-pressed={saved} className="job-hero__cta job-hero__save">
-          {saved ? <HeartFilled aria-hidden="true" /> : <HeartOutlined aria-hidden="true" />}
+          {saved ? <HeartIcon fill="currentColor" aria-hidden="true" /> : <HeartIcon aria-hidden="true" />}
           {saved ? 'Đã lưu' : 'Lưu tin'}
         </button>
         <JobCompareButton job={job} variant="reveal" className="job-hero__cta job-hero__compare" />
@@ -153,5 +147,5 @@ function HeroFact({ icon, label, value, note }) {
 }
 
 export function JobDetailSkeleton() {
-  return <><div className="job-detail-search h-[68px] bg-[var(--brand-primary)]" /><div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_320px]"><div className="space-y-5"><div className="rounded-2xl border border-gray-200 bg-white p-6"><Skeleton active title={{ width: '65%' }} paragraph={{ rows: 4 }} /></div><div className="rounded-2xl border border-gray-200 bg-white p-6"><Skeleton active paragraph={{ rows: 10 }} /></div></div><div className="rounded-2xl border border-gray-200 bg-white p-6"><Skeleton active avatar paragraph={{ rows: 6 }} /></div></div></>
+  return <><div className="job-detail-search h-[68px] bg-[var(--brand-primary)]" /><div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_320px]"><div className="space-y-5"><div className="rounded-2xl border border-gray-200 bg-white p-6"><SkeletonBlock title="65%" rows={4} /></div><div className="rounded-2xl border border-gray-200 bg-white p-6"><SkeletonBlock rows={10} /></div></div><div className="rounded-2xl border border-gray-200 bg-white p-6"><SkeletonBlock avatar rows={6} /></div></div></>
 }

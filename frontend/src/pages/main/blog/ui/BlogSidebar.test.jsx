@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
+import { withQueryClient } from '@/test/render-with-query-client'
 import BlogSidebar from './BlogSidebar'
 
 vi.mock('@/entities/content/banner', async (importOriginal) => ({
@@ -32,7 +33,7 @@ vi.mock('@/entities/content/blog', () => ({
 
 describe('BlogSidebar support documents', () => {
   it('uses black by default and the configured brand color for interactive states', async () => {
-    render(<MemoryRouter><BlogSidebar /></MemoryRouter>)
+    render(withQueryClient(<MemoryRouter><BlogSidebar /></MemoryRouter>))
 
     const heading = await screen.findByRole('heading', { name: 'Tài liệu hỗ trợ tìm việc' })
     const link = screen.getByRole('link', { name: /Kinh nghiệm phỏng vấn/ })

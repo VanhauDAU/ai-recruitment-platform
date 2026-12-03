@@ -1,8 +1,4 @@
-import {
-  ArrowLeftOutlined,
-  ArrowRightOutlined,
-  ClockCircleOutlined,
-} from '@ant-design/icons'
+import { ArrowLeftIcon, ArrowRightIcon, ClockIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import {
   KNOWLEDGE_ROOT,
@@ -107,7 +103,7 @@ export default function PublicKnowledgeArticle({ categorySlug, articleSlug }) {
               </span>
               <h1>{article.title}</h1>
               <p>
-                <ClockCircleOutlined aria-hidden="true" />
+                <ClockIcon aria-hidden="true" />
                 Cập nhật {formatKnowledgeDate(article.updated_at, { withTime: true })}
               </p>
             </header>
@@ -145,12 +141,12 @@ function ArticleNavigationLink({ article, direction }) {
   const previous = direction === 'previous'
   return (
     <Link to={knowledgeArticlePath(article)} className={previous ? '' : 'is-next'}>
-      {previous && <ArrowLeftOutlined aria-hidden="true" />}
+      {previous && <ArrowLeftIcon aria-hidden="true" />}
       <span>
         <small>{previous ? 'Câu hỏi trước' : 'Câu hỏi tiếp'}</small>
         <strong>{article.title}</strong>
       </span>
-      {!previous && <ArrowRightOutlined aria-hidden="true" />}
+      {!previous && <ArrowRightIcon aria-hidden="true" />}
     </Link>
   )
 }

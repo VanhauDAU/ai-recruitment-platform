@@ -43,6 +43,7 @@ export default function ChangeEmailDialog({ open, onClose, onChanged }) {
       open={open}
       onClose={close}
       dismissible={!loading}
+      className="ds-native"
       title={m.account_verify_change_title()}
       description={m.account_verify_change_desc()}
       footer={(

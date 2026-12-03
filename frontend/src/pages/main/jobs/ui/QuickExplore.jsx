@@ -1,16 +1,9 @@
-import {
-  AppstoreOutlined,
-  DollarOutlined,
-  EnvironmentOutlined,
-  LaptopOutlined,
-  RightOutlined,
-  RocketOutlined,
-} from '@ant-design/icons'
-import { Skeleton } from 'antd'
+import { BadgeDollarSignIcon, ChevronRightIcon, LaptopIcon, LayoutGridIcon, MapPinIcon, RocketIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
 import ArrowButton from '@/shared/ui/ArrowButton'
+import { Skeleton, SkeletonBlock } from '@/shared/ui/core'
 
 const PILL_CLASS = 'job-list-chip inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-medium transition'
 const PILL_IDLE_CLASS = 'border-gray-200 bg-white text-gray-700 hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]'
@@ -74,7 +67,7 @@ export default function QuickExplore({
     {
       key: 'no-exp',
       label: 'Việc không cần kinh nghiệm',
-      icon: <RocketOutlined />,
+      icon: <RocketIcon />,
       active: expYears.includes('none'),
       onClick: () => onToggleExperienceYears('none'),
     },
@@ -83,14 +76,14 @@ export default function QuickExplore({
     {
       key: 'salary',
       label: 'Ưu tiên việc lương cao',
-      icon: <DollarOutlined />,
+      icon: <BadgeDollarSignIcon />,
       active: ordering === 'salary_desc',
       onClick: () => onToggleParam('sort', 'salary_desc'),
     },
     {
       key: 'remote',
       label: 'Làm việc từ xa',
-      icon: <LaptopOutlined />,
+      icon: <LaptopIcon />,
       active: searchParams.get('wt') === 'remote',
       onClick: () => onToggleParam('wt', 'remote'),
     },
@@ -108,7 +101,7 @@ export default function QuickExplore({
           {sidebarLoading
             ? Array.from({ length: 8 }).map((_, index) => (
                 <div key={index} className="w-28 shrink-0 rounded-lg border border-gray-200 bg-white px-1.5 py-2.5">
-                  <Skeleton active title={false} paragraph={{ rows: 2, width: ['60%', '90%'] }} />
+                  <SkeletonBlock title={false} rows={2} widths={['60%', '90%']} />
                 </div>
               ))
             : (
@@ -127,7 +120,7 @@ export default function QuickExplore({
                   <ShortcutCard
                     key={group.id}
                     img={group.logo_url || undefined}
-                    icon={<AppstoreOutlined />}
+                    icon={<LayoutGridIcon />}
                     label={group.name}
                     active={selectedCategories.includes(group.id)}
                     onClick={() => onToggleCategory(group.id)}
@@ -156,7 +149,7 @@ export default function QuickExplore({
       {sidebarLoading ? (
         <div className="mt-2 flex flex-wrap gap-2">
           {[168, 132, 108, 232].map((width) => (
-            <Skeleton.Button key={width} active size="small" style={{ width, borderRadius: 9999 }} />
+            <Skeleton height={24} key={width} style={{ width, borderRadius: 9999 }} />
           ))}
         </div>
       ) : (
@@ -167,9 +160,9 @@ export default function QuickExplore({
               to="/viec-lam-gan-ban"
               className={`${PILL_CLASS} border-gray-200 !bg-white !text-gray-700 hover:border-[var(--brand-primary)] hover:!text-[var(--brand-primary)]`}
             >
-              <EnvironmentOutlined aria-hidden />
+              <MapPinIcon aria-hidden />
               {m.candidate_nearby_hero_link()}
-              <RightOutlined className="text-[10px]" />
+              <ChevronRightIcon className="text-[10px]" />
             </Link>
           )}
           {quickPills.map((pill) => (
@@ -185,7 +178,7 @@ export default function QuickExplore({
             >
               {pill.icon}
               {pill.label}
-              <RightOutlined className="text-[10px]" />
+              <ChevronRightIcon className="text-[10px]" />
             </button>
           ))}
           {extraChip}

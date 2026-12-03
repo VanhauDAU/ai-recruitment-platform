@@ -1,5 +1,4 @@
-import { CompassOutlined, ReloadOutlined } from '@ant-design/icons'
-import { Alert, Button } from 'antd'
+import { CompassIcon, RotateCwIcon } from 'lucide-react'
 import { Link, Navigate } from 'react-router'
 import { useSession } from '@/entities/account/session'
 import {
@@ -10,6 +9,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { MascotEmpty } from '@/shared/ui/mascot'
 import JobCard from './ui/JobCard'
 import JobCardSkeleton from './ui/JobCardSkeleton'
+import { Alert, Button } from '@/shared/ui/core'
 
 const RECOMMENDATION_LIMIT = 12
 
@@ -31,7 +31,7 @@ function SavedJobsEmptyState() {
           to="/viec-lam"
           className="inline-flex items-center gap-2 rounded-full !bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-semibold !text-white transition hover:!bg-[var(--brand-primary-hover)]"
         >
-          <CompassOutlined />
+          <CompassIcon />
           Khám phá việc làm
         </Link>
       </MascotEmpty>
@@ -113,16 +113,15 @@ export default function SavedJobs() {
 
       {loadError && !busy && (
         <Alert
-          showIcon
-          type="error"
+          tone="error"
           className="mt-4"
-          message="Chưa tải được việc làm đã lưu"
+          title="Chưa tải được việc làm đã lưu"
           description={getApiErrorMessage(
             loadError,
             'Không thể tải danh sách. Vui lòng thử lại.',
           )}
           action={(
-            <Button size="small" icon={<ReloadOutlined />} onClick={() => reload()}>
+            <Button size="xs" icon={<RotateCwIcon />} onClick={() => reload()}>
               Thử lại
             </Button>
           )}
@@ -131,10 +130,9 @@ export default function SavedJobs() {
 
       {toggleError && !loadError && (
         <Alert
-          showIcon
-          type="warning"
+          tone="warning"
           className="mt-4"
-          message="Thay đổi chưa được lưu"
+          title="Thay đổi chưa được lưu"
           description={getApiErrorMessage(
             toggleError,
             'Danh sách đã được khôi phục. Vui lòng thử lại.',
@@ -168,18 +166,17 @@ export default function SavedJobs() {
 
           {recommendationsError && !recommendationsLoading ? (
             <Alert
-              showIcon
-              type="warning"
+              tone="warning"
               className="mt-4"
-              message="Chưa tải được danh sách gợi ý"
+              title="Chưa tải được danh sách gợi ý"
               description={getApiErrorMessage(
                 recommendationsError,
                 'Bạn có thể thử tải lại mà không ảnh hưởng đến danh sách đã lưu.',
               )}
               action={(
                 <Button
-                  size="small"
-                  icon={<ReloadOutlined />}
+                  size="xs"
+                  icon={<RotateCwIcon />}
                   onClick={() => reloadRecommendations()}
                 >
                   Tải lại

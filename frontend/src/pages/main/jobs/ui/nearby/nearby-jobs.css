@@ -86,7 +86,7 @@
     align-items: start;
   }
 
-  /* Hai class: thắng `.ant-segmented-block` (CSS-in-JS chèn sau CSS trang). */
+  /* Hai class: thắng `.ds-segmented--block` của core. */
   .nearby-page .nearby-page__views {
     display: none;
   }
@@ -124,7 +124,7 @@
   min-width: 0;
 }
 
-.nearby-filter__place .ant-select-prefix {
+.nearby-filter__place .ds-control__affix {
   color: #94a3b8;
 }
 

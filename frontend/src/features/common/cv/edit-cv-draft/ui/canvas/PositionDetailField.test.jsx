@@ -33,6 +33,6 @@ describe('PositionDetailField', () => {
     render(<PositionDetailField item={item('select', 'B2B', { options: ['B2B', 'B2C'] })} onChange={vi.fn()} />)
 
     expect(screen.getByText('Trường')).toBeInTheDocument()
-    expect(screen.getByText('B2B')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: /^Trường/ })).toHaveValue('B2B')
   })
 })

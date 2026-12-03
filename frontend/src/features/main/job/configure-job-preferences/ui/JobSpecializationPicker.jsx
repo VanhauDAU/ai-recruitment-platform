@@ -1,11 +1,11 @@
-import { CheckOutlined, CloseCircleFilled, DownOutlined, SearchOutlined, UnorderedListOutlined } from '@ant-design/icons'
-import { Button, Checkbox, Input, Modal } from 'antd'
+import { CheckIcon, ChevronDownIcon, CircleXIcon, ListIcon, SearchIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import {
   buildJobPreferenceTaxonomy,
   MAX_DESIRED_SPECIALIZATIONS,
   selectionState,
 } from '../model/specialization-limit'
+import { Button, Checkbox, Dialog, Input } from '@/shared/ui/core'
 
 function normalize(value) {
   return String(value || '').toLocaleLowerCase('vi-VN')
@@ -75,7 +75,7 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
         }}
         className="flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-left text-sm transition hover:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25 disabled:cursor-not-allowed disabled:bg-slate-50"
       >
-        <UnorderedListOutlined className="shrink-0 text-[var(--brand-primary)]" />
+        <ListIcon className="shrink-0" />
         {selectedSpecializations.length ? (
           <div className="flex flex-1 flex-wrap gap-1.5">
             {selectedSpecializations.map((specialization) => (
@@ -90,7 +90,7 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
                   }}
                   className="text-slate-400 hover:text-slate-700"
                 >
-                  <CloseCircleFilled />
+                  <CircleXIcon fill="currentColor" stroke="#fff" />
                 </button>
               </span>
             ))}
@@ -106,25 +106,22 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
             }}
             className="shrink-0 text-slate-400 hover:text-red-500"
           >
-            <CloseCircleFilled />
+            <CircleXIcon fill="currentColor" stroke="#fff" />
           </button>
         )}
-        <DownOutlined className={`shrink-0 text-xs transition ${open ? 'rotate-180 text-slate-500' : 'text-slate-400'}`} />
+        <ChevronDownIcon className={`shrink-0 text-xs transition ${open ? 'rotate-180 ' : ''}`} />
       </div>
 
       {open && (
-        <Modal
+        <Dialog
           open
-          footer={null}
-          onCancel={() => setOpen(false)}
-          title={<div><span>Chọn vị trí chuyên môn</span><span className="ml-2 text-sm font-normal text-slate-400">Có thể chọn {maxSelections} vị trí trong danh mục</span></div>}
-          width={900}
-          style={{ maxWidth: 'calc(100vw - 24px)', top: 12 }}
-          className="[&_.ant-modal-body]:!p-0"
+          onClose={() => setOpen(false)}
+          title={<span><span>Chọn vị trí chuyên môn</span><span className="ml-2 text-sm font-normal text-slate-400">Có thể chọn {maxSelections} vị trí trong danh mục</span></span>}
+          className="[--ds-dialog-width:900px] !top-3 !max-w-[calc(100vw-24px)]"
         >
           <div className="flex max-h-[calc(100dvh-130px)] flex-col">
             <div className="border-b border-slate-100 px-4 py-3 sm:px-5">
-              <Input allowClear autoFocus value={query} onChange={(event) => setQuery(event.target.value)} prefix={<SearchOutlined className="text-slate-400" />} placeholder="Tìm theo nhóm nghề, nghề hoặc vị trí chuyên môn" className="!h-10 !rounded-xl" />
+              <Input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} onClear={() => setQuery('')} prefix={<SearchIcon />} placeholder="Tìm theo nhóm nghề, nghề hoặc vị trí chuyên môn" className="!h-10 !rounded-xl" />
             </div>
             <div className="min-h-0 flex-1 overflow-auto p-4 sm:p-5">
               {!normalizedQuery && (
@@ -153,7 +150,7 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
                         {specializations.map((specialization) => {
                           const selected = selectedIds.has(specialization.id)
                           const disabledSpecialization = !selected && selectedIds.size >= maxSelections
-                          return <button key={specialization.id} type="button" disabled={disabledSpecialization} onClick={() => toggleSpecializations([specialization.id])} className={`rounded-lg border px-3 py-2 text-left text-sm transition ${selected ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--brand-primary)]/40 hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary-hover)]'} disabled:cursor-not-allowed disabled:opacity-40`}>{selected && <CheckOutlined className="mr-1.5 text-xs" />}{specialization.name}</button>
+                          return <button key={specialization.id} type="button" disabled={disabledSpecialization} onClick={() => toggleSpecializations([specialization.id])} className={`rounded-lg border px-3 py-2 text-left text-sm transition ${selected ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--brand-primary)]/40 hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary-hover)]'} disabled:cursor-not-allowed disabled:opacity-40`}>{selected && <CheckIcon className="mr-1.5 text-xs" />}{specialization.name}</button>
                         })}
                       </div>
                     </section>
@@ -163,11 +160,11 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
               </div>
             </div>
             <div className="flex flex-col gap-3 border-t border-slate-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-              <Button type="link" disabled={!selectedIds.size} onClick={() => setSelectedIds(new Set())}>Bỏ chọn tất cả</Button>
-              <div className="flex items-center justify-between gap-3 sm:justify-end"><span className="text-sm text-slate-500">Đã chọn {selectedIds.size}/{maxSelections}</span><div className="flex gap-2"><Button onClick={() => setOpen(false)}>Hủy</Button><Button type="primary" onClick={apply}>Xác nhận</Button></div></div>
+              <Button variant="link" disabled={!selectedIds.size} onClick={() => setSelectedIds(new Set())}>Bỏ chọn tất cả</Button>
+              <div className="flex items-center justify-between gap-3 sm:justify-end"><span className="text-sm text-slate-500">Đã chọn {selectedIds.size}/{maxSelections}</span><div className="flex gap-2"><Button onClick={() => setOpen(false)}>Hủy</Button><Button variant="primary" onClick={apply}>Xác nhận</Button></div></div>
             </div>
           </div>
-        </Modal>
+        </Dialog>
       )}
     </div>
   )

@@ -1,5 +1,4 @@
-import { CloseCircleFilled } from '@ant-design/icons'
-import { AutoComplete, Input } from 'antd'
+import { CircleXIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
   MAX_CUSTOM_DESIRED_POSITIONS,
@@ -8,8 +7,7 @@ import {
   normalizePositionLabel,
   positionLabelKey,
 } from '../model/specialization-limit'
-
-const DROPDOWN_CLASS_NAME = '!rounded-2xl !p-1 !shadow-lg [&_.ant-select-item-option]:!rounded-xl'
+import { Autocomplete } from '@/shared/ui/core'
 
 /**
  * Free-text counterpart of the taxonomy picker. Exact taxonomy matches are
@@ -117,38 +115,31 @@ export default function DesiredPositionTagsInput({
                 onClick={() => removePosition(position)}
                 className="text-slate-400 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <CloseCircleFilled />
+                <CircleXIcon fill="currentColor" stroke="#fff" />
               </button>
             </span>
           ))}
         </div>
       )}
-      <AutoComplete
+      <Autocomplete
         disabled={inputDisabled}
-        options={suggestions}
+        suggestions={suggestions.filter((option) => positionLabelKey(option?.label ?? option?.value).includes(positionLabelKey(inputValue)))}
         value={inputValue}
         onChange={handleInputChange}
         onSelect={(selected) => commit(selected)}
-        classNames={{ popup: { root: DROPDOWN_CLASS_NAME } }}
-        filterOption={(input, option) => positionLabelKey(option?.label ?? option?.value).includes(positionLabelKey(input))}
-        className="w-full"
-      >
-        <Input
-          aria-label="Nhập vị trí chuyên môn không có trong danh mục"
-          maxLength={255}
-          placeholder={inputDisabled && !disabled ? 'Đã chọn đủ vị trí chuyên môn' : 'Nhập vị trí rồi nhấn Tab hoặc Enter'}
-          className="!h-10 !rounded-xl"
-          onBlur={() => commit(inputValue)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' && inputValue.trim()) {
-              event.preventDefault()
-              commit(inputValue)
-            } else if (event.key === 'Tab' && inputValue.trim()) {
-              commit(inputValue)
-            }
-          }}
-        />
-      </AutoComplete>
+        aria-label="Nhập vị trí chuyên môn không có trong danh mục"
+        placeholder={inputDisabled && !disabled ? 'Đã chọn đủ vị trí chuyên môn' : 'Nhập vị trí rồi nhấn Tab hoặc Enter'}
+        className="!h-10 w-full !rounded-xl"
+        onBlur={() => commit(inputValue)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && inputValue.trim()) {
+            event.preventDefault()
+            commit(inputValue)
+          } else if (event.key === 'Tab' && inputValue.trim()) {
+            commit(inputValue)
+          }
+        }}
+      />
       <p aria-live="polite" className={`text-xs ${limitError ? 'text-red-500' : 'text-slate-500'}`}>
         {limitError || `Có thể nhập tối đa ${MAX_CUSTOM_DESIRED_POSITIONS} vị trí, phân tách bằng Tab, Enter, dấu phẩy hoặc dấu chấm phẩy.`}
       </p>

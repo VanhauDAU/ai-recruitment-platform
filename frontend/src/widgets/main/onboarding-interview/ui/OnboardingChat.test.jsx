@@ -60,7 +60,9 @@ async function answerSpecialization(user) {
 
 async function answerLocation(user) {
   await user.click(await screen.findByRole('combobox'))
-  await user.click(await screen.findByTitle('Đà Nẵng'))
+  await user.click(await screen.findByRole('option', { name: 'Đà Nẵng' }))
+  // Chọn nhiều nên danh sách vẫn mở; đóng lại trước khi gửi.
+  await user.keyboard('{Escape}')
   await user.click(screen.getByRole('button', { name: /Gửi/ }))
 }
 

@@ -197,7 +197,7 @@ describe('ManageJobAlerts', () => {
     })
     await user.click(firstToggle)
 
-    await waitFor(() => expect(secondToggle).toBeDisabled())
+    await waitFor(() => expect(secondToggle).toHaveAttribute('aria-disabled', 'true'))
     expect(screen.getByRole('button', { name: 'Xóa Backend Developer' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Tạo thông báo việc làm mới' })).toBeDisabled()
 

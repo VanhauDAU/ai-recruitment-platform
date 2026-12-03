@@ -1,7 +1,6 @@
-import { ReloadOutlined } from '@ant-design/icons'
-import { Button, Result, Skeleton } from 'antd'
-import { Link } from 'react-router'
+import { RotateCwIcon } from 'lucide-react'
 import { COMPANY_DIRECTORY_PATH } from '@/entities/company/company'
+import { LinkButton, ResultState, SkeletonBlock } from '@/shared/ui/core'
 
 export function CompanyProfileSkeleton() {
   return (
@@ -9,14 +8,14 @@ export function CompanyProfileSkeleton() {
       <div className="mx-auto max-w-6xl px-4">
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
           <div className="h-28 motion-safe:animate-pulse bg-slate-100" />
-          <div className="p-6"><Skeleton active avatar={{ shape: 'square', size: 64 }} paragraph={{ rows: 2 }} /></div>
+          <div className="p-6"><SkeletonBlock avatar rows={2} /></div>
         </div>
         <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-5">
-            <div className="rounded-2xl border border-gray-200 bg-white p-6"><Skeleton active paragraph={{ rows: 4 }} /></div>
-            <div className="rounded-2xl border border-gray-200 bg-white p-6"><Skeleton active paragraph={{ rows: 6 }} /></div>
+            <div className="rounded-2xl border border-gray-200 bg-white p-6"><SkeletonBlock rows={4} /></div>
+            <div className="rounded-2xl border border-gray-200 bg-white p-6"><SkeletonBlock rows={6} /></div>
           </div>
-          <div className="rounded-2xl border border-gray-200 bg-white p-6"><Skeleton active paragraph={{ rows: 6 }} /></div>
+          <div className="rounded-2xl border border-gray-200 bg-white p-6"><SkeletonBlock rows={6} /></div>
         </div>
       </div>
     </div>
@@ -25,11 +24,11 @@ export function CompanyProfileSkeleton() {
 
 export function CompanyProfileNotFound() {
   return (
-    <Result
+    <ResultState
       status="404"
       title="Không tìm thấy công ty"
-      subTitle="Trang công ty này không tồn tại hoặc không còn được hiển thị."
-      extra={<Link to={COMPANY_DIRECTORY_PATH}><Button type="primary">Xem danh sách công ty</Button></Link>}
+      description="Trang công ty này không tồn tại hoặc không còn được hiển thị."
+      action={<LinkButton to={COMPANY_DIRECTORY_PATH} variant="primary">Xem danh sách công ty</LinkButton>}
     />
   )
 }
@@ -41,7 +40,7 @@ export function CompanyProfileError({ onRetry }) {
         <p className="text-lg font-bold text-slate-900">Không thể tải trang công ty</p>
         <p className="mt-2 text-sm text-slate-500">Kết nối đang gặp sự cố. Vui lòng thử lại.</p>
         <button type="button" onClick={() => onRetry()} className="mt-5 inline-flex items-center gap-2 rounded-lg border border-[var(--brand-primary)]/20 px-5 py-2.5 text-sm font-bold text-[var(--brand-primary-hover)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)]">
-          <ReloadOutlined aria-hidden="true" /> Thử lại
+          <RotateCwIcon aria-hidden="true" /> Thử lại
         </button>
       </div>
     </div>

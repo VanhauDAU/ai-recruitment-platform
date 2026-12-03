@@ -1,4 +1,3 @@
-import { Checkbox, InputNumber, Select } from 'antd'
 import {
   DesiredPositionTagsInput,
   EXPERIENCE_OPTIONS,
@@ -8,6 +7,7 @@ import {
   normalizeDesiredPositionOthers,
 } from '@/features/main/job/configure-job-preferences'
 import { getIntlLocale } from '@/shared/config/i18n'
+import { Checkbox, Combobox, NumberField } from '@/shared/ui/core'
 
 const DROPDOWN_CLASS_NAME = 'onboarding-chat__dropdown'
 const SALARY_PRESETS = [8, 10, 15, 20, 30].map((millions) => ({
@@ -93,12 +93,10 @@ export default function InterviewStepFields({ catalog, onQuickAnswer, onSend, se
     return (
       <div className="space-y-3">
         <div className="relative">
-          <InputNumber
+          <NumberField
             autoFocus
-            controls={false}
             className="onboarding-chat__salary-input"
             min={1}
-            precision={0}
             inputMode="numeric"
             placeholder="0"
             value={values.desired_salary_vnd}
@@ -134,23 +132,19 @@ export default function InterviewStepFields({ catalog, onQuickAnswer, onSend, se
   if (stepId === 'location') {
     return (
       <div className="space-y-3">
-        <Select
-          mode="multiple"
-          allowClear
-          showSearch
-          optionFilterProp="label"
+        <Combobox
+          multiple
           loading={catalog.loading}
           options={catalog.provinceOptions}
           value={values.preferred_province_ids}
           onChange={(ids) => setField('preferred_province_ids', ids)}
-          classNames={{ popup: { root: DROPDOWN_CLASS_NAME } }}
+          popupClassName={DROPDOWN_CLASS_NAME}
           placeholder="Chọn tỉnh/thành"
-          maxTagCount="responsive"
           className="onboarding-chat__location-select"
         />
         <Checkbox
           checked={values.willing_to_relocate}
-          onChange={(event) => setField('willing_to_relocate', event.target.checked)}
+          onChange={(checked) => setField('willing_to_relocate', checked)}
         >
           Sẵn sàng thay đổi địa điểm làm việc nếu có cơ hội phù hợp
         </Checkbox>
@@ -162,13 +156,13 @@ export default function InterviewStepFields({ catalog, onQuickAnswer, onSend, se
     <div className="space-y-3 text-sm text-slate-700">
       <Checkbox
         checked={values.ai_recommendation_consent}
-        onChange={(event) => setField('ai_recommendation_consent', event.target.checked)}
+        onChange={(checked) => setField('ai_recommendation_consent', checked)}
       >
         Đồng ý để hệ thống gợi ý việc làm dựa trên nhu cầu công việc của tôi.
       </Checkbox>
       <Checkbox
         checked={values.recruiter_visibility_consent}
-        onChange={(event) => setField('recruiter_visibility_consent', event.target.checked)}
+        onChange={(checked) => setField('recruiter_visibility_consent', checked)}
       >
         Đồng ý cho phép nhà tuyển dụng tìm thấy và xem thông tin hồ sơ/CV của tôi.
       </Checkbox>

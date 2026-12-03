@@ -1,22 +1,12 @@
-import {
-  BookOutlined,
-  BulbOutlined,
-  CompassOutlined,
-  DownOutlined,
-  DollarOutlined,
-  LineChartOutlined,
-  ReadOutlined,
-  RightOutlined,
-  RocketOutlined,
-} from '@ant-design/icons'
-import { Drawer, Tag } from 'antd'
+import { BadgeDollarSignIcon, BookIcon, BookOpenIcon, ChartLineIcon, ChevronDownIcon, ChevronRightIcon, CompassIcon, LightbulbIcon, RocketIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { blogCategoryPath, blogPostPath, getBlogCategories, getBlogHome } from '@/entities/content/blog'
 import { BrandLogo } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
+import { Sheet } from '@/shared/ui/core'
 import { flattenMenuItems, isMenuActive } from '../model/header-navigation-config'
 
-const HANDBOOK_ICONS = [CompassOutlined, BulbOutlined, DollarOutlined, ReadOutlined, RocketOutlined, LineChartOutlined]
+const HANDBOOK_ICONS = [CompassIcon, LightbulbIcon, BadgeDollarSignIcon, BookOpenIcon, RocketIcon, ChartLineIcon]
 
 function NavigationItem({ item, onSelect, mobile = false }) {
   return (
@@ -31,12 +21,12 @@ function NavigationItem({ item, onSelect, mobile = false }) {
       )}
       <span className={mobile ? '' : 'max-w-[220px]'}>{item.label}</span>
       {item.badge && (
-        <Tag color="green" className="!mr-0 !text-[10px] !leading-4 shrink-0">
+        <span className="shrink-0 rounded border border-[#b7eb8f] bg-[#f6ffed] px-[7px] text-[10px] leading-4 text-[#389e0d]">
           {item.badge}
-        </Tag>
+        </span>
       )}
       {!mobile && (
-        <RightOutlined className="shrink-0 -translate-x-1 text-[10px] text-[var(--brand-primary)] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
+        <ChevronRightIcon className="shrink-0 -translate-x-1 text-[10px] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
       )}
     </button>
   )
@@ -68,7 +58,7 @@ export function DesktopNavigation({ menus, openKey, pathname, onOpen, onSelect }
               }`}
             >
               {menu.label}
-              <DownOutlined className={`text-[10px] transition-transform ${open ? 'rotate-180' : ''}`} />
+              <ChevronDownIcon className={`text-[10px] transition-transform ${open ? 'rotate-180' : ''}`} />
               <span className={`absolute bottom-0 left-0 h-0.5 rounded-full bg-[var(--brand-primary)] transition-all duration-200 ${
                 active ? 'w-full opacity-100' : 'w-0 opacity-0'
               }`} />
@@ -118,7 +108,7 @@ function MenuGroup({ group, onSelect }) {
           onClick={() => setExpanded(true)}
           className="mt-1 inline-flex cursor-pointer items-center gap-1 text-sm font-semibold text-[var(--brand-primary)] hover:underline"
         >
-          {m.candidate_header_view_all({ total: group.items.length })} <DownOutlined className="text-[10px]" />
+          {m.candidate_header_view_all({ total: group.items.length })} <ChevronDownIcon className="text-[10px]" />
         </button>
       )}
     </div>
@@ -191,7 +181,7 @@ function HandbookDropdown({ onSelect }) {
                 {post.thumbnail_url ? (
                   <img src={post.thumbnail_url} alt="" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
                 ) : (
-                  <span className="flex h-full w-full items-center justify-center text-lg font-black text-[var(--brand-primary)]/35"><BookOutlined /></span>
+                  <span className="flex h-full w-full items-center justify-center text-lg font-black text-[var(--brand-primary)]/35"><BookIcon /></span>
                 )}
               </span>
               <span className="min-w-0 pt-0.5">
@@ -208,7 +198,7 @@ function HandbookDropdown({ onSelect }) {
           onClick={() => onSelect({ to: '/blog' })}
           className="mt-4 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-[var(--brand-primary)] transition hover:gap-3"
         >
-          Xem thêm bài viết nổi bật <RightOutlined className="text-xs" />
+          Xem thêm bài viết nổi bật <ChevronRightIcon className="text-xs" />
         </button>
       </div>
     </div>
@@ -217,14 +207,14 @@ function HandbookDropdown({ onSelect }) {
 
 export function MobileNavigation({ children, menus, open, openKey, onClose, onOpen, onSelect }) {
   return (
-    <Drawer
+    <Sheet
       open={open}
       onClose={onClose}
-      placement="left"
-      size={300}
-      styles={{ body: { padding: 0 } }}
+      side="left"
+      closePlacement="start"
+      flush
       title={<BrandLogo variant="full" imageClassName="h-8 max-w-[160px]" />}
-      className="md:hidden"
+      className="[--ds-sheet-width:300px] md:hidden"
     >
       <nav className="flex flex-col py-1">
         {menus.map((menu) => {
@@ -236,7 +226,7 @@ export function MobileNavigation({ children, menus, open, openKey, onClose, onOp
                 className="flex w-full cursor-pointer items-center justify-between px-5 py-3.5 text-left text-base font-semibold text-gray-800"
               >
                 {menu.label}
-                <DownOutlined className={`text-xs text-gray-400 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                <ChevronDownIcon className={`text-xs transition-transform ${expanded ? 'rotate-180' : ''}`} />
               </button>
               <div className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                 <div className="overflow-hidden">
@@ -253,6 +243,6 @@ export function MobileNavigation({ children, menus, open, openKey, onClose, onOp
         })}
       </nav>
       {children}
-    </Drawer>
+    </Sheet>
   )
 }

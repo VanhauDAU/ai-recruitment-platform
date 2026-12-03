@@ -1,4 +1,4 @@
-import { ArrowRightOutlined } from '@ant-design/icons'
+import { ArrowRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
 
@@ -26,7 +26,7 @@ export default function BlogInlineBanner({ banner, className = '' }) {
       {banner.cta_label && (
         <span className="mt-3 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-slate-800 shadow-lg transition-transform duration-300 group-hover:scale-105">
           {banner.cta_label}
-          <ArrowRightOutlined className="text-[var(--brand-primary)] transition-transform duration-300 group-hover:translate-x-1" />
+          <ArrowRightIcon className="transition-transform duration-300 group-hover:translate-x-1" />
         </span>
       )}
     </div>

@@ -10,8 +10,8 @@
     width: 56px;
   }
 
-  /* antd đặt kích thước avatar skeleton bằng style inline. */
-  .job-card__logo-skeleton .ant-skeleton-avatar {
+  /* Skeleton đặt kích thước bằng style inline. */
+  .job-card__logo-skeleton {
     height: 56px !important;
     width: 56px !important;
   }

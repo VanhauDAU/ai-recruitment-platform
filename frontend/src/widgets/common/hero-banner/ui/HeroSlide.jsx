@@ -145,7 +145,7 @@ function AiSlide({ banner, personal }) {
   const content = aiContent(banner, personal)
   return (
     <div className={`${SLIDE_BOX} ${TEXT_PAD} flex items-center gap-6 text-white`} style={bannerBackgroundStyle(banner.theme)}>
-      <StarIcon aria-hidden className="pointer-events-none absolute -right-6 -bottom-10 text-[11rem] !text-white/10" />
+      <StarIcon fill="currentColor" aria-hidden className="pointer-events-none absolute -right-6 -bottom-10 text-[11rem] !text-white/10" />
       <SlideText eyebrow={banner.eyebrow} title={content.title} subtitle={content.subtitle}>
         {content.cta && content.href && (
           <SlideLink href={content.href} className={CTA} style={{ color: theme.accent }}>{content.cta}</SlideLink>

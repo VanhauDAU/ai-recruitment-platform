@@ -1,5 +1,4 @@
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
-import { Button, Switch } from 'antd'
+import { PencilIcon, Trash2Icon } from 'lucide-react'
 import { Link } from 'react-router'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 import {
@@ -13,6 +12,7 @@ import {
   labelFor,
   jobAlertResultsPath,
 } from '../model/job-alert-form'
+import { Button, Switch } from '@/shared/ui/core'
 
 function CriteriaChip({ children }) {
   if (!children) return null
@@ -58,15 +58,15 @@ export default function JobAlertCard({
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <div className="flex items-center gap-0.5">
             <Button
-              type="text"
-              shape="circle"
-              size="small"
+              variant="ghost"
+              shape="round"
+              size="xs"
               title="Sửa"
               aria-label={`Chỉnh sửa ${alert.keyword}`}
-              icon={<EditOutlined />}
+              icon={<PencilIcon />}
               disabled={interactionsDisabled}
               onClick={() => onEdit(alert)}
-              className="!h-8 !w-8 !text-slate-500 hover:!bg-[var(--brand-primary-soft)] hover:!text-[var(--brand-primary-hover)]"
+              className="ds-btn--icon !h-8 !w-8 !text-slate-500 hover:!bg-[var(--brand-primary-soft)] hover:!text-[var(--brand-primary-hover)]"
             />
             <ConfirmAction
               title="Xóa thông báo"
@@ -85,15 +85,15 @@ export default function JobAlertCard({
             >
               <Button
                 danger
-                type="text"
-                shape="circle"
-                size="small"
+                variant="ghost"
+                shape="round"
+                size="xs"
                 loading={deleting}
                 title="Xóa"
                 aria-label={`Xóa ${alert.keyword}`}
-                icon={<DeleteOutlined />}
+                icon={<Trash2Icon />}
                 disabled={interactionsDisabled}
-                className="!h-8 !w-8"
+                className="ds-btn--icon !h-8 !w-8"
               />
             </ConfirmAction>
           </div>

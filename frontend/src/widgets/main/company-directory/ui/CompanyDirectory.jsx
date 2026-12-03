@@ -1,7 +1,4 @@
-import {
-  BankOutlined,
-  ReloadOutlined,
-} from '@ant-design/icons'
+import { LandmarkIcon, RotateCwIcon } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useCompanyDirectory } from '../model/use-company-directory'
 import CompanyCard from './CompanyCard'
@@ -58,7 +55,7 @@ function InitialError({ isSearch, onRetry }) {
       </p>
       <p className="mt-2 text-sm text-slate-500">Kết nối đang gặp sự cố. Vui lòng thử lại.</p>
       <button type="button" onClick={onRetry} className="mt-5 inline-flex items-center gap-2 rounded-lg border border-[var(--brand-primary)]/20 px-5 py-2.5 text-sm font-bold text-[var(--brand-primary-hover)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)]">
-        <ReloadOutlined /> Thử lại
+        <RotateCwIcon /> Thử lại
       </button>
     </div>
   )
@@ -67,7 +64,7 @@ function InitialError({ isSearch, onRetry }) {
 function EmptyState() {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
-      <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-primary-soft)] text-2xl text-[var(--brand-primary)]" aria-hidden="true"><BankOutlined /></span>
+      <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-primary-soft)] text-2xl text-[var(--brand-primary)]" aria-hidden="true"><LandmarkIcon /></span>
       <h3 className="mt-4 text-lg font-bold text-slate-900">Chưa có công ty nổi bật</h3>
       <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
         Chưa có doanh nghiệp đáp ứng điều kiện hiển thị nổi bật.
@@ -197,7 +194,7 @@ export default function CompanyDirectory({
                       )}
                       {isFetchNextPageError && (
                         <button type="button" onClick={() => fetchNextPage()} className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-white px-6 py-2.5 text-sm font-bold text-red-700 shadow-sm hover:bg-red-50">
-                          <ReloadOutlined /> Thử tải lại
+                          <RotateCwIcon /> Thử tải lại
                         </button>
                       )}
                       {!hasNextPage && !isFetchingNextPage && (

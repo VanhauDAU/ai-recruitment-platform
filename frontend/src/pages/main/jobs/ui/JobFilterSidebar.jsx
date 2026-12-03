@@ -1,5 +1,4 @@
-import { BankOutlined, DownOutlined, FilterOutlined, PushpinOutlined, ThunderboltFilled, UpOutlined } from '@ant-design/icons'
-import { Button, Checkbox, InputNumber, Select, Skeleton } from 'antd'
+import { ChevronDownIcon, ChevronUpIcon, FilterIcon, PinIcon, ZapIcon } from 'lucide-react'
 import {
   EMPLOYMENT_TYPE_LABELS,
   EXPERIENCE_YEARS_LABELS,
@@ -11,6 +10,7 @@ import {
 import { m } from '@/shared/config/i18n'
 import { VISIBLE_GROUPS } from '../lib/job-list-params'
 import { FilterSection, FilterSkeleton, MultiChips, SingleChips } from './FilterControls'
+import { Button, Checkbox, Combobox, NumberField, Skeleton } from '@/shared/ui/core'
 
 export default function JobFilterSidebar({
   categoryCheckState,
@@ -58,16 +58,16 @@ export default function JobFilterSidebar({
       `}</style>
       <div className="filter-sidebar-scroll flex-1 overflow-y-auto p-4">
         <div className="job-filter-heading mb-4 flex items-center gap-2">
-          <FilterOutlined className="text-[var(--brand-primary)]" />
+          <FilterIcon />
           <span className="text-base font-bold text-gray-900">Lọc nâng cao</span>
         </div>
 
         <Checkbox
           checked={searchParams.get('fast') === '1'}
-          onChange={(event) => onUpdateParams({ fast: event.target.checked ? '1' : null })}
+          onChange={(checked) => onUpdateParams({ fast: checked ? '1' : null })}
           className="!mb-4"
         >
-          <ThunderboltFilled className="mr-1 text-amber-500" aria-hidden="true" />
+          <ZapIcon fill="currentColor" className="mr-1" aria-hidden="true" />
           {m.candidate_job_filter_fast_response()}
         </Checkbox>
 
@@ -106,7 +106,7 @@ export default function JobFilterSidebar({
                             onClick={() => onSetExpandedGroups((prev) => ({ ...prev, [group.id]: !open }))}
                             className="shrink-0 cursor-pointer p-1 text-gray-400 hover:text-[var(--brand-primary)]"
                           >
-                            {open ? <UpOutlined className="text-[10px]" /> : <DownOutlined className="text-[10px]" />}
+                            {open ? <ChevronUpIcon className="text-[10px]" /> : <ChevronDownIcon className="text-[10px]" />}
                           </button>
                         )}
                       </div>
@@ -159,14 +159,11 @@ export default function JobFilterSidebar({
         <div className="mt-4">
           <FilterSection title="Lĩnh vực công ty">
             {sidebarLoading ? (
-              <Skeleton.Input active size="medium" block />
+              <Skeleton height={32} />
             ) : (
-              <Select
+              <Combobox
                 className="w-full"
-                allowClear
-                showSearch
                 placeholder="Tất cả lĩnh vực"
-                suffixIcon={<BankOutlined className="text-gray-400" />}
                 value={searchParams.get('nganh') || undefined}
                 onChange={(value) => onUpdateParams({ nganh: value })}
                 options={industries.map((industry) => ({ value: String(industry.id), label: industry.name }))}
@@ -183,9 +180,9 @@ export default function JobFilterSidebar({
               options={[...SALARY_RANGES.map((range) => [range.key, range.label]), ['nego', 'Thoả thuận']]}
             />
             <div className="mt-3 flex items-center gap-2">
-              <InputNumber min={0} placeholder="Từ" value={salaryFrom} onChange={onSetSalaryFrom} className="!w-full" controls={false} />
+              <NumberField min={0} placeholder="Từ" value={salaryFrom} onChange={onSetSalaryFrom} className="!w-full" />
               <span className="text-gray-400">-</span>
-              <InputNumber min={0} placeholder="Đến" value={salaryTo} onChange={onSetSalaryTo} className="!w-full" controls={false} />
+              <NumberField min={0} placeholder="Đến" value={salaryTo} onChange={onSetSalaryTo} className="!w-full" />
               <span className="text-sm text-gray-500">triệu</span>
             </div>
             <Button
@@ -239,8 +236,8 @@ export default function JobFilterSidebar({
         </Button>
         <Button
           block
-          type="primary"
-          icon={<PushpinOutlined />}
+          variant="primary"
+          icon={<PinIcon />}
           onClick={onSaveFilter}
           className="!rounded-full !bg-[var(--brand-primary)] !border-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)]"
         >

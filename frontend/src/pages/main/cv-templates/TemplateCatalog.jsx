@@ -1,5 +1,4 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Empty, Skeleton, Spin } from 'antd'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import {
@@ -20,6 +19,8 @@ import {
 import CatalogFilterBar from './ui/CatalogFilterBar'
 import CatalogHeader from './ui/CatalogHeader'
 import LayoutFilters from './ui/LayoutFilters'
+import { EmptyState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
+import BrandLoader from '@/shared/ui/BrandLoader'
 
 const CATALOG_STALE_MS = 60_000
 
@@ -138,14 +139,14 @@ export default function TemplateCatalog() {
             <div className={gridClass}>
               {Array.from({ length: 8 }).map((_, index) => (
                 <div key={index} className="rounded-xl bg-white p-3 shadow-sm">
-                  <Skeleton.Image active className="!aspect-[3/4] !h-auto !w-full !rounded-lg" />
-                  <Skeleton active title={false} paragraph={{ rows: 1, width: '60%' }} className="mt-3" />
+                  <SkeletonImage className="!aspect-[3/4] !h-auto !w-full !rounded-lg" />
+                  <SkeletonBlock title={false} rows={1} widths="60%" className="mt-3" />
                 </div>
               ))}
             </div>
           ) : templates.length === 0 ? (
             <div className="py-16">
-              <Empty description="Không tìm thấy mẫu CV phù hợp với bộ lọc này." />
+              <EmptyState illustration="default" description="Không tìm thấy mẫu CV phù hợp với bộ lọc này." />
             </div>
           ) : (
             <>
@@ -160,7 +161,7 @@ export default function TemplateCatalog() {
                 ))}
               </div>
               <div ref={sentinelRef} className="flex justify-center py-6">
-                {isFetchingNextPage && <Spin />}
+                {isFetchingNextPage && <BrandLoader size={40} />}
               </div>
             </>
           )}

@@ -1,10 +1,9 @@
-import { SafetyCertificateOutlined } from '@ant-design/icons'
-
+import { ShieldCheckIcon } from 'lucide-react'
 export default function JobSafetyTips() {
   return (
     <section className="rounded-2xl border border-amber-100 bg-amber-50/70 p-5 shadow-sm">
       <div className="flex items-center gap-2 text-slate-800">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-amber-600"><SafetyCertificateOutlined /></span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-amber-600"><ShieldCheckIcon /></span>
         <h2 className="text-base font-bold">Bí kíp tìm việc an toàn</h2>
       </div>
       <ul className="mt-4 space-y-2 text-xs leading-5 text-slate-600">

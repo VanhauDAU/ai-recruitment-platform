@@ -1,5 +1,4 @@
-import { CloseOutlined, DeleteOutlined, SwapOutlined } from '@ant-design/icons'
-import { Drawer } from 'antd'
+import { ArrowLeftRightIcon, Trash2Icon, XIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useConsent } from '@/entities/system/consent'
@@ -7,6 +6,7 @@ import { companyInitial } from '@/entities/job/job'
 import { useVisualViewportBottomInset } from '@/shared/hooks/use-visual-viewport-bottom-inset'
 import { buildJobComparisonPath } from '../model/comparison-url'
 import useJobComparison from '../model/use-job-comparison'
+import { Sheet } from '@/shared/ui/core'
 
 const JOB_ROUTE_PATTERN = /^\/(?:viec-lam(?:\/|$)|jobs(?:\/|$)|viec-lam-da-luu\/?$)/
 
@@ -62,7 +62,7 @@ function SelectedJob({ item, onRemove, compact = false }) {
         aria-label={`Bỏ ${item.title} khỏi so sánh`}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
       >
-        <CloseOutlined aria-hidden="true" />
+        <XIcon aria-hidden="true" />
       </button>
     </div>
   )
@@ -100,7 +100,7 @@ export default function JobComparisonDock() {
         <div className="mx-auto hidden max-w-5xl rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_16px_40px_rgba(15,23,42,0.16)] md:block">
           <div className="flex items-center gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-lg text-[var(--brand-primary)]">
-              <SwapOutlined aria-hidden="true" />
+              <ArrowLeftRightIcon aria-hidden="true" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="grid grid-cols-3 gap-2">
@@ -125,7 +125,7 @@ export default function JobComparisonDock() {
               ) : (
                 <button type="button" disabled className="h-10 rounded-lg bg-slate-100 px-5 text-sm font-semibold text-slate-400">Chọn thêm 1 việc</button>
               )}
-              <button type="button" onClick={clearJobs} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-700"><DeleteOutlined /> Xóa tất cả</button>
+              <button type="button" onClick={clearJobs} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-700"><Trash2Icon /> Xóa tất cả</button>
             </div>
           </div>
         </div>
@@ -136,7 +136,7 @@ export default function JobComparisonDock() {
             onClick={() => setDrawerOpen(true)}
             className="inline-flex h-12 items-center gap-2 rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-slate-800 shadow-[0_12px_28px_rgba(15,23,42,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           >
-            <SwapOutlined className="text-[var(--brand-primary)]" />
+            <ArrowLeftRightIcon />
             So sánh ({items.length}/{maxJobs})
           </button>
         </div>
@@ -144,13 +144,13 @@ export default function JobComparisonDock() {
       <div aria-hidden="true" style={{ height: '88px' }} />
       <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
 
-      <Drawer
-        placement="bottom"
+      <Sheet
+        side="bottom"
+        closePlacement="start"
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        size="auto"
         title={`Danh sách so sánh (${items.length}/${maxJobs})`}
-        className="[&_.ant-drawer-content]:!rounded-t-2xl"
+        className="!rounded-t-2xl"
       >
         <div className="space-y-3 pb-[env(safe-area-inset-bottom,0px)]">
           {items.map((item) => <SelectedJob key={item.publicId} item={item} onRemove={removeJob} compact />)}
@@ -170,7 +170,7 @@ export default function JobComparisonDock() {
             )}
           </div>
         </div>
-      </Drawer>
+      </Sheet>
     </>
   )
 }

@@ -1,8 +1,4 @@
-import {
-  ArrowRightOutlined,
-  EnvironmentOutlined,
-  SolutionOutlined,
-} from '@ant-design/icons'
+import { ArrowRightIcon, ClipboardListIcon, MapPinIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { companyDetailPath, companyDisplayName, CompanyLogo } from '@/entities/company/company'
 import { getIntlLocale } from '@/shared/config/i18n'
@@ -40,16 +36,16 @@ export default function SearchCompanyCard({ company }) {
                 {displayName}
               </h3>
               <p className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand-primary-hover)]">
-                <SolutionOutlined aria-hidden="true" />
+                <ClipboardListIcon aria-hidden="true" />
                 Đang tuyển {activeJobCount(company).toLocaleString(getIntlLocale())} vị trí
               </p>
             </div>
-            <ArrowRightOutlined className="mt-0.5 hidden shrink-0 text-sm text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[var(--brand-primary)] sm:block" aria-hidden="true" />
+            <ArrowRightIcon className="mt-0.5 hidden shrink-0 text-sm transition group-hover:translate-x-0.5 sm:block" aria-hidden="true" />
           </div>
 
           {headquarters && (
             <p className="mt-1 flex min-w-0 items-start gap-1 text-xs leading-4 text-slate-500">
-              <EnvironmentOutlined className="mt-0.5 shrink-0 text-[var(--brand-primary)]" aria-hidden="true" />
+              <MapPinIcon className="mt-0.5 shrink-0" aria-hidden="true" />
               <span className="line-clamp-1 min-w-0">{headquarters}</span>
             </p>
           )}

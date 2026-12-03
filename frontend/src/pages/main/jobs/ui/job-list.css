@@ -18,13 +18,13 @@
 /* Nền thanh là gradient xanh theo màu thương hiệu (admin đổi được): nút xanh chìm vào
    nền, nút trắng lẫn với các ô nhập. Nút kính (trắng mờ, viền sáng, chữ trắng) cùng kiểu
    chip lọc ở mobile, tách khỏi ô nhập mà không chói, hợp mọi sắc xanh. */
-.job-search-bar__submit.ant-btn {
+.job-search-bar__submit.ds-btn {
   background: rgb(255 255 255 / 0.16) !important;
   border: 1px solid rgb(255 255 255 / 0.6) !important;
   color: #fff !important;
 }
 
-.job-search-bar__submit.ant-btn:hover {
+.job-search-bar__submit.ds-btn:hover {
   background: rgb(255 255 255 / 0.28) !important;
   border-color: #fff !important;
   color: #fff !important;

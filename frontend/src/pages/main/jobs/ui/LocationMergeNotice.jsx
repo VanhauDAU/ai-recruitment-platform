@@ -1,5 +1,4 @@
-import { CloseOutlined, DownOutlined, InfoCircleFilled, UpOutlined } from '@ant-design/icons'
-
+import { ChevronDownIcon, ChevronUpIcon, InfoIcon, XIcon } from 'lucide-react'
 function PlaceHighlight({ children }) {
   return (
     <span className="rounded bg-amber-100 px-1 font-semibold text-amber-900 ring-1 ring-amber-200/70">
@@ -27,7 +26,7 @@ export default function LocationMergeNotice({
 }) {
   return (
     <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-      <InfoCircleFilled className="mt-0.5 shrink-0 text-amber-500" />
+      <InfoIcon fill="currentColor" stroke="#fff" className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">
         <span className={expanded ? '' : 'line-clamp-1'}>
           <b>Lưu ý:</b> Từ ngày 1/7/2025,{' '}
@@ -58,7 +57,7 @@ export default function LocationMergeNotice({
           className="ml-1 inline-flex cursor-pointer items-center gap-0.5 font-semibold text-amber-600 hover:text-amber-700"
         >
           {expanded ? 'Thu gọn' : 'Xem thêm'}
-          {expanded ? <UpOutlined className="text-[10px]" /> : <DownOutlined className="text-[10px]" />}
+          {expanded ? <ChevronUpIcon className="text-[10px]" /> : <ChevronDownIcon className="text-[10px]" />}
         </button>
       </div>
       <button
@@ -67,7 +66,7 @@ export default function LocationMergeNotice({
         onClick={onClose}
         className="shrink-0 cursor-pointer p-0.5 text-amber-400 hover:text-amber-600"
       >
-        <CloseOutlined className="text-xs" />
+        <XIcon className="text-xs" />
       </button>
     </div>
   )

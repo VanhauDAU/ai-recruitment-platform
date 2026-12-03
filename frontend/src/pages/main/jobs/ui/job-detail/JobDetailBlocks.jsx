@@ -1,4 +1,4 @@
-import { EnvironmentOutlined, GiftOutlined, GlobalOutlined, ToolOutlined } from '@ant-design/icons'
+import { GiftIcon, GlobeIcon, MapPinIcon, WrenchIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { jobScheduleDays, jobScheduleTime } from '@/entities/job/job'
 import { readNearbyOrigin } from '@/entities/system/location'
@@ -78,7 +78,7 @@ export function JobSkills({ required, preferred }) {
   return (
     <div className="mt-4 grid gap-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
       {columns.map((column) => (
-        <IconRow key={column.label} icon={<ToolOutlined />} label={column.label} value={column.items.join(', ')} />
+        <IconRow key={column.label} icon={<WrenchIcon />} label={column.label} value={column.items.join(', ')} />
       ))}
     </div>
   )
@@ -91,7 +91,7 @@ export function AdditionalBenefits({ groups }) {
       <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Quyền lợi bổ sung</p>
       <div className="mt-3 space-y-3">
         {groups.map((group) => (
-          <IconRow key={group.category} icon={<GiftOutlined />} label={group.category_label} value={group.items.join(', ')} />
+          <IconRow key={group.category} icon={<GiftIcon />} label={group.category_label} value={group.items.join(', ')} />
         ))}
       </div>
     </div>
@@ -118,7 +118,7 @@ export function LanguageRequirementList({ items }) {
           const parts = [item.language_name, item.proficiency_label, item.certificate].filter(Boolean)
           return (
             <li key={item.id || item.language} className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
-              <GlobalOutlined className="mt-0.5 text-[var(--brand-primary)]" />
+              <GlobeIcon className="mt-0.5" />
               <span>
                 {parts.join(' — ')}
                 {item.is_required === false && <span className="ml-2 rounded bg-[var(--brand-primary-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--brand-primary)]">Ưu tiên</span>}
@@ -159,7 +159,7 @@ export function WorkplaceGroups({ groups }) {
       <div className="space-y-2 text-sm leading-6 text-slate-700">
         {displayedGroups.flatMap((group) => group.addresses.map((address, index) => (
           <p key={`${group.province_id}-${address.ward_id || 'province'}-${address.address_detail || index}`} className="flex items-start gap-2">
-            <EnvironmentOutlined className="mt-1 shrink-0 text-[var(--brand-primary)]" />
+            <MapPinIcon className="mt-1 shrink-0" />
             <span>
               <strong className="font-semibold text-slate-800">{group.province_name}:</strong>{' '}
               {workplaceAddressLabel(address, group.province_name) || group.province_name}

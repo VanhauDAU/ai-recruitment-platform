@@ -1,4 +1,4 @@
-import { ArrowRightOutlined } from '@ant-design/icons'
+import { ArrowRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import BlogCard, { BlogCardHero, BlogCardRow } from './BlogCard'
 import { SectionHeading } from './FeaturedPosts'
@@ -46,7 +46,7 @@ export function ViewAllLink({ to, label = 'Xem tất cả' }) {
       className="group/link inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[var(--brand-primary)] transition-colors duration-200 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)] sm:gap-1.5 sm:px-4 sm:text-sm"
     >
       {label}
-      <ArrowRightOutlined className="text-xs transition-transform duration-200 group-hover/link:translate-x-0.5" />
+      <ArrowRightIcon className="text-xs transition-transform duration-200 group-hover/link:translate-x-0.5" />
     </Link>
   )
 }

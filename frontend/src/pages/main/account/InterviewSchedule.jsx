@@ -87,7 +87,7 @@ export default function InterviewSchedule() {
   const pick = (next) => setSearchParams(next === 'past' ? { when: 'past' } : {}, { replace: true })
 
   return (
-    <section className="iv-schedule" aria-labelledby="interview-schedule-title">
+    <section className="ds-native iv-schedule" aria-labelledby="interview-schedule-title">
       <header className="iv-schedule__head">
         <h1 id="interview-schedule-title">{m.interview_candidate_title()}</h1>
         <p>{m.interview_candidate_hint()}</p>

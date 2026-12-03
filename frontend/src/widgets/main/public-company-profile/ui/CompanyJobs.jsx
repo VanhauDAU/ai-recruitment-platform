@@ -1,6 +1,5 @@
-import { ReloadOutlined, SearchOutlined } from '@ant-design/icons'
+import { RotateCwIcon, SearchIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Pagination } from 'antd'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
@@ -12,6 +11,7 @@ import {
 import { COMPANY_JOBS_PAGE_SIZE, useCompanyJobs } from '../model/use-company-jobs'
 import CompanyJobCard from './CompanyJobCard'
 import { getIntlLocale, m } from '@/shared/config/i18n'
+import { Pagination } from '@/shared/ui/core'
 
 const PREVIEW_COUNT = 5
 const SKELETON_COUNT = 3
@@ -32,7 +32,7 @@ function JobListError({ onRetry }) {
     <div className="rounded-xl bg-slate-50 px-3 py-4 text-center" role="alert">
       <p className="text-sm text-slate-500">Chưa thể tải danh sách tin tuyển dụng.</p>
       <button type="button" onClick={onRetry} className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--brand-primary-hover)]">
-        <ReloadOutlined aria-hidden="true" /> Thử lại
+        <RotateCwIcon aria-hidden="true" /> Thử lại
       </button>
     </div>
   )
@@ -200,7 +200,7 @@ export function CompanyJobsTab({ company, q, location, category, page }) {
           <h3 id="company-jobs-title" className="company-jobs-panel__title">{m.company_jobs_list_title()}</h3>
           <form onSubmit={submit} role="search" aria-label="Tìm tin tuyển dụng của công ty" className="company-jobs-filter">
             <label className="company-jobs-filter__keyword">
-              <SearchOutlined aria-hidden="true" />
+              <SearchIcon aria-hidden="true" />
               <span className="sr-only">{m.company_jobs_keyword_label()}</span>
               <input
                 type="search"
@@ -251,11 +251,10 @@ export function CompanyJobsTab({ company, q, location, category, page }) {
 
           {count > COMPANY_JOBS_PAGE_SIZE && (
             <div className="mt-6 flex justify-center">
-              <Pagination
-                current={page}
+              <Pagination showRange={false}
+                page={page}
                 pageSize={COMPANY_JOBS_PAGE_SIZE}
                 total={count}
-                showSizeChanger={false}
                 onChange={(nextPage) => show({ q, page: nextPage })}
               />
             </div>

@@ -95,7 +95,7 @@ export default function JobCategoryTreePicker({
     : selectedNode?.name || placeholder
 
   return (
-    <div className={className}>
+    <div className={cx('ds-native', className)}>
       <div className="relative w-full">
         <button
           ref={ref}
@@ -144,6 +144,7 @@ export default function JobCategoryTreePicker({
         open={open}
         onClose={close}
         size="xl"
+        className="ds-native"
         title={multiple ? m.job_category_picker_title() : m.job_category_picker_title_single()}
         footerStart={multiple && (
           <Button variant="link" disabled={!draftLeaves.size} onClick={() => setDraftLeaves(new Set())}>

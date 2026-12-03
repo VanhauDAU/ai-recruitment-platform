@@ -1,5 +1,4 @@
-import { ExclamationCircleFilled, LockOutlined, ReloadOutlined } from '@ant-design/icons'
-import { Alert, Button, Skeleton, Switch } from 'antd'
+import { CircleAlertIcon, LockIcon, RotateCwIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { PREFERENCE_ISSUES } from '@/entities/notification/candidate-notification-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
@@ -11,13 +10,14 @@ import {
 } from '../model/notification-setting-groups'
 import useNotificationSettings from '../model/use-notification-settings'
 import './notification-settings.css'
+import { Alert, Button, SkeletonBlock, Switch } from '@/shared/ui/core'
 
 function SettingsSkeleton() {
   return (
     <div aria-label="Đang tải cài đặt thông báo" role="status" className="space-y-4">
       {[0, 1].map((item) => (
         <div key={item} className="border-b border-slate-100 px-5 py-5 sm:px-6">
-          <Skeleton active title={{ width: '45%' }} paragraph={{ rows: 4 }} />
+          <SkeletonBlock title="45%" rows={4} />
         </div>
       ))}
     </div>
@@ -29,9 +29,8 @@ function IssueAlert({ code }) {
   if (!issue) return null
   return (
     <Alert
-      showIcon
       className="!mt-2"
-      type={issue.type}
+      tone={issue.type}
       title={issue.title}
       description={issue.description}
       action={<Link to={issue.actionPath} className="font-semibold hover:underline">{issue.actionLabel}</Link>}
@@ -69,12 +68,12 @@ export default function EmailNotificationSettingsForm() {
   if (query.isError) {
     return (
       <div role="alert" className="border-b border-red-200 bg-red-50 px-5 py-6 text-center">
-        <ExclamationCircleFilled className="text-2xl text-red-500" />
+        <CircleAlertIcon fill="currentColor" stroke="#fff" className="text-2xl" />
         <p className="mt-2 font-semibold text-red-700">Chưa tải được cài đặt thông báo</p>
         <p className="mt-1 text-sm text-red-600">
           {getApiErrorMessage(query.error, 'Không thể tải cài đặt thông báo. Vui lòng thử lại.')}
         </p>
-        <Button aria-label="Thử lại" className="mt-4" icon={<ReloadOutlined />} loading={query.isFetching} onClick={() => query.refetch()}>
+        <Button aria-label="Thử lại" className="mt-4" icon={<RotateCwIcon />} loading={query.isFetching} onClick={() => query.refetch()}>
           Thử lại
         </Button>
       </div>
@@ -85,8 +84,7 @@ export default function EmailNotificationSettingsForm() {
     <div>
       {preferences.email_delivery_enabled === false && (
         <Alert
-          showIcon
-          type="warning"
+          tone="warning"
           className="!m-5"
           title="Email đang tạm dừng trên toàn hệ thống"
           description="Quản trị viên đã tạm tắt email. Thông báo trên web vẫn hoạt động; lựa chọn email của bạn được giữ nguyên."
@@ -109,7 +107,7 @@ export default function EmailNotificationSettingsForm() {
                 </div>
                 {row.mandatory ? (
                   <span className="col-span-2 inline-flex items-center justify-center gap-1 text-xs font-semibold text-[var(--brand-primary)]">
-                    <LockOutlined aria-hidden /> Luôn bật
+                    <LockIcon aria-hidden /> Luôn bật
                   </span>
                 ) : (
                   <>

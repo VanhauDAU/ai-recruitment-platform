@@ -1,4 +1,4 @@
-import { RightOutlined } from '@ant-design/icons'
+import { ChevronRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 const HERO_IMAGE = '/images/cv-templates/procv-mascot-list-cv.webp'
 
@@ -21,12 +21,12 @@ export default function CatalogHeader({ activeCategory, localeLabel, year, subti
           <Link to="/" className="transition hover:text-[var(--brand-primary)]">
             Trang chủ
           </Link>
-          <RightOutlined className="text-[9px] text-slate-400" />
+          <ChevronRightIcon className="text-[9px]" />
           
           {activeCategory ? (
             <>
               <span className="transition hover:text-[var(--brand-primary)] cursor-pointer">{groupLabel}</span>
-              <RightOutlined className="text-[9px] text-slate-400" />
+              <ChevronRightIcon className="text-[9px]" />
               <span className="text-slate-800 font-semibold">
                 Mẫu CV xin việc {localeLabel} {catName} chuẩn {year}
               </span>

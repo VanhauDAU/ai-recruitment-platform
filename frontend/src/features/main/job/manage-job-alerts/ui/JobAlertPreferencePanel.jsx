@@ -1,6 +1,5 @@
-import { CheckCircleOutlined, MailOutlined, ReloadOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
-import { Alert, Button, Skeleton, Switch } from 'antd'
-import { LoadingState } from '@/shared/ui/core'
+import { CircleCheckIcon, MailIcon, RotateCwIcon, ShieldCheckIcon } from 'lucide-react'
+import { Alert, Button, LoadingState, SkeletonBlock, Switch } from '@/shared/ui/core'
 
 function PreferenceRow({ checked, description, disabled, icon, label, loading, onChange }) {
   return (
@@ -28,22 +27,21 @@ export default function JobAlertPreferencePanel({
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <div className="mb-4 flex items-center gap-2">
-        <SafetyCertificateOutlined className="text-[var(--brand-primary)]" />
+        <ShieldCheckIcon />
         <h2 className="text-sm font-bold text-slate-800">Cài đặt nhận email</h2>
       </div>
       {loading ? (
-        <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 2 }} />} />
+        <LoadingState delay={600} fallback={<SkeletonBlock rows={2} />} />
       ) : error ? (
         <Alert
-          showIcon
-          type="error"
+          tone="error"
           title="Không thể tải cài đặt nhận email"
-          action={<Button icon={<ReloadOutlined />} onClick={onRetry}>Thử lại</Button>}
+          action={<Button icon={<RotateCwIcon />} onClick={onRetry}>Thử lại</Button>}
         />
       ) : (
         <div className="grid gap-3 xl:grid-cols-2">
           <PreferenceRow
-            icon={<MailOutlined />}
+            icon={<MailIcon />}
             label="Nhận thông báo việc làm theo thiết lập"
             description="Công tắc chung cho toàn bộ bộ tiêu chí bạn tạo bên dưới."
             checked={masterEnabled}
@@ -52,7 +50,7 @@ export default function JobAlertPreferencePanel({
             onChange={(checked) => onChange('configured_job_alerts', checked)}
           />
           <PreferenceRow
-            icon={<CheckCircleOutlined />}
+            icon={<CircleCheckIcon />}
             label="Nhận thông báo việc làm phù hợp"
             description="Nhận bản tổng hợp gợi ý dựa trên nhu cầu công việc và CV vào 08:00 thứ Hai hằng tuần."
             checked={suitableEnabled}

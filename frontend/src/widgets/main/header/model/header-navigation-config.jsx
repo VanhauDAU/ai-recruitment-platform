@@ -1,7 +1,4 @@
-import {
-  AppstoreOutlined, BankOutlined, BookOutlined, DiffOutlined, EditOutlined, EnvironmentOutlined, FileDoneOutlined,
-  GlobalOutlined, HeartOutlined, LikeOutlined, ProfileOutlined, SearchOutlined, UploadOutlined,
-} from '@ant-design/icons'
+import { BookIcon, FileCheck2Icon, FileDiffIcon, GlobeIcon, HeartIcon, IdCardIcon, LandmarkIcon, LayoutGridIcon, MapPinIcon, PencilIcon, SearchIcon, ThumbsUpIcon, UploadIcon } from 'lucide-react'
 import { COMPANY_DIRECTORY_PATH } from '@/entities/company/company'
 import { ACCOUNT_ROOT } from '@/entities/account/account'
 import { blogCategoryPath } from '@/entities/content/blog'
@@ -21,19 +18,19 @@ export const HEADER_NAVIGATION = [
         {
           title: 'Việc làm',
           items: [
-            { label: 'Tìm việc làm', to: '/viec-lam', icon: <SearchOutlined /> },
-            { label: m.candidate_nearby_nav(), to: '/viec-lam-gan-ban', icon: <EnvironmentOutlined />, requiresNearbyJobs: true },
-            { label: 'Việc làm đã lưu', to: '/viec-lam-da-luu', icon: <BookOutlined />, requiresAuth: true },
-            { label: 'Việc làm đã ứng tuyển', to: `${ACCOUNT_ROOT}/viec-lam-da-ung-tuyen`, icon: <FileDoneOutlined />, requiresAuth: true },
-            { label: 'Việc làm phù hợp', to: `${ACCOUNT_ROOT}/viec-lam-phu-hop`, icon: <LikeOutlined />, requiresAuth: true },
-            { label: 'So sánh việc làm', to: '/so-sanh-viec-lam', icon: <DiffOutlined /> },
+            { label: 'Tìm việc làm', to: '/viec-lam', icon: <SearchIcon /> },
+            { label: m.candidate_nearby_nav(), to: '/viec-lam-gan-ban', icon: <MapPinIcon />, requiresNearbyJobs: true },
+            { label: 'Việc làm đã lưu', to: '/viec-lam-da-luu', icon: <BookIcon />, requiresAuth: true },
+            { label: 'Việc làm đã ứng tuyển', to: `${ACCOUNT_ROOT}/viec-lam-da-ung-tuyen`, icon: <FileCheck2Icon />, requiresAuth: true },
+            { label: 'Việc làm phù hợp', to: `${ACCOUNT_ROOT}/viec-lam-phu-hop`, icon: <ThumbsUpIcon />, requiresAuth: true },
+            { label: 'So sánh việc làm', to: '/so-sanh-viec-lam', icon: <FileDiffIcon /> },
           ],
         },
         {
           title: 'Công ty',
           items: [
-            { label: 'Danh sách công ty', to: COMPANY_DIRECTORY_PATH, icon: <BankOutlined /> },
-            { label: 'Công ty đang theo dõi', to: `${ACCOUNT_ROOT}/cong-ty-dang-theo-doi`, icon: <HeartOutlined />, requiresAuth: true },
+            { label: 'Danh sách công ty', to: COMPANY_DIRECTORY_PATH, icon: <LandmarkIcon /> },
+            { label: 'Công ty đang theo dõi', to: `${ACCOUNT_ROOT}/cong-ty-dang-theo-doi`, icon: <HeartIcon />, requiresAuth: true },
           ],
         },
       ],
@@ -55,8 +52,8 @@ export const HEADER_NAVIGATION = [
         {
           title: 'Mẫu CV',
           items: [
-            { label: 'Khám phá tất cả mẫu CV', to: '/mau-cv', icon: <AppstoreOutlined /> },
-            { label: 'Mẫu CV tiếng Anh', to: '/mau-cv-tieng-anh', icon: <GlobalOutlined /> },
+            { label: 'Khám phá tất cả mẫu CV', to: '/mau-cv', icon: <LayoutGridIcon /> },
+            { label: 'Mẫu CV tiếng Anh', to: '/mau-cv-tieng-anh', icon: <GlobeIcon /> },
           ],
         },
         { title: 'Mẫu CV theo phong cách', cols: 2, source: 'cvStyles' },
@@ -65,12 +62,12 @@ export const HEADER_NAVIGATION = [
       [{
         title: 'Quản lý CV',
         items: [
-          { label: 'CV của tôi', to: `${ACCOUNT_ROOT}/cv-cua-toi`, icon: <ProfileOutlined />, requiresAuth: true },
-          { label: 'Tải CV lên', to: '/tai-cv-len', icon: <UploadOutlined />, requiresAuth: true },
+          { label: 'CV của tôi', to: `${ACCOUNT_ROOT}/cv-cua-toi`, icon: <IdCardIcon />, requiresAuth: true },
+          { label: 'Tải CV lên', to: '/tai-cv-len', icon: <UploadIcon />, requiresAuth: true },
           {
             label: 'Hướng dẫn viết CV',
             to: '/tro-giup/cv-va-mau-cv',
-            icon: <EditOutlined />,
+            icon: <PencilIcon />,
             requiresKnowledgebase: true,
           },
         ],
@@ -84,7 +81,7 @@ export const HEADER_NAVIGATION = [
     // Desktop dùng dropdown riêng (HandbookDropdown); cột này cho menu mobile.
     columns: [[
       { source: 'blogCategories' },
-      { items: [{ label: 'Tất cả bài viết', to: '/blog', icon: <BookOutlined /> }] },
+      { items: [{ label: 'Tất cả bài viết', to: '/blog', icon: <BookIcon /> }] },
     ]],
   },
 ]

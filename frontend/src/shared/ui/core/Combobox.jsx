@@ -1,9 +1,10 @@
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
-import { Check, ChevronsUpDown, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronsUpDown, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { matchesQuery } from '@/shared/lib/text'
+import { currentSkin } from '@/shared/ui/theme/skin'
 import { useFieldControlProps } from './field-context'
 import Spinner from './Spinner'
 import './control.css'
@@ -54,12 +55,16 @@ export default function Combobox({
     ? (Array.isArray(value) ? value : []).map(toOption)
     : value === undefined || value === null || value === '' ? null : toOption(value)
 
+  // Chọn một: ô nhập hiện nhãn của giá trị đã chọn; chữ đó không phải từ khóa nên mở ra vẫn thấy đủ danh sách.
+  const selectedLabel = !multiple && selected ? String(selected.label) : null
+  const searchText = query === selectedLabel ? '' : query
+
   const items = useMemo(() => {
-    const trimmed = query.trim()
+    const trimmed = searchText.trim()
     const list = onSearch ? options : options.filter((option) => !trimmed || matchesQuery(`${option.label} ${option.description || ''}`, trimmed))
     const exists = options.some((option) => String(option.label).toLowerCase() === trimmed.toLowerCase())
     return creatable && trimmed && !exists ? [...list, { value: trimmed, label: trimmed, [CREATE]: true }] : list
-  }, [creatable, onSearch, options, query])
+  }, [creatable, onSearch, options, searchText])
 
   function handleValueChange(next) {
     if (multiple) {
@@ -75,7 +80,7 @@ export default function Combobox({
 
   function handleInputChange(next) {
     setQuery(next)
-    onSearch?.(next)
+    onSearch?.(next === selectedLabel ? '' : next)
   }
 
   const input = (
@@ -137,7 +142,7 @@ export default function Combobox({
           </BaseCombobox.Clear>
         )}
         <BaseCombobox.Trigger className="ds-control__clear" aria-label={placeholder}>
-          <ChevronsUpDown aria-hidden />
+          {currentSkin() === 'candidate' ? <ChevronDown aria-hidden /> : <ChevronsUpDown aria-hidden />}
         </BaseCombobox.Trigger>
       </BaseCombobox.InputGroup>
       <BaseCombobox.Portal>

@@ -21,9 +21,9 @@ export default function ShareButtons({ copiedMessage = m.ui_share_link_copied() 
 
   return (
     <>
-      <ShareButton label={m.ui_share_facebook()} onClick={() => share('facebook')}><BrandIcon brand="facebook" /></ShareButton>
-      <ShareButton label={m.ui_share_twitter()} onClick={() => share('twitter')}><BrandIcon brand="x" /></ShareButton>
-      <ShareButton label={m.ui_share_linkedin()} onClick={() => share('linkedin')}><BrandIcon brand="linkedin" /></ShareButton>
+      <ShareButton label={m.ui_share_facebook()} onClick={() => share('facebook')}><BrandIcon brand="facebook-square" /></ShareButton>
+      <ShareButton label={m.ui_share_twitter()} onClick={() => share('twitter')}><BrandIcon brand="twitter" /></ShareButton>
+      <ShareButton label={m.ui_share_linkedin()} onClick={() => share('linkedin')}><BrandIcon brand="linkedin-square" /></ShareButton>
       <ShareButton label={m.ui_share_copy_link()} onClick={copyLink}><Link2Icon /></ShareButton>
     </>
   )

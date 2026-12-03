@@ -1,11 +1,4 @@
-import {
-  ArrowRightOutlined,
-  CrownFilled,
-  LeftOutlined,
-  PauseOutlined,
-  CaretRightOutlined,
-  RightOutlined,
-} from '@ant-design/icons'
+import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, CrownIcon, PauseIcon, PlayIcon } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router'
 import { CvTemplatePreview, templateColors, templatePreviewForColor } from '@/entities/cv/cv-template'
@@ -64,7 +57,7 @@ function BookPage({ page, number, count }) {
         <p className="cv-book__cover-title">{m.candidate_cv_book_label()}</p>
         <p className="cv-book__cover-edition">{m.candidate_cv_book_cover_edition({ count })}</p>
         <span className="cv-book__cover-hint cv-book__cover-hint--light">
-          {m.candidate_cv_book_open_hint()} <RightOutlined aria-hidden="true" />
+          {m.candidate_cv_book_open_hint()} <ChevronRightIcon aria-hidden="true" />
         </span>
       </div>
     )
@@ -75,7 +68,7 @@ function BookPage({ page, number, count }) {
         <span className="cv-book__mark" aria-hidden="true" />
         <p className="cv-book__intro-title">{m.candidate_cv_book_label()}</p>
         <p className="cv-book__cover-lead">{m.candidate_cv_book_cover_lead({ count })}</p>
-        <span className="cv-book__cover-hint">{m.candidate_cv_book_cover_hint()} <RightOutlined aria-hidden="true" /></span>
+        <span className="cv-book__cover-hint">{m.candidate_cv_book_cover_hint()} <ChevronRightIcon aria-hidden="true" /></span>
       </div>
     )
   }
@@ -85,7 +78,7 @@ function BookPage({ page, number, count }) {
         <p className="cv-book__end-title">{m.candidate_cv_book_end_title()}</p>
         <p className="cv-book__end-lead">{m.candidate_cv_book_end_lead()}</p>
         <Link to="/mau-cv" className="cv-book__end-cta">
-          {m.candidate_cv_book_end_cta()} <ArrowRightOutlined aria-hidden="true" />
+          {m.candidate_cv_book_end_cta()} <ArrowRightIcon aria-hidden="true" />
         </Link>
         <span className="cv-book__folio">{number}</span>
       </div>
@@ -104,7 +97,7 @@ function BookPage({ page, number, count }) {
       <CvTemplatePreview template={template} imageUrl={templateImage(template)} />
       <span className="cv-book__caption">
         <span className="cv-book__name">{template.display_name}</span>
-        {template.is_premium && <span className="cv-book__premium"><CrownFilled aria-hidden="true" /> PREMIUM</span>}
+        {template.is_premium && <span className="cv-book__premium"><CrownIcon fill="currentColor" aria-hidden="true" /> PREMIUM</span>}
       </span>
       <span className="cv-book__folio">{number}</span>
     </Link>
@@ -198,7 +191,7 @@ export default function CvFlipBook({ templates, loading }) {
 
       <div className="cv-book__bar">
         <button type="button" className="cv-book__button" onClick={() => { holdAfterTouch(); prev() }} disabled={!canTurn || closed} aria-label={m.candidate_cv_book_prev()}>
-          <LeftOutlined />
+          <ChevronLeftIcon />
         </button>
         <input
           type="range"
@@ -215,10 +208,10 @@ export default function CvFlipBook({ templates, loading }) {
         />
         <span className="cv-book__count">{progressText}</span>
         <button type="button" className="cv-book__button" onClick={togglePlaying} disabled={!canTurn} aria-label={playing ? m.candidate_cv_book_pause() : m.candidate_cv_book_play()}>
-          {playing ? <PauseOutlined /> : <CaretRightOutlined />}
+          {playing ? <PauseIcon /> : <PlayIcon fill="currentColor" strokeWidth={0} />}
         </button>
         <button type="button" className="cv-book__button" onClick={() => { holdAfterTouch(); next() }} disabled={!canTurn} aria-label={m.candidate_cv_book_next()}>
-          <RightOutlined />
+          <ChevronRightIcon />
         </button>
       </div>
     </div>

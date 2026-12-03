@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { draft, primeEditorMocks, renderWysiwygEditor } from './tests/cv-draft-editor-fixtures'
@@ -121,8 +122,8 @@ describe('CV draft editor: canvas, save checks and design', () => {
 
     await screen.findByLabelText('CV A4 có thể chỉnh sửa')
     fireEvent.click(screen.getByRole('button', { name: 'Thiết kế & Font' }))
-    fireEvent.mouseDown(screen.getByLabelText('Font chữ CV'))
-    fireEvent.click(await screen.findByText('Lora'))
+    await userEvent.click(screen.getByRole('combobox', { name: 'Font chữ CV' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Lora' }))
 
     expect(screen.getByLabelText('Xem trước CV single_column_v1 trang 1')).toHaveStyle({ fontFamily: '"Lora", Georgia, serif' })
   })

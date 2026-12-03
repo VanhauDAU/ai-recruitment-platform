@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Drawer, Result, Skeleton, Tag } from 'antd'
 import { Link, useParams } from 'react-router'
 import { BLOG_ROOT, BlogPostContent, blogCategoryPath, formatBlogDate, getBlogCategories, getBlogPost } from '@/entities/content/blog'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
@@ -11,6 +10,7 @@ import BlogRelatedPosts from './ui/BlogRelatedPosts'
 import BlogShareRail from './ui/BlogShareRail'
 import BlogSidebar from './ui/BlogSidebar'
 import BlogToc from './ui/BlogToc'
+import { ResultState, Sheet, SkeletonBlock } from '@/shared/ui/core'
 
 export default function BlogDetail() {
   const { slug } = useParams()
@@ -79,10 +79,10 @@ export default function BlogDetail() {
   if (notFound || !post) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16">
-        <Result
+        <ResultState
           status="404"
           title="Không tìm thấy bài viết"
-          extra={<Link to={BLOG_ROOT} className="text-[var(--brand-primary)]">Về trang {pageTitle}</Link>}
+          action={<Link to={BLOG_ROOT} className="text-[var(--brand-primary)]">Về trang {pageTitle}</Link>}
         />
       </div>
     )
@@ -174,9 +174,9 @@ export default function BlogDetail() {
                         to={`${BLOG_ROOT}?tag=${encodeURIComponent(tag.slug)}`}
                         className="!text-inherit no-underline"
                       >
-                        <Tag className="m-0 cursor-pointer !border-slate-200 !bg-slate-50 !text-slate-700 hover:!border-[var(--brand-primary)] hover:!bg-[var(--brand-primary-soft)] hover:!text-[var(--brand-primary)]">
+                        <span className="inline-block rounded border px-[7px] text-xs leading-5 cursor-pointer border-slate-200 bg-slate-50 text-slate-700 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary)]">
                           {tag.name}
-                        </Tag>
+                        </span>
                       </Link>
                     ))}
                   </div>
@@ -198,15 +198,16 @@ export default function BlogDetail() {
         )}
       </div>
 
-      <Drawer
-        title="Mục lục"
-        placement="left"
-        open={tocDrawerOpen}
-        onClose={() => setTocDrawerOpen(false)}
-        size="min(340px, 92vw)"
-      >
+      <Sheet
+          title="Mục lục"
+          side="left"
+          closePlacement="start"
+          open={tocDrawerOpen}
+          onClose={() => setTocDrawerOpen(false)}
+          className="[--ds-sheet-width:min(340px,92vw)]"
+        >
         <BlogToc toc={toc} collapsible={false} onNavigate={() => setTocDrawerOpen(false)} />
-      </Drawer>
+      </Sheet>
     </div>
   )
 }
@@ -216,18 +217,18 @@ function DetailSkeleton() {
     <div className="bg-[#f7f9fc]">
       <div className="mx-auto max-w-6xl px-4 py-6">
         <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <Skeleton active paragraph={{ rows: 1 }} />
+          <SkeletonBlock rows={1} />
         </div>
         <div className="mt-6 lg:grid lg:grid-cols-12 lg:gap-6">
           <div className="lg:col-span-8">
             <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <Skeleton active paragraph={{ rows: 2 }} />
-              <Skeleton active paragraph={{ rows: 8 }} className="mt-6" />
+              <SkeletonBlock rows={2} />
+              <SkeletonBlock rows={8} className="mt-6" />
             </div>
           </div>
           <div className="mt-8 lg:col-span-4 lg:mt-0">
             <div className="rounded-2xl border border-slate-200 bg-white p-6">
-              <Skeleton active paragraph={{ rows: 4 }} />
+              <SkeletonBlock rows={4} />
             </div>
           </div>
         </div>

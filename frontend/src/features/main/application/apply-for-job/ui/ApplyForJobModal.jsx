@@ -1,7 +1,6 @@
 // Modal ứng tuyển: compose UI từ model hook + các section component.
 // Nghiệp vụ (load CV, upload, validate, submit) nằm ở ../model/use-apply-form.
-import { DownOutlined, ExclamationCircleFilled, FolderFilled, SafetyCertificateOutlined } from '@ant-design/icons'
-import { Alert, Button, Checkbox, Modal, Select, Spin } from 'antd'
+import { ChevronDownIcon, CircleAlertIcon, FolderIcon, ShieldCheckIcon } from 'lucide-react'
 import { CvChoice } from '@/entities/cv/cv'
 import { DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { INITIAL_VISIBLE_CVS, UPLOAD_CHOICE_ID, useApplyForm } from '../model/use-apply-form'
@@ -9,6 +8,8 @@ import ContactFields from './ContactFields'
 import CoverLetterField from './CoverLetterField'
 import UploadChoice from './UploadChoice'
 import './apply-form.css'
+import { Alert, Button, Checkbox, Combobox, Dialog } from '@/shared/ui/core'
+import BrandLoader from '@/shared/ui/BrandLoader'
 
 export default function ApplyForJobModal({
   open,
@@ -46,44 +47,37 @@ export default function ApplyForJobModal({
   )
 
   return (
-    <Modal
+    <Dialog
       title={(
-        <div className="af-head">
-          <h2 className="af-head__title">Ứng tuyển</h2>
-          {jobTitle && <p className="af-head__job">{jobTitle}</p>}
-        </div>
+        <span className="af-head">
+          <span className="af-head__title">Ứng tuyển</span>
+          {jobTitle && <span className="af-head__job">{jobTitle}</span>}
+        </span>
       )}
       open={open}
-      onCancel={onClose}
-      destroyOnHidden
-      footer={null}
-      width={620}
+      onClose={onClose}
       centered
-      styles={{
-        body: { padding: 0 },
-        container: { borderRadius: 8, overflow: 'hidden', padding: 0 },
-        header: { padding: '12px 20px 10px', margin: 0, borderBottom: '1px solid #f1f2f4' },
-      }}
+      className="af-modal [--ds-dialog-width:620px]"
     >
       <div className="af-scroll">
         {isReapplication && (
           <p role="alert" className="af-reapply">
-            <ExclamationCircleFilled className="af-reapply__icon" />
+            <CircleAlertIcon fill="currentColor" stroke="#fff" className="af-reapply__icon" />
             <span>{retriesRemaining != null && <>Bạn còn <strong>{retriesRemaining} lượt</strong> ứng tuyển lại cho công việc này. </>}Hãy cân nhắc kỹ trước khi nộp lại.</span>
           </p>
         )}
         {form.error && (
-          <Alert type="error" showIcon title={form.error} closable onClose={() => form.setError('')} className="af-alert" />
+          <Alert tone="error" title={form.error} onClose={() => form.setError('')} className="af-alert" />
         )}
 
         <section aria-labelledby="application-cv-heading">
           <h3 id="application-cv-heading" className="af-heading">
-            <FolderFilled className="af-heading__icon" /> Chọn CV để ứng tuyển
+            <FolderIcon fill="currentColor" className="af-heading__icon" /> Chọn CV để ứng tuyển
           </h3>
 
           <div className="af-list" role="radiogroup" aria-label="CV ứng tuyển">
             {form.loadingCvs ? (
-              <div className="af-loading"><Spin /></div>
+              <div className="af-loading"><BrandLoader size={40} /></div>
             ) : (
               form.visibleCvs.map((cv) => (
                 <CvChoice
@@ -121,7 +115,7 @@ export default function ApplyForJobModal({
           {form.cvs.length > INITIAL_VISIBLE_CVS && (
             <button type="button" onClick={() => form.setShowAllCvs((current) => !current)} className="af-more">
               {form.showAllCvs ? 'Thu gọn' : `Xem thêm ${form.cvs.length - INITIAL_VISIBLE_CVS} CV`}
-              <DownOutlined className={form.showAllCvs ? 'af-more__icon--open' : ''} />
+              <ChevronDownIcon className={form.showAllCvs ? 'af-more__icon--open' : ''} />
             </button>
           )}
         </section>
@@ -131,18 +125,13 @@ export default function ApplyForJobModal({
             <h3 id="preferred-location-heading" className="af-label">
               Địa điểm làm việc mong muốn <span className="af-required">*</span>
             </h3>
-            <Select
-              mode="multiple"
+            <Combobox
+              multiple
               aria-label="Địa điểm làm việc mong muốn"
               className="af-control"
               value={form.preferredLocationIds}
               onChange={form.setPreferredLocationIds}
-              open={form.locationDropdownOpen}
-              onOpenChange={form.setLocationDropdownOpen}
-              onSelect={() => form.setLocationDropdownOpen(false)}
               options={form.locationOptions}
-              showSearch={false}
-              maxTagCount="responsive"
               placeholder="Chọn địa điểm bạn muốn làm việc"
             />
           </section>
@@ -152,7 +141,7 @@ export default function ApplyForJobModal({
 
         <details className="af-notice">
           <summary className="af-notice__title">
-            <SafetyCertificateOutlined className="af-notice__icon" /> Lưu ý an toàn khi tìm việc <DownOutlined className="af-notice__toggle" />
+            <ShieldCheckIcon className="af-notice__icon" /> Lưu ý an toàn khi tìm việc <ChevronDownIcon className="af-notice__toggle" />
           </summary>
           <p>
             1. {siteName} khuyên tất cả các bạn hãy luôn cẩn trọng trong quá trình tìm việc và chủ động nghiên cứu thông tin công ty, vị trí việc làm trước khi ứng tuyển.
@@ -166,12 +155,12 @@ export default function ApplyForJobModal({
 
       <div className="af-footer">
         <div className="af-consents">
-          <Checkbox checked={form.allowAiAnalysis} onChange={(event) => form.setAllowAiAnalysis(event.target.checked)}>
+          <Checkbox checked={form.allowAiAnalysis} onChange={form.setAllowAiAnalysis}>
             Cho phép {siteName} sử dụng <span className="af-underline">công nghệ AI</span> để phân tích độ phù hợp CV của bạn với tin này và hiển thị kết quả cho nhà tuyển dụng
           </Checkbox>
           <Checkbox
             checked={form.dataProcessingConsent}
-            onChange={(event) => form.setDataProcessingConsent(event.target.checked)}
+            onChange={form.setDataProcessingConsent}
           >
             Tôi đã đọc và đồng ý với <span className="af-underline">&quot;Thỏa thuận sử dụng dữ liệu cá nhân&quot;</span> của Nhà tuyển dụng
             <span className="af-required"> *</span>
@@ -179,8 +168,8 @@ export default function ApplyForJobModal({
         </div>
         <Button
           block
-          type="primary"
-          size="large"
+          variant="primary"
+          size="lg"
           loading={form.submitting}
           disabled={!form.selectionReady}
           onClick={form.submit}
@@ -188,6 +177,6 @@ export default function ApplyForJobModal({
           Nộp hồ sơ ứng tuyển
         </Button>
       </div>
-    </Modal>
+    </Dialog>
   )
 }

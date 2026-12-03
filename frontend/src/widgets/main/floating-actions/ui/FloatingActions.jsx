@@ -1,17 +1,4 @@
-import {
-  CloseOutlined,
-  CommentOutlined,
-  CustomerServiceOutlined,
-  HeartFilled,
-  MailOutlined,
-  MessageOutlined,
-  PhoneOutlined,
-  QuestionCircleOutlined,
-  RightOutlined,
-  SafetyOutlined,
-  UpOutlined,
-} from '@ant-design/icons'
-import { Badge, Modal, Tooltip } from 'antd'
+import { ChevronRightIcon, ChevronUpIcon, CircleHelpIcon, HeadphonesIcon, HeartIcon, MailIcon, MessageCircleIcon, MessageSquareIcon, PhoneIcon, ShieldIcon, XIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useLoginPrompt } from '@/features/common/account/auth'
@@ -23,8 +10,22 @@ import { useVisualViewportBottomInset } from '@/shared/hooks/use-visual-viewport
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
 import { knowledgebaseSupportLinks } from '../model/knowledgebase-support-links'
+import { CountBadge, Dialog, Tooltip } from '@/shared/ui/core'
 
 const MENU_ID = 'floating-actions-menu'
+
+// Số đếm đỏ ở góc trên phải nút tròn (như Badge nhỏ của antd trước đây).
+function WithCount({ count, className = '', children }) {
+  return (
+    <span className={`relative inline-flex ${className}`}>
+      {children}
+      <CountBadge
+        count={count}
+        className="pointer-events-none absolute right-1 top-1 h-[14px] min-w-[14px] translate-x-1/2 -translate-y-1/2 !px-1 text-xs shadow-[0_0_0_1px_#fff]"
+      />
+    </span>
+  )
+}
 
 export default function FloatingActions() {
   const navigate = useNavigate()
@@ -112,13 +113,13 @@ export default function FloatingActions() {
   const supportItems = [
     ...knowledgebaseSupportLinks(knowledgebaseEnabled).map((item) => ({
       ...item,
-      icon: item.key === 'safety' ? <SafetyOutlined /> : <QuestionCircleOutlined />,
+      icon: item.key === 'safety' ? <ShieldIcon /> : <CircleHelpIcon />,
       onClick: () => openKnowledgebase(item.path),
     })),
-    { key: 'zalo', icon: <MessageOutlined />, label: 'Hỗ trợ qua Zalo', onClick: openZalo },
+    { key: 'zalo', icon: <MessageCircleIcon />, label: 'Hỗ trợ qua Zalo', onClick: openZalo },
     {
       key: 'contact',
-      icon: <PhoneOutlined />,
+      icon: <PhoneIcon />,
       label: `Liên hệ ${siteName}`,
       onClick: () => (hotline ? (window.location.href = `tel:${String(hotline).replace(/\s/g, '')}`) : message.info('Hotline chưa được cấu hình.')),
     },
@@ -135,14 +136,14 @@ export default function FloatingActions() {
         }}
       >
         {showScrollTop && (
-          <Tooltip title="Lên đầu trang" placement="right">
+          <Tooltip content="Lên đầu trang" side="right">
             <button
               type="button"
               aria-label="Lên đầu trang"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-base text-slate-600 shadow-lg shadow-gray-500/15 transition hover:-translate-y-0.5 hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
             >
-              <UpOutlined />
+              <ChevronUpIcon />
             </button>
           </Tooltip>
         )}
@@ -167,8 +168,8 @@ export default function FloatingActions() {
             (speed dial). Desktop luôn hiện cả cụm, không có nút gom. */}
         <div id={MENU_ID} className="flex flex-col items-start gap-2.5 max-md:absolute max-md:bottom-[calc(100%+10px)] max-md:left-0 max-md:w-max">
         <div className={itemMotion} style={itemDelay(2)}>
-          <Tooltip title="Việc làm đã lưu" placement="right">
-            <Badge count={items.length} size="small" offset={[-4, 4]}>
+          <Tooltip content="Việc làm đã lưu" side="right">
+            <WithCount count={items.length}>
               <button
                 key={heartPulseKey}
                 type="button"
@@ -177,9 +178,9 @@ export default function FloatingActions() {
                 className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-lg text-rose-500 shadow-lg shadow-gray-500/15 transition hover:-translate-y-0.5 hover:border-rose-300"
                 style={{ animation: heartPulseKey ? 'savedHeartButton 0.9s cubic-bezier(.2,.8,.2,1) both' : undefined }}
               >
-                <HeartFilled />
+                <HeartIcon fill="currentColor" />
               </button>
-            </Badge>
+            </WithCount>
           </Tooltip>
         </div>
 
@@ -189,7 +190,7 @@ export default function FloatingActions() {
           className={`${itemMotion} flex cursor-pointer items-center gap-2 rounded-full border border-gray-200 bg-white py-2.5 pl-3 pr-4 text-sm font-semibold text-gray-700 shadow-lg shadow-gray-500/15 hover:-translate-y-0.5 hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]`}
           style={itemDelay(1)}
         >
-          <CommentOutlined className="text-base" />
+          <MessageSquareIcon className="text-base" />
           Góp ý
         </button>
 
@@ -208,14 +209,14 @@ export default function FloatingActions() {
               `}</style>
               <div className="flex items-start gap-3 bg-gradient-to-br from-[#053a2c] to-[var(--brand-primary)] p-4 text-white">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/20 text-xl">
-                  <CustomerServiceOutlined />
+                  <HeadphonesIcon />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-bold">Trung tâm hỗ trợ ứng viên</p>
                   <p className="mt-0.5 text-xs text-emerald-50">{siteName} thường phản hồi trong vòng 24h</p>
                 </div>
                 <button type="button" aria-label="Đóng" onClick={() => setSupportOpen(false)} className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-white/80 hover:bg-white/15">
-                  <CloseOutlined className="text-xs" />
+                  <XIcon className="text-xs" />
                 </button>
               </div>
 
@@ -232,7 +233,7 @@ export default function FloatingActions() {
                       {item.label}
                       {item.required && <span className="text-red-500"> *</span>}
                     </span>
-                    <RightOutlined className="text-[10px] text-gray-300 transition group-hover:text-[var(--brand-primary)]" />
+                    <ChevronRightIcon className="text-[10px] transition" />
                   </button>
                 ))}
               </div>
@@ -246,13 +247,13 @@ export default function FloatingActions() {
               supportOpen ? 'bg-[var(--brand-primary-hover)]' : 'bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)]'
             }`}
           >
-            <CustomerServiceOutlined className="text-base" />
+            <HeadphonesIcon className="text-base" />
             Hỗ trợ
           </button>
         </div>
         </div>
 
-        <Badge count={menuOpen ? 0 : items.length} size="small" offset={[-4, 4]} className="md:!hidden">
+        <WithCount count={menuOpen ? 0 : items.length} className="md:!hidden">
           <button
             key={heartPulseKey}
             type="button"
@@ -263,14 +264,14 @@ export default function FloatingActions() {
             className={`relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border text-lg shadow-lg transition active:scale-95 ${menuOpen ? 'border-transparent bg-slate-800 text-white shadow-slate-900/25' : 'border-gray-200 bg-white text-[var(--brand-primary)] shadow-gray-500/20'}`}
             style={{ animation: heartPulseKey && !menuOpen ? 'savedHeartButton 0.9s cubic-bezier(.2,.8,.2,1) both' : undefined }}
           >
-            <CustomerServiceOutlined aria-hidden className={`absolute transition duration-300 ${menuOpen ? 'rotate-90 scale-50 opacity-0' : ''}`} />
-            <CloseOutlined aria-hidden className={`absolute text-base transition duration-300 ${menuOpen ? '' : '-rotate-90 scale-50 opacity-0'}`} />
+            <HeadphonesIcon aria-hidden className={`absolute transition duration-300 ${menuOpen ? 'rotate-90 scale-50 opacity-0' : ''}`} />
+            <XIcon aria-hidden className={`absolute text-base transition duration-300 ${menuOpen ? '' : '-rotate-90 scale-50 opacity-0'}`} />
           </button>
-        </Badge>
+        </WithCount>
       </div>
 
       {/* ── Modal giữa màn hình "Bạn muốn?" (từ nút Góp ý) ── */}
-      <Modal open={wantOpen} onCancel={() => setWantOpen(false)} footer={null} centered width={560} title={null}>
+      <Dialog open={wantOpen} onClose={() => setWantOpen(false)} centered label={m.candidate_fab_contact_dialog_label()} className="[--ds-dialog-width:560px]">
         <div className="pt-2">
           <h3 className="text-center text-xl font-extrabold text-gray-900">Bạn muốn?</h3>
           <p className="mt-1 text-center text-sm text-gray-500">Chọn cách bạn muốn kết nối với {siteName}</p>
@@ -282,7 +283,7 @@ export default function FloatingActions() {
               className="group flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-gray-100 p-6 text-center transition hover:-translate-y-0.5 hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)] hover:shadow-lg hover:shadow-[var(--brand-primary)]/10"
             >
               <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--brand-primary-soft)] text-3xl text-[var(--brand-primary)] transition group-hover:scale-105">
-                <MailOutlined />
+                <MailIcon />
               </span>
               <span className="text-base font-bold text-gray-900">Góp ý sản phẩm</span>
               <span className="text-sm leading-snug text-gray-500">Chia sẻ ý kiến, đề xuất và nhận xét về sản phẩm</span>
@@ -306,7 +307,7 @@ export default function FloatingActions() {
             <span>Bạn đang gửi góp ý/yêu cầu hỗ trợ tới {siteName} — Nền tảng kết nối Ứng viên và Nhà tuyển dụng. Nhà tuyển dụng sẽ không đọc được góp ý này.</span>
           </p>
         </div>
-      </Modal>
+      </Dialog>
 
       <FeedbackModal open={feedbackOpen} onClose={closeFeedback} />
     </>

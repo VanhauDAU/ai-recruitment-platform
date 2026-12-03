@@ -1,9 +1,8 @@
-import { Alert, Button, Modal, Skeleton } from 'antd'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { CvChoice } from '@/entities/cv/cv'
 import { ProcvMascot } from '@/shared/ui/mascot'
-import { LoadingState } from '@/shared/ui/core'
+import { Alert, Button, Dialog, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 import { analysisErrorCopy, isAnalysisActive, requestErrorCopy } from '../model/job-fit'
 import { useJobFit } from '../model/use-job-fit'
 import JobFitResult from './JobFitResult'
@@ -17,7 +16,7 @@ function formatTime(value) {
 }
 
 function CvPicker({ cvs, loading, selectedId, onSelect, onAnalyze, busy }) {
-  if (loading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 3 }} title={false} />} />
+  if (loading) return <LoadingState delay={600} fallback={<SkeletonBlock title={false} rows={3} />} />
   if (!cvs.length) {
     return (
       <div className="jf-empty-state">
@@ -34,7 +33,7 @@ function CvPicker({ cvs, loading, selectedId, onSelect, onAnalyze, busy }) {
           <CvChoice key={cv.public_id} cv={cv} name="job-fit-cv" selected={cv.public_id === selectedId} onSelect={onSelect} />
         ))}
       </div>
-      <Button type="primary" size="large" block disabled={!selectedId} loading={busy} onClick={() => onAnalyze(selectedId)}>
+      <Button variant="primary" size="lg" block disabled={!selectedId} loading={busy} onClick={() => onAnalyze(selectedId)}>
         Xem độ phù hợp
       </Button>
     </div>
@@ -84,7 +83,7 @@ export default function JobFitDialog({ job, onClose, onApply }) {
   }
 
   return (
-    <Modal open centered rootClassName={`jf-modal${showResult ? ' jf-modal--result' : ''}`} title="Độ phù hợp của CV với tin này" onCancel={onClose} footer={null} width={720} destroyOnHidden>
+    <Dialog className={`[--ds-dialog-width:720px] jf-modal${showResult ? ' jf-modal--result' : ''}`} open centered title="Độ phù hợp của CV với tin này" onClose={onClose}>
       <div className={`jf-dialog${showResult ? ' jf-dialog--result' : ''}`}>
         {showPicker ? (
           <CvPicker
@@ -101,22 +100,22 @@ export default function JobFitDialog({ job, onClose, onApply }) {
               CV <strong>{analysis.cv.title}</strong>
               {fit.isFromEarlier && succeeded && <span className="jf-muted"> (kết quả lần trước, {formatTime(analysis.completed_at)})</span>}
             </span>
-            <Button type="link" onClick={() => setPicking(true)}>Đổi CV hoặc phân tích lại</Button>
+            <Button variant="link" onClick={() => setPicking(true)}>Đổi CV hoặc phân tích lại</Button>
           </div>
         )}
 
-        {fit.requestError && <Alert type="error" showIcon message={requestErrorCopy(fit.requestError)} />}
+        {fit.requestError && <Alert tone="error" title={requestErrorCopy(fit.requestError)} />}
         {!showPicker && isAnalysisActive(analysis) && <Progress status={analysis.status} cvTitle={analysis.cv?.title} />}
         {!showPicker && analysis?.status === 'failed' && (
-          <Alert type="warning" showIcon message={analysisErrorCopy(analysis.error_code)} />
+          <Alert tone="warning" title={analysisErrorCopy(analysis.error_code)} />
         )}
         {showResult && (
           <JobFitResult
             result={analysis.result}
-            actions={onApply && <Button type="primary" onClick={() => { onClose(); onApply() }}>Ứng tuyển tin này</Button>}
+            actions={onApply && <Button variant="primary" onClick={() => { onClose(); onApply() }}>Ứng tuyển tin này</Button>}
           />
         )}
       </div>
-    </Modal>
+    </Dialog>
   )
 }

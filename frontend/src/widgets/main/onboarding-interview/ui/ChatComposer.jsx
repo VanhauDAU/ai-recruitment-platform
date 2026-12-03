@@ -1,6 +1,6 @@
-import { SendOutlined } from '@ant-design/icons'
-import { Button } from 'antd'
+import { SendIcon } from 'lucide-react'
 import InterviewStepFields from './InterviewStepFields'
+import { Button } from '@/shared/ui/core'
 
 /**
  * Ô soạn câu trả lời. Dùng cả ở đáy hội thoại (lượt đang hỏi) lẫn ngay tại chỗ
@@ -34,16 +34,16 @@ export default function ChatComposer({
             <Button
               onClick={onCancel}
               className="!h-10 !rounded-full !px-4 !font-medium !text-slate-500"
-              type="text"
+              variant="ghost"
             >
               Huỷ
             </Button>
           )}
           <Button
-            type="primary"
+            variant="primary"
             // Icon chỉ trang trí: ẩn khỏi cây a11y để tên nút là "Gửi" chứ
             // không phải "send Gửi".
-            icon={<SendOutlined aria-hidden="true" />}
+            icon={<SendIcon aria-hidden="true" />}
             loading={busy}
             disabled={catalog.loading && step.needsCatalog}
             onClick={() => onSend()}

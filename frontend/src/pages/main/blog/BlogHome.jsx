@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
-import { DownOutlined, LoadingOutlined } from '@ant-design/icons'
-import { Empty, Skeleton } from 'antd'
+import { ChevronDownIcon, LoaderCircleIcon } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { getBanners } from '@/entities/content/banner'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
@@ -11,6 +10,7 @@ import { BlogCategoryNav } from './ui/BlogCategoryBar'
 import BlogInlineBanner from './ui/BlogInlineBanner'
 import CategorySection from './ui/CategorySection'
 import FeaturedPosts, { SectionHeading } from './ui/FeaturedPosts'
+import { EmptyState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
 
 const TAG_PAGE_SIZE = 12
 
@@ -182,7 +182,7 @@ export default function BlogHome() {
             {tagTotal > 0 ? `${tagTotal} bài viết` : 'Không có bài viết'}
           </p>
           {!tagPosts.length ? (
-            <Empty description="Chưa có bài viết với thẻ này" />
+            <EmptyState illustration="default" description="Chưa có bài viết với thẻ này" />
           ) : (
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -198,7 +198,7 @@ export default function BlogHome() {
                     onClick={loadMoreTagged}
                     className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] disabled:opacity-60"
                   >
-                    {tagLoadingMore ? <LoadingOutlined /> : <DownOutlined />}
+                    {tagLoadingMore ? <LoaderCircleIcon /> : <ChevronDownIcon />}
                     Xem thêm
                   </button>
                 </div>
@@ -207,7 +207,7 @@ export default function BlogHome() {
           )}
         </Band>
       ) : !home?.featured?.length && !sections.length ? (
-        <div className="mx-auto max-w-6xl px-4 py-16"><Empty description="Chưa có bài viết nào" /></div>
+        <div className="mx-auto max-w-6xl px-4 py-16"><EmptyState illustration="default" description="Chưa có bài viết nào" /></div>
       ) : (
         <>
           <Band tone="white">
@@ -248,14 +248,14 @@ function HomeSkeleton() {
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 p-4">
-          <Skeleton.Image active className="!h-56 !w-full" />
-          <Skeleton active paragraph={{ rows: 2 }} className="mt-4" />
+          <SkeletonImage className="!h-56 !w-full" />
+          <SkeletonBlock rows={2} className="mt-4" />
         </div>
         <div className="flex flex-col gap-4">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="flex gap-4 rounded-2xl border border-slate-200 p-3">
-              <Skeleton.Image active className="!h-24 !w-36" />
-              <Skeleton active paragraph={{ rows: 1 }} className="flex-1" />
+              <SkeletonImage className="!h-24 !w-36" />
+              <SkeletonBlock rows={1} className="flex-1" />
             </div>
           ))}
         </div>
@@ -263,8 +263,8 @@ function HomeSkeleton() {
       <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="rounded-2xl border border-slate-200 p-4">
-            <Skeleton.Image active className="!h-28 !w-full" />
-            <Skeleton active paragraph={{ rows: 1 }} className="mt-3" />
+            <SkeletonImage className="!h-28 !w-full" />
+            <SkeletonBlock rows={1} className="mt-3" />
           </div>
         ))}
       </div>

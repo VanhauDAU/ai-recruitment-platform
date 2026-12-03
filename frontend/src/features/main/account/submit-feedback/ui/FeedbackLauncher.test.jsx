@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { App } from 'antd'
 import { describe, expect, it, vi } from 'vitest'
 import FeedbackLauncher from './FeedbackLauncher'
 
@@ -11,7 +10,7 @@ vi.mock('@/entities/system/site-settings', () => ({ useSiteSettings: () => ({ si
 describe('FeedbackLauncher', () => {
   it('opens the feedback form and reports a bug with the page and device context', async () => {
     window.history.pushState({}, '', '/viec-lam?search=python')
-    render(<App><FeedbackLauncher /></App>)
+    render(<FeedbackLauncher />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Góp ý & báo lỗi' }))
     fireEvent.click(await screen.findByRole('button', { name: '🐞 Báo lỗi' }))

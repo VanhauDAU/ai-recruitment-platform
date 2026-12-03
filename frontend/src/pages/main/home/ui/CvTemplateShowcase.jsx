@@ -1,4 +1,4 @@
-import { ArrowRightOutlined, BgColorsOutlined, EditOutlined, FilePdfOutlined, RobotOutlined, StarFilled } from '@ant-design/icons'
+import { ArrowRightIcon, BotIcon, FileTextIcon, PaletteIcon, PencilIcon, StarIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { getCvTemplates } from '@/entities/cv/cv-template'
@@ -6,10 +6,10 @@ import CvFlipBook from './CvFlipBook'
 import './cv-showcase.css'
 
 const FEATURES = [
-  { icon: <BgColorsOutlined />, label: 'Mẫu thiết kế đa dạng', detail: 'Đổi màu tự do theo cá tính' },
-  { icon: <EditOutlined />, label: 'Chỉnh sửa trực tuyến', detail: 'Tự động lưu mọi thay đổi' },
-  { icon: <RobotOutlined />, label: 'Nhập CV bằng AI', detail: 'Tải PDF/DOCX, AI tự điền nội dung' },
-  { icon: <FilePdfOutlined />, label: 'Xuất PDF chuẩn', detail: 'Sẵn sàng ứng tuyển ngay' },
+  { icon: <PaletteIcon />, label: 'Mẫu thiết kế đa dạng', detail: 'Đổi màu tự do theo cá tính' },
+  { icon: <PencilIcon />, label: 'Chỉnh sửa trực tuyến', detail: 'Tự động lưu mọi thay đổi' },
+  { icon: <BotIcon />, label: 'Nhập CV bằng AI', detail: 'Tải PDF/DOCX, AI tự điền nội dung' },
+  { icon: <FileTextIcon />, label: 'Xuất PDF chuẩn', detail: 'Sẵn sàng ứng tuyển ngay' },
 ]
 
 // Mỗi mẫu là một trang của cuốn sách (CvFlipBook); đủ để lật mà không tải quá nhiều ảnh.
@@ -41,7 +41,7 @@ export default function CvTemplateShowcase() {
         <div className="cv-showcase__copy">
           <div className="cv-showcase__intro">
             <span className="cv-showcase__badge inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-primary)]/20 bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--brand-primary-hover)] shadow-sm">
-              <StarFilled className="text-amber-400" /> CV Builder
+              <StarIcon fill="currentColor" /> CV Builder
             </span>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 md:text-4xl">
               Tạo CV ấn tượng,{' '}
@@ -70,7 +70,7 @@ export default function CvTemplateShowcase() {
               onClick={() => navigate('/mau-cv')}
               className="cv-showcase__cta-button inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--brand-primary)] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[var(--brand-primary)]/25 transition-all hover:-translate-y-0.5 hover:bg-[var(--brand-primary-hover)] hover:shadow-xl active:scale-95"
             >
-              Tạo CV ngay <ArrowRightOutlined className="text-xs" />
+              Tạo CV ngay <ArrowRightIcon className="text-xs" />
             </button>
           </div>
         </div>

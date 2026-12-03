@@ -1,5 +1,5 @@
-import { Drawer } from 'antd'
 import JobQuickView from './JobQuickView'
+import { Sheet } from '@/shared/ui/core'
 
 export default function JobListOverlays({
   filterDrawerOpen,
@@ -13,27 +13,27 @@ export default function JobListOverlays({
 }) {
   return (
     <>
-      <Drawer
+      <Sheet
         open={filterDrawerOpen}
         onClose={onFilterDrawerClose}
-        placement="left"
-        size={320}
-        styles={{ body: { padding: 0 }, header: { padding: '12px 16px' } }}
+        side="left"
+        closePlacement="start"
+        flush
         title="Lọc nâng cao"
-        className="job-filter-drawer lg:hidden"
+        className="job-filter-drawer [--ds-sheet-width:320px] lg:hidden [&_.ds-sheet\_\_header]:!px-4 [&_.ds-sheet\_\_header]:!py-3"
       >
         <div className="h-full [&_.filter-sidebar]:h-full">{filterSidebar}</div>
-      </Drawer>
+      </Sheet>
 
-      <Drawer
+      <Sheet
         open={Boolean(quickViewJob) && !isDesktop}
         onClose={onQuickViewClose}
-        placement="bottom"
-        size="92%"
+        side="bottom"
+        closePlacement="start"
         closable={false}
-        styles={{ body: { padding: 0 } }}
-        className="lg:hidden"
-        rootClassName="[&_.ant-drawer-content]:!rounded-t-2xl [&_.ant-drawer-content]:overflow-hidden"
+        label={quickViewJob?.title}
+        flush
+        className="h-[92%] !rounded-t-2xl lg:hidden"
       >
         {quickViewJob && (
           <div className="h-full overflow-y-auto [&>div]:!rounded-none [&>div]:!border-0">
@@ -45,7 +45,7 @@ export default function JobListOverlays({
             />
           </div>
         )}
-      </Drawer>
+      </Sheet>
     </>
   )
 }

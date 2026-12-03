@@ -20,7 +20,10 @@ const MANIFEST_PATH = path.join(DIST_DIR, '.vite/manifest.json')
 // 19.2.7 → 19.3.1 alone adds ~8.5 KiB to the `react` chunk, antd/Tiptap/Sentry
 // minors ~4 KiB to `vendor`; no application code changed. Local 252.1 → 265.1,
 // CI 265.9 KiB; the cap follows with a ~2 KiB margin.
-const INITIAL_JS_GZIP_BUDGET = 268 * 1024
+// 2026-12-03 (bỏ antd, đợt 2): ConfigProvider/App của antd rời provider gốc, cổng ứng viên
+// chạy trên design system; antd chỉ còn trong route quản trị tải lười. Local 260.5 → 162.8 KiB;
+// trần hạ để khóa mức mới, chừa ~1 KiB lệch CI và biên nhỏ.
+const INITIAL_JS_GZIP_BUDGET = 166 * 1024
 // Shared account-setting styles now ship with the initial shell. The same
 // 2026-11-13 toolchain update moved the measured CSS from under 38.0 to
 // 38.1 KiB; keep a 0.4 KiB allowance while retaining a real cap.

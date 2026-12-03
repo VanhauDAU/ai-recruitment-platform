@@ -41,7 +41,7 @@ export default function LoginPromptProvider({ children }) {
   return (
     <LoginPromptContext.Provider value={value}>
       {children}
-      <Dialog open={open} onClose={close} title={m.account_auth_candidate_welcome()}>
+      <Dialog open={open} onClose={close} className="ds-native" title={m.account_auth_candidate_welcome()}>
         <Suspense fallback={<SkeletonText lines={6} />}>
           <LazyLoginModalContent onSuccess={handleSuccess} />
         </Suspense>
