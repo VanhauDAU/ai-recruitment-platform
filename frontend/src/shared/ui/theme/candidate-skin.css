@@ -65,4 +65,6 @@
 
 /* Lớp nổi của antd (popover, dropdown, modal, drawer) đặt line-height 1.5714 cho nội dung bên
    trong; giữ như vậy để các dòng chữ trong panel không thấp đi. */
-:root[data-skin='candidate'] :is(.ds-popup, .ds-popover--bare, .ds-dialog, .ds-sheet) { line-height: 1.5714; }
+:root[data-skin='candidate'] :is(.ds-popup, .ds-dialog, .ds-sheet) { line-height: 1.5714; }
+/* Dropdown antd với panel tự vẽ vẫn đặt cỡ chữ 14px cho gốc lớp nổi. */
+:root[data-skin='candidate'] .ds-popover--bare { font-size: 14px; line-height: 1.5714; }

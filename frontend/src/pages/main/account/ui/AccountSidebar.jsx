@@ -56,7 +56,7 @@ function SidebarGroup({ group, open, activePath, onToggle, onNavigate }) {
           aria-hidden
           fill="currentColor"
           strokeWidth={0}
-          className={`text-[8px] transition-transform duration-300 ${open ? 'rotate-90' : ''}`}
+          className={`text-[10px] transition-transform duration-300 ${open ? 'rotate-90' : ''}`}
         />
       </button>
 

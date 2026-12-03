@@ -29,7 +29,7 @@ function Section({ section, open, onToggle, onItem, activePathname }) {
           )}
         </span>
         <span className="flex-1 text-sm font-semibold text-slate-900">{section.title}</span>
-        <PlayIcon aria-hidden fill="currentColor" strokeWidth={0} className={`text-[8px] transition-transform duration-300 ${open ? 'rotate-90' : ''}`} />
+        <PlayIcon aria-hidden fill="currentColor" strokeWidth={0} className={`text-[10px] transition-transform duration-300 ${open ? 'rotate-90' : ''}`} />
       </button>
       <div
         id={panelId}
@@ -157,11 +157,12 @@ export default function CandidateUserMenu({ user, logout, compactMobile = false 
         onOpenChange={setOpen}
         openOnHover={canHover}
         align="end"
+        sideOffset={4}
         bare
         trigger={(
           <button type="button" aria-label="Mở menu tài khoản" className={`${desktopOnly} cursor-pointer items-center gap-1`}>
             <Avatar size={38} src={user?.avatar_url || undefined} icon={<IdCardIcon />} />
-            <PlayIcon aria-hidden fill="currentColor" strokeWidth={0} className={`text-[8px] transition-transform duration-300 ${open ? '-rotate-90' : 'rotate-90'}`} />
+            <PlayIcon aria-hidden fill="currentColor" strokeWidth={0} className={`text-[10px] transition-transform duration-300 ${open ? '-rotate-90' : 'rotate-90'}`} />
           </button>
         )}
       >
