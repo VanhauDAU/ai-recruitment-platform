@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import InlineText from './InlineText'
+import FormatToolbar from './FormatToolbar'
 
 function placeCaretAtEnd(element) {
   const range = globalThis.document.createRange()
@@ -39,15 +40,54 @@ describe('InlineText', () => {
     expect(input).toHaveTextContent('CV mới')
   })
 
-  it('exposes a formatting toolbar and commits field-level marks', () => {
+  it('drives the docked formatting toolbar and commits field-level marks', () => {
     const onMarksChange = vi.fn()
-    render(<InlineText value="Bằng cấp" ariaLabel="Bằng cấp" onCommit={vi.fn()} onMarksChange={onMarksChange} />)
+    render(<><FormatToolbar /><InlineText value="Bằng cấp" ariaLabel="Bằng cấp" onCommit={vi.fn()} onMarksChange={onMarksChange} /></>)
     const input = screen.getByRole('textbox', { name: 'Bằng cấp' })
+    expect(screen.getByRole('button', { name: 'In đậm (Ctrl+B)' })).toBeDisabled()
 
     fireEvent.focus(input)
-    fireEvent.click(screen.getByRole('button', { name: 'In đậm văn bản' }))
+    fireEvent.click(screen.getByRole('button', { name: 'In đậm (Ctrl+B)' }))
 
-    expect(screen.getByRole('toolbar', { name: 'Thao tác văn bản ngắn' })).toHaveClass('fixed')
     expect(onMarksChange).toHaveBeenCalledWith({ bold: true })
+  })
+
+  it('commits on Enter instead of inserting a line break', () => {
+    const onCommit = vi.fn()
+    render(<InlineText value="Cũ" ariaLabel="Chức danh" onCommit={onCommit} />)
+    const input = screen.getByRole('textbox', { name: 'Chức danh' })
+
+    fireEvent.focus(input)
+    input.textContent = 'Mới'
+    fireEvent.input(input)
+    fireEvent.keyDown(input, { key: 'Enter' })
+
+    expect(onCommit).toHaveBeenCalledWith('Mới')
+  })
+
+  it('keeps the pending commit when the parent re-renders with a new callback', () => {
+    vi.useFakeTimers()
+    const onCommit = vi.fn()
+    const { rerender } = render(<InlineText value="A" ariaLabel="Ô" onCommit={(value) => onCommit(value)} />)
+    const input = screen.getByRole('textbox', { name: 'Ô' })
+
+    fireEvent.focus(input)
+    input.textContent = 'AB'
+    fireEvent.input(input)
+    rerender(<InlineText value="A" ariaLabel="Ô" onCommit={(value) => onCommit(value)} />)
+    vi.advanceTimersByTime(450)
+    vi.useRealTimers()
+
+    expect(onCommit).toHaveBeenCalledWith('AB')
+  })
+
+  it('shows an undone value while focused once the typed text was committed', () => {
+    const { rerender } = render(<InlineText value="Sau" ariaLabel="Ô" onCommit={vi.fn()} />)
+    const input = screen.getByRole('textbox', { name: 'Ô' })
+
+    fireEvent.focus(input)
+    rerender(<InlineText value="Trước" ariaLabel="Ô" onCommit={vi.fn()} />)
+
+    expect(input).toHaveTextContent('Trước')
   })
 })

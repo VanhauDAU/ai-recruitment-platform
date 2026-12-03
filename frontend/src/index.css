@@ -30,12 +30,13 @@ body {
 
 /* iOS Safari phóng to trang khi focus ô gõ chữ dưới 16px rồi không thu lại, làm
    gõ chữ bị giật và lệch khung. Chỉ WebKit trên iOS hiểu -webkit-touch-callout,
-   nên Android/desktop giữ cỡ chữ thiết kế. */
+   nên Android/desktop giữ cỡ chữ thiết kế. Ô sửa trên CV (data-cv-field) giữ cỡ chữ
+   của CV để builder ngắt dòng như bản in; trang builder tự chặn phóng to khi focus. */
 @supports (-webkit-touch-callout: none) {
   input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
   textarea,
   select,
-  [contenteditable='true'],
+  [contenteditable='true']:not([data-cv-field]),
   .ant-input,
   .ant-input-affix-wrapper,
   .ant-input-number-input,

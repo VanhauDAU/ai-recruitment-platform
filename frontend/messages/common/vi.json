@@ -124,5 +124,19 @@
   "common_not_found_home": "Về trang chủ",
   "common_cv_builder_font_scale": "Cỡ chữ CV",
   "common_cv_builder_line_height": "Giãn dòng CV",
-  "common_cv_builder_avatar_drop": "Tải ảnh đại diện lên"
+  "common_cv_builder_avatar_drop": "Tải ảnh đại diện lên",
+  "common_cv_format_toolbar": "Định dạng văn bản",
+  "common_cv_format_font": "Font chữ",
+  "common_cv_format_size": "Cỡ chữ",
+  "common_cv_format_size_down": "Giảm cỡ chữ",
+  "common_cv_format_size_up": "Tăng cỡ chữ",
+  "common_cv_format_color": "Màu chữ",
+  "common_cv_format_color_preset": "Màu {color}",
+  "common_cv_format_color_custom": "Chọn màu khác",
+  "common_cv_format_bold": "In đậm (Ctrl+B)",
+  "common_cv_format_italic": "In nghiêng (Ctrl+I)",
+  "common_cv_format_underline": "Gạch chân (Ctrl+U)",
+  "common_cv_format_bullets": "Danh sách gạch đầu dòng",
+  "common_cv_format_idle_hint": "Bấm hoặc bôi đen chữ trên CV để định dạng",
+  "common_cv_format_selection_hint": "Bôi đen chữ để định dạng một phần"
 }

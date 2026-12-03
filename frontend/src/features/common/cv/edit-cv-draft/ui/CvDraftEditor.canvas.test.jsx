@@ -146,11 +146,11 @@ describe('CV draft editor: canvas, save checks and design', () => {
     renderWysiwygEditor()
     await screen.findByLabelText('CV A4 có thể chỉnh sửa')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Thêm nội dung sau experience_item_1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm nội dung sau nội dung 1 của Kinh nghiệm' }))
     expect(screen.getByLabelText('role experience_item_2')).toBeInTheDocument()
 
     // A second "add right after item 1" must land between item 1 and item 2.
-    fireEvent.click(screen.getByRole('button', { name: 'Thêm nội dung sau experience_item_1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm nội dung sau nội dung 1 của Kinh nghiệm' }))
     expect(within(screen.getByLabelText('Nội dung 2 của Kinh nghiệm')).getByLabelText('role experience_item_3')).toBeInTheDocument()
     expect(within(screen.getByLabelText('Nội dung 3 của Kinh nghiệm')).getByLabelText('role experience_item_2')).toBeInTheDocument()
   })
