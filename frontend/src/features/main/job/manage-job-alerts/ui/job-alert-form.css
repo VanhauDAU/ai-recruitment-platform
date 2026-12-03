@@ -1,0 +1,8 @@
+/* Ô của form thông báo việc làm: sát nhau, nhãn đậm như bản antd cũ (mb-3, nhãn 14px 600).
+   `:root` để thắng nhãn mặc định của skin ứng viên. */
+.job-alert-form__field { margin-bottom: 12px; }
+:root .job-alert-form__field .ds-field__label { color: #334155; font-size: 14px; font-weight: 600; }
+:root .job-alert-form__field .ds-field__error { font-size: 12px; }
+/* Dấu * đỏ đậm đứng sau nhãn như form cũ. */
+:root .job-alert-form__field .ds-field__label[data-required]::before { content: none; }
+:root .job-alert-form__field .ds-field__label[data-required]::after { margin-left: 4px; color: #ef4444; font-weight: 700; content: '*'; }
