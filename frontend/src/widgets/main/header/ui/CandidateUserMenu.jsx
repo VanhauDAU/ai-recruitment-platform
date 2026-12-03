@@ -1,4 +1,4 @@
-import { ChevronRightIcon, CircleCheckIcon, IdCardIcon, LogOutIcon, TriangleAlertIcon } from 'lucide-react'
+import { CircleCheckIcon, IdCardIcon, LogOutIcon, PlayIcon, TriangleAlertIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { CANDIDATE_MENU } from '@/entities/account/account'
@@ -29,7 +29,7 @@ function Section({ section, open, onToggle, onItem, activePathname }) {
           )}
         </span>
         <span className="flex-1 text-sm font-semibold text-slate-900">{section.title}</span>
-        <ChevronRightIcon className={`text-xs text-gray-400 transition-transform duration-300 ${open ? 'rotate-90' : ''}`} />
+        <PlayIcon aria-hidden fill="currentColor" strokeWidth={0} className={`text-[8px] transition-transform duration-300 ${open ? 'rotate-90' : ''}`} />
       </button>
       <div
         id={panelId}
@@ -91,10 +91,10 @@ export function CandidateAccountPanel({ user, logout, onClose, className = '' })
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-gray-900">{user?.full_name || 'Ứng viên'}</p>
           {verified ? (
-            <p className="flex items-center gap-1 text-xs text-[var(--brand-primary)]"><CircleCheckIcon /> Tài khoản đã xác thực</p>
+            <p className="flex items-center gap-1 text-xs text-[var(--brand-primary)]"><CircleCheckIcon fill="currentColor" stroke="#fff" /> Tài khoản đã xác thực</p>
           ) : (
             <Link to="/tai-khoan/xac-thuc-email" onClick={onClose} className="flex items-center gap-1 text-xs text-amber-600 hover:underline">
-              <TriangleAlertIcon /> Tài khoản chưa xác thực
+              <TriangleAlertIcon fill="currentColor" stroke="#fff" /> Tài khoản chưa xác thực
             </Link>
           )}
           <p className="mt-0.5 truncate text-xs text-gray-400">
@@ -161,7 +161,7 @@ export default function CandidateUserMenu({ user, logout, compactMobile = false 
         trigger={(
           <button type="button" aria-label="Mở menu tài khoản" className={`${desktopOnly} cursor-pointer items-center gap-1`}>
             <Avatar size={38} src={user?.avatar_url || undefined} icon={<IdCardIcon />} />
-            <ChevronRightIcon className={`text-xs text-gray-400 transition-transform duration-300 ${open ? '-rotate-90' : 'rotate-90'}`} />
+            <PlayIcon aria-hidden fill="currentColor" strokeWidth={0} className={`text-[8px] transition-transform duration-300 ${open ? '-rotate-90' : 'rotate-90'}`} />
           </button>
         )}
       >

@@ -59,7 +59,7 @@ export function JobHero({ job, saved, applicationStatus, onApply, onSave, savePe
             </span>
             {job.flash_badge_stats && (
               <span data-testid="flash-badge-stats">
-                <ZapIcon className="text-amber-500" aria-hidden="true" /> {formatFlashBadgeStats(job.flash_badge_stats)}
+                <ZapIcon fill="currentColor" aria-hidden="true" /> {formatFlashBadgeStats(job.flash_badge_stats)}
               </span>
             )}
           </div>
@@ -103,7 +103,7 @@ export function JobHero({ job, saved, applicationStatus, onApply, onSave, savePe
           <LatestApplicationNotice application={applicationStatus.latestApplication} />
         </div>
         <button type="button" onClick={onSave} disabled={savePending} aria-pressed={saved} className="job-hero__cta job-hero__save">
-          {saved ? <HeartIcon aria-hidden="true" /> : <HeartIcon aria-hidden="true" />}
+          {saved ? <HeartIcon fill="currentColor" aria-hidden="true" /> : <HeartIcon aria-hidden="true" />}
           {saved ? 'Đã lưu' : 'Lưu tin'}
         </button>
         <JobCompareButton job={job} variant="reveal" className="job-hero__cta job-hero__compare" />

@@ -26,7 +26,7 @@ function NavigationItem({ item, onSelect, mobile = false }) {
         </span>
       )}
       {!mobile && (
-        <ChevronRightIcon className="shrink-0 -translate-x-1 text-[10px] text-[var(--brand-primary)] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
+        <ChevronRightIcon className="shrink-0 -translate-x-1 text-[10px] opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
       )}
     </button>
   )
@@ -225,7 +225,7 @@ export function MobileNavigation({ children, menus, open, openKey, onClose, onOp
                 className="flex w-full cursor-pointer items-center justify-between px-5 py-3.5 text-left text-base font-semibold text-gray-800"
               >
                 {menu.label}
-                <ChevronDownIcon className={`text-xs text-gray-400 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                <ChevronDownIcon className={`text-xs transition-transform ${expanded ? 'rotate-180' : ''}`} />
               </button>
               <div className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                 <div className="overflow-hidden">

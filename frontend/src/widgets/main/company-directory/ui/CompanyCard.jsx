@@ -94,7 +94,7 @@ export default function CompanyCard({ company, eager = false }) {
 
           <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
-              <UsersIcon className="shrink-0 text-[var(--brand-primary)]" />
+              <UsersIcon className="shrink-0" />
               <span className="truncate">{company.company_size_display || 'Quy mô đang cập nhật'}</span>
             </span>
             <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-[var(--brand-primary)]">

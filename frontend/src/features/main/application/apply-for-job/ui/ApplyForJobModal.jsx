@@ -68,7 +68,7 @@ export default function ApplyForJobModal({
       <div className="af-scroll">
         {isReapplication && (
           <p role="alert" className="af-reapply">
-            <CircleAlertIcon className="af-reapply__icon" />
+            <CircleAlertIcon fill="currentColor" stroke="#fff" className="af-reapply__icon" />
             <span>{retriesRemaining != null && <>Bạn còn <strong>{retriesRemaining} lượt</strong> ứng tuyển lại cho công việc này. </>}Hãy cân nhắc kỹ trước khi nộp lại.</span>
           </p>
         )}
@@ -78,7 +78,7 @@ export default function ApplyForJobModal({
 
         <section aria-labelledby="application-cv-heading">
           <h3 id="application-cv-heading" className="af-heading">
-            <FolderIcon className="af-heading__icon" /> Chọn CV để ứng tuyển
+            <FolderIcon fill="currentColor" className="af-heading__icon" /> Chọn CV để ứng tuyển
           </h3>
 
           <div className="af-list" role="radiogroup" aria-label="CV ứng tuyển">

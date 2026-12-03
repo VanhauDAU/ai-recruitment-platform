@@ -8,7 +8,7 @@ export default function BuilderTopBar({ editor, onPreview, onSave }) {
   return <header aria-label="Thanh hành động CV" className="z-40 flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 md:px-5">
     {/* Điện thoại: tên CV một dòng, cắt "…"; icon trang và chữ "Xem trước" ẩn để đủ chỗ. */}
     <div className="flex min-w-0 flex-1 items-center gap-3">
-      <FileTextIcon className="shrink-0 text-lg text-emerald-600 max-sm:!hidden" />
+      <FileTextIcon className="shrink-0 text-lg max-sm:!hidden" />
       <InlineText value={editor.cv.title || 'CV chưa đặt tên'} placeholder="CV chưa đặt tên" ariaLabel="Tên CV" className="w-full min-w-0 truncate rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-base font-extrabold text-slate-800 transition hover:border-emerald-300 hover:bg-white focus:border-emerald-500 sm:w-[min(36vw,30rem)] sm:min-w-64 sm:px-3 sm:text-lg md:text-xl" onCommit={(title) => editor.rename(title || 'CV chưa đặt tên')} registerPendingEdit={editor.registerPendingEdit} />
     </div>
     <div className="flex shrink-0 items-center gap-0.5 sm:gap-1.5">

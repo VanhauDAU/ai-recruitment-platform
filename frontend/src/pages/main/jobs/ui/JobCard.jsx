@@ -252,7 +252,7 @@ export default function JobCard({
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-gray-200 text-sm transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saved
-                  ? <HeartIcon className="!text-[var(--brand-primary)]" />
+                  ? <HeartIcon fill="currentColor" className="!text-[var(--brand-primary)]" />
                   : <HeartIcon className="!text-gray-400" />}
               </button>
             </Tooltip>

@@ -46,7 +46,7 @@ export default function FollowCompanyButton({ publicId, onRequireLogin, classNam
           disabled={busy}
           onClick={() => follow.setNotifyNewJobs(!notifyNewJobs)}
         >
-          {notifyNewJobs ? <BellIcon aria-hidden="true" /> : <BellIcon aria-hidden="true" />}
+          {notifyNewJobs ? <BellIcon fill="currentColor" aria-hidden="true" /> : <BellIcon aria-hidden="true" />}
         </button>
       )}
     </div>

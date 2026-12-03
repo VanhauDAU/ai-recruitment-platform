@@ -147,7 +147,7 @@ export default function Home() {
         <div className="relative z-10 max-w-6xl mx-auto px-4 pt-6 sm:pt-12 pb-16 text-center">
           {/* Điện thoại: bỏ huy hiệu số việc + câu phụ cho tiêu đề và ô tìm kiếm lên trên fold. */}
           <div data-enter="0" className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-4 py-1.5 text-sm font-semibold home-hero-muted shadow-sm backdrop-blur">
-            <FlameIcon className="text-amber-200" />
+            <FlameIcon />
             {formatNumber(jobCount)} việc làm đang tuyển hôm nay
           </div>
 
@@ -168,7 +168,7 @@ export default function Home() {
                   size="large"
                   variant="borderless"
                   placeholder={searchPlaceholder}
-                  prefix={<SearchIcon className="text-[var(--brand-primary)]" />}
+                  prefix={<SearchIcon />}
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   onFocus={() => setDropdownOpen(true)}

@@ -20,6 +20,7 @@ export default function Popover({
   onOpenChange,
   side = 'bottom',
   align = 'start',
+  sideOffset = 6,
   width = 320,
   flush = false,
   bare = false,
@@ -30,7 +31,7 @@ export default function Popover({
     <BasePopover.Root open={open} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
       <BasePopover.Trigger id={triggerId} disabled={disabled} openOnHover={openOnHover} delay={300} render={trigger} />
       <BasePopover.Portal>
-        <BasePopover.Positioner className="ds-positioner" side={side} align={align} sideOffset={6} collisionPadding={8}>
+        <BasePopover.Positioner className="ds-positioner" side={side} align={align} sideOffset={sideOffset} collisionPadding={8}>
           <BasePopover.Popup
             className={cx(bare ? 'ds-popover--bare' : 'ds-popup ds-popover', flush && 'ds-popover--flush', className)}
             style={{ '--ds-popover-width': typeof width === 'number' ? `${width}px` : width }}

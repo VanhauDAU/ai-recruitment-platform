@@ -37,14 +37,14 @@ export default function AccountProfileCard() {
           <p className="truncate text-sm font-bold text-slate-900">{user?.full_name || 'Ứng viên'}</p>
           {verified ? (
             <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
-              <CircleCheckIcon className="text-[10px]" /> Tài khoản đã xác thực
+              <CircleCheckIcon fill="currentColor" stroke="#fff" className="text-[10px]" /> Tài khoản đã xác thực
             </span>
           ) : (
             <Link
               to="/tai-khoan/xac-thuc-email"
               className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-amber-600 hover:underline"
             >
-              <TriangleAlertIcon /> Tài khoản chưa xác thực
+              <TriangleAlertIcon fill="currentColor" stroke="#fff" /> Tài khoản chưa xác thực
             </Link>
           )}
         </div>

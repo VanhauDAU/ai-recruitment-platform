@@ -21,12 +21,12 @@ export default function CatalogHeader({ activeCategory, localeLabel, year, subti
           <Link to="/" className="transition hover:text-[var(--brand-primary)]">
             Trang chủ
           </Link>
-          <ChevronRightIcon className="text-[9px] text-slate-400" />
+          <ChevronRightIcon className="text-[9px]" />
           
           {activeCategory ? (
             <>
               <span className="transition hover:text-[var(--brand-primary)] cursor-pointer">{groupLabel}</span>
-              <ChevronRightIcon className="text-[9px] text-slate-400" />
+              <ChevronRightIcon className="text-[9px]" />
               <span className="text-slate-800 font-semibold">
                 Mẫu CV xin việc {localeLabel} {catName} chuẩn {year}
               </span>

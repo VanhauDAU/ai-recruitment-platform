@@ -12,7 +12,7 @@ export default function LocaleDropdown({ value, options = [], onChange }) {
         <span className={item.locale === value ? 'font-semibold text-slate-900' : 'text-slate-600'}>
           {item.label}
         </span>
-        {item.locale === value && <CheckIcon className="ml-auto text-xs text-[var(--brand-primary)]" />}
+        {item.locale === value && <CheckIcon className="ml-auto text-xs" />}
       </span>
     ),
   }))

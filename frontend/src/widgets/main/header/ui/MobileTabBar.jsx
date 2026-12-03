@@ -16,10 +16,10 @@ const BODY_CLASS = 'has-mobile-tab-bar'
 const HIDDEN_BODY_CLASS = 'mobile-tab-bar-hidden'
 
 const TABS = [
-  { key: 'home', label: m.candidate_tab_home(), to: '/', icon: <HouseIcon />, activeIcon: <HouseIcon />, isActive: (path) => path === '/' },
+  { key: 'home', label: m.candidate_tab_home(), to: '/', icon: <HouseIcon />, activeIcon: <HouseIcon fill="currentColor" />, isActive: (path) => path === '/' },
   { key: 'jobs', label: m.candidate_tab_jobs(), to: JOBS_MENU.to, icon: <FileSearchIcon />, isActive: (path) => isMenuActive(JOBS_MENU, path) },
   { key: 'cv', label: m.candidate_tab_create_cv(), to: CV_MENU.to, featured: true, isActive: (path) => isMenuActive(CV_MENU, path) },
-  { key: 'handbook', label: m.candidate_tab_handbook(), to: '/blog', icon: <BookOpenIcon />, activeIcon: <BookOpenIcon />, isActive: (path) => path.startsWith('/blog') },
+  { key: 'handbook', label: m.candidate_tab_handbook(), to: '/blog', icon: <BookOpenIcon />, activeIcon: <BookOpenIcon fill="currentColor" />, isActive: (path) => path.startsWith('/blog') },
 ]
 
 // `mobile-tab--active` vẽ viên kính bo tròn sau icon + nhãn (index.css).

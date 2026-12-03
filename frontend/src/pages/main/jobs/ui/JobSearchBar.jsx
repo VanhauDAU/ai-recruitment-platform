@@ -63,7 +63,7 @@ export default function JobSearchBar({
             ref={keywordRef}
             size="large"
             placeholder="Vị trí tuyển dụng, tên công ty"
-            prefix={<SearchIcon className="text-gray-400" />}
+            prefix={<SearchIcon />}
             value={keyword}
             onChange={(event) => onKeywordChange(event.target.value)}
             onFocus={onDropdownOpen}

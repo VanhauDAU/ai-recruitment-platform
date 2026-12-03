@@ -153,7 +153,7 @@ export default function BestJobsResults({ animKey, jobs, loading, pageSize = BES
                       aria-label={isSaved ? m.candidate_best_jobs_saved() : m.candidate_best_jobs_save()}
                       className="best-job-card__save"
                     >
-                      {isSaved ? <HeartIcon /> : <HeartIcon />}
+                      {isSaved ? <HeartIcon fill="currentColor" /> : <HeartIcon />}
                     </button>
                   </Tooltip>
                 </div>

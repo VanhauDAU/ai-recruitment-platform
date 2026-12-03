@@ -195,7 +195,7 @@ function BannerCta({ label, url, primary }) {
   const content = (
     <>
       {label}
-      <ArrowRightIcon className={`text-xs ${primary ? 'text-[var(--brand-primary)]' : ''}`} />
+      <ArrowRightIcon className={`text-xs ${primary ? '' : ''}`} />
     </>
   )
   if (!url) return <span className={className} style={style}>{content}</span>

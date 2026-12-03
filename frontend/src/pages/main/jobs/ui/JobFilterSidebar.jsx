@@ -58,7 +58,7 @@ export default function JobFilterSidebar({
       `}</style>
       <div className="filter-sidebar-scroll flex-1 overflow-y-auto p-4">
         <div className="job-filter-heading mb-4 flex items-center gap-2">
-          <FilterIcon className="text-[var(--brand-primary)]" />
+          <FilterIcon />
           <span className="text-base font-bold text-gray-900">Lọc nâng cao</span>
         </div>
 
@@ -67,7 +67,7 @@ export default function JobFilterSidebar({
           onChange={(event) => onUpdateParams({ fast: event.target.checked ? '1' : null })}
           className="!mb-4"
         >
-          <ZapIcon className="mr-1 text-amber-500" aria-hidden="true" />
+          <ZapIcon fill="currentColor" className="mr-1" aria-hidden="true" />
           {m.candidate_job_filter_fast_response()}
         </Checkbox>
 
@@ -166,7 +166,7 @@ export default function JobFilterSidebar({
                 allowClear
                 showSearch
                 placeholder="Tất cả lĩnh vực"
-                suffixIcon={<LandmarkIcon className="text-gray-400" />}
+                suffixIcon={<LandmarkIcon />}
                 value={searchParams.get('nganh') || undefined}
                 onChange={(value) => onUpdateParams({ nganh: value })}
                 options={industries.map((industry) => ({ value: String(industry.id), label: industry.name }))}

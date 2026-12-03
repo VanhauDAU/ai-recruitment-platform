@@ -28,7 +28,7 @@ export default function JobAlertPreferencePanel({
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <div className="mb-4 flex items-center gap-2">
-        <ShieldCheckIcon className="text-[var(--brand-primary)]" />
+        <ShieldCheckIcon />
         <h2 className="text-sm font-bold text-slate-800">Cài đặt nhận email</h2>
       </div>
       {loading ? (

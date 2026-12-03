@@ -1,5 +1,5 @@
 /* Nút của design system (ADR-0036). Biến thể: primary, secondary, ghost, link; `danger`
-   đổi tông đỏ cho mọi biến thể. Cỡ: sm 32px, md 36px, lg 40px. */
+   đổi tông đỏ cho mọi biến thể. Cỡ: xs 24px, sm 32px, md 36px, lg 40px. */
 /* `display` nằm trong layer để utility ẩn/hiện theo màn (`hidden`, `md:hidden`) đè được; phần còn
    lại ngoài layer để thắng reset thẻ `a` của antd (antd không đặt display). */
 @layer components {
@@ -35,6 +35,7 @@
 .ds-btn > svg { width: 16px; height: 16px; flex: none; }
 
 .ds-btn--sm { --ds-btn-h: var(--ds-control-sm); padding: 0 var(--ds-btn-px-sm, 10px); font-size: var(--ds-btn-font-sm, 13px); gap: 5px; }
+.ds-btn--xs { --ds-btn-h: var(--ds-control-xs); padding: 0 7px; gap: 4px; }
 .ds-btn--lg { --ds-btn-h: var(--ds-control-lg); padding: 0 var(--ds-btn-px-lg, 18px); font-size: var(--ds-btn-font-lg, 14px); }
 .ds-btn--block { width: 100%; }
 .ds-btn--round { border-radius: 999px; padding-inline: max(var(--ds-btn-px, 14px), calc(var(--ds-btn-h) / 2)); }

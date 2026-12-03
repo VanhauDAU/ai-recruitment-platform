@@ -216,7 +216,7 @@ export default function Register() {
               >
                 <Input
                   size="large"
-                  prefix={<UserIcon className="text-[var(--brand-primary)]" />}
+                  prefix={<UserIcon />}
                   autoComplete="name"
                   placeholder="Nhập họ và tên"
                   className="!rounded-full !h-11 !text-base"
@@ -236,7 +236,7 @@ export default function Register() {
                 <Input
                   size="large"
                   autoComplete="email"
-                  prefix={<MailIcon className="text-[var(--brand-primary)]" />}
+                  prefix={<MailIcon />}
                   placeholder="ten@email.com"
                   onFocus={() => focusMascotField('email')}
                   onBlur={() => setActiveMascotField(null)}
@@ -255,7 +255,7 @@ export default function Register() {
                 <Input.Password
                   size="large"
                   autoComplete="new-password"
-                  prefix={<LockIcon className="text-[var(--brand-primary)]" />}
+                  prefix={<LockIcon />}
                   placeholder="Nhập mật khẩu"
                   onFocus={() => focusMascotField('password')}
                   onBlur={() => setActiveMascotField(null)}
@@ -291,7 +291,7 @@ export default function Register() {
                 <Input.Password
                   size="large"
                   autoComplete="new-password"
-                  prefix={<LockIcon className="text-[var(--brand-primary)]" />}
+                  prefix={<LockIcon />}
                   placeholder="Nhập lại mật khẩu"
                   onFocus={() => focusMascotField('confirm_password')}
                   onBlur={() => setActiveMascotField(null)}

@@ -226,7 +226,7 @@ export default function JobAlertFormModal({
           <Form.Item label="Email nhận thông báo">
             <Input
               aria-label="Email nhận thông báo"
-              prefix={<MailIcon className="text-slate-400" />}
+              prefix={<MailIcon />}
               value={email || ''}
               readOnly
             />

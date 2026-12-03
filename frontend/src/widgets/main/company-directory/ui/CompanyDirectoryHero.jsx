@@ -40,7 +40,7 @@ function CompanySearchForm({ query, onQueryChange }) {
   return (
     <form onSubmit={submit} role="search" className="flex max-w-2xl flex-col gap-2 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-[0_14px_34px_rgba(5,150,105,0.12)] sm:flex-row">
       <label className="flex min-w-0 flex-1 items-center gap-3 px-3">
-        <SearchIcon className="shrink-0 text-lg text-[var(--brand-primary)]" aria-hidden="true" />
+        <SearchIcon className="shrink-0 text-lg" aria-hidden="true" />
         <span className="sr-only">Tên công ty</span>
         <input
           type="search"

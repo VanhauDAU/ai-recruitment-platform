@@ -41,7 +41,7 @@ export default function CvTemplateShowcase() {
         <div className="cv-showcase__copy">
           <div className="cv-showcase__intro">
             <span className="cv-showcase__badge inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-primary)]/20 bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--brand-primary-hover)] shadow-sm">
-              <StarIcon className="text-amber-400" /> CV Builder
+              <StarIcon fill="currentColor" /> CV Builder
             </span>
             <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-slate-900 md:text-4xl">
               Tạo CV ấn tượng,{' '}

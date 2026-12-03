@@ -136,7 +136,7 @@ export default function JobComparisonDock() {
             onClick={() => setDrawerOpen(true)}
             className="inline-flex h-12 items-center gap-2 rounded-full border border-slate-200 bg-white px-5 text-sm font-bold text-slate-800 shadow-[0_12px_28px_rgba(15,23,42,0.18)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
           >
-            <ArrowLeftRightIcon className="text-[var(--brand-primary)]" />
+            <ArrowLeftRightIcon />
             So sánh ({items.length}/{maxJobs})
           </button>
         </div>

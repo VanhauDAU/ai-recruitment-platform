@@ -18,7 +18,7 @@ function StatusTile({ icon, title, ok, status, action, to }) {
         <div className="min-w-0 flex-1">
           <p className="break-words text-sm font-semibold text-slate-800">{title}</p>
           <p className={`mt-0.5 flex items-start gap-1 text-xs font-medium leading-5 ${ok ? 'text-emerald-600' : 'text-amber-600'}`}>
-            {ok ? <CircleCheckIcon aria-hidden className="mt-1" /> : <CircleAlertIcon aria-hidden className="mt-1" />}
+            {ok ? <CircleCheckIcon fill="currentColor" stroke="#fff" aria-hidden className="mt-1" /> : <CircleAlertIcon fill="currentColor" stroke="#fff" aria-hidden className="mt-1" />}
             <span>{status}</span>
           </p>
         </div>

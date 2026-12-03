@@ -133,9 +133,9 @@ export default function UserCvCard({ cv, onRefresh }) {
           title={actions.isMainCv ? 'CV chính' : 'Đặt làm CV chính'}
         >
           {actions.isMainCv ? (
-            <StarIcon className="text-lg text-yellow-500" />
+            <StarIcon fill="currentColor" className="text-lg" />
           ) : (
-            <StarIcon className="text-lg text-slate-400 hover:text-yellow-500 transition-colors" />
+            <StarIcon className="text-lg transition-colors" />
           )}
         </button>
 

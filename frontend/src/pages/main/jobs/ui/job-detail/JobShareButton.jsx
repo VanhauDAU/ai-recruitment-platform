@@ -13,7 +13,7 @@ const NETWORKS = [
   { key: 'linkedin', label: 'LinkedIn', icon: <BrandIcon brand="linkedin" />, color: '#0a66c2' },
   { key: 'twitter', label: 'X', icon: <BrandIcon brand="x" />, color: '#0f1419' },
   { key: 'telegram', label: 'Telegram', icon: <SendIcon />, color: '#229ed9' },
-  { key: 'email', label: 'Email', icon: <MailIcon />, color: '#475569' },
+  { key: 'email', label: 'Email', icon: <MailIcon fill="currentColor" />, color: '#475569' },
 ]
 
 // Link chia sẻ bỏ query/hash để khớp thẻ OG phía server.

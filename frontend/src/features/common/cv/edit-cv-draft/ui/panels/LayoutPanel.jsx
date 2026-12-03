@@ -12,7 +12,7 @@ function MiniSection({ instanceId, title, onLocate }) {
   const sortable = useSortable({ id: `mini-section:${instanceId}` })
   return <button ref={sortable.setNodeRef} {...sortable.attributes} {...sortable.listeners} type="button" aria-label={`Khối bố cục ${title}`} onClick={() => onLocate?.(instanceId)} style={{ transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition }} className={`flex w-full min-w-0 cursor-grab items-center justify-between gap-1 rounded-md border bg-white px-1.5 py-1.5 text-left text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-50 ${sortable.isDragging ? 'opacity-40' : ''} ${sortable.isOver && !sortable.isDragging ? 'border-emerald-500 ring-1 ring-emerald-400' : 'border-slate-200'}`}>
     <span className="truncate">{title}</span>
-    <GripVerticalIcon className="shrink-0 text-slate-300" aria-hidden="true" />
+    <GripVerticalIcon className="shrink-0" aria-hidden="true" />
   </button>
 }
 

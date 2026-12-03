@@ -3,11 +3,11 @@ import { Alert, Button, Tag } from 'antd'
 import { getIntlLocale } from '@/shared/config/i18n'
 
 const STATE = {
-  unsaved: { color: 'gold', icon: <CircleAlertIcon />, label: 'Chưa lưu' },
+  unsaved: { color: 'gold', icon: <CircleAlertIcon fill="currentColor" stroke="#fff" />, label: 'Chưa lưu' },
   saving: { color: 'processing', icon: <RefreshCwIcon />, label: 'Đang lưu' },
-  saved: { color: 'success', icon: <CircleCheckIcon />, label: 'Đã lưu' },
-  failed: { color: 'error', icon: <CircleAlertIcon />, label: 'Lưu thất bại' },
-  conflict: { color: 'error', icon: <CircleAlertIcon />, label: 'Có thay đổi ở tab khác' },
+  saved: { color: 'success', icon: <CircleCheckIcon fill="currentColor" stroke="#fff" />, label: 'Đã lưu' },
+  failed: { color: 'error', icon: <CircleAlertIcon fill="currentColor" stroke="#fff" />, label: 'Lưu thất bại' },
+  conflict: { color: 'error', icon: <CircleAlertIcon fill="currentColor" stroke="#fff" />, label: 'Có thay đổi ở tab khác' },
 }
 
 export default function EditorSaveState({ phase, error, onRetry, onReload, savedAt, compact = false }) {

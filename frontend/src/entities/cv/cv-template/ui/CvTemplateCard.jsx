@@ -64,7 +64,7 @@ export default function CvTemplateCard({ template, onUse, detailBasePath = '/mau
 
         {template.is_premium && (
           <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-400/95 px-2.5 py-0.5 text-[10px] font-bold text-white shadow-sm">
-            <CrownIcon className="text-[9px]" /> PREMIUM
+            <CrownIcon fill="currentColor" className="text-[9px]" /> PREMIUM
           </span>
         )}
 

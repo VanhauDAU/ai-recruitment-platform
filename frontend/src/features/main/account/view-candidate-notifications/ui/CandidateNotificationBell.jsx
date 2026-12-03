@@ -218,7 +218,7 @@ export default function CandidateNotificationBell() {
   )
 
   return withCount(
-    <Popover open={open} onOpenChange={setOpen} align="end" width="auto" flush trigger={button}>
+    <Popover open={open} onOpenChange={setOpen} align="end" sideOffset={10} width="auto" flush trigger={button}>
       {panel}
     </Popover>,
   )

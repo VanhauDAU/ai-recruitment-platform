@@ -52,7 +52,7 @@ export default function CandidateRecommendationCard({ hidePending, job, onHide }
                 onClick={() => toggleSaved()}
                 className="reco-card__action"
               >
-                {saved ? <HeartIcon /> : <HeartIcon />}
+                {saved ? <HeartIcon fill="currentColor" /> : <HeartIcon />}
               </button>
             </Tooltip>
             <Tooltip title={m.candidate_reco_hide()}>
@@ -84,7 +84,7 @@ export default function CandidateRecommendationCard({ hidePending, job, onHide }
           <ul className="reco-card__reasons" aria-label={m.candidate_reco_home_reasons()}>
             {reasons.map((reason) => (
               <li key={reason}>
-                <CircleCheckIcon />
+                <CircleCheckIcon fill="currentColor" stroke="#fff" />
                 {reason}
               </li>
             ))}

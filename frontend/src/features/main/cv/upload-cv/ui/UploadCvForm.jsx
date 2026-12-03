@@ -24,12 +24,12 @@ export default function UploadCvForm({ onUploaded, disabled = false }) {
           <div className="px-4 py-3">
             {file ? (
               <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-700">
-                <FileTextIcon className="text-lg text-[var(--brand-primary)]" />
+                <FileTextIcon className="text-lg" />
                 <span className="truncate">{file.name}</span>
               </p>
             ) : (
               <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-700">
-                <CloudUploadIcon className="text-2xl text-slate-400" />
+                <CloudUploadIcon className="text-2xl" />
                 Tải lên CV từ máy tính, chọn hoặc kéo thả
               </p>
             )}
@@ -43,7 +43,7 @@ export default function UploadCvForm({ onUploaded, disabled = false }) {
 
       <ul className="space-y-1 text-xs text-slate-500">
         {CV_UPLOAD_STANDARDS.map((rule) => (
-          <li key={rule} className="flex gap-2"><CircleCheckIcon className="mt-0.5 text-[var(--brand-primary)]" />{rule}</li>
+          <li key={rule} className="flex gap-2"><CircleCheckIcon fill="currentColor" stroke="#fff" className="mt-0.5" />{rule}</li>
         ))}
       </ul>
 

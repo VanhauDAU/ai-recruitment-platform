@@ -165,7 +165,7 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
               aria-label="Lưu việc làm"
               className="flex h-10 w-11 cursor-pointer items-center justify-center rounded-lg border border-[var(--brand-primary)] transition hover:bg-[var(--brand-primary-soft)] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {saved ? <HeartIcon className="text-[var(--brand-primary)]" /> : <HeartIcon className="text-[var(--brand-primary)]" />}
+              {saved ? <HeartIcon fill="currentColor" /> : <HeartIcon />}
             </button>
           </Tooltip>
           {job.comparison_enabled !== false && <JobCompareButton job={d} variant="reveal" />}

@@ -88,7 +88,7 @@ export default function CompanyJobCard({ job, pinned = false }) {
               className="company-job-card__save"
             >
               {saved
-                ? <HeartIcon className="!text-[var(--brand-primary)]" />
+                ? <HeartIcon fill="currentColor" className="!text-[var(--brand-primary)]" />
                 : <HeartIcon className="!text-gray-400" />}
             </button>
           </div>

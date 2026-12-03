@@ -69,7 +69,7 @@ export default function EmailNotificationSettingsForm() {
   if (query.isError) {
     return (
       <div role="alert" className="border-b border-red-200 bg-red-50 px-5 py-6 text-center">
-        <CircleAlertIcon className="text-2xl text-red-500" />
+        <CircleAlertIcon fill="currentColor" stroke="#fff" className="text-2xl" />
         <p className="mt-2 font-semibold text-red-700">Chưa tải được cài đặt thông báo</p>
         <p className="mt-1 text-sm text-red-600">
           {getApiErrorMessage(query.error, 'Không thể tải cài đặt thông báo. Vui lòng thử lại.')}

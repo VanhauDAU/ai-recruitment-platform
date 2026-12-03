@@ -118,7 +118,7 @@ export function LanguageRequirementList({ items }) {
           const parts = [item.language_name, item.proficiency_label, item.certificate].filter(Boolean)
           return (
             <li key={item.id || item.language} className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
-              <GlobeIcon className="mt-0.5 text-[var(--brand-primary)]" />
+              <GlobeIcon className="mt-0.5" />
               <span>
                 {parts.join(' — ')}
                 {item.is_required === false && <span className="ml-2 rounded bg-[var(--brand-primary-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--brand-primary)]">Ưu tiên</span>}
@@ -159,7 +159,7 @@ export function WorkplaceGroups({ groups }) {
       <div className="space-y-2 text-sm leading-6 text-slate-700">
         {displayedGroups.flatMap((group) => group.addresses.map((address, index) => (
           <p key={`${group.province_id}-${address.ward_id || 'province'}-${address.address_detail || index}`} className="flex items-start gap-2">
-            <MapPinIcon className="mt-1 shrink-0 text-[var(--brand-primary)]" />
+            <MapPinIcon className="mt-1 shrink-0" />
             <span>
               <strong className="font-semibold text-slate-800">{group.province_name}:</strong>{' '}
               {workplaceAddressLabel(address, group.province_name) || group.province_name}

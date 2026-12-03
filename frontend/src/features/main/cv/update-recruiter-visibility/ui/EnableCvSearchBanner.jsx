@@ -27,7 +27,7 @@ export default function EnableCvSearchBanner({ cv }) {
       </div>
       {/* Minh họa công tắc đang bật, dựng bằng CSS để không phải tải ảnh. */}
       <div aria-hidden="true" className="hidden h-16 w-32 shrink-0 items-center justify-between rounded-full bg-gradient-to-r from-[#2fbf71] to-[#00a848] px-3 shadow-[0_8px_20px_rgba(0,168,72,0.3)] sm:flex">
-        <ShoppingBagIcon className="text-2xl text-white/90" />
+        <ShoppingBagIcon className="text-2xl" />
         <span className="h-11 w-11 rounded-full border-4 border-[var(--brand-primary)]/20 bg-white shadow-inner" />
       </div>
       <RecruiterConsentModal {...consentModalProps} />

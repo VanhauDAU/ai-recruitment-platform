@@ -145,7 +145,7 @@ export default function BestJobs({ categories = [], pageSize }) {
 
       {showHint && (
         <div className="best-jobs__hint mb-2 max-md:hidden">
-          <LightbulbIcon className="best-jobs__hint-icon" />
+          <LightbulbIcon fill="currentColor" className="best-jobs__hint-icon" />
           <span className="flex-1">
             <strong>{m.candidate_best_jobs_hint_label()}</strong> {m.candidate_best_jobs_hint()}
           </span>

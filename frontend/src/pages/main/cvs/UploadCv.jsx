@@ -32,7 +32,7 @@ export default function UploadCv() {
             <h1 className="text-lg font-bold md:text-xl">Tải CV lên để cơ hội việc làm tự tìm đến bạn</h1>
             <p className="mt-1 text-sm text-emerald-100">Rút ngắn thời gian tìm được công việc phù hợp với bạn.</p>
           </div>
-          <CloudUploadIcon className="hidden text-6xl text-[color-mix(in_srgb,var(--brand-primary)_40%,#fff)] sm:block" />
+          <CloudUploadIcon className="hidden text-6xl sm:block" />
         </header>
 
         <div className="space-y-6 px-5 py-6 md:px-8">

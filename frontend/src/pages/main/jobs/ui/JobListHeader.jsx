@@ -44,11 +44,11 @@ export default function JobListHeader({
         </h1>
         <nav className="mt-1 flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-sm text-gray-500">
           <Link to="/" className="shrink-0 hover:text-[var(--brand-primary)]">Trang chủ</Link>
-          <ChevronRightIcon className="shrink-0 text-[10px] text-gray-300" />
+          <ChevronRightIcon className="shrink-0 text-[10px]" />
           {locationSummary ? (
             <>
               <Link to="/viec-lam" className="shrink-0 hover:text-[var(--brand-primary)]">Việc làm</Link>
-              <ChevronRightIcon className="shrink-0 text-[10px] text-gray-300" />
+              <ChevronRightIcon className="shrink-0 text-[10px]" />
               <Tooltip title={`${fullLocationSummary} mới (sau sáp nhập)`}>
                 <span className="min-w-0 truncate text-gray-700">
                   {locationSummary} mới (sau sáp nhập)
@@ -60,7 +60,7 @@ export default function JobListHeader({
           ) : (
             catChain.map((category, index) => (
               <span key={category.id} className="flex items-center gap-1.5">
-                {index > 0 && <ChevronRightIcon className="text-[10px] text-gray-300" />}
+                {index > 0 && <ChevronRightIcon className="text-[10px]" />}
                 {index < catChain.length - 1 ? (
                   <button
                     type="button"

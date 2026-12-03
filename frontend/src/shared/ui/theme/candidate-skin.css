@@ -1,7 +1,7 @@
 /*
  * Skin cổng ứng viên: component core mang đúng dáng giao diện ứng viên trước khi bỏ antd.
  * Giá trị lấy từ token antd của ConfigProvider gốc cũ (colorPrimary = màu thương hiệu, radius 8,
- * control 32px, chữ nút thường). Đặt trên <html> (app/router/PortalSkin) để cả Dialog/Popover
+ * control 32px, chữ nút thường; antd small 24px dùng cỡ `xs`). Đặt trên <html> (app/router/PortalSkin) để cả Dialog/Popover
  * portal ra body cũng nhận; `:root[…]` thắng `:root` của tokens.css bất kể thứ tự nạp CSS.
  * Cổng NTD/quản trị không có thuộc tính này nên giữ token mặc định.
  */
@@ -31,7 +31,6 @@
   --ds-radius: 8px;
   --ds-radius-panel: 10px;
   --ds-radius-sheet: 20px;
-  --ds-control-sm: 24px;
   --ds-control: 32px;
   --ds-control-lg: 40px;
   --ds-shadow-overlay: 0 6px 16px 0 rgb(0 0 0 / 0.08), 0 3px 6px -4px rgb(0 0 0 / 0.12), 0 9px 28px 8px rgb(0 0 0 / 0.05);
@@ -39,9 +38,7 @@
 
   --ds-btn-weight: 400;
   --ds-btn-px: 15px;
-  --ds-btn-px-sm: 7px;
   --ds-btn-px-lg: 15px;
-  --ds-btn-font-sm: 14px;
   --ds-btn-font-lg: 16px;
   --ds-btn-shadow: 0 2px 0 rgb(0 0 0 / 0.02);
   --ds-btn-primary-shadow: 0 2px 0 color-mix(in srgb, var(--ds-brand) 10%, transparent);
@@ -49,6 +46,7 @@
   --ds-btn-hover-bg: var(--ds-surface);
   --ds-btn-hover-fg: var(--ds-brand-hover);
   --ds-control-px: 11px;
+  --ds-backdrop: rgb(0 0 0 / 0.45);
   --ds-control-hover-border: var(--ds-brand-hover);
 }
 
@@ -56,3 +54,15 @@
    block`. Trả icon lucide về inline-block trong cổng ứng viên để căn dòng như trước (flex item
    vẫn được khối hóa nên nút/ô nhập của design system không đổi). */
 :root[data-skin='candidate'] .lucide { display: inline-block; }
+
+/* Nút đóng của tấm đáy: tròn 36px, chữ xám như BottomSheet cũ. */
+:root[data-skin='candidate'] .ds-sheet--bottom .ds-sheet__header > .ds-btn--icon {
+  --ds-btn-h: 36px;
+  border-radius: 999px;
+  color: #64748b;
+}
+:root[data-skin='candidate'] .ds-sheet--bottom .ds-sheet__header > .ds-btn--icon > svg { width: 16px; height: 16px; }
+
+/* Lớp nổi của antd (popover, dropdown, modal, drawer) đặt line-height 1.5714 cho nội dung bên
+   trong; giữ như vậy để các dòng chữ trong panel không thấp đi. */
+:root[data-skin='candidate'] :is(.ds-popup, .ds-popover--bare, .ds-dialog, .ds-sheet) { line-height: 1.5714; }

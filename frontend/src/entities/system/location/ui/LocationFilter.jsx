@@ -177,7 +177,7 @@ export default function LocationFilter({ value = [], onChange, size = 'middle', 
                   <span className="flex-1 truncate">{p.name}</span>
                   <ChevronRightIcon
                     aria-hidden
-                    className="size-4 text-gray-300 p-0.5 -m-0.5"
+                    className="size-4 p-0.5 -m-0.5"
                     onClick={(e) => {
                       e.stopPropagation()
                       openProvince(p.id)

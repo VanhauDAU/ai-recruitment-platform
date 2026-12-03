@@ -159,8 +159,8 @@ function VisibilityCard({ publicId }) {
       <div className="mt-4"><RecruiterVisibilityControl cvPublicId={publicId} /></div>
       <div className="mt-5 space-y-2 text-sm leading-6 text-slate-500 md:text-base">
         <p>Khi cho phép, nhà tuyển dụng uy tín có thể tiếp cận kinh nghiệm làm việc, học vấn và kỹ năng trên CV của bạn.</p>
-        <p className="flex items-start gap-2"><CheckIcon className="mt-1 text-[var(--brand-primary)]" /><span>Nếu phù hợp, nhà tuyển dụng sẽ gửi cho bạn một <strong>Lời mời kết nối.</strong></span></p>
-        <p className="flex items-start gap-2"><ShieldCheckIcon className="mt-1 text-[var(--brand-primary)]" /><span>Họ tên, ảnh đại diện, số điện thoại, email và địa chỉ chỉ được chia sẻ sau khi bạn đồng ý lời mời.</span></p>
+        <p className="flex items-start gap-2"><CheckIcon className="mt-1" /><span>Nếu phù hợp, nhà tuyển dụng sẽ gửi cho bạn một <strong>Lời mời kết nối.</strong></span></p>
+        <p className="flex items-start gap-2"><ShieldCheckIcon className="mt-1" /><span>Họ tên, ảnh đại diện, số điện thoại, email và địa chỉ chỉ được chia sẻ sau khi bạn đồng ý lời mời.</span></p>
         <p>Bạn có thể thay đổi lại quyền này bất cứ lúc nào trong phần cài đặt tài khoản.</p>
       </div>
     </section>
@@ -186,7 +186,7 @@ function JobCard({ job }) {
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
           <span className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 font-bold ${job.is_high_match ? 'border-[var(--brand-primary)]/20 bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>
-            <StarIcon /> {compatibility}
+            <StarIcon fill="currentColor" /> {compatibility}
           </span>
           {[...new Set(job.match_reasons || [])].map((reason) => (
             <span key={reason} className="rounded-full bg-[var(--brand-primary-soft)] px-3 py-1 font-semibold text-[var(--brand-primary-hover)]">
@@ -255,7 +255,7 @@ export default function CvSaveSuccessView({ publicId, savedCv = null, savedVersi
         <aside className="h-fit lg:sticky lg:top-24">
           <div className="rounded-2xl bg-gradient-to-b from-[#e7fbf1] via-white to-white p-5 shadow-[0_3px_18px_rgba(15,23,42,0.06)]">
             <div className="flex items-center gap-4 px-1 py-2">
-              <CircleCheckIcon className="text-6xl text-[var(--brand-primary)]" />
+              <CircleCheckIcon fill="currentColor" stroke="#fff" className="text-6xl" />
               <div><h1 className="text-2xl font-extrabold text-[#00a848]">Lưu CV thành công!</h1><p className="mt-1 leading-6 text-slate-600">Hồ sơ của bạn đã được cập nhật. Bạn có thể dùng CV này để ứng tuyển ngay.</p></div>
             </div>
             <div className="mt-5"><CvPreviewCard cv={cv} version={version} publicId={publicId} previewError={previewError} onCaptureError={() => setPreviewError(true)} onRetryPreview={() => {
@@ -274,7 +274,7 @@ export default function CvSaveSuccessView({ publicId, savedCv = null, savedVersi
               <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 5 }} />} />
             ) : jobs.consent_required ? (
               <div className="rounded-2xl border border-[var(--brand-primary)]/20 bg-white p-7 text-center shadow-sm">
-                <ShieldCheckIcon className="text-3xl text-[var(--brand-primary)]" />
+                <ShieldCheckIcon className="text-3xl" />
                 <h3 className="mt-3 text-lg font-bold text-[#26384a]">Bật quyền gợi ý việc làm</h3>
                 <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">
                   Hệ thống chỉ đọc nhu cầu và CV để tìm cơ hội phù hợp sau khi bạn đồng ý.

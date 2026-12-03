@@ -26,7 +26,7 @@ export default function LocationMergeNotice({
 }) {
   return (
     <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-      <InfoIcon className="mt-0.5 shrink-0 text-amber-500" />
+      <InfoIcon fill="currentColor" stroke="#fff" className="mt-0.5 shrink-0" />
       <div className="min-w-0 flex-1">
         <span className={expanded ? '' : 'line-clamp-1'}>
           <b>Lưu ý:</b> Từ ngày 1/7/2025,{' '}

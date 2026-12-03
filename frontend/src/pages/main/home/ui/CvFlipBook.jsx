@@ -1,4 +1,4 @@
-import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, CrownIcon, PauseIcon } from 'lucide-react'
+import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, CrownIcon, PauseIcon, PlayIcon } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router'
 import { CvTemplatePreview, templateColors, templatePreviewForColor } from '@/entities/cv/cv-template'
@@ -97,7 +97,7 @@ function BookPage({ page, number, count }) {
       <CvTemplatePreview template={template} imageUrl={templateImage(template)} />
       <span className="cv-book__caption">
         <span className="cv-book__name">{template.display_name}</span>
-        {template.is_premium && <span className="cv-book__premium"><CrownIcon aria-hidden="true" /> PREMIUM</span>}
+        {template.is_premium && <span className="cv-book__premium"><CrownIcon fill="currentColor" aria-hidden="true" /> PREMIUM</span>}
       </span>
       <span className="cv-book__folio">{number}</span>
     </Link>
@@ -208,7 +208,7 @@ export default function CvFlipBook({ templates, loading }) {
         />
         <span className="cv-book__count">{progressText}</span>
         <button type="button" className="cv-book__button" onClick={togglePlaying} disabled={!canTurn} aria-label={playing ? m.candidate_cv_book_pause() : m.candidate_cv_book_play()}>
-          {playing ? <PauseIcon /> : <ChevronRightIcon />}
+          {playing ? <PauseIcon /> : <PlayIcon fill="currentColor" strokeWidth={0} />}
         </button>
         <button type="button" className="cv-book__button" onClick={() => { holdAfterTouch(); next() }} disabled={!canTurn} aria-label={m.candidate_cv_book_next()}>
           <ChevronRightIcon />

@@ -75,7 +75,7 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
         }}
         className="flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-left text-sm transition hover:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25 disabled:cursor-not-allowed disabled:bg-slate-50"
       >
-        <ListIcon className="shrink-0 text-[var(--brand-primary)]" />
+        <ListIcon className="shrink-0" />
         {selectedSpecializations.length ? (
           <div className="flex flex-1 flex-wrap gap-1.5">
             {selectedSpecializations.map((specialization) => (
@@ -90,7 +90,7 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
                   }}
                   className="text-slate-400 hover:text-slate-700"
                 >
-                  <CircleXIcon />
+                  <CircleXIcon fill="currentColor" stroke="#fff" />
                 </button>
               </span>
             ))}
@@ -106,10 +106,10 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
             }}
             className="shrink-0 text-slate-400 hover:text-red-500"
           >
-            <CircleXIcon />
+            <CircleXIcon fill="currentColor" stroke="#fff" />
           </button>
         )}
-        <ChevronDownIcon className={`shrink-0 text-xs transition ${open ? 'rotate-180 text-slate-500' : 'text-slate-400'}`} />
+        <ChevronDownIcon className={`shrink-0 text-xs transition ${open ? 'rotate-180 ' : ''}`} />
       </div>
 
       {open && (
@@ -124,7 +124,7 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
         >
           <div className="flex max-h-[calc(100dvh-130px)] flex-col">
             <div className="border-b border-slate-100 px-4 py-3 sm:px-5">
-              <Input allowClear autoFocus value={query} onChange={(event) => setQuery(event.target.value)} prefix={<SearchIcon className="text-slate-400" />} placeholder="Tìm theo nhóm nghề, nghề hoặc vị trí chuyên môn" className="!h-10 !rounded-xl" />
+              <Input allowClear autoFocus value={query} onChange={(event) => setQuery(event.target.value)} prefix={<SearchIcon />} placeholder="Tìm theo nhóm nghề, nghề hoặc vị trí chuyên môn" className="!h-10 !rounded-xl" />
             </div>
             <div className="min-h-0 flex-1 overflow-auto p-4 sm:p-5">
               {!normalizedQuery && (

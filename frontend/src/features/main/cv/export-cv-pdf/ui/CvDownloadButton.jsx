@@ -75,7 +75,7 @@ export default function CvDownloadButton({ publicId, versionPublicId, title, ren
       <Modal open={open} footer={null} onCancel={() => setOpen(false)} centered width={480}>
         <div className="px-2 py-4 text-center">
           {job?.status === 'completed' && !error ? (
-            <CircleCheckIcon className="text-5xl text-[#00b14f]" />
+            <CircleCheckIcon fill="currentColor" stroke="#fff" className="text-5xl" />
           ) : (
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-primary-soft)] text-3xl text-[var(--brand-primary)]"><LoaderCircleIcon aria-hidden className="animate-spin" /></span>
           )}

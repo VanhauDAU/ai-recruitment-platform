@@ -39,7 +39,7 @@ export default function BlogToc({ toc, collapsible = true, onNavigate }) {
         <span className="text-sm font-bold text-slate-900">Mục lục</span>
         {collapsible && (
           <ChevronDownIcon
-            className={`text-xs text-slate-400 transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
+            className={`text-xs transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
           />
         )}
       </button>

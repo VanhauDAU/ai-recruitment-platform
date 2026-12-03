@@ -117,7 +117,7 @@ export default function DesiredPositionTagsInput({
                 onClick={() => removePosition(position)}
                 className="text-slate-400 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <CircleXIcon />
+                <CircleXIcon fill="currentColor" stroke="#fff" />
               </button>
             </span>
           ))}

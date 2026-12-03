@@ -12,7 +12,7 @@ export default function JobApplicationClosed({ compact = false, className = '', 
   return (
     <div className={`job-closed${compact ? ' job-closed--compact' : ''} ${className}`}>
       <span className="job-closed__badge">
-        <CircleAlertIcon aria-hidden="true" className="job-closed__badge-icon" />
+        <CircleAlertIcon fill="currentColor" stroke="#fff" aria-hidden="true" className="job-closed__badge-icon" />
         Hết hạn ứng tuyển
       </span>
       <button type="button" onClick={onShowRelated} className="job-closed__related">

@@ -70,7 +70,7 @@ export default function JobDetailContent({
           onClick={onCreateJobAlert}
           className="job-detail-alert ml-auto inline-flex h-10 shrink-0 cursor-pointer items-center justify-end gap-1.5 rounded-md bg-white p-0 text-sm font-normal text-[var(--brand-primary)] transition-colors hover:text-[var(--brand-primary-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-2 motion-reduce:transition-none"
         >
-          <BellIcon aria-hidden="true" className="text-[var(--brand-primary)]" />
+          <BellIcon aria-hidden="true" />
           <span>Gửi tôi việc làm tương tự</span>
         </button>
       )}
@@ -169,7 +169,7 @@ function JobClosingActions({ accepting, deadline, saved, savePending, applicatio
       )}
       <div className="job-closing__buttons mt-4 flex flex-wrap gap-2">
         {accepting ? <button type="button" onClick={onApply} disabled={applicationStatus.isLimitReached} className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 text-sm font-bold text-white hover:bg-[var(--brand-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60">{applicationStatus.isResubmission && <i className="fa-solid fa-arrow-rotate-right" aria-hidden="true" />}{applicationStatus.applyLabel}</button> : <JobApplicationClosed compact />}
-        <button type="button" onClick={onSave} disabled={savePending} className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-[var(--brand-primary)]/20 px-4 text-sm font-semibold text-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)] disabled:cursor-not-allowed disabled:opacity-60">{saved ? <HeartIcon /> : <HeartIcon />}{saved ? 'Đã lưu tin' : 'Lưu tin'}</button>
+        <button type="button" onClick={onSave} disabled={savePending} className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-[var(--brand-primary)]/20 px-4 text-sm font-semibold text-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)] disabled:cursor-not-allowed disabled:opacity-60">{saved ? <HeartIcon fill="currentColor" /> : <HeartIcon />}{saved ? 'Đã lưu tin' : 'Lưu tin'}</button>
       </div>
       <p className="mt-4 rounded-lg bg-[#F2F4F5] px-4 py-3 text-sm leading-7 text-slate-600">
         <strong className="font-semibold text-slate-700">Báo cáo tin tuyển dụng:</strong>{' '}

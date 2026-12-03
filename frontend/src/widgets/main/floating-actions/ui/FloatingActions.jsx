@@ -178,7 +178,7 @@ export default function FloatingActions() {
                 className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border border-gray-200 bg-white text-lg text-rose-500 shadow-lg shadow-gray-500/15 transition hover:-translate-y-0.5 hover:border-rose-300"
                 style={{ animation: heartPulseKey ? 'savedHeartButton 0.9s cubic-bezier(.2,.8,.2,1) both' : undefined }}
               >
-                <HeartIcon />
+                <HeartIcon fill="currentColor" />
               </button>
             </WithCount>
           </Tooltip>
@@ -233,7 +233,7 @@ export default function FloatingActions() {
                       {item.label}
                       {item.required && <span className="text-red-500"> *</span>}
                     </span>
-                    <ChevronRightIcon className="text-[10px] text-gray-300 transition group-hover:text-[var(--brand-primary)]" />
+                    <ChevronRightIcon className="text-[10px] transition" />
                   </button>
                 ))}
               </div>

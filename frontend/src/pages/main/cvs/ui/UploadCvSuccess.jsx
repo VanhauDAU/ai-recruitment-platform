@@ -34,7 +34,7 @@ export default function UploadCvSuccess({ siteName, cvPublicId }) {
   return (
     <div className="bg-gradient-to-b from-[var(--brand-primary-soft)] via-white to-slate-50 pb-12">
       <section className="px-4 pb-8 pt-10 text-center">
-        <CircleCheckIcon className="text-5xl text-[#00b14f]" />
+        <CircleCheckIcon fill="currentColor" stroke="#fff" className="text-5xl" />
         <h1 className="mt-3 text-2xl font-extrabold text-[#00a848] md:text-3xl">Đã tải lên CV thành công!</h1>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Link to={`/cv/${cvPublicId}/xem`} target="_blank" rel="noopener noreferrer" className="rounded-full border-2 border-[var(--brand-primary)] !bg-white px-6 py-2.5 font-bold !text-[var(--brand-primary)] transition hover:!bg-[var(--brand-primary-soft)]">

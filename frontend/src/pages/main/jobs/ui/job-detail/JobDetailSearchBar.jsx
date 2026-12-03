@@ -47,7 +47,7 @@ export default function JobDetailSearchBar() {
           <Input
             size="large"
             placeholder="Vị trí tuyển dụng, tên công ty"
-            prefix={<SearchIcon className="text-gray-400" />}
+            prefix={<SearchIcon />}
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
             onPressEnter={runSearch}

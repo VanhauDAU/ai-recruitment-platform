@@ -105,7 +105,7 @@ export default function MatchingJobCard({ hidePending, job, onHide }) {
                     onClick={toggleSaved}
                     className={`${ICON_BUTTON} hover:border-[var(--brand-primary)]/40 hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary)]`}
                   >
-                    {saved ? <HeartIcon className="text-[var(--brand-primary)]" /> : <HeartIcon />}
+                    {saved ? <HeartIcon fill="currentColor" /> : <HeartIcon />}
                   </button>
                 </Tooltip>
               </div>

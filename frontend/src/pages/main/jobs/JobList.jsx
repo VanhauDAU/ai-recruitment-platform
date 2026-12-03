@@ -436,7 +436,7 @@ export default function JobList() {
                 onClick={() => setFilterDrawerOpen(true)}
                 className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-sm font-medium text-gray-700 transition hover:border-[var(--brand-primary)] lg:hidden"
               >
-                <FilterIcon className="text-[var(--brand-primary)]" />
+                <FilterIcon />
                 Lọc nâng cao{activeFilterCount ? ` (${activeFilterCount})` : ''}
               </button>
             )}
