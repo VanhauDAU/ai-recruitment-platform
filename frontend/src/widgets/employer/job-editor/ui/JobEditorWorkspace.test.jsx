@@ -75,12 +75,27 @@ describe('JobEditorWorkspace', () => {
     renderEditor('/tuyendung/app/tin-tuyen-dung/tao-moi?campaign=campaign_1')
 
     expect(screen.getByRole('heading', { name: 'Bạn muốn bắt đầu theo cách nào?' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('radio', { name: /Tạo nhanh từ brief/ }))
+    fireEvent.click(screen.getByRole('radio', { name: /Nhờ AI soạn tin/ }))
     fireEvent.click(screen.getByRole('button', { name: /Tạo với AI/ }))
 
     expect(screen.getByTestId('ai-panel')).toHaveTextContent('ai_brief')
     expect(screen.getByTestId('location')).toHaveTextContent('campaign=campaign_1')
     expect(screen.getByTestId('location')).toHaveTextContent('mode=ai_brief')
+  })
+
+  it('sends the header back button to the chooser while a mode is open, and out of the page from the chooser', () => {
+    const pageBack = vi.fn()
+    const renderHeader = (onBack) => <button type="button" onClick={onBack || pageBack}>Quay lại</button>
+    renderEditor('/tuyendung/app/tin-tuyen-dung/tao-moi?mode=ai_brief&campaign=campaign_1', { renderHeader })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại' }))
+    expect(screen.getByRole('heading', { name: 'Bạn muốn bắt đầu theo cách nào?' })).toBeInTheDocument()
+    expect(screen.getByTestId('location')).not.toHaveTextContent('mode=')
+    expect(screen.getByTestId('location')).toHaveTextContent('campaign=campaign_1')
+    expect(pageBack).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại' }))
+    expect(pageBack).toHaveBeenCalledOnce()
   })
 
   it('shows the form only after a completed AI result and keeps attribution outside form values', () => {

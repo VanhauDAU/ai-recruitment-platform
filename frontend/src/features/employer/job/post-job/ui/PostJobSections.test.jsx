@@ -102,11 +102,26 @@ describe('job form sections', () => {
     const user = userEvent.setup()
     renderWithForm(<AutomaticApplicationStatusFields />, { auto_reject_stale_applications: true, auto_reject_after_days: null, auto_rejection_email_body: '' })
     await waitFor(() => expect(latestForm.current.getValues('auto_reject_after_days')).toBe(21))
+    const toggle = screen.getByRole('button', { name: /Tự động cập nhật trạng thái hồ sơ/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(toggle).toHaveTextContent('Đang bật · hồ sơ chưa xử lý tự chuyển sau 3 tuần')
     await user.click(screen.getByRole('button', { name: 'Kiểm tra form' }))
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(await screen.findByText('Nhập nội dung email thông báo cho ứng viên.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('switch', { name: 'Bật tự động cập nhật trạng thái hồ sơ' }))
     expect(screen.getByRole('textbox', { name: /Nội dung email/ })).toBeDisabled()
+    expect(toggle).toHaveTextContent('Đang tắt')
+    await user.click(toggle)
+    expect(screen.queryByRole('textbox', { name: /Nội dung email/ })).not.toBeInTheDocument()
+  })
+
+  it('lists each section item with its state on wide screens', () => {
+    const matchMedia = vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({ matches: true, media, addEventListener() {}, removeEventListener() {} }))
+    renderWithForm(<JobFormProgress />, { title: 'Kỹ sư' })
+    expect(screen.getByText('Tiêu đề tin').nextSibling).toHaveTextContent('đã điền')
+    expect(screen.getByText('Hạn nhận hồ sơ').nextSibling).toHaveTextContent('chưa điền')
+    matchMedia.mockRestore()
   })
 
   it('counts completed items per section and marks sections with errors', async () => {
