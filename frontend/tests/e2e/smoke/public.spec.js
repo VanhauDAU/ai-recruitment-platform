@@ -738,7 +738,7 @@ test('public smoke: company page report submits a reason with its section and ex
   await dialog.getByRole('radio', { name: 'Mạo danh doanh nghiệp khác' }).check()
   const section = dialog.getByRole('combobox', { name: 'Phần thông tin liên quan' })
   await section.click()
-  const sectionOptions = page.locator('.ant-select-item-option-content')
+  const sectionOptions = page.getByRole('option')
   await expect(sectionOptions.filter({ hasText: 'Thông tin chung' })).toBeVisible()
   await expect(sectionOptions.filter({ hasText: 'Chia sẻ công ty' })).toHaveCount(0)
   await chooseSelectOption(page, section, 'Thông tin chung')
@@ -756,7 +756,7 @@ test('public smoke: company page report submits a reason with its section and ex
   await report.click()
   await dialog.getByRole('radio', { name: 'Dấu hiệu lừa đảo' }).check()
   await dialog.getByRole('button', { name: 'Gửi báo cáo' }).click()
-  await expect(dialog.getByRole('alert')).toContainText('Bạn đã có một báo cáo đang chờ xử lý cho công ty này.')
+  await expect(dialog.getByText('Bạn đã có một báo cáo đang chờ xử lý cho công ty này.')).toBeVisible()
   await expect(dialog).toBeVisible()
   await expectNoHorizontalOverflow(page)
 })
@@ -974,7 +974,8 @@ test('public smoke: CV template colors change preview and detail offers the crea
 
   await page.goto('/mau-cv/chi-tiet/modern')
   await expect(page.getByRole('heading', { level: 1, name: 'Mẫu CV Nhân viên CSKH tiếng Việt - Modern' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Tạo CV', exact: true })).toBeVisible()
+  // Nút "Tạo CV" của trang (menu đầu trang cùng tên chỉ hiện trên desktop và đứng trước).
+  await expect(page.getByRole('button', { name: 'Tạo CV', exact: true }).filter({ visible: true }).last()).toBeVisible()
   await expect(page.locator('[data-cv-page="1"]')).toBeVisible()
   // Vị trí mặc định không ghi lên URL; chọn vị trí khác thì URL, H1, <title> đổi theo.
   await expect(page).toHaveURL(/\/mau-cv\/chi-tiet\/modern$/)
@@ -987,6 +988,9 @@ test('public smoke: CV template colors change preview and detail offers the crea
   await options.getByRole('combobox').click()
   await page.getByRole('option', { name: 'Frontend Developer' }).click()
   await expect(page).toHaveURL(/vi-tri=frontend-developer/)
+  // Tấm đáy (dưới lg) là hộp thoại modal: đóng để đọc nội dung trang phía sau.
+  const optionsSheet = page.getByRole('dialog', { name: 'Bạn muốn tạo CV từ?' })
+  if (await optionsSheet.isVisible()) await optionsSheet.getByRole('button', { name: 'Đóng hộp thoại' }).click()
   await expect(page.getByRole('heading', { level: 1, name: /Frontend Developer/ })).toBeVisible()
   await expect(page).toHaveTitle(/Mẫu CV Frontend Developer tiếng Việt - Modern/)
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)

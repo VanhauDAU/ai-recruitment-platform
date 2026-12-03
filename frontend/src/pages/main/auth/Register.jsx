@@ -319,7 +319,7 @@ export default function Register() {
               </div>
               <FormField
                 name="terms"
-                valuePropName="checked"
+                valueProp="checked"
                 className="reg-terms"
                 rules={{ validate: (value) => Boolean(value) || 'Bạn cần đồng ý với điều khoản để tiếp tục' }}
               >

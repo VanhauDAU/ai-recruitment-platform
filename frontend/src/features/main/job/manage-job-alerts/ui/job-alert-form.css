@@ -5,4 +5,4 @@
 :root .job-alert-form__field .ds-field__error { font-size: 12px; }
 /* Dấu * đỏ đậm đứng sau nhãn như form cũ. */
 :root .job-alert-form__field .ds-field__label[data-required]::before { content: none; }
-:root .job-alert-form__field .ds-field__label[data-required]::after { margin-left: 4px; color: #ef4444; font-weight: 700; content: '*'; }
+:root .job-alert-form__field .ds-field__label[data-required]::after { margin-left: 4px; color: #ef4444; font-weight: 700; content: '*' / ''; }

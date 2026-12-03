@@ -107,7 +107,7 @@ test('candidate smoke: job fit analyses a CV and explains the result with eviden
   await expect(dialog.getByText(/không phải quyết định tuyển dụng/)).toBeVisible()
   await expect(dialog.getByText('Mô hình AI: e5-base-zs-v1')).toBeVisible()
   // Hộp thoại nằm trọn trong màn hình ở mọi cỡ: chỉ phần nội dung tab cuộn.
-  const frame = await dialog.locator('.ant-modal-container').boundingBox()
+  const frame = await dialog.boundingBox()
   const viewport = page.viewportSize()
   expect(frame.y).toBeGreaterThanOrEqual(0)
   expect(frame.y + frame.height).toBeLessThanOrEqual(viewport.height + 1)

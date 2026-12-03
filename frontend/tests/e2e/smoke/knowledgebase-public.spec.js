@@ -123,7 +123,7 @@ test('public knowledgebase: simple browse, detail and hidden-content 404 stay re
   await expect(questionFilter).toHaveCSS('outline-style', 'none')
   await questionFilter.fill('Dữ liệu cá nhân')
   await expect(page).toHaveURL('/tro-giup')
-  await expect(page.getByRole('status')).toHaveText('Tìm thấy 1 kết quả cho “Dữ liệu cá nhân”')
+  await expect(page.getByRole('status').filter({ hasText: 'Tìm thấy' })).toHaveText('Tìm thấy 1 kết quả cho “Dữ liệu cá nhân”')
   await expect(page.getByRole('link', { name: /Dữ liệu cá nhân được bảo vệ/ })).toBeVisible()
   await expect(page.locator('.knowledge-question mark')).toHaveText('Dữ liệu cá nhân')
   await expect(page.locator('.knowledge-question__category')).toHaveText(securityCategory.name)

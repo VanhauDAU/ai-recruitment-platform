@@ -68,7 +68,7 @@ test('candidate finds jobs near the current location and widens the radius', { t
   await page.getByRole('button', { name: /Dùng vị trí của tôi/ }).click()
   await expect(page.getByRole('heading', { name: 'Việc làm gần tôi tại Đà Nẵng' })).toBeVisible()
   // Vị trí hiện tại được điền vào ô vị trí, kèm phường gần nhất.
-  await expect(page.getByTitle('Vị trí của bạn · P. Điện Bàn, Đà Nẵng')).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Nhập phường/xã hoặc địa chỉ' }).filter({ visible: true }).first()).toHaveValue('Vị trí của bạn · P. Điện Bàn, Đà Nẵng')
   // Tọa độ được làm tròn ~110 m trước khi gửi và không lên URL.
   await expect.poll(() => requests.at(-1)).toMatchObject({ lat: '15.887', lng: '108.247', radius_km: '5' })
   expect(page.url()).not.toContain('15.88')

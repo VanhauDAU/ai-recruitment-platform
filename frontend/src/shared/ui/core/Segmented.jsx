@@ -28,6 +28,7 @@ export default function Segmented({ options = [], value, onChange, size = 'md', 
           key={keyOf(option.value)}
           value={keyOf(option.value)}
           disabled={option.disabled}
+          title={option.title}
           aria-label={option.label ? undefined : option.ariaLabel}
           className="ds-segmented__item"
         >

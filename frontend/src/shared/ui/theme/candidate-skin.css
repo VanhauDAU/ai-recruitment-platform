@@ -205,7 +205,7 @@
   & .ds-field { gap: 8px; }
   & .ds-field__label { display: inline-block; color: var(--ds-fg); font-size: 14px; font-weight: 400; line-height: 1.5714285714; }
   & .ds-field__label[data-required]::after { content: none; }
-  & .ds-field__label[data-required]::before { margin-inline-end: 4px; color: #ff4d4f; font-family: SimSun, sans-serif; content: '*'; }
+  & .ds-field__label[data-required]::before { margin-inline-end: 4px; color: #ff4d4f; font-family: SimSun, sans-serif; content: '*' / ''; }
   & .ds-field__error, & .ds-field__description { font-size: 14px; line-height: 1.5714285714; }
   & .ds-field__description { color: rgb(0 0 0 / 0.45); }
   & .ds-form-legacy .ds-field { margin-bottom: 24px; }

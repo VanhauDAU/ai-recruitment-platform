@@ -221,12 +221,12 @@ export default function JobPreferencesForm({ preference, profile, onProfileSaved
         </div>
 
         {isAccountSettings ? (
-          <FormField name="willing_to_relocate" valuePropName="checked">
+          <FormField name="willing_to_relocate" valueProp="checked">
             <Checkbox className="text-slate-700">Tôi có thể thay đổi địa điểm làm việc</Checkbox>
           </FormField>
         ) : (
           <div className="mb-2 flex items-center gap-3">
-            <FormField name="willing_to_relocate" valuePropName="checked" className="!mb-0">
+            <FormField name="willing_to_relocate" valueProp="checked" className="!mb-0">
               <Switch labels={['Có', 'Không']} size="sm" aria-label="Sẵn sàng thay đổi địa điểm làm việc" />
             </FormField>
             <span className="text-xs text-slate-700">Sẵn sàng thay đổi địa điểm làm việc</span>
@@ -234,10 +234,10 @@ export default function JobPreferencesForm({ preference, profile, onProfileSaved
         )}
 
         <div className={isAccountSettings ? 'space-y-1.5 text-xs text-slate-700' : 'space-y-2 rounded-lg bg-slate-50 p-3 text-xs text-slate-700'}>
-          <FormField name="ai_recommendation_consent" valuePropName="checked">
+          <FormField name="ai_recommendation_consent" valueProp="checked">
             <Checkbox>Đồng ý để hệ thống gợi ý việc làm dựa trên nhu cầu công việc của tôi.</Checkbox>
           </FormField>
-          <FormField name="recruiter_visibility_consent" valuePropName="checked">
+          <FormField name="recruiter_visibility_consent" valueProp="checked">
             <Checkbox>
               Đồng ý cho phép nhà tuyển dụng tìm thấy và xem thông tin hồ sơ/CV của tôi.
             </Checkbox>
