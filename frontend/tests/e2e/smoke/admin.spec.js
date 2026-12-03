@@ -23,7 +23,7 @@ test('admin smoke: login loads and dashboard stays role-protected', { tag: '@res
   }
 })
 
-test('admin account management: filters, table actions and quick detail are responsive', { tag: '@responsive' }, async ({ page }) => {
+test('admin account management: filters, row-to-detail navigation and queues are responsive', { tag: '@responsive' }, async ({ page }) => {
   const pageErrors = []
   let verificationQueueStatus = null
   const usesNavigationDrawer = page.viewportSize().width < 1024
@@ -88,6 +88,21 @@ test('admin account management: filters, table actions and quick detail are resp
             }
         : path === '/api/admin/accounts/'
           ? { count: 1, next: null, previous: null, results: [candidate] }
+        : path === '/api/admin/accounts/usr_candidate/'
+          ? {
+              ...candidate,
+              section_counts: { active_sessions: 1, cvs: 0, applications: 0, consents: 0 },
+              status_enforcement: { last_transition: null },
+              profile: {
+                headline: 'Frontend Developer',
+                current_position: 'Frontend Developer',
+                job_search_status: 'open_to_work',
+                job_preferences_configured: false,
+                job_preference: null,
+              },
+            }
+        : path.endsWith('/activity/')
+          ? { results: [], next_cursor: null, category_counts: { all: 0 } }
           : path === '/api/admin/employer-verifications/summary/'
             ? {
                 pending: 2,
@@ -184,17 +199,21 @@ test('admin account management: filters, table actions and quick detail are resp
   await expect(page.getByPlaceholder('Tìm theo tên, email hoặc mã tài khoản')).toBeVisible()
   await expect(page.getByText('Nguyễn Minh Anh')).toBeVisible()
   await expect(page.getByRole('tab', { name: /Chờ xác thực NTD/ })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Xem nhanh', exact: true }).click()
-  const quickDrawer = page.getByLabel('Thông tin tài khoản')
-  await expect(quickDrawer).toBeVisible()
-  await expect(quickDrawer.getByText('Frontend Developer')).toBeVisible()
-  const viewport = page.viewportSize()
-  await expect.poll(async () => {
-    const drawerBox = await quickDrawer.boundingBox()
-    return Math.round(drawerBox.x + drawerBox.width)
-  }).toBeLessThanOrEqual(viewport.width)
-  await page.keyboard.press('Escape')
-  await expect(quickDrawer).toBeHidden()
+  // Bảng vừa vùng nội dung, không cuộn ngang; không còn popup xem nhanh, bấm dòng mở trang chi tiết.
+  await expect.poll(() => page.locator('.ds-table-scroll').evaluate((element) => element.scrollWidth - element.clientWidth))
+    .toBeLessThanOrEqual(0)
+  await expect(page.getByRole('button', { name: /Xem nhanh/ })).toHaveCount(0)
+  await page.getByTestId('admin-account-row-usr_candidate').getByText('Email đã xác minh').click()
+  await expect(page).toHaveURL('/quan-tri/tai-khoan/usr_candidate')
+  await expect(page.getByRole('heading', { level: 1, name: 'Nguyễn Minh Anh' })).toBeVisible()
+  const career = page.getByRole('region', { name: 'Hồ sơ nghề nghiệp' })
+  await expect(career.getByText('Đang tìm việc')).toBeVisible()
+  await expect(page.locator('html')).toHaveJSProperty(
+    'scrollWidth',
+    await page.locator('html').evaluate((element) => element.clientWidth),
+  )
+  await page.getByTestId('workspace-content').getByRole('link', { name: 'Danh sách ứng viên' }).click()
+  await expect(page).toHaveURL('/quan-tri/tai-khoan')
 
   await page.goto('/quan-tri/nha-tuyen-dung?tab=verification')
   await expect(page.getByRole('heading', {
@@ -276,7 +295,7 @@ const RECRUITER_ROWS = [
   },
 ]
 
-test('admin recruiter workspace: segments, next action and quick view', { tag: '@responsive' }, async ({ page }) => {
+test('admin recruiter workspace: segments, next action and row-to-detail navigation', { tag: '@responsive' }, async ({ page }) => {
   const listRequests = []
   await page.route(API_ROUTE, async (route) => {
     const requestUrl = new URL(route.request().url())
@@ -296,6 +315,8 @@ test('admin recruiter workspace: segments, next action and quick view', { tag: '
             }
           : path === '/api/admin/accounts/'
             ? { count: RECRUITER_ROWS.length, next: null, previous: null, results: RECRUITER_ROWS }
+            : path === '/api/admin/accounts/usr_overdue/'
+              ? { ...RECRUITER_ROWS[0], section_counts: { jobs: 0, campaigns: 0, verification_documents: 1 } }
             : path.endsWith('/activity/')
               ? { results: [], next_cursor: null, category_counts: { all: 0 } }
               : path === '/api/admin/company-domain-claims/summary/'
@@ -321,13 +342,22 @@ test('admin recruiter workspace: segments, next action and quick view', { tag: '
   await expect(cta).toHaveAttribute('href', '/quan-tri/nha-tuyen-dung/usr_overdue?tab=verification')
   await expect(page.getByText('Hồ sơ quá hạn 72 giờ').first()).toBeVisible()
 
-  await page.getByRole('button', { name: 'Xem nhanh Trần Quá Hạn' }).click()
-  const drawer = page.getByLabel('Thông tin tài khoản')
-  await expect(drawer.getByText('Công ty Cổ phần Ánh Dương · MST ***5678')).toBeVisible()
-  await drawer.getByRole('button', { name: 'Nhà tuyển dụng tiếp theo' }).click()
-  await expect(drawer.getByText('Lê Chờ Bổ Sung')).toBeVisible()
-  await page.keyboard.press('Escape')
+  const overdueRow = page.getByTestId('admin-account-row-usr_overdue')
+  await expect(overdueRow.getByText('Công ty Cổ phần Ánh Dương')).toBeVisible()
+  await expect(overdueRow.getByText('MST ***5678')).toBeVisible()
+  await expect.poll(() => page.locator('.ds-table-scroll').evaluate((element) => element.scrollWidth - element.clientWidth))
+    .toBeLessThanOrEqual(0)
+  await expect(page.locator('html')).toHaveJSProperty(
+    'scrollWidth',
+    await page.locator('html').evaluate((element) => element.clientWidth),
+  )
 
+  // Tên là link tới trang chi tiết; nút quay lại về đúng danh sách đang lọc.
+  await overdueRow.getByRole('link', { name: 'Trần Quá Hạn' }).click()
+  await expect(page).toHaveURL('/quan-tri/nha-tuyen-dung/usr_overdue')
+  await expect(page.getByRole('heading', { level: 1, name: 'Trần Quá Hạn' })).toBeVisible()
+  await page.getByTestId('workspace-content').getByRole('link', { name: 'Danh sách nhà tuyển dụng' }).click()
+  await expect(page).toHaveURL(/\/quan-tri\/nha-tuyen-dung\?.*next_action=admin_queue/)
   await expect(page.locator('html')).toHaveJSProperty(
     'scrollWidth',
     await page.locator('html').evaluate((element) => element.clientWidth),

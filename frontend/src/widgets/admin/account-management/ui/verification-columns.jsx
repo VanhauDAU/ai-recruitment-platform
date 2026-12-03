@@ -18,7 +18,6 @@ export function verificationColumns(originState) {
       title: m.admin_verify_queue_col_recruiter(),
       sortField: 'recruiter__user__full_name',
       card: 'title',
-      minWidth: 220,
       render: (row) => (
         <Stack>
           <TextLink quiet className="font-medium" state={originState} to={detailPath(row)}>{row.full_name || row.email}</TextLink>
@@ -39,7 +38,7 @@ export function verificationColumns(originState) {
         const duplicates = row.company?.duplicate_tax_code_company_count || 0
         return (
           <Stack>
-            <span className="max-w-full truncate text-sm font-medium" title={row.company?.name}>
+            <span className="max-w-56 truncate text-sm font-medium" title={row.company?.name}>
               {row.company?.name || m.admin_verify_queue_no_company()}
             </span>
             <Caption>
@@ -69,6 +68,8 @@ export function verificationColumns(originState) {
       key: 'readiness',
       title: m.admin_verify_queue_col_readiness(),
       sortField: 'current_document_count',
+      // Vùng bảng 640–960px ẩn cột này (vẫn xem trong hồ sơ xác thực); dưới 640px là thẻ, hiện đủ.
+      className: '@min-[40rem]:@max-[60rem]:hidden',
       render: (row) => <Readiness row={row} />,
     },
     {

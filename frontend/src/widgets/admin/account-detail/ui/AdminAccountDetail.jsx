@@ -29,6 +29,31 @@ function EmployerStats({ account }) {
   )
 }
 
+// Ô số liệu ứng viên là lối tắt sang tab tương ứng; ô của tab đang mở được nhấn.
+const CANDIDATE_STATS = [
+  { value: 'cvs', label: m.admin_candidate_count_cvs, count: (account) => account.section_counts?.cvs },
+  { value: 'applications', label: m.admin_candidate_count_applications, count: (account) => account.section_counts?.applications },
+  { value: 'consents', label: m.admin_candidate_count_consents, count: (account) => account.section_counts?.consents },
+  { value: 'security', label: m.admin_recruiter_open_sessions, count: (account) => account.active_session_count },
+]
+
+function CandidateStats({ account, activeTab, onOpenTab }) {
+  return (
+    <StatTiles
+      ariaLabel={m.admin_candidate_stats_label()}
+      className="grid-cols-2 sm:grid-cols-4"
+      value={activeTab}
+      onChange={(tab) => onOpenTab(tab || 'overview')}
+      items={CANDIDATE_STATS.map((item) => ({
+        key: item.value,
+        value: item.value,
+        label: item.label(),
+        count: formatNumber(item.count(account) ?? 0),
+      }))}
+    />
+  )
+}
+
 /** Nội dung trang chi tiết tài khoản (đầu trang do page vẽ): số liệu, việc cần làm và các tab theo vai trò. */
 export default function AdminAccountDetail({ account }) {
   const { user } = useSession()
@@ -59,8 +84,9 @@ export default function AdminAccountDetail({ account }) {
   }, [activeTab, requestedTab, searchParams, setSearchParams])
 
   return (
-    <div className="grid min-w-0 gap-4">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       {account.role === 'employer' && <EmployerStats account={account} />}
+      {account.role === 'candidate' && <CandidateStats account={account} activeTab={activeTab} onOpenTab={openTab} />}
       {nextAction && nextAction.tone !== 'none' && (
         <Alert
           tone={NEXT_ACTION_TONES[nextAction.tone]}

@@ -7,31 +7,21 @@ import {
   InitialOnboardingStatus,
 } from '@/entities/account/admin-account'
 import { m } from '@/shared/config/i18n'
-import { formatMoney } from '@/shared/lib/format'
+import { formatDate, formatMoney } from '@/shared/lib/format'
 import { Button, EmptyState, QueryState, SkeletonBlock } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
+import { experienceLevelLabel, experienceText, jobSearchStatus, relocateText, workTypeLabel } from '../model/candidate-profile'
 import { hasProfileFields } from '../model/profile-value'
 import CompanyProfileCard from './CompanyProfileCard'
-import { ProfileFieldGrid, ProfileFieldSection } from './profile-field-display'
+import { ProfileFieldGrid, ProfileFieldSection, ProfileTextBlock } from './profile-field-display'
 
-const PROFILE_LABELS = {
+const EMPLOYER_PROFILE_LABELS = {
   position_title: 'Chức danh',
   company_role: 'Vai trò tại công ty',
   contact_phone: 'Số liên hệ',
   verified_phone: 'Số điện thoại đã xác minh',
   phone_verified_at: 'Xác minh điện thoại lúc',
-  date_of_birth: 'Ngày sinh',
   gender: 'Giới tính',
-  address: 'Địa chỉ',
-  headline: 'Tiêu đề nghề nghiệp',
-  bio: 'Giới thiệu',
-  career_objective: 'Mục tiêu nghề nghiệp',
-  current_position: 'Vị trí hiện tại',
-  experience_years: 'Số năm kinh nghiệm',
-  education_level: 'Trình độ học vấn',
-  portfolio_url: 'Portfolio',
-  github_url: 'GitHub',
-  linkedin_url: 'LinkedIn',
 }
 
 const CONSENT_LABELS = {
@@ -43,24 +33,41 @@ const CONSENT_LABELS = {
   marketing_decided_at: 'Quyết định marketing lúc',
 }
 
+// Nhãn tính lúc render để đổi ngôn ngữ không cần tải lại module.
+const candidatePersonalLabels = () => ({
+  phone: m.admin_candidate_field_phone(),
+  date_of_birth: m.admin_candidate_field_dob(),
+  gender: m.admin_candidate_field_gender(),
+  address: m.admin_candidate_field_address(),
+})
+const candidateCareerLabels = () => ({
+  headline: m.admin_candidate_field_headline(),
+  current_position: m.admin_candidate_field_current_position(),
+  experience: m.admin_candidate_field_experience(),
+  education_level: m.admin_candidate_field_education(),
+})
+const CANDIDATE_LINK_LABELS = { portfolio_url: 'Portfolio', github_url: 'GitHub', linkedin_url: 'LinkedIn' }
 // Tab "Nhu cầu tìm việc": mong muốn khai trên hồ sơ, rồi tiêu chí có cấu trúc (job_preference).
-const JOB_SEARCH_LABELS = {
-  job_search_status: 'Trạng thái tìm việc',
-  desired_position: 'Vị trí mong muốn',
+const jobSearchLabels = () => ({
+  job_search_status: m.admin_candidate_field_search_status(),
+  desired_position: m.admin_candidate_field_desired_position(),
   expected_salary_min: 'Lương mong muốn tối thiểu',
   expected_salary_max: 'Lương mong muốn tối đa',
-  preferred_location: 'Địa điểm mong muốn',
-  preferred_work_type: 'Hình thức làm việc',
-}
-
-const PREFERENCE_LABELS = {
+  preferred_location: m.admin_candidate_field_location(),
+  preferred_work_type: m.admin_candidate_field_work_type(),
+})
+const preferenceLabels = () => ({
   desired_position_other: 'Vị trí khác',
   desired_salary: 'Lương mong muốn',
   experience_level: 'Mức kinh nghiệm',
-  willing_to_relocate: 'Sẵn sàng chuyển nơi ở',
-  desired_specializations: 'Chuyên môn mong muốn',
+  willing_to_relocate: m.admin_candidate_field_relocate(),
+  desired_specializations: m.admin_candidate_field_specializations(),
   preferred_provinces: 'Tỉnh/thành mong muốn',
-}
+})
+
+const money = (value) => (value === null || value === undefined || value === '' ? value : formatMoney(value))
+// Ngày sinh bị che trả về dạng "***-15"; chỉ định dạng khi là ngày đầy đủ.
+const dateOnly = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value || '') ? formatDate(value) : value)
 
 function RevealButton({ reveal, onToggle }) {
   return (
@@ -81,30 +88,61 @@ function CompanySection({ company, revealButton }) {
 
 function PreferencesSection({ roleProfile }) {
   const preference = roleProfile?.job_preference
-  const salary = preference?.desired_salary_vnd ? formatMoney(preference.desired_salary_vnd) : null
+  const declared = {
+    ...roleProfile,
+    job_search_status: jobSearchStatus(roleProfile?.job_search_status)?.label ?? '',
+    expected_salary_min: money(roleProfile?.expected_salary_min),
+    expected_salary_max: money(roleProfile?.expected_salary_max),
+    preferred_work_type: workTypeLabel(roleProfile?.preferred_work_type),
+  }
   return (
     <Panel title={m.admin_account_tab_preferences()} bodyClassName="grid gap-4">
       <ProfileFieldSection title={m.admin_account_preferences_profile()}>
-        <ProfileFieldGrid data={roleProfile} labels={JOB_SEARCH_LABELS} />
+        <ProfileFieldGrid data={declared} labels={jobSearchLabels()} />
       </ProfileFieldSection>
       <ProfileFieldSection title={m.admin_account_preferences_structured()}>
         {preference
-          ? <ProfileFieldGrid data={{ ...preference, desired_salary: salary }} labels={PREFERENCE_LABELS} />
+          ? (
+              <ProfileFieldGrid
+                data={{
+                  ...preference,
+                  desired_salary: money(preference.desired_salary_vnd) ?? null,
+                  experience_level: experienceLevelLabel(preference.experience_level),
+                  willing_to_relocate: relocateText(preference.willing_to_relocate),
+                }}
+                labels={preferenceLabels()}
+              />
+            )
           : <p className="m-0 text-sm text-fg-faint">{m.admin_account_preferences_empty()}</p>}
       </ProfileFieldSection>
     </Panel>
   )
 }
 
-function ProfileSection({ isEmployer, roleProfile, revealButton }) {
-  const onboarding = isEmployer ? roleProfile?.initial_onboarding : null
+function CandidateProfileSection({ account, roleProfile, revealButton }) {
+  const personal = { phone: account?.phone ?? '', ...roleProfile, date_of_birth: dateOnly(roleProfile?.date_of_birth) }
+  const career = { ...roleProfile, experience: experienceText(roleProfile) }
   return (
-    <Panel
-      title={isEmployer ? 'Hồ sơ nhà tuyển dụng' : 'Hồ sơ cá nhân'}
-      description={m.admin_account_sensitive_note()}
-      actions={revealButton}
-      bodyClassName="grid gap-4"
-    >
+    <Panel title="Hồ sơ cá nhân" description={m.admin_account_sensitive_note()} actions={revealButton} bodyClassName="grid gap-4">
+      <ProfileFieldSection title={m.admin_account_profile_personal()}>
+        <ProfileFieldGrid data={personal} labels={candidatePersonalLabels()} />
+      </ProfileFieldSection>
+      <ProfileFieldSection title={m.admin_candidate_section_career()}>
+        <ProfileFieldGrid data={career} labels={candidateCareerLabels()} />
+      </ProfileFieldSection>
+      <ProfileFieldSection title={m.admin_candidate_field_links()}>
+        <ProfileFieldGrid data={roleProfile} labels={CANDIDATE_LINK_LABELS} />
+      </ProfileFieldSection>
+      <ProfileTextBlock label={m.admin_candidate_field_objective()} text={roleProfile?.career_objective} />
+      <ProfileTextBlock label={m.admin_candidate_field_bio()} text={roleProfile?.bio} />
+    </Panel>
+  )
+}
+
+function EmployerProfileSection({ roleProfile, revealButton }) {
+  const onboarding = roleProfile?.initial_onboarding
+  return (
+    <Panel title="Hồ sơ nhà tuyển dụng" description={m.admin_account_sensitive_note()} actions={revealButton} bodyClassName="grid gap-4">
       {onboarding && (
         <div className="flex flex-wrap items-start gap-x-4 gap-y-1.5 rounded-lg border border-line bg-subtle px-3 py-2.5">
           <span className="min-w-[140px] text-[13px] font-semibold leading-[22px] text-fg">{m.admin_recruiter_onboarding()}</span>
@@ -112,7 +150,7 @@ function ProfileSection({ isEmployer, roleProfile, revealButton }) {
         </div>
       )}
       <ProfileFieldSection title={m.admin_account_profile_personal()}>
-        <ProfileFieldGrid data={roleProfile} labels={PROFILE_LABELS} />
+        <ProfileFieldGrid data={roleProfile} labels={EMPLOYER_PROFILE_LABELS} />
       </ProfileFieldSection>
       {hasProfileFields(roleProfile, CONSENT_LABELS) && (
         <ProfileFieldSection title={m.admin_account_profile_consents()}>
@@ -142,7 +180,8 @@ export default function AccountProfilePanel({ publicId, account, section = 'prof
         const roleProfile = profile?.[account.role]
         if (section === 'company') return <CompanySection company={roleProfile?.company} revealButton={revealButton} />
         if (section === 'preferences') return <PreferencesSection roleProfile={roleProfile} />
-        return <ProfileSection isEmployer={account.role === 'employer'} roleProfile={roleProfile} revealButton={revealButton} />
+        if (account.role === 'employer') return <EmployerProfileSection roleProfile={roleProfile} revealButton={revealButton} />
+        return <CandidateProfileSection account={profile?.account} roleProfile={roleProfile} revealButton={revealButton} />
       }}
     </QueryState>
   )
