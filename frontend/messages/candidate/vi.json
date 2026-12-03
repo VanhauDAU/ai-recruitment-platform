@@ -300,5 +300,9 @@
   "candidate_personal_info_email_hint": "Email dùng để đăng nhập, không đổi được tại đây.",
   "candidate_cv_upload_drop_label": "Tải lên CV từ máy tính",
   "candidate_cv_source_file_label": "Chọn tệp CV",
-  "candidate_cv_source_remove_file": "Bỏ tệp đã chọn"
+  "candidate_cv_source_remove_file": "Bỏ tệp đã chọn",
+  "candidate_cv_saved_page_previous": "Trang trước",
+  "candidate_cv_saved_page_next": "Trang sau",
+  "candidate_cv_saved_page_counter": "Trang {page}/{total}",
+  "candidate_cv_saved_page_alt": "Ảnh xem trước {title} trang {page}"
 }

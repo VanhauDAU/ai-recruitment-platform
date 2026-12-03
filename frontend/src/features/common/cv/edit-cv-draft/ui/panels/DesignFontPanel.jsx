@@ -37,7 +37,7 @@ export default function DesignFontPanel({ editor, onStyle, onLocale }) {
 
     <label className="block">
       <span className="mb-2 block text-xs font-bold uppercase tracking-wide text-slate-500">Font chữ</span>
-      <Select aria-label="Font chữ CV" value={style.font_family} options={FONTS} optionRender={(option) => <span style={{ fontFamily: getCvFontStack(option.value) }}>{option.value}</span>} onChange={(font_family) => onStyle({ font_family })} className="w-full" size="lg" />
+      <Select aria-label="Font chữ CV" value={style.font_family} options={FONTS} onChange={(font_family) => onStyle({ font_family })} className="w-full" size="lg" />
     </label>
 
     <label className="block">

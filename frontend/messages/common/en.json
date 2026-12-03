@@ -124,5 +124,21 @@
   "common_not_found_home": "Back to home",
   "common_cv_builder_font_scale": "CV font size",
   "common_cv_builder_line_height": "CV line spacing",
-  "common_cv_builder_avatar_drop": "Upload a profile photo"
+  "common_cv_builder_avatar_drop": "Upload a profile photo",
+  "common_cv_format_toolbar": "Text formatting",
+  "common_cv_format_font": "Font",
+  "common_cv_format_size": "Font size",
+  "common_cv_format_size_down": "Decrease font size",
+  "common_cv_format_size_up": "Increase font size",
+  "common_cv_format_color": "Text color",
+  "common_cv_format_color_preset": "Color {color}",
+  "common_cv_format_color_custom": "More colors",
+  "common_cv_format_bold": "Bold (Ctrl+B)",
+  "common_cv_format_italic": "Italic (Ctrl+I)",
+  "common_cv_format_underline": "Underline (Ctrl+U)",
+  "common_cv_format_bullets": "Bulleted list",
+  "common_cv_format_idle_hint": "Click or select text on the CV to format it",
+  "common_cv_format_selection_hint": "Select text to format part of it",
+  "common_cv_export_save_first": "Save CV, then export PDF",
+  "common_cv_export_from_saved": "The PDF is created from the saved version"
 }

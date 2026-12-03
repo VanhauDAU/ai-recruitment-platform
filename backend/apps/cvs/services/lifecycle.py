@@ -23,6 +23,7 @@ from apps.cv_templates.services import (
 )
 
 from ..models import CvDraft, CvVersion, UserCv
+from .profile_prefill import prefill_from_candidate_profile
 from .quota import ensure_cv_quota
 from .versions import create_version, document_hash
 
@@ -94,6 +95,8 @@ def create_user_cv(
     else:
         content = _content_for_create(position, language, experience_band)
         content = overlay_actor_identity(content, actor, clear_demo_contacts=True)
+        # CV mới lấy sẵn ngày sinh, địa chỉ và ảnh đại diện của ứng viên.
+        content = prefill_from_candidate_profile(content, actor, with_avatar=True)
     try:
         document = compose_cv_document(
             template=template,

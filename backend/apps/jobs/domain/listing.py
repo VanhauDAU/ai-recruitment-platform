@@ -24,7 +24,9 @@ def best_jobs_rotation_bucket(seed):
 
     if seed.startswith('r') and seed[1:].isdigit() and int(seed[1:]) < BEST_JOBS_ROTATION_BUCKETS:
         return seed
-    bucket = int(hashlib.md5(seed.encode()).hexdigest(), 16) % BEST_JOBS_ROTATION_BUCKETS  # noqa: S324
+    # Chỉ chia nhóm xoay vòng tin, không dùng cho bảo mật.
+    digest = hashlib.md5(seed.encode(), usedforsecurity=False).hexdigest()
+    bucket = int(digest, 16) % BEST_JOBS_ROTATION_BUCKETS
     return f'r{bucket}'
 
 

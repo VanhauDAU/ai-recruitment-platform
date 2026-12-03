@@ -1,0 +1,57 @@
+/* Hình học của editor phải trùng bản in (CvDocumentPreview): mọi tín hiệu chỉnh
+   sửa vẽ bằng box-shadow/outline, không padding, viền hay chiều cao tối thiểu. */
+.cv-inline-text {
+  border-radius: 2px;
+  cursor: text;
+  min-width: 1ch;
+  outline: none;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.cv-inline-text:empty::before,
+.cv-rich-text:empty::before {
+  color: #94a3b8;
+  content: attr(data-placeholder);
+  font-weight: 400;
+  pointer-events: none;
+  text-transform: none;
+}
+
+.cv-inline-text:hover,
+.cv-rich-text:hover {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cv-theme) 45%, transparent);
+}
+
+.cv-inline-text:focus,
+.cv-rich-text:focus {
+  background: #fff;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cv-theme) 70%, transparent);
+}
+
+/* Ô/nội dung trống: bản in ẩn, editor chỉ hiện khi đang chọn mục hoặc đang gõ
+   trong mục — nên lúc không sửa, builder cao đúng bằng bản in. */
+:is(.cv-editor-section, .cv-editor-header):not([data-active='true'], :focus-within) .cv-empty-field,
+.cv-editor-section:not([data-active='true']) .cv-active-only,
+.cv-editor-section:not([data-active='true'], :focus-within, :hover) .cv-skill-level--empty {
+  display: none;
+}
+
+/* Mục chưa có nội dung vẫn hiện trong editor (để còn điền) nhưng mờ đi: không in. */
+.cv-unprinted-section:not([data-active='true'], :focus-within) {
+  opacity: 0.55;
+}
+
+.cv-section-add {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.cv-editor-section:is(:hover, :focus-within, [data-active='true']) > .cv-section-add {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cv-editor-section[data-active='true'] .cv-inactive-only {
+  display: none;
+}

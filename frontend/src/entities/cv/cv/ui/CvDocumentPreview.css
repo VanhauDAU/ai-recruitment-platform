@@ -271,3 +271,14 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Lớp đo của editor: bản in dựng ẩn ngoài màn hình (vẫn có layout thật) để chia
+   trang builder đúng như PDF. Không dùng display:none (mất kích thước). */
+.cv-document-preview__print-layer {
+  left: -100000px;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  visibility: hidden;
+  width: 210mm;
+}

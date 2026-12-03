@@ -1,4 +1,4 @@
-import { normalizeRuns, richTextV2 } from '@/entities/cv/cv'
+import { getCvFontStack, normalizeRuns, richTextV2 } from '@/entities/cv/cv'
 
 function colorToHex(value) {
   if (value?.startsWith('#')) return value.toUpperCase()
@@ -63,7 +63,8 @@ export function renderRichText(root, value) {
       if (marks.bold) span.style.fontWeight = '700'
       if (marks.italic) span.style.fontStyle = 'italic'
       if (marks.underline) span.style.textDecoration = 'underline'
-      if (marks.font_family) span.style.fontFamily = marks.font_family
+      // Cùng chuỗi font dự phòng với bản in để chữ rộng/hẹp như nhau.
+      if (marks.font_family) span.style.fontFamily = getCvFontStack(marks.font_family)
       if (marks.font_size_pt) span.style.fontSize = `${marks.font_size_pt}pt`
       if (marks.color) span.style.color = marks.color
       span.textContent = run.text

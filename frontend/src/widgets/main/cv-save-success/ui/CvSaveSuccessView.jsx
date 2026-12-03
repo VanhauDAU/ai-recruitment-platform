@@ -1,4 +1,4 @@
-import { ArrowRightIcon, CheckIcon, CircleCheckIcon, MapPinIcon, PencilIcon, RotateCwIcon, ShieldCheckIcon, StarIcon } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleCheckIcon, MapPinIcon, PencilIcon, RotateCwIcon, ShieldCheckIcon, StarIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { toBlob } from 'html-to-image'
 import { Link } from 'react-router'
@@ -7,6 +7,7 @@ import { formatLocations, formatSalary, getCvJobRecommendations, jobDetailPath }
 import { CvDownloadButton } from '@/features/main/cv/export-cv-pdf'
 import { RecruiterVisibilityControl } from '@/features/main/cv/update-recruiter-visibility'
 import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
+import { m } from '@/shared/config/i18n'
 import { Alert, Button, LoadingState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
 
 function displayCvTitle(title) {
@@ -27,12 +28,14 @@ function versionDocument(version) {
 function SavedVersionImage({ version, title, onError }) {
   const sourceRef = useRef(null)
   const onErrorRef = useRef(onError)
-  const [imageUrl, setImageUrl] = useState('')
+  // Ảnh của mọi trang (trước đây chỉ chụp trang 1 nên CV 2 trang trông như 1 trang).
+  const [imageUrls, setImageUrls] = useState([])
+  const [pageIndex, setPageIndex] = useState(0)
   onErrorRef.current = onError
 
   useEffect(() => {
     let active = true
-    let objectUrl = ''
+    const objectUrls = []
     const pendingFrames = new Set()
     const scheduleFrame = (callback) => {
       const requestFrame = globalThis.requestAnimationFrame || globalThis.setTimeout
@@ -59,25 +62,30 @@ function SavedVersionImage({ version, title, onError }) {
         if (!active) return
         await waitForNextPaint()
         if (!active) return
-        const page = sourceRef.current?.querySelector('.cv-document-preview__page')
-        if (!page) throw new Error('CV preview page is unavailable.')
-        const images = [...page.querySelectorAll('img')]
+        // Bộ chia trang đo lại sau khi font về: đợi thêm một nhịp để số trang ổn định.
+        await waitForNextPaint()
+        if (!active) return
+        const pages = [...(sourceRef.current?.querySelectorAll('.cv-document-preview__page') || [])]
+        if (!pages.length) throw new Error('CV preview page is unavailable.')
+        const images = pages.flatMap((page) => [...page.querySelectorAll('img')])
         await Promise.allSettled(images.map((image) => image.complete ? image.decode?.() : new Promise((resolve) => {
           image.addEventListener('load', resolve, { once: true })
           image.addEventListener('error', resolve, { once: true })
         })))
         if (!active) return
-        const blob = await toBlob(page, {
-          backgroundColor: '#ffffff',
-          cacheBust: false,
-          pixelRatio: 1,
-          width: page.scrollWidth,
-          height: page.scrollHeight,
-        })
-        if (!active) return
-        if (!blob) throw new Error('CV preview image is empty.')
-        objectUrl = globalThis.URL.createObjectURL(blob)
-        if (active) setImageUrl(objectUrl)
+        for (const page of pages) {
+          const blob = await toBlob(page, {
+            backgroundColor: '#ffffff',
+            cacheBust: false,
+            pixelRatio: 1,
+            width: page.scrollWidth,
+            height: page.scrollHeight,
+          })
+          if (!active) return
+          if (!blob) throw new Error('CV preview image is empty.')
+          objectUrls.push(globalThis.URL.createObjectURL(blob))
+        }
+        if (active) setImageUrls([...objectUrls])
       } catch {
         if (active) onErrorRef.current()
       }
@@ -86,14 +94,23 @@ function SavedVersionImage({ version, title, onError }) {
     return () => {
       active = false
       cancelPendingFrames()
-      if (objectUrl) globalThis.URL.revokeObjectURL(objectUrl)
+      objectUrls.forEach((url) => globalThis.URL.revokeObjectURL(url))
     }
   }, [version])
 
   return (
     <>
-      {imageUrl ? (
-        <img src={imageUrl} alt={`Ảnh xem trước ${title}`} className="h-full w-full object-contain object-top" />
+      {imageUrls.length ? (
+        <div className="relative h-full w-full">
+          <img src={imageUrls[Math.min(pageIndex, imageUrls.length - 1)]} alt={imageUrls.length > 1 ? m.candidate_cv_saved_page_alt({ title, page: Math.min(pageIndex, imageUrls.length - 1) + 1 }) : `Ảnh xem trước ${title}`} className="h-full w-full object-contain object-top" />
+          {imageUrls.length > 1 && (
+            <div className="absolute inset-x-0 bottom-2 flex items-center justify-center gap-2">
+              <button type="button" aria-label={m.candidate_cv_saved_page_previous()} disabled={pageIndex === 0} onClick={() => setPageIndex((index) => Math.max(0, index - 1))} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/95 text-slate-700 shadow ring-1 ring-slate-200 disabled:cursor-not-allowed disabled:opacity-40"><ChevronLeftIcon /></button>
+              <span className="rounded-full bg-slate-900/75 px-3 py-1 text-xs font-semibold text-white">{m.candidate_cv_saved_page_counter({ page: Math.min(pageIndex, imageUrls.length - 1) + 1, total: imageUrls.length })}</span>
+              <button type="button" aria-label={m.candidate_cv_saved_page_next()} disabled={pageIndex >= imageUrls.length - 1} onClick={() => setPageIndex((index) => Math.min(imageUrls.length - 1, index + 1))} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/95 text-slate-700 shadow ring-1 ring-slate-200 disabled:cursor-not-allowed disabled:opacity-40"><ChevronRightIcon /></button>
+            </div>
+          )}
+        </div>
       ) : (
         <div className="w-full px-8 text-center">
           <SkeletonImage className="!h-52 !w-full" />
@@ -106,7 +123,7 @@ function SavedVersionImage({ version, title, onError }) {
           rendererKey={version.template_renderer_key}
           assets={version.assets}
           editorChrome={false}
-          pageLabelVariant="badge"
+          pageLabelVariant="none"
         />
       </div>
     </>

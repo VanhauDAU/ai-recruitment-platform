@@ -2,7 +2,7 @@ import { GripVerticalIcon, XIcon } from 'lucide-react'
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
 import { message } from '@/shared/lib/toast'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router'
 import {
   addItem,
@@ -38,6 +38,7 @@ import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { fitZoom, useBuilderUi } from '../model/use-builder-ui'
 import { BUILDER_TOOLS } from '../model/builder-tools'
 import useCvDraftEditor from '../model/use-cv-draft-editor'
+import { useFlipMove } from '../model/use-flip-move'
 import AddSectionsPanel from './panels/AddSectionsPanel'
 import AiSuggestPanel from './panels/AiSuggestPanel'
 import CvProfilePanel from './panels/CvProfilePanel'
@@ -48,6 +49,7 @@ import SampleLibraryPanel from './panels/SampleLibraryPanel'
 import BuilderTopBar from './BuilderTopBar'
 import CvEditableCanvas from './canvas/CvEditableCanvas'
 import CanvasZoomControls from './canvas/CanvasZoomControls'
+import FormatToolbar from './canvas/FormatToolbar'
 import EditorSaveState from './EditorSaveState'
 import TemplateSwitcher from './TemplateSwitcher'
 import ToolSidebar from './ToolSidebar'
@@ -101,17 +103,31 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
   const { confirmationModal, requestConfirmation } = useConfirmAction()
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false)
   const [desktopPanelOpen, setDesktopPanelOpen] = useState(true)
-  const [editingTipOpen, setEditingTipOpen] = useState(true)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewDocument, setPreviewDocument] = useState(null)
   const [selection, setSelection] = useState(null)
   const [pendingFocus, setPendingFocus] = useState(null)
   const [activeDrag, setActiveDrag] = useState(null)
+  const canvasAreaRef = useRef(null)
+  const flip = useFlipMove(canvasAreaRef, builderUi.zoom)
+  // Sau khi document đổi (đã render chỗ mới), cho mục vừa lên/xuống trượt tới chỗ mới.
+  useLayoutEffect(() => { flip.play() }, [editor.document, flip])
   const dndSensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
+
+  // iOS phóng to khi focus chữ < 16px và không thu lại; ô sửa CV giữ cỡ chữ thật của
+  // CV (để ngắt dòng như bản in) nên chặn phóng tự động trong lúc ở builder.
+  // iOS ≥ 10 vẫn cho người dùng chụm hai ngón để phóng to.
+  useEffect(() => {
+    const viewport = globalThis.document.querySelector('meta[name="viewport"]')
+    if (!viewport) return undefined
+    const original = viewport.getAttribute('content') || ''
+    if (!/maximum-scale/.test(original)) viewport.setAttribute('content', `${original}, maximum-scale=1`)
+    return () => viewport.setAttribute('content', original)
+  }, [])
 
   useEffect(() => {
     if (!pendingFocus) return
@@ -158,7 +174,10 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     changeContent((current) => updatePersonalInfo(current, patch), 'Cập nhật thông tin cá nhân', { coalesceKey: `personal:${Object.keys(patch).join(',')}` })
   }
   const updateInlineStyle = (styleId, marks) => changeContent((current) => updateInlineTextStyle(current, styleId, marks), 'Định dạng văn bản', { coalesceKey: `inline-style:${styleId}` })
-  const selectContent = (nextSelection) => setSelection(nextSelection)
+  // Chọn lại đúng mục đang chọn không render lại cả canvas.
+  const selectContent = (nextSelection) => setSelection((current) => (
+    current?.sectionId === nextSelection?.sectionId && current?.itemId === nextSelection?.itemId ? current : nextSelection
+  ))
   const addCollectionItem = (instanceId, afterItemId = null) => {
     let itemId = null
     changeDocument((document) => {
@@ -413,13 +432,19 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     {['failed', 'conflict'].includes(editor.phase) && <div className="z-30 border-b border-slate-200 bg-white px-4 py-2"><EditorSaveState phase={editor.phase} error={editor.error} savedAt={editor.savedAt} onRetry={editor.retrySave} onReload={editor.reloadDraft} /></div>}
     <div className="flex min-h-0 flex-1 gap-3 px-3 pb-3">
       {isDesktop && <><ToolSidebar activeTool={builderUi.activeTool} onChange={chooseTool} />{desktopPanelOpen && <aside className="mt-4 w-[22rem] shrink-0 self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">{activePanel}</aside>}</>}
-      <main className="relative min-w-0 flex-1 overflow-auto px-4 py-5 pb-24 lg:px-8">
-        {editingTipOpen && <div className="mx-auto mb-2 flex h-8 max-w-full items-center justify-center bg-emerald-100 px-3 text-center text-xs font-medium text-emerald-700" style={{ width: `${210 * builderUi.zoom}mm` }}><span className="truncate"><strong>Gợi ý:</strong> Bôi đen văn bản để chỉnh sửa cỡ chữ và định dạng!</span><button type="button" aria-label="Đóng gợi ý chỉnh sửa" onClick={() => setEditingTipOpen(false)} className="ml-auto flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-emerald-200 text-[10px] text-emerald-700"><XIcon /></button></div>}
+      <main ref={canvasAreaRef} className="relative min-w-0 flex-1 overflow-auto px-4 pb-24 pt-3 lg:px-8" onClick={(event) => { if (event.target === event.currentTarget) setSelection(null) }}>
+        <FormatToolbar className="sticky top-0 z-30 mx-auto mb-3 max-w-full" style={{ width: `max(${210 * builderUi.zoom}mm, 22rem)` }} />
         <CvEditableCanvas
           editor={editor}
           zoom={builderUi.zoom}
-          onMoveItemDirection={(instanceId, itemId, direction) => changeDocument((document) => moveItemInLayout(document, instanceId, itemId, direction), 'Đổi thứ tự item')}
-          onMoveSectionDirection={(instanceId, direction) => changeDocument((document) => moveSection(document, instanceId, direction), 'Đổi thứ tự section')}
+          onMoveItemDirection={(instanceId, itemId, direction) => {
+            flip.capture(`item:${instanceId}:${itemId}`)
+            changeDocument((document) => moveItemInLayout(document, instanceId, itemId, direction), 'Đổi thứ tự item')
+          }}
+          onMoveSectionDirection={(instanceId, direction) => {
+            flip.capture(`section:${instanceId}`)
+            changeDocument((document) => moveSection(document, instanceId, direction), 'Đổi thứ tự section')
+          }}
           onRenameSection={(instanceId, title) => changeDocument((document) => renameSection(document, instanceId, title), 'Đổi tiêu đề section', { coalesceKey: `section-title:${instanceId}` })}
           onItemChange={(instanceId, itemId, patch) => changeContent((current) => updateItem(current, instanceId, itemId, patch), 'Cập nhật item', { coalesceKey: `item:${instanceId}:${itemId}:${Object.keys(patch).join(',')}` })}
           onAddItem={addCollectionItem}

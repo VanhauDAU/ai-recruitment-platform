@@ -8,6 +8,16 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — CV Builder khớp PDF và thao tác mượt hơn
+
+- Cỡ chữ gốc của trang CV cố định 14px: trước đây tính theo phần tử cha nên PDF (16px) to hơn builder ~14%, ngắt dòng và số trang khác nhau. CV đã lưu xuất lại sẽ nhỏ chữ hơn bản PDF cũ, đúng như khi soạn.
+- Builder chia trang theo đúng markup bản in (lớp đo ẩn), trang builder không còn cắt chữ; ô sửa không còn padding/viền/chiều cao tối thiểu, ô và nội dung trống chỉ hiện khi đang chọn mục. E2E `cv-builder-parity` so số trang, nội dung từng trang và chiều cao trang builder với trang in.
+- Bộ chia trang tính mục/ý bị ẩn khi in là 0px (trước ước lượng 72px) và đo cả margin dưới của ý (Tailwind 4 `space-y`). Định dạng ô ngắn (đậm, cỡ chữ…) ra cả PDF.
+- Thanh định dạng cố định đầu canvas thay thanh nổi: không che tiêu đề, không kẹt chỗ cũ khi di chuyển mục; cỡ chữ áp khi Enter, màu áp một lần, Ctrl+B/I/U. Lưu chờ 400ms không bị huỷ khi canvas render lại; hoàn tác lúc đang gõ hiện đúng giá trị.
+- Nút lên/xuống tính trên toàn vùng, mục trượt tới chỗ mới; hoàn tác về đúng bản đã lưu hiện "Đã lưu"; mục không đổi không render lại.
+- Màn "Lưu CV thành công" xem được mọi trang; trang in chờ font trước khi chia trang; "Xuất PDF" khi chưa lưu thành "Lưu CV rồi xuất PDF".
+- CV mới lấy sẵn ngày sinh, địa chỉ và ảnh đại diện từ hồ sơ ứng viên (chỉ ảnh trong kho media hệ thống).
+
 #### Changed — Cổng ứng viên bỏ antd, giữ nguyên giao diện (đợt 2/4)
 
 - Toàn bộ `pages|widgets|features/main`, trình sửa CV và form tài khoản dùng design system; form antd chuyển sang react-hook-form (`useAppForm`, `FormField`); icon antd sang lucide. Số tệp còn import antd: 358 → 177 (chỉ còn cổng quản trị và phần dùng chung của nó).
