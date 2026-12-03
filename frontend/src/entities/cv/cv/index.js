@@ -1,6 +1,7 @@
 export * from './api/cv.api'
 export * from './api/cv.keys'
 export * from './model/cv-choice'
+export * from './model/cv-title'
 export * from './model/document'
 export * from './model/document-validation'
 export * from './model/history'

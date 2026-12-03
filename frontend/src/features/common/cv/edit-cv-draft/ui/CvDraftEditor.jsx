@@ -46,6 +46,7 @@ import CvLegacyDraftEditor from './CvLegacyDraftEditor'
 import SampleLibraryPanel from './panels/SampleLibraryPanel'
 import BuilderTopBar from './BuilderTopBar'
 import CvEditableCanvas from './canvas/CvEditableCanvas'
+import CvTitleDialog from './CvTitleDialog'
 import CanvasZoomControls from './canvas/CanvasZoomControls'
 import FormatToolbar from './canvas/FormatToolbar'
 import EditorSaveState from './EditorSaveState'
@@ -64,7 +65,7 @@ function selectionInDocument(selection, document) {
 }
 
 function ToolPanel({ title, children, onClose, fullHeight = false }) {
-  return <section className={`grid min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-white ${fullHeight ? 'h-full' : 'max-h-[calc(100vh-5.5rem)]'}`}>
+  return <section className={`grid min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-white ${fullHeight ? 'h-full' : ''}`}>
     <header className="flex h-[52px] shrink-0 items-center justify-between border-b border-slate-100 px-4">
       <h2 className="text-[15px] font-extrabold text-slate-800">{title}</h2>
       <button type="button" aria-label="Đóng bảng công cụ" onClick={onClose} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"><XIcon /></button>
@@ -82,6 +83,7 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
   const [desktopPanelOpen, setDesktopPanelOpen] = useState(true)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewDocument, setPreviewDocument] = useState(null)
+  const [titleRequest, setTitleRequest] = useState(null)
   const [selection, setSelection] = useState(null)
   const validSelection = selectionInDocument(selection, editor.document)
   if (validSelection !== selection) setSelection(validSelection)
@@ -267,18 +269,20 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     if (isDesktop) setDesktopPanelOpen(true)
     else setMobilePanelOpen(true)
   }
-  const saveCv = createSaveCvHandler({ editor, onSaved, requestConfirmation })
+  const saveCv = createSaveCvHandler({ editor, onSaved, requestConfirmation, requestCvTitle: setTitleRequest })
 
+  // Khung dùng overflow-clip (không phải hidden): focus/scrollIntoView không thể cuộn
+  // ngầm nó, nếu không thanh Lưu CV trượt khuất sau header website.
   return <BuilderDndContext
     document={editor.document}
     onAddSection={(sectionKey, placement) => addSectionAndSelect(sectionKey, undefined, placement)}
     onMoveSection={(instanceId, placement) => moveSectionToTargetRegion(instanceId, placement.regionId, placement.index)}
     onMoveItem={(instanceId, itemId, targetIndex) => changeDocument((document) => moveItemToIndexInLayout(document, instanceId, itemId, targetIndex), 'Kéo item')}
-  ><div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#eef0f3]">
+  ><div className="flex h-full min-h-0 flex-col overflow-clip bg-[#eef0f3]">
     <BuilderTopBar editor={editor} onSave={saveCv} onPreview={() => { setPreviewDocument(editor.flushPendingEdits() || editor.document); setPreviewOpen(true) }} />
     {['failed', 'conflict'].includes(editor.phase) && <div className="z-30 border-b border-slate-200 bg-white px-4 py-2"><EditorSaveState phase={editor.phase} error={editor.error} savedAt={editor.savedAt} onRetry={editor.retrySave} onReload={editor.reloadDraft} /></div>}
     <div className="flex min-h-0 flex-1 gap-3 px-3 pb-3">
-      {isDesktop && <><ToolSidebar activeTool={builderUi.activeTool} onChange={chooseTool} />{desktopPanelOpen && <aside className="mt-4 w-[22rem] shrink-0 self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">{activePanel}</aside>}</>}
+      {isDesktop && <><ToolSidebar activeTool={builderUi.activeTool} onChange={chooseTool} />{desktopPanelOpen && <aside className="mt-4 flex max-h-[calc(100%-1rem)] w-[22rem] shrink-0 flex-col self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">{activePanel}</aside>}</>}
       <main ref={canvasAreaRef} className="relative min-w-0 flex-1 overflow-auto px-4 pb-24 pt-3 lg:px-8" onClick={(event) => { if (event.target === event.currentTarget) setSelection(null) }}>
         <FormatToolbar className="sticky top-0 z-30 mx-auto mb-3 max-w-full" style={{ width: `max(${210 * builderUi.zoom}mm, 22rem)` }} />
         <CvEditableCanvas
@@ -309,6 +313,7 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     {!isDesktop && <div className="fixed inset-x-0 bottom-0 z-40"><ToolSidebar mobile activeTool={builderUi.activeTool} onChange={chooseTool} /></div>}
     <Sheet side="bottom" closePlacement="start" flush title={activeTitle} open={!isDesktop && mobilePanelOpen} onClose={() => setMobilePanelOpen(false)} className="h-[736px] max-h-[85dvh]">{activePanel}</Sheet>
     {confirmationModal}
+    {titleRequest && <CvTitleDialog request={titleRequest} onClose={() => setTitleRequest(null)} />}
     <Dialog open={previewOpen} onClose={() => { setPreviewOpen(false); setPreviewDocument(null) }} className="[--ds-dialog-width:1000px] !max-w-[96vw]" bodyClassName="max-h-[82vh] overflow-auto !bg-slate-200 !p-6" title="Xem trước CV"><CvDocumentPreview document={previewDocument || editor.document} rendererKey={editor.cv.template_renderer_key || editor.cv.template_version} assets={editor.assets} /></Dialog>
   </div></BuilderDndContext>
 }

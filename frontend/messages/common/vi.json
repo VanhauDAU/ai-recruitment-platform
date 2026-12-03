@@ -175,5 +175,14 @@
   "common_cv_format_align_left": "Căn trái",
   "common_cv_format_align_center": "Căn giữa",
   "common_cv_format_align_right": "Căn phải",
-  "common_cv_format_align_justify": "Căn đều hai bên"
+  "common_cv_format_align_justify": "Căn đều hai bên",
+  "common_cv_untitled_title": "CV chưa đặt tên",
+  "common_cv_suggested_title": "CV của {name}",
+  "common_cv_title_dialog_title": "Đặt tên cho CV của bạn",
+  "common_cv_title_dialog_hint": "Việc đặt tên cho CV sẽ khiến việc quản lý CV trở nên dễ dàng hơn.",
+  "common_cv_title_dialog_label": "Tên CV của bạn",
+  "common_cv_title_dialog_placeholder": "Ví dụ: CV Marketing - Nguyễn An",
+  "common_cv_title_dialog_required": "Vui lòng nhập tên CV.",
+  "common_cv_title_dialog_continue": "Tiếp tục",
+  "common_cv_title_dialog_incomplete": "Một số mục chưa có nội dung: {sections}. Các mục trống sẽ tự động được ẩn khi xem hoặc tải CV."
 }

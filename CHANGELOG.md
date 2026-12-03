@@ -8,6 +8,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Fixed — Trình sửa CV: thanh Lưu CV bị header che, hỏi tên CV khi lưu
+
+- Bảng công cụ bên trái (Thêm mục…) cao hơn khung builder ~50px; bấm/gõ ở phần đáy bảng làm trình duyệt cuộn ngầm khung `overflow-hidden`, thanh "Lưu CV" trượt khuất sau header website. Bảng nay giới hạn theo chiều cao khung, khung builder và layout dùng `overflow-clip` để không thể bị cuộn ngầm. Smoke `cv-builder-chrome.spec.js` giữ hồi quy.
+- CV mới (từ mẫu, nội dung cũ hay tệp tải lên) mang tên tạm "CV chưa đặt tên". Lần bấm "Lưu CV" đầu tiên mở hộp "Đặt tên cho CV của bạn" điền sẵn và bôi đen "CV của {họ tên trên CV}"; Enter/Tiếp tục đổi tên rồi lưu, trang "Lưu CV thành công" nhận tên mới. Chuỗi giao diện vào `messages/common` (vi/en); tên tạm ở cả hai ngôn ngữ đều được coi là chưa đặt tên.
+
 #### Changed — Ô tìm việc làm và popup gợi ý thông minh hơn
 
 - `GET /public/jobs/suggest/` trả thêm nhóm gợi ý (bổ sung, `suggestions` giữ nguyên): `companies` (công ty có tin đang tuyển, logo, số tin), `categories` (ngành nghề đang hoạt động khớp tên, số tin), `did_you_mean` (gõ sai/không dấu liền như "ketoan", "markting" → cụm từ gần nhất trong tên tin, dùng pg_trgm) và `popular` khi ô trống (vị trí nhiều tin đang tuyển nhất). Selector mới `jobs.selectors.search_suggest`.
