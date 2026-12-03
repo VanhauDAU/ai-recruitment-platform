@@ -33,7 +33,7 @@
   "employer_company_join_cancelled": "Join request cancelled.",
   "employer_company_join_cancel_failed": "Couldn't cancel the request right now.",
   "employer_company_join_pending_title": "Waiting for approval to join {company}",
-  "employer_company_join_pending_subtitle": "Sent at {time}. {decider} Once approved, submit your documents to verify your account (a separate step reviewed by an administrator).",
+  "employer_company_join_pending_subtitle": "{decider} Once approved, submit your documents to verify your account (a separate step reviewed by an administrator).",
   "employer_company_join_decider_admin": "The company has no verified manager yet, so a ProCV administrator will review it.",
   "employer_company_join_decider_owner": "The company manager will review it.",
   "employer_company_join_cancel": "Cancel request",
