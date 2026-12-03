@@ -9,9 +9,6 @@ vi.mock('@/entities/campaign/campaign', () => ({
   campaignKeys: { health: (id) => ['campaigns', 'health', id] },
   getCampaignHealth,
 }))
-vi.mock('@/features/employer/campaign/export-campaign-report', () => ({
-  CampaignReportExport: () => <button type="button">Tải Excel</button>,
-}))
 
 const HEALTH = {
   status: 'off_track',

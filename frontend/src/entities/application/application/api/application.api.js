@@ -93,7 +93,7 @@ export async function exportRecruiterApplications(params = {}) {
   return {
     blob: data,
     filename: headers['content-disposition']?.match(/filename="?([^"]+)"?/)?.[1]
-      || `danh-sach-cv-${new Date().toISOString().slice(0, 10)}.csv`,
+      || `danh-sach-ho-so-${new Date().toISOString().slice(0, 10)}.xlsx`,
   }
 }
 

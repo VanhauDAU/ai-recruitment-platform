@@ -13,8 +13,8 @@ import {
 import AccountAdvancedFilters from './AccountAdvancedFilters'
 import FilterPopover, { AppliedFilters } from './FilterPopover'
 
-/** Tìm kiếm, trạng thái, bộ lọc nâng cao, lọc nhanh và chip các điều kiện đang áp dụng. */
-export default function AccountListToolbar({ list, recruiterOnly = false, quickItems, quickValue, onQuick }) {
+/** Tìm kiếm, trạng thái, bộ lọc nâng cao, lọc nhanh và chip các điều kiện đang áp dụng; `dataActions` ở cuối hàng. */
+export default function AccountListToolbar({ list, recruiterOnly = false, quickItems, quickValue, onQuick, dataActions }) {
   const { filters } = list
   const count = advancedCount(filters, recruiterOnly)
   const chips = [
@@ -49,7 +49,12 @@ export default function AccountListToolbar({ list, recruiterOnly = false, quickI
             onChange={list.setSearch}
           />
         )}
-        end={list.hasFilters && <Button variant="ghost" onClick={list.clear}>{m.admin_account_list_clear_filters()}</Button>}
+        end={(
+          <>
+            {list.hasFilters && <Button variant="ghost" onClick={list.clear}>{m.admin_account_list_clear_filters()}</Button>}
+            {dataActions}
+          </>
+        )}
       >
         <div className="w-full sm:w-44">
           <Select

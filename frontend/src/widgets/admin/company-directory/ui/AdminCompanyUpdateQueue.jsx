@@ -8,9 +8,10 @@ import {
 import { adminPath } from '@/shared/config/portals'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { Alert, Badge, EmptyState, Pagination, QueryState, SearchInput, Select } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
-import { companyUpdateColumns, UPDATE_STATUS_OPTIONS } from './company-update-columns'
+import { COMPANY_UPDATE_EXPORT_COLUMNS, companyUpdateColumns, UPDATE_STATUS_OPTIONS } from './company-update-columns'
 
 const PAGE_SIZE = 20
 const DEFAULT_ORDERING = '-updated_at'
@@ -60,6 +61,15 @@ export default function AdminCompanyUpdateQueue() {
             onChange={list.setSearch}
             aria-label="Tìm yêu cầu cập nhật"
             placeholder="Tìm email người gửi, tên công ty hoặc mã số thuế"
+          />
+        )}
+        end={(
+          <DataActions
+            rows={query.data?.results || []}
+            columns={COMPANY_UPDATE_EXPORT_COLUMNS}
+            filename={`yeu-cau-cap-nhat-cong-ty-trang-${list.page}`}
+            onRefresh={() => query.refetch()}
+            refreshing={query.isFetching}
           />
         )}
       >

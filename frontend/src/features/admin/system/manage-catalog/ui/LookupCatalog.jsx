@@ -12,6 +12,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 import { Button, EmptyState, IconButton, Input, QueryState, Select, Switch } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 import { BENEFIT_CATEGORIES, LOOKUPS, notifyWithUndo } from '../model/catalog'
@@ -129,6 +130,16 @@ export default function LookupCatalog({ kind }) {
       },
     },
   ].filter(Boolean)
+  const exportColumns = [
+    { key: 'name', label: m.admin_catalog_col_name() },
+    config.extra === 'category' && {
+      label: m.admin_catalog_benefit_category(),
+      value: (row) => BENEFIT_CATEGORIES.find((item) => item.value === row.category)?.label || row.category,
+    },
+    config.extra === 'code' && { key: 'code', label: m.admin_catalog_language_code() },
+    { label: m.admin_catalog_col_usage(), value: config.usage },
+    { key: 'is_active', label: m.admin_catalog_col_active() },
+  ].filter(Boolean)
 
   return (
     <Panel flush>
@@ -144,22 +155,32 @@ export default function LookupCatalog({ kind }) {
           />
         )}
         end={(
-          <form
-            className="flex flex-wrap gap-2"
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (draft.name.trim() && (!config.extra || draft.extra.trim())) create.mutate()
-            }}
-          >
-            <Input className="min-w-48 flex-1" value={draft.name} maxLength={255} placeholder={config.placeholder()} aria-label={config.placeholder()} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
-            {config.extra === 'category' && (
-              <Select aria-label={m.admin_catalog_benefit_category()} value={draft.extra} options={BENEFIT_CATEGORIES} onChange={(extra) => setDraft({ ...draft, extra })} className="w-44" />
-            )}
-            {config.extra === 'code' && (
-              <Input className="w-28" value={draft.extra} maxLength={20} placeholder={m.admin_catalog_language_code()} aria-label={m.admin_catalog_language_code()} onChange={(event) => setDraft({ ...draft, extra: event.target.value })} />
-            )}
-            <Button type="submit" variant="primary" icon={<PlusIcon aria-hidden />} loading={create.isPending}>{m.admin_catalog_add()}</Button>
-          </form>
+          <>
+            <form
+              className="flex flex-wrap gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                if (draft.name.trim() && (!config.extra || draft.extra.trim())) create.mutate()
+              }}
+            >
+              <Input className="min-w-48 flex-1" value={draft.name} maxLength={255} placeholder={config.placeholder()} aria-label={config.placeholder()} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
+              {config.extra === 'category' && (
+                <Select aria-label={m.admin_catalog_benefit_category()} value={draft.extra} options={BENEFIT_CATEGORIES} onChange={(extra) => setDraft({ ...draft, extra })} className="w-44" />
+              )}
+              {config.extra === 'code' && (
+                <Input className="w-28" value={draft.extra} maxLength={20} placeholder={m.admin_catalog_language_code()} aria-label={m.admin_catalog_language_code()} onChange={(event) => setDraft({ ...draft, extra: event.target.value })} />
+              )}
+              <Button type="submit" variant="primary" icon={<PlusIcon aria-hidden />} loading={create.isPending}>{m.admin_catalog_add()}</Button>
+            </form>
+            {/* Ô tìm giữ trong state cục bộ nên không có liên kết chia sẻ. */}
+            <DataActions
+              rows={visible}
+              columns={exportColumns}
+              filename={config.file}
+              onRefresh={() => query.refetch()}
+              refreshing={query.isFetching}
+            />
+          </>
         )}
       />
       {reorderable && <p className="px-3 pt-2 text-xs text-fg-subtle">{m.admin_catalog_benefit_order_help()}</p>}

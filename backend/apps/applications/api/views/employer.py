@@ -1,5 +1,3 @@
-import csv
-
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
@@ -11,10 +9,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.api.permissions import IsEmployer
-from apps.employers.services import ensure_recruiter_candidate_data_access
+from apps.employers.services import ensure_recruiter_candidate_data_access, get_or_create_recruiter
 from apps.matching.selectors import application_cv_profile, application_match_detail
-from common.files.csv_cells import safe_csv_cell
+from common.files.xlsx_report import DATETIME, Column, Sheet, build_report_xlsx, exported_at_text
 from common.security.signals import emit_security_event
+from common.vietnam_time import vietnam_today
 
 from ...models import Application
 from ...selectors import (
@@ -118,10 +117,15 @@ class EmployerApplicationBulkStatusView(APIView):
         return Response({'changed': changed, 'skipped': skipped})
 
 
+XLSX_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+# Một tệp Excel có định dạng dựng trong bộ nhớ: giới hạn để request không kéo dài.
+EXPORT_ROW_LIMIT = 5000
+
+
 @extend_schema(
     tags=['applications'],
-    summary='Xuất danh sách hồ sơ ứng tuyển ra CSV',
-    responses={(200, 'text/csv'): OpenApiTypes.BINARY},
+    summary='Xuất danh sách hồ sơ ứng tuyển ra Excel (theo bộ lọc đang chọn)',
+    responses={(200, XLSX_CONTENT_TYPE): OpenApiTypes.BINARY},
 )
 class EmployerApplicationExportView(APIView):
     permission_classes = [IsEmployer]
@@ -136,38 +140,62 @@ class EmployerApplicationExportView(APIView):
         )
         if public_ids := [value for value in request.query_params.getlist('ids') if value]:
             queryset = queryset.filter(public_id__in=public_ids)
+        total = queryset.count()
         emit_security_event(
             'pii_access',
             request=request,
             user=request.user,
-            metadata={'resource': 'applications_csv', 'count': queryset.count()},
+            metadata={'resource': 'applications_csv', 'count': total},
         )
-        response = HttpResponse(content_type='text/csv; charset=utf-8')
-        response['Content-Disposition'] = 'attachment; filename="campaign-applications.csv"'
-        response.write('\ufeff')
-        writer = csv.writer(response)
-        writer.writerow(
+        rows = [
+            (
+                application.candidate.full_name or application.candidate.email,
+                application.candidate.email,
+                application.job.title,
+                application.submitted_cv_title,
+                application.get_status_display(),
+                application.applied_at,
+            )
+            for application in queryset.select_related('candidate', 'job')[:EXPORT_ROW_LIMIT]
+        ]
+        company = get_or_create_recruiter(request.user).company
+        meta = [
+            (_('Đơn vị'), company.display_name if company else _('Nhà tuyển dụng trên ProCV')),
+            (
+                _('Phạm vi'),
+                _('Các hồ sơ được chọn') if public_ids else _('Theo bộ lọc và sắp xếp đang chọn'),
+            ),
+            (_('Người xuất'), (request.user.full_name or '').strip() or request.user.email),
+            (_('Thời gian xuất'), exported_at_text()),
+            (_('Số hồ sơ'), f'{len(rows):,}'.replace(',', '.')),
+        ]
+        title = _('Danh sách hồ sơ ứng tuyển')
+        content = build_report_xlsx(
             [
-                _('Ứng viên'),
-                'Email',
-                _('Tin tuyển dụng'),
-                _('CV đã nộp'),
-                _('Trạng thái'),
-                _('Ngày ứng tuyển'),
+                Sheet(
+                    name=_('Hồ sơ ứng tuyển'),
+                    title=title,
+                    columns=[
+                        Column(_('Ứng viên')),
+                        Column('Email'),
+                        Column(_('Tin tuyển dụng')),
+                        Column(_('CV đã nộp')),
+                        Column(_('Trạng thái')),
+                        Column(_('Ngày ứng tuyển'), DATETIME),
+                    ],
+                    rows=rows,
+                    meta=meta,
+                    note=_(
+                        'Chỉ xuất {limit} hồ sơ đầu tiên trong {total} hồ sơ khớp bộ lọc.'
+                    ).format(limit=EXPORT_ROW_LIMIT, total=total)
+                    if total > EXPORT_ROW_LIMIT
+                    else '',
+                )
             ]
         )
-        for application in queryset.iterator(chunk_size=200):
-            # Mọi ô do người dùng nhập đều qua safe_csv_cell (chặn công thức).
-            writer.writerow(  # nosemgrep: python.django.security.injection.csv-writer-injection.csv-writer-injection
-                [
-                    safe_csv_cell(application.candidate.full_name or application.candidate.email),
-                    safe_csv_cell(application.candidate.email),
-                    safe_csv_cell(application.job.title),
-                    safe_csv_cell(application.submitted_cv_title),
-                    safe_csv_cell(application.get_status_display()),
-                    application.applied_at.isoformat(),
-                ]
-            )
+        filename = f'danh-sach-ho-so-{vietnam_today():%Y-%m-%d}.xlsx'
+        response = HttpResponse(content, content_type=XLSX_CONTENT_TYPE)
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
         return response
 
 

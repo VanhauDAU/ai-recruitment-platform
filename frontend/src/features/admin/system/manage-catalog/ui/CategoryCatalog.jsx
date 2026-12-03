@@ -7,6 +7,7 @@ import { m } from '@/shared/config/i18n'
 import { formatNumber } from '@/shared/lib/format'
 import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, IconButton, Input, QueryState, Select, Switch } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 import { STATUS_OPTIONS, notifyWithUndo } from '../model/catalog'
@@ -27,6 +28,15 @@ const TYPE_OPTIONS = [
   ...Object.entries(CATEGORY_TYPES).map(([value, type]) => ({ value, label: type.label() })),
 ]
 const FILTER_CLASS = 'min-w-36 flex-1 sm:flex-none sm:w-48'
+// Excel xuất cả cây đang lọc thành dòng phẳng; `parentName` ghép từ danh sách gốc.
+const EXPORT_COLUMNS = [
+  { key: 'name', label: m.admin_catalog_col_name() },
+  { key: 'name_en', label: m.admin_catalog_name_en() },
+  { label: m.admin_catalog_col_type(), value: (category) => CATEGORY_TYPES[category.category_type]?.label() || category.category_type },
+  { key: 'parentName', label: m.admin_catalog_group_parent() },
+  { label: m.admin_catalog_col_jobs(), value: (category) => category.branch_job_count ?? category.job_count },
+  { label: m.admin_catalog_col_active(), value: (category) => category.status === 'active' },
+]
 const stop = (event) => event.stopPropagation()
 
 function Highlight({ text, term }) {
@@ -58,6 +68,10 @@ export default function CategoryCatalog() {
   )
   const allBranches = useMemo(() => branchKeys(visible), [visible])
   const openKeys = new Set(filtering ? allBranches : expanded)
+  const exportRows = useMemo(() => {
+    const names = new Map(categories.map((category) => [category.id, category.name]))
+    return visibleRows(visible, new Set(allBranches)).map((category) => ({ ...category, parentName: names.get(category.parent) }))
+  }, [categories, visible, allBranches])
 
   const update = useMutation({
     mutationFn: ({ category, changes }) => updateAdminJobCategory(category.id, changes),
@@ -175,6 +189,14 @@ export default function CategoryCatalog() {
               </Button>
             )}
             <Button variant="primary" icon={<PlusIcon aria-hidden />} onClick={() => setEditing({ parent: null })}>{m.admin_catalog_add_group()}</Button>
+            {/* Bộ lọc giữ trong state cục bộ nên không có liên kết chia sẻ. */}
+            <DataActions
+              rows={exportRows}
+              columns={EXPORT_COLUMNS}
+              filename="nganh-nghe"
+              onRefresh={() => query.refetch()}
+              refreshing={query.isFetching}
+            />
           </>
         )}
       >

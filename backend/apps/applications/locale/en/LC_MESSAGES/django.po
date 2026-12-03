@@ -61,6 +61,36 @@ msgstr "You cannot submit more applications right now."
 msgid "CV này là tệp tải lên, hãy tải tệp gốc."
 msgstr "This CV is an uploaded file. Please download the original file."
 
+msgid "Danh sách hồ sơ ứng tuyển"
+msgstr "Job applications"
+
+msgid "Đơn vị"
+msgstr "Organization"
+
+msgid "Phạm vi"
+msgstr "Scope"
+
+msgid "Người xuất"
+msgstr "Exported by"
+
+msgid "Thời gian xuất"
+msgstr "Exported at"
+
+msgid "Số hồ sơ"
+msgstr "Applications"
+
+msgid "Nhà tuyển dụng trên ProCV"
+msgstr "Employer on ProCV"
+
+msgid "Các hồ sơ được chọn"
+msgstr "Selected applications"
+
+msgid "Theo bộ lọc và sắp xếp đang chọn"
+msgstr "Current filters and sorting"
+
+msgid "Hồ sơ ứng tuyển"
+msgstr "Applications"
+
 msgid "Tin tuyển dụng"
 msgstr "Job posting"
 
@@ -72,6 +102,9 @@ msgstr "Status"
 
 msgid "Ngày ứng tuyển"
 msgstr "Applied on"
+
+msgid "Chỉ xuất {limit} hồ sơ đầu tiên trong {total} hồ sơ khớp bộ lọc."
+msgstr "Only the first {limit} of {total} matching applications are exported."
 
 msgid "Mới"
 msgstr "New"

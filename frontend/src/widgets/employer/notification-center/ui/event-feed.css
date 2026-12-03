@@ -1,0 +1,10 @@
+/* Cột lọc nhóm của trang thông báo/nhật ký: trên desktop là một khối nền như Panel bên cạnh. */
+@media (min-width: 64rem) {
+  .ef-nav {
+    gap: 2px;
+    padding: 6px;
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-radius-panel);
+    background: var(--ds-surface);
+  }
+}

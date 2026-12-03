@@ -23,7 +23,7 @@ const QUICK_ITEMS = () => [
   { value: 'unverified_phone', label: m.admin_verify_queue_chip_no_phone() },
 ]
 const CLEARED_ADVANCED = { document_type: '', phone_verified: '', age: '', submitted_from: '', submitted_to: '' }
-const CSV_COLUMNS = () => [
+const EXPORT_COLUMNS = () => [
   { key: 'public_id', label: m.admin_verify_queue_csv_id() },
   { key: 'full_name', label: m.admin_verify_queue_csv_name() },
   { key: 'email', label: 'Email' },
@@ -47,7 +47,7 @@ function SelectField({ label, value, options, onChange }) {
   )
 }
 
-/** Tìm kiếm, trạng thái, bộ lọc nâng cao, lọc nhanh theo thời gian chờ và xuất CSV của hàng chờ. */
+/** Tìm kiếm, trạng thái, bộ lọc nâng cao, lọc nhanh theo thời gian chờ và xuất Excel của hàng chờ. */
 export default function VerificationQueueToolbar({ filters, rows, searchInput, onSearchChange, onPatch, onClear, onRefresh, refreshing }) {
   const advancedCount = [filters.document_type, filters.phone_verified, filters.age, filters.submitted_from].filter(Boolean).length
   const chip = (key, label, value, cleared = { [key]: '' }) => value && { key, label, value, onRemove: () => onPatch(cleared) }
@@ -81,7 +81,7 @@ export default function VerificationQueueToolbar({ filters, rows, searchInput, o
             {hasCustomVerificationFilters(filters) && <Button variant="ghost" onClick={onClear}>{m.admin_verify_queue_clear_filters()}</Button>}
             <DataActions
               rows={rows}
-              columns={CSV_COLUMNS()}
+              columns={EXPORT_COLUMNS()}
               filename={`xac-thuc-ntd-trang-${filters.page}`}
               exportLabel={m.admin_verify_queue_export_scope({ count: rows.length, page: filters.page })}
               onRefresh={onRefresh}

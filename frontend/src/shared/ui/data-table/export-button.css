@@ -1,0 +1,31 @@
+/* Nút xuất Excel / In (ExportButton). Nằm trong chunk lười của trang danh sách, không vào CSS khởi tạo.
+   Gấp đôi class để thắng .ds-btn--secondary và trạng thái hover của nó. */
+.ds-btn.ds-export-btn { font-weight: 600; }
+
+.ds-btn.ds-export-btn--excel {
+  border-color: #107c41;
+  background: #107c41;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgb(16 124 65 / 0.3);
+}
+.ds-btn.ds-export-btn--excel:hover:not(:disabled, [aria-disabled='true']) {
+  border-color: #0b5c30;
+  background: #0b5c30;
+  color: #ffffff;
+}
+
+.ds-btn.ds-export-btn--print {
+  border-color: #bfdbfe;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+.ds-btn.ds-export-btn--print:hover:not(:disabled, [aria-disabled='true']) {
+  border-color: #93c5fd;
+  background: #dbeafe;
+  color: #1e3a8a;
+}
+
+@media (max-width: 639.98px) {
+  .ds-btn.ds-export-btn:has(.ds-export-btn__label) { padding-inline: 0; width: var(--ds-btn-h); }
+  .ds-export-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

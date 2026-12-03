@@ -73,7 +73,7 @@ HTTP ở `api/views/moderation.py`, `api/views/reports.py`; đối chiếu nội
 - Cột: tin (kèm mã và link trang công khai), công ty, nhà tuyển dụng, trạng
   thái (tag Quá hạn, Tạm giữ), tín hiệu (số báo cáo chờ, số tin đã đăng của
   người đăng), hạn nhận hồ sơ, tạo lúc, đăng lần đầu lúc, số ứng tuyển.
-- Bảng không có nút quyết định; admin mở chi tiết trước khi xử lý. Có xuất CSV
+- Bảng không có nút quyết định; admin mở chi tiết trước khi xử lý. Có xuất Excel
   trang hiện tại và làm mới.
 - Link trang công khai chỉ bật khi `is_publicly_visible=true` (cùng predicate
   với bề mặt ứng viên), tránh mở trang sẽ 404.

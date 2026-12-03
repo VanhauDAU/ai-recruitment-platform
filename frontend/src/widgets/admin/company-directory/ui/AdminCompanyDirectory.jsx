@@ -30,7 +30,7 @@ const OWNER_CHIPS = [
   { value: 'ineligible', label: m.admin_company_list_chip_ineligible() },
 ]
 const TAB_TILES = new Set(['updates', 'content-changes'])
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'code', label: m.admin_company_list_csv_code() },
   { key: 'company_name', label: m.admin_company_list_col_company() },
   { key: 'tax_code', label: m.admin_company_list_csv_tax_code() },
@@ -105,7 +105,7 @@ export default function AdminCompanyDirectory({ onOpenTab }) {
           end={(
             <DataActions
               rows={rows}
-              columns={CSV_COLUMNS}
+              columns={EXPORT_COLUMNS}
               filename={`cong-ty-trang-${list.page}`}
               exportLabel={m.admin_company_list_export_scope({ count: rows.length, page: list.page })}
               onRefresh={() => Promise.all([query.refetch(), summary.refetch()])}

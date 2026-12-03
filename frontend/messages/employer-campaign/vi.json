@@ -614,7 +614,10 @@
   "employer_campaign_export_pdf_error": "Chưa tạo được PDF, hãy thử lại sau ít phút.",
   "employer_campaign_export_error": "Chưa tải được báo cáo, hãy thử lại.",
   "employer_campaign_export_aria": "Tải báo cáo chiến dịch",
-  "employer_campaign_export_download": "Tải {format}",
+  "employer_campaign_export_button": "Xuất báo cáo",
+  "employer_campaign_export_pending": "Đang tạo báo cáo…",
+  "employer_campaign_export_xlsx_hint": "Số liệu chi tiết, mỗi phần một trang tính",
+  "employer_campaign_export_pdf_hint": "Bản trình bày có biểu đồ, để gửi hoặc in",
   "employer_campaign_candidates_none": "Chưa có ứng viên",
   "employer_campaign_candidates_count": "{count} ứng viên",
   "employer_campaign_candidates_applications": "{count} hồ sơ ứng tuyển",
@@ -663,5 +666,14 @@
   "employer_campaign_list_clear_filters": "Xóa bộ lọc",
   "employer_campaign_list_create_first": "Tạo chiến dịch đầu tiên",
   "employer_campaign_list_create": "Tạo chiến dịch",
-  "employer_campaign_list_new_count": "{count} mới"
+  "employer_campaign_list_new_count": "{count} mới",
+  "employer_campaign_list_csv_hired": "Đã tuyển",
+  "employer_campaign_list_csv_headcount": "Chỉ tiêu",
+  "employer_campaign_list_export_scope": "Xuất Excel {count} chiến dịch của trang {page}",
+  "employer_campaign_jobs_export": "Xuất Excel {count} tin đang hiện",
+  "employer_campaign_activity_csv_time": "Thời gian",
+  "employer_campaign_activity_csv_event": "Sự kiện",
+  "employer_campaign_activity_csv_subject": "Đối tượng",
+  "employer_campaign_activity_csv_actor": "Người thực hiện",
+  "employer_campaign_activity_export_scope": "Xuất Excel {count} hoạt động của trang {page}"
 }

@@ -13,12 +13,19 @@ import { useListParams } from '@/shared/hooks/use-list-params'
 import { cx } from '@/shared/lib/cx'
 import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, IconButton, QueryState, SearchInput, Segmented, Select, Skeleton, TextLink } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 import { TEMPLATE_STATUSES, currentRendererKey, draftVersion } from '../model/templates'
 import CreateTemplateModal from './CreateTemplateModal'
 import LayoutSchematic from './LayoutSchematic'
 
 const GRID = 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
+const EXPORT_COLUMNS = [
+  { key: 'name', label: m.admin_cv_col_name() },
+  { label: m.admin_cv_col_status(), value: (row) => (TEMPLATE_STATUSES[row.lifecycle_status] || TEMPLATE_STATUSES.draft).label() },
+  { label: m.admin_cv_layout(), value: (row) => RENDERER_CONTRACTS[currentRendererKey(row)]?.label || m.admin_cv_no_layout() },
+  { key: 'usage_count', label: m.admin_cv_col_usage() },
+]
 
 function TemplateCard({ template, sortable, onAction }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: template.public_id, disabled: !sortable })
@@ -133,7 +140,19 @@ export default function AdminCvTemplates() {
     <Panel flush>
       <Toolbar
         start={<SearchInput value={list.search} onChange={list.setSearch} aria-label={m.admin_cv_search_templates()} placeholder={m.admin_cv_search_templates()} />}
-        end={createButton(m.admin_cv_create_short())}
+        end={(
+          <>
+            <DataActions
+              rows={filtered}
+              columns={EXPORT_COLUMNS}
+              filename="mau-cv"
+              exportLabel={m.admin_cv_templates_export({ count: filtered.length })}
+              onRefresh={() => query.refetch()}
+              refreshing={query.isFetching}
+            />
+            {createButton(m.admin_cv_create_short())}
+          </>
+        )}
       >
         <Segmented
           aria-label={m.admin_cv_filter_status()}

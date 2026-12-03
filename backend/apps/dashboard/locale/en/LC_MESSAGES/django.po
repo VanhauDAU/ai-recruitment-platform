@@ -1,0 +1,29 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: procv\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Ban quản trị ProCV"
+msgstr "ProCV administration"
+
+msgid "Nhà tuyển dụng trên ProCV"
+msgstr "Employer on ProCV"
+
+msgid "Đơn vị"
+msgstr "Organization"
+
+msgid "Người xuất"
+msgstr "Exported by"
+
+msgid "Thời gian xuất"
+msgstr "Exported at"
+
+msgid "Số dòng"
+msgstr "Rows"
+
+msgid "Phạm vi"
+msgstr "Scope"

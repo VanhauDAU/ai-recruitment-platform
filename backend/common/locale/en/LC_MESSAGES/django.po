@@ -12,3 +12,24 @@ msgstr "This password has appeared in a data breach. Please choose a different o
 
 msgid "Mật khẩu không được nằm trong danh sách mật khẩu đã bị lộ."
 msgstr "Your password can’t be a password that has appeared in a data breach."
+
+msgid "Trang &P/&N"
+msgstr "Page &P/&N"
+
+msgid "STT"
+msgstr "No."
+
+msgid "Nền tảng tuyển dụng ứng dụng AI"
+msgstr "AI-powered recruitment platform"
+
+msgid "Có"
+msgstr "Yes"
+
+msgid "Không"
+msgstr "No"
+
+msgid "Không có dữ liệu."
+msgstr "No data."
+
+msgid "Dữ liệu được xuất tự động từ {brand} ({site}) lúc {time}."
+msgstr "Exported automatically from {brand} ({site}) at {time}."

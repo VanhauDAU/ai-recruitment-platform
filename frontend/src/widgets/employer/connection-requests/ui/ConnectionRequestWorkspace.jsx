@@ -6,6 +6,7 @@ import { employerAppPath } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { formatDate, formatNumber } from '@/shared/lib/format'
 import { Button, Combobox, DateRangeFilter, EmptyState, LinkButton, Pagination, QueryState, Select, StatusDot } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel } from '@/shared/ui/layout'
 import useConnectionRequests, { CONNECTION_STATUSES, PAGE_SIZE } from '../model/use-connection-requests'
@@ -15,6 +16,17 @@ const STATUS = {
   accepted: { tone: 'success', label: () => m.employer_workspace_conn_status_accepted() },
   declined: { tone: 'neutral', label: () => m.employer_workspace_conn_status_declined() },
 }
+
+const statusOf = (invitation) => STATUS[invitation.status] ?? STATUS.pending
+// Ứng viên chỉ có mã ẩn danh như trên bảng.
+const EXPORT_COLUMNS = [
+  { key: 'code', label: m.employer_workspace_conn_col_candidate() },
+  { label: m.employer_workspace_conn_col_job(), value: (invitation) => invitation.job?.title },
+  { label: m.employer_workspace_conn_filter_campaign(), value: (invitation) => invitation.campaign?.name || m.employer_workspace_conn_no_campaign() },
+  { key: 'invited_at', label: m.employer_workspace_conn_col_sent() },
+  { label: m.employer_workspace_conn_col_status(), value: (invitation) => statusOf(invitation).label() },
+  { key: 'responded_at', label: m.employer_workspace_conn_csv_responded_at() },
+]
 
 function MessageButton({ invitation, startConversation }) {
   const pending = startConversation.isPending && startConversation.variables?.invitation === invitation.public_id
@@ -59,7 +71,7 @@ function columns({ canMessage, startConversation }) {
       key: 'status',
       title: m.employer_workspace_conn_col_status(),
       render: (invitation) => {
-        const status = STATUS[invitation.status] ?? STATUS.pending
+        const status = statusOf(invitation)
         return (
           <div>
             <StatusDot tone={status.tone}>{status.label()}</StatusDot>
@@ -132,9 +144,17 @@ export default function ConnectionRequestWorkspace() {
           </Button>
         )}
       </div>
-      <p className="m-0 border-b border-line px-3 py-2.5 text-[13px] text-fg-muted">
-        {m.employer_workspace_conn_found({ count: formatNumber(total) })}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-1.5">
+        <p className="m-0 text-[13px] text-fg-muted">{m.employer_workspace_conn_found({ count: formatNumber(total) })}</p>
+        <DataActions
+          rows={query.data?.results}
+          columns={EXPORT_COLUMNS}
+          filename={`yeu-cau-ket-noi-trang-${workspace.page}`}
+          exportLabel={m.employer_workspace_export_scope({ count: query.data?.results?.length || 0, page: workspace.page })}
+          onRefresh={() => query.refetch()}
+          refreshing={query.isFetching}
+        />
+      </div>
       <QueryState
         query={query}
         errorTitle={m.employer_workspace_conn_load_failed()}

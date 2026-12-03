@@ -6,6 +6,7 @@ import { m } from '@/shared/config/i18n'
 import { formatClockTime, formatRelativeDay } from '@/shared/lib/date-time'
 import { formatDate } from '@/shared/lib/format'
 import { EmptyState, Pagination, QueryState, SkeletonText, TextLink } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import { FilterChips, Panel } from '@/shared/ui/layout'
 import { activityLink, activityText, groupByDay, readableReason, statusLabel } from './activity-format'
 
@@ -15,6 +16,22 @@ const GROUPS = [
   { value: 'campaign', label: () => m.employer_campaign_activity_group_campaign() },
   { value: 'job', label: () => m.employer_campaign_activity_group_job() },
   { value: 'application', label: () => m.employer_campaign_activity_group_application() },
+]
+// Cùng nội dung dòng thời gian: trạng thái "từ → đến" (hoặc trạng thái mới), hạn mới, lý do, người làm.
+function activityStatusText({ group, metadata = {} }) {
+  if (metadata.from_status !== undefined || metadata.to_status !== undefined) {
+    return `${statusLabel(group, metadata.from_status, { initial: true })} → ${statusLabel(group, metadata.to_status)}`
+  }
+  return metadata.status ? statusLabel(group, metadata.status) : ''
+}
+const EXPORT_COLUMNS = [
+  { key: 'occurred_at', label: m.employer_campaign_activity_csv_time() },
+  { label: m.employer_campaign_activity_csv_event(), value: (activity) => activity.event_label || activity.event_type || m.employer_campaign_activity_fallback() },
+  { label: m.employer_campaign_activity_csv_subject(), value: activityText },
+  { label: m.employer_campaign_activity_status(), value: activityStatusText },
+  { label: m.employer_campaign_activity_new_deadline(), value: (activity) => activity.metadata?.deadline },
+  { label: m.employer_workspace_block_reason(), value: (activity) => readableReason(activity.metadata?.reason) },
+  { label: m.employer_campaign_activity_csv_actor(), value: (activity) => activity.actor_name?.trim() || m.employer_campaign_activity_system() },
 ]
 const DOTS = { campaign: 'bg-progress', job: 'bg-info', application: 'bg-success' }
 
@@ -76,15 +93,25 @@ export default function CampaignActivityPanel({ publicId }) {
     <Panel
       title={m.employer_campaign_activity_title()}
       actions={(
-        <FilterChips
-          ariaLabel={m.employer_campaign_activity_filter_aria()}
-          value={group}
-          onChange={(value) => {
-            setGroup(value)
-            setPage(1)
-          }}
-          items={GROUPS.map((item) => ({ value: item.value, label: item.label() }))}
-        />
+        <>
+          <FilterChips
+            ariaLabel={m.employer_campaign_activity_filter_aria()}
+            value={group}
+            onChange={(value) => {
+              setGroup(value)
+              setPage(1)
+            }}
+            items={GROUPS.map((item) => ({ value: item.value, label: item.label() }))}
+          />
+          <DataActions
+            rows={query.data?.results}
+            columns={EXPORT_COLUMNS}
+            filename={`hoat-dong-chien-dich-trang-${page}`}
+            exportLabel={m.employer_campaign_activity_export_scope({ count: query.data?.results?.length || 0, page })}
+            onRefresh={() => query.refetch()}
+            refreshing={query.isFetching}
+          />
+        </>
       )}
     >
       <QueryState

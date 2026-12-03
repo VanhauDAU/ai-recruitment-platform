@@ -8,6 +8,7 @@ import { adminPath } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { formatDate } from '@/shared/lib/format'
 import { Badge, EmptyState, Pagination, QueryState, TextLink } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Toolbar } from '@/shared/ui/layout'
 import InvitationActions from './InvitationActions'
@@ -25,6 +26,15 @@ function statusOf(account) {
   return ['locked', 'neutral', m.admin_access_status_locked()]
 }
 
+const EXPORT_COLUMNS = [
+  { key: 'full_name', label: m.admin_access_invite_name() },
+  { key: 'email', label: m.admin_access_invite_email() },
+  { label: m.admin_access_col_level(), value: (account) => (account.admin_access?.is_superuser ? m.admin_access_level_superuser() : m.admin_access_level_admin()) },
+  { label: m.admin_access_col_status(), value: (account) => statusOf(account)[2] },
+  { label: m.admin_access_col_mfa(), value: (account) => (account.status === 'active' ? (account.admin_access?.mfa_enabled ? m.admin_access_mfa_on() : m.admin_access_mfa_off()) : '') },
+  { key: 'last_activity_at', label: m.admin_security_col_last_seen() },
+]
+
 /** Quản trị viên và người đang được mời trong một danh sách; mời, gửi lại, thu hồi, đặt lại TOTP. */
 export default function AdminsTab({ page, onPage, openInvite = false }) {
   const location = useLocation()
@@ -35,6 +45,7 @@ export default function AdminsTab({ page, onPage, openInvite = false }) {
     queryFn: ({ signal }) => getAdminAccounts({ ...ADMIN_LIST_PARAMS, page }, { signal }),
     placeholderData: keepPreviousData,
   })
+  const accounts = query.data?.results || []
   // Trang chi tiết tài khoản quay lại đúng chỗ này.
   const origin = { origin: { pathname: location.pathname, search: location.search, label: m.admin_access_back_label() } }
 
@@ -104,7 +115,21 @@ export default function AdminsTab({ page, onPage, openInvite = false }) {
   ]
   return (
     <>
-      <Toolbar end={<InviteAdminDialog defaultOpen={openInvite} onInvited={refresh} />} />
+      <Toolbar
+        end={(
+          <>
+            <DataActions
+              rows={accounts}
+              columns={EXPORT_COLUMNS}
+              filename={`quan-tri-vien-trang-${page}`}
+              exportLabel={m.admin_access_export({ count: accounts.length, page })}
+              onRefresh={() => query.refetch()}
+              refreshing={query.isFetching}
+            />
+            <InviteAdminDialog defaultOpen={openInvite} onInvited={refresh} />
+          </>
+        )}
+      />
       <QueryState query={query} errorTitle={m.admin_access_load_error()} empty={<EmptyState icon={<UserCog />} title={m.admin_access_load_error()} />}>
         {(data) => <DataTable columns={columns} rows={data.results} caption={m.admin_access_tab_admins()} />}
       </QueryState>

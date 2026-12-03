@@ -141,7 +141,7 @@ docker compose exec backend python manage.py shell -c "from apps.security.models
 ### 3.8 Dữ liệu cá nhân
 
 - Mở chi tiết một tài khoản ứng viên, bấm **xem dữ liệu nhạy cảm**. Mục **Truy cập dữ liệu cá nhân** ghi lại ai xem, dữ liệu gì, của ai, lúc nào.
-- Nhà tuyển dụng tải PDF CV hoặc xuất CSV hồ sơ ứng tuyển cũng được ghi; superuser thấy toàn bộ.
+- Nhà tuyển dụng tải PDF CV hoặc xuất Excel hồ sơ ứng tuyển cũng được ghi; superuser thấy toàn bộ.
 - Mục **Yêu cầu dữ liệu**: ứng viên gửi yêu cầu xóa/xuất dữ liệu ở **Cài đặt bảo mật**, admin xử lý ở đây.
 
 ### 3.9 Tổng quan bảo mật

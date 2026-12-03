@@ -17,7 +17,7 @@ import { DRAWER_TABS } from './application-workspace'
 import useCachedApplication from './use-cached-application'
 
 export const PAGE_SIZE = 20
-// Bộ lọc của danh sách, bản đếm, xuất CSV và xóa hàng loạt (không gồm sắp xếp, trang).
+// Bộ lọc của danh sách, bản đếm, xuất Excel và xóa hàng loạt (không gồm sắp xếp, trang).
 const FILTER_KEYS = ['campaign', 'job', 'status', 'scope', 'q', 'candidate']
 const EMPTY = []
 // Kiểu xem chọn lần trước: mở trang không có `?view=` (từ menu, từ một tin) thì dùng lại.

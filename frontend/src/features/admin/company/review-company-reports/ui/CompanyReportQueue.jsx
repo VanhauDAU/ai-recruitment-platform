@@ -19,7 +19,7 @@ import { Badge, Button, DescriptionList, EmptyState, Pagination, QueryState, Sea
 import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
-import { companyReportColumns } from './company-report-columns'
+import { COMPANY_REPORT_EXPORT_COLUMNS, companyReportColumns } from './company-report-columns'
 import CompanyReportDecisionDialog from './CompanyReportDecisionDialog'
 
 const PAGE_SIZE = 20
@@ -115,7 +115,15 @@ export default function CompanyReportQueue() {
     <Panel flush>
       <Toolbar
         start={<SearchInput value={list.search} onChange={list.setSearch} aria-label="Tìm báo cáo công ty" placeholder="Mã, công ty, email, nội dung" />}
-        end={<DataActions allowExport={false} onRefresh={() => query.refetch()} refreshing={query.isFetching} />}
+        end={(
+          <DataActions
+            rows={reports}
+            columns={COMPANY_REPORT_EXPORT_COLUMNS}
+            filename={`bao-cao-cong-ty-trang-${list.page}`}
+            onRefresh={() => query.refetch()}
+            refreshing={query.isFetching}
+          />
+        )}
       >
         <Select
           aria-label="Lọc trạng thái báo cáo"

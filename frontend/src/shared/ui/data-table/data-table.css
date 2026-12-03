@@ -37,6 +37,9 @@
     white-space: nowrap;
   }
   .ds-table tbody tr:last-child td { border-bottom: 0; }
+  /* Vách ngăn dọc giữa các cột; bỏ sau ô chọn/mở rộng (cột điều khiển, không phải dữ liệu). */
+  .ds-table :is(th, td) + :is(th, td) { border-left: 1px solid var(--ds-line); }
+  .ds-table :is(.ds-table__cell--select, .ds-table__cell--expand) + :is(th, td) { border-left: 0; }
   .ds-table tbody tr[data-clickable] { cursor: pointer; }
   .ds-table tbody tr[data-clickable]:hover td,
   .ds-table tbody tr[data-active] td { background: var(--ds-canvas); }
@@ -47,7 +50,7 @@
   .ds-table__cell--select { width: 44px; padding-right: 0; }
   .ds-table__cell--expand { width: 40px; padding-right: 0; }
   .ds-table__cell--sticky-left { position: sticky; left: 0; z-index: 1; }
-  .ds-table__cell--sticky-right { position: sticky; right: 0; z-index: 1; box-shadow: -1px 0 0 var(--ds-line); }
+  .ds-table__cell--sticky-right { position: sticky; right: 0; z-index: 1; }
   .ds-table th.ds-table__cell--sticky-left,
   .ds-table th.ds-table__cell--sticky-right { z-index: 2; }
   .ds-table__expanded td { background: var(--ds-canvas); }

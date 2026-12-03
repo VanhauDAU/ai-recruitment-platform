@@ -32,7 +32,7 @@ const SCOPE_CHIPS = [
   { value: 'hidden', label: m.admin_job_list_chip_hidden },
   { value: 'closed', label: m.admin_job_list_chip_closed },
 ]
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'code', label: m.admin_job_list_csv_code() },
   { key: 'title', label: m.admin_job_list_col_job() },
   { key: 'company_name', label: m.admin_job_list_csv_company() },
@@ -119,7 +119,7 @@ export default function AdminJobList() {
               {list.hasFilters && <Button variant="ghost" size="sm" onClick={list.clear}>{m.admin_job_list_clear_filters()}</Button>}
               <DataActions
                 rows={rows}
-                columns={CSV_COLUMNS}
+                columns={EXPORT_COLUMNS}
                 filename={`tin-tuyen-dung-trang-${list.page}`}
                 exportLabel={m.admin_job_list_export_scope({ count: rows.length, page: list.page })}
                 onRefresh={() => Promise.all([jobsQuery.refetch(), summaryQuery.refetch()])}

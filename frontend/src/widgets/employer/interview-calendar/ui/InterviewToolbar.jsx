@@ -1,7 +1,10 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ListIcon } from 'lucide-react'
+import { interviewKeys, interviewModeLabel, interviewStatusTag } from '@/entities/messaging/interview'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { Button, Combobox, DateRangePicker, IconButton, SearchInput, Segmented, Select } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import { Toolbar } from '@/shared/ui/layout'
 import { dayKey } from '../model/calendar-range'
 
@@ -21,6 +24,22 @@ const STATUS_OPTIONS = [
   { value: 'stopped', label: m.interview_filter_stopped() },
 ]
 
+// Các buổi trong khoảng (hoặc lưới tháng) đang xem, đúng các cột của dòng lịch.
+const EXPORT_COLUMNS = [
+  { key: 'starts_at', label: m.interview_form_time() },
+  { label: m.interview_form_duration(), value: (interview) => m.interview_duration({ minutes: interview.duration_minutes }) },
+  { label: m.interview_csv_candidate(), value: (interview) => interview.candidate?.name },
+  { label: m.interview_csv_job(), value: (interview) => interview.job?.title },
+  { key: 'round_name', label: m.interview_form_round() },
+  { label: m.interview_form_mode(), value: (interview) => interviewModeLabel(interview.mode) },
+  { key: 'location', label: m.interview_form_location() },
+  {
+    label: m.interview_csv_people(),
+    value: (interview) => [interview.organizer, ...(interview.interviewers || [])].filter(Boolean).map((person) => person.name),
+  },
+  { label: m.interview_filter_status(), value: (interview) => interviewStatusTag(interview.display_status).label },
+]
+
 /**
  * Hàng trên: kiểu xem và khoảng thời gian (danh sách) hoặc ‹ tháng › (lịch tháng); hàng dưới:
  * phạm vi công ty, người phỏng vấn, trạng thái và ô tìm (gõ tới đâu lọc tới đó).
@@ -29,6 +48,7 @@ export default function InterviewToolbar({ calendar }) {
   const { view, range, filters, companyScope } = calendar
   // Chỉ ô tìm đi qua useListParams (ghi `q` sau khi ngừng gõ); các lọc khác do lịch tự quản.
   const { search, setSearch } = useListParams({ keys: ['q'] })
+  const queryClient = useQueryClient()
   const monthTitle = new Intl.DateTimeFormat(getIntlLocale(), { month: 'long', year: 'numeric' }).format(calendar.month)
 
   return (
@@ -83,6 +103,16 @@ export default function InterviewToolbar({ calendar }) {
             onChange={setSearch}
             aria-label={m.interview_search()}
             placeholder={m.interview_search_placeholder()}
+          />
+        )}
+        end={(
+          <DataActions
+            rows={calendar.interviews}
+            columns={EXPORT_COLUMNS}
+            filename={`lich-phong-van-${dayKey(calendar.from)}-${dayKey(calendar.to)}`}
+            exportLabel={m.interview_export_scope({ count: calendar.interviews.length })}
+            onRefresh={() => queryClient.invalidateQueries({ queryKey: interviewKeys.all })}
+            refreshing={calendar.listQuery.isFetching}
           />
         )}
       >

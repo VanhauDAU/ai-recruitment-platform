@@ -12,6 +12,7 @@ import { EmptyState, LinkButton, LoadingState, QueryState, Sheet, SkeletonText, 
 import { Page, PageHeader, Panel } from '@/shared/ui/layout'
 import CompanyPageHeader from './CompanyPageHeader'
 import CompanyPagePreview from './CompanyPagePreview'
+import '@/shared/ui/layout/tab-frame.css'
 
 // Thêm tab mới bằng một phần tử: `visible(page)` đọc payload, `render` nhận ngữ cảnh workspace.
 const WORKSPACE_TABS = [
@@ -79,8 +80,7 @@ function CompanyPageWorkspace({ page }) {
           ariaLabel={m.employer_company_workspace_label()}
           value={activeTab}
           onChange={setActiveTab}
-          className="min-w-0"
-          panelClassName="pt-4"
+          className="ds-tab-frame min-w-0"
           items={WORKSPACE_TABS.filter((tab) => tab.visible(page)).map((tab) => ({
             value: tab.value,
             icon: tab.icon,

@@ -366,7 +366,7 @@
   "employer_job_cv_col_applied_at": "Ngày nộp",
   "employer_job_cv_search_aria": "Tìm hồ sơ ứng tuyển",
   "employer_job_cv_search_placeholder": "Tìm tên, email hoặc tên CV",
-  "employer_job_cv_export_tooltip": "Xuất danh sách CV (CSV)",
+  "employer_job_cv_export_tooltip": "Xuất danh sách CV (Excel)",
   "employer_job_cv_export_aria": "Xuất danh sách CV",
   "employer_job_cv_open_workspace": "Mở trong CV ứng tuyển",
   "employer_job_cv_filter_aria": "Lọc hồ sơ theo trạng thái",
@@ -551,5 +551,7 @@
   "employer_job_location_pin_save": "Lưu vị trí",
   "employer_job_location_pin_remove": "Bỏ ghim",
   "employer_job_location_pin_map_label": "Bản đồ chọn vị trí nơi làm việc",
-  "employer_job_select_placeholder": "Chọn tin tuyển dụng"
+  "employer_job_select_placeholder": "Chọn tin tuyển dụng",
+  "employer_job_list_csv_code": "Mã tin",
+  "employer_job_list_export_scope": "Xuất Excel {count} tin của trang {page}"
 }

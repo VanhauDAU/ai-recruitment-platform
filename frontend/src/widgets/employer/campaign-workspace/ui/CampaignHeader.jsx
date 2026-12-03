@@ -1,5 +1,6 @@
 import { Globe, PenLine, Plus, Settings } from 'lucide-react'
 import { CAMPAIGN_SETUP_STATUSES, campaignPeriodLabel, CampaignStatusBadge } from '@/entities/campaign/campaign'
+import { CampaignReportExport } from '@/features/employer/campaign/export-campaign-report'
 import { CampaignLifecycleActions } from '@/features/employer/campaign/manage-campaigns'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
@@ -80,6 +81,7 @@ export default function CampaignHeader({ campaign, onEdit }) {
           <>
             <PrimaryAction campaign={campaign} />
             {!ended && <Button icon={<PenLine aria-hidden />} onClick={onEdit}>{m.employer_campaign_hero_edit()}</Button>}
+            <CampaignReportExport campaign={campaign} />
             <CampaignLifecycleActions campaign={campaign} />
           </>
         )}

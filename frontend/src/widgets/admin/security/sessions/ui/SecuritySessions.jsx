@@ -15,6 +15,7 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { formatNumber } from '@/shared/lib/format'
 import { toast } from '@/shared/lib/toast'
 import { Button, EmptyState, LinkButton, Pagination, QueryState, SearchInput } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
 import PortalKillSwitch from './PortalKillSwitch'
@@ -22,6 +23,14 @@ import { authMethodLabel, PORTAL_OPTIONS } from './portal-options'
 
 const PAGE_SIZE = 20
 const HISTORY_URL = adminPath('/bao-mat/nhat-ky?tab=events&kind=login_success,login_failed')
+const EXPORT_COLUMNS = [
+  { key: 'user_email', label: m.admin_sessions_col_account() },
+  { label: m.admin_sessions_kill_portal(), value: (row) => PORTAL_OPTIONS.find((item) => item.value === row.portal)?.label || row.portal },
+  { key: 'device_label', label: m.admin_sessions_col_device() },
+  { label: m.admin_sessions_col_method(), value: (row) => authMethodLabel(row.auth_method) },
+  { label: m.admin_sessions_col_network(), value: (row) => [row.ip_address, row.country].filter(Boolean).join(' · ') },
+  { key: 'last_seen_at', label: m.admin_sessions_col_seen() },
+]
 
 /** Phiên đang hoạt động toàn hệ thống; thu hồi từng phiên, theo IP, hàng loạt hoặc toàn cổng. */
 export default function SecuritySessions() {
@@ -109,6 +118,7 @@ export default function SecuritySessions() {
       className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
     />
   )
+  const sessions = query.data?.results || []
   const tileCount = (key) => {
     if (!summary.data) return undefined
     return formatNumber(key ? summary.data[key]?.count : summary.data.total)
@@ -127,6 +137,14 @@ export default function SecuritySessions() {
           start={<SearchInput value={list.search} onChange={list.setSearch} aria-label={m.admin_sessions_search()} placeholder={m.admin_sessions_search()} />}
           end={(
             <>
+              <DataActions
+                rows={sessions}
+                columns={EXPORT_COLUMNS}
+                filename={`phien-dang-nhap-trang-${list.page}`}
+                exportLabel={m.admin_sessions_export({ count: sessions.length, page: list.page })}
+                onRefresh={() => Promise.all([query.refetch(), summary.refetch()])}
+                refreshing={query.isFetching || summary.isFetching}
+              />
               <LinkButton size="sm" to={HISTORY_URL} icon={<History aria-hidden />}>{m.admin_sessions_history()}</LinkButton>
               <PortalKillSwitch />
             </>

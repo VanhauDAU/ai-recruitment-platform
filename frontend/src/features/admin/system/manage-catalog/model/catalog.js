@@ -80,10 +80,11 @@ export const BENEFIT_CATEGORIES = [
   { value: 'other', label: m.admin_catalog_benefit_other() },
 ]
 
-// Cấu hình từng danh mục nhỏ: trường phụ khi thêm/sửa, cách hiển thị lượt dùng, có sắp thứ tự không.
+// Cấu hình từng danh mục nhỏ: trường phụ khi thêm/sửa, cách hiển thị lượt dùng, có sắp thứ tự không, tên file Excel.
 export const LOOKUPS = {
   benefits: {
     title: () => m.admin_catalog_tab_benefits(),
+    file: 'phuc-loi',
     extra: 'category',
     reorder: true,
     placeholder: () => m.admin_catalog_benefit_new(),
@@ -91,11 +92,13 @@ export const LOOKUPS = {
   },
   industries: {
     title: () => m.admin_catalog_tab_industries(),
+    file: 'linh-vuc-cong-ty',
     placeholder: () => m.admin_catalog_industry_new(),
     usage: (row) => m.admin_catalog_usage_companies({ count: formatNumber(row.company_count) }),
   },
   languages: {
     title: () => m.admin_catalog_tab_languages(),
+    file: 'ngon-ngu',
     extra: 'code',
     placeholder: () => m.admin_catalog_language_new(),
     usage: (row) => m.admin_catalog_category_jobs({ count: formatNumber(row.job_count) }),

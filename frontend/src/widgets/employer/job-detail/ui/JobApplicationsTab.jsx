@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowRightIcon, DownloadIcon, ExternalLinkIcon } from 'lucide-react'
+import { ArrowRightIcon, ExternalLinkIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import {
@@ -8,6 +8,7 @@ import {
   CandidateCell,
   exportRecruiterApplications,
   getRecruiterApplicationPage,
+  RECRUITER_APPLICATION_PRINT_COLUMNS,
 } from '@/entities/application/application'
 import { employerJobApplicationsPath } from '@/entities/job/job'
 import { useSiteSettings } from '@/entities/system/site-settings'
@@ -19,7 +20,9 @@ import { formatDateTime, formatTimeAgo } from '@/shared/lib/date-time'
 import { formatDate } from '@/shared/lib/format'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { toast } from '@/shared/lib/toast'
-import { Button, EmptyState, IconButton, LinkButton, Pagination, QueryState, SearchInput } from '@/shared/ui/core'
+import { Button, EmptyState, LinkButton, Pagination, QueryState, SearchInput } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
+import ExportButton from '@/shared/ui/data-table/ExportButton'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { FilterChips, Toolbar } from '@/shared/ui/layout'
 import {
@@ -110,15 +113,23 @@ export default function JobApplicationsTab({ job, summary, filter, onFilterChang
         )}
         end={(
           <>
-            <IconButton
-              variant="secondary"
-              label={m.employer_job_cv_export_aria()}
+            <DataActions
+              rows={applicationsQuery.data?.results}
+              columns={RECRUITER_APPLICATION_PRINT_COLUMNS}
+              allowExport={false}
+              onRefresh={() => applicationsQuery.refetch()}
+              refreshing={applicationsQuery.isFetching}
+            />
+            <ExportButton
+              tone="excel"
+              aria-label={m.employer_job_cv_export_aria()}
               title={m.employer_job_cv_export_tooltip()}
-              disabled={!applicationsQuery.data?.count || exportMutation.isPending}
+              disabled={!applicationsQuery.data?.count}
+              loading={exportMutation.isPending}
               onClick={() => exportMutation.mutate()}
             >
-              <DownloadIcon aria-hidden />
-            </IconButton>
+              Excel
+            </ExportButton>
             <LinkButton to={employerJobApplicationsPath(job)} iconRight={<ArrowRightIcon aria-hidden />}>{m.employer_job_cv_open_workspace()}</LinkButton>
           </>
         )}

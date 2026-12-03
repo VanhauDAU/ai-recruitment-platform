@@ -151,5 +151,9 @@
   "interview_view_list": "List",
   "interview_view_month": "Month",
   "interview_view_on_calendar": "View on the interview calendar",
-  "interview_view_schedule": "View interviews"
+  "interview_view_schedule": "View interviews",
+  "interview_csv_candidate": "Candidate",
+  "interview_csv_job": "Job",
+  "interview_csv_people": "Interviewers",
+  "interview_export_scope": "Export the {count} interviews shown to Excel"
 }

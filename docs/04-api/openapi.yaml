@@ -4633,6 +4633,39 @@ paths:
               schema:
                 $ref: '#/components/schemas/AdminDashboard'
           description: ''
+  /api/admin/dashboard/exports/table/:
+    post:
+      operationId: admin_dashboard_exports_table_create
+      description: |-
+        Dựng tệp Excel từ bảng đang hiện trên trang (nút "Excel" của mọi danh sách).
+
+        Dữ liệu chính là những gì người dùng vừa tải qua API của trang đó; máy chủ chỉ
+        định dạng và gắn nhận diện, không đọc thêm và không lưu.
+      summary: Xuất danh sách đang xem ra Excel (cổng quản trị)
+      tags:
+      - admin-dashboard
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableExportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TableExportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TableExportRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/admin/dashboard/queues/:
     get:
       operationId: admin_dashboard_queues_retrieve
@@ -12421,7 +12454,7 @@ paths:
   /api/employer/applications/export/:
     get:
       operationId: employer_applications_export_retrieve
-      summary: Xuất danh sách hồ sơ ứng tuyển ra CSV
+      summary: Xuất danh sách hồ sơ ứng tuyển ra Excel (theo bộ lọc đang chọn)
       tags:
       - applications
       security:
@@ -12429,7 +12462,7 @@ paths:
       responses:
         '200':
           content:
-            text/csv:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
               schema:
                 type: string
                 format: binary
@@ -15225,6 +15258,39 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/EmployerDashboard'
+          description: ''
+  /api/employer/dashboard/exports/table/:
+    post:
+      operationId: employer_dashboard_exports_table_create
+      description: |-
+        Dựng tệp Excel từ bảng đang hiện trên trang (nút "Excel" của mọi danh sách).
+
+        Dữ liệu chính là những gì người dùng vừa tải qua API của trang đó; máy chủ chỉ
+        định dạng và gắn nhận diện, không đọc thêm và không lưu.
+      summary: Xuất danh sách đang xem ra Excel (cổng NTD)
+      tags:
+      - employer-dashboard
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableExportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TableExportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TableExportRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/employer/dpa/accept/:
     post:
@@ -43066,6 +43132,64 @@ components:
       - name
       - open_jobs
       - slug
+    TableExportColumnKindEnum:
+      enum:
+      - text
+      - int
+      - number
+      - percent
+      - money
+      - date
+      - datetime
+      type: string
+      description: |-
+        * `text` - text
+        * `int` - int
+        * `number` - number
+        * `percent` - percent
+        * `money` - money
+        * `date` - date
+        * `datetime` - datetime
+    TableExportColumnRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 120
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/TableExportColumnKindEnum'
+          default: text
+      required:
+      - label
+    TableExportRequest:
+      type: object
+      description: Bảng người dùng đang xem (cột + dòng đã lọc) để dựng tệp Excel
+        có nhận diện ProCV.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        scope:
+          type: string
+          maxLength: 200
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/TableExportColumnRequest'
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              nullable: true
+          maxItems: 2000
+      required:
+      - columns
+      - rows
+      - title
     Tag:
       type: object
       properties:

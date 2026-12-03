@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
-import { Download, Inbox } from 'lucide-react'
+import { Inbox } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import {
@@ -8,6 +8,7 @@ import {
   CandidateCell,
   exportRecruiterApplications,
   getRecruiterApplicationPage,
+  RECRUITER_APPLICATION_PRINT_COLUMNS,
   RECRUITER_APPLICATION_STATUSES,
 } from '@/entities/application/application'
 import { campaignKeys, getCampaignReport } from '@/entities/campaign/campaign'
@@ -23,6 +24,8 @@ import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { formatNumber } from '@/shared/lib/format'
 import { toast } from '@/shared/lib/toast'
 import { Button, EmptyState, Pagination, QueryState, SearchInput, Select, TextLink } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
+import ExportButton from '@/shared/ui/data-table/ExportButton'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { FilterChips, Panel, Toolbar } from '@/shared/ui/layout'
 
@@ -137,14 +140,25 @@ export default function CampaignApplyCvPanel({ publicId }) {
       <Toolbar
         start={<SearchInput value={search} onChange={(value) => { setSearch(value); setPage(1) }} placeholder={m.employer_campaign_cv_search_placeholder()} aria-label={m.employer_campaign_cv_search_placeholder()} />}
         end={(
-          <Button
-            icon={<Download aria-hidden />}
-            disabled={!total}
-            loading={exportMutation.isPending}
-            onClick={() => exportMutation.mutate()}
-          >
-            {m.employer_campaign_cv_export()}
-          </Button>
+          <>
+            {/* "Xuất danh sách CV" xuất cả bộ lọc ở server; nút ở đây chỉ tải lại và in trang đang xem. */}
+            <DataActions
+              rows={applicationsQuery.data?.results}
+              columns={RECRUITER_APPLICATION_PRINT_COLUMNS}
+              allowExport={false}
+              onRefresh={() => Promise.all([applicationsQuery.refetch(), reportQuery.refetch()])}
+              refreshing={applicationsQuery.isFetching || reportQuery.isFetching}
+            />
+            <ExportButton
+              tone="excel"
+              aria-label={m.employer_campaign_cv_export()}
+              disabled={!total}
+              loading={exportMutation.isPending}
+              onClick={() => exportMutation.mutate()}
+            >
+              {m.employer_campaign_cv_export()}
+            </ExportButton>
+          </>
         )}
       >
         <div className="w-full sm:w-52">

@@ -1,10 +1,25 @@
 import { jobDetailPath } from '@/entities/job/job'
 import { JOB_REPORT_STATUS_LABELS } from '@/entities/job/job-report'
+import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Badge, TextLink } from '@/shared/ui/core'
 import { ReportActions } from './JobReportCells'
 
 const STATUS_TONES = { pending: 'warning', upheld: 'danger', dismissed: 'success' }
+
+/** Cột Excel của hàng chờ báo cáo tin: chữ thuần, cùng nhãn với bảng. */
+export const JOB_REPORT_EXPORT_COLUMNS = [
+  { key: 'job_title', label: m.admin_report_csv_job() },
+  { key: 'company_name', label: m.admin_report_csv_company() },
+  { key: 'reason_label', label: m.admin_report_csv_reason() },
+  { key: 'detail', label: m.admin_report_csv_detail() },
+  { key: 'reporter_email', label: m.admin_report_csv_reporter() },
+  { label: m.admin_report_csv_status(), value: (report) => JOB_REPORT_STATUS_LABELS[report.status] || report.status },
+  { key: 'created_at', label: m.admin_report_csv_created() },
+  { key: 'resolved_by_email', label: m.admin_report_csv_resolver() },
+  { key: 'resolved_at', label: m.admin_report_csv_resolved_at() },
+  { key: 'resolution_note', label: m.admin_report_csv_note() },
+]
 
 /**
  * Cột hàng chờ báo cáo tin, gọn để vừa màn 1280px: công ty là dòng phụ của ô tin, người báo cáo

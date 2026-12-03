@@ -23,6 +23,16 @@ export function tableOrdering(apiOrdering) {
   return TABLE_ORDERING[apiOrdering] || '-applied_at'
 }
 
+/** Ô "Sắp xếp" khi không có tiêu đề cột để bấm (điện thoại, Kanban); `ai_match` chỉ khi bật xếp hạng AI. */
+export function sortOptions(rankingEnabled) {
+  return [
+    { value: 'newest', label: m.employer_workspace_app_sort_newest() },
+    { value: 'oldest', label: m.employer_workspace_app_sort_oldest() },
+    { value: 'name', label: m.employer_workspace_app_sort_name() },
+    ...(rankingEnabled ? [{ value: 'ai_match', label: m.employer_workspace_app_sort_ai_match() }] : []),
+  ]
+}
+
 export function apiOrdering(next, current) {
   if (next === 'applied_at') return 'oldest'
   if (next === 'candidate') return 'name'

@@ -69,7 +69,13 @@
   "ui_cv_file_failed": "Could not display the CV file",
   "ui_cv_uploaded": "Uploaded CV",
   "ui_data_refresh": "Reload data",
-  "ui_data_export_page": "Export this page as CSV",
+  "ui_data_export_page": "Export this page to Excel",
   "ui_data_export_empty": "Nothing to export",
-  "ui_data_print": "Print or save as PDF"
+  "ui_data_print": "Print the list or save as PDF",
+  "ui_data_print_empty": "Nothing to print",
+  "ui_data_export_scope": "{count} rows shown on screen (current filters, sorting and page)",
+  "ui_data_export_failed": "Couldn't export the Excel file. Please try again.",
+  "ui_data_print_short": "Print",
+  "ui_print_meta": "{count} rows · Printed {time}",
+  "ui_print_footer": "Exported from {brand} · {site}"
 }

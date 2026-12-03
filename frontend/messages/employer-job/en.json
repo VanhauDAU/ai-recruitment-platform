@@ -422,7 +422,7 @@
   "employer_job_cv_col_applied_at": "Applied on",
   "employer_job_cv_search_aria": "Search applications",
   "employer_job_cv_search_placeholder": "Search by name, email or CV title",
-  "employer_job_cv_export_tooltip": "Export CV list (CSV)",
+  "employer_job_cv_export_tooltip": "Export CV list (Excel)",
   "employer_job_cv_export_aria": "Export CV list",
   "employer_job_cv_open_workspace": "Open in Applications",
   "employer_job_cv_filter_aria": "Filter applications by status",
@@ -677,5 +677,7 @@
   "employer_job_location_pin_save": "Save location",
   "employer_job_location_pin_remove": "Remove pin",
   "employer_job_location_pin_map_label": "Map for choosing the workplace location",
-  "employer_job_select_placeholder": "Choose a job"
+  "employer_job_select_placeholder": "Choose a job",
+  "employer_job_list_csv_code": "Job code",
+  "employer_job_list_export_scope": "Export {count} jobs on page {page} to Excel"
 }

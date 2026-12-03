@@ -8,10 +8,12 @@ import {
   revertAdminCompanyContentChange,
 } from '@/entities/company/admin-company'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, Pagination, QueryState, SearchInput, Segmented, TextLink } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Toolbar } from '@/shared/ui/layout'
 import ContentChangeDiff from './ContentChangeDiff'
@@ -33,6 +35,14 @@ const STATUS_OPTIONS = [
   { value: 'reverted', label: 'Đã hoàn tác', tone: 'danger' },
   { value: 'reviewed', label: 'Đã xem', tone: 'success' },
   { value: 'all', label: 'Tất cả' },
+]
+const EXPORT_COLUMNS = [
+  { label: m.admin_content_change_csv_company(), value: (row) => row.company?.name },
+  { label: m.admin_content_change_csv_sections(), value: (row) => row.sections.map((section) => SECTION_LABELS[section] || section) },
+  { key: 'actor_email', label: m.admin_content_change_csv_actor() },
+  { key: 'created_at', label: m.admin_content_change_csv_created() },
+  { label: m.admin_content_change_csv_status(), value: (row) => STATUS_OPTIONS.find((item) => item.value === row.status)?.label || row.status_label },
+  { key: 'review_note', label: m.admin_content_change_csv_note() },
 ]
 
 /**
@@ -174,6 +184,16 @@ export default function CompanyContentChangeQueue({ companyPublicId }) {
             onKeyDown={(event) => event.key === 'Enter' && applySearch(input)}
             placeholder="Tên công ty hoặc email người sửa"
             aria-label="Tìm thay đổi nội dung"
+          />
+        )}
+        // Bộ lọc giữ trong state cục bộ nên không có liên kết chia sẻ.
+        end={(
+          <DataActions
+            rows={query.data?.results || []}
+            columns={EXPORT_COLUMNS}
+            filename={`thay-doi-noi-dung-cong-ty-trang-${page}`}
+            onRefresh={() => query.refetch()}
+            refreshing={query.isFetching}
           />
         )}
       >
