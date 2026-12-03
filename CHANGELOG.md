@@ -8,6 +8,15 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Trang Tổng quan quản trị thêm biểu đồ thị trường, hành vi và chuyển đổi
+
+- Sáu thẻ KPI có sparkline theo ngày và mức tăng giảm so với kỳ trước; thêm lượt xem tin và tỷ lệ xem → nộp (đếm từ `JobEngagementDaily`).
+- Xu hướng hoạt động vẽ thêm đường nét đứt của kỳ liền trước để so sánh, có thêm chỉ số lượt xem tin.
+- Nhóm "Thị trường việc làm": tin đang tuyển theo tỉnh/thành (kèm hồ sơ/tin), phân bố mức lương công khai (tin thỏa thuận ghi riêng), cơ cấu theo kinh nghiệm/loại hình/hình thức, ngành nghề nhiều tin kèm mức cạnh tranh, và 5 doanh nghiệp nhận nhiều hồ sơ nhất (liên kết tới trang công ty).
+- Nhóm "Hành vi người dùng": bản đồ nhiệt thứ × giờ nộp hồ sơ (giờ Việt Nam) nêu cao điểm và tỷ lệ trong giờ hành chính; mức độ sử dụng gồm số người đăng nhập trong kỳ, CV tạo mới, tin nhắn ProCV Connect, lịch phỏng vấn.
+- API `GET /admin/dashboard/` thêm `activity_previous`, `kpis.views`, `engagement`, `market`, `application_hours`, `top_companies`; số truy vấn vẫn cố định theo dữ liệu (test query budget giữ nguyên). Selector mới ở `apps/dashboard/selectors/admin_insights.py`.
+- Chuỗi giao diện mới qua `messages/admin` (vi/en); CSS riêng trang ở `admin-dashboard.css` trong chunk lười.
+
 #### Changed — Bảng dữ liệu bỏ vách dọc; cột "Hành động" ghim phải, tối đa 2 nút + ⋯
 
 - `DataTable`: gỡ đường kẻ dọc giữa các cột (thêm ở #615), chỉ giữ kẻ ngang giữa các dòng; lề trái/phải của ô đầu/cuối rộng hơn, cả dòng đổi nền khi rê chuột.

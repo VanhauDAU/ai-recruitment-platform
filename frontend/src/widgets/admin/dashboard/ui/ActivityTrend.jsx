@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { m } from '@/shared/config/i18n'
 import { formatNumber } from '@/shared/lib/format'
 import { Segmented, Skeleton } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
@@ -34,11 +35,18 @@ function DailyTable({ activity }) {
 }
 
 /** Xu hướng theo ngày của một chỉ số chọn được, kèm bảng số liệu cho người không xem được biểu đồ. */
-export default function ActivityTrend({ activity, days }) {
+export default function ActivityTrend({ activity, previous = [], days }) {
   const [metricKey, setMetricKey] = useState(ACTIVITY_METRICS[0].key)
   const metric = ACTIVITY_METRICS.find((item) => item.key === metricKey)
-  const values = activity.map((item) => Number(item[metricKey] || 0))
+  const rows = activity.map((item, index) => ({
+    date: item.date,
+    current: Number(item[metricKey] || 0),
+    previousDate: previous[index]?.date,
+    previous: Number(previous[index]?.[metricKey] || 0),
+  }))
+  const values = rows.map((row) => row.current)
   const total = values.reduce((sum, value) => sum + value, 0)
+  const previousTotal = rows.reduce((sum, row) => sum + row.previous, 0)
   const peak = activity[values.indexOf(Math.max(...values))]
 
   return (
@@ -48,13 +56,17 @@ export default function ActivityTrend({ activity, days }) {
     >
       {/* Đặt trong thân Panel (bề ngang xác định) để dải chỉ số cuộn ngang trên điện thoại thay vì tràn. */}
       <Segmented size="sm" className="mb-3" value={metricKey} onChange={setMetricKey} options={METRIC_OPTIONS} aria-label="Chọn chỉ số" />
+      <ul className="adash-legend" aria-label={m.admin_dash_legend()}>
+        <li><span className="adash-swatch" />{m.admin_dash_legend_current({ days })} <strong>{formatNumber(total)}</strong></li>
+        <li><span className="adash-swatch adash-swatch--dashed" />{m.admin_dash_legend_previous({ days })} <strong>{formatNumber(previousTotal)}</strong></li>
+      </ul>
       <div
         className="h-60 w-full"
         role="img"
-        aria-label={`Biểu đồ ${metric.label.toLowerCase()} theo ngày, tổng ${total}${total ? `, cao nhất ngày ${formatDayShort(peak.date)}` : ''}`}
+        aria-label={`Biểu đồ ${metric.label.toLowerCase()} theo ngày, tổng ${total}, kỳ trước ${previousTotal}${total ? `, cao nhất ngày ${formatDayShort(peak.date)}` : ''}`}
       >
         <Suspense fallback={<Skeleton height="100%" />}>
-          <TrendChart activity={activity} metric={metric} />
+          <TrendChart rows={rows} metric={metric} />
         </Suspense>
       </div>
       <DailyTable activity={activity} />

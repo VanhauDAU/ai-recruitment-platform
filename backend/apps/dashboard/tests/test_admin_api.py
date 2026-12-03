@@ -14,8 +14,17 @@ from apps.cvs.models import UserCv
 from apps.cvs.services import create_initial_document
 from apps.employers.models import Company, CompanyContentChange
 from apps.employers.tests.factories import make_employer_ready
-from apps.jobs.models import Job, JobCategory, JobCategoryAssignment, JobReport
+from apps.jobs.models import (
+    Job,
+    JobCategory,
+    JobCategoryAssignment,
+    JobEngagementDaily,
+    JobLocation,
+    JobReport,
+)
 from apps.jobs.tests.factories import open_visibility_window
+from apps.locations.models import Location
+from common.vietnam_time import vietnam_today
 
 
 class AdminDashboardApiTests(APITestCase):
@@ -180,6 +189,63 @@ class AdminDashboardApiTests(APITestCase):
             ],
         )
 
+    def test_market_groups_active_jobs_by_province_salary_and_experience(self):
+        province = Location.objects.create(
+            code='dash-province', level=Location.Level.PROVINCE, name='Hà Nội'
+        )
+        ward = Location.objects.create(
+            code='dash-ward', level=Location.Level.WARD, name='Phường A', parent=province
+        )
+        ranged = self._job(
+            salary_type=Job.SalaryType.RANGE,
+            salary_min=10_000_000,
+            salary_max=20_000_000,
+            experience_years=Job.ExperienceYears.TWO,
+        )
+        capped = self._job(salary_type=Job.SalaryType.UP_TO, salary_max=60_000_000)
+        self._job(title='Thỏa thuận')
+        draft = self._job(title='Nháp')
+        Job.objects.filter(pk=draft.pk).update(status=Job.Status.DRAFT)
+        JobLocation.objects.create(job=ranged, location=ward)
+        JobLocation.objects.create(job=capped, location=province)
+        self._apply(ranged, 'market@example.com')
+
+        market = self.client.get(self.url).data['market']
+
+        self.assertEqual(
+            market['locations'], [{'name': 'Hà Nội', 'active_jobs': 2, 'applications': 1}]
+        )
+        bands = {item['key']: item['count'] for item in market['salary_bands']}
+        self.assertEqual((bands['15-20'], bands['o50'], bands['negotiable']), (1, 1, 1))
+        self.assertIn({'key': '2', 'count': 1}, market['experience'])
+
+    def test_behaviour_blocks_count_period_activity(self):
+        job = self._job()
+        application = self._apply(job, 'hours@example.com')
+        self._apply(job, 'hours-2@example.com')
+        JobEngagementDaily.objects.create(job=job, date=vietnam_today(), view_count=40)
+        JobEngagementDaily.objects.create(
+            job=job, date=vietnam_today() - timedelta(days=10), view_count=5
+        )
+
+        data = self.client.get(self.url, {'period': 7}).data
+
+        self.assertEqual(data['kpis']['views'], {'current': 40, 'previous': 5})
+        self.assertEqual(data['activity'][-1]['views'], 40)
+        self.assertEqual(sum(row['views'] for row in data['activity_previous']), 5)
+        self.assertEqual(len(data['activity_previous']), 7)
+        self.assertEqual(sum(cell['count'] for cell in data['application_hours']), 2)
+        local = timezone.localtime(application.applied_at, timezone.get_fixed_timezone(420))
+        self.assertIn(local.hour, {cell['hour'] for cell in data['application_hours']})
+        self.assertEqual(
+            [
+                (row['public_id'], row['applications'], row['active_jobs'])
+                for row in data['top_companies']
+            ],
+            [(self.company.public_id, 2, 1)],
+        )
+        self.assertEqual(data['engagement']['cvs_created']['current'], 2)
+
     def test_query_count_does_not_grow_with_data(self):
         def count_queries():
             with CaptureQueriesContext(connection) as context:
@@ -191,6 +257,7 @@ class AdminDashboardApiTests(APITestCase):
             job = self._job(title=f'Tin {index}')
             JobReport.objects.create(job=job, reason=JobReport.Reason.OTHER)
             self._apply(job, f'candidate-{index}@example.com')
+            JobEngagementDaily.objects.create(job=job, date=vietnam_today(), view_count=3)
 
         self.assertEqual(count_queries(), baseline)
 

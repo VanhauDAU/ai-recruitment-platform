@@ -56,6 +56,8 @@ from apps.security.selectors import security_alert_summary
 from apps.sitecontent.selectors import moderation_sla_hours, report_sla_hours
 from common.vietnam_time import VIETNAM_TZ, vietnam_day_start, vietnam_today
 
+from . import admin_insights as insights
+
 DASHBOARD_PERIODS = (7, 30, 90)
 DEFAULT_DASHBOARD_PERIOD = 30
 TOP_CATEGORY_LIMIT = 6
@@ -85,6 +87,7 @@ def _window(days):
         'start_day': start_day,
         'end_day': today,
         'start': vietnam_day_start(start_day),
+        'previous_start_day': previous_start_day,
         'previous_start': vietnam_day_start(previous_start_day),
     }
 
@@ -204,7 +207,8 @@ def _queues(now, job_summary):
 
 
 def _activity_series(window):
-    start = window['start']
+    """Chuỗi theo ngày của kỳ này và kỳ liền trước (cùng độ dài, khớp theo vị trí)."""
+    start = window['previous_start']
 
     def daily(queryset, field):
         return {
@@ -224,12 +228,16 @@ def _activity_series(window):
         # Every submission counts on its own day; a later resubmission must not
         # rewrite the past. The funnel and backlog keep to current ones.
         'applications': daily(Application.objects.all(), 'applied_at'),
+        'views': insights.daily_job_views(window),
     }
-    series = []
-    for offset in range(window['days']):
-        day = window['start_day'] + timedelta(days=offset)
-        series.append({'date': day, **{key: values.get(day, 0) for key, values in metrics.items()}})
-    return series
+
+    def series(first_day):
+        return [
+            {'date': day, **{key: values.get(day, 0) for key, values in metrics.items()}}
+            for day in (first_day + timedelta(days=offset) for offset in range(window['days']))
+        ]
+
+    return series(window['start_day']), series(window['previous_start_day'])
 
 
 def _kpis(window):
@@ -239,6 +247,7 @@ def _kpis(window):
         'employers': _compare(users, 'date_joined', window, Q(role=User.Role.EMPLOYER)),
         'jobs': _compare(Job.objects.all(), 'published_at', window),
         'applications': _compare(Application.objects.all(), 'applied_at', window),
+        'views': insights.job_views(window),
     }
 
 
@@ -401,6 +410,7 @@ def build_admin_dashboard(*, days=DEFAULT_DASHBOARD_PERIOD):
     window = _window(days)
     job_summary = admin_job_management_summary()
     queues, extra = _queues(now, job_summary)
+    activity, activity_previous = _activity_series(window)
     return {
         'generated_at': now,
         'period': {
@@ -410,7 +420,8 @@ def build_admin_dashboard(*, days=DEFAULT_DASHBOARD_PERIOD):
         },
         'queues': queues,
         'kpis': _kpis(window),
-        'activity': _activity_series(window),
+        'activity': activity,
+        'activity_previous': activity_previous,
         'totals': _totals(extra['companies'], job_summary),
         'jobs': _jobs(job_summary),
         'applications': _applications(window, now),
@@ -418,6 +429,10 @@ def build_admin_dashboard(*, days=DEFAULT_DASHBOARD_PERIOD):
         'content': {'knowledge_review_overdue': extra['knowledge_review_overdue']},
         'top_categories': _top_categories(window),
         'ai': _ai(window),
+        'engagement': insights.engagement(window),
+        'market': insights.market(window),
+        'application_hours': insights.application_hours(window),
+        'top_companies': insights.top_companies(window),
     }
 
 

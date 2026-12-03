@@ -167,30 +167,6 @@ export function TrustSafety({ trust, content, days }) {
   )
 }
 
-export function TopCategories({ categories, days }) {
-  const max = Math.max(1, ...categories.map((item) => item.active_jobs))
-  return (
-    <Panel title="Ngành nghề nhiều tin nhất" description={`Tin đang tuyển và hồ sơ nhận được trong ${days} ngày`}>
-      {categories.length === 0 ? (
-        <p className={EMPTY_NOTE}>Chưa có tin đang tuyển nào được gắn ngành nghề.</p>
-      ) : (
-        <ol className="m-0 grid list-none gap-2.5 p-0">
-          {categories.map((item) => (
-            <li key={item.public_id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 text-[13px]">
-              <span className="truncate">{item.name}</span>
-              <span className="flex gap-1.5 whitespace-nowrap text-fg-muted tabular-nums">
-                <span><strong className="text-fg">{formatNumber(item.active_jobs)}</strong> tin</span>
-                <span className="text-fg-faint">{formatNumber(item.applications)} hồ sơ</span>
-              </span>
-              <Progress className="col-span-2" value={(item.active_jobs / max) * 100} tone="info" label={item.name} />
-            </li>
-          ))}
-        </ol>
-      )}
-    </Panel>
-  )
-}
-
 export function AiHealth({ ai, days }) {
   const { match_analyses: match, generation } = ai
   const matchFinished = match.succeeded + match.failed

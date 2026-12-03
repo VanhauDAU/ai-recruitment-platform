@@ -1,0 +1,178 @@
+/* Riêng trang Tổng quan quản trị; nạp cùng chunk lười của trang nên không vào CSS khởi tạo. */
+@layer components {
+  .adash { display: grid; gap: 16px; }
+  .adash-section { display: grid; gap: 12px; margin-top: 4px; }
+  .adash-section__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    color: var(--ds-fg-subtle);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .adash-section__title::after { content: ''; flex: 1; height: 1px; background: var(--ds-line); }
+
+  .adash-row { display: grid; gap: 16px; min-width: 0; }
+  @media (min-width: 768px) {
+    .adash-row--halves, .adash-row--thirds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .adash-row--thirds > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (min-width: 1280px) {
+    .adash-row--side { grid-template-columns: minmax(0, 1fr) 18rem; }
+    .adash-row--main { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+    .adash-row--thirds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .adash-row--thirds > :last-child:nth-child(odd) { grid-column: auto; }
+  }
+
+  /* Thẻ KPI */
+  .adash-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 768px) { .adash-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1280px) { .adash-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .adash-kpi {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px 0;
+    overflow: hidden;
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-radius-panel);
+    background: var(--ds-surface);
+  }
+  .adash-kpi__label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ds-fg-muted);
+    font-size: 13px;
+  }
+  .adash-kpi__label svg { width: 14px; height: 14px; flex: none; color: var(--ds-fg-subtle); }
+  .adash-kpi__value { font-size: 22px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+  .adash-kpi__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-height: 18px; font-size: 12px; }
+  .adash-kpi__base { color: var(--ds-fg-subtle); }
+  .adash-spark { display: block; width: calc(100% + 28px); height: 32px; margin: 6px -14px 0; color: var(--ds-info); }
+  @media (max-width: 639.98px) {
+    .adash-kpi { padding: 10px 12px 0; }
+    .adash-kpi__value { font-size: 18px; }
+    .adash-spark { width: calc(100% + 24px); margin-inline: -12px; height: 26px; }
+  }
+
+  .adash-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .adash-change svg { width: 12px; height: 12px; }
+  .adash-change--up { background: var(--ds-success-soft); color: var(--ds-success); }
+  .adash-change--down { background: var(--ds-danger-soft); color: var(--ds-danger); }
+  .adash-change--flat { background: var(--ds-subtle); color: var(--ds-fg-muted); }
+
+  /* Chú giải, tooltip biểu đồ */
+  .adash-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; padding: 0; list-style: none; color: var(--ds-fg-muted); font-size: 12px; }
+  .adash-legend li { display: inline-flex; align-items: center; gap: 6px; }
+  .adash-legend strong { color: var(--ds-fg); font-variant-numeric: tabular-nums; }
+  .adash-swatch { display: inline-block; width: 14px; height: 3px; margin-right: 6px; border-radius: 2px; background: var(--ds-info); vertical-align: middle; }
+  .adash-legend .adash-swatch { margin-right: 0; }
+  .adash-swatch--dashed { background: repeating-linear-gradient(90deg, var(--ds-fg-faint) 0 4px, transparent 4px 7px); }
+  .adash-tooltip {
+    padding: 8px 12px;
+    border: 1px solid var(--ds-line);
+    border-radius: 8px;
+    background: var(--ds-surface);
+    box-shadow: var(--ds-shadow-overlay);
+    color: var(--ds-fg);
+    font-size: 13px;
+  }
+  .adash-tooltip p { margin: 0; }
+  .adash-tooltip p + p { margin-top: 2px; }
+  .adash-tooltip__muted { color: var(--ds-fg-subtle); font-size: 12px; }
+  .adash-chart { width: 100%; height: 240px; }
+  .adash-chart--short { height: 200px; }
+  .adash-empty { margin: 0; padding: 8px 0; color: var(--ds-fg-muted); font-size: 13px; }
+  .adash-empty--padded { padding: 20px 16px; }
+  .adash-footnote { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid var(--ds-line); color: var(--ds-fg-faint); font-size: 12px; }
+
+  /* Thanh ngang */
+  .adash-bars { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .adash-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px 10px;
+    font-size: 13px;
+  }
+  .adash-bar__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adash-bar__value { color: var(--ds-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .adash-bar__value strong { color: var(--ds-fg); }
+  .adash-bar__note { margin-left: 8px; color: var(--ds-fg-faint); }
+  .adash-bar__track { grid-column: 1 / -1; height: 6px; overflow: hidden; border-radius: 999px; background: var(--ds-subtle); }
+  .adash-bar__fill { display: block; height: 100%; border-radius: inherit; background: var(--ds-info); }
+
+  /* Doanh nghiệp dẫn đầu */
+  .adash-leaders { margin: 0; padding: 0; list-style: none; }
+  .adash-leaders li + li { border-top: 1px solid var(--ds-line); }
+  .adash-leader {
+    display: grid;
+    grid-template-columns: 1.25rem auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    color: var(--ds-fg);
+    font-size: 13px;
+  }
+  .adash-leader:hover { background: var(--ds-subtle); }
+  .adash-leader:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: -2px; }
+  .adash-leader__rank { color: var(--ds-fg-faint); font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+  .adash-leader__name { display: grid; min-width: 0; gap: 6px; font-weight: 600; }
+  .adash-leader__name > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adash-leader__track { height: 4px; overflow: hidden; border-radius: 999px; background: var(--ds-subtle); }
+  .adash-leader__stats { display: grid; justify-items: end; color: var(--ds-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .adash-leader__stats strong { color: var(--ds-fg); font-size: 15px; }
+  .adash-leader__stats > span { color: var(--ds-fg-faint); font-size: 12px; }
+
+  /* Bản đồ nhiệt thứ × giờ */
+  .adash-heatmap-scroll { overflow-x: auto; }
+  .adash-heatmap { display: grid; gap: 3px; min-width: 22rem; }
+  .adash-heatmap__row { display: grid; grid-template-columns: 1.75rem repeat(24, minmax(0, 1fr)); gap: 3px; }
+  .adash-heatmap__day { color: var(--ds-fg-subtle); font-size: 11px; line-height: 1; align-self: center; }
+  .adash-heatmap__cell { aspect-ratio: 1; min-height: 10px; border-radius: 3px; background: var(--ds-subtle); }
+  .adash-heatmap__cell:hover { outline: 2px solid var(--ds-fg); outline-offset: 0; }
+  .adash-heatmap__axis span { overflow: visible; color: var(--ds-fg-faint); font-size: 10px; white-space: nowrap; }
+  @media (max-width: 639.98px) {
+    .adash-heatmap { gap: 2px; min-width: 0; }
+    .adash-heatmap__row { grid-template-columns: 1.5rem repeat(24, minmax(0, 1fr)); gap: 2px; }
+    .adash-heatmap__cell { min-height: 0; border-radius: 2px; }
+  }
+  .adash-heatmap__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-top: 10px;
+    color: var(--ds-fg-muted);
+    font-size: 12px;
+  }
+  .adash-scale { display: inline-flex; align-items: center; gap: 6px; color: var(--ds-fg-faint); }
+  .adash-scale__ramp {
+    width: 72px;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, color-mix(in oklab, var(--ds-info) 12%, var(--ds-subtle)), var(--ds-info));
+  }
+}
