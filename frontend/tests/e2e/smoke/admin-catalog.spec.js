@@ -95,6 +95,16 @@ test('admin catalog: job category tree and benefits', { tag: '@responsive' }, as
   // Thanh công cụ của bảng cây từng đẩy trang tràn ngang ở mọi độ rộng.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
+  // Mở sửa một mục rồi mục khác: ô tên phải là tên của mục đang mở.
+  await page.getByRole('button', { name: 'Công nghệ thông tin', exact: true }).click()
+  let editor = page.getByRole('dialog', { name: 'Sửa Công nghệ thông tin' })
+  await expect(editor.getByRole('textbox', { name: 'Tên tiếng Việt' })).toHaveValue('Công nghệ thông tin')
+  await editor.getByRole('button', { name: 'Đóng hộp thoại' }).click()
+  await page.getByRole('button', { name: 'Kế toán - Kiểm toán', exact: true }).click()
+  editor = page.getByRole('dialog', { name: 'Sửa Kế toán - Kiểm toán' })
+  await expect(editor.getByRole('textbox', { name: 'Tên tiếng Việt' })).toHaveValue('Kế toán - Kiểm toán')
+  await editor.getByRole('button', { name: 'Đóng hộp thoại' }).click()
+
   await page.getByRole('textbox', { name: 'Tìm ngành nghề…' }).fill('backend')
   await expect(page.getByText('Backend Developer')).toBeVisible()
   await expect(page.getByText('Kế toán - Kiểm toán')).toBeHidden()
