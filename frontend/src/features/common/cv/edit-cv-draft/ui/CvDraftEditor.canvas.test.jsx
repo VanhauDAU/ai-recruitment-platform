@@ -77,7 +77,7 @@ describe('CV draft editor: canvas, save checks and design', () => {
     expect(mocks.saveCvVersion).toHaveBeenCalledWith('cv_1', 0)
   }, 15_000)
 
-  it('requires a title for an unnamed CV before continuing the save flow', async () => {
+  it('asks an unnamed CV for a title, prefilled with "CV của {họ tên}", before saving', async () => {
     const saveableDraft = draft()
     saveableDraft.content_json.personal_info.email = 'an@example.com'
     saveableDraft.content_json.personal_info.phone = '0909123456'
@@ -91,13 +91,22 @@ describe('CV draft editor: canvas, save checks and design', () => {
 
     await screen.findByLabelText('CV A4 có thể chỉnh sửa')
     fireEvent.click(screen.getByRole('button', { name: 'Lưu CV' }))
-    expect(await screen.findByRole('dialog', { name: 'Đặt tên cho CV' })).toBeInTheDocument()
-    expect(screen.getByText(/Vị trí ứng tuyển, Mục tiêu nghề nghiệp, Học vấn, Kinh nghiệm việc làm/)).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText('Tên CV mới'), { target: { value: 'CV Marketing - Nguyễn An' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu và tiếp tục' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Đặt tên cho CV của bạn' })
+    expect(within(dialog).getByText(/Vị trí ứng tuyển, Mục tiêu nghề nghiệp, Học vấn, Kinh nghiệm việc làm/)).toBeInTheDocument()
+    const titleInput = within(dialog).getByLabelText('Tên CV của bạn')
+    expect(titleInput).toHaveValue('CV của Nguyễn An')
+
+    // Xóa trắng thì không lưu.
+    fireEvent.change(titleInput, { target: { value: '  ' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Tiếp tục' }))
+    expect(mocks.renameCv).not.toHaveBeenCalled()
+
+    fireEvent.change(titleInput, { target: { value: 'CV Marketing - Nguyễn An' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Tiếp tục' }))
 
     await waitFor(() => expect(mocks.renameCv).toHaveBeenCalledWith('cv_1', 'CV Marketing - Nguyễn An'))
     expect(await screen.findByText('Lưu CV thành công')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Đặt tên cho CV của bạn' })).not.toBeInTheDocument()
   })
 
   it('resets CV headings and empty field placeholders to the selected locale without changing user content', async () => {

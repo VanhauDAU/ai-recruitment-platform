@@ -28,7 +28,7 @@ export default function MainLayout() {
       <JobComparisonProvider>
         <SavedJobsProvider>
           <LoginPromptProvider>
-            <div className="flex h-dvh flex-col overflow-hidden bg-gray-50">
+            <div className="flex h-dvh flex-col overflow-clip bg-gray-50">
               <Header editorMode />
               <AnnouncementStrip
                 surface={ANNOUNCEMENT_SURFACES.CANDIDATE}

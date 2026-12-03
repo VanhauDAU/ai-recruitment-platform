@@ -1,8 +1,7 @@
 // Luồng bấm "Lưu CV" của trình sửa: kiểm tra thông tin bắt buộc và tính hợp lệ, xin tên
 // cho CV chưa đặt tên, nhắc mục còn trống, rồi lưu phiên bản.
-import { validateCvDocument } from '@/entities/cv/cv'
+import { isUntitledCv, suggestedCvTitle, validateCvDocument } from '@/entities/cv/cv'
 import { toast } from '@/shared/lib/toast'
-import { Input } from '@/shared/ui/core'
 
 const REQUIRED_PERSONAL_FIELDS = [
   ['email', 'Email'],
@@ -34,11 +33,12 @@ function incompleteCvSections(document) {
 }
 
 // Tạo hàm xử lý nút "Lưu CV" cho lần render hiện tại (đọc editor mới nhất).
-export function createSaveCvHandler({ editor, onSaved, requestConfirmation }) {
-  const persistCv = async () => {
+export function createSaveCvHandler({ editor, onSaved, requestConfirmation, requestCvTitle }) {
+  // `cv` truyền vào khi vừa đổi tên: `editor` của lần render này còn giữ tên cũ.
+  const persistCv = async (cv = editor.cv) => {
     const version = await editor.saveVersion()
     if (version) {
-      if (onSaved) onSaved({ cv: editor.cv, document: editor.document, version })
+      if (onSaved) onSaved({ cv, document: editor.document, version })
       else toast.success('Lưu CV thành công')
     } else toast.error('Không thể lưu phiên bản CV. Vui lòng thử lại.')
     return version
@@ -61,35 +61,21 @@ export function createSaveCvHandler({ editor, onSaved, requestConfirmation }) {
       },
     })
   }
-  const hasUntitledCv = () => {
-    const title = editor.cv?.title?.trim().toLocaleLowerCase('vi')
-    return !title || title === 'cv chưa đặt tên'
-  }
-  const requestCvTitle = (snapshot) => {
-    let title = ''
-    const incompleteSections = incompleteCvSections(snapshot)
-    requestConfirmation({
-      title: 'Đặt tên cho CV',
-      description: <div><p className="mb-3 text-slate-600">Tên CV giúp bạn dễ nhận biết khi quản lý và ứng tuyển.</p><Input autoFocus aria-label="Tên CV mới" placeholder="Ví dụ: CV Marketing - Nguyễn An" maxLength={120} onChange={(event) => { title = event.target.value }} />{incompleteSections.length > 0 && <p className="mt-4 text-amber-700">Một số mục chưa có nội dung: <strong>{incompleteSections.join(', ')}</strong>. Các mục trống sẽ tự động được ẩn khi xem hoặc tải CV.</p>}</div>,
-      cancelText: 'Quay lại',
-      confirmText: 'Lưu và tiếp tục',
-      onConfirm: async () => {
-        const normalizedTitle = title.trim()
-        if (!normalizedTitle) {
-          toast.warning('Vui lòng nhập tên CV.')
-          throw new Error('cv_title_required')
-        }
-        try {
-          await editor.rename(normalizedTitle)
-          await persistCv()
-        } catch (renameError) {
-          if (renameError?.message === 'cv_title_required') throw renameError
-          toast.error('Không thể cập nhật tên CV. Vui lòng thử lại.')
-          throw renameError
-        }
-      },
-    })
-  }
+  // Hộp đặt tên trả true khi đã lưu xong (đóng hộp), false khi lưu lỗi (giữ hộp để thử lại).
+  const requestTitle = (snapshot) => requestCvTitle({
+    defaultTitle: suggestedCvTitle(snapshot.content_json.personal_info?.full_name),
+    incompleteSections: incompleteCvSections(snapshot),
+    onSubmit: async (title) => {
+      let renamed
+      try {
+        renamed = await editor.rename(title)
+      } catch {
+        toast.error('Không thể cập nhật tên CV. Vui lòng thử lại.')
+        return false
+      }
+      return Boolean(await persistCv(renamed))
+    },
+  })
 
   return function saveCv() {
     const snapshot = editor.flushPendingEdits() || editor.document
@@ -114,8 +100,8 @@ export function createSaveCvHandler({ editor, onSaved, requestConfirmation }) {
       })
       return
     }
-    if (hasUntitledCv()) {
-      requestCvTitle(snapshot)
+    if (isUntitledCv(editor.cv?.title)) {
+      requestTitle(snapshot)
       return
     }
     confirmIncompleteCv(snapshot)

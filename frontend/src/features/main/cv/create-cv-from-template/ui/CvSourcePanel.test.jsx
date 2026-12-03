@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/entities/cv/cv', async () => ({
   ...(await vi.importActual('@/entities/cv/cv/api/cv.keys')),
+  ...(await vi.importActual('@/entities/cv/cv/model/cv-title')),
   getMyCvs: mocks.getMyCvs,
   getCvTemplatePreview: vi.fn(),
   importCvFile: vi.fn(),
@@ -143,7 +144,7 @@ describe('CvSourcePanel with useCvSource', () => {
     await waitFor(() => expect(mocks.onCreated).toHaveBeenCalledWith({ public_id: 'cv_new' }))
     expect(mocks.createCvFromTemplate).toHaveBeenCalledTimes(1)
     expect(mocks.createCvFromTemplate).toHaveBeenCalledWith(
-      expect.objectContaining({ template_public_id: 'template_1', position_public_id: 'pos_1', experience_band: 'junior' }),
+      expect.objectContaining({ title: 'CV chưa đặt tên', template_public_id: 'template_1', position_public_id: 'pos_1', experience_band: 'junior' }),
       { idempotencyKey: expect.any(String) },
     )
   })
