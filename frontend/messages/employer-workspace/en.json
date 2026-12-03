@@ -103,6 +103,7 @@
   "employer_workspace_dash_journey_title": "Complete your hiring workspace",
   "employer_workspace_dash_journey_progress": "{completed}/{total} steps",
   "employer_workspace_dash_journey_steps": "Verification steps",
+  "employer_workspace_dash_verification_page": "Verification page",
   "employer_workspace_dash_empty_jobs_title": "No job postings yet",
   "employer_workspace_dash_empty_applications_title": "No applications yet",
   "employer_workspace_dash_empty_jobs_text": "Create your first job posting to start reaching the right candidates.",

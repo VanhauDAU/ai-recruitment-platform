@@ -19,7 +19,7 @@
   "employer_company_join_cancelled": "Đã hủy yêu cầu tham gia.",
   "employer_company_join_cancel_failed": "Không thể hủy yêu cầu lúc này.",
   "employer_company_join_pending_title": "Đang chờ duyệt tham gia {company}",
-  "employer_company_join_pending_subtitle": "Gửi lúc {time}. {decider} Sau khi được duyệt, bạn nộp giấy tờ để xác thực tài khoản (bước riêng do quản trị viên kiểm tra).",
+  "employer_company_join_pending_subtitle": "{decider} Sau khi được duyệt, bạn nộp giấy tờ để xác thực tài khoản (bước riêng do quản trị viên kiểm tra).",
   "employer_company_join_decider_admin": "Công ty chưa có quản lý đã xác thực nên quản trị viên ProCV sẽ duyệt.",
   "employer_company_join_decider_owner": "Quản lý công ty sẽ duyệt.",
   "employer_company_join_cancel": "Hủy yêu cầu",
