@@ -2,6 +2,7 @@ import { InboxIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { message } from '@/shared/lib/toast'
 import { Button, Dialog, FileDrop } from '@/shared/ui/core'
+import { m } from '@/shared/config/i18n'
 
 const MAX_ZOOM = 3
 const MIN_ZOOM = 1
@@ -241,7 +242,7 @@ export default function AvatarUploadModal({
         filter={false}
         disabled={uploading}
         onFiles={([file]) => upload(file)}
-        aria-label="Tải ảnh đại diện lên"
+        aria-label={m.common_cv_builder_avatar_drop()}
         className="!border-emerald-200 !bg-emerald-50/70"
       >
         <p className="mb-4 text-5xl text-emerald-600"><InboxIcon className="mx-auto" /></p>

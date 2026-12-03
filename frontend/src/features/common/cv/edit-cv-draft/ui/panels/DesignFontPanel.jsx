@@ -5,6 +5,7 @@ import { CV_LANGUAGES, getCvBackgrounds, getCvTemplates } from '@/entities/cv/cv
 import ThemeColorControl from './ThemeColorControl'
 import './DesignFontPanel.css'
 import { Select, Slider } from '@/shared/ui/core'
+import { m } from '@/shared/config/i18n'
 
 const FONTS = CV_FONT_FAMILIES.map((value) => ({
   value,
@@ -41,13 +42,13 @@ export default function DesignFontPanel({ editor, onStyle, onLocale }) {
 
     <label className="block">
       <span className="mb-1 flex items-center justify-between text-xs font-bold uppercase tracking-wide text-slate-500"><span>Cỡ chữ</span><span className="rounded bg-slate-100 px-2 py-1 font-semibold normal-case text-slate-600">{Math.round(style.font_scale * 100)}%</span></span>
-      <Slider className="cv-builder-slider" aria-label="Cỡ chữ CV" min={0.8} max={1.4} step={0.1} dots formatValue={(value) => `${Math.round(value * 100)}%`} value={style.font_scale} onChange={(font_scale) => onStyle({ font_scale })} />
+      <Slider className="cv-builder-slider" aria-label={m.common_cv_builder_font_scale()} min={0.8} max={1.4} step={0.1} dots formatValue={(value) => `${Math.round(value * 100)}%`} value={style.font_scale} onChange={(font_scale) => onStyle({ font_scale })} />
       <span className="flex justify-between text-[11px] font-medium text-slate-400"><span>Nhỏ</span><span>Trung bình</span><span>Rất lớn</span></span>
     </label>
 
     <label className="block">
       <span className="mb-1 flex items-center justify-between text-xs font-bold uppercase tracking-wide text-slate-500"><span>Khoảng cách dòng</span><span className="rounded bg-slate-100 px-2 py-1 font-semibold normal-case text-slate-600">{style.line_height.toFixed(1)}</span></span>
-      <Slider className="cv-builder-slider" aria-label="Giãn dòng CV" min={1} max={2} step={0.2} dots formatValue={(value) => value.toFixed(1)} value={style.line_height} onChange={(line_height) => onStyle({ line_height })} />
+      <Slider className="cv-builder-slider" aria-label={m.common_cv_builder_line_height()} min={1} max={2} step={0.2} dots formatValue={(value) => value.toFixed(1)} value={style.line_height} onChange={(line_height) => onStyle({ line_height })} />
       <span className="flex justify-between text-[11px] font-medium text-slate-400"><span>1.0</span><span>1.4</span><span>2.0</span></span>
     </label>
 
