@@ -1,10 +1,7 @@
+import { foldText } from '@/shared/lib/text'
+
 function normalizedWords(value) {
-  return (value || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter(Boolean)
+  return foldText(value).split(/[^a-z0-9]+/).filter(Boolean)
 }
 
 export function tagFingerprint(tag) {

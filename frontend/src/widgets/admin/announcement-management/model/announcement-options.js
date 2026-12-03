@@ -58,14 +58,15 @@ export const STATUS_LABELS = Object.freeze({
   ended: 'Đã kết thúc',
 })
 
-export const STATUS_COLORS = Object.freeze({
-  draft: 'default',
-  published: 'blue',
-  paused: 'gold',
-  archived: 'default',
-  scheduled: 'purple',
-  live: 'green',
-  ended: 'red',
+// Tone của Badge theo trạng thái hiển thị.
+export const STATUS_TONES = Object.freeze({
+  draft: 'neutral',
+  published: 'brand',
+  paused: 'warning',
+  archived: 'neutral',
+  scheduled: 'progress',
+  live: 'success',
+  ended: 'danger',
 })
 
 export const ICON_LABELS = Object.freeze({

@@ -1,12 +1,14 @@
-import { PlusOutlined } from '@ant-design/icons'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button, Input, Modal, Select, Switch, Table, Tag, Typography } from 'antd'
+import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { adminCatalogKeys, createAdminSkillGroup, updateAdminSkillGroup } from '@/entities/system/admin-catalog'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
+import { formatNumber } from '@/shared/lib/format'
 import { message } from '@/shared/lib/toast'
-import { formatCount } from '../model/catalog'
+import { Badge, Button, Dialog, Input, Select, Switch } from '@/shared/ui/core'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import InlineEdit from './InlineEdit'
 
 /** Danh sách nhóm kỹ năng sửa ngay trên dòng; hai nhóm hệ thống chỉ xem. */
 export default function SkillGroupsModal({ open, groups, loading, onClose }) {
@@ -34,39 +36,39 @@ export default function SkillGroupsModal({ open, groups, loading, onClose }) {
     {
       key: 'name',
       title: m.admin_catalog_col_name(),
+      card: 'title',
       render: (group) => (group.is_system ? (
-        <span>{group.name} <Tag>{m.admin_catalog_group_system()}</Tag></span>
+        <span className="inline-flex items-center gap-1.5">{group.name}<Badge>{m.admin_catalog_group_system()}</Badge></span>
       ) : (
-        <Typography.Text editable={{ onChange: (value) => value.trim() && value !== group.name && save(group, { name: value }) }}>
-          {group.name}
-        </Typography.Text>
+        <InlineEdit value={group.name} label={m.admin_catalog_rename({ name: group.name })} onSave={(value) => save(group, { name: value })} />
       )),
     },
     {
       key: 'parent',
       title: m.admin_catalog_group_parent(),
-      width: 180,
+      width: 190,
       render: (group) => (
         <Select
-          size="small"
-          allowClear
-          className="skill-groups__parent"
-          placeholder={m.admin_catalog_group_no_parent()}
+          size="sm"
           aria-label={m.admin_catalog_group_parent_for({ name: group.name })}
-          value={group.parent}
-          options={groups.filter((item) => item.id !== group.id).map((item) => ({ value: item.id, label: item.name }))}
-          onChange={(parent) => save(group, { parent: parent ?? null })}
+          value={group.parent ?? ''}
+          options={[
+            { value: '', label: m.admin_catalog_group_no_parent() },
+            ...groups.filter((item) => item.id !== group.id).map((item) => ({ value: item.id, label: item.name })),
+          ]}
+          onChange={(parent) => save(group, { parent: parent || null })}
+          className="w-full"
         />
       ),
     },
-    { key: 'count', title: m.admin_catalog_group_skill_count(), width: 90, align: 'right', render: (group) => formatCount(group.skill_count) },
+    { key: 'count', title: m.admin_catalog_group_skill_count(), width: 90, align: 'right', render: (group) => formatNumber(group.skill_count) },
     {
       key: 'active',
       title: m.admin_catalog_col_active(),
       width: 64,
       render: (group) => (
         <Switch
-          size="small"
+          size="sm"
           checked={group.is_active}
           disabled={group.is_system}
           aria-label={m.admin_catalog_toggle_group({ name: group.name })}
@@ -77,18 +79,18 @@ export default function SkillGroupsModal({ open, groups, loading, onClose }) {
   ]
 
   return (
-    <Modal open={open} title={m.admin_catalog_groups()} footer={null} width={680} onCancel={onClose}>
+    <Dialog open={open} onClose={onClose} title={m.admin_catalog_groups()} size="lg">
       <form
-        className="skill-groups__add"
+        className="mb-3 flex gap-2"
         onSubmit={(event) => {
           event.preventDefault()
           if (name.trim()) create.mutate()
         }}
       >
-        <Input value={name} maxLength={255} placeholder={m.admin_catalog_group_new()} aria-label={m.admin_catalog_group_new()} onChange={(event) => setName(event.target.value)} />
-        <Button htmlType="submit" icon={<PlusOutlined />} loading={create.isPending}>{m.admin_catalog_group_add()}</Button>
+        <Input className="flex-1" value={name} maxLength={255} placeholder={m.admin_catalog_group_new()} aria-label={m.admin_catalog_group_new()} onChange={(event) => setName(event.target.value)} />
+        <Button type="submit" icon={<PlusIcon aria-hidden />} loading={create.isPending}>{m.admin_catalog_group_add()}</Button>
       </form>
-      <Table rowKey="id" size="small" columns={columns} dataSource={groups} loading={loading} pagination={false} scroll={{ x: 520, y: 420 }} />
-    </Modal>
+      <DataTable columns={columns} rows={groups} rowKey="id" loading={loading} caption={m.admin_catalog_groups()} />
+    </Dialog>
   )
 }

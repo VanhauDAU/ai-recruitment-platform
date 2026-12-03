@@ -141,46 +141,54 @@ test('knowledgebase admin: explicit save, publish, edit and discard a draft', { 
   await expect(page.getByText('Làm thế nào để đặt lại mật khẩu?', { exact: true })).toBeVisible()
   await expect(page.locator('html')).toHaveJSProperty('scrollWidth', await page.locator('html').evaluate((element) => element.clientWidth))
 
-  await page.getByRole('button', { name: 'Làm thế nào để đặt lại mật khẩu?', exact: true }).click()
+  await page.getByRole('link', { name: 'Làm thế nào để đặt lại mật khẩu?', exact: true }).click()
   await expect(page).toHaveURL('/quan-tri/tro-giup/kba_reset')
   await expect(page.getByText('Chưa xuất bản', { exact: true })).toBeVisible()
   const publishButton = page.getByRole('button', { name: /Xuất bản r1/ })
   await expect(publishButton).toBeVisible()
   const title = page.getByLabel('Câu hỏi')
   await expect(title).toHaveValue('Làm thế nào để đặt lại mật khẩu?')
-  const [workflowTop, editorTop] = await Promise.all([
-    page.locator('.knowledge-article-workspace__workflow').evaluate((element) => element.getBoundingClientRect().top),
+  // Xuất bản nằm ở đầu trang (PageHeader), trước trình soạn.
+  const [publishTop, editorTop] = await Promise.all([
+    publishButton.evaluate((element) => element.getBoundingClientRect().top),
     title.evaluate((element) => element.getBoundingClientRect().top),
   ])
-  expect(workflowTop).toBeLessThan(editorTop)
+  expect(publishTop).toBeLessThan(editorTop)
 
+  // Cuộn vùng nội dung tới giữa thân bài: thanh định dạng dính ngay dưới thanh trên,
+  // thanh lưu dính đáy màn hình; cả hai không bị lớp nào che.
+  const content = page.getByTestId('workspace-content')
   await page.locator('.company-rich-editor__content').evaluate((element) => {
-    window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top + 180)
+    const main = document.getElementById('main-content')
+    main.scrollTo(0, main.scrollTop + element.getBoundingClientRect().top - main.getBoundingClientRect().top + 180)
   })
   await page.waitForTimeout(50)
-  const stickyStack = await page.evaluate(() => {
-    const rect = (selector) => {
-      const bounds = document.querySelector(selector).getBoundingClientRect()
-      return { bottom: bounds.bottom, left: bounds.left, right: bounds.right, top: bounds.top }
+  const richToolbar = content.getByRole('toolbar', { name: 'Công cụ định dạng văn bản' })
+  const saveButton = page.getByRole('button', { name: /Lưu bản nháp/ })
+  const stickyStack = await page.evaluate(([toolbar, save, main]) => {
+    const box = (element) => {
+      const { bottom, left, right, top } = element.getBoundingClientRect()
+      return { bottom, left, right, top }
     }
-    const action = rect('.knowledge-editor__toolbar')
-    const richText = rect('.company-rich-editor__toolbar')
-    const topbar = rect('.admin-topbar')
-    const ownerAt = ({ left, right, top, bottom }, selector) => (
-      document.elementFromPoint((left + right) / 2, (top + bottom) / 2)?.closest(selector) !== null
-    )
+    const owns = (element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect()
+      return element.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2))
+    }
     return {
-      action,
-      actionOwnsCenter: ownerAt(action, '.knowledge-editor__toolbar'),
-      richText,
-      richTextOwnsCenter: ownerAt(richText, '.company-rich-editor__toolbar'),
-      topbar,
+      content: box(main),
+      richText: box(toolbar),
+      richTextOwnsCenter: owns(toolbar),
+      save: box(save),
+      saveOwnsCenter: owns(save),
+      viewportHeight: window.innerHeight,
     }
-  })
-  expect(stickyStack.action.top).toBeGreaterThanOrEqual(stickyStack.topbar.bottom + 6)
-  expect(stickyStack.richText.top).toBeGreaterThanOrEqual(stickyStack.action.bottom + 6)
-  expect(stickyStack.actionOwnsCenter).toBe(true)
+  }, [await richToolbar.elementHandle(), await saveButton.elementHandle(), await content.elementHandle()])
+  expect(stickyStack.richText.top).toBeGreaterThanOrEqual(stickyStack.content.top - 1)
+  expect(stickyStack.richText.top).toBeLessThanOrEqual(stickyStack.content.top + 1)
+  expect(stickyStack.save.bottom).toBeLessThanOrEqual(stickyStack.viewportHeight + 1)
+  expect(stickyStack.save.top).toBeGreaterThan(stickyStack.richText.bottom)
   expect(stickyStack.richTextOwnsCenter).toBe(true)
+  expect(stickyStack.saveOwnsCenter).toBe(true)
 
   await title.fill('Tôi đặt lại mật khẩu như thế nào?')
   await page.getByRole('button', { name: /Lưu bản nháp/ }).click()

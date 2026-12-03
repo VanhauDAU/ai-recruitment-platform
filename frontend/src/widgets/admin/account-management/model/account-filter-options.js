@@ -1,3 +1,5 @@
+import { formatDate } from '@/shared/lib/format'
+
 export const BOOLEAN_OPTIONS = [
   { value: '', label: 'Tất cả' },
   { value: 'true', label: 'Có' },
@@ -13,27 +15,10 @@ export const STATUS_OPTIONS = [
   { value: 'banned', label: 'Đã cấm' },
 ]
 
-export const USER_ORDERING_OPTIONS = [
-  { value: '-date_joined', label: 'Mới tạo gần đây' },
-  { value: 'date_joined', label: 'Tạo lâu nhất' },
-  { value: '-last_login', label: 'Đăng nhập gần nhất' },
-  { value: '-last_session_seen_at', label: 'Hoạt động gần nhất' },
-  { value: 'full_name', label: 'Tên A–Z' },
-  { value: 'email', label: 'Email A–Z' },
-  { value: 'role', label: 'Loại tài khoản' },
-  { value: 'status', label: 'Trạng thái tài khoản' },
-  { value: 'email_verified', label: 'Xác minh email' },
-]
-
-export const RECRUITER_ORDERING_OPTIONS = [
-  { value: 'next_action', label: 'Việc cần làm (gấp trước)' },
-  { value: '-date_joined', label: 'Mới tham gia gần đây' },
-  { value: 'date_joined', label: 'Tham gia lâu nhất' },
-  { value: '-last_session_seen_at', label: 'Hoạt động gần nhất' },
-  { value: 'full_name', label: 'Tên A–Z' },
-  { value: 'recruiter_profile__company__company_name', label: 'Công ty A–Z' },
-  { value: 'recruiter_profile__verification_case__status', label: 'Trạng thái xác thực' },
-  { value: 'status', label: 'Trạng thái tài khoản' },
+export const COMPANY_STATE_OPTIONS = [
+  { value: '', label: 'Mọi trạng thái liên kết' },
+  { value: 'linked', label: 'Đã liên kết công ty' },
+  { value: 'missing', label: 'Chưa liên kết công ty' },
 ]
 
 export const VERIFICATION_OPTIONS = [
@@ -47,37 +32,31 @@ export const VERIFICATION_OPTIONS = [
   { value: 'rejected', label: 'Bị từ chối' },
 ]
 
-// Các trường chỉ xuất hiện trong panel nâng cao: dùng cho badge đếm và nút đặt lại.
-export const ADVANCED_KEYS = [
+// Điều kiện của bộ lọc nâng cao (đếm trên nút "Bộ lọc"); khoảng ngày là một cặp from/to.
+const ADVANCED_FIELDS = [
   'email_verified',
   'has_active_session',
   'company',
   'company_state',
   'verification_status',
-  'created_range',
-  'last_login_range',
+  ['created_from', 'created_to'],
+  ['last_login_from', 'last_login_to'],
 ]
+const RECRUITER_ONLY = ['company', 'company_state', 'verification_status']
 
-// Advanced fields that only apply to the recruiter list.
-export const RECRUITER_ADVANCED_ONLY = ['company', 'company_state', 'verification_status']
-
-const EMPTY_BY_KEY = { created_range: [], last_login_range: [] }
-
-export const emptyValueOf = (key) => EMPTY_BY_KEY[key] ?? ''
-
-export const clearedAdvanced = () => Object.fromEntries(
-  ADVANCED_KEYS.map((key) => [key, emptyValueOf(key)]),
+const advancedFields = (recruiterOnly) => (
+  recruiterOnly ? ADVANCED_FIELDS : ADVANCED_FIELDS.filter((field) => !RECRUITER_ONLY.includes(field))
 )
 
-export const isFilled = (value) => (
-  Array.isArray(value) ? value.length === 2 : Boolean(String(value || '').trim())
-)
+export const advancedCount = (filters, recruiterOnly) => advancedFields(recruiterOnly)
+  .filter((field) => (Array.isArray(field) ? filters[field[0]] : filters[field]?.trim()))
+  .length
+
+export const clearedAdvanced = () => Object.fromEntries(ADVANCED_FIELDS.flat().map((key) => [key, '']))
 
 // Giá trị rỗng vẫn khớp option "Tất cả" nên phải loại trước khi dựng chip.
 export const labelOf = (options, value) => (
   value ? options.find((item) => item.value === value)?.label : undefined
 )
 
-export const rangeText = (range) => range
-  .map((item) => item.format('DD/MM/YYYY'))
-  .join(' → ')
+export const rangeText = (from, to) => (from ? `${formatDate(from)} → ${formatDate(to || from)}` : '')

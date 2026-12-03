@@ -1,6 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { App } from 'antd'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { withQueryClient } from '@/test/render-with-query-client'
@@ -48,7 +47,7 @@ const savedVersion = {
 const PREVIEW_CAPTURE_TIMEOUT = 15_000
 
 function renderPage(initialEntry = '/cv/cv_1/da-luu?type=create') {
-  return render(withQueryClient(<App><MemoryRouter initialEntries={[initialEntry]}><Routes><Route path="/cv/:publicId/da-luu" element={<CvSaveSuccess />} /></Routes></MemoryRouter></App>))
+  return render(withQueryClient(<><MemoryRouter initialEntries={[initialEntry]}><Routes><Route path="/cv/:publicId/da-luu" element={<CvSaveSuccess />} /></Routes></MemoryRouter></>))
 }
 
 describe('CV save success page', () => {

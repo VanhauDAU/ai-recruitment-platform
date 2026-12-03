@@ -1,12 +1,12 @@
-import { formatAdminDate } from '@/entities/account/admin-account'
 import { companyValueLabel } from '@/entities/account/employer-profile'
+import { formatDateTime } from '@/shared/lib/date-time'
 
 export const isProfileValueEmpty = (value) => (
   value === null || value === undefined || value === ''
   || (Array.isArray(value) && value.length === 0)
 )
 
-// Nested objects (company, job_preference) have their own panels; arrays render as a list.
+// Object lồng (company, job_preference) có khối riêng; mảng hiện thành danh sách.
 export const isScalarProfileField = (value) => (
   value !== undefined && (Array.isArray(value) || typeof value !== 'object')
 )
@@ -25,7 +25,7 @@ export function displayProfileValue(field, value) {
       .join(', ')
   }
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
-    return formatAdminDate(value)
+    return formatDateTime(value)
   }
   return String(companyValueLabel(field, value))
 }

@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { App } from 'antd'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminCompanyDomainReview from './AdminCompanyDomainReview'
 
@@ -24,11 +23,9 @@ vi.mock('@/entities/company/admin-employer-verification', async (importOriginal)
 function renderReview() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <App>
-      <QueryClientProvider client={client}>
-        <AdminCompanyDomainReview />
-      </QueryClientProvider>
-    </App>,
+    <QueryClientProvider client={client}>
+      <AdminCompanyDomainReview />
+    </QueryClientProvider>,
   )
 }
 
@@ -110,8 +107,8 @@ describe('AdminCompanyDomainReview', () => {
   it('shows live queue metrics and opens the complete audit detail', async () => {
     renderReview()
 
-    expect(await screen.findByText('Quản lý xác minh tên miền')).toBeVisible()
-    expect(screen.getByText('Chờ duyệt thủ công')).toBeVisible()
+    const tiles = screen.getByRole('group', { name: 'Tổng quan xác minh tên miền' })
+    await waitFor(() => expect(within(tiles).getByRole('button', { name: /Chờ duyệt thủ công/ })).toHaveTextContent('1'))
     await userEvent.click(await screen.findByRole('button', { name: /Xem đầy đủ/ }))
 
     await waitFor(() => expect(api.detail).toHaveBeenCalledWith(

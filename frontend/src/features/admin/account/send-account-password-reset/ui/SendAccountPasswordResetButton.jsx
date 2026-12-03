@@ -1,14 +1,15 @@
-import { KeyOutlined } from '@ant-design/icons'
-import { Button, Form, Tooltip } from 'antd'
+import { KeyRoundIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
   AccountVerificationSummary,
   sendAdminAccountPasswordReset,
 } from '@/entities/account/admin-account'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { useAppForm } from '@/shared/lib/forms'
 import { message } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
+import { Button, Tooltip } from '@/shared/ui/core'
 
 const RESET_REASONS = [
   'Người dùng quên mật khẩu, đã xác minh qua email công ty',
@@ -17,45 +18,32 @@ const RESET_REASONS = [
 
 export default function SendAccountPasswordResetButton({
   account,
-  accountEmail,
   disabled = false,
   disabledReason = '',
   label = 'Gửi đặt lại mật khẩu',
   onSuccess,
-  publicId,
-  type = 'default',
+  variant = 'secondary',
 }) {
-  const [form] = Form.useForm()
+  const form = useAppForm({ defaultValues: { reason: '' } })
   const [open, setOpen] = useState(false)
   const [sending, setSending] = useState(false)
 
-  function close() {
+  const close = () => {
     if (sending) return
     setOpen(false)
-    form.resetFields()
+    form.reset()
   }
 
-  async function submit() {
-    let values
-    try {
-      values = await form.validateFields()
-    } catch {
-      return
-    }
+  const submit = async (values) => {
     setSending(true)
     try {
-      const result = await sendAdminAccountPasswordReset(publicId, {
-        reason: values.reason.trim(),
-      })
+      const result = await sendAdminAccountPasswordReset(account.public_id, { reason: values.reason.trim() })
       message.success('Đã xếp lịch gửi email đặt lại mật khẩu.')
       onSuccess?.(result)
       setOpen(false)
-      form.resetFields()
+      form.reset()
     } catch (error) {
-      message.error(getApiErrorMessage(
-        error,
-        'Không thể gửi liên kết đặt lại mật khẩu.',
-      ))
+      message.error(getApiErrorMessage(error, 'Không thể gửi liên kết đặt lại mật khẩu.'))
     } finally {
       setSending(false)
     }
@@ -63,12 +51,12 @@ export default function SendAccountPasswordResetButton({
 
   return (
     <>
-      <Tooltip title={disabled ? disabledReason : 'Gửi link để người dùng tự đặt mật khẩu mới'}>
-        <span>
+      <Tooltip content={disabled ? disabledReason : 'Gửi link để người dùng tự đặt mật khẩu mới'}>
+        <span className="inline-flex" tabIndex={disabled ? 0 : undefined}>
           <Button
-            icon={type === 'primary' ? <KeyOutlined /> : null}
+            icon={variant === 'primary' ? <KeyRoundIcon aria-hidden /> : null}
             disabled={disabled}
-            type={type}
+            variant={variant}
             onClick={() => setOpen(true)}
           >
             {label}
@@ -76,26 +64,25 @@ export default function SendAccountPasswordResetButton({
         </span>
       </Tooltip>
       <ActionDialog
+        form={form}
         loading={sending}
         onCancel={close}
         onSubmit={submit}
         open={open}
+        size="lg"
         submitLabel="Gửi email đặt lại"
-        target={account?.email || accountEmail}
+        target={account.email}
         title="Gửi liên kết đặt lại mật khẩu"
-        width={640}
       >
         <AccountVerificationSummary account={account} />
         <p className="action-dialog__lead">
           Liên kết có thời hạn và chỉ dùng một lần. Mật khẩu hiện tại chưa bị thay đổi ở bước này.
         </p>
-        <Form form={form} layout="vertical" requiredMark initialValues={{ reason: '' }}>
-          <ReasonField
-            extra="Ghi kênh xác minh và thông tin đã đối chiếu với hồ sơ."
-            label="Lý do gửi liên kết"
-            presets={RESET_REASONS}
-          />
-        </Form>
+        <ReasonField
+          description="Ghi kênh xác minh và thông tin đã đối chiếu với hồ sơ."
+          label="Lý do gửi liên kết"
+          presets={RESET_REASONS}
+        />
       </ActionDialog>
     </>
   )

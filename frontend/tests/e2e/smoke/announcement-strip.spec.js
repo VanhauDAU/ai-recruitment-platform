@@ -287,7 +287,7 @@ test('announcement strip: admin workspace remains below its responsive topbar', 
   await expectHealthyStrip(
     page,
     FEEDS.admin_workspace,
-    page.locator('.admin-topbar'),
+    page.getByTestId('workspace-topbar'),
   )
   await expect(page.getByRole('heading', { level: 1, name: /Quản trị hệ thống/ })).toBeVisible()
   await expect(page.getByText('Không tải được số liệu bảng điều khiển.')).toBeVisible()

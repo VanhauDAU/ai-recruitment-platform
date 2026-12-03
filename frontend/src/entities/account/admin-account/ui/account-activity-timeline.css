@@ -1,56 +1,9 @@
-/* Account activity timeline (admin detail page, overview, quick view). Lazy. */
+/* Dòng thời gian hoạt động tài khoản (chi tiết, tổng quan, xem nhanh của quản trị). Tải lười. */
 .activity-timeline {
   display: grid;
   gap: 16px;
   min-width: 0;
 }
-.activity-timeline__filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.activity-timeline__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 999px;
-  background: #fff;
-  color: #334155;
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
-  touch-action: manipulation;
-}
-.activity-timeline__chip:hover { border-color: #94a3b8; }
-.activity-timeline__chip[aria-pressed='true'] {
-  border-color: var(--admin-primary, #00b14f);
-  background: var(--admin-primary-soft, #e6f8ee);
-  color: var(--admin-primary-hover, #008f40);
-}
-.activity-timeline__chip:focus-visible {
-  outline: 2px solid var(--admin-primary, #00b14f);
-  outline-offset: 2px;
-}
-.activity-timeline__count {
-  min-width: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-.activity-timeline__chip[aria-pressed='true'] .activity-timeline__count {
-  background: #fff;
-  color: var(--admin-primary-hover, #008f40);
-}
-
 .activity-day {
   display: grid;
   gap: 4px;
@@ -64,13 +17,13 @@
   gap: 8px;
   margin: 0;
   padding: 6px 0;
-  background: var(--admin-surface, #fff);
-  color: #0f172a;
+  background: var(--ds-surface);
+  color: var(--ds-fg);
   font-size: 0.875rem;
   font-weight: 700;
 }
 .activity-day__label span {
-  color: #94a3b8;
+  color: var(--ds-fg-faint);
   font-size: 0.75rem;
   font-weight: 500;
 }
@@ -95,11 +48,11 @@
   bottom: -8px;
   left: 67px;
   width: 1px;
-  background: #e2e8f0;
+  background: var(--ds-line);
 }
 .activity-entry__time {
   padding-top: 5px;
-  color: #475569;
+  color: var(--ds-fg-muted);
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -111,15 +64,16 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--ds-subtle);
+  color: var(--ds-fg-muted);
   font-size: 13px;
 }
-.activity-entry__dot--security { background: #eef4fc; color: #2a78d6; }
-.activity-entry__dot--verification { background: var(--admin-primary-soft, #e6f8ee); color: #0a8a0a; }
-.activity-entry__dot--company { background: #f5f3ff; color: #6d28d9; }
-.activity-entry__dot--recruitment { background: #fff7e6; color: #b77900; }
-.activity-entry--danger .activity-entry__dot { background: #fdf0f0; color: #d03b3b; }
+.activity-entry__dot svg { width: 14px; height: 14px; }
+.activity-entry__dot--security { background: var(--ds-info-soft); color: var(--ds-info); }
+.activity-entry__dot--verification { background: var(--ds-success-soft); color: var(--ds-success); }
+.activity-entry__dot--company { background: var(--ds-progress-soft); color: var(--ds-progress); }
+.activity-entry__dot--recruitment { background: var(--ds-warning-soft); color: var(--ds-warning); }
+.activity-entry--danger .activity-entry__dot { background: var(--ds-danger-soft); color: var(--ds-danger); }
 
 .activity-entry__main {
   display: grid;
@@ -133,19 +87,19 @@
   gap: 4px 8px;
 }
 .activity-entry__head strong {
-  color: #0f172a;
+  color: var(--ds-fg);
   font-size: 0.875rem;
   font-weight: 600;
 }
-.activity-entry--danger .activity-entry__head strong { color: #b42318; }
-.activity-entry--warning .activity-entry__head strong { color: #8a5a00; }
+.activity-entry--danger .activity-entry__head strong { color: var(--ds-danger); }
+.activity-entry--warning .activity-entry__head strong { color: var(--ds-warning); }
 .activity-entry__category {
-  color: #94a3b8;
+  color: var(--ds-fg-faint);
   font-size: 0.75rem;
 }
 .activity-entry__summary {
   margin: 0;
-  color: #475569;
+  color: var(--ds-fg-muted);
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
@@ -155,23 +109,23 @@
   align-items: center;
   gap: 6px;
   margin: 2px 0 0;
-  color: #64748b;
+  color: var(--ds-fg-muted);
   font-size: 0.75rem;
   overflow-wrap: anywhere;
 }
 .activity-entry__badge {
   padding: 0 6px;
   border-radius: 4px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--ds-subtle);
+  color: var(--ds-fg-muted);
   font-weight: 600;
 }
-.activity-entry__badge--admin { background: #eef4fc; color: #1d5fae; }
-.activity-entry__badge--self { background: var(--admin-primary-soft, #e6f8ee); color: #08702f; }
+.activity-entry__badge--admin { background: var(--ds-info-soft); color: var(--ds-info); }
+.activity-entry__badge--self { background: var(--ds-brand-soft); color: var(--ds-brand-strong); }
 .activity-entry__details summary {
   width: fit-content;
   margin-top: 2px;
-  color: var(--admin-primary-hover, #008f40);
+  color: var(--ds-brand-strong);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -183,22 +137,20 @@
   margin: 6px 0 0;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--ds-subtle);
   font-size: 0.75rem;
 }
 .activity-entry__details dl div { display: contents; }
-.activity-entry__details dt { color: #64748b; }
-.activity-entry__details dd { margin: 0; color: #0f172a; overflow-wrap: anywhere; }
+.activity-entry__details dt { color: var(--ds-fg-muted); }
+.activity-entry__details dd { margin: 0; color: var(--ds-fg); overflow-wrap: anywhere; }
 
 .activity-timeline--compact { gap: 8px; }
 .activity-timeline--compact .activity-day__label { position: static; padding: 0; font-size: 0.8125rem; }
 
 @media (max-width: 479px) {
   .activity-entry { grid-template-columns: 40px 24px minmax(0, 1fr); gap: 8px; }
-  .activity-entry__dot { width: 24px; height: 24px; font-size: 11px; }
+  .activity-entry__dot { width: 24px; height: 24px; }
+  .activity-entry__dot svg { width: 12px; height: 12px; }
   .activity-entry:not(:last-child)::after { left: 59px; top: 34px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .activity-timeline__chip { transition: none; }
-}

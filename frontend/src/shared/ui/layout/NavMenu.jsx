@@ -4,12 +4,12 @@ import { Link } from 'react-router'
 import { CountBadge, Menu, Tooltip } from '@/shared/ui/core'
 import { useShell } from './shell-context'
 
-function ItemContent({ item }) {
+function ItemContent({ item, hideCount = false }) {
   return (
     <>
       {item.icon && <span className="ds-nav__icon" aria-hidden>{item.icon}</span>}
       <span className="ds-nav__label">{item.label}</span>
-      {item.count > 0 && <CountBadge count={item.count} aria-label={item.countLabel} />}
+      {!hideCount && item.count > 0 && <CountBadge count={item.count} muted={item.countMuted} aria-label={item.countLabel} />}
     </>
   )
 }
@@ -57,7 +57,7 @@ function NavGroup({ item, activeKey }) {
         data-active={containsActive && !open ? '' : undefined}
         onClick={() => setOpen((current) => !current)}
       >
-        <ItemContent item={item} />
+        <ItemContent item={item} hideCount={open} />
         <ChevronRightIcon aria-hidden className="ds-nav__chevron" />
       </button>
       {open && (
@@ -76,9 +76,10 @@ function NavGroup({ item, activeKey }) {
 }
 
 /**
- * Menu điều hướng của AppShell. `items`: `[{ key, label, icon, to, count?, countLabel? }]`, nhóm
- * mở/thu `{ key, label, icon, children: [...] }` (tự mở khi đang ở trang con; sidebar thu gọn thì
- * thành menu bật ra), `{ type: 'divider' }`. `activeKey` là mục đang mở (nơi dùng tự quy trang chi
+ * Menu điều hướng của AppShell. `items`: `[{ key, label, icon, to, count?, countLabel?, countMuted? }]`
+ * (`countMuted`: số xám cho việc chưa gấp), nhóm mở/thu `{ key, label, icon, children: [...] }` (tự
+ * mở khi đang ở trang con, đang mở thì ẩn số tổng; sidebar thu gọn thì thành menu bật ra),
+ * `{ type: 'divider' }`. `activeKey` là mục đang mở (nơi dùng tự quy trang chi
  * tiết về mục cha).
  */
 export default function NavMenu({ items, activeKey }) {

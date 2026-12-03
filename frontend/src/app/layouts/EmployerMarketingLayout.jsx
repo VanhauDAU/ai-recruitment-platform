@@ -12,7 +12,7 @@ import { employerAppPath, employerMarketingPath, HOME_BY_ROLE } from '@/shared/c
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
 import { getLocale, m } from '@/shared/config/i18n'
 import { IconButton, LinkButton, Sheet } from '@/shared/ui/core'
-import '@/shared/ui/theme/employer-portal.css'
+import '@/shared/ui/theme/workspace-utilities.css'
 import './employer-marketing.css'
 
 // Tiêu đề tab theo ngôn ngữ đang chọn; route-metadata giữ bản tiếng Việt làm mặc định.

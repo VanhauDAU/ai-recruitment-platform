@@ -1,31 +1,18 @@
-import { DiffOutlined, EyeInvisibleOutlined } from '@ant-design/icons'
-import { Alert, Empty, Tag } from 'antd'
-import { useMemo } from 'react'
+import { EyeOffIcon } from 'lucide-react'
 import { formatAdminJobDate, formatAdminJobDateTime } from '@/entities/job/admin-job'
-import { normalizeRichTextHtml } from '@/shared/lib/rich-text-html'
-import { sanitizeHtml } from '@/shared/lib/sanitize-html'
-import AdminJobPanel from './AdminJobPanel'
+import { cx } from '@/shared/lib/cx'
+import { Alert, Badge, EmptyState } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
+import AdminJobRichText from './AdminJobRichText'
 
-function RichValue({ html }) {
-  const safeHtml = useMemo(
-    () => sanitizeHtml(normalizeRichTextHtml(html || '')),
-    [html],
-  )
-  if (!safeHtml) return <p className="admin-job-change__empty">Chưa cung cấp</p>
-  return (
-    <div
-      className="admin-job-rich-content"
-      dangerouslySetInnerHTML={{ __html: safeHtml }}
-    />
-  )
-}
+const NOT_PROVIDED = <p className="m-0 italic opacity-70">Chưa cung cấp</p>
 
 function ListValue({ items, comparedTo, tone }) {
-  if (!items?.length) return <p className="admin-job-change__empty">Chưa cung cấp</p>
+  if (!items?.length) return NOT_PROVIDED
   return (
-    <div className="admin-job-change__tags">
+    <div className="flex flex-wrap gap-1">
       {items.map((item) => (
-        <Tag color={comparedTo?.includes(item) ? undefined : tone} key={item}>{item}</Tag>
+        <Badge tone={comparedTo?.includes(item) ? 'neutral' : tone} key={item}>{item}</Badge>
       ))}
     </div>
   )
@@ -33,18 +20,28 @@ function ListValue({ items, comparedTo, tone }) {
 
 function ChangeValue({ change, side }) {
   const value = side === 'before' ? change.before : change.after
-  if (change.kind === 'rich') return <RichValue html={value} />
-  if (change.kind === 'date') return <p>{formatAdminJobDate(value)}</p>
+  if (change.kind === 'rich') return <AdminJobRichText html={value} />
+  if (change.kind === 'date') return <p className="m-0">{formatAdminJobDate(value)}</p>
   if (change.kind === 'list') {
     return (
       <ListValue
         comparedTo={side === 'before' ? change.after : change.before}
         items={value}
-        tone={side === 'before' ? 'red' : 'green'}
+        tone={side === 'before' ? 'danger' : 'success'}
       />
     )
   }
-  return value ? <p>{value}</p> : <p className="admin-job-change__empty">Chưa cung cấp</p>
+  return value ? <p className="m-0">{value}</p> : NOT_PROVIDED
+}
+
+function ChangeSide({ change, side, label }) {
+  const before = side === 'before'
+  return (
+    <div className={cx('min-w-0 rounded-lg border p-3 text-sm wrap-anywhere', before ? 'border-danger/30 bg-danger-soft' : 'border-success/30 bg-success-soft')}>
+      <span className={cx('mb-1.5 block text-xs font-semibold uppercase tracking-wide', before ? 'text-danger' : 'text-success')}>{label}</span>
+      <ChangeValue change={change} side={side} />
+    </div>
+  )
 }
 
 export default function AdminJobChangeReview({ job }) {
@@ -55,56 +52,34 @@ export default function AdminJobChangeReview({ job }) {
     : 'Chưa có bản gốc'
 
   return (
-    <AdminJobPanel
-      badge={badge}
-      description="Đối chiếu nội dung hiện tại với nội dung của lần đăng gần nhất"
-      icon={<DiffOutlined />}
+    <Panel
       title="Thay đổi sau khi đăng"
+      description="Đối chiếu nội dung hiện tại với nội dung của lần đăng gần nhất"
+      actions={<Badge>{badge}</Badge>}
     >
       {!contentChanges.has_baseline ? (
-        <Alert
-          description="Tin chưa có bản nội dung được lưu ở lần đăng, nên không có gì để đối chiếu. Từ lần đăng kế tiếp, mọi chỉnh sửa của nhà tuyển dụng sẽ được liệt kê tại đây."
-          showIcon
-          title="Chưa có bản đã đăng để so sánh"
-          type="info"
-        />
+        <Alert title="Chưa có bản đã đăng để so sánh">
+          Tin chưa có bản nội dung được lưu ở lần đăng, nên không có gì để đối chiếu. Từ lần đăng kế tiếp, mọi chỉnh sửa của nhà tuyển dụng sẽ được liệt kê tại đây.
+        </Alert>
       ) : (
-        <>
-          <p className="admin-job-change__baseline">
+        <div className="grid gap-3">
+          <p className="m-0 text-xs text-fg-muted">
             So với bản đăng lúc {formatAdminJobDateTime(contentChanges.baseline_captured_at)}
           </p>
           {contentChanges.hidden_sensitive_count > 0 && (
-            <p className="admin-job-change__restricted">
-              <EyeInvisibleOutlined /> {contentChanges.hidden_sensitive_count} thay đổi thuộc thông tin
-              liên hệ bị ẩn theo quyền của bạn.
-            </p>
+            <Alert tone="warning" icon={<EyeOffIcon />} title={`${contentChanges.hidden_sensitive_count} thay đổi thuộc thông tin liên hệ bị ẩn theo quyền của bạn.`} />
           )}
-          {changes.length ? (
-            <div className="admin-job-change-list">
-              {changes.map((change) => (
-                <article className="admin-job-change" key={change.key}>
-                  <h3>{change.label}</h3>
-                  <div className="admin-job-change__columns">
-                    <div className="admin-job-change__side admin-job-change__side--before">
-                      <span>Bản đã đăng</span>
-                      <ChangeValue change={change} side="before" />
-                    </div>
-                    <div className="admin-job-change__side admin-job-change__side--after">
-                      <span>Bản hiện tại</span>
-                      <ChangeValue change={change} side="after" />
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <Empty
-              description="Nội dung trùng khớp bản đã đăng"
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-            />
-          )}
-        </>
+          {changes.length ? changes.map((change) => (
+            <article key={change.key}>
+              <h3 className="m-0 mb-2 text-sm font-semibold">{change.label}</h3>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <ChangeSide change={change} side="before" label="Bản đã đăng" />
+                <ChangeSide change={change} side="after" label="Bản hiện tại" />
+              </div>
+            </article>
+          )) : <EmptyState compact title="Nội dung trùng khớp bản đã đăng" />}
+        </div>
       )}
-    </AdminJobPanel>
+    </Panel>
   )
 }

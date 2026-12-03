@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { describe, expect, it, vi } from 'vitest'
 import DataTable from './DataTable'
 import { nextOrdering } from './ordering'
@@ -65,6 +66,19 @@ describe('DataTable', () => {
     row.focus()
     await user.keyboard('{Enter}')
     expect(onRowClick).toHaveBeenCalledTimes(2)
+  })
+
+  it('ignores clicks inside an overlay rendered from a row', async () => {
+    const user = userEvent.setup()
+    const onRowClick = vi.fn()
+    const columns = [{
+      key: 'name',
+      title: 'Tên',
+      render: (row) => createPortal(<p>Hộp của {row.title}</p>, document.body),
+    }]
+    render(<DataTable columns={columns} rows={ROWS} onRowClick={onRowClick} />)
+    await user.click(screen.getByText(`Hộp của ${ROWS[0].title}`))
+    expect(onRowClick).not.toHaveBeenCalled()
   })
 
   it('labels cells for the narrow card layout', () => {

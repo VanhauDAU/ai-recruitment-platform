@@ -1,5 +1,5 @@
-import { App } from 'antd'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import SendAccountPasswordResetButton from './SendAccountPasswordResetButton'
 
@@ -18,46 +18,34 @@ vi.mock('@/shared/lib/toast', () => ({ message: mocks.message }))
 
 describe('SendAccountPasswordResetButton', () => {
   beforeEach(() => {
-    mocks.sendAdminAccountPasswordReset.mockReset()
+    vi.clearAllMocks()
     mocks.sendAdminAccountPasswordReset.mockResolvedValue({
       detail: 'Đã xếp lịch gửi email đặt lại mật khẩu.',
     })
-    mocks.message.error.mockReset()
-    mocks.message.success.mockReset()
   })
 
   it('requires an audit reason before sending the recovery email', async () => {
+    const user = userEvent.setup()
     const onSuccess = vi.fn()
     render(
-      <App>
-        <SendAccountPasswordResetButton
-          account={{
-            public_id: 'admin-1',
-            full_name: 'Quản trị viên An',
-            email: 'admin@example.com',
-          }}
-          publicId="admin-1"
-          accountEmail="admin@example.com"
-          onSuccess={onSuccess}
-        />
-      </App>,
+      <SendAccountPasswordResetButton
+        account={{ public_id: 'admin-1', full_name: 'Quản trị viên An', email: 'admin@example.com' }}
+        onSuccess={onSuccess}
+      />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: /Gửi đặt lại mật khẩu/i }))
-    expect(await screen.findByText(/Liên kết có thời hạn và chỉ dùng một lần/)).toBeInTheDocument()
-    expect(screen.getByText(
-      'Đối chiếu: Quản trị viên An · admin@example.com · admin-1',
-    )).toBeInTheDocument()
-    expect(screen.getByText('admin@example.com')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Gửi đặt lại mật khẩu/i }))
+    const dialog = await screen.findByRole('dialog', { name: 'Gửi liên kết đặt lại mật khẩu' })
+    expect(within(dialog).getByText(/Liên kết có thời hạn và chỉ dùng một lần/)).toBeInTheDocument()
+    expect(within(dialog).getByText('Đối chiếu: Quản trị viên An · admin@example.com · admin-1')).toBeInTheDocument()
+    expect(within(dialog).getByText('admin@example.com')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Gửi email đặt lại' }))
-    expect(await screen.findByText('Nhập lý do gửi liên kết.')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Gửi email đặt lại' }))
+    expect(await within(dialog).findByText('Nhập lý do gửi liên kết.')).toBeInTheDocument()
     expect(mocks.sendAdminAccountPasswordReset).not.toHaveBeenCalled()
 
-    fireEvent.change(screen.getByLabelText('Lý do gửi liên kết'), {
-      target: { value: 'Đã xác minh danh tính qua quy trình nội bộ' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Gửi email đặt lại' }))
+    await user.type(within(dialog).getByLabelText('Lý do gửi liên kết'), 'Đã xác minh danh tính qua quy trình nội bộ')
+    await user.click(within(dialog).getByRole('button', { name: 'Gửi email đặt lại' }))
 
     await waitFor(() => {
       expect(mocks.sendAdminAccountPasswordReset).toHaveBeenCalledWith(
@@ -65,10 +53,7 @@ describe('SendAccountPasswordResetButton', () => {
         { reason: 'Đã xác minh danh tính qua quy trình nội bộ' },
       )
     })
-    expect(mocks.message.success)
-      .toHaveBeenCalledWith('Đã xếp lịch gửi email đặt lại mật khẩu.')
-    expect(onSuccess).toHaveBeenCalledWith({
-      detail: 'Đã xếp lịch gửi email đặt lại mật khẩu.',
-    })
+    expect(mocks.message.success).toHaveBeenCalledWith('Đã xếp lịch gửi email đặt lại mật khẩu.')
+    expect(onSuccess).toHaveBeenCalledWith({ detail: 'Đã xếp lịch gửi email đặt lại mật khẩu.' })
   })
 })

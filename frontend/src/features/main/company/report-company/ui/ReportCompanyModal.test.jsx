@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { App } from 'antd'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ReportCompanyModal from './ReportCompanyModal'
 
@@ -28,7 +27,7 @@ function renderModal(props = {}) {
   const onClose = vi.fn()
   render(
     <QueryClientProvider client={client}>
-      <App>
+      <>
         <ReportCompanyModal
           company={{ public_id: 'co_ab12', name: 'FPT Software' }}
           sections={SECTIONS}
@@ -36,7 +35,7 @@ function renderModal(props = {}) {
           open
           {...props}
         />
-      </App>
+      </>
     </QueryClientProvider>,
   )
   return { onClose }

@@ -164,8 +164,10 @@ export default function DataTable({
                     data-clickable={onRowClick ? '' : undefined}
                     tabIndex={onRowClick ? 0 : undefined}
                     onClick={onRowClick ? (event) => {
-                      // Bỏ qua cú bấm vào nút/link/ô tích bên trong dòng.
-                      if (event.target.closest('button, a, input, label, [role="checkbox"], [role="menuitem"]')) return
+                      // Bỏ qua cú bấm vào nút/link/ô tích bên trong dòng, và cú bấm trong lớp nổi
+                      // (Dialog, Menu) mở từ dòng: sự kiện React đi xuyên portal về tới đây.
+                      if (!event.currentTarget.contains(event.target)) return
+                      if (event.target.closest('button, a, input, textarea, label, [role="checkbox"], [role="menuitem"]')) return
                       onRowClick(row)
                     } : undefined}
                     onKeyDown={onRowClick ? (event) => {

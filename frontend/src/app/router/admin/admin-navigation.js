@@ -85,31 +85,40 @@ export function findActiveAdminNavigation(navigation, pathname, search = '') {
   return candidates[0] || null
 }
 
-const foldText = (value) => String(value || '')
-  .normalize('NFD')
-  .replace(/[̀-ͯ]/g, '')
-  .replace(/đ/gi, 'd')
-  .toLowerCase()
-  .trim()
+export function hasBadgeKey(nodes, badgeKeys) {
+  return nodes.some((node) => (
+    badgeKeys.includes(node.badgeKey)
+    || node.badgeKeys?.some((key) => badgeKeys.includes(key))
+    || (node.children && hasBadgeKey(node.children, badgeKeys))
+  ))
+}
 
-/**
- * Quick-jump results: every query word must appear in the destination's
- * breadcrumb, accents ignored. Destinations whose label starts with the query
- * rank first, then those whose label contains it; ties keep navigation order.
- */
-export function searchAdminDestinations(destinations, query) {
-  const words = foldText(query).split(/\s+/).filter(Boolean)
-  if (!words.length) return destinations
-  const phrase = words.join(' ')
-  return destinations
-    .map((destination, order) => {
-      const label = foldText(destination.label)
-      const haystack = foldText(destination.breadcrumb.join(' '))
-      if (!words.every((word) => haystack.includes(word))) return null
-      const rank = label.startsWith(phrase) ? 0 : label.includes(phrase) ? 1 : 2
-      return { destination, rank, order }
-    })
-    .filter(Boolean)
-    .sort((left, right) => left.rank - right.rank || left.order - right.order)
-    .map(({ destination }) => destination)
+/** Số hàng chờ theo khóa badge (`{ [key]: { count, overdue } }`) từ `/admin/dashboard/queues/`. */
+export function queueBadgeCounts(summary) {
+  const counts = Object.fromEntries(
+    (summary?.queues || []).map(({ key, count, overdue }) => [key, { count, overdue }]),
+  )
+  counts.knowledge_overdue = { count: summary?.knowledge_review_overdue || 0, overdue: 0 }
+  return counts
+}
+
+/** Gắn `badgeCount`/`badgeOverdue` vào từng mục; nhóm cộng dồn số của các mục con. */
+export function attachBadgeCounts(nodes, counts) {
+  return nodes.map((node) => {
+    const children = node.children ? attachBadgeCounts(node.children, counts) : undefined
+    const own = (node.badgeKeys || (node.badgeKey ? [node.badgeKey] : []))
+      .map((key) => counts[key])
+      .filter(Boolean)
+      .reduce((total, item) => ({
+        count: total.count + Number(item.count || 0),
+        overdue: total.overdue + Number(item.overdue || 0),
+      }), { count: 0, overdue: 0 })
+    const sum = (field) => children?.reduce((total, child) => total + Number(child[field] || 0), 0) || 0
+    return {
+      ...node,
+      badgeCount: own.count + sum('badgeCount'),
+      badgeOverdue: own.overdue + sum('badgeOverdue'),
+      ...(children ? { children } : {}),
+    }
+  })
 }

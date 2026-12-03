@@ -1,9 +1,9 @@
 import { m } from '@/shared/config/i18n'
 
 export const CATEGORY_TYPES = {
-  occupation_group: { label: () => m.admin_catalog_type_group(), color: 'green', child: 'domain' },
-  domain: { label: () => m.admin_catalog_type_domain(), color: 'blue', child: 'specialization' },
-  specialization: { label: () => m.admin_catalog_type_specialization(), color: 'purple', child: null },
+  occupation_group: { label: () => m.admin_catalog_type_group(), tone: 'success', child: 'domain' },
+  domain: { label: () => m.admin_catalog_type_domain(), tone: 'info', child: 'specialization' },
+  specialization: { label: () => m.admin_catalog_type_specialization(), tone: 'progress', child: null },
 }
 
 // Bỏ dấu từng ký tự để vị trí khớp trong chuỗi đã bỏ dấu trùng với chuỗi gốc (tô sáng được).
@@ -38,6 +38,14 @@ export function filterCategoryTree(nodes, matches) {
     if (!matches(node) && !children.length) return []
     return [{ ...node, children: children.length ? children : undefined }]
   })
+}
+
+/** Cây → các dòng đang thấy của bảng (con chỉ hiện khi nhánh cha mở), kèm độ sâu để thụt lề. */
+export function visibleRows(nodes, openKeys, depth = 0) {
+  return nodes.flatMap((node) => [
+    { ...node, depth },
+    ...(node.children && openKeys.has(node.key) ? visibleRows(node.children, openKeys, depth + 1) : []),
+  ])
 }
 
 export function branchKeys(nodes) {

@@ -8,8 +8,8 @@ lớp nổi. Xem trực quan mọi component ở `/__ui` khi chạy `npm run dev
 
 ```text
 shared/ui/theme/      tokens.css (biến --ds-*), tailwind-theme.css (utility bg-surface…),
-                      candidate-skin.css (token cổng ứng viên), employer-portal.css (utility
-                      của cổng NTD, tải lười)
+                      candidate-skin.css (token cổng ứng viên), workspace-utilities.css (utility
+                      của cổng NTD và quản trị, tải lười)
 shared/ui/core/       component nguyên tử trên Base UI; mỗi component tự import CSS của nó
 shared/ui/data-table/ DataTable (+ ordering.js)
 shared/ui/layout/     AppShell, NavMenu, Page, PageHeader, Panel, Toolbar, StatTiles,
@@ -44,7 +44,9 @@ Tone dùng chung cho Badge, StatusDot, Alert, Progress: `neutral`, `brand`, `suc
 | Khung trang workspace | `Page` + `PageHeader` (tiêu đề h1, `back`/`onBack`, `actions`) | thanh tiêu đề trong layout |
 | Nhóm nội dung có viền | `Panel` (không lồng Panel trong Panel) | Card lồng Card |
 | Danh sách có lọc | `useListParams` + `Toolbar` + `StatTiles`/`FilterChips` + `DataTable` + `Pagination` + `QueryState` | lọc tự viết trong page |
-| Sắp xếp | tiêu đề cột của DataTable (`sortField`, `aria-sort`) | Select sắp xếp riêng |
+| Sắp xếp | tiêu đề cột của DataTable (`sortField`, `aria-sort`); danh sách server trả trọn thì `shared/lib/sort-rows.js` | Select sắp xếp riêng |
+| Tải lại / xuất CSV / in một bảng | `DataActions` (`shared/ui/data-table`) ở `end` của `Toolbar` | nút tự dựng từng màn |
+| Hành động quản trị cần lý do/tác động | `ActionDialog` (truyền `form` của `useAppForm`) + `ReasonField` + `ImpactFacts` (`shared/ui/confirm-action`) | Dialog + Textarea tự dựng |
 | Trạng thái domain | `ApplicationStatusBadge`, `JobStatusBadge`, `CampaignStatusBadge`, `InterviewStub` (entity) | map màu riêng từng màn |
 | Tải / lỗi / trống | `QueryState` (skeleton, Alert + Thử lại, `EmptyState`) | Skeleton/Alert/Empty viết tay |
 | Thông báo trong trang | `Alert` một dòng; gộp nhiều cảnh báo cùng chỗ thành một | Alert chồng nhau |
@@ -96,9 +98,10 @@ control 32/24/40px, chữ nút thường, viền/chữ trung tính và màu tr�
 
 - Component core dùng class `ds-*` trong CSS đặt cạnh component; CSS chỉ tải theo chunk dùng
   nó. Không sửa CSS core để chữa một màn: thêm biến thể vào component hoặc class riêng của slice.
-- Trang/widget/feature NTD dùng utility Tailwind (kể cả token `bg-surface`, `text-fg-muted`…).
-  Utility trong `pages|widgets|features/employer` và `app/layouts/Employer*` nằm ở
-  `employer-portal.css` (tải lười), không vào CSS khởi tạo của trang ứng viên.
+- Trang/widget/feature NTD và quản trị dùng utility Tailwind (kể cả token `bg-surface`,
+  `text-fg-muted`…). Utility trong `pages|widgets|features/employer|admin` và
+  `app/layouts/Employer*|Admin*` nằm ở `workspace-utilities.css` (tải lười), không vào CSS khởi
+  tạo của trang ứng viên.
 - CSS riêng của slice chỉ cho thứ Tailwind không diễn đạt gọn (lịch tháng, khung xem trước).
   Không còn selector `.ant-*`.
 - Responsive theo vùng chứa: DataTable tự đổi sang thẻ dưới 640px bề ngang vùng chứa;

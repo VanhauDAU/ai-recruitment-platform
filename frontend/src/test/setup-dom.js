@@ -5,7 +5,7 @@ import { afterEach } from 'vitest'
 
 Object.defineProperty(window, 'localStorage', { configurable: true, value: globalThis.localStorage })
 
-// jsdom không có matchMedia/ResizeObserver — antd (Grid, Dropdown, Form) cần chúng.
+// jsdom không có matchMedia/ResizeObserver — Base UI (định vị popup) và use-media-query cần chúng.
 if (typeof window.matchMedia !== 'function') {
   window.matchMedia = (query) => ({
     matches: false,

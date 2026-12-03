@@ -1,14 +1,24 @@
-import { PlusOutlined } from '@ant-design/icons'
-import { Button } from 'antd'
-import { Link } from 'react-router'
+import { PlusIcon } from 'lucide-react'
+import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
-import { AdminCvShell } from '@/widgets/admin/cv-nav'
+import { LinkButton } from '@/shared/ui/core'
+import { Page, PageHeader } from '@/shared/ui/layout'
+import { AdminCvTabs } from '@/widgets/admin/cv-nav'
 import { AdminCvOverview } from '@/widgets/admin/cv-overview'
 
 export default function AdminCvOverviewPage() {
   return (
-    <AdminCvShell actions={<Link to={adminPath('/cv/mau-cv?new=1')}><Button type="primary" icon={<PlusOutlined />}>Tạo mẫu CV</Button></Link>}>
+    <Page>
+      <PageHeader
+        title={m.admin_cv_title()}
+        actions={(
+          <LinkButton variant="primary" to={adminPath('/cv/mau-cv?new=1')} icon={<PlusIcon aria-hidden />}>
+            {m.admin_cv_create_template()}
+          </LinkButton>
+        )}
+      />
+      <AdminCvTabs />
       <AdminCvOverview />
-    </AdminCvShell>
+    </Page>
   )
 }

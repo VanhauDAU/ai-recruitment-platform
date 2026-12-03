@@ -4,7 +4,6 @@
   "ui_cancel": "Cancel",
   "ui_confirm": "Confirm",
   "ui_clear": "Clear",
-  "ui_clear_search": "Clear search",
   "ui_search": "Search",
   "ui_loading": "Loading…",
   "ui_loading_wait": "Loading, just a moment…",
@@ -19,7 +18,6 @@
   "ui_show_password": "Show password",
   "ui_hide_password": "Hide password",
   "ui_optional": "Optional",
-  "ui_required": "Required",
   "ui_back": "Back",
   "ui_more_actions": "More actions",
   "ui_increase": "Increase",
@@ -50,7 +48,6 @@
   "ui_close_navigation": "Close menu",
   "ui_collapse_navigation": "Collapse menu",
   "ui_expand_navigation": "Expand menu",
-  "ui_step_position": "Step {current} of {total}",
   "ui_section_navigation": "Sections",
   "ui_rating": "{value} of {max} stars",
   "ui_color_hex": "Hex color",
@@ -60,5 +57,9 @@
   "ui_zoom_out": "Zoom out",
   "ui_zoom_fit": "Fit to width",
   "ui_cv_file_failed": "Could not display the CV file",
-  "ui_cv_uploaded": "Uploaded CV"
+  "ui_cv_uploaded": "Uploaded CV",
+  "ui_data_refresh": "Reload data",
+  "ui_data_export_page": "Export this page as CSV",
+  "ui_data_export_empty": "Nothing to export",
+  "ui_data_print": "Print or save as PDF"
 }

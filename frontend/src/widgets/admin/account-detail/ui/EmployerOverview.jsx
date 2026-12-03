@@ -1,70 +1,66 @@
-import { Badge, Button, Tag } from 'antd'
-import { AccountActivityTimeline, formatAdminDate } from '@/entities/account/admin-account'
-import { verificationStatusMeta } from '@/entities/company/admin-employer-verification'
-import { formatElapsed } from '@/shared/lib/date-time'
+import { AccountActivityTimeline } from '@/entities/account/admin-account'
+import { recruiterVerificationMeta } from '@/entities/company/admin-company'
 import { m } from '@/shared/config/i18n'
-import DetailPanel from './DetailPanel'
-
-function Fact({ label, children }) {
-  return (
-    <div className="recruiter-fact">
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  )
-}
+import { formatDateTime, formatElapsed } from '@/shared/lib/date-time'
+import { Badge, Button, DescriptionList, StatusDot } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 
 function Checked({ ok }) {
+  return <StatusDot tone={ok ? 'success' : 'warning'}>{ok ? m.admin_recruiter_verified() : m.admin_recruiter_unverified()}</StatusDot>
+}
+
+function VerificationFact({ verification }) {
+  const waiting = ['pending', 'in_review'].includes(verification.status) && verification.submitted_at
   return (
-    <Badge
-      status={ok ? 'success' : 'warning'}
-      text={ok ? m.admin_recruiter_verified() : m.admin_recruiter_unverified()}
-    />
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      <Badge tone={recruiterVerificationMeta(verification.status).tone}>
+        {verification.status_label || m.admin_recruiter_not_submitted()}
+      </Badge>
+      {waiting && (
+        <span className="text-xs text-fg-muted">
+          {m.admin_recruiter_waiting({ elapsed: formatElapsed(verification.submitted_at) })}
+        </span>
+      )}
+    </span>
   )
 }
 
-/** Employer "Tổng quan": profile in the main column, the facts to act on and recent activity in the rail. */
+/** "Tổng quan" của nhà tuyển dụng: hồ sơ ở cột chính, việc cần đối chiếu và hoạt động gần đây ở cột bên. */
 export default function EmployerOverview({ account, profilePanel, onOpenTab }) {
   const context = account.context || {}
-  const verification = context.verification || {}
-  const waiting = ['pending', 'in_review'].includes(verification.status) && verification.submitted_at
+  const facts = [
+    { key: 'company', label: m.admin_recruiter_company(), value: context.company?.name || m.admin_recruiter_not_linked() },
+    { key: 'role', label: m.admin_recruiter_role(), value: context.company_role_label || m.admin_recruiter_role_none() },
+    { key: 'verification', label: m.admin_recruiter_verification(), value: <VerificationFact verification={context.verification || {}} /> },
+    { key: 'email', label: 'Email', value: <Checked ok={account.email_verified} /> },
+    { key: 'phone', label: m.admin_recruiter_phone(), value: <Checked ok={context.phone_verified} /> },
+    {
+      key: 'last_login',
+      label: m.admin_recruiter_last_login(),
+      value: formatDateTime(account.last_login, { fallback: m.admin_recruiter_never_signed_in() }),
+    },
+    { key: 'joined', label: m.admin_recruiter_joined(), value: formatDateTime(account.date_joined) },
+  ]
 
   return (
-    <div className="recruiter-overview">
-      <DetailPanel className="recruiter-overview__summary" title={m.admin_recruiter_summary()}>
-        <dl className="recruiter-facts" aria-label={m.admin_recruiter_summary_label()}>
-          <Fact label={m.admin_recruiter_company()}>{context.company?.name || m.admin_recruiter_not_linked()}</Fact>
-          <Fact label={m.admin_recruiter_role()}>{context.company_role_label || m.admin_recruiter_role_none()}</Fact>
-          <Fact label={m.admin_recruiter_verification()}>
-            <Tag color={verificationStatusMeta(verification.status).color}>
-              {verification.status_label || m.admin_recruiter_not_submitted()}
-            </Tag>
-            {waiting && (
-              <span className="recruiter-fact__hint">
-                {m.admin_recruiter_waiting({ elapsed: formatElapsed(verification.submitted_at) })}
-              </span>
-            )}
-          </Fact>
-          <Fact label="Email"><Checked ok={account.email_verified} /></Fact>
-          <Fact label={m.admin_recruiter_phone()}><Checked ok={context.phone_verified} /></Fact>
-          <Fact label={m.admin_recruiter_last_login()}>
-            {formatAdminDate(account.last_login, m.admin_recruiter_never_signed_in())}
-          </Fact>
-          <Fact label={m.admin_recruiter_joined()}>{formatAdminDate(account.date_joined)}</Fact>
-        </dl>
-      </DetailPanel>
-      <DetailPanel
-        className="recruiter-overview__activity"
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] xl:grid-rows-[auto_1fr]">
+      <Panel title={m.admin_recruiter_summary()} className="xl:col-start-2 xl:row-start-1">
+        <section aria-label={m.admin_recruiter_summary_label()}>
+          <DescriptionList layout="inline" items={facts} />
+        </section>
+      </Panel>
+      <div className="min-w-0 xl:col-start-1 xl:row-span-2 xl:row-start-1">{profilePanel}</div>
+      <Panel
         title={m.admin_recruiter_recent_activity()}
-        extra={(
-          <Button size="small" type="link" onClick={() => onOpenTab('activity')}>
+        className="xl:col-start-2 xl:row-start-2"
+        actions={(
+          <Button size="sm" variant="link" onClick={() => onOpenTab('activity')}>
             {m.admin_recruiter_view_all_activity()}
           </Button>
         )}
       >
         <AccountActivityTimeline compact publicId={account.public_id} />
-      </DetailPanel>
-      <div className="recruiter-overview__profile">{profilePanel}</div>
+      </Panel>
     </div>
   )
 }

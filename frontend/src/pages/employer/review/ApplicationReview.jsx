@@ -10,7 +10,7 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { EmptyState, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { useCvZoom } from '@/widgets/employer/application-workspace'
-import '@/shared/ui/theme/employer-portal.css'
+import '@/shared/ui/theme/workspace-utilities.css'
 
 function Frame({ children }) {
   return <main className="min-h-dvh bg-canvas px-4 py-5 text-fg sm:px-6"><div className="mx-auto flex max-w-6xl flex-col gap-4">{children}</div></main>

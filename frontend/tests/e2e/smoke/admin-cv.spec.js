@@ -45,13 +45,13 @@ test('admin CV portal: one-page template editor, publish checklist and position 
   const noHorizontalScroll = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 
   await page.goto('/quan-tri/cv/tong-quan')
-  const nav = page.getByRole('navigation', { name: 'Các trang Mẫu CV' })
+  const nav = page.getByRole('tablist', { name: 'Các trang Mẫu CV' })
   await expect(nav).toBeVisible()
   await expect(page.getByText('Bản AI viết chờ duyệt')).toBeVisible()
   await expect(page.getByRole('link', { name: /Tạo mẫu CV/ })).toBeVisible()
   await noHorizontalScroll()
 
-  await nav.getByRole('link', { name: /Mẫu CV/ }).click()
+  await nav.getByRole('tab', { name: /Mẫu CV/ }).click()
   await expect(page).toHaveURL(/\/quan-tri\/cv\/mau-cv$/)
   await page.getByRole('button', { name: 'Tạo mẫu' }).click()
   const create = page.getByRole('dialog', { name: 'Tạo mẫu CV' })
@@ -72,8 +72,10 @@ test('admin CV portal: one-page template editor, publish checklist and position 
   await publish.getByRole('button', { name: 'Để sau' }).click()
   await noHorizontalScroll()
 
-
-  await nav.getByRole('link', { name: /Nội dung theo vị trí/ }).click()
+  // Trang chi tiết không lặp thanh tab: quay lại danh sách bằng nút trên đầu trang.
+  await page.getByTestId('workspace-content').getByRole('link', { name: 'Mẫu CV', exact: true }).click()
+  await expect(page).toHaveURL(/\/quan-tri\/cv\/mau-cv$/)
+  await nav.getByRole('tab', { name: /Nội dung theo vị trí/ }).click()
   await expect(page.getByText('1/8 bản riêng')).toBeVisible()
   await expect(page.getByText('1 bản chưa xuất bản')).toBeVisible()
   await page.getByRole('link', { name: /Thiết lập/ }).click()

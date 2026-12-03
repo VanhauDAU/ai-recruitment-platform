@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ConfigProvider } from 'antd'
 import { describe, expect, it, vi } from 'vitest'
 import KnowledgePublishActions from './KnowledgePublishActions'
 
@@ -30,11 +29,9 @@ const withDraft = { ...published, revision_token: 6, revisions: [{ number: 2, st
 function renderActions(props) {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
   return render(
-    <ConfigProvider theme={{ token: { motion: false } }} wave={{ disabled: true }}>
-      <QueryClientProvider client={queryClient}>
-        <KnowledgePublishActions {...props} />
-      </QueryClientProvider>
-    </ConfigProvider>,
+    <QueryClientProvider client={queryClient}>
+      <KnowledgePublishActions {...props} />
+    </QueryClientProvider>,
   )
 }
 

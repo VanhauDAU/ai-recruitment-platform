@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { App } from 'antd'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import MatchingJobs from './MatchingJobs'
@@ -58,11 +57,11 @@ function renderPage() {
   })
   return render(
     <QueryClientProvider client={client}>
-      <App>
+      <>
         <MemoryRouter>
           <MatchingJobs />
         </MemoryRouter>
-      </App>
+      </>
     </QueryClientProvider>,
   )
 }

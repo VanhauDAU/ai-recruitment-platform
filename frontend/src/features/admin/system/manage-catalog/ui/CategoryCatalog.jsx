@@ -1,13 +1,15 @@
-import { EditOutlined, PlusOutlined, SearchOutlined, SubnodeOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Empty, Input, Select, Skeleton, Switch, Table, Tag } from 'antd'
+import { ChevronDownIcon, ChevronRightIcon, FolderTreeIcon, GitBranchIcon, PencilIcon, PlusIcon, SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { adminCatalogKeys, getAdminJobCategories, updateAdminJobCategory } from '@/entities/system/admin-catalog'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
+import { formatNumber } from '@/shared/lib/format'
 import { message } from '@/shared/lib/toast'
-import { LoadingState } from '@/shared/ui/core'
-import { formatCount, notifyWithUndo } from '../model/catalog'
+import { Badge, Button, EmptyState, IconButton, Input, QueryState, Select, Switch } from '@/shared/ui/core'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { Panel, Toolbar } from '@/shared/ui/layout'
+import { STATUS_OPTIONS, notifyWithUndo } from '../model/catalog'
 import {
   CATEGORY_TYPES,
   branchKeys,
@@ -15,9 +17,17 @@ import {
   categoryMatcher,
   filterCategoryTree,
   foldText,
+  visibleRows,
 } from '../model/category-tree'
 import CategoryDrawer from './CategoryDrawer'
-import './catalog.css'
+
+// Mục '' mang tên ô ("Loại") để bỏ lọc.
+const TYPE_OPTIONS = [
+  { value: '', label: m.admin_catalog_col_type() },
+  ...Object.entries(CATEGORY_TYPES).map(([value, type]) => ({ value, label: type.label() })),
+]
+const FILTER_CLASS = 'min-w-36 flex-1 sm:flex-none sm:w-48'
+const stop = (event) => event.stopPropagation()
 
 function Highlight({ text, term }) {
   const index = term ? foldText(text).indexOf(foldText(term)) : -1
@@ -25,7 +35,7 @@ function Highlight({ text, term }) {
   return (
     <>
       {text.slice(0, index)}
-      <mark className="catalog-mark">{text.slice(index, index + term.length)}</mark>
+      <mark className="rounded-sm bg-warning-soft text-inherit">{text.slice(index, index + term.length)}</mark>
       {text.slice(index + term.length)}
     </>
   )
@@ -40,12 +50,14 @@ export default function CategoryCatalog() {
   const query = useQuery({ queryKey: adminCatalogKeys.categories, queryFn: getAdminJobCategories })
   const categories = useMemo(() => query.data ?? [], [query.data])
   const tree = useMemo(() => buildCategoryTree(categories), [categories])
-  const filtering = Boolean(filters.search.trim() || filters.type || filters.status !== 'all')
+  const term = filters.search.trim()
+  const filtering = Boolean(term || filters.type || filters.status !== 'all')
   const visible = useMemo(
     () => (filtering ? filterCategoryTree(tree, categoryMatcher(filters)) : tree),
     [tree, filters, filtering],
   )
   const allBranches = useMemo(() => branchKeys(visible), [visible])
+  const openKeys = new Set(filtering ? allBranches : expanded)
 
   const update = useMutation({
     mutationFn: ({ category, changes }) => updateAdminJobCategory(category.id, changes),
@@ -57,8 +69,7 @@ export default function CategoryCatalog() {
     onError: (error) => message.error(getApiErrorMessage(error, m.admin_catalog_action_failed())),
   })
   const toggle = (category, active) => {
-    const status = active ? 'active' : 'inactive'
-    update.mutate({ category, changes: { status } })
+    update.mutate({ category, changes: { status: active ? 'active' : 'inactive' } })
     const text = active
       ? m.admin_catalog_item_shown({ name: category.name })
       : category.child_count
@@ -66,131 +77,125 @@ export default function CategoryCatalog() {
         : m.admin_catalog_item_hidden({ name: category.name })
     notifyWithUndo(text, () => update.mutate({ category, changes: { status: active ? 'inactive' : 'active' } }))
   }
+  const toggleBranch = (key) => setExpanded((current) => (current.includes(key) ? current.filter((item) => item !== key) : [...current, key]))
   const setFilter = (changes) => setFilters((current) => ({ ...current, ...changes }))
 
   const columns = [
     {
       key: 'name',
       title: m.admin_catalog_col_name(),
-      render: (category) => (
-        <span className="catalog-tree__name">
-          {category.logo_preview && <img src={category.logo_preview} alt="" className="catalog-tree__icon" />}
-          <span>
-            <button type="button" className="skill-catalog__name-button" onClick={() => setEditing(category)}>
-              <Highlight text={category.name} term={filters.search.trim()} />
-            </button>
-            {category.name_en && <span className="skill-catalog__source">{category.name_en}</span>}
+      card: 'title',
+      minWidth: 220,
+      render: (category) => {
+        const open = openKeys.has(category.key)
+        return (
+          <span className="flex min-w-0 items-center gap-1.5" style={{ paddingLeft: category.depth * 20 }}>
+            {category.children ? (
+              <IconButton size="sm" aria-expanded={open} label={open ? m.ui_collapse_row() : m.ui_expand_row()} disabled={filtering} onClick={() => toggleBranch(category.key)}>
+                {open ? <ChevronDownIcon aria-hidden /> : <ChevronRightIcon aria-hidden />}
+              </IconButton>
+            ) : <span className="w-8 flex-none" />}
+            {category.logo_preview && <img src={category.logo_preview} alt="" className="size-6 flex-none object-contain" />}
+            <span className="min-w-0">
+              <button type="button" className="text-left font-semibold" onClick={() => setEditing(category)}>
+                <Highlight text={category.name} term={term} />
+              </button>
+              {category.name_en && <span className="block text-xs text-fg-subtle">{category.name_en}</span>}
+            </span>
           </span>
-        </span>
-      ),
+        )
+      },
     },
     {
       key: 'type',
       title: m.admin_catalog_col_type(),
-      width: 170,
-      responsive: ['md'],
-      render: (category) => <Tag color={CATEGORY_TYPES[category.category_type].color}>{CATEGORY_TYPES[category.category_type].label()}</Tag>,
+      width: 180,
+      render: (category) => <Badge tone={CATEGORY_TYPES[category.category_type].tone}>{CATEGORY_TYPES[category.category_type].label()}</Badge>,
     },
     {
       key: 'jobs',
       title: m.admin_catalog_col_jobs(),
       width: 72,
       align: 'right',
-      responsive: ['md'],
-      render: (category) => <span className={category.branch_job_count ? 'skill-catalog__usage' : 'skill-catalog__usage is-zero'}>{formatCount(category.branch_job_count ?? category.job_count)}</span>,
+      render: (category) => (
+        <span className={category.branch_job_count ? 'tabular-nums' : 'text-fg-subtle tabular-nums'}>
+          {formatNumber(category.branch_job_count ?? category.job_count)}
+        </span>
+      ),
     },
     {
       key: 'active',
       title: m.admin_catalog_col_active(),
       width: 64,
       render: (category) => (
-        <Switch
-          size="small"
-          checked={category.status === 'active'}
-          aria-label={m.admin_catalog_toggle_item({ name: category.name })}
-          onClick={(checked, event) => {
-            event.stopPropagation()
-            toggle(category, checked)
-          }}
-        />
+        <span onClick={stop}>
+          <Switch size="sm" checked={category.status === 'active'} aria-label={m.admin_catalog_toggle_item({ name: category.name })} onChange={(active) => toggle(category, active)} />
+        </span>
       ),
     },
     {
       key: 'actions',
-      width: 96,
+      title: '',
+      align: 'right',
+      card: 'plain',
+      width: 88,
       render: (category) => (
-        <span className="catalog-tree__actions" onClick={(event) => event.stopPropagation()}>
+        <span className="inline-flex">
           {CATEGORY_TYPES[category.category_type].child && (
-            <Button size="small" type="text" icon={<SubnodeOutlined />} title={m.admin_catalog_add_child({ name: category.name })} aria-label={m.admin_catalog_add_child({ name: category.name })} onClick={() => setEditing({ parent: category.id })} />
+            <IconButton size="sm" label={m.admin_catalog_add_child({ name: category.name })} onClick={() => setEditing({ parent: category.id })}>
+              <GitBranchIcon aria-hidden />
+            </IconButton>
           )}
-          <Button size="small" type="text" icon={<EditOutlined />} aria-label={m.admin_catalog_edit_item({ name: category.name })} onClick={() => setEditing(category)} />
+          <IconButton size="sm" label={m.admin_catalog_edit_item({ name: category.name })} onClick={() => setEditing(category)}>
+            <PencilIcon aria-hidden />
+          </IconButton>
         </span>
       ),
     },
   ]
 
   return (
-    <div className="skill-catalog">
-      <div className="skill-catalog__toolbar">
-        <Input
-          allowClear
-          prefix={<SearchOutlined aria-hidden="true" />}
-          placeholder={m.admin_catalog_category_search()}
-          aria-label={m.admin_catalog_category_search()}
-          value={filters.search}
-          onChange={(event) => setFilter({ search: event.target.value })}
-          className="skill-catalog__search"
-        />
-        <Select
-          allowClear
-          placeholder={m.admin_catalog_col_type()}
-          aria-label={m.admin_catalog_col_type()}
-          value={filters.type || undefined}
-          onChange={(type) => setFilter({ type: type ?? '' })}
-          className="skill-catalog__filter catalog-tree__type-filter"
-          options={Object.entries(CATEGORY_TYPES).map(([value, type]) => ({ value, label: type.label() }))}
-        />
-        <Select
-          aria-label={m.admin_catalog_status()}
-          value={filters.status}
-          onChange={(status) => setFilter({ status })}
-          className="skill-catalog__filter"
-          options={[
-            { value: 'all', label: m.admin_catalog_status_all() },
-            { value: 'active', label: m.admin_catalog_status_active() },
-            { value: 'hidden', label: m.admin_catalog_status_hidden() },
-          ]}
-        />
-        <div className="skill-catalog__actions">
-          {!filtering && (
-            <Button onClick={() => setExpanded(expanded.length ? [] : allBranches)}>
-              {expanded.length ? m.admin_catalog_collapse_all() : m.admin_catalog_expand_all()}
-            </Button>
-          )}
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({ parent: null })}>{m.admin_catalog_add_group()}</Button>
-        </div>
-      </div>
-
-      {query.isError && <Alert type="error" showIcon message={m.admin_catalog_load_failed()} action={<Button size="small" onClick={() => query.refetch()}>{m.admin_catalog_retry()}</Button>} />}
-      {query.isPending && <LoadingState delay={600} fallback={<Skeleton active title={false} paragraph={{ rows: 10 }} />} />}
-      {query.isSuccess && (
-        <Table
-          rowKey="id"
-          size="middle"
-          columns={columns}
-          dataSource={visible}
-          pagination={false}
-          expandable={{
-            expandedRowKeys: filtering ? allBranches : expanded,
-            onExpandedRowsChange: (keys) => !filtering && setExpanded(keys),
-          }}
-          locale={{ emptyText: <Empty description={m.admin_catalog_category_empty()} /> }}
-          rowClassName={(category) => (category.status === 'active' ? 'skill-catalog__row' : 'skill-catalog__row is-hidden')}
-          onRow={(category) => ({ onClick: () => setEditing(category) })}
-        />
-      )}
+    <Panel flush>
+      <Toolbar
+        start={(
+          <Input
+            prefix={<SearchIcon aria-hidden />}
+            placeholder={m.admin_catalog_category_search()}
+            aria-label={m.admin_catalog_category_search()}
+            value={filters.search}
+            onChange={(event) => setFilter({ search: event.target.value })}
+            onClear={() => setFilter({ search: '' })}
+          />
+        )}
+        end={(
+          <>
+            {!filtering && (
+              <Button onClick={() => setExpanded(expanded.length ? [] : allBranches)}>
+                {expanded.length ? m.admin_catalog_collapse_all() : m.admin_catalog_expand_all()}
+              </Button>
+            )}
+            <Button variant="primary" icon={<PlusIcon aria-hidden />} onClick={() => setEditing({ parent: null })}>{m.admin_catalog_add_group()}</Button>
+          </>
+        )}
+      >
+        <Select aria-label={m.admin_catalog_col_type()} value={filters.type} options={TYPE_OPTIONS} onChange={(type) => setFilter({ type })} className={FILTER_CLASS} />
+        <Select aria-label={m.admin_catalog_status()} value={filters.status} options={STATUS_OPTIONS} onChange={(status) => setFilter({ status })} className={FILTER_CLASS} />
+      </Toolbar>
+      <QueryState query={query} errorTitle={m.admin_catalog_load_failed()} isEmpty={() => false}>
+        {() => (
+          <DataTable
+            columns={columns}
+            rows={visibleRows(visible, openKeys)}
+            rowKey="id"
+            empty={<EmptyState compact icon={<FolderTreeIcon />} title={m.admin_catalog_category_empty()} />}
+            onRowClick={setEditing}
+            rowProps={(category) => (category.status === 'active' ? {} : { className: 'text-fg-subtle' })}
+            caption={m.admin_catalog_tab_categories()}
+          />
+        )}
+      </QueryState>
 
       <CategoryDrawer category={editing} categories={categories} onClose={() => setEditing(null)} />
-    </div>
+    </Panel>
   )
 }

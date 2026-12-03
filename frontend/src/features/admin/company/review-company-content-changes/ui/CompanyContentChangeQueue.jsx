@@ -1,7 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Checkbox, Empty, Form, Input, Modal, Segmented, Table, Tag } from 'antd'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { FilePenLineIcon } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import {
   adminCompanyKeys,
   getAdminCompanyContentChanges,
@@ -10,12 +9,14 @@ import {
 } from '@/entities/company/admin-company'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { adminPath } from '@/shared/config/portals'
-import { message } from '@/shared/lib/toast'
-import ContentChangeDiff from './ContentChangeDiff'
-import './content-change-queue.css'
 import { formatDateTime } from '@/shared/lib/date-time'
+import { message } from '@/shared/lib/toast'
+import { Badge, Button, EmptyState, Pagination, QueryState, SearchInput, Segmented, TextLink } from '@/shared/ui/core'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { Toolbar } from '@/shared/ui/layout'
+import ContentChangeDiff from './ContentChangeDiff'
+import RevertContentChangeDialog from './RevertContentChangeDialog'
 
-const EMPTY_PAGE = { count: 0, results: [] }
 const PAGE_SIZE = 20
 const SECTION_LABELS = {
   hero: 'Đầu trang',
@@ -27,66 +28,22 @@ const SECTION_LABELS = {
   social_links: 'Mạng xã hội',
   offices: 'Văn phòng',
 }
-const STATUS_TAGS = {
-  unreviewed: ['gold', 'Chưa xem'],
-  reviewed: ['green', 'Đã xem'],
-  reverted: ['red', 'Đã hoàn tác'],
-}
 const STATUS_OPTIONS = [
-  { value: 'unreviewed', label: 'Chưa xem' },
-  { value: 'reverted', label: 'Đã hoàn tác' },
-  { value: 'reviewed', label: 'Đã xem' },
+  { value: 'unreviewed', label: 'Chưa xem', tone: 'warning' },
+  { value: 'reverted', label: 'Đã hoàn tác', tone: 'danger' },
+  { value: 'reviewed', label: 'Đã xem', tone: 'success' },
   { value: 'all', label: 'Tất cả' },
 ]
-
-const formatDate = (value) => formatDateTime(value, { dateStyle: 'medium' })
-
-function RevertModal({ change, loading, onCancel, onSubmit }) {
-  const [form] = Form.useForm()
-  return (
-    <Modal
-      open={Boolean(change)}
-      title="Hoàn tác thay đổi nội dung"
-      okText="Hoàn tác"
-      okButtonProps={{ danger: true }}
-      cancelText="Hủy"
-      confirmLoading={loading}
-      destroyOnHidden
-      onCancel={onCancel}
-      onOk={async () => {
-        const values = await form.validateFields()
-        await onSubmit({ reason: values.reason.trim(), requireReview: Boolean(values.require_review) })
-      }}
-    >
-      <p className="content-change-queue__meta">
-        Trang của {change?.company.name} trở lại nội dung trước thay đổi. Người sửa nhận thông báo kèm lý do.
-      </p>
-      <Form form={form} layout="vertical" preserve={false} className="mt-3">
-        <Form.Item
-          name="reason"
-          label="Lý do"
-          rules={[{ required: true, whitespace: true, min: 10, message: 'Nhập lý do từ 10 ký tự để nhà tuyển dụng biết cần sửa gì.' }]}
-        >
-          <Input.TextArea autoFocus rows={3} maxLength={500} showCount />
-        </Form.Item>
-        {!change?.company.content_review_required && (
-          <Form.Item name="require_review" valuePropName="checked" className="mb-0">
-            <Checkbox>Bật duyệt trước: các lần sửa sau của công ty phải chờ duyệt</Checkbox>
-          </Form.Item>
-        )}
-      </Form>
-    </Modal>
-  )
-}
 
 /**
  * Hậu kiểm nội dung trang công ty: nhà tuyển dụng đăng ngay, quản trị viên xem
  * lại theo lô, đánh dấu đã xem hoặc hoàn tác kèm lý do. `companyPublicId` lọc
- * theo một công ty.
+ * theo một công ty. Máy chủ không nhận `ordering`: mới nhất trước.
  */
 export default function CompanyContentChangeQueue({ companyPublicId }) {
   const queryClient = useQueryClient()
   const [status, setStatus] = useState('unreviewed')
+  const [input, setInput] = useState('')
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState([])
@@ -100,6 +57,7 @@ export default function CompanyContentChangeQueue({ companyPublicId }) {
   const query = useQuery({
     queryKey: adminCompanyKeys.contentChanges(params),
     queryFn: ({ signal }) => getAdminCompanyContentChanges(params, { signal }),
+    placeholderData: keepPreviousData,
   })
   const refresh = () => queryClient.invalidateQueries({ queryKey: adminCompanyKeys.all })
   const markReviewed = useMutation({
@@ -121,113 +79,130 @@ export default function CompanyContentChangeQueue({ companyPublicId }) {
     },
     onError: (error) => message.error(getApiErrorMessage(error, 'Không thể hoàn tác thay đổi.')),
   })
-  const data = query.data || EMPTY_PAGE
   const unreviewed = status === 'unreviewed'
+  const applySearch = (value) => {
+    setSearch(value.trim())
+    setPage(1)
+  }
 
   const columns = [
     !companyPublicId && {
-      title: 'Công ty',
       key: 'company',
-      render: (_, row) => (
-        <span className="content-change-queue__company">
-          <Link className="!text-[var(--brand-primary-hover)]" to={adminPath(`/cong-ty/${row.company.public_id}?tab=public-page`)}>
-            {row.company.name}
-          </Link>
-          {row.company.content_review_required && <Tag color="orange">Duyệt trước</Tag>}
+      title: 'Công ty',
+      card: 'title',
+      render: (row) => (
+        <span className="flex flex-wrap items-center gap-1.5 font-semibold">
+          <TextLink to={adminPath(`/cong-ty/${row.company.public_id}?tab=public-page`)}>{row.company.name}</TextLink>
+          {row.company.content_review_required && <Badge tone="warning">Duyệt trước</Badge>}
         </span>
       ),
     },
     {
-      title: 'Khối đã sửa',
       key: 'sections',
-      render: (_, row) => row.sections.map((section) => <Tag key={section}>{SECTION_LABELS[section] || section}</Tag>),
-    },
-    {
-      title: 'Người sửa',
-      key: 'actor',
-      render: (_, row) => (
-        <>
-          <div className="truncate">{row.actor_email}</div>
-          <div className="content-change-queue__meta">{formatDate(row.created_at)}</div>
-        </>
+      title: 'Khối đã sửa',
+      render: (row) => (
+        <div className="flex flex-wrap gap-1">
+          {row.sections.map((section) => <Badge key={section}>{SECTION_LABELS[section] || section}</Badge>)}
+        </div>
       ),
     },
     {
-      title: 'Trạng thái',
+      key: 'actor',
+      title: 'Người sửa',
+      render: (row) => (
+        <div className="grid min-w-0">
+          <span className="truncate">{row.actor_email}</span>
+          <span className="text-xs text-fg-muted">{formatDateTime(row.created_at, { dateStyle: 'medium' })}</span>
+        </div>
+      ),
+    },
+    {
       key: 'status',
-      width: 150,
-      render: (_, row) => {
-        const [color, label] = STATUS_TAGS[row.status] || ['default', row.status_label]
+      title: 'Trạng thái',
+      render: (row) => {
+        const option = STATUS_OPTIONS.find((item) => item.value === row.status)
         return (
-          <>
-            <Tag color={color}>{label}</Tag>
-            {row.review_note && <div className="content-change-queue__meta">{row.review_note}</div>}
-          </>
+          <div className="grid justify-items-start gap-1">
+            <Badge tone={option?.tone}>{option?.label || row.status_label}</Badge>
+            {row.review_note && <span className="text-xs text-fg-muted">{row.review_note}</span>}
+          </div>
         )
       },
     },
     {
-      title: '',
       key: 'actions',
-      width: 180,
-      fixed: 'right',
-      render: (_, row) => row.status === 'unreviewed' && (
-        <span className="flex gap-2">
-          <Button size="small" loading={markReviewed.isPending && markReviewed.variables?.includes(row.public_id)} onClick={() => markReviewed.mutate([row.public_id])}>
+      title: '',
+      align: 'right',
+      card: 'plain',
+      render: (row) => row.status === 'unreviewed' && (
+        <div className="flex justify-end gap-2">
+          <Button size="sm" loading={markReviewed.isPending && markReviewed.variables?.includes(row.public_id)} onClick={() => markReviewed.mutate([row.public_id])}>
             Đã xem
           </Button>
-          <Button size="small" danger onClick={() => setReverting(row)}>Hoàn tác</Button>
-        </span>
+          <Button size="sm" danger onClick={() => setReverting(row)}>Hoàn tác</Button>
+        </div>
       ),
     },
   ].filter(Boolean)
+  const table = (rows) => (
+    <DataTable
+      columns={columns}
+      rows={rows}
+      loading={query.isPending}
+      selectedKeys={unreviewed ? selected : undefined}
+      onSelectionChange={unreviewed ? setSelected : undefined}
+      bulkActions={(
+        <Button size="sm" variant="primary" loading={markReviewed.isPending && markReviewed.variables?.length > 1} onClick={() => markReviewed.mutate(selected)}>
+          {`Đánh dấu đã xem (${selected.length})`}
+        </Button>
+      )}
+      renderExpanded={(row) => <ContentChangeDiff fields={row.changed_fields} />}
+      className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
+    />
+  )
 
   return (
     <>
-      <div className="content-change-queue__toolbar">
+      <Toolbar
+        start={(
+          <SearchInput
+            value={input}
+            onChange={(value) => {
+              setInput(value)
+              if (!value) applySearch('')
+            }}
+            onKeyDown={(event) => event.key === 'Enter' && applySearch(input)}
+            placeholder="Tên công ty hoặc email người sửa"
+            aria-label="Tìm thay đổi nội dung"
+          />
+        )}
+      >
         <Segmented
+          size="sm"
           value={status}
           options={STATUS_OPTIONS}
           onChange={(value) => { setStatus(value); setPage(1); setSelected([]) }}
         />
-        <Input.Search
-          allowClear
-          className="content-change-queue__search"
-          placeholder="Tên công ty hoặc email người sửa"
-          aria-label="Tìm thay đổi nội dung"
-          onSearch={(value) => { setSearch(value.trim()); setPage(1) }}
-        />
-        {unreviewed && (
-          <Button
-            type="primary"
-            disabled={!selected.length}
-            loading={markReviewed.isPending && markReviewed.variables?.length > 1}
-            onClick={() => markReviewed.mutate(selected)}
-          >
-            {selected.length ? `Đánh dấu đã xem (${selected.length})` : 'Đánh dấu đã xem'}
-          </Button>
-        )}
-      </div>
-      {query.isError && (
-        <Alert className="mb-3" showIcon type="error" title="Không tải được thay đổi nội dung" description={getApiErrorMessage(query.error)} />
+      </Toolbar>
+      <QueryState
+        query={query}
+        skeleton={table([])}
+        errorTitle="Không tải được thay đổi nội dung"
+        empty={<EmptyState icon={<FilePenLineIcon />} title={unreviewed ? 'Không còn thay đổi nào chờ xem' : 'Không có thay đổi nào'} compact />}
+      >
+        {(data) => table(data.results)}
+      </QueryState>
+      {query.data?.count > PAGE_SIZE && (
+        <div className="border-t border-line px-4 py-3">
+          <Pagination page={page} pageSize={PAGE_SIZE} total={query.data.count} onChange={setPage} />
+        </div>
       )}
-      <Table
-        rowKey="public_id"
-        size="small"
-        loading={query.isLoading}
-        dataSource={data.results}
-        columns={columns}
-        scroll={{ x: 760 }}
-        rowSelection={unreviewed ? { selectedRowKeys: selected, onChange: setSelected } : undefined}
-        expandable={{ expandedRowRender: (row) => <ContentChangeDiff fields={row.changed_fields} /> }}
-        locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={unreviewed ? 'Không còn thay đổi nào chờ xem' : 'Không có thay đổi nào'} /> }}
-        pagination={{ current: page, pageSize: PAGE_SIZE, total: data.count, showSizeChanger: false, onChange: setPage }}
-      />
-      <RevertModal
+      <RevertContentChangeDialog
+        key={reverting?.public_id}
         change={reverting}
         loading={revert.isPending}
         onCancel={() => { if (!revert.isPending) setReverting(null) }}
-        // Lỗi đã báo bằng toast; modal giữ nguyên để sửa lý do hoặc đóng.
+        // Lỗi đã báo bằng toast; hộp thoại giữ nguyên để sửa lý do hoặc đóng.
         onSubmit={(values) => revert.mutateAsync(values).catch(() => {})}
       />
     </>

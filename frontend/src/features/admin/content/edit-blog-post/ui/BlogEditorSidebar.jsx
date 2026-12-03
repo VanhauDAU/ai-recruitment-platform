@@ -1,26 +1,19 @@
-import {
-  CheckCircleFilled,
-  DeleteOutlined,
-  FileImageOutlined,
-  LinkOutlined,
-  MinusCircleOutlined,
-  SearchOutlined,
-  TagsOutlined,
-  UploadOutlined,
-} from '@ant-design/icons'
-import { useState } from 'react'
-import { Button, Card, Divider, Form, Image, Input, Progress, Select, Space, Tag, Timeline, Upload } from 'antd'
-import { blogStateColor } from '@/entities/content/blog'
+import { CircleCheckIcon, CircleMinusIcon, Trash2Icon } from 'lucide-react'
+import { blogStateTone } from '@/entities/content/blog'
+import { m } from '@/shared/config/i18n'
+import { formatDateTime } from '@/shared/lib/date-time'
+import { Badge, Button, Combobox, DescriptionList, FormField, Input, Progress, Textarea, Timeline } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 import { EDITOR_COMPLETION_ITEMS } from '../model/editor-completion'
 import BlogTagPicker from './BlogTagPicker'
-import { getIntlLocale, m } from '@/shared/config/i18n'
+import BlogThumbnailPanel from './BlogThumbnailPanel'
 
 function CompletionList({ checks }) {
   return (
-    <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
       {EDITOR_COMPLETION_ITEMS.map((item) => (
-        <li key={item.key} className={`flex min-w-0 items-center gap-2 ${checks[item.key] ? 'text-slate-700' : 'text-slate-400'}`}>
-          {checks[item.key] ? <CheckCircleFilled className="shrink-0 text-emerald-500" /> : <MinusCircleOutlined className="shrink-0" />}
+        <li key={item.key} className={`flex min-w-0 items-center gap-2 ${checks[item.key] ? 'text-fg' : 'text-fg-faint'}`}>
+          {checks[item.key] ? <CircleCheckIcon aria-hidden className="size-4 shrink-0 text-success" /> : <CircleMinusIcon aria-hidden className="size-4 shrink-0" />}
           <span className="truncate">{item.label}</span>
         </li>
       ))}
@@ -32,41 +25,25 @@ function SeoPreview({ values, slug }) {
   const title = values.seo_title?.trim() || values.title?.trim() || 'Tiêu đề bài viết'
   const description = values.seo_description?.trim() || values.summary?.trim() || 'Mô tả bài viết sẽ xuất hiện tại đây.'
   return (
-    <div className="mb-4 rounded-xl border border-slate-200 bg-white p-3" aria-label="Xem trước kết quả tìm kiếm">
-      <p className="truncate text-xs text-emerald-700">website.vn › blog › {slug || 'duong-dan-tu-dong'}</p>
-      <p className="mt-1 line-clamp-1 text-base font-medium text-blue-700">{title}</p>
-      <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-600">{description}</p>
+    <div className="rounded-lg border border-line bg-subtle p-3" aria-label="Xem trước kết quả tìm kiếm">
+      <p className="truncate text-xs text-success">website.vn › blog › {slug || 'duong-dan-tu-dong'}</p>
+      <p className="mt-1 line-clamp-1 font-medium text-info">{title}</p>
+      <p className="mt-1 line-clamp-2 text-xs leading-5 text-fg-muted">{description}</p>
     </div>
   )
 }
 
-function ThumbnailLinkInput({ disabled, loading, onImport }) {
-  const [url, setUrl] = useState('')
-  const submit = async () => {
-    const link = url.trim()
-    if (!link || loading) return
-    try {
-      await onImport(link)
-      setUrl('')
-    } catch {
-      // Lỗi đã được báo ở editor; giữ lại đường dẫn để sửa.
-    }
-  }
+const OTHER_ACTIONS = ['restore', 'discard_draft', 'archive']
+
+/** Thao tác ngoài luồng chính; khôi phục vẫn bấm được khi bài đã gỡ đang ở chế độ chỉ xem. */
+function OtherActions({ allowedActions, onAction }) {
+  const has = (action) => allowedActions.includes(action)
   return (
-    <Input.Search
-      className="mt-3"
-      size="large"
-      type="url"
-      aria-label={m.admin_blog_thumbnail_link_label()}
-      placeholder={m.admin_blog_thumbnail_link_placeholder()}
-      enterButton={m.admin_blog_thumbnail_link_submit()}
-      disabled={disabled}
-      loading={loading}
-      value={url}
-      onChange={(event) => setUrl(event.target.value)}
-      onPressEnter={(event) => event.preventDefault()}
-      onSearch={submit}
-    />
+    <div className="flex flex-col gap-2">
+      {has('restore') && <Button block onClick={() => onAction('restore')}>Khôi phục về nháp</Button>}
+      {has('discard_draft') && <Button block danger icon={<Trash2Icon aria-hidden />} onClick={() => onAction('discard-draft')}>Hủy bản nháp</Button>}
+      {has('archive') && <Button block danger onClick={() => onAction('archive')}>Gỡ bài viết</Button>}
+    </div>
   )
 }
 
@@ -88,84 +65,80 @@ export default function BlogEditorSidebar({
   values,
 }) {
   return (
-    <aside className="blog-editor__card-column min-w-0 xl:sticky xl:top-24 xl:self-start">
-      <Card className="border-slate-200 shadow-sm" title="Xuất bản">
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-sm text-slate-500">Trạng thái</span>
-          <Tag color={post ? blogStateColor(post.editorial_state) : 'blue'}>{post?.editorial_state_label || 'Bản nháp mới'}</Tag>
+    <aside className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-4 xl:self-start">
+      <Panel
+        title="Xuất bản"
+        footer={post && OTHER_ACTIONS.some((action) => allowedActions.includes(action)) && <OtherActions allowedActions={allowedActions} onAction={onAction} />}
+      >
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="text-fg-muted">Trạng thái</span>
+            <Badge tone={post ? blogStateTone(post.editorial_state) : 'info'}>{post?.editorial_state_label || 'Bản nháp mới'}</Badge>
+          </div>
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-3 text-sm">
+              <span className="font-medium">Mức độ hoàn thiện</span>
+              <span className="font-semibold tabular-nums">{completion.score}%</span>
+            </div>
+            <Progress value={completion.score} tone={completion.score === 100 ? 'success' : 'brand'} label={m.admin_blog_completeness_label()} />
+          </div>
+          <CompletionList checks={completion.checks} />
+          <p className="text-xs leading-5 text-fg-subtle">Tiêu đề, danh mục, sapo và nội dung là bắt buộc. Các mục còn lại giúp bài hiển thị tốt hơn.</p>
+          {post && (
+            <DescriptionList
+              items={[
+                { key: 'path', label: 'Đường dẫn', value: <span className="break-all">/blog/{slug}</span> },
+                { key: 'author', label: 'Tác giả', value: post.author?.name || 'Không xác định' },
+                { key: 'updated', label: 'Cập nhật gần nhất', value: formatDateTime(post.updated_at) },
+              ]}
+            />
+          )}
         </div>
-        <Divider className="my-4" />
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <span className="text-sm font-medium text-slate-700">Mức độ hoàn thiện</span>
-          <span className="text-sm font-bold tabular-nums text-slate-900">{completion.score}%</span>
+      </Panel>
+
+      <Panel title="Phân loại & liên kết">
+        <div className="flex flex-col gap-4">
+          <FormField name="tag_public_ids" label="Thẻ bài viết" disabled={disabled} description="Tìm thẻ hiện có hoặc nhập tên để tạo nhanh mà không rời trang.">
+            <BlogTagPicker tags={tags} loading={tagsLoading} error={tagsError} />
+          </FormField>
+          <FormField name="related_job_category_id" label="Việc làm liên quan" disabled={disabled} description="Hiển thị khối việc làm phù hợp ở cuối bài.">
+            <Combobox loading={jobsLoading} placeholder="Chọn nhóm việc làm" options={jobs.map((item) => ({ value: item.id, label: item.name }))} />
+          </FormField>
         </div>
-        <Progress percent={completion.score} showInfo={false} status={completion.score === 100 ? 'success' : 'active'} />
-        <CompletionList checks={completion.checks} />
-        <p className="mt-4 text-xs leading-5 text-slate-500">Tiêu đề, danh mục, sapo và nội dung là bắt buộc. Các mục còn lại giúp bài hiển thị tốt hơn.</p>
-      </Card>
+      </Panel>
 
-      <Card className="border-slate-200 shadow-sm" title={<span><TagsOutlined className="mr-2 text-[var(--brand-primary)]" />Phân loại & liên kết</span>}>
-        <Form.Item name="tag_public_ids" label="Thẻ bài viết" extra="Tìm thẻ hiện có hoặc nhập tên để tạo nhanh mà không rời trang.">
-          <BlogTagPicker tags={tags} loading={tagsLoading} error={tagsError} disabled={disabled} />
-        </Form.Item>
-        <Form.Item name="related_job_category_id" label="Việc làm liên quan" extra="Hiển thị khối việc làm phù hợp ở cuối bài.">
-          <Select
-            allowClear
-            disabled={disabled}
-            showSearch
-            optionFilterProp="label"
-            loading={jobsLoading}
-            placeholder="Chọn nhóm việc làm"
-            options={jobs.map((item) => ({ value: item.id, label: item.name }))}
-          />
-        </Form.Item>
-      </Card>
+      <BlogThumbnailPanel
+        url={values.thumbnail_url}
+        title={values.title}
+        disabled={disabled}
+        importing={thumbnailImporting}
+        onUpload={onUploadThumbnail}
+        onImport={onImportThumbnail}
+      />
 
-      <Card className="border-slate-200 shadow-sm" title={<span><FileImageOutlined className="mr-2 text-[var(--brand-primary)]" />Ảnh đại diện</span>}>
-        {values.thumbnail_url
-          ? <Image src={values.thumbnail_url} alt={`Ảnh đại diện ${values.title || 'bài viết'}`} className="aspect-video w-full rounded-xl object-cover" />
-          : <div className="grid aspect-video place-items-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-sm text-slate-400">Ảnh ngang tỷ lệ 16:9<br />khuyến nghị tối thiểu 1200×675 px</div>}
-        <Upload disabled={disabled} className="block w-full" accept="image/jpeg,image/png,image/webp" showUploadList={false} beforeUpload={onUploadThumbnail}>
-          <Button block disabled={disabled} className="mt-3 min-h-11" icon={<UploadOutlined />}>{values.thumbnail_url ? 'Thay ảnh đại diện' : 'Tải ảnh đại diện'}</Button>
-        </Upload>
-        <ThumbnailLinkInput disabled={disabled} loading={thumbnailImporting} onImport={onImportThumbnail} />
-      </Card>
-
-      <Card className="border-slate-200 shadow-sm" title={<span><SearchOutlined className="mr-2 text-[var(--brand-primary)]" />Tối ưu tìm kiếm</span>}>
-        <SeoPreview values={values} slug={slug} />
-        <Form.Item name="seo_title" label="SEO title" extra="Nếu để trống, hệ thống dùng tiêu đề bài viết.">
-          <Input maxLength={200} showCount placeholder="Tiêu đề hiển thị trên Google" />
-        </Form.Item>
-        <Form.Item name="seo_description" label="SEO description" extra="Nếu để trống, hệ thống dùng sapo.">
-          <Input.TextArea rows={4} maxLength={300} showCount placeholder="Mô tả ngắn khuyến khích người đọc nhấp vào bài" />
-        </Form.Item>
-      </Card>
-
-      {post && (
-        <Card className="border-slate-200 shadow-sm" title={<span><LinkOutlined className="mr-2 text-[var(--brand-primary)]" />Thông tin bài viết</span>}>
-          <dl className="space-y-3 text-sm">
-            <div><dt className="text-slate-400">Đường dẫn</dt><dd className="mt-1 break-all font-medium text-slate-700">/blog/{slug}</dd></div>
-            <div><dt className="text-slate-400">Tác giả</dt><dd className="mt-1 font-medium text-slate-700">{post.author?.name || 'Không xác định'}</dd></div>
-            <div><dt className="text-slate-400">Cập nhật gần nhất</dt><dd className="mt-1 font-medium text-slate-700">{new Date(post.updated_at).toLocaleString(getIntlLocale())}</dd></div>
-          </dl>
-        </Card>
-      )}
+      <Panel title="Tối ưu tìm kiếm">
+        <div className="flex flex-col gap-4">
+          <SeoPreview values={values} slug={slug} />
+          <FormField name="seo_title" label="SEO title" disabled={disabled} description="Nếu để trống, hệ thống dùng tiêu đề bài viết.">
+            <Input maxLength={200} placeholder="Tiêu đề hiển thị trên Google" />
+          </FormField>
+          <FormField name="seo_description" label="SEO description" disabled={disabled} description="Nếu để trống, hệ thống dùng sapo.">
+            <Textarea rows={4} maxLength={300} showCount placeholder="Mô tả ngắn khuyến khích người đọc nhấp vào bài" />
+          </FormField>
+        </div>
+      </Panel>
 
       {post?.history?.length > 0 && (
-        <Card className="border-slate-200 shadow-sm" title="Lịch sử biên tập">
-          <Timeline items={post.history.slice(0, 8).map((item) => ({ content: <div><p className="font-medium text-slate-700">{item.action}</p><p className="text-xs text-slate-500">{item.actor_name} · {new Date(item.created_at).toLocaleString(getIntlLocale())}</p>{item.note && <p className="mt-1 text-sm text-slate-600">{item.note}</p>}</div> }))} />
-        </Card>
-      )}
-
-      {post && allowedActions.some((action) => ['restore', 'discard_draft', 'archive'].includes(action)) && (
-        <Card className="border-slate-200 shadow-sm" title="Thao tác khác">
-          <Space orientation="vertical" className="w-full" style={{ width: '100%' }}>
-            {/* Bài đã gỡ làm form chỉ đọc; action workflow này phải thoát disabled context của Form. */}
-            {allowedActions.includes('restore') && <Button block disabled={false} onClick={() => onAction('restore')}>Khôi phục về nháp</Button>}
-            {allowedActions.includes('discard_draft') && <Button block danger icon={<DeleteOutlined />} onClick={() => onAction('discard-draft')}>Hủy bản nháp</Button>}
-            {allowedActions.includes('archive') && <Button block danger onClick={() => onAction('archive')}>Gỡ bài viết</Button>}
-          </Space>
-        </Card>
+        <Panel title="Lịch sử biên tập">
+          <Timeline
+            items={post.history.slice(0, 8).map((item, index) => ({
+              key: `${item.created_at}-${index}`,
+              title: item.action,
+              time: `${item.actor_name} · ${formatDateTime(item.created_at)}`,
+              description: item.note,
+            }))}
+          />
+        </Panel>
       )}
     </aside>
   )

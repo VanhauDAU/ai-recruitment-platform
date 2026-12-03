@@ -16,9 +16,3 @@ export const JOB_REPORT_STATUS_OPTIONS = [
 export const JOB_REPORT_STATUS_LABELS = Object.fromEntries(
   JOB_REPORT_STATUS_OPTIONS.map(({ value, label }) => [value, label]),
 )
-
-export const JOB_REPORT_STATUS_COLORS = {
-  pending: 'gold',
-  upheld: 'red',
-  dismissed: 'green',
-}

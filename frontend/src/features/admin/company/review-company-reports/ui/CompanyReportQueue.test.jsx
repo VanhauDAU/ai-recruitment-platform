@@ -1,9 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { App } from 'antd'
 import { MemoryRouter, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { findTableRow, getTableRow } from '@/test/antd-queries'
 import CompanyReportQueue from './CompanyReportQueue'
 
 const mocks = vi.hoisted(() => ({
@@ -52,16 +50,15 @@ function renderQueue(initialEntry = ROUTE) {
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[initialEntry]}>
-        <App>
-          <CompanyReportQueue />
-          <LocationProbe />
-        </App>
+        <CompanyReportQueue />
+        <LocationProbe />
       </MemoryRouter>
     </QueryClientProvider>,
   )
 }
 
 const lastParams = () => mocks.getAdminCompanyReports.mock.lastCall[0]
+const findRow = async () => (await screen.findByRole('link', { name: 'FPT Software' })).closest('tr')
 
 describe('CompanyReportQueue', () => {
   beforeEach(() => {
@@ -73,7 +70,7 @@ describe('CompanyReportQueue', () => {
   it('lists pending reports with the related section and a link to the admin company page', async () => {
     renderQueue()
 
-    const company = within(await findTableRow('crp_1')).getByRole('link', { name: 'FPT Software' })
+    const company = within(await findRow()).getByRole('link', { name: 'FPT Software' })
     expect(company).toHaveAttribute('href', '/quan-tri/cong-ty/co_ab12?tab=public-page')
     expect(screen.getByText('Mạo danh doanh nghiệp khác')).toBeVisible()
     expect(screen.getByText('Phần: Giới thiệu công ty')).toBeVisible()
@@ -92,15 +89,15 @@ describe('CompanyReportQueue', () => {
     renderQueue()
 
     expect(await screen.findByText('Đang tạm ẩn')).toBeVisible()
-    expect(within(getTableRow('crp_1')).getByRole('link', { name: 'FPT Software' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'FPT Software' })).toBeVisible()
     expect(screen.queryByText(/^Phần:/)).not.toBeInTheDocument()
   })
 
   it('requires a note to uphold a report and can hide the company page with it', async () => {
     renderQueue()
 
-    fireEvent.click(within(await findTableRow('crp_1')).getByRole('button', { name: 'Xác nhận vi phạm' }))
-    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(await findRow()).getByRole('button', { name: 'Xác nhận vi phạm' }))
+    const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận vi phạm' }))
     expect(await within(dialog).findByText('Nhập ghi chú xử lý.')).toBeInTheDocument()
     expect(mocks.resolveAdminCompanyReport).not.toHaveBeenCalled()
@@ -120,8 +117,8 @@ describe('CompanyReportQueue', () => {
   it('dismisses a report with a note and never offers a hold', async () => {
     renderQueue()
 
-    fireEvent.click(within(await findTableRow('crp_1')).getByRole('button', { name: 'Bác bỏ báo cáo' }))
-    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(await findRow()).getByRole('button', { name: 'Bác bỏ báo cáo' }))
+    const dialog = await screen.findByRole('dialog')
     expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument()
     fireEvent.change(within(dialog).getByLabelText('Ghi chú xử lý'), { target: { value: 'Thông tin trên trang là đúng.' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Bác báo cáo' }))
@@ -138,8 +135,8 @@ describe('CompanyReportQueue', () => {
     mocks.reverseAdminCompanyReport.mockResolvedValue(REPORT)
     renderQueue()
 
-    fireEvent.click(within(await findTableRow('crp_1')).getByRole('button', { name: 'Gỡ kết luận' }))
-    const dialog = screen.getByRole('dialog')
+    fireEvent.click(within(await findRow()).getByRole('button', { name: 'Gỡ kết luận' }))
+    const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText(/quay lại hàng chờ xử lý.*không tự khôi phục trang công ty/)).toBeInTheDocument()
     fireEvent.click(within(dialog).getByRole('button', { name: 'Gỡ kết luận' }))
     expect(await within(dialog).findByText('Nhập lý do gỡ kết luận.')).toBeInTheDocument()
@@ -156,7 +153,7 @@ describe('CompanyReportQueue', () => {
 
     await waitFor(() => expect(lastParams()).toEqual({ reason: 'scam', q: 'FPT', ordering: 'company_name', page: 2 }))
 
-    fireEvent.click(within(await findTableRow('crp_1')).getByRole('button', { name: 'Chỉ xem báo cáo của công ty này' }))
+    fireEvent.click(within(await findRow()).getByRole('button', { name: 'Chỉ xem báo cáo của công ty này' }))
     await waitFor(() => expect(lastParams()).toEqual({
       reason: 'scam',
       company: 'co_ab12',
@@ -167,34 +164,34 @@ describe('CompanyReportQueue', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('company=co_ab12')
     expect(screen.getByTestId('location')).not.toHaveTextContent('page=')
     expect(await screen.findByText('Công ty: FPT Software')).toBeVisible()
-    expect(within(getTableRow('crp_1')).queryByRole('button', { name: 'Chỉ xem báo cáo của công ty này' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Chỉ xem báo cáo của công ty này' })).not.toBeInTheDocument()
 
+    // Xóa bộ lọc giữ thứ tự sắp xếp đang chọn.
     fireEvent.click(screen.getByRole('button', { name: /Xóa 4 bộ lọc/ }))
-    await waitFor(() => expect(lastParams()).toEqual({ status: 'pending', ordering: '-created_at', page: 1 }))
-    expect(screen.getByTestId('location')).toHaveTextContent(ROUTE)
-    expect(screen.getByTestId('location')).not.toHaveTextContent('?')
-    // Five URL round trips through antd filters: ~7s on a CI runner under coverage.
-  }, 10_000)
+    await waitFor(() => expect(lastParams()).toEqual({ status: 'pending', ordering: 'company_name', page: 1 }))
+    expect(screen.getByTestId('location')).toHaveTextContent(`${ROUTE}?ordering=company_name`)
+  })
 
   it('sorts every data column on the server in both directions', async () => {
     renderQueue(`${ROUTE}?page=3`)
     await screen.findByText('FPT Software')
 
-    expect(document.querySelectorAll('th.ant-table-column-has-sorters')).toHaveLength(6)
-    expect(screen.getByRole('columnheader', { name: 'Thao tác' })).not.toHaveClass('ant-table-column-has-sorters')
+    expect(document.querySelectorAll('th[aria-sort]')).toHaveLength(6)
+    expect(screen.getByRole('columnheader', { name: 'Thời điểm báo cáo' })).toHaveAttribute('aria-sort', 'descending')
+    expect(screen.getByRole('columnheader', { name: 'Thao tác' })).not.toHaveAttribute('aria-sort')
 
-    fireEvent.click(screen.getByRole('columnheader', { name: /Công ty/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Công ty' }))
     await waitFor(() => expect(lastParams()).toEqual({ status: 'pending', ordering: 'company_name', page: 1 }))
     expect(screen.getByTestId('location')).toHaveTextContent('ordering=company_name')
     expect(screen.getByTestId('location')).not.toHaveTextContent('page=')
 
-    fireEvent.click(screen.getByRole('columnheader', { name: /Công ty/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Công ty' }))
     await waitFor(() => expect(lastParams().ordering).toBe('-company_name'))
 
     // Bỏ chọn sorter về mặc định (mới nhất trước); bấm tiếp cột thời điểm để sắp tăng dần.
-    fireEvent.click(screen.getByRole('columnheader', { name: /Công ty/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Công ty' }))
     await waitFor(() => expect(lastParams().ordering).toBe('-created_at'))
-    fireEvent.click(screen.getByRole('columnheader', { name: /Thời điểm báo cáo/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thời điểm báo cáo' }))
     await waitFor(() => expect(lastParams().ordering).toBe('created_at'))
   })
 })

@@ -91,10 +91,27 @@ describe('AdminCompanyWorkspace', () => {
     await waitFor(() => expect(updateApi.getAdminCompanyUpdateRequests).toHaveBeenCalled())
   })
 
+  it('sorts update requests on the server under the tab-scoped ordering param', async () => {
+    const user = userEvent.setup()
+    updateApi.getAdminCompanyUpdateRequests.mockResolvedValue({
+      count: 1,
+      results: [{ public_id: 'cur_alpha', status: 'submitted', company: { name: 'Công ty Alpha' }, changes: {}, created_at: null, updated_at: null }],
+    })
+    renderWorkspace({ initialEntry: '/quan-tri/cong-ty?tab=updates' })
+
+    await screen.findByText('Công ty Alpha')
+    await user.click(screen.getByRole('button', { name: 'Công ty' }))
+
+    await waitFor(() => expect(updateApi.getAdminCompanyUpdateRequests).toHaveBeenLastCalledWith(
+      expect.objectContaining({ ordering: 'company__company_name', page: 1 }),
+      expect.anything(),
+    ))
+    expect(screen.getByTestId('location')).toHaveTextContent('update_ordering=company__company_name')
+    expect(screen.getByRole('columnheader', { name: 'Công ty' })).toHaveAttribute('aria-sort', 'ascending')
+  })
+
   it('shows enough context and a clear action for each pending update', async () => {
-    // The pointer-events check walks computed styles of every ancestor of the
-    // antd table cell, which costs seconds in jsdom and asserts nothing here.
-    const user = userEvent.setup({ pointerEventsCheck: 0 })
+    const user = userEvent.setup()
     updateApi.getAdminCompanyUpdateRequests.mockResolvedValue({
       count: 1,
       results: [{
@@ -126,11 +143,8 @@ describe('AdminCompanyWorkspace', () => {
     expect(screen.getByText('Website')).toBeInTheDocument()
     expect(screen.getByText('Thay đổi pháp lý')).toBeInTheDocument()
     expect(screen.getByText('1 tài liệu · Giấy đăng ký doanh nghiệp')).toBeInTheDocument()
-    // Find the action by its text inside the request's row. A role query has
-    // to resolve every candidate's computed style against antd's injected CSS,
-    // which took over two seconds here in jsdom.
     const row = document.querySelector('tr[data-row-key="cur_alpha"]')
-    const open = within(row).getByText('Mở yêu cầu').closest('button')
+    const open = within(row).getByRole('button', { name: 'Mở yêu cầu' })
     expect(open).toBeEnabled()
 
     await user.click(open)

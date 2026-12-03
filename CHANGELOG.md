@@ -8,6 +8,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Cổng quản trị chuyển hẳn sang design system, frontend hết antd (đợt 3/4)
+
+- Khung quản trị dùng `AppShell` như cổng NTD (`AdminWorkspaceLayout`): menu theo quyền kèm số hàng chờ (đỏ khi quá hạn), thanh trên có tìm trang ⌘K, "Tạo mới", chuông hàng chờ, menu tài khoản; mỗi trang tự có `PageHeader`. Bỏ ô trợ giúp và mục "Đăng tin hộ NTD" vốn chỉ là chỗ giữ chỗ "Sắp ra mắt".
+- Mọi màn quản trị (tổng quan, tài khoản, xác thực NTD, tên miền, doanh nghiệp, tin tuyển dụng, báo cáo, yêu cầu dữ liệu, thông báo đa cổng, blog, banner, cẩm nang, quản lý CV, cấu hình, danh mục, runtime AI, tài khoản của tôi) theo khuôn chung: `useListParams` + `Toolbar`/`StatTiles` + `DataTable` sort phía server + `Pagination` + `QueryState`, chi tiết trong `Sheet`, form `useAppForm`, hành động cần lý do qua `ActionDialog` + `ReasonField`. Tham số URL mà menu, bảng điều khiển và chuông hàng chờ trỏ tới giữ nguyên.
+- Xóa `AdminAntdScope`, `admin-dashboard.css`, `shared/ui/admin`, `shared/ui/workspace-list`, `shared/ui/workspace-page` và khoảng 7.000 dòng CSS riêng của các màn admin; utility Tailwind của admin vào `workspace-utilities.css` (đổi tên từ `employer-portal.css`, tải lười).
+- Ratchet antd về 0: không còn tệp nào trong `src` import `antd`/`@ant-design` (kể cả test). Bundle khởi tạo 162,7 → 162,4 KiB JS, 33,7 → 32,3 KiB CSS; route admin nhẹ hơn rõ (tổng quan 251 → 44 KiB gzip, danh sách tài khoản 364 → 189, tin tuyển dụng 349 → 148, chi tiết tài khoản 420 → 233).
+- Design system: `Panel` có tiêu đề là vùng mang tên tiêu đề và nhận thuộc tính DOM; `NavMenu` có số đếm xám/đỏ; `DataTable` bỏ qua cú bấm trong lớp nổi mở từ một dòng; thêm `DataActions` (tải lại, xuất CSV, in) và `shared/lib/sort-rows.js` cho danh sách server trả trọn.
+- Xóa 115 khóa i18n không còn dùng; số dòng tiếng Việt viết cứng của vùng admin giảm 1.094 → 947 (features) và 1.439 → 984 (widgets).
 #### Changed — CV Builder: kéo thả rõ ràng, bảng Thêm mục mới, căn lề
 
 - Kéo mục/khối mới vào CV: bóng kéo luôn hiện (đưa ra `body`), canvas cuộn êm, chỉ nhận chỗ thả hợp lệ theo vị trí con trỏ và vạch "Thả lên trên/xuống dưới mục này"; khoảng trống giữa các mục chọn mục gần nhất, cột trống hiện khung "Thả vào cuối…".

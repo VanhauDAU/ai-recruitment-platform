@@ -1,16 +1,11 @@
-import {
-  BankOutlined,
-  FileProtectOutlined,
-  SafetyOutlined,
-  SolutionOutlined,
-  UserOutlined,
-} from '@ant-design/icons'
-import { Alert, Button, Empty, Skeleton } from 'antd'
+import { BriefcaseIcon, Building2Icon, FileCheckIcon, ShieldIcon, UserIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
-import { formatClockTime, formatDateTime } from '@/shared/lib/date-time'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { LoadingState } from '@/shared/ui/core'
+import { m } from '@/shared/config/i18n'
+import { formatClockTime, formatDateTime } from '@/shared/lib/date-time'
+import { Alert, Button, EmptyState, LoadingState, SkeletonBlock } from '@/shared/ui/core'
+import { FilterChips } from '@/shared/ui/layout'
 import {
   ACTIVITY_ACTOR_LABELS,
   ACTIVITY_CATEGORIES,
@@ -20,14 +15,13 @@ import {
 } from '../model/activity-timeline'
 import useAccountActivity from '../model/use-account-activity'
 import './account-activity-timeline.css'
-import { m } from '@/shared/config/i18n'
 
 const CATEGORY_ICONS = {
-  security: <SafetyOutlined />,
-  account: <UserOutlined />,
-  verification: <FileProtectOutlined />,
-  company: <BankOutlined />,
-  recruitment: <SolutionOutlined />,
+  security: <ShieldIcon />,
+  account: <UserIcon />,
+  verification: <FileCheckIcon />,
+  company: <Building2Icon />,
+  recruitment: <BriefcaseIcon />,
 }
 
 function EntryDetails({ details }) {
@@ -98,37 +92,27 @@ export default function AccountActivityTimeline({ compact = false, limit, public
   return (
     <section className={`activity-timeline${compact ? ' activity-timeline--compact' : ''}`} aria-label={m.admin_activity_title()}>
       {!compact && (
-        <div className="activity-timeline__filters" role="group" aria-label={m.admin_activity_filter_label()}>
-          {[{ key: '', label: m.admin_activity_all() }, ...ACTIVITY_CATEGORIES].map((item) => (
-            <button
-              aria-pressed={category === item.key}
-              className="activity-timeline__chip"
-              key={item.key || 'all'}
-              onClick={() => selectCategory(item.key)}
-              type="button"
-            >
-              {item.label}
-              {activity.counts && (
-                <span className="activity-timeline__count">{activity.counts[item.key || 'all'] ?? 0}</span>
-              )}
-            </button>
-          ))}
-        </div>
+        <FilterChips
+          ariaLabel={m.admin_activity_filter_label()}
+          value={category}
+          onChange={selectCategory}
+          items={[{ key: '', label: m.admin_activity_all() }, ...ACTIVITY_CATEGORIES].map((item) => ({
+            value: item.key,
+            label: item.label,
+            count: activity.counts ? activity.counts[item.key || 'all'] ?? 0 : undefined,
+          }))}
+        />
       )}
-      {activity.isLoading && <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: compact ? 3 : 6 }} title={false} />} />}
+      {activity.isLoading && <LoadingState delay={600} fallback={<SkeletonBlock title={false} rows={compact ? 3 : 6} />} />}
       {activity.isError && (
         <Alert
-          showIcon
-          type="error"
+          tone="danger"
           title={getApiErrorMessage(activity.error, m.admin_activity_load_failed())}
-          action={<Button size="small" onClick={() => activity.refetch()}>{m.common_retry()}</Button>}
+          action={<Button size="sm" onClick={() => activity.refetch()}>{m.common_retry()}</Button>}
         />
       )}
       {activity.isSuccess && groups.length === 0 && (
-        <Empty
-          image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description={category ? m.admin_activity_empty_category() : m.admin_activity_empty()}
-        />
+        <EmptyState compact title={category ? m.admin_activity_empty_category() : m.admin_activity_empty()} />
       )}
       {groups.map((group) => (
         <section className="activity-day" key={group.key} aria-label={group.label}>

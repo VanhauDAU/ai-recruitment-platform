@@ -4,7 +4,6 @@
   "ui_cancel": "Hủy",
   "ui_confirm": "Xác nhận",
   "ui_clear": "Xóa",
-  "ui_clear_search": "Xóa nội dung tìm kiếm",
   "ui_search": "Tìm kiếm",
   "ui_loading": "Đang tải…",
   "ui_loading_wait": "Đang tải, chờ chút nhé…",
@@ -19,7 +18,6 @@
   "ui_show_password": "Hiện mật khẩu",
   "ui_hide_password": "Ẩn mật khẩu",
   "ui_optional": "Không bắt buộc",
-  "ui_required": "Bắt buộc",
   "ui_back": "Quay lại",
   "ui_more_actions": "Thêm thao tác",
   "ui_increase": "Tăng",
@@ -50,7 +48,6 @@
   "ui_close_navigation": "Đóng menu",
   "ui_collapse_navigation": "Thu gọn menu",
   "ui_expand_navigation": "Mở rộng menu",
-  "ui_step_position": "Bước {current}/{total}",
   "ui_section_navigation": "Mục",
   "ui_rating": "{value} trên {max} sao",
   "ui_color_hex": "Mã màu",
@@ -60,5 +57,9 @@
   "ui_zoom_out": "Thu nhỏ",
   "ui_zoom_fit": "Vừa khung",
   "ui_cv_file_failed": "Không thể hiển thị tệp CV",
-  "ui_cv_uploaded": "CV tải lên"
+  "ui_cv_uploaded": "CV tải lên",
+  "ui_data_refresh": "Tải lại dữ liệu",
+  "ui_data_export_page": "Xuất CSV trang hiện tại",
+  "ui_data_export_empty": "Không có dữ liệu để xuất",
+  "ui_data_print": "In màn hình hoặc lưu PDF"
 }

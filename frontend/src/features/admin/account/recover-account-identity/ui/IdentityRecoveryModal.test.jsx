@@ -1,6 +1,6 @@
-import { App } from 'antd'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ChangeAccountEmailButton from './ChangeAccountEmailButton'
 
@@ -20,82 +20,69 @@ vi.mock('@/entities/account/admin-account', () => ({
 }))
 vi.mock('@/shared/lib/toast', () => ({ message: mocks.message }))
 
-function renderWithQuery(ui) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
-  return render(
+const IMPACT = {
+  before: { email: 'old@example.com' },
+  after: { email: 'new@example.com' },
+  active_session_count: 2,
+  oauth_providers_to_revoke: ['google'],
+  password_reset_available: true,
+  can_apply: true,
+  impact_token: 'impact-email',
+}
+const REASON = 'Người dùng mất quyền truy cập danh tính cũ'
+const EVIDENCE = 'Đã gọi lại số trên hồ sơ pháp lý và đối chiếu giấy tờ.'
+
+async function openDialog(account) {
+  const user = userEvent.setup()
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const onSuccess = vi.fn()
+  render(
     <QueryClientProvider client={client}>
-      <App>{ui}</App>
+      <ChangeAccountEmailButton account={account} onSuccess={onSuccess} />
     </QueryClientProvider>,
   )
+  await user.click(screen.getByRole('button', { name: /Đổi email đăng nhập/i }))
+  const dialog = await screen.findByRole('dialog', { name: 'Khôi phục email đăng nhập' })
+  return { user, dialog, onSuccess }
 }
 
-function fillAuditFields() {
-  fireEvent.change(screen.getByLabelText('Lý do khôi phục'), {
-    target: { value: 'Người dùng mất quyền truy cập danh tính cũ' },
-  })
-  fireEvent.change(screen.getByLabelText('Bằng chứng xác minh'), {
-    target: { value: 'Đã gọi lại số trên hồ sơ pháp lý và đối chiếu giấy tờ.' },
-  })
+async function fillForm(user, dialog, { email = 'NEW@Example.com', evidence = EVIDENCE } = {}) {
+  await user.type(within(dialog).getByLabelText('Email đăng nhập mới'), email)
+  await user.type(within(dialog).getByLabelText('Lý do khôi phục'), REASON)
+  await user.type(within(dialog).getByLabelText('Bằng chứng xác minh'), evidence)
+  await user.tab()
 }
 
 describe('Identity recovery actions', () => {
   beforeEach(() => {
-    Object.values(mocks).forEach((value) => {
-      if (typeof value?.mockReset === 'function') value.mockReset()
-    })
-    Object.values(mocks.message).forEach((method) => method.mockReset())
+    vi.clearAllMocks()
     mocks.changeAccountEmail.mockResolvedValue({})
   })
 
   it('previews once email and evidence are filled, then confirms in one click', async () => {
-    const onSuccess = vi.fn()
-    mocks.getAccountEmailImpact.mockResolvedValue({
-      before: { email: 'old@example.com' },
-      after: { email: 'new@example.com' },
-      active_session_count: 2,
-      oauth_providers_to_revoke: ['google'],
-      password_reset_available: true,
-      can_apply: true,
-      impact_token: 'impact-email',
+    mocks.getAccountEmailImpact.mockResolvedValue(IMPACT)
+    const { user, dialog, onSuccess } = await openDialog({
+      public_id: 'usr-1',
+      full_name: 'Nguyễn Thu Linh',
+      email: 'old@example.com',
     })
-    renderWithQuery(
-      <ChangeAccountEmailButton
-        account={{
-          public_id: 'usr-1',
-          full_name: 'Nguyễn Thu Linh',
-          email: 'old@example.com',
-        }}
-        publicId="usr-1"
-        onSuccess={onSuccess}
-      />,
-    )
 
-    fireEvent.click(screen.getByRole('button', { name: /Đổi email đăng nhập/i }))
-    expect(screen.getByText('Đối chiếu: Nguyễn Thu Linh · old@example.com · usr-1')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Đổi email' })).toBeDisabled()
+    expect(within(dialog).getByText('Đối chiếu: Nguyễn Thu Linh · old@example.com · usr-1')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Đổi email' })).toBeDisabled()
 
-    fireEvent.change(screen.getByLabelText('Email đăng nhập mới'), {
-      target: { value: 'NEW@Example.com' },
-    })
-    fillAuditFields()
-    expect(await screen.findByText('new@example.com')).toBeInTheDocument()
+    await fillForm(user, dialog)
+    expect(await within(dialog).findByText('new@example.com')).toBeInTheDocument()
     expect(mocks.getAccountEmailImpact).toHaveBeenCalledWith('usr-1', {
       email: 'new@example.com',
       reason: '',
-      verification_evidence: 'Đã gọi lại số trên hồ sơ pháp lý và đối chiếu giấy tờ.',
+      verification_evidence: EVIDENCE,
     })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Đổi email' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Đổi email' }))
     await waitFor(() => {
       expect(mocks.changeAccountEmail).toHaveBeenCalledWith(
         'usr-1',
-        {
-          email: 'new@example.com',
-          reason: 'Người dùng mất quyền truy cập danh tính cũ',
-          verification_evidence: 'Đã gọi lại số trên hồ sơ pháp lý và đối chiếu giấy tờ.',
-        },
+        { email: 'new@example.com', reason: REASON, verification_evidence: EVIDENCE },
         'impact-email',
       )
     })
@@ -103,43 +90,25 @@ describe('Identity recovery actions', () => {
   })
 
   it('does not preview or allow confirm while the evidence is too short', async () => {
-    renderWithQuery(<ChangeAccountEmailButton publicId="usr-validation" />)
+    const { user, dialog } = await openDialog({ public_id: 'usr-validation', email: 'old@example.com' })
 
-    fireEvent.click(screen.getByRole('button', { name: /Đổi email đăng nhập/i }))
-    fireEvent.change(screen.getByLabelText('Email đăng nhập mới'), {
-      target: { value: 'new@example.com' },
-    })
-    fireEvent.change(screen.getByLabelText('Bằng chứng xác minh'), {
-      target: { value: 'Quá ngắn' },
-    })
+    await fillForm(user, dialog, { evidence: 'Quá ngắn' })
 
-    expect(await screen.findByText('Cần ít nhất 20 ký tự.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Đổi email' })).toBeDisabled()
+    expect(await within(dialog).findByText('Cần ít nhất 20 ký tự.')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Đổi email' })).toBeDisabled()
     expect(mocks.getAccountEmailImpact).not.toHaveBeenCalled()
   })
 
   it('reloads impact after a stale confirmation without retrying confirm', async () => {
-    mocks.getAccountEmailImpact.mockResolvedValue({
-      before: { email: 'old@example.com' },
-      after: { email: 'new@example.com' },
-      active_session_count: 1,
-      oauth_providers_to_revoke: [],
-      password_reset_available: true,
-      can_apply: true,
-      impact_token: 'impact-email',
-    })
+    mocks.getAccountEmailImpact.mockResolvedValue({ ...IMPACT, active_session_count: 1, oauth_providers_to_revoke: [] })
     mocks.changeAccountEmail.mockRejectedValue({ response: { status: 409 } })
-    renderWithQuery(<ChangeAccountEmailButton publicId="usr-3" />)
+    const { user, dialog } = await openDialog({ public_id: 'usr-3', email: 'old@example.com' })
 
-    fireEvent.click(screen.getByRole('button', { name: /Đổi email đăng nhập/i }))
-    fireEvent.change(screen.getByLabelText('Email đăng nhập mới'), {
-      target: { value: 'new@example.com' },
-    })
-    fillAuditFields()
-    await screen.findByText('Phiên bị đăng xuất')
-    fireEvent.click(screen.getByRole('button', { name: 'Đổi email' }))
+    await fillForm(user, dialog)
+    await within(dialog).findByText('Phiên bị đăng xuất')
+    await user.click(within(dialog).getByRole('button', { name: 'Đổi email' }))
 
-    expect(await screen.findByText('Tác động vừa thay đổi. Kiểm tra lại rồi xác nhận.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Tác động vừa thay đổi. Kiểm tra lại rồi xác nhận.')).toBeInTheDocument()
     expect(mocks.getAccountEmailImpact).toHaveBeenCalledTimes(3)
     expect(mocks.changeAccountEmail).toHaveBeenCalledTimes(1)
   })

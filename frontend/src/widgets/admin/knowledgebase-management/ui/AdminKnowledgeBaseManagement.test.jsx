@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminKnowledgeBaseManagement from './AdminKnowledgeBaseManagement'
@@ -91,31 +91,28 @@ describe('AdminKnowledgeBaseManagement', () => {
     renderWidget('/quan-tri/tro-giup?page=3')
     await screen.findByText('Làm thế nào để đăng nhập?')
 
-    const header = (name) => screen.getByText(name, { selector: '.ws-sort' })
-    fireEvent.click(header('Phân loại'))
+    const header = (name) => screen.getByRole('columnheader', { name })
+    fireEvent.click(within(header('Phân loại')).getByRole('button'))
     await waitFor(() => expect(getAdminKnowledgeArticles).toHaveBeenLastCalledWith(
-      expect.not.objectContaining({ page: expect.anything() }),
+      expect.objectContaining({ ordering: 'category', page: 1 }),
       expect.any(Object),
     ))
-    expect(getAdminKnowledgeArticles).toHaveBeenLastCalledWith(
-      expect.objectContaining({ ordering: 'category' }),
-      expect.any(Object),
-    )
-    expect(header('Phân loại')).toHaveAttribute('aria-pressed', 'true')
+    expect(header('Phân loại')).toHaveAttribute('aria-sort', 'ascending')
 
-    fireEvent.click(header('Trạng thái'))
+    fireEvent.click(within(header('Trạng thái')).getByRole('button'))
     await waitFor(() => expect(getAdminKnowledgeArticles).toHaveBeenLastCalledWith(
       expect.objectContaining({ ordering: 'revision_status' }),
       expect.any(Object),
     ))
-    expect(header('Trạng thái')).toHaveAttribute('aria-pressed', 'true')
+    expect(header('Trạng thái')).toHaveAttribute('aria-sort', 'ascending')
+    expect(header('Phân loại')).toHaveAttribute('aria-sort', 'none')
   })
 
   it('filters published articles from the tile while keeping tile counts', async () => {
     renderWidget('/quan-tri/tro-giup?q=dang+nhap')
     await screen.findByText('Làm thế nào để đăng nhập?')
 
-    const tile = screen.getByText('Đã công khai', { selector: '.wt-tile__label' }).closest('button')
+    const tile = within(screen.getByRole('group', { name: 'Tổng quan nội dung' })).getByRole('button', { name: /Đã công khai/ })
     fireEvent.click(tile)
 
     await waitFor(() => expect(getAdminKnowledgeArticles).toHaveBeenLastCalledWith(
@@ -124,5 +121,18 @@ describe('AdminKnowledgeBaseManagement', () => {
     ))
     expect(getAdminKnowledgeArticleSummary).toHaveBeenLastCalledWith({ q: 'dang nhap' }, expect.any(Object))
     await waitFor(() => expect(tile).toHaveAttribute('aria-pressed', 'true'))
+  })
+
+  it('opens the overdue review queue linked from the admin menu', async () => {
+    renderWidget('/quan-tri/tro-giup?review_due=overdue')
+    await screen.findByText('Làm thế nào để đăng nhập?')
+
+    expect(getAdminKnowledgeArticles).toHaveBeenLastCalledWith(
+      expect.objectContaining({ review_due: 'overdue' }),
+      expect.any(Object),
+    )
+    expect(within(screen.getByRole('group', { name: 'Tổng quan nội dung' })).getByRole('button', { name: /Quá hạn rà soát/ }))
+      .toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('link', { name: 'Làm thế nào để đăng nhập?' })).toHaveAttribute('href', '/quan-tri/tro-giup/kba_login')
   })
 })

@@ -1,7 +1,14 @@
-import { CheckOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
-import './identity-recovery.css'
+import { CheckIcon } from 'lucide-react'
+import { cx } from '@/shared/lib/cx'
+import { Panel } from '@/shared/ui/layout'
 
 const STEPS = ['Đổi email', 'Gửi link mật khẩu', 'Người dùng hoàn tất']
+
+function stepDotClass(index, done) {
+  if (index < done) return 'border-brand bg-brand text-white'
+  if (index === done) return 'border-brand bg-surface text-brand-strong ring-4 ring-brand-soft'
+  return 'border-line bg-surface text-fg-faint'
+}
 
 /**
  * Tiến trình khôi phục quyền truy cập: đổi email → gửi link đặt mật khẩu → người dùng tự hoàn tất.
@@ -42,35 +49,48 @@ export default function IdentityRecoveryGuide({
   ][done]
 
   return (
-    <section aria-labelledby="identity-recovery-title" className="admin-panel idr">
-      <div className="idr__head">
-        <span className="idr__icon" aria-hidden="true"><SafetyCertificateOutlined /></span>
-        <div className="idr__intro">
-          <h2 id="identity-recovery-title" className="idr__title">Khôi phục quyền truy cập</h2>
-          <p className="idr__subtitle">Không có mật khẩu tạm — người dùng tự đặt mật khẩu mới qua email.</p>
-        </div>
-      </div>
-
-      <div className="idr__body">
-        <ol className="idr__steps" style={{ '--idr-progress': Math.min(done, 2) / 2 }}>
-          {STEPS.map((label, index) => {
-            const state = index < done ? 'is-done' : (index === done ? 'is-current' : '')
-            return (
-              <li key={label} className={`idr__step ${state}`} aria-current={index === done ? 'step' : undefined}>
-                <span className="idr__dot">{index < done ? <CheckOutlined aria-hidden="true" /> : index + 1}</span>
-                <span className="idr__label">{label}</span>
-              </li>
-            )
-          })}
+    <Panel
+      title="Khôi phục quyền truy cập"
+      description="Không có mật khẩu tạm — người dùng tự đặt mật khẩu mới qua email."
+      bodyClassName="grid gap-4"
+    >
+      <div className="relative">
+        <span aria-hidden className="absolute inset-x-[16.67%] top-3.5 h-0.5 rounded-full bg-line" />
+        <span
+          aria-hidden
+          className="absolute left-[16.67%] top-3.5 h-0.5 rounded-full bg-brand transition-[width] duration-500 motion-reduce:transition-none"
+          style={{ width: `${(Math.min(done, 2) / 2) * 66.67}%` }}
+        />
+        <ol className="relative m-0 grid list-none grid-cols-3 p-0">
+          {STEPS.map((label, index) => (
+            <li
+              key={label}
+              className="flex flex-col items-center gap-1.5 text-center"
+              aria-current={index === done ? 'step' : undefined}
+            >
+              <span className={cx('flex size-7 items-center justify-center rounded-full border-2 text-xs font-bold', stepDotClass(index, done))}>
+                {index < done ? <CheckIcon aria-hidden className="size-3.5" /> : index + 1}
+              </span>
+              <span className={cx('text-xs', index === done ? 'font-semibold text-fg' : index < done ? 'text-fg-muted' : 'text-fg-faint')}>
+                {label}
+              </span>
+            </li>
+          ))}
         </ol>
-        <div key={done} className={`idr__next ${done === 3 ? 'is-complete' : ''}`} role="status">
-          <div className="idr__next-text">
-            <strong>{next.title}</strong>
-            <span>{next.description}</span>
-          </div>
-          {next.action && <div className="idr__action">{next.action}</div>}
-        </div>
       </div>
-    </section>
+      <div
+        role="status"
+        className={cx(
+          'flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-lg border px-3.5 py-3',
+          done === 3 ? 'border-success/30 bg-success-soft' : 'border-line bg-subtle',
+        )}
+      >
+        <div className="grid min-w-0 flex-[1_1_260px] gap-0.5">
+          <strong className="text-sm text-fg">{next.title}</strong>
+          <span className="text-[13px] text-fg-muted">{next.description}</span>
+        </div>
+        {next.action}
+      </div>
+    </Panel>
   )
 }

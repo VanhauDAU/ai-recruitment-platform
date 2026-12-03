@@ -67,9 +67,8 @@ function renderWidget({
   )
 }
 
-const statCard = (label) => screen
-  .getByText(label, { selector: '.wt-tile__label' })
-  .closest('button')
+const statCard = (label) => within(screen.getByRole('group', { name: 'Tổng quan tài khoản' }))
+  .getByRole('button', { name: new RegExp(label) })
 // Thẻ tồn tại ngay từ lần render đầu với giá trị 0, nên phải chờ số liệu thật.
 const waitForSummary = () => waitFor(
   () => expect(statCard('Tổng tài khoản')).toHaveTextContent('200'),

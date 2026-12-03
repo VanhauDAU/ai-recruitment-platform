@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
-import '@/shared/ui/theme/employer-portal.css'
+import '@/shared/ui/theme/workspace-utilities.css'
 import { Segmented } from '@/shared/ui/core'
 import BasicsSection from './BasicsSection'
 import DataSection from './DataSection'

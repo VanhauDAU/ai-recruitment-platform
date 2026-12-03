@@ -24,9 +24,10 @@ thái, map lỗi DRF, định dạng ngày/tiền, chữ cái avatar bị chép 
    Icons (logo mạng xã hội), qrcode (QR, tải lười). Không dùng thư viện có sẵn giao diện vì sẽ
    lại phải viết CSS đè như antd.
 3. **CSS theo component, utility theo cổng.** Component core dùng class `ds-*` trong CSS đặt
-   cạnh nó nên chunk chỉ tải style của thứ nó dùng. Utility Tailwind của cổng NTD sinh vào
-   `employer-portal.css` tải lười (quét toàn bộ `src` để giữ đúng thứ tự cascade); CSS khởi
-   tạo của trang ứng viên chỉ còn utility phía ứng viên.
+   cạnh nó nên chunk chỉ tải style của thứ nó dùng. Utility Tailwind của cổng NTD và cổng quản
+   trị sinh vào `workspace-utilities.css` tải lười (tên cũ `employer-portal.css`; quét toàn bộ
+   `src` để giữ đúng thứ tự cascade); CSS khởi tạo của trang ứng viên chỉ còn utility phía ứng
+   viên.
 4. **Khuôn trang chuẩn.** Trang workspace tự đặt `Page` + `PageHeader` (tiêu đề, quay lại,
    hành động chính); danh sách ghép `useListParams` + `Toolbar`/`StatTiles`/`FilterChips` +
    `DataTable` (sắp xếp server ở tiêu đề cột, `aria-sort`, thẻ khi vùng chứa hẹp) +

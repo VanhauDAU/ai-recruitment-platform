@@ -1,12 +1,11 @@
 import { HOME_HERO_PLACEMENT } from '@/entities/content/banner'
-import dayjs from '@/shared/lib/dayjs'
 import { m } from '@/shared/config/i18n'
 
 export const SCHEDULE_TAGS = {
-  running: { color: 'success', label: () => m.admin_banner_state_running() },
-  scheduled: { color: 'processing', label: () => m.admin_banner_state_scheduled() },
-  expired: { color: 'default', label: () => m.admin_banner_state_expired() },
-  off: { color: 'default', label: () => m.admin_banner_state_off() },
+  running: { tone: 'success', label: () => m.admin_banner_state_running() },
+  scheduled: { tone: 'info', label: () => m.admin_banner_state_scheduled() },
+  expired: { tone: 'neutral', label: () => m.admin_banner_state_expired() },
+  off: { tone: 'neutral', label: () => m.admin_banner_state_off() },
 }
 
 export const PLACEMENT_LABELS = {
@@ -20,6 +19,18 @@ export const PLACEMENT_LABELS = {
 
 const TEXT_FIELDS = ['eyebrow', 'title', 'subtitle', 'cta_label', 'cta_url', 'cta_secondary_label', 'cta_secondary_url']
 
+const pad = (number) => String(number).padStart(2, '0')
+
+/** ISO của server → "YYYY-MM-DDTHH:mm" theo giờ máy (giá trị ô ngày + giờ của form). */
+export function toLocalDateTime(iso) {
+  if (!iso) return ''
+  const date = new Date(iso)
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+// Chuỗi ngày giờ không kèm múi giờ được hiểu là giờ máy, khớp với lúc người dùng chọn.
+const toIso = (local) => (local ? new Date(local).toISOString() : null)
+
 export function emptyBannerValues(placement) {
   return {
     placement,
@@ -29,7 +40,9 @@ export function emptyBannerValues(placement) {
     image_path: '',
     image_preview: '',
     company: null,
-    schedule: null,
+    company_preview: null,
+    starts_at: '',
+    ends_at: '',
     ...Object.fromEntries(TEXT_FIELDS.map((field) => [field, ''])),
   }
 }
@@ -45,14 +58,13 @@ export function bannerFormValues(banner) {
     image_path: banner.image_path || '',
     image_preview: banner.image_url || '',
     company: banner.company?.public_id || null,
-    schedule: banner.starts_at || banner.ends_at
-      ? [banner.starts_at ? dayjs(banner.starts_at) : null, banner.ends_at ? dayjs(banner.ends_at) : null]
-      : null,
+    company_preview: banner.company || null,
+    starts_at: toLocalDateTime(banner.starts_at),
+    ends_at: toLocalDateTime(banner.ends_at),
   }
 }
 
 export function bannerPayload(values) {
-  const [start, end] = values.schedule || []
   return {
     placement: values.placement,
     kind: values.kind,
@@ -60,28 +72,18 @@ export function bannerPayload(values) {
     is_active: values.is_active,
     image_url: values.image_path || '',
     company: values.company || null,
-    starts_at: start ? start.toISOString() : null,
-    ends_at: end ? end.toISOString() : null,
+    starts_at: toIso(values.starts_at),
+    ends_at: toIso(values.ends_at),
     ...Object.fromEntries(TEXT_FIELDS.map((field) => [field, (values[field] || '').trim()])),
   }
 }
 
 /** Banner giả lập từ giá trị form để xem trước bằng đúng component trang chủ. */
-export function previewBanner(values, company) {
+export function previewBanner(values) {
   return {
     id: 'preview',
     ...bannerPayload(values),
     image_url: values.image_preview || '',
-    company: values.company && company ? company : null,
+    company: values.company ? values.company_preview : null,
   }
-}
-
-/** Lỗi theo field từ API (DRF) -> danh sách field cho `form.setFields`. */
-export function apiFieldErrors(error) {
-  const data = error?.response?.data
-  if (!data || typeof data !== 'object') return []
-  const field = (name) => (name === 'image_url' ? 'image_path' : name === 'starts_at' || name === 'ends_at' ? 'schedule' : name)
-  return Object.entries(data)
-    .filter(([, messages]) => Array.isArray(messages))
-    .map(([name, messages]) => ({ name: field(name), errors: messages.map(String) }))
 }

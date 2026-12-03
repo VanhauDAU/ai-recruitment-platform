@@ -16,8 +16,8 @@ export const COMPANY_REPORT_STATUS_LABELS = Object.fromEntries(
   COMPANY_REPORT_STATUS_OPTIONS.map(({ value, label }) => [value, label]),
 )
 
-export const COMPANY_REPORT_STATUS_COLORS = {
-  pending: 'gold',
-  upheld: 'red',
-  dismissed: 'green',
+export const COMPANY_REPORT_STATUS_TONES = {
+  pending: 'warning',
+  upheld: 'danger',
+  dismissed: 'success',
 }

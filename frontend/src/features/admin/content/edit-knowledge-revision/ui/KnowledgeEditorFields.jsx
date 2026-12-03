@@ -1,130 +1,116 @@
-import {
-  CheckCircleFilled,
-  ClockCircleOutlined,
-  EyeOutlined,
-  SaveOutlined,
-} from '@ant-design/icons'
-import { Button, Card, Form, Input, InputNumber, Select, Space, Tag } from 'antd'
+import { CircleCheckIcon } from 'lucide-react'
+import { useWatch } from 'react-hook-form'
 import {
   KNOWLEDGE_ARTICLE_TYPES,
   getAdminKnowledgeMedia,
   uploadAdminKnowledgeMedia,
 } from '@/entities/content/knowledgebase'
+import { cx } from '@/shared/lib/cx'
+import { Badge, FormField, Input, NumberField, Select, Textarea } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 import RichTextEditor from '@/shared/ui/rich-text/RichTextEditor'
+import { editorCompletion } from '../model/editor-model'
 
 const KNOWLEDGE_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const filled = (message) => (value) => Boolean(String(value || '').replace(/<[^>]+>/g, '').trim()) || message
 
-function MainFields({ article, canEdit, type }) {
+/** Cột chính: nội dung, nguồn và SEO của bản đang soạn. */
+export function KnowledgeMainFields({ article, canEdit }) {
+  const type = useWatch({ name: 'type' })
+  const published = Boolean(article?.first_published_at)
   return (
-    <main className="knowledge-editor__main">
-      <Card className="knowledge-editor__card" title="Nội dung bài viết">
-        <Form.Item name="title" label={type === 'GUIDE' ? 'Tiêu đề hướng dẫn' : 'Câu hỏi'} rules={[{ required: true, whitespace: true, message: 'Nhập tiêu đề.' }]}>
-          <Input.TextArea autoSize={{ minRows: 2, maxRows: 4 }} maxLength={240} showCount disabled={!canEdit} placeholder="Viết theo ngôn ngữ người dùng thường tìm kiếm…" />
-        </Form.Item>
-        <Form.Item
-          name="body"
-          label="Nội dung trả lời"
-          rules={[{
-            validator: (_, value) => value?.replace(/<[^>]+>/g, '').trim()
-              ? Promise.resolve()
-              : Promise.reject(new Error('Nhập nội dung trả lời.')),
-          }]}
+    <>
+      <Panel title="Nội dung bài viết" bodyClassName="grid gap-4">
+        <FormField name="title" label={type === 'GUIDE' ? 'Tiêu đề hướng dẫn' : 'Câu hỏi'} required rules={{ validate: filled('Nhập tiêu đề.') }}>
+          <Textarea rows={2} maxLength={240} showCount disabled={!canEdit} placeholder="Viết theo ngôn ngữ người dùng thường tìm kiếm…" />
+        </FormField>
+        <FormField name="body" label="Nội dung trả lời" required rules={{ validate: filled('Nhập nội dung trả lời.') }}>
+          {(field) => (
+            <RichTextEditor
+              value={field.value || ''}
+              onChange={field.onChange}
+              error={Boolean(field.fieldState.error)}
+              mode="blog"
+              minHeight={430}
+              maxLength={30000}
+              disabled={!canEdit}
+              placeholder="Trình bày ngắn gọn, dùng các bước và hình minh họa khi cần…"
+              onLoadImages={getAdminKnowledgeMedia}
+              onUploadImage={uploadAdminKnowledgeMedia}
+              allowExternalImage
+              acceptedImageTypes={KNOWLEDGE_IMAGE_TYPES}
+              imageUploadHint="JPG, PNG hoặc WebP · tối đa 5 MB · tối đa 1600 × 1600 px"
+            />
+          )}
+        </FormField>
+      </Panel>
+
+      <Panel title="Nguồn và ghi chú biên tập" bodyClassName="grid gap-4">
+        <FormField name="source_reference" label="Nguồn tham chiếu" description="URL, tài liệu nội bộ hoặc mô tả nguồn đã kiểm chứng." required rules={{ validate: filled('Nhập nguồn tham chiếu.') }}>
+          <Textarea rows={2} maxLength={500} showCount disabled={!canEdit} />
+        </FormField>
+        <FormField
+          name="change_summary"
+          label="Tóm tắt thay đổi"
+          required={published}
+          rules={{ validate: (value) => !published || filled('Bài đã xuất bản cần mô tả thay đổi.')(value) }}
         >
-          <RichTextEditor
-            mode="blog"
-            minHeight={430}
-            maxLength={30000}
-            disabled={!canEdit}
-            placeholder="Trình bày ngắn gọn, dùng các bước và hình minh họa khi cần…"
-            onLoadImages={getAdminKnowledgeMedia}
-            onUploadImage={uploadAdminKnowledgeMedia}
-            allowExternalImage
-            acceptedImageTypes={KNOWLEDGE_IMAGE_TYPES}
-            imageUploadHint="JPG, PNG hoặc WebP · tối đa 5 MB · tối đa 1600 × 1600 px"
-          />
-        </Form.Item>
-      </Card>
+          <Textarea rows={2} maxLength={500} showCount disabled={!canEdit} placeholder="Điểm mới hoặc lý do cập nhật revision này…" />
+        </FormField>
+      </Panel>
 
-      <Card className="knowledge-editor__card" title="Nguồn và ghi chú biên tập">
-        <Form.Item name="source_reference" label="Nguồn tham chiếu" extra="URL, tài liệu nội bộ hoặc mô tả nguồn đã kiểm chứng." rules={[{ required: true, whitespace: true, message: 'Nhập nguồn tham chiếu.' }]}>
-          <Input.TextArea rows={2} maxLength={500} showCount disabled={!canEdit} />
-        </Form.Item>
-        <Form.Item name="change_summary" label="Tóm tắt thay đổi" rules={article?.first_published_at ? [{ required: true, whitespace: true, message: 'Bài đã xuất bản cần mô tả thay đổi.' }] : []}>
-          <Input.TextArea rows={2} maxLength={500} showCount disabled={!canEdit} placeholder="Điểm mới hoặc lý do cập nhật revision này…" />
-        </Form.Item>
-      </Card>
-
-      <Card className="knowledge-editor__card" title="Hiển thị trên công cụ tìm kiếm">
-        <Form.Item name="seo_title" label="SEO title">
-          <Input maxLength={200} showCount disabled={!canEdit} placeholder="Mặc định sử dụng tiêu đề bài viết" />
-        </Form.Item>
-        <Form.Item name="seo_description" label="SEO description">
-          <Input.TextArea rows={3} maxLength={300} showCount disabled={!canEdit} placeholder="Mô tả ngắn giúp người dùng hiểu nội dung bài…" />
-        </Form.Item>
-      </Card>
-    </main>
+      <Panel title="Hiển thị trên công cụ tìm kiếm" bodyClassName="grid gap-4">
+        <FormField name="seo_title" label="SEO title">
+          <Input maxLength={200} disabled={!canEdit} placeholder="Mặc định sử dụng tiêu đề bài viết" />
+        </FormField>
+        <FormField name="seo_description" label="SEO description">
+          <Textarea rows={3} maxLength={300} showCount disabled={!canEdit} placeholder="Mô tả ngắn giúp người dùng hiểu nội dung bài…" />
+        </FormField>
+      </Panel>
+    </>
   )
 }
 
-function Settings({ article, canEdit, categories, completion }) {
+function Readiness() {
+  const values = useWatch()
+  const { checks, completed } = editorCompletion(values)
   return (
-    <aside className="knowledge-editor__sidebar">
-      <Card className="knowledge-editor__card knowledge-editor__sticky" title="Thiết lập & chất lượng">
-        <Form.Item name="category_public_id" label="Chuyên mục" rules={[{ required: true, message: 'Chọn chuyên mục.' }]}>
-          <Select disabled={!canEdit || Boolean(article?.first_published_at)} options={(categories || []).map((category) => ({ value: category.public_id, label: category.name, disabled: !category.is_active }))} />
-        </Form.Item>
-        <Form.Item name="type" label="Loại nội dung" rules={[{ required: true }]}>
-          <Select disabled={!canEdit || Boolean(article?.first_published_at)} options={KNOWLEDGE_ARTICLE_TYPES} />
-        </Form.Item>
-        {article && <Form.Item name="slug" label="Slug"><Input disabled={!canEdit || Boolean(article.first_published_at)} /></Form.Item>}
-        <Form.Item name="order" label="Thứ tự trong chuyên mục">
-          <InputNumber className="w-full" min={0} precision={0} disabled={!canEdit} />
-        </Form.Item>
-
-        <div className="knowledge-readiness">
-          <div className="knowledge-readiness__heading">
-            <strong>Mức độ hoàn thiện</strong>
-            <Tag color={completion.completed === completion.checks.length ? 'success' : 'processing'}>{completion.completed}/{completion.checks.length}</Tag>
-          </div>
-          {completion.checks.map((check) => (
-            <div className={check.done ? 'is-done' : ''} key={check.key}>
-              <CheckCircleFilled /><span>{check.label}</span>
-            </div>
-          ))}
-        </div>
-
-      </Card>
-    </aside>
-  )
-}
-
-function EditorActions({ article, canEdit, conflict, dirty, saving, onPreview, onSave }) {
-  return (
-    <div className="knowledge-editor__toolbar">
-      <div className="knowledge-editor__save-state">
-        <ClockCircleOutlined />
-        <span>{dirty ? 'Có thay đổi chưa lưu' : 'Đã đồng bộ với máy chủ'}</span>
+    <div className="grid gap-2 border-t border-line pt-4">
+      <div className="flex items-center justify-between">
+        <strong className="text-sm">Mức độ hoàn thiện</strong>
+        <Badge tone={completed === checks.length ? 'success' : 'info'}>{completed}/{checks.length}</Badge>
       </div>
-      <Space wrap>
-        <Button icon={<EyeOutlined />} onClick={onPreview}>Xem trước</Button>
-        {canEdit && (
-          <Button type="primary" icon={<SaveOutlined />} loading={saving} disabled={!dirty || conflict} onClick={onSave}>
-            {article ? 'Lưu bản nháp' : 'Tạo bài viết'}
-          </Button>
-        )}
-      </Space>
+      <ul className="grid gap-1.5 text-sm">
+        {checks.map((check) => (
+          <li key={check.key} className={cx('flex items-center gap-2', check.done ? 'text-success' : 'text-fg-faint')}>
+            <CircleCheckIcon aria-hidden className="size-4 shrink-0" />
+            <span>{check.label}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
 
-export default function KnowledgeEditorFields(props) {
+/** Cột phụ: chuyên mục, loại, slug, thứ tự và mức độ hoàn thiện. Bài đã xuất bản khóa chuyên mục/loại/slug. */
+export function KnowledgeSettingsPanel({ article, canEdit, categories }) {
+  const locked = !canEdit || Boolean(article?.first_published_at)
   return (
-    <>
-      <EditorActions {...props} />
-      <div className="knowledge-editor__layout">
-        <MainFields article={props.article} canEdit={props.canEdit} type={props.type} />
-        <Settings {...props} />
-      </div>
-    </>
+    <Panel title="Thiết lập & chất lượng" bodyClassName="grid gap-4">
+      <FormField name="category_public_id" label="Chuyên mục" rules={{ required: 'Chọn chuyên mục.' }}>
+        <Select
+          disabled={locked}
+          options={categories.map((category) => ({ value: category.public_id, label: category.name, disabled: !category.is_active }))}
+        />
+      </FormField>
+      <FormField name="type" label="Loại nội dung" required>
+        <Select disabled={locked} options={KNOWLEDGE_ARTICLE_TYPES} />
+      </FormField>
+      {article && <FormField name="slug" label="Slug"><Input disabled={locked} /></FormField>}
+      <FormField name="order" label="Thứ tự trong chuyên mục">
+        <NumberField min={0} format={{ maximumFractionDigits: 0 }} disabled={!canEdit} />
+      </FormField>
+      <Readiness />
+    </Panel>
   )
 }

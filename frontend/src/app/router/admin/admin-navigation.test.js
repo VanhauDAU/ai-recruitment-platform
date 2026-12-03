@@ -6,7 +6,6 @@ import {
   buildAdminNavigation,
   findActiveAdminNavigation,
   flattenAdminNavigation,
-  searchAdminDestinations,
 } from './admin-navigation'
 import { ADMIN_ROUTES } from './admin-routes.config'
 
@@ -97,25 +96,5 @@ describe('admin navigation tree', () => {
       breadcrumb: ['Tổng quan'],
       ancestors: [],
     })
-  })
-})
-
-describe('searchAdminDestinations', () => {
-  const destinations = leaves(tree(true))
-  const labels = (query) => searchAdminDestinations(destinations, query).map((item) => item.label)
-
-  it('ignores Vietnamese accents and case', () => {
-    expect(labels('xac thuc')).toContain('Xác thực NTD')
-    expect(labels('TÊN MIỀN')).toEqual(['Xác minh tên miền'])
-  })
-
-  it('matches words across the breadcrumb and ranks label prefixes first', () => {
-    expect(labels('can xu ly bao cao')).toEqual(['Báo cáo tin', 'Báo cáo công ty'])
-    expect(labels('cong ty')[0]).toBe('Công ty')
-  })
-
-  it('returns everything for an empty query and nothing for a miss', () => {
-    expect(labels('  ')).toHaveLength(destinations.length)
-    expect(labels('khong-ton-tai')).toEqual([])
   })
 })

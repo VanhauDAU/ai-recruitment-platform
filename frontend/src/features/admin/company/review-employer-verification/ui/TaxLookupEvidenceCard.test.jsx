@@ -28,7 +28,7 @@ describe('TaxLookupEvidenceCard', () => {
       />,
     )
 
-    expect(screen.getByText('Cần đối chiếu thủ công')).toBeInTheDocument()
+    expect(screen.getByText(/^Cần đối chiếu thủ công · /)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Xem dữ liệu đối chiếu/ }))
     expect(screen.getAllByText('0316794479')).toHaveLength(2)
     expect(screen.getByText('Công ty Casso')).toBeInTheDocument()
@@ -44,7 +44,7 @@ describe('TaxLookupEvidenceCard', () => {
   it('keeps manual review available when no evidence exists', () => {
     render(<TaxLookupEvidenceCard />)
 
-    expect(screen.getByText('Cần đối chiếu thủ công')).toBeInTheDocument()
+    expect(screen.getByText(/^Cần đối chiếu thủ công · /)).toBeInTheDocument()
     expect(screen.getByText(/kiểm tra giấy tờ pháp lý trước khi duyệt/)).toBeInTheDocument()
   })
 })

@@ -3,12 +3,16 @@
 @import "./shared/ui/theme/tailwind-theme.css";
 @import "./shared/ui/theme/candidate-skin.css";
 
-/* Utility của cổng nhà tuyển dụng nằm ở stylesheet tải lười
-   (app/layouts/employer-portal.css), không vào CSS khởi tạo của trang ứng viên. */
+/* Utility của cổng nhà tuyển dụng và cổng quản trị nằm ở stylesheet tải lười
+   (shared/ui/theme/workspace-utilities.css), không vào CSS khởi tạo của trang ứng viên. */
 @source not "./pages/employer";
 @source not "./widgets/employer";
 @source not "./features/employer";
 @source not "./app/layouts/Employer*";
+@source not "./pages/admin";
+@source not "./widgets/admin";
+@source not "./features/admin";
+@source not "./app/layouts/Admin*";
 @source not "./pages/common/ui-gallery";
 
 /* Class-based dark mode (project-wide strategy): toggled via .dark on <html>,
@@ -19,15 +23,6 @@ body {
   margin: 0;
 }
 
-/* Input có prefix/suffix của Ant Design dùng wrapper làm focus surface. Không
-   vẽ thêm outline trên input con vì tạo cảm giác hai viền lồng nhau ở các ô
-   tìm kiếm của portal admin và nhà tuyển dụng. */
-.ant-input-affix-wrapper > input.ant-input:focus,
-.ant-input-affix-wrapper > input.ant-input:focus-visible {
-  box-shadow: none;
-  outline: none;
-}
-
 /* iOS Safari phóng to trang khi focus ô gõ chữ dưới 16px rồi không thu lại, làm
    gõ chữ bị giật và lệch khung. Chỉ WebKit trên iOS hiểu -webkit-touch-callout,
    nên Android/desktop giữ cỡ chữ thiết kế. Ô sửa trên CV (data-cv-field) giữ cỡ chữ
@@ -36,17 +31,12 @@ body {
   input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
   textarea,
   select,
-  [contenteditable='true']:not([data-cv-field]),
-  .ant-input,
-  .ant-input-affix-wrapper,
-  .ant-input-number-input,
-  .ant-select,
-  .ant-picker-input > input {
+  [contenteditable='true']:not([data-cv-field]) {
     font-size: 16px !important;
   }
 }
 
-/* Icon lucide cỡ 1em theo chữ của phần tử cha (như icon antd cũ); component đặt cỡ riêng
+/* Icon lucide cỡ 1em theo chữ của phần tử cha; component đặt cỡ riêng
    bằng selector cụ thể hơn. */
 .lucide {
   width: 1em;

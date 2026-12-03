@@ -7,7 +7,7 @@ import { useSiteSettings } from '@/entities/system/site-settings'
 import { LanguageSwitcher } from '@/features/common/preferences/switch-language'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
-import '@/shared/ui/theme/employer-portal.css'
+import '@/shared/ui/theme/workspace-utilities.css'
 
 // Số liệu thật của nền tảng (API công khai, cache 5 phút); chỉ tải khi panel hiện (≥ lg).
 function PlatformStatsVisual({ siteName }) {

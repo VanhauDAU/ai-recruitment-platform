@@ -1,10 +1,10 @@
-import { Alert, Button, Skeleton } from 'antd'
 import { m } from '@/shared/config/i18n'
+import { Alert, Button, SkeletonBlock } from '@/shared/ui/core'
 
 /**
- * Compact impact summary for ActionDialog. `facts` are one-line label/value
- * pairs (tone: warning | danger | success), `blockers` stop the action,
- * `notes` are short consequences, `details` goes behind "Xem chi tiết".
+ * Tóm tắt tác động trong ActionDialog. `facts` là cặp nhãn/giá trị một dòng (tone: warning |
+ * danger | success), `blockers` chặn hành động, `notes` là hệ quả ngắn, `details` nằm sau
+ * "Xem chi tiết".
  */
 export default function ImpactFacts({
   blockers = [],
@@ -20,30 +20,27 @@ export default function ImpactFacts({
   if (loading && !facts.length) {
     return (
       <section className="impact-facts" aria-busy="true" aria-label={heading}>
-        <Skeleton active title={false} paragraph={{ rows: 2 }} />
+        <SkeletonBlock title={false} rows={2} />
       </section>
     )
   }
   if (error && !facts.length) {
     return (
       <Alert
-        showIcon
-        type="error"
+        tone="danger"
         title={error}
-        action={onRetry && <Button size="small" onClick={onRetry}>{m.common_retry()}</Button>}
+        action={onRetry && <Button size="sm" onClick={onRetry}>{m.common_retry()}</Button>}
       />
     )
   }
   return (
     <section className="impact-facts" aria-label={heading} aria-live="polite">
       <h3 className="impact-facts__heading">{heading}</h3>
-      {changed && (
-        <Alert showIcon type="warning" title={m.common_impact_changed()} />
-      )}
+      {changed && <Alert tone="warning" title={m.common_impact_changed()} />}
       {facts.length > 0 && (
         <dl className="impact-facts__list">
           {facts.map((fact) => (
-            <div className={`impact-facts__item impact-facts__item--${fact.tone || 'default'}`} key={fact.label}>
+            <div key={fact.label} className="impact-facts__item" data-tone={fact.tone}>
               <dt>{fact.label}</dt>
               <dd>{fact.value}</dd>
             </div>
@@ -55,9 +52,7 @@ export default function ImpactFacts({
           {notes.map((note) => <li key={note}>{note}</li>)}
         </ul>
       )}
-      {blockers.map((blocker) => (
-        <Alert key={blocker} showIcon type="error" title={blocker} />
-      ))}
+      {blockers.map((blocker) => <Alert key={blocker} tone="danger" title={blocker} />)}
       {details && (
         <details>
           <summary>{m.common_show_details()}</summary>

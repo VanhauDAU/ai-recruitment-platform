@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { Grid } from 'antd'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { skillListParams } from '../model/catalog'
+import { skillListParams, skillOrdering } from '../model/catalog'
 import SkillCatalog from './SkillCatalog'
 
 const api = vi.hoisted(() => ({
@@ -24,15 +24,18 @@ const skills = [
   { id: 2, name: 'Django', aliases: [], group: 5, group_name: 'Backend', source: 'seed', is_active: true, usage: { jobs: 0, cvs: 0, candidates: 0 }, usage_total: 0, created_at: '2026-11-20T00:00:00Z' },
 ]
 
-function renderCatalog() {
+function renderCatalog(url = '/') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  render(<QueryClientProvider client={client}><SkillCatalog /></QueryClientProvider>)
+  render(
+    <MemoryRouter initialEntries={[url]}>
+      <QueryClientProvider client={client}><SkillCatalog /></QueryClientProvider>
+    </MemoryRouter>,
+  )
 }
 
 describe('SkillCatalog', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.spyOn(Grid, 'useBreakpoint').mockReturnValue({ md: true })
     api.getAdminSkills.mockResolvedValue({ count: 2, results: skills })
     api.getAdminSkillSummary.mockResolvedValue({ ungrouped: 1, duplicates: 0 })
     api.getAdminSkillGroups.mockResolvedValue([{ id: 5, name: 'Backend', is_active: true, skill_count: 1, is_system: false, parent: null }])
@@ -58,6 +61,19 @@ describe('SkillCatalog', () => {
     ))
   })
 
+  it('sorts by usage on the server, only in the direction the backend supports', async () => {
+    renderCatalog()
+    await screen.findByText('ReactJS')
+    expect(screen.getByRole('columnheader', { name: 'Tên' })).toHaveAttribute('aria-sort', 'ascending')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dùng' }))
+    expect(screen.getByRole('columnheader', { name: 'Dùng' })).toHaveAttribute('aria-sort', 'descending')
+    await waitFor(() => expect(api.getAdminSkills).toHaveBeenLastCalledWith(
+      expect.objectContaining({ ordering: 'usage' }),
+      expect.anything(),
+    ))
+  })
+
   it('hides a skill at once and offers undo', async () => {
     renderCatalog()
     fireEvent.click(await screen.findByRole('switch', { name: 'Hiện ReactJS' }))
@@ -68,20 +84,28 @@ describe('SkillCatalog', () => {
     await waitFor(() => expect(api.updateAdminSkill).toHaveBeenLastCalledWith(1, { is_active: true }))
   })
 
-  it('swaps the filters for a bulk bar while rows are selected', async () => {
+  it('shows bulk actions while rows are selected', async () => {
     renderCatalog()
     await screen.findByText('ReactJS')
-    fireEvent.click(screen.getAllByRole('checkbox')[1])
-    expect(screen.getByRole('toolbar', { name: 'Thao tác với các kỹ năng đã chọn' })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Ẩn' }))
+    fireEvent.click(screen.getAllByRole('checkbox', { name: 'Chọn dòng' })[0])
+    const bar = screen.getByRole('region', { name: /Đã chọn 1|1/ })
+    fireEvent.click(within(bar).getByRole('button', { name: 'Ẩn' }))
     await waitFor(() => expect(api.bulkUpdateAdminSkills).toHaveBeenCalledWith([1], { is_active: false }))
-    expect(screen.queryByRole('toolbar')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: /1/ })).not.toBeInTheDocument()
   })
 })
 
-describe('skillListParams', () => {
-  it('maps filters to API parameters', () => {
-    expect(skillListParams({ search: ' go ', group: 5, source: undefined, status: 'hidden', ordering: 'usage', cleanup: 'duplicates' }, 2))
-      .toEqual({ page: 2, page_size: 50, ordering: 'usage', search: 'go', group: 5, is_active: false, duplicates: true })
+describe('skill list model', () => {
+  it('maps URL filters to API parameters', () => {
+    expect(skillListParams({ q: 'go', group: '5', source: '', status: 'hidden', ordering: '-usage', cleanup: 'duplicates' }, 2))
+      .toEqual({ page: 2, page_size: 50, ordering: 'usage', search: 'go', group: '5', is_active: false, duplicates: true })
+    expect(skillListParams({}, 1)).toEqual({ page: 1, page_size: 50, ordering: 'name', is_active: true })
+  })
+
+  it('skips sort directions the backend does not offer', () => {
+    expect(skillOrdering('usage')).toBe('-usage')
+    expect(skillOrdering('-name')).toBe('')
+    expect(skillOrdering('created_at')).toBe('-created_at')
+    expect(skillOrdering('')).toBe('')
   })
 })

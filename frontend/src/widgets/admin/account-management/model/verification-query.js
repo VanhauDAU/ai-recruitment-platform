@@ -1,6 +1,5 @@
 import { m } from '@/shared/config/i18n'
-import { formatDateTime } from '@/shared/lib/date-time'
-import dayjs from '@/shared/lib/dayjs'
+import { formatDate } from '@/shared/lib/format'
 
 export const VERIFICATION_PAGE_SIZE = 20
 export const DEFAULT_VERIFICATION_STATUS = 'actionable'
@@ -51,24 +50,15 @@ export const verificationAgeOptions = () => [
   { value: 'over_72h', label: m.admin_verify_queue_age_over_72h() },
 ]
 
-export const verificationOrderingOptions = () => [
-  { value: '-submitted_at', label: m.admin_verify_queue_order_newest() },
-  { value: 'submitted_at', label: m.admin_verify_queue_order_oldest() },
-  { value: 'recruiter__user__full_name', label: m.admin_verify_queue_order_name() },
-  { value: 'company__company_name', label: m.admin_verify_queue_order_company() },
-  { value: 'status', label: m.admin_verify_queue_order_status() },
-  { value: '-current_document_count', label: m.admin_verify_queue_order_docs() },
-]
-
+// Tone của Badge theo trạng thái hồ sơ xác thực.
 export const VERIFICATION_STATUS_TONES = {
-  draft: 'slate',
-  pending: 'amber',
-  in_review: 'sky',
-  changes_requested: 'orange',
-  approved: 'emerald',
-  rejected: 'red',
-  revoked: 'red',
-  expired: 'orange',
+  pending: 'warning',
+  in_review: 'info',
+  changes_requested: 'warning',
+  approved: 'success',
+  rejected: 'danger',
+  revoked: 'danger',
+  expired: 'warning',
 }
 
 export const DEFAULT_VERIFICATION_FILTERS = {
@@ -80,22 +70,23 @@ export const DEFAULT_VERIFICATION_FILTERS = {
   ordering: DEFAULT_VERIFICATION_ORDERING,
   company: '',
   page: 1,
-  submitted_range: [],
+  submitted_from: '',
+  submitted_to: '',
 }
 
 export function optionLabel(options, value) {
   return options.find((item) => item.value === value)?.label || value
 }
 
-export function formatVerificationRange(range) {
-  if (range?.length !== 2) return ''
-  return `${formatDateTime(range[0].toISOString(), { dateStyle: 'short', timeStyle: undefined })} – ${formatDateTime(range[1].toISOString(), { dateStyle: 'short', timeStyle: undefined })}`
+export function formatVerificationRange(filters) {
+  return filters.submitted_from ? `${formatDate(filters.submitted_from)} – ${formatDate(filters.submitted_to)}` : ''
 }
 
 export function verificationFiltersFromQuery(searchParams) {
   const page = Number(searchParams.get(VERIFICATION_QUERY_KEYS.page) || 1)
   const submittedFrom = searchParams.get(VERIFICATION_QUERY_KEYS.submitted_from)
   const submittedTo = searchParams.get(VERIFICATION_QUERY_KEYS.submitted_to)
+  const hasRange = Boolean(submittedFrom && submittedTo)
   return {
     q: searchParams.get(VERIFICATION_QUERY_KEYS.q) || '',
     status: searchParams.get(VERIFICATION_QUERY_KEYS.status) || DEFAULT_VERIFICATION_STATUS,
@@ -105,7 +96,8 @@ export function verificationFiltersFromQuery(searchParams) {
     ordering: searchParams.get(VERIFICATION_QUERY_KEYS.ordering) || DEFAULT_VERIFICATION_ORDERING,
     company: searchParams.get('company') || '',
     page: Number.isInteger(page) && page > 0 ? page : 1,
-    submitted_range: submittedFrom && submittedTo ? [dayjs(submittedFrom), dayjs(submittedTo)] : [],
+    submitted_from: hasRange ? submittedFrom : '',
+    submitted_to: hasRange ? submittedTo : '',
   }
 }
 
@@ -119,10 +111,8 @@ export function buildVerificationApiParams(filters, search) {
     age: filters.age,
     ordering: filters.ordering,
     company: filters.company.trim(),
-  }
-  if (filters.submitted_range?.length === 2) {
-    result.submitted_from = filters.submitted_range[0].format('YYYY-MM-DD')
-    result.submitted_to = filters.submitted_range[1].format('YYYY-MM-DD')
+    submitted_from: filters.submitted_from,
+    submitted_to: filters.submitted_to,
   }
   return Object.fromEntries(
     Object.entries(result).filter(([, value]) => value !== '' && value != null),
@@ -150,17 +140,22 @@ export function hasCustomVerificationFilters(filters) {
     || filters.phone_verified
     || filters.age
     || filters.company.trim()
-    || filters.submitted_range?.length === 2
+    || filters.submitted_from
     || filters.status !== DEFAULT_VERIFICATION_STATUS
     || filters.ordering !== DEFAULT_VERIFICATION_ORDERING,
   )
+}
+
+// Hồ sơ đang chờ admin: trạng thái chờ/đang xử lý, hoặc NTD vừa nộp lại giấy tờ.
+export function canReviewVerification(row) {
+  return ['pending', 'in_review'].includes(row.status) || row.pending_document_count > 0
 }
 
 export function verificationWaitTone(submittedAt) {
   if (!submittedAt) return 'muted'
   const elapsedHours = (Date.now() - new Date(submittedAt).getTime()) / 3_600_000
   if (Number.isNaN(elapsedHours)) return 'muted'
-  if (elapsedHours >= 72) return 'red'
-  if (elapsedHours >= 24) return 'amber'
+  if (elapsedHours >= 72) return 'danger'
+  if (elapsedHours >= 24) return 'warning'
   return 'muted'
 }

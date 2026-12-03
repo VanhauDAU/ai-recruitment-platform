@@ -1,24 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
-import { Badge, Tabs } from 'antd'
-import { useEffect } from 'react'
 import { useSearchParams } from 'react-router'
 import { adminCompanyKeys, getAdminCompanySummary } from '@/entities/company/admin-company'
 import { CompanyContentChangeQueue } from '@/features/admin/company/review-company-content-changes'
 import { m } from '@/shared/config/i18n'
+import { Tabs } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 import AdminCompanyDirectory from './AdminCompanyDirectory'
 import AdminCompanyJoinRequestQueue from './AdminCompanyJoinRequestQueue'
 import AdminCompanyUpdateQueue from './AdminCompanyUpdateQueue'
-import { CompanyPanel } from './CompanyPanel'
-import '../admin-company-directory.css'
 
+// `tab` nằm trên URL vì menu, hàng chờ ở bảng điều khiển và chuông thông báo link thẳng tới.
 const TABS = ['updates', 'content-changes', 'join-requests']
-const DIRECTORY_QUERY_KEYS = [
-  'q',
-  'recruiter_verification_status',
-  'has_owner',
-  'ordering',
-  'page',
-]
+const DIRECTORY_KEYS = ['q', 'recruiter_verification_status', 'has_owner', 'ordering']
+const UPDATE_KEYS = ['company', 'update_q', 'update_status', 'update_ordering']
 
 export default function AdminCompanyWorkspace() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -28,69 +22,40 @@ export default function AdminCompanyWorkspace() {
     queryKey: adminCompanyKeys.summary,
     queryFn: ({ signal }) => getAdminCompanySummary({ signal }),
   })
-  const unreviewed = summary.data?.unreviewed_content_changes || 0
-
-  useEffect(() => {
-    if (requestedTab === activeTab || (!requestedTab && activeTab === 'directory')) return
-    const next = new URLSearchParams(searchParams)
-    if (activeTab === 'directory') next.delete('tab')
-    else next.set('tab', activeTab)
-    setSearchParams(next, { replace: true })
-  }, [activeTab, requestedTab, searchParams, setSearchParams])
 
   const changeTab = (tab) => {
     const next = new URLSearchParams(searchParams)
-    if (tab === 'directory') {
-      next.delete('tab')
-      next.delete('company')
-      next.delete('update_q')
-      next.delete('update_page')
-      next.delete('update_ordering')
-    } else {
-      next.set('tab', tab)
-      DIRECTORY_QUERY_KEYS.forEach((key) => next.delete(key))
-    }
-    next.delete('page')
+    const stale = tab === 'directory' ? UPDATE_KEYS : DIRECTORY_KEYS
+    ;[...stale, 'page'].forEach((key) => next.delete(key))
+    if (tab === 'directory') next.delete('tab')
+    else next.set('tab', tab)
     setSearchParams(next)
   }
 
-  const panels = {
-    updates: (
-      <section className="admin-panel">
-        <AdminCompanyUpdateQueue />
-      </section>
-    ),
-    'content-changes': (
-      <CompanyPanel
-        title="Hậu kiểm nội dung trang công ty"
-        description="Nội dung trang công ty lên trang ngay khi nhà tuyển dụng lưu. Xem lại theo lô, hoàn tác nội dung vi phạm và bật duyệt trước cho công ty tái phạm."
-      >
-        <CompanyContentChangeQueue />
-      </CompanyPanel>
-    ),
-    'join-requests': <AdminCompanyJoinRequestQueue />,
-  }
-
   return (
-    <section className="admin-company-workspace">
-      <Tabs
-        activeKey={activeTab}
-        onChange={changeTab}
-        items={[
-          { key: 'directory', label: m.admin_company_list_tab_directory() },
-          { key: 'updates', label: m.admin_company_list_tab_updates() },
-          {
-            key: 'content-changes',
-            label: (
-              <span>
-                {m.admin_company_list_tab_content()} <Badge count={unreviewed} size="small" overflowCount={99} />
-              </span>
-            ),
-          },
-          { key: 'join-requests', label: m.admin_company_list_tab_join() },
-        ]}
-      />
-      {panels[activeTab] || <AdminCompanyDirectory onOpenTab={changeTab} />}
-    </section>
+    <Tabs
+      value={activeTab}
+      onChange={changeTab}
+      panelClassName="pt-4"
+      items={[
+        { value: 'directory', label: m.admin_company_list_tab_directory(), content: <AdminCompanyDirectory onOpenTab={changeTab} /> },
+        { value: 'updates', label: m.admin_company_list_tab_updates(), content: <AdminCompanyUpdateQueue /> },
+        {
+          value: 'content-changes',
+          label: m.admin_company_list_tab_content(),
+          count: summary.data?.unreviewed_content_changes || undefined,
+          content: (
+            <Panel
+              flush
+              title="Hậu kiểm nội dung trang công ty"
+              description="Nội dung trang công ty lên trang ngay khi nhà tuyển dụng lưu. Xem lại theo lô, hoàn tác nội dung vi phạm và bật duyệt trước cho công ty tái phạm."
+            >
+              <CompanyContentChangeQueue />
+            </Panel>
+          ),
+        },
+        { value: 'join-requests', label: m.admin_company_list_tab_join(), content: <AdminCompanyJoinRequestQueue /> },
+      ]}
+    />
   )
 }

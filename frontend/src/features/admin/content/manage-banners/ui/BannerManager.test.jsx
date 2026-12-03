@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { bannerPayload, emptyBannerValues, previewBanner } from '../model/banner-form'
+import { bannerPayload, emptyBannerValues, previewBanner, toLocalDateTime } from '../model/banner-form'
 import BannerManager from './BannerManager'
 
 const api = vi.hoisted(() => ({
@@ -72,8 +72,23 @@ describe('BannerManager', () => {
 
 describe('banner form model', () => {
   it('maps form values to the API payload and preview', () => {
-    const values = { ...emptyBannerValues('home_hero'), title: ' Banner ', image_path: 'site/banners/a.png', image_preview: '/m/a.png', company: 'cmp_1' }
-    expect(bannerPayload(values)).toMatchObject({ kind: 'image', title: 'Banner', image_url: 'site/banners/a.png', company: 'cmp_1', starts_at: null })
-    expect(previewBanner(values, { public_id: 'cmp_1' })).toMatchObject({ image_url: '/m/a.png', company: { public_id: 'cmp_1' } })
+    const values = {
+      ...emptyBannerValues('home_hero'),
+      title: ' Banner ',
+      image_path: 'site/banners/a.png',
+      image_preview: '/m/a.png',
+      company: 'cmp_1',
+      company_preview: { public_id: 'cmp_1' },
+      starts_at: '2026-12-01T08:30',
+    }
+    expect(bannerPayload(values)).toMatchObject({ kind: 'image', title: 'Banner', image_url: 'site/banners/a.png', company: 'cmp_1', ends_at: null })
+    expect(bannerPayload(values).starts_at).toBe(new Date('2026-12-01T08:30').toISOString())
+    expect(previewBanner(values)).toMatchObject({ image_url: '/m/a.png', company: { public_id: 'cmp_1' } })
+  })
+
+  it('round-trips the schedule through local date-time values', () => {
+    const iso = new Date('2026-12-01T08:30').toISOString()
+    expect(toLocalDateTime(iso)).toBe('2026-12-01T08:30')
+    expect(toLocalDateTime(null)).toBe('')
   })
 })

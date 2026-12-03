@@ -115,7 +115,7 @@
   "src/features/admin/company/review-employer-verification/model/document-preview.test.js": 0.66,
   "src/features/admin/company/review-employer-verification/model/event-timeline.test.js": 0.51,
   "src/features/admin/company/review-employer-verification/model/tax-review-state.test.js": 0.1,
-  "src/features/admin/company/review-employer-verification/ui/CompanyUpdateComparisonModal.test.jsx": 2.82,
+  "src/features/admin/company/review-employer-verification/ui/CompanyUpdateComparisonDialog.test.jsx": 2.82,
   "src/features/admin/company/review-employer-verification/ui/CompanyUpdateReviewPanel.test.jsx": 4.39,
   "src/features/admin/company/review-employer-verification/ui/DocumentImageViewer.test.jsx": 3.18,
   "src/features/admin/company/review-employer-verification/ui/TaxLookupEvidenceCard.test.jsx": 3.52,

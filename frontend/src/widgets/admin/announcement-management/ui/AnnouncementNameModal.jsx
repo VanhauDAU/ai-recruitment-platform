@@ -1,44 +1,50 @@
-import { Form, Input, Modal } from 'antd'
 import { useEffect } from 'react'
+import { FormProvider } from 'react-hook-form'
+import { m } from '@/shared/config/i18n'
+import { useAppForm } from '@/shared/lib/forms'
+import { Button, Dialog, FormField, Input } from '@/shared/ui/core'
 
-export default function AnnouncementNameModal({
-  initialValue = '',
-  mode,
-  onCancel,
-  onSubmit,
-  open,
-  pending,
-}) {
-  const [form] = Form.useForm()
+const FORM_ID = 'announcement-name-form'
+
+/** Đổi tên vận hành hoặc nhân bản thông báo (cả hai chỉ cần một tên mới). */
+export default function AnnouncementNameModal({ initialValue = '', mode, onClose, onSubmit, open, pending }) {
+  const form = useAppForm({ defaultValues: { internal_name: initialValue } })
+  const { reset } = form
 
   useEffect(() => {
-    if (open) form.setFieldsValue({ internal_name: initialValue })
-  }, [form, initialValue, open])
+    if (open) reset({ internal_name: initialValue })
+  }, [initialValue, open, reset])
 
-  const title = mode === 'rename' ? 'Đổi tên vận hành' : 'Nhân bản thông báo'
   return (
-    <Modal
+    <Dialog
       open={open}
-      title={title}
-      okText={mode === 'rename' ? 'Lưu tên' : 'Tạo bản sao'}
-      cancelText="Hủy"
-      confirmLoading={pending}
-      onCancel={onCancel}
-      onOk={() => form.validateFields().then(onSubmit)}
-      destroyOnHidden
+      onClose={onClose}
+      dismissible={!pending}
+      title={mode === 'rename' ? 'Đổi tên vận hành' : 'Nhân bản thông báo'}
+      footer={(
+        <>
+          <Button disabled={pending} onClick={onClose}>{m.ui_cancel()}</Button>
+          <Button type="submit" form={FORM_ID} variant="primary" loading={pending}>
+            {mode === 'rename' ? 'Lưu tên' : 'Tạo bản sao'}
+          </Button>
+        </>
+      )}
     >
-      <Form form={form} layout="vertical">
-        <Form.Item
-          name="internal_name"
-          label="Tên vận hành"
-          rules={[
-            { required: true, whitespace: true, message: 'Nhập tên vận hành.' },
-            { max: 200, message: 'Tên tối đa 200 ký tự.' },
-          ]}
-        >
-          <Input autoFocus maxLength={200} showCount />
-        </Form.Item>
-      </Form>
-    </Modal>
+      <FormProvider {...form}>
+        <form id={FORM_ID} noValidate onSubmit={form.handleSubmit(onSubmit)}>
+          <FormField
+            name="internal_name"
+            label="Tên vận hành"
+            rules={{
+              validate: (value) => Boolean(value?.trim()) || 'Nhập tên vận hành.',
+              maxLength: { value: 200, message: 'Tên tối đa 200 ký tự.' },
+            }}
+            required
+          >
+            <Input autoFocus maxLength={200} />
+          </FormField>
+        </form>
+      </FormProvider>
+    </Dialog>
   )
 }

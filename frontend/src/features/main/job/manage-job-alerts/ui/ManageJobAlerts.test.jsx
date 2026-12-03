@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { App } from 'antd'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ManageJobAlerts from './ManageJobAlerts'
@@ -80,11 +79,11 @@ function renderFeature(props = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
-      <App>
+      <>
         <MemoryRouter>
           <ManageJobAlerts {...props} />
         </MemoryRouter>
-      </App>
+      </>
     </QueryClientProvider>,
   )
 }

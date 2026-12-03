@@ -5,6 +5,7 @@ import {
   latestAnnouncementRevision,
   normalizeAnnouncementUrl,
 } from '@/entities/content/announcement'
+import { VN_TIME_ZONE } from '@/shared/lib/date-time'
 import {
   inferAnnouncementCtaMode,
   isValidAnnouncementPathPrefix,
@@ -24,6 +25,30 @@ function isoDate(value) {
   if (typeof value.toISOString === 'function') return value.toISOString()
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? null : date.toISOString()
+}
+
+// Lịch nhập theo giờ Việt Nam (UTC+7 cố định, không có giờ mùa hè), lưu ISO UTC.
+const VN_PARTS = new Intl.DateTimeFormat('en-CA', {
+  timeZone: VN_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** ISO → `{ date: 'YYYY-MM-DD', time: 'HH:mm' }` theo giờ Việt Nam; rỗng khi không có giá trị. */
+export function vnDateTimeParts(value) {
+  const date = value ? new Date(value) : null
+  if (!date || Number.isNaN(date.getTime())) return { date: '', time: '' }
+  const parts = Object.fromEntries(VN_PARTS.formatToParts(date).map((part) => [part.type, part.value]))
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` }
+}
+
+/** Ngày `YYYY-MM-DD` + giờ `HH:mm` theo giờ Việt Nam → ISO UTC; thiếu ngày thì `null`. */
+export function vnDateTimeIso(date, time) {
+  return date ? new Date(`${date}T${time || '00:00'}:00+07:00`).toISOString() : null
 }
 
 export function announcementEditorValues(detail) {

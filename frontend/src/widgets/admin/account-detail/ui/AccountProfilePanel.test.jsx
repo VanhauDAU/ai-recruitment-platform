@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
-import { App } from 'antd'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AccountProfilePanel from './AccountProfilePanel'
 
@@ -68,15 +67,9 @@ function renderPanel(section = 'profile', role = 'employer') {
     defaultOptions: { queries: { retry: false } },
   })
   return render(
-    <App>
-      <QueryClientProvider client={queryClient}>
-        <AccountProfilePanel
-          publicId="usr_1"
-          account={{ role }}
-          section={section}
-        />
-      </QueryClientProvider>
-    </App>,
+    <QueryClientProvider client={queryClient}>
+      <AccountProfilePanel publicId="usr_1" account={{ role }} section={section} />
+    </QueryClientProvider>,
   )
 }
 
@@ -127,11 +120,11 @@ describe('AccountProfilePanel', () => {
   })
 
   it('renders company rich text as sanitized markup instead of raw tags', async () => {
-    const { container } = renderPanel('company')
+    renderPanel('company')
 
-    await waitFor(() => expect(screen.getByText('Thông tin công ty')).toBeInTheDocument())
-    const body = container.querySelector('.account-profile__richtext-body')
-    expect(body.querySelector('strong')).toHaveTextContent('Tập đoàn SMBC')
+    const strong = await screen.findByText('Tập đoàn SMBC')
+    expect(strong.tagName).toBe('STRONG')
+    const body = strong.closest('section')
     expect(body.querySelector('script')).toBeNull()
     expect(body.textContent).not.toContain('<p>')
   })

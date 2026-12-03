@@ -1,17 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
-import { Form } from 'antd'
-import {
-  dataRequestKeys,
-  getAdminDataRequestDetail,
-} from '@/entities/account/data-request'
+import { dataRequestKeys, getAdminDataRequestDetail } from '@/entities/account/data-request'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { getIntlLocale, m } from '@/shared/config/i18n'
+import { m } from '@/shared/config/i18n'
+import { useAppForm } from '@/shared/lib/forms'
+import { formatNumber } from '@/shared/lib/format'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ImpactFacts from '@/shared/ui/confirm-action/ImpactFacts'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 import { decisionPresets } from '../model/data-request-filters'
-
-const formatNumber = (value) => Number(value ?? 0).toLocaleString(getIntlLocale())
 
 function dialogMeta(action, kind) {
   if (action === 'reject') {
@@ -112,7 +108,7 @@ export default function DataRequestDecisionDialog({
   onCancel,
   onSubmit,
 }) {
-  const [form] = Form.useForm()
+  const form = useAppForm({ defaultValues: { note: '' } })
   const open = Boolean(decision?.open && decision?.row)
   const row = decision?.row
   const action = decision?.action || 'complete'
@@ -127,38 +123,25 @@ export default function DataRequestDecisionDialog({
   const impact = row ? buildImpactData(action, row, detailQuery.data) : { facts: [], notes: [], blockers: [] }
   const blocked = action === 'complete' && impact.blockers.length > 0
 
-  async function handleSubmit() {
-    let values
-    try {
-      values = await form.validateFields()
-    } catch {
-      return
-    }
-    onSubmit({
-      action,
-      row,
-      note: values.note?.trim() || '',
-    })
-  }
-
   function handleClose() {
     if (loading) return
-    form.resetFields()
+    form.reset()
     onCancel()
   }
 
   return (
     <ActionDialog
+      form={form}
       loading={loading}
       onCancel={handleClose}
-      onSubmit={handleSubmit}
+      onSubmit={(values) => onSubmit({ action, row, note: values.note.trim() })}
       open={open}
+      size="lg"
       submitDisabled={blocked}
       submitLabel={meta.submitLabel}
       target={row ? `${row.public_id} · ${row.account.email} · ${row.kind_label}` : undefined}
       title={meta.title}
       tone={meta.tone}
-      width={600}
     >
       <ImpactFacts
         blockers={impact.blockers}
@@ -169,18 +152,15 @@ export default function DataRequestDecisionDialog({
         notes={impact.notes}
         onRetry={() => detailQuery.refetch()}
       />
-
-      <Form form={form} initialValues={{ note: '' }} layout="vertical" preserve={false}>
-        <ReasonField
-          label={meta.label}
-          maxLength={1000}
-          name="note"
-          placeholder={meta.placeholder}
-          presets={row ? decisionPresets(action, row.kind) : []}
-          required={meta.required}
-          rows={3}
-        />
-      </Form>
+      <ReasonField
+        label={meta.label}
+        maxLength={1000}
+        name="note"
+        placeholder={meta.placeholder}
+        presets={row ? decisionPresets(action, row.kind) : []}
+        required={meta.required}
+        rows={3}
+      />
     </ActionDialog>
   )
 }

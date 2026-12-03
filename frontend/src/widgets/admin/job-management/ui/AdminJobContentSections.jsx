@@ -1,56 +1,23 @@
-import {
-  EnvironmentOutlined,
-  FileTextOutlined,
-  ProfileOutlined,
-} from '@ant-design/icons'
-import { Empty, Space, Tag } from 'antd'
-import { useMemo } from 'react'
+import { MapPinIcon } from 'lucide-react'
 import { formatAdminJobDate } from '@/entities/job/admin-job'
-import { normalizeRichTextHtml } from '@/shared/lib/rich-text-html'
-import { sanitizeHtml } from '@/shared/lib/sanitize-html'
+import { Badge, DescriptionList, EmptyState } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 import {
   adminJobEnumLabel,
   formatAdminJobSalary,
 } from '../model/detail-presentation'
-import AdminJobPanel from './AdminJobPanel'
-
-function RichContent({ html }) {
-  const safeHtml = useMemo(
-    () => sanitizeHtml(normalizeRichTextHtml(html || '')),
-    [html],
-  )
-  if (!safeHtml) return <p className="text-sm text-slate-500">Chưa cung cấp.</p>
-  return (
-    <div
-      className="admin-job-rich-content"
-      dangerouslySetInnerHTML={{ __html: safeHtml }}
-    />
-  )
-}
+import AdminJobRichText from './AdminJobRichText'
 
 function TagList({ items, labelKey }) {
   if (!items?.length) return 'Chưa cung cấp'
   return (
-    <Space wrap size={[4, 6]}>
-      {items.map((item) => <Tag key={item.id}>{item[labelKey]}</Tag>)}
-    </Space>
+    <span className="flex flex-wrap gap-1">
+      {items.map((item) => <Badge key={item.id}>{item[labelKey]}</Badge>)}
+    </span>
   )
 }
 
-function InfoGrid({ items }) {
-  return (
-    <dl className="admin-job-info-grid">
-      {items.map((item) => (
-        <div className="admin-job-info-grid__item" key={item.key}>
-          <dt>{item.label}</dt>
-          <dd>{item.value}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-export default function AdminJobContentSections({ job, tab }) {
+function Conditions({ job }) {
   const conditions = [
     { key: 'salary', label: 'Thu nhập', value: formatAdminJobSalary(job) },
     { key: 'deadline', label: 'Hạn nộp', value: formatAdminJobDate(job.deadline) },
@@ -72,77 +39,75 @@ export default function AdminJobContentSections({ job, tab }) {
         : 'Không yêu cầu',
     },
     { key: 'vacancies', label: 'Số lượng', value: job.number_of_vacancies ?? 'Không giới hạn' },
-    { key: 'categories', label: 'Chuyên môn', value: <TagList items={job.category_assignments} labelKey="category_name" /> },
-    { key: 'skills', label: 'Kỹ năng', value: <TagList items={job.job_skills} labelKey="skill_name" /> },
-    { key: 'benefits', label: 'Quyền lợi chuẩn hóa', value: <TagList items={job.job_benefits} labelKey="benefit_name" /> },
-    { key: 'languages', label: 'Ngoại ngữ', value: <TagList items={job.language_requirements} labelKey="language_name" /> },
+    { key: 'categories', label: 'Chuyên môn', value: <TagList items={job.category_assignments} labelKey="category_name" />, full: true },
+    { key: 'skills', label: 'Kỹ năng', value: <TagList items={job.job_skills} labelKey="skill_name" />, full: true },
+    { key: 'benefits', label: 'Quyền lợi chuẩn hóa', value: <TagList items={job.job_benefits} labelKey="benefit_name" />, full: true },
+    { key: 'languages', label: 'Ngoại ngữ', value: <TagList items={job.language_requirements} labelKey="language_name" />, full: true },
   ]
-
-  if (tab === 'conditions') {
-    return (
-      <AdminJobPanel
-        badge={`${conditions.length} trường`}
-        description="Thu nhập, kinh nghiệm, cấp bậc và phân loại"
-        icon={<ProfileOutlined />}
-        title="Điều kiện và phân loại"
-      >
-        <InfoGrid items={conditions} />
-      </AdminJobPanel>
-    )
-  }
-
-  if (tab === 'workplace') {
-    return (
-      <AdminJobPanel
-        badge={`${job.job_locations?.length || 0} địa điểm`}
-        description="Nơi làm việc và ghi chú lịch làm việc"
-        icon={<EnvironmentOutlined />}
-        title="Địa điểm và lịch làm việc"
-      >
-        {job.job_locations?.length ? (
-          <div className="admin-job-location-list">
-            {job.job_locations.map((item) => (
-              <div className="admin-job-location-list__item" key={item.id}>
-                <EnvironmentOutlined />
-                <span>
-                  <strong>{item.location_name}, {item.province_name}</strong>
-                  <small>{item.address_detail || 'Không có địa chỉ chi tiết'}</small>
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : <Empty description="Chưa có địa điểm" image={Empty.PRESENTED_IMAGE_SIMPLE} />}
-        {job.work_schedule_note && (
-          <div className="admin-job-work-note">
-            <strong>Ghi chú lịch làm việc</strong>
-            <p>{job.work_schedule_note}</p>
-          </div>
-        )}
-      </AdminJobPanel>
-    )
-  }
-
   return (
-    <AdminJobPanel
-      badge="3 phần"
-      description="Mô tả, yêu cầu và quyền lợi do nhà tuyển dụng gửi"
-      icon={<FileTextOutlined />}
-      title="Nội dung tuyển dụng"
+    <Panel
+      title="Điều kiện và phân loại"
+      description="Thu nhập, kinh nghiệm, cấp bậc và phân loại"
+      actions={<Badge>{`${conditions.length} trường`}</Badge>}
     >
-      <div className="admin-job-copy-sections">
+      <DescriptionList columns={2} items={conditions} />
+    </Panel>
+  )
+}
+
+function Workplace({ job }) {
+  const locations = job.job_locations || []
+  return (
+    <Panel
+      title="Địa điểm và lịch làm việc"
+      description="Nơi làm việc và ghi chú lịch làm việc"
+      actions={<Badge>{`${locations.length} địa điểm`}</Badge>}
+    >
+      {locations.length ? (
+        <ul className="m-0 grid list-none gap-2 p-0">
+          {locations.map((item) => (
+            <li key={item.id} className="flex items-start gap-2 rounded-lg border border-line bg-subtle p-3 text-sm">
+              <MapPinIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-strong" />
+              <span className="grid gap-0.5">
+                <strong className="font-medium">{item.location_name}, {item.province_name}</strong>
+                <span className="text-xs text-fg-muted">{item.address_detail || 'Không có địa chỉ chi tiết'}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : <EmptyState compact title="Chưa có địa điểm" />}
+      {job.work_schedule_note && (
+        <div className="mt-4 border-l-2 border-brand pl-3 text-sm">
+          <strong className="font-medium">Ghi chú lịch làm việc</strong>
+          <p className="m-0 mt-1 text-fg-muted">{job.work_schedule_note}</p>
+        </div>
+      )}
+    </Panel>
+  )
+}
+
+export default function AdminJobContentSections({ job, tab }) {
+  if (tab === 'conditions') return <Conditions job={job} />
+  if (tab === 'workplace') return <Workplace job={job} />
+  return (
+    <Panel
+      title="Nội dung tuyển dụng"
+      description="Mô tả, yêu cầu và quyền lợi do nhà tuyển dụng gửi"
+    >
+      <div className="grid gap-5 divide-y divide-line [&>section+section]:pt-5">
         <section>
-          <h3>Mô tả công việc</h3>
-          <RichContent html={job.description} />
+          <h3 className="m-0 mb-2 text-sm font-semibold">Mô tả công việc</h3>
+          <AdminJobRichText html={job.description} />
         </section>
         <section>
-          <h3>Yêu cầu ứng viên</h3>
-          <RichContent html={job.requirements} />
+          <h3 className="m-0 mb-2 text-sm font-semibold">Yêu cầu ứng viên</h3>
+          <AdminJobRichText html={job.requirements} />
         </section>
         <section>
-          <h3>Quyền lợi</h3>
-          <RichContent html={job.benefits} />
+          <h3 className="m-0 mb-2 text-sm font-semibold">Quyền lợi</h3>
+          <AdminJobRichText html={job.benefits} />
         </section>
       </div>
-    </AdminJobPanel>
+    </Panel>
   )
 }

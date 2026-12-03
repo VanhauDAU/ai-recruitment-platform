@@ -1,5 +1,5 @@
-import { Space, Tag, Tooltip } from 'antd'
 import { employerAppPath } from '@/shared/config/portals'
+import { Badge, Tooltip } from '@/shared/ui/core'
 
 const STEP_META = {
   registration_completed: {
@@ -33,18 +33,18 @@ export default function InitialOnboardingStatus({ onboarding, completed = false 
   else if (missingLabels.length) detail = `Thiếu: ${missingLabels.join(', ')}`
 
   return (
-    <Space direction="vertical" size={2}>
-      <Tag color={isCompleted ? 'green' : 'orange'}>
+    <div className="grid justify-items-start gap-0.5">
+      <Badge tone={isCompleted ? 'success' : 'warning'}>
         {isCompleted ? 'Đã hoàn tất' : 'Chưa hoàn tất'}
-      </Tag>
-      <span className="text-xs text-slate-500">{detail}</span>
+      </Badge>
+      <span className="text-xs text-fg-muted">{detail}</span>
       {!isCompleted && pageLabels.length > 0 && (
-        <Tooltip title={`Đường dẫn: ${pageHints.join('; ')}`}>
-          <span className="cursor-help text-xs text-slate-500 underline decoration-dotted">
+        <Tooltip content={`Đường dẫn: ${pageHints.join('; ')}`}>
+          <span tabIndex={0} className="cursor-help text-xs text-fg-muted underline decoration-dotted">
             Trang NTD: {pageLabels.join(', ')}
           </span>
         </Tooltip>
       )}
-    </Space>
+    </div>
   )
 }

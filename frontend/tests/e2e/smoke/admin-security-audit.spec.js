@@ -63,7 +63,7 @@ test('admin security audit log: sidebar group, filters, detail sheet and securit
 
   await page.goto('/quan-tri/bao-mat/nhat-ky')
 
-  await expect(page.locator('#admin-main').getByRole('heading', { level: 2, name: 'Nhật ký kiểm toán' })).toBeVisible()
+  await expect(page.getByTestId('workspace-content').getByRole('heading', { level: 2, name: 'Nhật ký kiểm toán' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Mục bảo mật & dữ liệu' }).getByRole('link', { name: 'Nhật ký kiểm toán' })).toHaveAttribute('aria-current', 'page')
   await expect(page.getByText('203.0.113.7').first()).toBeVisible()
   expect(auditCalls[0]).toMatchObject({ scope: 'all' })

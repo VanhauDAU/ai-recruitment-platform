@@ -10,11 +10,13 @@ import {
   useSensors,
 } from '@dnd-kit/core'
 import { CSS } from '@dnd-kit/utilities'
-import { CheckOutlined, HolderOutlined, MoreOutlined, WarningOutlined } from '@ant-design/icons'
-import { Button, Dropdown, Empty } from 'antd'
+import { CheckIcon, EllipsisIcon, GripVerticalIcon, TriangleAlertIcon } from 'lucide-react'
 import { useState } from 'react'
 import { documentStatusMeta } from '@/entities/company/admin-employer-verification'
+import { cx } from '@/shared/lib/cx'
 import { formatDateTime } from '@/shared/lib/date-time'
+import { Button, EmptyState, IconButton, Menu, StatusDot } from '@/shared/ui/core'
+import { statusTone } from '../model/status-tone'
 
 const COLUMNS = [
   { status: 'pending', label: 'Chờ duyệt', acceptsDrop: false },
@@ -25,85 +27,74 @@ const COLUMNS = [
 
 const REVIEW_DECISIONS = COLUMNS.filter((column) => column.acceptsDrop)
 
-const formatDate = (value) => formatDateTime(value, { fallback: 'Chưa có ngày nộp' })
-
 function DocumentCard({ document, selected, canReview, saving, onSelect, onDecision }) {
-  const draggable = useDraggable({
-    id: document.public_id,
-    data: { document },
-    disabled: !canReview,
-  })
-  const style = {
-    transform: CSS.Translate.toString(draggable.transform),
-    opacity: draggable.isDragging ? 0.35 : 1,
-  }
-  const menu = {
-    items: REVIEW_DECISIONS
-      .filter((column) => column.status !== document.status)
-      .map((column) => ({ key: column.status, label: column.label })),
-    onClick: ({ key, domEvent }) => {
-      domEvent.stopPropagation()
-      onDecision(document, key)
-    },
-  }
+  const draggable = useDraggable({ id: document.public_id, data: { document }, disabled: !canReview })
+  const decisions = REVIEW_DECISIONS.filter((column) => column.status !== document.status)
 
   return (
     <article
       ref={draggable.setNodeRef}
-      style={style}
-      className={`verification-board-card${selected ? ' is-selected' : ''}`}
+      style={{ transform: CSS.Translate.toString(draggable.transform), opacity: draggable.isDragging ? 0.35 : 1 }}
+      className={cx(
+        'grid gap-2 rounded-lg border bg-surface p-2',
+        selected ? 'border-brand ring-2 ring-brand-soft' : 'border-line',
+      )}
       aria-label={`${document.doc_type_label}, ${documentStatusMeta(document.status).label}`}
     >
-      <div className="verification-board-card__actions">
+      <div className="flex items-start gap-1">
         {canReview && (
           <button
             type="button"
-            className="verification-board-card__drag"
+            className="mt-0.5 cursor-grab rounded p-0.5 text-fg-faint hover:text-fg-muted"
             aria-label={`Kéo ${document.doc_type_label} sang trạng thái khác`}
             title="Kéo sang cột trạng thái khác"
             {...draggable.attributes}
             {...draggable.listeners}
           >
-            <HolderOutlined />
+            <GripVerticalIcon aria-hidden className="size-4" />
           </button>
         )}
-        {canReview && menu.items.length > 0 && (
-          <Dropdown menu={menu} trigger={['click']}>
-            <Button
-              type="text"
-              size="small"
-              icon={<MoreOutlined />}
-              aria-label={`Đổi trạng thái ${document.doc_type_label}`}
-              onClick={(event) => event.stopPropagation()}
-            />
-          </Dropdown>
+        <button
+          type="button"
+          className="grid min-w-0 flex-1 gap-0.5 rounded text-left"
+          aria-label={`Xem ${document.doc_type_label}`}
+          onClick={() => onSelect(document.public_id)}
+        >
+          <strong className="text-[13px] text-fg">{document.doc_type_label}</strong>
+          <span className="truncate text-xs text-fg-muted">{document.file_name}</span>
+          <span className="text-xs text-fg-subtle">
+            {`Phiên ${document.version} · ${formatDateTime(document.created_at, { fallback: 'Chưa có ngày nộp' })}`}
+          </span>
+          {document.duplicate_company_count > 0 && (
+            <span className="flex items-center gap-1 text-xs font-medium text-warning">
+              <TriangleAlertIcon aria-hidden className="size-3.5" /> Trùng tệp với công ty khác
+            </span>
+          )}
+        </button>
+        {canReview && decisions.length > 0 && (
+          <Menu
+            trigger={(
+              <IconButton size="sm" label={`Đổi trạng thái ${document.doc_type_label}`}>
+                <EllipsisIcon aria-hidden />
+              </IconButton>
+            )}
+            items={decisions.map((column) => ({
+              key: column.status,
+              label: column.label,
+              onSelect: () => onDecision(document, column.status),
+            }))}
+          />
         )}
       </div>
-      <button
-        type="button"
-        className="verification-board-card__content"
-        aria-label={`Xem ${document.doc_type_label}`}
-        onClick={() => onSelect(document.public_id)}
-      >
-        <strong>{document.doc_type_label}</strong>
-        <span>{document.file_name}</span>
-        <small>{`Phiên ${document.version} · ${formatDate(document.created_at)}`}</small>
-        {document.duplicate_company_count > 0 && (
-          <span className="verification-board-card__warning">
-            <WarningOutlined /> Trùng tệp với công ty khác
-          </span>
-        )}
-      </button>
       {canReview && document.status === 'pending' && (
         <Button
           block
-          className="verification-board-card__approve"
-          icon={<CheckOutlined />}
+          size="sm"
+          variant="primary"
+          icon={<CheckIcon aria-hidden />}
           loading={saving}
-          onClick={() => onDecision(document, 'approved')}
-          size="small"
-          type="primary"
           aria-label={`Duyệt ${document.doc_type_label}`}
+          onClick={() => onDecision(document, 'approved')}
         >
           {saving ? 'Đang lưu…' : 'Duyệt'}
         </Button>
@@ -112,7 +103,7 @@ function DocumentCard({ document, selected, canReview, saving, onSelect, onDecis
   )
 }
 
-function DocumentColumn({ column, documents, selectedDocumentId, canReview, savingDocumentId, onSelect, onDecision }) {
+function DocumentColumn({ column, documents, canReview, selectedDocumentId, savingDocumentId, onSelect, onDecision }) {
   const droppable = useDroppable({
     id: `document-status:${column.status}`,
     data: { status: column.status },
@@ -121,36 +112,40 @@ function DocumentColumn({ column, documents, selectedDocumentId, canReview, savi
   return (
     <section
       ref={droppable.setNodeRef}
-      className={`verification-board-column${droppable.isOver ? ' is-over' : ''}`}
+      className={cx(
+        'grid content-start gap-2 rounded-lg border border-dashed p-2',
+        droppable.isOver ? 'border-brand bg-brand-soft' : 'border-transparent bg-subtle',
+      )}
       aria-label={`${column.label}, ${documents.length} giấy tờ`}
     >
-      <header className="verification-board-column__header">
-        <span className={`verification-board-column__dot is-${column.status}`} aria-hidden="true" />
-        <strong>{column.label}</strong>
-        <span>{documents.length}</span>
+      <header className="flex items-center justify-between gap-2 px-1">
+        <StatusDot tone={statusTone(column.status)}>{column.label}</StatusDot>
+        <span className="text-xs font-semibold text-fg-muted tabular-nums">{documents.length}</span>
       </header>
-      <div className="verification-board-column__body">
-        {documents.map((document) => (
-          <DocumentCard
-            key={document.public_id}
-            document={document}
-            selected={selectedDocumentId === document.public_id}
-            canReview={canReview}
-            saving={savingDocumentId === document.public_id}
-            onSelect={onSelect}
-            onDecision={onDecision}
-          />
-        ))}
-        {documents.length === 0 && (
-          <p className="verification-board-column__empty">
-            {column.acceptsDrop && canReview ? 'Thả giấy tờ vào đây' : 'Không có giấy tờ'}
-          </p>
-        )}
-      </div>
+      {documents.map((document) => (
+        <DocumentCard
+          key={document.public_id}
+          document={document}
+          canReview={canReview}
+          selected={selectedDocumentId === document.public_id}
+          saving={savingDocumentId === document.public_id}
+          onSelect={onSelect}
+          onDecision={onDecision}
+        />
+      ))}
+      {documents.length === 0 && (
+        <p className="m-0 px-1 text-xs text-fg-faint">
+          {column.acceptsDrop && canReview ? 'Thả giấy tờ vào đây' : 'Không có giấy tờ'}
+        </p>
+      )}
     </section>
   )
 }
 
+/**
+ * Bảng trạng thái giấy tờ hiện hành: chọn để xem, duyệt một chạm, kéo thả hoặc menu "…" để
+ * đổi trạng thái (yêu cầu bổ sung/từ chối do nơi gọi hỏi lý do).
+ */
 export default function VerificationDocumentBoard({
   documents,
   selectedDocumentId,
@@ -165,9 +160,7 @@ export default function VerificationDocumentBoard({
     useSensor(KeyboardSensor),
   )
 
-  if (!documents.length) {
-    return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có giấy tờ hiện hành" />
-  }
+  if (!documents.length) return <EmptyState compact title="Chưa có giấy tờ hiện hành" />
 
   return (
     <DndContext
@@ -179,35 +172,32 @@ export default function VerificationDocumentBoard({
         const document = active.data.current?.document
         const targetStatus = over?.data.current?.status
         setActiveDocument(null)
-        if (
-          document
-          && targetStatus
-          && targetStatus !== 'pending'
-          && targetStatus !== document.status
-        ) {
+        if (document && targetStatus && targetStatus !== 'pending' && targetStatus !== document.status) {
           onDecision(document, targetStatus)
         }
       }}
     >
-      <div className="verification-board" role="region" aria-label="Bảng trạng thái giấy tờ">
-        {COLUMNS.map((column) => (
-          <DocumentColumn
-            key={column.status}
-            column={column}
-            documents={documents.filter((document) => document.status === column.status)}
-            selectedDocumentId={selectedDocumentId}
-            canReview={canReview}
-            savingDocumentId={savingDocumentId}
-            onSelect={onSelect}
-            onDecision={onDecision}
-          />
-        ))}
+      <div className="@container" role="region" aria-label="Bảng trạng thái giấy tờ">
+        <div className="grid gap-2 @lg:grid-cols-2 @4xl:grid-cols-4">
+          {COLUMNS.map((column) => (
+            <DocumentColumn
+              key={column.status}
+              column={column}
+              documents={documents.filter((document) => document.status === column.status)}
+              canReview={canReview}
+              selectedDocumentId={selectedDocumentId}
+              savingDocumentId={savingDocumentId}
+              onSelect={onSelect}
+              onDecision={onDecision}
+            />
+          ))}
+        </div>
       </div>
       <DragOverlay dropAnimation={null}>
         {activeDocument && (
-          <div className="verification-board-card verification-board-card--overlay">
-            <strong>{activeDocument.doc_type_label}</strong>
-            <span>{activeDocument.file_name}</span>
+          <div className="grid gap-0.5 rounded-lg border border-brand bg-surface p-2 shadow-overlay">
+            <strong className="text-[13px] text-fg">{activeDocument.doc_type_label}</strong>
+            <span className="truncate text-xs text-fg-muted">{activeDocument.file_name}</span>
           </div>
         )}
       </DragOverlay>

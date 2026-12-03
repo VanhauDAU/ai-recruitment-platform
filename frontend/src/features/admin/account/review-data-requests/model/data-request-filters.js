@@ -1,26 +1,20 @@
 import { m } from '@/shared/config/i18n'
-import dayjs from '@/shared/lib/dayjs'
+import { formatElapsed } from '@/shared/lib/date-time'
+import { formatDate } from '@/shared/lib/format'
 
 export const PAGE_SIZE = 20
 export const DEFAULT_STATUS = 'pending'
 export const SLA_HOURS = 72
 export const DUE_SOON_HOURS = 48
 
-export const FILTER_KEYS = [
-  'status',
-  'kind',
-  'role',
-  'sla',
-  'export_active',
-  'q',
-  'created_from',
-  'created_to',
-  'ordering',
-  'page',
-]
+// Tên query param trên URL (link cũ và chuông hàng chờ dùng `status`, `sla`).
+export const FILTER_KEYS = ['status', 'kind', 'role', 'sla', 'export_active', 'created_from', 'created_to', 'q', 'ordering']
 
-export function defaultOrderingFor({ status, sla }) {
-  return status === DEFAULT_STATUS || Boolean(sla) ? 'created_at' : '-created_at'
+export const STATUS_TONES = {
+  pending: 'warning',
+  completed: 'success',
+  rejected: 'danger',
+  cancelled: 'neutral',
 }
 
 export function statusOptions() {
@@ -58,44 +52,17 @@ export function slaOptions() {
   ]
 }
 
-export function orderingOptions() {
-  return [
-    { value: 'created_at', label: m.admin_privacy_order_oldest() },
-    { value: '-created_at', label: m.admin_privacy_order_newest() },
-    { value: '-handled_at', label: m.admin_privacy_order_handled() },
-    { value: 'account_email', label: m.admin_privacy_order_account() },
-  ]
-}
-
-export function parseQueueFilters(searchParams) {
-  const status = searchParams.get('status') || DEFAULT_STATUS
-  const kind = searchParams.get('kind') || ''
-  const role = searchParams.get('role') || ''
-  const sla = searchParams.get('sla') || ''
-  const exportActive = searchParams.get('export_active') === 'true'
-  const q = searchParams.get('q') || ''
-  const createdFrom = searchParams.get('created_from') || ''
-  const createdTo = searchParams.get('created_to') || ''
-  const defaultOrdering = defaultOrderingFor({ status, sla })
-  const ordering = searchParams.get('ordering') || defaultOrdering
-  const rawPage = Number(searchParams.get('page') || 1)
-  const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1
+/** Giá trị URL (từ `useListParams`) → bộ lọc đã chuẩn hóa: thiếu `status` nghĩa là đang chờ. */
+export function normalizeFilters(raw) {
   return {
-    status,
-    kind,
-    role,
-    sla,
-    exportActive,
-    q,
-    createdFrom,
-    createdTo,
-    ordering,
-    defaultOrdering,
-    page,
+    ...raw,
+    status: raw.status || DEFAULT_STATUS,
+    exportActive: raw.export_active === 'true',
   }
 }
 
-export function buildQueryParams(filters) {
+/** Tham số gửi API: `status=all` bỏ lọc trạng thái; thứ tự mặc định do server chọn theo trạng thái. */
+export function buildQueryParams(filters, page = 1) {
   return {
     ...(filters.status !== 'all' && { status: filters.status }),
     ...(filters.kind && { kind: filters.kind }),
@@ -103,10 +70,10 @@ export function buildQueryParams(filters) {
     ...(filters.sla && { sla: filters.sla }),
     ...(filters.exportActive && { export_active: 'true' }),
     ...(filters.q && { q: filters.q }),
-    ...(filters.createdFrom && { created_from: filters.createdFrom }),
-    ...(filters.createdTo && { created_to: filters.createdTo }),
-    ...(filters.ordering !== filters.defaultOrdering && { ordering: filters.ordering }),
-    page: filters.page,
+    ...(filters.created_from && { created_from: filters.created_from }),
+    ...(filters.created_to && { created_to: filters.created_to }),
+    ...(filters.ordering && { ordering: filters.ordering }),
+    page,
   }
 }
 
@@ -134,62 +101,49 @@ export function hasNonDefaultFilters(filters) {
     || filters.sla
     || filters.exportActive
     || filters.q
-    || filters.createdFrom
-    || filters.createdTo
-    || filters.ordering !== filters.defaultOrdering,
+    || filters.created_from
+    || filters.created_to,
   )
 }
 
-export function formatDurationCompact(hours) {
-  const safeHours = Math.max(0, hours)
-  if (safeHours < 1) return m.common_elapsed_under_hour()
-  if (safeHours < 24) return m.common_elapsed_hours({ count: Math.floor(safeHours) })
-  return m.common_elapsed_days({ count: Math.floor(safeHours / 24) })
-}
-
+/**
+ * Tiến độ so với hạn nội bộ 72 giờ: `tone` theo design system, `percent` cho thanh tiến độ,
+ * `text` là câu ngắn ở bảng và chi tiết ("Còn 5 giờ", "Đúng hạn (2 ngày)").
+ */
 export function computeSlaState(row, now = Date.now()) {
   const createdMs = new Date(row.created_at).getTime()
   const deadlineMs = row.sla_deadline_at
     ? new Date(row.sla_deadline_at).getTime()
     : createdMs + SLA_HOURS * 36e5
+  const percentOf = (hours) => Math.min(100, Math.round((Math.max(0, hours) / SLA_HOURS) * 100))
 
   if (row.status === 'pending') {
-    const elapsedHours = Math.max(0, (now - createdMs) / 36e5)
-    const remainingHours = (deadlineMs - now) / 36e5
-    const percent = Math.min(100, Math.round((elapsedHours / SLA_HOURS) * 100))
-    const overdue = remainingHours < 0
+    const elapsedHours = (now - createdMs) / 36e5
+    const overdue = now > deadlineMs
     const dueSoon = !overdue && elapsedHours >= DUE_SOON_HOURS
-    const tone = overdue ? 'red' : dueSoon ? 'amber' : 'emerald'
     return {
       state: overdue ? 'overdue' : dueSoon ? 'due_soon' : 'within_sla',
-      tone,
-      percent,
-      elapsedHours,
-      remainingHours,
-      deadlineMs,
+      tone: overdue ? 'danger' : dueSoon ? 'warning' : 'success',
+      percent: percentOf(elapsedHours),
+      text: overdue
+        ? m.admin_privacy_sla_overdue_by({ time: formatElapsed(deadlineMs, now) })
+        : m.admin_privacy_sla_remaining({ time: formatElapsed(now, deadlineMs) }),
     }
   }
 
   if ((row.status === 'completed' || row.status === 'rejected') && row.handled_at) {
     const handledMs = new Date(row.handled_at).getTime()
-    const durationHours = Math.max(0, (handledMs - createdMs) / 36e5)
     const met = handledMs <= deadlineMs
-    const percent = Math.min(100, Math.round((durationHours / SLA_HOURS) * 100))
+    const time = formatElapsed(createdMs, handledMs)
     return {
       state: met ? 'met' : 'missed',
-      tone: met ? 'emerald' : 'amber',
-      percent,
-      durationHours,
-      deadlineMs,
+      tone: met ? 'success' : 'warning',
+      percent: percentOf((handledMs - createdMs) / 36e5),
+      text: met ? m.admin_privacy_sla_met({ time }) : m.admin_privacy_sla_missed({ time }),
     }
   }
 
-  return {
-    state: 'cancelled',
-    tone: 'slate',
-    percent: 0,
-    deadlineMs,
-  }
+  return { state: 'cancelled', tone: 'neutral', percent: 0, text: '' }
 }
 
 export function isExportActive(row, now = Date.now()) {
@@ -203,8 +157,7 @@ export function isExportActive(row, now = Date.now()) {
 
 export function formatRangeChip(from, to) {
   if (!from && !to) return ''
-  const fmt = (value) => (value ? dayjs(value).format('DD/MM/YYYY') : '…')
-  return `${fmt(from)} → ${fmt(to)}`
+  return `${formatDate(from, { fallback: '…' })} → ${formatDate(to, { fallback: '…' })}`
 }
 
 export function decisionPresets(action, kind) {
