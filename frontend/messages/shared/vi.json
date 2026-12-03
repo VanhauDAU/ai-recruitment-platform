@@ -454,5 +454,12 @@
   "notification_sound_turn_off": "Tắt âm thanh thông báo",
   "notification_sound_turn_on": "Bật âm thanh thông báo",
   "notification_open": "Xem",
-  "application_candidate_recruiter_deleted": "Nhà tuyển dụng đã xóa hồ sơ của bạn khỏi hệ thống của họ."
+  "application_candidate_recruiter_deleted": "Nhà tuyển dụng đã xóa hồ sơ của bạn khỏi hệ thống của họ.",
+  "mascot_guest_name": "bạn",
+  "mascot_greet_morning": "Chào buổi sáng, {name}!",
+  "mascot_greet_noon": "Trưa vui vẻ nhé, {name}!",
+  "mascot_greet_afternoon": "Chào buổi chiều, {name}!",
+  "mascot_greet_evening": "Chào buổi tối, {name}!",
+  "mascot_greet_late": "Khuya rồi {name} ơi, xem nhanh rồi nghỉ nhé!",
+  "mascot_greet_christmas": "Giáng sinh an lành, {name}!"
 }

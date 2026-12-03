@@ -1,0 +1,53 @@
+/*
+ * Robot đứng trên nút "Góp ý & báo lỗi" (FeedbackMascot). `bottom` do JS truyền vào
+ * cùng công thức với nút (cộng chiều cao nút) để chân robot chạm mép trên nút; `right`
+ * theo right-6 của nút, lệch vào trong để đứng trên phần bên phải của nút.
+ * Chuyển động từng bộ phận và bong bóng nằm ở shared/ui/mascot/mascot.css.
+ */
+.feedback-mascot {
+  height: 64px;
+  pointer-events: none;
+  position: fixed;
+  right: calc(1.5rem + 10px);
+  width: 64px;
+  z-index: 30;
+}
+
+.feedback-mascot__rig {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  height: 64px;
+  inset: 0;
+  padding: 0;
+  pointer-events: auto;
+  position: absolute;
+  transform-origin: 50% 92%;
+  width: 64px;
+}
+
+.feedback-mascot__rig[data-hopping] {
+  animation: feedbackMascotHop 0.65s ease-out;
+}
+
+.feedback-mascot__bubble {
+  bottom: 58%;
+  position: absolute;
+  right: calc(100% - 2px);
+  transform-origin: 100% 100%;
+}
+
+@keyframes feedbackMascotHop {
+  0% { transform: none; }
+  18% { transform: translateY(2px) scale(1.08, 0.9); }
+  45% { transform: translateY(-16px) scale(0.95, 1.06) rotate(-5deg); }
+  70% { transform: translateY(0) scale(1.06, 0.94); }
+  85% { transform: translateY(-2px); }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-mascot__rig {
+    animation: none !important;
+  }
+}

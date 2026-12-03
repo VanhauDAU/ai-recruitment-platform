@@ -23,7 +23,7 @@ test('public smoke: home and jobs routes load', { tag: '@responsive' }, async ({
   if (testInfo.project.name === 'desktop-chromium') {
     await expect(heroMascot).toBeVisible()
     await expect(heroMascot).toHaveAttribute('data-side', 'left')
-    await expect(heroMascot.locator('.home-hero-mascot__rig')).toHaveCSS('animation-name', 'homeMascotBreathe')
+    await expect(heroMascot.locator('.procv-mascot--alive')).toHaveCSS('animation-name', 'procvMascotFloat, procvMascotBreathe')
     expect(await page.locator('#section-header').evaluate((section) => ({
       before: {
         delay: getComputedStyle(section, '::before').animationDelay,

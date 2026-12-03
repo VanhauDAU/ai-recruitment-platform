@@ -12,6 +12,7 @@ function Layer({ className = '', src, style }) {
 }
 
 export default function ProcvMascot({
+  alive = false,
   blink = false,
   className = '',
   emotion = 'neutral',
@@ -32,7 +33,7 @@ export default function ProcvMascot({
   return (
     <span
       aria-hidden="true"
-      className={`procv-mascot ${float ? 'procv-mascot--float' : ''} ${className}`}
+      className={`procv-mascot ${float ? 'procv-mascot--float' : ''} ${alive ? 'procv-mascot--alive' : ''} ${className}`}
       data-emotion={resolvedEmotion}
       data-gaze={resolvedGaze}
       data-pose={resolvedPose}

@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSession } from '@/entities/account/session'
 import { useSiteSettings } from '@/entities/system/site-settings'
+import { getHistory } from '@/features/main/job/search-jobs'
 import { m } from '@/shared/config/i18n'
 import { prefersReducedMotion } from '@/shared/lib/motion'
-import { ProcvMascot } from '@/shared/ui/mascot'
+import {
+  greetingFor,
+  hasGreetedThisSession,
+  markGreetedThisSession,
+  MascotBubble,
+  ProcvMascot,
+  useLookAtPointer,
+} from '@/shared/ui/mascot'
+import { pickNudge } from '../lib/mascot-messages'
 
 // Nhịp tự diễn khi không ai đụng tới; hết một vòng thì lặn qua ô tìm kiếm sang mép bên kia.
 const ROUTINE = [
@@ -15,6 +25,9 @@ const STEP_MS = 3800
 const TRAVEL_MS = 2400 // khớp transition/keyframes .home-hero-mascot trong home-mascot.css
 const TYPING_IDLE_MS = 900
 const BUBBLE_MS = 3600
+const ACTION_BUBBLE_MS = 7000
+const INTRO_DELAY_MS = 700
+const GREETING_MS = 3200
 const TIPS = [
   m.candidate_home_mascot_tip_hello,
   m.candidate_home_mascot_tip_search,
@@ -38,44 +51,61 @@ function useTyping(keyword) {
   return typing
 }
 
-/** Mắt và đầu nhìn theo con trỏ: ghi biến CSS thẳng lên phần tử, không render lại. */
-function useLookAtPointer(ref) {
+/**
+ * Màn mở đầu một lần mỗi phiên: chờ phiên đăng nhập tải xong → chào theo tên và giờ →
+ * lời mời bấm được (nudge) → hết. Trả giai đoạn hiện tại, câu chào và hàm bỏ qua.
+ */
+function useIntro({ loading, fullName, paused }) {
+  const [intro, setIntro] = useState(() => ({ stage: hasGreetedThisSession() ? 'done' : 'pending', greeting: '' }))
+  const { stage } = intro
+
   useEffect(() => {
-    if (prefersReducedMotion() || !window.matchMedia?.('(hover: hover)').matches) return undefined
-    let frame = 0
-    function onMove(event) {
-      if (frame) return
-      frame = window.requestAnimationFrame(() => {
-        frame = 0
-        const node = ref.current
-        if (!node) return
-        const box = node.getBoundingClientRect()
-        const clamp = (value) => Math.max(-1, Math.min(1, value))
-        node.style.setProperty('--look-x', clamp((event.clientX - (box.left + box.width / 2)) / 420).toFixed(3))
-        node.style.setProperty('--look-y', clamp((event.clientY - (box.top + box.height * 0.35)) / 320).toFixed(3))
-      })
-    }
-    window.addEventListener('pointermove', onMove, { passive: true })
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      window.cancelAnimationFrame(frame)
-    }
-  }, [ref])
+    if (stage !== 'pending' || loading) return undefined
+    const timer = window.setTimeout(() => {
+      markGreetedThisSession()
+      setIntro({ stage: 'greeting', greeting: greetingFor(new Date(), fullName) })
+    }, INTRO_DELAY_MS)
+    return () => window.clearTimeout(timer)
+  }, [stage, loading, fullName])
+
+  useEffect(() => {
+    if (paused || (stage !== 'greeting' && stage !== 'nudge')) return undefined
+    const next = stage === 'greeting' ? 'nudge' : 'done'
+    const timer = window.setTimeout(
+      () => setIntro((current) => ({ ...current, stage: next })),
+      stage === 'greeting' ? GREETING_MS : ACTION_BUBBLE_MS,
+    )
+    return () => window.clearTimeout(timer)
+  }, [stage, paused])
+
+  const skip = () => setIntro((current) => (current.stage === 'done' ? current : { ...current, stage: 'done' }))
+  return { stage, greeting: intro.greeting, skip }
 }
 
-export default function HomeHeroMascot({ keyword = '', searchFocused = false }) {
+export default function HomeHeroMascot({ keyword = '', searchFocused = false, summary = null, onResumeSearch }) {
   const { siteName } = useSiteSettings()
+  const { loading, user, isAuthenticated } = useSession()
   const rigRef = useRef(null)
   const [step, setStep] = useState(0)
   const stepRef = useRef(0)
   const [travelling, setTravelling] = useState(false)
   const [hovered, setHovered] = useState(false)
+  const [bubbleHovered, setBubbleHovered] = useState(false)
   const [tip, setTip] = useState(null)
   const [hopping, setHopping] = useState(false)
+  const [lastSearch] = useState(() => getHistory()[0] ?? null)
   const tipIndex = useRef(0)
   const typing = useTyping(keyword)
   const hasKeyword = keyword.trim() !== ''
-  const busy = searchFocused || hovered || tip !== null
+  const picked = pickNudge({ summary, lastSearch, isAuthenticated })
+  // Lời mời "tìm tiếp" chạy lại tìm kiếm ở trang chủ; các lời mời khác là đường dẫn.
+  const nudge = picked?.search
+    ? { text: picked.text, onClick: () => onResumeSearch?.(picked.search.q, picked.search.by) }
+    : picked
+  const intro = useIntro({ loading, fullName: user?.full_name, paused: bubbleHovered })
+  const introBubble =
+    intro.stage === 'greeting' ? { text: intro.greeting } : intro.stage === 'nudge' ? nudge : null
+  const busy = searchFocused || hovered || bubbleHovered || tip !== null || introBubble !== null
   useLookAtPointer(rigRef)
 
   // Đang được chú ý (ô tìm kiếm, rê chuột, đang nói) thì đứng yên tại chỗ, không đổi nhịp.
@@ -96,14 +126,16 @@ export default function HomeHeroMascot({ keyword = '', searchFocused = false }) 
   }, [travelling])
 
   useEffect(() => {
-    if (tip === null) return undefined
-    const timer = window.setTimeout(() => setTip(null), BUBBLE_MS)
+    if (tip === null || bubbleHovered) return undefined
+    const timer = window.setTimeout(() => setTip(null), tip.href || tip.onClick ? ACTION_BUBBLE_MS : BUBBLE_MS)
     return () => window.clearTimeout(timer)
-  }, [tip])
+  }, [tip, bubbleHovered])
 
   function handleClick() {
     if (travelling) return
-    setTip(TIPS[tipIndex.current % TIPS.length]({ site: siteName }))
+    intro.skip()
+    const tips = [...(nudge ? [nudge] : []), ...TIPS.map((tipText) => ({ text: tipText({ site: siteName }) }))]
+    setTip(tips[tipIndex.current % tips.length])
     tipIndex.current += 1
     setHopping(true)
   }
@@ -119,11 +151,16 @@ export default function HomeHeroMascot({ keyword = '', searchFocused = false }) 
     if (typing) look = { emotion: 'thinking', pose: 'neutral', gaze: 'down' }
     else if (hasKeyword) {
       look = { emotion: 'success', pose: 'thumbsUp', talking: true }
-      bubble = m.candidate_home_mascot_ready()
+      bubble = { text: m.candidate_home_mascot_ready() }
     } else {
       look = { emotion: 'happy', pose: 'neutral', gaze: 'down', talking: true }
-      bubble = m.candidate_home_mascot_ask()
+      bubble = { text: m.candidate_home_mascot_ask() }
     }
+  } else if (introBubble) {
+    look = intro.stage === 'greeting'
+      ? { emotion: 'happy', pose: 'wave', talking: true }
+      : { emotion: 'success', pose: 'thumbsUp', talking: true }
+    bubble = introBubble
   } else if (travelling) look = { emotion: 'happy', pose: 'neutral' }
   else if (hovered) look = { emotion: 'happy', pose: 'wave' }
 
@@ -154,15 +191,20 @@ export default function HomeHeroMascot({ keyword = '', searchFocused = false }) 
           pose={look.pose}
           gaze={look.gaze}
           talking={look.talking}
+          alive
           float
           blink
           shadow="floating"
         />
       </button>
       {bubble && (
-        <span key={bubble} className="home-hero-mascot__bubble">
-          {bubble}
-        </span>
+        <MascotBubble
+          key={bubble.text}
+          bubble={bubble}
+          tail={side === 'right' ? 'right' : 'left'}
+          className="home-hero-mascot__bubble"
+          onHover={setBubbleHovered}
+        />
       )}
     </div>
   )
