@@ -9,7 +9,7 @@ from common.errors import DomainError
 
 from ..domain import UNCOUNTED_GROUPS, normalize_skill_name
 from ..models import Skill, SkillGroup, merge_preview, merge_rows
-from ..signals import skill_merged
+from ..signals import skill_merged, skills_changed
 
 
 class SkillGroupLocked(DomainError):
@@ -94,9 +94,14 @@ def update_skill(*, actor, skill, **changes):
         changes['aliases'] = _clean_aliases(
             changes['aliases'], name=changes.get('name', skill.name), exclude_pk=skill.pk
         )
+    renamed_or_regrouped = changes.get('name', skill.name) != skill.name or (
+        'group' in changes and changes['group'] != skill.group
+    )
     for field, value in changes.items():
         setattr(skill, field, value)
     skill.save()
+    if renamed_or_regrouped:
+        skills_changed.send(sender=Skill, skill_ids=[skill.pk])
     _audit(actor, 'skill.update', skill, {'fields': sorted(changes)})
     return skill
 
@@ -105,6 +110,8 @@ def bulk_update_skills(*, actor, skills, **changes):
     """Gán nhóm hoặc ẩn/hiện nhiều kỹ năng trong một câu lệnh."""
     ids = sorted(skill.pk for skill in skills)
     updated = Skill.objects.filter(pk__in=ids).update(**changes)
+    if 'group' in changes:
+        skills_changed.send(sender=Skill, skill_ids=ids)
     record_admin_action(
         actor=actor,
         action='skill.bulk_update',
