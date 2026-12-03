@@ -17,7 +17,7 @@ import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
 import { METHOD_OPTIONS, STATUS_OPTIONS, SUMMARY_TILES } from '../model/domain-review-options'
 import AdminCompanyDomainDetailSheet from './AdminCompanyDomainDetailSheet'
-import { DOMAIN_CLAIM_CSV_COLUMNS, domainClaimColumns } from './domain-claim-columns'
+import { DOMAIN_CLAIM_EXPORT_COLUMNS, domainClaimColumns } from './domain-claim-columns'
 import DomainReviewDialog from './DomainReviewDialog'
 
 const PAGE_SIZE = 20
@@ -102,7 +102,7 @@ export default function AdminCompanyDomainReview() {
             // Bộ lọc giữ trong state cục bộ nên không có liên kết chia sẻ.
             <DataActions
               rows={claimsQuery.data?.results || []}
-              columns={DOMAIN_CLAIM_CSV_COLUMNS}
+              columns={DOMAIN_CLAIM_EXPORT_COLUMNS}
               filename={`xac-minh-ten-mien-trang-${filters.page}`}
               onRefresh={() => Promise.all([claimsQuery.refetch(), summaryQuery.refetch()])}
               refreshing={claimsQuery.isFetching || summaryQuery.isFetching}

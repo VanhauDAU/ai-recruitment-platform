@@ -36,7 +36,7 @@ const STATUS_ICONS = {
 }
 const CREATE_PATH = employerAppPath('/chien-dich/tao-moi')
 // Chỉ số đếm như bảng; không xuất tên ứng viên của ảnh đại diện.
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'name', label: m.employer_campaign_list_col_campaign() },
   { label: m.employer_campaign_list_col_period(), value: campaignPeriodLabel },
   { label: m.employer_campaign_list_col_status(), value: (campaign) => CAMPAIGN_STATUS_LABELS[campaign.status] || campaign.status },
@@ -162,7 +162,7 @@ export default function CampaignList() {
               {list.hasFilters && <Button variant="ghost" onClick={list.clear}>{m.employer_campaign_list_clear_filters()}</Button>}
               <DataActions
                 rows={data?.results}
-                columns={CSV_COLUMNS}
+                columns={EXPORT_COLUMNS}
                 filename={`chien-dich-trang-${list.page}`}
                 exportLabel={m.employer_campaign_list_export_scope({ count: data?.results?.length || 0, page: list.page })}
                 onRefresh={() => campaignsQuery.refetch()}

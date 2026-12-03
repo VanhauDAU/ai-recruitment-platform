@@ -20,7 +20,7 @@ const PAGE_SIZE = 20
 const SOURCES = { builder: m.admin_cv_source_builder, uploaded: m.admin_cv_source_uploaded, imported: m.admin_cv_source_imported }
 const STATUSES = { draft: m.admin_cv_cv_draft, published: m.admin_cv_cv_published, archived: m.admin_cv_cv_archived }
 // Chỉ thông tin quản lý như trên bảng, không có nội dung CV.
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'public_id', label: m.admin_cv_col_cv_id() },
   { key: 'candidate_public_id', label: m.admin_cv_col_candidate_id() },
   { key: 'template_name', label: m.admin_cv_col_template() },
@@ -128,7 +128,7 @@ export default function AdminCvUserCvs() {
           end={(
             <DataActions
               rows={cvs}
-              columns={CSV_COLUMNS}
+              columns={EXPORT_COLUMNS}
               filename={`cv-ung-vien-trang-${list.page}`}
               exportLabel={m.admin_cv_user_cvs_export({ count: cvs.length, page: list.page })}
               onRefresh={() => query.refetch()}

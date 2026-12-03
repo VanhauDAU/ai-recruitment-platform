@@ -230,7 +230,15 @@ class CampaignHealthApiTests(HealthFixtures, TestCase):
             workbook.sheetnames,
             ['Tổng quan', 'Phễu', 'Nguồn và chi phí', 'Theo ngày', 'Tin tuyển dụng'],
         )
-        self.assertEqual(workbook['Tổng quan']['B1'].value, 'Tuyển kỹ thuật')
+        overview = workbook['Tổng quan']
+        self.assertEqual(overview['A5'].value, 'Báo cáo chiến dịch tuyển dụng · Tuyển kỹ thuật')
+        rows = {
+            row[1]: row[2]
+            for row in overview.iter_rows(values_only=True)
+            if isinstance(row[0], int)
+        }
+        self.assertIn('Tổng hồ sơ', rows)
+        self.assertNotIn('Chiến dịch', rows)
 
     def pdf_result(self, token, **params):
         return self.client.get(

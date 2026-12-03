@@ -67,7 +67,7 @@ const COLUMNS = [
   },
 ]
 
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { label: m.admin_alerts_col_alert(), value: (alert) => securityAlertRuleLabel(alert.rule) },
   { label: m.admin_security_col_severity(), value: (alert) => securityAlertSeverityLabel(alert.severity) },
   { key: 'user_email', label: m.admin_security_col_account() },
@@ -132,7 +132,7 @@ export default function SecurityAlerts() {
           end={(
             <DataActions
               rows={alerts}
-              columns={CSV_COLUMNS}
+              columns={EXPORT_COLUMNS}
               filename={`canh-bao-bao-mat-trang-${list.page}`}
               exportLabel={m.admin_alerts_export({ count: alerts.length, page: list.page })}
               onRefresh={() => Promise.all([query.refetch(), summary.refetch()])}

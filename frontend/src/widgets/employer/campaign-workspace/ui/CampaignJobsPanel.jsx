@@ -24,7 +24,7 @@ const filterJobs = (jobs, status) => (status ? jobs.filter(STATUS_FILTERS[status
 
 // Tin không có số đo (`available` false) để trống như dấu "—" trên bảng.
 const metric = (key) => (job) => (job.available ? job[key] : '')
-function csvColumns(campaignPaused) {
+function exportColumns(campaignPaused) {
   return [
     { label: m.employer_campaign_jobs_col_job(), value: (job) => job.title || m.employer_campaign_untitled_draft() },
     { label: m.employer_campaign_list_col_status(), value: (job) => jobStatusText(job, campaignPaused) },
@@ -218,7 +218,7 @@ export default function CampaignJobsPanel({ publicId, campaign, candidateDataAcc
                     </div>
                     <DataActions
                       rows={rows}
-                      columns={csvColumns(paused)}
+                      columns={exportColumns(paused)}
                       filename={`${campaign?.name || 'chien-dich'}-hieu-qua-theo-tin`}
                       exportLabel={m.employer_campaign_jobs_export({ count: rows.length })}
                       onRefresh={() => query.refetch()}

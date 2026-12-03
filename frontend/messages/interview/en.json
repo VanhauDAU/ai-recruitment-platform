@@ -155,5 +155,5 @@
   "interview_csv_candidate": "Candidate",
   "interview_csv_job": "Job",
   "interview_csv_people": "Interviewers",
-  "interview_export_scope": "Export the {count} interviews shown as CSV"
+  "interview_export_scope": "Export the {count} interviews shown to Excel"
 }

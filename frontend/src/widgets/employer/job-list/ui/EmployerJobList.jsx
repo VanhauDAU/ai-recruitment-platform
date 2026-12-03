@@ -45,8 +45,8 @@ const ATTENTION_FILTERS = [
   { value: 'unviewed', label: m.employer_job_list_attention_unviewed },
   { value: 'expiring', label: m.employer_job_list_attention_expiring },
 ]
-// CSV chỉ gồm số liệu bảng đã hiện; không có tên ứng viên của ô "Ứng viên gần đây".
-const CSV_COLUMNS = [
+// Excel chỉ gồm số liệu bảng đã hiện; không có tên ứng viên của ô "Ứng viên gần đây".
+const EXPORT_COLUMNS = [
   { key: 'code', label: m.employer_job_list_csv_code() },
   { label: m.employer_job_list_col_job(), value: jobDisplayTitle },
   { label: m.employer_job_list_col_status(), value: (job) => employerJobStatus(job).label },
@@ -121,7 +121,7 @@ export default function EmployerJobList() {
               {hasFilters && <Button variant="ghost" onClick={list.clear}>{m.employer_job_list_clear_filters()}</Button>}
               <DataActions
                 rows={page?.results}
-                columns={CSV_COLUMNS}
+                columns={EXPORT_COLUMNS}
                 filename={`tin-tuyen-dung-trang-${list.page}`}
                 exportLabel={m.employer_job_list_export_scope({ count: page?.results?.length || 0, page: list.page })}
                 onRefresh={() => jobsQuery.refetch()}

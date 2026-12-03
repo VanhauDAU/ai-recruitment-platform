@@ -17,8 +17,8 @@ function aliasesCell(aliases) {
   )
 }
 
-/** Cột CSV của bảng kỹ năng: chữ thuần, cùng nhãn với bảng. */
-export const SKILL_CSV_COLUMNS = [
+/** Cột Excel của bảng kỹ năng: chữ thuần, cùng nhãn với bảng. */
+export const SKILL_EXPORT_COLUMNS = [
   { key: 'name', label: m.admin_catalog_col_name() },
   { key: 'group_name', label: m.admin_catalog_col_group() },
   { key: 'aliases', label: m.admin_catalog_col_aliases() },

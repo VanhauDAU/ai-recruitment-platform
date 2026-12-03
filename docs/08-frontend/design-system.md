@@ -45,7 +45,7 @@ Tone dùng chung cho Badge, StatusDot, Alert, Progress: `neutral`, `brand`, `suc
 | Nhóm nội dung có viền | `Panel` (không lồng Panel trong Panel) | Card lồng Card |
 | Danh sách có lọc | `useListParams` + `Toolbar` + `StatTiles`/`FilterChips` + `DataTable` + `Pagination` + `QueryState` | lọc tự viết trong page |
 | Sắp xếp | tiêu đề cột của DataTable (`sortField`, `aria-sort`); danh sách server trả trọn thì `shared/lib/sort-rows.js` | Select sắp xếp riêng |
-| Tải lại / xuất CSV / in một bảng | `DataActions` (`shared/ui/data-table`) ở `end` của `Toolbar` | nút tự dựng từng màn |
+| Tải lại / xuất Excel / in một bảng | `DataActions` (`shared/ui/data-table`) ở `end` của `Toolbar`; nút xuất riêng của trang dùng `ExportButton` (`tone="excel"` xanh Excel, `tone="print"` xanh dương) | nút tự dựng từng màn |
 | Hành động quản trị cần lý do/tác động | `ActionDialog` (truyền `form` của `useAppForm`) + `ReasonField` + `ImpactFacts` (`shared/ui/confirm-action`) | Dialog + Textarea tự dựng |
 | Trạng thái domain | `ApplicationStatusBadge`, `JobStatusBadge`, `CampaignStatusBadge`, `InterviewStub` (entity) | map màu riêng từng màn |
 | Tải / lỗi / trống | `QueryState` (skeleton, Alert + Thử lại, `EmptyState`) | Skeleton/Alert/Empty viết tay |

@@ -17,7 +17,7 @@ import {
 } from './EventFeed'
 
 const FILTER_KEYS = ['category', 'days']
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'occurred_at', label: m.employer_workspace_csv_time() },
   { label: m.employer_workspace_csv_category(), value: (activity) => eventCategory(activity.category).label },
   { key: 'summary', label: m.employer_workspace_activity_csv_summary() },
@@ -82,7 +82,7 @@ export default function EmployerActivityFeed() {
         />
         <DataActions
           rows={page?.results}
-          columns={CSV_COLUMNS}
+          columns={EXPORT_COLUMNS}
           filename={`lich-su-hoat-dong-trang-${list.page}`}
           exportLabel={m.employer_workspace_export_scope({ count: page?.results?.length || 0, page: list.page })}
           onRefresh={() => query.refetch()}

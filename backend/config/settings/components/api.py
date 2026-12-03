@@ -73,6 +73,7 @@ REST_FRAMEWORK = {
         'avatar_upload': '20/hour',
         'privacy_data_request': '10/day',
         'audit_log_export': '10/hour',
+        'table_export': '60/hour',
         'login': '5/min',
         'mfa_verify': '10/min',
         'register': '5/min',

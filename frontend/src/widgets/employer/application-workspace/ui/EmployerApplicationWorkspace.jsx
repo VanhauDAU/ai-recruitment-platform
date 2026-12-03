@@ -1,16 +1,17 @@
 import { useIsFetching, useMutation, useQueryClient } from '@tanstack/react-query'
-import { DownloadIcon, EyeIcon, FlagIcon, LayersIcon, MailIcon, ThumbsUpIcon, UsersIcon } from 'lucide-react'
+import { EyeIcon, FlagIcon, LayersIcon, MailIcon, ThumbsUpIcon, UsersIcon } from 'lucide-react'
 import { lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router'
-import { applicationKeys, exportRecruiterApplications, RECRUITER_APPLICATION_CSV_COLUMNS } from '@/entities/application/application'
+import { applicationKeys, exportRecruiterApplications, RECRUITER_APPLICATION_PRINT_COLUMNS } from '@/entities/application/application'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { formatNumber } from '@/shared/lib/format'
 import { toast } from '@/shared/lib/toast'
-import { Badge, Button, LoadingState, SkeletonText } from '@/shared/ui/core'
+import { Badge, LoadingState, SkeletonText } from '@/shared/ui/core'
 import DataActions from '@/shared/ui/data-table/DataActions'
+import ExportButton from '@/shared/ui/data-table/ExportButton'
 import { Page, PageHeader, Panel, StatTiles } from '@/shared/ui/layout'
 import { scopeBack, STATUS_TILES } from '../model/application-workspace'
 import useApplicationWorkspace from '../model/use-application-workspace'
@@ -59,7 +60,7 @@ function scopeChips(workspace) {
   ))
 }
 
-// Xuất CSV do ExportButton làm ở server (cả bộ lọc, không chỉ trang đang xem); ở đây tải lại
+// Xuất Excel do ApplicationExportButton làm ở server (cả bộ lọc, không chỉ trang đang xem); ở đây tải lại
 // danh sách, số đếm, cột Kanban và in các hồ sơ của trang đang xem.
 function WorkspaceDataActions({ rows }) {
   const queryClient = useQueryClient()
@@ -67,7 +68,7 @@ function WorkspaceDataActions({ rows }) {
   return (
     <DataActions
       rows={rows}
-      columns={RECRUITER_APPLICATION_CSV_COLUMNS}
+      columns={RECRUITER_APPLICATION_PRINT_COLUMNS}
       allowExport={false}
       onRefresh={() => queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterLists() })}
       refreshing={fetching}
@@ -75,16 +76,16 @@ function WorkspaceDataActions({ rows }) {
   )
 }
 
-function ExportButton({ workspace }) {
+function ApplicationExportButton({ workspace }) {
   const exportMutation = useMutation({
     mutationFn: () => exportRecruiterApplications({ ...workspace.filterParams, ordering: workspace.ordering || 'newest' }),
     onSuccess: ({ blob, filename }) => triggerBlobDownload(blob, filename),
     onError: (error) => toast.error(getApiErrorMessage(error, m.employer_workspace_app_export_failed())),
   })
   return (
-    <Button icon={<DownloadIcon aria-hidden />} loading={exportMutation.isPending} onClick={() => exportMutation.mutate()}>
+    <ExportButton tone="excel" aria-label={m.employer_workspace_app_export()} loading={exportMutation.isPending} onClick={() => exportMutation.mutate()}>
       {m.employer_workspace_app_export()}
-    </Button>
+    </ExportButton>
   )
 }
 
@@ -109,7 +110,7 @@ export default function EmployerApplicationWorkspace() {
         actions={(
           <>
             <WorkspaceDataActions rows={view === 'list' ? workspace.applications : undefined} />
-            <ExportButton workspace={workspace} />
+            <ApplicationExportButton workspace={workspace} />
           </>
         )}
       />

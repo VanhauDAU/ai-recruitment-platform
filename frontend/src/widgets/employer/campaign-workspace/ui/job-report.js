@@ -8,7 +8,7 @@ export const JOB_STATUS = {
   closed: { label: () => m.employer_campaign_jobs_status_closed(), tone: 'neutral' },
 }
 
-/** Nhãn chữ của ô trạng thái (JobStatus) cho CSV, cùng thứ tự ưu tiên. */
+/** Nhãn chữ của ô trạng thái (JobStatus) cho Excel, cùng thứ tự ưu tiên. */
 export function jobStatusText(job, campaignPaused) {
   if (job.status === 'active' && job.visibility_held) return m.employer_campaign_jobs_hidden()
   if (job.is_expired) return m.employer_campaign_jobs_expired()

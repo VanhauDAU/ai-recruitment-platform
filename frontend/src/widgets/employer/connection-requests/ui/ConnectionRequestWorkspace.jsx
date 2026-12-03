@@ -19,7 +19,7 @@ const STATUS = {
 
 const statusOf = (invitation) => STATUS[invitation.status] ?? STATUS.pending
 // Ứng viên chỉ có mã ẩn danh như trên bảng.
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'code', label: m.employer_workspace_conn_col_candidate() },
   { label: m.employer_workspace_conn_col_job(), value: (invitation) => invitation.job?.title },
   { label: m.employer_workspace_conn_filter_campaign(), value: (invitation) => invitation.campaign?.name || m.employer_workspace_conn_no_campaign() },
@@ -148,7 +148,7 @@ export default function ConnectionRequestWorkspace() {
         <p className="m-0 text-[13px] text-fg-muted">{m.employer_workspace_conn_found({ count: formatNumber(total) })}</p>
         <DataActions
           rows={query.data?.results}
-          columns={CSV_COLUMNS}
+          columns={EXPORT_COLUMNS}
           filename={`yeu-cau-ket-noi-trang-${workspace.page}`}
           exportLabel={m.employer_workspace_export_scope({ count: query.data?.results?.length || 0, page: workspace.page })}
           onRefresh={() => query.refetch()}

@@ -12,7 +12,7 @@ import DataActions from '@/shared/ui/data-table/DataActions'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 
 const PAGE_SIZE = 20
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'candidate_name', label: m.employer_workspace_app_candidate() },
   { key: 'candidate_email', label: m.employer_workspace_csv_email() },
   { key: 'source_job_title', label: m.employer_workspace_csv_source_job() },
@@ -66,7 +66,7 @@ export default function TalentPoolList() {
         end={(
           <DataActions
             rows={query.data?.results}
-            columns={CSV_COLUMNS}
+            columns={EXPORT_COLUMNS}
             filename={`kho-ung-vien-trang-${list.page}`}
             exportLabel={m.employer_workspace_export_scope({ count: query.data?.results?.length || 0, page: list.page })}
             onRefresh={() => query.refetch()}

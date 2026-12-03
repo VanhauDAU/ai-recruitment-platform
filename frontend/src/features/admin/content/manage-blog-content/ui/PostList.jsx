@@ -12,7 +12,7 @@ import { STATUS_OPTIONS } from '../model/post-status'
 import { usePostStatusAction } from '../model/use-post-status-action'
 import PostActionMenu from './PostActionMenu'
 import PostStatusDialog from './PostStatusDialog'
-import { POST_CSV_COLUMNS, postColumns } from './post-columns'
+import { POST_EXPORT_COLUMNS, postColumns } from './post-columns'
 
 const PAGE_SIZE = 20
 const DEFAULT_ORDERING = '-updated_at'
@@ -72,7 +72,7 @@ export default function PostList() {
               {list.hasFilters && <Button variant="ghost" onClick={list.clear}>Xóa bộ lọc</Button>}
               <DataActions
                 rows={rows}
-                columns={POST_CSV_COLUMNS}
+                columns={POST_EXPORT_COLUMNS}
                 filename={`bai-viet-trang-${list.page}`}
                 exportLabel={m.admin_blog_export_page({ count: rows.length, page: list.page })}
                 refreshing={postsQuery.isFetching || summaryQuery.isFetching}

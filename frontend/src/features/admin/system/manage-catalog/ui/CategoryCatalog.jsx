@@ -28,8 +28,8 @@ const TYPE_OPTIONS = [
   ...Object.entries(CATEGORY_TYPES).map(([value, type]) => ({ value, label: type.label() })),
 ]
 const FILTER_CLASS = 'min-w-36 flex-1 sm:flex-none sm:w-48'
-// CSV xuất cả cây đang lọc thành dòng phẳng; `parentName` ghép từ danh sách gốc.
-const CSV_COLUMNS = [
+// Excel xuất cả cây đang lọc thành dòng phẳng; `parentName` ghép từ danh sách gốc.
+const EXPORT_COLUMNS = [
   { key: 'name', label: m.admin_catalog_col_name() },
   { key: 'name_en', label: m.admin_catalog_name_en() },
   { label: m.admin_catalog_col_type(), value: (category) => CATEGORY_TYPES[category.category_type]?.label() || category.category_type },
@@ -68,7 +68,7 @@ export default function CategoryCatalog() {
   )
   const allBranches = useMemo(() => branchKeys(visible), [visible])
   const openKeys = new Set(filtering ? allBranches : expanded)
-  const csvRows = useMemo(() => {
+  const exportRows = useMemo(() => {
     const names = new Map(categories.map((category) => [category.id, category.name]))
     return visibleRows(visible, new Set(allBranches)).map((category) => ({ ...category, parentName: names.get(category.parent) }))
   }, [categories, visible, allBranches])
@@ -191,8 +191,8 @@ export default function CategoryCatalog() {
             <Button variant="primary" icon={<PlusIcon aria-hidden />} onClick={() => setEditing({ parent: null })}>{m.admin_catalog_add_group()}</Button>
             {/* Bộ lọc giữ trong state cục bộ nên không có liên kết chia sẻ. */}
             <DataActions
-              rows={csvRows}
-              columns={CSV_COLUMNS}
+              rows={exportRows}
+              columns={EXPORT_COLUMNS}
               filename="nganh-nghe"
               onRefresh={() => query.refetch()}
               refreshing={query.isFetching}

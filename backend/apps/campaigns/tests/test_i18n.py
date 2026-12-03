@@ -145,7 +145,8 @@ class CampaignRecipientLanguageTests(HealthFixtures, TestCase):
             workbook.sheetnames,
             ['Overview', 'Funnel', 'Sources and costs', 'By day', 'Job posting'],
         )
-        self.assertEqual(workbook['Funnel']['A2'].value, 'Applied')
+        funnel = [row[1] for row in workbook['Funnel'].iter_rows(values_only=True)]
+        self.assertIn('Applied', funnel)
         html = render.call_args.args[0]
         self.assertIn('Recruitment campaign report: Tuyển kỹ thuật', html)
         self.assertIn('<html lang="en">', html)

@@ -76,7 +76,7 @@ const COLUMNS = [
     ),
   },
 ]
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'position_name', label: m.admin_cv_col_position() },
   { key: 'industry_name', label: m.admin_cv_col_industry() },
   { label: m.admin_cv_col_sections(), value: (row) => (row.section_preset?.length ? m.admin_cv_sections_chosen({ count: row.section_preset.length }) : m.admin_cv_default()) },
@@ -123,7 +123,7 @@ function PositionList({ onGenerate }) {
           <>
             <DataActions
               rows={pageRows}
-              columns={CSV_COLUMNS}
+              columns={EXPORT_COLUMNS}
               filename={`vi-tri-cv-trang-${list.page}`}
               exportLabel={m.admin_cv_positions_export({ count: pageRows.length, page: list.page })}
               onRefresh={() => Promise.all([positions.refetch(), coverage.refetch()])}

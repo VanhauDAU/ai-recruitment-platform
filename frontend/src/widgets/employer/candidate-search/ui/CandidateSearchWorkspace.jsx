@@ -17,7 +17,7 @@ import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Button, Checkbox, EmptyState, Pagination, SearchInput, Sheet, SkeletonText } from '@/shared/ui/core'
 import DataActions from '@/shared/ui/data-table/DataActions'
 import { Page, PageHeader, Panel, Toolbar } from '@/shared/ui/layout'
-import { CANDIDATE_CSV_COLUMNS } from '../lib/candidate-text'
+import { CANDIDATE_EXPORT_COLUMNS } from '../lib/candidate-text'
 import CandidateCard from './CandidateCard'
 import CandidateFilters from './CandidateFilters'
 import './candidate-search.css'
@@ -163,7 +163,7 @@ export default function CandidateSearchWorkspace() {
             end={(
               <DataActions
                 rows={data.results}
-                columns={CANDIDATE_CSV_COLUMNS}
+                columns={CANDIDATE_EXPORT_COLUMNS}
                 filename={`tim-cv-trang-${list.page}`}
                 exportLabel={m.employer_workspace_export_scope({ count: data.results.length, page: list.page })}
                 onRefresh={jobPublicId ? () => searchQuery.refetch() : undefined}

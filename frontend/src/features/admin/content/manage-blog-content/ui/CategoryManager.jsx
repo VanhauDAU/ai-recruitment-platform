@@ -18,7 +18,7 @@ import { useSortableReorder } from '../model/use-sortable-reorder'
 import CategoryFormDialog from './CategoryFormDialog'
 import SortableList from './SortableList'
 
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'name', label: m.admin_blog_category_col_name() },
   { label: m.admin_blog_category_col_slug(), value: (category) => `/${category.slug}` },
   { label: m.admin_blog_category_col_posts(), value: (category) => category.post_count ?? 0 },
@@ -56,7 +56,7 @@ export default function CategoryManager() {
         <>
           <DataActions
             rows={rows}
-            columns={CSV_COLUMNS}
+            columns={EXPORT_COLUMNS}
             filename="danh-muc-bai-viet"
             exportLabel={m.admin_blog_category_export({ count: rows.length })}
             onRefresh={() => query.refetch()}

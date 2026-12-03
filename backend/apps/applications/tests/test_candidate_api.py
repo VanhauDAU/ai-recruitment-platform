@@ -9,6 +9,7 @@ from django.db.models.deletion import ProtectedError
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from openpyxl import load_workbook
 from rest_framework.test import APIClient, APITestCase
 
 from apps.accounts.services import issue_tokens
@@ -569,8 +570,13 @@ class CandidateApplicationTests(APITestCase):
         self.assertEqual(listed.data['count'], 1)
         self.assertEqual(listed.data['results'][0]['public_id'], second.data['public_id'])
         self.assertEqual(exported.status_code, 200)
-        self.assertEqual(exported['Content-Type'], 'text/csv; charset=utf-8')
-        self.assertEqual(len(exported.content.decode('utf-8-sig').splitlines()), 2)
+        self.assertEqual(
+            exported['Content-Type'],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        )
+        sheet = load_workbook(BytesIO(exported.content)).active
+        emails = [row[2] for row in sheet.iter_rows(values_only=True) if isinstance(row[0], int)]
+        self.assertEqual(emails, [self.candidate.email])
         received_events = CampaignActivity.objects.filter(
             campaign=campaign,
             event_type=CampaignActivity.EventType.APPLICATION_RECEIVED,

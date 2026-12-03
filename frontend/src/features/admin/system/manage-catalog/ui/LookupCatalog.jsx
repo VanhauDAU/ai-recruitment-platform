@@ -130,7 +130,7 @@ export default function LookupCatalog({ kind }) {
       },
     },
   ].filter(Boolean)
-  const csvColumns = [
+  const exportColumns = [
     { key: 'name', label: m.admin_catalog_col_name() },
     config.extra === 'category' && {
       label: m.admin_catalog_benefit_category(),
@@ -175,7 +175,7 @@ export default function LookupCatalog({ kind }) {
             {/* Ô tìm giữ trong state cục bộ nên không có liên kết chia sẻ. */}
             <DataActions
               rows={visible}
-              columns={csvColumns}
+              columns={exportColumns}
               filename={config.file}
               onRefresh={() => query.refetch()}
               refreshing={query.isFetching}

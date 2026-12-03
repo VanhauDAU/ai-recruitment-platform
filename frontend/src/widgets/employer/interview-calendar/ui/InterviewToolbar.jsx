@@ -25,7 +25,7 @@ const STATUS_OPTIONS = [
 ]
 
 // Các buổi trong khoảng (hoặc lưới tháng) đang xem, đúng các cột của dòng lịch.
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'starts_at', label: m.interview_form_time() },
   { label: m.interview_form_duration(), value: (interview) => m.interview_duration({ minutes: interview.duration_minutes }) },
   { label: m.interview_csv_candidate(), value: (interview) => interview.candidate?.name },
@@ -108,7 +108,7 @@ export default function InterviewToolbar({ calendar }) {
         end={(
           <DataActions
             rows={calendar.interviews}
-            columns={CSV_COLUMNS}
+            columns={EXPORT_COLUMNS}
             filename={`lich-phong-van-${dayKey(calendar.from)}-${dayKey(calendar.to)}`}
             exportLabel={m.interview_export_scope({ count: calendar.interviews.length })}
             onRefresh={() => queryClient.invalidateQueries({ queryKey: interviewKeys.all })}

@@ -22,7 +22,7 @@ const ACTIONS = [
   { value: 'block', label: m.admin_ip_action_block() },
   { value: 'allow_admin', label: m.admin_ip_action_allow_admin() },
 ]
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'cidr', label: m.admin_ip_cidr() },
   { label: m.admin_ip_action(), value: (rule) => (rule.action === 'block' ? m.admin_ip_action_block() : m.admin_ip_action_allow_admin()) },
   { key: 'reason', label: m.admin_ip_reason() },
@@ -118,7 +118,7 @@ export default function IpRulesManager() {
         <Alert tone="info" title={m.admin_ip_allow_hint()} className="min-w-0 flex-1 basis-64" />
         <DataActions
           rows={rules}
-          columns={CSV_COLUMNS}
+          columns={EXPORT_COLUMNS}
           filename="quy-tac-ip"
           exportLabel={m.admin_ip_export({ count: rules.length })}
           onRefresh={() => query.refetch()}

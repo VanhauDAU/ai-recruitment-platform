@@ -155,5 +155,5 @@
   "interview_csv_candidate": "Ứng viên",
   "interview_csv_job": "Tin tuyển dụng",
   "interview_csv_people": "Người phỏng vấn",
-  "interview_export_scope": "Xuất CSV {count} buổi phỏng vấn đang hiện"
+  "interview_export_scope": "Xuất Excel {count} buổi phỏng vấn đang hiện"
 }

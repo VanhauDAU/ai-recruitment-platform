@@ -24,7 +24,7 @@ function activityStatusText({ group, metadata = {} }) {
   }
   return metadata.status ? statusLabel(group, metadata.status) : ''
 }
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'occurred_at', label: m.employer_campaign_activity_csv_time() },
   { label: m.employer_campaign_activity_csv_event(), value: (activity) => activity.event_label || activity.event_type || m.employer_campaign_activity_fallback() },
   { label: m.employer_campaign_activity_csv_subject(), value: activityText },
@@ -105,7 +105,7 @@ export default function CampaignActivityPanel({ publicId }) {
           />
           <DataActions
             rows={query.data?.results}
-            columns={CSV_COLUMNS}
+            columns={EXPORT_COLUMNS}
             filename={`hoat-dong-chien-dich-trang-${page}`}
             exportLabel={m.employer_campaign_activity_export_scope({ count: query.data?.results?.length || 0, page })}
             onRefresh={() => query.refetch()}

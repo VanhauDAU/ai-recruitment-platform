@@ -22,7 +22,7 @@ import {
   knowledgeSummaryParams,
   knowledgeViewPatch,
 } from '../model/knowledge-list'
-import { knowledgeColumns, knowledgeCsvColumns } from './knowledge-list-columns'
+import { knowledgeColumns, knowledgeExportColumns } from './knowledge-list-columns'
 
 const PAGE_SIZE = 20
 const TILES = [
@@ -102,7 +102,7 @@ export default function AdminKnowledgeBaseManagement() {
               {list.hasFilters && <Button variant="ghost" onClick={list.clear}>{m.admin_knowledge_list_clear_filters()}</Button>}
               <DataActions
                 rows={rows}
-                columns={knowledgeCsvColumns()}
+                columns={knowledgeExportColumns()}
                 filename={`noi-dung-tro-giup-trang-${list.page}`}
                 exportLabel={m.admin_knowledge_list_export_scope({ count: rows.length, page: list.page })}
                 onRefresh={() => Promise.all([articlesQuery.refetch(), categoriesQuery.refetch(), summaryQuery.refetch()])}

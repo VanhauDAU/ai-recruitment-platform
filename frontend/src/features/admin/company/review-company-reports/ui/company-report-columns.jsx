@@ -8,8 +8,8 @@ import { adminPath } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Badge, Button, IconButton, TextLink } from '@/shared/ui/core'
 
-/** Cột CSV của hàng chờ báo cáo công ty: chữ thuần, cùng nhãn với bảng. */
-export const COMPANY_REPORT_CSV_COLUMNS = [
+/** Cột Excel của hàng chờ báo cáo công ty: chữ thuần, cùng nhãn với bảng. */
+export const COMPANY_REPORT_EXPORT_COLUMNS = [
   { label: m.admin_report_csv_company(), value: (report) => report.company?.display_name },
   { key: 'reason_label', label: m.admin_report_csv_reason() },
   { key: 'section_title', label: m.admin_report_csv_section() },

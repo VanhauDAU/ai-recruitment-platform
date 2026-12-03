@@ -515,18 +515,6 @@ msgstr "not set"
 msgid "Từ %(start)s đến %(end)s"
 msgstr "From %(start)s to %(end)s"
 
-msgid "Tổng quan"
-msgstr "Overview"
-
-msgid "Phễu"
-msgstr "Funnel"
-
-msgid "Nguồn và chi phí"
-msgstr "Sources and costs"
-
-msgid "Theo ngày"
-msgstr "By day"
-
 msgid "Từ %(start)s, tuyển liên tục"
 msgstr "From %(start)s, continuous hiring"
 
@@ -578,14 +566,59 @@ msgstr "Budget used (%)"
 msgid "Xuất lúc"
 msgstr "Exported at"
 
+msgid "Đơn vị"
+msgstr "Organization"
+
+msgid "Thời gian chạy"
+msgstr "Run period"
+
+msgid "Thời gian xuất"
+msgstr "Exported at"
+
+msgid "Tổng quan"
+msgstr "Overview"
+
+msgid "Báo cáo chiến dịch tuyển dụng"
+msgstr "Recruitment campaign report"
+
+msgid "Phễu"
+msgstr "Funnel"
+
+msgid "Phễu tuyển dụng"
+msgstr "Recruitment funnel"
+
+msgid "Nguồn và chi phí"
+msgstr "Sources and costs"
+
+msgid "Nguồn ứng viên và chi phí"
+msgstr "Candidate sources and costs"
+
+msgid "Theo ngày"
+msgstr "By day"
+
+msgid "Hồ sơ nhận theo ngày"
+msgstr "Applications by day"
+
+msgid "Tin tuyển dụng trong chiến dịch"
+msgstr "Job postings in the campaign"
+
+msgid "Chưa tạo được PDF, hãy thử lại sau ít phút."
+msgstr "Could not create the PDF. Please try again in a few minutes."
+
+msgid "Chỉ số"
+msgstr "Metric"
+
+msgid "Giá trị"
+msgstr "Value"
+
 msgid "Bước"
 msgstr "Stage"
 
 msgid "Số hồ sơ"
 msgstr "Applications"
 
-msgid "% so với ứng tuyển"
-msgstr "% of applied"
+msgid "So với ứng tuyển"
+msgstr "Of applications"
 
 msgid "Nguồn"
 msgstr "Source"
@@ -596,8 +629,8 @@ msgstr "Unique clicks"
 msgid "Hồ sơ"
 msgstr "Applications"
 
-msgid "Tỷ lệ nộp (%)"
-msgstr "Apply rate (%)"
+msgid "Tỷ lệ nộp"
+msgstr "Apply rate"
 
 msgid "Đã chi"
 msgstr "Spent"
@@ -622,9 +655,6 @@ msgstr "Openings"
 
 msgid "Hạn nộp"
 msgstr "Deadline"
-
-msgid "Chưa tạo được PDF, hãy thử lại sau ít phút."
-msgstr "Could not create the PDF. Please try again in a few minutes."
 
 msgid "Chiến dịch \"%(campaign)s\" chưa chạy được theo lịch. Mở chiến dịch để xem cần sửa gì."
 msgstr "Campaign \"%(campaign)s\" could not start as scheduled. Open the campaign to see what needs fixing."
@@ -777,6 +807,9 @@ msgstr "View details: %(url)s"
 
 msgid "Phễu hồ sơ"
 msgstr "Application funnel"
+
+msgid "% so với ứng tuyển"
+msgstr "% of applied"
 
 msgid "Hồ sơ theo ngày (30 ngày)"
 msgstr "Applications by day (30 days)"
