@@ -1,6 +1,6 @@
 import { MessageCircleIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Tag } from 'antd'
+import { Alert, Tag } from 'antd'
 import { Link } from 'react-router'
 import {
   applicationKeys,
@@ -17,7 +17,7 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { message } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { MascotEmpty } from '@/shared/ui/mascot'
-import { LoadingState, SkeletonBlock } from '@/shared/ui/core'
+import { Button, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 
 const STATUS_TAGS = {
   accepted: { color: 'success', label: m.candidate_connections_status_accepted },
@@ -43,7 +43,7 @@ function InvitationActions({ invitation, pending, onRespond }) {
       <Button disabled={pending} onClick={() => onRespond(invitation, false)}>
         {m.candidate_connections_decline()}
       </Button>
-      <Button type="primary" loading={pending} onClick={() => onRespond(invitation, true)}>
+      <Button variant="primary" loading={pending} onClick={() => onRespond(invitation, true)}>
         {m.candidate_connections_accept()}
       </Button>
     </div>

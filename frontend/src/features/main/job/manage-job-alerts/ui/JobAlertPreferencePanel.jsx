@@ -1,6 +1,6 @@
 import { CircleCheckIcon, MailIcon, RotateCwIcon, ShieldCheckIcon } from 'lucide-react'
-import { Alert, Button, Switch } from 'antd'
-import { LoadingState, SkeletonBlock } from '@/shared/ui/core'
+import { Alert, Switch } from 'antd'
+import { Button, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 
 function PreferenceRow({ checked, description, disabled, icon, label, loading, onChange }) {
   return (

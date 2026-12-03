@@ -1,7 +1,6 @@
-import { Button, Result } from 'antd'
 import { Link } from 'react-router'
 import { KNOWLEDGE_ROOT } from '@/entities/content/knowledgebase'
-import { SkeletonBlock } from '@/shared/ui/core'
+import { Button, ResultState, SkeletonBlock } from '@/shared/ui/core'
 
 export function KnowledgeLoading() {
   return (
@@ -16,11 +15,11 @@ export function KnowledgeLoading() {
 export function KnowledgeError({ onRetry }) {
   return (
     <div className="knowledge-state">
-      <Result
+      <ResultState
         status="error"
         title="Chưa tải được trung tâm trợ giúp"
-        subTitle="Kết nối có thể đang gián đoạn. Nội dung và lựa chọn của bạn vẫn được giữ nguyên."
-        extra={<Button type="primary" onClick={onRetry}>Thử lại</Button>}
+        description="Kết nối có thể đang gián đoạn. Nội dung và lựa chọn của bạn vẫn được giữ nguyên."
+        action={<Button variant="primary" onClick={onRetry}>Thử lại</Button>}
       />
     </div>
   )
@@ -29,11 +28,11 @@ export function KnowledgeError({ onRetry }) {
 export function KnowledgeNotFound({ title = 'Không tìm thấy nội dung trợ giúp' }) {
   return (
     <div className="knowledge-state">
-      <Result
+      <ResultState
         status="404"
         title={title}
-        subTitle="Nội dung có thể đã được di chuyển, lưu trữ hoặc chưa được công khai."
-        extra={<Link to={KNOWLEDGE_ROOT} className="knowledge-primary-link">Về trung tâm trợ giúp</Link>}
+        description="Nội dung có thể đã được di chuyển, lưu trữ hoặc chưa được công khai."
+        action={<Link to={KNOWLEDGE_ROOT} className="knowledge-primary-link">Về trung tâm trợ giúp</Link>}
       />
     </div>
   )

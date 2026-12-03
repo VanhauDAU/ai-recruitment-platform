@@ -1,6 +1,5 @@
 import { BellIcon, Undo2Icon } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button } from 'antd'
 import dayjs from '@/shared/lib/dayjs'
 import {
   applicationKeys,
@@ -10,7 +9,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
-import { Tooltip } from '@/shared/ui/core'
+import { Button, Tooltip } from '@/shared/ui/core'
 
 /** Remind the recruiter or withdraw one application, as its `actions` allow. */
 export default function CandidateApplicationActions({ application }) {
@@ -44,31 +43,31 @@ export default function CandidateApplicationActions({ application }) {
       {(actions.remind || remindLater) && (
         <Tooltip content={remindLater ? `Bạn có thể nhắc từ ${dayjs(actions.remind_available_at).format('HH:mm DD/MM/YYYY')}` : null}>
           <Button
-            size="small"
-            icon={<BellIcon aria-hidden="true" />}
-            disabled={!actions.remind}
-            loading={remind.isPending}
-            onClick={() => remind.mutate()}
-          >
+ size="xs"
+ icon={<BellIcon aria-hidden="true" />}
+ disabled={!actions.remind}
+ loading={remind.isPending}
+ onClick={() => remind.mutate()}
+ >
             Nhắc NTD
           </Button>
         </Tooltip>
       )}
       {actions.withdraw && (
         <Button
-          size="small"
-          danger
-          icon={<Undo2Icon aria-hidden="true" />}
-          onClick={() => requestConfirmation({
-            title: 'Rút CV ứng tuyển',
-            description: `Nhà tuyển dụng sẽ không xử lý hồ sơ của bạn cho vị trí ${application.job_title} nữa. Bạn có thể ứng tuyển lại sau.`,
-            confirmText: 'Rút CV',
-            cancelText: 'Giữ CV',
-            danger: true,
-            onConfirm: () => withdraw.mutateAsync(),
-            onConfirmError: (error) => message.error(getApiErrorMessage(error, 'Không thể rút CV lúc này.')),
-          })}
-        >
+ size="xs"
+ danger
+ icon={<Undo2Icon aria-hidden="true" />}
+ onClick={() => requestConfirmation({
+ title: 'Rút CV ứng tuyển',
+ description: `Nhà tuyển dụng sẽ không xử lý hồ sơ của bạn cho vị trí ${application.job_title} nữa. Bạn có thể ứng tuyển lại sau.`,
+ confirmText: 'Rút CV',
+ cancelText: 'Giữ CV',
+ danger: true,
+ onConfirm: () => withdraw.mutateAsync(),
+ onConfirmError: (error) => message.error(getApiErrorMessage(error, 'Không thể rút CV lúc này.')),
+ })}
+ >
           Rút CV
         </Button>
       )}

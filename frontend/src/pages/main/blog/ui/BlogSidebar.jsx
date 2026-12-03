@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowRightIcon, SearchIcon } from 'lucide-react'
-import { AutoComplete, Button, Select } from 'antd'
+import { AutoComplete, Select } from 'antd'
 import { Link, useNavigate } from 'react-router'
 import { bannerBackgroundStyle, getBanners } from '@/entities/content/banner'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
@@ -9,6 +9,7 @@ import { getProvinces } from '@/entities/system/location'
 import { blogPostPath, getBlogPinnedPosts } from '@/entities/content/blog'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
+import { Button } from '@/shared/ui/core'
 
 const ALL_PROVINCES = ''
 
@@ -141,7 +142,7 @@ function JobSearchCard() {
             ]}
             className="min-w-0 flex-1"
           />
-          <Button type="primary" aria-label="Tìm việc ngay" title="Tìm việc ngay" icon={<SearchIcon />} onClick={() => submit()} className="!h-8 !w-9 !px-0" />
+          <Button variant="primary" aria-label="Tìm việc ngay" title="Tìm việc ngay" icon={<SearchIcon />} onClick={() => submit()} className="!h-8 !w-9 !px-0" />
         </div>
       </div>
     </section>

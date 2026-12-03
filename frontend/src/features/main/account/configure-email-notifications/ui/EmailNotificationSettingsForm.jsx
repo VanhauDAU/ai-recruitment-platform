@@ -1,5 +1,5 @@
 import { CircleAlertIcon, LockIcon, RotateCwIcon } from 'lucide-react'
-import { Alert, Button, Switch } from 'antd'
+import { Alert, Switch } from 'antd'
 import { Link } from 'react-router'
 import { PREFERENCE_ISSUES } from '@/entities/notification/candidate-notification-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
@@ -11,7 +11,7 @@ import {
 } from '../model/notification-setting-groups'
 import useNotificationSettings from '../model/use-notification-settings'
 import './notification-settings.css'
-import { SkeletonBlock } from '@/shared/ui/core'
+import { Button, SkeletonBlock } from '@/shared/ui/core'
 
 function SettingsSkeleton() {
   return (

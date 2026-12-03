@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Modal } from 'antd'
+import { Alert, Modal } from 'antd'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import {
@@ -14,6 +14,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
 import { jobAlertErrorCode } from '../model/job-alert-form'
 import JobAlertFormModal from './JobAlertFormModal'
+import { Button } from '@/shared/ui/core'
 
 const CATALOG_STALE_TIME = 10 * 60 * 1000
 
@@ -131,9 +132,9 @@ export default function CreateJobAlertModal({ initialValues, onClose, onCreated,
           description="Danh mục ngành nghề hoặc địa điểm chưa tải được. Vui lòng thử lại."
           action={(
             <Button
-              loading={categoriesQuery.isFetching || provincesQuery.isFetching}
-              onClick={() => Promise.all([categoriesQuery.refetch(), provincesQuery.refetch()])}
-            >
+ loading={categoriesQuery.isFetching || provincesQuery.isFetching}
+ onClick={() => Promise.all([categoriesQuery.refetch(), provincesQuery.refetch()])}
+ >
               Thử lại
             </Button>
           )}

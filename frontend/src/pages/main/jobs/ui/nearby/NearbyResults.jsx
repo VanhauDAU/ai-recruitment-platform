@@ -1,11 +1,11 @@
 import { Fragment } from 'react'
 import { MapPinIcon } from 'lucide-react'
-import { Button, Pagination } from 'antd'
+import { Pagination } from 'antd'
 import { m } from '@/shared/config/i18n'
 import { PAGE_SIZE } from '../../lib/job-list-params'
 import { shortPlaceName } from '../../lib/nearby-params'
 import NearbyJobCard from './NearbyJobCard'
-import { SkeletonBlock } from '@/shared/ui/core'
+import { Button, SkeletonBlock } from '@/shared/ui/core'
 
 function groupHeading(kind, provinceName) {
   if (kind === 'province_wide') return m.candidate_nearby_group_province({ province: shortPlaceName(provinceName || '') })
@@ -59,7 +59,7 @@ export default function NearbyResults({
         )}
         <p>{m.candidate_nearby_empty_text()}</p>
         {expandSuggestion && (
-          <Button type="primary" onClick={() => onExpand(expandSuggestion.radius_km)}>
+          <Button variant="primary" onClick={() => onExpand(expandSuggestion.radius_km)}>
             {m.candidate_nearby_expand({ radius: expandSuggestion.radius_km, count: expandSuggestion.count })}
           </Button>
         )}

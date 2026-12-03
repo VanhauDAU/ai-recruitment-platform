@@ -1,11 +1,12 @@
 import { SearchIcon } from 'lucide-react'
-import { Button, Input } from 'antd'
+import { Input } from 'antd'
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { JobCategoryTreePicker } from '@/entities/job/job'
 import { LocationFilter } from '@/entities/system/location'
 import { SearchDropdown } from '@/features/main/job/search-jobs'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { Button } from '@/shared/ui/core'
 
 export default function JobSearchBar({
   categories,
@@ -80,12 +81,12 @@ export default function JobSearchBar({
             />
           </div>
           <Button
-            type="primary"
-            size="large"
-            aria-label="Tìm kiếm"
-            onClick={() => onRunSearch()}
-            className="job-search-bar__submit md:!h-11 !rounded-lg !font-bold"
-          >
+ variant="primary"
+ size="lg"
+ aria-label="Tìm kiếm"
+ onClick={() => onRunSearch()}
+ className="job-search-bar__submit md:!h-11 !rounded-lg !font-bold"
+ >
             <SearchIcon className="job-search-bar__submit-icon" />
             <span className="job-search-bar__submit-label">Tìm kiếm</span>
           </Button>

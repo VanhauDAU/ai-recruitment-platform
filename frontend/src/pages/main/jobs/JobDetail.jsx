@@ -1,5 +1,4 @@
 import { HeartIcon } from 'lucide-react'
-import { Button, Result } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useLoginPrompt } from '@/features/common/account/auth'
@@ -29,6 +28,7 @@ import JobApplicationClosed from './ui/job-detail/JobApplicationClosed'
 import JobShareRail from './ui/job-detail/JobShareRail'
 import useJobDetailPageData from './model/use-job-detail-page-data'
 import './ui/job-detail/job-detail.css'
+import { LinkButton, ResultState } from '@/shared/ui/core'
 
 export default function JobDetail() {
   const { slug, companySlug } = useParams()
@@ -229,7 +229,7 @@ export default function JobDetail() {
 }
 
 function NotFoundState() {
-  return <Result status="404" title="Không tìm thấy tin tuyển dụng" extra={<Link to="/viec-lam"><Button type="primary">Xem việc làm khác</Button></Link>} />
+  return <ResultState status="404" title="Không tìm thấy tin tuyển dụng" action={<LinkButton to="/viec-lam" variant="primary">Xem việc làm khác</LinkButton>} />
 }
 
 function EmptyRelatedJobs() {

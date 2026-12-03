@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Drawer, Result, Tag } from 'antd'
+import { Drawer, Tag } from 'antd'
 import { Link, useParams } from 'react-router'
 import { BLOG_ROOT, BlogPostContent, blogCategoryPath, formatBlogDate, getBlogCategories, getBlogPost } from '@/entities/content/blog'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
@@ -11,7 +11,7 @@ import BlogRelatedPosts from './ui/BlogRelatedPosts'
 import BlogShareRail from './ui/BlogShareRail'
 import BlogSidebar from './ui/BlogSidebar'
 import BlogToc from './ui/BlogToc'
-import { SkeletonBlock } from '@/shared/ui/core'
+import { ResultState, SkeletonBlock } from '@/shared/ui/core'
 
 export default function BlogDetail() {
   const { slug } = useParams()
@@ -80,10 +80,10 @@ export default function BlogDetail() {
   if (notFound || !post) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-16">
-        <Result
+        <ResultState
           status="404"
           title="Không tìm thấy bài viết"
-          extra={<Link to={BLOG_ROOT} className="text-[var(--brand-primary)]">Về trang {pageTitle}</Link>}
+          action={<Link to={BLOG_ROOT} className="text-[var(--brand-primary)]">Về trang {pageTitle}</Link>}
         />
       </div>
     )

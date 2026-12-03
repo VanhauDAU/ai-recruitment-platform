@@ -1,5 +1,5 @@
 import { FlameIcon, MapPinIcon, SearchIcon } from 'lucide-react'
-import { Button, Input, Typography } from 'antd'
+import { Input, Typography } from 'antd'
 import { useQuery } from '@tanstack/react-query'
 import { lazy, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -21,6 +21,7 @@ import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import './home-mascot.css'
 import './home-motion.css'
+import { Button } from '@/shared/ui/core'
 
 // Khối dưới màn đầu tách chunk riêng: chỉ tải khi cuộn tới (HomeSection).
 const MarketStats = lazy(() => import('./ui/MarketStats'))
@@ -180,13 +181,13 @@ export default function Home() {
                   <LocationFilter value={locationIds} onChange={handleLocationApply} size="large" />
                 </div>
                 <Button
-                  type="primary"
-                  size="large"
-                  aria-label={searchLabel}
-                  icon={compactSearch ? <SearchIcon /> : null}
-                  onClick={handleSearch}
-                  className="home-search-submit !rounded-xl !font-bold !bg-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)] !shadow-lg"
-                >
+ variant="primary"
+ size="lg"
+ aria-label={searchLabel}
+ icon={compactSearch ? <SearchIcon /> : null}
+ onClick={handleSearch}
+ className="home-search-submit !rounded-xl !font-bold !bg-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)] !shadow-lg"
+ >
                   {compactSearch ? null : searchLabel}
                 </Button>
               </div>

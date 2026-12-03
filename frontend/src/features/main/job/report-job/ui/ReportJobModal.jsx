@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { Button, Form, Input, Modal, Select } from 'antd'
+import { Form, Input, Modal, Select } from 'antd'
 import { useEffect } from 'react'
 import {
   JOB_REPORT_REASON_OPTIONS,
@@ -7,6 +7,7 @@ import {
 } from '@/entities/job/job-report'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
+import { Button } from '@/shared/ui/core'
 
 export default function ReportJobModal({
   jobPublicId,
@@ -121,18 +122,18 @@ export default function ReportJobModal({
         </Form.Item>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button
-            className="min-h-11 w-full sm:w-auto"
-            disabled={mutation.isPending}
-            onClick={handleClose}
-          >
+ className="min-h-11 w-full sm:w-auto"
+ disabled={mutation.isPending}
+ onClick={handleClose}
+ >
             Hủy
           </Button>
           <Button
-            className="min-h-11 w-full sm:w-auto"
-            htmlType="submit"
-            loading={mutation.isPending}
-            type="primary"
-          >
+ className="min-h-11 w-full sm:w-auto"
+ type="submit"
+ loading={mutation.isPending}
+ variant="primary"
+ >
             Gửi báo cáo
           </Button>
         </div>

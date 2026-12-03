@@ -1,6 +1,6 @@
 import { MailIcon, RotateCwIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Button, Form, Input, Modal, Radio, Select } from 'antd'
+import { Alert, Form, Input, Modal, Radio, Select } from 'antd'
 import { useEffect } from 'react'
 import { JobCategoryTreePicker } from '@/entities/job/job'
 import { locationQueries } from '@/entities/system/location'
@@ -14,6 +14,7 @@ import {
   jobAlertFormValues,
   jobAlertPayload,
 } from '../model/job-alert-form'
+import { Button } from '@/shared/ui/core'
 
 const POPUP_CLASS_NAME = '!rounded-xl !p-1 !shadow-lg [&_.ant-select-item-option]:!rounded-lg'
 

@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
-import { Button, Checkbox, Form, InputNumber, Radio, Select, Switch } from 'antd'
+import { Checkbox, Form, InputNumber, Radio, Select, Switch } from 'antd'
 import { ListIcon, UserIcon } from 'lucide-react'
 import { RECRUITER_VISIBILITY_QUERY_KEY } from '@/entities/job/candidate-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
@@ -18,6 +18,7 @@ import { useJobPreferenceCatalog } from '../model/use-job-preference-catalog'
 import DesiredPositionTagsInput from './DesiredPositionTagsInput'
 import JobSpecializationPicker from './JobSpecializationPicker'
 import { getIntlLocale } from '@/shared/config/i18n'
+import { Button } from '@/shared/ui/core'
 
 const DROPDOWN_CLASS_NAME = '!rounded-2xl !p-1 !shadow-lg [&_.ant-select-item-option]:!rounded-xl'
 
@@ -104,8 +105,8 @@ export default function JobPreferencesForm({ preference, profile, onProfileSaved
     ? renderFooter({ saving, catalogLoading, onSkip, isValid })
     : (
       <div className="mt-6 flex flex-wrap gap-3">
-        {onSkip && <Button size="large" onClick={onSkip}>Tôi sẽ hoàn thiện sau</Button>}
-        <Button type="primary" htmlType="submit" size="large" loading={saving} disabled={catalogLoading || !isValid}>{submitLabel}</Button>
+        {onSkip && <Button size="lg" onClick={onSkip}>Tôi sẽ hoàn thiện sau</Button>}
+        <Button variant="primary" type="submit" size="lg" loading={saving} disabled={catalogLoading || !isValid}>{submitLabel}</Button>
       </div>
     )
 

@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button } from 'antd'
+import { Alert } from 'antd'
 import { applicationKeys, getMyTalentPools, withdrawFromTalentPool } from '@/entities/application/application'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { message } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
-import { EmptyState, LoadingState, SkeletonBlock } from '@/shared/ui/core'
+import { Button, EmptyState, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 
 /** Which employers keep the candidate's profile, and the right to leave. */
 export default function MyTalentPools() {

@@ -1,5 +1,5 @@
 import { PencilIcon, Trash2Icon } from 'lucide-react'
-import { Button, Switch } from 'antd'
+import { Switch } from 'antd'
 import { Link } from 'react-router'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 import {
@@ -13,6 +13,7 @@ import {
   labelFor,
   jobAlertResultsPath,
 } from '../model/job-alert-form'
+import { Button } from '@/shared/ui/core'
 
 function CriteriaChip({ children }) {
   if (!children) return null
@@ -58,16 +59,16 @@ export default function JobAlertCard({
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <div className="flex items-center gap-0.5">
             <Button
-              type="text"
-              shape="circle"
-              size="small"
-              title="Sửa"
-              aria-label={`Chỉnh sửa ${alert.keyword}`}
-              icon={<PencilIcon />}
-              disabled={interactionsDisabled}
-              onClick={() => onEdit(alert)}
-              className="!h-8 !w-8 !text-slate-500 hover:!bg-[var(--brand-primary-soft)] hover:!text-[var(--brand-primary-hover)]"
-            />
+ variant="ghost"
+ shape="round"
+ size="xs"
+ title="Sửa"
+ aria-label={`Chỉnh sửa ${alert.keyword}`}
+ icon={<PencilIcon />}
+ disabled={interactionsDisabled}
+ onClick={() => onEdit(alert)}
+ className="ds-btn--icon !h-8 !w-8 !text-slate-500 hover:!bg-[var(--brand-primary-soft)] hover:!text-[var(--brand-primary-hover)]"
+ />
             <ConfirmAction
               title="Xóa thông báo"
               description={(
@@ -84,17 +85,17 @@ export default function JobAlertCard({
               onConfirm={() => onDelete(alert)}
             >
               <Button
-                danger
-                type="text"
-                shape="circle"
-                size="small"
-                loading={deleting}
-                title="Xóa"
-                aria-label={`Xóa ${alert.keyword}`}
-                icon={<Trash2Icon />}
-                disabled={interactionsDisabled}
-                className="!h-8 !w-8"
-              />
+ danger
+ variant="ghost"
+ shape="round"
+ size="xs"
+ loading={deleting}
+ title="Xóa"
+ aria-label={`Xóa ${alert.keyword}`}
+ icon={<Trash2Icon />}
+ disabled={interactionsDisabled}
+ className="ds-btn--icon !h-8 !w-8"
+ />
             </ConfirmAction>
           </div>
           <div className="flex items-center gap-2">

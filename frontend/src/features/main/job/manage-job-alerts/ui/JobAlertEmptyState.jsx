@@ -1,5 +1,5 @@
 import { BellIcon, PlusIcon } from 'lucide-react'
-import { Button } from 'antd'
+import { Button } from '@/shared/ui/core'
 
 export default function JobAlertEmptyState({ createBlocked, onCreate }) {
   return (
@@ -10,13 +10,13 @@ export default function JobAlertEmptyState({ createBlocked, onCreate }) {
         Tạo bộ tiêu chí đầu tiên để không bỏ lỡ những cơ hội mới phù hợp.
       </p>
       <Button
-        type="primary"
-        aria-label="Tạo thông báo việc làm mới"
-        icon={<PlusIcon />}
-        disabled={createBlocked}
-        onClick={onCreate}
-        className="mt-5 !rounded-full"
-      >
+ variant="primary"
+ aria-label="Tạo thông báo việc làm mới"
+ icon={<PlusIcon />}
+ disabled={createBlocked}
+ onClick={onCreate}
+ className="mt-5 !rounded-full"
+ >
         Tạo thông báo việc làm mới
       </Button>
     </div>

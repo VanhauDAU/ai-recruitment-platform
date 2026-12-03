@@ -1,7 +1,8 @@
-import { Button, Modal } from 'antd'
+import { Modal } from 'antd'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
 import AiPolicyLink from './AiPolicyLink'
+import { Button } from '@/shared/ui/core'
 
 const BUTTON = '!h-11 !rounded-full !font-bold sm:!h-12'
 
@@ -29,12 +30,12 @@ export default function AiRecommendationConfirmModal({ mode, saving = false, onC
           {enabling ? (
             <>
               <Button className={BUTTON} onClick={onCancel} disabled={saving}>{m.candidate_reco_enable_cancel()}</Button>
-              <Button className={BUTTON} type="primary" loading={saving} onClick={onConfirm}>{m.candidate_reco_enable_confirm()}</Button>
+              <Button className={BUTTON} variant="primary" loading={saving} onClick={onConfirm}>{m.candidate_reco_enable_confirm()}</Button>
             </>
           ) : (
             <>
               <Button className={BUTTON} loading={saving} onClick={onConfirm}>{m.candidate_reco_disable_confirm()}</Button>
-              <Button className={BUTTON} type="primary" onClick={onCancel} disabled={saving}>{m.candidate_reco_disable_keep()}</Button>
+              <Button className={BUTTON} variant="primary" onClick={onCancel} disabled={saving}>{m.candidate_reco_disable_keep()}</Button>
             </>
           )}
         </div>

@@ -1,9 +1,10 @@
 import { SearchIcon } from 'lucide-react'
-import { Button, Input } from 'antd'
+import { Input } from 'antd'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { getJobCategories, JobCategoryTreePicker } from '@/entities/job/job'
 import { LocationFilter } from '@/entities/system/location'
+import { Button } from '@/shared/ui/core'
 
 // Thanh tìm kiếm độc lập cho trang chi tiết: giữ người dùng trong ngữ cảnh
 // tìm việc, nhưng không mang theo state/phụ thuộc phức tạp của trang danh sách.
@@ -58,11 +59,11 @@ export default function JobDetailSearchBar() {
             <LocationFilter value={selectedLocations} onChange={setSelectedLocations} size="large" />
           </div>
           <Button
-            type="primary"
-            size="large"
-            onClick={runSearch}
-            className="!h-11 !rounded-lg !border-white/20 !bg-white !px-7 !font-semibold !text-[var(--brand-primary)] hover:!bg-[var(--brand-primary-soft)]"
-          >
+ variant="primary"
+ size="lg"
+ onClick={runSearch}
+ className="!h-11 !rounded-lg !border-white/20 !bg-white !px-7 !font-semibold !text-[var(--brand-primary)] hover:!bg-[var(--brand-primary-soft)]"
+ >
             Tìm kiếm
           </Button>
         </div>

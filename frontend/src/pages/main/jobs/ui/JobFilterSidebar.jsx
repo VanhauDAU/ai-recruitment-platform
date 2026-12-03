@@ -1,5 +1,5 @@
 import { ChevronDownIcon, ChevronUpIcon, FilterIcon, LandmarkIcon, PinIcon, ZapIcon } from 'lucide-react'
-import { Button, Checkbox, InputNumber, Select } from 'antd'
+import { Checkbox, InputNumber, Select } from 'antd'
 import {
   EMPLOYMENT_TYPE_LABELS,
   EXPERIENCE_YEARS_LABELS,
@@ -11,7 +11,7 @@ import {
 import { m } from '@/shared/config/i18n'
 import { VISIBLE_GROUPS } from '../lib/job-list-params'
 import { FilterSection, FilterSkeleton, MultiChips, SingleChips } from './FilterControls'
-import { Skeleton } from '@/shared/ui/core'
+import { Button, Skeleton } from '@/shared/ui/core'
 
 export default function JobFilterSidebar({
   categoryCheckState,
@@ -190,11 +190,11 @@ export default function JobFilterSidebar({
               <span className="text-sm text-gray-500">triệu</span>
             </div>
             <Button
-              block
-              disabled={!salaryFrom && !salaryTo}
-              onClick={onApplyCustomSalary}
-              className="mt-2 !rounded-full"
-            >
+ block
+ disabled={!salaryFrom && !salaryTo}
+ onClick={onApplyCustomSalary}
+ className="mt-2 !rounded-full"
+ >
               Áp dụng
             </Button>
           </FilterSection>
@@ -239,12 +239,12 @@ export default function JobFilterSidebar({
             : ''}
         </Button>
         <Button
-          block
-          type="primary"
-          icon={<PinIcon />}
-          onClick={onSaveFilter}
-          className="!rounded-full !bg-[var(--brand-primary)] !border-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)]"
-        >
+ block
+ variant="primary"
+ icon={<PinIcon />}
+ onClick={onSaveFilter}
+ className="!rounded-full !bg-[var(--brand-primary)] !border-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)]"
+ >
           Lưu bộ lọc
         </Button>
       </div>

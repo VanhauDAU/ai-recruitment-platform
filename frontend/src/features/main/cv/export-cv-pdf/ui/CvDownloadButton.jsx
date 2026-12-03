@@ -1,9 +1,10 @@
 import { CircleCheckIcon, DownloadIcon, LoaderCircleIcon, RotateCwIcon } from 'lucide-react'
-import { Alert, Button, Modal, Progress } from 'antd'
+import { Alert, Modal, Progress } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { createCvPdfExport, downloadCvPdf, getCvPdfExport, retryCvPdfExport } from '@/entities/cv/cv'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { message } from '@/shared/lib/toast'
+import { Button } from '@/shared/ui/core'
 
 
 /** Tạo PDF từ phiên bản đã lưu rồi tải về; `renderTrigger` đổi kiểu nút theo nơi đặt. */
@@ -68,7 +69,7 @@ export default function CvDownloadButton({ publicId, versionPublicId, title, ren
   return (
     <>
       {renderTrigger ? renderTrigger({ onClick: startDownload }) : (
-        <Button type="primary" shape="round" size="large" icon={<DownloadIcon />} className="!bg-[var(--brand-primary)] hover:!bg-[#009643]" onClick={startDownload}>
+        <Button variant="primary" shape="round" size="lg" icon={<DownloadIcon />} className="!bg-[var(--brand-primary)] hover:!bg-[#009643]" onClick={startDownload}>
           Tải về
         </Button>
       )}

@@ -1,7 +1,8 @@
 import { CircleCheckIcon, CloudUploadIcon, FileTextIcon } from 'lucide-react'
-import { Alert, Button, Upload } from 'antd'
+import { Alert, Upload } from 'antd'
 import { CV_ACCEPT, CV_UPLOAD_STANDARDS } from '../model/cv-upload-standards'
 import { useUploadCv } from '../model/use-upload-cv'
+import { Button } from '@/shared/ui/core'
 
 /** Chọn/kéo thả một tệp CV, kiểm tra sớm rồi tải lên; báo `onUploaded(cv)` khi xong. */
 export default function UploadCvForm({ onUploaded, disabled = false }) {
@@ -52,13 +53,13 @@ export default function UploadCvForm({ onUploaded, disabled = false }) {
 
       <div className="flex justify-center">
         <Button
-          type="primary"
-          size="large"
-          onClick={submit}
-          loading={uploading}
-          disabled={disabled || !file}
-          className="!bg-[var(--brand-primary)] !font-bold disabled:!bg-slate-200"
-        >
+ variant="primary"
+ size="lg"
+ onClick={submit}
+ loading={uploading}
+ disabled={disabled || !file}
+ className="!bg-[var(--brand-primary)] !font-bold disabled:!bg-slate-200"
+ >
           Tải CV lên
         </Button>
       </div>

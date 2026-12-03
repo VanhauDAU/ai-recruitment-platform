@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { CrosshairIcon, FilterIcon, SearchIcon } from 'lucide-react'
-import { Badge, Button, Checkbox, Drawer, Select } from 'antd'
+import { Badge, Checkbox, Drawer, Select } from 'antd'
 import { SALARY_RANGES } from '@/entities/job/job'
 import { searchGeoPlaces } from '@/entities/system/location'
 import { m } from '@/shared/config/i18n'
+import { Button } from '@/shared/ui/core'
 
 // Gói miễn phí của Geoapify (GEOCODING_PROVIDER=geoapify) bắt buộc ghi công cạnh
 // kết quả; nhận ra qua tiền tố ref của gợi ý nên đổi nhà cung cấp không phải sửa đây.
@@ -173,15 +174,15 @@ export default function NearbyFilterBar({
           aria-label={m.candidate_nearby_place_placeholder()}
         />
         <Button
-          type="primary"
-          size="large"
-          icon={<CrosshairIcon />}
-          loading={locating}
-          onClick={onUseLocation}
-          className="nearby-filter__locate"
-          aria-label={m.candidate_nearby_use_location()}
-          title={m.candidate_nearby_use_location()}
-        >
+ variant="primary"
+ size="lg"
+ icon={<CrosshairIcon />}
+ loading={locating}
+ onClick={onUseLocation}
+ className="nearby-filter__locate"
+ aria-label={m.candidate_nearby_use_location()}
+ title={m.candidate_nearby_use_location()}
+ >
           <span className="nearby-filter__locate-text">{m.candidate_nearby_use_location()}</span>
         </Button>
       </div>
@@ -222,7 +223,7 @@ export default function NearbyFilterBar({
             ))}
           </div>
           {fields}
-          <Button type="primary" ghost className="nearby-filter__submit" onClick={() => onApply(draft)}>
+          <Button variant="outline" className="nearby-filter__submit" onClick={() => onApply(draft)}>
             {m.candidate_nearby_search()}
           </Button>
         </div>
@@ -236,14 +237,14 @@ export default function NearbyFilterBar({
           title={m.candidate_nearby_filters()}
           footer={(
             <Button
-              type="primary"
-              size="large"
-              block
-              onClick={() => {
-                setSheetOpen(false)
-                onApply(draft)
-              }}
-            >
+ variant="primary"
+ size="lg"
+ block
+ onClick={() => {
+ setSheetOpen(false)
+ onApply(draft)
+ }}
+ >
               {m.candidate_nearby_show_results()}
             </Button>
           )}

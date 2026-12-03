@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { RotateCwIcon } from 'lucide-react'
-import { Alert, Button } from 'antd'
+import { Alert } from 'antd'
 import { getCandidateJobPreferences } from '@/entities/job/candidate-preferences'
 import { getCandidateProfile, updateCandidateProfile } from '@/entities/account/candidate-profile'
 import { jobKeys } from '@/entities/job/job'
@@ -9,6 +9,7 @@ import { JobPreferencesForm } from '@/features/main/job/configure-job-preference
 import { useSession } from '@/entities/account/session'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import PageLoading from '@/shared/ui/PageLoading'
+import { Button } from '@/shared/ui/core'
 
 export default function JobPreferenceSettings() {
   const { setCurrentUser, user } = useSession()
@@ -50,10 +51,10 @@ export default function JobPreferenceSettings() {
         description={loadError}
         action={(
           <Button
-            aria-label="Thử lại"
-            icon={<RotateCwIcon />}
-            onClick={() => setReloadVersion((version) => version + 1)}
-          >
+ aria-label="Thử lại"
+ icon={<RotateCwIcon />}
+ onClick={() => setReloadVersion((version) => version + 1)}
+ >
             Thử lại
           </Button>
         )}
@@ -90,7 +91,7 @@ export default function JobPreferenceSettings() {
             submitLabel="Cập nhật"
             renderFooter={({ saving, catalogLoading }) => (
               <div className="mt-4 flex justify-center border-t border-slate-100 pt-4">
-                <Button type="primary" htmlType="submit" size="middle" loading={saving} disabled={catalogLoading} className="!h-9 !min-w-32 !rounded-lg !font-semibold !bg-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)] !border-[var(--brand-primary)]">Cập nhật</Button>
+                <Button variant="primary" type="submit" loading={saving} disabled={catalogLoading} className="!h-9 !min-w-32 !rounded-lg !font-semibold !bg-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)] !border-[var(--brand-primary)]">Cập nhật</Button>
               </div>
             )}
             onProfileSaved={async (values) => {

@@ -1,12 +1,12 @@
 import { RotateCwIcon, SettingsIcon } from 'lucide-react'
-import { Alert, Button, Pagination } from 'antd'
+import { Alert, Pagination } from 'antd'
 import { Link } from 'react-router'
 import { EnableAiRecommendationButton } from '@/features/main/job/toggle-ai-recommendation'
 import { m } from '@/shared/config/i18n'
 import { MascotEmpty, ProcvMascot } from '@/shared/ui/mascot'
 import MatchingJobCard from './MatchingJobCard'
 import SetupState from './SetupState'
-import { SkeletonBlock } from '@/shared/ui/core'
+import { Button, SkeletonBlock } from '@/shared/ui/core'
 
 const SETTINGS_PATH = '/tai-khoan/cai-dat-goi-y-viec-lam'
 

@@ -1,5 +1,5 @@
 import { CompassIcon, RotateCwIcon } from 'lucide-react'
-import { Alert, Button } from 'antd'
+import { Alert } from 'antd'
 import { Link, Navigate } from 'react-router'
 import { useSession } from '@/entities/account/session'
 import {
@@ -10,6 +10,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { MascotEmpty } from '@/shared/ui/mascot'
 import JobCard from './ui/JobCard'
 import JobCardSkeleton from './ui/JobCardSkeleton'
+import { Button } from '@/shared/ui/core'
 
 const RECOMMENDATION_LIMIT = 12
 
@@ -122,7 +123,7 @@ export default function SavedJobs() {
             'Không thể tải danh sách. Vui lòng thử lại.',
           )}
           action={(
-            <Button size="small" icon={<RotateCwIcon />} onClick={() => reload()}>
+            <Button size="xs" icon={<RotateCwIcon />} onClick={() => reload()}>
               Thử lại
             </Button>
           )}
@@ -178,10 +179,10 @@ export default function SavedJobs() {
               )}
               action={(
                 <Button
-                  size="small"
-                  icon={<RotateCwIcon />}
-                  onClick={() => reloadRecommendations()}
-                >
+ size="xs"
+ icon={<RotateCwIcon />}
+ onClick={() => reloadRecommendations()}
+ >
                   Tải lại
                 </Button>
               )}

@@ -1,7 +1,8 @@
 import { CloudUploadIcon, FileTextIcon, Trash2Icon } from 'lucide-react'
-import { Button, Spin } from 'antd'
+import { Spin } from 'antd'
 import { getUploadStatePresentation } from '@/shared/api/upload-session'
 import { UPLOAD_CHOICE_ID } from '../model/use-apply-form'
+import { Button } from '@/shared/ui/core'
 
 /** Lựa chọn "tải tệp CV mới từ máy"; `children` là form liên hệ hiện khi đang chọn. */
 export default function UploadChoice({
@@ -49,7 +50,7 @@ export default function UploadChoice({
             <span role="status" className={`af-upload__state ${uploadStateMeta.tone}`}>{uploadStateMeta.text}</span>
           )}
         </div>
-        {!file && <Button size="small" disabled={uploading} onClick={chooseFile}>Chọn CV</Button>}
+        {!file && <Button size="xs" disabled={uploading} onClick={chooseFile}>Chọn CV</Button>}
       </div>
 
       {selected && (
@@ -70,7 +71,7 @@ export default function UploadChoice({
               >
                 <Trash2Icon />
               </button>
-              <Button size="small" disabled={uploading} onClick={chooseFile}>Chọn CV khác</Button>
+              <Button size="xs" disabled={uploading} onClick={chooseFile}>Chọn CV khác</Button>
             </div>
           )}
           {children}

@@ -1,8 +1,6 @@
 import { RotateCwIcon } from 'lucide-react'
-import { Button, Result } from 'antd'
-import { Link } from 'react-router'
 import { COMPANY_DIRECTORY_PATH } from '@/entities/company/company'
-import { SkeletonBlock } from '@/shared/ui/core'
+import { LinkButton, ResultState, SkeletonBlock } from '@/shared/ui/core'
 
 export function CompanyProfileSkeleton() {
   return (
@@ -26,11 +24,11 @@ export function CompanyProfileSkeleton() {
 
 export function CompanyProfileNotFound() {
   return (
-    <Result
+    <ResultState
       status="404"
       title="Không tìm thấy công ty"
-      subTitle="Trang công ty này không tồn tại hoặc không còn được hiển thị."
-      extra={<Link to={COMPANY_DIRECTORY_PATH}><Button type="primary">Xem danh sách công ty</Button></Link>}
+      description="Trang công ty này không tồn tại hoặc không còn được hiển thị."
+      action={<LinkButton to={COMPANY_DIRECTORY_PATH} variant="primary">Xem danh sách công ty</LinkButton>}
     />
   )
 }

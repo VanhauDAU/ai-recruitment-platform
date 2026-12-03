@@ -1,9 +1,9 @@
 import { ZapIcon } from 'lucide-react'
-import { Button } from 'antd'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { useAiRecommendation } from '../model/use-ai-recommendation'
 import AiRecommendationConfirmModal from './AiRecommendationConfirmModal'
+import { Button } from '@/shared/ui/core'
 
 // Nút "Bật gợi ý việc làm" trên trang việc làm phù hợp khi ứng viên đang tắt.
 export default function EnableAiRecommendationButton({ source = 'account_settings' }) {
@@ -21,7 +21,7 @@ export default function EnableAiRecommendationButton({ source = 'account_setting
 
   return (
     <>
-      <Button type="primary" shape="round" icon={<ZapIcon />} onClick={() => setOpen(true)} className="!font-bold">
+      <Button variant="primary" shape="round" icon={<ZapIcon />} onClick={() => setOpen(true)} className="!font-bold">
         {m.candidate_reco_enable_action()}
       </Button>
       <AiRecommendationConfirmModal mode={open ? 'enable' : null} saving={saving} onCancel={() => setOpen(false)} onConfirm={confirm} />

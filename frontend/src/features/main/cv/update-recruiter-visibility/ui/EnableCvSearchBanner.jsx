@@ -1,7 +1,7 @@
 import { ShoppingBagIcon } from 'lucide-react'
-import { Button } from 'antd'
 import { useCvRecruiterSearch } from '../model/use-cv-recruiter-search'
 import RecruiterConsentModal from './RecruiterConsentModal'
+import { Button } from '@/shared/ui/core'
 
 /** Mời bật tìm việc cho CV mới nhất chưa mở với NTD. */
 export default function EnableCvSearchBanner({ cv }) {
@@ -16,12 +16,12 @@ export default function EnableCvSearchBanner({ cv }) {
           {' '}Bật tìm việc để <strong>NTD tìm thấy CV này</strong> khi tính năng tìm ứng viên ra mắt.
         </p>
         <Button
-          type="primary"
-          shape="round"
-          loading={busy}
-          onClick={() => setSearchable(true)}
-          className="mt-3 !bg-[var(--brand-primary)] !font-semibold hover:!bg-[#009643]"
-        >
+ variant="primary"
+ shape="round"
+ loading={busy}
+ onClick={() => setSearchable(true)}
+ className="mt-3 !bg-[var(--brand-primary)] !font-semibold hover:!bg-[#009643]"
+ >
           Bật tìm việc ngay
         </Button>
       </div>

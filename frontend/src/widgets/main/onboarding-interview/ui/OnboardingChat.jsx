@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRightIcon, XIcon } from 'lucide-react'
-import { Button } from 'antd'
 import { jobPreferenceFieldErrors, saveJobPreferences, useJobPreferenceCatalog } from '@/features/main/job/configure-job-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
@@ -13,6 +12,7 @@ import { useInterviewChat } from '../model/use-interview-chat'
 import ChatComposer from './ChatComposer'
 import ChatMessage from './ChatMessage'
 import '../onboarding-interview.css'
+import { Button } from '@/shared/ui/core'
 
 /** Nhịp "robot đang gõ" trước mỗi tin nhắn, đủ để thấy đây là hội thoại. */
 const TYPING_MS = 420
@@ -221,12 +221,12 @@ export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, 
           {chat.phase === 'greeting' && (
             <div className="flex justify-end">
               <Button
-                type="primary"
-                icon={<ArrowRightIcon />}
-                iconPlacement="end"
-                onClick={chat.start}
-                className="!h-10 !rounded-full !border-[var(--brand-primary)] !bg-[var(--brand-primary)] !px-7 !font-semibold hover:!bg-[var(--brand-primary-hover)]"
-              >
+ variant="primary"
+ icon={<ArrowRightIcon />}
+ iconPlacement="end"
+ onClick={chat.start}
+ className="!h-10 !rounded-full !border-[var(--brand-primary)] !bg-[var(--brand-primary)] !px-7 !font-semibold hover:!bg-[var(--brand-primary-hover)]"
+ >
                 {START_REPLY}
               </Button>
             </div>
@@ -255,12 +255,12 @@ export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, 
           {chat.phase === 'ready' && (
             <div className="flex flex-col items-center gap-2">
               <Button
-                type="primary"
-                icon={<ArrowRightIcon />}
-                iconPlacement="end"
-                onClick={onFinish}
-                className="!h-11 !w-full !rounded-full !border-[var(--brand-primary)] !bg-[var(--brand-primary)] !px-7 !font-semibold hover:!bg-[var(--brand-primary-hover)] sm:!w-auto"
-              >
+ variant="primary"
+ icon={<ArrowRightIcon />}
+ iconPlacement="end"
+ onClick={onFinish}
+ className="!h-11 !w-full !rounded-full !border-[var(--brand-primary)] !bg-[var(--brand-primary)] !px-7 !font-semibold hover:!bg-[var(--brand-primary-hover)] sm:!w-auto"
+ >
                 Xem việc làm dành riêng cho bạn
               </Button>
               <p className="text-xs text-slate-500">

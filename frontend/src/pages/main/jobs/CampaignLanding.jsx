@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Result } from 'antd'
+import { Alert } from 'antd'
 import dayjs from '@/shared/lib/dayjs'
 import { Link, useParams } from 'react-router'
 import { useLoginPrompt } from '@/features/common/account/auth'
@@ -7,7 +7,7 @@ import { campaignKeys, getPublicCampaign } from '@/entities/campaign/campaign'
 import { getJobs } from '@/entities/job/job'
 import { useSession } from '@/entities/account/session'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
-import { EmptyState, LoadingState, SkeletonBlock } from '@/shared/ui/core'
+import { EmptyState, LoadingState, ResultState, SkeletonBlock } from '@/shared/ui/core'
 import JobCard from './ui/JobCard'
 import JobCardSkeleton from './ui/JobCardSkeleton'
 import './campaign-landing.css'
@@ -54,11 +54,11 @@ export default function CampaignLanding() {
   if (campaignQuery.isLoading) return <LoadingState delay={600} fallback={<SkeletonBlock rows={8} className="cpg-page cpg-page--loading" />} />
   if (campaignQuery.isError) {
     return (
-      <Result
+      <ResultState
         status="404"
         title="Không tìm thấy trang tuyển dụng"
-        subTitle="Đường dẫn không đúng hoặc nhà tuyển dụng đã tắt trang này."
-        extra={<Link to="/viec-lam">Tìm việc làm khác</Link>}
+        description="Đường dẫn không đúng hoặc nhà tuyển dụng đã tắt trang này."
+        action={<Link to="/viec-lam">Tìm việc làm khác</Link>}
       />
     )
   }

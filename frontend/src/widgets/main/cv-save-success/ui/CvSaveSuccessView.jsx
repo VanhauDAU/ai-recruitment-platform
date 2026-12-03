@@ -1,5 +1,5 @@
 import { ArrowRightIcon, CheckIcon, CircleCheckIcon, MapPinIcon, PencilIcon, RotateCwIcon, ShieldCheckIcon, StarIcon } from 'lucide-react'
-import { Alert, Button } from 'antd'
+import { Alert } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { toBlob } from 'html-to-image'
 import { Link } from 'react-router'
@@ -8,7 +8,7 @@ import { formatLocations, formatSalary, getCvJobRecommendations, jobDetailPath }
 import { CvDownloadButton } from '@/features/main/cv/export-cv-pdf'
 import { RecruiterVisibilityControl } from '@/features/main/cv/update-recruiter-visibility'
 import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
-import { LoadingState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
+import { Button, LoadingState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
 
 function displayCvTitle(title) {
   const normalized = (title || '').trim()
@@ -138,7 +138,7 @@ function CvPreviewCard({ cv, version, publicId, previewError, onCaptureError, on
       <h2 className="mt-5 text-center text-xl font-extrabold text-[#26384a]">{displayCvTitle(cv.title)}</h2>
       <div className="mt-4 flex flex-wrap justify-center gap-3 pb-2">
         <Link to={`/cv/${publicId}/chinh-sua?mode=edit`}>
-          <Button shape="round" size="large" icon={<PencilIcon />} className="!border-[var(--brand-primary)] !font-bold !text-[var(--brand-primary)] hover:!bg-[var(--brand-primary-soft)]">
+          <Button shape="round" size="lg" icon={<PencilIcon />} className="!border-[var(--brand-primary)] !font-bold !text-[var(--brand-primary)] hover:!bg-[var(--brand-primary-soft)]">
             Chỉnh sửa
           </Button>
         </Link>

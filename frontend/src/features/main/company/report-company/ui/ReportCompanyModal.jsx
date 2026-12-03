@@ -1,9 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
-import { Alert, Button, Form, Input, Modal, Radio, Select } from 'antd'
+import { Alert, Form, Input, Modal, Radio, Select } from 'antd'
 import { useEffect } from 'react'
 import { COMPANY_REPORT_REASON_OPTIONS, submitCompanyReport } from '@/entities/company/company-report'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
+import { Button } from '@/shared/ui/core'
 
 const DETAIL_MAX_LENGTH = 2000
 const OTHER_DETAIL_MIN_LENGTH = 10
@@ -121,7 +122,7 @@ export default function ReportCompanyModal({ company, sections = [], open, onClo
           <Button className="min-h-11 w-full sm:w-auto" disabled={mutation.isPending} onClick={close}>
             Hủy
           </Button>
-          <Button className="min-h-11 w-full sm:w-auto" htmlType="submit" loading={mutation.isPending} type="primary">
+          <Button className="min-h-11 w-full sm:w-auto" type="submit" loading={mutation.isPending} variant="primary">
             Gửi báo cáo
           </Button>
         </div>

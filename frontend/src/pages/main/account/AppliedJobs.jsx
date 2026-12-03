@@ -1,6 +1,6 @@
 import { BanIcon, CalendarIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, FileTextIcon, InfoIcon, MessageCircleIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Pagination } from 'antd'
+import { Pagination } from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CANDIDATE_APPLICATION_FILTERS, applicationKeys, getCandidateApplications, useApplicationRules } from '@/entities/application/application'
@@ -10,7 +10,7 @@ import { useSiteSettings } from '@/entities/system/site-settings'
 import { CandidateApplicationActions } from '@/features/main/application/manage-candidate-application'
 import { m } from '@/shared/config/i18n'
 import { MASCOT_SCENES, MascotEmpty } from '@/shared/ui/mascot'
-import { EmptyState, LoadingState, SkeletonBlock, Tooltip } from '@/shared/ui/core'
+import { Button, EmptyState, LoadingState, SkeletonBlock, Tooltip } from '@/shared/ui/core'
 import {
   APPLICATION_STAGES,
   buildApplicationTimeline,
@@ -133,7 +133,7 @@ function MessageRecruiterButton({ application }) {
   if (!enabled || !application.job_public_id || ['withdrawn', 'rejected'].includes(application.status)) return null
   if (application.recruiter_deleted) return null
   return (
-    <Button size="small" icon={<MessageCircleIcon />} loading={start.isPending} onClick={() => start.mutate({ job: application.job_public_id })}>
+    <Button size="xs" icon={<MessageCircleIcon />} loading={start.isPending} onClick={() => start.mutate({ job: application.job_public_id })}>
       {m.connect_message_action()}
     </Button>
   )

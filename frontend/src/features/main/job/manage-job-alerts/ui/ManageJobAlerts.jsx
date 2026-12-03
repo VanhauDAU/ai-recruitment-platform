@@ -1,6 +1,6 @@
 import { RotateCwIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button } from 'antd'
+import { Alert } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import {
@@ -33,6 +33,7 @@ import JobAlertFormModal from './JobAlertFormModal'
 import JobAlertListSkeleton from './JobAlertListSkeleton'
 import JobAlertPageHeader from './JobAlertPageHeader'
 import JobAlertPreferencePanel from './JobAlertPreferencePanel'
+import { Button } from '@/shared/ui/core'
 
 const CATALOG_STALE_TIME = 10 * 60 * 1000
 

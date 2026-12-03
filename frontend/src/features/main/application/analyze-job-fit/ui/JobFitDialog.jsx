@@ -1,9 +1,9 @@
-import { Alert, Button, Modal } from 'antd'
+import { Alert, Modal } from 'antd'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { CvChoice } from '@/entities/cv/cv'
 import { ProcvMascot } from '@/shared/ui/mascot'
-import { LoadingState, SkeletonBlock } from '@/shared/ui/core'
+import { Button, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 import { analysisErrorCopy, isAnalysisActive, requestErrorCopy } from '../model/job-fit'
 import { useJobFit } from '../model/use-job-fit'
 import JobFitResult from './JobFitResult'
@@ -34,7 +34,7 @@ function CvPicker({ cvs, loading, selectedId, onSelect, onAnalyze, busy }) {
           <CvChoice key={cv.public_id} cv={cv} name="job-fit-cv" selected={cv.public_id === selectedId} onSelect={onSelect} />
         ))}
       </div>
-      <Button type="primary" size="large" block disabled={!selectedId} loading={busy} onClick={() => onAnalyze(selectedId)}>
+      <Button variant="primary" size="lg" block disabled={!selectedId} loading={busy} onClick={() => onAnalyze(selectedId)}>
         Xem độ phù hợp
       </Button>
     </div>
@@ -101,7 +101,7 @@ export default function JobFitDialog({ job, onClose, onApply }) {
               CV <strong>{analysis.cv.title}</strong>
               {fit.isFromEarlier && succeeded && <span className="jf-muted"> (kết quả lần trước, {formatTime(analysis.completed_at)})</span>}
             </span>
-            <Button type="link" onClick={() => setPicking(true)}>Đổi CV hoặc phân tích lại</Button>
+            <Button variant="link" onClick={() => setPicking(true)}>Đổi CV hoặc phân tích lại</Button>
           </div>
         )}
 
@@ -113,7 +113,7 @@ export default function JobFitDialog({ job, onClose, onApply }) {
         {showResult && (
           <JobFitResult
             result={analysis.result}
-            actions={onApply && <Button type="primary" onClick={() => { onClose(); onApply() }}>Ứng tuyển tin này</Button>}
+            actions={onApply && <Button variant="primary" onClick={() => { onClose(); onApply() }}>Ứng tuyển tin này</Button>}
           />
         )}
       </div>
