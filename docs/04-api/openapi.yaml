@@ -16408,7 +16408,8 @@ paths:
   /api/employer/phone/send-otp/:
     post:
       operationId: employer_phone_send_otp_create
-      summary: Tạo challenge và gửi mã OTP xác thực qua SMS
+      summary: Tạo challenge xác thực số điện thoại (server gửi SMS hoặc trả cấu hình
+        Firebase)
       tags:
       - employer
       requestBody:
@@ -16422,7 +16423,6 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/SendPhoneOtpRequest'
-        required: true
       security:
       - jwtAuth: []
       responses:
@@ -16435,7 +16435,7 @@ paths:
   /api/employer/phone/verify/:
     post:
       operationId: employer_phone_verify_create
-      summary: Xác thực mã OTP số điện thoại
+      summary: Xác thực số điện thoại bằng mã OTP hoặc ID token Firebase
       tags:
       - employer
       requestBody:
@@ -32888,10 +32888,14 @@ components:
     EmployerPhoneChallenge:
       type: object
       properties:
+        firebase:
+          $ref: '#/components/schemas/EmployerPhoneFirebaseConfig'
         public_id:
           type: string
         purpose:
           type: string
+        channel:
+          $ref: '#/components/schemas/EmployerPhoneChallengeChannelEnum'
         status:
           type: string
         failure_code:
@@ -32909,18 +32913,31 @@ components:
       - attempts_remaining
       - can_retry
       - can_verify
+      - channel
       - expires_at
       - failure_code
       - public_id
       - purpose
       - status
+    EmployerPhoneChallengeChannelEnum:
+      enum:
+      - sms
+      - firebase
+      type: string
+      description: |-
+        * `sms` - Server-sent SMS
+        * `firebase` - Firebase Phone Auth
     EmployerPhoneChallengeStatus:
       type: object
       properties:
+        firebase:
+          $ref: '#/components/schemas/EmployerPhoneFirebaseConfig'
         public_id:
           type: string
         purpose:
           type: string
+        channel:
+          $ref: '#/components/schemas/EmployerPhoneChallengeChannelEnum'
         status:
           type: string
         failure_code:
@@ -32938,11 +32955,25 @@ components:
       - attempts_remaining
       - can_retry
       - can_verify
+      - channel
       - expires_at
       - failure_code
       - public_id
       - purpose
       - status
+    EmployerPhoneFirebaseConfig:
+      type: object
+      properties:
+        api_key:
+          type: string
+        auth_domain:
+          type: string
+        project_id:
+          type: string
+      required:
+      - api_key
+      - auth_domain
+      - project_id
     EmployerPostingBlocker:
       type: object
       properties:
@@ -42467,11 +42498,6 @@ components:
         phone:
           type: string
           minLength: 1
-        password:
-          type: string
-          minLength: 1
-      required:
-      - password
     SessionRevokeOthers:
       type: object
       properties:
@@ -43409,9 +43435,11 @@ components:
         code:
           type: string
           minLength: 1
+        firebase_id_token:
+          type: string
+          minLength: 1
       required:
       - challenge_id
-      - code
     VerifyResend:
       type: object
       properties:

@@ -35,6 +35,7 @@ viết ADR mới và cập nhật cột "Thay thế bởi" ở bảng dưới.
 | [0036](adr-0036-design-system.md) | Design system ProCV thay antd (Base UI + component tự sở hữu) | Chấp nhận | |
 | [0037](adr-0037-security-center.md) | Trung tâm bảo mật quản trị: sự kiện bảo mật, audit nối chuỗi băm, TOTP admin | Chấp nhận | Sửa một phần 0016, 0033 |
 | [0038](adr-0038-one-ui-library.md) | Một thư viện giao diện cho toàn frontend, cổng ứng viên giữ nhìn qua skin | Chấp nhận | Mở rộng 0036 |
+| [0039](adr-0039-firebase-phone-verification.md) | Xác thực số điện thoại NTD qua Firebase Phone Auth, bỏ bước nhập lại mật khẩu | Chấp nhận | |
 
 ## Vì sao không có 0001–0011
 
@@ -48,6 +49,6 @@ CHANGELOG không trỏ nhầm sang quyết định khác.
 
 ## Viết ADR mới
 
-1. Lấy số kế tiếp (hiện là 0038). Tên file `adr-NNNN-<slug-ngắn>.md`.
+1. Lấy số kế tiếp (hiện là 0039). Tên file `adr-NNNN-<slug-ngắn>.md`.
 2. Bắt đầu bằng các dòng `**Trạng thái:**`, `**Ngày:**`, và `**Thay thế:**` nếu có.
 3. Thêm một dòng vào bảng trên và link từ đặc tả hoặc tài liệu kiến trúc liên quan.

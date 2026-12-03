@@ -362,7 +362,7 @@ class SmsLiveWorkflowApiTests(APITestCase):
         ):
             response = self.client.post(
                 reverse('employer-phone-send-otp'),
-                {'phone': phone, 'password': 'Password@123'},
+                {'phone': phone},
                 format='json',
             )
         self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED, response.data)
@@ -478,7 +478,7 @@ class SmsLiveWorkflowApiTests(APITestCase):
         with override_settings(EMPLOYER_SMS_OTP_ENABLED=False):
             response = self.client.post(
                 reverse('employer-phone-send-otp'),
-                {'phone': '0912345678', 'password': 'Password@123'},
+                {'phone': '0912345678'},
                 format='json',
             )
 
@@ -491,7 +491,7 @@ class SmsLiveWorkflowApiTests(APITestCase):
         with patch('apps.employers.services.phone_challenges.challenges.current_app.send_task'):
             resend = self.client.post(
                 reverse('employer-phone-send-otp'),
-                {'phone': '0912345678', 'password': 'Password@123'},
+                {'phone': '0912345678'},
                 format='json',
             )
         self.assertEqual(resend.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
@@ -623,7 +623,17 @@ class SpeedSmsProviderTests(TestCase):
                 SmsProviderPermanentError,
                 'provider_invalid_destination',
             ),
-            ({'status': 'error', 'code': '009'}, SmsProviderPermanentError, 'provider_rejected'),
+            (
+                {'status': 'error', 'code': '009'},
+                SmsProviderPermanentError,
+                'provider_api_not_allowed',
+            ),
+            (
+                {'status': 'error', 'message': 'sender not found'},
+                SmsProviderPermanentError,
+                'provider_sender_not_found',
+            ),
+            ({'status': 'error', 'code': '999'}, SmsProviderPermanentError, 'provider_rejected'),
             (
                 {'status': 'success', 'data': {}},
                 SmsProviderPermanentError,

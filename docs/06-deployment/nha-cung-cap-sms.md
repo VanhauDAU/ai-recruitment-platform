@@ -7,6 +7,8 @@ endpoint/UI phone verification sang exact challenge; production vẫn tắt cho 
 khi hoàn tất gateway sandbox và rollout gate. Cụ thể:
 
 - adapter `http` trung lập, cộng adapter `speedsms` (SpeedSMS.vn) gọi thẳng API của nhà cung cấp;
+- kênh `firebase` (ADR-0039): trình duyệt nhờ Firebase Phone Auth gửi và kiểm mã, server
+  chỉ kiểm ID token — xem mục "Kênh `firebase`" bên dưới;
 - endpoint/UI dùng challenge ID; employer account PATCH không được đổi phone;
 - production giữ `EMPLOYER_SMS_OTP_ENABLED=False` cho tới khi Product/Ops duyệt
   gateway, sender và template;
@@ -46,14 +48,17 @@ tháng), sau đó retention task mới được phép xóa.
 
 Live API contract:
 
-- `POST /api/employer/phone/send-otp/` nhận `phone,password`, trả `202` với
-  trạng thái challenge redacted;
+- `POST /api/employer/phone/send-otp/` nhận `phone` (không hỏi lại mật khẩu từ
+  ADR-0039), trả `202` với trạng thái challenge redacted, `channel` và với kênh
+  `firebase` thêm cấu hình web Firebase;
 - `GET /api/employer/phone/challenges/{public_id}/` chỉ actor sở hữu được poll;
-- `POST /api/employer/phone/verify/` nhận exact `challenge_id,code`;
+- `POST /api/employer/phone/verify/` nhận exact `challenge_id` cùng `code` (kênh
+  `sms`) hoặc `firebase_id_token` (kênh `firebase`);
 - cooldown 60 giây, TTL 10 phút, tối đa năm lần sai; resend vô hiệu challenge
   active cũ;
-- không có endpoint tra số đã dùng; uniqueness được recheck sau khi mã đúng
-  trong transaction.
+- số đã được NTD khác xác thực bị từ chối ngay ở `send-otp` (`409
+  PHONE_UNAVAILABLE`, không tạo challenge, không gửi SMS) và được kiểm lại sau khi
+  mã đúng trong transaction.
 
 Adapter `http` gửi request provider như sau:
 
@@ -112,9 +117,33 @@ Profile):
 - `ENDPOINT_URL`, `SENDER`, `TEMPLATE_ID` không dùng cho adapter này.
 - Response `status=success` → `message_id = speedsms-<tranId>`. Mã lỗi `500` là
   lỗi tạm (retry); `300` (hết số dư) → `provider_insufficient_balance`, `105` (số
-  sai) → `provider_invalid_destination`, còn lại `provider_rejected`.
+  sai) → `provider_invalid_destination`, `007`/`008`/`009` → IP bị khóa / tài khoản
+  bị khóa / không được gọi API, lỗi chỉ có `message: "sender not found"` (tài khoản
+  chưa được gán người gửi, gặp 03/12/2026) → `provider_sender_not_found`, còn lại
+  `provider_rejected`.
 - SpeedSMS không có idempotency key: lần retry sau lỗi tạm có thể tạo tin trùng,
   nhưng cùng mã OTP nên không làm hỏng xác thực.
+
+### Kênh `firebase` (Firebase Phone Auth, ADR-0039)
+
+Chọn bằng `EMPLOYER_SMS_PROVIDER=firebase`. Không có SmsProvider phía server và
+không qua Celery:
+
+1. `send-otp` tạo challenge `channel=firebase`, `status=sent`, không sinh OTP; trả
+   `firebase: {api_key, auth_domain, project_id}`.
+2. Trình duyệt tải lười `@firebase/auth`, chạy reCAPTCHA ẩn và
+   `signInWithPhoneNumber(+84…)`; Google gửi SMS. Người dùng nhập mã,
+   `confirm(code)` trả ID token; tài khoản Firebase bị xóa ngay sau đó.
+3. `verify` nhận `firebase_id_token`; server kiểm chữ ký theo JWKS
+   `securetoken@system.gserviceaccount.com`, `aud`/`iss` theo `FIREBASE_PROJECT_ID`,
+   `phone_number` trùng số challenge, `auth_time` không sớm hơn lúc tạo challenge.
+   Sai = một lần thử sai; Google không phản hồi = `503 PHONE_PROVIDER_UNAVAILABLE`.
+
+Thiết lập trên Firebase Console: bật Authentication → Sign-in method → Phone; thêm
+authorized domains `procv.site`, `tuyendung.procv.site`, `localhost`; Settings → SMS
+region policy chỉ cho phép Việt Nam; thêm số điện thoại thử cho demo; gửi SMS thật có
+thể cần gói Blaze (đặt cảnh báo ngân sách). Web API key lấy ở Project settings →
+General.
 
 ## 4. Cấu hình
 
@@ -132,12 +161,17 @@ EMPLOYER_SMS_CHALLENGE_HMAC_KEY=
 EMPLOYER_SMS_CONNECT_TIMEOUT_SECONDS=2
 EMPLOYER_SMS_READ_TIMEOUT_SECONDS=5
 EMPLOYER_SMS_DISPATCH_STALE_SECONDS=300
+FIREBASE_PROJECT_ID=
+FIREBASE_WEB_API_KEY=
+FIREBASE_AUTH_DOMAIN=
 ```
 
 Yêu cầu production khi bật flag:
 
-- provider phải là `http` hoặc `speedsms`; `fake`/`console` chỉ dùng development/test;
-- token không rỗng; riêng `http` còn cần endpoint HTTPS, sender, template;
+- provider phải là `firebase`, `http` hoặc `speedsms`; `fake`/`console` chỉ dùng
+  development/test;
+- `firebase` cần `FIREBASE_PROJECT_ID` và `FIREBASE_WEB_API_KEY`; `http`/`speedsms` cần
+  token, riêng `http` còn cần endpoint HTTPS, sender, template;
 - encryption key là Fernet key riêng;
 - HMAC key riêng có ít nhất 32 ký tự;
 - không dùng lại `SECRET_KEY` hoặc JWT signing key.

@@ -1,6 +1,6 @@
 import { CircleCheckIcon, HeadsetIcon, ShieldCheckIcon, TrendingUpIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import {
   employerProfileKeys,
@@ -13,14 +13,14 @@ import {
 } from '@/entities/account/employer-profile'
 import { useSession } from '@/entities/account/session'
 import { employerDashboardKeys } from '@/entities/dashboard/employer-dashboard'
-import { DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
+import { useSiteSettings } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { EMPLOYER_PASSWORD_SETTINGS_URL, EMPLOYER_PHONE_VERIFY_URL, EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
+import { EMPLOYER_PHONE_VERIFY_URL, EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
 import { toast } from '@/shared/lib/toast'
-import { Alert, Button, EmptyState, LinkButton, QueryState, SkeletonText, TextLink } from '@/shared/ui/core'
-import { getPasswordSetupFromPhoneUrl } from '../model/phone-verification-navigation'
+import { Button, EmptyState, LinkButton, QueryState, SkeletonText } from '@/shared/ui/core'
+import { confirmFirebasePhoneCode, firebasePhoneErrorMessage, sendFirebasePhoneCode } from '../api/firebase-phone'
 import EmployerPhoneChallengeForm from './EmployerPhoneChallengeForm'
 
 const ACTIVE_DISPATCH_STATES = new Set(['queued', 'dispatching', 'retry_pending'])
@@ -79,20 +79,24 @@ function SecurityNotes() {
   )
 }
 
+const phoneErrorMessage = (error, fallback) => firebasePhoneErrorMessage(error) ?? getApiErrorMessage(error, fallback)
+
 /**
- * Xác thực số điện thoại NTD bằng OTP SMS (hỏi lại mật khẩu trước khi gửi). Đã xác thực thì
- * cho đổi số hoặc xác thực lại; tài khoản Google chưa có mật khẩu được dẫn tới đặt mật khẩu.
+ * Xác thực số điện thoại NTD bằng OTP SMS. Kênh `firebase`: server tạo yêu cầu rồi trình duyệt
+ * nhờ Firebase gửi và kiểm mã, server nhận ID token (ADR-0039). Đã xác thực thì cho đổi số
+ * hoặc xác thực lại.
  */
 export default function EmployerPhoneVerification() {
   const { user, refreshSession } = useSession()
-  const { settings, siteName } = useSiteSettings()
+  const { siteName } = useSiteSettings()
   const { search } = useLocation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const fromVerify = hasVerificationFlowParam(search)
   const [challenge, setChallenge] = useState(null)
   const [flowMode, setFlowMode] = useState(null)
-  const [passwordOpen, setPasswordOpen] = useState(false)
+  // ConfirmationResult của Firebase cho yêu cầu đang mở (kênh firebase).
+  const firebaseConfirmation = useRef(null)
   const profileQuery = useQuery({ queryKey: employerProfileKeys.profile, queryFn: getEmployerProfile })
   const challengeQuery = useQuery({
     queryKey: employerProfileKeys.phoneChallenge(challenge?.public_id),
@@ -103,16 +107,22 @@ export default function EmployerPhoneVerification() {
   const currentChallenge = challengeQuery.data || challenge
 
   const sendMutation = useMutation({
-    mutationFn: ({ phone, password }) => sendEmployerPhoneOtp(phone, password),
+    mutationFn: async (phone) => {
+      const data = await sendEmployerPhoneOtp(phone)
+      firebaseConfirmation.current = data.channel === 'firebase' ? await sendFirebasePhoneCode(data.firebase, phone) : null
+      return data
+    },
     onSuccess: (data) => {
       setChallenge(data)
-      setPasswordOpen(false)
       toast.success(m.employer_account_phone_send_accepted())
     },
-    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_account_phone_send_failed())),
+    onError: (error) => toast.error(phoneErrorMessage(error, m.employer_account_phone_send_failed())),
   })
   const verifyMutation = useMutation({
-    mutationFn: (code) => verifyEmployerPhoneOtp(challenge.public_id, code),
+    mutationFn: async (code) => verifyEmployerPhoneOtp(
+      challenge.public_id,
+      firebaseConfirmation.current ? { firebaseIdToken: await confirmFirebasePhoneCode(firebaseConfirmation.current, code) } : { code },
+    ),
     onSuccess: async () => {
       const mode = flowMode
       if (mode === 'phone_change') toast.success(m.employer_account_phone_new_verified())
@@ -132,13 +142,12 @@ export default function EmployerPhoneVerification() {
         navigate(next ? next.flowTo : EMPLOYER_VERIFY_URL, { replace: true })
       }
     },
-    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_account_phone_invalid_code())),
+    onError: (error) => toast.error(phoneErrorMessage(error, m.employer_account_phone_invalid_code())),
   })
 
   const resetFlow = () => {
     setChallenge(null)
     setFlowMode(null)
-    setPasswordOpen(false)
   }
 
   return (
@@ -168,26 +177,10 @@ export default function EmployerPhoneVerification() {
                       {nextStep ? m.employer_account_flow_back_to_checklist() : m.employer_account_phone_continue_verification()}
                     </LinkButton>
                     <Button onClick={() => setFlowMode('phone_change')}>{m.employer_account_phone_change()}</Button>
-                    <Button onClick={() => { setFlowMode('reverify'); setPasswordOpen(true) }}>{m.employer_account_phone_reverify()}</Button>
+                    <Button onClick={() => { setFlowMode('reverify'); sendMutation.mutate(verifiedPhone) }}>{m.employer_account_phone_reverify()}</Button>
                   </div>
                 )}
               />
-            )
-          }
-          if (!user?.has_usable_password) {
-            const passwordUrl = getPasswordSetupFromPhoneUrl(
-              EMPLOYER_PASSWORD_SETTINGS_URL,
-              fromVerify ? `${EMPLOYER_PHONE_VERIFY_URL}?from=verify` : EMPLOYER_PHONE_VERIFY_URL,
-            )
-            return (
-              <Alert tone="warning" title={m.account_password_no_password_title()}>
-                {m.employer_account_phone_no_password_before()}{' '}
-                <TextLink to={passwordUrl} className="font-semibold">{m.employer_account_phone_no_password_link()}</TextLink>{' '}
-                {m.employer_account_phone_no_password_after({
-                  hotline: settingText(settings.hotline, DEFAULT_SITE_SETTINGS.hotline),
-                  supportEmail: settingText(settings.support_email, DEFAULT_SITE_SETTINGS.support_email),
-                })}
-              </Alert>
             )
           }
           return (
@@ -206,12 +199,9 @@ export default function EmployerPhoneVerification() {
                 challenge={currentChallenge}
                 challengeError={challengeQuery.isError}
                 canVerify={currentChallenge?.can_verify === true}
-                passwordOpen={passwordOpen}
                 sendPending={sendMutation.isPending}
                 verifyPending={verifyMutation.isPending}
-                onOpenPassword={() => setPasswordOpen(true)}
-                onClosePassword={() => setPasswordOpen(false)}
-                onSend={(values) => sendMutation.mutate(values)}
+                onSend={(phone) => sendMutation.mutate(phone)}
                 onVerify={(code) => verifyMutation.mutate(code)}
                 onClearChallenge={() => setChallenge(null)}
               />

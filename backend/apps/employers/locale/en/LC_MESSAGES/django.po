@@ -1423,14 +1423,11 @@ msgstr "rollout_id must be 1–64 characters."
 msgid "Recruiter đã thuộc một DPA grace rollout khác."
 msgstr "The recruiter already belongs to another DPA grace rollout."
 
+msgid "Số điện thoại này không dùng được cho tài khoản. Vui lòng dùng số khác."
+msgstr "This phone number cannot be used for the account. Please use another number."
+
 msgid "Xác thực SMS hiện chưa sẵn sàng. Vui lòng thử lại sau."
 msgstr "SMS verification is not available yet. Please try again later."
-
-msgid "Tài khoản chưa có mật khẩu. Hãy tạo mật khẩu trước khi xác thực số điện thoại."
-msgstr "The account has no password. Create a password before verifying your phone number."
-
-msgid "Mật khẩu không đúng."
-msgstr "Incorrect password."
 
 msgid "Vui lòng chờ trước khi gửi lại mã."
 msgstr "Please wait before requesting a new code."
@@ -1453,14 +1450,14 @@ msgstr "The message was not sent successfully."
 msgid "Mã đã hết lượt xác thực."
 msgstr "The code has no verification attempts left."
 
-msgid "Không thể dùng số điện thoại này cho tài khoản."
-msgstr "This phone number cannot be used for the account."
-
 msgid "Mục đích xác minh số điện thoại không hợp lệ."
 msgstr "Invalid phone verification purpose."
 
 msgid "Mã xác thực không đúng."
 msgstr "Incorrect verification code."
+
+msgid "Chưa kiểm tra được mã lúc này. Vui lòng thử lại sau ít phút."
+msgstr "The code cannot be checked right now. Please try again in a few minutes."
 
 msgid "Số điện thoại phải là số di động Việt Nam hợp lệ."
 msgstr "The phone number must be a valid Vietnamese mobile number."

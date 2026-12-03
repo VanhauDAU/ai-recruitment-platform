@@ -8,6 +8,18 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Xác thực số điện thoại NTD qua Firebase, không hỏi lại mật khẩu (ADR-0039)
+
+- Kênh mới `EMPLOYER_SMS_PROVIDER=firebase`: `send-otp` tạo yêu cầu (cột `PhoneOtp.channel`, migration `employers.0017`) và trả cấu hình web Firebase; trình duyệt tải lười `@firebase/auth` gửi và xác nhận mã, `verify` nhận `firebase_id_token`. Server kiểm chữ ký theo JWKS của Google (PyJWT), đúng project, đúng số của yêu cầu và lần đăng nhập không cũ hơn yêu cầu. Cấu hình `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `FIREBASE_AUTH_DOMAIN`.
+- Gửi mã chỉ cần phiên đăng nhập: bỏ hộp nhập lại mật khẩu, bỏ hộp "đặt mật khẩu trước" ở checklist xác thực và bảng tin (tài khoản Google xác thực số ngay), bỏ mã lỗi `PHONE_REAUTH_*`.
+- Số đã được NTD khác xác thực bị từ chối ngay khi gửi mã (`409 PHONE_UNAVAILABLE`, không tạo yêu cầu, không tốn SMS, chủ số không nhận tin rác); bước xác nhận vẫn kiểm lại.
+- SpeedSMS: lỗi chỉ có `message` ("sender not found") nay ghi `provider_sender_not_found`, thêm mã `007`/`008`/`009`, thay cho `provider_rejected` chung chung.
+- Firebase dùng lại `window.grecaptcha` hỏng mà reCAPTCHA v3 của trang đăng nhập để lại khi rời trang (lỗi "Missing required parameters: sitekey", nút gửi mã treo); bỏ biến hỏng đó trước khi Firebase nạp reCAPTCHA riêng.
+
+#### Fixed — Màn hình chớp khi lưu "Hoàn thiện hồ sơ" NTD
+
+- Sau khi lưu, hồ sơ "đã hoàn tất" được ghi vào cache trước khi phiên tải lại; trang chuyển sang xác thực, guard thấy phiên cũ còn `employer_onboarding_required` nên đẩy về, lặp tới khi phiên mới về. Nay tải lại phiên trước rồi mới cập nhật hồ sơ: chỉ chuyển trang một lần.
+
 #### Changed — Trang xác thực tài khoản NTD chia đôi ảnh và nội dung
 
 - Từ 1024px trang `/app/xac-thuc-tai-khoan` chia đôi: ảnh minh họa phủ kín nửa trái (`object-fit: cover`, ảnh nên là 1200×1400 dọc, chủ thể trong khoảng 1100×1100 giữa ảnh), danh sách bước xác thực nửa phải. Ảnh mới `site/illustrations/employer-verification-v2.webp` (896×1040) trên R2. Màn hẹp hơn chỉ còn nội dung. CSS riêng `employer-verification.css` tải cùng trang.

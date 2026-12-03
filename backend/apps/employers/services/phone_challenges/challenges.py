@@ -24,10 +24,12 @@ from .crypto import (
     normalize_vietnamese_mobile,
     phone_fingerprint,
 )
+from .firebase import FirebaseTokenError, firebase_web_config, verify_firebase_id_token
 
 SMS_OTP_TTL = timedelta(minutes=10)
 SMS_OTP_COOLDOWN = timedelta(seconds=60)
 SMS_MAX_VERIFY_ATTEMPTS = 5
+CLOCK_SKEW = timedelta(seconds=30)
 
 
 class PhoneChallengeError(Exception):
@@ -64,6 +66,23 @@ def _challenge_purpose(recruiter, canonical_phone):
     return PhoneOtp.Purpose.PHONE_CHANGE
 
 
+def _ensure_phone_available(user, canonical_phone):
+    """One verified number per recruiter account: refuse before any SMS is sent."""
+
+    from ...models import RecruiterProfile
+
+    if (
+        RecruiterProfile.objects.select_for_update()
+        .filter(verified_phone__in=canonical_variants(canonical_phone))
+        .exclude(user=user)
+        .exists()
+    ):
+        raise PhoneChallengeError(
+            'PHONE_UNAVAILABLE',
+            _('Số điện thoại này không dùng được cho tài khoản. Vui lòng dùng số khác.'),
+        )
+
+
 def phone_challenge_snapshot(challenge):
     """Return only state needed by the owner UI; never expose phone or provider data."""
 
@@ -79,9 +98,10 @@ def phone_challenge_snapshot(challenge):
         }
         else ''
     )
-    return {
+    snapshot = {
         'public_id': challenge.public_id,
         'purpose': challenge.purpose,
+        'channel': challenge.channel,
         'status': status,
         'failure_code': failure_code,
         'expires_at': challenge.expires_at,
@@ -98,11 +118,18 @@ def phone_challenge_snapshot(challenge):
             'expired',
         },
     }
+    if challenge.channel == PhoneOtp.Channel.FIREBASE:
+        snapshot['firebase'] = firebase_web_config()
+    return snapshot
 
 
 @transaction.atomic
-def start_sms_phone_verification(*, user, phone, password):
-    """Re-authenticate and enqueue an actor-bound SMS challenge."""
+def start_sms_phone_verification(*, user, phone):
+    """Create an actor-bound challenge; enqueue the SMS unless the browser sends it.
+
+    The signed-in session is enough: the code itself proves the number, and the
+    cooldown plus throttles bound the SMS cost (ADR-0039 dropped the password step).
+    """
 
     if not settings.EMPLOYER_SMS_OTP_ENABLED:
         raise PhoneChallengeError(
@@ -110,20 +137,13 @@ def start_sms_phone_verification(*, user, phone, password):
             _('Xác thực SMS hiện chưa sẵn sàng. Vui lòng thử lại sau.'),
             retryable=True,
         )
-    if not user.has_usable_password():
-        raise PhoneChallengeError(
-            'PHONE_REAUTH_REQUIRED',
-            _('Tài khoản chưa có mật khẩu. Hãy tạo mật khẩu trước khi xác thực số điện thoại.'),
-        )
-    if not user.check_password((password or '').strip()):
-        raise PhoneChallengeError('PHONE_REAUTH_FAILED', _('Mật khẩu không đúng.'))
-
     locked_user = user.__class__.objects.select_for_update().get(pk=user.pk)
     from ..profiles import get_or_create_recruiter
 
     recruiter = get_or_create_recruiter(locked_user)
     recruiter = recruiter.__class__.objects.select_for_update().get(pk=recruiter.pk)
     canonical_phone = normalize_vietnamese_mobile(phone)
+    _ensure_phone_available(locked_user, canonical_phone)
     latest = PhoneOtp.objects.filter(user=locked_user).order_by('-created_at').first()
     now = timezone.now()
     if latest and now - latest.created_at < SMS_OTP_COOLDOWN:
@@ -137,12 +157,15 @@ def start_sms_phone_verification(*, user, phone, password):
             retryable=True,
             retry_after_seconds=retry_after,
         )
+    client_side = settings.EMPLOYER_SMS_PROVIDER == 'firebase'
     challenge = create_sms_phone_challenge(
         user=locked_user,
         phone=canonical_phone,
         purpose=_challenge_purpose(recruiter, canonical_phone),
+        channel=PhoneOtp.Channel.FIREBASE if client_side else PhoneOtp.Channel.SMS,
     )
-    enqueue_sms_phone_challenge(challenge)
+    if not client_side:
+        enqueue_sms_phone_challenge(challenge)
     return challenge
 
 
@@ -156,8 +179,42 @@ def get_sms_phone_challenge(*, user, public_id):
     return challenge
 
 
+def _check_firebase_token(challenge, id_token, canonical_phone):
+    """Accept only a fresh Firebase sign-in for this challenge's number."""
+
+    claims = verify_firebase_id_token((id_token or '').strip())
+    try:
+        token_phone = normalize_vietnamese_mobile(claims['phone_number'])
+    except ValidationError as error:
+        raise FirebaseTokenError('firebase_phone_mismatch') from error
+    if token_phone != canonical_phone:
+        raise FirebaseTokenError('firebase_phone_mismatch')
+    signed_in_at = int(claims['auth_time'])
+    if signed_in_at + CLOCK_SKEW.total_seconds() < challenge.created_at.timestamp():
+        raise FirebaseTokenError('firebase_token_stale')
+
+
+def _proof_matches(challenge, *, code, firebase_id_token):
+    """Return whether the proof matches; Google being unreachable is not an attempt."""
+
+    if challenge.channel != PhoneOtp.Channel.FIREBASE:
+        return challenge_code_matches(challenge, (code or '').strip())
+    canonical_phone = normalize_vietnamese_mobile(decrypt_payload(challenge.destination_ciphertext))
+    try:
+        _check_firebase_token(challenge, firebase_id_token, canonical_phone)
+    except FirebaseTokenError as error:
+        if error.retryable:
+            raise PhoneChallengeError(
+                'PHONE_PROVIDER_UNAVAILABLE',
+                _('Chưa kiểm tra được mã lúc này. Vui lòng thử lại sau ít phút.'),
+                retryable=True,
+            ) from error
+        return False
+    return True
+
+
 @transaction.atomic
-def _verify_sms_phone_challenge(*, user, public_id, code):
+def _verify_phone_challenge(*, user, public_id, code, firebase_id_token):
     """Verify one exact sent challenge and atomically update the phone proof."""
 
     locked_user = user.__class__.objects.select_for_update().get(pk=user.pk)
@@ -188,8 +245,9 @@ def _verify_sms_phone_challenge(*, user, public_id, code):
     if challenge.attempts >= SMS_MAX_VERIFY_ATTEMPTS:
         raise PhoneChallengeError('PHONE_ATTEMPTS_EXHAUSTED', _('Mã đã hết lượt xác thực.'))
 
+    matched = _proof_matches(challenge, code=code, firebase_id_token=firebase_id_token)
     challenge.attempts += 1
-    if not challenge_code_matches(challenge, (code or '').strip()):
+    if not matched:
         update_fields = ['attempts', 'updated_at']
         if challenge.attempts >= SMS_MAX_VERIFY_ATTEMPTS:
             challenge.invalidated_at = now
@@ -204,16 +262,8 @@ def _verify_sms_phone_challenge(*, user, public_id, code):
 
     recruiter = get_or_create_recruiter(locked_user)
     recruiter = RecruiterProfile.objects.select_for_update().get(pk=recruiter.pk)
-    if (
-        RecruiterProfile.objects.select_for_update()
-        .filter(verified_phone__in=canonical_variants(canonical_phone))
-        .exclude(user=locked_user)
-        .exists()
-    ):
-        raise PhoneChallengeError(
-            'PHONE_UNAVAILABLE',
-            _('Không thể dùng số điện thoại này cho tài khoản.'),
-        )
+    # Kiểm lại: người khác có thể đã xác thực cùng số sau khi mã này được gửi.
+    _ensure_phone_available(locked_user, canonical_phone)
 
     challenge.verified_at = now
     challenge.dispatch_status = PhoneOtp.DispatchStatus.VERIFIED
@@ -234,7 +284,7 @@ def _verify_sms_phone_challenge(*, user, public_id, code):
     except IntegrityError as error:
         raise PhoneChallengeError(
             'PHONE_UNAVAILABLE',
-            _('Không thể dùng số điện thoại này cho tài khoản.'),
+            _('Số điện thoại này không dùng được cho tài khoản. Vui lòng dùng số khác.'),
         ) from error
     if locked_user.phone != canonical_phone:
         locked_user.phone = canonical_phone
@@ -247,11 +297,14 @@ def _verify_sms_phone_challenge(*, user, public_id, code):
     return recruiter, None
 
 
-def verify_sms_phone_challenge(*, user, public_id, code):
-    recruiter, error = _verify_sms_phone_challenge(
+def verify_sms_phone_challenge(*, user, public_id, code='', firebase_id_token=''):
+    """Check the SMS code, or for a ``firebase`` challenge the Firebase ID token."""
+
+    recruiter, error = _verify_phone_challenge(
         user=user,
         public_id=public_id,
         code=code,
+        firebase_id_token=firebase_id_token,
     )
     if error is not None:
         raise error
@@ -259,8 +312,12 @@ def verify_sms_phone_challenge(*, user, public_id, code):
 
 
 @transaction.atomic
-def create_sms_phone_challenge(*, user, phone, purpose):
-    """Create one encrypted challenge and invalidate every older active one."""
+def create_sms_phone_challenge(*, user, phone, purpose, channel=PhoneOtp.Channel.SMS):
+    """Create one encrypted challenge and invalidate every older active one.
+
+    A ``firebase`` challenge has no server OTP and is ready at once: the browser
+    sends the SMS through Firebase right after this returns.
+    """
 
     if purpose not in PhoneOtp.Purpose.values:
         raise ValidationError(_('Mục đích xác minh số điện thoại không hợp lệ.'))
@@ -293,23 +350,33 @@ def create_sms_phone_challenge(*, user, phone, purpose):
         )
 
     canonical_phone = normalize_vietnamese_mobile(phone)
-    code = f'{secrets.randbelow(1_000_000):06d}'
     public_id = generate_public_id('poc')
+    secret_fields = {}
+    if channel == PhoneOtp.Channel.SMS:
+        code = f'{secrets.randbelow(1_000_000):06d}'
+        secret_fields = {
+            'otp_ciphertext': encrypt_payload(code),
+            'code_hash': hash_challenge_code(public_id, code),
+        }
     challenge = PhoneOtp.objects.create(
         public_id=public_id,
         user=user,
         purpose=purpose,
-        dispatch_status=PhoneOtp.DispatchStatus.QUEUED,
+        channel=channel,
+        dispatch_status=(
+            PhoneOtp.DispatchStatus.QUEUED
+            if channel == PhoneOtp.Channel.SMS
+            else PhoneOtp.DispatchStatus.SENT
+        ),
         phone_fingerprint=phone_fingerprint(canonical_phone),
         destination_ciphertext=encrypt_payload(canonical_phone),
-        otp_ciphertext=encrypt_payload(code),
-        code_hash=hash_challenge_code(public_id, code),
         expires_at=now + SMS_OTP_TTL,
+        **secret_fields,
     )
     append_event(
         challenge,
         EmployerPhoneVerificationEvent.EventType.CHALLENGE_CREATED,
-        outcome='queued',
+        outcome=challenge.dispatch_status,
     )
     return challenge
 

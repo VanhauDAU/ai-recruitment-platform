@@ -85,6 +85,7 @@ class PhoneChallengeResponse(APIException):
         self.status_code = {
             'RESOURCE_NOT_FOUND': status.HTTP_404_NOT_FOUND,
             'PHONE_SMS_DISABLED': status.HTTP_503_SERVICE_UNAVAILABLE,
+            'PHONE_PROVIDER_UNAVAILABLE': status.HTTP_503_SERVICE_UNAVAILABLE,
             'PHONE_OTP_COOLDOWN': status.HTTP_429_TOO_MANY_REQUESTS,
             'PHONE_CHALLENGE_NOT_READY': status.HTTP_409_CONFLICT,
             'PHONE_UNAVAILABLE': status.HTTP_409_CONFLICT,

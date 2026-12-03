@@ -201,6 +201,14 @@ EMPLOYER_SMS_DISPATCH_STALE_SECONDS = config(
     'EMPLOYER_SMS_DISPATCH_STALE_SECONDS', default=300, cast=int
 )
 EMPLOYER_SMS_CHALLENGE_RETENTION_DAYS = 30
+# Provider `firebase` (ADR-0039): trình duyệt gọi Firebase Phone Auth gửi và kiểm mã,
+# server chỉ kiểm ID token theo project. Cấu hình web Firebase không phải bí mật:
+# API trả nó về cho trang xác thực nên frontend không cần biến môi trường riêng.
+FIREBASE_PROJECT_ID = config('FIREBASE_PROJECT_ID', default='').strip()
+FIREBASE_WEB_API_KEY = config('FIREBASE_WEB_API_KEY', default='').strip()
+FIREBASE_AUTH_DOMAIN = config('FIREBASE_AUTH_DOMAIN', default='').strip() or (
+    f'{FIREBASE_PROJECT_ID}.firebaseapp.com' if FIREBASE_PROJECT_ID else ''
+)
 EMPLOYER_SMS_EVENT_RETENTION_DAYS = 730
 
 # Xác thực email: TTL token (24h) và thời gian chờ giữa 2 lần gửi lại (giây).

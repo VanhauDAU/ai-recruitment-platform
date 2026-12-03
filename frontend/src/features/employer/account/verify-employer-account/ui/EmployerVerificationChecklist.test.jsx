@@ -4,9 +4,6 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import EmployerVerificationChecklist from './EmployerVerificationChecklist'
 
-vi.mock('@/entities/account/session', () => ({
-  useSession: () => ({ user: { has_usable_password: true } }),
-}))
 vi.mock('@/entities/system/site-settings', async (importOriginal) => ({
   ...await importOriginal(),
   useSiteSettings: () => ({ settings: {}, siteName: 'ProCV' }),
@@ -28,7 +25,7 @@ describe('EmployerVerificationChecklist', () => {
 
     expect(stepRow).not.toBeNull()
     expect(within(stepRow).queryByText('Hoàn tất')).not.toBeInTheDocument()
-    expect(within(stepRow).getByRole('button', { name: 'Cập nhật Nộp giấy tờ chứng minh quyền đại diện' })).toBeInTheDocument()
+    expect(within(stepRow).getByRole('link', { name: 'Cập nhật Nộp giấy tờ chứng minh quyền đại diện' })).toBeInTheDocument()
     expect(stepRow).toHaveAttribute('data-tone', 'warning')
     expect(within(stepRow).getByText('Đang chờ duyệt')).toBeInTheDocument()
     expect(screen.getByText('Hoàn thành 20%')).toBeInTheDocument()
@@ -104,7 +101,7 @@ describe('EmployerVerificationChecklist', () => {
     const stepRow = screen.getByText('Nộp giấy tờ chứng minh quyền đại diện').closest('li')
 
     expect(within(stepRow).queryByText('Hoàn tất')).not.toBeInTheDocument()
-    expect(within(stepRow).getByRole('button', { name: 'Cập nhật Nộp giấy tờ chứng minh quyền đại diện' })).toBeInTheDocument()
+    expect(within(stepRow).getByRole('link', { name: 'Cập nhật Nộp giấy tờ chứng minh quyền đại diện' })).toBeInTheDocument()
   })
 
   it('keeps the verification page focused on the checklist without duplicate status banners', () => {
@@ -167,7 +164,7 @@ describe('EmployerVerificationChecklist', () => {
       </MemoryRouter>,
     )
 
-    await user.click(screen.getByRole('button', { name: 'Cập nhật Xác thực số điện thoại' }))
+    await user.click(screen.getByRole('link', { name: 'Cập nhật Xác thực số điện thoại' }))
     expect(screen.getByText('Trang SĐT với luồng xác thực')).toBeInTheDocument()
   })
 })

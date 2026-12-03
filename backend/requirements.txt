@@ -8,6 +8,7 @@ twisted==26.10.0
 autobahn==26.11.2
 pyOpenSSL==26.4.0
 djangorestframework-simplejwt==5.5.1
+PyJWT==2.15.1
 drf-spectacular==0.30.0
 django-cors-headers==4.9.0
 django-redis==6.0.0

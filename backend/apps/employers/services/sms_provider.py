@@ -148,16 +148,26 @@ class HttpSmsProvider:
         return SmsDispatchReceipt(message_id=message_id.strip()[:255])
 
 
-PRODUCTION_SMS_PROVIDERS = frozenset({'http', 'speedsms'})
+PRODUCTION_SMS_PROVIDERS = frozenset({'firebase', 'http', 'speedsms'})
+# Firebase Phone Auth gửi mã từ trình duyệt: không có SmsProvider phía server.
+CLIENT_SIDE_SMS_PROVIDERS = frozenset({'firebase'})
 SPEEDSMS_SEND_URL = 'https://api.speedsms.vn/index.php/sms/send'
 # sms_type của SpeedSMS: 2 = đầu số ngẫu nhiên, 4 = brandname mặc định "Verify".
 # Hai loại này không cần đăng ký brandname riêng nên không gửi kèm `sender`.
 SPEEDSMS_SMS_TYPES = frozenset({2, 4})
 SMS_SINGLE_SEGMENT_MAX_CHARS = 160
-# Mã lỗi SpeedSMS (speedsms.vn/sms-api-service) → reason code log-safe.
+# Mã lỗi SpeedSMS (speedsms.vn/sms-api-service) → reason code log-safe. Một số lỗi
+# tài khoản chỉ có `message`, không có `code` (03/12/2026: "sender not found" khi
+# tài khoản chưa được gán người gửi).
 _SPEEDSMS_ERROR_REASONS = {
+    '007': 'provider_ip_locked',
+    '008': 'provider_account_locked',
+    '009': 'provider_api_not_allowed',
     '105': 'provider_invalid_destination',
     '300': 'provider_insufficient_balance',
+}
+_SPEEDSMS_MESSAGE_REASONS = {
+    'sender not found': 'provider_sender_not_found',
 }
 
 
@@ -213,7 +223,11 @@ class SpeedSmsProvider:
             code = str(response_payload.get('code', '')).strip()
             if code == '500':
                 raise SmsProviderTemporaryError()
-            raise SmsProviderPermanentError(_SPEEDSMS_ERROR_REASONS.get(code, 'provider_rejected'))
+            message = str(response_payload.get('message', '')).strip().lower()
+            raise SmsProviderPermanentError(
+                _SPEEDSMS_ERROR_REASONS.get(code)
+                or _SPEEDSMS_MESSAGE_REASONS.get(message, 'provider_rejected')
+            )
         data = response_payload.get('data')
         transaction_id = data.get('tranId') if isinstance(data, dict) else None
         if transaction_id in (None, ''):
@@ -250,12 +264,17 @@ def sms_configuration_errors(*, require_enabled=False):
         return errors
 
     provider = settings.EMPLOYER_SMS_PROVIDER
-    if provider not in {'fake', 'console', 'http', 'speedsms'}:
+    if provider not in {'fake', 'console', 'firebase', 'http', 'speedsms'}:
         errors.append(
-            'EMPLOYER_SMS_PROVIDER phải là fake, console, http hoặc speedsms khi bật SMS.'
+            'EMPLOYER_SMS_PROVIDER phải là fake, console, firebase, http hoặc speedsms khi bật SMS.'
         )
     if settings.IS_PRODUCTION and provider not in PRODUCTION_SMS_PROVIDERS:
-        errors.append('Production chỉ cho phép EMPLOYER_SMS_PROVIDER=http hoặc speedsms.')
+        errors.append('Production chỉ cho phép EMPLOYER_SMS_PROVIDER=firebase, http hoặc speedsms.')
+    if provider == 'firebase':
+        if not settings.FIREBASE_PROJECT_ID:
+            errors.append('FIREBASE_PROJECT_ID là bắt buộc.')
+        if not settings.FIREBASE_WEB_API_KEY:
+            errors.append('FIREBASE_WEB_API_KEY là bắt buộc.')
     if provider == 'speedsms':
         if not settings.EMPLOYER_SMS_API_TOKEN:
             errors.append('EMPLOYER_SMS_API_TOKEN (access token SpeedSMS) là bắt buộc.')
@@ -313,6 +332,8 @@ def get_sms_provider() -> SmsProvider:
         if not settings.EMPLOYER_SMS_OTP_ENABLED:
             return DisabledSmsProvider()
         raise SmsProviderMisconfigured()
+    if settings.EMPLOYER_SMS_PROVIDER in CLIENT_SIDE_SMS_PROVIDERS:
+        raise SmsProviderMisconfigured('provider_client_side')
     if settings.EMPLOYER_SMS_PROVIDER == 'fake':
         return FakeSmsProvider()
     if settings.EMPLOYER_SMS_PROVIDER == 'console':

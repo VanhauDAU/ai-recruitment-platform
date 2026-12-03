@@ -92,7 +92,6 @@ export default function EmployerDashboardOverview() {
             <VerificationPanel
               account={data.account}
               blocker={readinessKnown && !readiness.candidateDataAccess ? candidateBlocker : null}
-              hasPassword={Boolean(user?.has_usable_password)}
               canPostJob={readinessKnown && readiness.jobWorkspaceReady}
               jobActionTarget={jobActionTarget}
             />
