@@ -50,8 +50,12 @@
   }
   .ds-shell__topbar-start { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 8px; }
   .ds-shell__topbar-end { display: flex; flex: none; align-items: center; gap: 4px; }
+  /* `position: relative`: input ẩn (absolute) của Checkbox/Radio/Switch/Select Base UI lấy vùng
+     cuộn làm khối chứa nên cuộn theo nội dung. Thiếu nó, input neo theo trang ở vị trí chưa cuộn
+     (y hàng nghìn px) làm tài liệu dài ra ngoài shell; bấm ô tích thì trình duyệt cuộn cả trang. */
   .ds-shell__content {
     --workspace-viewport: calc(100dvh - var(--ds-shell-topbar) - var(--announcement-strip-height, 0px));
+    position: relative;
     min-height: 0;
     flex: 1 1 auto;
     overflow-x: hidden;
