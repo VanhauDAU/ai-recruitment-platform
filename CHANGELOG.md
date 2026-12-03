@@ -8,6 +8,64 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Cổng quản trị gọn hơn: menu, bảng không cuộn ngang, chi tiết ứng viên
+
+- Menu quản trị thu/mở mượt, mỗi lúc một nhóm (mở nhóm này thì nhóm kia tự thu), "Cần xử lý" mở sẵn ở trang tổng quan, gạch ngang nhẹ ngăn các nhóm.
+- Bảng danh sách (tin, báo cáo tin/công ty, công ty, cập nhật công ty, ứng viên, NTD, xác thực, tên miền, thông báo, blog, thẻ, cẩm nang, vị trí CV, yêu cầu dữ liệu, phiên, nhật ký) không còn cuộn ngang ở 1024/1280/1440px: thông tin phụ thành dòng phụ của ô chính, chuỗi dài cắt có title, cột thao tác chỉ còn icon. DataTable có `hideBelow: 'md'` ẩn cột phụ khi vùng bảng 641–960px. Ô chọn trong thanh lọc rộng vừa nhãn (thanh lọc thông báo, báo cáo công ty từng xếp mỗi ô một hàng).
+- Danh sách ứng viên/NTD bỏ xem nhanh: bấm dòng mở trang chi tiết, quay lại về đúng danh sách đã lọc. Chi tiết ứng viên có tổng quan hồ sơ nghề nghiệp, nhu cầu tìm việc, CV và đơn ứng tuyển gần nhất, khối tài khoản.
+- Cổng NTD: "CV ứng tuyển" trên điện thoại gom trạng thái, tin, chiến dịch vào nút "Bộ lọc" mở tấm đáy để danh sách lên ngay dưới ô tìm.
+#### Changed — Sắp xếp lại danh mục dữ liệu (kỹ năng, ngành nghề, lĩnh vực công ty)
+
+- Kỹ năng: 268 kỹ năng chưa có nhóm được xếp vào 32 nhóm (thêm 23 nhóm như Ngôn ngữ lập trình, Cloud, Marketing, Kế toán & thuế, Thiết kế & đồ họa…), thêm 120 tên gọi khác, sửa 23 tên viết sai ("photoshop", "logistic", "pjproject"…) và gộp 2 mục lỗi ("SaaS/CRM", "Thiết kế dòng gỗ óc chó"). Bảng nằm ở `apps/skills/seed_data/skill_catalog.json`, áp bằng `seed_skills`; chạy lại không đổi gì.
+- `apply_skill_merge` có thêm khóa `rename` và `merge`, coi tên gọi khác đã thuộc kỹ năng khác là xung đột. `seed_skills` cộng thêm tên gọi khác thay vì ghi đè (trước đây xóa mất "Excel nâng cao", "Viết test case"… do bảng gộp thêm).
+- Đổi tên hoặc nhóm kỹ năng (admin sửa, gán nhóm hàng loạt, bảng danh mục) cập nhật tên/nhóm trong hồ sơ đối sánh đã lưu (tín hiệu `skills_changed`), như khi gộp.
+- Ngành nghề: 8 → 16 nhóm nghề (Tài chính/Ngân hàng/Bảo hiểm, Y tế/Dược, Giáo dục/Đào tạo, Nhà hàng/Khách sạn/Du lịch, Xây dựng/Kiến trúc, Kỹ thuật/Sản xuất, Logistics/Xuất nhập khẩu/Mua hàng, Ngoại ngữ/Biên phiên dịch) và thêm nghề cho Kinh doanh, CNTT; 93 → 189 mục, vị trí mới có tên tiếng Anh.
+- Lĩnh vực công ty: migration `employers.0016` gộp 4 lĩnh vực trùng nghĩa do dữ liệu demo tạo ("Công nghệ thông tin" → "IT - Phần mềm", "Công nghệ - Viễn thông" → "Viễn thông", "Tài chính - Ngân hàng" → "Ngân hàng", "Sản xuất - Điện tử" → "Điện tử / Điện lạnh"), sửa "Thiết kế / Kiến trúc", thêm 17 lĩnh vực (Game, Ô tô / Xe máy, Thực phẩm / Đồ uống, Hàng không…).
+- Sau deploy chạy `seed_skills` và `seed_job_categories`.
+
+#### Changed — Cổng quản trị chuyển hẳn sang design system, frontend hết antd (đợt 3/4)
+
+- Khung quản trị dùng `AppShell` như cổng NTD (`AdminWorkspaceLayout`): menu theo quyền kèm số hàng chờ (đỏ khi quá hạn), thanh trên có tìm trang ⌘K, "Tạo mới", chuông hàng chờ, menu tài khoản; mỗi trang tự có `PageHeader`. Bỏ ô trợ giúp và mục "Đăng tin hộ NTD" vốn chỉ là chỗ giữ chỗ "Sắp ra mắt".
+- Mọi màn quản trị (tổng quan, tài khoản, xác thực NTD, tên miền, doanh nghiệp, tin tuyển dụng, báo cáo, yêu cầu dữ liệu, thông báo đa cổng, blog, banner, cẩm nang, quản lý CV, cấu hình, danh mục, runtime AI, tài khoản của tôi) theo khuôn chung: `useListParams` + `Toolbar`/`StatTiles` + `DataTable` sort phía server + `Pagination` + `QueryState`, chi tiết trong `Sheet`, form `useAppForm`, hành động cần lý do qua `ActionDialog` + `ReasonField`. Tham số URL mà menu, bảng điều khiển và chuông hàng chờ trỏ tới giữ nguyên.
+- Xóa `AdminAntdScope`, `admin-dashboard.css`, `shared/ui/admin`, `shared/ui/workspace-list`, `shared/ui/workspace-page` và khoảng 7.000 dòng CSS riêng của các màn admin; utility Tailwind của admin vào `workspace-utilities.css` (đổi tên từ `employer-portal.css`, tải lười).
+- Ratchet antd về 0: không còn tệp nào trong `src` import `antd`/`@ant-design` (kể cả test). Bundle khởi tạo 162,7 → 162,4 KiB JS, 33,7 → 32,3 KiB CSS; route admin nhẹ hơn rõ (tổng quan 251 → 44 KiB gzip, danh sách tài khoản 364 → 189, tin tuyển dụng 349 → 148, chi tiết tài khoản 420 → 233).
+- Design system: `Panel` có tiêu đề là vùng mang tên tiêu đề và nhận thuộc tính DOM; `NavMenu` có số đếm xám/đỏ; `DataTable` bỏ qua cú bấm trong lớp nổi mở từ một dòng; thêm `DataActions` (tải lại, xuất CSV, in) và `shared/lib/sort-rows.js` cho danh sách server trả trọn.
+- Xóa 115 khóa i18n không còn dùng; số dòng tiếng Việt viết cứng của vùng admin giảm 1.094 → 947 (features) và 1.439 → 984 (widgets).
+#### Changed — CV Builder: kéo thả rõ ràng, bảng Thêm mục mới, căn lề
+
+- Kéo mục/khối mới vào CV: bóng kéo luôn hiện (đưa ra `body`), canvas cuộn êm, chỉ nhận chỗ thả hợp lệ theo vị trí con trỏ và vạch "Thả lên trên/xuống dưới mục này"; khoảng trống giữa các mục chọn mục gần nhất, cột trống hiện khung "Thả vào cuối…".
+- Bảng "Thêm mục" (cũng là popup trên điện thoại): mỗi mục một dòng có mô tả ngắn, tay nắm kéo và nút "Thêm" riêng; "Mục trên CV" nhóm theo cột, bấm để đi tới.
+- Thanh nút của từng nội dung (lên/xuống/xoá/thêm) gọn thành biểu tượng và nằm phía trên nội dung, không đè chấm mức độ kỹ năng ở cột hẹp.
+- Căn lề trái/giữa/phải/đều hai bên: theo đoạn trong mô tả, theo cả ô với ô ngắn; ra cả PDF. Backend chấp nhận `align` ở đoạn rich text và định dạng ô.
+- Hộp thoại tự đặt cỡ ở cổng ứng viên không còn bị skin ép về 520px (hộp Xem trước CV cắt mất nửa trang A4; hộp chọn mẫu, ứng tuyển, hồ sơ NTD cũng bị hẹp).
+
+#### Changed — CV Builder khớp PDF và thao tác mượt hơn
+
+- Cỡ chữ gốc của trang CV cố định 14px: trước đây tính theo phần tử cha nên PDF (16px) to hơn builder ~14%, ngắt dòng và số trang khác nhau. CV đã lưu xuất lại sẽ nhỏ chữ hơn bản PDF cũ, đúng như khi soạn.
+- Builder chia trang theo đúng markup bản in (lớp đo ẩn), trang builder không còn cắt chữ; ô sửa không còn padding/viền/chiều cao tối thiểu, ô và nội dung trống chỉ hiện khi đang chọn mục. E2E `cv-builder-parity` so số trang, nội dung từng trang và chiều cao trang builder với trang in.
+- Bộ chia trang tính mục/ý bị ẩn khi in là 0px (trước ước lượng 72px) và đo cả margin dưới của ý (Tailwind 4 `space-y`). Định dạng ô ngắn (đậm, cỡ chữ…) ra cả PDF.
+- Thanh định dạng cố định đầu canvas thay thanh nổi: không che tiêu đề, không kẹt chỗ cũ khi di chuyển mục; cỡ chữ áp khi Enter, màu áp một lần, Ctrl+B/I/U. Lưu chờ 400ms không bị huỷ khi canvas render lại; hoàn tác lúc đang gõ hiện đúng giá trị.
+- Nút lên/xuống tính trên toàn vùng, mục trượt tới chỗ mới; hoàn tác về đúng bản đã lưu hiện "Đã lưu"; mục không đổi không render lại.
+- Màn "Lưu CV thành công" xem được mọi trang; trang in chờ font trước khi chia trang; "Xuất PDF" khi chưa lưu thành "Lưu CV rồi xuất PDF".
+- CV mới lấy sẵn ngày sinh, địa chỉ và ảnh đại diện từ hồ sơ ứng viên (chỉ ảnh trong kho media hệ thống).
+
+#### Changed — Cổng ứng viên bỏ antd, giữ nguyên giao diện (đợt 2/4)
+
+- Toàn bộ `pages|widgets|features/main`, trình sửa CV và form tài khoản dùng design system; form antd chuyển sang react-hook-form (`useAppForm`, `FormField`); icon antd sang lucide. Số tệp còn import antd: 358 → 177 (chỉ còn cổng quản trị và phần dùng chung của nó).
+- antd rời provider gốc: bundle JS khởi tạo 260,5 → 162,8 KiB gzip, trần hạ còn 166 KiB. Cổng quản trị tạm bọc `AdminAntdScope` (tải lười) đến đợt 3.
+- Skin ứng viên mở rộng để giữ đúng dáng antd: Modal/Drawer/Form.Item/Select/Checkbox/Switch/Pagination/Upload, kiểu chữ và màu link toàn ứng dụng; class `ds-native` giữ dáng mặc định cho vùng vốn đã dùng design system. So ảnh 15 trang × 3 khung màn hình đạt ngưỡng 1%; khác biệt còn lại là glyph icon lucide.
+- `Button` thêm `outline`, `shape="round"`, cỡ `xs`; thêm `Autocomplete`, `SkeletonBlock`/`SkeletonImage`; `Alert`, `Pagination`, `Switch`, `Popover`, `Dialog`, `FileDrop`, `PasswordInput` thêm tùy chọn cần cho cổng ứng viên. Nút `block` co được trong hàng flex.
+
+#### Changed — Nền tảng chung để cả frontend dùng một thư viện UI (đợt 1/4)
+
+- Design system có thêm `Sheet` trượt trái/đáy (thay `BottomSheet` dựa trên Drawer antd), `ResultState` cho trang 404/không có quyền/lỗi (giữ minh họa cũ) và `Slider`.
+- Skin cổng ứng viên: component core mang đúng dáng giao diện ứng viên hiện tại (màu thương hiệu, control 32px, chữ nút thường) qua token `:root[data-skin='candidate']`, để đợt sau đổi thư viện mà không đổi giao diện. Cổng NTD không đổi.
+- Spec so ảnh `playwright.visual.config.js` (chạy tay): 15 trang công khai và xác thực × 3 khung màn hình, dữ liệu phát lại từ HAR. Baseline chụp từ dev; khác biệt duy nhất đã chấp nhận là ô nhập/nút trang Quên mật khẩu về 32px như trang đăng nhập.
+- Gỡ antd khỏi trình soạn rich-text (cổng NTD hết kéo antd qua trình soạn), bộ lọc địa điểm, trang 404 chung và icon ở shared/entities; logo mạng xã hội khi chia sẻ dùng `BrandIcon`.
+- Tỉnh/phường dùng chung `locationQueries` (một khóa, một staleTime) thay 10 khai báo lệch nhau.
+- `NotificationListItem`/`NotificationSoundToggle` chuyển về `entities/notification/notification`; `ChatShowcase`/`BannerCarousel` về trang chủ; `useReducedMotion`/`prefersReducedMotion` dùng chung thay 13 chỗ tự gọi `matchMedia`.
+- Số tệp còn import antd: 374 → 358.
+
 #### Changed — Popup thông báo của ứng viên dễ đọc hơn
 
 - Header một dòng (tiêu đề + số mới, nút âm thanh, nút cài đặt dạng icon); "Đánh dấu đã đọc" xuống chân popup, chỉ hiện khi còn thông báo chưa đọc.

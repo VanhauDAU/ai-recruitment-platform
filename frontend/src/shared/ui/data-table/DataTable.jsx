@@ -27,6 +27,7 @@ function cellClass(column) {
   return cx(
     column.align && column.align !== 'left' && `ds-table__cell--${column.align}`,
     column.sticky && `ds-table__cell--sticky-${column.sticky}`,
+    column.hideBelow && `ds-table__cell--hide-${column.hideBelow}`,
     column.className,
   )
 }
@@ -35,8 +36,9 @@ const keyOf = (row, rowKey) => (typeof rowKey === 'function' ? rowKey(row) : row
 
 /**
  * Bảng dữ liệu (thay Table của antd).
- * - `columns`: `[{ key, title, label?, render?(row), sortField?, align?, width?, sticky?, card? }]`;
- *   `label`: chữ thuần cho nhãn ô ở chế độ thẻ khi `title` là phần tử.
+ * - `columns`: `[{ key, title, label?, render?(row), sortField?, align?, width?, sticky?, card?, hideBelow? }]`;
+ *   `label`: chữ thuần cho nhãn ô ở chế độ thẻ khi `title` là phần tử. `hideBelow: 'md'` ẩn cột phụ
+ *   khi vùng bảng rộng 641–960px để bảng không cuộn ngang (dạng thẻ dưới 640px vẫn hiện đủ).
  *   `card`: 'title' | 'plain' | 'hidden' quyết định cột trong chế độ thẻ.
  * - Sắp xếp phía server: `ordering` + `onOrderingChange(next)`; tiêu đề có `aria-sort`.
  * - Chọn dòng theo trang: `selectedKeys` + `onSelectionChange(keys)`; `bulkActions` hiện
@@ -164,8 +166,10 @@ export default function DataTable({
                     data-clickable={onRowClick ? '' : undefined}
                     tabIndex={onRowClick ? 0 : undefined}
                     onClick={onRowClick ? (event) => {
-                      // Bỏ qua cú bấm vào nút/link/ô tích bên trong dòng.
-                      if (event.target.closest('button, a, input, label, [role="checkbox"], [role="menuitem"]')) return
+                      // Bỏ qua cú bấm vào nút/link/ô tích bên trong dòng, và cú bấm trong lớp nổi
+                      // (Dialog, Menu) mở từ dòng: sự kiện React đi xuyên portal về tới đây.
+                      if (!event.currentTarget.contains(event.target)) return
+                      if (event.target.closest('button, a, input, textarea, label, [role="checkbox"], [role="menuitem"]')) return
                       onRowClick(row)
                     } : undefined}
                     onKeyDown={onRowClick ? (event) => {

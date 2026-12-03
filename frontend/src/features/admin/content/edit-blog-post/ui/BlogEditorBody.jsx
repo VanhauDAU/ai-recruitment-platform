@@ -1,67 +1,67 @@
-import { Card, Form, Input, Select } from 'antd'
+import { m } from '@/shared/config/i18n'
+import { Badge, FormField, Select, Textarea } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 import RichTextEditor from '@/shared/ui/rich-text/RichTextEditor'
 
-export default function BlogEditorBody({ categories, categoriesLoading, disabled = false, onLoadImages, onUploadImage, slug }) {
+const required = (text) => ({ validate: (value) => Boolean(String(value ?? '').trim()) || text })
+
+export default function BlogEditorBody({ categories, disabled = false, onLoadImages, onUploadImage, slug }) {
   return (
-    <div className="blog-editor__card-column min-w-0">
-      <Card className="border-slate-200 shadow-sm" styles={{ body: { padding: 0 } }}>
-        <div className="border-b border-slate-100 px-4 py-4 sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand-primary)]">Thông tin bài viết</p>
-          <p className="mt-1 text-sm text-slate-500">Tiêu đề và sapo quyết định cách bài viết xuất hiện trên trang ứng viên.</p>
-        </div>
-        <div className="space-y-1 px-4 py-5 sm:px-6 sm:py-6">
-          <Form.Item
+    <div className="flex min-w-0 flex-col gap-4">
+      <Panel title="Thông tin bài viết" description="Tiêu đề và sapo quyết định cách bài viết xuất hiện trên trang ứng viên.">
+        <div className="flex flex-col gap-4">
+          <FormField
             name="title"
             label="Tiêu đề bài viết"
-            extra={slug ? <span>Đường dẫn: <span className="font-medium text-slate-600">/blog/{slug}</span></span> : 'Đường dẫn ngắn gọn được hệ thống tự tạo khi lưu bản nháp.'}
-            rules={[{ required: true, whitespace: true, message: 'Nhập tiêu đề bài viết.' }]}
+            required
+            disabled={disabled}
+            description={slug ? m.admin_blog_slug_hint({ path: `/blog/${slug}` }) : 'Đường dẫn ngắn gọn được hệ thống tự tạo khi lưu bản nháp.'}
+            rules={required('Nhập tiêu đề bài viết.')}
           >
-            <Input.TextArea
-              className="blog-editor__title-input"
-              autoSize={{ minRows: 1, maxRows: 3 }}
+            <Textarea
+              rows={2}
               maxLength={255}
               showCount
+              className="[&_textarea]:text-xl [&_textarea]:leading-snug [&_textarea]:font-semibold"
               placeholder="Ví dụ: Nhân viên Sales là gì? Lộ trình nghề nghiệp từ A đến Z"
             />
-          </Form.Item>
-
-          <div className="grid gap-x-4 md:grid-cols-2">
-            <Form.Item name="category_public_id" label="Danh mục" rules={[{ required: true, message: 'Chọn danh mục.' }]}>
-              <Select
-                className="min-h-11"
-                loading={categoriesLoading}
-                placeholder="Chọn danh mục bài viết"
-                options={categories.filter((item) => item.is_active).map((item) => ({ value: item.public_id, label: item.name }))}
-              />
-            </Form.Item>
-          </div>
-
-          <Form.Item
+          </FormField>
+          <FormField name="category_public_id" label="Danh mục" required disabled={disabled} rules={required('Chọn danh mục.')} className="md:max-w-sm">
+            <Select
+              placeholder="Chọn danh mục bài viết"
+              options={categories.filter((item) => item.is_active).map((item) => ({ value: item.public_id, label: item.name }))}
+            />
+          </FormField>
+          <FormField
             name="summary"
             label="Sapo / mô tả ngắn"
-            extra="Tóm tắt giá trị chính của bài trong 1–3 câu; nội dung này xuất hiện trên card và phần mở đầu."
-            rules={[{ required: true, whitespace: true, message: 'Nhập sapo bài viết.' }]}
+            required
+            disabled={disabled}
+            description="Tóm tắt giá trị chính của bài trong 1–3 câu; nội dung này xuất hiện trên card và phần mở đầu."
+            rules={required('Nhập sapo bài viết.')}
           >
-            <Input.TextArea rows={4} maxLength={500} showCount placeholder="Giúp ứng viên hiểu ngay bài viết sẽ giải đáp điều gì…" />
-          </Form.Item>
+            <Textarea rows={4} maxLength={500} showCount placeholder="Giúp ứng viên hiểu ngay bài viết sẽ giải đáp điều gì…" />
+          </FormField>
         </div>
-      </Card>
+      </Panel>
 
-      <Card className="border-slate-200 shadow-sm" styles={{ body: { padding: 0 } }}>
-        <div className="border-b border-slate-100 px-4 py-4 sm:px-6">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--brand-primary)]">Nội dung bài viết</p>
-              <p className="mt-1 text-sm text-slate-500">Soạn nội dung dài, chèn ảnh, bảng, liên kết và các tiêu đề mục.</p>
-              <p className="mt-1 text-xs text-slate-400">Tiêu đề bài viết là H1 duy nhất; trong nội dung hãy dùng H2 cho mục lớn và H3 cho mục con.</p>
-            </div>
-            <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">Tự động lưu sau 1,5 giây</span>
-          </div>
-        </div>
-        <div className="px-4 py-5 sm:px-6 sm:py-6">
-          <Form.Item name="content" className="mb-0" rules={[{ required: true, message: 'Nhập nội dung bài viết.' }]}>
+      <Panel
+        title="Nội dung bài viết"
+        description="Soạn nội dung dài, chèn ảnh, bảng, liên kết và các tiêu đề mục."
+        actions={<Badge tone="success">Tự động lưu sau 1,5 giây</Badge>}
+      >
+        <FormField
+          name="content"
+          disabled={disabled}
+          description="Tiêu đề bài viết là H1 duy nhất; trong nội dung hãy dùng H2 cho mục lớn và H3 cho mục con."
+          rules={required('Nhập nội dung bài viết.')}
+        >
+          {(field) => (
             <RichTextEditor
+              value={field.value || ''}
+              onChange={field.onChange}
               disabled={disabled}
+              error={Boolean(field.fieldState.error)}
               mode="blog"
               minHeight={560}
               maxLength={100000}
@@ -69,9 +69,9 @@ export default function BlogEditorBody({ categories, categoriesLoading, disabled
               onUploadImage={onUploadImage}
               placeholder="Bắt đầu viết nội dung… Dùng H2 cho mục lớn và H3 cho mục con."
             />
-          </Form.Item>
-        </div>
-      </Card>
+          )}
+        </FormField>
+      </Panel>
     </div>
   )
 }

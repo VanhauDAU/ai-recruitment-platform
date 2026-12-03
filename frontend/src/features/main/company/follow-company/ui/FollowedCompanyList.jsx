@@ -1,4 +1,4 @@
-import { CompassOutlined, ReloadOutlined } from '@ant-design/icons'
+import { CompassIcon, RotateCwIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
@@ -109,7 +109,7 @@ export default function FollowedCompanyList() {
       <div className="rounded-xl bg-slate-50 px-3 py-4 text-center" role="alert">
         <p className="text-sm text-slate-500">Chưa thể tải danh sách công ty đang theo dõi.</p>
         <button type="button" onClick={() => refetch()} className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--brand-primary-hover)]">
-          <ReloadOutlined aria-hidden="true" /> Thử lại
+          <RotateCwIcon aria-hidden="true" /> Thử lại
         </button>
       </div>
     )
@@ -132,7 +132,7 @@ export default function FollowedCompanyList() {
           to={COMPANY_DIRECTORY_PATH}
           className="inline-flex items-center gap-2 rounded-full !bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-semibold !text-white transition hover:!bg-[var(--brand-primary-hover)]"
         >
-          <CompassOutlined aria-hidden="true" />
+          <CompassIcon aria-hidden="true" />
           Khám phá công ty
         </Link>
       </MascotEmpty>

@@ -21,7 +21,7 @@ vi.mock('@/entities/job/job', async (importOriginal) => ({
   getJobCategories: async () => [],
 }))
 
-vi.mock('@/entities/system/location', async (importOriginal) => ({
+vi.mock('@/entities/system/location/api/location.api', async (importOriginal) => ({
   ...(await importOriginal()),
   getGeoWard: mocks.getGeoWard,
   searchGeoPlaces: mocks.searchGeoPlaces,
@@ -154,7 +154,7 @@ describe('NearbyJobs page', () => {
     renderPage('/viec-lam-gan-ban')
     await userEvent.click(screen.getByRole('button', { name: /Dùng vị trí của tôi/ }))
 
-    expect(await screen.findByTitle('Vị trí của bạn · P. Điện Bàn, Đà Nẵng')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Nhập phường/xã hoặc địa chỉ' })).toHaveValue('Vị trí của bạn · P. Điện Bàn, Đà Nẵng'))
   })
 
   it('credits Geoapify and OpenStreetMap under address suggestions from Geoapify', async () => {

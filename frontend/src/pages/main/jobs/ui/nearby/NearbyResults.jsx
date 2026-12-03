@@ -1,10 +1,10 @@
 import { Fragment } from 'react'
-import { EnvironmentOutlined } from '@ant-design/icons'
-import { Button, Pagination, Skeleton } from 'antd'
+import { MapPinIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { PAGE_SIZE } from '../../lib/job-list-params'
 import { shortPlaceName } from '../../lib/nearby-params'
 import NearbyJobCard from './NearbyJobCard'
+import { Button, Pagination, SkeletonBlock } from '@/shared/ui/core'
 
 function groupHeading(kind, provinceName) {
   if (kind === 'province_wide') return m.candidate_nearby_group_province({ province: shortPlaceName(provinceName || '') })
@@ -15,7 +15,7 @@ function groupHeading(kind, provinceName) {
 export function NearbyPickPrompt() {
   return (
     <div className="nearby-empty">
-      <EnvironmentOutlined className="nearby-empty__icon" aria-hidden />
+      <MapPinIcon className="nearby-empty__icon" aria-hidden />
       <h2>{m.candidate_nearby_pick_title()}</h2>
       <p>{m.candidate_nearby_pick_text()}</p>
     </div>
@@ -41,7 +41,7 @@ export default function NearbyResults({
   if (loading) {
     return (
       <div className="nearby-results">
-        {[0, 1, 2].map((key) => <Skeleton key={key} active avatar paragraph={{ rows: 2 }} className="nearby-card" />)}
+        {[0, 1, 2].map((key) => <SkeletonBlock avatar rows={2} className="nearby-card" key={key} />)}
       </div>
     )
   }
@@ -52,13 +52,13 @@ export default function NearbyResults({
         <h2>{m.candidate_nearby_empty_title({ radius, place: placeLabel })}</h2>
         {nearLabel && (
           <p className="nearby-empty__place">
-            <EnvironmentOutlined aria-hidden />
+            <MapPinIcon aria-hidden />
             {m.candidate_nearby_searching_at({ place: `${placeLabel} (${m.candidate_nearby_near({ place: nearLabel })})` })}
           </p>
         )}
         <p>{m.candidate_nearby_empty_text()}</p>
         {expandSuggestion && (
-          <Button type="primary" onClick={() => onExpand(expandSuggestion.radius_km)}>
+          <Button variant="primary" onClick={() => onExpand(expandSuggestion.radius_km)}>
             {m.candidate_nearby_expand({ radius: expandSuggestion.radius_km, count: expandSuggestion.count })}
           </Button>
         )}
@@ -84,14 +84,13 @@ export default function NearbyResults({
         )
       })}
       {count > PAGE_SIZE && (
-        <Pagination
+        <Pagination showRange={false}
           className="nearby-results__pagination"
-          current={page}
+          page={page}
           pageSize={PAGE_SIZE}
           total={count}
-          showSizeChanger={false}
           onChange={onPageChange}
-          size="small"
+          size="sm"
         />
       )}
     </div>

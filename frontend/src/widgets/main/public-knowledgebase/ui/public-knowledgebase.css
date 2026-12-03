@@ -390,7 +390,7 @@
 }
 .knowledge-article-navigation > a:hover { border-color: #95ddba; }
 .knowledge-article-navigation > a.is-next { justify-content: flex-end; text-align: right; }
-.knowledge-article-navigation > a > .anticon { color: var(--knowledge-accent); }
+.knowledge-article-navigation > a > .lucide { color: var(--knowledge-accent); }
 .knowledge-article-navigation span { min-width: 0; }
 .knowledge-article-navigation small {
   color: #9ca3af;

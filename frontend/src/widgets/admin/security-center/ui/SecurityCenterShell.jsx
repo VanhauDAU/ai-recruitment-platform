@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { m } from '@/shared/config/i18n'
+import { CountBadge } from '@/shared/ui/core'
 import './security-center.css'
 
 /**
@@ -36,7 +37,7 @@ export default function SecurityCenterShell({ sections, activeKey, children }) {
               >
                 {section.icon}
                 <span className="sec-nav__label">{section.label}</span>
-                {section.count > 0 && <span className="sec-nav__count">{section.count > 99 ? '99+' : section.count}</span>}
+                <CountBadge count={section.count} />
               </Link>
             ))}
           </div>

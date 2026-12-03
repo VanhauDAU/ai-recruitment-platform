@@ -1,9 +1,9 @@
-import { CloseOutlined, HolderOutlined } from '@ant-design/icons'
-import { Alert, App, Drawer, Input, Modal, Skeleton } from 'antd'
-import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
+import { GripVerticalIcon, PlusIcon, XIcon } from 'lucide-react'
+import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { createPortal } from 'react-dom'
 import { message } from '@/shared/lib/toast'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router'
 import {
   addItem,
@@ -39,6 +39,8 @@ import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { fitZoom, useBuilderUi } from '../model/use-builder-ui'
 import { BUILDER_TOOLS } from '../model/builder-tools'
 import useCvDraftEditor from '../model/use-cv-draft-editor'
+import { useFlipMove } from '../model/use-flip-move'
+import { DropHintContext, cvCollisionDetection, dropPosition, parseDndId } from '../model/drop-hint'
 import AddSectionsPanel from './panels/AddSectionsPanel'
 import AiSuggestPanel from './panels/AiSuggestPanel'
 import CvProfilePanel from './panels/CvProfilePanel'
@@ -49,16 +51,23 @@ import SampleLibraryPanel from './panels/SampleLibraryPanel'
 import BuilderTopBar from './BuilderTopBar'
 import CvEditableCanvas from './canvas/CvEditableCanvas'
 import CanvasZoomControls from './canvas/CanvasZoomControls'
+import FormatToolbar from './canvas/FormatToolbar'
 import EditorSaveState from './EditorSaveState'
 import TemplateSwitcher from './TemplateSwitcher'
 import ToolSidebar from './ToolSidebar'
+import { Alert, Dialog, Input, Sheet, SkeletonBlock } from '@/shared/ui/core'
 
-// DnD ids share one namespace across the canvas ("section:", "item:",
-// "region:"), the layout mini-map ("mini-section:", "mini-region:") and the
-// add-section panel ("new:<section_key>").
-function parseDndId(value) {
-  const [type, sectionId, itemId] = String(value).split(':')
-  return { type, sectionId, itemId }
+// Toạ độ dọc của con trỏ trong lúc kéo (chuột hoặc chạm).
+function pointerY({ activatorEvent, delta }) {
+  const start = activatorEvent?.touches?.[0]?.clientY ?? activatorEvent?.clientY
+  return start == null ? null : start + (delta?.y || 0)
+}
+
+function hintFor(event) {
+  const { active, over } = event
+  if (!over || parseDndId(active.id).type === 'item') return null
+  const target = parseDndId(over.id)
+  return { overId: over.id, position: ['region', 'mini-region'].includes(target.type) ? 'end' : dropPosition(over, pointerY(event)) }
 }
 
 function hasCvValue(value) {
@@ -88,31 +97,46 @@ function ToolPanel({ title, children, onClose, fullHeight = false }) {
   return <section className={`grid min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-white ${fullHeight ? 'h-full' : 'max-h-[calc(100vh-5.5rem)]'}`}>
     <header className="flex h-[52px] shrink-0 items-center justify-between border-b border-slate-100 px-4">
       <h2 className="text-[15px] font-extrabold text-slate-800">{title}</h2>
-      <button type="button" aria-label="Đóng bảng công cụ" onClick={onClose} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"><CloseOutlined /></button>
+      <button type="button" aria-label="Đóng bảng công cụ" onClick={onClose} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"><XIcon /></button>
     </header>
     <div className="min-h-0 overflow-y-auto p-4">{children}</div>
   </section>
 }
 
 function CvWysiwygDraftEditor({ publicId, onSaved }) {
-  const { modal } = App.useApp()
   const editor = useCvDraftEditor(publicId)
   const isDesktop = useMediaQuery('(min-width: 1024px)')
   const builderUi = useBuilderUi(fitZoom(isDesktop))
   const { confirmationModal, requestConfirmation } = useConfirmAction()
   const [mobilePanelOpen, setMobilePanelOpen] = useState(false)
   const [desktopPanelOpen, setDesktopPanelOpen] = useState(true)
-  const [editingTipOpen, setEditingTipOpen] = useState(true)
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewDocument, setPreviewDocument] = useState(null)
   const [selection, setSelection] = useState(null)
   const [pendingFocus, setPendingFocus] = useState(null)
   const [activeDrag, setActiveDrag] = useState(null)
+  // Chỗ sẽ thả: trước/sau một mục hoặc cuối một vùng — vẽ vạch chỉ báo trên CV.
+  const [dropHint, setDropHint] = useState(null)
+  const canvasAreaRef = useRef(null)
+  const flip = useFlipMove(canvasAreaRef, builderUi.zoom)
+  // Sau khi document đổi (đã render chỗ mới), cho mục vừa lên/xuống trượt tới chỗ mới.
+  useLayoutEffect(() => { flip.play() }, [editor.document, flip])
   const dndSensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
+
+  // iOS phóng to khi focus chữ < 16px và không thu lại; ô sửa CV giữ cỡ chữ thật của
+  // CV (để ngắt dòng như bản in) nên chặn phóng tự động trong lúc ở builder.
+  // iOS ≥ 10 vẫn cho người dùng chụm hai ngón để phóng to.
+  useEffect(() => {
+    const viewport = globalThis.document.querySelector('meta[name="viewport"]')
+    if (!viewport) return undefined
+    const original = viewport.getAttribute('content') || ''
+    if (!/maximum-scale/.test(original)) viewport.setAttribute('content', `${original}, maximum-scale=1`)
+    return () => viewport.setAttribute('content', original)
+  }, [])
 
   useEffect(() => {
     if (!pendingFocus) return
@@ -133,8 +157,8 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     else if (selection.itemId && !section.items.some((item) => item.item_id === selection.itemId)) setSelection({ sectionId: selection.sectionId, itemId: null })
   }, [editor.document, selection])
 
-  if (editor.phase === 'loading' || !editor.document) return <div className="mx-auto max-w-7xl px-4 py-10"><Skeleton active paragraph={{ rows: 12 }} /></div>
-  if (!editor.cv) return <div className="mx-auto max-w-3xl px-4 py-12"><Alert type="error" showIcon title="Không thể tải CV" description="Hãy thử tải lại trang hoặc kiểm tra quyền truy cập của bạn." /></div>
+  if (editor.phase === 'loading' || !editor.document) return <div className="mx-auto max-w-7xl px-4 py-10"><SkeletonBlock rows={12} /></div>
+  if (!editor.cv) return <div className="mx-auto max-w-3xl px-4 py-12"><Alert tone="error" title="Không thể tải CV" description="Hãy thử tải lại trang hoặc kiểm tra quyền truy cập của bạn." /></div>
   // CV tải lên giữ nguyên tệp gốc; bản đọc từ tệp không phải để sửa tay.
   if (editor.cv.cv_type === 'uploaded') return <Navigate to={`/cv/${editor.cv.public_id}/xem`} replace />
 
@@ -159,7 +183,10 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     changeContent((current) => updatePersonalInfo(current, patch), 'Cập nhật thông tin cá nhân', { coalesceKey: `personal:${Object.keys(patch).join(',')}` })
   }
   const updateInlineStyle = (styleId, marks) => changeContent((current) => updateInlineTextStyle(current, styleId, marks), 'Định dạng văn bản', { coalesceKey: `inline-style:${styleId}` })
-  const selectContent = (nextSelection) => setSelection(nextSelection)
+  // Chọn lại đúng mục đang chọn không render lại cả canvas.
+  const selectContent = (nextSelection) => setSelection((current) => (
+    current?.sectionId === nextSelection?.sectionId && current?.itemId === nextSelection?.itemId ? current : nextSelection
+  ))
   const addCollectionItem = (instanceId, afterItemId = null) => {
     let itemId = null
     changeDocument((document) => {
@@ -229,33 +256,46 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     setPendingFocus({ sectionId: instanceId, itemId: firstItemId })
   }
 
-  // Where a dragged block should land: over a region drops at its end, over a
-  // section (canvas or mini-map) drops at that section's slot.
-  const dropTarget = (target) => {
+  // Chỗ thả: vào vùng thì cuối vùng; vào mục thì ngay trước hoặc ngay sau mục đó
+  // (theo nửa trên/dưới mà con trỏ đang nằm).
+  const dropTarget = (target, position) => {
     if (['region', 'mini-region'].includes(target.type)) {
       const region = regions.find((candidate) => candidate.id === target.sectionId)
       return region ? { regionId: region.id, index: region.section_instance_ids.length } : null
     }
     const region = regions.find((candidate) => (candidate.section_instance_ids || []).includes(target.sectionId))
-    return region ? { regionId: region.id, index: region.section_instance_ids.indexOf(target.sectionId) } : null
+    if (!region) return null
+    return { regionId: region.id, index: region.section_instance_ids.indexOf(target.sectionId) + (position === 'after' ? 1 : 0) }
   }
 
-  const handleDragEnd = ({ active, over }) => {
+  const endDrag = () => {
     setActiveDrag(null)
+    setDropHint(null)
+  }
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event
+    const hint = hintFor(event)
+    endDrag()
     if (!over || active.id === over.id) return
     const source = parseDndId(active.id)
     const target = parseDndId(over.id)
     if (source.type === 'new') {
-      const placement = dropTarget(target)
+      const placement = dropTarget(target, hint?.position)
       if (placement) addSectionAndSelect(source.sectionId, undefined, placement)
     } else if (['section', 'mini-section'].includes(source.type)) {
-      const placement = dropTarget(target)
+      const placement = dropTarget(target, hint?.position)
       if (placement) moveSectionToTargetRegion(source.sectionId, placement.regionId, placement.index)
     } else if (source.type === 'item' && target.type === 'item' && source.sectionId === target.sectionId) {
       const section = content.sections.find((candidate) => candidate.instance_id === source.sectionId)
       const targetIndex = getOrderedItems(editor.document, section).findIndex((item) => item.item_id === target.itemId)
       changeDocument((document) => moveItemToIndexInLayout(document, source.sectionId, source.itemId, targetIndex), 'Kéo item')
     }
+  }
+
+  const updateDropHint = (event) => {
+    const next = hintFor(event)
+    setDropHint((current) => (current?.overId === next?.overId && current?.position === next?.position ? current : next))
   }
 
   const dragPreview = activeDrag && (() => {
@@ -352,12 +392,12 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
   const requestCvTitle = (snapshot) => {
     let title = ''
     const incompleteSections = incompleteCvSections(snapshot)
-    modal.confirm({
+    requestConfirmation({
       title: 'Đặt tên cho CV',
-      content: <div><p className="mb-3 text-slate-600">Tên CV giúp bạn dễ nhận biết khi quản lý và ứng tuyển.</p><Input autoFocus aria-label="Tên CV mới" placeholder="Ví dụ: CV Marketing - Nguyễn An" maxLength={120} onChange={(event) => { title = event.target.value }} />{incompleteSections.length > 0 && <p className="mt-4 text-amber-700">Một số mục chưa có nội dung: <strong>{incompleteSections.join(', ')}</strong>. Các mục trống sẽ tự động được ẩn khi xem hoặc tải CV.</p>}</div>,
+      description: <div><p className="mb-3 text-slate-600">Tên CV giúp bạn dễ nhận biết khi quản lý và ứng tuyển.</p><Input autoFocus aria-label="Tên CV mới" placeholder="Ví dụ: CV Marketing - Nguyễn An" maxLength={120} onChange={(event) => { title = event.target.value }} />{incompleteSections.length > 0 && <p className="mt-4 text-amber-700">Một số mục chưa có nội dung: <strong>{incompleteSections.join(', ')}</strong>. Các mục trống sẽ tự động được ẩn khi xem hoặc tải CV.</p>}</div>,
       cancelText: 'Quay lại',
-      okText: 'Lưu và tiếp tục',
-      onOk: async () => {
+      confirmText: 'Lưu và tiếp tục',
+      onConfirm: async () => {
         const normalizedTitle = title.trim()
         if (!normalizedTitle) {
           message.warning('Vui lòng nhập tên CV.')
@@ -384,19 +424,21 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     ]
     const missingRequired = requiredFields.filter(([field]) => !hasCvValue(personal[field])).map(([, label]) => label)
     if (missingRequired.length) {
-      modal.warning({
+      requestConfirmation({
         title: 'Chưa thể lưu CV',
-        content: <>Vui lòng nhập đầy đủ <strong>{missingRequired.join(', ')}</strong> trước khi lưu.</>,
-        okText: 'Đã hiểu',
+        description: <>Vui lòng nhập đầy đủ <strong>{missingRequired.join(', ')}</strong> trước khi lưu.</>,
+        confirmText: 'Đã hiểu',
+        cancelText: null,
       })
       return
     }
     const validationErrors = validateCvDocument(snapshot)
     if (validationErrors.length) {
-      modal.warning({
+      requestConfirmation({
         title: 'Thông tin CV chưa hợp lệ',
-        content: <ul className="list-disc pl-5">{validationErrors.map((validationError) => <li key={validationError}>{validationError}</li>)}</ul>,
-        okText: 'Kiểm tra lại',
+        description: <ul className="list-disc pl-5">{validationErrors.map((validationError) => <li key={validationError}>{validationError}</li>)}</ul>,
+        confirmText: 'Kiểm tra lại',
+        cancelText: null,
       })
       return
     }
@@ -407,18 +449,24 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     confirmIncompleteCv(snapshot)
   }
 
-  return <DndContext sensors={dndSensors} collisionDetection={closestCenter} onDragStart={({ active }) => setActiveDrag(active.id)} onDragCancel={() => setActiveDrag(null)} onDragEnd={handleDragEnd}><div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#eef0f3]">
+  return <DndContext sensors={dndSensors} collisionDetection={cvCollisionDetection} autoScroll={{ threshold: { x: 0, y: 0.12 }, acceleration: 6 }} onDragStart={({ active }) => setActiveDrag(active.id)} onDragMove={updateDropHint} onDragOver={updateDropHint} onDragCancel={endDrag} onDragEnd={handleDragEnd}><DropHintContext value={activeDrag ? dropHint : null}><div className="flex h-full min-h-0 flex-col overflow-hidden bg-[#eef0f3]">
     <BuilderTopBar editor={editor} onSave={saveCv} onPreview={() => { setPreviewDocument(editor.flushPendingEdits() || editor.document); setPreviewOpen(true) }} />
     {['failed', 'conflict'].includes(editor.phase) && <div className="z-30 border-b border-slate-200 bg-white px-4 py-2"><EditorSaveState phase={editor.phase} error={editor.error} savedAt={editor.savedAt} onRetry={editor.retrySave} onReload={editor.reloadDraft} /></div>}
     <div className="flex min-h-0 flex-1 gap-3 px-3 pb-3">
       {isDesktop && <><ToolSidebar activeTool={builderUi.activeTool} onChange={chooseTool} />{desktopPanelOpen && <aside className="mt-4 w-[22rem] shrink-0 self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">{activePanel}</aside>}</>}
-      <main className="relative min-w-0 flex-1 overflow-auto px-4 py-5 pb-24 lg:px-8">
-        {editingTipOpen && <div className="mx-auto mb-2 flex h-8 max-w-full items-center justify-center bg-emerald-100 px-3 text-center text-xs font-medium text-emerald-700" style={{ width: `${210 * builderUi.zoom}mm` }}><span className="truncate"><strong>Gợi ý:</strong> Bôi đen văn bản để chỉnh sửa cỡ chữ và định dạng!</span><button type="button" aria-label="Đóng gợi ý chỉnh sửa" onClick={() => setEditingTipOpen(false)} className="ml-auto flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-emerald-200 text-[10px] text-emerald-700"><CloseOutlined /></button></div>}
+      <main ref={canvasAreaRef} className="relative min-w-0 flex-1 overflow-auto px-4 pb-24 pt-3 lg:px-8" onClick={(event) => { if (event.target === event.currentTarget) setSelection(null) }}>
+        <FormatToolbar className="sticky top-0 z-30 mx-auto mb-3 max-w-full" style={{ width: `max(${210 * builderUi.zoom}mm, 22rem)` }} />
         <CvEditableCanvas
           editor={editor}
           zoom={builderUi.zoom}
-          onMoveItemDirection={(instanceId, itemId, direction) => changeDocument((document) => moveItemInLayout(document, instanceId, itemId, direction), 'Đổi thứ tự item')}
-          onMoveSectionDirection={(instanceId, direction) => changeDocument((document) => moveSection(document, instanceId, direction), 'Đổi thứ tự section')}
+          onMoveItemDirection={(instanceId, itemId, direction) => {
+            flip.capture(`item:${instanceId}:${itemId}`)
+            changeDocument((document) => moveItemInLayout(document, instanceId, itemId, direction), 'Đổi thứ tự item')
+          }}
+          onMoveSectionDirection={(instanceId, direction) => {
+            flip.capture(`section:${instanceId}`)
+            changeDocument((document) => moveSection(document, instanceId, direction), 'Đổi thứ tự section')
+          }}
           onRenameSection={(instanceId, title) => changeDocument((document) => renameSection(document, instanceId, title), 'Đổi tiêu đề section', { coalesceKey: `section-title:${instanceId}` })}
           onItemChange={(instanceId, itemId, patch) => changeContent((current) => updateItem(current, instanceId, itemId, patch), 'Cập nhật item', { coalesceKey: `item:${instanceId}:${itemId}:${Object.keys(patch).join(',')}` })}
           onAddItem={addCollectionItem}
@@ -434,10 +482,10 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
       </main>
     </div>
     {!isDesktop && <div className="fixed inset-x-0 bottom-0 z-40"><ToolSidebar mobile activeTool={builderUi.activeTool} onChange={chooseTool} /></div>}
-    <Drawer placement="bottom" size="large" title={activeTitle} open={!isDesktop && mobilePanelOpen} onClose={() => setMobilePanelOpen(false)} styles={{ body: { padding: 0 } }}>{activePanel}</Drawer>
+    <Sheet side="bottom" closePlacement="start" flush title={activeTitle} open={!isDesktop && mobilePanelOpen} onClose={() => setMobilePanelOpen(false)} className="h-[736px] max-h-[85dvh]">{activePanel}</Sheet>
     {confirmationModal}
-    <Modal open={previewOpen} onCancel={() => setPreviewOpen(false)} afterClose={() => setPreviewDocument(null)} footer={null} width="min(96vw, 1000px)" title="Xem trước CV" styles={{ body: { maxHeight: '82vh', overflow: 'auto', background: '#e2e8f0', padding: 24 } }}><CvDocumentPreview document={previewDocument || editor.document} rendererKey={editor.cv.template_renderer_key || editor.cv.template_version} assets={editor.assets} /></Modal>
-  </div><DragOverlay dropAnimation={null}>{dragPreview && <div className="flex max-w-64 items-center gap-2 rounded-lg border-2 border-emerald-500 bg-white px-3 py-2 text-sm font-bold text-slate-800 shadow-xl"><HolderOutlined className="text-emerald-600" /><span className="truncate">{dragPreview}</span></div>}</DragOverlay></DndContext>
+    <Dialog open={previewOpen} onClose={() => { setPreviewOpen(false); setPreviewDocument(null) }} className="[--ds-dialog-width:1000px] !max-w-[96vw]" bodyClassName="max-h-[82vh] overflow-auto !bg-slate-200 !p-6" title="Xem trước CV"><CvDocumentPreview document={previewDocument || editor.document} rendererKey={editor.cv.template_renderer_key || editor.cv.template_version} assets={editor.assets} /></Dialog>
+  </div></DropHintContext>{globalThis.document && createPortal(<DragOverlay dropAnimation={null} zIndex={1200}>{/* Bóng kéo nằm dưới con trỏ để không che vạch chỉ báo chỗ thả. */}{dragPreview && <div className="mt-7 flex w-max max-w-64 cursor-grabbing items-center gap-2 rounded-lg border-2 border-emerald-500 bg-white/95 px-3 py-1.5 text-sm font-bold text-slate-800 shadow-xl">{parseDndId(activeDrag).type === 'new' ? <PlusIcon className="shrink-0 text-emerald-600" /> : <GripVerticalIcon className="shrink-0" />}<span className="truncate">{dragPreview}</span></div>}</DragOverlay>, globalThis.document.body)}</DndContext>
 }
 
 export default function CvDraftEditor({ publicId, onSaved }) {

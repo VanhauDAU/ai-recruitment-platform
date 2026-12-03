@@ -1,6 +1,6 @@
-import { Input } from 'antd'
 import { memo, useState } from 'react'
 import { isContactComplete } from '../model/use-apply-form'
+import { Input } from '@/shared/ui/core'
 
 function Field({ label, children }) {
   return (

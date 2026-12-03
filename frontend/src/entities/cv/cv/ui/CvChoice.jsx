@@ -1,4 +1,4 @@
-import { InfoCircleFilled } from '@ant-design/icons'
+import { InfoIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { message } from '@/shared/lib/toast'
 import { cvChoiceStatus, isCvApplicationReady } from '../model/cv-choice'
@@ -58,7 +58,7 @@ export default function CvChoice({ cv, selected, onSelect, name = 'cv-choice', b
         <span className="cvc__actions">
           {statusText && (
             <span className={`cvc__status${tone === 'soft' ? ' cvc__status--soft' : ''}`}>
-              <InfoCircleFilled /> {statusText}
+              <InfoIcon fill="currentColor" stroke="#fff" /> {statusText}
             </span>
           )}
           {editable && (

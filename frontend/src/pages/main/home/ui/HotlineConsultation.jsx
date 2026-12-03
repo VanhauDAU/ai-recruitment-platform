@@ -1,8 +1,8 @@
-import { MailFilled, PhoneFilled } from '@ant-design/icons'
+import { MailIcon, PhoneIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
-import ChatShowcase from '@/shared/ui/ChatShowcase'
+import ChatShowcase from './ChatShowcase'
 
 const HOTLINE_BG_URL = '/images/home/hotline-bg.webp'
 const HOTLINE_ILLUSTRATION_URL = '/images/home/hotline-consultation.webp'
@@ -136,7 +136,7 @@ export default function HotlineConsultation() {
                     href={telHref(contact[active.key])}
                     className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-[var(--brand-primary)] !bg-white px-7 text-sm font-extrabold !text-[var(--brand-primary)] transition hover:!bg-[var(--brand-primary-soft)]"
                   >
-                    <PhoneFilled />
+                    <PhoneIcon fill="currentColor" />
                     GỌI NGAY
                   </a>
                 </div>}
@@ -144,7 +144,7 @@ export default function HotlineConsultation() {
                 {email && <div className="mt-6 flex flex-wrap items-center gap-3 text-base font-bold text-gray-500">
                   <span>{active.emailLabel}</span>
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]">
-                    <MailFilled className="text-sm" />
+                    <MailIcon fill="currentColor" className="text-sm" />
                   </span>
                   <a href={`mailto:${email}`} className="font-extrabold !text-[var(--brand-primary)] hover:underline">
                     {email}

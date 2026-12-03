@@ -13,14 +13,17 @@ export default function OverlaySection() {
   const [dialog, setDialog] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [sheet, setSheet] = useState(false)
+  const [sideSheet, setSideSheet] = useState(null)
   const [image, setImage] = useState(null)
   const [tab, setTab] = useState('info')
   return (
-    <GallerySection id="overlays" title="Lớp nổi" description="Dialog thành bottom sheet dưới 640px; Sheet trượt từ phải để xem chi tiết không rời danh sách.">
+    <GallerySection id="overlays" title="Lớp nổi" description="Dialog thành bottom sheet dưới 640px; Sheet trượt từ phải để xem chi tiết không rời danh sách, từ trái cho menu, từ đáy cho tấm thao tác trên điện thoại.">
       <Row label="Hộp thoại">
         <Button onClick={() => setDialog(true)}>Mở Dialog có form</Button>
         <Button danger onClick={() => setConfirm(true)}>Xác nhận xóa</Button>
         <Button onClick={() => setSheet(true)}>Mở Sheet chi tiết</Button>
+        <Button onClick={() => setSideSheet('left')}>Sheet trái</Button>
+        <Button onClick={() => setSideSheet('bottom')}>Sheet đáy</Button>
         <Button variant="ghost" onClick={() => setImage(0)}>Xem ảnh (Lightbox)</Button>
       </Row>
       <Row label="Popover / Menu / Tooltip">
@@ -61,6 +64,9 @@ export default function OverlaySection() {
         onCancel={() => setConfirm(false)}
         onConfirm={() => setConfirm(false)}
       />
+      <Sheet open={Boolean(sideSheet)} side={sideSheet ?? 'right'} flush={sideSheet === 'bottom'} onClose={() => setSideSheet(null)} title={sideSheet === 'left' ? 'Menu' : 'Chia sẻ tin'}>
+        <p className="p-4 text-[13.5px] text-fg-muted">Nội dung cao theo nhu cầu; tấm đáy tối đa 85% chiều cao màn hình.</p>
+      </Sheet>
       <Sheet
         open={sheet}
         onClose={() => setSheet(false)}

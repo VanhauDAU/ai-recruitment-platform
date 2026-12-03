@@ -122,6 +122,42 @@ class CanonicalCvDocumentTests(TestCase):
             content_json=content, layout_json=layout, style_json=style, schema_version=1
         )
 
+    def test_text_alignment_is_allowed_on_blocks_and_field_styles_only(self):
+        content, layout, style = self.valid_document()
+        content['sections'][0]['items'][0]['description'] = {
+            'format': 'rich_text_v2',
+            'content': [
+                {'type': 'paragraph', 'text': 'Giữa', 'runs': [{'text': 'Giữa'}], 'align': 'center'}
+            ],
+        }
+        content['inline_text_styles'] = {'personal:full_name': {'bold': True, 'align': 'right'}}
+        validate_cv_document(
+            content_json=content, layout_json=layout, style_json=style, schema_version=1
+        )
+
+        content['sections'][0]['items'][0]['description']['content'][0]['align'] = 'middle'
+        content['inline_text_styles'] = {'personal:full_name': {'align': 'top'}}
+        with self.assertRaises(ValidationError) as context:
+            validate_cv_document(
+                content_json=content, layout_json=layout, style_json=style, schema_version=1
+            )
+        self.assertIn('content_json.inline_text_styles', context.exception.message_dict)
+        self.assertTrue(
+            any(key.endswith('description.content') for key in context.exception.message_dict)
+        )
+
+        # Căn lề thuộc về đoạn, không phải từng run chữ.
+        content['inline_text_styles'] = {}
+        content['sections'][0]['items'][0]['description']['content'][0] = {
+            'type': 'paragraph',
+            'text': 'Sai',
+            'runs': [{'text': 'Sai', 'marks': {'align': 'center'}}],
+        }
+        with self.assertRaises(ValidationError):
+            validate_cv_document(
+                content_json=content, layout_json=layout, style_json=style, schema_version=1
+            )
+
     def test_rejects_invalid_rich_text_marks_row_width_and_hidden_assignment(self):
         content, layout, style = self.valid_document()
         content['sections'][0]['items'][0]['description'] = {

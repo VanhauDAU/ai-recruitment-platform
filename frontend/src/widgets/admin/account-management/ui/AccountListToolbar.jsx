@@ -1,44 +1,22 @@
-import { FilterOutlined, SearchOutlined } from '@ant-design/icons'
-import { Badge, Drawer, Grid, Input, Popover, Select, Tag } from 'antd'
-import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
-import WorkspaceQuickFilters from '@/shared/ui/workspace-list/WorkspaceQuickFilters'
+import { Button, SearchInput, Select } from '@/shared/ui/core'
+import { FilterChips, Toolbar } from '@/shared/ui/layout'
 import {
-  ADVANCED_KEYS,
+  advancedCount,
   BOOLEAN_OPTIONS,
-  emptyValueOf,
-  isFilled,
+  clearedAdvanced,
   labelOf,
-  RECRUITER_ORDERING_OPTIONS,
   rangeText,
-  RECRUITER_ADVANCED_ONLY,
   STATUS_OPTIONS,
-  USER_ORDERING_OPTIONS,
   VERIFICATION_OPTIONS,
 } from '../model/account-filter-options'
 import AccountAdvancedFilters from './AccountAdvancedFilters'
+import FilterPopover, { AppliedFilters } from './FilterPopover'
 
-/**
- * Toolbar of the account table: quick chips, status, order, advanced filters
- * and search, plus one row of chips for the advanced conditions in use.
- */
-export default function AccountListToolbar({
-  filters,
-  recruiterOnly = false,
-  quickItems,
-  quickValue,
-  onQuick,
-  onChange,
-  onClear,
-}) {
-  const [advancedOpen, setAdvancedOpen] = useState(false)
-  // A 640px popover does not fit a phone, so below `md` it is a bottom drawer.
-  const isCompact = !Grid.useBreakpoint().md
-  const patch = (name, value) => onChange({ ...filters, [name]: value })
-  const advancedKeys = recruiterOnly ? ADVANCED_KEYS : ADVANCED_KEYS.filter((key) => !RECRUITER_ADVANCED_ONLY.includes(key))
-  const advancedCount = advancedKeys.filter((key) => isFilled(filters[key])).length
-  const orderingOptions = recruiterOnly ? RECRUITER_ORDERING_OPTIONS : USER_ORDERING_OPTIONS
-  const hasFilters = Boolean(filters.q.trim() || filters.status || filters.next_action || advancedCount)
+/** Tìm kiếm, trạng thái, bộ lọc nâng cao, lọc nhanh và chip các điều kiện đang áp dụng. */
+export default function AccountListToolbar({ list, recruiterOnly = false, quickItems, quickValue, onQuick }) {
+  const { filters } = list
+  const count = advancedCount(filters, recruiterOnly)
   const chips = [
     ['email_verified', 'Xác minh email', labelOf(BOOLEAN_OPTIONS, filters.email_verified)],
     ['has_active_session', 'Phiên hoạt động', labelOf(BOOLEAN_OPTIONS, filters.has_active_session)],
@@ -47,106 +25,60 @@ export default function AccountListToolbar({
       ['company_state', 'Liên kết công ty', { linked: 'Đã liên kết', missing: 'Chưa liên kết' }[filters.company_state]],
       ['verification_status', 'Xác thực NTD', labelOf(VERIFICATION_OPTIONS, filters.verification_status)],
     ] : []),
-    ['created_range', 'Ngày tạo', filters.created_range?.length === 2 && rangeText(filters.created_range)],
-    ['last_login_range', 'Đăng nhập', filters.last_login_range?.length === 2 && rangeText(filters.last_login_range)],
-  ].filter(([, , value]) => Boolean(value))
-
-  const advanced = (
-    <AccountAdvancedFilters
-      filters={filters}
-      recruiterOnly={recruiterOnly}
-      onChange={onChange}
-      onDone={() => setAdvancedOpen(false)}
-    />
-  )
-  const advancedButton = (
-    <button type="button" className="wt-btn aml-advanced" onClick={isCompact ? () => setAdvancedOpen(true) : undefined}>
-      <FilterOutlined aria-hidden /><span>{m.admin_account_list_advanced()}</span>
-    </button>
-  )
+    [['created_from', 'created_to'], 'Ngày tạo', rangeText(filters.created_from, filters.created_to)],
+    [['last_login_from', 'last_login_to'], 'Đăng nhập', rangeText(filters.last_login_from, filters.last_login_to)],
+  ]
+    .filter(([, , value]) => Boolean(value))
+    .map(([keys, label, value]) => ({
+      key: String(keys),
+      label,
+      value,
+      onRemove: () => list.set(Object.fromEntries([keys].flat().map((key) => [key, '']))),
+    }))
 
   return (
     <>
-      <div className="wt-toolbar">
-        <WorkspaceQuickFilters
-          label={m.admin_account_list_quick_label()}
-          ariaLabel={m.admin_account_list_quick_aria()}
-          items={quickItems}
-          value={quickValue}
-          onChange={onQuick}
-          clearLabel={m.admin_account_list_clear_filters()}
-          onClear={hasFilters ? onClear : undefined}
-        />
-        <div className="wt-filters">
-          <Select
-            aria-label={m.admin_account_list_status_aria()}
-            value={filters.status}
-            onChange={(value) => patch('status', value)}
-            options={STATUS_OPTIONS}
-          />
-          <Select
-            aria-label={m.admin_account_list_sort_aria()}
-            value={orderingOptions.some((option) => option.value === filters.ordering) ? filters.ordering : undefined}
-            placeholder={m.admin_account_list_sort_by_column()}
-            onChange={(value) => patch('ordering', value)}
-            options={orderingOptions}
-          />
-          <Input
-            allowClear
-            type="search"
-            className="wt-filters__search"
+      <Toolbar
+        start={(
+          <SearchInput
             aria-label={m.admin_account_list_search_aria()}
-            prefix={<SearchOutlined className="text-slate-400" aria-hidden />}
             placeholder={recruiterOnly
               ? 'Tìm tên, email, công ty, MST hoặc số điện thoại…'
               : 'Tìm theo tên, email hoặc mã tài khoản'}
-            value={filters.q}
-            onChange={(event) => patch('q', event.target.value)}
+            value={list.search}
+            onChange={list.setSearch}
           />
-          <div className="wt-filters__extra">
-            {/* Badge wraps the popover: antd v6 does not pass the trigger's
-                handlers through a Badge nested inside it. */}
-            <Badge count={advancedCount} size="small">
-              {isCompact ? advancedButton : (
-                <Popover
-                  trigger="click"
-                  placement="bottomRight"
-                  open={advancedOpen}
-                  onOpenChange={setAdvancedOpen}
-                  content={advanced}
-                  title={m.admin_account_list_advanced_title()}
-                >
-                  {advancedButton}
-                </Popover>
-              )}
-            </Badge>
-          </div>
+        )}
+        end={list.hasFilters && <Button variant="ghost" onClick={list.clear}>{m.admin_account_list_clear_filters()}</Button>}
+      >
+        <div className="w-full sm:w-44">
+          <Select
+            aria-label={m.admin_account_list_status_aria()}
+            value={filters.status}
+            options={STATUS_OPTIONS}
+            onChange={(status) => list.set({ status })}
+          />
         </div>
-      </div>
-
-      {isCompact && (
-        <Drawer
+        <FilterPopover
+          label={m.admin_account_list_advanced()}
           title={m.admin_account_list_advanced_title()}
-          placement="bottom"
-          size="large"
-          open={advancedOpen}
-          onClose={() => setAdvancedOpen(false)}
-          classNames={{ wrapper: 'account-filter-drawer' }}
+          count={count}
+          resetLabel={m.admin_verify_queue_advanced_reset()}
+          doneLabel={m.admin_verify_queue_advanced_done()}
+          onReset={() => list.set(clearedAdvanced())}
         >
-          {advanced}
-        </Drawer>
-      )}
-
-      {chips.length > 0 && (
-        <div className="aml-applied">
-          <span className="wt-toolbar__label">{m.admin_account_list_applied()}</span>
-          {chips.map(([key, label, value]) => (
-            <Tag key={key} closable className="aml-applied__chip" onClose={() => patch(key, emptyValueOf(key))}>
-              <span>{label}:</span> {value}
-            </Tag>
-          ))}
-        </div>
-      )}
+          <AccountAdvancedFilters filters={filters} recruiterOnly={recruiterOnly} onPatch={list.set} />
+        </FilterPopover>
+      </Toolbar>
+      <FilterChips
+        className="border-b border-line px-3 py-2"
+        label={m.admin_account_list_quick_label()}
+        ariaLabel={m.admin_account_list_quick_aria()}
+        items={quickItems}
+        value={quickValue}
+        onChange={onQuick}
+      />
+      <AppliedFilters label={m.admin_account_list_applied()} chips={chips} />
     </>
   )
 }

@@ -1,7 +1,8 @@
-import { InboxOutlined } from '@ant-design/icons'
-import { Button, Modal, Upload } from 'antd'
+import { InboxIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { message } from '@/shared/lib/toast'
+import { Button, Dialog, FileDrop } from '@/shared/ui/core'
+import { m } from '@/shared/config/i18n'
 
 const MAX_ZOOM = 3
 const MIN_ZOOM = 1
@@ -151,6 +152,8 @@ function CropEditor({ asset, position, zoom, onPositionChange, onZoomChange }) {
   </div>
 }
 
+const AVATAR_ACCEPT = 'image/jpeg,image/png,image/webp'
+
 export default function AvatarUploadModal({
   open,
   avatar,
@@ -163,6 +166,7 @@ export default function AvatarUploadModal({
   const [uploaded, setUploaded] = useState(null)
   const [removed, setRemoved] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const fileInputRef = useRef(null)
   const [draftPosition, setDraftPosition] = useState(() => normalizedPosition(position))
   const [draftZoom, setDraftZoom] = useState(() => normalizedZoom(zoom))
   const activeAvatar = removed ? null : (uploaded || avatar)
@@ -183,11 +187,11 @@ export default function AvatarUploadModal({
   const upload = async (file) => {
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       message.error('Chỉ hỗ trợ ảnh JPEG, PNG hoặc WebP.')
-      return Upload.LIST_IGNORE
+      return
     }
     if (file.size > 5 * 1024 * 1024) {
       message.error('Ảnh đại diện không được vượt quá 5 MB.')
-      return Upload.LIST_IGNORE
+      return
     }
     setUploading(true)
     try {
@@ -214,7 +218,7 @@ export default function AvatarUploadModal({
     onClose()
   }
 
-  return <Modal open={open} onCancel={onClose} footer={null} width="min(94vw, 760px)" title="Cập nhật ảnh đại diện">
+  return <Dialog open={open} onClose={onClose} className="[--ds-dialog-width:760px] !max-w-[94vw]" title="Cập nhật ảnh đại diện">
     {imageUrl ? <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_11rem]">
       <div className="min-w-0">
         <p className="mb-3 text-center font-medium text-slate-800">Ảnh gốc</p>
@@ -227,22 +231,28 @@ export default function AvatarUploadModal({
         <div className="h-44 w-44 overflow-hidden rounded-full bg-slate-100 shadow-inner">
           <img src={imageUrl} alt="Xem trước ảnh đại diện" className="h-full w-full object-cover" style={imageStyle} />
         </div>
-        <Upload showUploadList={false} accept="image/jpeg,image/png,image/webp" beforeUpload={upload} disabled={uploading}>
-          <Button className="mt-3 !border-0 !bg-emerald-50 !text-emerald-600" loading={uploading}>Đổi ảnh</Button>
-        </Upload>
+        <input ref={fileInputRef} type="file" hidden accept={AVATAR_ACCEPT} onChange={(event) => { const [file] = event.target.files || []; event.target.value = ''; if (file) upload(file) }} />
+        <Button className="mt-3 !border-0 !bg-emerald-50 !text-emerald-600" loading={uploading} onClick={() => fileInputRef.current?.click()}>Đổi ảnh</Button>
         <Button danger className="mt-2 !border-0 !bg-rose-50" onClick={() => { setRemoved(true); setUploaded(null) }}>Xóa ảnh</Button>
       </div>
     </div> : <div className="mx-auto max-w-xl py-4">
       <p className="mb-3 text-center font-medium text-slate-800">Ảnh gốc</p>
-      <Upload.Dragger name="avatar" showUploadList={false} accept="image/jpeg,image/png,image/webp" beforeUpload={upload} disabled={uploading} className="!border-emerald-200 !bg-emerald-50/70">
-        <p className="ant-upload-drag-icon"><InboxOutlined className="!text-emerald-600" /></p>
-        <p className="ant-upload-text">Click hoặc kéo thả ảnh để tải lên</p>
-        <p className="ant-upload-hint">JPEG, PNG hoặc WebP · tối đa 5 MB</p>
-      </Upload.Dragger>
+      <FileDrop
+        accept={AVATAR_ACCEPT}
+        filter={false}
+        disabled={uploading}
+        onFiles={([file]) => upload(file)}
+        aria-label={m.common_cv_builder_avatar_drop()}
+        className="!border-emerald-200 !bg-emerald-50/70"
+      >
+        <p className="mb-4 text-5xl text-emerald-600"><InboxIcon className="mx-auto" /></p>
+        <p className="mb-1 text-base text-black/[0.88]">Click hoặc kéo thả ảnh để tải lên</p>
+        <p className="text-sm text-black/45">JPEG, PNG hoặc WebP · tối đa 5 MB</p>
+      </FileDrop>
     </div>}
     <div className="mt-7 flex justify-center gap-4 border-t border-slate-100 pt-5">
       <Button onClick={onClose}>Đóng lại</Button>
-      <Button type="primary" onClick={finish} loading={uploading}>Hoàn tất</Button>
+      <Button variant="primary" onClick={finish} loading={uploading}>Hoàn tất</Button>
     </div>
-  </Modal>
+  </Dialog>
 }

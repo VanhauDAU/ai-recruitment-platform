@@ -1,1 +1,1 @@
-export { default as AdminCvShell } from './ui/AdminCvShell'
+export { default as AdminCvTabs } from './ui/AdminCvTabs'

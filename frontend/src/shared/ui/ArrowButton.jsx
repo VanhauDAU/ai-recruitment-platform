@@ -1,4 +1,4 @@
-import { LeftOutlined, RightOutlined } from '@ant-design/icons'
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 
 // Circular prev/next arrow (brand-color outline, hover-fill). Shared by carousels & paginators.
@@ -16,7 +16,7 @@ export default function ArrowButton({ dir = 'left', className = '', ...props }) 
       className={`${CLASS} ${className}`}
       {...props}
     >
-      {dir === 'left' ? <LeftOutlined className="text-xs" /> : <RightOutlined className="text-xs" />}
+      {dir === 'left' ? <ChevronLeftIcon className="text-xs" /> : <ChevronRightIcon className="text-xs" />}
     </button>
   )
 }

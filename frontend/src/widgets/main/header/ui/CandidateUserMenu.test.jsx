@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { App } from 'antd'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import CandidateUserMenu from './CandidateUserMenu'
@@ -11,7 +10,7 @@ vi.mock('@/features/main/account/view-candidate-notifications', () => ({
 describe('CandidateUserMenu', () => {
   it('does not show an employer-portal shortcut', async () => {
     render(
-      <App>
+      <>
         <MemoryRouter>
           <CandidateUserMenu
             user={{
@@ -23,7 +22,7 @@ describe('CandidateUserMenu', () => {
             logout={vi.fn()}
           />
         </MemoryRouter>
-      </App>,
+      </>,
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Mở menu tài khoản' }))
@@ -34,11 +33,11 @@ describe('CandidateUserMenu', () => {
 
   it('keeps one compact accordion section open at a time', async () => {
     render(
-      <App>
+      <>
         <MemoryRouter>
           <CandidateUserMenu user={{ email: 'candidate@example.com' }} logout={vi.fn()} />
         </MemoryRouter>
-      </App>,
+      </>,
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Mở menu tài khoản' }))
@@ -63,11 +62,11 @@ describe('CandidateUserMenu', () => {
 
   it('opens the section that owns the current account route', async () => {
     render(
-      <App>
+      <>
         <MemoryRouter initialEntries={['/tai-khoan/doi-mat-khau']}>
           <CandidateUserMenu user={{ email: 'candidate@example.com' }} logout={vi.fn()} />
         </MemoryRouter>
-      </App>,
+      </>,
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Mở menu tài khoản' }))

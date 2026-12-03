@@ -1,6 +1,6 @@
-import { App } from 'antd'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import useAccountSecurityOperations from './use-account-security-operations'
 
@@ -60,14 +60,12 @@ function renderActions(props = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
-      <App>
-        <Harness
-          account={account}
-          allowBan
-          allowResourceRelease
-          {...props}
-        />
-      </App>
+      <Harness
+        account={account}
+        allowBan
+        allowResourceRelease
+        {...props}
+      />
     </QueryClientProvider>,
   )
 }
@@ -109,19 +107,20 @@ describe('useAccountSecurityOperations', () => {
       violation_category: '',
     })
     expect(screen.getByText('Đang hoạt động → Đã cấm')).toBeInTheDocument()
-    const dialog = screen.getByRole('dialog')
+    const dialog = screen.getByRole('dialog', { name: 'Cấm tài khoản' })
 
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cấm tài khoản' }))
     expect(await screen.findByText('Chọn nhóm vi phạm.')).toBeInTheDocument()
     expect(mocks.changeAccountStatus).not.toHaveBeenCalled()
 
-    fireEvent.mouseDown(screen.getByLabelText('Nhóm vi phạm'))
-    fireEvent.click(await screen.findByText('Vi phạm chính sách'))
-    fireEvent.click(screen.getByText('Giả mạo doanh nghiệp'))
-    fireEvent.change(screen.getByLabelText('Bằng chứng xử lý'), {
+    const user = userEvent.setup()
+    await user.click(within(dialog).getByRole('combobox', { name: 'Nhóm vi phạm' }))
+    await user.click(await screen.findByRole('option', { name: 'Vi phạm chính sách' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Giả mạo doanh nghiệp' }))
+    fireEvent.change(within(dialog).getByLabelText('Bằng chứng xử lý'), {
       target: { value: 'Ticket SEC-123 đã được đối chiếu bởi bộ phận an toàn.' },
     })
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cấm tài khoản' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Cấm tài khoản' }))
 
     await waitFor(() => {
       expect(mocks.changeAccountStatus).toHaveBeenCalledWith(

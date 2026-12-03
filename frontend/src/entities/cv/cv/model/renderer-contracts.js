@@ -58,11 +58,20 @@ function paginateMeasuredRegion(region, measurements, capacityOf) {
   const capacity = () => capacityOf(pages.length - 1)
   for (const section of region.sections) {
     const sectionHeight = Number(sectionHeights[section.instance_id])
-    const measuredItems = section.items.map((item) => Number(itemHeights[`${section.instance_id}:${item.item_id}`]))
-    const canSplitItems = section.items.length > 1 && measuredItems.every((height) => Number.isFinite(height) && height > 0)
+    // Section đã đo (kể cả 0 khi bản in ẩn vì trống): item vắng trong DOM là item
+    // trống bị ẩn khi in, cao 0 — không ước lượng thành khoảng trống thừa.
+    const sectionMeasured = Number.isFinite(sectionHeight) && sectionHeight >= 0
+    const measuredItems = section.items.map((item) => {
+      const height = Number(itemHeights[`${section.instance_id}:${item.item_id}`])
+      if (Number.isFinite(height)) return height
+      return sectionMeasured ? 0 : Number.NaN
+    })
+    const canSplitItems = section.items.length > 1
+      && measuredItems.every(Number.isFinite)
+      && measuredItems.filter((height) => height > 0).length > 1
     if (!canSplitItems) {
-      const height = Number.isFinite(sectionHeight) && sectionHeight > 0 ? sectionHeight : Math.max(72, estimatedSectionHeight(section) * 14)
-      if (pages.at(-1).length && used + height > capacity()) {
+      const height = sectionMeasured ? sectionHeight : Math.max(72, estimatedSectionHeight(section) * 14)
+      if (height > 0 && pages.at(-1).length && used + height > capacity()) {
         pages.push([])
         used = 0
       }

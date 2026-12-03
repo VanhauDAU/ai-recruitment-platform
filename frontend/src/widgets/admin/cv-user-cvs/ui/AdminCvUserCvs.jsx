@@ -1,88 +1,144 @@
-import { EyeOutlined, LockOutlined, UnlockOutlined } from '@ant-design/icons'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Checkbox, Drawer, Input, Modal, Select, Table, Tag } from 'antd'
+import { EyeIcon, FileUserIcon, LockIcon, LockOpenIcon } from 'lucide-react'
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
 import { FittedCvPreview } from '@/entities/cv/cv'
 import { getAdminUserCvs, lockAdminUserCv, unlockAdminUserCv, viewAdminUserCvContent } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
+import { useListParams } from '@/shared/hooks/use-list-params'
+import { formatDate, formatNumber } from '@/shared/lib/format'
+import { useAppForm } from '@/shared/lib/forms'
 import { message } from '@/shared/lib/toast'
-import { AdminPanel } from '@/shared/ui/admin'
-import { getIntlLocale } from '@/shared/config/i18n'
+import { Alert, Badge, Checkbox, EmptyState, IconButton, Pagination, QueryState, SearchInput, Select, Sheet } from '@/shared/ui/core'
+import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
+import ReasonField from '@/shared/ui/confirm-action/ReasonField'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { Panel, Toolbar } from '@/shared/ui/layout'
 
-const SOURCES = { builder: 'Tạo trên web', uploaded: 'Tải lên', imported: 'Trích xuất' }
-const STATUSES = { draft: 'Nháp', published: 'Đã lưu', archived: 'Lưu trữ' }
-const formatDate = (value) => (value ? new Date(value).toLocaleDateString(getIntlLocale()) : '—')
+const PAGE_SIZE = 20
+const SOURCES = { builder: m.admin_cv_source_builder, uploaded: m.admin_cv_source_uploaded, imported: m.admin_cv_source_imported }
+const STATUSES = { draft: m.admin_cv_cv_draft, published: m.admin_cv_cv_published, archived: m.admin_cv_cv_archived }
+const options = (labels, allLabel) => [{ value: '', label: allLabel }, ...Object.entries(labels).map(([value, label]) => ({ value, label: label() }))]
 
-// Hộp nhập lý do dùng chung cho xem nội dung và khóa CV: lý do được ghi nhật ký.
-function ReasonModal({ action, onCancel, onSubmit, loading }) {
-  const [reason, setReason] = useState('')
-  if (!action) return null
-  return <Modal open title={action.title} okText={action.okText} cancelText="Hủy" confirmLoading={loading} okButtonProps={{ disabled: reason.trim().length < 10, danger: action.danger }} onCancel={() => { setReason(''); onCancel() }} onOk={() => onSubmit(reason.trim()).then(() => setReason(''))}>
-    <p className="mb-2 text-sm text-slate-600">{action.hint}</p>
-    <Input.TextArea aria-label="Lý do" rows={3} maxLength={255} showCount value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Ví dụ: Xử lý khiếu nại số 4521 (ít nhất 10 ký tự)" />
-  </Modal>
+// Xem nội dung và khóa CV đều cần lý do; lý do được ghi nhật ký.
+const REASON_ACTIONS = {
+  content: { title: m.admin_cv_view_content_title, submit: m.admin_cv_view_content, hint: m.admin_cv_view_content_hint },
+  lock: { title: m.admin_cv_lock_title, submit: m.admin_cv_lock, hint: m.admin_cv_lock_hint, danger: true },
 }
 
+/** CV của ứng viên (chỉ thông tin quản lý): lọc, xem nội dung có lý do, khóa/mở khóa chia sẻ công khai. */
 export default function AdminCvUserCvs() {
   const queryClient = useQueryClient()
-  const [params, setParams] = useSearchParams()
+  const list = useListParams({ keys: ['q', 'source', 'status', 'import_failed', 'locked'] })
+  const form = useAppForm({ defaultValues: { reason: '' } })
   const [action, setAction] = useState(null)
   const [content, setContent] = useState(null)
-  const filters = Object.fromEntries(['q', 'source', 'status', 'import_failed', 'locked', 'page'].map((key) => [key, params.get(key) || undefined]))
-  const setFilter = (key, value) => {
-    const next = new URLSearchParams(params)
-    if (value) next.set(key, value)
-    else next.delete(key)
-    if (key !== 'page') next.delete('page')
-    setParams(next, { replace: true })
+  const query = useQuery({ queryKey: ['admin-user-cvs', list.params], queryFn: () => getAdminUserCvs(list.params), placeholderData: keepPreviousData })
+  const closeAction = () => {
+    form.reset({ reason: '' })
+    setAction(null)
   }
-  const { data, isLoading, isError } = useQuery({ queryKey: ['admin-user-cvs', filters], queryFn: () => getAdminUserCvs(filters), placeholderData: keepPreviousData })
   const submit = useMutation({
-    mutationFn: ({ kind, row, reason }) => (kind === 'content' ? viewAdminUserCvContent(row.public_id, reason) : kind === 'lock' ? lockAdminUserCv(row.public_id, reason) : unlockAdminUserCv(row.public_id)),
+    mutationFn: ({ kind, row, reason }) => {
+      if (kind === 'content') return viewAdminUserCvContent(row.public_id, reason)
+      if (kind === 'lock') return lockAdminUserCv(row.public_id, reason)
+      return unlockAdminUserCv(row.public_id)
+    },
     onSuccess: (result, { kind, row }) => {
       if (kind === 'content') setContent({ ...result, public_id: row.public_id })
       else {
         queryClient.invalidateQueries({ queryKey: ['admin-user-cvs'] })
-        message.success(kind === 'lock' ? 'Đã khóa chia sẻ công khai của CV.' : 'Đã mở khóa CV.')
+        message.success(kind === 'lock' ? m.admin_cv_locked() : m.admin_cv_unlocked())
       }
-      setAction(null)
+      closeAction()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể thực hiện thao tác.')),
+    onError: (error) => message.error(getApiErrorMessage(error, m.admin_cv_action_failed())),
   })
-  const ask = (kind, row) => setAction(kind === 'content'
-    ? { kind, row, title: `Xem nội dung CV ${row.public_id}`, okText: 'Xem nội dung', hint: 'Nội dung CV là dữ liệu cá nhân của ứng viên. Lần xem này được ghi nhật ký kèm lý do.' }
-    : { kind, row, title: `Khóa CV ${row.public_id}`, okText: 'Khóa CV', danger: true, hint: 'Thu hồi mọi link chia sẻ công khai và chặn tạo link mới. Ứng viên vẫn sửa, tải PDF và ứng tuyển bằng CV.' })
 
   const columns = [
-    { title: 'Mã CV', dataIndex: 'public_id', render: (id, row) => <span className="flex flex-wrap items-center gap-1 font-mono text-xs">{id}{row.is_locked && <Tag color="red" icon={<LockOutlined />}>Đã khóa</Tag>}</span> },
-    { title: 'Mã ứng viên', dataIndex: 'candidate_public_id', render: (id) => <span className="font-mono text-xs">{id}</span>, responsive: ['md'] },
-    { title: 'Mẫu', dataIndex: 'template_name', render: (name) => name || '—', responsive: ['lg'] },
-    { title: 'Nguồn', dataIndex: 'source', render: (source, row) => <span className="flex flex-wrap gap-1"><Tag>{SOURCES[source] || source}</Tag>{row.import_status === 'failed' && <Tag color="red">Lỗi: {row.import_failure_code || 'không rõ'}</Tag>}</span> },
-    { title: 'Ngôn ngữ', dataIndex: 'language', responsive: ['lg'] },
-    { title: 'Trạng thái', dataIndex: 'lifecycle_status', render: (status) => STATUSES[status] || status, responsive: ['md'] },
-    { title: 'Ứng tuyển', dataIndex: 'application_count', align: 'right', responsive: ['md'] },
-    { title: 'Cập nhật', dataIndex: 'updated_at', render: formatDate, responsive: ['lg'] },
-    { title: '', width: 96, render: (_, row) => <span className="flex gap-1">
-      <Button size="small" type="text" icon={<EyeOutlined />} aria-label={`Xem nội dung ${row.public_id}`} onClick={() => ask('content', row)} />
-      {row.is_locked
-        ? <Button size="small" type="text" icon={<UnlockOutlined />} aria-label={`Mở khóa ${row.public_id}`} onClick={() => submit.mutate({ kind: 'unlock', row })} />
-        : <Button size="small" type="text" danger icon={<LockOutlined />} aria-label={`Khóa ${row.public_id}`} onClick={() => ask('lock', row)} />}
-    </span> },
+    {
+      key: 'public_id',
+      title: m.admin_cv_col_cv_id(),
+      card: 'title',
+      render: (row) => (
+        <span className="flex flex-wrap items-center gap-1 font-mono text-xs">
+          {row.public_id}
+          {row.is_locked && <Badge tone="danger" icon={<LockIcon aria-hidden />}>{m.admin_cv_is_locked()}</Badge>}
+        </span>
+      ),
+    },
+    { key: 'candidate_public_id', title: m.admin_cv_col_candidate_id(), render: (row) => <span className="font-mono text-xs">{row.candidate_public_id}</span> },
+    { key: 'template_name', title: m.admin_cv_col_template(), render: (row) => row.template_name || '—' },
+    {
+      key: 'source',
+      title: m.admin_cv_col_source(),
+      render: (row) => (
+        <span className="flex flex-wrap gap-1">
+          <Badge>{SOURCES[row.source]?.() || row.source}</Badge>
+          {row.import_status === 'failed' && <Badge tone="danger">{m.admin_cv_import_error({ code: row.import_failure_code || m.admin_cv_unknown() })}</Badge>}
+        </span>
+      ),
+    },
+    { key: 'language', title: m.admin_cv_col_language() },
+    { key: 'lifecycle_status', title: m.admin_cv_col_status(), render: (row) => STATUSES[row.lifecycle_status]?.() || row.lifecycle_status },
+    { key: 'application_count', title: m.admin_cv_col_applications(), align: 'right', render: (row) => formatNumber(row.application_count) },
+    { key: 'updated_at', title: m.admin_cv_col_updated(), render: (row) => formatDate(row.updated_at) },
+    {
+      key: 'actions',
+      title: '',
+      align: 'right',
+      card: 'plain',
+      render: (row) => (
+        <span className="flex justify-end gap-1">
+          <IconButton size="sm" label={m.admin_cv_view_content_named({ id: row.public_id })} onClick={() => setAction({ kind: 'content', row })}><EyeIcon aria-hidden /></IconButton>
+          {row.is_locked
+            ? <IconButton size="sm" label={m.admin_cv_unlock_named({ id: row.public_id })} onClick={() => submit.mutate({ kind: 'unlock', row })}><LockOpenIcon aria-hidden /></IconButton>
+            : <IconButton size="sm" danger label={m.admin_cv_lock_named({ id: row.public_id })} onClick={() => setAction({ kind: 'lock', row })}><LockIcon aria-hidden /></IconButton>}
+        </span>
+      ),
+    },
   ]
-  return <div className="space-y-3">
-    <Alert type="info" showIcon message="Chỉ hiện thông tin quản lý. Xem nội dung CV cần nêu lý do; mỗi lần xem được ghi nhật ký." />
-    <AdminPanel padded={false} title="CV ứng viên" extra={<div className="flex flex-wrap items-center gap-2">
-      <Input.Search allowClear size="small" placeholder="Mã CV hoặc mã ứng viên" defaultValue={filters.q} onSearch={(value) => setFilter('q', value.trim())} style={{ width: 230 }} />
-      <Select allowClear size="small" placeholder="Nguồn" value={filters.source} onChange={(value) => setFilter('source', value)} options={Object.entries(SOURCES).map(([value, label]) => ({ value, label }))} style={{ width: 140 }} />
-      <Checkbox checked={filters.import_failed === 'true'} onChange={(event) => setFilter('import_failed', event.target.checked ? 'true' : '')}>Import lỗi</Checkbox>
-      <Checkbox checked={filters.locked === 'true'} onChange={(event) => setFilter('locked', event.target.checked ? 'true' : '')}>Đã khóa</Checkbox>
-    </div>}>
-      {isError ? <Alert className="m-4" type="error" showIcon message="Không tải được danh sách CV." /> : <Table size="small" rowKey="public_id" loading={isLoading} dataSource={data?.results || []} columns={columns} scroll={{ x: 640 }} pagination={{ current: Number(filters.page || 1), total: data?.count || 0, pageSize: 20, showSizeChanger: false, onChange: (page) => setFilter('page', page > 1 ? String(page) : '') }} />}
-    </AdminPanel>
-    <ReasonModal action={action} loading={submit.isPending} onCancel={() => setAction(null)} onSubmit={(reason) => submit.mutateAsync({ kind: action.kind, row: action.row, reason })} />
-    <Drawer open={Boolean(content)} width={Math.min(globalThis.innerWidth || 900, 900)} title={content && `Nội dung CV ${content.public_id}`} onClose={() => setContent(null)}>
-      {content && <FittedCvPreview document={content.document} rendererKey={content.renderer_key} />}
-    </Drawer>
-  </div>
+  const table = (rows) => (
+    <DataTable columns={columns} rows={rows} loading={query.isPending} caption={m.admin_cv_tab_user_cvs()} className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined} />
+  )
+  const toggle = (key) => (checked) => list.set({ [key]: checked ? 'true' : '' })
+  const reasonAction = action && REASON_ACTIONS[action.kind]
+
+  return (
+    <>
+      <Alert tone="info" title={m.admin_cv_user_cvs_hint()} />
+      <Panel flush>
+        <Toolbar start={<SearchInput value={list.search} onChange={list.setSearch} aria-label={m.admin_cv_search_cvs()} placeholder={m.admin_cv_search_cvs()} />}>
+          <Select aria-label={m.admin_cv_col_source()} value={list.filters.source} onChange={(source) => list.set({ source })} options={options(SOURCES, m.admin_cv_any_source())} className="w-full sm:w-40" />
+          <Select aria-label={m.admin_cv_col_status()} value={list.filters.status} onChange={(status) => list.set({ status })} options={options(STATUSES, m.admin_cv_any_status())} className="w-full sm:w-40" />
+          <Checkbox checked={list.filters.import_failed === 'true'} onChange={toggle('import_failed')}>{m.admin_cv_filter_import_failed()}</Checkbox>
+          <Checkbox checked={list.filters.locked === 'true'} onChange={toggle('locked')}>{m.admin_cv_is_locked()}</Checkbox>
+        </Toolbar>
+        <QueryState query={query} skeleton={table([])} errorTitle={m.admin_cv_user_cvs_error()} empty={<EmptyState icon={<FileUserIcon />} title={m.ui_no_results()} />}>
+          {(page) => table(page.results)}
+        </QueryState>
+        {query.data?.count > PAGE_SIZE && (
+          <div className="border-t border-line px-4 py-3">
+            <Pagination page={list.page} pageSize={PAGE_SIZE} total={query.data.count} onChange={list.setPage} />
+          </div>
+        )}
+      </Panel>
+      <ActionDialog
+        open={Boolean(reasonAction)}
+        form={form}
+        title={reasonAction?.title({ id: action.row.public_id })}
+        submitLabel={reasonAction?.submit()}
+        tone={reasonAction?.danger ? 'danger' : 'default'}
+        loading={submit.isPending}
+        onCancel={closeAction}
+        onSubmit={({ reason }) => submit.mutate({ kind: action.kind, row: action.row, reason: reason.trim() })}
+      >
+        {reasonAction && <p className="text-sm text-fg-muted">{reasonAction.hint()}</p>}
+        <ReasonField minLength={10} maxLength={255} placeholder={m.admin_cv_reason_placeholder()} />
+      </ActionDialog>
+      <Sheet open={Boolean(content)} size="lg" title={content && m.admin_cv_content_title({ id: content.public_id })} onClose={() => setContent(null)}>
+        {content && <FittedCvPreview document={content.document} rendererKey={content.renderer_key} />}
+      </Sheet>
+    </>
+  )
 }

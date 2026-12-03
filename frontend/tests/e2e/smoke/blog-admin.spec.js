@@ -198,18 +198,30 @@ test('admin blog: list is responsive, public links open a new tab and article sl
   const publicUrlLink = page.getByRole('link', { name: 'Mở URL /blog/kinh-nghiem-phong-van ở trang public' }).filter({ visible: true })
   await expect(publicUrlLink).toHaveAttribute('href', '/blog/kinh-nghiem-phong-van')
   await expect(publicUrlLink).toHaveAttribute('target', '_blank')
-  await expect(publicUrlLink).toHaveCSS('color', 'oklch(0.554 0.046 257.417)')
+  // Link URL public dùng màu chữ phụ của design system (text-fg-subtle), không màu link nổi bật.
+  await expect(publicUrlLink).toHaveCSS('color', 'rgb(100, 116, 139)')
+  // Bảng (≥ 640px vùng chứa): mọi cột dữ liệu có sorter. Cột phụ (hoàn thiện, lượt xem, cập nhật)
+  // chỉ hiện khi vùng bảng rộng hơn 960px (desktop), máy tính bảng ẩn để không cuộn ngang.
+  const wideTable = page.viewportSize().width >= 1100
   if (page.viewportSize().width >= 768) {
-    for (const heading of ['Bài viết', 'Danh mục', 'Tác giả', 'Trạng thái', 'Hoàn thiện', 'Lượt xem', 'Cập nhật']) {
-      await expect(page.getByRole('columnheader', { name: new RegExp(heading) }).filter({ visible: true }).locator('.ant-table-column-sorter')).toBeVisible()
+    const headings = ['Bài viết', 'Danh mục', 'Trạng thái', ...(wideTable ? ['Hoàn thiện', 'Lượt xem', 'Cập nhật'] : [])]
+    for (const heading of headings) {
+      const header = page.getByRole('columnheader', { name: new RegExp(heading) }).filter({ visible: true })
+      await expect(header).toHaveAttribute('aria-sort', /^(none|ascending|descending)$/)
+      await expect(header.getByRole('button')).toBeVisible()
     }
+  }
+  if (wideTable) {
     const viewCountHeader = page.getByRole('columnheader', { name: /Lượt xem/ }).filter({ visible: true })
-    await viewCountHeader.locator('.ant-table-column-sorter').click()
+    const bodyRows = page.locator('tbody tr').filter({ visible: true })
+    await viewCountHeader.getByRole('button').click()
     await expect.poll(() => postOrderings.at(-1)).toBe('view_count')
-    await expect(page.locator('.ant-table-tbody > tr').filter({ visible: true }).first()).toContainText('Nhân viên Sales là gì?')
-    await viewCountHeader.locator('.ant-table-column-sorter').click()
+    await expect(viewCountHeader).toHaveAttribute('aria-sort', 'ascending')
+    await expect(bodyRows.first()).toContainText('Nhân viên Sales là gì?')
+    await viewCountHeader.getByRole('button').click()
     await expect.poll(() => postOrderings.at(-1)).toBe('-view_count')
-    await expect(page.locator('.ant-table-tbody > tr').filter({ visible: true }).first()).toContainText('Kinh nghiệm phỏng vấn giúp bạn tự tin hơn')
+    await expect(viewCountHeader).toHaveAttribute('aria-sort', 'descending')
+    await expect(bodyRows.first()).toContainText('Kinh nghiệm phỏng vấn giúp bạn tự tin hơn')
   }
   await expect(page.getByRole('button', { name: /Kéo bài/ })).toHaveCount(0)
   await expect(page.getByTestId('post-status-drop-tray')).toHaveCount(0)
@@ -219,9 +231,11 @@ test('admin blog: list is responsive, public links open a new tab and article sl
     await page.locator('html').evaluate((element) => element.clientWidth),
   )
 
-  await page.getByRole('checkbox', { name: 'Chọn bài “Nhân viên Sales là gì?”' }).filter({ visible: true }).check()
-  await page.getByRole('checkbox', { name: 'Chọn bài “Kinh nghiệm phỏng vấn giúp bạn tự tin hơn”' }).filter({ visible: true }).check()
-  await expect(page.getByText('Đã chọn 2 bài viết')).toBeVisible()
+  const selectRow = (title) => page.locator('tbody tr').filter({ visible: true, hasText: title })
+    .getByRole('checkbox', { name: 'Chọn dòng' })
+  await selectRow('Nhân viên Sales là gì?').check()
+  await selectRow('Kinh nghiệm phỏng vấn giúp bạn tự tin hơn').check()
+  await expect(page.getByRole('region', { name: 'Đã chọn 2' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Đổi trạng thái 2 bài' }).click()
   await page.getByRole('menuitem', { name: 'Ẩn bài viết' }).click()
@@ -306,8 +320,9 @@ test('admin blog: list is responsive, public links open a new tab and article sl
   await page.mouse.move(targetBox.x + targetBox.width / 2, targetBox.y + targetBox.height / 2, { steps: 8 })
   await expect(page.getByTestId('category-drag-overlay')).toBeVisible()
   await page.mouse.up()
-  await expect(categoryPanel.locator('tbody tr').first()).toContainText('Định hướng nghề nghiệp')
-  await expect(categoryPanel.locator('.ant-spin-spinning')).toHaveCount(0)
+  await expect(categoryPanel.getByRole('list', { name: 'Danh mục bài viết' }).getByRole('listitem').first()).toContainText('Định hướng nghề nghiệp')
+  // Đang lưu thứ tự thì tay nắm bị khóa; lưu xong mở lại.
+  await expect(firstCategoryHandle).toBeEnabled()
   await expect(page.getByText('Đã cập nhật thứ tự danh mục.')).toBeVisible()
 
   await page.getByRole('tab', { name: 'Bài ghim' }).click()
@@ -318,7 +333,8 @@ test('admin blog: list is responsive, public links open a new tab and article sl
   await pinSelect.press('Enter')
   await page.getByRole('button', { name: 'Ghim bài' }).click()
   await expect(page.getByText('Đã ghim bài viết.')).toBeVisible()
-  await expect(pinPanel.getByRole('cell', { name: 'Nhân viên Sales là gì?', exact: true })).toBeVisible()
+  const pinList = pinPanel.getByRole('list', { name: 'Tài liệu hỗ trợ tìm việc' })
+  await expect(pinList.getByText('Nhân viên Sales là gì?', { exact: true })).toBeVisible()
   await expect(pinPanel.getByRole('button', { name: /Kéo để sắp xếp bài ghim/ })).toHaveCount(2)
   await expect(pinPanel.getByRole('button', { name: /Đưa bài ghim (lên|xuống)/ })).toHaveCount(0)
   const firstPinHandle = pinPanel.getByRole('button', { name: 'Kéo để sắp xếp bài ghim Kinh nghiệm phỏng vấn' })
@@ -330,13 +346,13 @@ test('admin blog: list is responsive, public links open a new tab and article sl
   await page.mouse.move(secondPinBox.x + secondPinBox.width / 2, secondPinBox.y + secondPinBox.height / 2, { steps: 8 })
   await expect(page.getByTestId('pin-drag-overlay')).toBeVisible()
   await page.mouse.up()
-  await expect(pinPanel.locator('tbody tr').first()).toContainText('Nhân viên Sales là gì?')
-  await expect(pinPanel.locator('.ant-spin-spinning')).toHaveCount(0)
+  await expect(pinList.getByRole('listitem').first()).toContainText('Nhân viên Sales là gì?')
+  await expect(firstPinHandle).toBeEnabled()
   await expect(page.getByText('Đã cập nhật thứ tự bài ghim.')).toBeVisible()
 
   await page.goto('/quan-tri/blog/ps_sales/chinh-sua')
   await expect(page.getByText('/blog/nhan-vien-sales-la-gi', { exact: true }).first()).toBeVisible()
-  await expect(page.locator('#admin-main').getByText('Biên tập viên', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('workspace-content').getByText('Biên tập viên', { exact: true })).toBeVisible()
   await expect(page.getByLabel('Sapo / mô tả ngắn')).toHaveValue('Tổng quan đầy đủ về nghề Sales và lộ trình phát triển.')
   await expect(page.locator('html')).toHaveJSProperty(
     'scrollWidth',

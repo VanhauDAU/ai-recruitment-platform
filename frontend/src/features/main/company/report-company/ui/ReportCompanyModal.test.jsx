@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { App } from 'antd'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ReportCompanyModal from './ReportCompanyModal'
 
@@ -28,7 +27,7 @@ function renderModal(props = {}) {
   const onClose = vi.fn()
   render(
     <QueryClientProvider client={client}>
-      <App>
+      <>
         <ReportCompanyModal
           company={{ public_id: 'co_ab12', name: 'FPT Software' }}
           sections={SECTIONS}
@@ -36,7 +35,7 @@ function renderModal(props = {}) {
           open
           {...props}
         />
-      </App>
+      </>
     </QueryClientProvider>,
   )
   return { onClose }
@@ -102,7 +101,7 @@ describe('ReportCompanyModal', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Thông tin công ty sai sự thật' }))
     submit()
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Bạn đã có một báo cáo đang chờ xử lý cho công ty này.')
+    expect(await screen.findByText('Bạn đã có một báo cáo đang chờ xử lý cho công ty này.')).toBeInTheDocument()
     expect(onClose).not.toHaveBeenCalled()
     expect(toast.error).not.toHaveBeenCalled()
     expect(toast.success).not.toHaveBeenCalled()

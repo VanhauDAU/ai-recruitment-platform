@@ -9,7 +9,7 @@ export default function CompanyGallery({ items, title }) {
 
   return (
     <>
-      <ul className="company-profile-gallery">
+      <ul className="ds-native company-profile-gallery">
         {items.map((item, index) => (
           <li key={`${item.image_url}-${index}`}>
             <figure>

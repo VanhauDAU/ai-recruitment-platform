@@ -1,4 +1,4 @@
-import { Spin } from 'antd'
+import BrandLoader from '@/shared/ui/BrandLoader'
 import { MascotEmpty } from '@/shared/ui/mascot'
 import UserCvCard from './UserCvCard'
 
@@ -21,7 +21,7 @@ export default function CvListSection({ title, action, emptyText, cvs, loading, 
       <div className="mt-6">
         {loading ? (
           <div className="flex justify-center py-10">
-            <Spin />
+            <BrandLoader size={40} />
           </div>
         ) : cvs.length === 0 ? (
           <MascotEmpty className="py-8" scene="emptyStateCv" description={<p className="font-semibold text-slate-400">{emptyText}</p>} />

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRightOutlined, CloseOutlined } from '@ant-design/icons'
-import { Button } from 'antd'
+import { ArrowRightIcon, XIcon } from 'lucide-react'
 import { jobPreferenceFieldErrors, saveJobPreferences, useJobPreferenceCatalog } from '@/features/main/job/configure-job-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { useReducedMotion } from '@/shared/hooks/use-reduced-motion'
 import { useVisualViewportBottomInset } from '@/shared/hooks/use-visual-viewport-bottom-inset'
 import { ProcvMascot } from '@/shared/ui/mascot'
 import { buildTranscript } from '../model/chat-transcript'
@@ -12,6 +12,7 @@ import { useInterviewChat } from '../model/use-interview-chat'
 import ChatComposer from './ChatComposer'
 import ChatMessage from './ChatMessage'
 import '../onboarding-interview.css'
+import { Button } from '@/shared/ui/core'
 
 /** Nhịp "robot đang gõ" trước mỗi tin nhắn, đủ để thấy đây là hội thoại. */
 const TYPING_MS = 420
@@ -53,7 +54,7 @@ function useTypingPause(liveId, reducedMotion) {
  */
 export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, user }) {
   const catalog = useJobPreferenceCatalog()
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const reducedMotion = useReducedMotion()
   // Ẩn/thu gọn bằng JS thay vì class `hidden sm:*`: nút dùng chung đã có
   // `inline-flex` nên hai utility display sẽ tranh nhau theo thứ tự stylesheet.
   const compact = !useMediaQuery('(min-width: 640px)')
@@ -159,7 +160,7 @@ export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, 
                 ? ICON_BUTTON_CLASS
                 : 'shrink-0 cursor-pointer rounded-full px-2 py-1 text-xs font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-700'}
             >
-              {compact ? <CloseOutlined /> : 'Hoàn thiện sau'}
+              {compact ? <XIcon /> : 'Hoàn thiện sau'}
             </button>
           )}
         </header>
@@ -220,8 +221,8 @@ export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, 
           {chat.phase === 'greeting' && (
             <div className="flex justify-end">
               <Button
-                type="primary"
-                icon={<ArrowRightOutlined />}
+                variant="primary"
+                icon={<ArrowRightIcon />}
                 iconPlacement="end"
                 onClick={chat.start}
                 className="!h-10 !rounded-full !border-[var(--brand-primary)] !bg-[var(--brand-primary)] !px-7 !font-semibold hover:!bg-[var(--brand-primary-hover)]"
@@ -254,8 +255,8 @@ export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, 
           {chat.phase === 'ready' && (
             <div className="flex flex-col items-center gap-2">
               <Button
-                type="primary"
-                icon={<ArrowRightOutlined />}
+                variant="primary"
+                icon={<ArrowRightIcon />}
                 iconPlacement="end"
                 onClick={onFinish}
                 className="!h-11 !w-full !rounded-full !border-[var(--brand-primary)] !bg-[var(--brand-primary)] !px-7 !font-semibold hover:!bg-[var(--brand-primary-hover)] sm:!w-auto"

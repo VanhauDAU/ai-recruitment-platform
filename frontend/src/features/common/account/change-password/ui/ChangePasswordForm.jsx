@@ -135,7 +135,7 @@ export default function ChangePasswordForm({
   return (
     <FormProvider {...form}>
       {/* Hai ô một hàng từ sm (một cột trên di động); thông báo, điều kiện mật khẩu và hàng nút trải hết chiều ngang. */}
-      <form noValidate className="grid w-full gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit(submit)}>
+      <form noValidate className="ds-native grid w-full gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit(submit)}>
         {checking && <SkeletonText lines={2} className="sm:col-span-2" />}
         {!hasPassword && !checking && (
           <Alert tone="info" title={m.account_password_no_password_title()} className="sm:col-span-2">

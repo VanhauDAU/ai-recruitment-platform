@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
+import { useAdminDashboard } from '../model/use-admin-dashboard'
+import AdminDashboardControls from './AdminDashboardControls'
 import AdminDashboardOverview from './AdminDashboardOverview'
 
 const { getAdminDashboard } = vi.hoisted(() => ({ getAdminDashboard: vi.fn() }))
@@ -48,12 +50,22 @@ const payload = {
   },
 }
 
+function Dashboard() {
+  const dashboard = useAdminDashboard()
+  return (
+    <>
+      <AdminDashboardControls {...dashboard} />
+      <AdminDashboardOverview query={dashboard.query} />
+    </>
+  )
+}
+
 function renderDashboard(url = '/quan-tri/tong-quan?period=7') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[url]}>
-        <AdminDashboardOverview displayName="An" tierLabel="Quản trị viên nghiệp vụ" />
+        <Dashboard />
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -64,7 +76,7 @@ describe('AdminDashboardOverview', () => {
     getAdminDashboard.mockResolvedValue(payload)
     renderDashboard()
 
-    const queue = await screen.findByRole('region', { name: 'Cần xử lý' })
+    const queue = (await screen.findByRole('heading', { name: 'Cần xử lý' })).closest('section')
     expect(getAdminDashboard).toHaveBeenCalledWith(7, expect.anything())
     expect(within(queue).getByText(/Đã xử lý hết\. Hàng chờ mới/)).toBeInTheDocument()
     expect(screen.getByText('Chưa có hồ sơ nào được nộp trong kỳ này.')).toBeInTheDocument()
@@ -84,5 +96,6 @@ describe('AdminDashboardOverview', () => {
     expect(await screen.findByText('Không tải được số liệu bảng điều khiển.')).toBeInTheDocument()
     expect(getAdminDashboard).toHaveBeenLastCalledWith(30, expect.anything())
     expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '30 ngày', pressed: true })).toBeInTheDocument()
   })
 })

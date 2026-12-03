@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { EnvironmentOutlined, UnorderedListOutlined } from '@ant-design/icons'
-import { Segmented } from 'antd'
+import { ListIcon, MapPinIcon } from 'lucide-react'
 import { buildCategoryTree, getJobCategories, jobKeys } from '@/entities/job/job'
 import { resolveGeoPlace } from '@/entities/system/location'
 import { useBasemap, useSiteSettings } from '@/entities/system/site-settings'
@@ -18,6 +17,7 @@ import NearbyFilterBar from './ui/nearby/NearbyFilterBar'
 import NearbyMapPanel from './ui/nearby/NearbyMapPanel'
 import NearbyResults, { NearbyPickPrompt } from './ui/nearby/NearbyResults'
 import './ui/nearby/nearby-jobs.css'
+import { Segmented } from '@/shared/ui/core'
 
 const EMPTY_SET = new Set()
 
@@ -118,14 +118,14 @@ export default function NearbyJobs() {
   const viewSwitch = hasMap && (
     <Segmented
       block={!compact}
-      size={compact ? 'middle' : 'large'}
+      size={compact ? 'md' : 'lg'}
       className="nearby-view-switch"
       value={view}
       onChange={setView}
       aria-label={m.candidate_nearby_view_label()}
       options={[
-        { value: 'list', icon: <UnorderedListOutlined aria-hidden />, label: <span className={labelClass}>{listLabel}</span>, title: listLabel },
-        { value: 'map', icon: <EnvironmentOutlined aria-hidden />, label: <span className={labelClass}>{m.candidate_nearby_view_map()}</span>, title: m.candidate_nearby_view_map() },
+        { value: 'list', icon: <ListIcon aria-hidden />, label: <span className={labelClass}>{listLabel}</span>, title: listLabel },
+        { value: 'map', icon: <MapPinIcon aria-hidden />, label: <span className={labelClass}>{m.candidate_nearby_view_map()}</span>, title: m.candidate_nearby_view_map() },
       ]}
     />
   )

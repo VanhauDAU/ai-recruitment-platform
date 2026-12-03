@@ -73,16 +73,16 @@
 
 /* Ô chọn của editor (trường riêng, bậc học) trên dải màu: không viền, thẻ đã
    chọn nền trắng mờ để chữ trắng vẫn đọc được. */
-.cv-region--band .ant-select,
-.cv-region--band .ant-select :is(div, span) {
+.cv-region--band .ds-control,
+.cv-region--band .ds-control :is(div, span) {
   border-color: transparent !important;
 }
 
-.cv-region--band .ant-select-selection-item {
+.cv-region--band .ds-chip {
   background: rgb(255 255 255 / 0.18) !important;
 }
 
-.cv-region--band .ant-select-selection-placeholder {
+.cv-region--band .ds-control__value[data-placeholder] {
   color: rgb(255 255 255 / 0.6) !important;
 }
 
@@ -270,4 +270,15 @@
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+}
+
+/* Lớp đo của editor: bản in dựng ẩn ngoài màn hình (vẫn có layout thật) để chia
+   trang builder đúng như PDF. Không dùng display:none (mất kích thước). */
+.cv-document-preview__print-layer {
+  left: -100000px;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  visibility: hidden;
+  width: 210mm;
 }

@@ -101,7 +101,7 @@ export async function expectAnimatedLoginButton(page) {
   await expect(button).toHaveAccessibleName('Đăng nhập')
 }
 
-// CI runners occasionally drop a click on an Ant Design tab, leaving the
+// CI runners occasionally drop a click on a tab, leaving the
 // previous tab selected. Click again until the tab reports itself selected.
 export async function selectTab(page, name) {
   const tab = page.getByRole('tab', { name })
@@ -111,15 +111,26 @@ export async function selectTab(page, name) {
   }).toPass()
 }
 
-// Same failure mode for Ant Design selects: the option click can land while the
-// dropdown is still animating, leaving the field empty. Retry until the select
-// itself displays the chosen option instead of trusting the click.
+// Danh sách lựa chọn của Select/Combobox design system nằm trong popup ngoài ô chọn. The
+// option click can land while the popup is still animating, leaving the field empty. Retry
+// until the select itself displays the chosen option instead of trusting the click.
+export const SELECT_ROOT_XPATH = 'xpath=ancestor-or-self::*[contains(concat(" ", @class, " "), " ds-control ")][1]'
+export const visibleOptions = (page) => page.locator('.ds-popup:visible [role="option"]')
+
+// Giá trị đang chọn của ô: Select hiện thành chữ, Combobox giữ trong value của ô nhập.
+export async function expectSelectShows(select, text, options) {
+  await expect(async () => {
+    const shown = `${await select.textContent()} ${await select.locator('input').evaluateAll((inputs) => inputs.map((input) => input.value).join(' '))}`
+    expect(shown).toContain(text)
+  }).toPass(options)
+}
+
 export async function chooseSelectOption(page, combobox, optionText) {
-  const select = combobox.locator('xpath=ancestor::div[contains(concat(" ", @class, " "), " ant-select ")][1]')
-  const option = page.locator('.ant-select-dropdown:visible .ant-select-item-option', { hasText: optionText })
+  const select = combobox.locator(SELECT_ROOT_XPATH)
+  const option = visibleOptions(page).filter({ hasText: optionText }).first()
   await expect(async () => {
     if (!(await option.isVisible())) await combobox.click()
     await option.click({ timeout: 2_000 })
-    await expect(select).toContainText(optionText, { timeout: 1_000 })
+    await expectSelectShows(select, optionText, { timeout: 1_000 })
   }).toPass()
 }

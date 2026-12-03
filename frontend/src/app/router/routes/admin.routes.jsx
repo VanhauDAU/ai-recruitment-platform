@@ -10,21 +10,15 @@ import {
   AdminLoginPage,
   AdminPasswordResetPage,
 } from '../lazy/admin.pages.js'
-import { AuthLayout, DashboardLayout } from '../lazy/layouts.js'
+import { AdminWorkspaceLayout, AuthLayout } from '../lazy/layouts.js'
 import { ADMIN_ROUTES } from '../admin/admin-routes.config'
 import { resolveAdminDestination } from '../admin/admin-destination'
 
 export function adminRoutes() {
   return [
     <Route key="admin-auth" element={<AuthLayout />}>
-      <Route
-        path={adminPath('/loi-moi')}
-        element={<AdminInvitationAcceptPage />}
-      />
-      <Route
-        path={adminPath('/dat-lai-mat-khau')}
-        element={<AdminPasswordResetPage />}
-      />
+      <Route path={adminPath('/loi-moi')} element={<AdminInvitationAcceptPage />} />
+      <Route path={adminPath('/dat-lai-mat-khau')} element={<AdminPasswordResetPage />} />
       <Route element={<GuestGuard allowedRoles={['admin']} />}>
         <Route
           path={adminPath('/dang-nhap')}
@@ -41,7 +35,7 @@ export function adminRoutes() {
 
     <Route key="admin-authenticated" element={<AuthGuard loginPath={adminPath('/dang-nhap')} />}>
       <Route element={<RoleGuard allowedRoles={['admin']} loginPath={adminPath('/dang-nhap')} />}>
-        <Route element={<DashboardLayout />}>
+        <Route element={<AdminWorkspaceLayout />}>
           {ADMIN_ROUTES.map((route) => {
             const Page = ADMIN_PAGE_BY_KEY[route.lazyKey]
             return (

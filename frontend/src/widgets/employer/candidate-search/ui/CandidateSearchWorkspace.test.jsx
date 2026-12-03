@@ -20,7 +20,7 @@ vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({
   getEmployerJobPage: api.getEmployerJobPage,
   getJobCategories: vi.fn().mockResolvedValue([]),
 }))
-vi.mock('@/entities/system/location', async (importOriginal) => ({
+vi.mock('@/entities/system/location/api/location.api', async (importOriginal) => ({
   ...(await importOriginal()),
   getProvinces: vi.fn().mockResolvedValue([]),
 }))

@@ -1,9 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { App } from 'antd'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getButtonByText } from '@/test/antd-queries'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { withQueryClient } from '@/test/render-with-query-client'
 import DataRequestQueue from './DataRequestQueue'
 
 const mocks = vi.hoisted(() => ({
@@ -149,20 +148,15 @@ const SUMMARY = {
   due_soon_hours: 48,
 }
 
-function renderQueue(initialEntry = '/quan-tri/yeu-cau-du-lieu-ca-nhan') {
-  const queryClient = new QueryClient({
-    defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
-  })
-  return render(
-    <App>
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={[initialEntry]}>
-          <DataRequestQueue />
-        </MemoryRouter>
-      </QueryClientProvider>
-    </App>,
-  )
+function renderQueue(initialEntry = '/quan-tri/bao-mat/yeu-cau-du-lieu') {
+  return render(withQueryClient(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <DataRequestQueue />
+    </MemoryRouter>,
+  ))
 }
+
+const lastListParams = () => mocks.getAdminDataRequests.mock.lastCall[0]
 
 describe('DataRequestQueue', () => {
   beforeEach(() => {
@@ -176,107 +170,101 @@ describe('DataRequestQueue', () => {
     mocks.rejectAdminDataRequest.mockResolvedValue({})
   })
 
-  afterEach(() => {
-    vi.useRealTimers()
-  })
-
-  it('loads summary tiles, overdue banner, and completes erasure after ActionDialog confirmation', async () => {
+  it('loads summary tiles, overdue alert, and completes erasure after ActionDialog confirmation', async () => {
     renderQueue()
     const row = await screen.findByTestId('admin-privacy-row-dsr_1')
     expect(mocks.getAdminDataRequests.mock.calls[0][0]).toEqual({ status: 'pending', page: 1 })
     expect(row.textContent).toContain('ungvien@example.com')
     expect(screen.getByText('Có 1 yêu cầu đã quá hạn xử lý nội bộ 72 giờ')).toBeInTheDocument()
 
-    fireEvent.click(row.querySelector('button[aria-label="Hoàn tất"]'))
-    const dialog = await screen.findByRole('dialog')
-    await waitFor(() => expect(mocks.getAdminDataRequestDetail).toHaveBeenCalledWith('dsr_1', expect.any(Object)))
-    expect(dialog.textContent).toContain('CV thư viện xóa vĩnh viễn')
+    fireEvent.click(within(row).getByRole('button', { name: 'Hoàn tất' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Xác nhận xóa & ẩn danh hóa tài khoản' })
+    await waitFor(() => expect(dialog.textContent).toContain('CV thư viện xóa vĩnh viễn'))
+    expect(mocks.getAdminDataRequestDetail).toHaveBeenCalledWith('dsr_1', expect.any(Object))
     expect(mocks.completeAdminDataRequest).not.toHaveBeenCalled()
 
-    const presetBtn = within(dialog).getByText('Đã xác minh danh tính và ẩn danh hóa tài khoản theo Luật Bảo vệ dữ liệu cá nhân 2025.')
-    fireEvent.click(presetBtn)
-    fireEvent.click(getButtonByText(dialog, 'Xác nhận xóa tài khoản'))
-    await waitFor(() => expect(mocks.completeAdminDataRequest).toHaveBeenCalledWith(
-      'dsr_1',
-      'Đã xác minh danh tính và ẩn danh hóa tài khoản theo Luật Bảo vệ dữ liệu cá nhân 2025.',
-    ))
+    const preset = 'Đã xác minh danh tính và ẩn danh hóa tài khoản theo Luật Bảo vệ dữ liệu cá nhân 2025.'
+    fireEvent.click(within(dialog).getByRole('button', { name: preset }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Xác nhận xóa tài khoản' }))
+    await waitFor(() => expect(mocks.completeAdminDataRequest).toHaveBeenCalledWith('dsr_1', preset))
   })
 
   it('requires a reason before rejecting and allows quick preset selection', async () => {
     renderQueue()
     const row = await screen.findByTestId('admin-privacy-row-dsr_1')
-    fireEvent.click(row.querySelector('button[aria-label="Từ chối"]'))
+    fireEvent.click(within(row).getByRole('button', { name: 'Từ chối' }))
 
-    const dialog = await screen.findByRole('dialog')
-    fireEvent.click(getButtonByText(dialog, 'Từ chối yêu cầu'))
+    const dialog = await screen.findByRole('dialog', { name: 'Từ chối yêu cầu dữ liệu cá nhân' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Từ chối yêu cầu' }))
     await waitFor(() => expect(dialog.textContent).toContain('Nhập lý do gửi người dùng.'))
     expect(mocks.rejectAdminDataRequest).not.toHaveBeenCalled()
 
-    fireEvent.click(within(dialog).getByText('Chưa xác minh được tính hợp lệ của yêu cầu.'))
-    fireEvent.click(getButtonByText(dialog, 'Từ chối yêu cầu'))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Chưa xác minh được tính hợp lệ của yêu cầu.' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Từ chối yêu cầu' }))
     await waitFor(() => expect(mocks.rejectAdminDataRequest).toHaveBeenCalledWith(
       'dsr_1',
       'Chưa xác minh được tính hợp lệ của yêu cầu.',
     ))
   })
 
-  it('opens the detail drawer with footprint, blocks company owner erasure, and supports stepping', async () => {
+  it('opens the detail sheet with footprint, blocks company owner erasure, and supports stepping', async () => {
     renderQueue()
-    const row1 = await screen.findByTestId('admin-privacy-row-dsr_1')
-    fireEvent.click(getButtonByText(row1, 'Chi tiết'))
+    const row = await screen.findByTestId('admin-privacy-row-dsr_1')
+    fireEvent.click(within(row).getByRole('button', { name: 'Chi tiết' }))
 
-    const drawer = await screen.findByRole('dialog')
-    await waitFor(() => expect(drawer.textContent).toContain('CV trong thư viện'))
-    expect(drawer.textContent).toContain('Không dùng nữa')
-    expect(drawer.textContent).toContain('google')
+    const sheet = await screen.findByRole('dialog', { name: /Chi tiết yêu cầu dữ liệu cá nhân/ })
+    await waitFor(() => expect(sheet.textContent).toContain('CV trong thư viện'))
+    expect(sheet.textContent).toContain('Không dùng nữa')
+    expect(sheet.textContent).toContain('google')
+    expect(within(sheet).getByRole('link', { name: 'Mở hồ sơ tài khoản' })).toHaveAttribute('href', '/quan-tri/tai-khoan/10000001')
 
-    fireEvent.click(drawer.querySelector('button[aria-label="Yêu cầu tiếp theo"]'))
-    await waitFor(() => expect(mocks.getAdminDataRequestDetail).toHaveBeenCalledWith('dsr_2', expect.any(Object)))
-    await waitFor(() => expect(drawer.textContent).toContain('Công ty Beta'))
-    expect(drawer.textContent).toContain('Tài khoản đang giữ quyền quản lý công ty có thành viên khác.')
-    expect(getButtonByText(drawer, 'Hoàn tất')).toBeDisabled()
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Yêu cầu tiếp theo' }))
+    await waitFor(() => expect(sheet.textContent).toContain('Công ty Beta'))
+    expect(mocks.getAdminDataRequestDetail).toHaveBeenCalledWith('dsr_2', expect.any(Object))
+    expect(sheet.textContent).toContain('Tài khoản đang giữ quyền quản lý công ty có thành viên khác.')
+    expect(within(sheet).getByRole('button', { name: 'Hoàn tất' })).toBeDisabled()
   })
 
-  it('supports server-side column sorting, tile filtering, and debounced search', async () => {
+  it('sorts every data column on the server, filters by tile and searches with debounce', async () => {
     renderQueue()
     await screen.findByTestId('admin-privacy-row-dsr_1')
 
-    // Column sort ascending -> descending -> reset to default
-    const kindSortBtn = getButtonByText(document.querySelector('.wt-head'), 'Loại & Ghi chú')
-    fireEvent.click(kindSortBtn)
-    await waitFor(() => expect(mocks.getAdminDataRequests).toHaveBeenLastCalledWith(
-      { status: 'pending', ordering: 'kind', page: 1 },
-      expect.any(Object),
-    ))
-    fireEvent.click(kindSortBtn)
-    await waitFor(() => expect(mocks.getAdminDataRequests).toHaveBeenLastCalledWith(
-      { status: 'pending', ordering: '-kind', page: 1 },
-      expect.any(Object),
-    ))
-    fireEvent.click(kindSortBtn)
-    await waitFor(() => expect(mocks.getAdminDataRequests).toHaveBeenLastCalledWith(
-      { status: 'pending', page: 1 },
-      expect.any(Object),
-    ))
+    for (const [name, field] of [
+      ['Chủ thể & Mã yêu cầu', 'account_email'],
+      ['Loại & Ghi chú', 'kind'],
+      ['Gửi lúc & Hạn 72h', 'created_at'],
+      ['Trạng thái', 'status'],
+    ]) {
+      const header = screen.getByRole('columnheader', { name })
+      expect(header).toHaveAttribute('aria-sort', 'none')
+      fireEvent.click(within(header).getByRole('button'))
+      await waitFor(() => expect(lastListParams()).toEqual({ status: 'pending', ordering: field, page: 1 }))
+      expect(header).toHaveAttribute('aria-sort', 'ascending')
+      fireEvent.click(within(header).getByRole('button'))
+      await waitFor(() => expect(lastListParams()).toEqual({ status: 'pending', ordering: `-${field}`, page: 1 }))
+      expect(header).toHaveAttribute('aria-sort', 'descending')
+      fireEvent.click(within(header).getByRole('button'))
+      await waitFor(() => expect(lastListParams()).toEqual({ status: 'pending', page: 1 }))
+    }
 
-    // Tile filter: Overdue 72h
-    fireEvent.click(getButtonByText(document.querySelector('.drq-tiles'), 'Quá hạn 72 giờ'))
-    await waitFor(() => expect(mocks.getAdminDataRequests).toHaveBeenLastCalledWith(
-      { status: 'pending', sla: 'overdue', page: 1 },
-      expect.any(Object),
-    ))
+    const tiles = screen.getByRole('group', { name: 'Thống kê hàng chờ yêu cầu dữ liệu cá nhân' })
+    fireEvent.click(within(tiles).getByRole('button', { name: /Quá hạn 72 giờ/ }))
+    await waitFor(() => expect(lastListParams()).toEqual({ status: 'pending', sla: 'overdue', page: 1 }))
+    expect(within(tiles).getByRole('button', { name: /Quá hạn 72 giờ/ })).toHaveAttribute('aria-pressed', 'true')
 
-    // Search debounce
-    vi.useFakeTimers()
-    const searchInput = document.querySelector('input[type="search"]')
-    fireEvent.change(searchInput, { target: { value: 'minh khoi' } })
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(450)
-    })
-    vi.useRealTimers()
-    await waitFor(() => expect(mocks.getAdminDataRequests).toHaveBeenLastCalledWith(
-      { status: 'pending', sla: 'overdue', q: 'minh khoi', page: 1 },
-      expect.any(Object),
-    ))
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Tìm yêu cầu dữ liệu cá nhân' }), { target: { value: 'minh khoi' } })
+    await waitFor(() => expect(lastListParams()).toEqual({ status: 'pending', sla: 'overdue', q: 'minh khoi', page: 1 }))
+  })
+
+  it('filters by status from the toolbar select', async () => {
+    renderQueue()
+    await screen.findByTestId('admin-privacy-row-dsr_1')
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Lọc trạng thái yêu cầu' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Đã xử lý' }))
+    await waitFor(() => expect(lastListParams()).toEqual({ status: 'completed', page: 1 }))
+
+    fireEvent.click(screen.getByRole('button', { name: /Người dùng đã hủy/ }))
+    await waitFor(() => expect(lastListParams()).toEqual({ status: 'cancelled', page: 1 }))
   })
 })

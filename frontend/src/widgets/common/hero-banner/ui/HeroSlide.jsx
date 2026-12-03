@@ -1,4 +1,4 @@
-import { EnvironmentOutlined, StarFilled } from '@ant-design/icons'
+import { MapPinIcon, StarIcon } from 'lucide-react'
 import { bannerBackgroundStyle, bannerTheme, normalizePublicUrl } from '@/entities/content/banner'
 import { formatNumber } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
@@ -100,7 +100,7 @@ function CompanySlide({ banner, eager }) {
           </SlideLink>
           {company.headquarters && (
             <span className="hidden items-center gap-1 self-center text-sm text-white/80 lg:inline-flex">
-              <EnvironmentOutlined /> <span className="line-clamp-1 max-w-56">{company.headquarters}</span>
+              <MapPinIcon /> <span className="line-clamp-1 max-w-56">{company.headquarters}</span>
             </span>
           )}
           {industries.map((item) => (
@@ -145,7 +145,7 @@ function AiSlide({ banner, personal }) {
   const content = aiContent(banner, personal)
   return (
     <div className={`${SLIDE_BOX} ${TEXT_PAD} flex items-center gap-6 text-white`} style={bannerBackgroundStyle(banner.theme)}>
-      <StarFilled aria-hidden className="pointer-events-none absolute -right-6 -bottom-10 text-[11rem] !text-white/10" />
+      <StarIcon fill="currentColor" aria-hidden className="pointer-events-none absolute -right-6 -bottom-10 text-[11rem] !text-white/10" />
       <SlideText eyebrow={banner.eyebrow} title={content.title} subtitle={content.subtitle}>
         {content.cta && content.href && (
           <SlideLink href={content.href} className={CTA} style={{ color: theme.accent }}>{content.cta}</SlideLink>

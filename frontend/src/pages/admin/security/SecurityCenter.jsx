@@ -8,6 +8,7 @@ import { getSecurityAlertSummary, securityAlertKeys } from '@/entities/system/se
 import { DataRequestQueue } from '@/features/admin/account/review-data-requests'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
+import { Page, PageHeader } from '@/shared/ui/layout'
 import { AccessControl } from '@/widgets/admin/access-control'
 import { PiiAccessLog } from '@/widgets/admin/pii-access'
 import { SecurityAlerts } from '@/widgets/admin/security-alerts'
@@ -57,23 +58,26 @@ export default function SecurityCenter() {
 
   const { Content } = active
   return (
-    <SecurityCenterShell
-      activeKey={active.key}
-      sections={allowed.map((item) => {
-        const Icon = item.icon
-        return {
-          key: item.key,
-          area: item.area,
-          areaLabel: AREA_LABELS[item.area](),
-          label: item.label(),
-          description: item.description(),
-          icon: <Icon aria-hidden />,
-          href: adminPath(`/bao-mat/${item.key}`),
-          count: counts[item.key] || 0,
-        }
-      })}
-    >
-      <Content key={active.key} />
-    </SecurityCenterShell>
+    <Page width="wide">
+      <PageHeader title={m.admin_nav_security()} />
+      <SecurityCenterShell
+        activeKey={active.key}
+        sections={allowed.map((item) => {
+          const Icon = item.icon
+          return {
+            key: item.key,
+            area: item.area,
+            areaLabel: AREA_LABELS[item.area](),
+            label: item.label(),
+            description: item.description(),
+            icon: <Icon aria-hidden />,
+            href: adminPath(`/bao-mat/${item.key}`),
+            count: counts[item.key] || 0,
+          }
+        })}
+      >
+        <Content key={active.key} />
+      </SecurityCenterShell>
+    </Page>
   )
 }

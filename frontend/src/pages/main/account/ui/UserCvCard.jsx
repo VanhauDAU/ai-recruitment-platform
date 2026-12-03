@@ -1,25 +1,17 @@
-import {
-  CopyOutlined,
-  DeleteOutlined,
-  DownloadOutlined,
-  EditOutlined,
-  EllipsisOutlined,
-  ShareAltOutlined,
-  StarFilled,
-  StarOutlined,
-} from '@ant-design/icons'
+import { CopyIcon, DownloadIcon, EllipsisIcon, PencilIcon, Share2Icon, StarIcon, Trash2Icon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Dropdown, Input, Modal, Spin } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { CvDocumentPreview, getCvOwnerView } from '@/entities/cv/cv'
 import { CvRecruiterSearchSwitch } from '@/features/main/cv/update-recruiter-visibility'
 import { RecruiterProfileButton } from '@/features/main/cv/view-recruiter-profile'
 import { usePreviewFitZoom } from '@/shared/hooks/use-preview-fit-zoom'
+import BrandLoader from '@/shared/ui/BrandLoader'
 import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
+import { Button, Dialog, Input, Menu } from '@/shared/ui/core'
 import { useCvCardActions } from '../model/use-cv-card-actions'
 import UploadedCvThumbnail from './UploadedCvThumbnail'
-import { getIntlLocale } from '@/shared/config/i18n'
+import { getIntlLocale, m } from '@/shared/config/i18n'
 
 export default function UserCvCard({ cv, onRefresh }) {
   const actions = useCvCardActions(cv, onRefresh)
@@ -62,36 +54,36 @@ export default function UserCvCard({ cv, onRefresh }) {
     {
       key: 'copy-link',
       label: 'Sao chép liên kết',
-      icon: <CopyOutlined />,
-      onClick: actions.copyLink,
+      icon: <CopyIcon />,
+      onSelect: actions.copyLink,
     },
     {
       key: 'share-fb',
       label: 'Chia sẻ trên Facebook',
-      icon: <ShareAltOutlined />,
-      onClick: actions.shareFacebook,
+      icon: <Share2Icon />,
+      onSelect: actions.shareFacebook,
     },
     {
-      type: 'divider',
+      type: 'separator',
     },
     ...(cv.cv_type === 'builder' ? [{
       key: 'duplicate',
       label: 'Tạo bản sao',
-      icon: <CopyOutlined />,
-      onClick: actions.duplicate,
+      icon: <CopyIcon />,
+      onSelect: actions.duplicate,
     }] : []),
     {
       key: 'rename',
       label: 'Đổi tên',
-      icon: <EditOutlined />,
-      onClick: actions.rename.show,
+      icon: <PencilIcon />,
+      onSelect: actions.rename.show,
     },
     {
       key: 'delete',
       label: 'Xoá',
-      icon: <DeleteOutlined />,
+      icon: <Trash2Icon />,
       danger: true,
-      onClick: actions.deleteConfirmation.show,
+      onSelect: actions.deleteConfirmation.show,
     },
   ]
 
@@ -141,9 +133,9 @@ export default function UserCvCard({ cv, onRefresh }) {
           title={actions.isMainCv ? 'CV chính' : 'Đặt làm CV chính'}
         >
           {actions.isMainCv ? (
-            <StarFilled className="text-lg text-yellow-500" />
+            <StarIcon fill="currentColor" className="text-lg" />
           ) : (
-            <StarOutlined className="text-lg text-slate-400 hover:text-yellow-500 transition-colors" />
+            <StarIcon className="text-lg transition-colors" />
           )}
         </button>
 
@@ -151,7 +143,7 @@ export default function UserCvCard({ cv, onRefresh }) {
           <UploadedCvThumbnail fileType={cv.file_type} />
         ) : loading ? (
           <div className="flex items-center justify-center h-full w-full">
-            <Spin size="small" />
+            <BrandLoader size={28} />
           </div>
         ) : !documentData ? (
           <div className="flex flex-col items-center justify-center text-center p-4">
@@ -184,7 +176,7 @@ export default function UserCvCard({ cv, onRefresh }) {
                 className="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold text-black hover:text-[var(--brand-primary)] transition shadow-sm cursor-pointer border border-slate-100 hover:scale-105"
                 style={{ backgroundColor: '#ffffff' }}
               >
-                <DownloadOutlined /> Xem
+                <DownloadIcon /> Xem
               </button>
               {!isUploaded && <Link
                 to={`/cv/${cv.public_id}/chinh-sua`}
@@ -192,25 +184,24 @@ export default function UserCvCard({ cv, onRefresh }) {
                 className="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold text-black hover:text-[var(--brand-primary)] transition shadow-sm cursor-pointer border border-slate-100 hover:scale-105"
                 style={{ backgroundColor: '#ffffff' }}
               >
-                <EditOutlined /> Sửa
+                <PencilIcon /> Sửa
               </Link>}
-              <Dropdown
-                menu={{ items: dropdownMenuItems }}
-                trigger={['click']}
-                placement="bottomRight"
+              <Menu
+                items={dropdownMenuItems}
                 open={isMenuOpen}
-                onOpenChange={(open) => setIsMenuOpen(open)}
-              >
-                <button
-                  type="button"
-                  aria-label="Thao tác CV"
-                  onClick={(e) => e.stopPropagation()}
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-black hover:text-[var(--brand-primary)] transition shadow-sm cursor-pointer border border-slate-100 hover:scale-105"
-                  style={{ backgroundColor: '#ffffff' }}
-                >
-                  <EllipsisOutlined className="text-base" />
-                </button>
-              </Dropdown>
+                onOpenChange={setIsMenuOpen}
+                trigger={(
+                  <button
+                    type="button"
+                    aria-label="Thao tác CV"
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-black hover:text-[var(--brand-primary)] transition shadow-sm cursor-pointer border border-slate-100 hover:scale-105"
+                    style={{ backgroundColor: '#ffffff' }}
+                  >
+                    <EllipsisIcon className="text-base" />
+                  </button>
+                )}
+              />
             </div>
           </div>
         )}
@@ -229,14 +220,16 @@ export default function UserCvCard({ cv, onRefresh }) {
       </div>
 
       {/* Modal Rename */}
-      <Modal
+      <Dialog
         title="Đổi tên CV"
         open={actions.rename.open}
-        onOk={actions.rename.submit}
-        onCancel={actions.rename.close}
-        okText="Lưu lại"
-        cancelText="Hủy"
-        destroyOnHidden
+        onClose={actions.rename.close}
+        footer={(
+          <>
+            <Button onClick={actions.rename.close}>Hủy</Button>
+            <Button variant="primary" onClick={actions.rename.submit}>Lưu lại</Button>
+          </>
+        )}
       >
         <div className="py-2.5">
           <p className="mb-2 text-xs font-semibold text-slate-500">Tên CV mới</p>
@@ -244,11 +237,12 @@ export default function UserCvCard({ cv, onRefresh }) {
             value={actions.rename.value}
             onChange={(e) => actions.rename.setValue(e.target.value)}
             placeholder="Nhập tên CV..."
-            onPressEnter={actions.rename.submit}
+            onKeyDown={(e) => { if (e.key === 'Enter') actions.rename.submit() }}
             maxLength={255}
+            aria-label={m.candidate_cv_rename_input_label()}
           />
         </div>
-      </Modal>
+      </Dialog>
 
       <ConfirmActionModal
         title="Xóa CV"

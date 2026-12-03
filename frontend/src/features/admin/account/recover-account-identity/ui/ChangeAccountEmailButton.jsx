@@ -1,6 +1,6 @@
-import { MailOutlined } from '@ant-design/icons'
-import { Button, Tooltip } from 'antd'
+import { MailIcon } from 'lucide-react'
 import { useState } from 'react'
+import { Button, Tooltip } from '@/shared/ui/core'
 import IdentityRecoveryModal from './IdentityRecoveryModal'
 
 export default function ChangeAccountEmailButton({
@@ -8,17 +8,17 @@ export default function ChangeAccountEmailButton({
   disabled = false,
   disabledReason = '',
   onSuccess,
-  publicId,
-  type = 'default',
+  variant = 'secondary',
 }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <Tooltip title={disabled ? disabledReason : 'Khôi phục email đăng nhập'}>
-        <span>
+      <Tooltip content={disabled ? disabledReason : 'Khôi phục email đăng nhập'}>
+        <span className="inline-flex" tabIndex={disabled ? 0 : undefined}>
           <Button
-            type={type}
-            icon={type === 'link' ? null : <MailOutlined />}
+            variant={variant}
+            size={variant === 'link' ? 'sm' : 'md'}
+            icon={variant === 'link' ? null : <MailIcon aria-hidden />}
             disabled={disabled}
             onClick={() => setOpen(true)}
           >
@@ -29,7 +29,6 @@ export default function ChangeAccountEmailButton({
       <IdentityRecoveryModal
         account={account}
         open={open}
-        publicId={publicId}
         onSuccess={onSuccess}
         onClose={() => setOpen(false)}
       />

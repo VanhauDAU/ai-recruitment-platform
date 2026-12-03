@@ -6,6 +6,9 @@ const BASIC_EDITOR_SECTION_KEYS = Object.freeze(['summary', 'experience', 'skill
 export const CV_FONT_FAMILIES = Object.freeze(['Inter', 'Roboto', 'Be Vietnam Pro', 'Lora'])
 const ALLOWED_FONTS = new Set(CV_FONT_FAMILIES)
 const HEX_COLOR = /^#[0-9A-Fa-f]{6}$/
+// Căn lề: của cả ô ngắn (định dạng ô) hoặc của từng đoạn trong mô tả; mặc định trái.
+export const CV_TEXT_ALIGNS = Object.freeze(['left', 'center', 'right', 'justify'])
+const ALIGNS = new Set(CV_TEXT_ALIGNS)
 const YEAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE = /^[+()\d\s.-]{7,20}$/
@@ -285,7 +288,7 @@ export function validateCvDocument(document) {
   }
   if (content.schema_version !== 1 || !content.locale) errors.push('Nội dung phải dùng schema version 1 và có locale.')
   const inlineTextStyles = content.inline_text_styles || {}
-  if (typeof inlineTextStyles !== 'object' || Array.isArray(inlineTextStyles) || Object.entries(inlineTextStyles).some(([key, marks]) => !key || !validMarks(marks))) errors.push('Định dạng input ngắn không hợp lệ.')
+  if (typeof inlineTextStyles !== 'object' || Array.isArray(inlineTextStyles) || Object.entries(inlineTextStyles).some(([key, marks]) => !key || !validMarks(marks, { allowAlign: true }))) errors.push('Định dạng input ngắn không hợp lệ.')
   if (!layout?.page || layout.schema_version !== 1 || layout.page.size !== 'A4' || typeof layout.page.margin_mm !== 'number' || !Array.isArray(layout.regions) || !layout.regions.length) errors.push('Layout phải có trang A4, margin số và ít nhất một vùng.')
   else {
     const assigned = new Set()
@@ -318,10 +321,11 @@ export function validateCvDocument(document) {
   return [...new Set(errors)]
 }
 
-function validMarks(marks = {}) {
+function validMarks(marks = {}, { allowAlign = false } = {}) {
   if (!marks || typeof marks !== 'object' || Array.isArray(marks)) return false
-  const allowed = new Set(['bold', 'italic', 'underline', 'font_family', 'font_size_pt', 'color'])
+  const allowed = new Set(['bold', 'italic', 'underline', 'font_family', 'font_size_pt', 'color', ...(allowAlign ? ['align'] : [])])
   if (Object.keys(marks).some((key) => !allowed.has(key))) return false
+  if ('align' in marks && !ALIGNS.has(marks.align)) return false
   if (['bold', 'italic', 'underline'].some((key) => key in marks && typeof marks[key] !== 'boolean')) return false
   if ('font_family' in marks && !ALLOWED_FONTS.has(marks.font_family)) return false
   if ('font_size_pt' in marks && (typeof marks.font_size_pt !== 'number' || marks.font_size_pt < 8 || marks.font_size_pt > 32)) return false
@@ -332,6 +336,7 @@ function isValidRichText(value) {
   if (!value || !Array.isArray(value.content) || !['rich_text_v1', 'rich_text_v2'].includes(value.format)) return false
   return value.content.every((block) => {
     if (!block || !['bullet', 'paragraph'].includes(block.type) || typeof block.text !== 'string' || block.text.includes('<') || block.text.includes('>')) return false
+    if ('align' in block && !ALIGNS.has(block.align)) return false
     if (value.format === 'rich_text_v1') return true
     return Array.isArray(block.runs)
       && block.runs.every((run) => run && typeof run.text === 'string' && validMarks(run.marks || {}))

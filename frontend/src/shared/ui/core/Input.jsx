@@ -2,6 +2,7 @@ import { Eye, EyeOff, Search, X } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
+import { currentSkin } from '@/shared/ui/theme/skin'
 import { useFieldControlProps } from './field-context'
 import './control.css'
 
@@ -69,10 +70,16 @@ export function SearchInput({ value, onChange, placeholder = m.ui_search(), ...p
   )
 }
 
-/** Ô mật khẩu có nút hiện/ẩn. */
-export function PasswordInput(props) {
-  const [visible, setVisible] = useState(false)
-  const Icon = visible ? EyeOff : Eye
+/** Ô mật khẩu có nút hiện/ẩn; `visible` + `onVisibleChange` khi nơi dùng cần biết trạng thái. */
+export function PasswordInput({ visible: visibleProp, onVisibleChange, ...props }) {
+  const [visibleState, setVisibleState] = useState(false)
+  const visible = visibleProp ?? visibleState
+  const setVisible = (next) => {
+    setVisibleState(next)
+    onVisibleChange?.(next)
+  }
+  // Cổng ứng viên giữ cách antd: icon chỉ trạng thái (mắt gạch khi đang ẩn); nơi khác icon chỉ hành động.
+  const Icon = currentSkin() === 'candidate' ? (visible ? Eye : EyeOff) : (visible ? EyeOff : Eye)
   return (
     <Input
       {...props}
@@ -83,7 +90,7 @@ export function PasswordInput(props) {
           className="ds-control__clear"
           aria-label={visible ? m.ui_hide_password() : m.ui_show_password()}
           aria-pressed={visible}
-          onClick={() => setVisible((current) => !current)}
+          onClick={() => setVisible(!visible)}
         >
           <Icon aria-hidden />
         </button>

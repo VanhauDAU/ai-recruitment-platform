@@ -1,4 +1,4 @@
-import { CloseOutlined, PlusOutlined } from '@ant-design/icons'
+import { PlusIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useCandidateAudience } from '@/entities/account/session'
 import { CompanyLogo } from '@/entities/company/company'
@@ -31,7 +31,7 @@ export default function FollowCompanyPrompt({ company, visible, onRequireLogin }
         <span className="follow-company-prompt__name">{company.name}</span>
       </p>
       <button type="button" className="follow-company__toggle" disabled={follow.isPending} onClick={followNow}>
-        <PlusOutlined aria-hidden="true" /> {m.company_follow_prompt_cta()}
+        <PlusIcon aria-hidden="true" /> {m.company_follow_prompt_cta()}
       </button>
       <button
         type="button"
@@ -39,7 +39,7 @@ export default function FollowCompanyPrompt({ company, visible, onRequireLogin }
         aria-label={m.company_follow_prompt_close()}
         onClick={() => setDismissed(true)}
       >
-        <CloseOutlined aria-hidden="true" />
+        <XIcon aria-hidden="true" />
       </button>
     </aside>
   )

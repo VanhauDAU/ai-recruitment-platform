@@ -16,9 +16,11 @@ function accepts(file, accept) {
 /**
  * Vùng chọn/kéo thả tệp (thay Upload/Upload.Dragger). Chỉ lọc và trả tệp hợp lệ qua
  * `onFiles(files)`; tải lên và danh sách tệp do nơi dùng quản lý. Tệp sai định dạng hoặc quá
- * `maxSizeMb` báo qua `onReject(messages)`.
+ * `maxSizeMb` báo qua `onReject(messages)`. `children` thay nội dung mặc định
+ * (icon, tiêu đề, gợi ý). `filter={false}`: `accept` chỉ lọc hộp chọn tệp, mọi tệp được trả về để
+ * nơi dùng tự kiểm tra và báo lỗi.
  */
-export default function FileDrop({ onFiles, onReject, accept, multiple = false, maxSizeMb, title = m.ui_drop_files(), hint, compact = false, className, disabled, id, ...props }) {
+export default function FileDrop({ onFiles, onReject, accept, multiple = false, maxSizeMb, title = m.ui_drop_files(), hint, compact = false, filter = true, className, disabled, id, children, ...props }) {
   const field = useFieldControlProps({ id, disabled, ...props })
   const autoId = useId()
   const inputId = field.id || `filedrop-${autoId}`
@@ -28,11 +30,11 @@ export default function FileDrop({ onFiles, onReject, accept, multiple = false, 
     const files = Array.from(list || [])
     const rejected = []
     const valid = files.filter((file) => {
-      if (!accepts(file, accept)) {
+      if (filter && !accepts(file, accept)) {
         rejected.push(m.ui_file_type_invalid({ name: file.name }))
         return false
       }
-      if (maxSizeMb && file.size > maxSizeMb * 1024 * 1024) {
+      if (filter && maxSizeMb && file.size > maxSizeMb * 1024 * 1024) {
         rejected.push(m.ui_file_too_large({ name: file.name, size: maxSizeMb }))
         return false
       }
@@ -60,9 +62,13 @@ export default function FileDrop({ onFiles, onReject, accept, multiple = false, 
         if (!field.disabled) take(event.dataTransfer.files)
       }}
     >
-      <Upload aria-hidden />
-      <span className="ds-filedrop__title">{title}</span>
-      {hint && <span className="ds-filedrop__hint">{hint}</span>}
+      {children ?? (
+        <>
+          <Upload aria-hidden />
+          <span className="ds-filedrop__title">{title}</span>
+          {hint && <span className="ds-filedrop__hint">{hint}</span>}
+        </>
+      )}
       <input
         id={inputId}
         type="file"

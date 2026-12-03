@@ -1,6 +1,6 @@
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { m } from '@/shared/config/i18n'
-import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { useReducedMotion } from '@/shared/hooks/use-reduced-motion'
 import { formatNumber } from '@/shared/lib/format'
 
 const AXIS_TICK = { fontSize: 12, fill: 'var(--ds-fg-subtle)' }
@@ -24,7 +24,7 @@ const dayLabel = (date) => {
 
 /** Xu hướng dự báo theo ngày: dự báo, số trúng tuyển và chỉ tiêu (nét đứt). Có bản tóm tắt cho trình đọc màn hình. */
 export default function HealthTrendChart({ history, headcount }) {
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const reducedMotion = useReducedMotion()
   if (history.length < 2) return <p className="text-[13px] text-fg-muted">{m.employer_campaign_health_chart_empty()}</p>
   const data = history.map((row) => ({ ...row, day: dayLabel(row.date) }))
   const latest = history.at(-1)

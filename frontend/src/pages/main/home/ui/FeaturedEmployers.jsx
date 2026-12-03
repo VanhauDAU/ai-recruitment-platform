@@ -1,9 +1,4 @@
-import {
-  ArrowRightOutlined,
-  SolutionOutlined,
-  TeamOutlined,
-  UserOutlined,
-} from '@ant-design/icons'
+import { ArrowRightIcon, ClipboardListIcon, UserIcon, UsersIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { COMPANY_DIRECTORY_PATH, companyDetailPath } from '@/entities/company/company'
@@ -31,21 +26,21 @@ function PlatformStatistics({ stats }) {
       key: 'candidates',
       label: 'Ứng viên',
       value: stats?.candidates,
-      icon: <UserOutlined />,
+      icon: <UserIcon />,
       iconClassName: 'bg-[var(--brand-primary)]',
     },
     {
       key: 'jobs',
       label: 'Việc làm',
       value: stats?.active_jobs,
-      icon: <SolutionOutlined />,
+      icon: <ClipboardListIcon />,
       iconClassName: 'bg-[var(--brand-primary)]',
     },
     {
       key: 'employers',
       label: 'Nhà tuyển dụng',
       value: stats?.employers,
-      icon: <TeamOutlined />,
+      icon: <UsersIcon />,
       iconClassName: 'bg-teal-600',
     },
   ]
@@ -109,7 +104,7 @@ export default function FeaturedEmployers({ employers, navigate, stats }) {
           </div>
           <div className="home-showcase__actions">
             <Link to={COMPANY_DIRECTORY_PATH} className="home-showcase__more" aria-label={m.candidate_home_employers_view_all()}>
-              Xem tất cả <ArrowRightOutlined aria-hidden="true" />
+              Xem tất cả <ArrowRightIcon aria-hidden="true" />
             </Link>
             <ArrowButton
               dir="left"

@@ -1,7 +1,7 @@
-import { CheckOutlined, SwapOutlined } from '@ant-design/icons'
-import { Tooltip } from 'antd'
+import { ArrowLeftRightIcon, CheckIcon } from 'lucide-react'
 import { message } from '@/shared/lib/toast'
 import useJobComparison from '../model/use-job-comparison'
+import { Tooltip } from '@/shared/ui/core'
 
 const VARIANT_CLASSES = {
   compact: 'h-8 w-8 rounded-full',
@@ -40,8 +40,8 @@ export default function JobCompareButton({
       } ${className}`}
     >
       {selected
-        ? <CheckOutlined aria-hidden="true" className="shrink-0" />
-        : <SwapOutlined aria-hidden="true" className="shrink-0" />}
+        ? <CheckIcon aria-hidden="true" className="shrink-0" />
+        : <ArrowLeftRightIcon aria-hidden="true" className="shrink-0" />}
       {showLabel && (
         <span className={variant === 'reveal' ? 'min-w-0 max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-200 group-hover/compare:max-w-20 group-hover/compare:opacity-100 group-focus-visible/compare:max-w-20 group-focus-visible/compare:opacity-100 motion-reduce:transition-none' : ''}>
           {selected ? 'Đã thêm' : 'So sánh'}
@@ -51,5 +51,5 @@ export default function JobCompareButton({
   )
 
   if (showLabel) return button
-  return <Tooltip title={selected ? 'Đã thêm vào so sánh' : 'Thêm vào so sánh'}>{button}</Tooltip>
+  return <Tooltip content={selected ? 'Đã thêm vào so sánh' : 'Thêm vào so sánh'}>{button}</Tooltip>
 }

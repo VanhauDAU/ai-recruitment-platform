@@ -1,6 +1,5 @@
-import { ReloadOutlined } from '@ant-design/icons'
+import { RotateCwIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import {
@@ -18,7 +17,7 @@ import {
   updateCandidateNotificationPreferences,
 } from '@/entities/notification/candidate-notification-preferences'
 import { getJobCategories, jobKeys } from '@/entities/job/job'
-import { getProvinces } from '@/entities/system/location'
+import { locationQueries } from '@/entities/system/location'
 import { useSession } from '@/entities/account/session'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
@@ -33,6 +32,7 @@ import JobAlertFormModal from './JobAlertFormModal'
 import JobAlertListSkeleton from './JobAlertListSkeleton'
 import JobAlertPageHeader from './JobAlertPageHeader'
 import JobAlertPreferencePanel from './JobAlertPreferencePanel'
+import { Alert, Button } from '@/shared/ui/core'
 
 const CATALOG_STALE_TIME = 10 * 60 * 1000
 
@@ -59,10 +59,8 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
     staleTime: CATALOG_STALE_TIME,
   })
   const provincesQuery = useQuery({
-    queryKey: ['locations', 'provinces'],
-    queryFn: getProvinces,
+    ...locationQueries.provinces(),
     enabled: editor?.mode === 'edit',
-    staleTime: CATALOG_STALE_TIME,
   })
 
   useEffect(() => {
@@ -208,8 +206,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
 
       {emailUnverified && (
         <Alert
-          showIcon
-          type="warning"
+          tone="warning"
           title="Xác thực email để nhận thông báo việc làm"
           description="Chúng tôi chỉ gửi thông báo tới email đăng nhập đã được xác thực."
           action={<Link to="/tai-khoan/xac-thuc-email" className="font-semibold text-amber-700 hover:underline">Xác thực email</Link>}
@@ -218,8 +215,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
 
       {PREFERENCE_ISSUES[preferenceIssue] && (
         <Alert
-          showIcon
-          type={PREFERENCE_ISSUES[preferenceIssue].type}
+          tone={PREFERENCE_ISSUES[preferenceIssue].type}
           title={PREFERENCE_ISSUES[preferenceIssue].title}
           description={PREFERENCE_ISSUES[preferenceIssue].description}
           action={<Link to={PREFERENCE_ISSUES[preferenceIssue].actionPath} className="font-semibold text-sky-700 hover:underline">{PREFERENCE_ISSUES[preferenceIssue].actionLabel}</Link>}
@@ -245,8 +241,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
 
       {!masterEnabled && !preferencesQuery.isPending && (
         <Alert
-          showIcon
-          type="warning"
+          tone="warning"
           title="Toàn bộ thông báo theo thiết lập đang tạm dừng"
           description="Các tiêu chí vẫn được giữ nguyên. Bật lại công tắc chung để tiếp tục nhận email."
         />
@@ -263,11 +258,10 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
         <JobAlertListSkeleton />
       ) : alertsQuery.isError ? (
         <Alert
-          showIcon
-          type="error"
+          tone="error"
           title="Không thể tải danh sách thông báo việc làm"
           description={getApiErrorMessage(alertsQuery.error, 'Vui lòng thử lại.')}
-          action={<Button icon={<ReloadOutlined />} loading={alertsQuery.isFetching} onClick={() => alertsQuery.refetch()}>Thử lại</Button>}
+          action={<Button icon={<RotateCwIcon />} loading={alertsQuery.isFetching} onClick={() => alertsQuery.refetch()}>Thử lại</Button>}
         />
       ) : alerts.length ? (
         <div className="space-y-3">

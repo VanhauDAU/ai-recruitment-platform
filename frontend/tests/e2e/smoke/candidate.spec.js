@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { APPLICATION_RULES, chooseSelectOption, mockPublicApi } from './helpers'
+import { APPLICATION_RULES, chooseSelectOption, mockPublicApi, visibleOptions } from './helpers'
 
 const API_ROUTE = /^https?:\/\/[^/]+\/api\/.*$/
 const EMAIL_NOTIFICATION_DEFAULTS = {
@@ -179,7 +179,7 @@ test('candidate smoke: personalization pages and compact desktop menu remain usa
   if (testInfo.project.name === 'desktop-chromium') {
     await page.setViewportSize({ width: 1280, height: 600 })
     await page.getByRole('button', { name: 'Mở menu tài khoản' }).click()
-    const accountPopup = page.locator('.ant-dropdown:visible')
+    const accountPopup = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: 'Đăng xuất' }) })
     await expect(accountPopup.getByRole('button', { name: 'Đăng xuất' })).toBeVisible()
     const logoutBox = await accountPopup.getByRole('button', { name: 'Đăng xuất' }).boundingBox()
     expect(logoutBox).not.toBeNull()
@@ -301,17 +301,17 @@ test('candidate smoke: WYSIWYG CV editor uses the V2 draft lifecycle', async ({ 
   await page.getByLabel('Họ và tên inline').fill('Nguyễn Bình')
   await page.getByLabel('Họ và tên inline').press('Tab')
 
-  await page.getByRole('button', { name: 'Thêm mục' }).click()
-  await page.getByRole('button', { name: '+ Học vấn' }).click()
+  await page.getByRole('button', { name: 'Thêm mục', exact: true }).click()
+  await page.getByRole('button', { name: 'Thêm mục Học vấn' }).click()
   await expect(page.locator('#cv-section-education_1')).toBeVisible()
   await page.getByRole('button', { name: 'Đóng bảng công cụ' }).click()
   await page.getByLabel('Tiêu đề education_1').fill('Đào tạo')
   await page.getByLabel('Tiêu đề education_1').press('Tab')
   await page.locator('#cv-section-education_1').hover()
-  await page.locator('#cv-section-education_1').getByRole('button', { name: 'Thêm nội dung', exact: true }).click()
+  await page.locator('#cv-section-education_1').getByRole('button', { name: 'Thêm nội dung vào mục Đào tạo' }).click()
   const secondEducationItem = page.locator('[data-cv-item-id="education_1:education_item_2"]')
   await secondEducationItem.hover()
-  await secondEducationItem.getByRole('button', { name: 'Đưa item education_item_2 lên' }).click()
+  await secondEducationItem.getByRole('button', { name: 'Đưa nội dung 2 của Đào tạo lên' }).click()
   await page.waitForTimeout(1_000)
   expect(draftPuts).toBe(0)
 
@@ -521,19 +521,11 @@ test('candidate smoke: job application submits the selected immutable CV version
   await expect(applicationDialog.getByRole('radio', { name: /CV chính/ })).toBeChecked()
   await expect(applicationDialog.getByText(/Tải CV từ máy tính/)).toBeVisible()
   const locationSelect = applicationDialog.getByRole('combobox', { name: 'Địa điểm làm việc mong muốn' })
-  const locationDropdown = page.locator('.ant-select-dropdown:visible')
   const selectPreferredLocation = async (locationName) => {
-    await locationSelect.click()
-    await expect(locationDropdown).toBeVisible()
-    // Ant Design ignores clicks while the menu is still running its open
-    // animation; on a busy runner that dropped the selection (CI 2026-11-14).
-    await expect(locationDropdown).not.toHaveClass(/slide-up-(enter|appear)/)
-    await locationDropdown.locator('.ant-select-item-option-content', { hasText: locationName }).click()
-    await expect(applicationDialog.locator('.ant-select-selection-item-content', { hasText: locationName })).toBeVisible()
-    // A multiple Select can keep its menu open after choosing an option. Dismiss
-    // it explicitly so the next selection is independent of that UI detail.
+    await chooseSelectOption(page, locationSelect, locationName)
+    // Combobox nhiều lựa chọn giữ danh sách mở sau khi chọn; đóng hẳn để lần chọn sau độc lập.
     await page.keyboard.press('Escape')
-    await expect(locationDropdown).toHaveCount(0)
+    await expect(visibleOptions(page)).toHaveCount(0)
   }
   await expect(locationSelect).toBeVisible()
   await selectPreferredLocation('Bình Dương')

@@ -1,7 +1,8 @@
-import { CheckCircleFilled, CloudUploadOutlined, FileTextOutlined } from '@ant-design/icons'
-import { Alert, Button, Upload } from 'antd'
+import { CircleCheckIcon, CloudUploadIcon, FileTextIcon } from 'lucide-react'
 import { CV_ACCEPT, CV_UPLOAD_STANDARDS } from '../model/cv-upload-standards'
 import { useUploadCv } from '../model/use-upload-cv'
+import { Alert, Button, FileDrop } from '@/shared/ui/core'
+import { m } from '@/shared/config/i18n'
 
 /** Chọn/kéo thả một tệp CV, kiểm tra sớm rồi tải lên; báo `onUploaded(cv)` khi xong. */
 export default function UploadCvForm({ onUploaded, disabled = false }) {
@@ -10,26 +11,23 @@ export default function UploadCvForm({ onUploaded, disabled = false }) {
   return (
     <div className="space-y-4">
       <div>
-        <Upload.Dragger
+        <FileDrop
           accept={CV_ACCEPT}
-          multiple={false}
-          showUploadList={false}
+          filter={false}
           disabled={disabled || uploading}
-          beforeUpload={(picked) => {
-            choose(picked)
-            return Upload.LIST_IGNORE
-          }}
+          onFiles={([picked]) => choose(picked)}
+          aria-label={m.candidate_cv_upload_drop_label()}
           className="block"
         >
           <div className="px-4 py-3">
             {file ? (
               <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-700">
-                <FileTextOutlined className="text-lg text-[var(--brand-primary)]" />
+                <FileTextIcon className="text-lg" />
                 <span className="truncate">{file.name}</span>
               </p>
             ) : (
               <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-700">
-                <CloudUploadOutlined className="text-2xl text-slate-400" />
+                <CloudUploadIcon className="text-2xl" />
                 Tải lên CV từ máy tính, chọn hoặc kéo thả
               </p>
             )}
@@ -38,22 +36,22 @@ export default function UploadCvForm({ onUploaded, disabled = false }) {
               {file ? 'Chọn tệp khác' : 'Chọn CV'}
             </span>
           </div>
-        </Upload.Dragger>
+        </FileDrop>
       </div>
 
       <ul className="space-y-1 text-xs text-slate-500">
         {CV_UPLOAD_STANDARDS.map((rule) => (
-          <li key={rule} className="flex gap-2"><CheckCircleFilled className="mt-0.5 text-[var(--brand-primary)]" />{rule}</li>
+          <li key={rule} className="flex gap-2"><CircleCheckIcon fill="currentColor" stroke="#fff" className="mt-0.5" />{rule}</li>
         ))}
       </ul>
 
-      {error && <Alert type="error" showIcon title={error} />}
+      {error && <Alert tone="error" title={error} />}
       {uploadStatus && <p role="status" className={`text-sm font-medium ${uploadStatus.tone}`}>{uploadStatus.text}</p>}
 
       <div className="flex justify-center">
         <Button
-          type="primary"
-          size="large"
+          variant="primary"
+          size="lg"
           onClick={submit}
           loading={uploading}
           disabled={disabled || !file}

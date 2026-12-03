@@ -1,20 +1,16 @@
-import { Button, Result } from 'antd'
-import { Link } from 'react-router'
 import { adminPath } from '@/shared/config/portals'
+import { LinkButton, ResultState } from '@/shared/ui/core'
+import { Page } from '@/shared/ui/layout'
 
 export default function AccessDenied() {
   return (
-    <div className="space-y-5">
-      <Result
+    <Page>
+      <ResultState
         status="403"
         title="Không có quyền truy cập"
-        subTitle="Khu vực này chỉ dành cho superuser."
-        extra={(
-          <Link to={adminPath('/tong-quan')}>
-            <Button type="primary">Về bảng điều khiển</Button>
-          </Link>
-        )}
+        description="Khu vực này chỉ dành cho superuser."
+        action={<LinkButton variant="primary" to={adminPath('/tong-quan')}>Về bảng điều khiển</LinkButton>}
       />
-    </div>
+    </Page>
   )
 }

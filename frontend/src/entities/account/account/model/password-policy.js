@@ -46,9 +46,3 @@ export function passwordError(password, policy = 'default') {
 export function validatePassword(policy = 'default') {
   return (value) => passwordError(value, policy) ?? true
 }
-
-// Validator dạng Promise cho form antd còn lại ở trang đăng ký ứng viên (pages/main/auth).
-export function passwordValidationRule(_, value) {
-  const error = passwordError(value)
-  return error ? Promise.reject(new Error(error)) : Promise.resolve()
-}

@@ -1,4 +1,4 @@
-import { ArrowRightOutlined, CloseOutlined } from '@ant-design/icons'
+import { ArrowRightIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
@@ -62,7 +62,7 @@ export default function BlogBenefits() {
         onClick={hide}
         className="absolute right-2 top-2 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/10 text-sm text-[color-mix(in_srgb,var(--brand-primary)_40%,#fff)] transition hover:bg-black/20 hover:text-white sm:right-6 sm:top-5 sm:h-9 sm:w-9"
       >
-        <CloseOutlined />
+        <XIcon />
       </button>
 
       <div className="mx-auto max-w-4xl px-3 sm:px-4">
@@ -95,7 +95,7 @@ export default function BlogBenefits() {
                   }}
                 >
                   {item.action}
-                  <ArrowRightOutlined className="text-[10px]" />
+                  <ArrowRightIcon className="text-[10px]" />
                 </Link>
               </div>
             </div>

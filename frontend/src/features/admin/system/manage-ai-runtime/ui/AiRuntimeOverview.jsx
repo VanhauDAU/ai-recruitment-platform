@@ -1,105 +1,121 @@
-import { ReloadOutlined } from '@ant-design/icons'
-import { Alert, Button, Card, Descriptions, Skeleton, Statistic, Tag } from 'antd'
+import { RotateCwIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { getAiRuntimeOverview } from '@/entities/system/ai-runtime'
-import { getIntlLocale } from '@/shared/config/i18n'
-import { LoadingState } from '@/shared/ui/core'
+import { m } from '@/shared/config/i18n'
+import { formatNumber } from '@/shared/lib/format'
+import { Alert, Badge, Button, DescriptionList, LoadingState, SkeletonText } from '@/shared/ui/core'
+import { Panel, StatTiles } from '@/shared/ui/layout'
 
 const EMPTY_OBJECT = Object.freeze({})
 
 function asObject(value) {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? value
-    : EMPTY_OBJECT
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : EMPTY_OBJECT
 }
 
 function firstNumber(...values) {
-  const value = values.find((candidate) => (
-    candidate !== '' && candidate != null && Number.isFinite(Number(candidate))
-  ))
+  const value = values.find((candidate) => candidate !== '' && candidate != null && Number.isFinite(Number(candidate)))
   return value == null ? 0 : Number(value)
 }
 
 function firstText(...values) {
-  const value = values.find((candidate) => (
-    typeof candidate === 'string' && candidate.trim()
-  ))
+  const value = values.find((candidate) => typeof candidate === 'string' && candidate.trim())
   return value?.trim() || '—'
 }
 
-function formatInteger(value) {
-  return new Intl.NumberFormat(getIntlLocale(), { maximumFractionDigits: 0 }).format(
-    firstNumber(value),
-  )
-}
+const formatInteger = (value) => formatNumber(firstNumber(value), { maximumFractionDigits: 0 })
 
-function formatUsd(value) {
-  return new Intl.NumberFormat('en-US', {
-    currency: 'USD',
-    maximumFractionDigits: 4,
-    minimumFractionDigits: 2,
-    style: 'currency',
-  }).format(firstNumber(value))
-}
+// Chi phí nhà cung cấp tính bằng USD nên giữ cách viết "$0.0812" bất kể ngôn ngữ giao diện.
+const formatUsd = (value) => new Intl.NumberFormat('en-US', {
+  currency: 'USD',
+  maximumFractionDigits: 4,
+  minimumFractionDigits: 2,
+  style: 'currency',
+}).format(firstNumber(value))
 
 function formatRate(value) {
-  const numericValue = firstNumber(value)
-  const normalized = numericValue > 1 ? numericValue : numericValue * 100
-  return `${new Intl.NumberFormat(getIntlLocale(), { maximumFractionDigits: 1 }).format(normalized)}%`
+  const number = firstNumber(value)
+  return `${formatNumber(number > 1 ? number : number * 100, { maximumFractionDigits: 1 })}%`
 }
 
 function runtimeStatus(runtime) {
-  if (typeof runtime.status === 'string' && runtime.status.trim()) {
-    return runtime.status.trim().toLowerCase()
-  }
+  if (typeof runtime.status === 'string' && runtime.status.trim()) return runtime.status.trim().toLowerCase()
   if (runtime.enabled === false) return 'disabled'
   if (runtime.enabled === true) return 'ready'
   return 'unknown'
 }
 
-function statusColor(status) {
-  if (['ready', 'healthy', 'enabled'].includes(status)) return 'green'
-  if (['disabled', 'off'].includes(status)) return 'default'
-  if (['degraded', 'recovering'].includes(status)) return 'orange'
-  return 'red'
+function statusTone(status) {
+  if (['ready', 'healthy', 'enabled'].includes(status)) return 'success'
+  if (['disabled', 'off'].includes(status)) return 'neutral'
+  if (['degraded', 'recovering'].includes(status)) return 'warning'
+  return 'danger'
 }
 
 function isCancelled(error, signal) {
-  return signal?.aborted
-    || error?.name === 'AbortError'
-    || error?.name === 'CanceledError'
-    || error?.code === 'ERR_CANCELED'
+  return signal?.aborted || error?.name === 'AbortError' || error?.name === 'CanceledError' || error?.code === 'ERR_CANCELED'
 }
 
-function usageFor(overview, days) {
-  return asObject(asObject(overview.usage)[`days_${days}`])
-}
-
-function generationsFor(overview, days) {
-  return asObject(asObject(overview.generations)[`days_${days}`])
-}
+const periodOf = (overview, days) => ({
+  usage: asObject(asObject(overview.usage)[`days_${days}`]),
+  generations: asObject(asObject(overview.generations)[`days_${days}`]),
+})
 
 function periodCounts(overview, days) {
-  const usage = usageFor(overview, days)
-  const generations = generationsFor(overview, days)
+  const { usage, generations } = periodOf(overview, days)
   return {
-    failures: firstNumber(
-      generations.failed,
-      generations.error_count,
-      usage.failure_count,
-      usage.error_count,
-    ),
-    successes: firstNumber(
-      generations.completed,
-      generations.success_count,
-      usage.success_count,
-    ),
+    failures: firstNumber(generations.failed, generations.error_count, usage.failure_count, usage.error_count),
+    successes: firstNumber(generations.completed, generations.success_count, usage.success_count),
   }
 }
 
+function OverviewBody({ overview }) {
+  const runtime = asObject(overview.runtime)
+  const queue = asObject(overview.queue)
+  const policy = asObject(overview.policy)
+  const week = periodCounts(overview, 7)
+  const month = periodCounts(overview, 30)
+  const { usage, generations } = periodOf(overview, 30)
+  const status = runtimeStatus(runtime)
+  const totalTokens = firstNumber(usage.total_tokens, firstNumber(usage.input_tokens) + firstNumber(usage.output_tokens))
+
+  const tiles = [
+    { key: 'success-7', label: m.admin_ai_runtime_success_7(), count: formatInteger(week.successes) },
+    { key: 'failure-7', label: m.admin_ai_runtime_failure_7(), count: formatInteger(week.failures) },
+    { key: 'success-30', label: m.admin_ai_runtime_success_30(), count: formatInteger(month.successes) },
+    { key: 'failure-30', label: m.admin_ai_runtime_failure_30(), count: formatInteger(month.failures) },
+    { key: 'latency', label: m.admin_ai_runtime_latency_30(), count: `${formatInteger(firstNumber(usage.p95_latency_ms, usage.latency_ms_p95))} ms` },
+    { key: 'tokens', label: m.admin_ai_runtime_tokens_30(), count: formatInteger(totalTokens) },
+    { key: 'cost', label: m.admin_ai_runtime_cost_30(), count: formatUsd(firstNumber(usage.cost_usd, usage.estimated_cost_usd)) },
+    { key: 'apply-rate', label: m.admin_ai_runtime_apply_rate_30(), count: formatRate(generations.apply_rate) },
+  ]
+  const details = [
+    { key: 'runtime', label: 'Runtime', value: <Badge tone={statusTone(status)}>{status}</Badge> },
+    { key: 'provider', label: 'Provider', value: firstText(runtime.provider, policy.provider) },
+    { key: 'backend', label: 'Backend', value: firstText(runtime.provider_backend, runtime.backend, policy.provider_backend) },
+    { key: 'model', label: 'Model', value: firstText(runtime.model, policy.model) },
+    {
+      key: 'queue',
+      label: 'Queue',
+      value: m.admin_ai_runtime_queue_detail({
+        name: firstText(queue.name, runtime.queue, 'ai-generation'),
+        active: formatInteger(firstNumber(queue.active, queue.processing, queue.in_progress)),
+        waiting: formatInteger(firstNumber(queue.waiting, queue.queued, queue.pending)),
+      }),
+    },
+    { key: 'quota', label: m.admin_ai_runtime_quota_rejections_30(), value: formatInteger(usage.quota_rejection_count) },
+  ]
+  return (
+    <div className="grid gap-4">
+      <StatTiles items={tiles} />
+      <DescriptionList columns={3} items={details} />
+    </div>
+  )
+}
+
+/** Số liệu vận hành AI tạo tin tuyển dụng (nhóm cấu hình AI): kết quả 7/30 ngày, chi phí, hàng đợi. */
 export default function AiRuntimeOverview() {
   const [overview, setOverview] = useState(null)
-  const [error, setError] = useState('')
+  const [failed, setFailed] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
 
   const load = useCallback(async (signal) => {
@@ -108,12 +124,10 @@ export default function AiRuntimeOverview() {
       const response = await getAiRuntimeOverview({ signal })
       if (!signal?.aborted) {
         setOverview(asObject(response))
-        setError('')
+        setFailed(false)
       }
-    } catch (nextError) {
-      if (!isCancelled(nextError, signal)) {
-        setError('Không tải được số liệu vận hành AI tạo tin tuyển dụng.')
-      }
+    } catch (error) {
+      if (!isCancelled(error, signal)) setFailed(true)
     } finally {
       if (!signal?.aborted) setRefreshing(false)
     }
@@ -125,122 +139,23 @@ export default function AiRuntimeOverview() {
     return () => controller.abort()
   }, [load])
 
-  if (!overview && !error) {
-    return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 5 }} />} />
-  }
-
+  const retry = <Button size="sm" onClick={() => load()}>{m.admin_ai_runtime_retry()}</Button>
+  if (!overview && !failed) return <LoadingState delay={600} fallback={<SkeletonText lines={5} />} />
   if (!overview) {
-    return (
-      <Alert
-        action={<Button onClick={() => load()}>Thử lại</Button>}
-        className="!mb-4"
-        description="Hãy kiểm tra kết nối hoặc quyền truy cập rồi tải lại số liệu."
-        showIcon
-        title={error}
-        type="warning"
-      />
-    )
+    return <Alert tone="warning" title={m.admin_ai_runtime_load_failed()} description={m.admin_ai_runtime_load_failed_hint()} action={retry} />
   }
-
-  const runtime = asObject(overview.runtime)
-  const queue = asObject(overview.queue)
-  const policy = asObject(overview.policy)
-  const sevenDayCounts = periodCounts(overview, 7)
-  const thirtyDayCounts = periodCounts(overview, 30)
-  const thirtyDayUsage = usageFor(overview, 30)
-  const thirtyDayGenerations = generationsFor(overview, 30)
-  const status = runtimeStatus(runtime)
-  const totalTokens = firstNumber(
-    thirtyDayUsage.total_tokens,
-    firstNumber(thirtyDayUsage.input_tokens) + firstNumber(thirtyDayUsage.output_tokens),
-  )
-  const queueActive = firstNumber(queue.active, queue.processing, queue.in_progress)
-  const queueWaiting = firstNumber(queue.waiting, queue.queued, queue.pending)
 
   return (
-    <Card
-      size="small"
-      title="Vận hành AI tạo tin tuyển dụng"
-      className="!mb-4"
-      extra={(
-        <Button
-          aria-label="Làm mới số liệu AI"
-          size="small"
-          icon={<ReloadOutlined />}
-          loading={refreshing}
-          onClick={() => load()}
-        >
-          Làm mới
+    <Panel
+      title={m.admin_ai_runtime_title()}
+      actions={(
+        <Button size="sm" aria-label={m.admin_ai_runtime_refresh_label()} icon={<RotateCwIcon aria-hidden />} loading={refreshing} onClick={() => load()}>
+          {m.admin_ai_runtime_refresh()}
         </Button>
       )}
     >
-      {error && (
-        <Alert
-          action={<Button size="small" onClick={() => load()}>Thử lại</Button>}
-          className="!mb-4"
-          showIcon
-          title={error}
-          type="warning"
-        />
-      )}
-
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Statistic title="Thành công 7 ngày" value={sevenDayCounts.successes} />
-        <Statistic title="Lỗi 7 ngày" value={sevenDayCounts.failures} />
-        <Statistic title="Thành công 30 ngày" value={thirtyDayCounts.successes} />
-        <Statistic title="Lỗi 30 ngày" value={thirtyDayCounts.failures} />
-        <Statistic
-          title="Độ trễ P95 (30 ngày)"
-          value={firstNumber(
-            thirtyDayUsage.p95_latency_ms,
-            thirtyDayUsage.latency_ms_p95,
-          )}
-          formatter={formatInteger}
-          suffix="ms"
-        />
-        <Statistic title="Token (30 ngày)" value={totalTokens} formatter={formatInteger} />
-        <Statistic
-          title="Chi phí (30 ngày)"
-          value={firstNumber(thirtyDayUsage.cost_usd, thirtyDayUsage.estimated_cost_usd)}
-          formatter={formatUsd}
-        />
-        <Statistic
-          title="Tỷ lệ áp dụng (30 ngày)"
-          value={firstNumber(thirtyDayGenerations.apply_rate)}
-          formatter={formatRate}
-        />
-      </div>
-
-      <Descriptions
-        size="small"
-        column={{ xs: 1, sm: 2, lg: 3 }}
-        className="!mt-4"
-      >
-        <Descriptions.Item label="Runtime">
-          <Tag color={statusColor(status)}>{status}</Tag>
-        </Descriptions.Item>
-        <Descriptions.Item label="Provider">
-          {firstText(runtime.provider, policy.provider)}
-        </Descriptions.Item>
-        <Descriptions.Item label="Backend">
-          {firstText(runtime.provider_backend, runtime.backend, policy.provider_backend)}
-        </Descriptions.Item>
-        <Descriptions.Item label="Model">
-          {firstText(runtime.model, policy.model)}
-        </Descriptions.Item>
-        <Descriptions.Item label="Queue">
-          <span className="break-words">
-            {firstText(queue.name, runtime.queue, 'ai-generation')}
-            {' · '}
-            {formatInteger(queueActive)} đang chạy
-            {' · '}
-            {formatInteger(queueWaiting)} chờ
-          </span>
-        </Descriptions.Item>
-        <Descriptions.Item label="Từ chối quota (30 ngày)">
-          {formatInteger(thirtyDayUsage.quota_rejection_count)}
-        </Descriptions.Item>
-      </Descriptions>
-    </Card>
+      {failed && <Alert tone="warning" title={m.admin_ai_runtime_load_failed()} action={retry} className="mb-4" />}
+      <OverviewBody overview={overview} />
+    </Panel>
   )
 }

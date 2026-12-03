@@ -1,5 +1,4 @@
-import { HeartFilled, HeartOutlined } from '@ant-design/icons'
-import { Skeleton, Tooltip } from 'antd'
+import { HeartIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
@@ -20,13 +19,14 @@ import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
 import { m } from '@/shared/config/i18n'
 import { BEST_JOBS_PAGE_SIZE, BEST_JOBS_PREVIEW_DELAY_MS } from '../lib/best-jobs-config'
 import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
+import { SkeletonBlock, Tooltip } from '@/shared/ui/core'
 
 function LoadingGrid({ count }) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: count }).map((_, index) => (
         <div key={index} className="rounded-xl border border-gray-100 bg-white p-4">
-          <Skeleton avatar active paragraph={{ rows: 2 }} />
+          <SkeletonBlock avatar rows={2} />
         </div>
       ))}
     </div>
@@ -144,7 +144,7 @@ export default function BestJobsResults({ animKey, jobs, loading, pageSize = BES
                     <span className="best-job-card__pill shrink-0">{formatSalary(job)}</span>
                     {locationLabel && <span className="best-job-card__pill min-w-0">{locationLabel}</span>}
                   </div>
-                  <Tooltip title={isSaved ? <SavedJobTooltipContent /> : m.candidate_best_jobs_save()} placement="top">
+                  <Tooltip content={isSaved ? <SavedJobTooltipContent /> : m.candidate_best_jobs_save()} side="top">
                     <button
                       type="button"
                       onClick={(event) => toggleSave(event, job.public_id)}
@@ -153,7 +153,7 @@ export default function BestJobsResults({ animKey, jobs, loading, pageSize = BES
                       aria-label={isSaved ? m.candidate_best_jobs_saved() : m.candidate_best_jobs_save()}
                       className="best-job-card__save"
                     >
-                      {isSaved ? <HeartFilled /> : <HeartOutlined />}
+                      {isSaved ? <HeartIcon fill="currentColor" /> : <HeartIcon />}
                     </button>
                   </Tooltip>
                 </div>

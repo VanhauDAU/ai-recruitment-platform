@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AdminActivityPanel from './AdminActivityPanel'
 
@@ -97,5 +97,17 @@ describe('AdminActivityPanel', () => {
     expect(await screen.findByText('Chrome trên macOS')).toBeInTheDocument()
     expect(screen.getByText('Thiết bị này')).toBeInTheDocument()
     expect(screen.getByText('Đã đăng xuất')).toBeInTheDocument()
+  })
+
+  it('sorts the audit log on the server by column', async () => {
+    useSession.mockReturnValue({ user: adminUser() })
+
+    renderPanel()
+    await screen.findByText('Đổi mật khẩu')
+    const header = screen.getByRole('columnheader', { name: 'Thao tác' })
+    fireEvent.click(within(header).getByRole('button'))
+
+    await waitFor(() => expect(getAdminAuditLogs).toHaveBeenLastCalledWith(expect.objectContaining({ ordering: 'action', page: 1 })))
+    expect(header).toHaveAttribute('aria-sort', 'ascending')
   })
 })

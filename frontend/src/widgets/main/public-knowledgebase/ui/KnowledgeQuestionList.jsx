@@ -1,4 +1,4 @@
-import { RightOutlined } from '@ant-design/icons'
+import { ChevronRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { knowledgeArticlePath } from '@/entities/content/knowledgebase'
 import { knowledgeMatchRanges } from '../lib/knowledge-text'
@@ -38,7 +38,7 @@ export default function KnowledgeQuestionList({ articles, query = '', showCatego
                 </span>
               )}
             </span>
-            <RightOutlined className="knowledge-question__arrow" aria-hidden="true" />
+            <ChevronRightIcon className="knowledge-question__arrow" aria-hidden="true" />
           </Link>
         </li>
       ))}

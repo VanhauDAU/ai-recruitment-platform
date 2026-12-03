@@ -7,7 +7,7 @@ import Dialog from '@/shared/ui/core/Dialog'
  * Hộp xác nhận nhị phân dùng chung (ARCHITECTURE — Xác nhận hành động). Dùng qua
  * `ConfirmAction` hoặc `useConfirmAction`; component này chỉ vẽ. Đang xác nhận thì khóa
  * nút và chặn đóng. `onDismiss` (bấm nền, Esc, nút X) khác `onCancel` (nút hủy) khi nút hủy
- * cũng là một thay đổi dữ liệu.
+ * cũng là một thay đổi dữ liệu. `cancelText={null}` bỏ nút hủy (hộp chỉ thông báo, một nút đồng ý).
  */
 export default function ConfirmActionModal({
   cancelText = m.ui_close(),
@@ -41,7 +41,7 @@ export default function ConfirmActionModal({
       className={className}
       footer={(
         <>
-          <Button ref={cancelRef} disabled={confirmLoading} onClick={cancel}>{cancelText}</Button>
+          {cancelText !== null && <Button ref={cancelRef} disabled={confirmLoading} onClick={cancel}>{cancelText}</Button>}
           <Button variant="primary" danger={danger} disabled={confirmDisabled} loading={confirmLoading} onClick={onConfirm}>
             {confirmText}
           </Button>

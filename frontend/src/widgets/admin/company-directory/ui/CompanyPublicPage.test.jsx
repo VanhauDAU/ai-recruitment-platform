@@ -7,7 +7,6 @@ import AdminCompanyDetail from './AdminCompanyDetail'
 
 const { api, toast } = vi.hoisted(() => ({
   api: {
-    getAdminCompany: vi.fn(),
     getAdminCompanyPublicPage: vi.fn(),
     setAdminCompanyPolicyHold: vi.fn(),
     setAdminCompanyContentReview: vi.fn(),
@@ -29,6 +28,7 @@ const COMPANY = {
   owner_count: 1,
   member_count: 0,
   pending_update_count: 0,
+  has_eligible_owner: true,
   recruiter_verification_summary: {},
   industries: [],
 }
@@ -66,7 +66,7 @@ function renderTab({ tab = 'public-page' } = {}) {
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[`/quan-tri/cong-ty/co_alpha${tab ? `?tab=${tab}` : ''}`]}>
-        <AdminCompanyDetail publicId="co_alpha" />
+        <AdminCompanyDetail company={COMPANY} />
       </MemoryRouter>
     </QueryClientProvider>,
   )
@@ -75,7 +75,6 @@ function renderTab({ tab = 'public-page' } = {}) {
 describe('admin company public page tab', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    api.getAdminCompany.mockResolvedValue(COMPANY)
     api.getAdminCompanyPublicPage.mockResolvedValue(publicPage())
   })
 
@@ -105,7 +104,7 @@ describe('admin company public page tab', () => {
     expect(screen.getByText('Danh sách việc làm đang tuyển hiển thị tại đây trên trang công khai.')).toBeVisible()
     expect(screen.getByText('Công ty cùng lĩnh vực được gợi ý trên trang công khai.')).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Sao chép đường dẫn' })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
 
     expect(screen.getByRole('button', { name: 'Tạm ẩn trang' })).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Khôi phục hiển thị' })).not.toBeInTheDocument()
@@ -129,7 +128,7 @@ describe('admin company public page tab', () => {
     const reason = within(dialog).getByRole('textbox', { name: 'Lý do tạm ẩn' })
     await user.type(reason, '  quá ngắn ')
     await user.click(within(dialog).getByRole('button', { name: 'Tạm ẩn trang' }))
-    expect(await within(dialog).findByText('Nhập lý do từ 10 đến 500 ký tự.')).toBeInTheDocument()
+    expect(await within(dialog).findByText('Cần ít nhất 10 ký tự.')).toBeInTheDocument()
     expect(api.setAdminCompanyPolicyHold).not.toHaveBeenCalled()
 
     await user.clear(reason)
@@ -142,7 +141,7 @@ describe('admin company public page tab', () => {
     }))
     expect(await screen.findByText('Đang tạm ẩn')).toBeVisible()
     expect(screen.getByText('Không index')).toBeVisible()
-    expect(screen.getByRole('alert')).toHaveTextContent(/tạm ẩn bởi Nguyễn Quản Trị\. Lý do: Giả mạo thương hiệu khác/)
+    expect(screen.getByText(/tạm ẩn bởi Nguyễn Quản Trị\. Lý do: Giả mạo thương hiệu khác/)).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Mở trang công khai' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Khôi phục hiển thị' })).toBeVisible()
     expect(toast.success).toHaveBeenCalledWith('Đã tạm ẩn trang công ty khỏi các bề mặt công khai.')

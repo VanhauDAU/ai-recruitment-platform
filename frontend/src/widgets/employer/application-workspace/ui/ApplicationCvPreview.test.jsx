@@ -38,8 +38,8 @@ describe('ApplicationCvPreview', () => {
     const user = userEvent.setup()
     renderPreview({ submitted_cv_title: 'cv.pdf', submitted_cv_source: 'imported', cv: { has_source_file: true } })
 
-    // Tệp gốc vẽ bằng pdf.js trong khung có tên; trình xem có thanh thu phóng riêng.
-    expect(screen.getByRole('region', { name: 'cv.pdf' })).toBeInTheDocument()
+    // Panel mang tên tệp; tệp gốc vẽ bằng pdf.js trong khung cùng tên, có thanh thu phóng riêng.
+    expect(screen.getAllByRole('region', { name: 'cv.pdf' })).toHaveLength(2)
     await waitFor(() => expect(api.getApplicationCvFile).toHaveBeenCalledWith('app_1'))
     expect(screen.queryByRole('group', { name: 'Thu phóng CV' })).toBeNull()
     expect(screen.getByText('CV tải lên · Tệp CV ứng viên đã nộp')).toBeInTheDocument()

@@ -22,6 +22,9 @@ SAFE_RICH_TEXT_MARKS = frozenset(
     }
 )
 BOOLEAN_MARKS = ('bold', 'italic', 'underline')
+# Căn lề: của cả ô ngắn (định dạng ô) hoặc của từng đoạn mô tả; trái là mặc định.
+TEXT_ALIGNS = frozenset({'left', 'center', 'right', 'justify'})
+INLINE_STYLE_MARKS = SAFE_RICH_TEXT_MARKS | {'align'}
 
 # The same mark rules apply to a field style and to a rich-text run; only the
 # wording differs so the editor can point at the right control.
@@ -30,6 +33,7 @@ INLINE_STYLE_MARK_ERRORS = {
     'font_family': 'Contains an unsupported field style font.',
     'font_size': 'Field style font size must be between 8 and 32 pt.',
     'color': 'Field style color must be a six-digit hex color.',
+    'align': 'Field style alignment must be left, center, right or justify.',
 }
 RICH_TEXT_MARK_ERRORS = {
     'boolean': 'Boolean rich-text marks must be boolean.',
@@ -53,6 +57,8 @@ def _invalid_mark(marks):
         not isinstance(marks['color'], str) or not HEX_COLOR_RE.fullmatch(marks['color'])
     ):
         return 'color'
+    if 'align' in marks and marks['align'] not in TEXT_ALIGNS:
+        return 'align'
     return None
 
 
@@ -65,7 +71,7 @@ def validate_inline_text_styles(styles, errors):
         if not isinstance(style_id, str) or not style_id or not isinstance(marks, dict):
             errors[path] = 'Contains an invalid field style.'
             return
-        if set(marks).difference(SAFE_RICH_TEXT_MARKS):
+        if set(marks).difference(INLINE_STYLE_MARKS):
             errors[path] = 'Contains an unsupported field style mark.'
             return
         invalid = _invalid_mark(marks)
@@ -88,6 +94,11 @@ def validate_rich_text(description, path, errors):
     for block in blocks:
         if not isinstance(block, dict) or block.get('type') not in SAFE_RICH_TEXT_TYPES:
             errors[content_path] = 'Contains an unsafe rich-text block.'
+            return
+        if 'align' in block and block['align'] not in TEXT_ALIGNS:
+            errors[content_path] = (
+                'Rich-text block alignment must be left, center, right or justify.'
+            )
             return
         text = block.get('text')
         if not isinstance(text, str) or '<' in text or '>' in text:

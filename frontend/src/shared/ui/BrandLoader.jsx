@@ -1,8 +1,7 @@
+import { prefersReducedMotion } from '@/shared/lib/motion'
+
 const ANIMATED_SRC = '/images/loading/procv-loader.webp'
 const STATIC_SRC = '/images/loading/procv-loader-static.webp'
-
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 // Linh vật ProCV dùng cho mọi trạng thái chờ. Bỏ `size` khi caller muốn style
 // quyết định kích thước, như indicator dùng chung của antd Spin.

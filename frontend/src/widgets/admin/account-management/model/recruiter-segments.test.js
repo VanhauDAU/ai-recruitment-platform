@@ -16,7 +16,7 @@ describe('recruiter segments', () => {
     expect(applyRecruiterSegment(queue, 'companyless')).toMatchObject({
       next_action: '',
       company_state: 'missing',
-      ordering: '-date_joined',
+      ordering: '',
     })
   })
 

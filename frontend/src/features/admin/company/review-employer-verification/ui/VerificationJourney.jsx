@@ -1,167 +1,101 @@
-import {
-  AuditOutlined,
-  BankOutlined,
-  CheckOutlined,
-  DownOutlined,
-  FileProtectOutlined,
-  IdcardOutlined,
-  MailOutlined,
-  PhoneOutlined,
-  SafetyCertificateOutlined,
-  UpOutlined,
-} from '@ant-design/icons'
-import { Button } from 'antd'
-import { useState } from 'react'
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from 'lucide-react'
+import { useId, useState } from 'react'
 import { VERIFICATION_CHECK_LABELS } from '@/entities/company/admin-employer-verification'
+import { cx } from '@/shared/lib/cx'
+import { Badge, Button } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 
-const CHECK_DETAILS = {
-  email_verified: {
-    description: 'Địa chỉ email đăng nhập đã được xác nhận.',
-    icon: MailOutlined,
-  },
-  registration_completed: {
-    description: 'Thông tin nhà tuyển dụng đã được khai báo đầy đủ.',
-    icon: IdcardOutlined,
-  },
-  phone_verified: {
-    description: 'Số điện thoại liên hệ đã được xác minh.',
-    icon: PhoneOutlined,
-  },
-  company_linked: {
-    description: 'Tài khoản đã được gắn với đúng hồ sơ doanh nghiệp.',
-    icon: BankOutlined,
-  },
-  representative_documents_submitted: {
-    description: 'Đã có đủ giấy tờ chứng minh quyền đại diện.',
-    icon: AuditOutlined,
-  },
-  business_documents_approved: {
-    description: 'Admin đã đối chiếu và duyệt giấy tờ doanh nghiệp.',
-    icon: SafetyCertificateOutlined,
-  },
-  candidate_dpa_approved: {
-    description: 'Văn bản xử lý dữ liệu ứng viên đã được duyệt.',
-    icon: FileProtectOutlined,
-  },
-  dpa_accepted: {
-    description: 'Nhà tuyển dụng đã chấp nhận DPA của nền tảng.',
-    icon: SafetyCertificateOutlined,
-  },
+const CHECK_DESCRIPTIONS = {
+  email_verified: 'Địa chỉ email đăng nhập đã được xác nhận.',
+  registration_completed: 'Thông tin nhà tuyển dụng đã được khai báo đầy đủ.',
+  phone_verified: 'Số điện thoại liên hệ đã được xác minh.',
+  company_linked: 'Tài khoản đã được gắn với đúng hồ sơ doanh nghiệp.',
+  representative_documents_submitted: 'Đã có đủ giấy tờ chứng minh quyền đại diện.',
+  business_documents_approved: 'Admin đã đối chiếu và duyệt giấy tờ doanh nghiệp.',
+  candidate_dpa_approved: 'Văn bản xử lý dữ liệu ứng viên đã được duyệt.',
+  dpa_accepted: 'Nhà tuyển dụng đã chấp nhận DPA của nền tảng.',
 }
 
-function completionCopy(completedCount, totalCount) {
-  if (completedCount === totalCount) {
-    return {
-      title: 'Hồ sơ đã hoàn tất toàn bộ điều kiện',
-      description: `Cả ${totalCount} bước xác thực đều đã được đáp ứng và lưu vết trên hệ thống.`,
-      status: 'Đã hoàn tất',
-    }
-  }
-
-  const remainingCount = totalCount - completedCount
-  return {
-    title: 'Theo dõi hành trình xác thực',
-    description: `Còn ${remainingCount} bước cần hoàn thiện trước khi hồ sơ đủ điều kiện xác thực.`,
-    status: `Còn ${remainingCount} bước`,
-  }
-}
-
+/** Tiến độ các điều kiện xác thực; danh sách từng bước mở khi cần. */
 export default function VerificationJourney({ checks = {} }) {
+  const titleId = useId()
+  const stepsId = useId()
   const [expanded, setExpanded] = useState(false)
   const steps = Object.entries(VERIFICATION_CHECK_LABELS)
-  const totalCount = steps.length
-  const completedCount = steps.filter(([key]) => Boolean(checks[key])).length
-  const progressPercent = totalCount ? Math.round((completedCount / totalCount) * 100) : 0
+  const total = steps.length
+  const completed = steps.filter(([key]) => Boolean(checks[key])).length
+  const remaining = total - completed
   const firstPendingIndex = steps.findIndex(([key]) => !checks[key])
-  const complete = completedCount === totalCount
-  const copy = completionCopy(completedCount, totalCount)
 
   return (
-    <section
-      className={`verification-journey ${complete ? 'is-complete' : 'is-in-progress'}`}
-      aria-labelledby="verification-journey-title"
-    >
-      <header className="verification-journey__header">
+    <Panel>
+      <section className="grid gap-3" aria-labelledby={titleId}>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 id={titleId} className="m-0 text-sm font-semibold text-fg">
+              {remaining ? 'Theo dõi hành trình xác thực' : 'Hồ sơ đã hoàn tất toàn bộ điều kiện'}
+            </h3>
+            <p className="m-0 text-xs text-fg-muted">
+              {remaining
+                ? `Còn ${remaining} bước cần hoàn thiện trước khi hồ sơ đủ điều kiện xác thực.`
+                : `Cả ${total} bước xác thực đều đã được đáp ứng và lưu vết trên hệ thống.`}
+            </p>
+          </div>
+          <Badge tone={remaining ? 'warning' : 'success'} icon={remaining ? null : <CheckIcon aria-hidden />}>
+            {remaining ? `Còn ${remaining} bước` : 'Đã hoàn tất'}
+          </Badge>
+        </div>
         <div
-          className="verification-journey__ring"
+          className="h-1.5 overflow-hidden rounded-full bg-subtle"
           role="progressbar"
-          aria-label={`Tiến độ ${totalCount} bước xác thực`}
+          aria-label={`Tiến độ ${total} bước xác thực`}
           aria-valuemin={0}
-          aria-valuemax={totalCount}
-          aria-valuenow={completedCount}
-          aria-valuetext={`${completedCount} trên ${totalCount} bước đã hoàn tất`}
-          style={{ '--verification-progress': `${progressPercent * 3.6}deg` }}
+          aria-valuemax={total}
+          aria-valuenow={completed}
+          aria-valuetext={`${completed} trên ${total} bước đã hoàn tất`}
         >
-          <span className="verification-journey__ring-content">
-            <strong>{completedCount}</strong>
-            <small>{`/${totalCount}`}</small>
-          </span>
+          <div className="h-full rounded-full bg-success" style={{ width: `${total ? (completed / total) * 100 : 0}%` }} />
         </div>
-
-        <div className="verification-journey__summary">
-          <span className="verification-journey__eyebrow">{`Hành trình ${totalCount} bước`}</span>
-          <h3 id="verification-journey-title">{copy.title}</h3>
-          <p>{copy.description}</p>
-        </div>
-
-        <div className="verification-journey__actions">
-          <span className="verification-journey__status">
-            {complete && <CheckOutlined aria-hidden="true" />}
-            {copy.status}
-          </span>
-          <Button
-            type="text"
-            size="small"
-            icon={expanded ? <UpOutlined /> : <DownOutlined />}
-            aria-label={expanded ? 'Thu gọn hành trình xác thực' : `Xem ${totalCount} bước`}
-            aria-expanded={expanded}
-            aria-controls="verification-journey-steps"
-            onClick={() => setExpanded((current) => !current)}
-          >
-            {expanded ? 'Thu gọn' : `Xem ${totalCount} bước`}
-          </Button>
-        </div>
-      </header>
-
-      <div className="verification-journey__track" aria-hidden="true">
-        <span style={{ width: `${progressPercent}%` }} />
-      </div>
-
-      {expanded && (
-        <ol
-          id="verification-journey-steps"
-          className="verification-checklist"
-          aria-label={`Chi tiết ${totalCount} bước xác thực`}
+        <Button
+          size="sm"
+          variant="link"
+          className="justify-self-start"
+          iconRight={expanded ? <ChevronUpIcon aria-hidden /> : <ChevronDownIcon aria-hidden />}
+          aria-expanded={expanded}
+          aria-controls={stepsId}
+          onClick={() => setExpanded((current) => !current)}
         >
-          {steps.map(([key, label], index) => {
-            const done = Boolean(checks[key])
-            const current = !done && index === firstPendingIndex
-            const Icon = CHECK_DETAILS[key]?.icon || SafetyCertificateOutlined
-            const stepStatus = done ? 'Đã hoàn tất' : current ? 'Cần xử lý tiếp' : 'Đang chờ'
-
-            return (
-              <li
-                key={key}
-                className={`${done ? 'is-complete' : 'is-pending'} ${current ? 'is-current' : ''}`}
-                style={{ '--step-index': index }}
-                aria-current={current ? 'step' : undefined}
-              >
-                <span className="verification-checklist__marker" aria-hidden="true">
-                  {done ? <CheckOutlined /> : <Icon />}
-                </span>
-                <div className="verification-checklist__content">
-                  <span className="verification-checklist__meta">
-                    {`Bước ${String(index + 1).padStart(2, '0')}`}
+          {expanded ? 'Thu gọn' : `Xem ${total} bước`}
+        </Button>
+        {expanded && (
+          <ol id={stepsId} className="m-0 grid list-none gap-2 p-0" aria-label={`Chi tiết ${total} bước xác thực`}>
+            {steps.map(([key, label], index) => {
+              const done = Boolean(checks[key])
+              const current = !done && index === firstPendingIndex
+              return (
+                <li key={key} className="flex gap-2" aria-current={current ? 'step' : undefined}>
+                  <span
+                    aria-hidden
+                    className={cx(
+                      'mt-0.5 grid size-5 shrink-0 place-items-center rounded-full text-[11px] font-semibold',
+                      done ? 'bg-success-soft text-success' : current ? 'bg-warning-soft text-warning' : 'bg-subtle text-fg-faint',
+                    )}
+                  >
+                    {done ? <CheckIcon className="size-3" /> : index + 1}
                   </span>
-                  <strong>{label}</strong>
-                  <small>{CHECK_DETAILS[key]?.description}</small>
-                </div>
-                <span className="verification-checklist__status">{stepStatus}</span>
-              </li>
-            )
-          })}
-        </ol>
-      )}
-    </section>
+                  <div className="min-w-0">
+                    <p className="m-0 text-[13px] font-medium text-fg">{label}</p>
+                    <p className="m-0 text-xs text-fg-muted">{CHECK_DESCRIPTIONS[key]}</p>
+                  </div>
+                  <span className={cx('ml-auto shrink-0 text-xs', current ? 'font-semibold text-warning' : 'text-fg-subtle')}>
+                    {done ? 'Đã hoàn tất' : current ? 'Cần xử lý tiếp' : 'Đang chờ'}
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+        )}
+      </section>
+    </Panel>
   )
 }

@@ -1,5 +1,4 @@
-import { CloseOutlined, HeartFilled, HeartOutlined, RightOutlined } from '@ant-design/icons'
-import { Skeleton, Tooltip } from 'antd'
+import { ChevronRightIcon, HeartIcon, XIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { jobCompanyPath } from '@/entities/company/company'
@@ -23,6 +22,7 @@ import { useJobView } from '@/features/main/job/track-job-engagement'
 import { normalizeRichTextHtml } from '@/shared/lib/rich-text-html'
 import { sanitizeHtml } from '@/shared/lib/sanitize-html'
 import { getIntlLocale } from '@/shared/config/i18n'
+import { SkeletonBlock, Tooltip } from '@/shared/ui/core'
 
 // Khối nội dung văn bản (mô tả/yêu cầu/quyền lợi...) — chỉ render khi có dữ liệu.
 function Section({ title, text }) {
@@ -127,7 +127,7 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
             onClick={onClose}
             className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-gray-200 hover:text-gray-700"
           >
-            <CloseOutlined className="text-xs" />
+            <XIcon className="text-xs" />
           </button>
         </div>
 
@@ -145,7 +145,7 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
             to={jobDetailPath(job)}
             className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-[var(--brand-primary)] hover:text-[var(--brand-primary-hover)]"
           >
-            Xem chi tiết <RightOutlined className="text-[10px]" />
+            Xem chi tiết <ChevronRightIcon className="text-[10px]" />
           </Link>
         </div>
 
@@ -157,7 +157,7 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
           >
             Ứng tuyển ngay
           </button>
-          <Tooltip title={isAuthenticated ? (saved ? <SavedJobTooltipContent /> : 'Lưu việc làm') : 'Hãy đăng nhập để lưu tin'}>
+          <Tooltip content={isAuthenticated ? (saved ? <SavedJobTooltipContent /> : 'Lưu việc làm') : 'Hãy đăng nhập để lưu tin'}>
             <button
               type="button"
               onClick={handleSave}
@@ -165,7 +165,7 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
               aria-label="Lưu việc làm"
               className="flex h-10 w-11 cursor-pointer items-center justify-center rounded-lg border border-[var(--brand-primary)] transition hover:bg-[var(--brand-primary-soft)] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {saved ? <HeartFilled className="text-[var(--brand-primary)]" /> : <HeartOutlined className="text-[var(--brand-primary)]" />}
+              {saved ? <HeartIcon fill="currentColor" /> : <HeartIcon />}
             </button>
           </Tooltip>
           {job.comparison_enabled !== false && <JobCompareButton job={d} variant="reveal" />}
@@ -176,9 +176,9 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
       <div className="space-y-5 p-5">
         {loading ? (
           <>
-            <Skeleton active title={{ width: '35%' }} paragraph={{ rows: 4 }} />
-            <Skeleton active title={{ width: '30%' }} paragraph={{ rows: 3 }} />
-            <Skeleton active title={{ width: '25%' }} paragraph={{ rows: 4 }} />
+            <SkeletonBlock title="35%" rows={4} />
+            <SkeletonBlock title="30%" rows={3} />
+            <SkeletonBlock title="25%" rows={4} />
           </>
         ) : (
           <div className="space-y-5" style={{ animation: 'quickViewFade 0.3s ease both' }}>

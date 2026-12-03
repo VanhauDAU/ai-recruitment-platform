@@ -1,34 +1,22 @@
-import { ExportOutlined } from '@ant-design/icons'
-import { Tooltip } from 'antd'
+import { ExternalLinkIcon } from 'lucide-react'
+import { Button, LinkButton, Tooltip } from '@/shared/ui/core'
 
-const BASE = 'inline-flex w-fit max-w-full items-center gap-1.5 text-xs font-semibold'
+const LABEL = 'Xem trang công khai'
 const OFF_REASON = 'Tin chưa hiển thị công khai nên chưa có trang cho ứng viên'
 
 export default function AdminJobPublicLink({ job }) {
-  const path = `/viec-lam/${job.slug}`
-  const label = 'Xem trang công khai'
-  const disabled = !job.is_publicly_visible || !job.slug
-  const content = <>{label} <ExportOutlined /></>
-
-  if (disabled) {
+  if (!job.is_publicly_visible || !job.slug) {
     return (
-      <Tooltip title={OFF_REASON}>
-        <span className={`${BASE} cursor-not-allowed text-slate-300`}>{content}</span>
+      <Tooltip content={OFF_REASON}>
+        <span tabIndex={0}>
+          <Button size="sm" disabled icon={<ExternalLinkIcon aria-hidden />}>{LABEL}</Button>
+        </span>
       </Tooltip>
     )
   }
-
   return (
-    <Tooltip title={label}>
-      <a
-        aria-label={`${label} (tab mới)`}
-        className={`${BASE} !text-slate-500 transition hover:!text-[var(--brand-primary-hover)]`}
-        href={path}
-        rel="noreferrer"
-        target="_blank"
-      >
-        {content}
-      </a>
-    </Tooltip>
+    <LinkButton size="sm" href={`/viec-lam/${job.slug}`} aria-label={`${LABEL} (tab mới)`} icon={<ExternalLinkIcon aria-hidden />}>
+      {LABEL}
+    </LinkButton>
   )
 }

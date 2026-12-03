@@ -1,4 +1,4 @@
-import { Input } from 'antd'
+import { Input } from '@/shared/ui/core'
 
 const FIELDS = [
   ['full_name', 'Họ và tên'], ['headline', 'Chức danh / vị trí mong muốn'],

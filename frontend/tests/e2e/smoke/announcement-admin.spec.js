@@ -212,8 +212,11 @@ test('announcement admin: create, publish and stale conflict stay responsive', {
   expect(pageErrors).toEqual([])
   await expect(page.getByRole('heading', { name: 'Thông báo đa cổng' })).toBeVisible()
   await expect(page.getByText('Bảo trì hệ thống')).toBeVisible()
-  await expect(page.getByRole('columnheader', { name: /Cập nhật/ }))
-    .toHaveAttribute('aria-sort', 'descending')
+  // Dưới 640px bề ngang, DataTable đổi thành thẻ và ẩn hàng tiêu đề cột.
+  if (page.viewportSize().width >= 768) {
+    await expect(page.getByRole('columnheader', { name: /Cập nhật/ }))
+      .toHaveAttribute('aria-sort', 'descending')
+  }
   await page.getByRole('button', { name: 'Tạo thông báo' }).click()
   await page.getByRole('textbox', { name: 'Tên vận hành' })
     .fill('Thông báo tạo từ E2E')
@@ -234,8 +237,12 @@ test('announcement admin: create, publish and stale conflict stay responsive', {
 
   await page.getByRole('combobox', { name: 'Chỉ hiển thị tại các nhóm trang' })
     .click()
-  await page.getByText('Danh sách việc làm · Công khai — /viec-lam', { exact: true })
+  await page.getByRole('option', { name: 'Danh sách việc làm · Công khai — /viec-lam', exact: true })
     .click()
+  // Chọn nhiều giữ danh sách mở; Escape đóng danh sách mà không đóng Sheet.
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('listbox')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Bỏ Danh sách việc làm · Công khai — /viec-lam' })).toBeVisible()
   await page.getByRole('button', { name: 'Tiếp tục' }).click()
   await page.getByRole('button', { name: 'Tiếp tục' }).click()
 

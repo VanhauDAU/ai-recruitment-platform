@@ -1,16 +1,6 @@
-import {
-  GlobalOutlined,
-  LinkOutlined,
-  StopOutlined,
-} from '@ant-design/icons'
-import {
-  Alert,
-  AutoComplete,
-  Form,
-  Input,
-  Radio,
-} from 'antd'
+import { useFormContext, useWatch } from 'react-hook-form'
 import { ANNOUNCEMENT_AUDIENCES } from '@/entities/content/announcement'
+import { Alert, Autocomplete, FormField, Input, RadioGroup } from '@/shared/ui/core'
 import {
   ANNOUNCEMENT_ROUTE_ACCESS,
   announcementCtaRouteGroups,
@@ -18,120 +8,95 @@ import {
   inferAnnouncementCtaMode,
 } from '../model/route-catalog'
 
-function filterRouteOption(input, option) {
-  return option?.search?.includes(input.toLocaleLowerCase('vi'))
+const WIDE = 'sm:col-span-2'
+const CTA_MODES = [
+  { value: 'none', label: 'Không có CTA' },
+  { value: 'internal', label: 'Trang trong hệ thống' },
+  { value: 'external', label: 'Website bên ngoài' },
+]
+const CTA_ROUTES = announcementCtaRouteGroups().flatMap((group) => group.options)
+
+function matchingRoutes(query) {
+  const text = query?.trim().toLocaleLowerCase('vi')
+  return text ? CTA_ROUTES.filter((route) => route.search.includes(text)) : CTA_ROUTES
 }
 
-function internalRouteRules() {
-  return [
-    { required: true, message: 'Chọn trang đích cho CTA.' },
-    {
-      validator: (_, value) => (
-        !value || inferAnnouncementCtaMode(value) === 'internal'
-          ? Promise.resolve()
-          : Promise.reject(new Error('Chọn một trang trong danh mục hoặc nhập đường dẫn bắt đầu bằng /.'))
-      ),
-    },
-  ]
+const INTERNAL_RULES = {
+  required: 'Chọn trang đích cho CTA.',
+  validate: (value) => !value || inferAnnouncementCtaMode(value) === 'internal'
+    || 'Chọn một trang trong danh mục hoặc nhập đường dẫn bắt đầu bằng /.',
+}
+const EXTERNAL_RULES = {
+  required: 'Nhập URL website bên ngoài.',
+  validate: (value) => {
+    if (!URL.canParse(value)) return 'URL chưa đúng định dạng.'
+    return /^https:\/\//i.test(value) || 'Website bên ngoài bắt buộc dùng HTTPS.'
+  },
 }
 
-export default function AnnouncementCtaFields({ audiences, ctaMode, form, surfaces }) {
-  const ctaRoutes = announcementCtaRouteGroups()
-  const ctaUrl = Form.useWatch('cta_url', form)
-  const selectedRoute = announcementCtaRouteInfo(ctaUrl)
-  const crossesPortal = selectedRoute && !surfaces?.includes(selectedRoute.surface)
-  const guestMaySee = audiences?.includes(ANNOUNCEMENT_AUDIENCES.GUEST)
-  const requiresLogin = selectedRoute?.access === ANNOUNCEMENT_ROUTE_ACCESS.AUTHENTICATED
+function RouteNotice({ ctaUrl }) {
+  const [surfaces, audiences] = useWatch({ name: ['surfaces', 'auth_audiences'] })
+  const route = announcementCtaRouteInfo(ctaUrl)
+  if (!route) return null
+  const loginWall = route.access === ANNOUNCEMENT_ROUTE_ACCESS.AUTHENTICATED
+    && audiences?.includes(ANNOUNCEMENT_AUDIENCES.GUEST)
+  const title = [
+    loginWall ? 'Một phần người xem sẽ phải đăng nhập' : `${route.surfaceLabel} · ${route.access === ANNOUNCEMENT_ROUTE_ACCESS.AUTHENTICATED ? 'Cần đăng nhập' : 'Công khai'}`,
+    !surfaces?.includes(route.surface) && 'CTA sẽ mở sang cổng khác.',
+    loginWall && 'Thông báo đang cho phép khách chưa đăng nhập, nhưng trang CTA được bảo vệ và sẽ chuyển họ tới đăng nhập.',
+  ].filter(Boolean).join(' · ')
+  return <Alert className={WIDE} tone={loginWall ? 'warning' : 'info'} title={title} />
+}
 
-  const changeCtaMode = (event) => {
-    const nextMode = event.target.value
-    const previousMode = form.getFieldValue('cta_mode')
-    if (nextMode !== previousMode) form.setFieldValue('cta_url', '')
-    if (nextMode === 'none') {
-      form.setFieldsValue({
-        cta_label_vi: '',
-        cta_label_en: '',
-        cta_url: '',
-      })
+/** Chế độ CTA (không có / trang nội bộ / web ngoài), nhãn hai ngôn ngữ và đích đến. */
+export default function AnnouncementCtaFields() {
+  const { setValue } = useFormContext()
+  const [ctaMode, ctaUrl] = useWatch({ name: ['cta_mode', 'cta_url'] })
+  const resetTarget = (event) => {
+    setValue('cta_url', '')
+    if (event.target.value === 'none') {
+      setValue('cta_label_vi', '')
+      setValue('cta_label_en', '')
     }
   }
 
   return (
     <>
-      <Form.Item
-        className="announcement-editor__wide"
-        name="cta_mode"
-        label="Điều hướng khi người dùng bấm CTA"
-      >
-        <Radio.Group
-          className="announcement-editor__cta-mode"
-          onChange={changeCtaMode}
-          optionType="button"
-          buttonStyle="solid"
-        >
-          <Radio.Button value="none"><StopOutlined /> Không có CTA</Radio.Button>
-          <Radio.Button value="internal"><LinkOutlined /> Trang trong hệ thống</Radio.Button>
-          <Radio.Button value="external"><GlobalOutlined /> Website bên ngoài</Radio.Button>
-        </Radio.Group>
-      </Form.Item>
+      <FormField group className={WIDE} name="cta_mode" label="Điều hướng khi người dùng bấm CTA" rules={{ onChange: resetTarget }}>
+        <RadioGroup direction="row" options={CTA_MODES} />
+      </FormField>
       {ctaMode !== 'none' && (
         <>
-          <Form.Item
-            name="cta_label_vi"
-            label="Nhãn CTA tiếng Việt"
-            rules={[{ required: true, whitespace: true, message: 'Nhập nhãn CTA tiếng Việt.' }]}
-          >
+          <FormField name="cta_label_vi" label="Nhãn CTA tiếng Việt" rules={{ validate: (value) => Boolean(value?.trim()) || 'Nhập nhãn CTA tiếng Việt.' }} required>
             <Input maxLength={100} placeholder="Xem chi tiết" />
-          </Form.Item>
-          <Form.Item name="cta_label_en" label="Nhãn CTA tiếng Anh">
+          </FormField>
+          <FormField name="cta_label_en" label="Nhãn CTA tiếng Anh">
             <Input maxLength={100} placeholder="Fallback về tiếng Việt khi để trống" />
-          </Form.Item>
+          </FormField>
           {ctaMode === 'internal' ? (
-            <Form.Item
-              className="announcement-editor__wide"
+            <FormField
+              key="internal"
+              className={WIDE}
               name="cta_url"
               label="Trang đích trong hệ thống"
-              extra="Tìm theo tên trang hoặc đường dẫn. URL được tự điều chỉnh cho local và domain triển khai."
-              rules={internalRouteRules()}
+              description="Tìm theo tên trang hoặc đường dẫn. URL được tự điều chỉnh cho local và domain triển khai."
+              rules={INTERNAL_RULES}
             >
-              <AutoComplete
-                options={ctaRoutes}
-                filterOption={filterRouteOption}
-                placeholder="Nhập để tìm, ví dụ: việc làm, công ty, cài đặt…"
-                popupMatchSelectWidth
-              />
-            </Form.Item>
+              <Autocomplete suggestions={matchingRoutes(ctaUrl)} placeholder="Nhập để tìm, ví dụ: việc làm, công ty, cài đặt…" />
+            </FormField>
           ) : (
-            <Form.Item
-              className="announcement-editor__wide"
+            <FormField
+              key="external"
+              className={WIDE}
               name="cta_url"
               label="URL website bên ngoài"
-              extra="Bắt buộc dùng HTTPS; không chấp nhận URL chứa tài khoản hoặc mật khẩu."
-              rules={[
-                { required: true, message: 'Nhập URL website bên ngoài.' },
-                { type: 'url', message: 'URL chưa đúng định dạng.' },
-                { pattern: /^https:\/\//i, message: 'Website bên ngoài bắt buộc dùng HTTPS.' },
-              ]}
+              description="Bắt buộc dùng HTTPS; không chấp nhận URL chứa tài khoản hoặc mật khẩu."
+              rules={EXTERNAL_RULES}
             >
               <Input maxLength={1000} placeholder="https://status.example.com/thong-bao" />
-            </Form.Item>
+            </FormField>
           )}
-          {ctaMode === 'internal' && selectedRoute && (
-            <Alert
-              className="announcement-editor__wide"
-              type={requiresLogin && guestMaySee ? 'warning' : 'info'}
-              showIcon
-              title={requiresLogin && guestMaySee
-                ? 'Một phần người xem sẽ phải đăng nhập'
-                : `${selectedRoute.surfaceLabel} · ${requiresLogin ? 'Cần đăng nhập' : 'Công khai'}`}
-              description={[
-                crossesPortal ? 'CTA sẽ mở sang cổng khác. ' : '',
-                requiresLogin && guestMaySee
-                  ? 'Thông báo đang cho phép khách chưa đăng nhập, nhưng trang CTA được bảo vệ và sẽ chuyển họ tới đăng nhập.'
-                  : 'Nơi hiển thị thông báo và trang đích CTA được cấu hình độc lập.',
-              ].join('')}
-            />
-          )}
+          {ctaMode === 'internal' && <RouteNotice ctaUrl={ctaUrl} />}
         </>
       )}
     </>

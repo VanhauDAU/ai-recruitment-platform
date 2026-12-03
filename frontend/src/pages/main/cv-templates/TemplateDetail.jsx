@@ -1,6 +1,5 @@
-import { ArrowLeftOutlined, SettingOutlined } from '@ant-design/icons'
+import { ArrowLeftIcon, SettingsIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Drawer, Empty, Skeleton } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { CvTemplateCard, TemplateColorSwatches, cvLanguage, getCvTemplate, getRelatedCvTemplates, templateColors } from '@/entities/cv/cv-template'
@@ -10,6 +9,7 @@ import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
 import { catalogLocaleFromPath, catalogPathForCategory } from './locale-paths'
 import { templateHeading } from './model/template-selection-params'
 import { useTemplateSelection } from './model/use-template-selection'
+import { EmptyState, Sheet, SkeletonBlock } from '@/shared/ui/core'
 
 const DETAIL_STALE_MS = 5 * 60_000
 const editorPath = (cv) => `/cv/${cv.public_id}/chinh-sua?mode=create`
@@ -86,15 +86,23 @@ function TemplateWorkspace({ template, colors, locale, basePath, selection, upda
     {/* Màn hẹp: nút Tạo CV luôn hiển thị; tùy chọn nội dung mở dạng bottom sheet. */}
     <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-slate-200 bg-white/95 p-3 backdrop-blur lg:hidden">
       <button type="button" onClick={() => setSheetOpen(true)} className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700">
-        <SettingOutlined /><span className="truncate">{cv.source === 'sample' && cv.position ? cv.position.display_name || cv.position.name_vi : 'Chọn nội dung'}</span>
+        <SettingsIcon /><span className="truncate">{cv.source === 'sample' && cv.position ? cv.position.display_name || cv.position.name_vi : 'Chọn nội dung'}</span>
       </button>
       <button type="button" disabled={cv.submitting || (!cv.canSubmit && cv.source !== 'upload')} onClick={cv.source === 'upload' && !cv.uploadFile ? () => setSheetOpen(true) : cv.submit} className="flex-1 rounded-lg bg-[var(--brand-primary)] py-2.5 text-sm font-semibold text-white disabled:bg-slate-200 disabled:text-slate-400">
         {createLabel}
       </button>
     </div>
-    <Drawer open={sheetOpen} onClose={() => setSheetOpen(false)} placement="bottom" size="85vh" title="Bạn muốn tạo CV từ?" className="lg:hidden" styles={{ body: { display: 'flex', flexDirection: 'column', paddingBottom: 16 } }}>
+    <Sheet
+      open={sheetOpen}
+      onClose={() => setSheetOpen(false)}
+      side="bottom"
+      closePlacement="start"
+      title="Bạn muốn tạo CV từ?"
+      className="h-[85vh] lg:hidden"
+      bodyClassName="flex flex-col !pb-4"
+    >
       <CvSourcePanel cv={cv} />
-    </Drawer>
+    </Sheet>
   </>
 }
 
@@ -112,13 +120,15 @@ export default function TemplateDetail() {
   const { selection, update, hasQuery } = useTemplateSelection(locale, colors[0]?.slug)
 
   if (detail.isPending) {
-    return <div className="mx-auto max-w-7xl px-4 py-10"><Skeleton active avatar paragraph={{ rows: 8 }} /></div>
+    return <div className="mx-auto max-w-7xl px-4 py-10"><SkeletonBlock avatar rows={8} /></div>
   }
   if (!template) {
     return <div className="mx-auto max-w-7xl px-4 py-16 text-center">
-      <Empty description="Mẫu CV không tồn tại hoặc đã ngừng phát hành">
-        <Link to={basePath} className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"><ArrowLeftOutlined /> Về kho mẫu</Link>
-      </Empty>
+      <EmptyState
+        illustration="default"
+        description="Mẫu CV không tồn tại hoặc đã ngừng phát hành"
+        action={<Link to={basePath} className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"><ArrowLeftIcon /> Về kho mẫu</Link>}
+      />
     </div>
   }
 

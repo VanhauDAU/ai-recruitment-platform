@@ -1,26 +1,20 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ConfigProvider } from 'antd'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { draftStorageKey } from '../model/editor-model'
 import KnowledgeRevisionEditor from './KnowledgeRevisionEditor'
 
 vi.mock('./KnowledgeEditorFields', async () => {
-  const { Form, Input } = await import('antd')
-
+  const { FormField, Input } = await import('@/shared/ui/core')
   return {
-    default: function KnowledgeEditorFieldsTestDouble({ dirty }) {
-      return (
-        <div>
-          <span data-testid="editor-dirty-state">{dirty ? 'dirty' : 'clean'}</span>
-          <Form.Item name="title">
-            <Input aria-label="Tiêu đề biên tập" />
-          </Form.Item>
-        </div>
-      )
-    },
+    KnowledgeMainFields: () => (
+      <FormField name="title" label="Tiêu đề biên tập">
+        <Input />
+      </FormField>
+    ),
+    KnowledgeSettingsPanel: () => null,
   }
 })
 
@@ -43,21 +37,12 @@ const ARTICLE = {
   }],
 }
 
-const CATEGORIES = [{
-  public_id: 'kbc_account',
-  name: 'Tài khoản',
-  is_active: true,
-}]
+const CATEGORIES = [{ public_id: 'kbc_account', name: 'Tài khoản', is_active: true }]
 
-function renderEditorWithLocalDraft() {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      mutations: { retry: false },
-      queries: { retry: false },
-    },
-  })
+function renderEditor({ localDraft = true } = {}) {
+  const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
   const storageKey = draftStorageKey(ARTICLE.public_id)
-  const localDraft = JSON.stringify({
+  const draft = JSON.stringify({
     values: {
       title: 'Tiêu đề chưa lưu trên máy',
       body: '<p>Nội dung chưa lưu trên máy</p>',
@@ -66,34 +51,22 @@ function renderEditorWithLocalDraft() {
     revision_token: ARTICLE.revision_token,
     saved_at: '2026-08-11T08:30:00.000Z',
   })
-  window.localStorage.setItem(storageKey, localDraft)
+  if (localDraft) window.localStorage.setItem(storageKey, draft)
 
   const rendered = render(
-    <ConfigProvider theme={{ token: { motion: false } }} wave={{ disabled: true }}>
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter>
-          <KnowledgeRevisionEditor
-            article={ARTICLE}
-            categories={CATEGORIES}
-          />
-        </MemoryRouter>
-      </QueryClientProvider>
-    </ConfigProvider>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <KnowledgeRevisionEditor article={ARTICLE} categories={CATEGORIES} />
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
-
-  return { ...rendered, localDraft, storageKey }
+  return { ...rendered, localDraft: draft, storageKey }
 }
 
 async function dismissRestoreDialog(method, user, dialog) {
-  if (method === 'cancel') {
-    await user.click(within(dialog).getByRole('button', { name: 'Đóng' }))
-    return
-  }
-  if (method === 'close') {
-    await user.click(within(dialog).getByRole('button', { name: 'Đóng hộp thoại' }))
-    return
-  }
-  fireEvent.keyDown(dialog, { key: 'Escape' })
+  if (method === 'cancel') return user.click(within(dialog).getByRole('button', { name: 'Đóng' }))
+  if (method === 'close') return user.click(within(dialog).getByRole('button', { name: 'Đóng hộp thoại' }))
+  return fireEvent.keyDown(dialog, { key: 'Escape' })
 }
 
 describe('KnowledgeRevisionEditor local draft recovery', () => {
@@ -105,31 +78,43 @@ describe('KnowledgeRevisionEditor local draft recovery', () => {
     ['phím Escape', 'escape'],
   ])('keeps the local draft when dismissing with %s', async (_label, method) => {
     const user = userEvent.setup()
-    const { localDraft, storageKey } = renderEditorWithLocalDraft()
+    const { localDraft, storageKey } = renderEditor()
     const dialog = await screen.findByRole('dialog', { name: 'Khôi phục nội dung chưa lưu' })
 
     await dismissRestoreDialog(method, user, dialog)
 
     await waitFor(() => {
-      expect(screen.queryByRole('dialog', { name: 'Khôi phục nội dung chưa lưu' }))
-        .not.toBeInTheDocument()
+      expect(screen.queryByRole('dialog', { name: 'Khôi phục nội dung chưa lưu' })).not.toBeInTheDocument()
     })
     expect(window.localStorage.getItem(storageKey)).toBe(localDraft)
   })
 
   it('applies the local values and marks the editor dirty after recovery', async () => {
     const user = userEvent.setup()
-    const { localDraft, storageKey } = renderEditorWithLocalDraft()
+    const { localDraft, storageKey } = renderEditor()
     const dialog = await screen.findByRole('dialog', { name: 'Khôi phục nội dung chưa lưu' })
 
     expect(screen.getByLabelText('Tiêu đề biên tập')).toHaveValue('Tiêu đề trên máy chủ')
+    expect(screen.getByText('Đã đồng bộ với máy chủ')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Khôi phục' }))
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Tiêu đề biên tập'))
-        .toHaveValue('Tiêu đề chưa lưu trên máy')
-      expect(screen.getByTestId('editor-dirty-state')).toHaveTextContent('dirty')
+      expect(screen.getByLabelText('Tiêu đề biên tập')).toHaveValue('Tiêu đề chưa lưu trên máy')
+      expect(screen.getByText('Có thay đổi chưa lưu')).toBeInTheDocument()
     })
     expect(window.localStorage.getItem(storageKey)).toBe(localDraft)
+  })
+
+  it('marks the editor dirty only after the user types, then enables saving', async () => {
+    const user = userEvent.setup()
+    renderEditor({ localDraft: false })
+    const save = screen.getByRole('button', { name: /Lưu bản nháp/ })
+
+    await waitFor(() => expect(screen.getByLabelText('Tiêu đề biên tập')).toHaveValue('Tiêu đề trên máy chủ'))
+    expect(save).toBeDisabled()
+    await user.type(screen.getByLabelText('Tiêu đề biên tập'), ' mới')
+
+    expect(screen.getByText('Có thay đổi chưa lưu')).toBeInTheDocument()
+    expect(save).toBeEnabled()
   })
 })

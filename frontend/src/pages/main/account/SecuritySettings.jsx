@@ -1,6 +1,4 @@
-import {
-  CheckCircleFilled, ExclamationCircleFilled, KeyOutlined, MailOutlined, SafetyOutlined,
-} from '@ant-design/icons'
+import { CircleAlertIcon, CircleCheckIcon, KeyRoundIcon, MailIcon, ShieldIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { ACCOUNT_ROOT } from '@/entities/account/account'
 import { useSession } from '@/entities/account/session'
@@ -20,7 +18,7 @@ function StatusTile({ icon, title, ok, status, action, to }) {
         <div className="min-w-0 flex-1">
           <p className="break-words text-sm font-semibold text-slate-800">{title}</p>
           <p className={`mt-0.5 flex items-start gap-1 text-xs font-medium leading-5 ${ok ? 'text-emerald-600' : 'text-amber-600'}`}>
-            {ok ? <CheckCircleFilled aria-hidden className="mt-1" /> : <ExclamationCircleFilled aria-hidden className="mt-1" />}
+            {ok ? <CircleCheckIcon fill="currentColor" stroke="#fff" aria-hidden className="mt-1" /> : <CircleAlertIcon fill="currentColor" stroke="#fff" aria-hidden className="mt-1" />}
             <span>{status}</span>
           </p>
         </div>
@@ -49,7 +47,7 @@ export default function SecuritySettings() {
       <section className={CARD}>
         <div className="flex items-start gap-3">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--brand-primary-soft)] text-xl text-[var(--brand-primary)]">
-            <SafetyOutlined aria-hidden />
+            <ShieldIcon aria-hidden />
           </span>
           <div className="min-w-0">
             <h1 className="text-lg font-bold text-slate-900 sm:text-xl">{m.candidate_security_title()}</h1>
@@ -58,7 +56,7 @@ export default function SecuritySettings() {
         </div>
         <div className="mt-5 flex flex-col gap-3">
           <StatusTile
-            icon={<MailOutlined aria-hidden />}
+            icon={<MailIcon aria-hidden />}
             title={user?.email || m.candidate_security_email()}
             ok={verified}
             status={verified ? m.candidate_security_email_verified() : m.candidate_security_email_unverified()}
@@ -66,7 +64,7 @@ export default function SecuritySettings() {
             to={`${ACCOUNT_ROOT}/xac-thuc-email`}
           />
           <StatusTile
-            icon={<KeyOutlined aria-hidden />}
+            icon={<KeyRoundIcon aria-hidden />}
             title={m.candidate_security_password()}
             ok={hasPassword}
             status={hasPassword ? m.candidate_security_password_set() : m.candidate_security_password_missing()}

@@ -27,7 +27,7 @@ const CORNERS = [
 export default function AvatarEditorModal({ open, onClose }) {
   // Dialog chỉ dựng nội dung khi mở nên mỗi lần mở lại bắt đầu từ trạng thái sạch.
   return (
-    <Dialog open={open} onClose={onClose} size="lg" title={m.account_avatar_title()}>
+    <Dialog open={open} onClose={onClose} size="lg" className="ds-native" title={m.account_avatar_title()}>
       <AvatarEditor onClose={onClose} />
     </Dialog>
   )

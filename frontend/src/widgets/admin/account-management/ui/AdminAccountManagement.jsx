@@ -1,79 +1,75 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import {
-  AuditOutlined,
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  DisconnectOutlined,
-  LockOutlined,
-  MailOutlined,
-  SyncOutlined,
-  TeamOutlined,
-} from '@ant-design/icons'
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Badge, Form, Tabs } from 'antd'
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
+  CircleCheckIcon,
+  ClipboardCheckIcon,
+  ClockIcon,
+  LockIcon,
+  MailIcon,
+  RefreshCwIcon,
+  UnlinkIcon,
+  UsersIcon,
+} from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router'
-import {
-  adminAccountKeys,
-  getAdminAccounts,
-  getAdminAccountSummary,
-  updateAdminAccount,
-} from '@/entities/account/admin-account'
+import { adminAccountKeys, getAdminAccounts, getAdminAccountSummary } from '@/entities/account/admin-account'
 import { useAdminAccess } from '@/entities/account/admin-access'
+import { useSession } from '@/entities/account/session'
 import {
   adminCompanyDomainClaimKeys,
   getAdminCompanyDomainClaimSummary,
 } from '@/entities/company/admin-employer-verification'
-import { useSession } from '@/entities/account/session'
 import { AdminCompanyDomainReview } from '@/features/admin/company/review-company-domain'
-import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { getIntlLocale, m } from '@/shared/config/i18n'
+import { useRealtimeOpen } from '@/shared/api/use-realtime'
+import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
-import { message } from '@/shared/lib/toast'
-import AccountEditModal from './AccountEditModal'
-import AccountList from './AccountList'
-import AccountQuickDrawer from './AccountQuickDrawer'
-import VerificationQueuePanel from './VerificationQueuePanel'
+import { useListParams } from '@/shared/hooks/use-list-params'
+import { formatNumber } from '@/shared/lib/format'
+import { Tabs } from '@/shared/ui/core'
 import {
   ACCOUNT_QUERY_KEYS,
-  DEFAULT_FILTERS,
-  filtersFromQuery,
+  accountApiParams,
+  LIST_KEYS,
   PAGE_SIZES,
   pageSizeFromQuery,
-  queryParams,
-  SIMPLE_FILTER_KEYS,
   VERIFICATION_QUERY_KEYS,
 } from '../model/account-query'
 import { activeRecruiterSegment, applyRecruiterSegment, RECRUITER_SEGMENTS } from '../model/recruiter-segments'
-import '../admin-account-management.css'
-import { useRealtimeOpen } from '@/shared/api/use-realtime'
-
-const EMPTY_PAGE = { count: 0, results: [] }
-const formatCount = (value) => Number(value || 0).toLocaleString(getIntlLocale())
+import AccountEditDialog from './AccountEditDialog'
+import AccountList from './AccountList'
+import VerificationQueuePanel from './VerificationQueuePanel'
 
 const SEGMENT_ICONS = {
-  all: <TeamOutlined />,
-  admin_queue: <AuditOutlined />,
-  overdue: <ClockCircleOutlined />,
-  resubmission: <SyncOutlined />,
-  companyless: <DisconnectOutlined />,
-  restricted: <LockOutlined />,
+  all: <UsersIcon aria-hidden />,
+  admin_queue: <ClipboardCheckIcon aria-hidden />,
+  overdue: <ClockIcon aria-hidden />,
+  resubmission: <RefreshCwIcon aria-hidden />,
+  companyless: <UnlinkIcon aria-hidden />,
+  restricted: <LockIcon aria-hidden />,
 }
 const USER_TILES = [
-  { value: 'all', label: m.admin_account_list_tile_total(), metric: 'total', icon: <TeamOutlined /> },
-  { value: 'active', label: m.admin_account_list_tile_active(), metric: 'active', icon: <CheckCircleOutlined /> },
-  { value: 'restricted', label: m.admin_account_list_tile_restricted(), metric: 'restricted', icon: <LockOutlined /> },
-  { value: 'unverified', label: m.admin_account_list_tile_unverified(), metric: 'unverified', icon: <MailOutlined /> },
+  { value: 'all', label: m.admin_account_list_tile_total(), metric: 'total', icon: <UsersIcon aria-hidden /> },
+  { value: 'active', label: m.admin_account_list_tile_active(), metric: 'active', icon: <CircleCheckIcon aria-hidden /> },
+  { value: 'restricted', label: m.admin_account_list_tile_restricted(), metric: 'restricted', icon: <LockIcon aria-hidden /> },
+  { value: 'unverified', label: m.admin_account_list_tile_unverified(), metric: 'unverified', icon: <MailIcon aria-hidden /> },
 ]
-// Quick chips: user chips each set one filter; recruiter chips pick a next action.
+const USER_TILE_FILTERS = {
+  all: {},
+  active: { status: 'active' },
+  restricted: { status: 'inactive,banned' },
+  unverified: { email_verified: 'false' },
+}
+// Lọc nhanh: của ứng viên mỗi chip đặt một bộ lọc; của NTD chọn một việc cần làm.
 const USER_CHIPS = [
-  { value: 'pending', label: m.admin_account_list_chip_pending(), tone: 'sky', filters: { status: 'pending' } },
-  { value: 'session', label: m.admin_account_list_chip_session(), tone: 'emerald', filters: { has_active_session: 'true' } },
+  { value: 'pending', label: m.admin_account_list_chip_pending(), filters: { status: 'pending' } },
+  { value: 'session', label: m.admin_account_list_chip_session(), filters: { has_active_session: 'true' } },
 ]
 const RECRUITER_CHIPS = [
-  { value: 'verification_review', label: m.admin_recruiter_list_chip_review(), tone: 'amber' },
-  { value: 'awaiting_submission', label: m.admin_recruiter_list_chip_submission(), tone: 'slate' },
-  { value: 'awaiting_onboarding', label: m.admin_recruiter_list_chip_onboarding(), tone: 'slate' },
+  { value: 'verification_review', label: m.admin_recruiter_list_chip_review() },
+  { value: 'awaiting_submission', label: m.admin_recruiter_list_chip_submission() },
+  { value: 'awaiting_onboarding', label: m.admin_recruiter_list_chip_onboarding() },
 ]
+// Tab cũ của trang Người dùng, nay là tab trong Kiểm soát truy cập (link/bookmark cũ vẫn tới đúng chỗ).
+const LEGACY_ADMIN_TABS = { admin: 'admins', invitations: 'invitations' }
 
 function userTile(filters) {
   if (filters.status === 'active' && !filters.email_verified) return 'active'
@@ -82,46 +78,32 @@ function userTile(filters) {
   return filters.status || filters.email_verified ? '' : 'all'
 }
 
-function QueueTabLabel({ children, count }) {
-  return <span>{children}<Badge className="ml-2" count={count || 0} overflowCount={999} /></span>
-}
-
-// Tab cũ của trang Người dùng, nay là tab trong Kiểm soát truy cập (link/bookmark cũ vẫn tới đúng chỗ).
-const LEGACY_ADMIN_TABS = { admin: 'admins', invitations: 'invitations' }
-
+/**
+ * Danh sách ứng viên (`scope="accounts"`) hoặc khu nhà tuyển dụng (`scope="recruiters"`): danh
+ * sách NTD, hàng chờ xác thực và xác minh tên miền trên tab `?tab=` mà menu link tới.
+ */
 export default function AdminAccountManagement({ scope = 'accounts' }) {
   const recruiterScope = scope === 'recruiters'
   const apiScope = recruiterScope ? 'recruiters' : 'users'
   const { user } = useSession()
   const { isSuperuser } = useAdminAccess(user)
-  // Trang này chỉ quản lý ứng viên (NTD ở Doanh nghiệp, quản trị viên ở Bảo mật & dữ liệu →
-  // Kiểm soát truy cập); superuser mở link tab cũ được chuyển sang đúng nơi.
-  const canManageAdmins = !recruiterScope && isSuperuser
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
-  const queryClient = useQueryClient()
-  const [editForm] = Form.useForm()
+  const list = useListParams({ keys: LIST_KEYS })
+  const { filters } = list
 
-  const accountTabs = useMemo(() => (recruiterScope ? ['employer'] : ['candidate']), [recruiterScope])
-  const requestedTab = searchParams.get('tab') || accountTabs[0]
-  const allowedTabs = [
-    ...accountTabs,
-    ...(recruiterScope ? ['verification', 'domain-verification'] : []),
-  ]
-  const activeTab = allowedTabs.includes(requestedTab) ? requestedTab : accountTabs[0]
+  const accountTab = recruiterScope ? 'employer' : 'candidate'
+  const tabKeys = recruiterScope ? [accountTab, 'verification', 'domain-verification'] : [accountTab]
+  const requestedTab = searchParams.get('tab') || accountTab
+  const activeTab = tabKeys.includes(requestedTab) ? requestedTab : accountTab
+  // Trang này chỉ quản lý ứng viên và NTD; superuser mở link tab quản trị cũ được chuyển sang Kiểm soát truy cập.
+  const legacyTab = !recruiterScope && isSuperuser ? LEGACY_ADMIN_TABS[requestedTab] : undefined
+  const invalidTab = searchParams.has('tab') && requestedTab !== activeTab && !legacyTab
 
-  const [filters, setFilters] = useState(() => filtersFromQuery(searchParams))
-  const page = Number(searchParams.get('page') || 1)
   const pageSize = pageSizeFromQuery(searchParams)
-  const [selectedAccount, setSelectedAccount] = useState(null)
-  const [editingAccount, setEditingAccount] = useState(null)
-  const [saving, setSaving] = useState(false)
-  const deferredSearch = useDeferredValue(filters.q.trim())
-  const params = useMemo(
-    () => queryParams(apiScope, activeTab, filters, deferredSearch, page, pageSize),
-    [activeTab, apiScope, deferredSearch, filters, page, pageSize],
-  )
+  const [editing, setEditing] = useState(null)
+  const params = useMemo(() => accountApiParams(apiScope, list.params, pageSize), [apiScope, list.params, pageSize])
   const summaryParams = useMemo(() => ({ scope: apiScope }), [apiScope])
   const live = useRealtimeOpen()
   const summaryQuery = useQuery({
@@ -139,176 +121,63 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
   const accountsQuery = useQuery({
     queryKey: adminAccountKeys.list(params),
     queryFn: ({ signal }) => getAdminAccounts(params, { signal }),
-    enabled: accountTabs.includes(activeTab),
-    // Keep the rows on screen while the next page, filter or order loads.
+    enabled: activeTab === accountTab && !legacyTab,
     placeholderData: keepPreviousData,
   })
 
+  useEffect(() => {
+    if (!invalidTab) return
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current)
+      next.delete('tab')
+      return next
+    }, { replace: true })
+  }, [invalidTab, setSearchParams])
+
+  if (legacyTab) return <Navigate replace to={adminPath(`/bao-mat/kiem-soat-truy-cap?tab=${legacyTab}`)} />
+
   const summary = summaryQuery.data || {}
-  const accounts = accountsQuery.data || EMPTY_PAGE
-  const metrics = activeTab === 'all' ? summary.totals : summary.by_role?.[activeTab]
-  const tileCount = (value) => (summaryQuery.data ? formatCount(value) : undefined)
+  const tileCount = (value) => (summaryQuery.data ? formatNumber(value || 0) : undefined)
 
-  useEffect(() => {
-    const defaultTab = accountTabs[0]
-    if (requestedTab === activeTab || (!searchParams.get('tab') && activeTab === defaultTab)) {
-      return
+  const changeTab = (key) => setSearchParams((current) => {
+    const next = new URLSearchParams(current)
+    if (key === accountTab) next.delete('tab')
+    else {
+      next.set('tab', key)
+      ACCOUNT_QUERY_KEYS.forEach((queryKey) => next.delete(queryKey))
     }
-    const next = new URLSearchParams(searchParams)
-    if (activeTab === defaultTab) next.delete('tab')
-    else next.set('tab', activeTab)
-    setSearchParams(next, { replace: true })
-  }, [
-    accountTabs,
-    activeTab,
-    requestedTab,
-    searchParams,
-    setSearchParams,
-  ])
-
-  useEffect(() => {
-    setFilters(filtersFromQuery(searchParams))
-  }, [searchParams])
-
-  const syncQuery = (tab, nextFilters, nextPage, { replace = false } = {}) => {
-    const next = new URLSearchParams(searchParams)
-    if (tab === accountTabs[0]) next.delete('tab')
-    else next.set('tab', tab)
-    SIMPLE_FILTER_KEYS.forEach((key) => {
-      const value = typeof nextFilters[key] === 'string'
-        ? nextFilters[key].trim()
-        : nextFilters[key]
-      if (
-        value === ''
-        || value == null
-        || (key === 'ordering' && value === DEFAULT_FILTERS.ordering)
-      ) next.delete(key)
-      else next.set(key, String(value))
-    })
-    const rangePairs = [
-      ['created_range', 'created_from', 'created_to'],
-      ['last_login_range', 'last_login_from', 'last_login_to'],
-    ]
-    rangePairs.forEach(([filterKey, fromKey, toKey]) => {
-      const range = nextFilters[filterKey]
-      if (range?.length === 2) {
-        next.set(fromKey, range[0].format('YYYY-MM-DD'))
-        next.set(toKey, range[1].format('YYYY-MM-DD'))
-      } else {
-        next.delete(fromKey)
-        next.delete(toKey)
-      }
-    })
-    if (nextPage > 1) next.set('page', String(nextPage))
-    else next.delete('page')
-    setSearchParams(next, { replace })
-  }
-
-  const changeTab = (key) => {
-    const next = new URLSearchParams(searchParams)
-    if (key === accountTabs[0]) next.delete('tab')
-    else next.set('tab', key)
-    if (!accountTabs.includes(key)) ACCOUNT_QUERY_KEYS.forEach((queryKey) => next.delete(queryKey))
     if (key !== 'verification') {
       Object.values(VERIFICATION_QUERY_KEYS).forEach((queryKey) => next.delete(queryKey))
       next.delete('company')
     }
-    setSearchParams(next)
-  }
+    return next
+  })
 
-  const changeFilters = (next) => {
-    setFilters(next)
-    syncQuery(activeTab, next, 1)
-  }
-
-  const selectSegment = (key) => changeFilters(applyRecruiterSegment(filters, key))
-
-  const quickValue = recruiterScope
-    ? (RECRUITER_CHIPS.some((chip) => chip.value === filters.next_action) ? filters.next_action : '')
-    : USER_CHIPS.find((chip) => Object.entries(chip.filters).every(([key, value]) => filters[key] === value))?.value || ''
-  const selectQuick = (value) => {
-    if (recruiterScope) return changeFilters({ ...filters, next_action: value })
-    const cleared = {
-      ...filters,
-      has_active_session: '',
-      status: filters.status === 'pending' ? '' : filters.status,
-    }
-    return changeFilters({ ...cleared, ...USER_CHIPS.find((chip) => chip.value === value)?.filters })
-  }
-
-  const changePageSize = (size) => {
-    const next = new URLSearchParams(searchParams)
+  const changePageSize = (size) => setSearchParams((current) => {
+    const next = new URLSearchParams(current)
     if (size === PAGE_SIZES[0]) next.delete('page_size')
     else next.set('page_size', String(size))
     next.delete('page')
-    setSearchParams(next)
-  }
+    return next
+  })
 
-  const listOrigin = {
-    origin: {
-      pathname: location.pathname,
-      search: location.search,
-      label: recruiterScope ? 'Danh sách nhà tuyển dụng' : 'Danh sách ứng viên',
-    },
-  }
-  const stepQuickView = (offset) => {
-    const rows = accounts.results
-    const index = rows.findIndex((row) => row.public_id === selectedAccount?.public_id)
-    const next = rows[(index + offset + rows.length) % rows.length]
-    if (next) setSelectedAccount(next)
-  }
-
-  const applyUserTile = (kind) => {
-    const next = {
-      ...filters,
-      status: '',
-      email_verified: '',
-      company_state: '',
-    }
-    if (kind === 'active') next.status = 'active'
-    if (kind === 'restricted') next.status = 'inactive,banned'
-    if (kind === 'unverified') next.email_verified = 'false'
-    changeFilters(next)
-  }
-
-  const openDetail = (account, tab = '') => {
-    const recruiter = recruiterScope || account.role === 'employer'
-    const base = recruiter ? '/nha-tuyen-dung' : '/tai-khoan'
-    navigate(`${adminPath(`${base}/${account.public_id}`)}${tab ? `?tab=${tab}` : ''}`, {
-      state: listOrigin,
+  const selectQuick = (value) => {
+    if (recruiterScope) return list.set({ next_action: value })
+    return list.set({
+      has_active_session: '',
+      status: filters.status === 'pending' ? '' : filters.status,
+      ...USER_CHIPS.find((chip) => chip.value === value)?.filters,
     })
   }
-
-  const canManageAccount = (account) => isSuperuser || account.role !== 'admin'
-  const openEdit = (account) => {
-    editForm.setFieldsValue({ full_name: account.full_name, phone: account.phone })
-    setEditingAccount(account)
-  }
-  const saveEdit = async () => {
-    const values = await editForm.validateFields()
-    setSaving(true)
-    try {
-      const updated = await updateAdminAccount(editingAccount.public_id, values)
-      message.success('Đã cập nhật hồ sơ tài khoản.')
-      setEditingAccount(null)
-      setSelectedAccount((current) => (
-        current?.public_id === updated.public_id ? updated : current
-      ))
-      await queryClient.invalidateQueries({ queryKey: adminAccountKeys.all })
-    } catch (error) {
-      if (!error?.errorFields) {
-        message.error(getApiErrorMessage(error, 'Không thể cập nhật tài khoản.'))
-      }
-    } finally {
-      setSaving(false)
-    }
-  }
+  const quickValue = recruiterScope
+    ? (RECRUITER_CHIPS.some((chip) => chip.value === filters.next_action) ? filters.next_action : '')
+    : USER_CHIPS.find((chip) => Object.entries(chip.filters).every(([key, value]) => filters[key] === value))?.value || ''
 
   const tiles = recruiterScope
     ? {
         ariaLabel: m.admin_recruiter_list_tiles_aria(),
         value: activeRecruiterSegment(filters),
-        onChange: selectSegment,
+        onChange: (key) => list.set(applyRecruiterSegment(filters, key || 'all')),
         items: RECRUITER_SEGMENTS.map((segment) => ({
           key: segment.key,
           value: segment.key,
@@ -320,106 +189,64 @@ export default function AdminAccountManagement({ scope = 'accounts' }) {
     : {
         ariaLabel: m.admin_account_list_tiles_aria(),
         value: userTile(filters),
-        onChange: applyUserTile,
-        items: USER_TILES.map((tile) => ({ ...tile, key: tile.value, count: tileCount(metrics?.[tile.metric]) })),
+        onChange: (kind) => list.set({ status: '', email_verified: '', company_state: '', ...USER_TILE_FILTERS[kind || 'all'] }),
+        items: USER_TILES.map((tile) => ({ ...tile, key: tile.value, count: tileCount(summary.by_role?.candidate?.[tile.metric]) })),
       }
 
-  const accountList = (
+  const listOrigin = {
+    origin: {
+      pathname: location.pathname,
+      search: location.search,
+      label: recruiterScope ? m.admin_account_list_recruiters_origin() : m.admin_nav_candidates(),
+    },
+  }
+  const detailHref = (account, tab = '') => {
+    const base = recruiterScope || account.role === 'employer' ? '/nha-tuyen-dung' : '/tai-khoan'
+    return `${adminPath(`${base}/${account.public_id}`)}${tab ? `?tab=${tab}` : ''}`
+  }
+  const openDetail = (account, tab) => navigate(detailHref(account, tab), { state: listOrigin })
+  const canManageAccount = (account) => isSuperuser || account.role !== 'admin'
+
+  const content = {
+    verification: <VerificationQueuePanel />,
+    'domain-verification': <AdminCompanyDomainReview />,
+  }[activeTab] ?? (
     <AccountList
       recruiterOnly={recruiterScope}
+      list={list}
       tiles={tiles}
-      toolbar={{
-        filters,
-        quickItems: recruiterScope ? RECRUITER_CHIPS : USER_CHIPS,
-        quickValue,
-        onQuick: selectQuick,
-        onChange: changeFilters,
-        onClear: () => changeFilters(DEFAULT_FILTERS),
-      }}
+      quick={{ quickItems: recruiterScope ? RECRUITER_CHIPS : USER_CHIPS, quickValue, onQuick: selectQuick }}
       query={accountsQuery}
-      page={page}
       pageSize={pageSize}
-      onPageChange={(nextPage) => syncQuery(activeTab, filters, nextPage)}
       onPageSizeChange={recruiterScope ? changePageSize : undefined}
       originState={listOrigin}
       actions={{
-        onQuickView: setSelectedAccount,
+        detailHref,
         onOpenDetail: openDetail,
-        onEdit: openEdit,
+        onEdit: setEditing,
         onSecurity: (account) => openDetail(account, 'security'),
         canEdit: canManageAccount,
         canManageSecurity: canManageAccount,
       }}
     />
   )
-  const queuePanel = (content) => (
-    <section className="admin-panel">
-      <div className="account-management-tab-content">{content}</div>
-    </section>
-  )
-
-  const tabs = [
-    ...(accountTabs.includes('candidate') ? [{
-      key: 'candidate',
-      label: `Ứng viên (${summary.by_role?.candidate?.total || 0})`,
-      children: accountList,
-    }] : []),
-    ...(accountTabs.includes('employer') ? [{
-      key: 'employer',
-      label: `Danh sách NTD (${summary.totals?.total || 0})`,
-      children: accountList,
-    }] : []),
-    ...(recruiterScope ? [{
-      key: 'verification',
-      label: (
-        <QueueTabLabel count={summary.verification?.pending}>
-          Chờ xác thực NTD
-        </QueueTabLabel>
-      ),
-      children: <VerificationQueuePanel />,
-    }] : []),
-    ...(recruiterScope ? [{
-      key: 'domain-verification',
-      label: (
-        <QueueTabLabel count={domainSummaryQuery.data?.manual_pending}>
-          Xác minh domain
-        </QueueTabLabel>
-      ),
-      children: queuePanel(<AdminCompanyDomainReview />),
-    }] : []),
-  ]
-
-  if (canManageAdmins && LEGACY_ADMIN_TABS[requestedTab]) {
-    return <Navigate replace to={adminPath(`/bao-mat/kiem-soat-truy-cap?tab=${LEGACY_ADMIN_TABS[requestedTab]}`)} />
-  }
 
   return (
-    <section className="account-workspace">
-      {tabs.length > 1 && (
+    <>
+      {recruiterScope && (
         <Tabs
-          activeKey={activeTab}
-          items={tabs.map(({ children: _children, ...tab }) => tab)}
+          ariaLabel={m.admin_account_mgmt_tabs_aria()}
+          value={activeTab}
           onChange={changeTab}
+          items={[
+            { value: accountTab, label: m.admin_account_mgmt_tab_recruiters(), count: tileCount(summary.totals?.total) },
+            { value: 'verification', label: m.admin_account_mgmt_tab_verification(), count: summary.verification?.pending || undefined },
+            { value: 'domain-verification', label: m.admin_account_mgmt_tab_domain(), count: domainSummaryQuery.data?.manual_pending || undefined },
+          ]}
         />
       )}
-      {tabs.find((tab) => tab.key === activeTab)?.children}
-
-      <AccountQuickDrawer
-        account={selectedAccount}
-        open={Boolean(selectedAccount)}
-        onClose={() => setSelectedAccount(null)}
-        onOpenDetail={openDetail}
-        onStep={recruiterScope && accounts.results.length > 1 ? stepQuickView : undefined}
-        originState={listOrigin}
-        recruiterScope={recruiterScope}
-      />
-      <AccountEditModal
-        account={editingAccount}
-        form={editForm}
-        loading={saving}
-        onClose={() => setEditingAccount(null)}
-        onSave={saveEdit}
-      />
-    </section>
+      {content}
+      <AccountEditDialog account={editing} onClose={() => setEditing(null)} onSaved={() => setEditing(null)} />
+    </>
   )
 }

@@ -24,13 +24,10 @@
 
 /* Khung không bao giờ cao hơn màn hình: tiêu đề và chân đứng yên, chỉ phần giữa cuộn.
    Khi có kết quả, chiều cao cố định để đổi tab không làm hộp thoại nhảy. */
-.jf-modal .ant-modal { max-width: calc(100vw - 24px); padding-bottom: 0; }
-.jf-modal .ant-modal-container {
-  display: flex; flex-direction: column; max-height: calc(100dvh - 32px); padding: 0; overflow: hidden;
-}
-.jf-modal--result .ant-modal-container { height: min(700px, calc(100dvh - 32px)); }
-.jf-modal .ant-modal-header { margin: 0; padding: 14px 52px 10px 20px; }
-.jf-modal .ant-modal-body { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+:root .jf-modal.ds-dialog { max-width: calc(100vw - 24px); max-height: calc(100dvh - 32px); padding: 0; overflow: hidden; }
+:root .jf-modal--result.ds-dialog { height: min(700px, calc(100dvh - 32px)); }
+:root .jf-modal .ds-dialog__header { margin: 0; padding: 14px 52px 10px 20px; }
+:root .jf-modal .ds-dialog__body { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
 
 .jf-subheading { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--jf-muted); }
 .jf-muted, .jf-empty { color: var(--jf-muted); }
@@ -44,7 +41,7 @@
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
   padding: 4px 12px; background: var(--jf-mist); border-radius: 8px; font-size: 13px; overflow-wrap: anywhere;
 }
-.jf-current .ant-btn-link { height: 28px; padding-inline: 0; }
+.jf-current .ds-btn--link { height: 28px; padding-inline: 0; }
 
 /* Đang phân tích: tờ CV với tia quét, mascot cầm checklist, thanh chạy. */
 .jf-scan {
@@ -116,7 +113,7 @@
 .jf-scale { padding-bottom: 16px; }
 
 .jf-note { display: flex; gap: 6px; margin: 0; font-size: 12.5px; color: var(--jf-muted); }
-.jf-note .anticon { margin-top: 3px; }
+.jf-note .lucide { margin-top: 3px; }
 
 /* Thanh tab: bốn phần của kết quả, kèm số đếm để biết trước bên trong có gì. */
 .jf-tabs { display: flex; flex: none; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--jf-line); scrollbar-width: none; }
@@ -207,9 +204,8 @@
 
 /* Điện thoại: hộp thoại chiếm trọn màn hình, không còn viền để tràn. */
 @media (max-width: 639px) {
-  .jf-modal .ant-modal { width: 100vw !important; max-width: 100vw; margin: 0; }
-  .jf-modal .ant-modal-container, .jf-modal--result .ant-modal-container { height: 100dvh; max-height: 100dvh; border-radius: 0; }
-  .jf-modal .ant-modal-header { padding-left: 14px; }
+  :root .jf-modal.ds-dialog { inset: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; transform: none; }
+  :root .jf-modal .ds-dialog__header { padding-left: 14px; }
   .jf-dialog { padding-inline: 14px; }
   .jf-foot { margin-inline: -14px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
   .jf-tabs__tab { flex: 1 1 auto; justify-content: center; padding-inline: 6px; }
@@ -223,7 +219,7 @@
   .jf-verdict__label { font-size: 18px; }
   .jf-verdict__score strong { font-size: 24px; }
   .jf-criterion__head { grid-template-columns: 84px minmax(0, 1fr) 28px 12px; gap: 8px; }
-  .jf-foot .ant-btn { flex: 1 1 100%; }
+  .jf-foot .ds-btn { flex: 1 1 100%; }
 }
 
 @media (min-width: 640px) {

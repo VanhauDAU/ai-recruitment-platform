@@ -1,8 +1,7 @@
-import { PlusOutlined } from '@ant-design/icons'
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Empty, Select, Skeleton } from 'antd'
+import { GalleryHorizontalIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
   BANNER_PLACEMENTS,
@@ -17,12 +16,13 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
-import { LoadingState } from '@/shared/ui/core'
+import { Button, EmptyState, QueryState, Select } from '@/shared/ui/core'
+import { Panel, Toolbar } from '@/shared/ui/layout'
 import { PLACEMENT_LABELS } from '../model/banner-form'
-import BannerFormDrawer from './BannerFormDrawer'
+import BannerFormSheet from './BannerFormSheet'
 import BannerRow from './BannerRow'
 
-/** Danh sách banner theo vị trí: bật/tắt, kéo thả hoặc nút lên/xuống để sắp thứ tự, sửa trong drawer. */
+/** Danh sách banner theo vị trí: bật/tắt, kéo thả hoặc nút lên/xuống để sắp thứ tự, sửa trong sheet. */
 export default function BannerManager({ renderPreview }) {
   const queryClient = useQueryClient()
   const [placement, setPlacement] = useState(HOME_HERO_PLACEMENT)
@@ -33,10 +33,11 @@ export default function BannerManager({ renderPreview }) {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
   const key = bannerKeys.admin(placement)
-  const { data: banners = [], isLoading, isError } = useQuery({
+  const query = useQuery({
     queryKey: key,
     queryFn: ({ signal }) => getAdminBanners(placement, { signal }),
   })
+  const banners = query.data || []
   const refresh = () => queryClient.invalidateQueries({ queryKey: bannerKeys.adminRoot })
   const onError = (error) => {
     refresh()
@@ -71,51 +72,53 @@ export default function BannerManager({ renderPreview }) {
     }),
     onConfirmError: onError,
   })
+  const addButton = (label) => (
+    <Button variant="primary" icon={<PlusIcon aria-hidden />} onClick={() => setEditing({ placement })}>{label}</Button>
+  )
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Select
-          value={placement}
-          onChange={setPlacement}
-          aria-label={m.admin_banner_placement()}
-          options={BANNER_PLACEMENTS.map((value) => ({ value, label: PLACEMENT_LABELS[value]() }))}
-          className="w-full sm:w-72"
-        />
-        <Button type="primary" icon={<PlusOutlined />} className="sm:ml-auto" onClick={() => setEditing({ placement })}>
-          {m.admin_banner_add()}
-        </Button>
-      </div>
-      <p className="text-xs text-slate-500">{placement === HOME_HERO_PLACEMENT ? m.admin_banner_hero_tip() : m.admin_banner_placement_tip()}</p>
-
-      {isLoading && <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 3 }} />} />}
-      {isError && <Alert type="error" showIcon message={m.admin_banner_load_failed()} />}
-      {!isLoading && !isError && banners.length === 0 && (
-        <Empty description={m.admin_banner_empty()}>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing({ placement })}>{m.admin_banner_add_first()}</Button>
-        </Empty>
-      )}
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-        <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-          <ol aria-label={m.admin_banner_list()} className="space-y-2">
-            {banners.map((banner, index) => (
-              <BannerRow
-                key={banner.id}
-                banner={banner}
-                index={index}
-                total={banners.length}
-                busy={reorder.isPending || toggle.isPending}
-                onEdit={setEditing}
-                onDelete={askDelete}
-                onMove={move}
-                onToggle={(row, active) => toggle.mutate({ banner: row, active })}
-              />
-            ))}
-          </ol>
-        </SortableContext>
-      </DndContext>
-
-      <BannerFormDrawer
+    <Panel flush>
+      <Toolbar
+        start={(
+          <Select
+            className="w-full sm:w-72"
+            value={placement}
+            onChange={setPlacement}
+            aria-label={m.admin_banner_placement()}
+            options={BANNER_PLACEMENTS.map((value) => ({ value, label: PLACEMENT_LABELS[value]() }))}
+          />
+        )}
+        end={addButton(m.admin_banner_add())}
+      />
+      <p className="border-b border-line px-3 py-2 text-xs text-fg-subtle">
+        {placement === HOME_HERO_PLACEMENT ? m.admin_banner_hero_tip() : m.admin_banner_placement_tip()}
+      </p>
+      <QueryState
+        query={query}
+        errorTitle={m.admin_banner_load_failed()}
+        empty={<EmptyState icon={<GalleryHorizontalIcon />} title={m.admin_banner_empty()} action={addButton(m.admin_banner_add_first())} />}
+      >
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+          <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+            <ol aria-label={m.admin_banner_list()}>
+              {banners.map((banner, index) => (
+                <BannerRow
+                  key={banner.id}
+                  banner={banner}
+                  index={index}
+                  total={banners.length}
+                  busy={reorder.isPending || toggle.isPending}
+                  onEdit={setEditing}
+                  onDelete={askDelete}
+                  onMove={move}
+                  onToggle={(row, active) => toggle.mutate({ banner: row, active })}
+                />
+              ))}
+            </ol>
+          </SortableContext>
+        </DndContext>
+      </QueryState>
+      <BannerFormSheet
         banner={editing}
         renderPreview={renderPreview}
         onClose={() => setEditing(null)}
@@ -125,6 +128,6 @@ export default function BannerManager({ renderPreview }) {
         }}
       />
       {confirmationModal}
-    </div>
+    </Panel>
   )
 }

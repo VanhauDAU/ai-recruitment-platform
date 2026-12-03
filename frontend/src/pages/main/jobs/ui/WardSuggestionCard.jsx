@@ -1,4 +1,4 @@
-import { DownOutlined } from '@ant-design/icons'
+import { ChevronDownIcon } from 'lucide-react'
 import { useState } from 'react'
 
 export default function WardSuggestionCard({ wards, onSelect }) {
@@ -19,7 +19,7 @@ export default function WardSuggestionCard({ wards, onSelect }) {
             onClick={() => setExpanded((value) => !value)}
             className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-[var(--brand-primary)]"
           >
-            <DownOutlined className={`text-xs transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
+            <ChevronDownIcon className={`text-xs transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
           </button>
         )}
       </div>

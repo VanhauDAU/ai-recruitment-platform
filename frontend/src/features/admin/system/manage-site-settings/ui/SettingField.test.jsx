@@ -9,6 +9,7 @@ describe('SettingField number metadata', () => {
     render(
       <SettingField
         setting={{
+          label: 'Số ngày',
           value_type: 'number',
           options: { integer: true, min: 1, max: 60, step: 1 },
         }}
@@ -17,7 +18,7 @@ describe('SettingField number metadata', () => {
       />,
     )
 
-    const input = screen.getByRole('spinbutton')
+    const input = screen.getByRole('textbox', { name: 'Số ngày' })
     await userEvent.click(input)
     await userEvent.keyboard('{ArrowUp}')
     expect(onChange).toHaveBeenLastCalledWith(7)

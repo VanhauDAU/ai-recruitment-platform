@@ -3,19 +3,16 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getTableRow } from '@/test/antd-queries'
 import AdminCompanyDirectory from './AdminCompanyDirectory'
 import AdminCompanyDetail from './AdminCompanyDetail'
 
 const {
   getAdminCompanies,
-  getAdminCompany,
   getAdminCompanyRecruiters,
   getAdminCompanySummary,
   getAdminJobs,
 } = vi.hoisted(() => ({
   getAdminCompanies: vi.fn(),
-  getAdminCompany: vi.fn(),
   getAdminCompanyRecruiters: vi.fn(),
   getAdminCompanySummary: vi.fn(),
   getAdminJobs: vi.fn(),
@@ -24,7 +21,6 @@ const {
 vi.mock('@/entities/company/admin-company', async (importOriginal) => ({
   ...await importOriginal(),
   getAdminCompanies,
-  getAdminCompany,
   getAdminCompanyRecruiters,
   getAdminCompanySummary,
 }))
@@ -92,7 +88,7 @@ function renderWithApp(element, initialEntry) {
           <Route path="/quan-tri/cong-ty" element={element} />
           <Route
             path="/quan-tri/cong-ty/:publicId"
-            element={<><AdminCompanyDetail publicId="co_alpha" /><LocationProbe /></>}
+            element={<><AdminCompanyDetail company={company} /><LocationProbe /></>}
           />
           <Route
             path="/quan-tri/nha-tuyen-dung/:publicId"
@@ -112,7 +108,6 @@ describe('admin company directory', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     getAdminCompanies.mockResolvedValue({ count: 1, results: [company] })
-    getAdminCompany.mockResolvedValue(company)
     getAdminCompanyRecruiters.mockResolvedValue({ count: 0, results: [] })
     getAdminJobs.mockResolvedValue({ count: 0, results: [] })
     getAdminCompanySummary.mockResolvedValue({
@@ -132,8 +127,8 @@ describe('admin company directory', () => {
     expect(screen.getByText('Chưa có hồ sơ · 1')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sao chép mã C305812' })).toBeInTheDocument()
     expect(screen.getByText('Đã xác thực · 1')).toBeInTheDocument()
-    expect(screen.getByLabelText('Công ty Alpha chưa cập nhật logo')).toHaveTextContent('A')
     expect(screen.getByRole('button', { name: 'Nhà tuyển dụng' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Cập nhật' })).toHaveAttribute('aria-sort', 'descending')
     expect(screen.queryByText('Hồ sơ pháp nhân')).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Lọc trạng thái công ty' })).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Lọc owner' })).not.toBeInTheDocument()
@@ -180,7 +175,7 @@ describe('admin company directory', () => {
     expect(await screen.findByText('Hồ sơ pháp lý')).toBeInTheDocument()
     expect(screen.getByText('Thông tin doanh nghiệp')).toBeInTheDocument()
     expect(screen.getByText('công nghệ')).toBeInTheDocument()
-    expect(container.querySelector('.company-directory__rich-text script')).toBeNull()
+    expect(container.querySelector('script')).toBeNull()
     expect(screen.queryByText(/<p>|<strong>|<script>/)).not.toBeInTheDocument()
     expect(screen.getByTestId('location')).toHaveTextContent('/quan-tri/cong-ty/co_alpha')
   })
@@ -201,6 +196,23 @@ describe('admin company directory', () => {
       ),
       { timeout: 1200 },
     )
+  })
+
+  it('sorts companies on the server and returns to the default order', async () => {
+    const user = userEvent.setup()
+    renderWithApp(<AdminCompanyDirectory />, '/quan-tri/cong-ty')
+    await screen.findByText('Công ty Alpha')
+    const lastOrdering = () => getAdminCompanies.mock.lastCall[0].ordering
+
+    await user.click(screen.getByRole('button', { name: 'Nhà tuyển dụng' }))
+    await waitFor(() => expect(lastOrdering()).toBe('recruiter_count'))
+    expect(screen.getByRole('columnheader', { name: 'Nhà tuyển dụng' })).toHaveAttribute('aria-sort', 'ascending')
+    await user.click(screen.getByRole('button', { name: 'Nhà tuyển dụng' }))
+    await waitFor(() => expect(lastOrdering()).toBe('-recruiter_count'))
+    await user.click(screen.getByRole('button', { name: 'Nhà tuyển dụng' }))
+    await waitFor(() => expect(lastOrdering()).toBe('-updated_at'))
+    await user.click(screen.getByRole('button', { name: 'Cập nhật' }))
+    await waitFor(() => expect(lastOrdering()).toBe('updated_at'))
   })
 
   it('loads owner/member roster only after opening the recruiter tab', async () => {
@@ -231,23 +243,25 @@ describe('admin company directory', () => {
       }],
     })
     renderWithApp(
-      <AdminCompanyDetail publicId="co_alpha" />,
+      <AdminCompanyDetail company={company} />,
       '/quan-tri/cong-ty/co_alpha',
     )
 
+    expect(getAdminCompanyRecruiters).not.toHaveBeenCalled()
     fireEvent.click(await screen.findByRole('tab', { name: /Nhà tuyển dụng/ }))
 
     expect(await screen.findByText('HR Manager')).toBeInTheDocument()
-    const row = getTableRow('rec_owner')
-    expect(within(row).getByLabelText('Ảnh đại diện Owner chính')).toHaveTextContent('OC')
+    const row = screen.getByText('HR Manager').closest('tr')
     expect(within(row).getByText('Đã xác thực')).toBeInTheDocument()
-    expect(within(row.closest('.ant-table')).getByRole('columnheader', { name: 'Thiết lập ban đầu' })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: 'Thiết lập ban đầu' })).toBeInTheDocument()
     expect(screen.getByText('Đã đủ hồ sơ và email')).toBeInTheDocument()
-    await waitFor(() => expect(getAdminCompanyRecruiters).toHaveBeenCalled())
+    expect(getAdminCompanyRecruiters).toHaveBeenCalledWith(
+      'co_alpha',
+      { page: 1, ordering: 'created_at' },
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    )
 
-    // Text, not role: a role query walks the computed style of every ancestor
-    // up to <body> under antd's injected CSS (2.7s here in jsdom).
-    fireEvent.click(within(row).getByText('Chi tiết').closest('button'))
+    fireEvent.click(within(row).getByRole('link', { name: 'Owner chính' }))
     expect(screen.getByTestId('location')).toHaveTextContent(
       '/quan-tri/nha-tuyen-dung/usr_owner',
     )
@@ -255,7 +269,7 @@ describe('admin company directory', () => {
 
   it('keeps the verification tab scoped to recruiter cases', async () => {
     renderWithApp(
-      <AdminCompanyDetail publicId="co_alpha" />,
+      <AdminCompanyDetail company={company} />,
       '/quan-tri/cong-ty/co_alpha?tab=verification',
     )
 
@@ -293,7 +307,7 @@ describe('admin company directory', () => {
       }],
     })
     renderWithApp(
-      <AdminCompanyDetail publicId="co_alpha" />,
+      <AdminCompanyDetail company={company} />,
       '/quan-tri/cong-ty/co_alpha',
     )
 

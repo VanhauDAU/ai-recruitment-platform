@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { draft, primeEditorMocks, renderWysiwygEditor } from './tests/cv-draft-editor-fixtures'
@@ -121,8 +122,8 @@ describe('CV draft editor: canvas, save checks and design', () => {
 
     await screen.findByLabelText('CV A4 có thể chỉnh sửa')
     fireEvent.click(screen.getByRole('button', { name: 'Thiết kế & Font' }))
-    fireEvent.mouseDown(screen.getByLabelText('Font chữ CV'))
-    fireEvent.click(await screen.findByText('Lora'))
+    await userEvent.click(screen.getByRole('combobox', { name: 'Font chữ CV' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Lora' }))
 
     expect(screen.getByLabelText('Xem trước CV single_column_v1 trang 1')).toHaveStyle({ fontFamily: '"Lora", Georgia, serif' })
   })
@@ -145,12 +146,23 @@ describe('CV draft editor: canvas, save checks and design', () => {
     renderWysiwygEditor()
     await screen.findByLabelText('CV A4 có thể chỉnh sửa')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Thêm nội dung sau experience_item_1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm nội dung sau nội dung 1 của Kinh nghiệm' }))
     expect(screen.getByLabelText('role experience_item_2')).toBeInTheDocument()
 
     // A second "add right after item 1" must land between item 1 and item 2.
-    fireEvent.click(screen.getByRole('button', { name: 'Thêm nội dung sau experience_item_1' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm nội dung sau nội dung 1 của Kinh nghiệm' }))
     expect(within(screen.getByLabelText('Nội dung 2 của Kinh nghiệm')).getByLabelText('role experience_item_3')).toBeInTheDocument()
     expect(within(screen.getByLabelText('Nội dung 3 của Kinh nghiệm')).getByLabelText('role experience_item_2')).toBeInTheDocument()
+  })
+
+  it('shows the draft as saved again after undoing back to the saved document', async () => {
+    renderWysiwygEditor()
+    await screen.findByLabelText('CV A4 có thể chỉnh sửa')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đưa mục Kinh nghiệm xuống' }))
+    expect(await screen.findByText('Chưa lưu')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }))
+    await waitFor(() => expect(screen.queryByText('Chưa lưu')).not.toBeInTheDocument())
   })
 })

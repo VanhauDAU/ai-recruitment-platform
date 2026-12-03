@@ -13,7 +13,7 @@ vi.mock('@/entities/job/candidate-preferences', () => ({
   updateCandidateJobPreferences: mocks.updateCandidateJobPreferences,
 }))
 vi.mock('@/entities/job/job', () => ({ getJobCategories: mocks.getJobCategories }))
-vi.mock('@/entities/system/location', () => ({ getProvinces: mocks.getProvinces }))
+vi.mock('@/entities/system/location/api/location.api', () => ({ getProvinces: mocks.getProvinces }))
 
 const CATEGORIES = [
   { id: 1, name: 'Công nghệ thông tin', parent: null, category_type: 'group' },
@@ -60,7 +60,9 @@ async function answerSpecialization(user) {
 
 async function answerLocation(user) {
   await user.click(await screen.findByRole('combobox'))
-  await user.click(await screen.findByTitle('Đà Nẵng'))
+  await user.click(await screen.findByRole('option', { name: 'Đà Nẵng' }))
+  // Chọn nhiều nên danh sách vẫn mở; đóng lại trước khi gửi.
+  await user.keyboard('{Escape}')
   await user.click(screen.getByRole('button', { name: /Gửi/ }))
 }
 

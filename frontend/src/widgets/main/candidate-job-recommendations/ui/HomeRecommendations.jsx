@@ -1,5 +1,4 @@
-import { ArrowRightOutlined, SettingOutlined } from '@ant-design/icons'
-import { Skeleton } from 'antd'
+import { ArrowRightIcon, SettingsIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
@@ -10,6 +9,7 @@ import { groupRecommendationJobs } from '../model/recommendation-reasons'
 import { MATCHING_PATH } from '../model/use-home-recommendation-summary'
 import CandidateRecommendationCard from './CandidateRecommendationCard'
 import './home-recommendations.css'
+import { SkeletonBlock } from '@/shared/ui/core'
 
 const HOME_ROTATE_MS = 8000
 const SETTINGS_PATH = '/tai-khoan/cai-dat-goi-y-viec-lam'
@@ -56,10 +56,10 @@ function Intro({ total }) {
         <p className="reco-home__lead">{m.candidate_reco_home_intro()}</p>
         <div className="reco-home__links">
           <Link to={MATCHING_PATH} className="reco-home__see-all">
-            {m.candidate_best_jobs_see_all()} <ArrowRightOutlined />
+            {m.candidate_best_jobs_see_all()} <ArrowRightIcon />
           </Link>
           <Link to={SETTINGS_PATH} className="reco-home__settings">
-            <SettingOutlined /> {m.candidate_reco_home_customize()}
+            <SettingsIcon /> {m.candidate_reco_home_customize()}
           </Link>
         </div>
       </div>
@@ -72,7 +72,7 @@ function HomeLoading() {
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label={m.candidate_reco_home_loading()}>
       {[0, 1, 2, 3].map((item) => (
         <div key={item} className="rounded-xl border border-slate-200 bg-white p-3">
-          <Skeleton active avatar paragraph={{ rows: 2 }} />
+          <SkeletonBlock avatar rows={2} />
         </div>
       ))}
     </div>

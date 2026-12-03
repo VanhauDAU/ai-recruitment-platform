@@ -1,7 +1,8 @@
-import { CloudUploadOutlined, DeleteOutlined, FileTextOutlined } from '@ant-design/icons'
-import { Button, Spin } from 'antd'
+import { CloudUploadIcon, FileTextIcon, Trash2Icon } from 'lucide-react'
 import { getUploadStatePresentation } from '@/shared/api/upload-session'
 import { UPLOAD_CHOICE_ID } from '../model/use-apply-form'
+import { Button } from '@/shared/ui/core'
+import BrandLoader from '@/shared/ui/BrandLoader'
 
 /** Lựa chọn "tải tệp CV mới từ máy"; `children` là form liên hệ hiện khi đang chọn. */
 export default function UploadChoice({
@@ -41,7 +42,7 @@ export default function UploadChoice({
         />
         <div className="af-upload__main">
           <span className="af-upload__title">
-            {uploading ? <Spin size="small" /> : <CloudUploadOutlined className="af-upload__icon" />}
+            {uploading ? <BrandLoader size={28} /> : <CloudUploadIcon className="af-upload__icon" />}
             Tải CV từ máy tính hoặc kéo thả
           </span>
           <span className="af-upload__hint">PDF, DOCX dưới 5MB</span>
@@ -49,14 +50,14 @@ export default function UploadChoice({
             <span role="status" className={`af-upload__state ${uploadStateMeta.tone}`}>{uploadStateMeta.text}</span>
           )}
         </div>
-        {!file && <Button size="small" disabled={uploading} onClick={chooseFile}>Chọn CV</Button>}
+        {!file && <Button size="xs" disabled={uploading} onClick={chooseFile}>Chọn CV</Button>}
       </div>
 
       {selected && (
         <div className="af-upload__body">
           {file && (
             <div className="af-upload__file">
-              <FileTextOutlined className="af-upload__file-icon" />
+              <FileTextIcon className="af-upload__file-icon" />
               <span className="af-upload__filename">{file.name}</span>
               <button
                 type="button"
@@ -68,9 +69,9 @@ export default function UploadChoice({
                 }}
                 className="af-upload__remove"
               >
-                <DeleteOutlined />
+                <Trash2Icon />
               </button>
-              <Button size="small" disabled={uploading} onClick={chooseFile}>Chọn CV khác</Button>
+              <Button size="xs" disabled={uploading} onClick={chooseFile}>Chọn CV khác</Button>
             </div>
           )}
           {children}

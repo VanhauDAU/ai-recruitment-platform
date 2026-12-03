@@ -1,10 +1,11 @@
-import { ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, EditOutlined, HolderOutlined } from '@ant-design/icons'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Button, Space, Switch, Tag, Tooltip } from 'antd'
+import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import { BANNER_KIND_LABELS, bannerBackgroundStyle } from '@/entities/content/banner'
 import { m } from '@/shared/config/i18n'
+import { cx } from '@/shared/lib/cx'
 import { formatDateTime } from '@/shared/lib/date-time'
+import { Badge, IconButton, Switch } from '@/shared/ui/core'
 import { SCHEDULE_TAGS } from '../model/banner-form'
 
 function Thumbnail({ banner }) {
@@ -26,29 +27,38 @@ export default function BannerRow({ banner, index, total, busy, onEdit, onDelete
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-white p-2 sm:flex-nowrap ${isDragging ? 'z-10 opacity-60 shadow-lg' : ''}`}
+      className={cx(
+        'flex flex-wrap items-center gap-3 border-b border-line bg-surface px-2 py-2 last:border-b-0 sm:flex-nowrap sm:px-3',
+        isDragging && 'relative z-10 opacity-60 shadow-overlay',
+      )}
     >
-      <Tooltip title={m.admin_banner_drag()}>
-        <Button type="text" size="small" icon={<HolderOutlined />} aria-label={m.admin_banner_drag_item({ name })} className="cursor-grab" {...attributes} {...listeners} />
-      </Tooltip>
-      <span className="h-10 w-24 shrink-0 overflow-hidden rounded-md bg-slate-100 sm:h-12 sm:w-32"><Thumbnail banner={banner} /></span>
+      <IconButton size="sm" label={m.admin_banner_drag_item({ name })} className="cursor-grab touch-none" {...attributes} {...listeners}>
+        <GripVerticalIcon aria-hidden />
+      </IconButton>
+      <span className="h-10 w-24 shrink-0 overflow-hidden rounded-md bg-subtle sm:h-12 sm:w-32"><Thumbnail banner={banner} /></span>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium text-slate-900">{name}</p>
-        <p className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
-          <Tag className="!mr-0">{BANNER_KIND_LABELS[banner.kind]?.() || banner.kind}</Tag>
-          <Tag color={state.color} className="!mr-0">{state.label()}</Tag>
+        <p className="truncate font-medium">{name}</p>
+        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-fg-subtle">
+          <Badge>{BANNER_KIND_LABELS[banner.kind]?.() || banner.kind}</Badge>
+          <Badge tone={state.tone}>{state.label()}</Badge>
           <span>{scheduleText(banner)}</span>
         </p>
       </div>
-      <Space size={4} className="ml-auto">
-        <Switch size="small" checked={banner.is_active} disabled={busy} aria-label={m.admin_banner_toggle({ name })} onChange={(active) => onToggle(banner, active)} />
-        <Space.Compact>
-          <Button size="small" icon={<ArrowUpOutlined />} aria-label={m.admin_banner_move_up({ name })} disabled={busy || index === 0} onClick={() => onMove(index, -1)} />
-          <Button size="small" icon={<ArrowDownOutlined />} aria-label={m.admin_banner_move_down({ name })} disabled={busy || index === total - 1} onClick={() => onMove(index, 1)} />
-        </Space.Compact>
-        <Button size="small" icon={<EditOutlined />} aria-label={m.admin_banner_edit_item({ name })} onClick={() => onEdit(banner)} />
-        <Button size="small" danger icon={<DeleteOutlined />} aria-label={m.admin_banner_delete_item({ name })} onClick={() => onDelete(banner)} />
-      </Space>
+      <div className="ml-auto flex items-center gap-1">
+        <Switch size="sm" checked={banner.is_active} disabled={busy} aria-label={m.admin_banner_toggle({ name })} onChange={(active) => onToggle(banner, active)} />
+        <IconButton size="sm" label={m.admin_banner_move_up({ name })} disabled={busy || index === 0} onClick={() => onMove(index, -1)}>
+          <ArrowUpIcon aria-hidden />
+        </IconButton>
+        <IconButton size="sm" label={m.admin_banner_move_down({ name })} disabled={busy || index === total - 1} onClick={() => onMove(index, 1)}>
+          <ArrowDownIcon aria-hidden />
+        </IconButton>
+        <IconButton size="sm" label={m.admin_banner_edit_item({ name })} onClick={() => onEdit(banner)}>
+          <PencilIcon aria-hidden />
+        </IconButton>
+        <IconButton size="sm" danger label={m.admin_banner_delete_item({ name })} onClick={() => onDelete(banner)}>
+          <Trash2Icon aria-hidden />
+        </IconButton>
+      </div>
     </li>
   )
 }

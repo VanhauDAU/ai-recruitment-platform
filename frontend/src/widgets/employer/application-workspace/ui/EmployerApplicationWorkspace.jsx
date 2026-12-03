@@ -3,6 +3,7 @@ import { DownloadIcon, EyeIcon, FlagIcon, LayersIcon, MailIcon, ThumbsUpIcon, Us
 import { lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router'
 import { exportRecruiterApplications } from '@/entities/application/application'
+import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
@@ -78,6 +79,8 @@ export default function EmployerApplicationWorkspace() {
   const { summary, filters, view } = workspace
   const counts = summary && { all: summary.total, ...summary.by_status }
   const back = scopeBack(filters)
+  // Điện thoại: ô trạng thái và bộ lọc gom vào nút "Bộ lọc" để danh sách lên ngay dưới ô tìm.
+  const compact = useMediaQuery('(max-width: 639.98px)')
 
   return (
     <Page width="wide">
@@ -88,7 +91,7 @@ export default function EmployerApplicationWorkspace() {
         meta={scopeChips(workspace)}
         actions={<ExportButton workspace={workspace} />}
       />
-      {view === 'list' && (
+      {view === 'list' && !compact && (
         <StatTiles
           ariaLabel={m.employer_workspace_app_filter_status()}
           value={filters.status}
@@ -102,7 +105,7 @@ export default function EmployerApplicationWorkspace() {
       )}
       <div data-testid="application-candidate-list">
         <Panel flush>
-          <ApplicationToolbar workspace={workspace} />
+          <ApplicationToolbar workspace={workspace} counts={counts} compact={compact} />
           {view === 'kanban' ? (
             <Suspense fallback={<LoadingState delay={300} fallback={<SkeletonText lines={6} className="p-4" />} />}>
               <ApplicationKanban workspace={workspace} />

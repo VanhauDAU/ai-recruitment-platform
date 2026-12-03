@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Drawer, Form } from 'antd'
-import { useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { EyeIcon, SaveIcon } from 'lucide-react'
+import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { FormProvider, useWatch } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import {
   KnowledgeArticleContent,
@@ -13,65 +14,90 @@ import {
   updateAdminKnowledgeRevision,
 } from '@/entities/content/knowledgebase'
 import { adminPath } from '@/shared/config/portals'
+import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { message } from '@/shared/lib/toast'
-import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
+import { Alert, Button, Sheet } from '@/shared/ui/core'
+import { StickyActions } from '@/shared/ui/layout'
 import {
   draftStorageKey,
-  editorCompletion,
   newKnowledgeEditorValues,
   revisionToEditorValues,
 } from '../model/editor-model'
-import KnowledgeEditorFields from './KnowledgeEditorFields'
-import './knowledge-revision-editor.css'
-import { getIntlLocale } from '@/shared/config/i18n'
+import { useLocalDraft } from '../model/use-local-draft'
+import { KnowledgeMainFields, KnowledgeSettingsPanel } from './KnowledgeEditorFields'
+
+const EDITOR_FIELDS = [...Object.keys(newKnowledgeEditorValues()), 'slug']
 
 function isSameField(left, right) {
   return String(left ?? '') === String(right ?? '')
 }
 
+function editorNotice({ article, canEdit, conflict, draftRevision }) {
+  if (conflict) {
+    return {
+      tone: 'warning',
+      title: 'Nội dung trên máy chủ đã thay đổi · Bản cục bộ vẫn được giữ. Tải lại dữ liệu trước khi lưu để tránh ghi đè công việc của đồng đội.',
+      action: <Button size="sm" onClick={() => window.location.reload()}>Tải lại</Button>,
+    }
+  }
+  if (article && !canEdit) return { tone: 'warning', title: 'Bài viết đã lưu trữ. Khôi phục bài để tiếp tục chỉnh sửa.' }
+  if (draftRevision && article?.published_revision_number) {
+    return { tone: 'info', title: `Bạn đang sửa bản nháp r${draftRevision.number}. Bản công khai r${article.published_revision_number} giữ nguyên cho tới khi xuất bản.` }
+  }
+  return null
+}
+
+function Preview({ open, onClose, categories }) {
+  const [title, body, categoryId] = useWatch({ name: ['title', 'body', 'category_public_id'] })
+  return (
+    <Sheet size="lg" open={open} title="Xem trước nội dung" onClose={onClose}>
+      <article className="mx-auto max-w-3xl px-1 pb-10 pt-4">
+        <span className="text-sm font-bold uppercase text-brand-strong">{categories.find((item) => item.public_id === categoryId)?.name || 'Trung tâm trợ giúp'}</span>
+        <h1 className="mb-6 mt-3 text-3xl font-bold leading-tight text-fg">{title || 'Tiêu đề bài viết'}</h1>
+        <KnowledgeArticleContent html={body} />
+      </article>
+    </Sheet>
+  )
+}
+
 /**
  * Soạn nội dung FAQ/hướng dẫn. Bài đang công khai vẫn sửa trực tiếp: lần lưu đầu
  * tạo bản nháp mới, bản công khai giữ nguyên tới khi xuất bản (ADR-0024).
- * `ref.saveDraft()` cho widget lưu trước khi mở hộp thoại xuất bản.
+ * `ref.saveDraft()` cho widget lưu trước khi mở hộp thoại xuất bản; `aside` đặt dưới cột thiết lập.
  */
-export default function KnowledgeRevisionEditor({
-  article,
-  categories,
-  onArticleChange,
-  onDirtyChange,
-  ref,
-}) {
-  const [form] = Form.useForm()
+export default function KnowledgeRevisionEditor({ article, categories, onDirtyChange, aside, ref }) {
+  const form = useAppForm({ defaultValues: newKnowledgeEditorValues() })
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { confirmationModal, requestConfirmation } = useConfirmAction()
   const [previewOpen, setPreviewOpen] = useState(false)
-  const [dirty, setDirty] = useState(false)
-  const [conflict, setConflict] = useState(false)
+  // Chưa lưu/xung đột gắn với phiên bản đang mở: bài đổi (lưu, xuất bản, hủy nháp) thì tự hết.
+  const [dirtyFor, setDirtyFor] = useState(null)
+  const [conflictFor, setConflictFor] = useState(null)
   const initialized = useRef('')
-  const restoredKeys = useRef(new Set())
-  const localSaveTimer = useRef(null)
-  const publicId = article?.public_id
-  const storageKey = draftStorageKey(publicId)
-  const watched = Form.useWatch([], form) || {}
   const draftRevision = article?.revisions?.find((item) => item.status === 'DRAFT')
   const canEdit = !article || article.lifecycle_state !== 'ARCHIVED'
-  const completion = editorCompletion(watched)
+  const identity = article
+    ? `${article.public_id}:${article.revision_token}:${draftRevision?.number || 'next'}`
+    : `new:${categories?.[0]?.public_id || 'none'}`
+  const dirty = dirtyFor === identity
+  const conflict = conflictFor === identity
+  const notice = editorNotice({ article, canEdit, conflict, draftRevision })
+  const markEdited = useCallback(() => setDirtyFor(identity), [identity])
+  const localDraft = useLocalDraft({
+    form,
+    enabled: canEdit,
+    storageKey: draftStorageKey(article?.public_id),
+    revisionToken: article?.revision_token || null,
+    onEdit: markEdited,
+  })
 
   useEffect(() => {
-    const identity = article
-      ? `${article.public_id}:${article.revision_token}:${draftRevision?.number || 'next'}`
-      : `new:${categories?.[0]?.public_id || 'none'}`
     if (initialized.current === identity) return
-    const values = article
-      ? revisionToEditorValues(article)
-      : newKnowledgeEditorValues(categories)
+    const values = article ? revisionToEditorValues(article) : newKnowledgeEditorValues(categories)
     if (!values) return
-    form.setFieldsValue(values)
+    form.reset(values)
     initialized.current = identity
-    setDirty(false)
-    setConflict(false)
-  }, [article, categories, draftRevision?.number, form])
+  }, [article, categories, form, identity])
 
   useEffect(() => {
     onDirtyChange?.(dirty)
@@ -84,58 +110,12 @@ export default function KnowledgeRevisionEditor({
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty, onDirtyChange])
 
-  useEffect(() => {
-    if (!canEdit || restoredKeys.current.has(storageKey)) return
-    const raw = localStorage.getItem(storageKey)
-    if (!raw) return
-    restoredKeys.current.add(storageKey)
-    try {
-      const local = JSON.parse(raw)
-      if (!local?.values || (article && local.revision_token !== article.revision_token)) return
-      requestConfirmation({
-        title: 'Khôi phục nội dung chưa lưu',
-        description: (
-          <>
-            Bạn có muốn khôi phục bản cục bộ từ{' '}
-            <strong>{new Date(local.saved_at).toLocaleString(getIntlLocale())}</strong> không?
-            <br />
-            Nếu đóng, bản cục bộ vẫn được giữ để bạn quyết định sau.
-          </>
-        ),
-        confirmText: 'Khôi phục',
-        cancelText: 'Đóng',
-        onConfirm: () => {
-          form.setFieldsValue(local.values)
-          setDirty(true)
-        },
-      })
-    } catch {
-      localStorage.removeItem(storageKey)
-    }
-  }, [article, canEdit, form, requestConfirmation, storageKey])
-
-  useEffect(() => () => window.clearTimeout(localSaveTimer.current), [])
-
-  const handleValuesChange = () => {
-    if (!canEdit) return
-    setDirty(true)
-    window.clearTimeout(localSaveTimer.current)
-    localSaveTimer.current = window.setTimeout(() => {
-      localStorage.setItem(storageKey, JSON.stringify({
-        values: form.getFieldsValue(true),
-        revision_token: article?.revision_token || null,
-        saved_at: new Date().toISOString(),
-      }))
-    }, 400)
-  }
-
   const syncArticle = (saved) => {
-    onArticleChange?.(saved)
     if (saved?.public_id) queryClient.setQueryData(adminKnowledgeKeys.article(saved.public_id), saved)
     queryClient.invalidateQueries({ queryKey: adminKnowledgeKeys.root })
-    localStorage.removeItem(storageKey)
-    setDirty(false)
-    setConflict(false)
+    localDraft.clear()
+    setDirtyFor(null)
+    setConflictFor(null)
   }
 
   const saveMutation = useMutation({
@@ -185,70 +165,58 @@ export default function KnowledgeRevisionEditor({
       if (!article) navigate(adminPath(`/tro-giup/${saved.public_id}`), { replace: true })
     },
     onError: (error) => {
-      if (isKnowledgeConflict(error)) setConflict(true)
-      message.error(knowledgeErrorMessage(error, 'Không thể lưu bản nháp.'))
+      if (isKnowledgeConflict(error)) setConflictFor(identity)
+      if (!applyServerErrors(form, error, { fields: EDITOR_FIELDS }).length) {
+        message.error(knowledgeErrorMessage(error, 'Không thể lưu bản nháp.'))
+      }
     },
   })
 
   const saveDraft = async () => {
     if (!dirty) return article
+    if (!(await form.trigger(undefined, { shouldFocus: true }))) {
+      message.error('Vui lòng hoàn thiện các trường bắt buộc.')
+      return null
+    }
     try {
-      return await saveMutation.mutateAsync(await form.validateFields())
-    } catch (error) {
-      if (error?.errorFields) message.error('Vui lòng hoàn thiện các trường bắt buộc.')
+      return await saveMutation.mutateAsync(form.getValues())
+    } catch {
       return null
     }
   }
   useImperativeHandle(ref, () => ({ saveDraft }))
 
   return (
-    <>
-      <Form
-        className="knowledge-editor"
-        form={form}
-        layout="vertical"
-        onValuesChange={handleValuesChange}
+    <FormProvider {...form}>
+      <form
+        noValidate
+        className="grid gap-4"
+        onSubmit={(event) => {
+          event.preventDefault()
+          saveDraft()
+        }}
       >
-      {conflict && (
-        <Alert
-          className="knowledge-editor__alert"
-          type="warning"
-          showIcon
-          title="Nội dung trên máy chủ đã thay đổi"
-          description="Bản cục bộ vẫn được giữ. Tải lại dữ liệu trước khi lưu để tránh ghi đè công việc của đồng đội."
-          action={<Button onClick={() => window.location.reload()}>Tải lại</Button>}
-        />
-      )}
-      {article && !canEdit && (
-        <Alert className="knowledge-editor__alert" type="warning" showIcon title="Bài viết đã lưu trữ. Khôi phục bài để tiếp tục chỉnh sửa." />
-      )}
-      {canEdit && draftRevision && article?.published_revision_number && (
-        <Alert className="knowledge-editor__alert" type="info" showIcon title={`Bạn đang sửa bản nháp r${draftRevision.number}. Bản công khai r${article.published_revision_number} giữ nguyên cho tới khi xuất bản.`} />
-      )}
-
-      <KnowledgeEditorFields
-        article={article}
-        canEdit={canEdit}
-        categories={categories}
-        completion={completion}
-        conflict={conflict}
-        dirty={dirty}
-        saving={saveMutation.isPending}
-        type={watched.type}
-        onPreview={() => setPreviewOpen(true)}
-        onSave={() => saveDraft()}
-      />
-
-      <Drawer width={820} open={previewOpen} title="Xem trước nội dung" onClose={() => setPreviewOpen(false)}>
-        <div className="knowledge-preview">
-          <span className="knowledge-preview__eyebrow">{categories?.find((item) => item.public_id === watched.category_public_id)?.name || 'Trung tâm trợ giúp'}</span>
-          <h1>{watched.title || 'Tiêu đề bài viết'}</h1>
-          <KnowledgeArticleContent html={watched.body} />
+        {notice && <Alert tone={notice.tone} title={notice.title} action={notice.action} />}
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid min-w-0 gap-4">
+            <KnowledgeMainFields article={article} canEdit={canEdit} />
+          </div>
+          <aside className="grid min-w-0 gap-4">
+            <KnowledgeSettingsPanel article={article} canEdit={canEdit} categories={categories || []} />
+            {aside}
+          </aside>
         </div>
-      </Drawer>
-
-      </Form>
-      {confirmationModal}
-    </>
+        <StickyActions status={dirty ? 'Có thay đổi chưa lưu' : 'Đã đồng bộ với máy chủ'}>
+          <Button icon={<EyeIcon aria-hidden />} onClick={() => setPreviewOpen(true)}>Xem trước</Button>
+          {canEdit && (
+            <Button type="submit" variant="primary" icon={<SaveIcon aria-hidden />} loading={saveMutation.isPending} disabled={!dirty || conflict}>
+              {article ? 'Lưu bản nháp' : 'Tạo bài viết'}
+            </Button>
+          )}
+        </StickyActions>
+        <Preview open={previewOpen} onClose={() => setPreviewOpen(false)} categories={categories || []} />
+      </form>
+      {localDraft.confirmationModal}
+    </FormProvider>
   )
 }

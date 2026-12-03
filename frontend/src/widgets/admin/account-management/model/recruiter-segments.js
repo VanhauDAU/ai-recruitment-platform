@@ -48,8 +48,6 @@ export const RECRUITER_SEGMENTS = [
   },
 ]
 
-const DEFAULT_ORDERING = '-date_joined'
-
 /** The tile whose filters exactly match the current ones (or none). */
 export function activeRecruiterSegment(filters) {
   return RECRUITER_SEGMENTS.find((segment) => SEGMENT_FILTER_KEYS.every(
@@ -66,7 +64,7 @@ export function applyRecruiterSegment(filters, segmentKey) {
   return {
     ...filters,
     ...cleared,
-    ...(leavingQueueOrder ? { ordering: DEFAULT_ORDERING } : {}),
+    ...(leavingQueueOrder ? { ordering: '' } : {}),
     ...segment.filters,
   }
 }

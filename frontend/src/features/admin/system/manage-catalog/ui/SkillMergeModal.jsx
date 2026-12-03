@@ -1,6 +1,5 @@
-import { ArrowRightOutlined } from '@ant-design/icons'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Alert, Modal, Select, Skeleton } from 'antd'
+import { ArrowRightIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
   adminCatalogKeys,
@@ -12,7 +11,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { message } from '@/shared/lib/toast'
-import { LoadingState } from '@/shared/ui/core'
+import { Alert, Button, Combobox, Dialog, LoadingState, SkeletonText } from '@/shared/ui/core'
 import { usageText } from '../model/catalog'
 
 /** Gộp `source` vào kỹ năng khác; xem trước số dòng sẽ chuyển rồi mới xác nhận. */
@@ -30,60 +29,68 @@ export default function SkillMergeModal({ source, onClose, onMerged }) {
     queryFn: ({ signal }) => getAdminSkillMergePreview(source.id, target.id, { signal }),
     enabled: Boolean(source && target),
   })
+  const reset = () => {
+    setTarget(null)
+    setSearch('')
+  }
   const merge = useMutation({
     mutationFn: () => mergeAdminSkill(source.id, target.id),
-    onSuccess: onMerged,
+    onSuccess: (merged) => {
+      reset()
+      onMerged(merged)
+    },
     onError: (error) => message.error(getApiErrorMessage(error, m.admin_catalog_action_failed())),
   })
-  const options = (candidates.data?.results ?? [])
-    .filter((skill) => skill.id !== source?.id)
-    .map((skill) => ({ value: skill.id, label: skill.name, skill }))
+  const skills = (candidates.data?.results ?? []).filter((skill) => skill.id !== source?.id)
   const dropped = preview.data ? Object.values(preview.data.dropped).reduce((sum, count) => sum + count, 0) : 0
+  const close = () => {
+    reset()
+    onClose()
+  }
 
   return (
-    <Modal
+    <Dialog
       open={Boolean(source)}
+      onClose={close}
+      dismissible={!merge.isPending}
       title={m.admin_catalog_merge_title({ name: source?.name ?? '' })}
-      okText={target ? m.admin_catalog_merge_into({ name: target.name }) : m.admin_catalog_merge_action()}
-      cancelText={m.admin_catalog_merge_cancel()}
-      okButtonProps={{ danger: true, disabled: !preview.isSuccess, loading: merge.isPending }}
-      onOk={() => merge.mutate()}
-      onCancel={onClose}
-      afterClose={() => {
-        setTarget(null)
-        setSearch('')
-      }}
-      destroyOnHidden
+      footer={(
+        <>
+          <Button disabled={merge.isPending} onClick={close}>{m.admin_catalog_merge_cancel()}</Button>
+          <Button variant="primary" danger disabled={!preview.isSuccess} loading={merge.isPending} onClick={() => merge.mutate()}>
+            {target ? m.admin_catalog_merge_into({ name: target.name }) : m.admin_catalog_merge_action()}
+          </Button>
+        </>
+      )}
     >
-      <div className="skill-merge">
-        <Select
-          showSearch={{ filterOption: false, onSearch: setSearch }}
+      <div className="grid gap-3">
+        <Combobox
           autoFocus
-          className="skill-merge__target"
-          placeholder={m.admin_catalog_merge_target()}
           aria-label={m.admin_catalog_merge_target()}
+          placeholder={m.admin_catalog_merge_target()}
+          emptyText={m.admin_catalog_merge_no_match()}
           loading={candidates.isFetching}
-          options={options}
-          value={target?.id}
-          onChange={(_, option) => setTarget(option.skill)}
-          notFoundContent={candidates.isFetching ? null : m.admin_catalog_merge_no_match()}
+          onSearch={setSearch}
+          options={skills.map((skill) => ({ value: skill.id, label: skill.name }))}
+          value={target?.id ?? ''}
+          onChange={(id) => setTarget(skills.find((skill) => skill.id === id) ?? null)}
         />
         {target && (
-          <div className="skill-merge__pair">
-            <span className="skill-merge__skill is-source">{source.name}</span>
-            <ArrowRightOutlined aria-hidden="true" />
-            <span className="skill-merge__skill">{target.name}</span>
-          </div>
+          <p className="flex items-center gap-2 font-semibold">
+            <span className="text-fg-subtle line-through">{source.name}</span>
+            <ArrowRightIcon aria-hidden className="size-4" />
+            <span>{target.name}</span>
+          </p>
         )}
-        {preview.isFetching && <LoadingState delay={600} fallback={<Skeleton active title={false} paragraph={{ rows: 2 }} />} />}
+        {preview.isFetching && <LoadingState delay={600} fallback={<SkeletonText lines={2} />} />}
         {preview.isSuccess && !preview.isFetching && (
           <>
-            <p className="skill-merge__moved">{m.admin_catalog_merge_moved({ usage: usageText(preview.data.moved) })}</p>
-            {dropped > 0 && <p className="skill-merge__dropped">{m.admin_catalog_merge_dropped({ usage: usageText(preview.data.dropped) })}</p>}
-            <Alert type="warning" showIcon message={m.admin_catalog_merge_warning({ source: source.name, target: target.name })} />
+            <p>{m.admin_catalog_merge_moved({ usage: usageText(preview.data.moved) })}</p>
+            {dropped > 0 && <p className="text-[13px] text-fg-subtle">{m.admin_catalog_merge_dropped({ usage: usageText(preview.data.dropped) })}</p>}
+            <Alert tone="warning" title={m.admin_catalog_merge_warning({ source: source.name, target: target.name })} />
           </>
         )}
       </div>
-    </Modal>
+    </Dialog>
   )
 }

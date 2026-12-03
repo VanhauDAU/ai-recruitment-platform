@@ -1,4 +1,4 @@
-import { ArrowRightOutlined, CheckCircleFilled, ThunderboltFilled } from '@ant-design/icons'
+import { ArrowRightIcon, CircleCheckIcon, ZapIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { companyInitial, formatNumber as fmt, getJobs, jobDetailPath } from '@/entities/job/job'
@@ -122,7 +122,7 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#ffe27a]/20 ring-1 ring-[#ffe27a]/40">
-              <ThunderboltFilled className="text-[#ffe27a] text-xs" />
+              <ZapIcon fill="currentColor" className="text-xs" />
             </span>
             <span className="text-xs font-semibold uppercase tracking-[0.15em] text-[#a8f5cc]">
               Flash Badge
@@ -140,7 +140,7 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
 
           <div className="mt-4 inline-flex items-center gap-2.5 rounded-xl bg-white/10 px-4 py-2.5 backdrop-blur-sm ring-1 ring-white/20 shadow-inner">
             <div className="flex items-center justify-center w-8 h-8 rounded-full bg-[#ffe27a]/20">
-              <ThunderboltFilled className="text-[#ffe27a]" />
+              <ZapIcon fill="currentColor" />
             </div>
             <div>
               <span className="text-2xl font-bold tabular-nums leading-none">{fmt(displayCount)}</span>
@@ -153,7 +153,7 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
           <ul className="mt-5 space-y-1.5 text-xs text-green-50/80">
             {[m.candidate_flash_badge_point_real(), m.candidate_flash_badge_point_hourly()].map((text) => (
               <li key={text} className="flex items-center gap-2">
-                <CheckCircleFilled className="text-[#ffe27a]" aria-hidden="true" />
+                <CircleCheckIcon fill="currentColor" stroke="#fff" aria-hidden="true" />
                 {text}
               </li>
             ))}
@@ -222,7 +222,7 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
                           ) : companyInitial(job.company_name)}
                         </span>
                         <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br from-[#ffda00] to-[#ff8c00] text-[9px] text-white shadow-sm ring-2 ring-white">
-                          <ThunderboltFilled />
+                          <ZapIcon fill="currentColor" />
                         </span>
                       </div>
                       <div className="min-w-0 flex-1">
@@ -231,7 +231,7 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
                         </p>
                         <p className="truncate text-xs text-gray-500 mt-0.5">{job.company_name}</p>
                       </div>
-                      <ArrowRightOutlined className="text-gray-300 group-hover:text-[var(--brand-primary-hover)] transition-colors shrink-0 text-xs" />
+                      <ArrowRightIcon className="transition-colors shrink-0 text-xs" />
                     </JobImpressionBoundary>
                   )
                 })}
@@ -261,7 +261,7 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
             onClick={() => navigate(FLASH_BADGE_FILTER_PATH)}
             className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-semibold text-[var(--brand-primary-hover)] shadow-md transition-all hover:bg-[var(--brand-primary-soft)] hover:shadow-lg hover:-translate-y-px active:scale-95 cursor-pointer"
           >
-            Xem ngay <ArrowRightOutlined className="text-xs" />
+            Xem ngay <ArrowRightIcon className="text-xs" />
           </button>
         </div>
       </div>

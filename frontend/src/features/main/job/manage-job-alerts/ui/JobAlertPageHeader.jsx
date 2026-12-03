@@ -1,5 +1,5 @@
-import { PlusOutlined } from '@ant-design/icons'
-import { Button } from 'antd'
+import { PlusIcon } from 'lucide-react'
+import { Button } from '@/shared/ui/core'
 
 export default function JobAlertPageHeader({ createDisabled, limit, onCreate, usedCount }) {
   return (
@@ -16,9 +16,9 @@ export default function JobAlertPageHeader({ createDisabled, limit, onCreate, us
         </div>
         <Button
           aria-label="Tạo thông báo việc làm mới"
-          type="primary"
-          size="large"
-          icon={<PlusOutlined />}
+          variant="primary"
+          size="lg"
+          icon={<PlusIcon />}
           disabled={createDisabled}
           onClick={onCreate}
           className="!h-11 !w-full !shrink-0 !rounded-full !border-white !bg-white !px-5 !font-bold !text-[var(--brand-primary-hover)] hover:!bg-[var(--brand-primary-soft)] sm:!w-auto"

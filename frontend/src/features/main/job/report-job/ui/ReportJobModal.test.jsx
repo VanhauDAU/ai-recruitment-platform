@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { App } from 'antd'
+import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ReportJobModal from './ReportJobModal'
 
@@ -26,15 +26,13 @@ function renderModal(props = {}) {
   })
   return render(
     <QueryClientProvider client={client}>
-      <App>
-        <ReportJobModal
-          jobPublicId="job_1"
-          jobTitle="Backend Engineer"
-          onClose={vi.fn()}
-          open
-          {...props}
-        />
-      </App>
+      <ReportJobModal
+        jobPublicId="job_1"
+        jobTitle="Backend Engineer"
+        onClose={vi.fn()}
+        open
+        {...props}
+      />
     </QueryClientProvider>,
   )
 }
@@ -49,8 +47,9 @@ describe('ReportJobModal', () => {
     const onClose = vi.fn()
     renderModal({ onClose })
 
-    fireEvent.mouseDown(screen.getByLabelText('Lý do báo cáo'))
-    fireEvent.click(screen.getByText('Lừa đảo, thu phí ứng viên'))
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('combobox', { name: 'Lý do báo cáo' }))
+    await user.click(await screen.findByRole('option', { name: 'Lừa đảo, thu phí ứng viên' }))
     fireEvent.change(screen.getByLabelText('Mô tả chi tiết'), {
       target: { value: '  Yêu cầu đóng phí.  ' },
     })
@@ -66,8 +65,9 @@ describe('ReportJobModal', () => {
   it('requires detail when the reason is other', async () => {
     renderModal()
 
-    fireEvent.mouseDown(screen.getByLabelText('Lý do báo cáo'))
-    fireEvent.click(screen.getByText('Lý do khác'))
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('combobox', { name: 'Lý do báo cáo' }))
+    await user.click(await screen.findByRole('option', { name: 'Lý do khác' }))
     fireEvent.click(screen.getByRole('button', { name: 'Gửi báo cáo' }))
 
     expect(await screen.findByText('Mô tả cụ thể khi chọn “Lý do khác”.')).toBeInTheDocument()

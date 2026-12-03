@@ -73,19 +73,28 @@ describe('JobModeration', () => {
     )
     const row = screen.getByTestId('admin-job-row-job_active')
     expect(within(row).getByText('Đang tuyển')).toBeInTheDocument()
-    expect(within(row).getByText('Acme')).toBeInTheDocument()
+    expect(within(row).getByText(/^Acme/)).toBeInTheDocument()
     expect(within(row).getByText('2 tin đã đăng')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Duyệt tin' })).not.toBeInTheDocument()
     expect(within(row).getByRole('button', { name: 'Xem chi tiết' })).toBeVisible()
-    expect(screen.getByText('Hiển thị 1–1 trên 1 tin')).toBeInTheDocument()
+    expect(screen.getByText('1–1 trên 1')).toBeInTheDocument()
   })
 
-  it('sends table ordering to the server and resets to page one', async () => {
-    renderPage('/quan-tri/duyet-tin?job_page=3')
+  it('sorts every data column on the server and resets to page one', async () => {
+    renderPage('/quan-tri/duyet-tin?page=3')
     await screen.findByText('Backend Engineer')
 
+    const sortable = screen.getAllByRole('columnheader').filter((header) => header.hasAttribute('aria-sort'))
+    expect(sortable).toHaveLength(6)
     fireEvent.click(screen.getByRole('button', { name: 'Tin tuyển dụng' }))
 
+    await waitFor(() => expect(getAdminJobs).toHaveBeenLastCalledWith(
+      { ordering: 'title', page: 1 },
+      expect.any(Object),
+    ))
+    expect(screen.getByRole('columnheader', { name: 'Tin tuyển dụng' })).toHaveAttribute('aria-sort', 'ascending')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tin tuyển dụng' }))
     await waitFor(() => expect(getAdminJobs).toHaveBeenLastCalledWith(
       { ordering: '-title', page: 1 },
       expect.any(Object),

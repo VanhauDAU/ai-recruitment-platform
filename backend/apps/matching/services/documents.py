@@ -11,6 +11,7 @@ import json
 
 import numpy as np
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 
 from apps.cvs.models import UserCv
 from apps.cvs.services import (
@@ -246,3 +247,35 @@ def reassign_document_skill(source_id, target):
         changed.append(document)
     MatchDocument.objects.bulk_update(changed, ['profile_json'])
     return len(changed)
+
+
+def refresh_document_skills(skills):
+    """Ghi lại tên, nhóm và cờ `counted` của các kỹ năng vừa đổi tên hoặc đổi nhóm.
+
+    Như khi gộp kỹ năng, hồ sơ đã lưu không tự dựng lại nên sửa thẳng `profile_json`.
+    """
+    entry_of = {
+        skill.pk: {
+            'name': skill.name,
+            'group': skill.group.name if skill.group else '',
+            'counted': not (skill.group and skill.group.name in UNCOUNTED_GROUPS),
+        }
+        for skill in skills
+    }
+    ids = sorted(entry_of)
+    changed = 0
+    # Lọc theo từng nhóm id để câu `@>` của PostgreSQL không quá dài.
+    for start in range(0, len(ids), 50):
+        mentions = Q()
+        for skill_id in ids[start : start + 50]:
+            mentions |= Q(profile_json__skills__contains=[{'skill_id': skill_id}])
+        documents = []
+        for document in MatchDocument.objects.filter(mentions).only('pk', 'profile_json'):
+            entries = document.profile_json['skills']
+            skills_json = [{**entry, **entry_of.get(entry['skill_id'], {})} for entry in entries]
+            if skills_json != entries:
+                document.profile_json = {**document.profile_json, 'skills': skills_json}
+                documents.append(document)
+        MatchDocument.objects.bulk_update(documents, ['profile_json'], batch_size=500)
+        changed += len(documents)
+    return changed

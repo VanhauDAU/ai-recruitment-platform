@@ -1,11 +1,11 @@
-import { ReloadOutlined, SettingOutlined } from '@ant-design/icons'
-import { Alert, Button, Pagination, Skeleton } from 'antd'
+import { RotateCwIcon, SettingsIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { EnableAiRecommendationButton } from '@/features/main/job/toggle-ai-recommendation'
 import { m } from '@/shared/config/i18n'
 import { MascotEmpty, ProcvMascot } from '@/shared/ui/mascot'
 import MatchingJobCard from './MatchingJobCard'
 import SetupState from './SetupState'
+import { Alert, Button, Pagination, SkeletonBlock } from '@/shared/ui/core'
 
 const SETTINGS_PATH = '/tai-khoan/cai-dat-goi-y-viec-lam'
 
@@ -14,7 +14,7 @@ function AccountLoading() {
     <div className="space-y-3" aria-label="Đang tải việc làm phù hợp">
       {[0, 1, 2].map((item) => (
         <div key={item} className="rounded-2xl border border-slate-200 bg-white p-5">
-          <Skeleton active avatar paragraph={{ rows: 3 }} />
+          <SkeletonBlock avatar rows={3} />
         </div>
       ))}
     </div>
@@ -58,11 +58,10 @@ export default function AccountRecommendations({ data, hiddenIds, hide, page, pe
       {query.isPending && <AccountLoading />}
       {query.isError && (
         <Alert
-          showIcon
-          type="error"
+          tone="error"
           title="Không thể tải việc làm phù hợp"
           description="Kết nối chưa ổn định. Vui lòng thử lại."
-          action={<Button icon={<ReloadOutlined />} onClick={() => query.refetch()}>Thử lại</Button>}
+          action={<Button icon={<RotateCwIcon />} onClick={() => query.refetch()}>Thử lại</Button>}
         />
       )}
       {data?.status === 'preferences_required' && <SetupState cvEnabled={data.cv_recommendations_enabled} />}
@@ -78,7 +77,7 @@ export default function AccountRecommendations({ data, hiddenIds, hide, page, pe
               {data.strategy === 'latest-v1' ? m.candidate_reco_found_latest() : m.candidate_reco_found_matching()}
             </p>
             <Link to={SETTINGS_PATH} className="inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-primary)] hover:underline">
-              <SettingOutlined /> {data.preference_configured ? m.candidate_reco_update_preferences() : m.candidate_reco_add_preferences()}
+              <SettingsIcon /> {data.preference_configured ? m.candidate_reco_update_preferences() : m.candidate_reco_add_preferences()}
             </Link>
           </div>
 
@@ -109,11 +108,10 @@ export default function AccountRecommendations({ data, hiddenIds, hide, page, pe
 
           {(data.pagination?.total_pages || 0) > 1 && (
             <div className="flex justify-center rounded-2xl border border-slate-200 bg-white py-4">
-              <Pagination
-                current={page}
+              <Pagination showRange={false}
+                page={page}
                 pageSize={data.pagination.page_size}
                 total={data.pagination.total}
-                showSizeChanger={false}
                 onChange={setPage}
               />
             </div>

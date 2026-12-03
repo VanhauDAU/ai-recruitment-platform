@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Form, Input } from 'antd'
 import { useEffect, useState } from 'react'
+import { useWatch } from 'react-hook-form'
 import {
   AccountVerificationSummary,
   adminAccountKeys,
@@ -8,17 +8,20 @@ import {
   getAccountEmailImpact,
 } from '@/entities/account/admin-account'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { useAppForm } from '@/shared/lib/forms'
 import { message } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ImpactFacts from '@/shared/ui/confirm-action/ImpactFacts'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 import useImpactConfirmation from '@/shared/ui/confirm-action/use-impact-confirmation'
+import { FormField, Input } from '@/shared/ui/core'
 
 const RECOVERY_REASONS = [
   'Chủ tài khoản mất quyền truy cập email cũ',
   'Email cũ của nhân viên đã nghỉ việc',
 ]
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMPTY = { email: '', reason: '', verification_evidence: '' }
 
 function normalize(values = {}) {
   return {
@@ -28,7 +31,7 @@ function normalize(values = {}) {
   }
 }
 
-/** Waits for typing to pause so the preview does not run on every keystroke. */
+/** Chờ ngừng gõ để không xem trước tác động ở mỗi phím. */
 function useSettled(value, delay = 400) {
   const [settled, setSettled] = useState(value)
   useEffect(() => {
@@ -38,14 +41,14 @@ function useSettled(value, delay = 400) {
   return settled
 }
 
-export default function IdentityRecoveryModal({ account, onClose, onSuccess, open, publicId }) {
-  const [form] = Form.useForm()
+export default function IdentityRecoveryModal({ account, onClose, onSuccess, open }) {
+  const form = useAppForm({ defaultValues: EMPTY })
   const queryClient = useQueryClient()
-  const email = Form.useWatch('email', form) || ''
-  const evidence = Form.useWatch('verification_evidence', form) || ''
+  const [email = '', evidence = ''] = useWatch({ control: form.control, name: ['email', 'verification_evidence'] })
   const draft = useSettled(`${email.trim().toLowerCase()}\n${evidence.trim()}`)
   const [draftEmail, draftEvidence = ''] = draft.split('\n')
   const ready = EMAIL_PATTERN.test(draftEmail) && draftEvidence.length >= 20
+  const publicId = account?.public_id
 
   const impactState = useImpactConfirmation({
     open,
@@ -60,22 +63,16 @@ export default function IdentityRecoveryModal({ account, onClose, onSuccess, ope
 
   const close = () => {
     if (impactState.submitting) return
-    form.resetFields()
+    form.reset()
     onClose()
   }
-  const submit = async () => {
-    let values
-    try {
-      values = await form.validateFields()
-    } catch {
-      return
-    }
+  const submit = async (values) => {
     try {
       if (!(await impactState.submit(values))) return
       message.success('Đã đổi email, thu hồi phiên/OAuth và vô hiệu hóa mật khẩu cũ. Hãy gửi liên kết đặt lại mật khẩu.')
       await queryClient.invalidateQueries({ queryKey: adminAccountKeys.all })
       onSuccess?.()
-      form.resetFields()
+      form.reset()
       onClose()
     } catch (error) {
       message.error(getApiErrorMessage(error, 'Không thể hoàn tất thao tác khôi phục.'))
@@ -91,39 +88,38 @@ export default function IdentityRecoveryModal({ account, onClose, onSuccess, ope
 
   return (
     <ActionDialog
+      form={form}
       loading={impactState.submitting}
       onCancel={close}
       onSubmit={submit}
       open={open}
+      size="lg"
       submitDisabled={!ready || impact?.can_apply === false}
       submitLabel="Đổi email"
       target={account?.email}
       title="Khôi phục email đăng nhập"
       tone="danger"
-      width={640}
     >
       <AccountVerificationSummary account={account} />
-      <Form form={form} layout="vertical" requiredMark clearOnDestroy initialValues={{ reason: '' }}>
-        <div className="action-dialog__fields">
-          <Form.Item
-            name="email"
-            label="Email đăng nhập mới"
-            rules={[
-              { required: true, message: 'Nhập email đăng nhập mới.' },
-              { type: 'email', message: 'Email không hợp lệ.' },
-            ]}
-          >
-            <Input autoComplete="off" placeholder="email-moi@example.com…" spellCheck={false} type="email" />
-          </Form.Item>
-          <ReasonField label="Lý do khôi phục" presets={RECOVERY_REASONS} />
-          <ReasonField
-            extra="Thời điểm, kênh xác minh và ít nhất hai thông tin đã đối chiếu với hồ sơ."
-            label="Bằng chứng xác minh"
-            minLength={20}
-            name="verification_evidence"
-          />
-        </div>
-      </Form>
+      <div className="action-dialog__fields">
+        <FormField
+          name="email"
+          label="Email đăng nhập mới"
+          rules={{
+            required: 'Nhập email đăng nhập mới.',
+            pattern: { value: EMAIL_PATTERN, message: 'Email không hợp lệ.' },
+          }}
+        >
+          <Input autoComplete="off" placeholder="email-moi@example.com…" spellCheck={false} type="email" />
+        </FormField>
+        <ReasonField label="Lý do khôi phục" presets={RECOVERY_REASONS} />
+        <ReasonField
+          description="Thời điểm, kênh xác minh và ít nhất hai thông tin đã đối chiếu với hồ sơ."
+          label="Bằng chứng xác minh"
+          minLength={20}
+          name="verification_evidence"
+        />
+      </div>
       {ready ? (
         <ImpactFacts
           changed={impactState.changed}

@@ -84,7 +84,7 @@ describe('EmailNotificationSettingsForm', () => {
     api.getCandidateNotificationPreferences.mockResolvedValue({ ...DEFAULTS, application_received_email: false })
     renderForm()
 
-    expect(await screen.findByRole('switch', { name: 'Kèm gợi ý việc làm tương tự trong email xác nhận' })).toBeDisabled()
+    expect(await screen.findByRole('switch', { name: 'Kèm gợi ý việc làm tương tự trong email xác nhận' })).toHaveAttribute('aria-disabled', 'true')
   })
 
   it('explains a refused opt-in next to the switch and keeps the server state', async () => {

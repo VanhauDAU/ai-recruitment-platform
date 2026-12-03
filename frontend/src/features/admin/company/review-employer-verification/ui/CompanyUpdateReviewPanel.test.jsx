@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { App } from 'antd'
 import { describe, expect, it, vi } from 'vitest'
 import CompanyUpdateReviewPanel from './CompanyUpdateReviewPanel'
 
@@ -23,17 +22,21 @@ vi.mock('@/entities/company/admin-employer-verification', () => ({
   ...api,
 }))
 
+const openComparison = async () => {
+  await userEvent.click(await screen.findByRole('button', { name: /Xem chi tiết và đối chiếu/ }))
+  return screen.findByRole('dialog', { name: 'Đối chiếu yêu cầu sửa thông tin công ty' })
+}
+const rowOf = (dialog, label) => within(dialog).getByText(label, { selector: 'strong' }).closest('tr')
+
 function renderPanel({ requestPublicId = 'cur_1' } = {}) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <App>
-        <CompanyUpdateReviewPanel
-          companyPublicId="co_1"
-          requestPublicId={requestPublicId}
-          requesterPublicId="usr_owner"
-        />
-      </App>
+      <CompanyUpdateReviewPanel
+        companyPublicId="co_1"
+        requestPublicId={requestPublicId}
+        requesterPublicId="usr_owner"
+      />
     </QueryClientProvider>,
   )
 }
@@ -82,12 +85,12 @@ describe('CompanyUpdateReviewPanel', () => {
     expect(screen.queryByText('FPT Digital')).not.toBeInTheDocument()
     await userEvent.click(openButton)
 
-    const dialog = screen.getByRole('dialog', { name: 'Đối chiếu yêu cầu sửa thông tin công ty' })
+    const dialog = await screen.findByRole('dialog', { name: 'Đối chiếu yêu cầu sửa thông tin công ty' })
     expect(within(dialog).getByRole('columnheader', { name: 'Hiện tại' })).toBeInTheDocument()
     expect(within(dialog).getByRole('columnheader', { name: 'Đề xuất mới' })).toBeInTheDocument()
-    const tradeNameRow = within(dialog).getByRole('rowheader', { name: 'Tên thương mại' }).closest('[role="row"]')
-    const industryRow = within(dialog).getByRole('rowheader', { name: 'Lĩnh vực' }).closest('[role="row"]')
-    const descriptionRow = within(dialog).getByRole('rowheader', { name: 'Mô tả' }).closest('[role="row"]')
+    const tradeNameRow = rowOf(dialog, 'Tên thương mại')
+    const industryRow = rowOf(dialog, 'Lĩnh vực')
+    const descriptionRow = rowOf(dialog, 'Mô tả')
     expect(within(tradeNameRow).getByText('FPT Software')).toBeInTheDocument()
     expect(within(tradeNameRow).getByText('FPT Digital')).toBeInTheDocument()
     expect(within(industryRow).getByText('Tài chính')).toBeInTheDocument()
@@ -110,7 +113,7 @@ describe('CompanyUpdateReviewPanel', () => {
 
     renderPanel({ requestPublicId: 'cur_other' })
 
-    expect(await screen.findByText('Yêu cầu cập nhật không khớp tài khoản đang mở'))
+    expect(await screen.findByText(/Yêu cầu cập nhật không khớp tài khoản đang mở/))
       .toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Xem chi tiết và đối chiếu/ }))
       .not.toBeInTheDocument()
@@ -127,8 +130,8 @@ describe('CompanyUpdateReviewPanel', () => {
 
     renderPanel({ requestPublicId: 'cur_done' })
 
-    expect(await screen.findByText('Yêu cầu cập nhật đã được xử lý')).toBeInTheDocument()
-    expect(screen.getByText('Trạng thái hiện tại: Đã duyệt.')).toBeInTheDocument()
+    expect(await screen.findByText('Yêu cầu cập nhật đã được xử lý · Trạng thái hiện tại: Đã duyệt.'))
+      .toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Xem chi tiết và đối chiếu/ }))
       .not.toBeInTheDocument()
   })
@@ -180,10 +183,8 @@ describe('CompanyUpdateReviewPanel', () => {
     })
 
     renderPanel({ requestPublicId: 'cur_revision' })
-    await userEvent.click(await screen.findByRole('button', { name: /Xem chi tiết và đối chiếu/ }))
-
-    const dialog = screen.getByRole('dialog', { name: 'Đối chiếu yêu cầu sửa thông tin công ty' })
-    expect(within(dialog).getByText('1 giấy tờ đang chờ nhà tuyển dụng bổ sung')).toBeInTheDocument()
+    const dialog = await openComparison()
+    expect(within(dialog).getByText(/^1 giấy tờ đang chờ nhà tuyển dụng bổ sung/)).toBeInTheDocument()
     expect(within(dialog).getByText('Ảnh bị mờ, vui lòng tải bản rõ đủ bốn góc.')).toBeInTheDocument()
     await userEvent.click(within(dialog).getByRole('button', { name: /Xem dữ liệu đối chiếu/ }))
     expect(within(dialog).getByText('VietQR.io')).toBeInTheDocument()
@@ -234,8 +235,7 @@ describe('CompanyUpdateReviewPanel', () => {
     })
 
     renderPanel({ requestPublicId: 'cur_base_conflict' })
-    await userEvent.click(await screen.findByRole('button', { name: /Xem chi tiết và đối chiếu/ }))
-    const dialog = screen.getByRole('dialog', { name: 'Đối chiếu yêu cầu sửa thông tin công ty' })
+    const dialog = await openComparison()
     const approveButton = within(dialog).getByRole('button', { name: 'Duyệt và áp dụng' })
 
     await userEvent.click(approveButton)

@@ -580,5 +580,10 @@
   "employer_workspace_dash_interviews_title": "Lịch phỏng vấn sắp tới",
   "employer_workspace_dash_interviews_description": "Các buổi còn hiệu lực trong 14 ngày tới",
   "employer_workspace_dash_interviews_empty": "Không có buổi phỏng vấn nào trong 14 ngày tới.",
-  "employer_workspace_dash_interviews_open_calendar": "Xem lịch"
+  "employer_workspace_dash_interviews_open_calendar": "Xem lịch",
+  "employer_workspace_app_filters": "Bộ lọc",
+  "employer_workspace_app_filters_count": "Bộ lọc ({count})",
+  "employer_workspace_app_filters_done": "Xem kết quả",
+  "employer_workspace_app_status_label": "Trạng thái",
+  "employer_workspace_app_campaign_label": "Chiến dịch"
 }

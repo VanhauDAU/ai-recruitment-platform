@@ -1,67 +1,41 @@
-import { CheckOutlined, CloseOutlined, UndoOutlined } from '@ant-design/icons'
-import { Button, Space, Tag, Tooltip } from 'antd'
-import { Link } from 'react-router'
+import { CheckIcon, Undo2Icon, XIcon } from 'lucide-react'
 import {
-  COMPANY_REPORT_STATUS_COLORS,
   COMPANY_REPORT_STATUS_LABELS,
+  COMPANY_REPORT_STATUS_TONES,
 } from '@/entities/company/company-report'
 import { adminPath } from '@/shared/config/portals'
-import { getIntlLocale } from '@/shared/config/i18n'
-
-export function formatDateTime(value) {
-  return value ? new Date(value).toLocaleString(getIntlLocale()) : '—'
-}
-
-function sortOrder(ordering, field) {
-  if (ordering === field) return 'ascend'
-  if (ordering === `-${field}`) return 'descend'
-  return null
-}
+import { formatDateTime } from '@/shared/lib/date-time'
+import { Badge, Button, IconButton, TextLink } from '@/shared/ui/core'
 
 /**
- * Cột của hàng chờ báo cáo công ty. `key` của mỗi cột dữ liệu là field ordering
- * gửi lên máy chủ; `origin` giúp trang chi tiết công ty quay lại đúng bộ lọc.
+ * Cột của hàng chờ báo cáo công ty. `sortField` là field ordering gửi lên máy chủ;
+ * `origin` giúp trang chi tiết công ty quay lại đúng bộ lọc.
  */
-export function companyReportColumns({
-  ordering,
-  origin,
-  busy,
-  onDecide,
-  onFilterCompany,
-}) {
-  const sortable = (key) => ({ key, sorter: true, sortOrder: sortOrder(ordering, key) })
-  const decide = (report, action, label, icon, props) => (
-    <Tooltip title={label}>
-      <Button
-        aria-label={label}
-        disabled={busy}
-        icon={icon}
-        onClick={() => onDecide(report, action)}
-        size="small"
-        {...props}
-      />
-    </Tooltip>
+export function companyReportColumns({ origin, busy, onDecide, onFilterCompany }) {
+  const decide = (report, action, label, Icon, props) => (
+    <IconButton label={label} size="sm" variant="secondary" disabled={busy} onClick={() => onDecide(report, action)} {...props}>
+      <Icon aria-hidden />
+    </IconButton>
   )
 
   return [
     {
+      key: 'company',
       title: 'Công ty',
-      dataIndex: 'company',
-      ...sortable('company_name'),
-      width: 260,
-      render: (company, report) => (
-        <div className="min-w-0">
-          <Link
-            className="font-semibold !text-slate-900 hover:!text-[var(--brand-primary)]"
-            state={{ origin }}
-            to={`${adminPath(`/cong-ty/${company.public_id}`)}?tab=public-page`}
-          >
-            {company.display_name}
-          </Link>
-          {company.content_policy_hold && <Tag className="!ml-2" color="red">Đang tạm ẩn</Tag>}
-          <p className="mt-1 font-mono text-[11px] text-slate-400">{report.public_id}</p>
+      sortField: 'company_name',
+      card: 'title',
+      minWidth: 220,
+      render: ({ company, public_id: publicId }) => (
+        <div className="grid min-w-0 justify-items-start gap-0.5">
+          <span className="flex flex-wrap items-center gap-1.5">
+            <TextLink quiet className="font-semibold" state={{ origin }} to={`${adminPath(`/cong-ty/${company.public_id}`)}?tab=public-page`}>
+              {company.display_name}
+            </TextLink>
+            {company.content_policy_hold && <Badge tone="danger">Đang tạm ẩn</Badge>}
+          </span>
+          <span className="font-mono text-[11px] text-fg-faint">{publicId}</span>
           {onFilterCompany && (
-            <Button className="!h-auto !p-0 text-xs" onClick={() => onFilterCompany(company.public_id)} size="small" type="link">
+            <Button size="sm" variant="link" className="h-auto p-0 text-xs" onClick={() => onFilterCompany(company.public_id)}>
               Chỉ xem báo cáo của công ty này
             </Button>
           )}
@@ -69,74 +43,52 @@ export function companyReportColumns({
       ),
     },
     {
-      title: 'Lý do',
-      dataIndex: 'reason_label',
-      ...sortable('reason'),
-      width: 240,
-      // Phần liên quan không phải field sắp xếp của máy chủ nên đi kèm lý do
-      // thay vì thành một cột dữ liệu không có sorter.
-      render: (value, report) => (
-        <>
-          <span className="font-medium text-slate-800">{value}</span>
-          {report.section_title && (
-            <p className="mt-1 text-xs text-slate-500">{`Phần: ${report.section_title}`}</p>
-          )}
-        </>
+      key: 'reason',
+      title: 'Báo cáo',
+      sortField: 'reason',
+      minWidth: 260,
+      // Phần liên quan, mô tả và người báo cáo đi kèm lý do để bảng vừa màn 1280px.
+      render: (report) => (
+        <div className="grid min-w-0 max-w-[26rem] gap-0.5">
+          <span className="font-medium">
+            {report.reason_label}
+            {report.section_title && <span className="font-normal text-fg-muted">{` · Phần: ${report.section_title}`}</span>}
+          </span>
+          <span className="line-clamp-2 whitespace-pre-wrap break-words text-[13px] text-fg-muted">
+            {report.detail || 'Không có mô tả bổ sung'}
+          </span>
+          <span className="truncate text-xs text-fg-subtle" title={report.reporter_email}>{report.reporter_email || 'Tài khoản đã xóa'}</span>
+        </div>
       ),
     },
     {
-      title: 'Mô tả',
-      dataIndex: 'detail',
-      ...sortable('detail'),
-      width: 300,
-      render: (value) => (
-        <span className="line-clamp-3 whitespace-pre-wrap break-words text-sm text-slate-600">
-          {value || 'Không có mô tả bổ sung'}
-        </span>
-      ),
-    },
-    {
-      title: 'Người báo cáo',
-      dataIndex: 'reporter_email',
-      ...sortable('reporter_email'),
-      width: 220,
-      render: (value) => <span className="break-all text-sm">{value || 'Tài khoản đã xóa'}</span>,
-    },
-    {
+      key: 'status',
       title: 'Trạng thái',
-      dataIndex: 'status',
-      ...sortable('status'),
-      width: 170,
-      render: (value) => (
-        <Tag color={COMPANY_REPORT_STATUS_COLORS[value]}>
-          {COMPANY_REPORT_STATUS_LABELS[value] || value}
-        </Tag>
+      sortField: 'status',
+      render: (report) => (
+        <Badge tone={COMPANY_REPORT_STATUS_TONES[report.status]}>
+          {COMPANY_REPORT_STATUS_LABELS[report.status] || report.status}
+        </Badge>
       ),
     },
     {
-      title: 'Thời điểm báo cáo',
-      dataIndex: 'created_at',
-      ...sortable('created_at'),
-      width: 180,
-      render: formatDateTime,
+      key: 'created_at', hideBelow: 'md',
+      title: 'Báo cáo lúc',
+      sortField: 'created_at',
+      render: (report) => formatDateTime(report.created_at),
     },
     {
-      title: 'Thao tác',
       key: 'actions',
-      fixed: 'right',
-      width: 96,
-      render: (_, report) => {
-        if (report.status === 'pending') {
-          return (
-            <Space className="whitespace-nowrap" size={4}>
-              {decide(report, 'uphold', 'Xác nhận vi phạm', <CheckOutlined />, { danger: true, type: 'primary' })}
-              {decide(report, 'dismiss', 'Bác bỏ báo cáo', <CloseOutlined />)}
-            </Space>
-          )
-        }
-        // Kết luận nào cũng gỡ được; báo cáo quay lại hàng chờ.
-        return decide(report, 'reverse', 'Gỡ kết luận', <UndoOutlined />)
-      },
+      title: <span className="sr-only">Thao tác</span>,
+      align: 'right',
+      card: 'plain',
+      // Báo cáo chờ thì kết luận; kết luận nào cũng gỡ được để báo cáo quay lại hàng chờ.
+      render: (report) => (report.status === 'pending' ? (
+        <div className="flex justify-end gap-1">
+          {decide(report, 'uphold', 'Xác nhận vi phạm', CheckIcon, { danger: true })}
+          {decide(report, 'dismiss', 'Bác bỏ báo cáo', XIcon)}
+        </div>
+      ) : decide(report, 'reverse', 'Gỡ kết luận', Undo2Icon)),
     },
   ]
 }

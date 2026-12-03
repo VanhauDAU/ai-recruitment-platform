@@ -1,5 +1,4 @@
-import { SearchOutlined } from '@ant-design/icons'
-import { Empty, Pagination } from 'antd'
+import { SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
   KNOWLEDGE_ROOT,
@@ -13,6 +12,7 @@ import KnowledgeCategorySidebar from './KnowledgeCategorySidebar'
 import KnowledgeQuestionList from './KnowledgeQuestionList'
 import { KnowledgeError, KnowledgeLoading, KnowledgeNotFound } from './KnowledgeStates'
 import './public-knowledgebase.css'
+import { EmptyState, Pagination } from '@/shared/ui/core'
 
 function groupArticles(articles, categories) {
   const groups = new Map()
@@ -75,7 +75,7 @@ export default function PublicKnowledgeBrowser({ categorySlug }) {
           </header>
 
           <label className="knowledge-question-filter">
-            <SearchOutlined aria-hidden="true" />
+            <SearchIcon aria-hidden="true" />
             <input
               type="search"
               value={filter}
@@ -103,7 +103,7 @@ export default function PublicKnowledgeBrowser({ categorySlug }) {
             <KnowledgeError onRetry={state.retry} />
           ) : state.data.results.length === 0 ? (
             <div className="knowledge-empty">
-              <Empty description={searchActive ? 'Không tìm thấy câu hỏi phù hợp.' : 'Chuyên mục chưa có câu hỏi công khai.'} />
+              <EmptyState illustration="default" description={searchActive ? 'Không tìm thấy câu hỏi phù hợp.' : 'Chuyên mục chưa có câu hỏi công khai.'} />
             </div>
           ) : searchActive ? (
             <div className="knowledge-groups">
@@ -142,12 +142,11 @@ export default function PublicKnowledgeBrowser({ categorySlug }) {
           )}
 
           {state.data.count > state.pageSize && (
-            <Pagination
+            <Pagination showRange={false}
               className="knowledge-pagination"
-              current={state.page}
+              page={state.page}
               pageSize={state.pageSize}
               total={state.data.count}
-              showSizeChanger={false}
               onChange={searchActive ? setSearchPage : state.setPage}
               aria-label="Phân trang câu hỏi thường gặp"
             />

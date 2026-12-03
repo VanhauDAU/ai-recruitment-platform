@@ -1,277 +1,148 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import {
-  BankOutlined,
-  EditOutlined,
-  FileSyncOutlined,
-  SearchOutlined,
-  TeamOutlined,
-} from '@ant-design/icons'
-import { Alert, Button, Empty, Input, Select, Skeleton } from 'antd'
-import { useEffect, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Building2Icon, FileClockIcon, PencilIcon, UsersIcon } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
 import {
   adminCompanyKeys,
   getAdminCompanies,
   getAdminCompanySummary,
   RECRUITER_VERIFICATION,
 } from '@/entities/company/admin-company'
-import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { getIntlLocale, m } from '@/shared/config/i18n'
+import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
-import { AdminDataActions } from '@/shared/ui/admin'
-import WorkspaceListFooter from '@/shared/ui/workspace-list/WorkspaceListFooter'
-import WorkspaceSortHeader from '@/shared/ui/workspace-list/WorkspaceSortHeader'
-import WorkspaceQuickFilters from '@/shared/ui/workspace-list/WorkspaceQuickFilters'
-import WorkspaceStatusTiles from '@/shared/ui/workspace-list/WorkspaceStatusTiles'
-import AdminCompanyListRow from './AdminCompanyListRow'
-import '@/shared/ui/workspace-list/workspace-list.css'
-import '@/shared/ui/workspace-list/workspace-table.css'
-import '../admin-company-directory.css'
+import { useListParams } from '@/shared/hooks/use-list-params'
+import { formatNumber } from '@/shared/lib/format'
+import { Button, EmptyState, Pagination, QueryState, SearchInput, Select } from '@/shared/ui/core'
+import DataActions from '@/shared/ui/data-table/DataActions'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { FilterChips, Panel, StatTiles, Toolbar } from '@/shared/ui/layout'
+import { companyColumns } from './company-columns'
 
 const PAGE_SIZE = 20
-const EMPTY_PAGE = { count: 0, results: [] }
 const DEFAULT_ORDERING = '-updated_at'
-const FILTER_KEYS = ['q', 'has_owner', 'recruiter_verification_status']
-const formatCount = (value) => (value ?? 0).toLocaleString(getIntlLocale())
 
 const VERIFICATION_OPTIONS = [
   { value: '', label: m.admin_company_list_verification_all() },
   ...Object.entries(RECRUITER_VERIFICATION).map(([value, { label }]) => ({ value, label })),
 ]
-
-const ORDERING_OPTIONS = [
-  { value: '-updated_at', label: m.admin_company_list_order_updated() },
-  { value: 'company_name', label: m.admin_company_list_order_name() },
-  { value: '-company_name', label: m.admin_company_list_order_name_desc() },
-  { value: '-recruiter_count', label: m.admin_company_list_order_recruiters() },
-  { value: '-pending_update_count', label: m.admin_company_list_order_updates() },
-]
-
-// Management checks on `has_owner`; the first tile and chips share the filter.
+// Ô tóm tắt đầu tiên và chip cùng lọc theo `has_owner`; hai ô còn lại mở tab hàng chờ.
 const OWNER_CHIPS = [
-  { value: 'false', label: m.admin_company_list_chip_no_owner(), tone: 'amber' },
-  { value: 'ineligible', label: m.admin_company_list_chip_ineligible(), tone: 'slate' },
+  { value: 'false', label: m.admin_company_list_chip_no_owner() },
+  { value: 'ineligible', label: m.admin_company_list_chip_ineligible() },
+]
+const TAB_TILES = new Set(['updates', 'content-changes'])
+const CSV_COLUMNS = [
+  { key: 'code', label: m.admin_company_list_csv_code() },
+  { key: 'company_name', label: m.admin_company_list_col_company() },
+  { key: 'tax_code', label: m.admin_company_list_csv_tax_code() },
+  { label: m.admin_company_list_csv_owner(), value: (row) => row.owners?.[0]?.full_name || row.owners?.[0]?.email || '' },
+  { key: 'recruiter_count', label: m.admin_company_list_col_recruiters() },
+  { key: 'pending_update_count', label: m.admin_company_list_col_updates() },
+  { key: 'updated_at', label: m.admin_company_list_col_updated() },
 ]
 
 export default function AdminCompanyDirectory({ onOpenTab }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const filters = Object.fromEntries(FILTER_KEYS.map((key) => [key, searchParams.get(key) || '']))
-  const ordering = searchParams.get('ordering') || DEFAULT_ORDERING
-  const page = Number(searchParams.get('page') || 1) || 1
-  const [searchInput, setSearchInput] = useState(filters.q)
-  const params = Object.fromEntries(
-    Object.entries({ ...filters, ordering, page }).filter(([, value]) => value !== ''),
-  )
-  const companiesQuery = useQuery({
+  const list = useListParams({ keys: ['q', 'has_owner', 'recruiter_verification_status', 'ordering'] })
+  const ordering = list.filters.ordering || DEFAULT_ORDERING
+  const params = { ...list.params, ordering }
+  const query = useQuery({
     queryKey: adminCompanyKeys.list(params),
     queryFn: ({ signal }) => getAdminCompanies(params, { signal }),
-    // Keep the rows on screen while the next page, filter or order loads.
     placeholderData: keepPreviousData,
   })
-  const summaryQuery = useQuery({
+  const summary = useQuery({
     queryKey: adminCompanyKeys.summary,
     queryFn: ({ signal }) => getAdminCompanySummary({ signal }),
   })
-  const companies = companiesQuery.data || EMPTY_PAGE
-  const summary = summaryQuery.data
-  const summaryCount = (key) => (summary ? formatCount(summary[key]) : undefined)
+  const rows = query.data?.results || []
+  const tileCount = (key) => (summary.data ? formatNumber(summary.data[key] ?? 0) : undefined)
 
-  useEffect(() => setSearchInput(filters.q), [filters.q])
-
-  useEffect(() => {
-    const normalized = searchInput.trim()
-    if (normalized === filters.q) return undefined
-    const timeoutId = window.setTimeout(() => {
-      const next = new URLSearchParams(searchParams)
-      if (normalized) next.set('q', normalized)
-      else next.delete('q')
-      next.delete('page')
-      setSearchParams(next, { replace: true })
-    }, 400)
-    return () => window.clearTimeout(timeoutId)
-  }, [filters.q, searchInput, searchParams, setSearchParams])
-
-  function patchParams(changes, { resetPage = true } = {}) {
-    const next = new URLSearchParams(searchParams)
-    Object.entries(changes).forEach(([key, value]) => {
-      if (value == null || value === '') next.delete(key)
-      else next.set(key, String(value))
-    })
-    if (resetPage) next.delete('page')
-    setSearchParams(next)
-  }
-
-  function chooseTile(value) {
-    if (value === 'updates' || value === 'content-changes') onOpenTab?.(value)
-    else patchParams({ has_owner: value })
-  }
-
-  function clearFilters() {
-    setSearchInput('')
-    patchParams(Object.fromEntries(FILTER_KEYS.map((key) => [key, null])))
-  }
-
-  function openCompany(company) {
-    navigate(adminPath(`/cong-ty/${company.public_id}`), {
-      state: {
-        origin: {
-          pathname: location.pathname,
-          search: location.search,
-          label: m.admin_company_list_origin_label(),
-        },
-      },
-    })
-  }
-
-  function openUpdates(company) {
-    navigate(adminPath(`/cong-ty?tab=updates&company=${encodeURIComponent(company.public_id)}`))
-  }
-
-  const sortBy = (value) => patchParams({ ordering: value === DEFAULT_ORDERING ? null : value })
-  const results = companies.results || []
-  const hasFilters = FILTER_KEYS.some((key) => filters[key])
-  const firstRow = (page - 1) * PAGE_SIZE + 1
-  const lastRow = Math.min(page * PAGE_SIZE, companies.count || 0)
+  const openCompany = (company) => navigate(adminPath(`/cong-ty/${company.public_id}`), {
+    state: { origin: { pathname: location.pathname, search: location.search, label: m.admin_company_list_origin_label() } },
+  })
+  const columns = companyColumns({
+    onOpen: openCompany,
+    onOpenUpdates: (company) => navigate(adminPath(`/cong-ty?tab=updates&company=${encodeURIComponent(company.public_id)}`)),
+  })
+  const table = (data) => (
+    <DataTable
+      columns={columns}
+      rows={data}
+      loading={query.isPending}
+      onRowClick={openCompany}
+      ordering={ordering}
+      // Bỏ sắp xếp thì về mặc định; đang ở mặc định thì đảo chiều để cột thời điểm vẫn sắp tăng được.
+      onOrderingChange={(next) => list.setOrdering(next === DEFAULT_ORDERING ? '' : next || (ordering === DEFAULT_ORDERING ? 'updated_at' : ''))}
+      caption={m.admin_company_list_tab_directory()}
+      className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
+    />
+  )
 
   return (
-    <div className="wt-page">
-      <div className="acl-tiles">
-        <WorkspaceStatusTiles
-          ariaLabel={m.admin_company_list_tiles_aria()}
-          value={filters.has_owner}
-          onChange={chooseTile}
-          items={[
-            { key: 'all', value: '', label: m.admin_company_list_tile_all(), icon: <BankOutlined />, count: summaryCount('total') },
-            { key: 'owner', value: 'not_single', label: m.admin_company_list_tile_owner_review(), icon: <TeamOutlined />, count: summaryCount('companies_without_single_owner') },
-            { key: 'updates', value: 'updates', label: m.admin_company_list_tile_updates(), icon: <FileSyncOutlined />, count: summaryCount('pending_update_requests') },
-            { key: 'content', value: 'content-changes', label: m.admin_company_list_tile_content(), icon: <EditOutlined />, count: summaryCount('unreviewed_content_changes') },
-          ]}
-        />
-      </div>
-
-      <div className="wt-table wt-table--compact acl-table">
-        <div className="wt-toolbar">
-          <WorkspaceQuickFilters
+    <div className="grid gap-4">
+      <StatTiles
+        ariaLabel={m.admin_company_list_tiles_aria()}
+        value={list.filters.has_owner}
+        onChange={(value) => (TAB_TILES.has(value) ? onOpenTab?.(value) : list.set({ has_owner: value }))}
+        items={[
+          { key: 'all', value: '', label: m.admin_company_list_tile_all(), icon: <Building2Icon aria-hidden />, count: tileCount('total') },
+          { key: 'owner', value: 'not_single', label: m.admin_company_list_tile_owner_review(), icon: <UsersIcon aria-hidden />, count: tileCount('companies_without_single_owner') },
+          { key: 'updates', value: 'updates', label: m.admin_company_list_tile_updates(), icon: <FileClockIcon aria-hidden />, count: tileCount('pending_update_requests') },
+          { key: 'content', value: 'content-changes', label: m.admin_company_list_tile_content(), icon: <PencilIcon aria-hidden />, count: tileCount('unreviewed_content_changes') },
+        ]}
+      />
+      <Panel flush>
+        <Toolbar
+          start={(
+            <SearchInput
+              value={list.search}
+              onChange={list.setSearch}
+              aria-label={m.admin_company_list_search_aria()}
+              placeholder={m.admin_company_list_search_placeholder()}
+            />
+          )}
+          end={(
+            <DataActions
+              rows={rows}
+              columns={CSV_COLUMNS}
+              filename={`cong-ty-trang-${list.page}`}
+              exportLabel={m.admin_company_list_export_scope({ count: rows.length, page: list.page })}
+              onRefresh={() => Promise.all([query.refetch(), summary.refetch()])}
+              refreshing={query.isFetching || summary.isFetching}
+            />
+          )}
+        >
+          <Select
+            aria-label={m.admin_company_list_verification_aria()}
+            value={list.filters.recruiter_verification_status}
+            options={VERIFICATION_OPTIONS}
+            onChange={(value) => list.set({ recruiter_verification_status: value })}
+          />
+          <FilterChips
             label={m.admin_company_list_quick_label()}
             ariaLabel={m.admin_company_list_quick_aria()}
             items={OWNER_CHIPS}
-            value={filters.has_owner}
-            onChange={(value) => patchParams({ has_owner: value })}
-            clearLabel={m.admin_company_list_clear_filters()}
-            onClear={hasFilters ? clearFilters : undefined}
+            value={list.filters.has_owner}
+            onChange={(value) => list.set({ has_owner: value })}
           />
-          <div className="wt-filters">
-            <Select
-              aria-label={m.admin_company_list_verification_aria()}
-              onChange={(value) => patchParams({ recruiter_verification_status: value })}
-              options={VERIFICATION_OPTIONS}
-              value={filters.recruiter_verification_status}
-            />
-            <Select
-              aria-label={m.admin_company_list_sort_aria()}
-              onChange={sortBy}
-              options={ORDERING_OPTIONS}
-              value={ORDERING_OPTIONS.some((option) => option.value === ordering) ? ordering : undefined}
-              placeholder={m.admin_company_list_sort_by_column()}
-            />
-            <Input
-              allowClear
-              type="search"
-              className="wt-filters__search"
-              aria-label={m.admin_company_list_search_aria()}
-              prefix={<SearchOutlined className="text-slate-400" aria-hidden />}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder={m.admin_company_list_search_placeholder()}
-              value={searchInput}
-            />
-            <div className="wt-filters__extra">
-              <AdminDataActions
-                iconOnly
-                columns={[
-                  { key: 'code', label: m.admin_company_list_csv_code() },
-                  { key: 'company_name', label: m.admin_company_list_col_company() },
-                  { key: 'tax_code', label: m.admin_company_list_csv_tax_code() },
-                  { label: m.admin_company_list_csv_owner(), value: (row) => row.owners?.[0]?.full_name || row.owners?.[0]?.email || '' },
-                  { key: 'recruiter_count', label: m.admin_company_list_col_recruiters() },
-                  { key: 'pending_update_count', label: m.admin_company_list_col_updates() },
-                  { key: 'updated_at', label: m.admin_company_list_col_updated() },
-                ]}
-                exportLabel={m.admin_company_list_export_label()}
-                exportScopeLabel={m.admin_company_list_export_scope({ count: results.length, page })}
-                filename={`cong-ty-trang-${page}`}
-                onRefresh={() => Promise.all([companiesQuery.refetch(), summaryQuery.refetch()])}
-                refreshing={companiesQuery.isFetching || summaryQuery.isFetching}
-                rows={results}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="wt-head">
-          <span><WorkspaceSortHeader defaultOrdering={DEFAULT_ORDERING} field="company_name" ordering={ordering} onSort={sortBy}>{m.admin_company_list_col_company()}</WorkspaceSortHeader></span>
-          <span><WorkspaceSortHeader defaultOrdering={DEFAULT_ORDERING} field="owner_count" ordering={ordering} onSort={sortBy}>{m.admin_company_list_col_owner()}</WorkspaceSortHeader></span>
-          <span><WorkspaceSortHeader defaultOrdering={DEFAULT_ORDERING} field="recruiter_count" ordering={ordering} onSort={sortBy}>{m.admin_company_list_col_recruiters()}</WorkspaceSortHeader></span>
-          <span><WorkspaceSortHeader defaultOrdering={DEFAULT_ORDERING} field="pending_update_count" ordering={ordering} onSort={sortBy}>{m.admin_company_list_col_updates()}</WorkspaceSortHeader></span>
-          <span><WorkspaceSortHeader defaultOrdering={DEFAULT_ORDERING} field="updated_at" ordering={ordering} onSort={sortBy}>{m.admin_company_list_col_updated()}</WorkspaceSortHeader></span>
-          <span>{m.admin_company_list_col_actions()}</span>
-        </div>
-
-        {companiesQuery.isError && (
-          <div className="p-3">
-            <Alert
-              action={<Button onClick={() => companiesQuery.refetch()}>{m.admin_company_list_retry()}</Button>}
-              description={getApiErrorMessage(companiesQuery.error)}
-              showIcon
-              title={m.admin_company_list_load_error()}
-              type="error"
-            />
+          {list.hasFilters && <Button size="sm" variant="ghost" onClick={list.clear}>{m.admin_company_list_clear_filters()}</Button>}
+        </Toolbar>
+        <QueryState
+          query={query}
+          skeleton={table([])}
+          errorTitle={m.admin_company_list_load_error()}
+          empty={<EmptyState icon={<Building2Icon />} title={m.admin_company_list_empty()} />}
+        >
+          {(page) => table(page.results)}
+        </QueryState>
+        {summary.isError && <p className="border-t border-line px-4 py-2 text-xs text-fg-muted">{m.admin_company_list_summary_error()}</p>}
+        {query.data?.count > PAGE_SIZE && (
+          <div className="border-t border-line px-4 py-3">
+            <Pagination page={list.page} pageSize={PAGE_SIZE} total={query.data.count} onChange={list.setPage} />
           </div>
         )}
-
-        {companiesQuery.isLoading ? (
-          <div aria-label={m.admin_company_list_loading_aria()}>
-            {[1, 2, 3, 4].map((item) => (
-              <div key={item} className="wt-row">
-                <Skeleton active avatar title={{ width: '40%' }} paragraph={{ rows: 1 }} className="acl-skeleton" />
-              </div>
-            ))}
-          </div>
-        ) : results.length === 0 && !companiesQuery.isError ? (
-          <div className="wt-empty">
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={m.admin_company_list_empty()} />
-          </div>
-        ) : (
-          <div
-            aria-busy={companiesQuery.isFetching}
-            className={`transition-opacity ${companiesQuery.isPlaceholderData ? 'opacity-60' : ''}`}
-          >
-            {results.map((company) => (
-              <AdminCompanyListRow
-                key={company.public_id}
-                company={company}
-                onOpen={openCompany}
-                onOpenUpdates={openUpdates}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {summaryQuery.isError && (
-        <span className="text-xs text-amber-700">{m.admin_company_list_summary_error()}</span>
-      )}
-
-      {companies.count > 0 && (
-        <WorkspaceListFooter
-          summary={m.admin_company_list_range({ first: firstRow, last: lastRow, total: formatCount(companies.count) })}
-          page={page}
-          pageSize={PAGE_SIZE}
-          total={companies.count}
-          onChange={(nextPage) => patchParams({ page: nextPage }, { resetPage: false })}
-        />
-      )}
+      </Panel>
     </div>
   )
 }

@@ -1,5 +1,4 @@
-import { CheckCircleFilled, EnvironmentOutlined, EyeInvisibleOutlined, HeartFilled, HeartOutlined } from '@ant-design/icons'
-import { Tooltip } from 'antd'
+import { CircleCheckIcon, EyeOffIcon, HeartIcon, MapPinIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import {
   formatLocations,
@@ -13,6 +12,7 @@ import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
 import { m } from '@/shared/config/i18n'
 import { recommendationReasons } from '../model/recommendation-reasons'
 import './home-recommendations.css'
+import { Tooltip } from '@/shared/ui/core'
 
 // Thẻ gọn của khối gợi ý ở trang chủ; trang "Việc làm phù hợp" dùng MatchingJobCard.
 export default function CandidateRecommendationCard({ hidePending, job, onHide }) {
@@ -43,7 +43,7 @@ export default function CandidateRecommendationCard({ hidePending, job, onHide }
           </div>
 
           <div className="reco-card__actions">
-            <Tooltip title={saveLabel}>
+            <Tooltip content={saveLabel}>
               <button
                 type="button"
                 aria-label={saveLabel}
@@ -52,10 +52,10 @@ export default function CandidateRecommendationCard({ hidePending, job, onHide }
                 onClick={() => toggleSaved()}
                 className="reco-card__action"
               >
-                {saved ? <HeartFilled /> : <HeartOutlined />}
+                {saved ? <HeartIcon fill="currentColor" /> : <HeartIcon />}
               </button>
             </Tooltip>
-            <Tooltip title={m.candidate_reco_hide()}>
+            <Tooltip content={m.candidate_reco_hide()}>
               <button
                 type="button"
                 aria-label={m.candidate_reco_hide()}
@@ -63,7 +63,7 @@ export default function CandidateRecommendationCard({ hidePending, job, onHide }
                 onClick={() => onHide(job)}
                 className="reco-card__action reco-card__action--hide"
               >
-                <EyeInvisibleOutlined />
+                <EyeOffIcon />
               </button>
             </Tooltip>
           </div>
@@ -73,7 +73,7 @@ export default function CandidateRecommendationCard({ hidePending, job, onHide }
           <span className="reco-card__pill reco-card__pill--salary">{formatSalary(job)}</span>
           {location && (
             <span className="reco-card__pill">
-              <EnvironmentOutlined />
+              <MapPinIcon />
               <span className="truncate">{location}</span>
             </span>
           )}
@@ -84,7 +84,7 @@ export default function CandidateRecommendationCard({ hidePending, job, onHide }
           <ul className="reco-card__reasons" aria-label={m.candidate_reco_home_reasons()}>
             {reasons.map((reason) => (
               <li key={reason}>
-                <CheckCircleFilled />
+                <CircleCheckIcon fill="currentColor" stroke="#fff" />
                 {reason}
               </li>
             ))}

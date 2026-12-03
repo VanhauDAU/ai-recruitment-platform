@@ -76,7 +76,7 @@
 }
 
 /* Ant Design icons kế thừa màu nút, không còn xanh link. */
-.blog-share-rail__button .anticon {
+.blog-share-rail__button .lucide {
   color: inherit !important;
   font-size: 1rem;
   line-height: 1;

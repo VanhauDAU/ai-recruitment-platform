@@ -1,5 +1,4 @@
-import { HolderOutlined } from '@ant-design/icons'
-import { Button, Modal, Slider } from 'antd'
+import { GripVerticalIcon } from 'lucide-react'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -7,12 +6,13 @@ import { useState } from 'react'
 import { getSectionDisplayName } from '@/entities/cv/cv'
 import { getRegionLabel } from '../../model/region-labels'
 import LayoutResizeControls from '../LayoutResizeControls'
+import { Button, Dialog, Slider } from '@/shared/ui/core'
 
 function MiniSection({ instanceId, title, onLocate }) {
   const sortable = useSortable({ id: `mini-section:${instanceId}` })
   return <button ref={sortable.setNodeRef} {...sortable.attributes} {...sortable.listeners} type="button" aria-label={`Khối bố cục ${title}`} onClick={() => onLocate?.(instanceId)} style={{ transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition }} className={`flex w-full min-w-0 cursor-grab items-center justify-between gap-1 rounded-md border bg-white px-1.5 py-1.5 text-left text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-50 ${sortable.isDragging ? 'opacity-40' : ''} ${sortable.isOver && !sortable.isDragging ? 'border-emerald-500 ring-1 ring-emerald-400' : 'border-slate-200'}`}>
     <span className="truncate">{title}</span>
-    <HolderOutlined className="shrink-0 text-slate-300" aria-hidden="true" />
+    <GripVerticalIcon className="shrink-0" aria-hidden="true" />
   </button>
 }
 
@@ -43,6 +43,6 @@ export default function LayoutPanel({ regions, capabilities, onResize, sections,
       <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-1.5 shadow-inner">{rows.map(([row, rowRegions]) => <div key={row} className="flex gap-1">{rowRegions.map((region) => <MiniRegion key={region.id} region={region} titles={titles} onLocate={onLocate} />)}</div>)}</div>
     </section>
     <LayoutResizeControls regions={regions} capabilities={capabilities} onResize={onResize} />
-    <Modal open={guide} footer={null} onCancel={() => setGuide(false)} title="Hướng dẫn tùy chỉnh bố cục"><p className="font-semibold">Với tính năng Tùy chỉnh bố cục, bạn có thể:</p><ol className="mt-3 list-decimal space-y-2 pl-5"><li>Kéo khối trong sơ đồ (hoặc kéo mục ngay trên CV) để đổi vị trí, chuyển cột</li><li>Điều chỉnh độ rộng một cột trong CV</li><li>Điều chỉnh lề A4 để tối ưu không gian</li></ol></Modal>
+    <Dialog open={guide} onClose={() => setGuide(false)} title="Hướng dẫn tùy chỉnh bố cục"><p className="font-semibold">Với tính năng Tùy chỉnh bố cục, bạn có thể:</p><ol className="mt-3 list-decimal space-y-2 pl-5"><li>Kéo khối trong sơ đồ (hoặc kéo mục ngay trên CV) để đổi vị trí, chuyển cột</li><li>Điều chỉnh độ rộng một cột trong CV</li><li>Điều chỉnh lề A4 để tối ưu không gian</li></ol></Dialog>
   </div>
 }

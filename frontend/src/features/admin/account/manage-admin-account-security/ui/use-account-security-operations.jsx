@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Form, Select } from 'antd'
 import { useState } from 'react'
 import {
   adminAccountKeys,
@@ -11,11 +10,13 @@ import {
   revokeAccountSessions,
 } from '@/entities/account/admin-account'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { useAppForm } from '@/shared/lib/forms'
 import { message } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ImpactFacts from '@/shared/ui/confirm-action/ImpactFacts'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 import useImpactConfirmation from '@/shared/ui/confirm-action/use-impact-confirmation'
+import { FormField, Select } from '@/shared/ui/core'
 import { statusImpactBreakdown, statusImpactFacts } from '../model/status-impact-facts'
 import {
   effectDescription,
@@ -32,6 +33,8 @@ const VIOLATION_OPTIONS = [
   { value: 'legal', label: 'Yêu cầu pháp lý' },
   { value: 'other', label: 'Khác' },
 ]
+
+const EMPTY_AUDIT = { reason: '', enforcement_evidence: '', violation_category: '' }
 
 const SUCCESS_MESSAGES = {
   sessions: 'Đã thu hồi toàn bộ phiên đăng nhập.',
@@ -57,16 +60,16 @@ export default function useAccountSecurityOperations({
   allowResourceRelease = false,
 }) {
   const queryClient = useQueryClient()
-  const [form] = Form.useForm()
+  const form = useAppForm({ defaultValues: EMPTY_AUDIT })
   const [operation, setOperation] = useState(null)
   const requiresResourceReview = Boolean(account.status_enforcement?.requires_resource_review)
 
   const close = () => {
     setOperation(null)
-    form.resetFields()
+    form.reset()
   }
   const open = (next) => {
-    form.resetFields()
+    form.reset()
     setOperation({ ...next, beforeStatus: account.status })
   }
 
@@ -107,13 +110,7 @@ export default function useAccountSecurityOperations({
     previewKey: operation ? `${operation.kind}:${operation.status || ''}` : '',
   })
 
-  const submit = async () => {
-    let values
-    try {
-      values = await form.validateFields()
-    } catch {
-      return
-    }
+  const submit = async (values) => {
     try {
       if (!(await impactState.submit(values))) return
       message.success(SUCCESS_MESSAGES[operation.kind] || `${operationTitle(operation)} thành công.`)
@@ -150,6 +147,7 @@ export default function useAccountSecurityOperations({
 
   const dialog = (
     <ActionDialog
+      form={form}
       loading={impactState.submitting}
       onCancel={close}
       onSubmit={submit}
@@ -177,33 +175,26 @@ export default function useAccountSecurityOperations({
         notes={notes}
         onRetry={impactState.reload}
       />
-      <Form form={form} layout="vertical" requiredMark initialValues={{ reason: '', enforcement_evidence: '' }}>
-        <div className="action-dialog__fields">
-          {operation?.status === 'banned' && (
-            <Form.Item
-              name="violation_category"
-              label="Nhóm vi phạm"
-              rules={[{ required: true, message: 'Chọn nhóm vi phạm.' }]}
-            >
-              <Select placeholder="Chọn nhóm vi phạm đã xác minh" options={VIOLATION_OPTIONS} />
-            </Form.Item>
-          )}
+      <div className="action-dialog__fields">
+        {operation?.status === 'banned' && (
+          <FormField name="violation_category" label="Nhóm vi phạm" rules={{ required: 'Chọn nhóm vi phạm.' }}>
+            <Select placeholder="Chọn nhóm vi phạm đã xác minh" options={VIOLATION_OPTIONS} />
+          </FormField>
+        )}
+        <ReasonField
+          description="Ghi vào nhật ký quản trị."
+          label="Lý do xử lý"
+          presets={operationReasonPresets(operation)}
+        />
+        {requiresEvidence && (
           <ReasonField
-            extra="Ghi vào nhật ký quản trị."
-            label="Lý do xử lý"
-            presets={operationReasonPresets(operation)}
+            description="Nguồn đối chiếu, mã ticket hoặc biên bản. Không ghi mật khẩu, mã OTP."
+            label="Bằng chứng xử lý"
+            minLength={20}
+            name="enforcement_evidence"
           />
-          {requiresEvidence && (
-            <ReasonField
-              extra="Nguồn đối chiếu, mã ticket hoặc biên bản. Không ghi mật khẩu, mã OTP."
-              label="Bằng chứng xử lý"
-              minLength={20}
-              name="enforcement_evidence"
-              rows={3}
-            />
-          )}
-        </div>
-      </Form>
+        )}
+      </div>
     </ActionDialog>
   )
 

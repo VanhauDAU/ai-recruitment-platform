@@ -1,0 +1,130 @@
+/* Phần riêng của khung quản trị trên AppShell (khung tối như cổng NTD). */
+@layer components {
+  .admin-brand { display: flex; min-width: 0; align-items: center; gap: 8px; }
+  .admin-brand__product {
+    flex: none;
+    padding: 1px 6px;
+    border: 1px solid var(--ds-chrome-line);
+    border-radius: 6px;
+    color: var(--ds-chrome-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  /* Ô tìm trang trên thanh trên (mở bảng lệnh). */
+  .admin-search {
+    display: inline-flex;
+    width: min(320px, 100%);
+    height: 34px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    border: 1px solid var(--ds-chrome-line);
+    border-radius: var(--ds-radius);
+    background: rgb(255 255 255 / 0.06);
+    color: var(--ds-chrome-muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .admin-search:hover { background: var(--ds-chrome-hover); color: var(--ds-chrome-fg); }
+  .admin-search:focus-visible { outline: 2px solid rgb(255 255 255 / 0.6); outline-offset: 2px; }
+  .admin-search > svg { width: 16px; height: 16px; flex: none; }
+  .admin-search__label { min-width: 0; flex: 1 1 auto; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-search kbd { padding: 0 5px; border: 1px solid var(--ds-chrome-line); border-radius: 4px; font: inherit; font-size: 11px; }
+
+  .admin-account {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 8px;
+    margin-left: 4px;
+    padding: 3px 8px 3px 3px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ds-chrome-fg);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .admin-account:hover { background: var(--ds-chrome-hover); }
+  .admin-account:focus-visible { outline: 2px solid rgb(255 255 255 / 0.6); outline-offset: 2px; }
+  .admin-account__text { display: flex; min-width: 0; max-width: 160px; flex-direction: column; font-size: 13px; line-height: 1.3; }
+  .admin-account__text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-account__text span { color: var(--ds-chrome-muted); font-size: 11.5px; }
+
+  @media (max-width: 767.98px) {
+    .admin-search { width: 34px; justify-content: center; padding: 0; }
+    .admin-search__label,
+    .admin-search kbd,
+    .admin-account__text,
+    .admin-create__label { display: none; }
+    .admin-account { padding: 2px; }
+  }
+
+  /* Chuông hàng chờ. */
+  .admin-bell__trigger { position: relative; }
+  .admin-bell__count { position: absolute; top: -3px; right: -5px; pointer-events: none; box-shadow: 0 0 0 2px var(--ds-chrome); }
+  .admin-bell__head { display: grid; gap: 2px; padding: 12px 16px 10px; border-bottom: 1px solid var(--ds-line); font-size: 14px; }
+  .admin-bell__head span,
+  .admin-bell__empty { color: var(--ds-fg-muted); font-size: 12px; }
+  .admin-bell__list { display: grid; max-height: min(360px, 60dvh); margin: 0; padding: 6px; overflow-y: auto; list-style: none; font-variant-numeric: tabular-nums; }
+  .admin-bell__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 8px 8px 9px;
+    border-left: 3px solid transparent;
+    border-radius: var(--ds-radius);
+    color: var(--ds-fg);
+    text-decoration: none;
+  }
+  .admin-bell__item:hover,
+  .admin-bell__item:focus-visible { background: var(--ds-subtle); color: var(--ds-fg); }
+  .admin-bell__item[data-tone='critical'] { border-left-color: var(--ds-danger); }
+  .admin-bell__item[data-tone='warning'] { border-left-color: var(--ds-warning); }
+  .admin-bell__item-main { display: grid; min-width: 0; }
+  .admin-bell__item-label { font-size: 13px; font-weight: 600; }
+  .admin-bell__item-meta { display: inline-flex; align-items: center; gap: 4px; color: var(--ds-fg-muted); font-size: 11.5px; }
+  .admin-bell__item-meta > svg { width: 12px; height: 12px; }
+  .admin-bell__item[data-tone='critical'] .admin-bell__item-meta { color: var(--ds-danger); }
+  .admin-bell__empty { display: flex; align-items: center; gap: 6px; margin: 0; padding: 16px; }
+  .admin-bell__empty > svg { width: 16px; height: 16px; color: var(--ds-success); }
+  .admin-bell__foot { padding: 10px 16px; border-top: 1px solid var(--ds-line); font-size: 13px; }
+
+  /* Bảng lệnh ⌘K. */
+  .admin-palette { --ds-dialog-width: 560px; top: 12vh; transform: translateX(-50%); }
+  .admin-palette[data-starting-style],
+  .admin-palette[data-ending-style] { transform: translateX(-50%) scale(0.98); }
+  .admin-palette__body { display: grid; gap: 8px; padding: 12px; }
+  .admin-palette__search {
+    display: flex;
+    height: 44px;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    border: 1px solid var(--ds-line-strong);
+    border-radius: var(--ds-radius);
+    color: var(--ds-fg-subtle);
+  }
+  .admin-palette__search:focus-within { border-color: var(--ds-brand); box-shadow: 0 0 0 3px var(--ds-brand-ring); }
+  .admin-palette__search > svg { width: 18px; height: 18px; flex: none; }
+  .admin-palette__search input { min-width: 0; flex: 1 1 auto; border: 0; background: transparent; color: var(--ds-fg); font: inherit; font-size: 15px; outline: none; }
+  .admin-palette__results { display: grid; max-height: min(420px, 55dvh); margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+  .admin-palette__item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: var(--ds-radius); color: var(--ds-fg); text-decoration: none; }
+  .admin-palette__item[data-active] { background: var(--ds-brand-soft); color: var(--ds-brand-strong); }
+  .admin-palette__label { font-weight: 600; }
+  .admin-palette__trail { min-width: 0; flex: 1 1 auto; overflow: hidden; color: var(--ds-fg-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-palette__empty { margin: 0; padding: 20px 8px; color: var(--ds-fg-muted); text-align: center; }
+  .admin-palette__hint { margin: 0; padding: 4px 4px 0; color: var(--ds-fg-faint); font-size: 12px; }
+  @media (max-width: 639.98px) {
+    .admin-palette { top: auto; transform: none; }
+    .admin-palette[data-starting-style],
+    .admin-palette[data-ending-style] { transform: translateY(100%); }
+    .admin-palette__hint { display: none; }
+  }
+}

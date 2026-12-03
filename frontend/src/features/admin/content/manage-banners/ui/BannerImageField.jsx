@@ -1,39 +1,42 @@
-import { DeleteOutlined, UploadOutlined } from '@ant-design/icons'
-import { Button, Upload } from 'antd'
+import { Trash2Icon } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useFormContext, useWatch } from 'react-hook-form'
 import { HOME_HERO_PLACEMENT, uploadAdminBannerImage } from '@/entities/content/banner'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { message } from '@/shared/lib/toast'
+import { Button, FileDrop } from '@/shared/ui/core'
 import { CROP_ASPECTS, CROP_OUTPUT_WIDTH, cropToFile } from '../model/crop-image'
 import BannerImageCropper from './BannerImageCropper'
 
 const ACCEPT = 'image/jpeg,image/png,image/webp'
 
 /**
- * Chọn ảnh -> cắt/căn theo khung của loại slide -> tải lên ngay.
- * Form chỉ giữ đường dẫn lưu trữ (`image_path`) và URL xem trước (`image_preview`).
- * `kind`/`placement` đọc lúc tải để luôn khớp giá trị đang có trong form.
+ * Chọn ảnh -> cắt/căn theo khung của loại slide -> tải lên ngay. Control của ô `image_path` (đường
+ * dẫn lưu trữ); URL xem trước ghi vào `image_preview`. `kind`/`placement` đọc lúc tải để khớp form.
  */
-export default function BannerImageField({ form, hint }) {
+export default function BannerImageField({ onChange, hint }) {
+  const { getValues, setValue } = useFormContext()
+  const preview = useWatch({ name: 'image_preview' })
   const [uploading, setUploading] = useState(false)
   const [pending, setPending] = useState(null)
-  const preview = form.getFieldValue('image_preview')
 
   useEffect(() => () => pending && URL.revokeObjectURL(pending.source), [pending])
 
   function currentTarget() {
-    const placement = form.getFieldValue('placement') || HOME_HERO_PLACEMENT
-    const kind = form.getFieldValue('kind') || 'promo'
-    return { placement, kind }
+    return { placement: getValues('placement') || HOME_HERO_PLACEMENT, kind: getValues('kind') || 'promo' }
+  }
+
+  function setImage(path, url) {
+    onChange(path)
+    setValue('image_preview', url)
   }
 
   async function upload(file) {
     setUploading(true)
     try {
       const saved = await uploadAdminBannerImage(file, currentTarget())
-      form.setFieldsValue({ image_path: saved.path, image_preview: saved.url })
-      form.setFields([{ name: 'image_path', errors: [] }])
+      setImage(saved.path, saved.url)
       setPending(null)
     } catch (error) {
       message.error(getApiErrorMessage(error, m.admin_banner_upload_failed()))
@@ -42,11 +45,7 @@ export default function BannerImageField({ form, hint }) {
     }
   }
 
-  function choose(file) {
-    if (!ACCEPT.split(',').includes(file.type)) {
-      message.error(m.admin_banner_image_type())
-      return Upload.LIST_IGNORE
-    }
+  function choose([file]) {
     const { placement, kind } = currentTarget()
     // Chỉ carousel trang chủ có khung cố định; vị trí khác giữ nguyên ảnh gốc.
     if (placement === HOME_HERO_PLACEMENT && CROP_ASPECTS[kind]) {
@@ -54,7 +53,6 @@ export default function BannerImageField({ form, hint }) {
     } else {
       upload(file)
     }
-    return Upload.LIST_IGNORE
   }
 
   async function confirmCrop(area) {
@@ -63,24 +61,27 @@ export default function BannerImageField({ form, hint }) {
   }
 
   return (
-    <div className="space-y-2">
-      {preview && (
-        <img src={preview} alt="" className="max-h-28 w-full rounded-md border border-slate-200 bg-slate-50 object-contain" />
-      )}
+    <div className="flex flex-col gap-2">
+      {preview && <img src={preview} alt="" className="max-h-28 w-full rounded-lg border border-line bg-subtle object-contain" />}
       <div className="flex flex-wrap items-center gap-2">
-        <Upload accept={ACCEPT} showUploadList={false} beforeUpload={choose}>
-          <Button icon={<UploadOutlined />} loading={uploading && !pending}>
-            {preview ? m.admin_banner_image_replace() : m.admin_banner_image_upload()}
-          </Button>
-        </Upload>
+        <FileDrop
+          compact
+          accept={ACCEPT}
+          disabled={uploading}
+          title={preview ? m.admin_banner_image_replace() : m.admin_banner_image_upload()}
+          hint={hint}
+          className="flex-1"
+          onFiles={choose}
+          onReject={() => message.error(m.admin_banner_image_type())}
+        />
         {preview && (
-          <Button type="text" danger icon={<DeleteOutlined />} onClick={() => form.setFieldsValue({ image_path: '', image_preview: '' })}>
+          <Button variant="ghost" size="sm" danger icon={<Trash2Icon aria-hidden />} onClick={() => setImage('', '')}>
             {m.admin_banner_image_remove()}
           </Button>
         )}
       </div>
-      <p className="text-xs text-slate-500">{hint}</p>
       <BannerImageCropper
+        key={pending?.source}
         source={pending?.source}
         aspect={pending ? CROP_ASPECTS[pending.kind] : 1}
         recommendedWidth={pending ? CROP_OUTPUT_WIDTH[pending.kind] : 0}

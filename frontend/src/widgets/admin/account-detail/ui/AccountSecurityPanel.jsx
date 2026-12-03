@@ -1,220 +1,181 @@
-import { DownOutlined, KeyOutlined, LockOutlined, StopOutlined, WarningOutlined } from '@ant-design/icons'
-import { useQuery } from '@tanstack/react-query'
-import { Button, Table } from 'antd'
-import { useEffect, useState } from 'react'
-import {
-  ACCOUNT_STATUS_LABELS,
-  adminAccountKeys,
-  formatAdminDate,
-  getAdminAccountSessions,
-  resendAdminAccountVerification,
-} from '@/entities/account/admin-account'
+import { BanIcon, KeyRoundIcon, LockIcon, TriangleAlertIcon } from 'lucide-react'
+import { useState } from 'react'
+import { ACCOUNT_STATUS_LABELS, resendAdminAccountVerification } from '@/entities/account/admin-account'
 import { useAccountSecurityOperations } from '@/features/admin/account/manage-admin-account-security'
 import { ChangeAccountEmailButton, IdentityRecoveryGuide } from '@/features/admin/account/recover-account-identity'
 import { SendAccountPasswordResetButton } from '@/features/admin/account/send-account-password-reset'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
+import { cx } from '@/shared/lib/cx'
 import { message } from '@/shared/lib/toast'
-
-const STATUS_TONES = { active: 'good', inactive: 'warn', banned: 'bad', pending: 'muted' }
-
-const SESSION_COLUMNS = [
-  {
-    title: m.admin_security_col_device(),
-    dataIndex: 'device_label',
-    render: (value, row) => (
-      <span className="acc-sec__device">
-        <strong>{value || m.admin_security_unknown_device()}</strong>
-        <span>{[row.portal, row.auth_method].filter(Boolean).join(' · ')}</span>
-      </span>
-    ),
-  },
-  { title: 'IP', dataIndex: 'ip_address', render: (value) => value || '—' },
-  { title: m.admin_security_col_last_seen(), dataIndex: 'last_seen_at', render: (value) => formatAdminDate(value) },
-  {
-    title: m.admin_security_col_status(),
-    key: 'status',
-    render: (_, row) => (
-      <span className="acc-sec__state">
-        <span className={`acc-sec__dot is-${row.revoked_at ? 'muted' : 'good'}`} aria-hidden="true" />
-        {row.revoked_at ? m.admin_security_session_revoked() : m.admin_security_session_active()}
-      </span>
-    ),
-  },
-]
-
-function StatusItem({ tone, children }) {
-  return (
-    <li className="acc-sec__item">
-      <span className={`acc-sec__dot is-${tone}`} aria-hidden="true" />
-      {children}
-    </li>
-  )
-}
+import { Button, StatusDot } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
+import { STATUS_TONES } from '../model/presentation'
+import AccountSessions from './AccountSessions'
 
 /** Một tình huống: tên, một câu giải thích, nút cần bấm và (tuỳ chọn) một lối phụ ở chân thẻ. */
 function CaseCard({ icon, title, description, actions, footer, tone = 'default' }) {
   return (
-    <article className={`acc-sec__case is-${tone}`}>
-      <span className="acc-sec__case-icon" aria-hidden="true">{icon}</span>
-      <h3>{title}</h3>
-      <p>{description}</p>
-      <div className="acc-sec__case-actions">{actions}</div>
-      {footer && <div className="acc-sec__case-foot">{footer}</div>}
+    <article className="flex min-w-0 flex-col rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong">
+      <span
+        aria-hidden
+        className={cx(
+          'inline-flex size-9 items-center justify-center rounded-lg [&>svg]:size-4',
+          tone === 'danger' ? 'bg-danger-soft text-danger' : 'bg-subtle text-fg-muted',
+        )}
+      >
+        {icon}
+      </span>
+      <h3 className="mb-0 mt-3 text-[15px] font-semibold text-fg">{title}</h3>
+      <p className="mb-3.5 mt-1 flex-1 text-[13px] leading-normal text-fg-muted">{description}</p>
+      <div className="flex flex-wrap gap-2">{actions}</div>
+      {footer && (
+        <div className="mt-3 flex flex-wrap items-center gap-1 border-t border-dashed border-line pt-2.5 text-xs text-fg-muted">{footer}</div>
+      )}
     </article>
   )
 }
 
 // Thẻ thứ ba đổi theo trạng thái: đang hoạt động thì xử lý vi phạm, đang khóa thì mở lại, bị cấm thì khôi phục.
 function statusCase(available, start) {
+  const ban = available.ban && (
+    <Button danger aria-label={m.admin_security_action_ban_label()} onClick={start.ban}>{m.admin_security_action_ban()}</Button>
+  )
   if (available.suspend) {
     return {
-      icon: <WarningOutlined />, tone: 'danger',
+      icon: <TriangleAlertIcon />,
+      tone: 'danger',
       title: m.admin_security_case_violation_title(),
       description: m.admin_security_case_violation_desc(),
       actions: (
         <>
           <Button danger aria-label={m.admin_security_action_suspend_label()} onClick={start.suspend}>{m.admin_security_action_suspend()}</Button>
-          {available.ban && <Button danger aria-label={m.admin_security_action_ban_label()} onClick={start.ban}>{m.admin_security_action_ban()}</Button>}
+          {ban}
         </>
       ),
     }
   }
   if (available.reactivate) {
     return {
-      icon: <LockOutlined />,
+      icon: <LockIcon />,
       title: m.admin_security_case_suspended_title(),
       description: available.reactivateBlocked ? m.admin_security_case_suspended_review_desc() : m.admin_security_case_suspended_desc(),
       actions: (
         <>
-          {available.resourceHold && <Button type="primary" onClick={start.resourceHold}>{m.admin_security_action_review()}</Button>}
-          <Button type={available.resourceHold ? 'default' : 'primary'} disabled={available.reactivateBlocked} onClick={start.reactivate}>
+          {available.resourceHold && <Button variant="primary" onClick={start.resourceHold}>{m.admin_security_action_review()}</Button>}
+          <Button variant={available.resourceHold ? 'secondary' : 'primary'} disabled={available.reactivateBlocked} onClick={start.reactivate}>
             {m.admin_security_action_reactivate()}
           </Button>
-          {available.ban && <Button danger aria-label={m.admin_security_action_ban_label()} onClick={start.ban}>{m.admin_security_action_ban()}</Button>}
+          {ban}
         </>
       ),
     }
   }
   if (available.unban) {
     return {
-      icon: <StopOutlined />, tone: 'danger',
+      icon: <BanIcon />,
+      tone: 'danger',
       title: m.admin_security_case_banned_title(),
       description: m.admin_security_case_banned_desc(),
-      actions: <Button type="primary" onClick={start.unban}>{m.admin_security_action_unban()}</Button>,
+      actions: <Button variant="primary" onClick={start.unban}>{m.admin_security_action_unban()}</Button>,
     }
   }
   return null
+}
+
+function StatusBar({ account, onVerify, verifying }) {
+  const sessionCount = account.active_session_count || 0
+  return (
+    <Panel>
+      <ul className="m-0 flex list-none flex-wrap items-center gap-x-6 gap-y-2 p-0 text-sm font-medium" aria-label={m.admin_security_status_title()}>
+        <li><StatusDot tone={STATUS_TONES[account.status]}>{ACCOUNT_STATUS_LABELS[account.status] || account.status}</StatusDot></li>
+        <li className="inline-flex items-center gap-1">
+          <StatusDot tone={account.email_verified ? 'success' : 'warning'}>
+            {account.email_verified ? m.admin_security_email_verified() : m.admin_security_email_unverified()}
+          </StatusDot>
+          {!account.email_verified && (
+            <Button variant="link" size="sm" aria-label={m.admin_security_verify_action_label()} loading={verifying} onClick={onVerify}>
+              {m.admin_security_verify_action()}
+            </Button>
+          )}
+        </li>
+        <li>
+          <StatusDot tone={account.has_usable_password ? 'success' : 'neutral'}>
+            {account.has_usable_password ? m.admin_security_password_set() : m.admin_security_password_none()}
+          </StatusDot>
+        </li>
+        <li><StatusDot tone={sessionCount ? 'success' : 'neutral'}>{m.admin_security_sessions_open({ count: sessionCount })}</StatusDot></li>
+      </ul>
+    </Panel>
+  )
 }
 
 /**
  * Tab "Bảo mật": một dòng tình trạng, rồi các thẻ xử lý theo tình huống (mỗi thẻ đúng nút cần bấm).
  * Tiến trình khôi phục chỉ hiện khi đang khôi phục; danh sách phiên thu gọn, chỉ tải khi mở.
  */
-export default function AccountSecurityPanel({ publicId, account, isSuperuser }) {
+export default function AccountSecurityPanel({ account, isSuperuser }) {
+  const publicId = account.public_id
   const [recoveryProgress, setRecoveryProgress] = useState({ emailCompleted: false, passwordResetSent: false })
-  const [sending, setSending] = useState(false)
-  const [sessionsOpen, setSessionsOpen] = useState(false)
-  const sessions = useQuery({
-    queryKey: adminAccountKeys.sessions(publicId),
-    queryFn: ({ signal }) => getAdminAccountSessions(publicId, { signal }),
-    enabled: sessionsOpen,
-  })
+  const [verifying, setVerifying] = useState(false)
   // Chi tiết tài khoản admin chỉ superuser mở được (backend), nên mọi tài khoản ở đây đều được đổi trạng thái.
   const { available, start, dialog } = useAccountSecurityOperations({
     account,
     allowBan: isSuperuser,
     allowResourceRelease: isSuperuser,
   })
-  useEffect(() => {
-    setRecoveryProgress({ emailCompleted: false, passwordResetSent: false })
-    setSessionsOpen(false)
-  }, [publicId])
 
   const recoveryStarted = recoveryProgress.emailCompleted || (
     account.email_verified === false && account.has_usable_password === false
   )
   const sendVerification = async () => {
-    setSending(true)
+    setVerifying(true)
     try {
       await resendAdminAccountVerification(publicId)
       message.success(m.admin_security_verification_scheduled())
     } catch (error) {
       message.error(getApiErrorMessage(error))
     } finally {
-      setSending(false)
+      setVerifying(false)
     }
   }
+  const resetProps = {
+    account,
+    disabled: account.status !== 'active',
+    disabledReason: m.admin_security_reopen_before_reset(),
+  }
   const status = statusCase(available, start)
-  const sessionCount = account.active_session_count || 0
 
   return (
-    <div className="account-detail-stack acc-sec">
-      <ul className="admin-panel acc-sec__bar" aria-label={m.admin_security_status_title()}>
-        <StatusItem tone={STATUS_TONES[account.status]}>{ACCOUNT_STATUS_LABELS[account.status] || account.status}</StatusItem>
-        <StatusItem tone={account.email_verified ? 'good' : 'warn'}>
-          {account.email_verified ? m.admin_security_email_verified() : m.admin_security_email_unverified()}
-          {!account.email_verified && (
-            <Button
-              type="link"
-              size="small"
-              className="acc-sec__inline"
-              aria-label={m.admin_security_verify_action_label()}
-              loading={sending}
-              onClick={sendVerification}
-            >
-              {m.admin_security_verify_action()}
-            </Button>
-          )}
-        </StatusItem>
-        <StatusItem tone={account.has_usable_password ? 'good' : 'muted'}>
-          {account.has_usable_password ? m.admin_security_password_set() : m.admin_security_password_none()}
-        </StatusItem>
-        <StatusItem tone={sessionCount ? 'good' : 'muted'}>{m.admin_security_sessions_open({ count: sessionCount })}</StatusItem>
-      </ul>
-
+    <div className="grid gap-4">
+      <StatusBar account={account} onVerify={sendVerification} verifying={verifying} />
       <IdentityRecoveryGuide
         account={account}
         emailCompleted={recoveryProgress.emailCompleted}
         passwordResetSent={recoveryProgress.passwordResetSent}
         passwordResetAction={recoveryStarted ? (
           <SendAccountPasswordResetButton
-            account={account}
-            publicId={publicId}
-            accountEmail={account.email}
-            type="primary"
-            disabled={account.status !== 'active'}
-            disabledReason={m.admin_security_reopen_before_reset()}
+            {...resetProps}
+            variant="primary"
             onSuccess={() => setRecoveryProgress((current) => ({ ...current, passwordResetSent: true }))}
           />
         ) : null}
       />
-
-      <section className="acc-sec__cases-wrap" aria-labelledby="acc-sec-cases">
-        <h2 id="acc-sec-cases" className="acc-sec__heading">{m.admin_security_cases_title()}</h2>
-        <div className="acc-sec__cases">
+      <section aria-labelledby="acc-sec-cases" className="grid gap-2.5">
+        <h2 id="acc-sec-cases" className="m-0 text-[13px] font-semibold text-fg-muted">{m.admin_security_cases_title()}</h2>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
           {!recoveryStarted && (
             <CaseCard
-              icon={<KeyOutlined />}
+              icon={<KeyRoundIcon />}
               title={m.admin_security_case_access_title()}
               description={m.admin_security_case_access_desc()}
-              actions={(
-                <SendAccountPasswordResetButton
-                  account={account}
-                  publicId={publicId}
-                  accountEmail={account.email}
-                  label={m.admin_security_case_access_action()}
-                  disabled={account.status !== 'active'}
-                  disabledReason={m.admin_security_reopen_before_reset()}
-                />
-              )}
+              actions={<SendAccountPasswordResetButton {...resetProps} label={m.admin_security_case_access_action()} />}
               footer={(
                 <>
                   {m.admin_security_case_access_lost_email()}
                   <ChangeAccountEmailButton
                     account={account}
-                    publicId={publicId}
-                    type="link"
+                    variant="link"
                     disabled={account.status === 'pending'}
                     disabledReason={m.admin_security_pending_invitation()}
                     onSuccess={() => setRecoveryProgress({ emailCompleted: true, passwordResetSent: false })}
@@ -224,7 +185,7 @@ export default function AccountSecurityPanel({ publicId, account, isSuperuser })
             />
           )}
           <CaseCard
-            icon={<StopOutlined />}
+            icon={<BanIcon />}
             title={m.admin_security_case_compromised_title()}
             description={m.admin_security_case_compromised_desc()}
             actions={<Button onClick={start.sessions}>{m.admin_security_case_compromised_action()}</Button>}
@@ -232,38 +193,7 @@ export default function AccountSecurityPanel({ publicId, account, isSuperuser })
           {status && <CaseCard {...status} />}
         </div>
       </section>
-
-      <section className={`admin-panel acc-sec__fold ${sessionsOpen ? 'is-open' : ''}`}>
-        <h2 className="acc-sec__fold-title">
-          <button
-            type="button"
-            aria-expanded={sessionsOpen}
-            aria-controls="acc-sec-sessions"
-            onClick={() => setSessionsOpen((value) => !value)}
-          >
-            <span>{m.admin_security_sessions_title()}</span>
-            <span className="acc-sec__count">{sessionCount}</span>
-            <DownOutlined aria-hidden="true" className="acc-sec__chevron" />
-          </button>
-        </h2>
-        <div id="acc-sec-sessions" className="acc-sec__fold-panel" inert={!sessionsOpen}>
-          <div className="acc-sec__fold-clip">
-            {sessionsOpen && (
-              <Table
-                className="acc-sec__sessions"
-                rowKey="id"
-                size="middle"
-                loading={sessions.isLoading}
-                dataSource={sessions.data || []}
-                pagination={false}
-                scroll={{ x: 600 }}
-                columns={SESSION_COLUMNS}
-                locale={{ emptyText: m.admin_security_sessions_empty() }}
-              />
-            )}
-          </div>
-        </div>
-      </section>
+      <AccountSessions publicId={publicId} count={account.active_session_count || 0} />
       {dialog}
     </div>
   )

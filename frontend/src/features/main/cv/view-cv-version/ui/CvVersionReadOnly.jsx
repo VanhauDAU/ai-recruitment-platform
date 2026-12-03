@@ -1,8 +1,8 @@
-import { CopyOutlined } from '@ant-design/icons'
-import { Alert, Skeleton } from 'antd'
+import { CopyIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { FittedCvPreview, UploadedCvPages } from '@/entities/cv/cv'
 import { message } from '@/shared/lib/toast'
+import { Alert, SkeletonBlock } from '@/shared/ui/core'
 
 export const VIEWER_ACTION_CLASS = 'inline-flex cursor-pointer items-center gap-1.5 rounded border-0 bg-transparent px-2.5 py-1.5 text-xs font-semibold !text-white transition hover:bg-white/15 disabled:cursor-wait disabled:opacity-60'
 
@@ -24,7 +24,7 @@ function CopyLinkAction() {
       message.error('Không thể sao chép liên kết.')
     }
   }
-  return <button type="button" onClick={copy} className={VIEWER_ACTION_CLASS}><CopyOutlined /> Sao chép liên kết</button>
+  return <button type="button" onClick={copy} className={VIEWER_ACTION_CLASS}><CopyIcon /> Sao chép liên kết</button>
 }
 
 // Trang xem CV toàn màn hình: thanh thao tác mảnh ở trên, CV A4 ở giữa nền ảnh.
@@ -47,7 +47,7 @@ function CvVersionReadOnly({ load, inaccessibleMessage, shareToken, renderAction
   if (error) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-12">
-        <Alert type="error" showIcon title={inaccessibleMessage} />
+        <Alert tone="error" title={inaccessibleMessage} />
       </main>
     )
   }
@@ -55,7 +55,7 @@ function CvVersionReadOnly({ load, inaccessibleMessage, shareToken, renderAction
   if (!data) {
     return (
       <main className="mx-auto max-w-4xl px-4 py-10">
-        <Skeleton active paragraph={{ rows: 12 }} />
+        <SkeletonBlock rows={12} />
       </main>
     )
   }

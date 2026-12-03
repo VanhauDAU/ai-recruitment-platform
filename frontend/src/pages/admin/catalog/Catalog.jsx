@@ -1,7 +1,8 @@
-import { Tabs } from 'antd'
 import { useSearchParams } from 'react-router'
 import { CategoryCatalog, LookupCatalog, SkillCatalog } from '@/features/admin/system/manage-catalog'
 import { m } from '@/shared/config/i18n'
+import { Tabs } from '@/shared/ui/core'
+import { Page, PageHeader } from '@/shared/ui/layout'
 
 const TABS = [
   { key: 'skills', label: () => m.admin_catalog_tab_skills(), render: () => <SkillCatalog /> },
@@ -18,11 +19,14 @@ export default function Catalog() {
   const active = TABS.some((tab) => tab.key === requested) ? requested : TABS[0].key
 
   return (
-    <Tabs
-      activeKey={active}
-      onChange={(tab) => setSearchParams({ tab }, { replace: true })}
-      destroyOnHidden
-      items={TABS.map(({ key, label, render }) => ({ key, label: label(), children: render() }))}
-    />
+    <Page>
+      <PageHeader title={m.admin_nav_catalog()} />
+      <Tabs
+        value={active}
+        onChange={(tab) => setSearchParams({ tab }, { replace: true })}
+        panelClassName="pt-4"
+        items={TABS.map(({ key, label, render }) => ({ value: key, label: label(), content: render() }))}
+      />
+    </Page>
   )
 }

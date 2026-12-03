@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { App } from 'antd'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ManageJobAlerts from './ManageJobAlerts'
@@ -42,7 +41,7 @@ vi.mock('@/entities/job/job', async (importOriginal) => ({
   ...(await importOriginal()),
   getJobCategories: mocks.getJobCategories,
 }))
-vi.mock('@/entities/system/location', async (importOriginal) => ({
+vi.mock('@/entities/system/location/api/location.api', async (importOriginal) => ({
   ...(await importOriginal()),
   getProvinces: mocks.getProvinces,
   getWards: mocks.getWards,
@@ -80,11 +79,11 @@ function renderFeature(props = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={client}>
-      <App>
+      <>
         <MemoryRouter>
           <ManageJobAlerts {...props} />
         </MemoryRouter>
-      </App>
+      </>
     </QueryClientProvider>,
   )
 }
@@ -197,7 +196,7 @@ describe('ManageJobAlerts', () => {
     })
     await user.click(firstToggle)
 
-    await waitFor(() => expect(secondToggle).toBeDisabled())
+    await waitFor(() => expect(secondToggle).toHaveAttribute('aria-disabled', 'true'))
     expect(screen.getByRole('button', { name: 'Xóa Backend Developer' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Tạo thông báo việc làm mới' })).toBeDisabled()
 

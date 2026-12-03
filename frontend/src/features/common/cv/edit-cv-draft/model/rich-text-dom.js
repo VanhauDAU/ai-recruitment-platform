@@ -1,4 +1,4 @@
-import { normalizeRuns, richTextV2 } from '@/entities/cv/cv'
+import { getCvFontStack, normalizeRuns, richTextV2 } from '@/entities/cv/cv'
 
 function colorToHex(value) {
   if (value?.startsWith('#')) return value.toUpperCase()
@@ -40,10 +40,12 @@ export function domToRichText(root) {
     : [element])
   const blocks = (blockElements.length ? blockElements : [root]).map((element) => {
     const runs = normalizeRuns(collectRuns(element))
+    const align = element === root ? '' : element.style?.textAlign
     return {
       type: element.dataset?.richBlock === 'bullet' || element.tagName?.toLowerCase() === 'li' ? 'bullet' : 'paragraph',
       text: runs.map((run) => run.text).join(''),
       runs,
+      ...(['center', 'right', 'justify'].includes(align) ? { align } : {}),
     }
   }).filter((block) => block.text)
   return { format: 'rich_text_v2', content: blocks }
@@ -57,13 +59,15 @@ export function renderRichText(root, value) {
     const element = document.createElement('div')
     element.dataset.richBlock = block.type === 'bullet' ? 'bullet' : 'paragraph'
     if (block.type === 'bullet') element.className = 'cv-rich-text__bullet'
+    if (block.align) element.style.textAlign = block.align
     for (const run of block.runs || []) {
       const span = document.createElement('span')
       const marks = run.marks || {}
       if (marks.bold) span.style.fontWeight = '700'
       if (marks.italic) span.style.fontStyle = 'italic'
       if (marks.underline) span.style.textDecoration = 'underline'
-      if (marks.font_family) span.style.fontFamily = marks.font_family
+      // Cùng chuỗi font dự phòng với bản in để chữ rộng/hẹp như nhau.
+      if (marks.font_family) span.style.fontFamily = getCvFontStack(marks.font_family)
       if (marks.font_size_pt) span.style.fontSize = `${marks.font_size_pt}pt`
       if (marks.color) span.style.color = marks.color
       span.textContent = run.text

@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import { Alert, Card, Empty, Select, Switch, Table, Tag } from 'antd'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { HistoryIcon, MonitorSmartphoneIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
   adminAccessKeys,
@@ -11,148 +11,140 @@ import {
 } from '@/entities/account/admin-access'
 import { useSession } from '@/entities/account/session'
 import { groupSessions, listSessionHistory } from '@/features/common/account/session-management'
-import { getIntlLocale } from '@/shared/config/i18n'
+import { formatDateTime } from '@/shared/lib/date-time'
+import { Badge, EmptyState, Pagination, QueryState, Select, Switch } from '@/shared/ui/core'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { Panel, Toolbar } from '@/shared/ui/layout'
 
 const PAGE_SIZE = 10
-
-function formatDateTime(value) {
-  if (!value) return '—'
-  return new Date(value).toLocaleString(getIntlLocale(), {
-    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
-  })
-}
-
 const ACTION_OPTIONS = [
   { value: '', label: 'Tất cả thao tác' },
   ...Object.keys(AUDIT_ACTION_LABELS).map((code) => ({ value: code, label: auditActionLabel(code) })),
 ]
 
+function sessionStatus(session) {
+  if (session.current) return <Badge tone="success">Thiết bị này</Badge>
+  return session.revoked_at ? <Badge>Đã đăng xuất</Badge> : <Badge tone="info">Đang hoạt động</Badge>
+}
+
+// Lịch sử đăng nhập trả về một lần (không phân trang) nên sắp xếp ngay trên trình duyệt.
+const HISTORY_SORT_VALUES = {
+  device_label: (row) => row.device_label || '',
+  ip_address: (row) => row.ip_address || '',
+  last_seen_at: (row) => row.last_seen_at || '',
+  status: (row) => (row.current ? 0 : row.revoked_at ? 2 : 1),
+}
+
+function sortSessions(rows, ordering) {
+  const value = HISTORY_SORT_VALUES[ordering.replace(/^-/, '')]
+  if (!value) return rows
+  const direction = ordering.startsWith('-') ? -1 : 1
+  return [...rows].sort((a, b) => (value(a) > value(b) ? 1 : value(a) < value(b) ? -1 : 0) * direction)
+}
+
+function LoginHistoryPanel() {
+  const [ordering, setOrdering] = useState('')
+  const history = useQuery({ queryKey: ['auth-sessions', 'history'], queryFn: listSessionHistory })
+  return (
+    <Panel flush title="Lịch sử đăng nhập" description="Mỗi thiết bị/IP chỉ hiển thị một lần. Nếu thấy thiết bị lạ, hãy đổi mật khẩu ngay.">
+      <QueryState
+        query={history}
+        empty={<EmptyState compact icon={<MonitorSmartphoneIcon />} title="Chưa có phiên đăng nhập nào." />}
+      >
+        {(sessions) => (
+          <DataTable
+            rowKey="id"
+            rows={sortSessions(groupSessions(sessions), ordering)}
+            ordering={ordering}
+            onOrderingChange={setOrdering}
+            caption="Lịch sử đăng nhập"
+            columns={[
+              { key: 'device', title: 'Thiết bị', sortField: 'device_label', card: 'title', render: (row) => row.device_label || 'Không xác định' },
+              { key: 'ip', title: 'IP', sortField: 'ip_address', render: (row) => row.ip_address || '—' },
+              { key: 'last_seen_at', title: 'Hoạt động gần nhất', sortField: 'last_seen_at', render: (row) => formatDateTime(row.last_seen_at) },
+              { key: 'status', title: 'Trạng thái', sortField: 'status', render: sessionStatus },
+            ]}
+          />
+        )}
+      </QueryState>
+    </Panel>
+  )
+}
+
+/** Nhật ký thao tác của mình (superuser xem được toàn hệ thống) và lịch sử đăng nhập theo thiết bị. */
 export default function AdminActivityPanel() {
   const { user } = useSession()
   const canViewAll = useAdminAccess(user).isSuperuser
-  const [scopeAll, setScopeAll] = useState(false)
-  const [action, setAction] = useState('')
-  const [page, setPage] = useState(1)
+  const [filters, setFilters] = useState({ scopeAll: false, action: '', ordering: '', page: 1 })
+  const update = (next) => setFilters((current) => ({ ...current, page: 1, ...next }))
 
-  const scope = scopeAll && canViewAll ? 'all' : 'mine'
-  const params = { scope, action, page }
-  const { data, isLoading, isError } = useQuery({
+  const scope = filters.scopeAll && canViewAll ? 'all' : 'mine'
+  const params = { scope, action: filters.action, ordering: filters.ordering, page: filters.page }
+  const logs = useQuery({
     queryKey: adminAccessKeys.auditLogs(params),
     queryFn: ({ signal }) => getAdminAuditLogs({ ...params, signal }),
-    placeholderData: (previous) => previous,
-  })
-  const history = useQuery({
-    queryKey: ['auth-sessions', 'history'],
-    queryFn: listSessionHistory,
+    placeholderData: keepPreviousData,
   })
 
-  const columns = [
-    {
-      title: 'Thời điểm',
-      dataIndex: 'created_at',
-      width: 170,
-      render: formatDateTime,
-    },
-    {
-      title: 'Thao tác',
-      dataIndex: 'action',
-      render: (value) => <span className="font-medium text-slate-800">{auditActionLabel(value)}</span>,
-    },
-    {
-      title: 'Nguồn',
-      dataIndex: 'source',
-      width: 160,
-      render: (value) => <Tag>{auditSourceLabel(value)}</Tag>,
-    },
+  // Người thực hiện không nằm trong danh sách field backend cho sắp xếp.
+  const logColumns = [
+    { key: 'created_at', title: 'Thời điểm', sortField: 'created_at', render: (row) => formatDateTime(row.created_at) },
+    { key: 'action', title: 'Thao tác', sortField: 'action', card: 'title', render: (row) => <span className="font-medium">{auditActionLabel(row.action)}</span> },
+    { key: 'source', title: 'Nguồn', sortField: 'source', render: (row) => <Badge>{auditSourceLabel(row.source)}</Badge> },
     ...(scope === 'all'
-      ? [{
-        title: 'Người thực hiện',
-        dataIndex: 'actor_email',
-        render: (value, row) => value || row.actor_identifier || '—',
-      }]
+      ? [{ key: 'actor', title: 'Người thực hiện', render: (row) => row.actor_email || row.actor_identifier || '—' }]
       : []),
   ]
+  const logTable = (rows) => (
+    <DataTable
+      columns={logColumns}
+      rows={rows}
+      rowKey="public_id"
+      loading={logs.isPending}
+      ordering={filters.ordering}
+      onOrderingChange={(ordering) => update({ ordering })}
+      caption="Nhật ký thao tác"
+      className={logs.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
+    />
+  )
 
   return (
-    <div className="space-y-5">
-      <Card
+    <div className="grid gap-4">
+      <Panel
+        flush
         title="Nhật ký thao tác"
-        extra={canViewAll && (
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            <Switch
-              size="small"
-              checked={scopeAll}
-              onChange={(checked) => { setScopeAll(checked); setPage(1) }}
-              aria-label="Xem nhật ký toàn hệ thống"
-            />
+        actions={canViewAll && (
+          <label className="flex items-center gap-2 text-sm text-fg-muted">
+            <Switch size="sm" aria-label="Xem nhật ký toàn hệ thống" checked={filters.scopeAll} onChange={(scopeAll) => update({ scopeAll })} />
             Toàn hệ thống
           </label>
         )}
       >
-        <div className="mb-4 max-w-xs">
+        <Toolbar>
           <Select
-            className="w-full"
+            className="w-full sm:w-72"
             aria-label="Lọc theo thao tác"
-            value={action}
             options={ACTION_OPTIONS}
-            onChange={(value) => { setAction(value); setPage(1) }}
+            value={filters.action}
+            onChange={(action) => update({ action })}
           />
-        </div>
-        {isError ? (
-          <Alert showIcon type="error" message="Không tải được nhật ký hoạt động." />
-        ) : (
-          <div className="overflow-x-auto">
-            <Table
-              rowKey="public_id"
-              size="middle"
-              loading={isLoading}
-              columns={columns}
-              dataSource={data?.results || []}
-              pagination={{
-                current: page,
-                pageSize: PAGE_SIZE,
-                total: data?.count || 0,
-                showSizeChanger: false,
-                onChange: setPage,
-              }}
-              locale={{ emptyText: <Empty description="Chưa có thao tác nào được ghi nhận." /> }}
-            />
+        </Toolbar>
+        <QueryState
+          query={logs}
+          skeleton={logTable([])}
+          errorTitle="Không tải được nhật ký hoạt động."
+          empty={<EmptyState compact icon={<HistoryIcon />} title="Chưa có thao tác nào được ghi nhận." />}
+        >
+          {(data) => logTable(data.results)}
+        </QueryState>
+        {logs.data?.count > PAGE_SIZE && (
+          <div className="border-t border-line px-4 py-3">
+            <Pagination page={filters.page} pageSize={PAGE_SIZE} total={logs.data.count} onChange={(page) => setFilters((current) => ({ ...current, page }))} />
           </div>
         )}
-      </Card>
+      </Panel>
 
-      <Card title="Lịch sử đăng nhập">
-        <p className="mb-4 text-sm text-slate-500">
-          Mỗi thiết bị/IP chỉ hiển thị một lần. Nếu thấy thiết bị lạ, hãy đổi mật khẩu ngay.
-        </p>
-        <div className="overflow-x-auto">
-          <Table
-            rowKey="id"
-            size="middle"
-            loading={history.isLoading}
-            pagination={false}
-            dataSource={groupSessions(history.data || [])}
-            locale={{ emptyText: <Empty description="Chưa có phiên đăng nhập nào." /> }}
-            columns={[
-              { title: 'Thiết bị', dataIndex: 'device_label', render: (value) => value || 'Không xác định' },
-              { title: 'IP', dataIndex: 'ip_address', width: 150, render: (value) => value || '—' },
-              { title: 'Hoạt động gần nhất', dataIndex: 'last_seen_at', width: 170, render: formatDateTime },
-              {
-                title: 'Trạng thái',
-                dataIndex: 'revoked_at',
-                width: 150,
-                render: (revokedAt, row) => (
-                  row.current
-                    ? <Tag color="green">Thiết bị này</Tag>
-                    : revokedAt
-                      ? <Tag>Đã đăng xuất</Tag>
-                      : <Tag color="blue">Đang hoạt động</Tag>
-                ),
-              },
-            ]}
-          />
-        </div>
-      </Card>
+      <LoginHistoryPanel />
     </div>
   )
 }

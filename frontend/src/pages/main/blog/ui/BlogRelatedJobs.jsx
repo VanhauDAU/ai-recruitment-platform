@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { EnvironmentOutlined } from '@ant-design/icons'
+import { MapPinIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { companyInitial, formatLocations, formatSalary, getJobs, JOB_LOGO_TINTS, jobDetailPath, JobPresentationLabels, JobPreviewPanel, stripCompanyPrefix } from '@/entities/job/job'
 import { JobImpressionBoundary } from '@/features/main/job/track-job-engagement'
@@ -79,7 +79,7 @@ export default function BlogRelatedJobs({ jobCategory }) {
               <span className="hidden shrink-0 text-right text-xs sm:block">
                 <span className="block font-semibold text-[var(--brand-primary)]">{formatSalary(job)}</span>
                 <span className="block text-slate-400">
-                  <EnvironmentOutlined /> {formatLocations(job) || '—'}
+                  <MapPinIcon /> {formatLocations(job) || '—'}
                 </span>
               </span>
             </Link>

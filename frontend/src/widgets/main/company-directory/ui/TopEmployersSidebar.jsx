@@ -1,4 +1,4 @@
-import { ReloadOutlined } from '@ant-design/icons'
+import { RotateCwIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { companyDetailPath, companyDisplayName, CompanyLogo } from '@/entities/company/company'
 
@@ -28,7 +28,7 @@ export default function TopEmployersSidebar({
         <div className="mt-4 rounded-xl bg-slate-50 px-3 py-4 text-center">
           <p className="text-sm text-slate-500">Chưa thể tải danh sách nổi bật.</p>
           <button type="button" onClick={onRetry} className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[var(--brand-primary-hover)]">
-            <ReloadOutlined aria-hidden="true" /> Thử lại
+            <RotateCwIcon aria-hidden="true" /> Thử lại
           </button>
         </div>
       )}

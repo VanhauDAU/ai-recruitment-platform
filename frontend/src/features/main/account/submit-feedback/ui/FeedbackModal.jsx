@@ -1,13 +1,15 @@
-import { Button, Form, Input, Modal } from 'antd'
 import { memo, useEffect, useState } from 'react'
+import { FormProvider } from 'react-hook-form'
 import { message } from '@/shared/lib/toast'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { submitFeedback } from '../api/submit-feedback.api'
 import { useSession } from '@/entities/account/session'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
-import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { useReducedMotion } from '@/shared/hooks/use-reduced-motion'
+import { useAppForm } from '@/shared/lib/forms'
 import AnimatedEmoji from '@/shared/ui/AnimatedEmoji'
+import { Button, Dialog, FormField, Input, Textarea } from '@/shared/ui/core'
 
 // Chủ đề góp ý — khớp Feedback.Category ở backend.
 const FEEDBACK_TOPICS = [
@@ -44,8 +46,11 @@ function clientInfo() {
   }
 }
 
+const EMPTY_VALUES = { content: '', phone: '', email: '' }
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
 // Form góp ý sản phẩm (mở từ cụm nút nổi hoặc nút góp ý góc phải). Chủ đề + mức hài lòng là state
-// ngoài AntD Form (UI dạng chip/emoji) nên validate chủ đề thủ công.
+// ngoài form (UI dạng chip/emoji) nên validate chủ đề thủ công.
 function FeedbackModal({ open, onClose }) {
   const { isAuthenticated } = useSession()
   const { siteName } = useSiteSettings()
@@ -53,9 +58,9 @@ function FeedbackModal({ open, onClose }) {
   const [topicError, setTopicError] = useState(false)
   const [satisfaction, setSatisfaction] = useState(null)
   const [hoveredSatisfaction, setHoveredSatisfaction] = useState(null)
-  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const reduceMotion = useReducedMotion()
   const [submitting, setSubmitting] = useState(false)
-  const [form] = Form.useForm()
+  const form = useAppForm({ defaultValues: EMPTY_VALUES })
 
   // Mỗi lần mở lại là một lượt góp ý mới, không giữ nháp cũ.
   useEffect(() => {
@@ -63,7 +68,7 @@ function FeedbackModal({ open, onClose }) {
     setTopic(null)
     setTopicError(false)
     setSatisfaction(null)
-    form.resetFields()
+    form.reset(EMPTY_VALUES)
   }, [open, form])
 
   async function handleFeedback(values) {
@@ -92,7 +97,7 @@ function FeedbackModal({ open, onClose }) {
   }
 
   return (
-    <Modal open={open} onCancel={onClose} title={null} footer={null} centered width={780} destroyOnHidden>
+    <Dialog open={open} onClose={onClose} centered label={m.candidate_feedback_dialog_label()} className="[--ds-dialog-width:780px]">
       <div className="pt-1">
         <h3 className="text-xl font-extrabold text-gray-900">Góp ý sản phẩm</h3>
         <p className="mt-1.5 text-sm leading-relaxed text-gray-500">
@@ -100,109 +105,113 @@ function FeedbackModal({ open, onClose }) {
         </p>
       </div>
 
-      <Form form={form} layout="vertical" requiredMark={false} onFinish={handleFeedback} className="!mt-5">
-        {/* Chủ đề: pill chọn trực tiếp, không dropdown */}
-        <div className="mb-5">
-          <p className="mb-2.5 text-sm font-semibold text-gray-800">
-            Chủ đề cần góp ý <span className="text-red-500">*</span>
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {FEEDBACK_TOPICS.map((option) => {
-              const active = topic === option.value
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => { setTopic(option.value); setTopicError(false) }}
-                  className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ${
-                    active
-                      ? 'bg-[var(--brand-primary)] text-white shadow-sm shadow-[var(--brand-primary)]/30'
-                      : 'bg-gray-100 text-gray-700 hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary)]'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              )
-            })}
-          </div>
-          {topicError && <p className="mt-1.5 text-xs text-red-500">Vui lòng chọn chủ đề góp ý.</p>}
-        </div>
-
-        <Form.Item
-          name="content"
-          label={<span className="text-sm font-semibold text-gray-800">Mô tả góp ý <span className="text-red-500">*</span></span>}
-          rules={[
-            { required: true, message: 'Vui lòng nhập mô tả góp ý.' },
-            { min: 10, message: 'Mô tả góp ý cần ít nhất 10 ký tự.' },
-          ]}
-        >
-          <Input.TextArea
-            rows={4}
-            maxLength={2000}
-            showCount
-            placeholder={topic === 'bug'
-              ? m.candidate_feedback_bug_placeholder()
-              : `Mô tả góp ý của bạn giúp ${siteName} cải tiến sản phẩm, hỗ trợ bạn tốt hơn`}
-          />
-        </Form.Item>
-
-        {/* Mức hài lòng: mặt cười tròn chọn 1 */}
-        <div className="mb-6">
-          <p className="mb-3 text-sm font-semibold text-gray-800">Bạn có hài lòng với {siteName} không?</p>
-          <div className="flex items-start justify-between gap-1 sm:justify-around">
-            {SATISFACTIONS.map((option) => {
-              const active = satisfaction === option.value
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-label={option.label}
-                  aria-pressed={active}
-                  onClick={() => setSatisfaction(active ? null : option.value)}
-                  onMouseEnter={() => setHoveredSatisfaction(option.value)}
-                  onMouseLeave={() => setHoveredSatisfaction(null)}
-                  className="group flex cursor-pointer flex-col items-center gap-1.5"
-                >
-                  <span
-                    className={`flex h-14 w-14 items-center justify-center rounded-full transition-all duration-200 group-hover:scale-110 ${
+      <FormProvider {...form}>
+        <form noValidate onSubmit={form.handleSubmit(handleFeedback)} className="mt-5">
+          {/* Chủ đề: pill chọn trực tiếp, không dropdown */}
+          <div className="mb-5">
+            <p className="mb-2.5 text-sm font-semibold text-gray-800">
+              Chủ đề cần góp ý <span className="text-red-500">*</span>
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {FEEDBACK_TOPICS.map((option) => {
+                const active = topic === option.value
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => { setTopic(option.value); setTopicError(false) }}
+                    className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 ${
                       active
-                        ? 'scale-110 bg-[var(--brand-primary-soft)] ring-2 ring-[var(--brand-primary)]'
-                        : `bg-gray-50 ${satisfaction ? 'opacity-60 grayscale group-hover:opacity-100 group-hover:grayscale-0' : ''}`
+                        ? 'bg-[var(--brand-primary)] text-white shadow-sm shadow-[var(--brand-primary)]/30'
+                        : 'bg-gray-100 text-gray-700 hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary)]'
                     }`}
                   >
-                    <AnimatedEmoji name={option.emoji} size={40} animated={!reduceMotion && (active || hoveredSatisfaction === option.value)} />
-                  </span>
-                  <span className={`text-[11px] transition ${active ? 'font-semibold text-[var(--brand-primary)]' : 'text-gray-500'}`}>
                     {option.label}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {!isAuthenticated && (
-          <>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Form.Item name="phone" label={<span className="text-sm font-semibold text-gray-800">Số điện thoại</span>} className="!mb-0">
-                <Input placeholder="Số điện thoại (không bắt buộc)" />
-              </Form.Item>
-              <Form.Item name="email" label={<span className="text-sm font-semibold text-gray-800">Email</span>} className="!mb-0" rules={[{ type: 'email', message: 'Email không hợp lệ.' }]}>
-                <Input placeholder="Email (không bắt buộc)" />
-              </Form.Item>
+                  </button>
+                )
+              })}
             </div>
-            <p className="mt-2 text-xs text-gray-500">
-              {siteName} sẽ phản hồi tới số điện thoại hoặc email bạn nhập trong vòng 24h (không kể Thứ 7, Chủ nhật, ngày lễ).
-            </p>
-          </>
-        )}
+            {topicError && <p className="mt-1.5 text-xs text-red-500">Vui lòng chọn chủ đề góp ý.</p>}
+          </div>
 
-        <div className="mt-6 flex gap-3">
-          <Button size="large" className="!px-6" onClick={onClose}>Huỷ</Button>
-          <Button size="large" type="primary" htmlType="submit" loading={submitting} className="flex-1">Gửi phản hồi</Button>
-        </div>
-      </Form>
-    </Modal>
+          <FormField
+            name="content"
+            required={false}
+            className="mb-6"
+            label={<span className="text-sm font-semibold text-gray-800">Mô tả góp ý <span className="text-red-500">*</span></span>}
+            rules={{
+              required: 'Vui lòng nhập mô tả góp ý.',
+              minLength: { value: 10, message: 'Mô tả góp ý cần ít nhất 10 ký tự.' },
+            }}
+          >
+            <Textarea
+              rows={4}
+              maxLength={2000}
+              showCount
+              placeholder={topic === 'bug'
+                ? m.candidate_feedback_bug_placeholder()
+                : `Mô tả góp ý của bạn giúp ${siteName} cải tiến sản phẩm, hỗ trợ bạn tốt hơn`}
+            />
+          </FormField>
+
+          {/* Mức hài lòng: mặt cười tròn chọn 1 */}
+          <div className="mb-6">
+            <p className="mb-3 text-sm font-semibold text-gray-800">Bạn có hài lòng với {siteName} không?</p>
+            <div className="flex items-start justify-between gap-1 sm:justify-around">
+              {SATISFACTIONS.map((option) => {
+                const active = satisfaction === option.value
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-label={option.label}
+                    aria-pressed={active}
+                    onClick={() => setSatisfaction(active ? null : option.value)}
+                    onMouseEnter={() => setHoveredSatisfaction(option.value)}
+                    onMouseLeave={() => setHoveredSatisfaction(null)}
+                    className="group flex cursor-pointer flex-col items-center gap-1.5"
+                  >
+                    <span
+                      className={`flex h-14 w-14 items-center justify-center rounded-full transition-all duration-200 group-hover:scale-110 ${
+                        active
+                          ? 'scale-110 bg-[var(--brand-primary-soft)] ring-2 ring-[var(--brand-primary)]'
+                          : `bg-gray-50 ${satisfaction ? 'opacity-60 grayscale group-hover:opacity-100 group-hover:grayscale-0' : ''}`
+                      }`}
+                    >
+                      <AnimatedEmoji name={option.emoji} size={40} animated={!reduceMotion && (active || hoveredSatisfaction === option.value)} />
+                    </span>
+                    <span className={`text-[11px] transition ${active ? 'font-semibold text-[var(--brand-primary)]' : 'text-gray-500'}`}>
+                      {option.label}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {!isAuthenticated && (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <FormField name="phone" label={<span className="text-sm font-semibold text-gray-800">Số điện thoại</span>}>
+                  <Input placeholder="Số điện thoại (không bắt buộc)" />
+                </FormField>
+                <FormField name="email" label={<span className="text-sm font-semibold text-gray-800">Email</span>} rules={{ pattern: { value: EMAIL_PATTERN, message: 'Email không hợp lệ.' } }}>
+                  <Input type="email" placeholder="Email (không bắt buộc)" />
+                </FormField>
+              </div>
+              <p className="mt-2 text-xs text-gray-500">
+                {siteName} sẽ phản hồi tới số điện thoại hoặc email bạn nhập trong vòng 24h (không kể Thứ 7, Chủ nhật, ngày lễ).
+              </p>
+            </>
+          )}
+
+          <div className="mt-6 flex gap-3">
+            <Button size="lg" className="!px-6" onClick={onClose}>Huỷ</Button>
+            <Button size="lg" variant="primary" type="submit" loading={submitting} className="flex-1">Gửi phản hồi</Button>
+          </div>
+        </form>
+      </FormProvider>
+    </Dialog>
   )
 }
 

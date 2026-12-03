@@ -1,4 +1,4 @@
-import { ArrowRightOutlined } from '@ant-design/icons'
+import { ArrowRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { blogPostPath, formatBlogDate } from '@/entities/content/blog'
 import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
@@ -133,7 +133,7 @@ export function BlogCardHero({ post, size = 'default' }) {
           <div className="mt-3 flex items-center justify-between">
             <time className="text-xs text-white/60">{formatBlogDate(post.published_at)}</time>
             <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm transition-all duration-200 group-hover:bg-[var(--brand-primary)] group-hover:text-white">
-              Xem thêm <ArrowRightOutlined style={{ fontSize: 10 }} />
+              Xem thêm <ArrowRightIcon style={{ fontSize: 10 }} />
             </span>
           </div>
         </div>

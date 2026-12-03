@@ -181,9 +181,7 @@ test.describe('portal route registries', () => {
     await expect(page.getByRole('radio', { name: 'Nữ' })).toBeChecked()
     await expect(page.getByRole('checkbox', { name: 'Tôi có thể thay đổi địa điểm làm việc' })).toBeChecked()
     await page.getByRole('button', { name: 'Cập nhật' }).click()
-    await expect(page.locator('#desired_specialization_ids_help')).toContainText(
-      'Vui lòng chọn hoặc nhập ít nhất một vị trí chuyên môn.',
-    )
+    await expect(page.getByRole('alert').filter({ hasText: 'Vui lòng chọn hoặc nhập ít nhất một vị trí chuyên môn.' })).toBeVisible()
   })
 
   test('renders the not-found route for an unknown URL', async ({ page }) => {

@@ -1,16 +1,13 @@
-import { Badge, Popover, Skeleton } from 'antd'
 import { BellIcon, CheckCheckIcon, SettingsIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { candidateNotificationVisual } from '@/entities/notification/candidate-notification'
+import { NotificationListItem, NotificationSoundToggle } from '@/entities/notification/notification'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { formatClockTime, formatRelativeDay, formatTimeAgo, localDayKey } from '@/shared/lib/date-time'
-import BottomSheet from '@/shared/ui/BottomSheet'
-import { Button, buttonClass } from '@/shared/ui/core'
+import { Button, buttonClass, CountBadge, Popover, Sheet, SkeletonText } from '@/shared/ui/core'
 import LineIcon from '@/shared/ui/icons/LineIcon'
-import NotificationListItem from '@/shared/ui/NotificationListItem'
-import NotificationSoundToggle from '@/shared/ui/NotificationSoundToggle'
 import useCandidateNotifications from '../model/use-candidate-notifications'
 
 const NOTIFICATION_SETTINGS_PATH = '/tai-khoan/cai-dat-nhan-email'
@@ -73,7 +70,7 @@ function groupByDay(items) {
 
 function NotificationList({ notifications, mobile, onOpen, emptyHint }) {
   const { items, isPending, isError } = notifications
-  if (isPending) return <div className="p-4"><Skeleton active avatar paragraph={{ rows: 2 }} /></div>
+  if (isPending) return <div className="p-4"><SkeletonText avatar lines={3} /></div>
   if (isError) return <p className="p-5 text-center text-xs text-red-600">{m.candidate_notifications_error()}</p>
   if (items.length === 0) {
     return (
@@ -156,20 +153,28 @@ export default function CandidateNotificationBell() {
     close()
   }
 
-  const trigger = (
-    <Badge count={notifications.unreadCount} size="small" overflowCount={99} offset={[-6, 6]}>
-      <button
-        type="button"
-        aria-label={m.candidate_notifications_open()}
-        aria-expanded={open}
-        onClick={mobile ? () => setOpen(true) : undefined}
-        className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[22px] transition hover:bg-slate-100 hover:text-[var(--brand-primary)] active:scale-95 ${
-          open ? 'bg-slate-100 text-[var(--brand-primary)]' : 'text-slate-700'
-        }`}
-      >
-        <LineIcon name="bell" strokeWidth={1.8} />
-      </button>
-    </Badge>
+  const button = (
+    <button
+      type="button"
+      aria-label={m.candidate_notifications_open()}
+      aria-expanded={mobile ? open : undefined}
+      onClick={mobile ? () => setOpen(true) : undefined}
+      className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-[22px] transition hover:bg-slate-100 hover:text-[var(--brand-primary)] active:scale-95 ${
+        open ? 'bg-slate-100 text-[var(--brand-primary)]' : 'text-slate-700'
+      }`}
+    >
+      <LineIcon name="bell" strokeWidth={1.8} />
+    </button>
+  )
+  // Số chưa đọc đặt cạnh nút (không bọc nút) để Popover gắn thẳng vào nút bấm.
+  const withCount = (control) => (
+    <span className="relative inline-flex">
+      {control}
+      <CountBadge
+        count={notifications.unreadCount}
+        className="pointer-events-none absolute right-1.5 top-1.5 h-[14px] min-w-[14px] translate-x-1/2 -translate-y-1/2 !px-1 text-xs shadow-[0_0_0_1px_#fff]"
+      />
+    </span>
   )
 
   const actions = (
@@ -182,15 +187,15 @@ export default function CandidateNotificationBell() {
   if (mobile) {
     return (
       <>
-        {trigger}
-        <BottomSheet
+        {withCount(button)}
+        <Sheet side="bottom" flush
           open={open}
           onClose={close}
           title={<PanelTitle unreadCount={notifications.unreadCount} />}
-          extra={<><MarkAllButton notifications={notifications} iconOnly />{actions}</>}
+          actions={<><MarkAllButton notifications={notifications} iconOnly />{actions}</>}
         >
           <NotificationList notifications={notifications} mobile onOpen={handleOpenItem} />
-        </BottomSheet>
+        </Sheet>
       </>
     )
   }
@@ -212,16 +217,9 @@ export default function CandidateNotificationBell() {
     </div>
   )
 
-  return (
-    <Popover
-      content={panel}
-      open={open}
-      onOpenChange={setOpen}
-      trigger="click"
-      placement="bottomRight"
-      styles={{ container: { padding: 0 } }}
-    >
-      {trigger}
-    </Popover>
+  return withCount(
+    <Popover open={open} onOpenChange={setOpen} align="end" sideOffset={10} width="auto" flush trigger={button}>
+      {panel}
+    </Popover>,
   )
 }

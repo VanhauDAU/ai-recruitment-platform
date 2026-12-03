@@ -1,6 +1,6 @@
-import { FormOutlined } from '@ant-design/icons'
-import { Input } from 'antd'
+import { SquarePenIcon } from 'lucide-react'
 import { memo, useState } from 'react'
+import { Textarea } from '@/shared/ui/core'
 
 /**
  * Thư giới thiệu giữ chữ đang gõ trong state riêng, chỉ báo giá trị mới nhất qua
@@ -18,7 +18,7 @@ function CoverLetterField({ valueRef, lastCoverLetter }) {
     <section className="af-section" aria-labelledby="cover-letter-heading">
       <div className="af-cover-head">
         <h3 id="cover-letter-heading" className="af-heading">
-          <FormOutlined className="af-heading__icon" /> Thư giới thiệu
+          <SquarePenIcon className="af-heading__icon" /> Thư giới thiệu
         </h3>
         {lastCoverLetter && value.trim() !== lastCoverLetter && (
           <button type="button" className="af-link" onClick={() => change(lastCoverLetter)}>
@@ -26,7 +26,7 @@ function CoverLetterField({ valueRef, lastCoverLetter }) {
           </button>
         )}
       </div>
-      <Input.TextArea
+      <Textarea
         aria-label="Thư giới thiệu"
         className="af-control"
         value={value}

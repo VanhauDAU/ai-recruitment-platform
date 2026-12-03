@@ -1,7 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Empty, Segmented, Table, Tag } from 'antd'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { UserPlusIcon } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import {
   adminCompanyKeys,
   decideAdminCompanyJoinRequest,
@@ -9,13 +8,13 @@ import {
 } from '@/entities/company/admin-company'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { adminPath } from '@/shared/config/portals'
-import { message } from '@/shared/lib/toast'
-import { CompanyPanel } from './CompanyPanel'
 import { formatDateTime } from '@/shared/lib/date-time'
+import { message } from '@/shared/lib/toast'
+import { Badge, Button, EmptyState, Pagination, QueryState, Segmented, TextLink } from '@/shared/ui/core'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { Panel, Toolbar } from '@/shared/ui/layout'
 
-const EMPTY_PAGE = { count: 0, results: [] }
-
-const formatDate = (value) => formatDateTime(value, { dateStyle: 'medium' })
+const PAGE_SIZE = 20
 
 /**
  * "Duyệt tham gia" requests. Owners decide their own company's requests; an
@@ -33,6 +32,7 @@ export default function AdminCompanyJoinRequestQueue({ companyPublicId }) {
   const query = useQuery({
     queryKey: adminCompanyKeys.joinRequests(params),
     queryFn: ({ signal }) => getAdminCompanyJoinRequests(params, { signal }),
+    placeholderData: keepPreviousData,
   })
   const decide = useMutation({
     mutationFn: ({ publicId, decision }) => decideAdminCompanyJoinRequest(publicId, decision),
@@ -42,84 +42,93 @@ export default function AdminCompanyJoinRequestQueue({ companyPublicId }) {
     },
     onError: (error) => message.error(getApiErrorMessage(error, 'Không thể xử lý yêu cầu.')),
   })
-  const data = query.data || EMPTY_PAGE
   const busy = (row, decision) => decide.isPending
     && decide.variables?.publicId === row.public_id
     && decide.variables?.decision === decision
 
+  // Máy chủ không nhận `ordering` cho hàng chờ này: danh sách luôn theo thời điểm gửi.
   const columns = [
     {
-      title: 'Người xin tham gia',
       key: 'requester',
-      render: (_, row) => (
-        <div className="min-w-0">
-          <div className="truncate font-semibold text-slate-900">{row.requester_name}</div>
-          <div className="truncate text-xs text-slate-500">{[row.requester_email, row.requester_position].filter(Boolean).join(' · ')}</div>
+      title: 'Người xin tham gia',
+      card: 'title',
+      minWidth: 220,
+      render: (row) => (
+        <div className="grid min-w-0">
+          <span className="truncate font-semibold">{row.requester_name}</span>
+          <span className="truncate text-xs text-fg-muted">{[row.requester_email, row.requester_position].filter(Boolean).join(' · ')}</span>
         </div>
       ),
     },
     !companyPublicId && {
-      title: 'Công ty',
       key: 'company',
-      render: (_, row) => (
-        <Link className="font-medium text-[var(--brand-primary-hover)]" to={adminPath(`/cong-ty/${row.company_public_id}?tab=join-requests`)}>
-          {row.company_name}
-        </Link>
-      ),
+      title: 'Công ty',
+      render: (row) => <TextLink to={adminPath(`/cong-ty/${row.company_public_id}?tab=join-requests`)}>{row.company_name}</TextLink>,
     },
     {
-      title: 'Người duyệt',
       key: 'reviewer',
-      width: 170,
-      render: (_, row) => (row.awaiting_admin
-        ? <Tag color="orange">Quản trị viên</Tag>
-        : <Tag color="blue">Quản lý công ty</Tag>),
+      title: 'Người duyệt',
+      render: (row) => (row.awaiting_admin
+        ? <Badge tone="warning">Quản trị viên</Badge>
+        : <Badge tone="info">Quản lý công ty</Badge>),
     },
-    { title: 'Gửi lúc', dataIndex: 'created_at', width: 170, render: formatDate },
+    { key: 'created_at', title: 'Gửi lúc', render: (row) => formatDateTime(row.created_at, { dateStyle: 'medium' }) },
     {
-      title: '',
       key: 'actions',
-      width: 170,
-      render: (_, row) => (row.can_decide ? (
-        <span className="flex gap-2">
-          <Button size="small" type="primary" loading={busy(row, 'approve')} onClick={() => decide.mutate({ publicId: row.public_id, decision: 'approve' })}>
+      title: '',
+      align: 'right',
+      card: 'plain',
+      render: (row) => (row.can_decide ? (
+        <div className="flex justify-end gap-2">
+          <Button size="sm" variant="primary" loading={busy(row, 'approve')} onClick={() => decide.mutate({ publicId: row.public_id, decision: 'approve' })}>
             Duyệt
           </Button>
-          <Button size="small" danger loading={busy(row, 'reject')} onClick={() => decide.mutate({ publicId: row.public_id, decision: 'reject' })}>
+          <Button size="sm" danger loading={busy(row, 'reject')} onClick={() => decide.mutate({ publicId: row.public_id, decision: 'reject' })}>
             Từ chối
           </Button>
-        </span>
-      ) : <span className="text-xs text-slate-500">Chờ quản lý công ty duyệt</span>),
+        </div>
+      ) : <span className="text-xs text-fg-muted">Chờ quản lý công ty duyệt</span>),
     },
   ].filter(Boolean)
+  const table = (rows) => (
+    <DataTable
+      columns={columns}
+      rows={rows}
+      loading={query.isPending}
+      className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
+    />
+  )
 
   return (
-    <CompanyPanel
+    <Panel
+      flush
       title="Yêu cầu tham gia công ty"
       description="Duyệt tham gia là việc của quản lý công ty. Quản trị viên chỉ duyệt khi công ty chưa có quản lý đã xác thực tài khoản."
     >
-      <Segmented
-        className="mb-3"
-        value={scope}
-        onChange={(value) => { setScope(value); setPage(1) }}
-        options={[
-          { value: 'awaiting_admin', label: 'Chờ quản trị viên' },
-          { value: 'all', label: 'Tất cả đang chờ' },
-        ]}
-      />
-      {query.isError && (
-        <Alert className="mb-3" showIcon type="error" title="Không tải được yêu cầu tham gia" description={getApiErrorMessage(query.error)} />
+      <Toolbar>
+        <Segmented
+          size="sm"
+          value={scope}
+          onChange={(value) => { setScope(value); setPage(1) }}
+          options={[
+            { value: 'awaiting_admin', label: 'Chờ quản trị viên' },
+            { value: 'all', label: 'Tất cả đang chờ' },
+          ]}
+        />
+      </Toolbar>
+      <QueryState
+        query={query}
+        skeleton={table([])}
+        errorTitle="Không tải được yêu cầu tham gia"
+        empty={<EmptyState icon={<UserPlusIcon />} title="Không có yêu cầu nào" compact />}
+      >
+        {(data) => table(data.results)}
+      </QueryState>
+      {query.data?.count > PAGE_SIZE && (
+        <div className="border-t border-line px-4 py-3">
+          <Pagination page={page} pageSize={PAGE_SIZE} total={query.data.count} onChange={setPage} />
+        </div>
       )}
-      <Table
-        rowKey="public_id"
-        size="small"
-        loading={query.isLoading}
-        dataSource={data.results}
-        columns={columns}
-        scroll={{ x: 720 }}
-        locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Không có yêu cầu nào" /> }}
-        pagination={{ current: page, pageSize: 20, total: data.count, showSizeChanger: false, onChange: setPage }}
-      />
-    </CompanyPanel>
+    </Panel>
   )
 }

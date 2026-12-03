@@ -1,10 +1,10 @@
-import { MenuOutlined } from '@ant-design/icons'
-import { Drawer } from 'antd'
+import { MenuIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { findActiveAccountItem } from '@/entities/account/account'
 import AccountSidebar from './ui/AccountSidebar'
 import AccountProfileCard from './ui/AccountProfileCard'
+import { Sheet } from '@/shared/ui/core'
 
 /**
  * Layout 2 cột dùng chung cho cụm trang tài khoản ứng viên (/tai-khoan/...):
@@ -34,7 +34,7 @@ export default function CandidateAccountLayout() {
               onClick={() => setMenuDrawerOpen(true)}
               className="inline-flex cursor-pointer items-center gap-2 self-start rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] lg:hidden"
             >
-              <MenuOutlined />
+              <MenuIcon />
               {activeItem?.label || 'Danh mục tài khoản'}
             </button>
           </div>
@@ -45,16 +45,17 @@ export default function CandidateAccountLayout() {
         </div>
       </div>
 
-      <Drawer
-        title="Danh mục tài khoản"
-        placement="left"
-        open={menuDrawerOpen}
-        onClose={() => setMenuDrawerOpen(false)}
-        size={320}
-        styles={{ body: { padding: 12 } }}
-      >
+      <Sheet
+          title="Danh mục tài khoản"
+          side="left"
+          closePlacement="start"
+          open={menuDrawerOpen}
+          onClose={() => setMenuDrawerOpen(false)}
+          className="[--ds-sheet-width:320px]"
+          bodyClassName="!p-3"
+        >
         <AccountSidebar onNavigate={() => setMenuDrawerOpen(false)} />
-      </Drawer>
+      </Sheet>
     </div>
   )
 }

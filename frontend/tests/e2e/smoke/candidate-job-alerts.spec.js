@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { expectSelectShows, SELECT_ROOT_XPATH, visibleOptions } from './helpers.js'
 
 const API_PATTERN = /^http:\/\/(?:localhost|127\.0\.0\.1):\d+\/api\//
 const ALERTS_PATH = '/api/candidate/jobs/alerts/'
@@ -257,16 +258,16 @@ async function mockCandidateJobAlertsApi(page, options = {}) {
   }
 }
 
-// CI runners occasionally drop the click on an Ant Design option. The dropdown
-// renders outside the select, so the select itself only shows the value once
-// it is really chosen; click again until it does.
+// CI runners occasionally drop the click on an option. The dropdown renders outside the
+// select, so the select itself only shows the value once it is really chosen; click again
+// until it does.
 async function chooseSelectOption(page, scope, label, option) {
   const combobox = scope.getByRole('combobox', { name: label, exact: true })
-  const select = combobox.locator('xpath=ancestor::*[contains(concat(" ", @class, " "), " ant-select ")][1]')
+  const select = combobox.locator(SELECT_ROOT_XPATH)
   await expect(async () => {
-    await combobox.click()
-    await page.locator('.ant-select-dropdown:visible').getByText(option, { exact: true }).click({ timeout: 2_000 })
-    await expect(select).toContainText(option, { timeout: 1_000 })
+    if (!(await visibleOptions(page).first().isVisible())) await combobox.click()
+    await visibleOptions(page).getByText(option, { exact: true }).click({ timeout: 2_000 })
+    await expectSelectShows(select, option, { timeout: 1_000 })
   }).toPass()
 }
 
@@ -500,11 +501,11 @@ test('candidate job alerts: job-list CTA prefills exact filters and every select
   await expect(dialog.getByRole('textbox', { name: 'Từ khóa tìm kiếm', exact: true })).toHaveValue('Backend Developer')
   await expect(dialog).toContainText('Lập trình viên')
   await expect(dialog).toContainText('Nhân viên kinh doanh')
-  await expect(dialog).toContainText('Hà Nội')
-  await expect(dialog).toContainText('15 - 20 triệu')
-  await expect(dialog).toContainText('2 năm')
-  await expect(dialog).toContainText('Làm việc linh hoạt / Hybrid')
-  await expect(dialog).toContainText('Toàn thời gian')
+  await expect(dialog.getByRole('combobox', { name: 'Tỉnh/Thành phố', exact: true })).toHaveValue('Hà Nội')
+  await expect(dialog.getByRole('combobox', { name: 'Mức lương', exact: true })).toHaveValue('15 - 20 triệu')
+  await expect(dialog.getByRole('combobox', { name: 'Kinh nghiệm', exact: true })).toHaveValue('2 năm')
+  await expect(dialog.getByRole('combobox', { name: 'Hình thức làm việc', exact: true })).toHaveValue('Làm việc linh hoạt / Hybrid')
+  await expect(dialog.getByRole('combobox', { name: 'Loại hình công việc', exact: true })).toHaveValue('Toàn thời gian')
 })
 
 test('candidate job alerts: job-detail CTA creates an alert from exact job criteria', { tag: '@responsive' }, async ({ page }) => {
@@ -522,12 +523,12 @@ test('candidate job alerts: job-detail CTA creates an alert from exact job crite
   await expect(dialog.getByRole('textbox', { name: 'Từ khóa tìm kiếm', exact: true }))
     .toHaveValue('Nhân viên kinh doanh')
   await expect(dialog).toContainText('Nhân viên kinh doanh')
-  await expect(dialog).toContainText('Hà Nội')
-  await expect(dialog).toContainText('Phường Hoàn Kiếm')
-  await expect(dialog).toContainText('30 - 50 triệu')
-  await expect(dialog).toContainText('Không yêu cầu')
-  await expect(dialog).toContainText('Làm việc tại văn phòng / Onsite')
-  await expect(dialog).toContainText('Toàn thời gian')
+  await expect(dialog.getByRole('combobox', { name: 'Tỉnh/Thành phố', exact: true })).toHaveValue('Hà Nội')
+  await expect(dialog.getByRole('combobox', { name: 'Phường/Xã', exact: true })).toHaveValue('Phường Hoàn Kiếm')
+  await expect(dialog.getByRole('combobox', { name: 'Mức lương', exact: true })).toHaveValue('30 - 50 triệu')
+  await expect(dialog.getByRole('combobox', { name: 'Kinh nghiệm', exact: true })).toHaveValue('Không yêu cầu')
+  await expect(dialog.getByRole('combobox', { name: 'Hình thức làm việc', exact: true })).toHaveValue('Làm việc tại văn phòng / Onsite')
+  await expect(dialog.getByRole('combobox', { name: 'Loại hình công việc', exact: true })).toHaveValue('Toàn thời gian')
 
   const createRequest = page.waitForRequest((request) => (
     new URL(request.url()).pathname === ALERTS_PATH && request.method() === 'POST'

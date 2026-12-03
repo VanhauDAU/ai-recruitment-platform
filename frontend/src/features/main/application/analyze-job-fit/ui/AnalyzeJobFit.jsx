@@ -1,4 +1,4 @@
-import { RightOutlined } from '@ant-design/icons'
+import { ChevronRightIcon } from 'lucide-react'
 import { Suspense, lazy, useState } from 'react'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
@@ -49,7 +49,7 @@ export default function AnalyzeJobFit({ job, beforeOpen = () => true, onApply, p
                 </span>
                 <span className="jf-trigger__hint">{m.candidate_job_fit_trigger_hint()}</span>
               </span>
-              <span className="jf-trigger__go" aria-hidden="true"><RightOutlined /></span>
+              <span className="jf-trigger__go" aria-hidden="true"><ChevronRightIcon /></span>
             </button>
           )}
       {open && (

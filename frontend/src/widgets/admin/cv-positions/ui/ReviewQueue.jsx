@@ -1,26 +1,53 @@
-import { CheckOutlined, CloseOutlined, EditOutlined, ReloadOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Empty, Skeleton, Tag } from 'antd'
+import { BotIcon, CheckIcon, PencilIcon, RotateCwIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { FittedCvPreview } from '@/entities/cv/cv'
 import { adminCvSamples, archiveAdminCvSample, generateAdminCvSamples, publishAdminCvSample } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
+import { cx } from '@/shared/lib/cx'
 import { message } from '@/shared/lib/toast'
-import { AdminPanel } from '@/shared/ui/admin'
-import { LoadingState } from '@/shared/ui/core'
+import { Badge, Button, EmptyState, QueryState } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 import { bandLabel, localeLabel, sampleDocument } from '../model/catalog'
 import SampleEditorDrawer from './SampleEditorDrawer'
+
+const NOTICES = {
+  approve: m.admin_cv_review_approved,
+  reject: m.admin_cv_review_rejected,
+  save: m.admin_cv_review_saved,
+  regenerate: m.admin_cv_review_regenerating,
+}
+
+function SampleList({ samples, selectedId, onSelect }) {
+  return (
+    <ul className="divide-y divide-line">
+      {samples.map((sample) => (
+        <li key={sample.public_id}>
+          <button
+            type="button"
+            aria-pressed={sample.public_id === selectedId}
+            onClick={() => onSelect(sample.public_id)}
+            className={cx('grid w-full gap-1 px-4 py-3 text-left text-sm hover:bg-subtle', sample.public_id === selectedId && 'bg-brand-soft')}
+          >
+            <span className="font-medium">{sample.position_name}</span>
+            <span className="flex flex-wrap gap-1">
+              <Badge>{localeLabel(sample.locale)}</Badge>
+              <Badge>{m.admin_cv_review_band({ band: bandLabel(sample.experience_band).toLowerCase() })}</Badge>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 // Bản AI chờ duyệt: đọc bản xem trước rồi Duyệt (đến tay ứng viên) / Sửa / Viết lại / Bỏ.
 export default function ReviewQueue() {
   const queryClient = useQueryClient()
   const [selectedId, setSelectedId] = useState(null)
   const [editing, setEditing] = useState(null)
-  const { data = [], isLoading } = useQuery({ queryKey: ['admin-cv-samples', 'in_review'], queryFn: () => adminCvSamples.list({ status: 'in_review' }) })
-  const refresh = () => {
-    queryClient.invalidateQueries({ queryKey: ['admin-cv-samples'] })
-    queryClient.invalidateQueries({ queryKey: ['admin-cv-coverage'] })
-  }
+  const query = useQuery({ queryKey: ['admin-cv-samples', 'in_review'], queryFn: () => adminCvSamples.list({ status: 'in_review' }) })
   const act = useMutation({
     mutationFn: async ({ action, sample }) => {
       if (action === 'approve') return publishAdminCvSample(sample.public_id)
@@ -30,27 +57,52 @@ export default function ReviewQueue() {
       return archiveAdminCvSample(sample.public_id)
     },
     onSuccess: (_, { action }) => {
-      refresh()
+      queryClient.invalidateQueries({ queryKey: ['admin-cv-samples'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-cv-coverage'] })
       setEditing(null)
-      message.success({ approve: 'Đã duyệt. Ứng viên sẽ nhận bản này.', reject: 'Đã bỏ.', save: 'Đã lưu thay đổi.', regenerate: 'AI đang viết lại; bản mới sẽ vào danh sách này.' }[action])
+      message.success(NOTICES[action]())
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể thực hiện thao tác.')),
+    onError: (error) => message.error(getApiErrorMessage(error, m.admin_cv_action_failed())),
   })
-  if (isLoading) return <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 6 }} />} />
-  if (data.length === 0) return <Empty description="Không có bản nào chờ duyệt. Bản AI viết xong sẽ hiện ở đây." />
-  const selected = data.find((sample) => sample.public_id === selectedId) || data[0]
-  return <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-    <AdminPanel padded={false} title={`Chờ duyệt (${data.length})`} description="Bản AI viết chưa đến tay ứng viên cho tới khi bạn duyệt.">
-      <ul className="divide-y divide-slate-100">{data.map((sample) => <li key={sample.public_id}><button type="button" onClick={() => setSelectedId(sample.public_id)} className={`w-full px-4 py-3 text-left text-sm hover:bg-slate-50 ${sample.public_id === selected.public_id ? 'bg-[var(--brand-primary-soft)]' : ''}`}><p className="font-semibold">{sample.position_name}</p><p className="mt-1 flex flex-wrap gap-1"><Tag>{localeLabel(sample.locale)}</Tag><Tag>Kinh nghiệm {bandLabel(sample.experience_band).toLowerCase()}</Tag></p></button></li>)}</ul>
-    </AdminPanel>
-    <AdminPanel title={selected.title} extra={<div className="flex flex-wrap gap-2">
-      <Button size="small" type="primary" icon={<CheckOutlined />} loading={act.isPending} onClick={() => act.mutate({ action: 'approve', sample: selected })}>Duyệt & dùng</Button>
-      <Button size="small" icon={<EditOutlined />} onClick={() => setEditing(selected)}>Sửa</Button>
-      <Button size="small" icon={<ReloadOutlined />} onClick={() => act.mutate({ action: 'regenerate', sample: selected })}>Viết lại</Button>
-      <Button size="small" danger icon={<CloseOutlined />} onClick={() => act.mutate({ action: 'reject', sample: selected })}>Bỏ</Button>
-    </div>}>
-      <div className="max-h-[75vh] overflow-y-auto bg-slate-100 p-3 [scrollbar-gutter:stable]"><FittedCvPreview document={sampleDocument(selected.content_json)} rendererKey="single_column_v1" /></div>
-    </AdminPanel>
-    {editing && <SampleEditorDrawer key={editing.public_id} sample={editing} saving={act.isPending} onClose={() => setEditing(null)} onSave={(sample) => act.mutate({ action: 'save', sample })} />}
-  </div>
+  const busy = (action) => act.isPending && act.variables?.action === action
+
+  return (
+    <QueryState query={query} empty={<EmptyState icon={<BotIcon />} title={m.admin_cv_review_empty()} />}>
+      {(samples) => {
+        const selected = samples.find((sample) => sample.public_id === selectedId) || samples[0]
+        return (
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+            <Panel flush title={m.admin_cv_review_list({ count: samples.length })} description={m.admin_cv_review_hint()}>
+              <SampleList samples={samples} selectedId={selected.public_id} onSelect={setSelectedId} />
+            </Panel>
+            <Panel
+              flush
+              title={selected.title}
+              actions={(
+                <>
+                  <Button size="sm" variant="primary" icon={<CheckIcon aria-hidden />} loading={busy('approve')} disabled={act.isPending} onClick={() => act.mutate({ action: 'approve', sample: selected })}>
+                    {m.admin_cv_review_approve()}
+                  </Button>
+                  <Button size="sm" icon={<PencilIcon aria-hidden />} onClick={() => setEditing(selected)}>{m.admin_cv_edit()}</Button>
+                  <Button size="sm" icon={<RotateCwIcon aria-hidden />} loading={busy('regenerate')} disabled={act.isPending} onClick={() => act.mutate({ action: 'regenerate', sample: selected })}>
+                    {m.admin_cv_review_regenerate()}
+                  </Button>
+                  <Button size="sm" danger icon={<XIcon aria-hidden />} loading={busy('reject')} disabled={act.isPending} onClick={() => act.mutate({ action: 'reject', sample: selected })}>
+                    {m.admin_cv_review_reject()}
+                  </Button>
+                </>
+              )}
+            >
+              <div className="max-h-[75vh] overflow-y-auto bg-subtle p-3 [scrollbar-gutter:stable]">
+                <FittedCvPreview document={sampleDocument(selected.content_json)} rendererKey="single_column_v1" />
+              </div>
+            </Panel>
+            {editing && (
+              <SampleEditorDrawer key={editing.public_id} sample={editing} saving={act.isPending} onClose={() => setEditing(null)} onSave={(sample) => act.mutate({ action: 'save', sample })} />
+            )}
+          </div>
+        )
+      }}
+    </QueryState>
+  )
 }

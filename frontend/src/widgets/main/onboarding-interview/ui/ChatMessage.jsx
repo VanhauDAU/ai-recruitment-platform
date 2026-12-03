@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect } from 'react'
-import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { useReducedMotion } from '@/shared/hooks/use-reduced-motion'
 import { useProgressiveReply } from '@/shared/hooks/use-progressive-reply'
 import { ProcvMascot } from '@/shared/ui/mascot'
 import '../onboarding-interview.css'
@@ -11,7 +11,7 @@ const BUBBLE_CLASS = 'onboarding-chat__bubble'
  * văn ngay.
  */
 function BotMessage({ emotion, live, message, onContentProgress, onRevealed }) {
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const reducedMotion = useReducedMotion()
 
   const reveal = useProgressiveReply({
     active: live,

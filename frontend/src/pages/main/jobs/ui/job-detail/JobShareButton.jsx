@@ -1,27 +1,18 @@
-import {
-  CheckOutlined,
-  FacebookFilled,
-  LinkedinFilled,
-  MailFilled,
-  RightOutlined,
-  SendOutlined,
-  ShareAltOutlined,
-  XFilled,
-} from '@ant-design/icons'
-import { Popover } from 'antd'
+import { CheckIcon, ChevronRightIcon, MailIcon, SendIcon, Share2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { buildShareLinks, canUseWebShare, openShareWindow, shareViaWebApi } from '@/shared/lib/share-links'
-import BottomSheet from '@/shared/ui/BottomSheet'
+import { Popover, Sheet } from '@/shared/ui/core'
 import ShareButtons from '@/shared/ui/ShareButtons'
+import BrandIcon from '@/shared/ui/icons/BrandIcon'
 
 const NETWORKS = [
-  { key: 'facebook', label: 'Facebook', icon: <FacebookFilled />, color: '#1877f2' },
-  { key: 'linkedin', label: 'LinkedIn', icon: <LinkedinFilled />, color: '#0a66c2' },
-  { key: 'twitter', label: 'X', icon: <XFilled />, color: '#0f1419' },
-  { key: 'telegram', label: 'Telegram', icon: <SendOutlined />, color: '#229ed9' },
-  { key: 'email', label: 'Email', icon: <MailFilled />, color: '#475569' },
+  { key: 'facebook', label: 'Facebook', icon: <BrandIcon brand="facebook-square" />, color: '#1877f2' },
+  { key: 'linkedin', label: 'LinkedIn', icon: <BrandIcon brand="linkedin-square" />, color: '#0a66c2' },
+  { key: 'twitter', label: 'X', icon: <BrandIcon brand="x-square" />, color: '#0f1419' },
+  { key: 'telegram', label: 'Telegram', icon: <SendIcon />, color: '#229ed9' },
+  { key: 'email', label: 'Email', icon: <MailIcon fill="currentColor" />, color: '#475569' },
 ]
 
 // Link chia sẻ bỏ query/hash để khớp thẻ OG phía server.
@@ -45,18 +36,14 @@ export default function JobShareButton({ job }) {
       aria-label={m.candidate_job_share_title()}
       aria-haspopup="dialog"
     >
-      <ShareAltOutlined />
+      <Share2Icon />
     </button>
   )
 
   if (!compact) {
     return (
-      <Popover
-        trigger="click"
-        placement="bottomRight"
-        content={<div className="job-share-popover" role="group" aria-label={m.candidate_job_share_title()}><ShareButtons /></div>}
-      >
-        {trigger}
+      <Popover align="end" width="auto" trigger={trigger}>
+        <div className="job-share-popover" role="group" aria-label={m.candidate_job_share_title()}><ShareButtons /></div>
       </Popover>
     )
   }
@@ -64,9 +51,9 @@ export default function JobShareButton({ job }) {
   return (
     <>
       {trigger}
-      <BottomSheet open={open} onClose={() => setOpen(false)} title={m.candidate_job_share_title()}>
+      <Sheet side="bottom" flush open={open} onClose={() => setOpen(false)} title={m.candidate_job_share_title()}>
         {open && <JobShareSheetBody job={job} />}
-      </BottomSheet>
+      </Sheet>
     </>
   )
 }
@@ -101,12 +88,12 @@ function JobShareSheetBody({ job }) {
 
       {canUseWebShare() && (
         <button type="button" className="job-share__native" onClick={() => shareViaWebApi({ url, title })}>
-          <span className="job-share__native-icon" aria-hidden="true"><ShareAltOutlined /></span>
+          <span className="job-share__native-icon" aria-hidden="true"><Share2Icon /></span>
           <span className="job-share__native-text">
             <strong>{m.candidate_job_share_native()}</strong>
             <small>{m.candidate_job_share_native_hint()}</small>
           </span>
-          <RightOutlined aria-hidden="true" />
+          <ChevronRightIcon aria-hidden="true" />
         </button>
       )}
 
@@ -124,7 +111,7 @@ function JobShareSheetBody({ job }) {
       <div className="job-share__link">
         <span className="job-share__url">{url.replace(/^https?:\/\//, '')}</span>
         <button type="button" className={`job-share__copy${copied ? ' is-copied' : ''}`} onClick={copyLink} aria-live="polite">
-          {copied ? <><CheckOutlined aria-hidden="true" /> {m.candidate_job_share_copied()}</> : m.candidate_job_share_copy()}
+          {copied ? <><CheckIcon aria-hidden="true" /> {m.candidate_job_share_copied()}</> : m.candidate_job_share_copy()}
         </button>
       </div>
     </div>

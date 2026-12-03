@@ -1,14 +1,16 @@
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { ArrowRightOutlined, SearchOutlined } from '@ant-design/icons'
-import { AutoComplete, Button, Select } from 'antd'
+import { ArrowRightIcon, SearchIcon } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { bannerBackgroundStyle, getBanners } from '@/entities/content/banner'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { getJobSuggestions } from '@/entities/job/job'
-import { getProvinces } from '@/entities/system/location'
+import { locationQueries } from '@/entities/system/location'
 import { blogPostPath, getBlogPinnedPosts } from '@/entities/content/blog'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { useNewTabLinkProps } from '@/shared/hooks/use-new-tab-link-props'
+import { Autocomplete, Button, Combobox } from '@/shared/ui/core'
+import { m } from '@/shared/config/i18n'
 
 const ALL_PROVINCES = ''
 
@@ -60,24 +62,13 @@ export default function BlogSidebar() {
 function JobSearchCard() {
   const navigate = useNavigate()
   const newTab = useNewTabLinkProps()
-  const [provinces, setProvinces] = useState([])
+  const { data: provinces = [] } = useQuery(locationQueries.provinces())
   const [keyword, setKeyword] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const [loadingSuggestions, setLoadingSuggestions] = useState(false)
-  const [searchFocused, setSearchFocused] = useState(false)
   const [provinceId, setProvinceId] = useState(ALL_PROVINCES)
   const debouncedKeyword = useDebouncedValue(keyword, 320)
   const query = keyword.trim()
-  const autocompleteOptions = suggestions.map((suggestion) => ({ value: suggestion, label: suggestion }))
-  if (loadingSuggestions && query.length >= 2 && autocompleteOptions.length === 0) {
-    autocompleteOptions.push({ value: '__loading__', label: 'Đang tải gợi ý...', disabled: true })
-  }
-
-  useEffect(() => {
-    let cancelled = false
-    getProvinces().then((data) => { if (!cancelled) setProvinces(data || []) }).catch(() => {})
-    return () => { cancelled = true }
-  }, [])
 
   // Chỉ lấy cụm từ gợi ý sau khi người dùng dừng gõ. Chọn gợi ý chỉ điền
   // input; người dùng vẫn chọn địa điểm rồi mới thực hiện tìm kiếm.
@@ -108,31 +99,23 @@ function JobSearchCard() {
     else navigate(path)
   }
 
-  function selectSuggestion(value) {
-    setKeyword(value)
-    setSearchFocused(false)
-  }
-
   return (
     <section className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.05)] sm:rounded-2xl sm:p-5">
       <h2 className="mb-3 text-base font-bold text-[var(--brand-primary)]">Tìm việc làm ngay</h2>
       <div className="flex flex-col gap-2.5">
-        <AutoComplete
+        <Autocomplete
           value={keyword}
-          options={autocompleteOptions}
-          open={searchFocused && query.length >= 2}
+          suggestions={query.length >= 2 ? suggestions : []}
+          loading={loadingSuggestions && query.length >= 2}
           onChange={setKeyword}
-          onFocus={() => setSearchFocused(true)}
-          onBlur={() => setSearchFocused(false)}
-          onSelect={selectSuggestion}
           onKeyDown={(e) => e.key === 'Enter' && submit()}
           placeholder="Vị trí, công ty, từ khóa..."
+          aria-label={m.candidate_blog_search_keyword_label()}
           className="w-full"
         />
         <div className="flex items-center gap-2">
-          <Select
-            showSearch
-            optionFilterProp="label"
+          <Combobox
+            aria-label={m.candidate_blog_search_province_label()}
             value={provinceId}
             onChange={setProvinceId}
             options={[
@@ -141,7 +124,7 @@ function JobSearchCard() {
             ]}
             className="min-w-0 flex-1"
           />
-          <Button type="primary" aria-label="Tìm việc ngay" title="Tìm việc ngay" icon={<SearchOutlined />} onClick={() => submit()} className="!h-8 !w-9 !px-0" />
+          <Button variant="primary" aria-label="Tìm việc ngay" title="Tìm việc ngay" icon={<SearchIcon />} onClick={() => submit()} className="!h-8 !w-9 !px-0" />
         </div>
       </div>
     </section>
@@ -195,7 +178,7 @@ function BannerCta({ label, url, primary }) {
   const content = (
     <>
       {label}
-      <ArrowRightOutlined className={`text-xs ${primary ? 'text-[var(--brand-primary)]' : ''}`} />
+      <ArrowRightIcon className={`text-xs ${primary ? '' : ''}`} />
     </>
   )
   if (!url) return <span className={className} style={style}>{content}</span>

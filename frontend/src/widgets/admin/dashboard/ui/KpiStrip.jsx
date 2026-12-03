@@ -1,43 +1,42 @@
-import { ArrowDownOutlined, ArrowUpOutlined, MinusOutlined } from '@ant-design/icons'
-import { ACTIVITY_METRICS, formatNumber, formatPercent, periodChange } from '../model/dashboard-model'
+import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from 'lucide-react'
+import { cx } from '@/shared/lib/cx'
+import { formatNumber } from '@/shared/lib/format'
+import { StatTiles } from '@/shared/ui/layout'
+import { ACTIVITY_METRICS, formatPercent, periodChange } from '../model/dashboard-model'
 
-function Sparkline({ values }) {
-  const max = Math.max(1, ...values)
-  const step = values.length > 1 ? 100 / (values.length - 1) : 100
-  const points = values.map((value, index) => `${(index * step).toFixed(2)},${(30 - (value / max) * 28).toFixed(2)}`)
-  return (
-    <svg className="admin-home-kpi__spark" viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true">
-      <polyline points={`0,32 ${points.join(' ')} 100,32`} className="admin-home-kpi__spark-area" />
-      <polyline points={points.join(' ')} className="admin-home-kpi__spark-line" />
-    </svg>
-  )
+const DIRECTIONS = {
+  up: { Icon: ArrowUpIcon, className: 'text-success' },
+  down: { Icon: ArrowDownIcon, className: 'text-danger' },
+  flat: { Icon: MinusIcon, className: 'text-fg-muted' },
 }
 
 function Change({ comparison, days }) {
   const change = periodChange(comparison)
-  if (change === null) return <span className="admin-home-kpi__change">Mới trong kỳ, {days} ngày trước chưa có</span>
+  if (change === null) return `Mới trong kỳ, ${days} ngày trước chưa có`
   const direction = change > 0 ? 'up' : change < 0 ? 'down' : 'flat'
-  const Icon = { up: ArrowUpOutlined, down: ArrowDownOutlined, flat: MinusOutlined }[direction]
+  const { Icon, className } = DIRECTIONS[direction]
   return (
-    <span className={`admin-home-kpi__change admin-home-kpi__change--${direction}`}>
-      <Icon aria-hidden="true" />
-      <strong>{direction === 'flat' ? 'Không đổi' : formatPercent(Math.abs(change))}</strong>
-      <span> so với {days} ngày trước ({formatNumber(comparison.previous)})</span>
-    </span>
+    <>
+      <strong className={cx('inline-flex items-center gap-0.5 font-semibold', className)}>
+        <Icon aria-hidden className="size-3.5" />
+        {direction === 'flat' ? 'Không đổi' : formatPercent(Math.abs(change))}
+      </strong>
+      {` so với ${days} ngày trước (${formatNumber(comparison.previous ?? 0)})`}
+    </>
   )
 }
 
-export default function KpiStrip({ kpis, activity, days }) {
+/** Số mới trong kỳ của bốn chỉ số hoạt động, kèm mức tăng giảm so với kỳ liền trước. */
+export default function KpiStrip({ kpis, days }) {
   return (
-    <section className="admin-home-kpis" aria-label={`Chỉ số ${days} ngày qua`}>
-      {ACTIVITY_METRICS.map((metric) => (
-        <article key={metric.key} className="admin-home-kpi">
-          <p className="admin-home-kpi__label">{metric.label}</p>
-          <p className="admin-home-kpi__value">{formatNumber(kpis[metric.key]?.current)}</p>
-          <Change comparison={kpis[metric.key] || {}} days={days} />
-          <Sparkline values={activity.map((item) => Number(item[metric.key] || 0))} />
-        </article>
-      ))}
-    </section>
+    <StatTiles
+      ariaLabel={`Chỉ số ${days} ngày qua`}
+      items={ACTIVITY_METRICS.map((metric) => ({
+        key: metric.key,
+        label: metric.label,
+        count: formatNumber(kpis[metric.key]?.current ?? 0),
+        hint: <Change comparison={kpis[metric.key] || {}} days={days} />,
+      }))}
+    />
   )
 }

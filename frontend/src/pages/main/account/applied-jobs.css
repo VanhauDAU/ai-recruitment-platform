@@ -237,7 +237,7 @@ a.applied-job__title:hover {
   gap: 8px;
 }
 
-.applied-job__actions .ant-btn {
+.applied-job__actions .ds-btn {
   border-radius: 999px;
 }
 

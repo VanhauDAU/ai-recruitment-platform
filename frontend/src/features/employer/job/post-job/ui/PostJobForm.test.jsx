@@ -15,7 +15,7 @@ vi.mock('@/entities/job/job', async (importOriginal) => ({
   getJobLanguages: vi.fn().mockResolvedValue([]),
   getSkills: vi.fn().mockResolvedValue([]),
 }))
-vi.mock('@/entities/system/location', () => ({ getProvinces: vi.fn().mockResolvedValue([]) }))
+vi.mock('@/entities/system/location/api/location.api', () => ({ getProvinces: vi.fn().mockResolvedValue([]) }))
 vi.mock('@/shared/lib/toast', () => toast)
 vi.mock('./JobGeneralFields', async () => {
   const { FormField, Input } = await import('@/shared/ui/core')

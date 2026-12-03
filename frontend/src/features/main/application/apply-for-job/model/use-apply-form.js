@@ -66,7 +66,6 @@ export function useApplyForm({
   const [lastAppliedCvId, setLastAppliedCvId] = useState(null)
   const [lastCoverLetter, setLastCoverLetter] = useState('')
   const [preferredLocationIds, setPreferredLocationIds] = useState([])
-  const [locationDropdownOpen, setLocationDropdownOpen] = useState(false)
   const [allowAiAnalysis, setAllowAiAnalysis] = useState(false)
   const [dataProcessingConsent, setDataProcessingConsent] = useState(false)
   const [uploadFile, setUploadFile] = useState(null)
@@ -103,7 +102,6 @@ export function useApplyForm({
     setFieldsKey((key) => key + 1)
     setAllowAiAnalysis(false)
     setDataProcessingConsent(false)
-    setLocationDropdownOpen(false)
     setPreferredLocationIds(onlyProvinceId == null ? [] : [onlyProvinceId])
     setUploadFile(null)
     setUploadedCv(null)
@@ -243,8 +241,6 @@ export function useApplyForm({
     lastCoverLetter,
     preferredLocationIds,
     setPreferredLocationIds,
-    locationDropdownOpen,
-    setLocationDropdownOpen,
     locationOptions,
     needsLocation,
     coverLetterRef,

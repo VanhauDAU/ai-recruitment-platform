@@ -1,11 +1,4 @@
-import {
-  FacebookFilled,
-  LinkOutlined,
-  PrinterOutlined,
-  ShareAltOutlined,
-  TwitterOutlined,
-  UnorderedListOutlined,
-} from '@ant-design/icons'
+import { Link2Icon, ListIcon, PrinterIcon, Share2Icon } from 'lucide-react'
 import { useMemo } from 'react'
 import { message } from '@/shared/lib/toast'
 import {
@@ -16,6 +9,7 @@ import {
   shareViaWebApi,
 } from './blog-share'
 import './blog-share-rail.css'
+import BrandIcon from '@/shared/ui/icons/BrandIcon'
 
 /**
  * Cột công cụ bài viết: chia sẻ + mục lục.
@@ -72,27 +66,27 @@ export default function BlogShareRail({
     <div className="blog-share-rail" aria-label="Công cụ bài viết">
       <div className="blog-share-rail__group" aria-label="Chia sẻ">
         <RailButton label="Sao chép liên kết" onClick={copyLink}>
-          <LinkOutlined aria-hidden />
+          <Link2Icon aria-hidden />
         </RailButton>
         {webShare && (
           <RailButton label="Chia sẻ thiết bị" onClick={shareNative}>
-            <ShareAltOutlined aria-hidden />
+            <Share2Icon aria-hidden />
           </RailButton>
         )}
         <RailButton label="Chia sẻ qua Facebook" onClick={shareFacebook}>
-          <FacebookFilled aria-hidden />
+          <BrandIcon brand="facebook-square" />
         </RailButton>
         <RailButton label="Chia sẻ qua X (Twitter)" onClick={shareTwitter}>
-          <TwitterOutlined aria-hidden />
+          <BrandIcon brand="twitter" />
         </RailButton>
         <RailButton label="In bài viết" onClick={() => window.print()}>
-          <PrinterOutlined aria-hidden />
+          <PrinterIcon aria-hidden />
         </RailButton>
       </div>
       {hasToc && (
         <div className="blog-share-rail__group" aria-label="Mục lục">
           <RailButton label="Mở mục lục" onClick={onToggleToc}>
-            <UnorderedListOutlined aria-hidden />
+            <ListIcon aria-hidden />
           </RailButton>
         </div>
       )}

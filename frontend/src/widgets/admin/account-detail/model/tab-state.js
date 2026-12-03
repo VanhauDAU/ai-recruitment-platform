@@ -1,11 +1,11 @@
-// Old deep links that now land on a merged tab (the employer "Hồ sơ NTD" tab
-// moved into "Tổng quan"). Only used when the role has no tab of that name.
+// Link cũ trỏ vào tab đã gộp (tab "Hồ sơ NTD" của nhà tuyển dụng nay nằm trong "Tổng quan").
+// Chỉ dùng khi vai trò không có tab cùng tên.
 const TAB_ALIASES = { profile: 'overview' }
 
 export function resolveActiveAdminAccountTab(tabs, requestedTab) {
-  const fallback = tabs[0]?.key || 'overview'
+  const fallback = tabs[0]?.value || 'overview'
   if (!requestedTab) return fallback
-  const has = (key) => tabs.some((tab) => tab.key === key)
+  const has = (value) => tabs.some((tab) => tab.value === value)
   if (has(requestedTab)) return requestedTab
   return has(TAB_ALIASES[requestedTab]) ? TAB_ALIASES[requestedTab] : fallback
 }

@@ -1,4 +1,4 @@
-import { AppstoreOutlined, ArrowRightOutlined } from '@ant-design/icons'
+import { ArrowRightIcon, LayoutGridIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { formatNumber } from '@/entities/job/job'
@@ -25,7 +25,7 @@ export default function FeaturedIndustries({ industries, navigate }) {
         </div>
         <div className="home-showcase__actions">
           <Link to="/viec-lam" className="home-showcase__more">
-            {m.candidate_home_industries_view_all()} <ArrowRightOutlined aria-hidden="true" />
+            {m.candidate_home_industries_view_all()} <ArrowRightIcon aria-hidden="true" />
           </Link>
           {groups.length > 1 && (
             <>
@@ -72,7 +72,7 @@ export default function FeaturedIndustries({ industries, navigate }) {
                     <span className="featured-industries__icon" aria-hidden="true">
                       {logoUrl
                         ? <img src={logoUrl} alt="" loading="lazy" draggable={false} />
-                        : <AppstoreOutlined />}
+                        : <LayoutGridIcon />}
                     </span>
                     <span className="home-showcase__name">{category.name}</span>
                     <span className="home-showcase__count">{formatNumber(category.count)} việc làm</span>

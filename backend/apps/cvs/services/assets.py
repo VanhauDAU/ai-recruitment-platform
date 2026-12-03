@@ -10,7 +10,8 @@ from rest_framework.exceptions import ValidationError
 
 from common.db.public_id import generate_public_id
 from common.files.images import UnsafeImage, open_bounded_image, reencode_image
-from common.storage.r2 import private_media_storage
+from common.storage.media import media_storage_path
+from common.storage.r2 import private_media_storage, public_media_storage
 
 from ..domain import CV_IMAGE_FORMATS, MAX_CV_IMAGE_BYTES
 from ..models import CvAsset, CvVersion
@@ -41,8 +42,7 @@ def _encode_avatar(upload):
     return payload, extension, content_type, encoded.width, encoded.height
 
 
-def create_avatar_asset(*, actor, upload):
-    payload, extension, content_type, width, height = _encode_avatar(upload)
+def _store_avatar(*, actor, payload, extension, content_type, width, height):
     checksum = sha256(payload).hexdigest()
     storage_key = private_media_storage().save(
         f'cvs/assets/{actor.public_id}/{checksum}.{extension}',
@@ -62,6 +62,54 @@ def create_avatar_asset(*, actor, upload):
     asset.full_clean()
     asset.save()
     return asset
+
+
+def create_avatar_asset(*, actor, upload):
+    payload, extension, content_type, width, height = _encode_avatar(upload)
+    return _store_avatar(
+        actor=actor,
+        payload=payload,
+        extension=extension,
+        content_type=content_type,
+        width=width,
+        height=height,
+    )
+
+
+def create_avatar_asset_from_profile(*, actor):
+    """Ảnh đại diện tài khoản thành ảnh CV (CV mới mặc định dùng ảnh của ứng viên).
+
+    Chỉ dùng ảnh nằm trong kho media của hệ thống; ảnh URL ngoài (đăng nhập
+    Google…) bị bỏ qua — không tải dữ liệu từ địa chỉ do người dùng cung cấp.
+    Ảnh đã từng chuyển (cùng checksum) được dùng lại thay vì lưu thêm bản sao.
+    """
+    storage_path = media_storage_path(getattr(actor, 'avatar_url', ''))
+    if not storage_path:
+        return None
+    storage = public_media_storage()
+    if not storage.exists(storage_path):
+        return None
+    with storage.open(storage_path, 'rb') as source:
+        upload = ContentFile(
+            source.read(MAX_CV_IMAGE_BYTES + 1), name=storage_path.rsplit('/', 1)[-1]
+        )
+    payload, extension, content_type, width, height = _encode_avatar(upload)
+    existing = CvAsset.objects.filter(
+        owner=actor,
+        kind=CvAsset.Kind.AVATAR,
+        is_active=True,
+        checksum_sha256=sha256(payload).hexdigest(),
+    ).first()
+    if existing is not None:
+        return existing
+    return _store_avatar(
+        actor=actor,
+        payload=payload,
+        extension=extension,
+        content_type=content_type,
+        width=width,
+        height=height,
+    )
 
 
 def create_avatar_asset_from_session(*, actor, upload_session_public_id):

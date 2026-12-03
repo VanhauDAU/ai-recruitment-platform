@@ -99,7 +99,7 @@ describe('JobCard', () => {
     const compareButton = screen.getByRole('button', { name: 'Thêm Quality Engineer vào so sánh' })
     expect(compareButton).toHaveAttribute('aria-pressed', 'false')
     expect(compareButton).toHaveClass('w-11', 'gap-0', 'hover:w-[7.25rem]', 'hover:gap-2')
-    expect(compareButton.querySelector('.anticon')).toHaveClass('shrink-0')
+    expect(compareButton.querySelector('svg')).toHaveClass('shrink-0')
     expect(screen.getByText('So sánh')).toHaveClass(
       'min-w-0',
       'max-w-0',

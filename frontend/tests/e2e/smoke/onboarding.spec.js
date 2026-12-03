@@ -87,7 +87,8 @@ test.describe('onboarding trò chuyện với robot', () => {
     // 4/5 — địa điểm
     await expect(page.getByText('Câu 4/5')).toBeVisible()
     await page.getByRole('combobox').click()
-    await page.getByTitle('Thành phố Đà Nẵng').click()
+    await page.getByRole('option', { name: 'Thành phố Đà Nẵng' }).click()
+    await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Gửi', exact: true }).click()
 
     // 5/5 — cho phép

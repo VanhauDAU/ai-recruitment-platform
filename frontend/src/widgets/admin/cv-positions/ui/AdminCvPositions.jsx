@@ -1,89 +1,190 @@
-import { DownloadOutlined, MoreOutlined, RightOutlined, RobotOutlined, SearchOutlined, UploadOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Button, Dropdown, Input, Progress, Select, Table, Tabs, Tag } from 'antd'
-import { useMemo, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { BotIcon, ChevronRightIcon, DownloadIcon, EllipsisVerticalIcon, NetworkIcon, UploadIcon } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { adminCvPositions, adminCvSamples, exportAdminCvPositions, getAdminCvCoverage, importAdminCvPositions } from '@/entities/cv/cv-template'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
+import { useListParams } from '@/shared/hooks/use-list-params'
+import { triggerBlobDownload } from '@/shared/lib/download-blob'
+import { sortRows } from '@/shared/lib/sort-rows'
 import { message } from '@/shared/lib/toast'
-import { AdminPanel } from '@/shared/ui/admin'
+import { Badge, Button, Combobox, EmptyState, IconButton, LinkButton, Menu, Pagination, Progress, SearchInput, StatusDot, Tabs, TextLink } from '@/shared/ui/core'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { Panel, Toolbar } from '@/shared/ui/layout'
 import { TOTAL_VARIANTS, coverageSummary } from '../model/catalog'
 import GenerateSamplesModal from './GenerateSamplesModal'
 import ReviewQueue from './ReviewQueue'
 
-function downloadJson(data, filename) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
-  const link = Object.assign(globalThis.document.createElement('a'), { href: url, download: filename })
-  link.click()
-  URL.revokeObjectURL(url)
-}
+const PAGE_SIZE = 20
+const REVIEW_KEY = ['admin-cv-samples', 'in_review']
 
 // Nội dung gợi ý của một vị trí bằng chữ: bao nhiêu bản riêng, còn lại dùng bản chung.
-function ContentStatus({ coverage }) {
-  const { own, pending } = coverageSummary(coverage)
-  return <div className="min-w-44">
-    <div className="flex items-center gap-2 text-xs"><Progress percent={Math.round((own * 100) / TOTAL_VARIANTS)} showInfo={false} size="small" className="!m-0 w-16" /><span className="whitespace-nowrap text-slate-700">{own === 0 ? 'Dùng bản chung' : `${own}/${TOTAL_VARIANTS} bản riêng`}</span></div>
-    {pending > 0 && <Tag color="gold" className="!mt-1">{pending} bản chưa xuất bản</Tag>}
-  </div>
+function ContentStatus({ summary }) {
+  const { own, pending } = summary
+  return (
+    <div className="grid min-w-44 gap-1">
+      <div className="flex items-center gap-2 text-xs">
+        <Progress value={(own * 100) / TOTAL_VARIANTS} label={m.admin_cv_coverage_label()} className="w-16" />
+        <span className="whitespace-nowrap">{own === 0 ? m.admin_cv_coverage_generic() : m.admin_cv_coverage_own({ own, total: TOTAL_VARIANTS })}</span>
+      </div>
+      {pending > 0 && <Badge tone="warning" className="justify-self-start">{m.admin_cv_coverage_pending({ count: pending })}</Badge>}
+    </div>
+  )
 }
 
-export default function AdminCvPositions() {
+const COLUMNS = [
+  {
+    key: 'position_name',
+    title: m.admin_cv_col_position(),
+    sortField: 'position_name',
+    card: 'title',
+    render: (row) => (
+      <div className="min-w-0">
+        <TextLink to={adminPath(`/cv/vi-tri/${row.public_id}`)} className="font-medium">{row.position_name}</TextLink>
+        <div className="text-xs text-fg-muted">{row.industry_name}</div>
+      </div>
+    ),
+  },
+  {
+    key: 'section_preset', hideBelow: 'md',
+    title: m.admin_cv_col_sections(),
+    sortField: 'section_count',
+    render: (row) => (row.section_preset?.length ? m.admin_cv_sections_chosen({ count: row.section_preset.length }) : <span className="text-fg-subtle">{m.admin_cv_default()}</span>),
+  },
+  {
+    key: 'field_count', hideBelow: 'md',
+    title: m.admin_cv_col_fields(),
+    sortField: 'field_count',
+    render: (row) => (row.field_count ? m.admin_cv_fields_count({ count: row.field_count }) : <span className="text-fg-subtle">{m.admin_cv_none_yet()}</span>),
+  },
+  { key: 'coverage', title: m.admin_cv_col_content(), sortField: 'coverage', render: (row) => <ContentStatus summary={row.summary} /> },
+  {
+    key: 'is_active',
+    title: m.admin_cv_col_active(),
+    sortField: 'is_active',
+    render: (row) => <StatusDot tone={row.is_active ? 'success' : 'neutral'}>{row.is_active ? m.admin_cv_yes() : m.admin_cv_hidden()}</StatusDot>,
+  },
+  {
+    key: 'actions',
+    title: '',
+    align: 'right',
+    card: 'plain',
+    render: (row) => (
+      <LinkButton size="sm" to={adminPath(`/cv/vi-tri/${row.public_id}`)} iconRight={<ChevronRightIcon aria-hidden />}>{m.admin_cv_setup()}</LinkButton>
+    ),
+  },
+]
+const SORT_VALUES = { section_count: (row) => row.section_preset?.length || 0, coverage: (row) => row.summary.own }
+const byIndustryThenName = (left, right) => `${left.industry_name}${left.position_name}`.localeCompare(`${right.industry_name}${right.position_name}`, 'vi')
+
+function PositionList({ onGenerate }) {
   const queryClient = useQueryClient()
-  const [params, setParams] = useSearchParams()
-  const [generating, setGenerating] = useState(false)
-  const [search, setSearch] = useState('')
-  const [industry, setIndustry] = useState()
+  const list = useListParams({ keys: ['q', 'industry', 'ordering'] })
   const fileInput = useRef(null)
   const positions = useQuery({ queryKey: ['admin-cv-positions'], queryFn: () => adminCvPositions.list() })
   const coverage = useQuery({ queryKey: ['admin-cv-coverage'], queryFn: getAdminCvCoverage })
-  const review = useQuery({ queryKey: ['admin-cv-samples', 'in_review'], queryFn: () => adminCvSamples.list({ status: 'in_review' }) })
-  const refresh = () => ['admin-cv-positions', 'admin-cv-coverage', 'admin-cv-samples'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }))
   const importJson = useMutation({
     mutationFn: async (file) => importAdminCvPositions(JSON.parse(await file.text())),
-    onSuccess: (result) => { refresh(); message.success(`Đã nhập ${result.positions} vị trí, ${result.samples} nội dung gợi ý (bản nháp).`) },
-    onError: (error) => message.error(error instanceof SyntaxError ? 'Tệp không phải JSON hợp lệ.' : getApiErrorMessage(error, 'Không thể nhập tệp.')),
+    onSuccess: (result) => {
+      ['admin-cv-positions', 'admin-cv-coverage', 'admin-cv-samples'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }))
+      message.success(m.admin_cv_import_done({ positions: result.positions, samples: result.samples }))
+    },
+    onError: (error) => message.error(error instanceof SyntaxError ? m.admin_cv_import_invalid() : getApiErrorMessage(error, m.admin_cv_import_failed())),
   })
-  const rows = useMemo(() => {
-    const coverageById = Object.fromEntries((coverage.data?.results || []).map((row) => [row.position_public_id, row.coverage]))
-    const term = search.trim().toLocaleLowerCase('vi')
-    return (positions.data || [])
-      .map((row) => ({ ...row, coverage: coverageById[row.position_public_id] }))
-      .filter((row) => (!term || row.position_name.toLocaleLowerCase('vi').includes(term)) && (!industry || row.industry_name === industry))
-      .sort((left, right) => `${left.industry_name}${left.position_name}`.localeCompare(`${right.industry_name}${right.position_name}`, 'vi'))
-  }, [positions.data, coverage.data, search, industry])
-  const industries = [...new Set((positions.data || []).map((row) => row.industry_name).filter(Boolean))].sort((left, right) => left.localeCompare(right, 'vi'))
+  const exportJson = () => exportAdminCvPositions()
+    .then((data) => triggerBlobDownload(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'cv-positions.json'))
+    .catch((error) => message.error(getApiErrorMessage(error, m.admin_cv_action_failed())))
+
+  const coverageById = Object.fromEntries((coverage.data?.results || []).map((row) => [row.position_public_id, row.coverage]))
+  const term = list.search.trim().toLocaleLowerCase('vi')
+  const all = (positions.data || []).map((row) => ({ ...row, summary: coverageSummary(coverageById[row.position_public_id]) }))
+  const filtered = all
+    .filter((row) => (!term || row.position_name.toLocaleLowerCase('vi').includes(term)) && (!list.filters.industry || row.industry_name === list.filters.industry))
+    .sort(byIndustryThenName)
+  const rows = sortRows(filtered, list.filters.ordering, SORT_VALUES)
+  const industries = [...new Set(all.map((row) => row.industry_name).filter(Boolean))].sort((left, right) => left.localeCompare(right, 'vi'))
+
+  return (
+    <Panel flush>
+      <Toolbar
+        start={<SearchInput value={list.search} onChange={list.setSearch} aria-label={m.admin_cv_search_positions()} placeholder={m.admin_cv_search_positions()} />}
+        end={(
+          <>
+            <Button variant="primary" icon={<BotIcon aria-hidden />} onClick={onGenerate}>{m.admin_cv_generate()}</Button>
+            <Menu
+              trigger={<IconButton variant="secondary" label={m.ui_more_actions()}><EllipsisVerticalIcon aria-hidden /></IconButton>}
+              items={[
+                { key: 'export', icon: <DownloadIcon aria-hidden />, label: m.admin_cv_export_json(), onSelect: exportJson },
+                { key: 'import', icon: <UploadIcon aria-hidden />, label: m.admin_cv_import_json(), onSelect: () => fileInput.current?.click() },
+              ]}
+            />
+            <input
+              ref={fileInput}
+              type="file"
+              accept="application/json"
+              hidden
+              onChange={(event) => {
+                if (event.target.files[0]) importJson.mutate(event.target.files[0])
+                event.target.value = ''
+              }}
+            />
+          </>
+        )}
+      >
+        <Combobox
+          aria-label={m.admin_cv_filter_industry()}
+          placeholder={m.admin_cv_any_industry()}
+          value={list.filters.industry || null}
+          onChange={(industry) => list.set({ industry })}
+          options={industries.map((name) => ({ value: name, label: name }))}
+          className="w-full sm:w-52"
+        />
+      </Toolbar>
+      <DataTable
+        columns={COLUMNS}
+        rows={rows.slice((list.page - 1) * PAGE_SIZE, list.page * PAGE_SIZE)}
+        loading={positions.isPending}
+        rowKey="position_public_id"
+        ordering={list.filters.ordering}
+        onOrderingChange={list.setOrdering}
+        empty={<EmptyState compact icon={<NetworkIcon />} title={positions.isError ? m.ui_load_failed() : m.ui_no_results()} />}
+        caption={m.admin_cv_tab_positions()}
+      />
+      {rows.length > PAGE_SIZE && (
+        <div className="border-t border-line px-4 py-3">
+          <Pagination page={list.page} pageSize={PAGE_SIZE} total={rows.length} onChange={list.setPage} />
+        </div>
+      )}
+    </Panel>
+  )
+}
+
+/** Nội dung CV dựng sẵn theo vị trí: danh sách vị trí và hàng chờ duyệt bản AI viết (`?tab=review`). */
+export default function AdminCvPositions() {
+  const [params, setParams] = useSearchParams()
+  const queryClient = useQueryClient()
+  const [generating, setGenerating] = useState(false)
+  const positions = useQuery({ queryKey: ['admin-cv-positions'], queryFn: () => adminCvPositions.list(), enabled: generating })
+  const review = useQuery({ queryKey: REVIEW_KEY, queryFn: () => adminCvSamples.list({ status: 'in_review' }) })
+  const refresh = () => ['admin-cv-positions', 'admin-cv-coverage', 'admin-cv-samples'].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }))
   const tab = params.get('tab') === 'review' ? 'review' : 'positions'
-  const moreItems = [
-    { key: 'export', icon: <DownloadOutlined />, label: 'Xuất cấu hình (JSON)', onClick: async () => downloadJson(await exportAdminCvPositions(), 'cv-positions.json') },
-    { key: 'import', icon: <UploadOutlined />, label: 'Nhập cấu hình (JSON)', onClick: () => fileInput.current?.click() },
-  ]
 
-  const list = <AdminPanel padded={false}>
-    <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3">
-      <Input allowClear prefix={<SearchOutlined className="text-slate-400" />} placeholder="Tìm vị trí" onChange={(event) => setSearch(event.target.value)} className="!w-full sm:!w-56" />
-      <Select allowClear showSearch placeholder="Mọi ngành" value={industry} onChange={setIndustry} options={industries.map((name) => ({ value: name, label: name }))} className="w-full sm:w-48" />
-      <span className="flex gap-2 sm:ml-auto">
-        <Button type="primary" icon={<RobotOutlined />} onClick={() => setGenerating(true)}>Nhờ AI viết nội dung</Button>
-        <Dropdown menu={{ items: moreItems }} trigger={['click']}><Button icon={<MoreOutlined />} aria-label="Thao tác khác" /></Dropdown>
-        <input ref={fileInput} type="file" accept="application/json" hidden onChange={(event) => { if (event.target.files[0]) importJson.mutate(event.target.files[0]); event.target.value = '' }} />
-      </span>
-    </div>
-    <Table size="middle" rowKey="position_public_id" loading={positions.isLoading} dataSource={rows} pagination={{ pageSize: 20, hideOnSinglePage: true, showSizeChanger: false }} scroll={{ x: 640 }} columns={[
-      { title: 'Vị trí', dataIndex: 'position_name', render: (name, row) => <Link to={adminPath(`/cv/vi-tri/${row.public_id}`)}><span className="block font-semibold">{name}</span><span className="block text-xs !text-slate-500">{row.industry_name}</span></Link> },
-      { title: 'Các mục', dataIndex: 'section_preset', render: (preset) => (preset?.length ? `Đã chọn ${preset.length} mục` : <span className="text-slate-400">Mặc định</span>), responsive: ['lg'] },
-      { title: 'Thông tin riêng', dataIndex: 'field_count', render: (count) => (count ? `${count} câu hỏi` : <span className="text-slate-400">Chưa có</span>), responsive: ['md'] },
-      { title: 'Nội dung gợi ý', dataIndex: 'coverage', render: (value) => <ContentStatus coverage={value} /> },
-      { title: 'Ứng viên chọn được', dataIndex: 'is_active', render: (active) => (active ? <Tag color="green">Có</Tag> : <Tag>Đang ẩn</Tag>), responsive: ['lg'] },
-      { title: '', width: 120, render: (_, row) => <Link to={adminPath(`/cv/vi-tri/${row.public_id}`)}><Button size="small">Thiết lập <RightOutlined /></Button></Link> },
-    ]} />
-  </AdminPanel>
-
-  return <div className="space-y-3">
-    <Tabs activeKey={tab} onChange={(next) => setParams(next === 'review' ? { tab: next } : {}, { replace: true })} items={[
-      { key: 'positions', label: 'Danh sách vị trí', children: list },
-      { key: 'review', label: <span>Bản AI chờ duyệt {review.data?.length > 0 && <Tag color="purple" className="!ml-1 !mr-0">{review.data.length}</Tag>}</span>, children: <ReviewQueue /> },
-    ]} />
-    {generating && <GenerateSamplesModal open positions={positions.data || []} onClose={() => setGenerating(false)} onFinished={refresh} />}
-  </div>
+  return (
+    <>
+      <Tabs
+        variant="pill"
+        ariaLabel={m.admin_cv_tab_positions()}
+        value={tab}
+        onChange={(next) => setParams(next === 'review' ? { tab: next } : {}, { replace: true })}
+        items={[
+          { value: 'positions', label: m.admin_cv_positions_list(), content: <PositionList onGenerate={() => setGenerating(true)} /> },
+          { value: 'review', label: m.admin_cv_todo_review(), count: review.data?.length || undefined, content: <ReviewQueue /> },
+        ]}
+        panelClassName="pt-3"
+      />
+      {generating && <GenerateSamplesModal open positions={positions.data || []} onClose={() => setGenerating(false)} onFinished={refresh} />}
+    </>
+  )
 }

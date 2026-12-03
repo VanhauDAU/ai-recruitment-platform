@@ -1,7 +1,6 @@
-import { EyeOutlined, SwapOutlined } from '@ant-design/icons'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Card, Form, Skeleton, Space, Tag, Typography } from 'antd'
-import { useEffect, useState } from 'react'
+import { ArrowLeftRightIcon, EyeIcon } from 'lucide-react'
+import { useState } from 'react'
 import {
   adminEmployerVerificationKeys,
   COMPANY_UPDATE_REASONS,
@@ -15,68 +14,50 @@ import {
 } from '@/entities/company/admin-employer-verification'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
-import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
-import ReasonField from '@/shared/ui/confirm-action/ReasonField'
-import CompanyUpdateComparisonModal from './CompanyUpdateComparisonModal'
+import { Alert, Badge, Button, SkeletonText } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
+import { statusTone } from '../model/status-tone'
+import CompanyUpdateComparisonDialog from './CompanyUpdateComparisonDialog'
+import ReviewReasonDialog from './ReviewReasonDialog'
 
-function ReviewReasonDialog({ state, loading, onCancel, onSubmit }) {
-  const [form] = Form.useForm()
-  const submit = async () => {
-    let values
-    try {
-      values = await form.validateFields()
-    } catch {
-      return
-    }
-    await onSubmit(values.reason.trim())
-    form.resetFields()
-  }
-  return (
-    <ActionDialog
-      loading={loading}
-      onCancel={() => {
-        form.resetFields()
-        onCancel()
-      }}
-      onSubmit={submit}
-      open={Boolean(state)}
-      submitLabel={state?.decision === 'rejected' ? 'Từ chối' : 'Yêu cầu chỉnh sửa'}
-      target={state?.target}
-      title={state?.title}
-      tone={state?.decision === 'rejected' ? 'danger' : 'default'}
-    >
-      <Form form={form} layout="vertical" requiredMark={false} initialValues={{ reason: '' }}>
-        <ReasonField
-          extra="Nhà tuyển dụng sẽ thấy nội dung này để biết cách xử lý."
-          label="Lý do"
-          maxLength={2000}
-          presets={(state?.kind === 'document' ? DOCUMENT_REVIEW_REASONS : COMPANY_UPDATE_REASONS)[state?.decision] || []}
-        />
-      </Form>
-    </ActionDialog>
-  )
+const CLOSED_STATUSES = ['approved', 'rejected', 'withdrawn', 'cancelled']
+
+const DOCUMENT_DONE = {
+  approved: 'Đã duyệt giấy tờ.',
+  changes_requested: 'Đã yêu cầu nhà tuyển dụng bổ sung giấy tờ. Lý do đã được hiển thị cho họ.',
+  rejected: 'Đã từ chối giấy tờ và lưu lý do.',
 }
 
-export default function CompanyUpdateReviewPanel({
-  companyPublicId,
-  requestPublicId,
-  requesterPublicId,
-  onChanged,
-}) {
+const REQUEST_DONE = {
+  approved: 'Đã áp dụng thay đổi công ty.',
+  changes_requested: 'Đã yêu cầu nhà tuyển dụng chỉnh sửa và nộp lại.',
+  rejected: 'Đã từ chối yêu cầu cập nhật.',
+}
+
+/** Bằng chứng đã duyệt đủ để áp dụng thay đổi pháp lý (không nhạy cảm thì không cần). */
+function canApplyRequest(updateRequest, currentDocuments) {
+  if (!updateRequest.is_sensitive) return true
+  const approved = new Set(currentDocuments.filter((document) => document.status === 'approved').map((document) => document.doc_type))
+  return updateRequest.proof_type === 'business_registration'
+    ? approved.has('business_registration')
+    : approved.has('authorization_letter') && approved.has('identity_document')
+}
+
+/** Yêu cầu sửa thông tin công ty đang mở của tài khoản: tóm tắt một dòng, đối chiếu trong hộp thoại. */
+export default function CompanyUpdateReviewPanel({ companyPublicId, requestPublicId, requesterPublicId, onChanged }) {
   const queryClient = useQueryClient()
   const [reasonState, setReasonState] = useState(null)
   const [detailsOpen, setDetailsOpen] = useState(false)
-  const [requestConflict, setRequestConflict] = useState('')
+  const [conflict, setConflict] = useState(null)
   const query = useQuery({
     queryKey: adminEmployerVerificationKeys.companyUpdate(requestPublicId),
     queryFn: ({ signal }) => getAdminCompanyUpdateRequest(requestPublicId, { signal }),
     enabled: Boolean(requestPublicId),
   })
   const updateRequest = query.data
-
-  useEffect(() => {
-    setRequestConflict('')
-  }, [updateRequest?.public_id, updateRequest?.lock_version])
+  // Xung đột dữ liệu nền chỉ đúng với phiên bản yêu cầu lúc bấm duyệt; tải lại là hết.
+  const versionKey = `${updateRequest?.public_id}:${updateRequest?.lock_version}`
+  const requestConflict = conflict?.versionKey === versionKey ? conflict.message : ''
 
   const refresh = async () => {
     await queryClient.invalidateQueries({
@@ -85,25 +66,18 @@ export default function CompanyUpdateReviewPanel({
     })
     await onChanged?.()
   }
+  const revisionGuard = () => ({
+    lock_version: updateRequest.lock_version,
+    revision_public_id: updateRequest.current_revision_public_id,
+  })
   const documentMutation = useMutation({
     mutationFn: ({ document, decision, reason = '' }) => reviewAdminCompanyUpdateDocument(
       updateRequest.public_id,
       document.public_id,
-      {
-        decision,
-        reason,
-        lock_version: updateRequest.lock_version,
-        revision_public_id: updateRequest.current_revision_public_id,
-      },
+      { decision, reason, ...revisionGuard() },
     ),
-    onSuccess: async (_, variables) => {
-      message.success(
-        variables.decision === 'changes_requested'
-          ? 'Đã yêu cầu nhà tuyển dụng bổ sung giấy tờ. Lý do đã được hiển thị cho họ.'
-          : variables.decision === 'rejected'
-            ? 'Đã từ chối giấy tờ và lưu lý do.'
-            : 'Đã duyệt giấy tờ.',
-      )
+    onSuccess: async (_, { decision }) => {
+      message.success(DOCUMENT_DONE[decision])
       setReasonState(null)
       await refresh()
     },
@@ -112,42 +86,25 @@ export default function CompanyUpdateReviewPanel({
   const requestMutation = useMutation({
     mutationFn: ({ decision, note = '' }) => reviewAdminCompanyUpdateRequest(
       updateRequest.public_id,
-      {
-        decision,
-        note,
-        lock_version: updateRequest.lock_version,
-        revision_public_id: updateRequest.current_revision_public_id,
-      },
+      { decision, note, ...revisionGuard() },
     ),
-    onSuccess: async (_, variables) => {
-      setRequestConflict('')
-      message.success(
-        variables.decision === 'approved'
-          ? 'Đã áp dụng thay đổi công ty.'
-          : variables.decision === 'changes_requested'
-            ? 'Đã yêu cầu nhà tuyển dụng chỉnh sửa và nộp lại.'
-            : 'Đã từ chối yêu cầu cập nhật.',
-      )
+    onSuccess: async (_, { decision }) => {
+      setConflict(null)
+      message.success(REQUEST_DONE[decision])
       setReasonState(null)
       setDetailsOpen(false)
       await refresh()
     },
     onError: (error) => {
       const errorMessage = getApiErrorMessage(error)
-      if (
-        error.response?.status === 409
-        && error.response?.data?.code === 'company_update_base_conflict'
-      ) {
-        setRequestConflict(errorMessage)
+      if (error.response?.status === 409 && error.response?.data?.code === 'company_update_base_conflict') {
+        setConflict({ versionKey, message: errorMessage })
       }
       message.error(errorMessage)
     },
   })
   const startReviewMutation = useMutation({
-    mutationFn: () => startAdminCompanyUpdateReview(updateRequest.public_id, {
-      lock_version: updateRequest.lock_version,
-      revision_public_id: updateRequest.current_revision_public_id,
-    }),
+    mutationFn: () => startAdminCompanyUpdateReview(updateRequest.public_id, revisionGuard()),
     onSuccess: async () => {
       message.success('Đã nhận thẩm định đúng revision hiện hành.')
       await refresh()
@@ -169,10 +126,7 @@ export default function CompanyUpdateReviewPanel({
       return
     }
     try {
-      const blob = await getAdminCompanyUpdateDocumentContent(
-        updateRequest.public_id,
-        document.public_id,
-      )
+      const blob = await getAdminCompanyUpdateDocumentContent(updateRequest.public_id, document.public_id)
       const url = URL.createObjectURL(blob)
       window.open(url, '_blank', 'noopener,noreferrer')
       window.setTimeout(() => URL.revokeObjectURL(url), 60_000)
@@ -182,9 +136,9 @@ export default function CompanyUpdateReviewPanel({
   }
 
   if (!requestPublicId) return null
-  if (query.isLoading) return <Card size="small" title="Yêu cầu sửa thông tin công ty"><Skeleton active /></Card>
+  if (query.isLoading) return <Panel title="Yêu cầu sửa thông tin công ty"><SkeletonText lines={2} /></Panel>
   if (query.isError) {
-    return <Alert showIcon type="error" title="Không tải được yêu cầu sửa công ty" description={getApiErrorMessage(query.error)} />
+    return <Alert tone="danger" title={`Không tải được yêu cầu sửa công ty · ${getApiErrorMessage(query.error)}`} />
   }
   if (!updateRequest) return null
   if (
@@ -193,91 +147,68 @@ export default function CompanyUpdateReviewPanel({
   ) {
     return (
       <Alert
-        showIcon
-        type="error"
-        title="Yêu cầu cập nhật không khớp tài khoản đang mở"
-        description="Quay lại hàng đợi và mở đúng yêu cầu để tránh xử lý nhầm hồ sơ."
+        tone="danger"
+        title="Yêu cầu cập nhật không khớp tài khoản đang mở · quay lại hàng đợi và mở đúng yêu cầu để tránh xử lý nhầm hồ sơ"
       />
     )
   }
-  if (['approved', 'rejected', 'withdrawn', 'cancelled'].includes(updateRequest.status)) {
+  if (CLOSED_STATUSES.includes(updateRequest.status)) {
     return (
       <Alert
-        showIcon
-        type="info"
-        title="Yêu cầu cập nhật đã được xử lý"
-        description={`Trạng thái hiện tại: ${updateRequest.status_label || updateRequest.status}.`}
+        tone="info"
+        title={`Yêu cầu cập nhật đã được xử lý · Trạng thái hiện tại: ${updateRequest.status_label || updateRequest.status}.`}
       />
     )
   }
 
   const isInReview = updateRequest.status === 'in_review'
-  const isSubmitted = ['pending', 'submitted'].includes(updateRequest.status)
-
   const currentDocuments = (updateRequest.documents || []).filter((document) => document.is_current)
-  const approvedDocumentTypes = new Set(
-    currentDocuments
-      .filter((document) => document.status === 'approved')
-      .map((document) => document.doc_type),
-  )
-  const canApply = !updateRequest.is_sensitive || (
-    updateRequest.proof_type === 'business_registration'
-      ? approvedDocumentTypes.has('business_registration')
-      : approvedDocumentTypes.has('authorization_letter')
-        && approvedDocumentTypes.has('identity_document')
-  )
-
   const reviewDocument = (document, decision) => {
     if (decision === 'approved') {
       documentMutation.mutate({ document, decision })
       return
     }
     const action = decision === 'rejected' ? 'Từ chối' : 'Yêu cầu bổ sung'
-    setReasonState({
-      kind: 'document',
-      document,
-      decision,
-      title: `${action} ${document.doc_type_label}`,
-    })
+    setReasonState({ kind: 'document', document, decision, title: `${action} ${document.doc_type_label}`, submitLabel: action })
   }
+  const askRequestReason = (decision, title) => setReasonState({
+    kind: 'request',
+    decision,
+    title,
+    submitLabel: decision === 'rejected' ? 'Từ chối' : 'Yêu cầu chỉnh sửa',
+  })
 
   return (
     <>
-      <Card size="small" className="account-detail-card company-update-review-card">
-        <div className="company-update-review-summary">
-          <span className="company-update-review-summary__icon" aria-hidden="true"><SwapOutlined /></span>
-          <div className="company-update-review-summary__content">
-            <Typography.Title level={5}>Yêu cầu sửa thông tin công ty</Typography.Title>
-            <Typography.Text type="secondary">
+      <Panel>
+        <div className="flex flex-wrap items-center gap-3">
+          <ArrowLeftRightIcon aria-hidden className="size-5 shrink-0 text-brand-strong" />
+          <div className="min-w-0 flex-1">
+            <h2 className="m-0 text-sm font-semibold text-fg">Yêu cầu sửa thông tin công ty</h2>
+            <p className="m-0 text-xs text-fg-muted">
               {`${Object.keys(updateRequest.changes || {}).length} mục thay đổi · gửi bởi ${updateRequest.requested_by_email}`}
-            </Typography.Text>
-            <Space wrap size={[6, 6]} className="mt-2">
-              <Tag color={isInReview ? 'blue' : updateRequest.status === 'changes_requested' ? 'orange' : 'gold'}>
-                {updateRequest.status_label || updateRequest.status}
-              </Tag>
-              <Tag>{`Lần gửi ${updateRequest.revision}`}</Tag>
-              {updateRequest.is_sensitive && <Tag color="orange">Có thay đổi pháp lý</Tag>}
-            </Space>
+            </p>
           </div>
-          <Button icon={<EyeOutlined />} onClick={() => setDetailsOpen(true)}>
-            Xem chi tiết và đối chiếu
-          </Button>
-          {isSubmitted && (
-            <Button
-              type="primary"
-              loading={startReviewMutation.isPending}
-              onClick={() => startReviewMutation.mutate()}
-            >
-              Nhận thẩm định
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-1">
+            <Badge tone={statusTone(updateRequest.status)}>{updateRequest.status_label || updateRequest.status}</Badge>
+            <Badge>{`Lần gửi ${updateRequest.revision}`}</Badge>
+            {updateRequest.is_sensitive && <Badge tone="warning">Có thay đổi pháp lý</Badge>}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" icon={<EyeIcon aria-hidden />} onClick={() => setDetailsOpen(true)}>Xem chi tiết và đối chiếu</Button>
+            {['pending', 'submitted'].includes(updateRequest.status) && (
+              <Button size="sm" variant="primary" loading={startReviewMutation.isPending} onClick={() => startReviewMutation.mutate()}>
+                Nhận thẩm định
+              </Button>
+            )}
+          </div>
         </div>
-      </Card>
-      <CompanyUpdateComparisonModal
+      </Panel>
+      <CompanyUpdateComparisonDialog
         open={detailsOpen}
         updateRequest={updateRequest}
         canReview={isInReview}
-        canApply={canApply}
+        canApply={canApplyRequest(updateRequest, currentDocuments)}
         requestConflict={requestConflict}
         documentLoading={documentMutation.isPending}
         requestLoading={requestMutation.isPending}
@@ -285,26 +216,20 @@ export default function CompanyUpdateReviewPanel({
         onClose={() => setDetailsOpen(false)}
         onOpenDocument={openDocument}
         onReviewDocument={reviewDocument}
-        onRejectRequest={() => setReasonState({ kind: 'request', decision: 'rejected', title: 'Từ chối yêu cầu sửa công ty' })}
-        onRequestChanges={() => setReasonState({ kind: 'request', decision: 'changes_requested', title: 'Yêu cầu chỉnh sửa và nộp lại' })}
+        onRejectRequest={() => askRequestReason('rejected', 'Từ chối yêu cầu sửa công ty')}
+        onRequestChanges={() => askRequestReason('changes_requested', 'Yêu cầu chỉnh sửa và nộp lại')}
         onApproveRequest={() => requestMutation.mutate({ decision: 'approved' })}
         onRefreshTaxLookup={() => taxLookupMutation.mutate()}
       />
       <ReviewReasonDialog
         state={reasonState}
+        presets={(reasonState?.kind === 'document' ? DOCUMENT_REVIEW_REASONS : COMPANY_UPDATE_REASONS)[reasonState?.decision]}
         loading={documentMutation.isPending || requestMutation.isPending}
         onCancel={() => setReasonState(null)}
         onSubmit={(reason) => (
           reasonState.kind === 'document'
-            ? documentMutation.mutateAsync({
-                document: reasonState.document,
-                decision: reasonState.decision,
-                reason,
-              })
-            : requestMutation.mutateAsync({
-                decision: reasonState.decision,
-                note: reason,
-              })
+            ? documentMutation.mutate({ document: reasonState.document, decision: reasonState.decision, reason })
+            : requestMutation.mutate({ decision: reasonState.decision, note: reason })
         )}
       />
     </>

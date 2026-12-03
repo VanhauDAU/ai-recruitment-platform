@@ -1,3 +1,5 @@
+import { foldText } from '@/shared/lib/text'
+
 const SPECIAL_WORDS = {
   sales: 'Sales',
   cv: 'CV',
@@ -11,14 +13,6 @@ const SEARCH_ALIASES = {
   'kinh doanh': ['sales', 'bán hàng'],
 }
 
-function searchable(value) {
-  return (value || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase('vi-VN')
-    .trim()
-}
-
 export function normalizeTagName(value) {
   const words = value.trim().split(/\s+/).filter(Boolean)
   if (!words.length) return ''
@@ -28,7 +22,7 @@ export function normalizeTagName(value) {
 }
 
 export function findMatchingTags(tags, query) {
-  const needle = searchable(query)
+  const needle = foldText(query)
   if (!needle) return tags
   const queryParts = needle.split(/\s+/).filter((part) => part.length > 2)
   const terms = [
@@ -36,14 +30,14 @@ export function findMatchingTags(tags, query) {
     ...queryParts,
     ...queryParts.flatMap((part) => SEARCH_ALIASES[part] || []),
     ...(SEARCH_ALIASES[needle] || []),
-  ].map(searchable)
+  ].map(foldText)
   return tags.filter((tag) => {
-    const haystack = searchable(`${tag.name} ${tag.slug}`)
+    const haystack = foldText(`${tag.name} ${tag.slug}`)
     return terms.some((term) => haystack.includes(term))
   })
 }
 
 export function hasExactTag(tags, query) {
-  const needle = searchable(query)
-  return tags.some((tag) => searchable(tag.name) === needle || searchable(tag.slug) === needle)
+  const needle = foldText(query)
+  return tags.some((tag) => foldText(tag.name) === needle || foldText(tag.slug) === needle)
 }

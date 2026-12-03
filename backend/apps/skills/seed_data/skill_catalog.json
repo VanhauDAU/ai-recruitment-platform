@@ -1,0 +1,218 @@
+{
+  "_note": "Bảng sắp xếp danh mục kỹ năng, áp bằng `manage.py seed_skills` (cấu trúc xem apps.skills.services.apply_skill_merge). Chỉ thêm, không xóa: kỹ năng admin tự tạo hay sắp xếp lại không bị đụng tới trừ khi có tên trong bảng. Tên gọi khác chỉ là cách viết khác của cùng một kỹ năng; công cụ khác nhau (Jest/Pytest, Spark/Airflow) là kỹ năng riêng.",
+  "rename": {
+    "photoshop": "Photoshop",
+    "logistic": "Logistics",
+    "pjproject": "PJSIP",
+    "Pivot": "Pivot Table",
+    "SaaS/B2B": "SaaS",
+    "B2B sales": "B2B Sales",
+    "N8n": "n8n",
+    "BI tools": "BI Tools",
+    "Clean code": "Clean Code",
+    "Data pipeline": "Data Pipeline",
+    "Data storage formats": "Data Storage Formats",
+    "Email marketing": "Email Marketing",
+    "Exception handling": "Exception Handling",
+    "Abnormal testing": "Abnormal Testing",
+    "Boundary value testing": "Boundary Value Testing",
+    "Consultative selling": "Consultative Selling",
+    "Memory optimization": "Memory Optimization",
+    "Multi-agent systems": "Multi-agent Systems",
+    "Prompt engineering": "Prompt Engineering",
+    "Sequence diagram": "Sequence Diagram",
+    "Short video": "Short Video",
+    "Social media": "Social Media",
+    "VMWare": "VMware"
+  },
+  "merge": {
+    "SaaS/CRM": "SaaS",
+    "Thiết kế dòng gỗ óc chó": "Vật liệu nội thất"
+  },
+  "aliases": {
+    "3ds Max": ["3D Max", "Autodesk 3ds Max"],
+    "After Effects": ["Adobe After Effects"],
+    "Agile": ["Scrum", "Agile/Scrum"],
+    "AI Agent": ["AI Agents"],
+    "Airflow": ["Apache Airflow"],
+    "Apache Spark": ["Spark", "PySpark"],
+    "AutoCAD": ["Auto CAD"],
+    "Automation Testing": ["Test Automation", "Kiểm thử tự động"],
+    "Azure": ["Microsoft Azure"],
+    "B2B Sales": ["Bán hàng B2B"],
+    "Bán hàng": ["Kỹ năng bán hàng"],
+    "Báo cáo tài chính": ["BCTC", "Financial Reporting"],
+    "Bash": ["Shell Script", "Bash Script"],
+    "BHXH": ["Bảo hiểm xã hội"],
+    "BigQuery": ["Google BigQuery"],
+    "Brand Marketing": ["Marketing thương hiệu"],
+    "BrSE": ["Bridge SE", "Bridge System Engineer", "Kỹ sư cầu nối"],
+    "Business Development": ["Phát triển kinh doanh"],
+    "C#": ["C Sharp"],
+    "C/C++": ["C++"],
+    "Chạy quảng cáo": ["Quảng cáo online", "Chạy ads"],
+    "Chỉnh sửa ảnh": ["Photo Editing", "Retouch ảnh"],
+    "Chụp ảnh": ["Nhiếp ảnh", "Photography"],
+    "CIA": ["Certified Internal Auditor"],
+    "Cinema 4D": ["C4D"],
+    "CRM": ["Customer Relationship Management", "Phần mềm CRM"],
+    "Copywriting": ["Viết quảng cáo"],
+    "dbt": ["data build tool"],
+    "Design Pattern": ["Design Patterns"],
+    "Digital Marketing": ["Marketing online", "Marketing số"],
+    "Dựng mô hình tài chính": ["Financial Modeling"],
+    "Dựng video": ["Video Editing", "Edit video", "Biên tập video"],
+    "ETL/ELT": ["ETL", "ELT"],
+    "Facebook Ads": ["Quảng cáo Facebook", "Meta Ads"],
+    "Freight Forwarding": ["Giao nhận vận tải", "Forwarder"],
+    "GitLab CI": ["GitLab CI/CD"],
+    "Google Ads": ["Google AdWords", "Quảng cáo Google"],
+    "Google Sheets": ["Google Sheet", "Google Trang tính"],
+    "Hạch toán kế toán": ["Hạch toán"],
+    "HTKK": ["Hỗ trợ kê khai thuế"],
+    "Huấn luyện": ["Coaching"],
+    "Human Interface Guidelines": ["HIG"],
+    "Illustrator": ["Adobe Illustrator"],
+    "Jira": ["Atlassian Jira"],
+    "Kho dược": ["Quản lý kho dược"],
+    "Kiểm kê hàng hóa": ["Kiểm kê kho"],
+    "Kiểm toán nội bộ": ["Internal Audit"],
+    "Lập tờ khai thuế": ["Kê khai thuế"],
+    "LLM": ["Large Language Model"],
+    "Logistics": ["Logistic"],
+    "Looker": ["Looker Studio", "Google Data Studio"],
+    "Misa": ["MISA SME", "Phần mềm Misa"],
+    "MMP": ["Mobile Measurement Partner"],
+    "Motion Graphics": ["Motion Graphic", "Motion Design"],
+    ".NET": [".NET Core", "ASP.NET", "Dotnet"],
+    "Nấu ăn": ["Nấu nướng", "Chế biến món ăn"],
+    "OOP": ["Lập trình hướng đối tượng", "Object-Oriented Programming"],
+    "Phiên dịch": ["Biên phiên dịch"],
+    "Photoshop": ["Adobe Photoshop", "PTS"],
+    "Pivot Table": ["Pivot", "PivotTable"],
+    "PJSIP": ["pjproject"],
+    "PowerPoint": ["Microsoft PowerPoint", "MS PowerPoint"],
+    "Premiere Pro": ["Adobe Premiere", "Premiere"],
+    "Product Design": ["Thiết kế sản phẩm"],
+    "Qt/QML": ["Qt"],
+    "QA/QC": ["Kiểm soát chất lượng"],
+    "Quản lý dự án": ["Project Management"],
+    "Quản trị nhân sự": ["Quản lý nhân sự", "HR Management"],
+    "SaaS": ["Software as a Service"],
+    "SEO": ["Search Engine Optimization", "Tối ưu hóa công cụ tìm kiếm"],
+    "SIP/RTP/RTSP": ["SIP", "RTSP"],
+    "Social Media": ["Social Media Marketing"],
+    "Soạn thảo hợp đồng": ["Soạn hợp đồng"],
+    "System Administration": ["SysAdmin", "Quản trị hệ thống"],
+    "System Architecture": ["Kiến trúc hệ thống"],
+    "Thiết kế đồ họa": ["Graphic Design"],
+    "Tìm kiếm khách hàng": ["Tìm khách hàng mới", "Prospecting"],
+    "Tư vấn": ["Tư vấn khách hàng"],
+    "User Flow": ["User Flows"],
+    "UX/UI": ["UI/UX", "Thiết kế UI/UX"],
+    "V-Ray": ["Vray"],
+    "VAS": ["Chuẩn mực kế toán Việt Nam"],
+    "VMware": ["VMware vSphere"],
+    "Word": ["Microsoft Word", "MS Word"],
+    "Xử lý từ chối": ["Objection Handling"]
+  },
+  "groups": {
+    "Ngôn ngữ lập trình": ["C#", "C/C++", "Golang", "Java", "JavaScript", "PHP", "Python", "Bash"],
+    "Frontend": ["jQuery", "JavaScript framework"],
+    "Backend": [".NET", "API", "GraphQL", "Caching", "Webhook", "JSON", "Web3"],
+    "Database": ["Database", "Redis", "ClickHouse", "DuckDB"],
+    "Data": [
+      "Airflow", "Apache Spark", "AWS Data Stack", "BigQuery", "BI Tools", "Databricks",
+      "Data Pipeline", "Data Storage Formats", "dbt", "ETL/ELT", "Looker", "Metabase",
+      "Tableau", "Power Query"
+    ],
+    "AI": ["AI", "AI Agent", "LLM", "MLOps", "Multi-agent Systems", "Prompt Engineering", "n8n"],
+    "Mobile": [
+      "Android Lifecycle", "Android SDK", "CocoaPods", "Firebase", "Gradle",
+      "Human Interface Guidelines", "Jetpack Compose", "Kotlin Coroutines", "Material Design",
+      "MVVM", "RxSwift", "Xcode", "XML layout", "Memory Optimization"
+    ],
+    "DevOps": ["Ansible", "Chef", "CircleCI", "DevOps", "GitLab CI", "Kubernetes", "Puppet", "Terraform"],
+    "Cloud": ["AWS", "Azure", "GCP", "Cloud-native Architecture"],
+    "Testing": [
+      "Abnormal Testing", "Appium", "Automation Testing", "Boundary Value Testing", "Bug Reporting",
+      "Bugzilla", "Regression Testing", "TestNG", "TestRail", "Zephyr", "Ứng dụng AI trong kiểm thử",
+      "QA/QC"
+    ],
+    "Kiến trúc & kỹ thuật phần mềm": [
+      "Clean Architecture", "Clean Code", "Design Pattern", "OOP", "Sequence Diagram",
+      "Solution Architecture", "System Architecture", "Exception Handling", "Debugging",
+      "Đọc log", "Phân tích lỗi", "Phân tích hiệu suất"
+    ],
+    "Công cụ & quy trình phát triển": ["Git", "Jira", "Confluence", "Agile"],
+    "Lập trình nhúng & viễn thông": [
+      "Embedded C", "CMake/Makefile", "GDB", "Memory Management", "Multithreading", "PJSIP",
+      "Qt/QML", "SIP/RTP/RTSP", "STL", "VoIP"
+    ],
+    "Hệ thống & mạng": [
+      "Unix", "macOS", "Windows", "TCP/IP", "TCP/UDP", "VMware", "System Administration",
+      "Backup/Restore", "Phần cứng máy tính", "Khắc phục sự cố máy tính", "Kiến thức IT", "Xử lý sự cố"
+    ],
+    "Bảo mật": ["Bảo mật", "IT Risk Management"],
+    "Quản lý dự án & sản phẩm": ["BrSE", "Presale", "Quản lý dự án", "Quản lý timeline", "Viết proposal"],
+    "Thiết kế & đồ họa": [
+      "3ds Max", "Ánh sáng và màu sắc", "AutoCAD", "Blender", "Bố cục không gian", "Brand Guideline",
+      "Canva", "Cinema 4D", "Design System", "Illustrator", "Multimedia design", "Nguyên lý thẩm mỹ",
+      "Photoshop", "Product Design", "SketchUp", "Thiết kế 2D", "Thiết kế 3D", "Thiết kế đồ họa",
+      "User Flow", "UX/UI", "V-Ray", "Vật liệu nội thất"
+    ],
+    "Video & nhiếp ảnh": [
+      "After Effects", "CapCut", "Chỉnh sửa ảnh", "Chụp ảnh", "Dựng video", "Motion Graphics",
+      "Premiere Pro", "Quay phim", "Short Video", "Viết kịch bản video"
+    ],
+    "Marketing": [
+      "Ahrefs", "Brand Marketing", "Chạy quảng cáo", "Content Marketing", "Copywriting",
+      "Digital Marketing", "Email Marketing", "Facebook", "Facebook Ads", "Google Ads",
+      "Google Analytics", "Google Search Ads", "Google Search Console", "MMP", "Sáng tạo nội dung",
+      "Semrush", "SEO", "Social Media", "TikTok", "TikTok Ads", "Web3 Marketing",
+      "Xây dựng định vị thương hiệu"
+    ],
+    "Kinh doanh & bán hàng": [
+      "B2B Sales", "Bán hàng", "Báo cáo doanh số", "Business Development", "Chốt sale",
+      "Consultative Selling", "CRM", "Quản lý khách hàng", "SaaS", "Telesales",
+      "Tìm kiếm khách hàng", "Tư vấn", "Xử lý từ chối"
+    ],
+    "Chăm sóc khách hàng": [
+      "Chăm sóc khách hàng", "Giao tiếp khách hàng", "Giao tiếp qua email/chat",
+      "Xử lý phản hồi khách hàng", "Sử dụng điện thoại"
+    ],
+    "Kế toán & thuế": [
+      "Báo cáo tài chính", "Đối chiếu công nợ", "Giải trình thuế", "Hạch toán kế toán", "HTKK",
+      "Kế toán công nợ", "Kiểm tra hóa đơn điện tử", "Làm việc với cơ quan thuế", "Lập kế hoạch thuế",
+      "Lập tờ khai thuế", "Luật thuế", "Misa", "Phần mềm kế toán", "Quản lý công nợ",
+      "Quyết toán thuế", "Thuế", "VAS"
+    ],
+    "Tài chính, ngân hàng & kiểm toán": [
+      "ACCA", "CIA", "Dựng mô hình tài chính", "IT Audit", "Kiểm toán nội bộ", "Lập báo cáo quản trị",
+      "Phân tích tài chính", "Nghiệp vụ ngân hàng", "Nghiệp vụ tín dụng"
+    ],
+    "Quản lý & vận hành": [
+      "Quản lý KPI", "Quản lý vận hành chuỗi", "Quản trị kinh doanh", "Quản lý kinh doanh",
+      "Quản lý tài chính P&L", "Quản lý chi phí"
+    ],
+    "Nhân sự & pháp chế": [
+      "BHXH", "Huấn luyện", "Quản trị nhân sự", "Pháp chế doanh nghiệp", "Rà soát hợp đồng",
+      "Soạn thảo hợp đồng", "Cập nhật văn bản pháp luật"
+    ],
+    "Logistics & kho vận": [
+      "Chứng từ xuất khẩu", "Freight Forwarding", "Incoterms", "Kiểm kê hàng hóa", "Logistics",
+      "Phần mềm logistics", "Phần mềm quản lý kho", "Quản lý kho", "Sắp xếp hàng hóa"
+    ],
+    "Tin học văn phòng": [
+      "Microsoft Office", "Word", "PowerPoint", "Google Sheets", "XLOOKUP", "Pivot Table",
+      "Đánh máy", "Skype", "Viber", "Zalo"
+    ],
+    "Ngoại ngữ": ["Phiên dịch", "Giao tiếp IT tiếng Nhật"],
+    "Y tế & dược": ["Kho dược", "Nghiệp vụ y tế", "Thuật ngữ y khoa"],
+    "Kỹ thuật & sản xuất": ["Bảo trì máy móc", "Kiểm tra máy móc", "Vận hành máy móc"],
+    "Nhà hàng, khách sạn & dịch vụ": [
+      "Nấu ăn", "Vệ sinh an toàn thực phẩm", "Phần mềm quản lý khách sạn", "Nghiệp vụ an ninh"
+    ],
+    "Kỹ năng mềm": ["Đọc hiểu tài liệu kỹ thuật"]
+  }
+}

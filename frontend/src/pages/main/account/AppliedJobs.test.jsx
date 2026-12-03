@@ -68,14 +68,14 @@ describe('AppliedJobs', () => {
     expect(await screen.findAllByRole('article')).toHaveLength(2)
     expect(screen.getByText('Việc 7')).toBeInTheDocument()
 
-    await user.click(within(screen.getByTitle('1')).getByRole('button'))
+    await user.click(screen.getByRole('button', { name: 'Trang 1' }))
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(6))
     expect(screen.getByText('Việc 1')).toBeInTheDocument()
 
-    await user.click(within(screen.getByTitle('2')).getByRole('button'))
+    await user.click(screen.getByRole('button', { name: 'Trang 2' }))
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(2))
     await user.click(screen.getByRole('tab', { name: 'Tiếp nhận' }))
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(1))
-    expect(screen.queryByTitle('2')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Trang 2' })).not.toBeInTheDocument()
   })
 })

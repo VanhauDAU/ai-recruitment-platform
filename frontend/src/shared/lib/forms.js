@@ -37,7 +37,8 @@ export function applyServerErrors(form, error, { fields, aliases = {}, prefix = 
     else if (value && typeof value === 'object') Object.entries(value).forEach(([key, child]) => visit(child, `${path}.${key}`))
   }
   Object.entries(data).forEach(([key, value]) => {
-    if (key === 'detail' || key === 'non_field_errors' || key === 'code') return
+    // `detail` là chuỗi: thông báo chung của DRF; là mảng: lỗi của ô tên `detail`.
+    if ((key === 'detail' && !Array.isArray(value)) || key === 'non_field_errors' || key === 'code') return
     visit(value, prefix ? `${prefix}.${key}` : key)
   })
   return applied

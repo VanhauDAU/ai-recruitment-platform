@@ -1,4 +1,5 @@
 import { getIntlLocale } from '@/shared/config/i18n'
+
 const ENUM_LABELS = {
   active: 'Đang hoạt động',
   inactive: 'Tạm khóa',
@@ -57,3 +58,18 @@ export function formatAdminJobSalary(job) {
   return 'Thỏa thuận'
 }
 
+
+// Tông Badge/StatusDot theo trạng thái tin: chỉ tin đang tuyển là xanh.
+export function adminJobStatusTone(job) {
+  return job?.status === 'active' ? 'success' : 'neutral'
+}
+
+/** Số tín hiệu tín nhiệm của NTD cần chú ý (xác thực hồ sơ, email, điện thoại, cấp tài khoản). */
+export function employerWarningCount(job) {
+  return [
+    !job.employer_verification_completed,
+    !job.employer_email_verified,
+    !job.employer_phone_verified,
+    Number(job.employer_account_level || 0) < 3,
+  ].filter(Boolean).length
+}

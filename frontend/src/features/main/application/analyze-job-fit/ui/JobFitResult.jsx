@@ -1,4 +1,4 @@
-import { CheckOutlined, CloseOutlined, DownOutlined, InfoCircleOutlined, MinusOutlined } from '@ant-design/icons'
+import { CheckIcon, ChevronDownIcon, InfoIcon, MinusIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { ProcvMascot } from '@/shared/ui/mascot'
@@ -21,9 +21,9 @@ const MASCOT_BY_BAND = {
 }
 
 const REQUIREMENT_ICONS = {
-  met: { icon: <CheckOutlined />, label: 'Đạt' },
-  partial: { icon: <MinusOutlined />, label: 'Có liên quan, chưa rõ' },
-  unmet: { icon: <CloseOutlined />, label: 'Chưa thấy trong CV' },
+  met: { icon: <CheckIcon />, label: 'Đạt' },
+  partial: { icon: <MinusIcon />, label: 'Có liên quan, chưa rõ' },
+  unmet: { icon: <XIcon />, label: 'Chưa thấy trong CV' },
 }
 
 // Thước bốn dải: vị trí điểm so với các mốc 50 / 65 / 80. Chỉ ghi nhãn của mức
@@ -66,7 +66,7 @@ function Criterion({ component, order, revealed, open }) {
             </span>
           ) : <span className="jf-criterion__status">{criterionStatusLabel(component.status)}</span>}
           {scored && <span className="jf-criterion__score">{component.score}</span>}
-          <DownOutlined className="jf-criterion__caret" aria-hidden="true" />
+          <ChevronDownIcon className="jf-criterion__caret" aria-hidden="true" />
         </summary>
         {component.summary && <p className="jf-criterion__summary">{component.summary}</p>}
       </details>
@@ -124,7 +124,7 @@ function Overview({ result, revealed, onShowSuggestions }) {
         </div>
       )}
       <p className="jf-note">
-        <InfoCircleOutlined aria-hidden="true" /> {result.disclaimer} {confidenceLabel(overall.confidence)}
+        <InfoIcon aria-hidden="true" /> {result.disclaimer} {confidenceLabel(overall.confidence)}
       </p>
     </>
   )

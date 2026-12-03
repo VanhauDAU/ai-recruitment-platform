@@ -39,6 +39,7 @@ export default function CookiePreferencesModal({ open, consent, onClose, onSave,
       open={open}
       onClose={onClose}
       size="lg"
+      className="ds-native"
       title={m.account_cookie_settings()}
       description={m.account_cookie_settings_desc()}
       footer={(

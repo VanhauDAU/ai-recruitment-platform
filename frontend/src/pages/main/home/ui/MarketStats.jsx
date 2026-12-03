@@ -1,10 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
-import { BarChartOutlined, RiseOutlined } from '@ant-design/icons'
-import { Select, Skeleton } from 'antd'
+import { ChartColumnIcon, TrendingUpIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { formatNumber as fmt, getJobStats, jobKeys } from '@/entities/job/job'
 import { useCountUp } from '@/shared/hooks/use-count-up'
-import { LoadingState } from '@/shared/ui/core'
+import { LoadingState, Select, SkeletonBlock } from '@/shared/ui/core'
 import { useInViewOnce } from '../model/use-in-view-once'
 import LatestJobsFeed from './LatestJobsFeed'
 import { DemandChart, GrowthChart } from './MarketCharts'
@@ -67,7 +66,7 @@ export default function MarketStats() {
       </h2>
 
       {!stats ? (
-        <LoadingState delay={600} fallback={<Skeleton active paragraph={{ rows: 6 }} className="[&_.ant-skeleton-title]:!bg-white/10 [&_.ant-skeleton-paragraph_li]:!bg-white/10" />} />
+        <LoadingState delay={600} fallback={<SkeletonBlock rows={6} className="[--ds-skeleton-from:rgb(255_255_255/0.1)] [--ds-skeleton-to:rgb(255_255_255/0.18)]" />} />
       ) : (
         <div data-reveal-stagger className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-6">
           <LatestJobsFeed jobs={latest} enabled={hasEnteredView} />
@@ -80,15 +79,15 @@ export default function MarketStats() {
               <StatTile value={stats.companies} label="Công ty đang tuyển" animate={hasEnteredView} />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Panel icon={<RiseOutlined />} title="Tăng trưởng cơ hội việc làm 7 ngày">
+              <Panel icon={<TrendingUpIcon />} title="Tăng trưởng cơ hội việc làm 7 ngày">
                 <GrowthChart data={stats.growth} animate={hasEnteredView} />
               </Panel>
               <Panel
-                icon={<BarChartOutlined />}
+                icon={<ChartColumnIcon />}
                 title={demandTitle}
                 action={
                   <Select
-                    size="small"
+                    size="xs"
                     aria-label={m.candidate_market_demand_type()}
                     value={demandType}
                     onChange={changeDemandType}
@@ -96,7 +95,7 @@ export default function MarketStats() {
                       { value: 'category', label: 'Ngành nghề' },
                       { value: 'salary', label: 'Mức lương' },
                     ]}
-                    className="min-w-[116px] [&_.ant-select-selector]:!bg-white/10 [&_.ant-select-selector]:!border-white/20 [&_.ant-select-selection-item]:!text-white [&_.ant-select-arrow]:!text-white/70"
+                    className="min-w-[116px] !border-white/20 !bg-white/10 !text-white [&_.ds-control\_\_chevron]:!text-white/70"
                   />
                 }
               >

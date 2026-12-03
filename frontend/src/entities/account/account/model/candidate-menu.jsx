@@ -1,4 +1,4 @@
-import { FileTextOutlined, IdcardOutlined, MailOutlined, SafetyOutlined } from '@ant-design/icons'
+import { FileTextIcon, IdCardIcon, MailIcon, ShieldIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 
 /**
@@ -14,7 +14,7 @@ const accountPath = (slug) => `${ACCOUNT_ROOT}/${slug}`
 
 export const CANDIDATE_MENU = [
   {
-    key: 'search', title: 'Quản lý tìm việc', icon: <IdcardOutlined />, dot: true,
+    key: 'search', title: 'Quản lý tìm việc', icon: <IdCardIcon />, dot: true,
     items: [
       { key: 'saved-jobs', label: 'Việc làm đã lưu', path: '/viec-lam-da-luu' },
       { key: 'applied-jobs', label: 'Việc làm đã ứng tuyển', path: accountPath('viec-lam-da-ung-tuyen') },
@@ -26,21 +26,21 @@ export const CANDIDATE_MENU = [
     ],
   },
   {
-    key: 'cv', title: 'Quản lý CV', icon: <FileTextOutlined />, dot: true,
+    key: 'cv', title: 'Quản lý CV', icon: <FileTextIcon />, dot: true,
     items: [
       { key: 'my-cv', label: 'CV của tôi', path: accountPath('cv-cua-toi') },
       { key: 'employer-connections', label: m.candidate_connections_menu(), path: accountPath('nha-tuyen-dung-muon-ket-noi') },
     ],
   },
   {
-    key: 'email', title: 'Cài đặt email & thông báo', icon: <MailOutlined />,
+    key: 'email', title: 'Cài đặt email & thông báo', icon: <MailIcon />,
     items: [
       { key: 'job-notifications', label: 'Cài đặt thông báo việc làm', path: accountPath('cai-dat-thong-bao-viec-lam') },
       { key: 'email-settings', label: 'Cài đặt nhận thông báo', path: accountPath('cai-dat-nhan-email') },
     ],
   },
   {
-    key: 'account', title: 'Cá nhân & Bảo mật', icon: <SafetyOutlined />, dot: true,
+    key: 'account', title: 'Cá nhân & Bảo mật', icon: <ShieldIcon />, dot: true,
     items: [
       { key: 'personal-info', label: 'Thông tin cá nhân', path: accountPath('thong-tin-ca-nhan') },
       { key: 'security', label: 'Cài đặt bảo mật', path: accountPath('cai-dat-bao-mat') },

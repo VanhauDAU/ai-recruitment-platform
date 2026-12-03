@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { App } from 'antd'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import VerificationFinalDecisionPanel from './VerificationFinalDecisionPanel'
@@ -80,7 +79,6 @@ function renderPanel({
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter>
-      <App>
         <VerificationFinalDecisionPanel
           verificationCase={{
             public_id: 'evc_1',
@@ -94,11 +92,17 @@ function renderPanel({
           taxEvidence={taxEvidence}
           onChanged={onChanged}
         />
-      </App>
       </MemoryRouter>
     </QueryClientProvider>,
   )
   return { onChanged }
+}
+
+async function openDialog(user, name) {
+  await user.click(screen.getByRole('button', { name }))
+  const dialog = await screen.findByRole('dialog', { name: typeof name === 'string' ? name : 'Mở khóa nộp lại' })
+  await waitFor(() => expect(dialog).toContainElement(document.activeElement))
+  return dialog
 }
 
 describe('VerificationFinalDecisionPanel', () => {
@@ -116,8 +120,7 @@ describe('VerificationFinalDecisionPanel', () => {
     })
     const { onChanged } = renderPanel()
 
-    await user.click(screen.getByRole('button', { name: 'Duyệt hồ sơ' }))
-    const dialog = screen.getByRole('dialog', { name: 'Duyệt hồ sơ' })
+    const dialog = await openDialog(user, 'Duyệt hồ sơ')
     expect(await within(dialog).findByText('Khớp nguồn thuế')).toBeInTheDocument()
     expect(api.getAdminEmployerDecisionImpact).toHaveBeenCalledWith('evc_1', {
       decision: 'approved',
@@ -150,8 +153,7 @@ describe('VerificationFinalDecisionPanel', () => {
     })
     renderPanel({ taxEvidence: { status: 'not_found' } })
 
-    await user.click(screen.getByRole('button', { name: 'Duyệt hồ sơ' }))
-    const dialog = screen.getByRole('dialog', { name: 'Duyệt hồ sơ' })
+    const dialog = await openDialog(user, 'Duyệt hồ sơ')
     expect(api.getAdminEmployerDecisionImpact).not.toHaveBeenCalled()
     await user.click(within(dialog).getByRole('checkbox', {
       name: 'Tôi đã đối chiếu giấy tờ gốc và chịu trách nhiệm duyệt thủ công',
@@ -188,8 +190,7 @@ describe('VerificationFinalDecisionPanel', () => {
     api.changeAdminEmployerVerificationLifecycle.mockResolvedValue({ status: 'revoked' })
     renderPanel({ status: 'approved' })
 
-    await user.click(screen.getByRole('button', { name: 'Thu hồi xác thực' }))
-    const dialog = screen.getByRole('dialog', { name: 'Thu hồi xác thực' })
+    const dialog = await openDialog(user, 'Thu hồi xác thực')
     expect(await within(dialog).findByText('Tin bị ẩn khỏi trang công khai')).toBeInTheDocument()
     expect(api.getAdminEmployerLifecycleImpact).toHaveBeenCalledWith('evc_1', 'revoked', { reason: '' })
 
@@ -209,8 +210,7 @@ describe('VerificationFinalDecisionPanel', () => {
       .mockResolvedValue({ status: 'approved' })
     const { onChanged } = renderPanel()
 
-    await user.click(screen.getByRole('button', { name: 'Duyệt hồ sơ' }))
-    const dialog = screen.getByRole('dialog', { name: 'Duyệt hồ sơ' })
+    const dialog = await openDialog(user, 'Duyệt hồ sơ')
     await within(dialog).findByText('Khớp nguồn thuế')
     await user.click(within(dialog).getByRole('button', { name: 'Duyệt hồ sơ' }))
 
@@ -248,8 +248,7 @@ describe('VerificationFinalDecisionPanel', () => {
     })
     renderPanel({ finalRejectionCount: 2 })
 
-    await user.click(screen.getByRole('button', { name: 'Từ chối hồ sơ' }))
-    const dialog = screen.getByRole('dialog', { name: 'Từ chối hồ sơ' })
+    const dialog = await openDialog(user, 'Từ chối hồ sơ')
     expect(await within(dialog).findByText('3/3')).toBeInTheDocument()
     expect(within(dialog).getByText(/Xác nhận sẽ khóa nộp lại/)).toBeInTheDocument()
   })
@@ -267,8 +266,7 @@ describe('VerificationFinalDecisionPanel', () => {
     })
 
     expect(screen.getByText('3/3')).toBeVisible()
-    await user.click(screen.getByRole('button', { name: /Mở khóa nộp lại/ }))
-    const dialog = screen.getByRole('dialog', { name: 'Mở khóa nộp lại' })
+    const dialog = await openDialog(user, /Mở khóa nộp lại/)
     await user.click(within(dialog).getByRole('button', { name: 'Mở khóa nộp lại' }))
     expect(await within(dialog).findByText('Nhập lý do.')).toBeInTheDocument()
 

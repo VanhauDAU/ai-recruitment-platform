@@ -1,6 +1,5 @@
-import { BellOutlined, RollbackOutlined } from '@ant-design/icons'
+import { BellIcon, Undo2Icon } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Button, Tooltip } from 'antd'
 import dayjs from '@/shared/lib/dayjs'
 import {
   applicationKeys,
@@ -10,6 +9,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
+import { Button, Tooltip } from '@/shared/ui/core'
 
 /** Remind the recruiter or withdraw one application, as its `actions` allow. */
 export default function CandidateApplicationActions({ application }) {
@@ -41,10 +41,10 @@ export default function CandidateApplicationActions({ application }) {
   return (
     <div className="flex flex-wrap gap-2">
       {(actions.remind || remindLater) && (
-        <Tooltip title={remindLater ? `Bạn có thể nhắc từ ${dayjs(actions.remind_available_at).format('HH:mm DD/MM/YYYY')}` : null}>
+        <Tooltip content={remindLater ? `Bạn có thể nhắc từ ${dayjs(actions.remind_available_at).format('HH:mm DD/MM/YYYY')}` : null}>
           <Button
-            size="small"
-            icon={<BellOutlined aria-hidden="true" />}
+            size="xs"
+            icon={<BellIcon aria-hidden="true" />}
             disabled={!actions.remind}
             loading={remind.isPending}
             onClick={() => remind.mutate()}
@@ -55,9 +55,9 @@ export default function CandidateApplicationActions({ application }) {
       )}
       {actions.withdraw && (
         <Button
-          size="small"
+          size="xs"
           danger
-          icon={<RollbackOutlined aria-hidden="true" />}
+          icon={<Undo2Icon aria-hidden="true" />}
           onClick={() => requestConfirmation({
             title: 'Rút CV ứng tuyển',
             description: `Nhà tuyển dụng sẽ không xử lý hồ sơ của bạn cho vị trí ${application.job_title} nữa. Bạn có thể ứng tuyển lại sau.`,

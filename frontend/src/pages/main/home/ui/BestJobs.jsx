@@ -1,5 +1,4 @@
-import { BulbFilled, CloseOutlined, DownOutlined, FilterOutlined } from '@ant-design/icons'
-import { Dropdown } from 'antd'
+import { ChevronDownIcon, FilterIcon, LightbulbIcon, XIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { m } from '@/shared/config/i18n'
@@ -8,6 +7,7 @@ import BestJobsResults from './BestJobsResults'
 import { BEST_JOBS_DIMENSIONS, BEST_JOBS_ROTATE_MS } from '../lib/best-jobs-config'
 import useBestJobsData from '../model/use-best-jobs-data'
 import './best-jobs.css'
+import { Menu } from '@/shared/ui/core'
 
 export default function BestJobs({ categories = [], pageSize }) {
   const [showHint, setShowHint] = useState(true)
@@ -98,21 +98,23 @@ export default function BestJobs({ categories = [], pageSize }) {
       </div>
 
       <div className="mb-3 flex flex-col gap-2 md:flex-row md:items-center">
-        <Dropdown
-          trigger={['click']}
-          menu={{
-            items: BEST_JOBS_DIMENSIONS.map((item) => ({ key: item.key, label: item.label })),
-            onClick: ({ key }) => pickDimension(key),
-            selectedKeys: [dimension],
-          }}
-        >
-          <button type="button" className="best-jobs__filter">
-            <FilterOutlined />
-            <span>{m.candidate_best_jobs_filter_by()}</span>
-            <strong className="flex-1 text-left">{dimensionLabel}</strong>
-            <DownOutlined className="text-xs" />
-          </button>
-        </Dropdown>
+        <Menu
+          align="start"
+          items={BEST_JOBS_DIMENSIONS.map((item) => ({
+            key: item.key,
+            label: item.label,
+            selected: item.key === dimension,
+            onSelect: () => pickDimension(item.key),
+          }))}
+          trigger={(
+            <button type="button" className="best-jobs__filter">
+              <FilterIcon />
+              <span>{m.candidate_best_jobs_filter_by()}</span>
+              <strong className="flex-1 text-left">{dimensionLabel}</strong>
+              <ChevronDownIcon className="text-xs" />
+            </button>
+          )}
+        />
 
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <ArrowButton dir="left" aria-label={m.candidate_best_jobs_scroll_left()} className="max-md:hidden" onClick={() => scrollChips(-1)} />
@@ -145,12 +147,12 @@ export default function BestJobs({ categories = [], pageSize }) {
 
       {showHint && (
         <div className="best-jobs__hint mb-2 max-md:hidden">
-          <BulbFilled className="best-jobs__hint-icon" />
+          <LightbulbIcon fill="currentColor" className="best-jobs__hint-icon" />
           <span className="flex-1">
             <strong>{m.candidate_best_jobs_hint_label()}</strong> {m.candidate_best_jobs_hint()}
           </span>
           <button type="button" aria-label={m.candidate_best_jobs_hide_hint()} className="best-jobs__hint-close" onClick={() => setShowHint(false)}>
-            <CloseOutlined className="text-xs" />
+            <XIcon className="text-xs" />
           </button>
         </div>
       )}
