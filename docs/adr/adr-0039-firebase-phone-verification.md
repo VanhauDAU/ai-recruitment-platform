@@ -34,8 +34,8 @@
      `PyJWKClient`, cache 1 giờ), `aud`/`iss` đúng project, `phone_number` trùng số của challenge,
      `auth_time` không sớm hơn lúc tạo challenge (chống dùng lại token cũ). Sai là một lần thử sai;
      Google không phản hồi trả `503 PHONE_PROVIDER_UNAVAILABLE`, không tính lượt.
-   - Adapter `speedsms`/`http` giữ nguyên làm lựa chọn khác; lỗi SpeedSMS chỉ có `message`
-     được ghi mã riêng (`provider_sender_not_found`).
+   - Gỡ adapter `speedsms` (cùng `EMPLOYER_SMS_SPEEDSMS_TYPE`, `EMPLOYER_SMS_CONTENT_TEMPLATE`);
+     adapter `http` trung lập giữ lại cho gateway có brandname sau này.
 2. **Bỏ bước nhập lại mật khẩu** khi gửi mã: phiên đăng nhập là đủ. Gỡ hộp mật khẩu, hộp "đặt mật
    khẩu trước" ở checklist và bảng tin, mã lỗi `PHONE_REAUTH_*`.
 3. **Chặn số đã thuộc NTD khác ngay ở bước gửi mã** (`409 PHONE_UNAVAILABLE`, không tạo

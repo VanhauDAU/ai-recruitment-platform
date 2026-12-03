@@ -6,7 +6,8 @@ Tài liệu này mô tả hạ tầng provider-neutral và live workflow SMS. Co
 endpoint/UI phone verification sang exact challenge; production vẫn tắt cho tới
 khi hoàn tất gateway sandbox và rollout gate. Cụ thể:
 
-- adapter `http` trung lập, cộng adapter `speedsms` (SpeedSMS.vn) gọi thẳng API của nhà cung cấp;
+- adapter `http` trung lập (gateway JSON qua HTTPS); adapter `speedsms` đã gỡ 03/12/2026
+  (tài khoản không gửi được, xem ADR-0039);
 - kênh `firebase` (ADR-0039): trình duyệt nhờ Firebase Phone Auth gửi và kiểm mã, server
   chỉ kiểm ID token — xem mục "Kênh `firebase`" bên dưới;
 - endpoint/UI dùng challenge ID; employer account PATCH không được đổi phone;
@@ -98,32 +99,6 @@ cũ bị invalidated.
 
 Không ghi provider response body vào log vì body có thể phản chiếu phone/OTP.
 
-### Adapter `speedsms` (SpeedSMS.vn)
-
-Chọn bằng `EMPLOYER_SMS_PROVIDER=speedsms`. Backend gọi thẳng
-`POST https://api.speedsms.vn/index.php/sms/send`, Basic auth
-`<EMPLOYER_SMS_API_TOKEN>:x` (access token lấy ở connect.speedsms.vn → Settings →
-Profile):
-
-```json
-{"to": ["84912345678"], "content": "<EMPLOYER_SMS_CONTENT_TEMPLATE đã điền>", "sms_type": 4, "sender": ""}
-```
-
-- `EMPLOYER_SMS_SPEEDSMS_TYPE`: `4` = brandname mặc định "Verify" (750đ/tin, không
-  đăng ký brandname); `2` = đầu số ngẫu nhiên (250–300đ/tin). Giá tra 26/11/2026,
-  đã gồm VAT.
-- `EMPLOYER_SMS_CONTENT_TEMPLATE`: chỉ dùng `{code}`, `{ttl_minutes}`; phải không dấu
-  và ≤ 160 ký tự sau khi điền (một tin). Readiness báo lỗi nếu sai.
-- `ENDPOINT_URL`, `SENDER`, `TEMPLATE_ID` không dùng cho adapter này.
-- Response `status=success` → `message_id = speedsms-<tranId>`. Mã lỗi `500` là
-  lỗi tạm (retry); `300` (hết số dư) → `provider_insufficient_balance`, `105` (số
-  sai) → `provider_invalid_destination`, `007`/`008`/`009` → IP bị khóa / tài khoản
-  bị khóa / không được gọi API, lỗi chỉ có `message: "sender not found"` (tài khoản
-  chưa được gán người gửi, gặp 03/12/2026) → `provider_sender_not_found`, còn lại
-  `provider_rejected`.
-- SpeedSMS không có idempotency key: lần retry sau lỗi tạm có thể tạo tin trùng,
-  nhưng cùng mã OTP nên không làm hỏng xác thực.
-
 ### Kênh `firebase` (Firebase Phone Auth, ADR-0039)
 
 Chọn bằng `EMPLOYER_SMS_PROVIDER=firebase`. Không có SmsProvider phía server và
@@ -154,8 +129,6 @@ EMPLOYER_SMS_ENDPOINT_URL=
 EMPLOYER_SMS_API_TOKEN=
 EMPLOYER_SMS_SENDER=
 EMPLOYER_SMS_TEMPLATE_ID=
-EMPLOYER_SMS_SPEEDSMS_TYPE=4
-EMPLOYER_SMS_CONTENT_TEMPLATE=
 EMPLOYER_SMS_PAYLOAD_ENCRYPTION_KEY=
 EMPLOYER_SMS_CHALLENGE_HMAC_KEY=
 EMPLOYER_SMS_CONNECT_TIMEOUT_SECONDS=2
@@ -168,10 +141,9 @@ FIREBASE_AUTH_DOMAIN=
 
 Yêu cầu production khi bật flag:
 
-- provider phải là `firebase`, `http` hoặc `speedsms`; `fake`/`console` chỉ dùng
-  development/test;
-- `firebase` cần `FIREBASE_PROJECT_ID` và `FIREBASE_WEB_API_KEY`; `http`/`speedsms` cần
-  token, riêng `http` còn cần endpoint HTTPS, sender, template;
+- provider phải là `firebase` hoặc `http`; `fake`/`console` chỉ dùng development/test;
+- `firebase` cần `FIREBASE_PROJECT_ID` và `FIREBASE_WEB_API_KEY`; `http` cần token,
+  endpoint HTTPS, sender, template;
 - encryption key là Fernet key riêng;
 - HMAC key riêng có ít nhất 32 ký tự;
 - không dùng lại `SECRET_KEY` hoặc JWT signing key.

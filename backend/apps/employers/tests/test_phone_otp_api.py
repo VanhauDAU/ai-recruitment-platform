@@ -222,6 +222,6 @@ class ConsoleSmsProviderTests(SimpleTestCase):
     )
     def test_production_refuses_the_console_provider(self):
         self.assertIn(
-            'Production chỉ cho phép EMPLOYER_SMS_PROVIDER=firebase, http hoặc speedsms.',
+            'Production chỉ cho phép EMPLOYER_SMS_PROVIDER=firebase hoặc http.',
             sms_configuration_errors(require_enabled=True),
         )

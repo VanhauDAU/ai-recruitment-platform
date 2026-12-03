@@ -13,7 +13,7 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Kênh mới `EMPLOYER_SMS_PROVIDER=firebase`: `send-otp` tạo yêu cầu (cột `PhoneOtp.channel`, migration `employers.0017`) và trả cấu hình web Firebase; trình duyệt tải lười `@firebase/auth` gửi và xác nhận mã, `verify` nhận `firebase_id_token`. Server kiểm chữ ký theo JWKS của Google (PyJWT), đúng project, đúng số của yêu cầu và lần đăng nhập không cũ hơn yêu cầu. Cấu hình `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `FIREBASE_AUTH_DOMAIN`.
 - Gửi mã chỉ cần phiên đăng nhập: bỏ hộp nhập lại mật khẩu, bỏ hộp "đặt mật khẩu trước" ở checklist xác thực và bảng tin (tài khoản Google xác thực số ngay), bỏ mã lỗi `PHONE_REAUTH_*`.
 - Số đã được NTD khác xác thực bị từ chối ngay khi gửi mã (`409 PHONE_UNAVAILABLE`, không tạo yêu cầu, không tốn SMS, chủ số không nhận tin rác); bước xác nhận vẫn kiểm lại.
-- SpeedSMS: lỗi chỉ có `message` ("sender not found") nay ghi `provider_sender_not_found`, thêm mã `007`/`008`/`009`, thay cho `provider_rejected` chung chung.
+- Gỡ adapter SpeedSMS (`EMPLOYER_SMS_PROVIDER=speedsms`, `EMPLOYER_SMS_SPEEDSMS_TYPE`, `EMPLOYER_SMS_CONTENT_TEMPLATE`): tài khoản không gửi được ("sender not found"). Production chỉ nhận `firebase` hoặc `http`; còn để `speedsms` thì backend không khởi động.
 - Firebase dùng lại `window.grecaptcha` hỏng mà reCAPTCHA v3 của trang đăng nhập để lại khi rời trang (lỗi "Missing required parameters: sitekey", nút gửi mã treo); bỏ biến hỏng đó trước khi Firebase nạp reCAPTCHA riêng.
 
 #### Fixed — Màn hình chớp khi lưu "Hoàn thiện hồ sơ" NTD
