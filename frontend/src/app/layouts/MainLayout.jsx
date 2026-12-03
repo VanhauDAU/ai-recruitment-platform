@@ -75,7 +75,8 @@ export default function MainLayout() {
             <Footer />
             <JobComparisonDock />
             <FloatingActions />
-            <FeedbackLauncher />
+            {/* Trang chủ đã có robot hero nên nút góp ý không kèm robot. */}
+            <FeedbackLauncher mascot={pathname !== '/'} />
             <MobileTabBar />
           </div>
         </LoginPromptProvider>

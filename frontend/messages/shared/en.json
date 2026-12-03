@@ -678,5 +678,12 @@
   "notification_sound_turn_off": "Mute notification sound",
   "notification_sound_turn_on": "Unmute notification sound",
   "notification_open": "View",
-  "application_candidate_recruiter_deleted": "The employer has deleted your application from their records."
+  "application_candidate_recruiter_deleted": "The employer has deleted your application from their records.",
+  "mascot_guest_name": "friend",
+  "mascot_greet_morning": "Good morning, {name}!",
+  "mascot_greet_noon": "Enjoy your lunch, {name}!",
+  "mascot_greet_afternoon": "Good afternoon, {name}!",
+  "mascot_greet_evening": "Good evening, {name}!",
+  "mascot_greet_late": "It is late, {name}. Take a quick look, then rest!",
+  "mascot_greet_christmas": "Merry Christmas, {name}!"
 }

@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — Robot đứng trên nút "Góp ý & báo lỗi", gợi ý theo trang đang xem
+
+- Mọi trang ứng viên trừ trang chủ (đã có robot hero), từ 1024px trở lên: robot nhỏ đứng trên nút góp ý, thở, đầu và mắt nhìn theo chuột, rê vào thì vẫy, rê lên nút góp ý thì nhìn xuống nút. Màn hẹp không tải robot (trang chi tiết việc làm đã có robot "Xem độ phù hợp" ở vị trí đó); trình soạn CV không có.
+- Chào theo tên và giờ một lần mỗi phiên, dùng chung cờ với robot hero nên cả phiên chỉ được chào một lần.
+- Tự nói một gợi ý theo loại trang đang đứng, mỗi loại một lần trong phiên: danh sách việc (bộ lọc), chi tiết tin ("Xem độ phù hợp"), việc gần bạn, mẫu CV, tải CV lên, so sánh việc làm, cẩm nang, trợ giúp (bấm để hỏi), tài khoản, công ty (theo dõi). Bấm robot thì nảy và nói gợi ý của trang trước, sau đó mời góp ý; cuộn hết trang thì mời góp ý. Lời mời góp ý bấm được, mở form góp ý.
+- Dùng chung với robot hero: chuyển động "robot sống" thành prop `alive` của `ProcvMascot`, bong bóng thoại `MascotBubble`, hook `useLookAtPointer`, câu chào theo tên/giờ chuyển vào `shared/ui/mascot` (chuỗi sang vùng i18n `shared`).
+
 #### Added — Linh vật trang chủ chào theo tên, mời bấm theo tình trạng người dùng
 
 - Lần đầu vào trang chủ trong phiên (sessionStorage), robot chào theo tên gọi (chữ cuối họ tên; khách là "bạn") và theo giờ: sáng, trưa, chiều, tối, khuya; ngày 24–25/12 chúc Giáng sinh. Chờ phiên đăng nhập tải xong mới chào.

@@ -377,10 +377,8 @@
  * Linh vật hero (HomeHeroMascot). Đứng ở hai mép phía trên ô tìm kiếm vì giữa là
  * tiêu đề và phụ đề; hết một vòng nhịp thì lặn ra sau ô tìm kiếm để sang mép kia.
  * Track rộng (100% - cỡ robot) nên translateX(100%) đưa robot sát mép phải.
- * Mỗi bộ phận chuyển động lệch nhịp nhau (thân thở, đầu trễ, tay đung đưa, mặt
- * nảy khi đổi cảm xúc) để robot không trôi như một tấm ảnh dán. Biến --look-x/y
- * do JS ghi theo con trỏ; dùng thuộc tính rotate/translate riêng để cộng dồn với
- * animation trên transform.
+ * Chuyển động phụ của từng bộ phận và bong bóng nằm ở shared/ui/mascot/mascot.css
+ * (ProcvMascot `alive`, MascotBubble); file này chỉ lo chỗ đứng, lặn và nảy.
  */
 .home-hero-mascot {
   display: none;
@@ -389,7 +387,6 @@
 @media (min-width: 1024px) {
   .home-hero-mascot {
     --mascot-size: 112px;
-    --mascot-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     bottom: calc(100% - 16px);
     /* Phần lặn quá giữa ô tìm kiếm bị cắt, không lòi xuống hàng gợi ý bên dưới. */
     clip-path: inset(-12rem -16rem -40px -16rem);
@@ -409,7 +406,6 @@
 
   .home-hero-mascot__rig {
     --lean: 1;
-    animation: homeMascotBreathe 3.2s ease-in-out infinite alternate;
     background: none;
     border: 0;
     bottom: 0;
@@ -428,120 +424,18 @@
   }
 
   .home-hero-mascot[data-travelling] .home-hero-mascot__rig {
-    animation:
-      homeMascotBreathe 3.2s ease-in-out infinite alternate,
-      homeMascotDive 2.4s ease-in-out both;
+    animation: homeMascotDive 2.4s ease-in-out both;
   }
 
   .home-hero-mascot__rig[data-hopping] {
-    animation:
-      homeMascotBreathe 3.2s ease-in-out infinite alternate,
-      homeMascotHop 0.7s ease-out;
-  }
-
-  /* Đầu đi trễ thân một nhịp và nghiêng theo con trỏ quanh cổ. */
-  .home-hero-mascot .procv-mascot__head {
-    animation: homeMascotHeadSway 3.2s ease-in-out 0.45s infinite alternate backwards;
-    rotate: calc(var(--look-x, 0) * 6deg);
-    transform-origin: 50% 54%;
-    transition: rotate 0.4s ease-out;
-  }
-
-  .home-hero-mascot .procv-mascot__face {
-    animation: homeMascotFaceIn 0.4s var(--mascot-spring) both;
-    transform-origin: 50% 32%;
-    translate: calc(var(--look-x, 0) * 3px) calc(var(--look-y, 0) * 2.5px);
-    transition: translate 0.3s ease-out;
-  }
-
-  .home-hero-mascot [data-gaze='down'] .procv-mascot__face {
-    translate: 0 1px;
-  }
-
-  /* Tay mới xoay từ vị trí cũ về quanh vai (lò xo) thay vì bật ảnh, rồi đung đưa nhẹ. */
-  .home-hero-mascot .procv-mascot__arm {
-    animation:
-      homeMascotArmIn 0.55s var(--mascot-spring) both,
-      homeMascotArmSway 3.2s ease-in-out 0.55s infinite alternate;
-  }
-
-  .home-hero-mascot .procv-mascot__arm--right {
-    --arm-from: 30deg;
-    transform-origin: 36% 57%;
-  }
-
-  .home-hero-mascot .procv-mascot__arm--left {
-    --arm-from: -35deg;
-    transform-origin: 64% 57%;
-  }
-
-  .home-hero-mascot [data-pose='wave'] .procv-mascot__arm--left {
-    --arm-from: 90deg;
-  }
-
-  .home-hero-mascot [data-pose='thumbsUp'] .procv-mascot__arm--left {
-    --arm-from: 50deg;
-  }
-
-  .home-hero-mascot .procv-mascot__arm-wave {
-    animation:
-      homeMascotArmIn 0.55s var(--mascot-spring) both,
-      homeMascotWave 0.9s ease-in-out 0.45s 3;
+    animation: homeMascotHop 0.7s ease-out;
   }
 
   .home-hero-mascot__bubble {
-    animation: homeMascotBubbleIn 0.42s var(--mascot-spring) both;
-    background: #fff;
-    border-radius: 1rem;
     bottom: calc(var(--mascot-size) * 0.62);
-    box-shadow: 0 12px 28px -12px rgb(15 23 42 / 0.5);
-    color: rgb(30 41 59);
-    font-size: 0.8125rem;
-    font-weight: 600;
     left: calc(var(--mascot-size) - 8px);
-    line-height: 1.35;
-    max-width: 15rem;
-    padding: 0.5rem 0.75rem;
     position: absolute;
-    text-align: left;
     transform-origin: 0 100%;
-    width: max-content;
-  }
-
-  .home-hero-mascot__bubble::before {
-    background: inherit;
-    border-radius: 2px;
-    bottom: 10px;
-    content: '';
-    height: 12px;
-    left: -5px;
-    position: absolute;
-    transform: rotate(45deg);
-    width: 12px;
-  }
-
-  /* Lời mời bấm được (việc phù hợp, tìm lại, đăng nhập): track không nhận chuột nên bật riêng. */
-  .home-hero-mascot__bubble--action {
-    align-items: center;
-    border: 0;
-    color: var(--brand-primary-hover) !important;
-    cursor: pointer;
-    display: inline-flex;
-    font-family: inherit;
-    gap: 0.375rem;
-    pointer-events: auto;
-    transition: background-color 0.15s ease, box-shadow 0.15s ease;
-  }
-
-  .home-hero-mascot__bubble--action:hover {
-    background: var(--brand-primary-soft, #ecfdf5) !important;
-    box-shadow: 0 14px 30px -12px rgb(15 23 42 / 0.6);
-  }
-
-  .home-hero-mascot__bubble-icon {
-    flex: none;
-    height: 0.875rem;
-    width: 0.875rem;
   }
 
   .home-hero-mascot[data-side='right'] .home-hero-mascot__bubble {
@@ -549,49 +443,6 @@
     right: calc(100% - 8px);
     transform-origin: 100% 100%;
   }
-
-  .home-hero-mascot[data-side='right'] .home-hero-mascot__bubble::before {
-    left: auto;
-    right: -5px;
-  }
-}
-
-@supports (animation-timing-function: linear(0, 1)) {
-  .home-hero-mascot {
-    --mascot-spring: linear(0, 0.18 6%, 0.62 15%, 1.02 25%, 1.13 33%, 1.1 40%, 1.01 50%, 0.97 60%, 0.99 75%, 1);
-  }
-}
-
-/* Thân co khi xuống đáy nhịp lơ lửng, giãn khi lên (khớp procvMascotFloat 3.2s). */
-@keyframes homeMascotBreathe {
-  from { scale: 1.03 0.97; }
-  to { scale: 0.99 1.015; }
-}
-
-@keyframes homeMascotHeadSway {
-  from { transform: translateY(1.5px) rotate(-2deg); }
-  to { transform: translateY(-0.5px) rotate(2deg); }
-}
-
-@keyframes homeMascotFaceIn {
-  from { transform: scale(1.06, 0.15); }
-  to { transform: none; }
-}
-
-@keyframes homeMascotArmIn {
-  from { transform: rotate(var(--arm-from)); }
-  to { transform: none; }
-}
-
-@keyframes homeMascotArmSway {
-  from { rotate: -2deg; }
-  to { rotate: 3deg; }
-}
-
-@keyframes homeMascotWave {
-  0%, 100% { rotate: 0deg; }
-  30% { rotate: -14deg; }
-  70% { rotate: 12deg; }
 }
 
 /* Lấy đà → bật lên nghiêng về hướng đi → lặn sau ô tìm kiếm (ló đỉnh đầu) → trồi lên
@@ -613,11 +464,6 @@
   70% { transform: translateY(0) scale(1.06, 0.94); }
   85% { transform: translateY(-3px); }
   100% { transform: none; }
-}
-
-@keyframes homeMascotBubbleIn {
-  from { opacity: 0; transform: translateY(6px) scale(0.6); }
-  to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
