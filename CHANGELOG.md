@@ -10,7 +10,7 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 #### Changed — Sắp xếp lại danh mục dữ liệu (kỹ năng, ngành nghề, lĩnh vực công ty)
 
-- Kỹ năng: 268 kỹ năng chưa có nhóm được xếp vào 32 nhóm (thêm 23 nhóm như Ngôn ngữ lập trình, Cloud, Marketing, Kế toán & thuế, Thiết kế & đồ họa…), thêm 121 tên gọi khác, sửa 23 tên viết sai ("photoshop", "logistic", "pjproject"…) và gộp 2 mục lỗi ("SaaS/CRM", "Thiết kế dòng gỗ óc chó"). Bảng nằm ở `apps/skills/seed_data/skill_catalog.json`, áp bằng `seed_skills`; chạy lại không đổi gì.
+- Kỹ năng: 268 kỹ năng chưa có nhóm được xếp vào 32 nhóm (thêm 23 nhóm như Ngôn ngữ lập trình, Cloud, Marketing, Kế toán & thuế, Thiết kế & đồ họa…), thêm 120 tên gọi khác, sửa 23 tên viết sai ("photoshop", "logistic", "pjproject"…) và gộp 2 mục lỗi ("SaaS/CRM", "Thiết kế dòng gỗ óc chó"). Bảng nằm ở `apps/skills/seed_data/skill_catalog.json`, áp bằng `seed_skills`; chạy lại không đổi gì.
 - `apply_skill_merge` có thêm khóa `rename` và `merge`, coi tên gọi khác đã thuộc kỹ năng khác là xung đột. `seed_skills` cộng thêm tên gọi khác thay vì ghi đè (trước đây xóa mất "Excel nâng cao", "Viết test case"… do bảng gộp thêm).
 - Đổi tên hoặc nhóm kỹ năng (admin sửa, gán nhóm hàng loạt, bảng danh mục) cập nhật tên/nhóm trong hồ sơ đối sánh đã lưu (tín hiệu `skills_changed`), như khi gộp.
 - Ngành nghề: 8 → 16 nhóm nghề (Tài chính/Ngân hàng/Bảo hiểm, Y tế/Dược, Giáo dục/Đào tạo, Nhà hàng/Khách sạn/Du lịch, Xây dựng/Kiến trúc, Kỹ thuật/Sản xuất, Logistics/Xuất nhập khẩu/Mua hàng, Ngoại ngữ/Biên phiên dịch) và thêm nghề cho Kinh doanh, CNTT; 93 → 189 mục, vị trí mới có tên tiếng Anh.
