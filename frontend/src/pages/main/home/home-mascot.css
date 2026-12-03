@@ -500,7 +500,7 @@
     font-weight: 600;
     left: calc(var(--mascot-size) - 8px);
     line-height: 1.35;
-    max-width: 12rem;
+    max-width: 15rem;
     padding: 0.5rem 0.75rem;
     position: absolute;
     text-align: left;
@@ -518,6 +518,30 @@
     position: absolute;
     transform: rotate(45deg);
     width: 12px;
+  }
+
+  /* Lời mời bấm được (việc phù hợp, tìm lại, đăng nhập): track không nhận chuột nên bật riêng. */
+  .home-hero-mascot__bubble--action {
+    align-items: center;
+    border: 0;
+    color: var(--brand-primary-hover) !important;
+    cursor: pointer;
+    display: inline-flex;
+    font-family: inherit;
+    gap: 0.375rem;
+    pointer-events: auto;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .home-hero-mascot__bubble--action:hover {
+    background: var(--brand-primary-soft, #ecfdf5) !important;
+    box-shadow: 0 14px 30px -12px rgb(15 23 42 / 0.6);
+  }
+
+  .home-hero-mascot__bubble-icon {
+    flex: none;
+    height: 0.875rem;
+    width: 0.875rem;
   }
 
   .home-hero-mascot[data-side='right'] .home-hero-mascot__bubble {

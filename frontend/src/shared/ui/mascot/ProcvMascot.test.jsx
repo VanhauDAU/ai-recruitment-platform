@@ -73,4 +73,5 @@ describe('ProcvMascot', () => {
     rerender(<ProcvMascot pose="peek" />)
     expect(container.querySelectorAll('.procv-mascot__face-arm')).toHaveLength(1)
   })
+
 })
