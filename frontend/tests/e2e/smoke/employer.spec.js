@@ -434,9 +434,10 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await expect(page.getByRole('heading', { name: 'Xác thực số điện thoại' }).first()).toBeVisible()
   const nav = await openWorkspaceNav(page)
   await expect(nav.getByRole('link', { name: 'Bảng tin' })).toBeVisible()
-  // Nhóm "Tài khoản" thu gọn sẵn; mở ra mới thấy "Cài đặt tài khoản".
-  await nav.getByRole('button', { name: 'Tài khoản', exact: true }).click()
-  await expect(nav.getByRole('link', { name: 'Cài đặt tài khoản' })).toBeVisible()
+  // "Tài khoản" dẫn thẳng tới cài đặt tài khoản; chỉ mũi tên mới mở mục con.
+  await expect(nav.getByRole('link', { name: 'Tài khoản', exact: true })).toHaveAttribute('href', '/tuyendung/app/cai-dat/thong-tin-tai-khoan')
+  await nav.getByRole('button', { name: 'Mục con của Tài khoản', exact: true }).click()
+  await expect(nav.getByRole('link', { name: 'Thông báo hệ thống' })).toBeVisible()
   if (page.viewportSize().width < 1024) {
     await page.getByRole('button', { name: 'Đóng menu', exact: true }).click()
   }
@@ -555,9 +556,27 @@ test('employer dashboard: metrics, funnel and action buttons stay visible and re
     })
   })
 
+  await page.route('http://localhost:8000/api/public/site/banners/**', async (route) => {
+    await route.fulfill({
+      json: ['Ưu đãi Tết', 'Gói Top Max', 'Tìm CV'].map((title, index) => ({
+        id: index + 1,
+        kind: 'image',
+        title,
+        image_url: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
+        cta_url: `https://procv.site/uu-dai/${index + 1}`,
+      })),
+    })
+  })
+
   await page.goto('/tuyendung/app/tong-quan')
 
   await expect(page.getByRole('heading', { name: /Xin chào, Nguyễn An/ })).toBeVisible()
+  // Dải banner quảng bá: 2 banner một trang (1 trên điện thoại), bấm mở tab mới.
+  const promoBanners = page.getByRole('region', { name: 'Banner nổi bật' })
+  const firstBanner = promoBanners.getByRole('link', { name: 'Ưu đãi Tết' })
+  await expect(firstBanner).toBeVisible()
+  await expect(firstBanner).toHaveAttribute('target', '_blank')
+  await expect(promoBanners.getByRole('link')).toHaveCount(page.viewportSize().width >= 768 ? 2 : 1)
   await expect(page.getByLabel('Số liệu tuyển dụng')).toContainText('Phỏng vấn sắp tới')
   await expect(page.getByRole('heading', { name: 'Phễu tuyển dụng' })).toBeVisible()
   await expect(page.getByRole('list', { name: 'Phễu tuyển dụng' }).getByRole('listitem').first()).toContainText('Nhận hồ sơ: 0')
@@ -2650,6 +2669,65 @@ test('employer blocklist: blocked candidates are listed and can be lifted', { ta
   await page.getByRole('button', { name: 'Gỡ chặn' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Gỡ chặn' }).click()
   await expect(page.getByText('Công ty chưa chặn ứng viên nào')).toBeVisible()
+})
+
+test('employer CV connection requests: sidebar entry, filters and messaging', { tag: '@responsive' }, async ({ page }) => {
+  await mockPublicApi(page)
+  await setEmployerSession(page, {
+    email_verified: true,
+    employer_onboarding_required: false,
+    employer_onboarding_step: 'complete',
+    employer_verification_completed: true,
+  })
+  await page.route('http://localhost:8000/api/employer/me/', async (route) => {
+    await route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ public_id: 'rec_connect', ...READY_EMPLOYER_READINESS, onboarding: { verification_completed: true } }),
+    })
+  })
+  await page.route('http://localhost:8000/api/employer/campaigns/options/', async (route) => {
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify([{ public_id: 'cmp_1', name: 'Tuyển Backend' }]) })
+  })
+  const requested = []
+  await page.route(/http:\/\/localhost:8000\/api\/employer\/connection-invitations\/(?:\?.*)?$/, async (route) => {
+    const url = new URL(route.request().url())
+    requested.push(Object.fromEntries(url.searchParams))
+    const rows = [
+      {
+        public_id: 'csi_1', code: 'UV-AB12CD', job: { public_id: 'jb_1', title: 'Backend Engineer' },
+        campaign: { public_id: 'cmp_1', name: 'Tuyển Backend' }, status: 'accepted',
+        invited_at: '2026-12-01T08:00:00+07:00', responded_at: '2026-12-02T08:00:00+07:00',
+      },
+      {
+        public_id: 'csi_2', code: 'UV-ZZ9900', job: { public_id: 'jb_2', title: 'Kế toán tổng hợp' },
+        campaign: null, status: 'pending', invited_at: '2026-11-28T08:00:00+07:00', responded_at: null,
+      },
+    ].filter((row) => !url.searchParams.get('status') || row.status === url.searchParams.get('status'))
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ count: rows.length, results: rows }) })
+  })
+
+  await page.goto('/tuyendung/app/tong-quan')
+  const nav = await openWorkspaceNav(page)
+  // "Quản lý CV" dẫn thẳng tới danh sách CV; mũi tên mở mục con "Quản lý yêu cầu kết nối CV".
+  await expect(nav.getByRole('link', { name: 'Quản lý CV', exact: true })).toHaveAttribute('href', '/tuyendung/app/ho-so-ung-tuyen')
+  await nav.getByRole('button', { name: 'Mục con của Quản lý CV', exact: true }).click()
+  await nav.getByRole('link', { name: 'Quản lý yêu cầu kết nối CV' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Quản lý yêu cầu kết nối CV' })).toBeVisible()
+  await expect(page.getByText('Tìm thấy 2 ứng viên')).toBeVisible()
+  await expect(page.getByText('UV-AB12CD').first()).toBeVisible()
+  await expectNoHorizontalOverflow(page)
+
+  await pickOption(page, page.getByRole('combobox', { name: 'Trạng thái kết nối' }), 'Đã đồng ý')
+  await expect(page.getByText('Tìm thấy 1 ứng viên')).toBeVisible()
+  await expect(page).toHaveURL(/status=accepted/)
+
+  await page.getByRole('button', { name: 'Thời gian gửi' }).click()
+  await page.getByRole('button', { name: '7 ngày qua' }).click()
+  await page.getByRole('button', { name: 'OK', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Thời gian gửi' })).toHaveText('7 ngày qua')
+  await expect.poll(() => requested.at(-1)).toMatchObject({ status: 'accepted', invited_from: expect.any(String), invited_to: expect.any(String) })
+  await expectNoHorizontalOverflow(page)
 })
 
 test('employer talent pool: suggestions for a job and an invitation', { tag: '@responsive' }, async ({ page }) => {

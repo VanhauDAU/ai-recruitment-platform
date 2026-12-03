@@ -13,6 +13,7 @@ from common.api.throttling import with_account_write_cap
 
 from ...selectors import (
     candidate_search_invitations_queryset,
+    recruiter_connection_invitations_queryset,
     recruiter_talent_pool_jobs_queryset,
 )
 from ...services import (
@@ -26,6 +27,8 @@ from ..serializers.candidate_search import (
     CandidateSearchInvitationSerializer,
     CandidateSearchInviteSerializer,
     CandidateSearchQuerySerializer,
+    RecruiterConnectionInvitationQuerySerializer,
+    RecruiterConnectionInvitationSerializer,
 )
 
 LIST_PARAMS = ('skills', 'all_keywords', 'any_keywords', 'none_keywords')
@@ -132,6 +135,22 @@ class RecruiterCandidateSearchInviteView(APIView):
         serializer.is_valid(raise_exception=True)
         invite_candidate(request.user, _job(request, serializer.validated_data['job']), ref)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(
+    tags=['applications'],
+    summary='Lời mời kết nối NTD đã gửi từ Tìm CV, lọc theo chiến dịch, trạng thái, ngày gửi',
+    parameters=[RecruiterConnectionInvitationQuerySerializer],
+)
+class RecruiterConnectionInvitationListView(generics.ListAPIView):
+    permission_classes = [IsEmployer]
+    serializer_class = RecruiterConnectionInvitationSerializer
+
+    def get_queryset(self):
+        ensure_recruiter_candidate_data_access(self.request.user)
+        query = RecruiterConnectionInvitationQuerySerializer(data=self.request.query_params)
+        query.is_valid(raise_exception=True)
+        return recruiter_connection_invitations_queryset(self.request.user, **query.validated_data)
 
 
 @extend_schema(tags=['applications'], summary='Lời mời kết nối của nhà tuyển dụng gửi cho tôi')

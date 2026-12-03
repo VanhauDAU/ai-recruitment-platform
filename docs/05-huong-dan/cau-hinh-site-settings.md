@@ -151,11 +151,17 @@ Quy tắc nội dung:
 
 - Nên có 3–5 slide; slide đầu tiên tải ảnh ngay, các slide sau tải lười.
 - Tiêu đề dưới 40 ký tự, mô tả dưới 90 ký tự, mỗi slide một nút bắt đầu bằng động từ.
-- Ảnh `image` khung 8:3: khuyến nghị 1600×600, tối thiểu 960×360, tối đa 1,5 MB. Sau khi
-  chọn ảnh, trang quản trị mở hộp cắt khóa tỉ lệ để kéo và phóng to căn đúng khung (xuất
-  WebP, không phóng to quá ảnh gốc). Điện thoại hiển thị khung 2:1 nên cắt bớt hai bên:
-  đặt chữ và nút trong khoảng 70% giữa ảnh.
+- Ảnh `image` khung 8:3, khuyến nghị 1600×600. Sau khi chọn ảnh, trang quản trị mở hộp cắt
+  khóa tỉ lệ để kéo và phóng to căn đúng khung rồi xuất WebP đúng 1600×600 (vùng chọn nhỏ
+  hơn được phóng lên, hộp cắt cảnh báo khi có thể kém nét). Điện thoại hiển thị khung 2:1
+  nên cắt bớt hai bên: đặt chữ và nút trong khoảng 70% giữa ảnh.
 - Ảnh minh họa `promo` khung 4:3, cũng cắt trước khi tải; chỉ hiện từ máy tính bảng.
+- Banner Bảng tin nhà tuyển dụng (`employer_dashboard`) chỉ nhận ảnh + link, cắt khung 7:3
+  và xuất 1400×600; hiện 2 banner một lượt, tự chuyển sau 5 giây, bấm mở tab mới.
+- Các vị trí khác giữ tỉ lệ ảnh gốc. Mọi ảnh (JPEG, PNG, WebP; GIF/AVIF/BMP đổi sang WebP)
+  được thu nhỏ về cạnh dài 2400 px và nén trên trình duyệt trước khi gửi. Server nhận tới
+  `IMAGE_UPLOAD_MAX_SIZE` (5 MB), chỉ chặn ảnh nhỏ hơn mức hiển thị: 800×300 với slide ảnh
+  trang chủ, 700×300 với Bảng tin NTD, 200×60 với vị trí khác (nhận cỡ 728×90, 300×600).
 - Slide công ty nên chọn công ty có ảnh bìa và đang có tin; công ty bị giữ nội dung tự ẩn.
 - Tông màu (slide chữ, AI, công ty không có ảnh bìa và banner ở trang việc làm/cẩm nang):
   8 gradient `green`, `blue`, `orange`, `violet`, `teal`, `rose`, `aurora`, `midnight`, khai

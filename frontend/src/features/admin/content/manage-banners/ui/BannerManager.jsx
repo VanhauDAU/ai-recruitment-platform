@@ -18,7 +18,7 @@ import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Button, EmptyState, QueryState, Select } from '@/shared/ui/core'
 import { Panel, Toolbar } from '@/shared/ui/layout'
-import { PLACEMENT_LABELS } from '../model/banner-form'
+import { PLACEMENT_LABELS, PLACEMENT_TIPS } from '../model/banner-form'
 import BannerFormSheet from './BannerFormSheet'
 import BannerRow from './BannerRow'
 
@@ -91,7 +91,7 @@ export default function BannerManager({ renderPreview }) {
         end={addButton(m.admin_banner_add())}
       />
       <p className="border-b border-line px-3 py-2 text-xs text-fg-subtle">
-        {placement === HOME_HERO_PLACEMENT ? m.admin_banner_hero_tip() : m.admin_banner_placement_tip()}
+        {PLACEMENT_TIPS[placement]?.() ?? m.admin_banner_placement_tip()}
       </p>
       <QueryState
         query={query}

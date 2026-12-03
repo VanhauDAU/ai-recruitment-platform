@@ -6,9 +6,9 @@ import { formatNumber } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
 import ArrowButton from '@/shared/ui/ArrowButton'
 import { logoUrlFor } from '../lib/logo-url'
-import { chunkItems, usePagedDrag } from '../model/use-paged-drag'
+import { chunkItems, usePagedDrag } from '@/shared/hooks/use-paged-drag'
 import EmployerLogoBelt from './EmployerLogoBelt'
-import { PagedTrack } from './PagedCarousel'
+import PagedTrack from '@/shared/ui/PagedTrack'
 import './home-showcase.css'
 
 const EMPLOYERS_PER_PAGE = 6

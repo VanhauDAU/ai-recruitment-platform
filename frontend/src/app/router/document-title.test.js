@@ -20,6 +20,7 @@ describe('resolveEmployerRouteTitle', () => {
     expect(resolveEmployerRouteTitle(employerAppPath('/chien-dich/campaign_123/thiet-lap'))).toBe('Thiết lập chiến dịch tuyển dụng')
     expect(resolveEmployerRouteTitle(employerAppPath('/chien-dich/tao-moi'))).toBe('Tạo chiến dịch tuyển dụng')
     expect(resolveEmployerRouteTitle(employerAppPath('/ho-so-ung-tuyen'))).toBe('CV ứng tuyển')
+    expect(resolveEmployerRouteTitle(employerAppPath('/yeu-cau-ket-noi-cv'))).toBe('Quản lý yêu cầu kết nối CV')
   })
 
   it('titles workspace pages that used to fall through to the missing-page title', () => {

@@ -227,6 +227,7 @@ SPECTACULAR_SETTINGS = {
         'EmployerNotificationEventTypeEnum': 'apps.employers.models.EmployerNotification.EventType',
         'InterviewModeEnum': 'apps.messaging.models.InterviewAppointment.Mode',
         'UserCvSourceEnum': 'apps.cvs.models.UserCv.Source',
+        'CandidateSearchInvitationStatusEnum': 'apps.applications.models.CandidateSearchInvitation.Status',
         'DataSubjectRequestKindEnum': 'apps.privacy.models.DataSubjectRequest.Kind',
         'DataSubjectRequestStatusEnum': 'apps.privacy.models.DataSubjectRequest.Status',
         'SecurityIPRuleActionEnum': 'apps.security.domain.IPRuleAction',

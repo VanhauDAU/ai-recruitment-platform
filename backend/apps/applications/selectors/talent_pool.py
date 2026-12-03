@@ -59,6 +59,30 @@ def candidate_search_invitations_queryset(candidate):
     )
 
 
+def recruiter_connection_invitations_queryset(
+    recruiter, *, campaign='', status='', invited_from=None, invited_to=None
+):
+    """Lời mời kết nối gửi từ Tìm CV về các tin NTD đang phụ trách, mới nhất trước.
+
+    Theo người đăng tin (`job.posted_by`) như ProCV Connect, nên bàn giao tin thì lời mời
+    đi theo. Lọc ngày theo ngày gửi ở múi giờ hệ thống.
+    """
+    queryset = (
+        CandidateSearchInvitation.objects.filter(job__posted_by=recruiter)
+        .select_related('job__campaign')
+        .order_by('-invited_at', '-id')
+    )
+    if campaign:
+        queryset = queryset.filter(job__campaign__public_id=campaign)
+    if status:
+        queryset = queryset.filter(status=status)
+    if invited_from:
+        queryset = queryset.filter(invited_at__date__gte=invited_from)
+    if invited_to:
+        queryset = queryset.filter(invited_at__date__lte=invited_to)
+    return queryset
+
+
 def talent_suggestions_for_job(recruiter, job, *, limit=20):
     """Pool members ranked by how close the job they applied to is to ``job``.
 
