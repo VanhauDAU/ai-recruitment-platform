@@ -5,8 +5,10 @@ from rest_framework import serializers
 from ...models import DpaStatus, RecruiterProfile
 from ...selectors import build_employer_onboarding_steps, build_employer_readiness
 from ...services import (
+    PHONE_VERIFICATION_MODES,
     DpaPolicyUnavailable,
     current_dpa_policy,
+    phone_verification_mode,
     recruiter_badge_eligibility,
     recruiter_job_posting_entitlement,
     verification_checks,
@@ -72,6 +74,8 @@ class RecruiterProfileSerializer(serializers.ModelSerializer):
     dpa_policy = serializers.SerializerMethodField()
     badge_eligibility = serializers.SerializerMethodField()
     account_verification = serializers.SerializerMethodField()
+    # sms = tự nhận mã; admin_review = gửi yêu cầu, admin duyệt qua Telegram (ADR-0040).
+    phone_verification_mode = serializers.SerializerMethodField()
 
     class Meta:
         model = RecruiterProfile
@@ -102,9 +106,14 @@ class RecruiterProfileSerializer(serializers.ModelSerializer):
             'blockers',
             'badge_eligibility',
             'account_verification',
+            'phone_verification_mode',
             'created_at',
         ]
         read_only_fields = [f for f in fields if f != 'position_title']
+
+    @extend_schema_field(serializers.ChoiceField(choices=PHONE_VERIFICATION_MODES))
+    def get_phone_verification_mode(self, obj):
+        return phone_verification_mode()
 
     def get_work_location(self, obj) -> dict | None:
         if obj.work_location_id is None:

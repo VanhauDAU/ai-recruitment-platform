@@ -48,8 +48,7 @@ describe('employer profile API', () => {
     await completeEmployerRegistration(profile)
     await sendEmployerPhoneOtp('0912345678')
     await getEmployerPhoneChallenge('poc_sms')
-    await verifyEmployerPhoneOtp('poc_sms', { code: '123456' })
-    await verifyEmployerPhoneOtp('poc_fb', { firebaseIdToken: 'id-token' })
+    await verifyEmployerPhoneOtp('poc_sms', '123456')
     const dpaPolicy = { policy_version: '2026-08', document_sha256: 'a'.repeat(64) }
     await acceptEmployerDpa(dpaPolicy)
 
@@ -59,10 +58,6 @@ describe('employer profile API', () => {
     expect(post).toHaveBeenCalledWith('/employer/phone/verify/', {
       challenge_id: 'poc_sms',
       code: '123456',
-    })
-    expect(post).toHaveBeenCalledWith('/employer/phone/verify/', {
-      challenge_id: 'poc_fb',
-      firebase_id_token: 'id-token',
     })
     expect(post).toHaveBeenCalledWith('/employer/dpa/accept/', dpaPolicy)
   })

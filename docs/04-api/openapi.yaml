@@ -975,6 +975,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/ManagedAccountDetail'
           description: ''
+  /api/admin/accounts/{public_id}/verify-phone/:
+    post:
+      operationId: admin_accounts_verify_phone_create
+      description: Paginated per-account resources; relies on the host viewset's ``_paginated``.
+      summary: Xác minh số điện thoại nhà tuyển dụng sau khi admin đã gọi xác nhận
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmployerPhoneVerifyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmployerPhoneVerifyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmployerPhoneVerifyRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedAccountDetail'
+          description: ''
   /api/admin/accounts/summary/:
     get:
       operationId: admin_accounts_summary_retrieve
@@ -16408,8 +16442,7 @@ paths:
   /api/employer/phone/send-otp/:
     post:
       operationId: employer_phone_send_otp_create
-      summary: Tạo challenge xác thực số điện thoại (server gửi SMS hoặc trả cấu hình
-        Firebase)
+      summary: Tạo yêu cầu xác thực số điện thoại (gửi mã SMS hoặc chờ admin duyệt)
       tags:
       - employer
       requestBody:
@@ -16435,7 +16468,7 @@ paths:
   /api/employer/phone/verify/:
     post:
       operationId: employer_phone_verify_create
-      summary: Xác thực số điện thoại bằng mã OTP hoặc ID token Firebase
+      summary: Xác thực mã OTP số điện thoại
       tags:
       - employer
       requestBody:
@@ -18476,6 +18509,37 @@ paths:
                 items:
                   $ref: '#/components/schemas/SkillGroup'
           description: ''
+  /api/public/webhooks/telegram/phone-review/:
+    post:
+      operationId: public_webhooks_telegram_phone_review_create
+      description: Chỉ Telegram biết secret (đặt khi setWebhook); không dùng phiên
+        đăng nhập.
+      summary: Webhook Telegram cho nút duyệt xác minh số điện thoại NTD
+      tags:
+      - integrations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+        '403':
+          description: No response body
+        '404':
+          description: No response body
   /api/shared/privacy/requests/:
     get:
       operationId: shared_privacy_requests_list
@@ -32888,8 +32952,6 @@ components:
     EmployerPhoneChallenge:
       type: object
       properties:
-        firebase:
-          $ref: '#/components/schemas/EmployerPhoneFirebaseConfig'
         public_id:
           type: string
         purpose:
@@ -32922,16 +32984,14 @@ components:
     EmployerPhoneChallengeChannelEnum:
       enum:
       - sms
-      - firebase
+      - admin_review
       type: string
       description: |-
         * `sms` - Server-sent SMS
-        * `firebase` - Firebase Phone Auth
+        * `admin_review` - Admin review via Telegram
     EmployerPhoneChallengeStatus:
       type: object
       properties:
-        firebase:
-          $ref: '#/components/schemas/EmployerPhoneFirebaseConfig'
         public_id:
           type: string
         purpose:
@@ -32961,19 +33021,20 @@ components:
       - public_id
       - purpose
       - status
-    EmployerPhoneFirebaseConfig:
+    EmployerPhoneVerifyRequest:
       type: object
       properties:
-        api_key:
+        reason:
           type: string
-        auth_domain:
+          minLength: 1
+          maxLength: 500
+        phone:
           type: string
-        project_id:
-          type: string
+          minLength: 1
+          maxLength: 32
       required:
-      - api_key
-      - auth_domain
-      - project_id
+      - phone
+      - reason
     EmployerPostingBlocker:
       type: object
       properties:
@@ -39137,6 +39198,16 @@ components:
         * `completed` - Hoàn tất
         * `failed` - Thất bại
         * `cancelled` - Đã hủy
+    PhoneVerificationModeEnum:
+      enum:
+      - sms
+      - admin_review
+      - unavailable
+      type: string
+      description: |-
+        * `sms` - sms
+        * `admin_review` - admin_review
+        * `unavailable` - unavailable
     PinnedPost:
       type: object
       description: Item khối "Tài liệu hỗ trợ tìm việc" — lấy tiêu đề/slug từ bài
@@ -41081,6 +41152,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/EmployerAccountVerification'
           readOnly: true
+        phone_verification_mode:
+          allOf:
+          - $ref: '#/components/schemas/PhoneVerificationModeEnum'
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -41103,6 +41178,7 @@ components:
       - marketing_decided_at
       - marketing_opt_in
       - onboarding
+      - phone_verification_mode
       - phone_verified_at
       - public_id
       - registration_completed_at
@@ -43435,11 +43511,9 @@ components:
         code:
           type: string
           minLength: 1
-        firebase_id_token:
-          type: string
-          minLength: 1
       required:
       - challenge_id
+      - code
     VerifyResend:
       type: object
       properties:

@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Xác minh SĐT NTD do admin duyệt qua Telegram, gỡ Firebase (ADR-0040)
+
+- Gỡ Firebase Phone Auth (Google trả `BILLING_NOT_ENABLED` với số thật khi chưa gắn thanh toán): bỏ `@firebase/*`, `FIREBASE_*`, PyJWT tường minh, trường `firebase`/`firebase_id_token`. Migration `employers.0018` vô hiệu yêu cầu kênh Firebase còn mở, `PhoneOtp.channel` thành `sms | admin_review`.
+- Hồ sơ NTD có `phone_verification_mode` (`sms` | `admin_review` | `unavailable`). Khi SMS tắt mà có bot Telegram, NTD bấm "Gửi yêu cầu xác minh"; bot nhắn vào chat duyệt (`EMPLOYER_PHONE_REVIEW_TELEGRAM_CHAT_ID`, mặc định chat góp ý) kèm nút Xác minh/Từ chối và link hồ sơ. Webhook `POST /api/public/webhooks/telegram/phone-review/` kiểm `TELEGRAM_WEBHOOK_SECRET` và chat, ghi số đã xác minh, sửa tin thành kết quả; trang NTD tự cập nhật (hỏi mỗi 10 giây). Lệnh `set_telegram_webhook` đăng ký webhook.
+- Cổng quản trị: nút "Xác minh" cạnh dòng Số điện thoại ở chi tiết NTD (`POST /api/admin/accounts/{id}/verify-phone/`, cần lý do). Admin xác minh được cả khi SMS bật; nhật ký ghi `source` theo kênh.
+- Không có SMS lẫn Telegram: trang xác thực số hiện hotline/email để NTD gọi hỗ trợ.
+
 #### Changed — Xác thực số điện thoại NTD qua Firebase, không hỏi lại mật khẩu (ADR-0039)
 
 - Kênh mới `EMPLOYER_SMS_PROVIDER=firebase`: `send-otp` tạo yêu cầu (cột `PhoneOtp.channel`, migration `employers.0017`) và trả cấu hình web Firebase; trình duyệt tải lười `@firebase/auth` gửi và xác nhận mã, `verify` nhận `firebase_id_token`. Server kiểm chữ ký theo JWKS của Google (PyJWT), đúng project, đúng số của yêu cầu và lần đăng nhập không cũ hơn yêu cầu. Cấu hình `FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`, `FIREBASE_AUTH_DOMAIN`.

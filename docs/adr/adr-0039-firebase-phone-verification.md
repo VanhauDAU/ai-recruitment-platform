@@ -1,6 +1,8 @@
 # ADR-0039: Xác thực số điện thoại NTD qua Firebase Phone Auth, bỏ bước nhập lại mật khẩu
 
-**Trạng thái:** Chấp nhận
+**Trạng thái:** Thay thế một phần bởi [ADR-0040](adr-0040-employer-phone-admin-review.md):
+kênh Firebase đã gỡ cùng ngày (Google không gửi SMS thật khi project chưa gắn thanh toán);
+quyết định 2 (bỏ nhập lại mật khẩu) và 3 (chặn số trùng từ bước gửi) vẫn giữ.
 **Ngày:** 03/12/2026
 **Owner:** Backend `apps.employers` (phone challenge), frontend `verify-employer-account`
 **Sửa một phần:** hạ tầng SMS ER-6A ([nha-cung-cap-sms.md](../06-deployment/nha-cung-cap-sms.md))

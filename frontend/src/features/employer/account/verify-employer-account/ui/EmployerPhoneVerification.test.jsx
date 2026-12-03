@@ -19,11 +19,6 @@ const session = vi.hoisted(() => ({
   refreshSession: vi.fn(),
   user: { phone: '' },
 }))
-const firebase = vi.hoisted(() => ({
-  confirmFirebasePhoneCode: vi.fn(),
-  firebasePhoneErrorMessage: vi.fn(() => null),
-  sendFirebasePhoneCode: vi.fn(),
-}))
 const toastModule = vi.hoisted(() => ({
   toast: { error: vi.fn(), success: vi.fn() },
 }))
@@ -37,10 +32,9 @@ vi.mock('@/entities/account/session', () => ({
 }))
 vi.mock('@/entities/system/site-settings', async (importOriginal) => ({
   ...await importOriginal(),
-  useSiteSettings: () => ({ settings: {} }),
+  useSiteSettings: () => ({ settings: { hotline: '1900 1234', support_email: 'hotro@procv.site' } }),
 }))
 vi.mock('@/shared/lib/toast', () => toastModule)
-vi.mock('../api/firebase-phone', () => firebase)
 
 function renderPhoneVerification(initialEntry = '/tuyendung/app/xac-thuc-so-dien-thoai') {
   const client = new QueryClient({
@@ -66,8 +60,6 @@ describe('EmployerPhoneVerification', () => {
     })
     session.refreshSession.mockReset()
     session.user = { phone: '' }
-    firebase.confirmFirebasePhoneCode.mockReset()
-    firebase.sendFirebasePhoneCode.mockReset()
     toastModule.toast.error.mockReset()
     toastModule.toast.success.mockReset()
   })
@@ -124,33 +116,47 @@ describe('EmployerPhoneVerification', () => {
     expect(screen.getByRole('button', { name: 'Xác nhận mã SMS' })).toBeEnabled()
     expect(screen.queryByText(/email đăng nhập/i)).not.toBeInTheDocument()
     expect(screen.queryByText('Mật khẩu đăng nhập')).not.toBeInTheDocument()
-    expect(firebase.sendFirebasePhoneCode).not.toHaveBeenCalled()
   })
 
-  it('lets Firebase send and check the code, then sends only the ID token to the server', async () => {
+  it('in admin review mode sends a request, waits, then finishes once an admin approves on Telegram', async () => {
     api.getEmployerProfile
-      .mockResolvedValueOnce({ contact_phone: '0912345678', onboarding: { phone_verified: false } })
-      .mockResolvedValue({ verified_phone: '+84912345678', onboarding: { phone_verified: true } })
-    const firebaseConfig = { api_key: 'k', auth_domain: 'p.firebaseapp.com', project_id: 'p' }
-    const challenge = { public_id: 'poc_fb', channel: 'firebase', firebase: firebaseConfig, status: 'sent', can_verify: true }
-    api.sendEmployerPhoneOtp.mockResolvedValue(challenge)
-    api.getEmployerPhoneChallenge.mockResolvedValue(challenge)
-    api.verifyEmployerPhoneOtp.mockResolvedValue({ verified: true })
-    const confirmation = { confirm: vi.fn() }
-    firebase.sendFirebasePhoneCode.mockResolvedValue(confirmation)
-    firebase.confirmFirebasePhoneCode.mockResolvedValue('id-token')
+      .mockResolvedValueOnce({ contact_phone: '0912345678', phone_verification_mode: 'admin_review', onboarding: { phone_verified: false } })
+      .mockResolvedValue({ verified_phone: '+84912345678', phone_verification_mode: 'admin_review', onboarding: { phone_verified: true } })
+    const pending = { public_id: 'poc_review', channel: 'admin_review', status: 'sent', can_verify: false, can_retry: false }
+    api.sendEmployerPhoneOtp.mockResolvedValue(pending)
+    api.getEmployerPhoneChallenge.mockResolvedValue({ ...pending, status: 'verified' })
     const user = userEvent.setup()
     renderPhoneVerification()
 
-    await screen.findByRole('heading', { name: 'Xác thực số điện thoại' })
-    await user.click(screen.getByRole('button', { name: 'Gửi mã SMS' }))
-    await user.type(await screen.findByPlaceholderText('000000'), '654321')
-    await user.click(screen.getByRole('button', { name: 'Xác nhận mã SMS' }))
+    await user.click(await screen.findByRole('button', { name: 'Gửi yêu cầu xác minh' }))
 
-    await waitFor(() => expect(api.verifyEmployerPhoneOtp).toHaveBeenCalledWith('poc_fb', { firebaseIdToken: 'id-token' }))
-    expect(firebase.sendFirebasePhoneCode).toHaveBeenCalledWith(firebaseConfig, '0912345678')
-    expect(firebase.confirmFirebasePhoneCode).toHaveBeenCalledWith(confirmation, '654321')
-    expect(toastModule.toast.success).toHaveBeenCalledWith('Số điện thoại đã được xác thực.', expect.anything())
+    await waitFor(() => expect(toastModule.toast.success).toHaveBeenCalledWith('Số điện thoại đã được xác thực.', expect.anything()))
+    expect(api.sendEmployerPhoneOtp).toHaveBeenCalledWith('0912345678')
+    expect(api.verifyEmployerPhoneOtp).not.toHaveBeenCalled()
+    expect(screen.queryByPlaceholderText('000000')).not.toBeInTheDocument()
+  })
+
+  it('in admin review mode shows the pending request without a code field', async () => {
+    api.getEmployerProfile.mockResolvedValue({ contact_phone: '0912345678', phone_verification_mode: 'admin_review', onboarding: { phone_verified: false } })
+    const pending = { public_id: 'poc_review', channel: 'admin_review', status: 'sent', can_verify: false, can_retry: false }
+    api.sendEmployerPhoneOtp.mockResolvedValue(pending)
+    api.getEmployerPhoneChallenge.mockResolvedValue(pending)
+    const user = userEvent.setup()
+    renderPhoneVerification()
+
+    await user.click(await screen.findByRole('button', { name: 'Gửi yêu cầu xác minh' }))
+
+    expect(await screen.findByText('Đang chờ quản trị viên xác minh')).toBeVisible()
+    expect(screen.queryByPlaceholderText('000000')).not.toBeInTheDocument()
+  })
+
+  it('without SMS or admin review points the recruiter to support', async () => {
+    api.getEmployerProfile.mockResolvedValue({ contact_phone: '0912345678', phone_verification_mode: 'unavailable', onboarding: { phone_verified: false } })
+    renderPhoneVerification()
+
+    expect(await screen.findByText('Chưa xác thực số điện thoại tự động được')).toBeVisible()
+    expect(screen.getByText(/1900 1234/)).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Gửi mã SMS' })).not.toBeInTheDocument()
   })
 
   it('auto-navigates to the next incomplete step after OTP verification in verification flow', async () => {

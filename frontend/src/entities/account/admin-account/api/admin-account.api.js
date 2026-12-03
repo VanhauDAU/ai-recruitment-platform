@@ -97,6 +97,11 @@ export function revokeAccountSessions(publicId, reason, impactToken) {
   }))
 }
 
+/** Admin xác minh SĐT nhà tuyển dụng sau khi gọi xác nhận; trả chi tiết tài khoản mới. */
+export function verifyAdminEmployerPhone(publicId, payload) {
+  return data(client.post(`/admin/accounts/${publicId}/verify-phone/`, payload))
+}
+
 export function sendAdminAccountPasswordReset(publicId, payload) {
   return data(client.post(`/admin/accounts/${publicId}/send-password-reset/`, payload))
 }

@@ -43,6 +43,7 @@ from ..serializers.account_actions import (
     EmployerCompanyUnlinkConfirmSerializer,
     EmployerCompanyUnlinkImpactResponseSerializer,
     EmployerCompanyUnlinkImpactSerializer,
+    EmployerPhoneVerifySerializer,
     ReasonPreviewSerializer,
     ReasonSerializer,
     RevokeSessionsSerializer,
@@ -249,6 +250,29 @@ class AccountEnforcementActionsMixin:
             actor=request.user,
         )
         return Response({'detail': _('Đã xếp lịch gửi email xác minh.')})
+
+    @extend_schema(
+        request=EmployerPhoneVerifySerializer,
+        responses={200: ManagedAccountDetailSerializer},
+        summary='Xác minh số điện thoại nhà tuyển dụng sau khi admin đã gọi xác nhận',
+    )
+    @action(detail=True, methods=['post'], url_path='verify-phone')
+    def verify_phone(self, request, public_id=None):
+        serializer = EmployerPhoneVerifySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        from django.core.exceptions import ValidationError as DjangoValidationError
+
+        from apps.employers.services import PhoneChallengeError, verify_phone_by_admin
+
+        target = self.get_object()
+        ensure_account_write_allowed(request.user, target)
+        try:
+            verify_phone_by_admin(user=target, actor=request.user, **serializer.validated_data)
+        except DjangoValidationError as error:
+            raise ValidationError({'phone': error.messages}) from error
+        except PhoneChallengeError as error:
+            raise ValidationError({'code': error.code, 'detail': error.message}) from error
+        return Response(self._account_detail(target))
 
     @extend_schema(
         request=EmployerCompanyUnlinkImpactSerializer,

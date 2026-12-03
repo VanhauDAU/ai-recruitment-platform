@@ -198,11 +198,12 @@ lỗi hệ thống), `cv_snapshot_duration_ms`, `cv_snapshot_failure`, tuổi qu
   buộc upload qua session đã scan `clean`. Production fail-fast nếu bật mà
   quarantine tắt. Bật lần lượt từng domain, không bật cả hai cùng lúc.
 - `EMPLOYER_SMS_OTP_ENABLED`: khi `True`, production bắt buộc
-  `EMPLOYER_SMS_PROVIDER=firebase` (`FIREBASE_PROJECT_ID`, `FIREBASE_WEB_API_KEY`) hoặc
-  `http` (endpoint HTTPS, sender, template, token), khóa
+  `EMPLOYER_SMS_PROVIDER=http` (endpoint HTTPS, sender, template, token), khóa
   Fernet `EMPLOYER_SMS_PAYLOAD_ENCRYPTION_KEY` và
   `EMPLOYER_SMS_CHALLENGE_HMAC_KEY` ≥ 32 ký tự, hai khóa không trùng secret khác.
-  Worker phải nghe `auth-sms`. Chi tiết:
+  Worker phải nghe `auth-sms`. Khi `False`, NTD gửi yêu cầu và admin duyệt qua Telegram
+  nếu có `TELEGRAM_BOT_TOKEN` + chat duyệt (`EMPLOYER_PHONE_REVIEW_TELEGRAM_CHAT_ID`) và
+  `TELEGRAM_WEBHOOK_SECRET`, sau đó chạy `manage.py set_telegram_webhook`. Chi tiết:
   [`nha-cung-cap-sms.md`](nha-cung-cap-sms.md).
 - `EMPLOYER_EVENT_RETENTION_DAYS` (mặc định 730): audit chặn nếu < 730.
 

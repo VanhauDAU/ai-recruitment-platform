@@ -37,6 +37,7 @@ api_portal_patterns = [
                 ('locations/', 'apps.locations.api.urls.public'),
                 ('skills/', 'apps.skills.api.urls.public'),
                 ('privacy/', 'apps.privacy.api.urls.public'),
+                ('webhooks/', 'apps.employers.api.urls.webhooks'),
             )
         ),
     ),
