@@ -50,7 +50,7 @@ export default function EmployerAccountSettingsShell({ title, description, back,
               />
             </Field>
           </div>
-          <ul className="hidden flex-col gap-0.5 lg:flex">
+          <ul className="ds-panel hidden flex-col gap-0.5 p-2 lg:flex">
             {ITEMS.map(({ to, label, icon: Icon }) => (
               <li key={to}>
                 <Link to={to} className="ds-nav__item" aria-current={active === to ? 'page' : undefined}>
