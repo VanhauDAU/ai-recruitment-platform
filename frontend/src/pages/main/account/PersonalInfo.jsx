@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CameraOutlined, UserOutlined } from '@ant-design/icons'
+import { CameraIcon, UserIcon } from 'lucide-react'
 import { Avatar, Button, DatePicker, Form, Input, Skeleton } from 'antd'
 import dayjs from '@/shared/lib/dayjs'
 import { AvatarEditorModal, updateProfile } from '@/features/common/account/edit-profile'
@@ -73,10 +73,10 @@ export default function PersonalInfo() {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex items-center gap-4">
-        <Avatar size={64} src={user?.avatar_url || undefined} icon={<UserOutlined />} />
+        <Avatar size={64} src={user?.avatar_url || undefined} icon={<UserIcon />} />
         <div className="min-w-0">
           <h1 className="text-lg font-bold text-slate-900 sm:text-xl">{m.candidate_personal_info_title()}</h1>
-          <Button size="small" type="link" className="!px-0" icon={<CameraOutlined />} onClick={() => setAvatarOpen(true)}>
+          <Button size="small" type="link" className="!px-0" icon={<CameraIcon />} onClick={() => setAvatarOpen(true)}>
             Đổi ảnh đại diện
           </Button>
           <span className="ml-2 text-xs text-slate-500">JPG, PNG, WebP ≤ 5 MB</span>

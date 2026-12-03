@@ -1,4 +1,4 @@
-import { BellFilled, BellOutlined, CheckOutlined, PlusOutlined } from '@ant-design/icons'
+import { BellIcon, CheckIcon, PlusIcon } from 'lucide-react'
 import { useCandidateAudience } from '@/entities/account/session'
 import { useCompanyFollow } from '../model/use-company-follow'
 import '../follow-company.css'
@@ -32,7 +32,7 @@ export default function FollowCompanyButton({ publicId, onRequireLogin, classNam
         disabled={busy}
         onClick={toggle}
       >
-        {following ? <CheckOutlined aria-hidden="true" /> : <PlusOutlined aria-hidden="true" />}
+        {following ? <CheckIcon aria-hidden="true" /> : <PlusIcon aria-hidden="true" />}
         {following ? 'Đang theo dõi' : 'Theo dõi'}
       </button>
       {following && (
@@ -46,7 +46,7 @@ export default function FollowCompanyButton({ publicId, onRequireLogin, classNam
           disabled={busy}
           onClick={() => follow.setNotifyNewJobs(!notifyNewJobs)}
         >
-          {notifyNewJobs ? <BellFilled aria-hidden="true" /> : <BellOutlined aria-hidden="true" />}
+          {notifyNewJobs ? <BellIcon aria-hidden="true" /> : <BellIcon aria-hidden="true" />}
         </button>
       )}
     </div>

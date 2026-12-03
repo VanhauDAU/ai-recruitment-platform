@@ -1,4 +1,4 @@
-import { ReloadOutlined } from '@ant-design/icons'
+import { RotateCwIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Button } from 'antd'
 import { useEffect, useRef, useState } from 'react'
@@ -265,7 +265,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
           type="error"
           title="Không thể tải danh sách thông báo việc làm"
           description={getApiErrorMessage(alertsQuery.error, 'Vui lòng thử lại.')}
-          action={<Button icon={<ReloadOutlined />} loading={alertsQuery.isFetching} onClick={() => alertsQuery.refetch()}>Thử lại</Button>}
+          action={<Button icon={<RotateCwIcon />} loading={alertsQuery.isFetching} onClick={() => alertsQuery.refetch()}>Thử lại</Button>}
         />
       ) : alerts.length ? (
         <div className="space-y-3">

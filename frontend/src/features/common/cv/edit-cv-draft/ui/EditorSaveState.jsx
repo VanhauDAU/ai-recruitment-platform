@@ -1,13 +1,13 @@
-import { CheckCircleFilled, CloudSyncOutlined, ExclamationCircleFilled } from '@ant-design/icons'
+import { CircleAlertIcon, CircleCheckIcon, RefreshCwIcon } from 'lucide-react'
 import { Alert, Button, Tag } from 'antd'
 import { getIntlLocale } from '@/shared/config/i18n'
 
 const STATE = {
-  unsaved: { color: 'gold', icon: <ExclamationCircleFilled />, label: 'Chưa lưu' },
-  saving: { color: 'processing', icon: <CloudSyncOutlined />, label: 'Đang lưu' },
-  saved: { color: 'success', icon: <CheckCircleFilled />, label: 'Đã lưu' },
-  failed: { color: 'error', icon: <ExclamationCircleFilled />, label: 'Lưu thất bại' },
-  conflict: { color: 'error', icon: <ExclamationCircleFilled />, label: 'Có thay đổi ở tab khác' },
+  unsaved: { color: 'gold', icon: <CircleAlertIcon />, label: 'Chưa lưu' },
+  saving: { color: 'processing', icon: <RefreshCwIcon />, label: 'Đang lưu' },
+  saved: { color: 'success', icon: <CircleCheckIcon />, label: 'Đã lưu' },
+  failed: { color: 'error', icon: <CircleAlertIcon />, label: 'Lưu thất bại' },
+  conflict: { color: 'error', icon: <CircleAlertIcon />, label: 'Có thay đổi ở tab khác' },
 }
 
 export default function EditorSaveState({ phase, error, onRetry, onReload, savedAt, compact = false }) {

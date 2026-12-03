@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { DownOutlined, LoadingOutlined } from '@ant-design/icons'
+import { ChevronDownIcon, LoaderCircleIcon } from 'lucide-react'
 import { Empty, Skeleton } from 'antd'
 import { Link, useParams } from 'react-router'
 import { getBanners } from '@/entities/content/banner'
@@ -131,13 +131,13 @@ export default function BlogCategory() {
                       className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--brand-primary)] bg-white px-6 py-2.5 text-sm font-bold text-[var(--brand-primary)] transition-colors duration-200 hover:bg-[var(--brand-primary-soft)]"
                     >
                       Xem thêm bài viết
-                      <DownOutlined className="text-xs" />
+                      <ChevronDownIcon className="text-xs" />
                     </button>
                   </div>
                 )}
                 {loadingMore && (
                   <div className="mt-6 flex justify-center text-[var(--brand-primary)]">
-                    <LoadingOutlined className="text-xl" />
+                    <LoaderCircleIcon className="text-xl" />
                   </div>
                 )}
               </div>

@@ -1,4 +1,4 @@
-import { DeleteOutlined, HeartFilled, HeartOutlined, InfoCircleOutlined } from '@ant-design/icons'
+import { HeartIcon, InfoIcon, Trash2Icon } from 'lucide-react'
 import { Tooltip } from 'antd'
 import { Link } from 'react-router'
 import {
@@ -72,7 +72,7 @@ export default function MatchingJobCard({ hidePending, job, onHide }) {
                     )}
                   >
                     <button type="button" className="inline-flex cursor-pointer items-center gap-1 font-semibold text-[var(--brand-primary)] underline underline-offset-2">
-                      <InfoCircleOutlined /> {m.candidate_reco_why()}
+                      <InfoIcon /> {m.candidate_reco_why()}
                     </button>
                   </Tooltip>
                 )}
@@ -94,7 +94,7 @@ export default function MatchingJobCard({ hidePending, job, onHide }) {
                     onClick={() => onHide(job)}
                     className={`${ICON_BUTTON} hover:border-red-200 hover:bg-red-50 hover:text-red-500`}
                   >
-                    <DeleteOutlined />
+                    <Trash2Icon />
                   </button>
                 </Tooltip>
                 <Tooltip title={saveLabel}>
@@ -105,7 +105,7 @@ export default function MatchingJobCard({ hidePending, job, onHide }) {
                     onClick={toggleSaved}
                     className={`${ICON_BUTTON} hover:border-[var(--brand-primary)]/40 hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary)]`}
                   >
-                    {saved ? <HeartFilled className="text-[var(--brand-primary)]" /> : <HeartOutlined />}
+                    {saved ? <HeartIcon className="text-[var(--brand-primary)]" /> : <HeartIcon />}
                   </button>
                 </Tooltip>
               </div>

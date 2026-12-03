@@ -1,4 +1,4 @@
-import { ExclamationCircleFilled, LockOutlined, ReloadOutlined } from '@ant-design/icons'
+import { CircleAlertIcon, LockIcon, RotateCwIcon } from 'lucide-react'
 import { Alert, Button, Skeleton, Switch } from 'antd'
 import { Link } from 'react-router'
 import { PREFERENCE_ISSUES } from '@/entities/notification/candidate-notification-preferences'
@@ -69,12 +69,12 @@ export default function EmailNotificationSettingsForm() {
   if (query.isError) {
     return (
       <div role="alert" className="border-b border-red-200 bg-red-50 px-5 py-6 text-center">
-        <ExclamationCircleFilled className="text-2xl text-red-500" />
+        <CircleAlertIcon className="text-2xl text-red-500" />
         <p className="mt-2 font-semibold text-red-700">Chưa tải được cài đặt thông báo</p>
         <p className="mt-1 text-sm text-red-600">
           {getApiErrorMessage(query.error, 'Không thể tải cài đặt thông báo. Vui lòng thử lại.')}
         </p>
-        <Button aria-label="Thử lại" className="mt-4" icon={<ReloadOutlined />} loading={query.isFetching} onClick={() => query.refetch()}>
+        <Button aria-label="Thử lại" className="mt-4" icon={<RotateCwIcon />} loading={query.isFetching} onClick={() => query.refetch()}>
           Thử lại
         </Button>
       </div>
@@ -109,7 +109,7 @@ export default function EmailNotificationSettingsForm() {
                 </div>
                 {row.mandatory ? (
                   <span className="col-span-2 inline-flex items-center justify-center gap-1 text-xs font-semibold text-[var(--brand-primary)]">
-                    <LockOutlined aria-hidden /> Luôn bật
+                    <LockIcon aria-hidden /> Luôn bật
                   </span>
                 ) : (
                   <>

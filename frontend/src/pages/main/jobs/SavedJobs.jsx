@@ -1,4 +1,4 @@
-import { CompassOutlined, ReloadOutlined } from '@ant-design/icons'
+import { CompassIcon, RotateCwIcon } from 'lucide-react'
 import { Alert, Button } from 'antd'
 import { Link, Navigate } from 'react-router'
 import { useSession } from '@/entities/account/session'
@@ -31,7 +31,7 @@ function SavedJobsEmptyState() {
           to="/viec-lam"
           className="inline-flex items-center gap-2 rounded-full !bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-semibold !text-white transition hover:!bg-[var(--brand-primary-hover)]"
         >
-          <CompassOutlined />
+          <CompassIcon />
           Khám phá việc làm
         </Link>
       </MascotEmpty>
@@ -122,7 +122,7 @@ export default function SavedJobs() {
             'Không thể tải danh sách. Vui lòng thử lại.',
           )}
           action={(
-            <Button size="small" icon={<ReloadOutlined />} onClick={() => reload()}>
+            <Button size="small" icon={<RotateCwIcon />} onClick={() => reload()}>
               Thử lại
             </Button>
           )}
@@ -179,7 +179,7 @@ export default function SavedJobs() {
               action={(
                 <Button
                   size="small"
-                  icon={<ReloadOutlined />}
+                  icon={<RotateCwIcon />}
                   onClick={() => reloadRecommendations()}
                 >
                   Tải lại

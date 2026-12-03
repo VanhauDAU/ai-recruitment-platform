@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
-import { DownOutlined, LoadingOutlined } from '@ant-design/icons'
+import { ChevronDownIcon, LoaderCircleIcon } from 'lucide-react'
 import { Empty, Skeleton } from 'antd'
 import { Link, useSearchParams } from 'react-router'
 import { getBanners } from '@/entities/content/banner'
@@ -198,7 +198,7 @@ export default function BlogHome() {
                     onClick={loadMoreTagged}
                     className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] disabled:opacity-60"
                   >
-                    {tagLoadingMore ? <LoadingOutlined /> : <DownOutlined />}
+                    {tagLoadingMore ? <LoaderCircleIcon /> : <ChevronDownIcon />}
                     Xem thêm
                   </button>
                 </div>

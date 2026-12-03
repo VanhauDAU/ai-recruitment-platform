@@ -1,4 +1,4 @@
-import { MenuOutlined } from '@ant-design/icons'
+import { MenuIcon } from 'lucide-react'
 import { Drawer } from 'antd'
 import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
@@ -34,7 +34,7 @@ export default function CandidateAccountLayout() {
               onClick={() => setMenuDrawerOpen(true)}
               className="inline-flex cursor-pointer items-center gap-2 self-start rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)] lg:hidden"
             >
-              <MenuOutlined />
+              <MenuIcon />
               {activeItem?.label || 'Danh mục tài khoản'}
             </button>
           </div>

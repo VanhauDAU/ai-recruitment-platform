@@ -1,4 +1,4 @@
-import { CheckOutlined } from '@ant-design/icons'
+import { CheckIcon } from 'lucide-react'
 import { Select, Slider } from 'antd'
 import { useEffect, useState } from 'react'
 import { CV_FONT_FAMILIES, getCvFontStack } from '@/entities/cv/cv'
@@ -59,7 +59,7 @@ export default function DesignFontPanel({ editor, onStyle, onLocale }) {
     <div>
       <span className="mb-3 block text-xs font-bold uppercase tracking-wide text-slate-500">Hình nền CV</span>
       <div className="grid grid-cols-4 gap-3">
-        <button type="button" aria-label="Không dùng ảnh nền" onClick={() => onStyle({ background_asset_id: null })} className={`relative aspect-[3/4] cursor-pointer rounded-md border-2 bg-white text-[10px] transition hover:border-emerald-300 ${!style.background_asset_id ? 'border-emerald-500 text-emerald-600' : 'border-slate-200 text-slate-400'}`}>{!style.background_asset_id && <CheckOutlined className="absolute left-1 top-1" />}Không dùng</button>
+        <button type="button" aria-label="Không dùng ảnh nền" onClick={() => onStyle({ background_asset_id: null })} className={`relative aspect-[3/4] cursor-pointer rounded-md border-2 bg-white text-[10px] transition hover:border-emerald-300 ${!style.background_asset_id ? 'border-emerald-500 text-emerald-600' : 'border-slate-200 text-slate-400'}`}>{!style.background_asset_id && <CheckIcon className="absolute left-1 top-1" />}Không dùng</button>
         {backgrounds.map((background) => <button key={background.public_id} type="button" aria-label={`Chọn nền ${background.title || background.public_id}`} onClick={() => onStyle({ background_asset_id: background.public_id })} className={`aspect-[3/4] cursor-pointer overflow-hidden rounded-md border-2 transition hover:border-emerald-300 ${style.background_asset_id === background.public_id ? 'border-emerald-500' : 'border-slate-200'}`}><img src={background.url} alt="" className="h-full w-full object-cover" /></button>)}
       </div>
     </div>

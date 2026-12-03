@@ -1,7 +1,4 @@
-import {
-  CaretRightOutlined, CheckCircleFilled, IdcardOutlined,
-  LogoutOutlined, WarningFilled,
-} from '@ant-design/icons'
+import { ChevronRightIcon, CircleCheckIcon, IdCardIcon, LogOutIcon, TriangleAlertIcon } from 'lucide-react'
 import { Avatar, Dropdown } from 'antd'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -32,7 +29,7 @@ function Section({ section, open, onToggle, onItem, activePathname }) {
           )}
         </span>
         <span className="flex-1 text-sm font-semibold text-slate-900">{section.title}</span>
-        <CaretRightOutlined className={`text-xs text-gray-400 transition-transform duration-300 ${open ? 'rotate-90' : ''}`} />
+        <ChevronRightIcon className={`text-xs text-gray-400 transition-transform duration-300 ${open ? 'rotate-90' : ''}`} />
       </button>
       <div
         id={panelId}
@@ -90,14 +87,14 @@ export function CandidateAccountPanel({ user, logout, onClose, className = '' })
   return (
     <div className={`flex flex-col overflow-hidden bg-white ${className}`}>
       <div className="flex shrink-0 items-center gap-3 px-4 py-3">
-        <Avatar size={48} src={user?.avatar_url || undefined} icon={<IdcardOutlined />} />
+        <Avatar size={48} src={user?.avatar_url || undefined} icon={<IdCardIcon />} />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-gray-900">{user?.full_name || 'Ứng viên'}</p>
           {verified ? (
-            <p className="flex items-center gap-1 text-xs text-[var(--brand-primary)]"><CheckCircleFilled /> Tài khoản đã xác thực</p>
+            <p className="flex items-center gap-1 text-xs text-[var(--brand-primary)]"><CircleCheckIcon /> Tài khoản đã xác thực</p>
           ) : (
             <Link to="/tai-khoan/xac-thuc-email" onClick={onClose} className="flex items-center gap-1 text-xs text-amber-600 hover:underline">
-              <WarningFilled /> Tài khoản chưa xác thực
+              <TriangleAlertIcon /> Tài khoản chưa xác thực
             </Link>
           )}
           <p className="mt-0.5 truncate text-xs text-gray-400">
@@ -125,7 +122,7 @@ export function CandidateAccountPanel({ user, logout, onClose, className = '' })
           onClick={() => { onClose(); logout() }}
           className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--brand-primary-soft)] py-2 text-sm font-semibold text-[var(--brand-primary)] transition-colors hover:bg-[var(--brand-primary)] hover:text-white"
         >
-          <LogoutOutlined /> Đăng xuất
+          <LogOutIcon /> Đăng xuất
         </button>
       </div>
     </div>
@@ -170,8 +167,8 @@ export default function CandidateUserMenu({ user, logout, compactMobile = false 
         )}
       >
         <button type="button" aria-label="Mở menu tài khoản" aria-expanded={open} className={`${desktopOnly} cursor-pointer items-center gap-1`}>
-          <Avatar size={38} src={user?.avatar_url || undefined} icon={<IdcardOutlined />} />
-          <CaretRightOutlined className={`text-xs text-gray-400 transition-transform duration-300 ${open ? '-rotate-90' : 'rotate-90'}`} />
+          <Avatar size={38} src={user?.avatar_url || undefined} icon={<IdCardIcon />} />
+          <ChevronRightIcon className={`text-xs text-gray-400 transition-transform duration-300 ${open ? '-rotate-90' : 'rotate-90'}`} />
         </button>
       </Dropdown>
     </div>

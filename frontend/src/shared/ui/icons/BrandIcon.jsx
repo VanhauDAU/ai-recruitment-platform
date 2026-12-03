@@ -1,8 +1,10 @@
 import { useId } from 'react'
-import { siFacebook, siGithub, siGoogle, siInstagram, siThreads, siTiktok, siX, siYoutube, siZalo } from 'simple-icons'
+import { siAndroid, siApple, siFacebook, siGithub, siGoogle, siInstagram, siThreads, siTiktok, siX, siYoutube, siZalo } from 'simple-icons'
 
 // Logo thương hiệu từ Simple Icons (CC0). LinkedIn không có trong bộ này nên vẽ chữ "in".
 const BRANDS = {
+  android: siAndroid,
+  apple: siApple,
   facebook: siFacebook,
   github: siGithub,
   google: siGoogle,

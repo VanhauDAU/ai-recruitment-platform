@@ -1,4 +1,4 @@
-import { MailOutlined, ReloadOutlined } from '@ant-design/icons'
+import { MailIcon, RotateCwIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Alert, Button, Form, Input, Modal, Radio, Select } from 'antd'
 import { useEffect } from 'react'
@@ -103,7 +103,7 @@ export default function JobAlertFormModal({
           title="Không thể tải đầy đủ ngành nghề hoặc địa điểm"
           description="Vui lòng tải lại danh mục trước khi lưu thay đổi."
           action={(
-            <Button icon={<ReloadOutlined />} loading={catalogRetrying} onClick={onRetryCatalog}>
+            <Button icon={<RotateCwIcon />} loading={catalogRetrying} onClick={onRetryCatalog}>
               Thử lại
             </Button>
           )}
@@ -226,7 +226,7 @@ export default function JobAlertFormModal({
           <Form.Item label="Email nhận thông báo">
             <Input
               aria-label="Email nhận thông báo"
-              prefix={<MailOutlined className="text-slate-400" />}
+              prefix={<MailIcon className="text-slate-400" />}
               value={email || ''}
               readOnly
             />

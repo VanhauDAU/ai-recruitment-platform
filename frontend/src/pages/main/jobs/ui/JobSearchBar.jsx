@@ -1,4 +1,4 @@
-import { SearchOutlined } from '@ant-design/icons'
+import { SearchIcon } from 'lucide-react'
 import { Button, Input } from 'antd'
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
@@ -63,7 +63,7 @@ export default function JobSearchBar({
             ref={keywordRef}
             size="large"
             placeholder="Vị trí tuyển dụng, tên công ty"
-            prefix={<SearchOutlined className="text-gray-400" />}
+            prefix={<SearchIcon className="text-gray-400" />}
             value={keyword}
             onChange={(event) => onKeywordChange(event.target.value)}
             onFocus={onDropdownOpen}
@@ -86,7 +86,7 @@ export default function JobSearchBar({
             onClick={() => onRunSearch()}
             className="job-search-bar__submit md:!h-11 !rounded-lg !font-bold"
           >
-            <SearchOutlined className="job-search-bar__submit-icon" />
+            <SearchIcon className="job-search-bar__submit-icon" />
             <span className="job-search-bar__submit-label">Tìm kiếm</span>
           </Button>
           <SearchDropdown

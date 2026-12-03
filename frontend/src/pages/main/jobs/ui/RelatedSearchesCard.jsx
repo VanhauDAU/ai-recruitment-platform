@@ -1,5 +1,4 @@
-import { SearchOutlined } from '@ant-design/icons'
-
+import { SearchIcon } from 'lucide-react'
 // Chèn giữa danh sách kết quả (kiểu TopCV "Ứng viên cũng tìm kiếm"): các từ
 // khóa cùng nhánh nghề với danh mục đang lọc; bấm là chạy tìm kiếm ngay.
 export default function RelatedSearchesCard({ terms, onSelect }) {
@@ -15,7 +14,7 @@ export default function RelatedSearchesCard({ terms, onSelect }) {
             onClick={() => onSelect(term)}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3.5 py-1.5 text-sm text-gray-700 transition hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]"
           >
-            <SearchOutlined className="text-xs" />
+            <SearchIcon className="text-xs" />
             {term.toLowerCase()}
           </button>
         ))}

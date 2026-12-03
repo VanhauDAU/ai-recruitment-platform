@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ReloadOutlined } from '@ant-design/icons'
+import { RotateCwIcon } from 'lucide-react'
 import { Alert, Button } from 'antd'
 import { getCandidateJobPreferences } from '@/entities/job/candidate-preferences'
 import { getCandidateProfile, updateCandidateProfile } from '@/entities/account/candidate-profile'
@@ -51,7 +51,7 @@ export default function JobPreferenceSettings() {
         action={(
           <Button
             aria-label="Thử lại"
-            icon={<ReloadOutlined />}
+            icon={<RotateCwIcon />}
             onClick={() => setReloadVersion((version) => version + 1)}
           >
             Thử lại

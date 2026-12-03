@@ -1,6 +1,4 @@
-import {
-  FileSearchOutlined, HomeFilled, HomeOutlined, ReadFilled, ReadOutlined, UserOutlined,
-} from '@ant-design/icons'
+import { BookOpenIcon, FileSearchIcon, HouseIcon, UserIcon } from 'lucide-react'
 import { Avatar, Button } from 'antd'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
@@ -19,10 +17,10 @@ const BODY_CLASS = 'has-mobile-tab-bar'
 const HIDDEN_BODY_CLASS = 'mobile-tab-bar-hidden'
 
 const TABS = [
-  { key: 'home', label: m.candidate_tab_home(), to: '/', icon: <HomeOutlined />, activeIcon: <HomeFilled />, isActive: (path) => path === '/' },
-  { key: 'jobs', label: m.candidate_tab_jobs(), to: JOBS_MENU.to, icon: <FileSearchOutlined />, isActive: (path) => isMenuActive(JOBS_MENU, path) },
+  { key: 'home', label: m.candidate_tab_home(), to: '/', icon: <HouseIcon />, activeIcon: <HouseIcon />, isActive: (path) => path === '/' },
+  { key: 'jobs', label: m.candidate_tab_jobs(), to: JOBS_MENU.to, icon: <FileSearchIcon />, isActive: (path) => isMenuActive(JOBS_MENU, path) },
   { key: 'cv', label: m.candidate_tab_create_cv(), to: CV_MENU.to, featured: true, isActive: (path) => isMenuActive(CV_MENU, path) },
-  { key: 'handbook', label: m.candidate_tab_handbook(), to: '/blog', icon: <ReadOutlined />, activeIcon: <ReadFilled />, isActive: (path) => path.startsWith('/blog') },
+  { key: 'handbook', label: m.candidate_tab_handbook(), to: '/blog', icon: <BookOpenIcon />, activeIcon: <BookOpenIcon />, isActive: (path) => path.startsWith('/blog') },
 ]
 
 // `mobile-tab--active` vẽ viên kính bo tròn sau icon + nhãn (index.css).
@@ -134,10 +132,10 @@ export default function MobileTabBar() {
                   aria-hidden
                   size={22}
                   src={user?.avatar_url || undefined}
-                  icon={<UserOutlined />}
+                  icon={<UserIcon />}
                   className={accountActive ? 'ring-2 ring-[var(--brand-primary)]' : ''}
                 />
-              ) : <span aria-hidden className="text-xl leading-none"><UserOutlined /></span>}
+              ) : <span aria-hidden className="text-xl leading-none"><UserIcon /></span>}
               {m.candidate_tab_account()}
             </button>
           </li>

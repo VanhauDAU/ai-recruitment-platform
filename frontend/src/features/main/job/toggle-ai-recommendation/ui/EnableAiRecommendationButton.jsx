@@ -1,4 +1,4 @@
-import { ThunderboltOutlined } from '@ant-design/icons'
+import { ZapIcon } from 'lucide-react'
 import { Button } from 'antd'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
@@ -21,7 +21,7 @@ export default function EnableAiRecommendationButton({ source = 'account_setting
 
   return (
     <>
-      <Button type="primary" shape="round" icon={<ThunderboltOutlined />} onClick={() => setOpen(true)} className="!font-bold">
+      <Button type="primary" shape="round" icon={<ZapIcon />} onClick={() => setOpen(true)} className="!font-bold">
         {m.candidate_reco_enable_action()}
       </Button>
       <AiRecommendationConfirmModal mode={open ? 'enable' : null} saving={saving} onCancel={() => setOpen(false)} onConfirm={confirm} />

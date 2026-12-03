@@ -1,4 +1,4 @@
-import { CloseOutlined, HeartFilled, HeartOutlined, RightOutlined } from '@ant-design/icons'
+import { ChevronRightIcon, HeartIcon, XIcon } from 'lucide-react'
 import { Skeleton, Tooltip } from 'antd'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -127,7 +127,7 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
             onClick={onClose}
             className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-gray-200 hover:text-gray-700"
           >
-            <CloseOutlined className="text-xs" />
+            <XIcon className="text-xs" />
           </button>
         </div>
 
@@ -145,7 +145,7 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
             to={jobDetailPath(job)}
             className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-[var(--brand-primary)] hover:text-[var(--brand-primary-hover)]"
           >
-            Xem chi tiết <RightOutlined className="text-[10px]" />
+            Xem chi tiết <ChevronRightIcon className="text-[10px]" />
           </Link>
         </div>
 
@@ -165,7 +165,7 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
               aria-label="Lưu việc làm"
               className="flex h-10 w-11 cursor-pointer items-center justify-center rounded-lg border border-[var(--brand-primary)] transition hover:bg-[var(--brand-primary-soft)] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {saved ? <HeartFilled className="text-[var(--brand-primary)]" /> : <HeartOutlined className="text-[var(--brand-primary)]" />}
+              {saved ? <HeartIcon className="text-[var(--brand-primary)]" /> : <HeartIcon className="text-[var(--brand-primary)]" />}
             </button>
           </Tooltip>
           {job.comparison_enabled !== false && <JobCompareButton job={d} variant="reveal" />}

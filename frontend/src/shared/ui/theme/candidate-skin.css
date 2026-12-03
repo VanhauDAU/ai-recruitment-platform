@@ -51,3 +51,8 @@
   --ds-control-px: 11px;
   --ds-control-hover-border: var(--ds-brand-hover);
 }
+
+/* Icon antd cũ là span inline nên chiếm chiều cao dòng; preflight Tailwind đặt svg `display:
+   block`. Trả icon lucide về inline-block trong cổng ứng viên để căn dòng như trước (flex item
+   vẫn được khối hóa nên nút/ô nhập của design system không đổi). */
+:root[data-skin='candidate'] .lucide { display: inline-block; }

@@ -1,4 +1,4 @@
-import { FormOutlined } from '@ant-design/icons'
+import { SquarePenIcon } from 'lucide-react'
 import { Input } from 'antd'
 import { memo, useState } from 'react'
 
@@ -18,7 +18,7 @@ function CoverLetterField({ valueRef, lastCoverLetter }) {
     <section className="af-section" aria-labelledby="cover-letter-heading">
       <div className="af-cover-head">
         <h3 id="cover-letter-heading" className="af-heading">
-          <FormOutlined className="af-heading__icon" /> Thư giới thiệu
+          <SquarePenIcon className="af-heading__icon" /> Thư giới thiệu
         </h3>
         {lastCoverLetter && value.trim() !== lastCoverLetter && (
           <button type="button" className="af-link" onClick={() => change(lastCoverLetter)}>

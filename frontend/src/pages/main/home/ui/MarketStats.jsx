@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { BarChartOutlined, RiseOutlined } from '@ant-design/icons'
+import { ChartColumnIcon, TrendingUpIcon } from 'lucide-react'
 import { Select, Skeleton } from 'antd'
 import { useMemo, useState } from 'react'
 import { formatNumber as fmt, getJobStats, jobKeys } from '@/entities/job/job'
@@ -80,11 +80,11 @@ export default function MarketStats() {
               <StatTile value={stats.companies} label="Công ty đang tuyển" animate={hasEnteredView} />
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Panel icon={<RiseOutlined />} title="Tăng trưởng cơ hội việc làm 7 ngày">
+              <Panel icon={<TrendingUpIcon />} title="Tăng trưởng cơ hội việc làm 7 ngày">
                 <GrowthChart data={stats.growth} animate={hasEnteredView} />
               </Panel>
               <Panel
-                icon={<BarChartOutlined />}
+                icon={<ChartColumnIcon />}
                 title={demandTitle}
                 action={
                   <Select

@@ -1,4 +1,4 @@
-import { HeartFilled, HeartOutlined } from '@ant-design/icons'
+import { HeartIcon } from 'lucide-react'
 import { Skeleton, Tooltip } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -153,7 +153,7 @@ export default function BestJobsResults({ animKey, jobs, loading, pageSize = BES
                       aria-label={isSaved ? m.candidate_best_jobs_saved() : m.candidate_best_jobs_save()}
                       className="best-job-card__save"
                     >
-                      {isSaved ? <HeartFilled /> : <HeartOutlined />}
+                      {isSaved ? <HeartIcon /> : <HeartIcon />}
                     </button>
                   </Tooltip>
                 </div>

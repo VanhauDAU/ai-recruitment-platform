@@ -1,4 +1,4 @@
-import { SendOutlined } from '@ant-design/icons'
+import { SendIcon } from 'lucide-react'
 import { Button } from 'antd'
 import InterviewStepFields from './InterviewStepFields'
 
@@ -43,7 +43,7 @@ export default function ChatComposer({
             type="primary"
             // Icon chỉ trang trí: ẩn khỏi cây a11y để tên nút là "Gửi" chứ
             // không phải "send Gửi".
-            icon={<SendOutlined aria-hidden="true" />}
+            icon={<SendIcon aria-hidden="true" />}
             loading={busy}
             disabled={catalog.loading && step.needsCatalog}
             onClick={() => onSend()}

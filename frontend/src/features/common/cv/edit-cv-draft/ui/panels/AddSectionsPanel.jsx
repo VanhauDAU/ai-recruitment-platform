@@ -1,4 +1,4 @@
-import { HolderOutlined, PlusOutlined } from '@ant-design/icons'
+import { GripVerticalIcon, PlusIcon } from 'lucide-react'
 import { Button, Input } from 'antd'
 import { useDraggable } from '@dnd-kit/core'
 import { useState } from 'react'
@@ -9,7 +9,7 @@ function DraggableSectionChip({ sectionKey, locale, onAdd }) {
   const draggable = useDraggable({ id: `new:${sectionKey}` })
   return <button ref={draggable.setNodeRef} {...draggable.attributes} {...draggable.listeners} type="button" onClick={() => onAdd(sectionKey)} className={`flex min-h-16 cursor-grab items-center justify-between gap-1 rounded-lg border border-dashed border-emerald-300 bg-emerald-50 p-2 text-left text-sm font-semibold text-emerald-800 transition hover:border-emerald-500 hover:bg-emerald-100 ${draggable.isDragging ? 'opacity-40' : ''}`}>
     <span>+ {getSectionDisplayName(sectionKey, locale)}</span>
-    <HolderOutlined className="shrink-0 text-emerald-400" aria-hidden="true" />
+    <GripVerticalIcon className="shrink-0 text-emerald-400" aria-hidden="true" />
   </button>
 }
 
@@ -30,7 +30,7 @@ export default function AddSectionsPanel({ locale, availableKeys, sections, onAd
         if (!customTitle.trim()) return
         onAddCustom(customTitle.trim())
         setCustomTitle('')
-      }} /><Button aria-label="Thêm mục tùy chỉnh" type="primary" icon={<PlusOutlined />} disabled={!customTitle.trim()} onClick={() => {
+      }} /><Button aria-label="Thêm mục tùy chỉnh" type="primary" icon={<PlusIcon />} disabled={!customTitle.trim()} onClick={() => {
         onAddCustom(customTitle.trim())
         setCustomTitle('')
       }}>Thêm</Button></div>

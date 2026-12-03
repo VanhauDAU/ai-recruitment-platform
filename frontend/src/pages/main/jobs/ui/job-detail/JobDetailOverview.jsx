@@ -1,10 +1,4 @@
-import {
-  EyeOutlined,
-  HeartFilled,
-  HeartOutlined,
-  SendOutlined,
-  ThunderboltFilled,
-} from '@ant-design/icons'
+import { EyeIcon, HeartIcon, SendIcon, ZapIcon } from 'lucide-react'
 import { Skeleton } from 'antd'
 import { Link } from 'react-router'
 import {
@@ -61,11 +55,11 @@ export function JobHero({ job, saved, applicationStatus, onApply, onSave, savePe
             <JobPresentationLabels job={job} />
             {published && <span>{published}</span>}
             <span className="job-hero__views" title={`${formatNumber(job.view_count)} lượt xem`}>
-              <EyeOutlined aria-hidden="true" /> {formatNumber(job.view_count)} lượt xem
+              <EyeIcon aria-hidden="true" /> {formatNumber(job.view_count)} lượt xem
             </span>
             {job.flash_badge_stats && (
               <span data-testid="flash-badge-stats">
-                <ThunderboltFilled className="text-amber-500" aria-hidden="true" /> {formatFlashBadgeStats(job.flash_badge_stats)}
+                <ZapIcon className="text-amber-500" aria-hidden="true" /> {formatFlashBadgeStats(job.flash_badge_stats)}
               </span>
             )}
           </div>
@@ -101,7 +95,7 @@ export function JobHero({ job, saved, applicationStatus, onApply, onSave, savePe
           {isAcceptingApplications(job)
             ? (
                 <button type="button" onClick={onApply} disabled={applicationStatus.isLimitReached} className="job-hero__cta job-hero__apply">
-                  {applicationStatus.isResubmission ? <i className="fa-solid fa-arrow-rotate-right" aria-hidden="true" /> : <SendOutlined aria-hidden="true" />}
+                  {applicationStatus.isResubmission ? <i className="fa-solid fa-arrow-rotate-right" aria-hidden="true" /> : <SendIcon aria-hidden="true" />}
                   {applicationStatus.applyLabel}
                 </button>
               )
@@ -109,7 +103,7 @@ export function JobHero({ job, saved, applicationStatus, onApply, onSave, savePe
           <LatestApplicationNotice application={applicationStatus.latestApplication} />
         </div>
         <button type="button" onClick={onSave} disabled={savePending} aria-pressed={saved} className="job-hero__cta job-hero__save">
-          {saved ? <HeartFilled aria-hidden="true" /> : <HeartOutlined aria-hidden="true" />}
+          {saved ? <HeartIcon aria-hidden="true" /> : <HeartIcon aria-hidden="true" />}
           {saved ? 'Đã lưu' : 'Lưu tin'}
         </button>
         <JobCompareButton job={job} variant="reveal" className="job-hero__cta job-hero__compare" />

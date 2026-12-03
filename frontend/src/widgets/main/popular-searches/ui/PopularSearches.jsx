@@ -1,12 +1,4 @@
-import {
-  AppstoreOutlined,
-  DownOutlined,
-  EnvironmentOutlined,
-  FileTextOutlined,
-  TagsOutlined,
-  ToolOutlined,
-  UpOutlined,
-} from '@ant-design/icons'
+import { ChevronDownIcon, ChevronUpIcon, FileTextIcon, LayoutGridIcon, MapPinIcon, TagsIcon, WrenchIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { getLinkGroups, useSiteSettings } from '@/entities/system/site-settings'
@@ -15,10 +7,10 @@ import { getLinkGroups, useSiteSettings } from '@/entities/system/site-settings'
 const VISIBLE_ITEMS = 10
 
 const GROUP_ICONS = {
-  'footer-locations': <EnvironmentOutlined />,
-  'footer-categories': <AppstoreOutlined />,
-  'footer-cv': <FileTextOutlined />,
-  'footer-tools': <ToolOutlined />,
+  'footer-locations': <MapPinIcon />,
+  'footer-categories': <LayoutGridIcon />,
+  'footer-cv': <FileTextIcon />,
+  'footer-tools': <WrenchIcon />,
 }
 
 const CHIP_BASE = 'inline-flex items-center rounded-full border px-3 py-1.5 text-[13px] leading-5 transition-colors'
@@ -60,7 +52,7 @@ function GroupCard({ group }) {
     >
       <div className="mb-3.5 flex items-center gap-2.5">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]">
-          {GROUP_ICONS[group.key] || <TagsOutlined />}
+          {GROUP_ICONS[group.key] || <TagsIcon />}
         </span>
         <h3 id={`popular-${group.key}`} className="text-sm font-bold text-slate-900">
           {group.title}
@@ -80,7 +72,7 @@ function GroupCard({ group }) {
           className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--brand-primary)] transition-colors hover:text-[var(--brand-primary-hover)]"
         >
           {expanded ? 'Thu gọn' : `Xem thêm ${hidden} mục`}
-          {expanded ? <UpOutlined className="text-[10px]" /> : <DownOutlined className="text-[10px]" />}
+          {expanded ? <ChevronUpIcon className="text-[10px]" /> : <ChevronDownIcon className="text-[10px]" />}
         </button>
       )}
     </section>

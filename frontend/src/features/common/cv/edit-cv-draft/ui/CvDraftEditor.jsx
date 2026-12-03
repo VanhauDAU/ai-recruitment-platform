@@ -1,4 +1,4 @@
-import { CloseOutlined, HolderOutlined } from '@ant-design/icons'
+import { GripVerticalIcon, XIcon } from 'lucide-react'
 import { Alert, App, Drawer, Input, Modal, Skeleton } from 'antd'
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
 import { message } from '@/shared/lib/toast'
@@ -88,7 +88,7 @@ function ToolPanel({ title, children, onClose, fullHeight = false }) {
   return <section className={`grid min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-white ${fullHeight ? 'h-full' : 'max-h-[calc(100vh-5.5rem)]'}`}>
     <header className="flex h-[52px] shrink-0 items-center justify-between border-b border-slate-100 px-4">
       <h2 className="text-[15px] font-extrabold text-slate-800">{title}</h2>
-      <button type="button" aria-label="Đóng bảng công cụ" onClick={onClose} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"><CloseOutlined /></button>
+      <button type="button" aria-label="Đóng bảng công cụ" onClick={onClose} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-800"><XIcon /></button>
     </header>
     <div className="min-h-0 overflow-y-auto p-4">{children}</div>
   </section>
@@ -413,7 +413,7 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     <div className="flex min-h-0 flex-1 gap-3 px-3 pb-3">
       {isDesktop && <><ToolSidebar activeTool={builderUi.activeTool} onChange={chooseTool} />{desktopPanelOpen && <aside className="mt-4 w-[22rem] shrink-0 self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">{activePanel}</aside>}</>}
       <main className="relative min-w-0 flex-1 overflow-auto px-4 py-5 pb-24 lg:px-8">
-        {editingTipOpen && <div className="mx-auto mb-2 flex h-8 max-w-full items-center justify-center bg-emerald-100 px-3 text-center text-xs font-medium text-emerald-700" style={{ width: `${210 * builderUi.zoom}mm` }}><span className="truncate"><strong>Gợi ý:</strong> Bôi đen văn bản để chỉnh sửa cỡ chữ và định dạng!</span><button type="button" aria-label="Đóng gợi ý chỉnh sửa" onClick={() => setEditingTipOpen(false)} className="ml-auto flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-emerald-200 text-[10px] text-emerald-700"><CloseOutlined /></button></div>}
+        {editingTipOpen && <div className="mx-auto mb-2 flex h-8 max-w-full items-center justify-center bg-emerald-100 px-3 text-center text-xs font-medium text-emerald-700" style={{ width: `${210 * builderUi.zoom}mm` }}><span className="truncate"><strong>Gợi ý:</strong> Bôi đen văn bản để chỉnh sửa cỡ chữ và định dạng!</span><button type="button" aria-label="Đóng gợi ý chỉnh sửa" onClick={() => setEditingTipOpen(false)} className="ml-auto flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full bg-emerald-200 text-[10px] text-emerald-700"><XIcon /></button></div>}
         <CvEditableCanvas
           editor={editor}
           zoom={builderUi.zoom}
@@ -437,7 +437,7 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     <Drawer placement="bottom" size="large" title={activeTitle} open={!isDesktop && mobilePanelOpen} onClose={() => setMobilePanelOpen(false)} styles={{ body: { padding: 0 } }}>{activePanel}</Drawer>
     {confirmationModal}
     <Modal open={previewOpen} onCancel={() => setPreviewOpen(false)} afterClose={() => setPreviewDocument(null)} footer={null} width="min(96vw, 1000px)" title="Xem trước CV" styles={{ body: { maxHeight: '82vh', overflow: 'auto', background: '#e2e8f0', padding: 24 } }}><CvDocumentPreview document={previewDocument || editor.document} rendererKey={editor.cv.template_renderer_key || editor.cv.template_version} assets={editor.assets} /></Modal>
-  </div><DragOverlay dropAnimation={null}>{dragPreview && <div className="flex max-w-64 items-center gap-2 rounded-lg border-2 border-emerald-500 bg-white px-3 py-2 text-sm font-bold text-slate-800 shadow-xl"><HolderOutlined className="text-emerald-600" /><span className="truncate">{dragPreview}</span></div>}</DragOverlay></DndContext>
+  </div><DragOverlay dropAnimation={null}>{dragPreview && <div className="flex max-w-64 items-center gap-2 rounded-lg border-2 border-emerald-500 bg-white px-3 py-2 text-sm font-bold text-slate-800 shadow-xl"><GripVerticalIcon className="text-emerald-600" /><span className="truncate">{dragPreview}</span></div>}</DragOverlay></DndContext>
 }
 
 export default function CvDraftEditor({ publicId, onSaved }) {

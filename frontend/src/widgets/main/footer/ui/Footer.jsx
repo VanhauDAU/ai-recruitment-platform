@@ -1,20 +1,10 @@
-import {
-  AndroidFilled,
-  AppleFilled,
-  ClockCircleOutlined,
-  EnvironmentOutlined,
-  FacebookFilled,
-  LinkedinFilled,
-  MailOutlined,
-  PhoneOutlined,
-  TikTokOutlined,
-  YoutubeFilled,
-} from '@ant-design/icons'
+import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { DEFAULT_SITE_SETTINGS, getLinkGroups, settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { CookieSettingsButton } from '@/features/common/privacy/cookie-consent'
 import { m } from '@/shared/config/i18n'
+import BrandIcon from '@/shared/ui/icons/BrandIcon'
 
 const LEGAL_LINK_CLASS = 'font-semibold text-slate-600 transition-colors hover:text-[var(--brand-primary)]'
 
@@ -117,10 +107,10 @@ export default function Footer() {
   )
 
   const socials = useMemo(() => [
-    { label: 'Facebook', href: settingText(settings.footer_facebook_url), icon: <FacebookFilled /> },
-    { label: 'LinkedIn', href: settingText(settings.footer_linkedin_url), icon: <LinkedinFilled /> },
-    { label: 'YouTube', href: settingText(settings.footer_youtube_url), icon: <YoutubeFilled /> },
-    { label: 'TikTok', href: settingText(settings.footer_tiktok_url), icon: <TikTokOutlined /> },
+    { label: 'Facebook', href: settingText(settings.footer_facebook_url), icon: <BrandIcon brand="facebook" /> },
+    { label: 'LinkedIn', href: settingText(settings.footer_linkedin_url), icon: <BrandIcon brand="linkedin" /> },
+    { label: 'YouTube', href: settingText(settings.footer_youtube_url), icon: <BrandIcon brand="youtube" /> },
+    { label: 'TikTok', href: settingText(settings.footer_tiktok_url), icon: <BrandIcon brand="tiktok" /> },
   ].filter((item) => item.href), [settings])
   const showSocials = settings.footer_show_socials !== false && socials.length > 0
 
@@ -143,10 +133,10 @@ export default function Footer() {
             {showContact && (
               <div className="mt-6 space-y-3">
                 <h2 className="text-sm font-bold text-slate-900">Liên hệ</h2>
-                {phone && <ContactRow icon={<PhoneOutlined />} href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</ContactRow>}
-                {email && <ContactRow icon={<MailOutlined />} href={`mailto:${email}`}>{email}</ContactRow>}
-                {address && <ContactRow icon={<EnvironmentOutlined />}>{address}</ContactRow>}
-                {workingHours && <ContactRow icon={<ClockCircleOutlined />}>{workingHours}</ContactRow>}
+                {phone && <ContactRow icon={<PhoneIcon />} href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</ContactRow>}
+                {email && <ContactRow icon={<MailIcon />} href={`mailto:${email}`}>{email}</ContactRow>}
+                {address && <ContactRow icon={<MapPinIcon />}>{address}</ContactRow>}
+                {workingHours && <ContactRow icon={<ClockIcon />}>{workingHours}</ContactRow>}
               </div>
             )}
           </div>
@@ -163,8 +153,8 @@ export default function Footer() {
                 <div>
                   <h2 className="mb-3 text-sm font-bold text-slate-900">Ứng dụng tải xuống</h2>
                   <div className="flex flex-wrap gap-2">
-                    <StoreButton href={settingText(settings.footer_app_store_url)} icon={<AppleFilled />} eyebrow="Download on the" label="App Store" />
-                    <StoreButton href={settingText(settings.footer_google_play_url)} icon={<AndroidFilled />} eyebrow="Get it on" label="Google Play" />
+                    <StoreButton href={settingText(settings.footer_app_store_url)} icon={<BrandIcon brand="apple" />} eyebrow="Download on the" label="App Store" />
+                    <StoreButton href={settingText(settings.footer_google_play_url)} icon={<BrandIcon brand="android" />} eyebrow="Get it on" label="Google Play" />
                   </div>
                 </div>
               )}

@@ -1,4 +1,4 @@
-import { ExportOutlined, RightOutlined } from '@ant-design/icons'
+import { ChevronRightIcon, ExternalLinkIcon } from 'lucide-react'
 import { Skeleton } from 'antd'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -44,7 +44,7 @@ function CompanyAbout({ job }) {
         <p className="job-company-about__meta">
           <span>Website</span>
           <a href={job.company_website_url} target="_blank" rel="noopener noreferrer nofollow" className="job-company-about__link">
-            {job.company_website_url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} <ExportOutlined aria-hidden="true" />
+            {job.company_website_url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} <ExternalLinkIcon aria-hidden="true" />
           </a>
         </p>
       )}
@@ -61,7 +61,7 @@ function CompanyJobsRail({ job, enabled }) {
         <h2 className="text-base font-bold text-slate-800">{m.candidate_job_detail_company_jobs()}</h2>
         {total > 0 && (
           <Link to={job.company_slug ? companyDetailPath(job.company_slug, { tab: COMPANY_JOBS_TAB }) : jobCompanyPath(job)} className="job-company-rail__all">
-            {m.candidate_job_detail_company_jobs_all({ total })} <RightOutlined aria-hidden="true" />
+            {m.candidate_job_detail_company_jobs_all({ total })} <ChevronRightIcon aria-hidden="true" />
           </Link>
         )}
       </div>

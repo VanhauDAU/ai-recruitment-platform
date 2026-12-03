@@ -1,4 +1,4 @@
-import { BulbFilled, CloseOutlined, DownOutlined, FilterOutlined } from '@ant-design/icons'
+import { ChevronDownIcon, FilterIcon, LightbulbIcon, XIcon } from 'lucide-react'
 import { Dropdown } from 'antd'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -107,10 +107,10 @@ export default function BestJobs({ categories = [], pageSize }) {
           }}
         >
           <button type="button" className="best-jobs__filter">
-            <FilterOutlined />
+            <FilterIcon />
             <span>{m.candidate_best_jobs_filter_by()}</span>
             <strong className="flex-1 text-left">{dimensionLabel}</strong>
-            <DownOutlined className="text-xs" />
+            <ChevronDownIcon className="text-xs" />
           </button>
         </Dropdown>
 
@@ -145,12 +145,12 @@ export default function BestJobs({ categories = [], pageSize }) {
 
       {showHint && (
         <div className="best-jobs__hint mb-2 max-md:hidden">
-          <BulbFilled className="best-jobs__hint-icon" />
+          <LightbulbIcon className="best-jobs__hint-icon" />
           <span className="flex-1">
             <strong>{m.candidate_best_jobs_hint_label()}</strong> {m.candidate_best_jobs_hint()}
           </span>
           <button type="button" aria-label={m.candidate_best_jobs_hide_hint()} className="best-jobs__hint-close" onClick={() => setShowHint(false)}>
-            <CloseOutlined className="text-xs" />
+            <XIcon className="text-xs" />
           </button>
         </div>
       )}

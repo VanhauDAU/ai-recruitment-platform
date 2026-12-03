@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { EnvironmentOutlined } from '@ant-design/icons'
+import { MapPinIcon } from 'lucide-react'
 import { Button, Pagination, Skeleton } from 'antd'
 import { m } from '@/shared/config/i18n'
 import { PAGE_SIZE } from '../../lib/job-list-params'
@@ -15,7 +15,7 @@ function groupHeading(kind, provinceName) {
 export function NearbyPickPrompt() {
   return (
     <div className="nearby-empty">
-      <EnvironmentOutlined className="nearby-empty__icon" aria-hidden />
+      <MapPinIcon className="nearby-empty__icon" aria-hidden />
       <h2>{m.candidate_nearby_pick_title()}</h2>
       <p>{m.candidate_nearby_pick_text()}</p>
     </div>
@@ -52,7 +52,7 @@ export default function NearbyResults({
         <h2>{m.candidate_nearby_empty_title({ radius, place: placeLabel })}</h2>
         {nearLabel && (
           <p className="nearby-empty__place">
-            <EnvironmentOutlined aria-hidden />
+            <MapPinIcon aria-hidden />
             {m.candidate_nearby_searching_at({ place: `${placeLabel} (${m.candidate_nearby_near({ place: nearLabel })})` })}
           </p>
         )}

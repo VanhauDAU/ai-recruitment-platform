@@ -1,4 +1,4 @@
-import { CheckCircleFilled, DownloadOutlined, LoadingOutlined, ReloadOutlined } from '@ant-design/icons'
+import { CircleCheckIcon, DownloadIcon, LoaderCircleIcon, RotateCwIcon } from 'lucide-react'
 import { Alert, Button, Modal, Progress } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { createCvPdfExport, downloadCvPdf, getCvPdfExport, retryCvPdfExport } from '@/entities/cv/cv'
@@ -68,16 +68,16 @@ export default function CvDownloadButton({ publicId, versionPublicId, title, ren
   return (
     <>
       {renderTrigger ? renderTrigger({ onClick: startDownload }) : (
-        <Button type="primary" shape="round" size="large" icon={<DownloadOutlined />} className="!bg-[var(--brand-primary)] hover:!bg-[#009643]" onClick={startDownload}>
+        <Button type="primary" shape="round" size="large" icon={<DownloadIcon />} className="!bg-[var(--brand-primary)] hover:!bg-[#009643]" onClick={startDownload}>
           Tải về
         </Button>
       )}
       <Modal open={open} footer={null} onCancel={() => setOpen(false)} centered width={480}>
         <div className="px-2 py-4 text-center">
           {job?.status === 'completed' && !error ? (
-            <CheckCircleFilled className="text-5xl text-[#00b14f]" />
+            <CircleCheckIcon className="text-5xl text-[#00b14f]" />
           ) : (
-            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-primary-soft)] text-3xl text-[var(--brand-primary)]"><LoadingOutlined spin /></span>
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--brand-primary-soft)] text-3xl text-[var(--brand-primary)]"><LoaderCircleIcon aria-hidden className="animate-spin" /></span>
           )}
           <h3 className="mt-4 text-xl font-extrabold text-slate-800">
             {job?.status === 'completed' ? 'CV đã sẵn sàng!' : 'Đang chuẩn bị CV của bạn'}
@@ -85,7 +85,7 @@ export default function CvDownloadButton({ publicId, versionPublicId, title, ren
           <p className="mt-2 text-sm text-slate-500">PDF được tạo từ đúng phiên bản vừa lưu trên máy chủ.</p>
           <Progress className="mt-5" percent={progress} showInfo={false} strokeColor="var(--brand-primary)" />
           {error && <Alert className="mt-4 text-left" type="error" showIcon title={error} />}
-          {(error || job?.status === 'failed') && <Button className="mt-4" icon={<ReloadOutlined />} loading={submitting} onClick={retry}>Thử lại</Button>}
+          {(error || job?.status === 'failed') && <Button className="mt-4" icon={<RotateCwIcon />} loading={submitting} onClick={retry}>Thử lại</Button>}
           {job?.status === 'completed' && <Button className="mt-4" onClick={() => setOpen(false)}>Đóng</Button>}
         </div>
       </Modal>

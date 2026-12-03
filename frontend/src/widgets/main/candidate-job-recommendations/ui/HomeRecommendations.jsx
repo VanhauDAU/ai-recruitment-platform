@@ -1,4 +1,4 @@
-import { ArrowRightOutlined, SettingOutlined } from '@ant-design/icons'
+import { ArrowRightIcon, SettingsIcon } from 'lucide-react'
 import { Skeleton } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
@@ -56,10 +56,10 @@ function Intro({ total }) {
         <p className="reco-home__lead">{m.candidate_reco_home_intro()}</p>
         <div className="reco-home__links">
           <Link to={MATCHING_PATH} className="reco-home__see-all">
-            {m.candidate_best_jobs_see_all()} <ArrowRightOutlined />
+            {m.candidate_best_jobs_see_all()} <ArrowRightIcon />
           </Link>
           <Link to={SETTINGS_PATH} className="reco-home__settings">
-            <SettingOutlined /> {m.candidate_reco_home_customize()}
+            <SettingsIcon /> {m.candidate_reco_home_customize()}
           </Link>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons'
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { Button, Input, Select, Switch } from 'antd'
 import { useState } from 'react'
 import { canDragSection, getSectionDefinition } from '@/entities/cv/cv'
@@ -18,7 +18,7 @@ function SectionRow({ section, region, position, regionSections, regions, capabi
     <div draggable={canDrag} onDragStart={(event) => event.dataTransfer.setData(SECTION_DRAG_TYPE, section.instance_id)} onDragOver={allowDrop} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); const source = draggedSectionId(event); if (source) onDrop(source, region.id, position) }} className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3" data-section-instance-id={section.instance_id}>
       <span aria-hidden="true" className="cursor-grab text-slate-400">⠿</span><Switch aria-label={`Bật ${section.title}`} checked={section.enabled} onChange={(enabled) => onToggle(section.instance_id, enabled)} /><Input aria-label={`Tiêu đề ${section.instance_id}`} value={section.title} onChange={(event) => onRename(section.instance_id, event.target.value)} className="min-w-40 flex-1" /><span className="text-xs text-slate-500">{region.id}</span>
       {regions.length > 1 && capabilities.crossRegionDrag && <Select aria-label={`Chuyển ${section.instance_id} đến vùng`} value={region.id} options={regions.map((item) => ({ value: item.id, label: item.id }))} onChange={(targetRegionId) => onRegionChange(section.instance_id, targetRegionId)} className="min-w-28" />}
-      <Button size="small" aria-label={`Di chuyển ${section.instance_id} lên`} icon={<ArrowUpOutlined />} disabled={position === 0} onClick={() => onMove(section.instance_id, -1)} /><Button size="small" aria-label={`Di chuyển ${section.instance_id} xuống`} icon={<ArrowDownOutlined />} disabled={position === regionSections.length - 1} onClick={() => onMove(section.instance_id, 1)} /><Button size="small" danger aria-label={`Xóa ${section.instance_id}`} icon={<DeleteOutlined />} onClick={() => onDelete(section.instance_id)} />
+      <Button size="small" aria-label={`Di chuyển ${section.instance_id} lên`} icon={<ArrowUpIcon />} disabled={position === 0} onClick={() => onMove(section.instance_id, -1)} /><Button size="small" aria-label={`Di chuyển ${section.instance_id} xuống`} icon={<ArrowDownIcon />} disabled={position === regionSections.length - 1} onClick={() => onMove(section.instance_id, 1)} /><Button size="small" danger aria-label={`Xóa ${section.instance_id}`} icon={<Trash2Icon />} onClick={() => onDelete(section.instance_id)} />
     </div>
   )
 }
@@ -34,7 +34,7 @@ export default function SectionManager({ regions, sections, capabilities, availa
   }
   return (
     <section aria-labelledby="section-manager-title" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 id="section-manager-title" className="text-lg font-bold text-slate-900">Quản lý section</h2><p className="mt-1 text-sm text-slate-500">Kéo thả hoặc dùng Move Up/Down; layout giữ thứ tự và vùng, không dùng chỉ số mảng làm identity.</p></div><div className="flex gap-2"><Select aria-label="Thêm section" placeholder="Chọn section" value={newSectionKey} options={options} onChange={setNewSectionKey} className="min-w-44" /><Button aria-label="Xác nhận thêm section" icon={<PlusOutlined />} disabled={!newSectionKey} onClick={() => { onAdd(newSectionKey); setNewSectionKey(undefined) }}>Thêm</Button></div></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 id="section-manager-title" className="text-lg font-bold text-slate-900">Quản lý section</h2><p className="mt-1 text-sm text-slate-500">Kéo thả hoặc dùng Move Up/Down; layout giữ thứ tự và vùng, không dùng chỉ số mảng làm identity.</p></div><div className="flex gap-2"><Select aria-label="Thêm section" placeholder="Chọn section" value={newSectionKey} options={options} onChange={setNewSectionKey} className="min-w-44" /><Button aria-label="Xác nhận thêm section" icon={<PlusIcon />} disabled={!newSectionKey} onClick={() => { onAdd(newSectionKey); setNewSectionKey(undefined) }}>Thêm</Button></div></div>
       <div className="mt-4 grid gap-3 lg:grid-cols-2">
         {regions.map((region) => {
           const regionSections = byRegion.get(region.id) || []

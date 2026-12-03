@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { BoldOutlined, ItalicOutlined, UnderlineOutlined } from '@ant-design/icons'
+import { BoldIcon, ItalicIcon, UnderlineIcon } from 'lucide-react'
 import { Button, ColorPicker, InputNumber, Select } from 'antd'
 import { createPortal } from 'react-dom'
 import { CV_FONT_FAMILIES } from '@/entities/cv/cv'
@@ -95,9 +95,9 @@ export default function InlineText({ value = '', placeholder, ariaLabel, classNa
     <InputNumber aria-label="Cỡ chữ văn bản" size="small" min={8} max={32} value={marks.font_size_pt || 11} className="w-[4.7rem]" onChange={(font_size_pt) => font_size_pt && updateMarks({ font_size_pt })} />
     <ColorPicker aria-label="Màu văn bản" size="small" value={marks.color || '#1F2937'} onOpenChange={(open) => { colorPickerOpenRef.current = open }} onChange={(_, color) => updateMarks({ color: color.toUpperCase() })} />
     <span className="mx-0.5 h-5 w-px bg-slate-200" aria-hidden="true" />
-    <Button size="small" type={marks.bold ? 'primary' : 'default'} aria-label="In đậm văn bản" icon={<BoldOutlined />} onClick={() => updateMarks({ bold: !marks.bold })} />
-    <Button size="small" type={marks.italic ? 'primary' : 'default'} aria-label="In nghiêng văn bản" icon={<ItalicOutlined />} onClick={() => updateMarks({ italic: !marks.italic })} />
-    <Button size="small" type={marks.underline ? 'primary' : 'default'} aria-label="Gạch chân văn bản" icon={<UnderlineOutlined />} onClick={() => updateMarks({ underline: !marks.underline })} />
+    <Button size="small" type={marks.bold ? 'primary' : 'default'} aria-label="In đậm văn bản" icon={<BoldIcon />} onClick={() => updateMarks({ bold: !marks.bold })} />
+    <Button size="small" type={marks.italic ? 'primary' : 'default'} aria-label="In nghiêng văn bản" icon={<ItalicIcon />} onClick={() => updateMarks({ italic: !marks.italic })} />
+    <Button size="small" type={marks.underline ? 'primary' : 'default'} aria-label="Gạch chân văn bản" icon={<UnderlineIcon />} onClick={() => updateMarks({ underline: !marks.underline })} />
   </div>, globalThis.document.body)
 
   return <><span

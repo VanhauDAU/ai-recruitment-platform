@@ -1,4 +1,4 @@
-import { CheckOutlined, DownOutlined } from '@ant-design/icons'
+import { CheckIcon, ChevronDownIcon } from 'lucide-react'
 import { Dropdown } from 'antd'
 
 export default function LocaleDropdown({ value, options = [], onChange }) {
@@ -12,7 +12,7 @@ export default function LocaleDropdown({ value, options = [], onChange }) {
         <span className={item.locale === value ? 'font-semibold text-slate-900' : 'text-slate-600'}>
           {item.label}
         </span>
-        {item.locale === value && <CheckOutlined className="ml-auto text-xs text-[var(--brand-primary)]" />}
+        {item.locale === value && <CheckIcon className="ml-auto text-xs text-[var(--brand-primary)]" />}
       </span>
     ),
   }))
@@ -28,7 +28,7 @@ export default function LocaleDropdown({ value, options = [], onChange }) {
       >
         {current?.flag && <span className="text-base leading-none">{current.flag}</span>}
         <span>{current?.label}</span>
-        <DownOutlined className="text-[10px]" />
+        <ChevronDownIcon className="text-[10px]" />
       </button>
     </Dropdown>
   )

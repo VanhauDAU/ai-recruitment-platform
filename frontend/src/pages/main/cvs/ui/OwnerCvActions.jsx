@@ -1,4 +1,4 @@
-import { CopyOutlined, DownloadOutlined, EditOutlined } from '@ant-design/icons'
+import { CopyIcon, DownloadIcon, PencilIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { cvApiErrorMessage, duplicateCv, getUploadedCvFile } from '@/entities/cv/cv'
@@ -19,7 +19,7 @@ function DownloadSourceAction({ cv }) {
       setBusy(false)
     }
   }
-  return <button type="button" disabled={busy} onClick={download} className={VIEWER_ACTION_CLASS}><DownloadOutlined /> Tải CV PDF</button>
+  return <button type="button" disabled={busy} onClick={download} className={VIEWER_ACTION_CLASS}><DownloadIcon /> Tải CV PDF</button>
 }
 
 /** Tải CV PDF, Sửa CV và Copy CV trên thanh xem CV của chủ sở hữu. */
@@ -48,10 +48,10 @@ export default function OwnerCvActions({ cv, version }) {
         publicId={cv.public_id}
         versionPublicId={version.public_id}
         title={cv.title}
-        renderTrigger={({ onClick }) => <button type="button" onClick={onClick} className={VIEWER_ACTION_CLASS}><DownloadOutlined /> Tải CV PDF</button>}
+        renderTrigger={({ onClick }) => <button type="button" onClick={onClick} className={VIEWER_ACTION_CLASS}><DownloadIcon /> Tải CV PDF</button>}
       />
-      <Link to={`/cv/${cv.public_id}/chinh-sua`} className={VIEWER_ACTION_CLASS}><EditOutlined /> Sửa CV</Link>
-      <button type="button" disabled={copying} onClick={copyCv} className={VIEWER_ACTION_CLASS}><CopyOutlined /> Copy CV</button>
+      <Link to={`/cv/${cv.public_id}/chinh-sua`} className={VIEWER_ACTION_CLASS}><PencilIcon /> Sửa CV</Link>
+      <button type="button" disabled={copying} onClick={copyCv} className={VIEWER_ACTION_CLASS}><CopyIcon /> Copy CV</button>
     </>
   )
 }

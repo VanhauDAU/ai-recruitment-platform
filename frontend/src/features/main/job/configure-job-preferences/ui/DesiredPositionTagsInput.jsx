@@ -1,4 +1,4 @@
-import { CloseCircleFilled } from '@ant-design/icons'
+import { CircleXIcon } from 'lucide-react'
 import { AutoComplete, Input } from 'antd'
 import { useMemo, useState } from 'react'
 import {
@@ -117,7 +117,7 @@ export default function DesiredPositionTagsInput({
                 onClick={() => removePosition(position)}
                 className="text-slate-400 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <CloseCircleFilled />
+                <CircleXIcon />
               </button>
             </span>
           ))}

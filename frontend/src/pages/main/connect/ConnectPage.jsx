@@ -1,5 +1,4 @@
-import { FileTextOutlined } from '@ant-design/icons'
-import { MessageCircleIcon } from 'lucide-react'
+import { FileTextIcon, MessageCircleIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useSession } from '@/entities/account/session'
@@ -69,7 +68,7 @@ export default function ConnectPage() {
             contextWithoutConversation={!phone}
             renderContext={() => <AppliedJobsPanel activeId={conversationId} />}
             attachItems={(conversation) => [
-              { key: 'cv', icon: <FileTextOutlined />, label: m.connect_attach_cv(), onClick: () => setSharingCv(conversation) },
+              { key: 'cv', icon: <FileTextIcon />, label: m.connect_attach_cv(), onClick: () => setSharingCv(conversation) },
             ]}
             renderInterviewActions={(message, conversation) => (
               <InterviewResponse interview={message.interview} conversationId={conversation.public_id} />

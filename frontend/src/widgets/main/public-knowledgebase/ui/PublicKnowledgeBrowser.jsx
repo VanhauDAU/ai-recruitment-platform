@@ -1,4 +1,4 @@
-import { SearchOutlined } from '@ant-design/icons'
+import { SearchIcon } from 'lucide-react'
 import { Empty, Pagination } from 'antd'
 import { useMemo, useState } from 'react'
 import {
@@ -75,7 +75,7 @@ export default function PublicKnowledgeBrowser({ categorySlug }) {
           </header>
 
           <label className="knowledge-question-filter">
-            <SearchOutlined aria-hidden="true" />
+            <SearchIcon aria-hidden="true" />
             <input
               type="search"
               value={filter}

@@ -1,4 +1,4 @@
-import { DoubleRightOutlined, ExclamationCircleFilled } from '@ant-design/icons'
+import { ChevronsRightIcon, CircleAlertIcon } from 'lucide-react'
 import './job-application-closed.css'
 
 function showRelatedJobs() {
@@ -12,12 +12,12 @@ export default function JobApplicationClosed({ compact = false, className = '', 
   return (
     <div className={`job-closed${compact ? ' job-closed--compact' : ''} ${className}`}>
       <span className="job-closed__badge">
-        <ExclamationCircleFilled aria-hidden="true" className="job-closed__badge-icon" />
+        <CircleAlertIcon aria-hidden="true" className="job-closed__badge-icon" />
         Hết hạn ứng tuyển
       </span>
       <button type="button" onClick={onShowRelated} className="job-closed__related">
         <span className="job-closed__related-label">Xem việc làm liên quan</span>
-        <DoubleRightOutlined aria-hidden="true" className="job-closed__related-icon" />
+        <ChevronsRightIcon aria-hidden="true" className="job-closed__related-icon" />
       </button>
     </div>
   )

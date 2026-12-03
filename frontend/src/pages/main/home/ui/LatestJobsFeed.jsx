@@ -1,4 +1,4 @@
-import { ArrowUpOutlined } from '@ant-design/icons'
+import { ArrowUpIcon } from 'lucide-react'
 import { Tooltip } from 'antd'
 import { useNavigate } from 'react-router'
 import {
@@ -107,7 +107,7 @@ export default function LatestJobsFeed({ jobs, enabled }) {
             >
               {idx === 0 && !item.exiting && (
                 <span className="absolute left-2 top-1/2 -translate-y-1/2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#3ddc84] text-[#07351f] shadow-sm">
-                  <ArrowUpOutlined className="text-[10px]" />
+                  <ArrowUpIcon className="text-[10px]" />
                 </span>
               )}
               <span

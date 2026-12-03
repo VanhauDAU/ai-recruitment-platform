@@ -1,4 +1,4 @@
-import { ReloadOutlined } from '@ant-design/icons'
+import { RotateCwIcon } from 'lucide-react'
 import { Button, Result, Skeleton } from 'antd'
 import { Link } from 'react-router'
 import { COMPANY_DIRECTORY_PATH } from '@/entities/company/company'
@@ -41,7 +41,7 @@ export function CompanyProfileError({ onRetry }) {
         <p className="text-lg font-bold text-slate-900">Không thể tải trang công ty</p>
         <p className="mt-2 text-sm text-slate-500">Kết nối đang gặp sự cố. Vui lòng thử lại.</p>
         <button type="button" onClick={() => onRetry()} className="mt-5 inline-flex items-center gap-2 rounded-lg border border-[var(--brand-primary)]/20 px-5 py-2.5 text-sm font-bold text-[var(--brand-primary-hover)] transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)]">
-          <ReloadOutlined aria-hidden="true" /> Thử lại
+          <RotateCwIcon aria-hidden="true" /> Thử lại
         </button>
       </div>
     </div>

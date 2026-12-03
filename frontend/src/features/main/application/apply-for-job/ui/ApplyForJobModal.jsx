@@ -1,6 +1,6 @@
 // Modal ứng tuyển: compose UI từ model hook + các section component.
 // Nghiệp vụ (load CV, upload, validate, submit) nằm ở ../model/use-apply-form.
-import { DownOutlined, ExclamationCircleFilled, FolderFilled, SafetyCertificateOutlined } from '@ant-design/icons'
+import { ChevronDownIcon, CircleAlertIcon, FolderIcon, ShieldCheckIcon } from 'lucide-react'
 import { Alert, Button, Checkbox, Modal, Select, Spin } from 'antd'
 import { CvChoice } from '@/entities/cv/cv'
 import { DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
@@ -68,7 +68,7 @@ export default function ApplyForJobModal({
       <div className="af-scroll">
         {isReapplication && (
           <p role="alert" className="af-reapply">
-            <ExclamationCircleFilled className="af-reapply__icon" />
+            <CircleAlertIcon className="af-reapply__icon" />
             <span>{retriesRemaining != null && <>Bạn còn <strong>{retriesRemaining} lượt</strong> ứng tuyển lại cho công việc này. </>}Hãy cân nhắc kỹ trước khi nộp lại.</span>
           </p>
         )}
@@ -78,7 +78,7 @@ export default function ApplyForJobModal({
 
         <section aria-labelledby="application-cv-heading">
           <h3 id="application-cv-heading" className="af-heading">
-            <FolderFilled className="af-heading__icon" /> Chọn CV để ứng tuyển
+            <FolderIcon className="af-heading__icon" /> Chọn CV để ứng tuyển
           </h3>
 
           <div className="af-list" role="radiogroup" aria-label="CV ứng tuyển">
@@ -121,7 +121,7 @@ export default function ApplyForJobModal({
           {form.cvs.length > INITIAL_VISIBLE_CVS && (
             <button type="button" onClick={() => form.setShowAllCvs((current) => !current)} className="af-more">
               {form.showAllCvs ? 'Thu gọn' : `Xem thêm ${form.cvs.length - INITIAL_VISIBLE_CVS} CV`}
-              <DownOutlined className={form.showAllCvs ? 'af-more__icon--open' : ''} />
+              <ChevronDownIcon className={form.showAllCvs ? 'af-more__icon--open' : ''} />
             </button>
           )}
         </section>
@@ -152,7 +152,7 @@ export default function ApplyForJobModal({
 
         <details className="af-notice">
           <summary className="af-notice__title">
-            <SafetyCertificateOutlined className="af-notice__icon" /> Lưu ý an toàn khi tìm việc <DownOutlined className="af-notice__toggle" />
+            <ShieldCheckIcon className="af-notice__icon" /> Lưu ý an toàn khi tìm việc <ChevronDownIcon className="af-notice__toggle" />
           </summary>
           <p>
             1. {siteName} khuyên tất cả các bạn hãy luôn cẩn trọng trong quá trình tìm việc và chủ động nghiên cứu thông tin công ty, vị trí việc làm trước khi ứng tuyển.

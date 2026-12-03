@@ -1,4 +1,4 @@
-import { EnvironmentOutlined, FireOutlined, SearchOutlined } from '@ant-design/icons'
+import { FlameIcon, MapPinIcon, SearchIcon } from 'lucide-react'
 import { Button, Input, Typography } from 'antd'
 import { useQuery } from '@tanstack/react-query'
 import { lazy, useEffect, useRef, useState } from 'react'
@@ -147,7 +147,7 @@ export default function Home() {
         <div className="relative z-10 max-w-6xl mx-auto px-4 pt-6 sm:pt-12 pb-16 text-center">
           {/* Điện thoại: bỏ huy hiệu số việc + câu phụ cho tiêu đề và ô tìm kiếm lên trên fold. */}
           <div data-enter="0" className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-4 py-1.5 text-sm font-semibold home-hero-muted shadow-sm backdrop-blur">
-            <FireOutlined className="text-amber-200" />
+            <FlameIcon className="text-amber-200" />
             {formatNumber(jobCount)} việc làm đang tuyển hôm nay
           </div>
 
@@ -168,7 +168,7 @@ export default function Home() {
                   size="large"
                   variant="borderless"
                   placeholder={searchPlaceholder}
-                  prefix={<SearchOutlined className="text-[var(--brand-primary)]" />}
+                  prefix={<SearchIcon className="text-[var(--brand-primary)]" />}
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   onFocus={() => setDropdownOpen(true)}
@@ -183,7 +183,7 @@ export default function Home() {
                   type="primary"
                   size="large"
                   aria-label={searchLabel}
-                  icon={compactSearch ? <SearchOutlined /> : null}
+                  icon={compactSearch ? <SearchIcon /> : null}
                   onClick={handleSearch}
                   className="home-search-submit !rounded-xl !font-bold !bg-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)] !shadow-lg"
                 >
@@ -212,7 +212,7 @@ export default function Home() {
                   to="/viec-lam-gan-ban"
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-amber-200 !bg-amber-300 px-3 py-1.5 text-[13px] font-bold !text-emerald-950 shadow-sm transition hover:-translate-y-0.5 hover:!bg-amber-200 hover:shadow-md"
                 >
-                  <EnvironmentOutlined aria-hidden />
+                  <MapPinIcon aria-hidden />
                   {m.candidate_nearby_hero_link()}
                 </Link>
               )}

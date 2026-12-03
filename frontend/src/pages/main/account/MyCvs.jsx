@@ -1,4 +1,4 @@
-import { UploadOutlined } from '@ant-design/icons'
+import { UploadIcon } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { EnableCvSearchBanner } from '@/features/main/cv/update-recruiter-visibility'
@@ -30,7 +30,7 @@ export default function MyCvs() {
 
       <CvListSection
         title={`CV đã tải lên ${siteName}`}
-        action={{ label: <><UploadOutlined /> Tải CV lên</>, onClick: () => navigate('/tai-cv-len') }}
+        action={{ label: <><UploadIcon /> Tải CV lên</>, onClick: () => navigate('/tai-cv-len') }}
         emptyText="Chưa có CV nào được tải lên."
         cvs={uploadedCvs}
         loading={loading}

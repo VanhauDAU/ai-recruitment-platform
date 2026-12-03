@@ -1,4 +1,4 @@
-import { HeartFilled, HeartOutlined } from '@ant-design/icons'
+import { HeartIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { CompanyLogo } from '@/entities/company/company'
 import {
@@ -88,8 +88,8 @@ export default function CompanyJobCard({ job, pinned = false }) {
               className="company-job-card__save"
             >
               {saved
-                ? <HeartFilled className="!text-[var(--brand-primary)]" />
-                : <HeartOutlined className="!text-gray-400" />}
+                ? <HeartIcon className="!text-[var(--brand-primary)]" />
+                : <HeartIcon className="!text-gray-400" />}
             </button>
           </div>
         </div>

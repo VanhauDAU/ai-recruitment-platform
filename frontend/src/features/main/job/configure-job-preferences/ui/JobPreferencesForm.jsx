@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { Button, Checkbox, Form, InputNumber, Radio, Select, Switch } from 'antd'
-import { UnorderedListOutlined, UserOutlined } from '@ant-design/icons'
+import { ListIcon, UserIcon } from 'lucide-react'
 import { RECRUITER_VISIBILITY_QUERY_KEY } from '@/entities/job/candidate-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
@@ -114,7 +114,7 @@ export default function JobPreferencesForm({ preference, profile, onProfileSaved
       {isAccountSettings && (
         <>
           <section className="border-b border-slate-100 pb-3">
-            <h2 className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wide"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-500"><UserOutlined /></span>Thông tin cá nhân</h2>
+            <h2 className="flex items-center gap-2 text-xs font-bold text-slate-700 uppercase tracking-wide"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-500"><UserIcon /></span>Thông tin cá nhân</h2>
             <Form.Item name="gender" label={<span className={labelClassName}>Giới tính <span className="text-red-500">*</span></span>} rules={[{ required: true, message: 'Vui lòng chọn giới tính.' }]} className="!mb-0 mt-2">
               <Radio.Group className="flex flex-wrap gap-x-6 gap-y-1">
                 <Radio value="female">Nữ</Radio>
@@ -123,7 +123,7 @@ export default function JobPreferencesForm({ preference, profile, onProfileSaved
               </Radio.Group>
             </Form.Item>
           </section>
-          <h2 className="flex items-center gap-2 pt-2 text-xs font-bold text-slate-700 uppercase tracking-wide"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-500"><UnorderedListOutlined /></span>Nhu cầu công việc</h2>
+          <h2 className="flex items-center gap-2 pt-2 text-xs font-bold text-slate-700 uppercase tracking-wide"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-slate-500"><ListIcon /></span>Nhu cầu công việc</h2>
         </>
       )}
       <Form.Item

@@ -1,4 +1,4 @@
-import { CheckCircleFilled, EditOutlined, FolderOpenOutlined, TrophyOutlined } from '@ant-design/icons'
+import { CircleCheckIcon, FolderOpenIcon, PencilIcon, TrophyIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Skeleton } from 'antd'
 import { Link, useNavigate } from 'react-router'
@@ -6,9 +6,9 @@ import { CvTemplateCard, getCvTemplates } from '@/entities/cv/cv-template'
 import { LoadingState } from '@/shared/ui/core'
 
 const CV_ONLINE_BENEFITS = [
-  { icon: TrophyOutlined, title: 'Ấn tượng hơn với NTD', text: 'Mẫu CV được thiết kế chuyên nghiệp, bố cục rõ ràng và thân thiện với phần mềm ATS.' },
-  { icon: EditOutlined, title: 'Chỉnh sửa online dễ dàng', text: 'Cập nhật thông tin nhanh chóng ở bất cứ đâu, trên mọi thiết bị.' },
-  { icon: FolderOpenOutlined, title: 'Quản lý CV thuận tiện', text: 'Lưu trữ, chỉnh sửa, xuất PDF và chia sẻ CV ngay trong tài khoản của bạn.' },
+  { icon: TrophyIcon, title: 'Ấn tượng hơn với NTD', text: 'Mẫu CV được thiết kế chuyên nghiệp, bố cục rõ ràng và thân thiện với phần mềm ATS.' },
+  { icon: PencilIcon, title: 'Chỉnh sửa online dễ dàng', text: 'Cập nhật thông tin nhanh chóng ở bất cứ đâu, trên mọi thiết bị.' },
+  { icon: FolderOpenIcon, title: 'Quản lý CV thuận tiện', text: 'Lưu trữ, chỉnh sửa, xuất PDF và chia sẻ CV ngay trong tài khoản của bạn.' },
 ]
 
 function TemplateGrid({ templates, onUse }) {
@@ -34,7 +34,7 @@ export default function UploadCvSuccess({ siteName, cvPublicId }) {
   return (
     <div className="bg-gradient-to-b from-[var(--brand-primary-soft)] via-white to-slate-50 pb-12">
       <section className="px-4 pb-8 pt-10 text-center">
-        <CheckCircleFilled className="text-5xl text-[#00b14f]" />
+        <CircleCheckIcon className="text-5xl text-[#00b14f]" />
         <h1 className="mt-3 text-2xl font-extrabold text-[#00a848] md:text-3xl">Đã tải lên CV thành công!</h1>
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           <Link to={`/cv/${cvPublicId}/xem`} target="_blank" rel="noopener noreferrer" className="rounded-full border-2 border-[var(--brand-primary)] !bg-white px-6 py-2.5 font-bold !text-[var(--brand-primary)] transition hover:!bg-[var(--brand-primary-soft)]">

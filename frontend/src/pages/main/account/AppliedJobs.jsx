@@ -1,4 +1,4 @@
-import { CalendarOutlined, CheckOutlined, DownOutlined, FileTextOutlined, InfoCircleOutlined, LeftOutlined, MessageOutlined, RightOutlined, StopOutlined } from '@ant-design/icons'
+import { BanIcon, CalendarIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, FileTextIcon, InfoIcon, MessageCircleIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Button, Empty, Pagination, Skeleton, Tooltip } from 'antd'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -63,7 +63,7 @@ function StatusFilters({ value, onChange }) {
     <div className="applied-jobs__filters">
       {!edges.start && (
         <button type="button" aria-label="Bộ lọc trước" onClick={() => scroll(-1)} className="applied-jobs__filter-arrow">
-          <LeftOutlined />
+          <ChevronLeftIcon />
         </button>
       )}
       <div
@@ -91,7 +91,7 @@ function StatusFilters({ value, onChange }) {
       </div>
       {!edges.end && (
         <button type="button" aria-label="Bộ lọc tiếp theo" onClick={() => scroll(1)} className="applied-jobs__filter-arrow">
-          <RightOutlined />
+          <ChevronRightIcon />
         </button>
       )}
     </div>
@@ -109,12 +109,12 @@ function ApplicationProgress({ application }) {
         const modifier = done ? ' applied-job__step--done' : stopped ? ' applied-job__step--stopped' : ''
         return (
           <li key={stage.label} className={`applied-job__step${modifier}`} style={{ '--step': index }}>
-            <span className="applied-job__dot">{done && <CheckOutlined />}{stopped && <StopOutlined />}</span>
+            <span className="applied-job__dot">{done && <CheckIcon />}{stopped && <BanIcon />}</span>
             <span className="applied-job__step-label">
               {stopped ? 'NTD ngừng tuyển' : stage.label}
               {!stopped && stage.hint && (
                 <Tooltip title={stage.hint}>
-                  <InfoCircleOutlined aria-label={stage.hint} />
+                  <InfoIcon aria-label={stage.hint} />
                 </Tooltip>
               )}
             </span>
@@ -133,7 +133,7 @@ function MessageRecruiterButton({ application }) {
   if (!enabled || !application.job_public_id || ['withdrawn', 'rejected'].includes(application.status)) return null
   if (application.recruiter_deleted) return null
   return (
-    <Button size="small" icon={<MessageOutlined />} loading={start.isPending} onClick={() => start.mutate({ job: application.job_public_id })}>
+    <Button size="small" icon={<MessageCircleIcon />} loading={start.isPending} onClick={() => start.mutate({ job: application.job_public_id })}>
       {m.connect_message_action()}
     </Button>
   )
@@ -155,9 +155,9 @@ function ApplicationCard({ application, expanded, onToggle }) {
             : <span className="applied-job__title">{application.job_title}</span>}
           <p className="applied-job__company">{application.company_name}</p>
           <p className="applied-job__meta">
-            <span><CalendarOutlined /> Ứng tuyển: {formatAppliedJobTime(application.applied_at)}</span>
+            <span><CalendarIcon /> Ứng tuyển: {formatAppliedJobTime(application.applied_at)}</span>
             <span>
-              <FileTextOutlined />{' '}
+              <FileTextIcon />{' '}
               {application.cv_public_id
                 ? <Link to={`/cv/${application.cv_public_id}/xem`}>{application.submitted_cv_title}</Link>
                 : application.submitted_cv_title}
@@ -174,7 +174,7 @@ function ApplicationCard({ application, expanded, onToggle }) {
           </p>
           {application.next_interview && (
             <Link to={`/tai-khoan/lich-phong-van?itv=${application.next_interview.public_id}`} className="applied-job__interview">
-              <CalendarOutlined aria-hidden />
+              <CalendarIcon aria-hidden />
               {m.interview_badge_candidate({
                 time: interviewShortDate(application.next_interview.starts_at),
                 status: interviewStatusTag(application.next_interview.display_status).label,
@@ -189,7 +189,7 @@ function ApplicationCard({ application, expanded, onToggle }) {
       </div>
 
       {application.recruiter_deleted && (
-        <p className="applied-job__company"><InfoCircleOutlined /> {m.application_candidate_recruiter_deleted()}</p>
+        <p className="applied-job__company"><InfoIcon /> {m.application_candidate_recruiter_deleted()}</p>
       )}
 
       <ApplicationProgress application={application} />
@@ -198,7 +198,7 @@ function ApplicationCard({ application, expanded, onToggle }) {
         <div className="applied-job__details">
           <button type="button" onClick={onToggle} aria-expanded={expanded} className="applied-job__details-toggle">
             Chi tiết tiến trình ứng tuyển
-            <DownOutlined />
+            <ChevronDownIcon />
           </button>
           {expanded && (
             <ol className="applied-job__timeline">

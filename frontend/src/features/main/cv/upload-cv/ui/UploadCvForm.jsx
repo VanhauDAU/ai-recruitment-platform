@@ -1,4 +1,4 @@
-import { CheckCircleFilled, CloudUploadOutlined, FileTextOutlined } from '@ant-design/icons'
+import { CircleCheckIcon, CloudUploadIcon, FileTextIcon } from 'lucide-react'
 import { Alert, Button, Upload } from 'antd'
 import { CV_ACCEPT, CV_UPLOAD_STANDARDS } from '../model/cv-upload-standards'
 import { useUploadCv } from '../model/use-upload-cv'
@@ -24,12 +24,12 @@ export default function UploadCvForm({ onUploaded, disabled = false }) {
           <div className="px-4 py-3">
             {file ? (
               <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-700">
-                <FileTextOutlined className="text-lg text-[var(--brand-primary)]" />
+                <FileTextIcon className="text-lg text-[var(--brand-primary)]" />
                 <span className="truncate">{file.name}</span>
               </p>
             ) : (
               <p className="flex items-center justify-center gap-2 text-sm font-semibold text-slate-700">
-                <CloudUploadOutlined className="text-2xl text-slate-400" />
+                <CloudUploadIcon className="text-2xl text-slate-400" />
                 Tải lên CV từ máy tính, chọn hoặc kéo thả
               </p>
             )}
@@ -43,7 +43,7 @@ export default function UploadCvForm({ onUploaded, disabled = false }) {
 
       <ul className="space-y-1 text-xs text-slate-500">
         {CV_UPLOAD_STANDARDS.map((rule) => (
-          <li key={rule} className="flex gap-2"><CheckCircleFilled className="mt-0.5 text-[var(--brand-primary)]" />{rule}</li>
+          <li key={rule} className="flex gap-2"><CircleCheckIcon className="mt-0.5 text-[var(--brand-primary)]" />{rule}</li>
         ))}
       </ul>
 

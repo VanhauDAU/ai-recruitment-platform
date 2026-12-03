@@ -1,4 +1,4 @@
-import { MessageOutlined } from '@ant-design/icons'
+import { MessageCircleIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Button, Skeleton, Tag } from 'antd'
 import { Link } from 'react-router'
@@ -33,7 +33,7 @@ function InvitationActions({ invitation, pending, onRespond }) {
         to={connectPath('candidate')}
         className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold !text-slate-700 hover:!text-[var(--brand-primary)]"
       >
-        <MessageOutlined aria-hidden />{m.candidate_connections_message()}
+        <MessageCircleIcon aria-hidden />{m.candidate_connections_message()}
       </Link>
     ) : null
   }

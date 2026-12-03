@@ -1,4 +1,4 @@
-import { HeartFilled, HeartOutlined } from '@ant-design/icons'
+import { HeartIcon } from 'lucide-react'
 import { Tooltip } from 'antd'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -252,8 +252,8 @@ export default function JobCard({
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-gray-200 text-sm transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saved
-                  ? <HeartFilled className="!text-[var(--brand-primary)]" />
-                  : <HeartOutlined className="!text-gray-400" />}
+                  ? <HeartIcon className="!text-[var(--brand-primary)]" />
+                  : <HeartIcon className="!text-gray-400" />}
               </button>
             </Tooltip>
           </span>

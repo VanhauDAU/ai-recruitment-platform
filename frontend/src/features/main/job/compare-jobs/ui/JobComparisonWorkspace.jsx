@@ -1,9 +1,4 @@
-import {
-  CloseOutlined,
-  CopyOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-} from '@ant-design/icons'
+import { CopyIcon, PlusIcon, RotateCwIcon, XIcon } from 'lucide-react'
 import { Skeleton, Switch } from 'antd'
 import { useQueries } from '@tanstack/react-query'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -109,7 +104,7 @@ function JobHeader({ state, onRemove, tableHeader = false }) {
         <p className="text-sm font-bold text-slate-800">{unavailable ? 'Tin không còn khả dụng' : 'Chưa tải được việc làm'}</p>
         <p className="mt-1 break-all text-xs text-slate-500">{slug}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {!unavailable && <button type="button" onClick={() => query.refetch()} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600"><ReloadOutlined /> Thử lại</button>}
+          {!unavailable && <button type="button" onClick={() => query.refetch()} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600"><RotateCwIcon /> Thử lại</button>}
           <button type="button" onClick={() => onRemove(slug)} className="min-h-10 rounded-lg px-3 text-xs font-semibold text-slate-500 hover:bg-slate-50">Bỏ khỏi so sánh</button>
         </div>
       </div>
@@ -123,7 +118,7 @@ function JobHeader({ state, onRemove, tableHeader = false }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <h2 className="line-clamp-2 text-sm font-bold leading-5 text-slate-900 sm:text-base">{job.title}</h2>
-            <button type="button" onClick={() => onRemove(slug)} aria-label={`Bỏ ${job.title} khỏi so sánh`} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-slate-700"><CloseOutlined /></button>
+            <button type="button" onClick={() => onRemove(slug)} aria-label={`Bỏ ${job.title} khỏi so sánh`} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-50 hover:text-slate-700"><XIcon /></button>
           </div>
           <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">{job.company_name}</p>
           <VerifiedEmployerBadge verification={job.company_verification} verified={job.company_verified} showCriteria appearance="label" className="mt-1.5" />
@@ -291,7 +286,7 @@ export default function JobComparisonWorkspace() {
     return (
       <main className="min-h-[60vh] bg-slate-50 px-4 py-10">
         <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-xl text-[var(--brand-primary)]"><PlusOutlined /></div>
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-xl text-[var(--brand-primary)]"><PlusIcon /></div>
           <h1 className="mt-4 text-2xl font-extrabold text-slate-900">Chưa có việc làm để so sánh</h1>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">Chọn từ hai đến ba việc làm để xem rõ điểm giống và khác nhau.</p>
           <Link to="/viec-lam" className="mt-6 inline-flex h-11 items-center justify-center rounded-lg !bg-[var(--brand-primary)] px-5 text-sm font-bold !text-white">Khám phá việc làm</Link>
@@ -310,8 +305,8 @@ export default function JobComparisonWorkspace() {
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Đối chiếu thông tin quan trọng để lựa chọn cơ hội phù hợp với ưu tiên của bạn.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={handleCopyLink} className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:border-slate-300 hover:text-slate-800"><CopyOutlined /> Sao chép liên kết</button>
-            <Link to="/viec-lam" className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-200 !bg-white px-4 text-sm font-semibold !text-slate-600 hover:!border-[var(--brand-primary)]/40 hover:!text-[var(--brand-primary)]"><PlusOutlined /> Thêm việc khác</Link>
+            <button type="button" onClick={handleCopyLink} className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-600 hover:border-slate-300 hover:text-slate-800"><CopyIcon /> Sao chép liên kết</button>
+            <Link to="/viec-lam" className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-200 !bg-white px-4 text-sm font-semibold !text-slate-600 hover:!border-[var(--brand-primary)]/40 hover:!text-[var(--brand-primary)]"><PlusIcon /> Thêm việc khác</Link>
           </div>
         </div>
 

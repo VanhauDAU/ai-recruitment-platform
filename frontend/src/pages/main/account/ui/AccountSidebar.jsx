@@ -1,4 +1,4 @@
-import { CaretRightOutlined } from '@ant-design/icons'
+import { ChevronRightIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { CANDIDATE_MENU, findGroupKeyByPath } from '@/entities/account/account'
@@ -52,7 +52,7 @@ function SidebarGroup({ group, open, activePath, onToggle, onNavigate }) {
           {group.icon}
         </span>
         <span className="flex-1 text-sm font-semibold text-slate-900">{group.title}</span>
-        <CaretRightOutlined
+        <ChevronRightIcon
           className={`text-xs text-slate-400 transition-transform duration-300 ${open ? 'rotate-90' : ''}`}
         />
       </button>

@@ -1,8 +1,4 @@
-import {
-  ArrowRightOutlined,
-  BankOutlined,
-  TeamOutlined,
-} from '@ant-design/icons'
+import { ArrowRightIcon, LandmarkIcon, UsersIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import {
   companyDetailPath,
@@ -16,7 +12,7 @@ function CompanyCover({ company, eager }) {
     <div className="company-directory-cover relative aspect-[32/15] overflow-hidden bg-gradient-to-br from-[var(--brand-primary-soft)] via-[var(--brand-primary-soft)] to-teal-100">
       <div className="company-directory-cover-fallback absolute inset-0" aria-hidden="true">
         <span className="absolute -right-6 -top-8 h-28 w-28 rounded-full border-[18px] border-white/50" />
-        <span className="absolute bottom-3 right-5 text-4xl text-emerald-600/20"><BankOutlined /></span>
+        <span className="absolute bottom-3 right-5 text-4xl text-emerald-600/20"><LandmarkIcon /></span>
         <span className="absolute left-5 top-5 flex h-11 w-11 items-center justify-center rounded-xl border border-white/70 bg-white/65 text-lg font-black text-[var(--brand-primary-hover)] shadow-sm backdrop-blur-sm">
           {companyInitial(company)}
         </span>
@@ -98,11 +94,11 @@ export default function CompanyCard({ company, eager = false }) {
 
           <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
             <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
-              <TeamOutlined className="shrink-0 text-[var(--brand-primary)]" />
+              <UsersIcon className="shrink-0 text-[var(--brand-primary)]" />
               <span className="truncate">{company.company_size_display || 'Quy mô đang cập nhật'}</span>
             </span>
             <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-[var(--brand-primary)]">
-              Xem công ty <ArrowRightOutlined className="text-xs transition-transform group-hover:translate-x-0.5" />
+              Xem công ty <ArrowRightIcon className="text-xs transition-transform group-hover:translate-x-0.5" />
             </span>
           </div>
         </div>

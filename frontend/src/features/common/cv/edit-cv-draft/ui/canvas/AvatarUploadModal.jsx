@@ -1,4 +1,4 @@
-import { InboxOutlined } from '@ant-design/icons'
+import { InboxIcon } from 'lucide-react'
 import { Button, Modal, Upload } from 'antd'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { message } from '@/shared/lib/toast'
@@ -235,7 +235,7 @@ export default function AvatarUploadModal({
     </div> : <div className="mx-auto max-w-xl py-4">
       <p className="mb-3 text-center font-medium text-slate-800">Ảnh gốc</p>
       <Upload.Dragger name="avatar" showUploadList={false} accept="image/jpeg,image/png,image/webp" beforeUpload={upload} disabled={uploading} className="!border-emerald-200 !bg-emerald-50/70">
-        <p className="ant-upload-drag-icon"><InboxOutlined className="!text-emerald-600" /></p>
+        <p className="ant-upload-drag-icon"><InboxIcon className="!text-emerald-600" /></p>
         <p className="ant-upload-text">Click hoặc kéo thả ảnh để tải lên</p>
         <p className="ant-upload-hint">JPEG, PNG hoặc WebP · tối đa 5 MB</p>
       </Upload.Dragger>

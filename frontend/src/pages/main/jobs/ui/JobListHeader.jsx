@@ -1,4 +1,4 @@
-import { BellOutlined, RightOutlined } from '@ant-design/icons'
+import { BellIcon, ChevronRightIcon } from 'lucide-react'
 import { Skeleton, Tooltip } from 'antd'
 import { Link } from 'react-router'
 import { formatNumber } from '@/entities/job/job'
@@ -44,11 +44,11 @@ export default function JobListHeader({
         </h1>
         <nav className="mt-1 flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-sm text-gray-500">
           <Link to="/" className="shrink-0 hover:text-[var(--brand-primary)]">Trang chủ</Link>
-          <RightOutlined className="shrink-0 text-[10px] text-gray-300" />
+          <ChevronRightIcon className="shrink-0 text-[10px] text-gray-300" />
           {locationSummary ? (
             <>
               <Link to="/viec-lam" className="shrink-0 hover:text-[var(--brand-primary)]">Việc làm</Link>
-              <RightOutlined className="shrink-0 text-[10px] text-gray-300" />
+              <ChevronRightIcon className="shrink-0 text-[10px] text-gray-300" />
               <Tooltip title={`${fullLocationSummary} mới (sau sáp nhập)`}>
                 <span className="min-w-0 truncate text-gray-700">
                   {locationSummary} mới (sau sáp nhập)
@@ -60,7 +60,7 @@ export default function JobListHeader({
           ) : (
             catChain.map((category, index) => (
               <span key={category.id} className="flex items-center gap-1.5">
-                {index > 0 && <RightOutlined className="text-[10px] text-gray-300" />}
+                {index > 0 && <ChevronRightIcon className="text-[10px] text-gray-300" />}
                 {index < catChain.length - 1 ? (
                   <button
                     type="button"
@@ -159,7 +159,7 @@ export default function JobListHeader({
           onClick={onCreateJobAlert}
           className="job-list-alert inline-flex w-fit shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[var(--brand-primary)]/20 bg-white px-4 py-2 text-sm font-semibold text-[var(--brand-primary-hover)] shadow-sm transition hover:border-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
         >
-          <BellOutlined /> Tạo thông báo việc làm
+          <BellIcon /> Tạo thông báo việc làm
         </button>
       )}
     </div>

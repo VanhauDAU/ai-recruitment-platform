@@ -1,13 +1,4 @@
-import {
-  CopyOutlined,
-  DeleteOutlined,
-  DownloadOutlined,
-  EditOutlined,
-  EllipsisOutlined,
-  ShareAltOutlined,
-  StarFilled,
-  StarOutlined,
-} from '@ant-design/icons'
+import { CopyIcon, DownloadIcon, EllipsisIcon, PencilIcon, Share2Icon, StarIcon, Trash2Icon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Dropdown, Input, Modal, Spin } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
@@ -62,13 +53,13 @@ export default function UserCvCard({ cv, onRefresh }) {
     {
       key: 'copy-link',
       label: 'Sao chép liên kết',
-      icon: <CopyOutlined />,
+      icon: <CopyIcon />,
       onClick: actions.copyLink,
     },
     {
       key: 'share-fb',
       label: 'Chia sẻ trên Facebook',
-      icon: <ShareAltOutlined />,
+      icon: <Share2Icon />,
       onClick: actions.shareFacebook,
     },
     {
@@ -77,19 +68,19 @@ export default function UserCvCard({ cv, onRefresh }) {
     ...(cv.cv_type === 'builder' ? [{
       key: 'duplicate',
       label: 'Tạo bản sao',
-      icon: <CopyOutlined />,
+      icon: <CopyIcon />,
       onClick: actions.duplicate,
     }] : []),
     {
       key: 'rename',
       label: 'Đổi tên',
-      icon: <EditOutlined />,
+      icon: <PencilIcon />,
       onClick: actions.rename.show,
     },
     {
       key: 'delete',
       label: 'Xoá',
-      icon: <DeleteOutlined />,
+      icon: <Trash2Icon />,
       danger: true,
       onClick: actions.deleteConfirmation.show,
     },
@@ -141,9 +132,9 @@ export default function UserCvCard({ cv, onRefresh }) {
           title={actions.isMainCv ? 'CV chính' : 'Đặt làm CV chính'}
         >
           {actions.isMainCv ? (
-            <StarFilled className="text-lg text-yellow-500" />
+            <StarIcon className="text-lg text-yellow-500" />
           ) : (
-            <StarOutlined className="text-lg text-slate-400 hover:text-yellow-500 transition-colors" />
+            <StarIcon className="text-lg text-slate-400 hover:text-yellow-500 transition-colors" />
           )}
         </button>
 
@@ -184,7 +175,7 @@ export default function UserCvCard({ cv, onRefresh }) {
                 className="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold text-black hover:text-[var(--brand-primary)] transition shadow-sm cursor-pointer border border-slate-100 hover:scale-105"
                 style={{ backgroundColor: '#ffffff' }}
               >
-                <DownloadOutlined /> Xem
+                <DownloadIcon /> Xem
               </button>
               {!isUploaded && <Link
                 to={`/cv/${cv.public_id}/chinh-sua`}
@@ -192,7 +183,7 @@ export default function UserCvCard({ cv, onRefresh }) {
                 className="flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold text-black hover:text-[var(--brand-primary)] transition shadow-sm cursor-pointer border border-slate-100 hover:scale-105"
                 style={{ backgroundColor: '#ffffff' }}
               >
-                <EditOutlined /> Sửa
+                <PencilIcon /> Sửa
               </Link>}
               <Dropdown
                 menu={{ items: dropdownMenuItems }}
@@ -208,7 +199,7 @@ export default function UserCvCard({ cv, onRefresh }) {
                   className="flex h-8 w-8 items-center justify-center rounded-full text-black hover:text-[var(--brand-primary)] transition shadow-sm cursor-pointer border border-slate-100 hover:scale-105"
                   style={{ backgroundColor: '#ffffff' }}
                 >
-                  <EllipsisOutlined className="text-base" />
+                  <EllipsisIcon className="text-base" />
                 </button>
               </Dropdown>
             </div>

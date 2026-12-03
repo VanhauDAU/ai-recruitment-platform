@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { BoldOutlined, ItalicOutlined, UnorderedListOutlined, UnderlineOutlined } from '@ant-design/icons'
+import { BoldIcon, ItalicIcon, ListIcon, UnderlineIcon } from 'lucide-react'
 import { Button, ColorPicker, InputNumber, Select } from 'antd'
 import { CV_FONT_FAMILIES, setMarkInRange, toRichTextV2, toggleBooleanMarkInRange, toggleBulletBlocks } from '@/entities/cv/cv'
 import { domToRichText, renderRichText, restoreSelectionOffsets, selectionOffsets } from '../../model/rich-text-dom'
@@ -186,10 +186,10 @@ export default function RichTextArea({ value, ariaLabel, placeholder, onCommit, 
     <InputNumber aria-label="Cỡ chữ vùng chọn" size="small" min={8} max={32} value={activeMarks.font_size_pt} className="w-[4.7rem]" onChange={(size) => size && mark('font_size_pt', size)} />
     <ColorPicker aria-label="Màu vùng chọn" size="small" value={activeMarks.color} onOpenChange={(open) => { colorPickerOpenRef.current = open }} onChange={(_, hex) => mark('color', hex.toUpperCase())} />
     <span className="mx-0.5 h-5 w-px bg-slate-200" aria-hidden="true" />
-    <Button size="small" type={activeMarks.bold ? 'primary' : 'default'} aria-label="In đậm" icon={<BoldOutlined />} onClick={() => mark('bold', true, true)} />
-    <Button size="small" type={activeMarks.italic ? 'primary' : 'default'} aria-label="In nghiêng" icon={<ItalicOutlined />} onClick={() => mark('italic', true, true)} />
-    <Button size="small" type={activeMarks.underline ? 'primary' : 'default'} aria-label="Gạch chân" icon={<UnderlineOutlined />} onClick={() => mark('underline', true, true)} />
-    <Button size="small" aria-label="Danh sách" icon={<UnorderedListOutlined />} onClick={toggleBullets} />
+    <Button size="small" type={activeMarks.bold ? 'primary' : 'default'} aria-label="In đậm" icon={<BoldIcon />} onClick={() => mark('bold', true, true)} />
+    <Button size="small" type={activeMarks.italic ? 'primary' : 'default'} aria-label="In nghiêng" icon={<ItalicIcon />} onClick={() => mark('italic', true, true)} />
+    <Button size="small" type={activeMarks.underline ? 'primary' : 'default'} aria-label="Gạch chân" icon={<UnderlineIcon />} onClick={() => mark('underline', true, true)} />
+    <Button size="small" aria-label="Danh sách" icon={<ListIcon />} onClick={toggleBullets} />
   </div>, globalThis.document.body)
 
   return <div className="relative">

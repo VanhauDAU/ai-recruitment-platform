@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AimOutlined, FilterOutlined, SearchOutlined } from '@ant-design/icons'
+import { CrosshairIcon, FilterIcon, SearchIcon } from 'lucide-react'
 import { Badge, Button, Checkbox, Drawer, Select } from 'antd'
 import { SALARY_RANGES } from '@/entities/job/job'
 import { searchGeoPlaces } from '@/entities/system/location'
@@ -138,7 +138,7 @@ export default function NearbyFilterBar({
           showSearch
           size="large"
           className="nearby-filter__place"
-          prefix={<SearchOutlined aria-hidden />}
+          prefix={<SearchIcon aria-hidden />}
           value={originLabel || null}
           placeholder={locating ? m.candidate_nearby_locating() : m.candidate_nearby_place_placeholder()}
           filterOption={false}
@@ -175,7 +175,7 @@ export default function NearbyFilterBar({
         <Button
           type="primary"
           size="large"
-          icon={<AimOutlined />}
+          icon={<CrosshairIcon />}
           loading={locating}
           onClick={onUseLocation}
           className="nearby-filter__locate"
@@ -198,7 +198,7 @@ export default function NearbyFilterBar({
             popupMatchSelectWidth={false}
           />
           <Badge count={activeFilters} size="small" color="var(--brand-primary)">
-            <Button icon={<FilterOutlined />} onClick={() => setSheetOpen(true)}>
+            <Button icon={<FilterIcon />} onClick={() => setSheetOpen(true)}>
               {m.candidate_nearby_filters()}
             </Button>
           </Badge>

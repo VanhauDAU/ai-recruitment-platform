@@ -1,4 +1,4 @@
-import { CopyOutlined } from '@ant-design/icons'
+import { CopyIcon } from 'lucide-react'
 import { Alert, Skeleton } from 'antd'
 import { useCallback, useEffect, useState } from 'react'
 import { FittedCvPreview, UploadedCvPages } from '@/entities/cv/cv'
@@ -24,7 +24,7 @@ function CopyLinkAction() {
       message.error('Không thể sao chép liên kết.')
     }
   }
-  return <button type="button" onClick={copy} className={VIEWER_ACTION_CLASS}><CopyOutlined /> Sao chép liên kết</button>
+  return <button type="button" onClick={copy} className={VIEWER_ACTION_CLASS}><CopyIcon /> Sao chép liên kết</button>
 }
 
 // Trang xem CV toàn màn hình: thanh thao tác mảnh ở trên, CV A4 ở giữa nền ảnh.

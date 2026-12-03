@@ -28,7 +28,7 @@ describe('FeaturedIndustries', () => {
     expect(cards).toHaveLength(2)
     expect(cards[0].querySelector('img')).toHaveAttribute('src', 'https://media.example/laptop.webp')
     expect(cards[1].querySelector('img')).toBeNull()
-    expect(cards[1].querySelector('.anticon-appstore')).toBeInTheDocument()
+    expect(cards[1].querySelector('.lucide-layout-grid')).toBeInTheDocument()
     expect(within(panel).getByText('1.200 việc làm')).toBeInTheDocument()
 
     // Một trang thì không cần nút chuyển trang và chấm trang.

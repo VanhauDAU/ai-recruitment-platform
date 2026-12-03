@@ -1,4 +1,4 @@
-import { MessageOutlined } from '@ant-design/icons'
+import { MessageCircleIcon } from 'lucide-react'
 import { Tooltip } from 'antd'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
@@ -28,7 +28,7 @@ export default function FeedbackLauncher({ placement = 'page' }) {
           style={placement === 'page' ? PAGE_BOTTOM : undefined}
           className={`feedback-launcher fixed z-30 ${PLACEMENT[placement]}`}
         >
-          <MessageOutlined aria-hidden />
+          <MessageCircleIcon aria-hidden />
           <span className="feedback-launcher__label">{m.candidate_feedback_launcher()}</span>
         </button>
       </Tooltip>

@@ -1,4 +1,4 @@
-import { CheckOutlined, CloseCircleFilled, DownOutlined, SearchOutlined, UnorderedListOutlined } from '@ant-design/icons'
+import { CheckIcon, ChevronDownIcon, CircleXIcon, ListIcon, SearchIcon } from 'lucide-react'
 import { Button, Checkbox, Input, Modal } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -75,7 +75,7 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
         }}
         className="flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-left text-sm transition hover:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25 disabled:cursor-not-allowed disabled:bg-slate-50"
       >
-        <UnorderedListOutlined className="shrink-0 text-[var(--brand-primary)]" />
+        <ListIcon className="shrink-0 text-[var(--brand-primary)]" />
         {selectedSpecializations.length ? (
           <div className="flex flex-1 flex-wrap gap-1.5">
             {selectedSpecializations.map((specialization) => (
@@ -90,7 +90,7 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
                   }}
                   className="text-slate-400 hover:text-slate-700"
                 >
-                  <CloseCircleFilled />
+                  <CircleXIcon />
                 </button>
               </span>
             ))}
@@ -106,10 +106,10 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
             }}
             className="shrink-0 text-slate-400 hover:text-red-500"
           >
-            <CloseCircleFilled />
+            <CircleXIcon />
           </button>
         )}
-        <DownOutlined className={`shrink-0 text-xs transition ${open ? 'rotate-180 text-slate-500' : 'text-slate-400'}`} />
+        <ChevronDownIcon className={`shrink-0 text-xs transition ${open ? 'rotate-180 text-slate-500' : 'text-slate-400'}`} />
       </div>
 
       {open && (
@@ -124,7 +124,7 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
         >
           <div className="flex max-h-[calc(100dvh-130px)] flex-col">
             <div className="border-b border-slate-100 px-4 py-3 sm:px-5">
-              <Input allowClear autoFocus value={query} onChange={(event) => setQuery(event.target.value)} prefix={<SearchOutlined className="text-slate-400" />} placeholder="Tìm theo nhóm nghề, nghề hoặc vị trí chuyên môn" className="!h-10 !rounded-xl" />
+              <Input allowClear autoFocus value={query} onChange={(event) => setQuery(event.target.value)} prefix={<SearchIcon className="text-slate-400" />} placeholder="Tìm theo nhóm nghề, nghề hoặc vị trí chuyên môn" className="!h-10 !rounded-xl" />
             </div>
             <div className="min-h-0 flex-1 overflow-auto p-4 sm:p-5">
               {!normalizedQuery && (
@@ -153,7 +153,7 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
                         {specializations.map((specialization) => {
                           const selected = selectedIds.has(specialization.id)
                           const disabledSpecialization = !selected && selectedIds.size >= maxSelections
-                          return <button key={specialization.id} type="button" disabled={disabledSpecialization} onClick={() => toggleSpecializations([specialization.id])} className={`rounded-lg border px-3 py-2 text-left text-sm transition ${selected ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--brand-primary)]/40 hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary-hover)]'} disabled:cursor-not-allowed disabled:opacity-40`}>{selected && <CheckOutlined className="mr-1.5 text-xs" />}{specialization.name}</button>
+                          return <button key={specialization.id} type="button" disabled={disabledSpecialization} onClick={() => toggleSpecializations([specialization.id])} className={`rounded-lg border px-3 py-2 text-left text-sm transition ${selected ? 'border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-[var(--brand-primary)]/40 hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary-hover)]'} disabled:cursor-not-allowed disabled:opacity-40`}>{selected && <CheckIcon className="mr-1.5 text-xs" />}{specialization.name}</button>
                         })}
                       </div>
                     </section>

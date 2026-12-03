@@ -1,4 +1,4 @@
-import { ReloadOutlined, SettingOutlined } from '@ant-design/icons'
+import { RotateCwIcon, SettingsIcon } from 'lucide-react'
 import { Alert, Button, Pagination, Skeleton } from 'antd'
 import { Link } from 'react-router'
 import { EnableAiRecommendationButton } from '@/features/main/job/toggle-ai-recommendation'
@@ -62,7 +62,7 @@ export default function AccountRecommendations({ data, hiddenIds, hide, page, pe
           type="error"
           title="Không thể tải việc làm phù hợp"
           description="Kết nối chưa ổn định. Vui lòng thử lại."
-          action={<Button icon={<ReloadOutlined />} onClick={() => query.refetch()}>Thử lại</Button>}
+          action={<Button icon={<RotateCwIcon />} onClick={() => query.refetch()}>Thử lại</Button>}
         />
       )}
       {data?.status === 'preferences_required' && <SetupState cvEnabled={data.cv_recommendations_enabled} />}
@@ -78,7 +78,7 @@ export default function AccountRecommendations({ data, hiddenIds, hide, page, pe
               {data.strategy === 'latest-v1' ? m.candidate_reco_found_latest() : m.candidate_reco_found_matching()}
             </p>
             <Link to={SETTINGS_PATH} className="inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-primary)] hover:underline">
-              <SettingOutlined /> {data.preference_configured ? m.candidate_reco_update_preferences() : m.candidate_reco_add_preferences()}
+              <SettingsIcon /> {data.preference_configured ? m.candidate_reco_update_preferences() : m.candidate_reco_add_preferences()}
             </Link>
           </div>
 

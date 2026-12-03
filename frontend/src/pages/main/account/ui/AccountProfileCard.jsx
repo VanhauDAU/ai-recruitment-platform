@@ -1,4 +1,4 @@
-import { CameraOutlined, CheckCircleFilled, QuestionCircleOutlined, WarningFilled } from '@ant-design/icons'
+import { CameraIcon, CircleCheckIcon, CircleHelpIcon, TriangleAlertIcon } from 'lucide-react'
 import { Avatar, Popover } from 'antd'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -21,14 +21,14 @@ export default function AccountProfileCard() {
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="flex items-center gap-3 px-3 py-3 sm:px-4">
         <div className="relative shrink-0">
-          <Avatar size={48} src={user?.avatar_url || undefined} icon={<CameraOutlined />} />
+          <Avatar size={48} src={user?.avatar_url || undefined} icon={<CameraIcon />} />
           <button
             type="button"
             aria-label="Đổi ảnh đại diện"
             onClick={() => setAvatarOpen(true)}
             className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-[var(--brand-primary)] text-[10px] text-white ring-2 ring-white transition hover:bg-[var(--brand-primary-hover)]"
           >
-            <CameraOutlined />
+            <CameraIcon />
           </button>
           <AvatarEditorModal open={avatarOpen} onClose={() => setAvatarOpen(false)} />
         </div>
@@ -37,14 +37,14 @@ export default function AccountProfileCard() {
           <p className="truncate text-sm font-bold text-slate-900">{user?.full_name || 'Ứng viên'}</p>
           {verified ? (
             <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
-              <CheckCircleFilled className="text-[10px]" /> Tài khoản đã xác thực
+              <CircleCheckIcon className="text-[10px]" /> Tài khoản đã xác thực
             </span>
           ) : (
             <Link
               to="/tai-khoan/xac-thuc-email"
               className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-amber-600 hover:underline"
             >
-              <WarningFilled /> Tài khoản chưa xác thực
+              <TriangleAlertIcon /> Tài khoản chưa xác thực
             </Link>
           )}
         </div>
@@ -71,7 +71,7 @@ function SuggestionToggleRow() {
         {m.candidate_reco_toggle_label()}
         <Popover content={help} trigger={['hover', 'click']} placement="bottom">
           <button type="button" aria-label={m.candidate_reco_toggle_help_label()} className="cursor-pointer text-xs text-slate-400 hover:text-slate-600">
-            <QuestionCircleOutlined />
+            <CircleHelpIcon />
           </button>
         </Popover>
       </span>

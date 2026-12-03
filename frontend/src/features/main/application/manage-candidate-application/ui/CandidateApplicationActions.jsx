@@ -1,4 +1,4 @@
-import { BellOutlined, RollbackOutlined } from '@ant-design/icons'
+import { BellIcon, Undo2Icon } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button, Tooltip } from 'antd'
 import dayjs from '@/shared/lib/dayjs'
@@ -44,7 +44,7 @@ export default function CandidateApplicationActions({ application }) {
         <Tooltip title={remindLater ? `Bạn có thể nhắc từ ${dayjs(actions.remind_available_at).format('HH:mm DD/MM/YYYY')}` : null}>
           <Button
             size="small"
-            icon={<BellOutlined aria-hidden="true" />}
+            icon={<BellIcon aria-hidden="true" />}
             disabled={!actions.remind}
             loading={remind.isPending}
             onClick={() => remind.mutate()}
@@ -57,7 +57,7 @@ export default function CandidateApplicationActions({ application }) {
         <Button
           size="small"
           danger
-          icon={<RollbackOutlined aria-hidden="true" />}
+          icon={<Undo2Icon aria-hidden="true" />}
           onClick={() => requestConfirmation({
             title: 'Rút CV ứng tuyển',
             description: `Nhà tuyển dụng sẽ không xử lý hồ sơ của bạn cho vị trí ${application.job_title} nữa. Bạn có thể ứng tuyển lại sau.`,

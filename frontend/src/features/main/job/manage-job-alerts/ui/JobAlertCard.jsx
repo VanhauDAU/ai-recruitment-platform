@@ -1,4 +1,4 @@
-import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
+import { PencilIcon, Trash2Icon } from 'lucide-react'
 import { Button, Switch } from 'antd'
 import { Link } from 'react-router'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
@@ -63,7 +63,7 @@ export default function JobAlertCard({
               size="small"
               title="Sửa"
               aria-label={`Chỉnh sửa ${alert.keyword}`}
-              icon={<EditOutlined />}
+              icon={<PencilIcon />}
               disabled={interactionsDisabled}
               onClick={() => onEdit(alert)}
               className="!h-8 !w-8 !text-slate-500 hover:!bg-[var(--brand-primary-soft)] hover:!text-[var(--brand-primary-hover)]"
@@ -91,7 +91,7 @@ export default function JobAlertCard({
                 loading={deleting}
                 title="Xóa"
                 aria-label={`Xóa ${alert.keyword}`}
-                icon={<DeleteOutlined />}
+                icon={<Trash2Icon />}
                 disabled={interactionsDisabled}
                 className="!h-8 !w-8"
               />

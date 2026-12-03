@@ -1,22 +1,4 @@
-import {
-  AppstoreOutlined,
-  BulbOutlined,
-  CodeOutlined,
-  CompassOutlined,
-  CrownOutlined,
-  FileTextOutlined,
-  GlobalOutlined,
-  HeartOutlined,
-  LeftOutlined,
-  RightOutlined,
-  RocketOutlined,
-  ShopOutlined,
-  StarOutlined,
-  TeamOutlined,
-  ThunderboltOutlined,
-  TrophyOutlined,
-  UserOutlined,
-} from '@ant-design/icons'
+import { ChevronLeftIcon, ChevronRightIcon, CodeIcon, CompassIcon, CrownIcon, FileTextIcon, GlobeIcon, HeartIcon, LayoutGridIcon, LightbulbIcon, RocketIcon, StarIcon, StoreIcon, TrophyIcon, UserIcon, UsersIcon, ZapIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import LocaleDropdown from './LocaleDropdown'
 
@@ -58,22 +40,22 @@ function getCategoryIcon(slug, name) {
   }
 
   switch (type) {
-    case 'code': return <CodeOutlined />
-    case 'rocket': return <RocketOutlined />
-    case 'shop': return <ShopOutlined />
-    case 'trophy': return <TrophyOutlined />
-    case 'team': return <TeamOutlined />
-    case 'bulb': return <BulbOutlined />
-    case 'global': return <GlobalOutlined />
-    case 'heart': return <HeartOutlined />
-    case 'thunderbolt': return <ThunderboltOutlined />
-    case 'star': return <StarOutlined />
-    case 'user': return <UserOutlined />
-    case 'crown': return <CrownOutlined />
-    case 'compass': return <CompassOutlined />
+    case 'code': return <CodeIcon />
+    case 'rocket': return <RocketIcon />
+    case 'shop': return <StoreIcon />
+    case 'trophy': return <TrophyIcon />
+    case 'team': return <UsersIcon />
+    case 'bulb': return <LightbulbIcon />
+    case 'global': return <GlobeIcon />
+    case 'heart': return <HeartIcon />
+    case 'thunderbolt': return <ZapIcon />
+    case 'star': return <StarIcon />
+    case 'user': return <UserIcon />
+    case 'crown': return <CrownIcon />
+    case 'compass': return <CompassIcon />
     case 'file':
     default:
-      return <FileTextOutlined />
+      return <FileTextIcon />
   }
 }
 
@@ -117,7 +99,7 @@ function ScrollArrow({ side, onClick }) {
         isLeft ? '-left-1' : '-right-1',
       ].join(' ')}
     >
-      {isLeft ? <LeftOutlined className="text-xs" /> : <RightOutlined className="text-xs" />}
+      {isLeft ? <ChevronLeftIcon className="text-xs" /> : <ChevronRightIcon className="text-xs" />}
     </button>
   )
 }
@@ -167,7 +149,7 @@ export default function CatalogFilterBar({ categories, activeSlug, onSelect, loc
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <FilterPill
           active={!activeSlug}
-          icon={<AppstoreOutlined className="text-[15px]" />}
+          icon={<LayoutGridIcon className="text-[15px]" />}
           onClick={() => onSelect(null)}
         >
           Tất cả

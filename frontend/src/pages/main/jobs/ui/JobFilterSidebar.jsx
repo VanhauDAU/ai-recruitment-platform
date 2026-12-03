@@ -1,4 +1,4 @@
-import { BankOutlined, DownOutlined, FilterOutlined, PushpinOutlined, ThunderboltFilled, UpOutlined } from '@ant-design/icons'
+import { ChevronDownIcon, ChevronUpIcon, FilterIcon, LandmarkIcon, PinIcon, ZapIcon } from 'lucide-react'
 import { Button, Checkbox, InputNumber, Select, Skeleton } from 'antd'
 import {
   EMPLOYMENT_TYPE_LABELS,
@@ -58,7 +58,7 @@ export default function JobFilterSidebar({
       `}</style>
       <div className="filter-sidebar-scroll flex-1 overflow-y-auto p-4">
         <div className="job-filter-heading mb-4 flex items-center gap-2">
-          <FilterOutlined className="text-[var(--brand-primary)]" />
+          <FilterIcon className="text-[var(--brand-primary)]" />
           <span className="text-base font-bold text-gray-900">Lọc nâng cao</span>
         </div>
 
@@ -67,7 +67,7 @@ export default function JobFilterSidebar({
           onChange={(event) => onUpdateParams({ fast: event.target.checked ? '1' : null })}
           className="!mb-4"
         >
-          <ThunderboltFilled className="mr-1 text-amber-500" aria-hidden="true" />
+          <ZapIcon className="mr-1 text-amber-500" aria-hidden="true" />
           {m.candidate_job_filter_fast_response()}
         </Checkbox>
 
@@ -106,7 +106,7 @@ export default function JobFilterSidebar({
                             onClick={() => onSetExpandedGroups((prev) => ({ ...prev, [group.id]: !open }))}
                             className="shrink-0 cursor-pointer p-1 text-gray-400 hover:text-[var(--brand-primary)]"
                           >
-                            {open ? <UpOutlined className="text-[10px]" /> : <DownOutlined className="text-[10px]" />}
+                            {open ? <ChevronUpIcon className="text-[10px]" /> : <ChevronDownIcon className="text-[10px]" />}
                           </button>
                         )}
                       </div>
@@ -166,7 +166,7 @@ export default function JobFilterSidebar({
                 allowClear
                 showSearch
                 placeholder="Tất cả lĩnh vực"
-                suffixIcon={<BankOutlined className="text-gray-400" />}
+                suffixIcon={<LandmarkIcon className="text-gray-400" />}
                 value={searchParams.get('nganh') || undefined}
                 onChange={(value) => onUpdateParams({ nganh: value })}
                 options={industries.map((industry) => ({ value: String(industry.id), label: industry.name }))}
@@ -240,7 +240,7 @@ export default function JobFilterSidebar({
         <Button
           block
           type="primary"
-          icon={<PushpinOutlined />}
+          icon={<PinIcon />}
           onClick={onSaveFilter}
           className="!rounded-full !bg-[var(--brand-primary)] !border-[var(--brand-primary)] hover:!bg-[var(--brand-primary-hover)]"
         >

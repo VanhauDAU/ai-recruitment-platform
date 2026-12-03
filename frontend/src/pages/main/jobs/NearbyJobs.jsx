@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { EnvironmentOutlined, UnorderedListOutlined } from '@ant-design/icons'
+import { ListIcon, MapPinIcon } from 'lucide-react'
 import { Segmented } from 'antd'
 import { buildCategoryTree, getJobCategories, jobKeys } from '@/entities/job/job'
 import { resolveGeoPlace } from '@/entities/system/location'
@@ -124,8 +124,8 @@ export default function NearbyJobs() {
       onChange={setView}
       aria-label={m.candidate_nearby_view_label()}
       options={[
-        { value: 'list', icon: <UnorderedListOutlined aria-hidden />, label: <span className={labelClass}>{listLabel}</span>, title: listLabel },
-        { value: 'map', icon: <EnvironmentOutlined aria-hidden />, label: <span className={labelClass}>{m.candidate_nearby_view_map()}</span>, title: m.candidate_nearby_view_map() },
+        { value: 'list', icon: <ListIcon aria-hidden />, label: <span className={labelClass}>{listLabel}</span>, title: listLabel },
+        { value: 'map', icon: <MapPinIcon aria-hidden />, label: <span className={labelClass}>{m.candidate_nearby_view_map()}</span>, title: m.candidate_nearby_view_map() },
       ]}
     />
   )

@@ -1,4 +1,4 @@
-import { ArrowLeftOutlined, SettingOutlined } from '@ant-design/icons'
+import { ArrowLeftIcon, SettingsIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Drawer, Empty, Skeleton } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
@@ -86,7 +86,7 @@ function TemplateWorkspace({ template, colors, locale, basePath, selection, upda
     {/* Màn hẹp: nút Tạo CV luôn hiển thị; tùy chọn nội dung mở dạng bottom sheet. */}
     <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-slate-200 bg-white/95 p-3 backdrop-blur lg:hidden">
       <button type="button" onClick={() => setSheetOpen(true)} className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700">
-        <SettingOutlined /><span className="truncate">{cv.source === 'sample' && cv.position ? cv.position.display_name || cv.position.name_vi : 'Chọn nội dung'}</span>
+        <SettingsIcon /><span className="truncate">{cv.source === 'sample' && cv.position ? cv.position.display_name || cv.position.name_vi : 'Chọn nội dung'}</span>
       </button>
       <button type="button" disabled={cv.submitting || (!cv.canSubmit && cv.source !== 'upload')} onClick={cv.source === 'upload' && !cv.uploadFile ? () => setSheetOpen(true) : cv.submit} className="flex-1 rounded-lg bg-[var(--brand-primary)] py-2.5 text-sm font-semibold text-white disabled:bg-slate-200 disabled:text-slate-400">
         {createLabel}
@@ -117,7 +117,7 @@ export default function TemplateDetail() {
   if (!template) {
     return <div className="mx-auto max-w-7xl px-4 py-16 text-center">
       <Empty description="Mẫu CV không tồn tại hoặc đã ngừng phát hành">
-        <Link to={basePath} className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"><ArrowLeftOutlined /> Về kho mẫu</Link>
+        <Link to={basePath} className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-primary)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--brand-primary-hover)]"><ArrowLeftIcon /> Về kho mẫu</Link>
       </Empty>
     </div>
   }

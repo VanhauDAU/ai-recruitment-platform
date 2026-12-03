@@ -1,11 +1,4 @@
-import {
-  AppstoreOutlined,
-  DollarOutlined,
-  EnvironmentOutlined,
-  LaptopOutlined,
-  RightOutlined,
-  RocketOutlined,
-} from '@ant-design/icons'
+import { BadgeDollarSignIcon, ChevronRightIcon, LaptopIcon, LayoutGridIcon, MapPinIcon, RocketIcon } from 'lucide-react'
 import { Skeleton } from 'antd'
 import { Link } from 'react-router'
 import { useSiteSettings } from '@/entities/system/site-settings'
@@ -74,7 +67,7 @@ export default function QuickExplore({
     {
       key: 'no-exp',
       label: 'Việc không cần kinh nghiệm',
-      icon: <RocketOutlined />,
+      icon: <RocketIcon />,
       active: expYears.includes('none'),
       onClick: () => onToggleExperienceYears('none'),
     },
@@ -83,14 +76,14 @@ export default function QuickExplore({
     {
       key: 'salary',
       label: 'Ưu tiên việc lương cao',
-      icon: <DollarOutlined />,
+      icon: <BadgeDollarSignIcon />,
       active: ordering === 'salary_desc',
       onClick: () => onToggleParam('sort', 'salary_desc'),
     },
     {
       key: 'remote',
       label: 'Làm việc từ xa',
-      icon: <LaptopOutlined />,
+      icon: <LaptopIcon />,
       active: searchParams.get('wt') === 'remote',
       onClick: () => onToggleParam('wt', 'remote'),
     },
@@ -127,7 +120,7 @@ export default function QuickExplore({
                   <ShortcutCard
                     key={group.id}
                     img={group.logo_url || undefined}
-                    icon={<AppstoreOutlined />}
+                    icon={<LayoutGridIcon />}
                     label={group.name}
                     active={selectedCategories.includes(group.id)}
                     onClick={() => onToggleCategory(group.id)}
@@ -167,9 +160,9 @@ export default function QuickExplore({
               to="/viec-lam-gan-ban"
               className={`${PILL_CLASS} border-gray-200 !bg-white !text-gray-700 hover:border-[var(--brand-primary)] hover:!text-[var(--brand-primary)]`}
             >
-              <EnvironmentOutlined aria-hidden />
+              <MapPinIcon aria-hidden />
               {m.candidate_nearby_hero_link()}
-              <RightOutlined className="text-[10px]" />
+              <ChevronRightIcon className="text-[10px]" />
             </Link>
           )}
           {quickPills.map((pill) => (
@@ -185,7 +178,7 @@ export default function QuickExplore({
             >
               {pill.icon}
               {pill.label}
-              <RightOutlined className="text-[10px]" />
+              <ChevronRightIcon className="text-[10px]" />
             </button>
           ))}
           {extraChip}

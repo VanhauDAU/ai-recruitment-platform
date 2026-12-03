@@ -1,4 +1,4 @@
-import { ArrowRightOutlined, LockOutlined, MailOutlined, PhoneOutlined, UserOutlined } from '@ant-design/icons'
+import { ArrowRightIcon, LockIcon, MailIcon, PhoneIcon, UserIcon } from 'lucide-react'
 import { Alert, Checkbox, Form, Input } from 'antd'
 import { useEffect, useState } from 'react'
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3'
@@ -187,7 +187,7 @@ export default function Register() {
             onClick={() => switchMode('email')}
             className="flex h-11 w-full items-center justify-center gap-2.5 rounded-full border border-[var(--brand-primary)] bg-white px-6 text-sm font-bold text-[var(--brand-primary)] transition hover:bg-green-50 cursor-pointer dark:bg-zinc-800"
           >
-            <MailOutlined />
+            <MailIcon />
             Đăng ký bằng email
           </button>
         </>
@@ -216,7 +216,7 @@ export default function Register() {
               >
                 <Input
                   size="large"
-                  prefix={<UserOutlined className="text-[var(--brand-primary)]" />}
+                  prefix={<UserIcon className="text-[var(--brand-primary)]" />}
                   autoComplete="name"
                   placeholder="Nhập họ và tên"
                   className="!rounded-full !h-11 !text-base"
@@ -236,7 +236,7 @@ export default function Register() {
                 <Input
                   size="large"
                   autoComplete="email"
-                  prefix={<MailOutlined className="text-[var(--brand-primary)]" />}
+                  prefix={<MailIcon className="text-[var(--brand-primary)]" />}
                   placeholder="ten@email.com"
                   onFocus={() => focusMascotField('email')}
                   onBlur={() => setActiveMascotField(null)}
@@ -255,7 +255,7 @@ export default function Register() {
                 <Input.Password
                   size="large"
                   autoComplete="new-password"
-                  prefix={<LockOutlined className="text-[var(--brand-primary)]" />}
+                  prefix={<LockIcon className="text-[var(--brand-primary)]" />}
                   placeholder="Nhập mật khẩu"
                   onFocus={() => focusMascotField('password')}
                   onBlur={() => setActiveMascotField(null)}
@@ -291,7 +291,7 @@ export default function Register() {
                 <Input.Password
                   size="large"
                   autoComplete="new-password"
-                  prefix={<LockOutlined className="text-[var(--brand-primary)]" />}
+                  prefix={<LockIcon className="text-[var(--brand-primary)]" />}
                   placeholder="Nhập lại mật khẩu"
                   onFocus={() => focusMascotField('confirm_password')}
                   onBlur={() => setActiveMascotField(null)}
@@ -345,7 +345,7 @@ export default function Register() {
                 <>
                   Đăng ký
                   <span className="flex items-center justify-center w-6 h-6 rounded-full bg-white/20">
-                    <ArrowRightOutlined className="text-xs" />
+                    <ArrowRightIcon className="text-xs" />
                   </span>
                 </>
               )}
@@ -375,7 +375,7 @@ export default function Register() {
       <p className="reg-support text-xs text-gray-500 dark:text-gray-400">
         Cần hỗ trợ? Gọi{' '}
         <a href="tel:0777464347" className="inline-flex items-center gap-1 font-semibold text-[var(--brand-primary)] hover:underline">
-          <PhoneOutlined className="text-[11px]" />
+          <PhoneIcon className="text-[11px]" />
           0777 46 43 47
         </a>
         {' '}(Giờ hành chính)

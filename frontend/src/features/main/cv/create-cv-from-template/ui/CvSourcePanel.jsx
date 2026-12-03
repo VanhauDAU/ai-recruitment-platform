@@ -1,4 +1,4 @@
-import { InboxOutlined } from '@ant-design/icons'
+import { InboxIcon } from 'lucide-react'
 import { Select, Spin, Upload } from 'antd'
 import { Link } from 'react-router'
 import { useSiteSettings } from '@/entities/system/site-settings'
@@ -187,7 +187,7 @@ export default function CvSourcePanel({ cv, onBack, showActions = true }) {
               beforeUpload={(file) => { setUploadFile(file); setImportError(''); return false }}
               onRemove={clearUpload}
             >
-              <p className="ant-upload-drag-icon"><InboxOutlined /></p>
+              <p className="ant-upload-drag-icon"><InboxIcon /></p>
               <p className="px-2 text-sm">Chọn hoặc kéo thả tệp CV vào đây</p>
               <p className="px-2 text-xs text-slate-500">Hỗ trợ .pdf hoặc .docx, tối đa 5MB và 20 trang</p>
             </Upload.Dragger>

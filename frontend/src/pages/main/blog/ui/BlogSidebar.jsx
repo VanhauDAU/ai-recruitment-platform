@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRightOutlined, SearchOutlined } from '@ant-design/icons'
+import { ArrowRightIcon, SearchIcon } from 'lucide-react'
 import { AutoComplete, Button, Select } from 'antd'
 import { Link, useNavigate } from 'react-router'
 import { bannerBackgroundStyle, getBanners } from '@/entities/content/banner'
@@ -141,7 +141,7 @@ function JobSearchCard() {
             ]}
             className="min-w-0 flex-1"
           />
-          <Button type="primary" aria-label="Tìm việc ngay" title="Tìm việc ngay" icon={<SearchOutlined />} onClick={() => submit()} className="!h-8 !w-9 !px-0" />
+          <Button type="primary" aria-label="Tìm việc ngay" title="Tìm việc ngay" icon={<SearchIcon />} onClick={() => submit()} className="!h-8 !w-9 !px-0" />
         </div>
       </div>
     </section>
@@ -195,7 +195,7 @@ function BannerCta({ label, url, primary }) {
   const content = (
     <>
       {label}
-      <ArrowRightOutlined className={`text-xs ${primary ? 'text-[var(--brand-primary)]' : ''}`} />
+      <ArrowRightIcon className={`text-xs ${primary ? 'text-[var(--brand-primary)]' : ''}`} />
     </>
   )
   if (!url) return <span className={className} style={style}>{content}</span>

@@ -1,4 +1,4 @@
-import { SearchOutlined } from '@ant-design/icons'
+import { SearchIcon } from 'lucide-react'
 import { Button, Input } from 'antd'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -47,7 +47,7 @@ export default function JobDetailSearchBar() {
           <Input
             size="large"
             placeholder="Vị trí tuyển dụng, tên công ty"
-            prefix={<SearchOutlined className="text-gray-400" />}
+            prefix={<SearchIcon className="text-gray-400" />}
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
             onPressEnter={runSearch}

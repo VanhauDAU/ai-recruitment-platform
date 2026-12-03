@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
-import { DownOutlined } from '@ant-design/icons'
-
+import { ChevronDownIcon } from 'lucide-react'
 // Gắn số thứ tự kiểu 1. / 1.1 cho heading: h2 tăng số chính, h3 tăng số phụ.
 function numberToc(toc) {
   let major = 0
@@ -39,7 +38,7 @@ export default function BlogToc({ toc, collapsible = true, onNavigate }) {
       >
         <span className="text-sm font-bold text-slate-900">Mục lục</span>
         {collapsible && (
-          <DownOutlined
+          <ChevronDownIcon
             className={`text-xs text-slate-400 transition-transform duration-300 ${open ? 'rotate-180' : ''}`}
           />
         )}
