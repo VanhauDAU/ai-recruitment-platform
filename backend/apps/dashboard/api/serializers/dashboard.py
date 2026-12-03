@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from common.storage.media import media_url_from_value
+
 
 class VerificationProgressSerializer(serializers.Serializer):
     email_verified = serializers.BooleanField()
@@ -130,6 +132,7 @@ class AdminDashboardKpisSerializer(serializers.Serializer):
     employers = AdminDashboardComparisonSerializer()
     jobs = AdminDashboardComparisonSerializer()
     applications = AdminDashboardComparisonSerializer()
+    views = AdminDashboardComparisonSerializer()
 
 
 class AdminDashboardActivitySerializer(serializers.Serializer):
@@ -138,6 +141,7 @@ class AdminDashboardActivitySerializer(serializers.Serializer):
     employers = serializers.IntegerField()
     jobs = serializers.IntegerField()
     applications = serializers.IntegerField()
+    views = serializers.IntegerField()
 
 
 class AdminDashboardTotalsSerializer(serializers.Serializer):
@@ -226,12 +230,61 @@ class AdminDashboardAiSerializer(serializers.Serializer):
     generation = AdminDashboardGenerationSerializer()
 
 
+class AdminDashboardActiveUsersSerializer(serializers.Serializer):
+    candidates = serializers.IntegerField()
+    employers = serializers.IntegerField()
+
+
+class AdminDashboardEngagementSerializer(serializers.Serializer):
+    active_users = AdminDashboardActiveUsersSerializer()
+    cvs_created = AdminDashboardComparisonSerializer()
+    messages = AdminDashboardComparisonSerializer()
+    interviews = AdminDashboardComparisonSerializer()
+
+
+class AdminDashboardBucketSerializer(serializers.Serializer):
+    key = serializers.CharField()
+    count = serializers.IntegerField()
+
+
+class AdminDashboardLocationSerializer(serializers.Serializer):
+    name = serializers.CharField()
+    active_jobs = serializers.IntegerField()
+    applications = serializers.IntegerField()
+
+
+class AdminDashboardMarketSerializer(serializers.Serializer):
+    locations = AdminDashboardLocationSerializer(many=True)
+    salary_bands = AdminDashboardBucketSerializer(many=True)
+    experience = AdminDashboardBucketSerializer(many=True)
+    work_types = AdminDashboardBucketSerializer(many=True)
+    employment_types = AdminDashboardBucketSerializer(many=True)
+
+
+class AdminDashboardHourSerializer(serializers.Serializer):
+    weekday = serializers.IntegerField(help_text='1 = thứ Hai … 7 = Chủ nhật')
+    hour = serializers.IntegerField()
+    count = serializers.IntegerField()
+
+
+class AdminDashboardCompanySerializer(serializers.Serializer):
+    public_id = serializers.CharField()
+    company_name = serializers.CharField()
+    logo_url = serializers.SerializerMethodField()
+    active_jobs = serializers.IntegerField()
+    applications = serializers.IntegerField()
+
+    def get_logo_url(self, obj) -> str:
+        return media_url_from_value(obj['logo_url'], request=self.context.get('request'))
+
+
 class AdminDashboardSerializer(serializers.Serializer):
     generated_at = serializers.DateTimeField()
     period = AdminDashboardPeriodSerializer()
     queues = AdminDashboardQueueSerializer(many=True)
     kpis = AdminDashboardKpisSerializer()
     activity = AdminDashboardActivitySerializer(many=True)
+    activity_previous = AdminDashboardActivitySerializer(many=True)
     totals = AdminDashboardTotalsSerializer()
     jobs = AdminDashboardJobsSerializer()
     applications = AdminDashboardApplicationsSerializer()
@@ -239,6 +292,10 @@ class AdminDashboardSerializer(serializers.Serializer):
     content = AdminDashboardContentSerializer()
     top_categories = AdminDashboardCategorySerializer(many=True)
     ai = AdminDashboardAiSerializer()
+    engagement = AdminDashboardEngagementSerializer()
+    market = AdminDashboardMarketSerializer()
+    application_hours = AdminDashboardHourSerializer(many=True)
+    top_companies = AdminDashboardCompanySerializer(many=True)
 
 
 class AdminBadgeCountSerializer(serializers.Serializer):

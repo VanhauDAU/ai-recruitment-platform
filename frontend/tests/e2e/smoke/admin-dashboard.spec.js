@@ -12,18 +12,29 @@ const adminUser = {
 
 const hoursAgo = (hours) => new Date(Date.now() - hours * 36e5).toISOString()
 
-function dashboard(days) {
-  const activity = Array.from({ length: days }, (_, index) => {
-    const date = new Date(Date.now() - (days - 1 - index) * 864e5)
-    const wave = Math.round(6 + 4 * Math.sin(index / 2))
+function series(days, offset, scale) {
+  return Array.from({ length: days }, (_, index) => {
+    const date = new Date(Date.now() - (offset + days - 1 - index) * 864e5)
+    const wave = Math.round((6 + 4 * Math.sin(index / 2)) * scale)
     return {
       date: date.toISOString().slice(0, 10),
       candidates: wave + 3,
       employers: Math.round(wave / 3),
       jobs: wave,
       applications: wave * 4 + (index % 5),
+      views: wave * 90 + (index % 7) * 25,
     }
   })
+}
+
+const hours = Array.from({ length: 7 }, (_, day) => Array.from({ length: 24 }, (__, hour) => ({
+  weekday: day + 1,
+  hour,
+  count: Math.max(0, Math.round((day < 5 ? 14 : 6) * Math.exp(-((hour - 10) ** 2) / 18) + (hour >= 19 && hour <= 22 ? 5 : 0))),
+}))).flat().filter((cell) => cell.count > 0)
+
+function dashboard(days) {
+  const activity = series(days, 0, 1)
   return {
     generated_at: new Date().toISOString(),
     period: { days, start: activity[0].date, end: activity.at(-1).date },
@@ -41,8 +52,10 @@ function dashboard(days) {
       employers: { current: 61, previous: 70 },
       jobs: { current: 198, previous: 198 },
       applications: { current: 1124, previous: 0 },
+      views: { current: 48210, previous: 41020 },
     },
     activity,
+    activity_previous: series(days, days, 0.8),
     totals: { candidates: 5210, employers: 840, companies: 512, jobs_active: 1386 },
     jobs: {
       states: { draft: 42, active: 1386, hidden: 57, expired: 310, closed: 128 },
@@ -73,6 +86,34 @@ function dashboard(days) {
       match_analyses: { total: 640, succeeded: 621, failed: 7 },
       generation: { invocations: 182, failures: 3, total_tokens: 412300, cost_usd: 1.84, avg_latency_ms: 3034 },
     },
+    engagement: {
+      active_users: { candidates: 1630, employers: 402 },
+      cvs_created: { current: 356, previous: 300 },
+      messages: { current: 2410, previous: 2650 },
+      interviews: { current: 141, previous: 120 },
+    },
+    market: {
+      locations: [
+        { name: 'Thành phố Hà Nội', active_jobs: 598, applications: 3694 },
+        { name: 'Thành phố Hồ Chí Minh', active_jobs: 441, applications: 2392 },
+        { name: 'Thành phố Đà Nẵng', active_jobs: 42, applications: 161 },
+        { name: 'Thành phố Hải Phòng', active_jobs: 22, applications: 117 },
+        { name: 'Tỉnh Hưng Yên', active_jobs: 15, applications: 59 },
+      ],
+      salary_bands: [
+        { key: 'u10', count: 162 }, { key: '10-15', count: 295 }, { key: '15-20', count: 153 }, { key: '20-30', count: 146 },
+        { key: '30-50', count: 76 }, { key: 'o50', count: 12 }, { key: 'negotiable', count: 330 },
+      ],
+      experience: [{ key: 'none', count: 239 }, { key: 'under_1', count: 75 }, { key: '1', count: 210 }, { key: '2', count: 301 }, { key: '3', count: 180 }, { key: 'over_5', count: 40 }],
+      work_types: [{ key: 'onsite', count: 1161 }, { key: 'hybrid', count: 18 }, { key: 'remote', count: 15 }],
+      employment_types: [{ key: 'full_time', count: 1020 }, { key: 'part_time', count: 98 }, { key: 'internship', count: 60 }],
+    },
+    application_hours: hours,
+    top_companies: [
+      { public_id: 'co_1', company_name: 'Học viện Kỹ năng Inova', logo_url: '', active_jobs: 16, applications: 142 },
+      { public_id: 'co_2', company_name: 'Công ty TNHH Thiết kế Quenta', logo_url: '', active_jobs: 15, applications: 139 },
+      { public_id: 'co_3', company_name: 'Công ty TNHH Giải pháp Số Calyx', logo_url: '', active_jobs: 17, applications: 138 },
+    ],
   }
 }
 
@@ -120,7 +161,7 @@ test('admin dashboard: urgent queues first, period filter and no horizontal over
   await expect(rows.first().getByRole('link')).toHaveAttribute('href', '/quan-tri/duyet-tin?tab=reports')
   await expect(queue).toContainText('Đã xử lý hết: Xác minh tên miền thủ công, Báo cáo công ty')
 
-  await expect(page.getByText('Mới trong kỳ, 30 ngày trước chưa có')).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Chỉ số 30 ngày qua' }).getByText('Mới trong kỳ, 30 ngày trước chưa có').first()).toBeVisible()
 
   const bell = page.getByRole('button', { name: '11 mục cần xử lý, 1 quá hạn' })
   await bell.click()
@@ -146,6 +187,10 @@ test('admin dashboard: urgent queues first, period filter and no horizontal over
   await page.keyboard.press('Escape')
   await expect(page.getByRole('menu')).toHaveCount(0)
   await expect(page.getByText('Phễu ứng tuyển')).toBeVisible()
+  await expect(page.getByText('Hà Nội dẫn đầu với 598 tin đang tuyển')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Doanh nghiệp nhận nhiều hồ sơ' }).getByRole('link').first())
+    .toHaveAttribute('href', '/quan-tri/cong-ty/co_1')
+  await expect(page.getByRole('img', { name: /Số hồ sơ theo thứ và giờ/ })).toBeVisible()
   expect(requestedPeriods).toContain(30)
 
   const periods = page.getByRole('group', { name: 'Kỳ thống kê' })

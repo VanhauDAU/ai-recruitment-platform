@@ -1,42 +1,62 @@
-import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from 'lucide-react'
+import { ArrowDownIcon, ArrowUpIcon, BriefcaseIcon, Building2Icon, EyeIcon, MinusIcon, SendIcon, TargetIcon, UserPlusIcon } from 'lucide-react'
+import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { formatNumber } from '@/shared/lib/format'
-import { StatTiles } from '@/shared/ui/layout'
-import { ACTIVITY_METRICS, formatPercent, periodChange } from '../model/dashboard-model'
+import { conversion, formatPercent, periodChange } from '../model/dashboard-model'
+import Sparkline from './Sparkline'
+
+const TILES = [
+  { key: 'applications', label: m.admin_dash_kpi_applications(), Icon: SendIcon },
+  { key: 'views', label: m.admin_dash_kpi_views(), Icon: EyeIcon },
+  { key: 'conversion', label: m.admin_dash_kpi_conversion(), Icon: TargetIcon },
+  { key: 'jobs', label: m.admin_dash_kpi_jobs(), Icon: BriefcaseIcon },
+  { key: 'candidates', label: m.admin_dash_kpi_candidates(), Icon: UserPlusIcon },
+  { key: 'employers', label: m.admin_dash_kpi_employers(), Icon: Building2Icon },
+]
 
 const DIRECTIONS = {
-  up: { Icon: ArrowUpIcon, className: 'text-success' },
-  down: { Icon: ArrowDownIcon, className: 'text-danger' },
-  flat: { Icon: MinusIcon, className: 'text-fg-muted' },
+  up: { Icon: ArrowUpIcon, tone: 'adash-change--up' },
+  down: { Icon: ArrowDownIcon, tone: 'adash-change--down' },
+  flat: { Icon: MinusIcon, tone: 'adash-change--flat' },
 }
 
 function Change({ comparison, days }) {
   const change = periodChange(comparison)
-  if (change === null) return `Mới trong kỳ, ${days} ngày trước chưa có`
+  if (change === null) return <span className="adash-kpi__base">{m.admin_dash_change_new({ days })}</span>
   const direction = change > 0 ? 'up' : change < 0 ? 'down' : 'flat'
-  const { Icon, className } = DIRECTIONS[direction]
+  const { Icon, tone } = DIRECTIONS[direction]
   return (
     <>
-      <strong className={cx('inline-flex items-center gap-0.5 font-semibold', className)}>
-        <Icon aria-hidden className="size-3.5" />
-        {direction === 'flat' ? 'Không đổi' : formatPercent(Math.abs(change))}
-      </strong>
-      {` so với ${days} ngày trước (${formatNumber(comparison.previous ?? 0)})`}
+      <span className={cx('adash-change', tone)}>
+        <Icon aria-hidden />
+        {direction === 'flat' ? m.admin_dash_change_flat() : formatPercent(Math.abs(change))}
+      </span>
+      <span className="adash-kpi__base">{m.admin_dash_change_base({ days })}</span>
     </>
   )
 }
 
-/** Số mới trong kỳ của bốn chỉ số hoạt động, kèm mức tăng giảm so với kỳ liền trước. */
-export default function KpiStrip({ kpis, days }) {
+/** Sáu chỉ số chính của kỳ: số mới, mức tăng giảm so với kỳ trước và xu hướng theo ngày. */
+export default function KpiStrip({ kpis, activity, days }) {
+  const rate = conversion(kpis, activity)
+  const tiles = TILES.map((tile) => (tile.key === 'conversion'
+    ? { ...tile, value: formatNumber(rate.current, { style: 'percent', maximumFractionDigits: 1 }), comparison: rate, series: rate.series }
+    : { ...tile, value: formatNumber(kpis[tile.key]?.current ?? 0), comparison: kpis[tile.key] || {}, series: activity.map((row) => row[tile.key] ?? 0) }))
   return (
-    <StatTiles
-      ariaLabel={`Chỉ số ${days} ngày qua`}
-      items={ACTIVITY_METRICS.map((metric) => ({
-        key: metric.key,
-        label: metric.label,
-        count: formatNumber(kpis[metric.key]?.current ?? 0),
-        hint: <Change comparison={kpis[metric.key] || {}} days={days} />,
-      }))}
-    />
+    <ul className="adash-kpis" aria-label={m.admin_dash_kpis_label({ days })}>
+      {tiles.map(({ key, label, Icon, value, comparison, series }) => (
+        <li key={key} className="adash-kpi">
+          <span className="adash-kpi__label">
+            <Icon aria-hidden />
+            {label}
+          </span>
+          <span className="adash-kpi__value">{value}</span>
+          <span className="adash-kpi__meta">
+            <Change comparison={comparison} days={days} />
+          </span>
+          <Sparkline values={series} />
+        </li>
+      ))}
+    </ul>
   )
 }
