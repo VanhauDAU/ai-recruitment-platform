@@ -120,6 +120,27 @@
 .ds-nav__label { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-nav__chevron { width: 16px; height: 16px; flex: none; color: var(--ds-fg-faint); transition: transform 150ms ease; }
 .ds-nav__item[aria-expanded='true'] .ds-nav__chevron { transform: rotate(90deg); }
+.ds-nav__row { position: relative; }
+.ds-nav__item--parent { padding-right: 38px; }
+.ds-nav__toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius);
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.ds-nav__toggle:hover { background: var(--ds-line); }
+.ds-nav__toggle:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: -2px; }
+.ds-nav__toggle[aria-expanded='true'] .ds-nav__chevron { transform: rotate(90deg); }
 .ds-nav__collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 200ms ease, opacity 200ms ease; }
 .ds-nav__collapse[data-open] { grid-template-rows: 1fr; opacity: 1; }
 .ds-nav__children { display: flex; min-height: 0; flex-direction: column; gap: 2px; margin: 0; padding: 2px 0 4px 30px; overflow: hidden; list-style: none; }
@@ -148,7 +169,9 @@
 .ds-shell--dark .ds-shell__sidebar .ds-nav__item,
 .ds-shell-drawer--dark .ds-nav__item { color: var(--ds-chrome-muted); }
 .ds-shell--dark .ds-shell__sidebar .ds-nav__item:hover,
-.ds-shell-drawer--dark .ds-nav__item:hover { background: var(--ds-chrome-hover); color: var(--ds-chrome-fg); }
+.ds-shell-drawer--dark .ds-nav__item:hover,
+.ds-shell--dark .ds-shell__sidebar .ds-nav__toggle:hover,
+.ds-shell-drawer--dark .ds-nav__toggle:hover { background: var(--ds-chrome-hover); color: var(--ds-chrome-fg); }
 .ds-shell--dark .ds-shell__sidebar .ds-nav__item[aria-current='page'],
 .ds-shell--dark .ds-shell__sidebar .ds-nav__item[data-active],
 .ds-shell-drawer--dark .ds-nav__item[aria-current='page'],

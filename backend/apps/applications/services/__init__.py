@@ -17,6 +17,7 @@ from .blocks import (
     lift_candidate_block,
 )
 from .candidate_search import (
+    candidate_code,
     candidate_detail,
     invite_candidate,
     respond_to_search_invitation,
@@ -78,6 +79,7 @@ __all__ = [
     'delete_recruiter_applications',
     'candidate_detail',
     'invite_candidate',
+    'candidate_code',
     'respond_to_search_invitation',
     'search_candidates',
     'application_rules',

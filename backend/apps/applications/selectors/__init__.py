@@ -19,6 +19,7 @@ from .flash_badge import flash_badge_stats_for_job, recruiter_flash_badge_state
 from .talent_pool import (
     candidate_search_invitations_queryset,
     candidate_talent_pool_queryset,
+    recruiter_connection_invitations_queryset,
     recruiter_talent_pool_jobs_queryset,
     recruiter_talent_pool_queryset,
     talent_suggestions_for_job,
@@ -31,6 +32,7 @@ __all__ = [
     'previous_submissions_queryset',
     'candidate_search_invitations_queryset',
     'candidate_talent_pool_queryset',
+    'recruiter_connection_invitations_queryset',
     'recruiter_talent_pool_jobs_queryset',
     'recruiter_talent_pool_queryset',
     'talent_suggestions_for_job',

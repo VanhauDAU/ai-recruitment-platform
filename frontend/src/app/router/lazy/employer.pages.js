@@ -9,6 +9,7 @@ export const EmployerLegalPage = lazy(() => import('@/pages/employer/marketing/L
 export const EmployerTalentPoolPage = lazy(() => import('@/pages/employer/candidates/TalentPool'))
 export const EmployerCandidateSearchPage = lazy(() => import('@/pages/employer/candidates/CandidateSearch'))
 export const EmployerCandidateBlocksPage = lazy(() => import('@/pages/employer/candidates/CandidateBlocks'))
+export const EmployerConnectionRequestsPage = lazy(() => import('@/pages/employer/candidates/ConnectionRequests'))
 export const EmployerApplicationReviewPage = lazy(() => import('@/pages/employer/review/ApplicationReview'))
 export const EmployerLoginPage = lazy(() => import('@/pages/employer/auth/Login'))
 export const EmployerRegisterPage = lazy(() => import('@/pages/employer/auth/Register'))

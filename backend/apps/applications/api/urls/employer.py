@@ -7,6 +7,7 @@ from ..views.candidate_search import (
     RecruiterCandidateSearchDetailView,
     RecruiterCandidateSearchInviteView,
     RecruiterCandidateSearchView,
+    RecruiterConnectionInvitationListView,
 )
 from ..views.cv_exports import (
     RecruiterApplicationCvExportDetailView,
@@ -75,6 +76,11 @@ urlpatterns = [
         'talent-pool/<str:public_id>/invite/',
         RecruiterTalentPoolInviteView.as_view(),
         name='recruiter-talent-pool-invite',
+    ),
+    path(
+        'connection-invitations/',
+        RecruiterConnectionInvitationListView.as_view(),
+        name='recruiter-connection-invitations',
     ),
     path(
         'candidate-search/',

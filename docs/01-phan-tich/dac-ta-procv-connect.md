@@ -200,6 +200,7 @@ Theo cổng, không có `/v2/`. `{id}` là `public_id`.
 | POST | `/api/employer/conversations/{id}/interviews/` | Đề xuất lịch hẹn |
 | POST | `/api/candidate/interviews/{id}/respond/` | Chấp nhận / từ chối / đề nghị giờ khác |
 | POST | `/api/employer/interviews/{id}/cancel/` | Hủy lịch hẹn |
+| GET | `/api/employer/connection-invitations/?campaign=&status=&invited_from=&invited_to=` | Lời mời kết nối NTD đã gửi từ Tìm CV (mã ẩn danh, tin, chiến dịch, trạng thái), theo người đang phụ trách tin; trang "Quản lý yêu cầu kết nối CV" |
 
 ## 10. Giao diện
 
@@ -208,6 +209,8 @@ Theo cổng, không có `/v2/`. `{id}` là `public_id`.
   dụng đã ứng tuyển" với nút Nhắn tin.
 - **NTD** `/tuyendung/app/procv-connect` trong workspace: danh sách hội thoại, khung chat, cột
   phải tóm tắt hồ sơ ứng tuyển và nút Đặt lịch phỏng vấn.
+- **NTD** `/tuyendung/app/yeu-cau-ket-noi-cv` (sidebar "Quản lý CV" → "Quản lý yêu cầu kết nối
+  CV"): lời mời đã gửi, lọc chiến dịch/trạng thái/thời gian gửi; đã đồng ý thì có nút Nhắn tin.
 - **Responsive:** desktop 3 cột; tablet 2 cột, cột phải thành ngăn kéo; mobile danh sách
   ↔ khung chat theo route, ngữ cảnh tin trong bottom sheet.
 - Khung soạn: Enter gửi, Shift+Enter xuống dòng; nút emoji; nút đính kèm (Gửi CV / Gửi tin

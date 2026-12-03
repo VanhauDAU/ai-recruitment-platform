@@ -2,6 +2,7 @@ from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.applications.models import CandidateSearchInvitation
+from apps.applications.services import candidate_code
 from apps.jobs.models import Job, JobLanguageRequirement
 from common.storage.media import media_url_from_value
 
@@ -99,6 +100,54 @@ class CandidateSearchInvitationSerializer(serializers.ModelSerializer):
 
     def get_company_logo_url(self, obj) -> str | None:
         return media_url_from_value(obj.job.company.logo_url, request=self.context.get('request'))
+
+
+class RecruiterConnectionInvitationQuerySerializer(serializers.Serializer):
+    """Bộ lọc danh sách lời mời kết nối NTD đã gửi; ngày dạng `YYYY-MM-DD`, tính cả hai đầu."""
+
+    campaign = serializers.CharField(max_length=50, required=False, allow_blank=True, default='')
+    status = serializers.ChoiceField(
+        choices=CandidateSearchInvitation.Status.values,
+        required=False,
+        allow_blank=True,
+        default='',
+    )
+    invited_from = serializers.DateField(required=False, default=None)
+    invited_to = serializers.DateField(required=False, default=None)
+
+    def validate(self, attrs):
+        start, end = attrs['invited_from'], attrs['invited_to']
+        if start and end and start > end:
+            raise serializers.ValidationError(
+                {'invited_to': _('Ngày kết thúc phải sau hoặc bằng ngày bắt đầu.')}
+            )
+        return attrs
+
+
+class _InvitationJobSerializer(serializers.Serializer):
+    public_id = serializers.CharField()
+    title = serializers.CharField()
+
+
+class _InvitationCampaignSerializer(serializers.Serializer):
+    public_id = serializers.CharField()
+    name = serializers.CharField()
+
+
+class RecruiterConnectionInvitationSerializer(serializers.ModelSerializer):
+    """Lời mời kết nối NTD đã gửi: ứng viên vẫn ẩn danh bằng mã như ở Tìm CV."""
+
+    code = serializers.SerializerMethodField()
+    job = _InvitationJobSerializer(read_only=True)
+    campaign = _InvitationCampaignSerializer(source='job.campaign', read_only=True, allow_null=True)
+
+    class Meta:
+        model = CandidateSearchInvitation
+        fields = ['public_id', 'code', 'job', 'campaign', 'status', 'invited_at', 'responded_at']
+        read_only_fields = fields
+
+    def get_code(self, obj) -> str:
+        return candidate_code(obj.job.company_id, obj.candidate_id)
 
 
 class CandidateSearchInvitationResponseSerializer(serializers.Serializer):

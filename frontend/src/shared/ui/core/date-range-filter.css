@@ -1,0 +1,64 @@
+/* Bảng chọn của DateRangeFilter (vào chunk của trang dùng nó, không vào CSS khởi tạo). */
+.ds-range-filter {
+  display: flex;
+  max-width: calc(100vw - 16px);
+  /* Màn thấp: cuộn trong popover, nút OK vẫn tới được. */
+  max-height: var(--available-height, 100vh);
+  overflow-y: auto;
+}
+.ds-range-filter__presets {
+  display: flex;
+  width: 160px;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 8px 0;
+  border-right: 1px solid var(--ds-line);
+  list-style: none;
+}
+.ds-range-filter__preset {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ds-fg);
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.ds-range-filter__preset:hover { background: var(--ds-subtle); }
+.ds-range-filter__preset:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: -2px; }
+.ds-range-filter__preset[aria-pressed='true'] { background: var(--ds-brand-strong); color: #ffffff; font-weight: 600; }
+.ds-range-filter__main { display: flex; min-width: 0; flex-direction: column; padding: 10px 12px; }
+.ds-range-filter__footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+}
+@media (max-width: 639px) {
+  .ds-range-filter { flex-direction: column; }
+  /* Mốc thành một hàng cuộn ngang để lịch và nút OK lên gần hơn. */
+  .ds-range-filter__presets {
+    width: auto;
+    flex-flow: row nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--ds-line);
+  }
+  .ds-range-filter__presets li { flex: none; }
+  .ds-range-filter__preset { min-height: 32px; padding: 0 10px; border: 1px solid var(--ds-line); border-radius: 999px; white-space: nowrap; }
+  .ds-range-filter__main { align-items: center; }
+  .ds-range-filter__footer { align-self: stretch; }
+}

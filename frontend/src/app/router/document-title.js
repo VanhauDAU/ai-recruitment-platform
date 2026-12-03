@@ -74,6 +74,7 @@ const EXACT_EMPLOYER_TITLES = new Map([
   [employerAppPath('/tin-tuyen-dung'), m.employer_workspace_title_jobs()],
   [employerAppPath('/tin-tuyen-dung/tao-moi'), m.employer_workspace_title_job_new()],
   [employerAppPath('/ho-so-ung-tuyen'), m.employer_workspace_title_applications()],
+  [employerAppPath('/yeu-cau-ket-noi-cv'), m.employer_workspace_title_connection_requests()],
   [employerAppPath('/lich-phong-van'), m.interview_page_title()],
   [employerAppPath('/ung-vien-bi-chan'), m.employer_workspace_title_candidate_blocks()],
   [employerAppPath('/kho-ung-vien'), m.employer_workspace_title_talent_pool()],
