@@ -8,6 +8,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — Menu quản trị: "Cần xử lý" chỉ hiện khi có việc
+
+- Nhóm "Cần xử lý" chỉ liệt kê hàng chờ đang có việc (số > 0) và ẩn hẳn khi mọi hàng chờ trống; chuông, bảng tổng quan và ⌘K vẫn tới được mọi hàng chờ. Nhóm hiện ra sau khi số liệu về vẫn tự mở nếu chưa nhóm nào mở.
+- Gạch ngăn nhóm trong menu (quản trị và NTD) mảnh hơn: thụt vào thẳng hàng chữ, nhạt hơn, khoảng cách quanh gạch còn một nửa.
+
 #### Changed — Cổng quản trị gọn hơn: menu, bảng không cuộn ngang, chi tiết ứng viên
 
 - Menu quản trị thu/mở mượt, mỗi lúc một nhóm (mở nhóm này thì nhóm kia tự thu), "Cần xử lý" mở sẵn ở trang tổng quan, gạch ngang nhẹ ngăn các nhóm.

@@ -40,6 +40,7 @@ import {
   findActiveAdminNavigation,
   flattenAdminNavigation,
   hasBadgeKey,
+  hideEmptyGroups,
   queueBadgeCounts,
 } from '../router/admin/admin-navigation'
 import { ADMIN_ROUTES } from '../router/admin/admin-routes.config'
@@ -131,10 +132,12 @@ export default function AdminWorkspaceLayout() {
     [adminAccess],
   )
   const { navigation, queueSummary } = useQueueBadges(baseNavigation, isAdmin)
-  const navItems = useMemo(() => toNavItems(navigation), [navigation])
+  // Sidebar ẩn hàng chờ trống; ⌘K vẫn tìm được mọi trang.
+  const sidebarNavigation = useMemo(() => hideEmptyGroups(navigation), [navigation])
+  const navItems = useMemo(() => toNavItems(sidebarNavigation), [sidebarNavigation])
   const destinations = useMemo(() => flattenAdminNavigation(navigation), [navigation])
-  const activeKey = findActiveAdminNavigation(navigation, pathname, search)?.key
-  const defaultOpenKey = navigation.find((node) => node.defaultOpen)?.key
+  const activeKey = findActiveAdminNavigation(sidebarNavigation, pathname, search)?.key
+  const defaultOpenKey = sidebarNavigation.find((node) => node.defaultOpen)?.key
   const palette = useAdminCommandPalette({ enabled: isAdmin })
   const isSuperuser = Boolean(adminAccess?.isSuperuser)
 
