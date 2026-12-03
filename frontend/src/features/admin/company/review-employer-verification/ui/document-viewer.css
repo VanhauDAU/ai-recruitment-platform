@@ -1,0 +1,29 @@
+/* Khung xem ảnh giấy tờ: nền caro để thấy vùng trong suốt, cao cố định để tính "vừa khung",
+   và chế độ toàn màn hình. */
+@layer components {
+  .document-viewer__canvas {
+    display: flex;
+    height: min(720px, 68vh);
+    min-height: 360px;
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid var(--ds-line);
+    border-radius: var(--ds-radius);
+    background:
+      linear-gradient(45deg, var(--ds-subtle) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--ds-subtle) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--ds-subtle) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--ds-subtle) 75%);
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-size: 16px 16px;
+    scrollbar-gutter: stable;
+  }
+  .document-viewer__canvas:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
+
+  .document-viewer:fullscreen {
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 16px;
+    background: var(--ds-canvas);
+  }
+  .document-viewer:fullscreen .document-viewer__canvas { height: auto; }
+}

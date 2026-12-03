@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import CompanyUpdateComparisonModal from './CompanyUpdateComparisonModal'
+import CompanyUpdateComparisonDialog from './CompanyUpdateComparisonDialog'
 
 const REQUEST = {
   company: { name: 'ACME' },
@@ -31,12 +31,13 @@ const REQUEST = {
 }
 
 function row(label) {
-  return screen.getByRole('rowheader', { name: label }).closest('[role="row"]')
+  return screen.getByText(label, { selector: 'strong' }).closest('tr')
 }
 
-describe('CompanyUpdateComparisonModal page content fields', () => {
-  it('labels and renders headline, culture, video, social links, benefits and offices', () => {
-    render(<CompanyUpdateComparisonModal open updateRequest={REQUEST} onClose={vi.fn()} />)
+describe('CompanyUpdateComparisonDialog page content fields', () => {
+  it('labels and renders headline, culture, video, social links, benefits and offices', async () => {
+    render(<CompanyUpdateComparisonDialog open updateRequest={REQUEST} onClose={vi.fn()} />)
+    await screen.findByRole('dialog', { name: 'Đối chiếu yêu cầu sửa thông tin công ty' })
 
     expect(within(row('Khẩu hiệu')).getByText('Xây phần mềm tử tế')).toBeInTheDocument()
     expect(within(row('Video giới thiệu')).getByText('https://youtu.be/dQw4w9WgXcQ')).toBeInTheDocument()
