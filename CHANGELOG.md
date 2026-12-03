@@ -17,7 +17,7 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 #### Added — Dải banner quảng bá trên Bảng tin nhà tuyển dụng
 
 - Vị trí banner mới `employer_dashboard` (migration `sitecontent.0015`): chỉ nhận loại ảnh + link, bắt buộc có link; ảnh khung 7:3, chuẩn 1400×600. Admin quản lý ở `/quan-tri/banner` như các vị trí khác: form chỉ còn tên (alt), ảnh (cắt 7:3), link, hẹn giờ và bật/tắt.
-- Bảng tin NTD hiện banner ngay dưới lời chào: 2 banner một trang từ 768px (1 trên điện thoại), tự chuyển trang mỗi 5 giây và quay vòng; dừng khi rê chuột, focus bàn phím, đang kéo, tab ẩn hoặc bật giảm chuyển động. Bấm banner mở link ở tab mới. Query banner tách khỏi query dashboard nên lỗi hoặc chưa có banner không ảnh hưởng phần còn lại.
+- Bảng tin NTD hiện banner ngay dưới lời chào: 2 banner một trang từ 768px (1 trên điện thoại), dải banner rộng tối đa 880px (mỗi banner ~434×186) để không chiếm chỗ số liệu, tự chuyển trang mỗi 5 giây và quay vòng; dừng khi rê chuột, focus bàn phím, đang kéo, tab ẩn hoặc bật giảm chuyển động. Bấm banner mở link ở tab mới. Query banner tách khỏi query dashboard nên lỗi hoặc chưa có banner không ảnh hưởng phần còn lại.
 - `usePagedDrag` chuyển sang `shared/hooks` (thêm tùy chọn `loop`) và `PagedTrack` sang `shared/ui` để cổng NTD dùng chung với trang chủ; trang ẩn của track được `inert`.
 #### Changed — Không tự xóa nhánh `dev` khi gộp PR "Dev"
 

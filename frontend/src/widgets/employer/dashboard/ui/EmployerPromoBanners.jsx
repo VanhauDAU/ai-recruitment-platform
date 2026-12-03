@@ -23,7 +23,7 @@ function isKeyboardFocus(element) {
 }
 
 const loading = (
-  <div className="promo-banners__page" aria-busy="true">
+  <div className="promo-banners promo-banners__page" aria-busy="true">
     <Skeleton height="auto" radius={8} className="promo-banners__skeleton" />
     <Skeleton height="auto" radius={8} className="promo-banners__skeleton promo-banners__skeleton-extra" />
   </div>

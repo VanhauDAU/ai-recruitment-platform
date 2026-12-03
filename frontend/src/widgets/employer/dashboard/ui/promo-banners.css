@@ -1,8 +1,10 @@
 /*
  * Dải banner quảng bá ở Bảng tin NTD: 2 banner một trang từ 768px, 1 banner trên điện thoại,
  * khung 7:3 (ảnh chuẩn 1400×600). Để CSS riêng thay vì utility mới để không đội CSS khởi tạo.
+ * Trang Bảng tin rộng tới 1600px nên dải banner chặn ở 880px (bằng trang hẹp): mỗi banner
+ * tối đa ~434×186, không lấn phần số liệu bên dưới.
  */
-.promo-banners { position: relative; }
+.promo-banners { position: relative; width: 100%; max-width: 880px; }
 .promo-banners__drag { cursor: grab; user-select: none; }
 .promo-banners__drag:active { cursor: grabbing; }
 .promo-banners__page { display: grid; gap: 12px; }
