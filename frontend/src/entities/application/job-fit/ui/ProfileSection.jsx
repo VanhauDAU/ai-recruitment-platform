@@ -33,7 +33,7 @@ const SECTIONS = {
 const BULLET = /^\s*[-–—•*·+▪●○■□✓✔➢►>]+\s*/
 
 /** Chữ có đường dẫn: đường dẫn thành link mở tab mới. */
-export function LinkedText({ text }) {
+function LinkedText({ text }) {
   return linkifyText(text).map((token, index) =>
     token.type === 'link' ? (
       <a key={index} className="fit-link" href={token.href} target="_blank" rel="noopener noreferrer nofollow">

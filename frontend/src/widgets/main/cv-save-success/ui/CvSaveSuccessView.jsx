@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRightIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, CircleCheckIcon, MapPinIcon, PencilIcon, RotateCwIcon, ShieldCheckIcon, StarIcon } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { toBlob } from 'html-to-image'
 import { Link } from 'react-router'
 import { CvDocumentPreview, cvKeys, getCv, getCvVersion } from '@/entities/cv/cv'
@@ -28,11 +28,10 @@ function versionDocument(version) {
 
 function SavedVersionImage({ version, title, onError }) {
   const sourceRef = useRef(null)
-  const onErrorRef = useRef(onError)
+  const reportError = useEffectEvent(() => onError())
   // Ảnh của mọi trang (trước đây chỉ chụp trang 1 nên CV 2 trang trông như 1 trang).
   const [imageUrls, setImageUrls] = useState([])
   const [pageIndex, setPageIndex] = useState(0)
-  onErrorRef.current = onError
 
   useEffect(() => {
     let active = true
@@ -88,7 +87,7 @@ function SavedVersionImage({ version, title, onError }) {
         }
         if (active) setImageUrls([...objectUrls])
       } catch {
-        if (active) onErrorRef.current()
+        if (active) reportError()
       }
     }
     capture()

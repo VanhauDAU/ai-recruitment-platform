@@ -62,8 +62,10 @@ export default function ApplicationInfoFields({
   const { setValue } = useFormContext()
   const [quickCreateOpen, setQuickCreateOpen] = useState(false)
   const maxDays = Number.isInteger(maxDeadlineDays) && maxDeadlineDays > 0 ? maxDeadlineDays : FALLBACK_MAX_DEADLINE_DAYS
-  const today = localDayKey(startOfDay())
-  const latest = localDayKey(addDays(new Date(), maxDays))
+  // Mốc ngày lúc mở form: hạn nộp từ hôm nay tới tối đa `maxDays` ngày sau.
+  const [openedAt] = useState(() => new Date())
+  const today = localDayKey(startOfDay(openedAt))
+  const latest = localDayKey(addDays(openedAt, maxDays))
 
   async function createCampaign(name) {
     const campaign = await onCreateCampaign(name)

@@ -84,15 +84,19 @@ export default function RichTextImageLibrary({
     }
   }, [onLoadImages, open, query, reloadKey])
 
-  useEffect(() => {
-    if (open) return
-    setSelected(null)
-    setAlt('')
-    setError('')
-    setActiveTab('library')
-    setExternalUrl('')
-    setExternalAlt('')
-  }, [open])
+  // Đóng hộp thoại: bỏ lựa chọn và chữ đang nhập ngay trong lần vẽ này, lần mở sau bắt đầu sạch.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (!open) {
+      setSelected(null)
+      setAlt('')
+      setError('')
+      setActiveTab('library')
+      setExternalUrl('')
+      setExternalAlt('')
+    }
+  }
 
   const choose = (item) => {
     setSelected(item)

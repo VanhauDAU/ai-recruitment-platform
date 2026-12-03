@@ -38,6 +38,8 @@ export default function JobDetail() {
   const { job, relatedJobs, loading, notFound } = useJobDetailPageData({ slug, companySlug, navigate })
   const [saved, toggleSaved, savePending] = useSavedJob(job?.public_id, job)
   const [applyOpen, setApplyOpen] = useState(false)
+  // Mỗi lần mở form ứng tuyển là một phiên mới: đổi `key` để modal bắt đầu từ state rỗng.
+  const [applySession, setApplySession] = useState(0)
   const [createAlertOpen, setCreateAlertOpen] = useState(false)
   const [reportOpen, setReportOpen] = useState(false)
   const isMobile = useMediaQuery('(max-width: 767.98px)')
@@ -78,6 +80,7 @@ export default function JobDetail() {
       toast.warning('Vui lòng chờ đủ 5 phút kể từ lần ứng tuyển gần nhất trước khi ứng tuyển lại.')
       return
     }
+    setApplySession((session) => session + 1)
     setApplyOpen(true)
   }
 
@@ -88,6 +91,8 @@ export default function JobDetail() {
       params.delete('ung-tuyen')
       return params
     }, { replace: true })
+    // Mở form là phản hồi cho tham số URL (kèm toast/nhắc đăng nhập), không phải state suy ra được.
+    // oxlint-disable-next-line react/set-state-in-effect
     if (isAcceptingApplications(job)) handleApply()
   }, [applyRequested, job, sessionLoading, applicationStatus.isLoading]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -201,6 +206,7 @@ export default function JobDetail() {
 
       <MobileActions isMobile={isMobile} onShowRelated={showRelatedTab} job={job} saved={saved} applicationStatus={applicationStatus} onApply={handleApply} onSave={handleSave} savePending={savePending} />
       <ApplyForJobModal
+        key={applySession}
         open={applyOpen}
         onClose={() => setApplyOpen(false)}
         jobPublicId={job.public_id}

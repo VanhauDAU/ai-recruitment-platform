@@ -32,7 +32,7 @@ const MIME_BY_EXTENSION = {
   xml: 'application/xml',
 }
 
-export function normalizeDocumentMimeType(value) {
+function normalizeDocumentMimeType(value) {
   const normalized = String(value || '').split(';', 1)[0].trim().toLowerCase()
   return MIME_ALIASES[normalized] || normalized
 }

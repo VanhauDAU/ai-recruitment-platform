@@ -1,5 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { getHomepageBestJobLocations, getHomepageBestJobs, jobKeys } from '@/entities/job/job'
 import {
   BEST_JOBS_PAGE_SIZE,
@@ -41,10 +41,12 @@ export default function useBestJobsData(categories, pageSize = BEST_JOBS_PAGE_SI
   const count = jobsData ? (jobsData.count ?? jobs.length) : 0
   const loading = jobsQuery.isFetching
 
-  // Restart animation mỗi lần có dữ liệu mới (giữ hành vi cũ).
-  useEffect(() => {
-    if (jobsData) setAnimKey((key) => key + 1)
-  }, [jobsData])
+  // Restart animation mỗi lần có dữ liệu mới (giữ hành vi cũ), ngay trong lần vẽ nhận dữ liệu.
+  const [animatedData, setAnimatedData] = useState(null)
+  if (jobsData && jobsData !== animatedData) {
+    setAnimatedData(jobsData)
+    setAnimKey((key) => key + 1)
+  }
 
   const totalPages = Math.max(1, Math.ceil(count / pageSize))
 

@@ -1,4 +1,5 @@
 import { CircleCheckIcon, TriangleAlertIcon } from 'lucide-react'
+import { useState } from 'react'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { whiteContrastRatio } from '../model/setting-values'
@@ -42,8 +43,9 @@ function SeoPreview({ values }) {
 }
 
 function CopyrightPreview({ values }) {
+  const [year] = useState(() => new Date().getFullYear())
   const text = String(values.footer_copyright || '')
-    .replaceAll('{year}', String(new Date().getFullYear()))
+    .replaceAll('{year}', String(year))
     .replaceAll('{site_name}', values.site_name || '')
   return text ? <p className="text-xs text-fg-subtle">{m.admin_settings_preview_copyright({ text })}</p> : null
 }

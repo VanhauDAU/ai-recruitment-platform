@@ -4,7 +4,7 @@
 const MEASUREMENT_ID = /^G-[A-Z0-9]{4,16}$/
 const SCRIPT_ID = 'procv-gtag'
 
-export const isMeasurementId = (id) => typeof id === 'string' && MEASUREMENT_ID.test(id)
+const isMeasurementId = (id) => typeof id === 'string' && MEASUREMENT_ID.test(id)
 
 /** Tải gtag.js một lần; gọi lại với cùng mã chỉ bật lại việc gửi. */
 export function enableGoogleAnalytics(id) {

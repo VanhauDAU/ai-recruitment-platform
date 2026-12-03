@@ -26,8 +26,6 @@ const api = vi.hoisted(() => ({
   createEmployerCompany: vi.fn(),
   createEmployerCompanyUpdateRequest: vi.fn(),
   changeEmployerCompanyUpdateRequestLifecycle: vi.fn(),
-  deleteEmployerCompanyImage: vi.fn(),
-  deleteEmployerCompanyLogo: vi.fn(),
   uploadEmployerCompanyDocument: vi.fn(),
   saveEmployerCompanyTradeNameWebsite: vi.fn(),
   uploadEmployerCompanyImage: vi.fn(),

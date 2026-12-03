@@ -40,10 +40,6 @@ export function desiredPositionValidationError(specializationIds = [], customPos
   return ''
 }
 
-export function limitDesiredSpecializationIds(ids = []) {
-  return ids.slice(0, MAX_DESIRED_SPECIALIZATIONS)
-}
-
 export function buildJobPreferenceTaxonomy(categories = []) {
   const childrenByParent = new Map()
   for (const category of categories) {

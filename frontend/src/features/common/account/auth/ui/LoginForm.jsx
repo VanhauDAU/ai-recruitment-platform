@@ -143,7 +143,8 @@ export default function LoginForm({
       )}
 
       <FormProvider {...form}>
-        <form noValidate className="auth-form" onSubmit={form.handleSubmit(submit, rejectInvalid)}>
+        {/* Bọc handleSubmit lúc gửi: `submit` đọc ref khóa gửi trùng, không đưa vào hàm chạy lúc render. */}
+        <form noValidate className="auth-form" onSubmit={(event) => form.handleSubmit(submit, rejectInvalid)(event)}>
           <FormField
             name="email"
             label={m.account_auth_email()}

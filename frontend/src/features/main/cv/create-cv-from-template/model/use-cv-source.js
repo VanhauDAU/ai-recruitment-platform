@@ -6,7 +6,7 @@
 // preview cũ vẫn hiện trong lúc tải bản mới, dữ liệu đến trễ (phiên đăng nhập,
 // danh sách vị trí) tự làm preview hiện ra mà không cần thao tác — lỗi CVT-0.
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { cvKeys, getMyCvs, importCvFile, retryCvImport, waitForCvImport } from '@/entities/cv/cv'
 import { cvTemplateKeys, CV_EXPERIENCE_BANDS, CV_LANGUAGES, DEFAULT_CV_EXPERIENCE_BAND, getCvPositionOptions } from '@/entities/cv/cv-template'
 import { useSession } from '@/entities/account/session'
@@ -39,7 +39,8 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
 
   const [selectedCvId, setSelectedCvId] = useState(null)
   const [submitting, setSubmitting] = useState(false)
-  const [autoCreate, setAutoCreate] = useState(false)
+  // Mỗi lần đăng nhập từ nút Tạo CV là một yêu cầu tự tạo (số thứ tự tăng dần).
+  const [autoCreateRequest, setAutoCreateRequest] = useState(0)
   const [uploadFile, setUploadFile] = useState(null)
   const [importCvId, setImportCvId] = useState(null)
   const [importError, setImportError] = useState('')
@@ -137,7 +138,7 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
     if (inFlight.current) return
     if (!isAuthenticated) {
       // Upload: tệp không giữ được qua đăng nhập nên chỉ mở hộp đăng nhập.
-      onRequireLogin?.(() => source !== 'upload' && setAutoCreate(true))
+      onRequireLogin?.(() => source !== 'upload' && setAutoCreateRequest((request) => request + 1))
       return
     }
     if (user?.role !== 'candidate') {
@@ -186,14 +187,14 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
   }
 
   // Đăng nhập xong ngay tại trang (lựa chọn vẫn nằm trên URL): tự bấm Tạo CV một
-  // lần khi phiên đã sẵn sàng và bản xem trước đã có.
-  const submitRef = useRef(submit)
-  useEffect(() => { submitRef.current = submit })
+  // lần cho mỗi yêu cầu, khi phiên đã sẵn sàng và bản xem trước đã có.
+  const handledAutoCreateRef = useRef(0)
+  const submitAfterLogin = useEffectEvent(() => submit())
   useEffect(() => {
-    if (!autoCreate || !isAuthenticated || !user || !canSubmit) return
-    setAutoCreate(false)
-    submitRef.current()
-  }, [autoCreate, isAuthenticated, user, canSubmit])
+    if (!autoCreateRequest || handledAutoCreateRef.current === autoCreateRequest || !isAuthenticated || !user || !canSubmit) return
+    handledAutoCreateRef.current = autoCreateRequest
+    submitAfterLogin()
+  }, [autoCreateRequest, isAuthenticated, user, canSubmit])
 
   return {
     languages: CV_LANGUAGES,

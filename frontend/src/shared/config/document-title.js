@@ -1,7 +1,7 @@
 import { m } from '@/shared/config/i18n'
 import { getCurrentPortal } from './portals'
 
-export const DEFAULT_SITE_TITLE = 'ProCV'
+const DEFAULT_SITE_TITLE = 'ProCV'
 export const NOT_FOUND_TITLE = m.title_not_found()
 
 const TITLE_SEPARATOR = ' | '

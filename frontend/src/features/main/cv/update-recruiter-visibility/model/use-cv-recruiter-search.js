@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   candidatePreferenceKeys,
   getRecruiterVisibility,
@@ -28,8 +28,13 @@ export function useCvRecruiterSearch(cv, { source = 'cv_library' } = {}) {
   const [updating, setUpdating] = useState(false)
   const [consentOpen, setConsentOpen] = useState(false)
   const consent = useQuery({ queryKey: candidatePreferenceKeys.recruiterVisibility, queryFn: getRecruiterVisibility, staleTime: 60_000 })
-  // Popup "Quản lý danh sách" có thể đổi cờ này ở nơi khác.
-  useEffect(() => setEnabled(Boolean(cv?.recruiter_searchable)), [cv?.recruiter_searchable])
+  // Popup "Quản lý danh sách" có thể đổi cờ này ở nơi khác: cờ trên CV đổi thì theo cờ mới.
+  const searchable = Boolean(cv?.recruiter_searchable)
+  const [syncedSearchable, setSyncedSearchable] = useState(searchable)
+  if (syncedSearchable !== searchable) {
+    setSyncedSearchable(searchable)
+    setEnabled(searchable)
+  }
 
   async function save(next) {
     setUpdating(true)

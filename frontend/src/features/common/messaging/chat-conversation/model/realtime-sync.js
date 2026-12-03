@@ -33,7 +33,7 @@ export function applyReadEvent({ detail, lists = [], myRole }, event) {
 }
 
 export const TYPING_VISIBLE_MS = 5_000
-export const TYPING_SEND_INTERVAL_MS = 3_000
+const TYPING_SEND_INTERVAL_MS = 3_000
 
 /** Whether a keystroke may send another `typing` signal (at most one per 3s). */
 export function shouldSendTyping(lastSentAt, now = Date.now()) {

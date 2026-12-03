@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value))
 
@@ -33,7 +33,12 @@ function hsvToHex({ h, s, v }) {
 export default function ThemeColorControl({ value, presets, onChange }) {
   const hsv = hexToHsv(value)
   const [hexDraft, setHexDraft] = useState(value.toUpperCase())
-  useEffect(() => setHexDraft(value.toUpperCase()), [value])
+  // Màu đổi từ nơi khác (bảng màu, thanh kéo, hoàn tác) → ô HEX hiện màu mới.
+  const [syncedValue, setSyncedValue] = useState(value)
+  if (syncedValue !== value) {
+    setSyncedValue(value)
+    setHexDraft(value.toUpperCase())
+  }
   const updateSaturationAndBrightness = useCallback((event) => {
     if (event.type === 'pointermove' && event.buttons !== 1) return
     const bounds = event.currentTarget.getBoundingClientRect()

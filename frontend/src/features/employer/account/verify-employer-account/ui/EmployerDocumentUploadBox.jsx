@@ -2,6 +2,7 @@ import { EyeIcon, FileTextIcon, XIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getUploadStatePresentation } from '@/shared/api/upload-session'
 import { m } from '@/shared/config/i18n'
+import { useObjectUrl } from '@/shared/hooks/use-object-urls'
 import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, FileDrop } from '@/shared/ui/core'
 
@@ -10,15 +11,8 @@ const fileKey = (file, index) => `${file.name}-${file.lastModified || 0}-${index
 const isWordFile = (file) => (file.type || '').includes('wordprocessingml') || /\.docx$/i.test(file.name)
 
 function SelectedFile({ file, disabled, onPreview, onRemove }) {
-  const [thumbnail, setThumbnail] = useState('')
   const isImage = (file.type || '').startsWith('image/')
-
-  useEffect(() => {
-    if (!isImage || typeof URL.createObjectURL !== 'function' || !(file instanceof Blob)) return undefined
-    const url = URL.createObjectURL(file)
-    setThumbnail(url)
-    return () => URL.revokeObjectURL(url)
-  }, [isImage, file])
+  const thumbnail = useObjectUrl(isImage && file instanceof Blob ? file : null)
 
   return (
     <li className="min-w-0 rounded-lg border border-line bg-surface p-2">

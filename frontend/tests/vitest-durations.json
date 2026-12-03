@@ -372,7 +372,6 @@
   "src/shared/ui/confirm-action/reason-presets.test.js": 0.08,
   "src/shared/ui/confirm-action/use-impact-confirmation.test.jsx": 1.02,
   "src/shared/ui/connect-kit/Avatar.test.jsx": 0.69,
-  "src/shared/ui/folder-tabs/FolderTabs.test.jsx": 0.98,
   "src/shared/ui/HelpTip.test.jsx": 1.91,
   "src/shared/ui/icons/DuotoneIcon.test.jsx": 0.6,
   "src/shared/ui/mascot/MascotEmpty.test.jsx": 1.05,

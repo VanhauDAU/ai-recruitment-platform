@@ -91,7 +91,7 @@ const cvCategoryItems = (type, prefix = '') => (categories) => categories
   .map((category) => ({ label: `${prefix}${category.name}`, to: `/mau-cv/${category.slug}` }))
 
 // Chuyển dữ liệu API thô thành mục menu cho từng `source`.
-export const NAVIGATION_SOURCES = {
+const NAVIGATION_SOURCES = {
   jobGroups: (categories) => categories
     .filter((category) => category.parent == null)
     .map((category) => ({ label: category.name, to: `/viec-lam?cat=${category.id}` })),

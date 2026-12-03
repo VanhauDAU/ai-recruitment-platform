@@ -1,5 +1,5 @@
 import { getIntlLocale } from '@/shared/config/i18n'
-export const ADMIN_JOB_STATUS = {
+const ADMIN_JOB_STATUS = {
   draft: { label: 'Nháp', color: 'default' },
   active: { label: 'Đang tuyển', color: 'green' },
   closed: { label: 'Ngừng tuyển', color: 'default' },

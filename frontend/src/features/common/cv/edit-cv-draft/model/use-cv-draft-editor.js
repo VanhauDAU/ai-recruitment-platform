@@ -2,9 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   createDocumentHistory,
   applyCvSample,
-  ensureBasicEditorDocument,
-  getCv,
-  getCvDraft,
   publishCvVersion,
   renameCv,
   updateCvProfile,
@@ -16,15 +13,8 @@ import {
   updateCvDraft,
   validateCvDocument,
 } from '@/entities/cv/cv'
+import { documentFromDraft, loadEditorDraft, newEditorSessionId, signature } from './cv-draft-document'
 import { useUnsavedChangesGuard } from './use-unsaved-changes-guard'
-
-function signature(document) {
-  return JSON.stringify(document)
-}
-
-function sessionId() {
-  return globalThis.crypto?.randomUUID?.() || `cv-editor-${Date.now()}`
-}
 
 export default function useCvDraftEditor(publicId) {
   const [document, setDocument] = useState(null)
@@ -42,7 +32,7 @@ export default function useCvDraftEditor(publicId) {
   const currentSignatureRef = useRef(null)
   const inFlightRef = useRef(null)
   const phaseRef = useRef('loading')
-  const clientSessionIdRef = useRef(sessionId())
+  const [clientSessionId] = useState(newEditorSessionId)
   const historyRef = useRef(createDocumentHistory())
   const loadGenerationRef = useRef(0)
   const pendingEditFlushersRef = useRef(new Set())
@@ -64,6 +54,32 @@ export default function useCvDraftEditor(publicId) {
     setPhaseState(nextPhase)
   }, [])
 
+  const setHistory = useCallback((nextHistory) => {
+    historyRef.current = nextHistory
+    setHistoryState(nextHistory)
+  }, [])
+
+  // Lỗi khi ghi lên máy chủ: 409 là xung đột phiên bản (khóa editor), còn lại là lỗi lưu.
+  const reportSaveFailure = useCallback((failure) => {
+    const conflict = failure.response?.status === 409
+    setError(conflict ? failure.response.data : failure)
+    setSavePhase(conflict ? 'conflict' : 'failed')
+  }, [setSavePhase])
+
+  // Máy chủ đã thay bản nháp (đổi mẫu, áp nội dung mẫu): nhận nó làm bản đã lưu mới nhất.
+  const adoptServerDraft = useCallback((draft, nextDocument, nextHistory) => {
+    const nextSignature = signature(nextDocument)
+    documentRef.current = nextDocument
+    currentSignatureRef.current = nextSignature
+    lockVersionRef.current = draft.lock_version
+    lastSavedSignatureRef.current = nextSignature
+    setHistory(nextHistory)
+    setDocument(nextDocument)
+    setAssets(draft.assets || {})
+    setSavedAt(new Date())
+    setSavePhase('saved')
+  }, [setHistory, setSavePhase])
+
   // Chỉ chạy khi người dùng lưu (hoặc trước thao tác cần bản nháp mới nhất trên
   // máy chủ): editor không còn tự động lưu sau mỗi lần sửa.
   const persistDraft = useCallback(() => {
@@ -79,7 +95,7 @@ export default function useCvDraftEditor(publicId) {
       publicId,
       snapshot,
       lockVersionRef.current,
-      clientSessionIdRef.current,
+      clientSessionId,
     ).then((draft) => {
       lockVersionRef.current = draft.lock_version
       lastSavedSignatureRef.current = snapshotSignature
@@ -89,60 +105,49 @@ export default function useCvDraftEditor(publicId) {
       setSavePhase(hasNewerChanges ? 'unsaved' : 'saved')
       return true
     }).catch((saveError) => {
-      if (saveError.response?.status === 409) {
-        setError(saveError.response.data)
-        setSavePhase('conflict')
-      } else {
-        setError(saveError)
-        setSavePhase('failed')
-      }
+      reportSaveFailure(saveError)
       return false
     }).finally(() => {
       if (inFlightRef.current === request) inFlightRef.current = null
     })
     inFlightRef.current = request
     return request
-  }, [publicId, setSavePhase])
+  }, [clientSessionId, publicId, reportSaveFailure, setSavePhase])
 
-  const load = useCallback(async () => {
+  // Lần tải mới nhất thắng: kết quả của lần tải cũ hơn về sau bị bỏ qua.
+  const fetchDraft = useCallback(() => {
     const generation = ++loadGenerationRef.current
+    return loadEditorDraft(publicId).then((loaded) => {
+      if (generation !== loadGenerationRef.current) return
+      const { draft } = loaded
+      documentRef.current = loaded.document
+      currentSignatureRef.current = loaded.documentSignature
+      lockVersionRef.current = draft.lock_version
+      lastSavedSignatureRef.current = loaded.savedSignature
+      setDocument(loaded.document)
+      setCv(loaded.cv)
+      setAssets(draft.assets || {})
+      setSavedAt(draft.updated_at ? new Date(draft.updated_at) : null)
+      setHistory(createDocumentHistory())
+      setSavePhase(loaded.needsNormalizationSync ? 'unsaved' : 'saved')
+      if (loaded.needsNormalizationSync) persistDraft()
+    }).catch((loadError) => {
+      if (generation !== loadGenerationRef.current) return
+      setError(loadError)
+      setSavePhase('failed')
+    })
+  }, [persistDraft, publicId, setHistory, setSavePhase])
+
+  // Lần đầu state khởi tạo đã là "đang tải" (trang đặt key theo publicId nên đổi CV là
+  // mount mới); tải lại theo yêu cầu (sau xung đột) thì xóa trạng thái cũ trước.
+  useEffect(() => { fetchDraft() }, [fetchDraft])
+  const reloadDraft = useCallback(() => {
     setSavePhase('loading')
     setError(null)
     setLastVersion(null)
     setValidationErrors([])
-    try {
-      const [nextCv, draft] = await Promise.all([getCv(publicId), getCvDraft(publicId)])
-      if (generation !== loadGenerationRef.current) return
-      const rawDocument = {
-        schema_version: draft.schema_version,
-        content_json: draft.content_json,
-        layout_json: draft.layout_json,
-        style_json: draft.style_json,
-      }
-      const normalized = ensureBasicEditorDocument(rawDocument)
-      // Bản nháp cũ thiếu cấu trúc cơ bản được chuẩn hóa và đồng bộ một lần.
-      const needsNormalizationSync = signature(normalized) !== signature(rawDocument)
-      documentRef.current = normalized
-      currentSignatureRef.current = signature(normalized)
-      lockVersionRef.current = draft.lock_version
-      lastSavedSignatureRef.current = needsNormalizationSync ? signature(rawDocument) : signature(normalized)
-      setDocument(normalized)
-      setCv(nextCv)
-      setAssets(draft.assets || {})
-      setSavedAt(draft.updated_at ? new Date(draft.updated_at) : null)
-      const nextHistory = createDocumentHistory()
-      historyRef.current = nextHistory
-      setHistoryState(nextHistory)
-      setSavePhase(needsNormalizationSync ? 'unsaved' : 'saved')
-      if (needsNormalizationSync) persistDraft()
-    } catch (loadError) {
-      if (generation !== loadGenerationRef.current) return
-      setError(loadError)
-      setSavePhase('failed')
-    }
-  }, [persistDraft, publicId, setSavePhase])
-
-  useEffect(() => { load() }, [load])
+    return fetchDraft()
+  }, [fetchDraft, setSavePhase])
 
   useUnsavedChangesGuard({
     documentRef,
@@ -170,21 +175,18 @@ export default function useCvDraftEditor(publicId) {
     if (next === current) return
     const nextSignature = signature(next)
     if (nextSignature === (currentSignatureRef.current ?? signature(current))) return
-    const nextHistory = recordDocumentCommand(historyRef.current, current, next, commandLabel, undefined, options)
-    historyRef.current = nextHistory
-    setHistoryState(nextHistory)
+    setHistory(recordDocumentCommand(historyRef.current, current, next, commandLabel, undefined, options))
     showDocument(next, nextSignature)
-  }, [showDocument])
+  }, [setHistory, showDocument])
 
   const travel = useCallback((move) => {
     flushPendingEdits()
     if (phaseRef.current === 'conflict') return
     const result = move(historyRef.current)
     if (!result.document) return
-    historyRef.current = result.history
-    setHistoryState(result.history)
+    setHistory(result.history)
     showDocument(result.document)
-  }, [flushPendingEdits, showDocument])
+  }, [flushPendingEdits, setHistory, showDocument])
 
   const undo = useCallback(() => travel(undoDocumentCommand), [travel])
   const redo = useCallback(() => travel(redoDocumentCommand), [travel])
@@ -232,16 +234,10 @@ export default function useCvDraftEditor(publicId) {
       setSavePhase('saved')
       return version
     } catch (saveError) {
-      if (saveError.response?.status === 409) {
-        setError(saveError.response.data)
-        setSavePhase('conflict')
-      } else {
-        setError(saveError)
-        setSavePhase('failed')
-      }
+      reportSaveFailure(saveError)
       return null
     }
-  }, [flushPendingEdits, publicId, persistDraft, setSavePhase])
+  }, [flushPendingEdits, publicId, persistDraft, reportSaveFailure, setSavePhase])
 
   const switchTemplate = useCallback(async (templatePublicId) => {
     flushPendingEdits()
@@ -255,39 +251,17 @@ export default function useCvDraftEditor(publicId) {
         publicId,
         templatePublicId,
         lockVersionRef.current,
-        clientSessionIdRef.current,
+        clientSessionId,
       )
-      const nextDocument = {
-        schema_version: result.draft.schema_version,
-        content_json: result.draft.content_json,
-        layout_json: result.draft.layout_json,
-        style_json: result.draft.style_json,
-      }
-      documentRef.current = nextDocument
-      currentSignatureRef.current = signature(nextDocument)
-      lockVersionRef.current = result.draft.lock_version
-      lastSavedSignatureRef.current = signature(nextDocument)
-      setDocument(nextDocument)
+      adoptServerDraft(result.draft, documentFromDraft(result.draft), createDocumentHistory())
       setCv(result.cv)
-      setAssets(result.draft.assets || {})
-      setSavedAt(new Date())
-      const nextHistory = createDocumentHistory()
-      historyRef.current = nextHistory
-      setHistoryState(nextHistory)
       setValidationErrors([])
-      setSavePhase('saved')
       return result
     } catch (switchError) {
-      if (switchError.response?.status === 409) {
-        setError(switchError.response.data)
-        setSavePhase('conflict')
-      } else {
-        setError(switchError)
-        setSavePhase('failed')
-      }
+      reportSaveFailure(switchError)
       return null
     }
-  }, [flushPendingEdits, publicId, persistDraft, setSavePhase])
+  }, [adoptServerDraft, clientSessionId, flushPendingEdits, publicId, persistDraft, reportSaveFailure, setSavePhase])
 
   const applySample = useCallback(async (sampleContentPublicId) => {
     flushPendingEdits()
@@ -301,25 +275,10 @@ export default function useCvDraftEditor(publicId) {
         publicId,
         sampleContentPublicId,
         lockVersionRef.current,
-        clientSessionIdRef.current,
+        clientSessionId,
       )
-      const nextDocument = {
-        schema_version: draft.schema_version,
-        content_json: draft.content_json,
-        layout_json: draft.layout_json,
-        style_json: draft.style_json,
-      }
-      const nextHistory = recordDocumentCommand(historyRef.current, before, nextDocument, 'Áp dụng nội dung mẫu')
-      historyRef.current = nextHistory
-      setHistoryState(nextHistory)
-      documentRef.current = nextDocument
-      currentSignatureRef.current = signature(nextDocument)
-      lockVersionRef.current = draft.lock_version
-      lastSavedSignatureRef.current = signature(nextDocument)
-      setDocument(nextDocument)
-      setAssets(draft.assets || {})
-      setSavedAt(new Date())
-      setSavePhase('saved')
+      const nextDocument = documentFromDraft(draft)
+      adoptServerDraft(draft, nextDocument, recordDocumentCommand(historyRef.current, before, nextDocument, 'Áp dụng nội dung mẫu'))
       return draft
     } catch (sampleError) {
       if (sampleError.response?.status === 409) setSavePhase('conflict')
@@ -327,7 +286,7 @@ export default function useCvDraftEditor(publicId) {
       setError(sampleError.response?.data || sampleError)
       return null
     }
-  }, [flushPendingEdits, publicId, persistDraft, setSavePhase])
+  }, [adoptServerDraft, clientSessionId, flushPendingEdits, publicId, persistDraft, setSavePhase])
 
   const rename = useCallback(async (title) => {
     const nextCv = await renameCv(publicId, title)
@@ -358,14 +317,13 @@ export default function useCvDraftEditor(publicId) {
     savedAt,
     canUndo: history.past.length > 0,
     canRedo: history.future.length > 0,
-    lockVersion: lockVersionRef.current,
     updateDocument,
     registerPendingEdit,
     flushPendingEdits,
     undo,
     redo,
     retrySave,
-    reloadDraft: load,
+    reloadDraft,
     saveDraft,
     saveVersion: () => commitVersion(false),
     publishVersion: () => commitVersion(true),

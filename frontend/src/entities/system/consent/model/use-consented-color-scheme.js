@@ -8,15 +8,17 @@ export function useConsentedColorScheme() {
   // Không còn lựa chọn đã lưu thì luôn quay về nền sáng. Không tự suy từ
   // giao diện hệ điều hành, để việc xóa `color-scheme` có kết quả rõ ràng.
   const [scheme, setScheme] = useState('light')
+  const canStore = status === 'ready' && consent.preferences
+  // Vừa được phép lưu (đồng ý cookie tùy chọn): lấy lại lựa chọn cũ ngay trong lần vẽ này.
+  const [restoredFor, setRestoredFor] = useState(false)
+  if (canStore !== restoredFor) {
+    setRestoredFor(canStore)
+    const stored = canStore ? localStorage.getItem(STORAGE_KEY) : null
+    if (stored === 'light' || stored === 'dark') setScheme(stored)
+  }
 
   useEffect(() => {
-    if (status !== 'ready') return
-    if (!consent.preferences) {
-      localStorage.removeItem(STORAGE_KEY)
-      return
-    }
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored === 'light' || stored === 'dark') setScheme(stored)
+    if (status === 'ready' && !consent.preferences) localStorage.removeItem(STORAGE_KEY)
   }, [consent.preferences, status])
 
   useEffect(() => {

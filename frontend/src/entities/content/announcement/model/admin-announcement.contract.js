@@ -99,7 +99,7 @@ function number(value, fallback = 0) {
   return Number.isFinite(parsed) ? parsed : fallback
 }
 
-export function normalizeAdminAnnouncementListItem(value = {}) {
+function normalizeAdminAnnouncementListItem(value = {}) {
   return {
     public_id: text(value.public_id),
     internal_name: text(value.internal_name),

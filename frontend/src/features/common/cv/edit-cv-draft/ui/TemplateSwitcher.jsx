@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeftRightIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { cvTemplateKeys, getCvTemplate, getCvTemplates } from '@/entities/cv/cv-template'
 import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
 import { Button, LoadingState, Select, SkeletonBlock } from '@/shared/ui/core'
@@ -12,8 +12,12 @@ export default function TemplateSwitcher({ currentTemplatePublicId, locale, disa
   const [busy, setBusy] = useState(false)
   const loading = busy || templatesQuery.isLoading
   const [confirmation, setConfirmation] = useState(null)
-
-  useEffect(() => setSelected(currentTemplatePublicId), [currentTemplatePublicId])
+  // Mẫu hiện tại đổi (vừa áp dụng xong) → lựa chọn về đúng mẫu đó ngay trong lần render này.
+  const [syncedTemplateId, setSyncedTemplateId] = useState(currentTemplatePublicId)
+  if (syncedTemplateId !== currentTemplatePublicId) {
+    setSyncedTemplateId(currentTemplatePublicId)
+    setSelected(currentTemplatePublicId)
+  }
 
   const options = templates.map((template) => ({ value: template.public_id, label: template.display_name }))
   const applyTemplate = async () => {

@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useState } from 'react'
 import { toast } from '@/shared/lib/toast'
 import { useConsent } from '@/entities/system/consent'
 import { CookieConsentBanner, CookiePreferencesModal } from '@/features/common/privacy/cookie-consent'
@@ -11,9 +11,7 @@ export default function CookieConsentLayer() {
   const [saving, setSaving] = useState(false)
   // Mount the lazy modal on first open and keep it, so closing still animates.
   const [modalMounted, setModalMounted] = useState(false)
-  useEffect(() => {
-    if (settingsOpen) setModalMounted(true)
-  }, [settingsOpen])
+  if (settingsOpen && !modalMounted) setModalMounted(true)
 
   function sameConsent(left, right) {
     return ['preferences', 'analytics', 'marketing'].every((key) => left?.[key] === right?.[key])

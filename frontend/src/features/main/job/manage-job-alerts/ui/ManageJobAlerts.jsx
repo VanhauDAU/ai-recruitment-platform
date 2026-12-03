@@ -1,6 +1,6 @@
 import { RotateCwIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import {
   candidateJobAlertKeys,
@@ -42,7 +42,7 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
   const [editor, setEditor] = useState(null)
   const [emailUnverified, setEmailUnverified] = useState(!user?.email_verified)
   const [preferenceIssue, setPreferenceIssue] = useState('')
-  const openedFromRoute = useRef(false)
+  const [routeOpenHandled, setRouteOpenHandled] = useState(false)
 
   const alertListKey = candidateJobAlertKeys.list()
   const preferenceKey = candidateNotificationPreferenceKeys.preferences()
@@ -62,16 +62,19 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
     enabled: editor?.mode === 'edit',
   })
 
-  useEffect(() => {
-    if (!openCreateOnMount || openedFromRoute.current || alertsQuery.isPending) return
-    openedFromRoute.current = true
-    if (emailUnverified || alertsQuery.isError || (alertsQuery.data?.remaining ?? 0) <= 0) return
-    setEditor({ mode: 'create', initialValues: jobAlertFormValues(initialCreateValues) })
-  }, [alertsQuery.data?.remaining, alertsQuery.isError, alertsQuery.isPending, emailUnverified, initialCreateValues, openCreateOnMount])
+  // Mở từ đường dẫn "tạo thông báo": khi danh sách tải xong thì mở form một lần (nếu còn lượt).
+  if (openCreateOnMount && !routeOpenHandled && !alertsQuery.isPending) {
+    setRouteOpenHandled(true)
+    const canCreate = !emailUnverified && !alertsQuery.isError && (alertsQuery.data?.remaining ?? 0) > 0
+    if (canCreate) setEditor({ mode: 'create', initialValues: jobAlertFormValues(initialCreateValues) })
+  }
 
-  useEffect(() => {
+  // Phiên vừa báo email đã xác thực: bỏ cảnh báo chưa xác thực.
+  const [verifiedSeen, setVerifiedSeen] = useState(user?.email_verified)
+  if (verifiedSeen !== user?.email_verified) {
+    setVerifiedSeen(user?.email_verified)
     if (user?.email_verified) setEmailUnverified(false)
-  }, [user?.email_verified])
+  }
 
   const preferenceMutation = useMutation({
     mutationKey: candidateNotificationPreferenceMutationKey,

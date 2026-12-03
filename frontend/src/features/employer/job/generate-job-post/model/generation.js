@@ -1,6 +1,6 @@
 import { m, getLocale } from '@/shared/config/i18n'
 export const AI_JOB_MODES = new Set(['ai_brief', 'jd_text'])
-export const TERMINAL_GENERATION_STATUSES = new Set(['completed', 'failed', 'cancelled'])
+const TERMINAL_GENERATION_STATUSES = new Set(['completed', 'failed', 'cancelled'])
 
 const PHASE_COPY = {
   queued: m.employer_job_ai_phase_queued,
@@ -36,7 +36,7 @@ export function getGenerationListFieldError(value) {
   return ''
 }
 
-export function createGenerationIdempotencyKey() {
+function createGenerationIdempotencyKey() {
   if (typeof globalThis.crypto?.randomUUID === 'function') return globalThis.crypto.randomUUID()
   return `job-ai-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`
 }

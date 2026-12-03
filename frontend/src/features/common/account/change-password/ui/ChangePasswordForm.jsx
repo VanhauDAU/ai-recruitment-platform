@@ -20,7 +20,13 @@ const SERVER_FIELDS = ['current_password', 'email_code', 'password']
 function EmailCodeField({ email, initialWait = 0 }) {
   const [wait, setWait] = useState(initialWait)
   const [sent, setSent] = useState(false)
-  useEffect(() => setWait(initialWait), [initialWait])
+  // Máy chủ báo thời gian chờ mới: đếm lại từ đó ngay trong lần vẽ này.
+  const [syncedWait, setSyncedWait] = useState(initialWait)
+  if (syncedWait !== initialWait) {
+    setSyncedWait(initialWait)
+    setWait(initialWait)
+  }
+
   useEffect(() => {
     if (wait <= 0) return undefined
     const timer = window.setTimeout(() => setWait((value) => value - 1), 1000)

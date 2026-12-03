@@ -1,5 +1,5 @@
 import { InboxIcon } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, FileDrop } from '@/shared/ui/core'
 import { m } from '@/shared/config/i18n'
@@ -171,15 +171,19 @@ export default function AvatarUploadModal({
   const [draftZoom, setDraftZoom] = useState(() => normalizedZoom(zoom))
   const activeAvatar = removed ? null : (uploaded || avatar)
 
-  useEffect(() => {
-    if (!open) {
+  // Đóng hộp thoại thì bỏ ảnh vừa tải/xóa chưa hoàn tất; mở ra thì vùng cắt theo ảnh
+  // đang dùng trên CV. Cập nhật ngay khi render thay vì chờ effect.
+  const [synced, setSynced] = useState({ open, position, zoom })
+  if (synced.open !== open || synced.position !== position || synced.zoom !== zoom) {
+    setSynced({ open, position, zoom })
+    if (open) {
+      setDraftPosition(normalizedPosition(position))
+      setDraftZoom(normalizedZoom(zoom))
+    } else {
       setUploaded(null)
       setRemoved(false)
-      return
     }
-    setDraftPosition(normalizedPosition(position))
-    setDraftZoom(normalizedZoom(zoom))
-  }, [open, position, zoom])
+  }
 
   const imageUrl = activeAvatar?.url
   const imageStyle = useMemo(() => cropImageStyle(draftPosition, draftZoom), [draftPosition, draftZoom])

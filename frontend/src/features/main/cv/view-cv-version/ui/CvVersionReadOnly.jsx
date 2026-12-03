@@ -29,17 +29,18 @@ function CopyLinkAction() {
 
 // Trang xem CV toàn màn hình: thanh thao tác mảnh ở trên, CV A4 ở giữa nền ảnh.
 function CvVersionReadOnly({ load, inaccessibleMessage, shareToken, renderActions }) {
-  const [data, setData] = useState(null)
-  const [error, setError] = useState(false)
+  // Kết quả gắn với hàm tải đã sinh ra nó: đổi CV/link thì kết quả cũ tự bị bỏ qua.
+  const [result, setResult] = useState(null)
+  const current = result?.load === load ? result : null
+  const data = current?.data || null
+  const error = Boolean(current?.error)
 
   useEffect(() => {
     let active = true
-    setData(null)
-    setError(false)
     load().then((response) => {
-      if (active) setData(response)
+      if (active) setResult({ load, data: response })
     }).catch(() => {
-      if (active) setError(true)
+      if (active) setResult({ load, error: true })
     })
     return () => { active = false }
   }, [load])

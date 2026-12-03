@@ -7,6 +7,7 @@ import {
   getAdminEmployerDocumentContent,
 } from '@/entities/company/admin-employer-verification'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { useObjectUrl } from '@/shared/hooks/use-object-urls'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Button, EmptyState, IconButton, LinkButton, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
@@ -30,7 +31,7 @@ export default function DocumentPreviewPanel({ verificationCase, document }) {
     refetchOnReconnect: false,
   })
   const blob = query.data?.blob
-  const [objectUrl, setObjectUrl] = useState('')
+  const objectUrl = useObjectUrl(blob)
   const [brokenImageUrl, setBrokenImageUrl] = useState('')
   const [downloading, setDownloading] = useState(false)
   const contentType = resolveDocumentMimeType({
@@ -51,16 +52,6 @@ export default function DocumentPreviewPanel({ verificationCase, document }) {
     queryKey: adminEmployerVerificationKeys.detail(caseId),
     exact: true,
   }), [queryClient, caseId])
-
-  useEffect(() => {
-    if (!blob) return undefined
-    const url = URL.createObjectURL(blob)
-    setObjectUrl(url)
-    return () => {
-      URL.revokeObjectURL(url)
-      setObjectUrl('')
-    }
-  }, [blob])
 
   // Mỗi lần mở giấy tờ backend ghi một sự kiện kiểm toán; tải lại hồ sơ để lịch sử có ngay.
   useEffect(() => {

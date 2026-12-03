@@ -66,17 +66,6 @@ export async function uploadEmployerDataProcessingAgreement(file, options = {}) 
   return uploadEmployerCompanyDocument('data_processing_agreement', file, options)
 }
 
-export async function previewEmployerDataProcessingAgreement(file) {
-  const formData = new FormData()
-  formData.append('file', file)
-  const { data } = await api.post(
-    '/employer/company/documents/preview/',
-    formData,
-    { responseType: 'blob' },
-  )
-  return data
-}
-
 export async function uploadEmployerCompanyDocument(docType, file, options = {}) {
   const purpose = options.updateRequest
     ? 'employer_company_update'
@@ -123,11 +112,6 @@ export async function getEmployerCompanyDocumentContent(document) {
 
 export async function getEmployerIndustries() {
   const { data } = await api.get('/employer/industries/all/')
-  return data?.results || data || []
-}
-
-export async function searchEmployerCompanies(query) {
-  const { data } = await api.get('/employer/company/search/', { params: { q: query } })
   return data?.results || data || []
 }
 
@@ -182,20 +166,6 @@ export function uploadEmployerCompanyImage(file, options) {
 
 export function uploadEmployerCompanyCover(file, options) {
   return uploadEmployerCompanyMedia('/employer/company/cover/', file, PHOTO_MAX_SIZE, options)
-}
-
-export async function deleteEmployerCompanyCover() {
-  const { data } = await api.delete('/employer/company/cover/')
-  return data
-}
-
-export async function deleteEmployerCompanyLogo() {
-  const { data } = await api.delete('/employer/company/logo/')
-  return data
-}
-
-export async function deleteEmployerCompanyImage(id) {
-  await api.delete(`/employer/company/images/${id}/`)
 }
 
 export async function getEmployerCompanyUpdateRequests({ scope } = {}) {

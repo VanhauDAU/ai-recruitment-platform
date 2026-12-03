@@ -34,6 +34,8 @@ export default function TemplateCatalog() {
   const [params, setParams] = useSearchParams()
   const { locale, shortLabel: localeLabel, path: basePath } = catalogLocaleFromPath(pathname)
   const [selection, setSelection] = useState(null)
+  // Năm hiện tại trong tiêu đề/H1: đọc đồng hồ một lần khi mở trang, không mỗi lần render.
+  const [year] = useState(() => new Date().getFullYear())
   const sentinelRef = useRef(null)
   const layoutFilter = { anh: PHOTO_PARAMS[params.get('anh')] ? params.get('anh') : null, cot: ['1', '2'].includes(params.get('cot')) ? params.get('cot') : null }
 
@@ -64,7 +66,7 @@ export default function TemplateCatalog() {
   useDocumentMetadata(
     {
       // Khớp H1 của CatalogHeader và SEO shell server.
-      title: ['Mẫu CV xin việc', localeLabel, activeCategory?.name, 'chuẩn', new Date().getFullYear()]
+      title: ['Mẫu CV xin việc', localeLabel, activeCategory?.name, 'chuẩn', year]
         .filter(Boolean).join(' '),
       description: activeCategory
         ? `Khám phá mẫu CV ${localeLabel} ${activeCategory.name}, dễ chỉnh sửa và dùng ngay.`
@@ -106,7 +108,6 @@ export default function TemplateCatalog() {
     navigate({ pathname: catalogPathForCategory(newBase, activeCategory?.slug || null), search: params.toString() }, { replace: true })
   }
 
-  const year = new Date().getFullYear()
   const subtitle = loading
     ? 'Đang tải các mẫu CV phù hợp…'
     : `Tuyển chọn ${count} mẫu CV đa dạng phong cách, giúp bạn tạo dấu ấn cá nhân và kết nối mạnh mẽ hơn với nhà tuyển dụng.`

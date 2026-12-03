@@ -1,5 +1,6 @@
 import { BarChart3Icon, BotIcon, Building2Icon, FileTextIcon, UsersIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { GoogleReCaptchaProvider } from 'react-google-recaptcha-v3'
 import { Outlet, useLocation } from 'react-router'
 import { formatNumber, jobQueries } from '@/entities/job/job'
@@ -73,6 +74,7 @@ export default function EmployerAuthLayout() {
   const { pathname } = useLocation()
   const { siteName } = useSiteSettings()
   const isWide = pathname.endsWith('/dang-ky') || pathname.endsWith('/hoan-thien-ho-so')
+  const [year] = useState(() => new Date().getFullYear())
 
   return (
     <GoogleReCaptchaProvider reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}>
@@ -85,7 +87,8 @@ export default function EmployerAuthLayout() {
             </div>
           </main>
           <footer className="px-4 py-5 text-center text-xs leading-5 text-fg-faint sm:px-6">
-            © {new Date().getFullYear()} {siteName}. {m.employer_workspace_auth_footer_tagline()}
+            © {year} {siteName}.
+ {m.employer_workspace_auth_footer_tagline()}
           </footer>
         </div>
         <PlatformStatsVisual siteName={siteName} />

@@ -22,7 +22,7 @@ const STEP_VALIDATORS = {
   consent: () => '',
 }
 
-export function stepError(step, values) {
+function stepError(step, values) {
   return STEP_VALIDATORS[step?.id]?.(values) ?? ''
 }
 

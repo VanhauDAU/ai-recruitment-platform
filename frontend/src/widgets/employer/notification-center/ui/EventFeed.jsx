@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import { m } from '@/shared/config/i18n'
+import { useNow } from '@/shared/hooks/use-now'
 import { cx } from '@/shared/lib/cx'
 import {
   formatClockTime,
@@ -106,10 +107,11 @@ export function EventDayGroups({ items, timeOf, renderRow }) {
 const SEVERITY_DOTS = { warning: 'bg-warning', danger: 'bg-danger' }
 
 function EventTime({ time }) {
-  const today = localDayKey(time) === localDayKey(new Date())
+  const now = useNow()
+  const today = localDayKey(time) === localDayKey(now)
   return (
     <time dateTime={time} title={formatDateTime(time)} className="whitespace-nowrap text-xs tabular-nums text-fg-subtle">
-      {today ? formatTimeAgo(time) : formatClockTime(time)}
+      {today ? formatTimeAgo(time, now) : formatClockTime(time)}
     </time>
   )
 }

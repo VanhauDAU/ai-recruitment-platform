@@ -2,7 +2,7 @@
 export const KNOWLEDGE_FILTER_KEYS = ['q', 'category', 'type', 'lifecycle', 'revision_status', 'review_due', 'published', 'ordering']
 
 // Mỗi ô tổng quan là một bộ lọc; chọn ô này thì bỏ lọc của ô khác.
-export const KNOWLEDGE_VIEWS = {
+const KNOWLEDGE_VIEWS = {
   all: {},
   published: { published: 'true' },
   drafts: { revision_status: 'DRAFT' },

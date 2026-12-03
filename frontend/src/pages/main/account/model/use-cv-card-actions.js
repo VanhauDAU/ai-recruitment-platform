@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createCvSharedLink, deleteCv, duplicateCv, renameCv, setDefaultCv } from '@/entities/cv/cv'
 import { toast } from '@/shared/lib/toast'
 
@@ -12,11 +12,13 @@ export function useCvCardActions(cv, onRefresh) {
   const [isDeleting, setIsDeleting] = useState(false)
 
   // Đồng bộ lại khi danh sách bên ngoài refresh và truyền cv mới xuống.
-  useEffect(() => {
+  const [syncedCv, setSyncedCv] = useState(cv)
+  if (syncedCv !== cv) {
+    setSyncedCv(cv)
     setIsMainCv(cv.is_default || false)
     setTitle(cv.title || '')
     setNewTitle(cv.title || '')
-  }, [cv])
+  }
 
   const toggleMain = async () => {
     const nextState = !isMainCv

@@ -24,7 +24,7 @@ const URL_PATTERN = new RegExp(String.raw`(?:https?:\/\/|www\.)[^\s<>"'\`]+|(?:[
 const GLUED_BEFORE = /[\p{L}\p{N}_@./]/u
 const TRAILING = /[.,;:!?)\]}>…]+$/
 
-export function linkKind(href) {
+function linkKind(href) {
   const host = new URL(href).hostname.toLowerCase().replace(/^(www|m)\./, '')
   const domain = Object.keys(PROFILE_SITES).find((site) => host === site || host.endsWith(`.${site}`))
   return domain ? PROFILE_SITES[domain] : 'website'

@@ -2,7 +2,7 @@ import { m } from '@/shared/config/i18n'
 
 const DAY_IN_MS = 86_400_000
 
-export function getJobPostedAt(job = {}) {
+function getJobPostedAt(job = {}) {
   return job.first_approved_at || job.published_at || job.created_at || null
 }
 

@@ -20,14 +20,15 @@ const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms) })
  */
 export default function useApplicationCvDownload(publicId, filename, { sourceFile = false } = {}) {
   const [state, setState] = useState('idle')
+  const [statePublicId, setStatePublicId] = useState(publicId)
   const runRef = useRef(0)
 
   // A run belongs to one application; switching CV or unmounting abandons it.
-  useEffect(() => {
-    runRef.current += 1
+  if (statePublicId !== publicId) {
+    setStatePublicId(publicId)
     setState('idle')
-  }, [publicId])
-  useEffect(() => () => { runRef.current += 1 }, [])
+  }
+  useEffect(() => () => { runRef.current += 1 }, [publicId])
 
   async function download() {
     if (!publicId || state === 'working') return

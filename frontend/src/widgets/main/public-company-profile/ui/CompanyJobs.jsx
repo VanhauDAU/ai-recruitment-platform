@@ -1,6 +1,6 @@
 import { RotateCwIcon, SearchIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import {
   COMPANY_JOBS_TAB,
@@ -173,7 +173,12 @@ export function CompanyJobsTab({ company, q, location, category, page }) {
   const hasFilters = Boolean(q || location || category)
   const jobsPath = companyDetailPath(company.slug, { tab: COMPANY_JOBS_TAB })
 
-  useEffect(() => setDraft(q), [q])
+  // Từ khóa trên URL đổi (quay lại, xóa lọc): ô nhập theo ngay trong lần vẽ này.
+  const [syncedQ, setSyncedQ] = useState(q)
+  if (syncedQ !== q) {
+    setSyncedQ(q)
+    setDraft(q)
+  }
 
   // Đổi bộ lọc luôn quay về trang 1; chỉ phân trang mới truyền `page`.
   function show(view) {

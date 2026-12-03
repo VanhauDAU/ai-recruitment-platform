@@ -5,7 +5,7 @@ import { m } from '@/shared/config/i18n'
  * count comes from the same server rule as the filtered list, so the number
  * on the tile always equals the rows shown after clicking it.
  */
-export const SEGMENT_FILTER_KEYS = ['next_action', 'company_state', 'status']
+const SEGMENT_FILTER_KEYS = ['next_action', 'company_state', 'status']
 
 export const RECRUITER_SEGMENTS = [
   {

@@ -13,7 +13,10 @@ export default function CvDownloadButton({ publicId, versionPublicId, title, ren
   const [job, setJob] = useState(null)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
-  const downloadedJobRef = useRef(null)
+  // Mỗi lần bấm "Tải về" là một lượt; trong một lượt mỗi bản PDF chỉ tải một lần
+  // (poll chồng nhau có thể trả "completed" hai lần).
+  const [attempt, setAttempt] = useState(0)
+  const downloadedRef = useRef(null)
 
   useEffect(() => {
     if (!job || !['pending', 'processing'].includes(job.status)) return undefined
@@ -26,8 +29,9 @@ export default function CvDownloadButton({ publicId, versionPublicId, title, ren
   }, [job, publicId])
 
   useEffect(() => {
-    if (job?.status !== 'completed' || !job.download_url || downloadedJobRef.current === job.public_id) return
-    downloadedJobRef.current = job.public_id
+    const downloadKey = `${attempt}:${job?.public_id}`
+    if (job?.status !== 'completed' || !job.download_url || downloadedRef.current === downloadKey) return
+    downloadedRef.current = downloadKey
     setSubmitting(true)
     downloadCvPdf(job.download_url)
       .then((blob) => {
@@ -36,15 +40,16 @@ export default function CvDownloadButton({ publicId, versionPublicId, title, ren
       })
       .catch(() => setError('Không thể tải PDF. Vui lòng thử lại.'))
       .finally(() => setSubmitting(false))
-  }, [job, publicId, title])
+  }, [attempt, job, title])
 
   async function startDownload() {
     setOpen(true)
     setSubmitting(true)
     setError('')
-    downloadedJobRef.current = null
     try {
-      setJob(await createCvPdfExport(publicId, versionPublicId))
+      const created = await createCvPdfExport(publicId, versionPublicId)
+      setAttempt((current) => current + 1)
+      setJob(created)
     } catch {
       setError('Không thể tạo bản PDF. Vui lòng thử lại.')
     } finally {

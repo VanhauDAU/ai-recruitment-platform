@@ -1,5 +1,4 @@
 export * from './api/site-settings.api'
-export { siteSettingsKeys } from './api/site-settings.keys'
 export { siteSettingsQueries } from './api/site-settings.queries'
 export { default as BrandLogo } from './ui/BrandLogo'
 export { default as SupportContact } from './ui/SupportContact'

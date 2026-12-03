@@ -11,7 +11,7 @@ export function newClientId() {
   })
 }
 
-export const isPendingMessage = (message) => !message?.seq
+const isPendingMessage = (message) => !message?.seq
 
 export function lastSeq(messages = []) {
   return messages.reduce((max, message) => (message.seq > max ? message.seq : max), 0)

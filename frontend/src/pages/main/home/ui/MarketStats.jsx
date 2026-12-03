@@ -46,7 +46,8 @@ export default function MarketStats() {
 
   const latest = useMemo(() => stats?.latest_jobs || [], [stats])
 
-  const today = new Date().toLocaleDateString(getIntlLocale())
+  const [openedAt] = useState(() => new Date())
+  const today = openedAt.toLocaleDateString(getIntlLocale())
   const demandData = useMemo(
     () => (demandType === 'salary' ? stats?.salary_demand || [] : stats?.demand || []),
     [demandType, stats],

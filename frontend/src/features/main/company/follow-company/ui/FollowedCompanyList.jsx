@@ -1,6 +1,6 @@
 import { CompassIcon, RotateCwIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import {
   COMPANY_DIRECTORY_PATH,
@@ -91,9 +91,7 @@ export default function FollowedCompanyList() {
   // nếu việc đó xảy ra ở tab khác thì máy chủ trả 404 cho trang này.
   const pageOutOfRange = data ? page > lastPage : page > 1 && error?.response?.status === 404
 
-  useEffect(() => {
-    if (pageOutOfRange) setPage(lastPage)
-  }, [lastPage, pageOutOfRange])
+  if (pageOutOfRange) setPage(lastPage)
 
   if (isPending || pageOutOfRange) {
     return (

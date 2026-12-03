@@ -1,6 +1,6 @@
 import { m } from '@/shared/config/i18n'
 
-export const EMPLOYER_BADGE_CRITERIA = [
+const EMPLOYER_BADGE_CRITERIA = [
   { key: 'email_domain_verified', label: m.employer_profile_badge_email_domain() },
   { key: 'phone_verified', label: m.employer_profile_badge_phone() },
   { key: 'business_doc_approved', label: m.employer_profile_badge_business_doc() },

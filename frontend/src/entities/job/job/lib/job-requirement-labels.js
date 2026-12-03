@@ -19,7 +19,7 @@ const GENDER_LABELS = {
 }
 
 /** "Thứ 2" … "Chủ nhật" theo số thứ tự 1–7 của backend. */
-export function jobWeekdayLabel(day) {
+function jobWeekdayLabel(day) {
   return WEEKDAY_LABELS[day]?.() ?? ''
 }
 

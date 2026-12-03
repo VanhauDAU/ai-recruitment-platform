@@ -61,19 +61,6 @@ export const VERIFICATION_STATUS_TONES = {
   expired: 'warning',
 }
 
-export const DEFAULT_VERIFICATION_FILTERS = {
-  q: '',
-  status: DEFAULT_VERIFICATION_STATUS,
-  document_type: '',
-  phone_verified: '',
-  age: '',
-  ordering: DEFAULT_VERIFICATION_ORDERING,
-  company: '',
-  page: 1,
-  submitted_from: '',
-  submitted_to: '',
-}
-
 export function optionLabel(options, value) {
   return options.find((item) => item.value === value)?.label || value
 }

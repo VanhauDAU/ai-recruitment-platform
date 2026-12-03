@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { deleteEmployerCompanyCover, uploadEmployerCompanyCover } from './employer-profile.api'
+import { uploadEmployerCompanyCover } from './employer-profile.api'
 
-const client = vi.hoisted(() => ({ post: vi.fn(), delete: vi.fn() }))
+const client = vi.hoisted(() => ({ post: vi.fn() }))
 
 vi.mock('@/shared/api/client', () => ({ default: client }))
 
@@ -18,12 +18,5 @@ describe('company cover media API', () => {
     expect(url).toBe('/employer/company/cover/')
     expect(body.get('upload_session')).toBe('ups_1')
     expect(body.get('update_request')).toBe('cur_1')
-  })
-
-  it('deletes the cover through the same resource', async () => {
-    client.delete.mockResolvedValue({ data: { detail: 'ok' } })
-
-    await expect(deleteEmployerCompanyCover()).resolves.toEqual({ detail: 'ok' })
-    expect(client.delete).toHaveBeenCalledWith('/employer/company/cover/')
   })
 })

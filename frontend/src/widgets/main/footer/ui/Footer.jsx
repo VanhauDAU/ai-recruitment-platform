@@ -1,6 +1,6 @@
 import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { DEFAULT_SITE_SETTINGS, settingText, siteSettingsQueries, useSiteSettings } from '@/entities/system/site-settings'
 import { CookieSettingsButton } from '@/features/common/privacy/cookie-consent'
@@ -74,6 +74,7 @@ export default function Footer() {
   const showLinkGroups = settings.footer_show_link_groups !== false
   const linkGroupsQuery = useQuery({ ...siteSettingsQueries.linkGroups('footer_nav'), enabled: showLinkGroups })
   const groups = showLinkGroups && Array.isArray(linkGroupsQuery.data) ? linkGroupsQuery.data : []
+  const [year] = useState(() => new Date().getFullYear())
 
   const logoUrl = settingText(
     settings.footer_logo_url,
@@ -81,7 +82,7 @@ export default function Footer() {
   )
   const description = settingText(settings.footer_description, DEFAULT_SITE_SETTINGS.footer_description)
   const copyright = settingText(settings.footer_copyright, DEFAULT_SITE_SETTINGS.footer_copyright)
-    .replaceAll('{year}', String(new Date().getFullYear()))
+    .replaceAll('{year}', String(year))
     .replaceAll('{site_name}', siteName)
   const phone = settingText(settings.hotline)
   const email = settingText(settings.support_email)

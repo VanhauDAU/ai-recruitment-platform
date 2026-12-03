@@ -94,34 +94,31 @@ export default function SessionProvider({ children }) {
     navigate(loginPathForCurrentPortal(), { replace: true })
   }, [clearSessionState, navigate])
 
-  const refreshSession = useCallback(async () => {
-    try {
-      // Strict Mode/gọi chồng nhau dùng chung một request: refresh token xoay vòng chỉ dùng được một lần.
-      const currentUser = await queryClient.fetchQuery({
-        queryKey: sessionKeys.current(getAccessToken()),
-        queryFn: getCurrentSessionUser,
-        staleTime: 0,
-        gcTime: 0,
-      })
+  // Strict Mode/gọi chồng nhau dùng chung một request: refresh token xoay vòng chỉ dùng được một lần.
+  const refreshSession = useCallback(() => queryClient.fetchQuery({
+    queryKey: sessionKeys.current(getAccessToken()),
+    queryFn: getCurrentSessionUser,
+    staleTime: 0,
+    gcTime: 0,
+  }).then(
+    (currentUser) => {
       setUser(currentUser)
       lastRefreshAt.current = Date.now()
       return currentUser
-    } catch (error) {
+    },
+    (error) => {
       clearCurrentSession()
       throw error
-    }
-  }, [clearCurrentSession, queryClient])
+    },
+  ), [clearCurrentSession, queryClient])
 
-  const restoreSession = useCallback(async () => {
-    try {
-      return await refreshSession()
-    } catch {
+  // Mọi state chỉ đổi khi có phản hồi (trong callback của promise), nên gọi thẳng từ effect được.
+  const restoreSession = useCallback(() => refreshSession()
+    .catch(() => {
       clearCurrentSession()
       return null
-    } finally {
-      setLoading(false)
-    }
-  }, [clearCurrentSession, refreshSession])
+    })
+    .finally(() => setLoading(false)), [clearCurrentSession, refreshSession])
 
   useEffect(() => {
     restoreSession()

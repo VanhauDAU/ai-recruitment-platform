@@ -3,7 +3,6 @@
  * email). Theo token nên trang ứng viên ở chế độ tối (.dark) tự đổi màu. Nạp cùng route.
  */
 .auth-head { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 24px; text-align: center; }
-.auth-head--start { align-items: flex-start; text-align: left; }
 .auth-head__title { margin: 6px 0 0; color: var(--ds-fg); font-size: 22px; font-weight: 700; line-height: 30px; }
 .auth-head__subtitle { margin: 0; color: var(--ds-fg-subtle); font-size: 14px; line-height: 22px; }
 

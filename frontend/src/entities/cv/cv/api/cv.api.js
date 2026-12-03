@@ -126,16 +126,6 @@ export async function getCv(publicId) {
   return data
 }
 
-export async function requestCvThumbnail(publicId) {
-  const { data } = await api.post(`/candidate/cvs/${publicId}/thumbnail/`, {})
-  return data
-}
-
-export async function downloadCvThumbnail(thumbnailUrl) {
-  const { data } = await api.get(thumbnailUrl, { responseType: 'blob' })
-  return data
-}
-
 export async function getCvDraft(publicId) {
   const { data, headers } = await api.get(`/candidate/cvs/${publicId}/draft/`)
   return { ...data, etag: headers.etag }
@@ -238,23 +228,9 @@ export async function getSharedCv(token) {
   return data
 }
 
-export async function getCvSharedLinks(publicId) {
-  const { data } = await api.get(`/candidate/cvs/${publicId}/shared-links/`)
-  return data
-}
-
 export async function createCvSharedLink(publicId, options = {}) {
   const { data } = await api.post(`/candidate/cvs/${publicId}/shared-links/`, options)
   return data
-}
-
-export async function revokeCvSharedLink(publicId, linkPublicId) {
-  await api.delete(`/candidate/cvs/${publicId}/shared-links/${linkPublicId}/`)
-}
-
-export async function getCvVersions(publicId) {
-  const { data } = await api.get(`/candidate/cvs/${publicId}/versions/`)
-  return Array.isArray(data) ? data : (data.results || [])
 }
 
 export async function getCvVersion(publicId, versionPublicId) {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { AttributionControl, Map as MapLibreMap, Marker, NavigationControl, prewarm, setWorkerUrl } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 // Worker của MapLibre là file .mjs riêng; Vite đóng gói nó thành asset worker để
@@ -57,8 +57,10 @@ export default function MapView({
 }) {
   const containerRef = useRef(null)
   const [map, setMap] = useState(null)
-  const handlersRef = useRef({ onOriginChange, onPointClick })
-  handlersRef.current = { onOriginChange, onPointClick }
+  // Sự kiện từ bản đồ (ngoài React) luôn gọi tới callback mới nhất mà không phải dựng lại ghim.
+  const changeOrigin = useEffectEvent((position) => onOriginChange?.(position))
+  const clickPoint = useEffectEvent((point) => onPointClick?.(point))
+  const canMoveOrigin = Boolean(onOriginChange)
 
   useEffect(() => {
     let instance = null
@@ -93,7 +95,7 @@ export default function MapView({
         setMap(instance)
       })
       instance.on('click', (event) => {
-        handlersRef.current.onOriginChange?.({ latitude: event.lngLat.lat, longitude: event.lngLat.lng })
+        changeOrigin({ latitude: event.lngLat.lat, longitude: event.lngLat.lng })
       })
     })
     return () => {
@@ -113,19 +115,19 @@ export default function MapView({
     const marker = new Marker({
       element: pinElement({ kind: 'origin', title: originLabel }),
       anchor: 'bottom',
-      draggable: Boolean(handlersRef.current.onOriginChange),
+      draggable: canMoveOrigin,
     })
       .setLngLat([origin.longitude, origin.latitude])
       .addTo(map)
     marker.getElement().addEventListener('click', (event) => event.stopPropagation())
     marker.on('dragend', () => {
       const { lat, lng } = marker.getLngLat()
-      handlersRef.current.onOriginChange?.({ latitude: lat, longitude: lng })
+      changeOrigin({ latitude: lat, longitude: lng })
     })
     if (radiusKm) map.fitBounds(circleBounds(origin, radiusKm), { padding: 24, duration: 400 })
     else if (!fitPoints) map.easeTo({ center: [origin.longitude, origin.latitude], zoom: 15, duration: 400 })
     return () => marker.remove()
-  }, [map, origin, radiusKm, originLabel, fitPoints])
+  }, [map, origin, radiusKm, originLabel, fitPoints, canMoveOrigin])
 
   useEffect(() => {
     if (!map) return undefined
@@ -133,7 +135,7 @@ export default function MapView({
       const element = pinElement({ kind: 'job', ...point })
       element.addEventListener('click', (event) => {
         event.stopPropagation()
-        handlersRef.current.onPointClick?.(point)
+        clickPoint(point)
       })
       return new Marker({ element, anchor: 'bottom' })
         .setLngLat([point.longitude, point.latitude])

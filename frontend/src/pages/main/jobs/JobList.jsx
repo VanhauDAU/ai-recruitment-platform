@@ -1,19 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { FilterIcon } from 'lucide-react'
 import { useLoginPrompt } from '@/features/common/account/auth'
 import { CreateJobAlertModal } from '@/features/main/job/manage-job-alerts'
-import { toast } from '@/shared/lib/toast'
 import { useSession } from '@/entities/account/session'
 import { useHideOnScroll } from '@/shared/hooks/use-hide-on-scroll'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
-import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
-import {
-  buildCategoryTree,
-  formatNumber,
-  nodeCheckState,
-  selectedLeafSet,
-  toggleCategoryIds,
-} from '@/entities/job/job'
+import { formatNumber } from '@/entities/job/job'
 import JobEmptyExtras from './ui/JobEmptyExtras'
 import JobFilterSidebar from './ui/JobFilterSidebar'
 import JobListFooter from './ui/JobListFooter'
@@ -33,27 +25,20 @@ import useDidYouMean from './model/use-did-you-mean'
 import useHanoiJobSuggestion from './model/use-hanoi-job-suggestion'
 import useJobLocationData from './model/use-job-location-data'
 import useJobSidebarData from './model/use-job-sidebar-data'
-import { formatLocationGroups, locationDisplayName } from './lib/job-list-params'
+import useJobListHeading from './model/use-job-list-heading'
+import useShortcutScroller from './model/use-shortcut-scroller'
+import useCategoryFilter from './model/use-category-filter'
+import useJobListSaving from './model/use-job-list-saving'
 import { relatedCategoryChips, relatedSearchTerms } from './lib/related-terms'
-import { buildJobListTitle } from './lib/job-page-title'
-import { buildJobAlertPrefill } from './lib/job-alert-prefill'
+import { resultInsertPositions } from './lib/result-inserts'
 import './ui/job-list.css'
-import { getIntlLocale } from '@/shared/config/i18n'
 
 export default function JobList() {
-  const [expandedGroups, setExpandedGroups] = useState({})
-  const [showAllGroups, setShowAllGroups] = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false)
   const [quickViewJob, setQuickViewJob] = useState(null)
-  const [dismissedNotice, setDismissedNotice] = useState(null)
-  const [noticeExpanded, setNoticeExpanded] = useState(false)
-  const [createAlertOpen, setCreateAlertOpen] = useState(false)
   const searchBoxRef = useRef(null)
-  const shortcutScrollerRef = useRef(null)
-  const [canScrollShortcutsLeft, setCanScrollShortcutsLeft] = useState(false)
-  const [canScrollShortcutsRight, setCanScrollShortcutsRight] = useState(false)
-  const { isAuthenticated, loading: sessionLoading, user } = useSession()
+  const { isAuthenticated, user } = useSession()
   const { promptLogin } = useLoginPrompt()
   const isDesktop = useMediaQuery('(min-width: 1024px)')
 
@@ -92,34 +77,14 @@ export default function JobList() {
     selectedLocations.length > 0,
   )
 
-  const categoryTree = useMemo(() => buildCategoryTree(categories), [categories])
-  const { groups, childrenOf } = categoryTree
-  // Tập lá đang chọn -> để cha/con trong bộ lọc hiển thị checked/indeterminate đúng.
-  const selectedLeaves = useMemo(
-    () => selectedLeafSet(selectedCategories, categoryTree.leavesUnder),
-    [selectedCategories, categoryTree],
-  )
-  const categoryCheckState = (id) => nodeCheckState(id, selectedLeaves, categoryTree.leavesUnder)
-  const toggleCategory = (id) => filters.setCommaParam('cat', toggleCategoryIds(id, selectedCategories, categoryTree))
+  const categoryFilter = useCategoryFilter({ categories, selectedCategories, setCommaParam: filters.setCommaParam })
+  const { groups } = categoryFilter
 
   // "Khám phá nhanh" là lối vào duyệt việc, không phải một phần của kết quả:
   // ẩn khi user đã gõ từ khoá (đã biết rõ muốn gì), còn lọc theo địa điểm/ngành
   // vẫn là duyệt nên giữ lại. Không có ngành nghề nào thì cũng không có gì để gợi ý.
   const showQuickExplore = !searchParamKeyword && (sidebarLoading || groups.length > 0)
-
-  useEffect(() => {
-    const el = shortcutScrollerRef.current
-    if (!el) return undefined
-    updateShortcutScrollState()
-    el.addEventListener('scroll', updateShortcutScrollState, { passive: true })
-    window.addEventListener('resize', updateShortcutScrollState)
-    return () => {
-      el.removeEventListener('scroll', updateShortcutScrollState)
-      window.removeEventListener('resize', updateShortcutScrollState)
-    }
-    // showQuickExplore: scroller unmount/mount lại thì phải gắn lại listener.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sidebarLoading, groups.length, showQuickExplore])
+  const shortcuts = useShortcutScroller(`${showQuickExplore}|${sidebarLoading}|${groups.length}`)
 
   const didYouMean = useDidYouMean({ keyword: searchParamKeyword, searchBy, empty: !loading && results.length === 0 })
 
@@ -142,100 +107,10 @@ export default function JobList() {
     document.getElementById('job-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  function updateShortcutScrollState() {
-    const el = shortcutScrollerRef.current
-    if (!el) return
-    setCanScrollShortcutsLeft(el.scrollLeft > 4)
-    setCanScrollShortcutsRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4)
-  }
+  const saving = useJobListSaving({ filters, provinces, selectedLocationGroups })
+  const heading = useJobListHeading({ categories, count, loading, searchParams, selectedCategories, selectedLocationGroups })
 
-  function scrollShortcuts(direction) {
-    shortcutScrollerRef.current?.scrollBy({ left: direction * 320, behavior: 'smooth' })
-  }
-
-  function saveFilter() {
-    if (!isAuthenticated) {
-      // Đăng nhập xong lưu luôn bộ lọc vừa bấm, người dùng ở nguyên trang.
-      promptLogin(() => {
-        filters.persistFilter()
-        toast.success('Đăng nhập thành công. Đã lưu bộ lọc.')
-      })
-      return
-    }
-    filters.persistFilter()
-    toast.success('Đã lưu bộ lọc hiện tại')
-  }
-
-  function createJobAlert() {
-    if (sessionLoading || (isAuthenticated && user?.role !== 'candidate')) return
-    if (!isAuthenticated) {
-      promptLogin(() => setCreateAlertOpen(true))
-      return
-    }
-    setCreateAlertOpen(true)
-  }
-
-  const jobAlertInitialValues = useMemo(
-    () => buildJobAlertPrefill({ provinces, searchParams, selectedLocationGroups }),
-    [provinces, searchParams, selectedLocationGroups],
-  )
-  const canCreateJobAlert = !sessionLoading && (!isAuthenticated || user?.role === 'candidate')
-
-  const catChain = (() => {
-    if (selectedCategories.length !== 1) return []
-    const byId = Object.fromEntries(categories.map((category) => [category.id, category]))
-    const chain = []
-    let current = byId[selectedCategories[0]]
-    while (current) {
-      chain.unshift(current)
-      current = byId[current.parent]
-    }
-    return chain
-  })()
-  const catName = catChain.at(-1)?.name || null
-
-  const singleProvince = selectedLocationGroups.length === 1 ? selectedLocationGroups[0].province : null
-  const showMergeNotice = singleProvince && dismissedNotice !== singleProvince.id
-  const provName = singleProvince ? singleProvince.name.charAt(0).toLowerCase() + singleProvince.name.slice(1) : ''
-  const mergedFrom = singleProvince?.merged_from || []
-  const selectedWardNames = selectedLocationGroups.flatMap((group) => (
-    group.allProvince ? [] : group.wards.map(locationDisplayName)
-  ))
-  const locationSummary = formatLocationGroups(selectedLocationGroups)
-  const fullLocationSummary = formatLocationGroups(selectedLocationGroups, { maxGroups: Infinity, maxWards: Infinity })
-  const locationContext = locationSummary ? `tại ${locationSummary} mới (sau sáp nhập)` : ''
-  const fullLocationContext = fullLocationSummary ? `tại ${fullLocationSummary} mới (sau sáp nhập)` : ''
-  const searchLabel = searchParams.get('search') || ''
-  const contextLabel = searchLabel || catName || locationContext
-  const fullContextLabel = searchLabel || catName || fullLocationContext
-  const isLocationContext = !searchLabel && !catName && Boolean(locationContext)
-  const updateLabel = `[Update ${new Date().toLocaleDateString(getIntlLocale())}]`
-  const pageTitle = buildJobListTitle({
-    count: formatNumber(count),
-    contextLabel: searchLabel || catName || (locationSummary ? `tại ${locationSummary}` : ''),
-    loading,
-  })
-
-  useDocumentMetadata(
-    {
-      title: pageTitle,
-      description: fullContextLabel
-        ? `Tìm việc làm ${fullContextLabel} mới nhất trên ProCV.`
-        : 'Tìm kiếm việc làm mới nhất theo ngành nghề, địa điểm và kinh nghiệm trên ProCV.',
-      canonicalPath: window.location.pathname,
-    },
-  )
-
-  const wardSuggestionInsertIndex = useMemo(() => {
-    if (results.length < 3) return 1
-    const min = Math.max(1, Math.floor(results.length * 0.35))
-    const max = Math.max(min, Math.floor(results.length * 0.7))
-    const hash = selectedLocationKey.split('').reduce((sum, char) => sum + char.charCodeAt(0), results.length)
-    return min + (hash % (max - min + 1))
-  }, [selectedLocationKey, results.length])
-
-  // Khối chèn giữa danh sách (kiểu TopCV): banner sau tin thứ 5, "Ứng viên cũng
-  // tìm kiếm" sau tin thứ 10; né vị trí card gợi ý phường/xã nếu trùng.
+  // Khối chèn giữa danh sách: banner, "Ứng viên cũng tìm kiếm" và gợi ý phường/xã (xem lib/result-inserts).
   const relatedTerms = useMemo(
     () => relatedSearchTerms(categories, selectedCategories),
     [categories, selectedCategories],
@@ -244,23 +119,10 @@ export default function JobList() {
     () => relatedCategoryChips(categories, selectedCategories),
     [categories, selectedCategories],
   )
+  const inserts = resultInsertPositions({ resultCount: results.length, locationKey: selectedLocationKey, hasRelatedTerms: relatedTerms.length > 0 })
   const insertAfter = {}
-  if (results.length > 2) {
-    const bannerIndex = Math.min(5, results.length)
-    insertAfter[bannerIndex] = <PlacementBanner placement="job_list_inline" />
-    if (relatedTerms.length) {
-      let termsIndex = Math.min(10, results.length)
-      if (termsIndex === bannerIndex || termsIndex === wardSuggestionInsertIndex) termsIndex -= 1
-      if (termsIndex > 0 && termsIndex !== bannerIndex) {
-        insertAfter[termsIndex] = <RelatedSearchesCard terms={relatedTerms} onSelect={handleDropdownSelect} />
-      }
-    }
-  }
-
-  const openAllCategories = () => {
-    setShowAllGroups(true)
-    document.getElementById('cat-filter')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  }
+  if (inserts.bannerIndex) insertAfter[inserts.bannerIndex] = <PlacementBanner placement="job_list_inline" />
+  if (inserts.termsIndex) insertAfter[inserts.termsIndex] = <RelatedSearchesCard terms={relatedTerms} onSelect={handleDropdownSelect} />
 
   const inlineQuickView = quickViewJob && isDesktop
   const activeFilterCount = hasFilters
@@ -270,31 +132,31 @@ export default function JobList() {
   // Dùng lại cho cả cột dính (desktop) và drawer lọc (mobile).
   const filterSidebar = (
     <JobFilterSidebar
-      categoryCheckState={categoryCheckState}
-      childrenOf={childrenOf}
+      categoryCheckState={categoryFilter.checkState}
+      childrenOf={categoryFilter.childrenOf}
       demandCounts={demandCounts}
-      expandedGroups={expandedGroups}
+      expandedGroups={categoryFilter.expandedGroups}
       expYears={expYears}
       groups={groups}
       hasFilters={hasFilters}
       industries={industries}
       onApplyCustomSalary={filters.applyCustomSalary}
       onClearFilters={filters.clearFilters}
-      onSaveFilter={saveFilter}
+      onSaveFilter={saving.saveFilter}
       onSalaryChange={filters.onSalaryChange}
       onSetCommaParam={filters.setCommaParam}
-      onSetExpandedGroups={setExpandedGroups}
+      onSetExpandedGroups={categoryFilter.setExpandedGroups}
       onSetSalaryFrom={filters.setSalaryFrom}
       onSetSalaryTo={filters.setSalaryTo}
-      onSetShowAllGroups={setShowAllGroups}
-      onToggleCategory={toggleCategory}
+      onSetShowAllGroups={categoryFilter.setShowAllGroups}
+      onToggleCategory={categoryFilter.toggle}
       onToggleExperienceYears={filters.toggleExperienceYears}
       onUpdateParams={filters.updateParams}
       salaryFrom={filters.salaryFrom}
       salaryKey={filters.salaryKey}
       salaryTo={filters.salaryTo}
       searchParams={searchParams}
-      showAllGroups={showAllGroups}
+      showAllGroups={categoryFilter.showAllGroups}
       sidebarLoading={sidebarLoading}
       sidebarTop={sidebarTop}
     />
@@ -329,46 +191,45 @@ export default function JobList() {
         searchBy={searchBy}
         searchTop={searchTop}
         selectedCategories={selectedCategories}
-        selectedLocationLabel={locationSummary || (selectedLocations.length ? 'Đang tải địa điểm...' : '')}
+        selectedLocationLabel={heading.locationSummary || (selectedLocations.length ? 'Đang tải địa điểm...' : '')}
         selectedLocations={selectedLocations}
       />
 
       <div className="max-w-6xl mx-auto px-4 py-4">
         <JobListHeader
-          catChain={catChain}
-          activeSearchKeyword={searchLabel}
-          contextLabel={contextLabel}
+          catChain={heading.catChain}
+          activeSearchKeyword={heading.searchLabel}
+          contextLabel={heading.contextLabel}
           count={count}
-          canCreateJobAlert={canCreateJobAlert}
-          fullContextLabel={fullContextLabel}
-          fullLocationSummary={fullLocationSummary}
+          canCreateJobAlert={saving.canCreateJobAlert}
+          fullContextLabel={heading.fullContextLabel}
+          fullLocationSummary={heading.fullLocationSummary}
           hasSelectedLocation={selectedLocations.length > 0}
-          isLocationContext={isLocationContext}
+          isLocationContext={heading.isLocationContext}
           loading={loading}
-          locationSummary={locationSummary}
+          locationSummary={heading.locationSummary}
           onCategorySelect={(id) => filters.setCommaParam('cat', [id])}
           onJumpToResults={jumpToResults}
-          onCreateJobAlert={createJobAlert}
+          onCreateJobAlert={saving.createJobAlert}
           onLocationPickerOpen={openLocationPicker}
           onSuggestedLocationSelect={filters.selectSuggestedLocation}
           searchSuggestion={keyword.trim()}
-          updateLabel={updateLabel}
+          updateLabel={heading.updateLabel}
         />
-
 
         {showQuickExplore && (
           <QuickExplore
-            canScrollLeft={canScrollShortcutsLeft}
-            canScrollRight={canScrollShortcutsRight}
+            canScrollLeft={shortcuts.canScrollLeft}
+            canScrollRight={shortcuts.canScrollRight}
             expYears={expYears}
             groups={groups}
-            onOpenAllCategories={openAllCategories}
-            onScroll={scrollShortcuts}
-            onToggleCategory={toggleCategory}
+            onOpenAllCategories={categoryFilter.openAll}
+            onScroll={shortcuts.scroll}
+            onToggleCategory={categoryFilter.toggle}
             onToggleExperienceYears={filters.toggleExperienceYears}
             onToggleParam={filters.toggleParam}
             ordering={ordering}
-            scrollerRef={shortcutScrollerRef}
+            scrollerRef={shortcuts.scrollerRef}
             searchParams={searchParams}
             selectedCategories={selectedCategories}
             sidebarLoading={sidebarLoading}
@@ -378,16 +239,7 @@ export default function JobList() {
 
         {!showQuickExplore && hanoiChip && <div className="mt-2">{hanoiChip}</div>}
 
-        {showMergeNotice && (
-          <LocationMergeNotice
-            expanded={noticeExpanded}
-            mergedFrom={mergedFrom}
-            onClose={() => setDismissedNotice(singleProvince.id)}
-            onToggleExpanded={() => setNoticeExpanded((value) => !value)}
-            provinceName={provName}
-            selectedWardNames={selectedWardNames}
-          />
-        )}
+        <LocationMergeNotice selectedLocationGroups={selectedLocationGroups} />
 
         <div
           id="job-results"
@@ -412,7 +264,7 @@ export default function JobList() {
             )}
             footer={(
               <JobListFooter
-                catChain={catChain}
+                catChain={heading.catChain}
                 onCategorySelect={(id) => filters.setCommaParam('cat', [id])}
                 relatedCategories={relatedCategories}
               />
@@ -445,7 +297,7 @@ export default function JobList() {
                 Lọc nâng cao{activeFilterCount ? ` (${activeFilterCount})` : ''}
               </button>
             )}
-            wardSuggestionInsertIndex={wardSuggestionInsertIndex}
+            wardSuggestionInsertIndex={inserts.wardIndex}
           />
 
           {inlineQuickView && (
@@ -474,11 +326,7 @@ export default function JobList() {
         onQuickViewClose={() => setQuickViewJob(null)}
         onRequireLogin={promptLogin}
       />
-      <CreateJobAlertModal
-        open={createAlertOpen}
-        initialValues={jobAlertInitialValues}
-        onClose={() => setCreateAlertOpen(false)}
-      />
+      <CreateJobAlertModal {...saving.alertModal} />
     </div>
   )
 }

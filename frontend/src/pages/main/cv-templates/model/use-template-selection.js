@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { searchParamsFromSelection, selectionFromSearchParams } from './template-selection-params'
 
@@ -7,17 +7,15 @@ import { searchParamsFromSelection, selectionFromSearchParams } from './template
 // sau đăng nhập đều giữ nguyên. Ghi bằng `replace` để không làm đầy lịch sử.
 export function useTemplateSelection(pathLocale, defaultColorSlug) {
   const [params, setParams] = useSearchParams()
-  const defaultColor = useRef(defaultColorSlug)
-  defaultColor.current = defaultColorSlug
   const selection = useMemo(() => selectionFromSearchParams(params, pathLocale), [params, pathLocale])
   const update = useCallback((patch) => {
     setParams((current) => {
       const next = searchParamsFromSelection(
         { ...selectionFromSearchParams(current, pathLocale), ...patch },
-        { pathLocale, defaultColorSlug: defaultColor.current },
+        { pathLocale, defaultColorSlug },
       )
       return next.toString() === current.toString() ? current : next
     }, { replace: true })
-  }, [setParams, pathLocale])
+  }, [setParams, pathLocale, defaultColorSlug])
   return { selection, update, hasQuery: params.toString() !== '' }
 }

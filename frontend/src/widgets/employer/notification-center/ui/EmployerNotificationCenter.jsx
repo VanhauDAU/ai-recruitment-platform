@@ -8,6 +8,7 @@ import {
   markEmployerNotificationRead,
 } from '@/entities/notification/employer-notification'
 import { m } from '@/shared/config/i18n'
+import { useNow } from '@/shared/hooks/use-now'
 import { formatTimeAgo } from '@/shared/lib/date-time'
 import { formatNumber } from '@/shared/lib/format'
 import { Button, EmptyState, IconButton, QueryState, Segmented } from '@/shared/ui/core'
@@ -39,6 +40,7 @@ const VIEW_OPTIONS = [
 ]
 
 export default function EmployerNotificationCenter() {
+  const now = useNow()
   const queryClient = useQueryClient()
   const { list, query } = useEventFeed({
     filterKeys: FILTER_KEYS,
@@ -71,7 +73,7 @@ export default function EmployerNotificationCenter() {
         meta: unreadCounts && (
           <>
             <span><strong className="font-semibold text-fg">{formatNumber(unreadTotal)}</strong> {m.employer_workspace_notifications_unread_unit()}</span>
-            {latest && <span>{m.employer_workspace_feed_latest({ time: formatTimeAgo(latest, Date.now(), { inSentence: true }) })}</span>}
+            {latest && <span>{m.employer_workspace_feed_latest({ time: formatTimeAgo(latest, now, { inSentence: true }) })}</span>}
           </>
         ),
         actions: (

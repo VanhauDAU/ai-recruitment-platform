@@ -24,7 +24,7 @@ const DECIDED_STATUSES = ['accepted', 'rejected']
  * The employer stopping is the latest news: it closed the job without deciding,
  * and after anything the candidate did (a withdrawal before the stop included).
  */
-export function isJobStoppedNews(application) {
+function isJobStoppedNews(application) {
   if (!application.job_stopped_at || DECIDED_STATUSES.includes(application.status)) return false
   const [latest] = application.timeline || []
   return application.status !== 'withdrawn' || !latest

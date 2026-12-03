@@ -7,7 +7,7 @@ export const SHORTCUT_MARKS = Object.freeze({ b: 'bold', i: 'italic', u: 'underl
 // chỗ cũ khi mục di chuyển. Mỗi trang chỉ có một editor nên dùng store mô-đun.
 let target = null
 let toolbarElement = null
-let holds = 0
+const holders = new Set()
 const listeners = new Set()
 
 function emit() {
@@ -43,11 +43,13 @@ export function registerFormatToolbar(element) {
 }
 
 // Menu chọn font / hộp chọn màu mở ra ngoài thanh (portal, hộp thoại hệ điều hành):
-// giữ đích trong lúc đó để ô chữ mất focus không đóng thanh.
-export function holdFormatTarget(active) {
-  holds = Math.max(0, holds + (active ? 1 : -1))
+// giữ đích trong lúc đó để ô chữ mất focus không đóng thanh. Mỗi nơi giữ có khóa
+// riêng nên gọi giữ/thả lặp lại cũng không lệch số đếm.
+export function holdFormatTarget(owner, active) {
+  if (active) holders.add(owner)
+  else holders.delete(owner)
 }
 
 export function isFormatToolbarFocus(element) {
-  return holds > 0 || Boolean(element && toolbarElement?.contains(element))
+  return holders.size > 0 || Boolean(element && toolbarElement?.contains(element))
 }

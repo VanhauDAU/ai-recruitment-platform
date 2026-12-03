@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { siteSettingsQueries } from '../api/site-settings.queries'
 import { DEFAULT_SITE_SETTINGS, SiteSettingsContext } from './site-settings-context'
 import { settingText } from './use-site-settings'
@@ -44,9 +44,26 @@ function ensureFaviconLink() {
   return link
 }
 
+/**
+ * Cấu hình công khai cho cả ứng dụng (màu thương hiệu, favicon, công tắc tính năng). Provider nằm
+ * ở bundle đầu nên đọc qua `queryClient.fetchQuery` (lõi QueryClient vốn đã tải) thay vì
+ * `useQuery`, để không kéo QueryObserver vào trang đầu; vẫn dùng chung cache và cách thử lại với
+ * các nơi khác đọc `siteSettingsQueries.public()`.
+ */
 export default function SiteSettingsProvider({ children }) {
-  const query = useQuery(siteSettingsQueries.public())
-  const { data, error, isFetching: loading, refetch: retry } = query
+  const queryClient = useQueryClient()
+  const [state, setState] = useState({ data: undefined, error: null, loading: true })
+  const load = useCallback(() => queryClient.fetchQuery(siteSettingsQueries.public()).then(
+    (data) => setState({ data, error: null, loading: false }),
+    (error) => setState((current) => ({ ...current, error, loading: false })),
+  ), [queryClient])
+  const retry = useCallback(() => {
+    setState((current) => ({ ...current, error: null, loading: true }))
+    return load()
+  }, [load])
+  useEffect(() => { load() }, [load])
+
+  const { data, error, loading } = state
   const settings = useMemo(() => mergeSettings(data), [data])
 
   useEffect(() => {

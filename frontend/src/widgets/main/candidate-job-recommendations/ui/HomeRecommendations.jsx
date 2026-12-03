@@ -1,5 +1,5 @@
 import { ArrowRightIcon, SettingsIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { m } from '@/shared/config/i18n'
@@ -87,10 +87,9 @@ export default function HomeRecommendations({ data, hiddenIds, hide, pendingIds,
     [data?.results, hiddenIds],
   )
 
-  useEffect(() => {
-    if (page < groups.length) return
-    setPage(Math.max(0, groups.length - 1))
-  }, [groups.length, page])
+  // Ẩn bớt gợi ý làm số trang giảm: kéo trang đang xem về trang cuối còn lại.
+  const lastPage = Math.max(0, groups.length - 1)
+  if (page > lastPage) setPage(lastPage)
 
   if (query.isPending) return <Shell intro={<Intro total={0} />}><HomeLoading /></Shell>
   // Trang chủ chỉ hiện gợi ý thật: ứng viên tắt gợi ý bằng AI thì ẩn khối này.

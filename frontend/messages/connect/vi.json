@@ -7,7 +7,6 @@
   "connect_open_inbox": "Mở tin nhắn",
   "connect_open_inbox_unread": "Mở tin nhắn, {count} cuộc trò chuyện có tin mới",
   "connect_retry": "Thử lại",
-  "connect_close": "Đóng",
   "connect_start_failed": "Chưa thể mở cuộc trò chuyện lúc này.",
   "connect_message_action": "Nhắn tin",
   "connect_counterpart_fallback": "Người dùng ProCV",

@@ -4,7 +4,7 @@ import { toApiParams } from '../lib/job-list-params'
 
 // Seed của phần gợi ý chèn giữa kết quả: một app load dùng chung để pagination ổn
 // định; F5 tạo seed mới. Danh sách việc làm thì xếp hữu cơ, không cần seed (ADR-0030).
-export const JOB_LIST_RANKING_SEED = globalThis.crypto?.randomUUID?.()
+const JOB_LIST_RANKING_SEED = globalThis.crypto?.randomUUID?.()
   ?? `jobs-${Date.now()}-${Math.random().toString(36).slice(2)}`
 
 export default function useJobListData(searchParams) {

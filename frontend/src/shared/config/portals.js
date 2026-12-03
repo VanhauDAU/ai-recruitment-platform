@@ -18,7 +18,7 @@ const ADMIN_HOST = import.meta.env.VITE_ADMIN_HOST
 const MAIN_HOST = import.meta.env.VITE_MAIN_HOST
 
 export const IS_EMPLOYER_HOST = !!EMPLOYER_HOST && host === EMPLOYER_HOST
-export const IS_ADMIN_HOST = !!ADMIN_HOST && host === ADMIN_HOST
+const IS_ADMIN_HOST = !!ADMIN_HOST && host === ADMIN_HOST
 export const IS_MAIN_HOST = !IS_EMPLOYER_HOST && !IS_ADMIN_HOST
 
 // Cổng nào được dựng route trên host hiện tại: cổng có subdomain riêng chỉ chạy ở đó,
