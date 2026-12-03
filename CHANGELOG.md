@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Bảng dữ liệu có vách ngăn giữa các cột
+
+- `DataTable` (mọi bảng quản trị/NTD): đường kẻ dọc mảnh giữa các cột ở cả hàng tiêu đề và dòng dữ liệu, bỏ sau ô chọn/mở rộng; chế độ thẻ trên điện thoại giữ nguyên.
+
 #### Changed — Xuất Excel có nhận diện ProCV thay cho CSV; nút xuất có màu
 
 - Bộ dựng Excel dùng chung (`common/files/xlsx_report.py`): mỗi trang tính có logo ProCV và tên miền, tiêu đề, khối thông tin (đơn vị, phạm vi, người xuất, thời gian xuất theo giờ Việt Nam, số dòng), bảng tiêu đề màu thương hiệu, viền, dòng xen màu, số/tiền/phần trăm/ngày đúng kiểu, lọc cột, cố định tiêu đề, và thiết lập in sẵn (A4, vừa một trang ngang, lặp tiêu đề cột, chân trang "ProCV · tên miền" + số trang). Ô chữ luôn là chữ (không thành công thức).
