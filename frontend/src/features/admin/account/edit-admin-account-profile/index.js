@@ -1,1 +1,1 @@
-export { default as AdminAccountProfileModal } from './ui/AdminAccountProfileModal'
+export { default as EditAccountProfileButton } from './ui/EditAccountProfileButton'

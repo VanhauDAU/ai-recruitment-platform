@@ -1,4 +1,3 @@
-import { App } from 'antd'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -18,15 +17,13 @@ vi.mock('@/shared/lib/toast', () => toast)
 function renderRecovery(props = {}) {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
   return render(
-    <App>
-      <QueryClientProvider client={client}>
-        <EmployerCompanyLinkRecovery
-          publicId="usr_employer"
-          company={{ public_id: 'com_wrong', name: 'Công ty chọn nhầm' }}
-          {...props}
-        />
-      </QueryClientProvider>
-    </App>,
+    <QueryClientProvider client={client}>
+      <EmployerCompanyLinkRecovery
+        publicId="usr_employer"
+        company={{ public_id: 'com_wrong', name: 'Công ty chọn nhầm' }}
+        {...props}
+      />
+    </QueryClientProvider>,
   )
 }
 
@@ -55,7 +52,7 @@ describe('EmployerCompanyLinkRecovery', () => {
     expect(await within(dialog).findByText('Tự rút: Giấy tờ xác thực của công ty này')).toBeInTheDocument()
     expect(within(dialog).getByText(/Compliance hold vẫn giữ trên tài khoản/)).toBeInTheDocument()
     expect(api.getEmployerCompanyUnlinkImpact).toHaveBeenCalledWith('usr_employer', '')
-    await user.type(screen.getByLabelText('Lý do xử lý'), 'Nhà tuyển dụng chọn nhầm công ty')
+    await user.type(within(dialog).getByLabelText('Lý do xử lý'), 'Nhà tuyển dụng chọn nhầm công ty')
     await user.click(within(dialog).getByRole('button', { name: 'Gỡ liên kết' }))
 
     await waitFor(() => {

@@ -1,17 +1,17 @@
-import { EditOutlined, EyeInvisibleOutlined, EyeOutlined } from '@ant-design/icons'
-import { useQuery } from '@tanstack/react-query'
-import { Alert, Button, Empty, Skeleton, Space } from 'antd'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
   adminAccountKeys,
   getAdminAccountProfile,
   InitialOnboardingStatus,
 } from '@/entities/account/admin-account'
-import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { getIntlLocale, m } from '@/shared/config/i18n'
+import { m } from '@/shared/config/i18n'
+import { formatMoney } from '@/shared/lib/format'
+import { Button, EmptyState, QueryState, SkeletonBlock } from '@/shared/ui/core'
+import { Panel } from '@/shared/ui/layout'
 import { hasProfileFields } from '../model/profile-value'
 import CompanyProfileCard from './CompanyProfileCard'
-import DetailPanel from './DetailPanel'
 import { ProfileFieldGrid, ProfileFieldSection } from './profile-field-display'
 
 const PROFILE_LABELS = {
@@ -64,95 +64,50 @@ const PREFERENCE_LABELS = {
 
 function RevealButton({ reveal, onToggle }) {
   return (
-    <Button size="small" icon={reveal ? <EyeInvisibleOutlined /> : <EyeOutlined />} onClick={onToggle}>
+    <Button size="sm" icon={reveal ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />} onClick={onToggle}>
       {reveal ? m.admin_account_hide_sensitive() : m.admin_account_reveal_sensitive()}
     </Button>
   )
 }
 
-/**
- * `section` chọn phần hồ sơ được render, để mỗi khối chỉ hiện ở một tab:
- * "Tổng quan"/"Hồ sơ cá nhân" lấy `profile`, "Nhu cầu tìm việc" lấy `preferences`,
- * "Công ty" lấy `company`.
- */
-export default function AccountProfilePanel({
-  publicId,
-  account,
-  onEdit,
-  section = 'profile',
-}) {
-  const [reveal, setReveal] = useState(false)
-  const query = useQuery({
-    queryKey: adminAccountKeys.profile(publicId, reveal),
-    queryFn: ({ signal }) => getAdminAccountProfile(publicId, { reveal, signal }),
-  })
-  if (query.isLoading) {
-    return <DetailPanel><Skeleton active paragraph={{ rows: 8 }} /></DetailPanel>
-  }
-  if (query.isError) {
-    return (
-      <Alert
-        showIcon
-        type="error"
-        title="Không thể tải hồ sơ"
-        description={getApiErrorMessage(query.error)}
-      />
-    )
-  }
-  const profile = query.data
-  const roleProfile = profile?.[account.role]
-  const isEmployer = account.role === 'employer'
-  const revealButton = <RevealButton reveal={reveal} onToggle={() => setReveal((value) => !value)} />
-
-  if (section === 'company') {
-    return roleProfile?.company ? (
-      <CompanyProfileCard
-        company={roleProfile.company}
-        description={m.admin_account_sensitive_note()}
-        extra={revealButton}
-      />
-    ) : (
-      <DetailPanel title="Thông tin công ty">
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Tài khoản chưa liên kết công ty nào" />
-      </DetailPanel>
-    )
-  }
-
-  const editButton = onEdit && (
-    <Button size="small" icon={<EditOutlined />} onClick={() => onEdit(profile)}>Sửa hồ sơ</Button>
-  )
-
-  if (section === 'preferences') {
-    const preference = roleProfile?.job_preference
-    const salary = preference?.desired_salary_vnd
-      ? `${Number(preference.desired_salary_vnd).toLocaleString(getIntlLocale())} ₫`
-      : null
-    return (
-      <DetailPanel title={m.admin_account_tab_preferences()} extra={editButton}>
-        <ProfileFieldSection title={m.admin_account_preferences_profile()}>
-          <ProfileFieldGrid data={roleProfile} labels={JOB_SEARCH_LABELS} />
-        </ProfileFieldSection>
-        <ProfileFieldSection title={m.admin_account_preferences_structured()}>
-          {preference
-            ? <ProfileFieldGrid data={{ ...preference, desired_salary: salary }} labels={PREFERENCE_LABELS} />
-            : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={m.admin_account_preferences_empty()} />}
-        </ProfileFieldSection>
-      </DetailPanel>
-    )
-  }
-
-  const onboarding = isEmployer ? roleProfile?.initial_onboarding : null
-
+function CompanySection({ company, revealButton }) {
+  if (company) return <CompanyProfileCard company={company} description={m.admin_account_sensitive_note()} actions={revealButton} />
   return (
-    <DetailPanel
-      className="account-profile-panel"
+    <Panel title="Thông tin công ty">
+      <EmptyState compact title="Tài khoản chưa liên kết công ty nào" />
+    </Panel>
+  )
+}
+
+function PreferencesSection({ roleProfile }) {
+  const preference = roleProfile?.job_preference
+  const salary = preference?.desired_salary_vnd ? formatMoney(preference.desired_salary_vnd) : null
+  return (
+    <Panel title={m.admin_account_tab_preferences()} bodyClassName="grid gap-4">
+      <ProfileFieldSection title={m.admin_account_preferences_profile()}>
+        <ProfileFieldGrid data={roleProfile} labels={JOB_SEARCH_LABELS} />
+      </ProfileFieldSection>
+      <ProfileFieldSection title={m.admin_account_preferences_structured()}>
+        {preference
+          ? <ProfileFieldGrid data={{ ...preference, desired_salary: salary }} labels={PREFERENCE_LABELS} />
+          : <p className="m-0 text-sm text-fg-faint">{m.admin_account_preferences_empty()}</p>}
+      </ProfileFieldSection>
+    </Panel>
+  )
+}
+
+function ProfileSection({ isEmployer, roleProfile, revealButton }) {
+  const onboarding = isEmployer ? roleProfile?.initial_onboarding : null
+  return (
+    <Panel
       title={isEmployer ? 'Hồ sơ nhà tuyển dụng' : 'Hồ sơ cá nhân'}
       description={m.admin_account_sensitive_note()}
-      extra={<Space wrap size={8}>{revealButton}{editButton}</Space>}
+      actions={revealButton}
+      bodyClassName="grid gap-4"
     >
       {onboarding && (
-        <div className="account-onboarding">
-          <span className="account-onboarding__label">{m.admin_recruiter_onboarding()}</span>
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-1.5 rounded-lg border border-line bg-subtle px-3 py-2.5">
+          <span className="min-w-[140px] text-[13px] font-semibold leading-[22px] text-fg">{m.admin_recruiter_onboarding()}</span>
           <InitialOnboardingStatus onboarding={onboarding} />
         </div>
       )}
@@ -164,6 +119,31 @@ export default function AccountProfilePanel({
           <ProfileFieldGrid data={roleProfile} labels={CONSENT_LABELS} />
         </ProfileFieldSection>
       )}
-    </DetailPanel>
+    </Panel>
+  )
+}
+
+/**
+ * Một phần hồ sơ theo `section` để mỗi khối chỉ hiện ở một tab: "Tổng quan"/"Hồ sơ cá nhân" lấy
+ * `profile`, "Nhu cầu tìm việc" lấy `preferences`, "Công ty" lấy `company`.
+ */
+export default function AccountProfilePanel({ publicId, account, section = 'profile' }) {
+  const [reveal, setReveal] = useState(false)
+  const query = useQuery({
+    queryKey: adminAccountKeys.profile(publicId, reveal),
+    queryFn: ({ signal }) => getAdminAccountProfile(publicId, { reveal, signal }),
+    placeholderData: keepPreviousData,
+  })
+  const revealButton = <RevealButton reveal={reveal} onToggle={() => setReveal((value) => !value)} />
+
+  return (
+    <QueryState query={query} skeleton={<Panel><SkeletonBlock rows={6} /></Panel>} errorTitle="Không thể tải hồ sơ" isEmpty={() => false}>
+      {(profile) => {
+        const roleProfile = profile?.[account.role]
+        if (section === 'company') return <CompanySection company={roleProfile?.company} revealButton={revealButton} />
+        if (section === 'preferences') return <PreferencesSection roleProfile={roleProfile} />
+        return <ProfileSection isEmployer={account.role === 'employer'} roleProfile={roleProfile} revealButton={revealButton} />
+      }}
+    </QueryState>
   )
 }

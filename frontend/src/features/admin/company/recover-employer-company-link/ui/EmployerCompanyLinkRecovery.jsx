@@ -1,6 +1,5 @@
-import { DisconnectOutlined } from '@ant-design/icons'
 import { useQueryClient } from '@tanstack/react-query'
-import { Button, Form } from 'antd'
+import { UnlinkIcon } from 'lucide-react'
 import { useState } from 'react'
 import {
   adminAccountKeys,
@@ -8,11 +7,13 @@ import {
   unlinkEmployerCompany,
 } from '@/entities/account/admin-account'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { useAppForm } from '@/shared/lib/forms'
 import { message } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ImpactFacts from '@/shared/ui/confirm-action/ImpactFacts'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 import useImpactConfirmation from '@/shared/ui/confirm-action/use-impact-confirmation'
+import { Alert, Button } from '@/shared/ui/core'
 
 // What already took effect for the company, with the step that undoes it.
 const BLOCKER_LABELS = {
@@ -35,7 +36,7 @@ const UNLINK_REASONS = [
 
 export default function EmployerCompanyLinkRecovery({ publicId, company }) {
   const queryClient = useQueryClient()
-  const [form] = Form.useForm()
+  const form = useAppForm({ defaultValues: { reason: '' } })
   const [open, setOpen] = useState(false)
   const impactState = useImpactConfirmation({
     open,
@@ -47,20 +48,14 @@ export default function EmployerCompanyLinkRecovery({ publicId, company }) {
   const close = () => {
     if (impactState.submitting) return
     setOpen(false)
-    form.resetFields()
+    form.reset()
   }
-  const submit = async () => {
-    let values
-    try {
-      values = await form.validateFields()
-    } catch {
-      return
-    }
+  const submit = async (values) => {
     try {
       if (!(await impactState.submit(values))) return
       message.success('Đã gỡ liên kết công ty. Nhà tuyển dụng có thể chọn lại công ty.')
       setOpen(false)
-      form.resetFields()
+      form.reset()
       await queryClient.invalidateQueries({ queryKey: adminAccountKeys.all })
     } catch (error) {
       message.error(getApiErrorMessage(error, 'Liên kết đã thay đổi. Vui lòng kiểm tra lại.'))
@@ -78,24 +73,16 @@ export default function EmployerCompanyLinkRecovery({ publicId, company }) {
   ] : []
 
   return (
-    <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="font-bold text-slate-900">Gỡ khỏi công ty</div>
-          <div className="mt-1 text-sm leading-6 text-slate-600">
-            Cần đóng tin đang tuyển và chiến dịch trước. Xác thực với công ty này sẽ bị rút.
-          </div>
-        </div>
-        <Button
-          danger
-          icon={<DisconnectOutlined />}
-          onClick={() => setOpen(true)}
-        >
-          Gỡ liên kết
-        </Button>
-      </div>
-
+    <>
+      <Alert
+        tone="warning"
+        title="Gỡ khỏi công ty"
+        action={<Button danger size="sm" icon={<UnlinkIcon aria-hidden />} onClick={() => setOpen(true)}>Gỡ liên kết</Button>}
+      >
+        Cần đóng tin đang tuyển và chiến dịch trước. Xác thực với công ty này sẽ bị rút.
+      </Alert>
       <ActionDialog
+        form={form}
         loading={impactState.submitting}
         onCancel={close}
         onSubmit={submit}
@@ -116,10 +103,8 @@ export default function EmployerCompanyLinkRecovery({ publicId, company }) {
           notes={notes}
           onRetry={impactState.reload}
         />
-        <Form form={form} layout="vertical" initialValues={{ reason: '' }}>
-          <ReasonField label="Lý do xử lý" presets={UNLINK_REASONS} />
-        </Form>
+        <ReasonField label="Lý do xử lý" presets={UNLINK_REASONS} />
       </ActionDialog>
-    </div>
+    </>
   )
 }
