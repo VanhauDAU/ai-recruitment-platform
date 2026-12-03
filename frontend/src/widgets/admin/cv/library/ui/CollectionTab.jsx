@@ -143,7 +143,6 @@ export default function CollectionTab({ kind }) {
     },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (row) => (

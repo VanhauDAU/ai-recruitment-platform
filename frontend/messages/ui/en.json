@@ -34,6 +34,8 @@
   "ui_clear_selection": "Clear selection",
   "ui_expand_row": "Expand",
   "ui_collapse_row": "Collapse",
+  "ui_col_actions": "Actions",
+  "ui_more_actions": "More actions",
   "ui_pick_date": "Pick a date",
   "ui_ok": "OK",
   "ui_range_today": "Today",

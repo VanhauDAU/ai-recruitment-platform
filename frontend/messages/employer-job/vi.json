@@ -420,7 +420,6 @@
   "employer_job_list_post_job_short": "Đăng tin",
   "employer_job_list_status_filter_aria": "Lọc theo trạng thái tin",
   "employer_job_list_col_job": "Tin tuyển dụng",
-  "employer_job_list_col_actions": "Thao tác",
   "employer_job_list_load_failed": "Không thể tải danh sách tin tuyển dụng. {reason}",
   "employer_job_list_no_match": "Không có tin phù hợp với bộ lọc",
   "employer_job_list_clear_filters": "Xóa bộ lọc",

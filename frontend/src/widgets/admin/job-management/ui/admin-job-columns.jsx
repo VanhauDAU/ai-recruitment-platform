@@ -90,7 +90,6 @@ export function adminJobColumns({ openJob, origin }) {
     },
     {
       key: 'actions',
-      title: <span className="sr-only">{m.admin_job_list_col_actions()}</span>,
       align: 'right',
       card: 'plain',
       render: (job) => (

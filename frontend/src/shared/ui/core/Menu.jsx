@@ -16,7 +16,7 @@ function Item({ item }) {
   const className = cx('ds-option', item.danger && 'ds-option--danger', item.selected && 'ds-option--selected')
   if (item.to || item.href) {
     const target = item.to
-      ? <Link to={item.to} />
+      ? <Link to={item.to} state={item.state} />
       : <a href={item.href} target="_blank" rel="noopener noreferrer" />
     return <BaseMenu.LinkItem render={target} className={className} disabled={item.disabled}>{content}</BaseMenu.LinkItem>
   }
@@ -29,7 +29,7 @@ function Item({ item }) {
 
 /**
  * Menu thao tác (thay Dropdown). `trigger`: Button/IconButton. `items`: `[{ key, label,
- * icon?, description?, danger?, disabled?, selected?, onSelect? | to? | href? }]`, `{ type: 'separator' }`
+ * icon?, description?, danger?, disabled?, selected?, onSelect? | to? (+ state?) | href? }]`, `{ type: 'separator' }`
  * hoặc nhóm `{ type: 'group', label, items }`. Mục `false`/`null` bị bỏ qua. `open` +
  * `onOpenChange` khi nơi dùng cần biết menu đang mở (giữ nút hiện khi rê ra ngoài).
  */

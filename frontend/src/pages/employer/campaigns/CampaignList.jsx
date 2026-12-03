@@ -92,7 +92,6 @@ function campaignColumns({ candidateDataAccess }) {
     { key: 'hired', title: m.employer_campaign_list_col_progress(), render: (campaign) => <HiredCell campaign={campaign} /> },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (campaign) => {

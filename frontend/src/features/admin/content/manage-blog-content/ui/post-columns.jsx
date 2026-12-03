@@ -45,7 +45,6 @@ export function postColumns({ onAction }) {
     },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (post) => (

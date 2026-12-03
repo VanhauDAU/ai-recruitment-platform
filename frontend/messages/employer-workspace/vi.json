@@ -503,7 +503,6 @@
   "employer_workspace_app_delete_none": "Chưa có hồ sơ nào xóa được. Chỉ xóa hồ sơ đã đóng và ứng viên đã nhận kết quả.",
   "employer_workspace_app_delete_skipped": "{count} hồ sơ chưa xóa được vì ứng viên chưa nhận kết quả.",
   "employer_workspace_app_delete_error": "Chưa xóa được hồ sơ.",
-  "employer_workspace_app_actions": "Thao tác",
   "employer_workspace_app_all_campaigns": "Tất cả chiến dịch",
   "employer_workspace_app_attention": "Cần chú ý",
   "employer_workspace_app_back_to_latest": "Về lần mới nhất",

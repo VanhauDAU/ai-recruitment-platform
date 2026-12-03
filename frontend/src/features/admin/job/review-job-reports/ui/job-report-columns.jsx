@@ -76,7 +76,6 @@ export function jobReportColumns({ onDecide, busy }) {
     { key: 'created_at', hideBelow: 'md', title: 'Báo cáo lúc', sortField: 'created_at', render: (report) => formatDateTime(report.created_at) },
     {
       key: 'actions',
-      title: <span className="sr-only">Thao tác</span>,
       align: 'right',
       card: 'plain',
       render: (report) => <ReportActions report={report} onDecide={onDecide} busy={busy} />,

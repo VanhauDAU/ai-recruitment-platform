@@ -12,9 +12,10 @@ import { m } from '@/shared/config/i18n'
 import { sortRows } from '@/shared/lib/sort-rows'
 import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
-import { Alert, Button, EmptyState, IconButton, Pagination, QueryState, SearchInput, Switch } from '@/shared/ui/core'
+import { Alert, Button, EmptyState, Pagination, QueryState, SearchInput, Switch } from '@/shared/ui/core'
 import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
+import RowActions from '@/shared/ui/data-table/RowActions'
 import { FilterChips, Panel, Toolbar } from '@/shared/ui/layout'
 import { findSimilarTagGroups } from '../model/tag-groups'
 import { filterTags } from '../model/tag-list'
@@ -107,17 +108,16 @@ export default function BlogTagManagement() {
     },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (tag) => (
-        <div className="flex justify-end gap-1">
-          <IconButton size="sm" label={m.admin_blog_tag_edit({ name: tag.name })} onClick={() => setEditing(tag)}><PencilIcon aria-hidden /></IconButton>
-          <IconButton size="sm" label={m.admin_blog_tag_merge_item({ name: tag.name })} onClick={() => setMerging(tag)}><MergeIcon aria-hidden /></IconButton>
-          <IconButton size="sm" danger label={m.admin_blog_tag_delete({ name: tag.name })} disabled={tag.usage_count > 0} onClick={() => confirmDelete(tag)}>
-            <Trash2Icon aria-hidden />
-          </IconButton>
-        </div>
+        <RowActions
+          items={[
+            { key: 'edit', iconOnly: true, label: m.admin_blog_tag_edit({ name: tag.name }), icon: <PencilIcon aria-hidden />, onSelect: () => setEditing(tag) },
+            { key: 'merge', iconOnly: true, label: m.admin_blog_tag_merge_item({ name: tag.name }), icon: <MergeIcon aria-hidden />, onSelect: () => setMerging(tag) },
+            { key: 'delete', danger: true, label: m.admin_blog_tag_delete({ name: tag.name }), icon: <Trash2Icon aria-hidden />, disabled: tag.usage_count > 0, onSelect: () => confirmDelete(tag) },
+          ]}
+        />
       ),
     },
   ]

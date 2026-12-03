@@ -1,7 +1,7 @@
 {
   "app": 73,
   "entities": 308,
-  "features/admin": 942,
+  "features/admin": 940,
   "features/common": 188,
   "features/employer": 0,
   "features/main": 597,
@@ -11,7 +11,7 @@
   "pages/main": 672,
   "shared": 13,
   "src": 0,
-  "widgets/admin": 927,
+  "widgets/admin": 926,
   "widgets/common": 11,
   "widgets/employer": 0,
   "widgets/main": 297

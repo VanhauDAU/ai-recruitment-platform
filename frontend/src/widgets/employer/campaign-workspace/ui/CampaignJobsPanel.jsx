@@ -79,7 +79,6 @@ function jobColumns({ campaignPaused, candidateDataAccess, selectedId, onViewRep
     },
     {
       key: 'actions',
-      title: '',
       align: 'right',
       card: 'plain',
       render: (job) => (

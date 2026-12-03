@@ -83,8 +83,7 @@ function columns(company, origin) {
     },
     { key: 'created_at', title: 'Tham gia', sortField: 'created_at', render: (recruiter) => formatDateTime(recruiter.created_at, { dateStyle: 'medium' }) },
     !company.has_eligible_owner && {
-      key: 'assign_owner',
-      title: '',
+      key: 'actions',
       align: 'right',
       card: 'plain',
       render: (recruiter) => recruiter.verification?.status === 'approved' && <AssignOwnerButton company={company} recruiter={recruiter} />,
