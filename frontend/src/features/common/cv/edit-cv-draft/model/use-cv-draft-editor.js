@@ -39,6 +39,7 @@ export default function useCvDraftEditor(publicId) {
   const documentRef = useRef(null)
   const lockVersionRef = useRef(null)
   const lastSavedSignatureRef = useRef(null)
+  const currentSignatureRef = useRef(null)
   const inFlightRef = useRef(null)
   const phaseRef = useRef('loading')
   const clientSessionIdRef = useRef(sessionId())
@@ -122,6 +123,7 @@ export default function useCvDraftEditor(publicId) {
       // Bản nháp cũ thiếu cấu trúc cơ bản được chuẩn hóa và đồng bộ một lần.
       const needsNormalizationSync = signature(normalized) !== signature(rawDocument)
       documentRef.current = normalized
+      currentSignatureRef.current = signature(normalized)
       lockVersionRef.current = draft.lock_version
       lastSavedSignatureRef.current = needsNormalizationSync ? signature(rawDocument) : signature(normalized)
       setDocument(normalized)
@@ -150,46 +152,42 @@ export default function useCvDraftEditor(publicId) {
     flushPendingEdits,
   })
 
+  // Một chỗ đặt document mới: trạng thái lưu so với bản đã lưu (hoàn tác về đúng
+  // bản đã lưu thì hiện lại "Đã lưu"), mỗi lần đổi chỉ JSON hoá một lần.
+  const showDocument = useCallback((next, nextSignature = signature(next)) => {
+    documentRef.current = next
+    currentSignatureRef.current = nextSignature
+    setDocument(next)
+    setValidationErrors([])
+    setSavePhase(nextSignature === lastSavedSignatureRef.current ? 'saved' : 'unsaved')
+  }, [setSavePhase])
+
   const updateDocument = useCallback((updater, commandLabel = 'Cập nhật CV', options = {}) => {
     if (phaseRef.current === 'conflict') return
     const current = documentRef.current
     if (!current) return
     const next = typeof updater === 'function' ? updater(current) : updater
-    if (signature(current) === signature(next)) return
+    if (next === current) return
+    const nextSignature = signature(next)
+    if (nextSignature === (currentSignatureRef.current ?? signature(current))) return
     const nextHistory = recordDocumentCommand(historyRef.current, current, next, commandLabel, undefined, options)
     historyRef.current = nextHistory
     setHistoryState(nextHistory)
-    documentRef.current = next
-    setDocument(next)
-    setValidationErrors([])
-    setSavePhase('unsaved')
-  }, [setSavePhase])
+    showDocument(next, nextSignature)
+  }, [showDocument])
 
-  const undo = useCallback(() => {
+  const travel = useCallback((move) => {
     flushPendingEdits()
     if (phaseRef.current === 'conflict') return
-    const result = undoDocumentCommand(historyRef.current)
+    const result = move(historyRef.current)
     if (!result.document) return
     historyRef.current = result.history
     setHistoryState(result.history)
-    documentRef.current = result.document
-    setDocument(result.document)
-    setValidationErrors([])
-    setSavePhase('unsaved')
-  }, [flushPendingEdits, setSavePhase])
+    showDocument(result.document)
+  }, [flushPendingEdits, showDocument])
 
-  const redo = useCallback(() => {
-    flushPendingEdits()
-    if (phaseRef.current === 'conflict') return
-    const result = redoDocumentCommand(historyRef.current)
-    if (!result.document) return
-    historyRef.current = result.history
-    setHistoryState(result.history)
-    documentRef.current = result.document
-    setDocument(result.document)
-    setValidationErrors([])
-    setSavePhase('unsaved')
-  }, [flushPendingEdits, setSavePhase])
+  const undo = useCallback(() => travel(undoDocumentCommand), [travel])
+  const redo = useCallback(() => travel(redoDocumentCommand), [travel])
 
   const retrySave = useCallback(async () => {
     if (phaseRef.current === 'conflict') return Promise.resolve(false)
@@ -266,6 +264,7 @@ export default function useCvDraftEditor(publicId) {
         style_json: result.draft.style_json,
       }
       documentRef.current = nextDocument
+      currentSignatureRef.current = signature(nextDocument)
       lockVersionRef.current = result.draft.lock_version
       lastSavedSignatureRef.current = signature(nextDocument)
       setDocument(nextDocument)
@@ -314,6 +313,7 @@ export default function useCvDraftEditor(publicId) {
       historyRef.current = nextHistory
       setHistoryState(nextHistory)
       documentRef.current = nextDocument
+      currentSignatureRef.current = signature(nextDocument)
       lockVersionRef.current = draft.lock_version
       lastSavedSignatureRef.current = signature(nextDocument)
       setDocument(nextDocument)

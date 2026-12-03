@@ -2,7 +2,7 @@ import { GripVerticalIcon, XIcon } from 'lucide-react'
 import { DndContext, DragOverlay, KeyboardSensor, PointerSensor, TouchSensor, closestCenter, useSensor, useSensors } from '@dnd-kit/core'
 import { message } from '@/shared/lib/toast'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Navigate } from 'react-router'
 import {
   addItem,
@@ -38,6 +38,7 @@ import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { fitZoom, useBuilderUi } from '../model/use-builder-ui'
 import { BUILDER_TOOLS } from '../model/builder-tools'
 import useCvDraftEditor from '../model/use-cv-draft-editor'
+import { useFlipMove } from '../model/use-flip-move'
 import AddSectionsPanel from './panels/AddSectionsPanel'
 import AiSuggestPanel from './panels/AiSuggestPanel'
 import CvProfilePanel from './panels/CvProfilePanel'
@@ -107,6 +108,10 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
   const [selection, setSelection] = useState(null)
   const [pendingFocus, setPendingFocus] = useState(null)
   const [activeDrag, setActiveDrag] = useState(null)
+  const canvasAreaRef = useRef(null)
+  const flip = useFlipMove(canvasAreaRef, builderUi.zoom)
+  // Sau khi document đổi (đã render chỗ mới), cho mục vừa lên/xuống trượt tới chỗ mới.
+  useLayoutEffect(() => { flip.play() }, [editor.document, flip])
   const dndSensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 6 } }),
@@ -427,13 +432,19 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     {['failed', 'conflict'].includes(editor.phase) && <div className="z-30 border-b border-slate-200 bg-white px-4 py-2"><EditorSaveState phase={editor.phase} error={editor.error} savedAt={editor.savedAt} onRetry={editor.retrySave} onReload={editor.reloadDraft} /></div>}
     <div className="flex min-h-0 flex-1 gap-3 px-3 pb-3">
       {isDesktop && <><ToolSidebar activeTool={builderUi.activeTool} onChange={chooseTool} />{desktopPanelOpen && <aside className="mt-4 w-[22rem] shrink-0 self-start overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">{activePanel}</aside>}</>}
-      <main className="relative min-w-0 flex-1 overflow-auto px-4 pb-24 pt-3 lg:px-8" onClick={(event) => { if (event.target === event.currentTarget) setSelection(null) }}>
+      <main ref={canvasAreaRef} className="relative min-w-0 flex-1 overflow-auto px-4 pb-24 pt-3 lg:px-8" onClick={(event) => { if (event.target === event.currentTarget) setSelection(null) }}>
         <FormatToolbar className="sticky top-0 z-30 mx-auto mb-3 max-w-full" style={{ width: `max(${210 * builderUi.zoom}mm, 22rem)` }} />
         <CvEditableCanvas
           editor={editor}
           zoom={builderUi.zoom}
-          onMoveItemDirection={(instanceId, itemId, direction) => changeDocument((document) => moveItemInLayout(document, instanceId, itemId, direction), 'Đổi thứ tự item')}
-          onMoveSectionDirection={(instanceId, direction) => changeDocument((document) => moveSection(document, instanceId, direction), 'Đổi thứ tự section')}
+          onMoveItemDirection={(instanceId, itemId, direction) => {
+            flip.capture(`item:${instanceId}:${itemId}`)
+            changeDocument((document) => moveItemInLayout(document, instanceId, itemId, direction), 'Đổi thứ tự item')
+          }}
+          onMoveSectionDirection={(instanceId, direction) => {
+            flip.capture(`section:${instanceId}`)
+            changeDocument((document) => moveSection(document, instanceId, direction), 'Đổi thứ tự section')
+          }}
           onRenameSection={(instanceId, title) => changeDocument((document) => renameSection(document, instanceId, title), 'Đổi tiêu đề section', { coalesceKey: `section-title:${instanceId}` })}
           onItemChange={(instanceId, itemId, patch) => changeContent((current) => updateItem(current, instanceId, itemId, patch), 'Cập nhật item', { coalesceKey: `item:${instanceId}:${itemId}:${Object.keys(patch).join(',')}` })}
           onAddItem={addCollectionItem}

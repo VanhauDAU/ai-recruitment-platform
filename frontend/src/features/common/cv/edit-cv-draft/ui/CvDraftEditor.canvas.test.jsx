@@ -154,4 +154,15 @@ describe('CV draft editor: canvas, save checks and design', () => {
     expect(within(screen.getByLabelText('Nội dung 2 của Kinh nghiệm')).getByLabelText('role experience_item_3')).toBeInTheDocument()
     expect(within(screen.getByLabelText('Nội dung 3 của Kinh nghiệm')).getByLabelText('role experience_item_2')).toBeInTheDocument()
   })
+
+  it('shows the draft as saved again after undoing back to the saved document', async () => {
+    renderWysiwygEditor()
+    await screen.findByLabelText('CV A4 có thể chỉnh sửa')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đưa mục Kinh nghiệm xuống' }))
+    expect(await screen.findByText('Chưa lưu')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Hoàn tác' }))
+    await waitFor(() => expect(screen.queryByText('Chưa lưu')).not.toBeInTheDocument())
+  })
 })
