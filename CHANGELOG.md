@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — Sao lấp lánh trên nền hero trang chủ
+
+- `HeroStarfield`: khoảng 30 sao (điện thoại 15) gồm chấm sáng nhiều cỡ và sao bốn cánh lóe lên rồi tắt; mỗi sao có nhịp và độ trễ riêng nên nhấp nháy so le.
+- Vị trí ngẫu nhiên mỗi lần tải và đổi chỗ mỗi khi sao tắt hẳn cuối nhịp; mỗi sao giữ một ô của lưới 6×5 nên vẫn rải đều, không dồn cụm.
+- CSS nằm trong chunk lười `home-motion.css`, chỉ animate opacity/transform; `prefers-reduced-motion` thì sao đứng yên.
+
 #### Added — Cụm nút dữ liệu (tải lại · xuất CSV · in) trên mọi trang danh sách quản trị và NTD
 
 - `DataActions` gắn vào toàn bộ danh sách còn thiếu: 22 màn quản trị (hàng chờ công ty, báo cáo, xác minh tên miền, tài khoản, danh mục, thẻ/chuyên mục blog, banner, mẫu/vị trí/CV người dùng, cảnh báo, phiên, quản trị viên, IP, truy cập dữ liệu) và 11 màn NTD (tin, chiến dịch, hồ sơ, yêu cầu kết nối, lịch phỏng vấn, kho/chặn/tìm ứng viên, thông báo, lịch sử hoạt động, các tab danh sách của chiến dịch). Trang đã có xuất từ máy chủ (hồ sơ ứng tuyển, CV của tin/chiến dịch) giữ nút đó, chỉ thêm tải lại và in; nhật ký bảo mật chỉ thêm tải lại.

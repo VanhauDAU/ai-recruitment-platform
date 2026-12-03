@@ -44,6 +44,78 @@
   }
 }
 
+/* ── Sao lấp lánh nền hero (HeroStarfield): chỉ animate opacity + transform ── */
+.home-starfield {
+  position: absolute;
+  inset: 0;
+}
+
+.home-star {
+  position: absolute;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 calc(var(--s) * 3) calc(var(--s) * 0.6) color-mix(in srgb, var(--c) 70%, transparent);
+  opacity: 0.3;
+  animation: home-twinkle var(--dur) ease-in-out var(--delay) infinite;
+}
+
+/* Sao bốn cánh: quầng sáng tròn + thân sao cắt bằng clip-path, lóe lên rồi tắt. */
+.home-star--sparkle {
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 60%, transparent), transparent 62%);
+  box-shadow: none;
+  opacity: 0;
+  animation-name: home-sparkle;
+}
+
+.home-star--sparkle::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%);
+}
+
+@keyframes home-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes home-sparkle {
+  0%,
+  35% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+
+  55% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(90deg);
+  }
+}
+
+@media (max-width: 639px) {
+  .home-star--dense {
+    display: none;
+  }
+}
+
 /* ── Khối dưới màn đầu: trồi lên khi cuộn tới (HomeSection) ── */
 .home-reveal:not(.is-revealed) {
   opacity: 0;
@@ -131,8 +203,13 @@
   .home-motion [data-enter],
   .home-reveal.is-revealed,
   .home-reveal.is-revealed [data-reveal-stagger] > *,
-  .home-parallax {
+  .home-parallax,
+  .home-star {
     animation: none;
+  }
+
+  .home-star {
+    opacity: 0.55;
   }
 
   .home-reveal:not(.is-revealed),
