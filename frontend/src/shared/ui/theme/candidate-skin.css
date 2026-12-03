@@ -295,8 +295,11 @@
   --ds-skeleton-to: initial;
 }
 /* Component có CSS core ngoài layer (nút, lớp nổi, lịch, khung ứng dụng) không gỡ được bằng
-   revert-layer — gỡ sẽ mất luôn kiểu core; quy tắc skin của chúng tự loại `.ds-native *`. */
-:root[data-skin='candidate'] :is(.ds-native[class*='ds-'], .ds-native [class*='ds-']):not([class*='ds-btn'], .ds-link, .ds-spin, [class*='ds-calendar'], [class*='ds-lightbox'], [class*='ds-group-label'], [class*='ds-list'], [class*='ds-option'], [class*='ds-popover'], [class*='ds-popup'], [class*='ds-positioner'], .ds-separator, [class*='ds-tooltip'], [class*='ds-nav'], [class*='ds-shell']) {
+   revert-layer — gỡ sẽ mất luôn kiểu core; quy tắc skin của chúng tự loại `.ds-native *`.
+   Chính phần tử `.ds-native` chỉ khớp khi còn class `ds-*` khác (vd. `ds-dialog ds-native`):
+   chữ "ds-native" cũng chứa "ds-", khớp nhầm thì mọi CSS ngoài layer của trang bọc
+   (`connect-page`, `iv-schedule`…) bị gỡ. `:where` giữ nguyên độ ưu tiên của quy tắc. */
+:root[data-skin='candidate'] :is(.ds-native:where([class^='ds-']:not([class^='ds-native']), [class*=' ds-']:not([class*=' ds-native'])), .ds-native [class*='ds-']):not([class*='ds-btn'], .ds-link, .ds-spin, [class*='ds-calendar'], [class*='ds-lightbox'], [class*='ds-group-label'], [class*='ds-list'], [class*='ds-option'], [class*='ds-popover'], [class*='ds-popup'], [class*='ds-positioner'], .ds-separator, [class*='ds-tooltip'], [class*='ds-nav'], [class*='ds-shell']) {
   all: revert-layer;
   --ds-alert-bg: revert-layer;
   --ds-alert-line: revert-layer;
