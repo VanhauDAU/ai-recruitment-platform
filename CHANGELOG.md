@@ -8,6 +8,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Changed — README viết lại, logo chữ trắng khi GitHub ở giao diện tối
+
+- Logo đầu README dùng `<picture>`: giao diện tối hiện bản chữ trắng nền trong suốt (`docs/assets/logo-readme-dark.png`, chuyển từ `logo-full-dark.webp`), giao diện sáng giữ bản chữ xanh đậm.
+- Cập nhật nội dung theo hệ thống hiện tại: Django 5.2, Base UI + Tailwind thay Ant Design, realtime bằng Django Channels; tính năng mới (ProCV Connect, việc làm gần tôi, Kanban, lịch phỏng vấn, xếp hạng hồ sơ, trung tâm bảo mật, tự đăng mạng xã hội); AI hai tầng `e5-base-wise-v1` + `req-ce-v1` với công thức `hybrid-v3` và kết quả tập test; thêm badge và cổng Security CI.
+
 #### Fixed — ProCV Connect ứng viên không cao hết màn hình
 
 - Quy tắc `all: revert-layer` của skin ứng viên khớp nhầm chính phần tử `.ds-native` (chữ "ds-native" chứa "ds-"), gỡ mất CSS ngoài layer của trang bọc: ProCV Connect mất `height: 100dvh` nên trống phần dưới, Lịch phỏng vấn (`iv-schedule`) mất viền/nền/khoảng cách, thư viện ảnh công ty mất bố cục. Nay chỉ khớp khi phần tử còn class `ds-*` khác (vd. `ds-dialog ds-native`), độ ưu tiên giữ nguyên.
