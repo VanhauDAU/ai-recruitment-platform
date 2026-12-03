@@ -88,7 +88,7 @@
 
   & .ds-option { min-height: 32px; padding: 5px 12px; border-radius: 4px; line-height: 22px; }
   & .ds-option[data-highlighted] { background: rgb(0 0 0 / 0.04); }
-  & .ds-option[data-selected] { background: color-mix(in srgb, var(--ds-brand) 15%, #ffffff); color: var(--ds-fg); }
+  & :is(.ds-option[data-selected], .ds-option--selected) { background: color-mix(in srgb, var(--ds-brand) 15%, #ffffff); color: var(--ds-fg); }
   & .ds-option__check { display: none; }
 
   & .ds-alert {
@@ -135,3 +135,16 @@
   & .ds-segmented--lg .ds-segmented__item { height: 36px; font-size: 16px; }
 }
 :root[data-skin='candidate'] .ds-pager--simple { border-color: transparent; color: var(--ds-fg); }
+:root[data-skin='candidate'] .ds-control--lg { font-size: 16px; padding-inline: 11px; }
+
+/* Sheet thay Drawer antd: header 16×24, tiêu đề 16px, nút đóng 24px xám trước tiêu đề, thân 24px. */
+:root[data-skin='candidate'] .ds-sheet--close-start {
+  & .ds-sheet__header { align-items: center; gap: 12px; padding: 16px 24px; }
+  & .ds-sheet__header .ds-dialog__title { font-size: 16px; font-weight: 600; line-height: 1.5; }
+  & .ds-sheet__close { --ds-btn-h: 24px; color: rgb(0 0 0 / 0.45); }
+  & .ds-sheet__close > svg { width: 16px; height: 16px; }
+  & .ds-sheet__body:not(.ds-sheet__body--flush) { padding: 24px; }
+  & .ds-sheet__footer { padding: 8px 16px; }
+  & .ds-sheet__grabber { display: none; }
+  &.ds-sheet--bottom { border-radius: 0; }
+}

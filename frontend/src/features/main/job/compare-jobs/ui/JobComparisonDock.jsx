@@ -1,5 +1,4 @@
 import { ArrowLeftRightIcon, Trash2Icon, XIcon } from 'lucide-react'
-import { Drawer } from 'antd'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useConsent } from '@/entities/system/consent'
@@ -7,6 +6,7 @@ import { companyInitial } from '@/entities/job/job'
 import { useVisualViewportBottomInset } from '@/shared/hooks/use-visual-viewport-bottom-inset'
 import { buildJobComparisonPath } from '../model/comparison-url'
 import useJobComparison from '../model/use-job-comparison'
+import { Sheet } from '@/shared/ui/core'
 
 const JOB_ROUTE_PATTERN = /^\/(?:viec-lam(?:\/|$)|jobs(?:\/|$)|viec-lam-da-luu\/?$)/
 
@@ -144,13 +144,13 @@ export default function JobComparisonDock() {
       <div aria-hidden="true" style={{ height: '88px' }} />
       <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
 
-      <Drawer
-        placement="bottom"
+      <Sheet
+        side="bottom"
+        closePlacement="start"
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        size="auto"
         title={`Danh sách so sánh (${items.length}/${maxJobs})`}
-        className="[&_.ant-drawer-content]:!rounded-t-2xl"
+        className="!rounded-t-2xl"
       >
         <div className="space-y-3 pb-[env(safe-area-inset-bottom,0px)]">
           {items.map((item) => <SelectedJob key={item.publicId} item={item} onRemove={removeJob} compact />)}
@@ -170,7 +170,7 @@ export default function JobComparisonDock() {
             )}
           </div>
         </div>
-      </Drawer>
+      </Sheet>
     </>
   )
 }

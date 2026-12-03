@@ -1,10 +1,9 @@
 import { SearchIcon } from 'lucide-react'
-import { Input } from 'antd'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { getJobCategories, JobCategoryTreePicker } from '@/entities/job/job'
 import { LocationFilter } from '@/entities/system/location'
-import { Button } from '@/shared/ui/core'
+import { Button, Input } from '@/shared/ui/core'
 
 // Thanh tìm kiếm độc lập cho trang chi tiết: giữ người dùng trong ngữ cảnh
 // tìm việc, nhưng không mang theo state/phụ thuộc phức tạp của trang danh sách.
@@ -46,13 +45,13 @@ export default function JobDetailSearchBar() {
         </div>
         <div className="flex flex-1 flex-col gap-2 sm:flex-row">
           <Input
-            size="large"
+            onClear={() => setKeyword('')}
+            size="lg"
             placeholder="Vị trí tuyển dụng, tên công ty"
             prefix={<SearchIcon />}
             value={keyword}
             onChange={(event) => setKeyword(event.target.value)}
-            onPressEnter={runSearch}
-            allowClear
+            onKeyDown={(event) => { if (event.key === 'Enter') runSearch() }}
             className="!h-11 flex-1 !rounded-lg"
           />
           <div className="sm:w-64 [&>button]:!h-11 [&>button]:!rounded-lg">

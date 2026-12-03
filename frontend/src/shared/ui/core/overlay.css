@@ -44,7 +44,8 @@
   user-select: none;
 }
 .ds-option[data-highlighted] { background: var(--ds-subtle); }
-.ds-option[data-selected] { color: var(--ds-brand-strong); font-weight: 600; }
+.ds-option[data-selected],
+.ds-option--selected { color: var(--ds-brand-strong); font-weight: 600; }
 .ds-option[data-disabled] { color: var(--ds-fg-faint); cursor: not-allowed; }
 .ds-option--danger { color: var(--ds-danger); }
 .ds-option--danger[data-highlighted] { background: var(--ds-danger-soft); }

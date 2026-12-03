@@ -115,6 +115,7 @@
   .ds-sheet--bottom .ds-sheet__header { position: relative; align-items: center; padding: 20px 12px 10px 16px; }
   .ds-sheet--bottom .ds-sheet__body { padding-bottom: max(20px, env(safe-area-inset-bottom)); }
   .ds-sheet--bottom .ds-sheet__body--flush { padding-bottom: env(safe-area-inset-bottom); }
+  .ds-sheet--close-start .ds-sheet__close { order: -1; }
   .ds-sheet__grabber {
     position: absolute;
     top: 8px;

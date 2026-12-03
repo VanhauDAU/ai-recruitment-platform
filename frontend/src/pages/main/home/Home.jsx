@@ -1,5 +1,4 @@
 import { FlameIcon, MapPinIcon, SearchIcon } from 'lucide-react'
-import { Input, Typography } from 'antd'
 import { useQuery } from '@tanstack/react-query'
 import { lazy, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -21,7 +20,7 @@ import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import './home-mascot.css'
 import './home-motion.css'
-import { Button } from '@/shared/ui/core'
+import { Button, Input } from '@/shared/ui/core'
 
 // Khối dưới màn đầu tách chunk riêng: chỉ tải khi cuộn tới (HomeSection).
 const MarketStats = lazy(() => import('./ui/MarketStats'))
@@ -153,9 +152,9 @@ export default function Home() {
           </div>
 
           <HeroTypingTitle siteName={siteName} />
-          <Typography.Paragraph data-enter="1" className="hidden sm:block home-hero-muted !text-base md:!text-lg !mb-0">
+          <p data-enter="1" className="hidden sm:block home-hero-muted !text-base md:!text-lg !mb-0">
             Tiếp lợi thế, nối thành công cùng nền tảng nhân sự ứng dụng AI.
-          </Typography.Paragraph>
+          </p>
 
           <div data-enter="2" className="home-search-stage max-w-6xl mx-auto">
             {showMascot && <HomeHeroMascot />}
@@ -166,15 +165,14 @@ export default function Home() {
               {/* Điện thoại: từ khoá một hàng, địa điểm + nút kính lúp chung hàng dưới (home-mascot.css). */}
               <div className="home-search-row">
                 <Input
-                  size="large"
-                  variant="borderless"
+                  size="lg"
                   placeholder={searchPlaceholder}
                   prefix={<SearchIcon />}
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   onFocus={() => setDropdownOpen(true)}
-                  onPressEnter={handleSearch}
-                  className="home-search-keyword !rounded-xl !bg-gray-50 !px-3 !text-base"
+                  onKeyDown={(event) => { if (event.key === 'Enter') handleSearch() }}
+                  className="!border-transparent !shadow-none home-search-keyword !rounded-xl !bg-gray-50 !px-3 !text-base"
                 />
                 <div className="hidden md:block w-px bg-gray-200 my-2" />
                 <div className="home-search-location [&>button]:!rounded-xl [&>button]:!border-gray-200 max-md:[&>button]:!border-gray-300">

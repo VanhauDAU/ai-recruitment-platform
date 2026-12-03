@@ -1,12 +1,11 @@
 import { SearchIcon } from 'lucide-react'
-import { Input } from 'antd'
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { JobCategoryTreePicker } from '@/entities/job/job'
 import { LocationFilter } from '@/entities/system/location'
 import { SearchDropdown } from '@/features/main/job/search-jobs'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
-import { Button } from '@/shared/ui/core'
+import { Button, Input } from '@/shared/ui/core'
 
 export default function JobSearchBar({
   categories,
@@ -61,15 +60,15 @@ export default function JobSearchBar({
         </div>
         <div ref={isMdUp ? searchBoxRef : undefined} className="job-search-bar__box relative flex flex-1 flex-col gap-2 md:flex-row">
           <Input
+            onClear={() => onKeywordChange('')}
             ref={keywordRef}
-            size="large"
+            size="lg"
             placeholder="Vị trí tuyển dụng, tên công ty"
             prefix={<SearchIcon />}
             value={keyword}
             onChange={(event) => onKeywordChange(event.target.value)}
             onFocus={onDropdownOpen}
-            onPressEnter={() => onRunSearch()}
-            allowClear
+            onKeyDown={(event) => { if (event.key === 'Enter') onRunSearch() }}
             className="job-search-bar__keyword flex-1 md:!h-11 !rounded-lg"
           />
           <div id="job-location-filter" className={`job-search-bar__location md:w-72 md:[&>button]:!h-11 md:[&>button]:!rounded-lg${selectedLocations?.length ? ' is-active' : ''}`}>

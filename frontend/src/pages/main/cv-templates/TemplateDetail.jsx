@@ -1,6 +1,5 @@
 import { ArrowLeftIcon, SettingsIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Drawer } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { CvTemplateCard, TemplateColorSwatches, cvLanguage, getCvTemplate, getRelatedCvTemplates, templateColors } from '@/entities/cv/cv-template'
@@ -10,7 +9,7 @@ import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
 import { catalogLocaleFromPath, catalogPathForCategory } from './locale-paths'
 import { templateHeading } from './model/template-selection-params'
 import { useTemplateSelection } from './model/use-template-selection'
-import { EmptyState, SkeletonBlock } from '@/shared/ui/core'
+import { EmptyState, Sheet, SkeletonBlock } from '@/shared/ui/core'
 
 const DETAIL_STALE_MS = 5 * 60_000
 const editorPath = (cv) => `/cv/${cv.public_id}/chinh-sua?mode=create`
@@ -93,9 +92,17 @@ function TemplateWorkspace({ template, colors, locale, basePath, selection, upda
         {createLabel}
       </button>
     </div>
-    <Drawer open={sheetOpen} onClose={() => setSheetOpen(false)} placement="bottom" size="85vh" title="Bạn muốn tạo CV từ?" className="lg:hidden" styles={{ body: { display: 'flex', flexDirection: 'column', paddingBottom: 16 } }}>
+    <Sheet
+      open={sheetOpen}
+      onClose={() => setSheetOpen(false)}
+      side="bottom"
+      closePlacement="start"
+      title="Bạn muốn tạo CV từ?"
+      className="h-[85vh] lg:hidden"
+      bodyClassName="flex flex-col !pb-4"
+    >
       <CvSourcePanel cv={cv} />
-    </Drawer>
+    </Sheet>
   </>
 }
 

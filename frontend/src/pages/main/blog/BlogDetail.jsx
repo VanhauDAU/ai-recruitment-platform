@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Drawer } from 'antd'
 import { Link, useParams } from 'react-router'
 import { BLOG_ROOT, BlogPostContent, blogCategoryPath, formatBlogDate, getBlogCategories, getBlogPost } from '@/entities/content/blog'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
@@ -11,7 +10,7 @@ import BlogRelatedPosts from './ui/BlogRelatedPosts'
 import BlogShareRail from './ui/BlogShareRail'
 import BlogSidebar from './ui/BlogSidebar'
 import BlogToc from './ui/BlogToc'
-import { ResultState, SkeletonBlock } from '@/shared/ui/core'
+import { ResultState, Sheet, SkeletonBlock } from '@/shared/ui/core'
 
 export default function BlogDetail() {
   const { slug } = useParams()
@@ -199,15 +198,16 @@ export default function BlogDetail() {
         )}
       </div>
 
-      <Drawer
-        title="Mục lục"
-        placement="left"
-        open={tocDrawerOpen}
-        onClose={() => setTocDrawerOpen(false)}
-        size="min(340px, 92vw)"
-      >
+      <Sheet
+          title="Mục lục"
+          side="left"
+          closePlacement="start"
+          open={tocDrawerOpen}
+          onClose={() => setTocDrawerOpen(false)}
+          className="[--ds-sheet-width:min(340px,92vw)]"
+        >
         <BlogToc toc={toc} collapsible={false} onNavigate={() => setTocDrawerOpen(false)} />
-      </Drawer>
+      </Sheet>
     </div>
   )
 }

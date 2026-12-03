@@ -1,11 +1,13 @@
 import { CheckIcon, ChevronDownIcon } from 'lucide-react'
-import { Dropdown } from 'antd'
+import { Menu } from '@/shared/ui/core'
 
 export default function LocaleDropdown({ value, options = [], onChange }) {
   const current = options.find((item) => item.locale === value) || options[0]
 
   const items = options.map((item) => ({
     key: item.locale,
+    selected: item.locale === value,
+    onSelect: () => onChange?.(item.locale),
     label: (
       <span className="flex items-center gap-2 py-0.5">
         <span className="text-base leading-none">{item.flag}</span>
@@ -18,18 +20,19 @@ export default function LocaleDropdown({ value, options = [], onChange }) {
   }))
 
   return (
-    <Dropdown
-      trigger={['click']}
-      menu={{ items, onClick: ({ key }) => onChange?.(key), selectable: true, selectedKeys: [value] }}
-    >
-      <button
-        type="button"
-        className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--brand-primary)] bg-white px-4 text-sm font-semibold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary-soft)] cursor-pointer"
-      >
-        {current?.flag && <span className="text-base leading-none">{current.flag}</span>}
-        <span>{current?.label}</span>
-        <ChevronDownIcon className="text-[10px]" />
-      </button>
-    </Dropdown>
+    <Menu
+      align="start"
+      items={items}
+      trigger={(
+        <button
+          type="button"
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--brand-primary)] bg-white px-4 text-sm font-semibold text-[var(--brand-primary)] transition hover:bg-[var(--brand-primary-soft)] cursor-pointer"
+        >
+          {current?.flag && <span className="text-base leading-none">{current.flag}</span>}
+          <span>{current?.label}</span>
+          <ChevronDownIcon className="text-[10px]" />
+        </button>
+      )}
+    />
   )
 }

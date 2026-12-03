@@ -1,10 +1,9 @@
 import { CheckIcon, ChevronRightIcon, MailIcon, SendIcon, Share2Icon } from 'lucide-react'
-import { Popover } from 'antd'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { buildShareLinks, canUseWebShare, openShareWindow, shareViaWebApi } from '@/shared/lib/share-links'
-import { Sheet } from '@/shared/ui/core'
+import { Popover, Sheet } from '@/shared/ui/core'
 import ShareButtons from '@/shared/ui/ShareButtons'
 import BrandIcon from '@/shared/ui/icons/BrandIcon'
 
@@ -43,12 +42,8 @@ export default function JobShareButton({ job }) {
 
   if (!compact) {
     return (
-      <Popover
-        trigger="click"
-        placement="bottomRight"
-        content={<div className="job-share-popover" role="group" aria-label={m.candidate_job_share_title()}><ShareButtons /></div>}
-      >
-        {trigger}
+      <Popover align="end" width="auto" trigger={trigger}>
+        <div className="job-share-popover" role="group" aria-label={m.candidate_job_share_title()}><ShareButtons /></div>
       </Popover>
     )
   }
