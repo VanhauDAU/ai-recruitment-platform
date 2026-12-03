@@ -10,7 +10,7 @@ const ALL_VERIFIED = Object.fromEntries(
 function renderPanel(props) {
   return render(
     <MemoryRouter>
-      <VerificationPanel hasPassword jobActionTarget="/tuyendung/app/tin-tuyen-dung/tao-moi" {...props} />
+      <VerificationPanel jobActionTarget="/tuyendung/app/tin-tuyen-dung/tao-moi" {...props} />
     </MemoryRouter>,
   )
 }
@@ -33,7 +33,7 @@ describe('VerificationPanel', () => {
 
     rerender(
       <MemoryRouter>
-        <VerificationPanel hasPassword canPostJob account={{ verification: { ...ALL_VERIFIED, first_job_posted: true } }} />
+        <VerificationPanel canPostJob account={{ verification: { ...ALL_VERIFIED, first_job_posted: true } }} />
       </MemoryRouter>,
     )
     expect(screen.queryByRole('list', { name: 'Các bước xác thực' })).not.toBeInTheDocument()

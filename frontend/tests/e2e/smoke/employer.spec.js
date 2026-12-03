@@ -442,11 +442,10 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
     await page.getByRole('button', { name: 'Đóng menu', exact: true }).click()
   }
   await expect(page.getByText('Xác thực địa chỉ email')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Cập nhật Xác thực số điện thoại' }).click()
-  await expect(page.getByRole('dialog')).toContainText('Tài khoản của bạn chưa có mật khẩu do được đăng ký bằng Google')
-  await page.getByRole('link', { name: 'Cập nhật mật khẩu tại đây' }).click()
-  await expect(page).toHaveURL(/\/tuyendung\/app\/cai-dat\/mat-khau\?returnUrl=%2Ftuyendung%2Fapp%2Fxac-thuc-so-dien-thoai%3Ffrom%3Dverify$/)
-  await expect(page).toHaveTitle('Thay đổi mật khẩu | ProCV cho Nhà tuyển dụng')
+  // Tài khoản Google chưa có mật khẩu vẫn xác thực số ngay, không phải đặt mật khẩu trước (ADR-0039).
+  await page.getByRole('link', { name: 'Cập nhật Xác thực số điện thoại' }).click()
+  await expect(page).toHaveURL(/\/tuyendung\/app\/xac-thuc-so-dien-thoai\?from=verify$/)
+  await expect(page.getByRole('button', { name: 'Gửi mã SMS' })).toBeEnabled()
   await expectNoHorizontalOverflow(page)
 
   await page.goto('/tuyendung/app/cai-dat/cong-ty?update=true')

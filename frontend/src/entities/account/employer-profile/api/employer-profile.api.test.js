@@ -46,18 +46,23 @@ describe('employer profile API', () => {
     get.mockResolvedValue({ data: { available: true } })
 
     await completeEmployerRegistration(profile)
-    await sendEmployerPhoneOtp('0912345678', 'Password@123')
+    await sendEmployerPhoneOtp('0912345678')
     await getEmployerPhoneChallenge('poc_sms')
-    await verifyEmployerPhoneOtp('poc_sms', '123456')
+    await verifyEmployerPhoneOtp('poc_sms', { code: '123456' })
+    await verifyEmployerPhoneOtp('poc_fb', { firebaseIdToken: 'id-token' })
     const dpaPolicy = { policy_version: '2026-08', document_sha256: 'a'.repeat(64) }
     await acceptEmployerDpa(dpaPolicy)
 
     expect(post).toHaveBeenCalledWith('/employer/onboarding/registration/', profile)
-    expect(post).toHaveBeenCalledWith('/employer/phone/send-otp/', { phone: '0912345678', password: 'Password@123' })
+    expect(post).toHaveBeenCalledWith('/employer/phone/send-otp/', { phone: '0912345678' })
     expect(get).toHaveBeenCalledWith('/employer/phone/challenges/poc_sms/')
     expect(post).toHaveBeenCalledWith('/employer/phone/verify/', {
       challenge_id: 'poc_sms',
       code: '123456',
+    })
+    expect(post).toHaveBeenCalledWith('/employer/phone/verify/', {
+      challenge_id: 'poc_fb',
+      firebase_id_token: 'id-token',
     })
     expect(post).toHaveBeenCalledWith('/employer/dpa/accept/', dpaPolicy)
   })

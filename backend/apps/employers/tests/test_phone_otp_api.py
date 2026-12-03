@@ -45,7 +45,7 @@ class PhoneOtpTests(APITestCase):
         self.user, self.recruiter = make_recruiter(phone_verified=False)
         self.client.force_authenticate(user=self.user)
 
-    def _send_otp(self, phone='0912345678', password='Password@123'):
+    def _send_otp(self, phone='0912345678'):
         with (
             patch(
                 'apps.employers.services.phone_challenges.challenges.secrets.randbelow',
@@ -56,7 +56,7 @@ class PhoneOtpTests(APITestCase):
         ):
             response = self.client.post(
                 reverse('employer-phone-send-otp'),
-                {'phone': phone, 'password': password},
+                {'phone': phone},
             )
         if response.status_code == status.HTTP_202_ACCEPTED:
             self.challenge_id = response.data['public_id']
@@ -143,7 +143,7 @@ class PhoneOtpTests(APITestCase):
         with self.captureOnCommitCallbacks(execute=False) as callbacks:
             response = self.client.post(
                 reverse('employer-phone-send-otp'),
-                {'phone': '0912345678', 'password': 'Password@123'},
+                {'phone': '0912345678'},
             )
         self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED)
         self.assertEqual(len(callbacks), 1)
@@ -157,13 +157,29 @@ class PhoneOtpTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(PhoneOtp.objects.get(user=self.user).attempts, 1)
 
-    def test_phone_already_verified_by_other_recruiter_is_rejected(self):
-        other_user, other = make_recruiter('other@example.com', phone_verified=False)
+    def test_phone_verified_by_other_recruiter_is_refused_before_any_sms(self):
+        _other_user, other = make_recruiter('other@example.com', phone_verified=False)
+        other.verified_phone = '+84912345678'
+        other.phone_verified_at = timezone.now()
+        other.save()
+
+        with patch(
+            'apps.employers.services.phone_challenges.challenges.current_app.send_task'
+        ) as send_task:
+            response = self.client.post(reverse('employer-phone-send-otp'), {'phone': '0912345678'})
+
+        self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
+        self.assertEqual(response.data['code'], 'PHONE_UNAVAILABLE')
+        self.assertFalse(PhoneOtp.objects.filter(user=self.user).exists())
+        send_task.assert_not_called()
+
+    def test_number_taken_after_the_code_was_sent_is_still_rejected(self):
+        self._send_otp()
+        _other_user, other = make_recruiter('other@example.com', phone_verified=False)
         other.verified_phone = '0912345678'
         other.phone_verified_at = timezone.now()
         other.save()
 
-        self._send_otp()
         response = self.client.post(
             reverse('employer-phone-verify'),
             {'challenge_id': self.challenge_id, 'code': '123456'},
@@ -171,24 +187,15 @@ class PhoneOtpTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_409_CONFLICT)
         self.assertEqual(response.data['code'], 'PHONE_UNAVAILABLE')
 
-    def test_send_otp_rejects_wrong_password(self):
-        response = self._send_otp(password='Wrong@123')
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data['code'], 'PHONE_REAUTH_FAILED')
-
-    def test_send_otp_requires_password(self):
-        response = self.client.post(reverse('employer-phone-send-otp'), {'phone': '0912345678'})
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data['code'], 'PHONE_REAUTH_FAILED')
-
-    def test_oauth_account_without_password_must_create_password_first(self):
+    def test_send_otp_needs_no_password(self):
         self.user.set_unusable_password()
         self.user.save(update_fields=['password', 'updated_at'])
 
         response = self._send_otp()
 
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(response.data['code'], 'PHONE_REAUTH_REQUIRED')
+        self.assertEqual(response.status_code, status.HTTP_202_ACCEPTED, response.data)
+        self.assertEqual(response.data['channel'], 'sms')
+        self.assertNotIn('firebase', response.data)
 
 
 class ConsoleSmsProviderTests(SimpleTestCase):
@@ -215,6 +222,6 @@ class ConsoleSmsProviderTests(SimpleTestCase):
     )
     def test_production_refuses_the_console_provider(self):
         self.assertIn(
-            'Production chỉ cho phép EMPLOYER_SMS_PROVIDER=http hoặc speedsms.',
+            'Production chỉ cho phép EMPLOYER_SMS_PROVIDER=firebase hoặc http.',
             sms_configuration_errors(require_enabled=True),
         )

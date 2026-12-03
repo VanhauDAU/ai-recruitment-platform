@@ -29,8 +29,8 @@ export async function completeEmployerRegistration(payload) {
   return data
 }
 
-export async function sendEmployerPhoneOtp(phone, password) {
-  const { data } = await api.post('/employer/phone/send-otp/', { phone, password })
+export async function sendEmployerPhoneOtp(phone) {
+  const { data } = await api.post('/employer/phone/send-otp/', { phone })
   return data
 }
 
@@ -39,10 +39,11 @@ export async function getEmployerPhoneChallenge(publicId) {
   return data
 }
 
-export async function verifyEmployerPhoneOtp(challengeId, code) {
+/** Bằng chứng là `{ code }` (SMS do server gửi) hoặc `{ firebaseIdToken }` (kênh Firebase). */
+export async function verifyEmployerPhoneOtp(challengeId, { code, firebaseIdToken }) {
   const { data } = await api.post('/employer/phone/verify/', {
     challenge_id: challengeId,
-    code,
+    ...(firebaseIdToken ? { firebase_id_token: firebaseIdToken } : { code }),
   })
   return data
 }

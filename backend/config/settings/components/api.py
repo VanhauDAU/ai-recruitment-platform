@@ -225,6 +225,7 @@ SPECTACULAR_SETTINGS = {
         'CompanyDomainClaimStatusEnum': 'apps.employers.models.CompanyDomainClaim.Status',
         'CompanyReportReasonEnum': 'apps.employers.models.CompanyReport.Reason',
         'EmployerNotificationEventTypeEnum': 'apps.employers.models.EmployerNotification.EventType',
+        'EmployerPhoneChallengeChannelEnum': 'apps.employers.models.PhoneOtp.Channel',
         'InterviewModeEnum': 'apps.messaging.models.InterviewAppointment.Mode',
         'UserCvSourceEnum': 'apps.cvs.models.UserCv.Source',
         'CandidateSearchInvitationStatusEnum': 'apps.applications.models.CandidateSearchInvitation.Status',

@@ -54,8 +54,10 @@ export default function EmployerOnboardingPanel() {
     mutationFn: completeEmployerRegistration,
     onSuccess: async (profile) => {
       sessionStorage.removeItem(CONSENT_DRAFT_KEY)
-      queryClient.setQueryData(employerProfileKeys.profile, profile)
+      // Phiên mới trước, hồ sơ sau: hồ sơ "đã hoàn tất" làm trang chuyển đi ngay, nếu phiên còn
+      // cờ employer_onboarding_required thì guard đẩy về lại đây và màn hình chớp qua lại.
       await refreshSession()
+      queryClient.setQueryData(employerProfileKeys.profile, profile)
       toast.success(m.employer_account_onboarding_saved(), toastSoundOptions('celebrate'))
     },
     onError: (requestError) => {

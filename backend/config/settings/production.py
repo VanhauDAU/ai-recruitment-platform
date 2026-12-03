@@ -187,9 +187,12 @@ if EMPLOYER_DPA_GRACE_DAYS != 30:
     _errors.append('EMPLOYER_DPA_GRACE_DAYS production phải đúng quyết định 30 ngày.')
 
 if EMPLOYER_SMS_OTP_ENABLED:
-    if EMPLOYER_SMS_PROVIDER not in {'http', 'speedsms'}:
-        _errors.append('EMPLOYER_SMS_PROVIDER production phải là http hoặc speedsms khi bật SMS.')
-    if not EMPLOYER_SMS_API_TOKEN:
+    if EMPLOYER_SMS_PROVIDER not in {'firebase', 'http'}:
+        _errors.append('EMPLOYER_SMS_PROVIDER production phải là firebase hoặc http khi bật SMS.')
+    if EMPLOYER_SMS_PROVIDER == 'firebase':
+        if not FIREBASE_PROJECT_ID or not FIREBASE_WEB_API_KEY:
+            _errors.append('FIREBASE_PROJECT_ID và FIREBASE_WEB_API_KEY là bắt buộc khi bật SMS.')
+    elif not EMPLOYER_SMS_API_TOKEN:
         _errors.append('EMPLOYER_SMS_API_TOKEN là bắt buộc khi bật SMS.')
     if EMPLOYER_SMS_PROVIDER == 'http':
         if not EMPLOYER_SMS_ENDPOINT_URL:
