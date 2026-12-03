@@ -425,6 +425,42 @@ class JoinCompanyTests(APITestCase):
         self.assertEqual(documents_response.status_code, status.HTTP_200_OK)
         self.assertEqual(documents_response.data, [])
 
+    def _upload_candidate_dpa(self):
+        media_root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media_root, True)
+        with self.settings(MEDIA_ROOT=media_root):
+            return self.client.post(
+                reverse('employer-company-documents'),
+                {
+                    'doc_type': CompanyDocument.DocType.DATA_PROCESSING_AGREEMENT,
+                    'file': SimpleUploadedFile(
+                        'thoa-thuan.docx',
+                        DOCX_BYTES,
+                        content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    ),
+                },
+                format='multipart',
+            )
+
+    def test_candidate_dpa_uploaded_while_join_pending_survives_approval(self):
+        join = self._join()
+        upload = self._upload_candidate_dpa()
+        self.assertEqual(upload.status_code, status.HTTP_201_CREATED, upload.data)
+        self.assertTrue(
+            self.client.get(reverse('employer-me')).data['onboarding']['candidate_dpa_submitted']
+        )
+
+        decide_company_join(self.owner, join.data['public_id'], approve=True)
+
+        document = CompanyDocument.objects.get(pk=upload.data['id'])
+        self.assertEqual(document.company, self.company)
+        self.assertEqual(document.verification_case.company, self.company)
+        onboarding = self.client.get(reverse('employer-me')).data['onboarding']
+        self.assertTrue(onboarding['company_linked'])
+        self.assertTrue(onboarding['candidate_dpa_submitted'])
+        listed = self.client.get(reverse('employer-company-documents'))
+        self.assertEqual([item['id'] for item in listed.data], [document.id])
+
     def test_join_does_not_require_verified_phone(self):
         self.recruiter.verified_phone = ''
         self.recruiter.phone_verified_at = None
