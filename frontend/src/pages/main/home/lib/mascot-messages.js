@@ -9,16 +9,11 @@ export function callName(fullName) {
   return (fullName || '').trim().split(/\s+/).at(-1) || ''
 }
 
-/** Mùa Giáng sinh: cả tháng 12 robot đội mũ Noel. */
-export function isChristmasSeason(date = new Date()) {
-  return date.getMonth() === 11
-}
-
 /** Câu chào theo giờ trong ngày; đêm Giáng sinh và ngày 25/12 chào riêng. */
 export function greetingFor(date, fullName) {
   const name = callName(fullName) || m.candidate_home_mascot_guest_name()
   const day = date.getDate()
-  if (isChristmasSeason(date) && (day === 24 || day === 25)) return m.candidate_home_mascot_greet_christmas({ name })
+  if (date.getMonth() === 11 && (day === 24 || day === 25)) return m.candidate_home_mascot_greet_christmas({ name })
   const hour = date.getHours()
   if (hour >= 23 || hour < 5) return m.candidate_home_mascot_greet_late({ name })
   if (hour < 11) return m.candidate_home_mascot_greet_morning({ name })

@@ -152,14 +152,4 @@ describe('HomeHeroMascot', () => {
     expect(container.querySelector('a.home-hero-mascot__bubble')).toHaveAttribute('href', '/dang-nhap')
   })
 
-  it('đội mũ Noel trong tháng 12', () => {
-    expect(renderMascot().container.querySelector('.procv-mascot__hat')).toBeNull()
-
-    vi.setSystemTime(new Date(2026, 11, 1, 9))
-    const { container } = renderMascot()
-    expect(container.querySelector('.procv-mascot__head .procv-mascot__hat--santa')).toHaveAttribute(
-      'src',
-      expect.stringContaining('robot-prop-santa-hat.webp'),
-    )
-  })
 })

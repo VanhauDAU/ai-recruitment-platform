@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MASCOT_ASSETS, MASCOT_HATS } from './mascot-assets'
+import { MASCOT_ASSETS } from './mascot-assets'
 import './mascot.css'
 
 const EMOTIONS = new Set(['neutral', 'happy', 'thinking', 'success', 'error'])
@@ -17,7 +17,6 @@ export default function ProcvMascot({
   emotion = 'neutral',
   float = false,
   gaze = 'neutral',
-  hat = null,
   pose = 'neutral',
   shadow = 'none',
   size = 56,
@@ -81,7 +80,6 @@ export default function ProcvMascot({
           />
           {talking && <Layer className="procv-mascot__mouth-talk" src={MASCOT_ASSETS.mouths.happy} />}
         </span>
-        {MASCOT_HATS[hat] && <Layer className={`procv-mascot__hat procv-mascot__hat--${hat}`} src={MASCOT_HATS[hat]} />}
       </span>
       {(arms.face ?? []).map(({ side, src }) => (
         <Layer

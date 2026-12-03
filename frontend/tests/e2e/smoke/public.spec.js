@@ -43,7 +43,7 @@ test('public smoke: home and jobs routes load', { tag: '@responsive' }, async ({
       heroMascot.boundingBox(),
       page.locator('.home-search-stage').boundingBox(),
     ])
-    expect(mascotBox.y + mascotBox.height).toBeLessThanOrEqual(searchBox.y + 24)
+    expect(mascotBox.y + mascotBox.height).toBeLessThanOrEqual(searchBox.y + 16)
     await expect(page.locator('.home-search-stage')).toHaveCSS('margin-top', '28px')
   } else {
     await expect(heroMascot).toBeHidden()

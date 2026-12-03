@@ -7,7 +7,7 @@ import { getHistory } from '@/features/main/job/search-jobs'
 import { m } from '@/shared/config/i18n'
 import { prefersReducedMotion } from '@/shared/lib/motion'
 import { ProcvMascot } from '@/shared/ui/mascot'
-import { greetingFor, isChristmasSeason, pickNudge } from '../lib/mascot-messages'
+import { greetingFor, pickNudge } from '../lib/mascot-messages'
 
 // Nhịp tự diễn khi không ai đụng tới; hết một vòng thì lặn qua ô tìm kiếm sang mép bên kia.
 const ROUTINE = [
@@ -167,7 +167,6 @@ export default function HomeHeroMascot({ keyword = '', searchFocused = false, su
   const [tip, setTip] = useState(null)
   const [hopping, setHopping] = useState(false)
   const [lastSearch] = useState(() => getHistory()[0] ?? null)
-  const [hat] = useState(() => (isChristmasSeason() ? 'santa' : null))
   const tipIndex = useRef(0)
   const typing = useTyping(keyword)
   const hasKeyword = keyword.trim() !== ''
@@ -261,7 +260,6 @@ export default function HomeHeroMascot({ keyword = '', searchFocused = false, su
           pose={look.pose}
           gaze={look.gaze}
           talking={look.talking}
-          hat={hat}
           float
           blink
           shadow="floating"

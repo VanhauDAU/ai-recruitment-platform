@@ -390,7 +390,7 @@
   .home-hero-mascot {
     --mascot-size: 112px;
     --mascot-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-    bottom: calc(100% - 24px);
+    bottom: calc(100% - 16px);
     /* Phần lặn quá giữa ô tìm kiếm bị cắt, không lòi xuống hàng gợi ý bên dưới. */
     clip-path: inset(-12rem -16rem -40px -16rem);
     display: block;
@@ -493,7 +493,7 @@
     animation: homeMascotBubbleIn 0.42s var(--mascot-spring) both;
     background: #fff;
     border-radius: 1rem;
-    bottom: calc(var(--mascot-size) * 0.69);
+    bottom: calc(var(--mascot-size) * 0.62);
     box-shadow: 0 12px 28px -12px rgb(15 23 42 / 0.5);
     color: rgb(30 41 59);
     font-size: 0.8125rem;

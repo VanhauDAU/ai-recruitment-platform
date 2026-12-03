@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { callName, greetingFor, isChristmasSeason, LOGIN_PATH, pickNudge } from './mascot-messages'
+import { callName, greetingFor, LOGIN_PATH, pickNudge } from './mascot-messages'
 
 const at = (month, day, hour) => new Date(2026, month - 1, day, hour)
 
@@ -19,9 +19,7 @@ describe('mascot-messages', () => {
     expect(greetingFor(at(11, 4, 2), 'An')).toBe('Khuya rồi An ơi, xem nhanh rồi nghỉ nhé!')
   })
 
-  it('mùa Giáng sinh là tháng 12, ngày 24–25 chào riêng', () => {
-    expect(isChristmasSeason(at(12, 1, 9))).toBe(true)
-    expect(isChristmasSeason(at(1, 1, 9))).toBe(false)
+  it('đêm Giáng sinh và ngày 25/12 chào riêng', () => {
     expect(greetingFor(at(12, 24, 21), 'Hậu')).toBe('Giáng sinh an lành, Hậu!')
     expect(greetingFor(at(12, 26, 9), 'Hậu')).toBe('Chào buổi sáng, Hậu!')
   })
