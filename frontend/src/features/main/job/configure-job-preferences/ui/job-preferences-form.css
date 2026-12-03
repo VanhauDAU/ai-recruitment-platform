@@ -1,0 +1,2 @@
+/* Ô form nhu cầu công việc: cách nhau 12px, nhãn cách ô 4px như form antd cũ (mb-3, pb-1). */
+:root .job-preferences-form .ds-field { gap: 4px; margin-bottom: 12px; }

@@ -1,12 +1,11 @@
 import { CheckIcon, ChevronDownIcon, CircleXIcon, ListIcon, SearchIcon } from 'lucide-react'
-import { Checkbox, Input } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import {
   buildJobPreferenceTaxonomy,
   MAX_DESIRED_SPECIALIZATIONS,
   selectionState,
 } from '../model/specialization-limit'
-import { Button, Dialog } from '@/shared/ui/core'
+import { Button, Checkbox, Dialog, Input } from '@/shared/ui/core'
 
 function normalize(value) {
   return String(value || '').toLocaleLowerCase('vi-VN')
@@ -117,13 +116,12 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
         <Dialog
           open
           onClose={() => setOpen(false)}
-          title={<div><span>Chọn vị trí chuyên môn</span><span className="[--ds-dialog-width:900px] ml-2 text-sm font-normal text-slate-400">Có thể chọn {maxSelections} vị trí trong danh mục</span></div>}
-          style={{ maxWidth: 'calc(100vw - 24px)', top: 12 }}
-          className="[&_.ant-modal-body]:!p-0"
+          title={<span><span>Chọn vị trí chuyên môn</span><span className="ml-2 text-sm font-normal text-slate-400">Có thể chọn {maxSelections} vị trí trong danh mục</span></span>}
+          className="[--ds-dialog-width:900px] !top-3 !max-w-[calc(100vw-24px)]"
         >
           <div className="flex max-h-[calc(100dvh-130px)] flex-col">
             <div className="border-b border-slate-100 px-4 py-3 sm:px-5">
-              <Input allowClear autoFocus value={query} onChange={(event) => setQuery(event.target.value)} prefix={<SearchIcon />} placeholder="Tìm theo nhóm nghề, nghề hoặc vị trí chuyên môn" className="!h-10 !rounded-xl" />
+              <Input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} onClear={() => setQuery('')} prefix={<SearchIcon />} placeholder="Tìm theo nhóm nghề, nghề hoặc vị trí chuyên môn" className="!h-10 !rounded-xl" />
             </div>
             <div className="min-h-0 flex-1 overflow-auto p-4 sm:p-5">
               {!normalizedQuery && (

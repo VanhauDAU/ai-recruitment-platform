@@ -81,8 +81,8 @@ describe('JobPreferencesForm', () => {
     await waitFor(() => expect(mocks.getSkills).toHaveBeenCalledOnce())
     const customPositionItem = screen
       .getByText('Nhập tối đa 5 vị trí chuyên môn không có trong danh mục')
-      .closest('.ant-form-item')
-    const skillItem = screen.getByText('Kỹ năng').closest('.ant-form-item')
+      .closest('.ds-field')
+    const skillItem = screen.getByText('Kỹ năng').closest('.ds-field')
     expect(customPositionItem?.nextElementSibling).toBe(skillItem)
     await user.click(await screen.findByRole('button', { name: 'Hoàn thành' }))
 
