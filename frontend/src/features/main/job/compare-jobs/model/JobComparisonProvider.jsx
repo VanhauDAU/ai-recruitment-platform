@@ -17,24 +17,23 @@ import {
 export default function JobComparisonProvider({ children }) {
   const { consent, openSettings, status } = useConsent()
   const [items, dispatch] = useReducer(comparisonReducer, [])
-  const [storageReady, setStorageReady] = useState(false)
   const [announcement, setAnnouncement] = useState('')
   const canPersist = status === 'ready' && consent.preferences === true
+  const consentKnown = status !== 'loading'
+  // Vừa được phép lưu: nạp danh sách đã lưu ngay trong lần vẽ này (trước khi effect ghi đè).
+  const [hydratedFor, setHydratedFor] = useState(null)
+  if (consentKnown && hydratedFor !== canPersist) {
+    setHydratedFor(canPersist)
+    if (canPersist) dispatch({ type: 'hydrate-if-empty', items: readComparisonStorage() })
+  }
 
   useEffect(() => {
-    if (status === 'loading') return
-    if (canPersist) {
-      dispatch({ type: 'hydrate-if-empty', items: readComparisonStorage() })
-    } else {
-      clearComparisonStorage()
-    }
-    setStorageReady(true)
-  }, [canPersist, status])
+    if (consentKnown && !canPersist) clearComparisonStorage()
+  }, [canPersist, consentKnown])
 
   useEffect(() => {
-    if (!storageReady || !canPersist) return
-    writeComparisonStorage(items)
-  }, [canPersist, items, storageReady])
+    if (hydratedFor && canPersist) writeComparisonStorage(items)
+  }, [canPersist, hydratedFor, items])
 
   useEffect(() => {
     if (!canPersist) return undefined

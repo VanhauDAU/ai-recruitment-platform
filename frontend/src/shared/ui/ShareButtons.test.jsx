@@ -2,9 +2,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ShareButtons from './ShareButtons'
 
-const toast = vi.hoisted(() => ({ message: { success: vi.fn(), info: vi.fn() } }))
+const toastModule = vi.hoisted(() => ({ toast: { success: vi.fn(), info: vi.fn() } }))
 
-vi.mock('@/shared/lib/toast', () => toast)
+vi.mock('@/shared/lib/toast', () => toastModule)
 
 describe('ShareButtons', () => {
   beforeEach(() => {
@@ -14,8 +14,8 @@ describe('ShareButtons', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
-    toast.message.success.mockReset()
-    toast.message.info.mockReset()
+    toastModule.toast.success.mockReset()
+    toastModule.toast.info.mockReset()
   })
 
   it('opens each network with the encoded current page URL', () => {
@@ -40,7 +40,7 @@ describe('ShareButtons', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sao chép đường dẫn' }))
 
-    await waitFor(() => expect(toast.message.success).toHaveBeenCalledWith('Đã sao chép đường dẫn công ty.'))
+    await waitFor(() => expect(toastModule.toast.success).toHaveBeenCalledWith('Đã sao chép đường dẫn công ty.'))
     expect(writeText).toHaveBeenCalledWith(window.location.href)
   })
 
@@ -53,7 +53,7 @@ describe('ShareButtons', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sao chép đường dẫn' }))
 
-    await waitFor(() => expect(toast.message.info).toHaveBeenCalledTimes(1))
-    expect(toast.message.success).not.toHaveBeenCalled()
+    await waitFor(() => expect(toastModule.toast.info).toHaveBeenCalledTimes(1))
+    expect(toastModule.toast.success).not.toHaveBeenCalled()
   })
 })

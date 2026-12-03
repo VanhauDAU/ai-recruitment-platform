@@ -13,7 +13,7 @@ import {
 import { InterviewResponse } from '@/features/main/interview/respond-interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message as toast } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, LinkButton, SkeletonText } from '@/shared/ui/core'
 import './interview-schedule.css'
 

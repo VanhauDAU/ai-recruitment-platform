@@ -21,7 +21,7 @@ import {
   CompanyProfileSkeleton,
 } from './CompanyProfileStates'
 import SimilarCompanies from './SimilarCompanies'
-import '../public-company-profile.css'
+import './public-company-profile.css'
 import { getIntlLocale } from '@/shared/config/i18n'
 
 const BREADCRUMB_LINK = 'shrink-0 font-medium !text-slate-700 transition-colors hover:!text-[var(--brand-primary)]'

@@ -11,7 +11,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Combobox, Field, FileDrop, FormField, IconButton, Input, Sheet, Switch, Textarea } from '@/shared/ui/core'
 import { CATEGORY_TYPES, parentOptions } from '../model/category-tree'
 
@@ -56,12 +56,12 @@ export default function CategoryDrawer({ category, categories, onClose }) {
       return editing ? updateAdminJobCategory(category.id, payload) : createAdminJobCategory(payload)
     },
     onSuccess: (saved) => {
-      message.success(m.admin_catalog_item_saved({ name: saved.name }))
+      toast.success(m.admin_catalog_item_saved({ name: saved.name }))
       queryClient.invalidateQueries({ queryKey: adminCatalogKeys.categories })
       onClose()
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error, { fields: FIELDS }).length) message.error(getApiErrorMessage(error, m.admin_catalog_action_failed()))
+      if (!applyServerErrors(form, error, { fields: FIELDS }).length) toast.error(getApiErrorMessage(error, m.admin_catalog_action_failed()))
     },
   })
   const upload = useMutation({
@@ -70,7 +70,7 @@ export default function CategoryDrawer({ category, categories, onClose }) {
       form.setValue('logo_url', path, { shouldDirty: true })
       setIcon({ category, url })
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_catalog_icon_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_catalog_icon_failed())),
   })
   const removeIcon = () => {
     form.setValue('logo_url', '', { shouldDirty: true })

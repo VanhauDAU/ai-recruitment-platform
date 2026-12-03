@@ -4,18 +4,6 @@ function data(request) {
   return request.then((response) => response.data)
 }
 
-export const publicKnowledgeKeys = {
-  root: ['public-knowledgebase'],
-  categories: ['public-knowledgebase', 'categories'],
-  articles: (params = {}) => ['public-knowledgebase', 'articles', params],
-  article: (categorySlug, articleSlug) => [
-    'public-knowledgebase',
-    'article',
-    categorySlug,
-    articleSlug,
-  ],
-}
-
 export function getPublicKnowledgeCategories({ signal } = {}) {
   return data(api.get('/public/knowledgebase/categories/', { signal }))
 }

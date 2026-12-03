@@ -1,8 +1,8 @@
 import { getIntlLocale } from '@/shared/config/i18n'
-export const ADMIN_JOB_STATUS = {
-  draft: { label: 'Nháp', color: 'default' },
-  active: { label: 'Đang tuyển', color: 'green' },
-  closed: { label: 'Ngừng tuyển', color: 'default' },
+const ADMIN_JOB_STATUS = {
+  draft: { label: 'Nháp', tone: 'neutral' },
+  active: { label: 'Đang tuyển', tone: 'success' },
+  closed: { label: 'Ngừng tuyển', tone: 'neutral' },
 }
 
 export const JOB_SCOPE_OPTIONS = [
@@ -35,7 +35,7 @@ export const JOB_FIXABLE_REASONS = JOB_DECISION_REASONS.filter((reason) => (
 export function adminJobStatusMeta(job) {
   return ADMIN_JOB_STATUS[job?.status] || {
     label: job?.status_label || job?.status || 'Không xác định',
-    color: 'default',
+    tone: 'neutral',
   }
 }
 

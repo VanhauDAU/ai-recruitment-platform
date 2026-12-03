@@ -1,14 +1,9 @@
 import api from '@/shared/api/client'
-import { cachedRequest } from '@/shared/api/request-deduplication'
-
-const PUBLIC_CACHE_TTL = 5 * 60 * 1000
 const ADMIN_BASE = '/admin/site/banners/'
 
 export async function getBanners(placement) {
-  return cachedRequest(`banners:${placement || 'all'}`, PUBLIC_CACHE_TTL, async () => {
-    const { data } = await api.get('/public/site/banners/', { params: placement ? { placement } : {} })
-    return data
-  })
+  const { data } = await api.get('/public/site/banners/', { params: placement ? { placement } : {} })
+  return data
 }
 
 export async function getAdminBanners(placement, { signal } = {}) {

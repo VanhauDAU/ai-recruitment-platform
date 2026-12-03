@@ -6,11 +6,11 @@
 // preview cũ vẫn hiện trong lúc tải bản mới, dữ liệu đến trễ (phiên đăng nhập,
 // danh sách vị trí) tự làm preview hiện ra mà không cần thao tác — lỗi CVT-0.
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
-import { getMyCvs, importCvFile, retryCvImport, waitForCvImport } from '@/entities/cv/cv'
-import { CV_EXPERIENCE_BANDS, CV_LANGUAGES, DEFAULT_CV_EXPERIENCE_BAND, getCvPositionOptions } from '@/entities/cv/cv-template'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { cvKeys, getMyCvs, importCvFile, retryCvImport, waitForCvImport } from '@/entities/cv/cv'
+import { cvTemplateKeys, CV_EXPERIENCE_BANDS, CV_LANGUAGES, DEFAULT_CV_EXPERIENCE_BAND, getCvPositionOptions } from '@/entities/cv/cv-template'
 import { useSession } from '@/entities/account/session'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { createCvFromTemplate } from '../api/create-cv.api'
 import { createCvErrorMessage } from '../api/create-cv.errors'
 import { resolvePreviewSelection } from './preview-selection'
@@ -39,18 +39,19 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
 
   const [selectedCvId, setSelectedCvId] = useState(null)
   const [submitting, setSubmitting] = useState(false)
-  const [autoCreate, setAutoCreate] = useState(false)
+  // Mỗi lần đăng nhập từ nút Tạo CV là một yêu cầu tự tạo (số thứ tự tăng dần).
+  const [autoCreateRequest, setAutoCreateRequest] = useState(0)
   const [uploadFile, setUploadFile] = useState(null)
   const [importCvId, setImportCvId] = useState(null)
   const [importError, setImportError] = useState('')
   const [uploadState, setUploadState] = useState(null)
 
   const positionsQuery = useQuery({
-    queryKey: ['cv-position-options', sampleLocale],
+    queryKey: cvTemplateKeys.positionOptions(sampleLocale),
     queryFn: ({ signal }) => getCvPositionOptions(sampleLocale, '', signal),
     staleTime: POSITIONS_STALE_MS,
   })
-  const myCvsQuery = useQuery({ queryKey: ['my-cvs', candidateId], queryFn: getMyCvs, enabled: Boolean(candidateId) })
+  const myCvsQuery = useQuery({ queryKey: cvKeys.mineFor(candidateId), queryFn: getMyCvs, enabled: Boolean(candidateId) })
   const positions = positionsQuery.data || []
   const myCvs = candidateId ? myCvsQuery.data || [] : []
 
@@ -82,7 +83,7 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
     templatePublicId: templateId,
   })
   const previewQuery = useQuery({
-    queryKey: ['cv-template-preview', templateId, source, source === 'sample' ? [position?.public_id, sampleLocale, experienceBand] : null, source === 'previous' ? cvId : null, locale],
+    queryKey: cvTemplateKeys.preview(templateId, source, source === 'sample' ? [position?.public_id, sampleLocale, experienceBand] : null, source === 'previous' ? cvId : null, locale),
     queryFn: ({ signal }) => plan.load(signal),
     enabled: plan.state === 'ready',
     placeholderData: keepPreviousData,
@@ -106,7 +107,7 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
 
   const pollImport = async (publicId) => {
     const analyzed = await waitForCvImport(publicId)
-    message.success('Đã phân tích CV và chuyển thành nội dung có thể chỉnh sửa.')
+    toast.success('Đã phân tích CV và chuyển thành nội dung có thể chỉnh sửa.')
     onCreated?.(analyzed)
   }
 
@@ -137,15 +138,15 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
     if (inFlight.current) return
     if (!isAuthenticated) {
       // Upload: tệp không giữ được qua đăng nhập nên chỉ mở hộp đăng nhập.
-      onRequireLogin?.(() => source !== 'upload' && setAutoCreate(true))
+      onRequireLogin?.(() => source !== 'upload' && setAutoCreateRequest((request) => request + 1))
       return
     }
     if (user?.role !== 'candidate') {
-      message.warning('Hãy đăng nhập bằng tài khoản ứng viên để tạo CV.')
+      toast.warning('Hãy đăng nhập bằng tài khoản ứng viên để tạo CV.')
       return
     }
     if (!user?.email_verified) {
-      message.warning('Bạn cần xác thực email trước khi tạo CV.')
+      toast.warning('Bạn cần xác thực email trước khi tạo CV.')
       return
     }
     inFlight.current = true
@@ -174,11 +175,11 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
         ...(source === 'sample' ? { position_public_id: position.public_id, experience_band: experienceBand } : {}),
         ...(source === 'previous' ? { source_cv_public_id: cvId } : {}),
       }, { idempotencyKey })
-      message.success('Đã tạo CV. Bạn có thể bắt đầu chỉnh sửa ngay.')
+      toast.success('Đã tạo CV. Bạn có thể bắt đầu chỉnh sửa ngay.')
       onCreated?.(cv)
     } catch (error) {
       if (source === 'upload') setImportError(importFailureMessage(error.code))
-      else message.error(createCvErrorMessage(error))
+      else toast.error(createCvErrorMessage(error))
     } finally {
       inFlight.current = false
       setSubmitting(false)
@@ -186,14 +187,14 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
   }
 
   // Đăng nhập xong ngay tại trang (lựa chọn vẫn nằm trên URL): tự bấm Tạo CV một
-  // lần khi phiên đã sẵn sàng và bản xem trước đã có.
-  const submitRef = useRef(submit)
-  useEffect(() => { submitRef.current = submit })
+  // lần cho mỗi yêu cầu, khi phiên đã sẵn sàng và bản xem trước đã có.
+  const handledAutoCreateRef = useRef(0)
+  const submitAfterLogin = useEffectEvent(() => submit())
   useEffect(() => {
-    if (!autoCreate || !isAuthenticated || !user || !canSubmit) return
-    setAutoCreate(false)
-    submitRef.current()
-  }, [autoCreate, isAuthenticated, user, canSubmit])
+    if (!autoCreateRequest || handledAutoCreateRef.current === autoCreateRequest || !isAuthenticated || !user || !canSubmit) return
+    handledAutoCreateRef.current = autoCreateRequest
+    submitAfterLogin()
+  }, [autoCreateRequest, isAuthenticated, user, canSubmit])
 
   return {
     languages: CV_LANGUAGES,

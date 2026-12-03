@@ -1,7 +1,7 @@
 import { BoldIcon, Columns2PlusLeftIcon, Columns2PlusRightIcon, FileImageIcon, FileTextIcon, ItalicIcon, Link2Icon, ListIcon, ListOrderedIcon, TableCellsMergeIcon, Redo2Icon, Rows2PlusBottomIcon, Rows2PlusTopIcon, TableCellsSplitIcon, TableColumnsSplitIcon, TableIcon, TableRowsSplitIcon, TextAlignCenterIcon, TextAlignEndIcon, TextAlignStartIcon, Trash2Icon, UnderlineIcon, Undo2Icon } from 'lucide-react'
 import CharacterCount from '@tiptap/extension-character-count'
 import { TableKit } from '@tiptap/extension-table'
-import { EditorContent, useEditor } from '@tiptap/react'
+import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import RichTextImageLibrary from './RichTextImageLibrary'
@@ -121,7 +121,6 @@ export default function RichTextEditor({ value = '', onChange, maxLength = 10000
   // content ban đầu rỗng và đồng bộ ở layout effect để editor luôn lấy đúng
   // giá trị controlled sau khi mở trang sửa tin.
   const hasUserInteraction = useRef(false)
-  const [characters, setCharacters] = useState(0)
   const [imageLibraryOpen, setImageLibraryOpen] = useState(false)
   const [, setSelectionVersion] = useState(0)
   const editor = useEditor({
@@ -152,12 +151,16 @@ export default function RichTextEditor({ value = '', onChange, maxLength = 10000
     // TipTap có thể phát một update rỗng khi khởi tạo. Không để update nội bộ
     // đó ghi đè nội dung vừa được Form nạp cho ba trường rich text.
     onUpdate: ({ editor: activeEditor }) => {
-      setCharacters(activeEditor.storage.characterCount.characters())
       if (!hasUserInteraction.current && !activeEditor.isFocused) return
       onChange?.(activeEditor.isEmpty ? '' : activeEditor.getHTML())
     },
     onSelectionUpdate: () => setSelectionVersion((current) => current + 1),
   })
+  // Số ký tự đọc thẳng từ editor (kể cả khi nạp nội dung không phát update).
+  const characters = useEditorState({
+    editor,
+    selector: ({ editor: current }) => current?.storage.characterCount.characters() ?? 0,
+  }) ?? 0
 
   useEffect(() => {
     if (!editor) return
@@ -169,7 +172,6 @@ export default function RichTextEditor({ value = '', onChange, maxLength = 10000
     if (editor.getHTML() !== value && (value || !editor.isEmpty)) {
       editor.commands.setContent(value || '', { emitUpdate: false })
     }
-    setCharacters(editor.storage.characterCount.characters())
   }, [editor, value])
 
   if (!editor) return null

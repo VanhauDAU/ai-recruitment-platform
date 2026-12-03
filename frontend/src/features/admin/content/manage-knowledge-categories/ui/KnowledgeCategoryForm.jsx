@@ -7,7 +7,7 @@ import {
   updateAdminKnowledgeCategory,
 } from '@/entities/content/knowledgebase'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, FormField, Input, NumberField, Textarea } from '@/shared/ui/core'
 
 const DEFAULTS = { name: '', slug: '', description: '', review_interval_days: 180, seo_title: '', seo_description: '' }
@@ -37,12 +37,12 @@ export default function KnowledgeCategoryForm({ editing, onDone }) {
       ? updateAdminKnowledgeCategory(editing.public_id, { ...categoryPayload(values), revision_token: editing.revision_token })
       : createAdminKnowledgeCategory(categoryPayload(values)),
     onSuccess: () => {
-      message.success(editing ? 'Đã cập nhật chuyên mục.' : 'Đã tạo chuyên mục.')
+      toast.success(editing ? 'Đã cập nhật chuyên mục.' : 'Đã tạo chuyên mục.')
       form.reset(DEFAULTS)
       onDone()
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error, { fields: Object.keys(DEFAULTS) }).length) message.error(knowledgeErrorMessage(error))
+      if (!applyServerErrors(form, error, { fields: Object.keys(DEFAULTS) }).length) toast.error(knowledgeErrorMessage(error))
     },
   })
 

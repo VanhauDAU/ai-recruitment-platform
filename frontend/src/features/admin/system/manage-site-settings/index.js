@@ -1,4 +1,5 @@
 export * from './api/manage-site-settings.api'
+export { adminSettingsKeys } from './api/manage-site-settings.keys'
 export { formatSettingValue, isRiskyChange, matchesQuery } from './model/setting-values'
 export { useSettingsForm } from './model/use-settings-form'
 export { default as SettingHistoryDrawer } from './ui/SettingHistoryDrawer'

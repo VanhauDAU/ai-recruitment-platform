@@ -4,7 +4,6 @@ export { default as EmployerBusinessLicenseForm } from './ui/EmployerBusinessLic
 export { default as EmployerDataProtectionForm } from './ui/EmployerDataProtectionForm'
 export { default as EmployerVerificationLifecycleAlert } from './ui/EmployerVerificationLifecycleAlert'
 export { default as EmployerTrustBadgeEligibility } from './ui/EmployerTrustBadgeEligibility'
-export { getEmployerVerificationProgress } from './model/verification-progress'
 export {
   getEmployerAccountVerificationLevel,
   isEmployerVerificationInvalidated,

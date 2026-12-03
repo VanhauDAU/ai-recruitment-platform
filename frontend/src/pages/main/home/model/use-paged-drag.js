@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 export function chunkItems(items, size) {
   return Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, i * size + size))
@@ -13,9 +13,8 @@ export function usePagedDrag(totalPages) {
   const dragState = useRef({ active: false, startX: 0, width: 0, dragged: false, suppressClickUntil: 0 })
   const lastPage = Math.max(0, totalPages - 1)
 
-  useEffect(() => {
-    setPage((p) => Math.min(p, lastPage))
-  }, [lastPage])
+  // Số trang giảm (dữ liệu đổi): kéo trang đang xem về trang cuối còn lại.
+  if (page > lastPage) setPage(lastPage)
 
   function go(delta) {
     setPage((p) => Math.min(Math.max(p + delta, 0), lastPage))

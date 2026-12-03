@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
-import { getLocationsByIds, getWards } from '@/entities/system/location'
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
+import { getLocationsByIds, locationKeys, locationQueries } from '@/entities/system/location'
 import { shortLocationName } from '../lib/job-list-params'
 
 function groupSelectedLocations(selectedLocations, details, provinces) {
@@ -28,23 +29,39 @@ function groupSelectedLocations(selectedLocations, details, provinces) {
   return [...groups.values()]
 }
 
-export default function useJobLocationData(selectedLocations, selectedLocationKey, provinces) {
-  const [details, setDetails] = useState([])
-  const [suggestedWards, setSuggestedWards] = useState([])
+const EMPTY = []
 
-  useEffect(() => {
-    if (!selectedLocations.length) {
-      setDetails([])
-      return undefined
-    }
-    let cancelled = false
-    getLocationsByIds(selectedLocations)
-      .then((items) => { if (!cancelled) setDetails(items) })
-      .catch(() => { if (!cancelled) setDetails([]) })
-    return () => { cancelled = true }
-    // selectedLocationKey represents the normalized ID list.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedLocationKey])
+// Gộp phường/xã của các tỉnh gợi ý: đủ dữ liệu mới trả mảng (tham chiếu ổn định giữa các
+// lần render), còn đang tải trả `null`, một tỉnh lỗi thì bỏ cả gợi ý như trước.
+function combineWardGroups(results) {
+  if (results.some((result) => result.isError)) return EMPTY
+  if (results.some((result) => !result.data)) return null
+  return results.map((result) => result.data)
+}
+
+function pickSuggestedWards(provinces, wardGroups, selectedLocations) {
+  const selected = new Set(selectedLocations)
+  const candidates = provinces.flatMap((province, index) => (
+    wardGroups[index]
+      .filter((ward) => !selected.has(ward.id))
+      .map((ward) => ({
+        ...ward,
+        provinceId: province.id,
+        provinceName: shortLocationName(province.name),
+      }))
+  ))
+  return candidates.sort(() => Math.random() - 0.5).slice(0, 12)
+}
+
+export default function useJobLocationData(selectedLocations, selectedLocationKey, provinces) {
+  // Giữ chi tiết cũ khi đổi lựa chọn để nhóm địa điểm không nháy rỗng trong lúc tải.
+  const detailsQuery = useQuery({
+    queryKey: locationKeys.byIds(selectedLocations),
+    queryFn: () => getLocationsByIds(selectedLocations),
+    enabled: selectedLocations.length > 0,
+    placeholderData: keepPreviousData,
+  })
+  const details = selectedLocations.length && !detailsQuery.isError ? detailsQuery.data ?? EMPTY : EMPTY
 
   const groups = useMemo(
     () => groupSelectedLocations(selectedLocations, details, provinces),
@@ -60,36 +77,16 @@ export default function useJobLocationData(selectedLocations, selectedLocationKe
       )),
     [groups],
   )
-
-  useEffect(() => {
-    if (!suggestedProvinces.length) {
-      setSuggestedWards([])
-      return undefined
-    }
-    let cancelled = false
-    Promise.all(
-      suggestedProvinces.map((province) => (
-        getWards(province.id).then((wards) => ({ province, wards }))
-      )),
-    )
-      .then((wardGroups) => {
-        if (cancelled) return
-        const selected = new Set(selectedLocations)
-        const candidates = wardGroups.flatMap(({ province, wards }) => (
-          wards
-            .filter((ward) => !selected.has(ward.id))
-            .map((ward) => ({
-              ...ward,
-              provinceId: province.id,
-              provinceName: shortLocationName(province.name),
-            }))
-        ))
-        setSuggestedWards(candidates.sort(() => Math.random() - 0.5).slice(0, 12))
-      })
-      .catch(() => { if (!cancelled) setSuggestedWards([]) })
-    return () => { cancelled = true }
+  const wardGroups = useQueries({
+    queries: suggestedProvinces.map((province) => locationQueries.wards(province.id)),
+    combine: combineWardGroups,
+  })
+  const suggestedWards = useMemo(
+    () => (wardGroups?.length ? pickSuggestedWards(suggestedProvinces, wardGroups, selectedLocations) : EMPTY),
+    // Xáo một lần cho mỗi bộ chọn/dữ liệu phường, không xáo lại ở mỗi lần render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedLocationKey, suggestedProvinces])
+    [selectedLocationKey, wardGroups],
+  )
 
   return { selectedLocationGroups: groups, suggestedWards }
 }

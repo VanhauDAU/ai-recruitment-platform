@@ -1,5 +1,5 @@
 import { SearchIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useSiteSettings } from '@/entities/system/site-settings'
 
 function HeroInteractiveImage() {
@@ -29,8 +29,12 @@ function HeroInteractiveImage() {
 
 function CompanySearchForm({ query, onQueryChange }) {
   const [draft, setDraft] = useState(query)
-
-  useEffect(() => setDraft(query), [query])
+  // Từ khóa trên URL đổi (quay lại, bấm gợi ý): ô nhập theo ngay trong lần vẽ này.
+  const [syncedQuery, setSyncedQuery] = useState(query)
+  if (syncedQuery !== query) {
+    setSyncedQuery(query)
+    setDraft(query)
+  }
 
   function submit(event) {
     event.preventDefault()

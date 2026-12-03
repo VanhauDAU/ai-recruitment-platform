@@ -44,32 +44,46 @@ export default function useImpactConfirmation({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [changed, setChanged] = useState(false)
+  // Hàm mới nhất của nơi gọi, đọc trong callback (không phải lúc render) để effect tải
+  // xem trước không chạy lại mỗi khi nơi gọi truyền hàm inline mới.
   const handlers = useRef({ confirm, preview })
-  handlers.current = { confirm, preview }
+  useEffect(() => {
+    handlers.current = { confirm, preview }
+  })
   const omitKey = fingerprintOmit.join('|')
 
-  const load = useCallback(async () => {
-    setLoading(true)
+  // Mở/đóng hộp thoại hoặc đổi `previewKey`: đặt lại trạng thái ngay trong lần vẽ này,
+  // effect bên dưới chỉ còn việc gọi máy chủ.
+  const active = open && ready
+  const [request, setRequest] = useState({ active: false, previewKey })
+  if (request.active !== active || request.previewKey !== previewKey) {
+    setRequest({ active, previewKey })
+    setChanged(false)
     setError('')
-    try {
-      setImpact(await handlers.current.preview(null))
-    } catch (previewError) {
-      setImpact(null)
-      setError(getApiErrorMessage(previewError, m.common_impact_load_failed()))
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+    if (active) setLoading(true)
+    else setImpact(null)
+  }
+
+  // Chỉ đặt state khi có kết quả, nên gọi được thẳng từ effect.
+  const fetchImpact = useCallback(() => new Promise((resolve) => resolve(handlers.current.preview(null)))
+    .then(
+      (next) => setImpact(next),
+      (previewError) => {
+        setImpact(null)
+        setError(getApiErrorMessage(previewError, m.common_impact_load_failed()))
+      },
+    )
+    .finally(() => setLoading(false)), [])
 
   useEffect(() => {
-    setChanged(false)
-    if (!open || !ready) {
-      setImpact(null)
-      setError('')
-      return
-    }
-    load()
-  }, [open, ready, previewKey, load])
+    if (active) fetchImpact()
+  }, [active, previewKey, fetchImpact])
+
+  const reload = useCallback(() => {
+    setLoading(true)
+    setError('')
+    return fetchImpact()
+  }, [fetchImpact])
 
   const submit = useCallback(async (values) => {
     const omit = omitKey.split('|')
@@ -95,5 +109,5 @@ export default function useImpactConfirmation({
     }
   }, [impact, omitKey])
 
-  return { changed, error, impact, loading, reload: load, submit, submitting }
+  return { changed, error, impact, loading, reload, submit, submitting }
 }

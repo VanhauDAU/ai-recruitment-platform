@@ -1,7 +1,7 @@
 import { Copy, Download } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button } from '@/shared/ui/core'
 import './backup-codes.css'
 
@@ -15,7 +15,7 @@ function backupCodesFile(codes) {
 export default function BackupCodes({ codes, onDone }) {
   const copy = async () => {
     await navigator.clipboard?.writeText(codes.join('\n'))
-    message.success(m.admin_mfa_backup_copied())
+    toast.success(m.admin_mfa_backup_copied())
   }
   const download = () => triggerBlobDownload(backupCodesFile(codes), 'procv-admin-backup-codes.txt')
   return (

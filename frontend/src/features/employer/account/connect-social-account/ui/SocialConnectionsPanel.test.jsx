@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import SocialConnectionsPanel from './SocialConnectionsPanel'
 
 const mocks = vi.hoisted(() => ({
@@ -39,7 +39,7 @@ function renderPanel(entry = '/tuyendung/app/cai-dat/tich-hop') {
 describe('SocialConnectionsPanel', () => {
   beforeEach(() => {
     Object.values(mocks).forEach((mock) => mock.mockReset())
-    vi.spyOn(message, 'success').mockImplementation(() => {})
+    vi.spyOn(toast, 'success').mockImplementation(() => {})
     mocks.useSocialNetworks.mockReturnValue({ data: [facebook], isLoading: false })
   })
 
@@ -75,7 +75,7 @@ describe('SocialConnectionsPanel', () => {
     await user.click(within(picker).getByRole('button', { name: 'Kết nối' }))
 
     await waitFor(() => expect(mocks.selectSocialAccount).toHaveBeenCalledWith('facebook_page', 'nonce1', 'page_1'))
-    expect(message.success).toHaveBeenCalledWith('Đã kết nối Fanpage Facebook "Tuyển dụng ProCV".')
+    expect(toast.success).toHaveBeenCalledWith('Đã kết nối Fanpage Facebook "Tuyển dụng ProCV".')
   })
 
   it('explains a failed return from the network', async () => {

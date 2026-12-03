@@ -6,7 +6,7 @@ import { useMessageReaction } from './use-message-reaction'
 
 const mocks = vi.hoisted(() => ({ reactToMessage: vi.fn(), toastError: vi.fn() }))
 vi.mock('../api/conversation.api', () => ({ reactToMessage: mocks.reactToMessage }))
-vi.mock('@/shared/lib/toast', () => ({ message: { error: mocks.toastError } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { error: mocks.toastError } }))
 
 const key = conversationKeys.messages('candidate', 'c1')
 const message = { public_id: 'm1', seq: 2, my_reaction: '👍', peer_reaction: '' }

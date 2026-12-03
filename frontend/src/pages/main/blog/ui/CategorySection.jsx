@@ -39,7 +39,7 @@ export default function CategorySection({ category, posts, variant = 0 }) {
   )
 }
 
-export function ViewAllLink({ to, label = 'Xem tất cả' }) {
+function ViewAllLink({ to, label = 'Xem tất cả' }) {
   return (
     <Link
       to={to}

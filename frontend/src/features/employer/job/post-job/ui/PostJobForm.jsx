@@ -2,12 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { EyeIcon, SaveIcon, SendIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FormProvider, useFormState } from 'react-hook-form'
-import { getJobBenefits, getJobLanguages, getSkills, jobKeys } from '@/entities/job/job'
+import { jobQueries } from '@/entities/job/job'
 import { locationQueries } from '@/entities/system/location'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { applyServerErrors } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Checkbox, FormField, Sheet } from '@/shared/ui/core'
 import { Panel, StickyActions } from '@/shared/ui/layout'
 import { scrollToSection } from '../lib/scroll-to-section'
@@ -61,9 +61,9 @@ export default function PostJobForm({
   const appliedSuggestion = useRef(null)
   const [previewOpen, setPreviewOpen] = useState(false)
   const provincesQuery = useQuery(locationQueries.provinces())
-  const benefitsQuery = useQuery({ queryKey: jobKeys.benefits, queryFn: getJobBenefits })
-  const languagesQuery = useQuery({ queryKey: jobKeys.languages, queryFn: getJobLanguages })
-  const skillsQuery = useQuery({ queryKey: jobKeys.skills, queryFn: () => getSkills() })
+  const benefitsQuery = useQuery(jobQueries.benefits())
+  const languagesQuery = useQuery(jobQueries.languages())
+  const skillsQuery = useQuery(jobQueries.skills())
   const showsPreviewColumn = useMediaQuery('(min-width: 1536px)')
   // Đăng tin công khai cần chấp nhận cam kết đang có hiệu lực ở backend.
   const statement = postingContext?.responsibility_statement
@@ -96,7 +96,7 @@ export default function PostJobForm({
     (errors) => {
       const error = firstError(errors)
       if (error?.section) scrollToSection(error.section)
-      message.warning(error?.message || m.employer_job_form_complete_required(), { duration: 5000, id: 'post-job-validation-error' })
+      toast.warning(error?.message || m.employer_job_form_complete_required(), { duration: 5000, id: 'post-job-validation-error' })
     },
   )
   const catalogFailed = benefitsQuery.isError || languagesQuery.isError || skillsQuery.isError

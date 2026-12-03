@@ -1,7 +1,7 @@
 import { CheckIcon, CopyIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import './code-badge.css'
 
 /**
@@ -25,9 +25,9 @@ export default function CodeBadge({ code, label, size = 'sm', className = '' }) 
     try {
       await navigator.clipboard.writeText(code)
       setCopied(true)
-      message.success(m.ui_code_copied({ code }))
+      toast.success(m.ui_code_copied({ code }))
     } catch {
-      message.info(m.ui_code_copy_manually())
+      toast.info(m.ui_code_copy_manually())
     }
   }
 

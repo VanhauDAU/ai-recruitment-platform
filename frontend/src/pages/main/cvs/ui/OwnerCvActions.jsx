@@ -5,7 +5,7 @@ import { cvApiErrorMessage, duplicateCv, getUploadedCvFile } from '@/entities/cv
 import { CvDownloadButton } from '@/features/main/cv/export-cv-pdf'
 import { VIEWER_ACTION_CLASS } from '@/features/main/cv/view-cv-version'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 function DownloadSourceAction({ cv }) {
   const [busy, setBusy] = useState(false)
@@ -14,7 +14,7 @@ function DownloadSourceAction({ cv }) {
     try {
       triggerBlobDownload(await getUploadedCvFile(cv.public_id), `${(cv.title || 'CV').replace(/\.(pdf|docx)$/i, '')}.pdf`)
     } catch {
-      message.error('Không thể tải CV. Vui lòng thử lại.')
+      toast.error('Không thể tải CV. Vui lòng thử lại.')
     } finally {
       setBusy(false)
     }
@@ -33,10 +33,10 @@ export default function OwnerCvActions({ cv, version }) {
     setCopying(true)
     try {
       const copy = await duplicateCv(cv.public_id)
-      message.success('Đã tạo bản sao CV.')
+      toast.success('Đã tạo bản sao CV.')
       navigate(`/cv/${copy.public_id}/chinh-sua`)
     } catch (error) {
-      message.error(cvApiErrorMessage(error, 'Không thể tạo bản sao CV.'))
+      toast.error(cvApiErrorMessage(error, 'Không thể tạo bản sao CV.'))
     } finally {
       setCopying(false)
     }

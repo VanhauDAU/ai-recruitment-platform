@@ -10,7 +10,7 @@ import {
 } from '@/entities/system/admin-catalog'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, EmptyState, IconButton, Input, QueryState, Select, Switch } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
@@ -36,7 +36,7 @@ export default function LookupCatalog({ kind }) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: key })
   const onError = (error) => {
     refresh()
-    message.error(getApiErrorMessage(error, m.admin_catalog_action_failed()))
+    toast.error(getApiErrorMessage(error, m.admin_catalog_action_failed()))
   }
 
   const create = useMutation({
@@ -44,7 +44,7 @@ export default function LookupCatalog({ kind }) {
     onSuccess: (row) => {
       setDraft((current) => ({ ...current, name: '', extra: config.extra === 'category' ? current.extra : '' }))
       refresh()
-      message.success(m.admin_catalog_item_created({ name: row.name }))
+      toast.success(m.admin_catalog_item_created({ name: row.name }))
     },
     onError,
   })

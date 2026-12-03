@@ -4,7 +4,7 @@ import { storeThreadMessage } from '@/entities/messaging/conversation'
 import { interviewKeys, respondToInterview } from '@/entities/messaging/interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message as toast } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, Field, Textarea } from '@/shared/ui/core'
 
 const NOTE_MAX = 500

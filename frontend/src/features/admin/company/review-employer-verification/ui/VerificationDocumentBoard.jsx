@@ -12,11 +12,10 @@ import {
 import { CSS } from '@dnd-kit/utilities'
 import { CheckIcon, EllipsisIcon, GripVerticalIcon, TriangleAlertIcon } from 'lucide-react'
 import { useState } from 'react'
-import { documentStatusMeta } from '@/entities/company/admin-employer-verification'
+import { documentStatusMeta, verificationStatusTone } from '@/entities/company/admin-employer-verification'
 import { cx } from '@/shared/lib/cx'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Button, EmptyState, IconButton, Menu, StatusDot } from '@/shared/ui/core'
-import { statusTone } from '../model/status-tone'
 
 const COLUMNS = [
   { status: 'pending', label: 'Chờ duyệt', acceptsDrop: false },
@@ -119,7 +118,7 @@ function DocumentColumn({ column, documents, canReview, selectedDocumentId, savi
       aria-label={`${column.label}, ${documents.length} giấy tờ`}
     >
       <header className="flex items-center justify-between gap-2 px-1">
-        <StatusDot tone={statusTone(column.status)}>{column.label}</StatusDot>
+        <StatusDot tone={verificationStatusTone(column.status)}>{column.label}</StatusDot>
         <span className="text-xs font-semibold text-fg-muted tabular-nums">{documents.length}</span>
       </header>
       {documents.map((document) => (

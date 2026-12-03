@@ -11,6 +11,15 @@ export const adminEmployerVerificationKeys = {
     casePublicId,
     documentPublicId,
   ],
+  /** Nội dung chữ của tệp đã tải, gắn với lần tải (`dataUpdatedAt`) của tệp đó. */
+  documentText: (casePublicId, documentPublicId, loadedAt) => [
+    ...root,
+    'document',
+    casePublicId,
+    documentPublicId,
+    'text',
+    loadedAt,
+  ],
   companyUpdates: (params = {}) => [...root, 'company-updates', params],
   companyUpdate: (publicId) => [...root, 'company-update', publicId],
 }

@@ -12,7 +12,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, Dialog, Field, QueryState, SkeletonText, Textarea } from '@/shared/ui/core'
 
 const STATUS_TONES = { pending: 'warning', completed: 'success', rejected: 'danger', cancelled: 'neutral' }
@@ -48,23 +48,23 @@ export default function DataRequestsPanel({ heading = true }) {
   const submit = useMutation({
     mutationFn: submitDataRequest,
     onSuccess: () => {
-      message.success(m.privacy_request_sent())
+      toast.success(m.privacy_request_sent())
       setErasureOpen(false)
       setNote('')
       refresh()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.privacy_request_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.privacy_request_failed())),
   })
   const cancel = useMutation({
     mutationFn: cancelDataRequest,
-    onSuccess: () => { message.success(m.privacy_history_cancelled()); refresh() },
-    onError: (error) => message.error(getApiErrorMessage(error, m.privacy_cancel_failed())),
+    onSuccess: () => { toast.success(m.privacy_history_cancelled()); refresh() },
+    onError: (error) => toast.error(getApiErrorMessage(error, m.privacy_cancel_failed())),
   })
   const download = useMutation({
     mutationFn: async (publicId) => {
       triggerBlobDownload(await fetchDataExport(publicId), `procv-data-${publicId}.json`)
     },
-    onError: () => message.error(m.privacy_download_failed()),
+    onError: () => toast.error(m.privacy_download_failed()),
   })
 
   return (

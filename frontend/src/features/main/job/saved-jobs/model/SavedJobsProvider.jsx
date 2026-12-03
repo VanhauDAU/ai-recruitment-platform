@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSession } from '@/entities/account/session'
 import SavedJobsContext from './saved-jobs-context'
 import { publishSavedJobsChanged, subscribeSavedJobsSync } from './saved-jobs-sync'
@@ -9,7 +9,8 @@ export default function SavedJobsProvider({ children }) {
   const { user, isAuthenticated } = useSession()
   const isCandidate = isAuthenticated && user?.role === 'candidate'
   const candidateKey = isCandidate ? (user?.public_id || user?.id) : null
-  const syncSourceId = useRef(`saved-jobs-${Math.random().toString(36).slice(2)}`)
+  // Mã riêng của tab này (ngẫu nhiên, tạo một lần) để bỏ qua sự kiện do chính nó phát.
+  const [syncSourceId] = useState(() => `saved-jobs-${Math.random().toString(36).slice(2)}`)
   const {
     items,
     loading,
@@ -18,8 +19,8 @@ export default function SavedJobsProvider({ children }) {
     reload,
   } = useSavedJobsQuery(candidateKey)
   const publish = useCallback(
-    () => publishSavedJobsChanged({ candidateKey, sourceId: syncSourceId.current }),
-    [candidateKey],
+    () => publishSavedJobsChanged({ candidateKey, sourceId: syncSourceId }),
+    [candidateKey, syncSourceId],
   )
   const { pendingJobIds, saveSuccess, toggle, error: toggleError } = useToggleSavedJob({ candidateKey, items, publish })
   const savedIds = useMemo(() => new Set(items.map((item) => item.job_detail?.public_id).filter(Boolean)), [items])
@@ -28,8 +29,8 @@ export default function SavedJobsProvider({ children }) {
     if (!candidateKey) return undefined
     return subscribeSavedJobsSync((detail) => {
       if (!detail?.candidateKey || detail.candidateKey === candidateKey) reload()
-    }, { sourceId: syncSourceId.current })
-  }, [candidateKey, reload])
+    }, { sourceId: syncSourceId })
+  }, [candidateKey, reload, syncSourceId])
 
   const value = useMemo(
     () => ({

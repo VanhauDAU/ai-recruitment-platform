@@ -1,5 +1,5 @@
 import { ArrowLeftRightIcon, CheckIcon } from 'lucide-react'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useJobComparison from '../model/use-job-comparison'
 import { Tooltip } from '@/shared/ui/core'
 
@@ -24,7 +24,7 @@ export default function JobCompareButton({
     event?.preventDefault?.()
     event?.stopPropagation?.()
     const result = toggleJob(job)
-    if (result === 'limit') message.warning('Bạn chỉ có thể so sánh tối đa 3 việc làm.')
+    if (result === 'limit') toast.warning('Bạn chỉ có thể so sánh tối đa 3 việc làm.')
   }
 
   const button = (

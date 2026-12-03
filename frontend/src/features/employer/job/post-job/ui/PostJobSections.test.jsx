@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FormProvider } from 'react-hook-form'
 import { MemoryRouter } from 'react-router'
+import { createRef, useImperativeHandle } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppForm } from '@/shared/lib/forms'
 import { withQueryClient } from '@/test/render-with-query-client'
@@ -25,10 +26,11 @@ vi.mock('@/shared/ui/rich-text/RichTextEditor', () => ({
   default: ({ value, onChange, placeholder }) => <textarea aria-label={placeholder} value={value} onChange={(event) => onChange(event.target.value)} />,
 }))
 
-let latestForm
+// Form của lần render gần nhất, để test đọc giá trị (`latestForm.current.getValues()`).
+const latestForm = createRef()
 function Harness({ defaultValues, children }) {
   const form = useAppForm({ defaultValues })
-  latestForm = form
+  useImperativeHandle(latestForm, () => form, [form])
   return (
     <FormProvider {...form}>
       <form noValidate onSubmit={form.handleSubmit(() => {})}>
@@ -50,12 +52,12 @@ describe('job form sections', () => {
     const user = userEvent.setup()
     renderWithForm(<JobGeneralFields categories={[]} />, { title: '', salary_type: 'range', salary_min: 20_000_000, salary_max: 10_000_000, currency: 'VND', income_display_type: 'income' })
     await user.type(screen.getByLabelText(/Tiêu đề tin/), 'kỹ sư backend')
-    expect(latestForm.getValues('title')).toBe('Kỹ Sư Backend')
+    expect(latestForm.current.getValues('title')).toBe('Kỹ Sư Backend')
     await user.click(screen.getByRole('button', { name: 'Kiểm tra form' }))
     expect(await screen.findByText('Mức tối đa phải lớn hơn hoặc bằng mức tối thiểu.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('checkbox', { name: 'Thỏa thuận' }))
-    expect(latestForm.getValues()).toMatchObject({ salary_type: 'negotiable', salary_min: null, salary_max: null })
+    expect(latestForm.current.getValues()).toMatchObject({ salary_type: 'negotiable', salary_min: null, salary_max: null })
     expect(screen.queryByLabelText('Đến mức')).not.toBeInTheDocument()
   })
 
@@ -69,7 +71,7 @@ describe('job form sections', () => {
     await user.click(screen.getByRole('button', { name: /Thêm thông tin/ }))
     await user.click(screen.getByRole('button', { name: 'Bảo hiểm' }))
     await user.click(screen.getByRole('button', { name: /Thu gọn/ }))
-    expect(latestForm.getValues('benefit_ids')).toEqual([1])
+    expect(latestForm.current.getValues('benefit_ids')).toEqual([1])
   })
 
   it('requires a ward and adds several wards at once from the picker', async () => {
@@ -83,7 +85,7 @@ describe('job form sections', () => {
     await user.click(await within(picker).findByRole('checkbox', { name: 'Phường Hải Châu' }))
     await user.click(within(picker).getByRole('checkbox', { name: 'Phường Thanh Khê' }))
     await user.click(within(picker).getByRole('button', { name: 'Áp dụng (2)' }))
-    await waitFor(() => expect(latestForm.getValues('work_areas.0.workplaces').map((item) => item.location)).toEqual([11, 12]))
+    await waitFor(() => expect(latestForm.current.getValues('work_areas.0.workplaces').map((item) => item.location)).toEqual([11, 12]))
   })
 
   it('validates recipient emails and the deadline window', async () => {
@@ -99,7 +101,7 @@ describe('job form sections', () => {
   it('fills the served default period and needs an email body while the policy is on', async () => {
     const user = userEvent.setup()
     renderWithForm(<AutomaticApplicationStatusFields />, { auto_reject_stale_applications: true, auto_reject_after_days: null, auto_rejection_email_body: '' })
-    await waitFor(() => expect(latestForm.getValues('auto_reject_after_days')).toBe(21))
+    await waitFor(() => expect(latestForm.current.getValues('auto_reject_after_days')).toBe(21))
     await user.click(screen.getByRole('button', { name: 'Kiểm tra form' }))
     expect(await screen.findByText('Nhập nội dung email thông báo cho ứng viên.')).toBeInTheDocument()
 
@@ -111,7 +113,7 @@ describe('job form sections', () => {
     renderWithForm(<JobFormProgress />, { title: 'Kỹ sư', work_types: ['onsite'] })
     const progress = screen.getByRole('navigation', { name: 'Tiến độ tạo tin' })
     expect(within(progress).getByRole('button', { name: 'Thông tin chung 2/6' })).toBeInTheDocument()
-    act(() => latestForm.setError('deadline', { message: 'Sai' }))
+    act(() => latestForm.current.setError('deadline', { message: 'Sai' }))
     await waitFor(() => expect(within(progress).getByRole('button', { name: /Thông tin nhận hồ sơ/ })).toHaveClass('text-danger'))
   })
 })

@@ -1,32 +1,26 @@
-import { useEffect, useMemo, useState } from 'react'
-import { getJobCategories, getSkills } from '@/entities/job/job'
-import { getProvinces } from '@/entities/system/location'
-import { message } from '@/shared/lib/toast'
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useMemo } from 'react'
+import { jobQueries } from '@/entities/job/job'
+import { locationQueries } from '@/entities/system/location'
+import { toast } from '@/shared/lib/toast'
+
+const EMPTY = []
 
 /** Danh mục ngành nghề + tỉnh/thành cho mọi bề mặt khai báo nhu cầu công việc. */
 export function useJobPreferenceCatalog({ includeSkills = false } = {}) {
-  const [loading, setLoading] = useState(true)
-  const [categories, setCategories] = useState([])
-  const [provinces, setProvinces] = useState([])
-  const [skills, setSkills] = useState([])
+  const categoriesQuery = useQuery(jobQueries.categories())
+  const provincesQuery = useQuery(locationQueries.provinces())
+  const skillsQuery = useQuery({ ...jobQueries.skills(), enabled: includeSkills })
+  const queries = includeSkills ? [categoriesQuery, provincesQuery, skillsQuery] : [categoriesQuery, provincesQuery]
+  const loading = queries.some((query) => query.isPending)
+  const failed = queries.some((query) => query.isError)
+  const categories = categoriesQuery.data ?? EMPTY
+  const provinces = provincesQuery.data ?? EMPTY
+  const skills = (includeSkills && skillsQuery.data) || EMPTY
 
   useEffect(() => {
-    let active = true
-    Promise.all([getJobCategories(), getProvinces(), includeSkills ? getSkills() : Promise.resolve([])])
-      .then(([categoryData, provinceData, skillData]) => {
-        if (!active) return
-        setCategories(categoryData)
-        setProvinces(provinceData)
-        setSkills(skillData)
-      })
-      .catch(() => {
-        if (active) message.error('Không tải được danh mục. Vui lòng thử lại.')
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => { active = false }
-  }, [includeSkills])
+    if (failed) toast.error('Không tải được danh mục. Vui lòng thử lại.')
+  }, [failed])
 
   const provinceOptions = useMemo(
     () => provinces.map((province) => ({ value: province.id, label: province.name })),

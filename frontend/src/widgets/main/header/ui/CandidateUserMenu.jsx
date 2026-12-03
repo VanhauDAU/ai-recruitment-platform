@@ -1,5 +1,5 @@
 import { CircleCheckIcon, IdCardIcon, LogOutIcon, PlayIcon, TriangleAlertIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { CANDIDATE_MENU } from '@/entities/account/account'
 import { ConnectButton, connectPath, useConnectUnreadCount } from '@/entities/messaging/conversation'
@@ -65,19 +65,21 @@ function Section({ section, open, onToggle, onItem, activePathname }) {
   )
 }
 
+const sectionKeyForPath = (pathname) => SECTIONS.find((section) => section.items.some((item) => item.path === pathname))?.key
+
 /** Thẻ tài khoản ứng viên: dùng trong dropdown avatar (desktop) và tấm đáy (mobile). */
 export function CandidateAccountPanel({ user, logout, onClose, className = '' }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const [openKey, setOpenKey] = useState(
-    () => SECTIONS.find((section) => section.items.some((item) => item.path === pathname))?.key || 'search',
-  )
+  const [openKey, setOpenKey] = useState(() => sectionKeyForPath(pathname) || 'search')
   const verified = user?.email_verified
-
-  useEffect(() => {
-    const activeSection = SECTIONS.find((section) => section.items.some((item) => item.path === pathname))
-    if (activeSection) setOpenKey(activeSection.key)
-  }, [pathname])
+  // Sang trang khác: mở nhóm chứa trang đó ngay trong lần vẽ này.
+  const [openedFor, setOpenedFor] = useState(pathname)
+  if (openedFor !== pathname) {
+    setOpenedFor(pathname)
+    const sectionKey = sectionKeyForPath(pathname)
+    if (sectionKey) setOpenKey(sectionKey)
+  }
 
   function handleItem(it) {
     onClose()

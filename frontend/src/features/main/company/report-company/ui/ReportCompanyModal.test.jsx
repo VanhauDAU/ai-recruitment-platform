@@ -15,7 +15,7 @@ vi.mock('@/entities/company/company-report', () => ({
   ],
   submitCompanyReport,
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: toast }))
+vi.mock('@/shared/lib/toast', () => ({ toast: toast }))
 
 const SECTIONS = [
   { key: 'about', title: 'Giới thiệu công ty' },

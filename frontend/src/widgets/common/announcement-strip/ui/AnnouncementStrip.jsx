@@ -40,9 +40,9 @@ function AnnouncementStripRuntime({
   const [activeIndex, setActiveIndex] = useState(0)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
-  const [pageHidden, setPageHidden] = useState(document.visibilityState === 'hidden')
+  const [pageHidden, setPageHidden] = useState(() => document.visibilityState === 'hidden')
   const [dismissals, setDismissals] = useState({})
-  const [dismissalClock, setDismissalClock] = useState(Date.now())
+  const [dismissalClock, setDismissalClock] = useState(() => Date.now())
   const [manualAnnouncement, setManualAnnouncement] = useState('')
   const [marqueeSeconds, setMarqueeSeconds] = useState(0)
   const reducedMotion = useReducedMotion()
@@ -66,8 +66,12 @@ function AnnouncementStripRuntime({
     [feed?.items, systemItems],
   )
   const queueSignature = queue.map((item) => item.id).join('|')
-
-  useEffect(() => {
+  // Hàng đợi đổi: nạp mốc đã tắt (lưu trên máy) của thông báo mới và quay về thông báo đầu,
+  // ngay trong lần vẽ này thay vì một lượt vẽ thừa sau effect.
+  const [syncedQueue, setSyncedQueue] = useState(null)
+  const [syncedSignature, setSyncedSignature] = useState(queueSignature)
+  if (syncedQueue !== queue) {
+    setSyncedQueue(queue)
     setDismissals((current) => {
       const next = { ...current }
       for (const item of queue) {
@@ -75,7 +79,11 @@ function AnnouncementStripRuntime({
       }
       return next
     })
-  }, [queue])
+  }
+  if (syncedSignature !== queueSignature) {
+    setSyncedSignature(queueSignature)
+    setActiveIndex(0)
+  }
 
   const visibleQueue = queue.filter((item) => (dismissals[item.id] || 0) <= dismissalClock)
   const active = visibleQueue[activeIndex % Math.max(visibleQueue.length, 1)]
@@ -88,10 +96,6 @@ function AnnouncementStripRuntime({
     surface,
     user,
   })
-
-  useEffect(() => {
-    setActiveIndex(0)
-  }, [queueSignature])
 
   useEffect(() => {
     const upcoming = Object.values(dismissals)

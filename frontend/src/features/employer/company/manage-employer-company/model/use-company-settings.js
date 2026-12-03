@@ -10,6 +10,7 @@ import {
   hasVerificationFlowParam,
   resolveEmployerVerificationState,
 } from '@/entities/account/employer-profile'
+import { employerDashboardKeys } from '@/entities/dashboard/employer-dashboard'
 import { EMPLOYER_COMPANY_SETTINGS_URL, EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
 
 const EMPTY_CATALOGS = { business_types: [], company_sizes: [], markets: [], target_customers: [] }
@@ -33,8 +34,8 @@ export function useCompanySettings() {
   const [, setSearchParams] = useSearchParams()
   const [justLinked, setJustLinked] = useState(false)
   const profileQuery = useQuery({ queryKey: employerProfileKeys.profile, queryFn: getEmployerProfile })
-  const industriesQuery = useQuery({ queryKey: ['employer', 'industries'], queryFn: getEmployerIndustries, staleTime: 10 * 60 * 1000 })
-  const catalogsQuery = useQuery({ queryKey: ['employer', 'company', 'catalogs'], queryFn: getEmployerCompanyCatalogs, staleTime: 30 * 60 * 1000 })
+  const industriesQuery = useQuery({ queryKey: employerProfileKeys.industries, queryFn: getEmployerIndustries, staleTime: 10 * 60 * 1000 })
+  const catalogsQuery = useQuery({ queryKey: employerProfileKeys.companyCatalogs, queryFn: getEmployerCompanyCatalogs, staleTime: 30 * 60 * 1000 })
   const linked = Boolean(profileQuery.data?.onboarding?.company_linked)
   const joinRequestQuery = useQuery({
     queryKey: employerProfileKeys.myCompanyJoinRequest,
@@ -46,8 +47,8 @@ export function useCompanySettings() {
   async function refresh({ fromCompletion = false } = {}) {
     const [profileResult] = await Promise.all([
       profileQuery.refetch(),
-      queryClient.invalidateQueries({ queryKey: ['employer-dashboard'] }),
-      queryClient.invalidateQueries({ queryKey: ['employer', 'companies'] }),
+      queryClient.invalidateQueries({ queryKey: employerDashboardKeys.all }),
+      queryClient.invalidateQueries({ queryKey: employerProfileKeys.companyDirectory }),
       queryClient.invalidateQueries({ queryKey: employerProfileKeys.companyUpdateRequests }),
       queryClient.invalidateQueries({ queryKey: employerProfileKeys.myCompanyJoinRequest }),
     ])

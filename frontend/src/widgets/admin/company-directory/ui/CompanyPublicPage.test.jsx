@@ -18,7 +18,7 @@ vi.mock('@/entities/company/admin-company', async (importOriginal) => ({
   ...await importOriginal(),
   ...api,
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: toast }))
+vi.mock('@/shared/lib/toast', () => ({ toast: toast }))
 
 const COMPANY = {
   public_id: 'co_alpha',

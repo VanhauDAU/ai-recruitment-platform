@@ -10,7 +10,7 @@ import {
   startAdminEmployerVerificationReview,
 } from '@/entities/company/admin-employer-verification'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { EmptyState, QueryState, SkeletonBlock } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import CompanyUpdateReviewPanel from './CompanyUpdateReviewPanel'
@@ -58,23 +58,23 @@ export default function EmployerVerificationReview({
   const startMutation = useMutation({
     mutationFn: () => startAdminEmployerVerificationReview(casePublicId),
     onSuccess: async () => {
-      message.success('Đã nhận xử lý hồ sơ.')
+      toast.success('Đã nhận xử lý hồ sơ.')
       await refresh()
     },
-    onError: (error) => message.error(getApiErrorMessage(error)),
+    onError: (error) => toast.error(getApiErrorMessage(error)),
   })
   const taxLookupMutation = useMutation({
     mutationFn: () => refreshAdminEmployerTaxLookup(casePublicId),
     onSuccess: async () => {
-      message.success('Đã tạo yêu cầu tra cứu lại mã số thuế.')
+      toast.success('Đã tạo yêu cầu tra cứu lại mã số thuế.')
       await refresh()
     },
-    onError: (error) => message.error(getApiErrorMessage(error)),
+    onError: (error) => toast.error(getApiErrorMessage(error)),
   })
   const documentMutation = useMutation({
     mutationFn: ({ documentId, payload }) => reviewAdminEmployerDocument(casePublicId, documentId, payload),
     onSuccess: async (_, { payload }) => {
-      message.success(payload.decision === 'approved' ? 'Đã duyệt giấy tờ.' : 'Đã ghi nhận quyết định giấy tờ.')
+      toast.success(payload.decision === 'approved' ? 'Đã duyệt giấy tờ.' : 'Đã ghi nhận quyết định giấy tờ.')
       await refresh()
     },
   })
@@ -87,10 +87,10 @@ export default function EmployerVerificationReview({
       return true
     } catch (error) {
       if (error?.response?.status === 409) {
-        message.warning('Hồ sơ vừa thay đổi. Dữ liệu đã được tải lại, hãy kiểm tra rồi thao tác lại.')
+        toast.warning('Hồ sơ vừa thay đổi. Dữ liệu đã được tải lại, hãy kiểm tra rồi thao tác lại.')
         await refresh()
       } else {
-        message.error(getApiErrorMessage(error))
+        toast.error(getApiErrorMessage(error))
       }
       return false
     }

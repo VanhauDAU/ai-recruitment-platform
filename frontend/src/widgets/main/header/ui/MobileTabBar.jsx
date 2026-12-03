@@ -88,7 +88,12 @@ export default function MobileTabBar() {
     return () => document.body.classList.remove(BODY_CLASS)
   }, [])
 
-  useEffect(() => setAccountOpen(false), [pathname])
+  // Sang trang khác thì đóng tấm tài khoản ngay trong lần vẽ này.
+  const [accountPath, setAccountPath] = useState(pathname)
+  if (accountPath !== pathname) {
+    setAccountPath(pathname)
+    setAccountOpen(false)
+  }
 
   // Nút nổi (góp ý, hỗ trợ, dock so sánh) hạ xuống theo qua --page-bottom-bar-height.
   useEffect(() => {

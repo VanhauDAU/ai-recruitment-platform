@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import CampaignInfoForm from './CampaignInfoForm'
 
 const mocks = vi.hoisted(() => ({ createCampaign: vi.fn(), updateCampaign: vi.fn() }))
@@ -21,8 +21,8 @@ function renderForm(campaign, onSaved = vi.fn()) {
 describe('CampaignInfoForm', () => {
   beforeEach(() => {
     Object.values(mocks).forEach((mock) => mock.mockReset())
-    vi.spyOn(message, 'success').mockImplementation(() => {})
-    vi.spyOn(message, 'error').mockImplementation(() => {})
+    vi.spyOn(toast, 'success').mockImplementation(() => {})
+    vi.spyOn(toast, 'error').mockImplementation(() => {})
   })
 
   it('asks for a name and an end date unless the campaign runs continuously', async () => {
@@ -63,7 +63,7 @@ describe('CampaignInfoForm', () => {
     await user.click(screen.getByRole('button', { name: 'Lưu thông tin' }))
 
     expect(await screen.findByText('Ngân sách tối đa không được nhỏ hơn tối thiểu.')).toBeInTheDocument()
-    expect(message.error).not.toHaveBeenCalled()
+    expect(toast.error).not.toHaveBeenCalled()
     expect(screen.getByLabelText('Ngày bắt đầu')).toBeDisabled()
   })
 })

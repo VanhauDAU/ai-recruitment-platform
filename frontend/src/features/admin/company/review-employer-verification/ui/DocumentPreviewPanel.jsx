@@ -7,7 +7,8 @@ import {
   getAdminEmployerDocumentContent,
 } from '@/entities/company/admin-employer-verification'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { useObjectUrl } from '@/shared/hooks/use-object-urls'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, EmptyState, IconButton, LinkButton, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { documentPreviewKind, resolveDocumentMimeType } from '../model/document-preview'
@@ -30,7 +31,7 @@ export default function DocumentPreviewPanel({ verificationCase, document }) {
     refetchOnReconnect: false,
   })
   const blob = query.data?.blob
-  const [objectUrl, setObjectUrl] = useState('')
+  const objectUrl = useObjectUrl(blob)
   const [brokenImageUrl, setBrokenImageUrl] = useState('')
   const [downloading, setDownloading] = useState(false)
   const contentType = resolveDocumentMimeType({
@@ -41,7 +42,7 @@ export default function DocumentPreviewPanel({ verificationCase, document }) {
   const kind = documentPreviewKind(contentType)
   const imageError = Boolean(objectUrl) && brokenImageUrl === objectUrl
   const text = useQuery({
-    queryKey: [...adminEmployerVerificationKeys.document(caseId, document?.public_id), 'text', query.dataUpdatedAt],
+    queryKey: adminEmployerVerificationKeys.documentText(caseId, document?.public_id, query.dataUpdatedAt),
     queryFn: async () => (await blob.text()).slice(0, TEXT_LIMIT),
     enabled: kind === 'text' && Boolean(blob),
     staleTime: Infinity,
@@ -51,16 +52,6 @@ export default function DocumentPreviewPanel({ verificationCase, document }) {
     queryKey: adminEmployerVerificationKeys.detail(caseId),
     exact: true,
   }), [queryClient, caseId])
-
-  useEffect(() => {
-    if (!blob) return undefined
-    const url = URL.createObjectURL(blob)
-    setObjectUrl(url)
-    return () => {
-      URL.revokeObjectURL(url)
-      setObjectUrl('')
-    }
-  }, [blob])
 
   // Mỗi lần mở giấy tờ backend ghi một sự kiện kiểm toán; tải lại hồ sơ để lịch sử có ngay.
   useEffect(() => {
@@ -79,7 +70,7 @@ export default function DocumentPreviewPanel({ verificationCase, document }) {
       URL.revokeObjectURL(url)
       await refreshCase()
     } catch (error) {
-      message.error(getApiErrorMessage(error))
+      toast.error(getApiErrorMessage(error))
     } finally {
       setDownloading(false)
     }

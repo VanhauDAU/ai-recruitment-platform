@@ -14,7 +14,7 @@ function createRotationSeed() {
 
 // Một application load dùng cùng seed để phân trang không lặp; F5 tải module
 // lại và tạo seed mới, nên tập/thứ tự card được luân phiên như box của TopCV.
-export const BEST_JOBS_ROTATION_SEED = createRotationSeed()
+const BEST_JOBS_ROTATION_SEED = createRotationSeed()
 
 export const BEST_JOBS_DIMENSIONS = [
   { key: 'location', label: 'Địa điểm' },

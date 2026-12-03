@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { FormProvider, useWatch } from 'react-hook-form'
 import { m } from '@/shared/config/i18n'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Dialog, FileDrop, FormField, IconButton, Input, RadioGroup, Segmented, Textarea } from '@/shared/ui/core'
 import { isWebsiteUrl, PROOF_FILE_ACCEPT, validateProofFile } from '../model/company-form'
 import { documentLabel, retainedDocumentTypes, sensitiveProofError } from '../model/company-documents'
@@ -33,10 +33,10 @@ function ProofFile({ title, file, onChange, disabled }) {
       hint={m.employer_company_form_file_hint()}
       onFiles={([picked]) => {
         const error = validateProofFile(picked)
-        if (error) message.error(error)
+        if (error) toast.error(error)
         else onChange(picked)
       }}
-      onReject={(errors) => errors.forEach((error) => message.error(error))}
+      onReject={(errors) => errors.forEach((error) => toast.error(error))}
     />
   )
 }
@@ -164,7 +164,7 @@ export function TradeNameProofDialog({ open, current, onClose, onSave, disabled 
   function save() {
     if (source === 'file') {
       if (!file) {
-        message.error(m.employer_company_form_trade_proof_required())
+        toast.error(m.employer_company_form_trade_proof_required())
         return
       }
       onSave({ source_type: 'file', file })
@@ -172,7 +172,7 @@ export function TradeNameProofDialog({ open, current, onClose, onSave, disabled 
     }
     const url = website.trim()
     if (!isWebsiteUrl(url)) {
-      message.error(m.employer_company_form_trade_proof_url_invalid())
+      toast.error(m.employer_company_form_trade_proof_url_invalid())
       return
     }
     onSave({ source_type: 'website', file_url: url })

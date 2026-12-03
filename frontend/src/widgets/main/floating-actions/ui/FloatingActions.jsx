@@ -8,7 +8,7 @@ import { useSiteSettings } from '@/entities/system/site-settings'
 import { FeedbackModal } from '@/features/main/account/submit-feedback'
 import { useVisualViewportBottomInset } from '@/shared/hooks/use-visual-viewport-bottom-inset'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { knowledgebaseSupportLinks } from '../model/knowledgebase-support-links'
 import { CountBadge, Dialog, Tooltip } from '@/shared/ui/core'
 
@@ -56,10 +56,13 @@ export default function FloatingActions() {
   const itemMotion = `transition duration-200 ease-out ${menuOpen ? '' : 'max-md:pointer-events-none max-md:invisible max-md:translate-y-3 max-md:scale-90 max-md:opacity-0'}`
   const itemDelay = (order) => ({ transitionDelay: menuOpen ? `${order * 45}ms` : '0ms' })
 
-  useEffect(() => {
+  // Sang trang khác: gập menu và hộp hỗ trợ ngay trong lần vẽ này.
+  const [menuPath, setMenuPath] = useState(location.pathname)
+  if (menuPath !== location.pathname) {
+    setMenuPath(location.pathname)
     setMenuOpen(false)
     setSupportOpen(false)
-  }, [location.pathname])
+  }
 
   useEffect(() => {
     if (!menuOpen && !supportOpen) return undefined
@@ -74,24 +77,30 @@ export default function FloatingActions() {
     }
   }, [menuOpen, supportOpen])
 
+  // Vừa lưu việc: hiện lời nhắc và nảy tim ngay; effect chỉ hẹn giờ tự ẩn.
+  const [noticeFor, setNoticeFor] = useState(saveSuccess)
+  if (noticeFor !== saveSuccess) {
+    setNoticeFor(saveSuccess)
+    if (saveSuccess) {
+      setSaveNoticeOpen(true)
+      setHeartPulseKey((key) => key + 1)
+    }
+  }
   useEffect(() => {
     if (!saveSuccess) return undefined
-    setSaveNoticeOpen(true)
-    setHeartPulseKey((key) => key + 1)
     const timer = window.setTimeout(() => setSaveNoticeOpen(false), 9000)
     return () => window.clearTimeout(timer)
   }, [saveSuccess])
 
+  // Nút lên đầu trang chỉ có ở blog, theo vị trí cuộn.
+  const onBlog = location.pathname.startsWith('/blog')
   useEffect(() => {
-    if (!location.pathname.startsWith('/blog')) {
-      setShowScrollTop(false)
-      return undefined
-    }
+    if (!onBlog) return undefined
     const update = () => setShowScrollTop(window.scrollY > 420)
     update()
     window.addEventListener('scroll', update, { passive: true })
     return () => window.removeEventListener('scroll', update)
-  }, [location.pathname])
+  }, [onBlog])
 
   const zaloUrl = settings.contact_zalo_url
   const hotline = settings.hotline
@@ -104,7 +113,7 @@ export default function FloatingActions() {
 
   function openZalo() {
     if (!zaloUrl) {
-      message.info('Kênh Zalo chưa được cấu hình.')
+      toast.info('Kênh Zalo chưa được cấu hình.')
       return
     }
     window.open(zaloUrl, '_blank', 'noreferrer')
@@ -121,7 +130,7 @@ export default function FloatingActions() {
       key: 'contact',
       icon: <PhoneIcon />,
       label: `Liên hệ ${siteName}`,
-      onClick: () => (hotline ? (window.location.href = `tel:${String(hotline).replace(/\s/g, '')}`) : message.info('Hotline chưa được cấu hình.')),
+      onClick: () => (hotline ? (window.location.href = `tel:${String(hotline).replace(/\s/g, '')}`) : toast.info('Hotline chưa được cấu hình.')),
     },
   ]
 
@@ -135,7 +144,7 @@ export default function FloatingActions() {
           bottom: `calc(clamp(1.25rem, 3vw, 2rem) + ${viewportBottomInset}px + var(--page-bottom-bar-height, 0px) + env(safe-area-inset-bottom, 0px))`,
         }}
       >
-        {showScrollTop && (
+        {onBlog && showScrollTop && (
           <Tooltip content="Lên đầu trang" side="right">
             <button
               type="button"

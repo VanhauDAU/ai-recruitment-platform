@@ -70,7 +70,7 @@ export default function SearchDropdown({ open, onClose, onSelect, keyword = '', 
               onOpenCategory={(category) => go(`/viec-lam?cat=${category.id}`)}
             />
           ) : (
-            <SearchHistorySection isOpen={open} onSelect={onSelect} popular={suggestions.data.popular} />
+            <SearchHistorySection onSelect={onSelect} popular={suggestions.data.popular} />
           )}
         </div>
         <SuggestedJobsSection suggested={suggested} onSelectJob={(job) => go(jobDetailPath(job))} onSeeAll={seeAll} />

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { BLOG_ROOT, BlogPostContent, blogCategoryPath, formatBlogDate, getBlogCategories, getBlogPost } from '@/entities/content/blog'
+import { BLOG_ROOT, BlogPostContent, blogCategoryPath, blogQueries, formatBlogDate } from '@/entities/content/blog'
 import { settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
 import { BlogCategoryNav } from './ui/BlogCategoryBar'
@@ -15,31 +16,16 @@ import { ResultState, Sheet, SkeletonBlock } from '@/shared/ui/core'
 export default function BlogDetail() {
   const { slug } = useParams()
   const { settings } = useSiteSettings()
-  const [post, setPost] = useState(null)
-  const [categories, setCategories] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [notFound, setNotFound] = useState(false)
+  const { data: categories = [] } = useQuery(blogQueries.categories())
+  // Mọi lỗi (404, mạng) hiện "không tìm thấy" ngay như trước, không thử lại.
+  const postQuery = useQuery({ ...blogQueries.post(slug), retry: false })
+  const post = postQuery.data ?? null
+  const loading = postQuery.isPending
+  const notFound = postQuery.isError
   const [toc, setToc] = useState([])
   const [tocDrawerOpen, setTocDrawerOpen] = useState(false)
 
   const pageTitle = settingText(settings.blog_page_title, 'Cẩm nang nghề nghiệp')
-
-  useEffect(() => {
-    getBlogCategories().then((data) => setCategories(data || [])).catch(() => {})
-  }, [])
-
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    setNotFound(false)
-    setPost(null)
-    setToc([])
-    getBlogPost(slug)
-      .then((data) => { if (!cancelled) setPost(data) })
-      .catch(() => { if (!cancelled) setNotFound(true) })
-      .finally(() => { if (!cancelled) setLoading(false) })
-    return () => { cancelled = true }
-  }, [slug])
 
   const canonicalPath = post ? `/blog/${post.slug}` : null
   const shareTitle = post ? (post.seo_title || post.title) : ''

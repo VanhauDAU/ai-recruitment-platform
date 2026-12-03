@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import JobQualityRating from './JobQualityRating'
 
-vi.mock('@/shared/lib/toast', () => ({ message: { success: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { success: vi.fn() } }))
 
 describe('JobQualityRating', () => {
   beforeEach(() => window.localStorage.clear())

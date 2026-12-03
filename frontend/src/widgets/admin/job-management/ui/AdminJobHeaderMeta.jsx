@@ -3,7 +3,6 @@ import { adminJobStatusMeta, formatAdminJobDateTime } from '@/entities/job/admin
 import { m } from '@/shared/config/i18n'
 import { Badge, Tooltip } from '@/shared/ui/core'
 import CodeBadge from '@/shared/ui/code-badge/CodeBadge'
-import { adminJobStatusTone } from '../model/detail-presentation'
 
 // Bằng chứng NTD nhận trách nhiệm về tin; tin công khai trước khi có cam kết thì không có.
 function CommitmentBadge({ job }) {
@@ -35,7 +34,7 @@ export default function AdminJobHeaderMeta({ job }) {
       <span className="inline-flex items-center gap-1.5"><BuildingIcon aria-hidden className="size-3.5" />{job.company_name}</span>
       <CodeBadge code={job.code} label={m.ui_code_job()} />
       <span className="flex flex-wrap gap-1">
-        <Badge tone={adminJobStatusTone(job)}>{job.status_label || adminJobStatusMeta(job).label}</Badge>
+        <Badge tone={adminJobStatusMeta(job).tone}>{job.status_label || adminJobStatusMeta(job).label}</Badge>
         {changeCount > 0 && <Badge tone="info">Đã sửa sau khi đăng · {changeCount} thay đổi</Badge>}
         {job.is_expired && <Badge tone="warning">Quá hạn</Badge>}
         {holds.map((hold) => <Badge tone="danger" key={hold}>{hold}</Badge>)}

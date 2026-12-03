@@ -11,7 +11,7 @@ import { START_REPLY } from '../model/interview-script'
 import { useInterviewChat } from '../model/use-interview-chat'
 import ChatComposer from './ChatComposer'
 import ChatMessage from './ChatMessage'
-import '../onboarding-interview.css'
+import './onboarding-interview.css'
 import { Button } from '@/shared/ui/core'
 
 /** Nhịp "robot đang gõ" trước mỗi tin nhắn, đủ để thấy đây là hội thoại. */
@@ -32,16 +32,13 @@ function useTypingPause(liveId, reducedMotion) {
   const [shown, setShown] = useState(null)
 
   useEffect(() => {
-    if (!liveId || shown === liveId) return undefined
-    if (reducedMotion) {
-      setShown(liveId)
-      return undefined
-    }
+    if (!liveId || reducedMotion || shown === liveId) return undefined
     const timer = window.setTimeout(() => setShown(liveId), TYPING_MS)
     return () => window.clearTimeout(timer)
   }, [liveId, reducedMotion, shown])
 
-  return shown === liveId
+  // Giảm chuyển động: hiện ngay, không chờ nhịp gõ.
+  return reducedMotion || shown === liveId
 }
 
 /**

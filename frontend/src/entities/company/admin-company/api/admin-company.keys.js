@@ -10,7 +10,9 @@ export const adminCompanyKeys = {
     'recruiters',
     params,
   ],
-  joinRequests: (params) => [...adminCompanyKeys.all, 'join-requests', params],
-  contentChanges: (params) => [...adminCompanyKeys.all, 'content-changes', params],
+  allJoinRequests: () => [...adminCompanyKeys.all, 'join-requests'],
+  joinRequests: (params) => [...adminCompanyKeys.allJoinRequests(), params],
+  allContentChanges: () => [...adminCompanyKeys.all, 'content-changes'],
+  contentChanges: (params) => [...adminCompanyKeys.allContentChanges(), params],
   publicPage: (publicId) => [...adminCompanyKeys.detail(publicId), 'public-page'],
 }

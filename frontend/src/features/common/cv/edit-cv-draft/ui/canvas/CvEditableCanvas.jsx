@@ -1,193 +1,27 @@
 import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useDroppable } from '@dnd-kit/core'
-import { memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { CONTACT_FIELDS, CvDocumentPreview, getCvUiText, getOrderedItems, getSectionDefinition, getSectionDisplayName, hasItemContent, sectionHasVisibleContent } from '@/entities/cv/cv'
+import { CONTACT_FIELDS, CvDocumentPreview, getCvUiText, getOrderedItems, getSectionDefinition, getSectionDisplayName, sectionHasVisibleContent } from '@/entities/cv/cv'
 import './editor-canvas.css'
-import { EDUCATION_LEVEL_LABELS } from '@/entities/job/job'
 import { DropHintContext } from '../../model/drop-hint'
 import { getRegionLabel } from '../../model/region-labels'
+import CanvasActionButton from './CanvasActionButton'
 import InlineText from './InlineText'
 import PositionDetailField from './PositionDetailField'
-import RichTextArea from './RichTextArea'
+import ResizableAvatar from './ResizableAvatar'
+import SortableItem from './SortableItem'
 import AvatarUploadModal from './AvatarUploadModal'
 import { m } from '@/shared/config/i18n'
-import { Button, Combobox, Tooltip } from '@/shared/ui/core'
-
-const CANVAS_ACTION_TONES = {
-  default: 'border-slate-200 text-slate-600 hover:border-[var(--cv-theme)] hover:bg-[color:var(--cv-theme)] hover:text-white',
-  danger: 'border-rose-200 text-rose-600 hover:border-rose-500 hover:bg-rose-500 hover:text-white',
-  primary: 'border-emerald-300 text-emerald-700 hover:border-emerald-600 hover:bg-emerald-600 hover:text-white',
-}
-
-function CanvasActionButton({ label, ariaLabel = label, tone = 'default', compact = false, className = '', children, ...props }) {
-  return <Tooltip content={label}><button type="button" aria-label={ariaLabel} className={`flex ${compact ? 'h-6 min-w-6' : 'h-7 min-w-7'} cursor-pointer items-center justify-center gap-1 rounded-md border bg-white px-1 text-xs font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-30 ${CANVAS_ACTION_TONES[tone]} ${className}`} {...props}>{children}</button></Tooltip>
-}
-
-// Bậc học dùng chung từ vựng với tin tuyển dụng (matching CVT-3).
-const DEGREE_LEVEL_OPTIONS = Object.entries(EDUCATION_LEVEL_LABELS).filter(([value]) => value !== 'none').map(([value, label]) => ({ value, label }))
-
-function SkillLevelPicker({ value, itemId, onChange }) {
-  const level = Number(value) || 0
-  // Chấm cao 6px như bản in (mt-1); nút bấm cao hơn nhưng lề âm nên không đẩy hàng.
-  return <div className={`mt-1 flex shrink-0 gap-0.5 ${level ? '' : 'cv-skill-level--empty'}`} role="group" aria-label={`Mức độ thành thạo ${itemId}`}>
-    {[1, 2, 3, 4, 5].map((notch) => <Tooltip key={notch} content={level === notch ? 'Bấm để bỏ mức độ' : `Mức ${notch}/5`}>
-      <button type="button" aria-label={`Mức độ ${notch} trên 5 ${itemId}`} aria-pressed={level >= notch} onClick={(event) => { event.stopPropagation(); onChange(level === notch ? '' : notch) }} className="-my-1.5 flex h-[18px] w-3 cursor-pointer items-center justify-center">
-        <span className={`h-1.5 w-3 rounded-full transition ${level >= notch ? 'bg-[var(--cv-theme)]' : 'bg-slate-200 hover:bg-slate-400'}`} />
-      </button>
-    </Tooltip>)}
-  </div>
-}
+import { Button, Tooltip } from '@/shared/ui/core'
 
 function personalStyleId(field) {
   return `personal:${field}`
 }
 
-function hasRichTextContent(value) {
-  return value?.content?.some((block) => block.text?.trim() || block.runs?.some((run) => run.text?.trim()))
-}
-
-const DESCRIPTION_HINT_KEYS = {
-  experience: 'description_hint_experience',
-  education: 'description_hint_education',
-  projects: 'description_hint_projects',
-}
-
-function descriptionHint(sectionKey, locale) {
-  return getCvUiText(DESCRIPTION_HINT_KEYS[sectionKey] || 'description_hint', locale)
-}
-
-function clampAvatarSize(value) {
-  const number = Number(value)
-  return Math.min(80, Math.max(20, Number.isFinite(number) ? number : 28))
-}
-
-function avatarPosition(value) {
-  const number = Number(value)
-  return Math.min(100, Math.max(0, Number.isFinite(number) ? number : 50))
-}
-
-function avatarZoom(value) {
-  const number = Number(value)
-  return Math.min(3, Math.max(1, Number.isFinite(number) ? number : 1))
-}
-
-function ResizableAvatar({ avatar, personal, locale, onOpen, onSizeChange }) {
-  const storedSize = clampAvatarSize(personal.avatar_size_mm)
-  const [size, setSize] = useState(storedSize)
-  const resizeRef = useRef(null)
-
-  useEffect(() => setSize(storedSize), [storedSize])
-
-  const startResize = (event) => {
-    event.preventDefault()
-    event.stopPropagation()
-    const rect = event.currentTarget.parentElement.getBoundingClientRect()
-    resizeRef.current = {
-      pointerId: event.pointerId,
-      startX: event.clientX,
-      startSize: size,
-      nextSize: size,
-      pixelsPerMm: Math.max(rect.width / size, 0.1),
-    }
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
-  const resize = (event) => {
-    const state = resizeRef.current
-    if (!state || state.pointerId !== event.pointerId) return
-    const nextSize = clampAvatarSize(Math.round((state.startSize + ((event.clientX - state.startX) / state.pixelsPerMm)) * 2) / 2)
-    state.nextSize = nextSize
-    setSize(nextSize)
-  }
-  const finishResize = (event) => {
-    const state = resizeRef.current
-    if (!state || state.pointerId !== event.pointerId) return
-    resizeRef.current = null
-    event.currentTarget.releasePointerCapture?.(event.pointerId)
-    onSizeChange(state.nextSize)
-  }
-
-  const position = {
-    x: avatarPosition(personal.avatar_position?.x),
-    y: avatarPosition(personal.avatar_position?.y),
-  }
-  const zoom = avatarZoom(personal.avatar_zoom)
-
-  return <div className="group/avatar relative mx-auto" style={{ width: `${size}mm`, height: `${size}mm` }}>
-    <button type="button" aria-label="Cập nhật ảnh đại diện" onClick={onOpen} className="h-full w-full cursor-pointer overflow-hidden rounded-full focus:ring-2 focus:ring-[var(--cv-theme)]">
-      {avatar?.url
-        ? <img src={avatar.url} alt={getCvUiText('upload_avatar', locale)} draggable={false} className="h-full w-full object-cover" style={{ objectPosition: `${position.x}% ${position.y}%`, transform: `scale(${zoom})`, transformOrigin: `${position.x}% ${position.y}%` }} />
-        : <span className="flex h-full w-full items-center justify-center rounded-full bg-slate-200 px-2 text-center text-xs">{getCvUiText('upload_avatar', locale)}</span>}
-    </button>
-    <Tooltip content="Kéo để đổi kích thước ảnh">
-      <button
-        type="button"
-        aria-label="Thay đổi kích thước ảnh đại diện"
-        className="cv-avatar-resize-handle absolute -bottom-1.5 -right-1.5 z-20 flex h-6 w-6 touch-none cursor-nwse-resize items-center justify-center rounded-full border-2 border-white bg-[var(--cv-theme)] text-xs font-black text-white shadow-md"
-        onPointerDown={startResize}
-        onPointerMove={resize}
-        onPointerUp={finishResize}
-        onPointerCancel={finishResize}
-      >↘</button>
-    </Tooltip>
-  </div>
-}
-
 function ContactInputs({ personal, locale, onPersonalChange, registerPendingEdit, inlineTextStyles, onInlineTextStyle }) {
   return <div className="cv-contact-list text-slate-600">{CONTACT_FIELDS.map((field) => <div key={field} className={`min-w-0 break-words ${personal[field] ? '' : 'cv-empty-field'}`}><InlineText value={personal[field] || ''} placeholder={getCvUiText(field, locale)} ariaLabel={`${getCvUiText(field, locale)} inline`} className="block" onCommit={(value) => onPersonalChange({ [field]: value })} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[personalStyleId(field)]} onMarksChange={(marks) => onInlineTextStyle(personalStyleId(field), marks)} /></div>)}</div>
-}
-
-// Một nội dung có được in hay không — cùng quy tắc với CvDocumentPreview, để nội
-// dung trống chỉ hiện khi đang chọn mục (cv-empty-field) và không làm builder dài
-// hơn bản in.
-function itemIsPrinted(section, item) {
-  if (section.section_key === 'summary') return true
-  if (section.section_key === 'skills') return Boolean(item.name || item.value)
-  return hasItemContent(item)
-}
-
-const HEADING_FIELDS = ['name', 'degree', 'title']
-const SUB_FIELDS = ['institution', 'issuer', 'organization', 'role']
-
-function SortableItem({ item, section, sectionLabel, locale, position, total, selected, onSelect, onChange, onRemove, onMove, onAddAfter, registerPendingEdit, inlineTextStyles, onInlineTextStyle }) {
-  const id = `item:${section.instance_id}:${item.item_id}`
-  const sortable = useSortable({ id })
-  const itemLabel = `nội dung ${position + 1} của ${sectionLabel}`
-  const styleId = (field) => `item:${section.instance_id}:${item.item_id}:${field}`
-  const field = (name, { className = '', placeholder } = {}) => <div key={name} className={`${className} ${item[name] ? '' : 'cv-empty-field'}`}><InlineText value={item[name] || ''} placeholder={placeholder || getCvUiText(name, locale)} ariaLabel={`${name} ${item.item_id}`} className="block" onCommit={(value) => onChange({ [name]: value })} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[styleId(name)]} onMarksChange={(marks) => onInlineTextStyle(styleId(name), marks)} /></div>
-  const dateField = (name) => <InlineText value={item[name] || ''} placeholder={getCvUiText(name, locale)} ariaLabel={`${name === 'start_date' ? 'Từ' : 'Đến'} ${item.item_id}`} className={item[name] ? '' : 'cv-empty-field'} onCommit={(value) => onChange({ [name]: value || null })} registerPendingEdit={registerPendingEdit} marks={inlineTextStyles?.[styleId(name)]} onMarksChange={(marks) => onInlineTextStyle(styleId(name), marks)} />
-  const hasDates = 'start_date' in item || 'end_date' in item
-  // Ngày in thành "từ – đến" trên một dòng; dấu gạch chỉ in khi có đủ hai đầu.
-  const dates = hasDates && <div className={`text-slate-600 ${item.start_date || item.end_date ? '' : 'cv-empty-field'}`}>{dateField('start_date')}<span className={item.start_date && item.end_date ? '' : 'cv-empty-field'}>{' – '}</span>{dateField('end_date')}</div>
-  const description = 'description' in item && (section.section_key !== 'summary' || hasRichTextContent(item.description))
-    && <RichTextArea value={item.description} ariaLabel={`Mô tả ${item.item_id}`} placeholder={descriptionHint(section.section_key, locale)} className={hasRichTextContent(item.description) ? '' : 'cv-empty-field'} onCommit={(next) => onChange({ description: next })} registerPendingEdit={registerPendingEdit} />
-  let body
-  if (section.section_key === 'summary') {
-    body = <>{'value' in item && field('value', { placeholder: getCvUiText('summary_hint', locale) })}{description}</>
-  } else if (section.section_key === 'skills') {
-    // Cùng hàng với bản in: tên bên trái, mức độ bên phải; nút mức độ có vùng bấm
-    // rộng nhưng lề âm nên hàng không cao hơn dòng chữ.
-    body = <div className="flex items-start justify-between gap-3 text-slate-700">{field('name', { className: 'min-w-0 flex-1 break-words' })}<SkillLevelPicker value={item.level} itemId={item.item_id} onChange={(level) => onChange({ level })} /></div>
-  } else if (section.section_key === 'experience') {
-    body = <>{dates}{'role' in item && field('role', { className: 'font-semibold text-slate-800' })}{'company' in item && field('company', { className: 'text-slate-600' })}<div className={`mt-1 text-slate-700 ${hasRichTextContent(item.description) || item.value ? '' : 'cv-empty-field'}`}>{description}</div></>
-  } else {
-    body = <>{dates}{HEADING_FIELDS.filter((name) => name in item).map((name) => field(name, { className: 'font-semibold text-slate-800' }))}{'value' in item && field('value', { className: 'break-words text-slate-600' })}{SUB_FIELDS.filter((name) => name in item).map((name) => field(name, { className: 'text-slate-600' }))}{section.section_key === 'education' && <Combobox size="xs" aria-label={`Bậc học ${item.item_id}`} placeholder="Bậc học (không in lên CV, dùng để gợi ý việc làm)" value={item.degree_level || undefined} options={DEGREE_LEVEL_OPTIONS} onChange={(degree_level) => onChange({ degree_level: degree_level || '' })} className="cv-active-only my-1 w-full text-slate-500" />}<div className="text-slate-700">{description}</div></>
-  }
-  const itemSelection = { sectionId: section.instance_id, itemId: item.item_id }
-  return <div ref={sortable.setNodeRef} role="group" tabIndex={0} aria-label={`Nội dung ${position + 1} của ${sectionLabel}`} data-active={selected} data-cv-item-id={`${section.instance_id}:${item.item_id}`} onClick={(event) => {
-    event.stopPropagation()
-    onSelect(itemSelection, { openPanel: !event.target.closest?.('[contenteditable="true"],button,input,textarea,[role="combobox"]') })
-  }} onFocus={(event) => { if (event.currentTarget === event.target) onSelect(itemSelection, { openPanel: false }) }} onKeyDown={(event) => {
-    if (event.currentTarget !== event.target || !['Enter', ' '].includes(event.key)) return
-    event.preventDefault()
-    onSelect(itemSelection)
-  }} style={{ transform: CSS.Transform.toString(sortable.transform), transition: sortable.transition }} className={`cv-editor-item group/item relative rounded-[2px] outline-none ${itemIsPrinted(section, item) ? '' : 'cv-empty-field'} ${sortable.isDragging ? 'opacity-35' : ''}`}>
-    <Tooltip content="Kéo để di chuyển nội dung"><button type="button" aria-label={`Kéo ${itemLabel}`} className="absolute -left-7 top-0 flex h-6 w-6 cursor-grab items-center justify-center text-slate-400 opacity-100 lg:pointer-events-none lg:opacity-0 lg:group-hover/item:pointer-events-auto lg:group-hover/item:opacity-100 lg:group-focus-within/item:pointer-events-auto lg:group-focus-within/item:opacity-100" {...sortable.attributes} {...sortable.listeners}><GripVerticalIcon /></button></Tooltip>
-    {body}
-    {/* Nằm hẳn phía trên nội dung (không đè dòng đang sửa, vd. chấm mức độ kỹ năng ở cột hẹp). */}
-    <div className="cv-item-toolbar absolute bottom-full right-0 z-20 flex items-center gap-0.5 rounded-md bg-white/95 p-0.5 shadow-md ring-1 ring-slate-200"><CanvasActionButton compact label="Di chuyển lên trên" ariaLabel={`Đưa ${itemLabel} lên`} disabled={position === 0} onClick={() => onMove(-1)}><ArrowUpIcon /></CanvasActionButton><CanvasActionButton compact label="Di chuyển xuống dưới" ariaLabel={`Đưa ${itemLabel} xuống`} disabled={position === total - 1} onClick={() => onMove(1)}><ArrowDownIcon /></CanvasActionButton><CanvasActionButton compact label="Xóa nội dung" ariaLabel={`Xóa ${itemLabel}`} tone="danger" onClick={onRemove}><Trash2Icon /></CanvasActionButton><CanvasActionButton compact label="Thêm nội dung ngay sau" ariaLabel={`Thêm nội dung sau ${itemLabel}`} tone="primary" onClick={onAddAfter}><PlusIcon /></CanvasActionButton></div>
-  </div>
 }
 
 // Vạch chèn khi kéo mục/khối mới: nằm ở khoảng trống trên hoặc dưới mục, không đè chữ.

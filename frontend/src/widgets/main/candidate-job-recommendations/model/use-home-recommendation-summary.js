@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useSession } from '@/entities/account/session'
 import { getCandidateJobRecommendations, jobKeys } from '@/entities/job/job'
 
-export const HOME_RECOMMENDATION_PARAMS = Object.freeze({ page: 1, page_size: 8 })
+const HOME_RECOMMENDATION_PARAMS = Object.freeze({ page: 1, page_size: 8 })
 export const MATCHING_PATH = '/tai-khoan/viec-lam-phu-hop'
 
 /** Query gợi ý của khối trang chủ; dùng chung key nên banner và khối gợi ý chỉ gọi API một lần. */

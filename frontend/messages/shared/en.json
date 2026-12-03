@@ -663,7 +663,6 @@
   "fit_profile_current": "Current",
   "fit_profile_skills_heading": "Skills recognised in the catalogue",
   "fit_column_title": "Match",
-  "fit_sort_best": "Best match",
   "fit_profile_section_summary": "Summary",
   "fit_profile_section_experience": "Experience",
   "fit_profile_section_projects": "Projects",
@@ -679,6 +678,5 @@
   "notification_sound_turn_off": "Mute notification sound",
   "notification_sound_turn_on": "Unmute notification sound",
   "notification_open": "View",
-  "ui_sheet_close": "Close",
   "application_candidate_recruiter_deleted": "The employer has deleted your application from their records."
 }

@@ -1,7 +1,7 @@
 import { ImageIcon, LinkIcon } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, FileDrop, Input, Lightbox } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 
@@ -63,7 +63,7 @@ export default function BlogThumbnailPanel({ url, title, disabled, importing, on
           disabled={disabled}
           onFiles={([file]) => onUpload(file)}
           title={url ? 'Thay ảnh đại diện' : 'Tải ảnh đại diện'}
-          onReject={(messages) => message.error(messages.join(' '))}
+          onReject={(messages) => toast.error(messages.join(' '))}
         />
         <ThumbnailLinkInput disabled={disabled} loading={importing} onImport={onImport} />
       </div>

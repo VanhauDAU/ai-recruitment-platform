@@ -11,6 +11,7 @@ import './apply-form.css'
 import { Alert, Button, Checkbox, Combobox, Dialog } from '@/shared/ui/core'
 import BrandLoader from '@/shared/ui/BrandLoader'
 
+/** Trang đổi `key` mỗi lần mở để form bắt đầu lại từ đầu (xem use-apply-form). */
 export default function ApplyForJobModal({
   open,
   onClose,
@@ -40,7 +41,6 @@ export default function ApplyForJobModal({
   // Một form liên hệ duy nhất, hiện ngay trong lựa chọn CV dạng tệp đang được chọn.
   const contactFields = (
     <ContactFields
-      key={form.fieldsKey}
       valuesRef={form.contactRef}
       onCompleteChange={form.setContactComplete}
     />
@@ -137,7 +137,7 @@ export default function ApplyForJobModal({
           </section>
         )}
 
-        <CoverLetterField key={form.fieldsKey} valueRef={form.coverLetterRef} lastCoverLetter={form.lastCoverLetter} />
+        <CoverLetterField valueRef={form.coverLetterRef} lastCoverLetter={form.lastCoverLetter} />
 
         <details className="af-notice">
           <summary className="af-notice__title">

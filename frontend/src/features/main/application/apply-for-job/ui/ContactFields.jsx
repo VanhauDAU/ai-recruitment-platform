@@ -18,6 +18,8 @@ function Field({ label, children }) {
  * lúc nộp); modal chỉ vẽ lại khi `onCompleteChange` báo đủ/thiếu thay đổi.
  */
 function ContactFields({ valuesRef, onCompleteChange }) {
+  // Đọc ref một lần khi dựng ô (như defaultValue): giữ chữ đã gõ khi đổi qua lại giữa các CV dạng tệp.
+  // oxlint-disable-next-line react/refs
   const [values, setValues] = useState(() => valuesRef.current)
   const change = (field) => (event) => {
     const next = { ...valuesRef.current, [field]: event.target.value }

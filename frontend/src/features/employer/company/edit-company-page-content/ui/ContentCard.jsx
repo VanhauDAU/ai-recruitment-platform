@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { m } from '@/shared/config/i18n'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { useUnsavedChanges } from '@/shared/hooks/use-unsaved-changes'
 import { Alert, Badge, Button } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
@@ -48,14 +48,14 @@ export default function ContentCard({
     const { changes, files = NO_FILES } = toSubmission(values)
     if (!Object.keys(changes).length && !hasFiles(files)) {
       form.reset(values)
-      message.info(m.employer_company_content_no_changes())
+      toast.info(m.employer_company_content_no_changes())
       return
     }
     setCardError('')
     try {
       await submit.mutateAsync({ changes, files })
       form.reset(afterSave(values))
-      message.success(direct ? m.employer_company_content_saved_direct() : m.employer_company_content_saved_review())
+      toast.success(direct ? m.employer_company_content_saved_direct() : m.employer_company_content_saved_review())
     } catch (error) {
       const outcome = contentSubmitOutcome(error)
       if (outcome.kind !== 'invalid') {

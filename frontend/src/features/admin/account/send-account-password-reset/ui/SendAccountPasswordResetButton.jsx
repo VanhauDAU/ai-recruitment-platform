@@ -6,7 +6,7 @@ import {
 } from '@/entities/account/admin-account'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 import { Button, Tooltip } from '@/shared/ui/core'
@@ -38,12 +38,12 @@ export default function SendAccountPasswordResetButton({
     setSending(true)
     try {
       const result = await sendAdminAccountPasswordReset(account.public_id, { reason: values.reason.trim() })
-      message.success('Đã xếp lịch gửi email đặt lại mật khẩu.')
+      toast.success('Đã xếp lịch gửi email đặt lại mật khẩu.')
       onSuccess?.(result)
       setOpen(false)
       form.reset()
     } catch (error) {
-      message.error(getApiErrorMessage(error, 'Không thể gửi liên kết đặt lại mật khẩu.'))
+      toast.error(getApiErrorMessage(error, 'Không thể gửi liên kết đặt lại mật khẩu.'))
     } finally {
       setSending(false)
     }

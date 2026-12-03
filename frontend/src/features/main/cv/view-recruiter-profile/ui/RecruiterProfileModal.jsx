@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { ExtractedProfile } from '@/entities/application/job-fit'
-import { FittedCvPreview, getCvOwnerView, UploadedCvPages } from '@/entities/cv/cv'
+import { cvKeys, FittedCvPreview, getCvOwnerView, UploadedCvPages } from '@/entities/cv/cv'
 import { m } from '@/shared/config/i18n'
 import { Dialog, LoadingState, SkeletonBlock, Tabs } from '@/shared/ui/core'
 import { getCvExtractedProfile } from '../api/recruiter-profile.api'
@@ -16,7 +16,7 @@ const FAILED_COPY = {
 
 function CvColumn({ cv }) {
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['cv', 'owner-view', cv.public_id],
+    queryKey: cvKeys.ownerView(cv.public_id),
     queryFn: () => getCvOwnerView(cv.public_id),
     enabled: cv.cv_type !== 'uploaded',
   })
@@ -43,7 +43,7 @@ function CvColumn({ cv }) {
 
 function ProfileColumn({ cv }) {
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['cv', 'extracted-profile', cv.public_id],
+    queryKey: cvKeys.extractedProfile(cv.public_id),
     queryFn: () => getCvExtractedProfile(cv.public_id),
     refetchInterval: (query) => (query.state.data?.status === 'pending' ? POLL_MS : false),
   })

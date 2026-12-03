@@ -13,7 +13,7 @@ const { api, audience, toast } = vi.hoisted(() => ({
 
 vi.mock('../api/follow-company.api', () => api)
 vi.mock('@/entities/account/session', () => ({ useCandidateAudience: () => audience.current }))
-vi.mock('@/shared/lib/toast', () => ({ message: toast }))
+vi.mock('@/shared/lib/toast', () => ({ toast: toast }))
 
 const PUBLIC_ID = 'co_ab12'
 const DETAIL_KEY = companyKeys.detail('fpt-software')

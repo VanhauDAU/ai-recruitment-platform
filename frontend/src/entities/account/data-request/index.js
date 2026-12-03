@@ -1,7 +1,6 @@
 export {
   cancelDataRequest,
   completeAdminDataRequest,
-  dataRequestKeys,
   fetchDataExport,
   getAdminDataRequestDetail,
   getAdminDataRequestSummary,
@@ -10,3 +9,4 @@ export {
   rejectAdminDataRequest,
   submitDataRequest,
 } from './api/data-request.api'
+export { dataRequestKeys } from './api/data-request.keys'

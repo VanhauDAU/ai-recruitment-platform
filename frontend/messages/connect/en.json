@@ -7,7 +7,6 @@
   "connect_open_inbox": "Open messages",
   "connect_open_inbox_unread": "Open messages, {count} conversations with new messages",
   "connect_retry": "Retry",
-  "connect_close": "Close",
   "connect_start_failed": "The conversation cannot be opened right now.",
   "connect_message_action": "Message",
   "connect_counterpart_fallback": "ProCV user",

@@ -66,7 +66,7 @@ export function getOgLocale() {
 }
 
 /**
- * Đổi ngôn ngữ giao diện: lưu lựa chọn rồi tải lại trang để antd, dayjs, cache
+ * Đổi ngôn ngữ giao diện: lưu lựa chọn rồi tải lại trang để lịch, định dạng số/ngày, cache
  * react-query và dữ liệu API (backend dịch theo Accept-Language) cùng làm mới.
  * `reload: false` chỉ dành cho test.
  */

@@ -66,11 +66,6 @@
 @keyframes ds-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ds-spin { animation-duration: 2.4s; } }
 
-@media (max-width: 639.98px) {
-  /* Nút trong vùng thao tác của form/dialog chiếm hết bề ngang trên mobile. */
-  .ds-actions--stack-mobile .ds-btn { width: 100%; }
-}
-
 /* Liên kết trong chữ. Class thường (không layer) nên thắng style thẻ a mặc định của antd
    khi hai hệ còn chạy song song. `quiet`: màu chữ thường, chỉ đổi màu khi rê. */
 .ds-link { color: var(--ds-brand-strong); text-decoration: none; }

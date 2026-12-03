@@ -7,7 +7,7 @@ export const COMPANY_FORM_FIELDS = [
   'markets', 'target_customers', 'founded_year', 'industries', 'primary_industry',
 ]
 
-export const DEFAULT_COMPANY_FORM = {
+const DEFAULT_COMPANY_FORM = {
   business_type: 'enterprise',
   has_no_website: false,
   has_no_logo: false,

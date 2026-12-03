@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { resetAdminMfa } from '@/entities/account/admin-mfa'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, Field, Input } from '@/shared/ui/core'
 
 /** Superuser đặt lại TOTP cho một admin (mất điện thoại), kèm lý do. */
@@ -14,12 +14,12 @@ export default function ResetAdminMfaButton({ account, invalidateKey }) {
   const reset = useMutation({
     mutationFn: () => resetAdminMfa(account.public_id, reason.trim()),
     onSuccess: () => {
-      message.success(m.admin_mfa_reset_done())
+      toast.success(m.admin_mfa_reset_done())
       setOpen(false)
       setReason('')
       if (invalidateKey) queryClient.invalidateQueries({ queryKey: invalidateKey })
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.admin_mfa_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.admin_mfa_failed())),
   })
   return (
     <>

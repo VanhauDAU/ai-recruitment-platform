@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { getBlogCategories } from '@/entities/content/blog'
-import { getCvCategories } from '@/entities/cv/cv-template'
-import { getIndustries, getJobCategories, jobKeys } from '@/entities/job/job'
+import { blogQueries } from '@/entities/content/blog'
+import { cvTemplateKeys, getCvCategories } from '@/entities/cv/cv-template'
+import { jobQueries } from '@/entities/job/job'
 
 const STALE_MS = 5 * 60_000
 
@@ -22,10 +22,10 @@ export function settledList(query) {
 // nên dùng lại cache khi điều hướng sang đó.
 export function useHeaderNavigationSources(enabled) {
   const options = { enabled, staleTime: STALE_MS }
-  const jobCategories = useQuery({ queryKey: jobKeys.categories, queryFn: () => getJobCategories(), ...options })
-  const industries = useQuery({ queryKey: jobKeys.industries, queryFn: getIndustries, ...options })
-  const cvCategories = useQuery({ queryKey: ['cv-categories'], queryFn: () => getCvCategories(), ...options })
-  const blogCategories = useQuery({ queryKey: ['blog', 'categories'], queryFn: getBlogCategories, ...options })
+  const jobCategories = useQuery({ ...jobQueries.categories(), ...options })
+  const industries = useQuery({ ...jobQueries.industries(), ...options })
+  const cvCategories = useQuery({ queryKey: cvTemplateKeys.categories(), queryFn: () => getCvCategories(), ...options })
+  const blogCategories = useQuery({ ...blogQueries.categories(), ...options })
   return {
     jobGroups: settledList(jobCategories),
     industries: settledList(industries),

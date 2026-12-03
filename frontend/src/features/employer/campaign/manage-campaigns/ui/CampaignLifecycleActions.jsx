@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { campaignKeys, changeCampaignStatus, getCampaignPauseImpact } from '@/entities/campaign/campaign'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Button, Dialog, Field, IconButton, Input, Menu, SkeletonText } from '@/shared/ui/core'
 
@@ -109,10 +109,10 @@ export default function CampaignLifecycleActions({ campaign }) {
     onSuccess: (_, { status }) => {
       queryClient.invalidateQueries({ queryKey: campaignKeys.all })
       setPauseOpen(false)
-      message.success(END_ACTIONS[status]?.success()
+      toast.success(END_ACTIONS[status]?.success()
         || (status === 'active' ? m.employer_campaign_lifecycle_resumed() : m.employer_campaign_lifecycle_paused()))
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_campaign_lifecycle_status_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_lifecycle_status_error())),
   })
   const confirmEnd = (status) => {
     const action = END_ACTIONS[status]

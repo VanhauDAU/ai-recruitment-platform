@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import CampaignJobSelection from './CampaignJobSelection'
 import CampaignLaunchReview from './CampaignLaunchReview'
 
@@ -65,8 +65,8 @@ describe('campaign launch steps', () => {
   beforeEach(() => {
     Object.values(mocks).forEach((mock) => mock.mockReset())
     mocks.getJobPostingContext.mockResolvedValue({ responsibility_statement: { text: 'Tôi cam kết nội dung tin.' } })
-    vi.spyOn(message, 'success').mockImplementation(() => {})
-    vi.spyOn(message, 'error').mockImplementation(() => {})
+    vi.spyOn(toast, 'success').mockImplementation(() => {})
+    vi.spyOn(toast, 'error').mockImplementation(() => {})
   })
 
   it('saves the drafts to publish and the public jobs to attach', async () => {

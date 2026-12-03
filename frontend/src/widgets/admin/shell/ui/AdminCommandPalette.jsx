@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { getAdminSettings } from '@/features/admin/system/manage-site-settings'
+import { adminSettingsKeys, getAdminSettings } from '@/features/admin/system/manage-site-settings'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { CountBadge, Dialog } from '@/shared/ui/core'
@@ -10,11 +10,10 @@ import { searchDestinations } from '../model/search-destinations'
 import './admin-shell.css'
 
 const LISTBOX_ID = 'admin-palette-results'
-const SETTINGS_GROUPS_KEY = ['admin', 'settings', 'groups']
 
 /** Nhóm cấu hình là tab trong một trang; đưa vào đây để vẫn tới được trong một bước. */
 function useSettingsDestinations(enabled) {
-  const settings = useQuery({ queryKey: SETTINGS_GROUPS_KEY, queryFn: getAdminSettings, enabled, staleTime: 5 * 60_000 })
+  const settings = useQuery({ queryKey: adminSettingsKeys.groups, queryFn: getAdminSettings, enabled, staleTime: 5 * 60_000 })
   return useMemo(() => (settings.data?.groups || []).map((group) => ({
     key: `settings-${group.key}`,
     label: group.label,

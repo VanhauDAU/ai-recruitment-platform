@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
-import { BackupCodes, startAdminMfaEnrollment, verifyAdminMfa } from '@/entities/account/admin-mfa'
+import { adminMfaKeys, BackupCodes, startAdminMfaEnrollment, verifyAdminMfa } from '@/entities/account/admin-mfa'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { Alert, Button, Field, Input, Skeleton } from '@/shared/ui/core'
@@ -28,7 +28,7 @@ export default function AdminMfaChallenge({ challenge, onDone, onRestart }) {
   const [backupCodes, setBackupCodes] = useState(null)
   const enrolling = challenge.enrollment_required
   const setup = useQuery({
-    queryKey: ['admin-mfa', 'setup', challenge.mfa_token],
+    queryKey: adminMfaKeys.setup(challenge.mfa_token),
     queryFn: () => startAdminMfaEnrollment(challenge.mfa_token),
     enabled: enrolling,
     staleTime: Infinity,

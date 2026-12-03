@@ -7,7 +7,7 @@ import { useSession } from '@/entities/account/session'
 import { AvatarEditorModal, updateProfile } from '@/features/common/account/edit-profile'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Avatar, Badge, Button, DescriptionList, FormField, Input } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 
@@ -20,10 +20,10 @@ export default function AdminProfilePanel() {
     mutationFn: updateProfile,
     onSuccess: (data) => {
       setCurrentUser(data)
-      message.success('Đã cập nhật thông tin tài khoản.')
+      toast.success('Đã cập nhật thông tin tài khoản.')
     },
     onError: (error) => {
-      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error, 'Không thể cập nhật thông tin.'))
+      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error, 'Không thể cập nhật thông tin.'))
     },
   })
 

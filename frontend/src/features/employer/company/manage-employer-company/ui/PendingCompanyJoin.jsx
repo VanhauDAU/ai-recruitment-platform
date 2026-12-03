@@ -5,7 +5,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, EmptyState, LinkButton } from '@/shared/ui/core'
 
 /** Yêu cầu tham gia đang chờ người duyệt (quản lý công ty hoặc quản trị viên); hủy để chọn công ty khác. */
@@ -13,10 +13,10 @@ export default function PendingCompanyJoin({ joinRequest, onChanged }) {
   const cancel = useMutation({
     mutationFn: cancelMyCompanyJoinRequest,
     onSuccess: async () => {
-      message.success(m.employer_company_join_cancelled())
+      toast.success(m.employer_company_join_cancelled())
       await onChanged()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_company_join_cancel_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_company_join_cancel_failed())),
   })
   return (
     <EmptyState

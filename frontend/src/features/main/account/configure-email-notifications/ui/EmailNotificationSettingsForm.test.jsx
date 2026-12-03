@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import EmailNotificationSettingsForm from './EmailNotificationSettingsForm'
 
 const api = vi.hoisted(() => ({
@@ -47,8 +47,8 @@ describe('EmailNotificationSettingsForm', () => {
   beforeEach(() => {
     Object.values(api).forEach((mock) => mock.mockReset())
     api.getCandidateNotificationPreferences.mockResolvedValue(DEFAULTS)
-    vi.spyOn(message, 'error').mockImplementation(() => {})
-    vi.spyOn(message, 'success').mockImplementation(() => {})
+    vi.spyOn(toast, 'error').mockImplementation(() => {})
+    vi.spyOn(toast, 'success').mockImplementation(() => {})
   })
 
   afterEach(() => vi.restoreAllMocks())
@@ -98,7 +98,7 @@ describe('EmailNotificationSettingsForm', () => {
     expect(await screen.findByText('Cần sự đồng ý dùng dữ liệu hồ sơ')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Đi tới cài đặt' })).toHaveAttribute('href', '/tai-khoan/cai-dat-goi-y-viec-lam')
     await waitFor(() => expect(toggle).not.toBeChecked())
-    expect(message.error).not.toHaveBeenCalled()
+    expect(toast.error).not.toHaveBeenCalled()
   })
 
   it('warns when email is paused for the whole site', async () => {

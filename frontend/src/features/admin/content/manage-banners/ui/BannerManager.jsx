@@ -14,7 +14,7 @@ import {
 } from '@/entities/content/banner'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Button, EmptyState, QueryState, Select } from '@/shared/ui/core'
 import { Panel, Toolbar } from '@/shared/ui/layout'
@@ -41,7 +41,7 @@ export default function BannerManager({ renderPreview }) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: bannerKeys.adminRoot })
   const onError = (error) => {
     refresh()
-    message.error(getApiErrorMessage(error, m.admin_banner_action_failed()))
+    toast.error(getApiErrorMessage(error, m.admin_banner_action_failed()))
   }
 
   const reorder = useMutation({
@@ -67,7 +67,7 @@ export default function BannerManager({ renderPreview }) {
     confirmText: m.admin_banner_delete(),
     danger: true,
     onConfirm: () => deleteAdminBanner(banner.id).then(() => {
-      message.success(m.admin_banner_deleted())
+      toast.success(m.admin_banner_deleted())
       refresh()
     }),
     onConfirmError: onError,

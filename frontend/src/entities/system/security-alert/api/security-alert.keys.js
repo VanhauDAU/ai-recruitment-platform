@@ -12,4 +12,6 @@ export const securityAlertKeys = {
   piiAccess: (params = {}) => [...root, 'pii-access', params],
   sessionList: (params = {}) => [...root, 'sessions', 'list', params],
   sessionSummary: [...root, 'sessions', 'summary'],
+  // Gốc riêng: ma trận quyền tĩnh, không làm mới theo sự kiện cảnh báo (`all`).
+  permissionMatrix: ['permission-matrix'],
 }

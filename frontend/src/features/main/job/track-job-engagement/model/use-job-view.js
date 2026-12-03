@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { useConsent } from '@/entities/system/consent'
 import { recordJobView } from '@/entities/job/job'
 
@@ -7,8 +7,7 @@ const VIEW_DURATION_MS = 1000
 export function useJobView(slug, { enabled = true, onTracked } = {}) {
   const { consent, status } = useConsent()
   const trackedRef = useRef(false)
-  const onTrackedRef = useRef(onTracked)
-  onTrackedRef.current = onTracked
+  const reportTracked = useEffectEvent((result) => onTracked?.(result))
 
   useEffect(() => {
     trackedRef.current = false
@@ -30,7 +29,7 @@ export function useJobView(slug, { enabled = true, onTracked } = {}) {
         trackedRef.current = true
         recordJobView(slug)
           .then((result) => {
-            if (!cancelled) onTrackedRef.current?.(result)
+            if (!cancelled) reportTracked(result)
           })
           .catch(() => {})
       }, VIEW_DURATION_MS)

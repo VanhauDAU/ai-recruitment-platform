@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { getJobDetail, getJobs, jobDetailPath, jobKeys } from '@/entities/job/job'
+import { getJobs, jobDetailPath, jobKeys, jobQueries } from '@/entities/job/job'
 import { useJobView } from '@/features/main/job/track-job-engagement'
 import { m } from '@/shared/config/i18n'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
@@ -16,8 +16,7 @@ export default function useJobDetailPageData({ slug, companySlug, navigate }) {
   const queryClient = useQueryClient()
 
   const jobQuery = useQuery({
-    queryKey: jobKeys.detail(slug),
-    queryFn: () => getJobDetail(slug),
+    ...jobQueries.detail(slug),
   })
   const job = jobQuery.data ?? null
 

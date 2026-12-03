@@ -5,7 +5,7 @@ import { useConsent } from '@/entities/system/consent'
 
 // Đọc ?ref= của link theo dõi chiến dịch rồi bỏ khỏi URL để link chia sẻ và
 // canonical luôn sạch. Rút consent Analytics thì xóa bản đã lưu.
-export function useCaptureCampaignRef() {
+function useCaptureCampaignRef() {
   const location = useLocation()
   const navigate = useNavigate()
   const { consent, status } = useConsent()

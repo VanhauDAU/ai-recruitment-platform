@@ -6,7 +6,7 @@ import {
 import { domainClaimStatusPresentation } from '@/entities/account/employer-profile'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ImpactFacts from '@/shared/ui/confirm-action/ImpactFacts'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
@@ -38,7 +38,7 @@ export default function DomainReviewDialog({ review, onClose, onDone }) {
       await onDone()
     } catch (error) {
       if (!applyServerErrors(form, error, { fields: ['reason'] }).length) {
-        message.error(getApiErrorMessage(error, 'Không thể áp dụng quyết định.'))
+        toast.error(getApiErrorMessage(error, 'Không thể áp dụng quyết định.'))
       }
     }
   }

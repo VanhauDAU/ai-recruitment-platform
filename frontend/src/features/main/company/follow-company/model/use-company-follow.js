@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCandidateAudience } from '@/entities/account/session'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { followCompany, getCompanyFollow, unfollowCompany } from '../api/follow-company.api'
 import { followCompanyKeys } from '../api/follow-company.keys'
 import { restoreFollowCaches, snapshotFollowCaches, writeFollowSurfaces } from './follow-cache'
@@ -49,7 +49,7 @@ export function useCompanyFollow(publicId, knownStatus) {
     },
     onError: (error, _next, snapshot) => {
       restoreFollowCaches(queryClient, snapshot)
-      message.error(error?.response?.status === 404
+      toast.error(error?.response?.status === 404
         ? 'Trang công ty này không còn được hiển thị.'
         : getApiErrorMessage(error, 'Chưa thể cập nhật theo dõi công ty. Vui lòng thử lại.'))
     },

@@ -15,7 +15,7 @@ import {
 } from '@/entities/content/knowledgebase'
 import { adminPath } from '@/shared/config/portals'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Sheet } from '@/shared/ui/core'
 import { StickyActions } from '@/shared/ui/layout'
 import {
@@ -159,15 +159,15 @@ export default function KnowledgeRevisionEditor({ article, categories, onDirtyCh
     },
     onSuccess: (saved) => {
       syncArticle(saved)
-      if (!article) message.success('Đã tạo bài viết mới.')
-      else if (draftRevision) message.success('Đã lưu bản nháp.')
-      else message.success('Đã tạo bản nháp mới. Bản đang công khai chưa thay đổi cho tới khi xuất bản.')
+      if (!article) toast.success('Đã tạo bài viết mới.')
+      else if (draftRevision) toast.success('Đã lưu bản nháp.')
+      else toast.success('Đã tạo bản nháp mới. Bản đang công khai chưa thay đổi cho tới khi xuất bản.')
       if (!article) navigate(adminPath(`/tro-giup/${saved.public_id}`), { replace: true })
     },
     onError: (error) => {
       if (isKnowledgeConflict(error)) setConflictFor(identity)
       if (!applyServerErrors(form, error, { fields: EDITOR_FIELDS }).length) {
-        message.error(knowledgeErrorMessage(error, 'Không thể lưu bản nháp.'))
+        toast.error(knowledgeErrorMessage(error, 'Không thể lưu bản nháp.'))
       }
     },
   })
@@ -175,7 +175,7 @@ export default function KnowledgeRevisionEditor({ article, categories, onDirtyCh
   const saveDraft = async () => {
     if (!dirty) return article
     if (!(await form.trigger(undefined, { shouldFocus: true }))) {
-      message.error('Vui lòng hoàn thiện các trường bắt buộc.')
+      toast.error('Vui lòng hoàn thiện các trường bắt buộc.')
       return null
     }
     try {

@@ -2,10 +2,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { FormProvider, useWatch } from 'react-hook-form'
 import { ListIcon, UserIcon } from 'lucide-react'
-import { RECRUITER_VISIBILITY_QUERY_KEY } from '@/entities/job/candidate-preferences'
+import { cvKeys } from '@/entities/cv/cv'
+import { candidatePreferenceKeys } from '@/entities/job/candidate-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { EXPERIENCE_OPTIONS, toFormValues } from '../model/job-preferences-fields'
 import { jobPreferenceFieldErrors, saveJobPreferences } from '../model/save-job-preferences'
 import {
@@ -69,19 +70,19 @@ export default function JobPreferencesForm({ preference, profile, onProfileSaved
         saveJobPreferences({ ...preferenceValues, preferred_skill_ids: preservedSkillIds }, preference),
         variant === 'settings' ? onProfileSaved?.({ gender }) : null,
       ])
-      queryClient.invalidateQueries({ queryKey: RECRUITER_VISIBILITY_QUERY_KEY })
-      if (!saved.recruiter_visibility_consent) queryClient.invalidateQueries({ queryKey: ['my-cvs'] })
-      message.success('Đã lưu nhu cầu công việc của bạn.')
+      queryClient.invalidateQueries({ queryKey: candidatePreferenceKeys.recruiterVisibility })
+      if (!saved.recruiter_visibility_consent) queryClient.invalidateQueries({ queryKey: cvKeys.mine })
+      toast.success('Đã lưu nhu cầu công việc của bạn.')
       onSaved?.(saved)
     } catch (error) {
       const fieldErrors = jobPreferenceFieldErrors(error)
       if (fieldErrors.length) {
         fieldErrors.forEach(({ name, errors }) => setError(name, { type: 'server', message: errors[0] }))
         const [{ errors, label }] = fieldErrors
-        message.error(`Chưa thể cập nhật trường “${label}”. ${errors[0]}`)
+        toast.error(`Chưa thể cập nhật trường “${label}”. ${errors[0]}`)
         return
       }
-      message.error(getApiErrorMessage(error, 'Không thể cập nhật nhu cầu công việc. Vui lòng thử lại.'))
+      toast.error(getApiErrorMessage(error, 'Không thể cập nhật nhu cầu công việc. Vui lòng thử lại.'))
     } finally {
       setSaving(false)
     }
@@ -89,7 +90,7 @@ export default function JobPreferencesForm({ preference, profile, onProfileSaved
 
   function handleInvalid(errors) {
     const firstError = Object.values(errors)[0]?.message
-    message.warning(firstError || 'Vui lòng hoàn thiện các thông tin bắt buộc trước khi cập nhật.')
+    toast.warning(firstError || 'Vui lòng hoàn thiện các thông tin bắt buộc trước khi cập nhật.')
   }
 
   const labelClassName = 'font-semibold text-slate-800'

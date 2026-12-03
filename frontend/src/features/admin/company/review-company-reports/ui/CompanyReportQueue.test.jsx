@@ -16,7 +16,7 @@ vi.mock('@/entities/company/company-report', async (importOriginal) => ({
   resolveAdminCompanyReport: mocks.resolveAdminCompanyReport,
   reverseAdminCompanyReport: mocks.reverseAdminCompanyReport,
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: { error: vi.fn(), success: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
 const REPORT = {
   public_id: 'crp_1',

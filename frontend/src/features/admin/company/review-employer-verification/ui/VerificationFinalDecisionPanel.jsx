@@ -9,11 +9,12 @@ import {
   getAdminEmployerLifecycleImpact,
   unlockAdminEmployerVerificationResubmission,
   verificationStatusMeta,
+  verificationStatusTone,
 } from '@/entities/company/admin-employer-verification'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { cx } from '@/shared/lib/cx'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ImpactFacts from '@/shared/ui/confirm-action/ImpactFacts'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
@@ -21,7 +22,6 @@ import useImpactConfirmation from '@/shared/ui/confirm-action/use-impact-confirm
 import { Alert, Badge, Button, Checkbox, FormField } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { decisionImpactFacts } from '../model/decision-impact-facts'
-import { statusTone } from '../model/status-tone'
 import { getTaxReviewState } from '../model/tax-review-state'
 import useNextVerificationCase from '../model/use-next-verification-case'
 import DecisionStatusNote from './DecisionStatusNote'
@@ -128,14 +128,14 @@ export default function VerificationFinalDecisionPanel({ verificationCase, taxEv
       } else if (!(await impactState.submit(values))) {
         return
       }
-      message.success(`${meta.done}.`)
+      toast.success(`${meta.done}.`)
       setDecided({ caseId, type: mode.type, label: meta.done })
       setMode(null)
       form.reset(DEFAULT_VALUES)
       await onChanged?.()
     } catch (error) {
       const stale = error?.response?.status === 409
-      message.error(stale
+      toast.error(stale
         ? 'Hồ sơ vừa thay đổi. Dữ liệu đã được tải lại, hãy kiểm tra rồi thao tác lại.'
         : getApiErrorMessage(error))
       if (stale) await onChanged?.()
@@ -159,7 +159,7 @@ export default function VerificationFinalDecisionPanel({ verificationCase, taxEv
   return (
     <Panel
       title="2. Quyết định hồ sơ"
-      actions={<Badge tone={statusTone(status)}>{verificationStatusMeta(status).label}</Badge>}
+      actions={<Badge tone={verificationStatusTone(status)}>{verificationStatusMeta(status).label}</Badge>}
     >
       <div className="grid gap-3">
         {decided?.caseId === caseId && decided.type === 'decision' && <NextCase label={decided.label} nextCase={nextCase} />}

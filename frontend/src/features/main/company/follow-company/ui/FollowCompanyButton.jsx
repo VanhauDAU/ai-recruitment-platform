@@ -1,7 +1,7 @@
 import { BellIcon, CheckIcon, PlusIcon } from 'lucide-react'
 import { useCandidateAudience } from '@/entities/account/session'
 import { useCompanyFollow } from '../model/use-company-follow'
-import '../follow-company.css'
+import './follow-company.css'
 
 /**
  * Nút theo dõi công ty kèm công tắc nhận email việc làm mới khi đang theo dõi.

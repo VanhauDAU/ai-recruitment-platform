@@ -5,9 +5,10 @@ import { useStartConversation } from '@/entities/messaging/conversation'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Sheet, SkeletonText } from '@/shared/ui/core'
-import { candidateSearchKeys, getCandidateSearchDetail, inviteSearchCandidate } from '../api/candidate-search.api'
+import { getCandidateSearchDetail, inviteSearchCandidate } from '../api/candidate-search.api'
+import { candidateSearchKeys } from '../api/candidate-search.keys'
 import { candidateStateLabel } from '../model/invitation-state'
 
 /** Xem nhanh một ứng viên: hồ sơ trích xuất ẩn danh, mức phù hợp với tin, mời kết nối. */
@@ -27,9 +28,9 @@ export default function CandidateQuickView({ candidate, jobPublicId, onClose }) 
         current ? { ...current, invited: true, invitation_status: 'pending' } : current
       ))
       queryClient.invalidateQueries({ queryKey: candidateSearchKeys.all(), refetchType: 'active' })
-      message.success(m.employer_workspace_search_invite_success({ code: candidate.code }))
+      toast.success(m.employer_workspace_search_invite_success({ code: candidate.code }))
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_search_invite_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_workspace_search_invite_failed())),
   })
   const startConversation = useStartConversation('employer')
   const connectEnabled = useSiteSettings().settings.connect_enabled === true

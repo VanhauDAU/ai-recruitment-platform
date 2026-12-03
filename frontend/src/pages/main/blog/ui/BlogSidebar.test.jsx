@@ -4,8 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { withQueryClient } from '@/test/render-with-query-client'
 import BlogSidebar from './BlogSidebar'
 
-vi.mock('@/entities/content/banner', async (importOriginal) => ({
-  ...(await importOriginal()),
+vi.mock('@/entities/content/banner/api/banner.api', () => ({
   getBanners: vi.fn(() => Promise.resolve([])),
 }))
 
@@ -18,14 +17,14 @@ vi.mock('@/entities/system/site-settings', () => ({
 
 vi.mock('@/entities/job/job', () => ({
   getJobSuggestions: vi.fn(() => Promise.resolve([])),
+  jobKeys: { suggestions: (term) => ['jobs', 'suggestions', term] },
 }))
 
 vi.mock('@/entities/system/location/api/location.api', () => ({
   getProvinces: vi.fn(() => Promise.resolve([])),
 }))
 
-vi.mock('@/entities/content/blog', () => ({
-  blogPostPath: (slug) => `/blog/${slug}`,
+vi.mock('@/entities/content/blog/api/blog.api', () => ({
   getBlogPinnedPosts: vi.fn(() => Promise.resolve([
     { slug: 'kinh-nghiem-phong-van', title: 'Kinh nghiệm phỏng vấn' },
   ])),

@@ -16,7 +16,7 @@ export default function CompanySelect({ value, onChange, initialCompany, onCompa
     return () => clearTimeout(timer)
   }, [search])
   const query = useQuery({
-    queryKey: [...companyKeys.all, 'banner-picker', keyword],
+    queryKey: companyKeys.bannerPicker(keyword),
     queryFn: ({ signal }) => getPublicCompanies(keyword ? { q: keyword } : {}, { signal }),
     staleTime: 60_000,
   })

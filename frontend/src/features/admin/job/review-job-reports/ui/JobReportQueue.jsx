@@ -11,7 +11,7 @@ import {
 } from '@/entities/job/job-report'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, DateRangePicker, EmptyState, Pagination, QueryState, SearchInput, Select } from '@/shared/ui/core'
 import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
@@ -46,12 +46,12 @@ export default function JobReportQueue() {
       ? reverseAdminJobReport(reportPublicId, note)
       : resolveAdminJobReport(reportPublicId, { status: action === 'uphold' ? 'upheld' : 'dismissed', note })),
     onSuccess: (_, variables) => {
-      message.success(DONE_MESSAGES[variables.action])
+      toast.success(DONE_MESSAGES[variables.action])
       setDecision(null)
       queryClient.invalidateQueries({ queryKey: jobReportKeys.adminLists })
     },
     onError: (error) => {
-      message.error(getApiErrorMessage(error, 'Không thể cập nhật báo cáo. Danh sách sẽ được tải lại.'))
+      toast.error(getApiErrorMessage(error, 'Không thể cập nhật báo cáo. Danh sách sẽ được tải lại.'))
       queryClient.invalidateQueries({ queryKey: jobReportKeys.adminLists })
     },
   })

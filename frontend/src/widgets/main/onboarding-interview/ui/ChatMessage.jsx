@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect } from 'react'
 import { useReducedMotion } from '@/shared/hooks/use-reduced-motion'
 import { useProgressiveReply } from '@/shared/hooks/use-progressive-reply'
 import { ProcvMascot } from '@/shared/ui/mascot'
-import '../onboarding-interview.css'
+import './onboarding-interview.css'
 
 const BUBBLE_CLASS = 'onboarding-chat__bubble'
 

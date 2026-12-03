@@ -11,14 +11,15 @@ export function secondsUntil(deadline, now = Date.now()) {
  * the caller can refetch: the server has delivered the notice by then.
  */
 export default function useUndoCountdown(deadline, onExpire) {
-  const [seconds, setSeconds] = useState(() => secondsUntil(deadline))
+  const [countdown, setCountdown] = useState(() => ({ deadline, seconds: secondsUntil(deadline) }))
+  // A new deadline restarts the countdown in the same render (no stale frame).
+  if (countdown.deadline !== deadline) setCountdown({ deadline, seconds: secondsUntil(deadline) })
 
   useEffect(() => {
-    setSeconds(secondsUntil(deadline))
     if (!secondsUntil(deadline)) return undefined
     const timer = window.setInterval(() => {
       const left = secondsUntil(deadline)
-      setSeconds(left)
+      setCountdown({ deadline, seconds: left })
       if (!left) {
         window.clearInterval(timer)
         onExpire?.()
@@ -29,5 +30,5 @@ export default function useUndoCountdown(deadline, onExpire) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deadline])
 
-  return seconds
+  return countdown.seconds
 }

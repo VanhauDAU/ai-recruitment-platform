@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { CameraIcon, CircleHelpIcon, UserIcon } from 'lucide-react'
 import { FormProvider } from 'react-hook-form'
-import dayjs from '@/shared/lib/dayjs'
 import { AvatarEditorModal, updateProfile } from '@/features/common/account/edit-profile'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { useSession } from '@/entities/account/session'
 import { candidateProfileKeys, getCandidateProfile, updateCandidateProfile } from '@/entities/account/candidate-profile'
 import { m } from '@/shared/config/i18n'
+import { addYears, localDayKey } from '@/shared/lib/date-time'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Avatar, Button, DatePicker, Field, FormField, Input, SkeletonBlock, Textarea, Tooltip } from '@/shared/ui/core'
 
 // Số điện thoại VN: 0 hoặc +84 rồi 9-10 chữ số (khớp validate backend).
@@ -26,7 +26,7 @@ const label = (text, required = false) => (
 )
 
 // Chặn ngày tương lai và người chưa đủ 15 tuổi ngay trên lịch.
-const latestBirthDate = () => dayjs().subtract(MIN_AGE, 'year').format('YYYY-MM-DD')
+const latestBirthDate = () => localDayKey(addYears(new Date(), -MIN_AGE))
 
 // Trang "Thông tin cá nhân": họ tên + SĐT lưu vào tài khoản (/auth/me/), ngày sinh +
 // giới thiệu lưu vào hồ sơ ứng viên (/candidate/profile/); email khoá (đổi email đi qua
@@ -61,11 +61,11 @@ export default function PersonalInfo() {
       setCurrentUser(updatedUser)
       queryClient.setQueryData(candidateProfileKeys.me, updatedProfile)
       form.reset({ ...values, full_name: updatedUser.full_name, phone: updatedUser.phone || '', bio: updatedProfile.bio || '' })
-      message.success('Đã lưu thông tin cá nhân.')
+      toast.success('Đã lưu thông tin cá nhân.')
     } catch (error) {
       // Ưu tiên gắn lỗi vào đúng ô nếu backend trả lỗi theo field.
       if (applyServerErrors(form, error, { fields: FIELD_NAMES }).length) return
-      message.error(getApiErrorMessage(error, 'Không lưu được thông tin. Vui lòng thử lại.'))
+      toast.error(getApiErrorMessage(error, 'Không lưu được thông tin. Vui lòng thử lại.'))
     } finally {
       setSaving(false)
     }

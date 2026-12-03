@@ -4,7 +4,7 @@ import { decideCompanyJoinRequest, employerProfileKeys, getCompanyJoinRequests }
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Avatar, Button, CountBadge, QueryState, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
@@ -22,13 +22,13 @@ export default function CompanyJoinRequestsPanel({ onDecided }) {
   const decide = useMutation({
     mutationFn: ({ publicId, decision }) => decideCompanyJoinRequest(publicId, decision),
     onSuccess: async (_saved, { decision }) => {
-      message.success(decision === 'approve' ? m.employer_company_join_approved() : m.employer_company_join_rejected())
+      toast.success(decision === 'approve' ? m.employer_company_join_approved() : m.employer_company_join_rejected())
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: employerProfileKeys.companyJoinRequests }),
         onDecided?.(),
       ])
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_company_join_decide_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_company_join_decide_failed())),
   })
   const requests = Array.isArray(query.data) ? query.data : []
   const busy = (item, decision) => decide.isPending && decide.variables?.publicId === item.public_id && decide.variables?.decision === decision

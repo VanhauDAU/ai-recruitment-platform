@@ -17,7 +17,7 @@ const api = vi.hoisted(() => ({
 vi.mock('@/entities/account/admin-account', async (importOriginal) => ({ ...(await importOriginal()), ...api }))
 vi.mock('@/entities/account/session', () => ({ useSession: () => ({ user: { role: 'admin' } }) }))
 vi.mock('@/entities/account/admin-access', () => ({ useAdminAccess: () => ({ isSuperuser: true }) }))
-vi.mock('@/shared/lib/toast', () => ({ message: { success: vi.fn(), error: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const CANDIDATE = {
   public_id: 'usr_cand',

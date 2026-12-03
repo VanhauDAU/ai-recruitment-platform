@@ -3,7 +3,7 @@ import { FileSpreadsheet, FileText } from 'lucide-react'
 import { downloadCampaignReport } from '@/entities/campaign/campaign'
 import { m } from '@/shared/config/i18n'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button } from '@/shared/ui/core'
 
 const FORMATS = [
@@ -16,7 +16,7 @@ export default function CampaignReportExport({ campaign }) {
   const mutation = useMutation({
     mutationFn: (type) => downloadCampaignReport(campaign.public_id, type),
     onSuccess: (blob, type) => triggerBlobDownload(blob, `bao-cao-${campaign.public_id}.${type}`),
-    onError: (_, type) => message.error(type === 'pdf' ? m.employer_campaign_export_pdf_error() : m.employer_campaign_export_error()),
+    onError: (_, type) => toast.error(type === 'pdf' ? m.employer_campaign_export_pdf_error() : m.employer_campaign_export_error()),
   })
 
   return (

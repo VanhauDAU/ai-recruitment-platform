@@ -5,15 +5,12 @@ import { useEffect, useRef, useState } from 'react'
 // tính là đã tới, để khối phía trên không kẹt ở trạng thái chưa hiện.
 export function useInViewOnce(threshold = 0.25, rootMargin = '0px') {
   const ref = useRef(null)
-  const [inView, setInView] = useState(false)
+  // Trình duyệt không có IntersectionObserver: coi như đã thấy ngay từ đầu.
+  const [inView, setInView] = useState(() => !('IntersectionObserver' in window))
 
   useEffect(() => {
     const node = ref.current
     if (!node || inView) return undefined
-    if (!('IntersectionObserver' in window)) {
-      setInView(true)
-      return undefined
-    }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting || entry.boundingClientRect.bottom < 0) {
         setInView(true)

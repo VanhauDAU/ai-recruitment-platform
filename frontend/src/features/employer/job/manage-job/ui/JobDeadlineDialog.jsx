@@ -10,7 +10,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDate } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Checkbox, DatePicker, Dialog, Field, parseDateKey } from '@/shared/ui/core'
 
 const FORM_ID = 'job-deadline-form'
@@ -31,11 +31,11 @@ function DeadlineDialog({ job, action, onClose }) {
       : extendEmployerJob(job.public_id, deadline)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: jobKeys.employerDetail(job.public_id) })
-      queryClient.invalidateQueries({ queryKey: ['jobs', 'employer-list'] })
-      message.success(m.employer_job_detail_deadline_updated())
+      queryClient.invalidateQueries({ queryKey: jobKeys.employerLists })
+      toast.success(m.employer_job_detail_deadline_updated())
       onClose()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_job_detail_deadline_update_failed()), { id: 'job-deadline-action-error' }),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_job_detail_deadline_update_failed()), { id: 'job-deadline-action-error' }),
   })
 
   function submit(event) {

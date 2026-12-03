@@ -1,5 +1,5 @@
 import { CheckIcon, ChevronDownIcon, CircleXIcon, ListIcon, SearchIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   buildJobPreferenceTaxonomy,
   MAX_DESIRED_SPECIALIZATIONS,
@@ -33,12 +33,14 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
     ? visibleGroups.flatMap((group) => taxonomy.childrenByParent.get(group.id) || []).filter(matchesDeep)
     : taxonomy.childrenByParent.get(activeGroup?.id) || []
 
-  useEffect(() => {
-    if (!open) return
+  /** Mở hộp chọn từ lựa chọn đang lưu, nhóm đầu tiên và ô tìm rỗng. */
+  function openPicker() {
+    if (disabled) return
     setSelectedIds(new Set(value))
     setActiveGroupId(taxonomy.groups[0]?.id ?? null)
     setQuery('')
-  }, [open, taxonomy.groups, value])
+    setOpen(true)
+  }
 
   function canSelect(ids) {
     const nextIds = new Set(selectedIds)
@@ -69,9 +71,9 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
         tabIndex={disabled ? -1 : 0}
         aria-label="Chọn danh mục vị trí chuyên môn"
         aria-expanded={open}
-        onClick={() => !disabled && setOpen(true)}
+        onClick={openPicker}
         onKeyDown={(event) => {
-          if (!disabled && (event.key === 'Enter' || event.key === ' ')) setOpen(true)
+          if (event.key === 'Enter' || event.key === ' ') openPicker()
         }}
         className="flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-left text-sm transition hover:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25 disabled:cursor-not-allowed disabled:bg-slate-50"
       >

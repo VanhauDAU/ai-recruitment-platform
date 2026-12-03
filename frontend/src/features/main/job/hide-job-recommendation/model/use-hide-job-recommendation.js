@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState } from 'react'
 import { jobKeys } from '@/entities/job/job'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { hideJobRecommendation, restoreJobRecommendation } from '../api/hidden-job.api'
 
 export function useHideJobRecommendation() {
@@ -24,10 +24,10 @@ export function useHideJobRecommendation() {
         return next
       })
       void invalidateRecommendations()
-      message.success('Đã hoàn tác ẩn tin tuyển dụng.')
+      toast.success('Đã hoàn tác ẩn tin tuyển dụng.')
     },
     onError: (error) => {
-      message.error(getApiErrorMessage(error, 'Không thể hoàn tác. Vui lòng thử lại.'))
+      toast.error(getApiErrorMessage(error, 'Không thể hoàn tác. Vui lòng thử lại.'))
     },
   })
 
@@ -44,7 +44,7 @@ export function useHideJobRecommendation() {
     try {
       await hideMutation.mutateAsync({ publicId, source })
       void invalidateRecommendations()
-      message.success('Đã ẩn tin tuyển dụng này.', {
+      toast.success('Đã ẩn tin tuyển dụng này.', {
         action: {
           label: 'Hoàn tác',
           onClick: () => restoreMutation.mutate(publicId),
@@ -56,7 +56,7 @@ export function useHideJobRecommendation() {
         next.delete(publicId)
         return next
       })
-      message.error(getApiErrorMessage(error, 'Không thể ẩn tin tuyển dụng. Vui lòng thử lại.'))
+      toast.error(getApiErrorMessage(error, 'Không thể ẩn tin tuyển dụng. Vui lòng thử lại.'))
     } finally {
       setPendingIds((current) => {
         const next = new Set(current)

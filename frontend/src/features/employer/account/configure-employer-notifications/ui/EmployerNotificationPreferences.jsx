@@ -6,7 +6,7 @@ import {
   updateEmployerNotificationPreferences,
 } from '@/entities/notification/employer-notification'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, QueryState, SkeletonText, Switch } from '@/shared/ui/core'
 
 const TOGGLES = [
@@ -38,9 +38,9 @@ export default function EmployerNotificationPreferences() {
     mutationFn: ({ field, checked }) => updateEmployerNotificationPreferences({ [field]: checked }),
     onSuccess: (data) => {
       queryClient.setQueryData(employerNotificationKeys.preferences(), data)
-      message.success(m.employer_account_notify_saved())
+      toast.success(m.employer_account_notify_saved())
     },
-    onError: () => message.error(m.employer_account_notify_save_failed()),
+    onError: () => toast.error(m.employer_account_notify_save_failed()),
   })
 
   return (

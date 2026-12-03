@@ -12,7 +12,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { MAIN_PORTAL_URL } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Button, LinkButton, QueryState, SkeletonBlock } from '@/shared/ui/core'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
@@ -85,10 +85,10 @@ export default function CompanyPublicPage({ company }) {
     mutationFn: ({ reason }) => saveAction(company.public_id, dialog.action, reason.trim()),
     onSuccess: (page) => {
       queryClient.setQueryData(queryKey, page)
-      message.success(copy.success)
+      toast.success(copy.success)
       closeDialog()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể cập nhật trạng thái trang công ty.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể cập nhật trạng thái trang công ty.')),
   })
 
   return (

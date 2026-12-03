@@ -26,8 +26,6 @@ const DISPLAY = {
   expired: [m.interview_status_expired, 'neutral'],
 }
 
-export const INTERVIEW_DISPLAY_STATUSES = Object.keys(DISPLAY)
-
 /** `{ label, tone }` of a `display_status`; an unknown code reads as itself. */
 export function interviewStatusTag(displayStatus) {
   const [label, tone] = DISPLAY[displayStatus] || [() => displayStatus || '', 'neutral']

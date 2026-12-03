@@ -5,6 +5,7 @@ import { candidateNotificationVisual } from '@/entities/notification/candidate-n
 import { NotificationListItem, NotificationSoundToggle } from '@/entities/notification/notification'
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { useNow } from '@/shared/hooks/use-now'
 import { formatClockTime, formatRelativeDay, formatTimeAgo, localDayKey } from '@/shared/lib/date-time'
 import { Button, buttonClass, CountBadge, Popover, Sheet, SkeletonText } from '@/shared/ui/core'
 import LineIcon from '@/shared/ui/icons/LineIcon'
@@ -70,6 +71,7 @@ function groupByDay(items) {
 
 function NotificationList({ notifications, mobile, onOpen, emptyHint }) {
   const { items, isPending, isError } = notifications
+  const now = useNow()
   if (isPending) return <div className="p-4"><SkeletonText avatar lines={3} /></div>
   if (isError) return <p className="p-5 text-center text-xs text-red-600">{m.candidate_notifications_error()}</p>
   if (items.length === 0) {
@@ -83,7 +85,6 @@ function NotificationList({ notifications, mobile, onOpen, emptyHint }) {
       </div>
     )
   }
-  const now = Date.now()
   return groupByDay(items).map((group) => (
     <section key={group.key} aria-label={group.label}>
       <h3 className="sticky top-0 z-[1] m-0 border-b border-slate-100 bg-slate-50 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">

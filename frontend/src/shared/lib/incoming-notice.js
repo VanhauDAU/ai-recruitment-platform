@@ -2,7 +2,7 @@
 // tiêu đề/hành động đã dựng sẵn, không biết loại sự kiện nghiệp vụ.
 import { useSyncExternalStore } from 'react'
 import { isSoundOn, SILENT_TOAST_CLASS, SOUND_PREFERENCE_KEY, toastSoundOptions } from './sound-effects'
-import { message } from './toast'
+import { toast } from './toast'
 import { m } from '@/shared/config/i18n'
 
 const CLAIM_PREFIX = 'procv:notice-claim:'
@@ -69,7 +69,7 @@ export async function claimNotice(id) {
 }
 
 /** Chỉ đường dẫn nội bộ của SPA mới thành nút "Xem" (không `//host`, không URL ngoài). */
-export function isInternalPath(path) {
+function isInternalPath(path) {
   return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//')
 }
 
@@ -83,6 +83,6 @@ export async function announceNotice({ id, title, path, onOpen, sound = 'incomin
   const action = onOpen && isInternalPath(path)
     ? { label: m.notification_open(), onClick: () => onOpen(path) }
     : undefined
-  message.info(title, { ...soundOptions, id, action, duration: 6_000 })
+  toast.info(title, { ...soundOptions, id, action, duration: 6_000 })
   return true
 }

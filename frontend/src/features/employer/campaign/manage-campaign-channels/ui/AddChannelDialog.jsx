@@ -4,7 +4,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { EMPLOYER_INTEGRATIONS_URL } from '@/shared/config/portals'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Dialog, FormField, Input, RadioGroup, SkeletonText, TextLink } from '@/shared/ui/core'
 import { isLabelTaken, suggestChannelLabel, takenChannelLabels } from '../lib/channel-kinds'
 import { useCampaignChannels, useChannelMutations } from '../model/use-campaign-channels'
@@ -61,13 +61,13 @@ export default function AddChannelDialog({ campaign, open, onClose, onCreated })
   }
   const submit = form.handleSubmit((values) => create.mutate({ ...values, label: values.label.trim() }, {
     onSuccess: (channel) => {
-      message.success(m.employer_campaign_add_channel_success())
+      toast.success(m.employer_campaign_add_channel_success())
       onCreated?.(channel)
       close()
     },
     onError: (error) => {
       if (!applyServerErrors(form, error, { fields: ['kind', 'label'] }).length) {
-        message.error(getApiErrorMessage(error, m.employer_campaign_add_channel_error()))
+        toast.error(getApiErrorMessage(error, m.employer_campaign_add_channel_error()))
       }
     },
   }))

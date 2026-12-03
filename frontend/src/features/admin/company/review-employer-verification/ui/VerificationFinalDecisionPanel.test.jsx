@@ -23,11 +23,12 @@ vi.mock('@/entities/company/admin-employer-verification', () => ({
   ...api,
   CASE_DECISION_REASONS: { changes_requested: ['Cần bổ sung giấy tờ còn thiếu'] },
   adminEmployerVerificationKeys: { list: (params) => ['admin-employer-verifications', 'list', params] },
-  verificationStatusMeta: (status) => ({ label: status, color: 'blue' }),
+  verificationStatusMeta: (status) => ({ label: status, tone: 'info' }),
+  verificationStatusTone: () => 'info',
 }))
 
 vi.mock('@/shared/lib/toast', () => ({
-  message: { success: vi.fn(), error: vi.fn() },
+  toast: { success: vi.fn(), error: vi.fn() },
 }))
 
 const approvedImpact = {

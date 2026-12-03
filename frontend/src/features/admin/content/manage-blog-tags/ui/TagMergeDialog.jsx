@@ -3,7 +3,7 @@ import { mergeAdminBlogTag } from '@/entities/content/blog'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import { Alert, Combobox, FormField } from '@/shared/ui/core'
 
@@ -17,11 +17,11 @@ export default function TagMergeDialog({ source, tags, onClose, onMerged }) {
   const merge = useMutation({
     mutationFn: ({ target }) => mergeAdminBlogTag(source.public_id, target),
     onSuccess: (target) => {
-      message.success(`Đã gộp vào thẻ “${target.name}”.`)
+      toast.success(`Đã gộp vào thẻ “${target.name}”.`)
       onMerged()
       close()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, 'Không thể gộp thẻ.')),
+    onError: (error) => toast.error(getApiErrorMessage(error, 'Không thể gộp thẻ.')),
   })
   const options = tags
     .filter((tag) => tag.public_id !== source?.public_id)

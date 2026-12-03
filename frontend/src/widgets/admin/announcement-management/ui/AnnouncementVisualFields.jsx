@@ -5,7 +5,7 @@ import {
   ANNOUNCEMENT_THEME_MODES,
   uploadAdminAnnouncementBackground,
 } from '@/entities/content/announcement'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, ColorField, Field, FileDrop, FormField, Select, Spinner } from '@/shared/ui/core'
 import {
   BG_FIT_OPTIONS,
@@ -36,9 +36,9 @@ function BackgroundUpload() {
       // Không đổi overlay đang chọn (kể cả "không phủ").
       setValue('background_image', uploaded.path, { shouldDirty: true })
       setValue('background_image_url', uploaded.url)
-      message.success(`Đã tải ảnh nền ${uploaded.width}×${uploaded.height}.`)
+      toast.success(`Đã tải ảnh nền ${uploaded.width}×${uploaded.height}.`)
     } catch {
-      message.error(BACKGROUND_FAILED)
+      toast.error(BACKGROUND_FAILED)
     } finally {
       setUploading(false)
     }
@@ -62,7 +62,7 @@ function BackgroundUpload() {
             disabled={uploading}
             title={backgroundKey ? 'Thay ảnh nền' : 'Tải ảnh nền'}
             onFiles={upload}
-            onReject={() => message.error(BACKGROUND_FAILED)}
+            onReject={() => toast.error(BACKGROUND_FAILED)}
           />
           {uploading && <Spinner size={16} />}
           {backgroundKey && <Button size="sm" icon={<Trash2Icon aria-hidden />} onClick={clear}>Xóa ảnh</Button>}

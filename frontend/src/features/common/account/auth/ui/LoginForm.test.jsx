@@ -27,7 +27,7 @@ vi.mock('@/entities/account/session', () => ({
 }))
 
 vi.mock('@/shared/lib/toast', () => ({
-  message: { success: mocks.success },
+  toast: { success: mocks.success },
 }))
 
 function renderLoginForm(props = {}) {

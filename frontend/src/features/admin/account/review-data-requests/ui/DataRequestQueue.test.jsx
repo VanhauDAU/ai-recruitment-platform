@@ -21,7 +21,7 @@ vi.mock('@/entities/account/data-request', async (importOriginal) => ({
   completeAdminDataRequest: mocks.completeAdminDataRequest,
   rejectAdminDataRequest: mocks.rejectAdminDataRequest,
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: { error: vi.fn(), info: vi.fn(), success: vi.fn() } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { error: vi.fn(), info: vi.fn(), success: vi.fn() } }))
 
 const ROW_CANDIDATE = {
   public_id: 'dsr_1',

@@ -11,7 +11,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, Field, FormField, Input, Segmented, Sheet, Switch, Textarea } from '@/shared/ui/core'
 import { bannerFormValues, bannerPayload, emptyBannerValues, previewBanner } from '../model/banner-form'
 import BannerImageField from './BannerImageField'
@@ -59,12 +59,12 @@ export default function BannerFormSheet({ banner, onClose, onSaved, renderPrevie
   const save = useMutation({
     mutationFn: (values) => (editing ? updateAdminBanner(shown.id, bannerPayload(values)) : createAdminBanner(bannerPayload(values))),
     onSuccess: () => {
-      message.success(editing ? m.admin_banner_saved() : m.admin_banner_created())
+      toast.success(editing ? m.admin_banner_saved() : m.admin_banner_created())
       onSaved()
     },
     onError: (error) => {
       applyServerErrors(form, error, { aliases: { image_url: 'image_path' } })
-      message.error(getApiErrorMessage(error, m.admin_banner_save_failed()))
+      toast.error(getApiErrorMessage(error, m.admin_banner_save_failed()))
     },
   })
 

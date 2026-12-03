@@ -11,7 +11,8 @@ const mocks = vi.hoisted(() => ({
   setCurrentUser: vi.fn(),
 }))
 
-vi.mock('@/entities/job/candidate-preferences', () => ({
+vi.mock('@/entities/job/candidate-preferences', async () => ({
+  ...await vi.importActual('@/entities/job/candidate-preferences/api/candidate-preferences.keys'),
   getCandidateJobPreferences: mocks.getCandidateJobPreferences,
 }))
 

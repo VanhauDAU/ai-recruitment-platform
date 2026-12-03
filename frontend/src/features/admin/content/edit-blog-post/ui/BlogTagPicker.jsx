@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { adminBlogKeys, createAdminBlogTag } from '@/entities/content/blog'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Combobox } from '@/shared/ui/core'
 import { findMatchingTags, hasExactTag, normalizeTagName } from '../model/tag-options'
 
@@ -31,9 +31,9 @@ export default function BlogTagPicker({ value, onChange, tags = [], loading = fa
     onSuccess: (created) => {
       queryClient.setQueryData(adminBlogKeys.tags(), (current = []) => [...current, created])
       onChange?.([...selected, created.public_id])
-      message.success(`Đã tạo thẻ “${created.name}”.`)
+      toast.success(`Đã tạo thẻ “${created.name}”.`)
     },
-    onError: (failure) => message.error(getApiErrorMessage(failure, 'Không thể tạo thẻ. Hãy chọn thẻ hiện có hoặc thử tên khác.')),
+    onError: (failure) => toast.error(getApiErrorMessage(failure, 'Không thể tạo thẻ. Hãy chọn thẻ hiện có hoặc thử tên khác.')),
   })
 
   const handleChange = (next) => {

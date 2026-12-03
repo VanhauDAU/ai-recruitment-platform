@@ -9,10 +9,3 @@ export function compactPhone(value) {
 export function isVietnameseMobile(value) {
   return MOBILE.test(compactPhone(value))
 }
-
-/** Chuẩn về dạng 0xxxxxxxxx để lưu và so sánh; trả nguyên chuỗi gọn nếu không hợp lệ. */
-export function normalizeVietnameseMobile(value) {
-  const compact = compactPhone(value)
-  if (!MOBILE.test(compact)) return compact
-  return compact.startsWith('+84') ? `0${compact.slice(3)}` : compact
-}

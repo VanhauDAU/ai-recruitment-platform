@@ -1,4 +1,4 @@
-import dayjs from '@/shared/lib/dayjs'
+import { addDays, localDayKey } from '@/shared/lib/date-time'
 import { normalizeRichTextHtml } from '@/shared/lib/rich-text-html'
 import { m } from '@/shared/config/i18n'
 
@@ -73,7 +73,7 @@ export function createJobFormValues(
     deadline: initialValues.deadline
       ? String(initialValues.deadline).slice(0, 10)
       : Number.isInteger(defaultDeadlineDays) && defaultDeadlineDays > 0
-        ? dayjs().startOf('day').add(defaultDeadlineDays, 'day').format('YYYY-MM-DD')
+        ? localDayKey(addDays(new Date(), defaultDeadlineDays))
         : '',
     category_assignments: [primary || { role: 'primary_specialization', sort_order: 0 }],
     domain_category_ids: domains.map((item) => item.category),

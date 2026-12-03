@@ -2,7 +2,7 @@ import { KNOWLEDGE_LIFECYCLE_STATUS, knowledgeLatestStatus } from '@/entities/co
 import { m } from '@/shared/config/i18n'
 import { formatDate } from '@/shared/lib/format'
 import { StatusDot } from '@/shared/ui/core'
-import { isReviewOverdue, knowledgeTone } from '../model/knowledge-list'
+import { isReviewOverdue } from '../model/knowledge-list'
 
 export function ReviewCell({ due }) {
   if (!due) return <span className="text-fg-subtle">{m.admin_knowledge_list_no_review()}</span>
@@ -20,9 +20,9 @@ export function StatusCell({ article }) {
   const lifecycle = KNOWLEDGE_LIFECYCLE_STATUS[article.lifecycle_state]
   return (
     <div className="flex flex-col gap-1">
-      <StatusDot tone={knowledgeTone(revision?.color)}>{revision?.label || m.admin_knowledge_list_no_revision()}</StatusDot>
+      <StatusDot tone={revision?.tone}>{revision?.label || m.admin_knowledge_list_no_revision()}</StatusDot>
       {/* Đang hoạt động là mặc định; chỉ bài đã lưu trữ mới ghi ra. */}
-      {article.lifecycle_state !== 'ACTIVE' && lifecycle && <StatusDot tone={knowledgeTone(lifecycle.color)}>{lifecycle.label}</StatusDot>}
+      {article.lifecycle_state !== 'ACTIVE' && lifecycle && <StatusDot tone={lifecycle.tone}>{lifecycle.label}</StatusDot>}
     </div>
   )
 }

@@ -7,7 +7,7 @@ import { SendAccountPasswordResetButton } from '@/features/admin/account/send-ac
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, StatusDot } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { STATUS_TONES } from '../model/presentation'
@@ -132,9 +132,9 @@ export default function AccountSecurityPanel({ account, isSuperuser }) {
     setVerifying(true)
     try {
       await resendAdminAccountVerification(publicId)
-      message.success(m.admin_security_verification_scheduled())
+      toast.success(m.admin_security_verification_scheduled())
     } catch (error) {
-      message.error(getApiErrorMessage(error))
+      toast.error(getApiErrorMessage(error))
     } finally {
       setVerifying(false)
     }

@@ -20,7 +20,7 @@ function ExternalLink({ href, children }) {
 }
 
 // Các đoạn của một chuỗi bất biến: chỉ số là key ổn định.
-export function MessageText({ text }) {
+function MessageText({ text }) {
   return linkifyParts(text).map((part, index) => (
     part.type === 'link'
       ? <ExternalLink key={index} href={part.href}>{part.value}</ExternalLink>

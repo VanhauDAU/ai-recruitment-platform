@@ -2,7 +2,7 @@
 export const KNOWLEDGE_FILTER_KEYS = ['q', 'category', 'type', 'lifecycle', 'revision_status', 'review_due', 'published', 'ordering']
 
 // Mỗi ô tổng quan là một bộ lọc; chọn ô này thì bỏ lọc của ô khác.
-export const KNOWLEDGE_VIEWS = {
+const KNOWLEDGE_VIEWS = {
   all: {},
   published: { published: 'true' },
   drafts: { revision_status: 'DRAFT' },
@@ -26,11 +26,6 @@ export function activeKnowledgeView(params) {
 /** Bản vá chuyển sang một ô: đặt bộ lọc của ô, xóa bộ lọc của các ô khác. */
 export function knowledgeViewPatch(view) {
   return { ...Object.fromEntries(VIEW_KEYS.map((key) => [key, ''])), ...KNOWLEDGE_VIEWS[view] }
-}
-
-/** Màu kiểu antd của entity knowledgebase → tone của design system. */
-export function knowledgeTone(color) {
-  return { success: 'success', processing: 'info' }[color] ?? 'neutral'
 }
 
 export function isReviewOverdue(due, now = Date.now()) {

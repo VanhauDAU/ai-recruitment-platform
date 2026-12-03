@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock('@/entities/account/session', () => ({ useSession: () => mocks.session }))
-vi.mock('@/shared/lib/toast', () => ({ message: { error: mocks.error } }))
+vi.mock('@/shared/lib/toast', () => ({ toast: { error: mocks.error } }))
 vi.mock('../api/preferred-language.api', () => ({ savePreferredLanguage: mocks.savePreferredLanguage }))
 vi.mock('@/shared/config/i18n', async (importOriginal) => ({
   ...(await importOriginal()),

@@ -10,12 +10,12 @@ export function postText(content = {}) {
 // Một đoạn liền để đọc lướt bài trong thẻ: gộp xuống dòng và khoảng trắng.
 export const summary = (text = '') => text.replace(/\s+/g, ' ').trim()
 
-export async function copyText(text, label, message) {
+export async function copyText(text, label, toast) {
   try {
     await navigator.clipboard.writeText(text)
-    message.success(m.employer_campaign_copied({ label }))
+    toast.success(m.employer_campaign_copied({ label }))
   } catch {
-    message.error(m.employer_campaign_copy_blocked())
+    toast.error(m.employer_campaign_copy_blocked())
   }
 }
 

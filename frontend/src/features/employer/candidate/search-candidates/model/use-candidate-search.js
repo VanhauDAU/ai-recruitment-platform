@@ -1,8 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
-import { candidateSearchKeys, inviteSearchCandidate, searchCandidates } from '../api/candidate-search.api'
+import { toast } from '@/shared/lib/toast'
+import { inviteSearchCandidate, searchCandidates } from '../api/candidate-search.api'
+import { candidateSearchKeys } from '../api/candidate-search.keys'
 
 /** Ứng viên ẩn danh phù hợp với tin `params.job` (`{ count, page_size, results }`). */
 export function useCandidateSearch(params) {
@@ -38,8 +39,8 @@ export function useInviteCandidates(jobPublicId, { onSettled } = {}) {
     onSuccess: ({ sent, failed, error }) => {
       onSettled?.()
       queryClient.invalidateQueries({ queryKey: candidateSearchKeys.all() })
-      if (sent) message.success(m.employer_workspace_search_bulk_sent({ count: sent }))
-      if (failed) message.error(getApiErrorMessage(error, m.employer_workspace_search_bulk_failed({ count: failed })))
+      if (sent) toast.success(m.employer_workspace_search_bulk_sent({ count: sent }))
+      if (failed) toast.error(getApiErrorMessage(error, m.employer_workspace_search_bulk_failed({ count: failed })))
     },
   })
 }

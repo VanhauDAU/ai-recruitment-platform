@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { AlignCenterIcon, AlignJustifyIcon, AlignLeftIcon, AlignRightIcon, BoldIcon, ChevronDownIcon, ItalicIcon, ListIcon, MinusIcon, PlusIcon, UnderlineIcon } from 'lucide-react'
 import { CV_FONT_FAMILIES, getCvFontStack } from '@/entities/cv/cv'
 import { m } from '@/shared/config/i18n'
@@ -13,6 +13,7 @@ const ALIGN_OPTIONS = [
   { value: 'right', icon: <AlignRightIcon />, label: m.common_cv_format_align_right },
   { value: 'justify', icon: <AlignJustifyIcon />, label: m.common_cv_format_align_justify },
 ]
+const CUSTOM_COLOR_HOLDER = 'custom-color'
 const PRESET_COLORS = ['#1F2937', '#475569', '#94A3B8', '#B91C1C', '#C2410C', '#047857', '#0E7490', '#1D4ED8', '#6D28D9']
 
 // Bấm nút trên thanh không được lấy focus/vùng chọn khỏi ô chữ đang sửa.
@@ -24,14 +25,13 @@ function ToolButton({ label, pressed, disabled, onClick, children, className = '
 
 // Popover giữ đích định dạng trong lúc mở (nội dung nằm ở portal, ngoài thanh).
 function HoldingPopover({ trigger, label, children, width }) {
+  const holder = useId()
   const [open, setOpen] = useState(false)
-  const held = useRef(false)
   const change = (next) => {
-    if (next !== held.current) holdFormatTarget(next)
-    held.current = next
+    holdFormatTarget(holder, next)
     setOpen(next)
   }
-  useEffect(() => () => { if (held.current) holdFormatTarget(false) }, [])
+  useEffect(() => () => holdFormatTarget(holder, false), [holder])
   return <Popover open={open} onOpenChange={change} trigger={trigger} title={label} width={width}>{children(() => change(false))}</Popover>
 }
 
@@ -87,9 +87,9 @@ export default function FormatToolbar({ className = '', style }) {
     const input = customColorRef.current
     if (!input) return
     input.value = color
-    holdFormatTarget(true)
+    holdFormatTarget(CUSTOM_COLOR_HOLDER, true)
     const release = () => {
-      holdFormatTarget(false)
+      holdFormatTarget(CUSTOM_COLOR_HOLDER, false)
       globalThis.document.removeEventListener('pointerdown', release, true)
     }
     globalThis.document.addEventListener('pointerdown', release, true)

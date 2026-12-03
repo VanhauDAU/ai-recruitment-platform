@@ -13,7 +13,7 @@ import {
 } from '@/entities/campaign/campaign'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Avatar, Badge, Button, Dialog, EmptyState, QueryState, RadioGroup, SkeletonText } from '@/shared/ui/core'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import BrandIcon from '@/shared/ui/icons/BrandIcon'
@@ -48,10 +48,10 @@ function AccountPicker({ network, nonce, onDone }) {
     mutationFn: () => selectSocialAccount(network.key, nonce, accountId),
     onSuccess: (connection) => {
       queryClient.invalidateQueries({ queryKey: campaignKeys.socialConnections })
-      message.success(m.employer_account_social_page_connected({ network: network.label, name: connection.account_name }))
+      toast.success(m.employer_account_social_page_connected({ network: network.label, name: connection.account_name }))
       onDone()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_social_page_save_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_account_social_page_save_failed())),
   })
 
   return (
@@ -141,12 +141,12 @@ export default function SocialConnectionsPanel() {
   const connect = useMutation({
     mutationFn: startSocialConnect,
     onSuccess: (url) => window.location.assign(url),
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_social_connect_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_account_social_connect_failed())),
   })
   const disconnect = useMutation({
     mutationFn: disconnectSocialConnection,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: campaignKeys.socialConnections }),
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_social_disconnect_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_account_social_disconnect_failed())),
   })
   const networks = networksQuery.data || []
   const connections = connectionsQuery.data || []

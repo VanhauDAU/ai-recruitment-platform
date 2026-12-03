@@ -29,7 +29,7 @@ function gradient(stops) {
 
 // Khớp Banner.Theme ở backend. Gradient đặt bằng inline style (không thêm utility
 // Tailwind vào CSS khởi tạo); `accent` là màu chữ của nút trắng.
-export const BANNER_THEMES = {
+const BANNER_THEMES = {
   green: {
     label: () => m.banner_theme_green(),
     background: gradient('var(--brand-primary) 0%, var(--brand-primary-hover) 60%, #064e3b 100%'),

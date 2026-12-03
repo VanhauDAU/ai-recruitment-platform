@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { getSiteSettings } from '../api/site-settings.api'
+import { useQueryClient } from '@tanstack/react-query'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { siteSettingsQueries } from '../api/site-settings.queries'
 import { DEFAULT_SITE_SETTINGS, SiteSettingsContext } from './site-settings-context'
 import { settingText } from './use-site-settings'
 
@@ -43,44 +44,27 @@ function ensureFaviconLink() {
   return link
 }
 
-const RETRY_DELAYS_MS = [250, 750]
-
-function wait(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
-}
-
+/**
+ * Cấu hình công khai cho cả ứng dụng (màu thương hiệu, favicon, công tắc tính năng). Provider nằm
+ * ở bundle đầu nên đọc qua `queryClient.fetchQuery` (lõi QueryClient vốn đã tải) thay vì
+ * `useQuery`, để không kéo QueryObserver vào trang đầu; vẫn dùng chung cache và cách thử lại với
+ * các nơi khác đọc `siteSettingsQueries.public()`.
+ */
 export default function SiteSettingsProvider({ children }) {
-  const [settings, setSettings] = useState(DEFAULT_SITE_SETTINGS)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const requestId = useRef(0)
+  const queryClient = useQueryClient()
+  const [state, setState] = useState({ data: undefined, error: null, loading: true })
+  const load = useCallback(() => queryClient.fetchQuery(siteSettingsQueries.public()).then(
+    (data) => setState({ data, error: null, loading: false }),
+    (error) => setState((current) => ({ ...current, error, loading: false })),
+  ), [queryClient])
+  const retry = useCallback(() => {
+    setState((current) => ({ ...current, error: null, loading: true }))
+    return load()
+  }, [load])
+  useEffect(() => { load() }, [load])
 
-  const loadSettings = useCallback(async () => {
-    const currentRequest = ++requestId.current
-    setLoading(true)
-    setError(null)
-
-    for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
-      try {
-        const data = await getSiteSettings()
-        if (currentRequest === requestId.current) setSettings(mergeSettings(data))
-        break
-      } catch (nextError) {
-        if (attempt === RETRY_DELAYS_MS.length) {
-          if (currentRequest === requestId.current) setError(nextError)
-          break
-        }
-        await wait(RETRY_DELAYS_MS[attempt])
-      }
-    }
-
-    if (currentRequest === requestId.current) setLoading(false)
-  }, [])
-
-  useEffect(() => {
-    loadSettings()
-    return () => { requestId.current += 1 }
-  }, [loadSettings])
+  const { data, error, loading } = state
+  const settings = useMemo(() => mergeSettings(data), [data])
 
   useEffect(() => {
     const primaryColor = settingText(settings.brand_primary_color, DEFAULT_SITE_SETTINGS.brand_primary_color)
@@ -100,8 +84,8 @@ export default function SiteSettingsProvider({ children }) {
   }, [settings.brand_favicon_url])
 
   const value = useMemo(
-    () => ({ settings, loading, error, retry: loadSettings }),
-    [settings, loading, error, loadSettings],
+    () => ({ settings, loading, error, retry }),
+    [settings, loading, error, retry],
   )
 
   return (

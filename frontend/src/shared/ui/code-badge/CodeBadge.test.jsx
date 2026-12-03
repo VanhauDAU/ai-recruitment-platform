@@ -2,15 +2,15 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import CodeBadge from './CodeBadge'
 
-const toast = vi.hoisted(() => ({ message: { success: vi.fn(), info: vi.fn() } }))
+const toastModule = vi.hoisted(() => ({ toast: { success: vi.fn(), info: vi.fn() } }))
 
-vi.mock('@/shared/lib/toast', () => toast)
+vi.mock('@/shared/lib/toast', () => toastModule)
 
 describe('CodeBadge', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
-    toast.message.success.mockReset()
-    toast.message.info.mockReset()
+    toastModule.toast.success.mockReset()
+    toastModule.toast.info.mockReset()
   })
 
   it('renders nothing without a code', () => {
@@ -27,7 +27,7 @@ describe('CodeBadge', () => {
     expect(screen.getByText('Mã tin')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Sao chép mã J4829173' }))
 
-    await waitFor(() => expect(toast.message.success).toHaveBeenCalledWith('Đã sao chép mã J4829173.'))
+    await waitFor(() => expect(toastModule.toast.success).toHaveBeenCalledWith('Đã sao chép mã J4829173.'))
     expect(writeText).toHaveBeenCalledWith('J4829173')
     expect(openRow).not.toHaveBeenCalled()
   })
@@ -38,6 +38,6 @@ describe('CodeBadge', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Sao chép mã C305812' }))
 
-    await waitFor(() => expect(toast.message.info).toHaveBeenCalled())
+    await waitFor(() => expect(toastModule.toast.info).toHaveBeenCalled())
   })
 })

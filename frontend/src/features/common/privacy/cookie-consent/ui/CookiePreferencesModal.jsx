@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { EMPTY_CONSENT } from '@/entities/system/consent'
 import { m } from '@/shared/config/i18n'
 import { Badge, Button, Dialog, Switch, TextLink } from '@/shared/ui/core'
@@ -26,10 +26,13 @@ function CookieGroup({ group, checked, onChange }) {
 
 export default function CookiePreferencesModal({ open, consent, onClose, onSave, saving }) {
   const [draft, setDraft] = useState(EMPTY_CONSENT)
-
-  useEffect(() => {
+  // Re-seed the draft from the saved consent whenever the dialog opens (or the
+  // saved consent changes while open), during render rather than in an effect.
+  const [syncedWith, setSyncedWith] = useState({ open: false, consent: null })
+  if (syncedWith.open !== open || syncedWith.consent !== consent) {
+    setSyncedWith({ open, consent })
     if (open) setDraft({ ...EMPTY_CONSENT, ...consent })
-  }, [consent, open])
+  }
 
   const save = (next) => onSave(next || draft)
   const acceptAll = () => save({ necessary: true, preferences: true, analytics: true, marketing: true })

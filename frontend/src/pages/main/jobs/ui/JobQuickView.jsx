@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { ChevronRightIcon, HeartIcon, XIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -11,8 +12,8 @@ import {
   companyInitial,
   formatLocations,
   formatSalary,
-  getJobDetail,
   jobDetailPath,
+  jobQueries,
   SavedJobTooltipContent,
   VerifiedEmployerBadge,
 } from '@/entities/job/job'
@@ -42,42 +43,29 @@ function Section({ title, text }) {
 
 /**
  * JobQuickView — panel xem nhanh chi tiết job ngay trong trang danh sách,
- * không cần chuyển sang trang chi tiết. Fetch đầy đủ qua `getJobDetail` (kèm Skeleton);
+ * không cần chuyển sang trang chi tiết. Fetch đầy đủ qua `jobQueries.detail` (kèm Skeleton);
  * header dùng ngay dữ liệu tóm tắt từ card nên hiện tức thì.
  */
 // Skeleton hiện tối thiểu một nhịp để việc chuyển layout không "nháy" (data về quá nhanh
-// sẽ gây 2 lần đổi giao diện liên tiếp -> giật). Data về sớm hơn thì chờ cho đủ MIN_SKELETON_MS.
+// sẽ gây 2 lần đổi giao diện liên tiếp -> giật). Data về sớm hơn thì chờ cho đủ MIN_SKELETON_MS
+// tính từ lúc mở tin.
 const MIN_SKELETON_MS = 400
 
 export default function JobQuickView({ job, onClose, isAuthenticated = true, onRequireLogin }) {
   const navigate = useNavigate()
-  const [detail, setDetail] = useState(null)
-  const [loading, setLoading] = useState(true)
   const [saved, toggleSaved, savePending] = useSavedJob(job.public_id, job)
+  // Lỗi mạng -> dùng tạm dữ liệu tóm tắt từ card, không thử lại.
+  const detailQuery = useQuery({ ...jobQueries.detail(job.slug), retry: false })
+  const [skeletonDoneFor, setSkeletonDoneFor] = useState(null)
+  const loading = detailQuery.isPending || skeletonDoneFor !== job.slug
+  const detail = loading ? null : detailQuery.data ?? job
 
   useJobView(job.slug, { enabled: !loading && Boolean(detail) })
 
   useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    setDetail(null)
-    const startedAt = Date.now()
-    getJobDetail(job.slug)
-      .then((d) => (cancelled ? null : d))
-      .catch(() => (cancelled ? null : job)) // lỗi mạng -> dùng tạm dữ liệu tóm tắt từ card
-      .then((d) => {
-        if (cancelled) return
-        const wait = Math.max(0, MIN_SKELETON_MS - (Date.now() - startedAt))
-        setTimeout(() => {
-          if (cancelled) return
-          setDetail(d)
-          setLoading(false)
-        }, wait)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [job.slug]) // eslint-disable-line react-hooks/exhaustive-deps
+    const timer = setTimeout(() => setSkeletonDoneFor(job.slug), MIN_SKELETON_MS)
+    return () => clearTimeout(timer)
+  }, [job.slug])
 
   const d = detail || job
   const locationLabel = formatLocations(job)

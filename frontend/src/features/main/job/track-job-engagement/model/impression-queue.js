@@ -5,7 +5,7 @@ const FLUSH_DELAY_MS = 250
 const queuedSlugs = new Set()
 let flushTimer = null
 
-export async function flushJobImpressions() {
+async function flushJobImpressions() {
   if (flushTimer) {
     clearTimeout(flushTimer)
     flushTimer = null

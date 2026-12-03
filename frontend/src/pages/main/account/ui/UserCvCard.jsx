@@ -2,7 +2,7 @@ import { CopyIcon, DownloadIcon, EllipsisIcon, PencilIcon, Share2Icon, StarIcon,
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { CvDocumentPreview, getCvOwnerView } from '@/entities/cv/cv'
+import { cvKeys, CvDocumentPreview, getCvOwnerView } from '@/entities/cv/cv'
 import { CvRecruiterSearchSwitch } from '@/features/main/cv/update-recruiter-visibility'
 import { RecruiterProfileButton } from '@/features/main/cv/view-recruiter-profile'
 import { usePreviewFitZoom } from '@/shared/hooks/use-preview-fit-zoom'
@@ -23,7 +23,7 @@ export default function UserCvCard({ cv, onRefresh }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const { data: detail = null, isLoading: loading } = useQuery({
-    queryKey: ['cv', 'owner-view', cv.public_id],
+    queryKey: cvKeys.ownerView(cv.public_id),
     queryFn: () => getCvOwnerView(cv.public_id),
     // CV tải lên hiển thị biểu tượng tệp, không cần dựng bản version.
     enabled: !isUploaded,

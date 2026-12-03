@@ -1,7 +1,8 @@
 import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { DEFAULT_SITE_SETTINGS, getLinkGroups, settingText, useSiteSettings } from '@/entities/system/site-settings'
+import { DEFAULT_SITE_SETTINGS, settingText, siteSettingsQueries, useSiteSettings } from '@/entities/system/site-settings'
 import { CookieSettingsButton } from '@/features/common/privacy/cookie-consent'
 import { m } from '@/shared/config/i18n'
 import BrandIcon from '@/shared/ui/icons/BrandIcon'
@@ -70,19 +71,10 @@ function StoreButton({ href, icon, eyebrow, label }) {
 
 export default function Footer() {
   const { settings, siteName } = useSiteSettings()
-  const [groups, setGroups] = useState([])
-
-  useEffect(() => {
-    let active = true
-    if (settings.footer_show_link_groups === false) {
-      setGroups([])
-      return () => { active = false }
-    }
-    getLinkGroups('footer_nav')
-      .then((data) => { if (active) setGroups(Array.isArray(data) ? data : []) })
-      .catch(() => { if (active) setGroups([]) })
-    return () => { active = false }
-  }, [settings.footer_show_link_groups])
+  const showLinkGroups = settings.footer_show_link_groups !== false
+  const linkGroupsQuery = useQuery({ ...siteSettingsQueries.linkGroups('footer_nav'), enabled: showLinkGroups })
+  const groups = showLinkGroups && Array.isArray(linkGroupsQuery.data) ? linkGroupsQuery.data : []
+  const [year] = useState(() => new Date().getFullYear())
 
   const logoUrl = settingText(
     settings.footer_logo_url,
@@ -90,7 +82,7 @@ export default function Footer() {
   )
   const description = settingText(settings.footer_description, DEFAULT_SITE_SETTINGS.footer_description)
   const copyright = settingText(settings.footer_copyright, DEFAULT_SITE_SETTINGS.footer_copyright)
-    .replaceAll('{year}', String(new Date().getFullYear()))
+    .replaceAll('{year}', String(year))
     .replaceAll('{site_name}', siteName)
   const phone = settingText(settings.hotline)
   const email = settingText(settings.support_email)

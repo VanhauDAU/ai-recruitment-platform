@@ -14,18 +14,23 @@ export default function ChatShowcase({
   matchPercentage,
   dark = true,
 }) {
+  const [reducedMotion] = useState(prefersReducedMotion)
   const [count, setCount] = useState(0)
   const [typingSide, setTypingSide] = useState(null)
   const timers = useRef([])
+  // Đổi kịch bản: phát lại từ đầu ngay trong lần vẽ này.
+  const [playing, setPlaying] = useState(messages)
+  if (playing !== messages) {
+    setPlaying(messages)
+    setCount(0)
+  }
+  // Giảm chuyển động: hiện đủ hội thoại, không phát.
+  const shownCount = reducedMotion ? messages.length : count
 
   useEffect(() => {
     timers.current.forEach(clearTimeout)
     timers.current = []
-    
-    if (prefersReducedMotion()) {
-      setCount(messages.length)
-      return undefined
-    }
+    if (reducedMotion) return undefined
 
     let cancelled = false
     const schedule = (fn, ms) => timers.current.push(setTimeout(fn, ms))
@@ -49,15 +54,14 @@ export default function ChatShowcase({
       }, TYPING_MS)
     }
 
-    setCount(0)
     schedule(() => play(0), 400)
-    
+
     return () => {
       cancelled = true
       timers.current.forEach(clearTimeout)
       timers.current = []
     }
-  }, [messages])
+  }, [messages, reducedMotion])
 
   return (
     <div className="w-full max-w-[440px]">
@@ -107,7 +111,7 @@ export default function ChatShowcase({
 
         {/* Messages */}
         <div className="flex h-[250px] flex-col justify-end gap-2.5 px-4 py-4 overflow-hidden">
-          {messages.slice(0, count).map((item, i) => (
+          {messages.slice(0, shownCount).map((item, i) => (
             <Bubble key={`${i}-${item.from}`} from={item.from} text={item.text} dark={dark} />
           ))}
           {typingSide && <TypingBubble side={typingSide} dark={dark} />}

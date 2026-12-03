@@ -12,7 +12,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Button, FormField, LinkButton, LoadingState, PasswordInput, ResultState, SkeletonText, TextLink } from '@/shared/ui/core'
 
 const LOGIN_URL = adminPath('/dang-nhap')
@@ -26,13 +26,13 @@ export default function AcceptAdminInvitation() {
   const password = form.watch('password')
   const accept = useMutation({
     mutationFn: (values) => acceptAdminInvitation({ token, ...values }),
-    onSuccess: () => message.success('Tài khoản Admin đã được kích hoạt.'),
+    onSuccess: () => toast.success('Tài khoản Admin đã được kích hoạt.'),
     onError: (error) => {
-      if (!applyServerErrors(form, error).length) message.error(getApiErrorMessage(error, 'Không thể kích hoạt tài khoản.'))
+      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error, 'Không thể kích hoạt tài khoản.'))
     },
   })
   const query = useQuery({
-    queryKey: [...adminAccountKeys.all, 'invitation-validation', token],
+    queryKey: adminAccountKeys.invitationValidation(token),
     queryFn: ({ signal }) => validateAdminInvitation(token, { signal }),
     enabled: Boolean(token) && !accept.isSuccess,
     retry: false,

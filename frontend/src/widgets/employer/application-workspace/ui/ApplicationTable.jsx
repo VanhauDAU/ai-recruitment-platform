@@ -16,7 +16,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatClockTime } from '@/shared/lib/date-time'
 import { formatDate } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, Button, EmptyState, Menu, Pagination, QueryState } from '@/shared/ui/core'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { apiOrdering, candidateNameOf, tableOrdering } from '../model/application-workspace'
@@ -31,13 +31,13 @@ function BulkStatusMenu({ publicIds, onDone }) {
   const mutation = useMutation({
     mutationFn: (status) => decideApplicationStatuses(publicIds, status),
     onSuccess: ({ changed, skipped }) => {
-      if (changed) message.success(m.employer_workspace_app_bulk_changed({ count: changed }))
-      if (skipped) message.info(m.employer_workspace_app_bulk_skipped({ count: skipped }))
+      if (changed) toast.success(m.employer_workspace_app_bulk_changed({ count: changed }))
+      if (skipped) toast.info(m.employer_workspace_app_bulk_skipped({ count: skipped }))
       queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterLists() })
       queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterUnreadCount() })
       onDone()
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_workspace_decision_update_error())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_workspace_decision_update_error())),
   })
   return (
     <Menu

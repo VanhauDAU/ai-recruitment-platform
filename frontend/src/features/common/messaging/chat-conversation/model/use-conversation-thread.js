@@ -9,7 +9,7 @@ import {
 } from '@/entities/messaging/conversation'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message as toast } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 
 /**
  * Messages of one conversation, newest page first, older pages on demand.

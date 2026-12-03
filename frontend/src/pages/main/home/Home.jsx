@@ -1,9 +1,9 @@
 import { FlameIcon, MapPinIcon, SearchIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { lazy, useEffect, useRef, useState } from 'react'
+import { lazy, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { formatNumber, getJobCategories, getJobStats, jobKeys } from '@/entities/job/job'
-import { getBanners, HOME_HERO_PLACEMENT } from '@/entities/content/banner'
+import { formatNumber, jobQueries } from '@/entities/job/job'
+import { bannerQueries, HOME_HERO_PLACEMENT } from '@/entities/content/banner'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import BannerCarousel from './ui/BannerCarousel'
 import BestJobs from './ui/BestJobs'
@@ -73,19 +73,15 @@ export default function Home() {
   const [keyword, setKeyword] = useState('')
   const [searchBy, setSearchBy] = useState('title')
   const [locationIds, setLocationIds] = useState([])
-  const [categories, setCategories] = useState([])
   const [dropdownOpen, setDropdownOpen] = useState(false)
-  const [banners, setBanners] = useState([])
   const searchBoxRef = useRef(null)
   const recommendationSummary = useHomeRecommendationSummary()
   // Dùng chung cache với MarketStats: không tải cả một trang tin chỉ để lấy tổng số.
-  const { data: stats } = useQuery({ queryKey: jobKeys.stats, queryFn: getJobStats, staleTime: 5 * 60_000 })
+  const { data: stats } = useQuery({ ...jobQueries.stats(), staleTime: 5 * 60_000 })
   const jobCount = stats?.active_jobs ?? 0
 
-  useEffect(() => {
-    getJobCategories().then(setCategories).catch(() => {})
-    getBanners(HOME_HERO_PLACEMENT).then(setBanners).catch(() => {})
-  }, [])
+  const { data: categories = [] } = useQuery(jobQueries.categories())
+  const { data: banners = [] } = useQuery(bannerQueries.public(HOME_HERO_PLACEMENT))
 
   function searchWith(extraLocationIds, nextKeyword = keyword, by = searchBy) {
     const params = new URLSearchParams()

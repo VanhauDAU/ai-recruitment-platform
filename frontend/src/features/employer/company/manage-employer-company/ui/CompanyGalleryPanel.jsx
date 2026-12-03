@@ -1,7 +1,7 @@
 import { Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Badge, FileDrop, IconButton, Lightbox } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { COMPANY_GALLERY_LIMIT, COMPANY_IMAGE_ACCEPT } from '../model/company-form'
@@ -87,7 +87,7 @@ export default function CompanyGalleryPanel({ company, pendingRequest, uploads, 
               title={m.employer_company_gallery_add()}
               className="size-full"
               onFiles={uploads.addGalleryFiles}
-              onReject={(errors) => errors.forEach((error) => message.error(error))}
+              onReject={(errors) => errors.forEach((error) => toast.error(error))}
             />
           </li>
         )}

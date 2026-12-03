@@ -7,7 +7,7 @@ import {
   publishAdminKnowledgeRevision,
   runAdminKnowledgeArticleLifecycle,
 } from '@/entities/content/knowledgebase'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 import { Button, DatePicker, Dialog, Field, parseDateKey, toDateKey } from '@/shared/ui/core'
 import useArticleSync from '../model/use-article-sync'
@@ -30,9 +30,9 @@ function PublishDialog({ target, onClose, onPublished }) {
     }),
     onSuccess: (saved) => {
       onPublished(saved)
-      message.success('Đã xuất bản nội dung lên trung tâm trợ giúp.')
+      toast.success('Đã xuất bản nội dung lên trung tâm trợ giúp.')
     },
-    onError: (error) => message.error(knowledgeErrorMessage(error)),
+    onError: (error) => toast.error(knowledgeErrorMessage(error)),
   })
   const replaced = target.article.published_revision_number
   return (
@@ -78,17 +78,17 @@ export default function KnowledgePublishActions({ article, dirty, prepare }) {
     mutationFn: () => discardAdminKnowledgeDraft(article.public_id, draft.number, article.revision_token),
     onSuccess: (saved) => {
       sync(saved)
-      message.success('Đã hủy bản nháp. Bài giữ nguyên bản đang công khai.')
+      toast.success('Đã hủy bản nháp. Bài giữ nguyên bản đang công khai.')
     },
-    onError: (error) => message.error(knowledgeErrorMessage(error)),
+    onError: (error) => toast.error(knowledgeErrorMessage(error)),
   })
   const lifecycleMutation = useMutation({
     mutationFn: (action) => runAdminKnowledgeArticleLifecycle(article.public_id, action, article.revision_token),
     onSuccess: (saved, action) => {
       sync(saved)
-      message.success(action === 'archive' ? 'Đã lưu trữ bài viết.' : 'Đã khôi phục bài viết.')
+      toast.success(action === 'archive' ? 'Đã lưu trữ bài viết.' : 'Đã khôi phục bài viết.')
     },
-    onError: (error) => message.error(knowledgeErrorMessage(error)),
+    onError: (error) => toast.error(knowledgeErrorMessage(error)),
   })
 
   const openPublish = async () => {

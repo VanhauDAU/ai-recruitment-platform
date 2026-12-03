@@ -4,7 +4,7 @@ import { ChannelIcon, networkForKind, useSocialNetworks } from '@/entities/campa
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatMoney, formatNumber } from '@/shared/lib/format'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import HelpTip from '@/shared/ui/HelpTip'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { IconButton, Menu, Sheet, SheetTitle, Tabs } from '@/shared/ui/core'
@@ -83,10 +83,10 @@ export default function ChannelSheet({ campaign, channel, editable, onClose }) {
     cancelText: m.employer_campaign_channel_keep(),
     danger: true,
     onConfirm: () => remove.mutateAsync(channel.public_id).then(() => {
-      message.success(m.employer_campaign_channel_deleted({ label: channel.label }))
+      toast.success(m.employer_campaign_channel_deleted({ label: channel.label }))
       close()
     }),
-    onConfirmError: (error) => message.error(getApiErrorMessage(error, m.employer_campaign_channel_delete_error())),
+    onConfirmError: (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_channel_delete_error())),
   })
 
   const header = !channel ? null : composing ? (

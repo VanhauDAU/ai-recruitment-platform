@@ -37,7 +37,7 @@ vi.mock('@/entities/notification/candidate-notification-preferences', async (imp
   getCandidateNotificationPreferences: mocks.getCandidateNotificationPreferences,
   updateCandidateNotificationPreferences: mocks.updateCandidateNotificationPreferences,
 }))
-vi.mock('@/entities/job/job', async (importOriginal) => ({
+vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({
   ...(await importOriginal()),
   getJobCategories: mocks.getJobCategories,
 }))
@@ -51,7 +51,7 @@ vi.mock('@/entities/account/session', () => ({
     user: session.user,
   }),
 }))
-vi.mock('@/shared/lib/toast', () => ({ message: toast }))
+vi.mock('@/shared/lib/toast', () => ({ toast: toast }))
 
 const ALERT = {
   public_id: 'alert_1',

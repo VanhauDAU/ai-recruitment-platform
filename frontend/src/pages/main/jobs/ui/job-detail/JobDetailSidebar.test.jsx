@@ -1,7 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { withQueryClient } from '@/test/render-with-query-client'
 import JobDetailSidebar from './JobDetailSidebar'
+
+vi.mock('@/entities/content/banner/api/banner.api', () => ({ getBanners: vi.fn(() => Promise.resolve([])) }))
 
 const JOB = {
   company_name: 'Công ty Alpha & Partners',
@@ -10,11 +13,11 @@ const JOB = {
 }
 
 function renderSidebar(job) {
-  return render(
+  return render(withQueryClient(
     <MemoryRouter>
       <JobDetailSidebar job={job} />
     </MemoryRouter>,
-  )
+  ))
 }
 
 // Máy có chuột: link nội bộ mở tab mới; điện thoại mở ngay trong trang (useNewTabLinkProps).

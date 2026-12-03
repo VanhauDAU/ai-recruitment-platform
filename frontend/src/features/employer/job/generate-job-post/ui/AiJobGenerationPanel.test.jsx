@@ -7,7 +7,6 @@ const apiMocks = vi.hoisted(() => ({
   cancelJobAiGeneration: vi.fn(),
   createJobAiGeneration: vi.fn(),
   getJobAiGeneration: vi.fn(),
-  sendJobAiGenerationFeedback: vi.fn(),
 }))
 
 vi.mock('../api/job-ai-generation.api', () => apiMocks)

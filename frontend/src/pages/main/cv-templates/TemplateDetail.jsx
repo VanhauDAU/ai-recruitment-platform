@@ -2,7 +2,7 @@ import { ArrowLeftIcon, SettingsIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import { CvTemplateCard, TemplateColorSwatches, cvLanguage, getCvTemplate, getRelatedCvTemplates, templateColors } from '@/entities/cv/cv-template'
+import { cvTemplateKeys, CvTemplateCard, TemplateColorSwatches, cvLanguage, getCvTemplate, getRelatedCvTemplates, templateColors } from '@/entities/cv/cv-template'
 import { useLoginPrompt } from '@/features/common/account/auth'
 import { CvSourcePanel, CvSourcePreview, UseTemplateModal, useCvSource } from '@/features/main/cv/create-cv-from-template'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
@@ -113,8 +113,8 @@ export default function TemplateDetail() {
   const { locale, path: basePath } = catalogLocaleFromPath(pathname)
   const { promptLogin } = useLoginPrompt()
   const [modalSelection, setModalSelection] = useState(null)
-  const detail = useQuery({ queryKey: ['cv-template', slug, locale], queryFn: () => getCvTemplate(slug, locale), staleTime: DETAIL_STALE_MS, retry: false })
-  const related = useQuery({ queryKey: ['cv-template-related', slug, locale], queryFn: () => getRelatedCvTemplates(slug, locale), staleTime: DETAIL_STALE_MS, enabled: detail.isSuccess })
+  const detail = useQuery({ queryKey: cvTemplateKeys.detail(slug, locale), queryFn: () => getCvTemplate(slug, locale), staleTime: DETAIL_STALE_MS, retry: false })
+  const related = useQuery({ queryKey: cvTemplateKeys.related(slug, locale), queryFn: () => getRelatedCvTemplates(slug, locale), staleTime: DETAIL_STALE_MS, enabled: detail.isSuccess })
   const template = detail.data
   const colors = useMemo(() => templateColors(template), [template])
   const { selection, update, hasQuery } = useTemplateSelection(locale, colors[0]?.slug)

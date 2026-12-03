@@ -19,6 +19,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Nhóm "Cần xử lý" chỉ liệt kê hàng chờ đang có việc (số > 0) và ẩn hẳn khi mọi hàng chờ trống; chuông, bảng tổng quan và ⌘K vẫn tới được mọi hàng chờ. Nhóm hiện ra sau khi số liệu về vẫn tự mở nếu chưa nhóm nào mở.
 - Gạch ngăn nhóm trong menu (quản trị và NTD) mảnh hơn: thụt vào thẳng hàng chữ, nhạt hơn, khoảng cách quanh gạch còn một nửa.
 
+#### Changed — Frontend chỉ còn một thư viện giao diện, dọn kiến trúc (đợt 4/4)
+
+- Gỡ `antd`, `@ant-design/icons`, `dayjs`; oxlint chặn import lại. Ngày giờ qua `shared/lib/date-time` (thêm `startOfDay`, `addDays`, `addYears`, `daysBetween`, `formatDayMonthYear`), định dạng hiển thị giữ nguyên. Thông báo dùng `toast` (Sonner) thay bí danh `message` kiểu antd (263 tệp).
+- Tầng dữ liệu: hết `queryKey` viết thẳng (76 → 0) nhờ key factory và `queryOptions` dùng chung; đọc dữ liệu bằng `useEffect` chuyển sang react-query (blog, trang chủ, việc làm, footer, cấu hình, trình sửa CV…); xóa `request-deduplication`.
+- Cảnh báo oxlint 110 → 0 (đặt lại state đúng cách, bỏ hàm không thuần trong render, ref…); tách các tệp quá 300 dòng (trình sửa CV, Register, JobList, so sánh việc làm). Xóa code chết (hàm API không ai gọi, 65 export thừa, `FolderTabs`, 19 khóa i18n, CSS thừa).
+- Cấu trúc: widget quản trị 22 → 11 (gộp quản lý CV và bảo mật), CSS về `ui/`, entity trả `tone` thay màu antd. ADR-0038 ghi quyết định một thư viện giao diện cho toàn frontend.
+- Bundle khởi tạo giữ nguyên (162,6 KiB JS / 32,4 KiB CSS); `SiteSettingsProvider` đọc qua `queryClient.fetchQuery` để `QueryObserver` không vào trang đầu.
+
 #### Changed — Cổng quản trị gọn hơn: menu, bảng không cuộn ngang, chi tiết ứng viên
 
 - Menu quản trị thu/mở mượt, mỗi lúc một nhóm (mở nhóm này thì nhóm kia tự thu), "Cần xử lý" mở sẵn ở trang tổng quan, gạch ngang nhẹ ngăn các nhóm.

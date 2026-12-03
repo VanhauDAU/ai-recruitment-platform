@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import CampaignChannelPicker from './CampaignChannelPicker'
 import CampaignChannelsList from './CampaignChannelsList'
 import ChannelReport from './ChannelReport'
@@ -78,8 +78,8 @@ describe('campaign channels', () => {
     mocks.useSocialNetworks.mockReturnValue({ data: [facebook], isLoading: false })
     mocks.getSocialConnections.mockResolvedValue([])
     mocks.getChannelPosts.mockResolvedValue([])
-    vi.spyOn(message, 'success').mockImplementation(() => {})
-    vi.spyOn(message, 'info').mockImplementation(() => {})
+    vi.spyOn(toast, 'success').mockImplementation(() => {})
+    vi.spyOn(toast, 'info').mockImplementation(() => {})
   })
 
   it('lists one row per channel and opens its details, then the composer screen in the same sheet', async () => {
@@ -102,7 +102,7 @@ describe('campaign channels', () => {
     await user.click(within(composer).getByRole('button', { name: /Soạn bằng AI/ }))
     await waitFor(() => expect(mocks.generateCampaignChannelContent).toHaveBeenCalledWith('camp_1', 'chn_1'))
     expect(mocks.updateCampaignChannel).toHaveBeenCalledWith('camp_1', 'chn_1', { jobs: [], target: 'landing' })
-    expect(message.info).toHaveBeenCalledWith('AI đang tắt nên dùng mẫu có sẵn. Hãy đọc lại và sửa cho hợp.')
+    expect(toast.info).toHaveBeenCalledWith('AI đang tắt nên dùng mẫu có sẵn. Hãy đọc lại và sửa cho hợp.')
 
     await user.click(within(composer).getAllByRole('button', { name: 'Quay lại kênh' })[0])
     expect(await screen.findByRole('dialog', { name: 'Nhóm IT Hà Nội' })).toBeInTheDocument()

@@ -1,6 +1,6 @@
 import { InfoIcon } from 'lucide-react'
 import { Link } from 'react-router'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { cvChoiceStatus, isCvApplicationReady } from '../model/cv-choice'
 import './cv-choice.css'
 import { getIntlLocale } from '@/shared/config/i18n'
@@ -25,7 +25,7 @@ export default function CvChoice({ cv, selected, onSelect, name = 'cv-choice', b
   const { text: statusText, hint, tone, editable } = cvChoiceStatus(cv)
   const blocked = blockUnready && !isCvApplicationReady(cv)
   const select = () => {
-    if (blocked) message.warning(hint || 'CV này chưa dùng để ứng tuyển được.')
+    if (blocked) toast.warning(hint || 'CV này chưa dùng để ứng tuyển được.')
     else onSelect(cv.public_id)
   }
 

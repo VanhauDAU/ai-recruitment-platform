@@ -9,7 +9,7 @@ import { m } from '@/shared/config/i18n'
 import { MAIN_FORGOT_PASSWORD_URL } from '@/shared/config/portals'
 import { useAppForm } from '@/shared/lib/forms'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Button, FormField, Input, TextLink } from '@/shared/ui/core'
 import { login } from '../api/auth.api'
 import { EMAIL_PATTERN } from '../model/email'
@@ -103,7 +103,7 @@ export default function LoginForm({
         setError(m.account_auth_wrong_portal())
         return
       }
-      message.success(m.account_auth_login_success(), toastSoundOptions('done'))
+      toast.success(m.account_auth_login_success(), toastSoundOptions('done'))
       if (onSuccess) onSuccess(user)
       else navigate(destinationResolver(user, returnUrl), { replace: true })
     } catch (err) {
@@ -143,7 +143,8 @@ export default function LoginForm({
       )}
 
       <FormProvider {...form}>
-        <form noValidate className="auth-form" onSubmit={form.handleSubmit(submit, rejectInvalid)}>
+        {/* Bọc handleSubmit lúc gửi: `submit` đọc ref khóa gửi trùng, không đưa vào hàm chạy lúc render. */}
+        <form noValidate className="auth-form" onSubmit={(event) => form.handleSubmit(submit, rejectInvalid)(event)}>
           <FormField
             name="email"
             label={m.account_auth_email()}

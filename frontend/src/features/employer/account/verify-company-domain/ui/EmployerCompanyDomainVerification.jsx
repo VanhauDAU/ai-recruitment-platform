@@ -15,7 +15,7 @@ import {
 } from '@/entities/account/employer-profile'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Button, Field, QueryState, SkeletonText, Textarea } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
@@ -41,7 +41,7 @@ function ManualReviewForm({ claim, busy, onCancel, onSubmit }) {
   async function submit() {
     const normalized = reason.trim()
     if (normalized.length < 10) {
-      message.error(m.employer_account_domain_reason_too_short())
+      toast.error(m.employer_account_domain_reason_too_short())
       return
     }
     await onSubmit(claim, normalized)
@@ -72,9 +72,9 @@ function DomainClaimCard({ claim, challenge, busy, onVerify, onRotate, onManualR
   async function copy(value, label) {
     try {
       await navigator.clipboard.writeText(value)
-      message.success(m.employer_account_domain_copied({ label }))
+      toast.success(m.employer_account_domain_copied({ label }))
     } catch {
-      message.error(m.employer_account_domain_copy_failed({ label }))
+      toast.error(m.employer_account_domain_copy_failed({ label }))
     }
   }
 
@@ -121,7 +121,7 @@ function DomainClaimCard({ claim, challenge, busy, onVerify, onRotate, onManualR
             confirmText={m.employer_account_domain_rotate_confirm()}
             cancelText={m.employer_account_domain_close()}
             onConfirm={() => onRotate(claim)}
-            onConfirmError={(error) => message.error(getApiErrorMessage(error, m.employer_account_domain_rotate_failed()))}
+            onConfirmError={(error) => toast.error(getApiErrorMessage(error, m.employer_account_domain_rotate_failed()))}
           >
             <Button icon={<RotateCwIcon aria-hidden />} disabled={busy}>{m.employer_account_domain_rotate_txt()}</Button>
           </ConfirmAction>
@@ -166,10 +166,10 @@ export default function EmployerCompanyDomainVerification({ className = '', comp
   const mutationOptions = (successMessage) => ({
     onSuccess: async (claim) => {
       updateClaim(claim)
-      message.success(successMessage)
+      toast.success(successMessage)
       await queryClient.invalidateQueries({ queryKey: employerProfileKeys.profile })
     },
-    onError: (error) => message.error(getApiErrorMessage(error, m.employer_account_domain_update_failed())),
+    onError: (error) => toast.error(getApiErrorMessage(error, m.employer_account_domain_update_failed())),
   })
   const createMutation = useMutation({ mutationFn: createEmployerCompanyDomainClaim, ...mutationOptions(m.employer_account_domain_created()) })
   const verifyMutation = useMutation({ mutationFn: (claim) => verifyEmployerCompanyDomainClaim(claim.public_id), ...mutationOptions(m.employer_account_domain_checked()) })

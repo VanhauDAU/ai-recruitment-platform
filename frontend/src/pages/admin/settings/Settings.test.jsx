@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { withQueryClient } from '@/test/render-with-query-client'
 import AdminSettings from './Settings'
 
 const mocks = vi.hoisted(() => ({
@@ -25,7 +26,7 @@ vi.mock('@/features/admin/system/manage-site-settings/api/manage-site-settings.a
   updateAdminSettings: mocks.updateAdminSettings,
 }))
 vi.mock('@/shared/lib/toast', () => ({
-  message: { error: mocks.toastError, success: mocks.toastSuccess },
+  toast: { error: mocks.toastError, success: mocks.toastSuccess },
 }))
 
 const setting = (key, overrides = {}) => ({
@@ -73,11 +74,11 @@ const GROUPS = [
   },
 ]
 
-const renderPage = (url = '/quan-tri/cau-hinh') => render(
+const renderPage = (url = '/quan-tri/cau-hinh') => render(withQueryClient(
   <MemoryRouter initialEntries={[url]}>
     <AdminSettings />
   </MemoryRouter>,
-)
+))
 
 describe('AdminSettings', () => {
   beforeEach(() => {

@@ -2,7 +2,7 @@ import { CheckIcon, GlobeIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useSession } from '@/entities/account/session'
 import { changeLocale, getLocale, m, SUPPORTED_LOCALES } from '@/shared/config/i18n'
-import { message } from '@/shared/lib/toast'
+import { toast } from '@/shared/lib/toast'
 import { allowNextUnload, hasUnsavedChanges } from '@/shared/lib/unsaved-changes'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Button, Menu } from '@/shared/ui/core'
@@ -27,7 +27,7 @@ export default function LanguageSwitcher({ className }) {
         await savePreferredLanguage(locale)
       } catch {
         setSaving(false)
-        message.error(m.common_language_save_failed())
+        toast.error(m.common_language_save_failed())
         return
       }
     }
