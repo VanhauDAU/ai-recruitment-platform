@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
-import { DEFAULT_FILTERS } from '../model/account-query'
+import { LIST_KEYS } from '../model/account-query'
 import AccountList from './AccountList'
 
 const recruiter = {
@@ -21,70 +21,79 @@ const recruiter = {
   },
 }
 
-function renderList(props = {}) {
-  const handlers = { onChange: vi.fn(), onQuickView: vi.fn(), onEdit: vi.fn() }
+const EMPTY_FILTERS = Object.fromEntries(LIST_KEYS.map((key) => [key, '']))
+
+function renderList(filters = {}) {
+  const list = {
+    filters: { ...EMPTY_FILTERS, ...filters },
+    page: 1,
+    search: '',
+    hasFilters: false,
+    set: vi.fn(),
+    setSearch: vi.fn(),
+    setPage: vi.fn(),
+    setOrdering: vi.fn(),
+    clear: vi.fn(),
+  }
+  const onQuickView = vi.fn()
   render(
     <MemoryRouter>
       <AccountList
         recruiterOnly
+        list={list}
         tiles={{ ariaLabel: 'Tổng quan nhà tuyển dụng', value: 'all', onChange: vi.fn(), items: [] }}
-        toolbar={{ filters: DEFAULT_FILTERS, quickItems: [], quickValue: '', onQuick: vi.fn(), onChange: handlers.onChange, onClear: vi.fn() }}
-        query={{ data: { count: 1, results: [recruiter] }, isLoading: false, isError: false }}
-        page={1}
+        quick={{ quickItems: [], quickValue: '', onQuick: vi.fn() }}
+        query={{ data: { count: 1, results: [recruiter] }, isPending: false, isError: false }}
         pageSize={20}
-        onPageChange={vi.fn()}
         actions={{
-          onQuickView: handlers.onQuickView,
+          onQuickView,
           onOpenDetail: vi.fn(),
-          onEdit: handlers.onEdit,
+          onEdit: vi.fn(),
           onSecurity: vi.fn(),
           canEdit: () => true,
           canManageSecurity: () => false,
         }}
-        {...props}
       />
     </MemoryRouter>,
   )
-  return handlers
+  return { list, onQuickView }
 }
 
 describe('AccountList (recruiters)', () => {
   it('shows the decision columns first, with the next action as a direct link', () => {
-    const { onChange } = renderList()
+    const { list } = renderList()
     const headers = ['Nhà tuyển dụng', 'Việc cần làm', 'Xác thực', 'Công ty', 'Tài khoản']
-    headers.forEach((name) => expect(screen.getByText(name, { selector: '.ws-sort' })).toBeInTheDocument())
+    headers.forEach((name) => expect(screen.getByRole('columnheader', { name })).toHaveAttribute('aria-sort'))
+    const row = screen.getByTestId('admin-account-row-usr_recruiter')
 
-    expect(screen.getByText('Trưởng phòng nhân sự · Quản lý công ty · Tham gia Chưa có')).toBeInTheDocument()
-    expect(screen.getByText('MST ***5678')).toBeInTheDocument()
-    expect(screen.getByText('Chờ 5 giờ')).toBeInTheDocument()
-    expect(screen.getByText('Hồ sơ xác thực chờ duyệt')).toBeInTheDocument()
-    expect(screen.getByText('Chưa hoạt động')).toBeInTheDocument()
-    expect(screen.getByText('Duyệt xác thực').closest('a'))
+    expect(within(row).getByText('Trưởng phòng nhân sự · Quản lý công ty · Tham gia Chưa có')).toBeInTheDocument()
+    expect(within(row).getByText('MST ***5678')).toBeInTheDocument()
+    expect(within(row).getByText('Chờ 5 giờ')).toBeInTheDocument()
+    expect(within(row).getByText('Hồ sơ xác thực chờ duyệt')).toBeInTheDocument()
+    expect(within(row).getByText('Chưa hoạt động')).toBeInTheDocument()
+    expect(within(row).getByRole('link', { name: 'Duyệt xác thực' }))
       .toHaveAttribute('href', '/quan-tri/nha-tuyen-dung/usr_recruiter?tab=verification')
 
-    fireEvent.click(screen.getByText('Việc cần làm', { selector: '.ws-sort' }))
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ ordering: 'next_action' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Việc cần làm' }))
+    expect(list.setOrdering).toHaveBeenCalledWith('next_action')
   })
 
   it('opens the quick view from the name and from the row action', () => {
     const { onQuickView } = renderList()
-    fireEvent.click(screen.getByLabelText('Xem nhanh Nhà tuyển dụng'))
-    fireEvent.click(screen.getByText('Xem nhanh', { selector: '.wt-btn span' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Xem nhanh Nhà tuyển dụng' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Xem nhanh' }))
     expect(onQuickView).toHaveBeenCalledTimes(2)
     expect(onQuickView).toHaveBeenCalledWith(recruiter)
   })
 
   it('lists the advanced conditions in use as removable chips', () => {
-    const onChange = vi.fn()
-    const filters = { ...DEFAULT_FILTERS, status: 'active', email_verified: 'true' }
-    renderList({
-      toolbar: { filters, quickItems: [], quickValue: '', onQuick: vi.fn(), onChange, onClear: vi.fn() },
-    })
+    const { list } = renderList({ status: 'active', email_verified: 'true', created_from: '2026-11-01', created_to: '2026-11-30' })
 
-    const chip = document.querySelector('.aml-applied__chip')
-    expect(chip).toHaveTextContent('Xác minh email: Có')
-    expect(document.querySelectorAll('.aml-applied__chip')).toHaveLength(1)
-    fireEvent.click(chip.querySelector('.ant-tag-close-icon'))
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ email_verified: '', status: 'active' }))
+    expect(screen.getByText('Xác minh email: Có')).toBeInTheDocument()
+    expect(screen.getByText('Ngày tạo: 01/11/2026 → 30/11/2026')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: /Xác minh email: Có/ }))
+    expect(list.set).toHaveBeenCalledWith({ email_verified: '' })
+    fireEvent.click(screen.getByRole('button', { name: /Ngày tạo/ }))
+    expect(list.set).toHaveBeenLastCalledWith({ created_from: '', created_to: '' })
   })
 })

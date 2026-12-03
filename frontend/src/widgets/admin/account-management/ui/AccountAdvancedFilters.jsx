@@ -1,136 +1,51 @@
-import { CloseCircleOutlined } from '@ant-design/icons'
-import { Button, DatePicker, Input, Select } from 'antd'
+import { DateRangePicker, Field, Input, Select } from '@/shared/ui/core'
 import {
-  ADVANCED_KEYS,
   BOOLEAN_OPTIONS,
-  clearedAdvanced,
-  isFilled,
-  RECRUITER_ADVANCED_ONLY,
+  COMPANY_STATE_OPTIONS,
   VERIFICATION_OPTIONS,
 } from '../model/account-filter-options'
 
-const { RangePicker } = DatePicker
-
-function Field({ label, hint, children }) {
+function RangeField({ label, from, to, filters, onPatch }) {
   return (
-    <label className="account-filter-field">
-      <span>{label}</span>
-      {children}
-      {hint && <small>{hint}</small>}
-    </label>
+    <Field label={label}>
+      <DateRangePicker
+        value={filters[from] ? { from: filters[from], to: filters[to] } : undefined}
+        onChange={(range) => onPatch({ [from]: range.from, [to]: range.to || range.from })}
+      />
+    </Field>
   )
 }
 
-/** Nội dung dùng chung cho popover (desktop) và drawer (mobile). */
-export default function AccountAdvancedFilters({
-  filters,
-  recruiterOnly = false,
-  onChange,
-  onDone,
-}) {
-  const patch = (name, value) => onChange({ ...filters, [name]: value })
-  const advancedKeys = recruiterOnly
-    ? ADVANCED_KEYS
-    : ADVANCED_KEYS.filter((key) => !RECRUITER_ADVANCED_ONLY.includes(key))
-  const activeCount = advancedKeys.filter((key) => isFilled(filters[key])).length
-
+/** Các ô của bộ lọc nâng cao; mỗi thay đổi ghi thẳng lên URL. */
+export default function AccountAdvancedFilters({ filters, recruiterOnly = false, onPatch }) {
   return (
-    <div className="account-filter-popover">
-      <section>
-        <h4>Trạng thái &amp; bảo mật</h4>
-        <div className="account-filter-grid">
-          <Field label="Xác minh email">
-            <Select
-              value={filters.email_verified}
-              onChange={(value) => patch('email_verified', value)}
-              options={BOOLEAN_OPTIONS}
+    <>
+      <Field label="Xác minh email">
+        <Select value={filters.email_verified} options={BOOLEAN_OPTIONS} onChange={(value) => onPatch({ email_verified: value })} />
+      </Field>
+      <Field label="Có phiên hoạt động" description="Tài khoản đang đăng nhập trên ít nhất một thiết bị">
+        <Select value={filters.has_active_session} options={BOOLEAN_OPTIONS} onChange={(value) => onPatch({ has_active_session: value })} />
+      </Field>
+      {recruiterOnly && (
+        <>
+          <Field label="Mã công ty">
+            <Input
+              placeholder="Ví dụ: co_..."
+              value={filters.company}
+              onChange={(event) => onPatch({ company: event.target.value })}
+              onClear={() => onPatch({ company: '' })}
             />
           </Field>
-          <Field
-            label="Có phiên hoạt động"
-            hint="Tài khoản đang đăng nhập trên ít nhất một thiết bị"
-          >
-            <Select
-              value={filters.has_active_session}
-              onChange={(value) => patch('has_active_session', value)}
-              options={BOOLEAN_OPTIONS}
-            />
+          <Field label="Liên kết công ty">
+            <Select value={filters.company_state} options={COMPANY_STATE_OPTIONS} onChange={(value) => onPatch({ company_state: value })} />
           </Field>
-          {recruiterOnly && (
-            <>
-              <Field label="Mã công ty">
-                <Input
-                  allowClear
-                  placeholder="Ví dụ: co_..."
-                  value={filters.company}
-                  onChange={(event) => patch('company', event.target.value)}
-                />
-              </Field>
-              <Field label="Liên kết công ty">
-                <Select
-                  value={filters.company_state}
-                  onChange={(value) => patch('company_state', value)}
-                  options={[
-                    { value: '', label: 'Mọi trạng thái liên kết' },
-                    { value: 'linked', label: 'Đã liên kết công ty' },
-                    { value: 'missing', label: 'Chưa liên kết công ty' },
-                  ]}
-                />
-              </Field>
-              <Field label="Xác thực đại diện">
-                <Select
-                  value={filters.verification_status}
-                  onChange={(value) => patch('verification_status', value)}
-                  options={VERIFICATION_OPTIONS}
-                />
-              </Field>
-            </>
-          )}
-        </div>
-      </section>
-
-      <section>
-        <h4>Mốc thời gian</h4>
-        <div className="account-filter-grid">
-          <Field label="Ngày tạo tài khoản">
-            <RangePicker
-              value={filters.created_range?.length ? filters.created_range : null}
-              onChange={(value) => patch('created_range', value || [])}
-              format="DD/MM/YYYY"
-              placeholder={['Từ ngày', 'Đến ngày']}
-            />
+          <Field label="Xác thực đại diện">
+            <Select value={filters.verification_status} options={VERIFICATION_OPTIONS} onChange={(value) => onPatch({ verification_status: value })} />
           </Field>
-          <Field label="Lần đăng nhập gần nhất">
-            <RangePicker
-              value={filters.last_login_range?.length ? filters.last_login_range : null}
-              onChange={(value) => patch('last_login_range', value || [])}
-              format="DD/MM/YYYY"
-              placeholder={['Từ ngày', 'Đến ngày']}
-            />
-          </Field>
-        </div>
-      </section>
-
-      <footer className="account-filter-popover__footer">
-        <span>
-          {activeCount > 0
-            ? `${activeCount} điều kiện nâng cao đang áp dụng`
-            : 'Chưa áp dụng điều kiện nâng cao'}
-        </span>
-        <div>
-          <Button
-            size="small"
-            icon={<CloseCircleOutlined />}
-            disabled={activeCount === 0}
-            onClick={() => onChange({ ...filters, ...clearedAdvanced() })}
-          >
-            Đặt lại
-          </Button>
-          <Button size="small" type="primary" onClick={onDone}>
-            Xong
-          </Button>
-        </div>
-      </footer>
-    </div>
+        </>
+      )}
+      <RangeField label="Ngày tạo tài khoản" from="created_from" to="created_to" filters={filters} onPatch={onPatch} />
+      <RangeField label="Lần đăng nhập gần nhất" from="last_login_from" to="last_login_to" filters={filters} onPatch={onPatch} />
+    </>
   )
 }
