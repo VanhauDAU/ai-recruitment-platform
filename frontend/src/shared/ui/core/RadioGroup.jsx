@@ -6,7 +6,8 @@ import './choice.css'
 
 /**
  * Chọn một trong vài lựa chọn hiện sẵn. `variant="card"` cho lựa chọn có mô tả dài (thẻ
- * bấm được); lựa chọn ngắn nằm ngang dùng `Segmented`. `value` giữ kiểu gốc của option.
+ * bấm được; `option.media` là ảnh minh họa đầu thẻ); lựa chọn ngắn nằm ngang dùng
+ * `Segmented`. `value` giữ kiểu gốc của option.
  */
 export default function RadioGroup({ options = [], value, onChange, variant = 'default', direction = 'column', name, className, disabled, ref, ...props }) {
   const field = useFieldControlProps({ disabled, ...props })
@@ -27,9 +28,10 @@ export default function RadioGroup({ options = [], value, onChange, variant = 'd
       {options.map((option) => (
         <label
           key={String(option.value)}
-          className={variant === 'card' ? 'ds-choice-card' : 'ds-check-label'}
+          className={variant === 'card' ? cx('ds-choice-card', option.media && 'ds-choice-card--media') : 'ds-check-label'}
           data-disabled={option.disabled || field.disabled || undefined}
         >
+          {variant === 'card' && option.media && <span aria-hidden className="ds-choice-card__media">{option.media}</span>}
           <Radio.Root value={String(option.value)} disabled={option.disabled} className="ds-radio">
             <Radio.Indicator className="ds-radio__dot" />
           </Radio.Root>

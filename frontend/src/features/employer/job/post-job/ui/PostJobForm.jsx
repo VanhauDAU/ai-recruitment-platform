@@ -130,7 +130,7 @@ export default function PostJobForm({
 
   return (
     <FormProvider {...form}>
-      <form noValidate onSubmit={submit} className="grid min-w-0 items-start gap-4 xl:grid-cols-[220px_minmax(0,1fr)] 2xl:grid-cols-[220px_minmax(0,1fr)_380px]">
+      <form noValidate onSubmit={submit} className="grid min-w-0 items-start gap-4 xl:grid-cols-[248px_minmax(0,1fr)] 2xl:grid-cols-[248px_minmax(0,1fr)_380px]">
         <JobFormProgress />
         <div className="flex min-w-0 flex-col gap-4">
           <FormNotices items={allNotices} />

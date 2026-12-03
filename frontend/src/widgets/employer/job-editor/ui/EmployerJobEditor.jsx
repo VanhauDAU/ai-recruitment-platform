@@ -92,13 +92,15 @@ export default function EmployerJobEditor({ publicId }) {
     },
   }, [campaignFromUrl, detailQuery.data, user])
 
-  const header = (
+  // Bước soạn (AI hoặc form) truyền `onBack` riêng để quay về màn chọn cách tạo tin.
+  const renderHeader = (onBack = back) => (
     <PageHeader
-      onBack={back}
+      onBack={onBack}
       title={editing ? m.employer_workspace_title_job_edit() : m.employer_workspace_title_job_new()}
       description={detailQuery.data?.title}
     />
   )
+  const header = renderHeader()
   if (detailQuery.isLoading || postingContextQuery.isLoading) return <>{header}<SkeletonText lines={10} /></>
   if (detailQuery.isError) return <>{header}<Alert tone="danger" title={m.employer_job_edit_load_failed()} /></>
   // Backend từ chối sửa khi tin đang bị giữ, trừ khi quản trị viên yêu cầu chỉnh sửa.
@@ -129,8 +131,8 @@ export default function EmployerJobEditor({ publicId }) {
 
   return (
     <>
-      {header}
       <JobEditorWorkspace
+        renderHeader={renderHeader}
         initialValues={initialValues}
         isEditing={editing}
         campaigns={campaignsQuery.data || []}
