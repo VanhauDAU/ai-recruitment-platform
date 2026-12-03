@@ -1,12 +1,10 @@
 import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, CircleCheckIcon, CircleIcon } from 'lucide-react'
 import { useRef } from 'react'
 import { Link } from 'react-router'
-import {
-  EMPLOYER_VERIFICATION_STEP_CONFIGS,
-  employerReadinessAction,
-} from '@/entities/account/employer-profile'
+import { EMPLOYER_VERIFICATION_STEP_CONFIGS } from '@/entities/account/employer-profile'
 import { publicAsset } from '@/shared/config/assets'
 import { m } from '@/shared/config/i18n'
+import { EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
 import { prefersReducedMotion } from '@/shared/lib/motion'
 import { Alert, LinkButton } from '@/shared/ui/core'
 import './verification-journey.css'
@@ -66,7 +64,7 @@ function StepCard({ step, active }) {
 
 /**
  * Khối xác thực của bảng tin (theo kiểu thẻ bước cuộn ngang): vòng tiến độ, 5 bước xác thực
- * và bước đăng tin đầu tiên; bước đang cần làm được tô viền. Ẩn khi đã xong mọi bước, xác thực
+ * và bước đăng tin đầu tiên; bước đang cần làm được tô viền, nút đầu khối luôn mở trang xác thực. Ẩn khi đã xong mọi bước, xác thực
  * còn hiệu lực và dữ liệu ứng viên đã mở.
  */
 export default function VerificationPanel({ account = {}, blocker, canPostJob, jobActionTarget }) {
@@ -92,7 +90,6 @@ export default function VerificationPanel({ account = {}, blocker, canPostJob, j
   if (!lifecycleTitle && !blocker && completed === steps.length) return null
 
   const activeKey = steps.find((step) => !step.done && !step.locked)?.key
-  const action = employerReadinessAction(blocker?.action || 'open_verification')
   const percent = Math.round((completed / steps.length) * 100)
 
   function scroll(direction) {
@@ -115,7 +112,7 @@ export default function VerificationPanel({ account = {}, blocker, canPostJob, j
           <p className="vj__description">{blocker?.message || m.employer_workspace_dash_candidate_data_default()}</p>
         </div>
         <div className="vj__actions">
-          <LinkButton to={action.to} size="sm">{action.label}</LinkButton>
+          <LinkButton to={EMPLOYER_VERIFY_URL} size="sm">{m.employer_workspace_dash_verification_page()}</LinkButton>
           <button type="button" className="vj__arrow" onClick={() => scroll(-1)} aria-label={m.ui_arrow_previous()}>
             <ChevronLeftIcon aria-hidden />
           </button>

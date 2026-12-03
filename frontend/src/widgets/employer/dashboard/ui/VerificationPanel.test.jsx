@@ -25,6 +25,7 @@ describe('VerificationPanel', () => {
     expect(locked.tagName).toBe('SPAN')
     expect(within(steps).getByRole('link', { name: 'Cập nhật công ty' })).toHaveAttribute('aria-current', 'step')
     expect(screen.getByText('1/6 bước')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Trang xác thực' })).toHaveAttribute('href', '/tuyendung/app/xac-thuc-tai-khoan')
   })
 
   it('points to the first job once verification is done, then hides', () => {
