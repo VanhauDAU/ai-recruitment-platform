@@ -1,134 +1,92 @@
-import { FileProtectOutlined } from '@ant-design/icons'
-import { useQuery } from '@tanstack/react-query'
-import { Alert, Button } from 'antd'
-import { useDeferredValue, useMemo, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { FileCheckIcon } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
 import {
   adminEmployerVerificationKeys,
   getAdminCompanyUpdateRequests,
 } from '@/entities/company/admin-employer-verification'
-import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { adminPath } from '@/shared/config/portals'
-import CompanyUpdateFilters from './CompanyUpdateFilters'
-import CompanyUpdateQueueTable from './CompanyUpdateQueueTable'
+import { useListParams } from '@/shared/hooks/use-list-params'
+import { Alert, Badge, EmptyState, Pagination, QueryState, SearchInput, Select } from '@/shared/ui/core'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { Panel, Toolbar } from '@/shared/ui/layout'
+import { companyUpdateColumns, UPDATE_STATUS_OPTIONS } from './company-update-columns'
+
+const PAGE_SIZE = 20
+const DEFAULT_ORDERING = '-updated_at'
 
 export default function AdminCompanyUpdateQueue() {
   const navigate = useNavigate()
   const location = useLocation()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const requestedPage = Number(searchParams.get('update_page') || 1)
-  const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
-  const ordering = searchParams.get('update_ordering') || '-updated_at'
-  const status = searchParams.get('update_status') || 'submitted'
-  const [queryText, setQueryText] = useState(searchParams.get('update_q') || '')
-  const search = useDeferredValue(queryText.trim())
-  const params = useMemo(() => ({
-    page,
-    status,
+  // Tiền tố `update_` giữ tách bộ lọc của tab này với danh bạ công ty trên cùng URL.
+  const list = useListParams({ keys: ['company', 'update_q', 'update_status', 'update_ordering'], searchKey: 'update_q' })
+  const { company, update_q: q } = list.filters
+  const ordering = list.filters.update_ordering || DEFAULT_ORDERING
+  const params = {
+    page: list.page,
+    status: list.filters.update_status || 'submitted',
     ordering,
-    ...(searchParams.get('company') ? { company: searchParams.get('company') } : {}),
-    ...(search ? { q: search } : {}),
-  }), [ordering, page, search, searchParams, status])
+    ...(company && { company }),
+    ...(q && { q }),
+  }
   const query = useQuery({
     queryKey: adminEmployerVerificationKeys.companyUpdates(params),
     queryFn: ({ signal }) => getAdminCompanyUpdateRequests(params, { signal }),
+    placeholderData: keepPreviousData,
   })
-  const companyFilter = searchParams.get('company')
-  const data = query.data || { count: 0, results: [] }
-
-  const changeSearch = (event) => {
-    const value = event.target.value
-    setQueryText(value)
-    const next = new URLSearchParams(searchParams)
-    if (value.trim()) next.set('update_q', value)
-    else next.delete('update_q')
-    next.delete('update_page')
-    setSearchParams(next)
-  }
-
-  const updateQuery = (key, value) => {
-    const next = new URLSearchParams(searchParams)
-    if (
-      value === ''
-      || value == null
-      || (key === 'update_page' && value === 1)
-      || (key === 'update_ordering' && value === '-updated_at')
-    ) next.delete(key)
-    else next.set(key, String(value))
-    if (key !== 'update_page') next.delete('update_page')
-    setSearchParams(next)
-  }
+  const columns = companyUpdateColumns({
+    onOpen: (row) => navigate(
+      `${adminPath(`/nha-tuyen-dung/${row.requested_by_public_id}`)}?${new URLSearchParams({ tab: 'verification', company_update: row.public_id })}`,
+      { state: { origin: { pathname: location.pathname, search: location.search, label: 'Yêu cầu cập nhật công ty' } } },
+    ),
+  })
+  const table = (rows) => (
+    <DataTable
+      columns={columns}
+      rows={rows}
+      loading={query.isPending}
+      ordering={ordering}
+      onOrderingChange={(next) => list.set({ update_ordering: next === DEFAULT_ORDERING ? '' : next || (ordering === DEFAULT_ORDERING ? 'updated_at' : '') })}
+      className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
+    />
+  )
 
   return (
-    <div className="company-update-queue company-management-tab-content">
-      <CompanyUpdateFilters
-        companyFilter={companyFilter}
-        loading={query.isLoading}
-        ordering={ordering}
-        status={status}
-        queryText={queryText}
-        total={data.count}
-        onClearCompany={() => updateQuery('company', '')}
-        onOrderingChange={(value) => updateQuery('update_ordering', value)}
-        onStatusChange={(value) => updateQuery('update_status', value)}
-        onSearchChange={changeSearch}
-      />
-
-      <div className="company-update-queue__notice">
-        <FileProtectOutlined aria-hidden="true" />
-        <div>
-          <strong>Ưu tiên yêu cầu có thay đổi pháp lý</strong>
-          <p>
-            Kiểm tra mã số thuế, tên pháp nhân và tài liệu đối chiếu trước khi phê duyệt.
-          </p>
-        </div>
-      </div>
-
-      {query.isError && (
-        <Alert
-          className="mb-4"
-          showIcon
-          type="error"
-          title="Không thể tải yêu cầu cập nhật công ty"
-          description={getApiErrorMessage(query.error)}
-          action={<Button onClick={() => query.refetch()}>Thử lại</Button>}
+    <Panel flush>
+      <Toolbar
+        start={(
+          <SearchInput
+            value={list.search}
+            onChange={list.setSearch}
+            aria-label="Tìm yêu cầu cập nhật"
+            placeholder="Tìm email người gửi, tên công ty hoặc mã số thuế"
+          />
+        )}
+      >
+        <Select
+          aria-label="Lọc trạng thái yêu cầu cập nhật"
+          value={params.status}
+          options={UPDATE_STATUS_OPTIONS}
+          onChange={(value) => list.set({ update_status: value === 'submitted' ? '' : value })}
         />
+        {company && <Badge onRemove={() => list.set({ company: '' })}>{`Mã công ty: ${company}`}</Badge>}
+      </Toolbar>
+      <div className="px-4 pt-3">
+        <Alert tone="info" icon={<FileCheckIcon />} title="Ưu tiên yêu cầu có thay đổi pháp lý · Kiểm tra mã số thuế, tên pháp nhân và tài liệu đối chiếu trước khi phê duyệt." />
+      </div>
+      <QueryState
+        query={query}
+        skeleton={table([])}
+        errorTitle="Không thể tải yêu cầu cập nhật công ty"
+        empty={<EmptyState icon={<FileCheckIcon />} title="Không có yêu cầu nào đang chờ" description="Các yêu cầu mới sẽ xuất hiện tại đây để quản trị viên xử lý." />}
+      >
+        {(data) => table(data.results)}
+      </QueryState>
+      {query.data?.count > PAGE_SIZE && (
+        <div className="border-t border-line px-4 py-3">
+          <Pagination page={list.page} pageSize={PAGE_SIZE} total={query.data.count} onChange={list.setPage} />
+        </div>
       )}
-
-      <CompanyUpdateQueueTable
-        data={data}
-        loading={query.isLoading}
-        ordering={ordering}
-        page={page}
-        onOpen={(row) => {
-          const detailParams = new URLSearchParams({
-            tab: 'verification',
-            company_update: row.public_id,
-          })
-          navigate(
-            `${adminPath(`/nha-tuyen-dung/${row.requested_by_public_id}`)}?${detailParams}`,
-            {
-              state: {
-                origin: {
-                  pathname: location.pathname,
-                  search: location.search,
-                  label: 'Yêu cầu cập nhật công ty',
-                },
-              },
-            },
-          )
-        }}
-        onChange={(pagination, _, sorter, extra) => {
-          if (extra.action === 'sort') {
-            const nextOrdering = sorter.order
-              ? `${sorter.order === 'descend' ? '-' : ''}${sorter.columnKey}`
-              : '-updated_at'
-            updateQuery('update_ordering', nextOrdering)
-            return
-          }
-          updateQuery('update_page', pagination.current)
-        }}
-      />
-    </div>
+    </Panel>
   )
 }

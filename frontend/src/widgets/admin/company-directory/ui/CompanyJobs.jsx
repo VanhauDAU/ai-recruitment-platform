@@ -1,18 +1,14 @@
-import { useQuery } from '@tanstack/react-query'
-import { Alert, Button, Empty, Input, Select, Table } from 'antd'
-import { useEffect, useState } from 'react'
-import { useLocation, useNavigate, useSearchParams } from 'react-router'
-import {
-  adminJobKeys,
-  getAdminJobs,
-  JOB_SCOPE_OPTIONS,
-} from '@/entities/job/admin-job'
-import { getApiErrorMessage } from '@/shared/api/error-mapper'
-import { adminPath } from '@/shared/config/portals'
-import { CompanyPanel } from './CompanyPanel'
-import { createCompanyJobColumns } from './CompanyJobColumns'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { BriefcaseIcon } from 'lucide-react'
+import { useLocation } from 'react-router'
+import { adminJobKeys, getAdminJobs, JOB_SCOPE_OPTIONS } from '@/entities/job/admin-job'
+import { useListParams } from '@/shared/hooks/use-list-params'
+import { EmptyState, Pagination, QueryState, SearchInput, Select } from '@/shared/ui/core'
+import DataTable from '@/shared/ui/data-table/DataTable'
+import { Panel, Toolbar } from '@/shared/ui/layout'
+import { companyJobColumns } from './company-job-columns'
 
-const EMPTY_PAGE = { count: 0, results: [] }
+const PAGE_SIZE = 20
 const DEFAULT_ORDERING = '-created_at'
 
 function scopeParams(scope) {
@@ -21,111 +17,63 @@ function scopeParams(scope) {
   return { status: scope }
 }
 
-export default function CompanyJobs({ company, enabled }) {
-  const navigate = useNavigate()
+/** Tab "Tin tuyển dụng": mọi tin của NTD thuộc công ty; chỉ tải khi tab đang mở. */
+export default function CompanyJobs({ company }) {
   const location = useLocation()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const page = Number(searchParams.get('company_job_page') || 1) || 1
-  const scope = searchParams.get('company_job_scope') || 'all'
-  const query = searchParams.get('company_job_q') || ''
-  const ordering = searchParams.get('company_job_ordering') || DEFAULT_ORDERING
-  const [searchInput, setSearchInput] = useState(query)
+  const list = useListParams({ keys: ['company_job_scope', 'company_job_q', 'company_job_ordering'], searchKey: 'company_job_q' })
+  const { company_job_scope: scope, company_job_q: q } = list.filters
+  const ordering = list.filters.company_job_ordering || DEFAULT_ORDERING
   const params = {
     company: company.public_id,
-    page,
+    page: list.page,
     ordering,
     ...scopeParams(scope),
-    ...(query && { q: query }),
+    ...(q && { q }),
   }
-  const jobsQuery = useQuery({
+  const query = useQuery({
     queryKey: adminJobKeys.list(params),
     queryFn: ({ signal }) => getAdminJobs(params, { signal }),
-    enabled,
+    placeholderData: keepPreviousData,
   })
-  const jobs = jobsQuery.data || EMPTY_PAGE
-
-  useEffect(() => setSearchInput(query), [query])
-
-  function updateParams(changes, { resetPage = true } = {}) {
-    const next = new URLSearchParams(searchParams)
-    Object.entries(changes).forEach(([key, value]) => {
-      if (value == null || value === '') next.delete(key)
-      else next.set(key, String(value))
-    })
-    if (resetPage) next.delete('company_job_page')
-    setSearchParams(next)
-  }
-
-  function openJob(job) {
-    navigate(adminPath(`/duyet-tin/${job.public_id}`), {
-      state: {
-        origin: {
-          pathname: location.pathname,
-          search: location.search,
-          label: company.company_name,
-        },
-      },
-    })
-  }
+  const columns = companyJobColumns({ origin: { pathname: location.pathname, search: location.search, label: company.company_name } })
+  const table = (rows) => (
+    <DataTable
+      columns={columns}
+      rows={rows}
+      loading={query.isPending}
+      ordering={ordering}
+      onOrderingChange={(next) => list.set({ company_job_ordering: next === DEFAULT_ORDERING ? '' : next || (ordering === DEFAULT_ORDERING ? 'created_at' : '') })}
+      className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}
+    />
+  )
 
   return (
-    <CompanyPanel
-      title={`Tin tuyển dụng (${jobs.count})`}
+    <Panel
+      flush
+      title={`Tin tuyển dụng (${query.data?.count ?? 0})`}
       description="Toàn bộ tin do các nhà tuyển dụng thuộc công ty đăng, bao gồm cả tin nháp, đang tuyển và đã kết thúc."
     >
-      <div className="mb-5 grid gap-3 md:grid-cols-[minmax(240px,2fr)_minmax(210px,1fr)]">
-        <Input.Search
-          allowClear
-          aria-label="Tìm tin tuyển dụng của công ty"
-          enterButton="Tìm"
-          onChange={(event) => setSearchInput(event.target.value)}
-          onSearch={(value) => updateParams({ company_job_q: value.trim() })}
-          placeholder="Tên tin, NTD, email hoặc mã tin"
-          value={searchInput}
-        />
+      <Toolbar start={<SearchInput value={list.search} onChange={list.setSearch} aria-label="Tìm tin tuyển dụng của công ty" placeholder="Tên tin, NTD, email hoặc mã tin" />}>
         <Select
           aria-label="Lọc trạng thái tin tuyển dụng của công ty"
-          value={scope}
+          value={scope || 'all'}
           options={JOB_SCOPE_OPTIONS}
-          onChange={(value) => updateParams({
-            company_job_scope: value === 'all' ? null : value,
-          })}
+          onChange={(value) => list.set({ company_job_scope: value === 'all' ? '' : value })}
         />
-      </div>
-      {jobsQuery.isError && (
-        <Alert
-          action={<Button onClick={() => jobsQuery.refetch()}>Thử lại</Button>}
-          className="mb-4"
-          description={getApiErrorMessage(jobsQuery.error)}
-          showIcon
-          title="Không thể tải tin tuyển dụng của công ty"
-          type="error"
-        />
+      </Toolbar>
+      <QueryState
+        query={query}
+        skeleton={table([])}
+        errorTitle="Không thể tải tin tuyển dụng của công ty"
+        empty={<EmptyState icon={<BriefcaseIcon />} title="Công ty chưa có tin tuyển dụng phù hợp" compact />}
+      >
+        {(data) => table(data.results)}
+      </QueryState>
+      {query.data?.count > PAGE_SIZE && (
+        <div className="border-t border-line px-4 py-3">
+          <Pagination page={list.page} pageSize={PAGE_SIZE} total={query.data.count} onChange={list.setPage} />
+        </div>
       )}
-      <Table
-        columns={createCompanyJobColumns({ ordering, openJob })}
-        dataSource={jobs.results}
-        loading={jobsQuery.isLoading}
-        locale={{ emptyText: <Empty description="Công ty chưa có tin tuyển dụng phù hợp" /> }}
-        onChange={(pagination, _, sorter) => {
-          const field = sorter.columnKey || sorter.field
-          const nextOrdering = sorter.order
-            ? `${sorter.order === 'descend' ? '-' : ''}${field}`
-            : DEFAULT_ORDERING
-          updateParams({
-            company_job_page: pagination.current,
-            company_job_ordering: nextOrdering === DEFAULT_ORDERING ? null : nextOrdering,
-          }, { resetPage: false })
-        }}
-        pagination={{
-          current: page,
-          pageSize: 20,
-          showSizeChanger: false,
-          total: jobs.count,
-        }}
-        rowKey="public_id"
-        scroll={{ x: 1500 }}
-      />
-    </CompanyPanel>
+    </Panel>
   )
 }
