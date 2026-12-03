@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-03
 
+#### Fixed — Tích ô "Tôi cam kết" làm cả trang trượt khỏi khung (cổng NTD/quản trị)
+
+- Input ẩn (absolute) của Checkbox/Radio/Switch/Select Base UI không có khối chứa trong vùng cuộn nên neo theo trang ở vị trí chưa cuộn: tài liệu dài hàng nghìn px ngoài shell, bấm ô tích thì trình duyệt cuộn cả trang và lộ khoảng trắng. `.ds-shell__content`, `.ds-dialog__body`, `.ds-sheet__body` thêm `position: relative`. Smoke "creation chooser" kiểm tra trang không cuộn sau khi tích ô cam kết.
+
 #### Changed — Trang đăng tin: mục lục có mục con, khối tự động thu gọn, màn chọn cách tạo tin có ảnh
 
 - Mục lục tiến độ bên trái (từ 1280px) là thẻ nền trắng, liệt kê mục con của từng phần với trạng thái đã điền/chưa điền/cần sửa; cột rộng 248px để tên phần không bị cắt.
