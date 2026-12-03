@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Xuất Excel có nhận diện ProCV thay cho CSV; nút xuất có màu
+
+- Bộ dựng Excel dùng chung (`common/files/xlsx_report.py`): mỗi trang tính có logo ProCV và tên miền, tiêu đề, khối thông tin (đơn vị, phạm vi, người xuất, thời gian xuất theo giờ Việt Nam, số dòng), bảng tiêu đề màu thương hiệu, viền, dòng xen màu, số/tiền/phần trăm/ngày đúng kiểu, lọc cột, cố định tiêu đề, và thiết lập in sẵn (A4, vừa một trang ngang, lặp tiêu đề cột, chân trang "ProCV · tên miền" + số trang). Ô chữ luôn là chữ (không thành công thức).
+- Nút xuất của mọi danh sách quản trị/NTD (`DataActions`) tải tệp `.xlsx` thay cho CSV, qua `POST /api/{employer,admin}/dashboard/exports/table/`: xuất đúng các dòng đang hiện (theo bộ lọc, sắp xếp, trang hiện tại) và ghi phạm vi này trong tệp. Xuất hồ sơ ứng tuyển của NTD (theo bộ lọc, tối đa 5.000 hồ sơ) và báo cáo chiến dịch cũng dùng bộ dựng này. Xuất nhật ký kiểm toán của superuser giữ CSV (đối chiếu chuỗi băm, tối đa 50.000 dòng).
+- Nút "Excel" nền xanh Excel có biểu tượng bảng tính, nút "In" xanh dương (`ExportButton`); trên điện thoại chỉ còn biểu tượng.
+- Trang chi tiết chiến dịch: nút "Xuất báo cáo" (chọn Excel hoặc PDF) chuyển lên đầu trang, thấy ở mọi tab; tab Sức khỏe bỏ hai nút cũ.
+
 #### Added — Sao lấp lánh trên nền hero trang chủ
 
 - `HeroStarfield`: khoảng 30 sao (điện thoại 15) gồm chấm sáng nhiều cỡ và sao bốn cánh lóe lên rồi tắt; mỗi sao có nhịp và độ trễ riêng nên nhấp nháy so le.

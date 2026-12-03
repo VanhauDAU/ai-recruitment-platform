@@ -26,7 +26,7 @@ import AnnouncementTable from './AnnouncementTable'
 
 const PAGE_SIZE = 20
 const DEFAULT_ORDERING = '-updated_at'
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'public_id', label: 'Mã thông báo' },
   { key: 'internal_name', label: 'Tên vận hành' },
   { label: 'Surface', value: (row) => row.surfaces },
@@ -204,7 +204,7 @@ export default function AdminAnnouncementManagement() {
             <>
               <DataActions
                 rows={rows}
-                columns={CSV_COLUMNS}
+                columns={EXPORT_COLUMNS}
                 filename={`thong-bao-trang-${list.page}`}
                 exportLabel={`Xuất ${rows.length} thông báo của trang ${list.page}`}
                 onRefresh={() => listQuery.refetch()}

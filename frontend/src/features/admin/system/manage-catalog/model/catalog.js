@@ -80,7 +80,7 @@ export const BENEFIT_CATEGORIES = [
   { value: 'other', label: m.admin_catalog_benefit_other() },
 ]
 
-// Cấu hình từng danh mục nhỏ: trường phụ khi thêm/sửa, cách hiển thị lượt dùng, có sắp thứ tự không, tên file CSV.
+// Cấu hình từng danh mục nhỏ: trường phụ khi thêm/sửa, cách hiển thị lượt dùng, có sắp thứ tự không, tên file Excel.
 export const LOOKUPS = {
   benefits: {
     title: () => m.admin_catalog_tab_benefits(),

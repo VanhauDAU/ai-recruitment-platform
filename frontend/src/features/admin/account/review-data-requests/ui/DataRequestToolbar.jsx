@@ -23,7 +23,7 @@ const QUICK_FILTERS = {
   cancelled: { status: 'cancelled', sla: '', export_active: '' },
 }
 
-const csvColumns = () => [
+const exportColumns = () => [
   { key: 'public_id', label: m.admin_privacy_csv_id() },
   { label: m.admin_privacy_csv_account_id(), value: (row) => row.account.public_id },
   { label: m.admin_privacy_csv_email(), value: (row) => row.account.email },
@@ -109,7 +109,7 @@ export default function DataRequestToolbar({ list, filters, summary, rows, onRef
         end={(
           <DataActions
             rows={rows}
-            columns={csvColumns()}
+            columns={exportColumns()}
             filename={`yeu-cau-du-lieu-ca-nhan-trang-${list.page}`}
             exportLabel={m.admin_privacy_export_csv_scope({ count: rows.length, page: list.page })}
             onRefresh={onRefresh}

@@ -17,7 +17,7 @@ import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, Toolbar } from '@/shared/ui/layout'
 import { useReportParams } from '../model/use-report-params'
-import { JOB_REPORT_CSV_COLUMNS, jobReportColumns } from './job-report-columns'
+import { JOB_REPORT_EXPORT_COLUMNS, jobReportColumns } from './job-report-columns'
 import { ReportResolution } from './JobReportCells'
 import JobReportDecisionDialog from './JobReportDecisionDialog'
 
@@ -102,7 +102,7 @@ export default function JobReportQueue() {
               )}
               <DataActions
                 rows={reportsQuery.data?.results || []}
-                columns={JOB_REPORT_CSV_COLUMNS}
+                columns={JOB_REPORT_EXPORT_COLUMNS}
                 filename={`bao-cao-tin-tuyen-dung-trang-${list.page}`}
                 onRefresh={() => reportsQuery.refetch()}
                 refreshing={reportsQuery.isFetching}

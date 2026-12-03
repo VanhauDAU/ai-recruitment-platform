@@ -24,7 +24,7 @@ import TagMergeDialog from './TagMergeDialog'
 const PAGE_SIZE = 20
 const TITLE = 'Quản lý thẻ bài viết'
 const visibilityLabel = (tag) => (tag.is_active ? m.admin_blog_tag_visible() : m.admin_blog_tag_hidden())
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'name', label: m.admin_blog_tag_csv_name() },
   { key: 'slug', label: m.admin_blog_tag_csv_slug() },
   { key: 'post_count', label: m.admin_blog_tag_csv_posts() },
@@ -146,7 +146,7 @@ export default function BlogTagManagement() {
         end={(
           <DataActions
             rows={pageRows}
-            columns={CSV_COLUMNS}
+            columns={EXPORT_COLUMNS}
             filename={`the-bai-viet-trang-${page}`}
             onRefresh={() => tagsQuery.refetch()}
             refreshing={tagsQuery.isFetching}

@@ -4,16 +4,24 @@ Both hold aggregate figures only (no candidate personal data), so exporting
 needs the workspace gate but not candidate-data access.
 """
 
-from io import BytesIO
 from uuid import uuid4
 
 from django.core.cache import cache
 from django.template.loader import render_to_string
-from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from rest_framework.exceptions import ValidationError
 
+from common.files.xlsx_report import (
+    DATE,
+    INT,
+    MONEY,
+    PERCENT,
+    Column,
+    Sheet,
+    build_report_xlsx,
+    exported_at_text,
+)
 from common.pdf.browser import PdfRenderingError, render_html_pdf
 
 from .health import HEALTH_STATUS_LABELS, campaign_health
@@ -137,88 +145,113 @@ def _overview_rows(report):
         (_('Đã chi (VNĐ)'), budget['spent']),
         (_('Ngân sách tối đa (VNĐ)'), budget['budget_max']),
         (_('Ngân sách đã dùng (%)'), budget['used_percent']),
-        (_('Xuất lúc'), timezone.localtime().strftime('%H:%M %d/%m/%Y')),
+        (_('Xuất lúc'), exported_at_text()),
     ]
 
 
+def _vi_number(value):
+    """Số trong bảng Tổng quan (cột chữ): 1.250.000 và 6,74 theo cách viết tiếng Việt."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return value
+    text = f'{value:,.2f}'.rstrip('0').rstrip('.') if isinstance(value, float) else f'{value:,}'
+    return text.replace(',', '_').replace('.', ',').replace('_', '.')
+
+
 def build_xlsx(report):
-    from openpyxl import Workbook
-    from openpyxl.styles import Font
+    campaign = report['campaign']
+    meta = [
+        (_('Đơn vị'), campaign.company.display_name),
+        (_('Chiến dịch'), f'{campaign.name} ({campaign.public_id})'),
+        (_('Thời gian chạy'), report['period']),
+        (_('Thời gian xuất'), exported_at_text()),
+    ]
 
-    workbook = Workbook()
-    bold = Font(bold=True)
+    def sheet(name, title, columns, rows):
+        return Sheet(
+            name=name, title=f'{title} · {campaign.name}', columns=columns, rows=rows, meta=meta
+        )
 
-    def sheet(title, header, rows, first=False):
-        worksheet = workbook.active if first else workbook.create_sheet()
-        worksheet.title = title
-        if header:
-            worksheet.append(header)
-            for cell in worksheet[1]:
-                cell.font = bold
-        for row in rows:
-            worksheet.append(['' if value is None else value for value in row])
-        for column in worksheet.columns:
-            width = max(len(str(cell.value or '')) for cell in column)
-            worksheet.column_dimensions[column[0].column_letter].width = min(max(width + 2, 10), 60)
-
-    sheet(_('Tổng quan'), None, _overview_rows(report), first=True)
-    sheet(
-        _('Phễu'),
-        [_('Bước'), _('Số hồ sơ'), _('% so với ứng tuyển')],
+    # Bỏ tên/mã/thời gian (đã ở khối thông tin) và dòng "Xuất lúc" của bản PDF.
+    overview = [(label, _vi_number(value)) for label, value in _overview_rows(report)[3:-1]]
+    return build_report_xlsx(
         [
-            (str(STAGE_LABELS[row['stage']]), row['count'], row['percent_of_applications'])
-            for row in report['health']['funnel']
-        ],
+            sheet(
+                _('Tổng quan'),
+                _('Báo cáo chiến dịch tuyển dụng'),
+                [Column(_('Chỉ số')), Column(_('Giá trị'))],
+                overview,
+            ),
+            sheet(
+                _('Phễu'),
+                _('Phễu tuyển dụng'),
+                [
+                    Column(_('Bước')),
+                    Column(_('Số hồ sơ'), INT),
+                    Column(_('So với ứng tuyển'), PERCENT),
+                ],
+                [
+                    (str(STAGE_LABELS[row['stage']]), row['count'], row['percent_of_applications'])
+                    for row in report['health']['funnel']
+                ],
+            ),
+            sheet(
+                _('Nguồn và chi phí'),
+                _('Nguồn ứng viên và chi phí'),
+                [
+                    Column(_('Nguồn')),
+                    Column(_('Người bấm'), INT),
+                    Column(_('Hồ sơ'), INT),
+                    Column(_('Tỷ lệ nộp'), PERCENT),
+                    Column(_('Trúng tuyển'), INT),
+                    Column(_('Đã chi'), MONEY),
+                    Column(_('Chi phí/hồ sơ'), MONEY),
+                    Column(_('Chi phí/trúng tuyển'), MONEY),
+                ],
+                [
+                    (
+                        row['label'],
+                        row['unique_clicks'],
+                        row['applications'],
+                        row['apply_rate'],
+                        row['hires'],
+                        row['cost'],
+                        row['cost_per_application'],
+                        row['cost_per_hire'],
+                    )
+                    for row in report['channels']['rows']
+                ],
+            ),
+            sheet(
+                _('Theo ngày'),
+                _('Hồ sơ nhận theo ngày'),
+                [Column(_('Ngày'), DATE), Column(_('Hồ sơ'), INT)],
+                [(row['date'], row['applications']) for row in report['daily']],
+            ),
+            sheet(
+                _('Tin tuyển dụng'),
+                _('Tin tuyển dụng trong chiến dịch'),
+                [
+                    Column(_('Tin')),
+                    Column(_('Trạng thái')),
+                    Column(_('Cần tuyển'), INT),
+                    Column(_('Hạn nộp'), DATE),
+                    Column(_('Hồ sơ'), INT),
+                    Column(_('Trúng tuyển'), INT),
+                ],
+                [
+                    (
+                        job['title'],
+                        str(JOB_STATUS.get(job['status'], job['status'])),
+                        job['number_of_vacancies'],
+                        job['deadline'],
+                        job['current_applications'],
+                        job['hires'],
+                    )
+                    for job in report['jobs']
+                ],
+            ),
+        ]
     )
-    sheet(
-        _('Nguồn và chi phí'),
-        [
-            _('Nguồn'),
-            _('Người bấm'),
-            _('Hồ sơ'),
-            _('Tỷ lệ nộp (%)'),
-            _('Trúng tuyển'),
-            _('Đã chi'),
-            _('Chi phí/hồ sơ'),
-            _('Chi phí/trúng tuyển'),
-        ],
-        [
-            (
-                row['label'],
-                row['unique_clicks'],
-                row['applications'],
-                row['apply_rate'],
-                row['hires'],
-                row['cost'],
-                row['cost_per_application'],
-                row['cost_per_hire'],
-            )
-            for row in report['channels']['rows']
-        ],
-    )
-    sheet(
-        _('Theo ngày'),
-        [_('Ngày'), _('Hồ sơ')],
-        [(row['date'].strftime('%d/%m/%Y'), row['applications']) for row in report['daily']],
-    )
-    sheet(
-        _('Tin tuyển dụng'),
-        [_('Tin'), _('Trạng thái'), _('Cần tuyển'), _('Hạn nộp'), _('Hồ sơ'), _('Trúng tuyển')],
-        [
-            (
-                job['title'],
-                str(JOB_STATUS.get(job['status'], job['status'])),
-                job['number_of_vacancies'],
-                job['deadline'].strftime('%d/%m/%Y') if job['deadline'] else '',
-                job['current_applications'],
-                job['hires'],
-            )
-            for job in report['jobs']
-        ],
-    )
-    buffer = BytesIO()
-    workbook.save(buffer)
-    return buffer.getvalue()
 
 
 def _daily_bars(daily):

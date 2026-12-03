@@ -8,8 +8,8 @@ import ClaimActions from './ClaimActions'
 
 const CAPTION = 'text-xs text-fg-muted'
 
-/** Cột CSV của hàng chờ tên miền: chữ thuần, cùng nhãn với bảng. */
-export const DOMAIN_CLAIM_CSV_COLUMNS = [
+/** Cột Excel của hàng chờ tên miền: chữ thuần, cùng nhãn với bảng. */
+export const DOMAIN_CLAIM_EXPORT_COLUMNS = [
   { key: 'domain', label: m.admin_company_domain_csv_domain() },
   { key: 'company_name', label: m.admin_company_domain_csv_company() },
   { key: 'company_tax_code', label: m.admin_company_domain_csv_tax_code() },

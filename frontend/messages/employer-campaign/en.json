@@ -1066,7 +1066,10 @@
   "employer_campaign_export_pdf_error": "Couldn't create the PDF. Try again in a few minutes.",
   "employer_campaign_export_error": "Couldn't download the report. Please try again.",
   "employer_campaign_export_aria": "Download campaign report",
-  "employer_campaign_export_download": "Download {format}",
+  "employer_campaign_export_button": "Export report",
+  "employer_campaign_export_pending": "Preparing report…",
+  "employer_campaign_export_xlsx_hint": "Detailed figures, one sheet per section",
+  "employer_campaign_export_pdf_hint": "Presentation with charts, for sharing or printing",
   "employer_campaign_candidates_none": "No candidates yet",
   "employer_campaign_candidates_count": [
     {
@@ -1160,11 +1163,11 @@
   "employer_campaign_list_new_count": "{count} new",
   "employer_campaign_list_csv_hired": "Hired",
   "employer_campaign_list_csv_headcount": "Target",
-  "employer_campaign_list_export_scope": "Export {count} campaigns on page {page} as CSV",
-  "employer_campaign_jobs_export": "Export the {count} jobs shown as CSV",
+  "employer_campaign_list_export_scope": "Export {count} campaigns on page {page} to Excel",
+  "employer_campaign_jobs_export": "Export the {count} jobs shown to Excel",
   "employer_campaign_activity_csv_time": "Time",
   "employer_campaign_activity_csv_event": "Event",
   "employer_campaign_activity_csv_subject": "Subject",
   "employer_campaign_activity_csv_actor": "Performed by",
-  "employer_campaign_activity_export_scope": "Export {count} activities on page {page} as CSV"
+  "employer_campaign_activity_export_scope": "Export {count} activities on page {page} to Excel"
 }

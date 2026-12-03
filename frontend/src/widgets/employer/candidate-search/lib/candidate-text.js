@@ -32,8 +32,8 @@ export function languageText(item) {
 /** Một dòng học vấn ("Trường – Ngành"). */
 export const educationText = (item) => [item.title, item.subtitle].filter(Boolean).join(' – ')
 
-// CSV của trang kết quả: đúng các trường thẻ ẩn danh đã hiện (không họ tên, liên hệ hay tệp CV).
-export const CANDIDATE_CSV_COLUMNS = [
+// Excel của trang kết quả: đúng các trường thẻ ẩn danh đã hiện (không họ tên, liên hệ hay tệp CV).
+export const CANDIDATE_EXPORT_COLUMNS = [
   { key: 'code', label: m.employer_workspace_search_csv_code() },
   { key: 'score', label: m.employer_workspace_search_csv_score() },
   { label: m.employer_workspace_search_csv_level(), value: (candidate) => fitLevelLabel(candidate.level) },

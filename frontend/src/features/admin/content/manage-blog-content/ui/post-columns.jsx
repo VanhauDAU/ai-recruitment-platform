@@ -60,7 +60,7 @@ export function postColumns({ onAction }) {
   ]
 }
 
-export const POST_CSV_COLUMNS = [
+export const POST_EXPORT_COLUMNS = [
   { key: 'public_id', label: 'Mã bài viết' },
   { key: 'title', label: 'Tiêu đề' },
   { label: 'Danh mục', value: (post) => post.category?.name },

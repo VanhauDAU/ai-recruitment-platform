@@ -26,7 +26,7 @@ function statusOf(account) {
   return ['locked', 'neutral', m.admin_access_status_locked()]
 }
 
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'full_name', label: m.admin_access_invite_name() },
   { key: 'email', label: m.admin_access_invite_email() },
   { label: m.admin_access_col_level(), value: (account) => (account.admin_access?.is_superuser ? m.admin_access_level_superuser() : m.admin_access_level_admin()) },
@@ -120,7 +120,7 @@ export default function AdminsTab({ page, onPage, openInvite = false }) {
           <>
             <DataActions
               rows={accounts}
-              columns={CSV_COLUMNS}
+              columns={EXPORT_COLUMNS}
               filename={`quan-tri-vien-trang-${page}`}
               exportLabel={m.admin_access_export({ count: accounts.length, page })}
               onRefresh={() => query.refetch()}

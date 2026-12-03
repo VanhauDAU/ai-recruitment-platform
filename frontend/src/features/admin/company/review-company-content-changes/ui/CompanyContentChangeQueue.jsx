@@ -36,7 +36,7 @@ const STATUS_OPTIONS = [
   { value: 'reviewed', label: 'Đã xem', tone: 'success' },
   { value: 'all', label: 'Tất cả' },
 ]
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { label: m.admin_content_change_csv_company(), value: (row) => row.company?.name },
   { label: m.admin_content_change_csv_sections(), value: (row) => row.sections.map((section) => SECTION_LABELS[section] || section) },
   { key: 'actor_email', label: m.admin_content_change_csv_actor() },
@@ -190,7 +190,7 @@ export default function CompanyContentChangeQueue({ companyPublicId }) {
         end={(
           <DataActions
             rows={query.data?.results || []}
-            columns={CSV_COLUMNS}
+            columns={EXPORT_COLUMNS}
             filename={`thay-doi-noi-dung-cong-ty-trang-${page}`}
             onRefresh={() => query.refetch()}
             refreshing={query.isFetching}

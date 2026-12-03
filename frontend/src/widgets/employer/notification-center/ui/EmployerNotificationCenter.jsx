@@ -34,7 +34,7 @@ const NAV_ITEMS = [
   ...EMPLOYER_EVENT_CATEGORIES,
   { value: SYSTEM, countKey: SYSTEM, icon: BellRingIcon, label: m.employer_workspace_event_category_system() },
 ]
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'created_at', label: m.employer_workspace_csv_time() },
   { label: m.employer_workspace_csv_category(), value: (item) => eventCategory(item.category).label },
   { key: 'title', label: m.employer_workspace_notifications_csv_title() },
@@ -117,7 +117,7 @@ export default function EmployerNotificationCenter() {
         )}
         <DataActions
           rows={page?.results}
-          columns={CSV_COLUMNS}
+          columns={EXPORT_COLUMNS}
           filename={`thong-bao-trang-${list.page}`}
           exportLabel={m.employer_workspace_export_scope({ count: page?.results?.length || 0, page: list.page })}
           onRefresh={() => feedQuery.refetch()}

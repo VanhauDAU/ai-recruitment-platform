@@ -57,7 +57,7 @@ export const knowledgeColumns = () => [
   },
 ]
 
-export const knowledgeCsvColumns = () => [
+export const knowledgeExportColumns = () => [
   { key: 'public_id', label: m.admin_knowledge_list_csv_code() },
   { key: 'title', label: m.admin_knowledge_list_csv_title() },
   { label: m.admin_knowledge_list_col_category(), value: (row) => row.category?.name },

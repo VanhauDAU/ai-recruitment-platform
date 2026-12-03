@@ -24,7 +24,7 @@ import { PLACEMENT_LABELS, PLACEMENT_TIPS, SCHEDULE_TAGS, bannerName } from '../
 import BannerFormSheet from './BannerFormSheet'
 import BannerRow from './BannerRow'
 
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { label: m.admin_banner_name(), value: bannerName },
   { label: m.admin_banner_kind(), value: (banner) => BANNER_KIND_LABELS[banner.kind]?.() || banner.kind },
   { label: m.admin_banner_company(), value: (banner) => banner.company?.company_name },
@@ -104,7 +104,7 @@ export default function BannerManager({ renderPreview }) {
           <>
             <DataActions
               rows={banners}
-              columns={CSV_COLUMNS}
+              columns={EXPORT_COLUMNS}
               filename={`banner-${placement.replaceAll('_', '-')}`}
               exportLabel={m.admin_banner_export({ count: banners.length })}
               onRefresh={() => query.refetch()}

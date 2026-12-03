@@ -1,6 +1,6 @@
 import { m } from '@/shared/config/i18n'
 import { MAIN_SITE_DOMAIN } from '@/shared/config/portals'
-import { columnValue, currentPageTitle, EXPORT_BRAND, tableCellText } from '@/shared/lib/admin-csv'
+import { columnValue, currentPageTitle, EXPORT_BRAND, tableCellText } from '@/shared/lib/table-export'
 import { formatDayMonthYear } from '@/shared/lib/date-time'
 
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
@@ -85,7 +85,7 @@ function whenLogoReady(frameDocument) {
 /**
  * In danh sách thành một tài liệu riêng thay vì in cả khung ứng dụng: dải nhận diện ProCV (logo,
  * tên miền), tiêu đề, thời điểm in, số dòng, bảng; chân mỗi trang ghi nguồn và số trang. Dựng
- * trong iframe ẩn, chờ logo tải rồi gọi hộp thoại in của trình duyệt. Cột như CSV.
+ * trong iframe ẩn, chờ logo tải rồi gọi hộp thoại in của trình duyệt. Cột như Excel.
  */
 export function printTable({ title = currentPageTitle(), rows, columns }) {
   if (!rows?.length || !columns?.length) return false

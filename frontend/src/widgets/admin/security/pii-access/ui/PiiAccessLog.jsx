@@ -41,7 +41,7 @@ const COLUMNS = [
 ]
 
 // Cùng các trường bảng đang hiện; không xuất metadata thô.
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'created_at', label: m.admin_security_col_time() },
   { key: 'user_email', label: m.admin_pii_col_actor() },
   { label: m.admin_pii_col_resource(), value: (row) => RESOURCES[row.metadata?.resource]?.() ?? row.metadata?.resource },
@@ -83,7 +83,7 @@ export default function PiiAccessLog() {
               {list.hasFilters && <Button variant="ghost" onClick={list.clear}>{m.admin_security_clear_filters()}</Button>}
               <DataActions
                 rows={rows}
-                columns={CSV_COLUMNS}
+                columns={EXPORT_COLUMNS}
                 filename={`truy-cap-du-lieu-ca-nhan-trang-${list.page}`}
                 exportLabel={m.admin_pii_export({ count: rows.length, page: list.page })}
                 onRefresh={() => query.refetch()}

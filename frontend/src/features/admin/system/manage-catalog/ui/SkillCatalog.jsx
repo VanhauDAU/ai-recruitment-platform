@@ -29,7 +29,7 @@ import {
   skillListParams,
   skillOrdering,
 } from '../model/catalog'
-import { SKILL_CSV_COLUMNS, skillColumns } from './skill-columns'
+import { SKILL_EXPORT_COLUMNS, skillColumns } from './skill-columns'
 import SkillDrawer from './SkillDrawer'
 import SkillGroupsModal from './SkillGroupsModal'
 import SkillMergeModal from './SkillMergeModal'
@@ -178,7 +178,7 @@ export default function SkillCatalog() {
         dataActions={(
           <DataActions
             rows={skills}
-            columns={SKILL_CSV_COLUMNS}
+            columns={SKILL_EXPORT_COLUMNS}
             filename={`ky-nang-trang-${list.page}`}
             onRefresh={() => Promise.all([skillsQuery.refetch(), summaryQuery.refetch()])}
             refreshing={skillsQuery.isFetching || summaryQuery.isFetching}

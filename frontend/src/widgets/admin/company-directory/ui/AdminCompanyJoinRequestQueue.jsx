@@ -18,7 +18,7 @@ import { Panel, Toolbar } from '@/shared/ui/layout'
 
 const PAGE_SIZE = 20
 const reviewerLabel = (row) => (row.awaiting_admin ? m.admin_join_request_reviewer_admin() : m.admin_join_request_reviewer_owner())
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'requester_name', label: m.admin_join_request_csv_requester() },
   { key: 'requester_email', label: m.admin_join_request_csv_email() },
   { key: 'requester_position', label: m.admin_join_request_csv_position() },
@@ -119,7 +119,7 @@ export default function AdminCompanyJoinRequestQueue({ companyPublicId }) {
         end={(
           <DataActions
             rows={query.data?.results || []}
-            columns={CSV_COLUMNS}
+            columns={EXPORT_COLUMNS}
             filename={`yeu-cau-tham-gia-cong-ty-trang-${page}`}
             onRefresh={() => query.refetch()}
             refreshing={query.isFetching}

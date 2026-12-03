@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Clock, Eye, Inbox, TrendingUp } from 'lucide-react'
 import { campaignKeys, getCampaignHealth } from '@/entities/campaign/campaign'
-import { CampaignReportExport } from '@/features/employer/campaign/export-campaign-report'
 import { m } from '@/shared/config/i18n'
 import { formatDate, formatMoney, formatNumber } from '@/shared/lib/format'
 import HelpTip from '@/shared/ui/HelpTip'
@@ -90,17 +89,14 @@ function StatusBanner({ campaign, health }) {
             </p>
           )}
         </div>
-        <div className="flex flex-col gap-3 sm:items-end">
-          <div className="flex flex-col sm:items-end">
-            <span className="text-xs text-fg-muted">
-              {m.employer_campaign_funnel_accepted()}
-              <HelpTip label={m.employer_campaign_health_hired_help_label()}>{m.employer_campaign_health_hired_help()}</HelpTip>
-            </span>
-            <strong className="text-3xl font-semibold text-fg tabular-nums">
-              {health.accepted}<small className="text-base font-medium text-fg-subtle">/{health.headcount || '—'}</small>
-            </strong>
-          </div>
-          <CampaignReportExport campaign={campaign} />
+        <div className="flex flex-col sm:items-end">
+          <span className="text-xs text-fg-muted">
+            {m.employer_campaign_funnel_accepted()}
+            <HelpTip label={m.employer_campaign_health_hired_help_label()}>{m.employer_campaign_health_hired_help()}</HelpTip>
+          </span>
+          <strong className="text-3xl font-semibold text-fg tabular-nums">
+            {health.accepted}<small className="text-base font-medium text-fg-subtle">/{health.headcount || '—'}</small>
+          </strong>
         </div>
       </div>
     </Panel>

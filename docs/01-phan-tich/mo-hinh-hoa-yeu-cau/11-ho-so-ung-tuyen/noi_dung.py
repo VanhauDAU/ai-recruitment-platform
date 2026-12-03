@@ -1,7 +1,7 @@
 TEN = "chức năng quản lý hồ sơ ứng tuyển"
 MO_TA = [
     ("Xem danh sách hồ sơ ứng tuyển", "Nhà tuyển dụng", "Xem hồ sơ theo tin, chiến dịch, trạng thái", "Có quyền đọc dữ liệu ứng viên (đã duyệt xác thực, DPA hiện hành)", "Danh sách hồ sơ hiện hành của các tin do NTD đăng"),
-    ("Xuất danh sách hồ sơ", "Nhà tuyển dụng", "Tải danh sách hồ sơ dạng CSV", "Có quyền đọc dữ liệu ứng viên", "Tệp CSV"),
+    ("Xuất danh sách hồ sơ", "Nhà tuyển dụng", "Tải danh sách hồ sơ dạng Excel", "Có quyền đọc dữ liệu ứng viên", "Tệp CSV"),
     ("Xem CV ứng viên", "Nhà tuyển dụng", "Đọc bản chụp CV đã nộp", "Hồ sơ thuộc tin của NTD", "CV hiển thị; hồ sơ mới chuyển Đã xem, ứng viên được báo"),
     ("Tải CV ứng viên", "Nhà tuyển dụng", "Tải CV về máy", "Hồ sơ thuộc tin của NTD", "Tệp PDF; ứng viên được báo CV đã được tải"),
     ("Đổi trạng thái hồ sơ", "Nhà tuyển dụng", "Chuyển hồ sơ sang Phù hợp, Phỏng vấn, Nhận hoặc Không phù hợp", "Bước chuyển hợp lệ (chỉ đi tiến)", "Trạng thái mới, thông báo hẹn công bố sau 5 phút"),

@@ -7,8 +7,8 @@ import { ReportActions } from './JobReportCells'
 
 const STATUS_TONES = { pending: 'warning', upheld: 'danger', dismissed: 'success' }
 
-/** Cột CSV của hàng chờ báo cáo tin: chữ thuần, cùng nhãn với bảng. */
-export const JOB_REPORT_CSV_COLUMNS = [
+/** Cột Excel của hàng chờ báo cáo tin: chữ thuần, cùng nhãn với bảng. */
+export const JOB_REPORT_EXPORT_COLUMNS = [
   { key: 'job_title', label: m.admin_report_csv_job() },
   { key: 'company_name', label: m.admin_report_csv_company() },
   { key: 'reason_label', label: m.admin_report_csv_reason() },

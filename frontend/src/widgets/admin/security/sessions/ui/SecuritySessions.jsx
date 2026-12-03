@@ -23,7 +23,7 @@ import { authMethodLabel, PORTAL_OPTIONS } from './portal-options'
 
 const PAGE_SIZE = 20
 const HISTORY_URL = adminPath('/bao-mat/nhat-ky?tab=events&kind=login_success,login_failed')
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'user_email', label: m.admin_sessions_col_account() },
   { label: m.admin_sessions_kill_portal(), value: (row) => PORTAL_OPTIONS.find((item) => item.value === row.portal)?.label || row.portal },
   { key: 'device_label', label: m.admin_sessions_col_device() },
@@ -139,7 +139,7 @@ export default function SecuritySessions() {
             <>
               <DataActions
                 rows={sessions}
-                columns={CSV_COLUMNS}
+                columns={EXPORT_COLUMNS}
                 filename={`phien-dang-nhap-trang-${list.page}`}
                 exportLabel={m.admin_sessions_export({ count: sessions.length, page: list.page })}
                 onRefresh={() => Promise.all([query.refetch(), summary.refetch()])}

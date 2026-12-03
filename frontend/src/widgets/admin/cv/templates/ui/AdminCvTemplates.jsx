@@ -20,7 +20,7 @@ import CreateTemplateModal from './CreateTemplateModal'
 import LayoutSchematic from './LayoutSchematic'
 
 const GRID = 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
-const CSV_COLUMNS = [
+const EXPORT_COLUMNS = [
   { key: 'name', label: m.admin_cv_col_name() },
   { label: m.admin_cv_col_status(), value: (row) => (TEMPLATE_STATUSES[row.lifecycle_status] || TEMPLATE_STATUSES.draft).label() },
   { label: m.admin_cv_layout(), value: (row) => RENDERER_CONTRACTS[currentRendererKey(row)]?.label || m.admin_cv_no_layout() },
@@ -144,7 +144,7 @@ export default function AdminCvTemplates() {
           <>
             <DataActions
               rows={filtered}
-              columns={CSV_COLUMNS}
+              columns={EXPORT_COLUMNS}
               filename="mau-cv"
               exportLabel={m.admin_cv_templates_export({ count: filtered.length })}
               onRefresh={() => query.refetch()}

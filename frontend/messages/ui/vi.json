@@ -69,11 +69,13 @@
   "ui_cv_file_failed": "Không thể hiển thị tệp CV",
   "ui_cv_uploaded": "CV tải lên",
   "ui_data_refresh": "Tải lại dữ liệu",
-  "ui_data_export_page": "Xuất CSV trang hiện tại",
+  "ui_data_export_page": "Xuất Excel trang hiện tại",
   "ui_data_export_empty": "Không có dữ liệu để xuất",
   "ui_data_print": "In danh sách hoặc lưu PDF",
   "ui_data_print_empty": "Không có dữ liệu để in",
+  "ui_data_export_scope": "{count} dòng đang hiện trên màn hình (theo bộ lọc, sắp xếp và trang hiện tại)",
+  "ui_data_export_failed": "Chưa xuất được tệp Excel, hãy thử lại.",
+  "ui_data_print_short": "In",
   "ui_print_meta": "{count} dòng · In lúc {time}",
-  "ui_csv_meta": "{count} dòng · Xuất lúc {time}",
   "ui_print_footer": "Xuất từ {brand} · {site}"
 }
