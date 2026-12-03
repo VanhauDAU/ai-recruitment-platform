@@ -1,8 +1,8 @@
 import { CloudUploadIcon, FileTextIcon, Trash2Icon } from 'lucide-react'
-import { Spin } from 'antd'
 import { getUploadStatePresentation } from '@/shared/api/upload-session'
 import { UPLOAD_CHOICE_ID } from '../model/use-apply-form'
 import { Button } from '@/shared/ui/core'
+import BrandLoader from '@/shared/ui/BrandLoader'
 
 /** Lựa chọn "tải tệp CV mới từ máy"; `children` là form liên hệ hiện khi đang chọn. */
 export default function UploadChoice({
@@ -42,7 +42,7 @@ export default function UploadChoice({
         />
         <div className="af-upload__main">
           <span className="af-upload__title">
-            {uploading ? <Spin size="small" /> : <CloudUploadIcon className="af-upload__icon" />}
+            {uploading ? <BrandLoader size={28} /> : <CloudUploadIcon className="af-upload__icon" />}
             Tải CV từ máy tính hoặc kéo thả
           </span>
           <span className="af-upload__hint">PDF, DOCX dưới 5MB</span>

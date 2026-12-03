@@ -1,10 +1,9 @@
 import { CircleCheckIcon, DownloadIcon, LoaderCircleIcon, RotateCwIcon } from 'lucide-react'
-import { Modal, Progress } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { createCvPdfExport, downloadCvPdf, getCvPdfExport, retryCvPdfExport } from '@/entities/cv/cv'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { message } from '@/shared/lib/toast'
-import { Alert, Button } from '@/shared/ui/core'
+import { Alert, Button, Dialog, Progress } from '@/shared/ui/core'
 
 
 /** Tạo PDF từ phiên bản đã lưu rồi tải về; `renderTrigger` đổi kiểu nút theo nơi đặt. */
@@ -73,7 +72,7 @@ export default function CvDownloadButton({ publicId, versionPublicId, title, ren
           Tải về
         </Button>
       )}
-      <Modal open={open} footer={null} onCancel={() => setOpen(false)} centered width={480}>
+      <Dialog className="[--ds-dialog-width:480px]" open={open} onClose={() => setOpen(false)} centered>
         <div className="px-2 py-4 text-center">
           {job?.status === 'completed' && !error ? (
             <CircleCheckIcon fill="currentColor" stroke="#fff" className="text-5xl" />
@@ -84,12 +83,12 @@ export default function CvDownloadButton({ publicId, versionPublicId, title, ren
             {job?.status === 'completed' ? 'CV đã sẵn sàng!' : 'Đang chuẩn bị CV của bạn'}
           </h3>
           <p className="mt-2 text-sm text-slate-500">PDF được tạo từ đúng phiên bản vừa lưu trên máy chủ.</p>
-          <Progress className="mt-5" percent={progress} showInfo={false} strokeColor="var(--brand-primary)" />
+          <Progress className="mt-5" value={progress} label="Tiến độ tạo PDF" />
           {error && <Alert className="mt-4 text-left" tone="error" title={error} />}
           {(error || job?.status === 'failed') && <Button className="mt-4" icon={<RotateCwIcon />} loading={submitting} onClick={retry}>Thử lại</Button>}
           {job?.status === 'completed' && <Button className="mt-4" onClick={() => setOpen(false)}>Đóng</Button>}
         </div>
-      </Modal>
+      </Dialog>
     </>
   )
 }

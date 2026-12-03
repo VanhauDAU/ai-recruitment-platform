@@ -1,7 +1,6 @@
 // Modal ứng tuyển: compose UI từ model hook + các section component.
 // Nghiệp vụ (load CV, upload, validate, submit) nằm ở ../model/use-apply-form.
 import { ChevronDownIcon, CircleAlertIcon, FolderIcon, ShieldCheckIcon } from 'lucide-react'
-import { Checkbox, Modal, Select, Spin } from 'antd'
 import { CvChoice } from '@/entities/cv/cv'
 import { DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
 import { INITIAL_VISIBLE_CVS, UPLOAD_CHOICE_ID, useApplyForm } from '../model/use-apply-form'
@@ -9,7 +8,8 @@ import ContactFields from './ContactFields'
 import CoverLetterField from './CoverLetterField'
 import UploadChoice from './UploadChoice'
 import './apply-form.css'
-import { Alert, Button } from '@/shared/ui/core'
+import { Alert, Button, Checkbox, Combobox, Dialog } from '@/shared/ui/core'
+import BrandLoader from '@/shared/ui/BrandLoader'
 
 export default function ApplyForJobModal({
   open,
@@ -47,24 +47,17 @@ export default function ApplyForJobModal({
   )
 
   return (
-    <Modal
+    <Dialog
       title={(
-        <div className="af-head">
-          <h2 className="af-head__title">Ứng tuyển</h2>
-          {jobTitle && <p className="af-head__job">{jobTitle}</p>}
-        </div>
+        <span className="af-head">
+          <span className="af-head__title">Ứng tuyển</span>
+          {jobTitle && <span className="af-head__job">{jobTitle}</span>}
+        </span>
       )}
       open={open}
-      onCancel={onClose}
-      destroyOnHidden
-      footer={null}
-      width={620}
+      onClose={onClose}
       centered
-      styles={{
-        body: { padding: 0 },
-        container: { borderRadius: 8, overflow: 'hidden', padding: 0 },
-        header: { padding: '12px 20px 10px', margin: 0, borderBottom: '1px solid #f1f2f4' },
-      }}
+      className="af-modal [--ds-dialog-width:620px]"
     >
       <div className="af-scroll">
         {isReapplication && (
@@ -84,7 +77,7 @@ export default function ApplyForJobModal({
 
           <div className="af-list" role="radiogroup" aria-label="CV ứng tuyển">
             {form.loadingCvs ? (
-              <div className="af-loading"><Spin /></div>
+              <div className="af-loading"><BrandLoader size={40} /></div>
             ) : (
               form.visibleCvs.map((cv) => (
                 <CvChoice
@@ -132,18 +125,13 @@ export default function ApplyForJobModal({
             <h3 id="preferred-location-heading" className="af-label">
               Địa điểm làm việc mong muốn <span className="af-required">*</span>
             </h3>
-            <Select
-              mode="multiple"
+            <Combobox
+              multiple
               aria-label="Địa điểm làm việc mong muốn"
               className="af-control"
               value={form.preferredLocationIds}
               onChange={form.setPreferredLocationIds}
-              open={form.locationDropdownOpen}
-              onOpenChange={form.setLocationDropdownOpen}
-              onSelect={() => form.setLocationDropdownOpen(false)}
               options={form.locationOptions}
-              showSearch={false}
-              maxTagCount="responsive"
               placeholder="Chọn địa điểm bạn muốn làm việc"
             />
           </section>
@@ -167,12 +155,12 @@ export default function ApplyForJobModal({
 
       <div className="af-footer">
         <div className="af-consents">
-          <Checkbox checked={form.allowAiAnalysis} onChange={(event) => form.setAllowAiAnalysis(event.target.checked)}>
+          <Checkbox checked={form.allowAiAnalysis} onChange={form.setAllowAiAnalysis}>
             Cho phép {siteName} sử dụng <span className="af-underline">công nghệ AI</span> để phân tích độ phù hợp CV của bạn với tin này và hiển thị kết quả cho nhà tuyển dụng
           </Checkbox>
           <Checkbox
             checked={form.dataProcessingConsent}
-            onChange={(event) => form.setDataProcessingConsent(event.target.checked)}
+            onChange={form.setDataProcessingConsent}
           >
             Tôi đã đọc và đồng ý với <span className="af-underline">&quot;Thỏa thuận sử dụng dữ liệu cá nhân&quot;</span> của Nhà tuyển dụng
             <span className="af-required"> *</span>
@@ -189,6 +177,6 @@ export default function ApplyForJobModal({
           Nộp hồ sơ ứng tuyển
         </Button>
       </div>
-    </Modal>
+    </Dialog>
   )
 }

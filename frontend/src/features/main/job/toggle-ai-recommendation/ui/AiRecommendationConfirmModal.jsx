@@ -1,8 +1,7 @@
-import { Modal } from 'antd'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
 import AiPolicyLink from './AiPolicyLink'
-import { Button } from '@/shared/ui/core'
+import { Button, Dialog } from '@/shared/ui/core'
 
 const BUTTON = '!h-11 !rounded-full !font-bold sm:!h-12'
 
@@ -15,18 +14,18 @@ export default function AiRecommendationConfirmModal({ mode, saving = false, onC
   const enabling = mode === 'enable'
 
   return (
-    <Modal
+    <Dialog
       open={Boolean(mode)}
       centered
-      width={560}
       closable={enabling}
-      maskClosable={!saving}
-      onCancel={onCancel}
+      dismissible={!saving}
+      onClose={onCancel}
+      className="[--ds-dialog-width:560px]"
       title={<span className="text-lg font-bold text-slate-900 sm:text-xl">
         {enabling ? m.candidate_reco_enable_title() : m.candidate_reco_disable_title()}
       </span>}
       footer={(
-        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="mt-2 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
           {enabling ? (
             <>
               <Button className={BUTTON} onClick={onCancel} disabled={saving}>{m.candidate_reco_enable_cancel()}</Button>
@@ -53,6 +52,6 @@ export default function AiRecommendationConfirmModal({ mode, saving = false, onC
           </>
         )}
       </p>
-    </Modal>
+    </Dialog>
   )
 }

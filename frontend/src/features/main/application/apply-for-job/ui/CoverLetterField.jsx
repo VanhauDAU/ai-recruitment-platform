@@ -1,6 +1,6 @@
 import { SquarePenIcon } from 'lucide-react'
-import { Input } from 'antd'
 import { memo, useState } from 'react'
+import { Textarea } from '@/shared/ui/core'
 
 /**
  * Thư giới thiệu giữ chữ đang gõ trong state riêng, chỉ báo giá trị mới nhất qua
@@ -26,7 +26,7 @@ function CoverLetterField({ valueRef, lastCoverLetter }) {
           </button>
         )}
       </div>
-      <Input.TextArea
+      <Textarea
         aria-label="Thư giới thiệu"
         className="af-control"
         value={value}

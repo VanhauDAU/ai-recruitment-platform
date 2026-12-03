@@ -1,6 +1,6 @@
 import { MailIcon, RotateCwIcon } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { Form, Input, Modal, Radio, Select } from 'antd'
+import { Form, Input, Radio, Select } from 'antd'
 import { useEffect } from 'react'
 import { JobCategoryTreePicker } from '@/entities/job/job'
 import { locationQueries } from '@/entities/system/location'
@@ -14,7 +14,7 @@ import {
   jobAlertFormValues,
   jobAlertPayload,
 } from '../model/job-alert-form'
-import { Alert, Button } from '@/shared/ui/core'
+import { Alert, Button, Dialog } from '@/shared/ui/core'
 
 const POPUP_CLASS_NAME = '!rounded-xl !p-1 !shadow-lg [&_.ant-select-item-option]:!rounded-lg'
 
@@ -56,10 +56,9 @@ export default function JobAlertFormModal({
   }
 
   return (
-    <Modal
+    <Dialog dismissible={!saving}
       open={open}
-      title={<div className="text-center text-lg font-bold text-slate-800">{title}</div>}
-      width={720}
+      title={<div className="[--ds-dialog-width:720px] text-center text-lg font-bold text-slate-800">{title}</div>}
       style={{ maxWidth: 'calc(100vw - 20px)', top: 12 }}
       styles={{
         body: { maxHeight: 'calc(100vh - 180px)', overflowY: 'auto' },
@@ -69,10 +68,7 @@ export default function JobAlertFormModal({
           gap: 12,
         },
       }}
-      destroyOnHidden
-      mask={{ closable: !saving }}
-      closable={!saving}
-      onCancel={handleCancel}
+      onClose={handleCancel}
       okText={editing ? 'Lưu thay đổi' : 'Tạo thông báo'}
       cancelText="Hủy"
       confirmLoading={saving}
@@ -236,6 +232,6 @@ export default function JobAlertFormModal({
           Chỉ gửi việc làm mới khớp tiêu chí tới email đăng nhập đã xác thực; địa chỉ này không được chia sẻ với nhà tuyển dụng.
         </p>
       </Form>
-    </Modal>
+    </Dialog>
   )
 }

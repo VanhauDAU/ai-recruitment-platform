@@ -1,9 +1,8 @@
-import { Modal } from 'antd'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { CvChoice } from '@/entities/cv/cv'
 import { ProcvMascot } from '@/shared/ui/mascot'
-import { Alert, Button, LoadingState, SkeletonBlock } from '@/shared/ui/core'
+import { Alert, Button, Dialog, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 import { analysisErrorCopy, isAnalysisActive, requestErrorCopy } from '../model/job-fit'
 import { useJobFit } from '../model/use-job-fit'
 import JobFitResult from './JobFitResult'
@@ -84,7 +83,7 @@ export default function JobFitDialog({ job, onClose, onApply }) {
   }
 
   return (
-    <Modal open centered rootClassName={`jf-modal${showResult ? ' jf-modal--result' : ''}`} title="Độ phù hợp của CV với tin này" onCancel={onClose} footer={null} width={720} destroyOnHidden>
+    <Dialog className={`[--ds-dialog-width:720px] jf-modal${showResult ? ' jf-modal--result' : ''}`} open centered title="Độ phù hợp của CV với tin này" onClose={onClose}>
       <div className={`jf-dialog${showResult ? ' jf-dialog--result' : ''}`}>
         {showPicker ? (
           <CvPicker
@@ -117,6 +116,6 @@ export default function JobFitDialog({ job, onClose, onApply }) {
           />
         )}
       </div>
-    </Modal>
+    </Dialog>
   )
 }

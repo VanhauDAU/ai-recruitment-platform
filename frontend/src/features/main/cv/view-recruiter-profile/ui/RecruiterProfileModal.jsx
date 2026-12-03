@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { Grid, Modal, Tabs } from 'antd'
 import { ExtractedProfile } from '@/entities/application/job-fit'
 import { FittedCvPreview, getCvOwnerView, UploadedCvPages } from '@/entities/cv/cv'
 import { m } from '@/shared/config/i18n'
-import { LoadingState, SkeletonBlock } from '@/shared/ui/core'
+import { Dialog, LoadingState, SkeletonBlock, Tabs } from '@/shared/ui/core'
 import { getCvExtractedProfile } from '../api/recruiter-profile.api'
 import './recruiter-profile.css'
+import { useMediaQuery } from '@/shared/hooks/use-media-query'
+import { useState } from 'react'
 
 const POLL_MS = 3000
 const FAILED_COPY = {
@@ -64,9 +65,10 @@ function ProfileColumn({ cv }) {
 
 /** Hai cột: CV bên trái, hồ sơ trích xuất từ CV đó bên phải. Màn hẹp chuyển thành hai tab. */
 export default function RecruiterProfileModal({ cv, onClose }) {
-  const wide = Grid.useBreakpoint().lg
+  const wide = useMediaQuery('(min-width: 992px)')
+  const [tab, setTab] = useState('profile')
   return (
-    <Modal open title={m.candidate_recruiter_profile_title({ title: cv.title })} onCancel={onClose} footer={null} width={1040} destroyOnHidden>
+    <Dialog className="[--ds-dialog-width:1040px]" open title={m.candidate_recruiter_profile_title({ title: cv.title })} onClose={onClose}>
       {wide ? (
         <div className="rp-columns">
           <section aria-label="CV" className="rp-cv"><CvColumn cv={cv} /></section>
@@ -74,12 +76,14 @@ export default function RecruiterProfileModal({ cv, onClose }) {
         </div>
       ) : (
         <Tabs
+          value={tab}
+          onChange={setTab}
           items={[
-            { key: 'profile', label: m.candidate_recruiter_profile_tab_profile(), children: <ProfileColumn cv={cv} /> },
-            { key: 'cv', label: m.candidate_recruiter_profile_tab_cv(), children: <div className="rp-cv"><CvColumn cv={cv} /></div> },
+            { value: 'profile', label: m.candidate_recruiter_profile_tab_profile(), content: <ProfileColumn cv={cv} /> },
+            { value: 'cv', label: m.candidate_recruiter_profile_tab_cv(), content: <div className="rp-cv"><CvColumn cv={cv} /></div> },
           ]}
         />
       )}
-    </Modal>
+    </Dialog>
   )
 }

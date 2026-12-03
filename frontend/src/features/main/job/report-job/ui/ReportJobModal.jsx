@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { Form, Input, Modal, Select } from 'antd'
+import { Form, Input, Select } from 'antd'
 import { useEffect } from 'react'
 import {
   JOB_REPORT_REASON_OPTIONS,
@@ -7,7 +7,7 @@ import {
 } from '@/entities/job/job-report'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
-import { Button } from '@/shared/ui/core'
+import { Button, Dialog } from '@/shared/ui/core'
 
 export default function ReportJobModal({
   jobPublicId,
@@ -52,21 +52,15 @@ export default function ReportJobModal({
   }
 
   return (
-    <Modal
+    <Dialog dismissible={!mutation.isPending}
       centered
-      closable={!mutation.isPending}
-      destroyOnHidden
-      footer={null}
-      keyboard={!mutation.isPending}
-      mask={{ closable: !mutation.isPending }}
-      onCancel={handleClose}
+      onClose={handleClose}
       open={open}
       title={(
-        <h2 className="m-0 text-center text-xl font-bold text-[var(--brand-primary)] sm:text-2xl">
+        <h2 className="[--ds-dialog-width:600px] m-0 text-center text-xl font-bold text-[var(--brand-primary)] sm:text-2xl">
           Phản ánh tin tuyển dụng không chính xác
         </h2>
       )}
-      width={600}
     >
       <p className="mx-auto mb-5 max-w-xl text-center text-sm leading-6 text-slate-600">
         Hãy tìm hiểu kỹ về nhà tuyển dụng và công việc bạn ứng tuyển. Nếu thấy
@@ -138,6 +132,6 @@ export default function ReportJobModal({
           </Button>
         </div>
       </Form>
-    </Modal>
+    </Dialog>
   )
 }

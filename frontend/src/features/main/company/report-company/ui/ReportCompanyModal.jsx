@@ -1,10 +1,10 @@
 import { useMutation } from '@tanstack/react-query'
-import { Form, Input, Modal, Radio, Select } from 'antd'
+import { Form, Input, Radio, Select } from 'antd'
 import { useEffect } from 'react'
 import { COMPANY_REPORT_REASON_OPTIONS, submitCompanyReport } from '@/entities/company/company-report'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { message } from '@/shared/lib/toast'
-import { Alert, Button } from '@/shared/ui/core'
+import { Alert, Button, Dialog } from '@/shared/ui/core'
 
 const DETAIL_MAX_LENGTH = 2000
 const OTHER_DETAIL_MIN_LENGTH = 10
@@ -51,17 +51,11 @@ export default function ReportCompanyModal({ company, sections = [], open, onClo
   }
 
   return (
-    <Modal
+    <Dialog dismissible={!mutation.isPending}
       centered
-      closable={!mutation.isPending}
-      destroyOnHidden
-      footer={null}
-      keyboard={!mutation.isPending}
-      mask={{ closable: !mutation.isPending }}
-      onCancel={close}
+      onClose={close}
       open={open}
-      title={<h2 className="m-0 text-lg font-bold text-slate-900">Báo cáo thông tin công ty</h2>}
-      width={560}
+      title={<h2 className="[--ds-dialog-width:560px] m-0 text-lg font-bold text-slate-900">Báo cáo thông tin công ty</h2>}
     >
       <p className="mb-5 rounded-lg bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700">
         <strong className="mr-2 font-semibold text-slate-900">Công ty:</strong>
@@ -126,6 +120,6 @@ export default function ReportCompanyModal({ company, sections = [], open, onClo
           </Button>
         </div>
       </Form>
-    </Modal>
+    </Dialog>
   )
 }

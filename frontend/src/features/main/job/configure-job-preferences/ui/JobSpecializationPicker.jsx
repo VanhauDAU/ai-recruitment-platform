@@ -1,12 +1,12 @@
 import { CheckIcon, ChevronDownIcon, CircleXIcon, ListIcon, SearchIcon } from 'lucide-react'
-import { Checkbox, Input, Modal } from 'antd'
+import { Checkbox, Input } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import {
   buildJobPreferenceTaxonomy,
   MAX_DESIRED_SPECIALIZATIONS,
   selectionState,
 } from '../model/specialization-limit'
-import { Button } from '@/shared/ui/core'
+import { Button, Dialog } from '@/shared/ui/core'
 
 function normalize(value) {
   return String(value || '').toLocaleLowerCase('vi-VN')
@@ -114,12 +114,10 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
       </div>
 
       {open && (
-        <Modal
+        <Dialog
           open
-          footer={null}
-          onCancel={() => setOpen(false)}
-          title={<div><span>Chọn vị trí chuyên môn</span><span className="ml-2 text-sm font-normal text-slate-400">Có thể chọn {maxSelections} vị trí trong danh mục</span></div>}
-          width={900}
+          onClose={() => setOpen(false)}
+          title={<div><span>Chọn vị trí chuyên môn</span><span className="[--ds-dialog-width:900px] ml-2 text-sm font-normal text-slate-400">Có thể chọn {maxSelections} vị trí trong danh mục</span></div>}
           style={{ maxWidth: 'calc(100vw - 24px)', top: 12 }}
           className="[&_.ant-modal-body]:!p-0"
         >
@@ -168,7 +166,7 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
               <div className="flex items-center justify-between gap-3 sm:justify-end"><span className="text-sm text-slate-500">Đã chọn {selectedIds.size}/{maxSelections}</span><div className="flex gap-2"><Button onClick={() => setOpen(false)}>Hủy</Button><Button variant="primary" onClick={apply}>Xác nhận</Button></div></div>
             </div>
           </div>
-        </Modal>
+        </Dialog>
       )}
     </div>
   )
