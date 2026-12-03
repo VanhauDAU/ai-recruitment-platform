@@ -23,6 +23,7 @@ def react_to_message(user, role, public_id, message_id, emoji):
             public_id=message_id,
             seq__gt=conversation.cleared_seq(role),
             erased_at__isnull=True,
+            recalled_at__isnull=True,
         )
         .exclude(kind=Message.Kind.SYSTEM)
         .first()

@@ -5,6 +5,7 @@ import {
   setActiveConversation,
   systemMessageText,
   useMessageReaction,
+  useMessageRecall,
   useSendMessage,
 } from '@/entities/messaging/conversation'
 import { m } from '@/shared/config/i18n'
@@ -16,6 +17,7 @@ import { useConversationThread } from '../model/use-conversation-thread'
 import { useMarkRead } from '../model/use-mark-read'
 import MessageContent, { CARD_KINDS } from './MessageContent'
 import { ReactionBadge, ReactionPicker } from './MessageReactions'
+import RecallButton from './RecallButton'
 
 // Cách đáy dưới ngưỡng này thì tin mới tự cuộn xuống; xa hơn là người dùng đang đọc lại.
 const STICK_THRESHOLD_PX = 120
@@ -49,7 +51,7 @@ function Welcome({ conversation }) {
  * Message history of one conversation: day separators, bubbles grouped by side,
  * cards by kind, older pages when scrolling up (position kept), "Đã xem" under my
  * last read message, reactions (picker beside each delivered bubble while the
- * conversation is open). Mount with `key={conversation.public_id}` to reset scroll.
+ * conversation is open), unsend on my bubble for 60 seconds. Mount with `key={conversation.public_id}` to reset scroll.
  */
 export default function MessageThread({ portal, conversation, typing = false, renderCvActions, renderInterviewActions, ref }) {
   const conversationId = conversation.public_id
@@ -57,6 +59,7 @@ export default function MessageThread({ portal, conversation, typing = false, re
   const { retry } = useSendMessage(portal, conversationId)
   const react = useMessageReaction(portal, conversationId)
   const onReact = conversation.can_send ? react : null
+  const recall = useMessageRecall(portal, conversationId)
   const { messages } = thread
   const scrollRef = useRef(null)
   const topRef = useRef(null)
@@ -150,7 +153,9 @@ export default function MessageThread({ portal, conversation, typing = false, re
                 </Fragment>
               )
             }
-            const card = CARD_KINDS.has(message.kind)
+            // Tin đã thu hồi/xóa chỉ còn một dòng chữ trong bong bóng, kể cả khi vốn là thẻ.
+            const gone = message.recalled || message.erased
+            const card = CARD_KINDS.has(message.kind) && !gone
             const time = <time className="pc-msg__time" dateTime={message.created_at}>{formatClockTime(message.created_at)}</time>
             const content = (
               <MessageContent
@@ -163,17 +168,18 @@ export default function MessageThread({ portal, conversation, typing = false, re
               />
             )
             const counterpart = conversation.counterpart || {}
-            const reactable = onReact && message.public_id && !message.erased
+            const reactable = onReact && message.public_id && !gone
             const bubble = (
               <div className={`pc-msg ${message.mine ? 'pc-msg--mine' : 'pc-msg--theirs'}${grouped ? ' pc-msg--grouped' : ''}`}>
                 <div className="pc-msg__main">
                   {card ? content : (
-                    <div className={`pc-msg__bubble${message.status === 'failed' ? ' pc-msg__bubble--failed' : ''}`}>
+                    <div className={`pc-msg__bubble${message.status === 'failed' ? ' pc-msg__bubble--failed' : ''}${gone ? ' pc-msg__bubble--gone' : ''}`}>
                       <span className="pc-msg__text">{content}</span>
                       {time}
                     </div>
                   )}
                   {reactable && <ReactionPicker message={message} onReact={onReact} />}
+                  {message.mine && <RecallButton message={message} onRecall={recall} />}
                 </div>
                 <ReactionBadge message={message} peerName={counterpart.name} onReact={onReact} />
                 {card && time}

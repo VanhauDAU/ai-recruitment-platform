@@ -32,6 +32,7 @@ from ...services import (
     present_conversation,
     present_message,
     react_to_message,
+    recall_message,
     send_attachment,
     send_message,
     set_conversation_block,
@@ -276,6 +277,21 @@ class ConversationMessageReactionView(PortalView):
         message = react_to_message(
             request.user, self.role, public_id, message_id, serializer.validated_data['emoji']
         )
+        return Response(present_message(message, self.role))
+
+
+@extend_schema(
+    tags=['messaging'],
+    summary='Thu hồi tin mình gửi với cả hai phía (trong 60 giây sau khi gửi)',
+    request=None,
+    responses={200: OpenApiTypes.OBJECT},
+)
+class ConversationMessageRecallView(PortalView):
+    throttle_classes = with_account_write_cap(WriteScopedRateThrottle)
+    throttle_scope = 'chat_recall'
+
+    def post(self, request, public_id, message_id):
+        message = recall_message(request.user, self.role, public_id, message_id)
         return Response(present_message(message, self.role))
 
 

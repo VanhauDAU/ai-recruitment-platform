@@ -120,6 +120,8 @@ export const CARD_KINDS = new Set(['job', 'cv', 'file', 'image', 'interview'])
 
 /** Body of one message by `kind`; text is plain (links become anchors, never HTML). */
 export default function MessageContent({ portal, conversationId, message, renderCvActions, renderInterviewActions, onMediaLoad }) {
+  if (message.recalled) return message.mine ? m.connect_message_recalled_mine() : m.connect_message_recalled()
+  if (message.erased) return m.connect_message_erased()
   if (message.kind === 'job' && message.job) return <JobCard portal={portal} job={message.job} />
   if (message.kind === 'cv' && message.cv) {
     return <CvCard portal={portal} conversationId={conversationId} message={message} renderCvActions={renderCvActions} />

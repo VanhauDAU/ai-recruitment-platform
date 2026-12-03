@@ -139,5 +139,12 @@
   "connect_tab_jobs": "Applied jobs",
   "connect_tab_menu": "Account",
   "connect_notifications_empty_hint": "Interview invitations sent in your chats, schedule changes and reminders will show up here.",
-  "connect_notifications_scope": "Message notifications only"
+  "connect_notifications_scope": "Message notifications only",
+  "connect_recall": "Unsend",
+  "connect_recall_confirm": "Unsend this message? Neither side will see its content any more.",
+  "connect_recall_failed": "Couldn't unsend the message. Please try again.",
+  "connect_message_recalled": "Message unsent",
+  "connect_message_recalled_mine": "You unsent a message",
+  "connect_message_erased": "Message no longer available",
+  "connect_preview_recalled": "Message unsent"
 }

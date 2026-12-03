@@ -139,5 +139,12 @@
   "connect_tab_jobs": "Việc đã ứng tuyển",
   "connect_tab_menu": "Tài khoản",
   "connect_notifications_empty_hint": "Lịch phỏng vấn nhà tuyển dụng gửi trong cuộc trò chuyện, thay đổi lịch và lời nhắc sẽ xuất hiện ở đây.",
-  "connect_notifications_scope": "Chỉ thông báo từ tin nhắn"
+  "connect_notifications_scope": "Chỉ thông báo từ tin nhắn",
+  "connect_recall": "Thu hồi",
+  "connect_recall_confirm": "Thu hồi tin nhắn này? Cả hai bên sẽ không xem được nội dung nữa.",
+  "connect_recall_failed": "Chưa thu hồi được tin nhắn. Hãy thử lại.",
+  "connect_message_recalled": "Tin nhắn đã được thu hồi",
+  "connect_message_recalled_mine": "Bạn đã thu hồi một tin nhắn",
+  "connect_message_erased": "Tin nhắn không còn",
+  "connect_preview_recalled": "Tin nhắn đã được thu hồi"
 }

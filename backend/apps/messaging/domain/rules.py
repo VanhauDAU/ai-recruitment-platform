@@ -10,6 +10,8 @@ TYPING_MIN_INTERVAL_SECONDS = 3
 INTERVIEW_ACTIONS = ('accept', 'decline', 'reschedule')
 # Bộ cảm xúc thả vào tin: cố định để không phải kiểm tra emoji tùy ý, hợp ngữ cảnh tuyển dụng.
 REACTION_EMOJIS = ('👍', '❤️', '😆', '😮', '😢', '🙏')
+# Người gửi thu hồi được tin (với cả hai phía) trong chừng này giây sau khi gửi.
+RECALL_WINDOW_SECONDS = 60
 
 
 class Role(StrEnum):
