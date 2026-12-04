@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Popup chi tiết đánh giá và bộ chọn đồng nghiệp gọn hơn
+
+- **Popup "Đánh giá Vòng N" làm lại.** Một khối điểm trung bình, tiến độ và thanh phân bố đề xuất; hai mục "Phiếu" / "Người chấm" thay cho danh sách dài; mỗi phiếu có avatar, nguồn, giờ, điểm mạnh/điểm cần lưu ý. Bỏ nút "Đóng" thừa.
+- **Hộp thoại lồng phủ mờ và đóng khi bấm ra ngoài.** Popup mở từ khung xem nhanh (hoặc hộp thoại khác) giờ có lớp nền mờ riêng; bấm ra ngoài chỉ đóng popup đó, khung bên dưới vẫn giữ.
+- **"Đồng nghiệp cùng tham gia" thu gọn mặc định.** Trong form đặt lịch chỉ còn một ô tóm tắt người đã chọn (kèm số lượng); bấm vào mở danh sách gọn mỗi người một dòng (tên, chức danh · email để phân biệt người trùng tên), cuộn trong khung nên không đẩy vỡ hộp thoại. Người chưa đủ điều kiện hiện mờ kèm lý do ngắn. Danh sách đồng nghiệp lưu tạm 1 phút thay cho 5 phút.
+
 #### Changed — Một luồng "Mời đánh giá", người nhận xem CV gốc (ADR-0042, bổ sung)
 
 - **Không gửi được đánh giá trước giờ phỏng vấn.** Link gắn vòng chỉ nhận phiếu khi buổi đã nhận và đã kết thúc; trang link báo "đọc CV trước, gửi đánh giá sau buổi" và ẩn phiếu tới lúc đó.

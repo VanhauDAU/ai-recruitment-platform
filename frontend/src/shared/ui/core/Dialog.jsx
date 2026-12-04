@@ -41,7 +41,8 @@ export default function Dialog({
       }}
     >
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className="ds-backdrop" />
+        {/* Hộp thoại lồng (mở từ hộp thoại khác) cũng phủ mờ phần ngoài; bấm nền là đóng. */}
+        <BaseDialog.Backdrop forceRender className="ds-backdrop" />
         <FieldContext value={null}>
           <BaseDialog.Popup
             initialFocus={initialFocus}

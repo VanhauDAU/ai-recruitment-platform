@@ -52,8 +52,12 @@ describe('ScheduleInterviewModal', () => {
     await pickNextMonthDay(user)
     fireEvent.change(screen.getByLabelText('Giờ bắt đầu'), { target: { value: '10:30' } })
     await user.type(screen.getByLabelText('Địa điểm'), 'Tầng 5')
-    await user.click(await screen.findByLabelText('Lan'))
+    // Bộ chọn đồng nghiệp đóng sẵn; mở ra mới thấy danh sách.
+    expect(screen.queryByLabelText('Lan')).toBeNull()
+    await user.click(await screen.findByRole('button', { name: /Chọn đồng nghiệp \(2 người\)/ }))
+    await user.click(screen.getByLabelText('Lan'))
     expect(screen.getByLabelText('Mai')).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Lan/, expanded: true })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Gửi lịch hẹn' }))
 
     await waitFor(() => expect(api.scheduleApplicationInterview).toHaveBeenCalledWith(expect.objectContaining({
