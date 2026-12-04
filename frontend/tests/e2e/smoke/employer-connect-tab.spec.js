@@ -29,6 +29,11 @@ const MESSAGE = {
   my_reaction: '', peer_reaction: '', job: null, cv: null, file: null, interview: null, system: null,
 }
 
+const APPLICATION = {
+  public_id: 'app_e2e', status: 'rejected', job_title: 'Backend Developer', candidate_name: 'Nguyễn Bình',
+  candidate_email: 'binh@example.com', applied_at: NOW, submission_number: 1, ai_match_status: '',
+}
+
 // Route ở cấp context để tab Connect mở ra cũng dùng chung mock.
 async function mockEmployerConnect(context) {
   await context.route(API_PATTERN, async (route) => {
@@ -55,6 +60,9 @@ async function mockEmployerConnect(context) {
     if (pathname === '/api/employer/conversations/unread-count/') return json({ count: 1 })
     if (pathname === `/api/employer/conversations/${CONVERSATION_ID}/`) return json(CONVERSATION)
     if (pathname === `/api/employer/conversations/${CONVERSATION_ID}/messages/`) return json({ results: [MESSAGE], has_more: false })
+    if (pathname === '/api/employer/applications/app_e2e/') return json(APPLICATION)
+    if (pathname === '/api/employer/applications/app_e2e/cv/') return json({ contact_name: 'Nguyễn Bình', contact_email: 'binh@example.com', applied_at: NOW })
+    if (pathname === '/api/employer/applications/app_e2e/history/') return json([])
     if (pathname.endsWith('/read/')) return route.fulfill({ status: 204, body: '' })
     if (['/api/auth/sessions/', '/api/employer/interviews/', '/api/employer/company/domain-claims/'].includes(pathname)) return json([])
     return json({})
@@ -80,4 +88,20 @@ test('employer opens ProCV Connect in its own full-screen tab and reuses it', { 
   // Bấm lại từ workspace: dùng lại tab Connect, không mở thêm tab.
   await Promise.all([connectTab.waitForEvent('framenavigated'), connectButton.click()])
   expect(context.pages()).toHaveLength(2)
+})
+
+test('application sheet keeps the workspace layout on the full-screen Connect page', { tag: '@responsive' }, async ({ page, context }) => {
+  await mockEmployerConnect(context)
+  await page.goto(`/tuyendung/app/procv-connect/${CONVERSATION_ID}?application=app_e2e`)
+
+  const sheet = page.getByRole('dialog').filter({ has: page.getByTestId('application-inspector') })
+  const steps = sheet.getByRole('list', { name: 'Các bước của hồ sơ' })
+  await expect(steps).toBeVisible()
+  // Trang ngoài layout workspace vẫn phải có utility của cổng NTD: các bước nằm một hàng.
+  expect(await steps.evaluate((element) => getComputedStyle(element).gridAutoFlow)).toBe('column')
+  // Màn rộng (hộp thư ba cột): Sheet chừa cột danh sách hội thoại, như workspace chừa sidebar.
+  const box = await sheet.boundingBox()
+  const width = page.viewportSize().width
+  expect(box.x).toBeCloseTo(width >= 1200 ? Math.min(Math.max(280, width / 4), 440) : 0, 0)
+  if (process.env.E2E_SHOT) await page.screenshot({ path: `${process.env.E2E_SHOT}/employer-connect-application-${width}.png` })
 })

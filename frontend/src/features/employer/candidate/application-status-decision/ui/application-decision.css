@@ -43,8 +43,8 @@
 }
 .decision-bar__hint { margin: 0; font-size: 12px; color: var(--ds-fg-faint); }
 
-/* Cột hẹp: một nút mỗi hàng. */
-@container (max-width: 300px) {
+/* Cột hẹp (điện thoại ~330px): một nút mỗi hàng để nhãn không bị cắt cạnh nhãn "Hiện tại". */
+@container (max-width: 360px) {
   .decision-bar__grid { grid-template-columns: minmax(0, 1fr); }
   .decision-pending { grid-template-columns: auto 1fr; }
   .decision-pending > .ds-btn { grid-column: 1 / -1; justify-self: start; }
