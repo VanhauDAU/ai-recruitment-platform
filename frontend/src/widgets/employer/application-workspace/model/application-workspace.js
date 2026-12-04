@@ -1,4 +1,4 @@
-import { applicationKeys } from '@/entities/application/application'
+import { applicationKeys, RECRUITER_APPLICATION_STATUS_LABELS } from '@/entities/application/application'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 
@@ -42,18 +42,26 @@ export function apiOrdering(next, current) {
   return ''
 }
 
+// Bộ lọc mà tab CV ứng tuyển của chiến dịch cũng có; "Đã kết thúc" (`closed`) chỉ trang này có.
+const CAMPAIGN_TAB_FILTERS = ['job', 'status', 'scope', 'q', 'ordering']
+
 /**
- * Nút quay lại khi trang hồ sơ mở từ một tin hoặc chiến dịch (`?job=` / `?campaign=`); mở
- * từ menu thì là hộp thư gốc, không có nút quay lại.
+ * Nút quay lại khi trang hồ sơ mở từ một chiến dịch hoặc một tin (`?campaign=` / `?job=`); mở
+ * từ menu thì là hộp thư gốc, không có nút quay lại. Chiến dịch là phạm vi ngoài (`job` khi đó
+ * là bộ lọc trong chiến dịch) nên thắng, và tab CV của chiến dịch nhận lại bộ lọc đang xem.
  */
-export function scopeBack({ job, campaign }) {
-  if (job) return { to: employerAppPath(`/tin-tuyen-dung/${encodeURIComponent(job)}`), label: m.employer_workspace_back_to_job_detail() }
+export function scopeBack(filters) {
+  const { job, campaign } = filters
   if (campaign) {
+    const params = new URLSearchParams({ active_tab: 'apply_cv' })
+    CAMPAIGN_TAB_FILTERS.forEach((key) => filters[key] && params.set(key, filters[key]))
+    if (!RECRUITER_APPLICATION_STATUS_LABELS[params.get('status')]) params.delete('status')
     return {
-      to: employerAppPath(`/chien-dich/${encodeURIComponent(campaign)}?active_tab=apply_cv`),
+      to: employerAppPath(`/chien-dich/${encodeURIComponent(campaign)}?${params}`),
       label: m.employer_workspace_back_to_campaign(),
     }
   }
+  if (job) return { to: employerAppPath(`/tin-tuyen-dung/${encodeURIComponent(job)}`), label: m.employer_workspace_back_to_job_detail() }
   return null
 }
 

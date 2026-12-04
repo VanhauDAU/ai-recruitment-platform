@@ -1,6 +1,5 @@
 import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query'
-import { Inbox } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowRightIcon, Inbox } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import {
   ApplicationStatusBadge,
@@ -18,12 +17,12 @@ import { ApplicationMatchButton } from '@/features/employer/candidate/view-appli
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
-import useDebouncedValue from '@/shared/hooks/use-debounced-value'
+import { useListParams } from '@/shared/hooks/use-list-params'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { formatNumber } from '@/shared/lib/format'
 import { toast } from '@/shared/lib/toast'
-import { Button, EmptyState, Pagination, QueryState, SearchInput, Select, TextLink } from '@/shared/ui/core'
+import { Button, EmptyState, LinkButton, Pagination, QueryState, SearchInput, Select, TextLink } from '@/shared/ui/core'
 import DataActions from '@/shared/ui/data-table/DataActions'
 import ExportButton from '@/shared/ui/data-table/ExportButton'
 import DataTable from '@/shared/ui/data-table/DataTable'
@@ -38,9 +37,19 @@ function apiOrdering(next, current) {
   if (next === 'ai_match' || next === '-ai_match') return 'ai_match'
   return 'newest'
 }
-const detailPath = (publicId, application) => employerAppPath(`/ho-so-ung-tuyen?campaign=${publicId}&application=${application.public_id}`)
+// Bộ lọc trên URL (giữ khi quay lại) và cũng là query của trang Hồ sơ ứng tuyển.
+const FILTER_KEYS = ['job', 'status', 'scope', 'q']
 
-function columns(publicId, rankingEnabled) {
+/** Trang Hồ sơ ứng tuyển của chiến dịch với đúng bộ lọc đang xem; có `application` thì mở sẵn hồ sơ đó. */
+function workspacePath(publicId, filters, ordering, application) {
+  const params = new URLSearchParams({ campaign: publicId })
+  FILTER_KEYS.forEach((key) => filters[key] && params.set(key, filters[key]))
+  if (ordering !== 'newest') params.set('ordering', ordering)
+  if (application) params.set('application', application.public_id)
+  return employerAppPath(`/ho-so-ung-tuyen?${params}`)
+}
+
+function columns(detailPath, rankingEnabled) {
   return [
     {
       key: 'candidate',
@@ -80,36 +89,30 @@ function columns(publicId, rankingEnabled) {
       key: 'actions',
       align: 'right',
       card: 'plain',
-      render: (application) => <TextLink to={detailPath(publicId, application)}>{m.employer_campaign_cv_details()}</TextLink>,
+      render: (application) => <TextLink to={detailPath(application)}>{m.employer_campaign_cv_details()}</TextLink>,
     },
   ].filter(Boolean)
 }
 
 /**
  * Tab CV ứng tuyển: hồ sơ mới nhất của chiến dịch, lọc theo tin/trạng thái/phạm vi, sắp xếp ở
- * tiêu đề cột; bấm dòng mở hồ sơ trong trang Hồ sơ ứng tuyển (không dựng lại danh sách hồ sơ).
+ * tiêu đề cột; bộ lọc nằm trên URL. Bấm dòng mở hồ sơ trong trang Hồ sơ ứng tuyển (không dựng lại
+ * danh sách hồ sơ), mang theo bộ lọc để danh sách bên đó khớp với danh sách đang xem.
  */
 export default function CampaignApplyCvPanel({ publicId }) {
   const navigate = useNavigate()
   const rankingEnabled = useSiteSettings().settings.ai_application_ranking_enabled === true
-  const [filters, setFilters] = useState({ job: '', status: '', scope: '', ordering: 'newest' })
-  const [search, setSearch] = useState('')
-  const [page, setPage] = useState(1)
-  const keyword = useDebouncedValue(search.trim(), 400)
-  const update = (next) => {
-    setFilters((current) => ({ ...current, ...next }))
-    setPage(1)
-  }
+  const list = useListParams({ keys: [...FILTER_KEYS, 'ordering'] })
+  const { filters, page } = list
+  const ordering = filters.ordering || 'newest'
+  const detailPath = (application) => workspacePath(publicId, filters, ordering, application)
   const params = {
     campaign: publicId,
     latest: 1,
     page,
     page_size: PAGE_SIZE,
-    ordering: filters.ordering,
-    ...(keyword ? { q: keyword } : {}),
-    ...(filters.job ? { job: filters.job } : {}),
-    ...(filters.scope ? { scope: filters.scope } : {}),
-    ...(filters.status ? { status: filters.status } : {}),
+    ordering,
+    ...Object.fromEntries(FILTER_KEYS.filter((key) => filters[key]).map((key) => [key, filters[key]])),
   }
   const applicationsQuery = useQuery({
     queryKey: applicationKeys.recruiterList(params),
@@ -128,16 +131,13 @@ export default function CampaignApplyCvPanel({ publicId }) {
   })
   const report = reportQuery.data || {}
   const total = applicationsQuery.data?.count || 0
-  const hasFilters = Boolean(keyword || filters.job || filters.status || filters.scope)
-  const clear = () => {
-    setSearch('')
-    update({ job: '', status: '', scope: '' })
-  }
+  const hasFilters = FILTER_KEYS.some((key) => filters[key])
+  const clear = () => list.set({ job: '', status: '', scope: '', q: '' })
 
   return (
     <Panel flush>
       <Toolbar
-        start={<SearchInput value={search} onChange={(value) => { setSearch(value); setPage(1) }} placeholder={m.employer_campaign_cv_search_placeholder()} aria-label={m.employer_campaign_cv_search_placeholder()} />}
+        start={<SearchInput value={list.search} onChange={list.setSearch} placeholder={m.employer_campaign_cv_search_placeholder()} aria-label={m.employer_campaign_cv_search_placeholder()} />}
         end={(
           <>
             {/* "Xuất danh sách CV" xuất cả bộ lọc ở server; nút ở đây chỉ tải lại và in trang đang xem. */}
@@ -157,6 +157,9 @@ export default function CampaignApplyCvPanel({ publicId }) {
             >
               {m.employer_campaign_cv_export()}
             </ExportButton>
+            <LinkButton to={workspacePath(publicId, filters, ordering)} iconRight={<ArrowRightIcon aria-hidden />}>
+              {m.employer_campaign_cv_open_workspace()}
+            </LinkButton>
           </>
         )}
       >
@@ -164,7 +167,7 @@ export default function CampaignApplyCvPanel({ publicId }) {
           <Select
             aria-label={m.employer_campaign_cv_filter_job_aria()}
             value={filters.job}
-            onChange={(job) => update({ job })}
+            onChange={(job) => list.set({ job })}
             options={[
               { value: '', label: m.employer_campaign_cv_all_jobs() },
               ...(jobsQuery.data || []).map((job) => ({ value: job.public_id, label: job.title || m.employer_campaign_untitled_job() })),
@@ -175,7 +178,7 @@ export default function CampaignApplyCvPanel({ publicId }) {
           <Select
             aria-label={m.employer_campaign_cv_filter_status_aria()}
             value={filters.status}
-            onChange={(status) => update({ status })}
+            onChange={(status) => list.set({ status })}
             options={[
               { value: '', label: m.employer_campaign_jobs_all_statuses() },
               ...RECRUITER_APPLICATION_STATUSES.map(([value, label]) => ({ value, label })),
@@ -187,7 +190,7 @@ export default function CampaignApplyCvPanel({ publicId }) {
         <FilterChips
           ariaLabel={m.employer_campaign_cv_filter_scope_aria()}
           value={filters.scope}
-          onChange={(scope) => update({ scope })}
+          onChange={(scope) => list.set({ scope })}
           items={[
             { value: 'unread', label: m.employer_campaign_cv_scope_unread(), count: report.unviewed_count || 0 },
             { value: 'unanswered', label: m.employer_campaign_cv_scope_unanswered(), count: report.unanswered_count || 0 },
@@ -209,16 +212,19 @@ export default function CampaignApplyCvPanel({ publicId }) {
         {(data) => (
           <>
             <DataTable
-              columns={columns(publicId, rankingEnabled)}
+              columns={columns(detailPath, rankingEnabled)}
               rows={data.results}
-              ordering={TABLE_ORDERING[filters.ordering] || ''}
-              onOrderingChange={(next) => update({ ordering: apiOrdering(next, filters.ordering) })}
-              onRowClick={(application) => navigate(detailPath(publicId, application))}
+              ordering={TABLE_ORDERING[ordering] || ''}
+              onOrderingChange={(next) => {
+                const value = apiOrdering(next, ordering)
+                list.set({ ordering: value === 'newest' ? '' : value })
+              }}
+              onRowClick={(application) => navigate(detailPath(application))}
               caption={m.employer_campaign_tab_apply_cv()}
             />
             {data.count > PAGE_SIZE && (
               <div className="border-t border-line px-4 py-3">
-                <Pagination page={page} pageSize={PAGE_SIZE} total={data.count} onChange={setPage} />
+                <Pagination page={page} pageSize={PAGE_SIZE} total={data.count} onChange={list.setPage} />
               </div>
             )}
           </>

@@ -357,6 +357,7 @@
     }
   ],
   "employer_campaign_cv_export": "Export CV list",
+  "employer_campaign_cv_open_workspace": "Open in Applications",
   "employer_campaign_cv_load_error": "Couldn't load applications",
   "employer_campaign_cv_empty": "No matching CVs",
   "employer_campaign_cv_col_candidate": "Candidate",

@@ -230,6 +230,7 @@
   "employer_campaign_cv_reset": "Đặt lại",
   "employer_campaign_cv_found": "Tìm thấy {count} hồ sơ ứng tuyển",
   "employer_campaign_cv_export": "Xuất danh sách CV",
+  "employer_campaign_cv_open_workspace": "Mở trong CV ứng tuyển",
   "employer_campaign_cv_load_error": "Không thể tải CV ứng tuyển",
   "employer_campaign_cv_empty": "Chưa có CV phù hợp",
   "employer_campaign_cv_col_candidate": "Ứng viên",
