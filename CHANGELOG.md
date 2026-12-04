@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Fixed — Tab "Đánh giá" ẩn vòng đã mời người chấm nhưng chưa diễn ra
+
+- Tab chỉ hiện một vòng khi vòng đã xong hoặc đã có phiếu. Vì vậy vừa mời người chấm cho một vòng sắp tới thì cả hàng của vòng (và các link trong "Chi tiết") biến mất, dù link vẫn mở được. API bảng đánh giá của hồ sơ trả thêm `invited_rounds` (các vòng còn link chưa thu hồi, chưa hết hạn), và tab hiện cả những vòng này (`isReviewStage`).
+
 #### Changed — Hộp thoại "Mời đánh giá": ô email và lời nhắn thông minh hơn
 
 - **Nhận ra đồng nghiệp.** Email người ngoài trùng một đồng nghiệp trên ProCV thì hiện "… đã có tài khoản ProCV" kèm nút *Mời như đồng nghiệp* (nhận thông báo trong app, dùng lại link còn hạn). Backend cũng tự chuyển sang mời như đồng nghiệp. Nếu đó là người phỏng vấn của vòng thì từ chối, vì người này chấm ngay trong ProCV.
