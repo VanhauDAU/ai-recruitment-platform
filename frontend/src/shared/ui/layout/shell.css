@@ -154,7 +154,8 @@
 .ds-nav__toggle:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: -2px; }
 .ds-nav__collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 200ms ease, opacity 200ms ease; }
 .ds-nav__collapse[data-open] { grid-template-rows: 1fr; opacity: 1; }
-.ds-nav__children { display: flex; min-height: 0; flex-direction: column; gap: 1px; margin: 0; padding: 2px 0 4px 30px; overflow: hidden; list-style: none; }
+.ds-nav__collapse-body { min-height: 0; overflow: hidden; }
+.ds-nav__children { display: flex; flex-direction: column; gap: 1px; margin: 0; padding: 2px 0 4px 30px; list-style: none; }
 @media (prefers-reduced-motion: reduce) { .ds-nav__collapse, .ds-nav__item { transition: none; } }
 .ds-nav__children .ds-nav__item { min-height: 32px; color: var(--nav-child-fg); font-size: 13.5px; font-weight: 400; }
 .ds-nav__children .ds-nav__item:hover { color: var(--nav-hover-fg); }
