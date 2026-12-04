@@ -49,7 +49,7 @@ def schedule_cv_thumbnail(version):
 
 
 def request_current_cv_thumbnail(*, cv, actor):
-    if cv.user_id != actor.pk or cv.is_deleted:
+    if cv.user_id != actor.pk:
         raise ValueError('This CV is unavailable.')
     current = UserCv.objects.select_related('latest_version').get(pk=cv.pk)
     if current.latest_version is None:

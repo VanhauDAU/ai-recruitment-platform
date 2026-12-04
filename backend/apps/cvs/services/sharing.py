@@ -151,7 +151,6 @@ def resolve_shared_link(
         CvSharedLink.objects.select_for_update(of=('self',))
         .filter(
             token_hash=token_hash(raw_token),
-            cv__is_deleted=False,
             cv__moderation_locked_at__isnull=True,
             revoked_at__isnull=True,
         )

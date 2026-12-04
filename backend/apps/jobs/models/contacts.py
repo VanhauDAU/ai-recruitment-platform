@@ -18,7 +18,7 @@ class JobApplicationContact(models.Model):
 
 class JobApplicationEmail(models.Model):
     contact = models.ForeignKey(
-        JobApplicationContact, on_delete=models.CASCADE, related_name='emails'
+        JobApplicationContact, on_delete=models.CASCADE, related_name='emails', db_index=False
     )
     email = models.EmailField()
     sort_order = models.PositiveSmallIntegerField(default=0)

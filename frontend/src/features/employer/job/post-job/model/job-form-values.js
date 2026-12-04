@@ -255,8 +255,8 @@ export function buildJobPayload(values) {
         sort_order: index,
       })),
     job_skills: [
-      ...requiredSkillIds.map((skill) => ({ skill, importance: 'required', weight: 1 })),
-      ...preferredSkillIds.map((skill) => ({ skill, importance: 'preferred', weight: 1 })),
+      ...requiredSkillIds.map((skill) => ({ skill, importance: 'required' })),
+      ...preferredSkillIds.map((skill) => ({ skill, importance: 'preferred' })),
     ],
     job_benefits: (values.benefit_ids || []).map((benefit, index) => ({ benefit, sort_order: index })),
     language_requirements: (values.language_requirements || [])
@@ -266,7 +266,6 @@ export function buildJobPayload(values) {
         language: item.language,
         proficiency_level: item.proficiency_level || '',
         certificate: '',
-        note: '',
         is_required: true,
         sort_order: index,
       })),

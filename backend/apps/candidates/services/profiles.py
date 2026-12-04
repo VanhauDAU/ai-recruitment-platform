@@ -28,9 +28,7 @@ def set_recruiter_visibility(profile, *, enabled, source, source_path='', cv_pub
     """Update current consent and append an immutable decision audit event."""
     if (
         cv_public_id
-        and not UserCv.objects.filter(
-            user_id=profile.user_id, public_id=cv_public_id, is_deleted=False
-        ).exists()
+        and not UserCv.objects.filter(user_id=profile.user_id, public_id=cv_public_id).exists()
     ):
         raise ValidationError({'cv_public_id': 'CV không thuộc tài khoản hiện tại.'})
     locked_profile = CandidateProfile.objects.select_for_update().get(pk=profile.pk)

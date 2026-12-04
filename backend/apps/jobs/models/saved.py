@@ -8,7 +8,10 @@ class SavedJob(models.Model):
     """Tin ứng viên bấm lưu (nút trái tim trên job card, panel "Việc làm đã lưu")."""
 
     candidate = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='saved_jobs'
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='saved_jobs',
+        db_index=False,
     )
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='saved_by')
     created_at = models.DateTimeField(auto_now_add=True)

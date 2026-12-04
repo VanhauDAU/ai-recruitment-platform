@@ -181,7 +181,7 @@ class JobAdmin(admin.ModelAdmin):
 
 @admin.register(JobSkill)
 class JobSkillAdmin(admin.ModelAdmin):
-    list_display = ['job', 'skill', 'importance', 'weight']
+    list_display = ['job', 'skill', 'importance']
     list_filter = ['importance']
 
 

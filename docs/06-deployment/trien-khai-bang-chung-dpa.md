@@ -11,21 +11,19 @@ candidate/admin approval khi policy hiện hành chưa được cấu hình chí
 EMPLOYER_DPA_POLICY_VERSION=2026-08
 EMPLOYER_DPA_DOCUMENT_SHA256=<sha256 lowercase của đúng nội dung pháp lý đã phát hành>
 EMPLOYER_DPA_DOCUMENT_URL=https://example.com/legal/employer-dpa/2026-08
-EMPLOYER_DPA_GRACE_DAYS=30
 ```
 
 - Hash phải tính từ artifact pháp lý bất biến, không hash URL hoặc label.
 - Production fail startup nếu version/hash/HTTPS URL thiếu hoặc sai.
-- Production fail startup nếu grace khác đúng 30 ngày đã được phê duyệt.
 - Cấu hình version/hash mới làm acceptance cũ thành `outdated` ngay; candidate
-  data và admin approval fail closed, workspace vẫn theo ma trận grace đã chốt.
+  data và admin approval fail closed, workspace vẫn mở.
 
 ## Trình tự deploy
 
 1. Sao lưu PostgreSQL Docker/staging theo runbook hiện hành.
-2. Deploy code và chạy migrations `employers.0039_employer_dpa_acceptance`,
-   `employers.0040_recruiter_dpa_grace`. Migration chỉ tạo schema, tuyệt đối
-   không tạo evidence, deadline hoặc hold từ `RecruiterProfile.dpa_accepted_at`.
+2. Deploy code và chạy migrations. Migration chỉ tạo schema, tuyệt đối không tạo
+   evidence từ `RecruiterProfile.dpa_accepted_at`. Thời gian ân hạn (`grace`) và
+   hold tự động khi quá hạn đã bỏ ngày 04/12/2026 vì không có công cụ rollout.
 3. Cấu hình exact artifact version/hash/URL và restart backend.
 4. Kiểm tra `GET /api/employer/me/`: legacy timestamp trả
    `legacy_unversioned`; policy trả `available=true`.

@@ -192,7 +192,7 @@ describe('campaign channels', () => {
     mocks.getCampaignChannelReport.mockResolvedValue({
       rows: [
         { key: 'chn_1', label: 'Nhóm IT Hà Nội', kind: 'facebook_group', unique_clicks: 10, applications: 2, apply_rate: 20, hires: 1, cost: 2000000, cost_per_application: 1000000, cost_per_hire: 2000000 },
-        { key: 'organic:applied', label: 'Tự tìm thấy trên ProCV', kind: 'organic', unique_clicks: null, applications: 1, apply_rate: null, hires: 0, cost: 0, cost_per_application: null, cost_per_hire: null },
+        { key: 'organic', label: 'Tự tìm thấy trên ProCV', kind: 'organic', unique_clicks: null, applications: 1, apply_rate: null, hires: 0, cost: 0, cost_per_application: null, cost_per_hire: null },
       ],
       totals: { applications: 3, hires: 1, cost: 2000000, cost_per_application: 666667, cost_per_hire: 2000000, budget_used_percent: 20 },
     })

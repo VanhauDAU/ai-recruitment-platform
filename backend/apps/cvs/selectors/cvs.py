@@ -5,7 +5,7 @@ from ..models import CvDraft, CvExport, CvSharedLink, CvVersion, UserCv
 
 def candidate_cvs_queryset(user):
     return (
-        UserCv.objects.filter(user=user, is_deleted=False)
+        UserCv.objects.filter(user=user)
         .select_related(
             'template',
             'position',
@@ -31,7 +31,6 @@ def candidate_cv_versions_queryset(user, cv_public_id):
         CvVersion.objects.filter(
             cv__user=user,
             cv__public_id=cv_public_id,
-            cv__is_deleted=False,
         )
         .exclude(
             version_kind=CvVersion.VersionKind.APPLICATION_SNAPSHOT,

@@ -232,63 +232,6 @@ def apply_verification_hold(scope, *, reason, actor):
     return hold, created
 
 
-def apply_dpa_hold(scope, *, rollout_id, actor=None):
-    """Apply the single DPA-source hold and link every current resource."""
-
-    rollout_id = rollout_id.strip()
-    if not rollout_id or len(rollout_id) > 64:
-        raise ValidationError(
-            {'code': 'DPA_ROLLOUT_ID_INVALID', 'detail': _('DPA rollout_id không hợp lệ.')}
-        )
-    hold = next(
-        (
-            item
-            for item in scope.holds
-            if item.status == EmployerComplianceHold.Status.ACTIVE
-            and item.source == EmployerComplianceHold.Source.DPA
-        ),
-        None,
-    )
-    if hold is not None and (
-        hold.reason != EmployerComplianceHold.Reason.DPA_HOLD
-        or hold.metadata.get('rollout_id') != rollout_id
-    ):
-        raise ValidationError(
-            {
-                'code': 'COMPLIANCE_HOLD_SOURCE_CONFLICT',
-                'detail': _('Nguồn DPA đã có một hold khác đang hoạt động.'),
-            }
-        )
-    created = hold is None
-    if hold is None:
-        hold = EmployerComplianceHold.objects.create(
-            recruiter=scope.recruiter,
-            source=EmployerComplianceHold.Source.DPA,
-            reason=EmployerComplianceHold.Reason.DPA_HOLD,
-            applied_by=actor,
-            metadata={
-                'rollout_id': rollout_id,
-                'grace_expires_at': (
-                    scope.recruiter.dpa_grace_expires_at.isoformat()
-                    if scope.recruiter.dpa_grace_expires_at
-                    else None
-                ),
-            },
-        )
-    EmployerComplianceHoldCampaign.objects.bulk_create(
-        [
-            EmployerComplianceHoldCampaign(hold=hold, campaign=campaign)
-            for campaign in scope.campaigns
-        ],
-        ignore_conflicts=True,
-    )
-    EmployerComplianceHoldJob.objects.bulk_create(
-        [EmployerComplianceHoldJob(hold=hold, job=job) for job in scope.jobs],
-        ignore_conflicts=True,
-    )
-    return hold, created
-
-
 def _give_back_display_time(released, *, now):
     """Jobs of a recruiter no longer held get back the time the hold hid them."""
     for hold in released:
@@ -382,7 +325,6 @@ def recruiter_has_active_compliance_hold(recruiter_id, *, source=None):
 
 __all__ = [
     'LockedVerificationScope',
-    'apply_dpa_hold',
     'apply_verification_hold',
     'lock_verification_identity',
     'lock_or_create_verification_identity',

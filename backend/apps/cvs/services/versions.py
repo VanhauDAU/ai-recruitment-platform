@@ -184,10 +184,6 @@ def update_draft(
     *, cv, actor, content_json, layout_json, style_json, expected_lock_version, client_session_id=''
 ):
     """Autosave with compare-and-swap semantics; raises on stale client state."""
-    if cv.is_deleted or cv.lifecycle_status == UserCv.LifecycleStatus.ARCHIVED:
-        from .lifecycle import CvLifecyclePolicyError
-
-        raise CvLifecyclePolicyError('Archived or deleted CVs cannot be changed.')
     validate_cv_document(
         content_json=content_json,
         layout_json=layout_json,

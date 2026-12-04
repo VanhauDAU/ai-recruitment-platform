@@ -26,7 +26,6 @@ def owner_cv_for_matching(user, public_id):
         UserCv.objects.filter(
             user=user,
             public_id=public_id,
-            deleted_at__isnull=True,
             moderation_locked_at__isnull=True,
             latest_version__isnull=False,
         )
@@ -38,9 +37,7 @@ def owner_cv_for_matching(user, public_id):
 def latest_cv_versions():
     """Phiên bản mới nhất của mọi CV còn dùng được (cho `matching_backfill`)."""
     return (
-        UserCv.objects.filter(
-            deleted_at__isnull=True, moderation_locked_at__isnull=True, latest_version__isnull=False
-        )
+        UserCv.objects.filter(moderation_locked_at__isnull=True, latest_version__isnull=False)
         .select_related('latest_version__cv')
         .order_by('pk')
     )

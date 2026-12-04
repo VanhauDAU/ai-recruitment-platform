@@ -156,13 +156,12 @@ def _claim(analysis_id):
         return analysis
 
 
-def _finish(analysis, *, status, latency_ms, result=None, error_code='', documents=(None, None)):
+def _finish(analysis, *, status, latency_ms, result=None, error_code=''):
     analysis.status = status
     analysis.result_json = result or {}
     analysis.overall_score = result['overall']['score'] if result else None
     analysis.error_code = error_code
     analysis.latency_ms = latency_ms
-    analysis.cv_document, analysis.job_document = documents
     analysis.completed_at = timezone.now()
     analysis.save(
         update_fields=[
@@ -171,8 +170,6 @@ def _finish(analysis, *, status, latency_ms, result=None, error_code='', documen
             'overall_score',
             'error_code',
             'latency_ms',
-            'cv_document',
-            'job_document',
             'completed_at',
         ]
     )
@@ -193,12 +190,10 @@ def execute_analysis(analysis_id, *, job, encoder, catalog, reranker=None):
     if analysis is None:
         return None
     started = time.monotonic()
-    documents = (None, None)
     try:
         cv_document = ensure_cv_document(analysis.cv_version, encoder=encoder, catalog=catalog)
         job_document = ensure_job_document(job, encoder=encoder)
-        documents = (cv_document, job_document)
-        for document in documents:
+        for document in (cv_document, job_document):
             if document.status == MatchDocument.Status.FAILED:
                 raise ScoringError(document.error_code or 'document_failed')
         cv_chunks, cv_vectors = _chunks(cv_document)
@@ -231,7 +226,6 @@ def execute_analysis(analysis_id, *, job, encoder, catalog, reranker=None):
             status=MatchAnalysis.Status.FAILED,
             error_code=code,
             latency_ms=round((time.monotonic() - started) * 1000),
-            documents=documents,
         )
         return analysis
     latency_ms = round((time.monotonic() - started) * 1000)
@@ -247,7 +241,6 @@ def execute_analysis(analysis_id, *, job, encoder, catalog, reranker=None):
         status=MatchAnalysis.Status.SUCCEEDED,
         result=result,
         latency_ms=latency_ms,
-        documents=documents,
     )
     return analysis
 

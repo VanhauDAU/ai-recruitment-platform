@@ -19,7 +19,6 @@ class AdminCvSerializer(serializers.ModelSerializer):
         source='get_lifecycle_status_display',
         read_only=True,
     )
-    visibility_label = serializers.CharField(source='get_visibility_display', read_only=True)
     template_name = serializers.CharField(source='template.name', allow_null=True, read_only=True)
 
     class Meta:
@@ -34,8 +33,6 @@ class AdminCvSerializer(serializers.ModelSerializer):
             'processing_status_label',
             'lifecycle_status',
             'lifecycle_status_label',
-            'visibility',
-            'visibility_label',
             'is_default',
             'updated_at',
         ]
@@ -43,7 +40,6 @@ class AdminCvSerializer(serializers.ModelSerializer):
 
 class AdminApplicationSerializer(serializers.ModelSerializer):
     status_label = serializers.CharField(source='get_status_display', read_only=True)
-    source_label = serializers.CharField(source='get_source_display', read_only=True)
     job_public_id = serializers.CharField(source='job.public_id', read_only=True)
     job_title = serializers.CharField(source='job.title', read_only=True)
     company_name = serializers.CharField(source='job.company.company_name', read_only=True)
@@ -64,8 +60,6 @@ class AdminApplicationSerializer(serializers.ModelSerializer):
             'submitted_cv_version_public_id',
             'status',
             'status_label',
-            'source',
-            'source_label',
             'applied_at',
             'viewed_at',
             'shortlisted_at',

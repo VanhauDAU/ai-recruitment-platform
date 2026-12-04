@@ -28,7 +28,7 @@ def cv_admin_overview(now=None):
     now = now or timezone.now()
     since_7, since_30 = now - timedelta(days=7), now - timedelta(days=30)
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    created = UserCv.objects.filter(is_deleted=False).aggregate(
+    created = UserCv.objects.aggregate(
         last_7=Count('pk', filter=Q(created_at__gte=since_7)),
         last_30=Count('pk', filter=Q(created_at__gte=since_30)),
         uploaded_30=Count('pk', filter=Q(created_at__gte=since_30, cv_type=UserCv.CvType.UPLOADED)),

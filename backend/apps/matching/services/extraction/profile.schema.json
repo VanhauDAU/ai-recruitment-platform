@@ -55,9 +55,6 @@
             "required",
             "preferred"
           ]
-        },
-        "weight": {
-          "type": "number"
         }
       }
     },

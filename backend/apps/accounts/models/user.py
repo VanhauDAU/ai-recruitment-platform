@@ -288,10 +288,12 @@ class AuthSession(models.Model):
     """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='auth_sessions')
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='auth_sessions', db_index=False
+    )
     # Cổng của phiên = role của tài khoản (mô hình tách tài khoản theo cổng).
     portal = models.CharField(max_length=20, choices=User.Role.choices)
-    refresh_jti = models.CharField(max_length=64, db_index=True)
+    refresh_jti = models.CharField(max_length=64, db_index=False)
     auth_method = models.CharField(max_length=20, default='password')
     # Nhà cung cấp của lần đăng nhập mạng xã hội mở phiên; rỗng nếu không phải OAuth.
     oauth_provider = models.CharField(max_length=20, blank=True)

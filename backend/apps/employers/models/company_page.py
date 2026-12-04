@@ -43,6 +43,7 @@ class CompanyPageEvent(models.Model):
         Company,
         on_delete=models.PROTECT,
         related_name='page_events',
+        db_index=False,
     )
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -112,7 +113,9 @@ class CompanyPageSettings(models.Model):
 class CompanyPinnedJob(models.Model):
     """A job the company keeps at the top of its page (at most three)."""
 
-    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='pinned_jobs')
+    company = models.ForeignKey(
+        Company, on_delete=models.CASCADE, related_name='pinned_jobs', db_index=False
+    )
     job = models.ForeignKey('jobs.Job', on_delete=models.CASCADE, related_name='company_pins')
     sort_order = models.PositiveSmallIntegerField()
     pinned_by = models.ForeignKey(

@@ -20,12 +20,17 @@ class Conversation(models.Model):
         INVITATION = 'invitation', 'Connection invitation'
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
-    job = models.ForeignKey('jobs.Job', on_delete=models.CASCADE, related_name='conversations')
+    job = models.ForeignKey(
+        'jobs.Job', on_delete=models.CASCADE, related_name='conversations', db_index=False
+    )
     company = models.ForeignKey(
-        'employers.Company', on_delete=models.CASCADE, related_name='conversations'
+        'employers.Company', on_delete=models.CASCADE, related_name='conversations', db_index=False
     )
     candidate = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='candidate_conversations'
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='candidate_conversations',
+        db_index=False,
     )
     origin = models.CharField(max_length=20, choices=Origin.choices)
     last_seq = models.PositiveIntegerField(default=0)
@@ -101,7 +106,7 @@ class Message(models.Model):
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
     conversation = models.ForeignKey(
-        Conversation, on_delete=models.CASCADE, related_name='messages'
+        Conversation, on_delete=models.CASCADE, related_name='messages', db_index=False
     )
     seq = models.PositiveIntegerField()
     sender = models.ForeignKey(
@@ -116,9 +121,6 @@ class Message(models.Model):
     body = models.TextField(blank=True)
     # Ảnh chụp thẻ (tin, CV, sự kiện hệ thống) lúc gửi: không đổi theo dữ liệu gốc.
     payload = models.JSONField(default=dict, blank=True)
-    shared_job = models.ForeignKey(
-        'jobs.Job', on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
-    )
     cv_version = models.ForeignKey(
         'cvs.CvVersion', on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
     )

@@ -33,6 +33,7 @@ class AccountStatusTransition(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name='status_transitions',
+        db_index=False,
     )
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -163,6 +164,6 @@ def account_status_resource_snapshot(user):
         snapshot['candidate'] = {
             'applications': _group_counts(applications, 'status'),
             'application_count': applications.count(),
-            'cv_count': user.cvs.filter(is_deleted=False).count(),
+            'cv_count': user.cvs.count(),
         }
     return snapshot

@@ -20,7 +20,10 @@ class SocialAccountConnection(models.Model):
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
     owner = models.ForeignKey(
-        'employers.RecruiterProfile', on_delete=models.CASCADE, related_name='social_connections'
+        'employers.RecruiterProfile',
+        on_delete=models.CASCADE,
+        related_name='social_connections',
+        db_index=False,
     )
     network = models.CharField(max_length=20, choices=NETWORK_CHOICES)
     simulated = models.BooleanField(default=False)

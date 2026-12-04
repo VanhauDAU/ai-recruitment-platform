@@ -219,7 +219,6 @@ class Command(BaseCommand):
                     default_order=order,
                     is_required=section_key in REQUIRED_SECTIONS,
                     is_default_enabled=section_key in DEFAULT_ENABLED_SECTIONS,
-                    is_draggable=True,
                     use_theme_color=section_key not in PERSONAL_INFO_SECTIONS,
                 )
         return publish_template_version(template=template, version=version)

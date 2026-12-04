@@ -68,7 +68,9 @@ class CampaignLaunchJob(models.Model):
         PUBLISH = 'publish', gettext_lazy('Đăng tin nháp')
         ATTACH = 'attach', gettext_lazy('Gắn tin đang hiển thị')
 
-    plan = models.ForeignKey(CampaignLaunchPlan, on_delete=models.CASCADE, related_name='jobs')
+    plan = models.ForeignKey(
+        CampaignLaunchPlan, on_delete=models.CASCADE, related_name='jobs', db_index=False
+    )
     job = models.ForeignKey(
         'jobs.Job', on_delete=models.CASCADE, related_name='campaign_launch_entries'
     )

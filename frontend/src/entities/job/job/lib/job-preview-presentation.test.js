@@ -44,7 +44,7 @@ describe('job preview presentation', () => {
   it('uses normalized benefits when the free-text benefit is empty', () => {
     expect(previewBenefitLines({
       benefits: '',
-      job_benefits: [{ benefit_name: 'Bảo hiểm sức khỏe', note: 'Cho cả gia đình' }],
-    })).toEqual(['Bảo hiểm sức khỏe: Cho cả gia đình'])
+      job_benefits: [{ benefit_name: 'Bảo hiểm sức khỏe' }],
+    })).toEqual(['Bảo hiểm sức khỏe'])
   })
 })

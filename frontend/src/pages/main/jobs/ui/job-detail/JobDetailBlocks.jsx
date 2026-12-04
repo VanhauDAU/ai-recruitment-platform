@@ -122,7 +122,6 @@ export function LanguageRequirementList({ items }) {
               <span>
                 {parts.join(' — ')}
                 {item.is_required === false && <span className="ml-2 rounded bg-[var(--brand-primary-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--brand-primary)]">Ưu tiên</span>}
-                {item.note && <span className="block text-xs text-gray-500">{item.note}</span>}
               </span>
             </li>
           )

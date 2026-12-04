@@ -129,7 +129,9 @@ class Post(models.Model):
         blank=True,
         help_text='URL /blog/<slug>; auto từ tiêu đề, sửa tay được để tối ưu SEO',
     )
-    category = models.ForeignKey(PostCategory, on_delete=models.PROTECT, related_name='posts')
+    category = models.ForeignKey(
+        PostCategory, on_delete=models.PROTECT, related_name='posts', db_index=False
+    )
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -303,7 +305,9 @@ class PostStatusHistory(models.Model):
     """Timeline nghiệp vụ; autosave không tạo bản ghi để tránh nhiễu."""
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
-    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name='status_history')
+    post = models.ForeignKey(
+        Post, on_delete=models.CASCADE, related_name='status_history', db_index=False
+    )
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

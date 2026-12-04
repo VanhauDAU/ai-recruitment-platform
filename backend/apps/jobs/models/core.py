@@ -139,13 +139,16 @@ class Job(models.Model):
     posted_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='posted_jobs'
     )
-    company = models.ForeignKey('employers.Company', on_delete=models.CASCADE, related_name='jobs')
+    company = models.ForeignKey(
+        'employers.Company', on_delete=models.CASCADE, related_name='jobs', db_index=False
+    )
     campaign = models.ForeignKey(
         'campaigns.RecruitmentCampaign',
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name='jobs',
+        db_index=False,
     )
     title = models.CharField(max_length=255)
     # fold_accents(title), set in save(): lets search use a GIN trigram index
@@ -253,13 +256,6 @@ class Job(models.Model):
         blank=True,
     )
     policy_held_at = models.DateTimeField(null=True, blank=True)
-    policy_hold_transition = models.ForeignKey(
-        'accounts.AccountStatusTransition',
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name='held_jobs',
-    )
     moderation_hold = models.CharField(
         max_length=24,
         choices=ModerationHold.choices,
@@ -295,13 +291,11 @@ class Job(models.Model):
 
     class Meta:
         indexes = [
-            models.Index(fields=['status']),
             models.Index(fields=['policy_hold', 'status'], name='jobs_hold_status_idx'),
             models.Index(
                 fields=['moderation_hold', 'status'],
                 name='jobs_moderation_hold_idx',
             ),
-            models.Index(fields=['posted_by'], name='jobs_job_posted_by_idx'),
             models.Index(fields=['work_type']),
             models.Index(fields=['employment_type']),
             models.Index(fields=['experience_years']),

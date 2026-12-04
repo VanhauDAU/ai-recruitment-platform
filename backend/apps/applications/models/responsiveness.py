@@ -11,7 +11,9 @@ class RecruiterResponsiveness(models.Model):
     xuống từng tin công khai. Không ai sửa tay (ADR-0027).
     """
 
-    company = models.ForeignKey('employers.Company', on_delete=models.CASCADE, related_name='+')
+    company = models.ForeignKey(
+        'employers.Company', on_delete=models.CASCADE, related_name='+', db_index=False
+    )
     recruiter = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='+'
     )

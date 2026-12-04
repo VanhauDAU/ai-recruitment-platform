@@ -17,7 +17,9 @@ class CvSharedLink(models.Model):
     """
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
-    cv = models.ForeignKey(UserCv, on_delete=models.CASCADE, related_name='shared_links')
+    cv = models.ForeignKey(
+        UserCv, on_delete=models.CASCADE, related_name='shared_links', db_index=False
+    )
     version = models.ForeignKey(CvVersion, on_delete=models.PROTECT, related_name='shared_links')
     token_hash = models.CharField(max_length=64, unique=True, editable=False)
     expires_at = models.DateTimeField(null=True, blank=True)
@@ -71,7 +73,12 @@ class CvAccessLog(models.Model):
 
     # NULL for recruiter access to an application snapshot (keyed by version).
     cv = models.ForeignKey(
-        UserCv, on_delete=models.PROTECT, null=True, blank=True, related_name='access_logs'
+        UserCv,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='access_logs',
+        db_index=False,
     )
     version = models.ForeignKey(
         CvVersion, on_delete=models.PROTECT, null=True, blank=True, related_name='access_logs'

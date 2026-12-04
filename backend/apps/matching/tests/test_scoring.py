@@ -48,10 +48,9 @@ def job_profile(
             'skill_id': 1,
             'name': 'ReactJS',
             'importance': 'required',
-            'weight': 1.0,
             'counted': True,
         },
-        {'skill_id': 2, 'name': 'Java', 'importance': 'preferred', 'weight': 1.0, 'counted': True},
+        {'skill_id': 2, 'name': 'Java', 'importance': 'preferred', 'counted': True},
     ]
     texts = [('title', 'Frontend Developer')] + [
         ('requirement', text) for text in requirement_texts
@@ -196,7 +195,6 @@ class CriteriaTests(SimpleTestCase):
                     'skill_id': 9,
                     'name': 'test tự động cho giao diện web',
                     'importance': 'required',
-                    'weight': 1.0,
                     'counted': True,
                 }
             ]
@@ -339,7 +337,7 @@ class SkillGroupTests(SimpleTestCase):
 
     def job(self, *requirements):
         skills = [
-            {'skill_id': pk, 'name': name, 'importance': 'required', 'weight': 1.0, 'counted': True}
+            {'skill_id': pk, 'name': name, 'importance': 'required', 'counted': True}
             for pk, name in ((1, 'ReactJS'), (2, 'Java'), (7, 'C#'))
         ]
         job = job_profile(skills=skills)
@@ -435,7 +433,6 @@ class RerankerTests(SimpleTestCase):
                 'skill_id': 8,
                 'name': 'CI/CD',
                 'importance': 'required',
-                'weight': 1.0,
                 'counted': True,
             }
         ]

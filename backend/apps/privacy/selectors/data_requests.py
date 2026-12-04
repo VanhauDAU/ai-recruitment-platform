@@ -198,7 +198,7 @@ def admin_data_request_context(data_request, *, now=None):
     else:
         footprint = {
             'has_profile': CandidateProfile.objects.filter(user=user).exists(),
-            'cv_count': UserCv.objects.filter(user=user, is_deleted=False).count(),
+            'cv_count': UserCv.objects.filter(user=user).count(),
             'application_count': Application.objects.filter(candidate=user).count(),
             'saved_job_count': SavedJob.objects.filter(candidate=user).count(),
             'followed_company_count': CompanyFollow.objects.filter(candidate=user).count(),

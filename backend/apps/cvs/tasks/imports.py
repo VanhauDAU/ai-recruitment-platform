@@ -47,9 +47,7 @@ def _fail_import(job_id, code):
         job.failed_at = now
         job.save(update_fields=['status', 'failure_code', 'failed_at', 'updated_at'])
         UserCv.objects.filter(pk=job.cv_id).update(
-            processing_status=UserCv.ProcessingStatus.FAILED,
-            error_message=code,
-            updated_at=now,
+            processing_status=UserCv.ProcessingStatus.FAILED, updated_at=now
         )
         duration_ms = (now - job.started_at).total_seconds() * 1000 if job.started_at else 0
         record_metric('cv_import_failure', failure_code=code)
@@ -110,9 +108,7 @@ def process_cv_import_job(job_id):
             )
             now = timezone.now()
             UserCv.objects.filter(pk=current.cv_id).update(
-                processing_status=UserCv.ProcessingStatus.ANALYZED,
-                error_message='',
-                updated_at=now,
+                processing_status=UserCv.ProcessingStatus.ANALYZED, updated_at=now
             )
             current.status = CvImportJob.Status.COMPLETED
             current.result_version = version

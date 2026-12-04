@@ -21,11 +21,6 @@ import ApplicationCvPreview from './ApplicationCvPreview'
 import ApplicationHistoryTimeline from './ApplicationHistoryTimeline'
 import MessageCandidateButton from './MessageCandidateButton'
 
-const SOURCE_LABELS = {
-  applied: m.employer_workspace_app_source_applied(),
-  recommended: m.employer_workspace_app_source_recommended(),
-  invited: m.employer_workspace_app_source_invited(),
-}
 const EYEBROW = 'm-0 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle'
 
 /** "Lần 3 · mới nhất ▾": xem lại CV và kết quả của các lần nộp trước vào cùng tin. */
@@ -152,7 +147,7 @@ export default function ApplicationInfoTab({
   const record = submission || application
   const source = application?.campaign_channel_label
     ? m.employer_workspace_app_campaign_channel({ channel: application.campaign_channel_label })
-    : SOURCE_LABELS[application?.source] || application?.source || m.employer_workspace_app_source_direct()
+    : m.employer_workspace_app_source_direct()
 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(400px,1fr)]">
@@ -239,12 +234,6 @@ export default function ApplicationInfoTab({
                   key: 'cover',
                   label: m.employer_workspace_app_cover_letter(),
                   value: <TextBlock>{application.cover_letter}</TextBlock>,
-                  full: true,
-                },
-                !readOnly && application?.candidate_note && {
-                  key: 'note',
-                  label: m.employer_workspace_app_candidate_note(),
-                  value: <TextBlock>{application.candidate_note}</TextBlock>,
                   full: true,
                 },
               ]}

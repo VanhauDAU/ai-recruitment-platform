@@ -313,12 +313,6 @@ msgstr "Removed"
 msgid "Cần tự gỡ bài"
 msgstr "Remove manually"
 
-msgid "Mời từ kho ứng viên"
-msgstr "Invited from talent pool"
-
-msgid "Gợi ý của ProCV"
-msgstr "Recommended by ProCV"
-
 msgid "Tự tìm thấy trên ProCV"
 msgstr "Found on ProCV"
 

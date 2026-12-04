@@ -20,6 +20,7 @@ class SecurityEvent(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
+        db_index=False,
     )
     identifier_hash = models.CharField(max_length=64, blank=True)
     portal = models.CharField(max_length=20, blank=True)

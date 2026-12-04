@@ -21,7 +21,7 @@ from common.vietnam_time import vietnam_today
 from ..models import CvSkill, UserCv
 
 EDUCATION_ORDER = tuple(Job.EducationLevel.values)
-# Mức 1–5 của editor → mức của `JobSkill.min_level`.
+# Mức 1–5 của editor → `CvSkill.Level`.
 SKILL_LEVELS = {
     1: CvSkill.Level.BEGINNER,
     2: CvSkill.Level.BEGINNER,
@@ -132,7 +132,7 @@ def _sync_cv_skills(cv, content_json):
     declared = declared_skills(content_json)
     matched = skills_by_names([name for name, _ in declared.values()])
     wanted = {matched[key].pk: level for key, (_, level) in declared.items() if key in matched}
-    current = {row.skill_id: row for row in cv.cv_skills.filter(source=CvSkill.Source.MANUAL)}
+    current = {row.skill_id: row for row in cv.cv_skills.all()}
     stale = [row.pk for skill_id, row in current.items() if skill_id not in wanted]
     if stale:
         CvSkill.objects.filter(pk__in=stale).delete()
@@ -145,7 +145,7 @@ def _sync_cv_skills(cv, content_json):
     if changed:
         CvSkill.objects.bulk_update(changed, ['level'])
     missing = [
-        CvSkill(cv=cv, skill_id=skill_id, level=level, source=CvSkill.Source.MANUAL)
+        CvSkill(cv=cv, skill_id=skill_id, level=level)
         for skill_id, level in wanted.items()
         if skill_id not in current
     ]

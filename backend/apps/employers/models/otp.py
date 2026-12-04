@@ -35,7 +35,10 @@ class PhoneOtp(models.Model):
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='phone_otps'
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='phone_otps',
+        db_index=False,
     )
     purpose = models.CharField(max_length=32, choices=Purpose.choices)
     channel = models.CharField(max_length=16, choices=Channel.choices, default=Channel.SMS)
@@ -104,6 +107,7 @@ class EmployerPhoneVerificationEvent(models.Model):
         null=True,
         blank=True,
         related_name='employer_phone_verification_events',
+        db_index=False,
     )
     challenge_public_id = models.CharField(max_length=50, blank=True, db_index=True)
     purpose = models.CharField(max_length=32, choices=PhoneOtp.Purpose.choices)

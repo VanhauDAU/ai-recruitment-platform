@@ -115,8 +115,6 @@ export default function EmployerDataProtectionForm() {
           currentDpaAccepted={isPlatformAccepted(profile)}
           // DPA chính thức do máy chủ cấp (khớp mã băm); chưa cấu hình thì không có liên kết.
           platformDpaUrl={policyAvailable ? policy.document_url : ''}
-          dpaStatus={profile.dpa_status}
-          graceExpiresAt={formatAgreementTime(profile.dpa_grace_expires_at)}
           agreementAcceptedAt={formatAgreementTime(profile.dpa_accepted_at)}
           dpaPolicyAvailable={policyAvailable}
           platformAgreementAccepted={platformAgreed}

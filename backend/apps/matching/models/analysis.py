@@ -3,8 +3,6 @@ from django.db import models
 
 from common.db.public_id import generate_public_id
 
-from .documents import MatchDocument
-
 
 class MatchAnalysis(models.Model):
     """Một lần phân tích độ phù hợp giữa một phiên bản CV và một tin tuyển dụng.
@@ -35,30 +33,18 @@ class MatchAnalysis(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='match_analyses',
+        db_index=False,
     )
     cv_version = models.ForeignKey(
         'cvs.CvVersion',
         on_delete=models.CASCADE,
         related_name='match_analyses',
+        db_index=False,
     )
     job = models.ForeignKey('jobs.Job', on_delete=models.CASCADE, related_name='match_analyses')
     job_content_hash = models.CharField(max_length=64)
     purpose = models.CharField(
         max_length=24, choices=Purpose.choices, default=Purpose.CANDIDATE_SELF
-    )
-    cv_document = models.ForeignKey(
-        MatchDocument,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='+',
-    )
-    job_document = models.ForeignKey(
-        MatchDocument,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='+',
     )
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.QUEUED)
     overall_score = models.PositiveSmallIntegerField(null=True, blank=True)

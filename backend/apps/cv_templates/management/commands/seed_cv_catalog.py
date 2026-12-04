@@ -44,7 +44,7 @@ class Command(BaseCommand):
             JobCategoryLocalization.objects.get_or_create(
                 category=category,
                 locale=JobCategoryLocalization.Locale.VI,
-                defaults={'display_name': category.name, 'is_active': True},
+                defaults={'display_name': category.name},
             )
             profile, _ = CvPositionProfile.objects.get_or_create(job_category=category)
             # Chỉ điền preset khi profile chưa được cấu hình, không ghi đè admin.
@@ -107,7 +107,7 @@ class Command(BaseCommand):
         names = {
             (item.category_id, item.locale): item.display_name
             for item in JobCategoryLocalization.objects.filter(
-                category__name__in=SAMPLE_POSITIONS, is_active=True
+                category__name__in=SAMPLE_POSITIONS
             )
         }
         for name in SAMPLE_POSITIONS:

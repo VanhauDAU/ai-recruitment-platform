@@ -260,7 +260,6 @@ class CvUploadApiTests(CvApiTestCase):
         cv.import_job.refresh_from_db()
         self.assertEqual(cv.processing_status, UserCv.ProcessingStatus.FAILED)
         self.assertEqual(cv.import_job.failure_code, 'scanned_pdf_ocr_unavailable')
-        self.assertNotIn('Nguyen Van Candidate', cv.error_message)
 
         with patch('apps.cvs.tasks.imports.process_cv_import_job.delay') as enqueue:
             with self.captureOnCommitCallbacks(execute=True):

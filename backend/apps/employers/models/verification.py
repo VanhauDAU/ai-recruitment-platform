@@ -128,6 +128,7 @@ class EmployerVerificationEvent(models.Model):
         EmployerVerificationCase,
         on_delete=models.CASCADE,
         related_name='events',
+        db_index=False,
     )
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -176,6 +177,7 @@ class EmployerVerificationNotification(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='+',
+        db_index=False,
     )
     event_type = models.CharField(max_length=32)
     dedupe_key = models.CharField(max_length=160)

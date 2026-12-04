@@ -93,7 +93,6 @@ def validated_cv_selection(candidate, attrs):
         cv = UserCv.objects.get(
             public_id=attrs['cv_public_id'],
             user=candidate,
-            is_deleted=False,
         )
     except UserCv.DoesNotExist as error:
         raise serializers.ValidationError(

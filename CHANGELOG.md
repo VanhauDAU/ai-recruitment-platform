@@ -8,6 +8,27 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Dọn DB: bỏ cột chết/dở dang, gọn index thừa, vector đối sánh dùng halfvec (ADR-0041)
+
+- **Dọn vector cũ**: lệnh `matching_prune_documents` (mặc định chỉ liệt kê, `--apply` mới xóa theo lô 500) xóa `MatchDocument`/`MatchChunk` không thuộc `EXTRACTOR_VERSION` và mô hình đang chạy, cùng tài liệu đã bị thay (`is_current=False`) quá 1 ngày; cảnh báo khi phiên bản đang chạy chưa backfill đủ. Bỏ FK chỉ ghi `MatchAnalysis.cv_document`/`job_document` (kết quả phân tích vẫn ở `result_json`). Runbook ở `docs/06-deployment/van-hanh-va-kill-switch.md`.
+- **halfvec**: `MatchDocument.embedding` và `MatchChunk.embedding` đổi sang `halfvec(768)` (nửa dung lượng); code đọc vẫn ép float32 như trước nên không đổi.
+- **Cột đã bỏ** (gỡ trọn chuỗi model → serializer → service → UI → test → seed):
+  - `cvs.CvSkill`: `source`, `years_experience`, `evidence_text`, `confidence_score`.
+  - `cvs.UserCv`: `error_message`, `visibility`, `lock_version`, `archived_at`, `last_exported_at`, `is_deleted`, `deleted_at`; bỏ trạng thái `archived` của `lifecycle_status` (CV xóa là xóa thật). Khoảng 20 bộ lọc `is_deleted=False` được gỡ.
+  - `cv_templates.CvTemplateSection`: `is_draggable`, `config_json`.
+  - `jobs.JobSkill`: `weight`, `min_level`, `min_years_experience`. `jobs.JobBenefit.note`, `jobs.JobLanguageRequirement.note`.
+  - `jobs.JobCategoryLocalization`: `search_aliases`, `sort_order`, `is_active` (sắp theo `display_name`).
+  - `jobs.Job.policy_hold_transition`, `campaigns.RecruitmentCampaign.policy_hold_transition` (FK PROTECT không ai đọc).
+  - `applications.Application`: `source`, `candidate_note`. Báo cáo kênh chiến dịch gộp hồ sơ không qua kênh thành một dòng "Tự tìm thấy trên ProCV" (khóa `organic`).
+  - `locations.Location`: `country`, `effective_from`, `centroid_source` (giữ `is_active` để ngừng địa điểm cũ).
+  - `employers.RecruiterProfile`: `dpa_grace_started_at`, `dpa_grace_expires_at`, `dpa_grace_rollout_id` cùng luồng ân hạn DPA chưa từng bật (`start_recruiter_dpa_grace`, `apply_expired_recruiter_dpa_hold`, setting `EMPLOYER_DPA_GRACE_DAYS`, trạng thái `grace`/`hold`).
+  - `employers.CompanyUpdateRevision.media_uploads` (M2M trùng FK `CompanyMediaUpload.update_revision`), `messaging.Message.shared_job` (tin chia sẻ đọc từ snapshot `payload.job`).
+  - Seed blog không còn tạo nhóm Django `blog_editor`/`blog_manager` (quyền đi theo role).
+- **Index**: bỏ 114 index đơn cột (FK tự sinh hoặc `Meta.indexes`) bị một unique/index ghép bắt đầu bằng đúng cột đó che. Test `common/tests/test_redundant_indexes.py` chặn tái phạm.
+- Vận hành sau deploy: `matching_prune_documents` rồi `--apply`, sau đó `VACUUM (FULL, ANALYZE) matching_matchchunk, matching_matchdocument`.
+- Đo trên DB local: 1.007 MB → 270 MB (`matching_matchchunk` còn 94 MB, xóa 6.360 tài liệu cũ), 1.072 → 941 index. halfvec so với float32 trên 200 CV × 1.190 tin: top-10 giống hệt 200/200, cosine lệch tối đa 0,000046.
+- Bẫy Django: `AlterField(db_index=False)` trên FK xóa cả partial unique constraint đơn cột trên cột đó (4 ràng buộc). Migration gỡ rồi tạo lại; test `common/tests/test_declared_indexes_exist.py` kiểm mọi index/constraint khai trong model có thật trong DB.
+
 #### Changed — Sidebar cổng NTD mở sẵn mọi nhóm menu
 
 - Trước đây sidebar NTD chỉ mở nhóm chứa trang đang xem, các nhóm khác phải bấm mới thấy mục con. Nay `NavMenu` có prop `openAll` (mặc định tắt): bật thì mọi nhóm mở sẵn khi vào trang, vẫn gập lại được từng nhóm. Cổng NTD bật `openAll`; sidebar quản trị giữ kiểu accordion như cũ.

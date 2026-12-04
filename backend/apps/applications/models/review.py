@@ -16,7 +16,10 @@ class ApplicationReviewLink(models.Model):
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
     application = models.ForeignKey(
-        'applications.Application', on_delete=models.CASCADE, related_name='review_links'
+        'applications.Application',
+        on_delete=models.CASCADE,
+        related_name='review_links',
+        db_index=False,
     )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='+'

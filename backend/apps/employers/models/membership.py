@@ -70,9 +70,6 @@ class RecruiterProfile(models.Model):
     dpa_accepted_at = models.DateTimeField(null=True, blank=True)
     dpa_policy_version = models.CharField(max_length=64, blank=True)
     dpa_document_sha256 = models.CharField(max_length=64, blank=True)
-    dpa_grace_started_at = models.DateTimeField(null=True, blank=True)
-    dpa_grace_expires_at = models.DateTimeField(null=True, blank=True)
-    dpa_grace_rollout_id = models.CharField(max_length=64, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -82,24 +79,6 @@ class RecruiterProfile(models.Model):
                 fields=['verified_phone'],
                 condition=models.Q(verified_phone__isnull=False) & ~models.Q(verified_phone=''),
                 name='uniq_recruiter_verified_phone',
-            ),
-            models.CheckConstraint(
-                condition=(
-                    models.Q(
-                        dpa_grace_started_at__isnull=True,
-                        dpa_grace_expires_at__isnull=True,
-                        dpa_grace_rollout_id='',
-                    )
-                    | (
-                        models.Q(
-                            dpa_grace_started_at__isnull=False,
-                            dpa_grace_expires_at__isnull=False,
-                        )
-                        & ~models.Q(dpa_grace_rollout_id='')
-                        & models.Q(dpa_grace_expires_at__gt=models.F('dpa_grace_started_at'))
-                    )
-                ),
-                name='employer_dpa_grace_state_consistent',
             ),
         ]
 
@@ -147,6 +126,7 @@ class EmployerCompanyLinkEvent(models.Model):
         RecruiterProfile,
         on_delete=models.PROTECT,
         related_name='company_link_events',
+        db_index=False,
     )
     company = models.ForeignKey(
         Company,
@@ -200,7 +180,9 @@ class CompanyJoinRequest(models.Model):
     recruiter = models.ForeignKey(
         RecruiterProfile, on_delete=models.CASCADE, related_name='company_join_requests'
     )
-    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='join_requests')
+    company = models.ForeignKey(
+        Company, on_delete=models.CASCADE, related_name='join_requests', db_index=False
+    )
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
     decided_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

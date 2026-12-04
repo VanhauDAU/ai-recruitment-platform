@@ -107,6 +107,7 @@ class CandidateDesiredSpecialization(models.Model):
         CandidateJobPreference,
         on_delete=models.CASCADE,
         related_name='desired_specializations',
+        db_index=False,
     )
     job_category = models.ForeignKey(
         'jobs.JobCategory',
@@ -136,6 +137,7 @@ class CandidateDesiredPositionOther(models.Model):
         CandidateJobPreference,
         on_delete=models.CASCADE,
         related_name='desired_position_others',
+        db_index=False,
     )
     name = models.CharField(max_length=255)
     sort_order = models.PositiveSmallIntegerField(default=0)
@@ -161,6 +163,7 @@ class CandidatePreferredProvince(models.Model):
         CandidateJobPreference,
         on_delete=models.CASCADE,
         related_name='preferred_provinces',
+        db_index=False,
     )
     location = models.ForeignKey(
         'locations.Location',
@@ -190,6 +193,7 @@ class CandidatePreferredSkill(models.Model):
         CandidateJobPreference,
         on_delete=models.CASCADE,
         related_name='preferred_skills',
+        db_index=False,
     )
     skill = models.ForeignKey(
         'skills.Skill',
@@ -227,6 +231,7 @@ class CandidateConsent(models.Model):
         CandidateProfile,
         on_delete=models.CASCADE,
         related_name='consents',
+        db_index=False,
     )
     consent_type = models.CharField(max_length=30, choices=ConsentType.choices)
     decision = models.CharField(max_length=20, choices=Decision.choices)
@@ -254,6 +259,7 @@ class CandidateConsentEvent(models.Model):
         CandidateProfile,
         on_delete=models.CASCADE,
         related_name='consent_events',
+        db_index=False,
     )
     consent_type = models.CharField(max_length=30, choices=CandidateConsent.ConsentType.choices)
     decision = models.CharField(max_length=20, choices=CandidateConsent.Decision.choices)

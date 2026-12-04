@@ -83,7 +83,7 @@ def create_user_cv(
                 'latest_version',
                 'position',
             )
-            .get(pk=source_cv.pk, user=actor, is_deleted=False)
+            .get(pk=source_cv.pk, user=actor)
         )
         source_draft = CvDraft.objects.select_for_update().filter(cv=source_cv).first()
         source_document = source_draft or source_cv.latest_version
@@ -140,8 +140,6 @@ def create_user_cv(
 
 def _lock_draft_for_save(cv, expected_lock_version):
     cv = UserCv.objects.select_for_update(of=('self',)).get(pk=cv.pk)
-    if cv.is_deleted or cv.lifecycle_status == UserCv.LifecycleStatus.ARCHIVED:
-        raise CvLifecyclePolicyError('Archived or deleted CVs cannot be changed.')
     try:
         draft = CvDraft.objects.select_for_update().get(cv=cv)
     except CvDraft.DoesNotExist as error:

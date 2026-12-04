@@ -53,7 +53,10 @@ class RecruitmentCampaign(models.Model):
         related_name='recruitment_campaigns',
     )
     owner = models.ForeignKey(
-        'employers.RecruiterProfile', on_delete=models.CASCADE, related_name='campaigns'
+        'employers.RecruiterProfile',
+        on_delete=models.CASCADE,
+        related_name='campaigns',
+        db_index=False,
     )
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
@@ -87,13 +90,6 @@ class RecruitmentCampaign(models.Model):
         max_length=10, choices=EndedBy.choices, default=EndedBy.NONE, blank=True
     )
     policy_held_at = models.DateTimeField(null=True, blank=True)
-    policy_hold_transition = models.ForeignKey(
-        'accounts.AccountStatusTransition',
-        on_delete=models.PROTECT,
-        null=True,
-        blank=True,
-        related_name='held_campaigns',
-    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -225,6 +221,7 @@ class CampaignActivity(models.Model):
         RecruitmentCampaign,
         on_delete=models.CASCADE,
         related_name='activities',
+        db_index=False,
     )
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,

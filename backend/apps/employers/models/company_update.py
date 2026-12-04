@@ -142,6 +142,7 @@ class CompanyUpdateRevision(models.Model):
         CompanyUpdateRequest,
         on_delete=models.CASCADE,
         related_name='revisions',
+        db_index=False,
     )
     number = models.PositiveIntegerField()
     submitted_by = models.ForeignKey(
@@ -160,11 +161,6 @@ class CompanyUpdateRevision(models.Model):
     base_values = models.JSONField(default=dict)
     documents = models.ManyToManyField(
         'CompanyDocument',
-        blank=True,
-        related_name='company_update_revisions',
-    )
-    media_uploads = models.ManyToManyField(
-        'CompanyMediaUpload',
         blank=True,
         related_name='company_update_revisions',
     )
@@ -211,6 +207,7 @@ class CompanyUpdateEvent(models.Model):
         CompanyUpdateRequest,
         on_delete=models.CASCADE,
         related_name='events',
+        db_index=False,
     )
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,

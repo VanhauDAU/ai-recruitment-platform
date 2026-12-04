@@ -124,7 +124,6 @@ def snapshot_company_update_request(
     current_documents = update_request.documents.filter(is_current=True)
     current_media = _current_request_media(update_request)
     revision.documents.set(current_documents)
-    revision.media_uploads.set(current_media)
     current_documents.update(update_revision=revision)
     current_media.update(update_revision=revision)
     CompanyUpdateEvent.objects.create(

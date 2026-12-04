@@ -63,9 +63,7 @@ def _copy_sections(source, version):
                 default_order=section.default_order,
                 is_required=section.is_required,
                 is_default_enabled=section.is_default_enabled,
-                is_draggable=section.is_draggable,
                 use_theme_color=section.use_theme_color,
-                config_json=section.config_json,
             )
             for section in source.sections.all()
         ]

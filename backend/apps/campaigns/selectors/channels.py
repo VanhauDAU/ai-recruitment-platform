@@ -9,11 +9,7 @@ from apps.jobs.models import Job
 
 from ..models import CampaignChannel, CampaignChannelClickDaily, CampaignChannelCost
 
-ORGANIC_SOURCES = (
-    (Application.Source.INVITED, gettext_lazy('Mời từ kho ứng viên')),
-    (Application.Source.RECOMMENDED, gettext_lazy('Gợi ý của ProCV')),
-    (Application.Source.APPLIED, gettext_lazy('Tự tìm thấy trên ProCV')),
-)
+ORGANIC_LABEL = gettext_lazy('Tự tìm thấy trên ProCV')
 
 
 def _sum_subquery(model, field, **filters):
@@ -83,34 +79,27 @@ def campaign_channel_report(campaign):
         }
         for channel in campaign_channels_queryset(campaign)
     ]
-    organic = (
-        Application.objects.filter(
-            job__campaign=campaign, is_current=True, campaign_channel__isnull=True
-        )
-        .values('source')
-        .annotate(
-            applications=Count('id'),
-            hires=Count('id', filter=Q(status=Application.Status.ACCEPTED)),
-        )
+    organic = Application.objects.filter(
+        job__campaign=campaign, is_current=True, campaign_channel__isnull=True
+    ).aggregate(
+        applications=Count('id'),
+        hires=Count('id', filter=Q(status=Application.Status.ACCEPTED)),
     )
-    by_source = {row['source']: row for row in organic}
-    for source, label in ORGANIC_SOURCES:
-        row = by_source.get(source, {'applications': 0, 'hires': 0})
-        rows.append(
-            {
-                'key': f'organic:{source}',
-                'label': str(label),
-                'kind': 'organic',
-                'clicks': None,
-                'unique_clicks': None,
-                'applications': row['applications'],
-                'hires': row['hires'],
-                'cost': 0,
-                'apply_rate': None,
-                'cost_per_application': None,
-                'cost_per_hire': None,
-            }
-        )
+    rows.append(
+        {
+            'key': 'organic',
+            'label': str(ORGANIC_LABEL),
+            'kind': 'organic',
+            'clicks': None,
+            'unique_clicks': None,
+            'applications': organic['applications'],
+            'hires': organic['hires'],
+            'cost': 0,
+            'apply_rate': None,
+            'cost_per_application': None,
+            'cost_per_hire': None,
+        }
+    )
     spent = sum(row['cost'] for row in rows)
     applications = sum(row['applications'] for row in rows)
     hires = sum(row['hires'] for row in rows)
