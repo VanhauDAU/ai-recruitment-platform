@@ -11,9 +11,11 @@ const TONES = Object.fromEntries(REVIEW_RECOMMENDATIONS.map((item) => [item.valu
 /**
  * Thẻ "Sàng lọc hồ sơ" của tab Đánh giá: số liệu của mọi phiếu sàng lọc, rồi một dải riêng
  * cho phiếu của người phụ trách (chấm / sửa ngay). `screening` là khối cùng tên của API phiếu.
+ * Popup chi tiết do nơi dùng giữ (`detailsOpen`, `onDetailsChange`) để mở được từ thông báo
+ * hoặc ngay sau khi mời đánh giá.
  */
-export default function ScreeningReviewRow({ publicId, candidateName, screening }) {
-  const [dialog, setDialog] = useState(null)
+export default function ScreeningReviewRow({ publicId, candidateName, screening, detailsOpen = false, onDetailsChange }) {
+  const [scoring, setScoring] = useState(false)
   const refresh = useRefreshReviews(publicId)
   const mine = screening.mine
 
@@ -22,7 +24,7 @@ export default function ScreeningReviewRow({ publicId, candidateName, screening 
       title={m.review_screening()}
       meta={m.review_screening_meta()}
       board={screening}
-      onDetails={() => setDialog('details')}
+      onDetails={() => onDetailsChange(true)}
     >
       {screening.actions?.review && (
         <div className="rs-mine">
@@ -41,24 +43,24 @@ export default function ScreeningReviewRow({ publicId, candidateName, screening 
               )
               : <span className="text-fg-subtle">{m.review_mine_not_yet()}</span>}
           </span>
-          <Button size="sm" variant={mine ? 'default' : 'primary'} onClick={() => setDialog('mine')}>
+          <Button size="sm" variant={mine ? 'default' : 'primary'} onClick={() => setScoring(true)}>
             {mine ? m.interview_review_edit() : m.review_mine_add()}
           </Button>
         </div>
       )}
-      {dialog === 'mine' && (
+      {scoring && (
         <ScorecardDialog
           title={m.review_mine_title()}
           description={m.review_mine_hint()}
           initial={mine}
           save={(payload) => saveMyScreeningReview(publicId, payload)}
           onSaved={refresh}
-          onClose={() => setDialog(null)}
+          onClose={() => setScoring(false)}
         />
       )}
       <Suspense fallback={null}>
-        {dialog === 'details' && (
-          <ScreeningReviewsDialog publicId={publicId} candidateName={candidateName} screening={screening} onClose={() => setDialog(null)} />
+        {detailsOpen && (
+          <ScreeningReviewsDialog publicId={publicId} candidateName={candidateName} screening={screening} onClose={() => onDetailsChange(false)} />
         )}
       </Suspense>
     </ReviewStageCard>

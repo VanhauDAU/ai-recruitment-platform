@@ -83,12 +83,13 @@ export default function EmployerConnectPage() {
                 interview={message.interview}
                 roundLabel={interviewRoundLabel(message.interview)}
                 candidateName={conversation.counterpart?.name || ''}
-                renderInvite={(onClose) => (
+                renderInvite={(onClose, onSent) => (
                   <InviteReviewDialog
                     publicId={message.interview.application_public_id}
                     candidateName={conversation.counterpart?.name || ''}
                     jobTitle={message.interview.job?.title || ''}
                     defaultRound={message.interview.public_id}
+                    onSent={onSent}
                     onClose={onClose}
                   />
                 )}

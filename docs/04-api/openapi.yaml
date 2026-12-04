@@ -37471,6 +37471,22 @@ components:
         * `manual` - Manual
         * `ai` - AI
         * `import` - Import
+    OutsideReviewerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          oneOf:
+          - type: string
+            format: email
+            default: ''
+          - type: string
+            maxLength: 0
+      required:
+      - name
     OwnerCvSummary:
       type: object
       properties:
@@ -42574,7 +42590,8 @@ components:
       type: object
       description: |-
         Mời chấm hồ sơ (sàng lọc) hoặc một vòng (``interview``, hạn theo buổi): đồng nghiệp
-        (``colleagues``) và/hoặc một người ngoài (``reviewer_name``, ``email`` tùy chọn).
+        (``colleagues``) và/hoặc người ngoài (``outsiders``: ``{name, email}``, email tùy chọn).
+        ``reviewer_name`` + ``email`` là cách viết gọn cho một người ngoài.
       properties:
         colleagues:
           type: array
@@ -42583,6 +42600,10 @@ components:
             minLength: 1
             maxLength: 50
           maxItems: 10
+        outsiders:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutsideReviewerRequest'
         reviewer_name:
           type: string
           default: ''
