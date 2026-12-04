@@ -4,7 +4,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { ANNOUNCEMENT_SURFACES } from '@/entities/content/announcement'
 import { useEmployerReadiness } from '@/entities/account/employer-profile'
 import { useSession } from '@/entities/account/session'
-import { ConnectButton, useConnectUnreadCount } from '@/entities/messaging/conversation'
+import { ConnectButton, connectPath, connectTarget, useConnectUnreadCount } from '@/entities/messaging/conversation'
 import { BrandLogo, useSiteSettings } from '@/entities/system/site-settings'
 import {
   getEmployerAccountVerificationLevel,
@@ -109,7 +109,7 @@ export default function EmployerWorkspaceLayout() {
           <LinkButton to={employerAppPath('/tim-ung-vien')} variant="ghost" size="sm" icon={<SearchIcon aria-hidden />} className="ew-topbar__wide">
             {m.employer_workspace_topbar_search_cv()}
           </LinkButton>
-          {connectEnabled && <ConnectButton to={employerAppPath('/procv-connect')} unread={unreadConversations} />}
+          {connectEnabled && <ConnectButton to={connectPath('employer')} target={connectTarget('employer')} unread={unreadConversations} />}
           <EmployerNotificationBell />
           <LanguageSwitcher />
           <Menu

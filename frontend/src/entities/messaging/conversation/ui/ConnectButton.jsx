@@ -8,11 +8,13 @@ import './connect-button.css'
  * Nút thương hiệu "ProCV Connect" kèm số hội thoại có tin mới, dùng chung cho header ứng viên
  * và thanh trên NTD. Chữ hiện sẵn nên không cần Tooltip; dưới 640px chỉ còn icon.
  * `tone="brand"`: theo màu thương hiệu hệ thống thay cho gradient xanh của thanh trên NTD.
+ * `target`: tab mở hộp thư (NTD dùng `connectTarget`).
  */
-export default function ConnectButton({ to, unread = 0, tone }) {
+export default function ConnectButton({ to, target, unread = 0, tone }) {
   return (
     <Link
       to={to}
+      target={target}
       className="procv-connect"
       data-tone={tone}
       aria-label={unread ? m.connect_open_inbox_unread({ count: unread }) : m.connect_open_inbox()}
