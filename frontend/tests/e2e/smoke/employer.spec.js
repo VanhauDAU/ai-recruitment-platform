@@ -2148,6 +2148,7 @@ test('employer campaign detail: TopCV-style workspace is responsive and uses API
   await expect(page.getByText('Trần Minh')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Xử lý' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Chi tiết' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Mở trong CV ứng tuyển' })).toHaveAttribute('href', '/tuyendung/app/ho-so-ung-tuyen?campaign=camp_frontend')
   await expectNoHorizontalOverflow(page)
 
   await chooseCampaignTab('Tin tuyển dụng')
