@@ -358,5 +358,7 @@
   "candidate_feedback_mascot_tip_company": "Follow this company so you never miss a new job!",
   "candidate_feedback_mascot_tip_feedback": "Found a bug or have an idea? Click here to tell us!",
   "candidate_feedback_mascot_tip_here": "Need a tip? Just click me!",
-  "candidate_feedback_mascot_bottom": "You reached the end! Anything not right? Tell me here."
+  "candidate_feedback_mascot_bottom": "You reached the end! Anything not right? Tell me here.",
+  "candidate_notify_connect_title": "New messages on ProCV Connect",
+  "candidate_notify_connect_desc": "One email that gathers conversations with unread messages, at most once every few hours. Messages on the website always show."
 }

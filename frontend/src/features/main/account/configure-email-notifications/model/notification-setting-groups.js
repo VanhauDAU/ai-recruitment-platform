@@ -1,3 +1,5 @@
+import { m } from '@/shared/config/i18n'
+
 // Every switch here has a backend consumer (see CandidateEmailNotificationSettings).
 
 /** Application events: one switch per channel; mandatory rows have none. */
@@ -24,6 +26,12 @@ export const APPLICATION_NOTIFICATION_ROWS = [
     web: 'employer_invitation_web',
   },
   {
+    key: 'connect_message',
+    get label() { return m.candidate_notify_connect_title() },
+    get description() { return m.candidate_notify_connect_desc() },
+    email: 'connect_message_email',
+  },
+  {
     key: 'decisions',
     label: 'Kết quả xử lý hồ sơ',
     description: 'Phù hợp, mời phỏng vấn, trúng tuyển hoặc chưa phù hợp. Đây là thông tin bắt buộc nên luôn được gửi.',
@@ -43,11 +51,12 @@ export const JOB_EMAIL_SETTINGS = [
   { key: 'followed_company_jobs', label: 'Việc làm mới từ công ty đang theo dõi' },
 ]
 
-export const SETTING_LABELS = Object.fromEntries([
-  ...APPLICATION_NOTIFICATION_ROWS.flatMap((row) => (row.mandatory ? [] : [
-    [row.email, `Email: ${row.label}`],
-    [row.web, `Trên web: ${row.label}`],
-  ])),
-  [SIMILAR_JOBS_SETTING.key, SIMILAR_JOBS_SETTING.label],
-  ...JOB_EMAIL_SETTINGS.map((item) => [item.key, item.label]),
-])
+/** Tên công tắc cho aria-label và thông báo đã lưu. */
+export function settingLabel(field) {
+  for (const row of APPLICATION_NOTIFICATION_ROWS) {
+    if (row.email === field) return `Email: ${row.label}`
+    if (row.web === field) return `Trên web: ${row.label}`
+  }
+  if (field === SIMILAR_JOBS_SETTING.key) return SIMILAR_JOBS_SETTING.label
+  return JOB_EMAIL_SETTINGS.find((item) => item.key === field)?.label ?? field
+}

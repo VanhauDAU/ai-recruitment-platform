@@ -11,7 +11,7 @@ import {
 } from '@/entities/notification/candidate-notification-preferences'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { toast } from '@/shared/lib/toast'
-import { SETTING_LABELS } from './notification-setting-groups'
+import { settingLabel } from './notification-setting-groups'
 
 /**
  * Each switch saves on its own. The shared mutation scope runs the PATCHes one
@@ -40,7 +40,7 @@ export default function useNotificationSettings() {
     },
     onSuccess: (saved, { field, enabled }) => {
       queryClient.setQueryData(queryKey, (current) => ({ ...current, ...saved }))
-      if (enabled) toast.success(`Đã bật: ${SETTING_LABELS[field]}.`)
+      if (enabled) toast.success(`Đã bật: ${settingLabel(field)}.`)
     },
     onError: (error, { field }, context) => {
       queryClient.setQueryData(queryKey, (current) => ({ ...current, [field]: context?.previousValue }))

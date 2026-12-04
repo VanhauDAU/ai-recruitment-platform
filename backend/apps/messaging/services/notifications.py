@@ -452,28 +452,54 @@ def send_interview_calendar(interview, *, cancelled=False, recipient_ids=None):
     return sent
 
 
-def send_unread_digest(conversation, role, user, unread):
-    if not (business_emails_enabled() and is_account_accessible(user) and user.email):
+def send_unread_digest(user, role, unread):
+    """Một email cho mọi cuộc trò chuyện chưa đọc của ``user``; ``unread``: ``[(cuộc trò chuyện, số
+    tin)]``. Một cuộc thì đứng tên công ty (gửi ứng viên) và mở thẳng cuộc đó; nhiều cuộc
+    thì liệt kê từng cuộc và mở hộp thư."""
+    if not (unread and business_emails_enabled() and is_account_accessible(user) and user.email):
         return False
+    total = sum(count for _conversation, count in unread)
     with recipient_language(user):
-        sender = (
-            conversation.company.company_name
-            if role == Role.CANDIDATE
-            else (conversation.candidate.full_name or _('Ứng viên'))
-        )
-        subject = _('Bạn có %(count)s tin nhắn mới từ %(sender)s') % {
-            'count': unread,
-            'sender': sender,
-        }
+        items = [
+            {
+                'sender': _sender_name(conversation, role),
+                'job_title': conversation.job.title,
+                'count': count,
+                'url': conversation_url(conversation, role),
+            }
+            for conversation, count in unread
+        ]
+        if len(items) == 1:
+            subject = _('Bạn có %(count)s tin nhắn mới từ %(sender)s') % {
+                'count': total,
+                'sender': items[0]['sender'],
+            }
+        else:
+            subject = _('Bạn có %(count)s tin nhắn mới trong %(conversations)s cuộc trò chuyện') % {
+                'count': total,
+                'conversations': len(items),
+            }
+    single = unread[0][0] if len(items) == 1 else None
     return _send(
         user,
         subject,
         'unread_messages',
         {
-            **_context(conversation),
-            'sender_name': sender,
-            'unread': unread,
-            'action_url': conversation_url(conversation, role),
+            'conversations': items,
+            'total': total,
+            'action_url': items[0]['url'] if single else _connect_inbox_url(role),
         },
-        company=_candidate_company(conversation, role),
+        company=_candidate_company(single, role) if single else None,
     )
+
+
+def _sender_name(conversation, role):
+    if role == Role.CANDIDATE:
+        return conversation.company.company_name
+    return conversation.candidate.full_name or _('Ứng viên')
+
+
+def _connect_inbox_url(role):
+    origin = settings.FRONTEND_URL if role == Role.CANDIDATE else settings.EMPLOYER_FRONTEND_URL
+    base = CANDIDATE_CONNECT_PATH if role == Role.CANDIDATE else EMPLOYER_CONNECT_PATH
+    return f'{origin.rstrip("/")}{base}'

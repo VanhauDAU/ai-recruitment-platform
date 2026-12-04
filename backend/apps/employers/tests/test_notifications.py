@@ -182,6 +182,7 @@ class EmployerNotificationApiTests(APITestCase):
                 'new_application_email': True,
                 'campaign_weekly_report_email': True,
                 'recruiter_reminder_email': True,
+                'connect_message_email': True,
             },
         )
 
