@@ -243,6 +243,10 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.assertEqual(self.client.get(recipient_url).data['url'], _url(created))
         self.login(self.colleague)
         self.assertEqual(self.client.get(recipient_url).status_code, 404)
+        # Vòng chưa diễn ra nhưng đã mời người chấm: tab Đánh giá của hồ sơ vẫn hiện vòng này.
+        reviews_url = reverse('recruiter-application-reviews', args=[self.application.public_id])
+        self.login(self.recruiter)
+        self.assertEqual(self.client.get(reviews_url).data['invited_rounds'], [self.itv])
         # Mời lại cùng người, cùng vòng: dùng lại link, không báo lần nữa.
         again = self.link(self.recruiter, reviewer_name='', **invite)
         self.assertFalse(again.data['results'][0]['created'])

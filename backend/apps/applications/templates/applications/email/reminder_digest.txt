@@ -1,0 +1,12 @@
+{% load i18n %}{% blocktranslate trimmed with company=company_name %}Xin chào nhà tuyển dụng {{ company }},{% endblocktranslate %}
+
+{% translate "Các nhắc việc dưới đây vẫn chưa được đọc trong cổng nhà tuyển dụng. Xử lý sớm để ứng viên không phải chờ." %}
+{% for job in jobs %}
+{{ job.title }}
+{% for line in job.lines %}- {{ line }}
+{% endfor %}{{ job.url }}
+{% endfor %}
+{% translate "Bạn nhận tối đa một email tổng hợp mỗi ngày. Có thể tắt loại email này trong cài đặt thông báo; thông báo trong cổng vẫn giữ." %}
+
+{% blocktranslate trimmed with url=email_settings_url %}Quản lý email & thông báo: {{ url }}{% endblocktranslate %}
+{% include "emails/_signature.txt" %}

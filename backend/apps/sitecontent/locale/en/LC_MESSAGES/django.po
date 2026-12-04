@@ -40,9 +40,6 @@ msgstr "Employer verification result"
 msgid "Thông báo ứng viên"
 msgstr "Candidate notification"
 
-msgid "Nhắc trước khi tự từ chối"
-msgstr "Auto-rejection reminder"
-
 msgid "Kết quả tự từ chối"
 msgstr "Auto-rejection result"
 
@@ -55,8 +52,8 @@ msgstr "Candidate review reminder"
 msgid "Hồ sơ ứng tuyển mới"
 msgstr "New application"
 
-msgid "Nhắc kết quả phỏng vấn"
-msgstr "Interview decision reminder"
+msgid "Nhắc NTD tổng hợp hằng ngày"
+msgstr "Daily recruiter reminder digest"
 
 msgid "Lịch phỏng vấn"
 msgstr "Interview schedule"

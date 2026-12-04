@@ -17,6 +17,18 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - **Trang quản trị `/quan-tri/email`** (superuser, mục Hệ thống): thẻ "Hôm nay X/100" kèm thanh ngân sách, số hoãn/bỏ qua/lỗi 24 giờ, biểu đồ 7 ngày theo trạng thái, bảng theo loại email và lỗi/hoãn gần nhất, nút sang Cấu hình > Email. API `GET /api/admin/site/email-deliveries/overview/`.
 - **Lý do**: tối 04/12 hơn 160 email nhắc NTD demo làm cạn hạn mức Resend, email mời đánh giá và lịch phỏng vấn lỗi 550 mà không ai biết, và không có chỗ nào đếm được số email đã gửi.
 
+#### Fixed — Tab "Đánh giá" ẩn vòng đã mời người chấm nhưng chưa diễn ra
+
+- Tab chỉ hiện một vòng khi vòng đã xong hoặc đã có phiếu. Vì vậy vừa mời người chấm cho một vòng sắp tới thì cả hàng của vòng (và các link trong "Chi tiết") biến mất, dù link vẫn mở được. API bảng đánh giá của hồ sơ trả thêm `invited_rounds` (các vòng còn link chưa thu hồi, chưa hết hạn), và tab hiện cả những vòng này (`isReviewStage`).
+
+#### Changed — Email nhắc nhà tuyển dụng gom thành một email mỗi ngày
+
+- **Chuông giữ nguyên, email gom lại.** Nhắc chờ kết quả phỏng vấn và nhắc hồ sơ sắp tự động chuyển "Không phù hợp" chỉ tạo chuông `application_awaiting_reply` (metadata `reminder`, `job_public_id`) và đóng dấu `decision_reminder_sent_at` / `auto_rejection_reminder_sent_at` như cũ; không gửi email ngay nữa. Nhắc sắp tự từ chối trước đây chỉ có email, nay có thêm chuông.
+- **Task beat `send_recruiter_reminder_digests`** (mỗi giờ; gửi sau giờ cấu hình `recruiter_reminder_digest_hour`, mặc định 08:00 giờ Việt Nam): mỗi người nhận còn chuông nhắc **chưa đọc** trong 24 giờ trước mốc gửi nhận MỘT email, liệt kê theo tin số ứng viên chờ kết quả phỏng vấn và số hồ sơ sắp tự từ chối kèm hạn sớm nhất. Số liệu đọc lại lúc gửi nên tin đã xử lý xong không hiện. Đã đọc chuông hoặc tắt cờ thì không gửi; `reminder_digest_sent_at` bảo đảm tối đa một email mỗi ngày, lượt lỡ vì deploy được bù trong ngày. Query phẳng theo số người nhận và số tin.
+- **Cờ mới `recruiter_reminder_email`** (mặc định bật) trong `EmployerNotificationPreference` và trang cài đặt thông báo NTD ("Nhắc việc hằng ngày").
+- **Gỡ** task `send_interview_decision_email`, template `interview_result_pending.*` và email nhắc tự từ chối theo từng tin. Email tổng hợp gửi tới email tài khoản của người nhận nhắc (`reminder_recipients`), không còn tới địa chỉ nhận hồ sơ của tin.
+- **Lý do**: Resend Free 100 email/ngày cạn ngày 04/12. Trước đây NTD có N tin nhận N email mỗi lượt nhắc: 03/12 khoảng 133 email nhắc kết quả phỏng vấn + 38 nhắc tự từ chối, 04/12 khoảng 103 + 31. Nay mỗi NTD tối đa một email mỗi ngày.
+
 #### Changed — Hộp thoại "Mời đánh giá": ô email và lời nhắn thông minh hơn
 
 - **Nhận ra đồng nghiệp.** Email người ngoài trùng một đồng nghiệp trên ProCV thì hiện "… đã có tài khoản ProCV" kèm nút *Mời như đồng nghiệp* (nhận thông báo trong app, dùng lại link còn hạn). Backend cũng tự chuyển sang mời như đồng nghiệp. Nếu đó là người phỏng vấn của vòng thì từ chối, vì người này chấm ngay trong ProCV.

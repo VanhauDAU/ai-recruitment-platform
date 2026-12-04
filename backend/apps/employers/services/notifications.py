@@ -206,6 +206,9 @@ SAFE_METADATA_KEYS = {
     'case_public_id',
     'company_public_id',
     'event_public_id',
+    'job_public_id',
+    # Loại nhắc việc ('interview_result', 'auto_rejection') mà email tổng hợp hằng ngày gom.
+    'reminder',
     'status',
 }
 

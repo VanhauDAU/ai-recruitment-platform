@@ -51,3 +51,8 @@ export function useApplicationInterviews(applicationId, { enabled = true } = {})
   const interviews = Array.isArray(query.data) ? query.data : query.data?.results || []
   return { query, ...splitRounds(interviews) }
 }
+
+/** Vòng có hàng ở tab Đánh giá: đã xong, đã có phiếu, hoặc đã mời người chấm (`invited`: Set mã vòng). */
+export function isReviewStage(interview, invited = new Set()) {
+  return interview.display_status === 'done' || interview.reviews?.count > 0 || invited.has(interview.public_id)
+}

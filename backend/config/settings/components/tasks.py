@@ -169,6 +169,12 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'apps.applications.tasks.send_interview_decision_reminders',
         **_every(3600),
     },
+    # Email tổng hợp nhắc NTD: chạy mỗi giờ, chỉ gửi sau giờ cấu hình
+    # (recruiter_reminder_digest_hour), mỗi người nhận tối đa một email mỗi ngày.
+    'send-recruiter-reminder-digests': {
+        'task': 'apps.applications.tasks.send_recruiter_reminder_digests',
+        **_every(3600),
+    },
     # Huy hiệu Sấm Chớp (ADR-0027): đo lại mức phản hồi của NTD và nhãn trên tin.
     'refresh-flash-badges': {
         'task': 'apps.applications.tasks.refresh_flash_badges',

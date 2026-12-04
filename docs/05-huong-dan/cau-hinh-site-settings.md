@@ -340,6 +340,7 @@ sai chủ quyền Hoàng Sa, Trường Sa.
 | Gợi ý việc làm qua email | `job_alert_max_jobs` | Số việc làm tối đa mỗi email | number | 10 |  |
 | Gợi ý việc làm qua email | `job_alert_limit_per_candidate` | Số thông báo việc làm mỗi ứng viên | number | 5 | ✓ |
 | Nhắc nhà tuyển dụng | `recruiter_reminders_enabled` | Nhắc nhà tuyển dụng hồ sơ chưa phản hồi | boolean | true |  |
+| Nhắc nhà tuyển dụng | `recruiter_reminder_digest_hour` | Giờ gửi email tổng hợp nhắc nhà tuyển dụng | number | 8 |  |
 
 `email_company_sender_enabled`: email gửi ứng viên thay mặt nhà tuyển dụng (kết quả ứng tuyển,
 NTD xem/tải CV, kho ứng viên, lời mời ứng tuyển/kết nối, lịch phỏng vấn, tự động từ chối, tin

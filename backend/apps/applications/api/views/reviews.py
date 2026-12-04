@@ -3,6 +3,7 @@ người giữ link (ADR-0043)."""
 
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, inline_serializer
@@ -242,6 +243,7 @@ class RecruiterApplicationReviewListView(APIView):
                     'summary': serializers.DictField(),
                     'results': ApplicationReviewSerializer(many=True),
                     'screening': serializers.DictField(),
+                    'invited_rounds': serializers.ListField(child=serializers.CharField()),
                 },
             )
         },
@@ -250,11 +252,20 @@ class RecruiterApplicationReviewListView(APIView):
         application = _application(request, public_id)
         reviews = list(recruiter_reviews_queryset(application))
         links = list(recruiter_review_links_queryset(application))
+        now = timezone.now()
         return Response(
             {
                 'summary': review_summary(reviews),
                 'results': ApplicationReviewSerializer(reviews, many=True).data,
                 'screening': _screening_payload(application, reviews, links, request.user),
+                # Vòng đã mời người chấm hiện ở tab Đánh giá cả khi chưa diễn ra, chưa có phiếu.
+                'invited_rounds': sorted(
+                    {
+                        link.interview.public_id
+                        for link in links
+                        if link.interview_id and link.revoked_at is None and link.expires_at > now
+                    }
+                ),
             }
         )
 

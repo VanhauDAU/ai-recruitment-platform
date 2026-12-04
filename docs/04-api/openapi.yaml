@@ -27054,7 +27054,12 @@ components:
         screening:
           type: object
           additionalProperties: {}
+        invited_rounds:
+          type: array
+          items:
+            type: string
       required:
+      - invited_rounds
       - results
       - screening
       - summary
@@ -33638,6 +33643,8 @@ components:
           type: boolean
         campaign_weekly_report_email:
           type: boolean
+        recruiter_reminder_email:
+          type: boolean
       required:
       - important_decision_email
     EmployerNotificationReadAll:
@@ -39610,6 +39617,8 @@ components:
         new_application_email:
           type: boolean
         campaign_weekly_report_email:
+          type: boolean
+        recruiter_reminder_email:
           type: boolean
     PatchedInterviewUpdateRequest:
       type: object
