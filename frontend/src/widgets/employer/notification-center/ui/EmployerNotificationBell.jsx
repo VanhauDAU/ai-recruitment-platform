@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import {
   employerNotificationKeys,
+  employerNotificationOpensInNewTab,
   employerNotificationTone,
   getEmployerNotifications,
   getEmployerNotificationUnreadCount,
@@ -74,6 +75,7 @@ export default function EmployerNotificationBell() {
               key={item.public_id}
               item={item}
               tone={employerNotificationTone(item.event_type)}
+              newTab={employerNotificationOpensInNewTab(item.event_type)}
               time={item.created_at}
               compact
               onOpen={(value) => {

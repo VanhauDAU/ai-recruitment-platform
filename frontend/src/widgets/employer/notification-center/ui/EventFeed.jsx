@@ -119,9 +119,10 @@ function EventTime({ time }) {
 
 /**
  * Một sự kiện tông trung tính: icon việc đã xảy ra (chấm màu khi cần chú ý), tiêu đề dẫn tới
- * trang xử lý (bấm cả dòng), nội dung, dòng phụ; bên phải là giờ hoặc `side` và `actions`.
+ * trang xử lý (bấm cả dòng; `newTab` mở tab mới), nội dung, dòng phụ; bên phải là giờ hoặc
+ * `side` và `actions`.
  */
-export function EventRow({ icon: Icon, severity, eyebrow, title, to, onOpen, message, meta, unread = false, time, side, actions }) {
+export function EventRow({ icon: Icon, severity, eyebrow, title, to, newTab = false, onOpen, message, meta, unread = false, time, side, actions }) {
   return (
     <article className="relative flex gap-3 px-4 py-2.5 hover:bg-subtle">
       <span aria-hidden className="relative grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-surface text-fg-muted">
@@ -133,7 +134,7 @@ export function EventRow({ icon: Icon, severity, eyebrow, title, to, onOpen, mes
         <div className="flex items-start gap-2">
           {to
             ? (
-              <TextLink quiet to={to} onClick={() => onOpen?.()} className={cx('min-w-0 text-sm after:absolute after:inset-0', unread ? 'font-semibold' : 'font-medium')}>
+              <TextLink quiet to={to} {...(newTab && { target: '_blank', rel: 'noopener noreferrer' })} onClick={() => onOpen?.()} className={cx('min-w-0 text-sm after:absolute after:inset-0', unread ? 'font-semibold' : 'font-medium')}>
                 {title}
               </TextLink>
             )

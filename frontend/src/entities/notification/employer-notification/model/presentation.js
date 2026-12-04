@@ -27,6 +27,13 @@ const EVENT_TONES = {
   flash_badge_lost: 'danger',
 }
 
+// Lời mời chấm dẫn sang trang chấm riêng (`/d/<mã>`): mở tab mới để không rời workspace.
+const NEW_TAB_EVENTS = new Set(['application_review_requested', 'interview_review_requested'])
+
+export function employerNotificationOpensInNewTab(eventType) {
+  return NEW_TAB_EVENTS.has(eventType)
+}
+
 export function employerNotificationTone(eventType) {
   return EVENT_TONES[eventType] || 'info'
 }

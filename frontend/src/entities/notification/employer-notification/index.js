@@ -8,4 +8,4 @@ export {
   updateEmployerNotificationPreferences,
 } from './api/employer-notification.api'
 export { employerNotificationKeys } from './api/employer-notification.keys'
-export { employerNotificationTone } from './model/presentation'
+export { employerNotificationOpensInNewTab, employerNotificationTone } from './model/presentation'
