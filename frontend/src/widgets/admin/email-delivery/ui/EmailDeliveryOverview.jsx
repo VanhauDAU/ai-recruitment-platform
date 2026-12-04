@@ -90,7 +90,7 @@ function Overview({ data }) {
               <XAxis dataKey="label" fontSize={12} />
               <YAxis allowDecimals={false} fontSize={12} width={32} />
               <Tooltip />
-              <Legend />
+              <Legend itemSorter={null} />
               {STATUSES.map(([key, label, , color]) => (
                 <Bar key={key} dataKey={key} name={label()} stackId="status" fill={color} />
               ))}

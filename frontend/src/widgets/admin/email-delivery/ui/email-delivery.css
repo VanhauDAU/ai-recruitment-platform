@@ -1,8 +1,12 @@
 /* Trang Email của cổng quản trị (chunk lazy). */
-.ed-top { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.ed-top { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
 .ed-card { border: 1px solid var(--ds-line); border-radius: 0.75rem; padding: 0.875rem 1rem; background: var(--ds-surface); display: grid; gap: 0.25rem; align-content: start; }
 .ed-card--budget { grid-column: span 2; }
-@media (max-width: 639px) { .ed-card--budget { grid-column: auto; } }
+@media (max-width: 639px) {
+  .ed-card--budget { grid-column: 1 / -1; }
+  .ed-card { padding: 0.75rem; }
+  .ed-card__value { font-size: 1.5rem; }
+}
 .ed-card__label { font-size: 0.8125rem; color: var(--ds-fg-muted); }
 .ed-card__value { font-size: 1.75rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .ed-card__value small { font-size: 1rem; font-weight: 500; color: var(--ds-fg-muted); }
