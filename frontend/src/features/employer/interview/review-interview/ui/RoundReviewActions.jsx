@@ -11,8 +11,8 @@ import { RoundReviewDialog } from './lazy-dialogs'
 
 /**
  * Nút đánh giá của một vòng theo cờ `actions` server trả: "Kết thúc & đánh giá" khi
- * buổi đang diễn ra, "Đánh giá"/"Sửa đánh giá" khi đã xong, "Mời đánh giá" cho người
- * tổ chức. Trả về các nút rời để đặt chung hàng với thao tác lịch hẹn.
+ * buổi đang diễn ra, "Đánh giá"/"Sửa đánh giá" từ giờ bắt đầu (chấm ngay trong buổi),
+ * "Mời đánh giá" cho người tổ chức. Trả về các nút rời để đặt chung hàng với thao tác lịch hẹn.
  * `autoReview` mở phiếu ngay (đến từ thông báo "mời bạn đánh giá").
  * `renderInvite(onClose)`: hộp thoại "Mời đánh giá" chung của hồ sơ (chọn sẵn vòng này),
  * do nơi dùng ghép vào vì nó thuộc feature khác; không truyền thì ẩn nút.

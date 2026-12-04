@@ -269,7 +269,7 @@ def build_interview_schedule(user, interviews, *, recipient=None, meta=(), now=N
                 ],
                 rows=schedule,
                 note=_(
-                    'Link chấm là link cá nhân: người nhận đọc CV và gửi phiếu sau buổi phỏng vấn. '
+                    'Link chấm là link cá nhân: người nhận đọc CV và gửi phiếu từ lúc buổi bắt đầu. '
                     'Không chuyển tiếp link cho người khác.'
                 )
                 if recipient

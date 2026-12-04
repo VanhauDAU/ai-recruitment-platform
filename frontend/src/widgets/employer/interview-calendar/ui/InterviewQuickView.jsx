@@ -1,6 +1,6 @@
 import { FileTextIcon, UserIcon } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
-import { downloadInterviewCalendar, InterviewStub, interviewRoundLabel, isLiveInterview } from '@/entities/messaging/interview'
+import { downloadInterviewCalendar, hasRoundReviews, InterviewStub, interviewRoundLabel, isLiveInterview } from '@/entities/messaging/interview'
 import { RoundReviewActions, RoundReviewsSummary } from '@/features/employer/interview/review-interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
@@ -47,7 +47,7 @@ export default function InterviewQuickView({ interview, autoReview = false, rend
           <span className="iv-stub__line"><UserIcon aria-hidden /> {m.interview_organizer({ name: interview.organizer.name })}</span>
         )}
       </InterviewStub>
-      {(interview.display_status === 'done' || interview.reviews?.count > 0) && (
+      {hasRoundReviews(interview) && (
         <div className="rs-stages"><RoundReviewsSummary interview={interview} roundLabel={roundLabel} /></div>
       )}
     </div>

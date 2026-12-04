@@ -2,7 +2,7 @@ import { CalendarIcon, HistoryIcon, MessageSquareIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { connectPath, connectTarget } from '@/entities/messaging/conversation'
-import { InterviewStub, interviewRoundLabel, isLiveInterview } from '@/entities/messaging/interview'
+import { hasRoundReviews, InterviewStub, interviewRoundLabel, isLiveInterview } from '@/entities/messaging/interview'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { InterviewActions } from '@/features/employer/interview/manage-interview'
 import { InviteReviewDialog } from '@/features/employer/candidate/share-application-review'
@@ -76,7 +76,7 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
         <ol className="iv-rounds">
           {[...rounds].reverse().map((interview, index) => {
             const roundLabel = interviewRoundLabel(interview, rounds.length - index)
-            const reviewed = interview.display_status === 'done' || interview.reviews?.count > 0
+            const reviewed = hasRoundReviews(interview)
             const live = isLiveInterview(interview)
             return (
               // Mỗi vòng một hàng: thẻ buổi hẹn (nút xếp dọc bên phải thẻ), đánh giá của vòng bên phải.

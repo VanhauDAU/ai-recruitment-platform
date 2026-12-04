@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Phiếu đánh giá vòng mở từ giờ bắt đầu phỏng vấn
+
+- Trước đây phiếu chỉ mở sau giờ kết thúc; muốn ghi nhận xét trong lúc hỏi phải bấm "Kết thúc & đánh giá", tức là kết thúc luôn buổi. Nay người tổ chức, người phỏng vấn (cờ `review`) và người giữ link gắn vòng (`can_review`) chấm được từ `starts_at` của buổi đã nhận; phiếu vẫn sửa được sau đó (ADR-0042 mục 13).
+- Giữ "sau buổi": lời mời chấm khi buổi kết thúc, tự nhắc sau 24 giờ, nút "Nhắc" (link vòng có hàm riêng `link_round_ended`), nhập thay, hạn link 7 ngày sau giờ kết thúc.
+- Trang công khai `/d/<mã>` trả `interview.started` thay cho `ended`. Khối "Đánh giá vòng này" ở tab Phỏng vấn, tab Đánh giá và khung xem nhanh trên lịch hiện cả khi buổi đang diễn ra (`hasRoundReviews`). Câu chữ (thông báo, email xuất lịch, gợi ý mời đánh giá) đổi "chấm sau buổi" thành "chấm từ lúc buổi bắt đầu".
+
 #### Added — Nhật ký gửi email, ngân sách theo mức ưu tiên và trang admin Email
 
 - **Nhật ký tập trung** `EmailDelivery` (`apps.sitecontent`): mỗi lần gọi `send_html_email` ghi một dòng gồm loại (`kind`), mức ưu tiên (`critical`/`transactional`/`bulk`), tên miền người nhận (không lưu địa chỉ), trạng thái (`sent`/`skipped`/`deferred`/`failed`) và lý do/lỗi (đã che địa chỉ email). `common.email` chỉ định nghĩa hằng và chỗ cắm hook (`DeliveryHooks`); `apps.sitecontent` đăng ký hook ở `ready()`. Beat `purge-expired-email-delivery-log` (02:55) xóa dòng cũ hơn `EMAIL_DELIVERY_RETENTION_DAYS` (mặc định 30 ngày).

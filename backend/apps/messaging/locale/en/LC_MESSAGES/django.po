@@ -142,8 +142,8 @@ msgstr "Outside reviewer"
 msgid "HR nhập thay"
 msgstr "Entered by HR"
 
-msgid "Link chấm là link cá nhân: người nhận đọc CV và gửi phiếu sau buổi phỏng vấn. Không chuyển tiếp link cho người khác."
-msgstr "Each review link is personal: the recipient reads the CV and sends a scorecard after the interview. Do not forward it."
+msgid "Link chấm là link cá nhân: người nhận đọc CV và gửi phiếu từ lúc buổi bắt đầu. Không chuyển tiếp link cho người khác."
+msgstr "Each review link is personal: the recipient reads the CV and sends a scorecard once the interview starts. Do not forward it."
 
 msgid "Ngày"
 msgstr "Date"

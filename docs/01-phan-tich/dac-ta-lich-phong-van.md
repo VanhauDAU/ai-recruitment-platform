@@ -12,7 +12,7 @@ ProCV Connect ([ADR-0032](../adr/adr-0032-procv-connect-messaging.md),
 | Người tổ chức (người đăng tin) | Đủ thông tin, email ứng viên, hồ sơ, hội thoại, mọi phiếu đánh giá | Đặt lịch, đổi giờ, sửa chi tiết, hủy, kết thúc sớm, chấm, mời chấm, nhập thay, nhắc, ra kết quả |
 | Người phỏng vấn được mời (cùng công ty) | Buổi hẹn rút gọn: ứng viên, vị trí, giờ, nơi gặp, người tham gia (tên, chức danh, email); CV đã nộp và hồ sơ trích xuất (chỉ đọc, khi vòng còn hiệu lực); phiếu người khác sau khi gửi phiếu của mình | Tham gia cuộc gọi, tải `.ics`, kết thúc sớm, chấm vòng |
 | Người được mời chấm (cùng công ty, không dự buổi) | Như người phỏng vấn được mời | Chấm vòng |
-| Người ngoài (link hồ sơ hoặc link gắn vòng, không tài khoản) | CV gốc ứng viên đã nộp, hồ sơ trích xuất, tên vòng và giờ | Chấm trên link tới khi hết hạn; link gắn vòng chỉ nhận phiếu sau khi buổi kết thúc |
+| Người ngoài (link hồ sơ hoặc link gắn vòng, không tài khoản) | CV gốc ứng viên đã nộp, hồ sơ trích xuất, tên vòng và giờ | Chấm trên link tới khi hết hạn; link gắn vòng nhận phiếu từ giờ bắt đầu của buổi |
 | Owner công ty (`scope=company`) | Mọi buổi của công ty, rút gọn, lọc theo thành viên; mọi phiếu | Tham gia cuộc gọi, tải `.ics` |
 | Ứng viên | Lịch của mình (sắp tới / đã qua) | Nhận, xin đổi giờ, từ chối, tải `.ics` |
 
@@ -21,19 +21,19 @@ ProCV Connect ([ADR-0032](../adr/adr-0032-procv-connect-messaging.md),
 | Đang ở | Thao tác | Kết quả (không rời trang) |
 |---|---|---|
 | Header drawer hồ sơ | "Đặt lịch phỏng vấn" / "Thêm vòng phỏng vấn" | Mở form; lưu xong drawer sang tab Phỏng vấn |
-| Tab Phỏng vấn | "Thêm vòng" (luôn có); trên từng vòng: Tham gia, Đổi giờ, Sửa, Thêm vào lịch, Hủy, Mời đánh giá; đang diễn ra: Kết thúc & đánh giá; vòng đã diễn ra: Đánh giá / Sửa đánh giá, Trúng tuyển / Không phù hợp | Form hoặc xác nhận tại chỗ |
-| Tab Phỏng vấn: vòng đã diễn ra | Khối "Đánh giá vòng này" | Tiến độ "n/m đã đánh giá", tóm tắt đề xuất, các phiếu, người chấm kèm "Nhắc", link ngoài kèm "Thu hồi", "Nhập đánh giá thay" |
+| Tab Phỏng vấn | "Thêm vòng" (luôn có); trên từng vòng: Tham gia, Đổi giờ, Sửa, Thêm vào lịch, Hủy, Mời đánh giá; đang diễn ra: Kết thúc & đánh giá; từ giờ bắt đầu: Đánh giá / Sửa đánh giá; vòng đã diễn ra: Trúng tuyển / Không phù hợp | Form hoặc xác nhận tại chỗ |
+| Tab Phỏng vấn: vòng đang hoặc đã diễn ra | Khối "Đánh giá vòng này" | Tiến độ "n/m đã đánh giá", tóm tắt đề xuất, các phiếu, người chấm kèm "Nhắc", link ngoài kèm "Thu hồi", "Nhập đánh giá thay" |
 | Thanh trạng thái, kéo thẻ Kanban vào "Phỏng vấn" | Chọn "Phỏng vấn" | Mở form, có "Chỉ chuyển trạng thái, đặt lịch sau" |
 | Bảng, thẻ Kanban | Nhãn "PV Th 5, 03/12 · 10:30" hoặc "Chưa có lịch" | Mở tab Phỏng vấn, hoặc mở form |
 | Menu ⋯ | "Đặt lịch phỏng vấn" / "Xem lịch phỏng vấn" | Mở form / tab Phỏng vấn |
 | Trang `/lich-phong-van` | "Đặt lịch phỏng vấn" | Chọn hồ sơ đang xét, rồi mở form |
 | Trang lịch: bấm một buổi | Người tổ chức | Drawer hồ sơ mở ngay trên trang (tab Phỏng vấn), ‹ › qua các hồ sơ |
-| Trang lịch: bấm một buổi | Người được mời, owner | Khung xem nhanh: kết thúc sớm và chấm theo quyền, khối "Đánh giá vòng này" khi đã diễn ra |
+| Trang lịch: bấm một buổi | Người được mời, owner | Khung xem nhanh: kết thúc sớm và chấm theo quyền, khối "Đánh giá vòng này" khi đang hoặc đã diễn ra |
 | Tab Phỏng vấn (ngoài trang lịch) | "Xem trên lịch phỏng vấn" | Trang lịch ở đúng tháng/ngày, buổi đó được tô sáng (`highlight=`); không mở drawer hay popup |
 | Chat Connect | Thẻ lịch | Đổi giờ, Hủy, ra kết quả như trước; Kết thúc & đánh giá, Đánh giá, Mời đánh giá |
 | Thông báo | Ứng viên → `/tai-khoan/lich-phong-van?itv=`; người tổ chức → tab Phỏng vấn của hồ sơ; người được mời → `/lich-phong-van?itv=` | Mở đúng buổi |
 | Thông báo "mời bạn đánh giá" | Mọi thành viên → `/lich-phong-van?itv=…&review=1` | Người tổ chức: tab Phỏng vấn, phiếu mở sẵn; người khác: khung xem nhanh kèm phiếu |
-| Email link chấm (người ngoài) | Link `/danh-gia-ho-so/<token>` | Đọc CV trước buổi, chấm sau buổi |
+| Email link chấm (người ngoài) | Link `/danh-gia-ho-so/<token>` | Đọc CV trước buổi, chấm từ giờ bắt đầu |
 
 ## 3. Trạng thái hiển thị
 
@@ -64,8 +64,8 @@ ProCV Connect ([ADR-0032](../adr/adr-0032-procv-connect-messaging.md),
 - Nhắc giờ 24 giờ và 1 giờ trước buổi đã nhận cho ứng viên, người tổ chức và người phỏng vấn.
 - Giờ kết thúc là `ended_at` nếu đã kết thúc sớm, không thì giờ bắt đầu cộng thời lượng. Kết thúc sớm
   chỉ khi buổi đã nhận đang diễn ra; thẻ hiện "Kết thúc sớm lúc HH:MM".
-- Đánh giá vòng: mỗi người một phiếu (đề xuất, sao, điểm mạnh, điều còn băn khoăn), sửa được tới khi
-  hồ sơ có kết quả. Người phỏng vấn và người được mời chấm chỉ thấy phiếu người khác sau khi gửi phiếu
+- Đánh giá vòng: mỗi người một phiếu (đề xuất, sao, điểm mạnh, điều còn băn khoăn), mở từ giờ bắt đầu
+  của buổi đã nhận để ghi ngay trong buổi, sửa được tới khi hồ sơ có kết quả. Người phỏng vấn và người được mời chấm chỉ thấy phiếu người khác sau khi gửi phiếu
   của mình. Người phỏng vấn cộng người được mời chấm tối đa 10 người mỗi vòng; link ngoài tối đa 10 link
   còn hiệu lực.
 - Link chấm của người ngoài hết hạn 7 ngày sau giờ kết thúc; đổi giờ thì link và người được mời chấm
