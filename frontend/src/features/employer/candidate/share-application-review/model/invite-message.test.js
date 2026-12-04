@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { addressName, draftInviteMessage } from './invite-message'
 
 describe('addressName', () => {
-  it('calls colleagues by their given name and keeps how an outsider was addressed', () => {
-    expect(addressName('Nguyễn Thị Mai', { colleague: true })).toBe('Mai')
+  it('keeps how a reviewer was addressed', () => {
     expect(addressName('Anh Minh — Trưởng phòng kỹ thuật')).toBe('anh Minh')
     expect(addressName('Lê Ngọc Anh')).toBe('Lê Ngọc Anh')
     expect(addressName('')).toBe('')

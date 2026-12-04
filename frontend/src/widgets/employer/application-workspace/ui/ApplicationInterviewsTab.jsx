@@ -1,4 +1,4 @@
-import { CalendarIcon, HistoryIcon, MessageSquareIcon } from 'lucide-react'
+import { CalendarIcon, ClipboardCheckIcon, HistoryIcon, MessageSquareIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { connectPath, connectTarget } from '@/entities/messaging/conversation'
@@ -9,9 +9,10 @@ import { InviteReviewDialog } from '@/features/employer/candidate/share-applicat
 import { RoundReviewActions, RoundReviewsSummary } from '@/features/employer/interview/review-interview'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
+import { formatDateTime } from '@/shared/lib/date-time'
 import { Alert, Button, EmptyState, LinkButton, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
-import { calendarLinkOf, canScheduleInterview, useApplicationInterviews } from '../model/interview-rounds'
+import { calendarLinkOf, canScheduleInterview, roundsForDisplay, useApplicationInterviews } from '../model/interview-rounds'
 import './application-workspace.css'
 
 export default function ApplicationInterviewsTab({ application, candidateName, onSchedule }) {
@@ -65,19 +66,19 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
       {query.isSuccess && rounds.length === 0 && <EmptyState compact icon={<CalendarIcon />} title={m.interview_empty()} />}
       {rounds.length > 0 && (
         <ol className="iv-rounds">
-          {[...rounds].reverse().map((interview, index) => {
-            const roundLabel = interviewRoundLabel(interview, rounds.length - index)
+          {roundsForDisplay(rounds).map(({ interview, number }) => {
+            const roundLabel = interviewRoundLabel(interview, number)
             const reviewed = hasRoundReviews(interview)
             const live = isLiveInterview(interview)
             return (
-              <li key={interview.public_id} className="iv-round" data-side={reviewed || live || undefined}>
+              <li key={interview.public_id} className="iv-round" data-side={reviewed || undefined}>
                 <InterviewStub
                   interview={interview}
                   title={roundLabel}
                   current={live}
-                  className="iv-stub--side"
                   actions={(
                     <InterviewActions
+                      menu
                       interview={interview}
                       candidateName={candidateName}
                       conversationId={interview.conversation_public_id || ''}
@@ -102,10 +103,12 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
                       />
                     </InterviewActions>
                   )}
-                />
-                {reviewed
-                  ? <div className="rs-stages"><RoundReviewsSummary interview={interview} roundLabel={roundLabel} /></div>
-                  : live && <p className="iv-round__wait">{m.review_round_wait()}</p>}
+                >
+                  {live && !reviewed && (
+                    <span className="iv-stub__line"><ClipboardCheckIcon aria-hidden /> {m.interview_reviews_open_at({ time: formatDateTime(interview.starts_at) })}</span>
+                  )}
+                </InterviewStub>
+                {reviewed && <div className="rs-stages"><RoundReviewsSummary interview={interview} roundLabel={roundLabel} /></div>}
               </li>
             )
           })}

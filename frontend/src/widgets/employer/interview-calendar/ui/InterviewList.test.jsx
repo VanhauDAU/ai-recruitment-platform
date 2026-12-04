@@ -13,7 +13,7 @@ const interview = (id, day, hour, extra = {}) => ({
   candidate: { name: `UV ${id}` },
   job: { title: 'Backend' },
   organizer: { public_id: '1', name: 'Hậu' },
-  interviewers: [],
+  reviewers: [],
   ...extra,
 })
 

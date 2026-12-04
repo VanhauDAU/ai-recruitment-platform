@@ -41,15 +41,13 @@ class InterviewAppointment(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='+'
     )
     round_name = models.CharField(max_length=100, blank=True)
-    interviewers = models.ManyToManyField(
-        settings.AUTH_USER_MODEL, blank=True, related_name='interviews_joined'
-    )
     starts_at = models.DateTimeField()
     duration_minutes = models.PositiveSmallIntegerField(default=60)
     mode = models.CharField(max_length=20, choices=Mode.choices)
     location = models.CharField(max_length=255, blank=True)
     meeting_url = models.URLField(max_length=500, blank=True)
     note = models.TextField(blank=True)
+    internal_note = models.TextField(blank=True)
     status = models.CharField(max_length=30, choices=Status.choices, default=Status.PROPOSED)
     candidate_note = models.TextField(blank=True)
     responded_at = models.DateTimeField(null=True, blank=True)
@@ -89,29 +87,18 @@ class InterviewAppointment(models.Model):
         )
 
     def round_members(self):
-        """``[(user, access)]``: người tổ chức rồi người phỏng vấn (những người dự buổi).
-
-        Người chỉ chấm có link cá nhân, không là thành viên (ADR-0043). Cần
-        ``conversation__job__posted_by`` và prefetch ``interviewers``.
-        """
-        members = []
+        """``[(user, access)]``: người tổ chức (người đăng tin), người duy nhất chấm trong ProCV;
+        người khác chấm qua link cá nhân (ADR-0045). Cần ``conversation__job__posted_by``."""
         organizer = self.conversation.job.posted_by
-        if organizer is not None:
-            members.append((organizer, InterviewAccess.ORGANIZER))
-        seen = {user.pk for user, _access in members}
-        for user in self.interviewers.all():
-            if user.pk not in seen:
-                seen.add(user.pk)
-                members.append((user, InterviewAccess.INTERVIEWER))
-        return members
+        return [(organizer, InterviewAccess.ORGANIZER)] if organizer is not None else []
 
     def access_for(self, user):
         """Quan hệ của ``user`` với buổi hẹn, hoặc None khi không liên quan."""
         for member, access in self.round_members():
             if member.pk == user.pk:
                 return access
-        company_id, is_owner = recruiter_company_role(user)
-        if is_owner and company_id == self.conversation.company_id:
+        company_id, _is_owner = recruiter_company_role(user)
+        if company_id is not None and company_id == self.conversation.company_id:
             return InterviewAccess.COMPANY
         return None
 

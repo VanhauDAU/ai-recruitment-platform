@@ -15,15 +15,16 @@ function Person({ person }) {
   )
 }
 
-function Participants({ people = [] }) {
-  if (!people.length) return <span className="ic-row__cell ic-row__none">—</span>
-  if (people.length === 1) return <span className="ic-row__cell"><Person person={people[0]} /></span>
-  const names = people.map((person) => person.name).join(', ')
+function Reviewers({ reviewers = [] }) {
+  if (!reviewers.length) return <span className="ic-row__cell ic-row__none">—</span>
+  const names = reviewers.map((person) => person.name).join(', ')
+  const done = reviewers.filter((person) => person.reviewed).length
   return (
     <span className="ic-row__cell ic-people" title={names}>
-      {people.slice(0, 3).map((person) => <Avatar key={person.public_id} name={person.name} size="xs" className="ic-people__avatar" />)}
-      {people.length > 3 && <span className="ic-people__more" aria-hidden>+{people.length - 3}</span>}
+      {reviewers.slice(0, 3).map((person, index) => <Avatar key={index} name={person.name} size="xs" className="ic-people__avatar" />)}
+      {reviewers.length > 3 && <span className="ic-people__more" aria-hidden>+{reviewers.length - 3}</span>}
       <span className="ic-people__names">{names}</span>
+      {done > 0 && <span className="ic-people__more">{m.interview_reviewers_done({ done, total: reviewers.length })}</span>}
     </span>
   )
 }
@@ -56,7 +57,7 @@ function InterviewRow({ interview, focused, onOpen }) {
         </span>
         <span className="ic-row__place">{place}</span>
         <span className="ic-row__cell">{interview.organizer ? <Person person={interview.organizer} /> : <span className="ic-row__none">—</span>}</span>
-        <Participants people={interview.interviewers} />
+        <Reviewers reviewers={interview.reviewers} />
         <StatusDot tone={status.tone} className="ic-row__status">{status.label}</StatusDot>
       </button>
       <span className="ic-row__action">
@@ -93,7 +94,7 @@ export default function InterviewList({ interviews, focusId, todayKey, tomorrowK
           <span>{m.interview_col_candidate()}</span>
           <span>{m.interview_col_place()}</span>
           <span>{m.interview_col_organizer()}</span>
-          <span>{m.interview_col_participants()}</span>
+          <span>{m.interview_col_reviewers()}</span>
           <span>{m.interview_col_status()}</span>
         </span>
         <span className="ic-row__action" />

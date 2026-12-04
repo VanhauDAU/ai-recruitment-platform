@@ -52,6 +52,12 @@ msgstr "Candidate review invitation"
 msgid "Nhắc đánh giá ứng viên"
 msgstr "Candidate review reminder"
 
+msgid "Báo người chấm đổi giờ phỏng vấn"
+msgstr "Tell reviewers an interview was rescheduled"
+
+msgid "Báo người chấm hủy buổi phỏng vấn"
+msgstr "Tell reviewers an interview was cancelled"
+
 msgid "Hồ sơ ứng tuyển mới"
 msgstr "New application"
 

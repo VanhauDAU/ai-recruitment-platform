@@ -8,14 +8,13 @@ from datetime import timedelta
 
 from django.db.models import Count, Exists, IntegerField, OuterRef, Prefetch, Q, Subquery
 from django.db.models.functions import Coalesce
+from django.utils import timezone
 
-from apps.accounts.models import User
 from apps.applications.models import ApplicationReview, ApplicationReviewLink
-from apps.employers.selectors import build_employer_readiness, employer_readiness_queryset
 from common.vietnam_time import vietnam_day_start, vietnam_today
 
 from ..domain import InterviewAccess
-from ..models import InterviewAppointment, company_colleagues, recruiter_company_role
+from ..models import InterviewAppointment, recruiter_company_role
 
 Status = InterviewAppointment.Status
 LIVE_STATUSES = (Status.PROPOSED, Status.ACCEPTED, Status.RESCHEDULE_REQUESTED)
@@ -27,27 +26,20 @@ class CalendarScope:
     COMPANY = 'company'
 
 
-def _joined(user_id):
-    return Exists(
-        InterviewAppointment.interviewers.through.objects.filter(
-            interviewappointment_id=OuterRef('pk'), user_id=user_id
-        )
-    )
-
-
-def _people():
-    return User.objects.select_related('recruiter_profile').only(
-        'id', 'public_id', 'full_name', 'email', 'recruiter_profile__position_title'
-    )
-
-
 def _base():
+    """Kèm ``live_links``: link chấm chưa thu hồi của vòng (tên, email, đã chấm chưa)."""
     return InterviewAppointment.objects.select_related(
         'conversation__job__posted_by__recruiter_profile',
         'conversation__candidate',
         'application',
     ).prefetch_related(
-        Prefetch('interviewers', queryset=_people()),
+        Prefetch(
+            'review_links',
+            queryset=ApplicationReviewLink.objects.filter(revoked_at__isnull=True)
+            .select_related('review')
+            .order_by('created_at', 'id'),
+            to_attr='live_links',
+        )
     )
 
 
@@ -73,22 +65,19 @@ def with_review_state(queryset, user):
 
 
 def recruiter_interviews_queryset(user, *, scope=CalendarScope.MINE):
-    """Lịch người gọi tổ chức hoặc được mời phỏng vấn; owner xem cả công ty với
-    ``scope=company``."""
+    """Lịch người gọi tổ chức (người đăng tin); ``scope=company``: mọi HR của công ty xem lịch
+    cả công ty, buổi của người khác chỉ đọc (ADR-0045)."""
     queryset = _base()
     if scope == CalendarScope.COMPANY:
-        company_id, is_owner = recruiter_company_role(user)
-        if is_owner:
+        company_id, _is_owner = recruiter_company_role(user)
+        if company_id is not None:
             return queryset.filter(conversation__company_id=company_id)
-    return queryset.filter(Q(conversation__job__posted_by=user) | _joined(user.pk))
+    return queryset.filter(conversation__job__posted_by=user)
 
 
 def interview_review_board(interview, viewer, access):
-    """Phiếu, thành viên và link của một vòng theo quyền xem của ``viewer``.
-
-    Chấm độc lập: người phỏng vấn chỉ thấy phiếu người khác sau khi đã gửi phiếu của mình;
-    người tổ chức và owner thấy tất cả; link chấm chỉ người tổ chức thấy.
-    """
+    """Phiếu và link của một vòng: người tổ chức và owner thấy mọi phiếu; link chỉ người tổ
+    chức thấy; ``mine`` là phiếu người xem tự chấm trong ProCV."""
     reviews = list(
         ApplicationReview.objects.filter(interview=interview)
         .select_related('author', 'link')
@@ -102,30 +91,16 @@ def interview_review_board(interview, viewer, access):
         ),
         None,
     )
-    reviewed = {
-        review.author_id for review in reviews if review.source == ApplicationReview.Source.MEMBER
-    }
-    sees_all = access in (InterviewAccess.ORGANIZER, InterviewAccess.COMPANY) or mine is not None
-    organizer = access == InterviewAccess.ORGANIZER
     links = (
         list(
             ApplicationReviewLink.objects.filter(interview=interview)
-            .select_related('review', 'recipient__recruiter_profile')
+            .select_related('review')
             .order_by('created_at', 'id')
         )
-        if organizer
+        if access == InterviewAccess.ORGANIZER
         else []
     )
-    return {
-        'reviews': reviews if sees_all else [],
-        'hidden_count': 0 if sees_all else len(reviews),
-        'mine': mine,
-        'members': [
-            (user, member_access, user.pk in reviewed)
-            for user, member_access in interview.round_members()
-        ],
-        'links': links,
-    }
+    return {'reviews': reviews, 'mine': mine, 'links': links}
 
 
 def filter_interviews(queryset, params):
@@ -145,11 +120,12 @@ def filter_interviews(queryset, params):
         queryset = queryset.filter(mode=params['mode'])
     if params.get('member'):
         member = params['member']
+        queryset = queryset.filter(conversation__job__posted_by__public_id=member)
+    if reviewer_email := params.get('reviewer_email'):
         queryset = queryset.filter(
-            Q(conversation__job__posted_by__public_id=member)
-            | Exists(
-                InterviewAppointment.interviewers.through.objects.filter(
-                    interviewappointment_id=OuterRef('pk'), user__public_id=member
+            Exists(
+                ApplicationReviewLink.objects.filter(
+                    interview_id=OuterRef('pk'), revoked_at__isnull=True, email=reviewer_email
                 )
             )
         )
@@ -165,6 +141,11 @@ def filter_interviews(queryset, params):
         queryset = queryset.filter(status__in=statuses)
     elif not (params.get('application') or params.get('interview')):
         queryset = queryset.exclude(status=Status.SUPERSEDED)
+    if params.get('exclude_inactive'):
+        now = params.get('now') or timezone.now()
+        queryset = queryset.exclude(
+            status__in=(Status.CANCELLED, Status.DECLINED, Status.SUPERSEDED)
+        ).exclude(status__in=(Status.PROPOSED, Status.RESCHEDULE_REQUESTED), starts_at__lte=now)
     order = ('-starts_at', '-id') if params.get('application') else ('starts_at', 'id')
     return queryset.order_by(*order)
 
@@ -193,58 +174,36 @@ def interview_summary(queryset, *, now):
     )
 
 
-def interview_conflicts(user_ids, starts_at, duration_minutes, *, exclude=''):
-    """Buổi còn hiệu lực của ``user_ids`` (tổ chức hoặc phỏng vấn) chồng lên khung giờ."""
+def interview_conflicts(user, starts_at, duration_minutes, *, reviewers=(), exclude=''):
+    """Buổi còn hiệu lực chồng lên khung giờ định đặt: buổi ``user`` tổ chức, và buổi trong
+    công ty mà một email ở ``reviewers`` đang giữ link chấm (ADR-0045).
+
+    Trả ``[(buổi, user có bận không, [tên người chấm bận])]``.
+    """
     end = starts_at + timedelta(minutes=duration_minutes)
-    joined = InterviewAppointment.interviewers.through.objects.filter(
-        interviewappointment_id=OuterRef('pk'), user_id__in=user_ids
-    )
+    emails = {email.lower() for email in reviewers if email}
+    busy = Q(conversation__job__posted_by=user)
+    company_id, _is_owner = recruiter_company_role(user)
+    if emails and company_id is not None:
+        busy |= Q(conversation__company_id=company_id) & Exists(
+            ApplicationReviewLink.objects.filter(
+                interview=OuterRef('pk'), revoked_at__isnull=True, email__in=emails
+            )
+        )
     candidates = (
         _base()
-        .filter(
-            Q(conversation__job__posted_by_id__in=user_ids) | Exists(joined),
-            status__in=LIVE_STATUSES,
-            starts_at__lt=end,
-            starts_at__gt=starts_at - MAX_DURATION,
-        )
+        .filter(busy, status__in=LIVE_STATUSES, starts_at__lt=end)
+        .filter(starts_at__gt=starts_at - MAX_DURATION)
         .exclude(public_id=exclude)
         .order_by('starts_at')
     )
-    return [item for item in candidates if item.ends_at > starts_at]
-
-
-def colleague_interviewers_queryset(user):
-    """Đồng nghiệp đang hoạt động cùng công ty (không gồm chính mình), theo tên."""
-    return (
-        company_colleagues(user)
-        .only('id', 'public_id', 'full_name', 'email', 'avatar_url')
-        .order_by('full_name', 'id')
-    )
-
-
-def colleague_interviewers(user, *, limit=200):
-    """Đồng nghiệp kèm cờ ``eligible``: chỉ người được xem dữ liệu ứng viên (đã xác thực,
-    DPA hiện hành, không bị tạm khóa) mới mời phỏng vấn được — form hiện người còn lại
-    ở dạng mờ thay vì để server từ chối sau khi bấm gửi."""
-    company_id, _ = recruiter_company_role(user)
-    if company_id is None:
-        return []
-    profiles = (
-        employer_readiness_queryset()
-        .filter(
-            company_id=company_id,
-            user__is_active=True,
-            user__is_deleted=False,
-            user__status=User.Status.ACTIVE,
-        )
-        .exclude(user_id=user.pk)
-        .select_related('user', 'verification_case')
-        .order_by('user__full_name', 'user_id')[:limit]
-    )
-    return [
-        (profile.user, build_employer_readiness(profile)['candidate_data_access'])
-        for profile in profiles
-    ]
+    results = []
+    for item in candidates:
+        if item.ends_at <= starts_at:
+            continue
+        names = [link.reviewer_name for link in item.live_links if link.email in emails]
+        results.append((item, item.conversation.job.posted_by_id == user.pk, names))
+    return results
 
 
 def _candidate_base(candidate):

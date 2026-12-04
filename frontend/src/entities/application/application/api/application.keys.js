@@ -13,6 +13,7 @@ export const applicationKeys = {
   history: (publicId) => ['applications', 'history', publicId],
   submissions: (publicId) => ['applications', 'submissions', publicId],
   reviewLinks: (publicId) => ['applications', 'review-links', publicId],
+  reviewContacts: (query = '') => ['applications', 'review-contacts', query],
   publicReviewCvFile: (token) => ['applications', 'public-review', token, 'cv-file'],
   reviews: (publicId) => ['applications', 'reviews', publicId],
   publicReview: (token) => ['applications', 'public-review', token],

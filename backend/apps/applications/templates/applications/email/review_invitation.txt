@@ -1,13 +1,13 @@
 {% load i18n %}{% blocktranslate trimmed with name=reviewer_name %}Xin chào {{ name }},{% endblocktranslate %}
 
-{% if reminder %}{% translate "Bạn chưa gửi phiếu đánh giá cho buổi phỏng vấn dưới đây. Nhận xét của bạn giúp công ty ra quyết định sớm cho ứng viên." %}{% else %}{% blocktranslate trimmed with inviter=inviter_name company=company_name %}{{ inviter }} ({{ company }}) mời bạn đánh giá một ứng viên trên ProCV. Bạn không cần tài khoản.{% endblocktranslate %}{% endif %}
+{% if kind == "reminder" %}{% translate "Bạn chưa gửi phiếu đánh giá cho buổi phỏng vấn dưới đây. Nhận xét của bạn giúp công ty ra quyết định sớm cho ứng viên." %}{% elif kind == "rescheduled" %}{% translate "Buổi phỏng vấn bạn được mời đánh giá đã đổi sang giờ mới dưới đây. Link chấm của bạn giữ nguyên." %}{% elif kind == "cancelled" %}{% translate "Buổi phỏng vấn bạn được mời đánh giá đã bị hủy. Link chấm của buổi này không còn dùng được, bạn không cần làm gì thêm." %}{% else %}{% blocktranslate trimmed with inviter=inviter_name company=company_name %}{{ inviter }} ({{ company }}) mời bạn đánh giá một ứng viên trên ProCV. Bạn không cần tài khoản.{% endblocktranslate %}{% endif %}
 
 {{ job_title }}{% if starts_at_text %}
 {% if round_name %}{{ round_name }} · {% endif %}{% blocktranslate trimmed with time=starts_at_text %}Phỏng vấn lúc {{ time }}{% endblocktranslate %}{% endif %}
 {% if message %}
 {{ message }}
 {% endif %}
-{% blocktranslate trimmed with url=action_url %}Xem CV và đánh giá: {{ url }}{% endblocktranslate %}
+{% if action_url %}{% blocktranslate trimmed with url=action_url %}Xem CV và đánh giá: {{ url }}{% endblocktranslate %}
 
 {% blocktranslate trimmed with time=expires_at_text %}Link dùng được đến {{ time }}. Đừng chuyển tiếp email này: ai có link đều xem được CV của ứng viên.{% endblocktranslate %}
-{% include "emails/_signature.txt" %}
+{% endif %}{% include "emails/_signature.txt" %}

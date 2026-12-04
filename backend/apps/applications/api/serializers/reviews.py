@@ -1,39 +1,50 @@
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.cvs.services import asset_map
 from apps.matching.selectors import application_match_detail, reviewer_cv_profile
+from common.email.address import clean_recipient_email
 
 from ...models import ApplicationReview, ApplicationReviewLink
 from ...services import MAX_OUTSIDERS_PER_INVITE, link_review_open, link_url
 
 
+def _reviewer_email(value):
+    if not (value or '').strip():
+        return ''
+    try:
+        return clean_recipient_email(value)
+    except DjangoValidationError as error:
+        raise serializers.ValidationError(error.messages) from error
+
+
 class OutsideReviewerSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=120)
-    email = serializers.EmailField(required=False, allow_blank=True, default='')
+    email = serializers.CharField(max_length=254, required=False, allow_blank=True, default='')
+
+    def validate_email(self, value):
+        return _reviewer_email(value)
 
 
 class ReviewLinkCreateSerializer(serializers.Serializer):
-    """Mời chấm hồ sơ (sàng lọc) hoặc một vòng (``interview``, hạn theo buổi): đồng nghiệp
-    (``colleagues``) và/hoặc người ngoài (``outsiders``: ``{name, email}``, email tùy chọn).
-    ``reviewer_name`` + ``email`` là cách viết gọn cho một người ngoài."""
+    """Mời chấm hồ sơ (sàng lọc) hoặc một vòng (``interview``, hạn theo buổi) qua link:
+    ``outsiders`` là ``[{name, email}]`` (email tùy chọn), đồng nghiệp hay người ngoài như
+    nhau. ``reviewer_name`` + ``email`` là cách viết gọn cho một người."""
 
-    colleagues = serializers.ListField(
-        child=serializers.CharField(max_length=50), required=False, default=list, max_length=10
-    )
     outsiders = OutsideReviewerSerializer(many=True, required=False, default=list)
     reviewer_name = serializers.CharField(
         max_length=120, required=False, allow_blank=True, default=''
     )
-    email = serializers.EmailField(required=False, allow_blank=True, default='')
+    email = serializers.CharField(max_length=254, required=False, allow_blank=True, default='')
     message = serializers.CharField(max_length=1000, required=False, allow_blank=True, default='')
     expires_in_days = serializers.ChoiceField(choices=[3, 7, 14, 30], default=7)
     interview = serializers.CharField(max_length=50, required=False, allow_blank=True)
 
     def validate(self, attrs):
         name = attrs.pop('reviewer_name').strip()
-        email = attrs.pop('email')
+        email = _reviewer_email(attrs.pop('email'))
         if email and not name:
             raise serializers.ValidationError({'reviewer_name': _('Hãy nhập tên người nhận.')})
         outsiders = [{'name': name, 'email': email}] if name else []
@@ -44,15 +55,15 @@ class ReviewLinkCreateSerializer(serializers.Serializer):
         if len(outsiders) > MAX_OUTSIDERS_PER_INVITE:
             raise serializers.ValidationError(
                 {
-                    'outsiders': _('Mỗi lần mời tối đa %(count)s người ngoài.')
+                    'outsiders': _('Mỗi lần mời tối đa %(count)s người.')
                     % {'count': MAX_OUTSIDERS_PER_INVITE}
                 }
             )
         emails = [item['email'].lower() for item in outsiders if item['email']]
         if len(emails) != len(set(emails)):
             raise serializers.ValidationError({'outsiders': _('Mỗi email chỉ mời một lần.')})
-        if not outsiders and not attrs['colleagues']:
-            raise serializers.ValidationError({'colleagues': _('Hãy chọn người nhận.')})
+        if not outsiders:
+            raise serializers.ValidationError({'outsiders': _('Hãy chọn người nhận.')})
         attrs['outsiders'] = outsiders
         return attrs
 
@@ -62,10 +73,6 @@ class ReviewLinkSerializer(serializers.ModelSerializer):
 
     status = serializers.SerializerMethodField()
     has_review = serializers.SerializerMethodField()
-    recipient = serializers.CharField(
-        source='recipient.public_id', read_only=True, allow_null=True, default=None
-    )
-    recipient_position = serializers.SerializerMethodField()
     url = serializers.SerializerMethodField()
     interview = serializers.CharField(
         source='interview.public_id', read_only=True, allow_null=True, default=None
@@ -80,8 +87,6 @@ class ReviewLinkSerializer(serializers.ModelSerializer):
             'public_id',
             'interview',
             'round_name',
-            'recipient',
-            'recipient_position',
             'url',
             'reviewer_name',
             'email',
@@ -97,10 +102,6 @@ class ReviewLinkSerializer(serializers.ModelSerializer):
             'created_at',
         ]
         read_only_fields = fields
-
-    def get_recipient_position(self, obj) -> str:
-        profile = getattr(obj.recipient, 'recruiter_profile', None) if obj.recipient_id else None
-        return (profile.position_title or '') if profile else ''
 
     def get_status(self, obj) -> str:
         if obj.revoked_at:

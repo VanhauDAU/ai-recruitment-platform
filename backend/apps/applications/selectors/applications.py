@@ -431,9 +431,32 @@ def _snapshot_queryset(scope):
 def recruiter_review_links_queryset(application):
     return (
         ApplicationReviewLink.objects.filter(application=application)
-        .select_related('review', 'interview', 'recipient__recruiter_profile')
+        .select_related('review', 'interview')
         .order_by('-created_at', '-id')
     )
+
+
+def review_contacts(company_id, query='', limit=8):
+    """Người công ty từng mời chấm (gợi ý khi nhập email): mỗi email một dòng, tên và lần
+    mời gần nhất. Chỉ email đã được xác nhận (người nhận đã mở link hoặc đã gửi phiếu), nên
+    email gõ nhầm không bao giờ thành gợi ý."""
+    links = (
+        ApplicationReviewLink.objects.filter(application__job__company_id=company_id)
+        .filter(Q(last_opened_at__isnull=False) | Q(review__isnull=False))
+        .exclude(email='')
+    )
+    query = (query or '').strip()
+    if query:
+        links = links.filter(Q(email__icontains=query) | Q(reviewer_name__icontains=query))
+    contacts = {}
+    for name, email, created_at in links.order_by('-created_at').values_list(
+        'reviewer_name', 'email', 'created_at'
+    )[:200]:
+        if email not in contacts:
+            contacts[email] = {'name': name, 'email': email, 'last_invited_at': created_at}
+            if len(contacts) >= limit:
+                break
+    return list(contacts.values())
 
 
 def recruiter_reviews_queryset(application):

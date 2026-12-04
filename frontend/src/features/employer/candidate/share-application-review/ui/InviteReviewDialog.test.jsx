@@ -8,20 +8,20 @@ const api = vi.hoisted(() => ({
   getApplicationReviewLinks: vi.fn(),
   createApplicationReviewLink: vi.fn(),
   revokeApplicationReviewLink: vi.fn(),
+  sendApplicationReviewLink: vi.fn(),
+  getReviewContacts: vi.fn(),
 }))
 const interviewApi = vi.hoisted(() => ({
   getInterviews: vi.fn(),
-  getInterviewers: vi.fn(),
 }))
-vi.mock('@/entities/application/application', async (importOriginal) => ({ ...(await importOriginal()), ...api }))
+vi.mock('@/entities/application/application/api/application.api', async (importOriginal) => ({ ...(await importOriginal()), ...api }))
 vi.mock('@/entities/messaging/interview', async (importOriginal) => ({ ...(await importOriginal()), ...interviewApi }))
 
 const LINK = {
-  public_id: 'arl_1', interview: null, recipient: null, reviewer_name: 'Anh Minh', email: '', status: 'active', has_review: false,
+  public_id: 'arl_1', interview: null, reviewer_name: 'Anh Minh', email: '', status: 'active', has_review: false,
 }
 const ROUND = {
   public_id: 'itv_1', status: 'accepted', round_name: '', starts_at: '2026-12-05T09:00:00+07:00',
-  interviewers: [{ public_id: 'u_lan', name: 'Lan' }],
   actions: { invite_reviewers: true },
 }
 
@@ -32,11 +32,8 @@ function renderUi(ui) {
 describe('InviteReviewDialog', () => {
   beforeEach(() => {
     Object.values({ ...api, ...interviewApi }).forEach((mock) => mock.mockReset())
+    api.getReviewContacts.mockResolvedValue([])
     interviewApi.getInterviews.mockResolvedValue([ROUND])
-    interviewApi.getInterviewers.mockResolvedValue([
-      { public_id: 'u_lan', name: 'Lan', position: 'Tech lead', email: 'lan@example.com' },
-      { public_id: 'u_mai', name: 'Mai', position: 'HR', email: 'mai@example.com' },
-    ])
   })
 
   it('invites an outside reviewer for the profile and offers the link to send by hand', async () => {
@@ -47,12 +44,10 @@ describe('InviteReviewDialog', () => {
     renderUi(<InviteReviewDialog publicId="app_1" candidateName="Nguyễn An" jobTitle="Kỹ sư Data" onClose={vi.fn()} />)
 
     const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Mời thêm người ngoài ProCV' }))
     await user.type(within(dialog).getByLabelText(/Người nhận/), 'Chị Lan')
     await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
 
     await waitFor(() => expect(api.createApplicationReviewLink).toHaveBeenCalledWith('app_1', {
-      colleagues: [],
       outsiders: [{ name: 'Chị Lan', email: '' }],
       message: 'Nhờ chị Lan xem giúp CV của Nguyễn An (Kỹ sư Data) và cho ý kiến sàng lọc qua phiếu đánh giá. Cảm ơn!',
       expires_in_days: 7,
@@ -63,58 +58,47 @@ describe('InviteReviewDialog', () => {
     expect(within(sent).getByRole('link', { name: /Gửi qua email/ }).getAttribute('href')).toMatch(/^mailto:\?subject=/)
   })
 
-  it('asks for at least one recipient', async () => {
+  it('keeps the existing link of an outsider and only emails it on request', async () => {
     const user = userEvent.setup()
-    renderUi(<InviteReviewDialog publicId="app_1" onClose={vi.fn()} />)
-
-    const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
-
-    expect(await within(dialog).findByText('Chọn ít nhất một đồng nghiệp hoặc thêm người ngoài.')).toBeInTheDocument()
-    expect(api.createApplicationReviewLink).not.toHaveBeenCalled()
-  })
-
-  it('invites a colleague for a round, leaving out who already interviews in it', async () => {
-    const user = userEvent.setup()
+    const onSent = vi.fn()
+    api.sendApplicationReviewLink.mockResolvedValue(undefined)
     api.createApplicationReviewLink.mockResolvedValue({
-      results: [{ link: { ...LINK, recipient: 'u_mai', reviewer_name: 'Mai', interview: 'itv_1' }, url: 'https://procv.site/tuyendung/d/x' }],
+      results: [{
+        link: { ...LINK, public_id: 'arl_9', reviewer_name: 'Chị Hoa', email: 'hoa@partner.vn', created_at: '2026-12-01T02:00:00Z' },
+        url: 'https://procv.site/tuyendung/d/old',
+        created: false,
+      }],
     })
-    renderUi(<InviteReviewDialog publicId="app_1" defaultRound="itv_1" onClose={vi.fn()} />)
+    renderUi(<InviteReviewDialog publicId="app_1" onSent={onSent} onClose={vi.fn()} />)
 
     const dialog = await screen.findByRole('dialog')
-    await waitFor(() => expect(within(dialog).queryByText('Hiệu lực')).not.toBeInTheDocument())
-    await user.click(within(dialog).getByRole('combobox', { name: /Đồng nghiệp trên ProCV/ }))
-    expect(screen.queryByRole('option', { name: /^Lan/ })).not.toBeInTheDocument()
-    await user.click(await screen.findByRole('option', { name: /^Mai/ }))
+    await user.type(within(dialog).getByLabelText(/Người nhận/), 'Chị Hoa')
+    await user.type(within(dialog).getByLabelText(/^Email/), 'hoa@partner.vn')
     await user.keyboard('{Escape}')
     await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
 
-    await waitFor(() => expect(api.createApplicationReviewLink).toHaveBeenCalledWith('app_1', {
-      colleagues: ['u_mai'],
-      outsiders: [],
-      message: expect.stringMatching(/^Nhờ Mai đánh giá ứng viên cho Vòng 1 \(.+\)\. Phiếu mở từ lúc buổi phỏng vấn bắt đầu/),
-      interview: 'itv_1',
-    }))
-    expect((await within(dialog).findByText('Mai')).closest('li')).toHaveTextContent('đã nhận thông báo trong ProCV')
+    const row = (await within(dialog).findByText('Chị Hoa')).closest('li')
+    expect(row).toHaveTextContent('đã có link từ')
+    expect(onSent).not.toHaveBeenCalled()
+    await user.click(within(row).getByRole('button', { name: 'Gửi link qua email' }))
+    await waitFor(() => expect(api.sendApplicationReviewLink).toHaveBeenCalledWith('app_1', 'arl_9'))
+    expect(await within(row).findByText('Đã gửi')).toBeInTheDocument()
   })
 
-  it('turns an outside email of a colleague into a colleague invite', async () => {
+  it('asks for at least one recipient and refuses a broken email', async () => {
     const user = userEvent.setup()
-    api.createApplicationReviewLink.mockResolvedValue({ results: [] })
     renderUi(<InviteReviewDialog publicId="app_1" onClose={vi.fn()} />)
 
     const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Mời thêm người ngoài ProCV' }))
-    await user.type(within(dialog).getByLabelText(/Người nhận/), 'Chị Mai')
-    await user.type(within(dialog).getByLabelText(/^Email/), 'MAI@example.com')
-    expect(within(dialog).getByText(/Mai đã có tài khoản ProCV/)).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Mời như đồng nghiệp' }))
-
-    expect(within(dialog).queryByLabelText(/^Email/)).not.toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
-    await waitFor(() => expect(api.createApplicationReviewLink).toHaveBeenCalledWith('app_1', expect.objectContaining({
-      colleagues: ['u_mai'], outsiders: [],
-    })))
+    expect(await within(dialog).findByText('Nhập tên người nhận.')).toBeInTheDocument()
+
+    await user.type(within(dialog).getByLabelText(/Người nhận/), 'Sếp C')
+    await user.type(within(dialog).getByLabelText(/^Email/), 'sep..c@partner.vn')
+    await user.keyboard('{Escape}')
+    await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
+    expect(await within(dialog).findByText('Email không hợp lệ.')).toBeInTheDocument()
+    expect(api.createApplicationReviewLink).not.toHaveBeenCalled()
   })
 
   it('invites several outside reviewers in one send, then hands over to the details', async () => {
@@ -125,7 +109,6 @@ describe('InviteReviewDialog', () => {
 
     const dialog = await screen.findByRole('dialog')
     await waitFor(() => expect(within(dialog).queryByText('Hiệu lực')).not.toBeInTheDocument())
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Mời thêm người ngoài ProCV' }))
     await user.type(within(dialog).getByLabelText(/Người nhận/), 'Anh Minh')
     await user.click(within(dialog).getByRole('button', { name: 'Thêm người' }))
     await user.type(within(dialog).getByLabelText('Người nhận 2'), 'Chị Hoa')
@@ -147,7 +130,6 @@ describe('InviteReviewDialog', () => {
     renderUi(<InviteReviewDialog publicId="app_1" onClose={vi.fn()} />)
 
     const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Mời thêm người ngoài ProCV' }))
     await user.type(within(dialog).getByLabelText(/Người nhận/), 'An')
     await user.type(within(dialog).getByLabelText(/^Email/), 'an@x.vn')
     await user.click(within(dialog).getByRole('button', { name: 'Thêm người' }))
@@ -164,7 +146,6 @@ describe('InviteReviewDialog', () => {
     renderUi(<InviteReviewDialog publicId="app_1" onClose={vi.fn()} />)
 
     const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Mời thêm người ngoài ProCV' }))
     const email = within(dialog).getByLabelText(/^Email/)
     await user.type(email, 'lan@gmial.com')
     await user.click(within(dialog).getByRole('button', { name: 'lan@gmail.com' }))
@@ -186,7 +167,6 @@ describe('InviteReviewDialog', () => {
     expect(note.value).toMatch(/^Nhờ anh\/chị xem giúp CV của Nguyễn An/)
     await user.clear(note)
     await user.type(note, 'Xem kỹ phần SQL nhé')
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Mời thêm người ngoài ProCV' }))
     await user.type(within(dialog).getByLabelText(/Người nhận/), 'Anh Minh')
     expect(note).toHaveValue('Xem kỹ phần SQL nhé')
 

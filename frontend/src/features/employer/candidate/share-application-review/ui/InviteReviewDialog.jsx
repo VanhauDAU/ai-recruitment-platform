@@ -3,24 +3,22 @@ import { CopyIcon, MailIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { FormProvider, useWatch } from 'react-hook-form'
 import { copyReviewLink } from '@/entities/application/application'
-import { getInterviewers, getInterviews, interviewKeys, interviewRoundLabel } from '@/entities/messaging/interview'
+import { getInterviews, interviewKeys, interviewRoundLabel } from '@/entities/messaging/interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
-import {
-  Alert, Button, Checkbox, Combobox, Dialog, FormField, IconButton, LinkButton, Select, Textarea,
-} from '@/shared/ui/core'
+import { Alert, Button, Dialog, FormField, IconButton, LinkButton, Select, Textarea } from '@/shared/ui/core'
 import { addressName, draftInviteMessage } from '../model/invite-message'
-import { BLANK_OUTSIDER, colleagueByEmail } from '../model/outsiders'
+import { BLANK_OUTSIDER } from '../model/outsiders'
 import useReviewLinks from '../model/use-review-links'
 import OutsiderFields from './OutsiderFields'
 import './invite-review.css'
 
 const APPLICATION = 'application'
 const EXPIRY_OPTIONS = [3, 7, 14, 30].map((days) => ({ value: days, label: m.employer_workspace_days({ count: days }) }))
-const DEFAULTS = { target: APPLICATION, colleagues: [], outside: false, outsiders: [BLANK_OUTSIDER], message: '', expires_in_days: 7 }
+const DEFAULTS = { target: APPLICATION, outsiders: [BLANK_OUTSIDER], message: '', expires_in_days: 7 }
 
 function mailtoLink({ url, candidateName, jobTitle }) {
   const subject = m.employer_workspace_share_mail_subject({ candidateName, jobTitle })
@@ -40,20 +38,48 @@ function useRounds(publicId) {
     .map((item, index) => ({ ...item, label: interviewRoundLabel(item, index + 1) }))
 }
 
-function Sent({ results, candidateName, jobTitle }) {
+function ResendButton({ link, sendMutation }) {
+  const [done, setDone] = useState(false)
+  if (done) return <span className="text-xs text-fg-subtle">{m.review_invite_resent()}</span>
+  const pending = sendMutation.isPending && sendMutation.variables === link.public_id
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      icon={<MailIcon aria-hidden />}
+      loading={pending}
+      disabled={sendMutation.isPending}
+      onClick={() => sendMutation.mutate(link.public_id, {
+        onSuccess: () => {
+          setDone(true)
+          toast.success(m.review_invite_resent_to({ name: link.reviewer_name }))
+        },
+        onError: (error) => toast.error(getApiErrorMessage(error, m.review_invite_resend_failed())),
+      })}
+    >
+      {m.review_invite_resend_email()}
+    </Button>
+  )
+}
+
+function Sent({ results, candidateName, jobTitle, sendMutation }) {
   return (
     <Alert tone="success" title={m.review_invite_done({ count: results.length })}>
       <ul className="m-0 mt-1 flex list-none flex-col gap-1.5 p-0">
-        {results.map(({ link, url }) => {
-          const notified = link.recipient || link.email
+        {results.map(({ link, url, created }) => {
+          const notified = Boolean(link.email)
+          const status = created === false
+            ? m.review_invite_existing({ date: formatDateTime(link.created_at) })
+            : link.email ? m.interview_invite_emailed({ email: link.email }) : m.review_invite_send_yourself()
           return (
             <li key={link.public_id} className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
               <span className="min-w-0">
                 <strong className="font-semibold">{link.reviewer_name}</strong>
-                <span className="text-fg-subtle"> · {link.recipient ? m.review_invite_notified() : link.email ? m.interview_invite_emailed({ email: link.email }) : m.review_invite_send_yourself()}</span>
+                <span className="text-fg-subtle"> · {status}</span>
               </span>
               <span className="flex items-center gap-1">
                 <IconButton size="sm" label={m.employer_workspace_share_copy_link()} onClick={() => copyReviewLink(url)}><CopyIcon aria-hidden /></IconButton>
+                {created === false && notified && <ResendButton link={link} sendMutation={sendMutation} />}
                 {!notified && (
                   <LinkButton size="sm" variant="ghost" icon={<MailIcon aria-hidden />} href={mailtoLink({ url, candidateName, jobTitle })} target="_self">
                     {m.employer_workspace_share_send_email()}
@@ -72,12 +98,8 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
   const rounds = useRounds(publicId)
   const links = useReviewLinks(publicId, { enabled: false })
   const [sent, setSent] = useState(null)
-  const colleaguesQuery = useQuery({ queryKey: interviewKeys.interviewers(), queryFn: getInterviewers, staleTime: 5 * 60_000 })
   const form = useAppForm({ defaultValues: { ...DEFAULTS, target: defaultRound || APPLICATION } })
-  const [target, outside, colleagues, outsiders, message] = useWatch({
-    control: form.control,
-    name: ['target', 'outside', 'colleagues', 'outsiders', 'message'],
-  })
+  const [target, outsiders, message] = useWatch({ control: form.control, name: ['target', 'outsiders', 'message'] })
   const [messageEdited, setMessageEdited] = useState(false)
 
   const invitable = rounds.filter((round) => round.actions?.invite_reviewers)
@@ -87,21 +109,7 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
     { value: APPLICATION, label: m.employer_workspace_share_for_application() },
     ...(roundOptions.length || !defaultRound ? roundOptions : [{ value: defaultRound, label: m.interview_title() }]),
   ]
-  const attending = new Set((round?.interviewers || []).map((person) => person.public_id))
-  const people = colleaguesQuery.data || []
-  const colleagueOptions = people
-    .filter((person) => !attending.has(person.public_id))
-    .map((person) => ({
-      value: person.public_id,
-      label: person.name,
-      description: [person.position, person.email].filter(Boolean).join(' · ') || undefined,
-    }))
-
-  const byId = new Map(people.map((person) => [person.public_id, person]))
-  const names = [
-    ...colleagues.map((id) => addressName(byId.get(id)?.name, { colleague: true })),
-    ...(outside ? outsiders.filter((row) => row.name.trim()).map((row) => addressName(row.name)) : []),
-  ]
+  const names = outsiders.filter((row) => row.name.trim()).map((row) => addressName(row.name))
   const recipientCount = names.length
   const draft = draftInviteMessage({
     names,
@@ -114,35 +122,18 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
     if (!messageEdited) form.setValue('message', draft)
   }, [draft, messageEdited, form])
 
-  function inviteAsColleague(colleagueId) {
-    form.setValue('colleagues', [...new Set([...form.getValues('colleagues'), colleagueId])])
-    form.clearErrors('colleagues')
-  }
-
   const submit = form.handleSubmit(async (values) => {
-    const others = values.outside
-      ? values.outsiders.map((row) => ({ name: row.name.trim(), email: row.email.trim() })).filter((row) => row.name)
-      : []
-    if (!values.colleagues.length && !others.length) {
-      form.setError('colleagues', { message: m.review_invite_pick() })
-      return
-    }
-    const interviewer = values.outside
-      ? values.outsiders.findIndex((row) => attending.has(colleagueByEmail(people, row.email)?.public_id))
-      : -1
-    if (interviewer >= 0) {
-      const person = colleagueByEmail(people, values.outsiders[interviewer].email)
-      form.setError(`outsiders.${interviewer}.email`, { message: m.review_invite_email_interviewer({ name: person.name }) })
-      return
-    }
+    const others = values.outsiders
+      .map((row) => ({ name: row.name.trim(), email: row.email.trim().toLowerCase() }))
+      .filter((row) => row.name)
     try {
       const result = await links.createMutation.mutateAsync({
-        colleagues: values.colleagues,
         outsiders: others,
         message: values.message.trim(),
         ...(round ? { interview: round.public_id } : { expires_in_days: values.expires_in_days }),
       })
-      if (onSent) {
+      const reused = result.results.some((item) => item.created === false)
+      if (onSent && !reused) {
         toast.success(m.review_invite_done({ count: result.results.length }))
         onSent(round ? round.public_id : 'screening')
         return
@@ -171,19 +162,7 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
               <Select options={targetOptions} />
             </FormField>
           )}
-          <FormField name="colleagues" label={m.review_invite_colleagues()} description={m.review_invite_colleagues_hint()}>
-            <Combobox
-              multiple
-              options={colleagueOptions}
-              loading={colleaguesQuery.isPending}
-              placeholder={m.review_invite_colleagues_placeholder()}
-              emptyText={m.interview_invite_colleagues_empty()}
-            />
-          </FormField>
-          <FormField name="outside" valueProp="checked">
-            <Checkbox>{m.review_invite_outside()}</Checkbox>
-          </FormField>
-          {outside && <OutsiderFields people={people} attending={attending} onUseColleague={inviteAsColleague} />}
+          <OutsiderFields />
           <FormField
             name="message"
             label={m.employer_workspace_share_note()}
@@ -213,7 +192,7 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
           <Button type="submit" variant="primary" block loading={links.createMutation.isPending}>{m.review_invite_send()}</Button>
         </form>
       </FormProvider>
-      {sent && <div className="mt-3"><Sent results={sent} candidateName={candidateName} jobTitle={jobTitle} /></div>}
+      {sent && <div className="mt-3"><Sent results={sent} candidateName={candidateName} jobTitle={jobTitle} sendMutation={links.sendMutation} /></div>}
     </Dialog>
   )
 }

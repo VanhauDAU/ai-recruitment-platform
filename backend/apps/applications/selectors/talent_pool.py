@@ -18,7 +18,10 @@ MIN_SUGGESTION_SCORE = 20
 
 def recruiter_talent_pool_queryset(recruiter, *, q='', tag=''):
     queryset = (
-        TalentPoolEntry.objects.filter(TalentPoolEntry.active_q(), recruiter=recruiter)
+        TalentPoolEntry.objects.filter(
+            TalentPoolEntry.active_q(),
+            recruiter=recruiter,
+        )
         .select_related('candidate', 'source_application__job')
         .order_by('-created_at', '-id')
     )

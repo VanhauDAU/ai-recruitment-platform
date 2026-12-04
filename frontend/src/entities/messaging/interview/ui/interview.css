@@ -31,6 +31,10 @@
 .iv-stub__info { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; padding: 10px 12px; }
 .iv-stub__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .iv-stub__time { font-size: 15px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.iv-stub__duration { color: var(--ds-fg-subtle); font-size: 12.5px; font-weight: 500; }
+.iv-stub__warn { color: var(--ds-warning); }
+.iv-stub__status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.iv-stub__countdown { padding: 0 8px; border-radius: 999px; background: var(--ds-subtle); color: var(--ds-fg-muted); font-size: 12px; font-weight: 600; line-height: 20px; }
 .iv-stub__round { color: var(--ds-fg-muted); font-size: 13px; font-weight: 600; }
 .iv-stub__line { display: flex; min-width: 0; align-items: center; gap: 6px; color: var(--ds-fg-muted); font-size: 13px; overflow-wrap: anywhere; }
 .iv-stub__line > svg { width: 15px; height: 15px; flex: none; }
@@ -51,10 +55,14 @@
 .iv-team__text { display: flex; min-width: 0; flex-direction: column; line-height: 1.35; }
 .iv-team__name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ds-fg); font-size: 13px; font-weight: 600; }
 .iv-team__meta { overflow: hidden; color: var(--ds-fg-subtle); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.iv-team__done { width: 14px; height: 14px; flex: none; margin-left: auto; color: var(--ds-success); }
 .iv-stub__actions { display: flex; flex-wrap: wrap; border-top: 1px solid var(--ds-line); }
 .iv-stub__actions > .ds-btn { height: 40px; min-width: 0; flex: 1 1 auto; padding: 0 12px; border: 0; border-radius: 0; text-decoration: none; }
 .iv-stub__actions > .ds-btn:hover:not(:disabled) { background: var(--ds-subtle); text-decoration: none; }
 .iv-stub__actions > .ds-btn + .ds-btn { border-left: 1px solid var(--ds-line); }
+.iv-stub__actions[data-menu] { align-items: stretch; }
+.iv-stub__actions[data-menu] > .ds-btn { flex: 0 1 auto; }
+.iv-stub__actions > .iv-stub__more { width: 44px; height: 40px; margin-left: auto; border-left: 1px solid var(--ds-line); border-radius: 0; }
 
 @media (min-width: 640px) {
   .iv-stub:not(.iv-stub--compact) .iv-stub__date { width: 76px; }

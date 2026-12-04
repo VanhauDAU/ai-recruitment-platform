@@ -66,3 +66,16 @@ export function interviewShortDate(value) {
   const day = new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'short', day: '2-digit', month: '2-digit' }).format(date)
   return `${day} · ${formatClockTime(date)}`
 }
+
+const UPCOMING = ['awaiting', 'confirmed', 'reschedule_requested']
+
+/** "Còn 2 ngày" / "Còn 3 giờ" / "Đang diễn ra" cho buổi còn hiệu lực; rỗng khi đã qua hoặc đã hủy. */
+export function interviewCountdown(interview, now = new Date()) {
+  if (interview?.display_status === 'ongoing') return m.interview_happening_now()
+  if (!UPCOMING.includes(interview?.display_status)) return ''
+  const minutes = Math.ceil((new Date(interview.starts_at).getTime() - now.getTime()) / 60_000)
+  if (!(minutes > 0)) return ''
+  if (minutes < 60) return m.interview_starts_in_minutes({ count: minutes })
+  if (minutes < 24 * 60) return m.interview_starts_in_hours({ count: Math.round(minutes / 60) })
+  return m.interview_starts_in_days({ count: Math.round(minutes / (24 * 60)) })
+}

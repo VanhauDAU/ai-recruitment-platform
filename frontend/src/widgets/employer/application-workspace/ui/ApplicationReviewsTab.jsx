@@ -30,7 +30,6 @@ export default function ApplicationReviewsTab({ application, candidateName }) {
   const reviewedRounds = rounds
     .map((interview, index) => ({ interview, label: interviewRoundLabel(interview, index + 1) }))
     .filter(({ interview }) => isReviewStage(interview, invited))
-    .reverse()
 
   return (
     <div className="rs-layout">

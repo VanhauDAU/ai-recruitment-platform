@@ -12367,6 +12367,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/ReviewLink'
           description: ''
+  /api/employer/applications/{public_id}/review-links/{link_public_id}/send/:
+    post:
+      operationId: employer_applications_review_links_send_create
+      summary: Gửi link chấm đã có (tạo khi xuất lịch hoặc mời trước) qua email/thông
+        báo
+      parameters:
+      - in: path
+        name: link_public_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/employer/applications/{public_id}/reviews/:
     get:
       operationId: employer_applications_reviews_retrieve
@@ -15589,22 +15612,6 @@ paths:
                 items:
                   $ref: '#/components/schemas/Industry'
           description: ''
-  /api/employer/interviewers/:
-    get:
-      operationId: employer_interviewers_retrieve
-      summary: Đồng nghiệp cùng công ty mời được làm người phỏng vấn
-      tags:
-      - messaging
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
   /api/employer/interviews/:
     get:
       operationId: employer_interviews_retrieve
@@ -15625,6 +15632,11 @@ paths:
         schema:
           type: string
           format: date
+      - in: query
+        name: exclude_inactive
+        schema:
+          type: boolean
+          default: false
       - in: query
         name: interview
         schema:
@@ -15658,6 +15670,15 @@ paths:
         schema:
           type: string
           maxLength: 100
+      - in: query
+        name: reviewer_email
+        schema:
+          oneOf:
+          - type: string
+            format: email
+            default: ''
+          - type: string
+            maxLength: 0
       - in: query
         name: scope
         schema:
@@ -15707,6 +15728,11 @@ paths:
           type: string
           format: date
       - in: query
+        name: exclude_inactive
+        schema:
+          type: boolean
+          default: false
+      - in: query
         name: interview
         schema:
           type: string
@@ -15739,6 +15765,15 @@ paths:
         schema:
           type: string
           maxLength: 100
+      - in: query
+        name: reviewer_email
+        schema:
+          oneOf:
+          - type: string
+            format: email
+            default: ''
+          - type: string
+            maxLength: 0
       - in: query
         name: scope
         schema:
@@ -15783,8 +15818,7 @@ paths:
   /api/employer/interviews/{public_id}/:
     patch:
       operationId: employer_interviews_partial_update
-      summary: Sửa tên vòng, người phỏng vấn, địa điểm, link hoặc ghi chú của lịch
-        hẹn
+      summary: Sửa tên vòng, địa điểm, link hoặc ghi chú của lịch hẹn
       parameters:
       - in: path
         name: public_id
@@ -16036,36 +16070,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/ApplicationReview'
           description: ''
-  /api/employer/interviews/{public_id}/reviews/remind/:
-    post:
-      operationId: employer_interviews_reviews_remind_create
-      summary: Nhắc một người dự buổi chưa chấm vòng phỏng vấn (tối đa một lần mỗi
-        24 giờ)
-      parameters:
-      - in: path
-        name: public_id
-        schema:
-          type: string
-        required: true
-      tags:
-      - messaging
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/InterviewReviewRemindRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/InterviewReviewRemindRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/InterviewReviewRemindRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '204':
-          description: No response body
   /api/employer/interviews/batch/:
     post:
       operationId: employer_interviews_batch_create
@@ -16099,10 +16103,11 @@ paths:
   /api/employer/interviews/conflicts/:
     get:
       operationId: employer_interviews_conflicts_retrieve
-      description: '`people`: mọi người bận; `includes_me`: có lịch của người đang
-        hỏi; `colleagues`: đồng nghiệp bận (không gồm người đang hỏi). Không có thông
-        tin ứng viên.'
-      summary: Buổi phỏng vấn trùng giờ của người tổ chức và người phỏng vấn
+      description: '`includes_me`: buổi người đang hỏi tổ chức; `reviewers`: tên người
+        chấm (theo email trong `reviewers`) đang giữ link của buổi đó, trên cả công
+        ty. Không có thông tin ứng viên.'
+      summary: 'Buổi trùng khung giờ định đặt: của người đang hỏi hoặc của người chấm
+        (email)'
       parameters:
       - in: query
         name: duration_minutes
@@ -16117,10 +16122,10 @@ paths:
           type: string
           maxLength: 50
       - in: query
-        name: interviewers
+        name: reviewers
         schema:
           type: string
-          maxLength: 600
+          maxLength: 2600
       - in: query
         name: starts_at
         schema:
@@ -16142,8 +16147,8 @@ paths:
   /api/employer/interviews/export/:
     post:
       operationId: employer_interviews_export_create
-      summary: Xuất lịch phỏng vấn ra Excel (lịch + người đánh giá), kèm link chấm
-        cho người nhận
+      summary: Xuất lịch phỏng vấn ra Excel 1 trang tính A4 Ngang (điều phối HR hoặc
+        cho một người chấm)
       tags:
       - messaging
       requestBody:
@@ -16163,6 +16168,64 @@ paths:
         '200':
           content:
             application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/employer/interviews/export/pdf/:
+    post:
+      operationId: employer_interviews_export_pdf_create
+      summary: Xếp hàng tạo PDF A4 lịch phỏng vấn (bản cho người chấm kèm mã QR link
+        chấm của họ)
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterviewExportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InterviewExportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InterviewExportRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/employer/interviews/export/pdf/{token}/:
+    get:
+      operationId: employer_interviews_export_pdf_retrieve
+      summary: Trạng thái tệp PDF lịch phỏng vấn; ?download=1 tải tệp khi đã sẵn sàng
+      parameters:
+      - in: query
+        name: download
+        schema:
+          type: boolean
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/pdf:
               schema:
                 type: string
                 format: binary
@@ -17073,18 +17136,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/SessionUser'
           description: ''
-  /api/employer/review-links/{link_public_id}/:
+  /api/employer/review-contacts/:
     get:
-      operationId: employer_review_links_retrieve
-      description: 'Đồng nghiệp nhận link mở thông báo: trả link chấm cá nhân của
-        họ (ADR-0043).'
-      summary: Link chấm mà người gọi là người nhận
+      operationId: employer_review_contacts_list
+      summary: Gợi ý người ngoài công ty từng được mời chấm (tên, email)
       parameters:
-      - in: path
-        name: link_public_id
+      - in: query
+        name: q
         schema:
           type: string
-        required: true
       tags:
       - applications
       security:
@@ -17094,7 +17154,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/RecipientReviewLink'
+                type: array
+                items:
+                  $ref: '#/components/schemas/ReviewContact'
           description: ''
   /api/employer/social/{network}/authorize/:
     post:
@@ -27006,13 +27068,14 @@ components:
           type: string
           default: ''
           maxLength: 2000
-        interviewers:
+        internal_note:
+          type: string
+          default: ''
+          maxLength: 2000
+        reviewers:
           type: array
           items:
-            type: string
-            minLength: 1
-            maxLength: 50
-          maxItems: 10
+            $ref: '#/components/schemas/RoundReviewerRequest'
         slots:
           type: array
           items:
@@ -27053,17 +27116,18 @@ components:
           type: string
           default: ''
           maxLength: 2000
-        interviewers:
-          type: array
-          items:
-            type: string
-            minLength: 1
-            maxLength: 50
-          maxItems: 10
+        internal_note:
+          type: string
+          default: ''
+          maxLength: 2000
         replaces:
           type: string
           default: ''
           maxLength: 50
+        reviewers:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoundReviewerRequest'
         application:
           type: string
           minLength: 1
@@ -34807,25 +34871,27 @@ components:
           type: string
           default: ''
           maxLength: 2000
-        interviewers:
-          type: array
-          items:
-            type: string
-            minLength: 1
-            maxLength: 50
-          maxItems: 10
+        internal_note:
+          type: string
+          default: ''
+          maxLength: 2000
         replaces:
           type: string
           default: ''
           maxLength: 50
+        reviewers:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoundReviewerRequest'
       required:
       - mode
       - starts_at
     InterviewExportRequest:
       type: object
       description: |-
-        Bộ lọc của trang lịch (bắt buộc khoảng ngày) và người nhận tùy chọn: đồng nghiệp
-        (``recipient_user``) hoặc người ngoài (``recipient_name``, ``recipient_email``).
+        Xuất lịch (bắt buộc khoảng ngày), ADR-0045: ``scope`` là buổi của tôi hoặc cả công ty;
+        ``reviewer_email`` thay phạm vi bằng các buổi trong công ty mà email đó giữ link chấm,
+        ra bản cho người chấm.
       properties:
         date_from:
           type: string
@@ -34859,18 +34925,16 @@ components:
           allOf:
           - $ref: '#/components/schemas/ScopeEnum'
           default: mine
-        recipient_user:
-          type: string
-          maxLength: 50
-        recipient_name:
-          type: string
-          maxLength: 120
-        recipient_email:
+        reviewer_email:
           oneOf:
           - type: string
             format: email
+            default: ''
           - type: string
             maxLength: 0
+        exclude_inactive:
+          type: boolean
+          default: false
     InterviewModeEnum:
       enum:
       - onsite
@@ -34902,17 +34966,6 @@ components:
           maxLength: 1000
       required:
       - action
-    InterviewReviewRemindRequest:
-      type: object
-      description: Người dự buổi cần nhắc; link chấm nhắc ở ``review-links/<id>/remind/``
-        của hồ sơ.
-      properties:
-        member:
-          type: string
-          minLength: 1
-          maxLength: 50
-      required:
-      - member
     InterviewSlotRequest:
       type: object
       properties:
@@ -37479,12 +37532,9 @@ components:
           minLength: 1
           maxLength: 120
         email:
-          oneOf:
-          - type: string
-            format: email
-            default: ''
-          - type: string
-            maxLength: 0
+          type: string
+          default: ''
+          maxLength: 254
       required:
       - name
     OwnerCvSummary:
@@ -39766,13 +39816,9 @@ components:
         note:
           type: string
           maxLength: 2000
-        interviewers:
-          type: array
-          items:
-            type: string
-            minLength: 1
-            maxLength: 50
-          maxItems: 10
+        internal_note:
+          type: string
+          maxLength: 2000
     PatchedJobAlertWriteRequest:
       type: object
       properties:
@@ -41526,24 +41572,6 @@ components:
       - status_label
       - title
       - view_count
-    RecipientReviewLink:
-      type: object
-      properties:
-        url:
-          type: string
-          format: uri
-        candidate_name:
-          type: string
-        job_title:
-          type: string
-        round_name:
-          type: string
-          nullable: true
-      required:
-      - candidate_name
-      - job_title
-      - round_name
-      - url
     RecommendationEnum:
       enum:
       - strong_yes
@@ -42470,6 +42498,21 @@ components:
         * `pending` - Chờ xử lý
         * `upheld` - Xác nhận vi phạm
         * `dismissed` - Bác bỏ
+    ReviewContact:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        last_invited_at:
+          type: string
+          format: date-time
+      required:
+      - email
+      - last_invited_at
+      - name
     ReviewInvitation:
       type: object
       properties:
@@ -42509,13 +42552,6 @@ components:
           type: string
           readOnly: true
           nullable: true
-        recipient:
-          type: string
-          readOnly: true
-          nullable: true
-        recipient_position:
-          type: string
-          readOnly: true
         url:
           type: string
           nullable: true
@@ -42578,8 +42614,6 @@ components:
       - message
       - open_count
       - public_id
-      - recipient
-      - recipient_position
       - reminded_at
       - reviewer_name
       - revoked_at
@@ -42589,17 +42623,10 @@ components:
     ReviewLinkCreateRequest:
       type: object
       description: |-
-        Mời chấm hồ sơ (sàng lọc) hoặc một vòng (``interview``, hạn theo buổi): đồng nghiệp
-        (``colleagues``) và/hoặc người ngoài (``outsiders``: ``{name, email}``, email tùy chọn).
-        ``reviewer_name`` + ``email`` là cách viết gọn cho một người ngoài.
+        Mời chấm hồ sơ (sàng lọc) hoặc một vòng (``interview``, hạn theo buổi) qua link:
+        ``outsiders`` là ``[{name, email}]`` (email tùy chọn), đồng nghiệp hay người ngoài như
+        nhau. ``reviewer_name`` + ``email`` là cách viết gọn cho một người.
       properties:
-        colleagues:
-          type: array
-          items:
-            type: string
-            minLength: 1
-            maxLength: 50
-          maxItems: 10
         outsiders:
           type: array
           items:
@@ -42609,12 +42636,9 @@ components:
           default: ''
           maxLength: 120
         email:
-          oneOf:
-          - type: string
-            format: email
-            default: ''
-          - type: string
-            maxLength: 0
+          type: string
+          default: ''
+          maxLength: 254
         message:
           type: string
           default: ''
@@ -42772,6 +42796,20 @@ components:
         * `candidate` - candidate
         * `employer` - employer
         * `admin` - admin
+    RoundReviewerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        email:
+          type: string
+          minLength: 1
+          maxLength: 254
+      required:
+      - email
+      - name
     RuleEnum:
       enum:
       - brute_force_account

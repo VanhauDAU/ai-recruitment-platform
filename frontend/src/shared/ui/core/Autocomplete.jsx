@@ -20,6 +20,7 @@ export default function Autocomplete({
   onFocus,
   onBlur,
   onKeyDown,
+  onPaste,
   invalid,
   disabled,
   id,
@@ -57,24 +58,27 @@ export default function Autocomplete({
           onFocus={onFocus}
           onBlur={onBlur}
           onKeyDown={onKeyDown}
+          onPaste={onPaste}
         />
         {loading && <Spinner size={14} />}
       </BaseAutocomplete.InputGroup>
-      <BaseAutocomplete.Portal>
-        <BaseAutocomplete.Positioner className="ds-positioner" sideOffset={4}>
-          <BaseAutocomplete.Popup className="ds-popup ds-popup--list">
-            {emptyText && <BaseAutocomplete.Empty className="ds-popup__empty">{emptyText}</BaseAutocomplete.Empty>}
-            <BaseAutocomplete.List className="ds-list">
-              {(item) => (
-                <BaseAutocomplete.Item key={item.value} value={item} disabled={item.disabled} className="ds-option">
-                  <span className="ds-option__text">{item.label}</span>
-                </BaseAutocomplete.Item>
-              )}
-            </BaseAutocomplete.List>
-            {footer}
-          </BaseAutocomplete.Popup>
-        </BaseAutocomplete.Positioner>
-      </BaseAutocomplete.Portal>
+      {(items.length > 0 || emptyText || footer) && (
+        <BaseAutocomplete.Portal>
+          <BaseAutocomplete.Positioner className="ds-positioner" sideOffset={4}>
+            <BaseAutocomplete.Popup className="ds-popup ds-popup--list">
+              {emptyText && <BaseAutocomplete.Empty className="ds-popup__empty">{emptyText}</BaseAutocomplete.Empty>}
+              <BaseAutocomplete.List className="ds-list">
+                {(item) => (
+                  <BaseAutocomplete.Item key={item.value} value={item} disabled={item.disabled} className="ds-option">
+                    <span className="ds-option__text">{item.label}</span>
+                  </BaseAutocomplete.Item>
+                )}
+              </BaseAutocomplete.List>
+              {footer}
+            </BaseAutocomplete.Popup>
+          </BaseAutocomplete.Positioner>
+        </BaseAutocomplete.Portal>
+      )}
     </BaseAutocomplete.Root>
   )
 }

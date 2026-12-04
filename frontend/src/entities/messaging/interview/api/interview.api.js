@@ -41,20 +41,15 @@ export async function respondToInterview(interviewId, { action, note = '' }) {
   return data
 }
 
-export async function getInterviewConflicts({ startsAt, duration, interviewers = [], exclude = '' }) {
+export async function getInterviewConflicts({ startsAt, duration, reviewers = [], exclude = '' }) {
   const { data } = await api.get('/employer/interviews/conflicts/', {
     params: {
       starts_at: startsAt,
       duration_minutes: duration,
-      interviewers: interviewers.join(',') || undefined,
+      reviewers: reviewers.join(',') || undefined,
       exclude: exclude || undefined,
     },
   })
-  return data
-}
-
-export async function getInterviewers() {
-  const { data } = await api.get('/employer/interviewers/')
   return data
 }
 
@@ -94,11 +89,27 @@ export async function deleteProxyInterviewReview(interviewId, reviewId) {
   await api.delete(`/employer/interviews/${interviewId}/reviews/${reviewId}/`)
 }
 
-export async function remindInterviewReviewer(interviewId, memberId) {
-  await api.post(`/employer/interviews/${interviewId}/reviews/remind/`, { member: memberId })
-}
-
 export async function exportInterviews(payload) {
   const response = await api.post('/employer/interviews/export/', payload, { responseType: 'blob' })
   return response.data
+}
+
+const EXPORT_PDF_POLL_MS = 1000
+const EXPORT_PDF_MAX_POLLS = 45
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+export async function exportInterviewsPdf(payload) {
+  const base = '/employer/interviews/export/pdf/'
+  const { data: queued } = await api.post(base, payload)
+  const resultUrl = `${base}${queued.token}/`
+  for (let poll = 0; poll < EXPORT_PDF_MAX_POLLS; poll += 1) {
+    await wait(EXPORT_PDF_POLL_MS)
+    const { data: job } = await api.get(resultUrl)
+    if (job.status === 'failed') throw new Error('Interview schedule PDF failed')
+    if (job.status === 'ready') {
+      const { data } = await api.get(resultUrl, { params: { download: 1 }, responseType: 'blob' })
+      return data
+    }
+  }
+  throw new Error('Interview schedule PDF timed out')
 }

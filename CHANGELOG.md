@@ -8,6 +8,24 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
+#### Changed — Một HR phụ trách, người chấm theo email (ADR-0045)
+
+- **Gỡ "đồng nghiệp cùng tham gia" và "đồng nghiệp chấm trong ProCV"**: người đăng tin là người duy nhất thao tác trên hồ sơ và các vòng. Mọi người khác (sếp, HR khác, người ngoài) chấm qua link cá nhân nhận diện bằng email. Migration `messaging.0013` xóa M2M `interviewers`; `applications.0015` chép email/tên rồi xóa `ApplicationReviewLink.recipient`. Gỡ các API `GET /employer/interviewers/`, `GET /employer/review-links/<link>/` và `POST /employer/interviews/<id>/reviews/remind/`.
+- **Ô "Người chấm (email)" trong form đặt lịch** (`reviewers: [{name, email}]`, tối đa 10 người): đặt lịch xong là gửi link chấm của vòng. Đổi giờ thì báo người chấm giờ mới; hủy buổi hoặc ứng viên từ chối thì báo hủy và thu hồi link (hai mẫu thư `review_rescheduled`, `review_cancelled`).
+- **Lọc email chặt ở cả backend và frontend** (`common.email.address.clean_recipient_email`, `emailProblem`): từ chối email sai cấu trúc, đuôi phổ biến gõ nhầm (kèm gợi ý sửa), email của ứng viên và email của chính HR. Gợi ý email chỉ lấy người đã mở link hoặc đã chấm, nên email gõ nhầm không bám lại trong danh sách.
+- **Trùng giờ cảnh báo trên cả công ty**: HR A và HR B cùng xếp Sếp C lúc 9:00 thì HR B thấy cảnh báo ghi tên người chấm, vị trí tuyển và HR phụ trách. Cảnh báo không chặn việc đặt lịch.
+- **Lịch cả công ty mở cho mọi HR, chỉ đọc**: thấy tên người chấm và tiến độ chấm; không thấy liên hệ ứng viên, không có thao tác.
+- **Xuất lịch ba phạm vi, thay `purpose` và người nhận của ADR-0044**: *Buổi tôi phụ trách* / *Cả công ty* ra bản điều phối; *Theo người chấm* (`reviewer_email`) ra bản cho một người, gồm link và QR sẵn có của họ ở mọi buổi trong công ty, kèm cờ "Trùng giờ". Xuất không còn tạo link.
+
+#### Changed — Thiết kế lại xuất lịch phỏng vấn chuẩn khổ giấy A4 (Excel 1 tab & PDF kèm mã QR)
+
+- **Bố cục 1 trang tính nhóm theo Thứ/Ngày, tối ưu in A4 Ngang** (ADR-0044, thay thế mục 7 của ADR-0043): bỏ trang tính phụ `Người đánh giá` và bảng 14 cột dàn ngang; gom thành 6 cột phân cấp đa dòng có tự tính chiều cao dòng, dải tiêu đề nhóm theo từng ngày kèm thống kê ca sáng/chiều và tông màu trung tính tiết kiệm mực khi in giấy A4.
+- **Hai chế độ theo đúng người đọc (`purpose`)**: *Bàn giao phỏng vấn* (`briefing`, mặc định) ẩn SĐT/email ứng viên và ẩn điểm chấm của người khác để đảm bảo chấm độc lập, hiển thị ghi chú nội bộ và cột trống **Ghi chú / Đánh giá nhanh**; *Điều phối HR* (`operations`) hiển thị liên hệ ứng viên (ở buổi mình tổ chức), trạng thái xác nhận, lời nhắn ứng viên và chi tiết tiến độ từng người chấm ngay trên cùng trang tính.
+- **Xuất thêm PDF A4 kèm mã QR SVG nội tuyến**: thêm cặp API `POST /api/employer/interviews/export/pdf/` và `GET /api/employer/interviews/export/pdf/<token>/` chạy qua hàng đợi Celery `cv-export` (Chromium headless), nhúng mã QR SVG tự chứa (`segno`) cạnh link ngắn `/d/<mã>` để người cầm bản in A4 quét điện thoại mở thẳng CV và phiếu chấm.
+- **Ghi chú nội bộ cho buổi phỏng vấn** (`internal_note`, migration `messaging.0012`): ô mới ở form đặt/sửa lịch, chỉ người trong công ty thấy (lịch, thẻ hẹn phía NTD, tờ lịch xuất); ứng viên không thấy qua API, thẻ chat hay `.ics`. "Ghi chú cho ứng viên" giữ nguyên vai trò lời nhắn gửi ứng viên.
+- **Một người, một link chấm mỗi vòng** (ADR-0044 mục 6): xuất lịch và "Mời đánh giá" dùng chung một luồng tạo link; người ngoài nhận diện theo email, đồng nghiệp theo tài khoản. Mời lại dùng lại link cũ và không tự gửi thư, có nút "Gửi link qua email" (`POST .../review-links/{link}/send/`). Xuất cho người ngoài bắt buộc email (chỉ nhận diện, không gửi thư); buổi thiếu link ghi lý do trong tệp và hộp thoại cảnh báo số buổi thiếu. Ô email gợi ý người từng mời (`GET /api/employer/review-contacts/`) và đồng nghiệp.
+- **Hộp thoại Xuất lịch gọn, rõ phạm vi**: cho chọn định dạng (`Excel` / `PDF A4`), mục đích, khoảng thời gian, bật sẵn *Bỏ qua buổi đã hủy, từ chối hoặc quá hạn* (`exclude_inactive`), lọc mặc định *Chỉ buổi người này tham gia* (`recipient_scope=participating`) khi chọn đồng nghiệp nhận lịch, đếm trực tiếp số buổi/ngày ở chân hộp thoại và gỡ nút `In` bảng thô trùng lặp trên thanh công cụ.
+
 #### Changed — Dọn bỏ comment thừa trên toàn dự án
 
 - Xóa comment thừa/diễn giải hiển nhiên trên `frontend/` (JS/JSX, CSS, HTML gồm `index.html`, `cv-print.html`, `50x.html`), `backend/` (Python, bỏ qua `migrations`), `ml/` và `scripts/` (`.py`, `.sh`, `procv.js`); giữ nguyên Python docstring, các chỉ thị công cụ (`oxlint-disable`, `eslint-disable`, `@vitest-environment`, `noqa`, `nosec`, `nosemgrep`, `pragma: no cover`, `shellcheck`, `#!`) và các cảnh báo bảo mật/ràng buộc ngầm quan trọng.

@@ -123,76 +123,6 @@ def notify_recruiter_interview(conversation, interview, action):
         enqueue_interview_calendar(interview)
 
 
-INTERVIEWER_MESSAGES = {
-    'assigned': _lazy(
-        '%(actor)s mời bạn phỏng vấn ứng viên %(candidate)s, vị trí %(job)s, lúc %(time)s.'
-    ),
-    'updated': _lazy('Địa điểm hoặc link buổi phỏng vấn %(candidate)s (%(job)s) đã thay đổi.'),
-    'cancelled': _lazy('Buổi phỏng vấn %(candidate)s (%(job)s) lúc %(time)s đã bị hủy.'),
-    'accept': _lazy('Ứng viên %(candidate)s đã nhận lịch phỏng vấn lúc %(time)s (%(job)s).'),
-    'decline': _lazy('Ứng viên %(candidate)s đã từ chối lịch phỏng vấn (%(job)s).'),
-    'reschedule': _lazy('Ứng viên %(candidate)s đề nghị đổi giờ phỏng vấn (%(job)s).'),
-}
-
-
-def on_duty(users, interview):
-    """Chỉ người còn ở công ty của buổi hẹn và tài khoản còn hoạt động (ADR-0043)."""
-    company_id = interview.conversation.company_id
-    return [user for user in users if recruiter_on_duty(user, company_id)]
-
-
-def notify_interviewers(interview, users, *, event, actor=None):
-    """Báo đồng nghiệp được mời phỏng vấn; họ xem buổi hẹn trên trang lịch phỏng vấn."""
-    conversation = interview.conversation
-    event_type = (
-        EmployerNotification.EventType.INTERVIEW_ASSIGNED
-        if event == 'assigned'
-        else EmployerNotification.EventType.INTERVIEW_UPDATED
-    )
-    for user in on_duty(users, interview):
-        with recipient_language(user):
-            message = str(INTERVIEWER_MESSAGES[event]) % {
-                'actor': (actor.full_name or actor.email) if actor else '',
-                'candidate': conversation.candidate.full_name or _('ứng viên'),
-                'job': conversation.job.title,
-                'time': _time_text(interview.starts_at),
-            }
-        emit_employer_event(
-            recipient=user,
-            event_type=event_type,
-            dedupe_key=(
-                f'interviewer-{event}:{interview.public_id}:{user.pk}:{interview.ics_sequence}'
-            ),
-            message=message,
-            actor=actor,
-            subject_public_id=interview.public_id,
-            action_path=interview_path(interview, None),
-        )
-
-
-def notify_member_left(interview, organizer, member):
-    """Người phỏng vấn rời công ty: người tổ chức biết để mời người khác."""
-    conversation = interview.conversation
-    with recipient_language(organizer):
-        message = _(
-            '%(member)s đã rời công ty nên không còn phỏng vấn %(candidate)s (%(job)s) lúc '
-            '%(time)s. Hãy mời người khác nếu cần.'
-        ) % {
-            'member': member.full_name or member.email,
-            'candidate': conversation.candidate.full_name or _('ứng viên'),
-            'job': conversation.job.title,
-            'time': _time_text(interview.starts_at),
-        }
-    emit_employer_event(
-        recipient=organizer,
-        event_type=EmployerNotification.EventType.INTERVIEW_UPDATED,
-        dedupe_key=f'interviewer-left:{interview.public_id}:{member.pk}',
-        message=message,
-        subject_public_id=interview.public_id,
-        action_path=interview_path(interview, Role.RECRUITER),
-    )
-
-
 def interview_review_path(interview):
     """Mọi thành viên chấm từ trang lịch; người tổ chức được mở drawer hồ sơ tại đó."""
     return f'{EMPLOYER_INTERVIEWS_PATH}?itv={interview.public_id}&review=1'
@@ -256,18 +186,15 @@ def notify_review_submitted(interview, review, author):
         )
 
 
-def enqueue_interview_calendar(interview, *, cancelled=False, recipients=None):
+def enqueue_interview_calendar(interview, *, cancelled=False):
     """Gửi tệp .ics sau khi transaction ghi xong; lỗi hàng đợi không chặn thao tác."""
     interview_id = interview.pk
-    recipient_ids = [user.pk for user in recipients] if recipients is not None else None
 
     def enqueue():
         from ..tasks import send_interview_calendar
 
         try:
-            send_interview_calendar.delay(
-                interview_id, cancelled=cancelled, recipient_ids=recipient_ids
-            )
+            send_interview_calendar.delay(interview_id, cancelled=cancelled)
         except Exception:  # noqa: BLE001 - lịch vẫn hiện trong ProCV Connect
             logger.exception('Unable to enqueue interview calendar %s.', interview_id)
 
@@ -288,22 +215,19 @@ def notify_interview_reminder(interview, *, hours):
         action_path=interview_path(interview, Role.CANDIDATE),
     )
     recruiter = conversation.job.posted_by
-    organizer = [(recruiter, Role.RECRUITER)] if recruiter else []
-    people = [*organizer, *((user, None) for user in interview.interviewers.all())]
-    company_id = conversation.company_id
-    for user, role in [item for item in people if recruiter_on_duty(item[0], company_id)]:
-        with recipient_language(user):
+    if recruiter is not None and recruiter_on_duty(recruiter, conversation.company_id):
+        with recipient_language(recruiter):
             message = _('Sắp đến giờ phỏng vấn vị trí %(job)s (%(time)s).') % {
                 'job': conversation.job.title,
                 'time': _time_text(interview.starts_at),
             }
         emit_employer_event(
-            recipient=user,
+            recipient=recruiter,
             event_type=EmployerNotification.EventType.INTERVIEW_REMINDER,
-            dedupe_key=f'interview-reminder-{hours}h:{interview.public_id}:{user.pk}',
+            dedupe_key=f'interview-reminder-{hours}h:{interview.public_id}:{recruiter.pk}',
             message=message,
             subject_public_id=interview.public_id,
-            metadata={'application_public_id': interview.application.public_id} if role else None,
+            metadata={'application_public_id': interview.application.public_id},
             action_path=interview_path(interview, None),
         )
 
@@ -403,11 +327,10 @@ def _candidate_company(conversation, role):
     return email_company_card(conversation.company.public_id)
 
 
-def send_interview_calendar(interview, *, cancelled=False, recipient_ids=None):
-    """Email kèm tệp .ics cho UV, người tổ chức và người phỏng vấn; trả số email đã gửi.
+def send_interview_calendar(interview, *, cancelled=False):
+    """Email kèm tệp .ics cho UV và người tổ chức; trả số email đã gửi.
 
     Gửi khi UV nhận lịch, khi nơi gặp đổi và khi lịch đã nhận bị hủy hay thay giờ.
-    ``recipient_ids`` giới hạn người nhận (người phỏng vấn vừa được thêm).
     """
     if not business_emails_enabled():
         return 0
@@ -418,10 +341,7 @@ def send_interview_calendar(interview, *, cancelled=False, recipient_ids=None):
     people = [(Role.CANDIDATE, conversation.candidate)]
     if organizer:
         people.append((Role.RECRUITER, organizer))
-    people += [(None, user) for user in interview.interviewers.all()]
     for role, user in people:
-        if recipient_ids is not None and user.pk not in recipient_ids:
-            continue
         if not is_account_accessible(user) or not user.email:
             continue
         if role != Role.CANDIDATE and not recruiter_on_duty(user, conversation.company_id):
