@@ -52,7 +52,9 @@ export const LEGACY_EMPLOYER_PATHS = Object.freeze([
   ['/company-page', '/trang-cong-ty'],
   ['/campaigns', '/chien-dich'],
   ['/campaigns/new', '/chien-dich/tao-moi'],
-  ['/campaigns/:publicId/setup', '/chien-dich/:publicId/thiet-lap'],
+  ['/campaigns/:publicId/setup', '/chien-dich/:publicId'],
+  // Trang thiết lập nhiều bước đã gộp vào trang chiến dịch (04/12/2026).
+  ['/chien-dich/:publicId/thiet-lap', '/chien-dich/:publicId'],
   ['/campaigns/:publicId', '/chien-dich/:publicId'],
   ['/jobs', '/tin-tuyen-dung'],
   ['/jobs/new', '/tin-tuyen-dung/tao-moi'],

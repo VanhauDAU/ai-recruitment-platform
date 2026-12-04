@@ -1,5 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { CalendarClock, CircleCheck, CirclePause, CirclePlay, Flag, Megaphone, PencilLine, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useEmployerReadiness } from '@/entities/account/employer-profile'
 import {
   CAMPAIGN_ATTENTION_SCOPES,
@@ -15,6 +17,7 @@ import {
   campaignUnviewedCount,
   getCampaigns,
 } from '@/entities/campaign/campaign'
+import { CreateCampaignDialog } from '@/features/employer/campaign/manage-campaigns'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { useListParams } from '@/shared/hooks/use-list-params'
@@ -34,7 +37,7 @@ const STATUS_ICONS = {
   draft: <PencilLine aria-hidden />,
   ended: <CircleCheck aria-hidden />,
 }
-const CREATE_PATH = employerAppPath('/chien-dich/tao-moi')
+const LIST_PATH = employerAppPath('/chien-dich')
 // Chỉ số đếm như bảng; không xuất tên ứng viên của ảnh đại diện.
 const EXPORT_COLUMNS = [
   { key: 'name', label: m.employer_campaign_list_col_campaign() },
@@ -54,7 +57,7 @@ const detailPath = (campaign, suffix = '') => employerAppPath(`/chien-dich/${cam
 // Việc kế tiếp hợp với trạng thái của dòng; dòng nào cũng mở được chi tiết bằng tên.
 function nextAction(campaign, candidateDataAccess) {
   if (CAMPAIGN_SETUP_STATUSES.includes(campaign.status)) {
-    return { label: m.employer_campaign_list_action_setup(), to: detailPath(campaign, '/thiet-lap') }
+    return { label: m.employer_campaign_list_action_setup(), to: detailPath(campaign) }
   }
   const unviewed = campaignUnviewedCount(campaign)
   if (candidateDataAccess && unviewed > 0) {
@@ -104,7 +107,15 @@ function campaignColumns({ candidateDataAccess }) {
   ]
 }
 
-export default function CampaignList() {
+/** Danh sách chiến dịch; `creating` (route …/tao-moi) mở sẵn hộp thoại tạo chiến dịch. */
+export default function CampaignList({ creating = false }) {
+  const navigate = useNavigate()
+  const [createOpen, setCreateOpen] = useState(creating)
+  // Đóng hộp thoại mở từ link …/tao-moi thì về đúng URL danh sách.
+  const closeCreate = () => {
+    setCreateOpen(false)
+    if (creating) navigate(LIST_PATH, { replace: true })
+  }
   const list = useListParams({ keys: ['status', 'scope', 'q', 'ordering'] })
   const { canAccessCandidateData } = useEmployerReadiness()
   const campaignsQuery = useQuery({
@@ -132,7 +143,7 @@ export default function CampaignList() {
     <Page>
       <PageHeader
         title={m.employer_workspace_title_campaigns()}
-        actions={<LinkButton to={CREATE_PATH} variant="primary" icon={<Plus aria-hidden />}>{m.employer_campaign_list_create()}</LinkButton>}
+        actions={<Button variant="primary" icon={<Plus aria-hidden />} onClick={() => setCreateOpen(true)}>{m.employer_campaign_list_create()}</Button>}
       />
       <StatTiles
         ariaLabel={m.employer_campaign_list_status_tabs_aria()}
@@ -190,7 +201,7 @@ export default function CampaignList() {
                 title={list.hasFilters ? m.employer_campaign_list_empty_filtered() : m.employer_campaign_list_empty()}
                 action={list.hasFilters
                   ? <Button onClick={list.clear}>{m.employer_campaign_list_clear_filters()}</Button>
-                  : <LinkButton to={CREATE_PATH} variant="primary" icon={<Plus aria-hidden />}>{m.employer_campaign_list_create_first()}</LinkButton>}
+                  : <Button variant="primary" icon={<Plus aria-hidden />} onClick={() => setCreateOpen(true)}>{m.employer_campaign_list_create_first()}</Button>}
               />
             )}
           >
@@ -203,6 +214,7 @@ export default function CampaignList() {
           </div>
         )}
       </Panel>
+      <CreateCampaignDialog open={createOpen} onClose={closeCreate} />
     </Page>
   )
 }
