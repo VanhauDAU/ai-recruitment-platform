@@ -151,7 +151,7 @@ def validate_generated(data):
 
 def position_name(profile, locale):
     localization = JobCategoryLocalization.objects.filter(
-        category=profile.job_category, locale=locale, is_active=True
+        category=profile.job_category, locale=locale
     ).first()
     return localization.display_name if localization else profile.job_category.name
 

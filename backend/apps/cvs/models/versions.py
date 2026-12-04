@@ -36,6 +36,7 @@ class CvVersion(models.Model):
         null=True,
         blank=True,
         related_name='versions',
+        db_index=False,
     )
     version_number = models.PositiveIntegerField()
     version_kind = models.CharField(

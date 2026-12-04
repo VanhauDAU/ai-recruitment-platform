@@ -454,22 +454,19 @@ ARTICLES = [
         'type': FAQ,
         'order': 11,
         'title': 'Trạng thái DPA ảnh hưởng thế nào đến đăng tin và dữ liệu ứng viên?',
-        'seo_description': 'Ý nghĩa các trạng thái DPA trên ProCV và tính năng nào bị khóa khi DPA hết hiệu lực, đang ân hạn hoặc bị tạm giữ.',
-        'source_reference': 'docs/01-phan-tich/dac-ta-nha-tuyen-dung.md mục 6 và 11; EMPLOYER_DPA_GRACE_DAYS',
+        'seo_description': 'Ý nghĩa các trạng thái DPA trên ProCV và tính năng nào bị khóa khi DPA chưa đồng ý hoặc không còn là phiên bản hiện hành.',
+        'source_reference': 'docs/01-phan-tich/dac-ta-nha-tuyen-dung.md mục 6 và 11',
         'body': """<table>
   <thead><tr><th>Trạng thái</th><th>Workspace</th><th>Đăng tin, dữ liệu ứng viên</th></tr></thead>
   <tbody>
     <tr><td>Còn hiệu lực (đúng phiên bản hiện hành)</td><td>Mở</td><td>Mở</td></tr>
     <tr><td>Phiên bản cũ hoặc chưa có bằng chứng phiên bản</td><td>Mở</td><td>Khóa</td></tr>
-    <tr><td>Đang ân hạn sau khi có phiên bản mới (30 ngày)</td><td>Mở</td><td>Khóa</td></tr>
-    <tr><td>Quá hạn ân hạn, bị tạm giữ</td><td>Khóa</td><td>Khóa</td></tr>
     <tr><td>Chưa đồng ý</td><td>Khóa</td><td>Khóa</td></tr>
   </tbody>
 </table>
 <ul>
   <li>Khi dữ liệu ứng viên bị khóa, bạn vẫn thấy số liệu tổng hợp, nhưng tên, email, ảnh, CV và lịch sử của ứng viên bị ẩn.</li>
-  <li>Bị tạm giữ do DPA, các tin công khai của bạn cũng bị ẩn.</li>
-  <li>Đồng ý phiên bản DPA hiện hành sẽ gỡ trạng thái giữ do DPA và tin tự hiển thị lại; trạng thái giữ vì lý do khác không bị gỡ theo.</li>
+  <li>Đồng ý phiên bản DPA hiện hành sẽ mở lại dữ liệu ứng viên và quyền đăng tin.</li>
 </ul>""",
     },
 ]

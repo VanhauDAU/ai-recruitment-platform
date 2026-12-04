@@ -18,6 +18,7 @@ class EmployerDpaAcceptance(models.Model):
         'employers.RecruiterProfile',
         on_delete=models.PROTECT,
         related_name='dpa_acceptances',
+        db_index=False,
     )
     policy_version = models.CharField(max_length=64)
     document_sha256 = models.CharField(max_length=64)

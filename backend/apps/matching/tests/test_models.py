@@ -1,8 +1,11 @@
 """Ràng buộc dữ liệu của các bảng đối sánh và việc lưu vector bằng pgvector."""
 
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.db import DataError, IntegrityError, transaction
 from django.test import TestCase
+from django.utils import timezone
 from pgvector.django import CosineDistance
 
 from apps.cv_templates.tests.factories import make_published_template
@@ -11,7 +14,9 @@ from apps.employers.models import Company
 from apps.jobs.models import Job
 from apps.jobs.tests.factories import open_visibility_window
 
+from ..domain import EXTRACTOR_VERSION, model_version
 from ..models import EMBEDDING_DIMENSIONS, MatchAnalysis, MatchChunk, MatchDocument
+from ..services import prune_stale_documents
 
 VERSIONS = {'extractor_version': 'extract-v3', 'model_version': 'e5-base-zs'}
 HASH_A = 'a' * 64
@@ -165,11 +170,23 @@ class MatchingModelTests(TestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             self.analysis(job_content_hash=HASH_B, overall_score=101)
 
-    def test_deleting_a_cached_document_keeps_the_analysis(self):
-        document = self.cv_document()
-        analysis = self.analysis(cv_document=document)
+    def test_prune_removes_outdated_and_superseded_documents_only(self):
+        active = {'extractor_version': EXTRACTOR_VERSION, 'model_version': model_version()}
+        outdated = self.cv_document()
+        MatchChunk.objects.create(
+            document=outdated, position=0, section='title', text='t', embedding=unit_vector(0)
+        )
+        current = self.cv_document(content_hash=HASH_B, is_current=True, **active)
+        superseded = self.job_document(**active)
+        fresh = self.job_document(content_hash=HASH_B, **active)
+        MatchDocument.objects.filter(pk=superseded.pk).update(
+            updated_at=timezone.now() - timedelta(days=2)
+        )
+        analysis = self.analysis()
 
-        document.delete()
+        self.assertEqual(prune_stale_documents(), 2)
 
-        analysis.refresh_from_db()
-        self.assertIsNone(analysis.cv_document)
+        remaining = set(MatchDocument.objects.values_list('pk', flat=True))
+        self.assertEqual(remaining, {current.pk, fresh.pk})
+        self.assertFalse(MatchChunk.objects.exists())
+        self.assertTrue(MatchAnalysis.objects.filter(pk=analysis.pk).exists())

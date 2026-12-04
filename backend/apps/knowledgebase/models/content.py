@@ -59,6 +59,7 @@ class KnowledgeArticle(models.Model):
         KnowledgeCategory,
         related_name='articles',
         on_delete=models.PROTECT,
+        db_index=False,
     )
     slug = models.SlugField(max_length=180)
     article_type = models.CharField(
@@ -139,6 +140,7 @@ class KnowledgeArticleRevision(models.Model):
         KnowledgeArticle,
         related_name='revisions',
         on_delete=models.CASCADE,
+        db_index=False,
     )
     number = models.PositiveIntegerField()
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.DRAFT)

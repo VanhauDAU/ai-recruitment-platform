@@ -1731,7 +1731,6 @@
   "admin_candidate_status_change": "{status} · {date}",
   "admin_candidate_cv_col_title": "CV",
   "admin_candidate_cv_col_status": "Trạng thái",
-  "admin_candidate_cv_col_visibility": "Hiển thị",
   "admin_candidate_cv_col_updated": "Cập nhật",
   "admin_candidate_cv_default": "Mặc định",
   "admin_candidate_cv_no_template": "Không dùng mẫu",

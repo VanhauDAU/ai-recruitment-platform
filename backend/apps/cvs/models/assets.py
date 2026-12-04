@@ -22,6 +22,7 @@ class CvAsset(models.Model):
         null=True,
         blank=True,
         related_name='cv_assets',
+        db_index=False,
     )
     kind = models.CharField(max_length=20, choices=Kind.choices)
     title = models.CharField(max_length=120, blank=True)

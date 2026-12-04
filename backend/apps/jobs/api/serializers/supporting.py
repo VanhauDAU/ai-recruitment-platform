@@ -47,9 +47,6 @@ class JobSkillSerializer(serializers.ModelSerializer):
             'skill',
             'skill_name',
             'importance',
-            'weight',
-            'min_level',
-            'min_years_experience',
         ]
 
 
@@ -232,7 +229,7 @@ class JobBenefitSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = JobBenefit
-        fields = ['id', 'benefit', 'benefit_name', 'note', 'sort_order']
+        fields = ['id', 'benefit', 'benefit_name', 'sort_order']
 
     def validate_benefit(self, benefit):
         if not benefit.is_active:
@@ -244,7 +241,7 @@ class PublicJobBenefitSerializer(JobBenefitSerializer):
     """Benefit labels rendered by the hover preview only."""
 
     class Meta(JobBenefitSerializer.Meta):
-        fields = ['benefit_name', 'note']
+        fields = ['benefit_name']
 
 
 class JobLanguageRequirementSerializer(serializers.ModelSerializer):
@@ -262,7 +259,6 @@ class JobLanguageRequirementSerializer(serializers.ModelSerializer):
             'proficiency_level',
             'proficiency_label',
             'certificate',
-            'note',
             'is_required',
             'sort_order',
         ]
@@ -283,7 +279,6 @@ class PublicJobLanguageRequirementSerializer(JobLanguageRequirementSerializer):
             'language_name',
             'proficiency_label',
             'certificate',
-            'note',
             'is_required',
         ]
 

@@ -246,26 +246,22 @@ def confirm_account_status(
             campaign_qs.update(
                 policy_hold=campaign_hold,
                 policy_held_at=now,
-                policy_hold_transition=transition,
             )
         if job_qs is not None:
             job_qs.update(
                 policy_hold=job_hold,
                 policy_held_at=now,
-                policy_hold_transition=transition,
             )
         if release_campaign_qs is not None:
             release_campaign_qs.update(
                 policy_hold=RecruitmentCampaign.PolicyHold.NONE,
                 policy_held_at=None,
-                policy_hold_transition=None,
             )
         if release_job_qs is not None:
             give_back_hidden_time(release_job_qs, since=F('policy_held_at'), now=now)
             release_job_qs.update(
                 policy_hold=Job.PolicyHold.NONE,
                 policy_held_at=None,
-                policy_hold_transition=None,
             )
 
         user.status = status

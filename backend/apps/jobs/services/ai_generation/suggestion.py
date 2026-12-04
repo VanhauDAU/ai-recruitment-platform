@@ -42,11 +42,7 @@ def _category_lookup():
     lookup = {}
     for category in categories:
         names = [category.name]
-        for localization in category.localizations.all():
-            if not localization.is_active:
-                continue
-            names.append(localization.display_name)
-            names.extend(re.split(r'[,;\n]', localization.search_aliases))
+        names.extend(localization.display_name for localization in category.localizations.all())
         for name in names:
             key = _normalize_lookup(name)
             if key:
@@ -388,7 +384,6 @@ def normalize_ai_suggestion(generation, payload, *, company_context):
                     'skill': skill.pk,
                     'skill_name': skill.name,
                     'importance': importance,
-                    'min_level': '',
                 }
             )
 
@@ -409,7 +404,6 @@ def normalize_ai_suggestion(generation, payload, *, company_context):
             {
                 'benefit': benefit.pk,
                 'benefit_name': benefit.name,
-                'note': '',
                 'sort_order': len(suggestion['job_benefits']),
             }
         )

@@ -188,7 +188,7 @@ class ManagedAccountDetailSerializer(ManagedAccountSerializer):
         counts = {'active_sessions': obj.active_session_count}
         if obj.is_candidate:
             counts.update(
-                cvs=obj.cvs.filter(is_deleted=False).count(),
+                cvs=obj.cvs.count(),
                 applications=obj.applications.count(),
                 consents=(
                     obj.candidate_profile.consents.count()

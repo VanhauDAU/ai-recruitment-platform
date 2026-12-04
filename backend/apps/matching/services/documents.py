@@ -8,10 +8,12 @@ hóa một lần cho tới khi đổi nội dung hoặc đổi mô hình. Trích
 
 import hashlib
 import json
+from datetime import timedelta
 
 import numpy as np
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Count, Q
+from django.utils import timezone
 
 from apps.cvs.models import UserCv
 from apps.cvs.services import (
@@ -24,6 +26,7 @@ from apps.cvs.services import (
 from apps.skills.domain import UNCOUNTED_GROUPS
 
 from ..models import MatchChunk, MatchDocument
+from .encoder import model_version
 from .extraction import EXTRACTOR_VERSION, ExtractionError, cv_profile, job_profile, text_cv_profile
 
 # Câu của tin là "query", câu của CV là "passage" (quy ước của E5).
@@ -210,6 +213,53 @@ def ensure_job_document(job, *, encoder):
     """`job` cần nạp sẵn quan hệ bằng `models.jobs_for_profile`."""
     digest = job_document_hash(job)
     return _store(MatchDocument.Kind.JOB, {'job': job}, digest, lambda: job_profile(job), encoder)
+
+
+# Bản đã bị thay (nội dung CV/tin đổi) chỉ xóa sau chừng này, để phân tích đang chạy
+# với bản đó không mất chunk giữa chừng.
+SUPERSEDED_GRACE = timedelta(days=1)
+PRUNE_BATCH_SIZE = 500
+
+
+def stale_documents():
+    """Tài liệu không đọc lại được nữa.
+
+    - Khác phiên bản trích xuất hoặc mô hình đang chạy: vector và hồ sơ không so được với
+      bản đang chạy. Lọc theo cột phiên bản, không theo `is_current`, vì `is_current`
+      chỉ có nghĩa trong cùng một cặp phiên bản.
+    - Cùng phiên bản nhưng đã bị bản mới hơn của cùng nguồn thay (`is_current=False`).
+
+    Phân tích đã lưu không phụ thuộc tài liệu: kết quả nằm trong `result_json`.
+    """
+    outdated = ~Q(extractor_version=EXTRACTOR_VERSION) | ~Q(model_version=model_version())
+    superseded = Q(is_current=False, updated_at__lt=timezone.now() - SUPERSEDED_GRACE)
+    return MatchDocument.objects.filter(outdated | superseded)
+
+
+def stale_document_summary():
+    """[{kind, model_version, extractor_version, documents, chunks}] của các tài liệu sẽ bị xóa."""
+    return list(
+        stale_documents()
+        .values('kind', 'model_version', 'extractor_version')
+        .annotate(documents=Count('id', distinct=True), chunks=Count('chunks'))
+        .order_by('kind', 'model_version', 'extractor_version')
+    )
+
+
+def prune_stale_documents():
+    """Xóa theo lô các tài liệu của `stale_documents` (chunk xóa theo cascade); trả số đã xóa."""
+    deleted = 0
+    while True:
+        ids = list(stale_documents().values_list('pk', flat=True)[:PRUNE_BATCH_SIZE])
+        if not ids:
+            return deleted
+        with transaction.atomic():
+            MatchChunk.objects.filter(document_id__in=ids).delete()
+            deleted += (
+                MatchDocument.objects.filter(pk__in=ids)
+                .delete()[1]
+                .get(MatchDocument._meta.label, 0)
+            )
 
 
 def chunk_vectors(document):

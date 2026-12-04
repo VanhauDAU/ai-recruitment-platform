@@ -21,8 +21,6 @@ const EMPLOYER_DPA_STATUSES = Object.freeze([
   'current',
   'legacy_unversioned',
   'outdated',
-  'grace',
-  'hold',
   'unknown',
 ])
 

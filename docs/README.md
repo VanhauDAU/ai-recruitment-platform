@@ -49,7 +49,7 @@ việc chuyển vào [`archive/`](archive/README.md).
 ## adr — Quyết định kiến trúc
 
 [Danh sách đầy đủ, trạng thái và quan hệ thay thế](adr/README.md) của ADR-0012 đến
-ADR-0040.
+ADR-0041.
 
 ## 03-database
 

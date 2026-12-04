@@ -36,7 +36,10 @@ class ApplicationStatusHistory(models.Model):
     NOTIFICATION_KEY_PREFIX = NOTIFICATION_KEY_PREFIX
 
     application = models.ForeignKey(
-        'applications.Application', on_delete=models.CASCADE, related_name='status_history'
+        'applications.Application',
+        on_delete=models.CASCADE,
+        related_name='status_history',
+        db_index=False,
     )
     from_status = models.CharField(max_length=50, blank=True)
     to_status = models.CharField(max_length=50)

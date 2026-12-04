@@ -81,15 +81,12 @@ def searchable_cvs(recruiter, job, *, province_id=None, category_id=None):
     cvs = (
         UserCv.objects.filter(
             recruiter_searchable=True,
-            is_deleted=False,
-            deleted_at__isnull=True,
             moderation_locked_at__isnull=True,
             latest_version__isnull=False,
             user__is_active=True,
             user__is_deleted=False,
             user__status=User.Status.ACTIVE,
         )
-        .exclude(lifecycle_status=UserCv.LifecycleStatus.ARCHIVED)
         .exclude(user=recruiter)
         .filter(Exists(consented))
         .exclude(Exists(blocked))

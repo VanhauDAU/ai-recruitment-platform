@@ -57,7 +57,6 @@ def recall_message(user, role, public_id, message_id):
     key = message.attachment_key
     message.body = ''
     message.payload = {}
-    message.shared_job = None
     message.cv_version = None
     message.attachment_key = ''
     message.attachment_name = ''

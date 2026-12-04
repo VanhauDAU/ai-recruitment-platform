@@ -325,8 +325,8 @@ class CvJobRecommendationApiTests(APITestCase):
         self.assertEqual(response.data['results'][0]['title'], 'Fullstack Developer')
 
     def test_candidate_page_never_exposes_or_uses_an_active_cv(self):
-        self.cv.lifecycle_status = UserCv.LifecycleStatus.ARCHIVED
-        self.cv.save(update_fields=['lifecycle_status', 'updated_at'])
+        self.cv.processing_status = UserCv.ProcessingStatus.FAILED
+        self.cv.save(update_fields=['processing_status', 'updated_at'])
         UserCv.objects.create(
             user=self.candidate,
             cv_type=UserCv.CvType.BUILDER,

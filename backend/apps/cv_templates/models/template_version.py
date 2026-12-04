@@ -16,7 +16,9 @@ class CvTemplateVersion(models.Model):
         PUBLISHED = 'published', 'Published'
         RETIRED = 'retired', 'Retired'
 
-    template = models.ForeignKey(CvTemplate, on_delete=models.CASCADE, related_name='versions')
+    template = models.ForeignKey(
+        CvTemplate, on_delete=models.CASCADE, related_name='versions', db_index=False
+    )
     version_number = models.PositiveIntegerField()
     version_status = models.CharField(
         max_length=20, choices=VersionStatus.choices, default=VersionStatus.DRAFT
@@ -150,7 +152,7 @@ class CvSectionDefinition(models.Model):
 
 class CvTemplateSection(models.Model):
     template_version = models.ForeignKey(
-        CvTemplateVersion, on_delete=models.CASCADE, related_name='sections'
+        CvTemplateVersion, on_delete=models.CASCADE, related_name='sections', db_index=False
     )
     section_definition = models.ForeignKey(
         CvSectionDefinition, on_delete=models.PROTECT, related_name='template_sections'
@@ -159,9 +161,7 @@ class CvTemplateSection(models.Model):
     default_order = models.IntegerField(default=0)
     is_required = models.BooleanField(default=False)
     is_default_enabled = models.BooleanField(default=True)
-    is_draggable = models.BooleanField(default=True)
     use_theme_color = models.BooleanField(default=True)
-    config_json = models.JSONField(default=dict, blank=True)
 
     class Meta:
         constraints = [

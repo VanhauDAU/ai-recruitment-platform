@@ -1731,7 +1731,6 @@
   "admin_candidate_status_change": "{status} · {date}",
   "admin_candidate_cv_col_title": "CV",
   "admin_candidate_cv_col_status": "Status",
-  "admin_candidate_cv_col_visibility": "Visibility",
   "admin_candidate_cv_col_updated": "Updated",
   "admin_candidate_cv_default": "Default",
   "admin_candidate_cv_no_template": "No template",

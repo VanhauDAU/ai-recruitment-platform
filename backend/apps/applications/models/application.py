@@ -17,11 +17,6 @@ class Application(models.Model):
     submission is only allowed once the current one was rejected or withdrawn.
     """
 
-    class Source(models.TextChoices):
-        APPLIED = 'applied', 'Applied'
-        RECOMMENDED = 'recommended', 'Recommended'
-        INVITED = 'invited', 'Invited'
-
     class Status(models.TextChoices):
         SUBMITTED = 'submitted', gettext_lazy('Mới')
         VIEWED = 'viewed', gettext_lazy('Đã xem')
@@ -49,7 +44,10 @@ class Application(models.Model):
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
     candidate = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='applications'
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='applications',
+        db_index=False,
     )
     job = models.ForeignKey('jobs.Job', on_delete=models.CASCADE, related_name='applications')
     cv = models.ForeignKey(
@@ -85,7 +83,6 @@ class Application(models.Model):
     contact_phone = models.CharField(max_length=20, blank=True)
     allow_ai_analysis = models.BooleanField(default=False)
     data_processing_consent = models.BooleanField(default=False)
-    source = models.CharField(max_length=50, choices=Source.choices, default=Source.APPLIED)
     # Campaign channel whose tracked link brought the candidate (last click within
     # 30 days); the kind is copied so reports stay right if the channel is deleted.
     campaign_channel = models.ForeignKey(
@@ -99,7 +96,6 @@ class Application(models.Model):
     status = models.CharField(max_length=50, choices=Status.choices, default=Status.SUBMITTED)
     employer_note = models.TextField(blank=True)
     employer_rating = models.PositiveSmallIntegerField(null=True, blank=True)
-    candidate_note = models.TextField(blank=True)
     applied_at = models.DateTimeField(auto_now_add=True)
     viewed_at = models.DateTimeField(null=True, blank=True)
     shortlisted_at = models.DateTimeField(null=True, blank=True)
@@ -150,18 +146,14 @@ class Application(models.Model):
             ),
         ]
         indexes = [
-            models.Index(fields=['candidate']),
             models.Index(
                 fields=['candidate', 'job', 'applied_at'],
                 name='idx_app_candidate_job_date',
             ),
-            models.Index(fields=['job']),
-            models.Index(fields=['status']),
             models.Index(
                 fields=['status', 'status_updated_at'],
                 name='app_auto_status_due_idx',
             ),
-            models.Index(fields=['submitted_cv_version'], name='idx_app_submitted_cv_version'),
         ]
 
     def __str__(self):

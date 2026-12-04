@@ -269,7 +269,6 @@ SPECTACULAR_SETTINGS = {
         'LocaleEnum': 'apps.jobs.models.JobCategoryLocalization.Locale',
         'JobStatusEnum': 'apps.jobs.models.Job.Status',
         'ApplicationStatusEnum': 'apps.applications.models.Application.Status',
-        'ApplicationSourceEnum': 'apps.applications.models.Application.Source',
         'CandidateBlockReasonEnum': 'apps.applications.models.CandidateBlock.Reason',
         'JobPositionLevelEnum': 'apps.jobs.models.Job.PositionLevel',
         # work_type và work_types (danh sách) dùng chung một tập lựa chọn.
@@ -285,8 +284,8 @@ SPECTACULAR_SETTINGS = {
         'ReportStatusEnum': 'apps.jobs.models.JobReport.Status',
         'CampaignStatusEnum': 'apps.campaigns.models.RecruitmentCampaign.Status',
         'CampaignChannelKindEnum': 'apps.campaigns.models.CampaignChannel.Kind',
-        # CvSkill.Level và JobSkill.MinLevel cùng tập beginner/intermediate/advanced -> 1 enum chung
-        'SkillLevelEnum': 'apps.jobs.models.JobSkill.MinLevel',
+        'CvLifecycleStatusEnum': 'apps.cvs.models.UserCv.LifecycleStatus',
+        'CvTemplateLifecycleStatusEnum': 'apps.cv_templates.models.CvTemplate.LifecycleStatus',
         'LocationLevelEnum': 'apps.locations.models.Location.Level',
         'AnnouncementLifecycleStateEnum': ('apps.sitecontent.models.Announcement.LifecycleState'),
         'AnnouncementKindEnum': 'apps.sitecontent.models.AnnouncementRevision.Kind',

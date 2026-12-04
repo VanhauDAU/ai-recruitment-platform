@@ -37,6 +37,7 @@ viết ADR mới và cập nhật cột "Thay thế bởi" ở bảng dưới.
 | [0038](adr-0038-one-ui-library.md) | Một thư viện giao diện cho toàn frontend, cổng ứng viên giữ nhìn qua skin | Chấp nhận | Mở rộng 0036 |
 | [0039](adr-0039-firebase-phone-verification.md) | Xác thực số điện thoại NTD qua Firebase Phone Auth, bỏ bước nhập lại mật khẩu | Thay thế một phần | Kênh Firebase thay bởi 0040 |
 | [0040](adr-0040-employer-phone-admin-review.md) | Xác minh SĐT NTD do admin duyệt qua Telegram khi không gửi được SMS | Chấp nhận | Thay thế một phần 0039 |
+| [0041](adr-0041-matching-vector-retention-halfvec.md) | Dọn tài liệu đối sánh của phiên bản cũ và lưu vector bằng halfvec | Chấp nhận | |
 
 ## Vì sao không có 0001–0011
 
@@ -50,6 +51,6 @@ CHANGELOG không trỏ nhầm sang quyết định khác.
 
 ## Viết ADR mới
 
-1. Lấy số kế tiếp (hiện là 0040). Tên file `adr-NNNN-<slug-ngắn>.md`.
+1. Lấy số kế tiếp (hiện là 0041). Tên file `adr-NNNN-<slug-ngắn>.md`.
 2. Bắt đầu bằng các dòng `**Trạng thái:**`, `**Ngày:**`, và `**Thay thế:**` nếu có.
 3. Thêm một dòng vào bảng trên và link từ đặc tả hoặc tài liệu kiến trúc liên quan.

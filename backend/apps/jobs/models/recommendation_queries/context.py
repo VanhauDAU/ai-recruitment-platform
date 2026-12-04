@@ -56,8 +56,7 @@ def ai_recommendation_allowed(profile):
 
 def _candidate_cvs(user):
     return (
-        UserCv.objects.filter(user=user, is_deleted=False)
-        .exclude(lifecycle_status=UserCv.LifecycleStatus.ARCHIVED)
+        UserCv.objects.filter(user=user)
         .exclude(processing_status=UserCv.ProcessingStatus.FAILED)
         .select_related('position', 'latest_version')
         .prefetch_related('cv_skills__skill')

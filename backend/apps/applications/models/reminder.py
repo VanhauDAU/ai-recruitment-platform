@@ -14,7 +14,10 @@ class ApplicationReminder(models.Model):
         CANDIDATE = 'candidate', gettext_lazy('Ứng viên yêu cầu nhắc')
 
     application = models.ForeignKey(
-        'applications.Application', on_delete=models.CASCADE, related_name='reminders'
+        'applications.Application',
+        on_delete=models.CASCADE,
+        related_name='reminders',
+        db_index=False,
     )
     source = models.CharField(max_length=16, choices=Source.choices)
     created_at = models.DateTimeField(auto_now_add=True)

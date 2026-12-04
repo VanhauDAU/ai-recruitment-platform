@@ -29,9 +29,16 @@ class CvExport(models.Model):
     public_id = models.CharField(max_length=50, unique=True, editable=False)
     # NULL for application-snapshot exports, which outlive the library CV.
     cv = models.ForeignKey(
-        UserCv, on_delete=models.PROTECT, null=True, blank=True, related_name='exports'
+        UserCv,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name='exports',
+        db_index=False,
     )
-    version = models.ForeignKey(CvVersion, on_delete=models.PROTECT, related_name='exports')
+    version = models.ForeignKey(
+        CvVersion, on_delete=models.PROTECT, related_name='exports', db_index=False
+    )
     export_format = models.CharField(
         max_length=20, choices=ExportFormat.choices, default=ExportFormat.PDF
     )
@@ -106,7 +113,10 @@ class CvImportJob(models.Model):
     public_id = models.CharField(max_length=50, unique=True, editable=False)
     cv = models.OneToOneField(UserCv, on_delete=models.CASCADE, related_name='import_job')
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='cv_import_jobs'
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='cv_import_jobs',
+        db_index=False,
     )
     idempotency_key = models.CharField(max_length=100)
     file_checksum_sha256 = models.CharField(max_length=64)

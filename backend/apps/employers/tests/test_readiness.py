@@ -52,10 +52,9 @@ class EmployerReadinessPolicyTests(SimpleTestCase):
         self.assertFalse(state['candidate_data_access'])
         self.assertEqual([item['code'] for item in state['blockers']], ['verification_required'])
 
-    def test_outdated_grace_and_legacy_dpa_keep_workspace_but_block_candidate_data(self):
+    def test_outdated_and_legacy_dpa_keep_workspace_but_block_candidate_data(self):
         for dpa_status in (
             DpaStatus.OUTDATED,
-            DpaStatus.GRACE,
             DpaStatus.LEGACY_UNVERSIONED,
         ):
             with self.subTest(dpa_status=dpa_status):
@@ -68,10 +67,9 @@ class EmployerReadinessPolicyTests(SimpleTestCase):
                     state['blockers'][0]['capabilities'],
                 )
 
-    def test_missing_hold_unknown_and_invalid_dpa_fail_workspace_closed(self):
+    def test_missing_unknown_and_invalid_dpa_fail_workspace_closed(self):
         for dpa_status in (
             DpaStatus.MISSING,
-            DpaStatus.HOLD,
             DpaStatus.UNKNOWN,
             'future-invalid-value',
         ):

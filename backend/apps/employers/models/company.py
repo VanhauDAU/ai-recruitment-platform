@@ -210,7 +210,7 @@ class CompanyIndustry(models.Model):
     và lĩnh vực chính hiển nhiên nằm trong các lĩnh vực đã chọn (cùng hàng)."""
 
     company = models.ForeignKey(
-        Company, on_delete=models.CASCADE, related_name='company_industries'
+        Company, on_delete=models.CASCADE, related_name='company_industries', db_index=False
     )
     industry = models.ForeignKey(Industry, on_delete=models.CASCADE, related_name='+')
     is_primary = models.BooleanField(default=False)
@@ -260,6 +260,7 @@ class CompanyMediaUpload(models.Model):
         Company,
         on_delete=models.PROTECT,
         related_name='media_upload_records',
+        db_index=False,
     )
     uploaded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

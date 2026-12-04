@@ -164,6 +164,7 @@ class AnnouncementRevision(models.Model):
         Announcement,
         related_name='revisions',
         on_delete=models.CASCADE,
+        db_index=False,
     )
     number = models.PositiveIntegerField()
     message_vi = models.CharField(max_length=500)
@@ -315,6 +316,7 @@ class AnnouncementUserState(models.Model):
         settings.AUTH_USER_MODEL,
         related_name='announcement_states',
         on_delete=models.CASCADE,
+        db_index=False,
     )
     announcement = models.ForeignKey(
         Announcement,
@@ -358,6 +360,7 @@ class AnnouncementDailyMetric(models.Model):
         AnnouncementRevision,
         related_name='daily_metrics',
         on_delete=models.CASCADE,
+        db_index=False,
     )
     date = models.DateField()
     surface = models.CharField(max_length=30, choices=AnnouncementRevision.Surface.choices)

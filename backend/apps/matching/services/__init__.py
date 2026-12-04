@@ -29,8 +29,10 @@ from .candidate_search import ProfileFilters, candidate_search_enabled, rank_cvs
 from .documents import (
     ensure_cv_document,
     ensure_job_document,
+    prune_stale_documents,
     reassign_document_skill,
     refresh_document_skills,
+    stale_document_summary,
 )
 from .encoder import get_encoder
 from .reranker import get_reranker
@@ -58,8 +60,10 @@ __all__ = [
     'get_encoder',
     'get_reranker',
     'matching_enabled',
+    'prune_stale_documents',
     'reassign_document_skill',
     'refresh_document_skills',
     'recover_stale_analyses',
     'request_analysis',
+    'stale_document_summary',
 ]

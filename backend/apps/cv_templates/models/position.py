@@ -109,7 +109,9 @@ class CvPositionField(models.Model):
     LIST_TYPES = frozenset({FieldType.MULTI_SELECT, FieldType.TAGS})
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
-    profile = models.ForeignKey(CvPositionProfile, on_delete=models.CASCADE, related_name='fields')
+    profile = models.ForeignKey(
+        CvPositionProfile, on_delete=models.CASCADE, related_name='fields', db_index=False
+    )
     key = models.CharField(
         max_length=50,
         validators=[RegexValidator(FIELD_KEY_RE, 'Chỉ gồm chữ thường, số, gạch dưới.')],

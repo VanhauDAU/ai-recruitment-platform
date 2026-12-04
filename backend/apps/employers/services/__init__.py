@@ -84,7 +84,6 @@ from .company_update_submission import (
     submit_validated_company_update,
 )
 from .compliance import (
-    apply_dpa_hold,
     apply_verification_hold,
     lock_or_create_verification_identity,
     lock_verification_identity,
@@ -106,13 +105,10 @@ from .domain_claims import (
     verify_domain_claim,
 )
 from .dpa import (
-    DpaGraceConflict,
     DpaPolicyChanged,
     DpaPolicyUnavailable,
     accept_recruiter_dpa,
-    apply_expired_recruiter_dpa_hold,
     current_dpa_policy,
-    start_recruiter_dpa_grace,
 )
 from .notifications import (
     campaign_weekly_report_email_enabled,
@@ -224,7 +220,6 @@ __all__ = [
     'EmployerUploadStructureError',
     'validate_employer_document_file',
     'DpaPolicyChanged',
-    'DpaGraceConflict',
     'DpaPolicyUnavailable',
     'SENSITIVE_FIELDS',
     'ACTIVE_COMPANY_UPDATE_STATUSES',
@@ -233,8 +228,6 @@ __all__ = [
     'UPDATABLE_COMPANY_FIELDS',
     'accept_recruiter_dpa',
     'account_badge_eligible_at',
-    'apply_dpa_hold',
-    'apply_expired_recruiter_dpa_hold',
     'current_dpa_policy',
     'apply_verification_hold',
     'apply_update_request',
@@ -289,7 +282,6 @@ __all__ = [
     'release_verification_holds',
     'release_dpa_holds',
     'start_verification_review',
-    'start_recruiter_dpa_grace',
     'start_sms_phone_verification',
     'snapshot_company_update_request',
     'start_company_update_review',

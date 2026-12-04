@@ -196,7 +196,7 @@ def _import_one(item, template):
         raise CvRowRejected(f'Ngôn ngữ phải là vi hoặc en: {item.get("language")}.')
     data = item.get('data') or {}
     owner = _owner(code)
-    existing = UserCv.objects.filter(user=owner, is_deleted=False).first()
+    existing = UserCv.objects.filter(user=owner).first()
     if existing is not None:
         return 'skipped', owner, existing
     headline = str(data.get('headline') or '').strip()
@@ -278,11 +278,7 @@ def create_pdf_twins(codes, *, apply=False):
                 .objects.filter(email=f'{code.lower()}@{SYNTHETIC_EMAIL_DOMAIN}')
                 .first()
             )
-            cvs = (
-                UserCv.objects.filter(user=owner, is_deleted=False)
-                if owner
-                else UserCv.objects.none()
-            )
+            cvs = UserCv.objects.filter(user=owner) if owner else UserCv.objects.none()
             builder = (
                 cvs.filter(cv_type=UserCv.CvType.BUILDER).select_related('latest_version').first()
             )

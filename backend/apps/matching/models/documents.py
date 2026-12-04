@@ -1,5 +1,5 @@
 from django.db import models
-from pgvector.django import VectorField
+from pgvector.django import HalfVectorField
 
 # Số chiều của `intfloat/multilingual-e5-base`. Đổi sang mô hình khác số chiều
 # thì phải có migration đổi kích thước cột và tính lại toàn bộ vector.
@@ -41,7 +41,7 @@ class MatchDocument(models.Model):
     content_hash = models.CharField(max_length=64)
     language = models.CharField(max_length=8, blank=True)
     profile_json = models.JSONField(default=dict, blank=True)
-    embedding = VectorField(dimensions=EMBEDDING_DIMENSIONS, null=True, blank=True)
+    embedding = HalfVectorField(dimensions=EMBEDDING_DIMENSIONS, null=True, blank=True)
     extractor_version = models.CharField(max_length=32)
     model_version = models.CharField(max_length=64)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
@@ -103,11 +103,13 @@ class MatchChunk(models.Model):
     trị của `section` do bước trích xuất quy định.
     """
 
-    document = models.ForeignKey(MatchDocument, on_delete=models.CASCADE, related_name='chunks')
+    document = models.ForeignKey(
+        MatchDocument, on_delete=models.CASCADE, related_name='chunks', db_index=False
+    )
     position = models.PositiveSmallIntegerField()
     section = models.CharField(max_length=32)
     text = models.TextField()
-    embedding = VectorField(dimensions=EMBEDDING_DIMENSIONS)
+    embedding = HalfVectorField(dimensions=EMBEDDING_DIMENSIONS)
 
     class Meta:
         constraints = [

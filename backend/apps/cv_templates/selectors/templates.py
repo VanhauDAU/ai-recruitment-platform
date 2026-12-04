@@ -1,6 +1,6 @@
 """Read queries for public CV templates."""
 
-from django.db.models import F, Prefetch, Q
+from django.db.models import F, Prefetch
 
 from apps.cv_templates.domain.renderers import layout_registry
 from apps.jobs.models import JobCategory, JobCategoryLocalization
@@ -148,20 +148,15 @@ def published_sample_contents_queryset(*, locale=None, experience_band=None):
 
 def active_cv_position_options_queryset(query=None, *, locale=JobCategoryLocalization.Locale.VI):
     """Vị trí có profile CV đang bật, có tên ở `locale` và có nội dung mẫu dùng được."""
-    selected_localizations = JobCategoryLocalization.objects.filter(
-        locale=locale,
-        is_active=True,
-    )
+    selected_localizations = JobCategoryLocalization.objects.filter(locale=locale)
     vi_localizations = JobCategoryLocalization.objects.filter(
-        locale=JobCategoryLocalization.Locale.VI,
-        is_active=True,
+        locale=JobCategoryLocalization.Locale.VI
     )
     queryset = JobCategory.objects.filter(
         status=JobCategory.Status.ACTIVE,
         category_type=JobCategory.CategoryType.SPECIALIZATION,
         cv_position_profile__is_active=True,
         localizations__locale=locale,
-        localizations__is_active=True,
     ).prefetch_related(
         Prefetch(
             'localizations', queryset=selected_localizations, to_attr='cv_picker_localizations'
@@ -178,13 +173,9 @@ def active_cv_position_options_queryset(query=None, *, locale=JobCategoryLocaliz
             )
         )
     if query:
-        queryset = queryset.filter(
-            Q(localizations__display_name__unaccent__icontains=query)
-            | Q(localizations__search_aliases__unaccent__icontains=query)
-        )
+        queryset = queryset.filter(localizations__display_name__unaccent__icontains=query)
     return queryset.distinct().order_by(
         'cv_position_profile__sort_order',
-        'localizations__sort_order',
         'localizations__display_name',
         'pk',
     )

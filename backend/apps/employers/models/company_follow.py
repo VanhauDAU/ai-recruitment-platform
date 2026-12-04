@@ -18,6 +18,7 @@ class CompanyFollow(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='company_follows',
+        db_index=False,
     )
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='follows')
     notify_new_jobs = models.BooleanField(default=True)

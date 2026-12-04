@@ -16,7 +16,7 @@ FILTERS = {
 
 def admin_cvs_queryset(params):
     queryset = (
-        UserCv.objects.filter(is_deleted=False)
+        UserCv.objects.all()
         .select_related('user', 'template', 'import_job')
         .annotate(application_count=Count('applications', distinct=True))
         .order_by('-updated_at', '-pk')

@@ -868,12 +868,6 @@ msgstr "The legacy DPA acceptance has no evidence version."
 msgid "Chấp thuận DPA không còn là phiên bản hiện hành."
 msgstr "The DPA acceptance is no longer the current version."
 
-msgid "DPA đang trong thời gian gia hạn cập nhật."
-msgstr "The DPA is in its update grace period."
-
-msgid "Tài khoản đang bị giữ do DPA quá hạn."
-msgstr "The account is on hold because the DPA is overdue."
-
 msgid "Không xác định được trạng thái DPA."
 msgstr "The DPA status could not be determined."
 
@@ -1324,12 +1318,6 @@ msgstr "Invalid hold reason."
 msgid "Nguồn xác thực đã có một hold đang hoạt động."
 msgstr "The verification source already has an active hold."
 
-msgid "DPA rollout_id không hợp lệ."
-msgstr "Invalid DPA rollout_id."
-
-msgid "Nguồn DPA đã có một hold khác đang hoạt động."
-msgstr "The DPA source already has another active hold."
-
 msgid "Cần nhập lý do gỡ compliance hold."
 msgstr "Enter a reason for lifting the compliance hold."
 
@@ -1416,12 +1404,6 @@ msgstr "Only an active domain can be revoked."
 
 msgid "DPA hiện hành chưa được cấu hình đầy đủ."
 msgstr "The current DPA is not fully configured."
-
-msgid "rollout_id phải có 1–64 ký tự."
-msgstr "rollout_id must be 1–64 characters."
-
-msgid "Recruiter đã thuộc một DPA grace rollout khác."
-msgstr "The recruiter already belongs to another DPA grace rollout."
 
 msgid "Số điện thoại này không dùng được cho tài khoản. Vui lòng dùng số khác."
 msgstr "This phone number cannot be used for the account. Please use another number."

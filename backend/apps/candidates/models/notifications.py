@@ -60,6 +60,7 @@ class CandidateNotification(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='candidate_notifications',
+        db_index=False,
     )
     event_type = models.CharField(max_length=48, choices=EventType.choices)
     dedupe_key = models.CharField(max_length=160)

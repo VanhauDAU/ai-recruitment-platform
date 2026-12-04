@@ -61,7 +61,6 @@ permission admin.
   "verification_approved": true,
   "candidate_data_access": false,
   "dpa_status": "outdated",
-  "dpa_grace_expires_at": null,
   "dpa_policy": {
     "available": true,
     "policy_version": "2026-08",
@@ -81,14 +80,11 @@ permission admin.
 
 - `capabilities[]` chỉ gồm `job_workspace`, `verification`, `candidate_data`,
   `job_approval`; `code` và `action` là machine value chữ thường.
-- `dpa_status` thuộc `missing|current|legacy_unversioned|outdated|grace|hold|unknown`.
+- `dpa_status` thuộc `missing|current|legacy_unversioned|outdated|unknown`.
   Timestamp cũ không có evidence luôn là `legacy_unversioned`; acceptance có
   version/hash khác cấu hình hiện hành là `outdated`. Client chỉ gọi accept với
   exact `dpa_policy.policy_version` + `document_sha256`; `available=false` phải
   khóa checkbox/nút xác nhận.
-- `dpa_grace_expires_at` là ISO-8601 nullable. Field chỉ có giá trị khi
-  `dpa_status=grace|hold`; client hiển thị deadline tại workflow DPA, không dùng
-  deadline phía client để tự cấp quyền.
 - Action hiện hành gồm `contact_support`, `complete_onboarding`, `verify_phone`,
   `link_company`, `upload_business_document`, `upload_candidate_dpa`,
   `open_verification`, `accept_dpa`, `accept_current_dpa`. Frontend map action

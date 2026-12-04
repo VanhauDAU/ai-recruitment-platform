@@ -10,6 +10,7 @@ class JobEngagementDaily(models.Model):
         'jobs.Job',
         on_delete=models.CASCADE,
         related_name='daily_engagement',
+        db_index=False,
     )
     date = models.DateField()
     impression_count = models.PositiveIntegerField(default=0)

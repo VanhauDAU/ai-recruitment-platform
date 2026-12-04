@@ -261,8 +261,6 @@ def duplicate_cv(*, cv, actor, title=''):
     )
     if source_cv.user_id != actor.pk:
         raise ValueError('Only the CV owner can duplicate it.')
-    if source_cv.is_deleted:
-        raise ValueError('Archived CVs must be restored before duplication.')
     if source_cv.cv_type != UserCv.CvType.BUILDER:
         raise ValueError('Only builder CVs can be duplicated.')
     source_version = source_cv.latest_version
@@ -333,7 +331,7 @@ def update_cv_metadata(
         # remain the final guard if this service is ever bypassed.
         actor.__class__.objects.select_for_update().get(pk=actor.pk)
     if is_default is True:
-        UserCv.objects.filter(user_id=actor.pk, is_deleted=False, is_default=True).exclude(
+        UserCv.objects.filter(user_id=actor.pk, is_default=True).exclude(
             pk=locked_cv.pk,
         ).update(is_default=False)
 

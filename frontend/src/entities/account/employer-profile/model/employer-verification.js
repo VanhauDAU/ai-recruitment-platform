@@ -14,9 +14,7 @@ const INVALIDATED_CASE_STATUSES = new Set([
 ])
 
 const REACCEPT_DPA_STATUSES = new Set([
-  'grace',
   'outdated',
-  'hold',
   'legacy_unversioned',
 ])
 

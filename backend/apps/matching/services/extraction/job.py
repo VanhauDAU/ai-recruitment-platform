@@ -92,7 +92,6 @@ def _skills(job):
             'source': 'job',
             'evidence': '',
             'importance': row.importance,
-            'weight': float(row.weight),
         }
         for row in rows
     ]

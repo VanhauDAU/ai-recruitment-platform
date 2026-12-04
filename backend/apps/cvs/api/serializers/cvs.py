@@ -85,11 +85,9 @@ class CvSerializer(serializers.ModelSerializer):
             'template_renderer_version',
             'template_capabilities',
             'processing_status',
-            'visibility',
             'latest_version_public_id',
             'published_version_public_id',
             'published_at',
-            'archived_at',
             'created_at',
             'updated_at',
             'has_unsaved_changes',
@@ -209,7 +207,6 @@ class CvCreateSerializer(serializers.Serializer):
             return UserCv.objects.select_related('latest_version', 'position').get(
                 public_id=value,
                 user=self.context['request'].user,
-                is_deleted=False,
             )
         except UserCv.DoesNotExist as error:
             raise serializers.ValidationError('Unknown reusable CV.') from error

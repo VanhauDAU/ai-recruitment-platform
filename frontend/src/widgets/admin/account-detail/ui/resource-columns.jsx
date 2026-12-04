@@ -40,7 +40,6 @@ export const RESOURCE_TABLES = {
         title: m.admin_candidate_cv_col_status(),
         render: (row) => stacked(<span className="text-sm">{row.lifecycle_status_label}</span>, row.processing_status_label),
       },
-      { key: 'visibility_label', title: m.admin_candidate_cv_col_visibility() },
       { key: 'updated_at', title: m.admin_candidate_cv_col_updated(), render: (row) => formatDateTime(row.updated_at) },
     ],
   },
@@ -65,7 +64,7 @@ export const RESOURCE_TABLES = {
       {
         key: 'status',
         title: m.admin_candidate_app_col_status(),
-        render: (row) => stacked(<ApplicationStatusBadge status={row.status} label={row.status_label} />, row.source_label),
+        render: (row) => <ApplicationStatusBadge status={row.status} label={row.status_label} />,
       },
       {
         key: 'applied_at',

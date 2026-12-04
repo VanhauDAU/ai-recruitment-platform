@@ -29,7 +29,9 @@ class JobReport(models.Model):
         DISMISSED = 'dismissed', gettext_lazy('Bác bỏ')
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
-    job = models.ForeignKey('jobs.Job', on_delete=models.PROTECT, related_name='reports')
+    job = models.ForeignKey(
+        'jobs.Job', on_delete=models.PROTECT, related_name='reports', db_index=False
+    )
     reporter = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -101,6 +103,7 @@ class JobReportResolutionEvent(models.Model):
         JobReport,
         on_delete=models.PROTECT,
         related_name='resolution_history',
+        db_index=False,
     )
     from_status = models.CharField(max_length=20, choices=JobReport.Status.choices)
     to_status = models.CharField(max_length=20, choices=JobReport.Status.choices)
