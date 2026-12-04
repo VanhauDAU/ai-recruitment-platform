@@ -274,5 +274,8 @@
   "interview_col_status": "Trạng thái",
   "review_stat_stage": "Chặng",
   "review_round_wait": "Phiếu đánh giá mở khi buổi kết thúc. Người được mời đã đọc được CV từ bây giờ.",
-  "interview_organizer": "Người tổ chức: {name}"
+  "interview_organizer": "Người tổ chức: {name}",
+  "review_people_col_person": "Người chấm",
+  "review_people_col_contact": "Liên hệ",
+  "review_people_col_status": "Tình trạng"
 }

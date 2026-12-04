@@ -70,20 +70,23 @@ function Card({ review, actions }) {
   )
 }
 
-/** Một người chấm: tên, rồi vai trò · chức danh, rồi email / tình trạng link — tên dễ trùng. */
-function Person({ name, me, role, detail, status, done, children }) {
+/**
+ * Một người chấm, chia cột: người (tên, vai trò · chức danh) | liên hệ (email, tình trạng
+ * link) | trạng thái | thao tác. Tên dễ trùng nên luôn kèm email.
+ */
+function Person({ name, me, role, contact = [], status, done, children }) {
   return (
-    <li className="rr-item rr-item--person">
+    <li className="rr-person">
       <span className="rr-avatar" aria-hidden>{initial(name)}</span>
       <span className="rr-item__who">
         <strong>{name}{me && <em className="rr-me"> · {m.review_you()}</em>}</strong>
         <small>{role}</small>
-        {detail && <small>{detail}</small>}
       </span>
-      <span className="rr-item__actions">
-        <span className="rr-status" data-done={done || undefined}>{status}</span>
-        {children}
+      <span className="rr-person__contact">
+        {contact.filter(Boolean).map((line) => <small key={line} title={line}>{line}</small>)}
       </span>
+      <span className="rr-person__status"><span className="rr-status" data-done={done || undefined}>{status}</span></span>
+      <span className="rr-person__actions">{children}</span>
     </li>
   )
 }
@@ -154,14 +157,21 @@ export default function ReviewBoard({ board, organizer, onRemind, remindingKey, 
         </>
       )}
       {view === 'people' && (
-        <ul className="rr-list">
+        <ul className="rr-list rr-people">
+          <li className="rr-people__head" aria-hidden>
+            <span />
+            <span>{m.review_people_col_person()}</span>
+            <span>{m.review_people_col_contact()}</span>
+            <span>{m.review_people_col_status()}</span>
+            <span />
+          </li>
           {(board.members || []).map((member) => (
             <Person
               key={member.public_id}
               name={member.name}
               me={member.is_me}
               role={[ACCESS_LABELS[member.access]?.() || member.access, member.position].filter(Boolean).join(' · ')}
-              detail={member.email}
+              contact={[member.email]}
               done={member.reviewed}
               status={member.reviewed ? m.interview_reviews_done() : m.interview_reviews_pending()}
             >
@@ -176,10 +186,10 @@ export default function ReviewBoard({ board, organizer, onRemind, remindingKey, 
                 link.recipient ? m.review_role_colleague() : m.review_role_outside(),
                 link.recipient_position,
               ].filter(Boolean).join(' · ')}
-              detail={[
+              contact={[
                 link.email,
                 link.open_count ? m.employer_workspace_share_open_count({ count: link.open_count }) : m.review_link_not_opened(),
-              ].filter(Boolean).join(' · ')}
+              ]}
               done={link.has_review}
               status={linkStatus(link)}
             >

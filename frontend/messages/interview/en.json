@@ -274,5 +274,8 @@
   "interview_col_status": "Status",
   "review_stat_stage": "Stage",
   "review_round_wait": "Scorecards open once the interview ends. Invited reviewers can read the CV now.",
-  "interview_organizer": "Organizer: {name}"
+  "interview_organizer": "Organizer: {name}",
+  "review_people_col_person": "Reviewer",
+  "review_people_col_contact": "Contact",
+  "review_people_col_status": "Status"
 }
