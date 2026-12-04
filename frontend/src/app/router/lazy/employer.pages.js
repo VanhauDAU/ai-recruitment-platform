@@ -29,7 +29,6 @@ export const EmployerGeneralSettingsPage = lazy(() => import('@/pages/employer/a
 export const EmployerIntegrationsPage = lazy(() => import('@/pages/employer/account/Integrations'))
 export const EmployerCampaignListPage = lazy(() => import('@/pages/employer/campaigns/CampaignList'))
 export const EmployerCampaignDetailPage = lazy(() => import('@/pages/employer/campaigns/CampaignDetail'))
-export const EmployerCampaignSetupPage = lazy(() => import('@/pages/employer/campaigns/CampaignSetup'))
 export const EmployerJobListPage = lazy(() => import('@/pages/employer/jobs/JobList'))
 export const EmployerJobFormPage = lazy(() => import('@/pages/employer/jobs/JobForm'))
 export const EmployerJobDetailPage = lazy(() => import('@/pages/employer/jobs/JobDetail'))

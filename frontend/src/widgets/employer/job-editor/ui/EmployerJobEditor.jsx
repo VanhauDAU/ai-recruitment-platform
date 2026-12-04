@@ -55,6 +55,8 @@ export default function EmployerJobEditor({ publicId }) {
     mutationFn: (payload) => saveEmployerJob(payload, publicId),
     onSuccess: (job) => {
       queryClient.invalidateQueries({ queryKey: jobKeys.all })
+      // Tin thuộc chiến dịch đổi số tin và kế hoạch kích hoạt của chiến dịch đó.
+      queryClient.invalidateQueries({ queryKey: campaignKeys.all })
       toast.success(job.status === 'draft' ? m.employer_job_edit_draft_saved() : m.employer_job_edit_changes_saved())
       navigate(returnUrl || employerJobPath(job.public_id, '/chinh-sua'), { replace: true })
     },
@@ -64,6 +66,7 @@ export default function EmployerJobEditor({ publicId }) {
     mutationFn: ({ payload, acceptedStatementVersion }) => publishEmployerJob(payload, publicId, acceptedStatementVersion),
     onSuccess: (job) => {
       queryClient.invalidateQueries({ queryKey: jobKeys.all })
+      queryClient.invalidateQueries({ queryKey: campaignKeys.all })
       // Chỉ lần đăng đầu là mốc ăn mừng; cập nhật tin đang chạy giữ toast thường.
       if (!publicId || detailQuery.data?.status === 'draft') toast.success(m.employer_job_edit_published(), toastSoundOptions('celebrate'))
       else toast.success(m.employer_job_edit_updated())

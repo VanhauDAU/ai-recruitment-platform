@@ -1,4 +1,4 @@
-import { Globe, PenLine, Plus, Settings } from 'lucide-react'
+import { Globe, PenLine, Plus, Rocket } from 'lucide-react'
 import { CAMPAIGN_SETUP_STATUSES, campaignPeriodLabel, CampaignStatusBadge } from '@/entities/campaign/campaign'
 import { CampaignReportExport } from '@/features/employer/campaign/export-campaign-report'
 import { CampaignLifecycleActions } from '@/features/employer/campaign/manage-campaigns'
@@ -40,12 +40,12 @@ function facts(campaign) {
 }
 
 // Việc chính theo trạng thái; thao tác vòng đời nằm trong menu của CampaignLifecycleActions.
-function PrimaryAction({ campaign }) {
+function PrimaryAction({ campaign, onLaunch }) {
   if (CAMPAIGN_SETUP_STATUSES.includes(campaign.status)) {
     return (
-      <LinkButton variant="primary" icon={<Settings aria-hidden />} to={employerAppPath(`/chien-dich/${campaign.public_id}/thiet-lap`)}>
-        {campaign.status === 'scheduled' ? m.employer_campaign_hero_view_schedule() : m.employer_campaign_hero_continue_setup()}
-      </LinkButton>
+      <Button variant="primary" icon={<Rocket aria-hidden />} onClick={onLaunch}>
+        {campaign.status === 'scheduled' ? m.employer_campaign_hero_view_schedule() : m.employer_campaign_launch_button()}
+      </Button>
     )
   }
   if (campaign.status !== 'active') return null
@@ -57,7 +57,7 @@ function PrimaryAction({ campaign }) {
 }
 
 /** Đầu trang chiến dịch: quay lại danh sách, tên, trạng thái, mã, hành động và bốn con số nhận diện. */
-export default function CampaignHeader({ campaign, onEdit }) {
+export default function CampaignHeader({ campaign, onEdit, onLaunch }) {
   const ended = ['completed', 'cancelled'].includes(campaign.status)
   const landing = campaign.slug && campaign.status !== 'draft' && campaign.landing_enabled !== false
   return (
@@ -79,7 +79,7 @@ export default function CampaignHeader({ campaign, onEdit }) {
         )}
         actions={(
           <>
-            <PrimaryAction campaign={campaign} />
+            <PrimaryAction campaign={campaign} onLaunch={onLaunch} />
             {!ended && <Button icon={<PenLine aria-hidden />} onClick={onEdit}>{m.employer_campaign_hero_edit()}</Button>}
             <CampaignReportExport campaign={campaign} />
             <CampaignLifecycleActions campaign={campaign} />

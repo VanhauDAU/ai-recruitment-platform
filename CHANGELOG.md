@@ -8,6 +8,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Tạo chiến dịch bằng một hộp thoại, thiết lập và kích hoạt ngay trên trang chiến dịch
+
+- Bỏ wizard 4 bước (`/chien-dich/tao-moi`, `/chien-dich/<id>/thiet-lap`). "Tạo chiến dịch" mở hộp thoại chỉ hỏi tên và thời gian (có ngày kết thúc / tuyển liên tục); tạo xong là nháp và NTD vào thẳng trang chiến dịch. Ngân sách, trang tuyển dụng, ghi chú sửa sau bằng "Sửa thông tin". Link `/chien-dich/tao-moi` cũ mở danh sách với hộp tạo mở sẵn; `…/thiet-lap` (và `/campaigns/<id>/setup`) chuyển hướng về trang chiến dịch.
+- Chiến dịch nháp/đã lên lịch có thẻ "Còn N việc trước khi kích hoạt" ở đầu trang, theo checklist của máy chủ; mỗi mục chưa đạt có nút sửa tại chỗ (Sửa thông tin, Thêm tin, Xem tin cần sửa, Xem điều kiện tài khoản), kèm mục khuyên làm "Thêm kênh". Nút "Kích hoạt chiến dịch" ở đầu trang mở hộp kích hoạt (chạy ngay hoặc lên lịch, cam kết nội dung, liệt kê tin lỗi nếu kích hoạt thất bại).
+- Tab Tin của chiến dịch chưa chạy là kế hoạch kích hoạt: tin sẽ đăng, sẽ gắn, đã chạy, tin nháp đã bỏ ra; sửa hạn nộp tại chỗ, sửa tin (quay về bằng `returnUrl`), bỏ khỏi hoặc đưa lại vào kế hoạch. "Thêm tin" hỏi chọn tin có sẵn hay tạo tin mới; tạo tin mới mở form đăng tin gắn sẵn chiến dịch rồi quay về trang chiến dịch.
+- Backend: tin nháp tạo cho, hoặc chuyển vào, chiến dịch chưa chạy tự vào kế hoạch kích hoạt (`CampaignLaunchJob.objects.follow_job_campaign`, gọi từ `save_job_draft`/`update_employer_job`); chuyển sang chiến dịch khác thì rời kế hoạch cũ. `RecruitmentCampaign.LAUNCHABLE_STATUSES` thay hằng số riêng ở `launch_check`. Thông báo lỗi không còn nhắc "bước Thông tin"/"bước Xem lại & Kích hoạt".
+- Gỡ `widgets/employer/campaign-setup-wizard`, trang `CampaignSetup`, `CampaignJobSelection`, `CampaignLaunchReview`, `CampaignChannelPicker` (tab Kênh đã có thêm/xóa kênh), `setup-steps` và 48 chuỗi i18n chỉ wizard dùng.
+
 #### Added — ProCV Connect: tab "Tất cả" và "Chưa đọc" ở cột danh sách hội thoại
 
 - Dưới ô tìm kiếm của cột trái (cả cổng ứng viên lẫn NTD) có hai tab dạng pill. "Chưa đọc" chỉ hiện các cuộc trò chuyện còn tin chưa đọc của phía mình; kết hợp được với ô tìm kiếm.

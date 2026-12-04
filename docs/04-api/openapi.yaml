@@ -13208,8 +13208,7 @@ paths:
   /api/employer/campaigns/{public_id}/launch/:
     get:
       operationId: employer_campaigns_launch_retrieve
-      description: 'Wizard job and review steps: read the checklist, pick jobs, go
-        live.'
+      description: 'Campaign page setup: read the checklist, pick jobs, go live.'
       summary: Danh sách kiểm tra trước khi phát hành
       parameters:
       - in: path
@@ -13231,8 +13230,7 @@ paths:
           description: ''
     post:
       operationId: employer_campaigns_launch_create
-      description: 'Wizard job and review steps: read the checklist, pick jobs, go
-        live.'
+      description: 'Campaign page setup: read the checklist, pick jobs, go live.'
       summary: Phát hành chiến dịch
       parameters:
       - in: path
@@ -13265,8 +13263,7 @@ paths:
           description: ''
     put:
       operationId: employer_campaigns_launch_update
-      description: 'Wizard job and review steps: read the checklist, pick jobs, go
-        live.'
+      description: 'Campaign page setup: read the checklist, pick jobs, go live.'
       summary: Chọn tin cho chiến dịch
       parameters:
       - in: path

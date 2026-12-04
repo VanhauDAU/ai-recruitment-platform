@@ -62,7 +62,8 @@
   }
   .ds-choice-card:hover { border-color: var(--ds-line-strong); }
   .ds-choice-card:has([data-checked]) { border-color: var(--ds-brand); background: var(--ds-brand-soft); }
-  .ds-choice-card:has([data-disabled]) { cursor: not-allowed; opacity: 0.6; }
+  .ds-choice-card:has([data-disabled]),
+  .ds-choice-card:disabled { cursor: not-allowed; opacity: 0.6; }
   /* Thẻ có ảnh minh họa (`option.media`): ảnh bo góc lọt trong thẻ, nút chọn + chữ bên dưới. */
   .ds-choice-card--media {
     display: grid;

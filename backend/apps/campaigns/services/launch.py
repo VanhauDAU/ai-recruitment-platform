@@ -38,7 +38,7 @@ def _lock_owned_campaign(campaign, user):
             {'code': 'RECRUITMENT_HOLD_ACTIVE', 'detail': _('Chiến dịch đang bị policy hold.')}
         )
     if campaign.status not in LAUNCHABLE_STATUSES:
-        raise ValidationError({'status': _('Chiến dịch đã chạy, không còn ở bước thiết lập.')})
+        raise ValidationError({'status': _('Chiến dịch đã chạy, không còn ở giai đoạn thiết lập.')})
     return campaign
 
 
