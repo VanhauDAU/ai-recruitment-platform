@@ -4,8 +4,8 @@ import api from '@/shared/api/client'
 const base = (portal) => `/${portal}/conversations`
 const messagesPath = (portal, publicId) => `${base(portal)}/${publicId}/messages/`
 
-export async function getConversations(portal, { q = '', page = 1 } = {}) {
-  const { data } = await api.get(`${base(portal)}/`, { params: { q: q || undefined, page } })
+export async function getConversations(portal, { q = '', unread = false, page = 1 } = {}) {
+  const { data } = await api.get(`${base(portal)}/`, { params: { q: q || undefined, unread: unread || undefined, page } })
   return data
 }
 

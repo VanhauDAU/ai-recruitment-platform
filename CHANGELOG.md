@@ -8,6 +8,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — ProCV Connect: tab "Tất cả" và "Chưa đọc" ở cột danh sách hội thoại
+
+- Dưới ô tìm kiếm của cột trái (cả cổng ứng viên lẫn NTD) có hai tab dạng pill. "Chưa đọc" chỉ hiện các cuộc trò chuyện còn tin chưa đọc của phía mình; kết hợp được với ô tìm kiếm.
+- API danh sách hội thoại nhận thêm `?unread=true`; điều kiện chưa đọc dùng chung với số đếm chưa đọc (`_unread_field` trong `selectors/conversations.py`).
+- Mở một cuộc trò chuyện từ tab "Chưa đọc" thì dòng đó vẫn ở lại (bỏ in đậm) tới lần tải lại danh sách, không biến mất ngay dưới con trỏ. Smoke e2e `connect-unread-filter.spec.js`.
 #### Changed — ProCV Connect của NTD mở ở tab riêng, toàn màn hình
 
 - Nút ProCV Connect trên thanh trên, "Nhắn tin" (hồ sơ ứng tuyển, xem nhanh ứng viên, yêu cầu kết nối CV), "Mở chat" của lịch phỏng vấn và toast tin mới đều mở hộp thư ở một tab riêng tên `procv-connect` (`connectTarget`/`useOpenConnect`); bấm lại thì dùng lại tab đó, không mở thêm. Đang ở chính tab Connect thì mở tại chỗ; trình duyệt chặn cửa sổ mới thì mở ngay trong tab hiện tại.
