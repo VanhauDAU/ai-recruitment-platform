@@ -23,8 +23,11 @@ của app `sitecontent`. Hợp đồng của kho cấu hình nằm ở
   chính sách cookie, điều khoản NTD, DPA (kèm mã băm), và phiên bản đồng ý của ứng
   viên đổi cùng lần triển khai sửa văn bản, nên không chỉnh qua trang cấu hình. Đường
   dẫn tới trang văn bản thì là setting (nhóm Pháp lý & đồng ý).
-- **Email:** mọi email lấy tên người gửi, địa chỉ trả lời và màu chính từ cấu hình
-  (`email_sender()`, `email_brand_color()`). Công tắc `email_notifications_enabled` chỉ
+- **Email:** mọi email lấy tên người gửi, địa chỉ trả lời, logo, màu chính và chân thư
+  liên hệ (tên site, slogan, địa chỉ, hotline, email hỗ trợ, mạng xã hội) từ cấu hình
+  (`email_sender()`, `email_brand_context()`); HTML dựng qua layout chung
+  `sitecontent/templates/emails/` (`render_email`, `render_message_email`). Logo email
+  phải là PNG/JPG (`email_logo_url`, mặc định `/images/logo/logo-email.png`). Công tắc `email_notifications_enabled` chỉ
   chặn email nghiệp vụ, không chặn email bảo mật/tài khoản; email bị bỏ qua lúc tắt
   không được gửi bù.
 - **AI:** `ai_enabled` là công tắc chung cho AI sinh nội dung (import CV, viết tin,

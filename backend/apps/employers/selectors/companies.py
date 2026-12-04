@@ -1,5 +1,6 @@
 """Read-only company queries."""
 
+from django.conf import settings
 from django.core.cache import cache
 from django.db.models import (
     Case,
@@ -16,6 +17,7 @@ from django.db.models.functions import Length, Trim
 
 from apps.jobs.models import Job, listing_recency
 from common.db.search import folded_search_q, search_q
+from common.storage.media import absolute_media_url
 
 from ..models import Company, CompanyIndustry
 from ..models.representation import eligible_representatives_queryset
@@ -53,21 +55,32 @@ def legally_represented_companies_queryset():
     ).filter(_has_eligible_representative=True)
 
 
-def email_sender_company_name(company_public_id):
-    """Tên công ty đứng tên email gửi ứng viên; rỗng khi không có người đại diện hợp pháp.
+def email_company_card(company_public_id):
+    """Tên, logo và trang công ty trong email gửi ứng viên; None khi không có người đại diện hợp pháp.
 
     Công ty chưa xác thực (hoặc đã bị thu hồi xác thực) không được mượn tên
-    người gửi: ai cũng tạo được công ty mang tên một ngân hàng.
+    người gửi hay logo: ai cũng tạo được công ty mang tên một ngân hàng.
     """
     if not company_public_id:
-        return ''
-    return (
+        return None
+    company = (
         legally_represented_companies_queryset()
         .filter(public_id=company_public_id)
-        .values_list('company_name', flat=True)
+        .only('company_name', 'logo_url', 'slug')
         .first()
-        or ''
     )
+    if company is None:
+        return None
+    return {
+        'name': company.company_name,
+        'logo_url': absolute_media_url(company.logo_url),
+        'url': f'{settings.FRONTEND_URL.rstrip("/")}{company.public_page_path}',
+    }
+
+
+def email_sender_company_name(company_public_id):
+    """Tên công ty đứng tên email gửi ứng viên; rỗng khi không có người đại diện hợp pháp."""
+    return (email_company_card(company_public_id) or {}).get('name', '')
 
 
 def public_company_projection(queryset):

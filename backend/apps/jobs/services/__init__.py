@@ -41,7 +41,7 @@ from .digests import (
     purge_candidate_job_digest_history,
     release_candidate_job_digest_claim,
 )
-from .email_cards import absolute_url, job_email_card, job_url, salary_text
+from .email_cards import job_email_card, job_url, salary_text
 from .engagement import (
     record_consented_job_impressions,
     record_consented_job_view,
@@ -95,7 +95,6 @@ __all__ = [
     'refresh_job_coordinates',
     'auto_reject_default_days',
     'job_closing_soon_days',
-    'absolute_url',
     'job_email_card',
     'job_url',
     'salary_text',

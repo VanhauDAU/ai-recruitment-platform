@@ -8,6 +8,15 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Làm lại toàn bộ email gửi đi theo một layout chung
+
+- **Một layout cho mọi email** (`sitecontent/templates/emails/`): header có logo và nhãn loại email, thân thư căn lề thống nhất, chữ ký "Trân trọng, Đội ngũ ProCV", chân thư đủ tên site, slogan, địa chỉ, hotline, email hỗ trợ, website, mạng xã hội, lý do nhận email (kèm link quản lý thông báo khi có) và bản quyền. Ít màu: chỉ viền trên và nút dùng màu thương hiệu, còn lại là thang xám; hộp cảnh báo bảo mật có vạch đỏ.
+- **Áp dụng cho cả 22 loại email**: xác thực email ứng viên/NTD, chào mừng, đặt lại mật khẩu (3 cổng), mã tạo mật khẩu, đổi email đăng nhập, đổi trạng thái tài khoản, đăng nhập thiết bị mới, lời mời quản trị, kết quả xác thực NTD, ứng tuyển thành công, cập nhật hồ sơ, hồ sơ mới cho NTD, nhắc kết quả phỏng vấn, mời đánh giá ứng viên, nhắc/kết quả tự động từ chối, lịch phỏng vấn, tin nhắn chưa đọc, báo cáo tuần chiến dịch, gợi ý việc làm. Thông tin chính (mã NTD, thiết bị, IP, thời gian, vị trí, vòng phỏng vấn…) hiện thành bảng; nút căn giữa; email có liên kết quan trọng kèm link dự phòng.
+- **Logo công ty** trong email gửi ứng viên thay mặt NTD (cập nhật hồ sơ, lịch phỏng vấn, tin nhắn, tự động từ chối) và email mời đánh giá; chỉ công ty có người đại diện hợp pháp (cùng điều kiện với tên người gửi). Việc làm trong email có logo công ty.
+- **Logo email PNG**: cấu hình mới `email_logo_url` (mặc định `/images/logo/logo-email.png`) vì Outlook và nhiều ứng dụng thư không hiện WebP/SVG.
+- **Bản chữ thuần** của mọi email có chữ ký liên hệ; sửa lỗi link trong bản chữ bị đổi `&` thành `&amp;`.
+- Gỡ `email_brand_color()`, HTML viết tay trong Python và `candidates/email/_layout.html`; dựng email qua `render_email` / `render_message_email` (`apps.sitecontent.selectors`).
+
 #### Changed — Thống nhất luồng phỏng vấn và đánh giá (ADR-0043)
 
 - **Mọi người chấm là một link cá nhân.** Bỏ "đồng nghiệp chỉ chấm" (`evaluators`). Hộp thoại "Mời đánh giá" chọn *Đánh giá cho* (Hồ sơ hoặc Vòng N) rồi chọn đồng nghiệp và/hoặc người ngoài. Đồng nghiệp nhận thông báo trong app kèm email. Link mới ngắn (`/d/<12 ký tự>`); link cũ vẫn mở được.

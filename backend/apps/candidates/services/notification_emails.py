@@ -1,9 +1,9 @@
 """Render candidate notice emails: subject, plain text and HTML."""
 
 from django.conf import settings
-from django.template.loader import render_to_string
+from django.utils.translation import gettext as _
 
-from apps.sitecontent.selectors import email_branding, email_sender
+from apps.sitecontent.selectors import email_brand_context, email_sender, render_email
 
 from .notification_events import EVENTS, render_text, switch_enabled
 
@@ -12,8 +12,6 @@ EMAIL_SETTINGS_PATH = '/tai-khoan/cai-dat-nhan-email'
 MY_CVS_PATH = '/tai-khoan/cv-cua-toi'
 JOBS_PATH = '/viec-lam'
 SIMILAR_JOBS_LIMIT = 5
-# Outlook and older clients cannot render WebP/SVG logos; fall back to text.
-EMAIL_SAFE_IMAGE = ('.png', '.jpg', '.jpeg', '.gif')
 
 
 def _frontend(path):
@@ -52,20 +50,10 @@ def _application_received_context(notification):
 EVENT_CONTEXT = {'application_received': _application_received_context}
 
 
-def email_brand_context():
-    """Brand header/footer for any product email, with an email-safe absolute logo."""
-    from apps.jobs.services import absolute_url
-
-    branding = email_branding()
-    logo = branding.pop('logo_path')
-    branding['logo_url'] = absolute_url(logo) if logo.lower().endswith(EMAIL_SAFE_IMAGE) else ''
-    return branding
-
-
-def _sender_company_name(notification):
-    """Tên công ty gửi notice (đã kiểm người đại diện hợp pháp); rỗng nếu không xác định."""
+def _company_card(notification):
+    """Logo + tên công ty gửi notice (đã kiểm người đại diện hợp pháp); None nếu không xác định."""
     # Imported here: apps.jobs/apps.employers import this app's models at module level.
-    from apps.employers.selectors import email_sender_company_name
+    from apps.employers.selectors import email_company_card
     from apps.jobs.models import Job
 
     metadata = notification.metadata or {}
@@ -76,20 +64,23 @@ def _sender_company_name(notification):
             .values_list('company__public_id', flat=True)
             .first()
         )
-    return email_sender_company_name(company_public_id)
+    return email_company_card(company_public_id)
 
 
 def render_notification_email(notification):
     """Return ``(subject, text, html, from_email, reply_to)`` for one notice."""
     spec = EVENTS[notification.event_type]
-    branding = email_brand_context()
+    brand = email_brand_context()
     extra = EVENT_CONTEXT.get(spec.email_template, lambda _notification: {})(notification)
     subject = notification.title
     if spec.email_subject and extra.get('subject_context'):
         subject = render_text(spec.email_subject, extra['subject_context'])
+    company = _company_card(notification) if spec.from_company else None
     context = {
-        'brand': branding,
-        'site_name': branding['site_name'],
+        'brand': brand,
+        'header_label': _('Ứng viên'),
+        'preheader': notification.message,
+        'company': company,
         'candidate_name': notification.recipient.full_name or notification.recipient.email,
         'title': notification.title,
         'message': notification.message,
@@ -98,16 +89,15 @@ def render_notification_email(notification):
         'applied_jobs_url': _frontend(APPLIED_JOBS_PATH),
         'jobs_url': _frontend(JOBS_PATH),
         'my_cvs_url': _frontend(MY_CVS_PATH),
-        'home_url': _frontend('/'),
         'email_settings_url': _frontend(EMAIL_SETTINGS_PATH),
         **extra,
     }
     template = f'candidates/email/{spec.email_template}'
-    sender = email_sender(_sender_company_name(notification) if spec.from_company else '')
+    sender = email_sender(company['name'] if company else '')
     return (
-        f'{subject} · {branding["site_name"]}',
-        render_to_string(f'{template}.txt', context),
-        render_to_string(f'{template}.html', context),
+        f'{subject} · {brand["site_name"]}',
+        render_email(f'{template}.txt', context),
+        render_email(f'{template}.html', context),
         sender['from_email'],
         sender['reply_to'],
     )

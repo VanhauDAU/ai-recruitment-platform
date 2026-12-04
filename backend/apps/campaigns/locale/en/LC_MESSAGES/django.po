@@ -476,6 +476,9 @@ msgstr "Channel(s) %(channels)s have been posted for several days but have not b
 msgid "Báo cáo tuần: %(campaign)s"
 msgstr "Weekly report: %(campaign)s"
 
+msgid "Báo cáo tuần"
+msgstr "Weekly report"
+
 msgid "Ứng tuyển"
 msgstr "Applied"
 
@@ -733,9 +736,6 @@ msgstr "%(network)s accepts at most %(count)s characters per post, including the
 msgid "%(network)s cần ít nhất một ảnh."
 msgstr "%(network)s needs at least one image."
 
-msgid "Báo cáo tuần"
-msgstr "Weekly report"
-
 msgid "Tình trạng:"
 msgstr "Health:"
 
@@ -754,14 +754,17 @@ msgstr "Top channels by applications"
 msgid "Xem chi tiết chiến dịch"
 msgstr "View campaign details"
 
-msgid "Tắt email này trong Cài đặt tài khoản, mục Cài đặt, phần thông báo."
-msgstr "Turn off this email in Account settings, under Settings, in the notifications section."
+msgid "Xin chào <strong>%(name)s</strong>,"
+msgstr "Hello <strong>%(name)s</strong>,"
 
 msgid "%(accepted)s/%(target)s người"
 msgstr "%(accepted)s/%(target)s people"
 
 msgid "%(forecast)s người"
 msgstr "%(forecast)s people"
+
+msgid "Hồ sơ chờ quá 48 giờ chưa xem: %(backlog)s"
+msgstr "Applications waiting over 48 hours unviewed: %(backlog)s"
 
 msgid "Cần khoảng <strong>%(velocity)s hồ sơ mỗi ngày</strong> để kịp chỉ tiêu."
 msgstr "You need about <strong>%(velocity)s applications per day</strong> to reach the target."
@@ -771,9 +774,6 @@ msgstr "%(label)s: %(total)s application(s)"
 
 msgid "Kênh mang lại nhiều hồ sơ nhất:"
 msgstr "Top channels by applications:"
-
-msgid "Tắt email này trong Cài đặt tài khoản > Cài đặt > Thông báo."
-msgstr "Turn off this email in Account settings > Settings > Notifications."
 
 msgid "Báo cáo tuần: %(name)s"
 msgstr "Weekly report: %(name)s"
@@ -793,11 +793,11 @@ msgstr "Forecast hires: %(forecast)s people"
 msgid "Cần khoảng %(velocity)s hồ sơ mỗi ngày để kịp chỉ tiêu."
 msgstr "You need about %(velocity)s applications per day to reach the target."
 
-msgid "Hồ sơ chờ quá 48 giờ chưa xem: %(backlog)s"
-msgstr "Applications waiting over 48 hours unviewed: %(backlog)s"
-
 msgid "Xem chi tiết: %(url)s"
 msgstr "View details: %(url)s"
+
+msgid "Quản lý email & thông báo: %(url)s"
+msgstr "Manage emails & notifications: %(url)s"
 
 msgid "Phễu hồ sơ"
 msgstr "Application funnel"

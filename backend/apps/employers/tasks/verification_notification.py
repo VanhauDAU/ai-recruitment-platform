@@ -1,6 +1,5 @@
 """Transactional-outbox delivery for employer verification status emails."""
 
-import html
 import logging
 
 from celery import shared_task
@@ -9,11 +8,11 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.sitecontent.selectors import email_sender, get_string_setting
+from apps.sitecontent.selectors import email_sender, get_string_setting, render_message_email
 from common.email import send_html_email
 from common.i18n import recipient_language
 from common.outbox import MAX_DELIVERY_ATTEMPTS, is_sending_fresh, stale_sending_before
-from common.portal_paths import employer_app_url
+from common.portal_paths import employer_app_url, employer_marketing_url
 
 from ..models import EmployerVerificationNotification
 
@@ -44,13 +43,20 @@ def _render(job, site_name):
         _('%(title)s. %(reason)s %(unlocked)s Xem chi tiết: %(url)s')
         % {'title': title, 'reason': reason, 'unlocked': unlocked, 'url': action_url}
     ).strip()
-    body = (
-        f'<h2>{html.escape(title)}</h2>'
-        f'{f"<p>{html.escape(reason)}</p>" if reason else ""}'
-        f'<p>{html.escape(unlocked)}</p>'
-        f'<p><a href="{html.escape(action_url)}">{html.escape(_("Mở trang xác thực"))}</a></p>'
+    subject = f'{title} · {site_name}'
+    text, body = render_message_email(
+        text,
+        title=subject,
+        header_label=_('Tài khoản Nhà tuyển dụng'),
+        home_url=employer_marketing_url(),
+        heading=title,
+        greeting=_('Xin chào %(name)s,') % {'name': job.recipient.full_name or job.recipient.email},
+        notice={'title': _('Ghi chú từ bộ phận kiểm duyệt'), 'body': reason} if reason else None,
+        paragraphs=[unlocked],
+        action_url=action_url,
+        action_label=_('Mở trang xác thực'),
     )
-    return f'{title} · {site_name}', text, body
+    return subject, text, body
 
 
 def _send(job):

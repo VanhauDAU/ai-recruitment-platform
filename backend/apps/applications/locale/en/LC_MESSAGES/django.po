@@ -201,17 +201,41 @@ msgstr[1] "%(count)s applications for %(job)s will automatically move to “Not 
 msgid "Nhắc xử lý hồ sơ ứng tuyển — %(job)s"
 msgstr "Reminder to review applications — %(job)s"
 
-msgid "%(body)s\n\nXem hồ sơ: %(url)s"
-msgstr "%(body)s\n\nView applications: %(url)s"
-
 msgid "Tự động chuyển sang Không phù hợp do quá hạn xử lý."
 msgstr "Automatically moved to Not a fit because the review deadline passed."
 
 msgid "Kết quả ứng tuyển vị trí %(job)s"
 msgstr "Your application result for %(job)s"
 
+msgid "%(body)s\n\nXem hồ sơ: %(url)s"
+msgstr "%(body)s\n\nView applications: %(url)s"
+
+msgid "Nhà tuyển dụng"
+msgstr "Employer"
+
+msgid "Hồ sơ sắp tự động chuyển sang “Không phù hợp”"
+msgstr "Applications will soon be marked “Not a fit” automatically"
+
 msgid "Xem hồ sơ ứng tuyển"
 msgstr "View applications"
+
+msgid "Tìm việc làm phù hợp khác"
+msgstr "Find other matching jobs"
+
+msgid "Xin chào nhà tuyển dụng %(company)s,"
+msgstr "Hello %(company)s hiring team,"
+
+msgid "Tắt tự động từ chối trong phần cài đặt của tin tuyển dụng nếu bạn cần thêm thời gian."
+msgstr "Turn off automatic rejection in the job settings if you need more time."
+
+msgid "Xin chào %(name)s,"
+msgstr "Hello %(name)s,"
+
+msgid "Vị trí"
+msgstr "Position"
+
+msgid "Số hồ sơ chưa xử lý"
+msgstr "Unanswered applications"
 
 msgid "Bạn không thể ứng tuyển vào tin này lúc này."
 msgstr "You cannot apply for this job posting right now."
@@ -260,9 +284,6 @@ msgstr "%(count)s applications pass the %(hours)s-hour deadline in the next 24 h
 
 msgid "Chiến dịch của hồ sơ vừa thay đổi. Vui lòng tải lại."
 msgstr "The recruitment campaign of this application has just changed. Please reload."
-
-msgid "Quản lý CV"
-msgstr "Manage CVs"
 
 msgid "Có hồ sơ ứng tuyển mới cho vị trí %(job)s"
 msgstr "New application for %(job)s"
@@ -318,8 +339,8 @@ msgstr "This interview round does not belong to this application."
 msgid "Vòng này không còn mời đánh giá được."
 msgstr "This round no longer accepts review invitations."
 
-msgid "Đánh giá"
-msgstr "Review"
+msgid "Đánh giá ứng viên"
+msgstr "Candidate review"
 
 msgid "Chỉ nhắc được sau khi buổi phỏng vấn kết thúc."
 msgstr "You can send a reminder only after the interview has ended."
@@ -341,6 +362,9 @@ msgstr "Reminder: please review a candidate for %(job)s"
 
 msgid "Mời bạn đánh giá ứng viên vị trí %(job)s"
 msgstr "You are invited to review a candidate for %(job)s"
+
+msgid "Bạn nhận email này vì được mời đánh giá ứng viên trên %(site)s. Link hết hạn thì email không còn tác dụng."
+msgstr "You received this email because you were invited to review a candidate on %(site)s. Once the link expires, this email no longer applies."
 
 msgid "Người này vừa được nhắc trong 24 giờ qua."
 msgstr "This person was already reminded in the last 24 hours."
@@ -390,9 +414,6 @@ msgstr "Hello <strong>%(company)s</strong> hiring team,"
 msgid "%(total)s ứng viên đã phỏng vấn vị trí <strong>%(job)s</strong> chưa nhận được kết quả."
 msgstr "%(total)s interviewed candidates for <strong>%(job)s</strong> have not received a result."
 
-msgid "Xin chào nhà tuyển dụng %(company)s,"
-msgstr "Hello %(company)s hiring team,"
-
 msgid "%(total)s ứng viên đã phỏng vấn vị trí %(job)s chưa nhận được kết quả."
 msgstr "%(total)s interviewed candidates for %(job)s have not received a result."
 
@@ -404,6 +425,12 @@ msgstr "Manage emails & notifications: %(url)s"
 
 msgid "Bạn có hồ sơ ứng tuyển mới"
 msgstr "You have a new application"
+
+msgid "Thời điểm nộp"
+msgstr "Submitted at"
+
+msgid "Tổng hồ sơ của tin"
+msgstr "Total applications for this job"
 
 msgid "Phản hồi sớm giúp bạn giữ chân ứng viên tốt và tránh hồ sơ bị tự động chuyển sang \"Không phù hợp\" khi quá hạn."
 msgstr "Responding early helps you keep strong candidates and prevents applications from automatically moving to \"Not a fit\" when the deadline passes."
@@ -423,6 +450,18 @@ msgstr "View application: %(url)s"
 msgid "Bạn chưa gửi phiếu đánh giá cho buổi phỏng vấn dưới đây. Nhận xét của bạn giúp công ty ra quyết định sớm cho ứng viên."
 msgstr "You have not submitted your review for the interview below yet. Your feedback helps the company give the candidate an answer sooner."
 
+msgid "Vòng phỏng vấn"
+msgstr "Interview round"
+
+msgid "Thời gian phỏng vấn"
+msgstr "Interview time"
+
+msgid "Link dùng được đến"
+msgstr "Link valid until"
+
+msgid "Lời nhắn"
+msgstr "Message"
+
 msgid "Xem CV và đánh giá"
 msgstr "View the CV and review"
 
@@ -432,17 +471,14 @@ msgstr "Hello <strong>%(name)s</strong>,"
 msgid "<strong>%(inviter)s</strong> (%(company)s) mời bạn đánh giá một ứng viên trên ProCV. Bạn không cần tài khoản."
 msgstr "<strong>%(inviter)s</strong> (%(company)s) invited you to review a candidate on ProCV. You do not need an account."
 
-msgid "Phỏng vấn lúc %(time)s"
-msgstr "Interview at %(time)s"
-
 msgid "Link dùng được đến %(time)s. Đừng chuyển tiếp email này: ai có link đều xem được CV của ứng viên."
 msgstr "This link works until %(time)s. Do not forward this email: anyone with the link can see the candidate's CV."
 
-msgid "Xin chào %(name)s,"
-msgstr "Hello %(name)s,"
-
 msgid "%(inviter)s (%(company)s) mời bạn đánh giá một ứng viên trên ProCV. Bạn không cần tài khoản."
 msgstr "%(inviter)s (%(company)s) invited you to review a candidate on ProCV. You do not need an account."
+
+msgid "Phỏng vấn lúc %(time)s"
+msgstr "Interview at %(time)s"
 
 msgid "Xem CV và đánh giá: %(url)s"
 msgstr "View the CV and review: %(url)s"

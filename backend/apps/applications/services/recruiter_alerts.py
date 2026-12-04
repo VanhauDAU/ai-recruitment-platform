@@ -8,16 +8,20 @@ import logging
 
 from django.conf import settings
 from django.db import transaction
-from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.accounts.services import is_account_accessible
-from apps.candidates.services import email_brand_context
 from apps.employers.models import EmployerNotification
 from apps.employers.services import emit_employer_event, new_application_email_enabled
 from apps.jobs.models import Job, JobApplicationContact
-from apps.sitecontent.selectors import business_emails_enabled, email_sender, get_bool_setting
+from apps.sitecontent.selectors import (
+    business_emails_enabled,
+    email_brand_context,
+    email_sender,
+    get_bool_setting,
+    render_email,
+)
 from common.email import send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path
@@ -126,12 +130,11 @@ def _send_new_application_email(application):
         'application_count': job.application_count,
         'action_url': f'{base}{_workspace_path(application)}',
         'home_url': f'{base}{employer_app_path("/tong-quan")}',
-        'header_cta_url': f'{base}{employer_app_path("/ho-so-ung-tuyen")}',
-        'header_cta_label': _('Quản lý CV'),
+        'header_label': _('Nhà tuyển dụng'),
         'email_settings_url': f'{base}{EMPLOYER_SETTINGS_PATH}',
     }
-    text = render_to_string('applications/email/new_application.txt', context)
-    html = render_to_string('applications/email/new_application.html', context)
+    text = render_email('applications/email/new_application.txt', context)
+    html = render_email('applications/email/new_application.html', context)
     recipients = _recipients(job)
     for recipient in recipients:
         send_html_email(
@@ -173,12 +176,14 @@ def send_interview_decision_email(job_id, application_ids):
                 'company_name': job.company.company_name,
                 'count': count,
                 'action_url': f'{base}{employer_app_path(f"/ho-so-ung-tuyen?job={job.public_id}")}',
+                'home_url': f'{base}{employer_app_path("/tong-quan")}',
+                'header_label': _('Nhà tuyển dụng'),
                 'email_settings_url': f'{base}{EMPLOYER_SETTINGS_PATH}',
             }
             send_html_email(
                 subject=f'{context["title"]} · {brand["site_name"]}',
-                text=render_to_string('applications/email/interview_result_pending.txt', context),
-                html=render_to_string('applications/email/interview_result_pending.html', context),
+                text=render_email('applications/email/interview_result_pending.txt', context),
+                html=render_email('applications/email/interview_result_pending.html', context),
                 to=recipient.email,
                 **email_sender(),
             )

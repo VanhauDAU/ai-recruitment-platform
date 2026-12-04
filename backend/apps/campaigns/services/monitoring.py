@@ -8,7 +8,6 @@ from datetime import date, timedelta
 
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
-from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -16,7 +15,7 @@ from apps.applications.models import Application
 from apps.campaigns.models import RecruitmentCampaign
 from apps.employers.models import EmployerNotification
 from apps.employers.services import campaign_weekly_report_email_enabled, emit_employer_event
-from apps.sitecontent.selectors import business_emails_enabled, email_sender
+from apps.sitecontent.selectors import business_emails_enabled, email_sender, render_email
 from common.email import send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path, employer_app_url
@@ -140,10 +139,19 @@ def _send_weekly_report(campaign, *, now):
     recipient = campaign.owner.user
     context = weekly_report_context(campaign, campaign_health(campaign, now=now), now=now)
     with recipient_language(recipient):
+        subject = _('Báo cáo tuần: %(campaign)s') % {'campaign': campaign.name}
+        context = {
+            **context,
+            'title': subject,
+            'recipient_name': recipient.full_name or recipient.email,
+            'header_label': _('Báo cáo tuần'),
+            'home_url': employer_app_url('/tong-quan'),
+            'email_settings_url': employer_app_url('/thong-bao'),
+        }
         send_html_email(
-            subject=_('Báo cáo tuần: %(campaign)s') % {'campaign': campaign.name},
-            text=render_to_string('campaigns/email/weekly_report.txt', context),
-            html=render_to_string('campaigns/email/weekly_report.html', context),
+            subject=subject,
+            text=render_email('campaigns/email/weekly_report.txt', context),
+            html=render_email('campaigns/email/weekly_report.html', context),
             to=recipient.email,
             **email_sender(),
         )

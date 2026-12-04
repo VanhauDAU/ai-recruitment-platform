@@ -1,0 +1,3 @@
+{# Bảng thông tin nhãn/giá trị. Tham số: rows = [(nhãn, giá trị), ...]. Template tự liệt kê dòng thì mở bảng bằng _details_table.html. #}{% include "emails/_details_table.html" %}
+  {% for label, value in rows %}{% include "emails/_detail_row.html" with first=forloop.first %}{% endfor %}
+</table>

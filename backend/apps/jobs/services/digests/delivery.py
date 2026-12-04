@@ -4,14 +4,13 @@ from contextlib import contextmanager
 
 from django.conf import settings
 from django.db import connection, models, transaction
-from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from apps.employers.services import employer_badge_state_map
-from apps.sitecontent.selectors import email_brand_color, email_sender, get_string_setting
+from apps.sitecontent.selectors import email_sender, get_string_setting, render_email
 from common.email import send_html_email
 from common.i18n import recipient_language
 from common.metrics import record_metric
@@ -94,7 +93,7 @@ def _email_context(digest, items):
     site_name = get_string_setting('site_name', 'ProCV')
     return {
         'site_name': site_name,
-        'brand_color': email_brand_color(),
+        'header_label': _('Việc làm dành cho bạn'),
         'candidate_name': digest.candidate.full_name or digest.candidate.email,
         'jobs': jobs,
         'intro_text': ngettext(
@@ -256,8 +255,8 @@ def _deliver_candidate_job_digest_locked(digest_id):
                 '%(count)s việc làm mới dành cho bạn · %(site)s',
                 len(items),
             ) % {'count': len(items), 'site': context['site_name']}
-            text_body = render_to_string('jobs/email/candidate_job_digest.txt', context)
-            html_body = render_to_string('jobs/email/candidate_job_digest.html', context)
+            text_body = render_email('jobs/email/candidate_job_digest.txt', context)
+            html_body = render_email('jobs/email/candidate_job_digest.html', context)
 
         # Rendering and badge lookup can be non-trivial. Recheck identity,
         # preferences, publication state and permanent suppression immediately

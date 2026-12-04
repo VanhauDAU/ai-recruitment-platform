@@ -137,6 +137,7 @@ _BRANDING_KEYS = (
     'brand_logo_url',
     'brand_primary_color',
     'email_from_name',
+    'email_logo_url',
     'email_footer_text',
     'support_email',
     'hotline',
@@ -165,8 +166,8 @@ def _text(values, key, default=''):
 def email_branding():
     """Brand header/footer values shared by every product email (one query).
 
-    ``logo_path`` is returned as stored; callers make it absolute. Socials are
-    only listed when the footer is configured to show them.
+    ``logo_path``/``email_logo_path`` are returned as stored; callers make them
+    absolute. Socials are only listed when the footer is configured to show them.
     """
     values = get_settings_map(_BRANDING_KEYS)
     site_name = _text(values, 'site_name', 'ProCV')
@@ -175,6 +176,7 @@ def email_branding():
         'site_name': site_name,
         'tagline': _text(values, 'site_tagline'),
         'logo_path': _text(values, 'brand_logo_url'),
+        'email_logo_path': _text(values, 'email_logo_url'),
         'primary_color': _text(
             values, 'brand_primary_color', setting_registry()['brand_primary_color']['value']
         ),
@@ -192,11 +194,6 @@ def email_branding():
             if show_socials and _text(values, key)
         ],
     }
-
-
-def email_brand_color():
-    """Màu chính của email: ``brand_primary_color`` (đã kiểm tra là #rrggbb khi lưu)."""
-    return email_branding()['primary_color']
 
 
 # Tên công ty trong tên người gửi: đủ nhận ra trong hộp thư, không đẩy "qua ProCV" ra khỏi

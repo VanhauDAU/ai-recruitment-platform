@@ -3,4 +3,4 @@
 {% translate "Vì quyền riêng tư, nội dung tin nhắn chỉ hiển thị khi bạn đăng nhập ProCV." %}
 
 {% blocktranslate trimmed with url=action_url %}Mở cuộc trò chuyện: {{ url }}{% endblocktranslate %}
-— {{ site_name }}
+{% include "emails/_signature.txt" %}

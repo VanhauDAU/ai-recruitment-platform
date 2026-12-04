@@ -249,7 +249,9 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.assertEqual(self.requests_for(self.lead).count(), 1)
         # Vòng chưa kết thúc: chưa nhập thay được, nhưng người tổ chức vẫn sao chép/nhắc link.
         board = self.board(self.recruiter).data
-        self.assertEqual((board['actions']['manage'], board['actions']['proxy_review']), (True, False))
+        self.assertEqual(
+            (board['actions']['manage'], board['actions']['proxy_review']), (True, False)
+        )
         self.assertEqual(board['links'][0]['url'], _url(created))
         # Người phỏng vấn của vòng chấm trong ProCV, không nhận link; người công ty khác bị từ chối.
         for user in (self.colleague, self.outsider):

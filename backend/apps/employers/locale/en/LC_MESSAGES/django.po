@@ -1579,8 +1579,17 @@ msgstr "You can now submit job postings for moderation and use the permitted wor
 msgid "Đăng nhập để xem đúng bước cần hoàn thiện hoặc nộp lại."
 msgstr "Sign in to see exactly which step to complete or resubmit."
 
-msgid "%(title)s. %(reason)s %(unlocked)s Xem chi tiết: %(url)s"
-msgstr "%(title)s. %(reason)s %(unlocked)s View details: %(url)s"
+msgid "Tài khoản Nhà tuyển dụng"
+msgstr "Employer account"
 
 msgid "Mở trang xác thực"
 msgstr "Open the verification page"
+
+msgid "%(title)s. %(reason)s %(unlocked)s Xem chi tiết: %(url)s"
+msgstr "%(title)s. %(reason)s %(unlocked)s View details: %(url)s"
+
+msgid "Xin chào %(name)s,"
+msgstr "Hello %(name)s,"
+
+msgid "Ghi chú từ bộ phận kiểm duyệt"
+msgstr "Note from our review team"

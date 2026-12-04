@@ -1,6 +1,6 @@
 Xin chào {{ candidate_name }},
 
-Chúc mừng bạn đã ứng tuyển thành công!
+Bạn đã ứng tuyển thành công.
 {% if job %}Hồ sơ của bạn cho vị trí {{ job.title }} tại {{ job.company_name }} đã được hệ thống ghi nhận và gửi tới nhà tuyển dụng.
 {{ job.url }}{% endif %}
 
@@ -15,4 +15,4 @@ Hoàn thiện CV: {{ my_cvs_url }}
 Xem tất cả việc làm: {{ jobs_url }}
 {% endif %}
 Quản lý email & thông báo: {{ email_settings_url }}
-— {{ site_name }}
+{% include "emails/_signature.txt" %}

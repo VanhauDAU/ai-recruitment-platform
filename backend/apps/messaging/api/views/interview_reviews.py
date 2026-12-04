@@ -80,7 +80,10 @@ def board_payload(interview, viewer):
         'links': ReviewLinkSerializer(board['links'], many=True).data,
         # `manage`: người tổ chức luôn sao chép, nhắc và thu hồi được link, kể cả khi vòng
         # chưa kết thúc hoặc hồ sơ đã có kết quả (lúc đó `proxy_review` tắt).
-        'actions': {**round_actions(interview, access), 'manage': access == InterviewAccess.ORGANIZER},
+        'actions': {
+            **round_actions(interview, access),
+            'manage': access == InterviewAccess.ORGANIZER,
+        },
     }
 
 

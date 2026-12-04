@@ -1,0 +1,9 @@
+{# Nút "chống vỡ" (bảng + nền ô) để Outlook vẫn hiện màu nền. Căn giữa thư. Tham số: url, label, secondary. #}<table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:24px auto 8px">
+  <tr>
+    {% if secondary %}
+    <td style="border:1px solid #d1d5db;border-radius:6px;background:#ffffff"><a href="{{ url }}" target="_blank" style="display:inline-block;padding:11px 24px;font-size:14px;font-weight:600;line-height:20px;color:#111827;text-decoration:none;border-radius:6px">{{ label }}</a></td>
+    {% else %}
+    <td bgcolor="{{ brand.primary_color }}" style="border-radius:6px;background:{{ brand.primary_color }}"><a href="{{ url }}" target="_blank" style="display:inline-block;padding:12px 28px;font-size:15px;font-weight:600;line-height:20px;color:#ffffff;text-decoration:none;border-radius:6px">{{ label }}</a></td>
+    {% endif %}
+  </tr>
+</table>

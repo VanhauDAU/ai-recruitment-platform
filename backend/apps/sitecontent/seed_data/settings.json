@@ -28,7 +28,7 @@
     "value": "Nền tảng việc làm & AI Career Coach",
     "is_public": true,
     "description": "Câu giới thiệu ngắn đặt dưới tên site trong email.",
-    "help": "Hiện tại chỉ hiển thị ở phần đầu email thông báo gửi ứng viên và nhà tuyển dụng. Giao diện web dùng câu giới thiệu riêng theo ngôn ngữ.",
+    "help": "Hiện cạnh tên site ở chân mọi email. Giao diện web dùng câu giới thiệu riêng theo ngôn ngữ.",
     "options": {
       "applies_to": [
         "Email"
@@ -2001,6 +2001,22 @@
     }
   },
   {
+    "key": "email_logo_url",
+    "label": "Logo trong email",
+    "group": "email",
+    "section": "Nhận diện email",
+    "value_type": "image",
+    "value": "/images/logo/logo-email.png",
+    "is_public": false,
+    "description": "Logo ở đầu mọi email gửi ứng viên, nhà tuyển dụng và quản trị.",
+    "help": "Dùng ảnh PNG hoặc JPG nền trắng/trong suốt, tỉ lệ ngang, cao khoảng 120 px. Outlook và nhiều ứng dụng thư không hiển thị WebP/SVG: khi đó email dùng Logo đầy đủ nếu là PNG/JPG, nếu không thì dùng logo mặc định.",
+    "options": {
+      "applies_to": [
+        "Email"
+      ]
+    }
+  },
+  {
     "key": "email_company_sender_enabled",
     "label": "Gửi ứng viên dưới tên công ty",
     "group": "email",
@@ -2025,8 +2041,8 @@
     "value_type": "textarea",
     "value": "ProCV - Nền tảng việc làm & AI Career Coach",
     "is_public": false,
-    "description": "Đoạn chân email thông báo gửi ứng viên và nhà tuyển dụng; để trống dùng mô tả footer.",
-    "help": "Email xác thực, đặt lại mật khẩu và chào mừng có phần chân riêng.",
+    "description": "Dòng giới thiệu cuối chân mọi email; để trống dùng mô tả footer.",
+    "help": "Chân email luôn có tên site, slogan, địa chỉ, hotline, email hỗ trợ và mạng xã hội lấy từ nhóm Nhận diện và Liên hệ.",
     "options": {
       "applies_to": [
         "Email"

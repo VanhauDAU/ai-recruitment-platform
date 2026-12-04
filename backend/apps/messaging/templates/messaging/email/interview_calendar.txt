@@ -3,4 +3,4 @@
 {% if where %}{% translate "Địa điểm / link họp:" %} {{ where }}{% endif %}
 
 {% blocktranslate trimmed with url=action_url %}Xem lịch phỏng vấn: {{ url }}{% endblocktranslate %}
-— {{ site_name }}
+{% include "emails/_signature.txt" %}

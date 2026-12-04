@@ -857,6 +857,9 @@ msgstr "Application phone"
 msgid "Email nhận hồ sơ"
 msgstr "Application emails"
 
+msgid "Việc làm dành cho bạn"
+msgstr "Jobs for you"
+
 msgid "%(site)s có %(count)s việc làm mới dành cho bạn:"
 msgid_plural "%(site)s có %(count)s việc làm mới dành cho bạn:"
 msgstr[0] "%(site)s has %(count)s new job for you:"
@@ -1115,23 +1118,17 @@ msgstr "Enter the reason for reverting the violation decision."
 msgid "Việc làm mới dành cho bạn"
 msgstr "New jobs for you"
 
-msgid "Theo:"
-msgstr "Matched by:"
-
-msgid "Từ công ty bạn theo dõi:"
-msgstr "From a company you follow:"
-
-msgid "Xem việc làm"
-msgstr "View job"
-
 msgid "Quản lý thông báo việc làm"
 msgstr "Manage job alerts"
 
 msgid "Xin chào <strong>%(candidate_name)s</strong>,"
 msgstr "Hello <strong>%(candidate_name)s</strong>,"
 
-msgid "Bạn có thể thay đổi lựa chọn tại <a href=\"%(email_settings_url)s\" style=\"color:#4b5563\">cài đặt nhận email</a>."
-msgstr "You can change your choices in <a href=\"%(email_settings_url)s\" style=\"color:#4b5563\">email settings</a>."
+msgid "Từ công ty bạn theo dõi: %(company)s"
+msgstr "From a company you follow: %(company)s"
+
+msgid "Theo: %(sources)s"
+msgstr "Matched by: %(sources)s"
 
 msgid "Địa điểm:"
 msgstr "Location:"
@@ -1145,6 +1142,9 @@ msgstr "Labels:"
 msgid "Nguồn:"
 msgstr "Source:"
 
+msgid "Từ công ty bạn theo dõi:"
+msgstr "From a company you follow:"
+
 msgid "Xem việc làm:"
 msgstr "View job:"
 
@@ -1156,6 +1156,3 @@ msgstr "Email settings:"
 
 msgid "Xin chào %(candidate_name)s,"
 msgstr "Hello %(candidate_name)s,"
-
-msgid "Đây là email tự động từ %(site_name)s."
-msgstr "This is an automated email from %(site_name)s."
