@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — ProCV Connect: tab "Tất cả" và "Chưa đọc" ở cột danh sách hội thoại
+
+- Dưới ô tìm kiếm của cột trái (cả cổng ứng viên lẫn NTD) có hai tab dạng pill. "Chưa đọc" chỉ hiện các cuộc trò chuyện còn tin chưa đọc của phía mình; kết hợp được với ô tìm kiếm.
+- API danh sách hội thoại nhận thêm `?unread=true`; điều kiện chưa đọc dùng chung với số đếm chưa đọc (`_unread_field` trong `selectors/conversations.py`).
+- Mở một cuộc trò chuyện từ tab "Chưa đọc" thì dòng đó vẫn ở lại (bỏ in đậm) tới lần tải lại danh sách, không biến mất ngay dưới con trỏ. Smoke e2e `connect-unread-filter.spec.js`.
+
 #### Fixed — Bài đăng mạng xã hội không còn hỏng vì logo công ty dạng SVG
 
 - Facebook từ chối ảnh SVG (lỗi Graph 100), nên bài hẹn đăng kèm logo SVG của công ty luôn thất bại (gặp trên production với các công ty mẫu `demo-seed`). `company_post_images` chỉ còn gợi ý ảnh bìa/logo JPG, PNG, GIF hoặc WebP; `clean_post_images` chặn ngay lúc hẹn đăng ảnh định dạng khác bằng thông báo "Chỉ đăng được ảnh JPG, PNG, GIF hoặc WebP." thay vì để worker gửi rồi thất bại. Ảnh NTD tự tải lên vốn đã được mã hóa lại sang JPG/PNG nên không đổi.

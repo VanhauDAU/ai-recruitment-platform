@@ -308,6 +308,20 @@ class MessagingTests(ConnectFixture, APITestCase):
         self.assertEqual(self.client.get(url, {'q': 'Backend'}).data['count'], 1)
         self.assertEqual(self.client.get(url, {'q': 'không có'}).data['count'], 0)
 
+    def test_unread_filter_keeps_only_conversations_with_unread_messages(self):
+        self.send(self.candidate, 'candidate', body='Chào anh chị')
+        self.login(self.recruiter)
+        url = reverse('employer-conversation-list')
+
+        self.assertEqual(self.client.get(url, {'unread': 'true'}).data['count'], 1)
+        self.client.post(
+            reverse('employer-conversation-read', args=[self.conversation_id]),
+            {'seq': 99},
+            format='json',
+        )
+        self.assertEqual(self.client.get(url, {'unread': 'true'}).data['count'], 0)
+        self.assertEqual(self.client.get(url).data['count'], 1)
+
     def test_list_query_count_does_not_grow_with_conversations(self):
         for index in range(4):
             job = self.make_job(f'Job {index}')
