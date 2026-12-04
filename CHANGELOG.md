@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Trang CV ứng tuyển mặc định mở Kanban
+
+- Mở trang CV ứng tuyển (từ menu, từ một tin, từ chiến dịch) mà trình duyệt chưa từng chọn kiểu xem thì hiện Kanban thay cho bảng. NTD đã chọn bảng hay Kanban thì vẫn nhớ lựa chọn đó; `?view=` trên URL vẫn thắng.
+- Liên kết mang lọc trạng thái hoặc nhóm (`status`, `scope`, ví dụ "Chưa xem" của một tin) vẫn mở bảng, vì Kanban không có hai lọc này.
+- E2E sidebar NTD sửa theo #633: nhóm menu đã mở sẵn nên không bấm mở nhóm trước khi chọn mục con.
+
 #### Changed — Thẻ "Còn N việc trước khi kích hoạt" thu gọn được
 
 - Thẻ danh sách kiểm tra trên trang chiến dịch chưa chạy có nút "Thu gọn" / "Xem chi tiết" ở đầu thẻ: thu gọn chỉ còn tiêu đề (số việc còn thiếu) và mô tả, nhường chỗ cho các tab bên dưới. Lựa chọn nhớ trên trình duyệt cho mọi chiến dịch.
