@@ -1,5 +1,6 @@
 /* Người ngoài ProCV trong "Mời đánh giá": mỗi dòng tên + email + nút bỏ; hẹp thì xếp dọc. */
 .ir-outsiders { display: flex; flex-direction: column; gap: 10px; }
+.ir-outsiders__list { display: flex; flex-direction: column; gap: 10px; max-height: 248px; overflow-y: auto; overscroll-behavior: contain; margin: -3px; padding: 3px; scrollbar-gutter: stable; }
 .ir-outsiders__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px 12px; align-items: start; }
 .ir-outsiders__row > :nth-child(2):last-child { grid-column: span 2; }
 .ir-outsiders__remove { margin-top: 2px; }
