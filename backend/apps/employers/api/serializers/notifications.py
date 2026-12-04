@@ -73,3 +73,4 @@ class EmployerNotificationPreferenceSerializer(serializers.Serializer):
     intermediate_verification_email = serializers.BooleanField(required=False)
     new_application_email = serializers.BooleanField(required=False)
     campaign_weekly_report_email = serializers.BooleanField(required=False)
+    recruiter_reminder_email = serializers.BooleanField(required=False)

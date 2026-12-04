@@ -2143,6 +2143,25 @@
     }
   },
   {
+    "key": "recruiter_reminder_digest_hour",
+    "label": "Giờ gửi email tổng hợp nhắc nhà tuyển dụng",
+    "group": "email",
+    "section": "Nhắc nhà tuyển dụng",
+    "value_type": "number",
+    "value": 8,
+    "is_public": false,
+    "description": "Giờ trong ngày (giờ Việt Nam) gửi mỗi nhà tuyển dụng một email tổng hợp các nhắc việc chưa đọc: ứng viên chờ kết quả phỏng vấn, hồ sơ sắp tự động chuyển \"Không phù hợp\".",
+    "help": "Mỗi người nhận tối đa một email mỗi ngày, gồm các nhắc trong 24 giờ trước giờ gửi. Người đã đọc hết thông báo trong cổng hoặc đã tắt loại email này thì không nhận.",
+    "options": {
+      "applies_to": [
+        "Email"
+      ],
+      "integer": true,
+      "min": 0,
+      "max": 23
+    }
+  },
+  {
     "key": "ai_enabled",
     "label": "Bật AI sinh nội dung",
     "group": "ai",
