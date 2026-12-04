@@ -113,7 +113,7 @@ email-worker làm healthcheck không chạy nổi và container khởi động l
    (bản sao file riêng tư) và `procv-backups-public-media` (bản sao media công khai),
    bật Bucket Lock + lifecycle, mỗi bucket một token *Object Read & Write* riêng — chi
    tiết ở [sao-luu-va-khoi-phuc.md](sao-luu-va-khoi-phuc.md).
-7. **Cloudflare Access cho cổng quản trị** (Zero Trust → Access → Applications →
+7. **Cloudflare Access cho cổng quản trị (tùy chọn; production tắt từ 05/12/2026)** (Zero Trust → Access → Applications →
    *Self-hosted*): một application gồm toàn bộ `quantri.procv.site`, cùng
    `procv.site/quan-tri*`, `procv.site/admin*` (URL cũ, nginx chuyển 301 sang
    `quantri.`) và `procv.site/api/admin/*` (nginx trả 404 cho `/api/admin/` ngoài
@@ -139,6 +139,14 @@ email-worker làm healthcheck không chạy nổi và container khởi động l
    `curl -s -X POST https://tuyendung.procv.site/api/auth/login/ -H 'Content-Type: application/json' -d '{"portal":"admin"}'`
    phải nhận 403 `cloudflare_access_required`; qua `https://quantri.procv.site/dang-nhap` (đã qua Access) vẫn
    đăng nhập bình thường.
+
+   **Không dùng Access** (production hiện tại): để trống hai khóa, đặt
+   `CLOUDFLARE_ACCESS_OPTIONAL=True` rồi `deploy.sh --skip-build`, **sau đó** mới xóa
+   application trên Cloudflare. Làm ngược thì backend vẫn đòi cookie `CF_Authorization`
+   mà Cloudflare không còn cấp, mọi admin bị khóa ở lần đăng nhập hoặc làm mới phiên kế
+   tiếp. Bật lại theo thứ tự ngược: dựng application, mở trang quản trị qua Access, rồi
+   khôi phục hai khóa và bỏ `CLOUDFLARE_ACCESS_OPTIONAL`. Quản trị viên mới phải có email
+   trong policy *Allow* thì mới mở được link mời.
 
    DNS của ba cổng: bản ghi *Proxied* `A @`, `CNAME www`, `CNAME tuyendung`, `CNAME
    quantri` (hai bản ghi sau trỏ `procv.site`); chứng chỉ origin phải phủ `*.procv.site`.

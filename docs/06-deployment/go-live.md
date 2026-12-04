@@ -98,7 +98,7 @@ nhập admin. Phần còn lại là **tài khoản và cấu hình bên ngoài**
    `purge_demo_accounts`. Tạo superuser mới, mật khẩu mạnh. Chạy `seed_sitecontent`.
 6. [ ] Cloudflare: tạo `A @` + `A www` → IP VPS, *Proxied*. Bật Authenticated
    Origin Pulls.
-7. [ ] Cloudflare Access: application *Self-hosted* cho `quantri.procv.site`,
+7. [ ] (Tùy chọn, production tắt từ 05/12/2026) Cloudflare Access: application *Self-hosted* cho `quantri.procv.site`,
    `procv.site/quan-tri*`, `procv.site/admin*` (URL cũ, chuyển 301) + `procv.site/api/admin/*`, policy email quản trị, One-time PIN. Sau khi vào được
    admin qua Access, đặt `CLOUDFLARE_ACCESS_TEAM_DOMAIN` + `CLOUDFLARE_ACCESS_AUD`
    rồi `deploy.sh --skip-build` (runbook bước 1.7).
@@ -128,7 +128,6 @@ nhập admin. Phần còn lại là **tài khoản và cấu hình bên ngoài**
 
 ## Để sau go-live (không chặn)
 
-- MFA TOTP cho admin trong ứng dụng (Cloudflare Access thay tạm).
 - WAL archiving (wal-g → R2) nếu cần RPO < 24 giờ.
 - Tách cache bảo mật (login guard, token một lần, OAuth state) sang Redis không eviction.
 - Gia cố container: `cap_drop`, `no-new-privileges`. Build image trong CI + GHCR, Trivy quét image.
