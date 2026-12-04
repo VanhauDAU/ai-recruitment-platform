@@ -27,7 +27,7 @@ Ký hiệu: ✅ chạy trên `dev` · 🟨 một phần (ghi rõ phần còn thi
 | Xem độ phù hợp CV–tin (AI local) | 🟨 | Chạy với mô hình gốc và `hybrid-v2` phần luật; mô hình fine-tune chưa xong, xem [AI/ML](#aiml-chạy-local) |
 | Thông báo realtime, hoàn tác 15 giây, tab bar và thông báo trên mobile | ✅ | [ADR-0028](adr/adr-0028-realtime-notifications.md) |
 | ProCV Connect: lời mời kết nối, nhắn tin, lịch phỏng vấn | ✅ | [ADR-0032](adr/adr-0032-procv-connect-messaging.md), [đặc tả](01-phan-tich/dac-ta-procv-connect.md) |
-| Lịch phỏng vấn: trang lịch NTD/ứng viên, người phỏng vấn cùng công ty, kết thúc sớm và đánh giá theo vòng | ✅ | [ADR-0035](adr/adr-0035-interview-calendar.md), [ADR-0042](adr/adr-0042-interview-round-reviews.md), [đặc tả](01-phan-tich/dac-ta-lich-phong-van.md) |
+| Lịch phỏng vấn: trang lịch NTD/ứng viên, người phỏng vấn cùng công ty (đọc CV), kết thúc sớm, đánh giá theo vòng và một luồng mời đánh giá | ✅ | [ADR-0035](adr/adr-0035-interview-calendar.md), [ADR-0042](adr/adr-0042-interview-round-reviews.md), [đặc tả](01-phan-tich/dac-ta-lich-phong-van.md) |
 | Trung tâm trợ giúp, blog cẩm nang (có đọc bằng giọng nói) | ✅ | [đặc tả trợ giúp](01-phan-tich/dac-ta-trung-tam-tro-giup.md) |
 | Đồng ý cookie: chỉ đo lường và lưu tùy chọn khi được phép, trang chính sách cookie, mở lại cài đặt ở cả hai cổng | ✅ | [cookie consent và lượt xem](04-api/dong-y-cookie-va-luot-xem-tin.md) |
 | Yêu cầu xóa tài khoản và dữ liệu cá nhân | 🟨 | Gửi yêu cầu vào hàng chờ admin; tự phục vụ xuất/xóa để sau go-live |

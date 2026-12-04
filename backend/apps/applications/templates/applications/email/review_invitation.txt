@@ -9,5 +9,5 @@
 {% endif %}
 {% blocktranslate trimmed with url=action_url %}Xem CV và đánh giá: {{ url }}{% endblocktranslate %}
 
-{% blocktranslate trimmed with time=expires_at_text %}Link dùng được đến {{ time }}. Đừng chuyển tiếp email này: ai có link đều xem được CV đã ẩn thông tin liên hệ.{% endblocktranslate %}
+{% blocktranslate trimmed with time=expires_at_text %}Link dùng được đến {{ time }}. Đừng chuyển tiếp email này: ai có link đều xem được CV của ứng viên.{% endblocktranslate %}
 — {{ site_name }}

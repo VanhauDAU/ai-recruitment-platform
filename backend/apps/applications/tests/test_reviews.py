@@ -1,6 +1,8 @@
-"""Invite-a-reviewer links: token handling, de-identification and scorecards."""
+"""Invite-a-reviewer links: token handling, what the reviewer reads and scorecards."""
 
 from datetime import timedelta
+from io import BytesIO
+from unittest.mock import patch
 from urllib.parse import urlsplit
 
 from django.contrib.auth import get_user_model
@@ -20,7 +22,6 @@ from apps.matching.domain import EXTRACTOR_VERSION, model_version
 from apps.matching.models import MatchDocument
 
 from ..models import Application, ApplicationReviewLink
-from ..services import deidentified_content
 
 
 class ApplicationReviewLinkTests(APITestCase):
@@ -93,15 +94,16 @@ class ApplicationReviewLinkTests(APITestCase):
         self.assertNotIn(token, str(listing.data))
         self.assertEqual(listing.data[0]['status'], 'active')
 
-    def test_reviewer_sees_a_deidentified_cv_and_the_read_is_audited(self):
+    def test_reviewer_sees_the_submitted_cv_and_the_read_is_audited(self):
         _link, token = self.create_link()
 
         response = self.public().get(reverse('public-application-review', args=[token]))
 
         self.assertEqual(response.status_code, 200, response.data)
-        personal = response.data['cv']['content_json']['personal_info']
-        self.assertEqual(personal['full_name'], 'Trần Bình')
-        self.assertEqual((personal['email'], personal['avatar_asset_id']), ('', None))
+        self.assertFalse(response.data['has_source_file'])
+        # CV gốc như NTD đọc (không ẩn liên hệ); hồ sơ trích xuất đi kèm khi có.
+        submitted = self.application.submitted_cv_version.content_json['personal_info']
+        self.assertEqual(response.data['cv']['content_json']['personal_info'], submitted)
         self.assertEqual(response.data['job_title'], 'Data Engineer')
         self.assertTrue(
             CvAccessLog.objects.filter(
@@ -150,18 +152,7 @@ class ApplicationReviewLinkTests(APITestCase):
             },
         )
 
-    def test_uploaded_cv_without_an_extracted_profile_cannot_be_shared(self):
-        self.uploaded(consented=False)
-        self.extracted()
-
-        response = self.client.post(
-            self.url('recruiter-application-review-links'), {'reviewer_name': 'An'}, format='json'
-        )
-
-        self.assertEqual(response.status_code, 400)
-        self.assertIn('hồ sơ trích xuất', str(response.data['detail']))
-
-    def test_uploaded_cv_is_shared_as_its_anonymous_extracted_profile(self):
+    def test_uploaded_cv_is_shared_as_the_file_with_its_extracted_profile(self):
         self.uploaded()
         self.extracted()
         _link, token = self.create_link()
@@ -169,26 +160,29 @@ class ApplicationReviewLinkTests(APITestCase):
         data = self.public().get(reverse('public-application-review', args=[token])).data
 
         self.assertIsNone(data['cv'])
+        self.assertTrue(data['has_source_file'])
         self.assertEqual(data['profile']['title'], 'Data Engineer')
+        file_url = reverse('public-application-review-cv-file', args=[token])
+        with patch(
+            'apps.applications.services.recruiter_cv.open_application_cv_file',
+            return_value=BytesIO(b'%PDF-1.4'),
+        ):
+            response = self.public().get(file_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/pdf')
         self.assertEqual(
-            [section['key'] for section in data['profile']['sections']], ['experience']
-        )
-        text = str(data['profile'])
-        self.assertIn('Dựng pipeline Spark', text)
-        for hidden in ('Ngày sinh', 'Câu bằng chứng'):
-            self.assertNotIn(hidden, text)
-
-    def test_referees_and_contacts_are_removed(self):
-        content = deidentified_content(
-            {
-                'personal_info': {'phone': '0909', 'links': [{'url': 'x'}], 'avatar_asset_id': 'a'},
-                'sections': [{'section_key': 'references'}, {'section_key': 'skills'}],
-            }
+            self.public().get(reverse('public-application-review-cv-file', args=['x'])).status_code,
+            404,
         )
 
-        self.assertEqual(content['personal_info']['phone'], '')
-        self.assertEqual(content['personal_info']['links'], [])
-        self.assertEqual([s['section_key'] for s in content['sections']], ['skills'])
+    def test_uploaded_cv_without_ai_consent_is_still_shared_as_the_file(self):
+        self.uploaded(consented=False)
+        _link, token = self.create_link()
+
+        data = self.public().get(reverse('public-application-review', args=[token])).data
+
+        self.assertTrue(data['has_source_file'])
+        self.assertIsNone(data['profile'])
 
     def test_scorecard_notifies_the_recruiter_once_and_can_be_edited(self):
         _link, token = self.create_link()

@@ -1,7 +1,8 @@
 """Review links: recruiter management and the public reviewer page."""
 
-from django.http import Http404
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import permissions, serializers, status
@@ -23,10 +24,12 @@ from ...selectors import (
     recruiter_reviews_queryset,
 )
 from ...services import (
+    ReviewLinkRejected,
     ReviewLinkUnavailable,
-    ReviewNotShareable,
+    ReviewNotOpen,
     create_review_link,
     open_review_link,
+    review_link_cv_file,
     review_page_url,
     revoke_review_link,
     submit_review,
@@ -61,7 +64,7 @@ class RecruiterReviewLinkListCreateView(APIView):
         return Response(ReviewLinkSerializer(links, many=True).data)
 
     @extend_schema(
-        summary='Tạo link mời đánh giá (token chỉ trả về một lần)',
+        summary='Tạo link mời đánh giá cho hồ sơ hoặc một vòng phỏng vấn (token chỉ trả về một lần)',
         request=ReviewLinkCreateSerializer,
         responses={
             201: inline_serializer(
@@ -74,11 +77,17 @@ class RecruiterReviewLinkListCreateView(APIView):
         application = _application(request, public_id)
         serializer = ReviewLinkCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+        interview = None
+        if round_id := data.pop('interview', ''):
+            interview = application.interviews.filter(public_id=round_id).first()
+            if interview is None:
+                raise ValidationError({'interview': _('Không tìm thấy vòng phỏng vấn.')})
         try:
             link, raw_token = create_review_link(
-                application, actor=request.user, **serializer.validated_data
+                application, actor=request.user, interview=interview, **data
             )
-        except ReviewNotShareable as error:
+        except ReviewLinkRejected as error:
             raise ValidationError({'detail': str(error)}) from error
         return Response(
             {'link': ReviewLinkSerializer(link).data, 'url': review_page_url(raw_token)},
@@ -140,7 +149,7 @@ class PublicApplicationReviewView(APIView):
     throttle_scope = 'application_review'
 
     @extend_schema(
-        summary='Người được mời xem hồ sơ đã ẩn thông tin liên hệ',
+        summary='Người được mời xem CV đã nộp (bản dựng hoặc tệp gốc) và hồ sơ trích xuất',
         responses={200: OpenApiTypes.OBJECT},
     )
     def get(self, request, token):
@@ -162,4 +171,29 @@ class PublicApplicationReviewView(APIView):
             review = submit_review(token, **serializer.validated_data)
         except ReviewLinkUnavailable as error:
             raise Http404 from error
+        except ReviewNotOpen as error:
+            raise ValidationError({'detail': str(error)}) from error
         return Response(ApplicationReviewSerializer(review).data)
+
+
+@extend_schema(
+    tags=['applications'],
+    summary='Tệp CV gốc (PDF) cho người giữ link mời đánh giá',
+    responses={(200, 'application/pdf'): OpenApiTypes.BINARY},
+)
+class PublicApplicationReviewCvFileView(APIView):
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [ClientIPScopedRateThrottle]
+    throttle_scope = 'application_review'
+
+    def get(self, request, token):
+        try:
+            _application, stream = review_link_cv_file(token)
+        except ReviewLinkUnavailable as error:
+            raise Http404 from error
+        if stream is None:
+            raise Http404
+        response = FileResponse(stream, content_type='application/pdf')
+        response['Cache-Control'] = 'private, no-store'
+        return response

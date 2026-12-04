@@ -32,6 +32,7 @@ from ..models import (
     ApplicationStatusHistory,
     CandidateBlock,
     TalentPoolEntry,
+    cv_reader_scope,
 )
 
 
@@ -345,9 +346,20 @@ def admin_job_applications_queryset(job, *, params=None):
 
 def recruiter_application_snapshot_queryset(recruiter):
     """Snapshots are private to the recruiter who posted the job."""
+    return _snapshot_queryset(Q(job__posted_by=recruiter))
+
+
+def application_cv_reader_queryset(user):
+    """Hồ sơ ``user`` được đọc CV (bản dựng, tệp gốc, hồ sơ trích xuất): người đăng tin, hoặc
+    người phỏng vấn / người được mời chấm của một vòng còn hiệu lực (ADR-0042). Chỉ đọc:
+    tải và xuất PDF vẫn riêng người đăng tin."""
+    return _snapshot_queryset(cv_reader_scope(user))
+
+
+def _snapshot_queryset(scope):
     return (
         Application.objects.filter(
-            Q(job__posted_by=recruiter),
+            scope,
             submitted_cv_version__version_kind='application_snapshot',
             recruiter_deleted_at__isnull=True,
         )

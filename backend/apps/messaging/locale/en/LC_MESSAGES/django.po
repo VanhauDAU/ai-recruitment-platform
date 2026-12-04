@@ -64,9 +64,6 @@ msgstr "Only the interview organizer can do this."
 msgid "Mỗi vòng mời tối đa %(count)s người phỏng vấn và người chấm."
 msgstr "Each round can have at most %(count)s interviewers and reviewers."
 
-msgid "Mỗi vòng có tối đa %(count)s link đánh giá còn hiệu lực."
-msgstr "Each round can have at most %(count)s active review links."
-
 msgid "Người này đã gửi đánh giá."
 msgstr "This person has already submitted a review."
 

@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router'
 import { EMPLOYER_CONNECT_WINDOW, useConnectUnreadCount } from '@/entities/messaging/conversation'
 import { interviewRoundLabel } from '@/entities/messaging/interview'
 import { BrandLogo, useSiteSettings } from '@/entities/system/site-settings'
+import { InviteReviewDialog } from '@/features/employer/candidate/share-application-review'
 import { InterviewActions, useInterviewDialog } from '@/features/employer/interview/manage-interview'
 import { RoundReviewActions } from '@/features/employer/interview/review-interview'
 import { SharedCvExport } from '@/features/employer/messaging/export-shared-cv'
@@ -82,6 +83,15 @@ export default function EmployerConnectPage() {
                 interview={message.interview}
                 roundLabel={interviewRoundLabel(message.interview)}
                 candidateName={conversation.counterpart?.name || ''}
+                renderInvite={(onClose) => (
+                  <InviteReviewDialog
+                    publicId={message.interview.application_public_id}
+                    candidateName={conversation.counterpart?.name || ''}
+                    jobTitle={message.interview.job?.title || ''}
+                    defaultRound={message.interview.public_id}
+                    onClose={onClose}
+                  />
+                )}
               />
             </InterviewActions>
           )}

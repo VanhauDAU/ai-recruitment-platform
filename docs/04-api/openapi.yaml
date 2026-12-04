@@ -12063,7 +12063,8 @@ paths:
   /api/employer/applications/{public_id}/cv/:
     get:
       operationId: employer_applications_cv_retrieve
-      summary: NTD xem snapshot CV bất biến của một đơn ứng tuyển
+      summary: NTD (người đăng tin hoặc người phỏng vấn được mời) xem snapshot CV
+        bất biến của một đơn ứng tuyển
       parameters:
       - in: path
         name: public_id
@@ -12164,7 +12165,8 @@ paths:
   /api/employer/applications/{public_id}/cv/file/:
     get:
       operationId: employer_applications_cv_file_retrieve
-      summary: Tệp CV ứng viên đã tải lên khi nộp (PDF); ?download=1 để tải về
+      summary: Tệp CV ứng viên đã tải lên khi nộp (PDF); ?download=1 để tải về (chỉ
+        người đăng tin)
       parameters:
       - in: path
         name: public_id
@@ -12190,7 +12192,8 @@ paths:
         khi ứng viên không tham gia phân tích AI. `profile` gồm chức danh, kinh nghiệm,
         học vấn, cấp bậc, ngoại ngữ, kỹ năng theo nhóm và nội dung từng mục của CV
         (`sections`).'
-      summary: Hồ sơ trích xuất từ bản CV đã nộp của một hồ sơ
+      summary: Hồ sơ trích xuất từ bản CV đã nộp (người đăng tin hoặc người phỏng
+        vấn được mời)
       parameters:
       - in: path
         name: public_id
@@ -12267,7 +12270,8 @@ paths:
           description: ''
     post:
       operationId: employer_applications_review_links_create
-      summary: Tạo link mời đánh giá (token chỉ trả về một lần)
+      summary: Tạo link mời đánh giá cho hồ sơ hoặc một vòng phỏng vấn (token chỉ
+        trả về một lần)
       parameters:
       - in: path
         name: public_id
@@ -15756,65 +15760,6 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-  /api/employer/interviews/{public_id}/review-links/:
-    post:
-      operationId: employer_interviews_review_links_create
-      summary: Tạo link chấm vòng phỏng vấn cho người ngoài (link chỉ trả về một lần)
-      parameters:
-      - in: path
-        name: public_id
-        schema:
-          type: string
-        required: true
-      tags:
-      - messaging
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RoundReviewLinkCreateRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/RoundReviewLinkCreateRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/RoundReviewLinkCreateRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '201':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RoundReviewLinkCreated'
-          description: ''
-  /api/employer/interviews/{public_id}/review-links/{link_public_id}/revoke/:
-    post:
-      operationId: employer_interviews_review_links_revoke_create
-      summary: Thu hồi link chấm vòng phỏng vấn
-      parameters:
-      - in: path
-        name: link_public_id
-        schema:
-          type: string
-        required: true
-      - in: path
-        name: public_id
-        schema:
-          type: string
-        required: true
-      tags:
-      - messaging
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReviewLink'
-          description: ''
   /api/employer/interviews/{public_id}/reviews/:
     get:
       operationId: employer_interviews_reviews_retrieve
@@ -17228,7 +17173,8 @@ paths:
       operationId: public_application_reviews_retrieve
       description: Bearer endpoint for invited reviewers; bad, expired and revoked
         links all 404.
-      summary: Người được mời xem hồ sơ đã ẩn thông tin liên hệ
+      summary: Người được mời xem CV đã nộp (bản dựng hoặc tệp gốc) và hồ sơ trích
+        xuất
       parameters:
       - in: path
         name: token
@@ -17280,6 +17226,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApplicationReview'
+          description: ''
+  /api/public/application-reviews/{token}/cv-file/:
+    get:
+      operationId: public_application_reviews_cv_file_retrieve
+      summary: Tệp CV gốc (PDF) cho người giữ link mời đánh giá
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - applications
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/public/applications/rules/:
     get:
@@ -42134,6 +42102,10 @@ components:
           type: string
           readOnly: true
           nullable: true
+        round_name:
+          type: string
+          readOnly: true
+          nullable: true
         reviewer_name:
           type: string
           readOnly: true
@@ -42195,14 +42167,23 @@ components:
       - reminded_at
       - reviewer_name
       - revoked_at
+      - round_name
       - status
     ReviewLinkCreateRequest:
       type: object
+      description: 'Một link mời đánh giá: cho cả hồ sơ, hoặc cho một vòng (`interview`,
+        hạn theo buổi).'
       properties:
         reviewer_name:
           type: string
           minLength: 1
           maxLength: 120
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
         message:
           type: string
           maxLength: 1000
@@ -42210,6 +42191,9 @@ components:
           allOf:
           - $ref: '#/components/schemas/ExpiresInDaysEnum'
           default: 7
+        interview:
+          type: string
+          maxLength: 50
       required:
       - reviewer_name
     ReviewLinkCreated:
@@ -42369,37 +42353,6 @@ components:
         * `candidate` - candidate
         * `employer` - employer
         * `admin` - admin
-    RoundReviewLinkCreateRequest:
-      type: object
-      properties:
-        reviewer_name:
-          type: string
-          minLength: 1
-          maxLength: 120
-        email:
-          oneOf:
-          - type: string
-            format: email
-            default: ''
-          - type: string
-            maxLength: 0
-        message:
-          type: string
-          default: ''
-          maxLength: 1000
-      required:
-      - reviewer_name
-    RoundReviewLinkCreated:
-      type: object
-      properties:
-        link:
-          $ref: '#/components/schemas/ReviewLink'
-        url:
-          type: string
-          format: uri
-      required:
-      - link
-      - url
     RuleEnum:
       enum:
       - brute_force_account

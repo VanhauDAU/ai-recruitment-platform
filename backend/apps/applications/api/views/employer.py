@@ -17,6 +17,7 @@ from common.vietnam_time import vietnam_today
 
 from ...models import Application
 from ...selectors import (
+    application_cv_reader_queryset,
     employer_application_queryset,
     employer_application_status_counts,
     employer_applications_queryset,
@@ -262,7 +263,7 @@ class EmployerApplicationAiMatchView(APIView):
 
 @extend_schema(
     tags=['applications'],
-    summary='Hồ sơ trích xuất từ bản CV đã nộp của một hồ sơ',
+    summary='Hồ sơ trích xuất từ bản CV đã nộp (người đăng tin hoặc người phỏng vấn được mời)',
     description=(
         '`status`: `ready` (có `profile`), `pending`, `failed`, hoặc `not_consented` khi ứng viên '
         'không tham gia phân tích AI. `profile` gồm chức danh, kinh nghiệm, học vấn, cấp bậc, '
@@ -274,7 +275,11 @@ class EmployerApplicationCvProfileView(APIView):
     permission_classes = [IsEmployer]
 
     def get(self, request, public_id):
-        return Response(application_cv_profile(_recruiter_application(request, public_id)))
+        ensure_recruiter_candidate_data_access(request.user)
+        application = get_object_or_404(
+            application_cv_reader_queryset(request.user), public_id=public_id
+        )
+        return Response(application_cv_profile(application))
 
 
 @extend_schema(

@@ -36,9 +36,14 @@ function ZoomControls({ zoom }) {
   )
 }
 
-/** CV đã nộp (bản dựng hoặc tệp gốc) với thu phóng, tải PDF, mời đánh giá; hoặc hồ sơ trích xuất. */
+/**
+ * CV đã nộp (bản dựng hoặc tệp gốc) với thu phóng, tải PDF, mời đánh giá; hoặc hồ sơ trích
+ * xuất. `readOnly`: người phỏng vấn/người chấm chỉ đọc, không tải hay mời (không có
+ * `selectedApplication`, hồ sơ trích xuất theo `allow_ai_analysis` của bản chụp).
+ */
 export default function ApplicationCvPreview({
   candidateName,
+  readOnly = false,
   selectedApplication,
   snapshot,
   selectedPublicId,
@@ -48,7 +53,7 @@ export default function ApplicationCvPreview({
 }) {
   // 'cv': CV gốc; 'profile': hồ sơ trích xuất từ CV đó (chỉ khi tính năng phân tích AI bật).
   const [view, setView] = useState('cv')
-  const profileAvailable = Boolean(selectedApplication?.ai_match_status)
+  const profileAvailable = readOnly ? Boolean(snapshot?.allow_ai_analysis) : Boolean(selectedApplication?.ai_match_status)
   const showProfile = profileAvailable && view === 'profile'
   // CV tải lên được nộp bằng tệp gốc: hiện đúng tệp đó thay cho bản dựng từ nội dung.
   const sourceFile = Boolean(snapshot?.cv?.has_source_file)
@@ -86,18 +91,17 @@ export default function ApplicationCvPreview({
           />
         )}
       >
-        <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2" role="toolbar" aria-label={m.employer_workspace_app_cv_actions()}>
-          <DownloadApplicationCvButton publicId={selectedPublicId} candidateName={candidateName} sourceFile={sourceFile} />
-          <ShareApplicationReviewButton
-            publicId={selectedPublicId}
-            candidateName={candidateName}
-            jobTitle={selectedApplication?.job_title || ''}
-            // CV tải lên chia sẻ bằng hồ sơ trích xuất, chỉ có khi ứng viên đồng ý phân tích AI.
-            sharesProfile={sourceFile}
-            disabledReason={sourceFile && !snapshot?.allow_ai_analysis ? m.employer_workspace_app_share_disabled_uploaded() : ''}
-          />
-          {zoomable && <ZoomControls zoom={zoom} />}
-        </div>
+        {(!readOnly || zoomable) && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2" role="toolbar" aria-label={m.employer_workspace_app_cv_actions()}>
+            {!readOnly && (
+              <>
+                <DownloadApplicationCvButton publicId={selectedPublicId} candidateName={candidateName} sourceFile={sourceFile} />
+                <ShareApplicationReviewButton publicId={selectedPublicId} candidateName={candidateName} jobTitle={selectedApplication?.job_title || ''} />
+              </>
+            )}
+            {zoomable && <ZoomControls zoom={zoom} />}
+          </div>
+        )}
         {showProfile && (
           <div className="aw-cv-viewport bg-surface">
             <ApplicationExtractedProfile key={selectedPublicId} publicId={selectedPublicId} />

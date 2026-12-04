@@ -169,7 +169,14 @@ class InterviewersView(PortalView):
     def get(self, request):
         return Response(
             [
-                {'public_id': user.public_id, 'name': user.full_name or user.email, 'eligible': ok}
+                {
+                    'public_id': user.public_id,
+                    'name': user.full_name or user.email,
+                    # Tên trùng nhau thì phân biệt bằng email và chức danh.
+                    'email': user.email,
+                    'position': getattr(user.recruiter_profile, 'position_title', ''),
+                    'eligible': ok,
+                }
                 for user, ok in colleague_interviewers(request.user, limit=MAX_COLLEAGUES)
             ]
         )

@@ -105,7 +105,6 @@ REVIEWER_ACCESS = (
 # Tổng người phỏng vấn và người được mời chấm của một vòng.
 MAX_ROUND_MEMBERS = MAX_INTERVIEWERS
 # Link chấm còn hiệu lực tối đa trên một vòng.
-MAX_ROUND_REVIEW_LINKS = 10
 
 
 def interview_round_actions(

@@ -106,6 +106,9 @@ msgstr "Applied on"
 msgid "Chỉ xuất {limit} hồ sơ đầu tiên trong {total} hồ sơ khớp bộ lọc."
 msgstr "Only the first {limit} of {total} matching applications are exported."
 
+msgid "Không tìm thấy vòng phỏng vấn."
+msgstr "Interview round not found."
+
 msgid "Mới"
 msgstr "New"
 
@@ -285,11 +288,20 @@ msgstr "A candidate is waiting for your response to their application for %(job)
 msgid "%(count)s hồ sơ vị trí %(job)s đang chờ bạn phản hồi."
 msgstr "%(count)s applications for %(job)s are waiting for your response."
 
-msgid "CV tải lên chỉ chia sẻ được dưới dạng hồ sơ trích xuất đã ẩn thông tin liên hệ, mà hồ sơ này chưa có (ứng viên không đồng ý phân tích bằng AI hoặc chưa đọc được tệp)."
-msgstr "An uploaded CV can only be shared as its extracted profile with contact details hidden, and this application has none (the candidate did not opt in to AI analysis or the file could not be read)."
+msgid "Vòng phỏng vấn không thuộc hồ sơ này."
+msgstr "This interview round does not belong to this application."
+
+msgid "Vòng này không còn mời đánh giá được."
+msgstr "This round no longer accepts review invitations."
 
 msgid "Đánh giá"
 msgstr "Review"
+
+msgid "Buổi phỏng vấn chưa diễn ra. Bạn gửi được đánh giá sau khi buổi kết thúc."
+msgstr "The interview has not taken place yet. You can send your review once it is over."
+
+msgid "Mỗi vòng có tối đa %(count)s link đánh giá còn hiệu lực."
+msgstr "Each round can have at most %(count)s active review links."
 
 msgid "Nhắc: mời bạn đánh giá ứng viên vị trí %(job)s"
 msgstr "Reminder: please review a candidate for %(job)s"
@@ -378,8 +390,8 @@ msgstr "<strong>%(inviter)s</strong> (%(company)s) invited you to review a candi
 msgid "Phỏng vấn lúc %(time)s"
 msgstr "Interview at %(time)s"
 
-msgid "Link dùng được đến %(time)s. Đừng chuyển tiếp email này: ai có link đều xem được CV đã ẩn thông tin liên hệ."
-msgstr "This link works until %(time)s. Do not forward this email: anyone with the link can see the CV (contact details hidden)."
+msgid "Link dùng được đến %(time)s. Đừng chuyển tiếp email này: ai có link đều xem được CV của ứng viên."
+msgstr "This link works until %(time)s. Do not forward this email: anyone with the link can see the candidate's CV."
 
 msgid "Xin chào %(name)s,"
 msgstr "Hello %(name)s,"

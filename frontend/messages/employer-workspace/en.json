@@ -211,7 +211,6 @@
   "employer_workspace_app_cv_source_imported": "Imported CV",
   "employer_workspace_app_cv_fallback": "Candidate CV",
   "employer_workspace_app_cv_actions": "CV actions",
-  "employer_workspace_app_share_disabled_uploaded": "An uploaded CV can only be shared as its extracted profile, and this candidate did not opt in to AI analysis, so there is none.",
   "employer_workspace_app_cv_load_error": "Couldn't load the submitted CV",
   "employer_workspace_try_again_later": "Please try again later.",
   "employer_workspace_app_no_cv_preview": "No CV preview available for this application",
@@ -279,9 +278,7 @@
   "employer_workspace_share_revoke_description": "{name} will no longer be able to open this application. Any submitted scorecard will be kept.",
   "employer_workspace_share_revoke": "Revoke",
   "employer_workspace_share_invite": "Invite reviewer",
-  "employer_workspace_share_modal_title": "Invite someone to review this application",
-  "employer_workspace_share_intro": "Reviewers don't need an account. They see the CV with photo, email, phone number and address hidden, and send back a scorecard.",
-  "employer_workspace_share_intro_profile": "Recipients don't need an account. This CV is an uploaded file, so they read the profile extracted from it (no email, phone or photo) and send back one scorecard.",
+  "employer_workspace_share_intro": "No account needed: the reviewer reads the original CV and the extracted profile, then sends back one scorecard. With an email, ProCV sends the link for you.",
   "employer_workspace_share_recipient": "Reviewer",
   "employer_workspace_share_recipient_required": "Enter the reviewer's name.",
   "employer_workspace_share_recipient_placeholder": "E.g. Minh — Head of Engineering",
@@ -294,7 +291,7 @@
   "employer_workspace_share_link_label": "Review link",
   "employer_workspace_share_send_email": "Send by email",
   "employer_workspace_share_shown_once": "This link is shown only once. If you lose it, create a new one.",
-  "employer_workspace_share_created_links": "Created links",
+  "employer_workspace_share_created_links": "Invited",
   "employer_workspace_share_no_invites": "No one invited yet",
   "employer_workspace_share_open_count": [
     {
@@ -812,5 +809,8 @@
   "employer_page_help_notifications_1": "Things you need to know or act on: new applications, verification results, campaign alerts… Click one to open the page where you handle it.",
   "employer_page_help_notifications_2": "Turn on email copies in Settings. A log of past changes lives in Activity history.",
   "employer_page_help_activities_1": "A log of important account changes: application status, job edits, campaign actions, security… kept for 24 months.",
-  "employer_page_help_activities_2": "Use it to check who did what and when. Things that need action now are under System notifications."
+  "employer_page_help_activities_2": "Use it to check who did what and when. Things that need action now are under System notifications.",
+  "employer_workspace_share_for": "Review for",
+  "employer_workspace_share_for_application": "Application (CV screening)",
+  "employer_workspace_share_tag_application": "Application"
 }

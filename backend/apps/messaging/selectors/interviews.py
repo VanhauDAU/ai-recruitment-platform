@@ -45,12 +45,14 @@ def _evaluating(user_id):
 
 
 def _people():
-    return User.objects.only('id', 'public_id', 'full_name', 'email')
+    return User.objects.select_related('recruiter_profile').only(
+        'id', 'public_id', 'full_name', 'email', 'recruiter_profile__position_title'
+    )
 
 
 def _base():
     return InterviewAppointment.objects.select_related(
-        'conversation__job__posted_by',
+        'conversation__job__posted_by__recruiter_profile',
         'conversation__candidate',
         'application',
     ).prefetch_related(

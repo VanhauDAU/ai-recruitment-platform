@@ -16,14 +16,12 @@ from rest_framework.exceptions import NotFound, PermissionDenied, ValidationErro
 
 from apps.applications.models import Application, ApplicationReview, ApplicationReviewLink
 from apps.applications.services import (
-    ReviewNotShareable,
-    create_review_link,
     enqueue_review_link_email,
 )
 from apps.employers.models import EmployerNotification
 from apps.employers.services import ensure_recruiter_candidate_data_access
 
-from ..domain import MAX_ROUND_MEMBERS, MAX_ROUND_REVIEW_LINKS, InterviewAccess
+from ..domain import MAX_ROUND_MEMBERS, InterviewAccess
 from ..models import InterviewAppointment
 from .interviews import _push_cards, eligible_colleagues, sync_interview_end
 from .notifications import notify_review_request, notify_review_submitted
@@ -176,51 +174,6 @@ def add_evaluators(user, public_id, public_ids):
     if users and timezone.now() >= interview.ends_at:
         notify_review_request(interview, users, kind='invited', actor=user)
     return users
-
-
-@transaction.atomic
-def create_round_review_link(user, public_id, data):
-    """Link cho người không có tài khoản: đọc CV trước buổi, chấm sau buổi trên cùng link."""
-    interview = _organizer_interview(
-        user, public_id, 'invite_reviewers', _('Vòng này không còn mời đánh giá được.')
-    )
-    active = ApplicationReviewLink.objects.filter(
-        interview=interview, revoked_at__isnull=True, expires_at__gt=timezone.now()
-    ).count()
-    if active >= MAX_ROUND_REVIEW_LINKS:
-        raise ValidationError(
-            {
-                'detail': _('Mỗi vòng có tối đa %(count)s link đánh giá còn hiệu lực.')
-                % {'count': MAX_ROUND_REVIEW_LINKS}
-            }
-        )
-    try:
-        return create_review_link(
-            interview.application,
-            actor=user,
-            reviewer_name=data['reviewer_name'],
-            message=data.get('message', ''),
-            email=data.get('email', ''),
-            interview=interview,
-        )
-    except ReviewNotShareable as error:
-        raise ValidationError({'detail': str(error)}) from error
-
-
-@transaction.atomic
-def revoke_round_review_link(user, public_id, link_public_id):
-    interview, access = _locked(user, public_id)
-    if access != InterviewAccess.ORGANIZER:
-        raise PermissionDenied(_('Chỉ người tổ chức buổi phỏng vấn làm được việc này.'))
-    link = ApplicationReviewLink.objects.filter(
-        interview=interview, public_id=link_public_id
-    ).first()
-    if link is None:
-        raise NotFound
-    if link.revoked_at is None:
-        link.revoked_at = timezone.now()
-        link.save(update_fields=['revoked_at'])
-    return link
 
 
 def _reminded_recently(user, interview, now):

@@ -3,3 +3,4 @@ export { default as EmployerApplicationWorkspace } from './ui/EmployerApplicatio
 export { default as useCvZoom } from './model/use-cv-zoom'
 export { default as useInterviewScheduler } from './model/use-interview-scheduler'
 export { default as useStandaloneDrawer } from './model/use-standalone-drawer'
+export { default as InterviewCvPanel } from './ui/InterviewCvPanel'

@@ -166,7 +166,7 @@ class UploadedCvApplicationTests(APITestCase):
         self.assertEqual(filled.status_code, 201, filled.data)
         self.assertEqual(filled.data['contact_phone'], '0911222333')
 
-    def test_file_cv_has_no_rendered_export_or_outside_review_link(self):
+    def test_file_cv_has_no_rendered_export_but_can_be_shared_for_review(self):
         application = self.submitted()
         self.client.force_authenticate(self.employer)
 
@@ -180,7 +180,8 @@ class UploadedCvApplicationTests(APITestCase):
         )
 
         self.assertEqual(export.status_code, 400, export.data)
-        self.assertEqual(link.status_code, 400, link.data)
+        # Người nhận link xem đúng tệp CV gốc (ADR-0042), không cần hồ sơ trích xuất.
+        self.assertEqual(link.status_code, 201, link.data)
 
     def test_never_saved_builder_cv_cannot_be_submitted(self):
         template, _version = make_published_template('Builder template')

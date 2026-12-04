@@ -649,8 +649,6 @@
   "employer_job_review_invalid_subtitle": "The link may have expired or been revoked. Please contact the person who sent it to you.",
   "employer_job_review_invite": "{company} invites you to review an application",
   "employer_job_review_sent_to": "Sent to {name} · Expires {date}",
-  "employer_job_review_deidentified": "Photo, email, phone number, address and references are hidden for an unbiased review.",
-  "employer_job_review_deidentified_profile": "This is the profile extracted from the candidate's uploaded CV file; email, phone, photo and other personal details were removed for a fair review.",
   "employer_job_review_cv_aria": "Candidate CV",
   "employer_job_review_no_preview": "This CV has no preview yet",
   "employer_job_review_scorecard": "Scorecard",
@@ -680,5 +678,6 @@
   "employer_job_location_pin_map_label": "Map for choosing the workplace location",
   "employer_job_select_placeholder": "Choose a job",
   "employer_job_list_csv_code": "Job code",
-  "employer_job_list_export_scope": "Export {count} jobs on page {page} to Excel"
+  "employer_job_list_export_scope": "Export {count} jobs on page {page} to Excel",
+  "employer_job_review_private": "The CV and candidate details are for reviewing on behalf of {company} only. Please do not forward this link."
 }

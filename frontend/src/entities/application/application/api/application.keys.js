@@ -15,6 +15,7 @@ export const applicationKeys = {
   history: (publicId) => ['applications', 'history', publicId],
   submissions: (publicId) => ['applications', 'submissions', publicId],
   reviewLinks: (publicId) => ['applications', 'review-links', publicId],
+  publicReviewCvFile: (token) => ['applications', 'public-review', token, 'cv-file'],
   reviews: (publicId) => ['applications', 'reviews', publicId],
   publicReview: (token) => ['applications', 'public-review', token],
   candidateBlocks: (page = 1) => ['applications', 'candidate-blocks', page],

@@ -113,17 +113,6 @@ export async function addInterviewEvaluators(interviewId, users) {
   return data
 }
 
-/** `{ link, url }`: the url is returned only once. */
-export async function createRoundReviewLink(interviewId, payload) {
-  const { data } = await api.post(`/employer/interviews/${interviewId}/review-links/`, payload)
-  return data
-}
-
-export async function revokeRoundReviewLink(interviewId, linkId) {
-  const { data } = await api.post(`/employer/interviews/${interviewId}/review-links/${linkId}/revoke/`)
-  return data
-}
-
 /** Reminds one colleague (`{ member }`) or one emailed outside reviewer (`{ link }`). */
 export async function remindInterviewReviewer(interviewId, target) {
   await api.post(`/employer/interviews/${interviewId}/reviews/remind/`, target)

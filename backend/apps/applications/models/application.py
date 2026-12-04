@@ -203,3 +203,16 @@ class Application(models.Model):
     def decision_anchor(self):
         """Mốc tính "chờ kết quả phỏng vấn": buổi hẹn kết thúc, không có thì lúc mời phỏng vấn."""
         return self.interview_ended_at or self.interviewed_at
+
+
+# Vòng phỏng vấn còn hiệu lực: người phỏng vấn và người được mời chấm đọc được CV của hồ sơ.
+CV_READER_ROUND_STATUSES = ('proposed', 'accepted', 'reschedule_requested')
+
+
+def cv_reader_scope(user):
+    """Điều kiện hồ sơ ``user`` được đọc CV: người đăng tin, hoặc người phỏng vấn / người được
+    mời chấm của một vòng còn hiệu lực (ADR-0042). Dùng chung cho API CV và ảnh trong CV."""
+    member = models.Q(interviews__interviewers=user) | models.Q(interviews__evaluators=user)
+    return models.Q(job__posted_by=user) | (
+        models.Q(interviews__status__in=CV_READER_ROUND_STATUSES) & member
+    )
