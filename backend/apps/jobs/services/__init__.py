@@ -67,6 +67,7 @@ from .policy import auto_reject_default_days, job_closing_soon_days
 from .posting import (
     RESPONSIBILITY_STATEMENT_VERSION,
     assign_job_to_campaign,
+    campaign_deadline_error,
     close_campaign_jobs,
     close_job,
     delete_job_draft,
@@ -103,6 +104,7 @@ __all__ = [
     'apply_confirmed_report_hold',
     'cancel_job_ai_generation',
     'assign_job_to_campaign',
+    'campaign_deadline_error',
     'close_campaign_jobs',
     'close_job',
     'claim_due_candidate_job_digest_candidates',

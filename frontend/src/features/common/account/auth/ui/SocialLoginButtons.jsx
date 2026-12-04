@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { oauthStartUrl } from '../api/auth.api'
-import { getReturnUrl } from '../model/return-url'
+import { getReturnUrl } from '@/shared/lib/return-url'
 import useOAuthPopupLogin from '../model/use-oauth-popup-login'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'

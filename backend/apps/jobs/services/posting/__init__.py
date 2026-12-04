@@ -18,6 +18,7 @@ from .publication import (
 )
 from .rules import (
     RESPONSIBILITY_STATEMENT_VERSION,
+    campaign_deadline_error,
     job_deadline_error,
     job_deadline_policy,
     job_publishability_errors,
@@ -26,6 +27,7 @@ from .rules import (
 __all__ = [
     'RESPONSIBILITY_STATEMENT_VERSION',
     'assign_job_to_campaign',
+    'campaign_deadline_error',
     'close_campaign_jobs',
     'close_job',
     'delete_job_draft',

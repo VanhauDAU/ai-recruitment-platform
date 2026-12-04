@@ -19,6 +19,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { useSmartBack } from '@/shared/hooks/use-smart-back'
+import { getReturnUrl } from '@/shared/lib/return-url'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
 import { toast } from '@/shared/lib/toast'
 import { Alert, LinkButton, SkeletonText } from '@/shared/ui/core'
@@ -33,8 +34,9 @@ export default function EmployerJobEditor({ publicId }) {
   const queryClient = useQueryClient()
   const { user } = useSession()
   const editing = Boolean(publicId)
-  const back = useSmartBack(editing ? employerJobPath(publicId) : employerAppPath('/tin-tuyen-dung'))
-  const returnToSetup = searchParams.get('return') === 'setup'
+  // Mở từ trang khác (vd. chiến dịch) kèm `returnUrl`: lưu xong quay về đúng trang đó.
+  const returnUrl = getReturnUrl(searchParams)
+  const back = useSmartBack(returnUrl || (editing ? employerJobPath(publicId) : employerAppPath('/tin-tuyen-dung')))
   const campaignFromUrl = searchParams.get('campaign')
   const detailQuery = useQuery({ queryKey: jobKeys.employerDetail(publicId), queryFn: () => getEmployerJob(publicId), enabled: editing })
   const categoriesQuery = useQuery(jobQueries.categories())
@@ -54,12 +56,7 @@ export default function EmployerJobEditor({ publicId }) {
     onSuccess: (job) => {
       queryClient.invalidateQueries({ queryKey: jobKeys.all })
       toast.success(job.status === 'draft' ? m.employer_job_edit_draft_saved() : m.employer_job_edit_changes_saved())
-      // Mở từ trình thiết lập chiến dịch: quay lại bước chọn tin.
-      if (returnToSetup && job.campaign) {
-        navigate(employerAppPath(`/chien-dich/${job.campaign}/thiet-lap?step=jobs`))
-        return
-      }
-      navigate(employerJobPath(job.public_id, '/chinh-sua'), { replace: true })
+      navigate(returnUrl || employerJobPath(job.public_id, '/chinh-sua'), { replace: true })
     },
     onError: (error) => toast.error(getApiErrorMessage(error, m.employer_job_edit_draft_save_failed()), { duration: 5000, id: 'post-job-draft-error' }),
   })
@@ -70,8 +67,8 @@ export default function EmployerJobEditor({ publicId }) {
       // Chỉ lần đăng đầu là mốc ăn mừng; cập nhật tin đang chạy giữ toast thường.
       if (!publicId || detailQuery.data?.status === 'draft') toast.success(m.employer_job_edit_published(), toastSoundOptions('celebrate'))
       else toast.success(m.employer_job_edit_updated())
-      // Vừa đăng/cập nhật: mở thẻ thông tin để NTD soát lại tin.
-      navigate(employerJobPath(job.public_id, '?active_tab=job'))
+      // Vừa đăng/cập nhật: về trang đã mở trình sửa, nếu không thì mở thẻ thông tin để NTD soát lại tin.
+      navigate(returnUrl || employerJobPath(job.public_id, '?active_tab=job'), { replace: Boolean(returnUrl) })
     },
     onError: (error) => toast.error(jobMutationErrorMessage(error, m.employer_job_edit_publish_failed()), { duration: 5000, id: 'post-job-submit-error' }),
   })

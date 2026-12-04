@@ -19,6 +19,7 @@ from .locking import (
     _validate_campaign_for_write,
     _validate_job_for_write,
 )
+from .rules import _ensure_deadline_within_campaign
 
 
 @transaction.atomic
@@ -37,6 +38,7 @@ def save_job_draft(user, data):
     )
     locked_campaign = _locked_requested_campaign(requested_campaign, locked_campaigns)
     _validate_campaign_for_write(locked_campaign, recruiter=recruiter)
+    _ensure_deadline_within_campaign(data.get('deadline'), locked_campaign)
     if requested_campaign is not None:
         data['campaign'] = locked_campaign
     job = create_job_record(
@@ -71,6 +73,12 @@ def update_employer_job(job, user, data):
     previous_campaign = locked_campaigns.get(job.campaign_id)
     locked_requested_campaign = _locked_requested_campaign(requested_campaign, locked_campaigns)
     _validate_campaign_for_write(locked_requested_campaign, recruiter=recruiter)
+    deadline = data.get('deadline', job.deadline)
+    campaign_id = locked_requested_campaign.pk if locked_requested_campaign else None
+    # Only a change is checked, so an older out-of-range job can still be edited
+    # elsewhere; the campaign launch check keeps flagging it until it is fixed.
+    if deadline != job.deadline or campaign_id != job.campaign_id:
+        _ensure_deadline_within_campaign(deadline, locked_requested_campaign)
     if 'campaign' in data:
         data['campaign'] = locked_requested_campaign
     requested_visibility_days = data.get('requested_visibility_days')
@@ -105,10 +113,7 @@ def assign_job_to_campaign(job, user, campaign):
         raise ValidationError({'job': gettext('Tin đang thuộc một chiến dịch khác còn chạy.')})
     locked_campaign = _locked_requested_campaign(campaign, locked_campaigns)
     _validate_campaign_for_write(locked_campaign, recruiter=recruiter)
-    if locked_campaign.target_date and job.deadline and job.deadline > locked_campaign.target_date:
-        raise ValidationError(
-            {'deadline': gettext('Hạn nhận hồ sơ của tin sau ngày kết thúc chiến dịch.')}
-        )
+    _ensure_deadline_within_campaign(job.deadline, locked_campaign)
     job.campaign = locked_campaign
     job.save(update_fields=['campaign', 'updated_at'])
     _record_job_assignment(job, previous_campaign=previous_campaign, user=user)

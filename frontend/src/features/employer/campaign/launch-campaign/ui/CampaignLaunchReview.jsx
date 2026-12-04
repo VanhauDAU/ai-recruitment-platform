@@ -2,15 +2,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Check, CircleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { campaignKeys, launchCampaign } from '@/entities/campaign/campaign'
-import { getJobPostingContext, jobKeys } from '@/entities/job/job'
+import { employerJobPath, getJobPostingContext, jobKeys } from '@/entities/job/job'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
-import { EMPLOYER_VERIFY_URL, employerAppPath } from '@/shared/config/portals'
+import { EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
+import { useCurrentUrl } from '@/shared/hooks/use-current-url'
 import { formatDate } from '@/shared/lib/format'
+import { withReturnUrl } from '@/shared/lib/return-url'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Checkbox, Field, LinkButton, RadioGroup } from '@/shared/ui/core'
 import { CHECK_STEP, jobSelection, SETUP_STEPS } from '../lib/setup-steps'
+import JobDeadlineFix from './JobDeadlineFix'
 
 const STEP_TITLES = Object.fromEntries(SETUP_STEPS.map((step) => [step.key, step.title]))
 
@@ -41,6 +44,7 @@ function TodoItem({ title, detail, action }) {
  */
 export default function CampaignLaunchReview({ campaign, overview, onLaunched, onGoToStep, renderActions }) {
   const queryClient = useQueryClient()
+  const here = useCurrentUrl()
   const [mode, setMode] = useState(campaign.status === 'scheduled' && overview.can_schedule ? 'scheduled' : 'now')
   const [accepted, setAccepted] = useState(false)
   const contextQuery = useQuery({ queryKey: jobKeys.postingContext, queryFn: getJobPostingContext })
@@ -93,7 +97,12 @@ export default function CampaignLaunchReview({ campaign, overview, onLaunched, o
                 key={job.public_id}
                 title={job.title || job.public_id}
                 detail={job.problems?.join(' ') || getApiErrorMessage({ response: { data: job.error } }, '')}
-                action={<LinkButton size="sm" variant="link" to={employerAppPath(`/tin-tuyen-dung/${job.public_id}/chinh-sua`)}>{m.employer_campaign_launch_edit_job()}</LinkButton>}
+                action={(
+                  <span className="flex shrink-0 flex-wrap items-center gap-2">
+                    <JobDeadlineFix campaignId={campaign.public_id} job={job} targetDate={campaign.is_continuous ? null : campaign.target_date} />
+                    <LinkButton size="sm" variant="link" to={withReturnUrl(employerJobPath(job.public_id, '/chinh-sua'), here)}>{m.employer_campaign_launch_edit_job()}</LinkButton>
+                  </span>
+                )}
               />
             ))}
           </ul>

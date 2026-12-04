@@ -27,6 +27,7 @@ from .locking import (
 from .quota import _posting_quota, _quota_exhausted_message
 from .rules import (
     RESPONSIBILITY_STATEMENT_VERSION,
+    _ensure_deadline_within_campaign,
     _ensure_public_lifetime,
     _ensure_publication_allowed,
     _ensure_responsibility_accepted,
@@ -99,6 +100,7 @@ def publish_job(job, user, *, accepted_statement_version=''):
     _validate_job_for_write(job)
     _validate_campaign_for_write(job.campaign, recruiter=recruiter)
     _validate_publishable(job)
+    _ensure_deadline_within_campaign(job.deadline, job.campaign)
     _ensure_visibility_window_open(job)
     if job.submitted_at is None:
         _, entitlement, limit = _posting_quota(user)
@@ -150,6 +152,7 @@ def reopen_job(job, user, deadline, *, accepted_statement_version=''):
     _validate_campaign_for_write(job.campaign, recruiter=recruiter)
     if deadline_error := job_deadline_error(deadline):
         raise ValidationError({'deadline': deadline_error})
+    _ensure_deadline_within_campaign(deadline, job.campaign)
     _ensure_visibility_window_open(job)
     # Reopening keeps the original cycle and credit, so it obeys the renewal
     # rules instead of becoming a way around them.
@@ -191,6 +194,7 @@ def extend_job_deadline(job, user, deadline, *, requested_visibility_days=None):
         )
     if deadline_error := job_deadline_error(deadline, today=today):
         raise ValidationError({'deadline': deadline_error})
+    _ensure_deadline_within_campaign(deadline, job.campaign)
     if job.deadline is not None and job.deadline < today - timedelta(days=job_renewal_grace_days()):
         raise ValidationError(
             {

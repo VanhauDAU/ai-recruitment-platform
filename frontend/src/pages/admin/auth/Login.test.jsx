@@ -8,7 +8,6 @@ const captured = vi.hoisted(() => ({ onMfaRequired: null }))
 vi.mock('@/entities/account/session', () => ({ useSession: () => ({ refreshSession: vi.fn() }) }))
 vi.mock('@/features/common/account/auth', () => ({
   AuthLogo: () => <div>logo</div>,
-  getReturnUrl: () => '',
   LoginForm: ({ forgotPasswordLink, passwordHelp, onMfaRequired }) => {
     captured.onMfaRequired = onMfaRequired
     return (

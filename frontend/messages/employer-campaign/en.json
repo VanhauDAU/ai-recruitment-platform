@@ -781,6 +781,12 @@
     }
   ],
   "employer_campaign_select_deadline": "Deadline {date}",
+  "employer_campaign_deadline_fix_open": "Fix deadline",
+  "employer_campaign_deadline_fix_title": "Change application deadline",
+  "employer_campaign_deadline_fix_hint": "The campaign ends on {date} and its jobs close that day, so choose a deadline from today up to that date.",
+  "employer_campaign_deadline_fix_save": "Save deadline",
+  "employer_campaign_deadline_fix_saved": "Job deadline updated.",
+  "employer_campaign_deadline_fix_error": "Could not save the deadline.",
   "employer_campaign_select_late_deadline": "The deadline is after the campaign end date; fix it before launching.",
   "employer_campaign_select_saved": "Campaign job list saved.",
   "employer_campaign_select_save_error": "Couldn't save the job list.",

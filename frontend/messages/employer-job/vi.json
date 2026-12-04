@@ -151,6 +151,8 @@
   "employer_job_form_deadline_too_far": "Hạn nhận hồ sơ không được quá {days} ngày kể từ hôm nay.",
   "employer_job_form_deadline": "Hạn nhận hồ sơ",
   "employer_job_form_deadline_extra": "Chọn đến {date} (tối đa {days} ngày).",
+  "employer_job_form_deadline_campaign_extra": "Chọn đến {date} — ngày kết thúc chiến dịch đã chọn.",
+  "employer_job_form_deadline_after_campaign": "Hạn nhận hồ sơ không được sau ngày kết thúc chiến dịch ({date}).",
   "employer_job_form_deadline_required": "Chọn hạn nhận hồ sơ.",
   "employer_job_form_deadline_placeholder": "-- Chọn hạn nhận hồ sơ --",
   "employer_job_form_vacancies": "Số lượng tuyển",

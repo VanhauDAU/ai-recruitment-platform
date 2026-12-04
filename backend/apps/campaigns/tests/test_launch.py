@@ -114,6 +114,18 @@ class CampaignLaunchTests(JobPostingFixture, TestCase):
         self.assertEqual(campaign.status, Status.DRAFT)
         self.assertEqual(ready.status, Job.Status.DRAFT)
 
+    def test_check_flags_a_selected_job_whose_deadline_outlives_the_campaign(self):
+        campaign = self.make_campaign(target_date=self.today + timedelta(days=10))
+        late = self.make_active_job(deadline=self.today + timedelta(days=12))
+
+        selected = self.select(campaign, attach=[late])
+
+        self.assertEqual(selected.status_code, 200, selected.data)
+        self.assertFalse(selected.data['check']['ready'])
+        [problem] = selected.data['check']['job_problems']
+        self.assertEqual(problem['public_id'], late.public_id)
+        self.assertIn(f'{campaign.target_date:%d/%m/%Y}', problem['problems'][0])
+
     def test_selection_refuses_jobs_the_campaign_cannot_take(self):
         campaign = self.make_campaign()
         other = self.make_campaign(name='Running', status=Status.ACTIVE)

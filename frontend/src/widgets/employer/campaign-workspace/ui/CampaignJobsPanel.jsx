@@ -2,9 +2,12 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { FileSearch, FileX, Info, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { campaignKeys, getCampaignJobPerformance } from '@/entities/campaign/campaign'
+import { employerJobPath } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
+import { useCurrentUrl } from '@/shared/hooks/use-current-url'
 import { formatDate, formatNumber } from '@/shared/lib/format'
+import { withReturnUrl } from '@/shared/lib/return-url'
 import { Alert, Button, EmptyState, LinkButton, QueryState, Segmented, Select, Skeleton, SkeletonText, TextLink } from '@/shared/ui/core'
 import DataActions from '@/shared/ui/data-table/DataActions'
 import DataTable from '@/shared/ui/data-table/DataTable'
@@ -38,7 +41,7 @@ function exportColumns(campaignPaused) {
 }
 
 /** Cột bảng "Hiệu quả theo từng tin". */
-function jobColumns({ campaignPaused, candidateDataAccess, selectedId, onViewReport }) {
+function jobColumns({ campaignPaused, candidateDataAccess, selectedId, onViewReport, here }) {
   return [
     {
       key: 'job',
@@ -47,7 +50,7 @@ function jobColumns({ campaignPaused, candidateDataAccess, selectedId, onViewRep
       minWidth: 220,
       render: (job) => (
         <div className="flex min-w-0 flex-col gap-1">
-          <TextLink to={employerAppPath(`/tin-tuyen-dung/${job.public_id}`)} className="font-semibold">{job.title || m.employer_campaign_untitled_draft()}</TextLink>
+          <TextLink to={withReturnUrl(employerJobPath(job.public_id), here)} className="font-semibold">{job.title || m.employer_campaign_untitled_draft()}</TextLink>
           <span className="flex flex-wrap items-center gap-1.5 text-xs text-fg-subtle">
             <JobStatus job={job} campaignPaused={campaignPaused} />
             {m.employer_campaign_jobs_deadline({ date: formatDate(job.deadline, { fallback: m.employer_campaign_jobs_no_deadline() }) })}
@@ -118,8 +121,10 @@ export default function CampaignJobsPanel({ publicId, campaign, candidateDataAcc
     placeholderData: keepPreviousData,
   })
   const paused = campaign?.status === 'paused'
+  // Mở tin từ đây thì quay lại (hoặc lưu xong) về đúng trang chiến dịch này.
+  const here = useCurrentUrl()
   const addJob = (
-    <LinkButton size="sm" variant="primary" icon={<Plus aria-hidden />} to={employerAppPath(`/tin-tuyen-dung/tao-moi?campaign=${publicId}`)}>
+    <LinkButton size="sm" variant="primary" icon={<Plus aria-hidden />} to={withReturnUrl(employerAppPath(`/tin-tuyen-dung/tao-moi?campaign=${publicId}`), here)}>
       {m.employer_campaign_jobs_add()}
     </LinkButton>
   )
@@ -155,7 +160,7 @@ export default function CampaignJobsPanel({ publicId, campaign, candidateDataAcc
                   <span className="flex min-w-0 flex-wrap items-baseline gap-1.5">
                     <span>{m.employer_campaign_jobs_report_label()}</span>
                     {selected
-                      ? <TextLink to={employerAppPath(`/tin-tuyen-dung/${selected.public_id}`)}>{selected.title || m.employer_campaign_untitled_draft()}</TextLink>
+                      ? <TextLink to={withReturnUrl(employerJobPath(selected.public_id), here)}>{selected.title || m.employer_campaign_untitled_draft()}</TextLink>
                       : <span className="text-brand-strong">{m.employer_campaign_jobs_all_in_campaign({ count: jobs.length })}</span>}
                   </span>
                 )}
@@ -228,7 +233,7 @@ export default function CampaignJobsPanel({ publicId, campaign, candidateDataAcc
               >
                 <div data-testid="campaign-performance-table">
                   <DataTable
-                    columns={jobColumns({ campaignPaused: paused, candidateDataAccess, selectedId: jobPublicId, onViewReport: (job) => setJobPublicId(job.public_id) })}
+                    columns={jobColumns({ campaignPaused: paused, candidateDataAccess, selectedId: jobPublicId, onViewReport: (job) => setJobPublicId(job.public_id), here })}
                     rows={rows}
                     loading={updating && performance.range?.days !== days}
                     activeKey={jobPublicId}

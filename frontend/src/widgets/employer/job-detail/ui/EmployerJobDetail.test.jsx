@@ -91,6 +91,15 @@ describe('EmployerJobDetail', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/tuyendung/app/ho-so-ung-tuyen?job=jb_1&application=app_2')
   })
 
+  it('goes back to the campaign that opened the job, also after editing it', async () => {
+    const campaignUrl = '/tuyendung/app/chien-dich/camp_1'
+    const detailUrl = `/tuyendung/app/tin-tuyen-dung/jb_1?returnUrl=${encodeURIComponent(campaignUrl)}`
+    renderDetail(detailUrl)
+    expect(await screen.findByRole('link', { name: 'Quay lại' })).toHaveAttribute('href', campaignUrl)
+    const edit = screen.getAllByRole('link').find((link) => link.getAttribute('href')?.includes('/chinh-sua'))
+    expect(edit).toHaveAttribute('href', `/tuyendung/app/tin-tuyen-dung/jb_1/chinh-sua?returnUrl=${encodeURIComponent(detailUrl)}`)
+  })
+
   it('keeps candidate data behind the readiness gate and never requests applications', async () => {
     mocks.readiness.canAccessCandidateData = false
     renderDetail()

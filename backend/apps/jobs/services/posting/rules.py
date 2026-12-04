@@ -58,6 +58,27 @@ def job_deadline_error(deadline, *, required=True, today=None):
     return ''
 
 
+def campaign_deadline_error(deadline, campaign):
+    """Error when ``deadline`` falls after the end of ``campaign``, else ``''``.
+
+    A campaign closes its jobs on its end date, so a later deadline would promise
+    candidates days the job will not be open. Continuous campaigns have no end.
+    """
+    if deadline is None or campaign is None or campaign.is_continuous:
+        return ''
+    if campaign.target_date is None or deadline <= campaign.target_date:
+        return ''
+    return _(
+        'Hạn nhận hồ sơ (%(deadline)s) sau ngày kết thúc chiến dịch (%(end)s). '
+        'Chọn hạn sớm hơn hoặc lùi ngày kết thúc chiến dịch.'
+    ) % {'deadline': f'{deadline:%d/%m/%Y}', 'end': f'{campaign.target_date:%d/%m/%Y}'}
+
+
+def _ensure_deadline_within_campaign(deadline, campaign):
+    if error := campaign_deadline_error(deadline, campaign):
+        raise ValidationError({'deadline': error})
+
+
 def _ensure_visibility_window_open(job):
     """Refuse to publish a job whose public cycle has already ended."""
     if job.visibility_ends_at is not None and job.visibility_ends_at <= timezone.now():
@@ -73,8 +94,8 @@ def _ensure_public_lifetime(job, deadline, *, visibility_end=None):
     """Rules every renewal shares, whether the job stayed open or was closed.
 
     The public cycle is capped from its immutable first approval, the
-    application deadline cannot outlive the visibility window, and a campaign
-    job never renews past the campaign's target date.
+    application deadline cannot outlive the visibility window. The campaign
+    end date is checked by ``_ensure_deadline_within_campaign``.
     """
     anchor = job.first_approved_at or job.published_at
     if anchor:
@@ -98,11 +119,6 @@ def _ensure_public_lifetime(job, deadline, *, visibility_end=None):
                     'Vui lòng dùng quyền gia hạn tin trước.'
                 )
             }
-        )
-    # A paused campaign is already refused by ``_ensure_publication_allowed``.
-    if job.campaign_id and job.campaign.target_date and deadline > job.campaign.target_date:
-        raise ValidationError(
-            {'deadline': _('Hạn gia hạn không được sau ngày kết thúc chiến dịch.')}
         )
 
 

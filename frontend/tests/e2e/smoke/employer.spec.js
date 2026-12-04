@@ -1928,6 +1928,67 @@ test('employer campaigns: status tabs and one next action per row', { tag: '@res
   await expect(page.getByRole('link', { name: 'Tạo chiến dịch' })).toHaveAttribute('href', '/tuyendung/app/chien-dich/tao-moi')
 })
 
+test('employer campaign setup: a late deadline is fixed in place and job edits return to the step', { tag: '@responsive' }, async ({ page }) => {
+  const dayKey = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)
+  const end = dayKey(10)
+  let deadline = dayKey(20)
+  const patches = []
+  await mockPublicApi(page)
+  await setEmployerSession(page, {
+    email_verified: true,
+    employer_onboarding_required: false,
+    employer_onboarding_step: 'complete',
+    employer_verification_completed: true,
+  })
+  await page.route('http://localhost:8000/api/employer/me/', async (route) => {
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ public_id: 'rec_campaign', ...READY_EMPLOYER_READINESS }) })
+  })
+  await page.route('http://localhost:8000/api/employer/campaigns/camp_setup/', async (route) => {
+    await route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ public_id: 'camp_setup', name: 'Tuyển Backend Q1', status: 'draft', target_date: end, is_continuous: false, start_date: null }),
+    })
+  })
+  await page.route('http://localhost:8000/api/employer/campaigns/camp_setup/channels/', async (route) => {
+    await route.fulfill({ contentType: 'application/json', body: '[]' })
+  })
+  await page.route('http://localhost:8000/api/employer/campaigns/camp_setup/launch/', async (route) => {
+    await route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        can_schedule: false, statement_version: '2026-11', accepted_statement_version: '', last_error: {},
+        draft_jobs: [{ public_id: 'job_late', title: 'Backend Engineer', status: 'draft', deadline, number_of_vacancies: 2, action: 'publish' }],
+        attachable_jobs: [], campaign_jobs: [], check: null,
+      }),
+    })
+  })
+  await page.route('http://localhost:8000/api/employer/jobs/job_late/', async (route) => {
+    const body = route.request().postDataJSON()
+    patches.push(body)
+    deadline = body.deadline
+    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ public_id: 'job_late', status: 'draft', deadline }) })
+  })
+
+  const setupUrl = '/tuyendung/app/chien-dich/camp_setup/thiet-lap?step=jobs'
+  await page.goto(setupUrl)
+  const row = page.getByRole('listitem').filter({ hasText: 'Backend Engineer' })
+  await expect(row.getByText('Hạn nộp sau ngày kết thúc chiến dịch, cần sửa trước khi kích hoạt.')).toBeVisible()
+  await expect(row.getByRole('link', { name: 'Sửa tin' }))
+    .toHaveAttribute('href', `/tuyendung/app/tin-tuyen-dung/job_late/chinh-sua?returnUrl=${encodeURIComponent(setupUrl)}`)
+  await expectNoHorizontalOverflow(page)
+
+  // Sửa hạn ngay tại bước, không rời chiến dịch.
+  await row.getByRole('button', { name: 'Sửa hạn nộp' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Sửa hạn nhận hồ sơ' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Lưu hạn nộp' }).click()
+  await expect(dialog).toBeHidden()
+  expect(patches).toEqual([{ deadline: end }])
+  await expect(row.getByText('Hạn nộp sau ngày kết thúc chiến dịch, cần sửa trước khi kích hoạt.')).toBeHidden()
+  await expect(row.getByRole('button', { name: 'Sửa hạn nộp' })).toHaveCount(0)
+  await expect(page).toHaveURL(setupUrl)
+})
+
 test('employer campaign detail: TopCV-style workspace is responsive and uses API data', { tag: '@responsive' }, async ({ page }) => {
   await mockPublicApi(page)
   await setEmployerSession(page, {
