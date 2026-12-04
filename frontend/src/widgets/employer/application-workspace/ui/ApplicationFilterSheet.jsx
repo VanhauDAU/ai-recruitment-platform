@@ -49,14 +49,6 @@ export default function ApplicationFilterSheet({ workspace, counts }) {
               />
             </Field>
           )}
-          <Field label={m.employer_workspace_app_job()}>
-            <EmployerJobSelect
-              placeholder={m.employer_workspace_app_all_jobs()}
-              params={filters.campaign ? { campaign: filters.campaign } : undefined}
-              value={filters.job}
-              onChange={(value) => workspace.setListFilters({ job: value })}
-            />
-          </Field>
           <Field label={m.employer_workspace_app_campaign_label()}>
             <Combobox
               placeholder={m.employer_workspace_app_all_campaigns()}
@@ -64,6 +56,14 @@ export default function ApplicationFilterSheet({ workspace, counts }) {
               options={workspace.campaignOptions}
               value={filters.campaign}
               onChange={(value) => workspace.setListFilters({ campaign: value, job: '' })}
+            />
+          </Field>
+          <Field label={m.employer_workspace_app_job()}>
+            <EmployerJobSelect
+              placeholder={m.employer_workspace_app_all_jobs()}
+              params={filters.campaign ? { campaign: filters.campaign } : undefined}
+              value={filters.job}
+              onChange={(value) => workspace.setListFilters({ job: value })}
             />
           </Field>
           {view === 'list' && (
