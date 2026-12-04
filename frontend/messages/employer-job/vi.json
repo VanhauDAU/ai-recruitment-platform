@@ -562,5 +562,6 @@
   "employer_job_review_job_experience": "Kinh nghiệm",
   "employer_job_review_job_deadline": "Hạn nộp",
   "employer_job_review_job_location": "Địa điểm",
-  "employer_job_review_job_empty": "Tin chưa có mô tả chi tiết."
+  "employer_job_review_job_empty": "Tin chưa có mô tả chi tiết.",
+  "employer_job_review_load_failed": "Chưa mở được trang đánh giá"
 }

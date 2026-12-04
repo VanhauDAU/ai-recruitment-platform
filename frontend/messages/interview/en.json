@@ -277,5 +277,36 @@
   "interview_organizer": "Organizer: {name}",
   "review_people_col_person": "Reviewer",
   "review_people_col_contact": "Contact",
-  "review_people_col_status": "Status"
+  "review_people_col_status": "Status",
+  "review_link_left_days": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} day left",
+        "countPlural=other": "{count} days left"
+      }
+    }
+  ],
+  "review_link_left_hours": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} hour left",
+        "countPlural=other": "{count} hours left"
+      }
+    }
+  ],
+  "review_link_left_minutes": "Under an hour left"
 }

@@ -63,3 +63,4 @@
   .rr-person__actions { grid-column: auto; justify-content: flex-end; }
   .rr-person__actions:empty { display: flex; }
 }
+.rr-expiry[data-soon] { color: var(--ds-warning); font-weight: 500; }

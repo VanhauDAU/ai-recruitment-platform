@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ClipboardCheckIcon, LinkIcon, LockIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useParams } from 'react-router'
-import { applicationKeys, getPublicApplicationReview, getPublicApplicationReviewCvFile } from '@/entities/application/application'
+import { applicationKeys, getPublicApplicationReview, getPublicApplicationReviewCvFile, reviewLinkExpiry } from '@/entities/application/application'
 import { ExtractedProfile } from '@/entities/application/job-fit'
 import { CvDocumentPreview, UploadedCvPages } from '@/entities/cv/cv'
 import {
@@ -16,10 +16,11 @@ import {
 } from '@/entities/job/job'
 import { ReviewScorecardForm } from '@/features/employer/candidate/submit-application-review'
 import { ApplicationMatchView } from '@/features/employer/candidate/view-application-match'
+import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { formatDate } from '@/shared/lib/format'
-import { EmptyState, Segmented, SkeletonText, Tabs } from '@/shared/ui/core'
+import { Badge, Button, EmptyState, Segmented, SkeletonText, Tabs } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import RichContent from '@/shared/ui/rich-text/RichContent'
 import { useCvZoom } from '@/widgets/employer/application-workspace'
@@ -142,18 +143,25 @@ export default function ApplicationReview() {
 
   if (query.isPending) return <Frame><SkeletonText lines={12} /></Frame>
   if (query.isError) {
+    // Chỉ 404 là link hỏng/hết hạn/thu hồi; quá lượt (429), mất mạng hay lỗi máy chủ thì link
+    // vẫn tốt, nên báo đúng lỗi và cho thử lại thay vì bảo người nhận đi xin link mới.
+    const gone = query.error?.response?.status === 404
     return (
       <Frame>
         <EmptyState
           className="mt-10"
           icon={<LinkIcon />}
-          title={m.employer_job_review_invalid_title()}
-          description={m.employer_job_review_invalid_subtitle()}
+          title={gone ? m.employer_job_review_invalid_title() : m.employer_job_review_load_failed()}
+          description={gone ? m.employer_job_review_invalid_subtitle() : getApiErrorMessage(query.error)}
+          action={!gone && (
+            <Button loading={query.isFetching} onClick={() => query.refetch()}>{m.common_retry()}</Button>
+          )}
         />
       </Frame>
     )
   }
 
+  const expiry = reviewLinkExpiry(data.expires_at)
   const tabs = [
     { value: 'profile', label: m.employer_job_review_tab_profile(), content: <ProfileTab data={data} token={token} /> },
     MATCH_SHOWN.has(data.match?.status) && {
@@ -174,7 +182,10 @@ export default function ApplicationReview() {
             {m.interview_public_round({ round: data.interview.round_name || m.interview_title(), time: formatDateTime(data.interview.starts_at) })}
           </p>
         )}
-        <p className="m-0 mt-1 text-xs text-fg-subtle">{m.employer_job_review_sent_to({ name: data.reviewer_name, date: formatDateTime(data.expires_at) })}</p>
+        <p className="m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-fg-subtle">
+          {m.employer_job_review_sent_to({ name: data.reviewer_name, date: formatDateTime(data.expires_at) })}
+          {expiry && <Badge tone={expiry.soon ? 'warning' : 'neutral'}>{expiry.text}</Badge>}
+        </p>
         {data.message && <p className="m-0 mt-3 rounded-lg bg-subtle p-3 text-sm text-fg-muted">“{data.message}”</p>}
         <p className="m-0 mt-3 flex items-center gap-1.5 text-xs text-fg-subtle">
           <LockIcon aria-hidden className="size-3.5" /> {m.employer_job_review_private({ company: data.company_name })}
