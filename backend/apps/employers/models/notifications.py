@@ -66,6 +66,14 @@ class EmployerNotification(models.Model):
         INTERVIEW_REMINDER = 'interview_reminder', gettext_lazy('Sắp đến giờ phỏng vấn')
         INTERVIEW_ASSIGNED = 'interview_assigned', gettext_lazy('Bạn được mời phỏng vấn ứng viên')
         INTERVIEW_UPDATED = 'interview_updated', gettext_lazy('Buổi phỏng vấn có thay đổi')
+        INTERVIEW_REVIEW_REQUESTED = (
+            'interview_review_requested',
+            gettext_lazy('Mời bạn đánh giá buổi phỏng vấn'),
+        )
+        INTERVIEW_REVIEW_SUBMITTED = (
+            'interview_review_submitted',
+            gettext_lazy('Có đánh giá mới cho buổi phỏng vấn'),
+        )
         SEARCH_INVITATION_ACCEPTED = (
             'search_invitation_accepted',
             gettext_lazy('Ứng viên đồng ý kết nối'),

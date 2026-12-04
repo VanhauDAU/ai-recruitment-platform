@@ -16,7 +16,7 @@ function Frame({ children }) {
   return <main className="min-h-dvh bg-canvas px-4 py-5 text-fg sm:px-6"><div className="mx-auto flex max-w-6xl flex-col gap-4">{children}</div></main>
 }
 
-/** Trang công khai sau link mời đánh giá: CV đã ẩn danh tính và phiếu chấm. */
+/** Trang công khai sau link mời đánh giá: CV đã ẩn danh tính và phiếu chấm (kèm vòng phỏng vấn nếu link gắn vòng). */
 export default function ApplicationReview() {
   const { token } = useParams()
   const query = useQuery({
@@ -47,6 +47,11 @@ export default function ApplicationReview() {
       <header className="rounded-xl border border-line bg-surface p-5">
         <p className="m-0 text-xs font-semibold text-brand-strong">{m.employer_job_review_invite({ company: data.company_name })}</p>
         <h1 className="m-0 mt-1 text-xl font-semibold">{data.candidate_name} — {data.job_title}</h1>
+        {data.interview && (
+          <p className="m-0 mt-1 text-sm font-medium">
+            {m.interview_public_round({ round: data.interview.round_name || m.interview_title(), time: formatDateTime(data.interview.starts_at) })}
+          </p>
+        )}
         <p className="m-0 mt-1 text-xs text-fg-subtle">{m.employer_job_review_sent_to({ name: data.reviewer_name, date: formatDateTime(data.expires_at) })}</p>
         {data.message && <p className="m-0 mt-3 rounded-lg bg-subtle p-3 text-sm text-fg-muted">“{data.message}”</p>}
         <p className="m-0 mt-3 flex items-center gap-1.5 text-xs text-fg-subtle">
@@ -85,6 +90,9 @@ export default function ApplicationReview() {
             </span>
           )}
         >
+          {data.interview && !data.interview.ended && (
+            <p className="m-0 mb-3 rounded-lg bg-subtle p-3 text-xs text-fg-muted">{m.interview_public_before()}</p>
+          )}
           <ReviewScorecardForm token={token} review={data.review} />
         </Panel>
       </div>

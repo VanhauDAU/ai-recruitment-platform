@@ -19,6 +19,9 @@ msgstr "Choose a date range."
 msgid "Ngày kết thúc phải sau ngày bắt đầu."
 msgstr "The end date must be after the start date."
 
+msgid "Chọn đúng một người để nhắc."
+msgstr "Choose exactly one person to remind."
+
 msgid "Chỉ xem tối đa %(days)s ngày một lần."
 msgstr "You can view at most %(days)s days at a time."
 
@@ -36,6 +39,36 @@ msgstr "The file is damaged or not in the declared format."
 
 msgid "ProCV Connect đang tạm tắt."
 msgstr "ProCV Connect is temporarily turned off."
+
+msgid "Người này vừa được nhắc trong 24 giờ qua."
+msgstr "This person was already reminded in the last 24 hours."
+
+msgid "Chỉ kết thúc được buổi phỏng vấn đang diễn ra."
+msgstr "Only an interview in progress can be ended."
+
+msgid "Vòng này chưa (hoặc không còn) nhận đánh giá."
+msgstr "This round is not (or no longer) open for reviews."
+
+msgid "Vòng này không còn sửa đánh giá được."
+msgstr "Reviews of this round can no longer be changed."
+
+msgid "Vòng này không còn mời đánh giá được."
+msgstr "You can no longer invite reviewers to this round."
+
+msgid "Chỉ nhắc được sau khi buổi phỏng vấn kết thúc."
+msgstr "You can only send reminders after the interview has ended."
+
+msgid "Chỉ người tổ chức buổi phỏng vấn làm được việc này."
+msgstr "Only the interview organizer can do this."
+
+msgid "Mỗi vòng mời tối đa %(count)s người phỏng vấn và người chấm."
+msgstr "Each round can have at most %(count)s interviewers and reviewers."
+
+msgid "Mỗi vòng có tối đa %(count)s link đánh giá còn hiệu lực."
+msgstr "Each round can have at most %(count)s active review links."
+
+msgid "Người này đã gửi đánh giá."
+msgstr "This person has already submitted a review."
 
 msgid "Chỉ mời được đồng nghiệp đang hoạt động trong công ty."
 msgstr "You can only invite active colleagues of your company."
@@ -130,8 +163,20 @@ msgstr "%(candidate)s declined the interview (%(job)s)."
 msgid "Ứng viên %(candidate)s đề nghị đổi giờ phỏng vấn (%(job)s)."
 msgstr "%(candidate)s asked for another interview time (%(job)s)."
 
+msgid "Buổi phỏng vấn %(candidate)s (%(job)s) đã kết thúc, mời bạn đánh giá."
+msgstr "The interview with %(candidate)s (%(job)s) has ended. Please submit your review."
+
+msgid "%(actor)s mời bạn đánh giá buổi phỏng vấn %(candidate)s (%(job)s) lúc %(time)s."
+msgstr "%(actor)s invited you to review the interview with %(candidate)s (%(job)s) at %(time)s."
+
+msgid "Nhắc: bạn chưa đánh giá buổi phỏng vấn %(candidate)s (%(job)s)."
+msgstr "Reminder: you have not reviewed the interview with %(candidate)s (%(job)s) yet."
+
 msgid "Phỏng vấn"
 msgstr "Interview"
+
+msgid "%(reviewer)s đã đánh giá \"%(recommendation)s\" buổi phỏng vấn %(candidate)s (%(job)s)."
+msgstr "%(reviewer)s rated the interview with %(candidate)s (%(job)s) as \"%(recommendation)s\"."
 
 msgid "Bạn có %(count)s tin nhắn mới từ %(sender)s"
 msgstr "You have %(count)s new messages from %(sender)s"
@@ -151,14 +196,14 @@ msgstr "The candidate declined the interview for %(job)s."
 msgid "Ứng viên đề nghị đổi giờ phỏng vấn vị trí %(job)s."
 msgstr "The candidate asked to reschedule the interview for %(job)s."
 
+msgid "ứng viên"
+msgstr "the candidate"
+
 msgid "Đã hủy lịch phỏng vấn vị trí %(job)s"
 msgstr "Interview cancelled for %(job)s"
 
 msgid "Lịch phỏng vấn vị trí %(job)s"
 msgstr "Interview for %(job)s"
-
-msgid "ứng viên"
-msgstr "the candidate"
 
 msgid "Đã nộp hồ sơ"
 msgstr "Application submitted"

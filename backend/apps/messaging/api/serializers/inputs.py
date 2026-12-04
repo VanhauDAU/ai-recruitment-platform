@@ -4,6 +4,8 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from rest_framework import serializers
 
+from apps.applications.api.serializers import ReviewSubmitSerializer
+
 from ...domain import (
     INTERVIEW_ACTIONS,
     MAX_BODY_CHARS,
@@ -175,3 +177,31 @@ class InterviewCancelSerializer(serializers.Serializer):
 
 class BlockSerializer(serializers.Serializer):
     blocked = serializers.BooleanField()
+
+
+class InterviewEvaluatorsSerializer(serializers.Serializer):
+    users = serializers.ListField(
+        child=serializers.CharField(max_length=50), min_length=1, max_length=MAX_INTERVIEWERS
+    )
+
+
+class RoundReviewLinkCreateSerializer(serializers.Serializer):
+    reviewer_name = serializers.CharField(max_length=120)
+    email = serializers.EmailField(required=False, allow_blank=True, default='')
+    message = serializers.CharField(max_length=1000, required=False, allow_blank=True, default='')
+
+
+class InterviewReviewRemindSerializer(serializers.Serializer):
+    member = serializers.CharField(required=False, allow_blank=True, max_length=50, default='')
+    link = serializers.CharField(required=False, allow_blank=True, max_length=50, default='')
+
+    def validate(self, attrs):
+        if bool(attrs['member']) == bool(attrs['link']):
+            raise serializers.ValidationError(_('Chọn đúng một người để nhắc.'))
+        return attrs
+
+
+class ProxyReviewSerializer(ReviewSubmitSerializer):
+    """HR nhập thay: thêm tên người đã nhận xét."""
+
+    reviewer_name = serializers.CharField(max_length=120)

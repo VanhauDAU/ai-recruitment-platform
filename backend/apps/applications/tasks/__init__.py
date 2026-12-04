@@ -6,6 +6,7 @@ from .reminders import (
     send_interview_decision_reminders,
     send_unanswered_application_reminders,
 )
+from .review_links import send_review_link_email
 from .talent_pool import purge_lapsed_talent_pool_entries
 
 __all__ = [
@@ -15,5 +16,6 @@ __all__ = [
     'send_interview_decision_email',
     'send_interview_decision_reminders',
     'send_new_application_email',
+    'send_review_link_email',
     'send_unanswered_application_reminders',
 ]

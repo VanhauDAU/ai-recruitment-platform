@@ -30,7 +30,11 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
   const { summary, view, filters, listQuery } = calendar
   // Ô "Chờ xác nhận" là bộ lọc trạng thái; ba ô còn lại là khoảng thời gian của danh sách.
   const tile = filters.status === 'awaiting' ? 'awaiting' : view === 'list' ? calendar.range : ''
-  const quickInterview = quick || (calendar.focus && calendar.focus.access !== 'organizer' ? calendar.focus : null)
+  // Bản mới nhất của buổi đang xem nhanh (sau Kết thúc/Đánh giá, thao tác đổi theo server).
+  const focus = calendar.focus && calendar.focus.access !== 'organizer' ? calendar.focus : null
+  const quickInterview = quick
+    ? [focus, ...calendar.interviews].find((item) => item?.public_id === quick.public_id) || quick
+    : focus
 
   function open(interview) {
     if (interview.access === 'organizer' && interview.application_public_id) onOpenApplication(interview)
@@ -110,7 +114,13 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
         </Panel>
       </div>
       <Suspense fallback={null}>
-        {quickInterview && <InterviewQuickView interview={quickInterview} onClose={closeQuick} />}
+        {quickInterview && (
+          <InterviewQuickView
+            interview={quickInterview}
+            autoReview={calendar.reviewFocus && quickInterview === focus}
+            onClose={closeQuick}
+          />
+        )}
         {picking && (
           <SchedulePicker
             onClose={() => setPicking(false)}

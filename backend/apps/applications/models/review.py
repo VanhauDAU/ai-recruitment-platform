@@ -10,8 +10,13 @@ class ApplicationReviewLink(models.Model):
     """A revocable bearer link letting someone outside the recruiter's account
     (e.g. a hiring manager) read one application's CV and leave a scorecard.
 
-    Only the SHA-256 of the token is stored; the raw token exists solely in the
-    create response. Reviewers see a de-identified CV (no photo or contacts).
+    Only the SHA-256 of the token is stored. Links created with ``token_nonce``
+    derive their token as HMAC(SECRET_KEY, nonce), so a reminder email can carry
+    the same link again while the database alone still cannot reveal it.
+    Reviewers see a de-identified CV (no photo or contacts).
+
+    A link bound to an interview round scores that round: it is how people
+    without a ProCV account (often the actual interviewers) take part.
     """
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
@@ -24,9 +29,21 @@ class ApplicationReviewLink(models.Model):
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='+'
     )
+    interview = models.ForeignKey(
+        'messaging.InterviewAppointment',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='review_links',
+    )
     reviewer_name = models.CharField(max_length=120)
+    # Optional: the system emails the link (and one reminder) when present.
+    email = models.EmailField(blank=True)
     message = models.TextField(blank=True)
     token_hash = models.CharField(max_length=64, unique=True, editable=False)
+    token_nonce = models.CharField(max_length=64, blank=True, editable=False)
+    emailed_at = models.DateTimeField(null=True, blank=True)
+    reminded_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField()
     revoked_at = models.DateTimeField(null=True, blank=True)
     last_opened_at = models.DateTimeField(null=True, blank=True)
@@ -48,7 +65,13 @@ class ApplicationReviewLink(models.Model):
 
 
 class ApplicationReview(models.Model):
-    """The scorecard a reviewer submits through one link (editable until expiry)."""
+    """One scorecard: through a link (editable until expiry), by a company member
+    for an interview round, or entered by the recruiter on someone's behalf."""
+
+    class Source(models.TextChoices):
+        LINK = 'link', gettext_lazy('Link đánh giá')
+        MEMBER = 'member', gettext_lazy('Thành viên')
+        PROXY = 'proxy', gettext_lazy('HR nhập thay')
 
     class Recommendation(models.TextChoices):
         STRONG_YES = 'strong_yes', gettext_lazy('Rất nên tuyển')
@@ -56,12 +79,30 @@ class ApplicationReview(models.Model):
         NO = 'no', gettext_lazy('Chưa nên tuyển')
         STRONG_NO = 'strong_no', gettext_lazy('Không nên tuyển')
 
+    source = models.CharField(max_length=10, choices=Source.choices, default=Source.LINK)
     link = models.OneToOneField(
-        ApplicationReviewLink, on_delete=models.CASCADE, related_name='review'
+        ApplicationReviewLink,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='review',
     )
     application = models.ForeignKey(
         'applications.Application', on_delete=models.CASCADE, related_name='reviews'
     )
+    interview = models.ForeignKey(
+        'messaging.InterviewAppointment',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='reviews',
+    )
+    # MEMBER: the company member who scored. PROXY: the recruiter who typed it in.
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name='+'
+    )
+    # PROXY only: who actually gave the feedback (link reviews use the link's name).
+    reviewer_name = models.CharField(max_length=120, blank=True)
     recommendation = models.CharField(max_length=20, choices=Recommendation.choices)
     rating = models.PositiveSmallIntegerField(null=True, blank=True)
     strengths = models.TextField(blank=True)
@@ -75,7 +116,32 @@ class ApplicationReview(models.Model):
                 condition=Q(rating__isnull=True) | Q(rating__gte=1, rating__lte=5),
                 name='chk_application_review_rating',
             ),
+            models.CheckConstraint(
+                condition=(
+                    Q(source='link', link__isnull=False, author__isnull=True)
+                    | Q(source='member', link__isnull=True, author__isnull=False)
+                    | (
+                        Q(source='proxy', link__isnull=True, author__isnull=False)
+                        & ~Q(reviewer_name='')
+                    )
+                ),
+                name='chk_application_review_source',
+            ),
+            # One scorecard per member per round.
+            models.UniqueConstraint(
+                fields=['interview', 'author'],
+                condition=Q(source='member'),
+                name='uniq_interview_member_review',
+            ),
         ]
 
     def __str__(self):
         return f'{self.application_id}: {self.recommendation}'
+
+    @property
+    def display_reviewer_name(self):
+        if self.source == self.Source.LINK:
+            return self.link.reviewer_name
+        if self.source == self.Source.PROXY:
+            return self.reviewer_name
+        return self.author.full_name or self.author.email

@@ -27,6 +27,7 @@ from ...services import (
     ReviewNotShareable,
     create_review_link,
     open_review_link,
+    review_page_url,
     revoke_review_link,
     submit_review,
 )
@@ -35,7 +36,6 @@ from ..serializers.reviews import (
     ReviewLinkCreateSerializer,
     ReviewLinkSerializer,
     ReviewSubmitSerializer,
-    review_page_url,
     review_summary,
     reviewer_payload,
 )
@@ -121,7 +121,7 @@ class RecruiterApplicationReviewListView(APIView):
     permission_classes = [IsEmployer]
 
     def get(self, request, public_id):
-        reviews = recruiter_reviews_queryset(_application(request, public_id))
+        reviews = list(recruiter_reviews_queryset(_application(request, public_id)))
         return Response(
             {
                 'summary': review_summary(reviews),

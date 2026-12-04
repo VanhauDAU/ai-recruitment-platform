@@ -74,3 +74,57 @@ export async function downloadInterviewCalendar(portal, interviewId) {
   const { data } = await api.get(`/${portal}/interviews/${interviewId}/calendar.ics`, { responseType: 'blob' })
   triggerBlobDownload(data, `phong-van-${interviewId}.ics`)
 }
+
+// Kết thúc sớm và đánh giá theo vòng (ADR-0042).
+
+/** Ends an accepted interview in progress; returns the calendar interview. */
+export async function endInterview(interviewId) {
+  const { data } = await api.post(`/employer/interviews/${interviewId}/end/`)
+  return data
+}
+
+/** `{ summary, results, mine, hidden_count, members, links, actions }` of one round. */
+export async function getInterviewReviews(interviewId) {
+  const { data } = await api.get(`/employer/interviews/${interviewId}/reviews/`)
+  return data
+}
+
+/** Creates or updates the caller's own scorecard for the round. */
+export async function saveMyInterviewReview(interviewId, payload) {
+  const { data } = await api.put(`/employer/interviews/${interviewId}/reviews/mine/`, payload)
+  return data
+}
+
+/** Scorecard entered by the organizer for someone else (`reviewer_name`); `reviewId` edits one. */
+export async function saveProxyInterviewReview(interviewId, payload, reviewId = null) {
+  const { data } = reviewId
+    ? await api.patch(`/employer/interviews/${interviewId}/reviews/${reviewId}/`, payload)
+    : await api.post(`/employer/interviews/${interviewId}/reviews/`, payload)
+  return data
+}
+
+export async function deleteProxyInterviewReview(interviewId, reviewId) {
+  await api.delete(`/employer/interviews/${interviewId}/reviews/${reviewId}/`)
+}
+
+/** Invites colleagues (public ids) to score the round; returns the calendar interview. */
+export async function addInterviewEvaluators(interviewId, users) {
+  const { data } = await api.post(`/employer/interviews/${interviewId}/evaluators/`, { users })
+  return data
+}
+
+/** `{ link, url }`: the url is returned only once. */
+export async function createRoundReviewLink(interviewId, payload) {
+  const { data } = await api.post(`/employer/interviews/${interviewId}/review-links/`, payload)
+  return data
+}
+
+export async function revokeRoundReviewLink(interviewId, linkId) {
+  const { data } = await api.post(`/employer/interviews/${interviewId}/review-links/${linkId}/revoke/`)
+  return data
+}
+
+/** Reminds one colleague (`{ member }`) or one emailed outside reviewer (`{ link }`). */
+export async function remindInterviewReviewer(interviewId, target) {
+  await api.post(`/employer/interviews/${interviewId}/reviews/remind/`, target)
+}

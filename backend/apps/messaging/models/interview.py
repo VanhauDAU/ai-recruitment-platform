@@ -7,6 +7,13 @@ from apps.accounts.models import User
 from apps.employers.models import RecruiterProfile
 from common.db.public_id import generate_public_id
 
+from ..domain import (
+    InterviewAccess,
+    interview_display_status,
+    interview_ends_at,
+    interview_round_actions,
+)
+
 
 class InterviewAppointment(models.Model):
     class Mode(models.TextChoices):
@@ -53,6 +60,18 @@ class InterviewAppointment(models.Model):
     responded_at = models.DateTimeField(null=True, blank=True)
     reminded_24h_at = models.DateTimeField(null=True, blank=True)
     reminded_1h_at = models.DateTimeField(null=True, blank=True)
+    # Đồng nghiệp chỉ được mời chấm vòng này (không dự buổi, vd người xem lại ghi hình).
+    evaluators = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, blank=True, related_name='interviews_to_evaluate'
+    )
+    # Kết thúc sớm: có giá trị thì đây là giờ kết thúc thật, thay cho giờ dự kiến.
+    ended_at = models.DateTimeField(null=True, blank=True)
+    ended_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
+    )
+    # Đã mời các thành viên chấm (lúc buổi kết thúc) và đã nhắc một lần sau 24 giờ.
+    review_requested_at = models.DateTimeField(null=True, blank=True)
+    review_reminded_at = models.DateTimeField(null=True, blank=True)
     # SEQUENCE của tệp .ics: tăng khi đổi địa điểm/link hoặc hủy để lịch cá nhân cập nhật.
     ics_sequence = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -71,6 +90,57 @@ class InterviewAppointment(models.Model):
         if not self.public_id:
             self.public_id = generate_public_id('itv')
         super().save(*args, **kwargs)
+
+    @property
+    def ends_at(self):
+        return interview_ends_at(self.starts_at, self.duration_minutes, self.ended_at)
+
+    def display_status(self, now):
+        return interview_display_status(
+            self.status, self.starts_at, self.duration_minutes, now, self.ended_at
+        )
+
+    def round_members(self):
+        """``[(user, access)]``: người tổ chức, người phỏng vấn rồi người được mời chấm.
+
+        Cần ``conversation__job__posted_by`` và prefetch ``interviewers``/``evaluators``.
+        """
+        members = []
+        organizer = self.conversation.job.posted_by
+        if organizer is not None:
+            members.append((organizer, InterviewAccess.ORGANIZER))
+        seen = {user.pk for user, _access in members}
+        for access, users in (
+            (InterviewAccess.INTERVIEWER, self.interviewers.all()),
+            (InterviewAccess.EVALUATOR, self.evaluators.all()),
+        ):
+            for user in users:
+                if user.pk not in seen:
+                    seen.add(user.pk)
+                    members.append((user, access))
+        return members
+
+    def access_for(self, user):
+        """Quan hệ của ``user`` với buổi hẹn, hoặc None khi không liên quan."""
+        for member, access in self.round_members():
+            if member.pk == user.pk:
+                return access
+        company_id, is_owner = recruiter_company_role(user)
+        if is_owner and company_id == self.conversation.company_id:
+            return InterviewAccess.COMPANY
+        return None
+
+    def round_actions(self, access, now):
+        application = self.application
+        return interview_round_actions(
+            access,
+            status=self.status,
+            starts_at=self.starts_at,
+            ends_at=self.ends_at,
+            ended_early=self.ended_at is not None,
+            now=now,
+            open_application=application.status not in application.TERMINAL_STATUSES,
+        )
 
 
 def recruiter_company_role(user):

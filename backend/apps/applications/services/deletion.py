@@ -3,7 +3,8 @@
 The row stays so the candidate keeps their history and every rule counting
 submissions (reapply limit, reports, response rate) keeps working. Everything the
 recruiter held is destroyed: submitted CV copy and its files, cover letter,
-contact details, notes, ratings, review links and talent-pool entry.
+contact details, notes, ratings, review links and scorecards (interview rounds
+included) and talent-pool entry.
 """
 
 from django.db import transaction
@@ -12,7 +13,13 @@ from django.utils import timezone
 from apps.cvs.services import purge_application_snapshots
 from apps.employers.services import ensure_recruiter_candidate_data_access
 
-from ..models import Application, ApplicationReviewLink, ApplicationStatusHistory, TalentPoolEntry
+from ..models import (
+    Application,
+    ApplicationReview,
+    ApplicationReviewLink,
+    ApplicationStatusHistory,
+    TalentPoolEntry,
+)
 
 
 def _outcome_announced(application):
@@ -29,8 +36,9 @@ def _purge(application_ids, *, now):
     Application.preferred_locations.through.objects.filter(
         application_id__in=application_ids
     ).delete()
-    # Reviews cascade with the link they were written through.
+    # Link reviews cascade with their link; member and proxy scorecards go explicitly.
     ApplicationReviewLink.objects.filter(application_id__in=application_ids).delete()
+    ApplicationReview.objects.filter(application_id__in=application_ids).delete()
     ApplicationStatusHistory.objects.filter(application_id__in=application_ids).update(note='')
     TalentPoolEntry.objects.filter(
         source_application_id__in=application_ids, removed_at__isnull=True

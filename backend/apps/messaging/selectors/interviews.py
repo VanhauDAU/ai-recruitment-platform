@@ -6,12 +6,15 @@ Người đăng tin là người tổ chức và là người duy nhất thao t�
 
 from datetime import timedelta
 
-from django.db.models import Count, Exists, OuterRef, Prefetch, Q
+from django.db.models import Count, Exists, IntegerField, OuterRef, Prefetch, Q, Subquery
+from django.db.models.functions import Coalesce
 
 from apps.accounts.models import User
+from apps.applications.models import ApplicationReview, ApplicationReviewLink
 from apps.employers.selectors import build_employer_readiness, employer_readiness_queryset
 from common.vietnam_time import vietnam_day_start, vietnam_today
 
+from ..domain import InterviewAccess
 from ..models import InterviewAppointment, company_colleagues, recruiter_company_role
 
 Status = InterviewAppointment.Status
@@ -25,10 +28,6 @@ class CalendarScope:
     COMPANY = 'company'
 
 
-def _ends_at(item):
-    return item.starts_at + timedelta(minutes=item.duration_minutes)
-
-
 def _joined(user_id):
     return Exists(
         InterviewAppointment.interviewers.through.objects.filter(
@@ -37,24 +36,110 @@ def _joined(user_id):
     )
 
 
+def _evaluating(user_id):
+    return Exists(
+        InterviewAppointment.evaluators.through.objects.filter(
+            interviewappointment_id=OuterRef('pk'), user_id=user_id
+        )
+    )
+
+
+def _people():
+    return User.objects.only('id', 'public_id', 'full_name', 'email')
+
+
 def _base():
     return InterviewAppointment.objects.select_related(
         'conversation__job__posted_by',
         'conversation__candidate',
         'application',
     ).prefetch_related(
-        Prefetch('interviewers', queryset=User.objects.only('id', 'public_id', 'full_name'))
+        Prefetch('interviewers', queryset=_people()),
+        Prefetch('evaluators', queryset=_people()),
     )
 
 
-def recruiter_interviews_queryset(user, *, scope=CalendarScope.MINE):
-    """Lịch người gọi tổ chức hoặc được mời; owner xem cả công ty với ``scope=company``."""
+def with_review_state(queryset, user):
+    """Số phiếu của mỗi vòng và người xem đã chấm chưa, một query cho cả danh sách."""
+    counts = (
+        ApplicationReview.objects.filter(interview=OuterRef('pk'))
+        .order_by()
+        .values('interview')
+        .annotate(total=Count('id'))
+        .values('total')
+    )
+    return queryset.annotate(
+        review_count=Coalesce(Subquery(counts, output_field=IntegerField()), 0),
+        my_review=Exists(
+            ApplicationReview.objects.filter(
+                interview=OuterRef('pk'),
+                author_id=user.pk,
+                source=ApplicationReview.Source.MEMBER,
+            )
+        ),
+    )
+
+
+def recruiter_interviews_queryset(user, *, scope=CalendarScope.MINE, evaluating=False):
+    """Lịch người gọi tổ chức hoặc được mời; owner xem cả công ty với ``scope=company``.
+
+    ``evaluating``: gồm cả vòng người gọi chỉ được mời chấm (mở một buổi, lịch sử hồ sơ);
+    trang lịch không hiện các vòng này như buổi họ phải dự.
+    """
     queryset = _base()
     if scope == CalendarScope.COMPANY:
         company_id, is_owner = recruiter_company_role(user)
         if is_owner:
             return queryset.filter(conversation__company_id=company_id)
-    return queryset.filter(Q(conversation__job__posted_by=user) | _joined(user.pk))
+    mine = Q(conversation__job__posted_by=user) | _joined(user.pk)
+    if evaluating:
+        mine |= _evaluating(user.pk)
+    return queryset.filter(mine)
+
+
+def interview_review_board(interview, viewer, access):
+    """Phiếu, thành viên và link của một vòng theo quyền xem của ``viewer``.
+
+    Chấm độc lập: người phỏng vấn/người chấm chỉ thấy phiếu người khác sau khi đã gửi
+    phiếu của mình; người tổ chức và owner thấy tất cả; link chỉ người tổ chức thấy.
+    """
+    reviews = list(
+        ApplicationReview.objects.filter(interview=interview)
+        .select_related('author', 'link')
+        .order_by('submitted_at', 'id')
+    )
+    mine = next(
+        (
+            review
+            for review in reviews
+            if review.source == ApplicationReview.Source.MEMBER and review.author_id == viewer.pk
+        ),
+        None,
+    )
+    reviewed = {
+        review.author_id for review in reviews if review.source == ApplicationReview.Source.MEMBER
+    }
+    sees_all = access in (InterviewAccess.ORGANIZER, InterviewAccess.COMPANY) or mine is not None
+    organizer = access == InterviewAccess.ORGANIZER
+    links = (
+        list(
+            ApplicationReviewLink.objects.filter(interview=interview)
+            .select_related('review')
+            .order_by('created_at', 'id')
+        )
+        if organizer
+        else []
+    )
+    return {
+        'reviews': reviews if sees_all else [],
+        'hidden_count': 0 if sees_all else len(reviews),
+        'mine': mine,
+        'members': [
+            (user, member_access, user.pk in reviewed)
+            for user, member_access in interview.round_members()
+        ],
+        'links': links,
+    }
 
 
 def filter_interviews(queryset, params):
@@ -140,7 +225,7 @@ def interview_conflicts(user_ids, starts_at, duration_minutes, *, exclude=''):
         .exclude(public_id=exclude)
         .order_by('starts_at')
     )
-    return [item for item in candidates if _ends_at(item) > starts_at]
+    return [item for item in candidates if item.ends_at > starts_at]
 
 
 def colleague_interviewers_queryset(user):
@@ -197,9 +282,9 @@ def candidate_interviews(candidate, *, when='upcoming', now, limit=100):
     # Buổi dài nhất 8 giờ: lọc thô theo giờ bắt đầu, phần chính xác do giờ kết thúc quyết định.
     if when == 'past':
         rows = queryset.filter(starts_at__lt=now).order_by('-starts_at', '-id')[: limit + 1]
-        return [item for item in rows if _ends_at(item) <= now][:limit]
+        return [item for item in rows if item.ends_at <= now][:limit]
     rows = queryset.filter(starts_at__gte=now - MAX_DURATION).order_by('starts_at', 'id')
-    return [item for item in rows[:limit] if _ends_at(item) > now]
+    return [item for item in rows[:limit] if item.ends_at > now]
 
 
 def next_interviews_by_application(application_ids, *, now):
@@ -211,13 +296,20 @@ def next_interviews_by_application(application_ids, *, now):
             starts_at__gte=now - MAX_DURATION,
         )
         .only(
-            'id', 'public_id', 'application_id', 'starts_at', 'duration_minutes', 'status', 'mode'
+            'id',
+            'public_id',
+            'application_id',
+            'starts_at',
+            'duration_minutes',
+            'ended_at',
+            'status',
+            'mode',
         )
         .order_by('application_id', 'starts_at')
     )
     found = {}
     for item in rows:
-        if _ends_at(item) <= now:
+        if item.ends_at <= now:
             continue
         found.setdefault(item.application_id, item)
     return found
