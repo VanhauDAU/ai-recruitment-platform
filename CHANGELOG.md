@@ -6,6 +6,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-05
+
+#### Changed — Cloudflare Access cho cổng quản trị thành tùy chọn
+
+- Production đã bỏ Cloudflare Access (application trên Zero Trust đã xóa, `CLOUDFLARE_ACCESS_OPTIONAL=True`): quản trị viên mới mở link mời, đặt mật khẩu và TOTP mà không phải thêm email vào policy. Không đổi code.
+- Tài liệu cập nhật theo: ADR-0037 (lý do, lớp bảo vệ còn lại), hướng dẫn deploy bước 7 (thứ tự tắt/bật để không khóa admin), checklist go-live, TIEN-DO, comment nginx.
+
 ### 2026-12-04
 
 #### Added — Mời nhiều người ngoài một lần; thông báo đánh giá mới mở đúng chi tiết
