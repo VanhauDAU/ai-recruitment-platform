@@ -4,17 +4,18 @@ import { conflictText, slotConflicts } from './use-interview-conflicts'
 const busy = (from, to, extra = {}) => ({
   starts_at: new Date(2026, 11, 8, ...from).toISOString(),
   ends_at: new Date(2026, 11, 8, ...to).toISOString(),
-  people: ['Hậu'],
   includes_me: false,
-  colleagues: [],
+  reviewers: [],
+  job_title: 'Tester',
+  organizer: 'Lan',
   ...extra,
 })
 
 describe('interview conflicts', () => {
-  it('says whose schedule clashes: yours, yours and a colleague, or a colleague', () => {
+  it('says whose schedule clashes: yours, yours and a reviewer, or a reviewer booked by another HR', () => {
     expect(conflictText(busy([8, 30], [9, 30], { includes_me: true }))).toMatch(/của bạn$/)
-    expect(conflictText(busy([8, 30], [9, 30], { includes_me: true, colleagues: ['Lan'] }))).toMatch(/của bạn và Lan$/)
-    expect(conflictText(busy([8, 30], [9, 30], { colleagues: ['Lan'] }))).toMatch(/đồng nghiệp Lan$/)
+    expect(conflictText(busy([8, 30], [9, 30], { includes_me: true, reviewers: ['Sếp C'] }))).toMatch(/của bạn và người chấm Sếp C$/)
+    expect(conflictText(busy([8, 30], [9, 30], { reviewers: ['Sếp C'] }))).toMatch(/Sếp C đã có buổi Tester \(Lan phụ trách\)$/)
   })
 
   it('assigns each clash only to the interviews it overlaps', () => {

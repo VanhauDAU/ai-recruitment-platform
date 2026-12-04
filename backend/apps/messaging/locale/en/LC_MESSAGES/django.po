@@ -10,6 +10,9 @@ msgstr ""
 msgid "Chọn đúng một hồ sơ ứng tuyển hoặc một lời mời kết nối."
 msgstr "Choose exactly one application or one connection invitation."
 
+msgid "Mỗi email chỉ mời một lần."
+msgstr "Each email can be invited only once."
+
 msgid "Mỗi hồ sơ chỉ xếp một giờ."
 msgstr "Each application can have only one time slot."
 
@@ -25,32 +28,11 @@ msgstr "The end date must be after the start date."
 msgid "Chỉ xem tối đa %(days)s ngày một lần."
 msgstr "You can view at most %(days)s days at a time."
 
-msgid "Hãy nhập tên người nhận."
-msgstr "Enter the recipient's name."
-
-msgid "Đơn vị"
-msgstr "Company"
-
-msgid "Thời gian"
-msgstr "Period"
-
-msgid "Người xuất"
-msgstr "Exported by"
-
-msgid "Thời gian xuất"
-msgstr "Exported at"
-
-msgid "Số buổi"
-msgstr "Interviews"
-
-msgid "Chỉ chọn được đồng nghiệp đang hoạt động trong công ty."
-msgstr "You can only choose active colleagues at your company."
-
 msgid "Nhà tuyển dụng trên ProCV"
 msgstr "Employer on ProCV"
 
-msgid "Gửi cho"
-msgstr "Sent to"
+msgid "Kết quả đã hết hạn, hãy xuất lại lịch phỏng vấn."
+msgstr "This export has expired; please export the schedule again."
 
 msgid "Bạn chưa thể nhắn tin về tin tuyển dụng này."
 msgstr "You cannot message about this job yet."
@@ -103,14 +85,29 @@ msgstr "Online"
 msgid "Điện thoại"
 msgstr "Phone"
 
-msgid "Người tổ chức"
-msgstr "Organizer"
+msgid "Thứ Hai"
+msgstr "Monday"
 
-msgid "Người phỏng vấn"
-msgstr "Interviewers"
+msgid "Thứ Ba"
+msgstr "Tuesday"
 
-msgid "Lịch phỏng vấn"
-msgstr "Interview schedule"
+msgid "Thứ Tư"
+msgstr "Wednesday"
+
+msgid "Thứ Năm"
+msgstr "Thursday"
+
+msgid "Thứ Sáu"
+msgstr "Friday"
+
+msgid "Thứ Bảy"
+msgstr "Saturday"
+
+msgid "Chủ Nhật"
+msgstr "Sunday"
+
+msgid "Trang &P/&N"
+msgstr "Page &P/&N"
 
 msgid "Phỏng vấn"
 msgstr "Interview"
@@ -121,77 +118,134 @@ msgstr "Round %(number)s"
 msgid "%(done)s/%(total)s đã chấm"
 msgstr "%(done)s/%(total)s scored"
 
-msgid "Đã chấm"
-msgstr "Scored"
+msgid "• %(name)s: Chưa chấm"
+msgstr "• %(name)s: Pending"
+
+msgid "%(total)s buổi (Sáng: %(morning)s · Chiều: %(afternoon)s)"
+msgstr "%(total)s interviews (AM: %(morning)s · PM: %(afternoon)s)"
+
+msgid "Lịch điều phối & tổng hợp phỏng vấn"
+msgstr "Interview Operations & Summary Schedule"
+
+msgid "Điều phối / Tổng hợp HR"
+msgstr "HR Operations / Summary"
+
+msgid "Lịch phỏng vấn của người chấm"
+msgstr "Reviewer's interview schedule"
+
+msgid "Bàn giao người chấm"
+msgstr "Reviewer handover"
+
+msgid "Link mở CV & chấm điểm là link cá nhân: người nhận xem hồ sơ và gửi phiếu từ lúc buổi bắt đầu. Không chuyển tiếp link cho người khác."
+msgstr "The CV & scorecard link is personal: the recipient can read the CV and submit their scorecard once the interview starts. Do not forward it."
+
+msgid "Lịch phỏng vấn"
+msgstr "Interview schedule"
+
+msgid "Nền tảng tuyển dụng ứng dụng AI"
+msgstr "AI-powered recruitment platform"
+
+msgid "%(interviews)s buổi · %(days)s ngày"
+msgstr "%(interviews)s interviews · %(days)s days"
+
+msgid "Giờ & Trạng thái"
+msgstr "Time & Status"
+
+msgid "Ứng viên & Liên hệ"
+msgstr "Candidate & Contact"
+
+msgid "Hình thức & Địa điểm"
+msgstr "Format & Location"
+
+msgid "Hội đồng & Điều phối"
+msgstr "Panel & Coordinator"
+
+msgid "Ghi chú & Phản hồi"
+msgstr "Notes & Reply"
+
+msgid "Tiến độ & Đánh giá"
+msgstr "Review Progress"
+
+msgid "Khung giờ"
+msgstr "Time Slot"
+
+msgid "Ứng viên & Vị trí"
+msgstr "Candidate & Role"
+
+msgid "Ghi chú / Đánh giá nhanh"
+msgstr "Notes / Quick Assessment"
+
+msgid "Đơn vị"
+msgstr "Company"
+
+msgid "Khoảng ngày"
+msgstr "Date range"
+
+msgid "Quy mô"
+msgstr "Scope"
+
+msgid "Người xuất"
+msgstr "Exported by"
+
+msgid "Xuất lúc"
+msgstr "Exported at"
+
+msgid "Ca sáng"
+msgstr "Morning"
+
+msgid "Thời gian"
+msgstr "Period"
+
+msgid "Dữ liệu xuất tự động từ %(brand)s (%(site)s) lúc %(time)s."
+msgstr "Automatically exported from %(brand)s (%(site)s) at %(time)s."
+
+msgid "Lưu ý & Hồ sơ chấm"
+msgstr "Prep Notes & Scorecard"
+
+msgid "Lưu ý chuẩn bị"
+msgstr "Prep Notes"
+
+msgid "Người nhận"
+msgstr "Recipient"
+
+msgid "Mục đích"
+msgstr "Purpose"
+
+msgid "Ca chiều"
+msgstr "Afternoon"
+
+msgid "Buổi tối"
+msgstr "Evening"
+
+msgid "%(minutes)s phút"
+msgstr "%(minutes)s min"
+
+msgid "Không có lịch phỏng vấn phù hợp trong khoảng thời gian đã chọn."
+msgstr "No matching interviews in the selected date range."
+
+msgid "Chưa tạo được tệp PDF, hãy thử lại sau ít phút."
+msgstr "Could not generate the PDF yet; please try again shortly."
 
 msgid "Ứng viên"
 msgstr "Candidate"
 
-msgid "Người đánh giá"
-msgstr "Reviewers"
+msgid "Chưa cập nhật địa điểm"
+msgstr "Location not set"
 
-msgid "Người đánh giá theo buổi"
-msgstr "Reviewers by interview"
+msgid "ĐP"
+msgstr "Coord"
 
-msgid "Chưa chấm"
-msgstr "Not scored"
+msgid "Trùng giờ"
+msgstr "Time overlap"
 
-msgid "Đồng nghiệp"
-msgstr "Colleague"
+msgid "Gửi ứng viên"
+msgstr "To candidate"
 
-msgid "Người ngoài"
-msgstr "Outside reviewer"
+msgid "Ứng viên nhắn"
+msgstr "Candidate note"
 
-msgid "HR nhập thay"
-msgstr "Entered by HR"
-
-msgid "Link chấm là link cá nhân: người nhận đọc CV và gửi phiếu từ lúc buổi bắt đầu. Không chuyển tiếp link cho người khác."
-msgstr "Each review link is personal: the recipient reads the CV and sends a scorecard once the interview starts. Do not forward it."
-
-msgid "Ngày"
-msgstr "Date"
-
-msgid "Giờ"
-msgstr "Time"
-
-msgid "Liên hệ"
-msgstr "Contact"
-
-msgid "Vị trí"
-msgstr "Position"
-
-msgid "Vòng"
-msgstr "Round"
-
-msgid "Hình thức"
-msgstr "Format"
-
-msgid "Địa điểm / link họp"
-msgstr "Location / meeting link"
-
-msgid "Trạng thái"
-msgstr "Status"
-
-msgid "Đánh giá"
-msgstr "Reviews"
-
-msgid "Link chấm"
-msgstr "Review link"
-
-msgid "Người chấm"
-msgstr "Reviewer"
-
-msgid "Vai trò"
-msgstr "Role"
-
-msgid "Tình trạng"
-msgstr "Progress"
-
-msgid "Đề xuất"
-msgstr "Recommendation"
-
-msgid "Sao"
-msgstr "Stars"
+msgid "Mở CV & chấm"
+msgstr "Open CV & score"
 
 msgid "Chỉ kết thúc được buổi phỏng vấn đang diễn ra."
 msgstr "Only an interview in progress can be ended."
@@ -202,26 +256,14 @@ msgstr "This round is not (or no longer) open for reviews."
 msgid "Vòng này không còn sửa đánh giá được."
 msgstr "Reviews of this round can no longer be changed."
 
-msgid "Chỉ nhắc được sau khi buổi phỏng vấn kết thúc."
-msgstr "You can only send reminders after the interview has ended."
-
 msgid "Chỉ người tổ chức buổi phỏng vấn làm được việc này."
 msgstr "Only the interview organizer can do this."
-
-msgid "Người này đã gửi đánh giá."
-msgstr "This person has already submitted a review."
-
-msgid "Người này vừa được nhắc trong 24 giờ qua."
-msgstr "This person was already reminded in the last 24 hours."
 
 msgid "Ứng viên đã rút hồ sơ."
 msgstr "The candidate withdrew the application."
 
 msgid "Hồ sơ đã có kết quả."
 msgstr "The application has been decided."
-
-msgid "Chỉ mời được đồng nghiệp đang hoạt động trong công ty."
-msgstr "You can only invite active colleagues of your company."
 
 msgid "Hãy nhập link họp trực tuyến."
 msgstr "Enter the online meeting link."
@@ -252,12 +294,6 @@ msgstr "This interview cannot be cancelled."
 
 msgid "Lịch hẹn này không còn sửa được."
 msgstr "This interview can no longer be edited."
-
-msgid "Mời tối đa %(count)s người phỏng vấn."
-msgstr "Invite at most %(count)s interviewers."
-
-msgid "%(name)s chưa đủ điều kiện xem dữ liệu ứng viên."
-msgstr "%(name)s is not yet allowed to access candidate data."
 
 msgid "Cuộc trò chuyện hiện không nhận tin nhắn."
 msgstr "This conversation is not accepting messages right now."
@@ -295,24 +331,6 @@ msgstr "Messages can be at most %(max)s characters."
 msgid "Loại tin nhắn không hợp lệ."
 msgstr "Invalid message type."
 
-msgid "%(actor)s mời bạn phỏng vấn ứng viên %(candidate)s, vị trí %(job)s, lúc %(time)s."
-msgstr "%(actor)s invited you to interview %(candidate)s for %(job)s at %(time)s."
-
-msgid "Địa điểm hoặc link buổi phỏng vấn %(candidate)s (%(job)s) đã thay đổi."
-msgstr "The location or link of the interview with %(candidate)s (%(job)s) has changed."
-
-msgid "Buổi phỏng vấn %(candidate)s (%(job)s) lúc %(time)s đã bị hủy."
-msgstr "The interview with %(candidate)s (%(job)s) at %(time)s was cancelled."
-
-msgid "Ứng viên %(candidate)s đã nhận lịch phỏng vấn lúc %(time)s (%(job)s)."
-msgstr "%(candidate)s accepted the interview at %(time)s (%(job)s)."
-
-msgid "Ứng viên %(candidate)s đã từ chối lịch phỏng vấn (%(job)s)."
-msgstr "%(candidate)s declined the interview (%(job)s)."
-
-msgid "Ứng viên %(candidate)s đề nghị đổi giờ phỏng vấn (%(job)s)."
-msgstr "%(candidate)s asked for another interview time (%(job)s)."
-
 msgid "Buổi phỏng vấn %(candidate)s (%(job)s) đã kết thúc, mời bạn đánh giá."
 msgstr "The interview with %(candidate)s (%(job)s) has ended. Please submit your review."
 
@@ -324,9 +342,6 @@ msgstr "Reminder: you have not reviewed the interview with %(candidate)s (%(job)
 
 msgid "Nhà tuyển dụng"
 msgstr "Employer"
-
-msgid "%(member)s đã rời công ty nên không còn phỏng vấn %(candidate)s (%(job)s) lúc %(time)s. Hãy mời người khác nếu cần."
-msgstr "%(member)s has left the company and no longer interviews %(candidate)s (%(job)s) at %(time)s. Invite someone else if needed."
 
 msgid "%(reviewer)s đã đánh giá \"%(recommendation)s\" buổi phỏng vấn %(candidate)s (%(job)s)."
 msgstr "%(reviewer)s rated the interview with %(candidate)s (%(job)s) as \"%(recommendation)s\"."
@@ -391,6 +406,9 @@ msgstr "The interview was cancelled"
 msgid "Lịch phỏng vấn đã được xác nhận"
 msgstr "Interview confirmed"
 
+msgid "Vị trí"
+msgstr "Position"
+
 msgid "Công ty"
 msgstr "Company"
 
@@ -399,6 +417,9 @@ msgstr "Interview round"
 
 msgid "Thời lượng (phút)"
 msgstr "Duration (minutes)"
+
+msgid "Địa điểm / link họp"
+msgstr "Location / meeting link"
 
 msgid "Tệp lịch đính kèm gỡ buổi hẹn khỏi lịch của bạn."
 msgstr "The attached calendar file removes the interview from your calendar."
@@ -453,3 +474,21 @@ msgstr "Open conversation: %(url)s"
 
 msgid "Mở hộp thư ProCV Connect: %(url)s"
 msgstr "Open your ProCV Connect inbox: %(url)s"
+
+msgid "Trang"
+msgstr "Page"
+
+msgid "Quét / bấm mở CV & chấm"
+msgstr "Scan / click for CV & score"
+
+msgid "Rất nên"
+msgstr "Strong yes"
+
+msgid "Nên"
+msgstr "Yes"
+
+msgid "Cân nhắc"
+msgstr "Hold"
+
+msgid "Không"
+msgstr "No"

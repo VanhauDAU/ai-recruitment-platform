@@ -1,6 +1,6 @@
 import { Suspense, useState } from 'react'
 import { remindApplicationReviewLink, ReviewBoard, revokeApplicationReviewLink } from '@/entities/application/application'
-import { deleteProxyInterviewReview, remindInterviewReviewer } from '@/entities/messaging/interview'
+import { deleteProxyInterviewReview } from '@/entities/messaging/interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
@@ -19,11 +19,9 @@ export default function RoundReviewsDialog({ interview, roundLabel, onClose }) {
   const organizer = Boolean(board?.actions.manage)
 
   async function remind(target) {
-    const key = target.member || target.link
-    setReminding(key)
+    setReminding(target.link)
     try {
-      if (target.member) await remindInterviewReviewer(interview.public_id, target.member)
-      else await remindApplicationReviewLink(interview.application_public_id, target.link)
+      await remindApplicationReviewLink(interview.application_public_id, target.link)
       toast.success(m.interview_reviews_reminded())
       refresh()
       return true

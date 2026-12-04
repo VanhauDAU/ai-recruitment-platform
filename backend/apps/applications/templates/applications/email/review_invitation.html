@@ -4,8 +4,12 @@
   {% if company %}{% include "emails/_company.html" %}{% endif %}
   <h1 style="margin:0 0 16px;font-size:20px;line-height:28px;font-weight:700;color:#111827">{{ title }}</h1>
   <p style="margin:0 0 14px">{% blocktranslate trimmed with name=reviewer_name %}Xin chào <strong>{{ name }}</strong>,{% endblocktranslate %}</p>
-  {% if reminder %}
+  {% if kind == "reminder" %}
     <p style="margin:0 0 14px">{% translate "Bạn chưa gửi phiếu đánh giá cho buổi phỏng vấn dưới đây. Nhận xét của bạn giúp công ty ra quyết định sớm cho ứng viên." %}</p>
+  {% elif kind == "rescheduled" %}
+    <p style="margin:0 0 14px">{% translate "Buổi phỏng vấn bạn được mời đánh giá đã đổi sang giờ mới dưới đây. Link chấm của bạn giữ nguyên." %}</p>
+  {% elif kind == "cancelled" %}
+    <p style="margin:0 0 14px">{% translate "Buổi phỏng vấn bạn được mời đánh giá đã bị hủy. Link chấm của buổi này không còn dùng được, bạn không cần làm gì thêm." %}</p>
   {% else %}
     <p style="margin:0 0 14px">{% blocktranslate trimmed with inviter=inviter_name company=company_name %}<strong>{{ inviter }}</strong> ({{ company }}) mời bạn đánh giá một ứng viên trên ProCV. Bạn không cần tài khoản.{% endblocktranslate %}</p>
   {% endif %}
@@ -13,9 +17,11 @@
     {% translate "Vị trí" as label %}{% include "emails/_detail_row.html" with value=job_title first=True %}
     {% if round_name %}{% translate "Vòng phỏng vấn" as label %}{% include "emails/_detail_row.html" with value=round_name %}{% endif %}
     {% if starts_at_text %}{% translate "Thời gian phỏng vấn" as label %}{% include "emails/_detail_row.html" with value=starts_at_text %}{% endif %}
-    {% translate "Link dùng được đến" as label %}{% include "emails/_detail_row.html" with value=expires_at_text %}
+    {% if action_url %}{% translate "Link dùng được đến" as label %}{% include "emails/_detail_row.html" with value=expires_at_text %}{% endif %}
   </table>
   {% if message %}{% translate "Lời nhắn" as notice_title %}{% include "emails/_notice.html" with title=notice_title body=message %}{% endif %}
+  {% if action_url %}
   {% translate "Xem CV và đánh giá" as label %}{% include "emails/_button.html" with url=action_url %}
   <p style="margin:12px 0 0;font-size:13px;line-height:20px;color:#6b7280">{% blocktranslate trimmed with time=expires_at_text %}Link dùng được đến {{ time }}. Đừng chuyển tiếp email này: ai có link đều xem được CV của ứng viên.{% endblocktranslate %}</p>
+  {% endif %}
 {% endblock %}

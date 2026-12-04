@@ -2,12 +2,14 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { getInterviewConflicts, interviewKeys, interviewTimeRange } from '@/entities/messaging/interview'
 import { m } from '@/shared/config/i18n'
-import { startOf } from './interview-form'
+import { emailProblem } from '@/shared/lib/email-input'
+import { reviewerRows, startOf } from './interview-form'
 
 export default function useInterviewConflicts(values, { duration = Number(values.duration), exclude = '' } = {}) {
   const [openedAt] = useState(() => Date.now())
   const start = startOf(values)
-  const params = { startsAt: start?.toISOString(), duration, interviewers: values.interviewers, exclude }
+  const reviewers = reviewerRows(values).map((row) => row.email).filter((email) => !emailProblem(email))
+  const params = { startsAt: start?.toISOString(), duration, reviewers, exclude }
   const query = useQuery({
     queryKey: interviewKeys.conflicts(params),
     queryFn: () => getInterviewConflicts(params),
@@ -19,10 +21,10 @@ export default function useInterviewConflicts(values, { duration = Number(values
 
 export function conflictText(item) {
   const time = interviewTimeRange(item.starts_at, (new Date(item.ends_at) - new Date(item.starts_at)) / 60_000)
-  const people = (item.colleagues || []).join(', ')
+  const people = item.reviewers.join(', ')
   if (item.includes_me && people) return m.interview_form_conflict_mine_and({ time, people })
   if (item.includes_me) return m.interview_form_conflict_mine({ time })
-  return m.interview_form_conflict({ time, people: people || item.people.join(', ') })
+  return m.interview_form_conflict({ time, people, job: item.job_title, organizer: item.organizer })
 }
 
 export function slotConflicts(conflicts, starts, duration) {

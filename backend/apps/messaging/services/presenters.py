@@ -13,7 +13,7 @@ from apps.employers.models import recruiter_on_duty
 from apps.jobs.services import salary_text
 from common.storage.media import media_url_from_value
 
-from ..domain import REVIEWER_ACCESS, InterviewAccess, Role
+from ..domain import InterviewAccess, Role
 from ..models import InterviewAppointment, Message
 
 CANDIDATE_STATUS_LABELS = {
@@ -172,11 +172,6 @@ def _recruiter_actions(interview, now):
     }
 
 
-CV_READER_STATUSES = (
-    InterviewAppointment.Status.PROPOSED,
-    InterviewAppointment.Status.ACCEPTED,
-    InterviewAppointment.Status.RESCHEDULE_REQUESTED,
-)
 NO_RECRUITER_ACTIONS = dict.fromkeys(('cancel', 'reschedule', 'edit', 'decide'), False)
 ROUND_ACTIONS = ('end', 'review', 'invite_reviewers', 'proxy_review')
 
@@ -200,8 +195,7 @@ def present_calendar_interview(interview, viewer, now=None):
     """Buổi hẹn trên trang lịch NTD.
 
     Chỉ người tổ chức (người đăng tin) thấy email ứng viên, mã hồ sơ, hội thoại và các
-    thao tác với lịch. Người phỏng vấn kết thúc sớm/chấm được ngay trên khung xem nhanh;
-    owner xem cả công ty nhận bản rút gọn, chỉ đọc, kèm cờ ``organizer_unavailable`` khi
+    thao tác với lịch; HR khác xem cả công ty nhận bản rút gọn, chỉ đọc, kèm cờ ``organizer_unavailable`` khi
     người tổ chức đã rời công ty hoặc bị khóa (cần bàn giao, ADR-0043).
     """
     now = now or timezone.now()
@@ -209,10 +203,10 @@ def present_calendar_interview(interview, viewer, now=None):
     organizer = conversation.job.posted_by
     access = _calendar_access(interview, viewer)
     is_organizer = access == InterviewAccess.ORGANIZER
-    reads_cv = access in REVIEWER_ACCESS and interview.status in CV_READER_STATUSES
     candidate = conversation.candidate
     return {
         **_interview_fields(interview, now),
+        'internal_note': interview.internal_note,
         'access': str(access),
         'candidate': {
             'name': candidate.full_name or _('Ứng viên'),
@@ -222,11 +216,16 @@ def present_calendar_interview(interview, viewer, now=None):
         'job': {'public_id': conversation.job.public_id, 'title': conversation.job.title},
         'organizer': _person(organizer) if organizer else None,
         'organizer_unavailable': not recruiter_on_duty(organizer, conversation.company_id),
-        'interviewers': [_person(user) for user in interview.interviewers.all()],
+        'reviewers': [
+            {
+                'name': link.reviewer_name,
+                'email': link.email if is_organizer else None,
+                'reviewed': hasattr(link, 'review'),
+            }
+            for link in interview.live_links
+        ],
         'reviews': _review_state(interview),
-        'application_public_id': interview.application.public_id
-        if is_organizer or reads_cv
-        else None,
+        'application_public_id': interview.application.public_id if is_organizer else None,
         'application_status': interview.application.status if is_organizer else None,
         'conversation_public_id': conversation.public_id if is_organizer else None,
         'actions': {
@@ -282,6 +281,7 @@ def _interview(interview, role):
             and interview.starts_at > now,
         },
         'application_public_id': interview.application.public_id if is_recruiter else None,
+        'internal_note': interview.internal_note if is_recruiter else None,
     }
 
 

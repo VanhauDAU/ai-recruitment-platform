@@ -45,7 +45,6 @@ def message_preview(body):
     return text if len(text) <= PREVIEW_CHARS else f'{text[: PREVIEW_CHARS - 1]}…'
 
 
-MAX_INTERVIEWERS = 10
 MAX_BATCH_INTERVIEWS = 20
 MAX_CALENDAR_RANGE_DAYS = 92
 
@@ -86,11 +85,7 @@ class InterviewAccess(StrEnum):
     """Quan hệ của một NTD với một buổi hẹn."""
 
     ORGANIZER = 'organizer'
-    INTERVIEWER = 'interviewer'
     COMPANY = 'company'
-
-
-REVIEWER_ACCESS = (InterviewAccess.ORGANIZER, InterviewAccess.INTERVIEWER)
 
 
 def interview_round_actions(
@@ -98,9 +93,9 @@ def interview_round_actions(
 ):
     """Thao tác kết thúc sớm và chấm theo vòng; ``open_application``: hồ sơ chưa có kết quả.
 
-    - Kết thúc: buổi đã nhận, đang diễn ra; người tổ chức hoặc người phỏng vấn.
-    - Chấm trong ProCV: buổi đã nhận và đã tới giờ bắt đầu, để người phỏng vấn ghi nhận xét
-      ngay trong buổi; người dự buổi (owner chỉ xem).
+    - Kết thúc: buổi đã nhận, đang diễn ra; người tổ chức.
+    - Chấm trong ProCV: buổi đã nhận và đã tới giờ bắt đầu, để người tổ chức ghi nhận xét
+      ngay trong buổi (owner chỉ xem).
     - Mời chấm (link cá nhân cho đồng nghiệp hoặc người ngoài): người tổ chức, từ lúc đặt
       lịch, để người chấm đọc CV trước buổi.
     - Nhập thay: người tổ chức, sau buổi.
@@ -115,8 +110,8 @@ def interview_round_actions(
         and accepted
         and not ended_early
         and starts_at <= now < ends_at
-        and access in (InterviewAccess.ORGANIZER, InterviewAccess.INTERVIEWER),
-        'review': open_application and accepted and started and access in REVIEWER_ACCESS,
+        and organizer,
+        'review': open_application and accepted and started and organizer,
         'invite_reviewers': open_application and organizer and live,
         'proxy_review': open_application and organizer and accepted and ended,
     }

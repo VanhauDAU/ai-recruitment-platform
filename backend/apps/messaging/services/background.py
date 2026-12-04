@@ -118,7 +118,6 @@ def send_interview_reminders(now=None):
             'conversation__candidate',
             'application',
         )
-        .prefetch_related('interviewers')
         .filter(status=InterviewAppointment.Status.ACCEPTED, starts_at__gt=now)
         .exclude(application__status__in=Application.TERMINAL_STATUSES)
     )

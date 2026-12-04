@@ -7,8 +7,8 @@ from common.db.public_id import generate_public_id
 
 
 class ApplicationReviewLink(models.Model):
-    """A personal, revocable bearer link for someone who scores an application without
-    attending the interview: a colleague (``recipient``) or an outsider (name, email).
+    """A personal, revocable bearer link for anyone but the job's owner who scores an
+    application or a round: colleague or outsider alike, identified by name and email.
 
     Only the SHA-256 of the token is stored. The token is derived as HMAC(SECRET_KEY,
     nonce) (12 base62 characters; older links 43), so a reminder can carry the same
@@ -33,13 +33,6 @@ class ApplicationReviewLink(models.Model):
         null=True,
         blank=True,
         related_name='review_links',
-    )
-    recipient = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='application_review_links',
     )
     reviewer_name = models.CharField(max_length=120)
     email = models.EmailField(blank=True)
@@ -70,7 +63,7 @@ class ApplicationReviewLink(models.Model):
 
 class ApplicationReview(models.Model):
     """One scorecard: through a personal link (editable until expiry), by a member in the
-    app (the recruiter for screening, the organizer and interviewers for a round), or
+    app (the job owner, for screening or a round), or
     entered by the recruiter on someone's behalf."""
 
     class Source(models.TextChoices):

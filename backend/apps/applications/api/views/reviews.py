@@ -6,13 +6,14 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema, inline_serializer
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import permissions, serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.api.permissions import IsEmployer
+from apps.employers.models import recruiter_company_role
 from apps.employers.services import ensure_recruiter_candidate_data_access
 from common.api.throttling import (
     ClientIPScopedRateThrottle,
@@ -25,6 +26,7 @@ from ...selectors import (
     employer_application_queryset,
     recruiter_review_links_queryset,
     recruiter_reviews_queryset,
+    review_contacts,
 )
 from ...services import (
     ReviewLinkRejected,
@@ -32,15 +34,14 @@ from ...services import (
     ReviewNotOpen,
     delete_screening_proxy_review,
     invite_reviewers,
-    link_url,
     open_review_link,
-    recipient_review_link,
     remind_application_review_link,
     review_link_cv_file,
     review_page_url,
     revoke_review_link,
     save_screening_proxy_review,
     save_screening_review,
+    send_application_review_link,
     submit_review,
 )
 from ..serializers.reviews import (
@@ -164,6 +165,56 @@ class RecruiterReviewLinkRemindView(APIView):
         application = _application(request, public_id)
         try:
             remind_application_review_link(
+                application, link_public_id=link_public_id, actor=request.user
+            )
+        except ReviewLinkUnavailable as error:
+            raise Http404 from error
+        except ReviewLinkRejected as error:
+            raise ValidationError({'detail': str(error)}) from error
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(
+    tags=['applications'],
+    summary='Gợi ý người ngoài công ty từng được mời chấm (tên, email)',
+    parameters=[OpenApiParameter('q', str)],
+    responses={
+        200: inline_serializer(
+            'ReviewContact',
+            {
+                'name': serializers.CharField(),
+                'email': serializers.EmailField(),
+                'last_invited_at': serializers.DateTimeField(),
+            },
+            many=True,
+        )
+    },
+)
+class RecruiterReviewContactsView(APIView):
+    permission_classes = [IsEmployer]
+
+    def get(self, request):
+        company_id, _role = recruiter_company_role(request.user)
+        if company_id is None:
+            return Response([])
+        return Response(review_contacts(company_id, request.query_params.get('q', '')))
+
+
+@extend_schema(
+    tags=['applications'],
+    summary='Gửi link chấm đã có (tạo khi xuất lịch hoặc mời trước) qua email/thông báo',
+    request=None,
+    responses={204: None},
+)
+class RecruiterReviewLinkSendView(APIView):
+    throttle_classes = with_default_throttles(WriteScopedRateThrottle)
+    throttle_scope = 'review_link_create'
+    permission_classes = [IsEmployer]
+
+    def post(self, request, public_id, link_public_id):
+        application = _application(request, public_id)
+        try:
+            send_application_review_link(
                 application, link_public_id=link_public_id, actor=request.user
             )
         except ReviewLinkUnavailable as error:
@@ -332,42 +383,6 @@ class RecruiterScreeningProxyReviewView(APIView):
         except ReviewLinkUnavailable as error:
             raise Http404 from error
         return Response(status=status.HTTP_204_NO_CONTENT)
-
-
-@extend_schema(tags=['applications'])
-class RecipientReviewLinkView(APIView):
-    """Đồng nghiệp nhận link mở thông báo: trả link chấm cá nhân của họ (ADR-0043)."""
-
-    permission_classes = [IsEmployer]
-
-    @extend_schema(
-        summary='Link chấm mà người gọi là người nhận',
-        responses={
-            200: inline_serializer(
-                'RecipientReviewLink',
-                {
-                    'url': serializers.URLField(),
-                    'candidate_name': serializers.CharField(),
-                    'job_title': serializers.CharField(),
-                    'round_name': serializers.CharField(allow_null=True),
-                },
-            )
-        },
-    )
-    def get(self, request, link_public_id):
-        try:
-            link = recipient_review_link(request.user, link_public_id)
-        except ReviewLinkUnavailable as error:
-            raise Http404 from error
-        application = link.application
-        return Response(
-            {
-                'url': link_url(link),
-                'candidate_name': application.candidate.full_name or '',
-                'job_title': application.job.title,
-                'round_name': link.interview.round_name if link.interview else None,
-            }
-        )
 
 
 class PublicApplicationReviewView(APIView):

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calendarLinkOf, isReviewStage, splitRounds } from './interview-rounds'
+import { calendarLinkOf, isReviewStage, roundsForDisplay, splitRounds } from './interview-rounds'
 
 const at = (day, status, display_status) => ({ public_id: `itv_${day}`, starts_at: new Date(2026, 11, day, 9).toISOString(), status, display_status })
 
@@ -15,6 +15,21 @@ describe('interview rounds', () => {
     expect(replaced.map((item) => item.public_id)).toEqual(['itv_3'])
     expect(next.public_id).toBe('itv_5')
     expect(splitRounds([at(1, 'accepted', 'done')]).next).toBeNull()
+  })
+
+  it('shows upcoming rounds soonest first, then past rounds newest first, keeping round numbers', () => {
+    const { rounds } = splitRounds([
+      at(1, 'accepted', 'done'),
+      at(10, 'proposed', 'awaiting'),
+      at(7, 'accepted', 'confirmed'),
+      at(3, 'cancelled', 'cancelled'),
+    ])
+    expect(roundsForDisplay(rounds).map(({ interview, number }) => [interview.public_id, number])).toEqual([
+      ['itv_7', 3],
+      ['itv_10', 4],
+      ['itv_3', 2],
+      ['itv_1', 1],
+    ])
   })
 
   it('points at the interview on the calendar without opening it', () => {

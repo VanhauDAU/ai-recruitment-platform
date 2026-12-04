@@ -25,6 +25,7 @@ python-decouple==3.8
 django-storages[s3]==1.14.6
 Pillow==13.0.0
 openpyxl==3.1.5
+segno==1.6.6
 playwright==1.65.2
 pypdfium2==4.30.0
 pypdf==6.21.4

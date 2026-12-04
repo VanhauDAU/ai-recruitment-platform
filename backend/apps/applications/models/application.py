@@ -183,13 +183,7 @@ class Application(models.Model):
         return self.interview_ended_at or self.interviewed_at
 
 
-CV_READER_ROUND_STATUSES = ('proposed', 'accepted', 'reschedule_requested')
-
-
 def cv_reader_scope(user):
-    """Điều kiện hồ sơ ``user`` được đọc CV trong ProCV: người đăng tin, hoặc người phỏng vấn
-    của một vòng còn hiệu lực (ADR-0042/0043; người chỉ chấm đọc CV qua link cá nhân).
-    Dùng chung cho API CV và ảnh trong CV."""
-    return models.Q(job__posted_by=user) | models.Q(
-        interviews__status__in=CV_READER_ROUND_STATUSES, interviews__interviewers=user
-    )
+    """Điều kiện hồ sơ ``user`` được đọc CV trong ProCV: người đăng tin;
+    người khác đọc CV qua link chấm cá nhân (ADR-0045). Dùng chung cho API CV và ảnh trong CV."""
+    return models.Q(job__posted_by=user)

@@ -182,11 +182,6 @@ export async function deleteProxyScreeningReview(publicId, reviewId) {
   await api.delete(`/employer/applications/${publicId}/reviews/${reviewId}/`)
 }
 
-export async function getMyReviewLink(linkId) {
-  const { data } = await api.get(`/employer/review-links/${linkId}/`)
-  return data
-}
-
 export async function revokeApplicationReviewLink(publicId, linkId) {
   const { data } = await api.post(`/employer/applications/${publicId}/review-links/${linkId}/revoke/`)
   return data
@@ -266,5 +261,14 @@ export async function getMyConnectionInvitations() {
 
 export async function respondToConnectionInvitation(publicId, accept) {
   const { data } = await api.post(`/candidate/connection-invitations/${publicId}/respond/`, { accept })
+  return data
+}
+
+export async function sendApplicationReviewLink(publicId, linkId) {
+  await api.post(`/employer/applications/${publicId}/review-links/${linkId}/send/`)
+}
+
+export async function getReviewContacts(query = '') {
+  const { data } = await api.get('/employer/review-contacts/', { params: query ? { q: query } : {} })
   return data
 }

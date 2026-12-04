@@ -1,10 +1,9 @@
 import { getLocale, m } from '@/shared/config/i18n'
 
-export function addressName(name, { colleague = false } = {}) {
+export function addressName(name) {
   const clean = String(name ?? '').split(/\s[—–-]\s|,|\(/)[0].trim()
   if (!clean || getLocale() !== 'vi') return clean
   const words = clean.split(/\s+/)
-  if (colleague) return words.length > 1 ? words.at(-1) : clean
   const kinship = m.review_invite_kinship_words().split(' ')
   return kinship.includes(words[0].toLowerCase()) ? [words[0].toLowerCase(), ...words.slice(1)].join(' ') : clean
 }

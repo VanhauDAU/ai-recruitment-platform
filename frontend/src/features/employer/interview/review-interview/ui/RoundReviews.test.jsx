@@ -9,15 +9,15 @@ const api = vi.hoisted(() => ({
   endInterview: vi.fn(),
   getInterviewReviews: vi.fn(),
   saveMyInterviewReview: vi.fn(),
-  remindInterviewReviewer: vi.fn(),
 }))
+const linkApi = vi.hoisted(() => ({ remindApplicationReviewLink: vi.fn() }))
 vi.mock('@/entities/messaging/interview', async (importOriginal) => ({ ...(await importOriginal()), ...api }))
+vi.mock('@/entities/application/application/api/application.api', async (importOriginal) => ({ ...(await importOriginal()), ...linkApi }))
 
 const INTERVIEW = {
   public_id: 'itv_1',
   application_public_id: 'app_1',
   display_status: 'done',
-  interviewers: [{ public_id: 'u_lan', name: 'Lan' }],
   reviews: { count: 1, mine: false },
   actions: {},
 }
@@ -38,14 +38,9 @@ function board(overrides = {}) {
     summary: { total: 1, by_recommendation: { yes: 1 }, average_rating: 4 },
     results: [REVIEW],
     mine: null,
-    hidden_count: 0,
-    members: [
-      { public_id: 'u_me', name: 'Hậu', email: 'hau@example.com', position: 'HR', access: 'organizer', reviewed: false, is_me: true },
-      { public_id: 'u_lan', name: 'Lan', email: 'lan@example.com', position: 'Tech lead', access: 'interviewer', reviewed: false, is_me: false },
-    ],
     links: [
       { public_id: 'rvl_1', reviewer_name: 'Anh Tuấn', email: 'tuan@example.com', status: 'active', has_review: true, open_count: 1 },
-      { public_id: 'rvl_2', reviewer_name: 'Mai', recipient: 'u_mai', recipient_position: 'HR', email: '', status: 'active', has_review: false, url: 'https://procv.site/tuyendung/d/abc' },
+      { public_id: 'rvl_2', reviewer_name: 'Sếp C', email: 'sep.c@partner.vn', status: 'active', has_review: false, url: 'https://procv.site/tuyendung/d/abc' },
     ],
     actions: { proxy_review: true, manage: true },
     ...overrides,
@@ -61,33 +56,28 @@ async function openDetails(user) {
 
 describe('RoundReviewsSummary', () => {
   beforeEach(() => {
-    Object.values(api).forEach((fn) => fn.mockReset())
-    api.remindInterviewReviewer.mockResolvedValue(undefined)
+    Object.values({ ...api, ...linkApi }).forEach((fn) => fn.mockReset())
+    linkApi.remindApplicationReviewLink.mockResolvedValue(undefined)
   })
 
-  it('shows progress, reviews and reminds a colleague who has not scored', async () => {
+  it('shows progress, reviews and reminds a reviewer who has not scored by link', async () => {
     const user = userEvent.setup()
     api.getInterviewReviews.mockResolvedValue(board())
     renderUi(<RoundReviewsSummary interview={INTERVIEW} roundLabel="Vòng 1" />)
 
-    expect(await screen.findByText('1/4 người')).toBeInTheDocument()
+    expect(await screen.findByText('1/2 người')).toBeInTheDocument()
     expect(screen.getByText('Nên tuyển · 1')).toBeInTheDocument()
     expect(screen.queryByText('Nắm vững Django')).not.toBeInTheDocument()
 
     const dialog = await openDetails(user)
     expect(await within(dialog).findByText('Nắm vững Django')).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Người chấm (4)' }))
-    const lan = within(dialog).getByText('Lan').closest('li')
-    expect(lan).toHaveTextContent('Tech lead')
-    expect(lan).toHaveTextContent('lan@example.com')
-    const me = within(dialog).getByText(/Hậu/).closest('li')
-    expect(me).toHaveTextContent('bạn')
-    expect(within(me).queryByRole('button', { name: 'Nhắc' })).not.toBeInTheDocument()
-    const mai = within(dialog).getByText('Mai').closest('li')
-    expect(mai).toHaveTextContent('Đồng nghiệp · link cá nhân · HR')
-    expect(within(mai).getByRole('button', { name: 'Sao chép link' })).toBeInTheDocument()
-    await user.click(within(lan).getByRole('button', { name: 'Nhắc' }))
-    await waitFor(() => expect(api.remindInterviewReviewer).toHaveBeenCalledWith('itv_1', 'u_lan'))
+    await user.click(within(dialog).getByRole('button', { name: 'Người chấm (2)' }))
+    const boss = within(dialog).getByText('Sếp C').closest('li')
+    expect(boss).toHaveTextContent('Link chấm qua email')
+    expect(boss).toHaveTextContent('sep.c@partner.vn')
+    expect(within(boss).getByRole('button', { name: 'Sao chép link' })).toBeInTheDocument()
+    await user.click(within(boss).getByRole('button', { name: 'Nhắc' }))
+    await waitFor(() => expect(linkApi.remindApplicationReviewLink).toHaveBeenCalledWith('app_1', 'rvl_2'))
     expect(within(dialog).getByRole('button', { name: 'Nhập đánh giá thay' })).toBeInTheDocument()
   })
 
@@ -97,29 +87,22 @@ describe('RoundReviewsSummary', () => {
     renderUi(<RoundReviewsSummary interview={INTERVIEW} roundLabel="Vòng 1" />)
 
     const dialog = await openDetails(user)
-    await user.click(await within(dialog).findByRole('button', { name: 'Người chấm (4)' }))
-    const mai = within(dialog).getByText('Mai').closest('li')
-    expect(within(mai).getByRole('button', { name: 'Sao chép link' })).toBeInTheDocument()
-    expect(within(mai).getByRole('button', { name: 'Nhắc' })).toBeInTheDocument()
+    await user.click(await within(dialog).findByRole('button', { name: 'Người chấm (2)' }))
+    const boss = within(dialog).getByText('Sếp C').closest('li')
+    expect(within(boss).getByRole('button', { name: 'Sao chép link' })).toBeInTheDocument()
+    expect(within(boss).getByRole('button', { name: 'Nhắc' })).toBeInTheDocument()
     expect(within(dialog).queryByRole('button', { name: 'Nhập đánh giá thay' })).not.toBeInTheDocument()
   })
 
-  it('hides other scorecards and organizer tools from an interviewer who has not scored yet', async () => {
+  it('gives another HR the cards read-only, without links or organizer tools', async () => {
     const user = userEvent.setup()
-    api.getInterviewReviews.mockResolvedValue(board({
-      summary: { total: 0, by_recommendation: {}, average_rating: null },
-      results: [],
-      hidden_count: 1,
-      links: [],
-      actions: { proxy_review: false, manage: false },
-    }))
+    api.getInterviewReviews.mockResolvedValue(board({ links: [], actions: { proxy_review: false, manage: false } }))
     renderUi(<RoundReviewsSummary interview={INTERVIEW} roundLabel="Vòng 1" />)
 
-    expect(await screen.findByText('1 phiếu ẩn đến khi bạn gửi phiếu')).toBeInTheDocument()
-    await openDetails(user)
-    expect(await screen.findByText('Gửi phiếu của bạn để xem 1 phiếu của người khác.')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Nhắc' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Nhập đánh giá thay' })).not.toBeInTheDocument()
+    const dialog = await openDetails(user)
+    expect(await within(dialog).findByText('Nắm vững Django')).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Nhắc' })).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Nhập đánh giá thay' })).not.toBeInTheDocument()
   })
 })
 

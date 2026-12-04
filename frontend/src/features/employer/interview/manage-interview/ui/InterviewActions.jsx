@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { EllipsisIcon } from 'lucide-react'
 import { useState } from 'react'
 import { applicationKeys, decideApplicationStatus } from '@/entities/application/application'
 import { conversationKeys, storeThreadMessage } from '@/entities/messaging/conversation'
@@ -17,7 +18,7 @@ import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { toast } from '@/shared/lib/toast'
 import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
-import { Button, Dialog, Field, LinkButton, Textarea } from '@/shared/ui/core'
+import { Button, Dialog, Field, IconButton, LinkButton, Menu, Textarea } from '@/shared/ui/core'
 
 const NOTE_MAX = 500
 
@@ -28,6 +29,7 @@ export default function InterviewActions({
   onReschedule,
   onEdit,
   showCalendar = true,
+  menu = false,
   children = null,
 }) {
   const queryClient = useQueryClient()
@@ -90,10 +92,20 @@ export default function InterviewActions({
 
   const live = isLiveInterview(interview)
   const joinable = live && interview.mode === 'online' && interview.meeting_url
+  const rescheduleRequested = interview.status === 'reschedule_requested'
+  const reschedule = actions.reschedule && onReschedule ? () => onReschedule(interview) : null
+  const edit = actions.edit && onEdit ? () => onEdit(interview) : null
+  const addToCalendar = showCalendar && live ? () => download.mutate() : null
+  const secondary = [
+    reschedule && !rescheduleRequested && { key: 'reschedule', label: m.interview_reschedule(), onSelect: reschedule },
+    edit && { key: 'edit', label: m.interview_edit(), onSelect: edit },
+    addToCalendar && { key: 'calendar', label: m.interview_add_to_calendar(), disabled: download.isPending, onSelect: addToCalendar },
+    actions.cancel && { key: 'cancel', label: m.interview_cancel(), danger: true, onSelect: () => setCancelling(true) },
+  ].filter(Boolean)
   if (!children && !actions.cancel && !actions.decide && !actions.reschedule && !actions.edit && !joinable && !showCalendar) return null
 
   return (
-    <div className="iv-stub__actions">
+    <div className="iv-stub__actions" data-menu={menu || undefined}>
       {children}
       {actions.decide && (
         <>
@@ -102,16 +114,28 @@ export default function InterviewActions({
         </>
       )}
       {joinable && <LinkButton variant="link" href={interview.meeting_url}>{m.interview_join()}</LinkButton>}
-      {actions.reschedule && onReschedule && (
-        <Button variant={interview.status === 'reschedule_requested' ? 'link' : 'ghost'} onClick={() => onReschedule(interview)}>
-          {m.interview_reschedule()}
-        </Button>
+      {menu ? (
+        <>
+          {rescheduleRequested && reschedule && <Button variant="link" onClick={reschedule}>{m.interview_reschedule()}</Button>}
+          {secondary.length > 0 && (
+            <Menu
+              trigger={<IconButton className="iv-stub__more" label={m.interview_more_actions()}><EllipsisIcon aria-hidden /></IconButton>}
+              items={secondary}
+            />
+          )}
+        </>
+      ) : (
+        <>
+          {reschedule && (
+            <Button variant={rescheduleRequested ? 'link' : 'ghost'} onClick={reschedule}>{m.interview_reschedule()}</Button>
+          )}
+          {edit && <Button variant="ghost" onClick={edit}>{m.interview_edit()}</Button>}
+          {addToCalendar && (
+            <Button variant="ghost" loading={download.isPending} onClick={addToCalendar}>{m.interview_add_to_calendar()}</Button>
+          )}
+          {actions.cancel && <Button variant="ghost" danger onClick={() => setCancelling(true)}>{m.interview_cancel()}</Button>}
+        </>
       )}
-      {actions.edit && onEdit && <Button variant="ghost" onClick={() => onEdit(interview)}>{m.interview_edit()}</Button>}
-      {showCalendar && live && (
-        <Button variant="ghost" loading={download.isPending} onClick={() => download.mutate()}>{m.interview_add_to_calendar()}</Button>
-      )}
-      {actions.cancel && <Button variant="ghost" danger onClick={() => setCancelling(true)}>{m.interview_cancel()}</Button>}
       <ConfirmActionModal
         open={Boolean(deciding)}
         danger={deciding === 'rejected'}
@@ -119,7 +143,7 @@ export default function InterviewActions({
         description={(
           <>
             {m.interview_decide_text({ name: candidateName })}
-            {board && <span className="mt-2 block">{m.interview_decide_reviews({ count: board.results.length + board.hidden_count })}</span>}
+            {board && <span className="mt-2 block">{m.interview_decide_reviews({ count: board.results.length })}</span>}
             {pending > 0 && <span className="mt-1 block text-warning">{m.interview_decide_reviews_pending({ count: pending })}</span>}
             {toCancel.length > 0 && (
               <span className="mt-2 block text-warning">

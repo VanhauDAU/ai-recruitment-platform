@@ -12,22 +12,23 @@ from rest_framework.exceptions import APIException, NotFound, ValidationError
 from apps.applications.models import Application, ApplicationReviewLink
 from apps.applications.services import (
     InvalidApplicationStatusTransition,
+    ReviewLinkRejected,
     change_application_status,
+    enqueue_review_link_email,
+    invite_reviewers,
     record_interview_end,
     round_link_expiry,
 )
-from apps.employers.services import CandidateDataBlocked, ensure_recruiter_candidate_data_access
+from apps.employers.services import ensure_recruiter_candidate_data_access
 
-from ..domain import MAX_INTERVIEWERS, Role, SystemEvent
-from ..models import InterviewAppointment, Message, company_colleagues
+from ..domain import Role, SystemEvent
+from ..models import InterviewAppointment, Message
 from .conversations import start_recruiter_conversation
 from .messages import append_message, ensure_can_send, lock_conversation
 from .notifications import (
     CANDIDATE_INTERVIEWS_PATH,
     enqueue_interview_calendar,
     notify_candidate_interview,
-    notify_interviewers,
-    notify_member_left,
     notify_recruiter_interview,
 )
 from .realtime import push_message
@@ -83,29 +84,6 @@ def _invite(application, recruiter):
     return True
 
 
-def eligible_colleagues(recruiter, public_ids, *, field='interviewers'):
-    """Đồng nghiệp cùng công ty, đang hoạt động, được xem dữ liệu ứng viên (lỗi gắn ``field``)."""
-    ids = [value for value in dict.fromkeys(public_ids or []) if value]
-    if len(ids) > MAX_INTERVIEWERS:
-        raise ValidationError(
-            {field: _('Mời tối đa %(count)s người phỏng vấn.') % {'count': MAX_INTERVIEWERS}}
-        )
-    users = list(company_colleagues(recruiter).filter(public_id__in=ids))
-    if len(users) != len(ids):
-        raise ValidationError({field: _('Chỉ mời được đồng nghiệp đang hoạt động trong công ty.')})
-    for user in users:
-        try:
-            ensure_recruiter_candidate_data_access(user)
-        except CandidateDataBlocked as error:
-            raise ValidationError(
-                {
-                    field: _('%(name)s chưa đủ điều kiện xem dữ liệu ứng viên.')
-                    % {'name': user.full_name or user.email}
-                }
-            ) from error
-    return users
-
-
 def _validate_place(mode, location, meeting_url):
     if mode == InterviewAppointment.Mode.ONLINE and not meeting_url:
         raise ValidationError({'meeting_url': _('Hãy nhập link họp trực tuyến.')})
@@ -128,17 +106,38 @@ def sync_interview_end(application_id):
 
 
 def _move_round_reviewers(old, new):
-    """Đổi giờ: link chấm còn hiệu lực của vòng (người chỉ chấm) đi theo vòng mới."""
-    ApplicationReviewLink.objects.filter(interview=old, revoked_at__isnull=True).update(
+    """Đổi giờ: link chấm còn hiệu lực của vòng đi theo vòng mới; người chấm được báo giờ mới
+    qua email, link giữ nguyên."""
+    links = list(ApplicationReviewLink.objects.filter(interview=old, revoked_at__isnull=True))
+    ApplicationReviewLink.objects.filter(pk__in=[link.pk for link in links]).update(
         interview=new, expires_at=round_link_expiry(new)
     )
+    for link in links:
+        if link.email:
+            enqueue_review_link_email(link, kind='rescheduled')
 
 
 def _revoke_round_links(interview):
-    """Hủy buổi: link chấm của vòng không còn dùng được."""
-    ApplicationReviewLink.objects.filter(interview=interview, revoked_at__isnull=True).update(
+    """Hủy buổi hoặc ứng viên từ chối: thu hồi link chấm của vòng và báo người chấm qua email."""
+    links = list(ApplicationReviewLink.objects.filter(interview=interview, revoked_at__isnull=True))
+    ApplicationReviewLink.objects.filter(pk__in=[link.pk for link in links]).update(
         revoked_at=timezone.now()
     )
+    for link in links:
+        if link.email:
+            enqueue_review_link_email(link, kind='cancelled')
+
+
+def _invite_round_reviewers(recruiter, interview, reviewers):
+    """Người chấm nhập ở form đặt lịch: một link email cho vòng, cùng luồng "Mời đánh giá"."""
+    if not reviewers:
+        return
+    try:
+        invite_reviewers(
+            interview.application, actor=recruiter, interview=interview, outsiders=reviewers
+        )
+    except ReviewLinkRejected as error:
+        raise ValidationError({'reviewers': str(error)}) from error
 
 
 def _replaced_round(application, public_id):
@@ -177,7 +176,6 @@ def _propose(recruiter, conversation, data):
     if data['starts_at'] < timezone.now() + MIN_LEAD:
         raise ValidationError({'starts_at': _('Giờ hẹn phải ở tương lai.')})
     _validate_place(data['mode'], data.get('location'), data.get('meeting_url'))
-    interviewers = eligible_colleagues(recruiter, data.get('interviewers'))
     replaced = _replaced_round(application, data.get('replaces'))
     _ensure_no_overlap(application, data['starts_at'], data['duration_minutes'], replaced)
     invited = _invite(application, recruiter)
@@ -196,8 +194,8 @@ def _propose(recruiter, conversation, data):
         location=data.get('location', ''),
         meeting_url=data.get('meeting_url', ''),
         note=data.get('note', ''),
+        internal_note=data.get('internal_note', ''),
     )
-    interview.interviewers.set(interviewers)
     if replaced:
         _move_round_reviewers(replaced, interview)
     message = append_message(
@@ -214,7 +212,7 @@ def _propose(recruiter, conversation, data):
             enqueue_interview_calendar(replaced, cancelled=True)
     if not invited:
         notify_candidate_interview(conversation, interview, scheduled=True)
-    notify_interviewers(interview, interviewers, event='assigned', actor=recruiter)
+    _invite_round_reviewers(recruiter, interview, data.get('reviewers'))
     return message
 
 
@@ -246,7 +244,7 @@ def _error_text(error):
 
 def schedule_interviews_for_applications(recruiter, slots, data):
     """Đặt lịch cho nhiều hồ sơ một lần (trang lịch): ``slots`` là ``[(hồ sơ, giờ bắt đầu)]``,
-    ``data`` là phần chung (thời lượng, hình thức, nơi/link, người phỏng vấn, ghi chú).
+    ``data`` là phần chung (thời lượng, hình thức, nơi/link, ghi chú).
 
     Mỗi hồ sơ một giao dịch riêng như đặt lẻ: hồ sơ lỗi (đã có kết quả, trùng giờ, bị chặn…)
     không kéo hồ sơ khác theo. Phần chung sai thì báo một lần, chưa gửi gì.
@@ -254,7 +252,6 @@ def schedule_interviews_for_applications(recruiter, slots, data):
     """
     ensure_recruiter_candidate_data_access(recruiter)
     _validate_place(data['mode'], data.get('location'), data.get('meeting_url'))
-    eligible_colleagues(recruiter, data.get('interviewers'))
     results = []
     for application_public_id, starts_at in slots:
         try:
@@ -301,7 +298,6 @@ def respond_to_interview(candidate, public_id, action, note=''):
     _push_cards(conversation, [interview])
     _system(conversation, event, Role.CANDIDATE, interview)
     notify_recruiter_interview(conversation, interview, action)
-    notify_interviewers(interview, interview.interviewers.all(), event=action)
     return interview
 
 
@@ -312,8 +308,8 @@ def _recruiter_interview(recruiter, public_id):
 
 
 def _cancel_round(interview, conversation, *, actor_role, actor=None, note=''):
-    """Hủy một vòng còn hiệu lực: thu hồi link chấm, cập nhật thẻ, báo người phỏng vấn và
-    gỡ khỏi lịch cá nhân (.ics CANCEL) nếu đã nhận. Báo ứng viên là việc của người gọi."""
+    """Hủy một vòng còn hiệu lực: thu hồi link chấm, cập nhật thẻ và gỡ khỏi lịch cá nhân
+    (.ics CANCEL) nếu đã nhận. Báo ứng viên là việc của người gọi."""
     was_accepted = interview.status == Status.ACCEPTED
     interview.status = Status.CANCELLED
     if note:
@@ -324,7 +320,6 @@ def _cancel_round(interview, conversation, *, actor_role, actor=None, note=''):
     _revoke_round_links(interview)
     _push_cards(conversation, [interview])
     _system(conversation, SystemEvent.INTERVIEW_CANCELLED, actor_role, interview)
-    notify_interviewers(interview, interview.interviewers.all(), event='cancelled', actor=actor)
     if was_accepted:
         enqueue_interview_calendar(interview, cancelled=True)
 
@@ -391,7 +386,7 @@ def close_rounds_of_closed_applications(now=None):
     return sum(close_application_rounds(pk, now) for pk in list(application_ids))
 
 
-EDITABLE_FIELDS = ('round_name', 'note', 'location', 'meeting_url')
+EDITABLE_FIELDS = ('round_name', 'note', 'internal_note', 'location', 'meeting_url')
 
 
 @transaction.atomic
@@ -415,25 +410,12 @@ def update_interview_details(recruiter, public_id, data):
         interview.ics_sequence += 1
     if changed:
         interview.save(update_fields=[*changed, 'ics_sequence', 'updated_at'])
-    added = []
-    if 'interviewers' in data:
-        before = set(interview.interviewers.values_list('pk', flat=True))
-        users = eligible_colleagues(recruiter, data['interviewers'])
-        interview.interviewers.set(users)
-        added = [user for user in users if user.pk not in before]
-    if changed or added:
+    if changed:
         _push_cards(conversation, [interview])
     if place_changed:
         notify_candidate_interview(conversation, interview, scheduled=False)
-        notify_interviewers(
-            interview, interview.interviewers.all(), event='updated', actor=recruiter
-        )
         if interview.status == Status.ACCEPTED:
             enqueue_interview_calendar(interview)
-    if added:
-        notify_interviewers(interview, added, event='assigned', actor=recruiter)
-        if interview.status == Status.ACCEPTED:
-            enqueue_interview_calendar(interview, recipients=added)
     return interview
 
 
@@ -453,30 +435,14 @@ def enqueue_close_application_rounds(application_id, delay):
 
 @transaction.atomic
 def release_departed_member(user, company_id, now=None):
-    """NTD rời công ty: gỡ khỏi người phỏng vấn của các vòng chưa kết thúc và thu hồi link
-    chấm họ là người nhận. Người tổ chức được báo để mời người khác (ADR-0043)."""
+    """NTD rời công ty: thu hồi link chấm còn hạn gửi tới email của họ ở công ty đó."""
     now = now or timezone.now()
-    rounds = [
-        item
-        for item in InterviewAppointment.objects.select_for_update(of=('self',))
-        .select_related('conversation__job__posted_by', 'conversation__candidate', 'application')
-        .filter(
-            conversation__company_id=company_id,
-            interviewers=user,
-            status__in=LIVE,
-        )
-        if item.ends_at > now
-    ]
-    for interview in rounds:
-        interview.interviewers.remove(user)
-        _push_cards(interview.conversation, [interview])
-        organizer = interview.conversation.job.posted_by
-        if organizer is not None and organizer.pk != user.pk:
-            notify_member_left(interview, organizer, user)
-    ApplicationReviewLink.objects.filter(
-        recipient=user,
+    email = (user.email or '').lower()
+    if not email:
+        return 0
+    return ApplicationReviewLink.objects.filter(
+        email=email,
         application__job__company_id=company_id,
         revoked_at__isnull=True,
         expires_at__gt=now,
     ).update(revoked_at=now)
-    return len(rounds)

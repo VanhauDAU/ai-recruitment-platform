@@ -7,7 +7,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { formatClockTime } from '@/shared/lib/date-time'
 import { toast } from '@/shared/lib/toast'
-import { Button, DatePicker, Dialog, Field, Input, Segmented, Select, Textarea, TimeField } from '@/shared/ui/core'
+import { Button, DatePicker, Dialog, Field, Segmented, Select, TimeField } from '@/shared/ui/core'
 import {
   batchPayload,
   batchSpanMinutes,
@@ -21,8 +21,9 @@ import {
 } from '../model/interview-form'
 import useInterviewConflicts, { conflictText, slotConflicts } from '../model/use-interview-conflicts'
 import BatchSlots from './BatchSlots'
-import InterviewerPicker from './InterviewerPicker'
+import InterviewExtraFields from './InterviewExtraFields'
 import InterviewPlaceFields from './InterviewPlaceFields'
+import ReviewerFields from './ReviewerFields'
 
 const TIME_ERRORS = { required: m.interview_form_starts_at_required, future: m.interview_form_starts_at_future }
 const STEPS = [
@@ -63,7 +64,6 @@ export default function BatchScheduleDialog({ target, initialDate = '', onDone, 
   const [queue, setQueue] = useState(target.applications)
   const [failures, setFailures] = useState({})
   const setValue = (key) => (value) => setValues((current) => ({ ...current, [key]: value }))
-  const set = (key) => (event) => setValue(key)(event.target.value)
   const many = queue.length > 1
   const sequence = many && values.arrangement === 'sequence'
   const starts = batchStarts(values, queue.length)
@@ -201,10 +201,7 @@ export default function BatchScheduleDialog({ target, initialDate = '', onDone, 
               </p>
             )}
             <InterviewPlaceFields values={values} errors={errors} onChange={(key, value) => setValue(key)(value)} />
-            <Field label={m.interview_form_round()}>
-              <Input value={values.roundName} maxLength={100} placeholder={m.interview_form_round_placeholder()} onChange={set('roundName')} />
-            </Field>
-            <InterviewerPicker value={values.interviewers} onChange={setValue('interviewers')} />
+            <ReviewerFields rows={values.reviewers} errors={errors.reviewers} onChange={setValue('reviewers')} />
             {clashing.length > 0 && (
               <p className="iv-form__warning" role="status">
                 <TriangleAlertIcon aria-hidden />
@@ -217,9 +214,11 @@ export default function BatchScheduleDialog({ target, initialDate = '', onDone, 
                 </span>
               </p>
             )}
-            <Field label={m.interview_form_note()} optional>
-              <Textarea value={values.note} maxLength={2000} rows={2} onChange={set('note')} placeholder={m.interview_form_note_hint()} />
-            </Field>
+            <InterviewExtraFields
+              values={values}
+              roundPlaceholder={m.interview_form_round_placeholder()}
+              onChange={(key, value) => setValue(key)(value)}
+            />
           </>
         )}
       </form>

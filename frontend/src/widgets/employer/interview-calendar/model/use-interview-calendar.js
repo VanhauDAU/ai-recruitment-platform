@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { getInterviewers, getInterviews, getInterviewSummary, interviewKeys } from '@/entities/messaging/interview'
+import { getInterviews, getInterviewSummary, interviewKeys } from '@/entities/messaging/interview'
 import { addDays, dayKey, listRange, monthGrid, monthKey, parseMonth, RANGES } from './calendar-range'
 
 export const STATUS_FILTERS = {
@@ -12,6 +12,12 @@ export const STATUS_FILTERS = {
 }
 
 const FILTER_KEYS = ['status', 'q', 'scope', 'member']
+
+function organizersOf(items = []) {
+  const found = new Map()
+  for (const item of items) if (item.organizer) found.set(item.organizer.public_id, item.organizer)
+  return [...found.values()].sort((a, b) => a.name.localeCompare(b.name))
+}
 
 export default function useInterviewCalendar() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -64,11 +70,15 @@ export default function useInterviewCalendar() {
     placeholderData: keepPreviousData,
   })
   const companyScope = summaryQuery.data?.company_scope === true
-  const membersQuery = useQuery({
-    queryKey: interviewKeys.interviewers(),
-    queryFn: getInterviewers,
-    enabled: companyScope && filterParams.scope === 'company',
-    staleTime: 5 * 60_000,
+  const teamParams = useMemo(() => {
+    const { member: _member, ...rest } = listParams
+    return rest
+  }, [listParams])
+  const teamQuery = useQuery({
+    queryKey: interviewKeys.list(teamParams),
+    queryFn: () => getInterviews(teamParams),
+    enabled: Boolean(filterParams.member),
+    placeholderData: keepPreviousData,
   })
   const focusQuery = useQuery({
     queryKey: interviewKeys.list({ interview: focusId }),
@@ -89,6 +99,10 @@ export default function useInterviewCalendar() {
   }, options)
 
   const interviews = useMemo(() => listQuery.data || [], [listQuery.data])
+  const members = useMemo(
+    () => (filterParams.scope === 'company' ? organizersOf(filterParams.member ? teamQuery.data : interviews) : []),
+    [filterParams, teamQuery.data, interviews],
+  )
   const [today] = useState(() => new Date())
 
   return {
@@ -105,7 +119,7 @@ export default function useInterviewCalendar() {
     queryParams: listParams,
     summary: summaryQuery.data,
     companyScope,
-    members: membersQuery.data || [],
+    members,
     focus: focusQuery.data?.[0] || null,
     reviewFocus: searchParams.has('review'),
     highlightId: highlight || focusId,

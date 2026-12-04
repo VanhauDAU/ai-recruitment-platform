@@ -1,0 +1,322 @@
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}">
+<head>
+<meta charset="utf-8">
+<title>{{ title }} | {{ brand }}</title>
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 10mm 11mm 12mm;
+    @bottom-left {
+      content: "{{ brand }} · {{ site }}";
+      font: 8.5px Arial, 'Helvetica Neue', sans-serif;
+      color: #6b7280;
+    }
+    @bottom-center {
+      content: "{{ title }}";
+      font: 8.5px Arial, 'Helvetica Neue', sans-serif;
+      color: #6b7280;
+    }
+    @bottom-right {
+      content: "{% translate 'Trang' %} " counter(page) " / " counter(pages);
+      font: 8.5px Arial, 'Helvetica Neue', sans-serif;
+      color: #6b7280;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: #111827;
+    font: 10px/1.42 Arial, 'Helvetica Neue', 'DejaVu Sans', 'Noto Sans', sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .brandbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 5px;
+    border-bottom: 1.5px solid #111827;
+    margin-bottom: 8px;
+  }
+  .brandbar-left { display: flex; align-items: center; gap: 10px; }
+  .brandbar img { height: 22px; width: auto; display: block; }
+  .brand-fallback { font-size: 15px; font-weight: 700; color: #111827; }
+  .brandbar-right { text-align: right; }
+  .site { font-size: 9.5px; font-weight: 700; color: #111827; }
+  .tagline { font-size: 8.5px; color: #6b7280; }
+
+  .doc-header {
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .doc-title { margin: 0 0 4px; font-size: 14.5px; font-weight: 700; color: #111827; }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 20px;
+    width: 100%;
+    font-size: 9.5px;
+    color: #374151;
+  }
+  .meta-item strong { color: #111827; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  thead { display: table-header-group; }
+  th {
+    background: #f3f4f6;
+    color: #111827;
+    font-size: 9.5px;
+    font-weight: 700;
+    text-align: left;
+    padding: 6px 7px;
+    border: 1px solid #d1d5db;
+    border-bottom: 1.5px solid #9ca3af;
+    vertical-align: middle;
+  }
+  td {
+    padding: 6px 7px;
+    border: 1px solid #d1d5db;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  tr.day-row { break-after: avoid; page-break-after: avoid; }
+  tr.day-row td {
+    background: #f9fafb;
+    color: #111827;
+    font-weight: 700;
+    font-size: 10px;
+    padding: 5px 8px;
+    border-left: 3px solid #374151;
+    border-bottom: 1px solid #9ca3af;
+  }
+  tr.slot-row { break-inside: avoid; page-break-inside: avoid; }
+
+  .primary { font-weight: 700; font-size: 10px; color: #111827; }
+  .secondary { color: #1f2937; margin-top: 2px; font-size: 9.5px; }
+  .muted { color: #4b5563; margin-top: 2px; font-size: 9px; }
+  .status-note {
+    margin-top: 2px;
+    font-size: 8.5px;
+    font-weight: 600;
+    font-style: italic;
+    color: #374151;
+  }
+  a.doc-link { color: #111827; text-decoration: underline; word-break: break-all; }
+
+  .qr-card {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+  }
+  .qr-box {
+    flex: 0 0 auto;
+    line-height: 0;
+    padding: 2px;
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 2px;
+  }
+  .qr-text { min-width: 0; font-size: 8.5px; line-height: 1.3; }
+  .qr-label { font-weight: 700; color: #111827; margin-bottom: 1px; }
+
+  .handwrite-checks {
+    font-size: 8.5px;
+    color: #374151;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    border-bottom: 1px dashed #cbd5e1;
+    white-space: nowrap;
+  }
+  .handwrite-line {
+    height: 14px;
+    border-bottom: 1px dotted #cbd5e1;
+    margin-bottom: 2px;
+  }
+  .empty-row td {
+    text-align: center;
+    font-style: italic;
+    color: #6b7280;
+    padding: 16px;
+  }
+  .footnote {
+    margin-top: 8px;
+    font-size: 8.5px;
+    font-style: italic;
+    color: #6b7280;
+  }
+</style>
+</head>
+<body>
+  <div class="brandbar">
+    <div class="brandbar-left">
+      {% if logo_data_url %}<img src="{{ logo_data_url }}" alt="{{ brand }}">{% else %}<span class="brand-fallback">{{ brand }}</span>{% endif %}
+    </div>
+    <div class="brandbar-right">
+      <div class="site">{{ site }}</div>
+      <div class="tagline">{{ tagline }}</div>
+    </div>
+  </div>
+
+  <div class="doc-header">
+    <h1 class="doc-title">{{ title }}</h1>
+    <div class="meta-grid">
+      <div class="meta-item"><strong>{% translate "Đơn vị" %}:</strong> {{ company_name }}</div>
+      <div class="meta-item"><strong>{% translate "Quy mô" %}:</strong> {{ scale_summary }}</div>
+      <div class="meta-item"><strong>{% translate "Khoảng ngày" %}:</strong> {{ period|default:"—" }}</div>
+      <div class="meta-item"><strong>{% translate "Người xuất" %}:</strong> {{ exported_by }}</div>
+      {% if recipient_label %}
+        <div class="meta-item"><strong>{% translate "Người nhận" %}:</strong> {{ recipient_label }}</div>
+      {% else %}
+        <div class="meta-item"><strong>{% translate "Mục đích" %}:</strong> {{ purpose_label }}</div>
+      {% endif %}
+      <div class="meta-item"><strong>{% translate "Xuất lúc" %}:</strong> {{ exported_at }}</div>
+    </div>
+  </div>
+
+  <table>
+    <colgroup>
+      {% if is_operations %}
+        <col style="width: 12%;">
+        <col style="width: 21%;">
+        <col style="width: 17%;">
+        <col style="width: 16%;">
+        <col style="width: 15%;">
+        <col style="width: 19%;">
+      {% elif has_recipient %}
+        <col style="width: 11%;">
+        <col style="width: 20%;">
+        <col style="width: 16%;">
+        <col style="width: 15%;">
+        <col style="width: 18%;">
+        <col style="width: 20%;">
+      {% else %}
+        <col style="width: 11%;">
+        <col style="width: 21%;">
+        <col style="width: 17%;">
+        <col style="width: 16%;">
+        <col style="width: 13%;">
+        <col style="width: 22%;">
+      {% endif %}
+    </colgroup>
+    <thead>
+      <tr>
+        {% if is_operations %}
+          <th>{% translate "Giờ & Trạng thái" %}</th>
+          <th>{% translate "Ứng viên & Liên hệ" %}</th>
+          <th>{% translate "Hình thức & Địa điểm" %}</th>
+          <th>{% translate "Hội đồng & Điều phối" %}</th>
+          <th>{% translate "Ghi chú & Phản hồi" %}</th>
+          <th>{% translate "Tiến độ & Đánh giá" %}</th>
+        {% else %}
+          <th>{% translate "Khung giờ" %}</th>
+          <th>{% translate "Ứng viên & Vị trí" %}</th>
+          <th>{% translate "Hình thức & Địa điểm" %}</th>
+          <th>{% translate "Hội đồng & Điều phối" %}</th>
+          <th>{% if has_recipient %}{% translate "Lưu ý & Hồ sơ chấm" %}{% else %}{% translate "Lưu ý chuẩn bị" %}{% endif %}</th>
+          <th>{% translate "Ghi chú / Đánh giá nhanh" %}</th>
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% if not days %}
+        <tr class="empty-row">
+          <td colspan="6">{% translate "Không có lịch phỏng vấn phù hợp trong khoảng thời gian đã chọn." %}</td>
+        </tr>
+      {% else %}
+        {% for day in days %}
+          <tr class="day-row">
+            <td colspan="6">{{ day.banner }}</td>
+          </tr>
+          {% for item in day.items %}
+            <tr class="slot-row">
+              <td>
+                <div class="primary">{{ item.time_range }}</div>
+                {% if is_operations %}
+                  <div class="muted">{{ item.duration_text }}</div>
+                  {% if item.status_label %}<div class="status-note">{{ item.status_label }}</div>{% endif %}
+                {% else %}
+                  <div class="muted">{{ item.duration_text }} · {{ item.session_part }}</div>
+                  {% if item.status_alert %}<div class="status-note">[{{ item.status_alert }}]</div>{% endif %}
+                  {% if item.conflict %}<div class="status-note">{% translate "Trùng giờ" %}</div>{% endif %}
+                {% endif %}
+              </td>
+              <td>
+                <div class="primary">{{ item.candidate_name }}</div>
+                <div class="secondary">{{ item.job_title }}</div>
+                <div class="muted">{{ item.round_label }}{% if not is_operations and item.cv_title %} ({{ item.cv_title }}){% endif %}</div>
+                {% if is_operations and item.contact %}
+                  <div class="muted">{{ item.contact }}</div>
+                {% endif %}
+              </td>
+              <td>
+                <div class="primary">{{ item.mode_label }}</div>
+                {% if item.meeting_url %}
+                  <div class="secondary"><a class="doc-link" href="{{ item.meeting_url }}">{{ item.place_display }}</a></div>
+                {% elif item.place_display %}
+                  <div class="secondary">{{ item.place_display }}</div>
+                {% else %}
+                  <div class="muted">—</div>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.organizer_text %}
+                  <div class="muted"><strong>{% translate "ĐP" %}:</strong> {{ item.organizer_text }}</div>
+                {% endif %}
+              </td>
+              <td>
+                {% if item.internal_note %}
+                  <div class="secondary">{{ item.internal_note }}</div>
+                {% endif %}
+                {% if item.candidate_message %}
+                  <div class="muted"><strong>{% translate "Gửi ứng viên" %}:</strong> {{ item.candidate_message }}</div>
+                {% endif %}
+                {% if is_operations and item.candidate_note %}
+                  <div class="muted"><strong>{% translate "Ứng viên nhắn" %}:</strong> {{ item.candidate_note }}</div>
+                {% endif %}
+                {% if item.link_url %}
+                  <div class="qr-card">
+                    {% if item.qr_svg %}<div class="qr-box">{{ item.qr_svg|safe }}</div>{% endif %}
+                    <div class="qr-text">
+                      <div class="qr-label">{% translate "Quét / bấm mở CV & chấm" %}</div>
+                      <a class="doc-link" href="{{ item.link_url }}">{{ item.link_short }}</a>
+                    </div>
+                  </div>
+                {% elif not item.internal_note and not item.candidate_message and not item.candidate_note %}
+                  <div class="muted">—</div>
+                {% endif %}
+              </td>
+              <td>
+                {% if is_operations %}
+                  {% if item.review_summary %}
+                    <div class="primary">{{ item.review_summary }}</div>
+                    {% for rline in item.reviewer_lines %}
+                      <div class="muted">{{ rline }}</div>
+                    {% endfor %}
+                  {% else %}
+                    <div class="muted">—</div>
+                  {% endif %}
+                {% else %}
+                  <div class="handwrite-checks">☐ {% translate "Rất nên" %} &nbsp; ☐ {% translate "Nên" %} &nbsp; ☐ {% translate "Cân nhắc" %} &nbsp; ☐ {% translate "Không" %}</div>
+                  <div class="handwrite-line"></div>
+                  <div class="handwrite-line"></div>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        {% endfor %}
+      {% endif %}
+    </tbody>
+  </table>
+
+  {% if note %}
+    <div class="footnote">{{ note }}</div>
+  {% endif %}
+</body>
+</html>

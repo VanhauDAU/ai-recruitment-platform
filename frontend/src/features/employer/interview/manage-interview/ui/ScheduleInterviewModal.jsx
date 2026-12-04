@@ -11,7 +11,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
-import { Button, DatePicker, Dialog, Field, Input, Select, Textarea, TimeField } from '@/shared/ui/core'
+import { Button, DatePicker, Dialog, Field, Select, TimeField } from '@/shared/ui/core'
 import {
   DURATION_OPTIONS,
   initialInterviewValues,
@@ -23,8 +23,9 @@ import {
 } from '../model/interview-form'
 import BatchScheduleDialog from './BatchScheduleDialog'
 import ConflictHint from './ConflictHint'
-import InterviewerPicker from './InterviewerPicker'
+import InterviewExtraFields from './InterviewExtraFields'
 import InterviewPlaceFields from './InterviewPlaceFields'
+import ReviewerFields from './ReviewerFields'
 import './manage-interview.css'
 
 const TIME_ERRORS = { required: m.interview_form_starts_at_required, future: m.interview_form_starts_at_future }
@@ -59,7 +60,6 @@ function SingleScheduleDialog({
   const [errors, setErrors] = useState({})
   const [today] = useState(() => toDateInput(new Date()))
   const setValue = (key) => (value) => setValues((current) => ({ ...current, [key]: value }))
-  const set = (key) => (event) => setValue(key)(event.target.value)
   const conversation = target?.conversation
 
   const mutation = useMutation({
@@ -123,14 +123,6 @@ function SingleScheduleDialog({
         <p className="iv-form__notice iv-form__notice--quote">{m.interview_form_candidate_note({ note: previous.candidate_note })}</p>
       )}
       <form id={formId} noValidate onSubmit={submit} className="iv-form">
-        <Field label={m.interview_form_round()}>
-          <Input
-            value={values.roundName}
-            maxLength={100}
-            placeholder={values.roundHint ? m.interview_round({ number: values.roundHint }) : m.interview_form_round_placeholder()}
-            onChange={set('roundName')}
-          />
-        </Field>
         <div className="iv-form__when">
           <Field label={m.interview_form_date()} error={errors.startsAt ? TIME_ERRORS[errors.startsAt]() : ''} required>
             <DatePicker value={values.date} min={today} disabled={editing} onChange={setValue('date')} />
@@ -151,10 +143,14 @@ function SingleScheduleDialog({
           ? <p className="iv-form__hint">{m.interview_form_edit_locked()}</p>
           : <ConflictHint values={values} exclude={mode === 'reschedule' ? previous?.public_id : ''} />}
         <InterviewPlaceFields values={values} errors={errors} disabled={editing} onChange={(key, value) => setValue(key)(value)} />
-        <InterviewerPicker value={values.interviewers} onChange={setValue('interviewers')} />
-        <Field label={m.interview_form_note()} optional>
-          <Textarea value={values.note} maxLength={2000} rows={3} onChange={set('note')} placeholder={m.interview_form_note_hint()} />
-        </Field>
+        {editing
+          ? <p className="iv-form__hint">{m.interview_reviewers_edit_hint()}</p>
+          : <ReviewerFields rows={values.reviewers} errors={errors.reviewers} onChange={setValue('reviewers')} />}
+        <InterviewExtraFields
+          values={values}
+          roundPlaceholder={values.roundHint ? m.interview_round({ number: values.roundHint }) : m.interview_form_round_placeholder()}
+          onChange={(key, value) => setValue(key)(value)}
+        />
       </form>
     </Dialog>
   )

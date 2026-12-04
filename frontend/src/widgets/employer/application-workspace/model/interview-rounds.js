@@ -30,6 +30,18 @@ export function splitRounds(interviews = []) {
   return { rounds, replaced, next }
 }
 
+const startsAt = (interview) => new Date(interview.starts_at).getTime()
+
+/** Vòng còn hiệu lực lên trước (gần nhất trước), rồi vòng đã qua/hủy (mới nhất trước); số vòng theo thời gian. */
+export function roundsForDisplay(rounds = []) {
+  const numbered = rounds.map((interview, index) => ({ interview, number: index + 1 }))
+  const live = numbered.filter(({ interview }) => isLiveInterview(interview))
+  const past = numbered.filter(({ interview }) => !isLiveInterview(interview))
+  live.sort((a, b) => startsAt(a.interview) - startsAt(b.interview))
+  past.sort((a, b) => startsAt(b.interview) - startsAt(a.interview))
+  return [...live, ...past]
+}
+
 export function useApplicationInterviews(applicationId, { enabled = true } = {}) {
   const query = useQuery({
     queryKey: interviewKeys.ofApplication(applicationId),

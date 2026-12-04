@@ -19,8 +19,9 @@ const base = {
   mode: 'onsite',
   location: ' Tầng 3 ',
   meetingUrl: '',
-  interviewers: ['1002'],
+  reviewers: [],
   note: '',
+  internalNote: '',
 }
 const now = new Date(2026, 10, 26, 12, 0)
 
@@ -31,6 +32,24 @@ describe('interview form', () => {
     expect(validateInterview({ ...base, date: '2026-11-25' }, { now })).toEqual({ startsAt: 'future' })
     expect(validateInterview({ ...base, location: ' ' }, { now })).toEqual({ location: 'required' })
     expect(validateInterview({ ...base, mode: 'online', meetingUrl: 'meet' }, { now })).toEqual({ meetingUrl: 'invalid' })
+  })
+
+  it('checks each reviewer row strictly and sends only filled rows', () => {
+    const reviewers = [
+      { name: ' Sếp C ', email: ' Sep.C@Partner.vn ' },
+      { name: '', email: '' },
+      { name: 'Lan', email: 'lan@gmial.com' },
+      { name: '', email: 'sep.c@partner.vn' },
+      { name: 'Minh', email: 'minh@' },
+    ]
+    expect(validateInterview({ ...base, reviewers }, { now }).reviewers).toEqual([
+      null,
+      null,
+      { email: { suggestion: 'lan@gmail.com' } },
+      { name: 'required', email: 'duplicate' },
+      { email: 'invalid' },
+    ])
+    expect(interviewPayload({ ...base, reviewers: reviewers.slice(0, 2) }).reviewers).toEqual([{ name: 'Sếp C', email: 'sep.c@partner.vn' }])
   })
 
   it('does not check the locked time of an edit', () => {
@@ -44,10 +63,10 @@ describe('interview form', () => {
       mode: 'onsite',
       location: 'Tầng 3',
       meeting_url: '',
-      interviewers: ['1002'],
+      reviewers: [],
     })
     expect(interviewUpdatePayload(base)).toEqual({
-      round_name: 'Kỹ thuật', location: 'Tầng 3', meeting_url: '', interviewers: ['1002'], note: '',
+      round_name: 'Kỹ thuật', location: 'Tầng 3', meeting_url: '', note: '', internal_note: '',
     })
   })
 
@@ -58,9 +77,8 @@ describe('interview form', () => {
       mode: 'online',
       meeting_url: 'https://meet.example.com/a',
       round_name: 'Vòng 2',
-      interviewers: [{ public_id: '1002', name: 'Lan' }],
     }
-    expect(initialInterviewValues({ previous, mode: 'reschedule' })).toMatchObject({ date: '', time: '', duration: '30', interviewers: ['1002'] })
+    expect(initialInterviewValues({ previous, mode: 'reschedule' })).toMatchObject({ date: '', time: '', duration: '30', reviewers: [] })
     expect(initialInterviewValues({ previous, mode: 'edit' })).toMatchObject({ date: '2026-12-03', time: '10:30' })
     expect(toDateInput(new Date(2026, 0, 2))).toBe('2026-01-02')
     expect(toTimeInput(new Date(2026, 0, 2, 3, 4))).toBe('03:04')

@@ -4,6 +4,7 @@ from io import BytesIO
 from django.test import SimpleTestCase
 from openpyxl import load_workbook
 
+from common.files.qr_svg import inline_qr_svg
 from common.files.xlsx_report import DATETIME, INT, MONEY, Column, Sheet, build_report_xlsx
 
 
@@ -87,3 +88,11 @@ class ReportWorkbookTests(SimpleTestCase):
         self.assertEqual(
             sheet.cell(row=_header_row(sheet) + 1, column=2).value, datetime(2026, 12, 5, 0, 0)
         )
+
+    def test_inline_qr_svg_is_self_contained_and_handles_blank_input(self):
+        self.assertEqual(inline_qr_svg(''), '')
+        svg = inline_qr_svg('https://tuyendung.procv.site/d/Ab3x9Kp2Qm7Z', size_px=42)
+        self.assertTrue(svg.startswith('<svg width="42" height="42"'))
+        self.assertIn('viewBox=', svg)
+        self.assertNotIn('http://', svg)
+        self.assertNotIn('<?xml', svg)

@@ -13,6 +13,12 @@ msgstr "This password has appeared in a data breach. Please choose a different o
 msgid "Mật khẩu không được nằm trong danh sách mật khẩu đã bị lộ."
 msgstr "Your password can’t be a password that has appeared in a data breach."
 
+msgid "Email không đúng định dạng."
+msgstr "This email address is not valid."
+
+msgid "Đuôi email có vẻ gõ nhầm, có phải %(email)s?"
+msgstr "The email domain looks mistyped, did you mean %(email)s?"
+
 msgid "Trang &P/&N"
 msgstr "Page &P/&N"
 

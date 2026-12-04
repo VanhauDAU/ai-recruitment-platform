@@ -52,6 +52,7 @@ CELERY_TASK_ROUTES = {
     'apps.employers.tasks.tax_lookup.*': {'queue': 'default'},
     'apps.employers.tasks.domain_claims.*': {'queue': 'default'},
     'apps.campaigns.tasks.render_campaign_report_pdf': {'queue': 'cv-export'},
+    'apps.messaging.tasks.render_interview_schedule_pdf': {'queue': 'cv-export'},
     'apps.campaigns.tasks.*': {'queue': 'default'},
     'apps.cv_templates.tasks.template_assets.generate_cv_sample_content': {
         'queue': 'ai-generation'

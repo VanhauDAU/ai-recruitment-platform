@@ -15,7 +15,9 @@ MESSAGE_PAGE_MAX = 50
 
 
 def _owned(role, user):
-    return Q(candidate=user) if role == Role.CANDIDATE else Q(job__posted_by=user)
+    if role == Role.CANDIDATE:
+        return Q(candidate=user)
+    return Q(job__posted_by=user)
 
 
 def _base():

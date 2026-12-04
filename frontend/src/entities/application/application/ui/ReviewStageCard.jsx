@@ -67,7 +67,6 @@ export default function ReviewStageCard({ title, meta, board, loading, error, on
           {m.interview_reviews_details()} <ChevronRightIcon aria-hidden className="size-4" />
         </Button>
       )}
-      {board?.hidden_count > 0 && <p className="rs-muted rs-card__full">{m.interview_reviews_hidden_short({ count: board.hidden_count })}</p>}
       {children}
     </section>
   )
