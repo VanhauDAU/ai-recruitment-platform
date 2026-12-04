@@ -15,6 +15,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - **Gợi ý sửa tên miền gõ sai** (`gmial.com` → `gmail.com`, kể cả tên miền công ty lấy từ email đồng nghiệp). Không gợi ý về tên miền có nhãn đầu ngắn để tránh nhầm với tên miền thật (`ftu.edu.vn`).
 - **Dán `Tên <email>`** chép từ hộp thư vào ô tên hoặc ô email thì tự tách ra điền cả hai ô.
 - **Lời nhắn tự soạn** theo người nhận (đồng nghiệp gọi tên, người ngoài giữ cách xưng "anh Minh"), ứng viên, vị trí và mục đánh giá (hồ sơ, hoặc vòng kèm giờ). Lời nhắn tự cập nhật cho đến khi người dùng tự sửa; có nút *Dùng lại lời nhắn gợi ý*.
+#### Fixed — Không gửi email tới tên miền dành riêng
+
+- **`send_html_email` bỏ qua địa chỉ không định tuyến được**: TLD `.local`, `.test`, `.example`, `.invalid`, `.localhost` và `example.com/.net/.org` (RFC 2606/6761/6762). Hàm thuần `common.email.is_undeliverable_address`; bỏ qua thì ghi log INFO và trả `False`, gửi được trả `True`. Cờ `EMAIL_SKIP_RESERVED_DOMAINS` bật mặc định, tắt trong settings test vì fixture dùng `@example.com`.
+- **Lý do**: DB production nạp dữ liệu demo có ~150 tài khoản `@demo.local`. Trong 24 giờ beat gửi ~125 email nhắc kết quả phỏng vấn, 34 nhắc tự từ chối và 20 thông báo ứng viên tới các địa chỉ này; chúng bị dội lại và làm cạn hạn mức ngày của Resend, nên tối 04/12 email "Mời đánh giá" và lịch phỏng vấn tới người thật đều lỗi `550 daily email sending quota`.
+- **Nơi gọi**: thông báo ứng viên bị bỏ qua chuyển `SKIPPED` (không retry, không ghi `email_sent_at`); link mời đánh giá không đóng dấu `emailed_at`/`reminded_at`; số email đếm được của hồ sơ mới, nhắc kết quả phỏng vấn, lịch phỏng vấn và tin nhắn chưa đọc chỉ tính email thật sự gửi. Các hàng đợi khác (nhắc tự từ chối, bản tin việc làm, kết quả xác thực NTD) vẫn đóng dấu đã xử lý để beat không chọn lại.
 
 #### Changed — Làm lại toàn bộ email gửi đi theo một layout chung
 
