@@ -11,6 +11,7 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 #### Added — Mời nhiều người ngoài một lần; thông báo đánh giá mới mở đúng chi tiết
 
 - **"Mời đánh giá"**: bật "Mời thêm người ngoài ProCV" hiện danh sách dòng tên + email (tùy chọn), "+ Thêm người" để mời tối đa 10 người ngoài trong một lần gửi (khung các dòng cao tối đa ~3 người, có thanh cuộn riêng nên hộp thoại không dài ra); dòng trống thêm vào bị bỏ qua, email trùng giữa các dòng bị chặn, email của đồng nghiệp vẫn gợi ý "Mời như đồng nghiệp" theo từng dòng. API `POST .../review-links/` nhận `outsiders: [{name, email}]` (`reviewer_name` + `email` vẫn dùng được cho một người).
+- **Lời nhắn gợi ý khi mời nhiều người** gọi chung "anh/chị" thay vì liệt kê cả nhóm: mỗi người đọc lời nhắn trong email/thông báo riêng đã chào theo tên (trước đây email của anh Long ghi "Nhờ anh Thái, anh Long và anh Minh…"). Mời một người vẫn gọi tên; dưới ô có dòng giải thích.
 - **Gửi xong mở chi tiết**: mời từ tab Đánh giá, tab Phỏng vấn hoặc thẻ buổi hẹn trong Connect thì hộp thoại đóng và mở luôn popup "Xem chi tiết" của chặng vừa mời (Sàng lọc hồ sơ hoặc vòng), nơi có người chấm, sao chép link, nhắc và thu hồi.
 - **Thông báo "Có đánh giá mới"** (hồ sơ và buổi phỏng vấn) mở drawer hồ sơ ở tab Đánh giá với chi tiết đúng chặng (`?tab=reviews&stage=screening|<mã vòng>`), không chỉ mở drawer. Thông báo đánh giá vòng chuyển sang mục Hồ sơ ứng tuyển (chỉ người tổ chức nhận); trước đây nó mở trang lịch kèm `review=1` nên người tổ chức không phải người phỏng vấn chỉ thấy drawer.
 
