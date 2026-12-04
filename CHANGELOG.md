@@ -8,6 +8,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Hộp thoại "Mời đánh giá": ô email và lời nhắn thông minh hơn
+
+- **Nhận ra đồng nghiệp.** Email người ngoài trùng một đồng nghiệp trên ProCV thì hiện "… đã có tài khoản ProCV" kèm nút *Mời như đồng nghiệp* (nhận thông báo trong app, dùng lại link còn hạn). Backend cũng tự chuyển sang mời như đồng nghiệp. Nếu đó là người phỏng vấn của vòng thì từ chối, vì người này chấm ngay trong ProCV.
+- **Chặn email của ứng viên** (email tài khoản hoặc email liên hệ của hồ sơ): ứng viên không được mời đánh giá chính mình.
+- **Gợi ý sửa tên miền gõ sai** (`gmial.com` → `gmail.com`, kể cả tên miền công ty lấy từ email đồng nghiệp). Không gợi ý về tên miền có nhãn đầu ngắn để tránh nhầm với tên miền thật (`ftu.edu.vn`).
+- **Dán `Tên <email>`** chép từ hộp thư vào ô tên hoặc ô email thì tự tách ra điền cả hai ô.
+- **Lời nhắn tự soạn** theo người nhận (đồng nghiệp gọi tên, người ngoài giữ cách xưng "anh Minh"), ứng viên, vị trí và mục đánh giá (hồ sơ, hoặc vòng kèm giờ). Lời nhắn tự cập nhật cho đến khi người dùng tự sửa; có nút *Dùng lại lời nhắn gợi ý*.
+
 #### Changed — Làm lại toàn bộ email gửi đi theo một layout chung
 
 - **Một layout cho mọi email** (`sitecontent/templates/emails/`): header có logo và nhãn loại email, thân thư căn lề thống nhất, chữ ký "Trân trọng, Đội ngũ ProCV", chân thư đủ tên site, slogan, địa chỉ, hotline, email hỗ trợ, website, mạng xã hội, lý do nhận email (kèm link quản lý thông báo khi có) và bản quyền. Ít màu: chỉ viền trên và nút dùng màu thương hiệu, còn lại là thang xám; hộp cảnh báo bảo mật có vạch đỏ.

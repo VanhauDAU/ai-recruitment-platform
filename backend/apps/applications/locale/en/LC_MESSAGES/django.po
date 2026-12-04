@@ -333,6 +333,9 @@ msgstr "Reminder: you have not scored the interview with %(candidate)s (%(job)s)
 msgid "Chỉ mời được đồng nghiệp đang hoạt động trong công ty."
 msgstr "You can only invite active colleagues at your company."
 
+msgid "Email này là của ứng viên, không mời ứng viên đánh giá chính mình."
+msgstr "This is the candidate's email: candidates cannot review themselves."
+
 msgid "Vòng phỏng vấn không thuộc hồ sơ này."
 msgstr "This interview round does not belong to this application."
 

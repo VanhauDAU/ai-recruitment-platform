@@ -52,7 +52,11 @@ describe('InviteReviewDialog', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
 
     await waitFor(() => expect(api.createApplicationReviewLink).toHaveBeenCalledWith('app_1', {
-      colleagues: [], reviewer_name: 'Chị Lan', email: '', message: '', expires_in_days: 7,
+      colleagues: [],
+      reviewer_name: 'Chị Lan',
+      email: '',
+      message: 'Nhờ chị Lan xem giúp CV của Nguyễn An (Kỹ sư Data) và cho ý kiến sàng lọc qua phiếu đánh giá. Cảm ơn!',
+      expires_in_days: 7,
     }))
     const sent = (await within(dialog).findByText('Chị Lan')).closest('li')
     expect(sent).toHaveTextContent('sao chép link và tự gửi')
@@ -87,8 +91,66 @@ describe('InviteReviewDialog', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
 
     await waitFor(() => expect(api.createApplicationReviewLink).toHaveBeenCalledWith('app_1', {
-      colleagues: ['u_mai'], reviewer_name: '', email: '', message: '', interview: 'itv_1',
+      colleagues: ['u_mai'],
+      reviewer_name: '',
+      email: '',
+      message: expect.stringMatching(/^Nhờ Mai đánh giá ứng viên cho Vòng 1 \(.+\)\. Phiếu mở sau/),
+      interview: 'itv_1',
     }))
     expect((await within(dialog).findByText('Mai')).closest('li')).toHaveTextContent('đã nhận thông báo trong ProCV')
+  })
+
+  it('turns an outside email of a colleague into a colleague invite', async () => {
+    const user = userEvent.setup()
+    api.createApplicationReviewLink.mockResolvedValue({ results: [] })
+    renderUi(<InviteReviewDialog publicId="app_1" onClose={vi.fn()} />)
+
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Mời thêm người ngoài ProCV' }))
+    await user.type(within(dialog).getByLabelText(/Người nhận/), 'Chị Mai')
+    await user.type(within(dialog).getByLabelText(/^Email/), 'MAI@example.com')
+    expect(within(dialog).getByText(/Mai đã có tài khoản ProCV/)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Mời như đồng nghiệp' }))
+
+    expect(within(dialog).queryByLabelText(/^Email/)).not.toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
+    await waitFor(() => expect(api.createApplicationReviewLink).toHaveBeenCalledWith('app_1', expect.objectContaining({
+      colleagues: ['u_mai'], reviewer_name: '', email: '',
+    })))
+  })
+
+  it('fixes a mistyped domain and splits a pasted "Name <email>"', async () => {
+    const user = userEvent.setup()
+    renderUi(<InviteReviewDialog publicId="app_1" onClose={vi.fn()} />)
+
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Mời thêm người ngoài ProCV' }))
+    const email = within(dialog).getByLabelText(/^Email/)
+    await user.type(email, 'lan@gmial.com')
+    await user.click(within(dialog).getByRole('button', { name: 'lan@gmail.com' }))
+    expect(email).toHaveValue('lan@gmail.com')
+
+    await user.clear(email)
+    await user.click(within(dialog).getByLabelText(/Người nhận/))
+    await user.paste('"Lê Ngọc Anh" <anh@example.org>')
+    expect(within(dialog).getByLabelText(/Người nhận/)).toHaveValue('Lê Ngọc Anh')
+    expect(email).toHaveValue('anh@example.org')
+  })
+
+  it('keeps a message the user wrote and can bring the draft back', async () => {
+    const user = userEvent.setup()
+    renderUi(<InviteReviewDialog publicId="app_1" candidateName="Nguyễn An" onClose={vi.fn()} />)
+
+    const dialog = await screen.findByRole('dialog')
+    const note = within(dialog).getByLabelText(/Lời nhắn/)
+    expect(note.value).toMatch(/^Nhờ anh\/chị xem giúp CV của Nguyễn An/)
+    await user.clear(note)
+    await user.type(note, 'Xem kỹ phần SQL nhé')
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Mời thêm người ngoài ProCV' }))
+    await user.type(within(dialog).getByLabelText(/Người nhận/), 'Anh Minh')
+    expect(note).toHaveValue('Xem kỹ phần SQL nhé')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Dùng lại lời nhắn gợi ý' }))
+    expect(note.value).toMatch(/^Nhờ anh Minh xem giúp CV của Nguyễn An/)
   })
 })
