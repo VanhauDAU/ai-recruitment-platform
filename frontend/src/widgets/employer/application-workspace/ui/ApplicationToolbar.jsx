@@ -56,15 +56,6 @@ export default function ApplicationToolbar({ workspace, counts, compact = false 
         )}
         {!compact && (
           <>
-            <div className="w-full sm:w-56">
-              <EmployerJobSelect
-                aria-label={m.employer_workspace_app_filter_job()}
-                placeholder={m.employer_workspace_app_all_jobs()}
-                params={filters.campaign ? { campaign: filters.campaign } : undefined}
-                value={filters.job}
-                onChange={(value) => workspace.setListFilters({ job: value })}
-              />
-            </div>
             <div className="w-full sm:w-52">
               <Combobox
                 aria-label={m.employer_workspace_app_filter_campaign()}
@@ -73,6 +64,15 @@ export default function ApplicationToolbar({ workspace, counts, compact = false 
                 options={workspace.campaignOptions}
                 value={filters.campaign}
                 onChange={(value) => workspace.setListFilters({ campaign: value, job: '' })}
+              />
+            </div>
+            <div className="w-full sm:w-56">
+              <EmployerJobSelect
+                aria-label={m.employer_workspace_app_filter_job()}
+                placeholder={m.employer_workspace_app_all_jobs()}
+                params={filters.campaign ? { campaign: filters.campaign } : undefined}
+                value={filters.job}
+                onChange={(value) => workspace.setListFilters({ job: value })}
               />
             </div>
           </>

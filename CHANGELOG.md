@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Trang CV ứng tuyển: lọc Chiến dịch đứng trước Tin tuyển dụng
+
+- Thanh công cụ và bảng lọc trên mobile đặt ô Chiến dịch trước ô Tin tuyển dụng, theo thứ tự chọn chiến dịch rồi thu hẹp xuống tin. Cách lọc giữ nguyên.
+
 #### Added — Nút "?" giải thích trang ở tiêu đề các trang NTD
 
 - `PageHeader` có prop `help` (danh sách câu): hiện nút "?" cạnh tiêu đề, rê chuột hoặc bấm/chạm mở popover "Trang này dùng để làm gì?". Trang không truyền `help` thì không có nút (trang quản trị giữ nguyên).
