@@ -1120,5 +1120,7 @@
         "countPlural=other": "Add {count} jobs"
       }
     }
-  ]
+  ],
+  "employer_campaign_checklist_collapse": "Collapse",
+  "employer_campaign_checklist_expand": "Show details"
 }

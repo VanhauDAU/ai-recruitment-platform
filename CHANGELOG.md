@@ -8,6 +8,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Thẻ "Còn N việc trước khi kích hoạt" thu gọn được
+
+- Thẻ danh sách kiểm tra trên trang chiến dịch chưa chạy có nút "Thu gọn" / "Xem chi tiết" ở đầu thẻ: thu gọn chỉ còn tiêu đề (số việc còn thiếu) và mô tả, nhường chỗ cho các tab bên dưới. Lựa chọn nhớ trên trình duyệt cho mọi chiến dịch.
+- `Panel` không có nội dung thì chỉ vẽ phần đầu khối (không còn thân rỗng có padding, không kẻ đôi đáy).
+
 #### Changed — Sidebar cổng NTD mở sẵn mọi nhóm menu
 
 - Trước đây sidebar NTD chỉ mở nhóm chứa trang đang xem, các nhóm khác phải bấm mới thấy mục con. Nay `NavMenu` có prop `openAll` (mặc định tắt): bật thì mọi nhóm mở sẵn khi vào trang, vẫn gập lại được từng nhóm. Cổng NTD bật `openAll`; sidebar quản trị giữ kiểu accordion như cũ.

@@ -668,5 +668,7 @@
   "employer_campaign_add_job_new": "Tạo tin mới",
   "employer_campaign_add_job_new_hint": "Soạn tin rồi bấm Lưu nháp, tin tự vào chiến dịch và được đăng khi kích hoạt.",
   "employer_campaign_add_job_back": "Quay lại",
-  "employer_campaign_add_job_submit": "Thêm {count} tin"
+  "employer_campaign_add_job_submit": "Thêm {count} tin",
+  "employer_campaign_checklist_collapse": "Thu gọn",
+  "employer_campaign_checklist_expand": "Xem chi tiết"
 }
