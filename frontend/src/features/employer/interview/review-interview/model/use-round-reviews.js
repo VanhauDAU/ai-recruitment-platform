@@ -19,6 +19,7 @@ export function useRefreshRound(interview) {
     queryClient.invalidateQueries({ queryKey: interviewKeys.all })
     if (interview.application_public_id) {
       queryClient.invalidateQueries({ queryKey: applicationKeys.reviews(interview.application_public_id) })
+      queryClient.invalidateQueries({ queryKey: applicationKeys.reviewLinks(interview.application_public_id) })
       queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterLists() })
     }
   }, [queryClient, interview.application_public_id])

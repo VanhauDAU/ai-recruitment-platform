@@ -16,7 +16,9 @@ from .status import mark_application_viewed
 
 @transaction.atomic
 def open_application_snapshot(application, *, actor, request):
-    application = mark_application_viewed(application, changed_by=actor)
+    # Người phỏng vấn được mời chỉ đọc: lần mở của họ không tính là NTD đã xem hồ sơ.
+    if application.job.posted_by_id == actor.pk:
+        application = mark_application_viewed(application, changed_by=actor)
     record_application_snapshot_access(
         version=application.submitted_cv_version,
         actor=actor,

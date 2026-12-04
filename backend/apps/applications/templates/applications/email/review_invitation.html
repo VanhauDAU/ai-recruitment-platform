@@ -15,5 +15,5 @@
     {% if message %}<p style="margin:8px 0 0;line-height:1.6;color:#334155;white-space:pre-line">{{ message }}</p>{% endif %}
   </div>
   <p style="margin:0 0 18px"><a href="{{ action_url }}" style="display:inline-block;padding:11px 18px;border-radius:8px;background:{{ brand.primary_color }};color:#fff;text-decoration:none;font-weight:700">{% translate "Xem CV và đánh giá" %}</a></p>
-  <p style="margin:0;color:#64748b;font-size:13px;line-height:1.6">{% blocktranslate trimmed with time=expires_at_text %}Link dùng được đến {{ time }}. Đừng chuyển tiếp email này: ai có link đều xem được CV đã ẩn thông tin liên hệ.{% endblocktranslate %}</p>
+  <p style="margin:0;color:#64748b;font-size:13px;line-height:1.6">{% blocktranslate trimmed with time=expires_at_text %}Link dùng được đến {{ time }}. Đừng chuyển tiếp email này: ai có link đều xem được CV của ứng viên.{% endblocktranslate %}</p>
 {% endblock %}

@@ -7,15 +7,17 @@ import { toast } from '@/shared/lib/toast'
 import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
 import { Button } from '@/shared/ui/core'
 import { useRefreshRound } from '../model/use-round-reviews'
-import { InviteReviewersDialog, RoundReviewDialog } from './lazy-dialogs'
+import { RoundReviewDialog } from './lazy-dialogs'
 
 /**
  * Nút đánh giá của một vòng theo cờ `actions` server trả: "Kết thúc & đánh giá" khi
  * buổi đang diễn ra, "Đánh giá"/"Sửa đánh giá" khi đã xong, "Mời đánh giá" cho người
  * tổ chức. Trả về các nút rời để đặt chung hàng với thao tác lịch hẹn.
  * `autoReview` mở phiếu ngay (đến từ thông báo "mời bạn đánh giá").
+ * `renderInvite(onClose)`: hộp thoại "Mời đánh giá" chung của hồ sơ (chọn sẵn vòng này),
+ * do nơi dùng ghép vào vì nó thuộc feature khác; không truyền thì ẩn nút.
  */
-export default function RoundReviewActions({ interview, roundLabel, candidateName = '', autoReview = false }) {
+export default function RoundReviewActions({ interview, roundLabel, candidateName = '', autoReview = false, renderInvite }) {
   const actions = interview.actions || {}
   const refresh = useRefreshRound(interview)
   const [dialog, setDialog] = useState(autoReview && actions.review ? 'review' : null)
@@ -31,7 +33,8 @@ export default function RoundReviewActions({ interview, roundLabel, candidateNam
     onError: (error) => toast.error(getApiErrorMessage(error, m.interview_update_failed())),
   })
   const close = () => setDialog(null)
-  if (!actions.end && !actions.review && !actions.invite_reviewers) return null
+  const canInvite = actions.invite_reviewers && Boolean(renderInvite)
+  if (!actions.end && !actions.review && !canInvite) return null
 
   return (
     <>
@@ -41,7 +44,7 @@ export default function RoundReviewActions({ interview, roundLabel, candidateNam
           {interview.reviews?.mine ? m.interview_review_edit() : m.interview_review_mine()}
         </Button>
       )}
-      {actions.invite_reviewers && <Button variant="ghost" onClick={() => setDialog('invite')}>{m.interview_invite_reviewers()}</Button>}
+      {canInvite && <Button variant="ghost" onClick={() => setDialog('invite')}>{m.interview_invite_reviewers()}</Button>}
       <ConfirmActionModal
         open={ending}
         title={m.interview_end_title()}
@@ -54,7 +57,7 @@ export default function RoundReviewActions({ interview, roundLabel, candidateNam
       />
       <Suspense fallback={null}>
         {dialog === 'review' && <RoundReviewDialog interview={interview} roundLabel={roundLabel} onClose={close} />}
-        {dialog === 'invite' && <InviteReviewersDialog interview={interview} roundLabel={roundLabel} onClose={close} />}
+        {dialog === 'invite' && renderInvite(close)}
       </Suspense>
     </>
   )

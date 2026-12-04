@@ -242,7 +242,7 @@ def readable_asset(*, asset_public_id, token, user):
     """Asset người xem được tải: theo token ký, hoặc ảnh nền / avatar của chính mình.
 
     Token gắn đối tượng nhận `recruiter_application` chỉ hợp lệ với đúng NTD đã
-    nhận hồ sơ ứng tuyển chứa phiên bản CV đó. Mọi trường hợp bị từ chối đều là
+    nhận hồ sơ ứng tuyển chứa phiên bản CV đó (hoặc người phỏng vấn được mời). Mọi trường hợp bị từ chối đều là
     `CvAsset.DoesNotExist`, để không lộ asset có tồn tại hay không.
     """
     if not token:
@@ -266,15 +266,20 @@ def readable_asset(*, asset_public_id, token, user):
         or token_context.get('subject') != user.public_id
     ):
         raise CvAsset.DoesNotExist
-    from apps.applications.models import Application
+    from apps.applications.models import Application, cv_reader_scope
     from apps.employers.services import ensure_recruiter_candidate_data_access
 
     ensure_recruiter_candidate_data_access(user)
-    if not Application.objects.filter(
-        public_id=token_context.get('resource'),
-        job__posted_by=user,
-        submitted_cv_version__public_id=token_context.get('version'),
-    ).exists():
+    # Người đăng tin, hoặc người phỏng vấn / được mời chấm một vòng còn hiệu lực (ADR-0042).
+    if (
+        not Application.objects.filter(
+            cv_reader_scope(user),
+            public_id=token_context.get('resource'),
+            submitted_cv_version__public_id=token_context.get('version'),
+        )
+        .distinct()
+        .exists()
+    ):
         raise CvAsset.DoesNotExist
     return asset
 

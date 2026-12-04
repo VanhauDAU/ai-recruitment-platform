@@ -12,7 +12,7 @@ from apps.applications.models import Application
 from apps.jobs.services import salary_text
 from common.storage.media import media_url_from_value
 
-from ..domain import InterviewAccess, Role
+from ..domain import REVIEWER_ACCESS, InterviewAccess, Role
 from ..models import InterviewAppointment, Message
 
 CANDIDATE_STATUS_LABELS = {
@@ -134,7 +134,14 @@ def _interview_fields(interview, now):
 
 
 def _person(user):
-    return {'public_id': user.public_id, 'name': user.full_name or user.email}
+    """Đồng nghiệp trong buổi: tên, chức danh và email để biết rõ là ai (cùng công ty)."""
+    profile = getattr(user, 'recruiter_profile', None)
+    return {
+        'public_id': user.public_id,
+        'name': user.full_name or user.email,
+        'email': user.email,
+        'position': profile.position_title if profile else '',
+    }
 
 
 def _recruiter_actions(interview, now):
@@ -165,6 +172,11 @@ def _recruiter_actions(interview, now):
     }
 
 
+CV_READER_STATUSES = (
+    InterviewAppointment.Status.PROPOSED,
+    InterviewAppointment.Status.ACCEPTED,
+    InterviewAppointment.Status.RESCHEDULE_REQUESTED,
+)
 NO_RECRUITER_ACTIONS = dict.fromkeys(('cancel', 'reschedule', 'edit', 'decide'), False)
 ROUND_ACTIONS = ('end', 'review', 'invite_reviewers', 'proxy_review')
 
@@ -196,6 +208,8 @@ def present_calendar_interview(interview, viewer, now=None):
     organizer = conversation.job.posted_by
     access = _calendar_access(interview, viewer)
     is_organizer = access == InterviewAccess.ORGANIZER
+    # Người phỏng vấn / được mời chấm đọc được CV của hồ sơ khi vòng còn hiệu lực (ADR-0042).
+    reads_cv = access in REVIEWER_ACCESS and interview.status in CV_READER_STATUSES
     candidate = conversation.candidate
     return {
         **_interview_fields(interview, now),
@@ -210,7 +224,7 @@ def present_calendar_interview(interview, viewer, now=None):
         'interviewers': [_person(user) for user in interview.interviewers.all()],
         'evaluators': [_person(user) for user in interview.evaluators.all()],
         'reviews': _review_state(interview),
-        'application_public_id': interview.application.public_id if is_organizer else None,
+        'application_public_id': interview.application.public_id if reads_cv else None,
         'application_status': interview.application.status if is_organizer else None,
         'conversation_public_id': conversation.public_id if is_organizer else None,
         'actions': {

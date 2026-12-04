@@ -12,11 +12,9 @@ from .conversations import (
 )
 from .interview_reviews import (
     add_evaluators,
-    create_round_review_link,
     delete_proxy_review,
     end_interview,
     remind_reviewer,
-    revoke_round_review_link,
     round_actions,
     save_my_review,
     save_proxy_review,
@@ -48,11 +46,9 @@ __all__ = [
     'save_proxy_review',
     'save_my_review',
     'round_actions',
-    'revoke_round_review_link',
     'remind_reviewer',
     'end_interview',
     'delete_proxy_review',
-    'create_round_review_link',
     'add_evaluators',
     'attachment_max_bytes',
     'cancel_interview',

@@ -22,9 +22,10 @@ const TILES = [
 /**
  * Lịch phỏng vấn của NTD: ô số liệu (bấm để lọc), thanh công cụ, danh sách theo ngày hoặc
  * lịch tháng. Bấm một buổi: người tổ chức mở Sheet hồ sơ (`onOpenApplication`, do trang
- * ghép); đồng nghiệp/owner xem bản chỉ đọc. `onSchedule(application)` mở form đặt lịch.
+ * ghép); đồng nghiệp/owner xem bản chỉ đọc, người PV/người chấm kèm CV (`renderCv`, do
+ * trang ghép). `onSchedule(application)` mở form đặt lịch.
  */
-export default function InterviewCalendar({ calendar, onOpenApplication, onSchedule }) {
+export default function InterviewCalendar({ calendar, onOpenApplication, onSchedule, renderCv }) {
   const [picking, setPicking] = useState(false)
   const [quick, setQuick] = useState(null)
   const { summary, view, filters, listQuery } = calendar
@@ -118,6 +119,7 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
           <InterviewQuickView
             interview={quickInterview}
             autoReview={calendar.reviewFocus && quickInterview === focus}
+            renderCv={renderCv}
             onClose={closeQuick}
           />
         )}

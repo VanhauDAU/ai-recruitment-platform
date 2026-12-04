@@ -5,7 +5,8 @@ import { connectPath, connectTarget } from '@/entities/messaging/conversation'
 import { InterviewStub, interviewRoundLabel, isLiveInterview } from '@/entities/messaging/interview'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { InterviewActions } from '@/features/employer/interview/manage-interview'
-import { RoundReviewActions, RoundReviewsPanel } from '@/features/employer/interview/review-interview'
+import { InviteReviewDialog } from '@/features/employer/candidate/share-application-review'
+import { RoundReviewActions, RoundReviewsSummary } from '@/features/employer/interview/review-interview'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { Alert, Button, EmptyState, SkeletonText, TextLink } from '@/shared/ui/core'
@@ -15,8 +16,8 @@ import { calendarLinkOf, canScheduleInterview, useApplicationInterviews } from '
 /**
  * Các vòng phỏng vấn của hồ sơ, mới nhất trên cùng. Nhiều vòng có thể cùng sắp diễn ra
  * (tô sáng, đủ thao tác); "Thêm vòng" luôn tạo vòng mới, "Đổi giờ" chỉ thay đúng vòng đó.
- * Lịch đã bị thay gom vào "Lịch đã thay đổi". Vòng đã kết thúc có khối "Đánh giá vòng
- * này"; `?review=<itv>` (từ thông báo mời đánh giá) mở phiếu của vòng đó một lần.
+ * Lịch đã bị thay gom vào "Lịch đã thay đổi". Vòng đã kết thúc có dòng tóm tắt đánh giá
+ * (chi tiết trong popup); `?review=<itv>` (từ thông báo mời đánh giá) mở phiếu một lần.
  */
 export default function ApplicationInterviewsTab({ application, candidateName, onSchedule }) {
   const connectEnabled = useSiteSettings().settings.connect_enabled === true
@@ -80,12 +81,21 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
                         roundLabel={roundLabel}
                         candidateName={candidateName}
                         autoReview={reviewId === interview.public_id}
+                        renderInvite={(onClose) => (
+                          <InviteReviewDialog
+                            publicId={application.public_id}
+                            candidateName={candidateName}
+                            jobTitle={interview.job?.title || application.job_title || ''}
+                            defaultRound={interview.public_id}
+                            onClose={onClose}
+                          />
+                        )}
                       />
                     </InterviewActions>
                   )}
                 />
                 {(interview.display_status === 'done' || interview.reviews?.count > 0) && (
-                  <RoundReviewsPanel interview={interview} roundLabel={roundLabel} />
+                  <RoundReviewsSummary interview={interview} roundLabel={roundLabel} />
                 )}
               </li>
             )

@@ -74,6 +74,15 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.login(user)
         return self.client.post(reverse(name, args=[self.itv, *args]), data or {}, format='json')
 
+    def link(self, user, **data):
+        """Link chấm vòng: cùng API "Mời đánh giá" của hồ sơ, kèm `interview`."""
+        self.login(user)
+        return self.client.post(
+            reverse('recruiter-application-review-links', args=[self.application.public_id]),
+            {'reviewer_name': 'Tuấn', 'interview': self.itv, **data},
+            format='json',
+        )
+
     def board(self, user):
         self.login(user)
         return self.client.get(reverse('employer-interview-reviews', args=[self.itv]))
@@ -233,11 +242,7 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
     def test_a_link_lets_someone_without_an_account_score_the_round(self):
         enable_email_notifications()
         with self.captureOnCommitCallbacks(execute=True):
-            created = self.post(
-                self.recruiter,
-                'employer-interview-review-links',
-                {'reviewer_name': 'Anh Tuấn', 'email': 'Lead@Example.com'},
-            )
+            created = self.link(self.recruiter, reviewer_name='Anh Tuấn', email='Lead@Example.com')
         self.assertEqual(created.status_code, 201, created.data)
         link = ApplicationReviewLink.objects.get()
         self.assertEqual(link.interview.public_id, self.itv)
@@ -248,14 +253,18 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.assertIn(_token(created.data['url']), sent[0].body)
         self.assertIsNotNone(ApplicationReviewLink.objects.get().emailed_at)
 
-        # Trước buổi đã đọc được CV, kèm tên vòng; chấm xong thì phiếu tính vào vòng.
+        # Trước buổi chỉ đọc được CV, kèm tên vòng; chấm được sau buổi, phiếu tính vào vòng.
         self.client.credentials()
         public = reverse('public-application-review', args=[_token(created.data['url'])])
         page = self.client.get(public)
         self.assertEqual(page.data['interview']['round_name'], 'Vòng kỹ thuật')
         self.assertFalse(page.data['interview']['ended'])
-        self.client.put(public, SCORE, format='json')
+        self.assertFalse(page.data['interview']['can_review'])
+        self.assertEqual(self.client.put(public, SCORE, format='json').status_code, 400)
+        self.assertFalse(ApplicationReview.objects.exists())
         self.finish()
+        self.assertTrue(self.client.get(public).data['interview']['can_review'])
+        self.assertEqual(self.client.put(public, SCORE, format='json').status_code, 200)
         board = self.board(self.recruiter).data
         self.assertEqual(board['summary']['total'], 1)
         self.assertEqual(board['results'][0]['source'], 'link')
@@ -263,18 +272,14 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
 
     def test_a_reminder_resends_the_same_link(self):
         enable_email_notifications()
-        created = self.post(
-            self.recruiter,
-            'employer-interview-review-links',
-            {'reviewer_name': 'Anh Tuấn', 'email': 'lead@example.com'},
-        )
+        created = self.link(self.recruiter, reviewer_name='Anh Tuấn', email='lead@example.com')
         link = ApplicationReviewLink.objects.get()
 
         self.assertTrue(send_review_link_email(link.pk, reminder=True))
         self.assertIn(_token(created.data['url']), mail.outbox[-1].body)
 
     def test_rescheduling_moves_links_and_evaluators_and_cancelling_revokes(self):
-        self.post(self.recruiter, 'employer-interview-review-links', {'reviewer_name': 'Tuấn'})
+        self.assertEqual(self.link(self.recruiter).status_code, 201)
         self.interview().evaluators.add(self.lead)
         self.login(self.recruiter)
         moved = self.client.post(
@@ -300,19 +305,17 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         link.refresh_from_db()
         self.assertIsNotNone(link.revoked_at)
 
-    def test_only_the_organizer_invites_and_links_are_hidden_from_others(self):
-        self.assertEqual(
-            self.post(
-                self.colleague, 'employer-interview-review-links', {'reviewer_name': 'X'}
-            ).status_code,
-            403,
-        )
-        self.assertEqual(
-            self.post(
-                self.outsider, 'employer-interview-review-links', {'reviewer_name': 'X'}
-            ).status_code,
-            404,
-        )
+    def test_only_the_organizer_creates_round_links_while_the_round_is_open(self):
+        # Người phỏng vấn và người ngoài không có hồ sơ: không thấy (404).
+        self.assertEqual(self.link(self.colleague).status_code, 404)
+        self.assertEqual(self.link(self.outsider).status_code, 404)
+        self.assertEqual(self.link(self.recruiter, interview='itv_khong_co').status_code, 400)
+        for _ in range(10):
+            self.assertEqual(self.link(self.recruiter).status_code, 201)
+        self.assertEqual(self.link(self.recruiter).status_code, 400)
+        InterviewAppointment.objects.filter(public_id=self.itv).update(status='cancelled')
+        ApplicationReviewLink.objects.update(revoked_at=timezone.now())
+        self.assertEqual(self.link(self.recruiter).status_code, 400)
 
     # Nhắc ----------------------------------------------------------------------
 
@@ -398,3 +401,35 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         three, rows = count()
         self.assertEqual(len(rows), 3)
         self.assertEqual(one, three)
+
+    # Người phỏng vấn đọc CV -------------------------------------------------
+
+    def test_interview_members_read_the_cv_but_cannot_download_it(self):
+        snapshot = reverse('recruiter-application-snapshot', args=[self.application.public_id])
+        profile = reverse('recruiter-application-cv-profile', args=[self.application.public_id])
+        self.interview().evaluators.add(self.lead)
+        self.login(self.colleague)
+        calendar = self.client.get(reverse('employer-interviews'), {'interview': self.itv}).data[0]
+        self.assertEqual(calendar['application_public_id'], self.application.public_id)
+
+        for user in (self.colleague, self.lead):
+            self.login(user)
+            self.assertEqual(self.client.get(snapshot).status_code, 200)
+            self.assertEqual(self.client.get(profile).status_code, 200)
+        file_url = reverse('recruiter-application-cv-file', args=[self.application.public_id])
+        self.assertEqual(self.client.get(file_url, {'download': 1}).status_code, 403)
+        # Mở CV của người phỏng vấn không tính là NTD đã xem hồ sơ.
+        self.application.refresh_from_db()
+        status_before = self.application.status
+        self.login(self.colleague)
+        self.client.get(snapshot)
+        self.application.refresh_from_db()
+        self.assertEqual(self.application.status, status_before)
+
+        # Đồng nghiệp ngoài vòng và vòng đã hủy thì không đọc được.
+        self.login(self.outsider)
+        self.assertEqual(self.client.get(snapshot).status_code, 404)
+        InterviewAppointment.objects.filter(public_id=self.itv).update(status='cancelled')
+        self.login(self.colleague)
+        self.assertEqual(self.client.get(snapshot).status_code, 404)
+        self.assertEqual(self.client.get(profile).status_code, 404)

@@ -2,8 +2,8 @@
 
 from django.http import Http404
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema, inline_serializer
-from rest_framework import serializers, status
+from drf_spectacular.utils import extend_schema
+from rest_framework import status
 from rest_framework.response import Response
 
 from apps.applications.api.serializers import (
@@ -12,7 +12,6 @@ from apps.applications.api.serializers import (
     ReviewSubmitSerializer,
     review_summary,
 )
-from apps.applications.services import review_page_url
 
 from ...selectors import (
     CalendarScope,
@@ -22,12 +21,10 @@ from ...selectors import (
 )
 from ...services import (
     add_evaluators,
-    create_round_review_link,
     delete_proxy_review,
     end_interview,
     present_calendar_interview,
     remind_reviewer,
-    revoke_round_review_link,
     round_actions,
     save_my_review,
     save_proxy_review,
@@ -36,7 +33,6 @@ from ..serializers import (
     InterviewEvaluatorsSerializer,
     InterviewReviewRemindSerializer,
     ProxyReviewSerializer,
-    RoundReviewLinkCreateSerializer,
 )
 from .extras import InterviewWriteView
 
@@ -166,42 +162,6 @@ class InterviewEvaluatorsView(InterviewWriteView):
         serializer.is_valid(raise_exception=True)
         add_evaluators(request.user, public_id, serializer.validated_data['users'])
         return Response(_presented(request, public_id))
-
-
-@extend_schema(
-    tags=['messaging'],
-    summary='Tạo link chấm vòng phỏng vấn cho người ngoài (link chỉ trả về một lần)',
-    request=RoundReviewLinkCreateSerializer,
-    responses={
-        201: inline_serializer(
-            'RoundReviewLinkCreated',
-            {'link': ReviewLinkSerializer(), 'url': serializers.URLField()},
-        )
-    },
-)
-class InterviewReviewLinksView(InterviewWriteView):
-    def post(self, request, public_id):
-        serializer = RoundReviewLinkCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        link, raw_token = create_round_review_link(
-            request.user, public_id, serializer.validated_data
-        )
-        return Response(
-            {'link': ReviewLinkSerializer(link).data, 'url': review_page_url(raw_token)},
-            status=status.HTTP_201_CREATED,
-        )
-
-
-@extend_schema(
-    tags=['messaging'],
-    summary='Thu hồi link chấm vòng phỏng vấn',
-    request=None,
-    responses={200: ReviewLinkSerializer},
-)
-class InterviewReviewLinkRevokeView(InterviewWriteView):
-    def post(self, request, public_id, link_public_id):
-        link = revoke_round_review_link(request.user, public_id, link_public_id)
-        return Response(ReviewLinkSerializer(link).data)
 
 
 @extend_schema(

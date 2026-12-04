@@ -16,8 +16,6 @@ from ..views.interview_reviews import (
     InterviewEvaluatorsView,
     InterviewMyReviewView,
     InterviewProxyReviewView,
-    InterviewReviewLinkRevokeView,
-    InterviewReviewLinksView,
     InterviewReviewRemindView,
     InterviewReviewsView,
 )
@@ -108,15 +106,5 @@ urlpatterns = [
         'interviews/<str:public_id>/evaluators/',
         _view(InterviewEvaluatorsView),
         name='employer-interview-evaluators',
-    ),
-    path(
-        'interviews/<str:public_id>/review-links/',
-        _view(InterviewReviewLinksView),
-        name='employer-interview-review-links',
-    ),
-    path(
-        'interviews/<str:public_id>/review-links/<str:link_public_id>/revoke/',
-        _view(InterviewReviewLinkRevokeView),
-        name='employer-interview-review-link-revoke',
     ),
 ]

@@ -185,12 +185,6 @@ class InterviewEvaluatorsSerializer(serializers.Serializer):
     )
 
 
-class RoundReviewLinkCreateSerializer(serializers.Serializer):
-    reviewer_name = serializers.CharField(max_length=120)
-    email = serializers.EmailField(required=False, allow_blank=True, default='')
-    message = serializers.CharField(max_length=1000, required=False, allow_blank=True, default='')
-
-
 class InterviewReviewRemindSerializer(serializers.Serializer):
     member = serializers.CharField(required=False, allow_blank=True, max_length=50, default='')
     link = serializers.CharField(required=False, allow_blank=True, max_length=50, default='')

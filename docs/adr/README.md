@@ -38,7 +38,7 @@ viết ADR mới và cập nhật cột "Thay thế bởi" ở bảng dưới.
 | [0039](adr-0039-firebase-phone-verification.md) | Xác thực số điện thoại NTD qua Firebase Phone Auth, bỏ bước nhập lại mật khẩu | Thay thế một phần | Kênh Firebase thay bởi 0040 |
 | [0040](adr-0040-employer-phone-admin-review.md) | Xác minh SĐT NTD do admin duyệt qua Telegram khi không gửi được SMS | Chấp nhận | Thay thế một phần 0039 |
 | [0041](adr-0041-matching-vector-retention-halfvec.md) | Dọn tài liệu đối sánh của phiên bản cũ và lưu vector bằng halfvec | Chấp nhận | |
-| [0042](adr-0042-interview-round-reviews.md) | Kết thúc sớm và đánh giá theo vòng phỏng vấn (mỗi người một phiếu, link gắn vòng cho người ngoài) | Chấp nhận | Thay thế một phần 0035 |
+| [0042](adr-0042-interview-round-reviews.md) | Kết thúc sớm và đánh giá theo vòng phỏng vấn (mỗi người một phiếu, một luồng mời đánh giá, người nhận xem CV gốc) | Chấp nhận | Thay thế một phần 0035 |
 
 ## Vì sao không có 0001–0011
 

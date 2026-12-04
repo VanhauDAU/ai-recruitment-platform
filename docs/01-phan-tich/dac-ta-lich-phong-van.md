@@ -10,9 +10,9 @@ ProCV Connect ([ADR-0032](../adr/adr-0032-procv-connect-messaging.md),
 | Vai trò | Thấy | Làm được |
 |---|---|---|
 | Người tổ chức (người đăng tin) | Đủ thông tin, email ứng viên, hồ sơ, hội thoại, mọi phiếu đánh giá | Đặt lịch, đổi giờ, sửa chi tiết, hủy, kết thúc sớm, chấm, mời chấm, nhập thay, nhắc, ra kết quả |
-| Người phỏng vấn được mời (cùng công ty) | Buổi hẹn rút gọn: ứng viên, vị trí, giờ, nơi gặp, người tham gia; phiếu người khác sau khi gửi phiếu của mình | Tham gia cuộc gọi, tải `.ics`, kết thúc sớm, chấm vòng |
+| Người phỏng vấn được mời (cùng công ty) | Buổi hẹn rút gọn: ứng viên, vị trí, giờ, nơi gặp, người tham gia (tên, chức danh, email); CV đã nộp và hồ sơ trích xuất (chỉ đọc, khi vòng còn hiệu lực); phiếu người khác sau khi gửi phiếu của mình | Tham gia cuộc gọi, tải `.ics`, kết thúc sớm, chấm vòng |
 | Người được mời chấm (cùng công ty, không dự buổi) | Như người phỏng vấn được mời | Chấm vòng |
-| Người ngoài (link gắn vòng, không tài khoản) | CV đã ẩn liên hệ, tên vòng và giờ | Chấm vòng trên link tới khi hết hạn |
+| Người ngoài (link hồ sơ hoặc link gắn vòng, không tài khoản) | CV gốc ứng viên đã nộp, hồ sơ trích xuất, tên vòng và giờ | Chấm trên link tới khi hết hạn; link gắn vòng chỉ nhận phiếu sau khi buổi kết thúc |
 | Owner công ty (`scope=company`) | Mọi buổi của công ty, rút gọn, lọc theo thành viên; mọi phiếu | Tham gia cuộc gọi, tải `.ics` |
 | Ứng viên | Lịch của mình (sắp tới / đã qua) | Nhận, xin đổi giờ, từ chối, tải `.ics` |
 
@@ -95,8 +95,8 @@ ProCV Connect ([ADR-0032](../adr/adr-0032-procv-connect-messaging.md),
 | PATCH, DELETE | `/api/employer/interviews/{itv}/reviews/{id}/` | Sửa, xóa phiếu nhập thay |
 | POST | `/api/employer/interviews/{itv}/reviews/remind/` | Nhắc `{member}` hoặc `{link}` |
 | POST | `/api/employer/interviews/{itv}/evaluators/` | Mời đồng nghiệp chấm |
-| POST | `/api/employer/interviews/{itv}/review-links/` | Tạo link chấm cho người ngoài (`reviewer_name`, `email`, `message`); link chỉ trả một lần |
-| POST | `/api/employer/interviews/{itv}/review-links/{id}/revoke/` | Thu hồi link |
+| POST | `/api/employer/applications/{id}/review-links/` | Mời người ngoài chấm qua link: cả hồ sơ, hoặc một vòng với `interview` (`reviewer_name`, `email`, `message`); link chỉ trả một lần |
+| POST | `/api/employer/applications/{id}/review-links/{link}/revoke/` | Thu hồi link (hồ sơ hoặc vòng) |
 | GET | `/api/candidate/interviews/` | `when=upcoming|past` |
 | GET | `/api/candidate/interviews/{itv}/calendar.ics` | Tải tệp lịch |
 | POST | `/api/candidate/interviews/{itv}/respond/` | Nhận / xin đổi giờ / từ chối (có từ ADR-0032) |

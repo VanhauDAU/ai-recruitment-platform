@@ -97,7 +97,10 @@ function InterviewerPicker({ value, onChange }) {
               disabled={!person.eligible && !value.includes(person.public_id)}
               onChange={() => toggle(person.public_id)}
             />
-            <span>{person.name}</span>
+            <span>
+              {person.name}
+              {(person.position || person.email) && <small>{[person.position, person.email].filter(Boolean).join(' · ')}</small>}
+            </span>
           </label>
         ))}
       </div>

@@ -1,14 +1,15 @@
 """Invite someone without a recruiter account to review one application.
 
 The recruiter shares a revocable, expiring bearer link (only its hash is
-stored). The reviewer reads a de-identified CV and leaves one scorecard; the
-recruiter is notified and sees the aggregate in the workspace.
+stored), for the application or for one interview round (ADR-0042). The
+reviewer reads the submitted CV as the recruiter does (built CV or uploaded
+file, plus the extracted profile) and leaves one scorecard; the recruiter is
+notified and sees the aggregate in the workspace.
 """
 
 import base64
 import logging
 import secrets
-from copy import deepcopy
 from datetime import timedelta
 from hashlib import sha256
 
@@ -24,7 +25,6 @@ from apps.cvs.models import CvAccessLog
 from apps.cvs.services import record_application_snapshot_access
 from apps.employers.models import EmployerNotification
 from apps.employers.services import emit_employer_event
-from apps.matching.selectors import reviewer_cv_profile
 from apps.sitecontent.selectors import business_emails_enabled, email_sender
 from common.email import send_html_email
 from common.i18n import recipient_language
@@ -39,10 +39,8 @@ REVIEW_PAGE_PATH = employer_marketing_path('/danh-gia-ho-so')
 # Link chấm một vòng phỏng vấn còn dùng được chừng này ngày sau giờ kết thúc dự kiến.
 ROUND_LINK_DAYS_AFTER_END = 7
 
-# Personal details a reviewer does not need to judge competence; hiding them
-# (and the photo) reduces bias and limits the spread of candidate data.
-MASKED_PERSONAL_FIELDS = ('email', 'phone', 'address', 'website', 'links', 'date_of_birth')
-HIDDEN_SECTIONS = {'references'}  # third parties' contact details
+# Một vòng phỏng vấn có tối đa ngần này link chấm còn hiệu lực.
+MAX_ROUND_LINKS = 10
 
 
 class ReviewLinkUnavailable(ValueError):
@@ -68,8 +66,20 @@ def round_link_expiry(interview):
     return interview.ends_at + timedelta(days=days)
 
 
-class ReviewNotShareable(ValueError):
-    """This application cannot be sent to an outside reviewer; the message is user-facing."""
+class ReviewLinkRejected(ValueError):
+    """Không tạo được link (vòng không còn mời được, quá số link); thông báo cho NTD."""
+
+
+class ReviewNotOpen(ValueError):
+    """Link chấm một vòng phỏng vấn chưa diễn ra: chỉ đọc CV, chưa gửi phiếu được."""
+
+
+def link_review_open(link, now=None):
+    """Link gắn vòng chỉ nhận phiếu khi buổi đã nhận và đã kết thúc; link hồ sơ luôn nhận."""
+    interview = link.interview
+    if interview is None:
+        return True
+    return interview.status == 'accepted' and (now or timezone.now()) >= interview.ends_at
 
 
 @transaction.atomic
@@ -85,22 +95,12 @@ def create_review_link(
 ):
     """Return ``(link, raw_token)``; the raw token is never persisted.
 
-    ``interview``: the link scores that round and lasts until a week after it ends.
+    ``interview``: a round of this application (organizer only, checked by the caller's
+    queryset): the link scores that round and lasts until a week after it ends.
     ``email``: the link is emailed to the reviewer once the transaction commits.
     """
-    # Reviewers only ever see a de-identified CV. Contact details cannot be stripped
-    # from a file the candidate uploaded, so such a CV is shared as its extracted
-    # profile (`reviewer_cv_profile`) and needs one.
-    if (
-        application.submitted_cv_version.source_file_key
-        and reviewer_cv_profile(application) is None
-    ):
-        raise ReviewNotShareable(
-            _(
-                'CV tải lên chỉ chia sẻ được dưới dạng hồ sơ trích xuất đã ẩn thông tin liên hệ, '
-                'mà hồ sơ này chưa có (ứng viên không đồng ý phân tích bằng AI hoặc chưa đọc được tệp).'
-            )
-        )
+    if interview is not None:
+        _check_round(application, interview)
     nonce = secrets.token_urlsafe(24)
     raw_token = _derived_token(nonce)
     link = ApplicationReviewLink.objects.create(
@@ -121,6 +121,22 @@ def create_review_link(
     if link.email:
         enqueue_review_link_email(link)
     return link, raw_token
+
+
+def _check_round(application, interview):
+    if interview.application_id != application.pk:
+        raise ReviewLinkRejected(_('Vòng phỏng vấn không thuộc hồ sơ này.'))
+    # Người gọi là người đăng tin (queryset của view), tức người tổ chức buổi.
+    if not interview.round_actions('organizer', timezone.now())['invite_reviewers']:
+        raise ReviewLinkRejected(_('Vòng này không còn mời đánh giá được.'))
+    active = ApplicationReviewLink.objects.filter(
+        interview=interview, revoked_at__isnull=True, expires_at__gt=timezone.now()
+    ).count()
+    if active >= MAX_ROUND_LINKS:
+        raise ReviewLinkRejected(
+            _('Mỗi vòng có tối đa %(count)s link đánh giá còn hiệu lực.')
+            % {'count': MAX_ROUND_LINKS}
+        )
 
 
 def enqueue_review_link_email(link, *, reminder=False):
@@ -250,26 +266,23 @@ def open_review_link(raw_token, *, request):
     return link
 
 
-def deidentified_content(content_json):
-    """CV content for reviewers: no photo, contacts or referees."""
-    content = deepcopy(content_json or {})
-    personal = content.get('personal_info') or {}
-    for field in MASKED_PERSONAL_FIELDS:
-        if field in personal:
-            personal[field] = [] if isinstance(personal[field], list) else ''
-    personal['avatar_asset_id'] = None
-    content['sections'] = [
-        section
-        for section in content.get('sections', [])
-        if isinstance(section, dict) and section.get('section_key') not in HIDDEN_SECTIONS
-    ]
-    return content
+def review_link_cv_file(raw_token):
+    """``(application, stream)`` của tệp CV gốc cho người giữ link; stream None nếu CV dựng
+    trên web. Lần mở trang đã ghi nhật ký truy cập nên tải tệp không ghi thêm."""
+    from .recruiter_cv import open_application_cv_file
+
+    link = _active_link(raw_token)
+    return link.application, open_application_cv_file(link.application)
 
 
 @transaction.atomic
 def submit_review(raw_token, *, recommendation, rating=None, strengths='', concerns=''):
     """Create or update the link's scorecard; the recruiter is told once."""
     link = _active_link(raw_token, lock=True)
+    if not link_review_open(link):
+        raise ReviewNotOpen(
+            _('Buổi phỏng vấn chưa diễn ra. Bạn gửi được đánh giá sau khi buổi kết thúc.')
+        )
     review, created = ApplicationReview.objects.update_or_create(
         link=link,
         defaults={
