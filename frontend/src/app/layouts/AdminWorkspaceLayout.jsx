@@ -1,14 +1,14 @@
 import { useIsMutating, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  BriefcaseIcon,
-  Building2Icon,
-  InboxIcon,
-  LayoutDashboardIcon,
-  LibraryIcon,
-  SettingsIcon,
-  ShieldIcon,
-  UsersIcon,
-} from 'lucide-react'
+  IconBooks,
+  IconBriefcase,
+  IconBuildingSkyscraper,
+  IconInbox,
+  IconLayoutDashboard,
+  IconSettings,
+  IconShieldLock,
+  IconUsers,
+} from '@tabler/icons-react'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { useAdminAccess } from '@/entities/account/admin-access'
@@ -47,14 +47,14 @@ import { ADMIN_ROUTES } from '../router/admin/admin-routes.config'
 import '@/shared/ui/theme/workspace-utilities.css'
 
 const ICONS = {
-  accounts: <UsersIcon />,
-  companies: <Building2Icon />,
-  content: <LibraryIcon />,
-  dashboard: <LayoutDashboardIcon />,
-  jobs: <BriefcaseIcon />,
-  queues: <InboxIcon />,
-  security: <ShieldIcon />,
-  settings: <SettingsIcon />,
+  accounts: <IconUsers />,
+  companies: <IconBuildingSkyscraper />,
+  content: <IconBooks />,
+  dashboard: <IconLayoutDashboard />,
+  jobs: <IconBriefcase />,
+  queues: <IconInbox />,
+  security: <IconShieldLock />,
+  settings: <IconSettings />,
 }
 const USERS_SUMMARY_PARAMS = { scope: 'users' }
 
@@ -63,7 +63,7 @@ function toNavItem(node) {
   return {
     key: node.key,
     label: node.label,
-    icon: node.iconKey ? ICONS[node.iconKey] ?? <LayoutDashboardIcon /> : undefined,
+    icon: node.iconKey ? ICONS[node.iconKey] ?? <IconLayoutDashboard /> : undefined,
     to: node.href,
     count: node.badgeCount,
     countMuted: !node.badgeOverdue,
@@ -74,11 +74,11 @@ function toNavItem(node) {
   }
 }
 
-/** Mục cấp một của menu, có gạch ngang nhẹ ngăn trước và sau mỗi nhóm để các khối tách bạch. */
+/** Mục cấp một của menu; một gạch ngang ngăn giữa các khối `section` (tổng quan · dữ liệu · hệ thống). */
 function toNavItems(nodes) {
   return nodes.flatMap((node, index) => {
     const previous = nodes[index - 1]
-    const divider = previous && (node.children || previous.children) ? [{ type: 'divider', key: `divider-${node.key}` }] : []
+    const divider = previous && previous.section !== node.section ? [{ type: 'divider', key: `divider-${node.key}` }] : []
     return [...divider, toNavItem(node)]
   })
 }

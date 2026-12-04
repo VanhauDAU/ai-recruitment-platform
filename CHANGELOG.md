@@ -28,6 +28,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Vận hành sau deploy: `matching_prune_documents` rồi `--apply`, sau đó `VACUUM (FULL, ANALYZE) matching_matchchunk, matching_matchdocument`.
 - Đo trên DB local: 1.007 MB → 270 MB (`matching_matchchunk` còn 94 MB, xóa 6.360 tài liệu cũ), 1.072 → 941 index. halfvec so với float32 trên 200 CV × 1.190 tin: top-10 giống hệt 200/200, cosine lệch tối đa 0,000046.
 - Bẫy Django: `AlterField(db_index=False)` trên FK xóa cả partial unique constraint đơn cột trên cột đó (4 ràng buộc). Migration gỡ rồi tạo lại; test `common/tests/test_declared_indexes_exist.py` kiểm mọi index/constraint khai trong model có thật trong DB.
+#### Changed — Sidebar NTD và quản trị gọn hơn, chữ rõ hơn trên nền tối
+
+- Sidebar NTD chia năm khối bằng gạch ngang: Bảng tin · Chiến dịch + Tin tuyển dụng · Quản lý CV + Lịch phỏng vấn + Nguồn ứng viên · Trang công ty · Thông báo hệ thống + Lịch sử hoạt động + Cài đặt tài khoản. Nhóm "Tài khoản" bỏ; ba trang tài khoản thành mục phẳng có icon. Số CV chưa xem dùng màu thương hiệu thay cho đỏ.
+- Sidebar quản trị chỉ còn ba khối (Tổng quan + Cần xử lý · Tin, Doanh nghiệp, Ứng viên, Nội dung · Bảo mật + Cấu hình), không kẻ gạch quanh từng nhóm nữa (`section` trong `admin-navigation.config.js`).
+- Icon sidebar hai cổng đổi sang Tabler (`@tabler/icons-react`, nét 1.6). Phần còn lại của giao diện vẫn dùng lucide.
+- `NavMenu`: màu đọc qua biến `--nav-*`, khung tối chỉ đổi biến. Nhãn gần trắng, icon và mục con dịu hơn một bậc, mục con chữ thường. Gạch ngăn kẻ gần hết bề ngang. Mũi tên nhóm chỉ xuống, mở ra thì quay lên. `CountBadge` có thêm `tone="brand"`.
 
 #### Changed — Trang CV ứng tuyển mặc định mở Kanban
 

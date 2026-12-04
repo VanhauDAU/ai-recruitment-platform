@@ -89,10 +89,31 @@
   @media (prefers-reduced-motion: reduce) { .ds-shell__sidebar, .ds-shell-drawer { transition: none; } }
 }
 
-/* NavMenu */
-.ds-nav { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
-/* Vạch ngăn nhóm: mảnh, thụt vào thẳng hàng chữ của mục (cột icon thông suốt), không chiếm chỗ. */
-.ds-nav__divider { height: 1px; margin: 3px 10px 3px 40px; background: var(--ds-line); opacity: 0.7; }
+/*
+ * NavMenu. Màu đọc qua biến `--nav-*` để khung tối chỉ cần đổi biến. Thứ bậc: mục cấp một chữ đậm
+ * vừa, icon nhạt hơn chữ; mục con chữ thường, nhạt hơn, thẳng cột chữ của mục cha (không icon).
+ */
+.ds-nav {
+  --nav-fg: var(--ds-fg-muted);
+  --nav-child-fg: var(--ds-fg-subtle);
+  --nav-icon: var(--ds-fg-subtle);
+  --nav-chevron: var(--ds-fg-faint);
+  --nav-hover-bg: var(--ds-subtle);
+  --nav-hover-fg: var(--ds-fg);
+  --nav-active-bg: var(--ds-brand-soft);
+  --nav-active-fg: var(--ds-brand-strong);
+  --nav-active-icon: var(--ds-brand-strong);
+  --nav-child-active-bg: var(--ds-subtle);
+  --nav-line: var(--ds-line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Vạch ngăn khối: mảnh, gần hết bề ngang, cách đều trên dưới. */
+.ds-nav__divider { height: 1px; margin: 6px 4px; background: var(--nav-line); }
 .ds-nav__item {
   position: relative;
   display: flex;
@@ -104,22 +125,27 @@
   border: 0;
   border-radius: var(--ds-radius);
   background: transparent;
-  color: var(--ds-fg-muted);
+  color: var(--nav-fg, var(--ds-fg-muted));
   font: inherit;
   font-size: 14px;
   font-weight: 500;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
 }
-.ds-nav__item:hover { background: var(--ds-subtle); color: var(--ds-fg); }
+.ds-nav__item:hover { background: var(--nav-hover-bg, var(--ds-subtle)); color: var(--nav-hover-fg, var(--ds-fg)); }
 .ds-nav__item:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: -2px; }
 .ds-nav__item[aria-current='page'],
-.ds-nav__item[data-active] { background: var(--ds-brand-soft); color: var(--ds-brand-strong); font-weight: 600; }
-.ds-nav__icon { display: inline-flex; width: 20px; flex: none; justify-content: center; font-size: 18px; }
+.ds-nav__item[data-active] { background: var(--nav-active-bg, var(--ds-brand-soft)); color: var(--nav-active-fg, var(--ds-brand-strong)); font-weight: 600; }
+.ds-nav__icon { display: inline-flex; width: 20px; flex: none; justify-content: center; color: var(--nav-icon, var(--ds-fg-subtle)); font-size: 19px; }
+.ds-nav__icon > svg { width: 1em; height: 1em; stroke-width: 1.6; }
+.ds-nav__item:hover .ds-nav__icon { color: inherit; }
+.ds-nav__item:is([aria-current='page'], [data-active]) .ds-nav__icon { color: var(--nav-active-icon, var(--ds-brand-strong)); }
 .ds-nav__label { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ds-nav__chevron { width: 16px; height: 16px; flex: none; color: var(--ds-fg-faint); transition: transform 150ms ease; }
-.ds-nav__item[aria-expanded='true'] .ds-nav__chevron { transform: rotate(90deg); }
+.ds-nav__chevron { width: 16px; height: 16px; flex: none; color: var(--nav-chevron); transition: transform 150ms ease; }
+.ds-nav__item[aria-expanded='true'] .ds-nav__chevron,
+.ds-nav__toggle[aria-expanded='true'] .ds-nav__chevron { transform: rotate(180deg); }
 .ds-nav__row { position: relative; }
 .ds-nav__item--parent { padding-right: 38px; }
 .ds-nav__toggle {
@@ -138,14 +164,16 @@
   cursor: pointer;
   transform: translateY(-50%);
 }
-.ds-nav__toggle:hover { background: var(--ds-line); }
+.ds-nav__toggle:hover { background: var(--nav-hover-bg); }
+.ds-nav__toggle:hover .ds-nav__chevron { color: var(--nav-hover-fg); }
 .ds-nav__toggle:focus-visible { outline: 2px solid var(--ds-brand-ring); outline-offset: -2px; }
-.ds-nav__toggle[aria-expanded='true'] .ds-nav__chevron { transform: rotate(90deg); }
 .ds-nav__collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 200ms ease, opacity 200ms ease; }
 .ds-nav__collapse[data-open] { grid-template-rows: 1fr; opacity: 1; }
-.ds-nav__children { display: flex; min-height: 0; flex-direction: column; gap: 2px; margin: 0; padding: 2px 0 4px 30px; overflow: hidden; list-style: none; }
-@media (prefers-reduced-motion: reduce) { .ds-nav__collapse { transition: none; } }
-.ds-nav__children .ds-nav__item { min-height: 32px; font-size: 13.5px; }
+.ds-nav__children { display: flex; min-height: 0; flex-direction: column; gap: 1px; margin: 0; padding: 2px 0 4px 30px; overflow: hidden; list-style: none; }
+@media (prefers-reduced-motion: reduce) { .ds-nav__collapse, .ds-nav__item { transition: none; } }
+.ds-nav__children .ds-nav__item { min-height: 32px; color: var(--nav-child-fg); font-size: 13.5px; font-weight: 400; }
+.ds-nav__children .ds-nav__item:hover { color: var(--nav-hover-fg); }
+.ds-nav__children .ds-nav__item[aria-current='page'] { background: var(--nav-child-active-bg); color: var(--nav-active-fg); font-weight: 600; }
 .ds-shell[data-collapsed='true'] .ds-shell__sidebar .ds-nav__item { justify-content: center; padding: 0; }
 .ds-shell[data-collapsed='true'] .ds-shell__sidebar .ds-nav__label,
 .ds-shell[data-collapsed='true'] .ds-shell__sidebar .ds-nav__chevron { display: none; }
@@ -166,22 +194,26 @@
 .ds-shell--dark .ds-shell__footer,
 .ds-shell-drawer--dark .ds-shell__brand,
 .ds-shell-drawer--dark .ds-shell__footer { border-color: var(--ds-chrome-line); }
-.ds-shell--dark .ds-shell__sidebar .ds-nav__item,
-.ds-shell-drawer--dark .ds-nav__item { color: var(--ds-chrome-muted); }
-.ds-shell--dark .ds-shell__sidebar .ds-nav__item:hover,
-.ds-shell-drawer--dark .ds-nav__item:hover,
-.ds-shell--dark .ds-shell__sidebar .ds-nav__toggle:hover,
-.ds-shell-drawer--dark .ds-nav__toggle:hover { background: var(--ds-chrome-hover); color: var(--ds-chrome-fg); }
-.ds-shell--dark .ds-shell__sidebar .ds-nav__item[aria-current='page'],
-.ds-shell--dark .ds-shell__sidebar .ds-nav__item[data-active],
-.ds-shell-drawer--dark .ds-nav__item[aria-current='page'],
-.ds-shell-drawer--dark .ds-nav__item[data-active] { background: var(--ds-chrome-active); color: #ffffff; }
-.ds-shell--dark .ds-shell__sidebar .ds-nav__chevron,
-.ds-shell-drawer--dark .ds-nav__chevron { color: var(--ds-chrome-muted); }
+/* Chữ sáng rõ trên nền tối: nhãn gần trắng, icon và mục con dịu hơn một bậc, mục chọn chữ trắng
+   trên nền màu thương hiệu với icon xanh sáng. */
+.ds-shell--dark .ds-shell__sidebar .ds-nav,
+.ds-shell-drawer--dark .ds-nav {
+  --nav-fg: rgb(241 245 249 / 0.9);
+  --nav-child-fg: rgb(226 232 240 / 0.74);
+  --nav-icon: rgb(203 213 225 / 0.72);
+  --nav-chevron: rgb(203 213 225 / 0.6);
+  --nav-hover-bg: var(--ds-chrome-hover);
+  --nav-hover-fg: #ffffff;
+  --nav-active-bg: var(--ds-chrome-active);
+  --nav-active-fg: #ffffff;
+  --nav-active-icon: color-mix(in oklab, var(--ds-brand) 55%, #ffffff);
+  --nav-child-active-bg: rgb(255 255 255 / 0.07);
+  --nav-line: var(--ds-chrome-line);
+}
+.ds-shell--dark .ds-shell__sidebar .ds-nav__children .ds-nav__item[aria-current='page'],
+.ds-shell-drawer--dark .ds-nav__children .ds-nav__item[aria-current='page'] { color: color-mix(in oklab, var(--ds-brand) 45%, #ffffff); }
 .ds-shell--dark .ds-shell__sidebar .ds-count--muted,
 .ds-shell-drawer--dark .ds-count--muted { background: rgb(255 255 255 / 0.12); color: var(--ds-chrome-fg); }
-.ds-shell--dark .ds-nav__divider,
-.ds-shell-drawer--dark .ds-nav__divider { background: var(--ds-chrome-line); }
 .ds-shell--dark .ds-shell__sidebar .ds-btn--ghost,
 .ds-shell--dark .ds-shell__topbar .ds-btn--ghost,
 .ds-shell-drawer--dark .ds-btn--ghost { color: var(--ds-chrome-muted); }

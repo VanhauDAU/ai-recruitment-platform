@@ -1,4 +1,4 @@
-import { ChevronRightIcon } from 'lucide-react'
+import { ChevronDownIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { m } from '@/shared/config/i18n'
@@ -10,7 +10,7 @@ function ItemContent({ item, hideCount = false }) {
     <>
       {item.icon && <span className="ds-nav__icon" aria-hidden>{item.icon}</span>}
       <span className="ds-nav__label">{item.label}</span>
-      {!hideCount && item.count > 0 && <CountBadge count={item.count} muted={item.countMuted} aria-label={item.countLabel} />}
+      {!hideCount && item.count > 0 && <CountBadge count={item.count} muted={item.countMuted} tone={item.countTone} aria-label={item.countLabel} />}
     </>
   )
 }
@@ -66,13 +66,13 @@ function NavGroup({ item, activeKey, open, onToggle }) {
             aria-label={m.ui_nav_group_toggle({ label: item.label })}
             onClick={onToggle}
           >
-            <ChevronRightIcon aria-hidden className="ds-nav__chevron" />
+            <ChevronDownIcon aria-hidden className="ds-nav__chevron" />
           </button>
         </div>
       ) : (
         <button type="button" className="ds-nav__item" aria-expanded={open} data-active={collapsedActive} onClick={onToggle}>
           <ItemContent item={item} hideCount={open} />
-          <ChevronRightIcon aria-hidden className="ds-nav__chevron" />
+          <ChevronDownIcon aria-hidden className="ds-nav__chevron" />
         </button>
       )}
       {/* Luôn gắn để thu/mở trượt mượt; `inert` khi thu để mục con không nhận focus. */}
@@ -92,8 +92,8 @@ function NavGroup({ item, activeKey, open, onToggle }) {
 }
 
 /**
- * Menu điều hướng của AppShell. `items`: `[{ key, label, icon, to, count?, countLabel?, countMuted? }]`
- * (`countMuted`: số xám cho việc chưa gấp), nhóm mở/thu `{ key, label, icon, children: [...] }` (tự
+ * Menu điều hướng của AppShell. `items`: `[{ key, label, icon, to, count?, countLabel?, countMuted?, countTone? }]`
+ * (`countMuted`: số xám cho việc chưa gấp; `countTone="brand"`: số màu thương hiệu cho việc mới, không khẩn), nhóm mở/thu `{ key, label, icon, children: [...] }` (tự
  * mở khi đang ở trang con, đang mở thì ẩn số tổng; sidebar thu gọn thì thành menu bật ra). Nhóm có
  * trang riêng thêm `to` + `activeKey` (khóa trang đó): bấm tên là vào trang, mũi tên mới mở/thu,
  * `{ type: 'divider' }`. `activeKey` là mục đang mở (nơi dùng tự quy trang chi tiết về mục cha).
