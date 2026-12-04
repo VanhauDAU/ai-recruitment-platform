@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Sidebar cổng NTD mở sẵn mọi nhóm menu
+
+- Trước đây sidebar NTD chỉ mở nhóm chứa trang đang xem, các nhóm khác phải bấm mới thấy mục con. Nay `NavMenu` có prop `openAll` (mặc định tắt): bật thì mọi nhóm mở sẵn khi vào trang, vẫn gập lại được từng nhóm. Cổng NTD bật `openAll`; sidebar quản trị giữ kiểu accordion như cũ.
+
 #### Fixed — Bài đăng mạng xã hội không còn hỏng vì logo công ty dạng SVG
 
 - Facebook từ chối ảnh SVG (lỗi Graph 100), nên bài hẹn đăng kèm logo SVG của công ty luôn thất bại (gặp trên production với các công ty mẫu `demo-seed`). `company_post_images` chỉ còn gợi ý ảnh bìa/logo JPG, PNG, GIF hoặc WebP; `clean_post_images` chặn ngay lúc hẹn đăng ảnh định dạng khác bằng thông báo "Chỉ đăng được ảnh JPG, PNG, GIF hoặc WebP." thay vì để worker gửi rồi thất bại. Ảnh NTD tự tải lên vốn đã được mã hóa lại sang JPG/PNG nên không đổi.

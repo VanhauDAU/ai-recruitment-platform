@@ -99,10 +99,12 @@ function NavGroup({ item, activeKey, open, onToggle }) {
  * `{ type: 'divider' }`. `activeKey` là mục đang mở (nơi dùng tự quy trang chi tiết về mục cha).
  * `accordion`: mỗi lúc chỉ mở một nhóm, mở nhóm này thì nhóm kia tự thu (menu nhiều nhóm vẫn gọn).
  * `defaultOpenKey`: nhóm mở sẵn khi trang hiện tại không thuộc nhóm nào (kể cả khi nhóm hiện ra sau).
+ * `openAll`: mọi nhóm mở sẵn khi vào trang (menu ít nhóm, thấy hết mục con mà không phải bấm).
  */
-export default function NavMenu({ items, activeKey, accordion = false, defaultOpenKey }) {
+export default function NavMenu({ items, activeKey, accordion = false, defaultOpenKey, openAll = false }) {
   const activeGroup = items.find((item) => item.children?.some((child) => child.key === activeKey))?.key
   const [openKeys, setOpenKeys] = useState(() => {
+    if (openAll) return new Set(items.filter((item) => item.children).map((item) => item.key))
     const initial = activeGroup ?? defaultOpenKey
     return new Set(initial ? [initial] : [])
   })
