@@ -897,7 +897,7 @@ class EmployerJobSerializerTests(APITestCase):
         )
         self.assertEqual(danang['addresses'][0]['display'], '3 Hải Châu, Phường Hải Châu')
 
-        # Kỹ năng đã tách khỏi hàng tag tóm tắt, chỉ còn ở required_skills/preferred_skills.
+        # Kỹ năng không nằm trong hàng tag tóm tắt, chỉ ở required_skills/preferred_skills.
         self.assertEqual(
             data['requirement_tags'],
             [

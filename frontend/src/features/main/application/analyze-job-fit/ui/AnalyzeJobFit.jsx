@@ -5,7 +5,7 @@ import { m } from '@/shared/config/i18n'
 import { ProcvMascot } from '@/shared/ui/mascot'
 import './job-fit-trigger.css'
 
-// Hộp thoại (antd Modal, CSS kết quả) chỉ tải khi ứng viên mở.
+// Hộp thoại (kèm CSS kết quả) chỉ tải khi ứng viên mở.
 const JobFitDialog = lazy(() => import('./JobFitDialog'))
 
 // Thẻ "Xem độ phù hợp" trên trang chi tiết tin. `beforeOpen` do trang truyền vào

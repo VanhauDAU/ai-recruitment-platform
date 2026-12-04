@@ -21,7 +21,7 @@ export function useConnectRealtime({ portal, activeId }) {
   const queryClient = useQueryClient()
   // Chỉ giữ id hội thoại trong state; hạn hiển thị nằm ở ref. Bên kia gõ liên tục
   // thì mỗi tín hiệu chỉ gia hạn ref, không vẽ lại cả hộp thư (danh sách, toàn bộ
-  // tin nhắn, ô soạn) — trước đây làm ô soạn của mình giật khi hai bên cùng gõ.
+  // tin nhắn, ô soạn), để ô soạn của mình không giật khi hai bên cùng gõ.
   const [typing, setTyping] = useState(null)
   const typingUntilRef = useRef(0)
 

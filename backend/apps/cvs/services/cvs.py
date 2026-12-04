@@ -188,7 +188,7 @@ def open_uploaded_cv_pdf(cv):
 
 
 # A submitted file never changes (each application owns a private copy), so small PDFs
-# are kept in the cache: reopening an application no longer waits on object storage.
+# are kept in the cache: reopening an application does not wait on object storage.
 SNAPSHOT_PDF_CACHE_SECONDS = 6 * 60 * 60
 SNAPSHOT_PDF_CACHE_MAX_BYTES = 5 * 1024 * 1024
 

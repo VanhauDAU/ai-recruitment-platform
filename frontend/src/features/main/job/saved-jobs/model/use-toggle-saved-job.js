@@ -76,7 +76,7 @@ export default function useToggleSavedJob({ candidateKey, items, publish }) {
     try {
       await mutation.mutateAsync({ publicId, saved, jobSnapshot })
     } catch {
-      // lỗi đã được onError xử lý (rollback + setError); nuốt để giữ contract cũ
+      // lỗi đã được onError xử lý (rollback + setError); nuốt để `toggle` không ném lỗi
     }
   }, [candidateKey, items, mutation])
 

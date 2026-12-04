@@ -61,7 +61,7 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
         self.assertEqual(response.status_code, 201, response.data)
         return ApplicationReviewLink.objects.get(interview__public_id=self.itv)
 
-    # Hồ sơ đóng thì vòng sắp tới bị hủy ---------------------------------------
+    # Hồ sơ đóng thì vòng sắp tới bị hủy
 
     def test_withdrawing_cancels_upcoming_rounds_and_their_links(self):
         link = self.invite_outsider()
@@ -122,7 +122,7 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
         self.assertEqual(close_application_rounds(self.application.pk), 0)
         self.assertEqual(self.interview().status, InterviewAppointment.Status.PROPOSED)
 
-    # Người phỏng vấn rời công ty ----------------------------------------------
+    # Người phỏng vấn rời công ty
 
     def test_a_departing_interviewer_leaves_upcoming_rounds_and_loses_links(self):
         self.login(self.recruiter)
@@ -162,7 +162,7 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
         )
         self.assertNotEqual(lock_reason(conversation, Role.CANDIDATE), LockedReason.HANDOVER)
 
-    # Xuất Excel ---------------------------------------------------------------
+    # Xuất Excel
 
     def export(self, user, **data):
         self.login(user)

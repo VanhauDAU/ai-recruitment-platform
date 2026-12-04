@@ -229,7 +229,7 @@ class CompanyMemberManagementTests(APITestCase):
         self.assertEqual(member['verification_label'], 'Đã xác thực')
         self.assertEqual(member['active_job_count'], 1)
         self.assertTrue(member['can_transfer'])
-        # Còn tin không chặn gỡ nữa: hộp thoại gỡ bắt chọn người nhận bàn giao (ADR-0043).
+        # Còn tin không chặn gỡ: hộp thoại gỡ bắt chọn người nhận bàn giao (ADR-0043).
         self.assertEqual(member['removal_blockers'], [])
         self.assertNotIn('member@example.com', str(response.data))
 

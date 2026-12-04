@@ -24,7 +24,7 @@ def _mentions(folded, words):
     return any(re.search(rf'(?<!\w){re.escape(word)}(?!\w)', folded) for word in words)
 
 
-# ---------------------------------------------------------------- khoảng ngày
+# khoảng ngày
 
 # Một mốc thời gian: 03/2021, 3-2021, 2021-03, Sep 2021, Tháng 9/2021, T9/2021,
 # tháng 9 năm 2021 hoặc 2021.
@@ -177,7 +177,7 @@ def stacked_span(lines, index):
     return _label(start.group()), _end_label(end), start.span(), end_index, end_at
 
 
-# ---------------------------------------------------------------- học vấn
+# học vấn
 
 # Từ chỉ bằng cấp được ưu tiên hơn tên trường: "Cao đẳng … — Trường Đại học X"
 # là bậc cao đẳng. Chỉ khi không có từ chỉ bằng cấp mới xét tên trường.
@@ -256,7 +256,7 @@ def names_degree(text):
     return _mentions(folded, words) or _MASTER_DEGREE.search(folded) is not None
 
 
-# ---------------------------------------------------------------- cấp bậc
+# cấp bậc
 
 # Chỉ từ khóa chức danh rõ nghĩa. "Manager" một mình (Project/Account Manager)
 # thường là vị trí chuyên môn chứ không phải cấp quản lý nên không tính.
@@ -292,7 +292,7 @@ def position_level(title, months):
     return POSITION.EMPLOYEE.value if months else ''
 
 
-# ---------------------------------------------------------------- chức danh
+# chức danh
 
 # Từ chỉ nghề hay vai trò. Dòng ngắn có một từ này là chức danh ("Backend Developer",
 # "Chuyên viên Thuế"); tên người và phần lớn tên công ty thì không có.
@@ -316,7 +316,7 @@ def looks_like_job_title(line):
     return _mentions(_folded(line), _ROLE_WORDS)
 
 
-# ---------------------------------------------------------------- ngoại ngữ
+# ngoại ngữ
 
 # Mã theo bảng `jobs.Language`; tên chứng chỉ cũng cho biết ngôn ngữ.
 _LANGUAGE_NAMES = {
@@ -389,7 +389,7 @@ def cv_languages(lines):
     return list(found.values())
 
 
-# ---------------------------------------------------------------- loại câu yêu cầu
+# loại câu yêu cầu
 
 # Câu yêu cầu của tin được chia loại để mỗi loại chỉ được đo một lần: bậc học, số năm,
 # ngoại ngữ đã có tiêu chí riêng; phẩm chất cá nhân không đo được từ CV. Chỉ loại

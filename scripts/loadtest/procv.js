@@ -100,7 +100,7 @@ export function setup() {
   return { slugs }
 }
 
-// ── Khách vãng lai ──────────────────────────────────────────────────────────
+// Khách vãng lai
 
 function home() {
   group('home', () => {
@@ -178,7 +178,7 @@ export function visitor(data) {
   think()
 }
 
-// ── Người dùng đã đăng nhập ─────────────────────────────────────────────────
+// Người dùng đã đăng nhập
 
 const session = { access: '', issuedAt: 0 }
 

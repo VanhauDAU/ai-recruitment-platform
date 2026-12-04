@@ -86,9 +86,8 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         // Barrel (public index.js) của slice chỉ re-export, không chạy gì lúc
         // import. Khai báo để bundler đi thẳng tới module thật: guard chỉ cần
-        // `withReturnUrl` thì không kéo LoginForm cùng barrel vào bundle đầu
-        // (25/11: JS khởi tạo -52 KiB, CSS -1,7 KiB). check:architecture chặn
-        // barrel có lệnh chạy lúc import.
+        // `withReturnUrl` thì không kéo LoginForm cùng barrel vào bundle đầu.
+        // check:architecture chặn barrel có lệnh chạy lúc import.
         treeshake: {
           moduleSideEffects: [
             { test: /[\\/]src[\\/](features|entities|widgets)[\\/].*[\\/]index\.js$/, sideEffects: false },
@@ -111,10 +110,8 @@ export default defineConfig(({ mode }) => {
                 priority: 3,
               },
               // Thư viện mà trang đầu import tĩnh ($initial) gom vào một chunk thay
-              // vì ~60 mảnh nhỏ (25/11: 78 → 21 file JS khởi tạo, -28 KiB gzip vì
-              // bớt phần bọc chunk). Không bật entriesAware: rolldown coi mỗi route
-              // lazy là một entry và lại băm vụn chunk. Antd của route lazy vẫn
-              // để bundler tự tách theo route.
+              // vì hàng chục mảnh nhỏ (bớt phần bọc chunk). Không bật entriesAware:
+              // rolldown coi mỗi route lazy là một entry và lại băm vụn chunk.
               {
                 name: 'vendor',
                 test: /[\\/]node_modules[\\/]/,
@@ -145,9 +142,8 @@ export default defineConfig(({ mode }) => {
         reporter: isCI
           ? ['text-summary', 'json-summary']
           : ['text', 'html', 'lcov', 'json-summary'],
-        // AR-P5: đo TOÀN BỘ src/ — allowlist cũ (11 đường dẫn) cho con số 84%
-        // không đại diện. Threshold đặt bằng số đo thật tại 2026-07-21 và là
-        // RATCHET: chỉ được tăng, không được giảm; PR làm tụt số phải bổ sung test.
+        // AR-P5: đo TOÀN BỘ src/ để con số đại diện. Threshold là RATCHET: chỉ
+        // được tăng, không được giảm; PR làm tụt số phải bổ sung test.
         include: ['src/**/*.{js,jsx}'],
         exclude: [
           '**/*.test.{js,jsx}',
@@ -162,8 +158,7 @@ export default defineConfig(({ mode }) => {
           // Barrel re-export không có logic
           'src/**/index.js',
         ],
-        // 25/11: bỏ output Paraglide khỏi phép đo → số thật 61,0 / 58,5 / 54,9 / 63,5;
-        // trần đặt thấp hơn ~1 điểm để chênh lệch nhỏ giữa máy không làm đỏ CI.
+        // Trần đặt thấp hơn số đo thật ~1 điểm để chênh lệch nhỏ giữa máy không làm đỏ CI.
         thresholds: {
           statements: 60,
           branches: 57,

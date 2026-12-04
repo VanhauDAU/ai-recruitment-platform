@@ -265,12 +265,10 @@ export default function LocationFilter({ value = [], onChange, size = 'middle', 
           : 'border-gray-200 hover:border-[var(--brand-primary)]'
       } ${size === 'large' ? 'h-12 text-base' : 'h-8 text-sm'}`}
     >
-      {/* Pin icon trên nền nhạt màu chủ đạo */}
       <span className="flex items-center justify-center w-6 h-6 rounded-md bg-[var(--brand-primary-soft)] text-[var(--brand-primary)] text-sm shrink-0">
         <MapPinIcon aria-hidden />
       </span>
 
-      {/* Label */}
       <span className={`flex-1 truncate font-medium ${displayLabel || triggerLabel ? 'text-gray-800' : 'text-gray-500'}`}>
         {displayLabel || triggerLabel || m.location_filter_placeholder()}
       </span>

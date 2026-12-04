@@ -96,7 +96,6 @@ export default function TemplateCatalog() {
     return next
   }, { replace: true })
 
-  // Khi người dùng chọn filter → cập nhật URL và reset page
   const selectFilter = (category) => {
     navigate({ pathname: catalogPathForCategory(basePath, category?.slug || null), search: params.toString() }, { replace: true })
   }

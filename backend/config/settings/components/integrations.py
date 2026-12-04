@@ -35,6 +35,9 @@ VIETQR_TAX_LOOKUP_NEGATIVE_TTL = config(
     cast=int,
 )
 
+# Email — nhà cung cấp SMTP tuỳ ý (Gmail, SendGrid, Amazon SES, Mailgun, Postmark...).
+# Chưa điền EMAIL_HOST_USER -> in ra console cho dev; điền credential vào .env là
+# tự chuyển sang gửi thật (không cần đổi thêm gì). EMAIL_TIMEOUT chặn request treo
 # khi SMTP chậm/không phản hồi.
 EMAIL_HOST = config('EMAIL_HOST', default='smtp.gmail.com')
 EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)

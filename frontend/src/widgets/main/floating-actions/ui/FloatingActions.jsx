@@ -14,7 +14,7 @@ import { CountBadge, Dialog, Tooltip } from '@/shared/ui/core'
 
 const MENU_ID = 'floating-actions-menu'
 
-// Số đếm đỏ ở góc trên phải nút tròn (như Badge nhỏ của antd trước đây).
+// Số đếm đỏ ở góc trên phải nút tròn.
 function WithCount({ count, className = '', children }) {
   return (
     <span className={`relative inline-flex ${className}`}>
@@ -279,7 +279,7 @@ export default function FloatingActions() {
         </WithCount>
       </div>
 
-      {/* ── Modal giữa màn hình "Bạn muốn?" (từ nút Góp ý) ── */}
+      {/* Modal giữa màn hình "Bạn muốn?" (từ nút Góp ý) */}
       <Dialog open={wantOpen} onClose={() => setWantOpen(false)} centered label={m.candidate_fab_contact_dialog_label()} className="[--ds-dialog-width:560px]">
         <div className="pt-2">
           <h3 className="text-center text-xl font-extrabold text-gray-900">Bạn muốn?</h3>

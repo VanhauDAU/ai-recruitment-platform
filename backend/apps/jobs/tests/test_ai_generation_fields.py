@@ -70,7 +70,7 @@ class JobAiGenerationFieldTests(JobAiGenerationFixture, APITestCase):
             quota_day=timezone.localdate(),
         )
 
-    # ---- quyền lợi ----
+    # quyền lợi
 
     def test_brief_keeps_entered_benefits_and_statutory_benefits_only(self):
         insurance, _ = Benefit.objects.get_or_create(name='Bảo hiểm xã hội')
@@ -122,7 +122,7 @@ class JobAiGenerationFieldTests(JobAiGenerationFixture, APITestCase):
         self.assertEqual(jd_data['statutory_benefits'], [])
         self.assertIn('languages', brief_data['trusted_catalog'])
 
-    # ---- lương / số lượng ----
+    # lương / số lượng
 
     def test_jd_salary_and_vacancies_are_copied_when_the_jd_states_them(self):
         generation = self.jd_generation(
@@ -205,7 +205,7 @@ class JobAiGenerationFieldTests(JobAiGenerationFixture, APITestCase):
         self.assertEqual(stated_suggestion['salary_type'], 'negotiable')
         self.assertNotIn('salary_type', silent_suggestion)
 
-    # ---- ngoại ngữ ----
+    # ngoại ngữ
 
     def test_language_requirements_map_to_the_catalog(self):
         english, _ = Language.objects.get_or_create(name='Tiếng Anh', defaults={'code': 'en'})

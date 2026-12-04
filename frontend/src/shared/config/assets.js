@@ -1,6 +1,5 @@
 // Nguồn sự thật duy nhất cho base URL của asset tĩnh công khai (Cloudflare R2).
-// Trước đây base URL bị hardcode lặp lại ở từng trang; gom về đây để đổi bucket
-// theo môi trường chỉ bằng biến VITE_PUBLIC_ASSET_BASE_URL mà không sửa code.
+// Đổi bucket theo môi trường chỉ bằng biến VITE_PUBLIC_ASSET_BASE_URL, không sửa code.
 //
 // `publicAsset(path)` trỏ tới bucket media công khai chính (`media.procv.site`).
 // `legacyAsset(path)` giữ fallback bucket legacy cho bộ ảnh `frontend/legacy/`

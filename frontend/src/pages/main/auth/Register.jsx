@@ -30,7 +30,6 @@ export default function Register() {
 
   return (
     <div className="reg-page w-full">
-      {/* Tiêu đề */}
       <div className="reg-heading">
         <AuthLogo className="reg-logo" />
         <div>

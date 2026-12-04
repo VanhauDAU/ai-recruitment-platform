@@ -49,7 +49,7 @@ export async function changeEmail(email, currentPassword) {
   return data
 }
 
-// ---- Đặt lại mật khẩu ----
+// Đặt lại mật khẩu
 
 // Luôn trả về cùng một thông điệp, kể cả email chưa đăng ký (chống dò email).
 // `portal` chọn đúng tài khoản của cổng (một email có thể có tài khoản ứng viên
@@ -84,7 +84,7 @@ export async function login({ email, password, captcha_token, portal }) {
   return data
 }
 
-// ---- Social login (OAuth) ----
+// Social login (OAuth)
 
 // URL bắt đầu luồng OAuth (backend -> provider). `mode: 'popup'` + `nonce`: trang
 // callback phát kết quả về cửa sổ gốc thay vì tự đăng nhập (xem model/oauth-popup).

@@ -498,7 +498,7 @@
   margin-top: 12px;
 }
 
-/* ── Chia sẻ việc làm (JobShareButton) ──
+/* Chia sẻ việc làm (JobShareButton).
    Popover từ md: hàng nút mạng xã hội dùng chung. Dưới md: tấm trượt đáy gồm thẻ tin,
    nút mở bảng chia sẻ của máy (Zalo/Messenger), lưới nền tảng và ô sao chép liên kết. */
 .job-share-popover {

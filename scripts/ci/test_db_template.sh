@@ -6,7 +6,7 @@
 #
 # conftest.py dựng `test_<DB_NAME>_tpl` bằng `migrate` (60–90 giây trên runner) và
 # gắn dấu vân tay migration vào COMMENT của DB; dấu khớp thì bỏ qua migrate. Mỗi shard
-# CI là một PostgreSQL mới nên trước đây shard nào cũng migrate lại. Script này nạp
+# CI là một PostgreSQL mới nên nếu không có cache thì shard nào cũng migrate lại. Script này nạp
 # bản dump từ cache rồi gắn đúng dấu vân tay mà conftest tính, nên conftest dùng
 # luôn. Dump lệch (sai dấu) thì conftest tự dựng lại như cũ: cache sai chỉ chậm, không sai.
 #

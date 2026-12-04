@@ -28,7 +28,7 @@ Object.defineProperty(globalThis, 'localStorage', {
   value: localStorageMock,
 })
 // Đăng ký trước phần DOM: after-hook chạy ngược thứ tự đăng ký, nên cây React
-// được unmount (cleanup) trước rồi mới xóa storage, như trước khi tách file.
+// được unmount (cleanup) trước rồi mới xóa storage.
 afterEach(() => {
   localStorage.clear()
 })

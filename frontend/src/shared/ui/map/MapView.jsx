@@ -8,13 +8,12 @@ import { circleBounds, circlePolygon, VIETNAM_CENTER } from '@/shared/lib/geo'
 import './map.css'
 
 // File này chỉ được import qua React.lazy (MapLibre ~200 KB gzip): không vào bundle
-// khởi tạo. `mapStyle` bắt buộc, lấy từ `useBasemap()` (tile VietMap, ADR-0029); không
-// còn style dự phòng dựng từ OpenStreetMap.
+// khởi tạo. `mapStyle` bắt buộc, lấy từ `useBasemap()` (tile VietMap, ADR-0029).
 const RADIUS_SOURCE = 'radius'
 
 setWorkerUrl(workerUrl)
 // Giữ pool worker sống cả phiên: gỡ bản đồ rồi tạo lại ngay (StrictMode, đổi style,
-// quay lại trang) không còn làm style mới chờ worker đã bị huỷ.
+// quay lại trang) không làm style mới chờ worker đã bị huỷ.
 prewarm()
 
 function pinElement({ kind, label, count, active, title }) {

@@ -63,7 +63,7 @@ def _entry(source, rank, obj, *, occurred_at, category, event, title, actor, **e
     }
 
 
-# ---------------------------------------------------------------- sources ---
+# Sources
 
 
 def _sessions(user):

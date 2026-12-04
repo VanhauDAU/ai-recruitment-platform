@@ -379,8 +379,8 @@ class SmsLiveWorkflowApiTests(APITestCase):
 
         me = self.client.get(reverse('employer-me'))
 
-        # Regression: the flag came from the company trust badge, empty
-        # without a company, so the page kept asking to verify again.
+        # The flag is account-scoped: a recruiter without a company is not
+        # asked to verify again.
         self.assertTrue(me.data['onboarding']['phone_verified'])
 
     def test_the_same_line_in_another_format_still_counts_as_verified(self):

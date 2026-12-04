@@ -28,9 +28,9 @@ function versionDocument(version) {
 const A4_WIDTH_PX = 794 // 210mm ở 96dpi
 const A4_HEIGHT_PX = 1123
 
-// Hiện thẳng bản CV vừa lưu, thu nhỏ vừa khung, mỗi lần một trang. Trước đây chụp
-// ảnh từng trang bằng html-to-image: mỗi trang phải tải lại ~100 font và ảnh rồi
-// nhúng base64, mất nhiều giây trên mạng thật; bản dựng trực tiếp hiện ngay.
+// Hiện thẳng bản CV vừa lưu, thu nhỏ vừa khung, mỗi lần một trang. Không chụp ảnh
+// từng trang bằng html-to-image: mỗi trang phải tải lại ~100 font và ảnh rồi nhúng
+// base64, mất nhiều giây trên mạng thật; bản dựng trực tiếp hiện ngay.
 function SavedVersionPreview({ version, title }) {
   const frameRef = useRef(null)
   const sheetRef = useRef(null)

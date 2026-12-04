@@ -305,7 +305,7 @@ class CvExportApiTests(CvApiTestCase):
     @patch('apps.cvs.tasks.exports.first_pdf_page_image', return_value=b'webp-preview')
     @patch('apps.cvs.tasks.exports.render_cv_version_pdf', return_value=b'%PDF-1.4')
     def test_cv_list_reports_thumbnail_without_storage_round_trips(self, _render, _raster):
-        # Mỗi exists() là một HEAD tới R2 (~100 ms); danh sách CV từng treo vì gọi 2 lần/CV.
+        # Mỗi exists() là một HEAD tới R2 (~100 ms); gọi 2 lần/CV làm danh sách CV treo.
         cv = self.create_cv()
         cv.refresh_from_db()
         generate_cv_thumbnail(cv.latest_version_id)

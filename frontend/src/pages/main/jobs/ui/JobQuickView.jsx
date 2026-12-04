@@ -97,7 +97,7 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
         @keyframes quickViewFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
       `}</style>
 
-      {/* ── Header dính đỉnh panel: tiêu đề + đóng + hành động ── */}
+      {/* Header dính đỉnh panel: tiêu đề + đóng + hành động */}
       <div className="sticky top-0 z-10 rounded-t-xl border-b border-gray-100 bg-white p-5 pb-4">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-lg font-bold leading-snug text-gray-900">
@@ -160,7 +160,7 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
         </div>
       </div>
 
-      {/* ── Nội dung chi tiết ── */}
+      {/* Nội dung chi tiết */}
       <div className="space-y-5 p-5">
         {loading ? (
           <>
@@ -196,7 +196,7 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
               </section>
             )}
 
-            {/* ── Thẻ công ty ── */}
+            {/* Thẻ công ty */}
             <div className="flex items-center gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3.5">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-1 shadow-sm">
                 {job.company_logo_url ? (

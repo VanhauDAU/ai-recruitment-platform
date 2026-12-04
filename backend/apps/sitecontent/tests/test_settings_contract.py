@@ -20,7 +20,7 @@ FRONTEND_SRC = BACKEND_DIR.parent / 'frontend' / 'src'
 FRONTEND_PUBLIC = BACKEND_DIR.parent / 'frontend' / 'public'
 
 # Key được phép chưa có code đọc (seed đánh dấu options.pending, mô tả "Chưa có
-# hiệu lực"). Đã nối hết ở GĐ4; key mới phải có consumer ngay khi thêm vào seed.
+# hiệu lực"). Key mới phải có consumer ngay khi thêm vào seed.
 PENDING_CONSUMERS = set()
 
 _BACKEND_READ = re.compile(r"get_(?:string_|int_|bool_)?setting\(\s*['\"]([a-z0-9_]+)['\"]")

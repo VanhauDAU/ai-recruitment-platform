@@ -223,7 +223,7 @@ def parse_limit(value):
     return max(1, min(limit, MAX_LIMIT))
 
 
-# ---------------------------------------------------------------- cursor ----
+# Cursor
 # Entries are totally ordered by (occurred_at, source rank, source pk), newest
 # first. The cursor is the key of the last entry already shown; each source
 # continues strictly after it, so equal timestamps are never skipped or shown

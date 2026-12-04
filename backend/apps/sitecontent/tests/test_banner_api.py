@@ -219,7 +219,7 @@ class AdminBannerApiTests(APITestCase):
             self.upload(_image(150, 40), kind='promo', placement='blog_inline').status_code,
             status.HTTP_400_BAD_REQUEST,
         )
-        # PNG thiết kế nặng hơn 1 MB (mức trần cũ) vẫn nhận; server mã hóa lại khi lưu.
+        # PNG thiết kế nặng hơn 1 MB vẫn nhận; server mã hóa lại khi lưu.
         heavy = _noise_png(1600, 600)
         self.assertGreater(heavy.size, 1024 * 1024)
         uploaded = self.upload(heavy)

@@ -85,7 +85,6 @@ export function BlogCardRow({ post, large = false, fill = false }) {
           </div>
         </div>
 
-        {/* Thumbnail bên phải */}
         <PostThumb
           post={post}
           className={`shrink-0 ${large ? 'w-[38%] sm:w-[42%]' : 'w-[34%] sm:w-[38%]'} aspect-[4/3]`}
@@ -107,10 +106,8 @@ export function BlogCardHero({ post, size = 'default' }) {
   return (
     <Link to={blogPostPath(post.slug)} {...newTab} className="group block h-full">
       <article className={`relative flex h-full flex-col overflow-hidden rounded-2xl shadow-md transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-2xl group-hover:shadow-slate-300/60 ${heightClass}`}>
-        {/* Full-bleed thumbnail */}
         <PostThumb post={post} className="absolute inset-0 h-full w-full" />
 
-        {/* Gradient overlay bottom */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
         {/* Category badge top-left */}

@@ -55,7 +55,7 @@ export default function BlogHome() {
 
   return (
     <div className="bg-white">
-      {/* ── Hero banner ── */}
+      {/* Hero banner */}
       <div
         style={{
           backgroundImage: `url("${'/images/blog/banner-blog.webp'}"), linear-gradient(180deg, #065f2e 1.52%, #0e964b)`,
@@ -94,10 +94,9 @@ export default function BlogHome() {
         </div>
       </div>
 
-      {/* ── Category nav (sticky, dưới hero) ── */}
+      {/* Category nav (sticky, dưới hero) */}
       <BlogCategoryNav categories={categories} />
 
-      {/* ── Breadcrumb ── */}
       <div className="mx-auto max-w-6xl px-3 pt-4 sm:px-4 sm:pt-5">
         <nav className="flex min-w-0 items-center overflow-hidden whitespace-nowrap text-xs text-slate-400 sm:text-sm">
           <Link to="/" className="shrink-0 !text-[var(--brand-primary)] hover:!opacity-80">Trang chủ</Link>

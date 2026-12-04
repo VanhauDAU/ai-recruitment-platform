@@ -41,7 +41,7 @@ PRIVATE_MEDIA_ROOT = _TEST_MEDIA_BASE / 'private-media'
 UPLOAD_QUARANTINE_ROOT = _TEST_MEDIA_BASE / 'quarantine'
 
 # Never let a local .env switch test storage to a real R2 bucket. Tests use the
-# same local media contract as before and must not require network credentials.
+# local media contract and must not require network credentials.
 STORAGES = {
     'default': {
         'BACKEND': 'common.storage.private.PrivateFileSystemStorage',

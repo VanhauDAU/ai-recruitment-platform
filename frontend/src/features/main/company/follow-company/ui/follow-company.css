@@ -82,8 +82,7 @@
   padding-top: 0.75rem;
 }
 
-/* Công tắc gốc của trình duyệt: Switch của antd làm tách chunk dùng chung của
-   bundle khởi tạo khi trang này là nơi duy nhất dùng nó ngoài các form lớn. */
+/* Công tắc gốc của trình duyệt. */
 .followed-company__actions input {
   width: 1rem;
   height: 1rem;
@@ -125,8 +124,7 @@
   opacity: 0.6;
 }
 
-/* Phân trang tự dựng: Pagination của antd kéo theo Select và làm tách chunk
-   dùng chung của bundle khởi tạo. */
+/* Phân trang tự dựng. */
 .followed-company-pager {
   display: flex;
   flex-wrap: wrap;

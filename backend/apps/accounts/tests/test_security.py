@@ -70,7 +70,7 @@ class AdminAuthenticationPolicyTests(APITestCase):
     ALLOWED_HOSTS=['testserver'],
     # ScopedRateThrottle (5/min cho scope 'login') dùng chung cache 'default' —
     # nếu không cô lập, số request cộng dồn qua nhiều lần chạy test trong cùng
-    # Redis thật sẽ kích hoạt 429 giả (đã từng gặp phải khi rerun cùng phiên).
+    # Redis thật sẽ kích hoạt 429 giả.
     CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}},
 )
 class LastLoginTests(APITestCase):

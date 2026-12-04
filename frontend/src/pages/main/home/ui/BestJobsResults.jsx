@@ -39,7 +39,7 @@ export default function BestJobsResults({ animKey, jobs, loading, pageSize = BES
   const { isAuthenticated } = useSession()
   const { promptLogin } = useLoginPrompt()
   // Dùng chung kho "việc làm đã lưu" với trang danh sách/nút nổi để trạng thái tim
-  // và badge luôn khớp; trước đây trang chủ dùng state cục bộ nên bấm không lưu thật.
+  // và badge luôn khớp.
   const { savedIds, pendingJobIds, toggle } = useSavedJobs()
   const [preview, setPreview] = useState({ jobId: null, anchor: null })
   const previewTimer = useRef(null)

@@ -41,7 +41,7 @@ export default function useBestJobsData(categories, pageSize = BEST_JOBS_PAGE_SI
   const count = jobsData ? (jobsData.count ?? jobs.length) : 0
   const loading = jobsQuery.isFetching
 
-  // Restart animation mỗi lần có dữ liệu mới (giữ hành vi cũ), ngay trong lần vẽ nhận dữ liệu.
+  // Restart animation mỗi lần có dữ liệu mới ngay trong lần vẽ nhận dữ liệu.
   const [animatedData, setAnimatedData] = useState(null)
   if (jobsData && jobsData !== animatedData) {
     setAnimatedData(jobsData)

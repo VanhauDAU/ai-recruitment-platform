@@ -31,7 +31,6 @@ function useJobQueue(jobs) {
   const nextIdxRef = useRef(0)
   const idCounterRef = useRef(0)
 
-  // Khởi tạo khi jobs load xong
   useEffect(() => {
     if (jobs.length === 0) return
     const initial = jobs.slice(0, Math.min(VISIBLE, jobs.length)).map((job, slot) => ({
@@ -89,7 +88,6 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
 
   if (loaded && jobs.length === 0) return null
 
-  // Tổng chiều cao container cố định
   const containerH = VISIBLE * ITEM_H + (VISIBLE - 1) * GAP
 
   return (
@@ -111,7 +109,7 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
 
       <div data-reveal-stagger className="relative max-w-6xl mx-auto grid grid-cols-1 gap-6 px-4 py-6 md:py-8 lg:grid-cols-[1fr_340px_240px]">
 
-        {/* ── Cột trái ── */}
+        {/* Cột trái */}
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#ffe27a]/20 ring-1 ring-[#ffe27a]/40">
@@ -153,7 +151,7 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
           </ul>
         </div>
 
-        {/* ── Cột giữa: Job feed ── */}
+        {/* Cột giữa: Job feed */}
         <div className="flex flex-col justify-center">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-[0.12em] text-green-50/60">
@@ -231,7 +229,7 @@ export default function FlashBadge({ responseRate = 80, responseHours = 72 }) {
           </div>
         </div>
 
-        {/* ── Cột phải: Badge + CTA ── */}
+        {/* Cột phải: Badge + CTA */}
         <div className="flex flex-col items-center justify-center text-center">
           <div className="relative">
             <div className="absolute inset-0 rounded-full bg-[#5dffa3]/25 blur-2xl scale-110" />

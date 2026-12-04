@@ -145,7 +145,7 @@ class SemanticRecommendationTests(MatchingApiBase):
         body = response.json()
         self.assertEqual(body['strategy'], 'semantic-v1')
         self.assertEqual(body['results'][0]['slug'], self.job.slug)
-        # Không phải CV của mình: 404 như trước.
+        # Không phải CV của mình: 404.
         other_cv = self.other.cvs.get()
         missing = self.client.get(reverse('cv-job-recommendations', args=[other_cv.public_id]))
         self.assertEqual(missing.status_code, 404)

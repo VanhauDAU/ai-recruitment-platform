@@ -156,7 +156,7 @@ test('candidate smoke: personalization pages and compact desktop menu remain usa
   await page.goto('/tai-khoan/viec-lam-phu-hop')
   await expect(page.getByRole('heading', { name: 'Việc làm phù hợp' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Backend Developer', exact: true })).toBeVisible()
-  // Reasons sit behind "Vì sao phù hợp?" since the matching page redesign (a01935f6).
+  // Reasons sit behind "Vì sao phù hợp?".
   await page.getByRole('button', { name: /Vì sao phù hợp\?/ }).click()
   await expect(page.getByText('Phù hợp với tìm kiếm của bạn')).toBeVisible()
   await expect(page.getByText('Phù hợp với kỹ năng của bạn')).toBeVisible()
@@ -422,7 +422,7 @@ test('candidate smoke: CV library permanently deletes a CV through V2', async ({
   const deleteMenuItem = page.getByRole('menuitem', { name: 'Xoá' })
   await expect(deleteMenuItem).toBeVisible()
   const deleteDialog = page.getByRole('dialog', { name: 'Xóa CV' })
-  // Ant Design renders the menu in a moving portal. On a busy mobile CI worker
+  // The menu renders in a moving portal. On a busy mobile CI worker
   // the sticky header can briefly intercept pointer events while it settles;
   // keyboard activation exercises the same accessible menu action without
   // depending on transient overlay coordinates.

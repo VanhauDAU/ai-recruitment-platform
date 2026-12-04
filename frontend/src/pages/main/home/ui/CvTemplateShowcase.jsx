@@ -37,7 +37,7 @@ export default function CvTemplateShowcase() {
       </div>
 
       <div className="cv-showcase__grid relative mx-auto grid max-w-6xl items-center gap-10 px-4 lg:grid-cols-[1fr_1.15fr]">
-        {/* ── Cột trái: thông điệp + CTA (dưới lg tách ra để dãy thẻ chen giữa) ── */}
+        {/* Cột trái: thông điệp + CTA (dưới lg tách ra để dãy thẻ chen giữa) */}
         <div className="cv-showcase__copy">
           <div className="cv-showcase__intro">
             <span className="cv-showcase__badge inline-flex items-center gap-1.5 rounded-full border border-[var(--brand-primary)]/20 bg-white px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[var(--brand-primary-hover)] shadow-sm">
@@ -75,7 +75,7 @@ export default function CvTemplateShowcase() {
           </div>
         </div>
 
-        {/* ── Cột phải: cuốn sách mẫu CV đang lật; dưới lg nằm giữa tiêu đề và tính năng ── */}
+        {/* Cột phải: cuốn sách mẫu CV đang lật; dưới lg nằm giữa tiêu đề và tính năng */}
         <div className="cv-showcase__stage">
           <CvFlipBook templates={templates} loading={isLoading} />
         </div>

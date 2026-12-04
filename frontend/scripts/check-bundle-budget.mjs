@@ -5,29 +5,9 @@ import process from 'node:process'
 
 const DIST_DIR = path.resolve('dist')
 const MANIFEST_PATH = path.join(DIST_DIR, '.vite/manifest.json')
-// Security updates on 2026-10-11 moved Axios/Tiptap to their patched releases
-// (CI measured 320.3 KiB). `npm audit fix` on 2026-11-13 then patched
-// DOMPurify, Vite, undici and follow-redirects; CI measured 326.9 KiB with no
-// application code change, so the cap follows with a 1.6 KiB margin.
-// 2026-11-20 (ADR-0023 GĐ1): the shell now renders its 204 initial messages
-// (sign-in form, session notices, API error mapping) through Paraglide, and
-// each message ships its vi and en text. CI-equivalent build measured
-// 332.2 KiB; the cap follows with a 1.8 KiB margin.
-// 2026-11-25: one initial vendor chunk plus side-effect-free slice barrels
-// (vite.config.js) took the local build from 332.8 to 252.1 KiB. The cap drops
-// to lock that in, keeping ~1 KiB for the CI gap plus a small margin.
-// 2026-11-25 (#373, Dependabot frontend-minor-patch): React/React DOM
-// 19.2.7 → 19.3.1 alone adds ~8.5 KiB to the `react` chunk, antd/Tiptap/Sentry
-// minors ~4 KiB to `vendor`; no application code changed. Local 252.1 → 265.1,
-// CI 265.9 KiB; the cap follows with a ~2 KiB margin.
-// 2026-12-03 (bỏ antd, đợt 2): ConfigProvider/App của antd rời provider gốc, cổng ứng viên
-// chạy trên design system; antd chỉ còn trong route quản trị tải lười. Local 260.5 → 162.8 KiB;
-// trần hạ để khóa mức mới, chừa ~1 KiB lệch CI và biên nhỏ.
+// Measured locally at 162.8 KiB; the cap keeps ~1 KiB for the CI gap plus a small margin.
 const INITIAL_JS_GZIP_BUDGET = 166 * 1024
-// Shared account-setting styles now ship with the initial shell. The same
-// 2026-11-13 toolchain update moved the measured CSS from under 38.0 to
-// 38.1 KiB; keep a 0.4 KiB allowance while retaining a real cap.
-// 2026-11-25: auth form styles left the shell with the barrel change (33.6 KiB).
+// Measured at 33.6 KiB; the cap keeps a small margin.
 const INITIAL_CSS_GZIP_BUDGET = 35 * 1024
 const assetCache = new Map()
 
