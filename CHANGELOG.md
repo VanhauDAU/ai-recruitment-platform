@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Fixed — Bài đăng mạng xã hội không còn hỏng vì logo công ty dạng SVG
+
+- Facebook từ chối ảnh SVG (lỗi Graph 100), nên bài hẹn đăng kèm logo SVG của công ty luôn thất bại (gặp trên production với các công ty mẫu `demo-seed`). `company_post_images` chỉ còn gợi ý ảnh bìa/logo JPG, PNG, GIF hoặc WebP; `clean_post_images` chặn ngay lúc hẹn đăng ảnh định dạng khác bằng thông báo "Chỉ đăng được ảnh JPG, PNG, GIF hoặc WebP." thay vì để worker gửi rồi thất bại. Ảnh NTD tự tải lên vốn đã được mã hóa lại sang JPG/PNG nên không đổi.
+
 #### Fixed — Hạn nộp của tin không còn vượt ngày kết thúc chiến dịch; luồng sửa tin từ chiến dịch quay về đúng chỗ
 
 - Quy tắc "hạn nhận hồ sơ ≤ ngày kết thúc chiến dịch" trước chỉ được kiểm khi gắn tin vào chiến dịch, ở danh sách kiểm tra kích hoạt và khi sửa ngày kết thúc. Nay một hàm chung `campaign_deadline_error` (`apps/jobs/services/posting/rules.py`, bỏ qua chiến dịch tuyển liên tục) được gọi ở mọi đường ghi: tạo tin nháp, sửa tin, đăng tin, gia hạn, mở lại, gắn vào chiến dịch và danh sách kiểm tra kích hoạt. Sửa tin chỉ bị kiểm khi hạn nộp hoặc chiến dịch thay đổi, nên tin cũ lệch hạn vẫn sửa được nội dung khác. Thông báo lỗi nêu cả hai ngày và cách sửa.
