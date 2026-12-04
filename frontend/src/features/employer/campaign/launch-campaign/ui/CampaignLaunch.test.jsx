@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { addDays, localDayKey } from '@/shared/lib/date-time'
 import { toast } from '@/shared/lib/toast'
 import CampaignJobSelection from './CampaignJobSelection'
 import CampaignLaunchReview from './CampaignLaunchReview'
@@ -11,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   saveCampaignLaunchSelection: vi.fn(),
   launchCampaign: vi.fn(),
   getJobPostingContext: vi.fn(),
+  saveEmployerJob: vi.fn(),
 }))
 
 vi.mock('@/entities/campaign/campaign', async (importOriginal) => ({
@@ -18,9 +20,10 @@ vi.mock('@/entities/campaign/campaign', async (importOriginal) => ({
   saveCampaignLaunchSelection: mocks.saveCampaignLaunchSelection,
   launchCampaign: mocks.launchCampaign,
 }))
-vi.mock('@/entities/job/job', () => ({
-  jobKeys: { postingContext: ['jobs', 'posting-context'] },
+vi.mock('@/entities/job/job', async (importOriginal) => ({
+  ...await importOriginal(),
   getJobPostingContext: mocks.getJobPostingContext,
+  saveEmployerJob: mocks.saveEmployerJob,
 }))
 
 // Hàng nút do wizard vẽ; ở đây vẽ tối giản để bấm được hành động của bước.
@@ -52,11 +55,13 @@ const overview = {
   },
 }
 
+const SETUP_URL = '/tuyendung/app/chien-dich/camp_1/thiet-lap?step=jobs'
+
 function renderWithClient(component) {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>{component}</MemoryRouter>
+      <MemoryRouter initialEntries={[SETUP_URL]}>{component}</MemoryRouter>
     </QueryClientProvider>,
   )
 }
@@ -86,8 +91,33 @@ describe('campaign launch steps', () => {
     expect(screen.getByText('Đã chọn 2 tin')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Tạo tin mới cho chiến dịch/ })).toHaveAttribute(
       'href',
-      '/tuyendung/app/tin-tuyen-dung/tao-moi?campaign=camp_1&return=setup',
+      `/tuyendung/app/tin-tuyen-dung/tao-moi?campaign=camp_1&returnUrl=${encodeURIComponent(SETUP_URL)}`,
     )
+    expect(screen.getAllByRole('link', { name: 'Sửa tin' })[0]).toHaveAttribute(
+      'href',
+      `/tuyendung/app/tin-tuyen-dung/job_draft/chinh-sua?returnUrl=${encodeURIComponent(SETUP_URL)}`,
+    )
+  })
+
+  it('moves a late deadline back to the campaign end without leaving the step', async () => {
+    const user = userEvent.setup()
+    const end = localDayKey(addDays(new Date(), 10))
+    const late = localDayKey(addDays(new Date(), 20))
+    mocks.saveEmployerJob.mockResolvedValue({ public_id: 'job_draft', deadline: end })
+    renderWithClient(
+      <CampaignJobSelection
+        campaign={{ ...campaign, target_date: end }}
+        overview={{ ...overview, draft_jobs: [{ ...overview.draft_jobs[0], deadline: late }], attachable_jobs: [] }}
+        renderActions={selectionActions}
+      />,
+    )
+
+    expect(screen.getByText(/Hạn nộp sau ngày kết thúc chiến dịch/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Sửa hạn nộp' }))
+    await user.click(await screen.findByRole('button', { name: 'Lưu hạn nộp' }))
+
+    await waitFor(() => expect(mocks.saveEmployerJob).toHaveBeenCalledWith({ deadline: end }, 'job_draft'))
+    expect(toast.success).toHaveBeenCalledWith('Đã cập nhật hạn nộp của tin.')
   })
 
   it('launches only after the commitment is accepted, in the chosen mode', async () => {

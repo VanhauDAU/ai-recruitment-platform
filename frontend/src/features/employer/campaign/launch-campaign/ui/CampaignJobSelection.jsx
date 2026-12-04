@@ -3,12 +3,16 @@ import { FilePlus2, Inbox, TriangleAlert } from 'lucide-react'
 import { Link } from 'react-router'
 import { useState } from 'react'
 import { campaignKeys, saveCampaignLaunchSelection } from '@/entities/campaign/campaign'
+import { employerJobPath } from '@/entities/job/job'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
+import { useCurrentUrl } from '@/shared/hooks/use-current-url'
 import { formatDate } from '@/shared/lib/format'
+import { withReturnUrl } from '@/shared/lib/return-url'
 import { toast } from '@/shared/lib/toast'
 import { Badge, Checkbox, EmptyState, TextLink } from '@/shared/ui/core'
+import JobDeadlineFix from './JobDeadlineFix'
 
 const pick = (jobs, action) => new Set(jobs.filter((job) => job.action === action).map((job) => job.public_id))
 
@@ -30,7 +34,9 @@ function JobMeta({ job, badge, targetDate }) {
   )
 }
 
-function JobGroup({ title, hint, jobs, selected, onToggle, badge, targetDate }) {
+function JobGroup({ title, hint, jobs, selected, onToggle, badge, targetDate, campaignId }) {
+  // Sửa tin xong quay lại đúng bước này của chiến dịch.
+  const here = useCurrentUrl()
   if (!jobs.length) return null
   return (
     <section className="flex flex-col gap-2">
@@ -45,7 +51,7 @@ function JobGroup({ title, hint, jobs, selected, onToggle, badge, targetDate }) 
           return (
             <li
               key={job.public_id}
-              className={`flex items-start gap-3 rounded-lg border bg-surface px-3.5 py-3 ${checked ? 'border-brand bg-brand-soft/40' : 'border-line'}`}
+              className={`flex flex-col gap-2 rounded-lg border bg-surface px-3.5 py-3 sm:flex-row sm:items-start sm:gap-3 ${checked ? 'border-brand bg-brand-soft/40' : 'border-line'}`}
             >
               <div className="min-w-0 flex-1">
                 {onToggle ? (
@@ -63,9 +69,12 @@ function JobGroup({ title, hint, jobs, selected, onToggle, badge, targetDate }) 
                   </>
                 )}
               </div>
-              <TextLink to={employerAppPath(`/tin-tuyen-dung/${job.public_id}/chinh-sua`)} className="hidden shrink-0 text-[13px] sm:inline">
-                {m.employer_campaign_launch_edit_job()}
-              </TextLink>
+              <div className="flex shrink-0 items-center gap-3 sm:flex-col sm:items-end sm:gap-1.5">
+                <JobDeadlineFix campaignId={campaignId} job={job} targetDate={targetDate} />
+                <TextLink to={withReturnUrl(employerJobPath(job.public_id, '/chinh-sua'), here)} className="text-[13px]">
+                  {m.employer_campaign_launch_edit_job()}
+                </TextLink>
+              </div>
             </li>
           )
         })}
@@ -98,6 +107,7 @@ export default function CampaignJobSelection({ campaign, overview, onSaved, rend
     onError: (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_select_save_error())),
   })
   const targetDate = campaign.is_continuous ? null : campaign.target_date
+  const here = useCurrentUrl()
   const chosen = [
     ...overview.draft_jobs.filter((job) => publish.has(job.public_id)),
     ...overview.attachable_jobs.filter((job) => attach.has(job.public_id)),
@@ -112,7 +122,7 @@ export default function CampaignJobSelection({ campaign, overview, onSaved, rend
   return (
     <div className="flex flex-col gap-5">
       <Link
-        to={`${employerAppPath('/tin-tuyen-dung/tao-moi')}?campaign=${campaign.public_id}&return=setup`}
+        to={withReturnUrl(`${employerAppPath('/tin-tuyen-dung/tao-moi')}?campaign=${campaign.public_id}`, here)}
         className="flex items-start gap-3 rounded-lg border border-dashed border-line-strong bg-subtle px-4 py-3.5 !text-fg transition-colors hover:border-brand hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand-strong"><FilePlus2 aria-hidden className="size-[18px]" /></span>
@@ -136,6 +146,7 @@ export default function CampaignJobSelection({ campaign, overview, onSaved, rend
             onToggle={toggle(setPublish)}
             badge={{ label: m.employer_campaign_jobs_status_draft(), tone: 'neutral' }}
             targetDate={targetDate}
+            campaignId={campaign.public_id}
           />
           <JobGroup
             title={m.employer_campaign_select_live_title()}
@@ -145,6 +156,7 @@ export default function CampaignJobSelection({ campaign, overview, onSaved, rend
             onToggle={toggle(setAttach)}
             badge={{ label: m.employer_campaign_select_live_badge(), tone: 'success' }}
             targetDate={targetDate}
+            campaignId={campaign.public_id}
           />
           <JobGroup
             title={m.employer_campaign_select_attached_title()}

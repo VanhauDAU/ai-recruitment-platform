@@ -14,7 +14,7 @@ import { Alert, Button, FormField, Input, TextLink } from '@/shared/ui/core'
 import { login } from '../api/auth.api'
 import { EMAIL_PATTERN } from '../model/email'
 import { getAuthDestination } from '../model/password-login-destination'
-import { getReturnUrl } from '../model/return-url'
+import { getReturnUrl } from '@/shared/lib/return-url'
 import AuthMascot from './AuthMascot'
 import './auth.css'
 

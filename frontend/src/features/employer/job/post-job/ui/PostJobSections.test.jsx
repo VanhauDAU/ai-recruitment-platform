@@ -4,6 +4,8 @@ import { FormProvider } from 'react-hook-form'
 import { MemoryRouter } from 'react-router'
 import { createRef, useImperativeHandle } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { addDays, localDayKey } from '@/shared/lib/date-time'
+import { formatDate } from '@/shared/lib/format'
 import { useAppForm } from '@/shared/lib/forms'
 import { withQueryClient } from '@/test/render-with-query-client'
 import ApplicationInfoFields from './ApplicationInfoFields'
@@ -96,6 +98,23 @@ describe('job form sections', () => {
     await user.click(screen.getByRole('button', { name: 'Kiểm tra form' }))
     expect(await screen.findByText('Có email chưa đúng định dạng.')).toBeInTheDocument()
     expect(screen.getByText('Hạn nhận hồ sơ phải từ hôm nay trở đi.')).toBeInTheDocument()
+  })
+
+  it('keeps the deadline within the end of the selected campaign', async () => {
+    const user = userEvent.setup()
+    const end = localDayKey(addDays(new Date(), 10))
+    const campaigns = [{ public_id: 'camp_1', name: 'Tuyển Backend', target_date: end, is_continuous: false }]
+    renderWithForm(<ApplicationInfoFields campaigns={campaigns} maxDeadlineDays={90} onCreateCampaign={vi.fn()} />, {
+      deadline: localDayKey(addDays(new Date(), 20)), campaign: 'camp_1', number_of_vacancies: 1,
+      application_contact: { recipient_name: 'An', phone: '0901234567', emails: ['hr@example.com'] },
+    })
+    const endText = formatDate(end)
+    expect(screen.getByText(`Chọn đến ${endText} — ngày kết thúc chiến dịch đã chọn.`)).toBeInTheDocument()
+    expect(await screen.findByText(`Hạn nhận hồ sơ không được sau ngày kết thúc chiến dịch (${endText}).`)).toBeInTheDocument()
+
+    act(() => latestForm.current.setValue('campaign', null))
+    await user.click(screen.getByRole('button', { name: 'Kiểm tra form' }))
+    await waitFor(() => expect(screen.queryByText(/sau ngày kết thúc chiến dịch/)).not.toBeInTheDocument())
   })
 
   it('fills the served default period and needs an email body while the policy is on', async () => {

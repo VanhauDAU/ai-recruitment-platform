@@ -3,12 +3,11 @@ import { useNavigate, useSearchParams } from 'react-router'
 import {
   completeOAuth,
   getAuthDestination,
-  getSafeReturnUrl,
   relayOAuthResult,
-  withReturnUrl,
 } from '@/features/common/account/auth'
 import { useSession } from '@/entities/account/session'
 import { m } from '@/shared/config/i18n'
+import { getSafeReturnUrl, withReturnUrl } from '@/shared/lib/return-url'
 import { toastSoundOptions } from '@/shared/lib/sound-effects'
 import { toast } from '@/shared/lib/toast'
 import PageLoading from '@/shared/ui/PageLoading'

@@ -3,10 +3,6 @@ import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import EmployerPasswordLogin from './PasswordLogin'
 
-vi.mock('@/features/common/account/auth', () => ({
-  getReturnUrl: (params) => params.get('returnUrl') || '',
-}))
-
 vi.mock('@/features/common/account/change-password', () => ({
   ChangePasswordForm: ({ successRedirect }) => (
     <span data-testid="success-redirect">{successRedirect || 'none'}</span>

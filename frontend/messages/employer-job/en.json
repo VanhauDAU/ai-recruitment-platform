@@ -193,6 +193,8 @@
       }
     }
   ],
+  "employer_job_form_deadline_campaign_extra": "Choose a date up to {date}, the end date of the selected campaign.",
+  "employer_job_form_deadline_after_campaign": "The application deadline cannot be after the campaign end date ({date}).",
   "employer_job_form_deadline_required": "Select an application deadline.",
   "employer_job_form_deadline_placeholder": "-- Select application deadline --",
   "employer_job_form_vacancies": "Openings",

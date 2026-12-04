@@ -13,7 +13,6 @@ export { default as PasswordResetRequestForm } from './ui/PasswordResetRequestFo
 export { default as RegistrationClosedNotice } from './ui/RegistrationClosedNotice'
 export { default as SocialLoginButtons } from './ui/SocialLoginButtons'
 export { EMAIL_PATTERN } from './model/email'
-export * from './model/return-url'
 export * from './model/password-login-destination'
 export { relayOAuthResult } from './model/oauth-popup'
 export * from './api/auth.api'

@@ -19,6 +19,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { formatNumber } from '@/shared/lib/format'
+import { getReturnUrl } from '@/shared/lib/return-url'
 import { Alert, Button, Skeleton, SkeletonText, Tabs } from '@/shared/ui/core'
 import { PageHeader, StatTiles } from '@/shared/ui/layout'
 import JobApplicationsTab from './JobApplicationsTab'
@@ -136,7 +137,7 @@ export default function EmployerJobDetail({ publicId }) {
 
   return (
     <>
-      <JobDetailHeader job={job} actions={actions} onDeadlineAction={setDeadlineAction} />
+      <JobDetailHeader job={job} actions={actions} onDeadlineAction={setDeadlineAction} returnUrl={getReturnUrl(searchParams)} />
       <JobVisibilityAlert job={job} onResubmit={() => actions.resubmit(job)} resubmitting={actions.resubmitting} />
       <StatTiles
         ariaLabel={m.employer_job_detail_metrics_aria()}

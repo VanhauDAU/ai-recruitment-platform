@@ -1,6 +1,6 @@
 import { PlusIcon } from 'lucide-react'
-import { useState } from 'react'
-import { useFormContext } from 'react-hook-form'
+import { useEffect, useState } from 'react'
+import { useFormContext, useWatch } from 'react-hook-form'
 import { m } from '@/shared/config/i18n'
 import { addDays, localDayKey, startOfDay } from '@/shared/lib/date-time'
 import { formatDate } from '@/shared/lib/format'
@@ -59,13 +59,24 @@ export default function ApplicationInfoFields({
   maxDeadlineDays = FALLBACK_MAX_DEADLINE_DAYS,
   onCreateCampaign,
 }) {
-  const { setValue } = useFormContext()
+  const { getValues, setValue, trigger } = useFormContext()
   const [quickCreateOpen, setQuickCreateOpen] = useState(false)
   const maxDays = Number.isInteger(maxDeadlineDays) && maxDeadlineDays > 0 ? maxDeadlineDays : FALLBACK_MAX_DEADLINE_DAYS
   // Mốc ngày lúc mở form: hạn nộp từ hôm nay tới tối đa `maxDays` ngày sau.
   const [openedAt] = useState(() => new Date())
   const today = localDayKey(startOfDay(openedAt))
-  const latest = localDayKey(addDays(openedAt, maxDays))
+  const policyLatest = localDayKey(addDays(openedAt, maxDays))
+  // Chiến dịch đóng tin vào ngày kết thúc, nên hạn nộp không được vượt ngày đó.
+  const campaignId = useWatch({ name: 'campaign' })
+  const selectedCampaign = campaigns.find((item) => item.public_id === campaignId)
+  const campaignEnd = selectedCampaign && !selectedCampaign.is_continuous ? selectedCampaign.target_date : null
+  const capped = Boolean(campaignEnd && campaignEnd < policyLatest)
+  const latest = capped ? campaignEnd : policyLatest
+
+  // Đổi chiến dịch thì soát lại hạn nộp đã chọn.
+  useEffect(() => {
+    if (getValues('deadline')) trigger('deadline')
+  }, [campaignEnd, getValues, trigger])
 
   async function createCampaign(name) {
     const campaign = await onCreateCampaign(name)
@@ -79,13 +90,16 @@ export default function ApplicationInfoFields({
         <FormField
           name="deadline"
           label={m.employer_job_form_deadline()}
-          description={m.employer_job_form_deadline_extra({ date: formatDate(parseDateKey(latest)), days: maxDays })}
+          description={capped
+            ? m.employer_job_form_deadline_campaign_extra({ date: formatDate(parseDateKey(campaignEnd)) })
+            : m.employer_job_form_deadline_extra({ date: formatDate(parseDateKey(latest)), days: maxDays })}
           rules={{
             required: m.employer_job_form_deadline_required(),
             validate: (value) => {
               if (!value) return true
               if (value < today) return m.employer_job_form_deadline_past()
-              if (value > latest) return m.employer_job_form_deadline_too_far({ days: maxDays })
+              if (campaignEnd && value > campaignEnd) return m.employer_job_form_deadline_after_campaign({ date: formatDate(parseDateKey(campaignEnd)) })
+              if (value > policyLatest) return m.employer_job_form_deadline_too_far({ days: maxDays })
               return true
             },
           }}

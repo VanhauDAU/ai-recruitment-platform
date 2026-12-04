@@ -13,9 +13,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/features/common/account/auth', () => ({
   completeOAuth: mocks.completeOAuth,
   getAuthDestination: () => '/dashboard',
-  getSafeReturnUrl: (value) => value,
   relayOAuthResult: mocks.relayOAuthResult,
-  withReturnUrl: (path) => path,
 }))
 vi.mock('@/entities/account/session', () => ({
   useSession: () => ({ setCurrentUser: mocks.setCurrentUser }),
