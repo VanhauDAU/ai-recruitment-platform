@@ -5,7 +5,7 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { formatNumber } from '@/shared/lib/format'
 import { Badge, Button, Rating, Segmented } from '@/shared/ui/core'
 import { REVIEW_RECOMMENDATIONS } from '../lib/application-status'
-import { copyReviewLink, reviewBoardProgress } from '../lib/review-board'
+import { copyReviewLink, reviewBoardProgress, reviewLinkExpiry } from '../lib/review-board'
 import './review-board.css'
 
 const RECOMMENDATION = Object.fromEntries(REVIEW_RECOMMENDATIONS.map((item) => [item.value, item]))
@@ -83,12 +83,19 @@ function Person({ name, me, role, contact = [], status, done, children }) {
         <small>{role}</small>
       </span>
       <span className="rr-person__contact">
-        {contact.filter(Boolean).map((line) => <small key={line} title={line}>{line}</small>)}
+        {contact.filter(Boolean).map((line, index) => (
+          typeof line === 'string' ? <small key={index} title={line}>{line}</small> : <small key={index}>{line}</small>
+        ))}
       </span>
       <span className="rr-person__status"><span className="rr-status" data-done={done || undefined}>{status}</span></span>
       <span className="rr-person__actions">{children}</span>
     </li>
   )
+}
+
+function expiryLabel(expiresAt) {
+  const expiry = reviewLinkExpiry(expiresAt)
+  return expiry && <> · <span className="rr-expiry" data-soon={expiry.soon || undefined} title={formatDateTime(expiresAt)}>{expiry.text}</span></>
 }
 
 function linkStatus(link) {
@@ -188,7 +195,10 @@ export default function ReviewBoard({ board, organizer, onRemind, remindingKey, 
               ].filter(Boolean).join(' · ')}
               contact={[
                 link.email,
-                link.open_count ? m.employer_workspace_share_open_count({ count: link.open_count }) : m.review_link_not_opened(),
+                <>
+                  {link.open_count ? m.employer_workspace_share_open_count({ count: link.open_count }) : m.review_link_not_opened()}
+                  {link.status === 'active' && expiryLabel(link.expires_at)}
+                </>,
               ]}
               done={link.has_review}
               status={linkStatus(link)}

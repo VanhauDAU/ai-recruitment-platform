@@ -277,5 +277,8 @@
   "interview_organizer": "Người tổ chức: {name}",
   "review_people_col_person": "Người chấm",
   "review_people_col_contact": "Liên hệ",
-  "review_people_col_status": "Tình trạng"
+  "review_people_col_status": "Tình trạng",
+  "review_link_left_days": "Còn {count} ngày",
+  "review_link_left_hours": "Còn {count} giờ",
+  "review_link_left_minutes": "Còn dưới 1 giờ"
 }

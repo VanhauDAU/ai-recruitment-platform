@@ -688,5 +688,6 @@
   "employer_job_review_job_experience": "Experience",
   "employer_job_review_job_deadline": "Deadline",
   "employer_job_review_job_location": "Location",
-  "employer_job_review_job_empty": "This job has no detailed description."
+  "employer_job_review_job_empty": "This job has no detailed description.",
+  "employer_job_review_load_failed": "Couldn't open the review page"
 }

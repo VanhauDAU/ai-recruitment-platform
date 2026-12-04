@@ -370,6 +370,12 @@ class PublicApplicationReviewView(APIView):
     throttle_classes = [ClientIPScopedRateThrottle]
     throttle_scope = 'application_review'
 
+    def get_throttles(self):
+        # Gửi phiếu có ngân sách riêng, để mở trang nhiều lần không chặn việc lưu (và ngược lại).
+        if self.request.method == 'PUT':
+            self.throttle_scope = 'application_review_submit'
+        return super().get_throttles()
+
     @extend_schema(
         summary='Người được mời xem CV đã nộp (bản dựng hoặc tệp gốc) và hồ sơ trích xuất',
         responses={200: OpenApiTypes.OBJECT},

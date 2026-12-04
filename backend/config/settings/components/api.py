@@ -127,8 +127,11 @@ REST_FRAMEWORK = {
         'candidate_search_invite': '40/hour',
         'knowledgebase_public': '120/min',
         'public_companies': '120/min',
-        # Invited reviewers: open the CV and save a scorecard a few times.
-        'application_review': '60/hour',
+        # Invited reviewers. Opening the page costs two requests (page + CV file) and one office
+        # IP may hold many reviewers, so reads get room; saving a scorecard has its own budget.
+        # Tokens carry ~71 bits, so this limit is about load, not guessing.
+        'application_review': '600/hour',
+        'application_review_submit': '60/hour',
         'company_follow': '60/hour',
         'company_report': '10/hour',
         'company_page_layout': '60/hour',
