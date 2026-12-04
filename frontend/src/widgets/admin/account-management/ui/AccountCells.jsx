@@ -16,7 +16,7 @@ export function Caption({ className = 'text-fg-muted', title, children }) {
 export function Identity({ row, meta, to, state }) {
   const name = row.full_name || m.admin_account_list_no_name()
   return (
-    <div className="flex min-w-0 max-w-60 items-center gap-3">
+    <div className="flex min-w-0 max-w-56 items-center gap-3">
       <Avatar size="md" src={row.avatar_url || undefined} name={row.full_name || row.email} />
       <div className="min-w-0">
         <TextLink quiet to={to} state={state} className="block truncate font-medium" title={name}>{name}</TextLink>
@@ -37,14 +37,14 @@ export function DateCell({ value, empty }) {
   )
 }
 
-// Bấm dòng đã mở trang chi tiết; còn lại các thao tác phụ trong menu "…".
+// Bấm dòng đã mở trang chi tiết; hai thao tác phụ chỉ là nút biểu tượng để bảng vừa vùng nội dung.
 export function RowActions({ row, onEdit, onSecurity, canEdit, canManageSecurity }) {
   return (
     <SharedRowActions
       label={m.admin_account_list_more()}
       items={[
-        canEdit(row) && { key: 'edit', icon: <PencilIcon aria-hidden />, label: m.admin_account_list_edit(), onSelect: () => onEdit(row) },
-        canManageSecurity(row) && { key: 'security', icon: <ShieldCheckIcon aria-hidden />, label: m.admin_account_list_security(), onSelect: () => onSecurity(row) },
+        canEdit(row) && { key: 'edit', icon: <PencilIcon aria-hidden />, label: m.admin_account_list_edit(), iconOnly: true, onSelect: () => onEdit(row) },
+        canManageSecurity(row) && { key: 'security', icon: <ShieldCheckIcon aria-hidden />, label: m.admin_account_list_security(), iconOnly: true, onSelect: () => onSecurity(row) },
       ]}
     />
   )

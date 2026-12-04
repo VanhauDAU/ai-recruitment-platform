@@ -37,6 +37,11 @@ test('candidate auth mascot clings to the card and follows credential privacy st
   await page.getByRole('button', { name: /Đăng ký bằng email/ }).click()
   await page.getByRole('button', { name: /^Đăng ký/ }).click()
   await expect(page.locator('.auth-mascot-stage')).toHaveAttribute('data-state', 'invalid')
+  // Form đăng ký đưa con trỏ về ô lỗi đầu tiên, react-hook-form focus thêm một lần trong
+  // setTimeout. Timer cùng độ trễ chạy theo thứ tự xếp hàng: đợi một timer xếp sau nó rồi mới
+  // sang ô email, không thì focus bị kéo ngược về ô họ tên.
+  await expect(page.getByPlaceholder('Nhập họ và tên')).toBeFocused()
+  await page.evaluate(() => new Promise((resolve) => { setTimeout(resolve) }))
   await page.getByPlaceholder('ten@email.com').focus()
   await expect(page.locator('.auth-mascot-stage .procv-mascot')).toHaveAttribute('data-gaze', 'down')
   await page.getByPlaceholder('Nhập mật khẩu', { exact: true }).focus()
