@@ -21,7 +21,6 @@ function placesLabel(job) {
   return m.candidate_reco_more_places({ first: places[0].name, count: places.length - 1 })
 }
 
-// Một tin trên trang "Việc làm phù hợp": logo, tên, lương, nơi làm, lý do gợi ý và các thao tác.
 export default function MatchingJobCard({ hidePending, job, onHide }) {
   const [saved, toggleSaved, savePending] = useSavedJob(job.public_id, job)
   const detailPath = jobDetailPath(job)
@@ -63,7 +62,6 @@ export default function MatchingJobCard({ hidePending, job, onHide }) {
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:flex-1">
                 {places && <span className="max-w-full truncate rounded-md bg-slate-100 px-2.5 py-1 font-medium text-slate-700">{places}</span>}
                 {reasons.length > 0 && (
-                  // Giải thích cần mở được bằng chạm trên điện thoại: Popover mở khi rê và khi bấm, dáng tooltip.
                   <Popover
                     openOnHover
                     side="top"

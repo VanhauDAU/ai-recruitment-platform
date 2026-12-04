@@ -5,7 +5,6 @@ import { IconButton, Segmented } from '@/shared/ui/core'
 
 const PERIOD_OPTIONS = ADMIN_DASHBOARD_PERIODS.map((days) => ({ label: `${days} ngày`, value: days }))
 
-/** Kỳ thống kê, giờ chốt số liệu và nút làm mới, đặt ở `actions` của PageHeader. */
 export default function AdminDashboardControls({ period, changePeriod, query }) {
   return (
     <>

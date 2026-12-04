@@ -135,7 +135,6 @@ urlpatterns = [
         name='employer-social-connection-detail',
     ),
     path('social/networks/', SocialNetworkListView.as_view(), name='employer-social-networks'),
-    # Redirect URI already registered with Meta; same views as the facebook_page routes.
     path(
         'social/facebook/callback/',
         SocialCallbackView.as_view(),

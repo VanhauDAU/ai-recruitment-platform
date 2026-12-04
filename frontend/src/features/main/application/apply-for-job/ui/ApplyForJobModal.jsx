@@ -1,5 +1,3 @@
-// Modal ứng tuyển: compose UI từ model hook + các section component.
-// Nghiệp vụ (load CV, upload, validate, submit) nằm ở ../model/use-apply-form.
 import { ChevronDownIcon, CircleAlertIcon, FolderIcon, ShieldCheckIcon } from 'lucide-react'
 import { CvChoice } from '@/entities/cv/cv'
 import { DEFAULT_SITE_SETTINGS, settingText, useSiteSettings } from '@/entities/system/site-settings'
@@ -11,7 +9,6 @@ import './apply-form.css'
 import { Alert, Button, Checkbox, Combobox, Dialog } from '@/shared/ui/core'
 import BrandLoader from '@/shared/ui/BrandLoader'
 
-/** Trang đổi `key` mỗi lần mở để form bắt đầu lại từ đầu (xem use-apply-form). */
 export default function ApplyForJobModal({
   open,
   onClose,
@@ -38,7 +35,6 @@ export default function ApplyForJobModal({
     candidateEmail,
     candidatePhone,
   })
-  // Một form liên hệ duy nhất, hiện ngay trong lựa chọn CV dạng tệp đang được chọn.
   const contactFields = (
     <ContactFields
       valuesRef={form.contactRef}

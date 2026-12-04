@@ -6,10 +6,6 @@ import { startConversation } from '../api/conversation.api'
 import { conversationKeys } from '../api/conversation.keys'
 import { useOpenConnect } from './use-open-connect'
 
-/**
- * Open (or reopen) the conversation for a job, application or invitation, then
- * open it (`useOpenConnect`). `onStarted(conversation)` replaces the default navigation.
- */
 export function useStartConversation(portal, { onStarted } = {}) {
   const queryClient = useQueryClient()
   const openConnect = useOpenConnect(portal)

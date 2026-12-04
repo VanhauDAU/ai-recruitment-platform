@@ -100,8 +100,6 @@ describe('EmployerDashboardOverview', () => {
     ])
     expect(within(funnel).getByText('33,3%')).toBeInTheDocument()
 
-    // One verification block lists only the missing steps, with one primary action.
-    // Mọi bước là thẻ trong một hàng: bước xong có dấu, bước cần làm đầu tiên được đánh dấu.
     const steps = screen.getByRole('list', { name: 'Các bước xác thực' })
     expect(within(steps).getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Xác thực số điện thoại (đã xong)', 'Cập nhật công ty (đã xong)', 'Nộp giấy tờ đại diện',
@@ -118,7 +116,6 @@ describe('EmployerDashboardOverview', () => {
     expect(within(metrics).getByText('Trên tổng 12 hồ sơ')).toBeInTheDocument()
     expect(within(metrics).getByText('Tăng 3 so với 7 ngày trước')).toBeInTheDocument()
     expect(within(metrics).getByText('Hôm nay: 1 buổi')).toBeInTheDocument()
-    // Header action and the empty recent-jobs panel follow the same readiness target.
     screen.getAllByRole('link', { name: /Đăng tin mới/ }).forEach((link) => (
       expect(link).toHaveAttribute('href', '/tuyendung/app/tin-tuyen-dung/tao-moi')
     ))
@@ -180,7 +177,6 @@ describe('EmployerDashboardOverview', () => {
     expect(screen.queryByText('Đã xong')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Trần Bình' })).toHaveAttribute('href', '/tuyendung/app/ho-so-ung-tuyen?job=job_1')
     expect(screen.getByText('Phỏng vấn', { selector: '.ds-badge__text' })).toBeInTheDocument()
-    // Everything verified and candidate data open: no verification block.
     expect(screen.queryByRole('heading', { name: 'Hoàn thiện workspace tuyển dụng' })).not.toBeInTheDocument()
   })
 
@@ -232,7 +228,6 @@ describe('EmployerDashboardOverview', () => {
     expect(screen.queryByRole('heading', { name: 'Ứng viên mới nhất' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Lịch phỏng vấn sắp tới' })).not.toBeInTheDocument()
     expect(getInterviews).not.toHaveBeenCalled()
-    // The verification block and the gated panel both explain the blocker and how to fix it.
     expect(screen.getAllByText('Chấp thuận DPA không còn là phiên bản hiện hành.').length)
       .toBeGreaterThan(0)
     expect(screen.getAllByRole('link', { name: 'Cập nhật DPA hiện hành' })[0])

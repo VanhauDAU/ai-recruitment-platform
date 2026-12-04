@@ -74,7 +74,6 @@ class RecruiterProfileSerializer(serializers.ModelSerializer):
     dpa_policy = serializers.SerializerMethodField()
     badge_eligibility = serializers.SerializerMethodField()
     account_verification = serializers.SerializerMethodField()
-    # sms = tự nhận mã; admin_review = gửi yêu cầu, admin duyệt qua Telegram (ADR-0040).
     phone_verification_mode = serializers.SerializerMethodField()
 
     class Meta:

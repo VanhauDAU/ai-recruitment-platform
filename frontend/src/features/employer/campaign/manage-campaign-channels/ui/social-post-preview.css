@@ -1,4 +1,3 @@
-/* Khung xem trước một bài mạng xã hội: bắt chước bố cục bài Facebook/Instagram nên giữ màu riêng. */
 .ch-post { margin: 0; overflow: hidden; border: 1px solid #dfe3e8; border-radius: 12px; background: #fff; color: #050505; box-shadow: 0 1px 2px rgb(0 0 0 / .05); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 .ch-post__head { display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px; }
 .ch-post__head strong { display: block; font-size: 14px; }
@@ -16,7 +15,6 @@
 .ch-post__bar { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #e4e6eb; }
 .ch-post__bar span { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 0; font-size: 13px; font-weight: 600; color: #65676b; }
 
-/* Ảnh trong bài: lưới theo số ảnh như Facebook; Instagram một ảnh trong khoảng tỷ lệ mạng nhận. */
 .ch-post__media { display: grid; gap: 2px; background: #fff; }
 .ch-post__media img { width: 100%; height: 100%; object-fit: cover; }
 .ch-post__media.is-1 img { max-height: 420px; }

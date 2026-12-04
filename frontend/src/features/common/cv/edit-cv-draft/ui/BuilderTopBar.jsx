@@ -7,7 +7,6 @@ import { Button, Menu } from '@/shared/ui/core'
 
 export default function BuilderTopBar({ editor, onPreview, onSave }) {
   return <header aria-label="Thanh hành động CV" className="z-40 flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 md:px-5">
-    {/* Điện thoại: tên CV một dòng, cắt "…"; icon trang và chữ "Xem trước" ẩn để đủ chỗ. */}
     <div className="flex min-w-0 flex-1 items-center gap-3">
       <FileTextIcon className="shrink-0 text-lg max-sm:!hidden" />
       <InlineText value={editor.cv.title || untitledCvTitle()} placeholder={untitledCvTitle()} ariaLabel="Tên CV" className="w-full min-w-0 truncate rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-base font-extrabold text-slate-800 transition hover:border-emerald-300 hover:bg-white focus:border-emerald-500 sm:w-[min(36vw,30rem)] sm:min-w-64 sm:px-3 sm:text-lg md:text-xl" onCommit={(title) => editor.rename(title || untitledCvTitle())} registerPendingEdit={editor.registerPendingEdit} />
@@ -20,8 +19,6 @@ export default function BuilderTopBar({ editor, onPreview, onSave }) {
       <Button aria-label="Lưu CV" variant="primary" shape="round" icon={<SaveIcon />} loading={editor.phase === 'saving'} disabled={editor.phase === 'conflict'} onClick={onSave}>Lưu CV</Button>
       <Menu
         align="start"
-        // PDF luôn dựng từ bản đã lưu: còn thay đổi chưa lưu thì lưu trước để file xuất
-        // ra đúng như trên builder.
         items={[editor.phase === 'saved'
           ? { key: 'export', label: 'Xuất PDF', icon: <DownloadIcon />, to: `/cv/${editor.cv.public_id}/xem` }
           : { key: 'export', label: m.common_cv_export_save_first(), description: m.common_cv_export_from_saved(), icon: <DownloadIcon />, disabled: editor.phase === 'conflict', onSelect: onSave }]}

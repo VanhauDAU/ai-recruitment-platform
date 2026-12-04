@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { mockPublicApi } from './helpers'
 
-// Công tắc vận hành trong Cấu hình hệ thống (ADR-0026) phải thấy được ở cổng ứng viên.
 async function withSettings(page, settings) {
   await mockPublicApi(page)
   await page.route('http://localhost:8000/api/public/site/settings/', (route) => route.fulfill({

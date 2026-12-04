@@ -17,7 +17,6 @@ const resourceTab = (value, label, publicId) => ({
   content: <Panel flush><AccountResourceTable publicId={publicId} resource={value} /></Panel>,
 })
 
-/** Tab theo vai trò; `value` là giá trị `?tab=` trên URL (link từ hàng chờ, email, Telegram trỏ vào). */
 export function accountTabs({ account, isSuperuser, companyUpdate, onOpenTab }) {
   const publicId = account.public_id
   const security = { value: 'security', label: 'Bảo mật', content: <AccountSecurityPanel account={account} isSuperuser={isSuperuser} /> }

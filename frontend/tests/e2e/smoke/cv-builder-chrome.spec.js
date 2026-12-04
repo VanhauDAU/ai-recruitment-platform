@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { API_ROUTE } from './helpers'
 
-// Khung builder cao đúng phần dưới header website. Bảng công cụ từng cao hơn khung
-// ~50px; focus vào phần đáy bị cắt làm trình duyệt cuộn ngầm khung (overflow hidden),
-// đẩy thanh "Lưu CV" khuất sau header.
 const doc = {
   schema_version: 1,
   content_json: {
@@ -34,7 +31,6 @@ test('thanh Lưu CV không bị header che khi thao tác ở đáy bảng Thêm 
 
   await page.getByRole('navigation', { name: 'Công cụ CV' }).getByRole('button', { name: 'Thêm mục' }).click()
   const panel = page.getByRole('complementary')
-  // Bảng nằm gọn trong khung, không tràn xuống dưới mép màn hình.
   expect((await panel.boundingBox()).y + (await panel.boundingBox()).height).toBeLessThanOrEqual(760)
   await panel.hover()
   await page.mouse.wheel(0, 3000)

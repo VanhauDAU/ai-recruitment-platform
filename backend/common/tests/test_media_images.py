@@ -48,7 +48,7 @@ def _exif_with_gps(orientation=1):
     exif = Image.Exif()
     exif[MAKE] = 'PhoneMaker'
     exif[ORIENTATION] = orientation
-    exif.get_ifd(GPS_IFD)[2] = (21.0, 1.0, 30.0)  # GPSLatitude
+    exif.get_ifd(GPS_IFD)[2] = (21.0, 1.0, 30.0)
     return exif
 
 
@@ -177,7 +177,6 @@ class SaveImageUploadTests(SimpleTestCase):
                 save_image_upload(_upload(payload), 'tests/images')
 
     def test_signature_and_decoded_format_must_agree(self):
-        # Header PNG nhưng thân là JPEG: không được lưu dưới đuôi .png.
         jpeg = _encode(Image.new('RGB', (8, 8)), 'JPEG')
         with self.assertRaises(ValidationError):
             save_image_upload(_upload(_png_header(8, 8)[:8] + jpeg), 'tests/images')

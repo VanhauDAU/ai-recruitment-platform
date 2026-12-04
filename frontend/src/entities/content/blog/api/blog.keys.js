@@ -1,5 +1,3 @@
-// Blog công khai (trang /blog, header, sidebar) và cổng quản trị dùng hai gốc khóa riêng;
-// thao tác quản trị làm mới cả `blogKeys.all` để trang công khai cùng phiên thấy ngay.
 const root = ['blog']
 
 export const blogKeys = {

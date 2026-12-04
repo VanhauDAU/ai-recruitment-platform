@@ -7,7 +7,6 @@ from common.db.search import search_q
 
 from ..models import CompanyReport
 
-# Public sort key -> ORM path. Anything else never reaches ``order_by``.
 ADMIN_COMPANY_REPORT_ORDERING_FIELDS = {
     'company_name': 'company_display_name',
     'reason': 'reason',
@@ -24,7 +23,6 @@ def admin_company_reports_queryset(*, params=None):
     queryset = (
         CompanyReport.objects.select_related('company', 'reporter', 'resolved_by')
         .prefetch_related('resolution_history__actor')
-        # Same rule as Company.display_name, so the sort follows what a row shows.
         .alias(
             company_display_name=Coalesce(
                 NullIf(Trim('company__trade_name'), Value('')),

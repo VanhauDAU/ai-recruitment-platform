@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatElapsed, formatRelativeDay, formatTimeAgo, localDayKey } from './date-time'
 
-// Local-calendar dates so the assertions hold in any test machine time zone.
 const NOW = new Date(2026, 10, 19, 10, 0)
 
 describe('date-time helpers', () => {

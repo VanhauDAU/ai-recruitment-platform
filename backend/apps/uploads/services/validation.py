@@ -69,7 +69,6 @@ def _detect_content_type(header):
     return image_content_type(header)
 
 
-# python-docx và LibreOffice dựng DOM cho cả phần thân trong bộ nhớ.
 UPLOAD_DOCX_MAX_DOCUMENT_XML_BYTES = 25 * 1024 * 1024
 
 

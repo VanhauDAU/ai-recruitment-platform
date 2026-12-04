@@ -13,7 +13,6 @@ function heading({ source, query, noMatch }) {
   return { icon: <FlameIcon />, text: noMatch ? m.candidate_search_jobs_no_match() : m.candidate_search_jobs_newest() }
 }
 
-/** Cột phải: tin tuyển dụng theo nguồn của use-suggested-jobs, có logo công ty. */
 export default function SuggestedJobsSection({ suggested, onSelectJob, onSeeAll }) {
   const { source, jobs, total, query, loading } = suggested
   const { icon, text } = heading(suggested)

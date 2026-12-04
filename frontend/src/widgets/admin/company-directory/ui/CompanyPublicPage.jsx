@@ -50,7 +50,6 @@ const ACTION_DESCRIPTIONS = {
   require: (name) => `Mỗi lần ${name} sửa nội dung trang sẽ thành yêu cầu cập nhật chờ quản trị viên duyệt.`,
   release_review: (name) => `${name} sửa nội dung trang sẽ lên trang ngay; quản trị viên xem lại ở mục Thay đổi nội dung.`,
 }
-// Dữ liệu việc làm và công ty tương tự thuộc trang công khai; bản xem trước chỉ đánh dấu vị trí.
 const PREVIEW_SLOTS = {
   jobs: <p className="text-sm text-fg-muted">Danh sách việc làm đang tuyển hiển thị tại đây trên trang công khai.</p>,
   similar_companies: <p className="text-sm text-fg-muted">Công ty cùng lĩnh vực được gợi ý trên trang công khai.</p>,
@@ -67,11 +66,9 @@ function holdSummary(hold) {
   return `Trang trả 404 từ ${formatDateTime(hold.at, { dateStyle: 'medium', fallback: '' })}${by}. Lý do: ${hold.reason}`
 }
 
-/** Tab "Trang công khai": xem trước đúng nội dung ứng viên thấy, tạm ẩn và bật/tắt duyệt trước. */
 export default function CompanyPublicPage({ company }) {
   const queryClient = useQueryClient()
   const form = useAppForm({ defaultValues: { reason: '' } })
-  // Giữ `action` khi đóng để tiêu đề và nút không đổi chữ trong lúc hộp thoại đang khép.
   const [dialog, setDialog] = useState({ action: 'apply', open: false })
   const copy = ACTION_COPY[dialog.action]
   const queryKey = adminCompanyKeys.publicPage(company.public_id)

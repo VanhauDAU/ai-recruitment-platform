@@ -1,7 +1,3 @@
-/*
- * Header trang marketing NTD. CSS ngoài layer: trang này còn style toàn cục của antd cho thẻ `a`
- * (đè utility Tailwind trong layer, làm link thành xanh dương), nên màu link đặt bằng class riêng.
- */
 .mk-header {
   position: sticky;
   top: 0;
@@ -23,7 +19,6 @@
 @media (min-width: 1024px) { .mk-header__inner { padding: 0 2rem; } }
 .mk-header__brand { display: inline-flex; min-width: 0; flex: none; align-items: center; }
 
-/* Nav: chữ xám đậm, trang đang mở đậm hơn kèm gạch chân màu thương hiệu sát đáy header. */
 .mk-nav { display: none; height: 100%; align-items: stretch; gap: 0.25rem; }
 @media (min-width: 1024px) { .mk-nav { display: flex; } }
 .mk-nav__link {
@@ -50,7 +45,6 @@
   border-radius: 2px;
   background: var(--ds-brand);
 }
-/* Trong menu mobile: danh sách dọc, mục đang mở có nền nhạt thay cho gạch chân. */
 .mk-nav--stacked { display: flex; height: auto; flex-direction: column; gap: 0.25rem; }
 .mk-nav--stacked .mk-nav__link { min-height: 2.75rem; border-radius: var(--ds-radius); font-size: 1rem; }
 .mk-nav--stacked .mk-nav__link.active { background: var(--ds-brand-soft); color: var(--ds-brand-strong); }
@@ -60,7 +54,6 @@
 .mk-header__auth { display: inline-flex; align-items: center; gap: 0.5rem; }
 .mk-header__divider { width: 1px; height: 1.5rem; margin: 0 0.25rem; background: var(--ds-line); }
 
-/* Hotline: icon tròn nền thương hiệu nhạt, nhãn nhỏ phía trên số. */
 .mk-hotline { display: inline-flex; align-items: center; gap: 0.625rem; color: var(--ds-fg); text-decoration: none; }
 .mk-hotline:hover .mk-hotline__number { color: var(--ds-brand-strong); }
 .mk-hotline__icon {
@@ -79,7 +72,6 @@
 .mk-hotline__label { color: var(--ds-fg-subtle); font-size: 0.6875rem; font-weight: 500; }
 .mk-hotline__number { color: var(--ds-fg); font-size: 0.9375rem; font-weight: 700; font-variant-numeric: tabular-nums; transition: color 150ms ease; }
 
-/* Ẩn/hiện theo màn bằng class riêng (cùng lý do: không phụ thuộc utility trong layer). */
 .mk-only-sm, .mk-only-md, .mk-only-xl { display: none; }
 @media (min-width: 640px) { .mk-only-sm { display: inline-flex; } }
 @media (min-width: 768px) { .mk-only-md { display: inline-flex; } .mk-below-md { display: none; } }

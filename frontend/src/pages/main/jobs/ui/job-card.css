@@ -1,4 +1,3 @@
-/* Card việc làm trên mobile: logo nhỏ lại, lương xuống dưới tiêu đề, hàng thao tác gọn. */
 @media (max-width: 767px) {
   .job-card {
     gap: 12px;
@@ -10,8 +9,7 @@
     width: 56px;
   }
 
-  /* Skeleton đặt kích thước bằng style inline. */
-  .job-card__logo-skeleton {
+    .job-card__logo-skeleton {
     height: 56px !important;
     width: 56px !important;
   }
@@ -30,8 +28,7 @@
     padding-top: 8px;
   }
 
-  /* Dòng yêu cầu bị cắt còn vài chữ ở bề ngang này; chi tiết đã có ở trang tin. */
-  .job-card__requirements {
+    .job-card__requirements {
     display: none;
   }
 

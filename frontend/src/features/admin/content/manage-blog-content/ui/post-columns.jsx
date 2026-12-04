@@ -8,7 +8,6 @@ import PostActionMenu from './PostActionMenu'
 import { editPath } from '../model/post-status'
 import PostCell from './PostCell'
 
-/** Cột bảng bài viết; tác giả là dòng phụ của danh mục để bảng vừa màn 1280px. */
 export function postColumns({ onAction }) {
   return [
     { key: 'title', title: 'Bài viết', sortField: 'title', card: 'title', minWidth: 270, render: (post) => <PostCell post={post} /> },

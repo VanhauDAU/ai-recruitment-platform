@@ -138,7 +138,6 @@ class CampaignRecipientLanguageTests(HealthFixtures, TestCase):
             ) as render,
             self.captureOnCommitCallbacks(execute=True),
         ):
-            # The worker renders in the language of the request that queued it.
             self.client.post(pdf_url, **EN)
 
         self.assertEqual(

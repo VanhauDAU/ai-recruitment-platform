@@ -29,7 +29,7 @@ class BlogPublicApiTests(APITestCase):
             status=Post.Status.DRAFT,
         )
         PinnedPost.objects.create(post=cls.published, order=1)
-        PinnedPost.objects.create(post=cls.draft, order=2)  # nháp -> không hiện
+        PinnedPost.objects.create(post=cls.draft, order=2)
 
     def test_list_returns_only_published(self):
         res = self.client.get(reverse('blog-post-list'))
@@ -140,7 +140,6 @@ class BlogPublicApiTests(APITestCase):
         res = self.client.get(reverse('blog-home'))
         self.assertEqual(res.status_code, 200)
         self.assertEqual([p['slug'] for p in res.data['featured']], [self.published.slug])
-        # Chỉ danh mục có bài published mới thành section; bài draft không tính.
         self.assertEqual(len(res.data['sections']), 1)
         section = res.data['sections'][0]
         self.assertEqual(section['category']['slug'], self.category.slug)

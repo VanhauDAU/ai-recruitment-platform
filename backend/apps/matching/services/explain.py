@@ -15,14 +15,20 @@ DISCLAIMER = (
     'Kết quả là ước lượng tự động dựa trên nội dung CV và tin tuyển dụng, '
     'không phải quyết định tuyển dụng.'
 )
-# Ghép vào tóm tắt của học vấn, cấp bậc, ngoại ngữ khi hệ số liên quan nhỏ hơn 1.
 RELEVANCE_DISCOUNT_NOTE = (
     'Chuyên môn trong CV khác lĩnh vực của tin nên tiêu chí này chỉ được tính một phần vào '
     'điểm tổng.'
 )
 MAX_SUGGESTIONS = 6
 MAX_LISTED = 3
-LANGUAGE_NAMES = {'en': 'tiếng Anh', 'ja': 'tiếng Nhật', 'ko': 'tiếng Hàn', 'zh': 'tiếng Trung', 'fr': 'tiếng Pháp', 'vi': 'tiếng Việt'}  # fmt: skip
+LANGUAGE_NAMES = {
+    'en': 'tiếng Anh',
+    'ja': 'tiếng Nhật',
+    'ko': 'tiếng Hàn',
+    'zh': 'tiếng Trung',
+    'fr': 'tiếng Pháp',
+    'vi': 'tiếng Việt',
+}
 EXPERIENCE_LABELS = dict(Job.ExperienceYears.choices)
 EDUCATION_LABELS = dict(Job.EducationLevel.choices)
 POSITION_LABELS = dict(Job.PositionLevel.choices)
@@ -67,7 +73,6 @@ def _summary(component):
             'position_level': 'Chưa xác định được cấp bậc từ chức danh trong CV.',
         }.get(key, 'Chưa đủ dữ liệu.')
     if key == 'skills':
-        # Đếm theo đơn vị chấm: một nhóm kỹ năng thay thế nhau là một yêu cầu.
         matched, missing = len(detail['matched']), len(detail['missing'])
         units = detail.get('units') or {'met': matched, 'total': matched + missing}
         return f'Đáp ứng {units["met"]}/{units["total"]} kỹ năng tin yêu cầu.'
@@ -132,7 +137,11 @@ def _suggestions(result):
             'việc đã làm với kỹ năng đó ở mục kinh nghiệm hoặc dự án.',
             skills=[skill['name'] for skill in required],
         )
-    unproven = [skill for skill in result['skills']['matched'] if skill['match_type'] == 'exact' and not skill['evidence']]  # fmt: skip
+    unproven = [
+        skill
+        for skill in result['skills']['matched']
+        if skill['match_type'] == 'exact' and not skill['evidence']
+    ]
     if unproven:
         add(
             'skills_without_evidence',

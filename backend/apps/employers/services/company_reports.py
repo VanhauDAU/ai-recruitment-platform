@@ -59,8 +59,6 @@ def _record_transition(report, *, to_status, note, actor):
 
 
 def _hold_page_unless_held(company_id, *, actor, reason):
-    # The row lock turns "already held" into a silent skip even when another
-    # moderator holds the page at the same moment.
     company = (
         Company.objects.select_for_update()
         .only('public_id', 'content_policy_hold')
@@ -114,7 +112,6 @@ def reverse_company_report(*, report, actor, note):
                 locked, to_status=CompanyReport.Status.PENDING, note=note, actor=actor
             )
     except IntegrityError as error:
-        # The reporter filed a new report after this one was resolved.
         raise ValidationError(
             {'detail': _('Người báo cáo đã có một báo cáo khác đang chờ xử lý cho công ty này.')}
         ) from error

@@ -22,7 +22,6 @@ describe('HeroTypingTitle', () => {
     const typed = () => container.querySelector('.home-typing-text').textContent
     expect(typed()).toBe('Tạo CV chuyên nghiệp')
 
-    // Mỗi bước là một timer mới sau render: đẩy đồng hồ từng nhịp.
     const tick = (ms, times) => {
       for (let i = 0; i < times; i += 1) act(() => vi.advanceTimersByTime(ms))
     }

@@ -30,8 +30,6 @@ from .suggestion import normalize_ai_suggestion, validate_generated_draft
 logger = logging.getLogger(__name__)
 
 SAFE_CODE_RE = re.compile(r'[^a-z0-9_]+')
-# Provider, policy and schema failures are normal outcomes stored as an error code;
-# anything else is a bug worth a stack trace even though the row still fails.
 EXPECTED_FAILURES = (AiGenerationError, JobAiGenerationUnavailable, ValidationError, ValueError)
 
 
@@ -152,7 +150,6 @@ def execute_job_ai_generation(generation_id):
             company_context=company_context,
         )
     except SoftTimeLimitExceeded:
-        # The task marks the row as timed out; swallowing here would hide the time limit.
         raise
     except Exception as error:  # noqa: BLE001 - worker boundary: every failure must end the row
         if not isinstance(error, EXPECTED_FAILURES):
@@ -174,7 +171,6 @@ def execute_job_ai_generation(generation_id):
         current.status = JobAiGeneration.Status.COMPLETED
         current.phase = JobAiGeneration.Phase.COMPLETED
         current.result = suggestion
-        # Lương/số lượng chỉ rời danh sách tự nhập khi AI đã chép được từ JD.
         current.manual_fields = [
             field for field in default_job_ai_manual_fields() if suggestion.get(field) is None
         ]
@@ -236,8 +232,6 @@ def recover_stale_job_ai_generations(
     ids = []
     for generation in rows:
         if generation.status == JobAiGeneration.Status.PROCESSING:
-            # A lost worker may already have spent the two allowed provider attempts.
-            # Terminal failure is safer than silently starting a third request.
             generation.status = JobAiGeneration.Status.FAILED
             generation.phase = JobAiGeneration.Phase.FAILED
             generation.error_code = 'stale_lease_expired'

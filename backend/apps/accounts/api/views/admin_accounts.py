@@ -85,8 +85,6 @@ class AdminAccountViewSet(
     lookup_field = 'public_id'
 
     def get_queryset(self):
-        # Schema generation has no admin behind the request; the scoped
-        # selector cannot run there, so give drf-spectacular the model.
         if getattr(self, 'swagger_fake_view', False):
             return User.objects.none()
         params = (
@@ -111,8 +109,6 @@ class AdminAccountViewSet(
     def get_serializer_context(self):
         return {
             **super().get_serializer_context(),
-            # Sensitive values are revealed only through the explicit profile
-            # request so merely opening a shared URL never creates exposure.
             'can_view_sensitive': False,
         }
 

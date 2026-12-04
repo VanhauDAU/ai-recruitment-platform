@@ -31,7 +31,6 @@ export default function EmployerRegister() {
         </div>
         <h1 className="mt-2 text-2xl font-bold text-fg sm:text-3xl">{m.employer_account_register_title()}</h1>
         <p className="max-w-2xl text-sm leading-6 text-fg-subtle">{m.employer_account_register_subtitle()}</p>
-        {/* Điện thoại: lối đăng nhập ngay đầu trang, không phải cuộn hết form. */}
         <LoginPrompt className="sm:hidden" />
       </header>
       <RegistrationRules />

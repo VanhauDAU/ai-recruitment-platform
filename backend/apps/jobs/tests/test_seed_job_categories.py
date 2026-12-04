@@ -28,7 +28,7 @@ class SeedJobCategoryIconTests(TestCase):
         JobCategory.objects.create(name='Kế toán/Kiểm toán/Thuế', logo_url=admin_logo)
 
         call_command('seed_job_categories', stdout=StringIO())
-        call_command('seed_job_categories', stdout=StringIO())  # chạy lại: không tạo file trùng
+        call_command('seed_job_categories', stdout=StringIO())
 
         groups = dict(
             JobCategory.objects.filter(parent__isnull=True).values_list('name', 'logo_url')
@@ -50,7 +50,6 @@ class SeedJobCategoryIconTests(TestCase):
         )
 
     def test_uploaded_icons_are_tagged_as_webp(self):
-        # R2 lưu theo content_type này; thiếu thì ảnh thành application/octet-stream.
         storage_class = type(self.storage)
         with patch.object(
             storage_class, 'save', autospec=True, side_effect=storage_class.save

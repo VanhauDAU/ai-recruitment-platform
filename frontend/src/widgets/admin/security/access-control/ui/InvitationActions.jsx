@@ -6,7 +6,6 @@ import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, Field, Input } from '@/shared/ui/core'
 
-/** Gửi lại / thu hồi lời mời ngay trên dòng của người được mời. Thu hồi xóa luôn tài khoản chờ. */
 export default function InvitationActions({ account, onChanged }) {
   const invitation = account.invitation
   const [revoking, setRevoking] = useState(false)

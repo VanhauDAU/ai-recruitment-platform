@@ -19,10 +19,6 @@ function PlaceList({ items }) {
   ))
 }
 
-/**
- * Lưu ý sáp nhập tỉnh khi đang lọc đúng một tỉnh/thành. Đóng thì ẩn cho tỉnh đó (chọn tỉnh
- * khác lại hiện); "Xem thêm" mở rộng đoạn lưu ý.
- */
 export default function LocationMergeNotice({ selectedLocationGroups }) {
   const [dismissedProvinceId, setDismissedProvinceId] = useState(null)
   const [expanded, setExpanded] = useState(false)

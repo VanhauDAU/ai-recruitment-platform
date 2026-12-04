@@ -10,7 +10,6 @@ import { documentLabel, retainedDocumentTypes, sensitiveProofError } from '../mo
 
 const NOTE = 'm-0 text-xs text-fg-muted'
 
-/** Ô chọn một giấy tờ: FileDrop khi chưa chọn, tên tệp kèm nút bỏ khi đã chọn. */
 function ProofFile({ title, file, onChange, disabled }) {
   if (file) {
     return (
@@ -43,11 +42,6 @@ function ProofFile({ title, file, onChange, disabled }) {
 
 const FOOTER = 'flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row'
 
-/**
- * Đổi tên đăng ký/mã số thuế: lý do và hồ sơ chứng minh (giấy đăng ký doanh nghiệp, hoặc giấy
- * ủy quyền + giấy tờ định danh). Giấy tờ đã nộp ở lần trước còn hợp lệ thì không cần chọn lại.
- * `onConfirm({ reason, proofType, files })`.
- */
 export function SensitiveChangeDialog({ open, onClose, onConfirm, request, documents, uploadStatus, busy, disabled }) {
   const form = useAppForm({ defaultValues: { update_reason: request?.reason || '', proof_type: request?.proof_type || 'business_registration' } })
   const [files, setFiles] = useState({})
@@ -142,16 +136,11 @@ export function SensitiveChangeDialog({ open, onClose, onConfirm, request, docum
   )
 }
 
-/**
- * Chứng minh tên thương mại bằng giấy tờ (ảnh/PDF) hoặc website. Lưu chỉ ghi vào form; tệp được
- * tải lên khi gửi form. `onSave({ source_type: 'file', file } | { source_type: 'website', file_url })`.
- */
 export function TradeNameProofDialog({ open, current, onClose, onSave, disabled }) {
   const [source, setSource] = useState('file')
   const [file, setFile] = useState(null)
   const [website, setWebsite] = useState('')
   const [lastOpen, setLastOpen] = useState(false)
-  // Mỗi lần mở: bắt đầu từ chứng minh đang có.
   if (open !== lastOpen) {
     setLastOpen(open)
     if (open) {

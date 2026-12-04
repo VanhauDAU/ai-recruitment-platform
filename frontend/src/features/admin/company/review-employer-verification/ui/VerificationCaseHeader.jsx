@@ -4,7 +4,6 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { Alert, Badge, Button } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 
-/** Đầu hồ sơ xác thực: công ty, người nộp, trạng thái, vài dữ kiện một dòng và nút nhận xử lý. */
 export default function VerificationCaseHeader({ verificationCase, pendingDocumentCount, starting, onStart }) {
   const { status, revision, company } = verificationCase
   const duplicateCount = company?.duplicate_tax_code_company_count || 0

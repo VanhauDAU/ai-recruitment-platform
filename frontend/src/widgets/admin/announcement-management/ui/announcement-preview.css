@@ -1,5 +1,3 @@
-/* Khung xem trước dải thông báo: bám số đo của widgets/common/announcement-strip; điểm ngắt
-   tính theo bề ngang khung (container query) để chế độ Tablet/Mobile giống màn thật. */
 @layer components {
   .announcement-preview {
     container-type: inline-size;

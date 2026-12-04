@@ -2,7 +2,6 @@
   line-height: inherit;
 }
 
-/* Khớp bản in: <ul class="ml-4 list-disc"><li> — lề 1rem, dấu chấm nằm ngoài. */
 .cv-rich-text__bullet {
   display: list-item;
   list-style: disc outside;

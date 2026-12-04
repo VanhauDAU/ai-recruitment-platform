@@ -9,11 +9,6 @@ import {
 } from '../model/specialization-limit'
 import { Autocomplete } from '@/shared/ui/core'
 
-/**
- * Free-text counterpart of the taxonomy picker. Exact taxonomy matches are
- * routed back to the canonical specialization ids; only genuinely new titles
- * become custom chips.
- */
 export default function DesiredPositionTagsInput({
   availableSlots = MAX_CUSTOM_DESIRED_POSITIONS,
   availableSuggestionSlots = MAX_DESIRED_SPECIALIZATIONS,

@@ -5,10 +5,6 @@ import { m } from '@/shared/config/i18n'
 import { clearHistory, getHistory, removeHistoryEntry } from '../model/search-history'
 import { SearchOption, SectionTitle } from './SearchOption'
 
-/**
- * Cột trái khi ô trống: lịch sử tìm kiếm và vị trí đang tuyển nhiều. Popup chỉ dựng
- * khi mở, nên đọc lịch sử một lần lúc dựng là đủ mới.
- */
 export default function SearchHistorySection({ onSelect, popular = [] }) {
   const [history, setHistory] = useState(getHistory)
 

@@ -32,35 +32,48 @@ from ..serializers import (
     PublicJobPreviewSerializer,
 )
 
-# The dashboard payload is cached server-side for five minutes; browsers and
-# shared caches may keep a response for one.
 JOB_STATS_CACHE_CONTROL = 'public, max-age=60'
 
-# Every query parameter the public job list reads (filters, search, ordering, paging).
-# The response is the same for every visitor, so it is cached briefly per combination.
 JOB_LIST_QUERY_PARAMS = (
-    'view', 'page', 'page_size', 'ordering', 'search', 'search_by',
-    'category', 'location', 'work_type', 'employment_type', 'education_level',
-    'position_level', 'industry', 'company', 'campaign', 'experience_years',
-    'flash_badge', 'salary_negotiable', 'salary_bucket', 'salary_gte', 'salary_lte',
-)  # fmt: skip
+    'view',
+    'page',
+    'page_size',
+    'ordering',
+    'search',
+    'search_by',
+    'category',
+    'location',
+    'work_type',
+    'employment_type',
+    'education_level',
+    'position_level',
+    'industry',
+    'company',
+    'campaign',
+    'experience_years',
+    'flash_badge',
+    'salary_negotiable',
+    'salary_bucket',
+    'salary_gte',
+    'salary_lte',
+)
 JOB_LIST_CACHE_SECONDS = 60
-# Tin nổi bật đọc cùng bộ lọc với danh sách, thêm seed luân phiên.
 BEST_JOBS_QUERY_PARAMS = (*JOB_LIST_QUERY_PARAMS, 'rotation_seed')
-# Cache có phiên bản dùng chung cho mọi bề mặt tin công khai: ghi tin/công ty/NTD/chiến
-# dịch/cấu hình là hết hiệu lực ngay; không cho trình duyệt giữ bản sao.
 cache_public_jobs = partial(
     cache_public_get,
     JOB_LIST_CACHE_SECONDS,
     version_key=PUBLIC_JOB_LIST_CACHE,
     browser_cache=False,
 )
-# Long text the compact list card never shows; loading it made every page read the
-# full description, requirements and approval snapshot of 20 jobs.
 JOB_LIST_DEFERRED_FIELDS = (
-    'description', 'requirements', 'benefits', 'application_reasons',
-    'work_schedule_note', 'auto_rejection_email_body', 'approved_snapshot',
-)  # fmt: skip
+    'description',
+    'requirements',
+    'benefits',
+    'application_reasons',
+    'work_schedule_note',
+    'auto_rejection_email_body',
+    'approved_snapshot',
+)
 
 
 @extend_schema(
@@ -279,8 +292,4 @@ class JobDetailView(generics.RetrieveAPIView):
     lookup_field = 'slug'
 
     def get_queryset(self):
-        # Rebuild the availability predicate per request so deadline and
-        # campaign status changes take effect without restarting the process.
-        # Stopped jobs stay readable (application history links to them) but
-        # say they no longer take applications.
         return job_detail_queryset()

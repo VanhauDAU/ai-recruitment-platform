@@ -17,11 +17,8 @@ import { DRAWER_TABS } from './application-workspace'
 import useCachedApplication from './use-cached-application'
 
 export const PAGE_SIZE = 20
-// Bộ lọc của danh sách, bản đếm, xuất Excel và xóa hàng loạt (không gồm sắp xếp, trang).
 const FILTER_KEYS = ['campaign', 'job', 'status', 'scope', 'q', 'candidate']
 const EMPTY = []
-// Kiểu xem chọn lần trước: mở trang không có `?view=` (từ menu, từ một tin) thì dùng lại; chưa
-// chọn lần nào thì mặc định Kanban.
 const VIEW_STORAGE_KEY = 'procv_employer_applications_view'
 
 function storedView() {
@@ -36,15 +33,9 @@ function rememberView(view) {
   try {
     window.localStorage.setItem(VIEW_STORAGE_KEY, view)
   } catch {
-    // Trình duyệt chặn bộ nhớ: kiểu xem vẫn theo URL, chỉ không nhớ lần sau.
   }
 }
 
-/**
- * Trạng thái trên URL và dữ liệu của trang hồ sơ: bộ lọc/tìm/sắp xếp/trang qua
- * `useListParams`; kiểu xem (`view`) và hồ sơ đang mở (`application`, `tab`) là tham số
- * riêng, không đưa danh sách về trang 1.
- */
 export default function useApplicationWorkspace() {
   const list = useListParams({ keys: [...FILTER_KEYS, 'ordering'] })
   const [searchParams, setSearchParams] = useSearchParams()
@@ -53,18 +44,14 @@ export default function useApplicationWorkspace() {
   const queryClient = useQueryClient()
   const rankingEnabled = useSiteSettings().settings.ai_application_ranking_enabled === true
   const { filters, page } = list
-  // Hồ sơ đang được chọn để thao tác hàng loạt, gắn với trang đang xem: đổi bộ lọc
-  // hay trang thì lựa chọn cũ không còn áp dụng.
   const [selection, setSelection] = useState({ list: '', keys: EMPTY })
 
   const filterParams = useMemo(
     () => Object.fromEntries(FILTER_KEYS.filter((key) => filters[key]).map((key) => [key, filters[key]])),
     [filters],
   )
-  // "Phù hợp nhất" đã lưu trong URL không còn hiệu lực khi tính năng tắt.
   const ordering = filters.ordering === 'ai_match' && !rankingEnabled ? '' : filters.ordering
   const urlView = searchParams.get('view')
-  // Liên kết mang lọc trạng thái/nhóm (Kanban không có hai lọc này) thì mở bảng để giữ đúng lọc.
   const view = urlView === 'kanban' || urlView === 'list'
     ? urlView
     : filters.status || filters.scope ? 'list' : storedView()
@@ -88,7 +75,6 @@ export default function useApplicationWorkspace() {
     queryFn: () => getRecruiterApplicationSummary(filterParams),
     placeholderData: keepPreviousData,
   })
-  // Cùng khóa với EmployerJobSelect của thanh lọc: tên tin cho chip phạm vi không gọi thêm.
   const jobParams = useMemo(() => ({ page_size: 100, ...(filters.campaign ? { campaign: filters.campaign } : {}) }), [filters.campaign])
   const jobsQuery = useQuery({
     queryKey: jobKeys.employerList(jobParams),
@@ -110,8 +96,6 @@ export default function useApplicationWorkspace() {
   const cachedApplication = useCachedApplication(selectedPublicId)
   const selectedApplication = applications.find((item) => item.public_id === selectedPublicId) || cachedApplication
 
-  // The snapshot is immutable and every fetch is audited (and may mark the
-  // application viewed), so it is never refetched in the background.
   const snapshotQuery = useQuery({
     queryKey: applicationKeys.recruiterSnapshot(selectedPublicId),
     queryFn: () => getRecruiterApplicationSnapshot(selectedPublicId),
@@ -120,8 +104,6 @@ export default function useApplicationWorkspace() {
     refetchOnWindowFocus: false,
   })
 
-  // An uploaded file is known from the list row, so its download starts together
-  // with the snapshot instead of after it (same query the CV viewer reads).
   useQuery({
     queryKey: applicationKeys.cvFile(selectedPublicId),
     queryFn: () => getApplicationCvFile(selectedPublicId),
@@ -130,8 +112,6 @@ export default function useApplicationWorkspace() {
     refetchOnWindowFocus: false,
   })
 
-  // Opening a new CV marks it viewed server-side: mirror that locally
-  // instead of refetching the whole list.
   const snapshotStatus = snapshotQuery.data?.status
   useEffect(() => {
     if (snapshotStatus !== 'viewed' || !selectedPublicId) return
@@ -164,7 +144,6 @@ export default function useApplicationWorkspace() {
     if (tab && tab !== 'info') next.set('tab', tab)
     else next.delete('tab')
   }, selectedPublicId
-    // Chuyển hồ sơ trong drawer không thêm mục lịch sử; mở drawer thì có, để nút Back đóng lại.
     ? { replace: true, state: location.state }
     : { state: { applicationDrawer: true } })
 
@@ -194,7 +173,6 @@ export default function useApplicationWorkspace() {
     summary: summaryQuery.data,
     campaignOptions,
     campaignOptionsLoading: campaignsQuery.isPending,
-    // Tên hiện trên chip phạm vi; chưa tải xong thì chip đọc nhãn chung.
     scopeNames: {
       job: jobTitle || applications.find((item) => item.job === filters.job)?.job_title || '',
       campaign: campaignOptions.find((item) => item.value === filters.campaign)?.label || '',
@@ -207,7 +185,6 @@ export default function useApplicationWorkspace() {
     selectedKeys,
     setSelectedKeys: (keys) => setSelection({ list: listKey, keys }),
     setListFilters: list.set,
-    // Kanban đã chia cột theo trạng thái nên bỏ ô trạng thái/"Cần chú ý" khi chuyển sang.
     setView: (next) => {
       const nextView = next === 'kanban' ? 'kanban' : 'list'
       rememberView(nextView)

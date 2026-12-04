@@ -21,7 +21,6 @@ const api = vi.hoisted(() => ({
 
 vi.mock('@/entities/company/employer-company-page', () => api)
 vi.mock('@/entities/job/job/api/job.api', async (importOriginal) => ({ ...await importOriginal(), getJobBenefits: vi.fn().mockResolvedValue([]) }))
-// Tab "Nội dung" có test riêng; ở đây chỉ kiểm tra widget mở đúng thẻ được chọn.
 vi.mock('@/features/employer/company/edit-company-page-content', async (importOriginal) => ({
   ...(await importOriginal()),
   CompanyContentEditor: ({ focusCard }) => <p>Trình sửa nội dung{focusCard ? ` → ${focusCard.id}` : ''}</p>,
@@ -171,7 +170,6 @@ describe('EmployerCompanyPage', () => {
 
     await user.click(await screen.findByRole('button', { name: /Xem trước/ }))
     const preview = await screen.findByRole('dialog')
-    // Lần đầu mở bản xem trước còn tải lười bộ hiển thị trang công ty.
     expect(await within(preview).findByRole('region', { name: 'Giới thiệu công ty' }, { timeout: 5000 })).toBeInTheDocument()
     expect(within(preview).getByRole('list', { name: 'Tin ghim trong bản xem trước' })).toHaveTextContent('Nổi bật Kế toán trưởng')
 

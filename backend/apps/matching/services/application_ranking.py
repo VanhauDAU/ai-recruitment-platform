@@ -29,7 +29,6 @@ from .analyses import execute_analysis, reset_failed_analysis
 from .documents import job_document_hash
 from .encoder import model_version
 
-# Hàng xếp hạng kẹt ở `queued` (worker chết giữa chừng) được gửi lại sau khoảng này.
 REDISPATCH_AFTER = timedelta(minutes=5)
 RANKING = MatchAnalysis.Purpose.APPLICATION_RANKING
 

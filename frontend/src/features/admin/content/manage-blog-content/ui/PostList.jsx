@@ -16,10 +16,8 @@ import { POST_EXPORT_COLUMNS, postColumns } from './post-columns'
 
 const PAGE_SIZE = 20
 const DEFAULT_ORDERING = '-updated_at'
-// `status` là tên param các link khác (menu, hàng chờ) dùng để mở danh sách đã lọc.
 const FILTER_KEYS = ['q', 'status', 'category', 'ordering']
 
-/** Danh sách bài viết: lọc theo trạng thái/danh mục/từ khóa trên URL, sắp xếp theo cột, đổi trạng thái hàng loạt. */
 export default function PostList() {
   const list = useListParams({ keys: FILTER_KEYS })
   const { filters } = list
@@ -32,7 +30,6 @@ export default function PostList() {
   const summaryQuery = useQuery({ queryKey: adminBlogKeys.summary, queryFn: getAdminBlogSummary })
   const categoriesQuery = useQuery({ queryKey: adminBlogKeys.categories, queryFn: getAdminBlogCategories })
 
-  // Lựa chọn gắn với bộ lọc/trang đang xem: đổi bộ lọc là bỏ chọn.
   const scope = JSON.stringify(params)
   const [selection, setSelection] = useState({ scope, ids: [] })
   const selectedIds = selection.scope === scope ? selection.ids : []

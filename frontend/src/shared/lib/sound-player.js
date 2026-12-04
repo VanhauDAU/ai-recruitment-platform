@@ -1,14 +1,10 @@
 import { getSoundEffect, isSoundOn } from './sound-effects'
 
-// Phát hiệu ứng ngắn qua Web Audio: chỉnh âm lượng bằng GainNode vì Safari iOS bỏ qua
-// `volume` của thẻ <audio>. Dùng chung cho lớp toast (ToastSoundEffect) và hiệu ứng UI.
-
 export function createAudioContext() {
   const AudioContext = window.AudioContext || window.webkitAudioContext
   return AudioContext ? new AudioContext() : null
 }
 
-/** Tải và giải mã tệp của một hiệu ứng; trả về null khi không tải được. */
 export function decodeSoundEffect(audioContext, name) {
   const effect = getSoundEffect(name)
   if (!effect || !audioContext) return Promise.resolve(null)
@@ -35,10 +31,6 @@ export function playSoundBuffer(audioContext, buffer, volume) {
 let sharedContext = null
 const sharedBuffers = new Map()
 
-/**
- * Mở khoá âm thanh ở mỗi lần chạm/gõ phím khi còn gắn, để lần phát `onlyIfUnlocked` về sau
- * (không do người dùng bấm, ví dụ tin nhắn vừa đến) có tiếng. Trả về hàm gỡ, hợp với useEffect.
- */
 export function unlockSoundOnInteraction() {
   const unlock = () => {
     sharedContext ||= createAudioContext()
@@ -52,12 +44,6 @@ export function unlockSoundOnInteraction() {
   }
 }
 
-/**
- * Phát một hiệu ứng UI. Lần đầu phải gọi trong handler click/chạm để trình duyệt cho mở âm
- * thanh; `onlyIfUnlocked` cho lần phát không do người dùng bấm (ví dụ sách tự lật): chỉ phát
- * khi âm thanh đã được mở khoá trước đó. Tải ở lần phát đầu; tôn trọng công tắc tắt chuông
- * với hiệu ứng `followsMute`. Không bao giờ ném lỗi ra luồng gọi.
- */
 export function playSoundEffect(name, { onlyIfUnlocked = false } = {}) {
   const effect = getSoundEffect(name)
   if (!effect || (effect.followsMute && !isSoundOn())) return

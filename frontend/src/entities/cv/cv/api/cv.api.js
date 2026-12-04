@@ -26,8 +26,6 @@ export async function getMyCvs() {
   return Array.isArray(data) ? data : data.results || []
 }
 
-// CV dùng được để ứng tuyển/phân tích: bỏ CV online tạo từ mẫu mà chủ CV chưa
-// bấm Lưu lần nào (phiên bản gốc chỉ là nội dung mẫu, backend cũng chặn).
 export async function getMySavedCvs() {
   return (await getMyCvs()).filter((cv) => cv.has_saved_version !== false)
 }
@@ -41,8 +39,6 @@ export async function renameCv(publicId, title) {
   return data
 }
 
-// Hồ sơ ứng tuyển của CV (CVT-3): vị trí mục tiêu và cấp bậc mong muốn, dùng cho
-// gợi ý việc làm; không in lên CV.
 export async function updateCvProfile(publicId, { position_public_id, position_level }) {
   const payload = {}
   if (position_public_id !== undefined) payload.position_public_id = position_public_id
@@ -56,7 +52,6 @@ export async function setCvRecruiterSearchable(publicId, enabled) {
   return data
 }
 
-/** Thông báo lỗi dễ đọc từ API CV: {code, message} hoặc lỗi theo trường của DRF. */
 export function cvApiErrorMessage(error, fallback) {
   const data = error?.response?.data
   const fieldError = data?.file?.[0] || data?.upload_session?.[0] || data?.title?.[0]

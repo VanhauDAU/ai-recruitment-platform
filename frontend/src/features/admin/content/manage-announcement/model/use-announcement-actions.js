@@ -91,8 +91,6 @@ export function useAnnouncementActions() {
       publicId,
       payload,
     }),
-    // Khóa trùng URL segment vì executeLifecycle gọi actions[type] và
-    // runAdminAnnouncementAction dùng chính chuỗi đó làm đường dẫn.
     'reset-dismissals': (publicId, payload) => mutation.mutateAsync({
       type: 'reset-dismissals',
       publicId,

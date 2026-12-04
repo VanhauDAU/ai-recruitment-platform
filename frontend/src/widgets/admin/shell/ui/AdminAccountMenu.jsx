@@ -6,7 +6,6 @@ import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Avatar, Menu } from '@/shared/ui/core'
 import './admin-shell.css'
 
-/** Ảnh đại diện trên thanh trên: hồ sơ, bảo mật, nhật ký của chính mình và đăng xuất (có xác nhận). */
 export default function AdminAccountMenu({ user, onLogout }) {
   const { confirmationModal, requestConfirmation } = useConfirmAction()
   const name = user?.full_name || user?.email || m.admin_default_name()

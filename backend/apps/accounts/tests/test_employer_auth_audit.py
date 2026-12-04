@@ -56,8 +56,6 @@ class LoginThrottleIdentityTests(APITestCase):
         cache.clear()
 
     def test_spoofed_forwarded_for_cannot_reset_the_login_rate_limit(self):
-        # Mỗi request một email khác nhau để chỉ còn giới hạn theo IP tham gia,
-        # không lẫn với bộ đếm thất bại theo tài khoản.
         statuses = [
             self.client.post(
                 reverse('auth-login'),
@@ -98,8 +96,6 @@ class LoginThrottleIdentityTests(APITestCase):
     RECAPTCHA_SECRET_KEY='',
     DEBUG=True,
     CACHES=LOCMEM_CACHE,
-    # Tách bạch: nới throttle theo IP để chỉ còn bộ đếm theo tài khoản chịu trách
-    # nhiệm chặn, nếu không request thứ 6 sẽ dính 429 vì lý do khác.
     REST_FRAMEWORK=rest_framework_with_rates(login='1000/min'),
 )
 class PerAccountLoginBackoffTests(APITestCase):
@@ -257,8 +253,6 @@ class AuthCookieOriginCoverageTests(APITestCase):
     """E2 — mọi view phát cookie refresh phải nằm trong danh sách chặn CSRF."""
 
     def _cookie_minting_routes(self, patterns=None, prefix='/'):
-        # Recursive: portal routers nest includes (``api/employer/`` → app urls),
-        # so a fixed two-level walk silently misses views.
         for pattern in get_resolver().url_patterns if patterns is None else patterns:
             path = f'{prefix}{pattern.pattern}'
             if hasattr(pattern, 'url_patterns'):

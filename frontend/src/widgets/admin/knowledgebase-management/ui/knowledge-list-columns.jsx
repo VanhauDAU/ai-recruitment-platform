@@ -9,7 +9,6 @@ import { ReviewCell, StatusCell } from './KnowledgeListCells'
 const articlePath = (article) => adminPath(`/tro-giup/${article.public_id}`)
 const titleOf = (article) => article.title || m.admin_knowledge_list_no_title()
 
-/** Cột bảng bài viết; mọi cột dữ liệu sort phía server theo field backend nhận. */
 export const knowledgeColumns = () => [
   {
     key: 'title',

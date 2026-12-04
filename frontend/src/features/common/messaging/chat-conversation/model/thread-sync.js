@@ -17,15 +17,9 @@ async function fill(queryClient, portal, conversationId) {
     queryClient.setQueryData(key, (current) => appendNewer(current, page))
     if (!page.has_more) return
   }
-  // Quá xa: tải lại trang mới nhất (queryFn tự bỏ phần lịch sử bị hở).
   await queryClient.invalidateQueries({ queryKey: key })
 }
 
-/**
- * Fetch `after=<last seq>` until the cached thread is contiguous again. Calls
- * while a fill runs for the same thread schedule one more pass instead of a
- * parallel request.
- */
 export function fillThreadGap(queryClient, portal, conversationId) {
   const id = `${portal}:${conversationId}`
   const running = inflight.get(id)
@@ -41,7 +35,6 @@ export function fillThreadGap(queryClient, portal, conversationId) {
         await fill(queryClient, portal, conversationId)
       } while (entry.again)
     } catch {
-      // Lỗi mạng: lần `connected` hoặc lần mở hội thoại sau sẽ bù tiếp.
     } finally {
       inflight.delete(id)
     }

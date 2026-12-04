@@ -10,7 +10,6 @@ import './rich-text-editor.css'
 import { Button, Checkbox, IconButton, NumberField, Popover } from '@/shared/ui/core'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 
-// Nút thanh công cụ: giữ focus trong vùng soạn (onMouseDown) để lệnh áp lên đúng vùng chọn.
 function ToolbarButton({ title, active = false, disabled = false, onClick, children, ...props }) {
   return (
     <IconButton
@@ -117,9 +116,6 @@ const BLOG_PRODUCT_LINKS = [
 ]
 
 export default function RichTextEditor({ value = '', onChange, maxLength = 10000, minHeight = 140, placeholder = '', disabled = false, error = false, contentClassName = '', mode = 'basic', onLoadImages, onUploadImage, allowExternalImage = false, acceptedImageTypes, imageUploadHint, linkShortcuts }) {
-  // Form có thể nạp giá trị trước khi TipTap hoàn tất khởi tạo. Giữ
-  // content ban đầu rỗng và đồng bộ ở layout effect để editor luôn lấy đúng
-  // giá trị controlled sau khi mở trang sửa tin.
   const hasUserInteraction = useRef(false)
   const [imageLibraryOpen, setImageLibraryOpen] = useState(false)
   const [, setSelectionVersion] = useState(0)
@@ -148,15 +144,12 @@ export default function RichTextEditor({ value = '', onChange, maxLength = 10000
         },
       },
     },
-    // TipTap có thể phát một update rỗng khi khởi tạo. Không để update nội bộ
-    // đó ghi đè nội dung vừa được form nạp.
     onUpdate: ({ editor: activeEditor }) => {
       if (!hasUserInteraction.current && !activeEditor.isFocused) return
       onChange?.(activeEditor.isEmpty ? '' : activeEditor.getHTML())
     },
     onSelectionUpdate: () => setSelectionVersion((current) => current + 1),
   })
-  // Số ký tự đọc thẳng từ editor (kể cả khi nạp nội dung không phát update).
   const characters = useEditorState({
     editor,
     selector: ({ editor: current }) => current?.storage.characterCount.characters() ?? 0,

@@ -19,10 +19,6 @@ function useQrDataUrl(text) {
   return url
 }
 
-/**
- * Bước hai của đăng nhập quản trị. `challenge`: `{ mfa_token, enrollment_required }` từ
- * `/auth/login/`. Đăng ký lần đầu: quét QR, nhập mã, lưu mã dự phòng rồi mới `onDone`.
- */
 export default function AdminMfaChallenge({ challenge, onDone, onRestart }) {
   const [code, setCode] = useState('')
   const [backupCodes, setBackupCodes] = useState(null)

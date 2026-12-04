@@ -6,7 +6,6 @@ export async function getJobs(params = {}) {
   return data
 }
 
-// Việc làm gần một vị trí (ADR-0029): danh sách phân trang + điểm cho bản đồ.
 export async function getNearbyJobs(params) {
   const { data } = await api.get('/public/jobs/nearby/', { params })
   return data
@@ -22,7 +21,6 @@ export async function getHomepageBestJobs(params = {}) {
   return data
 }
 
-// Tỉnh và phường/xã đang có tin công khai (kèm số tin) cho chip địa điểm.
 export async function getHomepageBestJobLocations() {
   const { data } = await api.get('/public/jobs/best/locations/')
   return data
@@ -97,7 +95,6 @@ export async function getIndustries() {
   return data
 }
 
-/** Gợi ý nhóm cho ô tìm kiếm: từ khóa, công ty, ngành nghề, sửa lỗi gõ; q rỗng → từ khóa phổ biến. */
 export async function getJobSearchSuggestions(q, searchBy = 'title') {
   const params = { q }
   if (searchBy === 'company') params.search_by = 'company'
@@ -143,9 +140,6 @@ export async function saveEmployerJob(payload, publicId) {
   return data
 }
 
-// The backend only makes a job public when the request names the commitment
-// version the recruiter accepted (see `responsibility_statement` in the
-// posting context). Saving an already public job needs no acknowledgement.
 export async function publishEmployerJob(payload, publicId, acceptedStatementVersion) {
   const acknowledgement = { responsibility_statement_version: acceptedStatementVersion }
   if (publicId) {
@@ -175,7 +169,6 @@ export async function extendEmployerJob(publicId, deadline) {
   return data
 }
 
-/** Send a job fixed after a moderation change request back for review. */
 export async function resubmitEmployerJob(publicId) {
   const { data } = await api.post(`/employer/jobs/${publicId}/resubmit/`)
   return data

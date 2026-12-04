@@ -25,8 +25,6 @@ from common.html.rich_text import sanitize_rich_text
 
 from ..models import CompanyBenefit, CompanyOffice
 
-# Content only an effective page editor may submit; the older profile fields
-# stay open to every member (ER-D05).
 PAGE_CONTENT_FIELDS = frozenset(
     {'headline', 'culture', 'video_url', 'social_links', 'benefits', 'offices'}
 )
@@ -247,5 +245,4 @@ def replace_company_benefits(company, benefits):
 def replace_company_offices(company, offices):
     CompanyOffice.objects.filter(company=company).delete()
     for position, item in enumerate(offices):
-        # save() mints the public id, which bulk_create would skip.
         CompanyOffice.objects.create(company=company, sort_order=position, **item)

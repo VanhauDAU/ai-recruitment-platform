@@ -42,7 +42,6 @@ STATUS_TIMESTAMP_FIELD = {
     Status.ACCEPTED: 'accepted_at',
 }
 
-# Forward-only: a recruiter may skip a step but never reopen a terminal one.
 ALLOWED_STATUS_TRANSITIONS = {
     Status.SUBMITTED: set(Application.DECISION_STATUSES),
     Status.VIEWED: set(Application.DECISION_STATUSES),
@@ -50,7 +49,6 @@ ALLOWED_STATUS_TRANSITIONS = {
     Status.INTERVIEWED: {Status.ACCEPTED, Status.REJECTED},
     Status.ACCEPTED: set(),
     Status.REJECTED: set(),
-    # The candidate withdrew; nothing is left for the recruiter to decide.
     Status.WITHDRAWN: set(),
 }
 
@@ -145,7 +143,6 @@ def _record_status_activity(application, *, actor, from_status, to_status):
 
 def _lock_with_candidate(application, *, changed_by):
     application = lock_recruiter_application(application, changed_by=changed_by)
-    # Lock the candidate too: account restriction must not change mid-decision.
     application.candidate = application.candidate.__class__.objects.select_for_update().get(
         pk=application.candidate_id
     )
@@ -203,7 +200,6 @@ def change_application_status(application, *, changed_by, status, notify_now=Fal
         application, actor=changed_by, from_status=previous_status, to_status=status
     )
     if status in Application.TERMINAL_STATUSES:
-        # Vòng phỏng vấn chưa diễn ra bị hủy khi quyết định chốt (hết cửa sổ hoàn tác).
         application_closed.send(
             sender=Application,
             application=application,
@@ -287,8 +283,6 @@ def undoable_status_history(application, *, user):
         or history.to_status not in Application.DECISION_STATUSES
         or history.to_status != application.status
         or history.changed_by_id != user.pk
-        # Reopening an automatic rejection cleared its audit fields; undoing it
-        # would leave a rejection without them, so it stays final.
         or history.from_status in Application.TERMINAL_STATUSES
     ):
         return None
@@ -316,8 +310,6 @@ def undo_latest_status_change(application, *, changed_by):
     application.status_updated_at = now
     changed = ['status', STATUS_TIMESTAMP_FIELD[undone_status], 'status_updated_at', 'updated_at']
     if application.status in Application.UNANSWERED_STATUSES:
-        # The clock counts from the submission and never restarts; an undo
-        # near the deadline still leaves the recruiter a warned window.
         application.auto_reject_due_floor = max(
             application.auto_reject_due_floor or now, now + auto_rejection_min_notice()
         )
@@ -329,8 +321,6 @@ def undo_latest_status_change(application, *, changed_by):
 
     previous = _active_history(application).first()
     if previous is not None and previous.to_status in Application.DECISION_STATUSES:
-        # The undone notice had superseded this one; the candidate must still
-        # learn the decision that is current again.
         restore_superseded_candidate_notification(
             recipient_id=application.candidate_id,
             dedupe_key=previous.notification_key,

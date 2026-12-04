@@ -8,10 +8,6 @@ import { toast } from '@/shared/lib/toast'
 import ConfirmAction from '@/shared/ui/confirm-action/ConfirmAction'
 import { Button } from '@/shared/ui/core'
 
-/**
- * Xóa hẳn hồ sơ đã đóng khỏi phía nhà tuyển dụng. `publicIds` là các hồ sơ đã chọn;
- * bỏ trống thì xóa mọi hồ sơ đã đóng khớp `filters`. Các prop còn lại đi vào nút.
- */
 export default function DeleteApplicationsButton({
   publicIds, filters, title, label, onDeleted, disabled, ...buttonProps
 }) {
@@ -25,7 +21,6 @@ export default function DeleteApplicationsButton({
       if (deleted) toast.success(m.employer_workspace_app_delete_done({ count: deleted }))
       else toast.info(m.employer_workspace_app_delete_none())
       if (deleted && skipped) toast.info(m.employer_workspace_app_delete_skipped({ count: skipped }))
-      // Bỏ chọn trước khi tải lại, để không đọc lại CV vừa xóa.
       if (deleted) onDeleted?.()
       queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterLists() })
       queryClient.invalidateQueries({ queryKey: applicationKeys.talentPool().slice(0, 2) })

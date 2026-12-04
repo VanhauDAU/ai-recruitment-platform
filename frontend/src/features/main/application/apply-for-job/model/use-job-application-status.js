@@ -2,12 +2,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import { applicationKeys, getCandidateApplications, useApplicationRules } from '@/entities/application/application'
 
-/** `rules` comes from the server; until it loads only the server enforces the cap and cooldown. */
 export function getJobApplicationStatus(applications, jobPublicId, now = Date.now(), rules) {
   const jobApplications = applications
     .filter((application) => application.job_public_id === jobPublicId)
     .sort((left, right) => new Date(right.applied_at) - new Date(left.applied_at))
-  // One current application per job; older submissions are history.
   const current = jobApplications.find((application) => application.is_current !== false) || null
   const canResubmit = !current || Boolean(current.actions?.reapply)
   const retryCount = Math.max(0, jobApplications.length - 1)
@@ -26,7 +24,6 @@ export function getJobApplicationStatus(applications, jobPublicId, now = Date.no
   return {
     latestApplication: current,
     hasApplied: Boolean(current),
-    // Still in the recruiter's hands: to send another CV, withdraw it on the applied-jobs page first.
     isPending,
     isResubmission: Boolean(current && canResubmit),
     applyLabel: isPending ? 'Đã ứng tuyển' : current ? 'Ứng tuyển lại' : 'Ứng tuyển ngay',

@@ -21,9 +21,6 @@ class CompanyPageLayoutStale(Exception):
 @transaction.atomic
 def set_company_page_policy_hold(company, *, actor, hold, reason):
     """Hide or restore a public company page and leave both audit trails."""
-    # QuerySet.update() on purpose: Company.save() would move updated_at, the
-    # optimistic-lock base of open company update requests. The state filter
-    # lets only one of two concurrent identical decisions write audit rows.
     changed = Company.objects.filter(pk=company.pk, content_policy_hold=not hold).update(
         content_policy_hold=hold
     )
@@ -38,7 +35,6 @@ def set_company_page_policy_hold(company, *, actor, hold, reason):
             }
         )
     if not hold:
-        # The company's jobs were off the public list meanwhile; give that back.
         applied = (
             CompanyPageEvent.objects.filter(
                 company=company, event_type=CompanyPageEvent.EventType.POLICY_HOLD_APPLIED
@@ -84,8 +80,6 @@ def _replace_pinned_jobs(company, *, actor, public_ids):
                 ]
             }
         )
-    # The canonical public predicate, never the recruiter's own tenant scope:
-    # a pin may only point at a job any visitor of the page can open.
     jobs = {
         job.public_id: job
         for job in Job.publicly_available_queryset()
@@ -123,8 +117,6 @@ def update_company_page_layout(company, *, actor, lock_version, changes):
     already validated against the registry. Everything lives in the settings
     and pin tables, so ``Company.updated_at`` never moves.
     """
-    # No row yet means registry defaults at version 0; it is created only by
-    # the first real change.
     page_settings = CompanyPageSettings.objects.select_for_update().filter(
         company=company
     ).first() or CompanyPageSettings(company=company)
@@ -159,5 +151,4 @@ def update_company_page_layout(company, *, actor, lock_version, changes):
         with transaction.atomic():
             page_settings.save()
     except IntegrityError as error:
-        # Two first saves raced; the other one created the row.
         raise CompanyPageLayoutStale from error

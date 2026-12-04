@@ -220,7 +220,6 @@ def _deliver_candidate_job_digest_locked(digest_id):
         digest.save(update_fields=['status', 'started_at', 'attempts', 'job_count', 'updated_at'])
 
     try:
-        # A final identity/preference check happens after rendering work and directly before SMTP.
         candidate, allowed_alert_ids, suitable_allowed, followed_allowed = delivery_gate(digest)
         if candidate is None:
             CandidateJobDigest.objects.filter(pk=digest.pk).update(
@@ -247,7 +246,6 @@ def _deliver_candidate_job_digest_locked(digest_id):
                 reason='gate_changed_before_send',
             )
             return CandidateJobDigest.Status.CANCELLED
-        # The email is read by the candidate, so it follows their language.
         with recipient_language(candidate):
             context = _email_context(digest, items)
             subject = ngettext(
@@ -258,9 +256,6 @@ def _deliver_candidate_job_digest_locked(digest_id):
             text_body = render_email('jobs/email/candidate_job_digest.txt', context)
             html_body = render_email('jobs/email/candidate_job_digest.html', context)
 
-        # Rendering and badge lookup can be non-trivial. Recheck identity,
-        # preferences, publication state and permanent suppression immediately
-        # before crossing the irreversible SMTP boundary.
         final_candidate, final_alert_ids, final_suitable_allowed, final_followed_allowed = (
             delivery_gate(digest)
         )

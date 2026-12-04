@@ -45,7 +45,6 @@ export const POST_STATUS_ACTIONS = [
 
 export const PUBLIC_EDITORIAL_STATES = new Set(['published', 'published_with_draft'])
 
-/** Thao tác trạng thái mà mọi bài trong nhóm đều được phép (đổi hàng loạt cần chung một thao tác). */
 export function commonStatusActions(posts) {
   if (!posts.length) return []
   return POST_STATUS_ACTIONS.filter((item) => posts.every((post) => post.allowed_actions?.includes(item.action)))

@@ -1,6 +1,5 @@
 import { m } from '@/shared/config/i18n'
 
-// Bốn phần của form tin; thứ tự là thứ tự trên trang và trong mục lục.
 export const JOB_FORM_SECTIONS = [
   { key: 'general', title: m.employer_job_progress_general },
   { key: 'description', title: m.employer_job_progress_description_group },
@@ -48,12 +47,10 @@ const SECTION_BY_FIELD = {
   responsibility_accepted: 'application',
 }
 
-/** Section chứa một trường (theo tên gốc của đường dẫn `a.0.b`). */
 export function sectionOfField(name) {
   return SECTION_BY_FIELD[String(name).split('.')[0]]
 }
 
-/** Đường dẫn của mọi trường đang lỗi trong `formState.errors` (lồng theo mảng/object). */
 export function errorFieldNames(errors, prefix = '') {
   if (!errors || typeof errors !== 'object') return []
   if (typeof errors.message === 'string' || errors.type) return prefix ? [prefix] : []
@@ -62,7 +59,6 @@ export function errorFieldNames(errors, prefix = '') {
   ))
 }
 
-/** Lỗi đầu tiên theo thứ tự section trên trang, để cuộn tới và báo cho người dùng. */
 export function firstError(errors) {
   const names = errorFieldNames(errors)
   const order = JOB_FORM_SECTIONS.map((section) => section.key)

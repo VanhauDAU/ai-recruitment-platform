@@ -48,7 +48,6 @@ export function updateAdminSkillGroup(id, payload) {
 }
 
 const CATEGORIES = '/admin/jobs/categories/'
-// Danh mục nhỏ sửa trên một màn: phúc lợi, ngôn ngữ (app jobs), lĩnh vực công ty (app employers).
 const LOOKUPS = {
   benefits: '/admin/jobs/benefits/',
   languages: '/admin/jobs/languages/',

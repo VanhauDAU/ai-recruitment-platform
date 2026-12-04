@@ -176,7 +176,6 @@ function JobStates({ campaign, report }) {
   )
 }
 
-/** Tab Tổng quan: dải chỉ số, hiệu quả theo ngày, việc cần làm, phân bổ hồ sơ, trạng thái tin. */
 export default function CampaignOverviewPanel({ campaign, report, reportLoading = false }) {
   const totalJobs = report.jobs?.total ?? campaign.job_count
   return (

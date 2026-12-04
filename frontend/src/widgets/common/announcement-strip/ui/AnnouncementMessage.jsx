@@ -2,10 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 const MARQUEE_PX_PER_SECOND = 40
 
-/**
- * Thông báo luôn một dòng; câu dài hơn khung thì chạy chữ (dừng ở đầu/cuối để đọc).
- * Báo lên thời lượng một lượt chạy để dải không chuyển thông báo giữa chừng.
- */
 export default function AnnouncementMessage({ text, onDuration }) {
   const boxRef = useRef(null)
   const textRef = useRef(null)
@@ -20,7 +16,6 @@ export default function AnnouncementMessage({ text, onDuration }) {
     observer.observe(boxRef.current)
     return () => observer.disconnect()
   }, [text])
-  // 70% thời lượng để chạy, 15% dừng mỗi đầu (keyframes announcement-marquee).
   const seconds = distance ? Math.max(4, Math.ceil(distance / MARQUEE_PX_PER_SECOND / 0.7)) : 0
   useEffect(() => onDuration(seconds), [onDuration, seconds])
   return (

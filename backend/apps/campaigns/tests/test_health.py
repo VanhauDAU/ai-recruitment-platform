@@ -98,9 +98,6 @@ class CampaignHealthFormulaTests(HealthFixtures, TestCase):
 
         health = campaign_health(self.campaign, now=NOW)
 
-        # h = (2 + 10*0.05) / (10 + 10) = 0.125; v7 = 8 / 7
-        # pipeline: 3 new*0.05 + 1 shortlisted*0.2 + 2 interviewed*0.4 = 1.15
-        # F = 2 + 1.15 + (8/7)*20*0.125 = 6.007
         self.assertEqual(health['hire_rate'], 0.125)
         self.assertEqual(health['velocity_7d'], 1.14)
         self.assertEqual(health['pipeline'], {'new': 3, 'shortlisted': 1, 'interviewed': 2})
@@ -122,7 +119,6 @@ class CampaignHealthFormulaTests(HealthFixtures, TestCase):
         health = campaign_health(self.campaign, now=NOW)
 
         self.assertEqual(health['status'], 'off_track')
-        # (20 - 2 - 1.15) / (0.125 * 20) = 6.74
         self.assertEqual(health['required_velocity'], 6.74)
         self.assertIn('forecast_at_risk', health['alerts'])
 
@@ -152,7 +148,6 @@ class CampaignHealthFormulaTests(HealthFixtures, TestCase):
 
         health = campaign_health(self.campaign, now=NOW)
 
-        # 60% of the budget spent after 10 of 31 planned days -> burn ratio 1.86
         self.assertEqual(health['budget']['used_percent'], 60.0)
         self.assertEqual(health['budget']['burn_ratio'], 1.86)
         self.assertEqual(health['silent_channels'], [{'label': 'Nhóm IT', 'clicks': 0}])
@@ -259,7 +254,7 @@ class CampaignHealthApiTests(HealthFixtures, TestCase):
             token = queued.data['token']
             self.assertEqual(queued.status_code, 202)
             self.assertEqual(self.pdf_result(token).data, {'status': 'pending'})
-            render.assert_not_called()  # Chromium never runs in the web request.
+            render.assert_not_called()
             for callback in callbacks:
                 callback()
 

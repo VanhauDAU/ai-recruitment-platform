@@ -89,7 +89,6 @@ class JobAdmin(admin.ModelAdmin):
         'gender_requirement',
         'salary_type',
     ]
-    # Nhãn tin do hệ thống tính (ADR-0030); Huy hiệu Sấm Chớp chỉ xem (ADR-0027).
     search_fields = ['title', 'company__company_name']
     readonly_fields = [
         'public_id',

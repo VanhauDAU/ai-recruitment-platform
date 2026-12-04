@@ -2,7 +2,6 @@ from http import HTTPStatus
 
 from common.errors import DomainError
 
-# Mã lỗi không có ở đây là lỗi dữ liệu đầu vào -> 400.
 _HTTP_STATUS = {
     'RESOURCE_NOT_FOUND': HTTPStatus.NOT_FOUND,
     'UPLOAD_PURPOSE_FORBIDDEN': HTTPStatus.FORBIDDEN,

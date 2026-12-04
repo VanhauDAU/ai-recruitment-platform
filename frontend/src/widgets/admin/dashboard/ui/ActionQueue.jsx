@@ -6,7 +6,6 @@ import { formatNumber } from '@/shared/lib/format'
 import { Badge, Progress } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 
-// `tone` do buildQueues tính theo phần thời hạn xử lý đã dùng.
 const TONES = {
   critical: { border: 'border-l-danger', age: 'font-medium text-danger', bar: 'danger' },
   warning: { border: 'border-l-warning', age: 'text-fg-muted', bar: 'warning' },
@@ -48,7 +47,6 @@ function QueueRow({ item, now }) {
   )
 }
 
-/** Hàng chờ cần admin xử lý, việc gấp nhất (quá hạn, sát hạn) xếp trên cùng. */
 export default function ActionQueue({ queue, now }) {
   const { pending, cleared, total, overdue } = queue
   return (

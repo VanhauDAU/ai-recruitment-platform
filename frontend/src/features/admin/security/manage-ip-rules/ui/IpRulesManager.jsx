@@ -31,7 +31,6 @@ const EXPORT_COLUMNS = [
 ]
 const EMPTY = { cidr: '', action: 'block', reason: '', duration: '24h' }
 
-/** Danh sách và form thêm quy tắc IP (chặn / cho phép vào quản trị). */
 export default function IpRulesManager() {
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState(EMPTY)

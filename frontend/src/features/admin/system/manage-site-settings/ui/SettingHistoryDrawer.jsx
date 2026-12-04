@@ -6,9 +6,7 @@ import { getSettingHistory } from '../api/manage-site-settings.api'
 import { adminSettingsKeys } from '../api/manage-site-settings.keys'
 import { formatSettingValue } from '../model/setting-values'
 
-/** Lịch sử thay đổi một key (audit log); "Dùng lại" chỉ điền vào form, chưa lưu. */
 export default function SettingHistoryDrawer({ setting, onClose, onUseValue }) {
-  // Mở lại drawer luôn tải lịch sử mới (vừa lưu xong là có dòng mới).
   const query = useQuery({
     queryKey: adminSettingsKeys.history(setting?.key),
     queryFn: () => getSettingHistory(setting.key),

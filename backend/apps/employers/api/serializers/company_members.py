@@ -149,7 +149,6 @@ class CompanyMemberSerializer(serializers.ModelSerializer):
         """Same rules as the removal service, read from the list annotations."""
         if self._is_manager(obj):
             return [gettext('Hãy chuyển quyền quản lý trước khi rời vai trò này')]
-        # Tin và chiến dịch không chặn: hộp thoại gỡ bắt chọn người nhận bàn giao (ADR-0043).
         found = {'COMPLIANCE_HOLDS_EXIST': obj.has_compliance_hold}
         return [str(MEMBER_REMOVAL_BLOCKERS[code]) for code, present in found.items() if present]
 
@@ -163,7 +162,6 @@ class FormerCompanyMemberSerializer(serializers.ModelSerializer):
     avatar_url = serializers.SerializerMethodField()
     email_masked = serializers.SerializerMethodField()
     left_at = serializers.DateTimeField(read_only=True)
-    # Còn ở công ty nhưng tài khoản bị khóa/ngừng hoạt động (ADR-0043).
     still_member = serializers.BooleanField(read_only=True)
     job_count = serializers.IntegerField(read_only=True)
     active_job_count = serializers.IntegerField(read_only=True)

@@ -8,7 +8,6 @@ import { CandidateAgreementDocumentLink } from './CandidateAgreementDocumentLink
 import DocumentStatusBadge from './DocumentStatusBadge'
 import EmployerDocumentUploadBox from './EmployerDocumentUploadBox'
 
-// Mặc định là mẫu của ProCV; admin đổi qua cấu hình `employer_dpa_template_url`.
 const DPA_TEMPLATE_URL = '/documents/procv-mau-thong-bao-xu-ly-dlcn-ung-vien.docx'
 const DOCUMENT_LINK = 'group flex min-w-0 items-center gap-2 rounded-lg bg-subtle px-4 py-3 text-left text-sm font-medium text-fg hover:bg-brand-soft hover:text-brand-strong'
 
@@ -24,10 +23,6 @@ function AgreementTemplate() {
   )
 }
 
-/**
- * Văn bản thỏa thuận xử lý DLCN giữa ứng viên và NTD: đã nộp thì xem tệp và trạng thái,
- * "Chỉnh sửa" để nộp bản thay thế (kèm cam kết); chưa nộp thì ô chọn tệp.
- */
 export default function CandidateAgreementSection({
   sectionRef,
   document,

@@ -24,7 +24,6 @@ export default function UserCvCard({ cv, onRefresh }) {
   const { data: detail = null, isLoading: loading } = useQuery({
     queryKey: cvKeys.ownerView(cv.public_id),
     queryFn: () => getCvOwnerView(cv.public_id),
-    // CV tải lên hiển thị biểu tượng tệp, không cần dựng bản version.
     enabled: !isUploaded,
   })
 
@@ -100,12 +99,10 @@ export default function UserCvCard({ cv, onRefresh }) {
       }).replace(/\//g, '-')
     : '15-07-2026'
 
-  // Ngôi sao hiển thị khi là CV chính HOẶC khi đang hover thẻ HOẶC khi đang mở menu
   const showStar = actions.isMainCv || hovered || isMenuOpen
 
   return (
     <div className="flex flex-col space-y-3">
-      {/* Viewport xem trước CV */}
       <div
         ref={previewWrapRef}
         onMouseEnter={() => setHovered(true)}
@@ -116,7 +113,6 @@ export default function UserCvCard({ cv, onRefresh }) {
         onClick={handleCardClick}
         className={`group relative w-full overflow-hidden flex justify-center cursor-pointer ${isUploaded ? 'aspect-[4/3]' : 'aspect-[3/4]'}`}
       >
-        {/* Ngôi sao CV chính ở góc trên bên phải - Ẩn mặc định, hiện khi hover hoặc khi là CV chính */}
         <button
           type="button"
           onClick={(e) => {
@@ -155,7 +151,6 @@ export default function UserCvCard({ cv, onRefresh }) {
           </div>
         )}
 
-        {/* Hover overlay với nút thao tác nằm ở GÓC DƯỚI GIỮA, giữ trạng thái hiển thị khi mở menu */}
         {!loading && (
           <div
             onClick={handleCardClick}

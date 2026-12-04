@@ -30,8 +30,6 @@ class JobCategoryListView(generics.ListAPIView):
     permission_classes = [permissions.AllowAny]
 
     def paginate_queryset(self, queryset):
-        # Search pickers need the whole bounded taxonomy. Keep normal pagination
-        # as the API default for other consumers.
         if parse_bool(self.request.query_params.get('all')):
             return None
         return super().paginate_queryset(queryset)

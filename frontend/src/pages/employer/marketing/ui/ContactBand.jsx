@@ -19,7 +19,6 @@ function ContactCard({ icon, label, value, href }) {
   )
 }
 
-// Band liên hệ cuối trang: hotline 2 miền + email, dữ liệu từ site settings.
 export default function ContactBand() {
   const { hotlineNorth, hotlineSouth, email } = useSupportContacts()
   if (!hotlineNorth && !hotlineSouth && !email) return null

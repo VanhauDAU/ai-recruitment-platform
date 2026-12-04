@@ -29,5 +29,4 @@ class CandidateEmailNotificationSettingsSerializer(serializers.ModelSerializer):
         read_only_fields = ['email_delivery_enabled']
 
     def get_email_delivery_enabled(self, obj) -> bool:
-        # Admin kill switch for all product email; the page explains it.
         return business_emails_enabled()

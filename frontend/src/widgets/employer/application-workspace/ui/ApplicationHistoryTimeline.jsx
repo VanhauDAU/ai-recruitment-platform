@@ -17,7 +17,6 @@ function noticeText(notice) {
   return m.employer_workspace_app_notice_reverted()
 }
 
-/** Lịch sử trạng thái của hồ sơ, mới nhất trên cùng, kèm tình trạng thông báo cho ứng viên. */
 export default function ApplicationHistoryTimeline({ items, loading, error, onRetry }) {
   if (loading) return <SkeletonText lines={4} />
   if (error) {

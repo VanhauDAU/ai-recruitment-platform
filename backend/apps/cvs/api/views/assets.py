@@ -55,8 +55,6 @@ class CvAssetUploadView(APIView):
 
 
 class CvAssetContentView(APIView):
-    # Public on purpose: catalogue backgrounds are public, and an avatar is read by
-    # its owner's session or by a signed token (recruiters, share links, PDF worker).
     permission_classes = [permissions.AllowAny]
 
     @extend_schema(

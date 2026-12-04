@@ -87,8 +87,6 @@ EVENT_PRESENTATION = {
         gettext_lazy('Ứng viên đã rút hồ sơ'),
         APPLICATIONS_PATH,
     ),
-    # Người tổ chức xử lý phản hồi ở tab Phỏng vấn của hồ sơ; người phỏng vấn được mời
-    # (không mở được hồ sơ) xem buổi hẹn trên trang lịch phỏng vấn.
     EmployerNotification.EventType.INTERVIEW_RESPONDED: (
         gettext_lazy('Ứng viên đã phản hồi lịch phỏng vấn'),
         APPLICATIONS_PATH,
@@ -109,7 +107,6 @@ EVENT_PRESENTATION = {
         gettext_lazy('Mời bạn đánh giá buổi phỏng vấn'),
         INTERVIEWS_PATH,
     ),
-    # Chỉ người tổ chức nhận: mở thẳng chi tiết đánh giá của vòng ở tab Đánh giá của hồ sơ.
     EmployerNotification.EventType.INTERVIEW_REVIEW_SUBMITTED: (
         gettext_lazy('Có đánh giá mới cho buổi phỏng vấn'),
         APPLICATIONS_PATH,
@@ -208,7 +205,6 @@ SAFE_METADATA_KEYS = {
     'company_public_id',
     'event_public_id',
     'job_public_id',
-    # Loại nhắc việc ('interview_result', 'auto_rejection') mà email tổng hợp hằng ngày gom.
     'reminder',
     'status',
 }
@@ -278,11 +274,9 @@ def emit_employer_event(
     if not normalized_dedupe:
         raise ValueError('EMPLOYER_EVENT_DEDUPE_REQUIRED')
     title, default_path = EVENT_PRESENTATION[event_type]
-    # Stored text is rendered once, in the recipient's language (ADR-0023).
     with recipient_language(recipient):
         title = str(title)
         normalized_message = str(message or '').strip()[:2000]
-    # Producers may deep-link inside the event's section (one application).
     action_path = action_path if action_path.startswith(default_path) else default_path
     safe_metadata = _safe_metadata(metadata)
     notification, notification_created = EmployerNotification.objects.get_or_create(

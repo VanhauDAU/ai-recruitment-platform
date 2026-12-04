@@ -79,7 +79,6 @@ _ADMIN = {
     '/access-denied': '/khong-co-quyen',
 }
 
-# Base path từng cổng: chạy chung domain (/tuyendung/app, /quan-tri) hoặc subdomain (/app).
 _PORTALS = (
     ('/tuyendung/app', _EMPLOYER),
     ('/quan-tri', _ADMIN),
@@ -87,7 +86,6 @@ _PORTALS = (
     ('', _MAIN),
 )
 
-# Base cũ của cổng quản trị khi chạy chung domain, trước khi đổi sang /quan-tri.
 _LEGACY_ADMIN_BASE = '/admin/app'
 _ADMIN_BASE = '/quan-tri'
 

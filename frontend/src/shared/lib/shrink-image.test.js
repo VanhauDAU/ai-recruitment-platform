@@ -10,7 +10,6 @@ function stubBrowser({ width, height, encodes = ['image/webp'] }) {
   const drawImage = vi.fn()
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage })
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function toBlob(done, type) {
-    // Trình duyệt không mã hóa được định dạng xin thì trả PNG.
     done(new Blob([new Uint8Array(1000)], { type: encodes.includes(type) ? type : 'image/png' }))
   })
   return { close, drawImage }

@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { bannerBackgroundStyle, bannerQueries } from '@/entities/content/banner'
 
-// Banner placement riêng để admin chủ động thêm/xóa/sắp xếp ảnh kèm URL cho sidebar.
 export default function JobSidebarPromos() {
   const { data: banners = [] } = useQuery({ ...bannerQueries.public('job_detail_sidebar'), select: (items) => items.slice(0, 3) })
 

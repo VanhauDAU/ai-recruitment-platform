@@ -7,7 +7,6 @@ import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, LoadingState, SkeletonText } from '@/shared/ui/core'
 
-// Mục chưa đạt → sửa ở đâu trên trang chỉnh sửa.
 const FIX_HINTS = {
   names: m.admin_cv_fix_names,
   colors: m.admin_cv_fix_colors,
@@ -17,8 +16,6 @@ const FIX_HINTS = {
 
 const TEST_PDF_TIMEOUT_MS = 90_000
 
-// PDF thử chạy trong worker; xong thì mục "PDF thử" của checklist tự đạt. Worker
-// không trả lời quá lâu thì coi như lỗi để admin bấm thử lại.
 function TestPdfButton({ template, draft, onReady }) {
   const [pdfJob, setPdfJob] = useState(null)
   const token = pdfJob?.token
@@ -72,7 +69,6 @@ function Checklist({ items, template, draft, onReady }) {
   )
 }
 
-/** Xuất bản bản nháp: checklist điều kiện (kèm chỗ sửa), PDF thử, rồi mới cho xuất bản. */
 export default function PublishModal({ open, onClose, template, draft, checklist, publishing, onPublish }) {
   const queryClient = useQueryClient()
   const items = checklist?.items || []

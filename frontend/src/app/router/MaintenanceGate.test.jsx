@@ -10,7 +10,6 @@ vi.mock('@/entities/system/site-settings', async (importOriginal) => ({
   ...await importOriginal(),
   useSiteSettings: () => ({ settings: site.settings }),
 }))
-// Màn hình thật là chunk lazy (e2e site-switches kiểm tra giao diện); ở đây chỉ kiểm logic gate.
 vi.mock('./MaintenanceScreen', () => ({
   default: ({ message, contact }) => <section><p>{message}</p><p>{contact}</p></section>,
 }))

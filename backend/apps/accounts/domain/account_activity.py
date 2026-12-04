@@ -30,9 +30,6 @@ DANGER = 'danger'
 DEFAULT_LIMIT = 30
 MAX_LIMIT = 100
 
-# Admin audit rows whose target is the account itself. Status changes and the
-# company unlink also write audit rows, but their own tables are the richer
-# source, so they are left out here to avoid showing the same event twice.
 AUDIT_ACTION_META = {
     'revoke_account_sessions': (SECURITY, gettext_lazy('Thu hồi phiên đăng nhập'), WARNING),
     'send_account_password_reset': (SECURITY, gettext_lazy('Gửi email đặt lại mật khẩu'), NEUTRAL),
@@ -140,7 +137,6 @@ DECISION_LABELS = {
     'rejected': gettext_lazy('Từ chối'),
 }
 
-# Recruiter feed events already shown by a richer source are skipped.
 EMPLOYER_ACTIVITY_DUPLICATES = frozenset(
     {
         'verification_approved',
@@ -221,13 +217,6 @@ def parse_limit(value):
     except (TypeError, ValueError):
         return DEFAULT_LIMIT
     return max(1, min(limit, MAX_LIMIT))
-
-
-# Cursor
-# Entries are totally ordered by (occurred_at, source rank, source pk), newest
-# first. The cursor is the key of the last entry already shown; each source
-# continues strictly after it, so equal timestamps are never skipped or shown
-# twice.
 
 
 def entry_sort_key(entry):

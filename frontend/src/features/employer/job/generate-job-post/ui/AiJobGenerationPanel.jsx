@@ -154,7 +154,6 @@ export default function AiJobGenerationPanel({
       try {
         await cancelMutation.mutateAsync()
       } catch {
-        // Manual editing must remain available even when cancellation races with completion.
       }
     }
     callback(completedGeneration)

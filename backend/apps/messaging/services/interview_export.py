@@ -106,7 +106,6 @@ def _recipient_link(user, interview, recipient):
     if colleague is not None and any(
         member.pk == colleague.pk for member in interview.interviewers.all()
     ):
-        # Người phỏng vấn chấm ngay trong ProCV.
         return employer_app_url(f'/lich-phong-van?itv={interview.public_id}&review=1')
     if colleague is None:
         name, email = recipient['name'], recipient.get('email', '')
@@ -157,7 +156,6 @@ def build_interview_schedule(user, interviews, *, recipient=None, meta=(), now=N
     schedule, reviewers = [], []
     for interview in interviews:
         members = interview.round_members()
-        # Queryset đã giới hạn theo quyền xem: không là thành viên thì là owner công ty.
         access = next(
             (role for member, role in members if member.pk == user.pk), InterviewAccess.COMPANY
         )

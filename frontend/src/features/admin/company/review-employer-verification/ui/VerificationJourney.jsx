@@ -16,7 +16,6 @@ const CHECK_DESCRIPTIONS = {
   dpa_accepted: 'Nhà tuyển dụng đã chấp nhận DPA của nền tảng.',
 }
 
-/** Tiến độ các điều kiện xác thực; danh sách từng bước mở khi cần. */
 export default function VerificationJourney({ checks = {} }) {
   const titleId = useId()
   const stepsId = useId()

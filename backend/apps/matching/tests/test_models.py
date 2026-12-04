@@ -124,7 +124,6 @@ class MatchingModelTests(TestCase):
             with self.assertRaises(IntegrityError), transaction.atomic():
                 create()
 
-        # Đổi mô hình hoặc đổi nội dung tin thì sinh hàng mới thay vì ghi đè.
         self.cv_document(model_version='e5-base-ft-1')
         self.job_document(content_hash=HASH_B)
         self.assertEqual(MatchDocument.objects.count(), 4)
@@ -156,7 +155,6 @@ class MatchingModelTests(TestCase):
         with self.assertRaises(IntegrityError), transaction.atomic():
             self.analysis()
 
-        # Mỗi thành phần của khóa cache đổi thì được phép có kết quả mới.
         for change in (
             {'job_content_hash': HASH_B},
             {'model_version': 'e5-base-ft-1'},

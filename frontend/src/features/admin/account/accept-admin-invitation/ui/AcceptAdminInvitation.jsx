@@ -17,10 +17,8 @@ import { Button, FormField, LinkButton, LoadingState, PasswordInput, ResultState
 
 const LOGIN_URL = adminPath('/dang-nhap')
 
-/** Người được mời đặt mật khẩu qua liên kết ký trong email để kích hoạt tài khoản quản trị. */
 export default function AcceptAdminInvitation() {
   const [searchParams] = useSearchParams()
-  // Token ký của Django chỉ gồm chữ, số và `-_:`; bỏ phần dính theo khi copy (vd. `\n\nLiên…` từ log).
   const token = (searchParams.get('token') || '').match(/^[\w:-]*/)[0]
   const form = useAppForm({ defaultValues: { password: '', password_confirm: '' } })
   const password = form.watch('password')

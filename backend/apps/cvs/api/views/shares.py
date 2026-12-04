@@ -119,7 +119,6 @@ class CvSharedSourceFileView(APIView):
 
     permission_classes = [permissions.AllowAny]
     authentication_classes = []
-    # Ẩn danh và có thể kích hoạt LibreOffice (DOCX): giới hạn theo IP thật.
     throttle_classes = [ClientIPScopedRateThrottle]
     throttle_scope = 'cv_shared_file'
 
@@ -130,7 +129,6 @@ class CvSharedSourceFileView(APIView):
     )
     def get(self, request, token):
         try:
-            # Lượt xem đã được ghi ở endpoint trang chia sẻ; tệp là một phần của lượt đó.
             link, _version = resolve_shared_link(raw_token=token, request=request, audit=False)
         except CvShareUnavailableError as error:
             raise Http404 from error

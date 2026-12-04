@@ -6,10 +6,6 @@ import './social-post-preview.css'
 
 const CLAMP = 320
 
-// Bản xem trước theo khung một bài mạng xã hội: tên trang, giờ, nội dung, thẻ link.
-// Instagram (``variant``) đặt ảnh lên đầu và không có thẻ link vì link trong chú thích
-// không bấm được. ``imageRatio`` [hẹp nhất, rộng nhất] là khoảng tỷ lệ mạng nhận: ảnh
-// ngoài khoảng hiện kèm viền trắng như bản được thêm viền khi đăng.
 export default function SocialPostPreview({ name, avatarUrl, meta, text, link, linkTitle, images = [], variant, imageRatio }) {
   const [expanded, setExpanded] = useState(false)
   const long = text.length > CLAMP

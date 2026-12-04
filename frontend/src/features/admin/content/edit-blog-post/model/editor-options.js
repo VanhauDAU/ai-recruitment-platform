@@ -41,10 +41,6 @@ export function toFormValues(version) {
   }
 }
 
-/**
- * Giá trị form → payload API: bỏ URL xem trước (server chỉ nhận khóa lưu trữ); chưa chọn danh mục
- * thì không gửi (bản nháp tự lưu khi mới có tiêu đề), bỏ chọn việc làm liên quan thì gửi null.
- */
 export function toPayload({ thumbnail_url: _preview, ...values }) {
   return {
     ...values,

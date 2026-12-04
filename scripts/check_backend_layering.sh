@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Gác tầng backend phần import-linter không phủ được (subpackage của external):
-# services/, selectors/, tasks/ và signals/ KHÔNG được import máy móc HTTP của DRF.
-# Được phép: rest_framework.exceptions, rest_framework_simplejwt (ADR-0022).
-# Chạy: ./scripts/check_backend_layering.sh (CI gọi trong backend-ci)
 
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

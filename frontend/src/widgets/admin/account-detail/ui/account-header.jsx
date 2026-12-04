@@ -4,7 +4,6 @@ import { recruiterVerificationMeta } from '@/entities/company/admin-company'
 import { Badge } from '@/shared/ui/core'
 import { ROLE_TONES, STATUS_TONES } from '../model/presentation'
 
-/** Nhãn cạnh tên ở đầu trang chi tiết: vai trò, cấp quản trị, trạng thái, xác minh. */
 export function AccountBadges({ account }) {
   const verification = account.context?.verification
   return (
@@ -24,7 +23,6 @@ export function AccountBadges({ account }) {
   )
 }
 
-/** Dòng liên hệ dưới tên. */
 export function AccountContact({ account }) {
   return (
     <>

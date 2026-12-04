@@ -293,7 +293,6 @@ class AdminAnnouncementApiTests(APITestCase):
 
         self.assertEqual(visible_for_reader(), [])
 
-        # A new revision is not enough: the dismissal is keyed by version.
         self.client.post(
             reverse('site-admin-announcement-revisions', kwargs={'public_id': public_id}),
             {
@@ -322,7 +321,6 @@ class AdminAnnouncementApiTests(APITestCase):
         self.assertEqual(reset.data['dismissal_version'], 2)
         self.assertEqual(reset.data['audit_events'][0]['action'], 'announcement_reset_dismissals')
         self.assertEqual(visible_for_reader(), [public_id])
-        # The old state row is retained as history, not deleted.
         self.assertEqual(
             AnnouncementUserState.objects.filter(user=reader, announcement=announcement).count(),
             1,

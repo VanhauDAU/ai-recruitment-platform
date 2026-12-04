@@ -8,21 +8,15 @@ import { OnboardingChat } from '@/widgets/main/onboarding-interview'
 import PageLoading from '@/shared/ui/PageLoading'
 import { buildPersonalizedJobsUrl } from './model/personalized-jobs-url'
 
-/**
- * Toàn bộ onboarding ứng viên nằm trên trang này: chào hỏi, năm câu phỏng vấn,
- * lưu nhu cầu rồi chốt — tất cả là một cuộc trò chuyện liền mạch với robot.
- */
 export default function OnboardUser() {
   const { setCurrentUser, user } = useSession()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
-  // Mỗi lần vào trang đọc lại nhu cầu (gcTime 0: không dùng bản cũ trong cache).
   const preferenceQuery = useQuery({
     queryKey: candidatePreferenceKeys.jobPreferences,
     queryFn: getCandidateJobPreferences,
     gcTime: 0,
   })
-  // Đích đến dựng từ nhu cầu vừa lưu; giữ ở ref vì chỉ đọc lúc rời trang.
   const targetRef = useRef('/viec-lam')
 
   if (preferenceQuery.isPending) return <PageLoading />

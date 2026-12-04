@@ -15,11 +15,6 @@ function publishedLabel(job) {
   return date && !Number.isNaN(date.getTime()) ? m.employer_company_pinned_published({ date: date.toLocaleDateString(getIntlLocale()) }) : ''
 }
 
-/**
- * Tin ghim lên đầu danh sách việc làm của trang công ty. `jobs` là các tin đang
- * ghim theo đúng thứ tự; `onChange` nhận danh sách mã mới (đổi chỗ, bỏ ghim),
- * `onPick` nhận tin vừa chọn từ kết quả tìm kiếm.
- */
 export default function PinnedJobsPicker({ jobs, max, disabled = false, onChange, onPick }) {
   const [searching, setSearching] = useState(false)
   const [keyword, setKeyword] = useState('')

@@ -37,9 +37,6 @@ STRATEGY = 'semantic-v1'
 SEMANTIC_POOL = 100
 RELEVANCE_WEIGHT, SKILL_WEIGHT = 0.75, 0.25
 FOCUS_POOL = 50
-# Dưới mức này tin không được gợi ý: mức liên quan quá thấp so với cặp khác ngành. Đo
-# trên 100 CV tổng hợp (`ml/reports/recommendations.md`): ở 35 điểm khoảng 10% tin neo của
-# CV khớp mạnh bị cắt và 5% CV không còn gợi ý nào, nên lấy 30.
 MIN_SEMANTIC_SCORE = 30
 STRONG_SIGNAL = 0.6
 MAX_LISTED_SKILLS = 3
@@ -165,9 +162,11 @@ def rank_jobs_for_cv(cv_document, job_queryset, *, intent=None, min_score=MIN_SE
         relevance = np.mean([score for score in (document_score, title_score) if score is not None])
         job_skills = _counted_skills(row['profile_json'])
         shared = {skill_id: name for skill_id, name in job_skills.items() if skill_id in cv_skills}
-        score = relevance if not job_skills else (
-            RELEVANCE_WEIGHT * relevance + SKILL_WEIGHT * len(shared) / len(job_skills)
-        )  # fmt: skip
+        score = (
+            relevance
+            if not job_skills
+            else (RELEVANCE_WEIGHT * relevance + SKILL_WEIGHT * len(shared) / len(job_skills))
+        )
         extra = bonuses.get(row['job_id'], [])
         raw = float(score) + sum(item.points for item in extra)
         match_score = round(min(1.0, raw) * 100)
@@ -187,7 +186,5 @@ def rank_jobs_for_cv(cv_document, job_queryset, *, intent=None, min_score=MIN_SE
                 'match_reasons': reasons or [_('Nội dung CV gần với tin này')],
             }
         )
-    # Sắp theo điểm chưa chặn: điểm cộng có thể đẩy nhiều tin lên trần 100, hòa nhau sẽ
-    # mất thứ tự theo mức liên quan.
     ranked.sort(key=lambda item: (-item['raw'], item['job_id']))
     return [{key: value for key, value in item.items() if key != 'raw'} for item in ranked]

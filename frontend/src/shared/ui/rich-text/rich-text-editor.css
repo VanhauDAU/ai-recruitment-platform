@@ -10,7 +10,6 @@
   overflow: visible;
 }
 
-/* Bài viết dài: thanh công cụ dính đầu vùng cuộn (vùng nội dung của AppShell, thanh trên nằm ngoài). */
 .company-rich-editor--blog .company-rich-editor__toolbar {
   border-radius: 11px 11px 0 0;
   position: sticky;

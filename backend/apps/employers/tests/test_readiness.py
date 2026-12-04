@@ -286,5 +286,4 @@ class EmployerReadinessContractTests(APITestCase):
 
         expanded = query_count()
         self.assertEqual(expanded, baseline)
-        # +1: công tắc admin `employer_require_approved_verification` (ADR-0026).
         self.assertLessEqual(expanded, 13)

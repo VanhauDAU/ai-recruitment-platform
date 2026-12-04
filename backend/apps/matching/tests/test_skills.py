@@ -40,7 +40,6 @@ class SkillCatalogTests(SimpleTestCase):
         self.assertFalse(catalog().resolve('Cẩn thận').counted)
 
     def test_position_names_are_kept_but_not_counted(self):
-        # "Fullstack" là nghề, không phải kỹ năng: đúng nghề đã đo bằng phép so chức danh.
         self.assertFalse(catalog().resolve('Fullstack').counted)
         self.assertTrue(catalog().resolve('ReactJS').counted)
         self.assertTrue(catalog().resolve('Java').counted)
@@ -58,10 +57,8 @@ class CvSkillsTests(SimpleTestCase):
         self.assertEqual(set(by_name), {'ReactJS', 'Java', 'C#'})
         self.assertEqual(by_name['ReactJS']['source'], 'declared')
         self.assertIn('ReactJS cho cổng', by_name['ReactJS']['evidence'])
-        # Chỉ có trong danh sách: không có bằng chứng, không lấy danh sách làm bằng chứng.
         self.assertEqual(by_name['Java']['evidence'], '')
         self.assertEqual(by_name['C#']['source'], 'listed')
-        # "AI" đứng một mình không phải câu kể việc nên không thành kỹ năng `text`.
         self.assertNotIn('AI', by_name)
 
     def test_skill_only_in_content_is_text_with_evidence(self):

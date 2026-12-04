@@ -3,10 +3,6 @@ import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import './feedback.css'
 
-/**
- * Nhãn ngắn (thay Tag). `tone`: neutral, brand, success, warning, danger, info, progress. `variant`
- * soft (mặc định) hoặc outline. `onRemove` thêm nút bỏ (bộ lọc đang áp dụng).
- */
 export default function Badge({ tone = 'neutral', variant = 'soft', size = 'md', icon, onRemove, className, children, ...props }) {
   return (
     <span
@@ -24,7 +20,6 @@ export default function Badge({ tone = 'neutral', variant = 'soft', size = 'md',
   )
 }
 
-/** Số đếm tròn (chưa đọc, số lượng) đặt cạnh nhãn menu hoặc icon; mặc định đỏ (cần xử lý), `muted` xám, `tone="brand"` màu thương hiệu. */
 export function CountBadge({ count, max = 99, muted = false, tone, className, ...props }) {
   if (!count) return null
   return (
@@ -34,7 +29,6 @@ export function CountBadge({ count, max = 99, muted = false, tone, className, ..
   )
 }
 
-/** Chấm màu + chữ cho trạng thái trong bảng/danh sách (nhẹ hơn Badge khi lặp nhiều dòng). */
 export function StatusDot({ tone = 'neutral', className, children }) {
   return (
     <span className={cx('ds-status', tone !== 'neutral' && `ds-status--${tone}`, className)}>

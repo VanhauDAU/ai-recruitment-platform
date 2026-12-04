@@ -37,7 +37,6 @@ export function companyDescriptionTextLength(value) {
   return (document.body.textContent || '').replace(/\s+/g, ' ').trim().length
 }
 
-// minLength lấy từ SiteSetting company_description_min_length (backend kiểm cùng giá trị).
 export function companyDescriptionValidationError(value, minLength = COMPANY_DESCRIPTION_MIN_LENGTH) {
   const length = companyDescriptionTextLength(value)
   if (!length) return m.employer_company_description_required()
@@ -77,9 +76,6 @@ export function buildCompanyChanges(values, company, { pendingChanges = {} } = {
     && !Object.hasOwn(pendingChanges, 'trade_name')
   )
   return Object.fromEntries(COMPANY_FORM_FIELDS.flatMap((field) => {
-    // Dữ liệu legacy có thể đánh dấu tên thương mại trùng tên pháp lý nhưng hai
-    // chuỗi đang lệch nhau. Không biến việc gửi một trường khác thành yêu cầu
-    // sửa tên thương mại ngoài ý muốn của người dùng.
     if (field === 'trade_name' && keepsExistingTradeName) return []
     const current = values[field] ?? (Array.isArray(before[field]) ? [] : '')
     const previous = before[field] ?? (Array.isArray(current) ? [] : '')
@@ -96,12 +92,10 @@ export function hasCompanyFormValueChanges(values = {}, initialValues = {}) {
   })
 }
 
-/** Giá trị mở form: hồ sơ công ty (đè bản chờ duyệt của tôi) hoặc mặc định khi tạo mới. */
 export function companyFormDefaults(company, pendingChanges) {
   return company ? companyToForm(company, pendingChanges || {}) : { ...DEFAULT_COMPANY_FORM }
 }
 
-/** Đưa giá trị form về payload: bỏ website khi không có, tên thương mại theo tên pháp lý khi trùng. */
 export function normalizeCompanyValues(values) {
   return {
     ...values,
@@ -111,15 +105,10 @@ export function normalizeCompanyValues(values) {
   }
 }
 
-/** Đổi tên đăng ký hoặc mã số thuế cần lý do và giấy tờ chứng minh. */
 export function isSensitiveCompanyChange(values, company) {
   return Boolean(company) && (values.company_name !== company.company_name || values.tax_code !== company.tax_code)
 }
 
-/**
- * Tên thương mại bắt buộc khi không trùng tên pháp lý — trừ dữ liệu cũ chưa từng có tên thương
- * mại: chỉ bắt buộc khi người dùng đụng tới hoặc yêu cầu đang chờ đã đổi trường đó.
- */
 export function isTradeNameRequired(values, { company, pendingChanges = {}, touched = false }) {
   if (values.trade_name_same_as_registered) return false
   return !company
@@ -140,7 +129,6 @@ export function isWebsiteUrl(value) {
   }
 }
 
-/** Giấy tờ chứng minh (tên thương mại, thay đổi pháp lý): ảnh hoặc PDF tối đa 5 MB. */
 export const PROOF_FILE_ACCEPT = '.jpeg,.jpg,.png,.pdf'
 
 export function validateProofFile(file) {

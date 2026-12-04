@@ -63,7 +63,6 @@ def board_payload(interview, viewer):
         'results': ApplicationReviewSerializer(board['reviews'], many=True).data,
         'mine': ApplicationReviewSerializer(board['mine']).data if board['mine'] else None,
         'hidden_count': board['hidden_count'],
-        # Tên dễ trùng: kèm chức danh và email để biết rõ là ai.
         'members': [
             {
                 'public_id': user.public_id,
@@ -78,8 +77,6 @@ def board_payload(interview, viewer):
             for user, member_access, reviewed in board['members']
         ],
         'links': ReviewLinkSerializer(board['links'], many=True).data,
-        # `manage`: người tổ chức luôn sao chép, nhắc và thu hồi được link, kể cả khi vòng
-        # chưa kết thúc hoặc hồ sơ đã có kết quả (lúc đó `proxy_review` tắt).
         'actions': {
             **round_actions(interview, access),
             'manage': access == InterviewAccess.ORGANIZER,

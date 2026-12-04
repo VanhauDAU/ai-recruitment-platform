@@ -12,10 +12,7 @@ function AnimatedStatValue({ value }) {
   return `${formatted}${match[2]}`
 }
 
-// Khối số liệu cấu hình qua admin (key employer_stats):
-// [{ value, label_vi, label_en }]
 export default function StatsBand({ title }) {
-  // Đọc thẳng: useSiteSetting chỉ trả chuỗi nên mảng sẽ bị thay bằng fallback.
   const stats = useSiteSettings().settings.employer_stats
   if (!Array.isArray(stats) || stats.length === 0) return null
 

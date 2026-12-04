@@ -89,7 +89,6 @@ function performance(days = 7, jobPublicId = '') {
   }
 }
 
-// Link mở từ trang chiến dịch mang theo địa chỉ đó để lưu/quay lại về đúng chỗ.
 const CAMPAIGN_URL = '/tuyendung/app/chien-dich/camp_1'
 const RETURN = `returnUrl=${encodeURIComponent(CAMPAIGN_URL)}`
 
@@ -129,7 +128,6 @@ describe('CampaignJobsPanel', () => {
       'href',
       `/tuyendung/app/tin-tuyen-dung/job_1/chinh-sua?${RETURN}`,
     )
-    // Hơn 2 thao tác: báo cáo + sửa trên dòng, xem tin công khai trong menu ⋯.
     await userEvent.setup().click(screen.getByRole('button', { name: 'Mở thao tác cho Kỹ sư Frontend' }))
     const publicLink = await screen.findByRole('menuitem', { name: 'Xem tin tuyển dụng' })
     expect(publicLink).toHaveAttribute('href', '/viec-lam/ky-su-frontend')

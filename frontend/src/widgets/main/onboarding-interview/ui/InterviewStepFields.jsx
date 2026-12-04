@@ -31,13 +31,6 @@ function ChoiceChip({ children, onClick, selected }) {
   )
 }
 
-/**
- * Control trả lời của từng lượt hỏi. Tên trường giữ y hệt form một trang cũ nên
- * payload gửi lên `PUT /api/candidate/job-preferences/` không đổi.
- *
- * Lựa chọn chỉ có một đáp án (kinh nghiệm, mức lương gợi ý) gọi `onQuickAnswer`
- * để bấm phát gửi luôn — đó là lý do cuộc trò chuyện không cần nút "Tiếp tục".
- */
 export default function InterviewStepFields({ catalog, onQuickAnswer, onSend, setField, stepId, values }) {
   if (stepId === 'specialization') {
     const selectedIds = values.desired_specialization_ids || []
@@ -112,8 +105,6 @@ export default function InterviewStepFields({ catalog, onQuickAnswer, onSend, se
             VND / tháng
           </span>
         </div>
-        {/* Cuộn ngang như dải quick reply: ở mobile các mức lương không xuống
-            dòng làm ô soạn cao chiếm hết màn hình. */}
         <div className="flex gap-2 overflow-x-auto pb-0.5">
           {SALARY_PRESETS.map((preset) => (
             <ChoiceChip

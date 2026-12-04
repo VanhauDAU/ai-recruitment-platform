@@ -46,7 +46,6 @@ function DetailOverview({ detail }) {
             ),
           },
           { key: 'token', label: 'Revision token', value: detail.revision_token },
-          // Người đã đóng thông báo chỉ thấy lại khi số này tăng.
           { key: 'dismissal', label: 'Phiên bản hiển thị lại', value: detail.dismissal_version },
           { key: 'kind', label: 'Loại', value: KIND_LABELS[revision.kind] || revision.kind },
           { key: 'priority', label: 'Priority', value: revision.priority },
@@ -110,9 +109,7 @@ function LifecycleActions({ detail, pendingType, onAction, onDuplicate, onEdit, 
   )
 }
 
-/** Chi tiết một thông báo: thao tác vòng đời, tổng quan + xem trước, hiệu quả, revision, audit. */
 export default function AnnouncementDetailSheet({ conflict, query, onAction, onClose, onReload, open, pendingType, ...handlers }) {
-  // Tab giữ nguyên khi chi tiết tải lại (sau thao tác/refetch); chỉ về tab đầu khi mở thông báo khác.
   const [tabState, setTabState] = useState({ id: null, key: 'overview' })
   const detail = query.data
   const activeTab = tabState.id === detail?.public_id ? tabState.key : 'overview'

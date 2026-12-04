@@ -27,7 +27,6 @@ const EMPLOYER_MARKETING_SEGMENTS = [
   '/chinh-sach-quyen-rieng',
 ]
 
-// Trang chủ không có ở đây: dùng seo_default_description admin cấu hình (khớp SEO shell server).
 const ROUTE_DESCRIPTIONS = new Map([
   [COMPANY_DIRECTORY_PATH, 'Khám phá danh sách công ty, tìm hiểu doanh nghiệp và các cơ hội việc làm đang tuyển dụng.'],
   [COMPANY_SEARCH_PATH, 'Tìm kiếm công ty theo tên và khám phá các vị trí đang tuyển dụng.'],
@@ -71,7 +70,6 @@ export function isIndexableRoute(pathname, portal) {
   }
   return (
     MAIN_PUBLIC_EXACT_PATHS.has(normalized)
-    // Trang công ty tự hạ xuống noindex theo `indexable` của API và query tab/bộ lọc.
     || isCompanyDetailPath(normalized)
     || normalized.startsWith('/viec-lam/')
     || normalized.startsWith('/jobs/')
@@ -102,7 +100,6 @@ export function resolveRouteMetadata({ pathname, portal, settings }) {
     robots: settings.seo_robots_index !== false && indexable
       ? 'index, follow'
       : 'noindex, nofollow',
-    // Không có ảnh chia sẻ riêng thì dùng logo, giống SEO shell của server.
     imageUrl: settings.seo_og_image || settings.brand_logo_url,
     pageType: 'website',
     googleSiteVerification: settings.seo_google_site_verification,

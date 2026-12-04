@@ -7,8 +7,6 @@ import { isAnalysisActive } from './job-fit'
 
 const POLL_INTERVAL_MS = 800
 
-// Trạng thái của hộp thoại xem độ phù hợp: danh sách CV, kết quả gần nhất của
-// tin, yêu cầu phân tích và poll tới khi backend trả kết quả.
 export function useJobFit(jobSlug) {
   const queryClient = useQueryClient()
   const [publicId, setPublicId] = useState(null)

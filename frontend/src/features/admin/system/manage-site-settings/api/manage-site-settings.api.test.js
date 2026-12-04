@@ -10,7 +10,6 @@ vi.mock('@/shared/api/client', () => ({
   default: { patch: mocks.patch },
 }))
 
-// Cấu hình công khai được làm mới ở trang quản trị qua `useSiteSettings().retry()` (react-query).
 describe('manage site settings API', () => {
   beforeEach(() => {
     mocks.patch.mockReset()

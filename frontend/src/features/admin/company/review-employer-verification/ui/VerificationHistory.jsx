@@ -3,7 +3,6 @@ import { Badge, Timeline } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { buildVerificationTimeline } from '../model/event-timeline'
 
-/** Lịch sử xử lý hồ sơ; lượt xem giấy tờ lặp trong một phút được gộp thành một dòng. */
 export default function VerificationHistory({ events = [], documents = [] }) {
   const timeline = buildVerificationTimeline(events, documents)
   if (!timeline.length) return null

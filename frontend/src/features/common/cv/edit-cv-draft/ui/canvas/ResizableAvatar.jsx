@@ -17,8 +17,6 @@ function avatarZoom(value) {
   return Math.min(3, Math.max(1, Number.isFinite(number) ? number : 1))
 }
 
-// Kéo góc để đổi cỡ ảnh: cỡ tạm chỉ sống trong lúc kéo, thả tay mới ghi vào CV
-// (một bước hoàn tác); ngoài lúc kéo luôn hiện đúng cỡ đã lưu trong CV.
 export default function ResizableAvatar({ avatar, personal, locale, onOpen, onSizeChange }) {
   const [dragSize, setDragSize] = useState(null)
   const size = dragSize ?? clampAvatarSize(personal.avatar_size_mm)

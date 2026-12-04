@@ -56,8 +56,6 @@ class LogoutView(APIView):
 
 
 class LogoutAllView(APIView):
-    # Thu hồi MỌI phiên của đúng tài khoản (row User) đang đăng nhập. Không tìm
-    # các user khác cùng email: mỗi cổng là một tài khoản độc lập.
     permission_classes = [permissions.IsAuthenticated]
 
     @extend_schema(

@@ -63,9 +63,7 @@ class JobStatsApiTests(APITestCase):
 
         response = self.client.get(reverse('job-stats'))
 
-        # A held company page also takes its jobs off the public site.
         self.assertEqual(response.data['active_jobs'], 1)
-        # Công ty nổi bật lấy từ danh bạ công khai, không lộ id nội bộ qua stats.
         self.assertNotIn('featured_employers', response.data)
 
     def test_category_demand_rolls_descendants_up_to_top_groups(self):
@@ -94,7 +92,7 @@ class JobStatsApiTests(APITestCase):
             for category in categories:
                 JobCategoryAssignment.objects.create(job=created, category=category)
 
-        job('Backend dev', backend, web)  # two IT categories, counted once
+        job('Backend dev', backend, web)
         job('IT lead', it)
         job('Sales rep', sales)
 
@@ -130,7 +128,6 @@ class JobStatsApiTests(APITestCase):
                 status=Job.Status.ACTIVE,
                 **open_visibility_window(),
             )
-            # Cùng một gốc qua hai nhánh: vẫn chỉ tính một lần.
             JobCategoryAssignment.objects.create(job=job, category=root)
             JobCategoryAssignment.objects.create(job=job, category=child, sort_order=1)
 

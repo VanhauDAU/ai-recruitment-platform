@@ -19,19 +19,15 @@ Event = CandidateNotification.EventType
 class EventSpec:
     title: str
     message: str
-    email_switch: str | None = None  # None: always emailed
-    web_switch: str | None = None  # None: always shown in the bell
-    email_subject: str = ''  # defaults to the title
+    email_switch: str | None = None
+    web_switch: str | None = None
+    email_subject: str = ''
     email_template: str = 'application_update'
     action_label: str = 'Xem hồ sơ ứng tuyển'
-    # Email gửi thay mặt nhà tuyển dụng: người gửi "<công ty> qua ProCV".
     from_company: bool = True
-    # Gửi ngay thành email riêng (lịch hẹn cần xác nhận kịp); còn lại gom theo giãn cách.
     immediate: bool = False
 
 
-# Templates only ever receive the company name and job title: internal notes,
-# ratings and rejection reasons never leave the recruiter workspace.
 EVENTS = {
     Event.APPLICATION_SUBMITTED: EventSpec(
         title='Hồ sơ đã được tiếp nhận',
@@ -43,7 +39,6 @@ EVENTS = {
         web_switch='application_received_web',
         email_subject='Chúc mừng bạn đã ứng tuyển thành công vị trí {job_title}',
         email_template='application_received',
-        # ProCV xác nhận và gợi ý việc của công ty khác: không đứng tên công ty.
         from_company=False,
     ),
     Event.APPLICATION_VIEWED: EventSpec(
@@ -111,7 +106,6 @@ EVENTS = {
         web_switch='employer_invitation_web',
         action_label='Xem lời mời',
     ),
-    # ProCV Connect (ADR-0032): lịch hẹn luôn báo cả email, ứng viên cần xác nhận kịp.
     Event.INTERVIEW_SCHEDULED: EventSpec(
         title='{company_name} mời bạn phỏng vấn',
         message=(

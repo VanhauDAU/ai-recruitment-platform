@@ -58,7 +58,6 @@ export const STATUS_LABELS = Object.freeze({
   ended: 'Đã kết thúc',
 })
 
-// Tone của Badge theo trạng thái hiển thị.
 export const STATUS_TONES = Object.freeze({
   draft: 'neutral',
   published: 'brand',

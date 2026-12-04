@@ -116,8 +116,6 @@ class EmployerJobListCreateView(EmployerJobWorkspaceReadMixin, generics.ListCrea
                 attach_job_candidate_previews(page)
             serializer = self.get_serializer(page, many=True)
             response = self.get_paginated_response(serializer.data)
-            # Status tabs count under the campaign/search scope, whichever tab
-            # is open; attention chips count inside the open tab.
             status_counts, attention_counts = employer_job_list_counts(
                 request.user,
                 status=request.query_params.get('status'),
@@ -206,8 +204,6 @@ class EmployerJobPostingContextView(generics.GenericAPIView):
         return Response(employer_job_posting_context(request.user))
 
 
-# Serializes a job a service just changed, with freshly computed visibility
-# (a comment, not a docstring, so it does not become every view's API text).
 class FreshJobDetailMixin:
     def fresh_detail(self, job):
         job = employer_job_detail_queryset(self.request.user).get(pk=job.pk)

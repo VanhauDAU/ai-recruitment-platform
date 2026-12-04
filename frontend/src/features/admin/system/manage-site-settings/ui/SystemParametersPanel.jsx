@@ -6,7 +6,6 @@ import { Panel } from '@/shared/ui/layout'
 import { getSystemParameters } from '../api/manage-site-settings.api'
 import { adminSettingsKeys } from '../api/manage-site-settings.keys'
 
-/** Bảng thông số chỉ đọc do .env/mã nguồn quyết định (không bao giờ có secret). */
 export default function SystemParametersPanel() {
   const query = useQuery({ queryKey: adminSettingsKeys.systemParameters, queryFn: getSystemParameters })
   const groups = query.data ?? []

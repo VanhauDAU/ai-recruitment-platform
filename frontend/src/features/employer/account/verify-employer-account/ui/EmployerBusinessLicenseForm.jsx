@@ -22,7 +22,6 @@ import DocumentStatusBadge from './DocumentStatusBadge'
 import { EmployerBusinessDocumentCard } from './EmployerBusinessDocumentCard'
 import EmployerVerificationLifecycleAlert from './EmployerVerificationLifecycleAlert'
 
-// Hướng dẫn đăng tải chưa có khóa cấu hình hệ thống (chỉ DPA có) nên giữ liên kết ở đây.
 const UPLOAD_GUIDE_URL = 'https://drive.google.com/file/d/1yYXQMXUjW7_vF3dlpsQd0EBo8WinH9K-/view'
 const COMPANY_UPDATE_URL = `${EMPLOYER_COMPANY_SETTINGS_URL}?update=true`
 const METHOD_OPTIONS = [
@@ -57,11 +56,6 @@ function SubmittedDialog({ open, approved, siteName, nextStep, onClose, onNaviga
   )
 }
 
-/**
- * Giấy đăng ký doanh nghiệp (hoặc giấy ủy quyền + định danh). Đã nộp thì xem trạng thái từng
- * tệp, "Chỉnh sửa" để thay tệp bị yêu cầu bổ sung hoặc đổi phương thức; khóa khi hồ sơ đã
- * bị từ chối cuối đủ số lần.
- */
 export default function EmployerBusinessLicenseForm() {
   const doc = useEmployerDocument({ stepKey: 'business_doc_current', route: EMPLOYER_BUSINESS_LICENSE_URL })
   const queryClient = useQueryClient()
@@ -139,7 +133,6 @@ export default function EmployerBusinessLicenseForm() {
     setEditing(true)
   }
 
-  // Sửa trong cùng phương thức thì hiện tệp đã nộp để thay từng tệp; đổi phương thức thì nộp lại cả bộ.
   const cardProps = (type) => ({
     savedDocuments: showForm ? (preserving ? ofType(saved.documents, type) : []) : ofType(saved.documents, type),
     editing: preserving,

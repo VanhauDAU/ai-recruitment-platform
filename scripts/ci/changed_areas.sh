@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
 
-# Classify a GitHub Actions change set without relying on a third-party action.
-# Output is deliberately limited to key=value lines so it can be appended to
-# $GITHUB_OUTPUT by both backend and frontend workflows.
-
 set -euo pipefail
 
 event_name="${EVENT_NAME:-}"
@@ -74,7 +70,6 @@ classify_path() {
       esac
       ;;
     docs/04-api/openapi.yaml)
-      # Schema commit phải khớp code — cổng OpenAPI chạy trong backend-checks.
       backend=true
       docs=true
       ;;
@@ -98,13 +93,12 @@ classify_path() {
         frontend_audit=true
       fi
       ;;
-    .github/*|.github/**/*|scripts/*)
+    .github/*|scripts/*)
       backend=true
       frontend=true
       ci=true
       ;;
     *)
-      # Unknown root-level configuration is treated conservatively.
       backend=true
       frontend=true
       ci=true
@@ -152,7 +146,6 @@ case "$event_name" in
     classify_diff "$base_sha" "$head_sha" true
     ;;
   push)
-    # main luôn chạy audit frontend; bộ lọc đường dẫn chỉ áp cho pull request.
     frontend_audit=true
     if is_zero_sha "$before_sha"; then
       set_all_areas
@@ -167,7 +160,6 @@ case "$event_name" in
     set_all_areas
     ;;
   *)
-    # New event types must run all gates until their diff semantics are explicit.
     set_all_areas
     ;;
 esac

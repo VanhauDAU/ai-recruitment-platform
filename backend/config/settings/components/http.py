@@ -7,16 +7,12 @@ from config.env import config
 
 from .core import IS_PRODUCTION
 
-# CORS - frontend dev server (Vite default port)
 CORS_ALLOWED_ORIGINS = config(
     'CORS_ALLOWED_ORIGINS',
     default='http://localhost:5173,http://127.0.0.1:5173',
     cast=Csv(),
 )
 CORS_ALLOW_CREDENTIALS = True
-# Autosave and version operations use optimistic locking via If-Match.
-# Include it in the preflight allow-list so browsers can send those requests
-# from the Vite development origin.
 CORS_ALLOW_HEADERS = (*default_headers, 'if-match', 'x-auth-portal', 'x-session-probe')
 CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
 
@@ -57,8 +53,6 @@ AUTH_SESSION_TOUCH_INTERVAL_SECONDS = config(
     cast=int,
 )
 AUTH_REAUTH_MAX_AGE_SECONDS = config('AUTH_REAUTH_MAX_AGE_SECONDS', default=5 * 60, cast=int)
-# Ân hạn cho refresh token vừa bị xoay vòng: trong ngần này giây, việc gặp lại
-# nó được coi là đua giữa hai tab / đăng nhập lại chứ không phải token bị trộm.
 AUTH_REFRESH_REUSE_GRACE_SECONDS = config('AUTH_REFRESH_REUSE_GRACE_SECONDS', default=30, cast=int)
 
 # Chống dò mật khẩu theo từng tài khoản: sau ngần này lần sai, mỗi lần kế tiếp

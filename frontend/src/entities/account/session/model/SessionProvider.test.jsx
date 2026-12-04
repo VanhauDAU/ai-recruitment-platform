@@ -97,7 +97,6 @@ describe('SessionProvider', () => {
     expect(result.current.isAuthenticated).toBe(false)
     expect(localStorage.getItem('main_access_token')).toBeNull()
     expect(localStorage.getItem('main_refresh_token')).toBeNull()
-    // Cổng khác trên cùng thiết bị vẫn đăng nhập.
     expect(localStorage.getItem('employer_access_token')).toBe('employer-access')
     expect(localStorage.getItem('admin_access_token')).toBe('admin-access')
   })
@@ -159,7 +158,6 @@ describe('SessionProvider', () => {
     const { result } = renderHook(() => useSession(), { wrapper })
     await waitFor(() => expect(result.current.isAuthenticated).toBe(true))
 
-    // Ba request 401 song song cùng báo phiên hết hạn trong một lượt.
     act(() => {
       notifySessionExpired()
       notifySessionExpired()
@@ -173,8 +171,6 @@ describe('SessionProvider', () => {
   })
 
   it('leaves an anonymous visitor alone when a public request fails to refresh', async () => {
-    // Khách chưa đăng nhập cũng gặp 401 khi lướt trang công khai; đá họ về trang
-    // đăng nhập là phá luồng duyệt tin bình thường.
     getCurrentSessionUser.mockResolvedValue(null)
     const { result } = renderHook(() => useSession(), { wrapper })
     await waitFor(() => expect(result.current.loading).toBe(false))

@@ -5,10 +5,6 @@ import { cx } from '@/shared/lib/cx'
 import { FieldContext, useFieldControlProps } from './field-context'
 import './choice.css'
 
-/**
- * Ô tích kèm nhãn. `checked` + `onChange(checked)`; `children` là nhãn, `description` dòng
- * phụ. Không có nhãn thì truyền `aria-label`.
- */
 export default function Checkbox({ checked, onChange, indeterminate = false, description, value, name, className, children, invalid, disabled, id, ref, ...props }) {
   const field = useFieldControlProps({ id, invalid, disabled, ...props })
   const box = (
@@ -42,10 +38,6 @@ export default function Checkbox({ checked, onChange, indeterminate = false, des
   )
 }
 
-/**
- * Nhóm ô tích. `options`: `[{ value, label, description?, disabled? }]`; `value` là mảng
- * giá trị (giữ kiểu gốc, kể cả số), `onChange(values)`.
- */
 export function CheckboxGroup({ options = [], value = [], onChange, direction = 'column', className, disabled, ...props }) {
   const field = useFieldControlProps({ disabled, ...props })
   const byKey = new Map(options.map((option) => [String(option.value), option.value]))
@@ -58,7 +50,6 @@ export function CheckboxGroup({ options = [], value = [], onChange, direction = 
       aria-describedby={field['aria-describedby']}
       className={cx('ds-choice-group', direction === 'row' && 'ds-choice-group--row', className)}
     >
-      {/* Từng ô tích có nhãn riêng: không nhận id/nhãn của Field bao ngoài nhóm. */}
       <FieldContext value={null}>
         {options.map((option) => (
           <Checkbox key={String(option.value)} value={option.value} disabled={option.disabled} description={option.description}>

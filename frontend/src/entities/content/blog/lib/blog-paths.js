@@ -1,5 +1,4 @@
 import { getIntlLocale } from '@/shared/config/i18n'
-// URL trang blog. Dùng /blog/... thay vì slug ở root để không đụng route SPA.
 export const BLOG_ROOT = '/blog'
 export const blogPostPath = (slug) => `/blog/${slug}`
 export const blogCategoryPath = (slug) => `/blog/danh-muc/${slug}`

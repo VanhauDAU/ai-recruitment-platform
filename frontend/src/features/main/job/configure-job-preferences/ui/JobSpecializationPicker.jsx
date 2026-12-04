@@ -33,7 +33,6 @@ export default function JobSpecializationPicker({ categories = [], disabled, max
     ? visibleGroups.flatMap((group) => taxonomy.childrenByParent.get(group.id) || []).filter(matchesDeep)
     : taxonomy.childrenByParent.get(activeGroup?.id) || []
 
-  /** Mở hộp chọn từ lựa chọn đang lưu, nhóm đầu tiên và ô tìm rỗng. */
   function openPicker() {
     if (disabled) return
     setSelectedIds(new Set(value))

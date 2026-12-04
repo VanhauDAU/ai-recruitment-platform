@@ -107,7 +107,6 @@ class Command(BaseCommand):
             publish_post(post=post, actor=author)
             return 'created'
         if post.status == Post.Status.ARCHIVED:
-            # Quản trị viên đã gỡ bài: tôn trọng quyết định đó.
             return 'skipped'
         if not update and post.status == Post.Status.PUBLISHED:
             return 'unchanged'
@@ -115,7 +114,6 @@ class Command(BaseCommand):
         tags_changed = {t.pk for t in post.tags.all()} != {t.pk for t in tags}
         if post.status == Post.Status.PUBLISHED and not changes and not tags_changed:
             return 'unchanged'
-        # Sửa qua luồng biên tập như admin: nháp (hoặc bản sửa nháp) rồi xuất bản.
         if changes or tags_changed:
             base = post.working_copy.edit_revision if hasattr(post, 'working_copy') else None
             save_post_draft(

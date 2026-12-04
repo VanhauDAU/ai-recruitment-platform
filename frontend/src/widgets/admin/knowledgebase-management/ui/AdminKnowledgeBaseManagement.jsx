@@ -31,13 +31,11 @@ const TILES = [
   { value: 'drafts', label: m.admin_knowledge_list_tile_drafts, metric: 'drafts', icon: <ClockIcon aria-hidden /> },
   { value: 'overdue', label: m.admin_knowledge_list_tile_overdue, metric: 'overdue', icon: <TriangleAlertIcon aria-hidden /> },
 ]
-// Chip lọc nhanh: mỗi chip đặt một query param.
 const CHIPS = [
   { value: 'due_soon', label: m.admin_knowledge_list_chip_due_soon, key: 'review_due', filter: 'due_soon' },
   { value: 'archived', label: m.admin_knowledge_list_chip_archived, key: 'lifecycle', filter: 'ARCHIVED' },
 ]
 
-/** Danh sách FAQ/hướng dẫn: ô tổng quan, lọc, tìm kiếm, sắp xếp theo cột và quản lý chuyên mục. */
 export default function AdminKnowledgeBaseManagement() {
   const list = useListParams({ keys: KNOWLEDGE_FILTER_KEYS })
   const { filters } = list
@@ -47,7 +45,6 @@ export default function AdminKnowledgeBaseManagement() {
   const articlesQuery = useQuery({
     queryKey: adminKnowledgeKeys.articles(list.params),
     queryFn: ({ signal }) => getAdminKnowledgeArticles(list.params, { signal }),
-    // Giữ dòng trên màn khi trang, bộ lọc hoặc thứ tự kế tiếp đang tải.
     placeholderData: keepPreviousData,
   })
   const summaryQuery = useQuery({

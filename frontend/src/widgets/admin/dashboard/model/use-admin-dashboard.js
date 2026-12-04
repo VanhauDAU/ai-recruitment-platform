@@ -5,7 +5,6 @@ import { useRealtimeOpen } from '@/shared/api/use-realtime'
 
 const DEFAULT_PERIOD = 30
 
-/** Số liệu tổng quan theo kỳ `?period=` trên URL; có kết nối realtime thì bỏ hỏi lại định kỳ. */
 export function useAdminDashboard() {
   const [searchParams, setSearchParams] = useSearchParams()
   const requested = Number(searchParams.get('period'))

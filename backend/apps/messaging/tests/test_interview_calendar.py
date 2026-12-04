@@ -123,14 +123,12 @@ class InterviewCalendarTests(ConnectFixture, APITestCase):
         invited = self.calendar(self.colleague).data[0]
         self.assertEqual(invited['access'], 'interviewer')
         self.assertIsNone(invited['candidate']['email'])
-        # Người phỏng vấn đọc được CV (mã hồ sơ), nhưng không có email, hội thoại hay thao tác.
         self.assertEqual(invited['application_public_id'], mine.data[0]['application_public_id'])
         self.assertIsNone(invited['conversation_public_id'])
         self.assertEqual(invited['interviewers'][0]['email'], self.colleague.email)
         self.assertFalse(any(invited['actions'].values()))
 
         self.assertEqual(self.calendar(self.outsider).data, [])
-        # Đồng nghiệp không phải owner: scope=company vẫn chỉ thấy lịch của mình.
         lone = User.objects.create_user(email='connect-lone@example.com', password='x')
         lone.role = 'employer'
         lone.save(update_fields=['role'])
@@ -218,7 +216,6 @@ class InterviewCalendarTests(ConnectFixture, APITestCase):
         self.assertNotIn('candidate', clash.data[0])
         self.assertEqual(free.data, [])
 
-        # Chọn đồng nghiệp Lan (người phỏng vấn của buổi đó): tên Lan tách khỏi "của bạn".
         with_lan = self.client.get(
             reverse('employer-interview-conflicts'),
             {
@@ -230,7 +227,6 @@ class InterviewCalendarTests(ConnectFixture, APITestCase):
         self.assertEqual(with_lan.data[0]['people'], ['HR', 'Lan'])
         self.assertEqual(with_lan.data[0]['colleagues'], ['Lan'])
 
-        # Lan tự đặt lịch khác: buổi của HR mà Lan phỏng vấn là "của bạn" với Lan.
         self.login(self.colleague)
         mine = self.client.get(
             reverse('employer-interview-conflicts'),

@@ -91,7 +91,6 @@ function columns(company, origin) {
   ].filter(Boolean)
 }
 
-/** Tab "Nhà tuyển dụng": quản lý và thành viên của công ty; tên NTD mở hồ sơ của họ. */
 export default function CompanyRecruitersPanel({ company }) {
   const location = useLocation()
   const list = useListParams({ keys: ['role', 'recruiter_status', 'recruiter_q', 'recruiter_ordering'], searchKey: 'recruiter_q' })

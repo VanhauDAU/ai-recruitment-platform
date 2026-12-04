@@ -9,8 +9,6 @@ from apps.accounts.tests.factories import make_admin
 
 from ..models import DataSubjectRequest
 
-# 2 query xác thực JWT (User + AuthSession) + 1 COUNT (pagination) + 1 SELECT
-# (select_related user, handled_by). Phẳng theo số bản ghi.
 JWT_AUTH_QUERIES = 2
 ADMIN_DATA_REQUEST_LIST_QUERY_BUDGET = JWT_AUTH_QUERIES + 2
 ADMIN_DATA_REQUEST_SUMMARY_QUERY_BUDGET = JWT_AUTH_QUERIES + 1

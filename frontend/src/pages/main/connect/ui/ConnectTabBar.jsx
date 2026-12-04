@@ -2,10 +2,6 @@ import { m } from '@/shared/config/i18n'
 import { CountBadge } from '@/shared/ui/core'
 import { CONNECT_TABS } from './connect-tabs'
 
-/**
- * Thanh tab nổi ở đáy ProCV Connect trên điện thoại. `badges`: số theo tab (Tin nhắn,
- * Thông báo); `dots`: chấm đỏ không số (Tài khoản cần xác thực email).
- */
 export default function ConnectTabBar({ active, onChange, badges = {}, dots = {} }) {
   return (
     <nav className="connect-tabbar" aria-label={m.connect_tabs_label()}>

@@ -10,7 +10,6 @@ const TABS = [
   { value: 'backgrounds', label: m.admin_cv_library_backgrounds, hint: m.admin_cv_library_backgrounds_hint, content: <BackgroundsTab /> },
 ]
 
-/** Thư viện dùng chung của các mẫu: màu, danh mục, hình nền; tab đang mở nằm trên URL (`?tab=`). */
 export default function AdminCvLibrary() {
   const [params, setParams] = useSearchParams()
   const tab = TABS.some((item) => item.value === params.get('tab')) ? params.get('tab') : 'colors'

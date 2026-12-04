@@ -13,13 +13,6 @@ function accepts(file, accept) {
   ))
 }
 
-/**
- * Vùng chọn/kéo thả tệp (thay Upload/Upload.Dragger). Chỉ lọc và trả tệp hợp lệ qua
- * `onFiles(files)`; tải lên và danh sách tệp do nơi dùng quản lý. Tệp sai định dạng hoặc quá
- * `maxSizeMb` báo qua `onReject(messages)`. `children` thay nội dung mặc định
- * (icon, tiêu đề, gợi ý). `filter={false}`: `accept` chỉ lọc hộp chọn tệp, mọi tệp được trả về để
- * nơi dùng tự kiểm tra và báo lỗi.
- */
 export default function FileDrop({ onFiles, onReject, accept, multiple = false, maxSizeMb, title = m.ui_drop_files(), hint, compact = false, filter = true, className, disabled, id, children, ...props }) {
   const field = useFieldControlProps({ id, disabled, ...props })
   const autoId = useId()

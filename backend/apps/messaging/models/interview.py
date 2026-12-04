@@ -28,7 +28,6 @@ class InterviewAppointment(models.Model):
         CANCELLED = 'cancelled', 'Cancelled'
         SUPERSEDED = 'superseded', 'Superseded'
 
-    # Lịch còn "mở": NTD đề xuất lại thì lịch cũ ở các trạng thái này bị thay.
     OPEN_STATUSES = (Status.PROPOSED, Status.RESCHEDULE_REQUESTED)
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
@@ -41,10 +40,7 @@ class InterviewAppointment(models.Model):
     proposed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='+'
     )
-    # Tên vòng do NTD đặt ("Phỏng vấn kỹ thuật"); trống thì giao diện ghi "Vòng N".
     round_name = models.CharField(max_length=100, blank=True)
-    # Đồng nghiệp cùng công ty cùng phỏng vấn (không gồm người đề xuất): thấy buổi này
-    # trên lịch của mình và nhận nhắc giờ, nhưng không mở được hồ sơ hay hội thoại.
     interviewers = models.ManyToManyField(
         settings.AUTH_USER_MODEL, blank=True, related_name='interviews_joined'
     )
@@ -59,15 +55,12 @@ class InterviewAppointment(models.Model):
     responded_at = models.DateTimeField(null=True, blank=True)
     reminded_24h_at = models.DateTimeField(null=True, blank=True)
     reminded_1h_at = models.DateTimeField(null=True, blank=True)
-    # Kết thúc sớm: có giá trị thì đây là giờ kết thúc thật, thay cho giờ dự kiến.
     ended_at = models.DateTimeField(null=True, blank=True)
     ended_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+'
     )
-    # Đã mời các thành viên chấm (lúc buổi kết thúc) và đã nhắc một lần sau 24 giờ.
     review_requested_at = models.DateTimeField(null=True, blank=True)
     review_reminded_at = models.DateTimeField(null=True, blank=True)
-    # SEQUENCE của tệp .ics: tăng khi đổi địa điểm/link hoặc hủy để lịch cá nhân cập nhật.
     ics_sequence = models.PositiveSmallIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

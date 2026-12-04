@@ -7,7 +7,6 @@ import { Combobox } from '@/shared/ui/core'
 const SEARCH_DELAY_MS = 300
 const companyName = (company) => company.trade_name || company.company_name
 
-/** Chọn công ty công khai, tìm theo tên ở server; `onCompany` trả kèm object công ty để xem trước slide. */
 export default function CompanySelect({ value, onChange, initialCompany, onCompany, ...props }) {
   const [search, setSearch] = useState('')
   const [keyword, setKeyword] = useState('')
@@ -20,7 +19,6 @@ export default function CompanySelect({ value, onChange, initialCompany, onCompa
     queryFn: ({ signal }) => getPublicCompanies(keyword ? { q: keyword } : {}, { signal }),
     staleTime: 60_000,
   })
-  // Trang có phân trang hoặc mảng trần; dạng khác không được làm hỏng form.
   const page = query.data?.results ?? query.data
   const companies = [initialCompany, ...(Array.isArray(page) ? page : [])]
     .filter((company, index, list) => company && list.findIndex((item) => item?.public_id === company.public_id) === index)

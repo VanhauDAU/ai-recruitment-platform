@@ -83,7 +83,6 @@ describe('CandidateSearchWorkspace', () => {
     expect(screen.getByText('Xem thêm 2 công việc')).toBeInTheDocument()
     expect(screen.getByText('2 CV phù hợp')).toBeInTheDocument()
 
-    // Ứng viên đã ứng tuyển không chọn được; "Chọn tất cả" chỉ lấy người mời được.
     await user.click(screen.getByRole('checkbox', { name: 'Chọn tất cả' }))
     expect(screen.getByText('Đã chọn 1')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Mời kết nối' }))

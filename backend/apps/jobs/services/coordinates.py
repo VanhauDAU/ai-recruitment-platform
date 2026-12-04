@@ -57,7 +57,6 @@ def assign_coordinates(rows):
             _set(row, None, None, Precision.PROVINCE, '')
             continue
         if location.latitude is None:
-            # Phường chưa có tâm (chưa seed): chỉ còn địa chỉ để định vị.
             _set(row, None, None, Precision.PROVINCE, '')
         else:
             _set(row, location.latitude, location.longitude, Precision.WARD, Source.WARD_CENTROID)
@@ -73,7 +72,6 @@ def assign_coordinates(rows):
 
 def schedule_geocoding(job_id):
     def dispatch():
-        # Imported here: tasks depend on services, not the other way round.
         from ..tasks.geocoding import geocode_job_locations
 
         try:

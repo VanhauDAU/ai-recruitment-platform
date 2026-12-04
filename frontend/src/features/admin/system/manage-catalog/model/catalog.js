@@ -5,10 +5,8 @@ import { toast } from '@/shared/lib/toast'
 export const PAGE_SIZE = 50
 const UNDO_DURATION = 15000
 
-// Tham số URL của danh sách kỹ năng (`q` là ô tìm kiếm).
 export const SKILL_FILTER_KEYS = ['q', 'group', 'source', 'status', 'cleanup', 'ordering']
 
-// Chip của dải "Cần dọn": khóa → (tham số API, nhãn, số đếm trong summary).
 export const CLEANUP_FILTERS = {
   ungrouped: { params: { ungrouped: true }, label: (count) => m.admin_catalog_cleanup_ungrouped({ count }) },
   duplicates: { params: { duplicates: true }, label: (count) => m.admin_catalog_cleanup_duplicates({ count }) },
@@ -27,11 +25,9 @@ export const STATUS_OPTIONS = [
   { value: 'all', label: m.admin_catalog_status_all() },
 ]
 
-// Backend chỉ có ba kiểu sắp xếp một chiều (tên A→Z, mới thêm, dùng nhiều): cột bảng → giá trị API.
 const SKILL_ORDERINGS = { name: 'name', '-created_at': 'recent', '-usage': 'usage' }
 export const DEFAULT_SKILL_ORDERING = 'name'
 
-/** Chiều sắp xếp kế tiếp của tiêu đề cột, bỏ qua chiều backend không hỗ trợ. */
 export function skillOrdering(next) {
   if (SKILL_ORDERINGS[next]) return next
   return SKILL_ORDERINGS[`-${next}`] ? `-${next}` : ''
@@ -68,7 +64,6 @@ export function groupOptions(groups) {
     .map((group) => ({ value: group.id, label: group.name }))
 }
 
-/** Thao tác đổi được ngay (ẩn/hiện, gán nhóm) áp dụng luôn, kèm nút Hoàn tác 15 giây. */
 export function notifyWithUndo(text, undo) {
   toast(text, { duration: UNDO_DURATION, action: { label: m.admin_catalog_undo(), onClick: undo } })
 }
@@ -80,7 +75,6 @@ export const BENEFIT_CATEGORIES = [
   { value: 'other', label: m.admin_catalog_benefit_other() },
 ]
 
-// Cấu hình từng danh mục nhỏ: trường phụ khi thêm/sửa, cách hiển thị lượt dùng, có sắp thứ tự không, tên file Excel.
 export const LOOKUPS = {
   benefits: {
     title: () => m.admin_catalog_tab_benefits(),

@@ -43,8 +43,6 @@ class EmployerApiLanguageTests(APITestCase):
     def test_catalog_labels_follow_accept_language(self):
         url = reverse('employer-company-catalogs')
 
-        # ``.json()``: ``.data`` still holds lazy labels that would render in
-        # whatever language the test thread has active by the time it asserts.
         vi = self.client.get(url).json()['company_sizes'][0]
         en = self.client.get(url, HTTP_ACCEPT_LANGUAGE='en').json()['company_sizes'][0]
 
@@ -57,7 +55,6 @@ class EmployerNoticeLanguageTests(TestCase):
         english = _employer('i18n-notice-en@example.com', 'en')
         vietnamese = _employer('i18n-notice-vi@example.com', 'vi')
 
-        # The actor's language must not leak into someone else's notice.
         with translation.override('vi'):
             en_notice, en_activity = emit_employer_event(
                 recipient=english,

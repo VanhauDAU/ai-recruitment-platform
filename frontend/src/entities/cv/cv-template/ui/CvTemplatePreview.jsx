@@ -1,7 +1,5 @@
 import { useState } from 'react'
 
-// Ảnh mẫu theo màu; ảnh chưa có hoặc không tải được (vừa được thay khi mẫu xuất
-// bản lại) thì vẽ khung minh họa thay vì hiện ảnh vỡ.
 export default function CvTemplatePreview({ template, imageUrl: selectedImageUrl }) {
   const color = template?.theme_color || '#00A66A'
   const name = template?.display_name || 'Mẫu CV'

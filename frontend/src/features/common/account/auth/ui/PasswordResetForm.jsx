@@ -19,7 +19,6 @@ const LOGIN_URL_BY_ROLE = {
 }
 const loginUrlFor = (role) => LOGIN_URL_BY_ROLE[role] || MAIN_LOGIN_URL
 
-/** Form đặt lại mật khẩu dùng chung; chỉ route quản trị truyền `portal` để khóa đúng cổng. */
 export default function PasswordResetForm({
   portal,
   requestPath = '/quen-mat-khau',
@@ -37,7 +36,6 @@ export default function PasswordResetForm({
   const form = useAppForm({ defaultValues: { password: '', confirm: '' } })
   const password = form.watch('password')
 
-  // Đổi mật khẩu thì kiểm tra lại ô nhập lại (nếu đã gõ) để lỗi "không khớp" không bị cũ.
   useEffect(() => {
     if (form.getValues('confirm')) form.trigger('confirm')
   }, [form, password])

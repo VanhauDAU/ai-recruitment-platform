@@ -6,7 +6,6 @@ import { toast } from '@/shared/lib/toast'
 
 const EMPTY = []
 
-/** Danh mục ngành nghề + tỉnh/thành cho mọi bề mặt khai báo nhu cầu công việc. */
 export function useJobPreferenceCatalog({ includeSkills = false } = {}) {
   const categoriesQuery = useQuery(jobQueries.categories())
   const provincesQuery = useQuery(locationQueries.provinces())

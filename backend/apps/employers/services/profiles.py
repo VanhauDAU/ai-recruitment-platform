@@ -92,8 +92,6 @@ def recruiter_readiness_state(user, *, lock=False):
     recruiter = recruiter_queryset.first()
     if recruiter is None:
         return None, missing_employer_readiness()
-    # ``select_related`` reads the case for non-locking presenters. A write
-    # boundary must explicitly lock that same row before Campaign/Job/Application.
     if lock:
         verification_case = (
             EmployerVerificationCase.objects.select_for_update(of=('self',))

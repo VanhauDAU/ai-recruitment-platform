@@ -1,9 +1,7 @@
-/* Bảng chọn của DateRangeFilter (vào chunk của trang dùng nó, không vào CSS khởi tạo). */
 .ds-range-filter {
   display: flex;
   max-width: calc(100vw - 16px);
-  /* Màn thấp: cuộn trong popover, nút OK vẫn tới được. */
-  max-height: var(--available-height, 100vh);
+    max-height: var(--available-height, 100vh);
   overflow-y: auto;
 }
 .ds-range-filter__presets {
@@ -47,8 +45,7 @@
 }
 @media (max-width: 639px) {
   .ds-range-filter { flex-direction: column; }
-  /* Mốc thành một hàng cuộn ngang để lịch và nút OK lên gần hơn. */
-  .ds-range-filter__presets {
+    .ds-range-filter__presets {
     width: auto;
     flex-flow: row nowrap;
     overflow-x: auto;

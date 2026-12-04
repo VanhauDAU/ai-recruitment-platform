@@ -85,7 +85,6 @@ def send_attachment(user, role, public_id, *, client_id, upload):
         private_media_storage().delete(fields['attachment_key'])
         raise
     if not created:
-        # Gửi lại cùng client_id: tin cũ đã có tệp, bỏ bản vừa lưu.
         transaction.on_commit(lambda: private_media_storage().delete(fields['attachment_key']))
     return message, created
 

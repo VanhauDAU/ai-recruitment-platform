@@ -23,7 +23,6 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        # Mật khẩu demo nằm trong repo công khai: production không bao giờ được tạo.
         if settings.IS_PRODUCTION:
             raise CommandError('Không tạo tài khoản demo trên production.')
         if not settings.DEBUG and not options['force']:

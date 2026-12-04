@@ -15,7 +15,6 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { Badge, TextLink } from '@/shared/ui/core'
 import { DayLabel, EventRow } from './EventFeed'
 
-// Admin-chosen icon of an announcement.
 const ICONS = {
   'alert-triangle': TriangleAlertIcon,
   bell: BellRingIcon,
@@ -27,7 +26,6 @@ const ICONS = {
   sparkles: SparklesIcon,
   wrench: WrenchIcon,
 }
-// Same rule as events: only what needs attention carries color.
 const KIND_SEVERITY = { critical: 'danger', security: 'danger', compliance: 'warning', warning: 'warning', maintenance: 'warning' }
 const KIND_LABELS = {
   critical: m.employer_workspace_announcement_kind_critical(),
@@ -49,7 +47,6 @@ function AnnouncementCta({ cta }) {
     : <TextLink to={target.url} className="text-[13px] font-semibold">{cta.label}</TextLink>
 }
 
-/** One admin announcement: what kind it is, the message and its call to action. */
 function AnnouncementRow({ item }) {
   return (
     <EventRow
@@ -70,7 +67,6 @@ function AnnouncementRow({ item }) {
   )
 }
 
-/** Live announcements pinned above the notifications of the "All" view. */
 export function PinnedAnnouncements({ items }) {
   if (!items.length) return null
   return (
@@ -81,7 +77,6 @@ export function PinnedAnnouncements({ items }) {
   )
 }
 
-/** The "System" group: every announcement of the last 90 days. */
 export function AnnouncementHistory({ items }) {
   return (
     <div className="pb-1">

@@ -34,7 +34,6 @@ const account = {
   status_enforcement: { requires_resource_review: false },
 }
 
-// Nơi dùng thật vẽ nút theo `available`; harness vẽ mỗi thao tác một nút để bấm.
 const LABELS = {
   suspend: 'Tạm khóa tài khoản',
   reactivate: 'Mở lại tài khoản',

@@ -7,7 +7,6 @@ import { copyText, linkLabel } from '../lib/channel-kinds'
 
 const QR_SIZE = 168
 
-// Mã QR vẽ bằng thư viện tải lười thành ảnh PNG (dùng luôn cho nút tải).
 function useQrImage(url) {
   const [image, setImage] = useState({ url: '', src: '' })
   useEffect(() => {
@@ -23,10 +22,6 @@ function useQrImage(url) {
   return image.url === url ? image.src : ''
 }
 
-/**
- * Mọi link theo dõi của kênh (trang chiến dịch, trang công ty, từng tin) và mã QR của một link.
- * Bấm hay quét link nào cũng được tính cho kênh này.
- */
 export default function ChannelLinksTab({ channel }) {
   const [qrKey, setQrKey] = useState(channel.links[0]?.key)
   const qrLink = channel.links.find((link) => link.key === qrKey) || channel.links[0]

@@ -1,10 +1,6 @@
 import { cx } from '@/shared/lib/cx'
 import './layout.css'
 
-/**
- * Ô số liệu trên đầu danh sách. Có `onChange` thì mỗi ô là nút lọc (`aria-pressed`).
- * `items`: `[{ key, value, label, count, icon?, hint? }]`.
- */
 export default function StatTiles({ items = [], value, onChange, ariaLabel, className }) {
   return (
     <div className={cx('ds-stat-tiles', className)} role={onChange ? 'group' : undefined} aria-label={ariaLabel}>

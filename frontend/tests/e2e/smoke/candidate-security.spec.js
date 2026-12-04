@@ -11,7 +11,6 @@ const OAUTH_CANDIDATE = {
   job_preferences_configured: true,
 }
 
-// Catch-all like candidate.spec: protected account pages need the session mocks to win.
 async function mockSecurityApi(page) {
   let codeRequests = 0
   const bodies = {

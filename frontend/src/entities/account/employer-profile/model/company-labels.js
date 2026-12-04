@@ -1,6 +1,3 @@
-// Nhãn tiếng Việt cho các enum của hồ sơ nhà tuyển dụng và công ty.
-// Giữ khớp với TextChoices ở `backend/apps/employers/models/company.py`
-// và `membership.py`; cập nhật hai nơi cùng lúc khi thêm giá trị mới.
 import { m } from '@/shared/config/i18n'
 
 export const COMPANY_VALUE_LABELS = {
@@ -39,7 +36,6 @@ export const COMPANY_VALUE_LABELS = {
   },
 }
 
-/** Nhãn hiển thị của một giá trị enum; trả lại nguyên giá trị nếu chưa có nhãn. */
 export function companyValueLabel(field, value) {
   return COMPANY_VALUE_LABELS[field]?.[value] ?? value
 }

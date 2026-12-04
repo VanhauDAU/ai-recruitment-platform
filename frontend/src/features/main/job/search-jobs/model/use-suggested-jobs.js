@@ -5,7 +5,6 @@ import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { getHistory } from './search-history'
 
 export const SUGGESTED_JOBS_LIMIT = 6
-// Trùng tham số khối gợi ý trang chủ để dùng lại cache, không gọi AI thêm lần nữa.
 const RECOMMENDATION_PARAMS = Object.freeze({ page: 1, page_size: 8 })
 export const MATCHING_PATH = '/tai-khoan/viec-lam-phu-hop'
 
@@ -15,11 +14,6 @@ function searchParams(search, by) {
   return params
 }
 
-/**
- * Cột phải của popup, chọn nguồn theo ngữ cảnh:
- * đang gõ → tin khớp từ khóa; ứng viên đăng nhập → gợi ý AI; còn lại → theo lần tìm
- * gần nhất, rồi tin mới nhất. Trả `{ source, jobs, total, query, loading }`.
- */
 export default function useSuggestedJobs({ isOpen, keyword, searchBy }) {
   const { isAuthenticated, user } = useSession()
   const query = useDebouncedValue(keyword.trim(), 250)
@@ -33,7 +27,6 @@ export default function useSuggestedJobs({ isOpen, keyword, searchBy }) {
     staleTime: 60_000,
     placeholderData: keepPreviousData,
   })
-  // Tìm theo tên việc không ra tin (vd. gõ tên công ty) → thử thêm theo cả tên công ty.
   const widen = Boolean(query) && searchBy === 'title' && matches.data?.count === 0 && !matches.isPlaceholderData
   const widerMatches = useQuery({
     queryKey: jobKeys.list(searchParams(query, 'both')),

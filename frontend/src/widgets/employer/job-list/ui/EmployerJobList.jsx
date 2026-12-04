@@ -40,12 +40,10 @@ const STATUS_ICONS = {
   expired: <ClockIcon aria-hidden />,
   closed: <SquareIcon aria-hidden />,
 }
-// `attention` lọc trong tab đang mở; số đếm từ `attention_counts`.
 const ATTENTION_FILTERS = [
   { value: 'unviewed', label: m.employer_job_list_attention_unviewed },
   { value: 'expiring', label: m.employer_job_list_attention_expiring },
 ]
-// Excel chỉ gồm số liệu bảng đã hiện; không có tên ứng viên của ô "Ứng viên gần đây".
 const EXPORT_COLUMNS = [
   { key: 'code', label: m.employer_job_list_csv_code() },
   { label: m.employer_job_list_col_job(), value: jobDisplayTitle },
@@ -58,7 +56,6 @@ const EXPORT_COLUMNS = [
   { label: m.employer_job_list_col_closes(), value: (job) => job.closes_on || job.deadline },
 ]
 
-/** Danh sách tin của công ty: lọc trạng thái, việc cần xử lý, chiến dịch, tìm kiếm và sắp xếp theo cột. */
 export default function EmployerJobList() {
   const list = useListParams({ keys: FILTER_KEYS })
   const { filters } = list
@@ -67,7 +64,6 @@ export default function EmployerJobList() {
   const jobsQuery = useQuery({
     queryKey: jobKeys.employerList(list.params),
     queryFn: () => getEmployerJobPage(list.params),
-    // Giữ dòng và số đếm trên màn khi tab/trang kế tiếp đang tải.
     placeholderData: keepPreviousData,
   })
   const campaignsQuery = useQuery({ queryKey: campaignKeys.options, queryFn: getCampaignOptions, staleTime: 60_000 })
@@ -75,7 +71,6 @@ export default function EmployerJobList() {
   const counts = page?.status_counts
   const hasFilters = list.hasFilters
 
-  // Lần đầu chưa có tin nào: một lời mời đăng tin thay cho bảng trống.
   if (page && !hasFilters && counts?.all === 0) {
     return (
       <EmptyState
@@ -135,7 +130,6 @@ export default function EmployerJobList() {
               aria-label={m.employer_job_list_campaign_aria()}
               options={campaignOptions}
               loading={campaignsQuery.isPending}
-              // Chờ tên chiến dịch tải xong rồi mới hiện giá trị từ URL.
               value={filters.campaign && !campaignsQuery.data ? '' : filters.campaign}
               placeholder={m.employer_job_list_campaign_all()}
               onChange={(campaign) => list.set({ campaign })}

@@ -11,10 +11,6 @@ import './employer-verification.css'
 
 const ILLUSTRATION = 'site/illustrations/employer-verification-v2.webp'
 
-/**
- * Trang xác thực tài khoản NTD: năm bước chuẩn bị hồ sơ; đủ điều kiện thì về bảng tin.
- * Từ 1024px chia đôi: ảnh minh họa nửa trái, danh sách bước nửa phải.
- */
 export default function EmployerVerificationPanel() {
   const navigate = useNavigate()
   const { user } = useSession()

@@ -56,7 +56,6 @@ describe('MobileTabBar', () => {
 
     const sheet = await screen.findByRole('dialog')
     expect(within(sheet).getByRole('button', { name: 'Đăng ký tài khoản' })).toBeInTheDocument()
-    // Đăng nhập mở popup tại chỗ (đóng được) thay vì rời trang sang /login.
     fireEvent.click(within(sheet).getByRole('button', { name: 'Đăng nhập' }))
     expect(promptLogin).toHaveBeenCalledTimes(1)
   })

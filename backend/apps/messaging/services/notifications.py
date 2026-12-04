@@ -365,7 +365,6 @@ def _portal_context(user):
     }
 
 
-# Template email → mức ưu tiên khi ngân sách email trong ngày cạn dần (mã loại = tên template).
 _EMAIL_PRIORITY = {
     'interview_calendar': EmailPriority.TRANSACTIONAL,
     'unread_messages': EmailPriority.BULK,

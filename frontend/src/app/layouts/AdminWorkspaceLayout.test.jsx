@@ -28,7 +28,6 @@ vi.mock('@/entities/system/site-settings', () => ({
 }))
 vi.mock('@/features/admin/account/verify-admin-mfa', () => ({ AdminReauthGate: () => null }))
 vi.mock('@/widgets/common/announcement-strip', () => ({ AnnouncementStrip: () => null }))
-// Không mở WebSocket thật trong jsdom; phần nghe sự kiện có test riêng.
 vi.mock('@/shared/api/use-realtime', () => ({
   useRealtimeEvents: () => {},
   useRealtimeOpen: () => false,
@@ -106,7 +105,6 @@ describe('AdminWorkspaceLayout', () => {
     const content = sidebar().getByRole('button', { name: /Nội dung/ })
     expect(queues).toHaveAttribute('aria-expanded', 'true')
     expect(sidebar().getByRole('link', { name: /^Xác minh tên miền/ })).toHaveAttribute('href', '/quan-tri/nha-tuyen-dung?tab=domain-verification')
-    // Hàng chờ đang trống không chiếm chỗ trên sidebar.
     expect(sidebar().queryByRole('link', { name: /Hậu kiểm nội dung/ })).not.toBeInTheDocument()
 
     await user.click(content)
@@ -124,7 +122,6 @@ describe('AdminWorkspaceLayout', () => {
     await sidebar().findByRole('button', { name: /Cần xử lý/ })
     const rows = [...screen.getByTestId('workspace-sidebar').querySelector('.ds-nav').children]
     const kinds = rows.map((row) => (row.getAttribute('role') === 'separator' ? '|' : row.querySelector('[aria-expanded]') ? 'G' : 'L'))
-    // Tổng quan + Cần xử lý | bốn nhóm dữ liệu liền nhau | Bảo mật, Email và Cấu hình.
     expect(kinds.join('')).toBe('LG|GGGG|LLL')
   })
 
@@ -137,7 +134,6 @@ describe('AdminWorkspaceLayout', () => {
     useSession.mockReturnValue({ user: superuser(), logout: vi.fn() })
     renderLayout()
 
-    // Yêu cầu dữ liệu cá nhân vẫn đếm trên mục Bảo mật, nhưng nhóm Cần xử lý không còn mục nào.
     expect(await within(sidebar().getByRole('link', { name: /^Bảo mật & dữ liệu/ })).findByLabelText('2 mục đang chờ')).toBeInTheDocument()
     expect(sidebar().queryByRole('button', { name: /Cần xử lý/ })).not.toBeInTheDocument()
     expect(sidebar().getByRole('button', { name: /Tin tuyển dụng/ })).toHaveAttribute('aria-expanded', 'false')

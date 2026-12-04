@@ -46,8 +46,6 @@ def build_employer_onboarding_steps(recruiter, *, badge_eligibility=None):
     initial_onboarding = build_employer_initial_onboarding(recruiter)
     company_linked = has_explicit_company_link(recruiter)
     case = getattr(recruiter, 'verification_case', None)
-    # Verification evidence is account-scoped. A recruiter joining an existing
-    # company must never inherit documents uploaded by another recruiter.
     owned_documents = Q(
         verification_case__isnull=True,
         update_request__isnull=True,
@@ -108,10 +106,6 @@ def build_employer_onboarding_steps(recruiter, *, badge_eligibility=None):
         status=CompanyDocument.Status.APPROVED,
     ).exists()
     case_approved = case is not None and case.status == EmployerVerificationCase.Status.APPROVED
-    # A decision that ends or reopens the case voids the evidence for the
-    # checklist: documents keep their per-file "approved" review, but the
-    # recruiter must act again. Workspace readiness still reads
-    # `business_doc_submitted`, so read access is not taken away here.
     case_invalidated = case is not None and case.status in INVALIDATING_CASE_STATUSES
     business_doc_current = has_business_doc and not case_invalidated
     if badge_eligibility is None:
@@ -140,8 +134,6 @@ def build_employer_onboarding_steps(recruiter, *, badge_eligibility=None):
         badge_criteria = {item['key']: item['passed'] for item in badge_eligibility['criteria']}
     steps = {
         **initial_onboarding['steps'],
-        # Account-scoped, never the company badge: a recruiter without a
-        # company (new, or just removed) still has a verified phone.
         'phone_verified': recruiter.has_verified_phone,
         'company_linked': company_linked,
         'business_doc_submitted': has_business_doc,
@@ -156,9 +148,6 @@ def build_employer_onboarding_steps(recruiter, *, badge_eligibility=None):
         'first_job_posted': recruiter.user.posted_jobs.exists(),
     }
     steps['account_ready'] = initial_onboarding['completed']
-    # Xác thực tài khoản hoàn tất sau năm workflow bảo mật/pháp lý đang khả
-    # dụng. Đăng tin đầu tiên là bước kích hoạt sản phẩm riêng và chưa được dùng
-    # để buộc một tài khoản đã xác thực quay lại checklist ở mỗi lần đăng nhập.
     legacy_completed = all(
         [
             steps['account_ready'],

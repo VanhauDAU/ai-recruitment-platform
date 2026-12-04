@@ -44,8 +44,6 @@ REPORT_CONTENT_TYPES = {
 }
 
 
-# PDF chạy Chromium trong worker (queue cv-export), không trong request
-# gunicorn; trạng thái và tệp nằm trong cache theo token, gắn với chiến dịch.
 REPORT_PDF_TTL_SECONDS = 15 * 60
 
 
@@ -171,7 +169,6 @@ def build_xlsx(report):
             name=name, title=f'{title} · {campaign.name}', columns=columns, rows=rows, meta=meta
         )
 
-    # Bỏ tên/mã/thời gian (đã ở khối thông tin) và dòng "Xuất lúc" của bản PDF.
     overview = [(label, _vi_number(value)) for label, value in _overview_rows(report)[3:-1]]
     return build_report_xlsx(
         [

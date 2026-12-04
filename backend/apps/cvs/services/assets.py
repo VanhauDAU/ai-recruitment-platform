@@ -151,7 +151,6 @@ def create_avatar_asset_from_session(*, actor, upload_session_public_id):
             try:
                 private_media_storage().delete(storage_key)
             except Exception:  # noqa: BLE001 - the original error must surface, not the cleanup's
-                # Storage reconciliation removes the orphan later; the log says which one.
                 logger.warning(
                     'Could not delete orphaned CV avatar %s.', storage_key, exc_info=True
                 )
@@ -270,7 +269,6 @@ def readable_asset(*, asset_public_id, token, user):
     from apps.employers.services import ensure_recruiter_candidate_data_access
 
     ensure_recruiter_candidate_data_access(user)
-    # Người đăng tin, hoặc người phỏng vấn / được mời chấm một vòng còn hiệu lực (ADR-0042).
     if (
         not Application.objects.filter(
             cv_reader_scope(user),

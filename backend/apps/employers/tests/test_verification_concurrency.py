@@ -80,8 +80,6 @@ class EmployerVerificationJobPublicationConcurrencyTests(TransactionTestCase):
         )
 
     def _publish_in_thread(self):
-        # Reopening a closed job is a publication: it makes the job public
-        # again behind the same employer gate as the first publish.
         close_old_connections()
         try:
             try:

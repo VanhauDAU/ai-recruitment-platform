@@ -4,7 +4,6 @@ import { m } from '@/shared/config/i18n'
 
 const RecruiterProfileModal = lazy(() => import('./RecruiterProfileModal'))
 
-/** Mở hộp thoại "Hồ sơ NTD nhìn thấy" của một CV; hộp thoại tải trễ. */
 export default function RecruiterProfileButton({ cv, className = '' }) {
   const [open, setOpen] = useState(false)
   return (

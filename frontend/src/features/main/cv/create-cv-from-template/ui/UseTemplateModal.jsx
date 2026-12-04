@@ -25,7 +25,6 @@ function ModalBody({ template, themeColor, locale, onCreated, onRequireLogin }) 
   </div>
 }
 
-// Hộp "Dùng mẫu" ở kho mẫu: lựa chọn giữ trong state (không đổi URL kho mẫu).
 export default function UseTemplateModal({ template, themeColor, open, onClose, onCreated, locale = 'vi-VN', onRequireLogin }) {
   if (!template) return null
   return <Dialog className="[--ds-dialog-width:1200px] !top-6 !max-w-[96vw]" open={open} onClose={onClose} label={template.display_name}>

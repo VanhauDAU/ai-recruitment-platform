@@ -64,7 +64,6 @@ describe('SavedJobsProvider mutations', () => {
       result.current.toggle('job-1', jobSnapshot)
     })
 
-    // mutationFn chạy sau microtask (onMutate async) nhưng khóa pending là đồng bộ
     expect(result.current.pendingJobIds.has('job-1')).toBe(true)
     await waitFor(() => expect(mocks.saveJob).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(result.current.savedIds.has('job-1')).toBe(true))

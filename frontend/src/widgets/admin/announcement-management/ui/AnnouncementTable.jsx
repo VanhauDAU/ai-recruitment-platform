@@ -38,7 +38,6 @@ function RevisionStatus({ item }) {
 
 const count = (value) => formatNumber(value, { fallback: '0' })
 
-/** Lượt hiển thị (số chính) cùng click, CTR và lượt đóng ở dòng phụ. */
 function Performance({ item }) {
   return (
     <div className="flex flex-col text-right">
@@ -50,10 +49,6 @@ function Performance({ item }) {
   )
 }
 
-/**
- * Bảng thông báo, gọn để vừa màn 1280px: loại nằm cùng nhãn surface, chỉ số hiệu quả gộp một ô.
- * Các cột dữ liệu sắp xếp phía server; bấm dòng để mở chi tiết.
- */
 export default function AnnouncementTable({ rows, loading, ordering, onOrderingChange, onOpen }) {
   const columns = [
     { key: 'internal_name', title: 'Thông báo', sortField: 'internal_name', card: 'title', minWidth: 240, render: (item) => <Identity item={item} /> },

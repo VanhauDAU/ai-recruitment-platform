@@ -161,8 +161,6 @@ class EmployerCompanyUnlinkApiTests(APITestCase):
         self.assertEqual(self.case.status, EmployerVerificationCase.Status.DRAFT)
 
     def test_compliance_hold_does_not_block_and_stays_on_the_recruiter(self):
-        # Only a later approval releases the hold, so blocking on it would
-        # leave a revoked recruiter linked forever.
         self.case.status = EmployerVerificationCase.Status.REVOKED
         self.case.save(update_fields=['status', 'updated_at'])
         hold = EmployerComplianceHold.objects.create(
@@ -221,7 +219,6 @@ class EmployerCompanyUnlinkApiTests(APITestCase):
         self.assertEqual(self.recruiter.company_id, self.company.pk)
 
     def test_reason_is_required_on_confirm_and_other_actor_cannot_reuse_target_state(self):
-        # The preview runs as the dialog opens, before a reason is typed.
         blank_preview = self.client.post(
             self.endpoint('company-unlink-impact'),
             {'reason': ''},
@@ -234,8 +231,6 @@ class EmployerCompanyUnlinkApiTests(APITestCase):
             format='json',
         )
         self.assertEqual(missing.status_code, status.HTTP_400_BAD_REQUEST)
-        # The reason is signed into the token: a blank-reason preview cannot
-        # confirm a reason typed afterwards.
         reused = self.client.post(
             self.endpoint('unlink-company'),
             {

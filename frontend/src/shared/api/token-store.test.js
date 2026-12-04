@@ -8,7 +8,6 @@ import {
   subscribeToSessionLogout,
 } from './token-store'
 
-// jsdom mở tại path '/', nên getCurrentPortal() trả về 'main'.
 const MAIN_COOKIE = 'procv_auth_logout_main'
 const EMPLOYER_COOKIE = 'procv_auth_logout_employer'
 
@@ -75,13 +74,11 @@ describe('portal token store', () => {
     const onLogout = vi.fn()
     const unsubscribe = subscribeToSessionLogout(onLogout)
 
-    // Marker của cổng NTD đổi không được đụng phiên cổng ứng viên hiện tại.
     document.cookie = `${EMPLOYER_COOKIE}=logout-employer; Path=/; SameSite=Lax`
     vi.advanceTimersByTime(1000)
     expect(getAccessToken('main')).toBe('candidate-access')
     expect(onLogout).not.toHaveBeenCalled()
 
-    // Marker của chính cổng ứng viên đổi thì xóa phiên ứng viên trên tab này.
     document.cookie = `${MAIN_COOKIE}=logout-main; Path=/; SameSite=Lax`
     vi.advanceTimersByTime(1000)
     expect(getAccessToken('main')).toBeNull()

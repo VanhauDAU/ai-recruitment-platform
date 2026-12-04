@@ -19,7 +19,6 @@ import { Panel, Toolbar } from '@/shared/ui/layout'
 const PAGE_SIZE = 20
 const SOURCES = { builder: m.admin_cv_source_builder, uploaded: m.admin_cv_source_uploaded, imported: m.admin_cv_source_imported }
 const STATUSES = { draft: m.admin_cv_cv_draft, published: m.admin_cv_cv_published, archived: m.admin_cv_cv_archived }
-// Chỉ thông tin quản lý như trên bảng, không có nội dung CV.
 const EXPORT_COLUMNS = [
   { key: 'public_id', label: m.admin_cv_col_cv_id() },
   { key: 'candidate_public_id', label: m.admin_cv_col_candidate_id() },
@@ -34,13 +33,11 @@ const EXPORT_COLUMNS = [
 ]
 const options = (labels, allLabel) => [{ value: '', label: allLabel }, ...Object.entries(labels).map(([value, label]) => ({ value, label: label() }))]
 
-// Xem nội dung và khóa CV đều cần lý do; lý do được ghi nhật ký.
 const REASON_ACTIONS = {
   content: { title: m.admin_cv_view_content_title, submit: m.admin_cv_view_content, hint: m.admin_cv_view_content_hint },
   lock: { title: m.admin_cv_lock_title, submit: m.admin_cv_lock, hint: m.admin_cv_lock_hint, danger: true },
 }
 
-/** CV của ứng viên (chỉ thông tin quản lý): lọc, xem nội dung có lý do, khóa/mở khóa chia sẻ công khai. */
 export default function AdminCvUserCvs() {
   const queryClient = useQueryClient()
   const list = useListParams({ keys: ['q', 'source', 'status', 'import_failed', 'locked'] })

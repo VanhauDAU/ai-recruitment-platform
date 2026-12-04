@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { mockPublicApi } from './helpers'
 
-// Việc làm gần tôi (ADR-0029): GPS giả lập, API giả lập, style VietMap giả (không tải tile thật).
 const ORIGIN = {
   latitude: 15.887,
   longitude: 108.247,
@@ -33,7 +32,6 @@ async function mockNearbyApi(page) {
   await page.route('http://localhost:8000/api/public/site/settings/', (route) => route.fulfill({
     json: { map_style_url: 'https://maps.vietmap.vn/maps/styles/tm/style.json?apikey=e2e', map_attribution: '© VIETMAP' },
   }))
-  // Tile ảnh VietMap giả: PNG 1×1 trong suốt, không gọi mạng thật.
   const tiles = []
   await page.route('https://maps.vietmap.vn/**', (route) => {
     tiles.push(route.request().url())
@@ -67,9 +65,7 @@ test('candidate finds jobs near the current location and widens the radius', { t
 
   await page.getByRole('button', { name: /Dùng vị trí của tôi/ }).click()
   await expect(page.getByRole('heading', { name: 'Việc làm gần tôi tại Đà Nẵng' })).toBeVisible()
-  // Vị trí hiện tại được điền vào ô vị trí, kèm phường gần nhất.
   await expect(page.getByRole('combobox', { name: 'Nhập phường/xã hoặc địa chỉ' }).filter({ visible: true }).first()).toHaveValue('Vị trí của bạn · P. Điện Bàn, Đà Nẵng')
-  // Tọa độ được làm tròn ~110 m trước khi gửi và không lên URL.
   await expect.poll(() => requests.at(-1)).toMatchObject({ lat: '15.887', lng: '108.247', radius_km: '5' })
   expect(page.url()).not.toContain('15.88')
 
@@ -78,7 +74,6 @@ test('candidate finds jobs near the current location and widens the radius', { t
   await expect(page.getByText('3,4 km').first()).toBeVisible()
   const project = test.info().project.name
   if (project.startsWith('mobile')) {
-    // Điện thoại: bán kính là ô chọn, bộ lọc phụ nằm trong bảng trượt.
     await expect(page.locator('.nearby-filter__radius-select')).toContainText('10 km')
     await page.getByRole('button', { name: 'Bộ lọc' }).click()
     await expect(page.getByRole('checkbox', { name: 'Gồm việc làm từ xa' })).toBeVisible()
@@ -89,21 +84,17 @@ test('candidate finds jobs near the current location and widens the radius', { t
   }
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   await expect.poll(overflow).toBe(0)
-  // Phần tràn có thể bị lớp cha cắt (trang không cuộn ngang) nên đo trực tiếp: thẻ việc
-  // làm không được rộng hơn khung lọc phía trên (tên công ty dài, không xuống dòng).
   const cardOverhang = () => page.evaluate(() => {
     const frame = document.querySelector('.nearby-filter').getBoundingClientRect().right
     return Math.max(...[...document.querySelectorAll('.nearby-card')].map((card) => card.getBoundingClientRect().right - frame))
   })
   await expect.poll(cardOverhang).toBeLessThanOrEqual(0.5)
 
-  // Dưới lg danh sách và bản đồ là hai chế độ xem; canvas bản đồ không được đẩy trang rộng ra.
   const mapView = page.getByTitle('Bản đồ', { exact: true })
   const isDesktop = project.startsWith('desktop')
   await expect(mapView).toBeVisible({ visible: !isDesktop })
   if (!isDesktop) await mapView.click()
   await expect(page.locator('.maplibregl-canvas')).toBeVisible()
-  // MapLibre lấy tile ảnh PNG của VietMap (tile vector của họ mã hoá riêng, MapLibre không đọc được).
   await expect.poll(() => tiles.some((url) => /\/maps\/tiles\/tm\/\d+\/\d+\/\d+(@2x)?\.png\?apikey=e2e$/.test(url))).toBe(true)
   await expect.poll(overflow).toBe(0)
 })

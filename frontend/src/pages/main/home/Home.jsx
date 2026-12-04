@@ -23,7 +23,6 @@ import './home-mascot.css'
 import './home-motion.css'
 import { Button, Input } from '@/shared/ui/core'
 
-// Khối dưới màn đầu tách chunk riêng: chỉ tải khi cuộn tới (HomeSection).
 const MarketStats = lazy(() => import('./ui/MarketStats'))
 const FlashBadge = lazy(() => import('./ui/FlashBadge'))
 const CvTemplateShowcase = lazy(() => import('./ui/CvTemplateShowcase'))
@@ -62,13 +61,11 @@ function StatsSlide({ jobCount, categoryCount }) {
 
 export default function Home() {
   const { settings, siteName } = useSiteSettings()
-  // Công tắc khối trang chủ (SiteSetting home_*); thiếu khoá thì hiện như mặc định.
   const show = (key) => settings[key] !== false
   const featuredJobsCount = Number.isInteger(settings.home_featured_jobs_count)
     ? settings.home_featured_jobs_count
     : BEST_JOBS_PAGE_SIZE
   const navigate = useNavigate()
-  // Linh vật chỉ hiện từ desktop (home-mascot.css); không dựng ở màn nhỏ để khỏi tải ảnh.
   const showMascot = useMediaQuery('(min-width: 1024px)')
   const compactSearch = useMediaQuery('(max-width: 767px)')
   const [keyword, setKeyword] = useState('')
@@ -78,7 +75,6 @@ export default function Home() {
   const [searchFocused, setSearchFocused] = useState(false)
   const searchBoxRef = useRef(null)
   const recommendationSummary = useHomeRecommendationSummary()
-  // Dùng chung cache với MarketStats: không tải cả một trang tin chỉ để lấy tổng số.
   const { data: stats } = useQuery({ ...jobQueries.stats(), staleTime: 5 * 60_000 })
   const jobCount = stats?.active_jobs ?? 0
 
@@ -125,8 +121,6 @@ export default function Home() {
   const searchPlaceholder =
     searchBy === 'company' ? 'Tên công ty' : searchBy === 'both' ? 'Vị trí tuyển dụng, tên công ty' : 'Vị trí tuyển dụng'
 
-  // Banner admin cấu hình chạy xoay vòng; chỉ khi không có banner nào đang chạy
-  // mới hiện slide số liệu dự phòng.
   const bannerSlides = banners.length
     ? banners.map((banner, index) => (
         <HeroSlide key={banner.id} banner={banner} personal={recommendationSummary} eager={index === 0} />
@@ -144,7 +138,6 @@ export default function Home() {
           <div className="absolute bottom-[-120px] right-[18%] h-72 w-72 rounded-full home-hero-glow blur-3xl" />
         </div>
         <div className="relative z-10 max-w-6xl mx-auto px-4 pt-6 sm:pt-12 pb-16 text-center">
-          {/* Điện thoại: bỏ huy hiệu số việc + câu phụ cho tiêu đề và ô tìm kiếm lên trên fold. */}
           <div data-enter="0" className="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/12 px-4 py-1.5 text-sm font-semibold home-hero-muted shadow-sm backdrop-blur">
             <FlameIcon />
             {formatNumber(jobCount)} việc làm đang tuyển hôm nay
@@ -168,7 +161,6 @@ export default function Home() {
               ref={searchBoxRef}
               className="relative z-40 rounded-2xl border border-white/20 bg-white/95 p-2.5 shadow-2xl shadow-slate-900/15 backdrop-blur"
             >
-              {/* Điện thoại: từ khoá một hàng, địa điểm + nút kính lúp chung hàng dưới (home-mascot.css). */}
               <div className="home-search-row">
                 <Input
                   size="lg"
@@ -209,7 +201,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Một hàng: vừa thì canh giữa, chật thì vuốt ngang (không xuống dòng). */}
           <div data-enter="3" className="mt-4 max-w-6xl mx-auto overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div className="mx-auto flex w-max items-center gap-1.5 text-left">
               <span className="shrink-0 px-1 text-sm font-semibold home-hero-muted">Gợi ý:</span>

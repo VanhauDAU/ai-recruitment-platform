@@ -40,6 +40,5 @@ export function clearComparisonStorage(storage = browserStorage()) {
   try {
     storage.removeItem(COMPARISON_STORAGE_KEY)
   } catch {
-    // Storage có thể bị chặn; state trong memory vẫn hoạt động.
   }
 }

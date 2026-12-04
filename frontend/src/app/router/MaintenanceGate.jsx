@@ -7,11 +7,6 @@ import { isAdminPath } from '@/shared/config/portals'
 
 const MaintenanceScreen = lazy(() => import('./MaintenanceScreen'))
 
-/**
- * Chế độ bảo trì (ADR-0026): cổng ứng viên và nhà tuyển dụng thấy màn bảo trì,
- * cổng quản trị vẫn dùng được để tắt nó. Bật theo cấu hình công khai hoặc khi
- * API trả 503 `code=maintenance`.
- */
 export default function MaintenanceGate({ children }) {
   const { pathname } = useLocation()
   const { settings, siteName } = useSiteSettings()

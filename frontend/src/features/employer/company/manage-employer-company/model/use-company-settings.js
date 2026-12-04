@@ -17,16 +17,10 @@ const EMPTY_CATALOGS = { business_types: [], company_sizes: [], markets: [], tar
 const NO_INDUSTRIES = []
 const COMPANY_STEP_ROUTE = `${EMPLOYER_COMPANY_SETTINGS_URL}?update=true`
 
-/** Bước xác thực kế tiếp sau "liên kết công ty" (bỏ chính trang này). */
 export function nextVerificationStep(profile) {
   return resolveEmployerVerificationState(profile).getNextStepAfter('company_linked', { excludeRoute: COMPANY_STEP_ROUTE })
 }
 
-/**
- * Dữ liệu của trang cài đặt công ty và việc làm mới sau mỗi thay đổi. Vừa liên kết xong
- * (chọn hoặc tạo công ty): đang trong luồng xác thực thì chuyển thẳng sang bước kế tiếp, không
- * thì bật `justLinked` để trang báo bước tiếp theo.
- */
 export function useCompanySettings() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -59,7 +53,6 @@ export function useCompanySettings() {
       navigate(nextStep ? nextStep.flowTo : EMPLOYER_VERIFY_URL, { replace: true })
       return
     }
-    // Link "bước công ty" mang `?update=true`: vừa liên kết thì ở chế độ xem, không mở form sửa.
     setSearchParams((params) => {
       params.delete('update')
       return params

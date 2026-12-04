@@ -86,7 +86,7 @@ class CompanyImageUploadView(APIView):
     throttle_scope_methods = ('POST',)
     permission_classes = [IsEmployer]
     parser_classes = [parsers.JSONParser, parsers.MultiPartParser]
-    kind = ''  # 'logo' | 'cover' | 'gallery'
+    kind = ''
 
     @extend_schema(
         summary='Upload ảnh công ty vào storage nội bộ',

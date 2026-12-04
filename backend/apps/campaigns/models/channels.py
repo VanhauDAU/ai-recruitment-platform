@@ -63,7 +63,6 @@ class CampaignChannel(models.Model):
     label = models.CharField(max_length=120)
     code = models.CharField(max_length=16, unique=True, default=generate_channel_code)
     target = models.CharField(max_length=10, choices=Target.choices, default=Target.LANDING)
-    # Jobs the current post advertises; empty means every open job of the campaign.
     jobs = models.ManyToManyField('jobs.Job', blank=True, related_name='campaign_channels')
     content = models.JSONField(default=dict, blank=True)
     content_source = models.CharField(

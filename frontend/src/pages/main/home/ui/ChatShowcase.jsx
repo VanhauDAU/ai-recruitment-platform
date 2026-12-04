@@ -18,13 +18,11 @@ export default function ChatShowcase({
   const [count, setCount] = useState(0)
   const [typingSide, setTypingSide] = useState(null)
   const timers = useRef([])
-  // Đổi kịch bản: phát lại từ đầu ngay trong lần vẽ này.
   const [playing, setPlaying] = useState(messages)
   if (playing !== messages) {
     setPlaying(messages)
     setCount(0)
   }
-  // Giảm chuyển động: hiện đủ hội thoại, không phát.
   const shownCount = reducedMotion ? messages.length : count
 
   useEffect(() => {
@@ -80,7 +78,6 @@ export default function ChatShowcase({
             : 'border-[var(--brand-primary)]/20 bg-white shadow-[var(--brand-primary)]/5 text-gray-800'
         }`}
       >
-        {/* Header */}
         <div
           className={`flex items-center gap-2.5 px-4 py-3 ${
             dark ? 'border-b border-white/10 bg-white/[0.03]' : 'border-b border-gray-50 bg-gray-50/50'
@@ -109,7 +106,6 @@ export default function ChatShowcase({
           )}
         </div>
 
-        {/* Messages */}
         <div className="flex h-[250px] flex-col justify-end gap-2.5 px-4 py-4 overflow-hidden">
           {messages.slice(0, shownCount).map((item, i) => (
             <Bubble key={`${i}-${item.from}`} from={item.from} text={item.text} dark={dark} />

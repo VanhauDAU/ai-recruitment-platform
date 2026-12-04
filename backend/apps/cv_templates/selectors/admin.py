@@ -19,7 +19,6 @@ SAMPLE_CONTENT_FILTERS = {
     'band': 'experience_band',
     'status': 'status',
 }
-# Trang trạng thái chỉ cần các lượt gần đây của một lô.
 SAMPLE_GENERATION_LIMIT = 200
 
 
@@ -42,7 +41,6 @@ def template_version(template, pk):
 
 
 def admin_categories_queryset():
-    # Số mẫu đang dùng; mục đang dùng không xóa được.
     return CvCategory.objects.annotate(template_count=Count('template_links')).order_by(
         'category_type', 'sort_order', 'name'
     )

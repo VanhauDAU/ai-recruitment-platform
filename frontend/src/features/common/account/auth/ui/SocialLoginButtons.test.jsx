@@ -76,7 +76,6 @@ describe('SocialLoginButtons OAuth popup', () => {
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches })))
   }
 
-  // Giả lập trang callback trong popup: nghe ack rồi phát kết quả.
   function popupChannel() {
     const channel = new BroadcastChannel(OAUTH_POPUP_CHANNEL)
     channel.acks = []

@@ -15,7 +15,6 @@ def company_follow_state(*, company, candidate):
         .values_list('follower_count', 'own_notify_new_jobs')
         .get()
     )
-    # The subquery is NULL exactly when the candidate has no follow row.
     return {
         'following': notify_new_jobs is not None,
         'notify_new_jobs': bool(notify_new_jobs),

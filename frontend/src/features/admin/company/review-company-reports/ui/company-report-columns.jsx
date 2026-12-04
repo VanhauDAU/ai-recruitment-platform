@@ -8,7 +8,6 @@ import { adminPath } from '@/shared/config/portals'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Badge, Button, IconButton, TextLink } from '@/shared/ui/core'
 
-/** Cột Excel của hàng chờ báo cáo công ty: chữ thuần, cùng nhãn với bảng. */
 export const COMPANY_REPORT_EXPORT_COLUMNS = [
   { label: m.admin_report_csv_company(), value: (report) => report.company?.display_name },
   { key: 'reason_label', label: m.admin_report_csv_reason() },
@@ -22,10 +21,6 @@ export const COMPANY_REPORT_EXPORT_COLUMNS = [
   { key: 'resolution_note', label: m.admin_report_csv_note() },
 ]
 
-/**
- * Cột của hàng chờ báo cáo công ty. `sortField` là field ordering gửi lên máy chủ;
- * `origin` giúp trang chi tiết công ty quay lại đúng bộ lọc.
- */
 export function companyReportColumns({ origin, busy, onDecide, onFilterCompany }) {
   const decide = (report, action, label, Icon, props) => (
     <IconButton label={label} size="sm" variant="secondary" disabled={busy} onClick={() => onDecide(report, action)} {...props}>
@@ -62,7 +57,6 @@ export function companyReportColumns({ origin, busy, onDecide, onFilterCompany }
       title: 'Báo cáo',
       sortField: 'reason',
       minWidth: 260,
-      // Phần liên quan, mô tả và người báo cáo đi kèm lý do để bảng vừa màn 1280px.
       render: (report) => (
         <div className="grid min-w-0 max-w-[26rem] gap-0.5">
           <span className="font-medium">
@@ -96,7 +90,6 @@ export function companyReportColumns({ origin, busy, onDecide, onFilterCompany }
       key: 'actions',
       align: 'right',
       card: 'plain',
-      // Báo cáo chờ thì kết luận; kết luận nào cũng gỡ được để báo cáo quay lại hàng chờ.
       render: (report) => (report.status === 'pending' ? (
         <div className="flex justify-end gap-1">
           {decide(report, 'uphold', 'Xác nhận vi phạm', CheckIcon, { danger: true })}

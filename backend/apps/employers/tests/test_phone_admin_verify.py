@@ -29,8 +29,6 @@ def run(email, *, phone='0912345678', reason='Gọi xác nhận với chủ tài
 
 class VerifyEmployerPhoneCommandTests(TestCase):
     def setUp(self):
-        # call_command không tự đặt ngôn ngữ: test chạy trước để lại 'en' thì thông báo
-        # lỗi ra tiếng Anh (fail theo thứ tự shard trên CI).
         self.enterContext(translation.override('vi'))
         self.user, self.recruiter = make_recruiter('ntd@example.com', phone_verified=False)
         self.admin = User.objects.create_user(

@@ -6,15 +6,9 @@ import { getIntlLocale, m } from '@/shared/config/i18n'
 import { formatDistance, haversineKm } from '@/shared/lib/geo'
 import WorkplaceMap from './WorkplaceMap'
 
-// Các khối hiển thị nhỏ của "Chi tiết tin tuyển dụng" — nhận view-model đã
-// nhóm sẵn từ API detail (requirement_tags, benefit_tags, workplace_groups…)
-// thay vì tự suy luận từ dữ liệu thô.
-
-const COLLAPSED_MAX_HEIGHT = 96 // ≈ 3 dòng tag trên mobile
+const COLLAPSED_MAX_HEIGHT = 96
 const MAX_VISIBLE_WORKPLACES = 3
 
-// Tiêu đề mục con trong "Chi tiết tin tuyển dụng": thanh dọc trái cùng tông với tiêu đề h2 của thẻ,
-// mảnh hơn một chút cho cân với cỡ chữ nhỏ hơn.
 export function SectionHeading({ children }) {
   return <h3 className="mb-3 border-l-[3px] border-[var(--brand-primary)] pl-2.5 text-sm font-bold text-slate-800">{children}</h3>
 }
@@ -136,7 +130,6 @@ function distanceFromOrigin(origin, address) {
   return m.candidate_nearby_distance_from_you({ distance: formatDistance(haversineKm(origin, address), getIntlLocale()) })
 }
 
-/** Giữ tối đa `limit` địa chỉ đầu tiên (theo thứ tự nhóm), bỏ nhóm không còn địa chỉ. */
 function firstWorkplaces(groups, limit) {
   const visible = []
   let remaining = limit

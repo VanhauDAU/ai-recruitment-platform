@@ -63,7 +63,6 @@ class RecruiterDeletionApiTests(APITestCase):
         self.assertEqual(row['status'], Status.REJECTED)
         self.assertEqual(row['submitted_cv_title'], 'Workspace CV')
         self.assertIsNone(row['submitted_cv_version_public_id'])
-        # The library CV is still theirs to delete.
         permanently_delete_cv(cv=self.cv, actor=self.candidate)
 
     def test_open_or_unannounced_applications_are_skipped(self):

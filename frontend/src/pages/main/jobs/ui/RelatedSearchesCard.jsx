@@ -1,6 +1,4 @@
 import { SearchIcon } from 'lucide-react'
-// Chèn giữa danh sách kết quả (kiểu TopCV "Ứng viên cũng tìm kiếm"): các từ
-// khóa cùng nhánh nghề với danh mục đang lọc; bấm là chạy tìm kiếm ngay.
 export default function RelatedSearchesCard({ terms, onSelect }) {
   if (!terms.length) return null
   return (

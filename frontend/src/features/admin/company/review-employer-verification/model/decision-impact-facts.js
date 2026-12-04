@@ -8,7 +8,6 @@ const TAX_STATUS_LABELS = {
   invalid: 'Bằng chứng không hợp lệ',
 }
 
-/** Decision / lifecycle impact → one-line facts and notes for ImpactFacts. */
 export function decisionImpactFacts(impact, { lifecycle = false } = {}) {
   if (!impact) return { facts: [], notes: [] }
   const resources = impact.resources || impact.verification_hold_impact || {}

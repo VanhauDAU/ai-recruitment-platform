@@ -6,14 +6,12 @@ import { savedJobsKeys } from '../api/saved-jobs.keys'
 const withoutJob = (items, publicId) => items.filter((item) => item.job_detail?.public_id !== publicId)
 
 export default function useToggleSavedJob({ candidateKey, items, publish }) {
-  // Ref chặn double-click gửi trùng request trước khi state kịp re-render.
   const pendingJobIdsRef = useRef(new Set())
   const [pendingJobIds, setPendingJobIds] = useState(() => new Set())
   const [saveSuccess, setSaveSuccess] = useState(null)
   const [error, setError] = useState(null)
   const queryClient = useQueryClient()
 
-  // Đổi tài khoản: bỏ trạng thái chờ/lỗi của tài khoản cũ ngay trong lần vẽ này.
   const [stateOwner, setStateOwner] = useState(candidateKey)
   if (stateOwner !== candidateKey) {
     setStateOwner(candidateKey)
@@ -76,7 +74,6 @@ export default function useToggleSavedJob({ candidateKey, items, publish }) {
     try {
       await mutation.mutateAsync({ publicId, saved, jobSnapshot })
     } catch {
-      // lỗi đã được onError xử lý (rollback + setError); nuốt để `toggle` không ném lỗi
     }
   }, [candidateKey, items, mutation])
 

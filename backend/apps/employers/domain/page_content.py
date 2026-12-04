@@ -17,7 +17,6 @@ URL_MAX_LENGTH = 500
 HEADLINE_MAX_LENGTH = 160
 BENEFIT_LIMIT = 8
 OFFICE_LIMIT = 10
-# Same cap the media endpoints and the update pipeline enforce.
 GALLERY_LIMIT = 10
 
 
@@ -26,7 +25,6 @@ class SocialNetwork:
     key: str
     label: str
     placeholder: str
-    # Registrable domains; any subdomain (m., vn., www.) is accepted too.
     hosts: tuple
 
 

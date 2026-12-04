@@ -32,26 +32,21 @@ def lock_reason(conversation, role, *, application=None, blocked=None, status=No
     if not is_account_accessible(conversation.candidate):
         return LockedReason.ACCOUNT
     if not recruiter_on_duty(recruiter, conversation.company_id):
-        # Bàn giao xong thì hội thoại theo người phụ trách mới và mở lại.
         return LockedReason.HANDOVER
     if blocked is None:
         blocked = is_candidate_blocked(
             company_id=conversation.company_id, candidate_id=conversation.candidate_id
         )
     if blocked:
-        # Ứng viên không được biết mình bị chặn (luật chặn theo công ty).
         return LockedReason.UNAVAILABLE if role == Role.CANDIDATE else LockedReason.BLOCKED
     if conversation.blocked_by(role):
         return LockedReason.BLOCKED_BY_ME
     peer = Role.RECRUITER if role == Role.CANDIDATE else Role.CANDIDATE
     if conversation.blocked_by(peer):
-        # Bên bị chặn chỉ thấy câu trung lập, như chặn theo công ty.
         return LockedReason.UNAVAILABLE
     if application is not None and application.status == Application.Status.WITHDRAWN:
         return LockedReason.WITHDRAWN
     if application is not None:
-        # Theo trạng thái đã báo ứng viên, nên NTD vẫn hoàn tác được trong 15 giây
-        # mà hội thoại không đóng sớm.
         status = status or visible_status(application)
         if status == Application.Status.REJECTED:
             return LockedReason.CLOSED

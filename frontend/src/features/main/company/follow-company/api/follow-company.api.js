@@ -5,7 +5,6 @@ export async function getCompanyFollow(publicId, { signal } = {}) {
   return data
 }
 
-/** PUT idempotent: `{}` để theo dõi, `{ notify_new_jobs }` để đổi lựa chọn nhận email. */
 export async function followCompany(publicId, payload = {}) {
   const { data } = await api.put(`/public/companies/${publicId}/follow/`, payload)
   return data

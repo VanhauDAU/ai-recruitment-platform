@@ -58,7 +58,6 @@ const COLUMNS = [
   },
 ]
 
-/** Sự kiện đăng nhập, throttle, từ chối quyền… toàn hệ thống (superuser). */
 export default function SecurityEventTable({ list }) {
   const query = useQuery({
     queryKey: securityEventKeys.list(list.params),

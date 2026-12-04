@@ -1,6 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
-// QueryClient mới cho mỗi test: không retry, không cache chéo giữa các test.
 export function createTestQueryClient() {
   return new QueryClient({
     defaultOptions: {

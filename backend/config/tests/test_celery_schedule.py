@@ -29,7 +29,6 @@ class BeatScheduleContractTests(SimpleTestCase):
                 self.assertTrue(1 <= hour <= 5 and hour not in {3, 4}, (hour, minute))
                 self.assertNotIn((hour, minute), slots, 'hai job trùng giờ')
                 slots.add((hour, minute))
-        # Không còn job "mỗi 86400 giây": mốc đó trôi theo giờ deploy.
         self.assertFalse(
             [
                 name

@@ -1,7 +1,3 @@
-/* Preview, editor và trang in PDF (cv-print.html) dùng chung các quy tắc này:
-   PDF được Chromium in từ đúng DOM của renderer, không có renderer thứ hai. */
-
-/* Bố cục layout (registry cv-layouts.json) */
 .cv-row {
   column-gap: 6mm;
 }
@@ -10,7 +6,6 @@
   margin-top: 5mm;
 }
 
-/* Thân CV kéo hết chiều cao trang để nền cột phụ chạy tới chân trang. */
 .cv-row[data-cv-row='body'] {
   flex: 1 1 auto;
 }
@@ -31,14 +26,10 @@
   padding: var(--cv-page-margin);
 }
 
-/* Dải màu tràn sát mép giấy. Lề âm đặt trên HÀNG (phần tử flex của trang), không
-   đặt trên vùng (phần tử grid): chế độ in PDF của Chromium dàn sai lề âm của phần
-   tử grid và làm dải màu đè lên nội dung bên dưới. */
 .cv-row[data-cv-row='top']:has(> .cv-region--band) {
   margin: calc(-1 * var(--cv-page-margin)) calc(-1 * var(--cv-page-margin)) 0;
 }
 
-/* Cột phụ dải màu ở cạnh trái chạy suốt chiều cao trang; vùng còn lại giữ lề trang. */
 .cv-row[data-cv-row='body']:first-child:has(> .cv-region--band:first-child) {
   margin: calc(-1 * var(--cv-page-margin));
 }
@@ -52,8 +43,6 @@
   color: inherit !important;
 }
 
-/* Ô sửa inline (editor) chỉ hiện khung khi rê chuột hoặc đang gõ, kể cả trên vùng
-   nền màu. Trên dải màu: rê chuột phủ trắng nhẹ, đang gõ nền trắng nên chữ tối. */
 .cv-region [contenteditable]:not(:hover, :focus) {
   background: transparent !important;
   border-color: transparent !important;
@@ -71,8 +60,6 @@
   color: #0f172a !important;
 }
 
-/* Ô chọn của editor (trường riêng, bậc học) trên dải màu: không viền, thẻ đã
-   chọn nền trắng mờ để chữ trắng vẫn đọc được. */
 .cv-region--band .ds-control,
 .cv-region--band .ds-control :is(div, span) {
   border-color: transparent !important;
@@ -94,8 +81,6 @@
   background: rgb(255 255 255 / 0.35) !important;
 }
 
-/* Vùng xếp ngang (header): ảnh | tên + chức danh | liên hệ. Trong editor các
-   section nằm trong `.cv-region-body` (vùng thả kéo) nên áp cùng quy tắc. */
 .cv-region--inline,
 .cv-region--inline > .cv-region-body {
   align-items: center;
@@ -127,7 +112,6 @@
   flex: 0 0 auto;
 }
 
-/* Biến thể timeline: kinh nghiệm, học vấn, dự án thành dòng thời gian. */
 [data-cv-variant='timeline'] :is([data-section-key='experience'], [data-section-key='education'], [data-section-key='projects']) [data-cv-item-id] {
   border-left: 2px solid color-mix(in srgb, var(--cv-theme) 35%, transparent);
   padding-left: 5mm;
@@ -145,7 +129,6 @@
   width: 2.4mm;
 }
 
-/* Biến thể compact: khoảng cách hẹp cho CV nhiều nội dung. */
 [data-cv-variant='compact'] .cv-document-preview__section {
   margin-bottom: 3mm;
 }
@@ -159,8 +142,6 @@
   overflow-wrap: anywhere;
 }
 
-/* The editable contact list must flow exactly like the printed one so the
-   editor header keeps the same height as the exported A4 header. */
 .cv-document-preview__contact,
 .cv-contact-list {
   display: grid;
@@ -168,8 +149,6 @@
   gap: 0.25rem 0.75rem;
 }
 
-/* Editor chrome is an overlay: it never changes the A4 document's spacing.
-   The active color comes from the selected template, not a separate green UI. */
 .cv-editor-section,
 .cv-editor-item {
   transition: background-color 150ms ease, box-shadow 150ms ease;
@@ -191,8 +170,6 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--cv-theme) 55%, transparent);
 }
 
-/* Keep the section outline while working inside an entry, but drop the extra
-   fill so the hovered entry stays the single highlighted surface. */
 .cv-editor-section:has(.cv-editor-item:hover),
 .cv-editor-section:has(.cv-editor-item[data-active='true']):not(:hover) {
   background: transparent;
@@ -218,10 +195,6 @@
   opacity: 1;
 }
 
-/* One toolbar at a time: the entry chrome wins over the section chrome, and
-   chrome yields to the floating format toolbar while the user types. A
-   deliberate hover still reveals the chrome — its off-content placement means
-   it never covers the text being edited. */
 .cv-editor-section:has(.cv-editor-item:hover) .cv-section-toolbar,
 .cv-editor-section:has([contenteditable]:focus):not(:hover) .cv-section-toolbar,
 .cv-editor-item:has([contenteditable]:focus):not(:hover) .cv-item-toolbar {
@@ -238,7 +211,6 @@
   }
 }
 
-/* In: mỗi trang A4 đã được renderer chia sẵn nên in đúng một tờ, không co giãn. */
 @media print {
   @page {
     size: A4;
@@ -272,8 +244,6 @@
   }
 }
 
-/* Lớp đo của editor: bản in dựng ẩn ngoài màn hình (vẫn có layout thật) để chia
-   trang builder đúng như PDF. Không dùng display:none (mất kích thước). */
 .cv-document-preview__print-layer {
   left: -100000px;
   pointer-events: none;

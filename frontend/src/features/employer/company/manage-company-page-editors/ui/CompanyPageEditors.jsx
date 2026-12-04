@@ -20,10 +20,8 @@ function grantedLabel(grant) {
     .join(' ')
 }
 
-// `display_name` có thể rỗng: lùi về email đã che.
 const memberName = (member) => member.display_name || member.email_masked || m.employer_company_editors_member_fallback()
 
-/** Danh sách thành viên công ty và quyền biên tập trang công ty; chỉ chủ sở hữu đã xác thực dùng được. */
 export default function CompanyPageEditors() {
   const queryClient = useQueryClient()
   const query = useQuery({
@@ -36,7 +34,6 @@ export default function CompanyPageEditors() {
   )
   const failed = (error, fallback) => {
     toast.error(getApiErrorMessage(error, fallback))
-    // Lỗi thường do trạng thái thành viên đã đổi (hết xác thực, đã được cấp).
     query.refetch()
   }
   const grant = useMutation({

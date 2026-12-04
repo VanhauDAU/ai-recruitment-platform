@@ -30,9 +30,6 @@ class DocxLimits:
     max_compression_ratio: float
 
 
-# Đường cũ (multipart trực tiếp, không qua quét) giải nén đồng bộ trong web
-# process bằng python-docx, nên trần chặt hơn pipeline upload: CV/DPA thật chỉ
-# vài chục mục và vài MB XML.
 LEGACY_DOCX_LIMITS = DocxLimits(
     max_entries=300,
     max_uncompressed_bytes=30 * 1024 * 1024,

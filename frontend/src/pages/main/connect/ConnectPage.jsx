@@ -16,23 +16,16 @@ import ConnectTabBar from './ui/ConnectTabBar'
 import { CONNECT_TABS } from './ui/connect-tabs'
 import './ui/connect-tabs.css'
 
-/**
- * ProCV Connect of the candidate: a compact full-height page outside the site chrome.
- * Phones get a floating tab bar (chats, applied jobs, notifications, account) while no
- * conversation is open; the tab lives in `?tab=` so Back returns to it.
- */
 export default function ConnectPage() {
   const { conversationId } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
   const [sharingCv, setSharingCv] = useState(null)
   const phone = !useMediaQuery('(min-width: 768px)')
   const { user, logout } = useSession()
-  // Toast + chuông cho tin của hội thoại khác (trang này không có header chung).
   const unreadChats = useConnectUnreadCount('candidate', { enabled: useSiteSettings().settings.connect_enabled === true })
   const requested = searchParams.get('tab')
   const tab = CONNECT_TABS.some((item) => item.key === requested) ? requested : 'chats'
   const tabs = phone && !conversationId
-  // Đang ở trong chat: tab Thông báo chỉ có thông báo của ProCV Connect (lịch phỏng vấn).
   const notifications = useCandidateNotifications({ open: tabs && tab === 'notifications', scope: 'connect' })
   const selectTab = (key) => setSearchParams(key === 'chats' ? {} : { tab: key }, { replace: true })
   const title = tabs && tab !== 'chats' ? CONNECT_TABS.find((item) => item.key === tab).label() : m.connect_title()
@@ -64,7 +57,6 @@ export default function ConnectPage() {
             conversationId={conversationId}
             emptyListHint={m.connect_candidate_empty_list()}
             contextTitle={m.connect_candidate_context_title()}
-            // Trên điện thoại việc đã ứng tuyển là một tab riêng, không cần nút mở ngăn kéo ở danh sách.
             contextWithoutConversation={!phone}
             renderContext={() => <AppliedJobsPanel activeId={conversationId} />}
             attachItems={(conversation) => [

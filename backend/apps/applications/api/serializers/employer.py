@@ -22,30 +22,24 @@ class ApplicationSerializer(serializers.ModelSerializer):
     candidate_account_status = serializers.CharField(source='candidate.status', read_only=True)
     candidate_account_restricted = serializers.SerializerMethodField()
     cv_title = serializers.CharField(source='cv.title', read_only=True)
-    # Campaign channel that brought the candidate; empty for organic applications.
     campaign_channel_label = serializers.CharField(
         source='campaign_channel.label', read_only=True, default=''
     )
     submitted_cv_version = serializers.CharField(
         source='submitted_cv_version.public_id', read_only=True
     )
-    # Nộp bằng tệp tải lên: trình xem tải tệp song song với bản CV thay vì chờ nó.
     submitted_cv_has_file = serializers.SerializerMethodField()
     available_decisions = serializers.SerializerMethodField()
     candidate_blocked = serializers.BooleanField(read_only=True, default=False)
     in_talent_pool = serializers.BooleanField(read_only=True, default=False)
     mass_apply_signal = serializers.SerializerMethodField()
     submission_number = serializers.IntegerField(read_only=True, default=1)
-    # Số hồ sơ hiện tại của ứng viên vào các tin của NTD này (gồm hồ sơ này).
     candidate_open_jobs = serializers.IntegerField(read_only=True, default=1)
     last_reminded_at = serializers.DateTimeField(read_only=True, default=None)
-    # Mức phù hợp do AI chấm trên bản CV đã nộp. Cả ba rỗng khi tính năng tắt; điểm và
-    # mức chỉ có khi `ai_match_status = ready`.
     ai_match_score = serializers.IntegerField(read_only=True, default=None, allow_null=True)
     ai_match_level = serializers.CharField(read_only=True, default=None, allow_null=True)
     ai_match_status = serializers.SerializerMethodField()
     next_interview = serializers.SerializerMethodField()
-    # Nơi làm mong muốn ứng viên chọn khi nộp (đã prefetch ở danh sách).
     preferred_location_names = serializers.SerializerMethodField()
 
     class Meta:
@@ -130,7 +124,6 @@ class PreviousSubmissionSerializer(serializers.ModelSerializer):
     """An earlier, replaced submission: what it was and how it ended, read-only."""
 
     status_label = serializers.CharField(source='get_status_display', read_only=True)
-    # A resubmission restarts at "Mới"; this keeps how far the earlier one got.
     furthest_stage = serializers.SerializerMethodField()
 
     FURTHEST_STAGE_FIELDS = (

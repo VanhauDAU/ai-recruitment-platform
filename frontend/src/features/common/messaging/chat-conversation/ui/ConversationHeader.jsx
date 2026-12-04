@@ -2,7 +2,6 @@ import { ArrowLeftIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { Avatar, IconButton } from '@/shared/ui/core'
 
-/** Counterpart and job of the open conversation; `onBack` shows the mobile back button. */
 export default function ConversationHeader({ conversation, onBack, extra }) {
   const { counterpart = {}, job = {}, application } = conversation
   const name = counterpart.name || m.connect_counterpart_fallback()

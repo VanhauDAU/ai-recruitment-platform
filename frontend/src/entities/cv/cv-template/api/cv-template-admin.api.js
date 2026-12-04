@@ -1,7 +1,5 @@
 import api from '@/shared/api/client'
 
-// API cổng quản trị Mẫu CV (CVT-4). Thư viện, vị trí, trường riêng, nội dung mẫu
-// dùng chung một khuôn CRUD; các thao tác đặc thù là hàm riêng bên dưới.
 const BASE = '/admin'
 const results = (data) => (Array.isArray(data) ? data : data?.results || [])
 const read = async (path, params) => (await api.get(`${BASE}${path}`, { params })).data
@@ -36,7 +34,6 @@ export const getAdminCvTemplate = (publicId) => read(`/cv-templates/${publicId}/
 export const getAdminCvPosition = (publicId) => read(`/cv-positions/${publicId}/`)
 export const getAdminCvOverview = () => read('/cv-stats/overview/')
 
-// Trang chỉnh sửa template
 export const createAdminTemplateVersion = (templateId, payload = {}) => write('post', `/cv-templates/${templateId}/versions/`, payload)
 export const configureAdminTemplateVersion = (templateId, versionId, payload) => write('patch', `/cv-templates/${templateId}/versions/${versionId}/config/`, payload)
 export const setAdminTemplateColors = (templateId, colorIds, defaultColorId) => write('put', `/cv-templates/${templateId}/colors/`, { color_public_ids: colorIds, default_color_public_id: defaultColorId })
@@ -53,7 +50,6 @@ export const duplicateAdminTemplate = (templateId) => write('post', `/cv-templat
 export const reorderAdminTemplates = (publicIds) => write('post', '/cv-templates/reorder/', { public_ids: publicIds })
 export const setAdminTemplateVisibility = (templateId, visible) => write('post', `/cv-templates/${templateId}/lifecycle/`, { status: visible ? 'published' : 'archived' })
 
-// Vị trí và nội dung mẫu
 export const getAdminCvCoverage = () => read('/cv-positions/coverage/')
 export const exportAdminCvPositions = (positionIds) => read('/cv-positions/export/', positionIds?.length ? { position: positionIds.join(',') } : undefined)
 export const importAdminCvPositions = (payload) => write('post', '/cv-positions/import/', payload)
@@ -63,7 +59,6 @@ export const generateAdminCvSamples = (payload) => write('post', '/cv-sample-con
 export const getAdminCvGenerations = async (batchId) => results(await read('/cv-sample-generations/', { batch: batchId }))
 export const estimateAdminCvGeneration = (count) => read('/cv-sample-generations/estimate/', { count })
 
-// CV ứng viên (chỉ metadata; nội dung cần lý do và được ghi nhật ký)
 export const getAdminUserCvs = (params) => read('/user-cvs/', params)
 export const viewAdminUserCvContent = (cvId, reason) => write('post', `/user-cvs/${cvId}/content/`, { reason })
 export const lockAdminUserCv = (cvId, reason) => write('post', `/user-cvs/${cvId}/lock/`, { reason })

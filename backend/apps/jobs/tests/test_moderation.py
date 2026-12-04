@@ -184,7 +184,6 @@ class JobChangesRequestedTests(JobModerationFixture, APITestCase):
         Job.objects.filter(pk=self.job.pk).update(
             moderation_held_at=timezone.now() - timedelta(days=4)
         )
-        # Escalating to a change request keeps the moment the job left the list.
         self.decide('request_changes', reason_code='incomplete_content')
 
         self.decide('restore')

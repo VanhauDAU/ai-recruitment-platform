@@ -7,8 +7,6 @@ import sys
 
 def main():
     """Run administrative tasks."""
-    # `manage.py test` phải luôn dùng settings test — nếu không, .env local
-    # (ví dụ R2 credentials) sẽ rò vào test và cho kết quả khác CI.
     default_settings = (
         'config.settings.test'
         if len(sys.argv) > 1 and sys.argv[1] == 'test'

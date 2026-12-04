@@ -140,8 +140,6 @@ def featured_public_companies(*, limit=18):
     """Return the ranked, finite featured pool with one canonical aggregation."""
     if limit < 1:
         return []
-    # The ranking aggregate runs the canonical job predicate over every
-    # eligible company; the pool barely moves within two minutes.
     metrics = cache.get_or_set(
         f'{FEATURED_POOL_CACHE_KEY}:{limit}',
         lambda: list(_featured_public_job_metrics_queryset()[:limit]),
@@ -233,9 +231,6 @@ def attach_active_public_job_counts(companies):
 
 def search_companies(text):
     text = (text or '').strip()
-    # Không lọc theo trạng thái xác thực: mọi hồ sơ công ty hợp lệ đều có thể
-    # được tìm và chọn. Chỉ bỏ placeholder rỗng của luồng đăng ký legacy vì đó
-    # không phải một bản ghi catalogue có thể liên kết.
     queryset = _catalog_companies_queryset()
     if text:
         queryset = queryset.filter(

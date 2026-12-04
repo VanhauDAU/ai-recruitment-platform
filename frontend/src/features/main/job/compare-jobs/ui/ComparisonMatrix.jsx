@@ -11,9 +11,6 @@ import RichContent from '@/shared/ui/rich-text/RichContent'
 import { comparisonRowIsDifferent, MISSING_VALUE } from '../lib/comparison-presentation'
 import { SkeletonBlock } from '@/shared/ui/core'
 
-// Bảng đối chiếu của trang so sánh: dạng bảng trên desktop, dạng thẻ theo tiêu chí trên màn hẹp.
-// `states` là [{ slug, query, job, unavailable }] theo thứ tự trên URL.
-
 function textLength(value) {
   return String(value || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim().length
 }

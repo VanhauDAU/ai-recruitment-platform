@@ -14,7 +14,6 @@ const AUTOSAVE_DELAY_MS = 800
 
 const pickFields = (template) => Object.fromEntries(FIELDS.map((key) => [key, template[key] ?? (key === 'category_public_ids' ? [] : key === 'is_premium' ? false : '')]))
 
-// Tên, danh mục (và phần phụ: mô tả, đường dẫn, nổi bật). Tự lưu khi ngừng gõ.
 export default function InfoCard({ template, onSave }) {
   const form = useAppForm({ defaultValues: pickFields(template) })
   const timer = useRef(null)

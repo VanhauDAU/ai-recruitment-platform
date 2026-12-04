@@ -84,7 +84,6 @@ class JobBulkImportTests(TestCase):
             set(job.job_skills.values_list('skill__name', flat=True)), {'Deep Learning', 'Python'}
         )
 
-        # Danh mục được sửa: "PyTorch" thành kỹ năng riêng.
         broad.aliases = []
         broad.save()
         Skill.objects.create(name='PyTorch')
@@ -101,7 +100,6 @@ class JobBulkImportTests(TestCase):
         )
 
     def test_province_matches_whatever_its_administrative_prefix(self):
-        # Sau khi sáp nhập, một tỉnh có thể đổi thành thành phố; tệp nguồn ghi tên cũ.
         report = import_job_postings([self.row(province='Tỉnh Đà Nẵng')], apply=True)
 
         self.assertEqual(report['summary']['imported'], 1)
@@ -166,7 +164,6 @@ class JobBulkImportTests(TestCase):
 
         created = import_job_postings([row], apply=True, create_missing_skills=True)
         job = Job.objects.get(public_id=created['rows'][0]['job_public_id'])
-        # Kỹ năng lặp ở cả hai cột giữ mức bắt buộc.
         self.assertEqual(
             sorted(job.job_skills.values_list('skill__name', 'importance')),
             [('Docker', JobSkill.Importance.PREFERRED), ('Python', JobSkill.Importance.REQUIRED)],

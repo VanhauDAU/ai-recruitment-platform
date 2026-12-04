@@ -9,7 +9,6 @@ import AuthResult from './AuthResult'
 import RequestEmailVerification from './RequestEmailVerification'
 import './auth.css'
 
-// Xác nhận email bằng token trong liên kết (không cần đăng nhập).
 function ConfirmEmailToken({ token, homePath, loginPath, verificationPath, actionLabel }) {
   const { user, refreshSession } = useSession()
   const [status, setStatus] = useState('loading')
@@ -26,7 +25,6 @@ function ConfirmEmailToken({ token, homePath, loginPath, verificationPath, actio
         try {
           await refreshSession()
         } catch {
-          // Tab này chưa đăng nhập: không sao, token đã được xác nhận trên server.
         }
       })
       .catch((err) => {
@@ -66,10 +64,6 @@ function ConfirmEmailToken({ token, homePath, loginPath, verificationPath, actio
   )
 }
 
-/**
- * Trang xác thực email dùng chung hai cổng: có `?token=` thì xác nhận liên kết trong email,
- * không có thì là màn gửi/gửi lại email xác thực cho tài khoản đang đăng nhập.
- */
 export default function EmailVerificationPanel({
   homePath = '/',
   loginPath = '/dang-nhap',

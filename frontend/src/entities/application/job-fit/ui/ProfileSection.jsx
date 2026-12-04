@@ -29,10 +29,8 @@ const SECTIONS = {
   interests: { icon: HeartIcon, label: () => m.fit_profile_section_interests() },
   other: { icon: FileTextIcon, label: () => m.fit_profile_section_other() },
 }
-// Ký hiệu gạch đầu dòng của CV tải lên; dòng thời gian tự vẽ dấu đầu dòng.
 const BULLET = /^\s*[-–—•*·+▪●○■□✓✔➢►>]+\s*/
 
-/** Chữ có đường dẫn: đường dẫn thành link mở tab mới. */
 function LinkedText({ text }) {
   return linkifyText(text).map((token, index) =>
     token.type === 'link' ? (
@@ -45,7 +43,6 @@ function LinkedText({ text }) {
   )
 }
 
-// 'YYYY-MM' → 'MM/YYYY'; 'YYYY' giữ nguyên.
 function month(value) {
   const [year, monthPart] = String(value).split('-')
   return monthPart ? `${monthPart}/${year}` : String(value)
@@ -83,7 +80,6 @@ function Entry({ item }) {
   )
 }
 
-/** Một mốc của dòng thời gian: chức danh (bằng cấp), nơi làm (nơi học), thời gian, mô tả. */
 function TimelineEntry({ item, place: Place }) {
   const months = itemMonths(item.start, item.end)
   const current = Boolean(item.start) && item.end == null
@@ -112,11 +108,9 @@ function TimelineEntry({ item, place: Place }) {
   )
 }
 
-/** Nội dung một mục của CV; mục có mốc thời gian (kinh nghiệm, học vấn, dự án) là dòng thời gian. */
 export default function ProfileSection({ section }) {
   const { icon: Icon = FileTextIcon, label, place } = SECTIONS[section.key] || {}
   const count = section.items.length
-  // Mục có nhiều mục con (công việc, bằng cấp…) ghi số lượng cạnh tiêu đề.
   const countable = count > 1 || Boolean(section.items[0]?.title)
   const timeline = section.items.some((item) => item.start)
   return (

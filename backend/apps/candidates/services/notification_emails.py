@@ -19,7 +19,6 @@ def _frontend(path):
 
 
 def _application_received_context(notification):
-    # Imported here: apps.jobs imports this app's models at module level.
     from apps.jobs.models import Job
     from apps.jobs.selectors import similar_jobs_for_job
     from apps.jobs.services import job_email_card
@@ -34,8 +33,6 @@ def _application_received_context(notification):
         return {}
     similar_jobs = []
     if switch_enabled(notification.recipient_id, 'similar_jobs_in_application_email'):
-        # Computed at send time (Celery), so the list is fresh and applying
-        # stays fast.
         similar_jobs = [
             job_email_card(item)
             for item in similar_jobs_for_job(notification.recipient, job, limit=SIMILAR_JOBS_LIMIT)
@@ -52,7 +49,6 @@ EVENT_CONTEXT = {'application_received': _application_received_context}
 
 def _company_card(notification):
     """Logo + tên công ty gửi notice (đã kiểm người đại diện hợp pháp); None nếu không xác định."""
-    # Imported here: apps.jobs/apps.employers import this app's models at module level.
     from apps.employers.selectors import email_company_card
     from apps.jobs.models import Job
 

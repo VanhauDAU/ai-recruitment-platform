@@ -92,10 +92,8 @@ test('admin catalog: job category tree and benefits', { tag: '@responsive' }, as
   await routeCatalogApi(page, { onCategoryCreate: (payload) => { created = payload } })
   await page.goto('/quan-tri/danh-muc-du-lieu?tab=categories')
   await expect(page.getByText('Công nghệ thông tin')).toBeVisible()
-  // Thanh công cụ của bảng cây từng đẩy trang tràn ngang ở mọi độ rộng.
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
-  // Mở sửa một mục rồi mục khác: ô tên phải là tên của mục đang mở.
   await page.getByRole('button', { name: 'Công nghệ thông tin', exact: true }).click()
   let editor = page.getByRole('dialog', { name: 'Sửa Công nghệ thông tin' })
   await expect(editor.getByRole('textbox', { name: 'Tên tiếng Việt' })).toHaveValue('Công nghệ thông tin')

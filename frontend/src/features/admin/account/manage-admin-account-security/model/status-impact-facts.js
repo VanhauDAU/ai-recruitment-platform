@@ -7,7 +7,6 @@ const STATUS_LABELS = {
 
 const sumCounts = (rows = []) => rows.reduce((total, row) => total + (row.count || 0), 0)
 
-/** Impact preview → one-line facts, notes and blockers for ImpactFacts. */
 export function statusImpactFacts(operation, impact) {
   if (!impact) return { facts: [], notes: [], blockers: [] }
   const effects = impact.effects || {}
@@ -53,7 +52,6 @@ export function statusImpactFacts(operation, impact) {
   }
 }
 
-/** Rows of `{status, policy_hold, count}` behind "Xem chi tiết". */
 export function statusImpactBreakdown(impact) {
   const effects = impact?.effects || {}
   return [

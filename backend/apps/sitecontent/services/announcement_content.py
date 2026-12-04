@@ -36,7 +36,6 @@ def normalize_theme_and_background(data):
         if preset not in AnnouncementRevision.ThemePreset.values:
             raise ValidationError({'theme_preset': 'Chọn preset màu hợp lệ.'})
         normalized['theme_preset'] = preset
-        # Custom colors unused in preset mode.
         for field in ('color_accent', 'color_bg_from', 'color_bg_to', 'color_fg'):
             normalized[field] = ''
     elif theme_mode == AnnouncementRevision.ThemeMode.CUSTOM:
@@ -48,7 +47,6 @@ def normalize_theme_and_background(data):
             raise ValidationError({'color_accent': 'Theme custom cần ít nhất một màu #RRGGBB.'})
         normalized.update(colors)
     else:
-        # Kind mode: clear custom/preset so the feed falls back to plain kind CSS.
         normalized['theme_preset'] = ''
         for field in ('color_accent', 'color_bg_from', 'color_bg_to', 'color_fg'):
             normalized[field] = ''
@@ -78,7 +76,6 @@ def normalize_theme_and_background(data):
             raise ValidationError({field: 'Giá trị không hợp lệ.'})
         normalized[field] = value
 
-    # Giữ nguyên overlay admin chọn (kể cả "none" khi có ảnh).
     return normalized
 
 
@@ -147,7 +144,6 @@ def normalize_revision_data(data):
     except ValidationError as error:
         raise ValidationError({'cta_url': error.messages}) from error
 
-    # Default visual fields when callers (tests/legacy) omit AN-V keys.
     normalized.setdefault('theme_mode', AnnouncementRevision.ThemeMode.KIND)
     normalized.setdefault('theme_preset', '')
     normalized.setdefault('color_accent', '')

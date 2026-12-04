@@ -16,7 +16,6 @@ const KEY_PATTERN = /^[a-z][a-z0-9_]{0,49}$/
 const EMPTY = { key: '', field_type: 'text', label_vi: '', label_en: '', placeholder_vi: '', placeholder_en: '', options: [], maps_to: 'none', is_required_hint: false, is_active: true }
 const MAPS_TO = [{ value: 'none', label: m.admin_cv_maps_none() }, { value: 'skills', label: m.admin_cv_maps_skills() }]
 
-// Xem trước đúng ô ứng viên sẽ điền trong editor (nhãn tiếng Việt).
 function CandidatePreview({ fields }) {
   const [values, setValues] = useState({})
   const items = fields.filter((field) => field.is_active).map((field) => ({
@@ -96,7 +95,6 @@ function FieldDialog({ editing, saving, onClose, onSubmit, form }) {
   )
 }
 
-/** Câu hỏi riêng của nghề (in trong mục "Thông tin chuyên môn"): thêm, sửa, xóa và xem trước ô ứng viên điền. */
 export default function PositionFieldsEditor({ positionPublicId, onChanged }) {
   const queryClient = useQueryClient()
   const form = useAppForm({ defaultValues: EMPTY })

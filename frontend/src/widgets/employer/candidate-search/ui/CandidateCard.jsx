@@ -7,10 +7,8 @@ import { Badge, Button, Checkbox } from '@/shared/ui/core'
 import { educationText, experiencePeriod, languageText } from '../lib/candidate-text'
 
 const RING = 2 * Math.PI * 21
-// Đã ứng tuyển / đã kết nối / chờ phản hồi / bị từ chối.
 const STATE_TONES = { applied: 'info', accepted: 'success', pending: 'warning', declined: 'neutral' }
 
-/** Vòng điểm phù hợp ở chỗ avatar: danh tính bị ẩn nên điểm là thứ nhận diện thẻ. */
 function ScoreRing({ score, level }) {
   const label = m.fit_chip_ready_hint({ score, label: fitLevelLabel(level) })
   return (

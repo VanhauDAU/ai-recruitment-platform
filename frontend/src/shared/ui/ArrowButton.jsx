@@ -1,7 +1,6 @@
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 
-// Circular prev/next arrow (brand-color outline, hover-fill). Shared by carousels & paginators.
 const CLASS =
   'w-8 h-8 shrink-0 flex items-center justify-center rounded-full border transition-all duration-150 ' +
   'disabled:border-gray-100 disabled:text-gray-300 disabled:cursor-not-allowed ' +

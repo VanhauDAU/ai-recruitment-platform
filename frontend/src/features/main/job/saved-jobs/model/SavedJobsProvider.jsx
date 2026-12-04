@@ -9,7 +9,6 @@ export default function SavedJobsProvider({ children }) {
   const { user, isAuthenticated } = useSession()
   const isCandidate = isAuthenticated && user?.role === 'candidate'
   const candidateKey = isCandidate ? (user?.public_id || user?.id) : null
-  // Mã riêng của tab này (ngẫu nhiên, tạo một lần) để bỏ qua sự kiện do chính nó phát.
   const [syncSourceId] = useState(() => `saved-jobs-${Math.random().toString(36).slice(2)}`)
   const {
     items,

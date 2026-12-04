@@ -256,7 +256,6 @@ def import_cv_documents(items, *, apply=False):
 
 
 def _match_language(twin, builder):
-    # CV tải lên mặc định tiếng Việt; bản PDF phải mang ngôn ngữ của CV gốc.
     if twin.language != builder.language:
         UserCv.objects.filter(pk=twin.pk).update(language=builder.language)
 
@@ -291,9 +290,6 @@ def create_pdf_twins(codes, *, apply=False):
                 row.update(status='skipped', cv_public_id=twin.public_id)
                 continue
             try:
-                # CV tải lên phải có email hoặc số điện thoại (bộ kiểm tra CV tải lên);
-                # bản PDF in kèm email thử của tài khoản, không dùng số điện thoại để
-                # khỏi trùng số của người thật.
                 payload = deepcopy(print_payload(builder.latest_version))
                 personal_info = payload['document']['content_json']['personal_info']
                 personal_info.update(full_name=owner.full_name, email=owner.email)

@@ -32,7 +32,6 @@ export const VERIFICATION_OPTIONS = [
   { value: 'rejected', label: 'Bị từ chối' },
 ]
 
-// Điều kiện của bộ lọc nâng cao (đếm trên nút "Bộ lọc"); khoảng ngày là một cặp from/to.
 const ADVANCED_FIELDS = [
   'email_verified',
   'has_active_session',
@@ -54,7 +53,6 @@ export const advancedCount = (filters, recruiterOnly) => advancedFields(recruite
 
 export const clearedAdvanced = () => Object.fromEntries(ADVANCED_FIELDS.flat().map((key) => [key, '']))
 
-// Giá trị rỗng vẫn khớp option "Tất cả" nên phải loại trước khi dựng chip.
 export const labelOf = (options, value) => (
   value ? options.find((item) => item.value === value)?.label : undefined
 )

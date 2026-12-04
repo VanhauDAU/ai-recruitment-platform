@@ -6,11 +6,8 @@ from apps.cv_templates.models import ExperienceBand
 
 from .template_catalog import PALETTE
 
-# The base palette every published template offers; ``seed_cv_templates`` adds the rest.
 DEFAULT_COLORS = PALETTE[:5]
 
-# Vị trí chuyên môn có nội dung mẫu riêng (nhóm 3–4 năm). Tên theo ngôn ngữ lấy từ
-# `JobCategoryLocalization` do `seed_job_categories` quản lý.
 SAMPLE_POSITIONS = [
     'Backend Developer',
     'Frontend Developer',
@@ -23,8 +20,6 @@ SAMPLE_POSITIONS = [
     'Tuyển dụng',
 ]
 
-# IT positions put skills right after the summary; other positions keep the
-# generic section order.
 SKILLS_FIRST_POSITIONS = {
     'Backend Developer',
     'Frontend Developer',
@@ -70,7 +65,6 @@ LOCALE_TEXTS = {
     },
 }
 
-# Phần thay đổi theo nhóm kinh nghiệm: mục tiêu, chức danh, ngày bắt đầu, mô tả.
 BAND_TEXTS = {
     'vi-VN': {
         ExperienceBand.ENTRY: (

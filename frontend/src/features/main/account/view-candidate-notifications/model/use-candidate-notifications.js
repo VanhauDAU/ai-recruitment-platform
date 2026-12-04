@@ -12,14 +12,8 @@ import {
 import { useRealtimeEvents, useRealtimeOpen } from '@/shared/api/use-realtime'
 import { announceNotice } from '@/shared/lib/incoming-notice'
 
-// Fallback khi socket đóng (mạng chặn WebSocket, server realtime bảo trì).
 const FALLBACK_POLL_MS = 60_000
 
-/**
- * Badge cập nhật qua WebSocket, polling chỉ là dự phòng; danh sách chỉ tải
- * khi mở panel. Socket chỉ báo "có thay đổi": nội dung luôn lấy lại qua REST.
- * `scope: 'connect'` (trang ProCV Connect): chỉ thông báo của chat, kể cả toast.
- */
 export default function useCandidateNotifications({ open, scope }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -44,7 +38,6 @@ export default function useCandidateNotifications({ open, scope }) {
     if (event.scope !== 'candidate') return
     refresh()
     if (event.type !== 'notification.created') return
-    // Quyết định của nhà tuyển dụng đổi luôn trạng thái ở "Việc làm đã ứng tuyển".
     queryClient.invalidateQueries({ queryKey: applicationKeys.candidateList })
     const notice = event.notification || {}
     if (scope === 'connect' && !CONNECT_NOTIFICATION_EVENTS.has(notice.event_type)) return

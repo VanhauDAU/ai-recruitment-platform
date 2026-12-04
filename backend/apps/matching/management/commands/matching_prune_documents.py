@@ -44,7 +44,6 @@ class Command(BaseCommand):
             MatchDocument.Kind.CV: latest_cv_versions().count(),
         }
         for kind, total in expected.items():
-            # Tính cả bản trích xuất lỗi (CV scan…): nguồn đó đã được xử lý.
             current = MatchDocument.objects.filter(
                 kind=kind,
                 is_current=True,

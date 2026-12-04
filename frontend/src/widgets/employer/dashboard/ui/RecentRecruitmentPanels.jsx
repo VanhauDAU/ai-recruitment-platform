@@ -12,7 +12,6 @@ import { FUNNEL_STAGES } from '../lib/funnel-stages'
 const JOBS_PATH = employerAppPath('/tin-tuyen-dung')
 const APPLICATIONS_PATH = employerAppPath('/ho-so-ung-tuyen')
 
-/** Số hồ sơ của một tin đã tới từng bước, cùng cách đếm với phễu tuyển dụng. */
 function JobPipeline({ pipeline = {} }) {
   return (
     <ol aria-label={m.employer_workspace_dash_job_pipeline()} className="m-0 mt-2 grid list-none grid-cols-5 rounded-lg bg-subtle p-0">
@@ -58,7 +57,6 @@ export function RecentJobsPanel({ jobs = [], jobActionTarget }) {
                     {' · '}{formatNumber(job.view_count)} {m.employer_workspace_dash_views_unit({ count: job.view_count })}
                   </p>
                 </div>
-                {/* Bảng tin trả trạng thái hiệu lực trong `status`. */}
                 <JobStatusBadge job={{ effective_state: job.status, status: job.status_label }} className="shrink-0" />
               </div>
               <JobPipeline pipeline={job.pipeline} />

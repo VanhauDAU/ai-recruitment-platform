@@ -20,11 +20,6 @@ function Details({ item }) {
   )
 }
 
-/**
- * Vùng thông báo duy nhất ở đầu form: gộp lỗi lưu, tin bị giữ, danh mục chưa tải được và
- * hạn mức đăng tin thành MỘT Alert. Mục nặng nhất làm tiêu đề, các mục khác thành danh sách.
- * `items`: `[{ key, tone, title, description?, links?, action? }]`.
- */
 export default function FormNotices({ items = [] }) {
   const visible = items.filter(Boolean)
   if (!visible.length) return null

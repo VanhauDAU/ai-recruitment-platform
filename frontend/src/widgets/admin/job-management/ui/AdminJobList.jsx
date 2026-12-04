@@ -14,10 +14,8 @@ import { adminJobColumns, adminJobDetailPath } from './admin-job-columns'
 
 const PAGE_SIZE = 20
 const DEFAULT_ORDERING = '-created_at'
-// `job_scope` giữ tên cũ: menu "Tin chờ duyệt lại", "Tin đang tạm giữ" và dashboard link tới.
 const FILTER_KEYS = ['job_scope', 'q', 'ordering']
 
-// Ô số liệu: phạm vi admin xem trước; `summaryKey` đọc từ GET .../summary.
 const SCOPE_TILES = [
   { value: '', label: m.admin_job_list_tile_all, summaryKey: 'total', icon: <FileTextIcon aria-hidden /> },
   { value: 'active', label: m.admin_job_list_tile_active, summaryKey: 'active', icon: <CircleCheckIcon aria-hidden /> },
@@ -26,7 +24,6 @@ const SCOPE_TILES = [
   { value: 'resubmitted', label: m.admin_job_list_tile_resubmitted, summaryKey: 'resubmitted', icon: <RefreshCwIcon aria-hidden /> },
   { value: 'draft', label: m.admin_job_list_tile_draft, summaryKey: 'draft', icon: <PencilLineIcon aria-hidden /> },
 ]
-// Chip: các phạm vi còn lại cần xem.
 const SCOPE_CHIPS = [
   { value: 'expired', label: m.admin_job_list_chip_expired },
   { value: 'hidden', label: m.admin_job_list_chip_hidden },
@@ -47,12 +44,10 @@ const EXPORT_COLUMNS = [
 function scopeToParams(scope) {
   if (!scope || scope === 'all') return {}
   if (scope === 'reported') return { has_reports: 'true' }
-  // Trạng thái phía ứng viên tính ở server; `held` là tạm giữ của admin.
   if (['active', 'expired', 'hidden', 'held', 'resubmitted'].includes(scope)) return { scope }
   return { status: scope }
 }
 
-/** Danh sách mọi tin: lọc theo phạm vi, tìm kiếm, sắp xếp theo cột phía server. */
 export default function AdminJobList() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -62,7 +57,6 @@ export default function AdminJobList() {
   const jobsQuery = useQuery({
     queryKey: adminJobKeys.list(params),
     queryFn: ({ signal }) => getAdminJobs(params, { signal }),
-    // Giữ dòng trên màn khi trang, phạm vi hoặc thứ tự kế tiếp đang tải.
     placeholderData: keepPreviousData,
   })
   const summaryQuery = useQuery({

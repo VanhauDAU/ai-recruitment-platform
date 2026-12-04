@@ -46,7 +46,6 @@ export default function CampaignLanding() {
       : (campaignQuery.isError ? 'Không tìm thấy trang tuyển dụng' : 'Trang tuyển dụng'),
     description: campaign?.intro || (campaign ? `${campaign.company.name} đang tuyển dụng: ${campaign.name}.` : ''),
     canonicalPath: `/tuyen-dung/${slug}`,
-    // Khớp SEO shell: chỉ chiến dịch đang mở được lập chỉ mục.
     ...(isOpen ? {} : { robots: 'noindex, nofollow' }),
   })
 

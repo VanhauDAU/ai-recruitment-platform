@@ -17,7 +17,6 @@ const SOURCE_LABELS = { proxy: m.interview_review_proxy_by, link: m.interview_re
 
 const initial = (name) => (name || '?').trim().charAt(0).toUpperCase()
 
-/** Điểm trung bình, tiến độ chấm và phân bố đề xuất trong một khối. */
 function Stats({ summary, done, total }) {
   const counted = REVIEW_RECOMMENDATIONS.filter((item) => summary?.by_recommendation?.[item.value])
   return (
@@ -36,7 +35,6 @@ function Stats({ summary, done, total }) {
             ))}
           </span>
         </div>
-        {/* Thanh chia theo đề xuất trên tổng số người chấm; phần trống là người chưa chấm. */}
         <div className="rr-stats__bar" aria-hidden>
           {counted.map((item) => (
             <span key={item.value} data-tone={item.tone} style={{ width: `${(summary.by_recommendation[item.value] / Math.max(total, summary.total)) * 100}%` }} />
@@ -70,10 +68,6 @@ function Card({ review, actions }) {
   )
 }
 
-/**
- * Một người chấm, chia cột: người (tên, vai trò · chức danh) | liên hệ (email, tình trạng
- * link) | trạng thái | thao tác. Tên dễ trùng nên luôn kèm email.
- */
 function Person({ name, me, role, contact = [], status, done, children }) {
   return (
     <li className="rr-person">
@@ -105,20 +99,12 @@ function linkStatus(link) {
   return m.interview_reviews_pending()
 }
 
-/**
- * Bảng đánh giá của một chặng (Sàng lọc hoặc Vòng N): khối điểm, rồi hai mục Phiếu / Người
- * chấm. `board` = `{ summary, results, hidden_count?, members, links }` (cùng dạng ở cả hai API).
- * `organizer` bật các nút quản lý; `onRemind({member}|{link})`, `onRevoke(link)`,
- * `onEditProxy(review)`, `onDeleteProxy(review)` do nơi dùng gọi API của chặng đó.
- */
 export default function ReviewBoard({ board, organizer, onRemind, remindingKey, onRevoke, onEditProxy, onDeleteProxy }) {
   const [tab, setTab] = useState(null)
   const [reminded, setReminded] = useState(() => new Set())
   const { done, total } = reviewBoardProgress(board)
   const hidden = board.hidden_count || 0
-  // Link đã thu hồi/hết hạn mà chưa chấm thì không còn là người chấm.
   const links = (board.links || []).filter((link) => link.status === 'active' || link.has_review)
-  // Chưa có phiếu nào để xem thì mở thẳng danh sách người chấm.
   const view = tab || (!board.results.length && !hidden ? 'people' : 'reviews')
 
   async function remind(target, key) {

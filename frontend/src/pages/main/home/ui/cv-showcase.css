@@ -1,18 +1,12 @@
-/* Bố cục khối "Tạo CV ấn tượng" trên trang chủ (chunk lazy của CvTemplateShowcase).
-   Dưới lg: tiêu đề → cuốn sách mẫu CV (cv-flipbook.css) → 4 tính năng 2×2 → nút CTA. */
-
 @media (max-width: 1023.98px) {
-  /* Khối dài trên điện thoại kéo dải xanh của gradient desktop thành vệt đậm:
-     thay bằng nền nhạt có quầng sáng sau cuốn sách mẫu CV. */
-  .cv-showcase {
+    .cv-showcase {
     padding-block: 2.5rem;
     background-image:
       radial-gradient(60% 34% at 50% 48%, color-mix(in srgb, var(--brand-primary) 16%, transparent), transparent 70%),
       linear-gradient(180deg, #fff 0%, var(--brand-primary-soft) 40%, var(--brand-primary-soft) 70%, #fff 100%);
   }
 
-  /* Cột chữ "tan" ra (display: contents) để cuốn sách chen giữa tiêu đề và tính năng. */
-  .cv-showcase__grid {
+    .cv-showcase__grid {
     display: flex;
     flex-direction: column;
     align-items: stretch;

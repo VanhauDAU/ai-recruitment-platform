@@ -38,7 +38,6 @@ def load_reference_data(apps, schema_editor, path):
             touched.append(model)
     for model, pk, name, value in relations:
         getattr(model.objects.using(alias).get(pk=pk), name).set(value)
-    # Chèn pk tường minh không đẩy sequence; đặt lại để bản ghi tạo sau không trùng id.
     for sql in schema_editor.connection.ops.sequence_reset_sql(no_style(), touched):
         schema_editor.execute(sql)
 

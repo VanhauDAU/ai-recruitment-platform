@@ -157,13 +157,11 @@ class CampaignLaunchTests(JobPostingFixture, TestCase):
             [(created.data['public_id'], 'publish')],
         )
 
-        # Taken out of the plan, it stays out when the draft is edited in place.
         self.select(campaign)
         self.client.patch(job_url, {'title': 'Backend Engineer (Go)'}, format='json')
         overview = self.client.get(self.launch_url(campaign))
         self.assertEqual(overview.data['draft_jobs'][0]['action'], '')
 
-        # Moved to another campaign, it leaves the old plan and joins the new one.
         self.select(campaign, publish=[Job.objects.get(public_id=created.data['public_id'])])
         moved = self.client.patch(job_url, {'campaign': other.public_id}, format='json')
         self.assertEqual(moved.status_code, 200, moved.data)

@@ -24,7 +24,6 @@ class InterviewDecisionReminderTests(ConnectFixture, APITestCase):
         Application.objects.filter(pk=self.application.pk).update(
             status=Application.Status.INTERVIEWED, interviewed_at=timezone.now()
         )
-        # Quyết định đã công bố (không còn thông báo chờ): ứng viên thấy "Phỏng vấn".
         ApplicationStatusHistory.objects.create(
             application=self.application, from_status='submitted', to_status='interviewed'
         )
@@ -46,7 +45,6 @@ class InterviewDecisionReminderTests(ConnectFixture, APITestCase):
         self.assertEqual((first, again), (1, 0))
         notice = self.awaiting()
         self.assertIn('kết quả phỏng vấn', notice.message)
-        # Không email ngay: email tổng hợp hằng ngày đọc nhãn này.
         self.assertEqual(
             notice.metadata,
             {

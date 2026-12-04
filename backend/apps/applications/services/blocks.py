@@ -51,7 +51,6 @@ def block_candidate(
     """
     candidate_id = application.candidate_id
     company_id = application.job.company_id
-    # An expired block still holds the unique slot: lift it before re-blocking.
     CandidateBlock.objects.filter(
         company_id=company_id, candidate_id=candidate_id, lifted_at__isnull=True
     ).exclude(CandidateBlock.active_q()).update(lifted_at=timezone.now())

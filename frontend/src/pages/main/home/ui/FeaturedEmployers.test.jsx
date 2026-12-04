@@ -95,7 +95,6 @@ describe('FeaturedEmployers', () => {
     await user.click(within(panel).getByRole('button', { name: /Công ty A&B/ }))
     expect(navigate).toHaveBeenLastCalledWith('/cong-ty/cong-ty-a-b')
 
-    // Công ty chưa có slug vẫn có đích: danh bạ lọc theo tên.
     await user.click(within(panel).getByRole('button', { name: /Công ty 2/ }))
     expect(navigate).toHaveBeenLastCalledWith('/cong-ty/tim-kiem?keyword=C%C3%B4ng+ty+2')
 

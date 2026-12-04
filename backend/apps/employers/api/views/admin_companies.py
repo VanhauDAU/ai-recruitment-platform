@@ -47,7 +47,6 @@ def _public_page_payload(company, request):
         'is_indexable': company.is_indexable,
         'policy_hold': company_page_policy_hold(company),
         'content_review_required': company.content_review_required,
-        # Built even while on hold: moderators review exactly what was hidden.
         'profile': build_public_company_profile(company, request=request),
     }
 
@@ -154,7 +153,6 @@ class AdminCompanyViewSet(viewsets.ReadOnlyModelViewSet):
             hold=serializer.validated_data['action'] == 'apply',
             reason=serializer.validated_data['reason'],
         )
-        # Reload: the hold flips both the flag and the indexability annotation.
         return Response(_public_page_payload(self.get_object(), request))
 
     @extend_schema(

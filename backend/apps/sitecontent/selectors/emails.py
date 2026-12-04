@@ -17,7 +17,6 @@ from common.storage.media import absolute_media_url
 
 from .settings import email_branding
 
-# Outlook và nhiều ứng dụng thư không hiển thị WebP/SVG.
 EMAIL_SAFE_IMAGE = ('.png', '.jpg', '.jpeg', '.gif')
 DEFAULT_EMAIL_LOGO = '/images/logo/logo-email.png'
 MESSAGE_TEMPLATE = 'emails/message.html'
@@ -60,7 +59,6 @@ def email_context(context=None):
 
 def _render(template, context):
     if template.endswith('.txt'):
-        # Bản chữ thuần không escape HTML: link có "&" phải giữ nguyên để bấm được.
         return get_template(template).template.render(Context(context, autoescape=False))
     return render_to_string(template, context)
 

@@ -82,11 +82,6 @@ function DeadlineDialog({ job, action, onClose }) {
   )
 }
 
-/**
- * Gia hạn tin đang hiển thị hoặc mở lại tin đã đóng. Mở lại công khai tin lần nữa nên cần
- * cam kết như khi đăng; gia hạn tin đang công khai thì không.
- */
 export default function JobDeadlineDialog({ job, action, onClose }) {
-  // Mỗi lần mở là một form mới: ngày gợi ý lấy lại từ hạn hiện tại.
   return <DeadlineDialog key={action && job ? `${action}-${job.public_id}` : 'closed'} job={job} action={action} onClose={onClose} />
 }

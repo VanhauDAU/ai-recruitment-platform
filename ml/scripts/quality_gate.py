@@ -48,17 +48,13 @@ NEAR_DUPLICATE = 0.6
 MIN_SKILLS_IN_TEXT = 0.5
 MAX_ADJACENT_REQUIRED_SHARE = 0.5
 MONTH_TOLERANCE = 1
-# Phần từ của chức danh CV nằm trong tên vị trí của tin neo, từ đó coi là cùng chức danh.
 SAME_TITLE_SHARE = 0.75
 _VIETNAMESE = 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ'
-# Chữ tiếng Việt dính liền một từ tiếng Anh viết hoa, hoặc dấu chấm dính chữ thường.
 _GLUED = re.compile(rf'[{_VIETNAMESE}][a-z{_VIETNAMESE}]*[A-Z][a-z]|[{_VIETNAMESE}]\w*\.[a-z]{{3,}}')
-# Hai gạch đầu dòng trùng từ chừng này trở lên là một ý viết hai lần.
 REPEATED_LINE = 0.6
 MIN_LINE_WORDS = 6
 REVIEWED = LABELING_DIR / 'train_cv_review_round1.md'
 REVIEWED_2 = LABELING_DIR / 'train_cv_review_round2.md'
-# Trong CV tiếng Việt: một cụm tiếng Anh có hư từ nằm giữa câu ("Giao tiếp fluently in both English").
 _ENGLISH_RUN = re.compile(r'\b[a-z]{2,} (?:and|the|of|with|for|both|from) [A-Za-z]{2,}\b')
 
 
@@ -158,7 +154,7 @@ def review_text(data):
     for title, key in (('Chứng chỉ', 'certifications'), ('Giải thưởng', 'awards'), ('Sở thích', 'interests')):
         if data.get(key):
             lines.append(f'[{title}] ' + '; '.join(map(str, data[key])))
-    languages = [' '.join(filter(None, (item['language'], item.get('level'), item.get('certificate')))) for item in data.get('languages', [])]  # fmt: skip
+    languages = [' '.join(filter(None, (item['language'], item.get('level'), item.get('certificate')))) for item in data.get('languages', [])]
     if languages:
         lines.append('[Ngoại ngữ] ' + '; '.join(languages))
     return '\n'.join(line for line in lines if str(line).strip())
@@ -199,7 +195,6 @@ def main():
         *[f'| {reason} | {count} |' for reason, count in reasons.most_common()],
     ]
     if REVIEWED.exists():
-        # Lượt đọc kiểm đầu được làm trên kho trước khi có ba kiểm tra thêm.
         marks = re.findall(r'^## (TR-[\d-]+):.*\n\n- \[(.)\] Ổn   - \[(.)\] Có lỗi', REVIEWED.read_text(encoding='utf-8'), re.M)
         flagged = [code for code, _, error in marks if error.strip()]
         caught = [code for code in flagged if gate.get(code)]
@@ -218,7 +213,7 @@ def main():
         marks = re.findall(
             r'^## (TR-[\d-]+)\n(?:.*\n)*?- \[(.)\] Ổn\s+- \[(.)\] Lỗi nhẹ\s+- \[(.)\] Lỗi nặng',
             REVIEWED_2.read_text(encoding='utf-8'), re.M,
-        )  # fmt: skip
+        )
         severe = [code for code, _, _, mark in marks if mark.strip()]
         minor = [code for code, _, mark, heavy in marks if mark.strip() and not heavy.strip()]
         caught = [code for code in severe if gate.get(code)]

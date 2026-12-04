@@ -1,5 +1,3 @@
-// Lucide Icons (https://lucide.dev), ISC License, Copyright (c) Lucide Contributors.
-// Chỉ vendor các icon header cổng ứng viên dùng: nét mảnh 24×24, kế thừa màu chữ.
 const ICONS = {
   arrowLeft: ['m12 19-7-7 7-7', 'M19 12H5'],
   bell: [
@@ -16,7 +14,6 @@ const ICONS = {
   search: ['m21 21-4.34-4.34', 'M11 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z'],
 }
 
-/** Icon nét (stroke) 1em theo cỡ chữ của phần tử cha, như icon antd; `fill` tô kín hình. */
 export default function LineIcon({ name, className = '', strokeWidth = 2, fill = 'none' }) {
   return (
     <svg

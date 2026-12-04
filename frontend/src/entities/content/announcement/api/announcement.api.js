@@ -21,13 +21,11 @@ export async function getActiveAnnouncements(params, { signal } = {}) {
       event: 'contract_error',
       reason: 'contract',
     }).catch(() => {
-      // Contract telemetry is best-effort and never changes feed handling.
     })
   }
   return feed
 }
 
-/** Live then recent announcements a signed-in user is shown on `surface`. */
 export async function getAnnouncementInbox({ surface, locale }) {
   const { data } = await api.get('/shared/site/announcements/inbox/', { params: { surface, locale } })
   return data?.items || []

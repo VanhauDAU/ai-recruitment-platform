@@ -1,17 +1,4 @@
 #!/usr/bin/env bash
-# Triển khai một commit lên VPS: build image trong worktree tạm (bản đang chạy chưa bị
-# đụng), gắn tag theo commit, sao lưu DB nếu có migration mới, rồi mới chuyển code,
-# áp migration, khởi động lại stack, chờ sẵn sàng và gọi thử qua nginx.
-#   scripts/deploy/deploy.sh                      # origin/main mới nhất
-#   scripts/deploy/deploy.sh <commit|tag>         # một bản cụ thể, build lại
-#   scripts/deploy/deploy.sh --skip-build <sha>   # rollback bằng image đã gắn tag, không build
-#   scripts/deploy/deploy.sh --skip-build         # khởi động lại với image :prod đang có
-#   scripts/deploy/deploy.sh --dry-run [...]      # chỉ in kế hoạch, không thay đổi gì
-#   --no-backup                                   # bỏ sao lưu tự động trước migration
-#
-# Image procv-*:prod (backend, ml-worker, web) được gắn thêm tag 12 ký tự đầu của
-# commit; giữ 3 tag gần nhất mỗi image. `deploy/history.log` ghi cả lần thất bại.
-# Rollback code KHÔNG lùi migration: bản sao lưu pre-deploy-<sha> + restore_db.sh.
 set -euo pipefail
 # shellcheck source=scripts/deploy/lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -57,7 +44,6 @@ else
 fi
 SHA="$(git rev-parse --verify --quiet "$REF^{commit}")" || die "Không tìm thấy commit '$REF'."
 TAG="${SHA:0:12}"
-# Danh sách image lấy từ file compose của chính commit đích.
 mapfile -t IMAGES < <(git show "$SHA:docker-compose.prod.yml" | grep -oE 'procv-[a-z0-9-]+:prod' | sed 's/:prod$//' | sort -u)
 ((${#IMAGES[@]} > 0)) || die "docker-compose.prod.yml của $TAG không có image procv-*:prod."
 
@@ -84,7 +70,6 @@ if [[ "$DRY_RUN" == true ]]; then
   exit 0
 fi
 
-# Ghi lịch sử + hoàn tác tag khi thất bại
 STEP="chuẩn bị"
 SWITCHED=false
 BUILD_DIR=""
@@ -117,12 +102,9 @@ on_exit() {
 trap on_exit EXIT
 trap 'exit 130' INT TERM HUP
 
-# 1. Image
 case "$MODE" in
   build)
     STEP="build image"
-    # Build từ worktree tạm của commit đích: thư mục đang chạy giữ nguyên code cũ tới
-    # khi build xong. Env file symlink vào để compose nội suy được (.dockerignore loại .env).
     BUILD_DIR="$(mktemp -d "${TMPDIR:-/tmp}/procv-build.XXXXXX")"
     git worktree add --quiet --detach "$BUILD_DIR/src" "$SHA"
     ln -s "$ROOT/backend/.env" "$BUILD_DIR/src/backend/.env"
@@ -142,9 +124,6 @@ case "$MODE" in
     ;;
 esac
 
-# 2. Sao lưu nếu image mới có migration chưa áp
-# `migrate --check` chạy bằng image :prod MỚI trên DB hiện tại. Mã khác 0 (có migration
-# mới, hoặc không kiểm được) đều sao lưu trước — thà thừa một bản còn hơn thiếu.
 if [[ "$AUTO_BACKUP" == true && "$MODE" != restart ]] && db_has_schema; then
   STEP="kiểm tra migration"
   if "$COMPOSE" run --rm --no-deps -T migrate python manage.py migrate --check --noinput >/dev/null 2>&1; then
@@ -156,15 +135,12 @@ if [[ "$AUTO_BACKUP" == true && "$MODE" != restart ]] && db_has_schema; then
   fi
 fi
 
-# 3. Chuyển code + khởi động
 if [[ "$SHA" != "$PREV_SHA" ]]; then
   STEP="checkout"
   git checkout --quiet --detach "$SHA"
 fi
 SWITCHED=true
 
-# `up` chạy service migrate trước (depends_on service_completed_successfully):
-# migration lỗi thì up dừng ở đó, container backend/worker cũ chưa bị tạo lại.
 STEP="khởi động stack"
 log "==> Khởi động stack (migrate chạy trước)"
 if ! "$COMPOSE" up -d --remove-orphans; then
@@ -197,11 +173,8 @@ code="$(via_nginx /api/health/ready/)"
 [[ "$code" == 200 ]] || die "Health qua nginx trả $code."
 [[ "$(via_nginx /viec-lam)" == 200 ]] || die "/viec-lam qua nginx không trả 200."
 
-# 4. Dọn dẹp
 STEP="dọn image"
 old_tags() {
-  # Tag commit (12 ký tự hex) sắp theo thời điểm build, mới → cũ; bỏ tag đang chạy và
-  # KEEP_IMAGES-1 tag mới nhất còn lại.
   docker image ls "$1" --format '{{.Tag}}' | { grep -E '^[0-9a-f]{12}$' || true; } \
     | while read -r t; do printf '%s %s\n' "$(docker image inspect -f '{{.Created}}' "$1:$t")" "$t"; done \
     | sort -r | awk -v cur="$TAG" '$2 != cur {print $2}' | tail -n +"$KEEP_IMAGES"

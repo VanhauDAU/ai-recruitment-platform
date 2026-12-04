@@ -59,7 +59,6 @@ function BlockForm({ id, application, candidateName, onDone, onPendingChange }) 
   )
 }
 
-/** Chặn ứng viên ứng tuyển vào mọi tin của công ty. Các prop còn lại (variant, block…) đi vào nút. */
 export default function BlockCandidateButton({ application, candidateName, label = m.employer_workspace_block_candidate(), ...buttonProps }) {
   const [open, setOpen] = useState(false)
   const [pending, setPending] = useState(false)

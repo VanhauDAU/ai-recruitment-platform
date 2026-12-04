@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Cổng OpenAPI (ADR-0022): drf-spectacular không được có lỗi/cảnh báo nào và
-# schema sinh từ code phải khớp docs/04-api/openapi.yaml (không drift).
-# Chạy từ bất kỳ đâu. BACKEND_RUN đổi cách gọi python (mặc định chạy trong backend/),
-# ví dụ: BACKEND_RUN="docker compose exec -T backend python".
-# Cập nhật schema: (cd backend && python manage.py spectacular --file ../docs/04-api/openapi.yaml)
 
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

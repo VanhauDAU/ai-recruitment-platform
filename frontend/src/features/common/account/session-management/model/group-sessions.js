@@ -3,10 +3,6 @@ function sessionKey(session) {
   return `${session.portal}:${session.ip_address}:${session.device_label}`
 }
 
-/**
- * Hiển thị một dòng cho mỗi thiết bị/IP. Backend vẫn lưu phiên riêng để thu hồi
- * JWT chính xác, còn UI tránh lặp nhiều dòng cùng Chrome trên cùng mạng.
- */
 export function groupSessions(sessions) {
   const groups = new Map()
   for (const session of sessions) {

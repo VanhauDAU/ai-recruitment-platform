@@ -110,7 +110,6 @@ def eligible_digest_items(
             )
         }
 
-    # A follow removed, muted or put on hold after preparation closes the source.
     still_followed_job_ids = (
         set(
             followed_company_job_matches(

@@ -1,6 +1,5 @@
 import './auth.css'
 
-/** Màn kết quả của luồng xác thực (đã gửi email, đặt lại xong, liên kết hết hạn...). */
 export default function AuthResult({ icon, tone = 'brand', title, children, actions }) {
   return (
     <div className="auth-result">

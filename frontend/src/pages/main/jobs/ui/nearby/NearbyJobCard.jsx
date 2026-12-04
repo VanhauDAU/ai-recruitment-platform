@@ -16,7 +16,6 @@ function deadlineLabel(value) {
 function workplaceLabel(job) {
   const workplace = job.nearest_workplace
   if (!workplace) return (job.locations_detail || []).map((item) => shortPlaceName(item.name)).join(', ')
-  // "Số 1, Phường X, Thành phố Y" -> giữ phường/xã + tỉnh cho gọn như danh sách mẫu.
   return workplace.display.split(', ').slice(-2).join(', ')
 }
 

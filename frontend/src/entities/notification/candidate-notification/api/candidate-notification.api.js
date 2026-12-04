@@ -1,6 +1,5 @@
 import api from '@/shared/api/client'
 
-// `scope: 'connect'`: chỉ thông báo của ProCV Connect (lịch phỏng vấn); bỏ trống là tất cả.
 const scoped = (scope) => (scope ? { scope } : {})
 
 export async function getCandidateNotifications(page = 1, scope) {

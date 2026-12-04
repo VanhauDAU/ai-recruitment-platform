@@ -24,7 +24,6 @@ describe('LocationFilter', () => {
     await user.click(screen.getByRole('button', { name: /địa điểm/i }))
     const dialog = await screen.findByRole('dialog')
     await user.click(await within(dialog).findByText('Thành phố Hà Nội'))
-    // Bấm tỉnh chọn cả tỉnh; bỏ một phường còn lại đúng phường kia.
     await user.click(await within(dialog).findByText('Phường Ba Đình'))
     await user.click(within(dialog).getByRole('button', { name: /áp dụng/i }))
     expect(onChange).toHaveBeenCalledWith([12])

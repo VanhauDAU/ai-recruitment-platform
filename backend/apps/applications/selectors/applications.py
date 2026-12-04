@@ -88,10 +88,7 @@ def _recent_jobs_applied_count():
     )
 
 
-# Nhóm trạng thái lọc được bằng một giá trị `status` (ô "Đã kết thúc").
 STATUS_GROUPS = {'closed': Application.TERMINAL_STATUSES}
-# Chỉ để lọc (không đếm trong `by_status`): `open` = hồ sơ chưa có kết quả, cho bộ chọn
-# "Đặt lịch cho hồ sơ nào?" của lịch phỏng vấn (ADR-0043).
 FILTER_GROUPS = {
     **STATUS_GROUPS,
     'open': tuple(
@@ -101,13 +98,11 @@ FILTER_GROUPS = {
 
 
 def _current_employer_applications(employer):
-    # Recruiters work on the current application only; replaced ones are history.
     return Application.objects.filter(
         job__posted_by=employer, is_current=True, recruiter_deleted_at__isnull=True
     )
 
 
-# Buổi hẹn còn hiệu lực (chờ trả lời, đã nhận, xin đổi giờ) — nhãn "PV 03/12 10:30".
 LIVE_INTERVIEW_STATUSES = (
     InterviewAppointment.Status.PROPOSED,
     InterviewAppointment.Status.ACCEPTED,
@@ -168,11 +163,9 @@ def _filter_employer_applications(
         queryset = queryset.filter(status=Application.Status.SUBMITTED)
     elif scope == 'unanswered':
         queryset = queryset.filter(status__in=Application.UNANSWERED_STATUSES)
-    # Bộ chọn "Đặt lịch cho hồ sơ nào?": chưa có / đã có lịch hẹn sắp tới.
     if interview in ('none', 'scheduled'):
         upcoming = _upcoming_interview_exists()
         queryset = queryset.filter(upcoming if interview == 'scheduled' else ~upcoming)
-    # Điểm phù hợp AI tối thiểu; hồ sơ chưa có điểm (đang chấm, không đồng ý) bị loại.
     if min_score := _score(min_score):
         score = application_match_annotations()['ai_match_score']
         queryset = queryset.alias(ai_score_floor=score).filter(ai_score_floor__gte=min_score)
@@ -283,7 +276,6 @@ def employer_applications_queryset(
                     candidate_id=OuterRef('candidate_id'),
                 )
             ),
-            # Ordinal of this submission for the candidate and job ("Lần N").
             submission_number=Subquery(
                 Application.objects.filter(
                     candidate_id=OuterRef('candidate_id'),
@@ -295,7 +287,6 @@ def employer_applications_queryset(
                 .values('total'),
                 output_field=IntegerField(),
             ),
-            # Trạng thái hiệu lực của tin (đang tuyển, hết hạn, đã đóng…) cho lịch sử ứng tuyển.
             job_effective_state=Subquery(
                 Job.objects.filter(pk=OuterRef('job_id'))
                 .annotate(state=job_effective_state_expression())
@@ -310,7 +301,6 @@ def employer_applications_queryset(
             recent_jobs_applied=Coalesce(
                 Subquery(_recent_jobs_applied_count(), output_field=IntegerField()), 0
             ),
-            # Số hồ sơ hiện tại của ứng viên vào các tin của chính NTD này ("Ứng tuyển N tin").
             candidate_open_jobs=Coalesce(
                 Subquery(
                     Application.objects.filter(
@@ -326,7 +316,6 @@ def employer_applications_queryset(
                 ),
                 1,
             ),
-            # Mức phù hợp do AI chấm trên bản CV đã nộp (chỉ hồ sơ ứng viên đồng ý).
             **application_match_annotations(),
         )
     )
@@ -342,7 +331,6 @@ def employer_applications_queryset(
         min_score=min_score,
     )
     if ordering == 'ai_match':
-        # Hồ sơ chưa có điểm (đang phân tích, không tham gia) đứng sau, theo ngày nộp.
         return queryset.order_by(F('ai_match_score').desc(nulls_last=True), '-applied_at', '-id')
     order_fields = {
         'oldest': 'applied_at',

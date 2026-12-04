@@ -34,7 +34,6 @@ const STATUS_TILES = [
   { value: 'rejected', label: m.admin_verify_queue_tile_rejected, icon: CircleXIcon, count: 'rejected' },
 ]
 
-/** Hàng chờ xác thực hồ sơ nhà tuyển dụng; bộ lọc nằm trên URL với tiền tố `verify_`. */
 export default function VerificationQueuePanel() {
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -70,7 +69,6 @@ export default function VerificationQueuePanel() {
     setSearchParams(next, { replace })
   }, [searchParams, setSearchParams])
 
-  // Gõ tìm kiếm ghi URL sau 350 ms; xóa trắng thì ghi ngay.
   useEffect(() => {
     if (searchDraft === null) return undefined
     const normalized = searchDraft.trim()

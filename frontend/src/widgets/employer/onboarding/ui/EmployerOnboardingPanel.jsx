@@ -26,7 +26,6 @@ function readConsentDraft() {
   }
 }
 
-/** Hoàn thiện hồ sơ NTD sau khi đăng ký bằng Google (thông tin người đăng ký + đồng ý điều khoản). */
 export default function EmployerOnboardingPanel() {
   const { user, refreshSession } = useSession()
   const queryClient = useQueryClient()
@@ -54,8 +53,6 @@ export default function EmployerOnboardingPanel() {
     mutationFn: completeEmployerRegistration,
     onSuccess: async (profile) => {
       sessionStorage.removeItem(CONSENT_DRAFT_KEY)
-      // Phiên mới trước, hồ sơ sau: hồ sơ "đã hoàn tất" làm trang chuyển đi ngay, nếu phiên còn
-      // cờ employer_onboarding_required thì guard đẩy về lại đây và màn hình chớp qua lại.
       await refreshSession()
       queryClient.setQueryData(employerProfileKeys.profile, profile)
       toast.success(m.employer_account_onboarding_saved(), toastSoundOptions('celebrate'))

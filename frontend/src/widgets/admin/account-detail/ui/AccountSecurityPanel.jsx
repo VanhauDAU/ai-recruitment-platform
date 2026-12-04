@@ -13,7 +13,6 @@ import { Panel } from '@/shared/ui/layout'
 import { STATUS_TONES } from '../model/presentation'
 import AccountSessions from './AccountSessions'
 
-/** Một tình huống: tên, một câu giải thích, nút cần bấm và (tuỳ chọn) một lối phụ ở chân thẻ. */
 function CaseCard({ icon, title, description, actions, footer, tone = 'default' }) {
   return (
     <article className="flex min-w-0 flex-col rounded-xl border border-line bg-surface p-4 transition-colors hover:border-line-strong">
@@ -36,7 +35,6 @@ function CaseCard({ icon, title, description, actions, footer, tone = 'default' 
   )
 }
 
-// Thẻ thứ ba đổi theo trạng thái: đang hoạt động thì xử lý vi phạm, đang khóa thì mở lại, bị cấm thì khôi phục.
 function statusCase(available, start) {
   const ban = available.ban && (
     <Button danger aria-label={m.admin_security_action_ban_label()} onClick={start.ban}>{m.admin_security_action_ban()}</Button>
@@ -110,15 +108,10 @@ function StatusBar({ account, onVerify, verifying }) {
   )
 }
 
-/**
- * Tab "Bảo mật": một dòng tình trạng, rồi các thẻ xử lý theo tình huống (mỗi thẻ đúng nút cần bấm).
- * Tiến trình khôi phục chỉ hiện khi đang khôi phục; danh sách phiên thu gọn, chỉ tải khi mở.
- */
 export default function AccountSecurityPanel({ account, isSuperuser }) {
   const publicId = account.public_id
   const [recoveryProgress, setRecoveryProgress] = useState({ emailCompleted: false, passwordResetSent: false })
   const [verifying, setVerifying] = useState(false)
-  // Chi tiết tài khoản admin chỉ superuser mở được (backend), nên mọi tài khoản ở đây đều được đổi trạng thái.
   const { available, start, dialog } = useAccountSecurityOperations({
     account,
     allowBan: isSuperuser,

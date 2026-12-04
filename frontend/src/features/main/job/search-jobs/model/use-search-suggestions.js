@@ -5,7 +5,6 @@ import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 const MIN_KEYWORD_LENGTH = 2
 const EMPTY = { suggestions: [], companies: [], categories: [], did_you_mean: null, popular: [] }
 
-/** Gợi ý nhóm của backend; ô trống (hoặc 1 ký tự) lấy từ khóa phổ biến. */
 export default function useSearchSuggestions({ isOpen, keyword, searchBy }) {
   const debounced = useDebouncedValue(keyword.trim(), 200)
   const query = debounced.length >= MIN_KEYWORD_LENGTH ? debounced : ''

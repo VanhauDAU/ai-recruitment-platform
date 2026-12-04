@@ -6,11 +6,6 @@ import { m } from '@/shared/config/i18n'
 import { useCompanyFollow } from '../model/use-company-follow'
 import './follow-company.css'
 
-/**
- * Lời mời theo dõi dính giữa đáy màn hình khi `visible` (nút trong hero đã cuộn khỏi
- * màn hình). Ẩn khi đã theo dõi, khi người dùng đóng, và với vai trò khác ứng viên.
- * `company`: `{ public_id, name, logo_url }`.
- */
 export default function FollowCompanyPrompt({ company, visible, onRequireLogin }) {
   const audience = useCandidateAudience()
   const follow = useCompanyFollow(company.public_id)

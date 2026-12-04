@@ -7,7 +7,6 @@ import { Panel } from '@/shared/ui/layout'
 import { FUNNEL_STAGES } from '../lib/funnel-stages'
 import './recruitment-funnel.css'
 
-// Mỗi tầng: [mép, sáng, vành] của cùng một sắc để tạo khối 3D, theo thứ tự FUNNEL_STAGES.
 const SHADES = [
   ['#6b778a', '#c3cbd7', '#d5dbe4'],
   ['#c98a12', '#fbd166', '#fde08f'],
@@ -16,15 +15,14 @@ const SHADES = [
   ['#d4475a', '#f8a3ab', '#fbc0c5'],
 ]
 
-// Hình học SVG (đơn vị viewBox). Nhãn nằm bên trái phễu nên tâm phễu lệch phải.
 const WIDTH = 540
 const CENTER_X = 330
 const LAYER_HEIGHT = 66
 const LAYER_STEP = 78
 const TOP_HALF_WIDTH = 185
-const TAPER = 27 // độ thu hẹp trong một tầng
-const RIM_OVERHANG = 6 // vành tầng dưới lộ ra quá tầng trên
-const TILT = 0.09 // ry / rx của elip: góc nhìn xuống miệng phễu
+const TAPER = 27
+const RIM_OVERHANG = 6
+const TILT = 0.09
 
 const LAYERS = FUNNEL_STAGES.map((stage, index) => {
   const top = TOP_HALF_WIDTH - index * (TAPER - RIM_OVERHANG)
@@ -43,7 +41,6 @@ function bodyPath({ top, bottom, y, bottomY }) {
     + `L${CENTER_X + top} ${y}A${top} ${top * TILT} 0 0 1 ${CENTER_X - top} ${y}Z`
 }
 
-/** Phễu 3D: số hồ sơ tới từng bước, kèm tỉ lệ so với số hồ sơ nhận được. */
 export default function RecruitmentFunnelPanel({ funnel = {} }) {
   const id = useId()
   const received = Number(funnel.received || 0)
@@ -79,7 +76,6 @@ export default function RecruitmentFunnelPanel({ funnel = {} }) {
               </g>
             ))}
           </defs>
-          {/* Vẽ từ dưới lên để mép trước của tầng trên đè lên vành tầng dưới. */}
           <g filter={`url(#${id}-shadow)`}>
             {[...LAYERS].reverse().map((layer) => (
               <g key={layer.key} className="rf-funnel__layer" style={{ '--rf-index': layer.index }}>

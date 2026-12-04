@@ -158,8 +158,6 @@ def lock_or_create_verification_identity(recruiter):
                     company=locked_recruiter.company,
                 )
         except IntegrityError:
-            # A legacy/non-conforming caller may have won the OneToOne race.
-            # Re-read under the case lock instead of leaking the DB exception.
             case = EmployerVerificationCase.objects.select_for_update(of=('self',)).get(
                 recruiter_id=locked_recruiter.pk
             )
@@ -238,7 +236,7 @@ def _give_back_display_time(released, *, now):
         if EmployerComplianceHold.objects.filter(
             recruiter_id=hold.recruiter_id, status=EmployerComplianceHold.Status.ACTIVE
         ).exists():
-            continue  # still hidden by another hold; that release gives it back
+            continue
         give_back_hidden_time(
             Job.objects.filter(posted_by__recruiter_profile__id=hold.recruiter_id),
             since=hold.applied_at,

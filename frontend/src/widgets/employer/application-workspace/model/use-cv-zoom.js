@@ -1,17 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-// Bề rộng trang CV ở mức 100% (khớp `usePreviewFitZoom`).
 const CV_PAGE_WIDTH = 842
 const STEPS = [0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2]
 const MIN = STEPS[0]
 const MAX = STEPS.at(-1)
 
-/**
- * Mức thu phóng của khung xem CV. Mặc định vừa bề rộng khung (tối đa 100%);
- * người xem phóng to/thu nhỏ theo nấc, và mức đã chọn trở về mặc định khi đổi
- * sang CV khác (`resetKey`). Ctrl/⌘ + cuộn chuột (hoặc chụm trên touchpad) cũng
- * phóng to/thu nhỏ.
- */
 export default function useCvZoom(enabled, resetKey) {
   const containerRef = useRef(null)
   const [fitZoom, setFitZoom] = useState(1)
@@ -33,7 +26,6 @@ export default function useCvZoom(enabled, resetKey) {
     return () => observer.disconnect()
   }, [enabled])
 
-  // `pick(value)` trả về mức mới từ mức hiện tại.
   const update = useCallback((pick) => {
     setChosen((current) => {
       const value = (current.key === resetKey ? current.zoom : null) ?? fitZoom
@@ -50,7 +42,6 @@ export default function useCvZoom(enabled, resetKey) {
     const onWheel = (event) => {
       if (!event.ctrlKey && !event.metaKey) return
       event.preventDefault()
-      // Liên tục theo độ cuộn để chụm trên touchpad mượt, không nhảy nấc.
       update((value) => value * Math.exp(-event.deltaY / 300))
     }
     element.addEventListener('wheel', onWheel, { passive: false })

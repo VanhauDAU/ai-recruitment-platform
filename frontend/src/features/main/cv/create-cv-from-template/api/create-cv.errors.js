@@ -1,13 +1,3 @@
-// Maps a failed createCvFromTemplate() call to a specific, user-facing Vietnamese
-// message. The backend answers with distinct shapes per failure, so a single
-// generic string ("thử lại") hides the real cause from the candidate.
-//
-// Sources (apps/cvs): CvV2CreateSerializer field errors (400), IsCandidate (401/403),
-// create_v2_cv -> CvLifecyclePolicyError for email/template (403), 5xx for
-// server/database faults, and no `response` at all when the backend is unreachable.
-
-// Known English backend phrases -> Vietnamese, matched case-insensitively on a
-// substring so minor wording changes still map.
 const KNOWN_PHRASES = [
   [/verify your email/i, 'Bạn cần xác thực email trước khi tạo CV.'],
   [/does not have a published version|not published/i, 'Mẫu CV này chưa được xuất bản. Hãy chọn mẫu khác.'],
@@ -23,7 +13,6 @@ function flattenDetail(data) {
   if (typeof data === 'string') return data
   if (typeof data.detail === 'string') return data.detail
   if (Array.isArray(data.detail)) return data.detail.filter(Boolean).join(', ')
-  // DRF serializer field errors: { field: [msg, ...] | msg }
   const parts = []
   for (const value of Object.values(data)) {
     if (Array.isArray(value)) parts.push(value.filter((item) => typeof item === 'string').join(', '))
@@ -33,7 +22,6 @@ function flattenDetail(data) {
 }
 
 export function createCvErrorMessage(error) {
-  // No HTTP response at all: backend down, CORS, or lost connection.
   if (!error?.response) {
     return 'Không kết nối được máy chủ. Kiểm tra kết nối mạng hoặc thử lại sau ít phút.'
   }
@@ -41,7 +29,6 @@ export function createCvErrorMessage(error) {
   const { status, data } = error.response
   const detail = flattenDetail(data)
 
-  // Prefer a specific translation when the backend named the cause.
   for (const [pattern, message] of KNOWN_PHRASES) {
     if (pattern.test(detail)) return message
   }

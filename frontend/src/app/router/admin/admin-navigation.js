@@ -93,7 +93,6 @@ export function hasBadgeKey(nodes, badgeKeys) {
   ))
 }
 
-/** Số hàng chờ theo khóa badge (`{ [key]: { count, overdue } }`) từ `/admin/dashboard/queues/`. */
 export function queueBadgeCounts(summary) {
   const counts = Object.fromEntries(
     (summary?.queues || []).map(({ key, count, overdue }) => [key, { count, overdue }]),
@@ -102,7 +101,6 @@ export function queueBadgeCounts(summary) {
   return counts
 }
 
-/** Gắn `badgeCount`/`badgeOverdue` vào từng mục; nhóm cộng dồn số của các mục con. */
 export function attachBadgeCounts(nodes, counts) {
   return nodes.map((node) => {
     const children = node.children ? attachBadgeCounts(node.children, counts) : undefined
@@ -123,7 +121,6 @@ export function attachBadgeCounts(nodes, counts) {
   })
 }
 
-/** Nhóm `hideWhenEmpty` (Cần xử lý) chỉ giữ mục con còn việc; hết việc thì ẩn cả nhóm. */
 export function hideEmptyGroups(nodes) {
   return nodes.flatMap((node) => {
     if (!node.hideWhenEmpty || !node.children) return [node]

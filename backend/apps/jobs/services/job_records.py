@@ -22,7 +22,6 @@ from ..models import (
 from .coordinates import assign_coordinates, schedule_geocoding
 from .policy import auto_reject_default_days
 
-# Form field -> row model; each field is also the reverse accessor on Job.
 JOB_RELATIONS = {
     'job_skills': JobSkill,
     'category_assignments': JobCategoryAssignment,

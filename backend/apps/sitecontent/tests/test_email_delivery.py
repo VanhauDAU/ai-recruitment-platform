@@ -145,7 +145,6 @@ class ProviderQuotaTests(TestCase):
             EmailDelivery.objects.filter(error__startswith='provider_quota: 550').count() == 2
         )
 
-        # Trong lúc tạm dừng: email giao dịch/hàng loạt hoãn, không gọi nhà cung cấp.
         with patch(SEND) as transport:
             self.assertFalse(send('review_invitation', EmailPriority.TRANSACTIONAL))
             self.assertTrue(send('password_reset', EmailPriority.CRITICAL))

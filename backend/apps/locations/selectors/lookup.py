@@ -2,7 +2,7 @@
 
 from ..models import Location
 
-LOOKUP_CAP = 500  # bounded lookup — trả toàn bộ trong một response, không phân trang
+LOOKUP_CAP = 500
 
 
 def location_lookup_queryset(params):

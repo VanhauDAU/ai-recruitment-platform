@@ -49,7 +49,7 @@ class NearbyOrigin:
     radius_km: int
     include_province_wide: bool
     include_remote: bool
-    ward: object  # Location | None — nearest ward, gives the province and a label
+    ward: object
 
     @property
     def province(self):

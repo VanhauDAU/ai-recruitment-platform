@@ -6,10 +6,6 @@ import { REVIEW_RECOMMENDATIONS } from '../lib/application-status'
 import { reviewBoardProgress } from '../lib/review-board'
 import './review-stage.css'
 
-/**
- * Ba ô số liệu có nhãn: tiến độ (hoặc tổng số phiếu khi không có `progress`), điểm trung
- * bình, phân bố đề xuất. Màu chỉ ở chấm nhỏ của đề xuất; phần còn lại trung tính.
- */
 export function ReviewStats({ summary, progress }) {
   const counted = REVIEW_RECOMMENDATIONS.filter((item) => summary?.by_recommendation?.[item.value])
   return (
@@ -44,7 +40,6 @@ export function ReviewStats({ summary, progress }) {
   )
 }
 
-/** Hàng tiêu đề cột cho danh sách thẻ chặng (chỉ hiện khi khung đủ rộng để xếp thành bảng). */
 export function ReviewStageHeader() {
   return (
     <div className="rs-head" aria-hidden>
@@ -57,11 +52,6 @@ export function ReviewStageHeader() {
   )
 }
 
-/**
- * Một chặng đánh giá (Sàng lọc hồ sơ hoặc một vòng): tên + thời điểm, ba ô số liệu và
- * "Xem chi tiết". Đặt trong `.rs-stages`: khung rộng thì thành một hàng bảng (cùng
- * `ReviewStageHeader`), khung hẹp thì xếp dọc kèm nhãn. `children` chiếm trọn hàng dưới.
- */
 export default function ReviewStageCard({ title, meta, board, loading, error, onDetails, children }) {
   return (
     <section className="rs-card">

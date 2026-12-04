@@ -26,7 +26,6 @@ class ReadinessCheckTests(TestCase):
             response.json(),
             {'status': 'ok', 'checks': {'database': 'ok', 'cache': 'ok', 'broker': 'ok'}},
         )
-        # Bộ test dùng cache locmem nên chỉ broker đi qua ping Redis thật.
         ping.assert_called_once()
         self.assertIn('no-cache', response['Cache-Control'])
 

@@ -5,7 +5,7 @@ from apps.cvs.services import months_to_experience_years, scrub_contacts
 from ...domain import EXTRACTOR_VERSION
 from .text import word_count
 
-__all__ = ['EXTRACTOR_VERSION']  # nơi khác vẫn import từ đây
+__all__ = ['EXTRACTOR_VERSION']
 
 
 MAX_CV_CHARS = 20_000
@@ -15,7 +15,6 @@ MAX_CHUNK_CHARS = 600
 MIN_CV_TEXT_CHARS = 300
 MIN_JOB_TEXT_CHARS = 200
 
-# Thứ tự giữ lại khi CV dài quá `MAX_CV_CHUNKS`: phần chứng minh chuyên môn trước.
 CV_SECTION_PRIORITY = (
     'title',
     'experience',
@@ -31,7 +30,6 @@ CV_SECTION_PRIORITY = (
 )
 
 
-# Nội dung CV theo mục, để hiển thị "hồ sơ trích xuất" (không dùng để chấm điểm).
 DISPLAY_SECTION_ORDER = (
     'summary',
     'experience',
@@ -68,7 +66,6 @@ def make_chunks(entries, limit, priority=CV_SECTION_PRIORITY):
     candidates = []
     for position, (section, text) in enumerate(entries):
         text = ' '.join(scrub_contacts(text).split())[:MAX_CHUNK_CHARS]
-        # Chức danh một từ ("Telesales") vẫn giữ; câu khác cần ít nhất hai từ.
         too_short = word_count(text) < (1 if section == 'title' else 2)
         if too_short or (section, text) in seen:
             continue
@@ -108,7 +105,6 @@ def make_sections(blocks):
         lines = []
         for line in item['lines']:
             text = ' '.join(scrub_contacts(str(line)).split())[:MAX_DISPLAY_LINE_CHARS]
-            # "Email:" còn lại sau khi bỏ địa chỉ email là nhãn rỗng, không phải nội dung.
             if text.endswith(':') and word_count(text) <= 3:
                 continue
             if text and budget > 0:

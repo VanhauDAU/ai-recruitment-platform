@@ -8,14 +8,12 @@ import { EMAIL_PATTERN } from '../model/use-register-form'
 const LABEL = 'text-sm font-semibold text-gray-700 dark:text-gray-300'
 const CONTROL = '!rounded-full !h-11 !text-base'
 
-// Trạng thái kiểm tra email hiện bằng biểu tượng trong ô để form không đổi chiều cao.
 const EMAIL_STATUS_ICON = {
   checking: <Spinner size={14} />,
   available: <CircleCheckIcon aria-hidden className="text-[#52c41a]" />,
   taken: <CircleXIcon aria-hidden className="text-[#ff4d4f]" />,
 }
 
-// Link văn bản pháp lý lấy từ cấu hình (nhóm Pháp lý & đồng ý); chưa có trang thì chỉ hiện chữ.
 function LegalLink({ href, children }) {
   const url = settingText(href)
   if (!url) return <span className="font-semibold">{children}</span>
@@ -26,7 +24,6 @@ function LegalLink({ href, children }) {
   )
 }
 
-/** Ô mật khẩu có nút hiện/ẩn; linh vật che mắt theo trạng thái hiện của ô đang gõ. */
 function RegisterPasswordField({ name, label, rules, placeholder, registration }) {
   return (
     <FormField name={name} required={false} label={<span className={LABEL}>{label}</span>} rules={rules}>
@@ -51,7 +48,6 @@ function RegisterPasswordField({ name, label, rules, placeholder, registration }
   )
 }
 
-/** Form đăng ký bằng email của ứng viên (state và gửi nằm ở `useRegisterForm`). */
 export default function RegisterEmailForm({ registration }) {
   const { settings, siteName } = useSiteSettings()
   const { form, error, setError, loading, emailCheck, password } = registration

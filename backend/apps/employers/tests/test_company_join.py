@@ -239,7 +239,6 @@ class JoinCompanyTests(APITestCase):
         self.company = Company.objects.create(
             company_name='Acme Corp', tax_code='0101234567', created_by=self.owner
         )
-        # Only a verified owner approves joins.
         make_verified_representative(self.owner, company=self.company)
         self.user, self.recruiter = make_recruiter('hr2@example.com')
         authenticate_employer(self.client, self.user)

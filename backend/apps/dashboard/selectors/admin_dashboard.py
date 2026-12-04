@@ -63,9 +63,6 @@ DEFAULT_DASHBOARD_PERIOD = 30
 TOP_CATEGORY_LIMIT = 6
 EXPIRING_SOON_DAYS = 7
 STALE_APPLICATION_DAYS = 7
-# Hàng chờ dùng hạn xử lý kiểm duyệt (``moderation_sla_hours``); hàng chờ còn lại
-# dùng hạn báo cáo (``report_sla_hours``) vì nội dung đã công khai hoặc liên quan
-# an toàn ứng viên. Cả hai chỉnh trong Cấu hình hệ thống (ADR-0026).
 MODERATION_QUEUES = {
     'recruiter_verification',
     'domain_verification',
@@ -146,7 +143,6 @@ def _queues(now, job_summary):
                 'submitted_at',
                 now,
             ),
-            # Badge parity: the domain summary also counts re-uploaded documents.
             'count': verification['pending'],
             'overdue': verification['overdue'],
         },
@@ -167,7 +163,6 @@ def _queues(now, job_summary):
             now,
             count=company['pending_update_requests'],
         ),
-        # Requests nobody but an administrator can decide (no eligible owner).
         _queue(
             'company_join_requests',
             pending_join_requests_awaiting_admin(),
@@ -225,8 +220,6 @@ def _activity_series(window):
         'candidates': daily(users.filter(role=User.Role.CANDIDATE), 'date_joined'),
         'employers': daily(users.filter(role=User.Role.EMPLOYER), 'date_joined'),
         'jobs': daily(Job.objects.all(), 'published_at'),
-        # Every submission counts on its own day; a later resubmission must not
-        # rewrite the past. The funnel and backlog keep to current ones.
         'applications': daily(Application.objects.all(), 'applied_at'),
         'views': insights.daily_job_views(window),
     }
@@ -267,7 +260,6 @@ def _applications(window, now):
         ),
     )
     avg_first_view = funnel.pop('avg_first_view')
-    # Unanswered (new or only viewed) for a week, counted from the submission.
     stale = current.filter(
         status__in=Application.UNANSWERED_STATUSES,
         applied_at__lt=now - timedelta(days=STALE_APPLICATION_DAYS),

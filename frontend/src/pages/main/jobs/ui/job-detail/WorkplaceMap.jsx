@@ -5,8 +5,6 @@ import { shortPlaceName } from '../../lib/nearby-params'
 
 const MapView = lazy(() => import('@/shared/ui/map/MapView'))
 
-// Bản đồ nhỏ các nơi làm việc có tọa độ; ghim xanh là vị trí ứng viên đã chọn ở
-// "Việc làm gần tôi" trong phiên này (nếu có).
 export default function WorkplaceMap({ addresses, origin }) {
   const basemap = useBasemap()
   const points = useMemo(() => addresses

@@ -1,7 +1,6 @@
 import { BlogPostContent } from '@/entities/content/blog'
 import { Sheet } from '@/shared/ui/core'
 
-/** Xem trước bài như ứng viên thấy, dựng từ giá trị form hiện tại (chưa cần lưu). */
 export default function BlogPreviewSheet({ open, onClose, values, categoryName }) {
   return (
     <Sheet open={open} onClose={onClose} size="lg" title="Xem trước nội dung ứng viên">

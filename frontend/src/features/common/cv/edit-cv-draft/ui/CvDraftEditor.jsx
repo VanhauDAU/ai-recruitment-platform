@@ -54,8 +54,6 @@ import TemplateSwitcher from './TemplateSwitcher'
 import ToolSidebar from './ToolSidebar'
 import { Alert, Dialog, Sheet, SkeletonBlock } from '@/shared/ui/core'
 
-// Mục/nội dung đang chọn không còn trong tài liệu (vừa xóa, hoàn tác) → bỏ chọn
-// (nội dung mất thì giữ chọn mục chứa nó). Trả về đúng đối tượng cũ khi vẫn hợp lệ.
 function selectionInDocument(selection, document) {
   if (!selection || !document || selection.sectionId === 'personal') return selection
   const section = document.content_json.sections.find((candidate) => candidate.instance_id === selection.sectionId)
@@ -87,16 +85,11 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
   const [selection, setSelection] = useState(null)
   const validSelection = selectionInDocument(selection, editor.document)
   if (validSelection !== selection) setSelection(validSelection)
-  // Ô cần focus sau khi thêm mục/nội dung; chỉ đọc trong effect nên không cần render lại.
   const pendingFocusRef = useRef(null)
   const canvasAreaRef = useRef(null)
   const flip = useFlipMove(canvasAreaRef, builderUi.zoom)
-  // Sau khi document đổi (đã render chỗ mới), cho mục vừa lên/xuống trượt tới chỗ mới.
   useLayoutEffect(() => { flip.play() }, [editor.document, flip])
 
-  // iOS phóng to khi focus chữ < 16px và không thu lại; ô sửa CV giữ cỡ chữ thật của
-  // CV (để ngắt dòng như bản in) nên chặn phóng tự động trong lúc ở builder.
-  // iOS ≥ 10 vẫn cho người dùng chụm hai ngón để phóng to.
   useEffect(() => {
     const viewport = globalThis.document.querySelector('meta[name="viewport"]')
     if (!viewport) return undefined
@@ -105,7 +98,6 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     return () => viewport.setAttribute('content', original)
   }, [])
 
-  // Mục/nội dung vừa thêm đã vẽ lên CV → cuộn tới và đặt con trỏ vào ô đầu tiên.
   useEffect(() => {
     const pendingFocus = pendingFocusRef.current
     if (!pendingFocus) return
@@ -120,7 +112,6 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
 
   if (editor.phase === 'loading' || !editor.document) return <div className="mx-auto max-w-7xl px-4 py-10"><SkeletonBlock rows={12} /></div>
   if (!editor.cv) return <div className="mx-auto max-w-3xl px-4 py-12"><Alert tone="error" title="Không thể tải CV" description="Hãy thử tải lại trang hoặc kiểm tra quyền truy cập của bạn." /></div>
-  // CV tải lên giữ nguyên tệp gốc; bản đọc từ tệp không phải để sửa tay.
   if (editor.cv.cv_type === 'uploaded') return <Navigate to={`/cv/${editor.cv.public_id}/xem`} replace />
 
   const { content_json: content } = editor.document
@@ -144,7 +135,6 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
     changeContent((current) => updatePersonalInfo(current, patch), 'Cập nhật thông tin cá nhân', { coalesceKey: `personal:${Object.keys(patch).join(',')}` })
   }
   const updateInlineStyle = (styleId, marks) => changeContent((current) => updateInlineTextStyle(current, styleId, marks), 'Định dạng văn bản', { coalesceKey: `inline-style:${styleId}` })
-  // Chọn lại đúng mục đang chọn không render lại cả canvas.
   const selectContent = (nextSelection) => setSelection((current) => (
     current?.sectionId === nextSelection?.sectionId && current?.itemId === nextSelection?.itemId ? current : nextSelection
   ))
@@ -198,13 +188,10 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
       firstItemId = added.items?.[0]?.item_id || null
       if (title) next = renameSection(next, instanceId, title)
       if (placement?.regionId) {
-        // Dropped straight onto the canvas or the layout mini-map.
         const region = next.layout_json.regions.find((candidate) => candidate.id === placement.regionId)
         if (region) next = moveSectionToRegion(next, instanceId, placement.regionId, placement.index ?? region.section_instance_ids.length)
         return next
       }
-      // Personal-info blocks (avatar) keep their smart default position instead
-      // of following the current selection down the page.
       const activeRegion = personalInfoBacked ? null : next.layout_json.regions.find((region) => region.section_instance_ids.includes(selection?.sectionId))
       if (activeRegion) {
         const activeIndex = activeRegion.section_instance_ids.indexOf(selection.sectionId)
@@ -271,8 +258,6 @@ function CvWysiwygDraftEditor({ publicId, onSaved }) {
   }
   const saveCv = createSaveCvHandler({ editor, onSaved, requestConfirmation, requestCvTitle: setTitleRequest })
 
-  // Khung dùng overflow-clip (không phải hidden): focus/scrollIntoView không thể cuộn
-  // ngầm nó, nếu không thanh Lưu CV trượt khuất sau header website.
   return <BuilderDndContext
     document={editor.document}
     onAddSection={(sectionKey, placement) => addSectionAndSelect(sectionKey, undefined, placement)}

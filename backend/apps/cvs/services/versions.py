@@ -101,9 +101,6 @@ def create_version(
     source_file_type='',
 ):
     """Persist a validated immutable snapshot under a CV row lock."""
-    # Bản CV do caller truyền vào không bị bỏ quên: bên dưới nạp lại một instance khoá hàng để ghi,
-    # nên phải đồng bộ con trỏ ngược lại instance gốc, nếu không caller (và serializer dùng nó)
-    # vẫn thấy latest_version = None dù DB đã có version.
     caller_cv = cv
     cv = (
         UserCv.objects.select_for_update(of=('self',))

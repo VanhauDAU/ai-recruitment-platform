@@ -3,10 +3,6 @@ import { m } from '@/shared/config/i18n'
 import { Field, Textarea } from '@/shared/ui/core'
 import { applyReasonPreset } from './reason-presets'
 
-/**
- * Ô lý do/bằng chứng trong ActionDialog có `form`: gợi ý nhanh do feature gọi truyền vào, ô nhập
- * sửa được có bộ đếm, và luật kiểm tra của nhật ký kiểm toán (bắt buộc, độ dài tối thiểu/tối đa).
- */
 export default function ReasonField({
   description,
   label = m.common_reason_label(),

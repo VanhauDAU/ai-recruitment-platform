@@ -98,7 +98,6 @@ export const ADMIN_ROUTES = [
     showInNav: true,
   },
   {
-    // Hàng chờ có path tĩnh để link cũ (/yeu-cau-du-lieu-ca-nhan, /privacy-requests) chuyển hướng tới.
     id: 'securityPrivacyRequests',
     segment: '/bao-mat/yeu-cau-du-lieu',
     lazyKey: 'AdminSecurityCenterPage',

@@ -1,9 +1,5 @@
 import { memo, useState } from 'react'
 
-// Sao lấp lánh trên nền hero. Mỗi sao giữ một ô của lưới (rải đều, không dồn
-// cụm) nhưng vị trí trong ô là ngẫu nhiên: lúc tải trang và mỗi lần sao tắt hẳn
-// cuối một nhịp thì dời sang chỗ mới. Cỡ, nhịp, độ trễ riêng nên nhấp nháy so
-// le. Điện thoại ẩn nửa số sao (home-motion.css).
 const COLS = 6
 const ROWS = 5
 const TINTS = ['#ffffff', '#ffffff', '#ffffff', '#d1fae5', '#fef3c7']
@@ -35,8 +31,6 @@ function makeStar(cell) {
   }
 }
 
-// Cuối nhịp sao đang tắt hẳn (opacity 0) nên dời chỗ không bị thấy; sửa thẳng
-// style trên DOM, không render lại.
 function relocate(event) {
   const { left, top } = cellPosition(Number(event.currentTarget.dataset.cell))
   event.currentTarget.style.left = left

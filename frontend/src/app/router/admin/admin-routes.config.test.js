@@ -8,7 +8,6 @@ import { ADMIN_ROUTES } from './admin-routes.config'
 
 describe('ADMIN_ROUTES contract', () => {
   it('keeps the lazy registry and route config in sync both ways', () => {
-    // Nhiều route có thể dùng chung một page (vd. các mục của Bảo mật & dữ liệu).
     expect([...new Set(ADMIN_ROUTES.map((route) => route.lazyKey))].sort()).toEqual(
       Object.keys(ADMIN_PAGE_BY_KEY).sort(),
     )

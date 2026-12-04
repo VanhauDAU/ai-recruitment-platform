@@ -99,7 +99,6 @@ def hand_over_recruiter_resources(manager_user, *, source_id, target_id):
     campaign_ids = list(campaigns.values_list('pk', flat=True))
     if not job_ids and not campaign_ids:
         raise ValidationError({'detail': _('Người này không còn tin tuyển dụng nào tại công ty.')})
-    # Campaign first: a job may only sit in a campaign its poster owns.
     RecruitmentCampaign.objects.filter(pk__in=campaign_ids).update(owner=target)
     Job.objects.filter(pk__in=job_ids).update(posted_by=target.user)
     _release_account_holds(job_ids, campaign_ids)

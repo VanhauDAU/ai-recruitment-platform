@@ -11,28 +11,20 @@ const STALE_CODE = 'COMPANY_PAGE_LAYOUT_STALE'
 const STALE_NOTICE = m.employer_company_layout_stale()
 const LOCK_VERSION_ERROR = m.employer_company_layout_lock_version()
 
-// 400 là `{field: [câu]}`; lỗi của `lock_version` có thể bằng tiếng Anh nên thay bằng câu chung.
 function badRequestMessage(error) {
   const { lock_version: lockVersion, ...fields } = error.response.data || {}
   if (Object.keys(fields).length) return getApiErrorMessage({ response: { ...error.response, data: fields } }, m.employer_company_layout_save_failed())
   return lockVersion ? LOCK_VERSION_ERROR : m.employer_company_layout_save_failed()
 }
 
-// Tập khối ẩn không có thứ tự: bật rồi tắt lại một khối không tính là thay đổi.
 function fieldSignature(field, value) {
   return JSON.stringify(field === 'hidden_sections' ? [...(value || [])].sort() : value)
 }
 
-/**
- * Bản nháp bố cục trang công ty. `page` là payload workspace; bản nháp có cùng
- * hình dạng với `page.layout` nên dùng thẳng cho bản xem trước. Lưu chỉ gửi
- * trường đã đổi kèm `lock_version` của bản mà nháp xuất phát.
- */
 export function useCompanyLayoutDraft(page) {
   const queryClient = useQueryClient()
   const [base, setBase] = useState(page.layout)
   const [draft, setDraft] = useState(page.layout)
-  // Tin vừa chọn từ ô tìm kiếm chưa có trong `page.pinned_jobs` cho tới khi lưu.
   const [pickedJobs, setPickedJobs] = useState([])
   const [notice, setNotice] = useState(null)
   const changed = LAYOUT_FIELDS.filter(
@@ -46,14 +38,10 @@ export function useCompanyLayoutDraft(page) {
     setDraft(layout)
   }
 
-  // Server có bản mới hơn (tải lại nền): theo bản đó khi không có thay đổi chưa
-  // lưu. `lock_version` chỉ tăng, nên cache đến chậm sau khi lưu không kéo lùi nháp.
   if (!dirty && page.layout.lock_version > base.lock_version) adopt(page.layout)
 
   const mutation = useMutation({
     mutationFn: updateEmployerCompanyPageLayout,
-    // Mọi phản hồi 200 thay nháp bằng bố cục server trả, kể cả khi `lock_version`
-    // không tăng vì bản gửi lên không đổi gì.
     onSuccess: (nextPage) => {
       queryClient.setQueryData(employerCompanyPageKeys.page, nextPage)
       adopt(nextPage.layout)
@@ -77,7 +65,6 @@ export function useCompanyLayoutDraft(page) {
         toast.error(status === 400 ? badRequestMessage(error) : getApiErrorMessage(error, m.employer_company_layout_save_failed()))
         return
       }
-      // Quyền hoặc tin ghim có thể đã đổi cùng lúc: tải lại toàn bộ workspace.
       queryClient.invalidateQueries({ queryKey: employerCompanyPageKeys.page })
     },
   })

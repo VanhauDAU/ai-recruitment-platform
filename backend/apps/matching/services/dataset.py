@@ -54,7 +54,6 @@ def export_jobs(jobs):
         row = {'job_public_id': job.public_id, 'slug': job.slug}
         try:
             row['profile'] = job_profile(job)
-            # Văn bản toàn văn mà mô hình mã hóa thành vector tài liệu của tin.
             row['text'] = document_text(row['profile'])
             row['requirements'] = _requirements(row['profile']['chunks'])
         except ExtractionError as error:

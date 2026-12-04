@@ -65,8 +65,6 @@ def _dedupe_ttl_seconds():
 
 
 def _claim_unique_event(key):
-    # None tells the caller dedupe is unavailable: the event is reported as
-    # ``redis_error`` and not counted, so an outage cannot inflate the metrics.
     try:
         return cache.add(key, '1', timeout=_dedupe_ttl_seconds())
     except Exception:  # noqa: BLE001 - any cache backend error degrades to "unknown"

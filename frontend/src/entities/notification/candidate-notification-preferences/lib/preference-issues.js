@@ -1,5 +1,3 @@
-// Why the server refused to turn a job email on, and how the candidate fixes
-// it. Shared by every surface that toggles these preferences.
 export const PREFERENCE_ISSUES = {
   email_unverified: {
     type: 'warning',

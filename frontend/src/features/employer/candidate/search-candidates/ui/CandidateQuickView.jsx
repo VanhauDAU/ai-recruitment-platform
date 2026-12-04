@@ -11,13 +11,11 @@ import { getCandidateSearchDetail, inviteSearchCandidate } from '../api/candidat
 import { candidateSearchKeys } from '../api/candidate-search.keys'
 import { candidateStateLabel } from '../model/invitation-state'
 
-/** Xem nhanh một ứng viên: hồ sơ trích xuất ẩn danh, mức phù hợp với tin, mời kết nối. */
 export default function CandidateQuickView({ candidate, jobPublicId, onClose }) {
   const queryClient = useQueryClient()
   const detailQuery = useQuery({
     queryKey: candidateSearchKeys.detail(candidate.ref, jobPublicId),
     queryFn: () => getCandidateSearchDetail(candidate.ref, jobPublicId),
-    // Mỗi lần gọi được ghi nhật ký truy cập: không tự gọi lại ở nền.
     staleTime: Infinity,
     refetchOnWindowFocus: false,
   })

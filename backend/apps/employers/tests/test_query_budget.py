@@ -44,33 +44,16 @@ from .factories import (
     publish_job,
 )
 
-# +1 cho mỗi request vào API cổng ứng viên/NTD/công khai: middleware bảo trì đọc
-# `maintenance_mode` (ADR-0026). Trong TestCase mọi request nằm trong transaction nên
-# selector đọc thẳng DB; ở production đọc từ cache.
 MAINTENANCE_CHECK_QUERIES = 1
 COMPANY_UPDATE_REQUEST_LIST_BUDGET = 4 + MAINTENANCE_CHECK_QUERIES
 ADMIN_COMPANY_UPDATE_REQUEST_LIST_BUDGET = 8
-# Rows proposing benefits/offices add, once per page: benefit and province
-# names for the proposals, published benefits and offices for current values.
 ADMIN_COMPANY_UPDATE_REQUEST_CONTENT_LIST_BUDGET = ADMIN_COMPANY_UPDATE_REQUEST_LIST_BUDGET + 4
 PUBLIC_COMPANY_LIST_QUERY_BUDGET = 5 + MAINTENANCE_CHECK_QUERIES
-# Company row (indexability is an EXISTS annotation and the saved layout a
-# join of the same SELECT), industries prefetch, gallery prefetch, canonical
-# public-job count, publicly available pinned jobs (CP-5), benefits with their
-# catalogue entry and offices with their province (CP-6, one prefetch each).
 PUBLIC_COMPANY_DETAIL_QUERY_BUDGET = 7 + MAINTENANCE_CHECK_QUERIES
-# Visible-company lookup, one canonical job aggregate over the same-industry
-# candidates, the ranked projection, industries prefetch.
 PUBLIC_COMPANY_SIMILAR_QUERY_BUDGET = 4 + MAINTENANCE_CHECK_QUERIES
-# Visible-company lookup, one grouped province aggregate.
 PUBLIC_COMPANY_JOB_FACETS_QUERY_BUDGET = 3 + MAINTENANCE_CHECK_QUERIES
-# Visible-company lookup, the caller's follow next to the follower total.
 COMPANY_FOLLOW_STATE_QUERY_BUDGET = 2 + MAINTENANCE_CHECK_QUERIES
-# Pagination count, followed companies (follow columns ride the same join),
-# industries prefetch, one grouped canonical job count for the page.
 FOLLOWED_COMPANY_LIST_QUERY_BUDGET = 4 + MAINTENANCE_CHECK_QUERIES
-# Pagination count, reports joined to company/reporter/resolver, resolution
-# history prefetch, history actors prefetch.
 ADMIN_COMPANY_REPORT_LIST_QUERY_BUDGET = 4
 
 
@@ -149,7 +132,6 @@ class PublicCompanyListQueryBudgetTests(APITestCase):
 
         for index in range(1, 25):
             self._company(index, featured=True)
-        # The ranked pool is cached for two minutes; measure a cold read again.
         cache.clear()
         with CaptureQueriesContext(connection) as expanded_queries:
             expanded = self.client.get(reverse('public-company-list'))

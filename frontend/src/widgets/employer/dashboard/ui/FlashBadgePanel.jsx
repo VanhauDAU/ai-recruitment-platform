@@ -4,7 +4,6 @@ import { employerAppPath } from '@/shared/config/portals'
 import { Alert, Badge, TextLink } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 
-// Huy hiệu Sấm Chớp (ADR-0027): hệ thống tự cấp khi NTD trả lời hồ sơ đúng hạn, đều đặn.
 function criterionText(item, badge) {
   switch (item.code) {
     case 'enough_applications':

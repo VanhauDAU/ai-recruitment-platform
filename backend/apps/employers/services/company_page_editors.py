@@ -64,7 +64,6 @@ def grant_company_page_editor(*, company, actor, member_id):
             }
         )
     try:
-        # The partial unique index, not a prior read, settles parallel grants.
         with transaction.atomic():
             grant = CompanyPageEditorGrant.objects.create(
                 company=company,

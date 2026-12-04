@@ -41,7 +41,6 @@ describe('ExtractedProfile', () => {
     expect(within(jobs[0]).getByText('Hiện tại')).toBeInTheDocument()
     expect(within(jobs[1]).getByText('01/2023 – 06/2023')).toBeInTheDocument()
     expect(within(jobs[1]).getByText('6 tháng')).toBeInTheDocument()
-    // Dấu đầu dòng của CV được thay bằng dấu của giao diện; đường dẫn trong câu thành link.
     expect(within(jobs[0]).getByRole('link', { name: 'github.com/an/api' })).toHaveAttribute('href', 'https://github.com/an/api')
     expect(jobs[0]).not.toHaveTextContent('•')
     expect(screen.getByText('Ba năm làm backend.')).toBeInTheDocument()

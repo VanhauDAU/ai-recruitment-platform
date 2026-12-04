@@ -22,9 +22,6 @@ class PdfRenderingError(RuntimeError):
     """A worker-safe rendering failure that never includes document content."""
 
 
-# Playwright sync API chạy một event loop asyncio trong luồng gọi nó; Django khi
-# đó coi luồng là async context và chặn truy vấn DB. Vì vậy Chromium sống trong
-# một luồng riêng của mỗi process worker; luồng Django chỉ gửi việc và chờ kết quả.
 _engine = {'executor': None, 'playwright': None, 'browser': None}
 
 
@@ -89,7 +86,6 @@ def _render_html_in_engine_thread(html):
         raise PdfRenderingError('The PDF rendering engine is unavailable.') from error
     context = _browser().new_context()
     try:
-        # Self-contained HTML only: every network request is refused.
         context.route(
             '**/*',
             lambda route: (

@@ -13,14 +13,11 @@ const OTHER_DETAIL_MIN_LENGTH = 10
 const FIELDS = ['reason', 'section_key', 'detail']
 const EMPTY = { reason: null, section_key: '', detail: '' }
 
-// Lỗi của một ô là mảng thông báo dưới tên ô đó.
 function fieldErrors(error) {
   const data = error?.response?.data
   return FIELDS.filter((name) => Array.isArray(data?.[name]))
 }
 
-// Máy chủ từ chối cả báo cáo (`{"detail": "<chuỗi>"}`), điển hình là ứng viên
-// còn một báo cáo đang chờ xử lý cho chính công ty này: hiện ở đầu form.
 function isRejected(error) {
   return error?.response?.status === 400 && fieldErrors(error).length === 0
 }

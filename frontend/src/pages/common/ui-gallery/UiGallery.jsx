@@ -11,9 +11,7 @@ const NAV = [
   ['tabs', 'Tab'], ['form', 'Form'], ['inputs', 'Ô nhập'], ['select', 'Chọn'], ['choices', 'Lựa chọn'], ['overlays', 'Lớp nổi'],
 ]
 
-/** Trang xem mẫu design system (ADR-0036), chỉ đăng ký route khi chạy dev. */
 export default function UiGallery() {
-  // Xem component theo skin mặc định (NTD, quản trị) hoặc skin ứng viên.
   const [skin, setSkin] = useState('default')
   useLayoutEffect(() => {
     const root = document.documentElement

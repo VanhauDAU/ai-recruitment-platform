@@ -26,6 +26,5 @@ export function storeLocalDismissal(item, hiddenUntil) {
       hiddenUntil === Number.POSITIVE_INFINITY ? 'closed' : String(hiddenUntil),
     )
   } catch {
-    // Storage can be unavailable in private mode; in-memory state still works.
   }
 }

@@ -3,7 +3,6 @@
 FAQ, GUIDE = 'FAQ', 'GUIDE'
 
 ARTICLES = [
-    # ── Tài khoản và đăng nhập ────────────────────────────────────────────────
     {
         'category': 'tai-khoan-va-dang-nhap',
         'slug': 'khong-nhan-duoc-email-xac-thuc',
@@ -59,7 +58,6 @@ ARTICLES = [
 </ul>
 <p>Nếu thấy thông báo <em>Tài khoản không thuộc cổng này</em>, hãy kiểm tra bạn đang ở đúng trang đăng nhập dành cho ứng viên hay nhà tuyển dụng.</p>""",
     },
-    # ── Bảo mật và quyền riêng tư ─────────────────────────────────────────────
     {
         'category': 'bao-mat-va-quyen-rieng',
         'slug': 'quan-ly-thiet-bi-dang-dang-nhap',
@@ -124,7 +122,6 @@ ARTICLES = [
 </ul>
 <blockquote>Muốn giữ lại dữ liệu, hãy <a href="/tro-giup/bao-mat-va-quyen-rieng/yeu-cau-xuat-du-lieu-ca-nhan">yêu cầu xuất dữ liệu</a> và tải về trước khi gửi yêu cầu xóa.</blockquote>""",
     },
-    # ── Tìm việc và gợi ý việc làm ────────────────────────────────────────────
     {
         'category': 'tim-viec-va-goi-y-viec-lam',
         'slug': 'tim-viec-gan-vi-tri-cua-ban',
@@ -206,7 +203,6 @@ ARTICLES = [
   <li>Bỏ theo dõi bất cứ lúc nào; nhà tuyển dụng không nhận được CV của bạn chỉ vì bạn theo dõi công ty.</li>
 </ul>""",
     },
-    # ── Ứng tuyển và theo dõi hồ sơ ───────────────────────────────────────────
     {
         'category': 'ung-tuyen-va-theo-doi-ho-so',
         'slug': 'y-nghia-trang-thai-ho-so-ung-tuyen',
@@ -293,7 +289,6 @@ ARTICLES = [
 </ul>
 <p>Muốn ngừng nhận lời mời, hãy tắt CV đang cho phép tìm kiếm trong <a href="/tai-khoan/cv-cua-toi">CV của tôi</a>.</p>""",
     },
-    # ── CV và mẫu CV ──────────────────────────────────────────────────────────
     {
         'category': 'cv-va-mau-cv',
         'slug': 'tai-cv-co-san-len-procv',
@@ -354,7 +349,6 @@ ARTICLES = [
   <li>Nếu báo thiếu nội dung, bổ sung mục kinh nghiệm và kỹ năng rồi lưu lại.</li>
 </ul>""",
     },
-    # ── Tìm việc an toàn ──────────────────────────────────────────────────────
     {
         'category': 'tim-viec-an-toan',
         'slug': 'procv-co-thu-phi-ung-vien-khong',
@@ -393,7 +387,6 @@ ARTICLES = [
   <li>Danh tính người báo cáo không được chuyển cho nhà tuyển dụng.</li>
 </ul>""",
     },
-    # ── Gợi ý việc làm và phân tích AI ────────────────────────────────────────
     {
         'category': 'goi-y-viec-lam-va-phan-tich-ai',
         'slug': 'bat-tat-goi-y-viec-lam',
@@ -501,7 +494,6 @@ ARTICLES = [
 </ul>
 <p>Hồ sơ chưa có điểm được xếp cuối khi nhà tuyển dụng sắp theo <em>Phù hợp nhất</em>, nhưng đó không phải đánh giá kém; mặc định danh sách vẫn xếp theo hồ sơ mới nhất.</p>""",
     },
-    # ── Thông báo, email và tin nhắn ──────────────────────────────────────────
     {
         'category': 'thong-bao-email-va-tin-nhan',
         'slug': 'cai-dat-nhan-thong-bao',

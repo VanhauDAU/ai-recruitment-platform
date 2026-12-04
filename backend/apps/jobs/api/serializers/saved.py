@@ -19,7 +19,5 @@ class SavedJobSerializer(serializers.ModelSerializer):
 
     def get_fields(self):
         fields = super().get_fields()
-        # Rebuild the public-availability predicate for every request so a
-        # candidate cannot save a draft/closed/expired job by guessing its ID.
         fields['job'].queryset = public_jobs_queryset()
         return fields

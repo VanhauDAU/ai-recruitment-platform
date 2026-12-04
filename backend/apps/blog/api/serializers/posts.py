@@ -78,8 +78,6 @@ class PostListSerializer(serializers.ModelSerializer):
     def get_excerpt(self, obj) -> str:
         if obj.summary.strip():
             return obj.summary
-        # Nội dung là rich-text HTML; lấy phần văn bản đầu để card phản ánh đúng
-        # bài viết thay vì phải duy trì một trường summary riêng.
         html = re.sub(r'</(?:p|div|h[1-6]|li|br)\s*>', ' ', obj.content or '', flags=re.IGNORECASE)
         text = ' '.join(strip_tags(html).split())
         return Truncator(text).chars(220, truncate='...')

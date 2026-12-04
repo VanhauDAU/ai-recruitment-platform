@@ -65,8 +65,6 @@ function ItemEditor({ section, item, onChange }) {
   )
 }
 
-// Sửa nội dung gợi ý theo từng mục (không sửa JSON), xem trước cạnh bên. Bản đang
-// dùng được sửa trực tiếp nên thay đổi đến ứng viên ngay khi lưu.
 export default function SampleEditorDrawer({ sample, onClose, onSave, saving }) {
   const [draft, setDraft] = useState(sample)
   const content = draft.content_json

@@ -79,7 +79,6 @@ const COLUMNS = [
   },
 ]
 
-/** So sánh hiệu quả từng kênh và các nguồn tự nhiên trên ProCV; dòng cuối là tổng. */
 export default function ChannelReport({ campaignId }) {
   const reportQuery = useQuery({
     queryKey: campaignKeys.channelReport(campaignId),

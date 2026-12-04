@@ -9,8 +9,6 @@ from common.http.request_context import current_request, request_fingerprint
 from ..domain.audit_chain import audit_row_hash
 from .user import User
 
-# Khóa advisory giữ thứ tự chèn để hai giao dịch đồng thời không cùng nối vào
-# một dòng cuối và rẽ nhánh chuỗi băm.
 _AUDIT_CHAIN_LOCK = 7_310_037
 
 
@@ -59,7 +57,6 @@ class AdminAccessAuditLog(models.Model):
     session_id = models.UUIDField(null=True, blank=True)
     prev_hash = models.CharField(max_length=64, blank=True)
     row_hash = models.CharField(max_length=64, blank=True)
-    # Đặt trong save() trước khi băm, nên không dùng auto_now_add.
     created_at = models.DateTimeField(default=timezone.now, editable=False)
 
     objects = AdminAccessAuditLogManager()
@@ -68,7 +65,6 @@ class AdminAccessAuditLog(models.Model):
         ordering = ['-created_at', '-id']
         indexes = [
             models.Index(fields=['created_at'], name='admin_audit_created_idx'),
-            # Per-account timeline: target_type='user' AND target_public_id=… newest first.
             models.Index(
                 fields=['target_type', 'target_public_id', '-created_at'],
                 name='admin_audit_target_time_idx',

@@ -39,11 +39,11 @@ describe('FittedCvPreview', () => {
     const { zoom, resize } = mount(400)
     const fitted = zoom()
 
-    resize(415) // thanh cuộn của khung cha biến mất
+    resize(415)
     expect(zoom()).toBe(fitted)
-    resize(400) // thanh cuộn hiện lại
+    resize(400)
     expect(zoom()).toBe(fitted)
-    resize(300) // khung thật sự hẹp lại
+    resize(300)
     expect(zoom()).toBeLessThan(fitted)
   })
 })

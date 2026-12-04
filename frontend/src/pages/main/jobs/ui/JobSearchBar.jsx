@@ -26,14 +26,10 @@ export default function JobSearchBar({
   selectedLocationLabel,
   selectedLocations,
 }) {
-  // Mobile xếp ô tìm kiếm thành lưới (khối từ khóa bị `display: contents`, không đo được
-  // kích thước), nên dropdown gợi ý neo vào cả thanh thay vì khối từ khóa.
   const isMdUp = useMediaQuery('(min-width: 768px)')
   const keywordRef = useRef(null)
   const focusSearch = useLocation().state?.focusSearch
 
-  // Nút kính lúp ở header (Header.jsx) gửi `state.focusSearch`: lên đầu trang và đặt
-  // con trỏ vào ô từ khóa, kể cả khi đang đứng sẵn ở trang danh sách.
   useEffect(() => {
     if (!focusSearch) return
     window.scrollTo({ top: 0, behavior: 'smooth' })

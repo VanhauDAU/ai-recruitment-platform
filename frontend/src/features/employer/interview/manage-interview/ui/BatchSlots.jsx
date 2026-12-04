@@ -3,11 +3,6 @@ import { m } from '@/shared/config/i18n'
 import { formatClockTime } from '@/shared/lib/date-time'
 import { IconButton } from '@/shared/ui/core'
 
-/**
- * Thứ tự phỏng vấn khi đặt nhiều hồ sơ: mỗi dòng một ứng viên với giờ tính sẵn (theo ngày giờ,
- * thời lượng, nghỉ giữa buổi), đổi thứ tự bằng mũi tên, bỏ bớt bằng dấu ×. `errors` là lỗi
- * server trả cho hồ sơ chưa gửi được ở lần trước; `warnings[i]` là câu trùng lịch của buổi i.
- */
 export default function BatchSlots({ items, starts, duration, errors, warnings = [], disabled, onChange }) {
   const move = (index, step) => {
     const next = [...items]

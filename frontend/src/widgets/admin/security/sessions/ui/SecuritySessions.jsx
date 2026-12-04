@@ -32,7 +32,6 @@ const EXPORT_COLUMNS = [
   { key: 'last_seen_at', label: m.admin_sessions_col_seen() },
 ]
 
-/** Phiên đang hoạt động toàn hệ thống; thu hồi từng phiên, theo IP, hàng loạt hoặc toàn cổng. */
 export default function SecuritySessions() {
   const queryClient = useQueryClient()
   const list = useListParams({ keys: ['portal', 'q', 'ip', 'ordering'] })
@@ -69,7 +68,6 @@ export default function SecuritySessions() {
     {
       key: 'device',
       title: m.admin_sessions_col_device(),
-      // Cách đăng nhập là dòng phụ của thiết bị để bảng vừa vùng nội dung cạnh menu mục.
       render: (row) => (
         <div className="flex flex-col" title={row.user_agent}>
           <span>{row.device_label || '—'}</span>

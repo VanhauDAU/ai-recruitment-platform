@@ -224,8 +224,6 @@ def _finish_scan_error(claim, code):
 
 def _copy_clean_object(claim):
     private = private_media_storage()
-    # A lease-unique key prevents a stale worker from deleting the object committed
-    # by a newer clean attempt when its own result is later rejected as superseded.
     target_key = (
         f'uploads/clean/{claim.public_id}/attempt-{claim.attempt_number}-{claim.lease_token.hex}'
     )

@@ -26,8 +26,6 @@ from .status import (
     notify_candidate_of_status,
 )
 
-# The recruiter is warned this long before; an undo also guarantees it.
-
 
 def _due_before(moment):
     """Unanswered applications whose automatic rejection falls due before ``moment``.
@@ -45,7 +43,6 @@ def _due_before(moment):
 
 
 def _age_filter(now, *, reminder=False):
-    # Replaced submissions are history; only the current one can go stale.
     if reminder:
         return (
             Q(is_current=True) & _due_before(now + auto_rejection_min_notice()) & ~_due_before(now)
@@ -92,7 +89,6 @@ def send_due_application_reminders(*, now=None, batch_size=200):
         count = len(applications)
         application_ids = [application.pk for application in applications]
         with transaction.atomic():
-            # Người đăng tin đã rời công ty hay bị khóa thì chuông tới owner (ADR-0043).
             for recipient in reminder_recipients(job):
                 with recipient_language(recipient):
                     message = ngettext(
@@ -160,7 +156,6 @@ def reject_due_applications(*, now=None, batch_size=200):
                     'updated_at',
                 ]
             )
-            # The recruiter reads this history note, so it is in their language.
             with recipient_language(application.job.posted_by):
                 note = _('Tự động chuyển sang Không phù hợp do quá hạn xử lý.')
             history = ApplicationStatusHistory.objects.create(
@@ -169,8 +164,6 @@ def reject_due_applications(*, now=None, batch_size=200):
                 to_status=Application.Status.REJECTED,
                 note=note,
             )
-            # The in-app notice waits out the same undo window as the email;
-            # the per-job email below stays the only email for this path.
             notify_candidate_of_status(
                 application,
                 history,

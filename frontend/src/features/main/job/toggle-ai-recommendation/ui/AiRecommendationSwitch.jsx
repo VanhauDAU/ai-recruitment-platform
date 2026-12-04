@@ -4,7 +4,6 @@ import { useAiRecommendation } from '../model/use-ai-recommendation'
 import AiRecommendationConfirmModal from './AiRecommendationConfirmModal'
 import { Switch } from '@/shared/ui/core'
 
-// Công tắc "Gợi ý việc làm": bật hay tắt đều hỏi lại bằng popup trước khi lưu.
 export default function AiRecommendationSwitch() {
   const { enabled, loading, saving, setEnabled } = useAiRecommendation()
   const [pending, setPending] = useState(null)
@@ -14,7 +13,6 @@ export default function AiRecommendationSwitch() {
       await setEnabled(pending === 'enable')
       setPending(null)
     } catch {
-      // Lỗi đã báo bằng toast; giữ popup để người dùng thử lại hoặc hủy.
     }
   }
 

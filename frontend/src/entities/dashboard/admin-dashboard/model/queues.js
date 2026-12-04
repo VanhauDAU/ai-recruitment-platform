@@ -1,7 +1,6 @@
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 
-// Ordered by impact on users: trust and safety first, then onboarding, then content.
 export const QUEUE_CONFIG = {
   job_reports: {
     label: 'Báo cáo tin tuyển dụng',
@@ -52,11 +51,6 @@ export const QUEUE_CONFIG = {
 
 const QUEUE_ORDER = Object.keys(QUEUE_CONFIG)
 
-/**
- * Pending queues sorted by urgency: overdue first, then by how much of the
- * SLA the oldest item has used. Empty queues are returned apart so the UI
- * can collapse them into a single "done" line.
- */
 export function buildQueues(queues = [], now = Date.now()) {
   const items = queues
     .filter((queue) => QUEUE_CONFIG[queue.key])

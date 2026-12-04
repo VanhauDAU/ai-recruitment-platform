@@ -28,10 +28,7 @@ from .interviews import _push_cards, sync_interview_end
 from .notifications import notify_review_request, notify_review_submitted
 
 Status = InterviewAppointment.Status
-# Mỗi người chỉ được nhắc chấm (tự động hoặc bấm "Nhắc") một lần trong khoảng này.
 REMIND_COOLDOWN = timedelta(hours=24)
-# Buổi kết thúc lâu hơn chừng này trước khi tác vụ nền chạy thì không mời chấm nữa
-# (tránh dồn thông báo cho các buổi cũ ngay sau lần triển khai đầu).
 REQUEST_WINDOW = timedelta(days=1)
 
 
@@ -216,7 +213,6 @@ def send_interview_review_requests(now=None, *, batch=200):
     """Tác vụ nền: mời chấm khi buổi hết giờ, nhắc một lần sau 24 giờ nếu còn người chưa chấm."""
     now = now or timezone.now()
     sent = 0
-    # Buổi dài nhất 8 giờ: lọc thô theo giờ bắt đầu, phần chính xác do giờ kết thúc quyết định.
     fresh = _due_rounds(now).filter(
         review_requested_at__isnull=True,
         starts_at__gte=now - REQUEST_WINDOW - timedelta(hours=8),

@@ -10,7 +10,6 @@ describe('HelpTip', () => {
 
     const button = screen.getByRole('button', { name: 'Giải thích chi phí / hồ sơ' })
     await user.hover(button)
-    // Popup Tooltip của Base UI không mang role="tooltip": kiểm tra nội dung hiện ra.
     expect(await screen.findByText('Đã chi ÷ số hồ sơ.')).toBeVisible()
 
     await user.unhover(button)

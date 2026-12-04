@@ -8,7 +8,6 @@ import { toast } from '@/shared/lib/toast'
 import { COMPANY_FORM_FIELDS } from './company-form'
 import { saveCompany } from './save-company'
 
-/** Lưu form công ty (tạo mới hoặc gửi yêu cầu cập nhật); lỗi theo trường gắn vào ô của form. */
 export function useSaveCompany({ form, company, pendingRequest, uploads, onCompleted }) {
   const queryClient = useQueryClient()
   const isEdit = Boolean(company)

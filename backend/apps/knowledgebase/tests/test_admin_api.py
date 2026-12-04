@@ -17,7 +17,6 @@ from apps.knowledgebase.models import KnowledgeArticle, KnowledgeArticleRevision
 class KnowledgeAdminApiTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
-        # Admin thường (không superuser) được toàn quyền biên tập KB (ADR-0018).
         cls.admin = make_admin('kb-admin@example.com')
         cls.category = KnowledgeCategory.objects.get(slug='tai-khoan-va-dang-nhap')
 

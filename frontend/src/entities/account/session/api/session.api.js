@@ -27,7 +27,6 @@ export async function logoutCurrentPortal(portal = getCurrentPortal()) {
   await api.post('/auth/logout/', { portal }, { headers: { 'X-Auth-Portal': portal } })
 }
 
-// Đăng xuất khỏi mọi thiết bị của tài khoản (cổng) đang đăng nhập.
 export async function logoutAllDevices() {
   await api.post('/auth/logout-all/', {})
 }

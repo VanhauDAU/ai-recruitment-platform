@@ -26,19 +26,16 @@ import RichContent from '@/shared/ui/rich-text/RichContent'
 import { useCvZoom } from '@/widgets/employer/application-workspace'
 import '@/shared/ui/theme/workspace-utilities.css'
 
-// Ứng viên không đồng ý phân tích AI (hoặc AI tắt) thì không có tab Đánh giá AI.
 const MATCH_SHOWN = new Set(['ready', 'pending', 'failed'])
 
 function Frame({ children }) {
   return <main className="min-h-dvh bg-canvas px-4 py-5 text-fg sm:px-6"><div className="mx-auto flex max-w-6xl flex-col gap-4">{children}</div></main>
 }
 
-/** CV gốc (bản dựng hoặc tệp tải lên), chuyển sang hồ sơ trích xuất khi có. */
 function ProfileTab({ data, token }) {
   const [view, setView] = useState('cv')
   const { containerRef, zoom } = useCvZoom(Boolean(data.cv?.template_renderer_key), token)
   const hasCv = data.has_source_file || Boolean(data.cv?.template_renderer_key)
-  // Không có CV xem được (hiếm) thì hiện thẳng hồ sơ trích xuất.
   const showProfile = Boolean(data.profile) && (view === 'profile' || !hasCv)
 
   return (
@@ -86,7 +83,6 @@ function ProfileTab({ data, token }) {
   )
 }
 
-/** Tin ứng viên đã nộp: thông tin chung thành lưới nhãn–giá trị, rồi từng mục nội dung. */
 function JobTab({ job }) {
   const salaryNote = getSalaryDisplayNote(job)
   const facts = [
@@ -125,11 +121,6 @@ function JobTab({ job }) {
   )
 }
 
-/**
- * Trang công khai sau link mời đánh giá. Bên trái ba tab: Thông tin hồ sơ (CV gốc + hồ sơ
- * trích xuất), Đánh giá AI (khi ứng viên đồng ý phân tích) và Thông tin tuyển dụng; bên phải
- * phiếu chấm luôn trong tầm mắt. Link gắn vòng phỏng vấn chỉ nhận phiếu sau khi buổi kết thúc.
- */
 export default function ApplicationReview() {
   const { token } = useParams()
   const [tab, setTab] = useState('profile')
@@ -143,8 +134,6 @@ export default function ApplicationReview() {
 
   if (query.isPending) return <Frame><SkeletonText lines={12} /></Frame>
   if (query.isError) {
-    // Chỉ 404 là link hỏng/hết hạn/thu hồi; quá lượt (429), mất mạng hay lỗi máy chủ thì link
-    // vẫn tốt, nên báo đúng lỗi và cho thử lại thay vì bảo người nhận đi xin link mới.
     const gone = query.error?.response?.status === 404
     return (
       <Frame>

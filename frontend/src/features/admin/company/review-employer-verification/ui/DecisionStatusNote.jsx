@@ -1,6 +1,5 @@
 import { Alert } from '@/shared/ui/core'
 
-/** Một dòng tình trạng hồ sơ phía trên các nút quyết định. */
 export default function DecisionStatusNote({ verificationCase, isResubmissionLocked }) {
   const { status, revision } = verificationCase
   if (status === 'in_review') {

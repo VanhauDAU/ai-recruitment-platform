@@ -19,8 +19,6 @@ from apps.sitecontent.models import SiteSetting
 from ..models import Job, JobLocation
 from .factories import open_visibility_window
 
-# Hoàn Kiếm (origin) → Ba Đình ≈ 1,6 km → Cầu Giấy ≈ 6 km → Long Biên ≈ 4 km;
-# Sóc Sơn ≈ 33 km; Bến Thành (HCMC) ≈ 1.140 km.
 ORIGIN = {'lat': 21.0285, 'lng': 105.8542}
 Precision = JobLocation.Precision
 
@@ -93,9 +91,8 @@ class NearbyJobListTests(NearbyFixture, APITestCase):
     def test_jobs_are_ordered_by_their_nearest_workplace(self):
         self.job('Cầu Giấy', self.cau_giay)
         self.job('Ba Đình', self.ba_dinh)
-        # Many workplaces: the nearest one (Hoàn Kiếm) decides; HCMC is ignored.
         self.job('Chuỗi cửa hàng', self.ben_thanh, self.long_bien, self.hoan_kiem)
-        self.job('Sóc Sơn', self.soc_son)  # outside 10 km
+        self.job('Sóc Sơn', self.soc_son)
 
         data = self.nearby()
 
@@ -104,7 +101,7 @@ class NearbyJobListTests(NearbyFixture, APITestCase):
         chain = data['results'][0]
         self.assertLess(chain['distance_km'], 0.6)
         self.assertEqual(chain['match_kind'], 'distance')
-        self.assertEqual(chain['nearby_workplace_count'], 2)  # Hoàn Kiếm + Long Biên
+        self.assertEqual(chain['nearby_workplace_count'], 2)
         self.assertEqual(
             chain['nearest_workplace']['display'], 'Số 3, Phường Hoàn Kiếm, Thành phố Hà Nội'
         )
@@ -144,7 +141,7 @@ class NearbyJobListTests(NearbyFixture, APITestCase):
 
         self.assertEqual([i['title'] for i in self.nearby()['results']], ['Hybrid'])
         results = self.nearby(include_remote=1)['results']
-        self.assertEqual(results[0]['title'], 'Remote')  # has a nearby office: distance first
+        self.assertEqual(results[0]['title'], 'Remote')
         self.assertEqual(
             {(i['title'], i['match_kind']) for i in results[1:]},
             {('Hybrid', 'distance'), ('Remote không văn phòng', 'remote')},
@@ -153,7 +150,7 @@ class NearbyJobListTests(NearbyFixture, APITestCase):
     def test_unavailable_jobs_and_unmapped_rows_never_match(self):
         self.job('Đã đóng', self.hoan_kiem, status=Job.Status.CLOSED)
         legacy = self.job('Chưa có tọa độ')
-        JobLocation.objects.create(job=legacy, location=self.hoan_kiem)  # not backfilled yet
+        JobLocation.objects.create(job=legacy, location=self.hoan_kiem)
         self.assertEqual(self.nearby()['count'], 0)
 
     def test_existing_list_filters_and_orderings_still_apply(self):

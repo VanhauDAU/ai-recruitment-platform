@@ -4,11 +4,6 @@ import { cx } from '@/shared/lib/cx'
 import { useFieldControlProps } from './field-context'
 import './choice.css'
 
-/**
- * Chọn một trong vài lựa chọn hiện sẵn. `variant="card"` cho lựa chọn có mô tả dài (thẻ
- * bấm được; `option.media` là ảnh minh họa đầu thẻ); lựa chọn ngắn nằm ngang dùng
- * `Segmented`. `value` giữ kiểu gốc của option.
- */
 export default function RadioGroup({ options = [], value, onChange, variant = 'default', direction = 'column', name, className, disabled, ref, ...props }) {
   const field = useFieldControlProps({ disabled, ...props })
   const byKey = new Map(options.map((option) => [String(option.value), option.value]))

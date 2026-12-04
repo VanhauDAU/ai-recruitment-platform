@@ -25,7 +25,6 @@ import { sanitizeHtml } from '@/shared/lib/sanitize-html'
 import { getIntlLocale } from '@/shared/config/i18n'
 import { SkeletonBlock, Tooltip } from '@/shared/ui/core'
 
-// Khối nội dung văn bản (mô tả/yêu cầu/quyền lợi...) — chỉ render khi có dữ liệu.
 function Section({ title, text }) {
   const safeHtml = sanitizeHtml(normalizeRichTextHtml(text))
   const hasText = safeHtml.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
@@ -41,20 +40,11 @@ function Section({ title, text }) {
   )
 }
 
-/**
- * JobQuickView — panel xem nhanh chi tiết job ngay trong trang danh sách,
- * không cần chuyển sang trang chi tiết. Fetch đầy đủ qua `jobQueries.detail` (kèm Skeleton);
- * header dùng ngay dữ liệu tóm tắt từ card nên hiện tức thì.
- */
-// Skeleton hiện tối thiểu một nhịp để việc chuyển layout không "nháy" (data về quá nhanh
-// sẽ gây 2 lần đổi giao diện liên tiếp -> giật). Data về sớm hơn thì chờ cho đủ MIN_SKELETON_MS
-// tính từ lúc mở tin.
 const MIN_SKELETON_MS = 400
 
 export default function JobQuickView({ job, onClose, isAuthenticated = true, onRequireLogin }) {
   const navigate = useNavigate()
   const [saved, toggleSaved, savePending] = useSavedJob(job.public_id, job)
-  // Lỗi mạng -> dùng tạm dữ liệu tóm tắt từ card, không thử lại.
   const detailQuery = useQuery({ ...jobQueries.detail(job.slug), retry: false })
   const [skeletonDoneFor, setSkeletonDoneFor] = useState(null)
   const loading = detailQuery.isPending || skeletonDoneFor !== job.slug
@@ -97,7 +87,6 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
         @keyframes quickViewFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
       `}</style>
 
-      {/* Header dính đỉnh panel: tiêu đề + đóng + hành động */}
       <div className="sticky top-0 z-10 rounded-t-xl border-b border-gray-100 bg-white p-5 pb-4">
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-lg font-bold leading-snug text-gray-900">
@@ -160,7 +149,6 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
         </div>
       </div>
 
-      {/* Nội dung chi tiết */}
       <div className="space-y-5 p-5">
         {loading ? (
           <>
@@ -196,7 +184,6 @@ export default function JobQuickView({ job, onClose, isAuthenticated = true, onR
               </section>
             )}
 
-            {/* Thẻ công ty */}
             <div className="flex items-center gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3.5">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-1 shadow-sm">
                 {job.company_logo_url ? (

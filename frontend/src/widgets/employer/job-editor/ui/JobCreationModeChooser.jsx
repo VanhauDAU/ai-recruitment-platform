@@ -9,7 +9,6 @@ const MODES = [
   { value: 'jd_text', image: 'jd-text', title: m.employer_job_mode_jd_title, description: m.employer_job_mode_jd_description, action: m.employer_job_mode_jd_action },
 ]
 
-/** Chọn cách tạo tin: nhập thủ công, AI viết từ brief hoặc chuẩn hóa JD có sẵn. Khối căn giữa vùng làm việc. */
 export default function JobCreationModeChooser({ onChoose }) {
   const [mode, setMode] = useState('ai_brief')
   const selected = MODES.find((item) => item.value === mode)

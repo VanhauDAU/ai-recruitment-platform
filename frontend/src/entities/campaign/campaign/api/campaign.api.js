@@ -44,7 +44,6 @@ export async function getCampaignActivities(publicId, params = {}) {
 
 export async function getCampaignOptions() {
   const { data } = await api.get('/employer/campaigns/options/')
-  // Luôn trả mảng để Select dựng option không sập khi API trả dạng lạ.
   const items = Array.isArray(data) ? data : data?.results
   return Array.isArray(items) ? items : []
 }
@@ -139,7 +138,6 @@ const REPORT_PDF_POLL_MS = 1500
 const REPORT_PDF_MAX_POLLS = 60
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// PDF dựng bằng Chromium trong worker: xếp hàng, hỏi trạng thái tới khi xong rồi tải.
 async function downloadCampaignReportPdf(publicId) {
   const base = `/employer/campaigns/${publicId}/report/export/pdf/`
   const { data: queued } = await api.post(base)

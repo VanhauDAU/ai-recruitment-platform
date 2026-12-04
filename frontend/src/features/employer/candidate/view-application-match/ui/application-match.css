@@ -1,7 +1,3 @@
-/* Kết luận mức phù hợp (tab Đánh giá AI): vòng điểm quét theo điểm, số đếm lên cùng nhịp,
-   núm ở đầu cung nháy một lần khi dừng; chữ bên cạnh và thanh tiêu chí hiện lần lượt.
-   CSS nạp cùng chunk lười của tab, không vào CSS khởi tạo. Màu theo mức: phù hợp trở lên
-   dùng màu thương hiệu, trung bình hổ phách, thấp thang xám. */
 .amx-verdict {
   --amx-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --amx-sweep: 1100ms;
@@ -47,14 +43,12 @@
 
 .amx-spark { animation: amx-twinkle 900ms var(--amx-ease) 250ms both; }
 
-/* Chữ bên cạnh vòng hiện lần lượt từ dưới lên. */
 .amx-rise > * { animation: amx-rise 520ms var(--amx-ease) both; }
 .amx-rise > :nth-child(1) { animation-delay: 120ms; }
 .amx-rise > :nth-child(2) { animation-delay: 200ms; }
 .amx-rise > :nth-child(3) { animation-delay: 280ms; }
 .amx-rise > :nth-child(4) { animation-delay: 380ms; }
 
-/* Thanh điểm từng tiêu chí mọc từ trái, nối tiếp nhau. */
 .amx-meter > span { transform-origin: left center; animation: amx-grow 900ms var(--amx-ease) both; animation-delay: calc(var(--amx-i, 0) * 70ms + 250ms); }
 
 @keyframes amx-fade { from { opacity: 0; transform: scale(0.85); } }

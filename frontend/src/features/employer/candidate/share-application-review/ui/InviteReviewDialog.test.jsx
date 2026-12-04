@@ -131,7 +131,6 @@ describe('InviteReviewDialog', () => {
     await user.type(within(dialog).getByLabelText('Người nhận 2'), 'Chị Hoa')
     await user.type(within(dialog).getByLabelText('Email 2'), 'hoa@partner.vn')
     expect(within(dialog).getByText(/Mỗi người nhận lời nhắn trong email hoặc thông báo riêng/)).toBeInTheDocument()
-    // Dòng thứ ba để trống được bỏ qua.
     await user.click(within(dialog).getByRole('button', { name: 'Thêm người' }))
     await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
 

@@ -21,7 +21,6 @@ def invalidate_knowledge_public_cache():
     try:
         return cache.incr(PUBLIC_CACHE_VERSION_KEY)
     except ValueError:
-        # incr() raises ValueError when the key has never been set (or expired).
         try:
             cache.set(PUBLIC_CACHE_VERSION_KEY, 2, timeout=None)
             return 2

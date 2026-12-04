@@ -30,11 +30,6 @@ function Option({ option }) {
   )
 }
 
-/**
- * Chọn một (hoặc nhiều với `multiple`) trong danh sách ngắn, không tìm kiếm — danh sách dài
- * hoặc cần gõ để lọc dùng `Combobox`. `options`: `[{ value, label, description?, icon?,
- * disabled? }]` hoặc nhóm `[{ label, options: [...] }]`. `onChange(value)` nhận giá trị.
- */
 export default function Select({
   options = [],
   value,
@@ -53,7 +48,6 @@ export default function Select({
   ...props
 }) {
   const field = useFieldControlProps({ id, invalid, disabled, ...props })
-  // '' là giá trị hợp lệ khi có option tương ứng (vd. "Tất cả").
   const hasValue = multiple
     ? Array.isArray(value) && value.length > 0
     : value !== undefined && value !== null && (value !== '' || labelOf(options, '') !== undefined)
@@ -87,7 +81,6 @@ export default function Select({
         <BaseSelect.Value className="ds-control__value" data-placeholder={hasValue ? undefined : ''}>
           {display}
         </BaseSelect.Value>
-        {/* Cổng ứng viên giữ mũi tên xuống đơn như Select antd cũ. */}
         <BaseSelect.Icon render={currentSkin() === 'candidate' ? <ChevronDown aria-hidden className="ds-control__chevron" /> : <ChevronsUpDown aria-hidden className="ds-control__chevron" />} />
       </BaseSelect.Trigger>
       <BaseSelect.Portal>

@@ -22,13 +22,8 @@ function StepIcon({ index, complete, invalid }) {
   )
 }
 
-// Mục con lỗi khi một ô của nó (hoặc ô con `a.0.b`) đang có lỗi.
 const itemIsInvalid = (item, names) => item.errorFields.some((field) => names.some((name) => name === field || name.startsWith(`${field}.`)))
 
-/**
- * Mục lục + tiến độ của form tin: mỗi phần bao nhiêu mục đã điền, phần nào đang lỗi; bấm để
- * cuộn tới. Từ xl là thẻ dính bên trái liệt kê cả mục con, nhỏ hơn là một dải bước ở đầu form.
- */
 export default function JobFormProgress() {
   const values = useWatch()
   const { errors } = useFormState()

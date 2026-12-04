@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { createCvSharedLink, deleteCv, duplicateCv, renameCv, setDefaultCv } from '@/entities/cv/cv'
 import { toast } from '@/shared/lib/toast'
 
-// Sở hữu state hiển thị (tên, CV chính) và toàn bộ hành động của một thẻ CV.
 export function useCvCardActions(cv, onRefresh) {
   const [isMainCv, setIsMainCv] = useState(cv.is_default || false)
   const [title, setTitle] = useState(cv.title || '')
@@ -11,7 +10,6 @@ export function useCvCardActions(cv, onRefresh) {
   const [isDeleteConfirmationOpen, setIsDeleteConfirmationOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
 
-  // Đồng bộ lại khi danh sách bên ngoài refresh và truyền cv mới xuống.
   const [syncedCv, setSyncedCv] = useState(cv)
   if (syncedCv !== cv) {
     setSyncedCv(cv)

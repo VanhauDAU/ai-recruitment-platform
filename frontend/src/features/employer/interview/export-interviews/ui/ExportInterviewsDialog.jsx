@@ -12,12 +12,6 @@ import { Button, Combobox, Dialog, FormField, Input, Segmented } from '@/shared/
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const DEFAULTS = { send_to: 'none', recipient_user: '', recipient_name: '', recipient_email: '' }
 
-/**
- * Xuất lịch phỏng vấn ra Excel theo bộ lọc đang xem (`params`: khoảng ngày, phạm vi, người,
- * trạng thái, từ khóa). Hai trang: lịch theo buổi và người đánh giá theo buổi. "Gửi cho"
- * (tùy chọn) tạo hoặc dùng lại link chấm ngắn của người nhận ở mỗi buổi mình tổ chức —
- * file gửi sếp biết hôm đó phỏng vấn ai, giờ nào, ở đâu và chấm ở link nào.
- */
 export default function ExportInterviewsDialog({ params, periodLabel, count, onClose }) {
   const form = useAppForm({ defaultValues: DEFAULTS })
   const sendTo = useWatch({ control: form.control, name: 'send_to' })

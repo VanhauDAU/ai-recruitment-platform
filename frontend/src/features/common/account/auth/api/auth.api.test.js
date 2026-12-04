@@ -59,7 +59,6 @@ describe('auth API session storage', () => {
     localStorage.setItem('employer_access_token', 'employer-access')
     localStorage.setItem('employer_refresh_token', 'employer-refresh')
 
-    // beforeEach đặt path '/dang-nhap' -> cổng hiện tại là 'main'.
     logout()
 
     expect(localStorage.getItem('main_access_token')).toBeNull()

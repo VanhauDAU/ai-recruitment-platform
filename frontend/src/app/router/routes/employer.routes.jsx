@@ -55,8 +55,6 @@ export function employerRoutes() {
       <Route path={employerMarketingPath('/chinh-sach-quyen-rieng')} element={<EmployerLegalPage />} />
     </Route>,
 
-    // Bearer-link page for invited reviewers: no session, no portal chrome. `/d/` is the
-    // short link (ADR-0043); `/danh-gia-ho-so/` keeps links sent before it working.
     <Route
       key="employer-application-review-short"
       path={employerMarketingPath('/d/:token')}
@@ -141,7 +139,6 @@ export function employerRoutes() {
               </Route>
             </Route>
           </Route>
-          {/* ProCV Connect mở ở tab riêng, toàn màn hình: cùng guard nhưng ngoài khung workspace. */}
           <Route element={<JobWorkspaceGuard />}>
             <Route element={<CandidateDataGuard />}>
               <Route path={employerAppPath('/procv-connect')} element={<EmployerConnectPage />} />

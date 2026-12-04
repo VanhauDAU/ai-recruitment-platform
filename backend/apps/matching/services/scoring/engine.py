@@ -49,12 +49,8 @@ WEIGHTS = {
     'position_level': 0.10,
     'languages': 0.10,
 }
-# Tiêu chí "đủ điều kiện chung": chỉ được tính đủ vào điểm tổng khi CV đúng lĩnh vực.
 GENERIC_CRITERIA = ('education', 'position_level', 'languages')
-# Mức liên quan R từ đó ba tiêu chí trên được tính đủ: giữa thang hiệu chuẩn (0 là
-# trung vị cặp khác ngành, 100 là phân vị 90 cặp khớp mạnh). Chọn trên validation.
 RELEVANCE_FULL = 50
-# Tên các thay đổi của công thức có thể tắt khi đo (lệnh `matching_evaluate`).
 ABLATIONS = (
     'semantic_skills',
     'no_relevance_discount',
@@ -69,8 +65,6 @@ LEVELS = (
     (50, 'medium', 'Tương đối phù hợp'),
     (0, 'low', 'Chưa phù hợp'),
 )
-# Câu CV không dùng để nhận kỹ năng viết khác tên: "Tiếng Anh: Giao tiếp" không
-# phải kỹ năng giao tiếp.
 SKILL_EXCLUDED_SECTIONS = ('languages',)
 
 
@@ -109,7 +103,16 @@ def _title_index(chunks):
     return next((index for index, chunk in enumerate(chunks) if chunk['section'] == 'title'), None)
 
 
-def _relevance(cv_chunks, cv_vectors, job_chunks, job_vectors, cv_document_vector, job_document_vector, calibration, coverage=None):  # fmt: skip
+def _relevance(
+    cv_chunks,
+    cv_vectors,
+    job_chunks,
+    job_vectors,
+    cv_document_vector,
+    job_document_vector,
+    calibration,
+    coverage=None,
+):
     """Mức liên quan 0–100: trung bình điểm toàn văn và điểm chức danh (phép nào so được).
 
     `coverage` (độ phủ yêu cầu của cross-encoder) chỉ được truyền vào khi đo phương án đưa nó
@@ -176,12 +179,19 @@ def score_match(
         raise ScoringError('cv_insufficient_content')
     calibration = calibration or calibration_for(model_version)
     requirement_hits = _hits(
-        job_chunks, job_vectors, cv_chunks, cv_vectors, section='requirement', cv_sections=EXPERIENCE_SECTIONS
-    )  # fmt: skip
+        job_chunks,
+        job_vectors,
+        cv_chunks,
+        cv_vectors,
+        section='requirement',
+        cv_sections=EXPERIENCE_SECTIONS,
+    )
     skill_hits = {
         name: (similarity, sentence)
-        for name, similarity, sentence in _hits(job_chunks, job_vectors, cv_chunks, cv_vectors, section='skill')
-    }  # fmt: skip
+        for name, similarity, sentence in _hits(
+            job_chunks, job_vectors, cv_chunks, cv_vectors, section='skill'
+        )
+    }
     judged = None
     if reranker is not None:
         own = {skill['skill_id'] for skill in cv['skills']}
@@ -191,16 +201,27 @@ def score_match(
             if skill['counted'] and skill['skill_id'] not in own and 'no_ce_skills' not in ablation
         ]
         judged = requirements.judge(
-            job, job_chunks, job_vectors, cv_chunks, cv_vectors,
-            reranker=reranker, catalog=catalog, missing_skills=missing,
-        )  # fmt: skip
+            job,
+            job_chunks,
+            job_vectors,
+            cv_chunks,
+            cv_vectors,
+            reranker=reranker,
+            catalog=catalog,
+            missing_skills=missing,
+        )
     coverage = judged.coverage if judged is not None else None
-    # Độ phủ yêu cầu chỉ là thông tin kèm theo: đưa nó vào mức liên quan làm điểm kém đi
-    # (câu yêu cầu chung chung kéo trung bình xuống), nên chỉ bật khi đo (`coverage_in_relevance`).
     coverage_term = coverage if 'coverage_in_relevance' in ablation else None
     relevance, relevance_detail = _relevance(
-        cv_chunks, cv_vectors, job_chunks, job_vectors, cv_document_vector, job_document_vector, calibration, coverage_term
-    )  # fmt: skip
+        cv_chunks,
+        cv_vectors,
+        job_chunks,
+        job_vectors,
+        cv_document_vector,
+        job_document_vector,
+        calibration,
+        coverage_term,
+    )
     requirement_texts = [chunk['text'] for chunk in job_chunks if chunk['section'] == 'requirement']
     grouped = catalog is not None and 'no_skill_groups' not in ablation
     data = MatchInput(
@@ -284,7 +305,6 @@ def score_match(
                 'text': text,
                 'status': requirement_status(similarity, calibration),
                 'similarity': similarity,
-                # Chỉ hiện câu CV làm bằng chứng khi nó thật sự đáp ứng (một phần) yêu cầu.
                 'evidence': sentence
                 if requirement_status(similarity, calibration) != 'unmet'
                 else '',

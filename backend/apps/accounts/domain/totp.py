@@ -14,7 +14,6 @@ from urllib.parse import quote, urlencode
 
 DIGITS = 6
 STEP_SECONDS = 30
-# Chấp nhận lệch một bước mỗi phía để bù đồng hồ điện thoại chạy sai.
 DRIFT_STEPS = 1
 BACKUP_CODE_COUNT = 10
 

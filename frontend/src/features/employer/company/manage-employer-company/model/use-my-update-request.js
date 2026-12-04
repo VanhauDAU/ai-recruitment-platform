@@ -6,11 +6,6 @@ import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 import { documentsNeedingAction } from './company-documents'
 
-/**
- * Yêu cầu cập nhật công ty của chính tôi: bản mới nhất, bản còn mở, bản sửa tiếp được (mọi bản
- * mở trừ khi đang thẩm định) và giấy tờ bị trả lại. Ghi bị khoá khi danh sách chưa đồng bộ
- * (đang tải, lỗi) để không ghi đè yêu cầu đang có.
- */
 export function useMyUpdateRequest({ enabled, onChanged }) {
   const queryClient = useQueryClient()
   const query = useQuery({

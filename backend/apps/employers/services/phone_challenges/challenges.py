@@ -28,7 +28,6 @@ from .crypto import (
 SMS_OTP_TTL = timedelta(minutes=10)
 SMS_OTP_COOLDOWN = timedelta(seconds=60)
 SMS_MAX_VERIFY_ATTEMPTS = 5
-# Admin duyệt qua Telegram có thể chậm hơn SMS nhiều (ngoài giờ làm việc).
 ADMIN_REVIEW_TTL = timedelta(hours=24)
 ADMIN_REJECTED_REASON = 'admin_rejected'
 
@@ -249,7 +248,6 @@ def _verify_phone_challenge(*, user, public_id, code):
 
     recruiter = get_or_create_recruiter(locked_user)
     recruiter = RecruiterProfile.objects.select_for_update().get(pk=recruiter.pk)
-    # Kiểm lại: người khác có thể đã xác thực cùng số sau khi mã này được gửi.
     _ensure_phone_available(locked_user, canonical_phone)
 
     challenge.verified_at = now

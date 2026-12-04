@@ -21,7 +21,6 @@ const SKELETON_COUNT = 3
 function FollowedCompanyRow({ company }) {
   const name = companyDisplayName(company)
   const jobCount = Number(company.active_public_job_count) || 0
-  // Dòng đã mang sẵn trạng thái theo dõi nên không đọc lại từng công ty.
   const follow = useCompanyFollow(company.public_id, {
     following: true,
     notify_new_jobs: company.notify_new_jobs,
@@ -76,7 +75,6 @@ function FollowedCompanyRow({ company }) {
   )
 }
 
-/** Danh sách công ty ứng viên đang theo dõi, mới theo dõi đứng trước. */
 export default function FollowedCompanyList() {
   const [page, setPage] = useState(1)
   const { data, error, isPending, refetch } = useQuery({
@@ -87,8 +85,6 @@ export default function FollowedCompanyList() {
   const companies = data?.results || []
   const count = data?.count || 0
   const lastPage = Math.max(1, Math.ceil(count / PAGE_SIZE))
-  // Bỏ theo dõi dòng cuối của trang cuối đẩy trang hiện tại ra ngoài danh sách;
-  // nếu việc đó xảy ra ở tab khác thì máy chủ trả 404 cho trang này.
   const pageOutOfRange = data ? page > lastPage : page > 1 && error?.response?.status === 404
 
   if (pageOutOfRange) setPage(lastPage)

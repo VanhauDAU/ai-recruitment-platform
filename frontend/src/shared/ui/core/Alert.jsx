@@ -6,14 +6,8 @@ import { IconButton } from './Button'
 import './feedback.css'
 
 const ICONS = { info: Info, success: CircleCheck, warning: TriangleAlert, danger: CircleAlert, neutral: Info }
-// Cổng ứng viên giữ icon tròn đặc như Alert antd cũ.
 const CANDIDATE_ICONS = { info: Info, success: CircleCheck, warning: CircleAlert, danger: CircleX, neutral: Info }
 
-/**
- * Thông báo trong trang. Mặc định một dòng (`title`); `children` là mô tả thêm. `action` đặt
- * nút bên phải. Mỗi vùng chỉ nên có một Alert — gộp các cảnh báo cùng chỗ thành danh sách.
- * Lỗi danger dùng `role="alert"`, còn lại `status`.
- */
 export default function Alert({ tone: toneProp = 'info', title, description, icon, action, onClose, className, children }) {
   const tone = toneProp === 'error' ? 'danger' : toneProp
   const body = children ?? description

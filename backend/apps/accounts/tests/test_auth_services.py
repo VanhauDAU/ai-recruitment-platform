@@ -40,7 +40,6 @@ class VerificationServiceTests(AuthServiceTestCase):
         self.assertEqual(verified.exception.detail, {'detail': 'Email đã được xác thực.'})
         self.assertFalse(AuthEmailJob.objects.exists())
 
-    # LocMemCache của test không có ``ttl``; cooldown thật dựa vào Redis.
     @patch.object(email_verification, 'cooldown_remaining', side_effect=[0, 60, 42])
     def test_resend_queues_email_then_reports_cooldown(self, _cooldown):
         self.assertEqual(resend_verification_email(self.user), 60)

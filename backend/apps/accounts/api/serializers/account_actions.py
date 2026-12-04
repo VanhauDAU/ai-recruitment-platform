@@ -8,7 +8,6 @@ from ...models import (
     User,
 )
 
-# Trạng thái admin chuyển tới được; PENDING chỉ do luồng lời mời đặt.
 MANAGED_ACCOUNT_STATUSES = (User.Status.ACTIVE, User.Status.INACTIVE, User.Status.BANNED)
 
 

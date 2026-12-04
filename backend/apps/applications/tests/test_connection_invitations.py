@@ -61,7 +61,6 @@ class RecruiterConnectionInvitationListTests(APITestCase):
         invitation = CandidateSearchInvitation.objects.create(
             recruiter=self.employer, candidate=candidate, job=job, status=status
         )
-        # `invited_at` tự gán lúc tạo; đặt lại để thử lọc theo ngày.
         CandidateSearchInvitation.objects.filter(pk=invitation.pk).update(invited_at=invited_at)
         return invitation
 
@@ -134,7 +133,6 @@ class RecruiterConnectionInvitationListTests(APITestCase):
         )
         self.assertEqual(len(self.ids()), 3)
 
-        # Bàn giao tin: lời mời đi theo người đang phụ trách tin.
         Job.objects.filter(pk=self.loose_job.pk).update(posted_by=outsider)
         self.assertNotIn(self.declined.public_id, self.ids())
         self.client.force_authenticate(outsider)

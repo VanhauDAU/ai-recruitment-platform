@@ -9,7 +9,6 @@ import { listOrdering } from '../model/list-ordering'
 import { RECRUITER_EXPORT_COLUMNS, recruiterColumns, USER_EXPORT_COLUMNS, userColumns } from './account-columns'
 import AccountListToolbar from './AccountListToolbar'
 
-/** Danh sách ứng viên hoặc nhà tuyển dụng: ô số liệu, thanh lọc, bảng sắp xếp phía server; bấm dòng mở chi tiết. */
 export default function AccountList({
   recruiterOnly,
   list,

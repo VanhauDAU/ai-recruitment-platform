@@ -25,7 +25,6 @@ def participants(conversation):
 
 
 def _jsonable(event):
-    # Channel layer và socket chỉ nhận kiểu JSON thuần (datetime → chuỗi ISO).
     return json.loads(json.dumps(event, cls=DjangoJSONEncoder))
 
 

@@ -1,10 +1,8 @@
-/* Trang đăng ký ứng viên: gọn để vừa một màn hình, chỉ tải cùng trang này. */
 @keyframes regSlideUp {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Khung trang đúng bằng viewport; màn hình quá thấp vẫn cuộn được nhưng không hiện thanh cuộn. */
 .auth-viewport:has(.reg-page) {
   height: 100dvh;
   min-height: 0;
@@ -28,7 +26,6 @@
 
 .reg-grid { display: grid; gap: 10px 16px; }
 :root .reg-grid .ds-field { gap: 4px; }
-/* Nhãn Form.Item antd cách ô nhập 8px: 4px gap + 4px đệm dưới (lỗi/mô tả vẫn sát ô 4px). */
 :root .reg-grid .ds-field__label { padding-bottom: 4px; }
 :root .reg-grid :is(.ds-field__error, .ds-field__description),
 :root .reg-terms .ds-field__error { font-size: 12px; line-height: 18px; }
@@ -77,14 +74,12 @@
 
 @media (min-width: 640px) {
   .reg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
-  /* Yêu cầu mật khẩu nằm một hàng dưới cả hai ô mật khẩu. */
-  .reg-requirements { grid-column: 1 / -1; order: 1; }
+    .reg-requirements { grid-column: 1 / -1; order: 1; }
   .reg-requirements ul { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 }
 
 @media (max-width: 639.98px) {
-  /* Ẩn nhãn bằng mắt, trình đọc màn hình vẫn đọc; placeholder và biểu tượng giữ vai trò gợi ý. */
-  .reg-grid .ds-field__label {
+    .reg-grid .ds-field__label {
     clip-path: inset(50%);
     height: 1px;
     overflow: hidden;
@@ -97,7 +92,6 @@
   .reg-footer { justify-content: center; }
 }
 
-/* Điện thoại thấp: bỏ phần phụ để cả form vẫn nằm trong một màn hình. */
 @media (max-width: 639.98px) and (max-height: 700px) {
   .auth-viewport:has(.reg-page) header { padding-block: 8px; }
   .auth-viewport:has(.reg-page) main { padding-block: 10px 8px; }
@@ -121,7 +115,5 @@
   .auth-viewport:has(.reg-page) main { padding-bottom: 4px; }
   .reg-grid { row-gap: 5px; }
 }
-/* Email đã có người dùng: dòng nhắc dưới ô màu đỏ như help của Form.Item lỗi. */
 :root .reg-email--taken .ds-field__description { color: #ff4d4f; }
-/* Dòng đồng ý điều khoản cao tối thiểu 32px như Form.Item antd. */
 :root .reg-terms .ds-check-label { min-height: 32px; align-items: center; }

@@ -42,13 +42,6 @@ function ThreadPane({ portal, conversationId, onBack, contextButton, attachItems
   )
 }
 
-/**
- * ProCV Connect inbox for both portals. Desktop (≥1200px): list | chat | context;
- * tablet: list | chat with the context in a drawer; mobile: the route picks the
- * list or the chat, context in a bottom sheet. Portal specifics come in as slots:
- * `renderContext({ conversation })`, `attachItems(conversation)`,
- * `renderCvActions` / `renderInterviewActions(message, conversation)`.
- */
 export default function ConnectInbox({
   portal,
   conversationId,
@@ -62,7 +55,6 @@ export default function ConnectInbox({
   const { settings, loading } = useSiteSettings()
   const wide = useMediaQuery('(min-width: 1200px)')
   const medium = useMediaQuery('(min-width: 768px)')
-  // Ngăn kéo ngữ cảnh gắn với hội thoại đã mở nó: đổi hội thoại là tự đóng.
   const [contextFor, setContextFor] = useState(null)
   const contextOpen = contextFor === (conversationId || '')
   const closeContext = () => setContextFor(null)

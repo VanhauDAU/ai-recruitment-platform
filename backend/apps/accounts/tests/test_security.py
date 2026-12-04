@@ -68,16 +68,10 @@ class AdminAuthenticationPolicyTests(APITestCase):
     RECAPTCHA_SECRET_KEY='',
     DEBUG=True,
     ALLOWED_HOSTS=['testserver'],
-    # ScopedRateThrottle (5/min cho scope 'login') dùng chung cache 'default' —
-    # nếu không cô lập, số request cộng dồn qua nhiều lần chạy test trong cùng
-    # Redis thật sẽ kích hoạt 429 giả.
     CACHES={'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache'}},
 )
 class LastLoginTests(APITestCase):
     """Verify all JWT issuance flows update ``last_login`` consistently."""
-
-    # Django test runner luôn ép DEBUG=False bất kể .env; bypass captcha trong
-    # verify_recaptcha() chỉ áp dụng khi DEBUG=True nên phải override tường minh.
 
     def setUp(self):
         cache.clear()
@@ -140,7 +134,6 @@ class LastLoginTests(APITestCase):
                 },
             )
 
-        # Đúng cổng, đúng mật khẩu -> token đúng role.
         emp_ok = login('employer', 'EmpPass@123')
         self.assertEqual(emp_ok.status_code, status.HTTP_200_OK)
         self.assertEqual(AccessToken(emp_ok.data['access'])['role'], 'employer')
@@ -149,7 +142,6 @@ class LastLoginTests(APITestCase):
         self.assertEqual(cand_ok.status_code, status.HTTP_200_OK)
         self.assertEqual(AccessToken(cand_ok.data['access'])['role'], 'candidate')
 
-        # Mật khẩu của cổng kia KHÔNG mở được cổng này.
         self.assertEqual(
             login('employer', 'CandPass@123').status_code, status.HTTP_401_UNAUTHORIZED
         )

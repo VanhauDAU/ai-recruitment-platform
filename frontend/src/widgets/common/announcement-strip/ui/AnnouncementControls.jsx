@@ -2,11 +2,6 @@ import { ChevronLeftIcon, ChevronRightIcon, XIcon } from 'lucide-react'
 import { ANNOUNCEMENT_DISMISS_MODES } from '@/entities/content/announcement'
 import { m } from '@/shared/config/i18n'
 
-/**
- * Nút trước/sau (khi có nhiều thông báo) và nút ẩn của dải. Nút thường thay vì Button core:
- * dải nằm trong bundle đầu của trang ứng viên và mang màu của từng thông báo.
- * `dismissMode` null khi thông báo bị khóa không cho ẩn.
- */
 export default function AnnouncementControls({ position, count, dismissMode, onMove, onDismiss }) {
   return (
     <div className="announcement-strip__controls">

@@ -86,7 +86,6 @@ test('candidate reacts to a recruiter message and removes the reaction', async (
 
   const theirs = page.locator('.pc-msg--theirs').filter({ hasText: 'mời bạn phỏng vấn' })
   await expect(theirs).toBeVisible()
-  // Tin của mình đã có cảm xúc của NTD: chỉ hiển thị, không bấm gỡ được.
   await expect(page.getByLabel('Connect Co: 👍')).toBeVisible()
 
   await theirs.hover()

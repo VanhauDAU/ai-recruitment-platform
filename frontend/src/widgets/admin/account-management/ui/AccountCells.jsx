@@ -7,12 +7,10 @@ import { Avatar, Badge, TextLink } from '@/shared/ui/core'
 import SharedRowActions from '@/shared/ui/data-table/RowActions'
 import { VERIFICATION_STATUS_TONES } from '../model/verification-query'
 
-// Chuỗi dài (email, tên công ty) cắt một dòng, rê chuột xem đủ: ô bảng không nới theo chữ.
 export function Caption({ className = 'text-fg-muted', title, children }) {
   return <div className={`truncate text-xs ${className}`} title={title}>{children}</div>
 }
 
-// Ảnh, tên (link mở trang chi tiết) và email; `meta` thêm một dòng phụ.
 export function Identity({ row, meta, to, state }) {
   const name = row.full_name || m.admin_account_list_no_name()
   return (
@@ -37,7 +35,6 @@ export function DateCell({ value, empty }) {
   )
 }
 
-// Bấm dòng đã mở trang chi tiết; hai thao tác phụ chỉ là nút biểu tượng để bảng vừa vùng nội dung.
 export function RowActions({ row, onEdit, onSecurity, canEdit, canManageSecurity }) {
   return (
     <SharedRowActions

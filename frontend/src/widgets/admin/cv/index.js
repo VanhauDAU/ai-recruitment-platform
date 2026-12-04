@@ -1,5 +1,3 @@
-// Quản lý CV của cổng quản trị: thanh tab chung, tổng quan, mẫu CV, nội dung theo vị trí,
-// thư viện màu/danh mục/hình nền và CV của ứng viên.
 export { default as AdminCvLibrary } from './library/ui/AdminCvLibrary'
 export { default as AdminCvOverview } from './overview/ui/AdminCvOverview'
 export { default as AdminCvPositionDetail } from './positions/ui/AdminCvPositionDetail'

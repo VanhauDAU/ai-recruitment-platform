@@ -23,8 +23,6 @@ const NOTICES = {
 }
 const AI_POLL_MS = 60_000
 
-// Bản nháp mới khởi đầu từ nội dung ứng viên đang nhận cho ô này (riêng hoặc chung),
-// không mang danh tính.
 async function starterContent(positionPublicId, locale, band) {
   const preview = await getCvPositionPreview(positionPublicId, locale, undefined, { experienceBand: band })
   const content = structuredClone(preview.content_json)
@@ -32,8 +30,6 @@ async function starterContent(positionPublicId, locale, band) {
   return content
 }
 
-// Một ô = nội dung ứng viên nhận với (mức kinh nghiệm, ngôn ngữ) đó: bản riêng
-// đang dùng, hoặc bản chung; kèm bản nháp/bản AI đang chờ.
 function Cell({ locale, samples, busy, onAction }) {
   const live = samples.find((sample) => sample.status === 'published')
   const waiting = samples.filter((sample) => sample.status !== 'published')
@@ -77,13 +73,11 @@ function Cell({ locale, samples, busy, onAction }) {
   )
 }
 
-// Lưới mức kinh nghiệm × ngôn ngữ của một vị trí.
 export default function SampleContentGrid({ profile, onChanged }) {
   const queryClient = useQueryClient()
   const [editing, setEditing] = useState(null)
   const [pollUntil, setPollUntil] = useState(0)
   const queryKey = adminCvKeys.positionSamples(profile.position_public_id)
-  // Sau khi nhờ AI viết, tự tải lại một lúc để bản chờ duyệt hiện ra.
   const { data = [], isPending } = useQuery({
     queryKey,
     queryFn: () => adminCvSamples.list({ position: profile.position_public_id }),

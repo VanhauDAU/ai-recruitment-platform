@@ -7,7 +7,6 @@ from common.storage.media import media_url_from_value
 
 class RecruitmentCampaignSerializer(serializers.ModelSerializer):
     status_label = serializers.CharField(source='get_status_display', read_only=True)
-    # Sum of the vacancies of the campaign's jobs; each job owns its position.
     headcount = serializers.IntegerField(read_only=True, default=0)
     active_days = serializers.SerializerMethodField()
     activate = serializers.BooleanField(write_only=True, required=False, default=False)

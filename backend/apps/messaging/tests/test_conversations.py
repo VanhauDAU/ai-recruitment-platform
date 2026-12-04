@@ -38,7 +38,6 @@ class StartConversationTests(ConnectFixture, APITestCase):
         conversation = Conversation.objects.get()
         system = conversation.messages.get()
         self.assertEqual((system.kind, system.payload['event']), ('system', 'started'))
-        # Chưa gửi gì: chưa là hoạt động, không báo, không tính chưa đọc cho bên nào.
         self.assertIsNone(conversation.last_message_at)
         self.assertEqual((conversation.candidate_unread, conversation.recruiter_unread), (0, 0))
         self.assertFalse(

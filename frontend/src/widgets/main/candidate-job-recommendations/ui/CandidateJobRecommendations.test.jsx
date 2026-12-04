@@ -111,7 +111,6 @@ describe('CandidateJobRecommendations home surface', () => {
 
     renderHome()
 
-    // Hết trạng thái đang tải thì khối biến mất hẳn, không hiện tin mới nhất như gợi ý.
     await vi.waitFor(() => expect(screen.queryByRole('heading', { name: 'Gợi ý việc làm phù hợp' })).not.toBeInTheDocument())
     expect(screen.queryByText('Job 1')).not.toBeInTheDocument()
   })

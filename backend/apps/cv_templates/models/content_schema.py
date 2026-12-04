@@ -23,7 +23,6 @@ from .position import FIELD_KEY_RE, MAX_FIELD_OPTIONS, CvPositionField
 CANONICAL_SCHEMA_VERSION = 1
 MAX_DOCUMENT_BYTES = 256 * 1024
 YEAR_MONTH_RE = re.compile(r'^\d{4}-(0[1-9]|1[0-2])$')
-# Trường riêng theo vị trí (section `position_details`, CVT-3).
 POSITION_FIELD_KEY_RE = re.compile(FIELD_KEY_RE)
 POSITION_FIELD_TEXT_LIMITS = {'text': 200, 'long_text': 2000, 'url': 300, 'select': 100}
 MAX_POSITION_LIST_VALUES = 30
@@ -31,8 +30,6 @@ MAX_POSITION_LIST_VALUE_LENGTH = 60
 
 
 def _education_levels():
-    # Nạp lười: module này được re-export ở apps.cv_templates.models, còn
-    # jobs.models gián tiếp nạp cvs.models -> cv_templates.models lúc khởi động.
     from apps.jobs.models import Job
 
     return Job.EducationLevel.values

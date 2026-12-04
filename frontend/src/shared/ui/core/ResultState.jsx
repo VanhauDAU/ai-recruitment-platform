@@ -4,7 +4,6 @@ import image403 from './result/403.svg'
 import image404 from './result/404.svg'
 import './result.css'
 
-// Minh họa 404/403 lấy từ antd Result (MIT) để trang lỗi giữ nguyên nhìn khi bỏ antd.
 const IMAGES = { 404: image404, 403: image403 }
 const ICONS = {
   error: <CircleXIcon />,
@@ -13,12 +12,6 @@ const ICONS = {
   info: <InfoIcon />,
 }
 
-/**
- * Trạng thái thay cả nội dung trang: không tìm thấy, không có quyền, lỗi tải, hoàn tất.
- * `status`: `404` | `403` (minh họa) hoặc `error` | `success` | `warning` | `info` (icon lớn);
- * `icon` thay icon mặc định. `action` là nút/liên kết bước tiếp theo. Khác `EmptyState`: dùng
- * khi cả trang không có gì để hiện, tiêu đề là h1 của trang.
- */
 export default function ResultState({ status = 'info', icon, title, titleAs: Title = 'h1', description, action, className, children }) {
   const image = IMAGES[status]
   return (

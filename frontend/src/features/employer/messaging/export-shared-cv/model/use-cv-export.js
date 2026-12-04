@@ -14,10 +14,6 @@ const MAX_POLLS = 45
 
 const wait = (ms) => new Promise((resolve) => { window.setTimeout(resolve, ms) })
 
-/**
- * PDF of a CV built with the CV builder: request an export, poll until it is
- * ready, then download it with the Bearer token. Unmounting stops the polling.
- */
 export function useCvExport(conversationId, message) {
   const messageId = message.public_id
   const filename = `${message.cv?.title || 'cv'}.pdf`

@@ -4,8 +4,6 @@ import JobFormPreview from './JobFormPreview'
 
 const EMPTY_VALUES = {}
 
-// Bản xem trước tự theo dõi toàn bộ giá trị và vẽ ở mức ưu tiên thấp, để ô đang gõ
-// không phải chờ nó.
 export default function LiveJobFormPreview({ categories, campaigns, benefits, ...props }) {
   const watched = useWatch()
   const values = useDeferredValue(watched || EMPTY_VALUES)

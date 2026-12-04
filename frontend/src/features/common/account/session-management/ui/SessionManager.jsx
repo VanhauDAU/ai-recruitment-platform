@@ -19,10 +19,6 @@ function timeAgo(iso) {
   return m.account_sessions_days_ago({ count: Math.floor(hours / 24) })
 }
 
-/**
- * Thiết bị đang đăng nhập và đăng xuất từ xa. `heading={false}` khi nơi dùng đã đặt tiêu đề
- * (Panel cài đặt NTD); nút "đăng xuất thiết bị khác" khi đó nằm trên danh sách.
- */
 export default function SessionManager({ heading = true }) {
   const queryClient = useQueryClient()
   const query = useQuery({ queryKey: sessionManagementKeys.active, queryFn: listSessions })

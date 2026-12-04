@@ -24,7 +24,6 @@ const ACTION_COPY = {
   },
 }
 
-/** Hộp thoại kết luận một báo cáo công ty; nơi dùng đổi `key` mỗi lần mở để form mới. */
 export default function CompanyReportDecisionDialog({ decision, onCancel, onSubmit, pending }) {
   const form = useAppForm({ defaultValues: { note: '', apply_hold: false } })
   const { action, open, report } = decision

@@ -1,10 +1,3 @@
-// Nghiệp vụ của bảng "Bạn muốn tạo CV từ?" khi tạo CV từ mẫu.
-//
-// Lựa chọn (`selection`: nguồn, vị trí, mức kinh nghiệm, ngôn ngữ nội dung mẫu)
-// do bên ngoài nắm giữ — URL ở trang chi tiết mẫu, state ở hộp "Dùng mẫu" — nên
-// hook không có effect khởi tạo/reset nào. Dữ liệu tải bằng TanStack Query:
-// preview cũ vẫn hiện trong lúc tải bản mới, dữ liệu đến trễ (phiên đăng nhập,
-// danh sách vị trí) tự làm preview hiện ra mà không cần thao tác — lỗi CVT-0.
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { cvKeys, getMyCvs, importCvFile, retryCvImport, untitledCvTitle, waitForCvImport } from '@/entities/cv/cv'
@@ -39,7 +32,6 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
 
   const [selectedCvId, setSelectedCvId] = useState(null)
   const [submitting, setSubmitting] = useState(false)
-  // Mỗi lần đăng nhập từ nút Tạo CV là một yêu cầu tự tạo (số thứ tự tăng dần).
   const [autoCreateRequest, setAutoCreateRequest] = useState(0)
   const [uploadFile, setUploadFile] = useState(null)
   const [importCvId, setImportCvId] = useState(null)
@@ -55,16 +47,12 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
   const positions = positionsQuery.data || []
   const myCvs = candidateId ? myCvsQuery.data || [] : []
 
-  // Chưa chọn hoặc slug không hợp lệ → vị trí đầu tiên.
   const position = positions.find((item) => item.slug === selection.positionSlug) || positions[0] || null
   const cvId = myCvs.some((cv) => cv.public_id === selectedCvId) ? selectedCvId : myCvs[0]?.public_id || null
-  // "CV đã tạo" chỉ hợp lệ khi có ít nhất một CV.
   const source = CV_SOURCES.includes(selection.source) && !(selection.source === 'previous' && (!candidateId || (myCvsQuery.isFetched && myCvs.length === 0)))
     ? selection.source
     : 'sample'
 
-  // Slug vị trí trên URL không tồn tại → bỏ khỏi URL (vị trí mặc định không ghi
-  // lên URL để trang mặc định giữ canonical, không bị noindex).
   const invalidPositionSlug = positionsQuery.isSuccess && Boolean(selection.positionSlug) && !positions.some((item) => item.slug === selection.positionSlug)
   useEffect(() => {
     if (invalidPositionSlug) onSelectionChange({ positionSlug: null })
@@ -93,7 +81,6 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
     document: plan.state === 'ready' ? previewQuery.data?.document || null : null,
     rendererKey: previewQuery.data?.renderer?.key,
     updating: previewQuery.isFetching,
-    // CV trống: bản xem trước điền chữ gợi ý để thấy bố cục mẫu.
     blank: source === 'blank',
     loading: plan.state === 'waiting' || (plan.state === 'ready' && previewQuery.isPending),
     empty: plan.state === 'empty',
@@ -133,13 +120,10 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
     setImportError('')
   }
 
-  // Một lần bấm = một khóa: bấm lại khi đang gửi bị khóa nút, gửi lại do mạng
-  // không tạo CV thứ hai.
   const inFlight = useRef(false)
   const submit = async () => {
     if (inFlight.current) return
     if (!isAuthenticated) {
-      // Upload: tệp không giữ được qua đăng nhập nên chỉ mở hộp đăng nhập.
       onRequireLogin?.(() => source !== 'upload' && setAutoCreateRequest((request) => request + 1))
       return
     }
@@ -157,7 +141,6 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
     try {
       if (source === 'upload') {
         setImportError('')
-        // CV mới mang tên tạm; lần bấm "Lưu CV" đầu tiên trong builder sẽ hỏi tên.
         const queued = await importCvFile(uploadFile, untitledCvTitle(), {
           templatePublicId: templateId,
           language: sampleLocale,
@@ -188,8 +171,6 @@ export function useCvSource({ template, locale, selection, onSelectionChange, th
     }
   }
 
-  // Đăng nhập xong ngay tại trang (lựa chọn vẫn nằm trên URL): tự bấm Tạo CV một
-  // lần cho mỗi yêu cầu, khi phiên đã sẵn sàng và bản xem trước đã có.
   const handledAutoCreateRef = useRef(0)
   const submitAfterLogin = useEffectEvent(() => submit())
   useEffect(() => {

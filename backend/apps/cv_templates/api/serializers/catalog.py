@@ -69,7 +69,6 @@ class CvTemplateCardSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
-    # Giá trị theo ngôn ngữ do `published_template_queryset` annotate.
     def get_display_name(self, template) -> str:
         return template.catalog_display_name
 

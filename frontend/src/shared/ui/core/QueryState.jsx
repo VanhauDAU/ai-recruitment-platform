@@ -5,13 +5,6 @@ import EmptyState from './EmptyState'
 import LoadingState from './LoadingState'
 import { SkeletonText } from './Skeleton'
 
-/**
- * Ba trạng thái của một truy vấn react-query trước khi có dữ liệu: đang tải (`skeleton`, chờ
- * quá 600 ms thì thay bằng linh vật đang tải),
- * lỗi kèm nút thử lại, trống (`empty`). Có dữ liệu thì render `children` (hàm nhận
- * `query.data` hoặc node). `isEmpty(data)` mặc định coi mảng rỗng/`results` rỗng là trống.
- * Đang tải lại với dữ liệu cũ vẫn hiện dữ liệu cũ.
- */
 export default function QueryState({
   query,
   skeleton = <SkeletonText lines={4} />,
@@ -38,6 +31,5 @@ function defaultIsEmpty(data) {
   if (data === null || data === undefined) return true
   if (Array.isArray(data)) return data.length === 0
   if (Array.isArray(data.results)) return data.results.length === 0
-  // Object rỗng (API trả `{}`) là không có dữ liệu, không để children đọc `results` undefined.
   return typeof data === 'object' && Object.keys(data).length === 0
 }

@@ -22,20 +22,16 @@ const TABS = [
   { key: 'handbook', label: m.candidate_tab_handbook(), to: '/blog', icon: <BookOpenIcon />, activeIcon: <BookOpenIcon fill="currentColor" />, isActive: (path) => path.startsWith('/blog') },
 ]
 
-// `mobile-tab--active` vẽ viên kính bo tròn sau icon + nhãn (index.css).
 const tabClass = (active) => `mobile-tab flex h-full flex-col items-center justify-center gap-0.5 text-[11px] leading-4 transition-colors ${
   active ? 'mobile-tab--active font-semibold !text-[var(--brand-primary)]' : 'font-medium !text-slate-500'
 }`
 
-// Bấm tab của chính trang đang mở: URL không đổi nên ScrollRestorationGuard (App.jsx)
-// không chạy — tự cuộn lên đầu như thanh tab của app gốc.
 function scrollToTopIfCurrent(to, pathname) {
   if (to === pathname) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 function FeaturedTab({ tab, active, pathname }) {
   return (
-    // Nút nổi chỉ có chữ "CV"; tên đầy đủ ("Tạo CV") cho trình đọc màn hình qua aria-label.
     <Link to={tab.to} aria-label={tab.label} aria-current={active ? 'page' : undefined} onClick={() => scrollToTopIfCurrent(tab.to, pathname)} className={tabClass(false)}>
       <span aria-hidden className="absolute -top-[18px] left-1/2 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full border-4 border-white bg-gradient-to-br from-[var(--brand-primary)] to-[var(--brand-primary-hover)] text-xl font-extrabold tracking-tight text-white shadow-lg shadow-[var(--brand-primary)]/40 transition active:scale-95">
         CV
@@ -70,17 +66,11 @@ function AccountSheetContent({ user, isAuthenticated, logout, onClose }) {
   )
 }
 
-/**
- * Thanh điều hướng đáy cho màn hẹp (< md). Ẩn khi trang có thanh hành động
- * riêng (`body.has-bottom-action-bar`); gắn `body.has-mobile-tab-bar` để nút
- * nổi và dock so sánh tự nâng lên qua `--page-bottom-bar-height`.
- */
 export default function MobileTabBar() {
   const { pathname } = useLocation()
   const { user, isAuthenticated, logout } = useSession()
   const [accountOpen, setAccountOpen] = useState(false)
   const accountActive = accountOpen || pathname.startsWith(ACCOUNT_ROOT)
-  // Cuộn xuống thì thu thanh xuống dưới mép màn, cuộn lên thì hiện lại (như header).
   const hidden = !useHideOnScroll() && !accountOpen
 
   useEffect(() => {
@@ -88,14 +78,12 @@ export default function MobileTabBar() {
     return () => document.body.classList.remove(BODY_CLASS)
   }, [])
 
-  // Sang trang khác thì đóng tấm tài khoản ngay trong lần vẽ này.
   const [accountPath, setAccountPath] = useState(pathname)
   if (accountPath !== pathname) {
     setAccountPath(pathname)
     setAccountOpen(false)
   }
 
-  // Nút nổi (góp ý, hỗ trợ, dock so sánh) hạ xuống theo qua --page-bottom-bar-height.
   useEffect(() => {
     document.body.classList.toggle(HIDDEN_BODY_CLASS, hidden)
     return () => document.body.classList.remove(HIDDEN_BODY_CLASS)

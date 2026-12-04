@@ -25,8 +25,6 @@ from .company_update_revisions import (
 )
 from .tax_lookup import queue_company_tax_lookup
 
-# Keys a merge compares with the published value; staged media and markers
-# describe uploads, not values, and are always kept.
 PUBLISHED_COMPARABLE_FIELDS = UPDATABLE_COMPANY_FIELDS | {'benefits', 'offices'}
 
 
@@ -94,7 +92,6 @@ def _replaced_changes(company, active_request, changes):
         previous = active_request.changes
         for field in PAGE_CONTENT_FIELDS & set(previous) - set(changes):
             changes[field] = previous[field]
-            # Kept keys keep the base they were sent against, like a merge.
             if field in (active_request.base_values or {}):
                 kept_base[field] = active_request.base_values[field]
         if 'logo_url' in previous and not changes.get('has_no_logo'):
@@ -141,7 +138,6 @@ def submit_company_update_request(
     staged_paths_to_delete = []
     if merge:
         changes, base_values = _merged_changes(company, active_request, data['changes'])
-        # A merge only adds page content; reason and proof stay as they are.
         data = {'changes': changes}
         if not changes:
             if active_request is None:
@@ -228,8 +224,6 @@ def submit_company_update_request(
                 company_name=update_request.changes.get('company_name', company.company_name),
             )
         except ValueError:
-            # The serializer rejects invalid new tax codes. This only
-            # preserves manual review for malformed legacy company data.
             pass
     return update_request, active_request is None
 

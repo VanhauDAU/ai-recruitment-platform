@@ -26,7 +26,6 @@ from apps.matching.services import (
 from apps.skills.models import Skill
 from apps.skills.signals import skill_merged, skills_changed
 
-# Trường của tin ảnh hưởng tới hồ sơ đối sánh; lưu các trường khác thì bỏ qua.
 JOB_PROFILE_FIELDS = {
     'title',
     'description',

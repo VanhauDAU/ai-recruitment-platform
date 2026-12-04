@@ -26,7 +26,6 @@ const CATEGORIES = [
 ]
 const PROVINCES = [{ id: 9, name: 'Đà Nẵng' }]
 
-/** Nội dung đầy đủ nằm ở lớp hỗ trợ screen reader, không phải phần chữ đang chạy dần. */
 function botSaid(pattern) {
   return [...document.querySelectorAll('.onboarding-chat__sr')]
     .some((node) => pattern.test(node.textContent))
@@ -65,7 +64,6 @@ async function answerSpecialization(user) {
 async function answerLocation(user) {
   await user.click(await screen.findByRole('combobox'))
   await user.click(await screen.findByRole('option', { name: 'Đà Nẵng' }))
-  // Chọn nhiều nên danh sách vẫn mở; đóng lại trước khi gửi.
   await user.keyboard('{Escape}')
   await user.click(screen.getByRole('button', { name: /Gửi/ }))
 }
@@ -76,8 +74,6 @@ describe('OnboardingChat', () => {
   })
 
   beforeEach(() => {
-    // Reduced motion bỏ nhịp "đang gõ" 420ms và hiệu ứng chạy chữ ở mỗi tin
-    // nhắn; luồng hội thoại được kiểm vẫn y nguyên, chỉ không phải chờ timer thật.
     vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
       matches: query === '(prefers-reduced-motion: reduce)',
       media: query,
@@ -114,7 +110,6 @@ describe('OnboardingChat', () => {
     await waitForBot(/đi làm trong lĩnh vực này bao lâu/)
     expect(screen.getByText('Lập trình viên')).toBeInTheDocument()
 
-    // Lựa chọn một đáp án: bấm phát gửi luôn, không qua nút trung gian nào.
     await user.click(await screen.findByRole('button', { name: '2 năm' }))
 
     await waitForBot(/Mức lương mong muốn/)
@@ -148,7 +143,6 @@ describe('OnboardingChat', () => {
 
     await waitFor(() => expect(screen.queryByText('Sửa câu trả lời')).not.toBeInTheDocument())
     expect(screen.getByText('5 năm')).toBeInTheDocument()
-    // Vẫn đứng ở câu đang hỏi dở, không tua lại cuộc trò chuyện.
     expect(screen.getByText('Câu 3/5')).toBeInTheDocument()
   })
 

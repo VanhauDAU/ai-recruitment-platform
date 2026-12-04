@@ -61,11 +61,6 @@ export const EMPLOYER_VERIFICATION_STEP_CONFIGS = Object.freeze([
   },
 ])
 
-/**
- * Ba bước quyết định cấp xác thực tài khoản (số điện thoại, công ty, giấy tờ đã được duyệt) —
- * danh sách gọn ở thẻ cấp xác thực và popover thanh bên. Hồ sơ bị yêu cầu bổ sung/thu hồi
- * thì bước giấy tờ quay về chưa xong.
- */
 export function resolveEmployerAccountLevelSteps(verification = {}, verificationCase = {}) {
   const [phone, company, business] = EMPLOYER_VERIFICATION_STEP_CONFIGS
   const businessApproved = Boolean(verification.business_doc_approved)
@@ -77,7 +72,6 @@ export function resolveEmployerAccountLevelSteps(verification = {}, verification
   ]
 }
 
-/** Append `from=verify` cleanly to an internal verification step path. */
 export function withVerificationFlowParam(path) {
   if (!path) return path
   const [pathname, hash = ''] = String(path).split('#')
@@ -127,10 +121,6 @@ function isStepSubmitted(verification, key) {
   return Boolean(verification?.[key])
 }
 
-/**
- * Resolve unified 5-step preparation progress, per-step review state,
- * approval status, and next incomplete step from `/api/employer/me/`.
- */
 export function resolveEmployerVerificationState(
   profile = {},
   { pendingJoinRequest = null, siteName = 'ProCV' } = {},

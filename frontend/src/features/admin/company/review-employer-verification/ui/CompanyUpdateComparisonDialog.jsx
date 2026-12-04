@@ -40,7 +40,6 @@ function ProofDocument({ document, canReview, documentLoading, onOpenDocument, o
   )
 }
 
-/** Đối chiếu từng trường cũ–mới của yêu cầu sửa công ty, giấy tờ chứng minh và quyết định. */
 export default function CompanyUpdateComparisonDialog({
   open,
   updateRequest,

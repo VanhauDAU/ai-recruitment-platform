@@ -78,7 +78,6 @@ class CandidateSearchInvitationSerializer(serializers.ModelSerializer):
     job_public_id = serializers.CharField(source='job.public_id', read_only=True)
     job_title = serializers.CharField(source='job.title', read_only=True)
     job_slug = serializers.CharField(source='job.slug', read_only=True)
-    # Khi NTD đã dừng tuyển tin này; null khi tin còn mở.
     job_stopped_at = serializers.DateTimeField(source='job.stopped_at', read_only=True)
 
     class Meta:

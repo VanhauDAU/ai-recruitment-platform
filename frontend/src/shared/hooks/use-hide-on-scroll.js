@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react'
 
-// Ẩn thanh (header) khi cuộn xuống, hiện lại khi cuộn lên hoặc ở gần đỉnh trang.
-// Trả về true = nên hiển thị. `threshold` = khoảng cách tối thiểu từ đỉnh trước khi bắt đầu ẩn.
-// `topOnly`: chỉ hiện khi ở gần đỉnh, cuộn lên giữa trang vẫn ẩn.
 export function useHideOnScroll(threshold = 96, { topOnly = false } = {}) {
   const [visible, setVisible] = useState(true)
 
@@ -13,8 +10,8 @@ export function useHideOnScroll(threshold = 96, { topOnly = false } = {}) {
     function evaluate() {
       const y = window.scrollY
       if (y < threshold) setVisible(true)
-      else if (y > last + 6) setVisible(false) // cuộn xuống rõ rệt -> ẩn
-      else if (!topOnly && y < last - 6) setVisible(true) // cuộn lên rõ rệt -> hiện
+      else if (y > last + 6) setVisible(false)
+      else if (!topOnly && y < last - 6) setVisible(true)
       last = y
       ticking = false
     }

@@ -46,7 +46,6 @@ export default function ProcvMascot({
         />
       )}
       <Layer className="procv-mascot__body" src={MASCOT_ASSETS.body} />
-      {/* key theo ảnh: đổi pose là dựng lại lớp tay để CSS của nơi dùng chạy hiệu ứng vào. */}
       {arms.right && <Layer key={arms.right} className="procv-mascot__arm procv-mascot__arm--right" src={arms.right} />}
       {arms.left && (
         <Layer
@@ -59,7 +58,6 @@ export default function ProcvMascot({
       {[].concat(arms.front ?? []).map((hand) => (
         <Layer key={hand} className="procv-mascot__hand-front" src={hand} />
       ))}
-      {/* Đầu và mặt là nhóm riêng để nơi dùng xoay đầu quanh cổ; mặt dựng lại khi đổi cảm xúc. */}
       <span className="procv-mascot__group procv-mascot__head">
         <Layer src={MASCOT_ASSETS.head} />
         <span key={`${resolvedEmotion}-${resolvedGaze}`} className="procv-mascot__group procv-mascot__face">

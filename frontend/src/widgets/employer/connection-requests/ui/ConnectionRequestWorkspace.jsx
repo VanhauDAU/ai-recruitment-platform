@@ -18,7 +18,6 @@ const STATUS = {
 }
 
 const statusOf = (invitation) => STATUS[invitation.status] ?? STATUS.pending
-// Ứng viên chỉ có mã ẩn danh như trên bảng.
 const EXPORT_COLUMNS = [
   { key: 'code', label: m.employer_workspace_conn_col_candidate() },
   { label: m.employer_workspace_conn_col_job(), value: (invitation) => invitation.job?.title },
@@ -93,10 +92,6 @@ function columns({ canMessage, startConversation }) {
   ].filter(Boolean)
 }
 
-/**
- * "Quản lý yêu cầu kết nối CV": lời mời kết nối NTD đã gửi từ Tìm CV, lọc theo chiến dịch,
- * trạng thái và thời gian gửi. Ứng viên giữ mã ẩn danh; đã đồng ý thì nhắn tin qua ProCV Connect.
- */
 export default function ConnectionRequestWorkspace() {
   const workspace = useConnectionRequests()
   const { filters, query } = workspace

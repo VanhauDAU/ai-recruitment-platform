@@ -153,8 +153,6 @@ def record_verification_upload(
                 workflow_revision=case.revision,
             )
         except ValueError:
-            # Legacy companies may contain a pre-validation tax code. Their
-            # documents still enter manual review without an external lookup.
             pass
     return case
 

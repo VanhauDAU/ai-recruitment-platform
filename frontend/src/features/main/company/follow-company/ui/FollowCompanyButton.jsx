@@ -3,12 +3,6 @@ import { useCandidateAudience } from '@/entities/account/session'
 import { useCompanyFollow } from '../model/use-company-follow'
 import './follow-company.css'
 
-/**
- * Nút theo dõi công ty kèm công tắc nhận email việc làm mới khi đang theo dõi.
- * Khách được mời đăng nhập qua `onRequireLogin` rồi theo dõi ngay sau khi đăng
- * nhập; nhà tuyển dụng và quản trị viên không thấy nút. `className` quyết định
- * cách hiển thị của cả cụm, ví dụ `hidden lg:inline-flex`.
- */
 export default function FollowCompanyButton({ publicId, onRequireLogin, className = 'inline-flex' }) {
   const audience = useCandidateAudience()
   const follow = useCompanyFollow(publicId)

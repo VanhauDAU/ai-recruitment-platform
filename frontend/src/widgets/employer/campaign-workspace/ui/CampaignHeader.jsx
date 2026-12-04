@@ -39,7 +39,6 @@ function facts(campaign) {
   ]
 }
 
-// Việc chính theo trạng thái; thao tác vòng đời nằm trong menu của CampaignLifecycleActions.
 function PrimaryAction({ campaign, onLaunch }) {
   if (CAMPAIGN_SETUP_STATUSES.includes(campaign.status)) {
     return (
@@ -56,7 +55,6 @@ function PrimaryAction({ campaign, onLaunch }) {
   )
 }
 
-/** Đầu trang chiến dịch: quay lại danh sách, tên, trạng thái, mã, hành động và bốn con số nhận diện. */
 export default function CampaignHeader({ campaign, onEdit, onLaunch }) {
   const ended = ['completed', 'cancelled'].includes(campaign.status)
   const landing = campaign.slug && campaign.status !== 'draft' && campaign.landing_enabled !== false

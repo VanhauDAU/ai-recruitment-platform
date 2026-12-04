@@ -33,11 +33,6 @@ function Section({ title, children }) {
   )
 }
 
-/**
- * Thân trang tổng quan theo thứ tự ưu tiên: chỉ số kỳ, việc cần xử lý, tăng trưởng và chuyển
- * đổi, thị trường việc làm, hành vi người dùng, rồi vận hành. Đổi kỳ thì giữ số cũ (mờ đi) tới
- * khi có số mới.
- */
 export default function AdminDashboardOverview({ query }) {
   return (
     <QueryState query={query} skeleton={<DashboardSkeleton />} errorTitle="Không tải được số liệu bảng điều khiển.">

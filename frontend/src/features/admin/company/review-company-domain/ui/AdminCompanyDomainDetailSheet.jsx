@@ -121,7 +121,6 @@ function ClaimDetail({ claim }) {
   )
 }
 
-/** Toàn bộ dữ kiện và lịch sử của một yêu cầu xác minh tên miền. */
 export default function AdminCompanyDomainDetailSheet({ publicId, onClose }) {
   const live = useRealtimeOpen()
   const detailQuery = useQuery({

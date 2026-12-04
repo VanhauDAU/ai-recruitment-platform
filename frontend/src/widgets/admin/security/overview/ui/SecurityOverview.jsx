@@ -105,7 +105,6 @@ function Overview({ data }) {
   )
 }
 
-/** Trang Tổng quan bảo mật (superuser). */
 export default function SecurityOverview() {
   const query = useQuery({ queryKey: securityAlertKeys.overview, queryFn: ({ signal }) => getSecurityOverview({ signal }), refetchInterval: 60_000 })
   return (

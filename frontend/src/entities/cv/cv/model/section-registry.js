@@ -1,5 +1,3 @@
-// Client projection of the deployed canonical registry. It owns labels and a
-// generic preferred region only; it never contains template-specific fields.
 export const SECTION_REGISTRY = Object.freeze({
   summary: { key: 'summary', displayName: 'Mục tiêu nghề nghiệp', preferredRegion: 'main', allowMultiple: false, requiresItems: false, initialItem: true, deletable: true, draggable: true, itemDraggable: false },
   experience: { key: 'experience', displayName: 'Kinh nghiệm làm việc', preferredRegion: 'main', allowMultiple: true, requiresItems: true, draggable: true, itemDraggable: true },
@@ -13,15 +11,11 @@ export const SECTION_REGISTRY = Object.freeze({
   activities: { key: 'activities', displayName: 'Hoạt động', preferredRegion: 'main', allowMultiple: true, requiresItems: true, draggable: true, itemDraggable: true },
   references: { key: 'references', displayName: 'Người tham chiếu', preferredRegion: 'main', allowMultiple: true, requiresItems: true, draggable: true, itemDraggable: true },
   interests: { key: 'interests', displayName: 'Sở thích', preferredRegion: 'sidebar', allowMultiple: false, requiresItems: true, draggable: true, itemDraggable: true },
-  // CVT-3: trường riêng của vị trí; các item do backend chụp từ định nghĩa vị trí,
-  // ứng viên chỉ điền giá trị (không thêm/xóa item, không thêm mục từ thư viện).
   position_details: { key: 'position_details', displayName: 'Thông tin chuyên môn', preferredRegion: 'sidebar', allowMultiple: false, requiresItems: false, initialItem: false, deletable: true, positionBacked: true, draggable: true, itemDraggable: false },
   portfolio: { key: 'portfolio', displayName: 'Portfolio', preferredRegion: 'main', allowMultiple: false, requiresItems: true, draggable: true, itemDraggable: true },
   publications: { key: 'publications', displayName: 'Công bố', preferredRegion: 'main', allowMultiple: false, requiresItems: true, draggable: true, itemDraggable: true },
   nameplate: { key: 'nameplate', displayName: 'Danh thiếp', preferredRegion: 'header', allowMultiple: false, requiresItems: false, initialItem: false, deletable: false, personalInfoBacked: true, draggable: true, itemDraggable: false },
   contact: { key: 'contact', displayName: 'Thông tin liên hệ', preferredRegion: 'header', allowMultiple: false, requiresItems: false, initialItem: false, deletable: false, personalInfoBacked: true, draggable: true, itemDraggable: false },
-  // Templates without a header region place the photo at the top of the
-  // sidebar so it stays next to the candidate's name instead of page bottom.
   avatar: { key: 'avatar', displayName: 'Ảnh đại diện', preferredRegion: 'header', fallbackRegions: ['sidebar'], insertAtStart: true, allowMultiple: false, requiresItems: false, initialItem: false, deletable: true, personalInfoBacked: true, draggable: true, itemDraggable: false },
 })
 

@@ -47,7 +47,6 @@ function SelectField({ label, value, options, onChange }) {
   )
 }
 
-/** Tìm kiếm, trạng thái, bộ lọc nâng cao, lọc nhanh theo thời gian chờ và xuất Excel của hàng chờ. */
 export default function VerificationQueueToolbar({ filters, rows, searchInput, onSearchChange, onPatch, onClear, onRefresh, refreshing }) {
   const advancedCount = [filters.document_type, filters.phone_verified, filters.age, filters.submitted_from].filter(Boolean).length
   const chip = (key, label, value, cleared = { [key]: '' }) => value && { key, label, value, onRemove: () => onPatch(cleared) }

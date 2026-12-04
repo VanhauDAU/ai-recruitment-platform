@@ -122,7 +122,6 @@ class RecruitmentCampaignApiTests(TestCase):
         self.assertEqual(created.status_code, 201, created.data)
         self.assertEqual(created.data['budget_max'], 10_000_000)
         self.assertEqual(created.data['headcount'], 0)
-        # Position and level belong to each job, not to the campaign.
         self.assertNotIn('position_level', position_fields.data)
         self.assertEqual(reversed_dates.status_code, 400)
         self.assertIn('target_date', reversed_dates.data)
@@ -176,7 +175,6 @@ class RecruitmentCampaignApiTests(TestCase):
         self.assertEqual(
             sorted(item['name'] for item in ended.data['results']), ['Cancelled', 'Completed']
         )
-        # Attention chips count inside the open tab; the tabs do not.
         self.assertEqual(listed.data['attention_counts'], {'needs_review': 0, 'expired_jobs': 1})
         self.assertEqual(ended.data['attention_counts'], {'needs_review': 0, 'expired_jobs': 0})
         self.assertEqual(ended.data['status_counts']['all'], 5)
@@ -466,7 +464,6 @@ class RecruitmentCampaignApiTests(TestCase):
         self.assertEqual(hidden_detail.status_code, 404)
         self.assertEqual(reopened.status_code, 200, reopened.data)
         self.assertEqual(visible_detail.status_code, 200)
-        # A stopped job stays readable for application history, never applyable.
         self.assertEqual(expired_detail.status_code, 200)
         self.assertFalse(expired_detail.data['accepting_applications'])
         self.assertEqual(cancelled.status_code, 200, cancelled.data)
@@ -476,7 +473,6 @@ class RecruitmentCampaignApiTests(TestCase):
         job.refresh_from_db()
         expired_job.refresh_from_db()
         campaign.refresh_from_db()
-        # Ending a campaign closes its jobs with history instead of hiding them.
         self.assertEqual(job.status, Job.Status.CLOSED)
         self.assertEqual(expired_job.status, Job.Status.CLOSED)
         self.assertEqual(job.status_history.order_by('-pk').first().to_status, Job.Status.CLOSED)
@@ -683,7 +679,6 @@ class RecruitmentCampaignApiTests(TestCase):
             'employer-campaign-job-performance',
             kwargs={'public_id': campaign.public_id},
         )
-        # 4 + 1 middleware bảo trì đọc cấu hình (ADR-0026).
         with self.assertNumQueries(5 + 1):
             response = self.client.get(url, {'days': 7})
 
@@ -775,7 +770,6 @@ class RecruitmentCampaignApiTests(TestCase):
         )
         self.client.force_authenticate(self.owner)
 
-        # +1 fixed query for the status tab counts; +1 middleware bảo trì (ADR-0026).
         with self.assertNumQueries(5 + 1):
             response = self.client.get(reverse('employer-campaign-list'))
 

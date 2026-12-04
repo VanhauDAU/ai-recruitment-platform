@@ -37,7 +37,6 @@ from ..serializers import (
 )
 
 PINNABLE_JOB_QUERY_MAX_LENGTH = 120
-# The workspace and its rows are read models assembled by selectors.
 WORKSPACE_RESPONSE = {200: OpenApiTypes.OBJECT}
 
 
@@ -46,11 +45,9 @@ class CompanyPageWorkspaceAPIView(APIView):
 
     permission_classes = [IsEmployer]
     throttle_classes = with_account_write_cap(ScopedRateThrottle)
-    # ``CompanyPageAccess`` flag the view requires; empty for the read-only workspace.
     required_capability = ''
 
     def get_throttles(self):
-        # Reads render the workspace; only changes spend the hourly budget.
         return [] if self.request.method in SAFE_METHODS else super().get_throttles()
 
     def initial(self, request, *args, **kwargs):

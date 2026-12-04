@@ -57,13 +57,6 @@
   transform-origin: 37% 65%;
 }
 
-/*
- * Miệng nói dùng cặp animation nghịch đảo như mắt chớp: lớp miệng theo emotion
- * phải tắt đúng lúc lớp miệng mở bật lên, nếu không hai khẩu hình chồng nhau
- * (rõ nhất ở `success`, miệng cười rộng thò ra ngoài miệng happy).
- *
- * Nhịp chia không đều để chuyển động tự nhiên hơn máy đếm nhịp.
- */
 .procv-mascot__mouth-talk {
   animation: procvMascotTalk 0.62s steps(1, end) infinite;
   opacity: 0;
@@ -95,13 +88,6 @@
 
 .procv-mascot-empty__actions { margin-top: 1.25rem; }
 
-/*
- * Robot "sống" (prop `alive`): mỗi bộ phận chuyển động lệch nhịp để không trôi như
- * tấm ảnh dán. Thân co giãn theo nhịp lơ lửng, đầu trễ một nhịp quanh cổ, tay mới
- * xoay lò xo quanh vai rồi đung đưa, mặt nheo rồi mở khi đổi cảm xúc. Nơi dùng ghi
- * --look-x/--look-y (useLookAtPointer) để đầu và mắt nhìn theo con trỏ; dùng thuộc
- * tính rotate/translate/scale riêng để cộng dồn với animation trên transform.
- */
 .procv-mascot--alive,
 .procv-mascot-bubble {
   --mascot-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -173,7 +159,6 @@
     procvMascotWaveSwing 0.9s ease-in-out 0.45s 3;
 }
 
-/* Bong bóng thoại (MascotBubble); nơi dùng tự đặt vị trí và data-tail. */
 .procv-mascot-bubble {
   animation: procvMascotBubbleIn 0.42s var(--mascot-spring) both;
   background: #fff;
@@ -294,7 +279,6 @@
   }
 }
 
-/* Thân co khi xuống đáy nhịp lơ lửng, giãn khi lên (khớp procvMascotFloat 3.2s). */
 @keyframes procvMascotBreathe {
   from { scale: 1.03 0.97; }
   to { scale: 0.99 1.015; }

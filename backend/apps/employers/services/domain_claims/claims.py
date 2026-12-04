@@ -47,7 +47,6 @@ def create_domain_claim(*, recruiter):
 
     _assert_company_recruiter(recruiter)
     domain = verified_email_domain(recruiter.user)
-    # Lock company to serialize two first challenges for the same exact domain.
     type(recruiter.company).objects.select_for_update().get(pk=recruiter.company_id)
     claim = (
         CompanyDomainClaim.objects.select_for_update()
@@ -106,8 +105,6 @@ def _lock_claim_for_recruiter(*, claim_public_id, recruiter):
 
 
 def assert_no_active_conflict(claim):
-    # Serialize claims for the domain before relying on the partial unique
-    # constraint. Pending claims intentionally do not reserve a global domain.
     conflicts = list(
         CompanyDomainClaim.objects.select_for_update()
         .filter(
@@ -141,8 +138,6 @@ def verify_domain_claim(*, claim_public_id, recruiter, resolver=None):
         raise DomainClaimError('invalid_status', _('Yêu cầu này không thể kiểm tra DNS.'))
     resolver_error = None
     try:
-        # DNS runs before acquiring a row lock so a slow resolver never holds a
-        # database transaction open. The challenge is revalidated under lock.
         values = (resolver or dns_txt_values)(domain_claim_txt_name(snapshot.domain))
     except DomainClaimError as error:
         values = set()
@@ -230,8 +225,6 @@ def rotate_domain_claim(*, claim_public_id, recruiter, lock_version):
         raise DomainClaimError(
             'invalid_status', _('Không thể đổi challenge ở trạng thái hiện tại.')
         )
-    # Identity is re-derived on every sensitive action. A changed e-mail cannot
-    # rotate a challenge that was issued for the old domain.
     if verified_email_domain(recruiter.user) != claim.domain:
         raise DomainClaimError('email_domain_changed', _('Email hiện tại không còn khớp tên miền.'))
     token, token_hash = new_challenge()

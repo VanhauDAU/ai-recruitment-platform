@@ -27,7 +27,6 @@ from .social import SocialProviderError, decrypt_token, encrypt_token, get_provi
 
 logger = logging.getLogger(__name__)
 INTEGRATIONS_PATH = employer_app_path('/cai-dat/tich-hop')
-# Refresh a token this long before it expires; the daily task gets several tries.
 REFRESH_AHEAD = timedelta(days=10)
 
 STATE_SALT = 'campaign-social-oauth'

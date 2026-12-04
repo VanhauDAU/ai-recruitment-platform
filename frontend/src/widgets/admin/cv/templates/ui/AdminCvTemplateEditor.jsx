@@ -195,9 +195,6 @@ function Editor({ template }) {
   )
 }
 
-// Trang chỉnh sửa một mẫu: thiết lập bên trái, xem trước bên phải, mọi thay đổi tự
-// lưu. Mẫu đang hiển thị được sửa trên bản nháp (tạo tự động ở thay đổi đầu tiên);
-// ứng viên chỉ thấy thay đổi sau khi xuất bản.
 export default function AdminCvTemplateEditor({ publicId }) {
   const query = useQuery({ queryKey: adminCvKeys.template(publicId), queryFn: () => getAdminCvTemplate(publicId) })
   return (

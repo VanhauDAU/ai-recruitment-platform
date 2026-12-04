@@ -18,13 +18,9 @@ from .components.core import _DEFAULT_SECRET_KEY
 
 _errors: list[str] = []
 
-# HSTS preload là cam kết khó rút lại (trình duyệt nhúng sẵn domain): chỉ bật khi
-# đã chạy HTTPS ổn định một thời gian, nên không để check --deploy coi là lỗi.
 if not SECURE_HSTS_PRELOAD:
     SILENCED_SYSTEM_CHECKS = [*SILENCED_SYSTEM_CHECKS, 'security.W021']
 
-# Production defaults to the enforced workflow. Operators may still use an
-# explicit false value for a controlled rollback.
 REQUIRE_APPROVED_EMPLOYER_VERIFICATION = config(
     'REQUIRE_APPROVED_EMPLOYER_VERIFICATION',
     default=True,
@@ -42,8 +38,6 @@ if API_DOCS_ENABLED:
     _errors.append(
         'API_DOCS_ENABLED phải là False khi ENVIRONMENT=production (lộ toàn bộ schema API).'
     )
-# Mọi key 'django-insecure-…' (default trong code lẫn giá trị mẫu của
-# backend/.env.example) đều công khai trên repo.
 if SECRET_KEY == _DEFAULT_SECRET_KEY or SECRET_KEY.startswith('django-insecure'):
     _errors.append('SECRET_KEY production phải được cấu hình qua biến môi trường.')
 if set(ALLOWED_HOSTS).issubset({'localhost', '127.0.0.1'}):
@@ -156,7 +150,6 @@ if not CORS_ALLOWED_ORIGINS:
     _errors.append('CORS_ALLOWED_ORIGINS là bắt buộc ở production (origin frontend).')
 _insecure_origins = [origin for origin in CORS_ALLOWED_ORIGINS if not origin.startswith('https://')]
 if _insecure_origins:
-    # Các origin này còn được guard WebSocket và cookie refresh tin cậy.
     _errors.append(
         'CORS_ALLOWED_ORIGINS production chỉ nhận origin https://: '
         + ', '.join(_insecure_origins)
@@ -164,10 +157,6 @@ if _insecure_origins:
     )
 
 if not TRUSTED_PROXY_IPS:
-    # Production luôn chạy sau reverse proxy, nên REMOTE_ADDR là địa chỉ của
-    # proxy — giống hệt nhau với mọi người dùng. Không khai proxy tin cậy thì
-    # không cách nào biết IP client thật: rate limit đăng nhập gộp chung cả hệ
-    # thống vào một bucket và danh sách thiết bị hiện sai IP.
     _errors.append(
         'TRUSTED_PROXY_IPS là bắt buộc ở production (dải IP của reverse proxy).',
     )
@@ -296,7 +285,6 @@ if _unknown_networks:
         'CAMPAIGN_SOCIAL_LIVE_NETWORKS có mạng không hỗ trợ: '
         + ', '.join(sorted(_unknown_networks))
     )
-# Fanpage và Instagram cùng đăng nhập qua Meta App của FACEBOOK_APP_ID.
 if {'facebook_page', 'instagram'} & set(CAMPAIGN_SOCIAL_LIVE_NETWORKS):
     if not (FACEBOOK_APP_ID and FACEBOOK_APP_SECRET):
         _errors.append('FACEBOOK_APP_ID và FACEBOOK_APP_SECRET là bắt buộc khi đăng Facebook.')

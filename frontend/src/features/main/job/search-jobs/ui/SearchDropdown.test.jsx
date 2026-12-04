@@ -96,7 +96,6 @@ describe('SearchDropdown', () => {
     renderDropdown({ keyword: 'ke toan', onSelect })
 
     const keyword = await screen.findByRole('option', { name: 'Kế toán tổng hợp' })
-    // Bỏ dấu khi tô đậm: "ke toan" khớp "Kế toán".
     expect(keyword.querySelector('[data-match]')).toHaveTextContent('Kế')
     fireEvent.click(keyword)
     expect(onSelect).toHaveBeenCalledWith('Kế toán tổng hợp', 'title')

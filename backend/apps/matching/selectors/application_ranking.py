@@ -20,7 +20,6 @@ from ..domain import APPLICATION_RANKING_FLAG, model_version, scoring_cache_vers
 from ..models import MatchAnalysis
 
 RANKING = MatchAnalysis.Purpose.APPLICATION_RANKING
-# Phần của kết quả chỉ dành cho ứng viên: gợi ý sửa CV và câu tóm tắt viết cho ứng viên.
 CANDIDATE_ONLY_KEYS = ('suggestions', 'disclaimer')
 
 
@@ -55,7 +54,6 @@ def application_match_annotations():
         'ai_match_level': Subquery(
             succeeded.annotate(level=KT('result_json__overall__level')).values('level')[:1]
         ),
-        # Trạng thái của lần chấm gần nhất (kể cả đang chờ, thất bại).
         'ai_match_state': Subquery(rankings.values('status')[:1]),
     }
 

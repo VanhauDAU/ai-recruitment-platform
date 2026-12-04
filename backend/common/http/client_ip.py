@@ -41,7 +41,4 @@ def client_ip(request):
     hops = settings.TRUSTED_PROXY_HOPS
     if not addresses or hops < 1:
         return remote
-    # Đếm từ phải sang: bỏ qua đúng số hop proxy của mình. Chuỗi ngắn hơn dự kiến
-    # nghĩa là có hop không ghi header — khi đó phần tử ngoài cùng bên trái là
-    # thứ xa nhất còn kiểm chứng được.
     return addresses[-min(hops, len(addresses))]

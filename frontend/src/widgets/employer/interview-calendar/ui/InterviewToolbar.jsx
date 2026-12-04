@@ -10,7 +10,6 @@ import DataActions from '@/shared/ui/data-table/DataActions'
 import { Toolbar } from '@/shared/ui/layout'
 import { dayKey } from '../model/calendar-range'
 
-// Khoảng tự chọn tối đa ~3 tháng: danh sách theo ngày dài hơn khó đọc và nặng.
 const MAX_RANGE_DAYS = 91
 const RANGE_OPTIONS = [
   { value: 'today', label: m.interview_range_today() },
@@ -26,8 +25,6 @@ const STATUS_OPTIONS = [
   { value: 'stopped', label: m.interview_filter_stopped() },
 ]
 
-// Bản in: các buổi trong khoảng (hoặc lưới tháng) đang xem, đúng các cột của dòng lịch.
-// Excel do server dựng (2 trang, người đánh giá, link chấm của người nhận).
 const PRINT_COLUMNS = [
   { key: 'starts_at', label: m.interview_form_time() },
   { label: m.interview_form_duration(), value: (interview) => m.interview_duration({ minutes: interview.duration_minutes }) },
@@ -43,13 +40,8 @@ const PRINT_COLUMNS = [
   { label: m.interview_filter_status(), value: (interview) => interviewStatusTag(interview.display_status).label },
 ]
 
-/**
- * Hàng trên: kiểu xem và khoảng thời gian (danh sách) hoặc ‹ tháng › (lịch tháng); hàng dưới:
- * phạm vi công ty, người phỏng vấn, trạng thái và ô tìm (gõ tới đâu lọc tới đó).
- */
 export default function InterviewToolbar({ calendar }) {
   const { view, range, filters, companyScope } = calendar
-  // Chỉ ô tìm đi qua useListParams (ghi `q` sau khi ngừng gõ); các lọc khác do lịch tự quản.
   const { search, setSearch } = useListParams({ keys: ['q'] })
   const queryClient = useQueryClient()
   const monthTitle = new Intl.DateTimeFormat(getIntlLocale(), { month: 'long', year: 'numeric' }).format(calendar.month)

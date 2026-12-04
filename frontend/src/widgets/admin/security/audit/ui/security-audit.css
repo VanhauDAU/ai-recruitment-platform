@@ -1,4 +1,3 @@
-/* Style riêng trang Nhật ký kiểm toán: nạp cùng chunk lazy, không vào CSS khởi tạo. */
 .sa-mono { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 0.75rem; }
 .sa-sub { font-size: 0.75rem; color: var(--ds-fg-muted); }
 .sa-ua { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

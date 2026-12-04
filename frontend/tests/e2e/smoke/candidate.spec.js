@@ -156,7 +156,6 @@ test('candidate smoke: personalization pages and compact desktop menu remain usa
   await page.goto('/tai-khoan/viec-lam-phu-hop')
   await expect(page.getByRole('heading', { name: 'Việc làm phù hợp' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Backend Developer', exact: true })).toBeVisible()
-  // Reasons sit behind "Vì sao phù hợp?".
   await page.getByRole('button', { name: /Vì sao phù hợp\?/ }).click()
   await expect(page.getByText('Phù hợp với tìm kiếm của bạn')).toBeVisible()
   await expect(page.getByText('Phù hợp với kỹ năng của bạn')).toBeVisible()
@@ -293,7 +292,6 @@ test('candidate smoke: WYSIWYG CV editor uses the V2 draft lifecycle', async ({ 
   await expect(page.getByRole('heading', { name: 'Chỉnh sửa nội dung' })).toHaveCount(0)
   await expect(page.getByLabel('role experience_item_1')).toBeVisible()
 
-  // Editor không tự động lưu: bản nháp chỉ được gửi khi bấm "Lưu CV".
   let draftPuts = 0
   page.on('request', (request) => {
     if (request.url().endsWith('/api/candidate/cvs/cv_1/draft/') && request.method() === 'PUT') draftPuts += 1
@@ -422,10 +420,6 @@ test('candidate smoke: CV library permanently deletes a CV through V2', async ({
   const deleteMenuItem = page.getByRole('menuitem', { name: 'Xoá' })
   await expect(deleteMenuItem).toBeVisible()
   const deleteDialog = page.getByRole('dialog', { name: 'Xóa CV' })
-  // The menu renders in a moving portal. On a busy mobile CI worker
-  // the sticky header can briefly intercept pointer events while it settles;
-  // keyboard activation exercises the same accessible menu action without
-  // depending on transient overlay coordinates.
   await deleteMenuItem.press('Enter')
   await expect(deleteDialog).toBeVisible({ timeout: 10_000 })
   const deleteRequest = page.waitForRequest((request) => request.url().endsWith('/api/candidate/cvs/cv_1/') && request.method() === 'DELETE')
@@ -513,7 +507,6 @@ test('candidate smoke: job application submits the selected immutable CV version
   await expect(expandDetailsButton).toHaveAttribute('aria-expanded', 'false')
   await expandDetailsButton.click()
   await expect(page.getByRole('button', { name: /Thu gọn mô tả công việc/ })).toHaveAttribute('aria-expanded', 'true')
-  // Desktop: nút cuối phần chi tiết; mobile: nút ở thanh hành động dưới màn hình.
   await page.getByRole('button', { name: 'Ứng tuyển ngay', exact: true }).filter({ visible: true }).last().click()
   const applicationDialog = page.getByRole('dialog')
   await expect(applicationDialog).toBeVisible()
@@ -523,7 +516,6 @@ test('candidate smoke: job application submits the selected immutable CV version
   const locationSelect = applicationDialog.getByRole('combobox', { name: 'Địa điểm làm việc mong muốn' })
   const selectPreferredLocation = async (locationName) => {
     await chooseSelectOption(page, locationSelect, locationName)
-    // Combobox nhiều lựa chọn giữ danh sách mở sau khi chọn; đóng hẳn để lần chọn sau độc lập.
     await page.keyboard.press('Escape')
     await expect(visibleOptions(page)).toHaveCount(0)
   }
@@ -534,7 +526,6 @@ test('candidate smoke: job application submits the selected immutable CV version
   await applicationDialog.getByRole('checkbox', { name: /Tôi đã đọc và đồng ý/ }).check()
   await applicationDialog.getByRole('button', { name: 'Nộp hồ sơ ứng tuyển' }).click()
   await expect(applicationDialog).toBeHidden()
-  // One current application per job: no resubmission while it is unanswered.
   await expect(page.getByRole('button', { name: 'Đã ứng tuyển', exact: true }).first()).toBeVisible()
   await expect(page.getByText(/Bạn đã gửi CV cho vị trí này ngày:/)).toContainText(`${appliedDateText}.`)
   await expect(page.getByRole('link', { name: 'Xem CV đã nộp' })).toHaveAttribute('href', '/cv/cv_1/xem')
@@ -551,10 +542,8 @@ test('candidate smoke: job application submits the selected immutable CV version
     contact_phone: '',
   })
 
-  // Once the recruiter rejects it, the candidate may apply again.
   applications = [{ ...applications[0], status: 'rejected', actions: { withdraw: false, reapply: true } }]
   await page.reload()
-  // Banner cookie hiện lại sau reload và che thanh ứng tuyển dưới màn hình mobile.
   await page.getByRole('button', { name: 'Chỉ thiết yếu' }).click()
   await page.getByRole('button', { name: 'Ứng tuyển lại', exact: true }).filter({ visible: true }).last().click()
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText('Bạn còn 2 lượt ứng tuyển lại')
@@ -719,7 +708,6 @@ test('candidate smoke: uploaded CVs show the original file, a recruiter-search s
   await expect(page.getByRole('heading', { name: 'Đã tải lên CV thành công!' })).toBeVisible()
   expect(imported).toBe(true)
 
-  // Link chia sẻ của CV tải lên hiển thị tệp gốc thay vì version rỗng.
   await page.goto('/cv/chia-se/tok_up')
   await expect(page.getByRole('region', { name: 'CV tải lên' })).toBeVisible()
 })
@@ -804,7 +792,6 @@ test('candidate smoke: avatar editor crops a square image before uploading', { t
   })
 
   await page.goto('/tai-khoan/thong-tin-ca-nhan')
-  // Nút có chữ ở trang Thông tin cá nhân (nút camera ở thẻ chào chỉ có aria-label).
   await page.getByRole('button', { name: 'Đổi ảnh đại diện' }).filter({ hasText: 'Đổi ảnh đại diện' }).click()
   await expect(page.getByRole('heading', { name: 'Chỉnh sửa ảnh đại diện' })).toBeVisible()
 

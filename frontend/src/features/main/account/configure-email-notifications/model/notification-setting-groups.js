@@ -1,8 +1,5 @@
 import { m } from '@/shared/config/i18n'
 
-// Every switch here has a backend consumer (see CandidateEmailNotificationSettings).
-
-/** Application events: one switch per channel; mandatory rows have none. */
 export const APPLICATION_NOTIFICATION_ROWS = [
   {
     key: 'application_received',
@@ -51,7 +48,6 @@ export const JOB_EMAIL_SETTINGS = [
   { key: 'followed_company_jobs', label: 'Việc làm mới từ công ty đang theo dõi' },
 ]
 
-/** Tên công tắc cho aria-label và thông báo đã lưu. */
 export function settingLabel(field) {
   for (const row of APPLICATION_NOTIFICATION_ROWS) {
     if (row.email === field) return `Email: ${row.label}`

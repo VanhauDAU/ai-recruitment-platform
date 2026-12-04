@@ -10,7 +10,6 @@ import { Panel } from '@/shared/ui/layout'
 
 const ACTIVE_JOBS = { status: 'active' }
 
-/** Xếp lại người trong kho theo một tin đang tuyển và mời họ ứng tuyển. */
 export default function TalentSuggestions({ jobPublicId, onJobChange }) {
   const queryClient = useQueryClient()
   const suggestionsQuery = useQuery({

@@ -5,11 +5,6 @@ import { COMPANY_GALLERY_LIMIT, validateCompanyImage } from './company-form'
 
 const NO_IDS = []
 
-/**
- * Tệp chờ gửi cùng form công ty: logo, ảnh thư viện mới, ảnh cũ đánh dấu xoá và giấy tờ chứng
- * minh tên thương mại (tệp hoặc website). Chỉ giữ `File`; URL xem trước do nơi hiển thị tạo và
- * thu hồi (`useObjectUrls`). `uploadState` là trạng thái phiên tải lên đang chạy.
- */
 export function useCompanyUploads({ company, pendingRequest }) {
   const initialDeletions = pendingRequest?.changes?.gallery_deletions || NO_IDS
   const [logoFile, setLogoFile] = useState(null)

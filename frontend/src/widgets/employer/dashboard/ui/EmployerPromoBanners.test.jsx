@@ -15,7 +15,6 @@ const banners = ['Ưu đãi Tết', 'Gói Top Max', 'Tìm CV', 'Hội thảo HR'
   cta_url: index === 2 ? '/tuyendung/app/tim-cv' : `https://procv.site/khuyen-mai/${index + 1}`,
 }))
 
-// Khung nhìn: `wide` là từ 768px (2 banner một trang); `reduced` bật giảm chuyển động.
 function stubViewport({ wide = true, reduced = false } = {}) {
   vi.stubGlobal('matchMedia', (query) => ({
     matches: (wide && query.includes('min-width: 768px')) || (reduced && query.includes('reduce')),
@@ -25,7 +24,6 @@ function stubViewport({ wide = true, reduced = false } = {}) {
   }))
 }
 
-// Dữ liệu có sẵn trong cache để carousel dựng ngay (không phải chờ query dưới đồng hồ giả).
 function renderBanners(items = banners) {
   getBanners.mockResolvedValue(items)
   const client = createTestQueryClient()

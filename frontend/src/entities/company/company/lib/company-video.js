@@ -13,11 +13,6 @@ function video(provider, videoId) {
   return valid ? { provider, video_id: videoId, embed_url: embedUrl(provider, videoId) } : null
 }
 
-/**
- * Nhận diện liên kết video YouTube/Vimeo như backend chấp nhận; trả
- * `{ provider, video_id, embed_url }` hoặc `null`. Dùng cho kiểm tra trực tiếp ở
- * form và cho bản xem trước nội dung chờ duyệt.
- */
 export function parseCompanyVideoUrl(value) {
   let url
   try {
@@ -39,7 +34,6 @@ export function parseCompanyVideoUrl(value) {
   return null
 }
 
-/** Khối video chỉ được nhúng khi `embed_url` đúng là URL nhúng chuẩn của mã video. */
 export function companyVideoEmbed(section) {
   const parsed = section?.provider && video(section.provider, section.video_id)
   return parsed && parsed.embed_url === section.embed_url ? parsed : null

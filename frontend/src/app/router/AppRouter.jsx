@@ -7,7 +7,6 @@ import PortalSkin from './PortalSkin'
 import { LegacyPathFallbackPage, UiGalleryPage } from './lazy/common.pages'
 import { adminRoutes, employerRoutes, mainRoutes } from './routes'
 
-// Compose portal routes; individual route files keep URL definitions local.
 export default function AppRouter() {
   return (
     <MaintenanceGate>

@@ -2,10 +2,6 @@ import { RotateCwIcon } from 'lucide-react'
 import { BrandLogo } from '@/entities/system/site-settings'
 import { m } from '@/shared/config/i18n'
 
-/**
- * Màn bảo trì (tải lazy: chỉ cần khi admin bật chế độ bảo trì). CSS và hình bánh
- * răng nằm ở public/maintenance, dùng chung với trang lỗi 50x.html của nginx.
- */
 export default function MaintenanceScreen({ message, contact }) {
   return (
     <main className="maintenance">

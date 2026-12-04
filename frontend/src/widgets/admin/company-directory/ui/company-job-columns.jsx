@@ -9,7 +9,6 @@ import CodeBadge from '@/shared/ui/code-badge/CodeBadge'
 
 const count = (key) => (job) => job[key] || 0
 
-/** Cột tin tuyển dụng của một công ty; `sortField` là field ordering của API quản trị tin. */
 export function companyJobColumns({ origin }) {
   return [
     {

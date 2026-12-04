@@ -10,7 +10,6 @@ import { cardStatus, changedFields, contentValue } from '../model/content-form'
 import ContentCard from './ContentCard'
 
 const asList = (data) => (Array.isArray(data) ? data : [])
-// Khoá ghi chú theo mã phúc lợi; tiền tố chữ để react-hook-form không coi số là chỉ số mảng.
 const noteKey = (id) => `b${id}`
 
 function BenefitNotes({ catalogue, locked }) {
@@ -45,7 +44,6 @@ export function BenefitsCard({ page, readOnly }) {
         benefit_notes: Object.fromEntries(benefits.map((item) => [noteKey(item.benefit_id), item.note])),
         employee_benefits: employeeBenefits,
       }}
-      // Lỗi theo chỉ số của `benefits` gắn vào ô ghi chú của phúc lợi tương ứng.
       errorName={([field, index, ...rest]) => {
         if (field === 'benefits') return typeof index === 'number' && rest[0] === 'note' ? ['benefit_notes', noteKey(ids[index])] : ['benefit_ids']
         return [field, index, ...rest].filter((part) => part !== undefined)
@@ -98,7 +96,6 @@ const toOffice = (office) => ({
 function OfficeList({ limit, provinces, provincesLoading, locked }) {
   const { control, setValue } = useFormContext()
   const { fields, append, remove } = useFieldArray({ control, name: 'offices' })
-  // Chỉ một trụ sở chính: chọn văn phòng này thì bỏ chọn các văn phòng khác.
   const markHeadquarters = (index) => fields.forEach((_, other) => {
     if (other !== index) setValue(`offices.${other}.is_headquarters`, false, { shouldDirty: true })
   })

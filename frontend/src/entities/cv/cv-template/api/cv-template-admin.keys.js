@@ -1,5 +1,3 @@
-// Khóa query của khu quản trị mẫu CV (mẫu, vị trí, nội dung mẫu, thư viện, CV người dùng).
-// Tiền tố là hằng để invalidate cả nhóm; khóa lá là hàm nhận tham số.
 const templates = ['admin-cv-templates']
 const positions = ['admin-cv-positions']
 const positionPreviews = ['admin-cv-position-preview']

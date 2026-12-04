@@ -197,7 +197,6 @@ class RecruiterWorkspaceApiTests(APITestCase):
         self.assertEqual(
             [row['public_id'] for row in closed.data['results']], [self.application.public_id]
         )
-        # `open`: mọi hồ sơ chưa có kết quả (bộ chọn đặt lịch trên lịch phỏng vấn).
         opened = self.client.get(reverse('recruiter-application-list'), {'status': 'open'})
         self.assertEqual([row['public_id'] for row in opened.data['results']], [other.public_id])
         summary = self.client.get(reverse('recruiter-application-summary'), {'status': 'viewed'})
@@ -387,7 +386,6 @@ class CandidateApplyReadinessTests(APITestCase):
         )
 
     def test_blank_cv_cannot_be_submitted(self):
-        # Saved once, still empty: past the never-saved rule, stopped by the content rule.
         save_draft_as_version(
             cv=self.cv, actor=self.candidate, expected_lock_version=self.cv.draft.lock_version
         )

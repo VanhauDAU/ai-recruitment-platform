@@ -31,12 +31,9 @@ from .policy import (
     system_reminder_days,
 )
 
-# Days without an answer, counted from the submission, before each system nudge.
-# A system nudge right after the candidate's own one would remind twice in a day.
 SYSTEM_REMINDER_SKIP_AFTER_CANDIDATE = timedelta(hours=24)
 
 APPLICATIONS_PATH = employer_app_path('/ho-so-ung-tuyen')
-# Loại nhắc (metadata ``reminder`` của chuông) mà email tổng hợp hằng ngày gom lại.
 REMINDER_INTERVIEW_RESULT = 'interview_result'
 REMINDER_AUTO_REJECTION = 'auto_rejection'
 
@@ -52,7 +49,6 @@ def candidate_reminder_available_at(application, *, now=None, visible_status=Non
     if not application.is_current:
         return None
     if visible_status == Application.Status.INTERVIEWED:
-        # Chờ kết quả phỏng vấn: nhắc được cả khi tin đã ngừng nhận hồ sơ.
         anchor = application.decision_anchor
         if anchor is None:
             return None
@@ -152,8 +148,6 @@ def request_recruiter_reminder(*, candidate, public_id):
     reminder = ApplicationReminder.objects.create(
         application=application, source=ApplicationReminder.Source.CANDIDATE
     )
-    # Already decided but not yet told: keep the candidate's timeline honest
-    # without nudging a recruiter about something they answered.
     if application.status in Application.UNANSWERED_STATUSES:
         _notify(application.job, [application], reminder_ids=[reminder.pk])
     elif application.status == Application.Status.INTERVIEWED:

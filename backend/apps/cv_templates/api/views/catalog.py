@@ -63,9 +63,6 @@ def requested_experience_band(request, *, default=DEFAULT_EXPERIENCE_BAND):
     return band
 
 
-# Kho mẫu công khai: trình duyệt/CDN được lưu nhưng phải hỏi lại máy chủ mỗi lần
-# (ETag → 304) để admin ẩn, hiện hay xuất bản mẫu có hiệu lực ngay; `max-age` sẽ
-# giữ danh sách cũ (kèm ảnh mẫu đã thay) hiển thị thêm vài phút.
 PUBLIC_CATALOG_CACHE_CONTROL = 'public, no-cache'
 
 
@@ -83,7 +80,6 @@ class PublicCatalogCacheMixin:
 
 
 class CatalogPagination(PageNumberPagination):
-    # 24 chia hết cho lưới 2, 3, 4 cột: trang nào cũng lấp đủ hàng.
     page_size = 24
 
 
@@ -280,8 +276,6 @@ class CvPositionPreviewView(PublicCatalogCacheMixin, APIView):
             except PositionContentUnavailable as error:
                 raise ValidationError({'locale': str(error)}) from error
 
-        # Without a template the answer is the renderer-neutral content only;
-        # the admin sample-content grid reads it that way.
         if not template_public_id:
             return self.cached_response(resolved)
 
@@ -298,7 +292,6 @@ class CvPositionPreviewView(PublicCatalogCacheMixin, APIView):
             experience_band=experience_band,
             theme_color=theme_color,
             actor=request.user,
-            # Khách xem mẫu giống ảnh catalogue; người đăng nhập thấy danh tính của mình.
             demo_identity=source == 'sample' and not request.user.is_authenticated,
         )
         if request.user.is_authenticated:

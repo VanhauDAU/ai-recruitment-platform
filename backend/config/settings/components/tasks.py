@@ -4,15 +4,7 @@ from celery.schedules import crontab
 
 from config.env import config
 
-# Hai vai trò Redis, production tách thành hai instance (docker-compose.prod.yml):
-# - REDIS_URL -> `redis-cache` (allkeys-lru, không lưu đĩa): cache, token xác thực
-#   email, cooldown, throttle. Đầy thì đẩy key cũ ra thay vì từ chối ghi.
-# - CELERY_BROKER_URL -> `redis-broker` (noeviction, AOF): hàng đợi Celery và
-#   channel layer WebSocket — mất key ở đây là mất task/sự kiện.
-# Dev dùng một Redis: CELERY_BROKER_URL và channel layer mặc định theo REDIS_URL.
 REDIS_URL = config('REDIS_URL', default='redis://127.0.0.1:6379/1')
-# Redis treo/không tới được thì request lỗi sau 2 giây, không giữ slot gunicorn
-# tới lúc timeout 90 giây.
 REDIS_CACHE_SOCKET_TIMEOUT_SECONDS = 2
 CACHES = {
     'default': {
@@ -28,14 +20,6 @@ CACHES = {
 
 CELERY_BROKER_URL = config('CELERY_BROKER_URL', default=REDIS_URL)
 
-# Channel layer của WebSocket thông báo: web, worker và beat cùng đẩy sự kiện vào
-# Redis, process `realtime` (daphne) chuyển tới socket đang mở. Nằm trên Redis
-# broker (noeviction) vì sự kiện không được bị đẩy ra như key cache; prefix riêng
-# để không đụng key Celery.
-# redis-py 8 mặc định chờ đọc 5 giây, bằng đúng thời gian channels_redis chặn ở
-# BZPOPMIN (`brpop_timeout = 5`), nên mỗi socket rảnh sẽ lỗi TimeoutError và bị
-# ngắt sau ~5 giây. Thời gian chờ đọc phải dài hơn khoảng chặn đó — KHÔNG áp
-# timeout ngắn của cache vào đây.
 CHANNEL_LAYER_SOCKET_TIMEOUT = 15
 CHANNEL_LAYERS = {
     'default': {
@@ -43,7 +27,6 @@ CHANNEL_LAYERS = {
         'CONFIG': {
             'hosts': [
                 {
-                    # Để trống = dùng chung Redis broker.
                     'address': config('CHANNEL_LAYER_REDIS_URL', default='') or CELERY_BROKER_URL,
                     'socket_timeout': CHANNEL_LAYER_SOCKET_TIMEOUT,
                 }
@@ -55,20 +38,11 @@ CHANNEL_LAYERS = {
     }
 }
 
-# Queue riêng cho email auth. Chạy worker và beat tách process khỏi web server để
-# SMTP không làm chậm request đăng ký/login.
 CELERY_RESULT_BACKEND = config('CELERY_RESULT_BACKEND', default=None)
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_ACCEPT_CONTENT = ['json']
-# TIME_ZONE (lưu trữ) là UTC; lịch crontab của beat đọc theo giờ Việt Nam để
-# "giờ thấp điểm" đúng nghĩa với người dùng. Lịch theo chu kỳ giây không đổi.
 CELERY_TIMEZONE = 'Asia/Ho_Chi_Minh'
-# Log của worker đi qua LOGGING của Django (một dòng JSON) thay vì format riêng.
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False
-# Tiến trình con phải báo "UP" trong thời hạn này, nếu không sẽ bị SIGKILL. Mặc định 4 giây
-# không đủ cho ml-worker: `worker_process_init` nạp bi-encoder + cross-encoder mất ~10 giây
-# trên VPS, nên sau khi tiến trình con đầu tiên chạy đủ --max-tasks-per-child, tiến trình
-# thay thế cứ bị giết mãi và queue ai-matching đứng (sự cố production 27/11/2026).
 CELERY_WORKER_PROC_ALIVE_TIMEOUT = 120
 CELERY_TASK_DEFAULT_QUEUE = 'default'
 CELERY_TASK_ROUTES = {
@@ -77,7 +51,6 @@ CELERY_TASK_ROUTES = {
     'apps.employers.tasks.phone_review.*': {'queue': 'auth-sms'},
     'apps.employers.tasks.tax_lookup.*': {'queue': 'default'},
     'apps.employers.tasks.domain_claims.*': {'queue': 'default'},
-    # PDF báo cáo chiến dịch dùng Chromium như PDF CV: chung worker có /dev/shm lớn.
     'apps.campaigns.tasks.render_campaign_report_pdf': {'queue': 'cv-export'},
     'apps.campaigns.tasks.*': {'queue': 'default'},
     'apps.cv_templates.tasks.template_assets.generate_cv_sample_content': {
@@ -86,16 +59,12 @@ CELERY_TASK_ROUTES = {
     'apps.cv_templates.tasks.template_assets.render_template_test_pdf': {'queue': 'cv-export'},
     'apps.cvs.tasks.*': {'queue': 'cv-export'},
     'apps.uploads.tasks.*': {'queue': 'upload-scan'},
-    # Gọi Telegram (dịch vụ ngoài): không xếp chung hàng email ứng viên.
     'apps.sitecontent.tasks.*': {'queue': 'default'},
-    # Quét lease kẹt mỗi 5 giây: không xếp sau lượt gọi Gemini dài ~85 giây.
     'apps.jobs.tasks.ai_generation.recover_stale_job_generations': {'queue': 'default'},
     'apps.jobs.tasks.ai_generation.*': {'queue': 'ai-generation'},
-    # Chấm hồ sơ ứng tuyển chạy nền, tách khỏi lượt ứng viên đang đợi kết quả.
     'apps.matching.tasks.score_application': {'queue': 'ai-matching-batch'},
     'apps.matching.tasks.rescore_job_applications': {'queue': 'ai-matching-batch'},
     'apps.matching.tasks.*': {'queue': 'ai-matching'},
-    # Geocode địa chỉ nơi làm việc (ADR-0029): gọi provider ngoài, không chặn hàng email.
     'apps.jobs.tasks.geocoding.*': {'queue': 'default'},
     'apps.jobs.tasks.*': {'queue': 'candidate-email'},
     'apps.applications.tasks.*': {'queue': 'candidate-email'},
@@ -109,14 +78,10 @@ EMPLOYER_EVENT_RETENTION_DAYS = config('EMPLOYER_EVENT_RETENTION_DAYS', default=
 CANDIDATE_NOTIFICATION_RETENTION_DAYS = config(
     'CANDIDATE_NOTIFICATION_RETENTION_DAYS', default=730, cast=int
 )
-# Phiên đăng nhập đã thu hồi/hết hạn và outbox email xác thực đã gửi xong giữ
-# một thời gian để admin tra cứu, sau đó beat xóa (apps.accounts.services.retention).
 AUTH_SESSION_RETENTION_DAYS = config('AUTH_SESSION_RETENTION_DAYS', default=90, cast=int)
 AUTH_EMAIL_JOB_RETENTION_DAYS = config('AUTH_EMAIL_JOB_RETENTION_DAYS', default=30, cast=int)
-# Sự kiện bảo mật (đăng nhập, throttle…) và nhật ký quản trị (ADR-0037).
 SECURITY_EVENT_RETENTION_DAYS = config('SECURITY_EVENT_RETENTION_DAYS', default=180, cast=int)
 ADMIN_AUDIT_RETENTION_DAYS = config('ADMIN_AUDIT_RETENTION_DAYS', default=730, cast=int)
-# Nhật ký gửi email (apps.sitecontent EmailDelivery): đủ xem xu hướng và tra lỗi gần đây.
 EMAIL_DELIVERY_RETENTION_DAYS = config('EMAIL_DELIVERY_RETENTION_DAYS', default=30, cast=int)
 EMPLOYER_DOMAIN_DNS_TIMEOUT_SECONDS = config(
     'EMPLOYER_DOMAIN_DNS_TIMEOUT_SECONDS', default=3.0, cast=float
@@ -144,7 +109,6 @@ def _daily(hour, minute):
 
 
 CELERY_BEAT_SCHEDULE = {
-    # Việc làm gần tôi (ADR-0029): geocode các địa chỉ nơi làm việc còn chờ.
     'geocode-pending-job-locations': {
         'task': 'apps.jobs.tasks.geocoding.geocode_pending_job_locations',
         **_every(600),
@@ -169,24 +133,18 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'apps.applications.tasks.send_interview_decision_reminders',
         **_every(3600),
     },
-    # Email tổng hợp nhắc NTD: chạy mỗi giờ, chỉ gửi sau giờ cấu hình
-    # (recruiter_reminder_digest_hour), mỗi người nhận tối đa một email mỗi ngày.
     'send-recruiter-reminder-digests': {
         'task': 'apps.applications.tasks.send_recruiter_reminder_digests',
         **_every(3600),
     },
-    # Email hồ sơ mới: hồ sơ đầu gửi ngay sau khi nộp; lượt quét này gom hồ sơ đến trong
-    # khoảng giãn cách (new_application_email_cooldown_hours) thành một email mỗi NTD.
     'send-new-application-emails': {
         'task': 'apps.applications.tasks.send_new_application_emails',
         **_every(300),
     },
-    # Huy hiệu Sấm Chớp (ADR-0027): đo lại mức phản hồi của NTD và nhãn trên tin.
     'refresh-flash-badges': {
         'task': 'apps.applications.tasks.refresh_flash_badges',
         **_every(3600),
     },
-    # ProCV Connect (ADR-0032): email nhắc tin chưa đọc, nhắc lịch phỏng vấn.
     'send-unread-message-emails': {
         'task': 'apps.messaging.tasks.send_unread_message_emails',
         **_every(300),
@@ -255,7 +213,6 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'apps.campaigns.tasks.send_campaign_weekly_reports',
         **_every(3600),
     },
-    # Hằng ngày, giờ thấp điểm (giờ Việt Nam)
     'flush-expired-jwt-tokens': {
         'task': 'apps.accounts.tasks.maintenance.flush_expired_jwt_tokens',
         **_daily(1, 0),
@@ -325,9 +282,3 @@ CELERY_BEAT_SCHEDULE = {
         **_daily(5, 15),
     },
 }
-
-# Đối sánh CV–JD chạy local (apps.matching). Mô hình chỉ nạp trong service
-# `ml-worker` (image có torch); web và CI dùng bộ mã hóa `hashing` tất định.
-# Đổi mô hình: sửa MATCHING_MODEL_PATH + MATCHING_MODEL_VERSION, khởi động lại
-# ml-worker rồi chạy `matching_backfill` (phiên bản mô hình nằm trong khóa cache),
-# sau đó `matching_prune_documents --apply` để xóa vector của mô hình cũ (ADR-0041).

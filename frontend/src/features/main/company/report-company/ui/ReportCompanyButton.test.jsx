@@ -62,7 +62,6 @@ describe('ReportCompanyButton', () => {
   })
 
   it('is not shown to signed-in employers and admins', () => {
-    // useCandidateAudience trả null cho mọi vai trò không phải ứng viên.
     audience.current = null
     const { container } = renderButton()
 

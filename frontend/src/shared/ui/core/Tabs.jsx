@@ -2,11 +2,6 @@ import { Tabs as BaseTabs } from '@base-ui/react/tabs'
 import { cx } from '@/shared/lib/cx'
 import './display.css'
 
-/**
- * Tab. `items`: `[{ value, label, icon?, count?, disabled?, content? }]`. Mục có `content`
- * thì Tabs tự render panel (chỉ panel đang mở); không có thì chỉ là thanh chọn điều khiển nội
- * dung bên ngoài. `variant`: line (mặc định) hoặc pill. Dải tab quá rộng tự cuộn ngang.
- */
 export default function Tabs({ items = [], value, onChange, variant = 'line', ariaLabel, className, listClassName, panelClassName }) {
   const withPanels = items.some((item) => item.content !== undefined)
   return (

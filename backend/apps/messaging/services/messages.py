@@ -19,7 +19,6 @@ from .access import candidate_limit_remaining, lock_reason
 from .presenters import job_snapshot
 from .realtime import push_message
 
-# Ký tự điều khiển (trừ xuống dòng, tab) không có nghĩa trong tin chữ.
 _CONTROL_CHARS = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
 
 LOCK_MESSAGES = {
@@ -183,7 +182,7 @@ def send_message(
     if existing is not None:
         return existing, False
     conversation = lock_conversation(user, role, public_id)
-    existing = _existing(user, client_id)  # hai request trùng chờ cùng một khóa
+    existing = _existing(user, client_id)
     if existing is not None:
         return existing, False
     ensure_can_send(conversation, role)

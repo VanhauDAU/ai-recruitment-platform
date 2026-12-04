@@ -12,7 +12,6 @@ const TABS = [
   { to: '/cv/cv-nguoi-dung', label: m.admin_cv_tab_user_cvs, Icon: ClipboardListIcon },
 ]
 
-/** Thanh tab theo route của mọi trang Quản lý CV: mỗi tab là một trang, trang chi tiết sáng tab cha. */
 export default function AdminCvTabs() {
   const { pathname } = useLocation()
   const navigate = useNavigate()

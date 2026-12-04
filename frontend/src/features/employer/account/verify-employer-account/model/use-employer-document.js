@@ -26,11 +26,6 @@ function downloadName(document, type) {
   return /\.[a-z0-9]+$/i.test(name) ? name : `${name}${OFFICE_EXTENSION_BY_TYPE[type] || ''}`
 }
 
-/**
- * Trang nộp giấy tờ xác thực (giấy phép kinh doanh, văn bản DLCN): hồ sơ NTD và giấy tờ của
- * mình, mở tệp riêng tư ở tab mới (tệp trình duyệt không xem được thì tải về), làm mới sau
- * khi nộp và đi tiếp bước kế khi đến từ trang xác thực (`?from=verify`).
- */
 export function useEmployerDocument({ stepKey, route }) {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
@@ -77,7 +72,6 @@ export function useEmployerDocument({ stepKey, route }) {
     preview.mutate({ document, previewWindow })
   }
 
-  // `documents: false` khi cache giấy tờ vừa được cập nhật từ kết quả tải lên.
   async function refresh({ documents = true } = {}) {
     const [profileResult, documentsResult] = await Promise.all([
       profileQuery.refetch(),
@@ -93,7 +87,6 @@ export function useEmployerDocument({ stepKey, route }) {
   const nextStep = (profile = profileQuery.data, key = stepKey) => resolveEmployerVerificationState(profile || {}, { siteName })
     .getNextStepAfter(key, { excludeRoute: route })
 
-  /** Đang trong luồng xác thực thì đi tới bước còn thiếu kế tiếp; trả về đã điều hướng hay chưa. */
   function continueFlow(profile, key = stepKey) {
     if (!fromVerify) return false
     const next = nextStep(profile, key)

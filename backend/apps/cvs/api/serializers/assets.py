@@ -38,7 +38,6 @@ class CvAssetSerializer(serializers.ModelSerializer):
 
     def get_url(self, obj) -> str:
         path = reverse('cv-asset-content', kwargs={'asset_public_id': obj.public_id})
-        # Backgrounds are public catalogue media; an avatar URL carries its own read token.
         if obj.kind == CvAsset.Kind.AVATAR:
             path = f'{path}?token={sign_asset(obj)}'
         request = self.context.get('request')

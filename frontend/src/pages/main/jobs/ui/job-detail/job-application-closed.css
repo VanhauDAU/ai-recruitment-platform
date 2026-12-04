@@ -1,4 +1,3 @@
-/* Nhãn "Hết hạn ứng tuyển" thay nút ứng tuyển khi NTD ngừng tuyển. CSS tải cùng trang chi tiết tin. */
 .job-closed {
   align-items: center;
   display: flex;
@@ -48,7 +47,6 @@
   transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
-/* Vệt sáng lướt qua nút khi rê chuột. */
 .job-closed__related::after {
   background: linear-gradient(110deg, transparent 20%, color-mix(in srgb, var(--brand-primary) 18%, transparent) 50%, transparent 80%);
   content: '';
@@ -111,7 +109,6 @@
   }
 }
 
-/* Hẹp quá thì nút xuống dòng; khi đó nhãn cũng giãn hết chiều ngang cho cân. */
 @media (max-width: 639px) {
   .job-closed__badge {
     flex-grow: 1;

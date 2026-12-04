@@ -8,11 +8,6 @@ import { Badge, FormField, Select, Switch, Textarea } from '@/shared/ui/core'
 
 const FIELDS = ['auto_reject_after_days', 'auto_rejection_email_body']
 
-/**
- * Tự chuyển hồ sơ quá hạn chưa xử lý sang "Chưa phù hợp" và gửi email báo ứng viên. Công tắc
- * luôn ở đầu khối; phần chi tiết thu gọn mặc định và tự mở khi có ô lỗi. Thu gọn chỉ ẩn
- * (`hidden`) để các ô vẫn đăng ký kiểm tra với form.
- */
 export default function AutomaticApplicationStatusFields() {
   const { getValues, resetField, trigger } = useFormContext()
   const { errors } = useFormState({ name: FIELDS })
@@ -21,12 +16,10 @@ export default function AutomaticApplicationStatusFields() {
   const rules = useApplicationRules()
   const defaultDays = rules?.auto_reject_default_days
   const hasError = FIELDS.some((name) => errors[name])
-  // Có ô lỗi thì mở ra và giữ mở (sửa xong lỗi khối không tự gập lại).
   if (hasError && !open) setOpen(true)
   const periodLabel = rules?.auto_reject_after_day_choices?.find((choice) => choice.value === period)?.label
 
   useEffect(() => {
-    // Tin mới chưa chọn số ngày: điền mặc định admin cấu hình, không tính là "đã sửa".
     if (defaultDays && getValues('auto_reject_after_days') == null) {
       resetField('auto_reject_after_days', { defaultValue: defaultDays })
     }

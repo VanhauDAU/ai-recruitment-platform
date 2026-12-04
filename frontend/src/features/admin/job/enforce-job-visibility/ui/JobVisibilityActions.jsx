@@ -30,7 +30,6 @@ const HOLD_OPTIONS = [
 ]
 const DEFAULT_VALUES = { hold: 'manual_review', reason_code: '', note: '' }
 
-/** Tạm ẩn / yêu cầu sửa / khôi phục một tin; gửi kèm `review_token` để khóa theo phiên bản đang xem. */
 export default function JobVisibilityActions({ job }) {
   const queryClient = useQueryClient()
   const [action, setAction] = useState('')

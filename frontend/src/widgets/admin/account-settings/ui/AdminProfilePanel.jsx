@@ -11,7 +11,6 @@ import { toast } from '@/shared/lib/toast'
 import { Avatar, Badge, Button, DescriptionList, FormField, Input } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 
-/** Ảnh đại diện, họ tên/số điện thoại và tài khoản đăng nhập (chỉ xem) của quản trị viên đang đăng nhập. */
 export default function AdminProfilePanel() {
   const { user, setCurrentUser } = useSession()
   const [avatarOpen, setAvatarOpen] = useState(false)

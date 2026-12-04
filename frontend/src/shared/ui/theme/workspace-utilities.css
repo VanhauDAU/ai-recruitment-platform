@@ -1,14 +1,3 @@
-/*
- * Utility Tailwind của hai cổng workspace: nhà tuyển dụng và quản trị (ADR-0036). CSS chính
- * (src/index.css) bỏ qua thư mục employer/admin để trang ứng viên không tải utility của hai cổng
- * này; layout NTD và layout quản trị import file này thay thế.
- *
- * File quét TOÀN BỘ src, không chỉ thư mục employer: hai stylesheet cùng layer
- * `utilities`, file nạp sau thắng khi trùng độ ưu tiên. Nếu ở đây chỉ có một phần utility
- * (vd. có `flex` mà thiếu `md:grid`), phần tử dùng `flex md:grid` trong component dùng
- * chung sẽ bị `flex` ở đây đè `md:grid` của CSS chính. Bản đầy đủ giữ đúng thứ tự Tailwind.
- * Theme cũng phát lại vì CSS chính chỉ phát biến màu mà chính nó dùng.
- */
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @import "./tailwind-theme.css";

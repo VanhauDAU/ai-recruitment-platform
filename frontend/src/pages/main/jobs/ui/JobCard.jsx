@@ -72,9 +72,6 @@ function RequirementTooltip({ details }) {
   )
 }
 
-// `onQuickView`: click vào card (ngoài tiêu đề) / nút "Xem nhanh" mở panel xem nhanh
-// thay vì sang trang chi tiết (tiêu đề vẫn là link sang trang chi tiết).
-// `compact`: bản gọn cho cột danh sách khi panel xem nhanh đang mở; `active`: card đang xem.
 export default function JobCard({
   job,
   isAuthenticated = true,
@@ -133,7 +130,6 @@ export default function JobCard({
     navigate(jobDetailPath(job))
   }
 
-  // Click card / nút "Xem nhanh": mở panel nếu có, ngược lại vào trang chi tiết.
   function handleQuickView(e) {
     e.preventDefault()
     e.stopPropagation()

@@ -8,8 +8,6 @@ from common.storage.media import public_media_storage
 
 GROUP_ICON_DIR = Path(__file__).resolve().parents[2] / 'seed_data' / 'category_icons'
 GROUP_ICON_STORAGE_DIR = 'jobs/categories/logos'
-# Icon mặc định cho nhóm nghề (Fluent Emoji 3D, MIT). Chỉ gán khi nhóm chưa có
-# logo, nên logo admin đã upload không bị ghi đè.
 GROUP_ICONS = {
     'Kinh doanh/Bán hàng': 'chart_increasing',
     'Marketing/PR/Quảng cáo': 'megaphone',
@@ -29,7 +27,6 @@ GROUP_ICONS = {
     'Ngoại ngữ/Biên phiên dịch': 'globe_with_meridians',
 }
 
-# 3-level taxonomy: nhóm nghề -> nghề -> vị trí chuyên môn
 SEED_CATEGORIES = {
     'Kinh doanh/Bán hàng': {
         'Sales Xuất nhập khẩu/Logistics': ['Sales Logistics', 'Sales Xuất nhập khẩu khác'],
@@ -131,9 +128,6 @@ SEED_CATEGORIES = {
     },
 }
 
-# Baseline editorial data for the four CV preview languages. Production
-# changes are managed in Django admin; get_or_create below never overwrites an
-# administrator's reviewed wording.
 POSITION_LOCALIZATIONS = {
     'AI/Machine Learning Engineer': {
         'en-US': 'AI/Machine Learning Engineer',
@@ -360,8 +354,6 @@ def assign_default_group_icon(group):
     key = f'{GROUP_ICON_STORAGE_DIR}/default-{stem}.webp'
     if not storage.exists(key):
         icon = ContentFile((GROUP_ICON_DIR / f'{stem}.webp').read_bytes(), name=f'{stem}.webp')
-        # Gắn rõ loại file: mimetypes của một số bản Python không biết đuôi .webp,
-        # khi đó S3/R2 lưu thành application/octet-stream.
         icon.content_type = 'image/webp'
         key = storage.save(key, icon)
     group.logo_url = key
@@ -421,7 +413,6 @@ class Command(BaseCommand):
                             locale=locale,
                             defaults={'display_name': display_name},
                         )
-        # Retire leftovers from older seeds so the public tree stays clean.
         retired = JobCategory.objects.exclude(name__in=seen).update(
             status=JobCategory.Status.INACTIVE
         )

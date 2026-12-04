@@ -5,7 +5,6 @@ import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
 import { buildJobListTitle } from '../lib/job-page-title'
 import { formatLocationGroups } from '../lib/job-list-params'
 
-/** Chuỗi ngành từ gốc tới ngành đang chọn (chỉ khi chọn đúng một ngành) cho breadcrumb/H1. */
 function categoryChain(categories, selectedCategories) {
   if (selectedCategories.length !== 1) return []
   const byId = Object.fromEntries(categories.map((category) => [category.id, category]))
@@ -18,10 +17,6 @@ function categoryChain(categories, selectedCategories) {
   return chain
 }
 
-/**
- * Nhãn ngữ cảnh của trang việc làm (từ khóa, ngành hoặc địa điểm) cho H1, tiêu đề tab và
- * mô tả SEO. Ngày "[Update …]" lấy lúc mở trang để render không đọc đồng hồ.
- */
 export default function useJobListHeading({ categories, count, loading, searchParams, selectedCategories, selectedLocationGroups }) {
   const [openedAt] = useState(() => new Date())
   const catChain = categoryChain(categories, selectedCategories)

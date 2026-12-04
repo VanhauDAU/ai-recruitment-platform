@@ -169,7 +169,6 @@ class CvTemplateSeoShellView(View):
             )
 
         canonical_path = f'{base_path}/{category.slug}' if category else base_path
-        # Khớp H1 của trang danh mục mẫu CV (CatalogHeader) ở frontend.
         category_label = f' {category.name}' if category else ''
         label = f'Mẫu CV xin việc {locale.label}{category_label} chuẩn {timezone.localdate().year}'
         description = (

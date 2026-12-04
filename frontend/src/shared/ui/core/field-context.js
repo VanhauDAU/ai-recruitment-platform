@@ -1,9 +1,7 @@
 import { createContext, use } from 'react'
 
-/** Field gắn id/aria cho control con mà không cần truyền tay. */
 export const FieldContext = createContext(null)
 
-/** Props id/aria mà control nhận từ Field bao ngoài (props của chính control thắng). */
 export function useFieldControlProps({ id, invalid, disabled, ...rest } = {}) {
   const field = use(FieldContext)
   const isInvalid = invalid ?? field?.invalid ?? false

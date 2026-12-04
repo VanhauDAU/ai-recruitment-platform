@@ -6,10 +6,6 @@ import { jobKeys } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 
-/**
- * Đồng ý gợi ý việc làm bằng AI (AI_RECOMMENDATION). Đổi xong thì làm mới danh sách
- * gợi ý: tắt vẫn có danh sách, nhưng không đọc CV.
- */
 export function useAiRecommendation({ source = 'account_sidebar' } = {}) {
   const queryClient = useQueryClient()
   const consent = useQuery({ queryKey: candidatePreferenceKeys.aiRecommendation, queryFn: getAiRecommendation })

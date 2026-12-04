@@ -7,7 +7,6 @@ import { m } from '@/shared/config/i18n'
 import { Alert, Badge, Button, Field, Input } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 
-/** Trạng thái TOTP của chính admin + tạo lại mã dự phòng. */
 export default function AdminMfaPanel() {
   const status = useQuery({ queryKey: adminMfaKeys.status, queryFn: ({ signal }) => getAdminMfaStatus({ signal }) })
   const [code, setCode] = useState('')

@@ -134,7 +134,6 @@ class UploadedCvApplicationTests(APITestCase):
 
         rows = self.client.get(reverse('recruiter-application-list')).data['results']
         first = b''.join(self.cv_file(application).streaming_content)
-        # The submitted copy never changes, so a later read must not need object storage.
         private_media_storage().delete(application.submitted_cv_version.source_file_key)
         again = self.cv_file(application)
 
@@ -180,7 +179,6 @@ class UploadedCvApplicationTests(APITestCase):
         )
 
         self.assertEqual(export.status_code, 400, export.data)
-        # Người nhận link xem đúng tệp CV gốc (ADR-0042), không cần hồ sơ trích xuất.
         self.assertEqual(link.status_code, 201, link.data)
 
     def test_never_saved_builder_cv_cannot_be_submitted(self):

@@ -47,9 +47,6 @@ def verification_snapshot_scope(case):
 
     recruiter = case.recruiter
     user = recruiter.user
-    # Company legal identity is an independently mutable business row. Do not
-    # reuse a relation cache from an earlier preview: tax evidence and the
-    # signed fingerprint must always be compared with the current row.
     company = Company.objects.get(pk=case.company_id) if case.company_id else None
     if company is not None:
         case._state.fields_cache['company'] = company
@@ -110,9 +107,6 @@ def integrity_fingerprint(case, *, scope=None):
         if scope
         else tuple(EmployerComplianceHold.objects.filter(recruiter=recruiter).order_by('pk'))
     )
-    # Preview may reuse prefetched relations while confirm reloads and locks the
-    # same rows in canonical PK order. Normalize every collection before
-    # hashing so order alone never invalidates an otherwise unchanged impact.
     campaigns = tuple(sorted(campaigns, key=lambda item: item.pk))
     jobs = tuple(sorted(jobs, key=lambda item: item.pk))
     documents = tuple(sorted(documents, key=lambda item: item.pk))

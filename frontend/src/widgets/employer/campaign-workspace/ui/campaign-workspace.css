@@ -1,5 +1,3 @@
-/* Riêng trang chi tiết chiến dịch, bổ sung cho khung tab chung `ds-tab-frame`. */
-/* Nhãn ô số liệu xuống dòng tự nhiên, dấu giải thích bám theo chữ thay vì dạt sang lề phải. */
 .campaign-tabs .ds-stat__label { display: block; line-height: 1.45; }
 .campaign-tabs .ds-stat__label > :first-child:not(button) { display: inline-block; margin-right: 6px; vertical-align: -2px; }
 @media (max-width: 639.98px) {

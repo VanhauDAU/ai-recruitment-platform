@@ -81,7 +81,6 @@ function CostForm({ campaign, channel, onAdded }) {
   )
 }
 
-/** Sổ chi phí của kênh: tiền NTD đã trả để quảng bá qua kênh. ProCV chỉ ghi lại để tính hiệu quả. */
 export default function ChannelCostsTab({ campaign, channel, editable }) {
   const queryClient = useQueryClient()
   const refreshChannels = useRefreshChannels(campaign.public_id)

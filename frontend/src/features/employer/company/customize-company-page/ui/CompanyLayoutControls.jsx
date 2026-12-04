@@ -5,12 +5,6 @@ import AccentPalettePicker from './AccentPalettePicker'
 import PinnedJobsPicker from './PinnedJobsPicker'
 import SectionOrderList from './SectionOrderList'
 
-/**
- * Tab "Bố cục" của workspace trang công ty. `controller` là kết quả của
- * `useCompanyLayoutDraft(page)` do nơi dùng giữ để chia sẻ bản nháp với bản xem
- * trước. Không có quyền sửa thì mọi điều khiển bị khoá và không có thanh lưu
- * (lý do bị chặn hiện ở đầu trang).
- */
 export default function CompanyLayoutControls({ page, controller }) {
   const { registry, content, permissions } = page
   const { draft, dirty, saving, notice } = controller

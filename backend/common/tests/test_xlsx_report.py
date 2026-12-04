@@ -51,7 +51,6 @@ class ReportWorkbookTests(SimpleTestCase):
         self.assertEqual(first[0].value, 1)
         self.assertEqual(first[2].value, 3)
         self.assertEqual(first[3].number_format, '#,##0" ₫"')
-        # 01:30 UTC là 08:30 giờ Việt Nam.
         self.assertEqual(first[4].value, datetime(2026, 12, 4, 8, 30))
         self.assertEqual(first[4].number_format, 'dd/mm/yyyy hh:mm')
 

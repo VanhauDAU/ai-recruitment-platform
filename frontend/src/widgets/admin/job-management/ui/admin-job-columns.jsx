@@ -9,7 +9,6 @@ import CodeBadge from '@/shared/ui/code-badge/CodeBadge'
 
 const count = (value) => formatNumber(value || 0)
 
-// Ô hai dòng: giá trị chính và chú thích nhỏ bên dưới.
 const twoLines = (main, sub, danger = false) => (
   <div className="flex min-w-0 flex-col whitespace-nowrap">
     <span className={cx('font-medium', danger && 'text-danger')}>{main}</span>
@@ -19,11 +18,6 @@ const twoLines = (main, sub, danger = false) => (
 
 export const adminJobDetailPath = (job) => adminPath(`/duyet-tin/${job.public_id}`)
 
-/**
- * Cột bảng tin của quản trị, đủ gọn để vừa vùng nội dung ở màn 1280px: công ty và người đăng là
- * dòng phụ của ô tin, ngày đăng lần đầu là dòng phụ của ngày tạo. `sortField` là `ordering`
- * backend nhận. `origin` (nơi quay về) đi theo state khi mở chi tiết.
- */
 export function adminJobColumns({ openJob, origin }) {
   return [
     {

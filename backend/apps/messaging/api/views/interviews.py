@@ -55,7 +55,6 @@ from ..serializers import (
 from .conversations import PortalView
 from .extras import InterviewWriteView
 
-# Một lần đọc trang lịch trả tối đa chừng này buổi (khoảng ngày đã giới hạn 92 ngày).
 CALENDAR_LIMIT = 500
 MAX_COLLEAGUES = 200
 
@@ -77,7 +76,6 @@ def _present(interviews, request):
 )
 class InterviewCalendarView(InterviewWriteView):
     def get_throttles(self):
-        # Đọc lịch không tính vào hạn mức đặt lịch.
         return [] if self.request.method == 'GET' else super().get_throttles()
 
     def get(self, request):
@@ -157,7 +155,6 @@ class InterviewSummaryView(PortalView):
         params = query.validated_data
         queryset = filter_interviews(_visible(request, params['scope']), params)
         _company, is_owner = recruiter_company_role(request.user)
-        # Owner mới có bộ lọc "Cả công ty" và theo từng thành viên.
         return Response(
             {**interview_summary(queryset, now=timezone.now()), 'company_scope': is_owner}
         )
@@ -192,7 +189,6 @@ class InterviewConflictsView(PortalView):
         by_pk = {user.pk: user for user in people.values()}
         results = []
         for item in conflicts:
-            # Chỉ nói ai bận lúc nào, không lộ ứng viên của đồng nghiệp.
             busy = [item.conversation.job.posted_by_id, *(u.pk for u in item.interviewers.all())]
             busy = [pk for pk in dict.fromkeys(busy) if pk in by_pk]
             names = [by_pk[pk].full_name or by_pk[pk].email for pk in busy]
@@ -202,7 +198,6 @@ class InterviewConflictsView(PortalView):
                     'starts_at': item.starts_at,
                     'ends_at': item.ends_at,
                     'people': names,
-                    # Form tách "lịch của bạn" với "lịch của đồng nghiệp X".
                     'includes_me': request.user.pk in busy,
                     'colleagues': [
                         by_pk[pk].full_name or by_pk[pk].email
@@ -226,7 +221,6 @@ class InterviewersView(PortalView):
                 {
                     'public_id': user.public_id,
                     'name': user.full_name or user.email,
-                    # Tên trùng nhau thì phân biệt bằng email và chức danh.
                     'email': user.email,
                     'position': getattr(user.recruiter_profile, 'position_title', ''),
                     'eligible': ok,

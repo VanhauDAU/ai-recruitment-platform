@@ -32,8 +32,6 @@ class FacebookPageProvider(MetaGraphProvider):
     def publish(self, *, account_id, token, message, link, images=()):
         data = {'message': message}
         if images:
-            # Photos are uploaded unpublished, then attached to one feed post.
-            # Graph ignores ``link`` next to attached media, so it stays in the text.
             for index, image in enumerate(images):
                 photo = self._call(
                     'POST',
@@ -46,7 +44,7 @@ class FacebookPageProvider(MetaGraphProvider):
             if link and link not in message:
                 data['message'] = f'{message}\n\n{link}'
         elif is_public_url(link):
-            data['link'] = link  # Facebook renders a preview card for it
+            data['link'] = link
         elif link and link not in message:
             data['message'] = f'{message}\n\n{link}'
         created = self._call('POST', f'{account_id}/feed', token=token, data=data)

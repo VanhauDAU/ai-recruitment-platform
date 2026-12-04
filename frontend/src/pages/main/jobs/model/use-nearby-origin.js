@@ -2,8 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { locationQueries, readNearbyOrigin, saveNearbyOrigin } from '@/entities/system/location'
 
-// Gốc tìm kiếm: phường/xã trên URL (`gan`, chia sẻ được) thắng vị trí đã chọn
-// trong phiên (GPS/địa chỉ/bấm bản đồ — chỉ sessionStorage).
 export default function useNearbyOrigin(wardSlug) {
   const [sessionOrigin, setSessionOrigin] = useState(readNearbyOrigin)
   const wardQuery = useQuery({
@@ -21,7 +19,6 @@ export default function useNearbyOrigin(wardSlug) {
   }, [ward, wardSlug])
   const origin = (wardSlug ? wardOrigin : sessionOrigin) || null
 
-  // Phường/xã từ URL cũng là gốc của phiên: trang chi tiết tin dùng để hiện "Cách bạn".
   useEffect(() => {
     if (wardOrigin) saveNearbyOrigin(wardOrigin)
   }, [wardOrigin])

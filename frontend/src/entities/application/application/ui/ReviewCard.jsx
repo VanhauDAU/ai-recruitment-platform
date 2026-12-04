@@ -5,7 +5,6 @@ import { REVIEW_RECOMMENDATIONS } from '../lib/application-status'
 
 const TONES = Object.fromEntries(REVIEW_RECOMMENDATIONS.map((item) => [item.value, item.tone]))
 
-/** Đếm theo đề xuất và điểm trung bình (`summary` của API đánh giá). */
 export function ReviewSummary({ summary }) {
   if (!summary?.total) return null
   return (
@@ -20,7 +19,6 @@ export function ReviewSummary({ summary }) {
   )
 }
 
-/** Một phiếu chấm; `meta` là dòng nguồn (vòng, HR nhập thay…), `actions` nút sửa/xóa. */
 export default function ReviewCard({ review, meta, actions }) {
   return (
     <li className="rounded-lg bg-subtle p-3 text-[13px]">

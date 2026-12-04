@@ -20,11 +20,8 @@ const STATUS = {
 }
 const PAGE_SIZE = 3
 const OPEN = ['scheduled', 'postponed', 'failed']
-// Bài còn trên mạng: đã đăng, hoặc chờ NTD tự gỡ khi mạng không gỡ được.
 const OPEN_LINK = ['published', 'delete_failed']
-// Bài đã tới giờ, đang chờ worker (`queued`) hiển thị như đang đăng.
 const shownStatus = (post) => (post.queued ? 'publishing' : post.status)
-// Đang đăng thì làm mới nhanh để thấy kết quả; còn bài hẹn giờ thì thưa hơn.
 function refreshEvery(posts = []) {
   if (posts.some((post) => shownStatus(post) === 'publishing')) return 3_000
   return posts.some((post) => post.status === 'scheduled') ? 15_000 : false
@@ -76,10 +73,6 @@ function PostCard({ post, network, editable, retry, cancel }) {
   )
 }
 
-/**
- * Bài tự đăng của kênh: mới nhất trước, lỗi kèm cách xử lý, đăng lại hoặc hủy.
- * `hideWhenEmpty`: kênh chưa nối tài khoản chỉ hiện lịch sử khi đã có bài.
- */
 export default function ChannelSocialPosts({ campaign, channel, network, editable, hideWhenEmpty = false }) {
   const queryClient = useQueryClient()
   const [page, setPage] = useState(1)
@@ -104,7 +97,6 @@ export default function ChannelSocialPosts({ campaign, channel, network, editabl
   if (postsQuery.isPending) return <SkeletonText lines={2} />
   if (hideWhenEmpty && !posts.length) return null
   if (!posts.length) return <p className="text-[13px] text-fg-muted">{m.employer_campaign_posts_empty({ network: network.label })}</p>
-  // Bài bị hủy/xóa làm danh sách ngắn lại thì lùi về trang cuối còn bài.
   const current = Math.min(page, Math.ceil(posts.length / PAGE_SIZE))
 
   return (

@@ -57,9 +57,7 @@ class CvSharingApiTests(CvApiTestCase):
         )
         self.assertEqual(created.status_code, 201, created.data)
         raw_token = created.data['token']
-        self.assertGreaterEqual(
-            len(raw_token), 43
-        )  # token_urlsafe(32): at least 256 bits of entropy
+        self.assertGreaterEqual(len(raw_token), 43)
         link = CvSharedLink.objects.get(public_id=created.data['link']['public_id'])
         self.assertEqual(link.version.public_id, saved.data['public_id'])
         self.assertEqual(link.token_hash, sha256(raw_token.encode('utf-8')).hexdigest())

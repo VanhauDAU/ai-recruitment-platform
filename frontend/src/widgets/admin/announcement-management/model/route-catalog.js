@@ -37,9 +37,6 @@ const ACCESS_LABELS = Object.freeze({
   [ANNOUNCEMENT_ROUTE_ACCESS.AUTHENTICATED]: 'Cần đăng nhập',
 })
 
-// Metadata tên hiển thị/quyền truy cập không thể suy ra an toàn từ JSX router.
-// Khi thêm route có thể dùng làm CTA/target, đăng ký đúng một lần tại đây.
-// Announcement đã publish không bị tự đổi URL vì revision phải giữ bất biến.
 const ROUTES = Object.freeze({
   [ANNOUNCEMENT_SURFACES.CANDIDATE]: [
     ['Trang chủ', '', ANNOUNCEMENT_ROUTE_ACCESS.PUBLIC],

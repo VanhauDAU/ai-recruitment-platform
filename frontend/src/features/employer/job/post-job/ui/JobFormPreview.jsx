@@ -6,10 +6,6 @@ import { buildPreviewData } from '../model/job-preview-data'
 import JobDetailPreview from './preview/JobDetailPreview'
 import JobListPreview from './preview/JobListPreview'
 
-/**
- * Tin đang soạn như ứng viên sẽ thấy: thẻ trong danh sách việc làm hoặc trang chi tiết;
- * "Mở bản đầy đủ" xem ở cỡ thật trong hộp thoại.
- */
 function JobFormPreview({ values, ...names }) {
   const [page, setPage] = useState('job-list')
   const [fullOpen, setFullOpen] = useState(false)
@@ -51,5 +47,4 @@ function JobFormPreview({ values, ...names }) {
   )
 }
 
-// Nhận giá trị đã hoãn (useDeferredValue): memo để lần vẽ khẩn cấp khi gõ bỏ qua nó.
 export default memo(JobFormPreview)

@@ -6,7 +6,6 @@ import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Button, EmptyState, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 
-/** Which employers keep the candidate's profile, and the right to leave. */
 export default function MyTalentPools() {
   const queryClient = useQueryClient()
   const { confirmationModal, requestConfirmation } = useConfirmAction()

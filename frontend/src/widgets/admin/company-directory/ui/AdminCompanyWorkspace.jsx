@@ -9,7 +9,6 @@ import AdminCompanyDirectory from './AdminCompanyDirectory'
 import AdminCompanyJoinRequestQueue from './AdminCompanyJoinRequestQueue'
 import AdminCompanyUpdateQueue from './AdminCompanyUpdateQueue'
 
-// `tab` nằm trên URL vì menu, hàng chờ ở bảng điều khiển và chuông thông báo link thẳng tới.
 const TABS = ['updates', 'content-changes', 'join-requests']
 const DIRECTORY_KEYS = ['q', 'recruiter_verification_status', 'has_owner', 'ordering']
 const UPDATE_KEYS = ['company', 'update_q', 'update_status', 'update_ordering']

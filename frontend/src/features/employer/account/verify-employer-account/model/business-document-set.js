@@ -78,10 +78,6 @@ async function uploadDocumentSet(docType, files, verificationMethod, options = {
 
 const idsOf = (documents) => new Set(documents.flatMap((document) => [document.id, document.public_id].filter(Boolean)))
 
-/**
- * Gửi bộ giấy tờ đã chọn. `replacements` (thay từng tệp bị yêu cầu bổ sung) và
- * `preserveExisting` (sửa trong cùng phương thức) giữ các tệp còn lại; ngược lại thay cả bộ.
- */
 export async function submitBusinessDocuments({
   selectedMethod,
   businessFile,
@@ -134,7 +130,6 @@ export async function submitBusinessDocuments({
   ]
 }
 
-/** Danh sách giấy tờ trong cache sau khi gửi: tệp mới thay tệp cũ hoặc thay cả bộ. */
 export function mergeSubmittedDocuments(cachedDocuments, uploadedDocuments, { selectedMethod, replacements, preserveExisting }) {
   if (!preserveExisting) return replaceCachedDocuments(cachedDocuments, uploadedDocuments, selectedMethod)
   const replacedIds = idsOf(replacements.map(({ document }) => document))

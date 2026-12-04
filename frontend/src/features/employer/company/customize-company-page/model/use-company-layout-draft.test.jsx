@@ -29,7 +29,6 @@ function apiError(status, data) {
 }
 
 function renderDraft(page = PAGE) {
-  // gcTime mặc định: cache không có observer vẫn phải còn để kiểm tra ghi đè.
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   client.setQueryData(api.employerCompanyPageKeys.page, page)
   const invalidate = vi.spyOn(client, 'invalidateQueries')

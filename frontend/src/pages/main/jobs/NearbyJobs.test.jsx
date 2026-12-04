@@ -81,7 +81,7 @@ function renderPage(path = '/viec-lam-gan-ban?gan=p-dien-ban') {
 describe('NearbyJobs page', () => {
   beforeEach(() => {
     sessionStorage.clear()
-    Element.prototype.scrollIntoView = vi.fn() // jsdom không có
+    Element.prototype.scrollIntoView = vi.fn()
     mocks.settings = {}
     mocks.searchGeoPlaces.mockResolvedValue([])
     mocks.basemap = { id: 'vietmap', style: {}, attribution: '' }

@@ -6,9 +6,6 @@ function validCategoryIds(values = []) {
   return [...new Set(values.map(Number).filter((value) => Number.isInteger(value) && value > 0))]
 }
 
-// Cây taxonomy nghề là dữ liệu domain dùng bởi cả trang tìm việc lẫn các
-// workflow lưu tiêu chí. Mỗi node ở bất kỳ cấp nào đều có thể đại diện cho
-// toàn bộ lá bên dưới nó.
 export function buildCategoryTree(categories = []) {
   const childrenOf = {}
   const byId = new Map()
@@ -55,8 +52,6 @@ export function toggleNodeLeaves(id, selectedLeaves, leavesUnder) {
   return next
 }
 
-// Rút tập lá thành danh sách node ngắn nhất. Nếu cả một nhánh đã chọn thì chỉ
-// gửi ID của node cha; backend sẽ OR các nhánh và mở rộng xuống cấp con.
 export function reduceToCategoryIds(selectedLeaves, groups, childrenOf, leavesUnder) {
   function reduceNode(node) {
     const leaves = leavesUnder(node.id)
@@ -73,8 +68,6 @@ export function toggleCategoryIds(id, appliedIds, tree) {
   return reduceToCategoryIds(next, groups, childrenOf, leavesUnder)
 }
 
-
-/** Các node từ gốc tới `id` (rỗng khi không có trong cây). */
 export function categoryPath(tree, id) {
   const path = []
   const visited = new Set()
@@ -87,7 +80,6 @@ export function categoryPath(tree, id) {
   return path
 }
 
-/** Chọn một vị trí: chỉ lá loại `specialization` gán được cho tin. */
 export function isSpecializationLeaf(tree, category) {
   return category?.category_type === 'specialization' && !(tree.childrenOf[category.id] || []).length
 }

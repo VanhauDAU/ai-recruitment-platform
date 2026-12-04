@@ -104,8 +104,6 @@ def request_analysis(*, user, job, cv):
         defaults={'user': user},
     )
     if not created and analysis.status == MatchAnalysis.Status.FAILED:
-        # Lỗi tạm (worker chết, quá hạn) có thể qua ở lần sau; lỗi do nội dung
-        # (CV scan) sẽ thất bại lại ngay với cùng mã.
         reset_failed_analysis(analysis)
         created = True
     if created:
@@ -115,7 +113,6 @@ def request_analysis(*, user, job, cv):
 
 def _dispatch_after_commit(analysis_id):
     def dispatch():
-        # Import tại chỗ: tasks phụ thuộc services, không theo chiều ngược lại.
         from ..tasks import run_analysis
 
         try:
@@ -217,8 +214,6 @@ def execute_analysis(analysis_id, *, job, encoder, catalog, reranker=None):
         if isinstance(error, ScoringError):
             code = error.code
         else:
-            # Lỗi lập trình: chạy lại cũng hỏng, nên kết thúc hàng thay vì để vòng
-            # phục hồi gửi lại mãi; chi tiết nằm trong log.
             logger.exception('Phân tích %s lỗi ngoài dự kiến.', analysis.public_id)
             code = 'internal_error'
         _finish(

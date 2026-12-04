@@ -12,16 +12,13 @@ import { SkeletonText } from './Skeleton'
 import './control.css'
 import './date-range-filter.css'
 
-// Lịch tải lười cùng react-day-picker khi mở lần đầu (như DatePicker).
 const Calendar = lazy(() => import('./Calendar'))
 
-// Lịch hai tháng kết thúc ở tháng của ngày cuối (cuối khoảng thấy rõ, tháng trước ở bên trái).
 function monthFor(range, months) {
   const end = parseDateKey(range.to) ?? new Date()
   return new Date(end.getFullYear(), end.getMonth() - (months - 1), 1)
 }
 
-/** Phần trong popover: danh sách mốc, lịch chọn khoảng, Hủy/OK. */
 function Panel({ value, onApply, onCancel }) {
   const months = window.innerWidth >= 640 ? 2 : 1
   const [draft, setDraft] = useState(() => ({ preset: value.preset || 'all', ...resolveDateRange(value) }))
@@ -60,8 +57,6 @@ function Panel({ value, onApply, onCancel }) {
             month={month}
             onMonthChange={setMonth}
             selected={selected}
-            // Sửa trên lịch thì thành "Tùy chỉnh". Lần bấm đầu chọn ngày bắt đầu, lần sau chọn đầu
-            // kia (đảo nếu sớm hơn); khoảng đã đủ hai đầu thì bấm tiếp bắt đầu khoảng mới.
             onSelect={(_next, clicked) => {
               const key = toDateKey(clicked)
               const extending = draft.preset === 'custom' && draft.from && draft.from === draft.to
@@ -81,12 +76,6 @@ function Panel({ value, onApply, onCancel }) {
   )
 }
 
-/**
- * Nút lọc theo thời gian kiểu "Tất cả thời gian ▾": mốc có sẵn (hôm nay, 7/28 ngày qua, tháng
- * này, tháng trước) hoặc tự chọn trên lịch, bấm OK mới áp dụng. `value`: `{ preset, from?, to? }`
- * (`from`/`to` "YYYY-MM-DD" chỉ khi `preset` là `custom`); đổi ra khoảng ngày bằng
- * `resolveDateRange`.
- */
 export default function DateRangeFilter({ value = { preset: 'all' }, onChange, size = 'md', className, invalid, disabled, id, ...props }) {
   const field = useFieldControlProps({ id, invalid, disabled, ...props })
   const [open, setOpen] = useState(false)
@@ -111,7 +100,6 @@ export default function DateRangeFilter({ value = { preset: 'all' }, onChange, s
           {...props}
         >
           <span className="ds-control__value">{dateRangeLabel(value)}</span>
-          {/* Cùng mũi tên với Select đứng cạnh trên thanh lọc. */}
           {currentSkin() === 'candidate' ? <ChevronDown aria-hidden className="ds-control__chevron" /> : <ChevronsUpDown aria-hidden className="ds-control__chevron" />}
         </button>
       )}

@@ -5,7 +5,6 @@ import {
   isValidAnnouncementPathPrefix,
 } from '../model/route-catalog'
 
-// Khi chạy theo domain riêng, hai cổng có thể chung một prefix: giữ lựa chọn đầu tiên.
 function prefixOptions(surfaces) {
   const seen = new Set()
   return announcementPrefixRouteGroups(surfaces)

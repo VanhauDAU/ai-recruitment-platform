@@ -43,10 +43,6 @@ function Eligibility({ profile }) {
   )
 }
 
-/**
- * Điều kiện nhận dấu "NTD đã xác thực" công khai. Dashboard truyền sẵn `profile`; không có
- * thì tự tải hồ sơ NTD.
- */
 export default function EmployerTrustBadgeEligibility({ profile: suppliedProfile, className = '' }) {
   const profileQuery = useQuery({ queryKey: employerProfileKeys.profile, queryFn: getEmployerProfile, enabled: !suppliedProfile })
   return (

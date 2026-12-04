@@ -17,7 +17,6 @@ const TOGGLES = [
   { field: 'connect_message_email', icon: MessageSquareIcon, title: m.employer_account_notify_message_title, description: m.employer_account_notify_message_desc },
 ]
 
-/** Một tùy chọn thông báo: biểu tượng, tên, mô tả và công tắc (hoặc nhãn khi luôn bật). */
 function PreferenceRow({ icon: Icon, title, description, control }) {
   const titleId = `pref-${title.replace(/\s+/g, '-')}`
   return (
@@ -32,7 +31,6 @@ function PreferenceRow({ icon: Icon, title, description, control }) {
   )
 }
 
-/** Tùy chọn email của NTD; email quyết định xác thực quan trọng luôn bật. */
 export default function EmployerNotificationPreferences() {
   const queryClient = useQueryClient()
   const query = useQuery({ queryKey: employerNotificationKeys.preferences(), queryFn: getEmployerNotificationPreferences })

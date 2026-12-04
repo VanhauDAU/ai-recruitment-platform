@@ -21,7 +21,6 @@ function CvColumn({ cv }) {
     enabled: cv.cv_type !== 'uploaded',
   })
   if (cv.cv_type === 'uploaded') {
-    // Vẽ bằng pdf.js: Safari trên iPhone cắt trang trong trình xem PDF của trình duyệt.
     return <UploadedCvPages publicId={cv.public_id} title={cv.title} className="rp-file" />
   }
   if (isLoading) return <LoadingState delay={600} fallback={<SkeletonBlock rows={10} />} />
@@ -63,7 +62,6 @@ function ProfileColumn({ cv }) {
   )
 }
 
-/** Hai cột: CV bên trái, hồ sơ trích xuất từ CV đó bên phải. Màn hẹp chuyển thành hai tab. */
 export default function RecruiterProfileModal({ cv, onClose }) {
   const wide = useMediaQuery('(min-width: 992px)')
   const [tab, setTab] = useState('profile')

@@ -14,7 +14,6 @@ import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Combobox, Dialog, LoadingState, SkeletonText } from '@/shared/ui/core'
 import { usageText } from '../model/catalog'
 
-/** Gộp `source` vào kỹ năng khác; xem trước số dòng sẽ chuyển rồi mới xác nhận. */
 export default function SkillMergeModal({ source, onClose, onMerged }) {
   const [target, setTarget] = useState(null)
   const [search, setSearch] = useState('')

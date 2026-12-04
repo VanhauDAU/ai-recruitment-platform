@@ -13,14 +13,10 @@ class ConsentView(APIView):
     """Read or replace the signed, first-party consent cookie."""
 
     permission_classes = [permissions.AllowAny]
-    # Mỗi lần tải trang đều GET để biết đã đồng ý chưa: scope chỉ tính lượt ghi.
-    # Nếu GET tốn lượt, quá 20 lần tải/giờ sẽ trả 429 và banner hiện lại dù đã chọn.
     throttle_classes = with_default_throttles(WriteScopedRateThrottle)
     throttle_scope = 'consent'
 
     def get_throttles(self):
-        # Consent is deliberately editable during local QA. Production still
-        # uses the scoped rate limit declared above to protect the endpoint.
         if settings.DEBUG:
             return []
         return super().get_throttles()
@@ -45,8 +41,6 @@ class ConsentView(APIView):
         response = Response(consent)
         set_consent_cookie(response, consent)
 
-        # Analytics is withdrawn immediately: no future tracking request can
-        # reuse an old viewer identifier.
         if not consent['analytics']:
             response.delete_cookie(
                 settings.JOB_VIEWER_COOKIE_NAME,

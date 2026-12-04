@@ -1,7 +1,6 @@
 import { formatRelativeDay, localDayKey } from '@/shared/lib/date-time'
 import { m } from '@/shared/config/i18n'
 
-/** Activity categories in display order (keys match the backend `category`). */
 export const ACTIVITY_CATEGORIES = [
   { key: 'security', label: m.admin_activity_category_security() },
   { key: 'account', label: m.admin_activity_category_account() },
@@ -25,10 +24,6 @@ export function parseActivityCategory(value) {
   return ACTIVITY_CATEGORY_LABELS[value] ? value : ''
 }
 
-/**
- * Newest-first entries → `[{ key, label, entries }]`, one group per local
- * calendar day, keeping the server order inside each day.
- */
 export function groupActivityByDay(entries = [], now = new Date()) {
   const groups = []
   for (const entry of entries) {

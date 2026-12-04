@@ -4,7 +4,6 @@ from django.db.models import Q
 
 from common.db.public_id import generate_public_id
 
-# Phạm vi "connect": chỉ thông báo sinh ra từ ProCV Connect (buổi hẹn phỏng vấn).
 SCOPE_CONNECT = 'connect'
 CONNECT_EVENT_TYPES = ('interview_scheduled', 'interview_updated', 'interview_reminder')
 
@@ -69,8 +68,6 @@ class CandidateNotification(models.Model):
     message = models.TextField(blank=True)
     action_path = models.CharField(max_length=300, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
-    # False when the candidate turned the website channel off for this event:
-    # the row still exists as the email outbox but never reaches the bell.
     show_in_inbox = models.BooleanField(default=True)
     deliver_after = models.DateTimeField()
     delivered_at = models.DateTimeField(null=True, blank=True)

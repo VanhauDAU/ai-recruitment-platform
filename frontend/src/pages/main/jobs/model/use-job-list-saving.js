@@ -4,10 +4,6 @@ import { useSession } from '@/entities/account/session'
 import { toast } from '@/shared/lib/toast'
 import { buildJobAlertPrefill } from '../lib/job-alert-prefill'
 
-/**
- * "Lưu bộ lọc" và "Tạo thông báo việc làm" từ bộ lọc đang xem. Khách được mời đăng nhập
- * rồi làm tiếp đúng thao tác vừa bấm; tài khoản không phải ứng viên không tạo thông báo.
- */
 export default function useJobListSaving({ filters, provinces, selectedLocationGroups }) {
   const { isAuthenticated, loading: sessionLoading, user } = useSession()
   const { promptLogin } = useLoginPrompt()
@@ -21,7 +17,6 @@ export default function useJobListSaving({ filters, provinces, selectedLocationG
 
   function saveFilter() {
     if (!isAuthenticated) {
-      // Đăng nhập xong lưu luôn bộ lọc vừa bấm, người dùng ở nguyên trang.
       promptLogin(() => {
         filters.persistFilter()
         toast.success('Đăng nhập thành công. Đã lưu bộ lọc.')

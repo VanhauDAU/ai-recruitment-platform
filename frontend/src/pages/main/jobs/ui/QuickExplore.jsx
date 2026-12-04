@@ -8,7 +8,6 @@ import { Skeleton, SkeletonBlock } from '@/shared/ui/core'
 const PILL_CLASS = 'job-list-chip inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] font-medium transition'
 const PILL_IDLE_CLASS = 'border-gray-200 bg-white text-gray-700 hover:border-[var(--brand-primary)] hover:text-[var(--brand-primary)]'
 
-// Icon 3D (Fluent Emoji, MIT) cho các lối tắt không phải ngành; ảnh ngành lấy từ logo_url.
 const SHORTCUT_ICON = {
   intern: '/images/categories/graduation_cap.webp',
   partTime: '/images/categories/alarm_clock.webp',
@@ -155,7 +154,6 @@ export default function QuickExplore({
       ) : (
         <div className="job-list-scroll-row mt-2 flex flex-wrap gap-2">
           {nearbyJobsEnabled && (
-            // Link là <a>: reset antd đè màu chữ/nền utility thường nên dùng `!`.
             <Link
               to="/viec-lam-gan-ban"
               className={`${PILL_CLASS} border-gray-200 !bg-white !text-gray-700 hover:border-[var(--brand-primary)] hover:!text-[var(--brand-primary)]`}

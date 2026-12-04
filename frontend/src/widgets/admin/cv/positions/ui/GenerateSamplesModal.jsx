@@ -46,8 +46,6 @@ function Progressing({ rows, positions }) {
   )
 }
 
-// Nhờ AI viết nội dung gợi ý: chọn vị trí, ngôn ngữ, mức kinh nghiệm; xem số bản
-// và chi phí ước tính; theo dõi từng bản. Kết quả chờ admin duyệt.
 export default function GenerateSamplesModal({ open, positions, initialPositionIds = [], onClose, onFinished }) {
   const [positionIds, setPositionIds] = useState(initialPositionIds)
   const [locales, setLocales] = useState(LOCALES.map((locale) => locale.value))

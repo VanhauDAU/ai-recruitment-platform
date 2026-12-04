@@ -72,7 +72,7 @@ def calibration_documents(rng):
         {'id': code, 'kind': 'cv', 'language': manifest[code]['language'],
          'data': {key: value for key, value in json.loads((TRAIN_CV_DIR / f'{code}.json').read_text(encoding='utf-8')).items() if key not in DROPPED_CV_SECTIONS}}
         for code in sorted({row['cv'] for row in chosen})
-    ]  # fmt: skip
+    ]
     texts = export_texts(items)
     return [(row['jd'], row['cv'], row['label'], texts[row['cv']]['chunks']) for row in chosen if row['cv'] in texts]
 
@@ -118,7 +118,7 @@ def build():
             for requirement, row in zip(wanted, scores, strict=True):
                 ranked = row.argsort()[::-1]
                 for rank in range(2 if rng.random() < 0.5 and len(ranked) > 1 else 1):
-                    rows.append({'part': part, 'job': job, 'cv': cv, 'cv_label': label, 'requirement': requirement, 'sentence': sentences[ranked[rank]], 'rank': rank + 1, 'cosine': float(row[ranked[rank]])})  # fmt: skip
+                    rows.append({'part': part, 'job': job, 'cv': cv, 'cv_label': label, 'requirement': requirement, 'sentence': sentences[ranked[rank]], 'rank': rank + 1, 'cosine': float(row[ranked[rank]])})
         rng.shuffle(rows)
         for number, row in enumerate(rows, start=1):
             row['id'] = f'{part[0].upper()}{number:03d}'
@@ -126,7 +126,7 @@ def build():
         (EVAL_DIR / f'batch_{part}.json').write_text(
             json.dumps([{'id': row['id'], 'requirement': row['requirement'], 'sentence': row['sentence']} for row in rows], ensure_ascii=False, indent=1),
             encoding='utf-8',
-        )  # fmt: skip
+        )
         print(f'{part}: {len(rows)} cặp từ {len(documents)} cặp tin–CV')
     POOL.write_text(json.dumps(pool, ensure_ascii=False, indent=1), encoding='utf-8')
 
@@ -145,8 +145,8 @@ def merge():
                 raise SystemExit(f'Nhãn không hợp lệ ở {row["id"]}: {labels}')
             first.append(labels[0])
             second.append(labels[1])
-            merged.append({**{key: row[key] for key in ('id', 'part', 'job', 'cv', 'requirement', 'sentence', 'rank')}, 'label': min(labels, key=ORDER.get), 'passes': labels})  # fmt: skip
-    LABELS.write_text(json.dumps({'annotator': 'claude', 'rubric': 'ml/labeling/requirement_rubric.md', 'pairs': merged}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')  # fmt: skip
+            merged.append({**{key: row[key] for key in ('id', 'part', 'job', 'cv', 'requirement', 'sentence', 'rank')}, 'label': min(labels, key=ORDER.get), 'passes': labels})
+    LABELS.write_text(json.dumps({'annotator': 'claude', 'rubric': 'ml/labeling/requirement_rubric.md', 'pairs': merged}, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     same = sum(a == b for a, b in zip(first, second, strict=True))
     kappa = cohen_kappa_score([ORDER[label] for label in first], [ORDER[label] for label in second], weights='quadratic')
     lines = [

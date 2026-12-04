@@ -1,23 +1,5 @@
 import { m } from '@/shared/config/i18n'
 
-/**
- * Admin sidebar: the dashboard plus a handful of collapsible groups, at most
- * two levels deep. `section` splits the list into three blocks (overview and
- * queues, managed records, system) with one divider between blocks, not around
- * every group. Only one group is open at a time, so the sidebar stays short
- * while every destination is still one click away. Each destination appears
- * once; tabs that live inside a page (settings groups, CV sub-pages, blog
- * categories) stay on that page instead of being mirrored here.
- *
- * Queue leaves follow `QUEUE_CONFIG` in `entities/dashboard/admin-dashboard`
- * (same order and destination), so the sidebar, the bell and the dashboard
- * send an administrator to the same list. A queue that belongs to another
- * area (personal-data requests live in "Bảo mật & dữ liệu") is counted in that
- * leaf's `badgeKeys` and listed in `QUEUES_OUTSIDE_QUEUE_GROUP`.
- * The queue group is `hideWhenEmpty`: the sidebar lists only queues with work
- * waiting and drops the group when every queue is empty (the bell, the
- * dashboard and the ⌘K palette still reach every queue).
- */
 export const QUEUES_OUTSIDE_QUEUE_GROUP = ['privacy_requests']
 
 export const ADMIN_NAVIGATION = [
@@ -86,7 +68,6 @@ export const ADMIN_NAVIGATION = [
     children: [
       { key: 'blog', label: m.admin_nav_blog(), routeRef: 'blog' },
       { key: 'knowledgebase', label: m.admin_nav_knowledgebase(), routeRef: 'knowledgebase' },
-      // Every CV page shares one in-page tab bar, so the whole /cv area lights this item.
       { key: 'cv-templates', label: m.admin_nav_cv_templates(), routeRef: 'cvOverview', matchSegment: '/cv' },
       { key: 'banners', label: m.admin_nav_banners(), routeRef: 'banners' },
       { key: 'announcements', label: m.admin_nav_announcements(), routeRef: 'announcements' },
@@ -94,7 +75,6 @@ export const ADMIN_NAVIGATION = [
     ],
   },
   {
-    // Một trang có menu mục bên trong (như Cấu hình hệ thống): giám sát, kiểm toán, truy cập, dữ liệu cá nhân.
     key: 'security',
     section: 'system',
     label: m.admin_nav_security(),
@@ -103,7 +83,6 @@ export const ADMIN_NAVIGATION = [
     badgeKeys: ['security_alerts', 'privacy_requests'],
   },
   {
-    // Ngân sách hạn mức và lỗi gửi email; công tắc email vẫn ở Cấu hình > Email.
     key: 'email',
     section: 'system',
     label: m.admin_nav_email(),

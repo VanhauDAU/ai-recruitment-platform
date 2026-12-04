@@ -1,9 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// Mọi suite khác đều mock nguyên `client.js`, nên interceptor 401, single-flight
-// refresh và nhánh xử lý lỗi chỉ được phủ ở đây. Mock axios để bắt lấy chính các
-// handler đã đăng ký.
 const mocks = vi.hoisted(() => ({
   responseHandlers: [],
   requestHandlers: [],
@@ -93,8 +90,6 @@ describe('HTTP client interceptor', () => {
   })
 
   it('announces an expired session when the refresh definitively fails', async () => {
-    // Không phát tín hiệu thì SessionProvider giữ nguyên isAuthenticated=true:
-    // guard vẫn render workspace NTD trong khi mọi request đều 401 âm thầm.
     mocks.post.mockRejectedValue(new Error('refresh rejected'))
     const error = unauthorized()
 
@@ -105,8 +100,6 @@ describe('HTTP client interceptor', () => {
   })
 
   it('passes through an error that carries no request config', async () => {
-    // Huỷ request (AbortSignal ở checkRegistrationEmail) và lỗi ném từ request
-    // interceptor đều tới đây mà không có `config`.
     const cancellation = { message: 'canceled' }
 
     await expect(onResponseError(cancellation)).rejects.toBe(cancellation)

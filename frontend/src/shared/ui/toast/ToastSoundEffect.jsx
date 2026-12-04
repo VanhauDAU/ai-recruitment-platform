@@ -4,11 +4,6 @@ import { createAudioContext, decodeSoundEffect, playSoundBuffer } from '@/shared
 
 const TOAST_SELECTOR = '[data-sonner-toast]'
 
-/**
- * Plays short, reusable UI sound assets for the global Sonner toast layer.
- * Browser audio is unlocked on the first interaction; playback remains
- * best-effort and never blocks the workflow that created the toast.
- */
 export default function ToastSoundEffect() {
   useEffect(() => {
     let active = true

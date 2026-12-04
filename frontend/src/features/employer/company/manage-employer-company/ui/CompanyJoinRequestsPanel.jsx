@@ -11,10 +11,6 @@ import { Panel } from '@/shared/ui/layout'
 
 const ROW = 'flex flex-col gap-3 border-t border-line px-4 py-3 first:border-t-0 sm:flex-row sm:items-center sm:px-5'
 
-/**
- * "Duyệt tham gia": nhà tuyển dụng xin vào công ty. Chỉ quản lý đã xác thực mới duyệt; được
- * duyệt không đồng nghĩa tài khoản thành viên mới đã xác thực.
- */
 export default function CompanyJoinRequestsPanel({ onDecided }) {
   const queryClient = useQueryClient()
   const { confirmationModal, requestConfirmation } = useConfirmAction()

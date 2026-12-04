@@ -98,7 +98,6 @@ class AccountWriteThrottleTests(APITestCase):
         self.assertEqual(self._call(CappedView, 'put', user=self.candidate), 200)
 
         self.assertEqual(self._call(CappedView, user=self.candidate), 429)
-        # Bucket theo tài khoản, không theo IP: người khác cùng văn phòng vẫn ghi được.
         self.assertEqual(self._call(CappedView, user=self.other), 200)
 
     def test_reads_and_anonymous_visitors_are_not_counted(self):
@@ -138,7 +137,6 @@ class AccountWriteThrottleTests(APITestCase):
         self.assertEqual(self._call(OwnThrottleView, user=self.candidate), 429)
 
 
-# Trần chung nới rộng để mọi 429 ở đây đến từ scope riêng.
 @patch.dict(SimpleRateThrottle.THROTTLE_RATES, {**RATES, 'account_write_burst': '100/min'})
 class WriteScopedRateThrottleTests(APITestCase):
     def setUp(self):

@@ -79,13 +79,6 @@ function Timeline({ startLocked }) {
   )
 }
 
-/**
- * Thông tin đợt tuyển (thời gian, ngân sách, trang tuyển dụng, ghi chú): hộp thoại tạo chiến dịch và
- * Sheet sửa trong workspace. Chưa có `public_id` thì lưu là tạo chiến dịch nháp. Vị trí, cấp
- * bậc và số người cần tuyển thuộc từng tin. `renderActions({ pending })` vẽ hàng nút cuối form
- * (nút gửi là `type="submit"`). `essentials`: chỉ tên và thời gian (hộp thoại tạo nhanh); ngân sách,
- * trang tuyển dụng và ghi chú bổ sung sau ở trang chiến dịch.
- */
 export default function CampaignInfoForm({ campaign, onSaved, renderActions, essentials = false }) {
   const queryClient = useQueryClient()
   const form = useAppForm({ defaultValues: campaignInfoValues(campaign) })

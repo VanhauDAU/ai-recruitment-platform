@@ -109,7 +109,6 @@ export function TargetStep() {
   )
 }
 
-/** Ngày + giờ theo giờ Việt Nam; giá trị form là ISO UTC (hoặc `null`). */
 function VnDateTimeInput({ name, value, onChange }) {
   const { date, time } = vnDateTimeParts(value)
   return (

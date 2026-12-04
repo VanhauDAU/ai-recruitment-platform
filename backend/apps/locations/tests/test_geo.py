@@ -44,9 +44,9 @@ class GeoDomainTests(SimpleTestCase):
 
     def test_vietnam_bounds_include_islands_and_reject_elsewhere(self):
         self.assertTrue(is_in_vietnam(*HANOI))
-        self.assertTrue(is_in_vietnam(16.03, 112.53))  # Hoàng Sa
-        self.assertTrue(is_in_vietnam(8.65, 111.92))  # Trường Sa
-        self.assertFalse(is_in_vietnam(13.75, 100.5))  # Bangkok
+        self.assertTrue(is_in_vietnam(16.03, 112.53))
+        self.assertTrue(is_in_vietnam(8.65, 111.92))
+        self.assertFalse(is_in_vietnam(13.75, 100.5))
         self.assertFalse(is_in_vietnam(None, 105.0))
 
     def test_rounding_and_cache_key_normalisation(self):
@@ -57,7 +57,6 @@ class GeoDomainTests(SimpleTestCase):
         )
 
     def test_label_point_stays_inside_concave_ward(self):
-        # A "U" shape whose area centroid falls in the empty notch.
         u_shape = {
             'type': 'Polygon',
             'coordinates': [
@@ -108,7 +107,6 @@ class GeoSelectorTests(TestCase):
         self.assertEqual(province_of_point(10.78, 106.70), self.hcm)
 
     def test_nearest_ward_widens_search_then_gives_up(self):
-        # ~29 km north of Ba Đình: outside the 5 and 20 km rings, inside 60 km.
         self.assertEqual(nearest_ward(21.30, 105.85), self.ba_dinh)
         self.assertIsNone(nearest_ward(13.75, 100.5))
 
@@ -162,11 +160,11 @@ class GeocodingServiceTests(TestCase):
             (point.latitude, point.longitude, point.label), (21.03, 105.85, '1 Tràng Tiền')
         )
         self.assertEqual(again, point)
-        self.assertEqual(len(session.calls), 1)  # second lookup served from cache
+        self.assertEqual(len(session.calls), 1)
         self.assertEqual(GeocodeCache.objects.get().status, GeocodeCache.Status.FOUND)
 
     def test_not_found_and_out_of_country_results_are_cached_as_misses(self):
-        session = FakeSession(geoapify_results({'lat': 13.75, 'lon': 100.5}))  # Bangkok
+        session = FakeSession(geoapify_results({'lat': 13.75, 'lon': 100.5}))
         provider = GeoapifyProvider(session=session)
         self.assertIsNone(geocode_address('Nowhere', provider=provider))
         self.assertIsNone(geocode_address('nowhere', provider=provider))
@@ -210,7 +208,7 @@ class GeocodingServiceTests(TestCase):
         url, params = session.calls[0]
         self.assertTrue(url.endswith('/autocomplete'))
         self.assertEqual(params['filter'], 'countrycode:vn')
-        self.assertEqual(params['bias'], 'proximity:106.6,10.7')  # lon,lat
+        self.assertEqual(params['bias'], 'proximity:106.6,10.7')
         self.assertEqual(suggestion.ref, 'geoapify:10.759000,106.676000')
         self.assertEqual(suggestion.secondary, 'Phường Chợ Quán, Thành phố Hồ Chí Minh')
         self.assertEqual((point.latitude, point.longitude), (10.759, 106.676))

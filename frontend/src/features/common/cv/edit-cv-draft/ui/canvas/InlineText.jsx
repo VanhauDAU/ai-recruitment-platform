@@ -14,15 +14,11 @@ function markStyle(marks = {}) {
   }
 }
 
-// Ô chữ một dòng sửa tại chỗ trên CV. Không padding/viền/chiều cao tối thiểu để
-// cao đúng như dòng chữ in; định dạng áp cho cả ô qua thanh định dạng cố định.
 export default function InlineText({ value = '', placeholder, ariaLabel, className = '', onCommit, registerPendingEdit, marks, onMarksChange }) {
   const rootRef = useRef(null)
   const timerRef = useRef(null)
   const composingRef = useRef(false)
   const focusedRef = useRef(false)
-  // Chữ trong DOM khớp với document ở lần đồng bộ gần nhất; khác đi nghĩa là người
-  // dùng đang gõ dở (chưa commit) và không được ghi đè.
   const syncedRef = useRef(value)
   const onCommitRef = useRef(onCommit)
   const marksRef = useRef(marks || {})
@@ -33,7 +29,6 @@ export default function InlineText({ value = '', placeholder, ariaLabel, classNa
     onMarksChangeRef.current = onMarksChange
   })
 
-  // `flush` ổn định: cha render lại (chọn mục, đo trang…) không huỷ lần lưu đang chờ.
   const flush = useCallback(() => {
     clearTimeout(timerRef.current)
     const element = rootRef.current
@@ -53,7 +48,6 @@ export default function InlineText({ value = '', placeholder, ariaLabel, classNa
   useLayoutEffect(() => {
     const element = rootRef.current
     if (!element) return
-    // Đang gõ dở thì giữ nguyên; còn lại (kể cả hoàn tác lúc đang focus) ghi giá trị mới.
     if (focusedRef.current && (element.textContent || '').trimEnd() !== syncedRef.current) return
     if (element.textContent !== value) element.textContent = value
     syncedRef.current = value
@@ -75,13 +69,11 @@ export default function InlineText({ value = '', placeholder, ariaLabel, classNa
       onMark: (name, markValue) => apply({ [name]: markValue }),
       onToggle: (name) => { toggleMark(name); rootRef.current?.focus() },
       align: marksRef.current.align || 'left',
-      // Trái là mặc định nên không lưu (null bị bỏ khi chuẩn hoá định dạng ô).
       onAlign: (align) => apply({ align: align === 'left' ? null : align }),
       onLeave: () => { clearFormatTarget(rootRef); flush() },
     })
   }, [flush, toggleMark])
 
-  // Thanh định dạng hiển thị đúng định dạng mới sau khi áp.
   useEffect(() => {
     if (focusedRef.current) publishTarget()
   }, [marks, publishTarget])
@@ -124,7 +116,6 @@ export default function InlineText({ value = '', placeholder, ariaLabel, classNa
       leave()
     }}
     onKeyDown={(event) => {
-      // Ô một dòng: Enter kết thúc sửa thay vì chèn <br>/<div> bị làm phẳng âm thầm.
       if (event.key === 'Enter' && !composingRef.current && !event.nativeEvent.isComposing) {
         event.preventDefault()
         flush()

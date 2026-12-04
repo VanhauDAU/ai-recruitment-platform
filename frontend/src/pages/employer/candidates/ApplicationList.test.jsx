@@ -154,7 +154,6 @@ const params = () => new URLSearchParams(screen.getByTestId('location-search').t
 describe('EmployerApplicationList', () => {
   beforeEach(() => {
     window.localStorage.clear()
-    // Phần lớn ca dưới đây kiểm bảng; trình duyệt chưa chọn kiểu xem thì mặc định là Kanban.
     window.localStorage.setItem('procv_employer_applications_view', 'list')
     Object.values(mocks).forEach((mock) => mock.mockReset())
     mocks.getCampaignOptions.mockResolvedValue([{ public_id: 'cp_1', name: 'Tuyển Q4' }])
@@ -194,11 +193,9 @@ describe('EmployerApplicationList', () => {
     expect(await within(table).findByRole('button', { name: 'Xem CV Frontend 2026 của Nguyễn An' })).toBeVisible()
     expect(within(table).getByRole('button', { name: 'Xem CV Frontend cập nhật của Nguyễn An' })).toBeVisible()
     expect(within(table).getByText('Nộp lại lần 2')).toBeVisible()
-    // Sắp xếp ở tiêu đề cột: mặc định mới nhất trước.
     expect(within(table).getByRole('columnheader', { name: /Ngày ứng tuyển/ })).toHaveAttribute('aria-sort', 'descending')
     expect(within(table).queryByRole('combobox', { name: 'Sắp xếp hồ sơ' })).toBeNull()
     expect(screen.queryByTestId('application-inspector')).toBeNull()
-    // Mở từ menu: không có nút quay lại.
     expect(screen.queryByRole('button', { name: /Quay lại/ })).toBeNull()
   })
 
@@ -304,7 +301,6 @@ describe('EmployerApplicationList', () => {
     renderPage('/tuyendung/app/ho-so-ung-tuyen?job=jb_1&application=app_1&tab=comments')
 
     const inspector = await screen.findByRole('dialog')
-    // Tab Đánh giá gộp phiếu và ghi chú: dòng Sàng lọc có phiếu của tôi và nút mời.
     expect(await within(inspector).findByText('Sàng lọc hồ sơ')).toBeVisible()
     expect(within(inspector).getByRole('button', { name: 'Mời đánh giá' })).toBeVisible()
     const note = within(inspector).getByRole('textbox', { name: 'Ghi chú riêng' })

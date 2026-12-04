@@ -1,8 +1,5 @@
 import { m } from '@/shared/config/i18n'
 
-// Gợi ý theo trang ứng viên đang đứng: so pathname với từng mẫu theo thứ tự, mẫu đầu tiên
-// khớp thắng (chi tiết tin đứng trước danh sách việc). `kind` dùng để chỉ tự nói một lần
-// mỗi loại trang trong phiên; `feedback` = bấm bong bóng thì mở form góp ý.
 const PAGE_TIPS = [
   { kind: 'job_detail', pattern: /^\/(viec-lam|jobs)\/(?!tai\/)[^/]+\/?$|^\/brand\/[^/]+\/tuyen-dung\/[^/]+/, text: m.candidate_feedback_mascot_tip_job_detail },
   { kind: 'jobs', pattern: /^\/(viec-lam|jobs)\/?$|^\/viec-lam\/tai\//, text: m.candidate_feedback_mascot_tip_jobs },
@@ -16,7 +13,6 @@ const PAGE_TIPS = [
   { kind: 'company', pattern: /^\/cong-ty\/[^/]+/, text: m.candidate_feedback_mascot_tip_company },
 ]
 
-/** `{ kind, text, feedback }` cho trang hiện tại, `null` khi trang không có gợi ý riêng. */
 export function pageTipFor(pathname) {
   const tip = PAGE_TIPS.find(({ pattern }) => pattern.test(pathname))
   return tip ? { kind: tip.kind, text: tip.text(), feedback: Boolean(tip.feedback) } : null
@@ -24,7 +20,6 @@ export function pageTipFor(pathname) {
 
 const SHOWN_KEY = 'procv_feedback_mascot_tips'
 
-/** Loại trang đã được robot tự nói gợi ý trong phiên này. */
 export function tipShownThisSession(kind) {
   try {
     return JSON.parse(window.sessionStorage.getItem(SHOWN_KEY) || '[]').includes(kind)
@@ -38,6 +33,5 @@ export function markTipShown(kind) {
     const shown = JSON.parse(window.sessionStorage.getItem(SHOWN_KEY) || '[]')
     if (!shown.includes(kind)) window.sessionStorage.setItem(SHOWN_KEY, JSON.stringify([...shown, kind]))
   } catch {
-    // Không lưu được thì lần sau nói lại, không ảnh hưởng gì.
   }
 }

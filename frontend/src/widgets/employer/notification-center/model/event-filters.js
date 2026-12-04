@@ -34,8 +34,6 @@ import {
 } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 
-// Event groups of the notification and history pages (`category` of the API).
-// `countKey` reads `unread_counts` or `category_counts`.
 export const EMPLOYER_EVENT_CATEGORIES = [
   { value: '', countKey: 'all', icon: LayoutGridIcon, label: m.employer_workspace_event_category_all() },
   { value: 'applications', countKey: 'applications', icon: UsersIcon, label: m.employer_workspace_event_category_applications() },
@@ -46,13 +44,10 @@ export const EMPLOYER_EVENT_CATEGORIES = [
 
 export const EVENT_CATEGORY_BY_VALUE = Object.fromEntries(EMPLOYER_EVENT_CATEGORIES.map((item) => [item.value, item]))
 
-/** The group of an event; unknown groups read as company events. */
 export const eventCategory = (value) => EVENT_CATEGORY_BY_VALUE[value] || EVENT_CATEGORY_BY_VALUE.company
 
-// Segmented value of an "all" option, which has no query param on the URL.
 export const ALL = 'all'
 
-// `days` of the history API; "all" keeps the whole 24-month retention.
 export const EMPLOYER_ACTIVITY_PERIODS = [
   { value: ALL, label: m.employer_workspace_activity_period_all() },
   { value: '7', label: m.employer_workspace_activity_period_days({ days: 7 }) },
@@ -60,7 +55,6 @@ export const EMPLOYER_ACTIVITY_PERIODS = [
   { value: '90', label: m.employer_workspace_activity_period_days({ days: 90 }) },
 ]
 
-// The icon that says what happened; unlisted events use their group's icon.
 export const EVENT_ICONS = {
   application_received: UserPlusIcon,
   application_withdrawn: UserMinusIcon,

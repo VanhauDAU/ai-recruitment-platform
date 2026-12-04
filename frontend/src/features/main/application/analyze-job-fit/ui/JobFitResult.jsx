@@ -12,7 +12,6 @@ import {
 } from '@/entities/application/job-fit'
 import { useCountUp, useRevealed } from './use-reveal'
 
-// Mascot theo mức: mừng khi rất phù hợp, nghĩ ngợi khi còn thiếu nhiều.
 const MASCOT_BY_BAND = {
   very_high: { emotion: 'success', pose: 'thumbsUp' },
   high: { emotion: 'happy', pose: 'neutral' },
@@ -26,8 +25,6 @@ const REQUIREMENT_ICONS = {
   unmet: { icon: <XIcon />, label: 'Chưa thấy trong CV' },
 }
 
-// Thước bốn dải: vị trí điểm so với các mốc 50 / 65 / 80. Chỉ ghi nhãn của mức
-// hiện tại (dải 50–64 hẹp, ghi cả bốn nhãn sẽ đè nhau); ranh giới ghi bằng số.
 function FitScale({ score, revealed }) {
   const current = bandOf(score)
   return (
@@ -51,8 +48,6 @@ function FitScale({ score, revealed }) {
   )
 }
 
-// Một tiêu chí là một dòng: tên, thanh điểm, số. Câu giải thích mở ra khi bấm; tiêu chí
-// yếu nhất mở sẵn vì đó là chỗ người xem cần đọc trước.
 function Criterion({ component, order, revealed, open }) {
   const scored = component.status === 'ok'
   return (
@@ -88,8 +83,6 @@ function MatchedSkill({ skill }) {
   )
 }
 
-// Mô hình đã chấm: bi-encoder, kèm cross-encoder phán từng yêu cầu nếu có. Kết quả cũ không
-// ghi `meta` thì không hiện.
 function modelNames(meta = {}) {
   return [meta.model_version, meta.reranker_version].filter(Boolean).join(' + ')
 }
@@ -181,10 +174,6 @@ function Requirements({ requirements, reached }) {
   )
 }
 
-/**
- * Kết quả trong một khung cao cố định: kết luận và thanh tab luôn hiện, chỉ nội dung tab
- * cuộn, chân khung ghi mô hình đã chấm và nhận nút hành động (`actions`) từ hộp thoại.
- */
 export default function JobFitResult({ result, actions }) {
   const { overall, components, skills, requirements, suggestions } = result
   const [tab, setTab] = useState('overview')

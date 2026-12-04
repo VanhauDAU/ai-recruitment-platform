@@ -9,7 +9,6 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import URLValidator, validate_email
 from django.db import transaction
 
-# Import module hẹp: gói accounts.services đọc cấu hình qua sitecontent.selectors.
 from apps.accounts.models import AdminAccessAuditLog
 from common.storage.media import (
     delete_local_media_url,
@@ -23,8 +22,6 @@ from .cache_keys import PUBLIC_SETTINGS_CACHE_KEY
 
 _HEX_COLOR = re.compile(r'^#[0-9a-fA-F]{6}$')
 
-# Setting nào cần giới hạn kích thước pixel lúc upload (tránh admin upload ảnh
-# gốc to làm icon nhỏ, nặng trang mà không hay biết — vd favicon).
 UPLOAD_MAX_DIMENSIONS = {
     'brand_favicon_url': (256, 256),
     'footer_logo_url': (1600, 600),
@@ -184,8 +181,6 @@ def _record_change(result, setting):
 
 
 def _delete_after_commit(old_value):
-    # Chỉ xoá file cũ sau khi transaction đã commit. URL ngoài hệ thống sẽ
-    # không bao giờ bị động tới.
     transaction.on_commit(lambda: delete_local_media_url(old_value))
 
 

@@ -2,7 +2,6 @@ import { Star } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import './choice.css'
 
-/** Chấm sao 1–`max`. Bấm lại sao đang chọn để bỏ chọn; `readOnly` chỉ hiển thị. */
 export default function Rating({ value = 0, onChange, max = 5, readOnly = false, label }) {
   const current = Number(value) || 0
   if (readOnly) {

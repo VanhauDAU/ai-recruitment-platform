@@ -16,7 +16,6 @@ function useDockBottom() {
   const [cookieHeight, setCookieHeight] = useState(0)
   const cookieVisible = isBannerVisible
 
-  // Đo chiều cao banner cookie (DOM ngoài React); khi banner ẩn thì không dùng số đo này.
   useEffect(() => {
     if (!cookieVisible) return undefined
     const banner = document.querySelector('.cookie-consent-banner')
@@ -31,7 +30,6 @@ function useDockBottom() {
     }
   }, [cookieVisible])
 
-  // Banner cookie phủ cả thanh đáy; ngoài ra nhường chỗ cho thanh tab/thanh hành động.
   const bottomBar = cookieVisible ? `${cookieHeight + 16}px` : 'calc(16px + var(--page-bottom-bar-height, 0px))'
   return `calc(${bottomBar} + ${visualViewportInset}px + env(safe-area-inset-bottom, 0px))`
 }
@@ -82,7 +80,6 @@ export default function JobComparisonDock() {
   const visible = items.length > 0 && JOB_ROUTE_PATTERN.test(pathname) && pathname !== '/so-sanh-viec-lam'
   const bottom = useDockBottom()
 
-  // Sang trang khác thì đóng ngăn kéo ngay trong lần vẽ này.
   const [drawerPath, setDrawerPath] = useState(pathname)
   if (drawerPath !== pathname) {
     setDrawerPath(pathname)

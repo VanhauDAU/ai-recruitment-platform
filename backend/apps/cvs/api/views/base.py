@@ -23,7 +23,6 @@ class CandidateCvMixin:
     permission_classes = [IsCandidate]
 
     def get_cv(self):
-        # Another candidate's CV is a 404, never a 403: existence is not disclosed.
         try:
             return candidate_cv_by_public_id(self.request.user, self.kwargs['public_id'])
         except UserCv.DoesNotExist as error:

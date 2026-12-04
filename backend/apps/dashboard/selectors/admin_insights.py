@@ -29,8 +29,6 @@ from common.vietnam_time import VIETNAM_TZ
 TOP_LOCATION_LIMIT = 8
 TOP_COMPANY_LIMIT = 5
 MILLION = 1_000_000
-# Mức lương tháng (VND) đại diện cho một tin: điểm giữa khoảng, hoặc mốc duy nhất
-# với "từ"/"đến"/"cố định". Cận trên không gồm chính nó, khớp bộ lọc lương trang chủ.
 SALARY_BANDS = (
     ('u10', 10 * MILLION),
     ('10-15', 15 * MILLION),
@@ -93,7 +91,6 @@ def engagement(window):
         employers=Count('id', filter=Q(role=User.Role.EMPLOYER)),
     )
     return {
-        # ``last_login`` chỉ giữ lần gần nhất nên không dựng lại được kỳ trước.
         'active_users': logged_in,
         'cvs_created': _compare(UserCv.objects.all(), 'created_at', window),
         'messages': _compare(

@@ -1,7 +1,6 @@
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 
-/** `{ done, total }`: thành viên và link còn mở hoặc đã có phiếu (vòng hay Sàng lọc). */
 export function reviewBoardProgress(board) {
   if (!board) return { done: 0, total: 0 }
   const links = (board.links || []).filter((link) => link.status === 'active' || link.has_review)
@@ -21,7 +20,6 @@ export async function copyReviewLink(url) {
 
 const HOUR = 3_600_000
 
-/** "Còn 6 ngày" / "Còn 5 giờ" cho link còn hiệu lực; `soon` khi còn dưới một ngày. */
 export function reviewLinkExpiry(expiresAt, now = Date.now()) {
   const left = expiresAt ? new Date(expiresAt).getTime() - now : 0
   if (!(left > 0)) return null

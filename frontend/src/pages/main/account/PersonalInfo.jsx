@@ -12,9 +12,7 @@ import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
 import { Avatar, Button, DatePicker, Field, FormField, Input, SkeletonBlock, Textarea, Tooltip } from '@/shared/ui/core'
 
-// Số điện thoại VN: 0 hoặc +84 rồi 9-10 chữ số (khớp validate backend).
 const PHONE_PATTERN = /^(0|\+84)\d{9,10}$/
-// Khớp validate backend (apps/candidates/api/serializers/profile.py).
 const MIN_AGE = 15
 const BIO_MAX_LENGTH = 1000
 const FIELD_NAMES = ['full_name', 'phone', 'date_of_birth', 'bio']
@@ -25,12 +23,8 @@ const label = (text, required = false) => (
   </span>
 )
 
-// Chặn ngày tương lai và người chưa đủ 15 tuổi ngay trên lịch.
 const latestBirthDate = () => localDayKey(addYears(new Date(), -MIN_AGE))
 
-// Trang "Thông tin cá nhân": họ tên + SĐT lưu vào tài khoản (/auth/me/), ngày sinh +
-// giới thiệu lưu vào hồ sơ ứng viên (/candidate/profile/); email khoá (đổi email đi qua
-// luồng xác thực riêng). Card trắng trên nền xám của layout.
 export default function PersonalInfo() {
   const { user, setCurrentUser } = useSession()
   const queryClient = useQueryClient()
@@ -63,7 +57,6 @@ export default function PersonalInfo() {
       form.reset({ ...values, full_name: updatedUser.full_name, phone: updatedUser.phone || '', bio: updatedProfile.bio || '' })
       toast.success('Đã lưu thông tin cá nhân.')
     } catch (error) {
-      // Ưu tiên gắn lỗi vào đúng ô nếu backend trả lỗi theo field.
       if (applyServerErrors(form, error, { fields: FIELD_NAMES }).length) return
       toast.error(getApiErrorMessage(error, 'Không lưu được thông tin. Vui lòng thử lại.'))
     } finally {
@@ -88,7 +81,6 @@ export default function PersonalInfo() {
       {profileQuery.isPending ? (
         <SkeletonBlock rows={5} className="mt-6" />
       ) : profileQuery.isError ? (
-        // Không hiện form khi chưa đọc được hồ sơ: lưu lúc đó sẽ xoá ngày sinh/giới thiệu đang có.
         <div className="mt-6 flex flex-wrap items-center gap-3 text-sm text-slate-600">
           {m.candidate_personal_info_load_error()}
           <Button onClick={() => profileQuery.refetch()}>{m.candidate_personal_info_retry()}</Button>

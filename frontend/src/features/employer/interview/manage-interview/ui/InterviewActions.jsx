@@ -21,14 +21,6 @@ import { Button, Dialog, Field, LinkButton, Textarea } from '@/shared/ui/core'
 
 const NOTE_MAX = 500
 
-/**
- * What the organizer does with one interview, as a row of buttons for the
- * `actions` slot of `InterviewStub` (chat card, application drawer, calendar page):
- * join the call, reschedule, edit, cancel with a note for the candidate, and once the
- * accepted interview is over, record the result (Trúng tuyển / Không phù hợp).
- * `conversationId` keeps the Connect thread in sync when the card lives there.
- * `children` (the round's review buttons) join the same row, first.
- */
 export default function InterviewActions({
   interview,
   candidateName = '',
@@ -74,14 +66,12 @@ export default function InterviewActions({
     },
     onError: (error) => toast.error(getApiErrorMessage(error, m.interview_update_failed())),
   })
-  // Hộp xác nhận kết quả nhắc số phiếu của vòng và người chưa chấm (chỉ cảnh báo, không chặn).
   const board = useQuery({
     queryKey: interviewKeys.reviews(interview.public_id),
     queryFn: () => getInterviewReviews(interview.public_id),
     enabled: Boolean(deciding),
   }).data
   const pending = pendingReviewers(board)
-  // Có kết quả thì các vòng chưa diễn ra của hồ sơ tự hủy (ADR-0043): báo trước ở đây.
   const history = useQuery({
     queryKey: interviewKeys.ofApplication(interview.application_public_id),
     queryFn: () => getInterviews({ application: interview.application_public_id }),

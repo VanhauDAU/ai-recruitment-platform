@@ -1,4 +1,3 @@
-// Ngày dạng chuỗi "YYYY-MM-DD" (khớp API, không lệch múi giờ) ↔ Date theo giờ máy.
 export function parseDateKey(value) {
   if (!value) return undefined
   if (value instanceof Date) return value

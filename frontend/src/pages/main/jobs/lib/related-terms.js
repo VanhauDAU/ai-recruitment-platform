@@ -1,9 +1,3 @@
-// Gợi ý liên quan theo ngữ cảnh danh mục đang lọc (kiểu TopCV):
-// - relatedSearchTerms: từ khóa "Ứng viên cũng tìm kiếm" = tên các vị trí chuyên
-//   môn cùng nhánh với danh mục đang chọn (con của nó, hoặc anh em nếu là lá).
-// - relatedCategoryChips: chip "Danh mục Nghề liên quan" = tổ tiên + con + anh
-//   em của danh mục đang chọn; chưa chọn gì thì gợi ý các nhóm nghề gốc.
-
 function buildIndex(categories) {
   const byId = new Map(categories.map((category) => [category.id, category]))
   const childrenOf = new Map()

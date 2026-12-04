@@ -4,8 +4,6 @@ from common.storage.media import delete_local_media_url, save_image_upload
 
 from .admin_audit import record_admin_self_action
 
-# Ảnh đại diện đã được cắt vuông phía client; giới hạn này chặn file gửi thẳng
-# qua API quá lớn (ảnh vẫn được hiển thị tối đa vài trăm px).
 AVATAR_MAX_DIMENSIONS = (1024, 1024)
 
 
@@ -24,8 +22,6 @@ def replace_avatar(user, upload):
         f'users/avatars/{user.public_id}',
         max_dimensions=AVATAR_MAX_DIMENSIONS,
     )
-    # Database chỉ lưu storage key; serializer sẽ resolve URL theo domain/CDN
-    # hiện tại khi trả API.
     user.avatar_url = saved['path']
     user.save(update_fields=['avatar_url', 'updated_at'])
     delete_local_media_url(old_url)

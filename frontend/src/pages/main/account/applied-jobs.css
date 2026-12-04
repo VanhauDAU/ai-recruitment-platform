@@ -1,4 +1,3 @@
-/* Trang "Việc làm đã ứng tuyển": CSS riêng, tải cùng trang để không nới CSS khởi tạo. */
 .applied-jobs {
   background: #fff;
   border: 1px solid #e2e8f0;
@@ -241,7 +240,6 @@ a.applied-job__title:hover {
   border-radius: 999px;
 }
 
-
 .applied-job__steps {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -262,7 +260,6 @@ a.applied-job__title:hover {
   text-align: center;
 }
 
-/* Đường nối từ tâm bước trước tới tâm bước này, nằm dưới chấm tròn. */
 .applied-job__step + .applied-job__step::before {
   background: #e2e8f0;
   content: '';
@@ -273,7 +270,6 @@ a.applied-job__title:hover {
   top: 8px;
 }
 
-/* Đoạn đã qua: trượt điền màu lần lượt từng bước rồi có vệt sáng chạy dọc liên tục. */
 .applied-job__step--done + .applied-job__step--done::after {
   animation:
     applied-step-fill 0.45s calc(var(--step) * 0.18s) ease-out both,
@@ -335,7 +331,6 @@ a.applied-job__title:hover {
     transform: scale(1.15);
   }
 }
-
 
 .applied-job__step--done {
   color: #334155;
@@ -498,7 +493,6 @@ a.applied-job__title:hover {
   min-width: 0;
 }
 
-/* Trong cột tóm tắt, dòng trạng thái không co giãn theo chiều dọc. */
 .applied-job__summary .applied-job__headline {
   flex: none;
 }

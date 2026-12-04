@@ -50,7 +50,6 @@ class CvVersionListView(CandidateCvMixin, generics.ListAPIView):
     serializer_class = CvVersionSummarySerializer
 
     def get_queryset(self):
-        # Resolve the CV first so a foreign or missing CV is a 404, not an empty page.
         self.get_cv()
         return candidate_cv_versions_queryset(self.request.user, self.kwargs['public_id'])
 

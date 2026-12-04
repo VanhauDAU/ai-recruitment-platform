@@ -43,7 +43,6 @@ class RecruiterProfile(models.Model):
     company_role = models.CharField(max_length=20, choices=CompanyRole.choices, blank=True)
     position_title = models.CharField(max_length=255, blank=True)
     gender = models.CharField(max_length=10, choices=Gender.choices, blank=True)
-    # NULL = chưa đăng ký: API hồ sơ NTD trả null (schema nullable) cho tới khi khai.
     contact_phone = models.CharField(  # noqa: DJ001
         max_length=20,
         null=True,
@@ -62,9 +61,6 @@ class RecruiterProfile(models.Model):
     terms_policy_version = models.CharField(max_length=30, blank=True)
     marketing_opt_in = models.BooleanField(default=False)
     marketing_decided_at = models.DateTimeField(null=True, blank=True)
-    # SĐT đã xác thực OTP; partial unique sinh ra đúng lỗi nghiệp vụ
-    # "Đã có nhà tuyển dụng khác xác thực số điện thoại này".
-    # NULL = chưa xác thực: API hồ sơ NTD trả null (schema nullable).
     verified_phone = models.CharField(max_length=20, null=True, blank=True, default=None)  # noqa: DJ001
     phone_verified_at = models.DateTimeField(null=True, blank=True)
     dpa_accepted_at = models.DateTimeField(null=True, blank=True)

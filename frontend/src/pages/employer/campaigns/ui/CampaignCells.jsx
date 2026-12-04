@@ -1,4 +1,3 @@
-// Ô của bảng chiến dịch (trang danh sách).
 import { campaignUnviewedCount } from '@/entities/campaign/campaign'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
@@ -6,7 +5,6 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { formatNumber } from '@/shared/lib/format'
 import { Avatar, Badge, Progress, TextLink, Tooltip } from '@/shared/ui/core'
 
-// Trạng thái tin trong chiến dịch, theo thứ tự chủ tin cần xử lý.
 const JOB_STATES = [
   { key: 'active_job_count', label: () => m.employer_campaign_jobs_status_active(), tone: 'success' },
   { key: 'expired_job_count', label: () => m.employer_campaign_jobs_expired(), tone: 'warning' },

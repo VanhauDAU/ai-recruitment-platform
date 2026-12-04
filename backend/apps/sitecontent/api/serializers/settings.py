@@ -93,7 +93,6 @@ class FeedbackSerializer(serializers.ModelSerializer):
         return value.strip()
 
     def validate_client_info(self, value):
-        # Chỉ là ngữ cảnh để tái hiện lỗi: giữ tối đa 20 khóa giá trị đơn, cắt chuỗi dài.
         if not isinstance(value, dict):
             raise serializers.ValidationError('Thông tin thiết bị không hợp lệ.')
         cleaned = {}

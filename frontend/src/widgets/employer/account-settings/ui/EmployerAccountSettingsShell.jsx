@@ -23,13 +23,8 @@ const ITEMS = [
   { to: EMPLOYER_INTEGRATIONS_URL, label: m.employer_account_settings_nav_integrations(), icon: Share2Icon },
   { to: EMPLOYER_GENERAL_SETTINGS_URL, label: m.employer_account_settings_nav_general(), icon: SettingsIcon },
 ]
-// Trang con không có mục riêng thì sáng mục cha (xác thực số điện thoại thuộc thông tin tài khoản).
 const PARENT_OF = { [EMPLOYER_PHONE_VERIFY_URL]: EMPLOYER_ACCOUNT_SETTINGS_URL }
 
-/**
- * Khung trang cài đặt tài khoản NTD: đầu trang (tiêu đề, mô tả, nút quay lại khi có), danh sách
- * mục bên trái trên màn rộng và ô chọn mục trên màn hẹp; nội dung từng mục do trang truyền vào.
- */
 export default function EmployerAccountSettingsShell({ title, description, back, onBack, actions, children }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()

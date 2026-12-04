@@ -6,7 +6,6 @@ import { needsCorrection } from '../model/document-status'
 import DocumentStatusBadge from './DocumentStatusBadge'
 import EmployerDocumentUploadBox from './EmployerDocumentUploadBox'
 
-// Mẫu giấy ủy quyền và ảnh minh họa chưa có trong cấu hình hệ thống nên giữ ở đây.
 const AUTHORIZATION_TEMPLATE_URL = 'https://docs.google.com/document/d/1_cQDRuVuibU7XP1YPcsjpSYB8jokcqyR/edit?usp=sharing&ouid=111388583364027655585&rtpof=true&sd=true'
 const ACCEPTED_FILE_TYPES = '.jpeg,.jpg,.png,.pdf'
 const MAX_FILES_PER_DOCUMENT_TYPE = 10
@@ -29,7 +28,6 @@ function UploadNotice({ documentName }) {
   )
 }
 
-// Một tệp đã nộp: mở xem, trạng thái, lý do bổ sung và (khi sửa) chọn tệp thay thế.
 function SubmittedDocument({ document, name, editing, disabled, replacement, onReplace, onViewDocument, viewingDocument, uploadState }) {
   const [expanded, setExpanded] = useState(false)
   const correction = needsCorrection(document.status)
@@ -86,11 +84,6 @@ function SubmittedDocument({ document, name, editing, disabled, replacement, onR
   )
 }
 
-/**
- * Một loại giấy tờ (giấy phép, ủy quyền, định danh): đã nộp thì liệt kê tệp và trạng thái
- * (sửa thì cho thay từng tệp, thêm ảnh định danh); chưa nộp thì ô chọn tệp. Bên phải là ảnh
- * minh họa và mẫu tải về.
- */
 export function EmployerBusinessDocumentCard({
   label,
   files,

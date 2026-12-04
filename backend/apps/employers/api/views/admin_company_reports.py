@@ -36,7 +36,6 @@ class AdminCompanyReportViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
         return admin_company_reports_queryset(params=query.validated_data)
 
     def _reloaded_row(self):
-        # Reload: the decision adds a history event and may flip the page hold.
         return Response(self.get_serializer(self.get_object()).data)
 
     @extend_schema(

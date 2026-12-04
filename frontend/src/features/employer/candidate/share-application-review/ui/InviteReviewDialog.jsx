@@ -28,7 +28,6 @@ function mailtoLink({ url, candidateName, jobTitle }) {
   return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
 }
 
-/** Các vòng của hồ sơ theo thứ tự, kèm nhãn "Vòng N" (cùng cache với tab Phỏng vấn). */
 function useRounds(publicId) {
   const query = useQuery({
     queryKey: interviewKeys.ofApplication(publicId),
@@ -41,7 +40,6 @@ function useRounds(publicId) {
     .map((item, index) => ({ ...item, label: interviewRoundLabel(item, index + 1) }))
 }
 
-/** Kết quả một lần mời: ai đã được báo, link của người ngoài không có email để tự gửi. */
 function Sent({ results, candidateName, jobTitle }) {
   return (
     <Alert tone="success" title={m.review_invite_done({ count: results.length })}>
@@ -70,14 +68,6 @@ function Sent({ results, candidateName, jobTitle }) {
   )
 }
 
-/**
- * Một hộp thoại "Mời đánh giá" (ADR-0043): đánh giá cho Hồ sơ (sàng lọc CV) hay một vòng;
- * người nhận là đồng nghiệp trên ProCV (nhận thông báo) và/hoặc người ngoài (mỗi dòng một
- * người, email hoặc tự gửi link). Mỗi người một link cá nhân: đọc CV gốc + hồ sơ trích xuất,
- * gửi phiếu. Người đã mời, nhắc và thu hồi nằm ở "Chi tiết" từng chặng: có `onSent(stage)`
- * (`'screening'` hoặc mã vòng) thì gửi xong nơi dùng mở luôn chi tiết đó, không thì hiện
- * kết quả ngay trong hộp thoại.
- */
 export default function InviteReviewDialog({ publicId, candidateName = '', jobTitle = '', defaultRound = '', onSent, onClose }) {
   const rounds = useRounds(publicId)
   const links = useReviewLinks(publicId, { enabled: false })
@@ -88,18 +78,15 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
     control: form.control,
     name: ['target', 'outside', 'colleagues', 'outsiders', 'message'],
   })
-  // Lời nhắn tự soạn lại theo người nhận/mục đánh giá cho đến khi người dùng tự sửa.
   const [messageEdited, setMessageEdited] = useState(false)
 
   const invitable = rounds.filter((round) => round.actions?.invite_reviewers)
   const round = invitable.find((item) => item.public_id === target) || null
-  // Vòng chọn sẵn chưa tải xong vẫn giữ nhãn, tránh ô chọn trống.
   const roundOptions = invitable.map((item) => ({ value: item.public_id, label: `${item.label} · ${formatDateTime(item.starts_at)}` }))
   const targetOptions = [
     { value: APPLICATION, label: m.employer_workspace_share_for_application() },
     ...(roundOptions.length || !defaultRound ? roundOptions : [{ value: defaultRound, label: m.interview_title() }]),
   ]
-  // Người phỏng vấn của vòng đã chấm ngay trong ProCV.
   const attending = new Set((round?.interviewers || []).map((person) => person.public_id))
   const people = colleaguesQuery.data || []
   const colleagueOptions = people
@@ -140,7 +127,6 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
       form.setError('colleagues', { message: m.review_invite_pick() })
       return
     }
-    // Người phỏng vấn của vòng chấm ngay trong ProCV, không mời bằng link.
     const interviewer = values.outside
       ? values.outsiders.findIndex((row) => attending.has(colleagueByEmail(people, row.email)?.public_id))
       : -1
@@ -165,7 +151,6 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
       form.reset({ ...DEFAULTS, target: values.target, expires_in_days: values.expires_in_days })
       setMessageEdited(false)
     } catch (error) {
-      // Lỗi chung của danh sách người ngoài (trùng email, quá số người) không có ô để hiện.
       const applied = applyServerErrors(form, error)
       if (!applied.length || applied.includes('outsiders')) toast.error(getApiErrorMessage(error, m.employer_workspace_share_create_error()))
     }

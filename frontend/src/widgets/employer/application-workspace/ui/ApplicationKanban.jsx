@@ -32,7 +32,6 @@ function KanbanCard({ application, overlay = false, onOpen, onDecide, onSchedule
         {application.status === 'submitted' && <Badge tone="brand">{m.employer_workspace_app_new_badge()}</Badge>}
         {!overlay && <ApplicationRowMenu application={application} onOpen={onOpen} onDecide={onDecide} onSchedule={onSchedule} />}
       </div>
-      {/* Bảng gồm nhiều tin: thẻ ghi tin ứng tuyển, bấm để chỉ xem tin đó. */}
       {onFilterJob && application.job_title && (
         <button
           type="button"
@@ -70,7 +69,6 @@ function KanbanColumn({ status, params, dragging, onOpen, onDecide, onSchedule, 
     initialPageParam: 1,
     getNextPageParam: (last, pages) => (last.next ? pages.length + 1 : undefined),
   })
-  // Thả được khi trạng thái của cột là một quyết định hợp lệ cho thẻ đang kéo.
   const allowed = Boolean(dragging?.available_decisions?.includes(status))
   const { setNodeRef, isOver } = useDroppable({ id: status, disabled: !allowed })
   const rows = query.data?.pages.flatMap((page) => page.results || []) || []
@@ -118,13 +116,8 @@ function KanbanColumn({ status, params, dragging, onOpen, onDecide, onSchedule, 
   )
 }
 
-/**
- * Kanban theo trạng thái cho phạm vi đang lọc (mọi tin, một chiến dịch hay một tin). Kéo thẻ sang cột khác là ra quyết định (xác nhận +
- * hoàn tác như nút); chỉ cột hợp lệ nhận thả. Menu ⋯ trên thẻ thay kéo thả cho bàn phím.
- */
 export default function ApplicationKanban({ workspace }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
-  // Thả vào cột "Phỏng vấn" mở form đặt lịch (có nút chỉ chuyển trạng thái).
   const { confirmationModal, decide } = useApplicationDecision(null, '', {
     onInterview: (target, moveOnly) => workspace.scheduleInterview(target, { moveOnly }),
   })

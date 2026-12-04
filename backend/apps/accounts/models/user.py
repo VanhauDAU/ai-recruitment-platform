@@ -12,7 +12,6 @@ from ..domain.account_code import (
     random_account_code,
 )
 
-# 9·10^7 mã khả dụng: trùng liên tiếp chừng này lần nghĩa là bảng gần đầy.
 ACCOUNT_CODE_ATTEMPTS = 20
 
 
@@ -38,19 +37,14 @@ class UserManager(BaseUserManager):
         `ModelBackend.authenticate()` (Django admin site) nên khi email trùng
         nhiều bản ghi thì ưu tiên tài khoản staff/superuser.
         """
-        return (
-            self.filter(**{f'{self.model.USERNAME_FIELD}__iexact': username})
-            .order_by('-is_superuser', '-is_staff', 'pk')
-            .first()
-            or self.get(**{f'{self.model.USERNAME_FIELD}__iexact': username})  # raise DoesNotExist
-        )
+        return self.filter(**{f'{self.model.USERNAME_FIELD}__iexact': username}).order_by(
+            '-is_superuser', '-is_staff', 'pk'
+        ).first() or self.get(**{f'{self.model.USERNAME_FIELD}__iexact': username})
 
     def create_user(self, email, password=None, **extra_fields):
         if not email:
             raise ValueError('Email is required')
         email = self.normalize_email(email)
-        # Tài khoản mới lấy ngôn ngữ giao diện đang dùng lúc đăng ký (Accept-Language),
-        # để NTD nước ngoài chọn English rồi đăng ký không bị trả về tiếng Việt.
         extra_fields.setdefault('preferred_language', self._active_language())
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
@@ -124,11 +118,7 @@ class User(AbstractUser):
     first_name = None
     last_name = None
 
-    # Mã tài khoản hiển thị cho người dùng và bộ phận hỗ trợ (xem domain/account_code).
     public_id = models.CharField(max_length=ACCOUNT_CODE_LENGTH, unique=True, editable=False)
-    # Email KHÔNG unique toàn cục: một email dùng được cho tối đa một tài khoản
-    # mỗi role (ứng viên / NTD / admin) — mô hình tách cổng giống TopCV. Tính duy
-    # nhất được đảm bảo bởi ràng buộc (Lower(email), role) trong Meta.
     email = models.EmailField()
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.CANDIDATE)
     full_name = models.CharField(max_length=255, blank=True)
@@ -136,7 +126,6 @@ class User(AbstractUser):
     avatar_url = models.TextField(blank=True)
     status = models.CharField(max_length=50, choices=Status.choices, default=Status.ACTIVE)
     email_verified = models.BooleanField(default=False)
-    # Ngôn ngữ giao diện, email và thông báo của tài khoản (mỗi cổng một tài khoản).
     preferred_language = models.CharField(
         max_length=8, choices=Language.choices, default=Language.VI
     )
@@ -167,9 +156,6 @@ class User(AbstractUser):
                 condition=models.Q(public_id__regex=ACCOUNT_CODE_REGEX),
                 name='chk_users_public_id_digits',
             ),
-            # Duy nhất theo (email, role), không phân biệt hoa/thường: chặn tạo hai
-            # tài khoản cùng cổng cho một email, nhưng CHO PHÉP cùng email tồn tại
-            # ở khác cổng (ứng viên vs NTD) — mỗi tài khoản mật khẩu riêng.
             models.UniqueConstraint(
                 Lower('email'),
                 'role',
@@ -215,10 +201,6 @@ class SocialAccount(models.Model):
 
     class Meta:
         constraints = [
-            # Cùng một danh tính social (google-id) gắn được vào NHIỀU tài khoản
-            # cùng email khác cổng (ứng viên + NTD) — nên khoá theo (provider,
-            # provider_user_id, user) thay vì chỉ (provider, provider_user_id).
-            # Việc "mỗi cổng một tài khoản" do luật (email, role) ở User đảm bảo.
             models.UniqueConstraint(
                 fields=['provider', 'provider_user_id', 'user'],
                 name='uq_social_provider_uid_user',
@@ -291,16 +273,13 @@ class AuthSession(models.Model):
     user = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name='auth_sessions', db_index=False
     )
-    # Cổng của phiên = role của tài khoản (mô hình tách tài khoản theo cổng).
     portal = models.CharField(max_length=20, choices=User.Role.choices)
     refresh_jti = models.CharField(max_length=64, db_index=False)
     auth_method = models.CharField(max_length=20, default='password')
-    # Nhà cung cấp của lần đăng nhập mạng xã hội mở phiên; rỗng nếu không phải OAuth.
     oauth_provider = models.CharField(max_length=20, blank=True)
     auth_revision = models.PositiveBigIntegerField(default=1)
     device_label = models.CharField(max_length=120, blank=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
-    # Mã quốc gia từ header Cloudflare (CF-IPCountry), dùng cho cảnh báo thiết bị/nơi lạ.
     country = models.CharField(max_length=2, blank=True)
     user_agent = models.CharField(max_length=400, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

@@ -54,9 +54,6 @@ describe('CV draft editor: canvas, save checks and design', () => {
     expect(mocks.saveCvVersion).not.toHaveBeenCalled()
   })
 
-  // This exercises the full canvas plus Ant Design's confirmation portal. On
-  // constrained CI runners, rendering and committing that portal can exceed
-  // Vitest's default 5-second budget even though the workflow is deterministic.
   it('warns about incomplete optional sections and commits an immutable version after confirmation', async () => {
     const saveableDraft = draft()
     saveableDraft.content_json.personal_info.email = 'an@example.com'
@@ -97,7 +94,6 @@ describe('CV draft editor: canvas, save checks and design', () => {
     const titleInput = within(dialog).getByLabelText('Tên CV của bạn')
     expect(titleInput).toHaveValue('CV của Nguyễn An')
 
-    // Xóa trắng thì không lưu.
     fireEvent.change(titleInput, { target: { value: '  ' } })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lưu CV' }))
     expect(mocks.renameCv).not.toHaveBeenCalled()
@@ -124,7 +120,6 @@ describe('CV draft editor: canvas, save checks and design', () => {
     expect(screen.getByText('Work experience')).toBeInTheDocument()
     expect(screen.getByLabelText('role experience_item_1')).toHaveAttribute('aria-placeholder', 'Job title')
     expect(screen.getByLabelText('company experience_item_1')).toHaveAttribute('aria-placeholder', 'Company')
-    // Thay đổi chỉ nằm ở bản nháp trên máy cho tới khi người dùng bấm lưu.
     expect(mocks.updateCvDraft).not.toHaveBeenCalled()
   }, 10_000)
 
@@ -139,8 +134,6 @@ describe('CV draft editor: canvas, save checks and design', () => {
     expect(screen.getByLabelText('Xem trước CV single_column_v1 trang 1')).toHaveStyle({ fontFamily: '"Lora", Georgia, serif' })
   })
 
-  // This mounts the complete sortable canvas; keep its wider budget local to
-  // this integration test rather than slowing the unit-test suite globally.
   it('sets a skill level from the canvas notches and clears it on a second click', async () => {
     renderWysiwygEditor()
     await screen.findByLabelText('CV A4 có thể chỉnh sửa')
@@ -160,7 +153,6 @@ describe('CV draft editor: canvas, save checks and design', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Thêm nội dung sau nội dung 1 của Kinh nghiệm' }))
     expect(screen.getByLabelText('role experience_item_2')).toBeInTheDocument()
 
-    // A second "add right after item 1" must land between item 1 and item 2.
     fireEvent.click(screen.getByRole('button', { name: 'Thêm nội dung sau nội dung 1 của Kinh nghiệm' }))
     expect(within(screen.getByLabelText('Nội dung 2 của Kinh nghiệm')).getByLabelText('role experience_item_3')).toBeInTheDocument()
     expect(within(screen.getByLabelText('Nội dung 3 của Kinh nghiệm')).getByLabelText('role experience_item_2')).toBeInTheDocument()

@@ -3,7 +3,6 @@ import { formatDate, formatNumber } from '@/shared/lib/format'
 import { Badge, Combobox, Switch } from '@/shared/ui/core'
 import { SOURCE_LABELS, usageText } from '../model/catalog'
 
-// Ô có control riêng: không để cú bấm (kể cả trong popup portal) mở ngăn sửa của dòng.
 const stop = (event) => event.stopPropagation()
 
 function aliasesCell(aliases) {
@@ -17,7 +16,6 @@ function aliasesCell(aliases) {
   )
 }
 
-/** Cột Excel của bảng kỹ năng: chữ thuần, cùng nhãn với bảng. */
 export const SKILL_EXPORT_COLUMNS = [
   { key: 'name', label: m.admin_catalog_col_name() },
   { key: 'group_name', label: m.admin_catalog_col_group() },
@@ -28,7 +26,6 @@ export const SKILL_EXPORT_COLUMNS = [
   { key: 'is_active', label: m.admin_catalog_col_active() },
 ]
 
-/** Cột bảng kỹ năng; tên, ngày thêm và lượt dùng sắp xếp phía server. */
 export function skillColumns({ options, onEdit, onAssignGroup, onToggle }) {
   return [
     {

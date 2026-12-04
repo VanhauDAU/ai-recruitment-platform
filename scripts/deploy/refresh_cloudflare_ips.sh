@@ -21,7 +21,6 @@ fetch() {
 fetch https://www.cloudflare.com/ips-v4 "$tmp/v4"
 fetch https://www.cloudflare.com/ips-v6 "$tmp/v6"
 
-# Chỉ nhận dòng đúng dạng CIDR: phản hồi lạ (trang lỗi, captcha) không lọt vào nginx.
 validate() {
   local file="$1" pattern="$2" min="$3" count
   sed -i.bak -e 's/\r$//' -e '/^[[:space:]]*$/d' "$file"
@@ -61,7 +60,6 @@ else
   echo "Đã cập nhật $SNIPPET — soát git diff, commit rồi build lại image web."
 fi
 
-# Dải IPv4 trong tường lửa của bootstrap (vòng `for cidr in ...; do`).
 bootstrap_v4="$(sed -n '/^for cidr in /,/; do$/p' "$BOOTSTRAP" \
   | grep -Eo '[0-9]{1,3}(\.[0-9]{1,3}){3}/[0-9]{1,2}' | sort)"
 if [[ "$bootstrap_v4" != "$(grep -o '.*' "$tmp/v4" | sort)" ]]; then

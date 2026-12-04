@@ -1,9 +1,3 @@
-/*
- * Robot đứng trên nút "Góp ý & báo lỗi" (FeedbackMascot). `bottom` do JS truyền vào
- * cùng công thức với nút (cộng chiều cao nút) để chân robot chạm mép trên nút; `right`
- * theo right-6 của nút, lệch vào trong để đứng trên phần bên phải của nút.
- * Chuyển động từng bộ phận và bong bóng nằm ở shared/ui/mascot/mascot.css.
- */
 .feedback-mascot {
   height: 64px;
   pointer-events: none;

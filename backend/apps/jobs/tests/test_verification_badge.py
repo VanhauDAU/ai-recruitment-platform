@@ -36,8 +36,6 @@ def _employer_with_verification_case(
         role=User.Role.EMPLOYER,
         email_verified=True,
     )
-    # Giữ đủ các tín hiệu của huy hiệu cũ để chứng minh chúng không còn có thể
-    # vượt qua quyết định cuối cùng trên EmployerVerificationCase.
     user.date_joined = timezone.now() - timedelta(days=365)
     company = company or Company.objects.create(
         company_name=f'Công ty {suffix}', email=f'contact@congty{suffix}.vn', created_by=user
@@ -361,7 +359,6 @@ class JobBadgeApiTests(APITestCase):
                 **open_visibility_window(),
             )
 
-        # 8 + 1 middleware bảo trì đọc cấu hình (ADR-0026) + 1 ngưỡng nhãn (ADR-0030).
         with self.assertNumQueries(10):
             response = self.client.get(reverse('job-list'))
 
@@ -399,7 +396,6 @@ class JobBadgeApiTests(APITestCase):
 
         self.assertEqual(response.status_code, 200, response.data)
         badges = {item['public_id']: item['company_verified'] for item in response.data['results']}
-        # The unverified member may not open candidate data, so its job is not public.
         self.assertEqual(badges, {owner_job.public_id: True})
         self.assertNotIn(member_job.public_id, badges)
 

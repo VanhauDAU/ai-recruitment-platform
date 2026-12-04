@@ -1,7 +1,5 @@
-/* Hộp thoại "Hồ sơ NTD nhìn thấy": nạp cùng chunk trễ của hộp thoại. */
 .rp-columns { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; }
 .rp-cv { max-height: 70vh; overflow-y: auto; padding: 10px; border-radius: 12px; background: #f1f5f9; }
-/* Trình xem tệp tự cuộn bên trong: khung ngoài không cuộn, không đệm thêm. */
 .rp-cv:has(> .rp-file) { overflow: visible; padding: 0; }
 .rp-file { width: 100%; height: 66vh; }
 .rp-profile { max-height: 70vh; overflow-y: auto; padding-right: 4px; }

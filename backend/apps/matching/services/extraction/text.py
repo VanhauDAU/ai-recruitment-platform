@@ -5,15 +5,11 @@ import unicodedata
 
 from common.html.plain_text import html_plain_text
 
-# Tỷ lệ chữ cái riêng của tiếng Việt (có dấu, đ) trên tổng chữ cái để coi là tiếng Việt.
-# Văn bản tiếng Việt có khoảng một phần năm chữ cái mang dấu; CV tiếng Anh chỉ có vài
-# tên riêng tiếng Việt (tên người, tên trường, địa danh).
 VIETNAMESE_LETTER_RATIO = 0.05
 _VIETNAMESE_BASES = frozenset('ăâđêôơư')
-_TONE_MARKS = frozenset('\u0300\u0301\u0303\u0309\u0323')  # huyền, sắc, ngã, hỏi, nặng
+_TONE_MARKS = frozenset('\u0300\u0301\u0303\u0309\u0323')
 
 BULLET = re.compile(r'^\s*(?:[-–—•*·+▪●○■□✓✔➢►>]+|\d{1,2}[.)])\s*')
-# Hết câu (dấu chấm câu rồi chữ cái) hoặc gạch đầu dòng giữa dòng (" - Managed…").
 _SENTENCE_END = re.compile(r'(?<=[.!?;])\s+(?=[^\W\d_])|\s+[-•▪●]\s+(?=[^\W\d_])')
 _SENTENCE_CLOSE = ('.', '!', '?', ':', ';')
 _WORD = re.compile(r'[^\W\d_]+')
@@ -55,7 +51,6 @@ def split_sentences(text):
     return sentences
 
 
-# Câu bị ngắt ngay sau từ nối hay dấu phẩy chắc chắn còn tiếp ở dòng sau.
 _CONNECTORS = frozenset(
     'và hoặc của với cho các như từ về trong tại để bằng and or of with for in to the a an on at by'.split()
 )
@@ -63,15 +58,12 @@ _CONNECTORS = frozenset(
 
 def _ends_mid_sentence(line):
     folded = line.casefold()
-    # "… 03/2022 - Hiện tại" là hết dòng ngày, dù "tại" cũng là một từ nối.
     if folded.endswith('hiện tại'):
         return False
     last = folded.rsplit(maxsplit=1)[-1] if folded.split() else ''
     return line.endswith(',') or last in _CONNECTORS
 
 
-# Dòng mở đầu bằng một mốc thời gian ("09/2024", "- 03/2026", "2021") là dòng ngày
-# của một mục, không phải phần tiếp của câu ở dòng trên.
 _DATE_LINE = re.compile(r'\s*[-–—]?\s*(?:\d{1,2}[/.\-])?(?:19|20)\d{2}(?!\d)')
 
 

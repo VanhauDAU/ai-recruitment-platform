@@ -71,7 +71,6 @@ class AuditChainTests(TestCase):
         )
 
         self.assertEqual(purge_expired_admin_audit_logs(), 1)
-        # Sửa created_at bằng SQL làm hỏng chính dòng đó, nhưng dòng đó đã bị dọn.
         self.assertEqual(verify_audit_chain(), {'checked': 1, 'broken': []})
 
 

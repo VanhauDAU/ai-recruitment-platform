@@ -49,11 +49,6 @@ function auditPayload(values) {
   }
 }
 
-/**
- * Thao tác trạng thái/phiên của một tài khoản: mỗi thao tác xem trước tác động rồi mới xác nhận.
- * Trả về `available` (thao tác nào dùng được với trạng thái hiện tại), `start` (mở popup của thao tác)
- * và `dialog` để đặt vào cây. Nút và bố cục do nơi dùng quyết định.
- */
 export default function useAccountSecurityOperations({
   account,
   allowBan = false,
@@ -73,7 +68,6 @@ export default function useAccountSecurityOperations({
     setOperation({ ...next, beforeStatus: account.status })
   }
 
-  // `values === null` is the open-time preview, before any audit text is typed.
   const preview = (values) => {
     const audit = auditPayload(values)
     if (operation.kind === 'status') {

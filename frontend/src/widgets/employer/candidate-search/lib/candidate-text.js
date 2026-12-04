@@ -9,30 +9,24 @@ import {
 import { candidateStateLabel } from '@/features/employer/candidate/search-candidates'
 import { m } from '@/shared/config/i18n'
 
-// Nhãn ngoại ngữ dùng chung viết thường để ghép trong câu ("tiếng Anh"); đầu dòng thì viết hoa.
 const capitalize = (text) => text.charAt(0).toLocaleUpperCase('vi') + text.slice(1)
 
-// 'YYYY-MM' → 'MM/YYYY'.
 function month(value) {
   const [year, part] = String(value).split('-')
   return part ? `${part}/${year}` : String(value)
 }
 
-/** Mốc "MM/YYYY – MM/YYYY" của một công việc trong CV. */
 export function experiencePeriod(item) {
   if (!item.start) return item.end ? month(item.end) : ''
   return `${month(item.start)} – ${item.end ? month(item.end) : m.fit_profile_present()}`
 }
 
-/** "Tiếng Anh – B2" của một ngoại ngữ. */
 export function languageText(item) {
   return capitalize([languageLabel(item.code), languageLevelLabel(item.level)].filter(Boolean).join(' – '))
 }
 
-/** Một dòng học vấn ("Trường – Ngành"). */
 export const educationText = (item) => [item.title, item.subtitle].filter(Boolean).join(' – ')
 
-// Excel của trang kết quả: đúng các trường thẻ ẩn danh đã hiện (không họ tên, liên hệ hay tệp CV).
 export const CANDIDATE_EXPORT_COLUMNS = [
   { key: 'code', label: m.employer_workspace_search_csv_code() },
   { key: 'score', label: m.employer_workspace_search_csv_score() },

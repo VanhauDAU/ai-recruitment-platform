@@ -2,8 +2,6 @@
 
 from .skill import Skill
 
-# Mọi bảng tham chiếu tới kỹ năng, theo khóa hiển thị → `related_name` trên `Skill`.
-# Gộp kỹ năng chuyển cả các bảng này; test buộc danh sách khớp `Skill._meta`.
 USAGE_RELATIONS = {
     'jobs': 'job_skills',
     'cvs': 'cv_skills',

@@ -94,7 +94,6 @@ class NumericPublicIdMigrationTests(MigrationTestCase):
         )
 
         apps = self.migrate(self.after)
-        # Model lịch sử: bảng nhật ký ở 0005 chưa có các cột thêm sau (ip, row_hash…).
         Log = apps.get_model('accounts', 'AdminAccessAuditLog')
 
         new_code = User.objects.get(pk=legacy.pk).public_id

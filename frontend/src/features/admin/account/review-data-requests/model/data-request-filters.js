@@ -7,7 +7,6 @@ export const DEFAULT_STATUS = 'pending'
 const SLA_HOURS = 72
 const DUE_SOON_HOURS = 48
 
-// Tên query param trên URL (link cũ và chuông hàng chờ dùng `status`, `sla`).
 export const FILTER_KEYS = ['status', 'kind', 'role', 'sla', 'export_active', 'created_from', 'created_to', 'q', 'ordering']
 
 export const STATUS_TONES = {
@@ -52,7 +51,6 @@ export function slaOptions() {
   ]
 }
 
-/** Giá trị URL (từ `useListParams`) → bộ lọc đã chuẩn hóa: thiếu `status` nghĩa là đang chờ. */
 export function normalizeFilters(raw) {
   return {
     ...raw,
@@ -61,7 +59,6 @@ export function normalizeFilters(raw) {
   }
 }
 
-/** Tham số gửi API: `status=all` bỏ lọc trạng thái; thứ tự mặc định do server chọn theo trạng thái. */
 export function buildQueryParams(filters, page = 1) {
   return {
     ...(filters.status !== 'all' && { status: filters.status }),
@@ -106,10 +103,6 @@ export function hasNonDefaultFilters(filters) {
   )
 }
 
-/**
- * Tiến độ so với hạn nội bộ 72 giờ: `tone` theo design system, `percent` cho thanh tiến độ,
- * `text` là câu ngắn ở bảng và chi tiết ("Còn 5 giờ", "Đúng hạn (2 ngày)").
- */
 export function computeSlaState(row, now = Date.now()) {
   const createdMs = new Date(row.created_at).getTime()
   const deadlineMs = row.sla_deadline_at

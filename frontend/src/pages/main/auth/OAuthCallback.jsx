@@ -26,7 +26,7 @@ export default function OAuthCallback({ portal = 'main', loginPath = '/dang-nhap
   const ran = useRef(false)
 
   useEffect(() => {
-    if (ran.current) return // StrictMode chạy effect 2 lần — one_time_code chỉ dùng được 1 lần
+    if (ran.current) return
     ran.current = true
 
     const error = params.get('error')
@@ -64,7 +64,6 @@ export default function OAuthCallback({ portal = 'main', loginPath = '/dang-nhap
         return
       }
       window.close()
-      // Trình duyệt không cho đóng: cửa sổ gốc đã nhận code, popup chỉ rời trang chờ.
       navigate(next || loginPath, { replace: true })
     })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps

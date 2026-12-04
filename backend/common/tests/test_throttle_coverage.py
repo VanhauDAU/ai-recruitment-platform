@@ -23,8 +23,6 @@ from common.api.throttling import (
 
 UNSAFE_METHODS = ('post', 'put', 'patch', 'delete')
 
-# Miễn trần: tín hiệu nền trình duyệt tự gửi, không phải thao tác người dùng.
-# Mỗi view vẫn giữ scope riêng; tính vào trần sẽ làm lượt ghi thật bị 429 oan.
 ACCOUNT_WRITE_CAP_EXEMPT = {
     'JobViewCreateView': 'Lượt xem tin tự gửi khi mở trang; đã có scope job_view.',
     'JobImpressionBatchCreateView': (
@@ -42,8 +40,6 @@ ACCOUNT_WRITE_CAP_EXEMPT = {
     ),
 }
 
-# view -> (scope, các method ghi được tính). Nhóm rủi ro cao: tạo dữ liệu công
-# khai, gửi thông báo/email cho người khác, gọi AI hoặc dựng file tốn tài nguyên.
 HIGH_RISK_WRITE_SCOPES = {
     'SkillListView': ('skill_create', {'POST'}),
     'CreateCompanyView': ('company_create', {'POST'}),
@@ -130,8 +126,6 @@ def _has_cap(throttles):
 
 
 def _anonymous_only(view):
-    # Không xác thực thì request.user luôn là khách: trần theo tài khoản vô nghĩa,
-    # view đó đã tự giới hạn theo IP.
     return not view.get_authenticators()
 
 
@@ -222,5 +216,4 @@ def _scopes(view, throttle):
         if isinstance(throttle, SuffixedScopedRateThrottleMixin):
             return [f'{scope}_{throttle.scope_suffix}']
         return [scope]
-    # SimpleRateThrottle khác đã đọc rate ngay khi khởi tạo (thiếu là lỗi luôn).
     return []

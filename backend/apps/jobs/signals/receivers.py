@@ -16,13 +16,19 @@ from apps.jobs.services import close_campaign_jobs
 from apps.sitecontent.models import SiteSetting
 from common.api.caching import bump_public_cache_version
 
-# Mọi model quyết định tin nào hiện trên danh sách công khai và tin hiện ra sao: tin và
-# phần đi kèm, công ty, NTD (khóa tài khoản, xác thực, DPA), chiến dịch, cấu hình (ngưỡng
-# "Sắp hết hạn"). Ghi vào một trong số này là danh sách cache hết hiệu lực ngay.
 PUBLIC_JOB_LIST_SOURCES = (
-    Job, JobLocation, JobSkill, JobCategoryAssignment, CompanyPinnedJob, Company,
-    RecruiterProfile, EmployerVerificationCase, RecruitmentCampaign, User, SiteSetting,
-)  # fmt: skip
+    Job,
+    JobLocation,
+    JobSkill,
+    JobCategoryAssignment,
+    CompanyPinnedJob,
+    Company,
+    RecruiterProfile,
+    EmployerVerificationCase,
+    RecruitmentCampaign,
+    User,
+    SiteSetting,
+)
 
 
 @receiver(campaign_status_changed)

@@ -117,7 +117,6 @@ def _editor_row(recruiter, *, owner_eligible):
             'public_id': grant.public_id,
             'granted_at': grant.granted_at,
             'granted_by_name': grant.granted_by.full_name if grant.granted_by else '',
-            # A grant only works while both sides remain eligible representatives.
             'effective': eligible and owner_eligible,
         },
     }

@@ -4,7 +4,6 @@ import { SupportContact, useSiteSettings } from '@/entities/system/site-settings
 import { m } from '@/shared/config/i18n'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 
-/** Quy định đăng ký NTD, mở sẵn trên màn rộng và thu gọn trên điện thoại. */
 export default function RegistrationRules() {
   const { siteName } = useSiteSettings()
   const isDesktop = useMediaQuery('(min-width: 640px)')

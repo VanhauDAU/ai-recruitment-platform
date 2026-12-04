@@ -4,10 +4,6 @@ import { m } from '@/shared/config/i18n'
 
 const ApplicationMatchDrawer = lazy(() => import('./ApplicationMatchDrawer'))
 
-/**
- * Mức phù hợp của một hồ sơ trên một dòng; bấm vào mở bảng giải thích vì sao có điểm đó.
- * Không hiện gì khi tính năng tắt (`ai_match_status` rỗng).
- */
 export default function ApplicationMatchButton({ application }) {
   const [open, setOpen] = useState(false)
   if (!application.ai_match_status) return null

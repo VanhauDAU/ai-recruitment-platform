@@ -168,7 +168,6 @@ describe('ChangePasswordForm', () => {
     fireEvent.change(screen.getByLabelText('Nhập lại mật khẩu mới'), { target: { value: 'CareerFlow872' } })
     fireEvent.click(screen.getByRole('button', { name: 'Tạo mật khẩu' }))
 
-    // Server hết miễn mã giữa chừng: hiện ô mã, giữ nguyên mật khẩu đã nhập.
     const codeInput = await screen.findByLabelText('Mã xác minh qua email')
     expect(mocks.changeCurrentPassword.mock.calls[0][0]).not.toHaveProperty('email_code')
     expect(mocks.message.warning).toHaveBeenCalled()

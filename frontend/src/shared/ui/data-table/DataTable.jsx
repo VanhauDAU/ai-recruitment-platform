@@ -23,7 +23,6 @@ function SortButton({ column, ordering, onOrderingChange }) {
   )
 }
 
-/** Cột `key: 'actions'` không cần khai báo `title` (mặc định "Hành động") và luôn ghim mép phải. */
 const isActions = (column) => column.key === 'actions'
 const titleOf = (column) => column.title || (isActions(column) ? m.ui_col_actions() : null)
 
@@ -42,7 +41,6 @@ function cellClass(column) {
   )
 }
 
-/** Đánh dấu vùng cuộn còn nội dung bên phải/trái để cột ghim hiện bóng mờ (không kẻ vạch cứng). */
 function useScrollEdges() {
   const ref = useRef(null)
   useEffect(() => {
@@ -68,20 +66,6 @@ function useScrollEdges() {
 
 const keyOf = (row, rowKey) => (typeof rowKey === 'function' ? rowKey(row) : row[rowKey])
 
-/**
- * Bảng dữ liệu (thay Table của antd).
- * - `columns`: `[{ key, title, label?, render?(row), sortField?, align?, width?, sticky?, card?, hideBelow? }]`;
- *   `label`: chữ thuần cho nhãn ô ở chế độ thẻ khi `title` là phần tử. `hideBelow: 'md'` ẩn cột phụ
- *   khi vùng bảng rộng 641–960px để bảng không cuộn ngang (dạng thẻ dưới 640px vẫn hiện đủ).
- *   `card`: 'title' | 'plain' | 'hidden' quyết định cột trong chế độ thẻ. Cột thao tác đặt
- *   `key: 'actions'` (không cần `title`): tiêu đề chung "Hành động" và ghim mép phải, các cột
- *   khác cuộn ngang khi tràn.
- * - Sắp xếp phía server: `ordering` + `onOrderingChange(next)`; tiêu đề có `aria-sort`.
- * - Chọn dòng theo trang: `selectedKeys` + `onSelectionChange(keys)`; `bulkActions` hiện
- *   trên thanh khi có dòng được chọn.
- * - `renderExpanded(row)` thêm nút mở rộng; `onRowClick(row)` cho dòng bấm được (Enter).
- * - `cards` (mặc định bật) đổi sang thẻ khi vùng chứa hẹp hơn 640px.
- */
 export default function DataTable({
   columns,
   rows = [],
@@ -203,8 +187,6 @@ export default function DataTable({
                     data-clickable={onRowClick ? '' : undefined}
                     tabIndex={onRowClick ? 0 : undefined}
                     onClick={onRowClick ? (event) => {
-                      // Bỏ qua cú bấm vào nút/link/ô tích bên trong dòng, và cú bấm trong lớp nổi
-                      // (Dialog, Menu) mở từ dòng: sự kiện React đi xuyên portal về tới đây.
                       if (!event.currentTarget.contains(event.target)) return
                       if (event.target.closest('button, a, input, textarea, label, [role="checkbox"], [role="menuitem"]')) return
                       onRowClick(row)

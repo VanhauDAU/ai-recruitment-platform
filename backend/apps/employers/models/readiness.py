@@ -92,7 +92,6 @@ def has_explicit_company_link(recruiter, *, has_company_industry=None):
 
 def employer_readiness_queryset():
     """Recruiter rows annotated with every current workspace evidence predicate."""
-    # Local imports keep Django model package initialisation acyclic.
     from .company import CompanyIndustry
     from .compliance import EmployerComplianceHold
     from .evidence import CompanyDocument

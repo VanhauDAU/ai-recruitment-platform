@@ -33,7 +33,6 @@ from .upload_validation import (
 
 EMPLOYER_MEDIA_PURPOSE = 'employer_company_update'
 EMPLOYER_MEDIA_CLAIM_SCOPE = 'employer_company_media'
-# Logo chỉ hiện nhỏ; ảnh bìa và thư viện giữ đủ nét cho màn hình mật độ cao.
 MEDIA_MAX_DIMENSIONS = {'logo': (800, 800), 'cover': (2400, 1600), 'gallery': (2400, 1600)}
 UPDATE_REQUEST_JUST_PROCESSED = {
     'update_request': gettext_lazy('Yêu cầu cập nhật này vừa được xử lý.')
@@ -130,7 +129,6 @@ def _publish_image(company, kind, path):
         return
     field = _image_field(kind)
     delete_local_media_url(getattr(company, field))
-    # Lưu key của storage thay vì URL tuyệt đối phụ thuộc localhost/domain.
     setattr(company, field, path)
     update_fields = [field, 'updated_at']
     if kind == 'logo':

@@ -25,7 +25,6 @@ const EXPORT_COLUMNS = [
   },
 ]
 
-/** Ứng viên công ty đang chặn: lý do, người chặn, thời hạn; gỡ chặn sau khi xác nhận. */
 export default function CandidateBlockList() {
   const [page, setPage] = useState(1)
   const queryClient = useQueryClient()

@@ -45,25 +45,20 @@ from .profile import (
 )
 from .text import BULLET, detect_language, normalize_text, reflow_lines, split_sentences, word_count
 
-# Mục không đưa vào chunk: thông tin cá nhân, người tham chiếu, sở thích.
 SKIPPED_SECTIONS = ('personal', 'references', 'interests')
 DISPLAY_SKIPPED_SECTIONS = ('header', 'personal', 'references')
 MAX_HEADING_WORDS = 5
 MAX_SKILL_LABEL_WORDS = 4
 MAX_TITLE_WORDS = 10
 _LIST_SEPARATORS = re.compile(r'[,;|•·]')
-# Số dòng quanh dòng ngày của một việc có thể ghi chức danh (mẫu CV in chức danh trên
-# hoặc dưới dòng ngày).
 TITLE_LINES_BEFORE, TITLE_LINES_AFTER = 2, 1
-# Dòng kết thúc bằng dấu câu và dài từ chừng này từ là câu mô tả, không phải tên công ty.
 HEAD_SENTENCE_WORDS = 5
 
 
 @dataclass
 class CvLayout:
-    segments: list  # [(mục, [dòng])], phần trước tiêu đề đầu tiên là 'header'
-    headings: set  # mục có dòng tiêu đề trong tệp
-    # Có tiêu đề không kèm nội dung: thứ tự đọc bị đảo, chữ có thể nằm sai mục.
+    segments: list
+    headings: set
     scrambled: bool
 
     @property
@@ -76,13 +71,11 @@ class CvLayout:
 
 def _heading(line):
     """Mục mà dòng tiêu đề gọi tên; dòng dài hay có dấu câu cuối không phải tiêu đề."""
-    # Đếm từ có chữ cái: "DỰ ÁN & KINH NGHIỆM" là bốn từ, dấu "&" không tính.
     if word_count(line) > MAX_HEADING_WORDS or line.endswith(('.', ',', ';')):
         return None
     return heading_section(line)
 
 
-# Dòng không thuộc nội dung CV: chân trang của công cụ tạo CV, số trang.
 _NOISE_LINE = re.compile(
     r'^(?:©|\(c\)\s)|\btopcv\.vn\b|^(?:trang|page)\s*\d+(?:\s*/\s*\d+)?$', re.IGNORECASE
 )
@@ -119,7 +112,6 @@ def _is_list_item(lines, index):
     return bool(marker) and any(_bullet(line) == marker for line in neighbours)
 
 
-# Chữ số in giãn cách bằng font trang trí ("0 5 / 2 0 2 6"): ghép lại để đọc được ngày.
 _SPACED_DIGITS = re.compile(r'(?<!\S)\d(?: [\d/.\-]){3,}(?!\S)')
 
 
@@ -133,7 +125,6 @@ def read_layout(text):
     for index, line in enumerate(lines):
         section = None if _is_list_item(lines, index) else _heading(line)
         if section and _continues_section(line, section, segments[-1][0]):
-            # "Tools: Git, Docker" trong mục kỹ năng: nhãn con, nội dung là phần sau dấu hai chấm.
             label, _, value = line.partition(':')
             if value.strip() and heading_section(label) == section:
                 line = value.strip()
@@ -146,7 +137,6 @@ def read_layout(text):
             segments[-1][1].append(line)
     empty = sum(1 for section, lines in segments[1:] if not lines)
     return CvLayout(
-        # Phần đầu trang là tên, chức danh, liên hệ: mỗi dòng một ý, không nối như câu văn.
         segments=[
             (section, lines if section == 'header' else reflow_lines(lines))
             for section, lines in segments
@@ -157,8 +147,6 @@ def read_layout(text):
     )
 
 
-# Một mục (việc làm hay học vấn) gồm dòng có ngày và tối đa hai dòng dưới, dừng
-# ở dòng có ngày kế tiếp (mẫu CV hay ghi ngày, bằng cấp, tên trường liền nhau).
 ENTRY_LINES_AFTER = 2
 
 
@@ -201,7 +189,7 @@ def _title_lines(lines, index):
 def _dated_lines(lines, now, *, allow_open_start):
     """Các mục có ngày: [(khoảng ngày của mục, dòng chứa ngày, các dòng có thể là chức danh)]."""
     entries = []
-    used = set()  # dòng mốc cuối của một khoảng in thành hai dòng
+    used = set()
     for index, line in enumerate(lines):
         if index in used:
             continue
@@ -218,17 +206,20 @@ def _dated_lines(lines, now, *, allow_open_start):
     return entries
 
 
-# Ngày trong các mục này không phải thời gian đi làm. Mục học vấn không có ở
-# đây: dòng học được lọc từng dòng (`mentions_school`), vì mẫu CV hay để dòng
-# việc làm ngay dưới học vấn.
 NON_JOB_SECTIONS = ('projects', 'activities', 'certifications', 'awards')
 
 
 def _job_like_lines(layout):
     """Dòng có thể ghi thời gian đi làm khi mục kinh nghiệm không dùng được."""
-    segments = layout.segments if layout.scrambled else [
-        (section, lines) for section, lines in layout.segments if section not in NON_JOB_SECTIONS
-    ]  # fmt: skip
+    segments = (
+        layout.segments
+        if layout.scrambled
+        else [
+            (section, lines)
+            for section, lines in layout.segments
+            if section not in NON_JOB_SECTIONS
+        ]
+    )
     lines = [line for _, lines in segments for line in lines]
     return [line for index, line in enumerate(lines) if not _is_education_line(lines, index)]
 
@@ -247,7 +238,6 @@ def _experience(layout, now):
         months, basis = 0, 'no_experience_section'
     else:
         months, basis = None, ''
-    # Việc gần nhất: mục có mốc cuối muộn nhất; bằng nhau thì mục bắt đầu muộn hơn.
     latest = max(
         entries, key=lambda entry: max((end, start) for start, end in entry[0]), default=None
     )
@@ -338,7 +328,6 @@ def _declared_names(lines, catalog):
     """Tên kỹ năng khai ở mục kỹ năng. "CI/CD", "UI/UX" là một tên; "Java/Kotlin" là hai."""
     names = []
     for line in lines:
-        # "Tools: Git, Docker": nhãn con ngắn đứng trước dấu hai chấm không phải tên kỹ năng.
         label, colon, rest = line.partition(':')
         if colon and rest.strip() and word_count(label) <= MAX_SKILL_LABEL_WORDS:
             line = rest
@@ -350,15 +339,10 @@ def _declared_names(lines, catalog):
     return names
 
 
-# hồ sơ hiển thị
-
-# Mục được tách thành từng mục con theo dòng có mốc thời gian (một việc, một bằng cấp).
 DATED_SECTIONS = ('experience', 'education')
-# Ranh giới giữa các phần của dòng đầu mục: "Chức danh | Công ty · Remote", "Vai trò — Công ty".
 _HEAD_SEPARATORS = re.compile(r'\s+[-|·•—–]\s+|\s*\|\s*|\s{2,}')
 _EDGE_MARKS = ' -–—|·•,;'
 _HEAD_STRIP = _EDGE_MARKS + ':'
-# Nơi ghi liên hệ của chính ứng viên; mục người tham chiếu có liên hệ của người khác.
 CONTACT_SECTIONS = ('header', 'personal')
 
 
@@ -407,7 +391,7 @@ def _head_parts(text):
     for part in _HEAD_SEPARATORS.split(text):
         label, colon, value = part.strip().partition(':')
         if colon and word_count(label) <= 2 and not label.strip().isupper():
-            part = value  # "Duration:" còn lại sau khi cắt mốc thì bỏ hẳn
+            part = value
         part = part.strip(_HEAD_STRIP)
         if part:
             parts.append(part)
@@ -417,7 +401,6 @@ def _head_parts(text):
 def _is_item_title(section, part):
     if facts.names_organization(part) or facts.names_place(part):
         return False
-    # Tên công ty để ở `subtitle`: thẻ Tìm CV chỉ hiện `title`, không lộ nơi làm cũ.
     return facts.looks_like_job_title(part) if section == 'experience' else facts.names_degree(part)
 
 
@@ -443,12 +426,11 @@ def _head_item(section, texts, start, end, below=''):
     """
     parts, lines = [], []
     for text in texts:
-        text = text.strip(_EDGE_MARKS)  # giữ ":" của nhãn ("Duration:") để `_head_parts` bỏ
+        text = text.strip(_EDGE_MARKS)
         if word_count(text) > MAX_TITLE_WORDS:
-            lines.append(text)  # danh sách công nghệ dài, câu mô tả: giữ nguyên làm một dòng
+            lines.append(text)
         elif text:
             parts += _head_parts(text)
-    # Dòng dưới chỉ được lấy khi phần đầu chưa có chức danh (`_completes_head`).
     title = below.strip(_HEAD_STRIP) or _item_title(section, parts)
     others = [part for part in parts if part != title]
     return display_item(title=title, subtitle=' · '.join(others), start=start, end=end, lines=lines)
@@ -550,11 +532,10 @@ def text_cv_profile(text, catalog, *, links=(), today=None):
         skills=cv_skills(
             catalog,
             declared_names=_declared_names(layout.section('skills'), catalog),
-            # Dòng ngắn ở cột bên của PDF nhiều cột cũng là danh sách liệt kê.
             listings=[
                 line
                 for section, lines in layout.segments
-                if section != 'languages'  # "Giao tiếp" ở đây là mức ngoại ngữ
+                if section != 'languages'
                 for line in lines
                 if len(line.split()) < MIN_EVIDENCE_WORDS
             ],
@@ -562,7 +543,6 @@ def text_cv_profile(text, catalog, *, links=(), today=None):
         ),
         experience=experience,
         education=_education(layout, now),
-        # Chỉ dòng ngắn mới là chức danh; câu mô tả ("báo cáo cho Giám đốc") thì không.
         position=facts.position_level(' | '.join([title, *latest_titles]), experience['months']),
         languages=facts.cv_languages(_language_lines(layout)),
         chunks=chunks,

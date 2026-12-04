@@ -10,17 +10,10 @@ import { Button, FileDrop } from '@/shared/ui/core'
 import { cropFrame, cropToFile } from '../model/crop-image'
 import BannerImageCropper from './BannerImageCropper'
 
-// Mọi ảnh trình duyệt đọc được; GIF/AVIF/BMP được đổi sang WebP (server chỉ nhận
-// JPEG/PNG/WebP). GIF động chỉ giữ khung đầu.
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp'
 const SERVER_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
-// Trùng trần cạnh server (BANNER_MAX_SIDE): ảnh lớn hơn được thu nhỏ và nén trên trình duyệt.
 const MAX_SIDE = 2400
 
-/**
- * Chọn ảnh -> cắt/căn theo khung của loại slide -> tải lên ngay. Control của ô `image_path` (đường
- * dẫn lưu trữ); URL xem trước ghi vào `image_preview`. `kind`/`placement` đọc lúc tải để khớp form.
- */
 export default function BannerImageField({ onChange, hint }) {
   const { getValues, setValue } = useFormContext()
   const preview = useWatch({ name: 'image_preview' })

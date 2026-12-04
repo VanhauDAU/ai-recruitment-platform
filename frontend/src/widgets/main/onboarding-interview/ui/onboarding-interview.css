@@ -46,7 +46,6 @@
   width: 100% !important;
 }
 
-
 .onboarding-chat__list > * {
   animation: onboardingChatIn 0.26s ease-out both;
 }
@@ -61,7 +60,6 @@
   width: 2px;
 }
 
-/* Ba chấm "đang gõ" của robot, cùng khối với bong bóng để không nhảy layout. */
 .onboarding-chat__typing {
   align-items: center;
   background: #fff;

@@ -9,7 +9,6 @@ function salaryIsComplete(values) {
   return values.salary_min != null
 }
 
-/** Mỗi phần của form: các mục cần điền và bao nhiêu mục đã xong (mục lục tiến độ). */
 export function getJobFormProgress(values = {}) {
   const primaryCategory = values.category_assignments?.[0]?.category
   const workplaces = (values.work_areas || []).flatMap((area) => area.workplaces || [])

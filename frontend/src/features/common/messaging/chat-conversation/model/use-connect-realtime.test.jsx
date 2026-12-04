@@ -28,7 +28,6 @@ describe('useConnectRealtime typing', () => {
         realtime.handler({ type: 'chat.typing', conversation: 'c1' })
       })
     }
-    // Hint stays on past the first deadline, with at most React's one bail-out render.
     expect(result.current).toBe('c1')
     expect(renders - afterFirst).toBeLessThanOrEqual(1)
     act(() => vi.advanceTimersByTime(TYPING_VISIBLE_MS))

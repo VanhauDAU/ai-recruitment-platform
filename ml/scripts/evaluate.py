@@ -57,12 +57,9 @@ SEED = 42
 BOOTSTRAP_ROUNDS = 2000
 RANDOM_ROUNDS = 2000
 TOP_K = 5
-# Mức hiển thị của sản phẩm (ngưỡng điểm) và mức tương ứng của nhãn rubric:
-# 4 → Rất phù hợp, 3 → Phù hợp, 2 → Tương đối phù hợp, 0–1 → Chưa phù hợp.
 BAND_THRESHOLDS = (50, 65, 80)
 LABEL_BAND = {0: 0, 1: 0, 2: 1, 3: 2, 4: 3}
 HYBRID = 'hybrid'
-# (tên dòng, các thay đổi của công thức bị tắt): xem `scoring.ABLATIONS` ở backend.
 ABLATION_RUNS = (
     ('hybrid, bỏ nhóm kỹ năng thay thế (công thức `hybrid-v2`)', ('no_skill_groups',)),
     ('hybrid, bật khớp kỹ năng gần nghĩa', ('semantic_skills',)),
@@ -82,7 +79,7 @@ def gold_pairs(split):
         for pair in json.loads(GOLD_POOL.read_text(encoding='utf-8'))['pairs']
     }
     pairs = []
-    for sheet in GOLD_CLAUDE_SHEETS:  # hai đợt gán nhãn, mỗi đợt 150 cặp
+    for sheet in GOLD_CLAUDE_SHEETS:
         for row in labels(sheet).values():
             info = pool[(row[1], row[3])]
             if split in ('all', info['split']):
@@ -109,10 +106,10 @@ def product_rows(pairs, name, flags):
     """Chạy `matching_evaluate` trong ml-worker; trả dòng kết quả theo đúng thứ tự `pairs`."""
     jobs = json.loads(JD_IMPORT_MAP.read_text(encoding='utf-8'))
     payload = [{'jd': jobs[pair['jd']]['job_public_id'], 'cv': pair['cv']} for pair in pairs]
-    command = ['docker', 'compose', 'exec', '-T', 'ml-worker', 'python', 'manage.py', 'matching_evaluate', '-', *flags]  # fmt: skip
+    command = ['docker', 'compose', 'exec', '-T', 'ml-worker', 'python', 'manage.py', 'matching_evaluate', '-', *flags]
     result = subprocess.run(
         command, input=json.dumps(payload), capture_output=True, text=True, cwd=REPO_ROOT, check=False
-    )  # fmt: skip
+    )
     if result.returncode != 0:
         raise SystemExit(f'matching_evaluate lỗi ({name}):\n{result.stderr.strip()[-2000:]}')
     lines = [line for line in result.stdout.splitlines() if line.startswith('{')]
@@ -191,7 +188,7 @@ def paired_difference(pairs, scores, reference):
     Mỗi vòng rút một bộ tin rồi đo cả hai phương án trên đúng bộ đó, nên nhiễu do tin
     dễ hay khó triệt tiêu nhau. Khoảng tin cậy không chứa 0 mới kết luận được là hơn/kém.
     """
-    rng = np.random.default_rng(SEED)  # cùng dãy rút cho mọi phép so, để các dòng so được với nhau
+    rng = np.random.default_rng(SEED)
     gold = np.array([pair['label'] for pair in pairs])
     jobs = list(dict.fromkeys(pair['jd'] for pair in pairs))
     members = {jd: [i for i, pair in enumerate(pairs) if pair['jd'] == jd] for jd in jobs}
@@ -223,14 +220,12 @@ def score_quality(pairs, scores):
     means = [float(np.mean(group)) if group else None for group in by_label]
     known = [mean for mean in means if mean is not None]
     return {
-        # Điểm trung bình theo nhãn 0–4: thang điểm đúng thì phải tăng dần.
         'mean_by_label': means,
         'monotonic': all(low < high for low, high in zip(known, known[1:], strict=False)),
-        # Số cặp theo (mức hiển thị, nhãn): mỗi mức hiển thị gồm những nhãn nào.
         'band_by_label': [[int(sum(band(s) == level for s in group)) for group in by_label] for level in range(4)],
         'band_kappa': float(
             cohen_kappa_score(gold, [band(s) for s in scores], weights='quadratic', labels=[0, 1, 2, 3])
-        ),  # fmt: skip
+        ),
         'unrelated_pairs': len(unrelated),
         'unrelated_median': float(np.median(unrelated)) if unrelated else None,
         'unrelated_max': float(max(unrelated)) if unrelated else None,
@@ -360,11 +355,11 @@ def main():
     parser.add_argument(
         '--hybrid-model', action='append', type=parse_model, default=[], metavar='TÊN=THƯ_MỤC',
         help='Bi-encoder đã có mốc trong CALIBRATIONS: đo cả cosine lẫn điểm hybrid với mô hình này.',
-    )  # fmt: skip
+    )
     parser.add_argument(
         '--reranker', type=parse_model, metavar='TÊN=THƯ_MỤC',
         help='Cross-encoder trong ml/models: đo thêm mỗi --hybrid-model khi chạy kèm cross-encoder này.',
-    )  # fmt: skip
+    )
     options = parser.parse_args()
     if options.split != 'validation' and not options.final:
         raise SystemExit('Phần test chỉ chạy một lần ở giai đoạn nghiệm thu. Thêm --final nếu đúng lúc đó.')

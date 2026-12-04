@@ -4,7 +4,6 @@ import { jobLabels } from '../lib/job-presentation'
 
 const LABEL_STYLES = {
   closing_soon: { Icon: ClockIcon, className: 'border-amber-200 bg-amber-50 text-amber-800' },
-  // Huy hiệu Sấm Chớp: hệ thống tính từ việc NTD trả lời hồ sơ đúng hạn (ADR-0027).
   fast_response: {
     Icon: ZapIcon,
     className: 'border-emerald-200 bg-emerald-50 text-emerald-800',

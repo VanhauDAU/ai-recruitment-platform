@@ -7,12 +7,9 @@ function keyOf(element) {
 }
 
 function movableElements(root) {
-  // Bỏ lớp đo bản in (ẩn) — chỉ phần tử ứng viên nhìn thấy mới cần trượt.
   return [...root.querySelectorAll(MOVABLE)].filter((element) => !element.closest('.cv-document-preview__print-layer'))
 }
 
-// Đổi thứ tự bằng nút lên/xuống: ghi vị trí trước khi đổi rồi cho các mục trượt từ
-// chỗ cũ tới chỗ mới (FLIP), để ứng viên thấy mục đã đi đâu thay vì nhảy tức thì.
 export function useFlipMove(rootRef, zoom = 1) {
   const snapshotRef = useRef(null)
 
@@ -42,7 +39,6 @@ export function useFlipMove(rootRef, zoom = 1) {
       if (key === snapshot.focusKey) focused = element
       const before = snapshot.tops.get(key)
       if (before === undefined || reduceMotion || !element.animate) continue
-      // Canvas bị thu phóng bằng transform: quy đổi độ lệch màn hình về toạ độ CV.
       const delta = (before - element.getBoundingClientRect().top) / (zoom || 1)
       if (Math.abs(delta) < 1) continue
       element.animate([{ transform: `translateY(${delta}px)` }, { transform: 'translateY(0)' }], { duration: 220, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' })

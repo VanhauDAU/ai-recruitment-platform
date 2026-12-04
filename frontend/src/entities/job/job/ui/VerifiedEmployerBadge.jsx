@@ -21,13 +21,6 @@ function badgeTitle(criteria) {
   )
 }
 
-/**
- * Public trust badge for a job poster.
- *
- * List surfaces receive only `verified`; detail surfaces may opt into the
- * backend-owned criteria breakdown. An unverified badge is deliberately not
- * rendered so public pages never expose which private trust signal is missing.
- */
 export default function VerifiedEmployerBadge({
   verification,
   verified,
@@ -50,7 +43,6 @@ export default function VerifiedEmployerBadge({
   const badgeClass = `inline-flex shrink-0 items-center gap-1.5 rounded-full align-middle font-medium text-[#00b14f] outline-none ${appearance === 'label' ? 'text-xs' : ''} ${className}`
   const icon = <CircleCheckIcon aria-hidden fill="currentColor" stroke="#fff" className="text-[15px]" />
 
-  // Có tiêu chí: Popover mở khi rê, focus hoặc bấm/chạm (mobile không có rê chuột).
   if (hasCriteria) {
     return (
       <Popover

@@ -3,9 +3,6 @@ import { BellIcon } from 'lucide-react'
 import { submitFeedback } from '@/features/main/account/submit-feedback'
 import { toast } from '@/shared/lib/toast'
 
-// Cụm cuối danh sách kết quả (kiểu TopCV, hiện cả khi có lẫn không có kết quả):
-// chip danh mục nghề liên quan -> box đăng ký thông báo -> khảo sát hài lòng
-// -> đoạn giới thiệu theo ngành (chỉ khi đang lọc đúng một nhánh danh mục).
 export default function JobListFooter({ relatedCategories, onCategorySelect, catChain }) {
   return (
     <div className="mt-6 space-y-4">
@@ -67,7 +64,6 @@ const SATISFACTION_OPTIONS = [
   ['very_satisfied', '🤩', 'Tuyệt vời'],
 ]
 
-// Đánh giá 1 chạm: gửi qua API góp ý sẵn có (content tự sinh vì API yêu cầu).
 function SatisfactionSurvey() {
   const [submitted, setSubmitted] = useState(false)
   const [sending, setSending] = useState(false)

@@ -14,11 +14,6 @@ function Content({ icon, iconRight, loading, children }) {
   )
 }
 
-/**
- * Nút bấm. `variant`: primary (một nút chính mỗi vùng), outline (viền và chữ màu thương hiệu),
- * secondary, ghost, link; `danger` cho hành động phá hủy; `shape="round"` bo tròn hai đầu.
- * `loading` khóa nút và thay icon bằng vòng xoay.
- */
 export default function Button({
   variant = 'secondary',
   size = 'md',
@@ -49,7 +44,6 @@ export default function Button({
   )
 }
 
-/** Nút chỉ có icon; `label` là tên đọc cho trình đọc màn hình và tooltip gốc. */
 export function IconButton({ label, variant = 'ghost', size = 'md', danger = false, className, type = 'button', children, ref, ...props }) {
   return (
     <button
@@ -65,10 +59,6 @@ export function IconButton({ label, variant = 'ghost', size = 'md', danger = fal
   )
 }
 
-/**
- * Liên kết trông như nút (thay `<Link><Button/></Link>` lồng nhau). `to` cho route nội bộ,
- * `href` cho liên kết ngoài (tự mở tab mới an toàn).
- */
 export function LinkButton({ to, href, variant = 'secondary', size = 'md', shape, danger = false, block = false, icon, iconRight, className, children, ...props }) {
   const classes = buttonClass({ variant, size, shape, danger, block, className })
   const content = <Content icon={icon} iconRight={iconRight}>{children}</Content>
@@ -76,7 +66,6 @@ export function LinkButton({ to, href, variant = 'secondary', size = 'md', shape
   return <a href={href} target="_blank" rel="noopener noreferrer" className={classes} {...props}>{content}</a>
 }
 
-/** Liên kết trong chữ (tên tin, tên ứng viên trong bảng). `quiet` giữ màu chữ thường. */
 export function TextLink({ to, href, quiet = false, className, children, ...props }) {
   const classes = cx('ds-link', quiet && 'ds-link--quiet', className)
   if (to !== undefined) return <Link to={to} className={classes} {...props}>{children}</Link>

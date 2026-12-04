@@ -29,7 +29,6 @@ function renderButton({ enabled = true, beforeOpen, placement } = {}) {
 }
 
 describe('AnalyzeJobFit', () => {
-  // Hộp thoại tải trễ; nạp trước để lần mở đầu không vượt thời gian chờ của test.
   beforeAll(() => import('./JobFitDialog'))
 
   beforeEach(() => {

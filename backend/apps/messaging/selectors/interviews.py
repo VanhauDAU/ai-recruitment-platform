@@ -18,7 +18,6 @@ from ..domain import InterviewAccess
 from ..models import InterviewAppointment, company_colleagues, recruiter_company_role
 
 Status = InterviewAppointment.Status
-# Lịch còn hiệu lực: chiếm giờ của người phỏng vấn và được đếm trên ô số liệu.
 LIVE_STATUSES = (Status.PROPOSED, Status.ACCEPTED, Status.RESCHEDULE_REQUESTED)
 MAX_DURATION = timedelta(minutes=480)
 
@@ -165,7 +164,6 @@ def filter_interviews(queryset, params):
     if statuses:
         queryset = queryset.filter(status__in=statuses)
     elif not (params.get('application') or params.get('interview')):
-        # Lịch đã bị thay bằng lịch mới chỉ còn ý nghĩa trong lịch sử vòng của hồ sơ.
         queryset = queryset.exclude(status=Status.SUPERSEDED)
     order = ('-starts_at', '-id') if params.get('application') else ('starts_at', 'id')
     return queryset.order_by(*order)
@@ -266,7 +264,6 @@ def candidate_interview(candidate, public_id):
 def candidate_interviews(candidate, *, when='upcoming', now, limit=100):
     """Lịch của ứng viên: sắp tới (chưa kết thúc) hoặc đã qua; bỏ lịch đã bị thay."""
     queryset = _candidate_base(candidate)
-    # Buổi dài nhất 8 giờ: lọc thô theo giờ bắt đầu, phần chính xác do giờ kết thúc quyết định.
     if when == 'past':
         rows = queryset.filter(starts_at__lt=now).order_by('-starts_at', '-id')[: limit + 1]
         return [item for item in rows if item.ends_at <= now][:limit]

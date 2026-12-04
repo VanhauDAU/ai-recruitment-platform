@@ -25,17 +25,13 @@ import re
 import statistics
 from dataclasses import dataclass
 
-# Tính theo chiều cao dòng: khoảng trống trong một từ, giữa hai từ, giữa hai cột.
 SPACE_GAP = 0.25
 SEGMENT_GAP = 1.5
 MIN_GUTTER = 0.6
-# Khoảng trống dọc đủ lớn để coi là ranh giới giữa hai khối (không phải giãn dòng).
 BLOCK_GAP = 1.2
 MIN_COLUMN_SEGMENTS = 3
-# Tỷ lệ đoạn được phép chạy ngang qua khe (dòng tên, tiêu đề đầu trang).
 MAX_SPANNING_RATIO = 0.15
 DATE_COLUMN_RATIO = 0.7
-# pdfium thay dấu gạch nối cuối dòng bằng ký tự này.
 LINE_END_HYPHEN = '￾'
 _DATE_HINT = re.compile(r'(?:19|20)\d{2}|\b(?:nay|hiện tại|present|now|current)\b', re.IGNORECASE)
 
@@ -87,7 +83,6 @@ def build_segments(chars):
             spaced = spaced or char.isspace()
             continue
         piece = Segment(left, top, right, bottom, char)
-        # Chữ ghép ("ffi") là một hình vẽ: các ký tự của nó mang cùng một khung.
         if current is not None and current.same_row(piece) and (left, right) == glyph:
             current.text += char
             continue
@@ -105,7 +100,6 @@ def build_segments(chars):
             runs.append(piece)
         spaced = False
 
-    # Ghép các mảnh nằm sát nhau trên cùng hàng mà tệp vẽ không liền nhau.
     segments = []
     for row in _rows(runs):
         for piece in row:
@@ -140,7 +134,6 @@ def _gutter(segments):
         right = sum(1 for segment in segments if segment.left >= middle)
         if len(spanning) > allowed or min(left, right) < MIN_COLUMN_SEGMENTS:
             continue
-        # Ít dòng chạy ngang hơn thì khe chắc chắn hơn; bằng nhau thì lấy khe rộng hơn.
         key = (-len(spanning), end - start)
         if best is None or key > best[0]:
             best = (key, middle, spanning)
@@ -188,7 +181,6 @@ def reading_order(segments):
     middle, spanning = gutter
     columns = [segment for segment in segments if not segment.left < middle < segment.right]
     lines, start = [], float('-inf')
-    # Mỗi dòng chạy ngang kết thúc một dải; dải cuối kéo tới hết trang.
     for limit in [*sorted(spanning, key=lambda item: item.top), None]:
         end = float('inf') if limit is None else limit.top
         band = [segment for segment in columns if start <= segment.top < end]

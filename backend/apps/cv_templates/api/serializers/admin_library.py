@@ -9,7 +9,6 @@ from ...models import CvCategory, CvColor
 
 
 class CvCategoryAdminSerializer(serializers.ModelSerializer):
-    # Số mẫu đang dùng (annotate ở viewset); mục đang dùng không xóa được.
     template_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
@@ -31,7 +30,6 @@ class CvCategoryAdminSerializer(serializers.ModelSerializer):
 
 
 class CvColorAdminSerializer(serializers.ModelSerializer):
-    # Số mẫu đang dùng (annotate ở viewset); mục đang dùng không xóa được.
     template_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:

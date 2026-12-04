@@ -5,7 +5,6 @@ import { useAiRecommendation } from '../model/use-ai-recommendation'
 import AiRecommendationConfirmModal from './AiRecommendationConfirmModal'
 import { Button } from '@/shared/ui/core'
 
-// Nút "Bật gợi ý việc làm" trên trang việc làm phù hợp khi ứng viên đang tắt.
 export default function EnableAiRecommendationButton({ source = 'account_settings' }) {
   const { saving, setEnabled } = useAiRecommendation({ source })
   const [open, setOpen] = useState(false)
@@ -15,7 +14,6 @@ export default function EnableAiRecommendationButton({ source = 'account_setting
       await setEnabled(true)
       setOpen(false)
     } catch {
-      // Lỗi đã báo bằng toast.
     }
   }
 

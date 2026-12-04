@@ -19,7 +19,6 @@ class EmailDeliveryStatus(models.TextChoices):
     FAILED = EmailStatus.FAILED, _('Lỗi')
 
 
-# Mã ``kind`` truyền vào ``send_html_email`` ở từng nơi gọi → nhãn trên trang admin.
 EMAIL_KIND_LABELS = {
     'email_verification': _('Xác thực email'),
     'email_change_notice': _('Báo đổi email'),
@@ -50,13 +49,9 @@ def email_kind_label(kind):
     return str(label) if label else kind
 
 
-# Ngân sách email theo ngày: tỉ lệ đã dùng mà từ đó mức ưu tiên bị hoãn.
-# ``critical`` (OTP, mật khẩu, xác thực, bảo mật) không bao giờ bị hoãn.
 DEFAULT_EMAIL_DAILY_BUDGET = 100
 PRIORITY_CEILINGS = {EmailPriority.TRANSACTIONAL: 0.9, EmailPriority.BULK: 0.6}
-# Lý do hoãn ghi vào cột ``error``.
 DAILY_BUDGET = 'daily_budget'
 PROVIDER_PAUSED = 'provider_quota_paused'
-# Nhà cung cấp báo hết hạn mức: tạm dừng email không quan trọng một giờ rồi thử lại.
 PROVIDER_PAUSE_KEY = 'email:provider-quota-paused'
 PROVIDER_PAUSE_SECONDS = 60 * 60

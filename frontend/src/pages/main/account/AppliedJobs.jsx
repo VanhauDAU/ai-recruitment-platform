@@ -124,11 +124,9 @@ function ApplicationProgress({ application }) {
   )
 }
 
-// ProCV Connect: mở (hoặc mở lại) hội thoại với NTD của tin; hồ sơ đã rút thì không.
 function MessageRecruiterButton({ application }) {
   const start = useStartConversation('candidate')
   const enabled = useSiteSettings().settings.connect_enabled === true
-  // Rút CV hoặc đã báo Không phù hợp: hội thoại đóng, không mời nhắn tin.
   if (!enabled || !application.job_public_id || ['withdrawn', 'rejected'].includes(application.status)) return null
   if (application.recruiter_deleted) return null
   return (
@@ -221,17 +219,14 @@ export default function AppliedJobs() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [searchParams, setSearchParams] = useSearchParams()
   const listRef = useRef(null)
-  // Chỉ tin đầu tiên mở sẵn; các tin sau đóng cho tới khi người dùng bấm mở.
   const [toggledIds, setToggledIds] = useState(() => new Set())
 
   if (applicationsQuery.isLoading) return <LoadingState delay={600} fallback={<SkeletonBlock rows={10} />} />
 
-  // Earlier submissions replaced by a resubmission are history, not listed.
   const applications = (applicationsQuery.data || []).filter((item) => item.is_current !== false)
   const visible = statusFilter === 'all'
     ? applications
     : applications.filter((item) => item.status === statusFilter)
-  // Trang trên URL để quay lại từ tin tuyển dụng vẫn đúng trang; trang vượt quá thì về trang cuối.
   const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))
   const page = Math.min(Math.max(1, Number.parseInt(searchParams.get('page'), 10) || 1), pageCount)
   const pageItems = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)

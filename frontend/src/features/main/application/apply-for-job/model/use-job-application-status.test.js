@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getJobApplicationStatus } from './use-job-application-status'
 
-// As served by GET /v2/applications/rules/.
 const RULES = { max_submissions_per_job: 3, reapply_cooldown_seconds: 300 }
 const REAPPLICATION_COOLDOWN_MS = RULES.reapply_cooldown_seconds * 1000
 

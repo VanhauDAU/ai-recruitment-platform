@@ -26,9 +26,7 @@ from common.vietnam_time import VIETNAM_TZ, vietnam_today
 from ..models import Job, JobCategoryAssignment, JobModerationEvent, JobState
 from ..models.querysets import job_effective_state_expression, with_job_visibility
 
-# Days before ``closes_on`` that the list flags a live job as closing soon.
 EXPIRING_SOON_DAYS = 7
-# ``ordering`` values of the management list (``-`` prefix = descending).
 EMPLOYER_JOB_ORDERINGS = {
     'created': 'created_at',
     'updated': 'updated_at',
@@ -228,7 +226,6 @@ def employer_job_list_queryset(
         .select_related('company', 'campaign')
         .prefetch_related(
             'job_locations__location__parent',
-            # One query: the primary specialisation names its category column.
             Prefetch(
                 'category_assignments',
                 queryset=JobCategoryAssignment.objects.select_related('category'),

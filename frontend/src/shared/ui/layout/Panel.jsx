@@ -2,12 +2,6 @@ import { useId } from 'react'
 import { cx } from '@/shared/lib/cx'
 import './layout.css'
 
-/**
- * Khối nội dung có viền (thay Card). Không lồng Panel trong Panel: phân nhóm bên trong dùng
- * tiêu đề phụ hoặc đường kẻ. `flush` bỏ padding thân (bảng, danh sách tràn viền). Có `title` thì
- * khối là vùng mang tên tiêu đề (`aria-labelledby`), trừ khi nơi dùng tự đặt nhãn. Không có
- * `children` thì chỉ còn đầu khối (khối thu gọn).
- */
 export default function Panel({ title, description, actions, footer, flush = false, as: Tag = 'section', className, bodyClassName, children, ...props }) {
   const titleId = useId()
   const hasHeader = title || description || actions

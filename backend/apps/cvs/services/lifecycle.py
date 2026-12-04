@@ -95,7 +95,6 @@ def create_user_cv(
     else:
         content = _content_for_create(position, language, experience_band)
         content = overlay_actor_identity(content, actor, clear_demo_contacts=True)
-        # CV mới lấy sẵn ngày sinh, địa chỉ và ảnh đại diện của ứng viên.
         content = prefill_from_candidate_profile(content, actor, with_avatar=True)
     try:
         document = compose_cv_document(
@@ -357,7 +356,7 @@ def create_user_cv_once(*, actor, idempotency_key='', **fields):
         cv = UserCv.objects.filter(user=actor, public_id=existing).first()
         if cv is not None:
             return cv, True
-        cache.delete(cache_key)  # CV đã bị xóa: cho tạo lại.
+        cache.delete(cache_key)
     if not cache.add(cache_key, _CREATE_PENDING, CREATE_IDEMPOTENCY_TTL_SECONDS):
         raise CvCreateInProgress('A CV with this Idempotency-Key is being created.')
     try:

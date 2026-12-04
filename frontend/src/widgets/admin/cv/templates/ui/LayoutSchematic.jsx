@@ -4,8 +4,6 @@ import { cx } from '@/shared/lib/cx'
 const TONES = { plain: 'bg-line', tint: 'bg-line-strong', band: 'bg-fg-faint' }
 const ACTIVE_TONES = { plain: 'bg-brand-soft', tint: 'bg-brand/30', band: 'bg-brand' }
 
-// Sơ đồ nhỏ của một layout từ registry (hàng, độ rộng, tông màu vùng); chấm tròn
-// ở vùng đầu tiên nghĩa là layout có ảnh đại diện.
 export default function LayoutSchematic({ rendererKey, active = false, className }) {
   const contract = getRendererContract(rendererKey)
   const rows = [...new Set(contract.regions.map((region) => region.row))].sort()

@@ -45,15 +45,12 @@ class CompanyDocumentListCreateView(generics.ListCreateAPIView):
     throttle_classes = with_default_throttles(WriteScopedRateThrottle)
     throttle_scope = 'company_document_upload'
     serializer_class = CompanyDocumentSerializer
-    # Tài liệu vẫn thuộc phiên employer đang đăng nhập, không bắt buộc xác thực
-    # lại: mọi tệp đều quay về trạng thái chờ duyệt khi được thay.
     permission_classes = [IsEmployer]
     parser_classes = [parsers.JSONParser, parsers.MultiPartParser]
     pagination_class = None
 
     def get_recruiter(self):
         if not hasattr(self, '_recruiter'):
-            # Listing never creates the profile; an upload needs one to own the file.
             self._recruiter = (
                 existing_recruiter_profile(self.request.user)
                 if self.request.method in SAFE_METHODS
@@ -88,9 +85,6 @@ class CompanyDocumentListCreateView(generics.ListCreateAPIView):
         recruiter = self.get_recruiter()
         if recruiter is None:
             return CompanyDocument.objects.none()
-        # Văn bản DLCN mới gắn với recruiter thay thế bản lịch sử từng gắn với
-        # company. API phải trả bản mới trước để consumer không vô tình mở tệp
-        # công ty cũ khi cả hai cùng tồn tại.
         return employer_document_metadata_queryset(
             user=self.request.user,
             recruiter=recruiter,

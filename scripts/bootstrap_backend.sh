@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-# Dựng môi trường backend từ đầu, khóa đúng Python theo .python-version.
-# Dùng: ./scripts/bootstrap_backend.sh [--recreate]
-#
-# - Kiểm tra Python major/minor khớp .python-version (mặc định 3.11).
-# - Từ chối cài dependencies vào venv cũ sai phiên bản (dùng --recreate để tạo lại).
-# - Tạo venv, cài dependencies.
-# - Chạy Django system check + migrate + kiểm tra migration treo.
-# Không seed dữ liệu và không chạy test ở đây (xem scripts/check_all.sh).
 
 set -euo pipefail
 
@@ -27,10 +19,8 @@ done
 REQUIRED="$(cat "$ROOT/.python-version" 2>/dev/null || echo '3.11')"
 REQUIRED="${REQUIRED%%.*}.$(echo "$REQUIRED" | cut -d. -f2)"  # normalize to major.minor
 
-# major.minor của một interpreter bất kỳ; rỗng nếu không chạy được.
 py_minor() { "$1" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")' 2>/dev/null || true; }
 
-# Chọn interpreter: ưu tiên pythonX.Y khớp .python-version.
 PY_BIN="python${REQUIRED}"
 if ! command -v "$PY_BIN" >/dev/null 2>&1; then
   PY_BIN="python3"
@@ -46,8 +36,6 @@ fi
 
 step "Chuẩn bị virtualenv (backend/venv)"
 if [ -d venv ]; then
-  # venv đã tồn tại: KHÔNG cài đè lên venv sai phiên bản (đây là bẫy hay gặp —
-  # venv cũ tạo bằng Python khác sẽ nuốt dependencies và gây lỗi khó hiểu).
   VENV_VER="$(py_minor venv/bin/python)"
   if [ "$VENV_VER" = "$REQUIRED" ]; then
     printf 'venv hiện có dùng Python %s — tái sử dụng.\n' "$VENV_VER"
@@ -68,7 +56,6 @@ fi
 # shellcheck disable=SC1091
 source venv/bin/activate
 
-# Chốt chặn cuối: interpreter đang active phải đúng phiên bản trước khi cài.
 ACTIVE_VER="$(py_minor python)"
 if [ "$ACTIVE_VER" != "$REQUIRED" ]; then
   fail "interpreter trong venv là ${ACTIVE_VER:-không xác định}, không phải $REQUIRED. Dừng để tránh cài nhầm."

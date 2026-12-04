@@ -19,8 +19,6 @@ from .realtime import recruiter_may_receive
 BATCH = 200
 
 
-# Tin do người gửi mới đáng email; tin hệ thống (hủy/dời lịch) và thẻ mời phỏng vấn đã có
-# thông báo riêng nên không tính.
 HUMAN_KINDS = (
     Message.Kind.TEXT,
     Message.Kind.JOB,
@@ -58,7 +56,6 @@ def _send_unread_emails(role, now, cutoff, cooldown):
         }
     )
     if cooldown:
-        # Người vừa nhận email trong khoảng giãn cách: để lại, gom vào email kế tiếp.
         recent = Conversation.objects.filter(
             **{owner: OuterRef(owner), f'{prefix}_emailed_at__gt': now - cooldown}
         )
@@ -93,7 +90,6 @@ def _send_unread_emails(role, now, cutoff, cooldown):
             if human.get(conversation.pk)
         ]
         emailing = bool(unread) and _wants_message_email(role, user)
-        # Ghi mốc trước khi gửi: lỗi SMTP không làm email lặp mỗi 5 phút.
         for conversation in conversations:
             setattr(conversation, f'{prefix}_emailed_seq', conversation.last_seq)
             if emailing and human.get(conversation.pk):
@@ -124,7 +120,6 @@ def send_interview_reminders(now=None):
         )
         .prefetch_related('interviewers')
         .filter(status=InterviewAppointment.Status.ACCEPTED, starts_at__gt=now)
-        # Hồ sơ đã rút/có kết quả: vòng sắp bị hủy, không nhắc nữa (ADR-0043).
         .exclude(application__status__in=Application.TERMINAL_STATUSES)
     )
     sent = 0

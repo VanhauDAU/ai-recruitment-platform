@@ -69,11 +69,6 @@ function ActivityEntry({ entry }) {
   )
 }
 
-/**
- * Account activity grouped by day, newest first, filterable by category.
- * `compact` shows the latest entries only (overview, quick view) without
- * filters or paging.
- */
 export default function AccountActivityTimeline({ compact = false, limit, publicId }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const category = compact ? '' : parseActivityCategory(searchParams.get('activity_category'))

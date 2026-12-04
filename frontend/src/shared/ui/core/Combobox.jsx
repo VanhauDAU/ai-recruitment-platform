@@ -12,13 +12,6 @@ import './overlay.css'
 
 const CREATE = Symbol('create')
 
-/**
- * Chọn có ô gõ để lọc (thay Select `showSearch`, `mode="multiple|tags"`, AutoComplete).
- * - `options`: `[{ value, label, description?, disabled? }]`; lọc không dấu theo `label` và `description`.
- * - `multiple`: chọn nhiều, hiện chip; `creatable`: thêm giá trị gõ tay (tag).
- * - Tìm từ server: truyền `onSearch(query)` và `loading`; khi đó không lọc tại chỗ.
- * `value` là giá trị (hoặc mảng giá trị) nguyên thủy; `onChange` nhận cùng dạng.
- */
 export default function Combobox({
   options = [],
   value,
@@ -42,7 +35,6 @@ export default function Combobox({
 }) {
   const field = useFieldControlProps({ id, invalid, disabled, ...props })
   const [query, setQuery] = useState('')
-  // Nhãn của giá trị đã chọn: danh sách từ server đổi theo từ khóa nên nhớ option lúc chọn.
   const [picked, setPicked] = useState(() => new Map())
   const toOption = (item) => options.find((option) => option.value === item) ?? picked.get(item) ?? { value: item, label: String(item) }
   const remember = (list) => setPicked((current) => {
@@ -55,7 +47,6 @@ export default function Combobox({
     ? (Array.isArray(value) ? value : []).map(toOption)
     : value === undefined || value === null || value === '' ? null : toOption(value)
 
-  // Chọn một: ô nhập hiện nhãn của giá trị đã chọn; chữ đó không phải từ khóa nên mở ra vẫn thấy đủ danh sách.
   const selectedLabel = !multiple && selected ? String(selected.label) : null
   const searchText = query === selectedLabel ? '' : query
 

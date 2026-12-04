@@ -23,11 +23,6 @@ function activity(member) {
   return stats.length ? stats.join(' · ') : m.employer_company_member_no_activity()
 }
 
-/**
- * Một thành viên trong danh sách của quản lý công ty: định danh, vai trò, xác thực, hoạt động
- * tuyển dụng và menu thao tác (chuyển quyền, giao tin, gỡ). Quyền biên tập trang chỉ hiện nhãn;
- * cấp/thu hồi ở tab "Người biên tập" của trang công ty.
- */
 export default function CompanyMemberRow({ member, busy, onTransfer, onHandover, onRemove }) {
   const manager = member.role === 'manager'
   const holdsWork = member.job_count > 0 || member.open_campaign_count > 0

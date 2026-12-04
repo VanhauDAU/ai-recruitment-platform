@@ -27,14 +27,12 @@ import { PageHeader } from '@/shared/ui/layout'
 import { jobMutationErrorMessage } from '../lib/job-mutation-error'
 import JobEditorWorkspace from './JobEditorWorkspace'
 
-/** Trang tạo/sửa tin: tải dữ liệu, lưu nháp/đăng tin và ghép luồng soạn tin. */
 export default function EmployerJobEditor({ publicId }) {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { user } = useSession()
   const editing = Boolean(publicId)
-  // Mở từ trang khác (vd. chiến dịch) kèm `returnUrl`: lưu xong quay về đúng trang đó.
   const returnUrl = getReturnUrl(searchParams)
   const back = useSmartBack(returnUrl || (editing ? employerJobPath(publicId) : employerAppPath('/tin-tuyen-dung')))
   const campaignFromUrl = searchParams.get('campaign')
@@ -55,7 +53,6 @@ export default function EmployerJobEditor({ publicId }) {
     mutationFn: (payload) => saveEmployerJob(payload, publicId),
     onSuccess: (job) => {
       queryClient.invalidateQueries({ queryKey: jobKeys.all })
-      // Tin thuộc chiến dịch đổi số tin và kế hoạch kích hoạt của chiến dịch đó.
       queryClient.invalidateQueries({ queryKey: campaignKeys.all })
       toast.success(job.status === 'draft' ? m.employer_job_edit_draft_saved() : m.employer_job_edit_changes_saved())
       navigate(returnUrl || employerJobPath(job.public_id, '/chinh-sua'), { replace: true })
@@ -67,10 +64,8 @@ export default function EmployerJobEditor({ publicId }) {
     onSuccess: (job) => {
       queryClient.invalidateQueries({ queryKey: jobKeys.all })
       queryClient.invalidateQueries({ queryKey: campaignKeys.all })
-      // Chỉ lần đăng đầu là mốc ăn mừng; cập nhật tin đang chạy giữ toast thường.
       if (!publicId || detailQuery.data?.status === 'draft') toast.success(m.employer_job_edit_published(), toastSoundOptions('celebrate'))
       else toast.success(m.employer_job_edit_updated())
-      // Vừa đăng/cập nhật: về trang đã mở trình sửa, nếu không thì mở thẻ thông tin để NTD soát lại tin.
       navigate(returnUrl || employerJobPath(job.public_id, '?active_tab=job'), { replace: Boolean(returnUrl) })
     },
     onError: (error) => toast.error(jobMutationErrorMessage(error, m.employer_job_edit_publish_failed()), { duration: 5000, id: 'post-job-submit-error' }),
@@ -92,7 +87,6 @@ export default function EmployerJobEditor({ publicId }) {
     },
   }, [campaignFromUrl, detailQuery.data, user])
 
-  // Bước soạn (AI hoặc form) truyền `onBack` riêng để quay về màn chọn cách tạo tin.
   const renderHeader = (onBack = back) => (
     <PageHeader
       onBack={onBack}
@@ -104,7 +98,6 @@ export default function EmployerJobEditor({ publicId }) {
   const header = renderHeader()
   if (detailQuery.isLoading || postingContextQuery.isLoading) return <>{header}<SkeletonText lines={10} /></>
   if (detailQuery.isError) return <>{header}<Alert tone="danger" title={m.employer_job_edit_load_failed()} /></>
-  // Backend từ chối sửa khi tin đang bị giữ, trừ khi quản trị viên yêu cầu chỉnh sửa.
   const hold = detailQuery.data?.visibility_hold
   if (hold && !hold.editable) {
     return (

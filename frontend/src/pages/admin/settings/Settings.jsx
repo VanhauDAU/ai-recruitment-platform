@@ -20,7 +20,6 @@ import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Button, EmptyState, Input, LoadingState, SkeletonText } from '@/shared/ui/core'
 import { Page, PageHeader, Panel, StickyActions } from '@/shared/ui/layout'
 
-// Nhóm cũ (trước khi gom nhóm theo ADR-0026) để link/bookmark cũ vẫn mở đúng chỗ.
 const LEGACY_GROUPS = { general: 'brand', candidate: 'cv', security: 'operations', upload: 'operations', payment: 'operations' }
 
 const sectionsOf = (settings) => settings.reduce((sections, setting) => {
@@ -30,7 +29,6 @@ const sectionsOf = (settings) => settings.reduce((sections, setting) => {
   return sections
 }, [])
 
-/** Cấu hình hệ thống: menu nhóm bên trái (nhóm trên URL `?group=`), tìm kiếm mọi nhóm, lưu chung một lần. */
 export default function AdminSettings() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { confirmationModal, requestConfirmation } = useConfirmAction()

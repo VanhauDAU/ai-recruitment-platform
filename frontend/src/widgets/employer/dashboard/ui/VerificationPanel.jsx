@@ -16,7 +16,6 @@ const STEP_LABELS = {
   candidate_dpa_submitted: m.employer_workspace_dash_step_data_processing_doc,
   dpa_accepted: m.employer_workspace_dash_step_dpa,
 }
-// Xác thực đã cấp rồi mất hiệu lực: khóa dữ liệu ứng viên và đăng tin.
 const LIFECYCLE_TITLES = {
   revoked: m.employer_account_lifecycle_revoked_title,
   expired: m.employer_account_lifecycle_expired_title,
@@ -62,11 +61,6 @@ function StepCard({ step, active }) {
   return <Link to={step.to} className="vj-step" data-state={state} aria-current={active ? 'step' : undefined}>{content}</Link>
 }
 
-/**
- * Khối xác thực của bảng tin (theo kiểu thẻ bước cuộn ngang): vòng tiến độ, 5 bước xác thực
- * và bước đăng tin đầu tiên; bước đang cần làm được tô viền, nút đầu khối luôn mở trang xác thực. Ẩn khi đã xong mọi bước, xác thực
- * còn hiệu lực và dữ liệu ứng viên đã mở.
- */
 export default function VerificationPanel({ account = {}, blocker, canPostJob, jobActionTarget }) {
   const listRef = useRef(null)
   const verification = account.verification || {}

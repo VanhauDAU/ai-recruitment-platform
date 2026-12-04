@@ -1,9 +1,5 @@
 import { foldText } from '@/shared/lib/text'
 
-/**
- * Kết quả tìm nhanh: mọi từ của câu tìm phải có trong đường dẫn (breadcrumb) của đích, bỏ dấu.
- * Đích có nhãn bắt đầu bằng câu tìm xếp trước, rồi nhãn chứa câu tìm; bằng nhau giữ thứ tự menu.
- */
 export function searchDestinations(destinations, query) {
   const words = foldText(query).split(/\s+/).filter(Boolean)
   if (!words.length) return destinations

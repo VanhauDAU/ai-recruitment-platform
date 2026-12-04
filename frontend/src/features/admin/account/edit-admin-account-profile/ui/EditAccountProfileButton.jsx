@@ -23,7 +23,6 @@ const GENDER = { name: 'gender', label: 'Giới tính', control: <Select options
 const text = (maxLength) => <Input maxLength={maxLength} />
 const url = <Input type="url" />
 
-// Hồ sơ theo vai trò: chỉ các ô này được gửi lên, không gửi lại toàn bộ hồ sơ đã tải.
 const ROLE_FIELDS = {
   candidate: [
     { name: 'headline', label: 'Tiêu đề nghề nghiệp', control: text(255) },
@@ -50,13 +49,11 @@ function initialValues(account, profile) {
   const roleProfile = profile?.[account.role] || {}
   return {
     full_name: account.full_name,
-    // Số đã che (***) không phải giá trị thật nên để trống cho admin nhập lại.
     phone: account.phone?.startsWith('***') ? '' : account.phone,
     ...Object.fromEntries((ROLE_FIELDS[account.role] || []).map(({ name }) => [name, roleProfile[name]])),
   }
 }
 
-/** Nút "Sửa hồ sơ" ở đầu trang chi tiết: tải hồ sơ hiện tại rồi mở hộp sửa các trường an toàn. */
 export default function EditAccountProfileButton({ account }) {
   const formId = useId()
   const queryClient = useQueryClient()

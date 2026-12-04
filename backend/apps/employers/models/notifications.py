@@ -14,18 +14,11 @@ class EmployerNotificationPreference(models.Model):
         related_name='employer_notification_preference',
     )
     intermediate_verification_email = models.BooleanField(default=True)
-    # Email báo hồ sơ mới (chuông trong cổng luôn giữ): hồ sơ đầu gửi ngay, hồ sơ đến
-    # trong khoảng giãn cách gom vào một email.
     new_application_email = models.BooleanField(default=True)
     campaign_weekly_report_email = models.BooleanField(default=True)
-    # Email tổng hợp mỗi ngày các nhắc việc chưa đọc (chờ kết quả phỏng vấn, hồ sơ sắp tự
-    # từ chối); chuông trong cổng luôn giữ.
     recruiter_reminder_email = models.BooleanField(default=True)
-    # Email khi ứng viên nhắn tin qua ProCV Connect mà chưa đọc; huy hiệu trong cổng luôn giữ.
     connect_message_email = models.BooleanField(default=True)
-    # Lần cuối gửi email tổng hợp đó: mỗi người nhận tối đa một email mỗi ngày.
     reminder_digest_sent_at = models.DateTimeField(null=True, blank=True)
-    # Lần cuối gửi email hồ sơ mới: mốc giãn cách và mốc "hồ sơ đã báo".
     new_application_emailed_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 

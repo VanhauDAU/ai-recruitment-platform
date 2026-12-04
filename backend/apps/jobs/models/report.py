@@ -39,8 +39,6 @@ class JobReport(models.Model):
         blank=True,
         related_name='job_reports',
     )
-    # Durable subject snapshots keep moderation/trust evidence attributable
-    # even if an account or job relationship is later changed or deleted.
     job_public_id_snapshot = models.CharField(max_length=50, blank=True)
     company_id_snapshot = models.BigIntegerField(null=True, blank=True)
     posted_by_id_snapshot = models.BigIntegerField(null=True, blank=True)
@@ -61,7 +59,6 @@ class JobReport(models.Model):
 
     class Meta:
         constraints = [
-            # Một người chỉ báo cáo một tin một lần để số liệu không bị thổi phồng.
             models.UniqueConstraint(
                 fields=['job', 'reporter'],
                 condition=models.Q(reporter__isnull=False),

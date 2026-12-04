@@ -1,6 +1,5 @@
 import { SALARY_RANGES } from '@/entities/job/job'
 
-// Mặc định khi chưa có cấu hình; admin đổi bằng SiteSetting home_featured_jobs_count.
 export const BEST_JOBS_PAGE_SIZE = 12
 export const BEST_JOBS_ROTATE_MS = 8000
 export const BEST_JOBS_PREVIEW_DELAY_MS = 500
@@ -12,8 +11,6 @@ function createRotationSeed() {
   return `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`
 }
 
-// Một application load dùng cùng seed để phân trang không lặp; F5 tải module
-// lại và tạo seed mới, nên tập/thứ tự card được luân phiên như box của TopCV.
 const BEST_JOBS_ROTATION_SEED = createRotationSeed()
 
 export const BEST_JOBS_DIMENSIONS = [
@@ -46,8 +43,6 @@ const LOCATION_CHIP_LIMIT = 20
 const shortProvince = (name = '') => name.replace(/^Thành phố |^Tỉnh /, '')
 const shortWard = (name = '') => name.replace(/^Phường |^Xã |^Đặc khu /, '')
 
-// `locations` là kết quả /public/jobs/best/locations/: chỉ nơi đang có tin,
-// đã sắp nhiều tin trước. Tỉnh đứng trước phường/xã; mỗi chip kèm số tin.
 export function buildBestJobsChips(dimension, { locations, parents = [] } = {}) {
   if (dimension === 'location') {
     const provinceChips = (locations?.provinces ?? []).map((province) => ({

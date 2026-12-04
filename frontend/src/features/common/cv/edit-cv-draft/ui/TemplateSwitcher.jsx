@@ -12,7 +12,6 @@ export default function TemplateSwitcher({ currentTemplatePublicId, locale, disa
   const [busy, setBusy] = useState(false)
   const loading = busy || templatesQuery.isLoading
   const [confirmation, setConfirmation] = useState(null)
-  // Mẫu hiện tại đổi (vừa áp dụng xong) → lựa chọn về đúng mẫu đó ngay trong lần render này.
   const [syncedTemplateId, setSyncedTemplateId] = useState(currentTemplatePublicId)
   if (syncedTemplateId !== currentTemplatePublicId) {
     setSyncedTemplateId(currentTemplatePublicId)

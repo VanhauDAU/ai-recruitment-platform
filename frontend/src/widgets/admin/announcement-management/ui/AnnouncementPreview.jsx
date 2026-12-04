@@ -29,8 +29,6 @@ import { Segmented } from '@/shared/ui/core'
 import { KIND_LABELS } from '../model/announcement-options'
 import './announcement-preview.css'
 
-// Cùng bộ icon và cách dựng nền với dải thật (widgets/common/announcement-strip); widget không
-// được import widget khác nên bản xem trước giữ bản sao gọn của phần trình bày.
 const ICONS = {
   [ANNOUNCEMENT_ICONS.ALERT_TRIANGLE]: TriangleAlertIcon,
   [ANNOUNCEMENT_ICONS.BELL]: BellIcon,
@@ -78,7 +76,6 @@ function stripStyle(values) {
   if (imageUrl) {
     const overlayCss = OVERLAY_LAYERS[overlay]
     const repeatX = values.background_fit === ANNOUNCEMENT_BG_FITS.REPEAT_X
-    // Thứ tự lớp: lớp phủ (nếu có) → ảnh → gradient nền.
     const stack = (overlayLayer, imageLayer, baseLayer) => [overlayCss && overlayLayer, imageLayer, baseLayer].filter(Boolean).join(', ')
     style.backgroundImage = stack(overlayCss, `url("${imageUrl}")`, `linear-gradient(100deg, ${baseTokens.bgFrom}, ${baseTokens.bgTo})`)
     style.backgroundSize = stack('cover', repeatX ? 'auto 100%' : values.background_fit || 'cover', 'cover')
@@ -88,7 +85,6 @@ function stripStyle(values) {
   return { style, overlay, hasImage: Boolean(imageUrl) }
 }
 
-/** Xem trước dải thông báo theo thiết bị và ngôn ngữ, dựng giống dải thật trên các cổng. */
 export default function AnnouncementPreview({ values = {} }) {
   const [device, setDevice] = useState('desktop')
   const [locale, setLocale] = useState('vi')

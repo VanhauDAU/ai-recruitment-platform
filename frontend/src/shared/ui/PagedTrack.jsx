@@ -1,5 +1,3 @@
-// Track trượt ngang theo trang, hỗ trợ offset khi đang kéo (đi cùng `usePagedDrag`).
-// Trang đang ẩn được `inert` để Tab và trình đọc màn hình bỏ qua.
 export default function PagedTrack({ groups, page, dragOffset, isDragging, className = 'px-px pb-2 pt-1', children }) {
   return (
     <div className={`overflow-hidden ${className}`} style={{ touchAction: 'pan-y' }}>

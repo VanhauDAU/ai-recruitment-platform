@@ -5,10 +5,6 @@ import { cx } from '@/shared/lib/cx'
 import { useFieldControlProps } from './field-context'
 import './control.css'
 
-/**
- * Ô số (thay InputNumber). `value` là number hoặc null; `onChange(number|null)`.
- * `stepper` hiện nút −/+; `suffix` như "năm", "VND". Định dạng theo ngôn ngữ giao diện.
- */
 export default function NumberField({
   value,
   onChange,

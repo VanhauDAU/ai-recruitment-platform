@@ -5,8 +5,6 @@ here: a template version never stores a component, CSS or executable code, so th
 seed is pure configuration over ``renderers.py`` and ``section_registry.py``.
 """
 
-# Palette shared by every template. ``seed_cv_catalog`` seeds the first five
-# (``sample_contents.DEFAULT_COLORS``), so both commands converge on one row set.
 PALETTE = (
     ('Xanh thương hiệu', 'brand-green', '#00A66A'),
     ('Than chì', 'charcoal', '#1F2937'),
@@ -18,7 +16,6 @@ PALETTE = (
     ('Cam đất', 'terracotta', '#C2410C'),
 )
 
-# (category_type, slug, name, description, sort_order)
 CATEGORIES = (
     ('style', 'don-gian', 'Đơn giản', 'Bố cục sáng sủa, dễ đọc cho mọi ngành nghề.', 0),
     ('style', 'hien-dai', 'Hiện đại', 'Khối màu và khoảng trắng theo phong cách mới.', 1),

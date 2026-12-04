@@ -35,7 +35,6 @@ from ..services import (
 from .factories import JobPostingFixture
 
 ACCEPTED = {'accepted_statement_version': RESPONSIBILITY_STATEMENT_VERSION}
-# The quota reads the entitlement where the posting package looks it up.
 ENTITLEMENT = 'apps.jobs.services.posting.quota.recruiter_job_posting_entitlement'
 
 

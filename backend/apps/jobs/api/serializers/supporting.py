@@ -82,8 +82,6 @@ class JobLocationSerializer(serializers.ModelSerializer):
     location_level = serializers.CharField(source='location.level', read_only=True)
     province_id = serializers.SerializerMethodField()
     province_name = serializers.SerializerMethodField()
-    # Ghim của NTD (tùy chọn, ADR-0029): gửi cả hai hoặc không gửi; bỏ trống thì hệ
-    # thống tự geocode địa chỉ hoặc dùng tâm phường. Khi trả về là tọa độ đang dùng.
     latitude = serializers.FloatField(required=False, allow_null=True)
     longitude = serializers.FloatField(required=False, allow_null=True)
 

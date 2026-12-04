@@ -41,7 +41,6 @@ os.environ.setdefault('TOKENIZERS_PARALLELISM', 'false')
 from paths import MODELS_DIR, PAIRS_DIR, REPO_ROOT  # noqa: E402
 
 PREFIXES = {'anchor': 'query: ', 'positive': 'passage: ', 'negative': 'passage: '}
-# torch 2.15 trên MPS không hỗ trợ dropout trong scaled_dot_product_attention (xem smoke_mps.py).
 MPS_KWARGS = {'config_kwargs': {'attention_probs_dropout_prob': 0.0}}
 
 
@@ -109,10 +108,6 @@ def main():
 
     model = SentenceTransformer(options.base, device=device, **MPS_KWARGS)
     model.max_seq_length = options.max_seq_length
-    # Đóng băng bảng embedding từ (250 nghìn từ × 768 chiều): riêng gradient và hai bộ nhớ
-    # của AdamW cho bảng này đã chiếm hơn 2 GB, làm tràn bộ nhớ MPS ở 512 token. Các lớp
-    # transformer phía trên vẫn được huấn luyện; đây là cách làm quen thuộc khi fine-tune
-    # mô hình đa ngữ trên máy ít bộ nhớ.
     model[0].auto_model.embeddings.word_embeddings.weight.requires_grad_(False)
     before = evaluator(model)
     loss = CachedMultipleNegativesRankingLoss(
@@ -161,15 +156,15 @@ def main():
         {key: round(value, 4) if isinstance(value, float) else value for key, value in entry.items()}
         for entry in trainer.state.log_history
     ]
-    commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=REPO_ROOT).stdout.strip()  # fmt: skip
+    commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=REPO_ROOT).stdout.strip()
     short = {'multilingual-e5-base': 'e5-base', 'multilingual-e5-small': 'e5-small'}.get(name, name)
     card = {
         'model_version': f'{short}-{options.version}',
         'base_model': options.base,
         'training': 'fine-tune CachedMultipleNegativesRankingLoss (tin ↔ CV, hai chiều)',
-        'data': {'train': str(train_path.relative_to(REPO_ROOT)), 'train_sha256': file_hash(train_path), 'rows': len(dataset), 'sources': sources, 'dev_sha256': file_hash(dev_path)},  # fmt: skip
-        'hyperparameters': {key: getattr(options, key) for key in ('epochs', 'batch_size', 'mini_batch_size', 'max_seq_length', 'learning_rate', 'seed', 'max_steps')},  # fmt: skip
-        'dev': {'metric': evaluator.primary_metric, 'before': round(before[evaluator.primary_metric], 4), 'after': round(after[evaluator.primary_metric], 4)},  # fmt: skip
+        'data': {'train': str(train_path.relative_to(REPO_ROOT)), 'train_sha256': file_hash(train_path), 'rows': len(dataset), 'sources': sources, 'dev_sha256': file_hash(dev_path)},
+        'hyperparameters': {key: getattr(options, key) for key in ('epochs', 'batch_size', 'mini_batch_size', 'max_seq_length', 'learning_rate', 'seed', 'max_steps')},
+        'dev': {'metric': evaluator.primary_metric, 'before': round(before[evaluator.primary_metric], 4), 'after': round(after[evaluator.primary_metric], 4)},
         'best_checkpoint': trainer.state.best_model_checkpoint and os.path.basename(trainer.state.best_model_checkpoint),
         'frozen': ['embeddings.word_embeddings'],
         'device': device,

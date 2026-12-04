@@ -77,7 +77,6 @@ def import_provider_avatar(user, provider, url):
         logger.warning('Không chép được avatar %s của user %s', provider, user.pk, exc_info=True)
         return user
 
-    # Hai lượt đăng nhập song song: chỉ lượt đầu được ghi, lượt sau xóa file thừa.
     updated = User.objects.filter(pk=user.pk, avatar_url=current).update(
         avatar_url=saved['path'], updated_at=timezone.now()
     )

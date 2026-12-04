@@ -61,8 +61,6 @@ async function expectHealthyStrip(page, message, header) {
   expect(stripBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height - 1)
   expect(stripBox.x + stripBox.width).toBeLessThanOrEqual(page.viewportSize().width + 1)
 
-  // Đặt lớp sheen tại điểm ngoài cạnh phải — pha này có thể làm document rộng hơn
-  // viewport và khiến thanh cuộn ngang chớp lên giữa mỗi chu kỳ animation.
   await page.addStyleTag({
     content: '.announcement-strip::before { animation: none !important; transform: translateX(120%) !important; }',
   })
@@ -70,7 +68,6 @@ async function expectHealthyStrip(page, message, header) {
     document.documentElement.scrollWidth - document.documentElement.clientWidth
   ))).toBeLessThanOrEqual(1)
 
-  // Mọi kích thước đều một dòng; câu dài hơn khung thì chạy chữ (AnnouncementMessage).
   const whiteSpace = await strip.locator('.announcement-strip__message').evaluate(
     (element) => getComputedStyle(element).whiteSpace,
   )
@@ -225,7 +222,6 @@ test('announcement strip: employer workspace keeps its measured 100dvh shell', {
     'height',
     `${page.viewportSize().height}px`,
   )
-  // The strip publishes its height on the shell column; the scroll area sizes from it.
   await expect.poll(() => page.getByTestId('workspace-content').evaluate(
     (element) => getComputedStyle(element).getPropertyValue('--announcement-strip-height'),
   )).toMatch(/^\d+px$/)
@@ -272,8 +268,6 @@ test('announcement strip: admin workspace remains below its responsive topbar', 
                   }
                 : {}
     if (path.startsWith('/api/admin/dashboard/')) {
-      // Dashboard data is not what this test is about: an outage must still
-      // leave the topbar and the strip intact.
       await route.fulfill({ status: 503, contentType: 'application/json', body: '{}' })
       return
     }
