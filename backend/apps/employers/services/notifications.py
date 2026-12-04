@@ -109,9 +109,10 @@ EVENT_PRESENTATION = {
         gettext_lazy('Mời bạn đánh giá buổi phỏng vấn'),
         INTERVIEWS_PATH,
     ),
+    # Chỉ người tổ chức nhận: mở thẳng chi tiết đánh giá của vòng ở tab Đánh giá của hồ sơ.
     EmployerNotification.EventType.INTERVIEW_REVIEW_SUBMITTED: (
         gettext_lazy('Có đánh giá mới cho buổi phỏng vấn'),
-        INTERVIEWS_PATH,
+        APPLICATIONS_PATH,
     ),
     EmployerNotification.EventType.SEARCH_INVITATION_ACCEPTED: (
         gettext_lazy('Ứng viên đồng ý kết nối'),

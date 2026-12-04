@@ -99,12 +99,13 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
                         roundLabel={roundLabel}
                         candidateName={candidateName}
                         autoReview={reviewId === interview.public_id}
-                        renderInvite={(onClose) => (
+                        renderInvite={(onClose, onSent) => (
                           <InviteReviewDialog
                             publicId={application.public_id}
                             candidateName={candidateName}
                             jobTitle={interview.job?.title || application.job_title || ''}
                             defaultRound={interview.public_id}
+                            onSent={onSent}
                             onClose={onClose}
                           />
                         )}

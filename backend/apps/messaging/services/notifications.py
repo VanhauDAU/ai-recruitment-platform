@@ -14,6 +14,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
 from apps.accounts.services import is_account_accessible
+from apps.applications.services import review_stage_path
 from apps.candidates.models import CandidateNotification
 from apps.candidates.services import emit_candidate_notification
 from apps.employers.models import EmployerNotification, recruiter_on_duty
@@ -251,7 +252,7 @@ def notify_review_submitted(interview, review, author):
             actor=author,
             subject_public_id=interview.public_id,
             metadata={'application_public_id': interview.application.public_id},
-            action_path=interview_review_path(interview),
+            action_path=review_stage_path(interview.application, interview),
         )
 
 

@@ -160,6 +160,8 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
             recipient=self.recruiter, event_type='interview_review_submitted'
         )
         self.assertEqual(submitted.count(), 1)
+        # Bấm thông báo mở chi tiết đánh giá của đúng vòng này.
+        self.assertTrue(submitted.get().action_path.endswith(f'&tab=reviews&stage={self.itv}'))
         self.assertEqual(self.score(self.outsider).status_code, 404)
 
     def test_interviewers_see_other_cards_only_after_sending_their_own(self):

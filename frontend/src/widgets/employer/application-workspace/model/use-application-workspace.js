@@ -160,6 +160,7 @@ export default function useApplicationWorkspace() {
 
   const openApplication = (application, tab) => updateParams((next) => {
     next.set('application', application.public_id)
+    next.delete('stage')
     if (tab && tab !== 'info') next.set('tab', tab)
     else next.delete('tab')
   }, selectedPublicId
@@ -169,7 +170,7 @@ export default function useApplicationWorkspace() {
 
   function closeApplication() {
     if (location.state?.applicationDrawer) navigate(-1)
-    else updateParams((next) => ['application', 'tab'].forEach((key) => next.delete(key)))
+    else updateParams((next) => ['application', 'tab', 'stage'].forEach((key) => next.delete(key)))
   }
 
   const siblingIndex = applications.findIndex((item) => item.public_id === selectedPublicId)
@@ -217,6 +218,7 @@ export default function useApplicationWorkspace() {
     openApplication,
     closeApplication,
     setTab: (tab) => updateParams((next) => {
+      next.delete('stage')
       if (tab === 'info') next.delete('tab')
       else next.set('tab', tab)
     }, { replace: true, state: location.state }),
