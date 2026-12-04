@@ -59,6 +59,9 @@ DEFAULT_FROM_EMAIL = (
     config('DEFAULT_FROM_EMAIL', default='') or f'{EMAIL_FROM_NAME} <{EMAIL_FROM_ADDRESS}>'
 )
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+# Không gửi tới tên miền dành riêng (.local, .test, example.com…): dữ liệu demo dùng
+# chúng, gửi qua SMTP thật chỉ tốn hạn mức và bị dội lại (common.email).
+EMAIL_SKIP_RESERVED_DOMAINS = True
 
 # URL frontend để dựng link xác thực trong email.
 FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:5173')
