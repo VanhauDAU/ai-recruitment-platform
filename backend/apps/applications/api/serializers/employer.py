@@ -73,7 +73,6 @@ class ApplicationSerializer(serializers.ModelSerializer):
             'in_talent_pool',
             'mass_apply_signal',
             'employer_note',
-            'employer_rating',
             'applied_at',
             'submission_number',
             'candidate_open_jobs',
@@ -156,10 +155,7 @@ class PreviousSubmissionSerializer(serializers.ModelSerializer):
 
 
 class ApplicationAssessmentSerializer(serializers.Serializer):
-    employer_note = serializers.CharField(required=False, allow_blank=True, max_length=5000)
-    employer_rating = serializers.IntegerField(
-        required=False, allow_null=True, min_value=1, max_value=5
-    )
+    employer_note = serializers.CharField(allow_blank=True, max_length=5000)
 
 
 class ApplicationStatusDecisionSerializer(serializers.Serializer):

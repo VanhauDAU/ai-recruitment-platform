@@ -12,4 +12,5 @@
 {% endfor %}{% endif %}
 {% blocktranslate trimmed with url=campaign_url %}Xem chi tiết: {{ url }}{% endblocktranslate %}
 
-{% translate "Tắt email này trong Cài đặt tài khoản > Cài đặt > Thông báo." %}
+{% blocktranslate trimmed with url=email_settings_url %}Quản lý email & thông báo: {{ url }}{% endblocktranslate %}
+{% include "emails/_signature.txt" %}

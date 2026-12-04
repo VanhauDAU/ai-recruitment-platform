@@ -141,6 +141,7 @@ function InterviewerPicker({ value, onChange }) {
  * - `target`: `{ application }` (the server opens the conversation) or `{ conversation }`
  *   (a Connect conversation object, the card lands in its thread).
  * - `mode`: create | reschedule | edit; `previous` is the interview being moved or edited.
+ * - `initialDate` (`YYYY-MM-DD`): day picked on the month calendar, 09:00 suggested.
  * - `onStatusOnly`: when moving to "Phỏng vấn" without a time yet ("Chỉ chuyển trạng thái").
  */
 export default function ScheduleInterviewModal({
@@ -150,6 +151,7 @@ export default function ScheduleInterviewModal({
   candidateName = '',
   jobTitle = '',
   roundNumber = 0,
+  initialDate = '',
   onStatusOnly,
   onDone,
   onClose,
@@ -158,7 +160,7 @@ export default function ScheduleInterviewModal({
   const openConnect = useOpenConnect('employer')
   const formId = useId()
   const editing = mode === 'edit'
-  const [values, setValues] = useState(() => initialInterviewValues({ previous, mode, roundNumber }))
+  const [values, setValues] = useState(() => initialInterviewValues({ previous, mode, roundNumber, initialDate }))
   const [errors, setErrors] = useState({})
   const [today] = useState(() => toDateInput(new Date()))
   const setValue = (key) => (value) => setValues((current) => ({ ...current, [key]: value }))

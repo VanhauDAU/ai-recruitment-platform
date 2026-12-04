@@ -6,6 +6,7 @@ reaches the candidate only after ``candidate_status_notification_delay()``; unti
 then the recruiter may undo it and a newer decision replaces the older notice.
 """
 
+from datetime import timedelta
 from http import HTTPStatus
 
 from django.db import transaction
@@ -23,6 +24,7 @@ from apps.candidates.services import (
 )
 
 from ..models import Application, ApplicationStatusHistory
+from ..signals import application_closed
 from .locking import lock_recruiter_application
 from .policy import (
     auto_rejection_email_grace,
@@ -200,6 +202,13 @@ def change_application_status(application, *, changed_by, status, notify_now=Fal
     _record_status_activity(
         application, actor=changed_by, from_status=previous_status, to_status=status
     )
+    if status in Application.TERMINAL_STATUSES:
+        # Vòng phỏng vấn chưa diễn ra bị hủy khi quyết định chốt (hết cửa sổ hoàn tác).
+        application_closed.send(
+            sender=Application,
+            application=application,
+            delay=timedelta(0) if notify_now else candidate_status_notification_delay(),
+        )
     return application, notice
 
 
@@ -333,24 +342,15 @@ def undo_latest_status_change(application, *, changed_by):
     return application
 
 
-_UNSET = object()
-
-
 @transaction.atomic
-def update_application_assessment(
-    application, *, changed_by, employer_note=_UNSET, employer_rating=_UNSET
-):
-    """Save the private note/rating; never a status change, never a notice."""
+def update_application_assessment(application, *, changed_by, employer_note):
+    """Save the recruiter's private note; never a status change, never a notice.
+
+    The score lives on the recruiter's screening scorecard (ADR-0043)."""
     application = lock_recruiter_application(application, changed_by=changed_by)
-    changes = {
-        field: value
-        for field, value in (('employer_note', employer_note), ('employer_rating', employer_rating))
-        if value is not _UNSET
-    }
-    for field, value in changes.items():
-        setattr(application, field, value)
-    if changes:
-        application.save(update_fields=[*changes, 'updated_at'])
+    if application.employer_note != employer_note:
+        application.employer_note = employer_note
+        application.save(update_fields=['employer_note', 'updated_at'])
     return application
 
 

@@ -149,22 +149,22 @@ class CompanyMemberSerializer(serializers.ModelSerializer):
         """Same rules as the removal service, read from the list annotations."""
         if self._is_manager(obj):
             return [gettext('Hãy chuyển quyền quản lý trước khi rời vai trò này')]
-        found = {
-            'ACTIVE_JOBS_EXIST': obj.active_job_count,
-            'OPEN_CAMPAIGNS_EXIST': obj.open_campaign_count,
-            'COMPLIANCE_HOLDS_EXIST': obj.has_compliance_hold,
-        }
+        # Tin và chiến dịch không chặn nữa: hộp thoại gỡ bắt chọn người nhận bàn giao (ADR-0043).
+        found = {'COMPLIANCE_HOLDS_EXIST': obj.has_compliance_hold}
         return [str(MEMBER_REMOVAL_BLOCKERS[code]) for code, present in found.items() if present]
 
 
 class FormerCompanyMemberSerializer(serializers.ModelSerializer):
-    """Someone who left the company but still holds jobs or campaigns there."""
+    """Someone who left the company (or whose account is locked) but still holds jobs or
+    campaigns there."""
 
     member_id = serializers.CharField(source='public_id', read_only=True)
     display_name = serializers.SerializerMethodField()
     avatar_url = serializers.SerializerMethodField()
     email_masked = serializers.SerializerMethodField()
     left_at = serializers.DateTimeField(read_only=True)
+    # Còn ở công ty nhưng tài khoản bị khóa/ngừng hoạt động (ADR-0043).
+    still_member = serializers.BooleanField(read_only=True)
     job_count = serializers.IntegerField(read_only=True)
     active_job_count = serializers.IntegerField(read_only=True)
     unanswered_application_count = serializers.IntegerField(read_only=True)
@@ -179,6 +179,7 @@ class FormerCompanyMemberSerializer(serializers.ModelSerializer):
             'position_title',
             'email_masked',
             'left_at',
+            'still_member',
             'job_count',
             'active_job_count',
             'unanswered_application_count',

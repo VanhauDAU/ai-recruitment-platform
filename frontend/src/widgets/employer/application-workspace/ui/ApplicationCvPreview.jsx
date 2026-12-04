@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { applicationKeys, getApplicationCvFile } from '@/entities/application/application'
 import { CvDocumentPreview, UploadedCvPages } from '@/entities/cv/cv'
 import { DownloadApplicationCvButton } from '@/features/employer/candidate/download-application-cv'
-import { ShareApplicationReviewButton } from '@/features/employer/candidate/share-application-review'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { Alert, Button, EmptyState, IconButton, LoadingState, Segmented, SkeletonText } from '@/shared/ui/core'
@@ -93,12 +92,8 @@ export default function ApplicationCvPreview({
       >
         {(!readOnly || zoomable) && (
           <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2" role="toolbar" aria-label={m.employer_workspace_app_cv_actions()}>
-            {!readOnly && (
-              <>
-                <DownloadApplicationCvButton publicId={selectedPublicId} candidateName={candidateName} sourceFile={sourceFile} />
-                <ShareApplicationReviewButton publicId={selectedPublicId} candidateName={candidateName} jobTitle={selectedApplication?.job_title || ''} />
-              </>
-            )}
+            {/* "Mời đánh giá" nằm ở tab Đánh giá (ADR-0043). */}
+            {!readOnly && <DownloadApplicationCvButton publicId={selectedPublicId} candidateName={candidateName} sourceFile={sourceFile} />}
             {zoomable && <ZoomControls zoom={zoom} />}
           </div>
         )}

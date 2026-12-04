@@ -5,4 +5,4 @@
 {% blocktranslate trimmed with url=action_url %}Cập nhật kết quả: {{ url }}{% endblocktranslate %}
 
 {% blocktranslate trimmed with url=email_settings_url %}Quản lý email & thông báo: {{ url }}{% endblocktranslate %}
-— {{ site_name }}
+{% include "emails/_signature.txt" %}

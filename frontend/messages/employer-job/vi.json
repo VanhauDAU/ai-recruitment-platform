@@ -553,5 +553,15 @@
   "employer_job_select_placeholder": "Chọn tin tuyển dụng",
   "employer_job_list_csv_code": "Mã tin",
   "employer_job_list_export_scope": "Xuất Excel {count} tin của trang {page}",
-  "employer_job_review_private": "CV và thông tin ứng viên chỉ dùng để đánh giá cho {company}. Vui lòng không chuyển tiếp link này."
+  "employer_job_review_private": "CV và thông tin ứng viên chỉ dùng để đánh giá cho {company}. Vui lòng không chuyển tiếp link này.",
+  "employer_job_review_tab_profile": "Thông tin hồ sơ",
+  "employer_job_review_tab_ai": "Đánh giá AI",
+  "employer_job_review_tab_job": "Thông tin tuyển dụng",
+  "employer_job_review_tabs_aria": "Nội dung hồ sơ cần đánh giá",
+  "employer_job_review_job_salary": "Mức lương",
+  "employer_job_review_job_experience": "Kinh nghiệm",
+  "employer_job_review_job_deadline": "Hạn nộp",
+  "employer_job_review_job_location": "Địa điểm",
+  "employer_job_review_job_empty": "Tin chưa có mô tả chi tiết.",
+  "employer_job_review_load_failed": "Chưa mở được trang đánh giá"
 }

@@ -26,7 +26,14 @@ from .compliance import (
 from .domain_claim import CompanyDomainClaim, CompanyDomainClaimEvent
 from .dpa import EmployerDpaAcceptance
 from .evidence import CompanyDocument, CompanyTaxLookupEvidence
-from .membership import CompanyJoinRequest, EmployerCompanyLinkEvent, RecruiterProfile
+from .membership import (
+    CompanyJoinRequest,
+    EmployerCompanyLinkEvent,
+    RecruiterProfile,
+    company_colleagues,
+    recruiter_company_role,
+    recruiter_on_duty,
+)
 from .notifications import (
     EmployerActivity,
     EmployerNotification,
@@ -78,6 +85,9 @@ __all__ = [
     'Industry',
     'PhoneOtp',
     'RecruiterProfile',
+    'company_colleagues',
+    'recruiter_company_role',
+    'recruiter_on_duty',
     'EmployerCompanyLinkEvent',
     'EmployerActivity',
     'EmployerNotification',

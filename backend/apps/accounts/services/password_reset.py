@@ -5,17 +5,16 @@ import secrets
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.utils.html import escape
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from rest_framework.exceptions import ValidationError as DRFValidationError
 
 from apps.accounts.services.token_cache import atomic_pop
-from apps.sitecontent.selectors import email_brand_color, get_string_setting
+from apps.sitecontent.selectors import get_string_setting, interpolate_html, render_message_email
 from common.i18n import recipient_language
 
 from ..models import AuthEmailJob, User
-from .mailing import frontend_link, send_html_email
+from .mailing import frontend_link, portal_email_context, security_footer, send_html_email
 from .refresh_cookies import PORTAL_ROLE_BY_NAME
 from .tokens import revoke_refresh_tokens
 
@@ -221,7 +220,6 @@ def _password_reset_content(user, recipient, link):
     portal_label = (
         _('Quản trị') if is_admin else _('Nhà tuyển dụng') if is_employer else _('Ứng viên')
     )
-    accent_color = '#0369a1' if is_admin else email_brand_color()
     values = {
         'portal': portal_label,
         'site_name': site_name,
@@ -229,7 +227,6 @@ def _password_reset_content(user, recipient, link):
         'email': recipient,
         'minutes': minutes,
     }
-    html_values = {key: escape(str(value)) for key, value in values.items()}
     validity = _('Liên kết có hiệu lực trong %(minutes)s phút và chỉ dùng được một lần.') % values
     subject = _('Đặt lại mật khẩu tài khoản %(portal)s %(site_name)s') % values
     text = (
@@ -243,19 +240,32 @@ def _password_reset_content(user, recipient, link):
         + ' '
         + _('Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này.')
     )
-    request_line = (
-        _(
-            'Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản %(portal)s '
-            '<strong>%(email)s</strong>.'
-        )
-        % html_values
+    return (
+        subject,
+        *render_message_email(
+            text,
+            **portal_email_context(user),
+            title=subject,
+            preheader=validity,
+            heading=_('Đặt lại mật khẩu tài khoản %(portal)s') % values,
+            greeting=interpolate_html(_('Xin chào <strong>%(name)s</strong>,'), values),
+            paragraphs=[
+                interpolate_html(
+                    _(
+                        'Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản %(portal)s '
+                        '<strong>%(email)s</strong>.'
+                    ),
+                    values,
+                )
+            ],
+            action_url=link,
+            action_label=_('Tạo mật khẩu mới'),
+            link_fallback=True,
+            notice={
+                'body': validity
+                + ' '
+                + _('Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này.'),
+            },
+            footer_reason=security_footer(),
+        ),
     )
-    html = f'''<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;color:#111">
-      <h2 style="color:{accent_color}">{_('Đặt lại mật khẩu tài khoản %(portal)s') % html_values}</h2>
-      <p>{_('Xin chào <strong>%(name)s</strong>,') % html_values}</p>
-      <p>{request_line}</p>
-      <p style="text-align:center;margin:28px 0"><a href="{link}" style="background:{accent_color};color:#fff;text-decoration:none;padding:12px 28px;border-radius:9999px;font-weight:bold;display:inline-block">{_('Tạo mật khẩu mới')}</a></p>
-      <p style="font-size:13px;color:#666">{_('Hoặc mở liên kết:')} <br>{link}</p>
-      <p style="font-size:12px;color:#999">{validity}</p>
-    </div>'''
-    return subject, text, html

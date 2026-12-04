@@ -115,7 +115,7 @@ class CandidateJobDigestDeliveryTests(TestCase):
         self.assertIn('Hello Ứng viên Digest,', email['text'])
         self.assertIn('ProCV has 1 new job for you:', email['text'])
         self.assertIn('Salary: Negotiable', email['text'])
-        self.assertIn('This is an automated email from ProCV.', email['text'])
+        self.assertIn('The ProCV team', email['text'])
         self.assertIn('<html lang="en">', email['html'])
         self.assertIn('There is 1 new job matching the alerts you turned on.', email['html'])
         self.assertIn('Manage job alerts', email['html'])

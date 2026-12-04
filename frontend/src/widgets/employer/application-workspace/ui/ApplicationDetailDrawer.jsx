@@ -15,11 +15,10 @@ import { formatDate } from '@/shared/lib/format'
 import { Avatar, IconButton, LoadingState, Menu, Sheet, SheetTitle, SkeletonText, Tabs } from '@/shared/ui/core'
 import { candidateNameOf } from '../model/application-workspace'
 import { canScheduleInterview, useApplicationInterviews } from '../model/interview-rounds'
-import ApplicationAssessmentSection from './ApplicationAssessmentSection'
 import ApplicationInfoTab from './ApplicationInfoTab'
 import ApplicationInterviewsTab from './ApplicationInterviewsTab'
 import ApplicationJobHistoryTab from './ApplicationJobHistoryTab'
-import ApplicationReviewsSection from './ApplicationReviewsSection'
+import ApplicationReviewsTab from './ApplicationReviewsTab'
 import InterviewBadge from './InterviewBadge'
 
 // Tab Đánh giá AI tải khi mở, dùng chung chunk với Sheet mức phù hợp ở trang tin/chiến dịch.
@@ -61,8 +60,8 @@ function SiblingNav({ workspace, tab }) {
 
 /**
  * Chi tiết hồ sơ trên Sheet phủ vùng nội dung: đầu Sheet gọn (tên, trạng thái, tin, vài dữ
- * kiện chính, ‹ ›, menu thêm), dưới là các tab Thông tin, Đánh giá AI, Lịch sử ứng tuyển, Nhận
- * xét, Phỏng vấn.
+ * kiện chính, ‹ ›, menu thêm), dưới là các tab Thông tin, Đánh giá AI, Lịch sử ứng tuyển, Đánh
+ * giá (phiếu, người chấm, ghi chú riêng), Phỏng vấn.
  */
 export default function ApplicationDetailDrawer({ workspace }) {
   const { activeTab, previousApplication, nextApplication, scheduleInterview } = workspace
@@ -133,15 +132,10 @@ export default function ApplicationDetailDrawer({ workspace }) {
       label: m.employer_workspace_app_tab_history(),
       content: <ApplicationJobHistoryTab application={application} onOpen={(item) => workspace.openApplication(item)} />,
     },
-    {
-      value: 'comments',
-      label: m.employer_workspace_app_tab_comments(),
-      content: (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-          <ApplicationReviewsSection publicId={selectedPublicId} />
-          {application && <ApplicationAssessmentSection key={selectedPublicId} application={application} />}
-        </div>
-      ),
+    application && {
+      value: 'reviews',
+      label: m.employer_workspace_app_tab_reviews(),
+      content: <ApplicationReviewsTab application={application} candidateName={candidateName} />,
     },
     application && {
       value: 'interviews',
@@ -149,7 +143,9 @@ export default function ApplicationDetailDrawer({ workspace }) {
       content: <ApplicationInterviewsTab application={application} candidateName={candidateName} onSchedule={scheduleInterview} />,
     },
   ].filter(Boolean)
-  const tab = tabs.some((item) => item.value === activeTab) ? activeTab : 'info'
+  // `?tab=comments` (link cũ) mở tab Đánh giá đã gộp.
+  const wanted = activeTab === 'comments' ? 'reviews' : activeTab
+  const tab = tabs.some((item) => item.value === wanted) ? wanted : 'info'
   const facts = [
     snapshot?.contact_email || application?.candidate_email || m.employer_workspace_app_no_email(),
     snapshot?.contact_phone,

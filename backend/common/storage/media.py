@@ -147,6 +147,14 @@ def media_url_from_value(value, request=None):
     return media_public_url(storage_path, request=request) if storage_path else value
 
 
+def absolute_media_url(value):
+    """URL tuyệt đối của storage key hoặc đường dẫn tương đối (email đọc ngoài web)."""
+    url = media_url_from_value(value) if value else ''
+    if not url or url.startswith(('http://', 'https://')):
+        return url
+    return f'{settings.FRONTEND_URL.rstrip("/")}/{url.lstrip("/")}'
+
+
 def delete_local_media_url(value):
     """Xoá file nội bộ được tham chiếu bởi storage key hoặc URL legacy."""
     storage_path = media_storage_path(value)

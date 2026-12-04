@@ -15,11 +15,17 @@ from .announcements import (
     revision_targets_request,
 )
 from .banners import active_banners, admin_banners
+from .emails import (
+    email_brand_context,
+    email_context,
+    interpolate_html,
+    render_email,
+    render_message_email,
+)
 from .links import resolve_link_group_items, resolved_link_groups
 from .settings import (
     approved_employer_verification_required,
     business_emails_enabled,
-    email_brand_color,
     email_branding,
     email_sender,
     get_bool_setting,
@@ -48,8 +54,12 @@ __all__ = [
     'admin_announcement_detail_queryset',
     'admin_announcements_queryset',
     'business_emails_enabled',
-    'email_brand_color',
+    'email_brand_context',
     'email_branding',
+    'email_context',
+    'interpolate_html',
+    'render_email',
+    'render_message_email',
     'email_sender',
     'get_bool_setting',
     'get_int_setting',

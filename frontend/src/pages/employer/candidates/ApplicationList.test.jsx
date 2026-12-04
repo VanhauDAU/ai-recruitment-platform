@@ -172,6 +172,13 @@ describe('EmployerApplicationList', () => {
     mocks.getApplicationReviews.mockResolvedValue({
       summary: { total: 1, average_rating: 4, by_recommendation: { strong_yes: 0, yes: 1, no: 0, strong_no: 0 } },
       results: [{ reviewer_name: 'Anh Minh', recommendation: 'yes', recommendation_label: 'Nên tuyển', rating: 4, strengths: 'SQL tốt', concerns: '', submitted_at: '2026-07-22T10:00:00+07:00', updated_at: '2026-07-22T10:00:00+07:00' }],
+      screening: {
+        summary: { total: 1, average_rating: 4, by_recommendation: { yes: 1 } },
+        mine: { recommendation: 'yes', recommendation_label: 'Nên tuyển', rating: 4 },
+        members: [{ public_id: 'u_me', name: 'Hậu', access: 'organizer', reviewed: true, is_me: true }],
+        links: [],
+        actions: { review: true, invite_reviewers: true, proxy_review: true },
+      },
     })
   })
 
@@ -206,7 +213,6 @@ describe('EmployerApplicationList', () => {
     expect(within(decisions).getAllByRole('button')).toHaveLength(4)
     expect(within(preview).getByRole('heading', { name: 'CV Frontend 2026' })).toBeVisible()
     expect(within(preview).getByRole('button', { name: /Tải PDF/ })).toBeEnabled()
-    expect(within(preview).getByRole('button', { name: /Mời đánh giá/ })).toBeEnabled()
     expect(await screen.findByTestId('canonical-cv-preview')).toBeVisible()
     expect(await within(inspector).findByText(/Đã báo ứng viên/)).toBeVisible()
     expect(within(inspector).getByText('Em mong được phỏng vấn.')).toBeVisible()
@@ -292,21 +298,22 @@ describe('EmployerApplicationList', () => {
     await waitFor(() => expect(mocks.decideApplicationStatuses).toHaveBeenCalledWith(['app_1', 'app_2'], 'shortlisted'))
   })
 
-  it('saves only the private note and rating from the comments tab', async () => {
+  it('opens the old comments link on the reviews tab and autosaves the private note', async () => {
     const user = userEvent.setup()
     mocks.updateApplicationAssessment.mockImplementation(async (publicId, payload) => ({ ...APPLICATIONS[0], ...payload }))
     renderPage('/tuyendung/app/ho-so-ung-tuyen?job=jb_1&application=app_1&tab=comments')
 
     const inspector = await screen.findByRole('dialog')
-    expect(await within(inspector).findByText('Anh Minh')).toBeVisible()
-    const note = await within(inspector).findByLabelText('Ghi chú nội bộ')
+    // Tab Đánh giá gộp phiếu và ghi chú: dòng Sàng lọc có phiếu của tôi và nút mời.
+    expect(await within(inspector).findByText('Sàng lọc hồ sơ')).toBeVisible()
+    expect(within(inspector).getByRole('button', { name: 'Mời đánh giá' })).toBeVisible()
+    const note = within(inspector).getByRole('textbox', { name: 'Ghi chú riêng' })
     await user.clear(note)
     await user.type(note, 'Mời phỏng vấn vòng kỹ thuật')
-    await user.click(within(inspector).getByRole('button', { name: 'Lưu đánh giá' }))
+    await user.tab()
 
-    await waitFor(() => expect(mocks.updateApplicationAssessment).toHaveBeenCalledWith('app_1', {
+    await waitFor(() => expect(mocks.updateApplicationAssessment).toHaveBeenLastCalledWith('app_1', {
       employer_note: 'Mời phỏng vấn vòng kỹ thuật',
-      employer_rating: 4,
     }))
   })
 

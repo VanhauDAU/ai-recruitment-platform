@@ -18,7 +18,6 @@ const INTERVIEW = {
   application_public_id: 'app_1',
   display_status: 'done',
   interviewers: [{ public_id: 'u_lan', name: 'Lan' }],
-  evaluators: [],
   reviews: { count: 1, mine: false },
   actions: {},
 }
@@ -41,11 +40,14 @@ function board(overrides = {}) {
     mine: null,
     hidden_count: 0,
     members: [
-      { public_id: 'u_me', name: 'Hậu', access: 'organizer', reviewed: false, is_me: true },
-      { public_id: 'u_lan', name: 'Lan', access: 'interviewer', reviewed: false, is_me: false },
+      { public_id: 'u_me', name: 'Hậu', email: 'hau@example.com', position: 'HR', access: 'organizer', reviewed: false, is_me: true },
+      { public_id: 'u_lan', name: 'Lan', email: 'lan@example.com', position: 'Tech lead', access: 'interviewer', reviewed: false, is_me: false },
     ],
-    links: [{ public_id: 'rvl_1', reviewer_name: 'Anh Tuấn', email: 'tuan@example.com', status: 'active', has_review: true }],
-    actions: { proxy_review: true },
+    links: [
+      { public_id: 'rvl_1', reviewer_name: 'Anh Tuấn', email: 'tuan@example.com', status: 'active', has_review: true, open_count: 1 },
+      { public_id: 'rvl_2', reviewer_name: 'Mai', recipient: 'u_mai', recipient_position: 'HR', email: '', status: 'active', has_review: false, url: 'https://procv.site/tuyendung/d/abc' },
+    ],
+    actions: { proxy_review: true, manage: true },
     ...overrides,
   }
 }
@@ -68,20 +70,41 @@ describe('RoundReviewsSummary', () => {
     api.getInterviewReviews.mockResolvedValue(board())
     renderUi(<RoundReviewsSummary interview={INTERVIEW} roundLabel="Vòng 1" />)
 
-    // Dòng tóm tắt gọn: tiến độ, số phiếu theo đề xuất; chi tiết ở popup.
-    expect(await screen.findByText('1/3 đã đánh giá')).toBeInTheDocument()
-    expect(screen.getByText('Nên tuyển 1')).toBeInTheDocument()
+    // Thẻ vòng: ba ô có nhãn (đã chấm, điểm trung bình, đề xuất); chi tiết ở popup.
+    expect(await screen.findByText('1/4 người')).toBeInTheDocument()
+    expect(screen.getByText('Nên tuyển · 1')).toBeInTheDocument()
     expect(screen.queryByText('Nắm vững Django')).not.toBeInTheDocument()
 
     const dialog = await openDetails(user)
     expect(await within(dialog).findByText('Nắm vững Django')).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Người chấm (3)' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Người chấm (4)' }))
+    // Mỗi người chấm có vai trò · chức danh và email/link để không nhầm người trùng tên.
     const lan = within(dialog).getByText('Lan').closest('li')
-    const me = within(dialog).getByText('Hậu').closest('li')
+    expect(lan).toHaveTextContent('Tech lead')
+    expect(lan).toHaveTextContent('lan@example.com')
+    const me = within(dialog).getByText(/Hậu/).closest('li')
+    expect(me).toHaveTextContent('bạn')
     expect(within(me).queryByRole('button', { name: 'Nhắc' })).not.toBeInTheDocument()
+    // Link của đồng nghiệp sao chép lại được bất cứ lúc nào.
+    const mai = within(dialog).getByText('Mai').closest('li')
+    expect(mai).toHaveTextContent('Đồng nghiệp · link cá nhân · HR')
+    expect(within(mai).getByRole('button', { name: 'Sao chép link' })).toBeInTheDocument()
     await user.click(within(lan).getByRole('button', { name: 'Nhắc' }))
-    await waitFor(() => expect(api.remindInterviewReviewer).toHaveBeenCalledWith('itv_1', { member: 'u_lan' }))
+    await waitFor(() => expect(api.remindInterviewReviewer).toHaveBeenCalledWith('itv_1', 'u_lan'))
     expect(within(dialog).getByRole('button', { name: 'Nhập đánh giá thay' })).toBeInTheDocument()
+  })
+
+  it('lets the organizer copy and remind before the round ends (no proxy review yet)', async () => {
+    const user = userEvent.setup()
+    api.getInterviewReviews.mockResolvedValue(board({ actions: { proxy_review: false, manage: true } }))
+    renderUi(<RoundReviewsSummary interview={INTERVIEW} roundLabel="Vòng 1" />)
+
+    const dialog = await openDetails(user)
+    await user.click(await within(dialog).findByRole('button', { name: 'Người chấm (4)' }))
+    const mai = within(dialog).getByText('Mai').closest('li')
+    expect(within(mai).getByRole('button', { name: 'Sao chép link' })).toBeInTheDocument()
+    expect(within(mai).getByRole('button', { name: 'Nhắc' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Nhập đánh giá thay' })).not.toBeInTheDocument()
   })
 
   it('hides other scorecards and organizer tools from an interviewer who has not scored yet', async () => {
@@ -91,7 +114,7 @@ describe('RoundReviewsSummary', () => {
       results: [],
       hidden_count: 1,
       links: [],
-      actions: { proxy_review: false },
+      actions: { proxy_review: false, manage: false },
     }))
     renderUi(<RoundReviewsSummary interview={INTERVIEW} roundLabel="Vòng 1" />)
 

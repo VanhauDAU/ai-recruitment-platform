@@ -8,6 +8,31 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Làm lại toàn bộ email gửi đi theo một layout chung
+
+- **Một layout cho mọi email** (`sitecontent/templates/emails/`): header có logo và nhãn loại email, thân thư căn lề thống nhất, chữ ký "Trân trọng, Đội ngũ ProCV", chân thư đủ tên site, slogan, địa chỉ, hotline, email hỗ trợ, website, mạng xã hội, lý do nhận email (kèm link quản lý thông báo khi có) và bản quyền. Ít màu: chỉ viền trên và nút dùng màu thương hiệu, còn lại là thang xám; hộp cảnh báo bảo mật có vạch đỏ.
+- **Áp dụng cho cả 22 loại email**: xác thực email ứng viên/NTD, chào mừng, đặt lại mật khẩu (3 cổng), mã tạo mật khẩu, đổi email đăng nhập, đổi trạng thái tài khoản, đăng nhập thiết bị mới, lời mời quản trị, kết quả xác thực NTD, ứng tuyển thành công, cập nhật hồ sơ, hồ sơ mới cho NTD, nhắc kết quả phỏng vấn, mời đánh giá ứng viên, nhắc/kết quả tự động từ chối, lịch phỏng vấn, tin nhắn chưa đọc, báo cáo tuần chiến dịch, gợi ý việc làm. Thông tin chính (mã NTD, thiết bị, IP, thời gian, vị trí, vòng phỏng vấn…) hiện thành bảng; nút căn giữa; email có liên kết quan trọng kèm link dự phòng.
+- **Logo công ty** trong email gửi ứng viên thay mặt NTD (cập nhật hồ sơ, lịch phỏng vấn, tin nhắn, tự động từ chối) và email mời đánh giá; chỉ công ty có người đại diện hợp pháp (cùng điều kiện với tên người gửi). Việc làm trong email có logo công ty.
+- **Logo email PNG**: cấu hình mới `email_logo_url` (mặc định `/images/logo/logo-email.png`) vì Outlook và nhiều ứng dụng thư không hiện WebP/SVG.
+- **Bản chữ thuần** của mọi email có chữ ký liên hệ; sửa lỗi link trong bản chữ bị đổi `&` thành `&amp;`.
+- Gỡ `email_brand_color()`, HTML viết tay trong Python và `candidates/email/_layout.html`; dựng email qua `render_email` / `render_message_email` (`apps.sitecontent.selectors`).
+
+#### Changed — Thống nhất luồng phỏng vấn và đánh giá (ADR-0043)
+
+- **Mọi người chấm là một link cá nhân.** Bỏ "đồng nghiệp chỉ chấm" (`evaluators`). Hộp thoại "Mời đánh giá" chọn *Đánh giá cho* (Hồ sơ hoặc Vòng N) rồi chọn đồng nghiệp và/hoặc người ngoài. Đồng nghiệp nhận thông báo trong app kèm email. Link mới ngắn (`/d/<12 ký tự>`); link cũ vẫn mở được.
+- **Tab "Đánh giá" thay "Bình luận".** Gồm một dòng tổng hợp, một bảng các chặng (Sàng lọc hồ sơ, từng vòng) với tiến độ, điểm trung bình, đề xuất và nút "Xem chi tiết", cùng ô ghi chú riêng. "Đánh giá nội bộ" (sao) chuyển thành *phiếu Sàng lọc của bạn*; migration chuyển dữ liệu cũ rồi bỏ cột `employer_rating`.
+- **Tab Phỏng vấn gọn hơn.** Các nút của thẻ vòng xếp dọc bên phải thẻ; tóm tắt đánh giá của vòng nằm cạnh.
+- **Trang người chấm chia ba tab.** Thông tin hồ sơ, Đánh giá AI, Thông tin tuyển dụng. Số yêu cầu đáp ứng chỉ còn đếm yêu cầu đạt; yêu cầu đạt một phần có nhãn riêng.
+- **Người phụ trách sao chép, nhắc, thu hồi link ngay cả trước buổi** (cờ `actions.manage`). Nút nhập thay vẫn chỉ hiện sau buổi.
+- **Hồ sơ đóng thì vòng sắp tới tự hủy.** Áp dụng khi ứng viên rút, khi NTD chốt Trúng tuyển/Không phù hợp, hoặc khi xóa hồ sơ. Mỗi vòng hủy được thu hồi link, gửi ICS hủy, báo người phỏng vấn và ghi tin hệ thống vào chat.
+- **Gỡ thành viên bắt buộc bàn giao.** Thành viên còn tin, chiến dịch hoặc hồ sơ mở thì hộp thoại gỡ yêu cầu chọn người nhận; API trả `HANDOVER_REQUIRED` khi thiếu. Admin gỡ liên kết dùng cùng quy tắc. Người rời đi bị gỡ khỏi các vòng sắp tới và mất link chấm. Danh sách "Cần bàn giao" có cả tài khoản bị khóa. Chat khóa với lý do "Đang bàn giao" cho tới khi xong.
+- **Lịch phỏng vấn.** Bấm một ngày để đặt lịch ngày đó. Bộ chọn hồ sơ lọc ở server (`status=open`) nên không còn rỗng khi vẫn có hồ sơ mở. Danh sách thêm cột Người tổ chức và Người tham gia. Xuất Excel (`POST /api/employer/interviews/export/`) gồm hai sheet "Lịch phỏng vấn" và "Người đánh giá"; ô "Gửi cho" tạo link chấm cho người nhận.
+- **Sửa lỗi:** đóng panel CV tải lên làm trắng trang (pdfjs 6 không còn `PDFDocumentProxy.destroy()`).
+- **Thông báo mời đánh giá mở tab mới.** Thông báo "Mời bạn đánh giá hồ sơ/buổi phỏng vấn" mở trang chấm ở tab mới, dù bấm từ chuông, trang Thông báo hay toast realtime. Bạn vẫn ở lại workspace.
+- **Link chấm hiện thời hạn còn lại.** Có nhãn "Còn 6 ngày" / "Còn 5 giờ" ở trang người chấm (cạnh ngày hết hạn) và ở danh sách người chấm trong popup đánh giá. Còn dưới một ngày thì nhãn đổi màu cảnh báo.
+- **Mở lại link chấm không còn báo nhầm "không còn hiệu lực".** Trang người chấm chỉ báo link hỏng khi máy chủ trả 404. Quá lượt (429), mất mạng hay lỗi máy chủ thì hiện đúng lỗi kèm nút "Thử lại". Throttle tách đọc (`application_review`, 600/giờ theo IP) và gửi phiếu (`application_review_submit`, 60/giờ); trước đó 60/giờ dùng chung cho mở trang, tải CV và gửi phiếu nên dễ hết lượt.
+- **Sidebar NTD thu gọn mặc định.** "Quản lý CV" và "Nguồn ứng viên" đóng khi vào trang; chỉ nhóm chứa trang đang xem tự mở. Gỡ prop `openAll` của `NavMenu`.
+
 #### Changed — Popup chi tiết đánh giá và bộ chọn đồng nghiệp gọn hơn
 
 - **Popup "Đánh giá Vòng N" làm lại.** Một khối điểm trung bình, tiến độ và thanh phân bố đề xuất; hai mục "Phiếu" / "Người chấm" thay cho danh sách dài; mỗi phiếu có avatar, nguồn, giờ, điểm mạnh/điểm cần lưu ý. Bỏ nút "Đóng" thừa.

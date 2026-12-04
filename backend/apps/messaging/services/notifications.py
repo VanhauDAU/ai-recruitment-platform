@@ -9,18 +9,22 @@ from datetime import UTC
 
 from django.conf import settings
 from django.db import transaction
-from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
 from apps.accounts.services import is_account_accessible
 from apps.candidates.models import CandidateNotification
-from apps.candidates.services import email_brand_context, emit_candidate_notification
-from apps.employers.models import EmployerNotification
-from apps.employers.selectors import email_sender_company_name
+from apps.candidates.services import emit_candidate_notification
+from apps.employers.models import EmployerNotification, recruiter_on_duty
+from apps.employers.selectors import email_company_card
 from apps.employers.services import emit_employer_event
-from apps.sitecontent.selectors import business_emails_enabled, email_sender
+from apps.sitecontent.selectors import (
+    business_emails_enabled,
+    email_brand_context,
+    email_sender,
+    render_email,
+)
 from common.email import send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path
@@ -35,6 +39,8 @@ EMPLOYER_CONNECT_PATH = employer_app_path('/procv-connect')
 CANDIDATE_INTERVIEWS_PATH = '/tai-khoan/lich-phong-van'
 EMPLOYER_INTERVIEWS_PATH = employer_app_path('/lich-phong-van')
 EMPLOYER_APPLICATIONS_PATH = employer_app_path('/ho-so-ung-tuyen')
+CANDIDATE_EMAIL_SETTINGS_PATH = '/tai-khoan/cai-dat-nhan-email'
+EMPLOYER_EMAIL_SETTINGS_PATH = employer_app_path('/thong-bao')
 
 
 def conversation_path(conversation, role):
@@ -128,6 +134,12 @@ INTERVIEWER_MESSAGES = {
 }
 
 
+def on_duty(users, interview):
+    """Chỉ người còn ở công ty của buổi hẹn và tài khoản còn hoạt động (ADR-0043)."""
+    company_id = interview.conversation.company_id
+    return [user for user in users if recruiter_on_duty(user, company_id)]
+
+
 def notify_interviewers(interview, users, *, event, actor=None):
     """Báo đồng nghiệp được mời phỏng vấn; họ xem buổi hẹn trên trang lịch phỏng vấn."""
     conversation = interview.conversation
@@ -136,7 +148,7 @@ def notify_interviewers(interview, users, *, event, actor=None):
         if event == 'assigned'
         else EmployerNotification.EventType.INTERVIEW_UPDATED
     )
-    for user in users:
+    for user in on_duty(users, interview):
         with recipient_language(user):
             message = str(INTERVIEWER_MESSAGES[event]) % {
                 'actor': (actor.full_name or actor.email) if actor else '',
@@ -155,6 +167,29 @@ def notify_interviewers(interview, users, *, event, actor=None):
             subject_public_id=interview.public_id,
             action_path=interview_path(interview, None),
         )
+
+
+def notify_member_left(interview, organizer, member):
+    """Người phỏng vấn rời công ty: người tổ chức biết để mời người khác."""
+    conversation = interview.conversation
+    with recipient_language(organizer):
+        message = _(
+            '%(member)s đã rời công ty nên không còn phỏng vấn %(candidate)s (%(job)s) lúc '
+            '%(time)s. Hãy mời người khác nếu cần.'
+        ) % {
+            'member': member.full_name or member.email,
+            'candidate': conversation.candidate.full_name or _('ứng viên'),
+            'job': conversation.job.title,
+            'time': _time_text(interview.starts_at),
+        }
+    emit_employer_event(
+        recipient=organizer,
+        event_type=EmployerNotification.EventType.INTERVIEW_UPDATED,
+        dedupe_key=f'interviewer-left:{interview.public_id}:{member.pk}',
+        message=message,
+        subject_public_id=interview.public_id,
+        action_path=interview_path(interview, Role.RECRUITER),
+    )
 
 
 def interview_review_path(interview):
@@ -253,7 +288,9 @@ def notify_interview_reminder(interview, *, hours):
     )
     recruiter = conversation.job.posted_by
     organizer = [(recruiter, Role.RECRUITER)] if recruiter else []
-    for user, role in [*organizer, *((user, None) for user in interview.interviewers.all())]:
+    people = [*organizer, *((user, None) for user in interview.interviewers.all())]
+    company_id = conversation.company_id
+    for user, role in [item for item in people if recruiter_on_duty(item[0], company_id)]:
         with recipient_language(user):
             message = _('Sắp đến giờ phỏng vấn vị trí %(job)s (%(time)s).') % {
                 'job': conversation.job.title,
@@ -310,28 +347,51 @@ def interview_ics(interview, *, cancelled=False):
     return '\r\n'.join(lines) + '\r\n'
 
 
-def _send(recipient, subject, template, context, attachment=None, on_behalf_of=''):
-    """``on_behalf_of``: tên công ty khi gửi ứng viên thay mặt nhà tuyển dụng."""
+def _portal_context(user):
+    """Nhãn header, trang chủ và trang cài đặt email theo cổng của người nhận."""
+    if user.is_candidate:
+        base = settings.FRONTEND_URL.rstrip('/')
+        return {
+            'header_label': _('Ứng viên'),
+            'home_url': f'{base}/',
+            'email_settings_url': f'{base}{CANDIDATE_EMAIL_SETTINGS_PATH}',
+        }
+    base = settings.EMPLOYER_FRONTEND_URL.rstrip('/')
+    return {
+        'header_label': _('Nhà tuyển dụng'),
+        'home_url': f'{base}{employer_app_path("/tong-quan")}',
+        'email_settings_url': f'{base}{EMPLOYER_EMAIL_SETTINGS_PATH}',
+    }
+
+
+def _send(recipient, subject, template, context, attachment=None, company=None):
+    """``company``: thẻ công ty khi gửi ứng viên thay mặt nhà tuyển dụng (tên người gửi + logo)."""
     with recipient_language(recipient):
         brand = email_brand_context()
-        context = {**context, 'brand': brand, 'site_name': brand['site_name'], 'title': subject}
-        text = render_to_string(f'messaging/email/{template}.txt', context)
-        html = render_to_string(f'messaging/email/{template}.html', context)
+        context = {
+            **context,
+            **_portal_context(recipient),
+            'brand': brand,
+            'title': subject,
+            'company': company,
+        }
+        text = render_email(f'messaging/email/{template}.txt', context)
+        html = render_email(f'messaging/email/{template}.html', context)
         send_html_email(
             subject=f'{subject} · {brand["site_name"]}',
             text=text,
             html=html,
             to=recipient.email,
             attachments=[attachment] if attachment else None,
-            **email_sender(on_behalf_of),
+            **email_sender(company['name'] if company else ''),
         )
 
 
-def _candidate_sender(conversation, role):
+def _candidate_company(conversation, role):
     """Email gửi ứng viên đứng tên công ty; gửi nhà tuyển dụng vẫn là ProCV."""
     if role != Role.CANDIDATE:
-        return ''
-    return email_sender_company_name(conversation.company.public_id)
+        return None
+    return email_company_card(conversation.company.public_id)
 
 
 def send_interview_calendar(interview, *, cancelled=False, recipient_ids=None):
@@ -355,6 +415,8 @@ def send_interview_calendar(interview, *, cancelled=False, recipient_ids=None):
             continue
         if not is_account_accessible(user) or not user.email:
             continue
+        if role != Role.CANDIDATE and not recruiter_on_duty(user, conversation.company_id):
+            continue
         with recipient_language(user):
             subject = (
                 _('Đã hủy lịch phỏng vấn vị trí %(job)s')
@@ -375,7 +437,7 @@ def send_interview_calendar(interview, *, cancelled=False, recipient_ids=None):
                 'action_url': interview_url(interview, role),
             },
             attachment=ics,
-            on_behalf_of=_candidate_sender(conversation, role),
+            company=_candidate_company(conversation, role),
         )
         sent += 1
     return sent
@@ -404,6 +466,6 @@ def send_unread_digest(conversation, role, user, unread):
             'unread': unread,
             'action_url': conversation_url(conversation, role),
         },
-        on_behalf_of=_candidate_sender(conversation, role),
+        company=_candidate_company(conversation, role),
     )
     return True

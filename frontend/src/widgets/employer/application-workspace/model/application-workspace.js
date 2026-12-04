@@ -2,7 +2,8 @@ import { applicationKeys, RECRUITER_APPLICATION_STATUS_LABELS } from '@/entities
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 
-export const DRAWER_TABS = ['info', 'ai', 'history', 'comments', 'interviews']
+// `comments` là tên cũ của `reviews`, vẫn nhận từ link đã gửi.
+export const DRAWER_TABS = ['info', 'ai', 'history', 'reviews', 'comments', 'interviews']
 
 // Ô trạng thái: 6 ô như các danh sách khác; "Đã kết thúc" gộp nhận việc, không phù hợp, đã rút.
 export const STATUS_TILES = [

@@ -10,8 +10,8 @@ from .conversations import (
     start_candidate_conversation,
     start_recruiter_conversation,
 )
+from .interview_export import build_interview_schedule
 from .interview_reviews import (
-    add_evaluators,
     delete_proxy_review,
     end_interview,
     remind_reviewer,
@@ -22,7 +22,11 @@ from .interview_reviews import (
 )
 from .interviews import (
     cancel_interview,
+    close_application_rounds,
+    close_rounds_of_closed_applications,
+    enqueue_close_application_rounds,
     propose_interview,
+    release_departed_member,
     respond_to_interview,
     schedule_interview_for_application,
     update_interview_details,
@@ -49,7 +53,11 @@ __all__ = [
     'remind_reviewer',
     'end_interview',
     'delete_proxy_review',
-    'add_evaluators',
+    'build_interview_schedule',
+    'close_application_rounds',
+    'close_rounds_of_closed_applications',
+    'enqueue_close_application_rounds',
+    'release_departed_member',
     'attachment_max_bytes',
     'cancel_interview',
     'clear_conversation',

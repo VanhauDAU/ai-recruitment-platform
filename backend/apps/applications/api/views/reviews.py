@@ -1,4 +1,5 @@
-"""Review links: recruiter management and the public reviewer page."""
+"""Phiếu đánh giá hồ sơ: mời chấm (link cá nhân), phiếu Sàng lọc, trang công khai cho
+người giữ link (ADR-0043)."""
 
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
@@ -18,6 +19,7 @@ from common.api.throttling import (
     with_default_throttles,
 )
 
+from ...models import Application, ApplicationReview
 from ...selectors import (
     employer_application_queryset,
     recruiter_review_links_queryset,
@@ -27,15 +29,22 @@ from ...services import (
     ReviewLinkRejected,
     ReviewLinkUnavailable,
     ReviewNotOpen,
-    create_review_link,
+    delete_screening_proxy_review,
+    invite_reviewers,
+    link_url,
     open_review_link,
+    recipient_review_link,
+    remind_application_review_link,
     review_link_cv_file,
     review_page_url,
     revoke_review_link,
+    save_screening_proxy_review,
+    save_screening_review,
     submit_review,
 )
 from ..serializers.reviews import (
     ApplicationReviewSerializer,
+    ProxyReviewSerializer,
     ReviewLinkCreateSerializer,
     ReviewLinkSerializer,
     ReviewSubmitSerializer,
@@ -49,14 +58,27 @@ def _application(request, public_id):
     return get_object_or_404(employer_application_queryset(request.user), public_id=public_id)
 
 
+def _round_of(application, round_id):
+    if not round_id:
+        return None
+    interview = application.interviews.filter(public_id=round_id).first()
+    if interview is None:
+        raise ValidationError({'interview': _('Không tìm thấy vòng phỏng vấn.')})
+    return interview
+
+
 @extend_schema(tags=['applications'])
 class RecruiterReviewLinkListCreateView(APIView):
     throttle_classes = with_default_throttles(WriteScopedRateThrottle)
     throttle_scope = 'review_link_create'
     permission_classes = [IsEmployer]
 
+    def get_throttles(self):
+        return [] if self.request.method == 'GET' else super().get_throttles()
+
     @extend_schema(
-        summary='Các link mời đánh giá hồ sơ', responses={200: ReviewLinkSerializer(many=True)}
+        summary='Các link chấm của hồ sơ (sàng lọc và các vòng)',
+        responses={200: ReviewLinkSerializer(many=True)},
     )
     def get(self, request, public_id):
         application = _application(request, public_id)
@@ -64,12 +86,22 @@ class RecruiterReviewLinkListCreateView(APIView):
         return Response(ReviewLinkSerializer(links, many=True).data)
 
     @extend_schema(
-        summary='Tạo link mời đánh giá cho hồ sơ hoặc một vòng phỏng vấn (token chỉ trả về một lần)',
+        summary='Mời chấm hồ sơ hoặc một vòng: đồng nghiệp và/hoặc một người ngoài (link cá nhân)',
         request=ReviewLinkCreateSerializer,
         responses={
             201: inline_serializer(
-                'ReviewLinkCreated',
-                {'link': ReviewLinkSerializer(), 'url': serializers.URLField()},
+                'ReviewInvitationResult',
+                {
+                    'results': inline_serializer(
+                        'ReviewInvitation',
+                        {
+                            'link': ReviewLinkSerializer(),
+                            'url': serializers.URLField(),
+                            'created': serializers.BooleanField(),
+                        },
+                        many=True,
+                    )
+                },
             )
         },
     )
@@ -78,26 +110,29 @@ class RecruiterReviewLinkListCreateView(APIView):
         serializer = ReviewLinkCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = dict(serializer.validated_data)
-        interview = None
-        if round_id := data.pop('interview', ''):
-            interview = application.interviews.filter(public_id=round_id).first()
-            if interview is None:
-                raise ValidationError({'interview': _('Không tìm thấy vòng phỏng vấn.')})
+        interview = _round_of(application, data.pop('interview', ''))
         try:
-            link, raw_token = create_review_link(
-                application, actor=request.user, interview=interview, **data
-            )
+            results = invite_reviewers(application, actor=request.user, interview=interview, **data)
         except ReviewLinkRejected as error:
             raise ValidationError({'detail': str(error)}) from error
         return Response(
-            {'link': ReviewLinkSerializer(link).data, 'url': review_page_url(raw_token)},
+            {
+                'results': [
+                    {
+                        'link': ReviewLinkSerializer(link).data,
+                        'url': review_page_url(raw_token),
+                        'created': created,
+                    }
+                    for link, raw_token, created in results
+                ]
+            },
             status=status.HTTP_201_CREATED,
         )
 
 
 @extend_schema(
     tags=['applications'],
-    summary='Thu hồi link mời đánh giá',
+    summary='Thu hồi link chấm',
     request=None,
     responses={200: ReviewLinkSerializer},
 )
@@ -115,31 +150,218 @@ class RecruiterReviewLinkRevokeView(APIView):
 
 @extend_schema(
     tags=['applications'],
-    summary='Phiếu đánh giá của người được mời và tổng hợp',
-    responses={
-        200: inline_serializer(
-            'ApplicationReviewList',
-            {
-                'summary': serializers.DictField(),
-                'results': ApplicationReviewSerializer(many=True),
-            },
-        )
-    },
+    summary='Nhắc người giữ link chưa chấm (email, thông báo cho đồng nghiệp; một lần mỗi 24 giờ)',
+    request=None,
+    responses={204: None},
 )
-class RecruiterApplicationReviewListView(APIView):
+class RecruiterReviewLinkRemindView(APIView):
+    throttle_classes = with_default_throttles(WriteScopedRateThrottle)
+    throttle_scope = 'review_link_create'
     permission_classes = [IsEmployer]
 
+    def post(self, request, public_id, link_public_id):
+        application = _application(request, public_id)
+        try:
+            remind_application_review_link(
+                application, link_public_id=link_public_id, actor=request.user
+            )
+        except ReviewLinkUnavailable as error:
+            raise Http404 from error
+        except ReviewLinkRejected as error:
+            raise ValidationError({'detail': str(error)}) from error
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _screening_payload(application, reviews, links, viewer):
+    """Mục Sàng lọc: phiếu không gắn vòng, phiếu của chính người phụ trách và link sàng lọc."""
+    screening = [review for review in reviews if review.interview_id is None]
+    mine = next(
+        (
+            review
+            for review in screening
+            if review.source == ApplicationReview.Source.MEMBER and review.author_id == viewer.pk
+        ),
+        None,
+    )
+    open_application = application.status not in Application.TERMINAL_STATUSES
+    owner = application.job.posted_by
+    profile = getattr(owner, 'recruiter_profile', None) if owner else None
+    # Người phụ trách chấm Sàng lọc trong ProCV; người khác chấm qua link cá nhân.
+    members = (
+        [
+            {
+                'public_id': owner.public_id,
+                'name': owner.full_name or owner.email,
+                'email': owner.email,
+                'position': (profile.position_title or '') if profile else '',
+                'access': 'organizer',
+                'reviewed': any(
+                    review.source == ApplicationReview.Source.MEMBER
+                    and review.author_id == owner.pk
+                    for review in screening
+                ),
+                'is_me': owner.pk == viewer.pk,
+            }
+        ]
+        if owner
+        else []
+    )
+    return {
+        'summary': review_summary(screening),
+        'members': members,
+        'results': ApplicationReviewSerializer(screening, many=True).data,
+        'mine': ApplicationReviewSerializer(mine).data if mine else None,
+        'links': ReviewLinkSerializer(
+            [link for link in links if link.interview_id is None], many=True
+        ).data,
+        'actions': {
+            'review': open_application,
+            'invite_reviewers': open_application,
+            'proxy_review': open_application,
+            # Quản lý người chấm (sao chép, nhắc, thu hồi link) không phụ thuộc trạng thái hồ sơ.
+            'manage': owner is not None and owner.pk == viewer.pk,
+        },
+    }
+
+
+@extend_schema(tags=['applications'])
+class RecruiterApplicationReviewListView(APIView):
+    throttle_classes = with_default_throttles(WriteScopedRateThrottle)
+    throttle_scope = 'review_link_create'
+    permission_classes = [IsEmployer]
+
+    def get_throttles(self):
+        return [] if self.request.method == 'GET' else super().get_throttles()
+
+    @extend_schema(
+        summary='Mọi phiếu của hồ sơ, tổng hợp, và mục Sàng lọc (phiếu của tôi, link, nhập thay)',
+        responses={
+            200: inline_serializer(
+                'ApplicationReviewBoard',
+                {
+                    'summary': serializers.DictField(),
+                    'results': ApplicationReviewSerializer(many=True),
+                    'screening': serializers.DictField(),
+                },
+            )
+        },
+    )
     def get(self, request, public_id):
-        reviews = list(recruiter_reviews_queryset(_application(request, public_id)))
+        application = _application(request, public_id)
+        reviews = list(recruiter_reviews_queryset(application))
+        links = list(recruiter_review_links_queryset(application))
         return Response(
             {
                 'summary': review_summary(reviews),
                 'results': ApplicationReviewSerializer(reviews, many=True).data,
+                'screening': _screening_payload(application, reviews, links, request.user),
+            }
+        )
+
+    @extend_schema(
+        summary='HR nhập thay phiếu Sàng lọc',
+        request=ProxyReviewSerializer,
+        responses={201: ApplicationReviewSerializer},
+    )
+    def post(self, request, public_id):
+        application = _application(request, public_id)
+        serializer = ProxyReviewSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        review = save_screening_proxy_review(
+            application, changed_by=request.user, data=serializer.validated_data
+        )
+        return Response(ApplicationReviewSerializer(review).data, status=status.HTTP_201_CREATED)
+
+
+@extend_schema(
+    tags=['applications'],
+    summary='Gửi hoặc sửa phiếu Sàng lọc của chính người phụ trách',
+    request=ReviewSubmitSerializer,
+    responses={200: ApplicationReviewSerializer},
+)
+class RecruiterScreeningReviewView(APIView):
+    permission_classes = [IsEmployer]
+
+    def put(self, request, public_id):
+        application = _application(request, public_id)
+        serializer = ReviewSubmitSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        review = save_screening_review(
+            application, changed_by=request.user, data=serializer.validated_data
+        )
+        return Response(ApplicationReviewSerializer(review).data)
+
+
+@extend_schema(tags=['applications'])
+class RecruiterScreeningProxyReviewView(APIView):
+    permission_classes = [IsEmployer]
+
+    @extend_schema(
+        summary='Sửa phiếu Sàng lọc HR nhập thay',
+        request=ProxyReviewSerializer,
+        responses={200: ApplicationReviewSerializer},
+    )
+    def patch(self, request, public_id, review_id):
+        application = _application(request, public_id)
+        serializer = ProxyReviewSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            review = save_screening_proxy_review(
+                application,
+                changed_by=request.user,
+                data=serializer.validated_data,
+                review_id=review_id,
+            )
+        except ReviewLinkUnavailable as error:
+            raise Http404 from error
+        return Response(ApplicationReviewSerializer(review).data)
+
+    @extend_schema(summary='Xóa phiếu Sàng lọc HR nhập thay', responses={204: None})
+    def delete(self, request, public_id, review_id):
+        application = _application(request, public_id)
+        try:
+            delete_screening_proxy_review(application, changed_by=request.user, review_id=review_id)
+        except ReviewLinkUnavailable as error:
+            raise Http404 from error
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema(tags=['applications'])
+class RecipientReviewLinkView(APIView):
+    """Đồng nghiệp nhận link mở thông báo: trả link chấm cá nhân của họ (ADR-0043)."""
+
+    permission_classes = [IsEmployer]
+
+    @extend_schema(
+        summary='Link chấm mà người gọi là người nhận',
+        responses={
+            200: inline_serializer(
+                'RecipientReviewLink',
+                {
+                    'url': serializers.URLField(),
+                    'candidate_name': serializers.CharField(),
+                    'job_title': serializers.CharField(),
+                    'round_name': serializers.CharField(allow_null=True),
+                },
+            )
+        },
+    )
+    def get(self, request, link_public_id):
+        try:
+            link = recipient_review_link(request.user, link_public_id)
+        except ReviewLinkUnavailable as error:
+            raise Http404 from error
+        application = link.application
+        return Response(
+            {
+                'url': link_url(link),
+                'candidate_name': application.candidate.full_name or '',
+                'job_title': application.job.title,
+                'round_name': link.interview.round_name if link.interview else None,
             }
         )
 
 
-@extend_schema(tags=['applications'])
 class PublicApplicationReviewView(APIView):
     """Bearer endpoint for invited reviewers; bad, expired and revoked links all 404."""
 
@@ -147,6 +369,12 @@ class PublicApplicationReviewView(APIView):
     authentication_classes = []
     throttle_classes = [ClientIPScopedRateThrottle]
     throttle_scope = 'application_review'
+
+    def get_throttles(self):
+        # Gửi phiếu có ngân sách riêng, để mở trang nhiều lần không chặn việc lưu (và ngược lại).
+        if self.request.method == 'PUT':
+            self.throttle_scope = 'application_review_submit'
+        return super().get_throttles()
 
     @extend_schema(
         summary='Người được mời xem CV đã nộp (bản dựng hoặc tệp gốc) và hồ sơ trích xuất',

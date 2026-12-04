@@ -3,7 +3,6 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import InviteReviewDialog from './InviteReviewDialog'
-import ShareApplicationReviewButton from './ShareApplicationReviewButton'
 
 const api = vi.hoisted(() => ({
   getApplicationReviewLinks: vi.fn(),
@@ -13,18 +12,16 @@ const api = vi.hoisted(() => ({
 const interviewApi = vi.hoisted(() => ({
   getInterviews: vi.fn(),
   getInterviewers: vi.fn(),
-  addInterviewEvaluators: vi.fn(),
 }))
 vi.mock('@/entities/application/application', async (importOriginal) => ({ ...(await importOriginal()), ...api }))
 vi.mock('@/entities/messaging/interview', async (importOriginal) => ({ ...(await importOriginal()), ...interviewApi }))
 
-const ACTIVE = {
-  public_id: 'arl_1', interview: null, round_name: null, reviewer_name: 'Anh Minh', email: '', message: '', status: 'active',
-  has_review: false, expires_at: '2026-12-01T10:00:00+07:00', open_count: 2,
+const LINK = {
+  public_id: 'arl_1', interview: null, recipient: null, reviewer_name: 'Anh Minh', email: '', status: 'active', has_review: false,
 }
 const ROUND = {
   public_id: 'itv_1', status: 'accepted', round_name: '', starts_at: '2026-12-05T09:00:00+07:00',
-  interviewers: [{ public_id: 'u_lan', name: 'Lan' }], evaluators: [{ public_id: 'u_ha', name: 'Hà', position: 'Trưởng nhóm' }],
+  interviewers: [{ public_id: 'u_lan', name: 'Lan' }],
   actions: { invite_reviewers: true },
 }
 
@@ -35,85 +32,63 @@ function renderUi(ui) {
 describe('InviteReviewDialog', () => {
   beforeEach(() => {
     Object.values({ ...api, ...interviewApi }).forEach((mock) => mock.mockReset())
-    api.getApplicationReviewLinks.mockResolvedValue([ACTIVE, { ...ACTIVE, public_id: 'arl_2', interview: 'itv_1', reviewer_name: 'Chị Hoa', has_review: true }])
     interviewApi.getInterviews.mockResolvedValue([ROUND])
+    interviewApi.getInterviewers.mockResolvedValue([
+      { public_id: 'u_lan', name: 'Lan', position: 'Tech lead', email: 'lan@example.com' },
+      { public_id: 'u_mai', name: 'Mai', position: 'HR', email: 'mai@example.com' },
+    ])
   })
 
-  it('creates an application link from the CV toolbar and shows it once', async () => {
+  it('invites an outside reviewer for the profile and offers the link to send by hand', async () => {
     const user = userEvent.setup()
     api.createApplicationReviewLink.mockResolvedValue({
-      link: { ...ACTIVE, public_id: 'arl_3', reviewer_name: 'Chị Lan' },
-      url: 'http://localhost:5173/tuyendung/danh-gia-ho-so/tok',
+      results: [{ link: { ...LINK, public_id: 'arl_3', reviewer_name: 'Chị Lan' }, url: 'https://procv.site/tuyendung/d/abc123def456' }],
     })
-    renderUi(<ShareApplicationReviewButton publicId="app_1" candidateName="Nguyễn An" jobTitle="Kỹ sư Data" />)
+    renderUi(<InviteReviewDialog publicId="app_1" candidateName="Nguyễn An" jobTitle="Kỹ sư Data" onClose={vi.fn()} />)
 
-    await user.click(screen.getByRole('button', { name: /Mời đánh giá/ }))
     const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Mời thêm người ngoài ProCV' }))
     await user.type(within(dialog).getByLabelText(/Người nhận/), 'Chị Lan')
-    await user.click(within(dialog).getByRole('button', { name: 'Tạo link' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
 
     await waitFor(() => expect(api.createApplicationReviewLink).toHaveBeenCalledWith('app_1', {
-      reviewer_name: 'Chị Lan', email: '', message: '', expires_in_days: 7,
+      colleagues: [], reviewer_name: 'Chị Lan', email: '', message: '', expires_in_days: 7,
     }))
-    expect(await within(dialog).findByDisplayValue('http://localhost:5173/tuyendung/danh-gia-ho-so/tok')).toBeInTheDocument()
-    expect(within(dialog).getByRole('link', { name: /Gửi qua email/ }).getAttribute('href')).toMatch(/^mailto:\?subject=/)
+    const sent = (await within(dialog).findByText('Chị Lan')).closest('li')
+    expect(sent).toHaveTextContent('sao chép link và tự gửi')
+    expect(within(sent).getByRole('button', { name: 'Sao chép link' })).toBeInTheDocument()
+    expect(within(sent).getByRole('link', { name: /Gửi qua email/ }).getAttribute('href')).toMatch(/^mailto:\?subject=/)
   })
 
-  it('lists every invite tagged with what it reviews', async () => {
+  it('asks for at least one recipient', async () => {
+    const user = userEvent.setup()
     renderUi(<InviteReviewDialog publicId="app_1" onClose={vi.fn()} />)
 
-    const anhMinh = (await screen.findByText('Anh Minh')).closest('li')
-    expect(within(anhMinh).getByText('Hồ sơ')).toBeInTheDocument()
-    const hoa = screen.getByText('Chị Hoa').closest('li')
-    expect(within(hoa).getByText('Vòng 1')).toBeInTheDocument()
-    expect(within(hoa).getByText('Đã gửi phiếu')).toBeInTheDocument()
-    expect(screen.getByText('Hà').closest('li')).toHaveTextContent('Được mời chấm · Trưởng nhóm')
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
+
+    expect(await within(dialog).findByText('Chọn ít nhất một đồng nghiệp hoặc thêm người ngoài.')).toBeInTheDocument()
+    expect(api.createApplicationReviewLink).not.toHaveBeenCalled()
   })
 
-  it('creates a round link (expiry follows the round) when opened from a round', async () => {
+  it('invites a colleague for a round, leaving out who already interviews in it', async () => {
     const user = userEvent.setup()
-    api.createApplicationReviewLink.mockResolvedValue({ link: { ...ACTIVE, reviewer_name: 'Chị Hoa' }, url: 'https://procv.site/x' })
+    api.createApplicationReviewLink.mockResolvedValue({
+      results: [{ link: { ...LINK, recipient: 'u_mai', reviewer_name: 'Mai', interview: 'itv_1' }, url: 'https://procv.site/tuyendung/d/x' }],
+    })
     renderUi(<InviteReviewDialog publicId="app_1" defaultRound="itv_1" onClose={vi.fn()} />)
 
     const dialog = await screen.findByRole('dialog')
-    await within(dialog).findByRole('button', { name: 'Đồng nghiệp trên ProCV' })
-    expect(within(dialog).queryByText('Hiệu lực')).not.toBeInTheDocument()
-    await user.type(within(dialog).getByLabelText(/Người nhận/), 'Chị Hoa')
-    await user.type(within(dialog).getByLabelText(/Email/), 'hoa@example.com')
-    await user.click(within(dialog).getByRole('button', { name: 'Tạo link' }))
+    await waitFor(() => expect(within(dialog).queryByText('Hiệu lực')).not.toBeInTheDocument())
+    await user.click(within(dialog).getByRole('combobox', { name: /Đồng nghiệp trên ProCV/ }))
+    expect(screen.queryByRole('option', { name: /^Lan/ })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('option', { name: /^Mai/ }))
+    await user.keyboard('{Escape}')
+    await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
 
     await waitFor(() => expect(api.createApplicationReviewLink).toHaveBeenCalledWith('app_1', {
-      reviewer_name: 'Chị Hoa', email: 'hoa@example.com', message: '', interview: 'itv_1',
+      colleagues: ['u_mai'], reviewer_name: '', email: '', message: '', interview: 'itv_1',
     }))
-  })
-
-  it('invites colleagues not yet in the round', async () => {
-    const user = userEvent.setup()
-    interviewApi.getInterviewers.mockResolvedValue([
-      { public_id: 'u_lan', name: 'Lan', eligible: true },
-      { public_id: 'u_mai', name: 'Mai', eligible: true },
-    ])
-    interviewApi.addInterviewEvaluators.mockResolvedValue({})
-    renderUi(<InviteReviewDialog publicId="app_1" defaultRound="itv_1" onClose={vi.fn()} />)
-
-    await user.click(await screen.findByRole('button', { name: 'Đồng nghiệp trên ProCV' }))
-    await user.click(await screen.findByRole('checkbox', { name: 'Mai' }))
-    expect(screen.queryByRole('checkbox', { name: 'Lan' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Mời' }))
-
-    await waitFor(() => expect(interviewApi.addInterviewEvaluators).toHaveBeenCalledWith('itv_1', ['u_mai']))
-  })
-
-  it('revokes an active link after confirmation', async () => {
-    const user = userEvent.setup()
-    api.revokeApplicationReviewLink.mockResolvedValue({ ...ACTIVE, status: 'revoked' })
-    renderUi(<InviteReviewDialog publicId="app_1" onClose={vi.fn()} />)
-
-    const row = (await screen.findByText('Anh Minh')).closest('li')
-    await user.click(within(row).getByRole('button', { name: 'Thu hồi' }))
-    const confirm = await screen.findByRole('dialog', { name: 'Thu hồi link đánh giá' })
-    await user.click(within(confirm).getByRole('button', { name: 'Thu hồi' }))
-
-    await waitFor(() => expect(api.revokeApplicationReviewLink).toHaveBeenCalledWith('app_1', 'arl_1'))
+    expect((await within(dialog).findByText('Mai')).closest('li')).toHaveTextContent('đã nhận thông báo trong ProCV')
   })
 })

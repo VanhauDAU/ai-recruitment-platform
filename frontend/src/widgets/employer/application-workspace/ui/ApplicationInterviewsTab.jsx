@@ -1,4 +1,4 @@
-import { CalendarIcon, HistoryIcon } from 'lucide-react'
+import { CalendarIcon, HistoryIcon, MessageSquareIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { connectPath, connectTarget } from '@/entities/messaging/conversation'
@@ -9,15 +9,17 @@ import { InviteReviewDialog } from '@/features/employer/candidate/share-applicat
 import { RoundReviewActions, RoundReviewsSummary } from '@/features/employer/interview/review-interview'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
-import { Alert, Button, EmptyState, SkeletonText, TextLink } from '@/shared/ui/core'
+import { Alert, Button, EmptyState, LinkButton, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import { calendarLinkOf, canScheduleInterview, useApplicationInterviews } from '../model/interview-rounds'
+import './application-workspace.css'
 
 /**
- * Các vòng phỏng vấn của hồ sơ, mới nhất trên cùng. Nhiều vòng có thể cùng sắp diễn ra
- * (tô sáng, đủ thao tác); "Thêm vòng" luôn tạo vòng mới, "Đổi giờ" chỉ thay đúng vòng đó.
- * Lịch đã bị thay gom vào "Lịch đã thay đổi". Vòng đã kết thúc có dòng tóm tắt đánh giá
- * (chi tiết trong popup); `?review=<itv>` (từ thông báo mời đánh giá) mở phiếu một lần.
+ * Các vòng phỏng vấn của hồ sơ, mới nhất trên cùng, rộng hết khung: mỗi vòng một hàng —
+ * thẻ buổi hẹn (nút thao tác xếp dọc bên phải thẻ) và thẻ đánh giá của vòng bên phải;
+ * khung hẹp thì xếp dưới, nút về một hàng dưới thẻ.
+ * "Thêm vòng" luôn tạo vòng mới, "Đổi giờ" chỉ thay đúng vòng đó; lịch đã bị thay gom vào
+ * "Lịch đã thay đổi". `?review=<itv>` (từ thông báo mời đánh giá) mở phiếu một lần.
  */
 export default function ApplicationInterviewsTab({ application, candidateName, onSchedule }) {
   const connectEnabled = useSiteSettings().settings.connect_enabled === true
@@ -43,13 +45,25 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
 
   return (
     <Panel
-      className="max-w-4xl"
       title={m.employer_workspace_app_tab_interviews()}
-      description={m.interview_tab_hint()}
-      actions={canSchedule && (
-        <Button variant="primary" size="sm" icon={<CalendarIcon aria-hidden />} onClick={() => open('create')}>
-          {rounds.length ? m.interview_add_round() : m.interview_schedule()}
-        </Button>
+      actions={(
+        <span className="flex flex-wrap items-center justify-end gap-1.5">
+          {conversationId && (
+            <LinkButton size="sm" variant="ghost" icon={<MessageSquareIcon aria-hidden />} to={connectPath('employer', conversationId)} target={connectTarget('employer')}>
+              {m.interview_open_chat()}
+            </LinkButton>
+          )}
+          {next && !onCalendar && (
+            <LinkButton size="sm" variant="ghost" icon={<CalendarIcon aria-hidden />} to={employerAppPath(calendarLinkOf(next))}>
+              {m.interview_view_on_calendar()}
+            </LinkButton>
+          )}
+          {canSchedule && (
+            <Button variant="primary" size="sm" icon={<CalendarIcon aria-hidden />} onClick={() => open('create')}>
+              {rounds.length ? m.interview_add_round() : m.interview_schedule()}
+            </Button>
+          )}
+        </span>
       )}
       bodyClassName="flex flex-col gap-4"
     >
@@ -59,15 +73,19 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
       )}
       {query.isSuccess && rounds.length === 0 && <EmptyState compact icon={<CalendarIcon />} title={m.interview_empty()} />}
       {rounds.length > 0 && (
-        <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
+        <ol className="iv-rounds">
           {[...rounds].reverse().map((interview, index) => {
             const roundLabel = interviewRoundLabel(interview, rounds.length - index)
+            const reviewed = interview.display_status === 'done' || interview.reviews?.count > 0
+            const live = isLiveInterview(interview)
             return (
-              <li key={interview.public_id} className="flex flex-col gap-2">
+              // Mỗi vòng một hàng: thẻ buổi hẹn (nút xếp dọc bên phải thẻ), đánh giá của vòng bên phải.
+              <li key={interview.public_id} className="iv-round" data-side={reviewed || live || undefined}>
                 <InterviewStub
                   interview={interview}
                   title={roundLabel}
-                  current={isLiveInterview(interview)}
+                  current={live}
+                  className="iv-stub--side"
                   actions={(
                     <InterviewActions
                       interview={interview}
@@ -94,9 +112,9 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
                     </InterviewActions>
                   )}
                 />
-                {(interview.display_status === 'done' || interview.reviews?.count > 0) && (
-                  <RoundReviewsSummary interview={interview} roundLabel={roundLabel} />
-                )}
+                {reviewed
+                  ? <div className="rs-stages"><RoundReviewsSummary interview={interview} roundLabel={roundLabel} /></div>
+                  : live && <p className="iv-round__wait">{m.review_round_wait()}</p>}
               </li>
             )
           })}
@@ -108,18 +126,12 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
             {m.interview_replaced({ count: replaced.length })}
           </Button>
           {showReplaced && (
-            <ol className="m-0 mt-2.5 flex list-none flex-col gap-2.5 p-0 opacity-85">
+            <ol className="iv-rounds mt-2.5 opacity-85">
               {replaced.map((interview) => (
-                <li key={interview.public_id}><InterviewStub interview={interview} showNotes={false} /></li>
+                <li key={interview.public_id} className="iv-round"><InterviewStub interview={interview} showNotes={false} /></li>
               ))}
             </ol>
           )}
-        </div>
-      )}
-      {(conversationId || (next && !onCalendar)) && (
-        <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px]">
-          {conversationId && <TextLink to={connectPath('employer', conversationId)} target={connectTarget('employer')}>{m.interview_open_chat()}</TextLink>}
-          {next && !onCalendar && <TextLink to={employerAppPath(calendarLinkOf(next))}>{m.interview_view_on_calendar()}</TextLink>}
         </div>
       )}
     </Panel>

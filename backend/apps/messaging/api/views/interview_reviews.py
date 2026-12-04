@@ -8,11 +8,13 @@ from rest_framework.response import Response
 
 from apps.applications.api.serializers import (
     ApplicationReviewSerializer,
+    ProxyReviewSerializer,
     ReviewLinkSerializer,
     ReviewSubmitSerializer,
     review_summary,
 )
 
+from ...domain import InterviewAccess
 from ...selectors import (
     CalendarScope,
     interview_review_board,
@@ -20,7 +22,6 @@ from ...selectors import (
     with_review_state,
 )
 from ...services import (
-    add_evaluators,
     delete_proxy_review,
     end_interview,
     present_calendar_interview,
@@ -30,16 +31,14 @@ from ...services import (
     save_proxy_review,
 )
 from ..serializers import (
-    InterviewEvaluatorsSerializer,
     InterviewReviewRemindSerializer,
-    ProxyReviewSerializer,
 )
 from .extras import InterviewWriteView
 
 
 def _round(request, public_id):
-    """Buổi người gọi tổ chức, dự, được mời chấm, hoặc (owner) của công ty."""
-    queryset = recruiter_interviews_queryset(request.user, evaluating=True)
+    """Buổi người gọi tổ chức, dự phỏng vấn, hoặc (owner) của công ty."""
+    queryset = recruiter_interviews_queryset(request.user)
     interview = queryset.filter(public_id=public_id).first()
     if interview is None:
         company = recruiter_interviews_queryset(request.user, scope=CalendarScope.COMPANY)
@@ -50,9 +49,9 @@ def _round(request, public_id):
 
 
 def _presented(request, public_id):
-    interview = with_review_state(
-        recruiter_interviews_queryset(request.user, evaluating=True), request.user
-    ).get(public_id=public_id)
+    interview = with_review_state(recruiter_interviews_queryset(request.user), request.user).get(
+        public_id=public_id
+    )
     return present_calendar_interview(interview, request.user)
 
 
@@ -64,10 +63,14 @@ def board_payload(interview, viewer):
         'results': ApplicationReviewSerializer(board['reviews'], many=True).data,
         'mine': ApplicationReviewSerializer(board['mine']).data if board['mine'] else None,
         'hidden_count': board['hidden_count'],
+        # Tên dễ trùng: kèm chức danh và email để biết rõ là ai.
         'members': [
             {
                 'public_id': user.public_id,
                 'name': user.full_name or user.email,
+                'email': user.email,
+                'position': getattr(getattr(user, 'recruiter_profile', None), 'position_title', '')
+                or '',
                 'access': str(member_access),
                 'reviewed': reviewed,
                 'is_me': user.pk == viewer.pk,
@@ -75,7 +78,12 @@ def board_payload(interview, viewer):
             for user, member_access, reviewed in board['members']
         ],
         'links': ReviewLinkSerializer(board['links'], many=True).data,
-        'actions': round_actions(interview, access),
+        # `manage`: người tổ chức luôn sao chép, nhắc và thu hồi được link, kể cả khi vòng
+        # chưa kết thúc hoặc hồ sơ đã có kết quả (lúc đó `proxy_review` tắt).
+        'actions': {
+            **round_actions(interview, access),
+            'manage': access == InterviewAccess.ORGANIZER,
+        },
     }
 
 
@@ -152,21 +160,7 @@ class InterviewProxyReviewView(InterviewWriteView):
 
 @extend_schema(
     tags=['messaging'],
-    summary='Mời thêm đồng nghiệp chấm vòng phỏng vấn',
-    request=InterviewEvaluatorsSerializer,
-    responses={200: OpenApiTypes.OBJECT},
-)
-class InterviewEvaluatorsView(InterviewWriteView):
-    def post(self, request, public_id):
-        serializer = InterviewEvaluatorsSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        add_evaluators(request.user, public_id, serializer.validated_data['users'])
-        return Response(_presented(request, public_id))
-
-
-@extend_schema(
-    tags=['messaging'],
-    summary='Nhắc một người chưa chấm vòng phỏng vấn (tối đa một lần mỗi 24 giờ)',
+    summary='Nhắc một người dự buổi chưa chấm vòng phỏng vấn (tối đa một lần mỗi 24 giờ)',
     request=InterviewReviewRemindSerializer,
     responses={204: None},
 )
@@ -174,10 +168,5 @@ class InterviewReviewRemindView(InterviewWriteView):
     def post(self, request, public_id):
         serializer = InterviewReviewRemindSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        remind_reviewer(
-            request.user,
-            public_id,
-            member=serializer.validated_data['member'],
-            link=serializer.validated_data['link'],
-        )
+        remind_reviewer(request.user, public_id, member=serializer.validated_data['member'])
         return Response(status=status.HTTP_204_NO_CONTENT)

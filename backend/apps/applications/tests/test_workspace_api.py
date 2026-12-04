@@ -197,6 +197,9 @@ class RecruiterWorkspaceApiTests(APITestCase):
         self.assertEqual(
             [row['public_id'] for row in closed.data['results']], [self.application.public_id]
         )
+        # `open`: mọi hồ sơ chưa có kết quả (bộ chọn đặt lịch trên lịch phỏng vấn).
+        opened = self.client.get(reverse('recruiter-application-list'), {'status': 'open'})
+        self.assertEqual([row['public_id'] for row in opened.data['results']], [other.public_id])
         summary = self.client.get(reverse('recruiter-application-summary'), {'status': 'viewed'})
         self.assertEqual(summary.status_code, 200, summary.data)
         self.assertEqual(summary.data['total'], 2)
@@ -239,12 +242,12 @@ class RecruiterWorkspaceApiTests(APITestCase):
     def test_assessment_patch_ignores_status(self):
         response = self.client.patch(
             self.url('recruiter-application-assessment'),
-            {'employer_note': 'Strong SQL', 'employer_rating': 5, 'status': Status.ACCEPTED},
+            {'employer_note': 'Strong SQL', 'status': Status.ACCEPTED},
             format='json',
         )
 
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual(response.data['employer_rating'], 5)
+        self.assertEqual(response.data['employer_note'], 'Strong SQL')
         self.assertEqual(response.data['status'], Status.SUBMITTED)
 
     def test_candidate_sees_a_decision_only_after_it_is_delivered(self):

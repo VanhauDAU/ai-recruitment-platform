@@ -42,6 +42,7 @@ việc chuyển vào [`archive/`](archive/README.md).
 | Tài liệu | Nội dung |
 | --- | --- |
 | [tong-quan-he-thong.md](02-tong-quan/tong-quan-he-thong.md) | Ba cổng, stack, service Compose, bản đồ app và các luồng chính |
+| [luong-ung-tuyen-phong-van-ket-qua.md](02-tong-quan/luong-ung-tuyen-phong-van-ket-qua.md) | Luồng ứng tuyển → đánh giá → phỏng vấn → kết quả: vai trò, trạng thái, mốc thời gian, thông báo |
 | [quy-uoc-code.md](02-tong-quan/quy-uoc-code.md) | Quy ước cấu trúc module và chất lượng code |
 | [kien-truc-cv-builder.md](02-tong-quan/kien-truc-cv-builder.md) | Kiến trúc CV Builder: canonical document, template, editor, import và export |
 | [cach-ly-upload.md](02-tong-quan/cach-ly-upload.md) | Lõi upload cách ly: vòng đời phiên, quét malware, bằng chứng |
@@ -49,7 +50,7 @@ việc chuyển vào [`archive/`](archive/README.md).
 ## adr — Quyết định kiến trúc
 
 [Danh sách đầy đủ, trạng thái và quan hệ thay thế](adr/README.md) của ADR-0012 đến
-ADR-0042.
+ADR-0043.
 
 ## 03-database
 

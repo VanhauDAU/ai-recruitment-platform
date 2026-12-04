@@ -2,23 +2,24 @@
 
 from collections import defaultdict
 from datetime import timedelta
-from html import escape
 
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
-from apps.employers.selectors import email_sender_company_name
+from apps.employers.selectors import email_company_card
 from apps.jobs.models import Job, JobApplicationContact
-from apps.sitecontent.selectors import business_emails_enabled, email_sender
+from apps.sitecontent.selectors import business_emails_enabled, email_sender, render_message_email
 from common.email import send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_url
 
 from ..models import Application, ApplicationStatusHistory
 from .policy import auto_rejection_email_grace, auto_rejection_min_notice
+from .reminders import reminder_recipients
 from .status import (
     notify_candidate_of_status,
 )
@@ -63,19 +64,6 @@ def _render_candidate_body(application):
     return body
 
 
-def _email_html(body, *, action_url=None, action_label=None):
-    paragraphs = ''.join(
-        f'<p style="margin:0 0 12px">{escape(paragraph).replace(chr(10), "<br>")}</p>'
-        for paragraph in body.split('\n\n')
-    )
-    if action_url and action_label:
-        paragraphs += (
-            f'<p><a href="{escape(action_url)}" style="color:#047857;font-weight:600">'
-            f'{escape(action_label)}</a></p>'
-        )
-    return f'<div style="font-family:Arial,sans-serif;line-height:1.6;color:#334155">{paragraphs}</div>'
-
-
 def send_due_application_reminders(*, now=None, batch_size=200):
     """Send one recruiter reminder per job for applications entering their grace window."""
     now = now or timezone.now()
@@ -86,7 +74,7 @@ def send_due_application_reminders(*, now=None, batch_size=200):
             status__in=Application.UNANSWERED_STATUSES,
             auto_rejection_reminder_sent_at__isnull=True,
         )
-        .select_related('job', 'job__posted_by')
+        .select_related('job', 'job__posted_by', 'job__company')
         .prefetch_related('job__application_contact__emails')
         .order_by('job_id', 'applied_at', 'pk')[:batch_size]
     )
@@ -101,7 +89,10 @@ def send_due_application_reminders(*, now=None, batch_size=200):
             recipients = [item.email for item in job.application_contact.emails.all()]
         except JobApplicationContact.DoesNotExist:
             recipients = []
-        recipients = list(dict.fromkeys(recipients or [job.posted_by.email]))
+        # Người đăng tin đã rời công ty hay bị khóa thì cảnh báo đi tới owner (ADR-0043).
+        recipients = list(
+            dict.fromkeys(recipients or [user.email for user in reminder_recipients(job)])
+        )
         count = len(applications)
         action_url = employer_app_url(f'/ho-so-ung-tuyen?job={job.public_id}')
         # Contact addresses may not be accounts; the job's poster sets the language.
@@ -114,8 +105,25 @@ def send_due_application_reminders(*, now=None, batch_size=200):
                 count,
             ) % {'count': count, 'job': job.title}
             subject = _('Nhắc xử lý hồ sơ ứng tuyển — %(job)s') % {'job': job.title}
-            text = _('%(body)s\n\nXem hồ sơ: %(url)s') % {'body': body, 'url': action_url}
-            html = _email_html(body, action_url=action_url, action_label=_('Xem hồ sơ ứng tuyển'))
+            text, html = render_message_email(
+                _('%(body)s\n\nXem hồ sơ: %(url)s') % {'body': body, 'url': action_url},
+                title=subject,
+                header_label=_('Nhà tuyển dụng'),
+                home_url=employer_app_url('/tong-quan'),
+                preheader=body,
+                heading=_('Hồ sơ sắp tự động chuyển sang “Không phù hợp”'),
+                greeting=_('Xin chào nhà tuyển dụng %(company)s,')
+                % {'company': job.company.company_name},
+                paragraphs=[body],
+                details=[(_('Vị trí'), job.title), (_('Số hồ sơ chưa xử lý'), count)],
+                action_url=action_url,
+                action_label=_('Xem hồ sơ ứng tuyển'),
+                notes=[
+                    _(
+                        'Tắt tự động từ chối trong phần cài đặt của tin tuyển dụng nếu bạn cần thêm thời gian.'
+                    )
+                ],
+            )
         # Admin tắt email nghiệp vụ thì vẫn đánh dấu đã nhắc để không gửi bù hàng loạt khi bật lại.
         if business_emails_enabled():
             for recipient in recipients:
@@ -208,15 +216,29 @@ def send_due_auto_rejection_emails(*, now=None, batch_size=200):
     for application in applications:
         body = _render_candidate_body(application)
         recipient = application.contact_email or application.candidate.email
+        company = email_company_card(application.job.company.public_id)
         with recipient_language(application.candidate):
             subject = _('Kết quả ứng tuyển vị trí %(job)s') % {'job': application.job.title}
+            text, html = render_message_email(
+                body,
+                title=subject,
+                header_label=_('Ứng viên'),
+                company=company,
+                heading=subject,
+                greeting=_('Xin chào %(name)s,')
+                % {'name': application.candidate.full_name or recipient},
+                paragraphs=body.split('\n\n'),
+                action_url=f'{settings.FRONTEND_URL.rstrip("/")}/viec-lam',
+                action_label=_('Tìm việc làm phù hợp khác'),
+                signoff_name=application.job.company.company_name,
+            )
         if business_emails_enabled():
             send_html_email(
                 subject=subject,
-                text=body,
-                html=_email_html(body),
+                text=text,
+                html=html,
                 to=recipient,
-                **email_sender(email_sender_company_name(application.job.company.public_id)),
+                **email_sender(company['name'] if company else ''),
             )
         updated = Application.objects.filter(
             pk=application.pk,

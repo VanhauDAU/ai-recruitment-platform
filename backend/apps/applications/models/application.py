@@ -94,8 +94,8 @@ class Application(models.Model):
     )
     acquisition_channel = models.CharField(max_length=20, blank=True)
     status = models.CharField(max_length=50, choices=Status.choices, default=Status.SUBMITTED)
+    # Ghi chú riêng của người phụ trách; điểm và đề xuất nằm ở phiếu Sàng lọc (ADR-0043).
     employer_note = models.TextField(blank=True)
-    employer_rating = models.PositiveSmallIntegerField(null=True, blank=True)
     applied_at = models.DateTimeField(auto_now_add=True)
     viewed_at = models.DateTimeField(null=True, blank=True)
     shortlisted_at = models.DateTimeField(null=True, blank=True)
@@ -205,14 +205,14 @@ class Application(models.Model):
         return self.interview_ended_at or self.interviewed_at
 
 
-# Vòng phỏng vấn còn hiệu lực: người phỏng vấn và người được mời chấm đọc được CV của hồ sơ.
+# Vòng phỏng vấn còn hiệu lực: người phỏng vấn đọc được CV của hồ sơ.
 CV_READER_ROUND_STATUSES = ('proposed', 'accepted', 'reschedule_requested')
 
 
 def cv_reader_scope(user):
-    """Điều kiện hồ sơ ``user`` được đọc CV: người đăng tin, hoặc người phỏng vấn / người được
-    mời chấm của một vòng còn hiệu lực (ADR-0042). Dùng chung cho API CV và ảnh trong CV."""
-    member = models.Q(interviews__interviewers=user) | models.Q(interviews__evaluators=user)
-    return models.Q(job__posted_by=user) | (
-        models.Q(interviews__status__in=CV_READER_ROUND_STATUSES) & member
+    """Điều kiện hồ sơ ``user`` được đọc CV trong ProCV: người đăng tin, hoặc người phỏng vấn
+    của một vòng còn hiệu lực (ADR-0042/0043; người chỉ chấm đọc CV qua link cá nhân).
+    Dùng chung cho API CV và ảnh trong CV."""
+    return models.Q(job__posted_by=user) | models.Q(
+        interviews__status__in=CV_READER_ROUND_STATUSES, interviews__interviewers=user
     )

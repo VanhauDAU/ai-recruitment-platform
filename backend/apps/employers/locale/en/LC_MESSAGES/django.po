@@ -811,6 +811,9 @@ msgstr "Job postings reassigned to you"
 msgid "Có đánh giá mới cho hồ sơ ứng viên"
 msgstr "New review for a candidate application"
 
+msgid "Mời bạn đánh giá hồ sơ ứng viên"
+msgstr "You are invited to review an application"
+
 msgid "Chiến dịch đã được kích hoạt theo lịch"
 msgstr "Recruitment campaign activated on schedule"
 
@@ -1231,6 +1234,9 @@ msgstr "The company manager cannot be removed. Transfer the manager role first."
 msgid "Quản lý công ty đã gỡ bạn khỏi %(company)s."
 msgstr "The company manager has removed you from %(company)s."
 
+msgid "Thành viên này còn tin tuyển dụng; hãy chọn người nhận bàn giao."
+msgstr "This member still has job posts; choose who takes them over."
+
 msgid "Chưa thể gỡ: %(blockers)s."
 msgstr "Cannot remove yet: %(blockers)s."
 
@@ -1573,8 +1579,17 @@ msgstr "You can now submit job postings for moderation and use the permitted wor
 msgid "Đăng nhập để xem đúng bước cần hoàn thiện hoặc nộp lại."
 msgstr "Sign in to see exactly which step to complete or resubmit."
 
-msgid "%(title)s. %(reason)s %(unlocked)s Xem chi tiết: %(url)s"
-msgstr "%(title)s. %(reason)s %(unlocked)s View details: %(url)s"
+msgid "Tài khoản Nhà tuyển dụng"
+msgstr "Employer account"
 
 msgid "Mở trang xác thực"
 msgstr "Open the verification page"
+
+msgid "%(title)s. %(reason)s %(unlocked)s Xem chi tiết: %(url)s"
+msgstr "%(title)s. %(reason)s %(unlocked)s View details: %(url)s"
+
+msgid "Xin chào %(name)s,"
+msgstr "Hello %(name)s,"
+
+msgid "Ghi chú từ bộ phận kiểm duyệt"
+msgstr "Note from our review team"

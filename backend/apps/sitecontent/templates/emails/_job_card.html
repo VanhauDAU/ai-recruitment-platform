@@ -1,0 +1,16 @@
+{% load i18n %}{# Một dòng việc làm: logo công ty, tên việc, công ty, lương · địa điểm · hạn. Tham số: job (job_email_card), extra (dòng phụ, tùy chọn). #}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #eef0f3">
+  <tr>
+    <td width="68" valign="top" style="padding:16px 14px 16px 0">
+      <a href="{{ job.url }}" target="_blank" style="text-decoration:none">{% if job.logo_url %}<img src="{{ job.logo_url }}" alt="{{ job.company_name }}" width="52" height="52" style="display:block;width:52px;height:52px;object-fit:contain;border:1px solid #e5e7eb;border-radius:6px;background:#ffffff">{% else %}<div style="width:52px;height:52px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;color:#6b7280;font-weight:700;font-size:20px;line-height:52px;text-align:center">{{ job.company_name|slice:":1"|upper }}</div>{% endif %}</a>
+    </td>
+    <td valign="top" style="padding:16px 0">
+      <a href="{{ job.url }}" target="_blank" style="font-size:15px;line-height:22px;font-weight:600;color:#111827;text-decoration:none">{{ job.title }}</a>
+      <div style="margin-top:2px;font-size:13px;line-height:20px;color:#4b5563">{{ job.company_name }}</div>
+      <div style="margin-top:4px;font-size:13px;line-height:20px;color:#6b7280">
+        <span style="color:#111827;font-weight:600">{{ job.salary }}</span>{% if job.locations %}&nbsp;·&nbsp;{{ job.locations }}{% endif %}{% if job.days_left is not None %}&nbsp;·&nbsp;{% blocktranslate trimmed with days=job.days_left %}Còn {{ days }} ngày{% endblocktranslate %}{% endif %}
+      </div>
+      {% if job.badges %}<div style="margin-top:6px">{% for badge in job.badges %}<span style="display:inline-block;margin:0 4px 4px 0;padding:2px 8px;border:1px solid #e5e7eb;border-radius:4px;font-size:11px;line-height:16px;color:#4b5563">{{ badge }}</span>{% endfor %}</div>{% endif %}
+      {% if extra %}<div style="margin-top:4px;font-size:12px;line-height:18px;color:#9ca3af">{{ extra }}</div>{% endif %}
+    </td>
+  </tr>
+</table>

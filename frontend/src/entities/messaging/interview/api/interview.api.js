@@ -107,13 +107,13 @@ export async function deleteProxyInterviewReview(interviewId, reviewId) {
   await api.delete(`/employer/interviews/${interviewId}/reviews/${reviewId}/`)
 }
 
-/** Invites colleagues (public ids) to score the round; returns the calendar interview. */
-export async function addInterviewEvaluators(interviewId, users) {
-  const { data } = await api.post(`/employer/interviews/${interviewId}/evaluators/`, { users })
-  return data
+/** Nhắc một người dự buổi chưa chấm (`memberId`); người giữ link nhắc qua API của hồ sơ. */
+export async function remindInterviewReviewer(interviewId, memberId) {
+  await api.post(`/employer/interviews/${interviewId}/reviews/remind/`, { member: memberId })
 }
 
-/** Reminds one colleague (`{ member }`) or one emailed outside reviewer (`{ link }`). */
-export async function remindInterviewReviewer(interviewId, target) {
-  await api.post(`/employer/interviews/${interviewId}/reviews/remind/`, target)
+/** Tải tệp Excel lịch phỏng vấn theo bộ lọc, kèm người nhận link chấm (tùy chọn). */
+export async function exportInterviews(payload) {
+  const response = await api.post('/employer/interviews/export/', payload, { responseType: 'blob' })
+  return response.data
 }

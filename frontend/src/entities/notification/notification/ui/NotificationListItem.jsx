@@ -14,8 +14,9 @@ const TONE_STYLES = {
  * One inbox row shared by the employer and candidate notification centers.
  * `icon` overrides the tone's default glyph; `timeLabel` overrides the full date-time;
  * `emphasizeUnread` tints unread rows and dims read titles so the two read apart at a glance.
+ * `newTab` opens the target in a new browser tab.
  */
-export default function NotificationListItem({ item, tone = 'info', icon, time, timeLabel, compact = false, emphasizeUnread = false, onOpen }) {
+export default function NotificationListItem({ item, tone = 'info', icon, time, timeLabel, compact = false, emphasizeUnread = false, newTab = false, onOpen }) {
   const [toneClass, ToneIcon] = TONE_STYLES[tone] || TONE_STYLES.info
   const Icon = icon || ToneIcon
   const unread = !item.is_read
@@ -42,6 +43,7 @@ export default function NotificationListItem({ item, tone = 'info', icon, time, 
   return (
     <Link
       to={item.action_path}
+      {...(newTab && { target: '_blank', rel: 'noopener noreferrer' })}
       onClick={() => onOpen?.(item)}
       className={`block border-b border-slate-100 no-underline transition hover:bg-slate-50 last:border-b-0 ${tint}`}
     >

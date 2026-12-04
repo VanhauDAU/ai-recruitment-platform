@@ -1,6 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, ListIcon } from 'lucide-react'
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, FileSpreadsheetIcon, ListIcon } from 'lucide-react'
+import { Suspense, useState } from 'react'
 import { interviewKeys, interviewModeLabel, interviewStatusTag } from '@/entities/messaging/interview'
+import { ExportInterviewsDialog } from '@/features/employer/interview/export-interviews'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
 import { Button, Combobox, DateRangePicker, IconButton, SearchInput, Segmented, Select } from '@/shared/ui/core'
@@ -24,8 +26,9 @@ const STATUS_OPTIONS = [
   { value: 'stopped', label: m.interview_filter_stopped() },
 ]
 
-// Các buổi trong khoảng (hoặc lưới tháng) đang xem, đúng các cột của dòng lịch.
-const EXPORT_COLUMNS = [
+// Bản in: các buổi trong khoảng (hoặc lưới tháng) đang xem, đúng các cột của dòng lịch.
+// Excel do server dựng (2 trang, người đánh giá, link chấm của người nhận).
+const PRINT_COLUMNS = [
   { key: 'starts_at', label: m.interview_form_time() },
   { label: m.interview_form_duration(), value: (interview) => m.interview_duration({ minutes: interview.duration_minutes }) },
   { label: m.interview_csv_candidate(), value: (interview) => interview.candidate?.name },
@@ -50,6 +53,11 @@ export default function InterviewToolbar({ calendar }) {
   const { search, setSearch } = useListParams({ keys: ['q'] })
   const queryClient = useQueryClient()
   const monthTitle = new Intl.DateTimeFormat(getIntlLocale(), { month: 'long', year: 'numeric' }).format(calendar.month)
+  const [exporting, setExporting] = useState(false)
+  const shortDate = new Intl.DateTimeFormat(getIntlLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })
+  const period = dayKey(calendar.from) === dayKey(calendar.to)
+    ? shortDate.format(calendar.from)
+    : `${shortDate.format(calendar.from)} – ${shortDate.format(calendar.to)}`
 
   return (
     <>
@@ -106,14 +114,27 @@ export default function InterviewToolbar({ calendar }) {
           />
         )}
         end={(
-          <DataActions
-            rows={calendar.interviews}
-            columns={EXPORT_COLUMNS}
-            filename={`lich-phong-van-${dayKey(calendar.from)}-${dayKey(calendar.to)}`}
-            exportLabel={m.interview_export_scope({ count: calendar.interviews.length })}
-            onRefresh={() => queryClient.invalidateQueries({ queryKey: interviewKeys.all })}
-            refreshing={calendar.listQuery.isFetching}
-          />
+          <div className="flex items-center gap-1.5">
+            <Button size="sm" icon={<FileSpreadsheetIcon aria-hidden />} onClick={() => setExporting(true)}>{m.interview_export_open()}</Button>
+            <DataActions
+              rows={calendar.interviews}
+              columns={PRINT_COLUMNS}
+              title={`${m.interview_page_title()} · ${period}`}
+              allowExport={false}
+              onRefresh={() => queryClient.invalidateQueries({ queryKey: interviewKeys.all })}
+              refreshing={calendar.listQuery.isFetching}
+            />
+            <Suspense fallback={null}>
+              {exporting && (
+                <ExportInterviewsDialog
+                  params={calendar.queryParams}
+                  periodLabel={period}
+                  count={calendar.interviews.length}
+                  onClose={() => setExporting(false)}
+                />
+              )}
+            </Suspense>
+          </div>
         )}
       >
         {companyScope && (

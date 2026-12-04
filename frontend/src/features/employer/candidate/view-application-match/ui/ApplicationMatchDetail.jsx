@@ -91,7 +91,7 @@ function ScoreRing({ score }) {
   )
 }
 
-function Verdict({ application, match }) {
+function Verdict({ jobTitle, match }) {
   const { overall, flags = {} } = match.result
   const notes = [
     confidenceLabel(overall.confidence),
@@ -108,7 +108,7 @@ function Verdict({ application, match }) {
             <SparklesIcon aria-hidden className="amx-spark" />
             {fitLevelLabel(overall.level)}
           </p>
-          <p className="m-0 text-[13px] text-fg-muted">{m.employer_workspace_match_job({ job: application.job_title || '' })}</p>
+          <p className="m-0 text-[13px] text-fg-muted">{m.employer_workspace_match_job({ job: jobTitle || '' })}</p>
           {match.analysed_at && (
             <p className="m-0 text-xs text-fg-faint">{m.employer_workspace_match_analysed_at({ time: formatDateTime(match.analysed_at) })}</p>
           )}
@@ -188,11 +188,18 @@ function Skills({ skills }) {
 }
 
 function Requirements({ requirements }) {
-  const reached = requirements.filter((row) => row.status !== 'unmet').length
+  // Chỉ mục "Đạt" mới tính là đáp ứng; "Đạt một phần" đếm riêng để khớp biểu tượng từng dòng.
+  const reached = requirements.filter((row) => row.status === 'met').length
+  const partial = requirements.filter((row) => row.status === 'partial').length
   return (
     <Panel
       title={m.employer_workspace_match_requirements_title()}
-      actions={<Badge tone="brand">{m.employer_workspace_match_requirements_reached({ reached, total: requirements.length })}</Badge>}
+      actions={(
+        <span className="flex flex-wrap justify-end gap-1">
+          <Badge tone="brand">{m.employer_workspace_match_requirements_reached({ reached, total: requirements.length })}</Badge>
+          {partial > 0 && <Badge tone="warning">{m.employer_workspace_match_requirements_partial({ count: partial })}</Badge>}
+        </span>
+      )}
     >
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {requirements.map((row, index) => {
@@ -253,6 +260,14 @@ export default function ApplicationMatchDetail({ application }) {
       />
     )
   }
+  return <ApplicationMatchView match={match} jobTitle={application.job_title} resetKey={application.public_id} />
+}
+
+/**
+ * Phần hiển thị của Đánh giá AI từ dữ liệu `{status, analysed_at, error_code, result}` có sẵn
+ * (drawer tự tải; trang link chấm nhận kèm dữ liệu trang). `resetKey` đổi thì chạy lại hiệu ứng.
+ */
+export function ApplicationMatchView({ match, jobTitle, resetKey }) {
   if (match?.status !== 'ready' || !match.result) {
     const description = {
       pending: m.employer_workspace_app_fit_pending(),
@@ -265,9 +280,8 @@ export default function ApplicationMatchDetail({ application }) {
   const { components, skills, requirements = [] } = match.result
   return (
     <div className="@container flex min-w-0 flex-col gap-4">
-      {/* key: chuyển sang hồ sơ khác trong drawer thì chạy lại hiệu ứng. */}
-      <Verdict key={`v-${application.public_id}`} application={application} match={match} />
-      <Criteria key={`c-${application.public_id}`} components={components} />
+      <Verdict key={`v-${resetKey}`} jobTitle={jobTitle} match={match} />
+      <Criteria key={`c-${resetKey}`} components={components} />
       <div className={cx('grid items-start gap-4', requirements.length > 0 && '@4xl:grid-cols-2')}>
         <Skills skills={skills} />
         {requirements.length > 0 && <Requirements requirements={requirements} />}

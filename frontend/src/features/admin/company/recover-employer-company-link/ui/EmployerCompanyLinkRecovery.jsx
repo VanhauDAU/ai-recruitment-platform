@@ -7,6 +7,7 @@ import {
   unlinkEmployerCompany,
 } from '@/entities/account/admin-account'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
 import { useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
@@ -20,6 +21,7 @@ const BLOCKER_LABELS = {
   COMPANY_OWNER_WITH_MEMBERS: 'Là quản lý công ty còn thành viên khác: chuyển quyền quản lý trước',
   ACTIVE_JOBS_EXIST: 'Còn tin đang tuyển: đóng các tin trước',
   OPEN_CAMPAIGNS_EXIST: 'Còn chiến dịch chưa kết thúc: hoàn tất hoặc hủy trước',
+  HANDOVER_REQUIRED: m.admin_company_unlink_handover_required(),
 }
 
 // Proof of representing this company: withdrawn together with the link.

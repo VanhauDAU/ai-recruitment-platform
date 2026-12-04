@@ -424,8 +424,8 @@
   "employer_company_members_hint": "After joining, each member submits their own documents so a ProCV administrator can verify their account. Only verified members can become manager or company page editors.",
   "employer_company_members_verify_required": "Verify your account to manage company members.",
   "employer_company_members_empty": "No matching members",
-  "employer_company_former_title": "Former members",
-  "employer_company_former_hint": "They still own job postings at the company. No one can see applications for these jobs until you hand them over.",
+  "employer_company_former_title": "Needs a handover",
+  "employer_company_former_hint": "People who left the company or whose account is locked but still own job postings. Nobody can handle their applications, interviews or messages until you hand them over.",
   "employer_company_former_workload": "Jobs: {jobs} ({active} active) · Awaiting response: {unanswered}",
   "employer_company_former_campaigns": "Campaigns: {count}",
   "employer_company_former_left": "Left {date}",
@@ -569,5 +569,8 @@
   "employer_company_join_parallel_hint": "While waiting for join approval, you can still complete other independent steps (phone verification, data protection documents, DPA).",
   "employer_company_linked_next_title": "Company linked!",
   "employer_company_linked_next_desc": "Next step in verification: {step}.",
-  "employer_company_linked_next_cta": "Continue: {step}"
+  "employer_company_linked_next_cta": "Continue: {step}",
+  "employer_company_member_remove_handover": "This member still has {summary}. Choose who takes them over before removing.",
+  "employer_company_member_remove_handover_hint": "Applications, upcoming interviews and candidate conversations move with the jobs to the new owner.",
+  "employer_company_former_locked": "Account locked"
 }

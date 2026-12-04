@@ -4,15 +4,14 @@ import secrets
 
 from django.conf import settings
 from django.core.cache import cache
-from django.utils.html import escape
 from django.utils.translation import gettext as _
 
 from apps.accounts.services.token_cache import atomic_pop
-from apps.sitecontent.selectors import email_brand_color, get_string_setting
+from apps.sitecontent.selectors import get_string_setting, interpolate_html, render_message_email
 from common.i18n import recipient_language
 
 from ..models import User
-from .mailing import frontend_link, send_html_email
+from .mailing import frontend_link, portal_email_context, security_footer, send_html_email
 
 _TOKEN_PREFIX = 'email_verify:token:'
 _COOLDOWN_PREFIX = 'email_verify:cooldown:'
@@ -68,7 +67,6 @@ def send_verification_email(user):
 
 
 def _employer_verification(user, link):
-    brand_color = email_brand_color()
     site_name = get_string_setting('site_name', 'ProCV')
     hours = settings.EMAIL_VERIFICATION_TTL // 3600
     name = user.full_name or user.email
@@ -82,7 +80,6 @@ def _employer_verification(user, link):
         'link': link,
         'hours': hours,
     }
-    html_values = {key: escape(str(value)) for key, value in values.items()}
     subject = _('Xác thực tài khoản Nhà tuyển dụng tại %(site_name)s') % values
     text = (
         _('Kính gửi %(name)s - Mã NTD %(code)s,') % values
@@ -99,64 +96,62 @@ def _employer_verification(user, link):
         + '\n'
         + (_('Hỗ trợ: %(contact)s') % {'contact': f'{hotline} {support_email}'}).strip()
     )
-    greeting = (
-        _('Kính gửi Quý khách hàng <strong>%(name)s</strong> — Mã NTD <strong>%(code)s</strong>,')
-        % html_values
+    return (
+        subject,
+        *render_message_email(
+            text,
+            **portal_email_context(user),
+            title=subject,
+            preheader=_('Xác thực email để bắt đầu đăng tin và quản lý hồ sơ ứng viên.'),
+            heading=_('Xác thực tài khoản Nhà tuyển dụng'),
+            greeting=interpolate_html(
+                _(
+                    'Kính gửi Quý khách hàng <strong>%(name)s</strong> — Mã NTD <strong>%(code)s</strong>,'
+                ),
+                values,
+            ),
+            paragraphs=[
+                interpolate_html(
+                    _(
+                        'Cảm ơn Quý khách đã tin tưởng lựa chọn %(site_name)s đồng hành trong quá trình '
+                        'tuyển dụng. Tài khoản Nhà tuyển dụng đã được đăng ký thành công với email '
+                        '<strong>%(email)s</strong>.'
+                    ),
+                    values,
+                ),
+                _('Để tăng tính bảo mật, Quý khách vui lòng nhấn nút xác thực dưới đây.'),
+            ],
+            details=[
+                (_('Mã NTD'), user.public_id),
+                (_('Email đăng ký'), user.email),
+                (_('Hiệu lực liên kết'), _('%(hours)s giờ') % values),
+            ],
+            action_url=link,
+            action_label=_('Xác thực tài khoản'),
+            link_fallback=True,
+            notice={
+                'title': _('Lưu ý bảo mật'),
+                'body': _(
+                    'Không chia sẻ mật khẩu hoặc liên kết xác thực với bất kỳ ai. '
+                    '%(site_name)s không yêu cầu chuyển khoản vào tài khoản cá nhân.'
+                )
+                % values,
+            },
+            notes=[
+                _(
+                    'Nếu Quý khách không thực hiện đăng ký này, vui lòng bỏ qua email và liên hệ '
+                    'bộ phận hỗ trợ.'
+                )
+            ],
+        ),
     )
-    intro = (
-        _(
-            'Cảm ơn Quý khách đã tin tưởng lựa chọn %(site_name)s đồng hành trong quá trình tuyển dụng. '
-            'Tài khoản Nhà tuyển dụng đã được đăng ký thành công với email '
-            '<a href="mailto:%(email)s" style="color:#00a854">%(email)s</a>.'
-        )
-        % html_values
-    )
-    security = (
-        _(
-            'Không chia sẻ mật khẩu hoặc liên kết xác thực với bất kỳ ai. '
-            '%(site_name)s không yêu cầu chuyển khoản vào tài khoản cá nhân.'
-        )
-        % html_values
-    )
-    validity = (
-        _(
-            'Liên kết có hiệu lực trong <strong>%(hours)s giờ</strong>. Nếu Quý khách không thực hiện '
-            'đăng ký này, vui lòng bỏ qua email và liên hệ bộ phận hỗ trợ.'
-        )
-        % html_values
-    )
-    contact = escape(hotline or _('Hotline trên website'))
-    separator = ' · ' if hotline and support_email else ''
-    html = f'''<div style="margin:0;background:#f3f5f7;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;color:#3f3f46">
-          <div style="max-width:640px;margin:0 auto;background:#fff;border-radius:8px;overflow:hidden;border:1px solid #e5e7eb">
-            <div style="padding:22px 32px;background:#073e35;color:#fff">
-              <strong style="font-size:22px">{escape(site_name)}</strong>
-              <span style="display:block;margin-top:5px;font-size:13px;color:#a7f3d0">{_('Cổng Nhà tuyển dụng')}</span>
-            </div>
-            <div style="padding:32px;font-size:16px;line-height:1.65">
-              <p style="margin-top:0">{greeting}</p>
-              <p>{intro}</p>
-              <p>{_('Để tăng tính bảo mật, Quý khách vui lòng nhấn nút xác thực dưới đây.')}</p>
-              <p style="text-align:center;margin:26px 0 30px"><a href="{link}" style="background:{brand_color};color:#fff;text-decoration:none;padding:13px 34px;border-radius:8px;font-size:17px;font-weight:700;display:inline-block">{_('Xác thực tài khoản')}</a></p>
-              <div style="background:#f4f6f8;padding:22px 24px;border-radius:6px;color:#52525b">
-                <p style="margin-top:0"><strong>{_('Lưu ý bảo mật')}</strong></p>
-                <p>{security}</p>
-                <p style="margin-bottom:0">{validity}</p>
-              </div>
-              <p style="margin:24px 0 0;font-size:14px;color:#71717a">{_('Cần hỗ trợ: %(contact)s') % {'contact': f'{contact}{separator}{escape(support_email)}'}}</p>
-            </div>
-          </div>
-        </div>'''
-    return subject, text, html
 
 
 def _candidate_verification(user, link):
-    brand_color = email_brand_color()
     site_name = get_string_setting('site_name', 'ProCV')
     hours = settings.EMAIL_VERIFICATION_TTL // 3600
     name = user.full_name or user.email
     values = {'site_name': site_name, 'name': name, 'link': link, 'hours': hours}
-    html_values = {key: escape(str(value)) for key, value in values.items()}
     subject = _('Xác thực địa chỉ email của bạn tại %(site_name)s') % values
     text = (
         _('Xin chào %(name)s,') % values
@@ -169,21 +164,34 @@ def _candidate_verification(user, link):
         )
         % values
     )
-    intro = (
-        _(
-            'Cảm ơn bạn đã đăng ký tài khoản tại %(site_name)s. Nhấn nút bên dưới để xác thực địa chỉ email.'
-        )
-        % html_values
+    return (
+        subject,
+        *render_message_email(
+            text,
+            **portal_email_context(user),
+            title=subject,
+            preheader=_('Liên kết có hiệu lực trong %(hours)s giờ.') % values,
+            heading=_('Xác thực email của bạn'),
+            greeting=interpolate_html(_('Xin chào <strong>%(name)s</strong>,'), values),
+            paragraphs=[
+                _(
+                    'Cảm ơn bạn đã đăng ký tài khoản tại %(site_name)s. Nhấn nút bên dưới để xác thực '
+                    'địa chỉ email.'
+                )
+                % values
+            ],
+            action_url=link,
+            action_label=_('Xác thực email'),
+            link_fallback=True,
+            notes=[
+                _(
+                    'Liên kết có hiệu lực trong %(hours)s giờ. Nếu bạn không tạo tài khoản tại '
+                    '%(site_name)s, vui lòng bỏ qua email này.'
+                )
+                % values
+            ],
+        ),
     )
-    html = f'''<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;color:#111">
-          <h2 style="color:{brand_color}">{_('Xác thực email của bạn')}</h2>
-          <p>{_('Xin chào <strong>%(name)s</strong>,') % html_values}</p>
-          <p>{intro}</p>
-          <p style="text-align:center;margin:28px 0"><a href="{link}" style="background:{brand_color};color:#fff;text-decoration:none;padding:12px 28px;border-radius:9999px;font-weight:bold;display:inline-block">{_('Xác thực email')}</a></p>
-          <p style="font-size:13px;color:#666">{_('Hoặc mở liên kết:')} <br>{link}</p>
-          <p style="font-size:12px;color:#999">{_('Liên kết có hiệu lực trong %(hours)s giờ.') % values}</p>
-        </div>'''
-    return subject, text, html
 
 
 def _portal_label(user):
@@ -223,7 +231,6 @@ def _email_changed_notice(user, old_email, new_email, admin_initiated):
         'new_email': new_email,
         'support': support_email or _('bộ phận hỗ trợ'),
     }
-    html_values = {key: escape(str(value)) for key, value in values.items()}
     admin_note = _('Thay đổi được thực hiện bởi quản trị viên theo yêu cầu hỗ trợ đã xác minh.')
     subject = _('Email đăng nhập tài khoản %(portal)s %(site_name)s vừa được thay đổi') % values
     text = (
@@ -242,27 +249,39 @@ def _email_changed_notice(user, old_email, new_email, admin_initiated):
         )
         % values
     )
-    changed = (
-        _(
-            'Email đăng nhập của tài khoản <strong>%(portal)s</strong> tại %(site_name)s vừa được đổi từ '
-            '<strong>%(old_email)s</strong> sang <strong>%(new_email)s</strong>.'
-        )
-        % html_values
+    return (
+        subject,
+        *render_message_email(
+            text,
+            **portal_email_context(user),
+            title=subject,
+            heading=_('Email đăng nhập vừa được thay đổi'),
+            greeting=_('Xin chào,'),
+            paragraphs=[
+                interpolate_html(
+                    _(
+                        'Email đăng nhập của tài khoản <strong>%(portal)s</strong> tại %(site_name)s vừa '
+                        'được đổi từ <strong>%(old_email)s</strong> sang <strong>%(new_email)s</strong>.'
+                    ),
+                    values,
+                ),
+                *([admin_note] if admin_initiated else []),
+            ],
+            details=[(_('Email cũ'), old_email), (_('Email mới'), new_email)],
+            notice={
+                'tone': 'warning',
+                'title': _('Không phải bạn?'),
+                'body': interpolate_html(
+                    _(
+                        'Nếu bạn <strong>không</strong> yêu cầu thay đổi này, tài khoản của bạn có thể đã bị '
+                        'xâm phạm. Vui lòng liên hệ ngay %(support)s để được trợ giúp.'
+                    ),
+                    values,
+                ),
+            },
+            footer_reason=security_footer(),
+        ),
     )
-    warning = (
-        _(
-            'Nếu bạn <strong>không</strong> yêu cầu thay đổi này, tài khoản của bạn có thể đã bị '
-            'xâm phạm. Vui lòng liên hệ ngay %(support)s để được trợ giúp.'
-        )
-        % html_values
-    )
-    html = f"""<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;color:#111">
-      <h2 style="color:#dc2626">{_('Email đăng nhập vừa được thay đổi')}</h2>
-      <p>{changed}</p>
-      {f'<p>{admin_note}</p>' if admin_initiated else ''}
-      <p style="background:#fef2f2;border-radius:8px;padding:14px 16px;color:#991b1b">{warning}</p>
-    </div>"""
-    return subject, text, html
 
 
 def send_account_status_notice(
@@ -301,7 +320,6 @@ def _account_status_notice(user, recipient, before_status, after_status, occurre
         'occurred_at': occurred_at or unknown,
         'support': support_email or _('bộ phận hỗ trợ'),
     }
-    html_values = {key: escape(str(value)) for key, value in values.items()}
     subject = _('Trạng thái tài khoản %(portal)s %(site_name)s vừa thay đổi') % values
     text = (
         _('Xin chào,')
@@ -312,20 +330,29 @@ def _account_status_notice(user, recipient, before_status, after_status, occurre
         + '\n\n'
         + _('Nếu cần hỗ trợ, vui lòng liên hệ %(support)s.') % values
     )
-    changed = (
-        _(
-            'Tài khoản <strong>%(recipient)s</strong> tại %(site_name)s '
-            'vừa <strong>%(status)s</strong> bởi quản trị viên.'
-        )
-        % html_values
+    return (
+        subject,
+        *render_message_email(
+            text,
+            **portal_email_context(user),
+            title=subject,
+            heading=_('Trạng thái tài khoản vừa thay đổi'),
+            greeting=_('Xin chào,'),
+            paragraphs=[
+                interpolate_html(
+                    _(
+                        'Tài khoản <strong>%(recipient)s</strong> tại %(site_name)s '
+                        'vừa <strong>%(status)s</strong> bởi quản trị viên.'
+                    ),
+                    values,
+                )
+            ],
+            details=[
+                (_('Trạng thái trước'), values['before']),
+                (_('Trạng thái mới'), values['after']),
+                (_('Thời điểm thao tác'), values['occurred_at']),
+            ],
+            notes=[_('Nếu cần hỗ trợ, vui lòng liên hệ %(support)s.') % values],
+            footer_reason=security_footer(),
+        ),
     )
-    statuses = _('Trạng thái trước: %(before)s · trạng thái mới: %(after)s.') % html_values
-    html = f"""<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#111">
-      <h2>{_('Trạng thái tài khoản vừa thay đổi')}</h2>
-      <p>{changed}</p>
-      <p>{statuses}</p>
-      <p>{_('Thời điểm thao tác: %(occurred_at)s.') % html_values}</p>
-      <p style="background:#f4f6f8;border-radius:8px;padding:14px 16px">
-      {_('Nếu cần hỗ trợ, vui lòng liên hệ %(support)s.') % html_values}</p>
-    </div>"""
-    return subject, text, html

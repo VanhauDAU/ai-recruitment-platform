@@ -30,9 +30,13 @@ from ..views.employer import (
     EmployerApplicationSummaryView,
 )
 from ..views.reviews import (
+    RecipientReviewLinkView,
     RecruiterApplicationReviewListView,
     RecruiterReviewLinkListCreateView,
+    RecruiterReviewLinkRemindView,
     RecruiterReviewLinkRevokeView,
+    RecruiterScreeningProxyReviewView,
+    RecruiterScreeningReviewView,
 )
 from ..views.talent_pool import (
     RecruiterTalentPoolEntryView,
@@ -158,6 +162,11 @@ urlpatterns = [
         name='recruiter-application-cv-export-download',
     ),
     path(
+        'review-links/<str:link_public_id>/',
+        RecipientReviewLinkView.as_view(),
+        name='employer-recipient-review-link',
+    ),
+    path(
         'applications/<str:public_id>/review-links/',
         RecruiterReviewLinkListCreateView.as_view(),
         name='recruiter-application-review-links',
@@ -168,9 +177,24 @@ urlpatterns = [
         name='recruiter-application-review-link-revoke',
     ),
     path(
+        'applications/<str:public_id>/review-links/<str:link_public_id>/remind/',
+        RecruiterReviewLinkRemindView.as_view(),
+        name='recruiter-application-review-link-remind',
+    ),
+    path(
         'applications/<str:public_id>/reviews/',
         RecruiterApplicationReviewListView.as_view(),
         name='recruiter-application-reviews',
+    ),
+    path(
+        'applications/<str:public_id>/reviews/mine/',
+        RecruiterScreeningReviewView.as_view(),
+        name='recruiter-application-screening-review',
+    ),
+    path(
+        'applications/<str:public_id>/reviews/<int:review_id>/',
+        RecruiterScreeningProxyReviewView.as_view(),
+        name='recruiter-application-screening-proxy-review',
     ),
     path(
         'applications/<str:public_id>/extracted-profile/',

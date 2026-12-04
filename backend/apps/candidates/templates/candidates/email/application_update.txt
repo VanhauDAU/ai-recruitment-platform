@@ -7,4 +7,4 @@ Xin chào {{ candidate_name }},
 {{ action_label }}: {{ action_url }}
 
 Quản lý email & thông báo: {{ email_settings_url }}
-— {{ site_name }}
+{% include "emails/_signature.txt" %}

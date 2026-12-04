@@ -32,6 +32,8 @@ class LockedReason(StrEnum):
     # Chính mình chặn nhắn tin trong hội thoại (gỡ được); bị bên kia chặn thì thấy UNAVAILABLE.
     BLOCKED_BY_ME = 'blocked_by_me'
     ACCOUNT = 'account'
+    # Người phụ trách tin đã rời công ty hoặc bị khóa: chờ owner bàn giao (ADR-0043).
+    HANDOVER = 'handover'
     DISABLED = 'disabled'
 
 
@@ -92,19 +94,11 @@ class InterviewAccess(StrEnum):
 
     ORGANIZER = 'organizer'  # người đăng tin: thao tác được mọi thứ
     INTERVIEWER = 'interviewer'  # dự buổi: kết thúc sớm và chấm
-    EVALUATOR = 'evaluator'  # chỉ được mời chấm
     COMPANY = 'company'  # owner xem cả công ty: chỉ đọc
 
 
-# Ai cũng gửi phiếu của mình được, trừ owner chỉ xem.
-REVIEWER_ACCESS = (
-    InterviewAccess.ORGANIZER,
-    InterviewAccess.INTERVIEWER,
-    InterviewAccess.EVALUATOR,
-)
-# Tổng người phỏng vấn và người được mời chấm của một vòng.
-MAX_ROUND_MEMBERS = MAX_INTERVIEWERS
-# Link chấm còn hiệu lực tối đa trên một vòng.
+# Người dự buổi gửi phiếu của mình; owner chỉ xem.
+REVIEWER_ACCESS = (InterviewAccess.ORGANIZER, InterviewAccess.INTERVIEWER)
 
 
 def interview_round_actions(
@@ -113,9 +107,9 @@ def interview_round_actions(
     """Thao tác kết thúc sớm và chấm theo vòng; ``open_application``: hồ sơ chưa có kết quả.
 
     - Kết thúc: buổi đã nhận, đang diễn ra; người tổ chức hoặc người phỏng vấn.
-    - Chấm: buổi đã nhận và đã kết thúc; mọi thành viên (owner chỉ xem).
-    - Mời chấm (đồng nghiệp hoặc link người ngoài): người tổ chức, từ lúc đặt lịch, để
-      người phỏng vấn ở ngoài đọc CV trước buổi.
+    - Chấm trong ProCV: buổi đã nhận và đã kết thúc; người dự buổi (owner chỉ xem).
+    - Mời chấm (link cá nhân cho đồng nghiệp hoặc người ngoài): người tổ chức, từ lúc đặt
+      lịch, để người chấm đọc CV trước buổi.
     - Nhập thay: người tổ chức, sau buổi.
     """
     accepted = status == 'accepted'

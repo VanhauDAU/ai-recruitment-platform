@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { BellRingIcon, CheckCheckIcon, CheckIcon } from 'lucide-react'
 import {
   employerNotificationKeys,
+  employerNotificationOpensInNewTab,
   employerNotificationTone,
   getEmployerNotifications,
   markAllEmployerNotificationsRead,
@@ -157,6 +158,7 @@ export default function EmployerNotificationCenter() {
                     severity={employerNotificationTone(item.event_type)}
                     title={item.title}
                     to={item.action_path}
+                    newTab={employerNotificationOpensInNewTab(item.event_type)}
                     onOpen={() => markRead(item)}
                     message={item.message}
                     meta={<span>{eventCategory(item.category).label}</span>}

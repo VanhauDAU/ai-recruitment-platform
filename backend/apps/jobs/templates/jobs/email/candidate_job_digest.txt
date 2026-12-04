@@ -13,4 +13,4 @@
 {% endfor %}{% translate "Quản lý thông báo việc làm:" %} {{ manage_url }}
 {% translate "Cài đặt nhận email:" %} {{ email_settings_url }}
 
-{% blocktranslate trimmed %}Đây là email tự động từ {{ site_name }}.{% endblocktranslate %}
+{% include "emails/_signature.txt" %}

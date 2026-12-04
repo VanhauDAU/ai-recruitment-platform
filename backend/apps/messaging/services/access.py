@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy
 from apps.accounts.services import is_account_accessible
 from apps.applications.models import Application
 from apps.applications.services import is_candidate_blocked
+from apps.employers.models import recruiter_on_duty
 
 from ..domain import LockedReason, Role
 from .policy import candidate_unanswered_limit, connect_enabled
@@ -28,8 +29,11 @@ def lock_reason(conversation, role, *, application=None, blocked=None, status=No
     if not connect_enabled():
         return LockedReason.DISABLED
     recruiter = conversation.job.posted_by
-    if not (is_account_accessible(recruiter) and is_account_accessible(conversation.candidate)):
+    if not is_account_accessible(conversation.candidate):
         return LockedReason.ACCOUNT
+    if not recruiter_on_duty(recruiter, conversation.company_id):
+        # Bàn giao xong thì hội thoại theo người phụ trách mới và mở lại.
+        return LockedReason.HANDOVER
     if blocked is None:
         blocked = is_candidate_blocked(
             company_id=conversation.company_id, candidate_id=conversation.candidate_id

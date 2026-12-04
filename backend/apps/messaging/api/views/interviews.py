@@ -4,11 +4,20 @@ from datetime import timedelta
 
 from django.http import Http404, HttpResponse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
+from apps.accounts.api.permissions import IsEmployer
+from apps.employers.models import company_colleagues
+from apps.employers.services import ensure_recruiter_candidate_data_access, get_or_create_recruiter
+from common.api.throttling import WriteScopedRateThrottle, with_default_throttles
+from common.files.xlsx_report import exported_at_text
+from common.security.signals import emit_security_event
 from common.vietnam_time import vietnam_day_start
 
 from ...models import recruiter_company_role
@@ -25,6 +34,7 @@ from ...selectors import (
     with_review_state,
 )
 from ...services import (
+    build_interview_schedule,
     interview_ics,
     present_calendar_interview,
     present_candidate_interview,
@@ -36,6 +46,7 @@ from ..serializers import (
     CandidateInterviewQuerySerializer,
     InterviewCalendarQuerySerializer,
     InterviewConflictQuerySerializer,
+    InterviewExportSerializer,
     InterviewSummaryQuerySerializer,
     InterviewUpdateSerializer,
 )
@@ -75,12 +86,8 @@ class InterviewCalendarView(InterviewWriteView):
             params['start'] = vietnam_day_start(params['date_from'])
             params['end'] = vietnam_day_start(params['date_to'] + timedelta(days=1))
         params['statuses'] = params.pop('status', None)
-        # Mở một buổi hoặc lịch sử vòng của hồ sơ: gồm cả vòng người gọi chỉ được mời chấm.
-        evaluating = bool(params.get('interview') or params.get('application'))
         queryset = with_review_state(
-            recruiter_interviews_queryset(
-                request.user, scope=params['scope'], evaluating=evaluating
-            ),
+            recruiter_interviews_queryset(request.user, scope=params['scope']),
             request.user,
         )
         rows = filter_interviews(queryset, params)[:CALENDAR_LIMIT]
@@ -243,3 +250,75 @@ class CandidateInterviewIcsView(PortalView):
         if interview is None:
             raise Http404
         return _ics_response(interview)
+
+
+XLSX_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
+
+def _export_recipient(user, data):
+    if public_id := data.get('recipient_user'):
+        colleague = company_colleagues(user).filter(public_id=public_id).first()
+        if colleague is None:
+            raise ValidationError(
+                {'recipient_user': _('Chỉ chọn được đồng nghiệp đang hoạt động trong công ty.')}
+            )
+        return {'user': colleague}
+    if name := (data.get('recipient_name') or '').strip():
+        return {'name': name, 'email': data.get('recipient_email') or ''}
+    return None
+
+
+@extend_schema(
+    tags=['messaging'],
+    summary='Xuất lịch phỏng vấn ra Excel (lịch + người đánh giá), kèm link chấm cho người nhận',
+    request=InterviewExportSerializer,
+    responses={(200, XLSX_CONTENT_TYPE): OpenApiTypes.BINARY},
+)
+class InterviewExportView(APIView):
+    permission_classes = [IsEmployer]
+    throttle_classes = with_default_throttles(WriteScopedRateThrottle)
+    throttle_scope = 'table_export'
+
+    def post(self, request):
+        ensure_recruiter_candidate_data_access(request.user)
+        serializer = InterviewExportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        params = dict(serializer.validated_data)
+        recipient = _export_recipient(request.user, params)
+        start, end = params['date_from'], params['date_to']
+        params['start'] = vietnam_day_start(start)
+        params['end'] = vietnam_day_start(end + timedelta(days=1))
+        params['statuses'] = params.pop('status', None)
+        interviews = list(
+            filter_interviews(
+                recruiter_interviews_queryset(request.user, scope=params['scope']), params
+            ).order_by('starts_at', 'pk')[:CALENDAR_LIMIT]
+        )
+        emit_security_event(
+            'pii_access',
+            request=request,
+            user=request.user,
+            metadata={'resource': 'interviews_xlsx', 'count': len(interviews)},
+        )
+        company = get_or_create_recruiter(request.user).company
+        period = f'{start:%d/%m/%Y}' if start == end else f'{start:%d/%m/%Y} – {end:%d/%m/%Y}'
+        meta = [
+            (_('Đơn vị'), company.display_name if company else _('Nhà tuyển dụng trên ProCV')),
+            (_('Thời gian'), period),
+            (_('Người xuất'), (request.user.full_name or '').strip() or request.user.email),
+            (_('Thời gian xuất'), exported_at_text()),
+            (_('Số buổi'), len(interviews)),
+        ]
+        if recipient:
+            target = recipient.get('user')
+            meta.append(
+                (
+                    _('Gửi cho'),
+                    (target.full_name or target.email) if target else recipient['name'],
+                )
+            )
+        content = build_interview_schedule(request.user, interviews, recipient=recipient, meta=meta)
+        response = HttpResponse(content, content_type=XLSX_CONTENT_TYPE)
+        filename = f'lich-phong-van-{start:%Y-%m-%d}-{end:%Y-%m-%d}.xlsx'
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        return response

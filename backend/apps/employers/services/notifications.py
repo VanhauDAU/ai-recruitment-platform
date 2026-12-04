@@ -79,6 +79,10 @@ EVENT_PRESENTATION = {
         gettext_lazy('Có đánh giá mới cho hồ sơ ứng viên'),
         APPLICATIONS_PATH,
     ),
+    EmployerNotification.EventType.APPLICATION_REVIEW_REQUESTED: (
+        gettext_lazy('Mời bạn đánh giá hồ sơ ứng viên'),
+        INTERVIEWS_PATH,
+    ),
     EmployerNotification.EventType.APPLICATION_WITHDRAWN: (
         gettext_lazy('Ứng viên đã rút hồ sơ'),
         APPLICATIONS_PATH,
