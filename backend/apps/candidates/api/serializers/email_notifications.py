@@ -20,6 +20,7 @@ class CandidateEmailNotificationSettingsSerializer(serializers.ModelSerializer):
             'cv_activity_web',
             'employer_invitation_email',
             'employer_invitation_web',
+            'connect_message_email',
             'configured_job_alerts',
             'suitable_job_recommendations',
             'followed_company_jobs',

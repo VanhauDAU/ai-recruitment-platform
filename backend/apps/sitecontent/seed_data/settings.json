@@ -2675,7 +2675,7 @@
     "value": 30,
     "is_public": false,
     "description": "Tin nhắn chưa đọc quá khoảng này thì email nhắc người nhận (không kèm nội dung tin).",
-    "help": "Mỗi đợt tin chưa đọc chỉ email một lần; đọc xong mới được nhắc lại. Đặt 0 để tắt email nhắc.",
+    "help": "Chỉ tính tin do người gửi (không tính tin hệ thống như hủy/dời lịch). Mỗi đợt tin chưa đọc chỉ email một lần; đọc xong mới được nhắc lại. Đặt 0 để tắt email nhắc.",
     "options": {
       "applies_to": [
         "Email"
@@ -2683,6 +2683,25 @@
       "integer": true,
       "min": 0,
       "max": 1440
+    }
+  },
+  {
+    "key": "connect_unread_email_cooldown_hours",
+    "label": "Giãn cách email tin chưa đọc (giờ)",
+    "group": "features",
+    "section": "ProCV Connect",
+    "value_type": "number",
+    "value": 6,
+    "is_public": false,
+    "description": "Mỗi người nhận tối đa một email tin chưa đọc trong khoảng này; email gom mọi cuộc trò chuyện chưa đọc.",
+    "help": "Tin đến trong lúc giãn cách được gom vào email kế tiếp. Đặt 0 để không giãn cách.",
+    "options": {
+      "applies_to": [
+        "Email"
+      ],
+      "integer": true,
+      "min": 0,
+      "max": 72
     }
   },
   {

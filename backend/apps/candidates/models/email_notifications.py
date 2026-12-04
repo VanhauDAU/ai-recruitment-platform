@@ -27,6 +27,8 @@ class CandidateEmailNotificationSettings(models.Model):
     # Invitations to apply from a recruiter's talent pool.
     employer_invitation_email = models.BooleanField(default=True)
     employer_invitation_web = models.BooleanField(default=True)
+    # Email khi có tin nhắn ProCV Connect chưa đọc (consumer: apps/messaging/services/background.py).
+    connect_message_email = models.BooleanField(default=True)
 
     # Email việc làm (consumer: apps/jobs/services/digests/).
     configured_job_alerts = models.BooleanField(default=True)

@@ -37,6 +37,11 @@ export function isLiveInterview(interview) {
   return ['awaiting', 'confirmed', 'ongoing', 'reschedule_requested'].includes(interview?.display_status)
 }
 
+/** Round whose scorecards are open or already in: running (scored during the interview), done, or scored. */
+export function hasRoundReviews(interview) {
+  return ['ongoing', 'done'].includes(interview?.display_status) || interview?.reviews?.count > 0
+}
+
 /** The round's own name, else "Vòng N" by its order among the application's rounds. */
 export function interviewRoundLabel(interview, number) {
   return interview?.round_name || (number ? m.interview_round({ number }) : m.interview_title())

@@ -5,7 +5,7 @@ import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import {
   APPLICATION_NOTIFICATION_ROWS,
   JOB_EMAIL_SETTINGS,
-  SETTING_LABELS,
+  settingLabel,
   SIMILAR_JOBS_SETTING,
 } from '../model/notification-setting-groups'
 import useNotificationSettings from '../model/use-notification-settings'
@@ -41,7 +41,7 @@ function IssueAlert({ code }) {
 function ChannelSwitch({ field, settings, disabled = false }) {
   return (
     <Switch
-      aria-label={SETTING_LABELS[field]}
+      aria-label={settingLabel(field)}
       checked={Boolean(settings.preferences[field])}
       disabled={disabled}
       loading={settings.isSaving(field)}
@@ -112,7 +112,7 @@ export default function EmailNotificationSettingsForm() {
                 ) : (
                   <>
                     <span className="flex justify-center"><ChannelSwitch field={row.email} settings={settings} /></span>
-                    <span className="flex justify-center"><ChannelSwitch field={row.web} settings={settings} /></span>
+                    <span className="flex justify-center">{row.web && <ChannelSwitch field={row.web} settings={settings} />}</span>
                   </>
                 )}
               </div>

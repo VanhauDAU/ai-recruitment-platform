@@ -190,8 +190,8 @@ stateDiagram-v2
 - **Kết thúc & đánh giá.** Khi buổi đang diễn ra, người phụ trách hoặc người phỏng vấn có thể bấm kết thúc sớm. Mọi nơi tính giờ kết thúc đều dùng `interview_ends_at()`.
 - **Chấm theo vòng.**
   - Ai chấm được:
-    - người phụ trách và người phỏng vấn, trong app;
-    - người chấm qua link vòng, trên trang `/d/<mã>`. Link vòng đọc CV được ngay, nhưng **chỉ nhận phiếu sau khi buổi kết thúc**.
+    - người phụ trách và người phỏng vấn, trong app, từ giờ bắt đầu của buổi (ghi phiếu ngay trong lúc phỏng vấn);
+    - người chấm qua link vòng, trên trang `/d/<mã>`. Link vòng đọc CV được ngay, nhưng **chỉ nhận phiếu từ giờ bắt đầu của buổi**.
   - **Chấm độc lập:** người phỏng vấn chỉ thấy phiếu của người khác sau khi đã gửi phiếu của mình. Người phụ trách và owner thấy tất cả.
   - Khi buổi kết thúc, người chưa chấm được mời. Sau 24 giờ hệ thống tự nhắc một lần.
 - **Popup "Đánh giá Vòng N"** có hai mục:

@@ -3,9 +3,23 @@
 {% block body %}
   {% if company %}{% include "emails/_company.html" %}{% endif %}
   <h1 style="margin:0 0 16px;font-size:20px;line-height:28px;font-weight:700;color:#111827">{% translate "Bạn có tin nhắn mới trên ProCV Connect" %}</h1>
-  <p style="margin:0 0 14px">{% blocktranslate trimmed with sender=sender_name job=job_title count=unread %}
+  {% if conversations|length == 1 %}{% with item=conversations.0 %}
+  <p style="margin:0 0 14px">{% blocktranslate trimmed with sender=item.sender job=item.job_title count=item.count %}
     <strong>{{ sender }}</strong> đã gửi {{ count }} tin nhắn về vị trí <strong>{{ job }}</strong> mà bạn chưa đọc.
   {% endblocktranslate %}</p>
+  {% endwith %}{% else %}
+  <p style="margin:0">{% blocktranslate trimmed with count=total size=conversations|length %}
+    Bạn có {{ count }} tin nhắn chưa đọc trong {{ size }} cuộc trò chuyện:
+  {% endblocktranslate %}</p>
+  {% include "emails/_details_table.html" %}
+    {% for item in conversations %}<tr>
+      <td valign="top" style="padding:12px 16px;font-size:14px;line-height:22px;color:#374151;{% if not forloop.first %}border-top:1px solid #f0f1f3{% endif %}">
+        <a href="{{ item.url }}" target="_blank" style="font-weight:600;color:#111827;text-decoration:none;word-break:break-word">{{ item.sender }}</a>
+        <br><span style="color:#4b5563">{% blocktranslate trimmed with job=item.job_title count=item.count %}{{ count }} tin nhắn · {{ job }}{% endblocktranslate %}</span>
+      </td>
+    </tr>{% endfor %}
+  </table>
+  {% endif %}
   <p style="margin:0">{% translate "Vì quyền riêng tư, nội dung tin nhắn chỉ hiển thị khi bạn đăng nhập ProCV." %}</p>
-  {% translate "Mở cuộc trò chuyện" as label %}{% include "emails/_button.html" with url=action_url %}
+  {% if conversations|length == 1 %}{% translate "Mở cuộc trò chuyện" as label %}{% else %}{% translate "Mở hộp thư ProCV Connect" as label %}{% endif %}{% include "emails/_button.html" with url=action_url %}
 {% endblock %}

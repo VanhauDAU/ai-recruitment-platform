@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { getInterviews, interviewKeys, isLiveInterview } from '@/entities/messaging/interview'
+import { getInterviews, hasRoundReviews, interviewKeys, isLiveInterview } from '@/entities/messaging/interview'
 
 /** The recruiter may still invite this application to an interview (through Connect). */
 export function canScheduleInterview(application, connectEnabled) {
@@ -52,7 +52,7 @@ export function useApplicationInterviews(applicationId, { enabled = true } = {})
   return { query, ...splitRounds(interviews) }
 }
 
-/** Vòng có hàng ở tab Đánh giá: đã xong, đã có phiếu, hoặc đã mời người chấm (`invited`: Set mã vòng). */
+/** Vòng có hàng ở tab Đánh giá: đang diễn ra, đã xong, đã có phiếu, hoặc đã mời người chấm (`invited`: Set mã vòng). */
 export function isReviewStage(interview, invited = new Set()) {
-  return interview.display_status === 'done' || interview.reviews?.count > 0 || invited.has(interview.public_id)
+  return hasRoundReviews(interview) || invited.has(interview.public_id)
 }

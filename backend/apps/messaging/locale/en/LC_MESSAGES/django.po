@@ -142,8 +142,8 @@ msgstr "Outside reviewer"
 msgid "HR nhập thay"
 msgstr "Entered by HR"
 
-msgid "Link chấm là link cá nhân: người nhận đọc CV và gửi phiếu sau buổi phỏng vấn. Không chuyển tiếp link cho người khác."
-msgstr "Each review link is personal: the recipient reads the CV and sends a scorecard after the interview. Do not forward it."
+msgid "Link chấm là link cá nhân: người nhận đọc CV và gửi phiếu từ lúc buổi bắt đầu. Không chuyển tiếp link cho người khác."
+msgstr "Each review link is personal: the recipient reads the CV and sends a scorecard once the interview starts. Do not forward it."
 
 msgid "Ngày"
 msgstr "Date"
@@ -328,11 +328,14 @@ msgstr "%(member)s has left the company and no longer interviews %(candidate)s (
 msgid "%(reviewer)s đã đánh giá \"%(recommendation)s\" buổi phỏng vấn %(candidate)s (%(job)s)."
 msgstr "%(reviewer)s rated the interview with %(candidate)s (%(job)s) as \"%(recommendation)s\"."
 
+msgid "Sắp đến giờ phỏng vấn vị trí %(job)s (%(time)s)."
+msgstr "The interview for %(job)s is coming up (%(time)s)."
+
 msgid "Bạn có %(count)s tin nhắn mới từ %(sender)s"
 msgstr "You have %(count)s new messages from %(sender)s"
 
-msgid "Sắp đến giờ phỏng vấn vị trí %(job)s (%(time)s)."
-msgstr "The interview for %(job)s is coming up (%(time)s)."
+msgid "Bạn có %(count)s tin nhắn mới trong %(conversations)s cuộc trò chuyện"
+msgstr "You have %(count)s new messages in %(conversations)s conversations"
 
 msgid "Ứng viên đã nhận lịch phỏng vấn vị trí %(job)s."
 msgstr "The candidate accepted the interview for %(job)s."
@@ -427,11 +430,23 @@ msgstr "For your privacy, message content is only shown after you sign in to Pro
 msgid "Mở cuộc trò chuyện"
 msgstr "Open conversation"
 
+msgid "Mở hộp thư ProCV Connect"
+msgstr "Open your ProCV Connect inbox"
+
 msgid "<strong>%(sender)s</strong> đã gửi %(count)s tin nhắn về vị trí <strong>%(job)s</strong> mà bạn chưa đọc."
 msgstr "<strong>%(sender)s</strong> sent %(count)s unread messages about <strong>%(job)s</strong>."
+
+msgid "Bạn có %(count)s tin nhắn chưa đọc trong %(size)s cuộc trò chuyện:"
+msgstr "You have %(count)s unread messages in %(size)s conversations:"
+
+msgid "%(count)s tin nhắn · %(job)s"
+msgstr "%(count)s messages · %(job)s"
 
 msgid "%(sender)s đã gửi %(count)s tin nhắn về vị trí %(job)s mà bạn chưa đọc."
 msgstr "%(sender)s sent %(count)s unread messages about %(job)s."
 
 msgid "Mở cuộc trò chuyện: %(url)s"
 msgstr "Open conversation: %(url)s"
+
+msgid "Mở hộp thư ProCV Connect: %(url)s"
+msgstr "Open your ProCV Connect inbox: %(url)s"

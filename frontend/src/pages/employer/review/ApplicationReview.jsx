@@ -211,7 +211,7 @@ export default function ApplicationReview() {
         >
           {data.interview && !data.interview.can_review ? (
             <p className="m-0 rounded-lg bg-subtle p-3 text-sm text-fg-muted">
-              {data.interview.accepted && !data.interview.ended ? m.interview_public_before() : m.interview_public_closed()}
+              {data.interview.accepted && !data.interview.started ? m.interview_public_before() : m.interview_public_closed()}
             </p>
           ) : <ReviewScorecardForm token={token} review={data.review} />}
         </Panel>

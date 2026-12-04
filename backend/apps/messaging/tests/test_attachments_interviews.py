@@ -8,11 +8,13 @@ from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from apps.candidates.models import CandidateNotification
+from apps.candidates.models import CandidateEmailNotificationSettings, CandidateNotification
 from apps.employers.models import EmployerNotification, EmployerVerificationCase
+from apps.employers.services import update_employer_notification_preference
 from apps.employers.tests.factories import PDF_BYTES
 from apps.jobs.tests.factories import enable_email_notifications
 
+from ..domain import Role
 from ..models import Conversation, InterviewAppointment, Message
 from ..services import (
     erase_user_messages,
@@ -21,6 +23,7 @@ from ..services import (
     send_unread_message_emails,
     typing_target,
 )
+from ..services.messages import append_message
 from .factories import ConnectFixture
 
 
@@ -301,10 +304,12 @@ class InterviewTests(ConversationMixin, APITestCase):
 
 
 class BackgroundAndPrivacyTests(ConversationMixin, APITestCase):
-    def send_text(self, user, portal, body):
+    def send_text(self, user, portal, body, conversation_id=None):
         self.login(user)
         return self.client.post(
-            reverse(f'{portal}-conversation-messages', args=[self.conversation_id]),
+            reverse(
+                f'{portal}-conversation-messages', args=[conversation_id or self.conversation_id]
+            ),
             {'client_id': str(uuid.uuid4()), 'body': body},
             format='json',
         )
@@ -322,6 +327,75 @@ class BackgroundAndPrivacyTests(ConversationMixin, APITestCase):
         self.assertEqual(mail.outbox[0].to, [self.candidate.email])
         self.assertNotIn('Nội dung bí mật', mail.outbox[0].body)
         self.assertIn(self.conversation_id, mail.outbox[0].body)
+
+    def open_conversation(self, title):
+        application = self.apply(self.candidate, self.make_job(title))
+        self.login(self.recruiter)
+        return self.client.post(
+            reverse('employer-conversation-list'),
+            {'application': application.public_id},
+            format='json',
+        ).data['public_id']
+
+    def test_system_messages_alone_send_no_email(self):
+        enable_email_notifications()
+        conversation = Conversation.objects.get(public_id=self.conversation_id)
+        append_message(
+            conversation,
+            sender=None,
+            role=Role.SYSTEM,
+            kind=Message.Kind.SYSTEM,
+            payload={'event': 'interview_cancelled'},
+            reader_role=Role.RECRUITER,
+        )
+        mail.outbox.clear()
+
+        sent = send_unread_message_emails(now=timezone.now() + timedelta(hours=1))
+
+        conversation.refresh_from_db()
+        self.assertEqual(sent, 0)
+        self.assertEqual(mail.outbox, [])
+        # Đợt chưa đọc này đã xét: không bị lấy lại ở lượt sau.
+        self.assertEqual(conversation.candidate_emailed_seq, conversation.last_seq)
+
+    def test_unread_conversations_share_one_email_then_wait_for_the_cooldown(self):
+        enable_email_notifications()
+        second = self.open_conversation('Data Engineer')
+        self.send_text(self.recruiter, 'employer', 'Chào bạn')
+        self.send_text(self.recruiter, 'employer', 'Bạn rảnh không?', second)
+        start = timezone.now()
+        mail.outbox.clear()
+
+        grouped = send_unread_message_emails(now=start + timedelta(hours=1))
+
+        self.assertEqual(grouped, 1)
+        self.assertIn('2 cuộc trò chuyện', mail.outbox[0].subject)
+        self.assertIn(self.conversation_id, mail.outbox[0].body)
+        self.assertIn(second, mail.outbox[0].body)
+
+        third = self.open_conversation('QA Engineer')
+        self.send_text(self.recruiter, 'employer', 'Thêm một việc', third)
+        mail.outbox.clear()
+        during = send_unread_message_emails(now=start + timedelta(hours=2))
+        after = send_unread_message_emails(now=start + timedelta(hours=8))
+
+        self.assertEqual((during, after), (0, 1))
+        self.assertIn(third, mail.outbox[0].body)
+
+    def test_people_who_turned_message_email_off_get_none(self):
+        enable_email_notifications()
+        CandidateEmailNotificationSettings.objects.create(
+            candidate_profile=self.candidate.candidate_profile, connect_message_email=False
+        )
+        update_employer_notification_preference(self.recruiter, {'connect_message_email': False})
+        self.send_text(self.recruiter, 'employer', 'Chào bạn')
+        self.send_text(self.candidate, 'candidate', 'Chào anh chị')
+        mail.outbox.clear()
+
+        sent = send_unread_message_emails(now=timezone.now() + timedelta(hours=1))
+
+        self.assertEqual(sent, 0)
+        self.assertEqual(mail.outbox, [])
 
     def test_erasure_clears_content_and_keeps_the_sequence(self):
         self.send_text(self.candidate, 'candidate', 'Số điện thoại của tôi 0901')

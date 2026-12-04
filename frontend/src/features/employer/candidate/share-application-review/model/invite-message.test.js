@@ -18,7 +18,7 @@ describe('draftInviteMessage', () => {
 
   it('names the round and its time, with fallbacks when nobody is chosen yet', () => {
     expect(draftInviteMessage({ round: 'Vòng 2', roundTime: '05/12/2026, 09:00' }))
-      .toBe('Nhờ anh/chị đánh giá ứng viên cho Vòng 2 (05/12/2026, 09:00). Phiếu mở sau khi buổi phỏng vấn kết thúc. Cảm ơn!')
+      .toBe('Nhờ anh/chị đánh giá ứng viên cho Vòng 2 (05/12/2026, 09:00). Phiếu mở từ lúc buổi phỏng vấn bắt đầu. Cảm ơn!')
     expect(draftInviteMessage({ names: ['A', 'B', 'C', 'D'] })).toMatch(/^Nhờ mọi người /)
   })
 })

@@ -47,6 +47,7 @@ def _preference_payload(preference):
             preference.campaign_weekly_report_email if preference else True
         ),
         'recruiter_reminder_email': preference.recruiter_reminder_email if preference else True,
+        'connect_message_email': preference.connect_message_email if preference else True,
     }
 
 

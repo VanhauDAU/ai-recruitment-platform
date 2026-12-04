@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  hasRoundReviews,
   interviewDateParts,
   interviewModeLabel,
   interviewRoundLabel,
@@ -19,6 +20,13 @@ describe('interview labels', () => {
   it('knows which interviews still hold a slot', () => {
     expect(isLiveInterview({ display_status: 'awaiting' })).toBe(true)
     expect(isLiveInterview({ display_status: 'done' })).toBe(false)
+  })
+
+  it('opens round reviews from the start of the interview', () => {
+    expect(hasRoundReviews({ display_status: 'confirmed' })).toBe(false)
+    expect(hasRoundReviews({ display_status: 'ongoing' })).toBe(true)
+    expect(hasRoundReviews({ display_status: 'done' })).toBe(true)
+    expect(hasRoundReviews({ display_status: 'confirmed', reviews: { count: 1 } })).toBe(true)
   })
 
   it('names the round and the mode', () => {

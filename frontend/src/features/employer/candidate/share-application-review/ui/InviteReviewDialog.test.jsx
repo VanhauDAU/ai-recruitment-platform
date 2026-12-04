@@ -94,7 +94,7 @@ describe('InviteReviewDialog', () => {
       colleagues: ['u_mai'],
       reviewer_name: '',
       email: '',
-      message: expect.stringMatching(/^Nhờ Mai đánh giá ứng viên cho Vòng 1 \(.+\)\. Phiếu mở sau/),
+      message: expect.stringMatching(/^Nhờ Mai đánh giá ứng viên cho Vòng 1 \(.+\)\. Phiếu mở từ lúc buổi phỏng vấn bắt đầu/),
       interview: 'itv_1',
     }))
     expect((await within(dialog).findByText('Mai')).closest('li')).toHaveTextContent('đã nhận thông báo trong ProCV')
