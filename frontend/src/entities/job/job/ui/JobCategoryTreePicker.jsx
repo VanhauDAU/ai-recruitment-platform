@@ -20,14 +20,6 @@ const validIds = (value) => [...new Set((Array.isArray(value) ? value : [])
   .map(Number)
   .filter((item) => Number.isInteger(item) && item > 0))]
 
-/**
- * Chọn ngành nghề trên cây danh mục (danh mục nghề → nghề → vị trí chuyên môn).
- * - Chọn nhiều (mặc định, bộ lọc tìm việc): tích cả nhánh, bấm "Chọn ngành nghề" để áp dụng;
- *   `value` là danh sách ID rút gọn.
- * - `multiple={false}` (gán chuyên môn cho tin): chỉ lá loại chuyên môn chọn được, bấm là chọn;
- *   `value` là một ID.
- * Ô tìm lọc không dấu trên toàn cây.
- */
 export default function JobCategoryTreePicker({
   categories = [],
   value,
@@ -54,7 +46,6 @@ export default function JobCategoryTreePicker({
   const [query, setQuery] = useState('')
   const selectedNode = multiple ? null : tree.byId.get(Number(value))
 
-  // Cây chưa nối được tới lá chuyên môn nào thì gom mọi chuyên môn vào một nhóm phẳng.
   const groups = useMemo(() => {
     if (multiple || tree.groups.some((group) => tree.leavesUnder(group.id).some((leaf) => isSpecializationLeaf(tree, tree.byId.get(leaf))))) {
       return tree.groups

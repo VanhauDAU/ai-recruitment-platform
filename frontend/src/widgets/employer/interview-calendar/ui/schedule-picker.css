@@ -1,16 +1,13 @@
-/* Bộ chọn "Đặt lịch cho hồ sơ nào?": thanh lọc, danh sách hồ sơ chọn nhiều có thông tin ứng viên. */
 .sp { display: flex; flex-direction: column; gap: 12px; }
 .sp-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
 .sp-bar { display: flex; min-height: 32px; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 
 .sp-list { display: flex; height: clamp(220px, calc(100dvh - 430px), 480px); flex-direction: column; border: 1px solid var(--ds-line); border-radius: var(--ds-radius); overflow: hidden; }
-/* Chỉ mờ khi tải lâu hơn 200ms, tránh nháy mỗi lần đổi bộ lọc. */
 .sp-list__rows { transition: opacity 120ms ease; }
 .sp-list[aria-busy="true"] .sp-list__rows { opacity: 0.6; transition-delay: 200ms; }
 .sp-list__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--ds-line); background: var(--ds-subtle); color: var(--ds-fg-muted); font-size: 12.5px; flex: none; }
 .sp-list__rows { min-height: 0; flex: 1; margin: 0; padding: 0; overflow-y: auto; list-style: none; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .sp-list__state { display: flex; flex: 1; flex-direction: column; justify-content: center; padding: 16px; }
-/* Giữ chỗ cho phân trang kể cả khi không có trang nào, để chân hộp thoại không nhảy. */
 .sp-pages { display: flex; min-height: 28px; align-items: center; }
 
 .sp-row + .sp-row { border-top: 1px solid var(--ds-line); }

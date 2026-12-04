@@ -4,9 +4,6 @@ Seed catalogue và cổng admin (tạo mẫu mới, đổi bố cục) dùng chu
 nên mẫu tạo từ admin có sẵn bố cục hợp lý giống mẫu seed.
 """
 
-# Canonical section keys ordered per region, per layout. Every layout places
-# ``nameplate`` and ``contact`` in a region (there is no hard-coded header), and
-# layouts that support a photo also place ``avatar``.
 _MAIN_STORY = (
     'summary',
     'experience',
@@ -105,5 +102,4 @@ REQUIRED_SECTIONS = frozenset({'experience', 'education', 'skills', 'nameplate',
 DEFAULT_ENABLED_SECTIONS = frozenset(
     {'summary', 'experience', 'education', 'skills', 'nameplate', 'contact'}
 )
-# Personal-info backed markers render values, never a section heading.
 PERSONAL_INFO_SECTIONS = frozenset({'avatar', 'nameplate', 'contact'})

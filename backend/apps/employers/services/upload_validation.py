@@ -51,8 +51,6 @@ def _validate_pdf_bytes(data):
     offset = pdf_header_offset(data)
     if offset < 0:
         raise EmployerUploadStructureError
-    # Files with whitespace before the header measure their cross-reference
-    # offsets from the header (the Acrobat convention), so parse from there.
     with io.BytesIO(data[offset:]) as document:
         reader = PdfReader(document, strict=True)
         if reader.is_encrypted or not reader.pages or len(reader.pages) > MAX_DOCUMENT_PDF_PAGES:

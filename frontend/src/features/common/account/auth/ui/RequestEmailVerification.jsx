@@ -12,7 +12,6 @@ import ChangeEmailDialog from './ChangeEmailDialog'
 const FEEDBACK_TONES = { success: 'success', info: 'info', error: 'danger' }
 const CARD = 'rounded-xl border border-line bg-surface p-6 sm:p-8'
 
-// Màn gửi / gửi lại email xác thực cho tài khoản đang đăng nhập.
 export default function RequestEmailVerification({ homePath, loginPath, initiallySent, actionLabel }) {
   const { user, loading, refreshSession } = useSession()
   const { siteName } = useSiteSettings()

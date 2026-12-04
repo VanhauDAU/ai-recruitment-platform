@@ -7,10 +7,6 @@ import CampaignInfoForm from './CampaignInfoForm'
 
 const NEW_CAMPAIGN = { name: '', status: 'draft', budget_source: 'company', is_continuous: false }
 
-/**
- * Tạo chiến dịch bằng một hộp thoại: chỉ tên và thời gian, tạo nháp rồi mở trang chiến dịch, nơi NTD
- * thêm tin, kênh, ngân sách và kích hoạt.
- */
 export default function CreateCampaignDialog({ open, onClose }) {
   const navigate = useNavigate()
   return (

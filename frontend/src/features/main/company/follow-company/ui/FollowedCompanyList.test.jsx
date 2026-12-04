@@ -121,7 +121,6 @@ describe('FollowedCompanyList', () => {
     const user = userEvent.setup()
     const firstPage = Array.from({ length: 10 }, (_, index) => company(index + 1))
     let total = 11
-    // Như máy chủ: trang nằm ngoài danh sách trả 404.
     api.getFollowedCompanies.mockImplementation(({ page: requested }) => {
       if (requested === 1) return Promise.resolve(page(firstPage, total))
       return total > 10 ? Promise.resolve(page([company(11)], total)) : Promise.reject({ response: { status: 404 } })

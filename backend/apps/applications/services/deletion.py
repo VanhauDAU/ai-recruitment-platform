@@ -36,7 +36,6 @@ def _purge(application_ids, *, now):
     Application.preferred_locations.through.objects.filter(
         application_id__in=application_ids
     ).delete()
-    # Link reviews cascade with their link; member and proxy scorecards go explicitly.
     ApplicationReviewLink.objects.filter(application_id__in=application_ids).delete()
     ApplicationReview.objects.filter(application_id__in=application_ids).delete()
     ApplicationStatusHistory.objects.filter(application_id__in=application_ids).update(note='')

@@ -16,14 +16,12 @@ class SiteSetting(models.Model):
     """
 
     class Group(models.TextChoices):
-        # Giao diện & nội dung
         BRAND = 'brand', 'Thương hiệu'
         HOMEPAGE = 'homepage', 'Trang chủ & điều hướng'
         SEO = 'seo', 'SEO & chia sẻ'
         CONTACT = 'contact', 'Liên hệ & mạng xã hội'
         FOOTER = 'footer', 'Chân trang'
         BLOG = 'blog', 'Cẩm nang'
-        # Nghiệp vụ tuyển dụng
         ACCOUNTS = 'accounts', 'Tài khoản & đăng nhập'
         EMPLOYER = 'employer', 'Nhà tuyển dụng & xác thực'
         JOBS = 'jobs', 'Tin tuyển dụng'
@@ -31,7 +29,6 @@ class SiteSetting(models.Model):
         CV = 'cv', 'Hồ sơ & CV'
         EMAIL = 'email', 'Email & thông báo'
         AI = 'ai', 'AI'
-        # Tuân thủ & vận hành
         LEGAL = 'legal', 'Pháp lý & đồng ý'
         RETENTION = 'retention', 'Lưu trữ dữ liệu'
         FEATURES = 'features', 'Tính năng'
@@ -116,8 +113,6 @@ class SiteSetting(models.Model):
     def __str__(self):
         return self.key
 
-    # Lựa chọn lấy từ cấu hình máy chủ thay vì seed, để admin không chọn được
-    # giá trị máy chủ không cho phép (key -> tên biến Django settings).
     SERVER_CHOICES = {'ai_job_generation_model': 'AI_JOB_GENERATION_MODEL_ALLOWLIST'}
 
     def resolved_options(self):
@@ -225,14 +220,9 @@ class Banner(models.Model):
         HOME_HERO = 'home_hero', 'Carousel trang chủ'
         JOB_DETAIL_SIDEBAR = 'job_detail_sidebar', 'Thẻ ảnh sidebar trang chi tiết việc làm'
         BLOG_SIDEBAR = 'blog_sidebar', 'Banner sidebar bài viết cẩm nang'
-        # Banner "ảnh giả button": cả khối là 1 link (cta_url), chèn giữa các
-        # section trang /blog và trang danh mục.
         BLOG_INLINE = 'blog_inline', 'Banner chèn giữa trang cẩm nang'
-        # Hiện dưới thông báo "Rất tiếc..." khi tìm việc không có kết quả.
         JOB_EMPTY = 'job_empty', 'Banner trang việc làm khi không có kết quả'
-        # Chèn giữa danh sách kết quả tìm việc (sau vài tin đầu, kiểu box TopCV Pro).
         JOB_LIST_INLINE = 'job_list_inline', 'Banner chèn giữa danh sách việc làm'
-        # Dải banner ảnh + link ở Bảng tin cổng nhà tuyển dụng (2 banner một trang).
         EMPLOYER_DASHBOARD = 'employer_dashboard', 'Banner Bảng tin nhà tuyển dụng'
 
     placement = models.CharField(
@@ -260,8 +250,6 @@ class Banner(models.Model):
         max_length=100, blank=True, help_text='Để trống nếu banner không có nút bấm'
     )
     cta_url = models.CharField(max_length=300, blank=True)
-    # Nút phụ — hiện chỉ banner sidebar blog cần 2 nút (Tạo CV + Tìm việc ngay);
-    # banner 1 nút để trống cặp này.
     cta_secondary_label = models.CharField(
         max_length=100, blank=True, help_text='Nút thứ hai (vd banner blog có 2 nút)'
     )

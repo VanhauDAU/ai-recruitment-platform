@@ -35,7 +35,6 @@ function SeoPreview({ values, slug }) {
 
 const OTHER_ACTIONS = ['restore', 'discard_draft', 'archive']
 
-/** Thao tác ngoài luồng chính; khôi phục vẫn bấm được khi bài đã gỡ đang ở chế độ chỉ xem. */
 function OtherActions({ allowedActions, onAction }) {
   const has = (action) => allowedActions.includes(action)
   return (

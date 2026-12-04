@@ -2,10 +2,6 @@ import { FilterIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Badge, Button, CountBadge, Popover } from '@/shared/ui/core'
 
-/**
- * Nút "Bộ lọc" kèm số điều kiện đang dùng, mở popover chứa các ô lọc nâng cao và hàng
- * "Đặt lại" / "Xong". Dùng chung cho danh sách tài khoản và hàng chờ xác thực.
- */
 export default function FilterPopover({ label, title, count, resetLabel, doneLabel, onReset, children }) {
   const [open, setOpen] = useState(false)
   return (
@@ -31,7 +27,6 @@ export default function FilterPopover({ label, title, count, resetLabel, doneLab
   )
 }
 
-/** Hàng chip các điều kiện đang lọc, mỗi chip bỏ được. `chips`: `[{ key, label, value, onRemove }]`. */
 export function AppliedFilters({ label, chips }) {
   if (!chips.length) return null
   return (

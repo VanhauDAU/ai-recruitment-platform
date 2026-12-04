@@ -37,7 +37,6 @@ import SkillToolbar from './SkillToolbar'
 
 const isTyping = (target) => target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
 
-/** Tab Kỹ năng: dọn danh mục bằng bộ lọc "Cần dọn", gán nhóm tại chỗ, chọn nhiều, gộp. */
 export default function SkillCatalog() {
   const queryClient = useQueryClient()
   const { user } = useSession()
@@ -49,7 +48,6 @@ export default function SkillCatalog() {
   const [merging, setMerging] = useState(null)
   const [groupsOpen, setGroupsOpen] = useState(false)
   const params = skillListParams(list.filters, list.page)
-  // Chọn theo trang đang xem: đổi bộ lọc/trang/thứ tự thì lựa chọn cũ tự hết hiệu lực.
   const listKey = JSON.stringify(params)
   const selected = selection.key === listKey ? selection.ids : []
   const setSelected = (ids) => setSelection({ key: listKey, ids })

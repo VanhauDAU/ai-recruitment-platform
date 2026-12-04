@@ -61,8 +61,6 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
         self.assertEqual(response.status_code, 201, response.data)
         return ApplicationReviewLink.objects.get(interview__public_id=self.itv)
 
-    # Hồ sơ đóng thì vòng sắp tới bị hủy
-
     def test_withdrawing_cancels_upcoming_rounds_and_their_links(self):
         link = self.invite_outsider()
         self.login(self.candidate)
@@ -79,7 +77,6 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
         self.assertIn('rút hồ sơ', interview.note)
         link.refresh_from_db()
         self.assertIsNotNone(link.revoked_at)
-        # Vòng đã hủy: người tổ chức vẫn mở được hồ sơ từ lịch; người phỏng vấn thì không.
         self.login(self.recruiter)
         row = self.client.get(reverse('employer-interviews'), {'interview': self.itv}).data[0]
         self.assertEqual(row['application_public_id'], self.application.public_id)
@@ -107,7 +104,6 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
             )
         self.assertEqual(response.status_code, 200, response.data)
 
-        # Vòng đã diễn ra giữ nguyên để còn chấm; vòng sắp tới bị hủy.
         self.assertEqual(self.interview().status, InterviewAppointment.Status.ACCEPTED)
         self.assertEqual(self.interview(upcoming).status, InterviewAppointment.Status.CANCELLED)
 
@@ -118,11 +114,8 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
         Application.objects.filter(pk=self.application.pk).update(
             status=Application.Status.SHORTLISTED
         )
-        # Tác vụ hẹn giờ chạy sau khi đã hoàn tác: hồ sơ không còn đóng, không hủy gì.
         self.assertEqual(close_application_rounds(self.application.pk), 0)
         self.assertEqual(self.interview().status, InterviewAppointment.Status.PROPOSED)
-
-    # Người phỏng vấn rời công ty
 
     def test_a_departing_interviewer_leaves_upcoming_rounds_and_loses_links(self):
         self.login(self.recruiter)
@@ -131,7 +124,6 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
             {'colleagues': [self.colleague.public_id]},
             format='json',
         )
-        # Gỡ thành viên / admin gỡ liên kết / bàn giao đều phát tín hiệu này.
         recruiter_left_company.send(
             sender=RecruiterProfile, user=self.colleague, company_id=self.company.pk
         )
@@ -154,15 +146,12 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
         )
         self.assertEqual(lock_reason(conversation, Role.CANDIDATE), LockedReason.HANDOVER)
 
-        # Owner bàn giao: hội thoại theo người phụ trách mới và mở lại.
         self.job.posted_by = self.colleague
         self.job.save(update_fields=['posted_by'])
         conversation = Conversation.objects.select_related('job__posted_by', 'candidate').get(
             pk=conversation.pk
         )
         self.assertNotEqual(lock_reason(conversation, Role.CANDIDATE), LockedReason.HANDOVER)
-
-    # Xuất Excel
 
     def export(self, user, **data):
         self.login(user)
@@ -199,11 +188,9 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
         link = ApplicationReviewLink.objects.get()
         self.assertEqual((link.reviewer_name, link.email), ('Anh Giám đốc', 'boss@example.com'))
         self.assertIn('/d/', text)
-        # Người nhận được liệt kê ở trang người đánh giá, cạnh người tổ chức và người phỏng vấn.
         self.assertIn('Anh Giám đốc', str(reviewers))
         self.assertIn('Lan', str(reviewers))
 
-        # Xuất lại cho cùng người: dùng lại link, không tạo thêm.
         self.sheets(
             self.export(
                 self.recruiter, recipient_name='Anh Giám đốc', recipient_email='boss@example.com'
@@ -217,7 +204,6 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
         self.assertNotIn('connect-uv@example.com', str(schedule))
         self.assertNotIn('Lan', [row[4] for row in reviewers])
         self.assertFalse(ApplicationReviewLink.objects.exists())
-        # NTD công ty khác không thấy buổi nào.
         schedule, _reviewers = self.sheets(self.export(self.outsider)).values()
         self.assertNotIn('Nguyễn Văn A', str(schedule))
 

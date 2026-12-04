@@ -210,7 +210,6 @@ describe('DataRequestQueue', () => {
   it('opens the detail sheet with footprint, blocks company owner erasure, and supports stepping', async () => {
     renderQueue()
     const row = await screen.findByTestId('admin-privacy-row-dsr_1')
-    // Yêu cầu chờ: hai quyết định trên dòng, "Chi tiết" trong menu ⋯.
     await userEvent.click(within(row).getByRole('button', { name: 'Thao tác khác' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Chi tiết' }))
 

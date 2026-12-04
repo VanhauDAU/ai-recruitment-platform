@@ -24,7 +24,6 @@ const CALLBACK_ERRORS = {
   provider: (network) => m.employer_account_social_error_provider({ network }),
 }
 const STATUS_TONES = { connected: 'success', expired: 'warning' }
-// Kênh của mạng → logo; nhóm Facebook không có logo riêng nên dùng biểu tượng nhóm.
 const BRAND_BY_KIND = { facebook_page: 'facebook', instagram: 'instagram', threads: 'threads', linkedin: 'linkedin', zalo: 'zalo', tiktok: 'tiktok' }
 
 function NetworkIcon({ kind }) {
@@ -98,7 +97,6 @@ function AccountPicker({ network, nonce, onDone }) {
   )
 }
 
-// Một mạng: logo, các tài khoản đã kết nối và nút kết nối (OAuth của mạng đó).
 function NetworkCard({ network, connections, connecting, onConnect, onDisconnect }) {
   const headingId = `sc-${network.key}`
   return (
@@ -131,7 +129,6 @@ function NetworkCard({ network, connections, connecting, onConnect, onDisconnect
   )
 }
 
-/** Kết nối tài khoản mạng xã hội để kênh chiến dịch tự đăng bài. */
 export default function SocialConnectionsPanel() {
   const queryClient = useQueryClient()
   const { requestConfirmation, confirmationModal } = useConfirmAction()

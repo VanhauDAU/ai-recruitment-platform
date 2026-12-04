@@ -106,7 +106,6 @@ describe('company members tab', () => {
     const remove = within(dialog).getByRole('button', { name: 'Gỡ khỏi công ty' })
     expect(remove).toBeDisabled()
     await userEvent.click(within(dialog).getByRole('combobox', { name: 'Chọn người nhận tin tuyển dụng' }))
-    // Chỉ thành viên đã xác thực, khác người bị gỡ.
     expect(screen.queryByRole('option', { name: /Phạm Thu Hà/ })).not.toBeInTheDocument()
     await userEvent.click(await screen.findByRole('option', { name: /Chủ A/ }))
     await userEvent.click(remove)

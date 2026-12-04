@@ -41,22 +41,15 @@ from .locking import lock_recruiter_application
 from .policy import review_link_max_days
 
 logger = logging.getLogger(__name__)
-# Link ngắn: tuyendung.procv.site/d/<12 ký tự>. Link cũ /danh-gia-ho-so/<43 ký tự> vẫn mở được.
 REVIEW_PAGE_PATH = employer_marketing_path('/d')
-# Thông báo của đồng nghiệp nhận link mở trang lịch, trang này đổi sang link chấm.
 RECIPIENT_LINK_PATH = employer_app_path('/lich-phong-van')
 SHORT_TOKEN_LENGTH = 12
 _BASE62 = string.digits + string.ascii_letters
-# Một lần mời tối đa chừng này đồng nghiệp.
 MAX_COLLEAGUES_PER_INVITE = 10
-# Một lần mời tối đa chừng này người ngoài (mỗi người một link).
 MAX_OUTSIDERS_PER_INVITE = 10
-# Mỗi link được nhắc (tự động hoặc bấm "Nhắc") tối đa một lần trong khoảng này.
 REMIND_COOLDOWN = timedelta(hours=24)
-# Link chấm một vòng phỏng vấn còn dùng được chừng này ngày sau giờ kết thúc dự kiến.
 ROUND_LINK_DAYS_AFTER_END = 7
 
-# Một vòng phỏng vấn có tối đa ngần này link chấm còn hiệu lực.
 MAX_ROUND_LINKS = 10
 
 
@@ -303,7 +296,6 @@ def invite_reviewers(
 def _check_round(application, interview):
     if interview.application_id != application.pk:
         raise ReviewLinkRejected(_('Vòng phỏng vấn không thuộc hồ sơ này.'))
-    # Người gọi là người đăng tin (queryset của view), tức người tổ chức buổi.
     if not interview.round_actions('organizer', timezone.now())['invite_reviewers']:
         raise ReviewLinkRejected(_('Vòng này không còn mời đánh giá được.'))
     active = ApplicationReviewLink.objects.filter(
@@ -352,7 +344,6 @@ def send_review_link_email(link_id, *, reminder=False):
     job = link.application.job
     interview = link.interview
     inviter = link.created_by
-    # Người nhận không có tài khoản: dùng ngôn ngữ của người mời.
     with recipient_language(inviter):
         brand = email_brand_context()
         title = (
@@ -394,7 +385,6 @@ def send_review_link_email(link_id, *, reminder=False):
             to=link.email,
             **email_sender(),
         )
-    # Địa chỉ không định tuyến được (vd @demo.local): không đóng dấu như đã gửi.
     if not delivered:
         return False
     stamp = 'reminded_at' if reminder else 'emailed_at'
@@ -442,7 +432,6 @@ def notify_link_recipient(link, *, kind, actor=None, stamp=''):
         dedupe_key=f'review-link-{kind}:{link.public_id}:{stamp}',
         message=message,
         subject_public_id=application.public_id,
-        # Không lưu token vào thông báo: trang lịch hỏi lại link qua `review-links/<id>/`.
         action_path=f'{RECIPIENT_LINK_PATH}?review_link={link.public_id}',
     )
 

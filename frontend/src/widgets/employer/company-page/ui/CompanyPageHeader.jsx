@@ -4,14 +4,8 @@ import { getIntlLocale, m } from '@/shared/config/i18n'
 import { Alert, Badge, Button, LinkButton } from '@/shared/ui/core'
 import { PageHeader } from '@/shared/ui/layout'
 
-// Lý do bị chặn mà chính người dùng xử lý được: dẫn tới bước xác thực.
 const VERIFY_BLOCKERS = new Set(['OWNER_NOT_VERIFIED', 'NOT_VERIFIED'])
 
-/**
- * Đầu trang của trình dựng: số liệu, độ hoàn thiện (`completeness`, do workspace gắn),
- * liên kết trang công khai, nút mở bản xem trước khi màn hẹp (`onPreview`) và một
- * thông báo khi người dùng chỉ được xem.
- */
 export default function CompanyPageHeader({ page, completeness, onPreview }) {
   const { company, stats, permissions } = page
   const blocker = permissions.blockers?.[0]

@@ -22,8 +22,6 @@ function InfoRow({ icon, label, value, href }) {
   )
 }
 
-// Nhấp-để-tải: iframe Google Maps đặt cookie bên thứ ba, nên trang chỉ tải khi
-// người xem chủ động mở. Link rút gọn (maps.app.goo.gl) không nhúng được thì mở tab mới.
 function ContactMap({ url }) {
   const [open, setOpen] = useState(false)
   const embeddable = /\/maps\/embed|[?&]output=embed/.test(url)

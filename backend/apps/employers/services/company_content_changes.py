@@ -40,7 +40,6 @@ from .company_update_revisions import company_update_field_value, snapshot_compa
 from .company_update_submission import CompanyUpdateInReview
 from .notifications import emit_employer_event
 
-# Media an editor announces with a marker, then uploads against the change.
 MEDIA_MARKERS = {'logo_pending': 'logo', 'cover_pending': 'cover', 'gallery_pending': 'gallery'}
 MEDIA_FIELDS = {'logo': 'logo_url', 'cover': 'cover_image_url'}
 COLUMN_FIELDS = ('headline', 'description', 'culture', 'employee_benefits', 'video_url')
@@ -58,7 +57,6 @@ FIELD_LABELS = {
     'gallery_additions': gettext_lazy('Ảnh thư viện mới'),
     'gallery_deletions': gettext_lazy('Ảnh thư viện đã xoá'),
 }
-# Request keys a publish of each key supersedes in the editor's own open request.
 SUPERSEDED_REQUEST_KEYS = {
     'logo_url': {'logo_url', 'logo_pending', 'has_no_logo'},
     'cover_image_url': {'cover_image_url', 'cover_pending'},
@@ -225,7 +223,6 @@ def publish_content_change_image(change, *, company, kind, path):
     else:
         field = MEDIA_FIELDS[kind]
         if field in changes:
-            # A second file for the same slot: the first was never reviewed.
             replaced = changes[field]
             transaction.on_commit(lambda: delete_local_media_url(replaced))
         else:
@@ -432,7 +429,6 @@ def revert_company_content_change(*, actor, public_id, reason, require_review=Fa
 @transaction.atomic
 def set_company_content_review(company, *, actor, required, reason):
     """Send a company's page content back through review, or release it."""
-    # QuerySet.update() like the policy hold: it must not move updated_at.
     changed = Company.objects.filter(pk=company.pk, content_review_required=not required).update(
         content_review_required=required
     )

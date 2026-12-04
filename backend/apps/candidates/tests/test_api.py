@@ -188,7 +188,6 @@ class CandidateProfileApiTests(TestCase):
         )
         self.assertEqual(saved.status_code, 200, saved.data)
 
-        # 8 + 1: middleware bảo trì đọc cấu hình (ADR-0026).
         with self.assertNumQueries(8 + 1):
             response = self.client.get('/api/candidate/job-preferences/')
 
@@ -487,7 +486,6 @@ class CandidateProfileApiTests(TestCase):
             consent_type=CandidateConsent.ConsentType.AI_RECOMMENDATION
         )
         self.assertEqual(consent.decision, CandidateConsent.Decision.GRANTED)
-        # Bật gợi ý không tạo nhu cầu và không đánh dấu đã khai nhu cầu.
         self.assertFalse(CandidateJobPreference.objects.exists())
         self.user.candidate_profile.refresh_from_db()
         self.assertFalse(self.user.candidate_profile.job_preferences_configured)
@@ -574,8 +572,6 @@ class CandidateProfileApiTests(TestCase):
         self.assertEqual(CandidateConsentEvent.objects.count(), 2)
 
     def test_recruiter_visibility_accepts_every_cv_library_entry_point(self):
-        # Các nguồn frontend gửi (use-cv-recruiter-search, RecruiterSearchListModal):
-        # thiếu một giá trị là bật tìm kiếm ở đó báo "Không thể lưu sự đồng ý".
         url = '/api/candidate/recruiter-visibility/'
         for source in ('cv_library', 'cv_library_banner', 'cv_search_list'):
             with self.subTest(source=source):
@@ -604,7 +600,6 @@ class CandidateProfileApiTests(TestCase):
         )
 
     def test_revoking_recruiter_visibility_withdraws_the_cv_from_search(self):
-        # Mỗi ứng viên chỉ bật một CV cho NTD tìm kiếm (`uq_user_searchable_cv`).
         own_cvs = [self.searchable_cv(self.user, 'CV 0')]
         other = get_user_model().objects.create_user(
             email='other@example.com', password='password', role='candidate'

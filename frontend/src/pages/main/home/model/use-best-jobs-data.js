@@ -15,7 +15,6 @@ export default function useBestJobsData(categories, pageSize = BEST_JOBS_PAGE_SI
   const [animKey, setAnimKey] = useState(0)
   const [paused, setPaused] = useState(false)
 
-  // Chỉ tỉnh/phường đang có tin công khai, nhiều tin trước — chip nào cũng ra kết quả.
   const { data: locations } = useQuery({
     queryKey: jobKeys.homepageBestLocations(),
     queryFn: getHomepageBestJobLocations,
@@ -41,7 +40,6 @@ export default function useBestJobsData(categories, pageSize = BEST_JOBS_PAGE_SI
   const count = jobsData ? (jobsData.count ?? jobs.length) : 0
   const loading = jobsQuery.isFetching
 
-  // Restart animation mỗi lần có dữ liệu mới ngay trong lần vẽ nhận dữ liệu.
   const [animatedData, setAnimatedData] = useState(null)
   if (jobsData && jobsData !== animatedData) {
     setAnimatedData(jobsData)
@@ -50,8 +48,6 @@ export default function useBestJobsData(categories, pageSize = BEST_JOBS_PAGE_SI
 
   const totalPages = Math.max(1, Math.ceil(count / pageSize))
 
-  // Tự chuyển trang do thanh tiến trình điều khiển (BestJobs gọi khi animation
-  // chạy hết), nên thời gian, trạng thái dừng khi rê chuột và thanh luôn khớp nhau.
   function nextPage() {
     setPage((current) => (current % totalPages) + 1)
   }

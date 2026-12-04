@@ -157,7 +157,6 @@ export default function BestJobs({ categories = [], pageSize }) {
         </div>
       )}
 
-      {/* Thanh chạy hết thì sang trang; key theo lượt dữ liệu để chạy lại từ đầu. */}
       {totalPages > 1 && (
         <div className="best-jobs__progress mb-3" aria-hidden="true">
           <div key={animKey} className="best-jobs__progress-bar" onAnimationEnd={nextPage} />

@@ -3,12 +3,6 @@ import { useSearchParams } from 'react-router'
 
 const SORT_KEY = 'ordering'
 
-/**
- * Bộ lọc, sắp xếp và trang của một danh sách nằm trên URL (chia sẻ link, back/forward).
- * - `keys`: tên query param là bộ lọc (kể cả `ordering`); `page` xử lý riêng.
- * - `searchKey`: ô tìm kiếm gõ tới đâu ghi URL tới đó sau `delay` ms.
- * Đổi bộ lọc đưa về trang 1; xóa lọc giữ nguyên thứ tự sắp xếp.
- */
 export function useListParams({ keys, searchKey = 'q', delay = 400 }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const keyList = keys.join(',')
@@ -21,7 +15,6 @@ export function useListParams({ keys, searchKey = 'q', delay = 400 }) {
   const [typed, setTyped] = useState({ value: urlSearch, fromUrl: urlSearch })
   const timer = useRef(null)
 
-  // Theo back/forward mà không cắt chữ người dùng đang gõ (cập nhật trong render khi URL đổi).
   if (typed.fromUrl !== urlSearch) {
     setTyped({ value: typed.value.trim() === urlSearch ? typed.value : urlSearch, fromUrl: urlSearch })
   }
@@ -29,7 +22,6 @@ export function useListParams({ keys, searchKey = 'q', delay = 400 }) {
   const setSearchValue = useCallback((value) => setTyped((current) => ({ ...current, value })), [])
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
-  // Cập nhật dạng hàm để lần tìm kiếm trễ không ghi đè tab/trang mới hơn.
   const set = useCallback((next, options) => {
     setSearchParams((current) => {
       const params = new URLSearchParams(current)
@@ -57,7 +49,6 @@ export function useListParams({ keys, searchKey = 'q', delay = 400 }) {
   }, [filters, setSearchParams, setSearchValue])
 
   const hasFilters = Object.entries(filters).some(([key, value]) => key !== SORT_KEY && Boolean(value))
-  // Tham số gửi API: chỉ giá trị khác rỗng, luôn có `page`.
   const params = useMemo(() => {
     const result = { page }
     Object.entries(filters).forEach(([key, value]) => {

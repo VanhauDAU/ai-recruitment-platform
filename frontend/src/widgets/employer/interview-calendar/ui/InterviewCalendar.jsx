@@ -19,22 +19,11 @@ const TILES = [
   { key: 'awaiting', label: m.interview_tile_awaiting(), icon: <HourglassIcon aria-hidden />, count: 'awaiting' },
 ]
 
-/**
- * Lịch phỏng vấn của NTD: ô số liệu (bấm để lọc), thanh công cụ, danh sách theo ngày hoặc
- * lịch tháng. Bấm một buổi: người tổ chức mở Sheet hồ sơ (`onOpenApplication`, do trang
- * ghép); đồng nghiệp/owner xem bản chỉ đọc, người PV/người chấm kèm CV (`renderCv`, do
- * trang ghép). `onSchedule(application, { initialDate })` mở form đặt lịch cho một hồ sơ,
- * `onScheduleMany(applications, { initialDate })` cho nhiều hồ sơ; bấm một ngày trên lịch
- * tháng rồi "Đặt lịch ngày này" chọn hồ sơ và mở form với ngày đó.
- */
 export default function InterviewCalendar({ calendar, onOpenApplication, onSchedule, onScheduleMany, renderCv }) {
-  // `null` đóng; `{ date: '' }` đặt lịch bất kỳ; `{ date: 'YYYY-MM-DD' }` theo ngày trên lịch tháng.
   const [picking, setPicking] = useState(null)
   const [quick, setQuick] = useState(null)
   const { summary, view, filters, listQuery } = calendar
-  // Ô "Chờ xác nhận" là bộ lọc trạng thái; ba ô còn lại là khoảng thời gian của danh sách.
   const tile = filters.status === 'awaiting' ? 'awaiting' : view === 'list' ? calendar.range : ''
-  // Bản mới nhất của buổi đang xem nhanh (sau Kết thúc/Đánh giá, thao tác đổi theo server).
   const focus = calendar.focus && calendar.focus.access !== 'organizer' ? calendar.focus : null
   const quickInterview = quick
     ? [focus, ...calendar.interviews].find((item) => item?.public_id === quick.public_id) || quick

@@ -17,9 +17,6 @@ import { EmptyState, SkeletonBlock, SkeletonImage } from '@/shared/ui/core'
 const TAG_PAGE_SIZE = 12
 const EMPTY_HOME = { featured: [], sections: [] }
 
-// Trang /blog kiểu magazine: khối nổi bật + mỗi danh mục một section (bố cục
-// xoay vòng, nền xen kẽ), banner "ảnh giả button" chèn giữa các section.
-// Khi có ?tag=<slug> chuyển sang danh sách lọc theo thẻ (cùng API list).
 export default function BlogHome() {
   const { settings } = useSiteSettings()
   const [searchParams] = useSearchParams()
@@ -30,7 +27,6 @@ export default function BlogHome() {
   const tagFeed = useBlogPostFeed({ tag: tagSlug }, { pageSize: TAG_PAGE_SIZE, enabled: Boolean(tagSlug) })
   const { posts: tagPosts, total: tagTotal, hasMore: tagHasMore, loadingMore: tagLoadingMore } = tagFeed
   const loading = tagSlug ? tagFeed.loading : homeQuery.isPending
-  // Lỗi tải trang chủ blog hiện như chưa có bài.
   const home = homeQuery.isError ? EMPTY_HOME : homeQuery.data
 
   const pageTitle = settingText(settings.blog_page_title, 'Cẩm nang nghề nghiệp')
@@ -55,7 +51,6 @@ export default function BlogHome() {
 
   return (
     <div className="bg-white">
-      {/* Hero banner */}
       <div
         style={{
           backgroundImage: `url("${'/images/blog/banner-blog.webp'}"), linear-gradient(180deg, #065f2e 1.52%, #0e964b)`,
@@ -67,7 +62,6 @@ export default function BlogHome() {
           width: '100%',
         }}
       >
-        {/* Inner container: absolute ở dưới, gradient trắng từ dưới lên */}
         <div
           style={{
             alignItems: 'center',
@@ -94,7 +88,6 @@ export default function BlogHome() {
         </div>
       </div>
 
-      {/* Category nav (sticky, dưới hero) */}
       <BlogCategoryNav categories={categories} />
 
       <div className="mx-auto max-w-6xl px-3 pt-4 sm:px-4 sm:pt-5">
@@ -167,7 +160,6 @@ export default function BlogHome() {
               <Band tone={index % 2 === 0 ? 'soft' : 'white'}>
                 <CategorySection category={section.category} posts={section.posts} variant={index} />
               </Band>
-              {/* Chèn banner sau mỗi 2 section, xoay vòng danh sách banner. */}
               {index % 2 === 1 && banners.length > 0 && (
                 <Band tone={index % 2 === 0 ? 'white' : 'soft'} tight>
                   <BlogInlineBanner banner={banners[Math.floor(index / 2) % banners.length]} />
@@ -181,7 +173,6 @@ export default function BlogHome() {
   )
 }
 
-// Dải nền full-bleed xen kẽ trắng / xanh nhạt thương hiệu, nội dung bó max-w-6xl.
 function Band({ tone = 'white', tight = false, children }) {
   const bg = tone === 'soft' ? 'bg-[var(--brand-primary-soft)]/60' : 'bg-white'
   return (

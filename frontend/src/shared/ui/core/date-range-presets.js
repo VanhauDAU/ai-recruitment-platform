@@ -2,7 +2,6 @@ import { m } from '@/shared/config/i18n'
 import { formatDate } from '@/shared/lib/format'
 import { toDateKey } from './date'
 
-/** Mốc thời gian của DateRangeFilter, theo thứ tự hiện trong danh sách. */
 export const DATE_RANGE_PRESETS = ['today', 'last_7_days', 'last_28_days', 'this_month', 'last_month', 'all', 'custom']
 
 const LABELS = {
@@ -21,11 +20,6 @@ export function datePresetLabel(preset) {
 
 const day = (base, offset) => new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset)
 
-/**
- * Khoảng ngày `{ from, to }` ("YYYY-MM-DD", tính cả hai đầu) của một giá trị lọc. Mốc tương
- * đối tính lại theo `today` mỗi lần, nên "7 ngày qua" luôn đúng dù trang mở từ hôm trước.
- * "Tất cả thời gian" (hoặc giá trị lạ) trả hai chuỗi rỗng.
- */
 export function resolveDateRange(value, today = new Date()) {
   const preset = value?.preset || 'all'
   if (preset === 'custom') {
@@ -42,7 +36,6 @@ export function resolveDateRange(value, today = new Date()) {
   return range ? { from: toDateKey(range[0]), to: toDateKey(range[1]) } : { from: '', to: '' }
 }
 
-/** Chữ trên nút lọc: tên mốc, hoặc hai đầu ngày khi tự chọn. */
 export function dateRangeLabel(value) {
   if (value?.preset !== 'custom' || !value.from) return datePresetLabel(value?.preset)
   const to = value.to || value.from

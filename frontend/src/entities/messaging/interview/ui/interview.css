@@ -1,8 +1,3 @@
-/*
- * Cuống lịch của một buổi phỏng vấn: ô ngày bên trái, giờ / nơi gặp / trạng thái bên
- * phải. Cùng một khối cho thẻ chat ProCV Connect, tab Phỏng vấn của hồ sơ, trang lịch
- * của NTD và của ứng viên. Màu lấy từ token --ds-* (shared/ui/theme).
- */
 .iv-stub {
   overflow: hidden;
   border: 1px solid var(--ds-line);

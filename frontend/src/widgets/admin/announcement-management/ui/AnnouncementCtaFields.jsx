@@ -48,7 +48,6 @@ function RouteNotice({ ctaUrl }) {
   return <Alert className={WIDE} tone={loginWall ? 'warning' : 'info'} title={title} />
 }
 
-/** Chế độ CTA (không có / trang nội bộ / web ngoài), nhãn hai ngôn ngữ và đích đến. */
 export default function AnnouncementCtaFields() {
   const { setValue } = useFormContext()
   const [ctaMode, ctaUrl] = useWatch({ name: ['cta_mode', 'cta_url'] })

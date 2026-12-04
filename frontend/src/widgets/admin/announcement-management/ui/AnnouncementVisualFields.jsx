@@ -33,7 +33,6 @@ function BackgroundUpload() {
     setUploading(true)
     try {
       const uploaded = await uploadAdminAnnouncementBackground(file)
-      // Không đổi overlay đang chọn (kể cả "không phủ").
       setValue('background_image', uploaded.path, { shouldDirty: true })
       setValue('background_image_url', uploaded.url)
       toast.success(`Đã tải ảnh nền ${uploaded.width}×${uploaded.height}.`)
@@ -75,7 +74,6 @@ function BackgroundUpload() {
   )
 }
 
-/** Màu (theo loại / bảng có sẵn / tùy chỉnh) và ảnh nền của dải. */
 export default function AnnouncementVisualFields() {
   const [themeMode, backgroundKey] = useWatch({ name: ['theme_mode', 'background_image'] })
   return (

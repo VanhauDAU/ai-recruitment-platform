@@ -1,7 +1,3 @@
-// Chặn mất dữ liệu khi người dùng rời trang soạn CV: cảnh báo reload/đóng tab và
-// hỏi xác nhận trước khi điều hướng nội bộ (editor không tự động lưu).
-// Tách khỏi use-cv-draft-editor vì đây là mối quan tâm về browser event, không
-// phải nghiệp vụ CV — và cần test riêng được.
 import { useEffect } from 'react'
 import { registerUnsavedChanges } from '@/shared/lib/unsaved-changes'
 
@@ -27,7 +23,6 @@ export function useUnsavedChangesGuard({
       if (!hasUnsavedChanges()) return
       if (!window.confirm('CV có thay đổi chưa lưu. Rời trang mà không lưu?')) event.preventDefault()
     }
-    // Cảnh báo tải lại/đóng tab (và đổi ngôn ngữ) đi qua sổ đăng ký dùng chung.
     const unregister = registerUnsavedChanges(() => {
       flushPendingEdits()
       return hasUnsavedChanges()

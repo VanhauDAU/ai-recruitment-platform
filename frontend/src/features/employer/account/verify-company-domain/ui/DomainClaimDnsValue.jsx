@@ -2,7 +2,6 @@ import { CopyIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
 import { IconButton } from '@/shared/ui/core'
 
-/** Một giá trị bản ghi DNS cần chép (tên hoặc nội dung TXT) kèm nút sao chép. */
 export default function DomainClaimDnsValue({ label, value, onCopy }) {
   return (
     <div className="min-w-0">

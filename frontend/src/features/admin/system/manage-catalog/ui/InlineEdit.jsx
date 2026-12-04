@@ -2,7 +2,6 @@ import { PencilIcon } from 'lucide-react'
 import { useState } from 'react'
 import { IconButton, Input } from '@/shared/ui/core'
 
-/** Chữ sửa ngay trên dòng bảng: bấm bút chì → ô nhập; Enter/rời ô thì lưu, Esc bỏ. */
 export default function InlineEdit({ value, label, onSave, maxLength = 255, className }) {
   const [draft, setDraft] = useState(null)
   const commit = () => {

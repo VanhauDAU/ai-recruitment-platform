@@ -21,7 +21,6 @@ function TeamMember({ person }) {
   )
 }
 
-/** Người phỏng vấn: thu gọn mặc định, mở ra thấy chức danh, email. */
 function People({ interviewers = [] }) {
   if (!interviewers.length) return null
   return (
@@ -37,13 +36,6 @@ function People({ interviewers = [] }) {
   )
 }
 
-/**
- * One interview as a calendar stub. `title` is the round label, `children` extra lines
- * (candidate, job…), `actions` the row under the stub (a `.iv-stub__actions` element that
- * renders nothing when there is nothing to do). `compact`
- * keeps the chat-card width; `current` highlights the live round of an application;
- * `viewer` is 'candidate' on the candidate's side (their own note reads "Bạn nhắn").
- */
 export default function InterviewStub({
   interview,
   title,

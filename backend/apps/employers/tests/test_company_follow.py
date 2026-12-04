@@ -169,7 +169,6 @@ class CompanyFollowApiTests(CompanyFollowTestCase):
                     self.assertEqual(response.status_code, 404)
                     self.assertEqual(response.data, {'detail': 'Không tìm thấy công ty.'})
 
-        # The hold hides the page; it does not rewrite who follows it.
         self.assertEqual(CompanyFollow.objects.filter(company=held).count(), 1)
         self.assertEqual(self.follower_count(held), 1)
 
@@ -253,7 +252,6 @@ class FollowerCountInvariantTests(CompanyFollowTestCase):
             company=self.company,
             candidate=make_candidate('follow-staying@example.com'),
         )
-        # What a second transaction holds after it collected the same row.
         stale = CompanyFollow.objects.get(candidate=self.candidate)
 
         unfollow_company(company=self.company, candidate=self.candidate)

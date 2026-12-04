@@ -11,7 +11,6 @@ import { Badge, EmptyState, QueryState, SkeletonText, TextLink } from '@/shared/
 import DataTable from '@/shared/ui/data-table/DataTable'
 import { Panel, StatTiles } from '@/shared/ui/layout'
 
-// Mỗi việc dẫn tới đúng trang xử lý; việc bằng 0 không hiện.
 const TODOS = [
   { key: 'samples_in_review', label: m.admin_cv_todo_review, hint: m.admin_cv_todo_review_hint, to: '/cv/vi-tri?tab=review' },
   { key: 'positions_without_content', label: m.admin_cv_todo_generic, hint: m.admin_cv_todo_generic_hint, to: '/cv/vi-tri' },
@@ -68,7 +67,6 @@ function TopTemplates({ rows }) {
   )
 }
 
-/** Tổng quan Mẫu CV: số liệu chính, việc tồn đọng và mẫu được dùng nhiều. */
 export default function AdminCvOverview() {
   const query = useQuery({ queryKey: adminCvKeys.overview(), queryFn: getAdminCvOverview })
   return (

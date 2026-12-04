@@ -5,19 +5,12 @@ import { Button, FormField, IconButton, Input } from '@/shared/ui/core'
 import { emailDomain, isEmail, parseNamedEmail, suggestEmailDomain } from '../model/invite-email'
 import { BLANK_OUTSIDER, colleagueByEmail, filledOutsider, MAX_OUTSIDERS } from '../model/outsiders'
 
-/**
- * Người ngoài ProCV, mỗi dòng một người (tên + email tùy chọn), "+ Thêm người" để mời nhiều
- * người trong một lần gửi. Dòng trống thêm vào bị bỏ qua (không báo lỗi); dòng đầu chỉ bắt nhập
- * tên khi chưa có ai. Email trùng một đồng nghiệp thì gợi ý mời như đồng nghiệp
- * (`onUseColleague`), dòng đó được bỏ đi (dòng duy nhất thì tắt luôn mục người ngoài).
- */
 export default function OutsiderFields({ people, attending, onUseColleague }) {
   const { control, getValues, setValue, clearErrors } = useFormContext()
   const { fields, append, remove } = useFieldArray({ control, name: 'outsiders' })
   const rows = useWatch({ control, name: 'outsiders' }) || []
   const companyDomains = [...new Set(people.map((person) => emailDomain(person.email)).filter(Boolean))]
 
-  /** Dán `Tên <email>` (chép từ hộp thư) vào ô tên hoặc ô email: tách ra điền cả hai. */
   const pasteContact = (index) => (event) => {
     const contact = parseNamedEmail(event.clipboardData.getData('text'))
     const intoName = event.currentTarget.name.endsWith('.name')
@@ -41,7 +34,6 @@ export default function OutsiderFields({ people, attending, onUseColleague }) {
 
   return (
     <div className="ir-outsiders">
-      {/* Khung dòng cao tối đa ~3 người, cuộn riêng: thêm người không đẩy dài cả hộp thoại. */}
       <div className="ir-outsiders__list">
         {fields.map((field, index) => {
           const email = rows[index]?.email || ''

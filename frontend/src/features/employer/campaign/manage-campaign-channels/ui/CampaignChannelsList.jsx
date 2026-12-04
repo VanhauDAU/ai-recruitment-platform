@@ -39,10 +39,6 @@ const COLUMNS = [
   },
 ]
 
-/**
- * Tab Kênh: mỗi kênh một dòng (biểu tượng, tên, số liệu chính, trạng thái); bấm dòng mở Sheet
- * chi tiết kênh. Chiến dịch đã kết thúc thì chỉ xem.
- */
 export default function CampaignChannelsList({ campaign }) {
   const [adding, setAdding] = useState(false)
   const [selectedId, setSelectedId] = useState(null)

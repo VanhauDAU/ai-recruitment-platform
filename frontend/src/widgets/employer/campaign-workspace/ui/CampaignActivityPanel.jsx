@@ -17,7 +17,6 @@ const GROUPS = [
   { value: 'job', label: () => m.employer_campaign_activity_group_job() },
   { value: 'application', label: () => m.employer_campaign_activity_group_application() },
 ]
-// Cùng nội dung dòng thời gian: trạng thái "từ → đến" (hoặc trạng thái mới), hạn mới, lý do, người làm.
 function activityStatusText({ group, metadata = {} }) {
   if (metadata.from_status !== undefined || metadata.to_status !== undefined) {
     return `${statusLabel(group, metadata.from_status, { initial: true })} → ${statusLabel(group, metadata.to_status)}`
@@ -35,7 +34,6 @@ const EXPORT_COLUMNS = [
 ]
 const DOTS = { campaign: 'bg-progress', job: 'bg-info', application: 'bg-success' }
 
-// Dòng phụ ngắn: đổi trạng thái, hạn mới, lý do và người thực hiện.
 function ActivityDetails({ activity }) {
   const metadata = activity.metadata || {}
   const reason = readableReason(metadata.reason)
@@ -82,7 +80,6 @@ function ActivityItem({ activity, publicId }) {
   )
 }
 
-/** Tab Lịch sử hoạt động: dòng thời gian theo ngày, lọc theo nhóm (chiến dịch, tin, ứng viên). */
 export default function CampaignActivityPanel({ publicId }) {
   const [group, setGroup] = useState('')
   const [page, setPage] = useState(1)

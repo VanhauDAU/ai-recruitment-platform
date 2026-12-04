@@ -35,8 +35,6 @@ function StatusTile({ icon, title, ok, status, action, to }) {
   )
 }
 
-// Trang "Cài đặt bảo mật" (ứng viên): tình trạng email/mật khẩu, thiết bị đang
-// đăng nhập và quyền với dữ liệu cá nhân.
 export default function SecuritySettings() {
   const { user } = useSession()
   const verified = Boolean(user?.email_verified)

@@ -6,10 +6,6 @@ import { m } from '@/shared/config/i18n'
 import { Alert, Button, Dialog, Field, Input } from '@/shared/ui/core'
 import './admin-mfa.css'
 
-/**
- * Gắn một lần trong khung cổng quản trị: thao tác nhạy cảm bị 403 `mfa_reauth_required` sẽ
- * mở hộp nhập mã TOTP, xác thực lại rồi client tự gửi lại request ban đầu.
- */
 export default function AdminReauthGate() {
   const [open, setOpen] = useState(false)
   const [code, setCode] = useState('')

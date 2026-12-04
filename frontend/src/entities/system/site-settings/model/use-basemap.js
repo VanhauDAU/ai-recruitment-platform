@@ -1,18 +1,9 @@
 import { useMemo } from 'react'
 import { useSiteSetting } from './use-site-settings'
 
-// Bản đồ nền (ADR-0029): chỉ dùng bản đồ VietMap, thể hiện đúng chủ quyền Hoàng Sa,
-// Trường Sa và Biển Đông. Style dựng từ dữ liệu OpenStreetMap (OpenFreeMap, MapTiler…)
-// gán tên Trung Quốc cho hai quần đảo nên bị loại, kể cả ở dev; thiếu cấu hình hợp lệ
-// thì các màn hình ẩn bản đồ.
-//
-// Site setting `map_style_url` là link style.json VietMap admin dán từ console
-// (`https://maps.vietmap.vn/maps/styles/<kiểu>/style.json?apikey=…`). Tile vector trong
-// style đó mã hoá theo định dạng riêng, chỉ SDK vietmap-gl đọc được: MapLibre chỉ vẽ
-// được màu nền. Vì vậy dùng tile ảnh PNG cùng kiểu bản đồ, cùng key.
 const VIETMAP_HOST = 'maps.vietmap.vn'
 const VIETMAP_STYLE_PATH = /^\/maps\/styles\/([a-z]+)\/style\.json$/
-const VIETMAP_MAX_ZOOM = 18 // từ 19 VietMap chỉ trả ảnh trống
+const VIETMAP_MAX_ZOOM = 18
 
 export function vietmapRasterStyle(url, pixelRatio = 1) {
   let parsed
@@ -39,8 +30,6 @@ export function vietmapRasterStyle(url, pixelRatio = 1) {
   }
 }
 
-// `{ id, style, attribution }` khi `map_style_url` là style VietMap hợp lệ, ngược lại null.
-// `id` (link gốc) làm key cho MapView: đổi cấu hình thì bản đồ dựng lại.
 export function useBasemap() {
   const url = useSiteSetting('map_style_url')
   const attribution = useSiteSetting('map_attribution')

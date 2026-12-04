@@ -60,10 +60,6 @@ function Kpis({ channel }) {
   )
 }
 
-/**
- * Chi tiết một kênh trong Sheet: số liệu, ba tab (Bài đăng / Link & QR / Chi phí). Soạn bài là
- * một màn trong cùng Sheet (nút quay lại ở đầu), không mở thêm ngăn chồng.
- */
 export default function ChannelSheet({ campaign, channel, editable, onClose }) {
   const [tab, setTab] = useState('post')
   const [composing, setComposing] = useState(false)

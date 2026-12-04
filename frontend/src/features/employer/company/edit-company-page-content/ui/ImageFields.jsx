@@ -12,7 +12,6 @@ const reject = (messages) => messages.forEach((text) => toast.error(text))
 const THUMB = 'relative aspect-[4/3] overflow-hidden rounded-lg border border-line bg-subtle'
 const NO_FILES = []
 
-/** Một ảnh (logo/ảnh bìa) làm control của FormField: `value` là File mới chọn hoặc `null`. */
 export function ImageField({ value = null, onChange, currentUrl, label, disabled, wide = false }) {
   const files = useMemo(() => (value ? [value] : NO_FILES), [value])
   const [previewUrl] = useObjectUrls(files)
@@ -42,10 +41,6 @@ export function ImageField({ value = null, onChange, currentUrl, label, disabled
   )
 }
 
-/**
- * Thư viện ảnh: `value` là `{ deletions: id[], files: File[] }`. Ảnh công khai
- * xoá/khôi phục được, ảnh mới chọn bỏ được; ảnh đang chờ duyệt chỉ để xem.
- */
 export function GalleryField({ value, onChange, published = [], additions = [], limit, disabled }) {
   const { deletions, files } = value
   const fileUrls = useObjectUrls(files)

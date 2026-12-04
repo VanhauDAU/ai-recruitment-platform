@@ -58,7 +58,6 @@ def production_env():
     return env
 
 
-# Cấu hình sai phải làm production.py từ chối khởi động (mỗi ca đổi một biến).
 REJECTED_CASES = [
     ('Thiếu Cloudflare Access cho admin', {'CLOUDFLARE_ACCESS_TEAM_DOMAIN': '', 'CLOUDFLARE_ACCESS_AUD': ''}),
     ('Khóa TOTP admin không hợp lệ', {'ADMIN_MFA_ENCRYPTION_KEY': 'not-a-fernet-key'}),
@@ -85,7 +84,6 @@ def rejected_cases_failures(base):
 
 
 def main():
-    # Chỉ giữ biến hệ thống cần để chạy Python; mọi cấu hình còn lại do script cấp.
     base = {key: os.environ[key] for key in ('PATH', 'HOME', 'LANG') if key in os.environ}
     result = subprocess.run(
         [sys.executable, 'manage.py', 'check', '--deploy', '--fail-level', 'WARNING'],

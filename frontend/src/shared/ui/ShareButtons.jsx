@@ -4,7 +4,6 @@ import { buildShareLinks, openShareWindow } from '@/shared/lib/share-links'
 import { toast } from '@/shared/lib/toast'
 import BrandIcon from '@/shared/ui/icons/BrandIcon'
 
-/** Nút chia sẻ trang hiện tại; container của nơi dùng quyết định bố cục dọc hay ngang. */
 export default function ShareButtons({ copiedMessage = m.ui_share_link_copied() }) {
   function share(network) {
     openShareWindow(buildShareLinks({ url: window.location.href, title: document.title })[network])

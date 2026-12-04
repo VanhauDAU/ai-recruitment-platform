@@ -9,7 +9,6 @@ import PermissionMatrixTab from './PermissionMatrixTab'
 
 const TABS = ['admins', 'ip', 'matrix', 'policy']
 
-/** Kiểm soát truy cập (superuser): quản trị viên + lời mời + TOTP, quy tắc IP, ma trận quyền, chính sách. */
 export default function AccessControl() {
   const [params, setParams] = useSearchParams()
   const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'admins'

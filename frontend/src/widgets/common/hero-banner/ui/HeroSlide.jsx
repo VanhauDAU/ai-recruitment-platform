@@ -30,7 +30,6 @@ function SlideText({ eyebrow, title, subtitle, children }) {
     <div className="relative flex h-full min-w-0 flex-1 flex-col justify-center">
       {eyebrow && <p className={"mb-1 text-xs font-semibold tracking-wide text-white/80 sm:text-sm"}>{eyebrow}</p>}
       <h3 className="line-clamp-2 text-base font-bold leading-snug sm:text-2xl">{title}</h3>
-      {/* Khung 2:1 trên điện thoại chỉ đủ nhãn, tiêu đề và nút; mô tả hiện từ `sm`. */}
       {subtitle && <p className={"mt-2 hidden max-w-md text-base text-white/85 sm:line-clamp-2"}>{subtitle}</p>}
       {children && <div className="mt-2.5 flex flex-wrap gap-2 sm:mt-4">{children}</div>}
     </div>
@@ -114,7 +113,6 @@ function CompanySlide({ banner, eager }) {
   )
 }
 
-/** Ứng viên đã đăng nhập thấy số việc phù hợp thật; khách thấy nội dung admin nhập. */
 function aiContent(banner, personal) {
   if (personal?.status === 'ready' && personal.total > 0) {
     return {
@@ -157,10 +155,6 @@ function AiSlide({ banner, personal }) {
 
 const SLIDES = { image: ImageSlide, company: CompanySlide, ai: AiSlide }
 
-/**
- * Một slide của carousel banner theo `banner.kind`.
- * `personal` ({ status, total }) chỉ dùng cho slide AI; `eager` cho ảnh slide đầu.
- */
 export default function HeroSlide({ banner, personal, eager = false }) {
   if (banner.kind === 'company' && !banner.company) return null
   if (banner.kind === 'image' && !banner.image_url) return null

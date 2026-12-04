@@ -6,10 +6,6 @@ import './onboarding-interview.css'
 
 const BUBBLE_CLASS = 'onboarding-chat__bubble'
 
-/**
- * Tin nhắn mới nhất của robot hiện dần theo typewriter; tin nhắn cũ hiện nguyên
- * văn ngay.
- */
 function BotMessage({ emotion, live, message, onContentProgress, onRevealed }) {
   const reducedMotion = useReducedMotion()
 
@@ -24,8 +20,6 @@ function BotMessage({ emotion, live, message, onContentProgress, onRevealed }) {
     if (live && reveal.complete) onRevealed?.(message.id)
   }, [live, message.id, onRevealed, reveal.complete])
 
-  // Chạy trước khi browser paint để bong bóng đang cao dần luôn nằm trong tầm
-  // nhìn, không để thấy một frame bị tụt rồi mới cuộn xuống.
   useLayoutEffect(() => {
     if (live) onContentProgress?.()
   }, [live, onContentProgress, reveal.text])
@@ -51,7 +45,6 @@ function BotMessage({ emotion, live, message, onContentProgress, onRevealed }) {
   )
 }
 
-/** Đáp án của ứng viên, kèm lối sửa lại tại chỗ thay cho nút "Quay lại". */
 function UserMessage({ message, onEdit }) {
   return (
     <div className="flex flex-col items-end gap-1">

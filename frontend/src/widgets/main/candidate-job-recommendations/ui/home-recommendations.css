@@ -1,8 +1,3 @@
-/* Khối "Gợi ý việc làm phù hợp" trang chủ. Nằm trong chunk lazy nên không làm
-   phình CSS khởi tạo. Cùng ngôn ngữ với "Việc làm nổi bật" (thẻ trắng, mũi tên,
-   chip tròn) nhưng đặt trong một tấm nền nhạt có maskcot để nhận ra là khu vực
-   cá nhân hóa. Màu đều suy từ --brand-* nên theo màu chủ đạo trong cấu hình. */
-
 .reco-home {
   --rh-ink: #1f2937;
   --rh-muted: #6b7280;
@@ -22,7 +17,6 @@
   position: relative;
 }
 
-/* Lưới chấm mờ dần về góc trái trên, chỉ để tấm nền có chất liệu. */
 .reco-home::before {
   background-image: radial-gradient(color-mix(in srgb, var(--brand-primary) 22%, transparent) 1px, transparent 1.2px);
   background-size: 18px 18px;
@@ -50,7 +44,6 @@
   }
 }
 
-/* Phần giới thiệu: hàng ngang trên mobile, cột trái trên desktop */
 .reco-home__intro {
   align-items: center;
   display: grid;
@@ -196,7 +189,6 @@
   }
 }
 
-/* Băng chuyền */
 .reco-home__track {
   display: flex;
   transition: transform 420ms ease;
@@ -229,7 +221,6 @@
   width: 32px;
 }
 
-/* Thanh chạy trong chấm đang chọn = thời gian còn lại trước khi tự sang trang. */
 .reco-home__dot-fill {
   animation: reco-home-progress var(--rh-rotate, 8000ms) linear both;
   background: var(--brand-primary);
@@ -242,7 +233,6 @@
   animation-play-state: paused;
 }
 
-/* Thẻ việc làm */
 .reco-card {
   border-radius: 12px;
   border-style: solid;
@@ -351,7 +341,6 @@
   color: var(--brand-primary);
 }
 
-/* Nút ẩn chỉ lộ khi rê/tập trung vào thẻ; máy cảm ứng không rê được nên luôn hiện. */
 @media (hover: hover) {
   .reco-card__action--hide {
     opacity: 0;
@@ -384,7 +373,6 @@
   font-weight: 700;
 }
 
-/* Lý do phù hợp: nét riêng của khối gợi ý so với "Việc làm nổi bật". */
 .reco-card__reasons {
   border-top: 1px dashed var(--rh-line, #e5e7eb);
   display: flex;

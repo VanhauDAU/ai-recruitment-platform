@@ -15,7 +15,6 @@ COMPANIES = [
     ('Công ty TNHH Quanta', '1000+', 'Điện tử / Điện lạnh'),
 ]
 
-# top-level category name -> list of job titles
 JOBS_BY_CATEGORY = {
     'Công nghệ thông tin': [
         'Lập trình viên Backend (Java/Python)',
@@ -65,13 +64,11 @@ JOBS_BY_CATEGORY = {
     ],
 }
 
-# Chỉ số công ty (trong COMPANIES) được bật trang thương hiệu: FPT, VNG, Shopee.
 BRAND_COMPANY_INDEXES = {0, 2, 5}
 
 WORK_TYPES = ['onsite', 'hybrid', 'remote']
 EMP_TYPES = ['full_time', 'full_time', 'full_time', 'part_time', 'internship']
 EXP_YEARS = ['none', 'under_1', '1', '2', '3', '5']
 EDU_LEVELS = ['none', 'high_school', 'college', 'university', 'university']
-# Chứng chỉ demo cho yêu cầu ngoại ngữ theo mã ngôn ngữ.
 LANGUAGE_CERTIFICATES = {'en': 'TOEIC 600+', 'ko': 'TOPIK 2', 'ja': 'JLPT N3', 'zh': 'HSK 4'}
 DEMO_VISIBILITY_DAYS = 60

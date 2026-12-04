@@ -57,8 +57,6 @@ class SessionUserSerializer(serializers.ModelSerializer):
         try:
             return obj.candidate_profile.job_preferences_configured
         except ObjectDoesNotExist:
-            # Tolerate a legacy candidate created before its profile signal was
-            # introduced; the candidate endpoint will create the profile once.
             return False
 
     def get_has_usable_password(self, obj) -> bool:
@@ -115,8 +113,6 @@ class SessionUserSerializer(serializers.ModelSerializer):
         recruiter = self._employer_profile(obj)
         if recruiter is None:
             return 'registration'
-        # Keep routing and the administrator read model on the same canonical
-        # two-step definition.
         onboarding = self._employer_onboarding(obj)
         if not onboarding['registration_completed']:
             return 'registration'
@@ -227,8 +223,6 @@ class ChangeEmailSerializer(serializers.Serializer):
         user = self.context['request'].user
         if value.lower() == user.email.lower():
             raise serializers.ValidationError(_('Email mới trùng với email hiện tại.'))
-        # Trùng chỉ tính trong cùng role (mô hình tách tài khoản theo cổng), nhưng
-        # phải tính cả email đã được một danh tính OAuth cùng cổng sở hữu.
         if User.objects.email_claimed_for_role(value, user.role, exclude_user_id=user.pk):
             raise serializers.ValidationError(
                 _('Email này đã được sử dụng cho một tài khoản khác.')

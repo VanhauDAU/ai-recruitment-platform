@@ -17,7 +17,6 @@ class CvSampleContent(models.Model):
 
     class Status(models.TextChoices):
         DRAFT = 'draft', 'Draft'
-        # Nội dung do AI sinh, chờ admin duyệt (CVT-3).
         IN_REVIEW = 'in_review', 'In review'
         PUBLISHED = 'published', 'Published'
         ARCHIVED = 'archived', 'Archived'
@@ -28,8 +27,6 @@ class CvSampleContent(models.Model):
         IMPORT = 'import', 'Import'
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
-    # Null = nội dung chung cho mọi vị trí; chuỗi có thể chứa token
-    # `{position}`, được thay bằng tên vị trí theo ngôn ngữ khi dựng CV.
     position_profile = models.ForeignKey(
         CvPositionProfile,
         on_delete=models.CASCADE,
@@ -51,7 +48,6 @@ class CvSampleContent(models.Model):
         blank=True,
         related_name='created_cv_sample_contents',
     )
-    # Admin đã duyệt nội dung (bắt buộc với nội dung AI trước khi xuất bản).
     reviewed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -70,8 +66,6 @@ class CvSampleContent(models.Model):
                 fields=['status', 'locale', 'experience_band'], name='idx_cv_samples_catalog'
             ),
         ]
-        # Mỗi tổ hợp chỉ có một nội dung đang xuất bản; bản nháp, bản AI chờ
-        # duyệt và bản lưu trữ của cùng tổ hợp cùng tồn tại được (CVT-3).
         constraints = [
             models.UniqueConstraint(
                 fields=['position_profile', 'locale', 'experience_band'],

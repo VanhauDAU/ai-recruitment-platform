@@ -1,4 +1,3 @@
-// Ô của bảng hiệu quả từng tin (tab Tin tuyển dụng).
 import { ChartLine, ExternalLink, PenLine } from 'lucide-react'
 import { employerJobPath, jobDetailPath } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'

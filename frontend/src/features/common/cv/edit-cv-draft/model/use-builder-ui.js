@@ -1,12 +1,8 @@
 import { useState } from 'react'
 
-const A4_WIDTH_PX = 794 // 210mm ở 96 dpi
-const CANVAS_GUTTER_PX = 32 // px-4 hai bên của vùng canvas
+const A4_WIDTH_PX = 794
+const CANVAS_GUTTER_PX = 32
 
-/**
- * Mức zoom để trang A4 vừa khít bề ngang: desktop cố định 80%, màn hẹp tính theo
- * cửa sổ (48% cũ làm trang tràn mép phải trên điện thoại 390px).
- */
 export function fitZoom(isDesktop) {
   if (isDesktop) return 0.8
   const width = globalThis.innerWidth || 390

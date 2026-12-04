@@ -14,7 +14,6 @@ from apps.ai_core.services.usage import record_ai_quota_rejection
 from apps.jobs.services.posting.rules import job_deadline_error
 from common.vietnam_time import vietnam_today
 
-# 00:30 on 17 November in Vietnam; UTC still reads 16 November.
 EARLY_MORNING_VN = datetime(2026, 11, 16, 17, 30, tzinfo=UTC)
 
 

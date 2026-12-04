@@ -23,7 +23,6 @@ function SparkleIcon() {
   )
 }
 
-// Khung chung cho lúc tải và lúc có dữ liệu để khối không nhảy bố cục.
 function Shell({ children, intro, ...props }) {
   return (
     <section aria-labelledby={TITLE_ID} className="max-w-6xl mx-auto px-4 pt-8" {...props}>
@@ -87,12 +86,10 @@ export default function HomeRecommendations({ data, hiddenIds, hide, pendingIds,
     [data?.results, hiddenIds],
   )
 
-  // Ẩn bớt gợi ý làm số trang giảm: kéo trang đang xem về trang cuối còn lại.
   const lastPage = Math.max(0, groups.length - 1)
   if (page > lastPage) setPage(lastPage)
 
   if (query.isPending) return <Shell intro={<Intro total={0} />}><HomeLoading /></Shell>
-  // Trang chủ chỉ hiện gợi ý thật: ứng viên tắt gợi ý bằng AI thì ẩn khối này.
   if (query.isError || data?.status !== 'ready' || data.ai_recommendation_enabled === false || groups.length === 0) return null
 
   const total = data.pagination?.total ?? groups.flat().length
@@ -140,7 +137,6 @@ export default function HomeRecommendations({ data, hiddenIds, hide, pendingIds,
                 onClick={() => setPage(index)}
                 className="reco-home__dot"
               >
-                {/* Thanh chạy hết thì sang trang kế; giảm chuyển động thì không có animation nên không tự chuyển. */}
                 {page === index && (
                   <span className="reco-home__dot-fill" onAnimationEnd={() => setPage((page + 1) % groups.length)} />
                 )}

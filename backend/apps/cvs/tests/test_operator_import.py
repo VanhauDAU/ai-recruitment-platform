@@ -70,11 +70,9 @@ class ImportCvDocumentsTests(TestCase):
             ('Ngoại ngữ', 'Tiếng Anh', 'Làm việc · IELTS 6.5'),
         )
         self.assertTrue({'activities', 'interests'} <= set(keys))
-        # Hồ sơ đối sánh hiện có đọc được kinh nghiệm, bậc học và kỹ năng của CV.
         self.assertEqual(cv.education_level, 'university')
         self.assertNotEqual(cv.experience_years, 'none')
         self.assertIn('Django', cv.latest_version.plain_text)
-        # Python không có trong danh mục kỹ năng của DB test nên không sinh CvSkill.
         self.assertFalse(CvSkill.objects.filter(cv=cv).exists())
 
     def test_dry_run_writes_nothing_and_rerun_skips(self):

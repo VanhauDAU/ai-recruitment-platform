@@ -7,11 +7,6 @@ import { toFormValues, toPayload } from './editor-options'
 
 const AUTOSAVE_DELAY_MS = 1500
 
-/**
- * Tự lưu bản nháp 1,5 giây sau lần sửa cuối, kèm `base_revision` để server từ chối ghi đè khi bài
- * đã đổi ở phiên khác (`conflict` dừng tự lưu). Nạp lại form khi server có revision mới (lần đầu
- * tải, sau thao tác xuất bản/khôi phục…). `saveState`: saved | dirty | saving | error.
- */
 export function useBlogAutosave({ form, publicId, post, canEdit }) {
   const queryClient = useQueryClient()
   const [saveState, setSaveState] = useState('saved')
@@ -74,7 +69,6 @@ export function useBlogAutosave({ form, publicId, post, canEdit }) {
   }
   const onUserChange = useEffectEvent(markDirty)
 
-  // Chỉ sửa của người dùng (`type: 'change'`) mới hẹn lưu; reset/setValue từ code thì không.
   useEffect(() => {
     const subscription = form.watch((_, { type }) => type === 'change' && onUserChange())
     return () => {

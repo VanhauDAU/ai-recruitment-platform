@@ -45,8 +45,6 @@ class CandidateProfile(models.Model):
     headline = models.CharField(max_length=255, blank=True)
     bio = models.TextField(blank=True)
     career_objective = models.TextField(blank=True)
-    # Cờ nghiệp vụ duy nhất cho onboarding: form nhu cầu việc làm đã được lưu
-    # hợp lệ. Không lưu state machine hay timestamp onboarding.
     job_preferences_configured = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -77,11 +75,9 @@ class CandidateJobPreference(models.Model):
         on_delete=models.CASCADE,
         related_name='job_preference',
     )
-    # NULL = no custom position; the API contract exposes it as a nullable field.
     desired_position_other = models.CharField(max_length=255, null=True, blank=True)  # noqa: DJ001
     desired_salary_vnd = models.PositiveBigIntegerField(null=True, blank=True)
     experience_level = models.CharField(max_length=20, choices=ExperienceLevel.choices, blank=True)
-    # Null biểu thị người dùng chưa trả lời; False là đã trả lời không sẵn sàng.
     willing_to_relocate = models.BooleanField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

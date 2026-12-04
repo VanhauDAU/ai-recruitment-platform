@@ -30,7 +30,6 @@ const SEVERITY_LABELS = {
 export const ALERT_SEVERITY_TONES = { low: 'info', medium: 'warning', high: 'danger', critical: 'danger' }
 export const ALERT_STATUS_TONES = { open: 'danger', acknowledged: 'warning', resolved: 'success', false_positive: 'neutral' }
 
-/** Thao tác hợp lệ theo trạng thái, khớp `ALERT_TRANSITIONS` ở backend. */
 export const ALERT_ACTIONS = {
   open: ['acknowledge', 'resolve', 'false_positive'],
   acknowledged: ['resolve', 'false_positive'],

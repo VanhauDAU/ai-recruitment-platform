@@ -19,7 +19,6 @@ Nhóm được tính lúc chấm từ các câu yêu cầu đã lưu, nên khôn
 
 import re
 
-# Từ báo hiệu các kỹ năng trong câu là lựa chọn hoặc ví dụ, không phải đòi đủ tất cả.
 _ALTERNATIVE = re.compile(
     r'(?<!\w)(?:hoặc|hay là|một trong|ít nhất một|ít nhất 1|tương đương|tương tự|như|ví dụ|chẳng hạn'
     r'|or|one of|at least one|either|equivalent|similar|such as|e\.g\.)(?!\w)',
@@ -31,9 +30,12 @@ def alternative_groups(job_skills, requirement_texts, catalog):
     """Các nhóm kỹ năng thay thế nhau của một tin: [(skill_id, ...)]."""
     counted = {skill['skill_id'] for skill in job_skills if skill['counted']}
     mentions = [
-        (bool(_ALTERNATIVE.search(text)), [skill.id for skill, _ in catalog.find([text]) if skill.id in counted])
+        (
+            bool(_ALTERNATIVE.search(text)),
+            [skill.id for skill, _ in catalog.find([text]) if skill.id in counted],
+        )
         for text in requirement_texts
-    ]  # fmt: skip
+    ]
     standalone = {skill_id for optional, ids in mentions if not optional for skill_id in ids}
     groups, used = [], set(standalone)
     for optional, ids in mentions:

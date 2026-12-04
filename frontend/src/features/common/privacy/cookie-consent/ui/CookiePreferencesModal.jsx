@@ -26,8 +26,6 @@ function CookieGroup({ group, checked, onChange }) {
 
 export default function CookiePreferencesModal({ open, consent, onClose, onSave, saving }) {
   const [draft, setDraft] = useState(EMPTY_CONSENT)
-  // Re-seed the draft from the saved consent whenever the dialog opens (or the
-  // saved consent changes while open), during render rather than in an effect.
   const [syncedWith, setSyncedWith] = useState({ open: false, consent: null })
   if (syncedWith.open !== open || syncedWith.consent !== consent) {
     setSyncedWith({ open, consent })

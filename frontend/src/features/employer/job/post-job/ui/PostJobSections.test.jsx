@@ -28,7 +28,6 @@ vi.mock('@/shared/ui/rich-text/RichTextEditor', () => ({
   default: ({ value, onChange, placeholder }) => <textarea aria-label={placeholder} value={value} onChange={(event) => onChange(event.target.value)} />,
 }))
 
-// Form của lần render gần nhất, để test đọc giá trị (`latestForm.current.getValues()`).
 const latestForm = createRef()
 function Harness({ defaultValues, children }) {
   const form = useAppForm({ defaultValues })

@@ -5,19 +5,15 @@ export const SALARY_UNIT = 1_000_000
 export const SAVED_FILTER_KEY = 'saved_job_filter'
 export const VISIBLE_GROUPS = 6
 
-// URL gọn <-> param API backend. URL dùng key ngắn + gộp nhiều giá trị
-// bằng dấu phẩy; `toApiParams` khai triển lại thành đúng param backend cần.
 const SIMPLE_MAP = {
   wt: 'work_type',
   et: 'employment_type',
   level: 'position_level',
   nganh: 'industry',
-  // Huy hiệu Sấm Chớp: tin của NTD phản hồi hồ sơ đúng hạn (ADR-0027).
   fast: 'flash_badge',
 }
 const LIST_MAP = { cat: 'category', exp: 'experience_years' }
 
-// Key filter trên URL (dùng cho "Xóa lọc" và kiểm tra đang có lọc).
 export const FILTER_KEYS = ['cat', 'exp', 'wt', 'et', 'level', 'nganh', 'salary', 'sort', 'fast']
 
 export function mergeSearchParams(current, entries, { resetPage = true } = {}) {
@@ -63,13 +59,11 @@ export function getLocationIds(params) {
   return parseIdList([...params.getAll('location'), params.get('locations')])
 }
 
-// Đọc param nhiều giá trị dạng "a,b,c" trên URL.
 export function getCommaList(params, key) {
   const raw = params.get(key)
   return raw ? raw.split(',').filter(Boolean) : []
 }
 
-// salary=10-15 | 10- | -15 | nego  (đơn vị triệu VND).
 export function decodeSalary(value) {
   if (!value) return null
   if (value === 'nego') return { nego: true }
@@ -85,7 +79,6 @@ export function encodeSalary(gte, lte) {
   return `${gte ? gte / SALARY_UNIT : ''}-${lte ? lte / SALARY_UNIT : ''}`
 }
 
-// URL gọn -> URLSearchParams gửi cho API backend.
 export function toApiParams(params) {
   const api = new URLSearchParams()
   for (const key of ['search', 'search_by', 'page']) {

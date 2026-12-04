@@ -8,7 +8,6 @@ import { formatNumber } from '@/shared/lib/format'
 import { CountBadge, IconButton, Popover, TextLink } from '@/shared/ui/core'
 import './admin-shell.css'
 
-/** Chuông trên thanh trên: cùng các hàng chờ xếp theo độ gấp như bảng điều khiển, một lần bấm. */
 export default function AdminQueueBell({ summary }) {
   const [open, setOpen] = useState(false)
   const now = summary ? new Date(summary.generated_at).getTime() : 0

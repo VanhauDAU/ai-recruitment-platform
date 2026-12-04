@@ -1,14 +1,9 @@
-/* Khối trưng bày trang chủ: "Top ngành nghề nổi bật" và "Công ty nổi bật".
-   Nằm trong chunk lazy của Home nên không làm phình CSS khởi tạo. Tối giản:
-   một lớp thẻ viền mảnh, bo nhỏ, không hiệu ứng chuyển động. */
-
 .home-showcase {
   --hs-ink: #1f2937;
   --hs-muted: #6b7280;
   --hs-line: #e5e7eb;
 }
 
-/* Tiêu đề */
 .home-showcase__header {
   display: flex;
   align-items: flex-end;
@@ -101,7 +96,6 @@
   color: #cbd2d9;
 }
 
-/* Thẻ: một lớp viền mảnh, hover chỉ đổi màu viền */
 .home-showcase__card {
   display: flex;
   min-width: 0;
@@ -143,7 +137,6 @@
   font-weight: 600;
 }
 
-/* Chấm trang */
 .home-showcase__dots {
   display: flex;
   justify-content: center;
@@ -162,7 +155,6 @@
   background: var(--brand-primary);
 }
 
-/* Top ngành nghề */
 .featured-industries__card {
   padding: 20px 12px 16px;
 }
@@ -183,7 +175,6 @@
   object-fit: contain;
 }
 
-/* Công ty nổi bật */
 .featured-employers__card {
   padding: 16px 12px 14px;
 }
@@ -212,7 +203,6 @@
   white-space: nowrap;
 }
 
-/* Cụm "Website của chúng tôi có" (PlatformStatistics). */
 .platform-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

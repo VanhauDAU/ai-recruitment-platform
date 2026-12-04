@@ -42,15 +42,12 @@ from ..models import MatchDocument, current_documents, title_vectors
 from .extraction.facts import looks_like_job_title
 from .scoring import ScoringError, score_match
 
-# Số CV gần tin nhất được chấm cho một lần tìm.
 SEARCH_POOL = 200
-# Dưới mức này CV không vào kết quả: cặp khác ngành có trung vị 11 điểm trên validation.
 MIN_SEARCH_SCORE = 30
 MAX_LISTED_SKILLS = 6
 
 
 LANGUAGE_LEVELS = tuple(JobLanguageRequirement.ProficiencyLevel.values)
-# Giá trị (không có khóa JSON) của các mục CV mà NTD tìm kiếm được xem.
 SHOWN_TEXT_PATH = 'lax $.sections[*] ? (@.key != "other").items[*].*'
 EDUCATION_TEXT_PATH = 'lax $.sections[*] ? (@.key == "education").items[*].*'
 

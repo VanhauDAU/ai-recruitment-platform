@@ -42,8 +42,6 @@ def _delete_storage_keys(keys):
         try:
             default_storage.delete(key)
         except Exception:  # noqa: BLE001 - any storage backend error; the DB delete must win
-            # Database deletion is authoritative. A storage retry/retention job
-            # can clean an unavailable object store without retaining the CV.
             logger.warning('Could not delete CV file %s after deleting the CV.', key, exc_info=True)
 
 
@@ -91,7 +89,6 @@ def permanently_delete_cv(*, cv, actor):
         raise ValueError('Only the CV owner can permanently delete it.')
 
     applications = Application.objects.filter(cv=locked_cv).select_related('submitted_cv_version')
-    # Applications the recruiter deleted keep the library pointer but no snapshot.
     held = applications.filter(submitted_cv_version__isnull=False)
     snapshot_ids = list(held.values_list('submitted_cv_version_id', flat=True))
     if held.exclude(
@@ -106,25 +103,16 @@ def permanently_delete_cv(*, cv, actor):
     storage_keys = [locked_cv.thumbnail_url]
     if source_asset is None:
         storage_keys.append(locked_cv.file_url)
-    # Everything but the snapshots an application still holds goes, including a
-    # snapshot no application points at. Exports and shares of those versions
-    # are matched by version too: a recruiter's export has ``cv`` NULL.
     removed_versions = CvVersion.objects.filter(cv=locked_cv).exclude(pk__in=snapshot_ids)
     owned = Q(cv=locked_cv) | Q(version__in=removed_versions)
     exports = CvExport.objects.filter(owned)
     storage_keys.extend(exports.values_list('storage_key', flat=True))
 
-    # These rows protect immutable versions at the database layer; remove
-    # library-owned artifacts before deleting their owning aggregate. Access
-    # logs keyed by a library version only (``cv`` NULL) go too; logs of
-    # application snapshots stay with the snapshot.
     CvAccessLog.objects.filter(cv=locked_cv).delete()
     CvAccessLog.objects.filter(version__cv=locked_cv).exclude(version_id__in=snapshot_ids).delete()
     CvSharedLink.objects.filter(owned).delete()
     exports.delete()
 
-    # Application snapshot rows remain but no longer point to an active library
-    # CV. `CvVersion.cv` is SET_NULL for exactly this retention boundary.
     applications.update(cv=None)
     removed_versions.delete()
     cv_public_id = locked_cv.public_id
@@ -187,8 +175,6 @@ def open_uploaded_cv_pdf(cv):
     return _open_source_pdf(cv.file_url, cv.file_type)
 
 
-# A submitted file never changes (each application owns a private copy), so small PDFs
-# are kept in the cache: reopening an application does not wait on object storage.
 SNAPSHOT_PDF_CACHE_SECONDS = 6 * 60 * 60
 SNAPSHOT_PDF_CACHE_MAX_BYTES = 5 * 1024 * 1024
 
@@ -234,7 +220,6 @@ def import_uploaded_cv_from_session(*, actor, upload_session_public_id, title=''
         claim_reference=cv.public_id,
     )
     with open_clean_candidate_upload(asset) as upload:
-        # Cùng chuẩn với upload trực tiếp: định dạng/chữ ký, dung lượng, nội dung là CV.
         file_type = validate_import_upload(upload)
         read_cv_document(upload, file_type)
 
@@ -327,8 +312,6 @@ def update_cv_metadata(
         raise ValueError('Only the CV owner can update its metadata.')
 
     if is_default is True or recruiter_searchable is True:
-        # Serialise updates across a candidate's CVs.  The database constraints
-        # remain the final guard if this service is ever bypassed.
         actor.__class__.objects.select_for_update().get(pk=actor.pk)
     if is_default is True:
         UserCv.objects.filter(user_id=actor.pk, is_default=True).exclude(
@@ -352,8 +335,6 @@ def update_cv_metadata(
         if recruiter_searchable and not recruiter_visibility_granted(actor):
             raise RecruiterConsentRequired()
         if recruiter_searchable:
-            # Only one CV per candidate is searchable: turning this one on turns
-            # the previous one off (constraint ``uq_user_searchable_cv``).
             UserCv.objects.filter(user_id=actor.pk, recruiter_searchable=True).exclude(
                 pk=locked_cv.pk
             ).update(recruiter_searchable=False)

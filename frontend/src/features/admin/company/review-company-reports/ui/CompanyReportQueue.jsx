@@ -24,7 +24,6 @@ import CompanyReportDecisionDialog from './CompanyReportDecisionDialog'
 
 const PAGE_SIZE = 20
 const DEFAULT_ORDERING = '-created_at'
-// `status` vắng trên URL là "chờ xử lý"; `all` là bỏ lọc trạng thái.
 const STATUS_OPTIONS = [...COMPANY_REPORT_STATUS_OPTIONS, { value: 'all', label: 'Tất cả trạng thái' }]
 const REASON_OPTIONS = [{ value: '', label: 'Tất cả lý do' }, ...COMPANY_REPORT_REASON_OPTIONS]
 const SUCCESS_MESSAGES = {
@@ -47,7 +46,6 @@ function ResolutionDetails({ report }) {
   )
 }
 
-/** Hàng chờ báo cáo công ty; bộ lọc, thứ tự và trang đều là trạng thái URL. */
 export default function CompanyReportQueue() {
   const location = useLocation()
   const queryClient = useQueryClient()
@@ -62,7 +60,6 @@ export default function CompanyReportQueue() {
     ordering,
     page: list.page,
   }
-  // `id` tăng mỗi lần mở để hộp thoại dựng form mới; khi đóng giữ nguyên để chữ không đổi lúc khép.
   const [decision, setDecision] = useState({ id: 0, action: 'uphold', open: false, report: null })
   const query = useQuery({
     queryKey: companyReportKeys.adminList(params),
@@ -104,7 +101,6 @@ export default function CompanyReportQueue() {
       rows={rows}
       loading={query.isPending}
       ordering={ordering}
-      // Bỏ sắp xếp thì về mặc định; đang ở mặc định thì đảo chiều để cột thời điểm vẫn sắp tăng được.
       onOrderingChange={(next) => list.setOrdering(next === DEFAULT_ORDERING ? '' : next || (ordering === DEFAULT_ORDERING ? 'created_at' : ''))}
       renderExpanded={(report) => <ResolutionDetails report={report} />}
       className={query.isPlaceholderData ? 'opacity-60 transition-opacity' : undefined}

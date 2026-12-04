@@ -26,7 +26,6 @@ function VerificationFact({ verification }) {
   )
 }
 
-/** "Tổng quan" của nhà tuyển dụng: hồ sơ ở cột chính, việc cần đối chiếu và hoạt động gần đây ở cột bên. */
 export default function EmployerOverview({ account, profilePanel, onOpenTab }) {
   const context = account.context || {}
   const facts = [

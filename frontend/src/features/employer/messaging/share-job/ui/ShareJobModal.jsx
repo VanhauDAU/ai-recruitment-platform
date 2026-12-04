@@ -5,7 +5,6 @@ import { m } from '@/shared/config/i18n'
 import { matchesQuery } from '@/shared/lib/text'
 import { Alert, Button, Dialog, EmptyState, RadioGroup, SearchInput, SkeletonText } from '@/shared/ui/core'
 
-/** Pick one of the company's public jobs and send it as a job card (`kind=job`). */
 export default function ShareJobModal({ conversation, onClose }) {
   const { send } = useSendMessage('employer', conversation.public_id)
   const [search, setSearch] = useState('')

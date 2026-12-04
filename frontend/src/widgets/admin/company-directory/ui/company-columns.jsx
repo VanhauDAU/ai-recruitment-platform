@@ -68,7 +68,6 @@ function recruiterCell(company) {
   )
 }
 
-/** Cột của danh bạ công ty; `sortField` là field `ordering` máy chủ nhận. */
 export function companyColumns({ onOpen, onOpenUpdates }) {
   return [
     {

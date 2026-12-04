@@ -25,10 +25,6 @@ function TabContent({ job, tab }) {
   return <AdminJobContentSections job={job} tab={tab} />
 }
 
-/**
- * Hồ sơ kiểm duyệt một tin: thanh quyết định dính trên cùng, nội dung theo tab, tóm tắt bên phải.
- * Tin NTD sửa sau khi đăng mở sẵn tab "Thay đổi".
- */
 export default function AdminJobDetail({ job }) {
   const changeCount = job.content_changes?.changed_count || 0
   const [tab, setTab] = useState(changeCount > 0 ? 'changes' : 'content')

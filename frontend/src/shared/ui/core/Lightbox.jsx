@@ -5,10 +5,6 @@ import { IconButton } from './Button'
 import './button.css'
 import './media.css'
 
-/**
- * Xem ảnh phóng to (thay Image preview của antd). `images`: `[{ src, alt }]`; `index` là ảnh
- * đang mở (null = đóng). Phím ←/→ chuyển ảnh, Escape đóng.
- */
 export default function Lightbox({ images = [], index, onIndexChange, onClose }) {
   const open = index !== null && index !== undefined && Boolean(images[index])
   const image = open ? images[index] : null

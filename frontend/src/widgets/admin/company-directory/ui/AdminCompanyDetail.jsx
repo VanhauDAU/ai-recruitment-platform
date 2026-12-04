@@ -31,7 +31,6 @@ function RecruiterVerificationPanel({ company }) {
   )
 }
 
-/** Các tab của hồ sơ công ty; tab nằm trên URL (`?tab=`) vì hàng chờ và thông báo link thẳng tới. */
 export default function AdminCompanyDetail({ company }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const setTab = (tab) => {

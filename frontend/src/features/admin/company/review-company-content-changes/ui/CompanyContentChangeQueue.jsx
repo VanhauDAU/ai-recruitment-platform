@@ -45,11 +45,6 @@ const EXPORT_COLUMNS = [
   { key: 'review_note', label: m.admin_content_change_csv_note() },
 ]
 
-/**
- * Hậu kiểm nội dung trang công ty: nhà tuyển dụng đăng ngay, quản trị viên xem
- * lại theo lô, đánh dấu đã xem hoặc hoàn tác kèm lý do. `companyPublicId` lọc
- * theo một công ty. Máy chủ không nhận `ordering`: mới nhất trước.
- */
 export default function CompanyContentChangeQueue({ companyPublicId }) {
   const queryClient = useQueryClient()
   const [status, setStatus] = useState('unreviewed')
@@ -185,7 +180,6 @@ export default function CompanyContentChangeQueue({ companyPublicId }) {
             aria-label="Tìm thay đổi nội dung"
           />
         )}
-        // Bộ lọc giữ trong state cục bộ nên không có liên kết chia sẻ.
         end={(
           <DataActions
             rows={query.data?.results || []}
@@ -221,7 +215,6 @@ export default function CompanyContentChangeQueue({ companyPublicId }) {
         change={reverting}
         loading={revert.isPending}
         onCancel={() => { if (!revert.isPending) setReverting(null) }}
-        // Lỗi đã báo bằng toast; hộp thoại giữ nguyên để sửa lý do hoặc đóng.
         onSubmit={(values) => revert.mutateAsync(values).catch(() => {})}
       />
     </>

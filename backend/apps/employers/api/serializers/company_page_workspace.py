@@ -45,7 +45,6 @@ class CompanyPageLayoutSerializer(serializers.Serializer):
                 _('Không thể ẩn khối luôn hiển thị: %(keys)s.')
                 % {'keys': ', '.join(sorted(locked))}
             )
-        # Registry order without repeats, so equal choices always compare equal.
         return [key for key in SECTION_TITLES if key in value]
 
 

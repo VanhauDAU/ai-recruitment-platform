@@ -47,7 +47,6 @@ class Command(BaseCommand):
                 defaults={'display_name': category.name},
             )
             profile, _ = CvPositionProfile.objects.get_or_create(job_category=category)
-            # Chỉ điền preset khi profile chưa được cấu hình, không ghi đè admin.
             if category.name in SKILLS_FIRST_POSITIONS and not profile.section_preset:
                 profile.section_preset = SKILLS_FIRST_PRESET
                 profile.full_clean()

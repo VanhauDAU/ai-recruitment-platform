@@ -4,10 +4,6 @@ import { recallTimeLeft } from '@/entities/messaging/conversation'
 import { m } from '@/shared/config/i18n'
 import { Button, Popover, PopoverClose } from '@/shared/ui/core'
 
-/**
- * Undo button beside my bubble while it can still be recalled; asks once before
- * unsending and disappears by itself when the 60-second window closes.
- */
 export default function RecallButton({ message, onRecall }) {
   const [, expire] = useState(0)
   const [open, setOpen] = useState(false)

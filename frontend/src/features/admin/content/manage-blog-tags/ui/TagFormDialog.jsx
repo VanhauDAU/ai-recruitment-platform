@@ -8,7 +8,6 @@ import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, FormField, Input, Switch } from '@/shared/ui/core'
 
-/** Thêm/sửa thẻ. `tag` là `{}` khi thêm mới, bản ghi khi sửa, `null` khi đóng. */
 export default function TagFormDialog({ tag, onClose, onSaved }) {
   const formId = useId()
   const editing = Boolean(tag?.public_id)

@@ -12,7 +12,6 @@ import {
   useAccountDetailRoute,
 } from '@/widgets/admin/account-detail'
 
-/** Chi tiết một tài khoản; `routeScope="recruiters"` khi mở từ danh sách nhà tuyển dụng. */
 export default function AccountDetail({ routeScope = 'users' }) {
   const { publicId } = useParams()
   const query = useQuery({

@@ -7,13 +7,6 @@ import { FieldContext } from './field-context'
 import './button.css'
 import './dialog.css'
 
-/**
- * Hộp thoại giữa màn (dưới 640px thành bottom sheet). `open` + `onClose`; `footer` là
- * hàng nút (nút chính đặt cuối). `size`: sm 400, md 480, lg 640, xl 880. `dismissible=false`
- * chặn đóng bằng bấm nền/Escape khi đang gửi. Không có `title` (nội dung tự có tiêu đề) thì
- * truyền `label` làm tên truy cập; nút đóng nổi ở góc. `closable={false}` ẩn nút đóng (vẫn đóng được
- * bằng nền/Escape nếu `dismissible`).
- */
 export default function Dialog({
   open,
   onClose,
@@ -41,7 +34,6 @@ export default function Dialog({
       }}
     >
       <BaseDialog.Portal>
-        {/* Hộp thoại lồng (mở từ hộp thoại khác) cũng phủ mờ phần ngoài; bấm nền là đóng. */}
         <BaseDialog.Backdrop forceRender className="ds-backdrop" />
         <FieldContext value={null}>
           <BaseDialog.Popup

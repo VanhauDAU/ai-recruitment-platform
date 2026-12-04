@@ -30,7 +30,6 @@ const STEPS = [
   { key: 'place', label: m.interview_batch_step_place },
 ]
 
-/** Hai bước đánh số ở đầu form; bước đã qua bấm được để quay lại. */
 function Steps({ step, onBack }) {
   return (
     <ol className="iv-steps" aria-label={m.interview_batch_steps()}>
@@ -49,16 +48,10 @@ function Steps({ step, onBack }) {
   )
 }
 
-/**
- * Đặt lịch nhiều hồ sơ một lần, theo hai bước: (1) ngày giờ, cách xếp (nối tiếp/cùng giờ)
- * và thứ tự từng người; (2) hình thức, nơi phỏng vấn, đồng nghiệp, ghi chú. Hồ sơ gửi lỗi
- * ở lại kèm lý do và form quay về bước 1 để sửa giờ.
- */
 export default function BatchScheduleDialog({ target, initialDate = '', onDone, onClose }) {
   const queryClient = useQueryClient()
   const formId = useId()
   const [step, setStepState] = useState(0)
-  // Mốc đổi bước: bấm đúp "Tiếp tục" không được tính luôn là "Gửi" ở bước 2.
   const [steppedAt, setSteppedAt] = useState(0)
   const setStep = (next) => {
     setStepState(next)
@@ -75,7 +68,6 @@ export default function BatchScheduleDialog({ target, initialDate = '', onDone, 
   const sequence = many && values.arrangement === 'sequence'
   const starts = batchStarts(values, queue.length)
   const ends = starts.length ? new Date(starts[0].getTime() + batchSpanMinutes(values, queue.length) * 60_000) : null
-  // Một lần dò cho cả quãng, rồi chia về đúng buổi của từng ứng viên.
   const conflicts = useInterviewConflicts(values, { duration: batchSpanMinutes(values, queue.length) })
   const warnings = slotConflicts(conflicts, starts, Number(values.duration)).map((items) => items.map(conflictText).join(' · '))
   const clashing = queue.filter((_item, index) => warnings[index])
@@ -92,7 +84,6 @@ export default function BatchScheduleDialog({ target, initialDate = '', onDone, 
         onClose()
         return
       }
-      // Giữ lại hồ sơ chưa gửi được kèm lý do, quay về bước giờ để sửa rồi gửi lại.
       if (result.created) toast.warning(m.interview_batch_partial({ sent: result.created, total: result.results.length }))
       else toast.error(m.interview_batch_none())
       setQueue((items) => items.filter((item) => failed[item.public_id]))
@@ -105,7 +96,6 @@ export default function BatchScheduleDialog({ target, initialDate = '', onDone, 
   const submit = (event) => {
     event.preventDefault()
     const found = validateInterview(values)
-    // Bước 1 chỉ kiểm giờ; bước 2 kiểm thêm nơi phỏng vấn.
     const next = step === 0 ? (found.startsAt ? { startsAt: found.startsAt } : {}) : found
     setErrors(next)
     if (Object.keys(next).length) return

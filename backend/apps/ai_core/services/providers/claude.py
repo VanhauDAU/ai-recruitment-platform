@@ -17,7 +17,6 @@ from ..config import ANTHROPIC_EFFORTS, AiRuntimeConfig
 from ..contracts import AiGenerationError, TokenUsage
 from .base import RetryingStructuredOutputProvider, _non_negative_int, _value
 
-# Non-streaming request: the SDK keeps this under its HTTP timeout guard.
 MAX_OUTPUT_TOKENS = 16000
 _UNSUPPORTED_KEYWORDS = frozenset(
     {
@@ -67,10 +66,8 @@ class ClaudeStructuredOutputProvider(RetryingStructuredOutputProvider):
 
     @staticmethod
     def _default_client(config: AiRuntimeConfig):
-        # Imported lazily: only AI workers ever build a client.
         import anthropic
 
-        # Retries belong to the shared loop so every attempt is recorded once.
         return anthropic.Anthropic(
             api_key=config.anthropic_api_key,
             timeout=config.timeout_seconds,
@@ -98,7 +95,6 @@ class ClaudeStructuredOutputProvider(RetryingStructuredOutputProvider):
         if stop_reason == 'refusal':
             raise AiGenerationError('content_blocked')
         if stop_reason == 'max_tokens':
-            # Cùng max_tokens thì thử lại vẫn bị cắt: không retry.
             raise AiGenerationError('invalid_response')
         text = next(
             (

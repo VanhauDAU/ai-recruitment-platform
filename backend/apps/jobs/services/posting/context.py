@@ -20,8 +20,6 @@ def employer_job_posting_context(user):
     count = Job.objects.filter(posted_by=user, submitted_at__isnull=False).count()
     reason = ''
     has_company = recruiter is not None and recruiter.company_id is not None
-    # The exact gates publish_job enforces, so the form never promises a post
-    # that the submit would refuse.
     publish_blockers = (
         recruiter_job_publication_state(user, company_id=recruiter.company_id)['publish_blockers']
         if has_company

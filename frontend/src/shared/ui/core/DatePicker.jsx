@@ -40,10 +40,6 @@ function Trigger({ label, placeholder, size, className, field, ref, ...props }) 
   )
 }
 
-/**
- * Chọn một ngày. `value`/`onChange` dùng chuỗi "YYYY-MM-DD" ('' khi trống); `min`/`max`
- * cùng dạng; `allowClear` hiện nút xóa. Lịch tải lười khi mở lần đầu.
- */
 export default function DatePicker({ value, onChange, min, max, disabledDates, placeholder = m.ui_pick_date(), allowClear = false, size = 'md', className, invalid, disabled, id, ...props }) {
   const field = useFieldControlProps({ id, invalid, disabled, ...props })
   const [open, setOpen] = useState(false)
@@ -95,10 +91,6 @@ export default function DatePicker({ value, onChange, min, max, disabledDates, p
   )
 }
 
-/**
- * Chọn khoảng ngày. `value` là `{ from, to }` dạng "YYYY-MM-DD"; `onChange` gọi khi đã đủ
- * hai đầu. `maxDays` giới hạn độ dài khoảng.
- */
 export function DateRangePicker({ value, onChange, min, max, maxDays, placeholder = `${m.ui_date_from()} – ${m.ui_date_to()}`, size = 'md', className, invalid, disabled, id, ...props }) {
   const field = useFieldControlProps({ id, invalid, disabled, ...props })
   const [open, setOpen] = useState(false)

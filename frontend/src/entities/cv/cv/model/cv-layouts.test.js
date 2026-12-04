@@ -4,8 +4,6 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import layouts from './cv-layouts.json'
 
-// Registry layout là hợp đồng giữa backend (validate, seed, PDF) và frontend
-// (render). Hai bản phải giống hệt nhau.
 describe('CV layout registry', () => {
   it('matches the backend registry', () => {
     const backend = JSON.parse(readFileSync(resolve(import.meta.dirname, '../../../../../../backend/apps/cv_templates/domain/layouts.json'), 'utf8'))

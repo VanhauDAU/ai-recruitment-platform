@@ -129,13 +129,10 @@ class Job(models.Model):
         NONE = '', gettext_lazy('Không giữ')
         MANUAL_REVIEW = 'manual_review', gettext_lazy('Tạm ẩn để rà soát nội dung')
         CONFIRMED_VIOLATION = 'confirmed_violation', gettext_lazy('Tạm ẩn do vi phạm đã xác nhận')
-        # Fixable content: the owner may edit, then resubmits for review.
         CHANGES_REQUESTED = 'changes_requested', gettext_lazy('Tạm ẩn, cần chỉnh sửa theo yêu cầu')
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
-    # Mã đọc qua điện thoại cho hỗ trợ/tra cứu (xem domain/job_code).
     code = models.CharField(max_length=JOB_CODE_LENGTH, unique=True, editable=False)
-    # Tin thuộc về công ty; posted_by là HR cụ thể đã đăng (nhiều HR/công ty).
     posted_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='posted_jobs'
     )
@@ -151,8 +148,6 @@ class Job(models.Model):
         db_index=False,
     )
     title = models.CharField(max_length=255)
-    # fold_accents(title), set in save(): lets search use a GIN trigram index
-    # instead of scanning every row with unaccent(title) ILIKE.
     title_search = models.CharField(max_length=255, blank=True, editable=False)
     slug = models.SlugField(max_length=255, unique=True, blank=True)
     description = models.TextField()
@@ -187,7 +182,6 @@ class Job(models.Model):
         blank=True,
         help_text='Cấp bậc tuyển dụng (bộ lọc "Cấp bậc")',
     )
-    # Minimum education required; interpreted as "từ <level> trở lên". Blank = unspecified.
     education_level = models.CharField(max_length=50, choices=EducationLevel.choices, blank=True)
     gender_requirement = models.CharField(
         max_length=20,
@@ -199,8 +193,6 @@ class Job(models.Model):
     number_of_vacancies = models.PositiveIntegerField(
         null=True, blank=True, help_text='Số lượng cần tuyển; null = không giới hạn'
     )
-    # NULL = nhà tuyển dụng chưa chọn hình thức lương (bản nháp), khác hẳn NEGOTIABLE
-    # là đã chọn "thỏa thuận"; API ghi/đọc null nên không đổi sang chuỗi rỗng.
     salary_type = models.CharField(  # noqa: DJ001
         max_length=20,
         choices=SalaryType.choices,
@@ -241,10 +233,6 @@ class Job(models.Model):
         default=DEFAULT_AUTO_REJECTION_EMAIL,
         help_text='Nội dung email gửi ứng viên ba ngày sau khi hồ sơ bị tự động từ chối.',
     )
-    # Nhãn tin chỉ do hệ thống tính từ dữ liệu thật (ADR-0030): không có hạng
-    # trả phí hay nhãn gán tay.
-    # Huy hiệu Sấm Chớp do task định kỳ tính từ mức phản hồi của người đăng
-    # (ADR-0027, apps.applications.services.refresh_flash_badges), không ai sửa tay.
     has_flash_badge = models.BooleanField(
         default=False, help_text='Huy hiệu Sấm Chớp — hệ thống tính từ mức phản hồi của NTD'
     )
@@ -263,10 +251,7 @@ class Job(models.Model):
         blank=True,
     )
     moderation_held_at = models.DateTimeField(null=True, blank=True)
-    # Set when the owner sends a job under CHANGES_REQUESTED back for review.
     moderation_resubmitted_at = models.DateTimeField(null=True, blank=True)
-    # Digest of the content an administrator asked to change; a resubmit with
-    # the same digest changed nothing and is refused.
     moderation_content_digest = models.CharField(max_length=64, blank=True, default='')
     view_count = models.IntegerField(default=0)
     impression_count = models.PositiveIntegerField(default=0)
@@ -275,15 +260,9 @@ class Job(models.Model):
     submitted_at = models.DateTimeField(null=True, blank=True)
     published_at = models.DateTimeField(null=True, blank=True)
     closed_at = models.DateTimeField(null=True, blank=True)
-    # The approved_* columns keep their names from the pre-approval era (see
-    # ADR-0014). They now record the latest publication by the recruiter.
     approved_at = models.DateTimeField(null=True, blank=True)
-    # Content made public by the last publication. Later edits take effect
-    # immediately, so administrators diff the current content against this.
     approved_snapshot = models.JSONField(default=dict, blank=True)
     approved_snapshot_at = models.DateTimeField(null=True, blank=True)
-    # Evidence that the recruiter accepted the publication commitment the last
-    # time this job went public. Empty for jobs published before ADR-0014.
     responsibility_accepted_at = models.DateTimeField(null=True, blank=True)
     responsibility_statement_version = models.CharField(max_length=20, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
@@ -441,8 +420,6 @@ class Job(models.Model):
         if self.visibility_ends_at is not None and self.visibility_ends_at <= now:
             ends.append(self.visibility_ends_at)
         if self.visibility_ends_at is None:
-            # No display window means not public (``is_expired`` agrees); the
-            # last change is the best known moment it stopped.
             ends.append(self.updated_at)
         return min(ends) if ends else None
 

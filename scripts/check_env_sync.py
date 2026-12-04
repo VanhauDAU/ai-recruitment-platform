@@ -29,8 +29,6 @@ LOCAL_ENV_FILES = {
     FRONTEND_TEMPLATE: Path('frontend/.env'),
 }
 
-# Process-owned values are intentionally not declared in a template. Every
-# exception names its owner and why the service env file must not own it.
 BACKEND_PROCESS_KEYS = {
     'DJANGO_SETTINGS_MODULE': 'Django entrypoints/CI: selects settings before backend/.env loads',
     'USER': 'operating system shell: actor label fallback for management commands',
@@ -46,9 +44,6 @@ FRONTEND_PROCESS_KEYS = {
     'PROD': 'Vite built-in: generated mode flag, not a user-supplied variable',
 }
 
-# Keys no code reads: only docker-compose.prod.yml interpolates them (compose.sh
-# passes backend/.env and frontend/.env as --env-file). The gate still requires the
-# compose file to interpolate each one, so a removed use cannot leave a stale key.
 PROD_COMPOSE = Path('docker-compose.prod.yml')
 COMPOSE_ONLY_KEYS = {
     BACKEND_TEMPLATE: {
@@ -59,7 +54,6 @@ COMPOSE_ONLY_KEYS = {
     },
 }
 
-# Template values that intentionally differ from the code fallback.
 DOCUMENTED_DEFAULT_OVERRIDES = {
     'AI_MODEL_PRICING_USD': 'local zero-price map avoids accidental provider-cost claims',
     'CELERY_RESULT_BACKEND': 'an empty override preserves the disabled result backend',
@@ -164,10 +158,8 @@ def backend_consumers() -> dict[str, set[str]]:
                 if key:
                     consumers[key].add(f'{relative}:{getattr(node, "lineno", 0)}')
 
-            # Site Settings of type "env" resolve a key name at runtime.
             for match in ENV_VAR_OPTION.finditer(text):
                 consumers[match.group(1)].add(f'{relative}:dynamic-env-var')
-    # Seed data declares those "env" settings as JSON next to the seed command.
     for path in (ROOT / 'backend/apps').glob('*/seed_data/*.json'):
         relative = path.relative_to(ROOT)
         for match in ENV_VAR_OPTION.finditer(path.read_text(encoding='utf-8')):

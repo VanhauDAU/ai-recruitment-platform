@@ -33,7 +33,6 @@ os.environ.setdefault('TOKENIZERS_PARALLELISM', 'false')
 from paths import MODELS_DIR, PAIRS_DIR, REPO_ROOT  # noqa: E402
 
 BASE = 'cross-encoder/mmarco-mMiniLMv2-L12-H384-v1'
-# Câu yêu cầu và câu CV đều ngắn; 160 token đủ cho cả cặp và giữ độ trễ thấp lúc chạy.
 MAX_LENGTH = 160
 MPS_KWARGS = {'config_kwargs': {'attention_probs_dropout_prob': 0.0}}
 
@@ -66,7 +65,7 @@ def main():
         'requirement': [row['requirement'] for row in train],
         'sentence': [row['sentence'] for row in train],
         'label': [float(row['label']) for row in train],
-    })  # fmt: skip
+    })
     binary = [row for row in dev if row['label'] in (0.0, 1.0)]
     evaluator = CrossEncoderClassificationEvaluator(
         sentence_pairs=[(row['requirement'], row['sentence']) for row in binary],
@@ -76,7 +75,7 @@ def main():
     model = CrossEncoder(
         options.base, num_labels=1, max_length=MAX_LENGTH, device=device,
         activation_fn=torch.nn.Sigmoid(), **MPS_KWARGS,
-    )  # fmt: skip
+    )
     before = evaluator(model)
     loss = BinaryCrossEntropyLoss(model)
     with tempfile.TemporaryDirectory() as checkpoints:
@@ -112,13 +111,13 @@ def main():
     target.mkdir(parents=True, exist_ok=True)
     model.save(str(target))
     digest = hashlib.sha256((PAIRS_DIR / 'reranker_train.jsonl').read_bytes()).hexdigest()[:16]
-    commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=REPO_ROOT).stdout.strip()  # fmt: skip
+    commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=REPO_ROOT).stdout.strip()
     card = {
         'model_version': options.version,
         'base_model': options.base,
         'training': 'fine-tune BinaryCrossEntropyLoss trên cặp (câu yêu cầu, câu CV), nhãn 1 / 0,5 / 0',
         'data': {'train_rows': len(train), 'dev_rows': len(dev), 'train_sha256': digest},
-        'hyperparameters': {key: getattr(options, key) for key in ('epochs', 'batch_size', 'learning_rate', 'seed', 'max_steps')} | {'max_length': MAX_LENGTH},  # fmt: skip
+        'hyperparameters': {key: getattr(options, key) for key in ('epochs', 'batch_size', 'learning_rate', 'seed', 'max_steps')} | {'max_length': MAX_LENGTH},
         'dev': {
             'metric': evaluator.primary_metric,
             'before': round(before[evaluator.primary_metric], 4),

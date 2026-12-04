@@ -36,7 +36,6 @@ import {
 const PAGE_SIZE = 10
 const WEEK_MS = 7 * 86_400_000
 
-// Hồ sơ trong tuần hiện "2 giờ trước", cũ hơn hiện ngày nộp.
 const appliedLabel = (value) => (Date.now() - new Date(value).getTime() < WEEK_MS ? formatTimeAgo(value) : formatDate(value))
 
 function columns(rankingEnabled) {
@@ -62,17 +61,14 @@ function columns(rankingEnabled) {
   ].filter(Boolean)
 }
 
-/** Hồ sơ đã nộp vào một tin: lọc theo trạng thái, bấm dòng mở hồ sơ ở màn CV ứng tuyển. */
 export default function JobApplicationsTab({ job, summary, filter, onFilterChange, publicUrl }) {
   const navigate = useNavigate()
   const [keywordInput, setKeywordInput] = useState('')
   const keyword = useDebouncedValue(keywordInput.trim(), 400)
   const rankingEnabled = useSiteSettings().settings.ai_application_ranking_enabled === true
   const [chosenOrdering, setChosenOrdering] = useState(storedTableOrdering)
-  // "Phù hợp nhất" đã lưu không còn hiệu lực khi tính năng tắt.
   const tableOrdering = chosenOrdering.includes('ai_match') && !rankingEnabled ? '' : chosenOrdering
   const ordering = apiOrdering(tableOrdering)
-  // Trang thuộc về một tổ hợp lọc: đổi lọc thì về trang 1.
   const signature = `${filter}|${keyword}|${ordering}`
   const [pageState, setPageState] = useState({ signature, page: 1 })
   const page = pageState.signature === signature ? pageState.page : 1

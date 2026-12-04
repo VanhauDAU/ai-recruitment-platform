@@ -26,7 +26,6 @@ function DetailBody({ detail, origin, onSelect }) {
   )
 }
 
-/** Xem đầy đủ một yêu cầu (chủ thể, phạm vi dữ liệu, kiểm toán) mà không rời hàng chờ; chuyển qua lại giữa các dòng. */
 export default function DataRequestDetailSheet({
   publicId,
   onClose,

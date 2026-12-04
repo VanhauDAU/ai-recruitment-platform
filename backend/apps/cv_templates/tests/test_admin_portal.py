@@ -160,7 +160,6 @@ class TemplateWizardApiTests(TestCase):
         self.assertEqual(placed['avatar'], 'sidebar')
         self.assertEqual(placed['experience'], 'main')
         self.assertEqual([color['is_default'] for color in response.data['colors']], [True, False])
-        # Màu đầu thư viện (theo thứ tự rồi tên) là màu mặc định.
         self.assertEqual(draft['default_style_json']['theme_color'], self.blue.hex_code)
         checklist = self.client.get(
             f'/api/admin/cv-templates/{response.data["public_id"]}/versions/{draft["id"]}/checklist/'

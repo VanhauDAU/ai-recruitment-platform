@@ -9,8 +9,6 @@ const adminUser = {
   admin_access: { is_superuser: true },
 }
 
-// Trên thiết bị di động thanh tab chỉ cuộn ngang, tab tràn nằm ngoài khung nhìn.
-// Chọn bằng bàn phím: focus cuộn tab vào khung nhìn, Enter kích hoạt tab.
 async function selectTab(page, name) {
   await page.getByRole('tab', { name, exact: true }).focus()
   await page.keyboard.press('Enter')
@@ -157,12 +155,10 @@ test('admin company directory: sidebar navigation, detail and owner roster', { t
   )
   await expect(page.getByRole('columnheader', { name: 'Hồ sơ pháp nhân' })).toHaveCount(0)
   await expect(page.getByRole('combobox', { name: 'Lọc trạng thái công ty' })).toHaveCount(0)
-  // Chưa có logo: ô logo hiện chữ cái thay thế ("A") thay vì ảnh.
   const content = page.getByTestId('workspace-content')
   await expect(content.getByText('A', { exact: true })).toBeVisible()
   await expect(content.locator('img')).toHaveCount(0)
 
-  // Two-level sidebar: the open group lists its pages as plain links.
   if (usesDrawer) await page.getByRole('button', { name: 'Mở menu' }).click()
   const navigation = usesDrawer
     ? page.getByRole('dialog').getByRole('navigation', { name: 'Mục' })
@@ -186,14 +182,12 @@ test('admin company directory: sidebar navigation, detail and owner roster', { t
   await page.getByRole('tab', { name: /Nhà tuyển dụng/ }).click()
   await expect(page.getByText('HR Manager')).toBeVisible()
   const recruiters = page.getByRole('tabpanel', { name: 'Nhà tuyển dụng (2)' })
-  // Không có ảnh đại diện: chữ cái thay thế của "Owner chính".
   await expect(recruiters.getByText('C', { exact: true })).toBeVisible()
   await expect(recruiters.getByText('Đã xác thực', { exact: true })).toBeVisible()
   await selectTab(page, 'Tin tuyển dụng')
   await expect(page.getByText('Backend Engineer', { exact: true })).toBeVisible()
   await expect.poll(() => companyJobsRequest?.searchParams.get('company')).toBe('co_alpha')
   expect(companyJobsRequest.searchParams.get('ordering')).toBe('-created_at')
-  // Dưới 640px DataTable đổi sang thẻ (không có tiêu đề cột); thứ tự đã kiểm qua request.
   if (testInfo.project.name !== 'mobile-chromium') {
     await expect(page.getByRole('columnheader', { name: 'Tạo lúc' })).toHaveAttribute(
       'aria-sort',

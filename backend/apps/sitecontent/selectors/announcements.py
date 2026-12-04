@@ -64,7 +64,6 @@ def normalize_request_path(path):
 def path_prefix_matches(path, prefix):
     if prefix == '/':
         return True
-    # Revision cũ có thể lưu prefix route tiếng Anh trước khi đổi sang path tiếng Việt.
     prefix = modernize_path_prefix(prefix)
     return path == prefix or path.startswith(f'{prefix}/')
 
@@ -316,7 +315,6 @@ def announcement_metrics(*, announcement, date_from, date_to):
     return list(rows)
 
 
-# How far back the in-app inbox lists announcements that are no longer shown.
 ANNOUNCEMENT_INBOX_DAYS = 90
 ANNOUNCEMENT_INBOX_LIMIT = 30
 

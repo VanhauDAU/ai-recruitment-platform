@@ -29,7 +29,6 @@ class ThreadsProvider(MetaGraphProvider):
     graph_host = 'https://graph.threads.com'
     sign_requests = False
     container_status_field = 'status'
-    # Meta suggests waiting about 30 seconds before publishing a container.
     container_checks = 10
     container_wait_seconds = 3
 
@@ -83,7 +82,6 @@ class ThreadsProvider(MetaGraphProvider):
         )
 
     def _url(self, path):
-        # Token endpoints sit at the host root; the rest of the API is versioned.
         path = path.lstrip('/')
         if path in {'oauth/access_token', 'access_token', 'refresh_access_token'}:
             return f'{self.graph_host}/{path}'
@@ -112,7 +110,7 @@ class ThreadsProvider(MetaGraphProvider):
         if not images:
             data = {'media_type': 'TEXT', 'text': text}
             if is_public_url(link):
-                data['link_attachment'] = link  # preview card for text posts
+                data['link_attachment'] = link
             creation_id = self._container(path, token, data)
         elif len(images) == 1:
             creation_id = self._container(

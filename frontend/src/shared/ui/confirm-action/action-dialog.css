@@ -1,5 +1,3 @@
-/* Hộp xử lý dùng chung (ActionDialog, ReasonField, ImpactFacts) trên Dialog của design system.
-   Chỉ chunk quản trị tải, không vào bundle đầu. */
 @layer components {
   .action-dialog__target { overflow-wrap: anywhere; }
   .action-dialog__body { display: grid; gap: 14px; }
@@ -7,8 +5,7 @@
   .action-dialog__fields { display: grid; gap: 14px; }
   .action-dialog__hint { color: var(--ds-fg-faint); font-size: 12px; }
 
-  /* Gợi ý lý do: chip phía trên ô nhập. */
-  .reason-field__presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .reason-field__presets { display: flex; flex-wrap: wrap; gap: 6px; }
   .reason-field__preset {
     min-height: 30px;
     padding: 4px 10px;
@@ -28,8 +25,7 @@
   .reason-field__preset[aria-pressed='true'] { border-color: var(--ds-brand); background: var(--ds-brand-soft); color: var(--ds-brand-strong); }
   .reason-field__preset:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
 
-  /* Tác động: sự kiện một dòng, rồi điều chặn và phần mở rộng. */
-  .impact-facts {
+    .impact-facts {
     display: grid;
     gap: 10px;
     padding: 12px 14px;

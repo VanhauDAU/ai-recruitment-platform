@@ -19,7 +19,6 @@ import {
 } from '../lib/job-preview-presentation'
 import JobPresentationLabels from './JobPresentationLabels'
 
-// Panel xem nhanh nổi bên cạnh tiêu đề job khi di chuột (dùng trong BestJobs).
 export default function JobPreviewPanel({
   job,
   company,

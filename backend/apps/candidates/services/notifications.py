@@ -34,9 +34,6 @@ from .notification_events import EVENTS, IMMEDIATE_EVENTS, render_text, switch_e
 logger = logging.getLogger(__name__)
 
 SAFE_METADATA_KEYS = {'application_public_id', 'company_public_id', 'job_public_id'}
-# Notices due sooner than this get their own timed release (the undo window);
-# later ones (auto-rejection grace, days) are left to the beat dispatcher,
-# which also catches any timed release that was lost.
 PRECISE_RELEASE_MAX_DELAY = timedelta(minutes=10)
 
 Status = CandidateNotification.EmailStatus
@@ -90,7 +87,6 @@ def emit_candidate_notification(
             'title': render_text(spec.title, context)[:180],
             'message': render_text(spec.message, context),
             'action_path': action_path,
-            # The website switch is read now; the email switch at send time.
             'show_in_inbox': switch_enabled(recipient.pk, spec.web_switch),
             'metadata': {
                 key: str(value)[:100]
@@ -118,7 +114,6 @@ def _schedule_release(notification_id, deliver_after):
         return
 
     def enqueue():
-        # Imported here: tasks depend on services, not the other way round.
         from ..tasks import release_candidate_notification
 
         try:
@@ -276,7 +271,6 @@ def _email_skip_reason(notification):
         return 'site_disabled'
     if notification.read_at is not None:
         return 'already_read'
-    # Re-read at send time: the candidate may have changed it since the event.
     if not switch_enabled(recipient.pk, EVENTS[notification.event_type].email_switch):
         return 'preference_disabled'
     return ''
@@ -304,7 +298,6 @@ def deliver_candidate_notification_email(notification_id):
         if head['event_type'] in IMMEDIATE_EVENTS:
             locked = locked.filter(pk=notification_id)
         else:
-            # Cùng một tập, cùng thứ tự khóa: hai lượt gửi song song không khóa chéo nhau.
             locked = locked.filter(recipient_id=head['recipient_id']).exclude(
                 event_type__in=IMMEDIATE_EVENTS
             )
@@ -338,7 +331,6 @@ def deliver_candidate_notification_email(notification_id):
             email_started_at=now,
             email_attempts=F('email_attempts') + 1,
         )
-    # Thông báo này có thể bị bỏ qua trong khi các cập nhật đi kèm vẫn gửi.
     return _send_batch(rows).get(notification_id, Status.SKIPPED)
 
 
@@ -419,7 +411,6 @@ def mark_all_candidate_notifications_read(user, scope=None):
     return updated
 
 
-# Other tabs of the same account refresh their badge.
 _READ_EVENT = {'type': 'notification.read', 'scope': 'candidate'}
 
 

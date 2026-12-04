@@ -8,10 +8,6 @@ function absoluteUrl(path) {
   return new URL(path, window.location.origin).href
 }
 
-/**
- * Metadata của trang công ty khi điều hướng SPA. Chỉ index khi API cho phép,
- * site không tắt index và URL không mang tab/bộ lọc; canonical luôn là URL gốc.
- */
 export function companyDetailMetadata({ slug, profile, isNotFound, hasViewQuery, allowIndex }) {
   if (!profile?.identity) {
     return {

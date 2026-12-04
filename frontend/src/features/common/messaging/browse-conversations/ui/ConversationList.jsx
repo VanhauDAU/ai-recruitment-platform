@@ -42,7 +42,6 @@ function ConversationRow({ portal, conversation, active }) {
   )
 }
 
-/** Inbox column: search box, All/Unread tabs and the newest conversations first, loading more on scroll. */
 export default function ConversationList({ portal, activeId, emptyHint, extra }) {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')

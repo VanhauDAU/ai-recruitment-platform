@@ -4,8 +4,6 @@ import { m } from '@/shared/config/i18n'
 
 export { normalizeRichTextHtml } from '@/shared/lib/rich-text-html'
 
-
-// Mẫu giữ nguyên placeholder {job_title}… để backend thay khi gửi email.
 export const DEFAULT_AUTO_REJECTION_EMAIL = m.employer_job_form_default_rejection_email({
   job_title: '{job_title}',
   company_name: '{company_name}',
@@ -19,10 +17,8 @@ export function capitalizeTitleWords(value) {
   ))
 }
 
-// Giờ "HH:mm" của ô giờ ↔ "HH:mm:ss" của API.
 const clockTime = (value) => (value ? String(value).slice(0, 5) : '')
 const apiTime = (value) => (value ? `${clockTime(value)}:00` : null)
-
 
 export function createJobFormValues(
   initialValues = {},
@@ -42,7 +38,6 @@ export function createJobFormValues(
       province_id: item.province_id,
       workplaces: [],
     }
-    // Chỉ ghim của NTD được nạp lại; tọa độ geocode/tâm phường do máy chủ tự tính.
     const pin = item.coordinate_source === 'employer_pin' && item.latitude != null
       ? { latitude: item.latitude, longitude: item.longitude }
       : null
@@ -53,14 +48,12 @@ export function createJobFormValues(
     number_of_vacancies: 1,
     ...initialValues,
     auto_reject_stale_applications: initialValues.auto_reject_stale_applications ?? true,
-    // Tin mới để trống; ô chọn điền mặc định admin cấu hình khi luật ứng tuyển tải xong.
     auto_reject_after_days: initialValues.auto_reject_after_days ?? null,
     auto_rejection_email_body: initialValues.auto_rejection_email_body ?? DEFAULT_AUTO_REJECTION_EMAIL,
     currency: initialValues.currency || 'VND',
     description: normalizeRichTextHtml(initialValues.description),
     requirements: normalizeRichTextHtml(initialValues.requirements),
     benefits: normalizeRichTextHtml(initialValues.benefits),
-    // useFieldArray cần mỗi mục là object.
     application_reasons: Array.isArray(initialValues.application_reasons)
       ? initialValues.application_reasons.slice(0, 3).map((value) => ({ value }))
       : [],
@@ -69,7 +62,6 @@ export function createJobFormValues(
       : initialValues.work_type ? [initialValues.work_type] : [],
     salary_type: editableSalaryType,
     income_display_type: initialValues.income_display_type || 'income',
-    // Ngày dạng "YYYY-MM-DD" như API và DatePicker.
     deadline: initialValues.deadline
       ? String(initialValues.deadline).slice(0, 10)
       : Number.isInteger(defaultDeadlineDays) && defaultDeadlineDays > 0
@@ -166,12 +158,10 @@ export function createAiJobFormPatch(suggestion = {}) {
       }))
   }
 
-  // Lương và số lượng chỉ có khi máy chủ đã đối chiếu được con số trong JD.
   if (Number.isInteger(suggestion.number_of_vacancies) && suggestion.number_of_vacancies > 0) {
     patch.number_of_vacancies = suggestion.number_of_vacancies
   }
   if (suggestion.salary_type) {
-    // Form chỉ sửa "khoảng lương"; từ mức / đến mức là khoảng thiếu một đầu.
     patch.salary_type = ['from', 'up_to'].includes(suggestion.salary_type) ? 'range' : suggestion.salary_type
     patch.salary_min = suggestion.salary_min ?? null
     patch.salary_max = suggestion.salary_max ?? null

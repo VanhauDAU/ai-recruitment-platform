@@ -75,7 +75,6 @@ def request_sample_generations(*, actor, profiles, locales, bands):
     if len(combinations) > MAX_BATCH_SIZE:
         raise SampleGenerationUnavailable('batch_too_large')
     _ensure_runtime_ready()
-    # Lượt bị treo (worker chết giữa chừng) không được chặn các lượt mới mãi mãi.
     CvSampleGeneration.objects.filter(
         status__in=[CvSampleGeneration.Status.QUEUED, CvSampleGeneration.Status.PROCESSING],
         updated_at__lt=timezone.now() - STALE_AFTER,

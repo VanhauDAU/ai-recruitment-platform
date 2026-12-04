@@ -41,7 +41,6 @@ class EmailSettingsTests(TestCase):
         sender = email_sender('Công ty "Gấu", chi nhánh\r\nBcc: x@evil.test')
 
         header = EmailMessage('s', 'b', sender['from_email'], ['a@example.com']).message()['From']
-        # Một địa chỉ duy nhất (dấu phẩy/xuống dòng không tách header), vẫn là địa chỉ của ta.
         self.assertEqual([address for _, address in getaddresses([header])], ['no-reply@procv.vn'])
         encoded_name = header.rsplit(' <', 1)[0]
         self.assertEqual(

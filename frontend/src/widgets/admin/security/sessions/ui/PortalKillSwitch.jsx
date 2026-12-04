@@ -8,7 +8,6 @@ import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, Field, Input, Select } from '@/shared/ui/core'
 import { PORTAL_OPTIONS } from './portal-options'
 
-/** Kill switch: đăng xuất mọi tài khoản của một cổng (cần xác thực lại TOTP). */
 export default function PortalKillSwitch() {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)

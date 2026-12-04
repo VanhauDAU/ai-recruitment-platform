@@ -16,11 +16,9 @@ import { changePasswordKeys } from '../api/change-password.keys'
 
 const SERVER_FIELDS = ['current_password', 'email_code', 'password']
 
-// Ô nhập mã + nút gửi có đếm ngược theo `resend_after_seconds` từ backend.
 function EmailCodeField({ email, initialWait = 0 }) {
   const [wait, setWait] = useState(initialWait)
   const [sent, setSent] = useState(false)
-  // Máy chủ báo thời gian chờ mới: đếm lại từ đó ngay trong lần vẽ này.
   const [syncedWait, setSyncedWait] = useState(initialWait)
   if (syncedWait !== initialWait) {
     setSyncedWait(initialWait)
@@ -69,12 +67,6 @@ function EmailCodeField({ email, initialWait = 0 }) {
   )
 }
 
-/**
- * Form đặt/đổi mật khẩu dùng chung các cổng.
- *
- * Tài khoản OAuth chưa có mật khẩu không có mật khẩu hiện tại để đối chiếu nên nhập mã gửi
- * qua email (`email_code`). Phiên vừa đăng nhập Google được miễn mã; server quyết định.
- */
 export default function ChangePasswordForm({
   defaultLogoutAllSessions = false,
   successRedirect,
@@ -87,19 +79,15 @@ export default function ChangePasswordForm({
   const defaultValues = { current_password: '', email_code: '', password: '', confirm_password: '', logout_all_sessions: defaultLogoutAllSessions }
   const form = useAppForm({ defaultValues })
   const password = form.watch('password')
-  // Hỏi trước khi người dùng điền form xem phiên này có cần mã không.
   const requirements = useQuery({
     queryKey: changePasswordKeys.requirements,
     queryFn: getPasswordSetupRequirements,
     enabled: !hasPassword,
     staleTime: 0,
-    // Quyết định gắn với phiên và thời điểm: không dùng lại câu trả lời cũ.
     gcTime: 0,
   })
-  // Cửa sổ miễn mã có thể hết trong lúc form đang mở: lỗi `email_code` khi lưu bật lại ô mã.
   const [codeDemanded, setCodeDemanded] = useState(false)
   const checking = !hasPassword && requirements.isPending
-  // Không hỏi được server thì coi như cần mã.
   const needsCode = !hasPassword && !checking && (codeDemanded || requirements.data?.requires_email_code !== false)
   const codeMinutes = Math.max(1, Math.round((requirements.data?.email_code_ttl_seconds || 600) / 60))
 
@@ -110,7 +98,6 @@ export default function ChangePasswordForm({
   const mutation = useMutation({
     mutationFn: changeCurrentPassword,
     onSuccess: (result) => {
-      // Thay access token trong memory; backend đã xoay refresh cookie và `sid`.
       if (result.tokens) setTokens(result.tokens)
       if (result.user) setCurrentUser(result.user)
       toast.success(result.detail || m.account_password_updated())
@@ -141,7 +128,6 @@ export default function ChangePasswordForm({
 
   return (
     <FormProvider {...form}>
-      {/* Hai ô một hàng từ sm (một cột trên di động); thông báo, điều kiện mật khẩu và hàng nút trải hết chiều ngang. */}
       <form noValidate className="ds-native grid w-full gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit(submit)}>
         {checking && <SkeletonText lines={2} className="sm:col-span-2" />}
         {!hasPassword && !checking && (
@@ -179,7 +165,6 @@ export default function ChangePasswordForm({
         >
           <PasswordInput autoComplete="new-password" placeholder={m.account_password_confirm()} prefix={<LockIcon aria-hidden />} />
         </FormField>
-        {/* Sau ô nhập lại để hai ô mật khẩu mới nằm cùng hàng. */}
         <PasswordRequirements password={password} className="sm:col-span-2" />
         <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
           <FormField name="logout_all_sessions" valueProp="checked">

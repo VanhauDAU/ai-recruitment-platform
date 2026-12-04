@@ -1,5 +1,3 @@
-// Danh sách hội thoại là cache infinite `{ pages: [{ results, next… }], pageParams }`.
-
 function locate(data, publicId) {
   for (const [pageIndex, page] of (data?.pages || []).entries()) {
     const index = page.results?.findIndex((item) => item.public_id === publicId) ?? -1
@@ -12,10 +10,6 @@ export function findCachedConversation(data, publicId) {
   return locate(data, publicId)?.conversation || null
 }
 
-/**
- * A new message moves its conversation to the top with a fresh preview. Returns
- * `null` when the conversation is not cached, so the caller refetches the list.
- */
 export function applyMessageToList(data, publicId, message, { unreadCount, open = false } = {}) {
   const found = locate(data, publicId)
   if (!found) return null

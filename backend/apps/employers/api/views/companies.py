@@ -83,9 +83,6 @@ class PublicCompanyCursorPagination(CursorPagination):
     ordering = 'slug'
 
     def paginate_queryset(self, queryset, request, view=None):
-        # The directory UI needs an exact total only when a search is reset.
-        # Cursor pages reuse that first-page value, so do not repeat the global
-        # eligibility count throughout infinite scroll.
         self.include_total_count = self.cursor_query_param not in request.query_params
         if self.include_total_count:
             self.total_count = queryset.count()
@@ -140,8 +137,6 @@ class PublicCompanyListView(generics.ListAPIView):
             serializer = self.get_serializer(page, many=True)
             return self.get_paginated_response(serializer.data)
 
-        # The selector performs one canonical aggregate, ranks and bounds the
-        # finite pool. Shuffle only those rows, never a cursor-backed queryset.
         featured_companies = featured_public_companies(limit=self.FEATURED_LIMIT)
         random.shuffle(featured_companies)
         serializer = self.get_serializer(featured_companies, many=True)

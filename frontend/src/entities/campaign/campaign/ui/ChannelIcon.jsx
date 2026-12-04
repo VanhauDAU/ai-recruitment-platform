@@ -5,7 +5,6 @@ const brand = (name) => function Brand() {
   return <BrandIcon brand={name} />
 }
 
-// Biểu tượng và màu nhận diện của từng nền tảng (màu chỉ dùng cho ô biểu tượng).
 const KINDS = {
   facebook_page: { icon: brand('facebook'), color: '#1877f2' },
   facebook_group: { icon: UsersIcon, color: '#1877f2' },
@@ -26,7 +25,6 @@ const SIZES = {
   lg: { width: 44, height: 44, borderRadius: 12, fontSize: 22 },
 }
 
-// Style nội tuyến: entity có thể nằm trong chunk khởi tạo, không thêm CSS toàn cục.
 export default function ChannelIcon({ kind, size = 'md' }) {
   const meta = KINDS[kind] || KINDS.other
   const Icon = meta.icon

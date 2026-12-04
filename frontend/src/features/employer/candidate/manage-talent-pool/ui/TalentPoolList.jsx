@@ -22,7 +22,6 @@ const EXPORT_COLUMNS = [
   { key: 'expires_at', label: m.employer_workspace_csv_expires() },
 ]
 
-/** Kho ứng viên tiềm năng: tìm theo tên/email/thẻ (gõ tới đâu lọc tới đó), bỏ khỏi kho. */
 export default function TalentPoolList() {
   const list = useListParams({ keys: ['q'] })
   const queryClient = useQueryClient()

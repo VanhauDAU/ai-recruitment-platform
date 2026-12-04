@@ -1,9 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 
-/**
- * Dải "Khám phá nhanh" cuộn ngang: đo xem còn cuộn được trái/phải để hiện nút mũi tên.
- * `remountKey` đổi khi dải bị gỡ/dựng lại, để gắn lại listener vào phần tử mới.
- */
 export default function useShortcutScroller(remountKey) {
   const scrollerRef = useRef(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)

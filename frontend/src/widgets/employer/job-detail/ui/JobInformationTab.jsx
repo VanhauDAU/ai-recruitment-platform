@@ -31,7 +31,6 @@ function scheduleLabel(item) {
   return [jobScheduleDays(item), jobScheduleTime(item), item.note].filter(Boolean).join(' · ')
 }
 
-/** Nội dung tin như ứng viên đọc: điều kiện, mô tả và thông tin nhận hồ sơ. */
 export default function JobInformationTab({ job }) {
   const wide = useMediaQuery('(min-width: 1024px)')
   const workTypes = (job.work_types?.length ? job.work_types : [job.work_type]).filter(Boolean)

@@ -14,7 +14,6 @@ import { EmptyState, Sheet, SkeletonBlock } from '@/shared/ui/core'
 const DETAIL_STALE_MS = 5 * 60_000
 const editorPath = (cv) => `/cv/${cv.public_id}/chinh-sua?mode=create`
 
-// Phần trang cần mẫu đã tải: lựa chọn (URL) → nội dung, tiêu đề, preview, tạo CV.
 function TemplateWorkspace({ template, colors, locale, basePath, selection, update, hasQuery }) {
   const navigate = useNavigate()
   const { promptLogin } = useLoginPrompt()
@@ -37,10 +36,8 @@ function TemplateWorkspace({ template, colors, locale, basePath, selection, upda
   })
   const localeLabel = cvLanguage(locale).inlineLabel
   useDocumentMetadata({
-    // Trang gốc dùng tiêu đề SEO admin nhập; biến thể chọn mẫu theo vị trí giữ đúng H1.
     title: (!hasQuery && template.seo_title) || heading,
     description: template.seo_description || template.description || `Xem trước và tạo CV ${localeLabel} với mẫu ${template.display_name} chuyên nghiệp.`,
-    // Mọi biến thể lựa chọn trỏ về trang mẫu gốc; trang có query không lập chỉ mục.
     canonicalPath: `${basePath}/chi-tiet/${template.slug}`,
     imageUrl: template.preview_url || template.thumbnail_url,
     ...(hasQuery ? { robots: 'noindex, follow' } : {}),
@@ -83,7 +80,6 @@ function TemplateWorkspace({ template, colors, locale, basePath, selection, upda
       </aside>
     </div>
 
-    {/* Màn hẹp: nút Tạo CV luôn hiển thị; tùy chọn nội dung mở dạng bottom sheet. */}
     <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-slate-200 bg-white/95 p-3 backdrop-blur lg:hidden">
       <button type="button" onClick={() => setSheetOpen(true)} className="flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700">
         <SettingsIcon /><span className="truncate">{cv.source === 'sample' && cv.position ? cv.position.display_name || cv.position.name_vi : 'Chọn nội dung'}</span>

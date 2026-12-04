@@ -8,9 +8,6 @@ const GRADIENTS = {
   orange: 'from-orange-500 via-rose-400 to-pink-400',
 }
 
-// Banner "ảnh giả button": cả khối là MỘT link (kiểu TopCV — ảnh có vẽ nút,
-// bấm đâu cũng chuyển trang). Có ảnh thì dùng ảnh; chưa có thì nền gradient
-// + nút giả (span) để giữ đúng hành vi.
 export default function BlogInlineBanner({ banner, className = '' }) {
   const newTab = useNewTabLinkProps()
   if (!banner) return null

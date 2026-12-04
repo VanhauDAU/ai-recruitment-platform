@@ -7,8 +7,6 @@ from django.utils import timezone
 
 from common.db.public_id import generate_public_id
 
-# Mức giữ lâu nhất; admin chỉ rút ngắn được (SiteSetting talent_pool_retention_days,
-# áp khi service tạo lượt lưu).
 RETENTION_DAYS = 365
 
 
@@ -33,8 +31,6 @@ class TalentPoolEntry(models.Model):
     candidate = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='talent_pool_memberships'
     )
-    # The application the candidate was saved from: the job it targeted is
-    # what new openings are matched against.
     source_application = models.ForeignKey(
         'applications.Application', on_delete=models.SET_NULL, null=True, related_name='+'
     )
@@ -42,8 +38,8 @@ class TalentPoolEntry(models.Model):
     tags = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField(default=_default_expiry)
-    removed_at = models.DateTimeField(null=True, blank=True)  # by the recruiter
-    withdrawn_at = models.DateTimeField(null=True, blank=True)  # by the candidate
+    removed_at = models.DateTimeField(null=True, blank=True)
+    withdrawn_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -121,7 +117,6 @@ class CandidateSearchInvitation(models.Model):
     )
     job = models.ForeignKey('jobs.Job', on_delete=models.CASCADE, related_name='+')
     invited_at = models.DateTimeField(auto_now_add=True)
-    # Đồng ý = NTD được kết nối (nhắn tin) với ứng viên; từ chối thì lời mời đóng lại.
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
     responded_at = models.DateTimeField(null=True, blank=True)
 

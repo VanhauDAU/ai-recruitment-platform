@@ -23,8 +23,6 @@ const SECTION_HINTS = {
   avatar: m.common_cv_section_hint_avatar,
 }
 
-// Một dòng mục có sẵn: kéo cả dòng (tay nắm ⠿) vào CV, hoặc bấm "Thêm" để chèn
-// ngay sau mục đang chọn. Nút "Thêm" tách riêng để bấm không bị hiểu thành kéo.
 function SectionRow({ sectionKey, locale, onAdd }) {
   const draggable = useDraggable({ id: `new:${sectionKey}` })
   const name = getSectionDisplayName(sectionKey, locale)
@@ -46,7 +44,6 @@ export default function AddSectionsPanel({ locale, availableKeys, sections, onAd
     onAddCustom(customTitle.trim())
     setCustomTitle('')
   }
-  // Mục trên CV nhóm theo cột/vùng theo đúng thứ tự trên CV.
   const groups = []
   for (const { section, regionId } of sections) {
     const key = regionId || 'hidden'

@@ -30,7 +30,6 @@ function setup(props = {}) {
   return { onSelect }
 }
 
-/** jsdom reports every element as 0×0, so overflow has to be simulated. */
 function simulateOverflow(track, { scrollLeft = 0, clientWidth = 400, scrollWidth = 1200 } = {}) {
   Object.defineProperty(track, 'clientWidth', { value: clientWidth, configurable: true })
   Object.defineProperty(track, 'scrollWidth', { value: scrollWidth, configurable: true })
@@ -51,12 +50,10 @@ describe('CatalogFilterBar', () => {
     setup()
 
     const track = screen.getByRole('group', { name: 'Lọc mẫu CV theo danh mục' })
-    // A wrapping bar was the problem: the row must scroll instead of growing.
     expect(track.className).toContain('overflow-x-auto')
     for (const category of CATEGORIES) {
       expect(within(track).getByRole('button', { name: category.name })).toBeInTheDocument()
     }
-    // style, audience, position, feature -> three separators between four groups.
     expect(track.querySelectorAll('[data-role="group-separator"]')).toHaveLength(3)
   })
 

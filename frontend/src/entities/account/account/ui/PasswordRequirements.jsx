@@ -9,7 +9,6 @@ const STRENGTH = {
   weak: { tone: 'danger', label: () => m.account_auth_req_weak() },
 }
 
-/** Độ mạnh và từng điều kiện của mật khẩu đang gõ (`policy`: default | employer). */
 export default function PasswordRequirements({ password, policy = 'default', className = '' }) {
   if (!password) return null
   const checks = passwordChecks(password, policy)

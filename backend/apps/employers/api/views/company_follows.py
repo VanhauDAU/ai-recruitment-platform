@@ -43,7 +43,6 @@ class CompanyFollowView(APIView):
     throttle_scope = 'company_follow'
 
     def get_throttles(self):
-        # Every company page view reads this state; only changes spend the budget.
         return [] if self.request.method in SAFE_METHODS else super().get_throttles()
 
     def _state(self, company):
@@ -78,5 +77,4 @@ class FollowedCompanyListView(generics.ListAPIView):
         return followed_companies_queryset(self.request.user)
 
     def paginate_queryset(self, queryset):
-        # One grouped job count for the page instead of one per company.
         return attach_active_public_job_counts(super().paginate_queryset(queryset))

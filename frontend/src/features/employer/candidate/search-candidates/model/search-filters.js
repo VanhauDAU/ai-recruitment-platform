@@ -1,4 +1,3 @@
-/** Bộ lọc Tìm CV: trạng thái trên form và tham số gửi API (danh sách gửi dạng "a,b"). */
 export const EMPTY_FILTERS = {
   q: '',
   all_keywords: [],
@@ -45,7 +44,6 @@ export function filtersToParams(filters) {
   return params
 }
 
-/** Số nhóm lọc đang dùng (nhãn nút "Bộ lọc" trên màn hẹp). */
 export function activeFilterCount(filters) {
   const params = filtersToParams(filters)
   return Object.keys(params).filter((key) => key !== 'language_level' && key !== 'max_months').length

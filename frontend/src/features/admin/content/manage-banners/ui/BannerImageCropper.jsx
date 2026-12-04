@@ -8,7 +8,6 @@ import { Button, Dialog, Slider } from '@/shared/ui/core'
 const MIN_ZOOM = 1
 const MAX_ZOOM = 3
 
-/** Hộp cắt ảnh khóa tỉ lệ: kéo để căn vị trí, cuộn hoặc thanh trượt để phóng to. */
 export default function BannerImageCropper({ source, aspect, recommendedWidth, busy, onCancel, onConfirm }) {
   const [crop, setCrop] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(MIN_ZOOM)

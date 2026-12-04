@@ -60,8 +60,6 @@ class CandidatePreferredProvinceReadSerializer(serializers.Serializer):
     code = serializers.CharField(source='location.code', read_only=True)
 
 
-# Trường hồ sơ ứng viên mà giao diện được đọc/sửa: giới tính (cài đặt gợi ý việc làm),
-# ngày sinh và giới thiệu (trang "Thông tin cá nhân").
 CANDIDATE_PROFILE_FIELDS = ['gender', 'date_of_birth', 'bio']
 BIO_MAX_LENGTH = 1000
 MIN_CANDIDATE_AGE = 15
@@ -105,14 +103,12 @@ class CandidateProfileUpdateSerializer(serializers.ModelSerializer):
         return value
 
 
-# Mọi nơi giao diện bật/tắt cho NTD tìm thấy CV; ghi vào nhật ký đồng ý để biết
-# ứng viên đồng ý ở đâu. Thêm lối vào mới thì phải thêm vào đây, nếu không PATCH trả 400.
 RECRUITER_VISIBILITY_SOURCES = (
-    'cv_save_success',  # màn lưu CV thành công
-    'account_settings',  # cài đặt tài khoản
-    'cv_library',  # công tắc trên thẻ CV ở "CV của tôi"
-    'cv_library_banner',  # banner gợi ý bật tìm kiếm ở "CV của tôi"
-    'cv_search_list',  # popup "Quản lý danh sách" CV được tìm thấy
+    'cv_save_success',
+    'account_settings',
+    'cv_library',
+    'cv_library_banner',
+    'cv_search_list',
 )
 
 

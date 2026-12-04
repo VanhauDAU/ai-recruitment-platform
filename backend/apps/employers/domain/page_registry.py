@@ -22,11 +22,9 @@ class PageSection:
     key: str
     type: str
     title: str
-    # Always-on blocks render even without company content and cannot be hidden.
     always_on: bool = False
 
 
-# Main column, in default order.
 MAIN_SECTIONS = (
     PageSection('about', 'rich_text', gettext_lazy('Giới thiệu công ty')),
     PageSection('jobs', 'jobs', gettext_lazy('Việc làm đang tuyển'), always_on=True),
@@ -36,7 +34,6 @@ MAIN_SECTIONS = (
     PageSection('video', 'video', gettext_lazy('Video giới thiệu')),
 )
 
-# Sidebar, in fixed order.
 SIDEBAR_SECTIONS = (
     PageSection('general_info', 'facts', gettext_lazy('Thông tin chung'), always_on=True),
     PageSection('offices', 'offices', gettext_lazy('Địa điểm')),
@@ -50,11 +47,9 @@ SIDEBAR_SECTIONS = (
     ),
 )
 
-# Every block a visitor can point at, e.g. when reporting wrong information.
 SECTION_TITLES = {section.key: section.title for section in MAIN_SECTIONS + SIDEBAR_SECTIONS}
 
 MAIN_SECTION_KEYS = tuple(section.key for section in MAIN_SECTIONS)
-# Blocks an editor may switch off, in either zone.
 HIDEABLE_SECTION_KEYS = frozenset(
     section.key for section in MAIN_SECTIONS + SIDEBAR_SECTIONS if not section.always_on
 )
@@ -62,8 +57,6 @@ PINNED_JOB_LIMIT = 3
 
 DEFAULT_ACCENT_KEY = 'brand'
 
-# Decorative accents only. ``brand`` is the platform colour; every other
-# ``primary`` keeps white text at WCAG AA contrast (>= 4.5:1).
 ACCENT_PALETTE = {
     'brand': {'primary': '#00b14f', 'hover': '#008a3e', 'soft': '#f0fbf5'},
     'ocean': {'primary': '#0369a1', 'hover': '#075985', 'soft': '#f0f9ff'},

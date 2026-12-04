@@ -11,7 +11,6 @@ import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 import { Button, FormField, Input } from '@/shared/ui/core'
 
-/** Admin ghi nhận SĐT NTD đã xác minh sau khi tự gọi xác nhận chủ tài khoản (ADR-0040). */
 export default function VerifyEmployerPhoneButton({ account, defaultPhone = '' }) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)

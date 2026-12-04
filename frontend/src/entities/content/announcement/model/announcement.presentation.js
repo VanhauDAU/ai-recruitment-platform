@@ -75,7 +75,6 @@ export const ANNOUNCEMENT_BG_OVERLAYS = Object.freeze({
   DARK: 'dark',
 })
 
-/** Token màu dùng chung preview admin + runtime strip (AN-V). */
 const ANNOUNCEMENT_PRESET_TOKENS = Object.freeze({
   brand: { accent: '#0f766e', bgFrom: '#ecfdf5', bgTo: '#f0fdfa', fg: '#134e4a' },
   emerald: { accent: '#059669', bgFrom: '#ecfdf5', bgTo: '#d1fae5', fg: '#065f46' },
@@ -123,10 +122,6 @@ const OVERLAY_DARK_TEXT = Object.freeze({
   badgeBorder: 'rgb(255 255 255 / 70%)',
 })
 
-/**
- * Phủ tối → chữ/icon/CTA trắng; badge nền sáng + chữ đậm.
- * Phủ sáng / không phủ → giữ token theme.
- */
 export function applyOverlayTextContrast(tokens, overlay) {
   if (overlay === ANNOUNCEMENT_BG_OVERLAYS.DARK) {
     return {

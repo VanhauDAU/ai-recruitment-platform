@@ -5,10 +5,6 @@ import { m } from '@/shared/config/i18n'
 import { Button, Checkbox, Popover, SearchInput, SkeletonText } from '@/shared/ui/core'
 import { locationQueries } from '../api/location.queries'
 
-// Selection model: draft[provinceId] = 'ALL' | number[] (specific ward ids).
-// Applied value (props.value) is a flat id list — a province id means the whole
-// province, a ward id means that single ward. Regrouping ids back into draft
-// uses provinces + wardsCache (kept across open/close so re-opening restores checkboxes).
 const NO_PROVINCES = []
 
 export default function LocationFilter({ value = [], onChange, size = 'middle', displayLabel = '' }) {
@@ -19,10 +15,10 @@ export default function LocationFilter({ value = [], onChange, size = 'middle', 
   const [activeId, setActiveId] = useState(null)
   const [loadingWards, setLoadingWards] = useState(false)
   const [draft, setDraft] = useState({})
-  const [loose, setLoose] = useState([]) // ward ids whose province is not in wardsCache yet
+  const [loose, setLoose] = useState([])
   const [provinceQuery, setProvinceQuery] = useState('')
   const [wardQuery, setWardQuery] = useState('')
-  const [wardView, setWardView] = useState(false) // mobile drill-down
+  const [wardView, setWardView] = useState(false)
   const provinceIds = useMemo(() => new Set(provinces.map((p) => p.id)), [provinces])
 
   function groupValue(ids) {
@@ -40,8 +36,6 @@ export default function LocationFilter({ value = [], onChange, size = 'middle', 
     return { draft, loose }
   }
 
-  // Rebuild draft from the applied value whenever the panel opens (or provinces
-  // arrive while it is open), during render rather than in an effect.
   const [draftSource, setDraftSource] = useState({ open: false, provinces: NO_PROVINCES })
   if (draftSource.open !== open || draftSource.provinces !== provinces) {
     setDraftSource({ open, provinces })
@@ -62,7 +56,6 @@ export default function LocationFilter({ value = [], onChange, size = 'middle', 
     try {
       const wards = await queryClient.fetchQuery(locationQueries.wards(pid))
       setWardsCache((prev) => ({ ...prev, [pid]: wards }))
-      // Fold loose ward ids belonging to this province into the draft.
       setLoose((prevLoose) => {
         const ids = wards.map((w) => w.id)
         const belong = prevLoose.filter((id) => ids.includes(id))
@@ -119,7 +112,6 @@ export default function LocationFilter({ value = [], onChange, size = 'middle', 
     setOpen(false)
   }
 
-  // Trigger label: "Hà Nội (Tất cả)", "Hà Nội (3 phường/xã)", plus "+n" for extra provinces.
   const shortName = (name) => name.replace(/^Thành phố |^Tỉnh /, '')
   const triggerLabel = useMemo(() => {
     if (!value.length) return null
@@ -147,7 +139,6 @@ export default function LocationFilter({ value = [], onChange, size = 'middle', 
   const panel = (
     <div className="w-[640px] max-w-[calc(100vw-2rem)]">
       <div className="md:grid md:grid-cols-2 md:divide-x md:divide-gray-100">
-        {/* Provinces */}
         <div className={`md:pr-3 ${wardView ? 'hidden md:block' : 'block'}`}>
           <SearchInput
             placeholder={m.location_filter_province_placeholder()}
@@ -190,7 +181,6 @@ export default function LocationFilter({ value = [], onChange, size = 'middle', 
           </ul>
         </div>
 
-        {/* Wards of the active province */}
         <div className={`md:pl-3 ${wardView ? 'block' : 'hidden'} md:block`}>
           <button
             onClick={() => setWardView(false)}
@@ -289,7 +279,6 @@ export default function LocationFilter({ value = [], onChange, size = 'middle', 
         </span>
       )}
 
-      {/* Mũi tên xuống */}
       <span
         className={`shrink-0 flex items-center justify-center w-5 h-5 rounded-full transition-all ${
           open ? 'bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]' : 'text-gray-400 group-hover:text-[var(--brand-primary)]'

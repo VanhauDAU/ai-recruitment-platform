@@ -34,7 +34,6 @@ const COLUMNS = [
   },
 ]
 
-/** Danh sách phiên đăng nhập, thu gọn mặc định và chỉ tải khi mở. */
 export default function AccountSessions({ publicId, count }) {
   const panelId = useId()
   const [open, setOpen] = useState(false)

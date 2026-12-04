@@ -6,7 +6,6 @@ const dayNumber = (key) => {
   return Date.UTC(year, month - 1, day) / DAY_MS
 }
 
-/** Giá trị form từ chiến dịch; ngày giữ dạng "YYYY-MM-DD" như API. */
 export function campaignInfoValues(campaign) {
   return {
     name: campaign.name || '',
@@ -33,7 +32,6 @@ export function campaignInfoPayload(values) {
   }
 }
 
-/** Số ngày chạy dự kiến (tính cả hai đầu); chưa có ngày bắt đầu thì tính từ hôm nay. */
 export function campaignRunDays({ start_date: start, target_date: end, is_continuous: continuous }, today = toDateKey(new Date())) {
   if (continuous || !end) return null
   return dayNumber(end) - dayNumber(start || today) + 1

@@ -6,12 +6,8 @@ import { getReturnUrl } from '@/shared/lib/return-url'
 import { AdminMfaChallenge } from '@/features/admin/account/verify-admin-mfa'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
-// Trang nằm trong AuthLayout chung (không qua AdminWorkspaceLayout) nên tự nạp utility của cổng quản trị.
 import '@/shared/ui/theme/workspace-utilities.css'
 
-// Cổng quản trị — sau này chạy trên subdomain riêng (vd. admin.procv.vn).
-// Không có link đăng ký: tài khoản admin chỉ tạo qua backend.
-// Mật khẩu đúng chỉ mở bước hai: nhập mã TOTP (đăng ký ngay nếu chưa có, ADR-0037).
 export default function AdminLogin({ destinationResolver }) {
   const [challenge, setChallenge] = useState(null)
   const { refreshSession } = useSession()

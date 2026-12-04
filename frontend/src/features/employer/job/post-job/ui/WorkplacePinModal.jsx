@@ -9,7 +9,6 @@ import { Button, Dialog } from '@/shared/ui/core'
 const MapView = lazy(() => import('@/shared/ui/map/MapView'))
 const FAR_FROM_WARD_KM = 15
 
-// Gợi ý ghim ban đầu: ghim cũ > kết quả tra địa chỉ NTD đã nhập > tâm phường/xã.
 async function suggestPin({ pin, address, ward }) {
   if (pin) return { point: pin, source: 'pin' }
   if (address && ward) {
@@ -18,7 +17,6 @@ async function suggestPin({ pin, address, ward }) {
       const place = options.find((option) => option.type === 'place')
       if (place) return { point: await resolveGeoPlace(place.ref), source: 'address' }
     } catch {
-      // Nhà cung cấp lỗi/tắt: dùng tâm phường.
     }
   }
   return ward?.latitude ? { point: { latitude: ward.latitude, longitude: ward.longitude }, source: 'ward' } : null

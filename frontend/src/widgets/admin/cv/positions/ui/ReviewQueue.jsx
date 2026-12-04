@@ -42,7 +42,6 @@ function SampleList({ samples, selectedId, onSelect }) {
   )
 }
 
-// Bản AI chờ duyệt: đọc bản xem trước rồi Duyệt (đến tay ứng viên) / Sửa / Viết lại / Bỏ.
 export default function ReviewQueue() {
   const queryClient = useQueryClient()
   const [selectedId, setSelectedId] = useState(null)

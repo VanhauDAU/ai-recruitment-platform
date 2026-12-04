@@ -11,7 +11,6 @@ import { shouldSendTyping } from '../model/realtime-sync'
 const EmojiPicker = lazy(() => import('./EmojiPicker'))
 
 const MAX_TEXT_LENGTH = 2000
-// Năm dòng 20px + đệm trên/dưới của ô soạn.
 const MAX_TEXTAREA_PX = 116
 const ACCEPTED_FILES = '.pdf,.docx,.png,.jpg,.jpeg,.webp'
 const ACCEPTED_EXTENSIONS = new Set(ACCEPTED_FILES.split(','))
@@ -19,15 +18,12 @@ const DEFAULT_ATTACHMENT_MB = 10
 
 const FIELD_SIZING = typeof CSS !== 'undefined' && Boolean(CSS.supports?.('field-sizing', 'content'))
 
-// Chỉ thu về `auto` khi chữ ngắn đi: co rồi giãn ở mỗi phím làm iOS cuộn lại
-// theo con trỏ và gõ bị giật. Trình duyệt có `field-sizing` thì CSS tự lo.
 function autosize(element, { shrink = false } = {}) {
   if (!element || FIELD_SIZING) return
   if (shrink) element.style.height = 'auto'
   element.style.height = `${Math.min(element.scrollHeight, MAX_TEXTAREA_PX)}px`
 }
 
-/** Người đã chặn gỡ ngay tại khung soạn. */
 function UnblockButton({ portal, conversationId }) {
   const { block } = useConversationOptions(portal, conversationId)
   return (
@@ -37,11 +33,6 @@ function UnblockButton({ portal, conversationId }) {
   )
 }
 
-/**
- * Message box: Enter sends, Shift+Enter breaks the line (IME composition is
- * left alone), emoji panel loads on first open, one "+" menu holds the portal
- * attach items and "send a file". A locked conversation shows one line instead.
- */
 export default function Composer({ portal, conversation, attachItems = [], onFocus }) {
   const conversationId = conversation.public_id
   const { send } = useSendMessage(portal, conversationId)

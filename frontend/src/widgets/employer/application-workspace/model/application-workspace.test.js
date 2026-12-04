@@ -12,7 +12,6 @@ describe('application workspace model', () => {
   it('marks passed, current and remaining steps from the status timestamps', () => {
     const steps = statusSteps({ status: 'shortlisted', applied_at: 'a', viewed_at: 'b', shortlisted_at: 'c' })
     expect(steps.map((step) => step.state)).toEqual(['done', 'done', 'current', 'todo', 'todo'])
-    // Hồ sơ không phù hợp dừng ở bước xa nhất đã qua; lần nộp cũ chỉ có furthest_stage.
     expect(statusSteps({ status: 'rejected', applied_at: 'a', viewed_at: 'b' }).map((step) => step.state))
       .toEqual(['done', 'done', 'todo', 'todo', 'todo'])
     expect(statusSteps({ status: 'rejected', applied_at: 'a', furthest_stage: 'interviewed' }).map((step) => step.state))
@@ -38,7 +37,6 @@ describe('application workspace model', () => {
     expect(tableOrdering('')).toBe('-applied_at')
     expect(tableOrdering('oldest')).toBe('applied_at')
     expect(tableOrdering('ai_match')).toBe('-ai_match')
-    // Cột ngày đổi qua lại mới ↔ cũ; tên và mức phù hợp bấm lần hai về mặc định.
     expect(apiOrdering('', '-applied_at')).toBe('oldest')
     expect(apiOrdering('-applied_at', 'applied_at')).toBe('')
     expect(apiOrdering('candidate', '-applied_at')).toBe('name')
@@ -62,7 +60,6 @@ describe('application workspace model', () => {
   it('returns to the campaign CV tab with the filters it understands', () => {
     expect(scopeBack({ campaign: 'cp_1', job: 'jb_1', status: 'viewed', scope: 'unread', q: 'an', ordering: 'name', candidate: 'u_1' }).to)
       .toBe('/tuyendung/app/chien-dich/cp_1?active_tab=apply_cv&job=jb_1&status=viewed&scope=unread&q=an&ordering=name')
-    // "Đã kết thúc" gộp nhiều trạng thái, tab chiến dịch không có lựa chọn này.
     expect(scopeBack({ campaign: 'cp_1', status: 'closed' }).to).toBe('/tuyendung/app/chien-dich/cp_1?active_tab=apply_cv')
   })
 })

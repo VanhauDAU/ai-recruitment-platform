@@ -1,6 +1,5 @@
 import { m } from '@/shared/config/i18n'
 
-// Khớp Banner.Kind / Banner.Placement / Banner.Theme ở backend.
 export const BANNER_KINDS = ['image', 'promo', 'company', 'ai']
 export const HOME_HERO_PLACEMENT = 'home_hero'
 export const EMPLOYER_DASHBOARD_PLACEMENT = 'employer_dashboard'
@@ -21,7 +20,6 @@ export const BANNER_KIND_LABELS = {
   ai: () => m.banner_kind_ai(),
 }
 
-// Quầng sáng góc phủ lên mọi tông cho cảm giác chiều sâu.
 const GLOW = 'radial-gradient(circle at 88% 12%, rgba(255,255,255,0.28), transparent 42%), '
   + 'radial-gradient(circle at 8% 110%, rgba(255,255,255,0.16), transparent 40%)'
 
@@ -29,8 +27,6 @@ function gradient(stops) {
   return `${GLOW}, linear-gradient(135deg, ${stops})`
 }
 
-// Khớp Banner.Theme ở backend. Gradient đặt bằng inline style (không thêm utility
-// Tailwind vào CSS khởi tạo); `accent` là màu chữ của nút trắng.
 const BANNER_THEMES = {
   green: {
     label: () => m.banner_theme_green(),
@@ -80,12 +76,10 @@ export function bannerTheme(theme) {
   return BANNER_THEMES[theme] || BANNER_THEMES.green
 }
 
-/** Style nền cho khối banner theo tông màu. */
 export function bannerBackgroundStyle(theme) {
   return { backgroundImage: bannerTheme(theme).background }
 }
 
-/** Đổi đường dẫn cũ (/jobs, /register, /sign-up) nhập trong admin sang route tiếng Việt hiện hành. */
 export function normalizePublicUrl(url = '') {
   if (url === '/jobs') return '/viec-lam'
   if (url.startsWith('/jobs?')) return url.replace('/jobs?', '/viec-lam?')

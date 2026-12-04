@@ -46,9 +46,8 @@ class MetaGraphProvider:
     simulated = False
     scopes = ''
     graph_host = 'https://graph.facebook.com'
-    sign_requests = True  # appsecret_proof; the Threads API does not use it
+    sign_requests = True
     transient_error_codes = TRANSIENT_ERROR_CODES
-    # Media containers: the field holding their status, and how long to poll it.
     container_status_field = 'status_code'
     container_checks = 5
     container_wait_seconds = 2
@@ -161,5 +160,5 @@ class MetaGraphProvider:
             self._call('DELETE', object_id, token=token)
         except SocialProviderError as error:
             if error.code in {'graph_100', 'http_404'}:
-                return  # already gone
+                return
             raise

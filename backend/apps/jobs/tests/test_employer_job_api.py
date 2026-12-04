@@ -245,7 +245,6 @@ class EmployerJobSerializerTests(APITestCase):
         self.assertEqual(
             fetch(ordering='-views')[0][:3], ['Sắp hết hiển thị', 'Sắp hết hạn nộp', 'Còn lâu']
         )
-        # Unknown values fall back to the default newest-first list.
         self.assertEqual(fetch(ordering='bogus', attention='bogus')[0][0], 'Nháp có CV')
 
     def test_job_application_aggregates_count_the_latest_submission_per_candidate(self):
@@ -261,9 +260,7 @@ class EmployerJobSerializerTests(APITestCase):
         now = timezone.now()
         for index, statuses in enumerate(
             (
-                # Viewed first submission, then a new unviewed one: counts as new.
                 (Application.Status.VIEWED, Application.Status.SUBMITTED),
-                # Unviewed first submission superseded by a shortlisted one.
                 (Application.Status.SUBMITTED, Application.Status.SHORTLISTED),
                 (Application.Status.REJECTED,),
             )
@@ -845,7 +842,6 @@ class EmployerJobSerializerTests(APITestCase):
             parent=province2,
         )
         preferred_skill = Skill.objects.create(name='Excel', group=self.skill_group)
-        # Đặt category tường minh để khẳng định thứ tự nhóm, không phụ thuộc dữ liệu seed sẵn có.
         Benefit.objects.filter(pk=self.benefit.pk).update(category=Benefit.Category.OTHER)
         welfare_benefit, _ = Benefit.objects.update_or_create(
             name='Thưởng tháng 13', defaults={'category': Benefit.Category.WELFARE}
@@ -854,7 +850,6 @@ class EmployerJobSerializerTests(APITestCase):
             name='Phụ cấp ăn trưa', defaults={'category': Benefit.Category.ALLOWANCE}
         )
         payload['job_skills'].append({'skill': preferred_skill.pk, 'importance': 'preferred'})
-        # Thêm ngược thứ tự danh mục để chắc chắn nhóm được sắp theo Benefit.Category.
         payload['job_benefits'] += [
             {'benefit': welfare_benefit.pk},
             {'benefit': allowance_benefit.pk},
@@ -897,7 +892,6 @@ class EmployerJobSerializerTests(APITestCase):
         )
         self.assertEqual(danang['addresses'][0]['display'], '3 Hải Châu, Phường Hải Châu')
 
-        # Kỹ năng không nằm trong hàng tag tóm tắt, chỉ ở required_skills/preferred_skills.
         self.assertEqual(
             data['requirement_tags'],
             [

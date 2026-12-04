@@ -7,7 +7,6 @@ import { toast } from '@/shared/lib/toast'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import { Alert, Combobox, FormField } from '@/shared/ui/core'
 
-/** Gộp thẻ nguồn (`source`) vào một thẻ đích: bài viết chuyển sang thẻ đích, thẻ nguồn bị xóa. */
 export default function TagMergeDialog({ source, tags, onClose, onMerged }) {
   const form = useAppForm({ defaultValues: { target: '' } })
   const close = () => {

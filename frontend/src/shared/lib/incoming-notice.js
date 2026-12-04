@@ -1,5 +1,3 @@
-// Toast + chuông cho một thông báo vừa đến qua realtime. Hạ tầng thuần: nhận
-// tiêu đề/hành động đã dựng sẵn, không biết loại sự kiện nghiệp vụ.
 import { useSyncExternalStore } from 'react'
 import { isSoundOn, SILENT_TOAST_CLASS, SOUND_PREFERENCE_KEY, toastSoundOptions } from './sound-effects'
 import { toast } from './toast'
@@ -7,7 +5,6 @@ import { m } from '@/shared/config/i18n'
 
 const CLAIM_PREFIX = 'procv:notice-claim:'
 const CLAIM_TTL_MS = 60_000
-// Tab đang hiển thị giành trước; tab ẩn chỉ nhận khi không tab nào đang mở.
 const HIDDEN_TAB_DELAY_MS = 400
 const CLAIM_SETTLE_MS = 60
 const tabId = Math.random().toString(36).slice(2)
@@ -46,7 +43,6 @@ function subscribeSound(listener) {
   }
 }
 
-/** Trạng thái chuông, đồng bộ giữa các tab. */
 export function useNotificationSound() {
   const on = useSyncExternalStore(subscribeSound, isSoundOn, () => true)
   return [on, setNotificationSoundOn]
@@ -54,29 +50,22 @@ export function useNotificationSound() {
 
 const wait = (ms) => new Promise((resolve) => { window.setTimeout(resolve, ms) })
 
-// Mỗi tab của cùng tài khoản đều nhận sự kiện; chỉ một tab được kêu. Ghi rồi đọc
-// lại sau một nhịp: tab ghi sau cùng thắng, các tab khác thấy và nhường.
 export async function claimNotice(id) {
   if (!id) return true
   const key = `${CLAIM_PREFIX}${id}`
   if (document.visibilityState !== 'visible') await wait(HIDDEN_TAB_DELAY_MS)
   if (readStorage(key)) return false
-  if (!writeStorage(key, tabId)) return true // không có storage: tự quyết cho tab này
+  if (!writeStorage(key, tabId)) return true
   await wait(CLAIM_SETTLE_MS)
   if (readStorage(key) !== tabId) return false
   window.setTimeout(() => writeStorage(key, null), CLAIM_TTL_MS)
   return true
 }
 
-/** Chỉ đường dẫn nội bộ của SPA mới thành nút "Xem" (không `//host`, không URL ngoài). */
 function isInternalPath(path) {
   return typeof path === 'string' && path.startsWith('/') && !path.startsWith('//')
 }
 
-/**
- * Hiện toast cho thông báo `id`, kèm tiếng `sound` nếu người dùng bật chuông;
- * `onOpen(path)` chạy khi bấm "Xem". Trả về `false` khi một tab khác đã báo thông báo này.
- */
 export async function announceNotice({ id, title, path, onOpen, sound = 'incoming' }) {
   if (!(await claimNotice(id))) return false
   const soundOptions = isSoundOn() ? toastSoundOptions(sound) : { className: SILENT_TOAST_CLASS }

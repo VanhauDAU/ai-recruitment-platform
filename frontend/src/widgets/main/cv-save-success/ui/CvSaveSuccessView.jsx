@@ -25,12 +25,9 @@ function versionDocument(version) {
   }
 }
 
-const A4_WIDTH_PX = 794 // 210mm ở 96dpi
+const A4_WIDTH_PX = 794
 const A4_HEIGHT_PX = 1123
 
-// Hiện thẳng bản CV vừa lưu, thu nhỏ vừa khung, mỗi lần một trang. Không chụp ảnh
-// từng trang bằng html-to-image: mỗi trang phải tải lại ~100 font và ảnh rồi nhúng
-// base64, mất nhiều giây trên mạng thật; bản dựng trực tiếp hiện ngay.
 function SavedVersionPreview({ version, title }) {
   const frameRef = useRef(null)
   const sheetRef = useRef(null)
@@ -41,7 +38,6 @@ function SavedVersionPreview({ version, title }) {
   const [pageOffset, setPageOffset] = useState(0)
   const currentPage = Math.min(pageIndex, pageCount - 1)
 
-  // Bộ chia trang đo lại khi font về: theo dõi cỡ bản dựng để số trang luôn đúng.
   useLayoutEffect(() => {
     const frame = frameRef.current
     const sheet = sheetRef.current
@@ -55,7 +51,6 @@ function SavedVersionPreview({ version, title }) {
     observer?.observe(sheet)
     return () => observer?.disconnect()
   }, [])
-  // Vị trí trang theo đơn vị bản dựng (chưa co): hiệu hai khung hình chia cho tỉ lệ.
   useLayoutEffect(() => {
     const sheet = sheetRef.current
     const page = sheet.querySelectorAll('.cv-document-preview__page')[currentPage]
@@ -136,8 +131,6 @@ function VisibilityCard({ publicId }) {
 }
 
 function JobCard({ job }) {
-  // Chỉ nhãn và lý do bằng lời, không hiện điểm: con số duy nhất ứng viên thấy là của
-  // phân tích "Xem độ phù hợp" trên trang tin, tránh hai con số mâu thuẫn nhau.
   const compatibility = job.is_high_match ? 'Rất phù hợp' : 'Phù hợp'
   return (
     <JobImpressionBoundary slug={job.slug}>
@@ -175,7 +168,6 @@ export default function CvSaveSuccessView({ publicId, savedCv = null, savedVersi
   const cvQuery = useQuery({ queryKey: cvKeys.detail(publicId), queryFn: () => getCv(publicId) })
   const cv = cvQuery.data || savedCv
   const error = cvQuery.isError && !savedCv
-  // Lỗi gợi ý việc làm không chặn trang: thay bằng danh sách rỗng (403 = chưa đồng ý gợi ý).
   const recommendationsQuery = useQuery({
     queryKey: jobKeys.cvRecommendations(publicId),
     queryFn: () => getCvJobRecommendations(publicId).catch((recommendationError) => ({

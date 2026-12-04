@@ -3,7 +3,6 @@ import { blogCategoryPath } from '@/entities/content/blog'
 import BlogCard from './BlogCard'
 import { SectionHeading } from './FeaturedPosts'
 
-// Section full-width dưới layout chi tiết (12 cột): 3 bài / hàng trên desktop.
 export default function BlogRelatedPosts({ posts = [], category }) {
   if (!posts.length) return null
 

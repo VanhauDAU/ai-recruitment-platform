@@ -32,7 +32,6 @@ from ..services import identity_is_authorized, redeem_ticket
 
 class NotificationConsumer(AsyncWebsocketConsumer):
     identity = None
-    # Not ``groups``: Channels would join those before the ticket is checked.
     joined = ()
     _watchdog = None
 
@@ -46,7 +45,6 @@ class NotificationConsumer(AsyncWebsocketConsumer):
         self.identity = await database_sync_to_async(redeem_ticket)(ticket)
         if self.identity is None:
             record_metric('realtime_connection', status='rejected')
-            # Accept-then-close: browsers expose the close code, not a refused handshake.
             await self.accept()
             await self.close(code=CLOSE_UNAUTHORIZED)
             return

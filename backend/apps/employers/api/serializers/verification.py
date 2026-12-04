@@ -21,7 +21,6 @@ from ...services import (
 )
 from ..exceptions import CompanyPageEditForbidden
 
-# Everything the page workspace may send (``POST company/page/content/``).
 PAGE_WORKSPACE_FIELDS = PAGE_CONTENT_FIELDS | {
     'description',
     'employee_benefits',
@@ -96,8 +95,6 @@ class CompanyDocumentSerializer(serializers.ModelSerializer):
         )
 
     def get_source_type(self, obj) -> str:
-        # URL ngoài chỉ được dùng cho bằng chứng tên thương mại. Không cần thêm
-        # cột mới: URL lưu trong file_url đã là dữ liệu nguồn của document.
         return (
             'website'
             if obj.doc_type == CompanyDocument.DocType.TRADE_NAME_PROOF
@@ -282,7 +279,6 @@ class CompanyUpdateRequestSerializer(serializers.ModelSerializer):
         )
 
     def validate(self, attrs):
-        # Đổi MST/tên công ty phải kèm lý do + loại giấy tờ chứng minh.
         sensitive = bool(SENSITIVE_FIELDS & set(attrs.get('changes', {})))
         if sensitive:
             if not attrs.get('reason', '').strip():
@@ -445,8 +441,6 @@ class CompanyUpdateRequestSerializer(serializers.ModelSerializer):
         elif name_fields & set(cleaned):
             trade_name = cleaned.get('trade_name', getattr(company, 'trade_name', ''))
             if not str(trade_name or '').strip():
-                # Hồ sơ legacy có thể chưa có tên thương mại. Khi đổi tên đăng
-                # ký, chuẩn hóa chúng về cùng tên thay vì chặn toàn bộ workflow.
                 cleaned['trade_name'] = name
                 cleaned['trade_name_same_as_registered'] = True
         return cleaned

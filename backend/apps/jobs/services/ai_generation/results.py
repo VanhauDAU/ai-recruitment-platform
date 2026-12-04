@@ -109,7 +109,6 @@ def _applied_content_snapshot(job):
 def _applied_content_diff(job, generated_result):
     generated = _generated_content_comparison(generated_result)
     final = _applied_content_snapshot(job)
-    # Normalize Django's FK value keys to the public form keys used by the generation result.
     final['category_assignments'] = [
         {'category': item['category_id'], 'role': item['role']}
         for item in final['category_assignments']

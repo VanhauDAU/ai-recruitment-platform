@@ -105,7 +105,6 @@ describe('EmployerDataProtectionForm', () => {
 
     expect(await screen.findByRole('heading', { name: /giữa Ứng viên - Nhà tuyển dụng/i })).toBeVisible()
     expect(getEmployerCompanyDocuments).toHaveBeenCalledWith({ scope: 'mine' })
-    // Link hướng dẫn lấy từ cấu hình employer_dpa_guide_url (ADR-0026), không trỏ ra site khác.
     expect(screen.getByRole('link', { name: 'Tại đây' })).toHaveAttribute('href', '/tro-giup/thoa-thuan-du-lieu')
     expect(screen.getByText('Tải mẫu văn bản').closest('a')).toHaveAttribute('href', '/documents/procv-mau-thong-bao-xu-ly-dlcn-ung-vien.docx')
     expect(screen.getByRole('button', { name: 'Lưu' })).toBeDisabled()

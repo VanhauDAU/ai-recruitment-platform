@@ -9,21 +9,15 @@ export const APPLICATION_STAGES = [
   { label: 'NTD phản hồi' },
 ]
 
-// How many stages each status completes; a decision or an interview invite is the answer.
 const STAGES_REACHED = { submitted: 2, viewed: 3, shortlisted: 4, interviewed: 5, accepted: 5, rejected: 5 }
 const MUTED_STATUSES = new Set(['rejected', 'withdrawn'])
 
-/** "15-11-2026 09:30" (kèm giây khi `seconds`, chỉ ngày khi `time: false`) cho mốc của đơn ứng tuyển. */
 export function formatAppliedJobTime(value, { time = true, seconds = false } = {}) {
   return formatDayMonthYear(value, { separator: '-', time, seconds })
 }
 
 const DECIDED_STATUSES = ['accepted', 'rejected']
 
-/**
- * The employer stopping is the latest news: it closed the job without deciding,
- * and after anything the candidate did (a withdrawal before the stop included).
- */
 function isJobStoppedNews(application) {
   if (!application.job_stopped_at || DECIDED_STATUSES.includes(application.status)) return false
   const [latest] = application.timeline || []
@@ -31,7 +25,6 @@ function isJobStoppedNews(application) {
     || new Date(application.job_stopped_at) >= new Date(latest.occurred_at)
 }
 
-/** Status history and reminders, plus the moment the employer stopped recruiting. */
 export function buildApplicationTimeline(application) {
   const items = [...(application.timeline || [])]
   if (application.job_stopped_at) {
@@ -40,7 +33,6 @@ export function buildApplicationTimeline(application) {
   return items.sort((a, b) => new Date(b.occurred_at) - new Date(a.occurred_at))
 }
 
-/** The one line that tells the candidate where the application stands. */
 export function getApplicationHeadline(application) {
   if (isJobStoppedNews(application)) {
     return { tone: 'muted', text: 'NTD ngừng tuyển vị trí này', time: formatAppliedJobTime(application.job_stopped_at) }
@@ -62,16 +54,11 @@ export function getApplicationHeadline(application) {
   }
 }
 
-/**
- * Number of completed stages; a withdrawn application keeps the furthest stage
- * it reached. A stopped job never counts as an answer from the employer.
- */
 export function getCompletedStageCount(application) {
   const statuses = [application.status, ...(application.timeline || []).map((item) => item.status)]
   return Math.max(1, ...statuses.map((status) => STAGES_REACHED[status] || 0))
 }
 
-/** Index of the stage where recruiting stopped without an answer, or -1. */
 export function getStoppedStageIndex(application) {
   if (!isJobStoppedNews(application) || application.status === 'withdrawn') return -1
   const completed = getCompletedStageCount(application)

@@ -99,7 +99,6 @@ const matches = (template, { q, status, layout }) => (!q || template.name.toLoca
   && (!status || template.lifecycle_status === status)
   && (!layout || currentRendererKey(template) === layout)
 
-/** Kho mẫu CV: lọc, kéo thả đổi thứ tự hiển thị, nhân bản, ẩn/hiện và tạo mẫu mới. */
 export default function AdminCvTemplates() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()

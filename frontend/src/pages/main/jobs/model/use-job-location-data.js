@@ -31,8 +31,6 @@ function groupSelectedLocations(selectedLocations, details, provinces) {
 
 const EMPTY = []
 
-// Gộp phường/xã của các tỉnh gợi ý: đủ dữ liệu mới trả mảng (tham chiếu ổn định giữa các
-// lần render), còn đang tải trả `null`, một tỉnh lỗi thì bỏ cả gợi ý như trước.
 function combineWardGroups(results) {
   if (results.some((result) => result.isError)) return EMPTY
   if (results.some((result) => !result.data)) return null
@@ -54,7 +52,6 @@ function pickSuggestedWards(provinces, wardGroups, selectedLocations) {
 }
 
 export default function useJobLocationData(selectedLocations, selectedLocationKey, provinces) {
-  // Giữ chi tiết cũ khi đổi lựa chọn để nhóm địa điểm không nháy rỗng trong lúc tải.
   const detailsQuery = useQuery({
     queryKey: locationKeys.byIds(selectedLocations),
     queryFn: () => getLocationsByIds(selectedLocations),

@@ -545,11 +545,9 @@ class JobAiGenerationServiceTests(JobAiGenerationFixture, APITestCase):
         kwargs = generate.call_args.kwargs
         self.assertEqual(kwargs['system_instruction'], SYSTEM_INSTRUCTION_EN)
         self.assertIn('in English', SYSTEM_INSTRUCTION_EN)
-        # The output contract does not change with the language.
         self.assertIs(kwargs['response_schema'], RESPONSE_SCHEMA)
 
 
-# The worker is not under test here; committed rows would otherwise run it eagerly.
 @patch('apps.jobs.tasks.ai_generation.generate_job_post.delay')
 class JobAiGenerationConcurrencyTests(TransactionTestCase):
     reset_sequences = True

@@ -161,7 +161,7 @@ class TrainingTextTests(TestCase):
         cv = {'id': 'TR-0001', 'kind': 'cv', 'language': 'vi', 'data': self.CV}
         job_row, cv_row = export_texts([self.JOB, cv])
 
-        self.assertEqual(job_row['title'], 'Frontend Developer')  # bỏ ngoặc và lương như lúc chạy
+        self.assertEqual(job_row['title'], 'Frontend Developer')
         self.assertNotIn('Giới tính', job_row['text'])
         self.assertIn(
             {'section': 'requirement', 'text': 'Có ít nhất 2 năm kinh nghiệm phát triển ReactJS.'},

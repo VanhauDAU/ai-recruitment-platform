@@ -63,7 +63,6 @@ def update_employer_job(job, user, data):
     """Persist validated form ``data`` on an employer's existing job (draft or not)."""
     recruiter = _locked_recruiter(user)
     data = dict(data)
-    # Only a new job links an AI result; the form validation refuses it on edit.
     data.pop('ai_generation_public_id', None)
     requested_campaign = data.get('campaign', job.campaign)
     job, locked_campaigns = _locked_job(
@@ -78,8 +77,6 @@ def update_employer_job(job, user, data):
     _validate_campaign_for_write(locked_requested_campaign, recruiter=recruiter)
     deadline = data.get('deadline', job.deadline)
     campaign_id = locked_requested_campaign.pk if locked_requested_campaign else None
-    # Only a change is checked, so an older out-of-range job can still be edited
-    # elsewhere; the campaign launch check keeps flagging it until it is fixed.
     if deadline != job.deadline or campaign_id != job.campaign_id:
         _ensure_deadline_within_campaign(deadline, locked_requested_campaign)
     if 'campaign' in data:
@@ -213,6 +210,5 @@ def delete_job_draft(job, user):
     if job.posted_by_id != user.id or job.status != Job.Status.DRAFT:
         raise ValidationError({'detail': gettext('Chỉ có thể xóa tin nháp của bạn.')})
     if job.submitted_at is not None:
-        # A draft that was public before may already own applications.
         raise ValidationError({'detail': gettext('Không thể xóa tin đã từng được đăng.')})
     job.delete()

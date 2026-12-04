@@ -24,7 +24,6 @@ export const FIELD_LABELS = {
   preferred_skill_ids: 'Kỹ năng',
 }
 
-/** Đúng bộ trường mà `PUT /api/candidate/job-preferences/` nhận và trả lỗi. */
 export const PREFERENCE_FIELD_NAMES = Object.keys(FIELD_LABELS)
 
 export function toFormValues(preference) {

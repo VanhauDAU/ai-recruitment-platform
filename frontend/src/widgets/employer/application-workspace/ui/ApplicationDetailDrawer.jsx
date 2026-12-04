@@ -21,10 +21,8 @@ import ApplicationJobHistoryTab from './ApplicationJobHistoryTab'
 import ApplicationReviewsTab from './ApplicationReviewsTab'
 import InterviewBadge from './InterviewBadge'
 
-// Tab Đánh giá AI tải khi mở, dùng chung chunk với Sheet mức phù hợp ở trang tin/chiến dịch.
 const ApplicationMatchDetail = lazy(() => import('@/features/employer/candidate/view-application-match').then((module) => ({ default: module.ApplicationMatchDetail })))
 
-/** Snapshot and history of the shown submission (shared cache with the workspace hook). */
 function useSubmissionData(publicId) {
   const snapshotQuery = useQuery({
     queryKey: applicationKeys.recruiterSnapshot(publicId),
@@ -41,7 +39,6 @@ function useSubmissionData(publicId) {
   return { snapshotQuery, historyQuery }
 }
 
-/** ‹ 3 / 20 › trong danh sách đang xem (phím ←/→ cũng chuyển). */
 function SiblingNav({ workspace, tab }) {
   const { previousApplication, nextApplication } = workspace
   if (workspace.view !== 'list' || workspace.position <= 0) return null
@@ -58,21 +55,14 @@ function SiblingNav({ workspace, tab }) {
   )
 }
 
-/**
- * Chi tiết hồ sơ trên Sheet phủ vùng nội dung: đầu Sheet gọn (tên, trạng thái, tin, vài dữ
- * kiện chính, ‹ ›, menu thêm), dưới là các tab Thông tin, Đánh giá AI, Lịch sử ứng tuyển, Đánh
- * giá (phiếu, người chấm, ghi chú riêng), Phỏng vấn.
- */
 export default function ApplicationDetailDrawer({ workspace }) {
   const { activeTab, previousApplication, nextApplication, scheduleInterview } = workspace
   const open = Boolean(workspace.selectedPublicId)
-  // Giữ hồ sơ vừa đóng để nội dung còn nguyên trong lúc Sheet trượt ra.
   const [shown, setShown] = useState({ id: workspace.selectedPublicId, application: workspace.selectedApplication })
   if (open && (shown.id !== workspace.selectedPublicId || shown.application !== workspace.selectedApplication)) {
     setShown({ id: workspace.selectedPublicId, application: workspace.selectedApplication })
   }
   const { id: selectedPublicId, application } = shown
-  // Lần nộp cũ đang xem, chỉ của hồ sơ đang mở: chuyển hồ sơ là về lần mới nhất.
   const [olderSubmission, setOlderSubmission] = useState({ of: '', item: null })
   const submission = olderSubmission.of === selectedPublicId ? olderSubmission.item : null
   const setSubmission = (item) => setOlderSubmission({ of: selectedPublicId, item })
@@ -83,8 +73,6 @@ export default function ApplicationDetailDrawer({ workspace }) {
   const connectEnabled = useSiteSettings().settings.connect_enabled === true
   const canSchedule = Boolean(scheduleInterview) && canScheduleInterview(application, connectEnabled)
   const { rounds } = useApplicationInterviews(selectedPublicId, { enabled: open && canSchedule })
-  // Thêm vòng mở thẳng form; lưu xong Sheet sang tab Phỏng vấn để thấy vòng vừa gửi.
-  // Đổi giờ một vòng nằm trên chính vòng đó (tab Phỏng vấn, thẻ chat).
   const scheduleNext = (target = application, moveOnly) => scheduleInterview(target, {
     roundNumber: rounds.length + 1,
     moveOnly,
@@ -143,7 +131,6 @@ export default function ApplicationDetailDrawer({ workspace }) {
       content: <ApplicationInterviewsTab application={application} candidateName={candidateName} onSchedule={scheduleInterview} />,
     },
   ].filter(Boolean)
-  // `?tab=comments` (link cũ) mở tab Đánh giá đã gộp.
   const wanted = activeTab === 'comments' ? 'reviews' : activeTab
   const tab = tabs.some((item) => item.value === wanted) ? wanted : 'info'
   const facts = [

@@ -51,10 +51,8 @@ NUMBER_FORMATS = {
     DATETIME: 'dd/mm/yyyy hh:mm',
 }
 NUMERIC_KINDS = {INT, NUMBER, PERCENT, MONEY}
-# Bề rộng cột (đơn vị ký tự Excel): chữ dài thì xuống dòng thay vì kéo cột.
 MIN_WIDTH, MAX_WIDTH = 8, 48
 FIXED_WIDTHS = {DATE: 12, DATETIME: 17, LINK: 36}
-# Tổng bề rộng tối thiểu để khối logo/tiêu đề không bị bó khi bảng ít cột.
 MIN_TABLE_WIDTH = 72
 LANDSCAPE_FROM_WIDTH = 110
 FORMULA_START = ('=', '+', '-', '@', '\t', '\r')
@@ -121,7 +119,6 @@ def _write_sheet(ws, sheet):
     thin = Side(style='thin', color=BORDER)
     site = brand_site()
 
-    # Dải nhận diện: logo bên trái, tên miền + mô tả bên phải, gạch chân màu thương hiệu.
     ws.row_dimensions[1].height = 34
     ws.row_dimensions[2].height = 16
     _place_logo(ws)
@@ -216,7 +213,6 @@ def _write_sheet(ws, sheet):
     note_cell.alignment = Alignment(wrap_text=True, vertical='top')
     ws.row_dimensions[note_row].height = 28
 
-    # Thiết lập in: A4, vừa bề ngang một trang, lặp hàng tiêu đề cột ở mỗi trang.
     ws.page_setup.paperSize = ws.PAPERSIZE_A4
     ws.page_setup.orientation = 'landscape' if sum(widths) > LANDSCAPE_FROM_WIDTH else 'portrait'
     ws.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
@@ -275,13 +271,11 @@ def _set_value(cell, kind, value):
     if kind == LINK and text.startswith(('https://', 'http://')):
         from openpyxl.styles import Font
 
-        # Ô hiện chính URL (ngắn) và bấm được; in ra giấy vẫn đọc được link.
         cell.value = text
         cell.hyperlink = text
         cell.font = Font(color=LINK_COLOR, underline='single')
         return
     cell.value = text
-    # openpyxl coi chuỗi bắt đầu bằng "=" là công thức: ép kiểu chữ cho mọi ô chữ.
     cell.data_type = 's'
     if text.startswith(FORMULA_START):
         cell.quotePrefix = True

@@ -62,14 +62,12 @@ export default function ManageJobAlerts({ initialCreateValues, openCreateOnMount
     enabled: editor?.mode === 'edit',
   })
 
-  // Mở từ đường dẫn "tạo thông báo": khi danh sách tải xong thì mở form một lần (nếu còn lượt).
   if (openCreateOnMount && !routeOpenHandled && !alertsQuery.isPending) {
     setRouteOpenHandled(true)
     const canCreate = !emailUnverified && !alertsQuery.isError && (alertsQuery.data?.remaining ?? 0) > 0
     if (canCreate) setEditor({ mode: 'create', initialValues: jobAlertFormValues(initialCreateValues) })
   }
 
-  // Phiên vừa báo email đã xác thực: bỏ cảnh báo chưa xác thực.
   const [verifiedSeen, setVerifiedSeen] = useState(user?.email_verified)
   if (verifiedSeen !== user?.email_verified) {
     setVerifiedSeen(user?.email_verified)

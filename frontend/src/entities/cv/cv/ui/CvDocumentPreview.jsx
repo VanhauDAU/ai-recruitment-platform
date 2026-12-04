@@ -76,7 +76,6 @@ function SectionContent({ section, personal, assets, locale, inlineTextStyles = 
     return avatar?.url ? <div className="mx-auto overflow-hidden rounded-full" style={{ width: `${size}mm`, height: `${size}mm` }}><img src={avatar.url} alt={getCvUiText('upload_avatar', locale)} className="h-full w-full object-cover" style={{ objectPosition: position, transform: `scale(${avatarZoom(personal)})`, transformOrigin: position }} /></div> : null
   }
   const itemAttribute = (item) => `${section.instance_id}:${item.item_id}`
-  // Định dạng ô ngắn (đậm, nghiêng, cỡ chữ…) đặt trong editor phải ra cả bản in.
   const styleOf = (item, field) => fieldStyle(inlineTextStyles[`item:${section.instance_id}:${item.item_id}:${field}`])
   const dates = (item, Tag = 'div') => (item.start_date || item.end_date) && <Tag className="text-slate-600">{item.start_date && <span style={styleOf(item, 'start_date')}>{item.start_date}</span>}{item.start_date && item.end_date && ' – '}{item.end_date && <span style={styleOf(item, 'end_date')}>{item.end_date}</span>}</Tag>
   if (section.section_key === 'summary') return <div className="text-slate-700">{section.items.map((item) => hasValue(item.description) ? <div key={item.item_id} data-cv-item-id={itemAttribute(item)}><RichTextContent value={item.description} /></div> : <p key={item.item_id} data-cv-item-id={itemAttribute(item)} style={styleOf(item, 'value')}>{item.value}</p>)}</div>
@@ -105,7 +104,6 @@ function regionClassName(region) {
   return ['cv-region', `cv-region--${region.tone || 'plain'}`, region.arrange === 'inline' ? 'cv-region--inline' : ''].join(' ')
 }
 
-// Hàng cuối là thân CV (nội dung chảy sang trang sau); các hàng trên chỉ ở trang 1.
 function RegionRows({ regions, document, assets, renderRegion, pageNumber }) {
   const personal = document.content_json.personal_info || {}
   const rows = [...new Set(regions.map((region) => region.row ?? 0))].sort((left, right) => left - right)
@@ -119,8 +117,6 @@ function RegionRows({ regions, document, assets, renderRegion, pageNumber }) {
   })
 }
 
-// Tài liệu tạo trước CVT-2 không có section `nameplate` (layout cũ tự vẽ khối tên);
-// vẫn hiển thị khối tên để version và snapshot ứng tuyển bất biến không mất tên.
 function LegacyNameBlock({ document, assets }) {
   const { content_json, style_json } = document
   const personal = content_json.personal_info || {}
@@ -133,17 +129,12 @@ function LegacyNameBlock({ document, assets }) {
   </header>
 }
 
-// Cỡ chữ gốc của trang CV là giá trị tuyệt đối: `em` theo phần tử cha sẽ làm builder
-// (cha 14px) và trang in PDF (body 16px) ra hai cỡ chữ khác nhau, ngắt dòng/ngắt trang
-// lệch nhau. 14px là cỡ ứng viên thấy khi soạn.
 const CV_BASE_FONT_PX = 14
 
 function A4Page({ page, document, contract, assets, renderRegion, renderHeader, pageAriaLabel, pageLabelVariant, editable = false, measureOnly = false }) {
   const { style_json } = document
   const background = assets?.[style_json.background_asset_id]
   const pageMargin = Math.min(16, Math.max(5, Number(document.layout_json?.page?.margin_mm) || 10))
-  // Trang trong editor không cắt nội dung: ngắt trang lấy từ bản in (lớp đo), ô
-  // trống đang hiện để điền có thể làm trang dài tạm thời nhưng không mất chữ.
   const sizing = editable ? 'min-h-[297mm] overflow-visible' : 'h-[297mm] overflow-hidden'
 
   return (
@@ -167,40 +158,29 @@ function margin(element, edge) {
   return Number.parseFloat(globalThis.getComputedStyle(element)[edge]) || 0
 }
 
-// Tailwind 4 đặt khoảng cách `space-y-*` ở margin dưới: cộng cả hai phía.
 function outerHeight(element) {
   return element.offsetHeight + margin(element, 'marginTop') + margin(element, 'marginBottom')
 }
 
 function measureLayout(root, projection, paginateItems) {
   const firstPage = root.querySelector('[data-cv-page="1"]')
-  // jsdom/đang ẩn: không có layout (clientHeight = 0) → để bộ chia trang ước lượng.
   if (!firstPage?.clientHeight) return { sections: {}, items: {}, page: undefined, reserved: 0 }
-  // Section cuối vùng không có margin (`last:mb-0`): cộng cùng một khoảng cách
-  // cho mọi section để chiều cao không đổi khi section chuyển trang.
   const sectionElements = [...root.querySelectorAll('[data-section-id]')]
   const gap = Math.max(0, ...sectionElements.map((element) => margin(element, 'marginBottom')))
-  // Section không có trong DOM là section bản in ẩn (trống): cao 0.
   const sections = Object.fromEntries(projection.regions.flatMap((region) => region.sections.map((section) => [section.instance_id, 0])))
   for (const element of sectionElements) {
     sections[element.dataset.sectionId] = (sections[element.dataset.sectionId] || 0) + Math.ceil(element.offsetHeight + gap)
   }
-  // Sức chứa đo trên chính trang A4 (cùng hệ toạ độ với section, đúng cả khi
-  // preview bị thu phóng); phần trên thân CV ở trang 1 được trừ ra.
   const firstBody = firstPage.querySelector('[data-cv-row="body"]')
   const padding = Number.parseFloat(globalThis.getComputedStyle(firstPage).paddingTop) || 0
   return {
     sections,
     items: paginateItems ? Object.fromEntries([...root.querySelectorAll('[data-cv-item-id]')].map((element) => [element.dataset.cvItemId, Math.ceil(outerHeight(element))])) : {},
     page: Math.floor(firstPage.clientHeight - 2 * padding) - 4,
-    // Hàng thân tràn mép (lề âm) có offsetTop < lề trang: không có gì chiếm chỗ.
     reserved: firstBody ? Math.max(0, Math.ceil(firstBody.offsetTop - padding)) : 0,
   }
 }
 
-// Đo → chia trang → đo lại phải hội tụ. Nếu chiều cao đo được vẫn phụ thuộc vị trí
-// trên trang, hai cách chia trang có thể đổi qua lại mãi; dừng sau vài lượt đổi
-// của cùng một document thay vì lặp tới khi React ném lỗi #185 (trắng trang).
 const MAX_MEASUREMENT_CHANGES = 12
 
 export default function CvDocumentPreview({ document, rendererKey, assets = {}, renderRegion, renderHeader, pageAriaLabel, className = '', paginateItems = true, editorChrome = true, pageLabelVariant = 'heading' }) {
@@ -210,9 +190,6 @@ export default function CvDocumentPreview({ document, rendererKey, assets = {}, 
   const printLayerRef = useRef(null)
   const changes = useRef({ document: null, count: 0, last: '' })
   const [measurements, setMeasurements] = useState({ sections: {}, items: {} })
-  // Editor (renderRegion) chia trang theo đúng markup của bản in/PDF, dựng ẩn ở
-  // lớp đo, để số trang và điểm ngắt trong builder trùng với file xuất ra. Chỉ bật
-  // khi trình duyệt có layout thật (jsdom: clientHeight = 0).
   const editable = Boolean(renderRegion)
   const [hasLayout, setHasLayout] = useState(false)
   const measureFromPrintLayer = editable && hasLayout
@@ -235,7 +212,6 @@ export default function CvDocumentPreview({ document, rendererKey, assets = {}, 
       setMeasurements(next)
     }
     measure()
-    // Đo ở khung hình sau: setState ngay trong callback gây cảnh báo "ResizeObserver loop".
     let frame = 0
     const Observer = globalThis.ResizeObserver
     const observer = Observer ? new Observer(() => {
@@ -246,7 +222,6 @@ export default function CvDocumentPreview({ document, rendererKey, assets = {}, 
     if (printLayerRef.current) observer?.observe(printLayerRef.current)
     const fonts = globalThis.document.fonts
     fonts?.ready?.then(measure)
-    // Font về muộn (đổi font lần đầu) vẫn đo lại; `ready` chỉ chờ font đang tải.
     fonts?.addEventListener?.('loadingdone', measure)
     return () => {
       observer?.disconnect()

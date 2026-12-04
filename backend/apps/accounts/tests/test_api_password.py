@@ -150,7 +150,6 @@ class PasswordChangeTests(APITestCase):
         self.assertNotIn('refresh', response.data['tokens'])
         new_refresh = self.client.cookies[cookie_name('employer')].value
 
-        # Refresh token của phiên hiện tại bị xoay: token cũ hỏng, token mới dùng được.
         self.client.credentials()
         set_refresh_cookie(self.client, 'employer', old_refresh)
         old_blocked = refresh_session(self.client, 'employer')
@@ -285,7 +284,6 @@ class PasswordSetupCodeTests(APITestCase):
         self.assertFalse(stale)
         self.assertIn(code, send.call_args.kwargs['text'])
         self.assertTrue(password_setup_code.verify_code(self.user, code))
-        # Mã chỉ dùng một lần.
         self.assertFalse(password_setup_code.verify_code(self.user, code))
 
 
@@ -333,7 +331,6 @@ class PasswordSetupRecentGoogleTests(APITestCase):
         self.client.credentials(HTTP_AUTHORIZATION='Bearer ' + refreshed.data['access'])
 
         self.assertTrue(self._requires_code())
-        # Client không tự khai được mình còn mới.
         missing = self._create_password(
             requires_email_code=False, reauthenticated_at=timezone.now().isoformat()
         )

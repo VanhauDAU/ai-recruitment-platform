@@ -12,8 +12,6 @@ from apps.sitecontent.models import Banner, LinkGroup, LinkItem, SiteSetting
 # thứ tự bản ghi trong settings.json quyết định `order` trong từng nhóm.
 SEED_DATA_DIR = Path(__file__).resolve().parents[2] / 'seed_data'
 
-# Logo cũ không còn trong frontend/public (ảnh gốc nặng và bản .png đã đổi sang
-# .webp) — DB nào còn trỏ vào là ảnh vỡ, nên seed ép về giá trị mặc định mới.
 LEGACY_BRAND_VALUES = {
     '',
     '/images/logo/aicareer-logo.svg',
@@ -87,8 +85,6 @@ class Command(BaseCommand):
                 if changed_fields:
                     group.save(update_fields=changed_fields)
             self.stdout.write(f'{"+ " if created else "= "}group {key}')
-            # Link nhập tay chỉ seed lần đầu; sau đó admin toàn quyền chỉnh.
-            # URL rỗng => frontend hiển thị "Sắp ra mắt".
             if created and row['source'] == LinkGroup.Source.MANUAL:
                 LinkItem.objects.bulk_create(
                     [

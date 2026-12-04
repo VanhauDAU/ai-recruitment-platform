@@ -37,7 +37,6 @@ const STEPS = [
 ]
 const LAST_STEP = STEPS.length - 1
 const ALL_FIELDS = STEPS.flatMap((step) => step.fields)
-// Lỗi DRF của revision nằm dưới `revision.<ô>`; tên ô trên form không có tiền tố.
 const SERVER_ALIASES = Object.fromEntries(ALL_FIELDS.map((field) => [`revision.${field}`, field]))
 const stepOf = (field) => Math.max(STEPS.findIndex((step) => step.fields.includes(field)), 0)
 
@@ -77,7 +76,6 @@ function StepRail({ current, onSelect }) {
   )
 }
 
-/** Trình soạn nhiều bước (tạo mới hoặc revision mới); giá trị các bước giữ nguyên khi chuyển bước. */
 export default function AnnouncementEditor({ announcements = [], detail = null, open, pending = false, onClose, onSubmit }) {
   const form = useAppForm({ defaultValues: announcementEditorValues(detail) })
   const [step, setStep] = useState(0)

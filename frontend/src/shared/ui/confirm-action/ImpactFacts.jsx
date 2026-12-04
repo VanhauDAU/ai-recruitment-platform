@@ -1,11 +1,6 @@
 import { m } from '@/shared/config/i18n'
 import { Alert, Button, SkeletonBlock } from '@/shared/ui/core'
 
-/**
- * Tóm tắt tác động trong ActionDialog. `facts` là cặp nhãn/giá trị một dòng (tone: warning |
- * danger | success), `blockers` chặn hành động, `notes` là hệ quả ngắn, `details` nằm sau
- * "Xem chi tiết".
- */
 export default function ImpactFacts({
   blockers = [],
   changed = false,

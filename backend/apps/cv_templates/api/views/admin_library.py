@@ -80,7 +80,6 @@ class AdminCvBackgroundViewSet(AdminModelViewSet):
         return Response(serializer.data)
 
     def destroy(self, request, *args, **kwargs):
-        # Xóa ảnh nền chỉ ẩn nó khỏi thư viện; tệp và bản ghi được giữ.
         self.get_object().deactivate()
         return Response(status=status.HTTP_204_NO_CONTENT)
 

@@ -10,11 +10,6 @@ import { pickNextCase } from './next-case'
 
 const NEXT_CASE_PARAMS = { status: 'actionable', ordering: 'submitted_at', page_size: 3 }
 
-/**
- * After a decision, offer the next case in the queue so the admin never has
- * to go back to the list. Navigation keeps `location.state` so "Quay lại"
- * still returns to wherever the admin started.
- */
 export default function useNextVerificationCase(currentCaseId, { enabled }) {
   const navigate = useNavigate()
   const location = useLocation()

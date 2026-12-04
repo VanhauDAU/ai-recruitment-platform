@@ -20,7 +20,6 @@ export default function JobComparisonProvider({ children }) {
   const [announcement, setAnnouncement] = useState('')
   const canPersist = status === 'ready' && consent.preferences === true
   const consentKnown = status !== 'loading'
-  // Vừa được phép lưu: nạp danh sách đã lưu ngay trong lần vẽ này (trước khi effect ghi đè).
   const [hydratedFor, setHydratedFor] = useState(null)
   if (consentKnown && hydratedFor !== canPersist) {
     setHydratedFor(canPersist)

@@ -15,16 +15,10 @@ const NETWORKS = [
   { key: 'email', label: 'Email', icon: <MailIcon fill="currentColor" />, color: '#475569' },
 ]
 
-// Link chia sẻ bỏ query/hash để khớp thẻ OG phía server.
 function currentShareUrl() {
   return `${window.location.origin}${window.location.pathname}`
 }
 
-/**
- * Nút chia sẻ ở đầu tin. Thanh chia sẻ bên trái chỉ có từ xl, nên dưới md nút mở tấm
- * trượt (bảng chia sẻ của máy cho Zalo/Messenger + các mạng + sao chép liên kết), từ md
- * mở popover với các nút mạng xã hội.
- */
 export default function JobShareButton({ job }) {
   const compact = useMediaQuery('(max-width: 767px)')
   const [open, setOpen] = useState(false)

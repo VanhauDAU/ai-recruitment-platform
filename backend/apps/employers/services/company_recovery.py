@@ -135,7 +135,6 @@ def _clean_snapshot(user, recruiter, verification_case, company):
         'active_jobs': Job.objects.filter(
             posted_by=user, company=company, status=Job.Status.ACTIVE
         ).count(),
-        # Tin ở mọi trạng thái tại công ty: hồ sơ, lịch phỏng vấn, hội thoại đi theo tin.
         'company_jobs': Job.objects.filter(posted_by=user, company=company).count(),
         'open_campaigns': RecruitmentCampaign.objects.filter(owner=recruiter)
         .exclude(status__in=RecruitmentCampaign.TERMINAL_STATUSES)
@@ -158,7 +157,6 @@ def _clean_snapshot(user, recruiter, verification_case, company):
     if counts['active_jobs']:
         blockers.append('ACTIVE_JOBS_EXIST')
     elif counts['company_jobs']:
-        # Owner bàn giao trước (ADR-0043): không để hồ sơ của tin cũ không ai phụ trách.
         blockers.append('HANDOVER_REQUIRED')
     if counts['open_campaigns']:
         blockers.append('OPEN_CAMPAIGNS_EXIST')
@@ -201,7 +199,6 @@ def _withdraw_company_evidence(user, verification_case, company, *, actor, event
         is_current=False
     )
     _open_update_requests(user, company).update(status=CompanyUpdateRequest.Status.CANCELLED)
-    # Bulk updates send no signal for the admin queue receivers.
     notify_admin_queue('recruiter_verification')
     notify_admin_queue('company_updates')
     if verification_case is None:
@@ -218,7 +215,6 @@ def _withdraw_company_evidence(user, verification_case, company, *, actor, event
                 'link_event_public_id': event.public_id,
             },
         )
-    # Back to a clean draft for the next company; anti-abuse counters stay.
     verification_case.company = None
     verification_case.status = EmployerVerificationCase.Status.DRAFT
     verification_case.verification_method = ''
@@ -335,8 +331,6 @@ def confirm_company_unlink(user, *, actor, reason, impact_token):
     return event
 
 
-# What still blocks a manager from removing a member once the jobs are handed over.
-# Unlike admin unlink, a manager cannot move a member held for compliance out.
 MEMBER_REMOVAL_BLOCKERS = {
     'ACTIVE_JOBS_EXIST': gettext_lazy('Còn tin đang tuyển'),
     'OPEN_CAMPAIGNS_EXIST': gettext_lazy('Còn chiến dịch tuyển dụng đang mở'),

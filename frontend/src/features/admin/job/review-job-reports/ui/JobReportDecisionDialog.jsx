@@ -20,7 +20,6 @@ const COPY = {
   },
 }
 
-/** Kết luận một báo cáo; gỡ kết luận bắt buộc ghi lý do cho nhật ký kiểm toán. */
 export default function JobReportDecisionDialog({ decision, form, pending, onCancel, onSubmit }) {
   const copy = COPY[decision?.action] || COPY.reverse
   const reversing = decision?.action === 'reverse'

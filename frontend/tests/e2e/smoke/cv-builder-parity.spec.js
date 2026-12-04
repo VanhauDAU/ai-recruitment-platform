@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { API_ROUTE } from './helpers'
 
-// Builder và PDF phải ngắt trang giống hệt nhau: builder chia trang theo đúng markup
-// của trang in (cv-print.html, nơi worker PDF in ra), và khi không sửa thì mỗi trang
-// builder cao đúng một tờ A4 — không dài hơn, không cắt chữ.
 const A4_HEIGHT_PX = 1123
 const AVATAR = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#94a3b8"/></svg>')}`
 const paragraph = (text) => ({ format: 'rich_text_v1', content: [{ type: 'paragraph', text }] })
@@ -70,7 +67,6 @@ async function mockEditorApi(page, rendererKey, document) {
   })
 }
 
-// Section và item nằm trên từng trang (chỉ thứ được in: bỏ ô/nội dung trống đang ẩn).
 function pageContents(pages) {
   return pages.map((pageBox) => ({
     sections: [...pageBox.querySelectorAll('[data-section-id]')]
@@ -84,7 +80,6 @@ function pageContents(pages) {
 }
 
 async function builderPages(page) {
-  // Đợi bộ đo của editor hội tụ.
   await page.waitForTimeout(400)
   return page.evaluate(`(${pageContents})([...document.querySelectorAll('[aria-label="CV A4 có thể chỉnh sửa"] [data-cv-page]')].filter((pageBox) => !pageBox.closest('.cv-document-preview__print-layer')))`)
 }
@@ -115,7 +110,6 @@ for (const rendererKey of ['single_column_v1', 'sidebar_right_v1']) {
     const print = await printPages(browser, rendererKey, document)
     expect(print.length).toBeGreaterThan(1)
     expect(withoutHeights(builder)).toEqual(withoutHeights(print))
-    // Lúc không sửa, trang builder cao đúng một tờ A4 như bản in.
     for (const builderPage of builder) expect(Math.abs(builderPage.height - A4_HEIGHT_PX)).toBeLessThanOrEqual(1)
   })
 }
@@ -158,7 +152,6 @@ test('cv builder: the preview dialog is wide enough for a whole A4 page', async 
   await page.getByRole('button', { name: 'Xem trước' }).click()
   const dialog = page.getByRole('dialog', { name: 'Xem trước CV' })
   await expect(dialog).toBeVisible()
-  // Skin ứng viên từng ép mọi hộp thoại về 520px, cắt mất cột phải của trang A4.
   const fit = await dialog.evaluate((element) => {
     const pageBox = element.querySelector('[data-cv-page]').getBoundingClientRect()
     const box = element.getBoundingClientRect()

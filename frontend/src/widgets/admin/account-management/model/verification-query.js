@@ -50,7 +50,6 @@ export const verificationAgeOptions = () => [
   { value: 'over_72h', label: m.admin_verify_queue_age_over_72h() },
 ]
 
-// Tone của Badge theo trạng thái hồ sơ xác thực.
 export const VERIFICATION_STATUS_TONES = {
   pending: 'warning',
   in_review: 'info',
@@ -133,7 +132,6 @@ export function hasCustomVerificationFilters(filters) {
   )
 }
 
-// Hồ sơ đang chờ admin: trạng thái chờ/đang xử lý, hoặc NTD vừa nộp lại giấy tờ.
 export function canReviewVerification(row) {
   return ['pending', 'in_review'].includes(row.status) || row.pending_document_count > 0
 }

@@ -195,7 +195,6 @@ class EmployerNotificationApiTests(APITestCase):
         self.assertEqual(updated.status_code, status.HTTP_200_OK)
         self.assertEqual(updated.data['important_decision_email'], True)
         self.assertEqual(updated.data['intermediate_verification_email'], False)
-        # A partial PATCH leaves the other switch untouched.
         self.assertEqual(updated.data['new_application_email'], True)
         self.assertEqual(updated.data['campaign_weekly_report_email'], True)
 

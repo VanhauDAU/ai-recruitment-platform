@@ -229,7 +229,6 @@ class CompanyMemberManagementTests(APITestCase):
         self.assertEqual(member['verification_label'], 'Đã xác thực')
         self.assertEqual(member['active_job_count'], 1)
         self.assertTrue(member['can_transfer'])
-        # Còn tin không chặn gỡ: hộp thoại gỡ bắt chọn người nhận bàn giao (ADR-0043).
         self.assertEqual(member['removal_blockers'], [])
         self.assertNotIn('member@example.com', str(response.data))
 
@@ -293,7 +292,6 @@ class CompanyMemberManagementTests(APITestCase):
         )
         manager_profile = RecruiterProfile.objects.get(user=self.manager)
 
-        # Tin đã đóng vẫn còn hồ sơ, lịch phỏng vấn, hội thoại: phải có người nhận.
         blocked = self._remove(self.member_profile.public_id)
         self_removal = self._remove(manager_profile.public_id)
 

@@ -18,7 +18,6 @@ function TemplateGrid({ templates, onUse }) {
   )
 }
 
-/** Màn hình sau khi tải CV lên: điều hướng tiếp và gợi ý chuyển sang CV online. */
 export default function UploadCvSuccess({ siteName, cvPublicId }) {
   const navigate = useNavigate()
   const { data, isLoading } = useQuery({
@@ -27,7 +26,6 @@ export default function UploadCvSuccess({ siteName, cvPublicId }) {
     staleTime: 5 * 60_000,
   })
   const templates = (data?.results || []).slice(0, 6)
-  // Trang mẫu mở sẵn nguồn "Tải CV lên" để AI chuyển CV hiện có sang mẫu đã chọn.
   const openTemplate = (template) => navigate(`/mau-cv/chi-tiet/${template.slug}?nguon=tai-len`)
 
   return (

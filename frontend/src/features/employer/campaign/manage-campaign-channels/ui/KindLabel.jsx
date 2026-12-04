@@ -2,7 +2,6 @@ import { CircleAlert, CircleCheck } from 'lucide-react'
 import { ChannelIcon } from '@/entities/campaign/campaign'
 import { m } from '@/shared/config/i18n'
 
-/** Nhãn một loại kênh trong ô chọn: biểu tượng, tên và dòng phụ (trạng thái kết nối / gợi ý). */
 export function KindTitle({ kind, label }) {
   return (
     <span className="flex min-w-0 items-center gap-2.5">

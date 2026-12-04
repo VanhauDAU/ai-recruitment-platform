@@ -96,7 +96,7 @@ class MatchingApiBase(APITestCase):
 
 
 class MatchingApiTests(MatchingApiBase):
-    def test_candidate_gets_a_scored_explained_result(self):  # TC-01
+    def test_candidate_gets_a_scored_explained_result(self):
         response = self.request()
         self.assertEqual(response.status_code, 202, response.data)
         detail = self.client.get(
@@ -136,7 +136,7 @@ class MatchingApiTests(MatchingApiBase):
         self.assertEqual(again.pk, analysis.pk)
         delay.assert_called_once_with(analysis.pk)
 
-    def test_same_pair_is_served_from_cache(self):  # TC-06
+    def test_same_pair_is_served_from_cache(self):
         first = self.request()
         second = self.request()
         self.assertEqual(second.status_code, 200)
@@ -144,7 +144,7 @@ class MatchingApiTests(MatchingApiBase):
         self.assertEqual(second.data['public_id'], first.data['public_id'])
         self.assertEqual(MatchAnalysis.objects.count(), 1)
 
-    def test_editing_the_cv_computes_a_new_result(self):  # TC-07
+    def test_editing_the_cv_computes_a_new_result(self):
         self.request()
         cv = UserCv.objects.get(public_id=self.cv_ids[0])
         latest = cv.latest_version
@@ -176,7 +176,7 @@ class MatchingApiTests(MatchingApiBase):
         self.assertEqual((response.status_code, response.data['code']), (422, 'cv_not_saved'))
         self.assertFalse(MatchAnalysis.objects.filter(cv_version__cv=unsaved).exists())
 
-    def test_only_candidates_and_only_their_own_data(self):  # TC-08, TC-09, TC-10
+    def test_only_candidates_and_only_their_own_data(self):
         own = self.request().data['public_id']
         self.client.force_authenticate(None)
         self.assertIn(self.request().status_code, (401, 403))
@@ -189,17 +189,17 @@ class MatchingApiTests(MatchingApiBase):
         stolen = self.request(cv=self.cv_ids[0])
         self.assertEqual((stolen.status_code, stolen.data['code']), (404, 'cv_not_owned'))
 
-    def test_feature_flag_off_refuses(self):  # TC-11
+    def test_feature_flag_off_refuses(self):
         SiteSetting.objects.filter(key='ai_job_match_enabled').update(value=False)
         response = self.request()
         self.assertEqual((response.status_code, response.data['code']), (403, 'feature_disabled'))
 
-    def test_closed_job_is_refused(self):  # TC-13
+    def test_closed_job_is_refused(self):
         Job.objects.filter(pk=self.job.pk).update(status=Job.Status.CLOSED)
         response = self.request()
         self.assertEqual((response.status_code, response.data['code']), (404, 'job_not_active'))
 
-    def test_requests_are_throttled_but_polling_is_not(self):  # TC-12
+    def test_requests_are_throttled_but_polling_is_not(self):
         with patch.object(ScopedRateThrottle, 'THROTTLE_RATES', {'match_analysis': '1/hour'}):
             public_id = self.request().data['public_id']
             self.assertEqual(self.request().status_code, 429)

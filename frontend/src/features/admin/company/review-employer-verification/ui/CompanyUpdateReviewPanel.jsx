@@ -34,7 +34,6 @@ const REQUEST_DONE = {
   rejected: 'Đã từ chối yêu cầu cập nhật.',
 }
 
-/** Bằng chứng đã duyệt đủ để áp dụng thay đổi pháp lý (không nhạy cảm thì không cần). */
 function canApplyRequest(updateRequest, currentDocuments) {
   if (!updateRequest.is_sensitive) return true
   const approved = new Set(currentDocuments.filter((document) => document.status === 'approved').map((document) => document.doc_type))
@@ -43,7 +42,6 @@ function canApplyRequest(updateRequest, currentDocuments) {
     : approved.has('authorization_letter') && approved.has('identity_document')
 }
 
-/** Yêu cầu sửa thông tin công ty đang mở của tài khoản: tóm tắt một dòng, đối chiếu trong hộp thoại. */
 export default function CompanyUpdateReviewPanel({ companyPublicId, requestPublicId, requesterPublicId, onChanged }) {
   const queryClient = useQueryClient()
   const [reasonState, setReasonState] = useState(null)
@@ -55,7 +53,6 @@ export default function CompanyUpdateReviewPanel({ companyPublicId, requestPubli
     enabled: Boolean(requestPublicId),
   })
   const updateRequest = query.data
-  // Xung đột dữ liệu nền chỉ đúng với phiên bản yêu cầu lúc bấm duyệt; tải lại là hết.
   const versionKey = `${updateRequest?.public_id}:${updateRequest?.lock_version}`
   const requestConflict = conflict?.versionKey === versionKey ? conflict.message : ''
 

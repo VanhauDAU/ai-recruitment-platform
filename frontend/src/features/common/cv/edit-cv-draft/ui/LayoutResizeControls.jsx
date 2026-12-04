@@ -1,7 +1,6 @@
 import { getRegionLabel } from '../model/region-labels'
 
 export default function LayoutResizeControls({ regions, capabilities, onResize }) {
-  // Chỉ hai vùng cùng hàng mới chia nhau độ rộng (header ở hàng riêng không tham gia).
   if (!capabilities.columnResize || !regions.some((region, index) => (region.row ?? 0) === (regions[index + 1]?.row ?? -1))) return null
   return (
     <section aria-labelledby="layout-resize-title" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

@@ -38,13 +38,9 @@ from common.storage.r2 import public_media_storage
 from ..services.printing import print_payload, render_document_pdf
 
 logger = logging.getLogger(__name__)
-# v2: Chromium print page (CVT-2); v3: ảnh WebP thay PNG (nhẹ hơn ~2,3 lần), đổi phiên bản
-# để mọi ảnh mẫu cũ được dựng lại khi chạy regenerate_all_template_snapshots.
 SNAPSHOT_RENDERER_VERSION = 'catalogue-snapshot-v3'
-# Ảnh chụp trang CV (chữ, mảng màu phẳng): q85 không thấy khác PNG, đo 600px 85→36 KB.
 SNAPSHOT_WEBP_QUALITY = 85
 
-# Ảnh mẫu có ảnh đại diện minh họa (bóng người trung tính), không phải ảnh thật.
 SNAPSHOT_AVATAR_ID = 'catalogue-avatar'
 SNAPSHOT_AVATAR_URI = 'data:image/svg+xml,' + quote(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">'
@@ -83,8 +79,6 @@ def _snapshot_content(content, locale):
 def snapshot_fingerprint(link):
     template = link.template
     version = template.current_published_version
-    # Ảnh thumbnail dùng ngôn ngữ đầu tiên mà template có tên (tiếng Việt trước),
-    # để không render bằng một ngôn ngữ ngẫu nhiên.
     locale = next(
         (
             language.code
@@ -198,8 +192,6 @@ def generate_template_color_snapshot(link_id):
     )
 
 
-# Ảnh mẫu cũ chưa xóa ngay: trang ứng viên đang mở (hoặc bản cache) vẫn trỏ tới
-# nó; xóa ngay làm ảnh vỡ cho tới khi tải lại danh sách.
 STALE_SNAPSHOT_GRACE_SECONDS = 30 * 60
 
 

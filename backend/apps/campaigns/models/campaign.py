@@ -41,7 +41,6 @@ class RecruitmentCampaign(models.Model):
     NON_TERMINAL_STATUSES = frozenset(
         {Status.DRAFT, Status.SCHEDULED, Status.ACTIVE, Status.PAUSED}
     )
-    # Not live yet: still set up on the campaign page and launched from there.
     LAUNCHABLE_STATUSES = frozenset({Status.DRAFT, Status.SCHEDULED})
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
@@ -60,8 +59,6 @@ class RecruitmentCampaign(models.Model):
     )
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
-    # Public landing page /tuyen-dung/<slug>; the slug is frozen once the
-    # campaign has run so links already shared keep working.
     slug = models.SlugField(max_length=255, unique=True, null=True, blank=True)
     landing_intro = models.TextField(blank=True)
     landing_enabled = models.BooleanField(default=True)
@@ -80,8 +77,6 @@ class RecruitmentCampaign(models.Model):
         default=PolicyHold.NONE,
         blank=True,
     )
-    # Running-time bookkeeping: health metrics divide by days actually active,
-    # not by calendar age, so pauses do not dilute the CV velocity.
     first_activated_at = models.DateTimeField(null=True, blank=True)
     activated_at = models.DateTimeField(null=True, blank=True)
     active_seconds_accumulated = models.PositiveBigIntegerField(default=0)
@@ -168,8 +163,6 @@ class CampaignActivityManager(models.Manager):
             metadata=metadata or {},
             occurred_at=occurred_at or timezone.now(),
         )
-        # Keep create/update/status API responses consistent with a subsequent GET
-        # without adding a read query solely to annotate the just-written event.
         campaign.last_activity_at = activity.occurred_at
         campaign.last_activity_type = activity.event_type
         return activity

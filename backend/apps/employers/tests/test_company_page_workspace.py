@@ -195,7 +195,6 @@ class CompanyPageLayoutTests(CompanyPageWorkspaceTestCase):
                 'lock_version': 1,
             },
         )
-        # The editor still sees every block with content, in registry order.
         content = response.data['content']
         self.assertEqual(
             [block['key'] for block in content['sections']],
@@ -328,7 +327,6 @@ class CompanyPageLayoutTests(CompanyPageWorkspaceTestCase):
                 response = self.client.patch(self.layout_url, body, format='json')
                 self.assertEqual(response.status_code, 400)
                 self.assertSetEqual(set(response.data), {field})
-                # Field errors are always a list of sentences shown verbatim.
                 self.assertIsInstance(response.data[field], list)
                 self.assertTrue(str(response.data[field][0]).strip())
 
@@ -434,7 +432,6 @@ class CompanyPagePinnedJobTests(CompanyPageWorkspaceTestCase):
             self._company_job_ids(),
             [*pinned, self.jobs[0].public_id, self.jobs[2].public_id],
         )
-        # An explicit sort, or a list that is not one company's, ignores pins.
         self.assertEqual(self._company_job_ids(ordering='newest'), newest_first)
         everything = self.client.get(reverse('job-list')).data['results']
         self.assertEqual([job['public_id'] for job in everything], newest_first)
@@ -495,8 +492,6 @@ class CompanyPagePinnedJobTests(CompanyPageWorkspaceTestCase):
 
         self.assertEqual(response.status_code, 200, response.data)
         self.assertSetEqual(set(response.data), {'results'})
-        # The delegate sees the owner's public jobs and not their own draft:
-        # the list is the public predicate, never the recruiter's tenant scope.
         self.assertEqual(
             [job['public_id'] for job in response.data['results']],
             [job.public_id for job in self.jobs],
@@ -737,7 +732,6 @@ class CompanyPageEditorTests(CompanyPageWorkspaceTestCase):
             email='workspace-unlink-admin@example.com',
             password='Password@123',
         )
-        # Only a member without verification history can be unlinked.
         leaver = add_recruiter(self.company, approved=False, role=MEMBER)
         grant = self.grant(leaver)
         reason = 'Nhà tuyển dụng xác nhận đã chọn nhầm công ty.'

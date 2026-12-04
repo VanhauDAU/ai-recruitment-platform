@@ -1,4 +1,3 @@
-// Kết quả mẫu đúng định dạng `result_json` của backend, dùng cho test giao diện.
 export const RESULT = {
   overall: { score: 72, level: 'high', label: 'Phù hợp', confidence: 'medium' },
   components: [

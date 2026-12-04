@@ -11,11 +11,6 @@ import {
 import './blog-share-rail.css'
 import BrandIcon from '@/shared/ui/icons/BrandIcon'
 
-/**
- * Cột công cụ bài viết: chia sẻ + mục lục.
- * Desktop: sticky dưới header+category (z thấp hơn category nav).
- * Mobile: không sticky — cuộn theo nội dung, không che thanh danh mục.
- */
 export default function BlogShareRail({
   onToggleToc,
   hasToc,
@@ -57,7 +52,6 @@ export default function BlogShareRail({
       text: description || title,
     })
     if (!shared) {
-      // Fallback khi Web Share không dùng được: copy link.
       await copyLink()
     }
   }

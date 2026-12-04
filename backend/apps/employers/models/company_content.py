@@ -45,7 +45,6 @@ class CompanyOffice(models.Model):
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='offices')
     label = models.CharField(max_length=120)
     address_line = models.CharField(max_length=255)
-    # A province-level Location, which job filters and JSON-LD rely on.
     province = models.ForeignKey(
         'locations.Location',
         on_delete=models.PROTECT,
@@ -94,7 +93,6 @@ class CompanyContentChange(models.Model):
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
     changes = models.JSONField(default=dict)
     previous = models.JSONField(default=dict)
-    # Media kinds (``logo``/``cover``/``gallery``) announced but not uploaded yet.
     pending_media = models.JSONField(default=list, blank=True)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.UNREVIEWED)
     reviewed_by = models.ForeignKey(

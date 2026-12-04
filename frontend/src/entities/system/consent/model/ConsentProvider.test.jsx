@@ -10,7 +10,6 @@ vi.mock('../api/consent.api', () => api)
 const ALL_ON = { necessary: true, preferences: true, analytics: true, marketing: true }
 const ALL_OFF = { necessary: true, preferences: false, analytics: false, marketing: false }
 
-/** Live value of `useConsent()` under a real provider (`.current` follows re-renders). */
 function renderConsent() {
   return renderHook(() => useConsent(), { wrapper: ConsentProvider }).result
 }

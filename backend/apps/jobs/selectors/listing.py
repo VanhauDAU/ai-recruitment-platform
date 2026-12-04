@@ -77,8 +77,6 @@ def active_job_tracking_queryset(slugs):
     return Job.objects.filter(publicly_available_job_filter(), slug__in=slugs).only('id', 'slug')
 
 
-# Autocomplete reads at most this many distinct terms, prefix matches first,
-# instead of every matching job title.
 SUGGEST_SCAN_LIMIT = 50
 
 

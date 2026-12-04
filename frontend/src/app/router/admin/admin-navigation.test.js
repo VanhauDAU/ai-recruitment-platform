@@ -36,7 +36,6 @@ describe('admin navigation tree', () => {
     const regular = tree()
     SUPERUSER_ONLY.forEach((key) => expect(leafKeys(regular)).not.toContain(key))
     expect(regular.find((node) => node.key === 'settings')).toBeUndefined()
-    // Mục bảo mật cho mọi admin; trang tự ẩn phần chỉ dành cho superuser.
     expect(regular.find((node) => node.key === 'security')).toMatchObject({ href: '/quan-tri/bao-mat' })
     SUPERUSER_ONLY.forEach((key) => expect(leafKeys(tree(true))).toContain(key))
   })
@@ -79,7 +78,6 @@ describe('admin navigation tree', () => {
 
     const idle = visible({ privacy_requests: { count: 3, overdue: 0 } })
     expect(idle.map((node) => node.key)).not.toContain('queues')
-    // Hàng chờ nằm ngoài nhóm (dữ liệu cá nhân) vẫn đếm trên mục của nó.
     expect(idle.find((node) => node.key === 'security').badgeCount).toBe(3)
     expect(idle.find((node) => node.key === 'content').children.length).toBeGreaterThan(0)
   })

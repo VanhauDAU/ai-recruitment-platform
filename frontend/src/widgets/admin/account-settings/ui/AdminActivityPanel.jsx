@@ -27,7 +27,6 @@ function sessionStatus(session) {
   return session.revoked_at ? <Badge>Đã đăng xuất</Badge> : <Badge tone="info">Đang hoạt động</Badge>
 }
 
-// Lịch sử đăng nhập trả về một lần (không phân trang) nên sắp xếp ngay trên trình duyệt.
 const HISTORY_SORT_VALUES = {
   device_label: (row) => row.device_label || '',
   ip_address: (row) => row.ip_address || '',
@@ -71,7 +70,6 @@ function LoginHistoryPanel() {
   )
 }
 
-/** Nhật ký thao tác của mình (superuser xem được toàn hệ thống) và lịch sử đăng nhập theo thiết bị. */
 export default function AdminActivityPanel() {
   const { user } = useSession()
   const canViewAll = useAdminAccess(user).isSuperuser
@@ -86,7 +84,6 @@ export default function AdminActivityPanel() {
     placeholderData: keepPreviousData,
   })
 
-  // Người thực hiện không nằm trong danh sách field backend cho sắp xếp.
   const logColumns = [
     { key: 'created_at', title: 'Thời điểm', sortField: 'created_at', render: (row) => formatDateTime(row.created_at) },
     { key: 'action', title: 'Thao tác', sortField: 'action', card: 'title', render: (row) => <span className="font-medium">{auditActionLabel(row.action)}</span> },

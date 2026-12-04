@@ -1,5 +1,3 @@
-/* Bề mặt chung của ô nhập: input, textarea, select, combobox, number, date, time. */
-/* Trong layer components: utility Tailwind của trang (layer utilities) đè được khi cần. */
 @layer components {
   .ds-control {
     --ds-control-h: var(--ds-control);
@@ -73,14 +71,12 @@
   .ds-textarea { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
   .ds-textarea__count { align-self: flex-end; color: var(--ds-fg-subtle); font-size: 12px; font-variant-numeric: tabular-nums; }
 
-  /* Nút mở danh sách (Select, DatePicker): cả ô là một nút. */
-  .ds-control--trigger { justify-content: space-between; text-align: left; cursor: pointer; }
+    .ds-control--trigger { justify-content: space-between; text-align: left; cursor: pointer; }
   .ds-control__value { min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ds-control__value[data-placeholder] { color: var(--ds-fg-faint); }
   .ds-control__chevron { width: 16px; height: 16px; flex: none; color: var(--ds-fg-subtle); }
 
-  /* Ô số: nút tăng/giảm ở hai bên. */
-  .ds-number__step {
+    .ds-number__step {
     display: inline-flex;
     width: 26px;
     height: 26px;
@@ -98,8 +94,7 @@
   .ds-number__step > svg { width: 14px; height: 14px; }
   .ds-number__input { font-variant-numeric: tabular-nums; }
 
-  /* Chip đã chọn trong combobox nhiều giá trị. */
-  .ds-control--chips { flex-wrap: wrap; height: auto; padding: 3px 6px; }
+    .ds-control--chips { flex-wrap: wrap; height: auto; padding: 3px 6px; }
   .ds-chips { display: contents; }
   .ds-chip {
     display: inline-flex;
@@ -131,8 +126,7 @@
   .ds-control--chips .ds-control__input { min-width: 80px; height: 28px; flex: 1 1 80px; }
 
   @supports (-webkit-touch-callout: none) {
-    /* iOS phóng to trang khi focus ô chữ dưới 16px. */
-    .ds-control,
+        .ds-control,
     .ds-control__input { font-size: 16px; }
   }
 

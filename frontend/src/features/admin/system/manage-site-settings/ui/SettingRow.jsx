@@ -24,7 +24,6 @@ function HelpContent({ setting, value, onResetDefault, onHistory }) {
       await navigator.clipboard.writeText(setting.key)
       toast.success(m.admin_settings_help_copied())
     } catch {
-      // Clipboard API có thể bị chặn; key vẫn hiển thị để chọn thủ công.
     }
   }
 
@@ -59,13 +58,11 @@ function HelpContent({ setting, value, onResetDefault, onHistory }) {
   )
 }
 
-/** Một dòng cấu hình: nhãn, mô tả, ô nhập, trạng thái đã sửa/lỗi và nút "?". */
 export default function SettingRow({
   setting, value, file, dirty, error, blockedBy, highlighted,
   onChange, onFileSelected, onRevert, onHistory,
 }) {
   const pending = Boolean(setting.options?.pending)
-  // Danh sách object cần cả chiều ngang cho các ô; nhãn nằm phía trên.
   const wide = setting.options?.schema?.item === 'object'
   return (
     <div

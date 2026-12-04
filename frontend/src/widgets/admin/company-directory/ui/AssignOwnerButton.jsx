@@ -8,7 +8,6 @@ import { Button } from '@/shared/ui/core'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 
-/** Chỉ định một NTD đã xác thực làm quản lý khi công ty chưa có quản lý hợp lệ. */
 export default function AssignOwnerButton({ company, recruiter }) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)

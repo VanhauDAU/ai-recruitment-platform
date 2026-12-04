@@ -14,7 +14,6 @@ from django.dispatch import Signal
 
 logger = logging.getLogger(__name__)
 
-# kwargs: kind, request, user, identifier, portal, metadata
 security_event = Signal()
 
 

@@ -258,9 +258,6 @@ async function mockCandidateJobAlertsApi(page, options = {}) {
   }
 }
 
-// CI runners occasionally drop the click on an option. The dropdown renders outside the
-// select, so the select itself only shows the value once it is really chosen; click again
-// until it does.
 async function chooseSelectOption(page, scope, label, option) {
   const combobox = scope.getByRole('combobox', { name: label, exact: true })
   const select = combobox.locator(SELECT_ROOT_XPATH)

@@ -9,7 +9,6 @@ vi.mock('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url', () => ({ default: '/pd
 const { getDocument } = vi.hoisted(() => ({ getDocument: vi.fn() }))
 vi.mock('pdfjs-dist/legacy/build/pdf.mjs', () => ({ GlobalWorkerOptions: {}, getDocument }))
 
-// Trang A4 ngang 600 × cao 800 ở tỉ lệ 1.
 const page = {
   getViewport: ({ scale }) => ({ width: 600 * scale, height: 800 * scale }),
   render: vi.fn(() => ({ promise: Promise.resolve(), cancel: vi.fn() })),
@@ -28,7 +27,6 @@ describe('UploadedCvPages', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
-    // Khung xem rộng 320px như điện thoại.
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
     getUploadedCvFile.mockResolvedValue(new Blob(['%PDF'], { type: 'application/pdf' }))
     getSharedCvFile.mockResolvedValue(new Blob(['%PDF'], { type: 'application/pdf' }))

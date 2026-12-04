@@ -16,7 +16,6 @@ import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 import useImpactConfirmation from '@/shared/ui/confirm-action/use-impact-confirmation'
 import { Alert, Button } from '@/shared/ui/core'
 
-// What already took effect for the company, with the step that undoes it.
 const BLOCKER_LABELS = {
   COMPANY_OWNER_WITH_MEMBERS: 'Là quản lý công ty còn thành viên khác: chuyển quyền quản lý trước',
   ACTIVE_JOBS_EXIST: 'Còn tin đang tuyển: đóng các tin trước',
@@ -24,7 +23,6 @@ const BLOCKER_LABELS = {
   HANDOVER_REQUIRED: m.admin_company_unlink_handover_required(),
 }
 
-// Proof of representing this company: withdrawn together with the link.
 const WITHDRAWAL_LABELS = {
   VERIFICATION_CASE: 'Hồ sơ xác thực, kể cả đã duyệt (về trạng thái nháp)',
   VERIFICATION_DOCUMENTS: 'Giấy tờ xác thực của công ty này',

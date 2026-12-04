@@ -29,7 +29,6 @@ class AdminAiOverviewTests(TestCase):
                 'value_type': SiteSetting.ValueType.BOOLEAN,
             },
         )
-        # Seed data names the production model; pin the admin choice to the test model.
         SiteSetting.objects.update_or_create(
             key='ai_job_generation_model',
             defaults={

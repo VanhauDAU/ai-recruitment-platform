@@ -3,8 +3,6 @@ import { ADMIN_ROUTES } from '../../../src/app/router/admin/admin-routes.config.
 import { API_ROUTE, chooseSelectOption, expectAnimatedLoginButton, mockPublicApi } from './helpers'
 
 test('admin smoke: login loads and dashboard stays role-protected', { tag: '@responsive' }, async ({ page }) => {
-  // One full navigation per admin route (23 and growing): the budget has to
-  // scale with the route table instead of sharing a single 30s test timeout.
   test.slow()
   await mockPublicApi(page)
   await page.goto('/quan-tri/dang-nhap')
@@ -182,7 +180,6 @@ test('admin account management: filters, row-to-detail navigation and queues are
   const adminNavigation = page.getByRole('navigation', { name: 'Mục' })
   await expect(adminNavigation.getByRole('link', { name: 'Tổng quan' }))
     .toHaveAttribute('href', '/quan-tri/tong-quan')
-  // Không hàng chờ nào có việc thì nhóm Cần xử lý ẩn; nhóm chứa trang hiện tại tự mở.
   await expect(adminNavigation.getByRole('button', { name: 'Cần xử lý' })).toHaveCount(0)
   await expect(adminNavigation.getByRole('button', { name: 'Ứng viên' }))
     .toHaveAttribute('aria-expanded', 'true')
@@ -190,15 +187,12 @@ test('admin account management: filters, row-to-detail navigation and queues are
   if (usesNavigationDrawer) {
     await page.keyboard.press('Escape')
   }
-  // The account workspace is one of the largest lazy chunks; leave headroom
-  // when the full smoke suite compiles several portals in parallel.
   await expect(page.getByRole('group', { name: 'Tổng quan tài khoản' })).toBeVisible({
     timeout: 15_000,
   })
   await expect(page.getByPlaceholder('Tìm theo tên, email hoặc mã tài khoản')).toBeVisible()
   await expect(page.getByText('Nguyễn Minh Anh')).toBeVisible()
   await expect(page.getByRole('tab', { name: /Chờ xác thực NTD/ })).toHaveCount(0)
-  // Bảng vừa vùng nội dung, không cuộn ngang; bấm dòng mở trang chi tiết.
   await expect.poll(() => page.locator('.ds-table-scroll').evaluate((element) => element.scrollWidth - element.clientWidth))
     .toBeLessThanOrEqual(0)
   await expect(page.getByRole('button', { name: /Xem nhanh/ })).toHaveCount(0)
@@ -351,7 +345,6 @@ test('admin recruiter workspace: segments, next action and row-to-detail navigat
     await page.locator('html').evaluate((element) => element.clientWidth),
   )
 
-  // Tên là link tới trang chi tiết; nút quay lại về đúng danh sách đang lọc.
   await overdueRow.getByRole('link', { name: 'Trần Quá Hạn' }).click()
   await expect(page).toHaveURL('/quan-tri/nha-tuyen-dung/usr_overdue')
   await expect(page.getByRole('heading', { level: 1, name: 'Trần Quá Hạn' })).toBeVisible()
@@ -515,7 +508,6 @@ test('superuser recovers email, then sends password reset', { tag: '@responsive'
 
   await page.goto('/quan-tri/tai-khoan/usr_recovery?tab=security')
   await expect(page.getByRole('heading', { name: 'Nguyễn Cần Hỗ Trợ' })).toBeVisible()
-  // Tab Bảo mật xử lý theo tình huống; tiến trình khôi phục chỉ hiện sau khi đổi email.
   await expect(page.getByRole('heading', { name: 'Không đăng nhập được' })).toBeVisible()
   await expect(page.getByText(/không có mật khẩu tạm/i)).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Khôi phục quyền truy cập' })).toHaveCount(0)
@@ -536,8 +528,6 @@ test('superuser recovers email, then sends password reset', { tag: '@responsive'
     const box = await emailDialog.boundingBox()
     return box.width
   }).toBeGreaterThan(Math.min(600, viewport.width * 0.85))
-  // ActionDialog is a full-width bottom sheet under 640px and 640px wide above;
-  // wait for the open animation to settle instead of measuring a scaled frame.
   await expect.poll(async () => Math.round((await emailDialog.boundingBox()).width))
     .toBe(Math.min(640, viewport.width))
   await emailDialog.getByLabel('Email đăng nhập mới').fill('NEW-IDENTITY@Example.com')
@@ -547,7 +537,6 @@ test('superuser recovers email, then sends password reset', { tag: '@responsive'
   await emailDialog.getByLabel('Bằng chứng xác minh').fill(
     'Đã gọi lại số trên hồ sơ pháp lý và đối chiếu giấy tờ.',
   )
-  // The impact previews by itself once email + evidence are filled in.
   await expect(emailDialog.getByText('new-identity@example.com')).toBeVisible()
   await expect(emailDialog.getByText('Phiên bị đăng xuất')).toBeVisible()
   await emailDialog.getByRole('button', { name: 'Đổi email' }).click()
@@ -576,7 +565,6 @@ test('superuser recovers email, then sends password reset', { tag: '@responsive'
   await expect(page.getByText('Đã gửi link — đang chờ người dùng'))
     .toBeVisible()
 
-  // Preview on input, re-preview with the reason on submit, then confirm.
   expect(calls.map((call) => call.path)).toEqual([
     '/api/admin/accounts/usr_recovery/email-impact/',
     '/api/admin/accounts/usr_recovery/email-impact/',
@@ -904,7 +892,6 @@ test('admin employer detail: company media and compact verification comparison r
   await expect(page.getByRole('region', { name: 'Đã duyệt, 3 giấy tờ' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Xem Giấy đăng ký doanh nghiệp' })).toBeVisible()
   await expect(page.getByText('Duyệt từng giấy tờ, rồi ra một quyết định chung cho hồ sơ.')).toBeVisible()
-  // Cột phải gom quyết định và tiến độ điều kiện; tiến độ luôn hiện, không có nút mở riêng.
   const decisionRail = page.getByRole('complementary', { name: 'Điều kiện và quyết định hồ sơ' })
   await expect(decisionRail).toBeVisible()
   await expect(decisionRail.getByRole('region', {
@@ -924,7 +911,6 @@ test('admin employer detail: company media and compact verification comparison r
 
   await page.getByRole('button', { name: 'Duyệt hồ sơ' }).click()
   const finalDecisionDialog = page.getByRole('dialog', { name: /Duyệt hồ sơ/ })
-  // The impact loads as the dialog opens; one click confirms.
   await expect(finalDecisionDialog.getByText(/Chỉ áp dụng cho nhà tuyển dụng này/)).toBeVisible()
   await finalDecisionDialog.getByRole('button', { name: 'Duyệt hồ sơ' }).click()
   await expect(page.getByText('Hồ sơ đang có hiệu lực')).toBeVisible()
@@ -935,7 +921,6 @@ test('admin employer detail: company media and compact verification comparison r
   await page.getByRole('button', { name: /Xem chi tiết và đối chiếu/ }).click()
   const dialog = page.getByRole('dialog', { name: 'Đối chiếu yêu cầu sửa thông tin công ty' })
   await expect(dialog).toBeVisible()
-  // Dưới 640px bảng đối chiếu đổi thành thẻ (ẩn hàng tiêu đề, nhãn cột đi theo từng ô).
   if (page.viewportSize().width >= 640) {
     await expect(dialog.getByRole('columnheader', { name: 'Hiện tại' })).toBeVisible()
     await expect(dialog.getByRole('columnheader', { name: 'Đề xuất mới' })).toBeVisible()
@@ -946,7 +931,6 @@ test('admin employer detail: company media and compact verification comparison r
   await expect(dialog.getByRole('img', { name: 'Ảnh thư viện thêm mới 1' })).toBeVisible()
   await page.keyboard.press('Escape')
 
-  // Activity: grouped by day, clock times, filterable by category.
   await page.goto('/quan-tri/nha-tuyen-dung/usr_employer?tab=activity')
   const timeline = page.getByRole('region', { name: 'Nhật ký hoạt động' })
   await expect(timeline.getByText('Hôm nay')).toBeVisible()

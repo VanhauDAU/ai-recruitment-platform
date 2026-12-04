@@ -16,7 +16,6 @@ function ThumbnailLinkInput({ disabled, loading, onImport }) {
       await onImport(link)
       setUrl('')
     } catch {
-      // Lỗi đã được báo ở editor; giữ lại đường dẫn để sửa.
     }
   }
   return (
@@ -41,7 +40,6 @@ function ThumbnailLinkInput({ disabled, loading, onImport }) {
   )
 }
 
-/** Ảnh đại diện 16:9: xem phóng to, tải tệp lên hoặc lấy từ link ảnh. */
 export default function BlogThumbnailPanel({ url, title, disabled, importing, onUpload, onImport }) {
   const [zoomed, setZoomed] = useState(null)
   const alt = `Ảnh đại diện ${title || 'bài viết'}`

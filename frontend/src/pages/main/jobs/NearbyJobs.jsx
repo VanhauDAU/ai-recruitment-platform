@@ -41,7 +41,6 @@ export default function NearbyJobs() {
   const [placeError, setPlaceError] = useState(false)
   const [hoveredSlug, setHoveredSlug] = useState(null)
   const [selectedPoint, setSelectedPoint] = useState(null)
-  // Điện thoại/tablet: xem danh sách hoặc bản đồ, không xếp chồng cả hai.
   const [view, setView] = useState('list')
   const hasMap = Boolean(useBasemap())
   const compact = useMediaQuery('(max-width: 639px)')
@@ -63,12 +62,10 @@ export default function NearbyJobs() {
     : m.candidate_nearby_title()
   const placeLabel = origin?.label
     || (origin?.source === 'map' ? m.candidate_nearby_map_point() : m.candidate_nearby_my_location())
-  // Mô tả nơi đang tra: phường/xã + tỉnh gần nhất (máy chủ suy từ tâm), không có thì tọa độ.
   const originWard = search.originInfo?.ward
   const nearLabel = originWard
     ? `${shortPlaceName(originWard.name)}, ${shortPlaceName(originWard.province_name)}`
     : origin && `${origin.latitude.toFixed(4)}, ${origin.longitude.toFixed(4)}`
-  // Chữ trong ô vị trí: tên phường/địa chỉ đã chọn; GPS hoặc bấm bản đồ thì kèm phường gần nhất.
   const originText = origin?.label || (origin && (originWard ? `${placeLabel} · ${nearLabel}` : placeLabel))
 
   function updateParams(entries, options) {
@@ -112,7 +109,6 @@ export default function NearbyJobs() {
   }
 
   const listLabel = origin && search.count ? m.candidate_nearby_view_list_count({ count: search.count }) : m.candidate_nearby_view_list()
-  // Dưới lg: chuyển danh sách/bản đồ. Điện thoại chỉ hiện biểu tượng, nằm chung hàng bộ lọc.
   const labelClass = compact ? 'nearby-sr' : undefined
   const viewSwitch = hasMap && (
     <Segmented

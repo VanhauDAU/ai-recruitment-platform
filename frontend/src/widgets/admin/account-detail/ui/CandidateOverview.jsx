@@ -42,7 +42,6 @@ function ProfileLinks({ profile }) {
   )
 }
 
-/** Hồ sơ nghề nghiệp gọn: ảnh, tiêu đề, trạng thái tìm việc và các trường NTD hay hỏi nhất. */
 function CareerSummary({ account, profile }) {
   const status = jobSearchStatus(profile.job_search_status)
   const summary = profile.career_objective || profile.bio
@@ -88,7 +87,6 @@ function CareerSummary({ account, profile }) {
   )
 }
 
-// Email và số điện thoại đã ở đầu trang; khối này giữ các dữ kiện đăng nhập và vòng đời tài khoản.
 function AccountFacts({ account }) {
   const transition = account.status_enforcement?.last_transition
   return (
@@ -158,10 +156,6 @@ function RecentPanel({ title, count, tab, resource, empty, publicId, onOpenTab }
   )
 }
 
-/**
- * "Tổng quan" của ứng viên: hồ sơ nghề nghiệp, CV và đơn ứng tuyển gần đây ở cột chính; tài khoản và
- * hoạt động gần đây ở cột bên. Hồ sơ lấy từ `account.profile` (đã che dữ liệu nhạy cảm).
- */
 export default function CandidateOverview({ account, onOpenTab }) {
   const profile = account.profile || {}
   const counts = account.section_counts || {}

@@ -5,11 +5,6 @@ import { useRoundReviews } from '../model/use-round-reviews'
 
 const RoundReviewsDialog = lazy(() => import('./RoundReviewsDialog'))
 
-/**
- * Thẻ đánh giá của một vòng: tiến độ, điểm trung bình và đề xuất thành ba ô có nhãn;
- * "Xem chi tiết" mở popup phiếu, người chấm, nhắc và link. `detailsOpen` + `onDetailsChange`:
- * nơi dùng giữ trạng thái popup (mở từ thông báo hoặc sau khi mời); không truyền thì thẻ tự giữ.
- */
 export default function RoundReviewsSummary({ interview, roundLabel, title = m.interview_reviews_title(), meta, detailsOpen, onDetailsChange }) {
   const [ownOpen, setOwnOpen] = useState(false)
   const open = onDetailsChange ? Boolean(detailsOpen) : ownOpen

@@ -25,7 +25,6 @@ function ContactIcon({ kind }) {
   return <Icon className="fit-contact__icon" aria-hidden="true" />
 }
 
-/** Email, số điện thoại, LinkedIn, GitHub, website: chỉ có khi người xem được phép (backend lọc). */
 function Contacts({ contacts }) {
   if (!contacts?.length) return null
   return (
@@ -59,13 +58,6 @@ function Fact({ icon: Icon, label, children }) {
   )
 }
 
-/**
- * Hồ sơ trích xuất từ một CV (`public_cv_profile` của backend): chức danh, liên hệ (khi người
- * xem được phép), các số liệu tóm tắt, kỹ năng nhận ra theo danh mục và nội dung đầy đủ từng
- * mục của CV; kinh nghiệm, học vấn, dự án có mốc thời gian hiện thành dòng thời gian, đường dẫn
- * trong chữ thành link. Chỉ đọc. Dùng cho ứng viên xem trước "hồ sơ NTD nhìn thấy" và cho nhà
- * tuyển dụng (hồ sơ ứng tuyển, Tìm CV).
- */
 export default function ExtractedProfile({ profile }) {
   const { experience } = profile
   const groups = profile.skill_groups.filter((group) => group.skills.length)

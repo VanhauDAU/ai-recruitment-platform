@@ -77,7 +77,6 @@ function NextCase({ label, nextCase }) {
   )
 }
 
-/** Quyết định cuối cho hồ sơ xác thực: duyệt/bổ sung/từ chối, thu hồi, mở khóa nộp lại. */
 export default function VerificationFinalDecisionPanel({ verificationCase, taxEvidence, onChanged }) {
   const form = useAppForm({ defaultValues: DEFAULT_VALUES })
   const [mode, setMode] = useState(null)

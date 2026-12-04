@@ -60,7 +60,6 @@ class MatchingEvaluateTests(MatchingApiBase):
     def test_rule_baseline_adds_the_rule_recommender_score(self):
         row = self.evaluate([{'jd': self.job.public_id, 'cv': 'CV-901'}], '--rule-baseline')[0]
 
-        # Tin yêu cầu ReactJS và CV khai ReactJS: luật cộng 6 điểm kỹ năng trở lên.
         self.assertGreaterEqual(row['rule_score'], 6)
 
     def test_scores_a_cv_outside_the_database_and_extra_calibration_marks(self):
@@ -87,7 +86,6 @@ class MatchingEvaluateTests(MatchingApiBase):
         payload = {
             'pairs': [{'jd': self.job.public_id, 'cv': 'TR-00-00'}],
             'cvs': [{'id': 'TR-00-00', 'language': 'vi', 'data': generated}],
-            # Mốc đặt cao tới mức mọi cosine đều quy về 0: điểm chỉ có thể giảm.
             'marks': {'strict': {'document': [0.98, 0.99], 'title': [0.98, 0.99]}},
         }
 

@@ -158,7 +158,6 @@ class CvMetadataUpdateSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=255, required=False, trim_whitespace=True)
     is_default = serializers.BooleanField(required=False)
     recruiter_searchable = serializers.BooleanField(required=False)
-    # Hồ sơ ứng tuyển (CVT-3): vị trí mục tiêu và cấp bậc mong muốn, dùng cho matching.
     position_public_id = serializers.CharField(max_length=50, required=False, allow_null=True)
     position_level = serializers.ChoiceField(
         choices=Job.PositionLevel.choices, required=False, allow_blank=True

@@ -3,7 +3,6 @@ import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import './feedback.css'
 
-/** Khối chờ tải có kích thước cố định (ảnh, ô số liệu). */
 export default function Skeleton({ width = '100%', height = 16, radius, className, style }) {
   return (
     <span
@@ -14,7 +13,6 @@ export default function Skeleton({ width = '100%', height = 16, radius, classNam
   )
 }
 
-/** Vài dòng chờ tải: dòng đầu là tiêu đề, dòng cuối ngắn hơn; `avatar` thêm ô tròn bên trái. */
 export function SkeletonText({ lines = 3, avatar = false, className, label = m.ui_loading() }) {
   const text = (
     <div className="ds-skeleton-text">
@@ -31,12 +29,6 @@ export function SkeletonText({ lines = 3, avatar = false, className, label = m.u
   )
 }
 
-/**
- * Khung chờ tải dạng tiêu đề + đoạn (+ avatar), cùng bố cục mặc định của Skeleton antd mà cổng
- * ứng viên đang dùng: dòng 16px cách 16px, dòng cuối 61%. `title` true/false hoặc độ rộng;
- * `rows` số dòng đoạn; `widths` độ rộng từng dòng (chuỗi hoặc mảng); `avatar` true hoặc
- * `{ size, shape }`.
- */
 export function SkeletonBlock({ title = true, rows, widths, avatar = false, className, label = m.ui_loading() }) {
   const hasParagraph = rows !== 0
   const lineCount = rows ?? (avatar && title ? 2 : title ? 3 : 2)
@@ -66,7 +58,6 @@ export function SkeletonBlock({ title = true, rows, widths, avatar = false, clas
   )
 }
 
-/** Ô ảnh chờ tải (khung xám có icon ảnh ở giữa); kích thước đặt bằng className. */
 export function SkeletonImage({ className }) {
   return (
     <span aria-hidden className={cx('ds-skeleton ds-skeleton--image', className)}>

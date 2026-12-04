@@ -1,11 +1,3 @@
-// Kịch bản tải ProCV cho k6 (https://k6.io). Hướng dẫn: scripts/loadtest/README.md.
-//
-//   k6 run -e BASE_URL=https://staging.procv.site scripts/loadtest/procv.js
-//
-// Ba nhóm người dùng chạy song song (mặc định 200 VU tổng): khách vãng lai 80 %,
-// ứng viên đã đăng nhập 15 %, nhà tuyển dụng 5 %. Ngưỡng đạt: p95 < 800 ms,
-// lỗi < 1 %.
-
 import http from 'k6/http'
 import ws from 'k6/ws'
 import { check, fail, group, sleep } from 'k6'
@@ -16,7 +8,6 @@ const WS_URL = BASE_URL.replace(/^http/, 'ws')
 const VUS = Number(__ENV.VUS || 200)
 const HOLD = __ENV.DURATION || '10m'
 const RAMP = __ENV.RAMP || '2m'
-// Token bất kỳ: môi trường kiểm thử dùng secret thử của reCAPTCHA (luôn hợp lệ).
 const CAPTCHA_TOKEN = __ENV.CAPTCHA_TOKEN || 'loadtest'
 const ACCOUNTS = {
   main: { email: __ENV.CANDIDATE_EMAIL, password: __ENV.CANDIDATE_PASSWORD },
@@ -24,13 +15,11 @@ const ACCOUNTS = {
 }
 const SEARCH_TERMS = ['ke toan', 'nhan vien kinh doanh', 'lap trinh', 'marketing', 'ban hang']
 const SUGGEST_PREFIXES = ['ke', 'nha', 'lap', 'mar', 'ky']
-// Hà Nội, TP.HCM, Đà Nẵng.
 const POINTS = [
   [21.028, 105.854],
   [10.776, 106.7],
   [16.054, 108.202],
 ]
-// Rehearsal để site sau Cloudflare Access: dùng service token để k6 đi qua.
 const ACCESS_HEADERS = __ENV.CF_ACCESS_CLIENT_ID
   ? {
       'CF-Access-Client-Id': __ENV.CF_ACCESS_CLIENT_ID,
@@ -58,7 +47,6 @@ export const options = {
     http_req_failed: ['rate<0.01'],
     http_req_duration: ['p(95)<800'],
     checks: ['rate>0.99'],
-    // Từng luồng chính, để biết luồng nào kéo p95 lên.
     'http_req_duration{flow:home}': ['p(95)<800'],
     'http_req_duration{flow:search}': ['p(95)<800'],
     'http_req_duration{flow:detail}': ['p(95)<800'],
@@ -100,8 +88,6 @@ export function setup() {
   return { slugs }
 }
 
-// Khách vãng lai
-
 function home() {
   group('home', () => {
     get(`${BASE_URL}/`, 'home')
@@ -125,7 +111,6 @@ function search() {
 function suggest() {
   group('suggest', () => {
     const prefix = pick(SUGGEST_PREFIXES)
-    // Gõ từng ký tự như ô tìm kiếm (client đã debounce).
     for (let length = 2; length <= prefix.length; length += 1) {
       get(`${API}/public/jobs/suggest/?q=${prefix.slice(0, length)}`, 'suggest')
     }
@@ -135,7 +120,6 @@ function suggest() {
 function detail(slugs) {
   group('detail', () => {
     const slug = pick(slugs)
-    // HTML có metadata SEO (route Django sau nginx) rồi API chi tiết như SPA gọi.
     get(`${BASE_URL}/viec-lam/${slug}`, 'detail')
     get(`${API}/public/jobs/${slug}/`, 'detail')
   })
@@ -160,7 +144,6 @@ let consentGiven = false
 
 export function visitor(data) {
   if (!consentGiven) {
-    // Cookie đồng ý Analytics: impression đi đúng đường ghi thật.
     post(
       `${API}/public/privacy/consent/`,
       { preferences: false, analytics: true, marketing: false },
@@ -177,8 +160,6 @@ export function visitor(data) {
   impressions(data.slugs)
   think()
 }
-
-// Người dùng đã đăng nhập
 
 const session = { access: '', issuedAt: 0 }
 
@@ -201,7 +182,6 @@ function signIn(portal) {
     session.access = response.json('access') || ''
     session.issuedAt = now
   } else if (now - session.issuedAt > 10 * 60 * 1000) {
-    // Access token sống 15 phút; refresh cookie nằm trong cookie jar của VU.
     const response = post(`${API}/auth/refresh/`, { portal }, 'auth')
     session.access = response.json('access') || session.access
     session.issuedAt = now
@@ -215,10 +195,8 @@ function realtime() {
     if (!value) return
     const response = ws.connect(
       `${WS_URL}/ws/notifications/?ticket=${value}`,
-      // SameOriginWebsocketGuard từ chối handshake không có Origin của site.
       { headers: { ...ACCESS_HEADERS, Origin: BASE_URL }, tags: { flow: 'websocket' } },
       (socket) => {
-        // Giữ kết nối như một tab đang mở, rồi đóng.
         socket.setTimeout(() => socket.close(), 15000 + Math.random() * 15000)
       },
     )

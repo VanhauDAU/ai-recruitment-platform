@@ -1,19 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { AttributionControl, Map as MapLibreMap, Marker, NavigationControl, prewarm, setWorkerUrl } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-// Worker của MapLibre là file .mjs riêng; Vite đóng gói nó thành asset worker để
-// đường dẫn không phụ thuộc vị trí chunk sau khi build.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { circleBounds, circlePolygon, VIETNAM_CENTER } from '@/shared/lib/geo'
 import './map.css'
 
-// File này chỉ được import qua React.lazy (MapLibre ~200 KB gzip): không vào bundle
-// khởi tạo. `mapStyle` bắt buộc, lấy từ `useBasemap()` (tile VietMap, ADR-0029).
 const RADIUS_SOURCE = 'radius'
 
 setWorkerUrl(workerUrl)
-// Giữ pool worker sống cả phiên: gỡ bản đồ rồi tạo lại ngay (StrictMode, đổi style,
-// quay lại trang) không làm style mới chờ worker đã bị huỷ.
 prewarm()
 
 function pinElement({ kind, label, count, active, title }) {
@@ -56,16 +50,12 @@ export default function MapView({
 }) {
   const containerRef = useRef(null)
   const [map, setMap] = useState(null)
-  // Sự kiện từ bản đồ (ngoài React) luôn gọi tới callback mới nhất mà không phải dựng lại ghim.
   const changeOrigin = useEffectEvent((position) => onOriginChange?.(position))
   const clickPoint = useEffectEvent((point) => onPointClick?.(point))
   const canMoveOrigin = Boolean(onOriginChange)
 
   useEffect(() => {
     let instance = null
-    // Tạo ở tick sau: lần mount thử của StrictMode bị huỷ trước khi có bản đồ, tránh
-    // tạo–gỡ–tạo liền nhau làm style của bản đồ thứ hai không bao giờ tải xong.
-    // (Không dùng requestAnimationFrame: tab ẩn sẽ không bao giờ tạo bản đồ.)
     const timer = setTimeout(() => {
       const center = origin || VIETNAM_CENTER
       instance = new MapLibreMap({
@@ -89,7 +79,6 @@ export default function MapView({
           source: RADIUS_SOURCE,
           paint: { 'line-color': '#1d4f91', 'line-width': 1.5, 'line-dasharray': [2, 2] },
         })
-        // Ghi công thu gọn thành nút (i) ngay từ đầu để không che bản đồ trên mobile.
         instance.getContainer().querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')
         setMap(instance)
       })
@@ -106,7 +95,6 @@ export default function MapView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Gốc tìm kiếm + vòng bán kính: kéo ghim gốc để đổi vị trí.
   useEffect(() => {
     if (!map) return undefined
     map.getSource(RADIUS_SOURCE)?.setData(radiusData(origin, radiusKm))
@@ -143,7 +131,6 @@ export default function MapView({
     return () => markers.forEach((marker) => marker.remove())
   }, [map, points])
 
-  // Bản đồ tổng quan (không có bán kính): khung vừa mọi ghim, kể cả gốc nếu có.
   useEffect(() => {
     if (!map || !fitPoints || !points.length) return
     const coordinates = [...points, ...(origin ? [origin] : [])].map((p) => [p.longitude, p.latitude])

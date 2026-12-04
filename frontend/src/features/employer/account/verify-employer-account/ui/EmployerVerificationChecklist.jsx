@@ -12,7 +12,6 @@ function pendingApprovalBadge(status, statusLabel) {
   return { tone: 'warning', label: m.employer_account_checklist_status_pending_header() }
 }
 
-/** Năm bước chuẩn bị hồ sơ xác thực NTD với tiến độ và trạng thái chờ duyệt. */
 export default function EmployerVerificationChecklist({ profile, onContinue }) {
   const { siteName } = useSiteSettings()
   const verificationCase = profile?.verification_case || {}

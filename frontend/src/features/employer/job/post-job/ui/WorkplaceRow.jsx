@@ -7,19 +7,15 @@ import { Button, Combobox, FormField, IconButton, Input } from '@/shared/ui/core
 import { sameId } from '../lib/location-ids'
 import WorkplacePinModal from './WorkplacePinModal'
 
-// Một nơi làm việc trong vùng: phường/xã + địa chỉ chi tiết + ghim tùy chọn (ADR-0029).
 export default function WorkplaceRow({ areaIndex, index, wards, provinceId, loading, onRemove }) {
   const { setValue, getValues } = useFormContext()
   const base = `work_areas.${areaIndex}.workplaces.${index}`
-  // Chưa cấu hình bản đồ Việt Nam thì không ghim được: tọa độ lấy từ địa chỉ/tâm phường.
   const canPin = Boolean(useBasemap())
   const [pinOpen, setPinOpen] = useState(false)
   const workplace = useWatch({ name: base }) || {}
-  // "Tất cả" (cả tỉnh) không có điểm trên bản đồ: chỉ ghim cho phường/xã cụ thể.
   const ward = workplace.location && !sameId(workplace.location, provinceId)
     ? wards.find((item) => sameId(item.id, workplace.location))
     : null
-  // Đổi phường hoặc địa chỉ thì ghim cũ không còn đúng: bỏ để hệ thống geocode lại.
   const clearPin = () => {
     if (getValues(`${base}.pin`)) setValue(`${base}.pin`, null, { shouldDirty: true })
   }

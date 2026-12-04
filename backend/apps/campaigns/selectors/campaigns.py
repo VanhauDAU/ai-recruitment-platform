@@ -31,7 +31,6 @@ from apps.jobs.models import (
 )
 from common.vietnam_time import VIETNAM_TZ, vietnam_day_start, vietnam_today
 
-# Default list order: what needs attention first, finished campaigns last.
 STATUS_DISPLAY_ORDER = (
     RecruitmentCampaign.Status.ACTIVE,
     RecruitmentCampaign.Status.PAUSED,
@@ -40,7 +39,6 @@ STATUS_DISPLAY_ORDER = (
     RecruitmentCampaign.Status.COMPLETED,
     RecruitmentCampaign.Status.CANCELLED,
 )
-# ``status=ended`` groups both terminal states in the list filter.
 ENDED_STATUS_FILTER = 'ended'
 
 
@@ -50,7 +48,6 @@ def _status_filter(status):
     return Q(status=status)
 
 
-# ``scope`` values the list offers as attention chips, counted inside the open tab.
 CAMPAIGN_ATTENTION_SCOPES = ('needs_review', 'expired_jobs')
 
 

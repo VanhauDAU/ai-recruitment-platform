@@ -6,13 +6,6 @@ import {
   uploadEmployerCompanyLogo,
 } from '@/entities/account/employer-profile'
 
-/**
- * Lưu nội dung của một thẻ: đăng ngay (trả `content_change`) hoặc, khi công ty bị
- * duyệt trước, gộp vào yêu cầu cập nhật đang mở. Ảnh đi hai bước: POST nội dung
- * kèm cờ `*_pending`, rồi tải từng ảnh vào `content_change` (hoặc
- * `content_form.request.public_id`) và đọc lại workspace.
- * `submission` là `{ changes, files: { logo?, cover?, gallery?: File[] } }`.
- */
 export function useCompanyContentSubmit() {
   const queryClient = useQueryClient()
   const setPage = (page) => queryClient.setQueryData(employerCompanyPageKeys.page, page)
@@ -35,8 +28,6 @@ export function useCompanyContentSubmit() {
 
       const target = contentChange ? { contentChange } : { updateRequest: page.content_form?.request?.public_id }
       try {
-        // Logo và ảnh bìa tải song song (server khoá thay đổi khi ghi); ảnh thư viện
-        // đi lần lượt để giữ đúng thứ tự đã chọn.
         await Promise.all(slots.map(([upload, file]) => upload(file, target)))
         for (const file of gallery) await uploadEmployerCompanyImage(file, target)
       } catch (cause) {
@@ -50,7 +41,6 @@ export function useCompanyContentSubmit() {
     },
     onSuccess: setPage,
     onError: (error) => {
-      // Trạng thái yêu cầu hoặc quyền đã đổi ở server: đọc lại để khoá form đúng.
       if (error?.mediaFailed || [403, 409].includes(error?.response?.status)) {
         queryClient.invalidateQueries({ queryKey: employerCompanyPageKeys.page })
       }

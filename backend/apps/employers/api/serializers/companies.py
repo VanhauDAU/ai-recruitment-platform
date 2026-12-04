@@ -48,8 +48,6 @@ class CompanySerializer(serializers.ModelSerializer):
     cover_image_url = serializers.SerializerMethodField()
     images = CompanyImageSerializer(many=True, read_only=True)
     primary_industry_id = serializers.SerializerMethodField()
-    # Workflow tạo công ty lưu record trước rồi mới upload logo. Cờ này cho
-    # phép API xác thực ý định mà không phải lưu trạng thái trung gian vào DB.
     logo_pending = serializers.BooleanField(write_only=True, required=False)
 
     class Meta:

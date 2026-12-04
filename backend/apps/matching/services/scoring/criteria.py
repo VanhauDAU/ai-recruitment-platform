@@ -25,7 +25,6 @@ from apps.jobs.models import Job, JobLanguageRequirement
 
 EXPERIENCE_BANDS = tuple(Job.ExperienceYears.values)
 LANGUAGE_LEVELS = tuple(JobLanguageRequirement.ProficiencyLevel.values)
-# Thứ tự cấp bậc từ thấp lên cao (khác thứ tự khai báo của `Job.PositionLevel`).
 POSITION_ORDER = (
     'intern',
     'employee',
@@ -37,12 +36,10 @@ POSITION_ORDER = (
     'director',
 )
 PREFERRED_SKILL_FACTOR = 0.5
-# Câu CV dùng để đo độ phủ yêu cầu: phần kể việc đã làm. `other` là chữ chưa
-# phân loại của PDF bố cục đảo.
 EXPERIENCE_SECTIONS = ('experience', 'projects', 'summary', 'other')
-YEARS_SCORE = {0: 100, 1: 60}  # thiếu bao nhiêu bậc → điểm; thiếu nhiều hơn → 20
+YEARS_SCORE = {0: 100, 1: 60}
 YEARS_FLOOR = 20
-POSITION_SCORE = {0: 100, 1: 70, 2: 40}  # lệch bao nhiêu bậc → điểm; lệch nhiều hơn → 10
+POSITION_SCORE = {0: 100, 1: 70, 2: 40}
 POSITION_FLOOR = 10
 
 
@@ -59,16 +56,11 @@ class MatchInput:
     cv: dict
     job: dict
     calibration: object
-    # Tên kỹ năng của tin → (cosine, câu CV gần nghĩa nhất).
     skill_hits: dict
-    # Mức liên quan 0–100 (None nếu không so được) và chi tiết các phép so.
     relevance: float | None
     relevance_detail: dict
-    # Có nhận kỹ năng viết khác tên qua câu gần nghĩa không (xem `Calibration`).
     semantic_skills: bool = False
-    # Nhóm kỹ năng thay thế nhau của tin: [(skill_id, ...)] (xem `skill_groups.py`).
     skill_groups: tuple = ()
-    # Kỹ năng CV không ghi tên nhưng cross-encoder xác nhận: {skill_id: (xác suất, câu CV)}.
     skill_evidence: dict = field(default_factory=dict)
 
 
@@ -77,7 +69,6 @@ def _skill_match(data, skill, cv_skills):
     own = cv_skills.get(skill['skill_id'])
     if own is not None:
         return {'match_type': 'exact', 'similarity': None, 'evidence': own['evidence']}
-    # Cross-encoder xác nhận một câu của CV cho thấy kỹ năng này dù CV không ghi đúng tên.
     if skill['skill_id'] in data.skill_evidence:
         probability, sentence = data.skill_evidence[skill['skill_id']]
         return {'match_type': 'semantic', 'similarity': probability, 'evidence': sentence}
@@ -92,9 +83,6 @@ def skills(data):
     if not job_skills:
         return Component('skills', status='not_required')
     cv_skills = {skill['skill_id']: skill for skill in data.cv['skills']}
-    # Đơn vị chấm: một kỹ năng đứng riêng, hoặc một nhóm kỹ năng thay thế nhau (số
-    # thứ tự nhóm tính từ 1). Nhóm nặng bằng kỹ năng nặng nhất của nó và đạt khi CV
-    # có ít nhất một kỹ năng trong nhóm.
     group_of = {
         skill_id: number
         for number, members in enumerate(data.skill_groups, start=1)
@@ -114,7 +102,6 @@ def skills(data):
     total = sum(weights.values())
     earned = sum(weight for unit, weight in weights.items() if unit in satisfied)
     matched = [{**row, **match} for _, row, match in rows if match is not None]
-    # Kỹ năng CV không có nhưng nhóm của nó đã đạt nhờ kỹ năng khác thì không phải là thiếu.
     missing = [row for unit, row, match in rows if match is None and unit not in satisfied]
     job_ids = {skill['skill_id'] for skill in data.job['skills']}
     extra = [
@@ -122,8 +109,6 @@ def skills(data):
         for skill in data.cv['skills']
         if skill['counted'] and skill['skill_id'] not in job_ids
     ]
-    # Tin có yêu cầu kỹ năng mà CV không thể hiện thì là 0 điểm, không phải
-    # "thiếu dữ liệu": chấm theo những gì CV viết.
     detail = {
         'matched': matched,
         'missing': missing,
@@ -146,8 +131,6 @@ def experience(data):
     months, band = data.cv['experience']['months'], data.job['experience']['band']
     years = _years_score(band, months) if band and months is not None else None
     relevance = data.relevance
-    # Số năm chỉ có nghĩa khi đúng loại công việc: Y được nhân với mức liên quan
-    # R/100, nên bốn năm kế toán không đem lại điểm số năm cho tin lập trình.
     relevant_years = (
         years * relevance / 100 if years is not None and relevance is not None else years
     )
@@ -197,7 +180,7 @@ def _language_score(required_level, own):
     if not required_level:
         return 100
     if not own['level']:
-        return 50  # CV có ngôn ngữ nhưng không ghi mức
+        return 50
     gap = LANGUAGE_LEVELS.index(required_level) - LANGUAGE_LEVELS.index(own['level'])
     return {0: 100, 1: 50}.get(max(gap, 0), 0)
 

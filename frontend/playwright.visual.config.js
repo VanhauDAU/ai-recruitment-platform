@@ -1,10 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// So ảnh giao diện ứng viên trước/sau khi chuyển khỏi antd (ADR mới, đợt 2). Chạy tay, không
-// thuộc CI: cần dev server có proxy /api tới backend local để ghi HAR lần đầu.
-//   VISUAL_RECORD=1 npx playwright test -c playwright.visual.config.js --update-snapshots
-//   npx playwright test -c playwright.visual.config.js
-// VISUAL_STRICT=1 đặt ngưỡng 0 để báo đúng tỉ lệ điểm ảnh lệch của từng trang.
 const baseURL = process.env.VISUAL_BASE_URL || 'http://localhost:5193'
 
 export default defineConfig({

@@ -12,7 +12,6 @@ export function useConversation(portal, conversationId) {
   })
 }
 
-/** Put a message the API returned (interview card…) into its cached thread. */
 export function storeThreadMessage(queryClient, portal, conversationId, message) {
   if (!message?.seq) return
   queryClient.setQueryData(

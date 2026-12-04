@@ -12,7 +12,6 @@ const subjectName = (account) => (account.is_deleted
   : (account.full_name || m.admin_privacy_unnamed()))
 const roleLabel = (account) => (account.role === 'employer' ? m.admin_privacy_role_employer() : m.admin_privacy_role_candidate())
 
-/** Một mục trong Sheet chi tiết: tiêu đề nhỏ + nội dung, ngăn cách bằng khoảng trắng thay vì khung lồng nhau. */
 export function DetailSection({ title, actions, children }) {
   return (
     <section className="grid gap-3">
@@ -33,7 +32,6 @@ export function NoteBox({ children }) {
   )
 }
 
-/** Tóm tắt đầu Sheet: loại, trạng thái, chủ thể và tiến độ so với hạn 72 giờ. */
 export function DetailSummary({ detail, account }) {
   const sla = computeSlaState(detail)
   const KindIcon = detail.kind === 'erasure' ? Trash2Icon : DownloadIcon

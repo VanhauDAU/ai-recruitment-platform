@@ -2,7 +2,6 @@ import { CheckIcon, Undo2Icon, XIcon } from 'lucide-react'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { DescriptionList, IconButton } from '@/shared/ui/core'
 
-/** Nút kết luận theo trạng thái báo cáo: chờ xử lý thì xác nhận/bác, đã xác nhận thì gỡ. */
 export function ReportActions({ report, onDecide, busy }) {
   if (report.status === 'pending') {
     return (
@@ -26,7 +25,6 @@ export function ReportActions({ report, onDecide, busy }) {
   return '—'
 }
 
-/** Dòng mở rộng: kết luận gần nhất của báo cáo. */
 export function ReportResolution({ report }) {
   return (
     <DescriptionList

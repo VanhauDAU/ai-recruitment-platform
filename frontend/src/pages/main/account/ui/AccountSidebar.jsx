@@ -3,12 +3,8 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { CANDIDATE_MENU, findGroupKeyByPath } from '@/entities/account/account'
 
-// Sidebar trái của layout tài khoản: accordion CHỈ MỞ 1 NHÓM một lúc (mở nhóm
-// này thì nhóm kia tự đóng), có animation, hover và trạng thái active theo
-// route hiện tại. Dữ liệu menu dùng chung với dropdown avatar trên header.
 export default function AccountSidebar({ onNavigate }) {
   const { pathname } = useLocation()
-  // Mặc định mở nhóm chứa trang đang xem; vào lại trang khác thì mở nhóm đó.
   const [openKey, setOpenKey] = useState(() => findGroupKeyByPath(pathname) || CANDIDATE_MENU[0].key)
 
   const [openedFor, setOpenedFor] = useState(pathname)
@@ -48,8 +44,6 @@ function SidebarGroup({ group, open, activePath, onToggle, onNavigate }) {
         aria-expanded={open}
         className="flex w-full cursor-pointer items-center gap-2.5 px-3 py-3 text-left text-slate-900 transition-colors duration-200 hover:bg-slate-50 sm:gap-3 sm:px-4 sm:py-3.5"
       >
-        {/* Icon giữ màu thương hiệu khi nhóm đang chứa trang active để làm dấu
-            nhận biết; phần TEXT luôn màu đen theo yêu cầu. */}
         <span className={`text-lg ${hasActiveChild ? 'text-[var(--brand-primary)]' : 'text-slate-400'}`}>
           {group.icon}
         </span>
@@ -62,7 +56,6 @@ function SidebarGroup({ group, open, activePath, onToggle, onNavigate }) {
         />
       </button>
 
-      {/* Animation mượt: grid-rows 0fr -> 1fr, không cần đo chiều cao nội dung. */}
       <div className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
         <div className="overflow-hidden">
           <ul className="pb-2">
@@ -79,9 +72,6 @@ function SidebarGroup({ group, open, activePath, onToggle, onNavigate }) {
 }
 
 function SidebarItem({ item, active, onNavigate }) {
-  // Text menu luôn màu đen; active nhận biết bằng nền brand-soft + thanh dọc trái.
-  // Dùng `!text-slate-900` vì item là thẻ <a> (Link), nếu không sẽ bị màu link
-  // mặc định của AntD đè lên.
   const base = 'relative flex w-full items-center py-2 pl-10 pr-3 text-left text-sm !text-slate-900 transition-colors duration-200 sm:pl-12 sm:pr-4'
   return (
     <Link

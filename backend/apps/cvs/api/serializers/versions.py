@@ -14,8 +14,6 @@ class CvVersionSerializer(serializers.ModelSerializer):
         source='parent_version.public_id', read_only=True
     )
     assets = serializers.SerializerMethodField()
-    # True when this snapshot is an uploaded file: readers show that file, not
-    # the (empty) structured document. The storage key itself is never exposed.
     has_source_file = serializers.SerializerMethodField()
 
     class Meta:

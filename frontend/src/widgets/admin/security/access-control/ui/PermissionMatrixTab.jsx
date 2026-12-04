@@ -28,7 +28,6 @@ const COLUMNS = [
   },
 ]
 
-/** Ai dùng được endpoint nào trong API quản trị — sinh từ chính code backend. */
 export default function PermissionMatrixTab() {
   const [query, setQuery] = useState('')
   const [onlySuperuser, setOnlySuperuser] = useState(false)

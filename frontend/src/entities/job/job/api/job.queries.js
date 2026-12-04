@@ -10,12 +10,9 @@ import {
 } from './job.api'
 import { jobKeys } from './job.keys'
 
-// Danh mục công khai đổi chậm: giữ tươi 5 phút cho mọi nơi dùng (bộ lọc, form tin,
-// header, thông báo việc); số liệu thị trường 1 phút. Nơi dùng vẫn có thể ghi đè staleTime.
 const CATALOG_STALE_TIME = 5 * 60 * 1000
 const STATS_STALE_TIME = 60 * 1000
 
-/** `useQuery({ ...jobQueries.categories(), select })` — một khóa, một cache cho cả ứng dụng. */
 export const jobQueries = {
   detail: (slug) => queryOptions({ queryKey: jobKeys.detail(slug), queryFn: () => getJobDetail(slug) }),
   categories: () => queryOptions({ queryKey: jobKeys.categories, queryFn: () => getJobCategories(), staleTime: CATALOG_STALE_TIME }),

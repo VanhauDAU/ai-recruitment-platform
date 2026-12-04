@@ -1,5 +1,3 @@
-// Tách chữ thuần thành đoạn chữ/đường link. Không bao giờ dựng HTML: UI render
-// từng đoạn thành text node hoặc <a>, nên nội dung tin không thể chèn thẻ.
 const URL_PATTERN = /\b((?:https?:\/\/|www\.)[^\s<>"']+)/gi
 const TRAILING_PUNCTUATION = /[.,!?;:)\]}'"…]+$/
 

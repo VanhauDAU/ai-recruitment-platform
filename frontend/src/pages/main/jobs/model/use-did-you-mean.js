@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getJobSearchSuggestions, jobKeys } from '@/entities/job/job'
 
-/** Từ khóa gần nhất (sửa lỗi gõ) khi tìm kiếm không ra tin nào; null nếu không cần. */
 export default function useDidYouMean({ keyword, searchBy, empty }) {
   const query = keyword.trim()
   const { data } = useQuery({

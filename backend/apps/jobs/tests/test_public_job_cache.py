@@ -53,7 +53,6 @@ class PublicJobCacheTests(APITestCase):
         with CaptureQueriesContext(connection) as cached:
             second = self.client.get(reverse('job-list'))
         self.assertEqual(first.content, second.content)
-        # Chỉ còn truy vấn của middleware chung; danh sách, đếm và huy hiệu không chạy lại.
         self.assertLessEqual(len(cached), 1)
         self.assertGreater(len(uncached), len(cached) + 3)
         self.assertNotIn('public', second.get('Cache-Control', ''))

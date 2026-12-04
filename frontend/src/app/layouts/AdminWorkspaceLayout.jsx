@@ -60,7 +60,6 @@ const ICONS = {
 }
 const USERS_SUMMARY_PARAMS = { scope: 'users' }
 
-/** Một mục của cây menu quản trị (đã gắn số hàng chờ) → mục NavMenu; số chỉ đỏ khi có việc quá hạn. */
 function toNavItem(node) {
   return {
     key: node.key,
@@ -76,7 +75,6 @@ function toNavItem(node) {
   }
 }
 
-/** Mục cấp một của menu; một gạch ngang ngăn giữa các khối `section` (tổng quan · dữ liệu · hệ thống). */
 function toNavItems(nodes) {
   return nodes.flatMap((node, index) => {
     const previous = nodes[index - 1]
@@ -85,7 +83,6 @@ function toNavItems(nodes) {
   })
 }
 
-/** Badge hàng chờ: socket báo đổi thì làm mới ngay, polling chỉ là dự phòng khi socket đóng. */
 function useQueueBadges(navigation, enabled) {
   useAdminQueueRealtime(enabled)
   const live = useRealtimeOpen()
@@ -102,7 +99,6 @@ function useQueueBadges(navigation, enabled) {
     enabled,
     ...poll,
   })
-  // Duyệt/từ chối xong thì badge cập nhật ngay, không chờ lượt làm mới kế tiếp.
   const queryClient = useQueryClient()
   const mutating = useIsMutating()
   const wasMutating = useRef(false)
@@ -119,11 +115,6 @@ function useQueueBadges(navigation, enabled) {
   return { navigation: withCounts, queueSummary: queueSummary.data }
 }
 
-/**
- * Khung cổng quản trị trên AppShell (như workspace NTD): menu theo quyền kèm số hàng chờ, thanh
- * trên (tìm trang ⌘K, tạo mới, chuông hàng chờ, tài khoản) và dải thông báo hệ thống. Tiêu đề,
- * nút quay lại và hành động chính của từng trang do chính trang đặt trong PageHeader.
- */
 export default function AdminWorkspaceLayout() {
   const { user, logout } = useSession()
   const adminAccess = useAdminAccess(user)
@@ -134,7 +125,6 @@ export default function AdminWorkspaceLayout() {
     [adminAccess],
   )
   const { navigation, queueSummary } = useQueueBadges(baseNavigation, isAdmin)
-  // Sidebar ẩn hàng chờ trống; ⌘K vẫn tìm được mọi trang.
   const sidebarNavigation = useMemo(() => hideEmptyGroups(navigation), [navigation])
   const navItems = useMemo(() => toNavItems(sidebarNavigation), [sidebarNavigation])
   const destinations = useMemo(() => flattenAdminNavigation(navigation), [navigation])

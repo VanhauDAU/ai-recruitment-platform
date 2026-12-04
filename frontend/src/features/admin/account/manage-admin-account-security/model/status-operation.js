@@ -29,7 +29,6 @@ export function effectDescription(operation, account) {
   return 'Tài khoản được đăng nhập lại. Chỉ policy hold tạm thời được gỡ; tài nguyên hết hạn hoặc đã đóng vẫn giữ nguyên.'
 }
 
-/** Destructive operations get the danger tone; reopening does not. */
 export function operationTone(operation) {
   if (operation?.kind === 'sessions') return 'danger'
   if (operation?.kind === 'status' && operation.status !== 'active' && operation.beforeStatus !== 'banned') {
@@ -38,7 +37,6 @@ export function operationTone(operation) {
   return 'default'
 }
 
-/** Button label: the verb of the operation. */
 export function operationSubmitLabel(operation) {
   if (operation?.kind === 'sessions') return 'Thu hồi phiên'
   if (operation?.kind === 'resource-hold') return 'Gỡ giữ tài nguyên'

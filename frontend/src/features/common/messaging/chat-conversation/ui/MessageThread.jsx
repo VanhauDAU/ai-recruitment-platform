@@ -19,7 +19,6 @@ import MessageContent, { CARD_KINDS } from './MessageContent'
 import { ReactionBadge, ReactionPicker } from './MessageReactions'
 import RecallButton from './RecallButton'
 
-// Cách đáy dưới ngưỡng này thì tin mới tự cuộn xuống; xa hơn là người dùng đang đọc lại.
 const STICK_THRESHOLD_PX = 120
 
 function MessageStatus({ message, seen, onRetry }) {
@@ -47,12 +46,6 @@ function Welcome({ conversation }) {
   )
 }
 
-/**
- * Message history of one conversation: day separators, bubbles grouped by side,
- * cards by kind, older pages when scrolling up (position kept), "Đã xem" under my
- * last read message, reactions (picker beside each delivered bubble while the
- * conversation is open), unsend on my bubble for 60 seconds. Mount with `key={conversation.public_id}` to reset scroll.
- */
 export default function MessageThread({ portal, conversation, typing = false, renderCvActions, renderInterviewActions, ref }) {
   const conversationId = conversation.public_id
   const thread = useConversationThread(portal, conversationId)
@@ -70,7 +63,6 @@ export default function MessageThread({ portal, conversation, typing = false, re
 
   useMarkRead(portal, conversationId, messages)
   useEffect(() => setActiveConversation(conversationId), [conversationId])
-  // Tin đến trong hội thoại đang mở có tiếng nhẹ (useConnectUnreadCount) khi người dùng đã chạm/gõ.
   useEffect(unlockSoundOnInteraction, [])
   useIntersection(topRef, thread.loadOlder, { rootRef: scrollRef, enabled: thread.hasMore && !thread.loadingOlder })
 
@@ -89,8 +81,6 @@ export default function MessageThread({ portal, conversation, typing = false, re
     layoutRef.current = { firstSeq: first, lastKey, height: element.scrollHeight }
   }, [messages, typing])
 
-  // Bàn phím điện thoại mở hoặc ô soạn tin giãn ra làm khung hẹp lại mà scrollTop giữ nguyên:
-  // tin mới nhất bị đẩy khuất dưới đáy. Đang bám đáy thì bám tiếp.
   useEffect(() => {
     const element = scrollRef.current
     if (!element || typeof ResizeObserver === 'undefined') return undefined
@@ -101,7 +91,6 @@ export default function MessageThread({ portal, conversation, typing = false, re
     return () => observer.disconnect()
   }, [])
 
-  // Ô soạn tin gọi khi được chạm vào: đưa về tin mới nhất như các ứng dụng chat.
   useImperativeHandle(ref, () => ({
     scrollToLatest() {
       const element = scrollRef.current
@@ -111,8 +100,6 @@ export default function MessageThread({ portal, conversation, typing = false, re
     },
   }), [])
 
-  // Chỉ thôi bám đáy khi người dùng thật sự cuộn lên (scrollTop giảm). Khung hẹp lại vì bàn phím
-  // giữ nguyên scrollTop nhưng sự kiện scroll có thể đến trước ResizeObserver với khoảng hở lớn.
   const handleScroll = () => {
     const element = scrollRef.current
     const top = element.scrollTop
@@ -153,7 +140,6 @@ export default function MessageThread({ portal, conversation, typing = false, re
                 </Fragment>
               )
             }
-            // Tin đã thu hồi/xóa chỉ còn một dòng chữ trong bong bóng, kể cả khi vốn là thẻ.
             const gone = message.recalled || message.erased
             const card = CARD_KINDS.has(message.kind) && !gone
             const time = <time className="pc-msg__time" dateTime={message.created_at}>{formatClockTime(message.created_at)}</time>
@@ -190,7 +176,6 @@ export default function MessageThread({ portal, conversation, typing = false, re
               <Fragment key={key}>
                 {separator}
                 {message.mine ? bubble : (
-                  // Tin bên kia: avatar ở tin đầu mỗi cụm, các tin sau chừa chỗ cho thẳng hàng.
                   <div className={`pc-msg-row${grouped ? ' pc-msg-row--grouped' : ''}`}>
                     {grouped
                       ? <span className="pc-msg-row__spacer" aria-hidden />

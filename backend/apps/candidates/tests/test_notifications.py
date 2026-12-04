@@ -112,7 +112,6 @@ class CandidateNotificationServiceTests(TestCase):
 
     @override_settings(EMAIL_FROM_ADDRESS='no-reply@procv.site')
     def test_recruiter_notice_is_sent_under_a_legally_represented_company(self):
-        # Mỗi thông báo một email riêng, không giãn cách: chỉ kiểm người gửi.
         SiteSetting.objects.create(key='candidate_notification_email_cooldown_hours', value=0)
         verified = make_company(make_employer('owner-a@example.com'), name='Panda')
         add_recruiter(verified)
@@ -198,7 +197,6 @@ class CandidateNotificationServiceTests(TestCase):
             pending_candidate_notification_email_ids(now=timezone.now() + timedelta(hours=1)), []
         )
 
-        # Hết giãn cách: lượt quét gửi một email gom cả hai.
         CandidateNotification.objects.filter(pk=first.pk).update(
             email_started_at=timezone.now() - timedelta(hours=3, minutes=1)
         )

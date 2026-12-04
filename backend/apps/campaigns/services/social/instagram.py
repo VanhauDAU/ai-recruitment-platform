@@ -13,13 +13,10 @@ from .meta_graph import TRANSIENT_ERROR_CODES, MetaGraphProvider
 
 class InstagramProvider(MetaGraphProvider):
     network = INSTAGRAM
-    # business_management: without it Pages in a business portfolio come back
-    # without their linked instagram_business_account (seen 2026-11-20).
     scopes = (
         'business_management,pages_show_list,pages_read_engagement,'
         'instagram_basic,instagram_content_publish,instagram_manage_contents'
     )
-    # Code 9 is the 24-hour publishing limit: waiting and retrying is the fix.
     transient_error_codes = TRANSIENT_ERROR_CODES | {9}
 
     def list_accounts(self, user_token):

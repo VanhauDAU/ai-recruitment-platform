@@ -22,9 +22,6 @@ class CandidateBlock(models.Model):
         FAKE_PROFILE = 'fake_profile', gettext_lazy('Hồ sơ giả mạo')
         OTHER = 'other', gettext_lazy('Lý do khác')
 
-    # Mass-apply signal: a candidate applying to this many of one company's
-    # jobs within the window is suggested for blocking (match score will
-    # refine it later).
     MASS_APPLY_WINDOW_DAYS = 14
     MASS_APPLY_MIN_JOBS = 5
 
@@ -40,11 +37,10 @@ class CandidateBlock(models.Model):
     )
     reason = models.CharField(max_length=20, choices=Reason.choices)
     note = models.TextField(blank=True)
-    # The application the recruiter acted from; display context only.
     source_application = models.ForeignKey(
         'applications.Application', on_delete=models.SET_NULL, null=True, related_name='+'
     )
-    expires_at = models.DateTimeField(null=True, blank=True)  # NULL: until lifted
+    expires_at = models.DateTimeField(null=True, blank=True)
     lifted_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

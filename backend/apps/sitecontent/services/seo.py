@@ -7,7 +7,6 @@ from common.storage.media import media_url_from_value
 from ..models import SiteSetting
 from .cache_keys import SEO_SETTINGS_CACHE_KEY
 
-# Phải khớp default trong seed_data/settings.json (test hợp đồng kiểm tra).
 SEO_SETTING_DEFAULTS = {
     'site_name': 'ProCV',
     'brand_logo_url': '/images/logo/logo-full.webp',

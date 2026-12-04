@@ -1,9 +1,6 @@
 import layouts from './cv-layouts.json'
 import { getOrderedItems } from './layout'
 
-// Registry layout dùng chung với backend (backend/apps/cv_templates/domain/layouts.json;
-// cv-layouts.test.js giữ hai bản giống nhau). Mọi layout render bằng một renderer
-// chung nên thêm layout chỉ cần thêm dữ liệu, không thêm component.
 export const DEFAULT_LAYOUT_KEY = 'single_column_v1'
 
 export const RENDERER_CONTRACTS = Object.freeze(Object.fromEntries(
@@ -58,8 +55,6 @@ function paginateMeasuredRegion(region, measurements, capacityOf) {
   const capacity = () => capacityOf(pages.length - 1)
   for (const section of region.sections) {
     const sectionHeight = Number(sectionHeights[section.instance_id])
-    // Section đã đo (kể cả 0 khi bản in ẩn vì trống): item vắng trong DOM là item
-    // trống bị ẩn khi in, cao 0 — không ước lượng thành khoảng trống thừa.
     const sectionMeasured = Number.isFinite(sectionHeight) && sectionHeight >= 0
     const measuredItems = section.items.map((item) => {
       const height = Number(itemHeights[`${section.instance_id}:${item.item_id}`])
@@ -109,8 +104,6 @@ function paginateMeasuredRegion(region, measurements, capacityOf) {
   return pages
 }
 
-// Nội dung chỉ chảy sang trang sau ở hàng cuối (thân CV). Các hàng phía trên
-// (header) chỉ nằm ở trang 1 và chiếm `firstPageReserved` của sức chứa trang 1.
 export function paginateMeasuredProjection(projection, measurements = {}, capacity = {}) {
   const pageCapacity = capacity.page || 900
   const reserved = capacity.firstPageReserved || 0

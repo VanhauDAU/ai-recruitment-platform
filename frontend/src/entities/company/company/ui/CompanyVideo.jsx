@@ -4,10 +4,6 @@ import { m } from '@/shared/config/i18n'
 
 const PROVIDER_LABELS = { youtube: 'YouTube', vimeo: 'Vimeo' }
 
-/**
- * Mặt tiền nhấp-để-tải: trang không tải iframe (và cookie, script của nhà cung
- * cấp) cho tới khi người xem bấm phát. `video` đã được `companyVideoEmbed` kiểm.
- */
 export default function CompanyVideo({ video, title }) {
   const [playing, setPlaying] = useState(false)
   const provider = PROVIDER_LABELS[video.provider]

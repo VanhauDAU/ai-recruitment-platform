@@ -1,10 +1,6 @@
 import { cx } from '@/shared/lib/cx'
 import './display.css'
 
-/**
- * Cặp nhãn–giá trị (thay Descriptions). `items`: `[{ key, label, value, full? }]`; mục có
- * value rỗng bị bỏ qua trừ khi truyền `emptyValue`. `layout="inline"` đặt nhãn bên trái.
- */
 export default function DescriptionList({ items = [], columns = 1, layout = 'stacked', emptyValue, className }) {
   const visible = items.filter((item) => item && (emptyValue !== undefined || (item.value !== null && item.value !== undefined && item.value !== '')))
   return (

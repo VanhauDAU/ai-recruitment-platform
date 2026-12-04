@@ -5,10 +5,6 @@ import { Button, Dialog } from '@/shared/ui/core'
 
 const BUTTON = '!h-11 !rounded-full !font-bold sm:!h-12'
 
-/**
- * Xác nhận trước khi bật hoặc tắt gợi ý việc làm bằng AI.
- * `mode` là trạng thái muốn chuyển tới: 'enable' hoặc 'disable'.
- */
 export default function AiRecommendationConfirmModal({ mode, saving = false, onCancel, onConfirm }) {
   const { siteName } = useSiteSettings()
   const enabling = mode === 'enable'

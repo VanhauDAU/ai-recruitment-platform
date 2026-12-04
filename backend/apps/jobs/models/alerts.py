@@ -263,7 +263,6 @@ class CandidateJobDigest(models.Model):
         if not self.public_id:
             self.public_id = generate_public_id('jdi')
         if not self.message_id:
-            # Phần sau @ theo tên miền của site để Message-ID thuộc domain gửi thư.
             domain = urlsplit(settings.FRONTEND_URL).hostname or 'localhost'
             self.message_id = f'<job-alert.{self.public_id}@{domain}>'
         super().save(*args, **kwargs)

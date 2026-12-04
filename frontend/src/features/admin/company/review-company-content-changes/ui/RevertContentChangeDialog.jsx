@@ -3,10 +3,6 @@ import { Checkbox, FormField } from '@/shared/ui/core'
 import ActionDialog from '@/shared/ui/confirm-action/ActionDialog'
 import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 
-/**
- * Hoàn tác một thay đổi nội dung kèm lý do; có thể bật duyệt trước cho công ty cùng lúc.
- * Nơi dùng đặt `key` theo thay đổi nên mỗi lần mở là một form mới.
- */
 export default function RevertContentChangeDialog({ change, loading, onCancel, onSubmit }) {
   const form = useAppForm({ defaultValues: { reason: '', require_review: false } })
   return (

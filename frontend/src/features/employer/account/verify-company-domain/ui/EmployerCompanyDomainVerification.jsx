@@ -35,7 +35,6 @@ function methodLabel(method) {
   return 'DNS TXT'
 }
 
-// Gửi yêu cầu quản trị viên xác minh thủ công khi không sửa được DNS.
 function ManualReviewForm({ claim, busy, onCancel, onSubmit }) {
   const [reason, setReason] = useState('')
   async function submit() {
@@ -146,7 +145,6 @@ function DomainClaimCard({ claim, challenge, busy, onVerify, onRotate, onManualR
   )
 }
 
-/** Xác minh tên miền công ty bằng bản ghi DNS TXT (hoặc nhờ quản trị viên xác minh thủ công). */
 export default function EmployerCompanyDomainVerification({ className = '', companyLinked }) {
   const queryClient = useQueryClient()
   const [challenges, setChallenges] = useState({})

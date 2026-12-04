@@ -16,7 +16,6 @@ function weekHint(summary) {
   return m.employer_workspace_dash_week_change_none()
 }
 
-/** Bốn chỉ số cần theo dõi hằng ngày, mỗi ô một dòng phụ nói việc cần làm hoặc xu hướng. */
 export default function DashboardStats({ summary = {} }) {
   const items = [
     {

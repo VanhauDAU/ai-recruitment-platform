@@ -35,9 +35,6 @@ class SeoMetadata:
     locale: str = 'vi_VN'
     google_site_verification: str = ''
     structured_data: tuple[dict, ...] = ()
-    # Ảnh LCP mà SPA chỉ biết sau khi tải JS + gọi API: preload để trình duyệt tải
-    # song song với bundle. `preload_image_media` giới hạn theo media query khi ảnh
-    # chỉ hiện ở một số kích thước màn hình.
     preload_image_url: str = ''
     preload_image_media: str = ''
 
@@ -62,7 +59,6 @@ def truncate_text(value, limit=160):
 def _fetch_frontend_shell(url, _cache_bucket):
     request = Request(url, headers={'User-Agent': 'ProCV-SEO-Shell/1.0'})
     try:
-        # url là FRONTEND_SHELL_URL do vận hành cấu hình (http://web:8080/), không từ request.
         with urlopen(request, timeout=settings.FRONTEND_SHELL_TIMEOUT_SECONDS) as response:  # nosec B310
             content_type = response.headers.get_content_charset() or 'utf-8'
             return response.read().decode(content_type)

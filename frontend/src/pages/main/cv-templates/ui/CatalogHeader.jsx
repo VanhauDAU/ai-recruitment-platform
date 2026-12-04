@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 const HERO_IMAGE = '/images/cv-templates/procv-mascot-list-cv.webp'
 
 export default function CatalogHeader({ activeCategory, localeLabel, year, subtitle }) {
-  // Xác định xem danh mục có thuộc nhóm style hay ngành nghề
   const isPosition = activeCategory?.category_type === 'position' || activeCategory?.slug?.includes('it') || activeCategory?.slug?.includes('marketing')
   const groupLabel = isPosition ? 'Mẫu CV theo ngành nghề' : 'Mẫu CV theo style'
   
@@ -11,7 +10,6 @@ export default function CatalogHeader({ activeCategory, localeLabel, year, subti
   
   return (
     <header className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-      {/* Cột trái: breadcrumb + tiêu đề + caption */}
       <div className="flex-1">
         <nav
           aria-label="Breadcrumb"
@@ -50,7 +48,6 @@ export default function CatalogHeader({ activeCategory, localeLabel, year, subti
         </p>
       </div>
 
-      {/* Cột phải: ảnh mascot */}
       <div className="hidden shrink-0 lg:block">
         <img
           src={HERO_IMAGE}
@@ -58,7 +55,6 @@ export default function CatalogHeader({ activeCategory, localeLabel, year, subti
           width={152}
           height={112}
           className="h-28 w-auto object-contain"
-          // Ảnh nền trắng: multiply để hòa vào nền xám của trang.
           style={{ mixBlendMode: 'multiply' }}
           loading="lazy"
         />

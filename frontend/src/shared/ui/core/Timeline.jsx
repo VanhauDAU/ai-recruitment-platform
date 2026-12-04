@@ -1,7 +1,6 @@
 import { cx } from '@/shared/lib/cx'
 import './display.css'
 
-/** Dòng thời gian (lịch sử trạng thái, hoạt động). `items`: `[{ key, title, time?, description?, tone?, icon? }]`. */
 export default function Timeline({ items = [], className }) {
   return (
     <ol className={cx('ds-timeline', className)}>

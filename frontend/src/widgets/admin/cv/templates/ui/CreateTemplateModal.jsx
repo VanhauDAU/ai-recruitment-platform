@@ -15,8 +15,6 @@ import LayoutPicker from './LayoutPicker'
 
 const DEFAULTS = { display_name_vi: '', display_name_en: '', renderer_key: DEFAULT_LAYOUT_KEY }
 
-// Tạo mẫu chỉ cần tên hai ngôn ngữ và bố cục; backend dựng sẵn các mục và bảng
-// màu nên mẫu xem trước được ngay ở trang chỉnh sửa.
 export default function CreateTemplateModal({ open, onClose }) {
   const formId = useId()
   const form = useAppForm({ defaultValues: DEFAULTS })

@@ -2,7 +2,6 @@ import { m } from '@/shared/config/i18n'
 import { Button } from '@/shared/ui/core'
 import { useCvExport } from '../model/use-cv-export'
 
-/** "Tải PDF" on a builder CV card: the PDF is rendered on request. */
 export default function SharedCvExport({ conversation, message }) {
   const { exportPdf, exporting } = useCvExport(conversation.public_id, message)
   return (

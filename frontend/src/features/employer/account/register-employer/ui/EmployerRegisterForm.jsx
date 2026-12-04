@@ -27,11 +27,6 @@ function StepTitle({ step, title, description }) {
   )
 }
 
-/**
- * Form đăng ký NTD hai bước. Trang ghép các khối dùng chung: `consentFields` (đồng ý điều
- * khoản), `detailsFields` (thông tin người đăng ký) và `renderSocial({ disabled,
- * onBeforeRedirect })` (đăng ký bằng Google, chỉ mở khi đã đồng ý điều khoản).
- */
 export default function EmployerRegisterForm({ consentFields, detailsFields, renderSocial }) {
   const registration = useRegisterEmployer()
   const { form, step } = registration
@@ -92,8 +87,6 @@ export default function EmployerRegisterForm({ consentFields, detailsFields, ren
                     prefix={<MailIcon aria-hidden />}
                     placeholder="hr@congty.vn"
                     onBlur={() => {
-                      // Ô tự focus trên desktop: rời ô trống (bấm "Quy định", Google…) chưa báo
-                      // lỗi bắt buộc; ô trống chỉ báo khi bấm "Tiếp tục".
                       if (field.value) field.onBlur()
                       registration.checkEmail()
                     }}

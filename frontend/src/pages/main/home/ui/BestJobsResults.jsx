@@ -38,8 +38,6 @@ export default function BestJobsResults({ animKey, jobs, loading, pageSize = BES
   const navigate = useNavigate()
   const { isAuthenticated } = useSession()
   const { promptLogin } = useLoginPrompt()
-  // Dùng chung kho "việc làm đã lưu" với trang danh sách/nút nổi để trạng thái tim
-  // và badge luôn khớp.
   const { savedIds, pendingJobIds, toggle } = useSavedJobs()
   const [preview, setPreview] = useState({ jobId: null, anchor: null })
   const previewTimer = useRef(null)
@@ -102,7 +100,6 @@ export default function BestJobsResults({ animKey, jobs, loading, pageSize = BES
             className="relative h-full"
             onMouseLeave={() => closePreview(160)}
           >
-            {/* Thẻ là <a>: reset của antd (ngoài layer) xóa nền utility thường nên phải dùng `!bg-`. */}
             <Link
               to={jobDetailPath(job)}
               {...newTab}
@@ -121,7 +118,6 @@ export default function BestJobsResults({ animKey, jobs, loading, pageSize = BES
                 )}
               </div>
 
-              {/* Một cột cạnh logo: không chừa khoảng trống dưới logo, thẻ thấp hơn. */}
               <div className="flex min-w-0 flex-1 flex-col">
                 {hasLabels && (
                   <div data-best-job-labels className="mb-0.5 flex flex-wrap items-center gap-1">
@@ -176,7 +172,6 @@ export default function BestJobsResults({ animKey, jobs, loading, pageSize = BES
           </JobImpressionBoundary>
         )
       })}
-      {/* Trang cuối ít tin hơn: giữ đủ ô để lưới không thấp đi khi tự lật trang. */}
       {fillPage && Array.from({ length: Math.max(0, pageSize - jobs.length) }).map((_, index) => (
         <div key={`filler-${index}`} className="best-job-card-filler" aria-hidden="true" />
       ))}

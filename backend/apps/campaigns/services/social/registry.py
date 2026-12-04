@@ -9,9 +9,6 @@ def is_live(network):
     return network in settings.CAMPAIGN_SOCIAL_LIVE_NETWORKS
 
 
-# Settings that pin a network's redirect URI to the one registered with it.
-# Threads and LinkedIn only accept HTTPS, so a local setup registers
-# ``https://localhost...`` here while the app itself runs on HTTP.
 REDIRECT_URI_SETTINGS = {
     FACEBOOK_PAGE: 'FACEBOOK_OAUTH_REDIRECT_URI',
     THREADS: 'THREADS_OAUTH_REDIRECT_URI',

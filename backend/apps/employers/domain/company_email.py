@@ -4,7 +4,6 @@
 tên miền doanh nghiệp mà không tạo phụ thuộc chéo giữa các app.
 """
 
-# Những miền email công khai không bao giờ được xem là tên miền công ty.
 PUBLIC_EMAIL_DOMAINS = frozenset(
     {
         'gmail.com',

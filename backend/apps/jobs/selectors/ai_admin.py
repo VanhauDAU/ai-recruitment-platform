@@ -84,7 +84,6 @@ def job_ai_admin_policy_overview():
         'allowed_models': list(policy.allowed_models),
         'daily_limit': policy.daily_limit,
         'rollout_percent': policy.rollout_percent,
-        # Chỉ trả số lượng: dashboard không được lộ mã công ty đang thử nghiệm.
         'company_allowlist_count': len(policy.company_allowlist),
     }
 

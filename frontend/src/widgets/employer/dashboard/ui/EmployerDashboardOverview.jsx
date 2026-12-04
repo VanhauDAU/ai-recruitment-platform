@@ -25,10 +25,8 @@ import './dashboard-overview.css'
 
 const todayFormatter = new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
-// Cột chính: việc theo từng tin và ứng viên; cột phụ: phễu, lịch hẹn, huy hiệu.
 const COLUMNS = 'grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]'
 
-// Cùng lưới .ds-stat-tiles với số liệu thật để bố cục 2×2 cạnh banner không nhảy khi tải xong.
 const statsLoading = (
   <div className="ds-stat-tiles" aria-busy="true">
     {[0, 1, 2, 3].map((index) => <Skeleton key={index} height={84} radius={12} />)}
@@ -80,7 +78,6 @@ export default function EmployerDashboardOverview() {
           </>
         )}
       />
-      {/* Banner tải riêng: lỗi dashboard vẫn hiện banner; số liệu nằm cạnh banner khi đủ rộng. */}
       <div className="dash-top">
         <div className="dash-top__grid">
           <EmployerPromoBanners />
@@ -114,7 +111,6 @@ export default function EmployerDashboardOverview() {
               </div>
               <div className="flex min-w-0 flex-col gap-4">
                 <RecruitmentFunnelPanel funnel={data.funnel} />
-                {/* Lịch hẹn có tên ứng viên: chỉ hiện khi đã mở dữ liệu ứng viên. */}
                 {canAccessCandidateData && <UpcomingInterviewsPanel />}
                 <FlashBadgePanel badge={data.flash_badge} />
               </div>

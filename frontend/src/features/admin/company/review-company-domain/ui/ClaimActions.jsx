@@ -2,7 +2,6 @@ import { BanIcon, CheckIcon, EyeIcon, XIcon } from 'lucide-react'
 import RowActions from '@/shared/ui/data-table/RowActions'
 import { isManualPending } from '../model/domain-review-options'
 
-/** Quyết định hợp lệ với trạng thái hiện tại hiện trên dòng; "Xem đầy đủ" vào menu ⋯ khi đã đủ hai nút. */
 export default function ClaimActions({ claim, onReview, onOpenDetail }) {
   const manual = isManualPending(claim)
   return (

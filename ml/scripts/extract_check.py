@@ -41,7 +41,6 @@ def read_pdfium(path):
 
 def read_in_reading_order(path):
     """Chữ của PDF theo thứ tự đọc, như hệ thống đọc CV tải lên (`cvs/services/pdf_layout.py`)."""
-    # Module thuần Python, không phụ thuộc Django, nên nạp thẳng từ thư mục của nó.
     sys.path.insert(0, str(REPO_ROOT / 'backend' / 'apps' / 'cvs' / 'services'))
     from pdf_layout import page_text
 
@@ -109,7 +108,6 @@ def measure(tokens, vocabulary):
 
 def main():
     warnings.filterwarnings('ignore')
-    # Vài tệp TopCV có dòng trống trước `%PDF`; pypdf vẫn đọc được, chỉ cảnh báo.
     logging.getLogger('pypdf').setLevel(logging.ERROR)
     manifest = json.loads(CV_MANIFEST.read_text(encoding='utf-8'))
     files = sorted(CV_PDF_SYSTEM_DIR.glob('*.pdf')) + sorted(CV_PDF_TOPCV_DIR.glob('*.pdf'))

@@ -148,7 +148,6 @@ class PositionContentTests(TestCase):
         projects = sections[1]
         self.assertEqual(projects['title'], 'Dự án')
         self.assertEqual(set(projects['items'][0]), {'item_id', 'name', 'role', 'description'})
-        # Mục ngoài bộ mục (kỹ năng) vẫn giữ trong CV nhưng tắt.
         self.assertIn(('skills', False), keys)
 
     def test_inactive_fields_are_left_out_and_a_position_without_fields_has_no_section(self):

@@ -26,7 +26,6 @@ echo "==> Gói hệ thống"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get -y upgrade
-# age: mã hóa bản backup (scripts/deploy/backup_*.sh); flock có sẵn trong util-linux.
 apt-get install -y ca-certificates curl git ufw fail2ban unattended-upgrades rsync rclone age util-linux
 
 echo "==> Docker Engine"
@@ -40,9 +39,6 @@ https://download.docker.com/linux/ubuntu ${VERSION_CODENAME} stable" \
   apt-get update
   apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 fi
-# Xoay log mặc định cho mọi container (compose cũng đặt riêng từng service).
-# live-restore: container tiếp tục chạy khi dockerd khởi động lại/nâng cấp.
-# Chỉ restart Docker khi file thật sự đổi (chạy lại script không làm rớt site).
 daemon_json="$(mktemp)"
 cat > "$daemon_json" <<'JSON'
 {
@@ -62,24 +58,13 @@ echo "==> User $DEPLOY_USER"
 if ! id "$DEPLOY_USER" >/dev/null 2>&1; then
   adduser --disabled-password --gecos '' "$DEPLOY_USER"
 fi
-# systemd-journal: đọc `journalctl` không cần sudo (sudo journalctl mở pager
-# less chạy bằng root, thoát ra shell được).
 usermod -aG docker,systemd-journal "$DEPLOY_USER"
-# Bản script này do root sở hữu: sudoers chỉ cho chạy lại đúng bản đã cài, không
-# phải tệp trong /srv/procv mà `deploy` sửa được.
 self_path="$(readlink -f "${BASH_SOURCE[0]}")"
 if [[ "$self_path" != /usr/local/sbin/procv-bootstrap-vps ]]; then
   install -m 0755 -o root -g root "$self_path" /usr/local/sbin/procv-bootstrap-vps
 fi
-# Root không SSH được nữa nên `deploy` cần sudo cho vài việc quản trị; chỉ mở đúng
-# các lệnh vận hành (tham số cố định, sudo so khớp nguyên văn) thay vì ALL. Script
-# deploy/backup không gọi sudo. Nhóm docker vẫn tương đương root, nên đây là lớp
-# phòng thủ thêm (mọi lệnh sudo ghi vào /var/log/auth.log), không phải ranh giới
-# tuyệt đối. Không cho lệnh mở pager/editor/shell (journalctl, systemctl status,
-# apt-get -o ..., bash).
 sudoers_file="/etc/sudoers.d/90-procv-$DEPLOY_USER"
 cat > "$sudoers_file.tmp" <<SUDOERS
-# Sinh bởi scripts/deploy/bootstrap_vps.sh — sửa ở đó rồi chạy lại.
 Cmnd_Alias PROCV_ADMIN = /usr/local/sbin/procv-bootstrap-vps, \\
   /usr/bin/apt-get update, /usr/bin/apt-get -y upgrade, \\
   /usr/bin/systemctl restart docker, \\
@@ -101,8 +86,6 @@ if [[ -s /root/.ssh/authorized_keys && ! -s "/home/$DEPLOY_USER/.ssh/authorized_
 fi
 
 echo "==> SSH"
-# Chỉ khóa SSH khi `deploy` đã có key, tránh tự khóa mình ngoài VPS. Phiên root
-# đang chạy script không bị ngắt; từ lần sau dùng `deploy` + sudo procv-bootstrap-vps.
 if [[ -s "/home/$DEPLOY_USER/.ssh/authorized_keys" ]]; then
   cat > /etc/ssh/sshd_config.d/60-procv.conf <<SSHD
 PasswordAuthentication no
@@ -118,9 +101,6 @@ else
 fi
 
 echo "==> Tường lửa"
-# ufw chỉ giữ SSH. Cổng 80/443 do Docker publish đi qua NAT/FORWARD nên ufw
-# không thấy (rule ufw cho 80/443 vô tác dụng); compose prod chỉ publish 80/443
-# trên IPv4 nên db/redis không lộ ra ngoài.
 ufw default deny incoming
 ufw default allow outgoing
 ufw allow OpenSSH
@@ -138,7 +118,6 @@ systemctl enable --now fail2ban
 # (https://www.cloudflare.com/ips-v4) — đổi một nơi thì đổi cả hai.
 cat > /usr/local/sbin/procv-cloudflare-firewall <<'FIREWALL'
 #!/usr/bin/env bash
-# Sinh bởi scripts/deploy/bootstrap_vps.sh — sửa ở đó rồi chạy lại script.
 set -euo pipefail
 CHAIN=PROCV-CLOUDFLARE
 EXT_IF="$(ip -4 route show default | awk '{print $5; exit}')"
@@ -176,9 +155,6 @@ systemctl enable procv-cloudflare-firewall.service
 systemctl restart procv-cloudflare-firewall.service
 
 echo "==> Tự cập nhật bảo mật"
-# Gói bảo mật của Ubuntu cài hằng ngày; cần khởi động lại (kernel, libc) thì tự
-# reboot lúc 04:30 — sau backup 03:00, trước giờ cao điểm. Container có
-# restart: unless-stopped nên tự lên lại.
 cat > /etc/apt/apt.conf.d/20auto-upgrades <<'APT'
 APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
@@ -199,7 +175,6 @@ if ! swapon --show | grep -q .; then
 fi
 cat > /etc/sysctl.d/60-procv.conf <<'SYSCTL'
 vm.swappiness = 10
-# Redis khuyến nghị để BGSAVE/AOF rewrite không lỗi khi thiếu bộ nhớ ảo.
 vm.overcommit_memory = 1
 SYSCTL
 sysctl --system >/dev/null

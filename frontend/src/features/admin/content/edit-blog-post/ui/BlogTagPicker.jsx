@@ -8,10 +8,6 @@ import { findMatchingTags, hasExactTag, normalizeTagName } from '../model/tag-op
 
 const CREATE_VALUE = '__create_new_tag__'
 
-/**
- * Chọn nhiều thẻ, gợi ý theo từ đồng nghĩa (sales ↔ kinh doanh) và tạo nhanh thẻ mới từ chữ đang gõ
- * mà không rời trang. Thẻ đã ẩn vẫn giữ trên bài nhưng không chọn thêm được.
- */
 export default function BlogTagPicker({ value, onChange, tags = [], loading = false, error = false, ...props }) {
   const queryClient = useQueryClient()
   const selected = Array.isArray(value) ? value : []
@@ -19,7 +15,6 @@ export default function BlogTagPicker({ value, onChange, tags = [], loading = fa
   const createName = normalizeTagName(search)
   const canCreate = createName.length >= 2 && !hasExactTag(tags, search)
   const matches = findMatchingTags(tags.filter((tag) => tag.is_active), search)
-  // Thẻ đã chọn luôn có trong danh sách để chip hiện đúng tên khi đang lọc.
   const shown = [...matches, ...tags.filter((tag) => selected.includes(tag.public_id) && !matches.includes(tag))]
   const options = [
     ...shown.map((tag) => ({ value: tag.public_id, label: tag.is_active ? tag.name : `${tag.name} (đã ẩn)`, disabled: !tag.is_active })),

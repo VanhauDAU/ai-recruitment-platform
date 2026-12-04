@@ -7,9 +7,6 @@ import { Combobox } from '@/shared/ui/core'
 
 const LEVEL_OPTIONS = Object.entries(POSITION_LEVEL_LABELS).map(([value, label]) => ({ value, label }))
 
-// Hồ sơ ứng tuyển (CVT-3): vị trí mục tiêu và cấp bậc mong muốn, cùng từ vựng
-// với tin tuyển dụng để gợi ý việc làm. Không in lên CV; đổi vị trí thì mục
-// "Thông tin chuyên môn" đổi theo trường riêng của vị trí mới.
 export default function CvProfilePanel({ cv, locale, disabled, onUpdate, onPositionDetails }) {
   const positionsQuery = useQuery({
     queryKey: cvTemplateKeys.positionOptions(locale),

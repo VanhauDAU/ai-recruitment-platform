@@ -27,8 +27,6 @@ DESIRED_POSITION_BONUS = 0.40
 PREFERRED_PROVINCE_BONUS = 0.05
 SALARY_BONUS = 0.03
 EXPERIENCE_BONUS = 0.03
-# Kinh nghiệm "vừa": đủ yêu cầu của tin và không vượt quá hai bậc (người 5 năm không
-# được cộng điểm cho tin không yêu cầu kinh nghiệm).
 EXPERIENCE_BAND = 2
 
 

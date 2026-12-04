@@ -100,7 +100,7 @@ class SecurityEventModelTests(TestCase):
             event.delete()
 
     def test_receiver_errors_never_break_the_caller(self):
-        emit_security_event('not-a-kind')  # ValueError trong receiver bị nuốt và log
+        emit_security_event('not-a-kind')
 
         self.assertFalse(SecurityEvent.objects.exists())
 

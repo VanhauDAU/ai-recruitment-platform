@@ -87,7 +87,6 @@ class SampleGenerationContentTests(TestCase):
         keys = [section['section_key'] for section in content['sections']]
         self.assertEqual(keys, ['summary', 'experience', 'education', 'skills', 'position_details'])
         details = {item['field_key']: item['value'] for item in content['sections'][-1]['items']}
-        # Lựa chọn ngoài danh sách bị bỏ; AI không được điền liên kết.
         self.assertEqual(details['sales_channels'], ['Shopee'])
         self.assertEqual(details['best_revenue'], 'Vượt 120% chỉ tiêu năm')
         self.assertEqual(details['store_url'], '')
@@ -208,7 +207,6 @@ class SampleGenerationFlowTests(TestCase):
         self.assertEqual(generation.sample, sample)
         self.assertEqual(sample.status, CvSampleContent.Status.IN_REVIEW)
         self.assertEqual(sample.origin, CvSampleContent.Origin.AI)
-        # Chạy lại một lượt đã xong không sinh thêm nội dung.
         self.assertIsNone(execute_sample_generation(generation.pk))
 
     def test_failed_generation_keeps_only_a_safe_code(self):

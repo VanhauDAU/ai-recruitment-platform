@@ -69,7 +69,6 @@ function renderWidget({
 
 const statCard = (label) => within(screen.getByRole('group', { name: 'Tổng quan tài khoản' }))
   .getByRole('button', { name: new RegExp(label) })
-// Thẻ tồn tại ngay từ lần render đầu với giá trị 0, nên phải chờ số liệu thật.
 const waitForSummary = () => waitFor(
   () => expect(statCard('Tổng tài khoản')).toHaveTextContent('200'),
 )
@@ -139,7 +138,6 @@ describe('AdminAccountManagement overview', () => {
     )
     expect(screen.getByRole('tab', { name: /Danh sách NTD/ })).toBeInTheDocument()
     expect(await screen.findByRole('tab', { name: /Xác minh domain/ })).toHaveTextContent('2')
-    // Segment tiles belong to the recruiter list, not to the review queues.
     expect(screen.queryByLabelText('Tổng quan nhà tuyển dụng')).not.toBeInTheDocument()
   })
 

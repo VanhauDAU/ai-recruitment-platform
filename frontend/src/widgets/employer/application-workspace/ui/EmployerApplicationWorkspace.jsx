@@ -20,7 +20,6 @@ import ApplicationDetailDrawer from './ApplicationDetailDrawer'
 import ApplicationTable from './ApplicationTable'
 import ApplicationToolbar from './ApplicationToolbar'
 
-// Kanban (kèm dnd-kit) chỉ tải khi chọn kiểu xem Kanban.
 const ApplicationKanban = lazy(() => import('./ApplicationKanban'))
 
 const TILE_ICONS = {
@@ -32,7 +31,6 @@ const TILE_ICONS = {
   closed: <FlagIcon aria-hidden />,
 }
 
-/** Phạm vi đang xem (tin, chiến dịch, một ứng viên) dạng chip bỏ được; không có thì `null`. */
 function scopeChips(workspace) {
   const { filters, scopeNames, setListFilters } = workspace
   const chips = [
@@ -60,8 +58,6 @@ function scopeChips(workspace) {
   ))
 }
 
-// Xuất Excel do ApplicationExportButton làm ở server (cả bộ lọc, không chỉ trang đang xem); ở đây tải lại
-// danh sách, số đếm, cột Kanban và in các hồ sơ của trang đang xem.
 function WorkspaceDataActions({ rows }) {
   const queryClient = useQueryClient()
   const fetching = useIsFetching({ queryKey: applicationKeys.recruiterLists() }) > 0
@@ -89,7 +85,6 @@ function ApplicationExportButton({ workspace }) {
   )
 }
 
-/** CV ứng tuyển của NTD: ô trạng thái, bảng (hoặc Kanban theo tin) và Sheet chi tiết. */
 export default function EmployerApplicationWorkspace() {
   const navigate = useNavigate()
   const scheduler = useInterviewScheduler()
@@ -97,7 +92,6 @@ export default function EmployerApplicationWorkspace() {
   const { summary, filters, view } = workspace
   const counts = summary && { all: summary.total, ...summary.by_status }
   const back = scopeBack(filters)
-  // Điện thoại: ô trạng thái và bộ lọc gom vào nút "Bộ lọc" để danh sách lên ngay dưới ô tìm.
   const compact = useMediaQuery('(max-width: 639.98px)')
 
   return (

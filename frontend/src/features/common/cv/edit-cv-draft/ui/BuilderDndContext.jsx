@@ -6,7 +6,6 @@ import { createPortal } from 'react-dom'
 import { getOrderedItems, getSectionDisplayName } from '@/entities/cv/cv'
 import { DropHintContext, cvCollisionDetection, dropPosition, parseDndId } from '../model/drop-hint'
 
-// Toạ độ dọc của con trỏ trong lúc kéo (chuột hoặc chạm).
 function pointerY({ activatorEvent, delta }) {
   const start = activatorEvent?.touches?.[0]?.clientY ?? activatorEvent?.clientY
   return start == null ? null : start + (delta?.y || 0)
@@ -19,8 +18,6 @@ function hintFor(event) {
   return { overId: over.id, position: ['region', 'mini-region'].includes(target.type) ? 'end' : dropPosition(over, pointerY(event)) }
 }
 
-// Chỗ thả: vào vùng thì cuối vùng; vào mục thì ngay trước hoặc ngay sau mục đó
-// (theo nửa trên/dưới mà con trỏ đang nằm).
 function dropTarget(regions, target, position) {
   if (['region', 'mini-region'].includes(target.type)) {
     const region = regions.find((candidate) => candidate.id === target.sectionId)
@@ -41,14 +38,8 @@ function dragLabel(document, activeId) {
   return item?.role || item?.name || item?.title || item?.value || 'Nội dung CV'
 }
 
-/**
- * Kéo thả của trình sửa CV: thêm mục mới từ bảng công cụ, chuyển mục giữa các vùng,
- * đổi thứ tự nội dung trong một mục. Vẽ vạch chỉ báo chỗ thả (DropHintContext) và
- * bóng kéo; kết quả thả báo lên qua `onAddSection`, `onMoveSection`, `onMoveItem`.
- */
 export default function BuilderDndContext({ document, onAddSection, onMoveSection, onMoveItem, children }) {
   const [activeDrag, setActiveDrag] = useState(null)
-  // Chỗ sẽ thả: trước/sau một mục hoặc cuối một vùng — vẽ vạch chỉ báo trên CV.
   const [dropHint, setDropHint] = useState(null)
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -91,6 +82,6 @@ export default function BuilderDndContext({ document, onAddSection, onMoveSectio
 
   return <DndContext sensors={sensors} collisionDetection={cvCollisionDetection} autoScroll={{ threshold: { x: 0, y: 0.12 }, acceleration: 6 }} onDragStart={({ active }) => setActiveDrag(active.id)} onDragMove={updateDropHint} onDragOver={updateDropHint} onDragCancel={endDrag} onDragEnd={handleDragEnd}>
     <DropHintContext value={activeDrag ? dropHint : null}>{children}</DropHintContext>
-    {globalThis.document && createPortal(<DragOverlay dropAnimation={null} zIndex={1200}>{/* Bóng kéo nằm dưới con trỏ để không che vạch chỉ báo chỗ thả. */}{dragPreview && <div className="mt-7 flex w-max max-w-64 cursor-grabbing items-center gap-2 rounded-lg border-2 border-emerald-500 bg-white/95 px-3 py-1.5 text-sm font-bold text-slate-800 shadow-xl">{parseDndId(activeDrag).type === 'new' ? <PlusIcon className="shrink-0 text-emerald-600" /> : <GripVerticalIcon className="shrink-0" />}<span className="truncate">{dragPreview}</span></div>}</DragOverlay>, globalThis.document.body)}
+    {globalThis.document && createPortal(<DragOverlay dropAnimation={null} zIndex={1200}>{dragPreview && <div className="mt-7 flex w-max max-w-64 cursor-grabbing items-center gap-2 rounded-lg border-2 border-emerald-500 bg-white/95 px-3 py-1.5 text-sm font-bold text-slate-800 shadow-xl">{parseDndId(activeDrag).type === 'new' ? <PlusIcon className="shrink-0 text-emerald-600" /> : <GripVerticalIcon className="shrink-0" />}<span className="truncate">{dragPreview}</span></div>}</DragOverlay>, globalThis.document.body)}
   </DndContext>
 }

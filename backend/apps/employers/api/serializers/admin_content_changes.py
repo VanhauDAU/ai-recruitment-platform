@@ -157,7 +157,6 @@ class AdminCompanyContentChangeSerializer(serializers.ModelSerializer):
         for field, label in FIELD_ORDER:
             if field not in changes:
                 continue
-            # Deleted gallery rows live in ``previous``; ``changes`` holds their ids.
             after = [] if field == 'gallery_deletions' else changes[field]
             rows.append(
                 {

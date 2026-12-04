@@ -59,8 +59,8 @@ class HomepageBestJobLocationsApiTests(APITestCase):
 
     def test_lists_only_locations_with_public_jobs_most_jobs_first(self):
         self.create_job(self.ben_thanh)
-        self.create_job(self.ba_dinh, self.hoan_kiem)  # một tin, hai phường cùng tỉnh
-        self.create_job(self.hanoi)  # liên kết tỉnh cũ vẫn được tính
+        self.create_job(self.ba_dinh, self.hoan_kiem)
+        self.create_job(self.hanoi)
         self.create_job(self.ba_dinh)
 
         data = self.fetch()

@@ -1,12 +1,6 @@
 import { useInterviewDialog } from '@/features/employer/interview/manage-interview'
 import { m } from '@/shared/config/i18n'
 
-/**
- * One interview form for the whole workspace (drawer, table, Kanban) and the calendar
- * page: `schedule(application, { mode, previous, roundNumber, initialDate, moveOnly, onDone })`.
- * `moveOnly` adds "Chỉ chuyển trạng thái" for a move to "Phỏng vấn" without a time.
- * `scheduleMany(applications, { initialDate })`: one form for several applications (calendar).
- */
 export default function useInterviewScheduler() {
   const form = useInterviewDialog()
   function schedule(application, { mode = 'create', previous = null, roundNumber = 0, initialDate = '', moveOnly, onDone } = {}) {

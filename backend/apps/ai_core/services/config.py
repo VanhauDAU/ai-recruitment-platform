@@ -16,7 +16,6 @@ VERTEX = 'vertex'
 ANTHROPIC = 'anthropic'
 SUPPORTED_PROVIDER_BACKENDS = frozenset({GEMINI_DEVELOPER, VERTEX, ANTHROPIC})
 ANTHROPIC_EFFORTS = frozenset({'low', 'medium', 'high', 'xhigh', 'max'})
-# Tên provider ghi vào AiInvocation/số liệu; gemini_developer và vertex dùng chung adapter.
 _PROVIDER_NAME_BY_BACKEND = {GEMINI_DEVELOPER: 'gemini', VERTEX: 'gemini', ANTHROPIC: 'anthropic'}
 
 
@@ -52,13 +51,11 @@ def _positive_float(value: Any, default: float) -> float:
 class AiRuntimeConfig:
     enabled: bool = False
     provider_backend: str = GEMINI_DEVELOPER
-    # Không có model mặc định trong code: tên model chỉ đến từ settings (AI_JOB_GENERATION_MODEL).
     model: str = ''
     gemini_api_key: str = ''
     google_cloud_project: str = ''
     google_cloud_location: str = 'global'
     anthropic_api_key: str = ''
-    # Rỗng = mặc định của model Claude; chỉ provider anthropic dùng.
     anthropic_effort: str = ''
     api_version: str = 'v1'
     timeout_seconds: float = 40.0
@@ -77,7 +74,6 @@ class AiRuntimeConfig:
             if isinstance(candidate, Mapping):
                 model_pricing = candidate
         return cls(
-            # ``is True`` keeps the hard kill switch fail-closed for non-boolean overrides.
             enabled=settings.AI_RUNTIME_ENABLED is True,
             provider_backend=settings.AI_PROVIDER_BACKEND.strip(),
             model=selected_model,
@@ -88,7 +84,6 @@ class AiRuntimeConfig:
             anthropic_effort=settings.AI_ANTHROPIC_EFFORT.strip(),
             api_version=settings.AI_PROVIDER_API_VERSION.strip() or 'v1',
             timeout_seconds=_positive_float(settings.AI_PROVIDER_TIMEOUT_SECONDS, 40),
-            # The product budget is at most two provider calls per request, whatever the env says.
             max_attempts=min(2, _positive_int(settings.AI_PROVIDER_MAX_ATTEMPTS, 2)),
             retry_base_seconds=_positive_float(settings.AI_PROVIDER_RETRY_BASE_SECONDS, 0.5),
             input_cost_per_million_usd=_decimal(model_pricing.get('input', 0)),

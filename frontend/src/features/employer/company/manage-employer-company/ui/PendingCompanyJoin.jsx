@@ -9,7 +9,6 @@ import { toast } from '@/shared/lib/toast'
 import { Alert, Badge, Button, LinkButton } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 
-/** Yêu cầu tham gia đang chờ người duyệt (quản lý công ty hoặc quản trị viên); hủy để chọn công ty khác. */
 export default function PendingCompanyJoin({ joinRequest, onChanged }) {
   const cancel = useMutation({
     mutationFn: cancelMyCompanyJoinRequest,

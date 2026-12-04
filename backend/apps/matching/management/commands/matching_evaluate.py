@@ -74,9 +74,6 @@ class Command(BaseCommand):
         except (OSError, json.JSONDecodeError) as error:
             raise CommandError(f'Không đọc được danh sách cặp: {error}') from error
 
-        # Danh sách cặp có thể là một đối tượng `{pairs, cvs, marks}`: `cvs` là CV nằm ngoài
-        # DB (`{id, language, data}` như của `import_cv_documents`), `marks` là các bộ mốc quy
-        # đổi cosine cần chấm thêm (xem `evaluate_pairs`).
         inline, marks = [], None
         if isinstance(requested, dict):
             inline, marks = requested.get('cvs', []), requested.get('marks')

@@ -16,9 +16,7 @@ import { LoadingState } from '@/shared/ui/core'
 
 export default function MainLayout() {
   const { pathname } = useLocation()
-  // Trình soạn CV dùng layout toàn màn hình; trang "đã lưu" vẫn có header/footer thường.
   const isCvRoute = /^\/cv\/[^/]+\/chinh-sua\/?$/.test(pathname)
-  // Trang xem CV (chủ sở hữu và link chia sẻ) tự có thanh thao tác toàn màn hình.
   const isCvViewer = /^\/cv\/[^/]+\/xem\/?$/.test(pathname) || pathname.startsWith('/cv/chia-se/')
 
   if (isCvViewer) return <Suspense fallback={<LoadingState fill delay={150} />}><Outlet /></Suspense>
@@ -66,8 +64,6 @@ export default function MainLayout() {
                 </>
               )}
             />
-            {/* min-h-screen giữ footer + PopularSearches luôn nằm dưới fold, kể cả khi
-                nội dung async chưa về — tránh footer bị đẩy xuống gây layout shift (CLS). */}
             <main className="flex-1 min-h-screen">
               <Suspense fallback={<LoadingState fill delay={150} />}><Outlet /></Suspense>
             </main>
@@ -75,7 +71,6 @@ export default function MainLayout() {
             <Footer />
             <JobComparisonDock />
             <FloatingActions />
-            {/* Trang chủ đã có robot hero nên nút góp ý không kèm robot. */}
             <FeedbackLauncher mascot={pathname !== '/'} />
             <MobileTabBar />
           </div>

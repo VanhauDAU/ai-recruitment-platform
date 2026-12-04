@@ -203,8 +203,6 @@ def prepare_candidate_job_digest(candidate_id, now=None, claimed_at=None):
             eligible_source_count += 1
             source_queues.append(_strict_source_queue(alert, now))
         else:
-            # Disabled windows are intentionally discarded. Eligible windows stay
-            # open and successful receipts drain them across capped digests.
             alert.cursor_at = now
         alert.next_run_at = next_job_alert_run(now, alert.frequency)
         alert.updated_at = now

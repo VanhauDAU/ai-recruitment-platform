@@ -102,7 +102,6 @@ function EditDialog({ config, editing, saving, form, onClose, onSubmit }) {
   )
 }
 
-/** Màu hoặc danh mục của thư viện: bảng sắp xếp được, bật/tắt hiển thị, thêm/sửa/xóa. */
 export default function CollectionTab({ kind }) {
   const config = COLLECTIONS[kind]
   const queryClient = useQueryClient()

@@ -34,5 +34,4 @@ class TelegramPhoneReviewWebhookView(APIView):
         if not hmac.compare_digest(received.encode(), secret.encode()):
             return Response(status=status.HTTP_403_FORBIDDEN)
         handle_telegram_update(request.data)
-        # Luôn 200 cho update hợp lệ để Telegram không gửi lại.
         return Response(status=status.HTTP_200_OK)

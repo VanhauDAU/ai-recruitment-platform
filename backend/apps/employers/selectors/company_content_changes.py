@@ -10,7 +10,6 @@ from apps.locations.models import Location
 
 from ..models import CompanyContentChange
 
-# Uploads must follow the publish that announced them.
 CONTENT_CHANGE_UPLOAD_WINDOW = timedelta(minutes=30)
 
 

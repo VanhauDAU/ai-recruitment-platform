@@ -58,7 +58,6 @@ function LevelDetails({ profile }) {
   )
 }
 
-/** Cấp xác thực tài khoản NTD (1–3), quota tin đăng và ba bước để lên cấp. */
 export default function EmployerAccountVerificationCard() {
   const profileQuery = useQuery({ queryKey: employerProfileKeys.profile, queryFn: getEmployerProfile })
   return (

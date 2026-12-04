@@ -16,7 +16,6 @@ describe('applied job presentation', () => {
 
     expect(getApplicationHeadline(application)).toMatchObject({ tone: 'muted', text: 'NTD ngừng tuyển vị trí này' })
     expect(getApplicationHeadline(application).time).toMatch(/^13-11-2026 \d{2}:04$/)
-    // The stop is not an answer: progress halts at the real stage and the next one says so.
     expect(getCompletedStageCount(application)).toBe(3)
     expect(getStoppedStageIndex(application)).toBe(3)
     expect(buildApplicationTimeline(application).map((item) => item.status)).toEqual(['stopped', 'viewed', 'submitted'])

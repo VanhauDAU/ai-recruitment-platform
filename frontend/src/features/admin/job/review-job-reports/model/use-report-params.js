@@ -13,11 +13,6 @@ const KEYS = [
   'report_page',
 ]
 
-/**
- * Bộ lọc hàng chờ báo cáo nằm trên URL. Tên có tiền tố `report_` vì cùng trang với tab danh sách
- * tin (`?tab=reports`), nên không dùng `useListParams` (nó dùng `page` và xóa lọc là xóa cả `tab`).
- * `report_status=all` là mọi trạng thái; bỏ trống là mặc định "chờ xử lý".
- */
 export function useReportParams() {
   const [searchParams, setSearchParams] = useSearchParams()
   const read = (key) => searchParams.get(key) || ''
@@ -43,7 +38,6 @@ export function useReportParams() {
     }, { replace })
   }, [setSearchParams])
 
-  // Ô tìm kiếm gõ tới đâu ghi URL tới đó sau 400 ms; back/forward cập nhật lại ô.
   const [search, setSearchValue] = useState(filters.q)
   const [syncedQ, setSyncedQ] = useState(filters.q)
   const timer = useRef(null)

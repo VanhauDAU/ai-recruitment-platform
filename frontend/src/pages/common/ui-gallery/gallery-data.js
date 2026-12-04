@@ -1,4 +1,3 @@
-// Dữ liệu mẫu của trang /__ui (chỉ có ở môi trường dev).
 export const CITY_OPTIONS = [
   { value: 'hn', label: 'Hà Nội' },
   { value: 'hcm', label: 'TP. Hồ Chí Minh' },

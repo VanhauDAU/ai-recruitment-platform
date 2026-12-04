@@ -116,7 +116,6 @@ class DirectPublishTests(ContentChangeTestCase):
         self.assertEqual(self.company.logo_url, change.changes['logo_url'])
         self.assertEqual(change.previous['logo_url'], 'employers/alpha/old.png')
         self.assertEqual(change.pending_media, [])
-        # The replaced logo stays on disk until the change is reviewed.
         delete.assert_not_called()
         self.assertEqual(again.status_code, 400)
         self.assertIn('content_change', again.data)
@@ -174,7 +173,7 @@ class DirectPublishTests(ContentChangeTestCase):
 class AdminContentChangeTests(ContentChangeTestCase):
     def test_list_shows_unreviewed_changes_with_readable_values(self):
         self.send(benefits=[{'benefit_id': self.insurance.id, 'note': 'Cả nhà'}])
-        self.send(logo_pending=True)  # announced, never uploaded: nothing to review
+        self.send(logo_pending=True)
         self.as_admin()
 
         response = self.client.get(self.changes_url())

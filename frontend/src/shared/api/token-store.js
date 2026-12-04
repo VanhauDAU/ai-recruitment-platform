@@ -17,8 +17,6 @@ const accessTokens = new Map()
 const permissionDeniedSubscribers = new Set()
 const sessionExpiredSubscribers = new Set()
 
-// One-time migration cleanup: no JWT from an older release may remain readable
-// through localStorage after this bundle starts.
 AUTH_PORTALS.forEach((portal) => {
   const keys = getAuthStorageKeys(portal)
   localStorage.removeItem(keys.access)
@@ -62,14 +60,10 @@ function createLogoutMarker() {
 function clearPortalTokens(portal) {
   const keys = getAuthStorageKeys(portal)
   accessTokens.delete(portal)
-  // Dọn token của các phiên bản cũ ngay khi người dùng chạy frontend mới.
   localStorage.removeItem(keys.access)
   localStorage.removeItem(keys.refresh)
 }
 
-// Đồng bộ marker logout của MỘT portal. Lần chạy đầu tiên chỉ ghi nhận marker để
-// không làm người dùng đang đăng nhập bị văng sau deploy. Từ lần logout kế tiếp,
-// marker đổi sẽ xóa token của đúng portal đó ngay khi trang được mở/gửi request.
 function synchronizeLogoutMarker(portal) {
   let sharedMarker = readCookie(logoutCookieName(portal))
   const localMarker = localStorage.getItem(markerStorageKey(portal))
@@ -97,23 +91,15 @@ export function getAccessToken(portal = getCurrentPortal()) {
 export function setTokens({ access } = {}, portal = getCurrentPortal()) {
   synchronizeLogoutMarker(portal)
   if (access) accessTokens.set(portal, access)
-  // Never persist a refresh token returned by an obsolete/backend-compatible
-  // response. Also purge old localStorage values during the migration.
   const keys = getAuthStorageKeys(portal)
   localStorage.removeItem(keys.access)
   localStorage.removeItem(keys.refresh)
 }
 
-// Xóa token theo portal. Dùng bởi interceptor khi refresh thất bại — CHỈ key
-// portal, không phát marker: đây là sự cố cục bộ của tab hiện tại, không phải
-// hành động đăng xuất chủ động.
 export function clearTokens(portal = getCurrentPortal()) {
   clearPortalTokens(portal)
 }
 
-// Đăng xuất CHỦ ĐỘNG khỏi MỘT cổng: xóa token cổng đó trên origin hiện tại và
-// đổi marker của chính cổng đó để các tab/subdomain cùng cổng tự xóa phiên. Cổng
-// khác trên cùng thiết bị KHÔNG bị ảnh hưởng.
 export function clearCurrentPortalSession(portal = getCurrentPortal()) {
   clearPortalTokens(portal)
   const marker = createLogoutMarker()
@@ -122,13 +108,11 @@ export function clearCurrentPortalSession(portal = getCurrentPortal()) {
   window.dispatchEvent(new CustomEvent(LOGOUT_EVENT_NAME, { detail: { portal, marker } }))
 }
 
-// Đăng xuất khỏi TẤT CẢ cổng trên thiết bị này (hành động toàn cục, chủ động).
 export function clearAllPortalSessions() {
   AUTH_PORTALS.forEach((portal) => clearCurrentPortalSession(portal))
   LEGACY_KEYS.forEach((key) => localStorage.removeItem(key))
 }
 
-// Lắng nghe logout của CỔNG HIỆN TẠI phát ra từ tab/subdomain khác cùng cổng.
 export function subscribeToSessionLogout(onLogout) {
   const portal = getCurrentPortal()
   let observedMarker = synchronizeLogoutMarker(portal)
@@ -171,10 +155,6 @@ export function subscribeToPermissionDenied(subscriber) {
   return () => permissionDeniedSubscribers.delete(subscriber)
 }
 
-// Phiên chết hẳn (refresh thất bại) KHÁC với đăng xuất chủ động: nó chỉ xảy ra
-// trên tab này nên không đổi marker, và vì thế `subscribeToSessionLogout` không
-// bao giờ biết. Thiếu kênh riêng thì SessionProvider giữ nguyên user cũ, guard
-// vẫn render workspace còn mọi request thì 401 âm thầm.
 export function notifySessionExpired() {
   sessionExpiredSubscribers.forEach((subscriber) => subscriber())
 }

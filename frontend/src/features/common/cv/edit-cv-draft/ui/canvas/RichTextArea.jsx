@@ -40,17 +40,12 @@ function marksAtSelection(value, offsets) {
   return common
 }
 
-// Đoạn mô tả nhiều dòng sửa tại chỗ; định dạng theo vùng bôi đen qua thanh định
-// dạng cố định. Không padding/chiều cao tối thiểu: cao đúng như đoạn văn in ra.
 export default function RichTextArea({ value, ariaLabel, placeholder, className = '', onCommit, registerPendingEdit, defaultFontSizePt = 11 }) {
   const rootRef = useRef(null)
   const timerRef = useRef(null)
   const focusedRef = useRef(false)
   const frameRef = useRef(0)
-  // Vùng bôi đen gần nhất trong ô: bấm vào ô cỡ chữ trên thanh làm mất vùng chọn
-  // của trình duyệt nhưng lệnh vẫn phải áp đúng đoạn đã bôi đen.
   const selectionRef = useRef(null)
-  // JSON của nội dung DOM ở lần đồng bộ gần nhất với document.
   const syncedRef = useRef(null)
   const onCommitRef = useRef(onCommit)
   useLayoutEffect(() => { onCommitRef.current = onCommit })
@@ -79,7 +74,6 @@ export default function RichTextArea({ value, ariaLabel, placeholder, className 
     const root = rootRef.current
     const json = JSON.stringify(current)
     if (!root || json === syncedRef.current) return
-    // Đang gõ dở (DOM khác lần đồng bộ) thì không ghi đè con trỏ của người dùng.
     if (focusedRef.current && syncedRef.current !== null && JSON.stringify(domToRichText(root)) !== syncedRef.current) return
     renderRichText(root, current)
     syncedRef.current = json
@@ -117,7 +111,6 @@ export default function RichTextArea({ value, ariaLabel, placeholder, className 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultFontSizePt, flush])
 
-  // Ghi nhớ vùng bôi đen (hoặc xoá khi chỉ còn con trỏ) và cập nhật thanh định dạng.
   const syncSelection = () => {
     const offsets = liveOffsets()
     if (!offsets) return
@@ -157,7 +150,6 @@ export default function RichTextArea({ value, ariaLabel, placeholder, className 
     applyFormat(next, offsets)
   }
 
-  // Căn lề áp cho mọi đoạn có trong vùng chọn (hoặc đoạn đang đặt con trỏ).
   function alignBlocks(align) {
     const offsets = selectedOffsets() || liveOffsets()
     if (!offsets) return
@@ -191,7 +183,6 @@ export default function RichTextArea({ value, ariaLabel, placeholder, className 
         selectionRef.current = null
       }
       flush()
-      // Bỏ các nút rỗng còn sót sau khi xoá để placeholder :empty hiện lại.
       if (!keepTarget) {
         renderRichText(root, domToRichText(root))
         syncedRef.current = JSON.stringify(domToRichText(root))

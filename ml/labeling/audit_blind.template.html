@@ -180,18 +180,14 @@
     return node;
   };
 
-  // Trình duyệt chặn bộ nhớ cục bộ (chế độ riêng tư, trang xem trước) thì vẫn chấm được,
-  // nhưng phải xuất kết quả trước khi đóng trang.
   const storage = {
     get() { try { return localStorage.getItem(KEY); } catch { return null; } },
     set(value) { try { localStorage.setItem(KEY, value); return true; } catch { return false; } },
   };
   const fresh = storage.get() == null;
-  // Thay nội dung một khung; bỏ qua phần tử rỗng (replaceChildren sẽ in chữ "null").
   const fill = (node, children) => node.replaceChildren(...children.filter((child) => child != null));
   let state = {};
   try { state = JSON.parse(storage.get()) || {}; } catch { state = {}; }
-  // Các cặp đã chấm trước đây (trên bảng tính) được nạp sẵn, không ghi đè thứ đã có.
   for (const [stt, old] of Object.entries(DATA.prefilled)) {
     if (!state[stt]) state[stt] = { ...old, skills: {}, prefilled: true };
   }

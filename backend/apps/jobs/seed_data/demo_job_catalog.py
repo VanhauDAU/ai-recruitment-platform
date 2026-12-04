@@ -17,7 +17,6 @@ Quy ước:
 - Kỹ năng/phúc lợi/ngành không có trong DB thì bỏ qua khi seed.
 """
 
-# (weekday_from, weekday_to, start, end, note); thứ 2 = 1, chủ nhật = 7.
 CATALOG_SCHEDULES = {
     'office': {'slots': [(1, 5, '08:00', '17:30', '')]},
     'office_sat': {
@@ -57,7 +56,6 @@ CATALOG_SCHEDULES = {
     },
 }
 
-# Phúc lợi chung của từng công ty, nối sau phần phúc lợi riêng của tin.
 COMPANY_PERKS = {
     0: ['Lộ trình onsite Nhật Bản/Mỹ cho nhân sự đạt chuẩn.', 'Thưởng dự án và tháng 13.'],
     1: ['Bảo hiểm sức khỏe cao cấp cho bản thân và gia đình.', 'Ăn trưa tại văn phòng.'],
@@ -70,7 +68,6 @@ COMPANY_PERKS = {
 }
 
 CATALOG_JOBS = [
-    # ─── 0. FPT Software ───
     {
         'company': 0,
         'title': 'Kỹ sư cầu nối (BrSE) tiếng Nhật N2',
@@ -393,7 +390,6 @@ CATALOG_JOBS = [
         'preferred_skills': ['Excel'],
         'languages': [('en', 'working', 'TOEIC 600', False)],
     },
-    # ─── 1. Viettel Solutions ───
     {
         'company': 1,
         'title': 'Kỹ sư an toàn thông tin (SOC Analyst)',
@@ -671,7 +667,6 @@ CATALOG_JOBS = [
         'preferred_skills': ['SQL'],
         'reasons': ['Có mentor kèm 1-1', 'Xét nhận chính thức sau thực tập'],
     },
-    # ─── 2. VNG Corporation ───
     {
         'company': 2,
         'title': 'Game Designer (Mobile Game)',
@@ -966,7 +961,6 @@ CATALOG_JOBS = [
         'skills': ['ClickHouse', 'Apache Spark', 'Data pipeline', 'SQL'],
         'preferred_skills': ['Python'],
     },
-    # ─── 3. Ngân hàng Techcombank ───
     {
         'company': 3,
         'title': 'Giao dịch viên ngân hàng',
@@ -1262,7 +1256,6 @@ CATALOG_JOBS = [
         'skills': ['Pháp chế doanh nghiệp', 'Rà soát hợp đồng', 'Soạn thảo hợp đồng'],
         'preferred_skills': ['Nghiệp vụ tín dụng'],
     },
-    # ─── 4. Công ty CP MoMo ───
     {
         'company': 4,
         'title': 'Lập trình viên Backend Golang (Payment Core)',
@@ -1528,7 +1521,6 @@ CATALOG_JOBS = [
         'skills': ['Copywriting', 'Brand Guideline', 'Viết kịch bản video'],
         'preferred_skills': ['Social media'],
     },
-    # ─── 5. Shopee Việt Nam ───
     {
         'company': 5,
         'title': 'Nhân viên kho vận SPX ca đêm',
@@ -1829,7 +1821,6 @@ CATALOG_JOBS = [
         'skills': ['Quản lý khách hàng', 'Đàm phán', 'Báo cáo doanh số', 'Quản lý kinh doanh'],
         'languages': [('en', 'professional', '', True)],
     },
-    # ─── 6. Tập đoàn Vingroup ───
     {
         'company': 6,
         'title': 'Chuyên viên kinh doanh bất động sản cao cấp',
@@ -2138,7 +2129,6 @@ CATALOG_JOBS = [
         'age': (22, 50),
         'reasons': ['Không mất chi phí xăng', 'Thu nhập theo số chuyến, nhận hằng tuần'],
     },
-    # ─── 7. Công ty TNHH Quanta ───
     {
         'company': 7,
         'title': 'Công nhân lắp ráp linh kiện điện tử',

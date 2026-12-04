@@ -9,11 +9,6 @@ import { portalRole } from '../lib/connect-paths'
 import { applyMessageToList } from './conversation-list'
 import { mergeMessages, newClientId, optimisticMessage, patchPendingMessage } from './messages'
 
-/**
- * Send with an optimistic copy: it shows at once as "sending", becomes the
- * server message (same `client_id`) or turns "failed" with a retry that reuses
- * the `client_id`, so a retry never creates a duplicate.
- */
 export function useSendMessage(portal, conversationId) {
   const queryClient = useQueryClient()
   const senderRole = portalRole(portal)
@@ -29,7 +24,6 @@ export function useSendMessage(portal, conversationId) {
         { queryKey: conversationKeys.lists(portal) },
         (data) => applyMessageToList(data, conversationId, saved, { open: true }) ?? data,
       )
-      // `candidate_limit_remaining` and `can_send` may change after any message.
       queryClient.invalidateQueries({ queryKey: conversationKeys.detail(portal, conversationId) })
       return saved
     } catch (error) {
@@ -42,7 +36,6 @@ export function useSendMessage(portal, conversationId) {
     }
   }, [conversationId, portal, queryClient])
 
-  /** `payload`: `{ kind, body }`, `{ kind: 'job', job }`, `{ kind: 'cv', cv }` or `{ file }`. */
   const send = useCallback((payload, preview) => {
     const pending = optimisticMessage({ clientId: newClientId(), payload, preview, senderRole })
     queryClient.setQueryData(conversationKeys.messages(portal, conversationId), (thread) => ({

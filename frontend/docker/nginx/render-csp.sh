@@ -22,7 +22,6 @@ conf="${1:?cần đường dẫn csp.conf}"
 dsn="${2:-}"
 environment="${3:-}"
 mode="${4:-report-only}"
-# Khớp mặc định của SDK (frontend/src/shared/lib/error-reporting.js).
 environment="${environment:-production}"
 
 case "$mode" in
@@ -48,7 +47,6 @@ else
   host_path="${rest#*@}"
   host="${host_path%%/*}"
   project="${host_path##*/}"
-  # Ký tự hợp lệ của từng phần; chặn luôn ký tự phá chuỗi nginx/sed (" ' | & ; $ \ khoảng trắng).
   case "$scheme" in https | http) ;; *) scheme="" ;; esac
   if [ -z "$scheme" ] || [ "$rest" = "$key" ] || [ -z "$key" ] || [ -z "$host" ] \
     || [ -z "$project" ] \
@@ -59,7 +57,6 @@ else
     echo "render-csp: VITE_SENTRY_DSN/VITE_SENTRY_ENVIRONMENT sai dạng (cần https://KEY@HOST/PROJECT)." >&2
     exit 1
   fi
-  # Sentry tự host dưới đường dẫn con (https://KEY@HOST/sentry/PROJECT) giữ tiền tố đó.
   prefix="${host_path#"$host"}"
   prefix="${prefix%/*}"
   if printf '%s' "$prefix" | grep -q '[^A-Za-z0-9/._-]'; then
@@ -67,7 +64,6 @@ else
     exit 1
   fi
   url="$scheme://$host$prefix/api/$project/security/?sentry_key=$key&sentry_environment=$environment"
-  # Trong vế thay thế của sed, & là "chuỗi khớp": phải thoát.
   sed_url="$(printf '%s' "$url" | sed 's/&/\\\&/g')"
   sed -i "/^add_header Content-Security-Policy/ s|__CSP_REPORT__|; report-uri $sed_url; report-to csp-endpoint|" "$conf"
   printf "add_header Reporting-Endpoints 'csp-endpoint=\"%s\"' always;\n" "$url" >>"$conf"
@@ -75,7 +71,6 @@ else
 fi
 
 if [ "$mode" = enforce ]; then
-  # Placeholder đã được thay ở trên; chỉ thị mới thêm vào cuối policy (trước dấu ").
   sed -i \
     -e 's/^add_header Content-Security-Policy-Report-Only "/add_header Content-Security-Policy "/' \
     -e '/^add_header Content-Security-Policy "/ s/" always;$/; upgrade-insecure-requests" always;/' \

@@ -61,7 +61,6 @@ class SendFileSerializer(serializers.Serializer):
 
 
 class ReactionSerializer(serializers.Serializer):
-    # Chuỗi rỗng là gỡ cảm xúc của phía mình.
     emoji = serializers.ChoiceField(choices=REACTION_EMOJIS, allow_blank=True)
 
 
@@ -85,9 +84,7 @@ class InterviewCreateSerializer(serializers.Serializer):
     location = serializers.CharField(required=False, allow_blank=True, max_length=255, default='')
     meeting_url = serializers.URLField(required=False, allow_blank=True, max_length=500, default='')
     note = serializers.CharField(required=False, allow_blank=True, max_length=2000, default='')
-    # Mã tài khoản của đồng nghiệp cùng phỏng vấn (không gồm người đề xuất).
     interviewers = _people()
-    # "Đổi giờ": mã vòng bị thay bằng lịch này; bỏ trống là thêm một vòng mới.
     replaces = serializers.CharField(required=False, allow_blank=True, max_length=50, default='')
 
 

@@ -9,9 +9,7 @@ class CompanyJoinRequestSerializer(serializers.ModelSerializer):
     requester_name = serializers.SerializerMethodField()
     requester_email = serializers.EmailField(source='recruiter.user.email', read_only=True)
     requester_position = serializers.CharField(source='recruiter.position_title', read_only=True)
-    # Pending and the company has no eligible owner: an administrator decides.
     awaiting_admin = serializers.SerializerMethodField()
-    # Whether the caller may approve or reject it now (owner list only).
     can_decide = serializers.SerializerMethodField()
 
     class Meta:

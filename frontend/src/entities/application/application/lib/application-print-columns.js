@@ -1,7 +1,6 @@
 import { m } from '@/shared/config/i18n'
 import { RECRUITER_APPLICATION_STATUS_LABELS } from './application-status'
 
-/** Cột bản in của bảng hồ sơ phía NTD: chỉ những gì bảng đã hiện (tên, tin, CV, trạng thái, ngày nộp). */
 export const RECRUITER_APPLICATION_PRINT_COLUMNS = [
   {
     label: m.employer_workspace_app_candidate(),

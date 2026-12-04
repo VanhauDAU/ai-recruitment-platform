@@ -9,7 +9,6 @@ import { Alert, Button, Dialog, Field, Input, Textarea } from '@/shared/ui/core'
 
 const EMPTY = { email: '', full_name: '', reason: '' }
 
-/** Nút + hộp thoại mời quản trị viên mới (superuser). */
 export default function InviteAdminDialog({ defaultOpen = false, onInvited }) {
   const [open, setOpen] = useState(defaultOpen)
   const [form, setForm] = useState(EMPTY)

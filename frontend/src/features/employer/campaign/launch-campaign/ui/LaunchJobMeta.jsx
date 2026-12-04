@@ -3,9 +3,7 @@ import { m } from '@/shared/config/i18n'
 import { formatDate } from '@/shared/lib/format'
 import { Badge } from '@/shared/ui/core'
 
-/** Dòng phụ của một tin trong chiến dịch: vai trò, số người cần tuyển, hạn nộp, cảnh báo hạn nộp. */
 export default function LaunchJobMeta({ job, badge, targetDate, problems = [] }) {
-  // Lỗi từ bước kiểm tra của máy chủ là chuẩn; cảnh báo hạn nộp tự tính chỉ dùng khi chưa có.
   const lateDeadline = targetDate && job.deadline && job.deadline > targetDate
   const warnings = problems.length ? problems : lateDeadline ? [m.employer_campaign_select_late_deadline()] : []
   return (

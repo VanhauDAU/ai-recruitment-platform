@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { EMOJI_GROUPS } from '../lib/emoji-data'
 
-/** Lazy panel of common emoji; `onPick(emoji)` inserts it at the caret. */
 export default function EmojiPicker({ onPick }) {
   const [groupKey, setGroupKey] = useState(EMOJI_GROUPS[0].key)
   const group = EMOJI_GROUPS.find((item) => item.key === groupKey) || EMOJI_GROUPS[0]

@@ -9,11 +9,6 @@ import { Button, Dialog, SkeletonText } from '@/shared/ui/core'
 import { useRefreshRound, useRoundReviews } from '../model/use-round-reviews'
 import { RoundReviewDialog } from './lazy-dialogs'
 
-/**
- * Chi tiết đánh giá một vòng (mở từ dòng tóm tắt): khối điểm và phân bố đề xuất, rồi hai
- * mục Phiếu / Người chấm. Người PV chỉ thấy phiếu người khác sau khi gửi phiếu của mình;
- * người tổ chức sao chép, nhắc, thu hồi link và nhập đánh giá thay.
- */
 export default function RoundReviewsDialog({ interview, roundLabel, onClose }) {
   const query = useRoundReviews(interview.public_id)
   const refresh = useRefreshRound(interview)

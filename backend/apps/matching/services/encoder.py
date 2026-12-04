@@ -91,7 +91,6 @@ class SentenceTransformerEncoder:
         from sentence_transformers import SentenceTransformer
 
         self.version = version
-        # Mô hình không thuộc họ E5 (dùng khi so sánh trong thực nghiệm) không cần tiền tố.
         self._prefixes = self.PREFIXES if prefixes is None else prefixes
         self._model = SentenceTransformer(path, device='cpu')
         self._model.max_seq_length = self.MAX_SEQ_LENGTH

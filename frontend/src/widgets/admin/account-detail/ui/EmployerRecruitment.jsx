@@ -3,7 +3,6 @@ import { Tabs } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import AccountResourceTable from './AccountResourceTable'
 
-/** Tab "Tuyển dụng": tin và chiến dịch của nhà tuyển dụng, mỗi loại một bảng. */
 export default function EmployerRecruitment({ publicId }) {
   const [tab, setTab] = useState('jobs')
   return (

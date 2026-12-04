@@ -21,7 +21,6 @@ from .text import detect_language, normalize_text, split_sentences
 
 JOB_SECTION_PRIORITY = ('title', 'requirement', 'description')
 
-# Số tháng tối thiểu ứng với mỗi mức `Job.ExperienceYears`.
 _BAND_MONTHS = {
     Job.ExperienceYears.NONE: 0,
     Job.ExperienceYears.UNDER_1: 0,
@@ -38,15 +37,11 @@ MAX_SUBHEADING_WORDS = 5
 _PROTECTED_ATTRIBUTE = re.compile(
     r'(?<!\w)(?:giới tính|độ tuổi|tuổi|ngoại hình|chiều cao|cân nặng|hôn nhân'
     r'|gender|age|years old|appearance|height|marital)(?!\w)'
-    # Số đo cơ thể ghi thẳng ("nữ cao từ 158cm", "nặng dưới 60 kg").
     r'|\d{2,3}\s*(?:cm|kg)(?!\w)',
     re.IGNORECASE,
 )
 
 
-# Tiêu đề tin hay kèm lương, địa điểm, giới tính, quảng cáo ("Kế Toán Quản Trị -
-# Tuyển Nữ (Thu Nhập 15-20 Triệu) - Hóc Môn"); phép so chức danh chỉ dùng phần
-# đầu là tên vị trí.
 _TITLE_EXTRAS = re.compile(r'\s*[(\[{].*?[)\]}]\s*')
 _TITLE_SEPARATOR = re.compile(r'\s+[-–—|/]\s+|\s*[|]\s*')
 
@@ -135,8 +130,6 @@ def job_profile(job):
         'education': bool(job.education_level),
         'position_level': bool(job.position_level),
     }
-    # Tên từng kỹ năng được đếm cũng là một chunk: bước chấm so nó với các câu của
-    # CV để nhận kỹ năng viết khác tên (khớp ngữ nghĩa). Không tính vào giới hạn.
     chunks += [
         {'index': len(chunks) + order, 'section': 'skill', 'text': skill['name']}
         for order, skill in enumerate(skill for skill in skills if skill['counted'])

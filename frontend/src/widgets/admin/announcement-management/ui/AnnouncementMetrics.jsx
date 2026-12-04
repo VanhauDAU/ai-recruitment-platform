@@ -34,7 +34,6 @@ function reportingDate(offsetDays = 0) {
 const count = (value) => formatNumber(value, { fallback: '0' })
 const percent = (value) => `${formatNumber(value, { fallback: '0', maximumFractionDigits: 2 })}%`
 
-// Số liệu ngày là báo cáo trọn khoảng do server tổng hợp (không phân trang server), giữ thứ tự server trả.
 const DAILY_COLUMNS = [
   { key: 'date', title: 'Ngày', card: 'title' },
   { key: 'surface', title: 'Surface', render: (row) => SURFACE_LABELS[row.surface] || row.surface },

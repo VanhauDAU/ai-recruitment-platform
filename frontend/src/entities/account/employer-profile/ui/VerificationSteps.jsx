@@ -24,7 +24,6 @@ const STEP_ICONS = {
   dpa_accepted: ShieldCheckIcon,
 }
 
-// Trạng thái bước từ `resolveEmployerVerificationState`/`resolveEmployerAccountLevelSteps`.
 const STATUS = {
   done: { tone: 'success', complete: true },
   approved: { tone: 'success', complete: true },
@@ -52,11 +51,6 @@ function StepAction({ step }) {
   )
 }
 
-/**
- * Các bước xác thực NTD. `variant="list"`: mỗi bước một hàng (biểu tượng, tên, mô tả, trạng
- * thái, nút đi tới bước); `variant="compact"`: danh sách liên kết gọn cho thẻ/popover.
- * `steps`: `[{ key, label, description?, to, status, actionLabel? }]`.
- */
 export default function VerificationSteps({ steps = [], variant = 'list', className = '' }) {
   if (variant === 'compact') {
     return (

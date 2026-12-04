@@ -5,7 +5,6 @@ from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
-# Import module hẹp: gói accounts.services đọc cấu hình qua sitecontent.selectors.
 from apps.accounts.models import AdminAccessAuditLog
 from common.errors import DomainError
 
@@ -308,8 +307,6 @@ def reset_announcement_dismissals(*, announcement, actor, expected_revision_toke
         raise ValidationError(
             {'lifecycle_state': 'Chỉ thông báo đang phát hành mới hiện lại được.'}
         )
-    # Existing state rows stay: they record what a reader dismissed and become
-    # inert once the active version moves past them.
     announcement.dismissal_version += 1
     announcement.revision_token += 1
     announcement.save(update_fields=['dismissal_version', 'revision_token', 'updated_at'])

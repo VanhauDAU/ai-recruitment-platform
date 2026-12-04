@@ -1,7 +1,5 @@
 const ENCODED_RICH_TEXT_TAG = /&(?:amp;)*(?:lt);\/?[a-z][^&]*&(?:amp;)*(?:gt);/i
 
-// Dữ liệu cũ có thể đã bị encode một hoặc nhiều lần trước khi lưu.
-// Chỉ decode khi chuỗi thực sự chứa thẻ HTML để không làm thay đổi văn bản thường.
 export function normalizeRichTextHtml(value) {
   if (typeof value !== 'string' || !ENCODED_RICH_TEXT_TAG.test(value)) return value || ''
 

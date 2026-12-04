@@ -6,8 +6,6 @@ import { JobCategoryTreePicker, jobQueries } from '@/entities/job/job'
 import { LocationFilter } from '@/entities/system/location'
 import { Button, Input } from '@/shared/ui/core'
 
-// Thanh tìm kiếm độc lập cho trang chi tiết: giữ người dùng trong ngữ cảnh
-// tìm việc, nhưng không mang theo state/phụ thuộc phức tạp của trang danh sách.
 export default function JobDetailSearchBar() {
   const navigate = useNavigate()
   const { data: categories = [] } = useQuery(jobQueries.categories())

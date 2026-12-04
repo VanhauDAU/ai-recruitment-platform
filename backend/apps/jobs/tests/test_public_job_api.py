@@ -443,7 +443,6 @@ class JobViewTrackingApiTests(APITestCase):
             post(slugs)
 
         self.assertEqual(len(large.captured_queries), len(small.captured_queries))
-        # The second batch hits the existing daily row of the first job (upsert).
         self.assertEqual(
             dict(JobEngagementDaily.objects.values_list('job__slug', 'impression_count')),
             {slugs[0]: 2, **dict.fromkeys(slugs[1:], 1)},

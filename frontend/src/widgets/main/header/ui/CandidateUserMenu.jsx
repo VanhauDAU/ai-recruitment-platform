@@ -67,13 +67,11 @@ function Section({ section, open, onToggle, onItem, activePathname }) {
 
 const sectionKeyForPath = (pathname) => SECTIONS.find((section) => section.items.some((item) => item.path === pathname))?.key
 
-/** Thẻ tài khoản ứng viên: dùng trong dropdown avatar (desktop) và tấm đáy (mobile). */
 export function CandidateAccountPanel({ user, logout, onClose, className = '' }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [openKey, setOpenKey] = useState(() => sectionKeyForPath(pathname) || 'search')
   const verified = user?.email_verified
-  // Sang trang khác: mở nhóm chứa trang đó ngay trong lần vẽ này.
   const [openedFor, setOpenedFor] = useState(pathname)
   if (openedFor !== pathname) {
     setOpenedFor(pathname)
@@ -131,19 +129,13 @@ export function CandidateAccountPanel({ user, logout, onClose, className = '' })
   )
 }
 
-/** Lối vào ProCV Connect kèm số hội thoại có tin mới; ẩn khi admin tắt tính năng. */
 function ConnectShortcut() {
   const unread = useConnectUnreadCount('candidate')
   return <ConnectButton to={connectPath('candidate')} unread={unread} tone="brand" />
 }
 
-/**
- * Cụm hành động ứng viên trên header. `compactMobile`: màn hẹp giữ chuông và
- * tin nhắn; avatar chuyển xuống thanh tab dưới (`MobileTabBar`).
- */
 export default function CandidateUserMenu({ user, logout, compactMobile = false }) {
   const [open, setOpen] = useState(false)
-  // Chạm trên màn cảm ứng sinh cả mouseenter lẫn click: hover mở rồi click đóng ngay.
   const canHover = useMediaQuery('(hover: hover)')
   const desktopOnly = compactMobile ? 'hidden md:flex' : 'flex'
   const connectEnabled = useSiteSettings().settings.connect_enabled === true

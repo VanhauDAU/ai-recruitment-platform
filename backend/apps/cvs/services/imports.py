@@ -43,7 +43,6 @@ def validate_import_upload(upload):
     if extension == 'pdf' and has_pdf_header(signature):
         return extension
     if extension == 'docx' and signature.startswith(ZIP_SIGNATURE):
-        # python-docx giải nén đồng bộ khi trích xuất: chặn zip-bomb từ vỏ ZIP.
         try:
             validate_docx_container(upload, LEGACY_DOCX_LIMITS)
         except UnsafeDocxContainer as error:

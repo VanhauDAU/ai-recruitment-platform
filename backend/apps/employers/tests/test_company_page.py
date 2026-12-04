@@ -64,7 +64,6 @@ class CompanyPageRegistryTests(SimpleTestCase):
         for key, accent in ACCENT_PALETTE.items():
             self.assertEqual(set(accent), {'primary', 'hover', 'soft'})
             if key == DEFAULT_ACCENT_KEY:
-                # The platform colour is fixed by the brand, not chosen here.
                 continue
             with self.subTest(accent=key):
                 self.assertGreaterEqual(_contrast_with_white(accent['primary']), 4.5)
@@ -397,7 +396,6 @@ class PublicCompanyDetailApiTests(PublicCompanyPageTestCase):
                 self.assertEqual(response.data, {'detail': 'Không tìm thấy công ty.'})
 
     def test_indexability_matrix(self):
-        # (represented, industry, description, public job) -> indexable
         cases = [
             ((True, True, True, True), True),
             ((True, True, True, False), True),
@@ -494,7 +492,6 @@ class PublicCompanyJobFacetsApiTests(PublicCompanyPageTestCase):
             JobLocation.objects.create(job=two_wards_one_province, location=ward)
         JobLocation.objects.create(job=two_wards_one_province, location=self._ward(danang, '20001'))
         JobLocation.objects.create(job=publish_job(company, recruiter), location=hanoi_wards[0])
-        # Legacy rows may still point at the province itself.
         JobLocation.objects.create(job=publish_job(company, recruiter), location=cantho)
         closed = publish_job(company, recruiter, status=Job.Status.CLOSED)
         JobLocation.objects.create(job=closed, location=self._ward(danang, '20002'))

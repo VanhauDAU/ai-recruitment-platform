@@ -45,8 +45,6 @@ def indexable_companies_queryset():
 
 
 def _companies_with_indexability():
-    # The sitemap and every page surface share one SQL definition of
-    # "indexable" so the robots tag can never disagree with the sitemap.
     indexable = indexable_companies_queryset().filter(pk=OuterRef('pk'))
     return Company.objects.annotate(is_indexable=Exists(indexable))
 
@@ -340,7 +338,6 @@ def build_public_company_profile(company, *, request=None, apply_layout=True, pi
 def public_company_job_locations(company):
     """Provinces of the company's publicly available jobs, busiest first."""
     public_jobs = Job.publicly_available_queryset().filter(company_id=company.pk)
-    # A workplace is a ward (province = parent) or a legacy province-level link.
     provinces = (
         JobLocation.objects.filter(job__in=public_jobs)
         .values(

@@ -26,10 +26,6 @@
     <meta data-seo-default name="twitter:image" content="https://procv.site/images/og/procv-default.jpg" />
     <title data-seo-default>ProCV - Việc làm &amp; Tạo CV cùng AI</title>
     <script>
-      // Giao diện tối chỉ có ở các trang dùng AuthLayout (đăng nhập, đăng ký, quên/đặt
-      // lại mật khẩu, lời mời admin) và chỉ khi người dùng đã tự chọn
-      // (use-consented-color-scheme.js). Không suy từ giao diện hệ điều hành: trang
-      // khác chỉ có nền sáng, `.dark` sót lại làm popup đăng nhập chữ trắng trên nền trắng.
       (function () {
         var authPage = /^(\/admin|\/tuyendung)?(\/app)?\/(dang-nhap|dang-ky|quen-mat-khau|dat-lai-mat-khau|loi-moi)\/?$/
           .test(window.location.pathname)
@@ -37,9 +33,6 @@
       })()
     </script>
     <script>
-      // Deploy mới xóa chunk cũ: tab đang mở bấm sang route lazy sẽ lỗi tải module.
-      // Tải lại để lấy bản mới, tối đa một lần mỗi phút. Đặt inline (không trong
-      // main.jsx) để không tính vào ngân sách JS khởi tạo.
       window.addEventListener('vite:preloadError', function (event) {
         if (Date.now() - Number(sessionStorage.getItem('chunk-reload-at')) < 60000) return
         sessionStorage.setItem('chunk-reload-at', String(Date.now()))

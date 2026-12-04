@@ -1,4 +1,3 @@
-// Khuôn trang của design system (ADR-0036).
 export { default as AppShell } from './AppShell'
 export { default as FilterChips } from './FilterChips'
 export { default as NavMenu } from './NavMenu'

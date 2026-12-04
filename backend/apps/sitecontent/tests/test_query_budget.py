@@ -18,16 +18,10 @@ from ..services import (
 )
 from .factories import revision_payload
 
-# +1 cho mỗi request vào API cổng ứng viên/NTD/công khai: middleware bảo trì đọc
-# `maintenance_mode` (ADR-0026). Trong TestCase mọi request nằm trong transaction nên
-# selector đọc thẳng DB; ở production đọc từ cache.
 MAINTENANCE_CHECK_QUERIES = 1
 LINK_GROUP_LIST_QUERY_BUDGET = 4 + MAINTENANCE_CHECK_QUERIES
-# +1 đọc `announcement_surfaces` khi máy chủ bật bề mặt đó.
 ACTIVE_ANNOUNCEMENT_FEED_QUERY_BUDGET = 2 + MAINTENANCE_CHECK_QUERIES
 ADMIN_ANNOUNCEMENT_LIST_QUERY_BUDGET = 2
-# Detail cần một query bổ sung, phẳng theo số audit event, để trả read-only
-# revision history và audit history trong cùng workspace AN-P3.
 ADMIN_ANNOUNCEMENT_DETAIL_QUERY_BUDGET = 3
 ADMIN_ANNOUNCEMENT_METRIC_QUERY_BUDGET = 2
 

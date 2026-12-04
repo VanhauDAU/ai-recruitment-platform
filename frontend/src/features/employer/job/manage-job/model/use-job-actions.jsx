@@ -35,10 +35,6 @@ function confirmDescription(job, before, after, note) {
   )
 }
 
-/**
- * Thao tác trên một tin (đóng, nhân bản, xóa nháp, gửi lại sau khi sửa theo yêu cầu).
- * Đóng và xóa hỏi xác nhận; render `confirmationModal` một lần ở nơi dùng.
- */
 export function useJobActions() {
   const { confirmationModal, requestConfirmation } = useConfirmAction()
   const close = useJobMutation(closeEmployerJob, m.employer_job_detail_closed, m.employer_job_detail_close_failed)

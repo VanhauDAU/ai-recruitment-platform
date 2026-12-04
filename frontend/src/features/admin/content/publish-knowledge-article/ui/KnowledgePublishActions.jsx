@@ -63,10 +63,6 @@ function PublishDialog({ target, onClose, onPublished }) {
   )
 }
 
-/**
- * Nháp → Xuất bản (ADR-0024). `prepare()` lưu nội dung đang sửa và trả về bài mới
- * nhất (hoặc null nếu chưa hợp lệ) để luôn xuất bản đúng bản người dùng đang thấy.
- */
 export default function KnowledgePublishActions({ article, dirty, prepare }) {
   const sync = useArticleSync()
   const [target, setTarget] = useState(null)

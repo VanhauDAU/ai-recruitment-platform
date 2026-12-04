@@ -11,7 +11,6 @@ const GENDER_OPTIONS = [
   { value: 'other', label: m.employer_account_gender_other() },
 ]
 
-/** Thông tin người đăng ký NTD (trong `FormProvider` của form đăng ký/hoàn thiện hồ sơ). */
 export default function EmployerRegistrationFields() {
   const provincesQuery = useQuery(locationQueries.provinces())
   const provinces = provincesQuery.data || []

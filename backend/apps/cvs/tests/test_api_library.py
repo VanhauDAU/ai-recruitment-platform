@@ -233,12 +233,10 @@ class CvLibraryApiTests(CvApiTestCase):
         self.assertEqual(response.status_code, 201, response.data)
         cv = UserCv.objects.get(public_id=response.data['public_id'])
         self.assertEqual(cv.user_id, self.candidate.id)
-        # Exactly one immutable initial version.
         versions = CvVersion.objects.filter(cv=cv)
         self.assertEqual(versions.count(), 1)
         self.assertEqual(cv.latest_version.version_kind, CvVersion.VersionKind.INITIAL)
         self.assertEqual(cv.latest_version.template_version_id, self.template_version.id)
-        # A mutable draft seeded from the initial document.
         self.assertTrue(CvDraft.objects.filter(cv=cv).exists())
         self.assertEqual(cv.draft.content_json, cv.latest_version.content_json)
 

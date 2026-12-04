@@ -3,7 +3,6 @@
   position: relative;
 }
 
-/* Cụm tìm kiếm: điện thoại xếp 2 hàng (từ khoá | địa điểm + nút), desktop một hàng. */
 .home-search-row {
   display: flex;
   flex-wrap: wrap;
@@ -80,7 +79,6 @@
   position: relative;
 }
 
-/* Chữ phụ và quầng sáng trên nền hero: theo màu chủ đạo (--brand-*). */
 .home-hero-muted {
   color: var(--brand-primary-soft) !important;
 }
@@ -90,8 +88,6 @@
   opacity: 0.25;
 }
 
-/* Ảnh nền trang trí lấy từ R2. CSS không đọc được config JS nên base URL lặp lại
-   ở đây; nguồn chuẩn cho JS là src/shared/config/assets.js. */
 #section-header::before,
 #section-header::after {
   content: "";
@@ -118,8 +114,6 @@
   right: 0;
 }
 
-/* Ảnh chỉ tải từ tablet ngang trở lên: trên điện thoại nó mờ sau chữ mà lại là
-   phần tử LCP (hơn 400 KB cho hai ảnh). */
 @media (min-width: 769px) {
   #section-header::before {
     background-image: url("https://pub-8375cfb0dcca48ed8459003b91080f08.r2.dev/frontend/legacy/welcome/section-header-before.png");
@@ -181,9 +175,6 @@
   }
 }
 
-/* "Việc làm mới nhất" luôn cao đúng 3 hàng (56px + khe 10px): tin mới chèn lên đầu thì
-   tin cũ bị đẩy ra ngoài khung và cắt đi, khối Thị trường không cao lên rồi co lại
-   mỗi 10 giây làm xô mọi thứ bên dưới. Đệm 4px cho viền + hiệu ứng phóng của tin mới. */
 .latest-jobs-feed {
   height: calc(3 * 56px + 2 * 0.625rem + 8px);
   margin: -4px;
@@ -323,8 +314,6 @@
   }
 }
 
-/* Tiêu đề hero gõ chữ (chỉ điện thoại, HeroTypingTitle). Hai hàng cố định để chữ
-   gõ/xóa không đẩy cụm tìm kiếm lên xuống. */
 .home-typing {
   display: flex;
   flex-direction: column;
@@ -362,7 +351,6 @@
   box-shadow: 0 0 10px rgb(253 230 138 / 0.7);
 }
 
-/* Đang gõ thì con trỏ đứng yên; chỉ nhấp nháy khi dừng giữa hai vế. */
 .home-typing-caret[data-resting] {
   animation: home-typing-blink 1s steps(1, end) infinite;
 }
@@ -373,13 +361,6 @@
   }
 }
 
-/*
- * Linh vật hero (HomeHeroMascot). Đứng ở hai mép phía trên ô tìm kiếm vì giữa là
- * tiêu đề và phụ đề; hết một vòng nhịp thì lặn ra sau ô tìm kiếm để sang mép kia.
- * Track rộng (100% - cỡ robot) nên translateX(100%) đưa robot sát mép phải.
- * Chuyển động phụ của từng bộ phận và bong bóng nằm ở shared/ui/mascot/mascot.css
- * (ProcvMascot `alive`, MascotBubble); file này chỉ lo chỗ đứng, lặn và nảy.
- */
 .home-hero-mascot {
   display: none;
 }
@@ -388,8 +369,7 @@
   .home-hero-mascot {
     --mascot-size: 112px;
     bottom: calc(100% - 16px);
-    /* Phần lặn quá giữa ô tìm kiếm bị cắt, không lòi xuống hàng gợi ý bên dưới. */
-    clip-path: inset(-12rem -16rem -40px -16rem);
+        clip-path: inset(-12rem -16rem -40px -16rem);
     display: block;
     height: var(--mascot-size);
     left: 0;
@@ -445,8 +425,6 @@
   }
 }
 
-/* Lấy đà → bật lên nghiêng về hướng đi → lặn sau ô tìm kiếm (ló đỉnh đầu) → trồi lên
-   ngả ngược do quán tính → chạm đất. Khớp transition 2.4s của .home-hero-mascot. */
 @keyframes homeMascotDive {
   0% { transform: none; }
   10% { transform: translateY(3px) scale(1.06, 0.92); }

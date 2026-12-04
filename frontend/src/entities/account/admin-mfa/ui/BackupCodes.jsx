@@ -11,7 +11,6 @@ function backupCodesFile(codes) {
   return new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' })
 }
 
-/** Danh sách mã dự phòng chỉ hiện một lần, kèm sao chép và tải tệp .txt. */
 export default function BackupCodes({ codes, onDone }) {
   const copy = async () => {
     await navigator.clipboard?.writeText(codes.join('\n'))

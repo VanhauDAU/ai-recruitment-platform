@@ -112,8 +112,6 @@ class CvUploadApiTests(CvApiTestCase):
         self.assertNotIn('file_url', imported.data)
         cv = UserCv.objects.get(public_id=imported.data['public_id'])
         self.assertEqual(cv.latest_version.version_kind, CvVersion.VersionKind.IMPORTED)
-        # Response phải mang sẵn con trỏ version: form ứng tuyển gửi thẳng version_public_id lấy
-        # từ đây, thiếu là API application trả "Phiên bản CV: vui lòng nhập thông tin bắt buộc".
         self.assertEqual(imported.data['latest_version_public_id'], cv.latest_version.public_id)
 
         metadata = self.client.patch(
@@ -193,7 +191,6 @@ class CvUploadApiTests(CvApiTestCase):
         self.assertEqual(CvImportJob.objects.count(), 0)
 
     def test_import_rejects_a_pdf_header_hidden_behind_another_format(self):
-        # Only whitespace or a BOM may precede the header; anything else is a polyglot.
         upload = SimpleUploadedFile(
             'smuggled.pdf', b'GIF89a' + pdf_bytes(), content_type='application/pdf'
         )
@@ -207,7 +204,6 @@ class CvUploadApiTests(CvApiTestCase):
         bomb = BytesIO()
         with ZipFile(bomb, 'w', compression=ZIP_DEFLATED) as archive:
             archive.writestr('[Content_Types].xml', b'<Types/>')
-            # ~4 MB XML nén còn vài KB: tỉ lệ vượt 100 lần.
             archive.writestr('word/document.xml', b'<w:t>' + b'0' * (4 * 1024 * 1024))
         upload = SimpleUploadedFile(
             'bomb.docx',

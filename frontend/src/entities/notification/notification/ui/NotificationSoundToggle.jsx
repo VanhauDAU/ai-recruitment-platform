@@ -3,7 +3,6 @@ import { m } from '@/shared/config/i18n'
 import { useNotificationSound } from '@/shared/lib/incoming-notice'
 import { IconButton } from '@/shared/ui/core'
 
-/** Bật/tắt chuông thông báo mới; lựa chọn lưu trên trình duyệt, áp cho mọi tab. */
 export default function NotificationSoundToggle() {
   const [on, setOn] = useNotificationSound()
   const label = on ? m.notification_sound_turn_off() : m.notification_sound_turn_on()

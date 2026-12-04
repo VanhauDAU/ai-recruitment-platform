@@ -14,9 +14,7 @@ import ChatMessage from './ChatMessage'
 import './onboarding-interview.css'
 import { Button } from '@/shared/ui/core'
 
-/** Nhịp "robot đang gõ" trước mỗi tin nhắn, đủ để thấy đây là hội thoại. */
 const TYPING_MS = 420
-/** Đếm ngược sang trang việc làm, chỉ chạy sau khi tin nhắn chốt hiện đầy đủ. */
 const COUNTDOWN_SECONDS = 5
 const ICON_BUTTON_CLASS = 'inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-slate-400 transition hover:bg-slate-100 hover:text-[var(--brand-primary)] disabled:cursor-not-allowed disabled:opacity-40'
 
@@ -27,7 +25,6 @@ function botEmotion({ latestId, phase }) {
   return 'neutral'
 }
 
-/** Giữ tin nhắn mới nhất ẩn trong lúc "đang gõ" để bong bóng bật ra thành nhịp. */
 function useTypingPause(liveId, reducedMotion) {
   const [shown, setShown] = useState(null)
 
@@ -37,23 +34,12 @@ function useTypingPause(liveId, reducedMotion) {
     return () => window.clearTimeout(timer)
   }, [liveId, reducedMotion, shown])
 
-  // Giảm chuyển động: hiện ngay, không chờ nhịp gõ.
   return reducedMotion || shown === liveId
 }
 
-/**
- * Onboarding ứng viên gói trong một cuộc trò chuyện duy nhất: robot chào, hỏi
- * năm câu, chờ lọc việc rồi chốt — tất cả trên cùng một trang.
- *
- * Không còn "tiếp tục / quay lại": đáp án một lựa chọn bấm phát gửi luôn, đáp
- * án nhiều lựa chọn gửi bằng nút gửi của ô soạn, và muốn đổi ý thì bấm "Sửa"
- * ngay trên bong bóng đáp án cũ.
- */
 export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, user }) {
   const catalog = useJobPreferenceCatalog()
   const reducedMotion = useReducedMotion()
-  // Ẩn/thu gọn bằng JS thay vì class `hidden sm:*`: nút dùng chung đã có
-  // `inline-flex` nên hai utility display sẽ tranh nhau theo thứ tự stylesheet.
   const compact = !useMediaQuery('(min-width: 640px)')
   const bottomInset = useVisualViewportBottomInset()
   const [savedPreference, setSavedPreference] = useState(null)
@@ -95,8 +81,6 @@ export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, 
   const scrollRef = useRef(null)
   const stickyRef = useRef(true)
 
-  // Bám đáy theo chiều cao đang lớn dần của bong bóng đang chạy chữ, nhưng
-  // buông ra ngay khi ứng viên tự cuộn lên đọc lại đoạn trước.
   const keepLatestVisible = useCallback(() => {
     const node = scrollRef.current
     if (node && stickyRef.current) node.scrollTop = node.scrollHeight
@@ -130,8 +114,6 @@ export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, 
         : chat.phase === 'ready' ? 'Đã xong' : 'Đang trực tuyến'
 
   return (
-    // `min-h-0` để khung chat co vừa màn hình và tự cuộn bên trong, thay vì đẩy
-    // ô soạn câu trả lời xuống dưới mép dưới của trang.
     <section
       className="mx-auto flex w-full min-h-0 max-w-3xl flex-1 flex-col px-3 py-3 sm:px-6 sm:py-6"
       style={bottomInset ? { paddingBottom: bottomInset } : undefined}
@@ -167,8 +149,6 @@ export default function OnboardingChat({ onFinish, onSaved, onSkip, preference, 
           onScroll={handleScroll}
           className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-slate-50 px-3 py-4 sm:px-5"
         >
-          {/* `mt-auto`: hội thoại mới bắt đầu thì tin nhắn nằm sát ô soạn như
-              chat thật, dài ra mới đẩy lên và cuộn. */}
           <div className="onboarding-chat__list mt-auto flex flex-col gap-3">
             {messages.map((message) => {
               if (message.id === liveId && !liveShown) return null

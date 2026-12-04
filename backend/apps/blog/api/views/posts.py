@@ -53,7 +53,6 @@ class PostDetailView(generics.RetrieveAPIView):
 
     def get_object(self):
         post = record_post_view(super().get_object())
-        # Gắn related trên instance để SerializerMethodField không query lại.
         post.prefetched_related_posts = related_published_posts(post, limit=6)
         return post
 

@@ -26,8 +26,6 @@ class CompanyUpdateRequest(models.Model):
         )
 
     class Status(models.TextChoices):
-        # ``pending`` chỉ giữ để đọc dữ liệu/consumer cũ trong cửa sổ rollout.
-        # Migration V2 chuyển toàn bộ record hiện hữu sang ``submitted``.
         PENDING = 'pending', gettext_lazy('Chờ duyệt')
         SUBMITTED = 'submitted', gettext_lazy('Đã gửi')
         IN_REVIEW = 'in_review', gettext_lazy('Đang thẩm định')
@@ -42,7 +40,6 @@ class CompanyUpdateRequest(models.Model):
     requested_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='+'
     )
-    # Snapshot {field: giá_trị_mới}; admin approve thì service apply vào Company.
     changes = models.JSONField(default=dict)
     is_sensitive = models.BooleanField(default=False)
     reason = models.TextField(blank=True)
@@ -88,7 +85,6 @@ class CompanyUpdateRequest(models.Model):
         super().save(*args, **kwargs)
 
 
-# A requester has at most one request in these states per company.
 ACTIVE_COMPANY_UPDATE_STATUSES = frozenset(
     {
         CompanyUpdateRequest.Status.PENDING,
@@ -99,8 +95,6 @@ ACTIVE_COMPANY_UPDATE_STATUSES = frozenset(
 )
 
 
-# Active states that wait on an administrator (``changes_requested`` waits on
-# the requester), which is what review queues count.
 ADMIN_PENDING_COMPANY_UPDATE_STATUSES = frozenset(
     {
         CompanyUpdateRequest.Status.PENDING,
@@ -110,7 +104,6 @@ ADMIN_PENDING_COMPANY_UPDATE_STATUSES = frozenset(
 )
 
 
-# Active states in which the requester may still change the request.
 REQUESTER_EDITABLE_COMPANY_UPDATE_STATUSES = frozenset(
     {
         CompanyUpdateRequest.Status.PENDING,

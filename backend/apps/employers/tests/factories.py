@@ -279,8 +279,6 @@ def add_recruiter(company, *, approved=True, role=RecruiterProfile.CompanyRole.O
 
 
 def publish_job(company, posted_by, **overrides):
-    # jobs.tests.factories builds ready employers with this module, so importing
-    # it at module level would be circular.
     from apps.jobs.tests.factories import open_visibility_window
 
     values = {
@@ -298,5 +296,4 @@ def publish_job(company, posted_by, **overrides):
 
 
 def hold_company(company):
-    # Same write path as the service: update() must not move updated_at.
     Company.objects.filter(pk=company.pk).update(content_policy_hold=True)

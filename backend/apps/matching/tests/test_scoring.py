@@ -155,7 +155,6 @@ class CriteriaTests(SimpleTestCase):
 
     def test_preferred_skill_weighs_half(self):
         result = run(frontend_cv(), job_profile())
-        # ReactJS (cần có, w = 1) khớp, Java (nên có, w = 0,5) thiếu → 1 / 1,5.
         self.assertEqual(components(result)['skills'], (67, 'ok'))
         self.assertEqual(result['skills']['missing'], [{'name': 'Java', 'importance': 'preferred'}])
 
@@ -188,7 +187,6 @@ class CriteriaTests(SimpleTestCase):
         self.assertEqual(result['schema_version'], 3)
 
     def test_skill_written_differently_only_counts_when_semantic_matching_is_on(self):
-        # CV không khai "Kiểm thử giao diện web" nhưng có câu gần như trùng chữ.
         job = job_profile(
             skills=[
                 {
@@ -308,7 +306,6 @@ class RelevanceDiscountTests(SimpleTestCase):
 
         self.assertTrue(discounted['flags']['relevance_discount_applied'])
         self.assertFalse(plain['flags']['relevance_discount_applied'])
-        # Điểm từng tiêu chí là giá trị thật: đủ bậc học vẫn là 100 ở cả hai.
         self.assertEqual(components(discounted)['education'], (100, 'ok'))
         self.assertEqual(components(discounted), components(plain))
         self.assertLess(discounted['overall']['score'], plain['overall']['score'])
@@ -352,7 +349,6 @@ class SkillGroupTests(SimpleTestCase):
         job = self.job('Thành thạo ít nhất một trong các ngôn ngữ: Java, C#.')
         cv = frontend_cv(section('skills', {'name': 'Java', 'level': 3}))
         grouped = run(cv, job, catalog=catalog())
-        # Hai đơn vị chấm: ReactJS và nhóm (Java, C#); CV có ReactJS và Java.
         self.assertEqual(components(grouped)['skills'], (100, 'ok'))
         self.assertEqual(grouped['skills']['missing'], [])
         self.assertIn('2/2 kỹ năng', grouped['components'][0]['summary'])
@@ -378,7 +374,6 @@ class SkillGroupTests(SimpleTestCase):
         self.assertIn('Java hoặc C#', suggestion['message'])
 
     def test_skill_required_on_its_own_elsewhere_is_not_grouped(self):
-        # ReactJS đã được đòi riêng ở một câu khác, nên "ReactJS hoặc Java" không gom được.
         job = self.job('Dùng ReactJS hoặc Java đều được.')
         result = run(frontend_cv(), job, catalog=catalog())
         self.assertEqual(components(result)['skills'], (33, 'ok'))
@@ -407,7 +402,6 @@ class RerankerTests(SimpleTestCase):
         cv = frontend_cv()
         result = run(cv, job_profile(), catalog=catalog(), reranker=HashingReranker())
         self.assertTrue(result['flags']['reranker_used'])
-        # Câu "ít nhất 2 năm kinh nghiệm…" là yêu cầu về số năm: đã có tiêu chí kinh nghiệm.
         self.assertEqual(
             [row['text'] for row in result['requirements']],
             ['Viết test tự động cho giao diện web.'],
@@ -420,7 +414,6 @@ class RerankerTests(SimpleTestCase):
         options = {'catalog': catalog(), 'reranker': HashingReranker()}
         result = run(frontend_cv(), job_profile(), **options)
         measured = run(frontend_cv(), job_profile(), ablation=('coverage_in_relevance',), **options)
-        # Câu yêu cầu được phán không nhắc kỹ năng nào của tin nên được tính vào độ phủ.
         self.assertEqual(result['overall']['coverage'], 100)
         experience = {c['key']: c for c in result['components']}['experience']['detail']
         self.assertNotIn('requirement_coverage', experience)

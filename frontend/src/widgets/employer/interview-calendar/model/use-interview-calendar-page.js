@@ -6,10 +6,6 @@ import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
 import useInterviewCalendar from './use-interview-calendar'
 
-/**
- * Thông báo "mời bạn đánh giá" của đồng nghiệp nhận link (`?review_link=`): hỏi lại link
- * chấm cá nhân (thông báo không chứa token) rồi chuyển sang trang chấm.
- */
 function useReviewLinkRedirect() {
   const [searchParams, setSearchParams] = useSearchParams()
   const linkId = searchParams.get('review_link') || ''
@@ -31,11 +27,6 @@ function useReviewLinkRedirect() {
   }, [query.data, query.isError, setSearchParams])
 }
 
-/**
- * Trang lịch phỏng vấn: dữ liệu lịch, cộng với hồ sơ của các buổi mình tổ chức theo thứ tự
- * trên màn hình (`siblings`, cho ‹ › trong Sheet hồ sơ), và chuyển thông báo `?itv=` của
- * người tổ chức thành Sheet hồ sơ mở ở tab Phỏng vấn (kèm `review` thì mở luôn phiếu).
- */
 export default function useInterviewCalendarPage() {
   const [, setSearchParams] = useSearchParams()
   const calendar = useInterviewCalendar()
@@ -61,7 +52,6 @@ export default function useInterviewCalendarPage() {
     setSearchParams((params) => {
       const next = new URLSearchParams(params)
       next.delete('itv')
-      // "Mời bạn đánh giá" (`review=1`): tab Phỏng vấn mở phiếu của đúng vòng này.
       if (next.has('review')) next.set('review', focus.public_id)
       next.set('application', focus.application_public_id)
       next.set('tab', 'interviews')

@@ -34,7 +34,6 @@ const REASON_LABELS = {
   inaccessible: m.admin_security_reason_inaccessible,
 }
 
-/** Mức độ → tông của Badge trong design system. */
 export const SEVERITY_TONES = { info: 'neutral', low: 'info', medium: 'warning', high: 'danger' }
 
 export const SECURITY_EVENT_KINDS = Object.keys(KIND_LABELS)

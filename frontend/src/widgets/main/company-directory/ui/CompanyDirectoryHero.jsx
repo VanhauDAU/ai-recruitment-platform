@@ -29,7 +29,6 @@ function HeroInteractiveImage() {
 
 function CompanySearchForm({ query, onQueryChange }) {
   const [draft, setDraft] = useState(query)
-  // Từ khóa trên URL đổi (quay lại, bấm gợi ý): ô nhập theo ngay trong lần vẽ này.
   const [syncedQuery, setSyncedQuery] = useState(query)
   if (syncedQuery !== query) {
     setSyncedQuery(query)

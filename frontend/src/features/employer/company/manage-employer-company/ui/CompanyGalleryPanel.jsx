@@ -11,10 +11,6 @@ const TILE = 'relative aspect-[3/2] min-w-0 overflow-hidden rounded-lg border bo
 const IMAGE = 'size-full object-cover'
 const REMOVE = 'absolute right-1.5 top-1.5 bg-surface/90 shadow-sm'
 
-/**
- * Thư viện ảnh trong form công ty: ảnh đang công khai (đánh dấu xoá), ảnh của lần gửi trước
- * đang chờ duyệt (chỉ xem) và ảnh mới chọn. Bấm ảnh để phóng to.
- */
 export default function CompanyGalleryPanel({ company, pendingRequest, uploads, canManageMedia, disabled }) {
   const [viewing, setViewing] = useState(null)
   const fileUrls = useObjectUrls(uploads.galleryFiles)

@@ -1,10 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 
-// Trang in PDF (CVT-2): worker backend nạp `cv-print.html` bằng Chromium rồi in A4,
-// nên kiểm tra ở đây chính là kiểm tra PDF. Mỗi layout trong registry phải dựng
-// đúng tỉ lệ cột, đặt tên/liên hệ/ảnh vào vùng của template, không tràn ngang và
-// ngắt trang không cắt đôi một mục.
 const LAYOUTS = JSON.parse(readFileSync(new URL('../../../src/entities/cv/cv/model/cv-layouts.json', import.meta.url), 'utf8'))
 const AVATAR = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#94a3b8"/></svg>')}`
 
@@ -21,8 +17,6 @@ function experienceItems(count) {
   }))
 }
 
-// Đặt section giống catalogue: danh tính ở vùng đầu trang, nếu không có thì ở cột
-// phụ, nếu không thì ở vùng đầu tiên; nội dung chính ở vùng thân rộng nhất.
 function buildDocument(layout, experienceCount) {
   const regions = layout.regions.map((region) => ({ id: region.id, row: region.row, width_percent: region.width, section_instance_ids: [] }))
   const byId = Object.fromEntries(regions.map((region) => [region.id, region]))
@@ -68,7 +62,6 @@ async function renderPrint(page, key, experienceCount) {
 }
 
 test.beforeEach(async ({ page }, testInfo) => {
-  // Trang in không phụ thuộc viewport: chỉ chạy một lần.
   test.skip(testInfo.project.name !== 'desktop-chromium', 'print page is viewport independent')
   await page.goto('/cv-print.html')
   await page.waitForFunction(() => typeof window.renderCvPrint === 'function')
@@ -97,8 +90,6 @@ for (const key of Object.keys(LAYOUTS)) {
     expect(layout.nameText).toContain('Nguyễn Minh Anh')
     expect(layout.avatar).toBe(LAYOUTS[key].avatar)
 
-    // Cột cùng hàng giữ tỉ lệ độ rộng khai báo (khoảng cách cột và lề dải màu
-    // làm lệch vài phần trăm).
     const rows = Object.groupBy(LAYOUTS[key].regions, (region) => region.row)
     for (const row of Object.values(rows).filter((items) => items.length > 1)) {
       const total = row.reduce((sum, region) => sum + layout.regions[region.id], 0)
@@ -126,7 +117,6 @@ test('cv print: long content breaks between items, never through one', { tag: '@
       }
     })
     expect(result.clipped, key).toEqual([])
-    // Mục kinh nghiệm dài được chia theo từng mục con sang trang sau.
     expect(result.experiencePages, key).toBeGreaterThan(1)
   }
 })

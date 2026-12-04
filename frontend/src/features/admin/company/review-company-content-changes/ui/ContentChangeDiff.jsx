@@ -30,7 +30,6 @@ function Side({ caption, after = false, children }) {
   )
 }
 
-/** Từng trường đã đổi, trước và sau, đúng như đang/đã hiển thị trên trang công ty. */
 export default function ContentChangeDiff({ fields }) {
   return (
     <dl className="m-0 grid gap-3 text-sm">

@@ -1,9 +1,5 @@
 const DEFAULT_HISTORY_LIMIT = 100
 
-// Document là bất biến (mọi hàm sửa trong model đều tạo bản mới), nên lịch sử giữ
-// tham chiếu thay vì JSON.stringify/parse cả CV ở mỗi lần gõ. Bên gọi tự bỏ qua
-// lệnh không đổi gì (so chữ ký một lần).
-
 export function createDocumentHistory() {
   return { past: [], future: [] }
 }

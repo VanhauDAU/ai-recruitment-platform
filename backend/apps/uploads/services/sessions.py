@@ -266,7 +266,6 @@ def request_scan_retry(*, owner, public_id):
 
 def enqueue_upload_scan(session_id):
     """Ask a worker to scan now; periodic reconciliation retries if the broker is down."""
-    # Import lazily: the scan task imports this service module.
     from ..tasks import scan_upload_session
 
     try:

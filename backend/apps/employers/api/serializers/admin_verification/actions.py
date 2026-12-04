@@ -45,8 +45,6 @@ class AdminVerificationDecisionPreviewSerializer(serializers.Serializer):
         allow_blank=True,
     )
 
-    # The preview runs as the dialog opens, before a reason is typed; the
-    # reason is signed into the token and required again on confirm.
     require_reason = False
 
     def validate(self, attrs):
@@ -67,7 +65,6 @@ class AdminVerificationDecisionConfirmationSerializer(AdminVerificationDecisionP
 
 
 class AdminVerificationLifecyclePreviewSerializer(serializers.Serializer):
-    # Preview may run before a reason is typed; the confirm requires it.
     reason = serializers.CharField(max_length=2000, allow_blank=True, required=False, default='')
 
 

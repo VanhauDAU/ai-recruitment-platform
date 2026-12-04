@@ -20,7 +20,6 @@ function auditItem(event) {
   }
 }
 
-/** Kết quả xử lý, dòng thời gian kiểm toán và các yêu cầu khác của cùng tài khoản. */
 export default function DataRequestDetailAudit({ detail, account, onSelect }) {
   const others = detail.other_requests || []
   return (

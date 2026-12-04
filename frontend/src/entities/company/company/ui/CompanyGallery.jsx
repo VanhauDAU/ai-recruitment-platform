@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { Lightbox } from '@/shared/ui/core'
 
-/** Thư viện ảnh của trang công ty: bấm ảnh để xem phóng to (←/→ chuyển ảnh). */
 export default function CompanyGallery({ items, title }) {
   const [openIndex, setOpenIndex] = useState(null)
   const images = items.map((item, index) => ({ src: item.image_url, alt: item.caption || `${title} ${index + 1}` }))

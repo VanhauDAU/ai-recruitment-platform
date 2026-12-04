@@ -133,7 +133,6 @@ describe('EmployerJobList', () => {
     mocks.deleteEmployerJob.mockResolvedValue({})
     renderList()
 
-    // Hai thao tác đầu (Sửa, Sao chép) hiện trên dòng, phần còn lại trong menu ⋯.
     const row = await screen.findByTestId('job-list-item-job_active')
     await user.click(within(row).getByRole('button', { name: /Sao chép thành bản nháp/ }))
     await waitFor(() => expect(mocks.duplicateEmployerJob).toHaveBeenCalledWith('job_active', expect.anything()))

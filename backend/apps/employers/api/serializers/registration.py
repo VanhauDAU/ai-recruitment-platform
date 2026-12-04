@@ -47,8 +47,6 @@ class EmployerRegisterSerializer(EmployerRegistrationProfileSerializer):
     captcha_token = serializers.CharField(write_only=True)
 
     def validate_email(self, value):
-        # Trùng chỉ tính trong phạm vi tài khoản NTD: cùng email vẫn có thể đã là
-        # tài khoản ứng viên (mô hình tách tài khoản theo cổng như TopCV).
         value = User.objects.normalize_email(value)
         if User.objects.email_claimed_for_role(value, User.Role.EMPLOYER):
             raise serializers.ValidationError(

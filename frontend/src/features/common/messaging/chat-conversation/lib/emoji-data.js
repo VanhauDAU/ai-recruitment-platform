@@ -1,7 +1,5 @@
-// Bảng emoji Unicode tự dựng (không CDN, không thư viện): chỉ tải khi mở bảng.
 import { m } from '@/shared/config/i18n'
 
-// Tách theo grapheme để giữ nguyên emoji ghép (ZWJ, biến thể ️).
 const split = (value) => (typeof Intl.Segmenter === 'function'
   ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value)].map((part) => part.segment)
   : Array.from(value))

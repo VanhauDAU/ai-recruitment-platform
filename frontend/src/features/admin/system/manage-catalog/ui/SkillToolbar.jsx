@@ -5,14 +5,12 @@ import { Button, Combobox, Input, Select } from '@/shared/ui/core'
 import { FilterChips, Toolbar } from '@/shared/ui/layout'
 import { CLEANUP_FILTERS, SOURCE_LABELS, STATUS_OPTIONS } from '../model/catalog'
 
-// Mục '' mang tên ô ("Nguồn") để bỏ lọc.
 const SOURCE_OPTIONS = [
   { value: '', label: m.admin_catalog_source() },
   ...Object.entries(SOURCE_LABELS).map(([value, label]) => ({ value, label: label() })),
 ]
 const FILTER_CLASS = 'min-w-36 flex-1 sm:flex-none sm:w-40'
 
-/** Thanh tìm/lọc kỹ năng và dải "Cần dọn" (chỉ hiện chip còn việc). */
 export default function SkillToolbar({ list, summary, options, searchRef, onAdd, onGroups, dataActions }) {
   const { filters } = list
   const cleanupKeys = Object.keys(CLEANUP_FILTERS).filter((key) => summary?.[key] > 0 || filters.cleanup === key)

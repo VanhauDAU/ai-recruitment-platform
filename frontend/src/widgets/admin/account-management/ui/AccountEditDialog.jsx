@@ -8,7 +8,6 @@ import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, FormField, Input } from '@/shared/ui/core'
 
-/** Sửa họ tên và số điện thoại; email, loại tài khoản và quyền đi luồng riêng. */
 export default function AccountEditDialog({ account, onClose, onSaved }) {
   const queryClient = useQueryClient()
   const form = useAppForm({ defaultValues: { full_name: '', phone: '' } })

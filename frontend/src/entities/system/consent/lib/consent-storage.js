@@ -39,9 +39,6 @@ export function clearConsentMirror() {
   localStorage.removeItem(CONSENT_STORAGE_KEY)
 }
 
-// Kho tùy chọn trên trình duyệt theo nhóm (khớp trang /chinh-sach-cookie).
-// Nhóm nào chưa đồng ý thì xóa ngay khi biết lựa chọn, kể cả khi màn hình sở
-// hữu khóa chưa được mở lại.
 const OPTIONAL_STORAGE_KEYS = {
   preferences: [
     'color-scheme',
@@ -61,7 +58,6 @@ export function purgeWithdrawnStorage(consent) {
       if (consent?.[group] !== true) keys.forEach((key) => localStorage.removeItem(key))
     })
   } catch {
-    // Trình duyệt chặn localStorage thì cũng không có gì để xóa.
   }
 }
 

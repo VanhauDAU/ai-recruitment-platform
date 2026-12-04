@@ -155,7 +155,6 @@ class CandidateBlockTests(APITestCase):
 
     def test_owner_sees_and_lifts_a_colleague_block_but_members_only_their_own(self):
         colleague, _job = self._colleague_with_job()
-        # The colleague blocks; the employer created the company and is its owner.
         block = CandidateBlock.objects.create(
             recruiter=colleague,
             company=self.jobs[0].company,

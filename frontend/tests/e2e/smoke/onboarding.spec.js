@@ -56,7 +56,6 @@ async function mockOnboardingApi(page) {
   })
 }
 
-/** Phụ đề đầy đủ của robot, không phụ thuộc chữ đang chạy dần trong bong bóng. */
 function botTranscript(page) {
   return page.locator('.onboarding-chat__sr')
 }
@@ -69,34 +68,28 @@ test.describe('onboarding trò chuyện với robot', () => {
     await expect(botTranscript(page).first()).toContainText('Chào Nguyễn An!')
     await page.getByRole('button', { name: 'Bắt đầu thôi!' }).click()
 
-    // 1/5 — lĩnh vực: nhiều lựa chọn nên gửi bằng nút gửi của ô soạn.
     await expect(page.getByText('Câu 1/5')).toBeVisible()
     await page.getByRole('button', { name: 'Chọn danh mục vị trí chuyên môn' }).click()
     await page.getByRole('button', { name: 'Lập trình viên' }).click()
     await page.getByRole('button', { name: 'Xác nhận' }).click()
     await page.getByRole('button', { name: 'Gửi', exact: true }).click()
 
-    // 2/5 — kinh nghiệm: một lựa chọn, bấm phát gửi luôn.
     await expect(page.getByText('Câu 2/5')).toBeVisible()
     await page.getByRole('button', { name: '2 năm', exact: true }).click()
 
-    // 3/5 — mức lương: mức gợi ý cũng gửi ngay.
     await expect(page.getByText('Câu 3/5')).toBeVisible()
     await page.getByRole('button', { name: '15 triệu' }).click()
 
-    // 4/5 — địa điểm
     await expect(page.getByText('Câu 4/5')).toBeVisible()
     await page.getByRole('combobox').click()
     await page.getByRole('option', { name: 'Thành phố Đà Nẵng' }).click()
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Gửi', exact: true }).click()
 
-    // 5/5 — cho phép
     await expect(page.getByText('Câu 5/5')).toBeVisible()
     await page.getByRole('checkbox', { name: /gợi ý việc làm dựa trên nhu cầu/ }).check()
     await page.getByRole('button', { name: 'Hoàn tất' }).click()
 
-    // Không nhảy trang nào trong cả luồng.
     await expect(page).toHaveURL('/hoan-thien-ho-so')
     await expect(botTranscript(page).last()).toContainText('Xong rồi Nguyễn An!', { timeout: 15_000 })
     await expect(botTranscript(page).last()).toContainText('Lập trình viên')
@@ -104,7 +97,6 @@ test.describe('onboarding trò chuyện với robot', () => {
     await expect(botTranscript(page).last()).toContainText('15 triệu')
     await expect(page.locator('.procv-mascot').first()).toHaveAttribute('data-emotion', 'success')
 
-    // Đáp án cũ vẫn nằm nguyên trong lịch sử hội thoại.
     await expect(page.getByText('15.000.000 VND/tháng')).toBeVisible()
   })
 

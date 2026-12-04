@@ -145,7 +145,6 @@ def start_session(user, refresh, request, *, auth_method='password', oauth_provi
 
         if matches:
             session = matches[0]
-            # Các bản ghi cũ từ trước khi có cơ chế gộp không còn là phiên hợp lệ.
             for duplicate in matches[1:]:
                 revoke_session(duplicate)
             _remember_retired_jti(session.refresh_jti)

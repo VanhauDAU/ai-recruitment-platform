@@ -3,8 +3,6 @@ import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { blogCategoryPath } from '@/entities/content/blog'
 
-// Thanh danh mục nằm ngang: lăn chuột để lướt hoặc bấm next/previous.
-// Không có chip "Tất cả" — bấm logo mục "Cẩm nang" trên breadcrumb/menu là về /blog.
 export default function BlogCategoryBar({ categories, activeSlug }) {
   const scrollerRef = useRef(null)
   const dragRef = useRef({ active: false, moved: false, startX: 0, startLeft: 0 })
@@ -31,7 +29,6 @@ export default function BlogCategoryBar({ categories, activeSlug }) {
     }
   }, [categories])
 
-  // Lăn chuột dọc trên thanh -> lướt ngang danh mục.
   function handleWheel(event) {
     const el = scrollerRef.current
     if (!el || el.scrollWidth <= el.clientWidth) return
@@ -54,7 +51,6 @@ export default function BlogCategoryBar({ categories, activeSlug }) {
 
   function startDragging(event) {
     const el = scrollerRef.current
-    // Mobile dùng native horizontal scrolling để không chặn thao tác vuốt dọc.
     if (!el || event.pointerType !== 'mouse' || event.button !== 0) {
       dragRef.current.active = false
       return
@@ -68,8 +64,6 @@ export default function BlogCategoryBar({ categories, activeSlug }) {
     const distance = event.clientX - dragRef.current.startX
     if (Math.abs(distance) > 4 && !dragRef.current.moved) {
       dragRef.current.moved = true
-      // Chỉ capture sau khi đã xác nhận đây là thao tác kéo. Capture ngay từ
-      // pointerdown sẽ khiến click thường bị đổi target từ Link sang scroller.
       el.setPointerCapture?.(event.pointerId)
     }
     if (dragRef.current.moved) {
@@ -85,9 +79,6 @@ export default function BlogCategoryBar({ categories, activeSlug }) {
     dragRef.current.active = false
     dragRef.current.moved = false
 
-    // Chỉ bỏ click sinh ra ngay sau lúc thả một thao tác kéo. Nếu trình duyệt
-    // không phát sinh click đó, cờ cũng tự hết trong tick kế tiếp để lần bấm
-    // thật sau vẫn điều hướng bình thường.
     if (shouldIgnoreClick) {
       ignoreDraggedClickRef.current = true
       window.setTimeout(() => { ignoreDraggedClickRef.current = false }, 0)
@@ -126,8 +117,6 @@ export default function BlogCategoryBar({ categories, activeSlug }) {
   )
 }
 
-// Sticky ngay dưới header (h-16 / top-16). z-40: dưới header (z-50), trên share rail (z-10)
-// để cụm share khi sticky không che mất thanh danh mục.
 export function BlogCategoryNav({ categories, activeSlug }) {
   return (
     <div className="sticky top-16 z-40 border-b border-slate-100/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">

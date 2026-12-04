@@ -13,7 +13,6 @@ export default function CandidateJobRecommendations({ variant = 'account' }) {
 }
 
 function HomeVariant() {
-  // Trang chủ không chờ ứng viên khai nhu cầu: khi gợi ý theo CV bật, CV đã lưu là đủ.
   const { enabled, query } = useHomeRecommendationQuery()
   const hidden = useHideJobRecommendation()
   if (!enabled) return null

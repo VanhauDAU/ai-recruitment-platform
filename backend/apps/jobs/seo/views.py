@@ -234,7 +234,6 @@ class NearbyJobsSeoShellView(View):
         )
 
 
-# Cùng nhóm phiên bản với API: tin bị ẩn hoặc sửa là trang SEO cache hết hiệu lực ngay.
 @cache_public_get(60, version_key=PUBLIC_JOB_LIST_CACHE, browser_cache=False)
 class JobDetailSeoShellView(View):
     def get(self, request, slug, company_slug=None):

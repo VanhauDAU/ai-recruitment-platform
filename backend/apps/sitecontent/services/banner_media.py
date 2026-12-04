@@ -11,12 +11,6 @@ from ..models import Banner
 
 BANNER_DIRECTORY = 'site/banners'
 BANNER_MAX_SIDE = 2400
-# Trang quản trị đã nén ảnh và cắt về đúng khung trước khi gửi (slide ảnh trang chủ
-# 1600×600, Bảng tin NTD 1400×600); server vẫn mã hóa lại và thu nhỏ về BANNER_MAX_SIDE.
-# Vì vậy trần dung lượng là trần chung của ảnh tải lên (IMAGE_UPLOAD_MAX_SIZE) và mức sàn
-# tính theo khung hiển thị thật thay vì kích thước khuyến nghị: carousel trang chủ rộng
-# ~870 px, mỗi banner Bảng tin NTD ~490 px. Vị trí khác chỉ chặn ảnh vụn, để các cỡ banner
-# phổ biến như 728×90 (chèn ngang) hay 300×600 (sidebar) vẫn nhận.
 FRAME_RULES = {
     (Banner.Placement.HOME_HERO, Banner.Kind.IMAGE): ((800, 300), (2.4, 3.0)),
     (Banner.Placement.EMPLOYER_DASHBOARD, Banner.Kind.IMAGE): ((700, 300), (2.2, 2.5)),
@@ -35,7 +29,6 @@ def _ratio_error(placement):
     return _('Ảnh banner trang chủ cần tỉ lệ khoảng 8:3, ví dụ 1600×600 px.')
 
 
-# EXIF Orientation 5–8 xoay 90°: ảnh chụp điện thoại lưu dọc nhưng hiển thị ngang.
 _ROTATED_ORIENTATIONS = {5, 6, 7, 8}
 
 

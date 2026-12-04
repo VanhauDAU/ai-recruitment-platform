@@ -1,6 +1,3 @@
-/* Thẻ mở "Xem độ phù hợp": cột phải dưới thông tin công ty (máy tính) hoặc ngay
-   dưới thông tin chính của tin (điện thoại, máy tính bảng).
-   Nạp cùng chunk của trang (route tải trễ), không vào CSS khởi tạo. */
 .jf-trigger {
   position: relative;
   display: flex;
@@ -26,7 +23,6 @@
 .jf-trigger:hover { transform: translateY(-1px); box-shadow: 0 12px 26px -14px rgba(0, 120, 60, 0.65); }
 .jf-trigger:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 3px; }
 
-/* Mascot đứng tràn lên trên mép thẻ. */
 .jf-trigger__mascot {
   position: absolute;
   left: 12px;
@@ -62,7 +58,6 @@
 }
 .jf-trigger:hover .jf-trigger__go { transform: translateX(2px); }
 
-/* Mỗi màn hình đúng một thẻ: cột phải từ 1024 px, dưới thông tin tin khi nhỏ hơn. */
 @media (max-width: 1023px) {
   .jf-trigger--sidebar { display: none; }
   .jf-trigger--inline { margin-top: 10px; }
@@ -84,8 +79,6 @@
   .jf-trigger, .jf-trigger__mascot, .jf-trigger__go { animation: none; transition: none; }
 }
 
-/* Điện thoại: chỉ mascot đứng + nhãn AI, nổi ở góc phải ngay trên nút Góp ý
-   (cùng công thức `bottom` với FeedbackLauncher, cộng chiều cao nút đó + khoảng hở). */
 .jf-fab {
   position: fixed;
   right: 4px;
@@ -102,8 +95,6 @@
 .jf-fab:active { transform: scale(0.96); }
 .jf-fab:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; border-radius: 12px; }
 
-/* Bong bóng chữ bên trái mascot: mặc định thu về 0 (không che, không chặn chạm),
-   thỉnh thoảng mới trượt ra nói AI làm gì rồi thu vào. */
 .jf-fab__label {
   overflow: hidden;
   max-width: 0;
@@ -139,8 +130,6 @@
   letter-spacing: 0.02em;
 }
 
-/* Chu kỳ 12 giây: bong bóng trượt ra (~3 giây) rồi thu vào; mascot nhún + vẫy tay
-   đúng lúc bong bóng ra. Phần còn lại đứng yên. */
 .jf-fab__label { animation: jf-fab-say 12s 1.2s infinite; }
 .jf-fab__robot { animation: jf-fab-hop 12s 1.2s infinite; }
 .jf-fab .procv-mascot__arm-wave { animation: jf-fab-wave 12s ease-in-out 1.2s infinite; }

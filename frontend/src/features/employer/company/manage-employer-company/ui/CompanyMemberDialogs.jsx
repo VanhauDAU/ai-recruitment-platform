@@ -4,7 +4,6 @@ import { Alert, Button, Dialog, Field, Select, Textarea } from '@/shared/ui/core
 
 const FOOTER = 'flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row'
 
-/** Người có thể nhận bàn giao: thành viên đã xác thực, không bị giữ, khác người rời đi. */
 function handoverOptions(members, source) {
   return members
     .filter((member) => member.can_receive_jobs && member.member_id !== source?.member_id)
@@ -14,11 +13,6 @@ function handoverOptions(members, source) {
     }))
 }
 
-/**
- * Gỡ thành viên kèm lý do. Còn tin hoặc chiến dịch (mọi trạng thái — kèm hồ sơ, lịch phỏng
- * vấn, hội thoại) thì phải chọn người nhận bàn giao ngay ở đây (ADR-0043).
- * `onConfirm(member, reason, handoverTo)` trả Promise, lỗi thì giữ hộp thoại để thử lại.
- */
 export function RemoveMemberDialog({ member, members = [], busy, onConfirm, onClose }) {
   const [reason, setReason] = useState('')
   const [target, setTarget] = useState(null)
@@ -88,7 +82,6 @@ export function RemoveMemberDialog({ member, members = [], busy, onConfirm, onCl
   )
 }
 
-/** Giao toàn bộ tin và chiến dịch (kèm hồ sơ) của một người cho thành viên đã xác thực. */
 export function HandoverDialog({ source, members, busy, onConfirm, onClose }) {
   const [target, setTarget] = useState(null)
   const options = handoverOptions(members, source)

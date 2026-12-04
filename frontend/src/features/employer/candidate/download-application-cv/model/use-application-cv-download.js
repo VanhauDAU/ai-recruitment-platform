@@ -14,16 +14,11 @@ const POLL_INTERVAL_MS = 2_000
 const TIMEOUT_MS = 60_000
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms) })
 
-/**
- * Save the submitted CV as PDF. A builder CV is rendered (or reused) on the
- * server and polled until ready; an uploaded CV (`sourceFile`) is the file itself.
- */
 export default function useApplicationCvDownload(publicId, filename, { sourceFile = false } = {}) {
   const [state, setState] = useState('idle')
   const [statePublicId, setStatePublicId] = useState(publicId)
   const runRef = useRef(0)
 
-  // A run belongs to one application; switching CV or unmounting abandons it.
   if (statePublicId !== publicId) {
     setStatePublicId(publicId)
     setState('idle')

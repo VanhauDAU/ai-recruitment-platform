@@ -1,5 +1,3 @@
-/* Nút xuất Excel / In (ExportButton). Nằm trong chunk lười của trang danh sách, không vào CSS khởi tạo.
-   Gấp đôi class để thắng .ds-btn--secondary và trạng thái hover của nó. */
 .ds-btn.ds-export-btn { font-weight: 600; }
 
 .ds-btn.ds-export-btn--excel {

@@ -40,7 +40,6 @@ const COLUMNS = [
   { key: 'ip', title: m.admin_security_filter_ip(), render: (row) => <code className="text-xs">{row.ip || '—'}</code> },
 ]
 
-// Cùng các trường bảng đang hiện; không xuất metadata thô.
 const EXPORT_COLUMNS = [
   { key: 'created_at', label: m.admin_security_col_time() },
   { key: 'user_email', label: m.admin_pii_col_actor() },
@@ -50,7 +49,6 @@ const EXPORT_COLUMNS = [
   { key: 'ip', label: m.admin_security_filter_ip() },
 ]
 
-/** Ai đã xem/xuất dữ liệu cá nhân của ai; superuser thấy toàn hệ thống (gồm NTD tải CV). */
 export default function PiiAccessLog() {
   const { user } = useSession()
   const { isSuperuser } = useAdminAccess(user)

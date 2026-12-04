@@ -52,7 +52,6 @@ class CompanyPagePermissionMatrixTests(CompanyPageWorkspaceTestCase):
     def test_workspace_endpoints(self):
         view_only = [200, 403, 403, 403, 403, 403]
         cases = [
-            # user, [page, layout, pinnable, editors, grant, revoke], flags, blocker codes
             (None, [401] * 6, None, None),
             (self.candidate, [403] * 6, None, None),
             (self.without_company, [404] * 6, None, None),
@@ -90,7 +89,6 @@ class CompanyPagePermissionMatrixTests(CompanyPageWorkspaceTestCase):
                     self.assertSetEqual(set(item), {'code', 'message'})
                     self.assertTrue(item['message'])
 
-        # Nobody above could change who edits the page.
         self.assertEqual(CompanyPageEditorGrant.objects.filter(revoked_at=None).count(), 3)
         self.assertFalse(CompanyPageSettings.objects.exists())
 
@@ -199,7 +197,6 @@ class CompanyPagePermissionMatrixTests(CompanyPageWorkspaceTestCase):
                     ),
                 ]
 
-                # Past the guard, a verified company still needs an update request.
                 self.assertEqual(outcomes, [expected] * 4)
 
         self.assertTrue(CompanyImage.objects.filter(pk=image.pk).exists())

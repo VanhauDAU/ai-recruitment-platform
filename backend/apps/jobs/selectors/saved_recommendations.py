@@ -155,7 +155,6 @@ def _source_signal_filter(source_contexts):
     for source in source_contexts:
         primary_category_ids.update(source['primary_category_ids'])
         primary_category_root_ids.update(source['primary_category_root_ids'])
-        # Keep every source represented while bounding title OR clauses.
         title_tokens.update(
             sorted(source['title_tokens'], key=lambda token: (-len(token), token))[:5]
         )
@@ -255,9 +254,6 @@ def _score_pair(candidate, source):
     if has_title_anchor:
         _add_detail(details, 'title', _('Tiêu đề có chuyên môn tương tự'), 22)
 
-    # Skills, secondary categories and operational attributes are supporting only.
-    # A result first needs an anchor in the primary taxonomy tree or a strong
-    # title signal; otherwise common/noisy seed data must not manufacture a match.
     if not (has_primary_match or has_primary_group_match or has_title_anchor):
         return 0, []
 

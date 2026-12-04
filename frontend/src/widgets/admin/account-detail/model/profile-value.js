@@ -6,7 +6,6 @@ export const isProfileValueEmpty = (value) => (
   || (Array.isArray(value) && value.length === 0)
 )
 
-// Object lồng (company, job_preference) có khối riêng; mảng hiện thành danh sách.
 export const isScalarProfileField = (value) => (
   value !== undefined && (Array.isArray(value) || typeof value !== 'object')
 )

@@ -196,7 +196,6 @@ class AnnouncementRevision(models.Model):
         default=DismissMode.CLOSE,
     )
     snooze_seconds = models.PositiveIntegerField(null=True, blank=True)
-    # Visual theme (AN-V1): mặc định theo kind; preset/custom + ảnh nền decorative.
     theme_mode = models.CharField(
         max_length=20,
         choices=ThemeMode.choices,

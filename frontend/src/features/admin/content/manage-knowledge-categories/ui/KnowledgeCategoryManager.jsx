@@ -50,7 +50,6 @@ function CategoryRow({ category, index, total, reordering, toggling, onEdit, onM
   )
 }
 
-/** Sắp xếp chuyên mục trung tâm trợ giúp, bật/ẩn và đặt chu kỳ rà soát mặc định. */
 export default function KnowledgeCategoryManager({ open, onClose }) {
   const queryClient = useQueryClient()
   const { confirmationModal, requestConfirmation } = useConfirmAction()

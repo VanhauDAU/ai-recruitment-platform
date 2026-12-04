@@ -38,8 +38,6 @@ from .upload_validation import (
 )
 from .verification import get_or_create_verification_case, record_verification_upload
 
-# Word cũ (.doc, OLE2) không được nhận: không kiểm cấu trúc được như DOCX và là
-# định dạng LibreOffice phải parse sâu nhất khi dựng bản xem trước.
 DOCUMENT_SIGNATURES = {
     'jpg': (JPEG_SIGNATURE, {'image/jpeg'}),
     'png': (PNG_SIGNATURE, {'image/png'}),

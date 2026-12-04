@@ -77,7 +77,6 @@ class Command(BaseCommand):
                 else:
                     score_application_task.delay(application_id)
                 scored += 1
-        # Điểm còn nhưng hồ sơ trích xuất của bản CV đã nộp thuộc phiên bản cũ: dựng lại.
         rebuilt = 0
         for version in snapshots_missing_profile():
             if inline:

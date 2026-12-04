@@ -16,7 +16,6 @@ from .status import mark_application_viewed
 
 @transaction.atomic
 def open_application_snapshot(application, *, actor, request):
-    # Người phỏng vấn được mời chỉ đọc: lần mở của họ không tính là NTD đã xem hồ sơ.
     if application.job.posted_by_id == actor.pk:
         application = mark_application_viewed(application, changed_by=actor)
     record_application_snapshot_access(
@@ -39,7 +38,6 @@ def record_application_cv_download(application, *, actor, request):
     emit_candidate_notification(
         recipient=application.candidate,
         event_type=CandidateNotification.EventType.APPLICATION_CV_DOWNLOADED,
-        # One notice per application however often the recruiter downloads.
         dedupe_key=f'application-cv-downloaded:{application.public_id}',
         context={
             'company_name': application.job.company.company_name,

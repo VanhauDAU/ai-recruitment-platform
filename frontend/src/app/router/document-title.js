@@ -15,9 +15,6 @@ import {
 } from '@/shared/config/portals'
 import { ADMIN_ROUTES } from './admin/admin-routes.config'
 
-// Quy ước ở mục "Tiêu đề trang" của frontend/ARCHITECTURE.md: "<nội dung trang> | <thương hiệu cổng>".
-// Đây là tiêu đề mặc định theo route; trang có dữ liệu động (tin, công ty, bài viết…)
-// tự đăng ký tiêu đề cụ thể qua useDocumentMetadata.
 const EXACT_MAIN_TITLES = new Map([
   ['/', 'Trang chủ'],
   [COMPANY_DIRECTORY_PATH, 'Danh sách công ty đang tuyển dụng'],
@@ -41,8 +38,6 @@ const EXACT_MAIN_TITLES = new Map([
   [CANDIDATE_CONNECT_PATH, m.connect_title()],
 ])
 
-// Trang marketing tự đặt tiêu đề theo ngôn ngữ đang chọn (EmployerMarketingLayout,
-// khóa `meta.*` trong locale employer); route chỉ cần nhận diện để không báo 404.
 const EMPLOYER_MARKETING_PATHS = new Set(
   ['', '/gioi-thieu', '/dich-vu', '/lien-he', '/dieu-khoan-dich-vu', '/chinh-sach-quyen-rieng']
     .map((segment) => employerMarketingPath(segment)),
@@ -82,14 +77,11 @@ const EXACT_EMPLOYER_TITLES = new Map([
   [employerAppPath('/procv-connect'), m.connect_title()],
 ])
 
-// Thứ tự quan trọng: mẫu cụ thể (…/chinh-sua) đứng trước mẫu chi tiết.
 const DYNAMIC_EMPLOYER_TITLES = [
   [new RegExp(`^${employerAppPath('/tin-tuyen-dung/')}[^/]+/chinh-sua$`), m.employer_workspace_title_job_edit()],
   [new RegExp(`^${employerAppPath('/tin-tuyen-dung/')}[^/]+$`), m.employer_workspace_title_job_detail()],
   [new RegExp(`^${employerAppPath('/chien-dich/')}[^/]+$`), m.employer_workspace_title_campaign_detail()],
-  // Hội thoại: tiêu đề chung, không đưa tên ứng viên/công ty vào tab.
   [new RegExp(`^${employerAppPath('/procv-connect/')}[^/]+$`), m.connect_title()],
-  // Link mời đánh giá: không đưa tên ứng viên vào tiêu đề (lịch sử trình duyệt, chia sẻ tab).
   [new RegExp(`^${employerMarketingPath('/danh-gia-ho-so/')}[^/]+$`), m.employer_workspace_title_application_review()],
   [new RegExp(`^${employerMarketingPath('/d/')}[^/]+$`), m.employer_workspace_title_application_review()],
 ]

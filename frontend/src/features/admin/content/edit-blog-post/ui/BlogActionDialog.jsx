@@ -4,7 +4,6 @@ import ReasonField from '@/shared/ui/confirm-action/ReasonField'
 
 const DANGER_ACTIONS = ['archive', 'discard-draft']
 
-/** Xác nhận thao tác biên tập; gỡ bài bắt buộc nhập lý do (ghi vào lịch sử biên tập). */
 export default function BlogActionDialog({ dialog }) {
   const { action, copy, form, loading, close, submit } = dialog
   return (

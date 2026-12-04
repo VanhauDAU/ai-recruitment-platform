@@ -78,7 +78,6 @@ function EvidenceDetails({ evidence, recruiterCompanyRole }) {
   )
 }
 
-/** Kết quả tra cứu mã số thuế so với thông tin NTD khai; chi tiết bảng so khớp mở khi cần. */
 export default function TaxLookupEvidenceCard({ evidence, recruiterCompanyRole, canRefresh, refreshing, onRefresh }) {
   const [expanded, setExpanded] = useState(false)
   const reviewState = getTaxReviewState(evidence)

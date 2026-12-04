@@ -31,13 +31,7 @@ export function useCompanyDirectory(keyword = '', {
     queryKey: companyKeys.featured(featuredRequestKey),
     queryFn: ({ signal }) => getPublicCompanies({}, { signal }),
     enabled: !isSearch || hasSearchKeyword,
-    // Featured order is intentionally shuffled by the API. A remount must
-    // fetch a fresh order instead of treating the previous response as fresh.
-    // Search treats an inherited shuffle as fresh for the lifetime of that
-    // route. A direct search still has no data for its unique key and fetches.
     staleTime: isSearch ? Infinity : 0,
-    // Search routes inherit the featured-page key so their sidebar can reuse
-    // that shuffle. A direct search has no cached entry and still fetches it.
     refetchOnMount: isSearch ? false : 'always',
     refetchOnWindowFocus: false,
   })
@@ -45,8 +39,6 @@ export function useCompanyDirectory(keyword = '', {
     queryKey: companyKeys.search(normalizedKeyword),
     queryFn: ({ pageParam, signal }) => getPublicCompanies(
       {
-        // `keyword` is the public URL contract; the backend intentionally
-        // keeps the compact `q` API parameter.
         q: normalizedKeyword,
         ...(pageParam ? { cursor: pageParam } : {}),
       },

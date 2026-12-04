@@ -50,7 +50,6 @@ class ProviderAvatarImportTests(TestCase):
 
         self.assertTrue(user.avatar_url.startswith(f'users/avatars/{user.public_id}/'))
         self.assertTrue(public_media_storage().exists(user.avatar_url))
-        # Xin ảnh 256px thay vì 96px mặc định của userinfo.
         self.assertEqual(get.call_args.args[0], GOOGLE_AVATAR.replace('=s96-c', '=s256-c'))
         self.assertFalse(get.call_args.kwargs['allow_redirects'])
 

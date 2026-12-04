@@ -40,7 +40,6 @@ function CvPicker({ cvs, loading, selectedId, onSelect, onAnalyze, busy }) {
   )
 }
 
-// Trạng thái thật từ backend: `queued` (chờ worker) hoặc `processing` (đang tính).
 const PROGRESS_COPY = {
   queued: 'Đang xếp hàng, AI sẽ bắt đầu đọc CV ngay.',
   processing: 'AI đang đọc CV và so với từng yêu cầu của tin.',

@@ -28,7 +28,6 @@ const DONE_MESSAGES = {
   reverse: 'Đã gỡ kết luận vi phạm.',
 }
 
-/** Hàng chờ báo cáo vi phạm tin tuyển dụng: lọc, sắp xếp phía server, kết luận từng báo cáo. */
 export default function JobReportQueue() {
   const list = useReportParams()
   const { filters } = list

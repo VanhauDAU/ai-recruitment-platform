@@ -44,10 +44,6 @@ function ScorecardForm({ proxy, initial, save, onSaved }) {
   )
 }
 
-/**
- * Phiếu chấm của chính người mở (`proxy` rỗng) hoặc HR nhập thay (`proxy` là `{}` khi thêm,
- * là phiếu cũ khi sửa). `save(payload)` gọi API của chặng (vòng hay Sàng lọc).
- */
 export default function ScorecardDialog({ title, description, proxy = null, initial, loading = false, save, onSaved, onClose }) {
   return (
     <Dialog open size="md" onClose={onClose} title={title} description={description}>

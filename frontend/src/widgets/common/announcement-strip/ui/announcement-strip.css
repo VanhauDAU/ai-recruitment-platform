@@ -1,6 +1,5 @@
 .announcement-strip {
-  /* Màu mặc định theo token; thông báo của admin đặt lại 4 biến này qua style. */
-  --announcement-accent: var(--ds-brand-strong);
+    --announcement-accent: var(--ds-brand-strong);
   --announcement-bg-from: var(--ds-brand-soft);
   --announcement-bg-to: var(--ds-surface);
   --announcement-fg: var(--ds-fg);
@@ -32,7 +31,6 @@
   z-index: -1;
 }
 
-/* Ảnh nền decorative: tắt sheen, layers do inline style; height vẫn theo content. */
 .announcement-strip--has-bg::before {
   content: none;
   animation: none;
@@ -40,8 +38,7 @@
 
 .announcement-strip--has-bg {
   background-color: transparent;
-  /* background-image/size/position/repeat set via style from buildAnnouncementStripVisual */
-}
+  }
 
 @media (prefers-reduced-motion: reduce) {
   .announcement-strip::before {
@@ -136,7 +133,6 @@
   text-transform: uppercase;
 }
 
-/* Phủ tối: message/icon/CTA dùng --announcement-fg/--accent (trắng); badge giữ nền sáng. */
 .announcement-strip--overlay-dark .announcement-strip__message,
 .announcement-strip--overlay-dark .announcement-strip__position {
   color: var(--announcement-fg);
@@ -154,7 +150,6 @@
   white-space: nowrap;
 }
 
-/* Câu dài hơn khung (AnnouncementMessage đo): chạy ngang để đọc hết, không xuống dòng. */
 .announcement-strip__message[data-marquee] {
   mask-image: linear-gradient(90deg, #000 calc(100% - 16px), transparent);
   text-overflow: clip;
@@ -167,7 +162,6 @@
   will-change: transform;
 }
 
-/* Hai class để thắng màu thẻ a mặc định mà không cần !important. */
 .announcement-strip .announcement-strip__cta,
 .announcement-strip .announcement-strip__cta:hover {
   color: var(--announcement-accent);
@@ -263,8 +257,7 @@
 }
 
 @media (max-width: 639px) {
-  /* Điện thoại: một dòng duy nhất — icon, câu (chạy chữ nếu dài), CTA, nút. */
-  .announcement-strip__inner {
+    .announcement-strip__inner {
     gap: 4px;
     min-height: 36px;
     padding: 2px 4px 2px 10px;
@@ -336,8 +329,7 @@
     animation: none !important;
   }
 
-  /* Không chạy chữ: quay về dấu ba chấm. */
-  .announcement-strip__message[data-marquee] {
+    .announcement-strip__message[data-marquee] {
     mask-image: none;
     text-overflow: ellipsis;
   }

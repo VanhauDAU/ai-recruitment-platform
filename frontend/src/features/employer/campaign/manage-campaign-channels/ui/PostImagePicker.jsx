@@ -9,10 +9,6 @@ import { Button, FileDrop } from '@/shared/ui/core'
 
 const ACCEPT = 'image/jpeg,image/png,image/webp,image/gif'
 
-/**
- * Ảnh đính kèm bài tự đăng: tải từ máy hoặc dùng ảnh bìa, logo công ty. `value` =
- * `[{ path, url }]`; `max` là số ảnh tối đa mỗi bài của mạng.
- */
 export default function PostImagePicker({ campaignId, channelId, max, value = [], onChange, id }) {
   const choicesQuery = useQuery({
     queryKey: campaignKeys.postImageChoices(campaignId, channelId),
@@ -22,7 +18,6 @@ export default function PostImagePicker({ campaignId, channelId, max, value = []
     mutationFn: (file) => uploadChannelPostImage(campaignId, channelId, file),
     onError: (error) => toast.error(getApiErrorMessage(error, m.employer_campaign_images_upload_error())),
   })
-  // Nhiều ảnh tải song song: mỗi ảnh xong phải nối vào danh sách mới nhất, không phải bản lúc bắt đầu.
   const latest = useRef(value)
   useEffect(() => {
     latest.current = value

@@ -2,9 +2,7 @@ import { expect, test } from '@playwright/test'
 import { APPLICATION_RULES } from './helpers'
 
 const API_ROUTE = /^https?:\/\/[^/]+\/api\/.*$/
-// Đặt JOB_FIT_SHOTS=<thư mục> để lưu ảnh chụp các bước (xem lại giao diện).
 const SHOTS = process.env.JOB_FIT_SHOTS
-// Dưới mức này trang chi tiết tin dùng bố cục điện thoại (`JobDetail.jsx`: max-width 767.98px).
 const PHONE_MAX_WIDTH = 768
 
 const JOB = {
@@ -72,7 +70,6 @@ async function mockApi(page) {
     else if (path === '/api/candidate/matching/analyses/') body = analysis('queued')
     else if (path === '/api/candidate/matching/analyses/ma_1/') {
       polls += 1
-      // Hai lượt poll đầu còn đang xử lý để thấy màn hình phân tích.
       body = analysis(polls <= 2 ? 'processing' : 'succeeded')
     }
     await route.fulfill({ status: path === '/api/candidate/matching/analyses/' && request.method() === 'POST' ? 202 : 200, contentType: 'application/json', body: JSON.stringify(body) })
@@ -84,8 +81,6 @@ test('candidate smoke: job fit analyses a CV and explains the result with eviden
   await page.goto(`/viec-lam/${JOB.slug}`)
   await page.getByRole('button', { name: 'Chỉ thiết yếu' }).click()
 
-  // Mỗi màn hình đúng một thẻ: cột phải từ 1024 px, dưới thông tin tin trên máy tính
-  // bảng, nút nổi trên điện thoại.
   const trigger = page.getByRole('button', { name: /Xem độ phù hợp với CV của bạn/ })
   await expect(trigger).toHaveCount(1)
   await expect(trigger).toBeVisible()
@@ -106,7 +101,6 @@ test('candidate smoke: job fit analyses a CV and explains the result with eviden
   await expect(dialog.getByRole('img', { name: '74 điểm, mức Phù hợp' })).toBeVisible()
   await expect(dialog.getByText(/không phải quyết định tuyển dụng/)).toBeVisible()
   await expect(dialog.getByText('Mô hình AI: e5-base-zs-v1')).toBeVisible()
-  // Hộp thoại nằm trọn trong màn hình ở mọi cỡ: chỉ phần nội dung tab cuộn.
   const frame = await dialog.boundingBox()
   const viewport = page.viewportSize()
   expect(frame.y).toBeGreaterThanOrEqual(0)

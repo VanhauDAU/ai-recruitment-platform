@@ -29,7 +29,6 @@ import {
 import { AnnouncementHistory, PinnedAnnouncements } from './SystemAnnouncements'
 
 const FILTER_KEYS = ['category', 'unread']
-// Admin announcements live beside the event groups as their own "System" group.
 const SYSTEM = 'system'
 const NAV_ITEMS = [
   ...EMPLOYER_EVENT_CATEGORIES,
@@ -42,7 +41,6 @@ const EXPORT_COLUMNS = [
   { key: 'message', label: m.employer_workspace_notifications_csv_message() },
   { key: 'is_read', label: m.employer_workspace_notifications_csv_read() },
 ]
-// Segmented needs a non-empty value for "all"; the URL keeps no `unread` param for it.
 const VIEW_OPTIONS = [
   { value: ALL, label: m.employer_workspace_event_category_all() },
   { value: 'true', label: m.employer_workspace_notifications_unread_only() },
@@ -57,7 +55,6 @@ export default function EmployerNotificationCenter() {
     fetchPage: getEmployerNotifications,
   })
   const announcements = useSystemAnnouncements()
-  // The bell badge, its preview and this page all read the same cache.
   const invalidate = () => queryClient.invalidateQueries({ queryKey: employerNotificationKeys.all })
   const readMutation = useMutation({ mutationFn: markEmployerNotificationRead, onSuccess: invalidate })
   const readAllMutation = useMutation({ mutationFn: markAllEmployerNotificationsRead, onSuccess: invalidate })

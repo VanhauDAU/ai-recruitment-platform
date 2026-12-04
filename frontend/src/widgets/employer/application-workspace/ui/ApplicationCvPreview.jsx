@@ -35,11 +35,6 @@ function ZoomControls({ zoom }) {
   )
 }
 
-/**
- * CV đã nộp (bản dựng hoặc tệp gốc) với thu phóng, tải PDF, mời đánh giá; hoặc hồ sơ trích
- * xuất. `readOnly`: người phỏng vấn/người chấm chỉ đọc, không tải hay mời (không có
- * `selectedApplication`, hồ sơ trích xuất theo `allow_ai_analysis` của bản chụp).
- */
 export default function ApplicationCvPreview({
   candidateName,
   readOnly = false,
@@ -50,15 +45,12 @@ export default function ApplicationCvPreview({
   error,
   onRetry,
 }) {
-  // 'cv': CV gốc; 'profile': hồ sơ trích xuất từ CV đó (chỉ khi tính năng phân tích AI bật).
   const [view, setView] = useState('cv')
   const profileAvailable = readOnly ? Boolean(snapshot?.allow_ai_analysis) : Boolean(selectedApplication?.ai_match_status)
   const showProfile = profileAvailable && view === 'profile'
-  // CV tải lên được nộp bằng tệp gốc: hiện đúng tệp đó thay cho bản dựng từ nội dung.
   const sourceFile = Boolean(snapshot?.cv?.has_source_file)
   const previewDocument = sourceFile ? null : documentFromVersion(snapshot?.cv)
   const ready = Boolean(selectedPublicId && !loading && !error)
-  // Tệp gốc có thanh thu phóng riêng trong trình xem PDF; cụm nút này chỉ cho bản dựng.
   const zoomable = ready && !showProfile && Boolean(previewDocument)
   const { containerRef, ...zoom } = useCvZoom(zoomable, selectedPublicId)
   const cvTitle = snapshot?.submitted_cv_title
@@ -92,7 +84,6 @@ export default function ApplicationCvPreview({
       >
         {(!readOnly || zoomable) && (
           <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2" role="toolbar" aria-label={m.employer_workspace_app_cv_actions()}>
-            {/* "Mời đánh giá" nằm ở tab Đánh giá (ADR-0043). */}
             {!readOnly && <DownloadApplicationCvButton publicId={selectedPublicId} candidateName={candidateName} sourceFile={sourceFile} />}
             {zoomable && <ZoomControls zoom={zoom} />}
           </div>
@@ -115,7 +106,6 @@ export default function ApplicationCvPreview({
           )}
           {ready && !sourceFile && !previewDocument && <EmptyState compact title={m.employer_workspace_app_no_cv_preview()} />}
           {ready && sourceFile && (
-            // Vẽ bằng pdf.js: vừa bề rộng khung kể cả Safari trên iPhone, tự thu phóng bên trong.
             <UploadedCvPages
               source={{ queryKey: applicationKeys.cvFile(selectedPublicId), load: () => getApplicationCvFile(selectedPublicId) }}
               title={cvTitle}

@@ -187,7 +187,6 @@ def _screening_payload(application, reviews, links, viewer):
     open_application = application.status not in Application.TERMINAL_STATUSES
     owner = application.job.posted_by
     profile = getattr(owner, 'recruiter_profile', None) if owner else None
-    # Người phụ trách chấm Sàng lọc trong ProCV; người khác chấm qua link cá nhân.
     members = (
         [
             {
@@ -219,7 +218,6 @@ def _screening_payload(application, reviews, links, viewer):
             'review': open_application,
             'invite_reviewers': open_application,
             'proxy_review': open_application,
-            # Quản lý người chấm (sao chép, nhắc, thu hồi link) không phụ thuộc trạng thái hồ sơ.
             'manage': owner is not None and owner.pk == viewer.pk,
         },
     }
@@ -258,7 +256,6 @@ class RecruiterApplicationReviewListView(APIView):
                 'summary': review_summary(reviews),
                 'results': ApplicationReviewSerializer(reviews, many=True).data,
                 'screening': _screening_payload(application, reviews, links, request.user),
-                # Vòng đã mời người chấm hiện ở tab Đánh giá cả khi chưa diễn ra, chưa có phiếu.
                 'invited_rounds': sorted(
                     {
                         link.interview.public_id
@@ -382,7 +379,6 @@ class PublicApplicationReviewView(APIView):
     throttle_scope = 'application_review'
 
     def get_throttles(self):
-        # Gửi phiếu có ngân sách riêng, để mở trang nhiều lần không chặn việc lưu (và ngược lại).
         if self.request.method == 'PUT':
             self.throttle_scope = 'application_review_submit'
         return super().get_throttles()

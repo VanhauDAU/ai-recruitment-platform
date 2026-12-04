@@ -2,7 +2,6 @@ import { expect } from '@playwright/test'
 
 export const API_ROUTE = /^https?:\/\/[^/]+\/api\/.*$/
 
-// Mirrors GET /api/public/applications/rules/ (the limits the server enforces).
 export const APPLICATION_RULES = {
   max_submissions_per_job: 3,
   reapply_cooldown_seconds: 300,
@@ -64,7 +63,6 @@ export async function mockPublicApi(page) {
       : path === '/api/public/site/announcements/active/'
         ? { remote_enabled: false, items: [], next_transition_at: null }
       : path === '/api/public/privacy/consent/'
-        // Consent đã quyết định -> banner cookie không che các nút trong smoke test.
         ? { consent: { necessary: true, preferences: false, analytics: false, marketing: false } }
         : path === '/api/employer/dashboard/'
           ? {
@@ -101,8 +99,6 @@ export async function expectAnimatedLoginButton(page) {
   await expect(button).toHaveAccessibleName('Đăng nhập')
 }
 
-// CI runners occasionally drop a click on a tab, leaving the
-// previous tab selected. Click again until the tab reports itself selected.
 export async function selectTab(page, name) {
   const tab = page.getByRole('tab', { name })
   await expect(async () => {
@@ -111,13 +107,9 @@ export async function selectTab(page, name) {
   }).toPass()
 }
 
-// Danh sách lựa chọn của Select/Combobox design system nằm trong popup ngoài ô chọn. The
-// option click can land while the popup is still animating, leaving the field empty. Retry
-// until the select itself displays the chosen option instead of trusting the click.
 export const SELECT_ROOT_XPATH = 'xpath=ancestor-or-self::*[contains(concat(" ", @class, " "), " ds-control ")][1]'
 export const visibleOptions = (page) => page.locator('.ds-popup:visible [role="option"]')
 
-// Giá trị đang chọn của ô: Select hiện thành chữ, Combobox giữ trong value của ô nhập.
 export async function expectSelectShows(select, text, options) {
   await expect(async () => {
     const shown = `${await select.textContent()} ${await select.locator('input').evaluateAll((inputs) => inputs.map((input) => input.value).join(' '))}`

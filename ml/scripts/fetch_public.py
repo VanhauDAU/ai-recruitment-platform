@@ -37,14 +37,12 @@ DATASETS = {
         'license_urls': [],
     },
 }
-# Mô hình gốc: cross-encoder để fine-tune (tầng 2) và các bi-encoder để so sánh.
 MODELS = [
     'cross-encoder/mmarco-mMiniLMv2-L12-H384-v1',
     'intfloat/multilingual-e5-small',
     'sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2',
 ]
 SOURCES = PUBLIC_DIR / 'SOURCES.md'
-# Kho mô hình thường kèm bản ONNX, OpenVINO, TensorFlow…; chỉ cần bản PyTorch.
 OTHER_FORMATS = ['onnx/*', 'openvino/*', '*.onnx', '*.h5', '*.ot', '*.msgpack', 'tf_model*', 'rust_model*']
 
 
@@ -97,10 +95,7 @@ def main():
                 continue
             info = api.model_info(repo)
             files = {sibling.rfilename for sibling in info.siblings}
-            # Có `model.safetensors` thì không cần bản `pytorch_model.bin` cùng nội dung.
             skipped = OTHER_FORMATS + (['pytorch_model.bin'] if 'model.safetensors' in files else [])
-            # Tải nhánh chính (không ghim mã commit) để bộ nhớ đệm có `refs/main`,
-            # nhờ đó nạp được mô hình theo tên khi ngoại tuyến; mã commit lấy từ thư mục tải về.
             revision = Path(snapshot_download(repo, ignore_patterns=skipped)).name
             license_name = (info.card_data or {}).get('license', 'xem thẻ mô hình')
             record(f'| {repo} | https://huggingface.co/{repo} | `{revision}` | {today} | {license_name} |\n')

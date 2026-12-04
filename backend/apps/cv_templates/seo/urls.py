@@ -15,8 +15,6 @@ urlpatterns = [
         CvTemplateSeoShellView.as_view(),
         name='seo-cv-template-localized',
     ),
-    # Kho mẫu tiếng Nhật/Trung và route locale động đã gỡ (CVT-0): chuyển
-    # vĩnh viễn về kho tiếng Việt, giữ nguyên slug mẫu nếu có.
     re_path(
         r'^(?:mau-cv-tieng-(?:nhat|trung)|mau-cv/ngon-ngu/[^/]+)/chi-tiet/(?P<slug>[^/]+)$',
         RedirectView.as_view(url='/mau-cv/chi-tiet/%(slug)s', permanent=True),

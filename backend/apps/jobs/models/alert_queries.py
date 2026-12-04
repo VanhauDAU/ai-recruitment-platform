@@ -68,7 +68,6 @@ def _unsent_candidate_jobs(candidate, *, published_before, job_ids=None, exclude
     )
     if exclude_digest_id is not None:
         in_flight = in_flight.exclude(digest_id=exclude_digest_id)
-    # "Tin mới" theo lần đăng đầu (ADR-0030): mở lại tin không gửi lại như tin mới.
     queryset = (
         active_jobs_queryset()
         .annotate(listing_recency=listing_recency())

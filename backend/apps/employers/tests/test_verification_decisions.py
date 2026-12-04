@@ -91,7 +91,6 @@ class EmployerVerificationDecisionTests(VerificationStateMachineTestCase):
         self.assertEqual(self.client.get(reverse('job-list')).data['count'], 0)
 
     def test_legacy_active_job_without_verification_case_is_not_public(self):
-        # Nobody may open its applications, so the job no longer takes any.
         legacy_employer = User.objects.create_user(
             email='er5-legacy-no-case@example.com',
             password='Password@123',

@@ -130,7 +130,6 @@ class AdminDashboardApiTests(APITestCase):
             changes=published,
             status=CompanyContentChange.Status.REVIEWED,
         )
-        # A publish whose announced files never arrived has nothing to review.
         CompanyContentChange.objects.create(company=self.company, actor=self.employer)
 
         response = self.client.get(reverse('admin-dashboard-queues'))

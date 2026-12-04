@@ -34,12 +34,11 @@ from paths import GOLD_POOL, GOLD_SHEET, GOLD_SHEET_2
 GOLD_JDS = (
     'JD-02', 'JD-66', 'JD-11', 'JD-12', 'JD-35', 'JD-36', 'JD-47', 'JD-53',
     'JD-77', 'JD-59', 'JD-60', 'JD-75', 'JD-80', 'JD-89', 'JD-26',
-)  # fmt: skip
-# Đợt 2: tin có CV khớp mạnh neo vào, đủ CV cùng vị trí, 10 tiếng Việt và 5 tiếng Anh.
+)
 EXTENSION_JDS = (
     'JD-05', 'JD-07', 'JD-08', 'JD-10', 'JD-16', 'JD-18', 'JD-27', 'JD-30',
     'JD-39', 'JD-40', 'JD-56', 'JD-62', 'JD-69', 'JD-71', 'JD-73',
-)  # fmt: skip
+)
 EXTENSION_SEED = 43
 PER_SOURCE = 4
 RANDOM_PER_JD = 2
@@ -50,7 +49,6 @@ MODEL = 'intfloat/multilingual-e5-base'
 
 def e5_scores(jds, cvs):
     os.environ.setdefault('HF_HUB_OFFLINE', '1')
-    # Cùng giới hạn như smoke_mps.py: mức thấp phải nhỏ hơn mức cao.
     os.environ.setdefault('PYTORCH_MPS_HIGH_WATERMARK_RATIO', '0.6')
     os.environ.setdefault('PYTORCH_MPS_LOW_WATERMARK_RATIO', '0.4')
     from sentence_transformers import SentenceTransformer
@@ -110,7 +108,7 @@ def write_sheet(jds, cvs, pairs, *, path=GOLD_SHEET, first_number=1):
     for title, rows in (
         ('JD', [(code, jds[code]['title'], jds[code]['text']) for code in dict.fromkeys(p[0] for p in pairs)]),
         ('CV', [(code, cvs[code]['headline'], cvs[code]['text']) for code in sorted({p[1] for p in pairs})]),
-    ):  # fmt: skip
+    ):
         reference = book.create_sheet(title)
         reference.append(['mã', 'tiêu đề', 'nội dung'])
         for row in rows:
@@ -137,7 +135,6 @@ def build(codes, all_jds, cvs, seed):
     validation = split(gold, rng)
 
     pairs, provenance = [], []
-    # Chấm theo khối 10 CV của một tin; tin validation trước để có nhãn chỉnh tham số sớm.
     ordered = sorted(gold, key=lambda jd: (jd['code'] not in validation, codes.index(jd['code'])))
     for jd in ordered:
         row = codes.index(jd['code'])

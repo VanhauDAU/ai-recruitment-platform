@@ -48,8 +48,6 @@ class SiteSettingListView(APIView):
             key: media_url_from_value(value, request=request) if is_image else value
             for key, (value, is_image) in public_setting_values().items()
         }
-        # Capability hiệu lực = kill switch máy chủ VÀ công tắc admin; admin chỉ
-        # thu hẹp được, không bật vượt máy chủ (cùng hàm với public API/SEO shell).
         response_data['knowledgebase_public_enabled'] = knowledgebase_public_enabled()
         response_data['knowledgebase_search_index_enabled'] = knowledgebase_search_index_enabled()
         return Response(response_data)

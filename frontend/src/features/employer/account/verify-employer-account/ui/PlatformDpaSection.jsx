@@ -3,7 +3,6 @@ import { m } from '@/shared/config/i18n'
 import { Alert, Badge, Button, Checkbox, TextLink } from '@/shared/ui/core'
 import { Panel, StickyActions } from '@/shared/ui/layout'
 
-/** Thỏa thuận xử lý DLCN giữa nền tảng và NTD: đọc, đồng ý phiên bản hiện hành do server cấp. */
 export default function PlatformDpaSection({
   sectionRef,
   siteName,
@@ -16,7 +15,6 @@ export default function PlatformDpaSection({
   submitting,
   onConfirm,
 }) {
-  // Phiên bản hiện hành chưa sẵn sàng thì báo, không cho đồng ý.
   const notice = !currentDpaAccepted && !dpaPolicyAvailable
     ? { tone: 'warning', title: m.employer_account_dpa_policy_unavailable_title(), body: m.employer_account_dpa_policy_unavailable_desc() }
     : null

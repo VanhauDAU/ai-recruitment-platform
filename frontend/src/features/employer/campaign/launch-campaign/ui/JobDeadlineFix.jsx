@@ -10,10 +10,6 @@ import { formatDate } from '@/shared/lib/format'
 import { toast } from '@/shared/lib/toast'
 import { Button, DatePicker, Dialog, Field } from '@/shared/ui/core'
 
-/**
- * Sửa hạn nộp của một tin ngay trong chiến dịch, không phải mở trình sửa tin.
- * Chỉ hiện khi hạn nộp vượt ngày kết thúc và ngày đó chưa qua.
- */
 export default function JobDeadlineFix({ campaignId, job, targetDate }) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)

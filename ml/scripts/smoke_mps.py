@@ -31,14 +31,11 @@ from sentence_transformers.sentence_transformer.losses import CachedMultipleNega
 from sentence_transformers.sentence_transformer.training_args import BatchSamplers
 
 MODEL_NAME = 'intfloat/multilingual-e5-base'
-# torch 2.15 trên MPS không hỗ trợ dropout trong scaled_dot_product_attention, nên
-# huấn luyện với cấu hình mặc định báo NotImplementedError. Tắt attention dropout
-# là cách nhanh nhất đã đo; PYTORCH_ENABLE_MPS_FALLBACK không chữa được lỗi này.
 MPS_TRAINING_KWARGS = {'config_kwargs': {'attention_probs_dropout_prob': 0.0}}
 SKILLS = [
     'Python', 'Django', 'PostgreSQL', 'Docker', 'Redis', 'React', 'Java', 'Spring Boot',
     'Kubernetes', 'AWS', 'SQL', 'Excel', 'Figma', 'SEO', 'Kế toán tổng hợp', 'Chăm sóc khách hàng',
-]  # fmt: skip
+]
 
 
 def job_text(index, rng):
@@ -75,7 +72,7 @@ def synthetic_triplets(count, seed=42):
 
 
 def encode_rate(model, texts):
-    model.encode(texts[:8], batch_size=8)  # làm nóng trước khi bấm giờ
+    model.encode(texts[:8], batch_size=8)
     started = time.perf_counter()
     model.encode(texts, batch_size=32)
     return len(texts) / (time.perf_counter() - started)

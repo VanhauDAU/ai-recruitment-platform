@@ -14,17 +14,10 @@ import { employerAppPath } from '@/shared/config/portals'
 import { ConnectInbox } from '@/widgets/common/connect-inbox'
 import { ApplicationDetailDrawer, useInterviewScheduler, useStandaloneDrawer } from '@/widgets/employer/application-workspace'
 import ConversationContext from './ui/ConversationContext'
-// Trang nằm ngoài layout workspace nên tự nạp utility của cổng NTD (Sheet hồ sơ, form lịch).
 import '@/shared/ui/theme/workspace-utilities.css'
 
-/**
- * ProCV Connect của NTD: tab riêng toàn màn hình, ngoài khung workspace (lối vào mở bằng
- * `connectTarget`). Tab tự đặt tên `EMPLOYER_CONNECT_WINDOW` để các lần mở sau dùng lại nó.
- * "Xem hồ sơ" mở Sheet hồ sơ ngay trên hộp thư (`?application=`), Back hoặc đóng là về chat.
- */
 export default function EmployerConnectPage() {
   const { conversationId } = useParams()
-  // Toast cho tin của hội thoại khác (trang này không có thanh trên của workspace).
   useConnectUnreadCount('employer', { enabled: useSiteSettings().settings.connect_enabled === true })
   useEffect(() => {
     window.name = EMPLOYER_CONNECT_WINDOW

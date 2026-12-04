@@ -16,11 +16,6 @@ function formatCvDate(value) {
   })
 }
 
-/**
- * Một dòng chọn CV (radio) dùng chung cho các luồng cần chọn một CV của ứng viên.
- * `blockUnready`: không cho chọn CV chưa nộp được (luồng ứng tuyển). `badge`: nhãn cạnh thời gian cập nhật.
- * `children`: phần mở rộng hiện trong thẻ khi CV đang được chọn.
- */
 export default function CvChoice({ cv, selected, onSelect, name = 'cv-choice', blockUnready = false, badge, children }) {
   const { text: statusText, hint, tone, editable } = cvChoiceStatus(cv)
   const blocked = blockUnready && !isCvApplicationReady(cv)

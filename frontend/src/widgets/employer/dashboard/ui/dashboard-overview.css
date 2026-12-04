@@ -1,15 +1,8 @@
-/*
- * Hàng đầu Bảng tin: dải banner (tối đa 880px) và 4 ô số liệu. Khi vùng nội dung đủ rộng
- * (từ 1400px) và có banner, số liệu lên cạnh banner thành lưới 2×2 cao bằng banner để lấp
- * khoảng trống bên phải; hẹp hơn hoặc không có banner thì số liệu là một hàng.
- * Đo theo container (vùng nội dung) vì sidebar thu gọn/mở làm bề rộng khác với viewport.
- */
 .dash-top { container-type: inline-size; }
 .dash-top__grid { display: grid; gap: 16px; }
 
 @container (min-width: 1400px) {
-  /* Cột 28px chừa chỗ cho nút mũi tên của carousel đè ra ngoài mép 16px. */
-  .dash-top__grid:has(.promo-banners) {
+    .dash-top__grid:has(.promo-banners) {
     grid-template-columns: minmax(0, 880px) minmax(0, 1fr);
     column-gap: 28px;
     align-items: stretch;

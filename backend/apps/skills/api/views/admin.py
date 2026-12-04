@@ -70,7 +70,6 @@ class AdminSkillViewSet(
     viewsets.GenericViewSet,
 ):
     permission_classes = [AdminPortalPermission]
-    # Gộp xóa hẳn kỹ năng nguồn và không hoàn tác được.
     require_superuser = {'actions': {'merge'}}
     serializer_class = AdminSkillSerializer
     pagination_class = AdminSkillPagination

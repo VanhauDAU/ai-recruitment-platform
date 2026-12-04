@@ -8,7 +8,6 @@ export async function registerEmployer(payload) {
   return data
 }
 
-// Email còn trống ở cổng NTD (tài khoản tách theo cổng nên cùng email vẫn dùng được ở cổng khác).
 export async function isEmployerEmailAvailable(email) {
   const { data } = await api.post('/auth/register/email-availability/', { email, role: 'employer' })
   return data.available === true

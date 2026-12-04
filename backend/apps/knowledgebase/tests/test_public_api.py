@@ -233,8 +233,6 @@ class KnowledgebasePublicQueryBudgetTests(PublishedKnowledgeMixin, APITestCase):
         cache.clear()
 
     def test_public_query_counts_are_flat(self):
-        # +1 query mỗi request: middleware bảo trì và công tắc Trung tâm trợ giúp cùng đọc
-        # một lần map cấu hình (trong TestCase không có cache).
         with self.assertNumQueries(1 + 2):
             categories = self.client.get(reverse('kb-public-category-list'))
         with self.assertNumQueries(2 + 2):

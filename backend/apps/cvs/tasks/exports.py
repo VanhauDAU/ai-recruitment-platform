@@ -67,8 +67,6 @@ def generate_cv_thumbnail(version_id: int) -> None:
 
 
 def _storage_key(export: CvExport) -> str:
-    # Attempt number prevents a retry from silently serving a stale partial
-    # artifact; the key remains private and is never serialized to clients.
     scope = export.cv.public_id if export.cv_id else 'application-snapshots'
     return (
         f'cvs/exports/{scope}/{export.version.public_id}/'
@@ -81,9 +79,6 @@ def render_cv_export_job(export_id: int) -> None:
     """Render a queued immutable version and atomically record its private artifact."""
     with transaction.atomic():
         export = (
-            # ``version.template_version`` is nullable (an uploaded CV has no
-            # template). Lock the job row only; PostgreSQL rejects FOR UPDATE on
-            # that nullable outer-join side.
             CvExport.objects.select_for_update(of=('self',))
             .select_related('cv', 'version__template_version')
             .filter(pk=export_id)
@@ -97,8 +92,6 @@ def render_cv_export_job(export_id: int) -> None:
         export.save(update_fields=['status', 'attempts', 'started_at', 'updated_at'])
 
     try:
-        # The renderer receives only the frozen version relation. Drafts and
-        # frontend DOM are intentionally absent from this worker path.
         pdf_bytes = render_cv_version_pdf(export.version)
         storage_key = _storage_key(export)
         saved_key = default_storage.save(storage_key, ContentFile(pdf_bytes))
@@ -123,8 +116,6 @@ def render_cv_export_job(export_id: int) -> None:
             .first()
         )
         if completed is None:
-            # A manual repair/retry changed state while the worker rendered.
-            # Retain no public reference to this unclaimed storage object.
             if default_storage.exists(saved_key):
                 default_storage.delete(saved_key)
             return

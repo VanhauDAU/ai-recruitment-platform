@@ -15,7 +15,6 @@ from ...services import login_guard, password_setup_code
 from ...services.access import is_account_accessible
 from ...services.refresh_cookies import PORTAL_ROLE_BY_NAME
 
-# Role tự đăng ký được; tài khoản admin chỉ tạo qua lời mời.
 SELF_SERVICE_ROLES = (User.Role.CANDIDATE, User.Role.EMPLOYER)
 
 
@@ -53,7 +52,6 @@ class RegisterSerializer(serializers.ModelSerializer):
         extra_kwargs = {'full_name': {'required': False}}
 
     def validate_email(self, value):
-        # Chỉ chuẩn hoá; tính duy nhất kiểm ở `validate()` vì phụ thuộc cả `role`.
         return User.objects.normalize_email(value)
 
     def validate(self, attrs):
@@ -105,8 +103,6 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
     token = serializers.CharField(write_only=True)
     password = password_field()
-    # Cổng admin không có endpoint quên mật khẩu công khai. Giá trị này chỉ có
-    # trong link reset được một superuser gửi từ khu vực quản trị.
     portal = serializers.ChoiceField(
         choices=list(PORTAL_ROLE_BY_NAME), required=False, write_only=True
     )
@@ -153,7 +149,6 @@ class PasswordChangeSerializer(serializers.Serializer):
 
 
 def _login_failure_reason(user):
-    # Chỉ ghi vào sự kiện bảo mật cho superuser; phản hồi API vẫn một thông báo chung.
     if user is None:
         return 'unknown_account'
     if not is_account_accessible(user):
@@ -178,7 +173,6 @@ class LoginCredentialsSerializer(TokenObtainSerializer):
     }
 
     captcha_token = serializers.CharField(write_only=True)
-    # Bỏ trống -> cổng ứng viên (mặc định). FE luôn gửi 'main'/'employer'/'admin'.
     portal = serializers.ChoiceField(
         choices=list(PORTAL_ROLE_BY_NAME), required=False, write_only=True
     )
@@ -194,9 +188,6 @@ class LoginCredentialsSerializer(TokenObtainSerializer):
 
         user = User.objects.filter(email__iexact=email, role=role).first()
         if user is None:
-            # Băm một lần cho tài khoản không tồn tại, đúng như
-            # ``ModelBackend.authenticate``: bỏ qua bước này thì thời gian phản
-            # hồi tự nó tiết lộ email nào đã có tài khoản ở cổng này.
             User().set_password(password)
 
         if user is None or not user.check_password(password) or not is_account_accessible(user):

@@ -17,10 +17,7 @@ from dataclasses import dataclass
 from apps.skills.domain import UNCOUNTED_GROUPS
 from apps.skills.selectors import active_skill_terms
 
-# Tên rất ngắn ("AI", "C#") dễ trùng chữ thường trong câu, nên phải đúng hoa thường.
 CASE_SENSITIVE_MAX_CHARS = 2
-# Ký tự được xem là một phần của tên công nghệ: không cắt "C#" khỏi "C#.NET",
-# không nhận "Java" bên trong "JavaScript".
 _TERM_BOUNDARY_BEFORE = r'(?<![\w+#])'
 _TERM_BOUNDARY_AFTER = r'(?![\w+#])'
 
@@ -112,7 +109,6 @@ class SkillCatalog:
         return list(found.values())
 
 
-# Câu dùng làm bằng chứng phải là một câu kể việc đã làm, không phải một mục liệt kê.
 MIN_EVIDENCE_WORDS = 4
 
 

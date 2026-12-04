@@ -39,8 +39,6 @@ export default function useCvDraftEditor(publicId) {
 
   const flushPendingEdits = useCallback(() => {
     for (const flush of [...pendingEditFlushersRef.current]) flush()
-    // Field commits update documentRef synchronously, while React state updates
-    // on the next render. Consumers opening a modal need this newest snapshot.
     return documentRef.current
   }, [])
 
@@ -59,14 +57,12 @@ export default function useCvDraftEditor(publicId) {
     setHistoryState(nextHistory)
   }, [])
 
-  // Lỗi khi ghi lên máy chủ: 409 là xung đột phiên bản (khóa editor), còn lại là lỗi lưu.
   const reportSaveFailure = useCallback((failure) => {
     const conflict = failure.response?.status === 409
     setError(conflict ? failure.response.data : failure)
     setSavePhase(conflict ? 'conflict' : 'failed')
   }, [setSavePhase])
 
-  // Máy chủ đã thay bản nháp (đổi mẫu, áp nội dung mẫu): nhận nó làm bản đã lưu mới nhất.
   const adoptServerDraft = useCallback((draft, nextDocument, nextHistory) => {
     const nextSignature = signature(nextDocument)
     documentRef.current = nextDocument
@@ -80,8 +76,6 @@ export default function useCvDraftEditor(publicId) {
     setSavePhase('saved')
   }, [setHistory, setSavePhase])
 
-  // Chỉ chạy khi người dùng lưu (hoặc trước thao tác cần bản nháp mới nhất trên
-  // máy chủ): editor không còn tự động lưu sau mỗi lần sửa.
   const persistDraft = useCallback(() => {
     if (inFlightRef.current) return inFlightRef.current
     if (!documentRef.current || phaseRef.current === 'conflict') return Promise.resolve(false)
@@ -114,7 +108,6 @@ export default function useCvDraftEditor(publicId) {
     return request
   }, [clientSessionId, publicId, reportSaveFailure, setSavePhase])
 
-  // Lần tải mới nhất thắng: kết quả của lần tải cũ hơn về sau bị bỏ qua.
   const fetchDraft = useCallback(() => {
     const generation = ++loadGenerationRef.current
     return loadEditorDraft(publicId).then((loaded) => {
@@ -138,8 +131,6 @@ export default function useCvDraftEditor(publicId) {
     })
   }, [persistDraft, publicId, setHistory, setSavePhase])
 
-  // Lần đầu state khởi tạo đã là "đang tải" (trang đặt key theo publicId nên đổi CV là
-  // mount mới); tải lại theo yêu cầu (sau xung đột) thì xóa trạng thái cũ trước.
   useEffect(() => { fetchDraft() }, [fetchDraft])
   const reloadDraft = useCallback(() => {
     setSavePhase('loading')
@@ -157,8 +148,6 @@ export default function useCvDraftEditor(publicId) {
     flushPendingEdits,
   })
 
-  // Một chỗ đặt document mới: trạng thái lưu so với bản đã lưu (hoàn tác về đúng
-  // bản đã lưu thì hiện lại "Đã lưu"), mỗi lần đổi chỉ JSON hoá một lần.
   const showDocument = useCallback((next, nextSignature = signature(next)) => {
     documentRef.current = next
     currentSignatureRef.current = nextSignature
@@ -206,8 +195,6 @@ export default function useCvDraftEditor(publicId) {
     flushPendingEdits()
     if (phaseRef.current === 'conflict') return false
 
-    // If a save was already in flight, wait for it and persist any newer
-    // canvas edits before reporting that the explicit save has completed.
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const saved = await persistDraft()
       if (!saved) return false

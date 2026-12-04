@@ -108,7 +108,6 @@ def approve_demo_representative(recruiter, now):
         uploaded_by=recruiter.user,
         verification_case=verification_case,
         doc_type=CompanyDocument.DocType.BUSINESS_REGISTRATION,
-        # Metadata only: demo data has no real legal file behind it.
         file_url=f'{DEMO_MEDIA_DIRECTORY}/{company.slug}-business-registration.pdf',
         file_name='giay-dang-ky-doanh-nghiep.pdf',
         mime_type='application/pdf',
@@ -133,7 +132,6 @@ def _assign_category(job, category):
     JobCategoryAssignment.objects.create(
         job=job, category=category, role=JobCategoryAssignment.Role.PRIMARY_SPECIALIZATION
     )
-    # Chuyên môn thuộc một "kiến thức chuyên ngành" -> gắn thêm tag domain.
     if category.parent and category.parent.category_type == JobCategory.CategoryType.DOMAIN:
         JobCategoryAssignment.objects.create(
             job=job, category=category.parent, role=JobCategoryAssignment.Role.DOMAIN_KNOWLEDGE
@@ -166,7 +164,7 @@ def _catalog_salary(spec):
         return kind, None, amounts[0]
     if kind == Job.SalaryType.NEGOTIABLE:
         return kind, None, None
-    return kind, amounts[0], None  # fixed / from
+    return kind, amounts[0], None
 
 
 def existing_demo_companies(now):
@@ -322,9 +320,6 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        # Tài khoản demo dùng mật khẩu có trong repo công khai. Production không được
-        # tạo tài khoản: chỉ dọn (--clear) hoặc thêm tin cho công ty demo đã có
-        # (--catalog-only, không tạo user nào).
         if settings.IS_PRODUCTION and not (options['clear'] or options['catalog_only']):
             raise CommandError('Không seed dữ liệu demo trên production.')
         now = timezone.now()
@@ -376,7 +371,6 @@ class Command(BaseCommand):
             children_of[name] = specializations or domains or [cat]
 
         rnd = random.Random(42)
-        # Riêng một bộ sinh số cho tọa độ để không xáo trộn dữ liệu demo cũ (seed 42).
         jitter = random.Random(7)
         companies = []
         for i, (cname, size, industry) in enumerate(COMPANIES):
@@ -400,7 +394,6 @@ class Command(BaseCommand):
                     f'company-{i + 1}-logo', (400, 400), colour, slugify(cname)[:1].upper()
                 ),
                 cover_image_url=save_demo_image(f'company-{i + 1}-cover', (1200, 400), colour),
-                # Vài công ty lớn bật trang thương hiệu để demo luồng URL /brand/...
                 has_brand_page=i in BRAND_COMPANY_INDEXES,
                 created_by=user,
             )
@@ -415,12 +408,11 @@ class Command(BaseCommand):
             companies.append((user, company))
 
         job_count = 0
-        day_slots = list(range(0, 12))  # spread published_at over last 12 days
+        day_slots = list(range(0, 12))
         for cat_name, titles in JOBS_BY_CATEGORY.items():
             for title in titles:
                 user, company = rnd.choice(companies)
                 category = rnd.choice(children_of.get(cat_name, [None]))
-                # ~20% tin lương thỏa thuận để trang chi tiết thể hiện đủ biến thể lương.
                 if rnd.random() < 0.2:
                     salary_type, smin, smax = Job.SalaryType.NEGOTIABLE, None, None
                 else:
@@ -463,7 +455,6 @@ class Command(BaseCommand):
                 if category:
                     _assign_category(job, category)
 
-                # Tin remote demo tối đa 1 văn phòng; tin thường 1-3 địa điểm.
                 max_locations = 1 if work_type == 'remote' else min(3, len(wards))
                 location_count = (
                     rnd.randint(0, max_locations)
@@ -483,7 +474,6 @@ class Command(BaseCommand):
                     ]
                 )
 
-                # 40% tin làm 2 ca để trang chi tiết render nhiều khung giờ.
                 if rnd.random() < 0.4:
                     JobWorkSchedule.objects.create(
                         job=job,
@@ -523,7 +513,6 @@ class Command(BaseCommand):
                         )
                     ]
                 )
-                # ~35% tin yêu cầu 1-2 ngoại ngữ (có chứng chỉ + mức ưu tiên) để test render.
                 if languages and rnd.random() < 0.35:
                     for index, language in enumerate(
                         rnd.sample(languages, rnd.randint(1, min(2, len(languages))))

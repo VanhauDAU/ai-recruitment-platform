@@ -10,8 +10,6 @@ export const SEARCH_BY_TABS = [
   { key: 'both', label: 'Cả hai' },
 ]
 
-// History entries: { q: string, by: 'title'|'company'|'both', count: number|null }.
-// Tolerate the legacy plain-string format by normalising on read.
 export function getHistory() {
   if (!hasPreferenceConsent()) {
     localStorage.removeItem(HISTORY_KEY)
@@ -25,8 +23,6 @@ export function getHistory() {
   }
 }
 
-// Persist a search immediately, then backfill its result count ("N việc làm").
-// Writing first makes it survive an immediate navigation; the count updates async.
 export function saveHistory(keyword, by = 'title') {
   if (!hasPreferenceConsent()) {
     localStorage.removeItem(HISTORY_KEY)

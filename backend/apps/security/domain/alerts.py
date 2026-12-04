@@ -34,7 +34,6 @@ class AlertStatus(models.TextChoices):
 
 ACTIVE_STATUSES = (AlertStatus.OPEN, AlertStatus.ACKNOWLEDGED)
 URGENT_SEVERITIES = (AlertSeverity.HIGH, AlertSeverity.CRITICAL)
-# Mốc thông báo sự cố dữ liệu cá nhân 72 giờ (Luật 91/2025/QH15, Nghị định 356/2025/NĐ-CP).
 INCIDENT_NOTICE_WINDOW = timedelta(hours=72)
 
 ALERT_TRANSITIONS = {

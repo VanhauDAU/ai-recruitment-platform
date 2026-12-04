@@ -7,7 +7,6 @@ import PostList from './PostList'
 
 const TABS = ['posts', 'categories', 'tags', 'pins']
 
-/** Bốn tab của Cẩm nang nghề nghiệp; tab nằm trên URL (`?tab=`), tab Bài viết là mặc định. */
 export default function BlogContentManagement({ tagPanel }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const tab = TABS.includes(searchParams.get('tab')) ? searchParams.get('tab') : 'posts'

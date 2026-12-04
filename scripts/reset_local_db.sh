@@ -1,13 +1,4 @@
 #!/usr/bin/env bash
-# Dựng lại DB local từ baseline migration (ADR-0022 GĐ6) rồi seed dữ liệu nền.
-#
-#   ./scripts/reset_local_db.sh            # dữ liệu nền
-#   ./scripts/reset_local_db.sh --demo     # thêm tin tuyển dụng và bài blog demo
-#
-# Biến môi trường: DB_NAME (mặc định ai_career_coach), BACKUP_DIR (mặc định
-# ../ai-recruitment-platform-backups). Luôn pg_dump trước khi drop.
-# Lệnh Django chạy trong container backend: manage.py trên host sẽ nối nhầm
-# PostgreSQL của máy.
 
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -46,7 +37,6 @@ if docker compose exec -T db psql -U postgres -lqt | cut -d'|' -f1 | grep -qw "$
 fi
 
 running=()
-# Chỉ dừng service khi reset đúng DB chúng đang dùng (DB khác = DB thử nghiệm).
 if [[ "$DB" == "${APP_DB_NAME:-ai_career_coach}" ]]; then
   step "Dừng service đang giữ kết nối DB"
   for service in "${APP_SERVICES[@]}"; do

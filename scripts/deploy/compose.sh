@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# docker compose cho production: nạp backend/.env + frontend/.env để nội suy
-# ${...} trong docker-compose.prod.yml. Mọi script deploy gọi qua đây.
-#   scripts/deploy/compose.sh ps
-#   scripts/deploy/compose.sh logs -f backend
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

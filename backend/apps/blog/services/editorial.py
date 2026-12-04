@@ -33,8 +33,6 @@ class BlogResourceChanged(APIException):
                 'current_revision': current_revision,
             }
         )
-        # APIException chuyển mọi scalar trong detail thành ErrorDetail (chuỗi).
-        # Giữ revision là số để client có một contract nhất quán.
         self.detail['current_revision'] = current_revision
 
 
@@ -82,9 +80,6 @@ def _copy_from_post(post, actor):
         post=post,
         defaults={
             **{field: getattr(post, field) for field in EDITABLE_FIELDS},
-            # Working copy tiếp tục cùng chuỗi optimistic-lock của bài gốc.
-            # Nếu quay về revision mặc định 1, lần autosave đầu của một bài đã
-            # publish nhiều lần sẽ bị nhận nhầm là xung đột.
             'edit_revision': post.edit_revision,
             'created_by': actor,
             'updated_by': actor,
@@ -229,7 +224,6 @@ def discard_draft(*, post, actor):
         before = _state(post)
         post.edit_revision = _next_post_revision(post, copy)
         copy.delete()
-        # Chỉ đổi lock token; nội dung public và mốc cập nhật public không đổi.
         post.save(update_fields=['edit_revision'])
         _history(
             post,

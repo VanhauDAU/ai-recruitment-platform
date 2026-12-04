@@ -2,8 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { jobQueries } from '@/entities/job/job'
 import { locationQueries } from '@/entities/system/location'
 
-// Dữ liệu tĩnh của sidebar (danh mục, tỉnh thành, ngành) đổi rất chậm —
-// giữ tươi 5 phút để không refetch khi điều hướng qua lại.
 const SIDEBAR_STALE_MS = 5 * 60_000
 
 export default function useJobSidebarData() {

@@ -17,7 +17,6 @@ async function flushJobImpressions() {
   try {
     await recordJobImpressions(slugs)
   } catch {
-    // Engagement tracking is progressive enhancement and never blocks the page.
   }
   if (queuedSlugs.size) scheduleFlush()
 }

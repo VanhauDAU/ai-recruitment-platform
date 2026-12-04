@@ -1,6 +1,5 @@
 import { BrandLogo } from '@/entities/system/site-settings'
 
-/** Logo thu nhỏ trên đầu form xác thực; `align="start"` khi tiêu đề canh trái. */
 export default function AuthLogo({ align = 'center', className = '' }) {
   return (
     <BrandLogo

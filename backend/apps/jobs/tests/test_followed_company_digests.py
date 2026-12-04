@@ -110,7 +110,6 @@ class FollowedCompanyDigestSourceTests(TestCase):
         before_follow = self._job('Posted before follow', minutes_old=48 * 60)
         after_follow = self._job('Posted after follow', minutes_old=5)
 
-        # The scheduler backstop creates the daily schedule; it is not due yet.
         self.assertEqual(claim_due_candidate_job_digest_candidates(self.now), [])
         follow.refresh_from_db()
         schedule = CandidateFollowedCompanyDigestSchedule.objects.get(candidate=self.candidate)
@@ -186,8 +185,6 @@ class FollowedCompanyDigestSourceTests(TestCase):
         follow = self._follow(hours_ago=24 * 10)
         CompanyFollow.objects.filter(pk=follow.pk).update(notify_new_jobs=False)
         muted_period_job = self._job('Posted while muted', minutes_old=5 * 24 * 60)
-        # Muting every follow leaves the candidate off the due list, so the
-        # shared cursor stays where it was until the switch comes back on.
         CandidateFollowedCompanyDigestSchedule.objects.create(
             candidate=self.candidate,
             cursor_at=self.now - timedelta(days=9),

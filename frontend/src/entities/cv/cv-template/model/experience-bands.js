@@ -1,6 +1,3 @@
-// Bốn mức kinh nghiệm của nội dung CV gợi ý (khớp `ExperienceBand` ở backend, cùng
-// mốc với số năm kinh nghiệm của tin tuyển dụng). Ứng viên chọn khi tạo CV; admin
-// viết nội dung gợi ý theo từng mức.
 export const CV_EXPERIENCE_BANDS = [
   { value: 'entry', label: 'Dưới 1 năm', who: 'Sinh viên, mới ra trường' },
   { value: 'junior', label: '1–2 năm', who: 'Đã đi làm, còn ít kinh nghiệm' },

@@ -8,14 +8,6 @@ import { toast } from '@/shared/lib/toast'
 import { IconButton } from '@/shared/ui/core'
 import ExportButton from './ExportButton'
 
-/**
- * Nút dữ liệu ở cuối Toolbar của danh sách: tải lại, xuất Excel và in các dòng đang hiện (đã theo
- * bộ lọc, sắp xếp và trang hiện tại). Excel và bản in dùng chung `columns` (`[{ key, label, kind? }]`
- * hoặc `[{ label, value: (row) => … }]`): chỉ đưa thông tin người đọc cần. Tệp Excel do máy chủ dựng
- * (logo, đơn vị, người xuất, thời điểm, bảng định dạng, thiết lập in A4); bản in là tài liệu riêng.
- * `exportLabel` nói rõ phạm vi (vd. "Xuất Excel 20 tin của trang 2"); trang đã có nút xuất từ máy
- * chủ đặt `allowExport={false}` nhưng vẫn truyền `rows`/`columns` để in.
- */
 export default function DataActions({
   rows = [],
   columns = [],

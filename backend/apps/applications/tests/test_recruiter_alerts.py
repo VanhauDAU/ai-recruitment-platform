@@ -54,7 +54,6 @@ class NewApplicationAlertFixture:
             return create_application_record(candidate=self.candidate, job=self.job, cv=self.cv)
 
     def recruiter_mail(self):
-        # The candidate's own "application received" email goes out at once too.
         return [message for message in mail.outbox if message.to != [self.candidate.email]]
 
 
@@ -109,13 +108,10 @@ class NewApplicationAlertTests(NewApplicationAlertFixture, TestCase):
         )
 
     def apply_again(self):
-        # A resubmission needs a rejected current one; the five-minute cooldown
-        # is not under test here.
         Application.objects.update(
             applied_at=timezone.now() - timedelta(minutes=10),
             status=Application.Status.REJECTED,
         )
-        # Told to the candidate, so the resubmission is allowed.
         ApplicationStatusHistory.objects.create(
             application=Application.objects.get(), to_status=Application.Status.REJECTED
         )
@@ -187,7 +183,6 @@ class NewApplicationBatchingTests(NewApplicationAlertFixture, TestCase):
         def sweep():
             with CaptureQueriesContext(connection) as context:
                 send_new_application_emails(now=self.after_cooldown())
-            # Bỏ cấu hình và nhật ký gửi (mỗi email một dòng): chỉ đếm truy vấn của luồng gom.
             return sum('sitecontent_' not in query['sql'] for query in context.captured_queries)
 
         def apply_quietly(jobs):
@@ -201,7 +196,6 @@ class NewApplicationBatchingTests(NewApplicationAlertFixture, TestCase):
 
         apply_quietly(self.jobs[:2])
         one_recruiter = sweep()
-        # Lượt sau: hai NTD, mỗi người hai hồ sơ mới.
         EmployerNotificationPreference.objects.update(new_application_emailed_at=None)
         other = get_user_model().objects.create_user(
             email='alert-other@example.com', password='password', role='employer'

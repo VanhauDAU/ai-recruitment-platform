@@ -1,4 +1,3 @@
-// Kiểm tra một tài liệu CV (nội dung, layout, style) trước khi lưu phiên bản.
 import { CV_FONT_FAMILIES, CV_TEXT_ALIGNS } from './document'
 import { getSectionDefinition } from './section-registry'
 

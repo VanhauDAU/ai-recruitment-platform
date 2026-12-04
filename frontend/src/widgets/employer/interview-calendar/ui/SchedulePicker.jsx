@@ -19,10 +19,8 @@ import { Avatar, Badge, Button, Checkbox, Combobox, Dialog, EmptyState, Paginati
 import { FilterChips } from '@/shared/ui/layout'
 import './schedule-picker.css'
 
-// Trùng `MAX_BATCH_INTERVIEWS` của API đặt lịch hàng loạt.
 const MAX_PICK = 20
 const PAGE_SIZE = 10
-// Hồ sơ chưa có kết quả; rỗng là cả nhóm `open` của API.
 const OPEN_STATUSES = ['submitted', 'viewed', 'shortlisted', 'interviewed']
 const EMPTY_FILTERS = { q: '', job: '', campaign: '', status: '', interview: '', minScore: '', ordering: '' }
 
@@ -32,7 +30,6 @@ function unavailable(application) {
   return ''
 }
 
-/** Một hồ sơ: ô chọn, ứng viên, mức phù hợp, trạng thái và các thông tin giúp quyết định mời. */
 function PickRow({ application, checked, disabled, onToggle }) {
   const reason = unavailable(application)
   const name = application.candidate_name || application.candidate_email
@@ -83,12 +80,6 @@ function PickRow({ application, checked, disabled, onToggle }) {
   )
 }
 
-/**
- * "Đặt lịch phỏng vấn" từ trang lịch: lọc hồ sơ còn đang xét (tin, chiến dịch, trạng thái,
- * đã/chưa có lịch, mức phù hợp AI), chọn một hoặc nhiều (tối đa 20, giữ qua các trang) rồi mở
- * form đặt lịch. `onPick(applications)` nhận danh sách theo thứ tự đã chọn; `dateLabel` là
- * ngày bấm trên lịch tháng.
- */
 export default function SchedulePicker({ dateLabel = '', onPick, onClose }) {
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [page, setPage] = useState(1)
@@ -185,7 +176,6 @@ export default function SchedulePicker({ dateLabel = '', onPick, onClose }) {
           aria-label={m.interview_pick_search()}
         />
         <div className="sp-filters">
-          {/* Chiến dịch trước tin: chọn chiến dịch thì ô tin chỉ còn tin của chiến dịch đó. */}
           <Combobox
             aria-label={m.interview_pick_campaign()}
             placeholder={m.interview_pick_all_campaigns()}
@@ -248,8 +238,6 @@ export default function SchedulePicker({ dateLabel = '', onPick, onClose }) {
             <Button size="sm" variant="ghost" onClick={() => update({ ...EMPTY_FILTERS, q: filters.q })}>{m.interview_clear_filters()}</Button>
           )}
         </div>
-        {/* Khung danh sách cao cố định (đang tải, trống hay vài dòng đều vậy) để hộp thoại
-            không co dãn theo kết quả lọc — nút bấm đứng yên, khó bấm nhầm. */}
         <div className="sp-list" aria-busy={list.isFetching}>
           <div className="sp-list__head">
             <Checkbox

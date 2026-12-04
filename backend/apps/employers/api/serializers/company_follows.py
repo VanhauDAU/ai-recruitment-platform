@@ -4,8 +4,6 @@ from .companies import PublicCompanyListSerializer
 
 
 class CompanyFollowWriteSerializer(serializers.Serializer):
-    # allow_null keeps "key absent" distinct from False for form bodies too:
-    # DRF otherwise reads a missing boolean of an HTML form as False.
     notify_new_jobs = serializers.BooleanField(required=False, allow_null=True)
 
 

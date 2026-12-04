@@ -1,14 +1,8 @@
-// Từ vựng và quy tắc trình bày kết quả phân tích; khóa khớp `result_json` của
-// backend (apps/matching/services/scoring, explain).
-
 const ACTIVE_STATUSES = new Set(['queued', 'processing'])
 
 export function isAnalysisActive(analysis) {
   return ACTIVE_STATUSES.has(analysis?.status)
 }
-
-// Mức, nhãn tiêu chí, độ tin cậy: `entities/application/job-fit` (dùng chung với cổng
-// nhà tuyển dụng).
 
 const ANALYSIS_ERROR_COPY = {
   cv_text_unavailable: 'Không đọc được chữ trong tệp CV (có thể là bản scan). Hãy tải lên PDF có thể bôi đen chữ hoặc dùng CV tạo trên hệ thống.',

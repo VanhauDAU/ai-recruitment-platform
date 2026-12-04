@@ -57,8 +57,6 @@ def _render_config(version: CvVersion) -> dict:
     )
     if template_version.renderer_version != contract.version:
         raise CvExportPermissionError('This CV version uses an unavailable renderer version.')
-    # It is intentional that this contains no CV JSON. The paired immutable
-    # version FK selects content/layout/style, while this hash selects output.
     return {
         'format': CvExport.ExportFormat.PDF,
         'renderer_key': contract.key,
@@ -160,8 +158,6 @@ def _get_or_queue_export(*, cv, version, actor, requeue_failed=False) -> tuple[C
     stale = export.status == CvExport.Status.COMPLETED and not _artifact_is_valid(export)
     failed = requeue_failed and export.status == CvExport.Status.FAILED
     if stale or failed:
-        # A missing/corrupt object is never reusable. Preserve the job identity
-        # and queue a new attempt rather than returning a dead download URL.
         _requeue(export)
         _dispatch_after_commit(export.pk)
         return export, False
@@ -172,7 +168,6 @@ def _select_version(cv: UserCv, version_public_id: str | None) -> CvVersion:
     versions = (
         CvVersion.objects.select_related('template_version')
         .filter(cv=cv)
-        # Snapshots belong to the application (exported by the recruiter path).
         .exclude(version_kind=CvVersion.VersionKind.APPLICATION_SNAPSHOT)
     )
     if version_public_id:

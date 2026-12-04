@@ -7,7 +7,6 @@ const lastActivity = (row) => (row.last_activity_at
   ? m.admin_account_list_active_at({ date: formatAdminDate(row.last_activity_at) })
   : m.admin_account_list_never_active())
 
-// Excel chỉ gồm định danh, vai trò, trạng thái và mốc thời gian; không có trường bí mật nào.
 const ACCOUNT_EXPORT_HEAD = [
   { key: 'full_name', label: m.admin_privacy_csv_name() },
   { key: 'email', label: m.admin_privacy_csv_email() },
@@ -38,10 +37,6 @@ const actionsColumn = (actions) => ({
   render: (row) => <RowActions row={row} {...actions} />,
 })
 
-/**
- * Cột bảng ứng viên; mọi cột dữ liệu sắp xếp phía server. Tên là link tới trang chi tiết
- * (`actions.detailHref`), mang `originState` để nút quay lại về đúng danh sách đang lọc.
- */
 export function userColumns(actions, originState) {
   return [
     {
@@ -89,7 +84,6 @@ export function userColumns(actions, originState) {
   ]
 }
 
-/** Cột bảng nhà tuyển dụng: việc cần làm và xác thực đứng trước để xử lý ngay. */
 export function recruiterColumns(actions, originState) {
   return [
     {

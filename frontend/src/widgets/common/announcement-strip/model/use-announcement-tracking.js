@@ -30,7 +30,6 @@ export function useAnnouncementTracking({
           ? 'snooze'
           : 'dismiss',
       }).catch(() => {
-        // Local state keeps the interaction responsive when persistence fails.
       })
     }
     track('dismiss')

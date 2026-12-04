@@ -15,7 +15,6 @@ function SaveStatus({ isNew, saveState }) {
   return <span className={`inline-flex items-center gap-1.5 ${className}`}><Icon aria-hidden className="size-4" />{label}</span>
 }
 
-/** Thanh dính đáy trang biên tập: trạng thái tự lưu, xem trước, lưu ngay / tạo bản nháp, xuất bản. */
 export default function BlogEditorActions({ allowedActions, canEdit, creating, isNew, onCreate, onPreview, onPublish, onSave, saveState, saving }) {
   return (
     <StickyActions status={(isNew || canEdit) && <SaveStatus isNew={isNew} saveState={saveState} />}>

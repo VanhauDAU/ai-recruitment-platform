@@ -23,7 +23,6 @@ from common.seo import (
 from common.storage.media import media_url_from_value
 
 STATIC_PAGE_METADATA = {
-    # Trang chủ dùng seo_default_title / seo_default_description admin cấu hình.
     '/': ('', ''),
     '/cong-ty': (
         'Danh sách công ty đang tuyển dụng',
@@ -61,7 +60,6 @@ STATIC_PAGE_METADATA = {
 
 
 EMPLOYER_MARKETING_PREFIX = '/tuyendung'
-# Trang giới thiệu NTD: khóa trong STATIC_PAGE_METADATA bỏ tiền tố /tuyendung.
 EMPLOYER_MARKETING_PATHS = tuple(
     key[len(EMPLOYER_MARKETING_PREFIX) :] or '/'
     for key in STATIC_PAGE_METADATA
@@ -146,7 +144,7 @@ class StaticSeoShellView(View):
         if is_employer_host(request):
             return self._employer_page(request, path)
         if path != '/' and path in EMPLOYER_MARKETING_PATHS:
-            raise Http404  # chỉ là route gốc trên subdomain NTD
+            raise Http404
         if django_settings.EMPLOYER_HOST and path.startswith(EMPLOYER_MARKETING_PREFIX):
             tail = path[len(EMPLOYER_MARKETING_PREFIX) :]
             return HttpResponsePermanentRedirect(employer_marketing_url(tail))
@@ -280,7 +278,6 @@ class StaticSitemapView(View):
                 '/blog',
                 '/chinh-sach-cookie',
             ]
-            # Trang giới thiệu NTD trên subdomain riêng nằm trong sitemap của subdomain đó.
             if not django_settings.EMPLOYER_HOST:
                 paths += [
                     EMPLOYER_MARKETING_PREFIX + p.rstrip('/') for p in EMPLOYER_MARKETING_PATHS

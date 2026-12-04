@@ -66,7 +66,6 @@ function PlatformStatistics({ stats }) {
         <p className="mt-1 text-sm text-slate-500">Những kết nối đang hoạt động trên toàn nền tảng</p>
       </div>
 
-      {/* Điện thoại: ba cột icon / số / nhãn; từ sm: icon cạnh số (home-showcase.css). */}
       <div data-reveal-stagger className="platform-stats relative">
         {items.map((item) => (
           <div key={item.key} className="platform-stats__item">

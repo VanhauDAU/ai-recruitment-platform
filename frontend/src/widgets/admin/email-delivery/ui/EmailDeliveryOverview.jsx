@@ -22,7 +22,6 @@ const PRIORITY = {
   transactional: { label: m.admin_email_priority_transactional, tone: 'info' },
   bulk: { label: m.admin_email_priority_bulk, tone: 'neutral' },
 }
-// Mã lý do server ghi vào cột lỗi khi hoãn/bỏ qua; lỗi gửi thật giữ nguyên thông báo SMTP.
 const REASONS = {
   daily_budget: m.admin_email_reason_daily_budget,
   provider_quota_paused: m.admin_email_reason_provider_paused,
@@ -116,7 +115,6 @@ function Overview({ data }) {
   )
 }
 
-/** Trang Email (superuser): ngân sách 24 giờ qua, 7 ngày theo trạng thái/loại, lỗi gần nhất. */
 export default function EmailDeliveryOverview() {
   const query = useQuery({
     queryKey: emailDeliveryKeys.overview,

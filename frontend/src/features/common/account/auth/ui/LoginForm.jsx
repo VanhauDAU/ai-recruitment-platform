@@ -18,14 +18,6 @@ import { getReturnUrl } from '@/shared/lib/return-url'
 import AuthMascot from './AuthMascot'
 import './auth.css'
 
-/**
- * Form đăng nhập dùng chung 3 cổng (main / tuyendung / admin).
- * - `portal`: gửi kèm payload để backend chặn sai role trước khi phát token.
- * - `expectedRoles`: kiểm tra lại phía client — sai role thì đăng xuất và báo lỗi.
- * - `forgotPasswordLink`: null để ẩn (cổng admin); `passwordHelp` thay thế khi ẩn.
- * - `onSuccess`: nhúng trong popup thì gọi callback thay vì điều hướng.
- * - `onMfaRequired`: cổng admin nhận challenge TOTP (`mfa_token`) thay vì phiên.
- */
 export default function LoginForm({
   portal,
   expectedRoles,
@@ -41,7 +33,6 @@ export default function LoginForm({
   const location = useLocation()
   const { executeRecaptcha } = useGoogleReCaptcha()
   const [searchParams] = useSearchParams()
-  // Lỗi từ luồng social login (OAuthCallback quay về kèm ?oauth_error=).
   const [error, setError] = useState(() => getOAuthErrorMessage(searchParams.get('oauth_error')))
   const [warning, setWarning] = useState(() => location.state?.authWarning || '')
   const [loading, setLoading] = useState(false)
@@ -49,12 +40,10 @@ export default function LoginForm({
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [validationFailed, setValidationFailed] = useState(false)
   const submitLockedRef = useRef(false)
-  // Không tự focus ô lỗi: linh vật cần giữ trạng thái "chưa hợp lệ" sau khi bấm gửi.
   const form = useAppForm({ defaultValues: { email: '', password: '' }, shouldFocusError: false })
   const [emailValue, passwordValue] = form.watch(['email', 'password'])
   const returnUrl = getReturnUrl(searchParams)
   const credentialsReady = EMAIL_PATTERN.test(emailValue.trim()) && passwordValue.length > 0
-  // Cổng NTD/admin chạy subdomain riêng -> link tuyệt đối, không đi qua router.
   const forgotLinkProps = forgotPasswordLink?.startsWith('http') ? { href: forgotPasswordLink } : { to: forgotPasswordLink }
   const VisibilityIcon = passwordVisible ? EyeOffIcon : EyeIcon
   const notice = error || warning
@@ -77,7 +66,6 @@ export default function LoginForm({
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function submit(values) {
-    // State chưa kịp render giữa hai lần bấm/Enter liên tiếp: ref khóa đồng bộ để chỉ gửi một request.
     if (submitLockedRef.current) return
     if (!executeRecaptcha) {
       clearPassword()
@@ -143,7 +131,6 @@ export default function LoginForm({
       )}
 
       <FormProvider {...form}>
-        {/* Bọc handleSubmit lúc gửi: `submit` đọc ref khóa gửi trùng, không đưa vào hàm chạy lúc render. */}
         <form noValidate className="auth-form" onSubmit={(event) => form.handleSubmit(submit, rejectInvalid)(event)}>
           <FormField
             name="email"
@@ -181,7 +168,6 @@ export default function LoginForm({
                 onFocus={() => focusMascotField('password')}
                 onBlur={mascotBlur(field)}
                 suffix={(
-                  // Ô mật khẩu tự dựng (thay PasswordInput) vì linh vật cần biết lúc đang hiện mật khẩu.
                   <button
                     type="button"
                     className="ds-control__clear"

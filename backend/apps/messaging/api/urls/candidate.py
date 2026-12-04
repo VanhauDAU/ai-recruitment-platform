@@ -12,7 +12,6 @@ def _view(view_class):
     return view_class.as_view(role=Role.CANDIDATE, permission_classes=[IsCandidate])
 
 
-# Route cố định đứng trước route bắt-tất-cả `conversations/<public_id>/`.
 urlpatterns = [
     path(
         'conversations/applied-jobs/',

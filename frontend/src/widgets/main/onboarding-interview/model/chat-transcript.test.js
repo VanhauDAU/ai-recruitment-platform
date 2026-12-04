@@ -62,7 +62,6 @@ describe('buildTranscript', () => {
     expect(ids(items)).toContain('saving')
     expect(items.at(-1).kind).toBe('ready')
     expect(items.at(-1).text).toContain('Xong rồi Hậu!')
-    // Đủ năm cặp hỏi - đáp: không lượt nào bị nuốt khi chuyển sang màn chốt.
     expect(items.filter((item) => item.role === 'user' && item.stepId)).toHaveLength(INTERVIEW_STEPS.length)
   })
 

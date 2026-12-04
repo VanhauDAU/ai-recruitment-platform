@@ -1,4 +1,3 @@
-/** The oldest actionable case other than the current one (oldest first = SLA order). */
 export function pickNextCase(page, currentCaseId) {
   const rows = page?.results || []
   const next = rows.find((row) => row.public_id !== currentCaseId) || null

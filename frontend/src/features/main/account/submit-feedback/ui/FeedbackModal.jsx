@@ -11,7 +11,6 @@ import { useAppForm } from '@/shared/lib/forms'
 import AnimatedEmoji from '@/shared/ui/AnimatedEmoji'
 import { Button, Dialog, FormField, Input, Textarea } from '@/shared/ui/core'
 
-// Chủ đề góp ý — khớp Feedback.Category ở backend.
 const FEEDBACK_TOPICS = [
   { value: 'bug', label: m.candidate_feedback_topic_bug() },
   { value: 'ui_ux', label: 'Giao diện, trải nghiệm' },
@@ -22,8 +21,6 @@ const FEEDBACK_TOPICS = [
   { value: 'other', label: 'Khác' },
 ]
 
-// Mức hài lòng — khớp Feedback.Satisfaction ở backend.
-// Emoji động giống khối đánh giá tin ở trang chi tiết (shared/ui/AnimatedEmoji).
 const SATISFACTIONS = [
   { value: 'very_unsatisfied', emoji: 'crying', label: 'Rất tệ' },
   { value: 'unsatisfied', emoji: 'sad', label: 'Tệ' },
@@ -32,7 +29,6 @@ const SATISFACTIONS = [
   { value: 'very_satisfied', emoji: 'star-struck', label: 'Tuyệt vời' },
 ]
 
-// Ngữ cảnh gửi kèm để tái hiện lỗi (không chứa dữ liệu cá nhân ngoài trình duyệt).
 function clientInfo() {
   const standalone = globalThis.matchMedia?.('(display-mode: standalone)').matches || globalThis.navigator?.standalone === true
   return {
@@ -49,8 +45,6 @@ function clientInfo() {
 const EMPTY_VALUES = { content: '', phone: '', email: '' }
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// Form góp ý sản phẩm (mở từ cụm nút nổi hoặc nút góp ý góc phải). Chủ đề + mức hài lòng là state
-// ngoài form (UI dạng chip/emoji) nên validate chủ đề thủ công.
 function FeedbackDialog({ open, onClose }) {
   const { isAuthenticated } = useSession()
   const { siteName } = useSiteSettings()
@@ -98,7 +92,6 @@ function FeedbackDialog({ open, onClose }) {
 
       <FormProvider {...form}>
         <form noValidate onSubmit={form.handleSubmit(handleFeedback)} className="mt-5">
-          {/* Chủ đề: pill chọn trực tiếp, không dropdown */}
           <div className="mb-5">
             <p className="mb-2.5 text-sm font-semibold text-gray-800">
               Chủ đề cần góp ý <span className="text-red-500">*</span>
@@ -145,7 +138,6 @@ function FeedbackDialog({ open, onClose }) {
             />
           </FormField>
 
-          {/* Mức hài lòng: mặt cười tròn chọn 1 */}
           <div className="mb-6">
             <p className="mb-3 text-sm font-semibold text-gray-800">Bạn có hài lòng với {siteName} không?</p>
             <div className="flex items-start justify-between gap-1 sm:justify-around">
@@ -206,13 +198,10 @@ function FeedbackDialog({ open, onClose }) {
   )
 }
 
-// Mỗi lần mở lại là một lượt góp ý mới, không giữ nháp cũ: đổi `key` để form dựng lại từ đầu
-// (đóng thì giữ nguyên để hộp thoại chạy hiệu ứng đóng).
 function FeedbackModal({ open, onClose }) {
   const [round, setRound] = useState({ open, count: 0 })
   if (round.open !== open) setRound({ open, count: open ? round.count + 1 : round.count })
   return <FeedbackDialog key={round.count} open={open} onClose={onClose} />
 }
 
-// Nơi mở (cụm nút nổi) vẽ lại theo cuộn/khung nhìn; memo để ô đang gõ không bị vẽ lại theo.
 export default memo(FeedbackModal)

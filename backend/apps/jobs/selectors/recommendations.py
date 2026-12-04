@@ -98,7 +98,6 @@ def _semantic_context(user, public_id=None, state=None):
         return None
     cv = recommendation_cv(user, public_id)
     ranked = None if cv is None else _semantic_ranking(user, cv, preference)
-    # Không tin nào đủ gần CV thì gợi ý theo luật, không trả danh sách rỗng.
     return (cv, profile, preference, ranked) if ranked else None
 
 

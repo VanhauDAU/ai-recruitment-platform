@@ -90,7 +90,6 @@ class ClaudeJsonSchemaTests(SimpleTestCase):
         self.assertIs(tags['items']['additionalProperties'], False)
         self.assertEqual(adapted['properties']['level']['enum'], ['junior', 'senior'])
         self.assertEqual(adapted['required'], ['title'])
-        # The caller's schema is reused by Gemini and validators: never mutated.
         self.assertEqual(schema['properties']['title']['minLength'], 3)
 
 

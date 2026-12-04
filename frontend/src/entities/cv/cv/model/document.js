@@ -1,10 +1,7 @@
 import { getSectionDefinition, getSectionDisplayName, SECTION_REGISTRY } from './section-registry'
 
 const BASIC_EDITOR_SECTION_KEYS = Object.freeze(['summary', 'experience', 'skills'])
-// Font chọn được trong editor (đóng gói OFL, cv-fonts.css) — khớp CV_FONT_FAMILIES
-// của backend (cv_templates/models/content_schema.py).
 export const CV_FONT_FAMILIES = Object.freeze(['Inter', 'Roboto', 'Be Vietnam Pro', 'Lora'])
-// Căn lề: của cả ô ngắn (định dạng ô) hoặc của từng đoạn trong mô tả; mặc định trái.
 export const CV_TEXT_ALIGNS = Object.freeze(['left', 'center', 'right', 'justify'])
 
 export const CV_FONT_STACKS = Object.freeze({
@@ -139,10 +136,6 @@ export function getOrderedSections(document) {
 
 export function availableSectionKeys(content) {
   return Object.values(SECTION_REGISTRY)
-    // Nameplate and contact are system markers. Avatar is personal-info backed
-    // too, but it must remain available so a candidate can add an image block.
-    // Standard sections expose repeatable entries inside one section. Only the
-    // custom section may be added more than once from the editor toolbox.
     .filter((definition) => !['nameplate', 'contact'].includes(definition.key) && !definition.positionBacked && (definition.key === 'custom' || !sectionByKey(content, definition.key)))
     .map((definition) => definition.key)
 }

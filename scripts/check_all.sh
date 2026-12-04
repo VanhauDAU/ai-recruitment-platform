@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Kiểm tra chất lượng toàn repo bằng MỘT lệnh (khớp với CI).
-# Dùng: ./scripts/check_all.sh
-#
-# Docs: kiểm tra link Markdown nội bộ trên các file được Git track.
-# Backend: ruff + architecture + system check + migration state + coverage gate.
-# Frontend: env-sync + lint + architecture + coverage + build/budget + E2E smoke.
-# Backend chạy qua venv local nếu có; không có venv thì fallback Docker Compose.
 
 set -euo pipefail
 
@@ -17,29 +10,25 @@ step() { printf '\n\033[1;36m==> %s\033[0m\n' "$1"; }
 step "Docs: liên kết Markdown nội bộ"
 python3 "$ROOT/scripts/check_markdown_links.py"
 
-# Chọn cách chạy lệnh backend.
-# Khi compose backend đang chạy, Django/pytest phải dùng đúng DB_HOST=db thay vì
-# vô tình nối vào PostgreSQL host. Tooling tĩnh vẫn dùng venv local vì image
-# runtime production có thể không chứa ruff/import-linter.
 if [ -x backend/venv/bin/python ] \
   && docker compose version >/dev/null 2>&1 \
   && docker compose ps --status running --services 2>/dev/null | grep -qx backend; then
   be_python="docker compose exec -T backend python"
   run_be() { docker compose exec -T backend python "$@"; }
   run_ruff() { (cd backend && ./venv/bin/ruff "$@"); }
-  run_lint_imports() { (cd backend && ./venv/bin/lint-imports "$@"); }
+  run_lint_imports() { (cd backend && ./venv/bin/lint-imports); }
   run_pytest() { docker compose exec -T backend pytest --ds=config.settings.test "$@"; }
 elif [ -x backend/venv/bin/python ]; then
   be_python="./venv/bin/python"
   run_be() { (cd backend && ./venv/bin/python "$@"); }
   run_ruff() { (cd backend && ./venv/bin/ruff "$@"); }
-  run_lint_imports() { (cd backend && ./venv/bin/lint-imports "$@"); }
+  run_lint_imports() { (cd backend && ./venv/bin/lint-imports); }
   run_pytest() { (cd backend && ./venv/bin/pytest "$@"); }
 elif docker compose version >/dev/null 2>&1 && docker ps >/dev/null 2>&1; then
   be_python="docker compose run --rm -T backend python"
   run_be() { docker compose run --rm backend python "$@"; }
   run_ruff() { docker compose run --rm backend ruff "$@"; }
-  run_lint_imports() { docker compose run --rm backend lint-imports "$@"; }
+  run_lint_imports() { docker compose run --rm backend lint-imports; }
   run_pytest() { docker compose run --rm backend pytest --ds=config.settings.test "$@"; }
 else
   echo "Không tìm thấy backend/venv và Docker daemon không chạy — cần một trong hai." >&2

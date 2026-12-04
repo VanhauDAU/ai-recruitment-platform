@@ -61,7 +61,6 @@ class SocialFixtures(JobPostingFixture):
 
     def connect_page(self):
         query = self.authorize()
-        # The fake provider sends the browser to the redirect URI registered with Meta.
         redirected = self.client.get(
             reverse('employer-social-facebook-callback'),
             {'code': query['code'][0], 'state': query['state'][0]},
@@ -515,7 +514,6 @@ class PostImageTests(SocialFixtures, TestCase):
         self.assertEqual(post.images, [path])
 
     def test_a_vector_logo_is_neither_offered_nor_accepted(self):
-        # Facebook answers an SVG photo with Graph error 100.
         from django.core.files.base import ContentFile
 
         from common.storage.r2 import public_media_storage

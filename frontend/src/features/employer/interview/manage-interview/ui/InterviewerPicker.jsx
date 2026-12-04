@@ -6,10 +6,6 @@ import { m } from '@/shared/config/i18n'
 import { Field } from '@/shared/ui/core'
 import HelpTip from '@/shared/ui/HelpTip'
 
-/**
- * Đồng nghiệp cùng công ty có tài khoản ProCV cùng dự buổi: mặc định một dòng tóm tắt người
- * đã chọn, bấm thì mở danh sách gọn (cuộn trong khung, không đẩy vỡ hộp thoại).
- */
 export default function InterviewerPicker({ value, onChange }) {
   const [open, setOpen] = useState(false)
   const listId = useId()

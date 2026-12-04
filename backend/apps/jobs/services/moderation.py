@@ -50,8 +50,6 @@ def job_content_digest(job):
 
 
 def _hold_started_at(job, now):
-    # Moving from one hold to another keeps the moment the job left the public
-    # list, so the hidden time given back on restore covers the whole stretch.
     return job.moderation_held_at if job.moderation_hold and job.moderation_held_at else now
 
 
@@ -329,7 +327,6 @@ def request_job_changes(*, job, user, reason_code, note, review_token, source_re
         to_hold=Job.ModerationHold.CHANGES_REQUESTED,
         source_report=source_report,
     )
-    # The stored notification is read by the recruiter, in their language.
     with recipient_language(job.posted_by):
         message = _('Tin "%(title)s" đang tạm ẩn: %(reason)s. Hãy chỉnh sửa rồi gửi duyệt lại.') % {
             'title': job.title,

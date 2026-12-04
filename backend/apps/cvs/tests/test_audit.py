@@ -18,7 +18,6 @@ class RequestAccessMetadataTests(SimpleTestCase):
 
     @override_settings(TRUSTED_PROXY_IPS=['10.0.0.0/8'], TRUSTED_PROXY_HOPS=1)
     def test_behind_the_proxy_the_client_cannot_choose_the_leftmost_value(self):
-        # nginx appends the address it observed; everything left of it is client-supplied.
         forwarded = self.ip_hash(
             REMOTE_ADDR='10.0.0.2', HTTP_X_FORWARDED_FOR='203.0.113.99, 198.51.100.4'
         )

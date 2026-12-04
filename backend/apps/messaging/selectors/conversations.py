@@ -37,10 +37,7 @@ def _base():
 
 
 def conversations_for(user, role, *, query='', unread=False):
-    # Bấm "Nhắn tin" mà chưa gửi gì thì hội thoại chưa có hoạt động: không hiện ở danh
-    # sách hai bên (vẫn mở được theo mã để soạn tin đầu tiên).
     cleared = 'candidate_cleared_seq' if role == Role.CANDIDATE else 'recruiter_cleared_seq'
-    # Đã "xóa phía mình" thì chỉ hiện lại khi có tin mới hơn mốc xóa.
     queryset = _base().filter(
         _owned(role, user), last_message_at__isnull=False, last_seq__gt=F(cleared)
     )
@@ -128,7 +125,6 @@ def applied_jobs_for_candidate(user, limit=50):
             'company_id', flat=True
         )
     )
-    # Hồ sơ đã báo "Không phù hợp" thì hội thoại đóng: không mời bấm "Nhắn tin".
     return [
         (
             application,

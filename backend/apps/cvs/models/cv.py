@@ -56,16 +56,9 @@ class UserCv(models.Model):
     thumbnail_url = models.TextField(blank=True)
     file_name = models.CharField(max_length=255, blank=True)
     file_type = models.CharField(max_length=50, blank=True, help_text='pdf, docx')
-    # Trường matching (CVT-1c): giá trị `Job.ExperienceYears`, tính từ mục kinh
-    # nghiệm mỗi khi tạo version (services/matching_profile.py). Không đặt
-    # `choices` ở đây để tránh import vòng cvs ↔ jobs; service bảo đảm giá trị.
     experience_years = models.CharField(max_length=20, blank=True)
-    # CVT-3, cùng quy ước: `Job.PositionLevel` do ứng viên chọn trong editor;
-    # `Job.EducationLevel` là bậc học cao nhất trong mục học vấn, tính khi tạo version.
     position_level = models.CharField(max_length=20, blank=True)
     education_level = models.CharField(max_length=20, blank=True)
-    # Khóa CV vi phạm (CVT-4): admin thu hồi và chặn chia sẻ công khai; ứng viên
-    # vẫn sửa, xuất PDF và dùng CV để ứng tuyển.
     moderation_locked_at = models.DateTimeField(null=True, blank=True)
     moderation_lock_reason = models.CharField(max_length=255, blank=True)
     moderation_locked_by = models.ForeignKey(
@@ -86,8 +79,6 @@ class UserCv(models.Model):
         choices=ProcessingStatus.choices,
         default=ProcessingStatus.IDLE,
     )
-    # Ứng viên chọn CV nào cho NTD tìm thấy. Chỉ bật được khi hồ sơ đã đồng ý
-    # RECRUITER_VISIBILITY; tìm kiếm phía NTD phải kiểm tra cả hai điều kiện.
     recruiter_searchable = models.BooleanField(default=False)
     current_template_version = models.ForeignKey(
         'cv_templates.CvTemplateVersion',
@@ -128,8 +119,6 @@ class UserCv(models.Model):
                 condition=models.Q(is_default=True),
                 name='uq_user_active_default_cv',
             ),
-            # Một ứng viên chỉ bật một CV cho nhà tuyển dụng tìm kiếm: một ứng viên là
-            # một kết quả tìm kiếm và một hồ sơ trích xuất.
             models.UniqueConstraint(
                 fields=['user'],
                 condition=models.Q(recruiter_searchable=True),

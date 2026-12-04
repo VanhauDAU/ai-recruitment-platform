@@ -1,4 +1,3 @@
-/* Popup "Đánh giá vòng": nạp cùng hộp thoại (lazy), không vào CSS khởi tạo. */
 .rr-dialog { --ds-dialog-width: 760px; }
 .rr-body { display: flex; flex-direction: column; gap: 12px; }
 
@@ -42,7 +41,6 @@
 }
 .rr-item__body .ds-rating__star { padding: 0 1px; }
 
-/* Danh sách người chấm: các cột thẳng hàng như một bảng (khung đủ rộng); hẹp thì xếp hai dòng. */
 .rr-people { container: rrp / inline-size; }
 .rr-person,
 .rr-people__head { display: grid; min-width: 0; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; }

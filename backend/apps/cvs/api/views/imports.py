@@ -53,7 +53,6 @@ class CvImportView(APIView):
         serializer.is_valid(raise_exception=True)
         upload = serializer.validated_data.get('file')
         upload_session_public_id = serializer.validated_data.get('upload_session', '')
-        # Errors point at whichever input the client actually sent.
         source_field = 'upload_session' if upload_session_public_id else 'file'
         if upload and settings.CANDIDATE_UPLOAD_SESSION_REQUIRED:
             raise CandidateUploadSessionRequiredResponse()
@@ -65,7 +64,6 @@ class CvImportView(APIView):
         title = serializer.validated_data.get('title', '')
         template = serializer.validated_data.get('template_public_id')
         if template is not None:
-            # With a template the file is parsed asynchronously into an editable builder draft.
             queue_options = {
                 'actor': request.user,
                 'title': title,

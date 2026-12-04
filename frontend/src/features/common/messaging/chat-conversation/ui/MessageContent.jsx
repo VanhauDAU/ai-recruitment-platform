@@ -19,7 +19,6 @@ function ExternalLink({ href, children }) {
   return <a href={href} target="_blank" rel="noopener nofollow" className="pc-link">{children}</a>
 }
 
-// Các đoạn của một chuỗi bất biến: chỉ số là key ổn định.
 function MessageText({ text }) {
   return linkifyParts(text).map((part, index) => (
     part.type === 'link'
@@ -102,7 +101,6 @@ function ImageMessage({ portal, conversationId, message, onLoad }) {
   )
 }
 
-/** Interview as a calendar stub; the portal adds its action row. */
 function InterviewCard({ portal, message, renderInterviewActions }) {
   const { interview } = message
   return (
@@ -118,7 +116,6 @@ function InterviewCard({ portal, message, renderInterviewActions }) {
 
 export const CARD_KINDS = new Set(['job', 'cv', 'file', 'image', 'interview'])
 
-/** Body of one message by `kind`; text is plain (links become anchors, never HTML). */
 export default function MessageContent({ portal, conversationId, message, renderCvActions, renderInterviewActions, onMediaLoad }) {
   if (message.recalled) return message.mine ? m.connect_message_recalled_mine() : m.connect_message_recalled()
   if (message.erased) return m.connect_message_erased()

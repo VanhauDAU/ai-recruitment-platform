@@ -74,7 +74,6 @@ class JobLocation(models.Model):
     coordinate_source = models.CharField(
         max_length=20, choices=CoordinateSource.choices, blank=True
     )
-    # Địa chỉ chi tiết chưa có trong GeocodeCache: tạm dùng tâm phường, Celery geocode sau.
     geocode_pending = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

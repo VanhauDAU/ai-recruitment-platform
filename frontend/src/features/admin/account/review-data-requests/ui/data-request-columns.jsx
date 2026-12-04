@@ -4,10 +4,6 @@ import { Badge } from '@/shared/ui/core'
 import RowActions from '@/shared/ui/data-table/RowActions'
 import { Handler, Sla, Status, Subject } from './DataRequestCells'
 
-/**
- * Cột bảng hàng chờ, gọn để vừa vùng nội dung cạnh menu mục của trang Bảo mật: người xử lý là
- * dòng phụ của trạng thái, thao tác chỉ còn icon. Cột dữ liệu sắp xếp phía server.
- */
 export function dataRequestColumns({ onOpen, onDecide, busy }) {
   return [
     {
@@ -46,7 +42,6 @@ export function dataRequestColumns({ onOpen, onDecide, busy }) {
       key: 'actions',
       align: 'right',
       card: 'plain',
-      // Yêu cầu chờ: hai quyết định hiện trên dòng, "Xem chi tiết" vào menu ⋯.
       render: (row) => {
         const pending = row.status === 'pending'
         return (

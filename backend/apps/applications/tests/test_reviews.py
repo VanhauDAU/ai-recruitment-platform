@@ -94,7 +94,6 @@ class ApplicationReviewLinkTests(APITestCase):
         self.assertEqual(len(stored.token_hash), 64)
         listing = self.client.get(self.url('recruiter-application-review-links'))
         self.assertEqual(listing.data[0]['status'], 'active')
-        # Người phụ trách sao chép lại được đúng link; link bị thu hồi thì không còn URL.
         self.assertTrue(listing.data[0]['url'].endswith(f'/d/{token}'))
         self.client.post(self.url('recruiter-application-review-link-revoke', link['public_id']))
         listing = self.client.get(self.url('recruiter-application-review-links'))
@@ -158,7 +157,6 @@ class ApplicationReviewLinkTests(APITestCase):
 
         self.assertEqual(response.status_code, 200, response.data)
         self.assertFalse(response.data['has_source_file'])
-        # CV gốc như NTD đọc (không ẩn liên hệ); hồ sơ trích xuất đi kèm khi có.
         submitted = self.application.submitted_cv_version.content_json['personal_info']
         self.assertEqual(response.data['cv']['content_json']['personal_info'], submitted)
         self.assertEqual(response.data['job_title'], 'Data Engineer')
@@ -171,7 +169,6 @@ class ApplicationReviewLinkTests(APITestCase):
 
     def uploaded(self, *, consented=True):
         """Turn the submitted CV into an uploaded file, as `_copy_source_file` stores it."""
-        # Phiên bản CV không sửa được qua model; dựng dữ liệu bằng update trực tiếp.
         CvVersion.objects.filter(pk=self.application.submitted_cv_version_id).update(
             source_file_key='applications/review.pdf'
         )

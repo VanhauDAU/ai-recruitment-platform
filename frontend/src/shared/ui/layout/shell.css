@@ -1,9 +1,3 @@
-/*
- * AppShell (ADR-0036): sidebar + topbar + vùng nội dung cuộn. Desktop (≥1024px) sidebar cố
- * định, thu được thành rail 64px; hẹp hơn thì sidebar là drawer phủ. `--ds-shell-offset` là
- * bề ngang sidebar đang chiếm, để Sheet `size="content"` phủ đúng vùng nội dung.
- */
-/* Trong layer components: utility Tailwind của trang (layer utilities) đè được khi cần. */
 @layer components {
   :root:has(.ds-shell) { --ds-shell-offset: var(--ds-shell-sidebar, 240px); }
   :root:has(.ds-shell[data-collapsed='true']) { --ds-shell-offset: 64px; }
@@ -50,10 +44,7 @@
   }
   .ds-shell__topbar-start { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; gap: 8px; }
   .ds-shell__topbar-end { display: flex; flex: none; align-items: center; gap: 4px; }
-  /* `position: relative`: input ẩn (absolute) của Checkbox/Radio/Switch/Select Base UI lấy vùng
-     cuộn làm khối chứa nên cuộn theo nội dung. Thiếu nó, input neo theo trang ở vị trí chưa cuộn
-     (y hàng nghìn px) làm tài liệu dài ra ngoài shell; bấm ô tích thì trình duyệt cuộn cả trang. */
-  .ds-shell__content {
+    .ds-shell__content {
     --workspace-viewport: calc(100dvh - var(--ds-shell-topbar) - var(--announcement-strip-height, 0px));
     position: relative;
     min-height: 0;
@@ -68,8 +59,7 @@
     .ds-shell__topbar { padding: 0 8px 0 4px; }
   }
 
-  /* Drawer sidebar trên màn hẹp. */
-  .ds-shell-drawer {
+    .ds-shell-drawer {
     position: fixed;
     top: 0;
     bottom: 0;
@@ -89,10 +79,6 @@
   @media (prefers-reduced-motion: reduce) { .ds-shell__sidebar, .ds-shell-drawer { transition: none; } }
 }
 
-/*
- * NavMenu. Màu đọc qua biến `--nav-*` để khung tối chỉ cần đổi biến. Thứ bậc: mục cấp một chữ đậm
- * vừa, icon nhạt hơn chữ; mục con chữ thường, nhạt hơn, thẳng cột chữ của mục cha (không icon).
- */
 .ds-nav {
   --nav-fg: var(--ds-fg-muted);
   --nav-child-fg: var(--ds-fg-subtle);
@@ -112,7 +98,6 @@
   padding: 0;
   list-style: none;
 }
-/* Vạch ngăn khối: mảnh, gần hết bề ngang, cách đều trên dưới. */
 .ds-nav__divider { height: 1px; margin: 6px 4px; background: var(--nav-line); }
 .ds-nav__item {
   position: relative;
@@ -181,7 +166,6 @@
 .ds-shell[data-collapsed='true'] .ds-shell__sidebar .ds-nav__item > .ds-count { min-width: 8px; height: 8px; padding: 0; font-size: 0; }
 .ds-shell[data-collapsed='true'] .ds-shell__sidebar .ds-nav__divider { margin-inline: 14px; }
 
-/* Biến thể khung tối (sidebar + thanh trên nền màu thương hiệu đậm). */
 .ds-shell--dark .ds-shell__sidebar,
 .ds-shell--dark .ds-shell__topbar,
 .ds-shell-drawer.ds-shell-drawer--dark {
@@ -194,8 +178,6 @@
 .ds-shell--dark .ds-shell__footer,
 .ds-shell-drawer--dark .ds-shell__brand,
 .ds-shell-drawer--dark .ds-shell__footer { border-color: var(--ds-chrome-line); }
-/* Chữ sáng rõ trên nền tối: nhãn gần trắng, icon và mục con dịu hơn một bậc, mục chọn chữ trắng
-   trên nền màu thương hiệu với icon xanh sáng. */
 .ds-shell--dark .ds-shell__sidebar .ds-nav,
 .ds-shell-drawer--dark .ds-nav {
   --nav-fg: rgb(241 245 249 / 0.9);
@@ -224,7 +206,6 @@
 .ds-shell--dark .ds-shell__topbar .ds-btn--primary:hover:not(:disabled) { background: color-mix(in oklab, var(--ds-brand) 88%, #ffffff); }
 .ds-shell--dark :focus-visible { outline-color: rgb(255 255 255 / 0.6); }
 
-/* Ngoài layer vì cùng phần tử với .ds-btn (style nút không nằm trong layer). */
 .ds-shell__collapse { width: 100%; justify-content: flex-start; color: var(--ds-fg-subtle); }
 .ds-shell[data-collapsed='true'] .ds-shell__collapse { justify-content: center; padding: 0; }
 .ds-shell__mobile-only { display: none; }

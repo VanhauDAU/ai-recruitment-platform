@@ -3,7 +3,6 @@
 FAQ, GUIDE = 'FAQ', 'GUIDE'
 
 ARTICLES = [
-    # ── Đăng ký và xác thực doanh nghiệp ──────────────────────────────────────
     {
         'category': 'ntd-dang-ky-va-xac-thuc',
         'slug': 'dang-ky-tai-khoan-nha-tuyen-dung',
@@ -120,7 +119,6 @@ ARTICLES = [
 <p>Thêm bản ghi TXT <code>_procv-verification.&lt;tên-miền&gt;</code> theo giá trị ProCV cung cấp vào DNS của tên miền công ty. Hệ thống kiểm tra lại định kỳ 30 ngày một lần; gỡ bản ghi thì dấu sẽ mất sau thời gian ân hạn.</p>
 <p>Cấp tài khoản, dấu xác thực và hạn mức đăng tin là ba chính sách riêng: đạt cấp 3 chưa chắc đã có dấu.</p>""",
     },
-    # ── Đăng tin tuyển dụng và hậu kiểm ───────────────────────────────────────
     {
         'category': 'ntd-dang-tin-tuyen-dung',
         'slug': 'dang-tin-va-dieu-kien-cong-khai',
@@ -204,7 +202,6 @@ ARTICLES = [
 </ul>
 <p>Cần trao đổi thêm về quyết định hậu kiểm, hãy liên hệ hỗ trợ và ghi mã tin.</p>""",
     },
-    # ── Chiến dịch tuyển dụng và mạng xã hội ──────────────────────────────────
     {
         'category': 'ntd-chien-dich-va-mang-xa-hoi',
         'slug': 'tao-va-kich-hoat-chien-dich',
@@ -274,7 +271,6 @@ ARTICLES = [
   <li>Kết nối hết hạn thì bạn được báo để kết nối lại; trong lúc đó kênh quay về chế độ sao chép và đăng tay.</li>
 </ul>""",
     },
-    # ── Hồ sơ ứng viên và AI xếp hạng ─────────────────────────────────────────
     {
         'category': 'ntd-ho-so-ung-vien-va-ai',
         'slug': 'xu-ly-ho-so-va-hoan-tac-quyet-dinh',
@@ -373,7 +369,6 @@ ARTICLES = [
 <h2>Mời đánh giá nội bộ</h2>
 <p>Tạo link có hạn từ 3 đến 30 ngày cho người không có tài khoản, ví dụ trưởng bộ phận. Họ xem CV đã ẩn thông tin liên hệ và ảnh, rồi gửi phiếu gồm đề xuất, điểm 1–5, điểm mạnh và băn khoăn. Bạn thu hồi link bất cứ lúc nào và xem tổng hợp phiếu trong workspace.</p>""",
     },
-    # ── ProCV Connect ─────────────────────────────────────────────────────────
     {
         'category': 'ntd-procv-connect',
         'slug': 'bat-dau-nhan-tin-voi-ung-vien',
@@ -424,7 +419,6 @@ ARTICLES = [
 </ul>
 <p>Bạn có thể đổi giờ hoặc hủy trước giờ hẹn. Sau giờ hẹn, thẻ ghi <em>Đã diễn ra</em> và có sẵn nút <strong>Trúng tuyển</strong> / <strong>Không phù hợp</strong>. Nếu chưa ra kết quả sau số ngày cấu hình (mặc định 3), bạn nhận lời nhắc một lần; hồ sơ đã phỏng vấn không bị tự từ chối.</p>""",
     },
-    # ── DPA và Nghị định 13 ───────────────────────────────────────────────────
     {
         'category': 'ntd-du-lieu-ca-nhan-va-dpa',
         'slug': 'hai-loai-thoa-thuan-du-lieu-ca-nhan',

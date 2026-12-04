@@ -13,7 +13,6 @@ from apps.jobs.models import Job, JobState, job_effective_state_expression, job_
 from apps.messaging.selectors import interview_summary, recruiter_interviews_queryset
 from common.vietnam_time import vietnam_day_start, vietnam_today
 
-# Tin đang tuyển sắp hết hạn nộp hồ sơ hoặc hết thời gian hiển thị trong chừng này ngày.
 EXPIRING_WITHIN_DAYS = 7
 RECENT_LIMIT = 5
 
@@ -52,7 +51,6 @@ def _summary(user, jobs, applications):
         )
         .count()
     )
-    # Hai cửa sổ 7 ngày liền nhau theo lịch Việt Nam, tính cả hôm nay.
     this_week = vietnam_day_start(today - timedelta(days=6))
     last_week = vietnam_day_start(today - timedelta(days=13))
     application_counts = applications.aggregate(
@@ -138,7 +136,6 @@ def build_employer_dashboard(user):
         },
         'summary': _summary(user, jobs, applications),
         'funnel': applications.aggregate(**_reached()),
-        # Huy hiệu Sấm Chớp (ADR-0027): tiến độ của chính người đăng tin tại công ty này.
         'flash_badge': recruiter_flash_badge_state(company_id=company.pk, user_id=user.pk)
         if company
         else None,

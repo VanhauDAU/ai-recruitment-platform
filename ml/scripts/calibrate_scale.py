@@ -69,11 +69,11 @@ def product_rows(labels, model_dir, version, *, marks=None, flags=()):
             for code in sorted({row['cv'] for row in labels})
         ],
         **({'marks': marks} if marks else {}),
-    }  # fmt: skip
+    }
     command = [
         'docker', 'compose', 'exec', '-T', 'ml-worker', 'python', 'manage.py', 'matching_evaluate', '-',
         '--model-path', f'/models/{model_dir}', '--model-version', version, *flags,
-    ]  # fmt: skip
+    ]
     result = subprocess.run(command, input=json.dumps(payload), capture_output=True, text=True, cwd=REPO_ROOT, check=False)
     if result.returncode != 0:
         raise SystemExit(f'matching_evaluate lỗi:\n{result.stderr.strip()[-2000:]}')

@@ -56,7 +56,6 @@ class CvRecognitionTests(SimpleTestCase):
         )
         self.assertEqual(pdf.tell(), 0)
         self.assertEqual(extract_cv_links(docx, 'docx'), ['https://linkedin.com/in/an'])
-        # A broken structure yields no links instead of failing the CV read.
         self.assertEqual(extract_cv_links(BytesIO(b'not a pdf'), 'pdf'), [])
 
     def test_rejection_codes_for_scans_and_non_cv_files(self):

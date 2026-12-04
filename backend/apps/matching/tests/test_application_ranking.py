@@ -54,20 +54,18 @@ class ApplicationRankingBase(MatchingApiBase):
 
 
 class ScoringTests(ApplicationRankingBase):
-    def test_consenting_application_is_scored_on_the_submitted_snapshot(self):  # TC-29
+    def test_consenting_application_is_scored_on_the_submitted_snapshot(self):
         analysis = self.score(self.consenting)
 
         self.assertEqual(analysis.status, MatchAnalysis.Status.SUCCEEDED)
         self.assertEqual(analysis.purpose, RANKING)
         self.assertEqual(analysis.cv_version_id, self.consenting.submitted_cv_version_id)
         self.assertGreater(analysis.overall_score, 0)
-        # Ứng viên không thấy bản chấm dành cho nhà tuyển dụng.
         self.assertEqual(recent_owner_analyses(self.candidate, self.job), [])
-        # Gọi lại thì dùng kết quả cũ, không tạo hàng mới.
         self.assertEqual(self.score(self.consenting).pk, analysis.pk)
         self.assertEqual(MatchAnalysis.objects.filter(purpose=RANKING).count(), 1)
 
-    def test_declining_candidate_and_disabled_feature_are_never_scored(self):  # TC-30
+    def test_declining_candidate_and_disabled_feature_are_never_scored(self):
         self.assertIsNone(self.score(self.declining))
         SiteSetting.objects.filter(key='ai_application_ranking_enabled').update(value=False)
         cache.clear()
@@ -78,14 +76,13 @@ class ScoringTests(ApplicationRankingBase):
         Application.objects.filter(pk=self.consenting.pk).update(is_current=False)
         self.assertIsNone(self.score(self.consenting))
 
-    def test_snapshot_is_scored_after_the_library_cv_is_deleted(self):  # TC-40
-        # Bản chụp là bất biến; xóa CV trong thư viện chỉ gỡ con trỏ `cv` của nó.
+    def test_snapshot_is_scored_after_the_library_cv_is_deleted(self):
         version = self.consenting.submitted_cv_version
         type(version).objects.filter(pk=version.pk).update(cv=None)
 
         self.assertEqual(self.score(self.consenting).status, MatchAnalysis.Status.SUCCEEDED)
 
-    def test_editing_the_job_asks_for_a_new_score_and_keeps_the_old_one_visible(self):  # TC-26
+    def test_editing_the_job_asks_for_a_new_score_and_keeps_the_old_one_visible(self):
         first = self.score(self.consenting)
         self.assertEqual(applications_needing_score(self.job), [])
 
@@ -99,7 +96,7 @@ class ScoringTests(ApplicationRankingBase):
             (row['ai_match_status'], row['ai_match_score']), ('ready', first.overall_score)
         )
 
-    def test_background_rows_have_no_interactive_deadline(self):  # TC-27
+    def test_background_rows_have_no_interactive_deadline(self):
         version = self.consenting.submitted_cv_version
         stuck = MatchAnalysis.objects.create(
             user=self.candidate,
@@ -119,7 +116,7 @@ class ScoringTests(ApplicationRankingBase):
         self.assertEqual(stuck.status, MatchAnalysis.Status.QUEUED)
         self.assertEqual(stale_application_ids(), [self.consenting.pk])
 
-    def test_automatic_rejection_never_reads_scores(self):  # TC-28
+    def test_automatic_rejection_never_reads_scores(self):
         source = inspect.getsource(automatic_rejection)
         self.assertNotIn('matching', source)
         self.assertNotIn('ai_match', source)
@@ -132,7 +129,7 @@ class RecruiterApiTests(ApplicationRankingBase):
         self.assertEqual(ids, [self.consenting.public_id])
         self.assertEqual(self.list_rows(min_score=analysis.overall_score + 1), [])
 
-    def test_list_shows_scores_and_sorts_by_match_without_hiding_anyone(self):  # TC-23, TC-24
+    def test_list_shows_scores_and_sorts_by_match_without_hiding_anyone(self):
         analysis = self.score(self.consenting)
 
         rows = self.list_rows(ordering='ai_match')
@@ -144,14 +141,13 @@ class RecruiterApiTests(ApplicationRankingBase):
         self.assertEqual(rows[0]['ai_match_score'], analysis.overall_score)
         self.assertEqual(rows[0]['ai_match_level'], analysis.result_json['overall']['level'])
         self.assertIsNone(rows[1]['ai_match_score'])
-        # Mặc định vẫn là mới nhất trước.
         self.assertEqual(self.list_rows()[0]['public_id'], self.declining.public_id)
 
     def test_unscored_consenting_application_is_pending(self):
         row = next(r for r in self.list_rows() if r['public_id'] == self.consenting.public_id)
         self.assertEqual((row['ai_match_status'], row['ai_match_score']), ('pending', None))
 
-    def test_disabled_feature_returns_no_match_fields(self):  # TC-30
+    def test_disabled_feature_returns_no_match_fields(self):
         self.score(self.consenting)
         SiteSetting.objects.filter(key='ai_application_ranking_enabled').update(value=False)
         cache.clear()
@@ -178,7 +174,7 @@ class RecruiterApiTests(ApplicationRankingBase):
             {'status': 'not_consented', 'analysed_at': None, 'error_code': '', 'result': None},
         )
 
-    def test_another_recruiter_cannot_read_the_match(self):  # TC-25
+    def test_another_recruiter_cannot_read_the_match(self):
         self.score(self.consenting)
         stranger = get_user_model().objects.create_user(
             email='ranking-stranger@example.com', password='x', role='employer'

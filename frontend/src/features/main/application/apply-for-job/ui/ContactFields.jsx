@@ -11,12 +11,6 @@ function Field({ label, children }) {
   )
 }
 
-/**
- * Thông tin liên hệ gửi kèm một CV dạng tệp: nhà tuyển dụng nhận nguyên tệp gốc
- * nên đây là họ tên, email, số điện thoại duy nhất hệ thống có ở dạng trường dữ liệu.
- * Chữ đang gõ ở state riêng và `valuesRef` (dùng chung giữa các lựa chọn CV, đọc
- * lúc nộp); modal chỉ vẽ lại khi `onCompleteChange` báo đủ/thiếu thay đổi.
- */
 function ContactFields({ valuesRef, onCompleteChange }) {
   // Đọc ref một lần khi dựng ô (như defaultValue): giữ chữ đã gõ khi đổi qua lại giữa các CV dạng tệp.
   // oxlint-disable-next-line react/refs

@@ -5,7 +5,6 @@ import { conversationKeys, getShareableCvs, useSendMessage } from '@/entities/me
 import { m } from '@/shared/config/i18n'
 import { Alert, Button, Dialog, EmptyState, RadioGroup, SkeletonText, TextLink } from '@/shared/ui/core'
 
-/** Pick one saved CV and send it into the conversation (`kind=cv`). */
 export default function ShareCvModal({ conversation, onClose }) {
   const { send } = useSendMessage('candidate', conversation.public_id)
   const query = useQuery({ queryKey: conversationKeys.shareableCvs(), queryFn: getShareableCvs })

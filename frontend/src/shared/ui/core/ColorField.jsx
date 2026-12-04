@@ -3,7 +3,6 @@ import Input from './Input'
 
 const HEX = /^#[0-9a-f]{6}$/i
 
-/** Chọn màu: ô màu gốc + mã hex gõ tay. `value`/`onChange` dạng "#rrggbb". */
 export default function ColorField({ value, onChange, ...props }) {
   const color = HEX.test(value || '') ? value : '#000000'
   return (

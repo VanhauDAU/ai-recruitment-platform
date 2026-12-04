@@ -35,7 +35,6 @@ def _view(view_class):
     return view_class.as_view(role=Role.RECRUITER, permission_classes=[IsEmployer])
 
 
-# Route cố định đứng trước route bắt-tất-cả `conversations/<public_id>/`.
 urlpatterns = [
     path(
         'conversations/shareable-jobs/',

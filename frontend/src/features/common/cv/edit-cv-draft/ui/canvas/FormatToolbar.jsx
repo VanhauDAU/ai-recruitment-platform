@@ -16,14 +16,12 @@ const ALIGN_OPTIONS = [
 const CUSTOM_COLOR_HOLDER = 'custom-color'
 const PRESET_COLORS = ['#1F2937', '#475569', '#94A3B8', '#B91C1C', '#C2410C', '#047857', '#0E7490', '#1D4ED8', '#6D28D9']
 
-// Bấm nút trên thanh không được lấy focus/vùng chọn khỏi ô chữ đang sửa.
 const keepSelection = (event) => event.preventDefault()
 
 function ToolButton({ label, pressed, disabled, onClick, children, className = '' }) {
   return <button type="button" aria-label={label} title={label} aria-pressed={pressed} disabled={disabled} onMouseDown={keepSelection} onClick={onClick} className={`flex h-7 min-w-7 cursor-pointer items-center justify-center rounded-md px-1 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-[color:var(--format-accent)] aria-pressed:text-white ${className}`}>{children}</button>
 }
 
-// Popover giữ đích định dạng trong lúc mở (nội dung nằm ở portal, ngoài thanh).
 function HoldingPopover({ trigger, label, children, width }) {
   const holder = useId()
   const [open, setOpen] = useState(false)
@@ -36,7 +34,6 @@ function HoldingPopover({ trigger, label, children, width }) {
 }
 
 function FontSizeControl({ value, disabled, onChange }) {
-  // Cha đặt key theo cỡ chữ hiện tại nên bản nháp tự về giá trị mới sau khi áp.
   const [draft, setDraft] = useState(String(value))
   const apply = (next) => {
     const size = Math.min(MAX_SIZE, Math.max(MIN_SIZE, Math.round(Number(next))))
@@ -50,7 +47,6 @@ function FontSizeControl({ value, disabled, onChange }) {
       disabled={disabled}
       value={disabled ? '' : draft}
       onChange={(event) => setDraft(event.target.value.replace(/[^\d]/g, '').slice(0, 2))}
-      // Chỉ áp khi Enter: gõ "14" không áp "1" giữa chừng; rời ô thì trả lại giá trị cũ.
       onKeyDown={(event) => {
         if (event.key === 'Enter') { event.preventDefault(); apply(draft) }
         if (event.key === 'Escape') setDraft(String(value))
@@ -75,8 +71,6 @@ export default function FormatToolbar({ className = '', style }) {
   const fontFamily = marks.font_family || target?.defaults?.font_family || 'Roboto'
   const fontSize = Number(marks.font_size_pt || target?.defaults?.font_size_pt || 11)
   const color = /^#[0-9a-f]{6}$/i.test(marks.color || '') ? marks.color : (target?.defaults?.color || '#1F2937')
-  // Hộp chọn màu của trình duyệt bắn `input` liên tục khi kéo: chỉ áp một lần ở `change`.
-  // Ô màu luôn nằm trong thanh (không trong popover) để còn nhận `change` sau khi đóng.
   useEffect(() => {
     const input = customColorRef.current
     const commit = () => getFormatTarget()?.onMark('color', input.value.toUpperCase())
@@ -95,7 +89,6 @@ export default function FormatToolbar({ className = '', style }) {
     globalThis.document.addEventListener('pointerdown', release, true)
     input.click()
   }
-  // Rời thanh mà không quay lại ô chữ (bấm ra ngoài): đóng đích định dạng.
   const leaveWhenFocusOutside = () => globalThis.requestAnimationFrame?.(() => {
     const current = getFormatTarget()
     const active = globalThis.document.activeElement

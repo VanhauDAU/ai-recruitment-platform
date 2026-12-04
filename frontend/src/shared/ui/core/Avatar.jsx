@@ -5,10 +5,6 @@ import './display.css'
 
 const SIZES = { xs: 24, sm: 28, md: 32, lg: 40, xl: 56 }
 
-/**
- * Ảnh đại diện có chữ cái thay thế khi không có/không tải được ảnh. `variant="logo"` cho
- * logo công ty (vuông, nền trắng, ảnh contain). `icon` thay chữ cái khi không có tên (nền xám).
- */
 export default function Avatar({ src, name = '', icon, size = 'md', variant = 'person', className, alt = '' }) {
   const pixels = SIZES[size] ?? size
   return (

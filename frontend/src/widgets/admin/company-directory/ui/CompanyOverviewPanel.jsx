@@ -26,7 +26,6 @@ function ownerWarning(company) {
   return warnings.join(' · ')
 }
 
-/** Tab "Tổng quan": giới thiệu, hồ sơ pháp lý, tổ chức NTD, liên hệ và nguồn tạo. */
 export default function CompanyOverviewPanel({ company }) {
   const warning = ownerWarning(company)
   return (

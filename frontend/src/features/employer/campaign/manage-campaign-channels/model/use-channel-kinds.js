@@ -3,7 +3,6 @@ import { CAMPAIGN_CHANNEL_KINDS, campaignKeys, getSocialConnections, useSocialNe
 import { m } from '@/shared/config/i18n'
 import { kindLabel } from '../lib/channel-kinds'
 
-// Gợi ý ngắn cho kênh đăng tay: nơi đăng cụ thể là gì.
 const MANUAL_HINTS = {
   facebook_group: () => m.employer_campaign_channel_hint_facebook_group(),
   zalo: () => m.employer_campaign_channel_hint_zalo(),
@@ -14,10 +13,6 @@ const MANUAL_HINTS = {
   other: () => m.employer_campaign_channel_hint_other(),
 }
 
-/**
- * Loại kênh chia hai nhóm: mạng ProCV tự đăng (kèm tài khoản đã kết nối) và nơi NTD chép bài
- * tự đăng. `auto`: `[{ kind, label, network, account }]`; `manual`: `[{ kind, label, hint }]`.
- */
 export function useChannelKinds({ enabled = true } = {}) {
   const networksQuery = useSocialNetworks({ enabled })
   const connectionsQuery = useQuery({ queryKey: campaignKeys.socialConnections, queryFn: getSocialConnections, enabled })

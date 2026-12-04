@@ -55,7 +55,6 @@ const telHref = (phone) => `tel:${phone.replace(/[^+\d]/g, '')}`
 export default function HotlineConsultation() {
   const { settings } = useSiteSettings()
   const [activeKey, setActiveKey] = useState(HOTLINE_TABS[0].key)
-  // Số/email lấy từ cấu hình hệ thống (nhóm Liên hệ), không viết cứng.
   const hotline = settingText(settings.hotline)
   const contact = {
     candidate: hotline,
@@ -110,7 +109,6 @@ export default function HotlineConsultation() {
           </div>
 
           <div className="relative overflow-hidden rounded-b-3xl rounded-tr-3xl bg-[linear-gradient(100deg,#ffffff_0%,#ffffff_48%,#e4ffef_100%)] px-6 py-8 shadow-xl shadow-slate-900/10 md:px-12 md:py-12">
-            {/* Ảnh minh hoạ làm nền mờ phía sau nội dung (trang trí, không cần alt) */}
             <img
               src={HOTLINE_ILLUSTRATION_URL}
               alt=""

@@ -38,7 +38,6 @@ function JobListError({ onRetry }) {
   )
 }
 
-// Tin công ty ghim: API đã xếp chúng lên đầu, ở đây chỉ gắn nhãn "Nổi bật".
 function pinnedJobIds(company) {
   return (company.sections || []).find((section) => section.type === 'jobs')?.pinned_job_public_ids || []
 }
@@ -55,7 +54,6 @@ function JobList({ jobs, pinnedIds }) {
 
 const NO_JOBS = <p className="text-sm text-slate-500">Công ty chưa có tin tuyển dụng đang mở.</p>
 
-/** Thân khối "việc làm" ở tab tổng quan: vài tin đầu và lối sang tab tin tuyển dụng. */
 export function CompanyJobsPreview({ company, jobsPath }) {
   const { jobs, isPending, isError, refetch } = useCompanyJobs(company.public_id)
 
@@ -78,11 +76,6 @@ export function CompanyJobsPreview({ company, jobsPath }) {
   )
 }
 
-/**
- * Lựa chọn danh mục sau khi bấm `id`. Chọn nhóm bao luôn mọi chuyên môn con (các
- * chip con sáng theo); bỏ một chip con khi cả nhóm đang chọn thì giữ các chip còn
- * lại; chọn đủ mọi chip con thì gộp lại thành nhóm.
- */
 function toggleCategory(selected, group, id) {
   const next = new Set(selected)
   const childIds = group.children.map((child) => String(child.id))
@@ -104,7 +97,6 @@ function toggleCategory(selected, group, id) {
   return [...next].join(',')
 }
 
-/** Danh mục nghề của các tin đang mở: nhóm (checkbox) và chuyên môn con (chip), chọn nhiều. */
 function CategoryFilter({ categories, selected, onSelect }) {
   if (categories.length === 0) {
     return <p className="text-sm text-slate-500">{m.company_jobs_categories_empty()}</p>
@@ -152,10 +144,6 @@ function CategoryFilter({ categories, selected, onSelect }) {
   )
 }
 
-/**
- * Tab tin tuyển dụng: cột danh mục nghề (30%) và cột danh sách có bộ lọc (70%).
- * Từ khoá, địa điểm, danh mục và trang đều là trạng thái URL.
- */
 export function CompanyJobsTab({ company, q, location, category, page }) {
   const navigate = useNavigate()
   const [draft, setDraft] = useState(q)
@@ -173,14 +161,12 @@ export function CompanyJobsTab({ company, q, location, category, page }) {
   const hasFilters = Boolean(q || location || category)
   const jobsPath = companyDetailPath(company.slug, { tab: COMPANY_JOBS_TAB })
 
-  // Từ khóa trên URL đổi (quay lại, xóa lọc): ô nhập theo ngay trong lần vẽ này.
   const [syncedQ, setSyncedQ] = useState(q)
   if (syncedQ !== q) {
     setSyncedQ(q)
     setDraft(q)
   }
 
-  // Đổi bộ lọc luôn quay về trang 1; chỉ phân trang mới truyền `page`.
   function show(view) {
     navigate(companyDetailPath(company.slug, { tab: COMPANY_JOBS_TAB, q: draft, location, category, ...view }))
   }

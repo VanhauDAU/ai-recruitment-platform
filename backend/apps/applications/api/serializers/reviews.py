@@ -212,7 +212,6 @@ def reviewer_payload(link, request):
     interview = link.interview
     has_source_file = bool(version.source_file_key)
     return {
-        # Link chấm một vòng: tên vòng, giờ; trước giờ bắt đầu chỉ đọc CV.
         'interview': {
             'round_name': interview.round_name,
             'starts_at': interview.starts_at,
@@ -236,7 +235,6 @@ def reviewer_payload(link, request):
         'submitted_cv_title': application.submitted_cv_title,
         'has_source_file': has_source_file,
         'profile': reviewer_cv_profile(application),
-        # Đánh giá AI như người phụ trách thấy; `not_consented` khi ứng viên không đồng ý.
         'match': application_match_detail(application),
         'job': _job_brief(application.job),
         'cv': None

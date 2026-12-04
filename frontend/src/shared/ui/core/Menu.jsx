@@ -27,12 +27,6 @@ function Item({ item }) {
   )
 }
 
-/**
- * Menu thao tác (thay Dropdown). `trigger`: Button/IconButton. `items`: `[{ key, label,
- * icon?, description?, danger?, disabled?, selected?, onSelect? | to? (+ state?) | href? }]`, `{ type: 'separator' }`
- * hoặc nhóm `{ type: 'group', label, items }`. Mục `false`/`null` bị bỏ qua. `open` +
- * `onOpenChange` khi nơi dùng cần biết menu đang mở (giữ nút hiện khi rê ra ngoài).
- */
 export default function Menu({ trigger, items = [], align = 'end', side = 'bottom', width, open, onOpenChange, className }) {
   const visible = items.filter(Boolean)
   return (

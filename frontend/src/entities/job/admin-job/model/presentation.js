@@ -27,7 +27,6 @@ export const JOB_DECISION_REASONS = [
   { value: 'other', label: 'Lý do khác' },
 ]
 
-// Reasons the owner can fix by editing (`JobModerationEvent.FIXABLE_REASONS`).
 export const JOB_FIXABLE_REASONS = JOB_DECISION_REASONS.filter((reason) => (
   ['incomplete_content', 'misleading_content', 'duplicate_posting', 'other'].includes(reason.value)
 ))

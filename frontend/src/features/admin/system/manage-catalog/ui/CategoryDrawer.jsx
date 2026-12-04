@@ -29,15 +29,10 @@ const categoryValues = (category) => ({
 
 const notBlank = (text) => (value) => Boolean(value?.trim()) || text
 
-/**
- * Ngăn thêm/sửa ngành nghề. `category` là `{ parent }` khi thêm mới: cấp của mục
- * do mục cha quyết định, nên form không hỏi loại.
- */
 export default function CategoryDrawer({ category, categories, onClose }) {
   const formId = useId()
   const queryClient = useQueryClient()
   const form = useAppForm({ defaultValues: categoryValues(category) })
-  // Icon vừa tải lên/bỏ chỉ có hiệu lực với mục đang mở; mở mục khác thì về icon đã lưu của mục đó.
   const [icon, setIcon] = useState({ category: null, url: null })
   const preview = icon.category === category ? icon.url : category?.logo_preview ?? null
   const editing = Boolean(category?.id)
@@ -106,7 +101,6 @@ export default function CategoryDrawer({ category, categories, onClose }) {
           </FormField>
           {editing && type !== 'occupation_group' && (
             <FormField name="parent" label={m.admin_catalog_group_parent()} description={m.admin_catalog_parent_help()}>
-              {/* Mục con luôn phải có cha: bỏ qua nút xóa của ô chọn. */}
               {({ fieldState: _fieldState, onChange, ...field }) => (
                 <Combobox {...field} options={parentOptions(categories, category)} onChange={(value) => value && onChange(value)} />
               )}

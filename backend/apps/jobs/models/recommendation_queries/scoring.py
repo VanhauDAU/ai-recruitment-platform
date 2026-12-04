@@ -24,9 +24,6 @@ EXPERIENCE_RANK = {
     'over_5': 7,
 }
 
-# A job must have at least one strong CV signal (position/category) or several
-# weaker signals (for example skills + location) before it is called suitable.
-# This prevents a fresh but unrelated job from filling an otherwise short list.
 MIN_RECOMMENDATION_SCORE = 20
 
 
@@ -134,8 +131,6 @@ def score_job(job, context):
     if salary_fits(job, context['desired_salary']):
         add_detail('salary', _('Mức lương phù hợp'), 8)
 
-    # Only fit counts: there is no paid or hand-set rank (ADR-0030). Ties are
-    # broken by first publication in ``ranking._rank_jobs``.
     score = min(sum(item['points'] for item in details), 100)
     return score, details
 

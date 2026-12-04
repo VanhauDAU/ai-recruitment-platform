@@ -1,11 +1,9 @@
 import { getLocale, m } from '@/shared/config/i18n'
 
-// Tiếng Việt viết thường nhãn trong câu "Giải thích …"; tiếng Anh giữ nguyên.
 export const explainLabel = (label) => m.employer_campaign_explain({
   label: getLocale() === 'vi' ? label.toLowerCase() : label,
 })
 
-// Màu theo token trạng thái của design system (đổi theo giao diện sáng/tối).
 export const CAMPAIGN_FUNNEL_STAGES = [
   { key: 'submitted', label: () => m.employer_campaign_stage_submitted(), color: 'var(--ds-warning)' },
   { key: 'viewed', label: () => m.employer_campaign_funnel_viewed(), color: 'var(--ds-info)' },

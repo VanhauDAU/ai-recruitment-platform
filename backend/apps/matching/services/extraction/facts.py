@@ -24,10 +24,6 @@ def _mentions(folded, words):
     return any(re.search(rf'(?<!\w){re.escape(word)}(?!\w)', folded) for word in words)
 
 
-# khoảng ngày
-
-# Một mốc thời gian: 03/2021, 3-2021, 2021-03, Sep 2021, Tháng 9/2021, T9/2021,
-# tháng 9 năm 2021 hoặc 2021.
 _MONTH_NAMES = ('jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec')
 _YEAR = r'(?:19|20)\d{2}'
 _DATE_BODY = (
@@ -36,17 +32,12 @@ _DATE_BODY = (
     rf'|(?:{"|".join(_MONTH_NAMES)})[a-z]*\.?\s+{_YEAR}'
     rf'|{_YEAR})(?!\d)'
 )
-# Mốc đứng riêng không được dính vào chữ hay số phía trước ("v2.2021", "1/2/2021").
 _DATE = rf'(?<![\w/.\-]){_DATE_BODY}'
 _NOW = r'nay|hiện tại|hiện nay|present|now|current|today'
-# Dấu nối viết liền ("04/2023-12/2024") hoặc lặp (">>"); mẫu CV vẽ dấu nối bằng icon
-# thì chỉ còn khoảng trắng, nên khoảng trắng cũng là dấu nối.
 _RANGE = re.compile(
     rf'({_DATE})\s*([-–—~→>»]+|đến|to|until|\s)\s*({_DATE_BODY}|{_NOW})', re.IGNORECASE
 )
 _BARE_YEAR = re.compile(_YEAR)
-# Khoảng chỉ ghi năm ("2020 - 2021") không cho biết tháng: coi như từ giữa năm này
-# tới giữa năm kia, và ít nhất nửa năm khi hai năm trùng nhau.
 MID_YEAR_START, MID_YEAR_END, MIN_YEAR_ONLY_MONTHS = 7, 6, 6
 _DATE_ONLY = re.compile(rf'\s*({_DATE})\s*', re.IGNORECASE)
 
@@ -73,7 +64,6 @@ def has_date(line):
 
 
 def _is_range(start, separator, end):
-    # Hai năm đứng cạnh nhau không có dấu nối ("IELTS 2019 2021") không phải một khoảng.
     year_only = _BARE_YEAR.fullmatch(start) or _BARE_YEAR.fullmatch(end)
     return not (separator.isspace() and year_only)
 
@@ -92,10 +82,8 @@ def date_ranges(line, now):
     return ranges
 
 
-# Mốc cuối đứng riêng một dòng, có thể kèm dấu nối ở đầu ("- 08/2024").
 _END_ONLY = re.compile(rf'\s*[-–—~→>»]*\s*({_DATE_BODY}|{_NOW})\s*', re.IGNORECASE)
 _NOW_FIRST = re.compile(rf'\s*({_NOW})\b', re.IGNORECASE)
-# Mốc kết thúc nằm trong hai dòng ngay dưới mốc bắt đầu.
 STACKED_END_LINES = 2
 
 
@@ -108,7 +96,6 @@ def _stacked(lines, index):
         if index + offset >= len(lines):
             break
         following = lines[index + offset]
-        # "Hiện tại" có thể đã được nối với dòng chức danh đứng sau nó.
         match = _END_ONLY.fullmatch(following) or _NOW_FIRST.match(following)
         if match:
             return dates[0], match.group(1), index + offset, match.end()
@@ -177,10 +164,6 @@ def stacked_span(lines, index):
     return _label(start.group()), _end_label(end), start.span(), end_index, end_at
 
 
-# học vấn
-
-# Từ chỉ bằng cấp được ưu tiên hơn tên trường: "Cao đẳng … — Trường Đại học X"
-# là bậc cao đẳng. Chỉ khi không có từ chỉ bằng cấp mới xét tên trường.
 _DEGREE_WORDS = (
     (
         'postgraduate',
@@ -195,7 +178,6 @@ _INSTITUTION_WORDS = (
     ('university', ('đại học', 'đh', 'university')),
     ('college', ('college',)),
 )
-# "Master of Science" là bằng thạc sĩ; "Scrum Master", "Master Data" là chức danh, kỹ năng.
 _MASTER_DEGREE = re.compile(r'(?<!scrum )(?<!\w)master(?!\w)(?! data)')
 
 
@@ -211,37 +193,85 @@ def education_level(text):
     return ''
 
 
-# Từ cho biết một dòng nói về nơi học, để tách dòng ngày học khỏi dòng ngày đi làm.
-# Không gồm "kỹ sư" (cũng là chức danh) và "trường" (có trong "thị trường").
 _SCHOOL_WORDS = (
-    'đại học', 'đh', 'cao đẳng', 'trung cấp', 'thpt', 'trung học', 'học viện',
-    'cử nhân', 'thạc sĩ', 'tiến sĩ', 'sinh viên',
-    'university', 'student', 'college', 'academy', 'institute', 'school', 'bachelor', 'master', 'phd', 'mba',
-)  # fmt: skip
+    'đại học',
+    'đh',
+    'cao đẳng',
+    'trung cấp',
+    'thpt',
+    'trung học',
+    'học viện',
+    'cử nhân',
+    'thạc sĩ',
+    'tiến sĩ',
+    'sinh viên',
+    'university',
+    'student',
+    'college',
+    'academy',
+    'institute',
+    'school',
+    'bachelor',
+    'master',
+    'phd',
+    'mba',
+)
 
 
 def mentions_school(text):
     return _mentions(_folded(text), _SCHOOL_WORDS)
 
 
-# Tên một tổ chức (công ty, trường), không phải chức danh hay tên bằng cấp.
 _ORGANIZATION_WORDS = (
-    'công ty', 'cty', 'tnhh', 'cổ phần', 'tập đoàn', 'company', 'corp', 'corporation', 'inc',
-    'ltd', 'llc', 'jsc', 'group',
-    'trường', 'đại học', 'đh', 'học viện', 'thpt', 'university', 'college', 'academy', 'institute',
+    'công ty',
+    'cty',
+    'tnhh',
+    'cổ phần',
+    'tập đoàn',
+    'company',
+    'corp',
+    'corporation',
+    'inc',
+    'ltd',
+    'llc',
+    'jsc',
+    'group',
+    'trường',
+    'đại học',
+    'đh',
+    'học viện',
+    'thpt',
+    'university',
+    'college',
+    'academy',
+    'institute',
     'school',
-)  # fmt: skip
+)
 
 
 def names_organization(text):
     return _mentions(_folded(text), _ORGANIZATION_WORDS)
 
 
-# Địa danh hay đi kèm tên trường, tên công ty ("FPT University · Ho Chi Minh City, Vietnam").
 _PLACE_WORDS = (
-    'việt nam', 'vietnam', 'thành phố', 'tp', 'city', 'hà nội', 'ha noi', 'hanoi', 'hồ chí minh',
-    'ho chi minh', 'hcm', 'đà nẵng', 'da nang', 'cần thơ', 'can tho', 'hải phòng', 'huế',
-)  # fmt: skip
+    'việt nam',
+    'vietnam',
+    'thành phố',
+    'tp',
+    'city',
+    'hà nội',
+    'ha noi',
+    'hanoi',
+    'hồ chí minh',
+    'ho chi minh',
+    'hcm',
+    'đà nẵng',
+    'da nang',
+    'cần thơ',
+    'can tho',
+    'hải phòng',
+    'huế',
+)
 _FIELD_WORDS = ('chuyên ngành', 'ngành', 'major', 'diploma', 'degree', 'bằng')
 
 
@@ -256,10 +286,6 @@ def names_degree(text):
     return _mentions(folded, words) or _MASTER_DEGREE.search(folded) is not None
 
 
-# cấp bậc
-
-# Chỉ từ khóa chức danh rõ nghĩa. "Manager" một mình (Project/Account Manager)
-# thường là vị trí chuyên môn chứ không phải cấp quản lý nên không tính.
 _POSITION_WORDS = (
     (
         POSITION.VICE_DIRECTOR,
@@ -274,7 +300,6 @@ _POSITION_WORDS = (
 )
 
 
-# "Thư ký Tổng Giám đốc", "Trợ lý Trưởng phòng" là nhân viên, không phải cấp quản lý.
 _ASSISTANT_WORDS = ('thư ký', 'trợ lý', 'assistant', 'secretary')
 
 
@@ -292,33 +317,98 @@ def position_level(title, months):
     return POSITION.EMPLOYEE.value if months else ''
 
 
-# chức danh
-
-# Từ chỉ nghề hay vai trò. Dòng ngắn có một từ này là chức danh ("Backend Developer",
-# "Chuyên viên Thuế"); tên người và phần lớn tên công ty thì không có.
 _ROLE_WORDS = (
-    'developer', 'engineer', 'programmer', 'tester', 'qa', 'qc', 'devops', 'fullstack', 'frontend',
-    'backend', 'architect', 'administrator', 'analyst', 'scientist', 'designer', 'editor', 'writer',
-    'manager', 'director', 'leader', 'lead', 'supervisor', 'coordinator', 'specialist', 'executive',
-    'officer', 'assistant', 'associate', 'consultant', 'advisor', 'accountant', 'auditor', 'recruiter',
-    'marketer', 'marketing', 'sales', 'representative', 'agent', 'organizer', 'planner', 'operator',
-    'technician', 'worker', 'staff', 'intern', 'trainee', 'teacher', 'trainer', 'receptionist',
-    'secretary', 'driver',
-    'nhân viên', 'chuyên viên', 'kỹ sư', 'lập trình viên', 'kiểm thử', 'thiết kế', 'kế toán',
-    'kiểm toán', 'quản lý', 'trưởng nhóm', 'trưởng phòng', 'giám đốc', 'giám sát', 'trợ lý', 'thư ký',
-    'lễ tân', 'tư vấn', 'kinh doanh', 'bán hàng', 'tuyển dụng', 'pháp chế', 'biên tập', 'công nhân',
-    'kỹ thuật viên', 'thực tập', 'cộng tác viên', 'giáo viên', 'tài xế', 'lái xe', 'bảo vệ', 'tạp vụ',
-    'điều dưỡng', 'thủ kho',
-)  # fmt: skip
+    'developer',
+    'engineer',
+    'programmer',
+    'tester',
+    'qa',
+    'qc',
+    'devops',
+    'fullstack',
+    'frontend',
+    'backend',
+    'architect',
+    'administrator',
+    'analyst',
+    'scientist',
+    'designer',
+    'editor',
+    'writer',
+    'manager',
+    'director',
+    'leader',
+    'lead',
+    'supervisor',
+    'coordinator',
+    'specialist',
+    'executive',
+    'officer',
+    'assistant',
+    'associate',
+    'consultant',
+    'advisor',
+    'accountant',
+    'auditor',
+    'recruiter',
+    'marketer',
+    'marketing',
+    'sales',
+    'representative',
+    'agent',
+    'organizer',
+    'planner',
+    'operator',
+    'technician',
+    'worker',
+    'staff',
+    'intern',
+    'trainee',
+    'teacher',
+    'trainer',
+    'receptionist',
+    'secretary',
+    'driver',
+    'nhân viên',
+    'chuyên viên',
+    'kỹ sư',
+    'lập trình viên',
+    'kiểm thử',
+    'thiết kế',
+    'kế toán',
+    'kiểm toán',
+    'quản lý',
+    'trưởng nhóm',
+    'trưởng phòng',
+    'giám đốc',
+    'giám sát',
+    'trợ lý',
+    'thư ký',
+    'lễ tân',
+    'tư vấn',
+    'kinh doanh',
+    'bán hàng',
+    'tuyển dụng',
+    'pháp chế',
+    'biên tập',
+    'công nhân',
+    'kỹ thuật viên',
+    'thực tập',
+    'cộng tác viên',
+    'giáo viên',
+    'tài xế',
+    'lái xe',
+    'bảo vệ',
+    'tạp vụ',
+    'điều dưỡng',
+    'thủ kho',
+)
 
 
 def looks_like_job_title(line):
     return _mentions(_folded(line), _ROLE_WORDS)
 
 
-# ngoại ngữ
-
-# Mã theo bảng `jobs.Language`; tên chứng chỉ cũng cho biết ngôn ngữ.
 _LANGUAGE_NAMES = {
     'en': ('tiếng anh', 'english', 'ielts', 'toeic', 'toefl'),
     'ja': ('tiếng nhật', 'japanese', 'jlpt'),
@@ -337,7 +427,6 @@ _LEVEL_WORDS = (
     ('conversational', ('giao tiếp', 'conversational', 'communication')),
     ('basic', ('cơ bản', 'basic', 'beginner', 'elementary', 'sơ cấp')),
 )
-# Chứng chỉ có điểm: (mẫu, [(điểm tối thiểu, mức)]) — dưới mọi ngưỡng là `basic`.
 _SCORED_CERTIFICATES = (
     (
         r'ielts\D{0,10}(\d(?:[.,]\d)?)',
@@ -346,12 +435,40 @@ _SCORED_CERTIFICATES = (
     (r'toeic\D{0,10}(\d{3})', ((850, 'professional'), (600, 'working'), (450, 'conversational'))),
     (r'toefl\D{0,10}(\d{2,3})', ((95, 'professional'), (72, 'working'), (45, 'conversational'))),
 )
-# Chứng chỉ theo cấp: (mẫu, {cấp: mức}).
 _GRADED_CERTIFICATES = (
-    (r'jlpt\D{0,5}n?([1-5])', {'1': 'professional', '2': 'professional', '3': 'working', '4': 'conversational', '5': 'basic'}),
-    (r'topik\D{0,5}([1-6])', {'6': 'professional', '5': 'professional', '4': 'working', '3': 'working', '2': 'conversational', '1': 'basic'}),
-    (r'hsk\D{0,5}([1-6])', {'6': 'professional', '5': 'professional', '4': 'working', '3': 'conversational', '2': 'basic', '1': 'basic'}),
-)  # fmt: skip
+    (
+        r'jlpt\D{0,5}n?([1-5])',
+        {
+            '1': 'professional',
+            '2': 'professional',
+            '3': 'working',
+            '4': 'conversational',
+            '5': 'basic',
+        },
+    ),
+    (
+        r'topik\D{0,5}([1-6])',
+        {
+            '6': 'professional',
+            '5': 'professional',
+            '4': 'working',
+            '3': 'working',
+            '2': 'conversational',
+            '1': 'basic',
+        },
+    ),
+    (
+        r'hsk\D{0,5}([1-6])',
+        {
+            '6': 'professional',
+            '5': 'professional',
+            '4': 'working',
+            '3': 'conversational',
+            '2': 'basic',
+            '1': 'basic',
+        },
+    ),
+)
 
 
 def language_codes(text):
@@ -389,32 +506,39 @@ def cv_languages(lines):
     return list(found.values())
 
 
-# loại câu yêu cầu
-
-# Câu yêu cầu của tin được chia loại để mỗi loại chỉ được đo một lần: bậc học, số năm,
-# ngoại ngữ đã có tiêu chí riêng; phẩm chất cá nhân không đo được từ CV. Chỉ loại
-# `skill` (kỹ năng, việc đã làm) đi qua mô hình phán "câu CV có đáp ứng yêu cầu không".
 _REQUIREMENT_KINDS = (
-    ('language', re.compile(
-        r'tiếng (?:anh|nhật|hàn|trung|pháp|đức)|ngoại ngữ|english|japanese|korean|chinese|ielts|toeic|toefl|jlpt|topik|hsk',
-        re.IGNORECASE,
-    )),
-    ('education', re.compile(
-        r'tốt nghiệp|bằng (?:cấp|cử nhân|đại học|cao đẳng|trung cấp)|đại học|cao đẳng|trung cấp|thpt|chuyên ngành'
-        r"|bachelor|master|degree|diploma|graduat",
-        re.IGNORECASE,
-    )),
-    ('years', re.compile(
-        r'\d+\s*(?:\+\s*)?(?:năm|years?|tháng|months?)|kinh nghiệm tối thiểu|minimum of|at least \w+ years',
-        re.IGNORECASE,
-    )),
-    ('trait', re.compile(
-        r'trung thực|chăm chỉ|nhanh nhẹn|cẩn thận|tỉ mỉ|chịu (?:được )?áp lực|nhiệt tình|năng động|cầu tiến|ham học'
-        r'|trách nhiệm|chủ động|kiên nhẫn|sức khỏe|tăng ca|ngoại hình|honest|hard-?working|responsible|proactive'
-        r'|eager to learn|willing to|positive attitude|team player',
-        re.IGNORECASE,
-    )),
-)  # fmt: skip
+    (
+        'language',
+        re.compile(
+            r'tiếng (?:anh|nhật|hàn|trung|pháp|đức)|ngoại ngữ|english|japanese|korean|chinese|ielts|toeic|toefl|jlpt|topik|hsk',
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        'education',
+        re.compile(
+            r'tốt nghiệp|bằng (?:cấp|cử nhân|đại học|cao đẳng|trung cấp)|đại học|cao đẳng|trung cấp|thpt|chuyên ngành'
+            r'|bachelor|master|degree|diploma|graduat',
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        'years',
+        re.compile(
+            r'\d+\s*(?:\+\s*)?(?:năm|years?|tháng|months?)|kinh nghiệm tối thiểu|minimum of|at least \w+ years',
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        'trait',
+        re.compile(
+            r'trung thực|chăm chỉ|nhanh nhẹn|cẩn thận|tỉ mỉ|chịu (?:được )?áp lực|nhiệt tình|năng động|cầu tiến|ham học'
+            r'|trách nhiệm|chủ động|kiên nhẫn|sức khỏe|tăng ca|ngoại hình|honest|hard-?working|responsible|proactive'
+            r'|eager to learn|willing to|positive attitude|team player',
+            re.IGNORECASE,
+        ),
+    ),
+)
 
 
 def requirement_kind(text):

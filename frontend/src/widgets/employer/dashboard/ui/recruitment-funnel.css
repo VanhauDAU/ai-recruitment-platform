@@ -1,7 +1,3 @@
-/*
- * Phễu tuyển dụng 3D: các tầng vẽ bằng SVG, nhãn bước là HTML để vẫn đọc rõ khi SVG thu nhỏ
- * trên màn hẹp. Tailwind không diễn đạt gọn vị trí nhãn theo hình học SVG nên để CSS riêng.
- */
 .rf-funnel {
   position: relative;
   width: 100%;

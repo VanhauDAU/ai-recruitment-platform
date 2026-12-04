@@ -5,12 +5,9 @@ from enum import StrEnum
 
 MAX_BODY_CHARS = 2000
 PREVIEW_CHARS = 140
-# Socket chỉ chuyển "đang soạn tin" tối đa một lần mỗi khoảng này cho một hội thoại.
 TYPING_MIN_INTERVAL_SECONDS = 3
 INTERVIEW_ACTIONS = ('accept', 'decline', 'reschedule')
-# Bộ cảm xúc thả vào tin: cố định để không phải kiểm tra emoji tùy ý, hợp ngữ cảnh tuyển dụng.
 REACTION_EMOJIS = ('👍', '❤️', '😆', '😮', '😢', '🙏')
-# Người gửi thu hồi được tin (với cả hai phía) trong chừng này giây sau khi gửi.
 RECALL_WINDOW_SECONDS = 60
 
 
@@ -27,12 +24,9 @@ class LockedReason(StrEnum):
     UNAVAILABLE = 'unavailable'
     BLOCKED = 'blocked'
     WITHDRAWN = 'withdrawn'
-    # Hồ sơ "Không phù hợp" đã báo cho ứng viên: đóng gửi tin, vẫn xem lịch sử; nộp lại thì mở.
     CLOSED = 'closed'
-    # Chính mình chặn nhắn tin trong hội thoại (gỡ được); bị bên kia chặn thì thấy UNAVAILABLE.
     BLOCKED_BY_ME = 'blocked_by_me'
     ACCOUNT = 'account'
-    # Người phụ trách tin đã rời công ty hoặc bị khóa: chờ owner bàn giao (ADR-0043).
     HANDOVER = 'handover'
     DISABLED = 'disabled'
 
@@ -52,9 +46,7 @@ def message_preview(body):
 
 
 MAX_INTERVIEWERS = 10
-# Đặt lịch hàng loạt từ trang lịch: số hồ sơ tối đa trong một lần gửi.
 MAX_BATCH_INTERVIEWS = 20
-# Lịch trang lịch phỏng vấn đọc một lần tối đa chừng này ngày (đủ một quý).
 MAX_CALENDAR_RANGE_DAYS = 92
 
 
@@ -69,7 +61,6 @@ class InterviewDisplay(StrEnum):
     DECLINED = 'declined'
     CANCELLED = 'cancelled'
     SUPERSEDED = 'superseded'
-    # Lời mời chưa được trả lời mà giờ hẹn đã qua.
     EXPIRED = 'expired'
 
 
@@ -94,12 +85,11 @@ def interview_display_status(status, starts_at, duration_minutes, now, ended_at=
 class InterviewAccess(StrEnum):
     """Quan hệ của một NTD với một buổi hẹn."""
 
-    ORGANIZER = 'organizer'  # người đăng tin: thao tác được mọi thứ
-    INTERVIEWER = 'interviewer'  # dự buổi: kết thúc sớm và chấm
-    COMPANY = 'company'  # owner xem cả công ty: chỉ đọc
+    ORGANIZER = 'organizer'
+    INTERVIEWER = 'interviewer'
+    COMPANY = 'company'
 
 
-# Người dự buổi gửi phiếu của mình; owner chỉ xem.
 REVIEWER_ACCESS = (InterviewAccess.ORGANIZER, InterviewAccess.INTERVIEWER)
 
 
@@ -118,7 +108,6 @@ def interview_round_actions(
     accepted = status == 'accepted'
     started = now >= starts_at
     ended = now >= ends_at
-    # Lời mời chưa được trả lời mà đã qua giờ thì không còn buổi nào để chấm.
     live = accepted or (status in ('proposed', 'reschedule_requested') and now < starts_at)
     organizer = access == InterviewAccess.ORGANIZER
     return {

@@ -10,12 +10,9 @@ import unicodedata
 from .pdf_layout import continue_columns, page_blocks
 
 MAX_CV_PAGES = 20
-# A CV rarely exceeds a few pages; reports and theses are far longer.
 MAX_CV_TEXT_CHARS = 30_000
-# A PDF with a real text layer has far more than this; less means a scan.
 MIN_PDF_TEXT_CHARS = 40
 MIN_CV_SECTION_GROUPS = 2
-# A section heading is a short line (or the part before ":"), not prose.
 MAX_HEADING_CHARS = 40
 
 REJECTION_MESSAGES = {
@@ -34,8 +31,6 @@ REJECTION_MESSAGES = {
     ),
 }
 
-# Section headings, matched without Vietnamese diacritics. Experience,
-# education and skills are the core of any CV; at least one must be present.
 _CORE_SECTIONS = ('experience', 'education', 'skills')
 _CV_SECTION_GROUPS = {
     'experience': ('kinh nghiem', 'qua trinh cong tac', 'experience', 'employment', 'work history'),
@@ -50,7 +45,6 @@ _CV_SECTION_GROUPS = {
     'references': ('nguoi tham chieu', 'nguoi gioi thieu', 'tham khao', 'reference'),
     'languages': ('ngoai ngu', 'language'),
     'personal': ('thong tin ca nhan', 'personal'),
-    # Mục tự do cuối CV ("Thông tin thêm"): không thuộc mục nào ở trên.
     'other': (
         'thong tin them',
         'thong tin khac',
@@ -160,8 +154,6 @@ def _fold(text):
 
 
 def _compact(text):
-    # PDF text layers often split Vietnamese words ("Mụ c tiêu ngh ề"), so
-    # headings are compared without diacritics and without any whitespace.
     return _WHITESPACE.sub('', _fold(text))
 
 
@@ -176,9 +168,6 @@ def _heading_key(line):
     return head if 0 < len(head) <= MAX_HEADING_CHARS else ''
 
 
-# A section heading is the section name plus at most a few words
-# ("Kinh nghiệm làm việc", "Technical Skills"), not a title that merely
-# contains the keyword ("Nhóm Phát triển SoftSkills").
 MAX_HEADING_EXTRA_CHARS = 15
 
 
@@ -205,7 +194,6 @@ def heading_section(line):
     return _heading_match(line)[0]
 
 
-# Một tiêu đề mục dài nhất chừng này từ ("Danh hiệu và giải thưởng").
 MAX_HEADING_LINE_WORDS = 6
 
 
@@ -265,7 +253,6 @@ def scrub_contacts(text):
 def contact_matches(text):
     """Email addresses and phone numbers in `text`, in reading order: `[(kind, value)]`."""
     found = [(match.start(), 'email', match.group()) for match in _EMAIL.finditer(text)]
-    # Digits inside an email address are not a phone number.
     blanked = _EMAIL.sub(lambda match: ' ' * len(match.group()), text)
     found += [(match.start(), 'phone', match.group().strip()) for match in _PHONE.finditer(blanked)]
     return [(kind, value) for _, kind, value in sorted(found)]

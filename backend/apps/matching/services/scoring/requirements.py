@@ -30,7 +30,6 @@ from .criteria import EXPERIENCE_SECTIONS
 
 TOP_SENTENCES = 3
 MAX_PAIRS = 90
-# Kỹ năng có thể được chứng minh ở mục kỹ năng, chứng chỉ, không chỉ ở phần kể việc.
 SKILL_SECTIONS = (*EXPERIENCE_SECTIONS, 'skills', 'certifications')
 SKILL_QUESTION = {
     'vi': 'Có kinh nghiệm làm việc với {name}.',
@@ -42,7 +41,6 @@ SKILL_QUESTION = {
 class Judgements:
     requirements: list = field(default_factory=list)
     coverage: float | None = None
-    # {skill_id: (xác suất, câu CV)} cho kỹ năng thiếu mà cross-encoder xác nhận là có.
     skills: dict = field(default_factory=dict)
 
 
@@ -71,7 +69,11 @@ def judge(
         for index, chunk in enumerate(job_chunks)
         if chunk['section'] == 'requirement' and requirement_kind(chunk['text']) == 'skill'
     ]
-    vectors = {chunk['text']: job_vectors[index] for index, chunk in enumerate(job_chunks) if chunk['section'] == 'skill'}  # fmt: skip
+    vectors = {
+        chunk['text']: job_vectors[index]
+        for index, chunk in enumerate(job_chunks)
+        if chunk['section'] == 'skill'
+    }
     question = SKILL_QUESTION.get(job.get('language'), SKILL_QUESTION['vi'])
     questions += [
         ('skill', skill, question.format(name=skill['name']), vectors[skill['name']], anywhere)
@@ -109,7 +111,6 @@ def judge(
                 'status': status,
                 'similarity': round(cosine, 4),
                 'probability': round(probability, 3),
-                # Chỉ hiện câu CV làm bằng chứng khi nó thật sự đáp ứng (một phần) yêu cầu.
                 'evidence': sentence if status != 'unmet' else '',
             }
         )

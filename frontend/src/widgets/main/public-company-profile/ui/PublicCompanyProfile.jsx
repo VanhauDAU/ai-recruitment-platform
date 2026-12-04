@@ -26,7 +26,6 @@ import { getIntlLocale } from '@/shared/config/i18n'
 
 const BREADCRUMB_LINK = 'shrink-0 font-medium !text-slate-700 transition-colors hover:!text-[var(--brand-primary)]'
 const PRIMARY_LINK = 'items-center justify-center gap-2 rounded-lg !bg-[var(--brand-primary)] text-sm font-bold !text-white shadow-sm transition hover:!bg-[var(--brand-primary-hover)]'
-// Khối do nền tảng sinh ra, không chứa thông tin công ty tự khai để báo cáo.
 const UNREPORTABLE_TYPES = new Set(['share', 'similar_companies'])
 const SIMILAR_SKELETON = (
   <div className="space-y-3" aria-label="Đang tải công ty cùng lĩnh vực">
@@ -56,7 +55,6 @@ function CompanyTabs({ ref, slug, isJobsTab, jobCount }) {
   )
 }
 
-// Hero (và nút theo dõi trong đó) đã cuộn khỏi màn hình khi thanh tab chạm header.
 const HEADER_OFFSET = 84
 
 function useScrolledPast(ref) {
@@ -74,10 +72,8 @@ function useScrolledPast(ref) {
   return past
 }
 
-/** Thanh hành động dính đáy trên màn hẹp: nút theo dõi rồi tới nút xem tin tuyển dụng. */
 function CompanyMobileCta({ children }) {
   useEffect(() => {
-    // Nút nổi (góp ý, hỗ trợ) tự nâng lên khỏi thanh này nhờ class trên body.
     document.body.classList.add('has-bottom-action-bar')
     return () => document.body.classList.remove('has-bottom-action-bar')
   }, [])
@@ -98,8 +94,6 @@ function CompanyProfilePage({ profile, tab, q, location, category, page }) {
   const jobCount = Number(profile.stats?.active_public_job_count) || 0
   const jobsPath = companyDetailPath(profile.slug, { tab: COMPANY_JOBS_TAB })
   const showJobsLink = jobCount > 0 && !isJobsTab
-  // Theo dõi và báo cáo dành cho khách (được mời đăng nhập) và ứng viên; hai nút
-  // tự ẩn với vai trò khác, còn thanh CTA cần biết trước để không hiện rỗng.
   const { promptLogin } = useLoginPrompt()
   const hasCandidateActions = Boolean(useCandidateAudience())
   const reportSections = [...(profile.sections || []), ...(profile.sidebar || [])]
@@ -113,8 +107,6 @@ function CompanyProfilePage({ profile, tab, q, location, category, page }) {
   })
   const similarCompanies = similarQuery.data?.results || []
 
-  // Mọi thay đổi URL đều đưa trang về đầu. Trong tab việc làm, người dùng vừa
-  // đổi tab, bộ lọc hoặc trang nên đưa thẳng thanh tab lên thay vì hero.
   useEffect(() => {
     if (lastView.current === view) return
     lastView.current = view
@@ -189,16 +181,13 @@ function CompanyProfilePage({ profile, tab, q, location, category, page }) {
   )
 }
 
-/** Trang công ty công khai: `tab`, `q`, `location`, `category`, `page` là trạng thái URL do page đọc. */
 export default function PublicCompanyProfile({ slug, tab = '', q = '', location = '', category = '', page = 1 }) {
   const { profile, isPending, isNotFound, isError, refetch } = usePublicCompany(slug)
 
   if (isPending) return <CompanyProfileSkeleton />
   if (isNotFound) return <CompanyProfileNotFound />
-  // Payload thiếu `identity` là sai contract: báo lỗi thay vì để cả trang vỡ.
   if (isError || !profile?.identity) return <CompanyProfileError onRetry={refetch} />
 
-  // CompanyProfileView là lazy chunk của entity; khung chờ giữ nguyên bố cục.
   return (
     <Suspense fallback={<CompanyProfileSkeleton />}>
       <CompanyProfilePage profile={profile} tab={tab} q={q} location={location} category={category} page={page} />

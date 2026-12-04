@@ -4,10 +4,8 @@ export const applicationKeys = {
   rules: ['applications', 'rules'],
   recruiterLists: () => ['applications', 'recruiter-list'],
   recruiterList: (params = {}) => ['applications', 'recruiter-list', params],
-  // Under `recruiterLists()` so every decision refreshes the counts too.
   recruiterSummary: (params = {}) => ['applications', 'recruiter-list', 'summary', params],
   recruiterKanban: (params = {}) => ['applications', 'recruiter-list', 'kanban', params],
-  // Kept outside `recruiterLists()` so list cache patches never touch it.
   recruiterUnreadCount: () => ['applications', 'recruiter-unread-count'],
   recruiterSnapshot: (publicId) => ['applications', 'recruiter-snapshot', publicId],
   recruiterMatch: (publicId) => ['applications', 'recruiter-match', publicId],

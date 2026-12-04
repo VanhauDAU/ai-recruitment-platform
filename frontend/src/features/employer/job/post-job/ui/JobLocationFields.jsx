@@ -12,7 +12,6 @@ import WorkplaceRow from './WorkplaceRow'
 const includesId = (ids, id) => ids.some((item) => sameId(item, id))
 const uniqueIds = (ids) => ids.filter((id, index) => ids.findIndex((item) => sameId(item, id)) === index)
 
-/** Chọn nhiều phường/xã một lần; "Tất cả" (cả tỉnh) loại trừ các phường lẻ. */
 function WardPicker({ wards, loading, allWardId, onApply }) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -143,11 +142,9 @@ function WorkArea({ index, provinces, canRemove, onRemove }) {
   )
 }
 
-/** Khu vực làm việc: mỗi khu vực một tỉnh/thành và các nơi làm việc (phường/xã + địa chỉ). */
 export default function JobLocationFields({ provinces }) {
   const areas = useFieldArray({ name: 'work_areas' })
   return (
-    // fieldset thay cho Field: ô tìm/ô tích trong popover không được nhận id của nhóm.
     <fieldset className="m-0 min-w-0 border-0 p-0">
       <legend className="ds-field__label mb-1.5" data-required>{m.employer_job_form_work_area()}</legend>
       <div className="flex flex-col gap-3">

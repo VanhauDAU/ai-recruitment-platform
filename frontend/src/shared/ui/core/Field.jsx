@@ -4,11 +4,6 @@ import { cx } from '@/shared/lib/cx'
 import { FieldContext } from './field-context'
 import './field.css'
 
-/**
- * Nhãn + control + mô tả + lỗi. Control core bên trong tự nhận id, `aria-describedby`,
- * `aria-invalid` qua context. `group` cho RadioGroup/CheckboxGroup (nhãn là
- * `aria-labelledby` thay vì `<label for>`). `inline` đặt nhãn và control cùng hàng (Switch).
- */
 export default function Field({
   label,
   description,

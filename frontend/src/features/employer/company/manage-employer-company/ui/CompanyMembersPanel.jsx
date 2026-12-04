@@ -29,10 +29,6 @@ const FILTERS = [
 ]
 const titleWith = (Icon, text) => <span className="inline-flex items-center gap-2"><Icon aria-hidden className="size-4" />{text}</span>
 
-/**
- * Tab "Thành viên" của quản lý công ty: duyệt người xin vào, danh sách thành viên (xác thực, hoạt
- * động tuyển dụng, chuyển quyền, giao tin, gỡ) và người đã rời còn đứng tên tin tuyển dụng.
- */
 export default function CompanyMembersPanel({ onRefresh }) {
   const queryClient = useQueryClient()
   const [filter, setFilter] = useState('all')
@@ -138,7 +134,6 @@ export default function CompanyMembersPanel({ onRefresh }) {
                   <div className="grid min-w-0 text-sm">
                     <strong className="truncate font-semibold text-fg">
                       {person.display_name}
-                      {/* Còn trong công ty nhưng tài khoản bị khóa: vẫn cần bàn giao. */}
                       {person.still_member && <Badge tone="warning" className="ml-1.5 align-middle">{m.employer_company_former_locked()}</Badge>}
                     </strong>
                     <span className="text-fg-muted">

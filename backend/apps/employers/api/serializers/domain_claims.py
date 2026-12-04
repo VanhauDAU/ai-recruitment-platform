@@ -47,8 +47,6 @@ class CompanyDomainClaimSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        # Plaintext is intentionally never persisted. It may leave the service
-        # only in the immediate create/rotate response.
         if not self.context.get('txt_value'):
             data.pop('txt_value', None)
         return data
@@ -155,7 +153,6 @@ class AdminCompanyDomainClaimSummarySerializer(serializers.Serializer):
 
 
 class AdminDomainClaimImpactSerializer(serializers.Serializer):
-    # Preview may run before a reason is typed; the confirm requires it.
     reason = serializers.CharField(
         max_length=2000, trim_whitespace=True, allow_blank=True, required=False, default=''
     )

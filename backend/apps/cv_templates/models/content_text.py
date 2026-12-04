@@ -6,7 +6,6 @@ renderer (editor, catalogue snapshot, PDF) can draw it without sanitizing markup
 
 import re
 
-# Font được đóng gói (OFL) và chọn được trong editor (CVT-2).
 CV_FONT_FAMILIES = ('Inter', 'Roboto', 'Be Vietnam Pro', 'Lora')
 HEX_COLOR_RE = re.compile(r'^#[0-9A-Fa-f]{6}$')
 RICH_TEXT_FORMATS = frozenset({'rich_text_v1', 'rich_text_v2'})
@@ -22,12 +21,9 @@ SAFE_RICH_TEXT_MARKS = frozenset(
     }
 )
 BOOLEAN_MARKS = ('bold', 'italic', 'underline')
-# Căn lề: của cả ô ngắn (định dạng ô) hoặc của từng đoạn mô tả; trái là mặc định.
 TEXT_ALIGNS = frozenset({'left', 'center', 'right', 'justify'})
 INLINE_STYLE_MARKS = SAFE_RICH_TEXT_MARKS | {'align'}
 
-# The same mark rules apply to a field style and to a rich-text run; only the
-# wording differs so the editor can point at the right control.
 INLINE_STYLE_MARK_ERRORS = {
     'boolean': 'Boolean field style marks must be boolean.',
     'font_family': 'Contains an unsupported field style font.',
@@ -104,7 +100,6 @@ def validate_rich_text(description, path, errors):
         if not isinstance(text, str) or '<' in text or '>' in text:
             errors[content_path] = 'Rich text must be plain text blocks, not HTML.'
             return
-        # v1 is unstyled plain text; v2 adds styled runs that must spell the block text.
         if description.get('format') == 'rich_text_v1':
             continue
         runs = block.get('runs')

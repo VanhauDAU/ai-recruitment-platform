@@ -13,7 +13,6 @@ class SitecontentConfig(AppConfig):
         from .services import provider_quota_exhausted, record_email_delivery
         from .signals import receivers  # noqa: F401
 
-        # Mọi email đi qua common.email.send_html_email: ngân sách + nhật ký + cảnh báo hạn mức.
         register_delivery_hooks(
             DeliveryHooks(
                 admit=admit_email,

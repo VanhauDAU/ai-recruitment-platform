@@ -151,7 +151,6 @@ def generate_structured(
             correlation_key=correlation_key,
         ) from None
     except Exception as unexpected:  # noqa: BLE001 - callers receive no provider/PII-bearing message
-        # Only the type is logged: the message of a custom provider error may echo the prompt.
         logger.error('AI provider raised unnormalized %s.', type(unexpected).__name__)
         fallback_latency = int((time.monotonic() - started) * 1000)
         error = AiGenerationError('provider_failed')

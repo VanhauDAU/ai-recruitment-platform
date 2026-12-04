@@ -25,8 +25,6 @@ class OAuthFlowTests(APITestCase):
     def setUp(self):
         cache.clear()
 
-    # helpers
-
     def _callback(self, provider='google', portal='main', profile=None, next_path='', nonce=''):
         """Chạy bước callback với provider đã mock, trả về response redirect."""
         state = oauth_state_for(self.client, provider, portal, next_path, nonce=nonce)
@@ -44,8 +42,6 @@ class OAuthFlowTests(APITestCase):
         query = parse_qs(urlparse(redirect_url).query)
         self.assertIn('code', query, f'redirect thiếu code: {redirect_url}')
         return self.client.post(reverse('auth-oauth-complete'), {'code': query['code'][0]})
-
-    # start
 
     def test_start_redirects_to_provider_with_state(self):
         response = self.client.get(
@@ -69,8 +65,6 @@ class OAuthFlowTests(APITestCase):
 
     @override_settings(OAUTH_FACEBOOK_CLIENT_ID='', OAUTH_FACEBOOK_CLIENT_SECRET='')
     def test_start_unconfigured_provider_redirects_with_error(self):
-        # Override tường minh thay vì dựa vào .env của máy đang chạy test có
-        # đang để trống Facebook hay không (từng fail khi dev điền credential thật).
         response = self.client.get(
             reverse('auth-oauth-start', args=['facebook']), {'portal': 'main'}
         )
@@ -124,8 +118,6 @@ class OAuthFlowTests(APITestCase):
         self.assertEqual(oauth.safe_next('/\t/evil.com'), '')
         self.assertEqual(oauth.safe_next('/viec-lam\n'), '')
         self.assertEqual(oauth.safe_next('/viec-lam?cat=1'), '/viec-lam?cat=1')
-
-    # callback + complete
 
     def test_full_flow_creates_candidate_user(self):
         response = self._callback(next_path='/viec-lam')
@@ -197,11 +189,9 @@ class OAuthFlowTests(APITestCase):
         self.assertEqual(complete.status_code, 200)
         self.assertEqual(complete.data['user']['role'], 'employer')
         self.assertNotEqual(complete.data['user']['public_id'], str(candidate.public_id))
-        # Hai tài khoản độc lập cùng email, khác role.
         self.assertEqual(User.objects.filter(email__iexact='social@example.com').count(), 2)
         employer = User.objects.get(email__iexact='social@example.com', role=User.Role.EMPLOYER)
         self.assertTrue(employer.social_accounts.filter(provider='google').exists())
-        # Tài khoản ứng viên giữ nguyên mật khẩu riêng.
         candidate.refresh_from_db()
         self.assertTrue(candidate.check_password('Password@123'))
 
@@ -261,7 +251,6 @@ class OAuthFlowTests(APITestCase):
         self.assertIn('error=invalid_state', response.url)
 
     def test_state_from_another_browser_is_rejected(self):
-        # Kẻ tấn công tự bắt đầu luồng rồi gửi URL callback cho nạn nhân.
         attacker = self.client_class()
         state = oauth_state_for(attacker)
         with (
@@ -313,8 +302,6 @@ class OAuthFlowTests(APITestCase):
             {'error': 'access_denied', 'state': state},
         )
         self.assertIn('error=access_denied', response.url)
-
-    # popup (desktop)
 
     def _start_state(self, **params):
         response = self.client.get(

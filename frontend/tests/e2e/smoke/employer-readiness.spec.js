@@ -68,10 +68,6 @@ test('candidate-data guard redirects a denied applications URL to verification a
 
   await page.goto('/tuyendung/app/ho-so-ung-tuyen?job=jb_private&application=app_private')
 
-  // EmployerCapabilityGuard sends a denied route-level request to the
-  // verification page instead of rendering the gate in place (see
-  // EmployerCapabilityGuard.test.jsx). Security contract: the applications
-  // API is never called for a denied profile.
   await expect(page).toHaveURL(/\/tuyendung\/app\/xac-thuc-tai-khoan$/)
   await expect.poll(() => applicationCalls).toBe(0)
 })
@@ -100,7 +96,6 @@ test('job detail keeps aggregate CV count but does not request or render candida
         deadline: '2026-09-30',
         application_count: 8,
         view_count: 20,
-        // Aggregates carry no identity, so they stay visible while blocked.
         application_summary: {
           total: 8,
           unviewed: 3,
@@ -157,7 +152,6 @@ test('campaign sensitive tabs keep their URLs without mounting Apply CV or Activ
   await page.goto('/tuyendung/app/chien-dich/camp_private?active_tab=apply_cv')
 
   await expect(page).toHaveURL(/active_tab=apply_cv$/)
-  // Panel tab cũ còn trong DOM thêm một nhịp khi chuyển tab: tìm trong panel đang mở.
   await expect(page.getByRole('tabpanel', { name: 'CV ứng tuyển' }).getByText('Dữ liệu ứng viên đang được bảo vệ')).toBeVisible()
   await expect.poll(() => applicationCalls).toBe(0)
 

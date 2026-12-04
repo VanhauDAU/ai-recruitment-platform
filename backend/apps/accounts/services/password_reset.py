@@ -97,11 +97,8 @@ def request_password_reset(email, portal):
     Silent on every branch: the endpoint answers identically whether or not the
     address is registered, so callers must not derive anything from it.
     """
-    # Import lazily: task delivery imports account services to render email.
     from ..tasks import queue_auth_email
 
-    # Đúng tài khoản của cổng: một email có thể có tài khoản ứng viên và NTD
-    # riêng, mỗi bên mật khẩu riêng.
     user = User.objects.filter(
         email__iexact=email,
         role=PORTAL_ROLE_BY_NAME[portal],
@@ -109,9 +106,6 @@ def request_password_reset(email, portal):
         status=User.Status.ACTIVE,
     ).first()
 
-    # Cooldown im lặng: phản hồi phải giống hệt nhau dù email có tồn tại hay
-    # không, nếu không attacker vẫn phân biệt được qua status code/thời gian.
-    # Token được sinh trong worker (lúc gửi thật), xem tasks._send.
     if user and cooldown_remaining(user) == 0:
         start_cooldown(user)
         queue_auth_email(
@@ -141,8 +135,6 @@ def _reset_token_user(token, portal=None, *, consume=False):
         or User.objects.normalize_email(user.email) != identity.get('email')
         or user.auth_revision != identity.get('auth_revision')
         or (expected_role is not None and user.role != expected_role)
-        # Admin reset links are issued only by the authenticated admin-account
-        # workflow and always carry this explicit portal binding.
         or (user.is_admin_role and portal != 'admin')
     ):
         return None
@@ -165,7 +157,6 @@ def reset_password(token, password, portal=None):
 
     user.set_password(password)
     fields = ['password', 'updated_at']
-    # Nhận được mail ở địa chỉ này = đã chứng minh quyền sở hữu hòm thư.
     if not user.email_verified:
         user.email_verified = True
         fields.append('email_verified')
@@ -215,8 +206,6 @@ def _password_reset_content(user, recipient, link):
     site_name = get_string_setting('site_name', 'ProCV')
     minutes = settings.PASSWORD_RESET_TTL // 60
     name = user.full_name or recipient
-    # Nêu rõ cổng: một email có thể có tài khoản Ứng viên và Nhà tuyển dụng riêng,
-    # người dùng cần biết mình đang đặt lại mật khẩu cho tài khoản nào.
     portal_label = (
         _('Quản trị') if is_admin else _('Nhà tuyển dụng') if is_employer else _('Ứng viên')
     )

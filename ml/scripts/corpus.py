@@ -12,7 +12,6 @@ import unicodedata
 import openpyxl
 from paths import CV_MANIFEST, JD_IMPORT_MAP, JD_INPUT, SYNTHETIC_CV_DIR
 
-# Giữ ký tự trong tên công nghệ (node.js, c++, c#, .net); dấu chấm cuối câu bị bỏ.
 TOKEN = re.compile(r'[^\W_][\w+#.]*', re.UNICODE)
 JD_TEXT_COLUMNS = (
     'Tiêu đề tin',

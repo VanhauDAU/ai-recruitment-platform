@@ -14,7 +14,6 @@ import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Button, Dialog } from '@/shared/ui/core'
 import { useRefreshReviews } from '../model/use-application-reviews'
 
-/** Chi tiết mục Sàng lọc: phiếu, người chấm (người phụ trách + link), nhắc, thu hồi, nhập thay. */
 export default function ScreeningReviewsDialog({ publicId, candidateName, screening, onClose }) {
   const refresh = useRefreshReviews(publicId)
   const [proxy, setProxy] = useState(null)

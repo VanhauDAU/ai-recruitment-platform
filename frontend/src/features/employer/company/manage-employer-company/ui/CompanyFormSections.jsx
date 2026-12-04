@@ -14,8 +14,6 @@ import {
 } from '../model/company-form'
 import { controlOf, FULL, GRID } from './form-layout'
 
-
-/** Lĩnh vực (nhiều, một lĩnh vực chính), quy mô, thị trường và khách hàng. */
 export function CompanyOperationsPanel({ catalogs, industries, disabled }) {
   const { getValues, setValue } = useFormContext()
   const selected = useWatch({ name: 'industries' }) || []
@@ -66,7 +64,6 @@ export function CompanyOperationsPanel({ catalogs, industries, disabled }) {
   )
 }
 
-/** Email, điện thoại, địa chỉ và website (hoặc "không có website"). */
 export function CompanyContactPanel({ initialValues, disabled }) {
   const { getValues, setValue, trigger } = useFormContext()
   const hasNoWebsite = useWatch({ name: 'has_no_website' })
@@ -138,7 +135,6 @@ export function CompanyContactPanel({ initialValues, disabled }) {
   )
 }
 
-/** Mô tả (độ dài tối thiểu theo cấu hình hệ thống) và phúc lợi. */
 export function CompanyAboutPanel({ initialValues, isEdit, disabled }) {
   const configured = useSiteSettings().settings.company_description_min_length
   const minLength = Number.isInteger(configured) ? configured : COMPANY_DESCRIPTION_MIN_LENGTH
@@ -153,7 +149,6 @@ export function CompanyAboutPanel({ initialValues, isEdit, disabled }) {
           description={m.employer_company_form_description_extra({ min: minLength })}
           required
           rules={{
-            // Mô tả cũ ngắn hơn mức hiện hành vẫn giữ được khi không sửa.
             validate: (value) => (isEdit && value === initialValues.description) || companyDescriptionValidationError(value, minLength) || true,
           }}
         >

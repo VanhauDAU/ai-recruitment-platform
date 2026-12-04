@@ -15,31 +15,23 @@ from dataclasses import dataclass
 class EmailPriority:
     """Mức ưu tiên khi ngân sách email trong ngày cạn dần."""
 
-    # OTP, đặt lại mật khẩu, xác thực email, cảnh báo bảo mật: luôn gửi.
     CRITICAL = 'critical'
-    # Lịch phỏng vấn, mời đánh giá, kết quả hồ sơ: chặn khi gần cạn.
     TRANSACTIONAL = 'transactional'
-    # Nhắc, gợi ý việc làm, báo cáo định kỳ: hoãn sớm nhất.
     BULK = 'bulk'
     ALL = (CRITICAL, TRANSACTIONAL, BULK)
 
 
 class EmailStatus:
     SENT = 'sent'
-    # Không gửi vì địa chỉ không định tuyến được (tên miền dành riêng).
     SKIPPED = 'skipped'
-    # Không gửi lần này để giữ hạn mức cho email quan trọng hơn.
     DEFERRED = 'deferred'
     FAILED = 'failed'
     ALL = (SENT, SKIPPED, DEFERRED, FAILED)
 
 
-# Mã lỗi ghi vào nhật ký (tiền tố của cột ``error``).
 RESERVED_DOMAIN = 'reserved_domain'
 PROVIDER_QUOTA = 'provider_quota'
 
-# Mã SMTP nhà cung cấp dùng khi từ chối vì hạn mức (Resend: "550 ... daily email
-# sending quota"); chỉ coi là hết hạn mức khi thông báo có chữ "quota".
 _QUOTA_SMTP_CODES = frozenset({421, 450, 451, 452, 550, 552, 554})
 
 

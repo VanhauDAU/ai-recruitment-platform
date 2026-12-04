@@ -49,7 +49,6 @@ class EmailLayoutTests(TestCase):
         self.assertIn('href="https://procv.test/xac-thuc?token=a&amp;portal=b"', html)
         for value in ('1900 1234', 'hotro@procv.test', '1 Lê Duẩn, Đà Nẵng', 'Đội ngũ ProCV'):
             self.assertIn(value, html)
-        # Bản chữ thuần giữ nguyên "&" để link bấm được, kèm chữ ký liên hệ.
         self.assertIn(link, text)
         self.assertNotIn('&amp;', text)
         self.assertIn('Hotline: 1900 1234', text)

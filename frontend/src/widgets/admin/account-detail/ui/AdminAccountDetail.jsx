@@ -29,7 +29,6 @@ function EmployerStats({ account }) {
   )
 }
 
-// Ô số liệu ứng viên là lối tắt sang tab tương ứng; ô của tab đang mở được nhấn.
 const CANDIDATE_STATS = [
   { value: 'cvs', label: m.admin_candidate_count_cvs, count: (account) => account.section_counts?.cvs },
   { value: 'applications', label: m.admin_candidate_count_applications, count: (account) => account.section_counts?.applications },
@@ -54,7 +53,6 @@ function CandidateStats({ account, activeTab, onOpenTab }) {
   )
 }
 
-/** Nội dung trang chi tiết tài khoản (đầu trang do page vẽ): số liệu, việc cần làm và các tab theo vai trò. */
 export default function AdminAccountDetail({ account }) {
   const { user } = useSession()
   const { isSuperuser } = useAdminAccess(user)
@@ -74,7 +72,6 @@ export default function AdminAccountDetail({ account }) {
   const activeTab = resolveActiveAdminAccountTab(tabs, requestedTab)
   const nextAction = account.role === 'employer' ? recruiterNextAction(account) : null
 
-  // Link trỏ vào tab không có ở vai trò này: thay URL bằng tab thật đang hiện.
   useEffect(() => {
     if (requestedTab === activeTab) return
     const next = new URLSearchParams(searchParams)

@@ -31,7 +31,6 @@ describe('FeaturedIndustries', () => {
     expect(cards[1].querySelector('.lucide-layout-grid')).toBeInTheDocument()
     expect(within(panel).getByText('1.200 việc làm')).toBeInTheDocument()
 
-    // Một trang thì không cần nút chuyển trang và chấm trang.
     expect(within(panel).queryByRole('button', { name: 'Nhóm ngành nghề tiếp theo' })).toBeNull()
     expect(container.querySelector('.home-showcase__dots')).toBeNull()
     expect(within(panel).getByRole('link', { name: 'Xem tất cả' })).toHaveAttribute('href', '/viec-lam')

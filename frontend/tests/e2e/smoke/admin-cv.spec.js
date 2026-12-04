@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { API_ROUTE } from './helpers'
 
-// Cổng admin Mẫu CV (CVT-4): điều hướng chung, wizard theo bước có checklist,
-// trang vị trí; không cuộn ngang ở mọi kích thước.
 const SECTIONS = ['nameplate', 'contact', 'summary', 'experience', 'education', 'skills'].map((key) => ({ section_key: key, region_key: 'main', is_required: key === 'nameplate' || key === 'contact', is_default_enabled: true }))
 const VERSION = { id: 7, version_number: 2, version_status: 'draft', renderer_key: 'single_column_v1', default_layout_json: { regions: [{ id: 'main', row: 0, width_percent: 100, section_instance_ids: [] }] }, default_style_json: { font_family: 'Inter', font_scale: 1, line_height: 1.4, theme_color: '#00A66A' }, sections: SECTIONS, published_at: null, published_by_name: '' }
 const TEMPLATE = {
@@ -61,7 +59,6 @@ test('admin CV portal: one-page template editor, publish checklist and position 
   await page.getByRole('link', { name: 'Gọn gàng', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Gọn gàng', level: 1 })).toBeVisible()
   await expect(page.getByText('Thông tin', { exact: true })).toBeVisible()
-  // Màn hẹp: thiết lập và xem trước là hai tab; màn rộng hiện cạnh nhau.
   const previewTab = page.getByText('Xem trước', { exact: true })
   if (await previewTab.isVisible()) await previewTab.click()
   await expect(page.locator('[data-cv-page="1"]')).toBeVisible()
@@ -72,7 +69,6 @@ test('admin CV portal: one-page template editor, publish checklist and position 
   await publish.getByRole('button', { name: 'Để sau' }).click()
   await noHorizontalScroll()
 
-  // Trang chi tiết không lặp thanh tab: quay lại danh sách bằng nút trên đầu trang.
   await page.getByTestId('workspace-content').getByRole('link', { name: 'Mẫu CV', exact: true }).click()
   await expect(page).toHaveURL(/\/quan-tri\/cv\/mau-cv$/)
   await nav.getByRole('tab', { name: /Nội dung theo vị trí/ }).click()

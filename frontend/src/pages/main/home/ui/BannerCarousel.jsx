@@ -6,12 +6,6 @@ import { prefersReducedMotion } from '@/shared/lib/motion'
 const AUTO_SLIDE_MS = 5000
 const SWIPE_MIN_PX = 40
 
-/**
- * Carousel mờ dần giữa các slide. Tự chuyển mỗi 5 giây; dừng khi rê chuột,
- * khi focus bàn phím vào bên trong và khi người dùng bật giảm chuyển động.
- * Trên màn cảm ứng vuốt ngang để chuyển slide; nút mũi tên chỉ hiện từ `sm` để
- * không che ảnh banner trên điện thoại.
- */
 export default function BannerCarousel({ slides }) {
   const [index, setIndex] = useState(0)
   const [hovered, setHovered] = useState(false)
@@ -19,8 +13,6 @@ export default function BannerCarousel({ slides }) {
   const touchStartX = useRef(null)
   const count = slides.length
   const current = count ? index % count : 0
-  // Chỉ dựng slide đang xem, slide kế tiếp và các slide đã xem: mọi slide chồng
-  // lên nhau trong viewport nên `loading="lazy"` không hoãn được ảnh của chúng.
   const [seen, setSeen] = useState(() => new Set())
   if (count && !seen.has(current)) setSeen(new Set(seen).add(current))
   const isMounted = (i) => i === current || i === (current + 1) % count || seen.has(i)

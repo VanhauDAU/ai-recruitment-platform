@@ -20,8 +20,6 @@ from .base import PublishedPost, SocialAccount, SocialProviderError, TokenGrant
 from .registry import oauth_redirect_uri
 
 SCOPES = 'openid profile w_member_social'
-# ``commentary`` uses LinkedIn's "little" text format: these characters must be
-# escaped or the text is cut at the first one.
 RESERVED = set('\\|{}@[]()<>#*_~')
 
 
@@ -158,7 +156,6 @@ class LinkedInProvider:
             response = self._rest('POST', 'posts', token=token, json=body)
         except SocialProviderError as error:
             if error.code in {'timeout', 'network_error'}:
-                # The post may exist and cannot be looked up: do not retry blindly.
                 raise SocialProviderError('post_result_unknown') from error
             raise
         post_urn = response.headers.get('x-restli-id', '')
@@ -169,12 +166,12 @@ class LinkedInProvider:
         )
 
     def find_recent_post(self, *, account_id, token, link):
-        return None  # listing a member's posts needs r_member_social (restricted)
+        return None
 
     def delete(self, *, post_id, token):
         try:
             self._rest('DELETE', f'posts/{quote(post_id, safe="")}', token=token)
         except SocialProviderError as error:
             if error.code == 'linkedin_404':
-                return  # already gone
+                return
             raise

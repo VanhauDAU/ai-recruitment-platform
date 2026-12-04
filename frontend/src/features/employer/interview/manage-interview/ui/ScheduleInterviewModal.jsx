@@ -35,16 +35,6 @@ const TITLES = {
   edit: m.interview_form_title_edit,
 }
 
-/**
- * The one form to schedule, reschedule or edit an interview, wherever the recruiter
- * stands (Connect, the application drawer, Kanban, the calendar page).
- * - `target`: `{ application }` (the server opens the conversation), `{ conversation }`
- *   (a Connect conversation object, the card lands in its thread) or `{ applications }`
- *   (`[{ public_id, name, job }]`: several at once, in two steps — `BatchScheduleDialog`).
- * - `mode`: create | reschedule | edit; `previous` is the interview being moved or edited.
- * - `initialDate` (`YYYY-MM-DD`): day picked on the month calendar, 09:00 suggested.
- * - `onStatusOnly`: when moving to "Phỏng vấn" without a time yet ("Chỉ chuyển trạng thái").
- */
 export default function ScheduleInterviewModal(props) {
   return Array.isArray(props.target?.applications) ? <BatchScheduleDialog {...props} /> : <SingleScheduleDialog {...props} />
 }
@@ -75,7 +65,6 @@ function SingleScheduleDialog({
   const mutation = useMutation({
     mutationFn: () => {
       if (editing) return updateInterview(previous.public_id, interviewUpdatePayload(values))
-      // Đổi giờ thay đúng vòng `previous`; không có thì thêm một vòng mới.
       const payload = { ...interviewPayload(values), ...(mode === 'reschedule' ? { replaces: previous.public_id } : {}) }
       if (conversation) return scheduleInterview(conversation.public_id, payload)
       return scheduleApplicationInterview({ application: target.application, ...payload })

@@ -14,23 +14,10 @@ function stripKeys(value, omit) {
   )
 }
 
-/** What the admin saw, minus the audit text they typed and the signed token. */
 export function impactFingerprint(impact, omit = DEFAULT_OMIT) {
   return impact ? JSON.stringify(stripKeys(impact, omit)) : ''
 }
 
-/**
- * Preview-on-open + one-click confirm for impact-token actions.
- *
- * The backend accepts a preview with blank audit fields, so the impact loads
- * as soon as the dialog opens (`preview(null)`). On submit the preview runs
- * again with the final values (the reason is signed into the token) and, if
- * nothing the admin saw has changed, confirms in the same click. A changed
- * impact or a 409 shows the fresh impact and waits for a second click.
- *
- * `previewKey` re-runs the open-time preview when a non-audit input changes
- * (target status, decision, tax override…).
- */
 export default function useImpactConfirmation({
   confirm,
   fingerprintOmit = DEFAULT_OMIT,
@@ -44,16 +31,12 @@ export default function useImpactConfirmation({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [changed, setChanged] = useState(false)
-  // Hàm mới nhất của nơi gọi, đọc trong callback (không phải lúc render) để effect tải
-  // xem trước không chạy lại mỗi khi nơi gọi truyền hàm inline mới.
   const handlers = useRef({ confirm, preview })
   useEffect(() => {
     handlers.current = { confirm, preview }
   })
   const omitKey = fingerprintOmit.join('|')
 
-  // Mở/đóng hộp thoại hoặc đổi `previewKey`: đặt lại trạng thái ngay trong lần vẽ này,
-  // effect bên dưới chỉ còn việc gọi máy chủ.
   const active = open && ready
   const [request, setRequest] = useState({ active: false, previewKey })
   if (request.active !== active || request.previewKey !== previewKey) {
@@ -64,7 +47,6 @@ export default function useImpactConfirmation({
     else setImpact(null)
   }
 
-  // Chỉ đặt state khi có kết quả, nên gọi được thẳng từ effect.
   const fetchImpact = useCallback(() => new Promise((resolve) => resolve(handlers.current.preview(null)))
     .then(
       (next) => setImpact(next),

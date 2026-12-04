@@ -8,7 +8,6 @@ import { usePreviewFitZoom } from '@/shared/hooks/use-preview-fit-zoom'
 import { cx } from '@/shared/lib/cx'
 import { Segmented, Skeleton, Switch } from '@/shared/ui/core'
 
-// Bề rộng ảo của khung xem trước; khung được thu nhỏ cho vừa chỗ trống.
 const FRAME_WIDTH = { desktop: 1120, mobile: 390 }
 const DEVICE_OPTIONS = [
   { value: 'desktop', label: m.employer_company_preview_desktop(), icon: <MonitorIcon aria-hidden /> },
@@ -17,16 +16,9 @@ const DEVICE_OPTIONS = [
 const PLACEHOLDER = 'm-0 text-sm text-fg-muted'
 const NO_BENEFITS = []
 
-/**
- * Bản xem trước trực tiếp theo bố cục nháp. Bộ hiển thị dùng breakpoint theo viewport
- * nên chỉ khung cạnh điều khiển (`wide`, màn rộng) đổi được bề rộng máy tính/di động;
- * trong Sheet của màn hẹp khung luôn ở bố cục di động. Khi có yêu cầu đang chờ duyệt,
- * `showPending` phủ nội dung chờ duyệt lên bản xem trước.
- */
 export default function CompanyPagePreview({ content, layout, registry, pinnedJobs, contentForm, showPending, onShowPendingChange, wide = false }) {
   const pending = contentForm?.pending
   const overlay = Boolean(pending && showPending)
-  // Phúc lợi chờ duyệt chỉ có `benefit_id`: cần danh mục để hiện tên.
   const benefitsQuery = useQuery({
     ...jobQueries.benefits(),
     enabled: overlay && Object.hasOwn(pending, 'benefits'),

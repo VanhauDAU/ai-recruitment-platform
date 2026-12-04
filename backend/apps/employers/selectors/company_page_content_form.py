@@ -18,7 +18,6 @@ from ..models.company_update import (
 TEXT_FIELDS = ('headline', 'description', 'culture', 'employee_benefits', 'video_url')
 MEDIA_MARKERS = ('logo_pending', 'cover_pending', 'gallery_pending')
 
-# Block of the page -> keys of an update request that change it.
 SECTION_REQUEST_KEYS = {
     'hero': {
         'headline',
@@ -124,7 +123,6 @@ def _request_summary(update_request, recruiter):
     status = update_request.status
     return {
         'public_id': update_request.public_id,
-        # ``pending`` is a pre-V2 alias of ``submitted`` kept for old rows.
         'status': (
             CompanyUpdateRequest.Status.SUBMITTED
             if status == CompanyUpdateRequest.Status.PENDING
@@ -133,7 +131,6 @@ def _request_summary(update_request, recruiter):
         'submitted_at': update_request.submitted_at,
         'review_note': update_request.review_note,
         'editable': status in REQUESTER_EDITABLE_COMPANY_UPDATE_STATUSES,
-        # What the update-request lifecycle endpoints expect back.
         'lock_version': update_request.lock_version,
         'allowed_actions': company_update_allowed_actions(
             update_request,
@@ -195,8 +192,6 @@ def company_page_content_form(company, *, recruiter, request=None):
         for section, keys in SECTION_REQUEST_KEYS.items()
     }
     content_form = {
-        # ``direct``: a save publishes at once and is reviewed afterwards;
-        # ``review``: an administrator requires review first (update request).
         'review_mode': 'review' if company.content_review_required else 'direct',
         'published': published,
         'pending': _pending(changes, request) if update_request is not None else None,

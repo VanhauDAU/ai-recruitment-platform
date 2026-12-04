@@ -1,4 +1,3 @@
-/** Canonical absolute URL dùng khi share (bỏ query/hash để khớp OG shell). */
 export function absoluteBlogShareUrl(pathname) {
   const path = String(pathname || '').startsWith('/')
     ? String(pathname)
@@ -11,18 +10,12 @@ export function absoluteBlogShareUrl(pathname) {
   }
 }
 
-/**
- * Deep-link chia sẻ social.
- * Facebook/X chỉ lấy `u`/`url` để crawl; title/description phụ thuộc OG server-side.
- * `text` trên X chỉ là gợi ý caption khi người dùng đăng.
- */
 export function buildBlogShareTargets({ url, title = '' }) {
   const shareUrl = String(url || '').trim()
   const encodedUrl = encodeURIComponent(shareUrl)
   const encodedTitle = encodeURIComponent(String(title || '').trim())
   return {
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
-    // twitter.com/intent vẫn redirect ổn định sang x.com
     twitter: `https://twitter.com/intent/tweet?url=${encodedUrl}${encodedTitle ? `&text=${encodedTitle}` : ''}`,
   }
 }
@@ -44,7 +37,6 @@ export async function shareViaWebApi({ url, title, text }) {
     })
     return true
   } catch (error) {
-    // User dismiss → AbortError; không coi là lỗi.
     if (error?.name === 'AbortError') return true
     return false
   }

@@ -25,8 +25,6 @@ from pathlib import Path
 import pytest
 
 BACKEND_DIR = Path(__file__).resolve().parent
-# Mọi thứ quyết định nội dung DB sau migrate: file migration (kể cả
-# reference_data.json) và code dùng chung mà data migration gọi.
 FINGERPRINT_GLOBS = ('apps/*/migrations/*.py', 'apps/*/migrations/*.json', 'common/db/*.py')
 
 
@@ -100,7 +98,6 @@ def _build_template(connection, template, fingerprint):
         connection.close()
         connection.settings_dict['NAME'] = original_name
     with connection._nodb_cursor() as cursor:
-        # Chỉ đánh dấu khi migrate thành công: template dở dang sẽ bị dựng lại.
         cursor.execute(f"COMMENT ON DATABASE {_quote(connection, template)} IS '{fingerprint}'")
 
 
@@ -114,8 +111,6 @@ def _clone_worker_database(connection, template):
         worker_db = connection.creation._get_test_db_name()
         with connection._nodb_cursor() as cursor:
             cursor.execute(f'DROP DATABASE IF EXISTS {_quote(connection, worker_db)}')
-            # Clone trong lock: Postgres từ chối TEMPLATE khi template đang có
-            # phiên khác kết nối (worker khác đang dựng).
             cursor.execute(
                 f'CREATE DATABASE {_quote(connection, worker_db)} TEMPLATE {_quote(connection, template)}'
             )
@@ -140,7 +135,6 @@ def django_db_setup(
     django_db_createdb,
     django_db_modify_db_settings,
 ):
-    # Bản sao fixture gốc của pytest-django, chỉ chen bước clone template.
     from django.db import connections
     from django.test.utils import setup_databases, teardown_databases
     from pytest_django.fixtures import _disable_migrations, _get_databases_for_setup
@@ -162,7 +156,6 @@ def django_db_setup(
             interactive=False,
             aliases=aliases,
             serialized_aliases=serialized_aliases,
-            # Với template, DB của worker đã có đủ schema và dữ liệu tham chiếu.
             keepdb=use_template or keepdb,
         )
 

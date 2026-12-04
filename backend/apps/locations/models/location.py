@@ -32,13 +32,9 @@ class Location(models.Model):
     parent = models.ForeignKey(
         'self', on_delete=models.SET_NULL, null=True, blank=True, related_name='children'
     )
-    # Tên các tỉnh cũ hợp thành tỉnh này sau sáp nhập 1/7/2025 (chỉ khi level=province).
-    # Rỗng = tỉnh giữ nguyên, không sáp nhập. Seed qua `seed_province_merges`, admin sửa được.
     merged_from = models.JSONField(default=list, blank=True)
     slug = models.SlugField(max_length=255, unique=True, blank=True)
     is_active = models.BooleanField(default=True)
-    # Tâm hành chính (ADR-0029): tâm hình học của ranh giới, nạp bằng
-    # `seed_location_coordinates` từ seed_data/centroids.json — không gọi mạng lúc chạy.
     latitude = models.FloatField(null=True, blank=True)
     longitude = models.FloatField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

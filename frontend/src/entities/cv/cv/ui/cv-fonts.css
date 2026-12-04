@@ -1,5 +1,3 @@
-/* Font CV tự host (OFL), dùng chung cho preview, editor và trang in PDF.
-   Mỗi file CSS của @fontsource có subset tiếng Việt theo unicode-range. */
 @import '@fontsource/inter/400.css';
 @import '@fontsource/inter/600.css';
 @import '@fontsource/inter/700.css';

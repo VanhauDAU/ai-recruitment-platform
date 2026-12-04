@@ -6,7 +6,6 @@ const TABS = [
   ['related', m.candidate_job_detail_tab_related],
 ]
 
-/** Mobile: chia phần dưới khối đầu tin thành 3 tab; panel ẩn bằng `hidden` để giữ trạng thái. */
 export default function JobDetailTabs({ active, onChange, relatedCount = 0, panels }) {
   function handleKeyDown(event) {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]

@@ -1,4 +1,3 @@
-// Ảnh đại diện cho CV tải lên: thư mục chứa tệp CV, vẽ bằng SVG để không tải tệp gốc.
 export default function UploadedCvThumbnail({ fileType }) {
   return (
     <div className="flex h-full w-full items-center justify-center rounded-lg border border-slate-200 bg-white">

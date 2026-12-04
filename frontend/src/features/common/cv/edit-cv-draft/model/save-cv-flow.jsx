@@ -1,5 +1,3 @@
-// Luồng bấm "Lưu CV" của trình sửa: kiểm tra thông tin bắt buộc và tính hợp lệ, xin tên
-// cho CV chưa đặt tên, nhắc mục còn trống, rồi lưu phiên bản.
 import { cvTitleSuggestions, isUntitledCv, validateCvDocument } from '@/entities/cv/cv'
 import { toast } from '@/shared/lib/toast'
 
@@ -32,9 +30,7 @@ function incompleteCvSections(document) {
   ].filter(Boolean)
 }
 
-// Tạo hàm xử lý nút "Lưu CV" cho lần render hiện tại (đọc editor mới nhất).
 export function createSaveCvHandler({ editor, onSaved, requestConfirmation, requestCvTitle }) {
-  // `cv` truyền vào khi vừa đổi tên: `editor` của lần render này còn giữ tên cũ.
   const persistCv = async (cv = editor.cv) => {
     const version = await editor.saveVersion()
     if (version) {
@@ -61,7 +57,6 @@ export function createSaveCvHandler({ editor, onSaved, requestConfirmation, requ
       },
     })
   }
-  // Hộp đặt tên trả true khi đã lưu xong (đóng hộp), false khi lưu lỗi (giữ hộp để thử lại).
   const requestTitle = (snapshot) => requestCvTitle({
     suggestions: cvTitleSuggestions({ fullName: snapshot.content_json.personal_info?.full_name, headline: snapshot.content_json.personal_info?.headline }),
     incompleteSections: incompleteCvSections(snapshot),

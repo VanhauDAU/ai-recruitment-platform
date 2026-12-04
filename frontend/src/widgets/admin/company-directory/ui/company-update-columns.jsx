@@ -43,7 +43,6 @@ const formatDate = (value) => formatDateTime(value, { fallback: 'Chưa gửi' })
 const sensitivityLabel = (row) => (row.is_sensitive ? m.admin_company_update_legal() : m.admin_company_update_operational())
 const statusLabel = (row) => UPDATE_STATUS_OPTIONS.find((option) => option.value === row.status)?.label || row.status_label || row.status
 
-/** Cột Excel của hàng chờ: chữ thuần, cùng nhãn với bảng. */
 export const COMPANY_UPDATE_EXPORT_COLUMNS = [
   { label: m.admin_company_update_csv_company(), value: (row) => row.company?.name },
   { label: m.admin_company_update_csv_tax_code(), value: (row) => row.company?.tax_code },
@@ -68,7 +67,6 @@ function changeSummary(changes) {
   )
 }
 
-/** Cột hàng chờ yêu cầu cập nhật công ty; `sortField` khớp danh sách ordering của máy chủ. */
 export function companyUpdateColumns({ onOpen }) {
   return [
     {

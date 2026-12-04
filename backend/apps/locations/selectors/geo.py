@@ -5,7 +5,6 @@ from common.db.search import search_q
 from ..domain import bounding_box, haversine_km
 from ..models import Location
 
-# Nới dần vùng tìm: phường đô thị cách nhau 1–3 km, xã miền núi có thể 20–40 km.
 _NEAREST_WARD_RADII_KM = (5, 20, 60)
 WARD_SEARCH_LIMIT = 8
 

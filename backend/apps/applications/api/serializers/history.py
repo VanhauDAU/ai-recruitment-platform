@@ -61,7 +61,6 @@ class ApplicationStatusHistorySerializer(serializers.ModelSerializer):
         ).data
 
     def get_can_undo(self, obj) -> bool:
-        # Mirrors undo_latest_status_change's guards so the button never lies.
         return bool(
             obj.pk == self.context.get('undoable_history_id')
             and self._notice_state(obj) == 'scheduled'

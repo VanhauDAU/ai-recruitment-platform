@@ -60,17 +60,11 @@ function Preview({ open, onClose, categories }) {
   )
 }
 
-/**
- * Soạn nội dung FAQ/hướng dẫn. Bài đang công khai vẫn sửa trực tiếp: lần lưu đầu
- * tạo bản nháp mới, bản công khai giữ nguyên tới khi xuất bản (ADR-0024).
- * `ref.saveDraft()` cho widget lưu trước khi mở hộp thoại xuất bản; `aside` đặt dưới cột thiết lập.
- */
 export default function KnowledgeRevisionEditor({ article, categories, onDirtyChange, aside, ref }) {
   const form = useAppForm({ defaultValues: newKnowledgeEditorValues() })
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [previewOpen, setPreviewOpen] = useState(false)
-  // Chưa lưu/xung đột gắn với phiên bản đang mở: bài đổi (lưu, xuất bản, hủy nháp) thì tự hết.
   const [dirtyFor, setDirtyFor] = useState(null)
   const [conflictFor, setConflictFor] = useState(null)
   const initialized = useRef('')

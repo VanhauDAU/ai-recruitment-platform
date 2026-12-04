@@ -15,15 +15,9 @@ def change_password(user, session, request, *, password, logout_all_sessions):
         {'logout_all_sessions': logout_all_sessions},
     )
 
-    # Đổi mật khẩu là thao tác nhạy cảm: luôn rotate phiên hiện tại (OWASP —
-    # thay session identifier sau thay đổi nhạy cảm) và cấp cặp token mới để
-    # thiết bị hiện tại không bị văng giữa luồng (vd onboarding NTD).
     if logout_all_sessions:
-        # Đăng xuất mọi thiết bị khác: thu hồi toàn bộ refresh token cũ...
         revoke_refresh_tokens(user)
     else:
-        # ...ngược lại thu hồi chính phiên cũ; access token của phiên đó bị
-        # middleware chặn ngay nhờ `sid`, không phải chờ JWT hết hạn.
         auth_sessions.revoke_session(session)
 
     return issue_tokens(user, request, auth_method='password')

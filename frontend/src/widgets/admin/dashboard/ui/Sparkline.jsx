@@ -3,7 +3,6 @@ import { useId } from 'react'
 const WIDTH = 120
 const HEIGHT = 32
 
-/** Đường xu hướng không trục trong thẻ KPI; SVG thuần nên không phải chờ recharts. */
 export default function Sparkline({ values }) {
   const gradientId = useId()
   if (values.length < 2) return null

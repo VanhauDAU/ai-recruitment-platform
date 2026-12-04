@@ -18,5 +18,4 @@ class ExperienceBand(models.TextChoices):
 
 DEFAULT_EXPERIENCE_BAND = ExperienceBand.JUNIOR
 
-# Thứ tự tăng dần, dùng để chọn nhóm gần nhất khi thiếu nội dung đúng nhóm.
 EXPERIENCE_BAND_ORDER = tuple(ExperienceBand)

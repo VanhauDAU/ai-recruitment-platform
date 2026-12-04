@@ -20,7 +20,6 @@ from ...selectors import (
 )
 from ..serializers import PublicCompanyListSerializer
 
-# A held page answers exactly like an unknown one so moderation state never leaks.
 COMPANY_NOT_FOUND = gettext_lazy('Không tìm thấy công ty.')
 
 

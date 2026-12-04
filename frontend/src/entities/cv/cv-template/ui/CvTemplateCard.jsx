@@ -6,7 +6,6 @@ import CvTemplatePreview from './CvTemplatePreview'
 import TemplateColorSwatches from './TemplateColorSwatches'
 
 export default function CvTemplateCard({ template, onUse, detailBasePath = '/mau-cv' }) {
-  // Chi tiết mẫu CV dùng segment /chi-tiet/ để phân biệt với URL danh mục
   const detailPath = `${detailBasePath}/chi-tiet/${template.slug}`
   const colors = templateColors(template)
   const [selectedColor, setSelectedColor] = useState(colors[0])
@@ -17,7 +16,6 @@ export default function CvTemplateCard({ template, onUse, detailBasePath = '/mau
     onUse?.(template, color.hex_code)
   }
 
-  // Chuyển hex sang rgba với alpha nhạt hơn để làm background hover
   const getHoverBgColor = (hex) => {
     if (!hex || !hex.startsWith('#')) return '#ebf0f5'
     const cleanHex = hex.replace('#', '')

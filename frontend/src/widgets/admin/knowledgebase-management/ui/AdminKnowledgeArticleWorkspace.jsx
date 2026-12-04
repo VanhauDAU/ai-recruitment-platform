@@ -57,7 +57,6 @@ function ArticleWorkspace({ article }) {
   )
 }
 
-/** Trang soạn một FAQ/hướng dẫn: đầu trang có trạng thái và xuất bản, thân là trình soạn và lịch sử phiên bản. */
 export default function AdminKnowledgeArticleWorkspace({ publicId }) {
   const articleQuery = useQuery({
     queryKey: adminKnowledgeKeys.article(publicId),

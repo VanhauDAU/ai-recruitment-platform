@@ -24,8 +24,6 @@ def dispatch_due_social_posts():
     return len(post_ids)
 
 
-# A carousel polls one container per image before publishing (Instagram took 40 s
-# for three images on 2026-11-20), so publishing gets three minutes.
 @shared_task(name='apps.campaigns.tasks.publish_social_post', soft_time_limit=170, time_limit=180)
 def publish_social_post(post_id):
     return publish_post(post_id)

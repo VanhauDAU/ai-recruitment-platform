@@ -69,8 +69,6 @@ OPTIONAL_SCHEMA = {
     },
     'required': ['activities', 'awards', 'interests'],
 }
-# Tên tổ chức, giải thưởng, sở thích chỉ vài từ. Dài hơn thế là mô hình viết lẫn
-# lời thoại vào ô (đã gặp ở CV-070: "Replies to the previous question: Here's…").
 MAX_SHORT_FIELD_CHARS = 120
 
 
@@ -159,7 +157,6 @@ def main():
     for code, facts in manifest.items():
         path = output_dir / f'{code}.json'
         if not path.exists():
-            # Manifest ghi trước khi sinh xong: CV sinh hỏng có dòng trong manifest mà không có tệp.
             print(f'{code} BỎ QUA: không có tệp CV.', flush=True)
             continue
         data = json.loads(path.read_text(encoding='utf-8'))
@@ -177,7 +174,6 @@ def main():
             if not has_foreign_script(extra) and not has_runaway_text(extra):
                 break
         else:
-            # Một CV hỏng không dừng cả đợt chạy dài; chạy lại sẽ thử lại CV này.
             print(f'{code} BỎ QUA: mục phụ vẫn lẫn chữ lạ hoặc lời thoại sau 3 lần sinh.', flush=True)
             continue
         data['activities'] = extra['activities'] if rng.random() < 0.6 else []

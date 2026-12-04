@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
+#### Changed — Dọn bỏ comment thừa trên toàn dự án
+
+- Xóa comment thừa/diễn giải hiển nhiên trên `frontend/` (JS/JSX, CSS, HTML gồm `index.html`, `cv-print.html`, `50x.html`), `backend/` (Python, bỏ qua `migrations`), `ml/` và `scripts/` (`.py`, `.sh`, `procv.js`); giữ nguyên Python docstring, các chỉ thị công cụ (`oxlint-disable`, `eslint-disable`, `@vitest-environment`, `noqa`, `nosec`, `nosemgrep`, `pragma: no cover`, `shellcheck`, `#!`) và các cảnh báo bảo mật/ràng buộc ngầm quan trọng.
+- Cập nhật 2 mã băm `sha256` của inline `<script>` trong `frontend/docker/nginx/snippets/csp.conf` khớp với `frontend/index.html` sau khi xóa comment.
+- Sửa cảnh báo `shellcheck` (`SC2120`, `SC2221`, `SC2222`) trong `scripts/check_all.sh` và `scripts/ci/changed_areas.sh`.
+
 #### Changed — Cloudflare Access cho cổng quản trị thành tùy chọn
 
 - Production đã bỏ Cloudflare Access (application trên Zero Trust đã xóa, `CLOUDFLARE_ACCESS_OPTIONAL=True`): quản trị viên mới mở link mời, đặt mật khẩu và TOTP mà không phải thêm email vào policy. Không đổi code.

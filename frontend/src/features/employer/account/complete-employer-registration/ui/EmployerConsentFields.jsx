@@ -3,7 +3,6 @@ import { m } from '@/shared/config/i18n'
 import { employerMarketingPath } from '@/shared/config/portals'
 import { Checkbox, FormField, TextLink } from '@/shared/ui/core'
 
-/** Đồng ý điều khoản (bắt buộc) và nhận tin tiếp thị; `compact` bỏ khung và lời dẫn. */
 export default function EmployerConsentFields({ compact = false }) {
   const { siteName } = useSiteSettings()
   return (

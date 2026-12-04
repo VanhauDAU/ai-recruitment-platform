@@ -36,7 +36,6 @@ def _get_or_create(job, candidate, origin, opened_by_role):
                 job=job, company_id=job.company_id, candidate=candidate, origin=origin
             )
     except IntegrityError:
-        # Hai phía bấm cùng lúc: ràng buộc duy nhất giữ đúng một hội thoại.
         return Conversation.objects.get(job=job, candidate=candidate), False
     conversation = Conversation.objects.select_for_update().get(pk=conversation.pk)
     append_message(
@@ -122,7 +121,6 @@ def mark_read(conversation, role, seq):
     seq = min(max(int(seq), 0), conversation.last_seq)
     if seq <= conversation.last_read_seq(role):
         return conversation
-    # Chưa đọc = tin của phía kia (kể cả tin hệ thống) sau mốc vừa đọc.
     unread = conversation.messages.filter(seq__gt=seq).exclude(sender_role=role).count()
     if role == Role.CANDIDATE:
         conversation.candidate_last_read_seq = seq

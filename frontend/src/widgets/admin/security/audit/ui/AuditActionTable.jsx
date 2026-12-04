@@ -26,7 +26,6 @@ function columns(showActor) {
           key: 'actor',
           title: m.admin_security_col_actor(),
           minWidth: 180,
-          // IP và thiết bị là dòng phụ của người thực hiện để bảng vừa vùng nội dung cạnh menu mục.
           render: (row) => (
             <div className="flex min-w-0 flex-col">
               <span className="truncate">{row.actor_email || row.actor_identifier || '—'}</span>
@@ -45,7 +44,6 @@ function columns(showActor) {
   ]
 }
 
-/** Bảng thao tác quản trị; bấm một dòng để xem payload đầy đủ. */
 export default function AuditActionTable({ list, scope }) {
   const [selected, setSelected] = useState(null)
   const params = { ...list.params, scope }

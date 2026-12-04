@@ -14,7 +14,6 @@ const FIELD_LABELS = {
 
 const fieldLabel = (field) => FIELD_LABELS[field]?.() || field
 
-/** Danh sách object theo `options.schema.fields` (vd số liệu, logo đối tác) thay cho ô JSON thô. */
 export default function SettingListEditor({ fields, value, onChange, disabled }) {
   const rows = Array.isArray(value) ? value : []
   const setCell = (index, field, text) => onChange(rows.map((row, i) => {

@@ -6,7 +6,6 @@ const LIFECYCLE_COPY = {
   expired: { title: m.employer_account_lifecycle_expired_title, consequence: m.employer_account_lifecycle_locked },
 }
 
-/** Cảnh báo khi xác thực NTD bị thu hồi/hết hạn (kèm lý do); các trạng thái khác không hiện gì. */
 export default function EmployerVerificationLifecycleAlert({ verificationCase, className = '' }) {
   const copy = LIFECYCLE_COPY[verificationCase?.status]
   if (!copy) return null

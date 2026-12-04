@@ -77,7 +77,6 @@ const EXPORT_COLUMNS = [
   { label: m.admin_alerts_col_status(), value: (alert) => securityAlertStatusLabel(alert.status) },
 ]
 
-/** Danh sách cảnh báo; `?alert=<id>` (link trong tin Telegram) mở thẳng chi tiết. */
 export default function SecurityAlerts() {
   const list = useListParams({ keys: ['status', 'ordering', 'alert'], searchKey: null })
   const status = list.filters.status || DEFAULT_STATUS
@@ -95,7 +94,6 @@ export default function SecurityAlerts() {
     queryFn: ({ signal }) => getSecurityAlert(selectedId, { signal }),
     enabled: Boolean(selectedId),
   })
-  // Giữ trang hiện tại khi mở/đóng chi tiết.
   const select = (alert) => list.set({ alert: alert ? alert.id : '', page: list.page })
 
   const table = (rows) => (

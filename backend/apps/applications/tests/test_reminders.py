@@ -121,7 +121,6 @@ class RecruiterReminderTests(TestCase):
         Application.objects.filter(pk=self.application.pk).update(
             status=Application.Status.SHORTLISTED
         )
-        # A decision the candidate was told about (no pending notice).
         ApplicationStatusHistory.objects.create(
             application=self.application,
             from_status=Application.Status.SUBMITTED,

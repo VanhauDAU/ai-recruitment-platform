@@ -4,8 +4,6 @@ import BlogCard, { BlogCardHero, BlogCardRow } from './BlogCard'
 import { SectionHeading } from './FeaturedPosts'
 import { blogCategoryPath } from '@/entities/content/blog'
 
-// Một section danh mục trên trang /blog: tiêu đề + nút xem tất cả + 4 bài mới
-// nhất. `variant` xoay vòng để các section có bố cục khác nhau.
 export default function CategorySection({ category, posts, variant = 0 }) {
   if (!posts?.length) return null
 

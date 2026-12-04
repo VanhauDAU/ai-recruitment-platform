@@ -178,7 +178,6 @@ def _propose(recruiter, conversation, data):
         raise ValidationError({'starts_at': _('Giờ hẹn phải ở tương lai.')})
     _validate_place(data['mode'], data.get('location'), data.get('meeting_url'))
     interviewers = eligible_colleagues(recruiter, data.get('interviewers'))
-    # Một hồ sơ có nhiều vòng song song; "Đổi giờ" (``replaces``) chỉ thay đúng vòng đó.
     replaced = _replaced_round(application, data.get('replaces'))
     _ensure_no_overlap(application, data['starts_at'], data['duration_minutes'], replaced)
     invited = _invite(application, recruiter)
@@ -211,11 +210,9 @@ def _propose(recruiter, conversation, data):
     if replaced:
         _push_cards(conversation, [replaced])
         if replaced_accepted:
-            # Lịch cũ đã nằm trong lịch cá nhân của các bên: gỡ ra khi bị thay.
             sync_interview_end(application.pk)
             enqueue_interview_calendar(replaced, cancelled=True)
     if not invited:
-        # Đã ở "Phỏng vấn" (lịch mới, đổi giờ): báo riêng về lịch hẹn.
         notify_candidate_interview(conversation, interview, scheduled=True)
     notify_interviewers(interview, interviewers, event='assigned', actor=recruiter)
     return message
@@ -342,7 +339,6 @@ def cancel_interview(recruiter, public_id, note=''):
     return interview
 
 
-# Một quyết định của NTD chờ chừng này trước khi chốt (cửa sổ hoàn tác tối đa 60 giây).
 CLOSE_GRACE = timedelta(seconds=75)
 WITHDRAWN_NOTE = _lazy('Ứng viên đã rút hồ sơ.')
 DECIDED_NOTE = _lazy('Hồ sơ đã có kết quả.')
@@ -414,7 +410,6 @@ def update_interview_details(recruiter, public_id, data):
     for field in changed:
         setattr(interview, field, data[field])
     _validate_place(interview.mode, interview.location, interview.meeting_url)
-    # Ứng viên chỉ cần biết khi nơi gặp đổi; tên vòng và ghi chú hiện ngay trên thẻ.
     place_changed = bool({'location', 'meeting_url'} & set(changed))
     if place_changed:
         interview.ics_sequence += 1

@@ -101,7 +101,6 @@ function buildImpactData(action, row, detail) {
   }
 }
 
-/** Hộp thoại xử lý hoàn tất / từ chối yêu cầu dữ liệu cá nhân theo chuẩn ActionDialog. */
 export default function DataRequestDecisionDialog({
   decision,
   loading = false,

@@ -7,11 +7,9 @@ const KIND_PREVIEWS = {
   image: m.connect_preview_image,
   interview: m.connect_preview_interview,
   system: m.connect_preview_system,
-  // Hội thoại có tin cuối vừa bị thu hồi (`last_message_kind`).
   recalled: m.connect_preview_recalled,
 }
 
-/** One line for a list row or a toast: text as is, other kinds by label. */
 export function messagePreview(message, { myRole } = {}) {
   if (!message) return ''
   const text = message.kind === 'text'
@@ -50,7 +48,6 @@ function actorLabel(actorRole, myRole) {
   return m.connect_actor_system()
 }
 
-/** Sentence for a `kind=system` message, in the viewer's words ("Bạn đã…"). */
 export function systemMessageText(message, myRole) {
   const event = message?.system?.event
   const render = SYSTEM_EVENTS[event]

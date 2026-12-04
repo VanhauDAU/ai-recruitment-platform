@@ -18,7 +18,6 @@ export default function useReviewLinks(publicId, { enabled }) {
     queryFn: () => getApplicationReviewLinks(publicId),
     enabled: enabled && Boolean(publicId),
   })
-  // Người chấm hiện ở chi tiết Sàng lọc và chi tiết từng vòng: làm mới cả hai.
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey })
     queryClient.invalidateQueries({ queryKey: applicationKeys.reviews(publicId) })

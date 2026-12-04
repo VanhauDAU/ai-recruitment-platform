@@ -14,7 +14,6 @@ import { recommendationReasons } from '../model/recommendation-reasons'
 import './home-recommendations.css'
 import { Tooltip } from '@/shared/ui/core'
 
-// Thẻ gọn của khối gợi ý ở trang chủ; trang "Việc làm phù hợp" dùng MatchingJobCard.
 export default function CandidateRecommendationCard({ hidePending, job, onHide }) {
   const [saved, toggleSaved, savePending] = useSavedJob(job.public_id, job)
   const detailPath = jobDetailPath(job)

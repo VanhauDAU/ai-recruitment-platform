@@ -2,7 +2,6 @@ from django.core.management.base import BaseCommand
 
 from apps.blog.models import PostCategory
 
-# 6 danh mục ban đầu theo tài liệu mô tả (thứ tự trên thanh danh mục ngang).
 CATEGORIES = [
     ('Định hướng nghề nghiệp', 'dinh-huong-nghe-nghiep'),
     ('Bí kíp tìm việc', 'bi-kip-tim-viec'),

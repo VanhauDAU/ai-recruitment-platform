@@ -14,7 +14,6 @@ vi.mock('@/entities/content/banner', async (importOriginal) => ({
   uploadAdminBannerImage: mocks.uploadAdminBannerImage,
 }))
 vi.mock('../model/crop-image', async (importOriginal) => ({ ...(await importOriginal()), cropToFile: mocks.cropToFile }))
-// jsdom không tải ảnh: giả lập Cropper báo vùng chọn ngay khi hiện.
 vi.mock('react-easy-crop', async () => {
   const { useEffect } = await import('react')
   return {

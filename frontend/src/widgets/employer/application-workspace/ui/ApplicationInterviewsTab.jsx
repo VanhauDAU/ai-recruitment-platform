@@ -14,22 +14,13 @@ import { Panel } from '@/shared/ui/layout'
 import { calendarLinkOf, canScheduleInterview, useApplicationInterviews } from '../model/interview-rounds'
 import './application-workspace.css'
 
-/**
- * Các vòng phỏng vấn của hồ sơ, mới nhất trên cùng, rộng hết khung: mỗi vòng một hàng —
- * thẻ buổi hẹn (nút thao tác xếp dọc bên phải thẻ) và thẻ đánh giá của vòng bên phải;
- * khung hẹp thì xếp dưới, nút về một hàng dưới thẻ.
- * "Thêm vòng" luôn tạo vòng mới, "Đổi giờ" chỉ thay đúng vòng đó; lịch đã bị thay gom vào
- * "Lịch đã thay đổi". `?review=<itv>` (từ thông báo mời đánh giá) mở phiếu một lần.
- */
 export default function ApplicationInterviewsTab({ application, candidateName, onSchedule }) {
   const connectEnabled = useSiteSettings().settings.connect_enabled === true
-  // Đang ở trang lịch (Sheet mở từ đó) thì không cần lối "Xem trên lịch".
   const onCalendar = useLocation().pathname === employerAppPath('/lich-phong-van')
   const [showReplaced, setShowReplaced] = useState(false)
   const { query, rounds, replaced, next } = useApplicationInterviews(application.public_id)
   const [searchParams, setSearchParams] = useSearchParams()
   const reviewId = searchParams.get('review')
-  // Phiếu đã mở theo `review` thì bỏ tham số để đóng/mở lại tab không bật lại hộp thoại.
   useEffect(() => {
     if (!reviewId || !query.isSuccess) return
     setSearchParams((params) => {
@@ -79,7 +70,6 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
             const reviewed = hasRoundReviews(interview)
             const live = isLiveInterview(interview)
             return (
-              // Mỗi vòng một hàng: thẻ buổi hẹn (nút xếp dọc bên phải thẻ), đánh giá của vòng bên phải.
               <li key={interview.public_id} className="iv-round" data-side={reviewed || live || undefined}>
                 <InterviewStub
                   interview={interview}

@@ -1,6 +1,5 @@
 import api from '@/shared/api/client'
 
-/** One page of the inbox; `params` may hold `page`, `category` and `unread`. */
 export async function getEmployerNotifications(params = {}) {
   const { data } = await api.get('/employer/notifications/', { params })
   return data
@@ -31,7 +30,6 @@ export async function markAllEmployerNotificationsRead() {
   return data
 }
 
-/** One page of the history; `params` may hold `page`, `category` and `days`. */
 export async function getEmployerActivities(params = {}) {
   const { data } = await api.get('/employer/activities/', { params })
   return data

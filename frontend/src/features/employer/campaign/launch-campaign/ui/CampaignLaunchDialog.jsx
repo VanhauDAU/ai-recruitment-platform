@@ -10,10 +10,6 @@ import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Checkbox, Dialog, Field, RadioGroup } from '@/shared/ui/core'
 import { jobSelection } from '../lib/launch-plan'
 
-/**
- * Kích hoạt chiến dịch chưa chạy: chạy ngay hoặc lên lịch theo ngày bắt đầu, kèm cam kết nội dung.
- * Còn điều kiện chưa đạt thì chỉ báo số việc; NTD sửa ở danh sách kiểm tra trên trang.
- */
 export default function CampaignLaunchDialog({ campaign, overview, open, onClose }) {
   const queryClient = useQueryClient()
   const [mode, setMode] = useState(campaign.status === 'scheduled' && overview.can_schedule ? 'scheduled' : 'now')
@@ -34,7 +30,6 @@ export default function CampaignLaunchDialog({ campaign, overview, open, onClose
       onClose()
     },
     onError: (error) => {
-      // Danh sách kiểm tra trên trang cần số liệu mới (tin vừa lỗi, lượt đăng còn lại).
       queryClient.invalidateQueries({ queryKey: campaignKeys.launch(campaign.public_id) })
       toast.error(getApiErrorMessage(error, m.employer_campaign_launch_error()), { duration: 6 })
     },

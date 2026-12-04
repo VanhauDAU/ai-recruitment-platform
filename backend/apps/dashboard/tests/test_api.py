@@ -61,7 +61,6 @@ class EmployerDashboardApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
         self.assertTrue(response.data['account']['verification']['account_ready'])
         self.assertEqual(response.data['summary']['jobs_total'], 2)
-        # The recruiter is not verified yet, so the active job is hidden from candidates.
         self.assertEqual(response.data['summary']['jobs_active'], 0)
         self.assertEqual(response.data['summary']['jobs_hidden'], 1)
         self.assertEqual(

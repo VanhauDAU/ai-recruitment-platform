@@ -19,10 +19,6 @@ export function FeedSkeleton() {
   return <div className="p-4"><SkeletonText avatar lines={3} /></div>
 }
 
-/**
- * Khuôn trang thông báo/nhật ký: đầu trang, cột lọc nhóm bên trái (desktop) hoặc dải cuộn
- * ngang (mobile), và một Panel chứa danh sách.
- */
 export function FeedPage({ header, nav, aside, children }) {
   return (
     <Page>
@@ -38,7 +34,6 @@ export function FeedPage({ header, nav, aside, children }) {
   )
 }
 
-/** Nhóm sự kiện; nhóm đang chọn lọc danh sách. `items`: `{ value, countKey, icon, label }`. */
 export function CategoryNav({ value, counts, onChange, items = EMPLOYER_EVENT_CATEGORIES }) {
   return (
     <div
@@ -74,7 +69,6 @@ export function CategoryNav({ value, counts, onChange, items = EMPLOYER_EVENT_CA
   )
 }
 
-/** Đầu Panel danh sách: tên nhóm đang mở bên trái, công cụ lọc bên phải. */
 export function FeedToolbar({ title, children }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2.5">
@@ -84,12 +78,10 @@ export function FeedToolbar({ title, children }) {
   )
 }
 
-/** Nhãn ngày nhỏ ("Hôm nay", "Hôm qua", thứ) trên một nhóm dòng. */
 export function DayLabel({ children }) {
   return <h3 className="m-0 px-4 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-fg-faint">{children}</h3>
 }
 
-/** Dòng nhóm theo ngày. */
 export function EventDayGroups({ items, timeOf, renderRow }) {
   const groups = []
   items.forEach((item) => {
@@ -117,11 +109,6 @@ function EventTime({ time }) {
   )
 }
 
-/**
- * Một sự kiện tông trung tính: icon việc đã xảy ra (chấm màu khi cần chú ý), tiêu đề dẫn tới
- * trang xử lý (bấm cả dòng; `newTab` mở tab mới), nội dung, dòng phụ; bên phải là giờ hoặc
- * `side` và `actions`.
- */
 export function EventRow({ icon: Icon, severity, eyebrow, title, to, newTab = false, onOpen, message, meta, unread = false, time, side, actions }) {
   return (
     <article className="relative flex gap-3 px-4 py-2.5 hover:bg-subtle">
@@ -153,7 +140,6 @@ export function EventRow({ icon: Icon, severity, eyebrow, title, to, newTab = fa
   )
 }
 
-/** Phân trang dưới danh sách. */
 export function FeedPagination({ page, total, onChange }) {
   if (!total) return null
   return (

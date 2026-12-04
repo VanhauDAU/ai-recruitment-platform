@@ -103,7 +103,6 @@ class Command(BaseCommand):
                 **content,
             )
             if article.slug != item['slug']:
-                # Slug sinh từ tiêu đề; chốt slug ổn định trước lần xuất bản đầu (sau đó bị khóa).
                 article = update_article(
                     article=article,
                     actor=actor,
@@ -118,7 +117,6 @@ class Command(BaseCommand):
         draft = article.revisions.filter(status=KnowledgeArticleRevision.Status.DRAFT).first()
         published = article.published_revision
         if published and draft:
-            # Quản trị viên đang sửa dở: không ghi đè bản nháp của họ.
             return 'skipped'
         if published and not update:
             return 'unchanged'

@@ -3,7 +3,6 @@ import { m } from '@/shared/config/i18n'
 import { sanitizeHtml } from '@/shared/lib/sanitize-html'
 import { normalizeRichTextHtml } from '../../model/job-form-values'
 
-// Khối nhỏ dùng chung của bản xem trước tin (thẻ trong danh sách và trang chi tiết).
 export function CompanyMark({ companyName, large = false }) {
   return (
     <span className={`flex shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-gradient-to-br from-[var(--brand-primary-soft)] to-[var(--brand-primary-soft)] font-black text-[var(--brand-primary)] ${large ? 'h-16 w-16 text-xl' : 'h-11 w-11 text-sm'}`}>

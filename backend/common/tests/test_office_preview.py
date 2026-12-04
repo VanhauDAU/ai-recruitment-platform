@@ -69,7 +69,6 @@ class OfficeDocumentPreviewTests(SimpleTestCase):
         self.assertEqual(command[5:9], [str(2 * 1024**3), '30', str(100 * 1024**2), '256'])
         self.assertTrue(popen.call_args.kwargs['start_new_session'])
         self.assertNotIn('preexec_fn', popen.call_args.kwargs)
-        # Dọn cả nhóm tiến trình kể cả khi soffice thoát bình thường.
         killpg.assert_called_once_with(4242, signal.SIGKILL)
 
     @patch(

@@ -260,7 +260,6 @@ class TemplateCatalogTests(TestCase):
         self.assertEqual(response.status_code, 200, response.data)
         content = response.data['document']['content_json']
         self.assertEqual(content['sections'], self.sample.content_json['sections'])
-        # Khách thấy danh tính minh họa như ảnh catalogue; mẫu trong DB không đổi.
         self.assertEqual(content['personal_info']['full_name'], DEMO_IDENTITY['vi-VN']['full_name'])
         self.sample.refresh_from_db()
         self.assertFalse(self.sample.content_json['personal_info'].get('full_name'))
@@ -419,8 +418,6 @@ class TemplateCatalogTests(TestCase):
         self.assertEqual(create_response.status_code, 201, create_response.data)
         version_id = create_response.data['id']
 
-        # Checklist xuất bản có test riêng (test_admin_portal); ở đây chỉ kiểm hợp đồng
-        # publish → snapshot.
         with (
             patch('apps.cv_templates.services.publishing.publish_checklist', return_value=[]),
             patch(
@@ -461,7 +458,6 @@ class TemplateCatalogTests(TestCase):
         self.style.refresh_from_db()
         self.assertFalse(self.style.is_active)
 
-        # CVT-4: mục chưa dùng ở đâu thì xóa được.
         deleted = self.client.delete(f'/api/admin/cv-categories/{created.data["public_id"]}/')
         self.assertEqual(deleted.status_code, 204)
 
@@ -485,7 +481,6 @@ class TemplateCatalogTests(TestCase):
         generate_template_color_snapshot(link.pk)
         link.refresh_from_db()
 
-        # Danh tính minh họa chỉ có trong ảnh mẫu, không ghi vào nội dung mẫu.
         payload = render.call_args.args[0]
         personal_info = payload['document']['content_json']['personal_info']
         self.assertEqual(personal_info['full_name'], DEMO_IDENTITY['vi-VN']['full_name'])

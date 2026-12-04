@@ -16,7 +16,6 @@ describe('template selection query params', () => {
       experienceBand: 'senior',
       colorSlug: 'xanh',
     })
-    // Mức mặc định (1–2 năm) không đưa lên URL; giá trị lạ quay về mặc định.
     expect(searchParamsFromSelection({ source: 'sample', experienceBand: 'junior' }, { pathLocale: 'vi-VN' }).has('kinh-nghiem')).toBe(false)
     expect(selectionFromSearchParams(new URLSearchParams('kinh-nghiem=expert'), 'vi-VN').experienceBand).toBe('junior')
   })

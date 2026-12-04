@@ -1,4 +1,3 @@
-/** IP trên dòng đầu, User-Agent rút gọn dòng dưới (đủ để nhận ra thiết bị lạ). */
 export function NetworkCell({ ip, userAgent, country }) {
   return (
     <div>

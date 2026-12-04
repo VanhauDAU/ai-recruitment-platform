@@ -34,7 +34,6 @@ export function verificationStatusMeta(status) {
   }
 }
 
-/** Tone của design system cho trạng thái hồ sơ, giấy tờ và yêu cầu cập nhật công ty (`submitted`). */
 export function verificationStatusTone(status) {
   if (status === 'submitted') return 'warning'
   return (EMPLOYER_VERIFICATION_STATUS[status] || DOCUMENT_STATUS[status])?.tone ?? 'neutral'

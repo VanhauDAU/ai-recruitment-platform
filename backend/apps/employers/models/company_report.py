@@ -42,12 +42,8 @@ class CompanyReport(models.Model):
         blank=True,
         related_name='company_reports',
     )
-    # The names the page carried when it was reported: a later rename must not
-    # rewrite the evidence of an impersonation or wrong-information report.
     company_name_snapshot = models.CharField(max_length=255, blank=True)
     trade_name_snapshot = models.CharField(max_length=255, blank=True)
-    # A key of ``employers.page_registry``, or blank for the page as a whole.
-    # Validated at the API, not by choices, so the registry can evolve freely.
     section_key = models.CharField(max_length=32, blank=True)
     reason = models.CharField(max_length=30, choices=Reason.choices)
     detail = models.TextField(blank=True)
@@ -66,8 +62,6 @@ class CompanyReport(models.Model):
 
     class Meta:
         constraints = [
-            # One open report per reporter and company; once it is resolved
-            # they may report the page again.
             models.UniqueConstraint(
                 fields=['company', 'reporter'],
                 condition=models.Q(status='pending'),
@@ -86,7 +80,6 @@ class CompanyReport(models.Model):
     def save(self, *args, **kwargs):
         if self._state.adding:
             self.public_id = generate_public_id('crp')
-            # One explicit read: callers usually hold a deferred company row.
             self.company_name_snapshot, self.trade_name_snapshot = Company.objects.values_list(
                 'company_name', 'trade_name'
             ).get(pk=self.company_id)

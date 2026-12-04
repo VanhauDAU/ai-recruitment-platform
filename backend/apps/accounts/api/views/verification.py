@@ -71,8 +71,6 @@ class ChangeEmailView(APIView):
     throttle_scope = 'change_email'
 
     def post(self, request):
-        # Kiểm tra trước khi validate: tài khoản đã xác thực không được thấy lỗi
-        # nhập liệu (mật khẩu hiện tại, email trùng) của một luồng không dành cho nó.
         ensure_email_change_allowed(request.user)
         serializer = ChangeEmailSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)

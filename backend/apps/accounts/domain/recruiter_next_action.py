@@ -28,7 +28,6 @@ NEXT_ACTION_RANKS = {
     NONE: 9,
 }
 
-# Filter group for "everything an admin must handle now".
 ADMIN_QUEUE = 'admin_queue'
 ADMIN_QUEUE_CODES = frozenset(
     code

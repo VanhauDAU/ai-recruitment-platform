@@ -11,14 +11,12 @@ const at = (base, days, hour) => {
   return date
 }
 
-/** Ngày + giờ địa phương ("YYYY-MM-DD", "HH:mm") → Date; thiếu một phần thì null. */
 export function scheduledDate(date, time) {
   if (!date || !time) return null
   const value = new Date(`${date}T${time}`)
   return Number.isNaN(value.getTime()) ? null : value
 }
 
-/** Khung giờ người tìm việc hay lướt mạng xã hội: tối nay (hoặc tối mai nếu đã muộn), sáng và trưa mai. */
 export function schedulePresets(now = new Date()) {
   const tonight = at(now, 0, 20)
   return [
@@ -28,7 +26,6 @@ export function schedulePresets(now = new Date()) {
   ].map((preset) => ({ ...preset, date: toDateKey(preset.value), time: timeKey(preset.value) }))
 }
 
-/** Các lần đăng của bài: `null` là đăng ngay; đăng nhiều lần thì cộng số ngày nhắc lại từ lần đầu. */
 export function plannedTimes({ timing, scheduled_date: date, scheduled_time: time, repeats = [] }, now = new Date()) {
   const first = timing === 'now' ? null : scheduledDate(date, time)
   if (timing !== 'series') return [first]

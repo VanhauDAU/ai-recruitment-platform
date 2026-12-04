@@ -1,11 +1,3 @@
-/*
- * Bố cục mobile/tablet của trang danh sách việc làm. Desktop giữ nguyên utility
- * Tailwind; file chỉ tải cùng route nên không cộng vào CSS khởi tạo.
- * CSS không layer thắng utility Tailwind, nên mỗi rule đều bó trong media query
- * hoặc phạm vi drawer lọc để không đè lên desktop.
- */
-
-/* Drawer đã có tiêu đề "Lọc nâng cao", bỏ tiêu đề lặp của sidebar bên trong. */
 .job-filter-drawer .job-filter-heading {
   display: none;
 }
@@ -15,9 +7,6 @@
   padding-top: 0;
 }
 
-/* Nền thanh là gradient xanh theo màu thương hiệu (admin đổi được): nút xanh chìm vào
-   nền, nút trắng lẫn với các ô nhập. Nút kính (trắng mờ, viền sáng, chữ trắng) cùng kiểu
-   chip lọc ở mobile, tách khỏi ô nhập mà không chói, hợp mọi sắc xanh. */
 .job-search-bar__submit.ds-btn {
   background: rgb(255 255 255 / 0.16) !important;
   border: 1px solid rgb(255 255 255 / 0.6) !important;
@@ -41,14 +30,11 @@
 }
 
 @media (max-width: 767px) {
-  /* Thanh tìm kiếm cuộn theo trang thay vì dính đầu màn hình che kết quả. */
-  .job-search-bar {
+    .job-search-bar {
     position: static;
   }
 
-  /* Hàng 1: từ khóa + nút tìm (40px). Hàng 2: hai chip kính "Danh mục nghề" /
-     "Địa điểm" (34px) — gọn hơn hai ô trắng 44px cũ; chip có bộ lọc chuyển nền trắng. */
-  .job-search-bar__inner {
+    .job-search-bar__inner {
     display: grid;
     gap: 8px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
@@ -110,8 +96,7 @@
     color: inherit !important;
   }
 
-  /* Ô nền icon địa điểm (màu nhạt) không cần trên chip kính. */
-  .job-search-bar__location > button > span:first-child {
+    .job-search-bar__location > button > span:first-child {
     width: auto;
     height: auto;
     background: transparent;
@@ -125,8 +110,7 @@
     font-weight: 700;
   }
 
-  /* Nút xóa danh mục nằm ngoài chip (absolute) — giữ màu theo chip. */
-  .job-search-bar__category button:not([aria-haspopup]) {
+    .job-search-bar__category button:not([aria-haspopup]) {
     color: var(--brand-primary-hover) !important;
   }
 
@@ -150,8 +134,7 @@
     padding: 6px 14px;
   }
 
-  /* Hàng chip cuộn ngang tràn mép màn hình, không xếp chồng từng dòng. */
-  .job-list-scroll-row {
+    .job-list-scroll-row {
     flex-wrap: nowrap;
     margin-inline: -16px;
     overflow-x: auto;
@@ -186,8 +169,7 @@
     margin-bottom: 12px;
   }
 
-  /* Nút lọc nằm bên phải: góc trái dưới là cụm nút nổi của site. */
-  .job-results-toolbar__sort {
+    .job-results-toolbar__sort {
     flex-direction: row-reverse;
     justify-content: space-between;
   }
@@ -197,7 +179,6 @@
   }
 }
 
-/* Tablet: thanh tìm kiếm vẫn một hàng nhưng nhường chỗ cho ô từ khóa. */
 @media (min-width: 768px) and (max-width: 1023px) {
   .job-search-bar__category {
     width: 180px;

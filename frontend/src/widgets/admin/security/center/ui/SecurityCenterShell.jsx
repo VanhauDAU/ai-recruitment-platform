@@ -4,15 +4,9 @@ import { m } from '@/shared/config/i18n'
 import { CountBadge } from '@/shared/ui/core'
 import './security-center.css'
 
-/**
- * Khung trang "Bảo mật & dữ liệu": menu mục chia khu bên trái (như Cấu hình hệ thống),
- * tiêu đề + mô tả một dòng của mục đang mở, nội dung bên phải.
- * `sections`: `[{ key, area, areaLabel, label, description, icon, href, count }]`.
- */
 export default function SecurityCenterShell({ sections, activeKey, children }) {
   const active = sections.find((section) => section.key === activeKey)
   const navRef = useRef(null)
-  // Màn hẹp: menu là dải chip cuộn ngang, đưa mục đang mở vào tầm nhìn.
   useEffect(() => {
     navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
   }, [activeKey])

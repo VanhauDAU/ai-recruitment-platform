@@ -23,7 +23,6 @@ import MessageCandidateButton from './MessageCandidateButton'
 
 const EYEBROW = 'm-0 text-[11px] font-semibold uppercase tracking-wide text-fg-subtle'
 
-/** "Lần 3 · mới nhất ▾": xem lại CV và kết quả của các lần nộp trước vào cùng tin. */
 function SubmissionSwitcher({ application, value, onChange }) {
   const number = application.submission_number || 1
   const query = useQuery({
@@ -52,10 +51,6 @@ function SubmissionSwitcher({ application, value, onChange }) {
   )
 }
 
-/**
- * Ứng viên bị hạn chế, đang bị chặn, hoặc có dấu hiệu ứng tuyển hàng loạt: gộp vào một Alert,
- * điều nghiêm trọng nhất làm tiêu đề.
- */
 function TrustAlert({ application }) {
   const notices = [
     application.candidate_blocked && {
@@ -91,7 +86,6 @@ function TrustAlert({ application }) {
   )
 }
 
-/** Các bước hồ sơ đã qua, bước hiện tại và bước còn lại. */
 function StatusStepper({ application }) {
   const steps = statusSteps(application)
   const ended = ['rejected', 'withdrawn'].includes(application.status)
@@ -132,17 +126,11 @@ function TextBlock({ children }) {
   return <p className="m-0 whitespace-pre-wrap rounded-lg bg-subtle px-3 py-2 text-[13.5px] text-fg-muted">{children}</p>
 }
 
-/**
- * Tab "Thông tin ứng tuyển": trái là trạng thái, quyết định, chi tiết ứng tuyển và lịch sử xử
- * lý; phải là CV đã nộp. `submission` là một lần nộp cũ, chỉ để xem.
- * `onInterview(application, moveOnly)`: chuyển sang "Phỏng vấn" mở form đặt lịch.
- */
 export default function ApplicationInfoTab({
   application, submission, onSubmissionChange, publicId, candidateName, snapshotQuery, historyQuery, onDeleted, onInterview,
 }) {
   const snapshot = snapshotQuery.data
   const history = historyQuery.data || []
-  // Lần nộp cũ chỉ để xem: không ra quyết định, không có thư/ghi chú của lần đó.
   const readOnly = Boolean(submission)
   const record = submission || application
   const source = application?.campaign_channel_label
@@ -156,7 +144,6 @@ export default function ApplicationInfoTab({
           {record && <StatusStepper application={record} />}
           {application && !readOnly && <TrustAlert application={application} />}
           {application && !readOnly && (
-            // Trái: chuyển trạng thái; phải: thao tác với ứng viên, ngăn bằng đường kẻ.
             <div className="grid gap-4 border-t border-line pt-4 sm:grid-cols-[minmax(0,1fr)_200px] sm:gap-0">
               <div className="flex min-w-0 flex-col gap-2 sm:pr-5">
                 <p className={EYEBROW}>{m.employer_workspace_app_move_to()}</p>
@@ -251,7 +238,6 @@ export default function ApplicationInfoTab({
         </Panel>
       </div>
 
-      {/* CV chiếm trọn cột phải và dính khi cuộn cột trái. */}
       <div className="min-w-0 lg:sticky lg:top-0">
         <ApplicationCvPreview
           candidateName={candidateName}

@@ -1,8 +1,3 @@
-/*
- * Ánh xạ token sang utility Tailwind (`bg-surface`, `text-fg-muted`, `border-line`,
- * `bg-brand-soft`…). `inline` giữ tham chiếu tới biến `--ds-*` để màu thương hiệu đổi
- * lúc chạy. Được import bởi mọi stylesheet có Tailwind (index.css, workspace-utilities.css).
- */
 @theme inline {
   --color-canvas: var(--ds-canvas);
   --color-surface: var(--ds-surface);

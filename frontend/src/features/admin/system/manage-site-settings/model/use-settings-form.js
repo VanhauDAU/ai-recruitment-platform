@@ -7,10 +7,6 @@ const valueMap = (groups) => Object.fromEntries(
   groups.flatMap((group) => group.settings.map((setting) => [setting.key, setting.value])),
 )
 
-/**
- * Trạng thái form cấu hình cho cả trang: giá trị đang sửa, bản đã lưu, ảnh chờ
- * upload và lỗi theo key. Lưu một lần mọi thay đổi ở mọi nhóm.
- */
 export function useSettingsForm() {
   const [groups, setGroups] = useState(null)
   const [values, setValues] = useState({})
@@ -20,7 +16,6 @@ export function useSettingsForm() {
   const [loadError, setLoadError] = useState(false)
   const [saving, setSaving] = useState(false)
 
-  // Chỉ đặt state khi có phản hồi (trong callback), nên gọi được thẳng từ effect.
   const fetchSettings = useCallback(() => getAdminSettings().then(
     (response) => {
       const map = valueMap(response.groups)
@@ -34,7 +29,6 @@ export function useSettingsForm() {
   ), [])
 
   useEffect(() => { fetchSettings() }, [fetchSettings])
-  /** Nút "Thử lại": xóa lỗi cũ rồi tải lại. */
   const load = useCallback(() => {
     setLoadError(false)
     return fetchSettings()
@@ -75,7 +69,6 @@ export function useSettingsForm() {
     setErrors({})
   }, [initial])
 
-  /** Gửi mọi thay đổi; trả về `{updated, errors}` để trang báo kết quả. */
   const save = useCallback(async () => {
     const changed = Object.fromEntries(dirtyKeys.filter((key) => !files[key]).map((key) => [key, values[key]]))
     setSaving(true)

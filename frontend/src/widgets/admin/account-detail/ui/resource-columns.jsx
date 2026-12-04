@@ -11,7 +11,6 @@ const policyHold = {
   render: (row) => (row.policy_hold ? <Badge tone="warning">{row.policy_hold_label}</Badge> : <Badge>Không giữ</Badge>),
 }
 
-// Ô hai dòng: giá trị chính và một dòng phụ cắt gọn (rê chuột xem đủ), để bảng không nới ngang.
 const stacked = (main, sub) => (
   <div className="grid min-w-0 max-w-64 gap-0.5">
     {main}
@@ -19,7 +18,6 @@ const stacked = (main, sub) => (
   </div>
 )
 
-// Backend chưa nhận `ordering` cho các danh sách này nên cột không sắp xếp (không sort riêng trang hiện tại).
 export const RESOURCE_TABLES = {
   cvs: {
     columns: [

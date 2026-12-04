@@ -1,10 +1,3 @@
-/*
- * Skin cổng ứng viên: component core mang đúng dáng giao diện ứng viên trước khi bỏ antd.
- * Giá trị lấy từ token antd của ConfigProvider gốc cũ (colorPrimary = màu thương hiệu, radius 8,
- * control 32px, chữ nút thường; antd small 24px dùng cỡ `xs`). Đặt trên <html> (app/router/PortalSkin) để cả Dialog/Popover
- * portal ra body cũng nhận; `:root[…]` thắng `:root` của tokens.css bất kể thứ tự nạp CSS.
- * Cổng NTD/quản trị không có thuộc tính này nên giữ token mặc định.
- */
 :root[data-skin='candidate'] {
   --ds-fg: rgb(0 0 0 / 0.88);
   --ds-fg-muted: rgb(0 0 0 / 0.65);
@@ -14,8 +7,7 @@
   --ds-line-strong: #d9d9d9;
   --ds-subtle: rgb(0 0 0 / 0.04);
 
-  /* Nút chính dùng màu thương hiệu thô; rê chuột sáng lên như antd. */
-  --ds-brand-strong: var(--ds-brand);
+    --ds-brand-strong: var(--ds-brand);
   --ds-brand-hover: color-mix(in srgb, var(--ds-brand) 88%, #ffffff);
   --ds-brand-ring: color-mix(in srgb, var(--ds-brand) 30%, transparent);
 
@@ -52,26 +44,18 @@
   --ds-control-hover-border: var(--ds-brand-hover);
 }
 
-/* Icon antd cũ là span inline nên chiếm chiều cao dòng; preflight Tailwind đặt svg `display:
-   block`. Trả icon lucide về inline-block trong cổng ứng viên để căn dòng như trước (flex item
-   vẫn được khối hóa nên nút/ô nhập của design system không đổi). */
 :where(:root[data-skin='candidate']) .lucide { display: inline-block; }
 
-/* Mũi tên antd (DownOutlined…) phủ ~84% khung icon, chevron lucide chỉ 50%: chevron thay từ icon
-   antd (còn mang cỡ chữ `text-[Npx]`/`text-xs`) phóng 1.68 lần, nét mảnh lại để giữ đúng dáng cũ
-   mà không đổi chỗ chiếm trên dòng (`scale` tách khỏi `rotate`/`translate` của Tailwind). */
 :root[data-skin='candidate'] .lucide:is(.lucide-chevron-down, .lucide-chevron-up, .lucide-chevron-left, .lucide-chevron-right):is([class*='text-['], .text-xs):not(.ds-native *) {
   scale: 1.68;
   stroke-width: 1.2;
 }
 
-/* Nút bo tròn antd giữ đệm ngang theo cỡ (15px), không nới thành nửa chiều cao như core. */
 :root[data-skin='candidate'] .ds-btn--round:not(.ds-native *) { padding-inline: var(--ds-btn-px); }
 :root[data-skin='candidate'] .ds-btn--round.ds-btn--lg:not(.ds-native *) { padding-inline: var(--ds-btn-px-lg); }
 :root[data-skin='candidate'] .ds-btn--round.ds-btn--sm:not(.ds-native *) { padding-inline: var(--ds-btn-px-sm, 10px); }
 :root[data-skin='candidate'] .ds-btn--round.ds-btn--xs:not(.ds-native *) { padding-inline: 7px; }
 
-/* Nút đóng của tấm đáy: tròn 36px, chữ xám như BottomSheet cũ. */
 :root[data-skin='candidate'] .ds-sheet--bottom .ds-sheet__header > .ds-btn--icon {
   --ds-btn-h: 36px;
   border-radius: 999px;
@@ -79,15 +63,9 @@
 }
 :root[data-skin='candidate'] .ds-sheet--bottom .ds-sheet__header > .ds-btn--icon > svg { width: 16px; height: 16px; }
 
-/* Lớp nổi của antd (popover, dropdown, modal, drawer) đặt line-height 1.5714285714 cho nội dung bên
-   trong; giữ như vậy để các dòng chữ trong panel không thấp đi. */
 :root[data-skin='candidate'] :is(.ds-popup, .ds-dialog, .ds-sheet) { line-height: 1.5714285714; }
-/* Dropdown antd với panel tự vẽ vẫn đặt cỡ chữ 14px cho gốc lớp nổi. */
 :root[data-skin='candidate'] .ds-popover--bare { font-size: 14px; line-height: 1.5714285714; }
 
-/* Dáng từng component theo antd cũ (chỉ cổng ứng viên).
-   CSS core nằm trong @layer components, khối này ngoài layer nên thắng cả trạng thái của core:
-   ghi đè màu nền/viền thì phải khai lại trạng thái chọn/bật ngay bên dưới. */
 :root[data-skin='candidate'] {
   & .ds-tooltip {
     min-height: 32px;
@@ -151,7 +129,6 @@
 :root[data-skin='candidate'] .ds-pager--simple { border-color: transparent; color: var(--ds-fg); }
 :root[data-skin='candidate'] .ds-control--lg { font-size: 16px; padding-inline: 11px; }
 
-/* Sheet thay Drawer antd: header 16×24, tiêu đề 16px, nút đóng 24px xám trước tiêu đề, thân 24px. */
 :root[data-skin='candidate'] .ds-sheet--close-start {
   & .ds-sheet__header { align-items: center; gap: 12px; padding: 16px 24px; }
   & .ds-sheet__header .ds-dialog__title { font-size: 16px; font-weight: 600; line-height: 1.5; }
@@ -163,13 +140,8 @@
   &.ds-sheet--bottom { border-radius: 0; }
 }
 
-/* Dialog theo Modal antd cũ: rộng 520, đệm 20×24, tiêu đề 16/600, nút đóng ở góc, cách đỉnh 100px
-   (centered thì giữa màn), không đổi thành tấm đáy trên điện thoại, nút chân đứng hàng ngang. */
 :root[data-skin='candidate'] {
-  /* Rộng mặc định đặt ở :root (kế thừa) chứ không trên .ds-dialog: khối skin ngoài layer
-     thắng mọi utility, gán thẳng lên hộp thoại sẽ ép cả hộp tự đặt cỡ (`size`,
-     `[--ds-dialog-width:…]`) về 520px — hộp Xem trước CV cắt mất nửa trang A4. */
-  --ds-dialog-width: 520px;
+    --ds-dialog-width: 520px;
   & .ds-dialog { padding: 20px 24px; line-height: 1.5714285714; }
   & .ds-dialog--sm { --ds-dialog-width: 416px; }
   & .ds-dialog:not(.ds-dialog--center) { top: 100px; transform: translateX(-50%); }
@@ -203,8 +175,6 @@
 }
 :root[data-skin='candidate'] .ds-progress__track { height: 8px; background: rgb(0 0 0 / 0.06); }
 
-/* Field theo Form.Item antd: nhãn 14px chữ thường, dấu * đỏ đứng trước nhãn, lỗi 14px. Form cũ
-   đặt `ds-form-legacy` để mỗi ô cách nhau 24px như antd. */
 :root[data-skin='candidate'] {
   & .ds-field { gap: 8px; }
   & .ds-field__label { display: inline-block; color: var(--ds-fg); font-size: 14px; font-weight: 400; line-height: 1.5714285714; }
@@ -214,29 +184,23 @@
   & .ds-field__description { color: rgb(0 0 0 / 0.45); }
   & .ds-form-legacy .ds-field { margin-bottom: 24px; }
 }
-/* Button type="link" của antd dùng màu liên kết (#1677ff), không phải màu thương hiệu. */
 :root[data-skin='candidate'] .ds-btn--link:not(.ds-native *) { color: #1677ff; font-weight: 400; }
 :root[data-skin='candidate'] .ds-btn--link:hover:not(:disabled, [aria-disabled='true'], .ds-native *) { color: #69b1ff; text-decoration: none; }
-/* Ô nhập antd: icon đầu/cuối cỡ theo chữ, sát chữ 4px, màu chữ; nút mắt mật khẩu xám nhạt. */
 :root[data-skin='candidate'] .ds-control { gap: 4px; }
 :root[data-skin='candidate'] .ds-control__affix { color: inherit; font-size: inherit; }
 :root[data-skin='candidate'] .ds-control__affix > svg { width: 1em; height: 1em; }
 :root[data-skin='candidate'] .ds-control__clear { color: rgb(0 0 0 / 0.45); }
-/* Select antd có allowClear: nút xóa chỉ hiện khi rê chuột và thay chỗ mũi tên. */
 :root[data-skin='candidate'] .ds-control:not(:hover) > .ds-control__clear:has(+ .ds-control__clear):not(.ds-native *),
 :root[data-skin='candidate'] .ds-control:hover > .ds-control__clear:has(+ .ds-control__clear) + .ds-control__clear:not(.ds-native *) { display: none; }
 
-/* Khung kéo-thả theo Upload.Dragger antd: viền đứt #d9d9d9, nền xám rất nhạt, đệm dọc 16px. */
 :root[data-skin='candidate'] .ds-filedrop { gap: 0; padding: 16px 0; border-color: #d9d9d9; background: rgb(0 0 0 / 0.02); color: var(--ds-fg); font-size: 14px; text-align: center; }
 :root[data-skin='candidate'] .ds-filedrop:hover:not([data-disabled]), :root[data-skin='candidate'] .ds-filedrop[data-dragging] { border-color: var(--ds-brand-hover); background: rgb(0 0 0 / 0.02); }
 
-/* Slider antd: rãnh 4px xám rất nhạt, đoạn đã chọn màu viền thương hiệu, núm 10px viền 2px. */
 :root[data-skin='candidate'] .ds-slider__track { height: 4px; background: rgb(0 0 0 / 0.04); }
 :root[data-skin='candidate'] .ds-slider__indicator { background: color-mix(in srgb, var(--ds-brand) 45%, #ffffff); }
 :root[data-skin='candidate'] .ds-slider__thumb { width: 10px; height: 10px; border-width: 2px; border-color: color-mix(in srgb, var(--ds-brand) 45%, #ffffff); }
 :root[data-skin='candidate'] .ds-slider__thumb:hover, :root[data-skin='candidate'] .ds-slider__thumb[data-dragging] { border-color: var(--ds-brand); }
 
-/* Chế độ tối (trang đăng nhập/đăng ký): token theo darkAlgorithm của antd cũ. */
 :root.dark[data-skin='candidate'] {
   --ds-surface: #141414;
   --ds-canvas: #000000;
@@ -261,8 +225,6 @@
   & .ds-alert--danger { --ds-alert-bg: #2c1618; --ds-alert-line: #5b2526; }
 }
 
-/* Gốc ứng dụng mang kiểu chữ của <App> antd cũ (.ant-app): 14px, line-height 1.5714285714, màu chữ
-   0.88, font Inter. Trước đây mọi trang ứng viên kế thừa từ đó. */
 :root[data-skin='candidate'] #root {
   color: rgb(0 0 0 / 0.88);
   font-family: Inter, system-ui, sans-serif;
@@ -271,10 +233,6 @@
 }
 :root.dark[data-skin='candidate'] #root { color: rgb(255 255 255 / 0.85); }
 
-/* Vùng vốn đã dùng design system trước khi bỏ antd (form đăng nhập, quên/đặt lại mật khẩu, đổi
-   mật khẩu, phiên đăng nhập…) đặt class `ds-native` để giữ dáng cũ: tokens.css khai lại token mặc
-   định trên `.ds-native`, biến chỉ skin có thì về giá trị dự phòng của core, còn quy tắc component
-   của skin bị gỡ bằng `revert-layer` (lùi về CSS core trong @layer components). */
 :root[data-skin='candidate'] .ds-native {
   --ds-backdrop: initial;
   --ds-brand-hover: initial;
@@ -294,11 +252,6 @@
   --ds-skeleton-from: initial;
   --ds-skeleton-to: initial;
 }
-/* Component có CSS core ngoài layer (nút, lớp nổi, lịch, khung ứng dụng) không gỡ được bằng
-   revert-layer — gỡ sẽ mất luôn kiểu core; quy tắc skin của chúng tự loại `.ds-native *`.
-   Chính phần tử `.ds-native` chỉ khớp khi còn class `ds-*` khác (vd. `ds-dialog ds-native`):
-   chữ "ds-native" cũng chứa "ds-", khớp nhầm thì mọi CSS ngoài layer của trang bọc
-   (`connect-page`, `iv-schedule`…) bị gỡ. `:where` giữ nguyên độ ưu tiên của quy tắc. */
 :root[data-skin='candidate'] :is(.ds-native:where([class^='ds-']:not([class^='ds-native']), [class*=' ds-']:not([class*=' ds-native'])), .ds-native [class*='ds-']):not([class*='ds-btn'], .ds-link, .ds-spin, [class*='ds-calendar'], [class*='ds-lightbox'], [class*='ds-group-label'], [class*='ds-list'], [class*='ds-option'], [class*='ds-popover'], [class*='ds-popup'], [class*='ds-positioner'], .ds-separator, [class*='ds-tooltip'], [class*='ds-nav'], [class*='ds-shell']) {
   all: revert-layer;
   --ds-alert-bg: revert-layer;
@@ -309,9 +262,6 @@
 :root[data-skin='candidate'] .ds-native .ds-field__label::after { all: revert-layer; }
 :root[data-skin='candidate'] .ds-native .lucide { display: revert-layer; }
 
-/* Reset thẻ a của antd (`:where(.css-…) a`, độ ưu tiên 0,0,1, ngoài layer): mọi link trong ứng dụng
-   mang màu liên kết antd và nền trong suốt, thắng utility Tailwind trong layer — giao diện ứng viên
-   hiện tại dựa vào điều đó (link chỉ đổi màu khi có class CSS riêng hoặc utility `!`). */
 :where(:root[data-skin='candidate'] :is(#root, .ds-popup, .ds-dialog, .ds-sheet)) a {
   color: #1677ff;
   text-decoration: none;

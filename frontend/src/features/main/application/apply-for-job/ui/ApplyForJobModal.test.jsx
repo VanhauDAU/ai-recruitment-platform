@@ -65,7 +65,6 @@ describe('ApplyForJobModal', () => {
     await waitFor(() => expect(cvApi.getMySavedCvs).toHaveBeenCalledOnce())
     expect(screen.getByRole('radio', { name: /CV chính/ })).toBeChecked()
     expect(screen.getByRole('link', { name: /Xem/ })).toHaveAttribute('href', '/cv/cv_1/xem')
-    // Tin chỉ một tỉnh/thành: đã chọn sẵn, không cần mở danh sách địa điểm.
     await user.click(screen.getByRole('checkbox', { name: /Tôi đã đọc và đồng ý/ }))
     await user.click(screen.getByRole('button', { name: 'Nộp hồ sơ ứng tuyển' }))
 
@@ -161,7 +160,6 @@ describe('ApplyForJobModal', () => {
     expect(screen.getByRole('link', { name: 'Xem' })).toHaveAttribute('href', '/cv/cv_up/xem')
     expect(screen.getByRole('textbox', { name: 'Họ và tên ứng tuyển' })).toHaveValue('Lê Văn Hậu')
 
-    // Thiếu số điện thoại: chưa nộp được dù đã đồng ý điều khoản.
     await user.click(screen.getByRole('checkbox', { name: /Tôi đã đọc và đồng ý/ }))
     expect(screen.getByRole('button', { name: 'Nộp hồ sơ ứng tuyển' })).toBeDisabled()
     await user.type(screen.getByRole('textbox', { name: 'Số điện thoại ứng tuyển' }), '0909000000')
@@ -193,7 +191,6 @@ describe('ApplyForJobModal', () => {
     )
 
     await user.type(await screen.findByRole('textbox', { name: 'Số điện thoại ứng tuyển' }), '0909000000')
-    // Ô liên hệ dựng lại dưới lựa chọn khác nhưng vẫn giữ chữ vừa gõ.
     await user.click(screen.getByRole('radio', { name: 'Tải CV từ máy tính' }))
     expect(screen.getByRole('textbox', { name: 'Số điện thoại ứng tuyển' })).toHaveValue('0909000000')
     await user.click(screen.getByRole('radio', { name: /CV tải lên.pdf/ }))
@@ -286,7 +283,6 @@ describe('ApplyForJobModal', () => {
   it('opens the upload radio form and uploads only when the application is submitted', async () => {
     const user = userEvent.setup()
     const file = new File(['%PDF-1.7 candidate'], 'candidate.pdf', { type: 'application/pdf' })
-    // The checked file is submitted as is: nothing to wait for after the upload.
     cvApi.importCvFile.mockResolvedValue({
       public_id: 'cv_uploaded',
       cv_type: 'uploaded',

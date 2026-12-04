@@ -5,12 +5,6 @@ import Spinner from './Spinner'
 import './control.css'
 import './overlay.css'
 
-/**
- * Ô gõ tự do kèm gợi ý (thay AutoComplete antd): giá trị là chữ người dùng gõ, gợi ý chỉ giúp
- * điền nhanh. `suggestions`: chuỗi hoặc `{ value, label, ... }` (label có thể là JSX), nơi dùng
- * tự lọc/tải (server). `onSelect(value, item)` khi chọn một gợi ý; Enter vẫn chạy `onKeyDown`
- * của nơi dùng. `emptyText` khi không có gợi ý; `footer` dưới danh sách (vd. ghi công dữ liệu).
- */
 export default function Autocomplete({
   value,
   onChange,

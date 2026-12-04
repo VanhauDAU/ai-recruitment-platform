@@ -27,8 +27,6 @@ EXPECTED_CATEGORY_SLUGS = {
     'dieu-khoan-va-chinh-sach',
 }
 
-# Registry nhỏ này là contract của các route frontend được phép xuất hiện trong
-# nội dung. Prefix động vẫn phải bắt đầu từ một route canonical đã biết.
 KNOWN_INTERNAL_PATHS = {
     '/chinh-sach-cookie',
     '/quen-mat-khau',

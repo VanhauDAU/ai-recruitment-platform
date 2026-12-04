@@ -13,7 +13,6 @@ import {
 import AccountAdvancedFilters from './AccountAdvancedFilters'
 import FilterPopover, { AppliedFilters } from './FilterPopover'
 
-/** Tìm kiếm, trạng thái, bộ lọc nâng cao, lọc nhanh và chip các điều kiện đang áp dụng; `dataActions` ở cuối hàng. */
 export default function AccountListToolbar({ list, recruiterOnly = false, quickItems, quickValue, onQuick, dataActions }) {
   const { filters } = list
   const count = advancedCount(filters, recruiterOnly)

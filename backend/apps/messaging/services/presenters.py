@@ -158,7 +158,6 @@ def _recruiter_actions(interview, now):
         InterviewAppointment.Status.ACCEPTED,
     )
     application = interview.application
-    # Còn vòng đã nhận diễn ra muộn hơn thì chưa chốt kết quả (mốc = vòng muộn nhất).
     last_round_over = (
         application.interview_ended_at is None or now >= application.interview_ended_at
     )
@@ -210,7 +209,6 @@ def present_calendar_interview(interview, viewer, now=None):
     organizer = conversation.job.posted_by
     access = _calendar_access(interview, viewer)
     is_organizer = access == InterviewAccess.ORGANIZER
-    # Người phỏng vấn đọc được CV của hồ sơ khi vòng còn hiệu lực (ADR-0042).
     reads_cv = access in REVIEWER_ACCESS and interview.status in CV_READER_STATUSES
     candidate = conversation.candidate
     return {
@@ -226,8 +224,6 @@ def present_calendar_interview(interview, viewer, now=None):
         'organizer_unavailable': not recruiter_on_duty(organizer, conversation.company_id),
         'interviewers': [_person(user) for user in interview.interviewers.all()],
         'reviews': _review_state(interview),
-        # Người tổ chức luôn mở được hồ sơ (kể cả vòng đã hủy/đã đổi giờ); người phỏng vấn chỉ
-        # khi vòng còn hiệu lực.
         'application_public_id': interview.application.public_id
         if is_organizer or reads_cv
         else None,
@@ -268,7 +264,6 @@ def _interview(interview, role):
         return None
     now = timezone.now()
     is_recruiter = role == Role.RECRUITER
-    # Thẻ chat phía NTD thuộc về người tổ chức (người đăng tin).
     actions = (
         {
             **_recruiter_actions(interview, now),
@@ -294,7 +289,6 @@ def present_message(message, role):
     kind = message.kind
     payload = message.payload or {}
     recalled = message.recalled_at is not None
-    # Tin bị xóa theo tài khoản hoặc người gửi thu hồi: chỉ còn khung, không còn nội dung.
     erased = message.erased_at is not None or recalled
     has_file = bool(message.attachment_key) and not erased
     peer = Role.RECRUITER if role == Role.CANDIDATE else Role.CANDIDATE

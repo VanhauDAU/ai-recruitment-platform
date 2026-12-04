@@ -11,7 +11,6 @@ import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Button, Tooltip } from '@/shared/ui/core'
 
-/** Remind the recruiter or withdraw one application, as its `actions` allow. */
 export default function CandidateApplicationActions({ application }) {
   const queryClient = useQueryClient()
   const { confirmationModal, requestConfirmation } = useConfirmAction()

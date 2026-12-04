@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest'
 import { relatedCategoryChips, relatedSearchTerms } from './related-terms'
 
-// Cây: 1 (nhóm) -> 2 (nghề) -> 3,4 (chuyên môn); 5 (nghề cùng nhóm); 9 (nhóm khác)
 const CATEGORIES = [
   { id: 1, name: 'Công nghệ thông tin', parent: null },
   { id: 2, name: 'Lập trình Web', parent: 1 },

@@ -34,7 +34,6 @@ function DailyTable({ activity }) {
   )
 }
 
-/** Xu hướng theo ngày của một chỉ số chọn được, kèm bảng số liệu cho người không xem được biểu đồ. */
 export default function ActivityTrend({ activity, previous = [], days }) {
   const [metricKey, setMetricKey] = useState(ACTIVITY_METRICS[0].key)
   const metric = ACTIVITY_METRICS.find((item) => item.key === metricKey)
@@ -54,7 +53,6 @@ export default function ActivityTrend({ activity, previous = [], days }) {
       title="Xu hướng hoạt động"
       description={`${formatNumber(total)} ${metric.unit} trong ${days} ngày, trung bình ${formatNumber(Math.round((total / (days || 1)) * 10) / 10)}/ngày`}
     >
-      {/* Đặt trong thân Panel (bề ngang xác định) để dải chỉ số cuộn ngang trên điện thoại thay vì tràn. */}
       <Segmented size="sm" className="mb-3" value={metricKey} onChange={setMetricKey} options={METRIC_OPTIONS} aria-label="Chọn chỉ số" />
       <ul className="adash-legend" aria-label={m.admin_dash_legend()}>
         <li><span className="adash-swatch" />{m.admin_dash_legend_current({ days })} <strong>{formatNumber(total)}</strong></li>

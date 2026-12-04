@@ -1,4 +1,3 @@
-/* Nhãn mã dùng chung (CodeBadge): đọc rõ qua điện thoại, sao chép một chạm. */
 .code-badge {
   display: inline-flex;
   max-width: 100%;
@@ -45,7 +44,6 @@
 .code-badge--md .code-badge__value { font-size: 13px; }
 .code-badge--md .code-badge__copy { min-width: 28px; font-size: 12px; }
 
-/* Màn hình cảm ứng: vùng bấm nút sao chép tối thiểu ~32px. */
 @media (pointer: coarse) {
   .code-badge__copy { min-width: 32px; min-height: 28px; }
 }

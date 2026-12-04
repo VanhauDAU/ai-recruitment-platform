@@ -92,11 +92,9 @@ class CompanyPageSettings(models.Model):
         on_delete=models.CASCADE,
         related_name='page_settings',
     )
-    # Keys of ``employers.page_registry``; read through ``resolve_section_order``.
     section_order = models.JSONField(default=list, blank=True)
     hidden_sections = models.JSONField(default=list, blank=True)
     accent = models.CharField(max_length=32, default=DEFAULT_ACCENT_KEY)
-    # Bumped by every layout or pinned-job change; clients send it back.
     lock_version = models.PositiveIntegerField(default=0)
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

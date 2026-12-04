@@ -1,4 +1,3 @@
-// Mọi thay đổi lịch hẹn làm mới cả nhánh `all`: trang lịch, tab Phỏng vấn, ô số liệu.
 export const interviewKeys = {
   all: ['interviews'],
   list: (params = {}) => ['interviews', 'list', params],

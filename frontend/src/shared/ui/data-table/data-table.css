@@ -1,9 +1,3 @@
-/*
- * DataTable (ADR-0036). Bảng thật (<table>) khi vùng chứa đủ rộng; hẹp hơn `--ds-card-at`
- * (container query theo bề ngang thực của vùng nội dung, đã trừ sidebar) mỗi dòng thành một
- * thẻ: cột `card="title"` làm dòng đầu, các cột khác hiện nhãn từ `data-label`.
- */
-/* Trong layer components: utility Tailwind của trang (layer utilities) đè được khi cần. */
 @layer components {
   .ds-table-wrap { position: relative; min-width: 0; container-type: inline-size; }
   .ds-table-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
@@ -15,8 +9,7 @@
     font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
-  /* Chỉ kẻ ngang giữa các dòng, không vách dọc: mắt đọc theo dòng, cột tách nhau bằng khoảng trắng. */
-  .ds-table th,
+    .ds-table th,
   .ds-table td {
     padding: 11px 14px;
     border-bottom: 1px solid var(--ds-line);
@@ -54,12 +47,10 @@
   .ds-table__cell--sticky-right { position: sticky; right: 0; z-index: 1; }
   .ds-table th.ds-table__cell--sticky-left,
   .ds-table th.ds-table__cell--sticky-right { z-index: 2; }
-  /* Cột ghim chỉ đổ bóng mờ khi còn nội dung cuộn bên dưới nó (DataTable gắn data-more-*). */
-  .ds-table-scroll[data-more-end] .ds-table__cell--sticky-right { box-shadow: -12px 0 12px -12px rgb(15 23 42 / 0.22); }
+    .ds-table-scroll[data-more-end] .ds-table__cell--sticky-right { box-shadow: -12px 0 12px -12px rgb(15 23 42 / 0.22); }
   .ds-table-scroll[data-more-start] .ds-table__cell--sticky-left { box-shadow: 12px 0 12px -12px rgb(15 23 42 / 0.22); }
   .ds-table__expanded td { background: var(--ds-canvas); }
-  /* RowActions: tối đa 2 nút trên dòng + nút ⋯ cho phần còn lại. */
-  .ds-row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; white-space: nowrap; }
+    .ds-row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; white-space: nowrap; }
 
   .ds-sort {
     display: inline-flex;
@@ -98,8 +89,7 @@
   .ds-table__bulk-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
   .ds-table__skeleton td { height: 52px; }
 
-  /* Cột phụ (`hideBelow: 'md'`) ẩn khi vùng bảng hẹp mà chưa đổi sang thẻ (vd. laptop 1024px còn sidebar). */
-  @container (min-width: 640.02px) and (max-width: 960px) {
+    @container (min-width: 640.02px) and (max-width: 960px) {
     .ds-table .ds-table__cell--hide-md { display: none; }
   }
 

@@ -3,7 +3,6 @@ import { m } from '@/shared/config/i18n'
 import { Page, PageHeader } from '@/shared/ui/layout'
 import { AdminAccountManagement } from '@/widgets/admin/account-management'
 
-// Tiêu đề theo tab đang mở, trùng nhãn menu link tới tab đó.
 const TAB_TITLES = {
   verification: m.admin_nav_queue_recruiter_verification,
   'domain-verification': m.admin_nav_queue_domain_verification,

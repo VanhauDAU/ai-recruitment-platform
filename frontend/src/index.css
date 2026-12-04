@@ -3,8 +3,6 @@
 @import "./shared/ui/theme/tailwind-theme.css";
 @import "./shared/ui/theme/candidate-skin.css";
 
-/* Utility của cổng nhà tuyển dụng và cổng quản trị nằm ở stylesheet tải lười
-   (shared/ui/theme/workspace-utilities.css), không vào CSS khởi tạo của trang ứng viên. */
 @source not "./pages/employer";
 @source not "./widgets/employer";
 @source not "./features/employer";
@@ -15,18 +13,12 @@
 @source not "./app/layouts/Admin*";
 @source not "./pages/common/ui-gallery";
 
-/* Class-based dark mode (project-wide strategy): toggled via .dark on <html>,
-   see entities/consent/model/use-consented-color-scheme.js. */
 @custom-variant dark (&:where(.dark, .dark *));
 
 body {
   margin: 0;
 }
 
-/* iOS Safari phóng to trang khi focus ô gõ chữ dưới 16px rồi không thu lại, làm
-   gõ chữ bị giật và lệch khung. Chỉ WebKit trên iOS hiểu -webkit-touch-callout,
-   nên Android/desktop giữ cỡ chữ thiết kế. Ô sửa trên CV (data-cv-field) giữ cỡ chữ
-   của CV để builder ngắt dòng như bản in; trang builder tự chặn phóng to khi focus. */
 @supports (-webkit-touch-callout: none) {
   input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
   textarea,
@@ -36,8 +28,6 @@ body {
   }
 }
 
-/* Icon lucide cỡ 1em theo chữ của phần tử cha; component đặt cỡ riêng
-   bằng selector cụ thể hơn. */
 .lucide {
   width: 1em;
   height: 1em;
@@ -45,8 +35,6 @@ body {
   vertical-align: -0.125em;
 }
 
-/* Tailwind v4 Preflight đặt cursor: default cho button; khôi phục con trỏ tay
-   cho mọi nút bấm còn hoạt động (trừ nút bị disabled giữ nguyên not-allowed). */
 @layer base {
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]):not(:disabled) {
@@ -54,8 +42,6 @@ body {
   }
 }
 
-/* Sonner nằm thẳng dưới body nên không bị khung portal cắt. Toast theo token (ADR-0036):
-   nền trắng, viền mảnh, chỉ icon mang màu trạng thái. */
 [data-sonner-toaster] {
   --normal-bg: var(--ds-surface);
   --normal-text: var(--ds-fg);
@@ -99,9 +85,7 @@ body {
   --brand-primary: #00b14f;
   --brand-primary-hover: #008a3e;
   --brand-primary-soft: #f0fbf5;
-  /* Dark chrome (portal sidebars, employer topbar): a deep shade of the brand
-   * color, so it follows the primary color set in site settings. */
-  --brand-surface-dark: color-mix(in srgb, var(--brand-primary) 14%, #0f172a);
+    --brand-surface-dark: color-mix(in srgb, var(--brand-primary) 14%, #0f172a);
 }
 
 .text-\[\#00b14f\] {
@@ -185,7 +169,6 @@ body {
   animation: fadeSlide 0.45s ease;
 }
 
-/* Thanh tab dưới của cổng ứng viên (MobileTabBar) chỉ có ở màn < md. */
 @media (max-width: 767.98px) {
   body.has-mobile-tab-bar {
     --page-bottom-bar-height: 4rem;
@@ -196,7 +179,6 @@ body {
   }
 }
 
-/* Nút "Góp ý" góc phải dưới (FeedbackLauncher): pill xanh thương hiệu; màn hẹp chỉ còn icon. */
 .feedback-launcher {
   display: inline-flex;
   height: 2.5rem;
@@ -240,7 +222,6 @@ body {
   }
 }
 
-/* Thanh tab ẩn khi cuộn xuống: trượt hẳn khỏi màn, kể cả nút CV nhô lên trên. */
 .mobile-tab-bar--fixed {
   transition: transform 0.3s ease;
 }
@@ -249,7 +230,6 @@ body {
   transform: translateY(calc(100% + 2rem));
 }
 
-/* Tab đang chọn: viên kính bo tròn, hơi trong, nằm sau icon + nhãn. */
 .mobile-tab {
   position: relative;
   isolation: isolate;
@@ -288,9 +268,6 @@ body {
   }
 }
 
-/* Trang có thanh hành động cố định ở đáy màn hẹp (vd. nút "Tạo CV" ở trang chi
-   tiết mẫu) gắn class này lên body; nút nổi Góp ý/Hỗ trợ tự nâng lên và thanh
-   tab dưới nhường chỗ. Đặt sau quy tắc thanh tab để biến chiều cao thắng. */
 body.has-bottom-action-bar .mobile-tab-bar {
   display: none;
 }

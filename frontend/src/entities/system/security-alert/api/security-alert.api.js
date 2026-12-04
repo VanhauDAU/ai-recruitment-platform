@@ -19,7 +19,6 @@ export async function getSecurityAlertSummary({ signal } = {}) {
   return data
 }
 
-/** `action`: acknowledge | resolve | false_positive | reopen | escalate. */
 export async function actOnSecurityAlert(id, action, note = '') {
   const { data } = await client.post(`/admin/security/alerts/${id}/actions/`, { action, note })
   return data
@@ -54,7 +53,6 @@ export async function getAdminSessionSummary({ signal } = {}) {
   return data
 }
 
-/** `{ session_ids }` hoặc `{ ip }`. */
 export async function revokeAdminSessions(payload) {
   const { data } = await client.post('/admin/security/sessions/revoke/', payload)
   return data

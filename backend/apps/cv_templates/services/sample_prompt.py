@@ -27,7 +27,6 @@ from .position_fields import position_details_section
 PROMPT_VERSION = 'cv-sample-v1'
 SCHEMA_VERSION = 'cv-sample-content-v1'
 
-# Số năm và số mục kinh nghiệm theo nhóm (cùng mốc với `Job.ExperienceYears`).
 BAND_BRIEFS = {
     ExperienceBand.ENTRY: ('dưới 1 năm', 'under 1 year', 1),
     ExperienceBand.JUNIOR: ('1–2 năm', '1–2 years', 1),
@@ -207,7 +206,6 @@ def _detail_values(profile, locale, generated):
             values[field.key] = text[:200]
         elif field.field_type == CvPositionField.FieldType.LONG_TEXT:
             values[field.key] = text[:2000]
-        # Liên kết, số, ngày: để ứng viên tự điền, không để AI bịa.
     return values
 
 

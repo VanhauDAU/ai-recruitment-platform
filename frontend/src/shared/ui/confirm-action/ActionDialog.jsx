@@ -4,16 +4,6 @@ import { m } from '@/shared/config/i18n'
 import { Button, Dialog } from '@/shared/ui/core'
 import './action-dialog.css'
 
-/**
- * Hộp xử lý của quản trị khi hành động cần nhập (lý do, bằng chứng) hoặc cần xem tác động trước
- * khi xác nhận. Câu hỏi có/không vẫn dùng ConfirmActionModal. Hộp này giữ bố cục chung: tiêu đề +
- * đối tượng (`target`), thân cuộn, "Hủy" + nút chính ghi đúng động từ, Ctrl/⌘+Enter để gửi, dưới
- * 640px thành bottom sheet.
- *
- * Có `form` (từ `useAppForm`) thì thân là form của nó: nút chính và Ctrl+Enter chạy
- * `form.handleSubmit(onSubmit)` nên `onSubmit` nhận giá trị đã kiểm tra. Không có `form` thì
- * `onSubmit()` được gọi thẳng.
- */
 export default function ActionDialog({
   cancelLabel = m.common_action_cancel(),
   children,

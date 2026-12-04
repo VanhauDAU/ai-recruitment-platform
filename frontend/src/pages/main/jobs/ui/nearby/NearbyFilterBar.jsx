@@ -5,8 +5,6 @@ import { searchGeoPlaces } from '@/entities/system/location'
 import { m } from '@/shared/config/i18n'
 import { Autocomplete, Button, Checkbox, CountBadge, Select, Sheet } from '@/shared/ui/core'
 
-// Gói miễn phí của Geoapify (GEOCODING_PROVIDER=geoapify) bắt buộc ghi công cạnh
-// kết quả; nhận ra qua tiền tố ref của gợi ý nên đổi nhà cung cấp không phải sửa đây.
 const PLACE_CREDITS = {
   geoapify: [['https://www.geoapify.com/', 'Geoapify'], ['https://www.openstreetmap.org/copyright', '© OpenStreetMap']],
 }
@@ -80,13 +78,11 @@ export default function NearbyFilterBar({
   viewSwitch = null,
 }) {
   const [query, setQuery] = useState('')
-  // null: ô hiện nhãn vị trí đang dùng; chuỗi: người dùng đang gõ tìm.
   const [typed, setTyped] = useState(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [draft, setDraft] = useState(filters)
   const suggestions = usePlaceSuggestions(query, focus)
   const credits = PLACE_CREDITS[suggestions.options.find((option) => option.type === 'place')?.ref.split(':')[0]]
-  // Đồng bộ bản nháp khi URL đổi (nút quay lại, mở rộng bán kính…).
   const [synced, setSynced] = useState(filters)
   if (synced !== filters) {
     setSynced(filters)
@@ -104,7 +100,6 @@ export default function NearbyFilterBar({
   ]
 
   const activeFilters = [filters.category, filters.salary, filters.remote].filter(Boolean).length
-  // Ngành nghề, lương, từ xa: trên hàng lọc (máy tính) hoặc trong bảng trượt (điện thoại).
   const fields = (
     <>
       <Select
@@ -133,7 +128,6 @@ export default function NearbyFilterBar({
 
   return (
     <section className="nearby-filter" aria-label={m.candidate_nearby_title()}>
-      {/* Một ô vị trí: gõ tìm phường/xã, địa chỉ; nút ngắm bên phải điền vị trí hiện tại vào ô. */}
       <div className="nearby-filter__origin">
         <Autocomplete
           size="lg"
@@ -185,7 +179,6 @@ export default function NearbyFilterBar({
       </div>
       {geoError && <p className="nearby-filter__error" role="alert">{GEO_ERROR_MESSAGES[geoError]?.()}</p>}
       {compact ? (
-        // Điện thoại: một hàng — bán kính, nút mở bộ lọc phụ, chuyển danh sách/bản đồ.
         <div className="nearby-filter__compact">
           <Select
             className="nearby-filter__radius-select"

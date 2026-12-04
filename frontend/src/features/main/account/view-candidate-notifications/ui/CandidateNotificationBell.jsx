@@ -53,7 +53,6 @@ function SettingsIconLink({ onClick }) {
   )
 }
 
-/** Mốc giờ trong nhóm ngày: trong vài giờ gần đây ghi "x phút trước", còn lại chỉ ghi giờ (ngày đã ở tiêu đề nhóm). */
 function timeLabel(value, now) {
   return now - new Date(value).getTime() < 6 * HOUR_MS ? formatTimeAgo(value, now) : formatClockTime(value)
 }
@@ -110,15 +109,9 @@ function NotificationList({ notifications, mobile, onOpen, emptyHint }) {
   ))
 }
 
-/**
- * Danh sách thông báo nhúng thẳng trong trang (tab Thông báo của ProCV Connect trên mobile).
- * `notifications` lấy từ `useCandidateNotifications({ open: true })` do trang giữ để badge và
- * danh sách dùng chung một lần đăng ký realtime. `label`: nhãn phạm vi (icon + chữ) ở đầu danh sách.
- */
 export function CandidateNotificationFeed({ notifications, emptyHint, label }) {
   return (
     <section className="flex min-h-0 flex-col">
-      {/* Tiêu đề "Thông báo" đã nằm ở thanh trên của trang; ở đây chỉ còn số mới và thao tác. */}
       <div className="flex min-h-12 items-center justify-between gap-2 px-4 py-2">
         <span className="flex min-w-0 flex-wrap items-center gap-2">
           {label && (
@@ -143,7 +136,6 @@ export function CandidateNotificationFeed({ notifications, emptyHint, label }) {
   )
 }
 
-/** Chuông thông báo ứng viên: popover trên desktop, tấm trượt từ đáy trên mobile. */
 export default function CandidateNotificationBell() {
   const [open, setOpen] = useState(false)
   const mobile = useMediaQuery('(max-width: 767.98px)')
@@ -167,7 +159,6 @@ export default function CandidateNotificationBell() {
       <LineIcon name="bell" strokeWidth={1.8} />
     </button>
   )
-  // Số chưa đọc đặt cạnh nút (không bọc nút) để Popover gắn thẳng vào nút bấm.
   const withCount = (control) => (
     <span className="relative inline-flex">
       {control}

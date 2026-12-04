@@ -117,10 +117,6 @@ def cv_signals(cv, preference):
     )
     title_position = _position_from_cv_title(cv.title)
 
-    # This endpoint explains matches for the CV that was just saved. Its own
-    # position/headline must therefore override broad or stale account-level
-    # preferences. Preferences become the fallback only when the CV carries no
-    # usable position signal.
     if cv.position_id:
         category_ids = {cv.position_id}
         position_labels = [cv.position.name]
@@ -152,8 +148,6 @@ def cv_signals(cv, preference):
         'position_reason': _('Khớp vị trí trên CV'),
         'focus_keyword': focus_keyword,
         **_preference_values(preference),
-        # Số năm kinh nghiệm tính từ chính CV (cùng enum với JD) được ưu tiên như
-        # vị trí; CV chưa có mục kinh nghiệm thì dùng khai báo của ứng viên.
         **(
             {'experience_level': cv.experience_years}
             if cv.experience_years and cv.experience_years != Job.ExperienceYears.NONE

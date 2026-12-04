@@ -26,7 +26,6 @@ from paths import JD_IMPORT_MAP, JD_INPUT, REPO_ROOT, SKILL_MERGE
 
 SHEET_NAME = 'JD'
 EXAMPLE_PREFIX = 'VD'
-# Tiêu đề cột trong Excel → khóa gửi cho lệnh `import_job_postings`.
 TEXT_COLUMNS = {
     'Mã tin': 'code',
     'Link nguồn': 'source_url',
@@ -48,7 +47,7 @@ TEXT_COLUMNS = {
     'Quyền lợi': 'benefits',
     'Ghi chú': 'note',
 }
-SOURCE_KEYS = ('source_url', 'source_site', 'collected_on', 'language', 'source_company', 'source_deadline')  # fmt: skip
+SOURCE_KEYS = ('source_url', 'source_site', 'collected_on', 'language', 'source_company', 'source_deadline')
 
 
 def cell_text(value):
@@ -81,8 +80,6 @@ def read_rows(path):
             continue
         row = {key: cell_text(cells.get(header)) for header, key in TEXT_COLUMNS.items()}
         row['collected_on'] = cell_text(cells.get('Ngày lấy'))
-        # Cột bổ sung, không bắt buộc có trong tệp. Hạn nộp gốc chỉ lưu để trích dẫn:
-        # hệ thống đặt hạn riêng để tin còn hiển thị suốt thời gian thực nghiệm.
         row['source_deadline'] = cell_text(cells.get('Hạn nộp hồ sơ'))
         row['address_detail'] = cell_text(cells.get('Địa chỉ làm việc'))
         row['work_schedule_note'] = cell_text(cells.get('Thời gian làm việc'))
@@ -166,7 +163,7 @@ def fold(name):
 
 def release_missing_companies(rows):
     """Bỏ trống công ty demo không còn đăng được tin; trả {tên công ty: số tin}."""
-    available = {fold(name) for name in run_import([], apply=False, create_skills=False)['publisher_companies']}  # fmt: skip
+    available = {fold(name) for name in run_import([], apply=False, create_skills=False)['publisher_companies']}
     released = {}
     for row in rows:
         if row['company'] and fold(row['company']) not in available:

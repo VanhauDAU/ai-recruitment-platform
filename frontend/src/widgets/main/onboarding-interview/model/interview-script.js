@@ -1,12 +1,6 @@
-// Kịch bản trò chuyện onboarding.
-//
-// Mỗi bước là một lượt hỏi của robot. `question` là nội dung bong bóng chat;
-// `answer` dựng đáp án của ứng viên thành một tin nhắn trong lịch sử hội thoại.
-
 import { EXPERIENCE_OPTIONS, normalizeDesiredPositionOthers } from '@/features/main/job/configure-job-preferences'
 import { getIntlLocale } from '@/shared/config/i18n'
 
-/** Câu trả lời mở đầu cuộc trò chuyện. */
 export const START_REPLY = 'Bắt đầu thôi!'
 
 function specializationNames(ids = [], catalog) {
@@ -111,7 +105,6 @@ function joinNames(items = [], moreNoun = '', limit = 2) {
   return rest > 0 ? `${head} cùng ${rest} ${moreNoun} khác` : head
 }
 
-/** Rút gọn số tiền tròn triệu cho câu tóm tắt. */
 export function salarySummary(amount) {
   const value = Number(amount)
   if (!Number.isFinite(value) || value < 1) return ''
@@ -119,7 +112,6 @@ export function salarySummary(amount) {
   return `${new Intl.NumberFormat(getIntlLocale()).format(value)} đồng`
 }
 
-/** Câu chốt cá nhân hoá, dựng từ chính nhu cầu vừa lưu. */
 export function buildReadyMessage(preference, user) {
   const customPositions = normalizeDesiredPositionOthers(
     preference?.desired_position_others ?? preference?.desired_position_other,

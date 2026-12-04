@@ -45,7 +45,6 @@ class ApplySkillMergeTests(TestCase):
                 'conflicts': [],
             },
         )
-        # Tin ghi theo cách viết khác vẫn về đúng kỹ năng chuẩn.
         self.assertEqual(skills_by_names(['Excel nâng cao'])['excel nâng cao'].name, 'Excel')
 
     def test_running_twice_changes_nothing(self):
@@ -84,7 +83,6 @@ class ApplySkillMergeTests(TestCase):
             ['AI', 'AI'],
         )
         self.assertEqual((report['aliases_split'], report['skills_created']), (1, 2))
-        # Tin ghi "PyTorch" giờ về kỹ năng PyTorch, không về Deep Learning.
         self.assertEqual(skills_by_names(['PyTorch'])['pytorch'].name, 'PyTorch')
         self.assertEqual(
             apply_skill_merge({'split': {'Deep Learning': ['PyTorch']}})['aliases_split'], 0
@@ -107,7 +105,6 @@ class ApplySkillMergeTests(TestCase):
 
         skill.refresh_from_db()
         self.assertEqual((skill.name, skill.aliases), ('Logistics', ['logistic']))
-        # Chỉ khác chữ hoa thì không cần thêm tên gọi khác.
         self.assertEqual(Skill.objects.get(name='Photoshop').aliases, [])
         self.assertEqual(report['skills_renamed'], 2)
         self.assertEqual(

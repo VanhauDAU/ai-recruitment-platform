@@ -23,10 +23,8 @@ function renderModal(props) {
   return { onClose }
 }
 
-// Ngày 15 của tháng sau: luôn ở tương lai, qua đúng lịch của DatePicker.
 async function pickNextMonthDay(user) {
   await user.click(screen.getByLabelText('Ngày'))
-  // Lịch tải lười cùng react-day-picker: lần đầu chậm hơn mặc định 1 giây.
   await screen.findByRole('grid', {}, { timeout: 5000 })
   await user.click(screen.getByRole('button', { name: /next month|tháng sau|tháng tiếp/i }))
   const day = within(await screen.findByRole('grid')).getAllByRole('button').find((button) => button.textContent === '15')
@@ -52,7 +50,6 @@ describe('ScheduleInterviewModal', () => {
     await pickNextMonthDay(user)
     fireEvent.change(screen.getByLabelText('Giờ bắt đầu'), { target: { value: '10:30' } })
     await user.type(screen.getByLabelText('Địa điểm'), 'Tầng 5')
-    // Bộ chọn đồng nghiệp đóng sẵn; mở ra mới thấy danh sách.
     expect(screen.queryByLabelText('Lan')).toBeNull()
     await user.click(await screen.findByRole('button', { name: /Chọn đồng nghiệp \(2 người\)/ }))
     await user.click(screen.getByLabelText('Lan'))
@@ -116,7 +113,6 @@ describe('ScheduleInterviewModal', () => {
     })
 
     expect(screen.getByLabelText('Ngày')).toBeDisabled()
-    // Hộp thoại đưa focus vào trong sau một nhịp; chờ xong rồi mới gõ.
     await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement))
     const link = screen.getByLabelText('Link họp trực tuyến')
     await user.clear(link)

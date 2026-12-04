@@ -9,7 +9,6 @@ const EMPLOYER_COMPLIANCE_BLOCKERS = new Set([
   'dpa_outdated',
 ])
 
-/** Thanh quyết định dính đầu nội dung: trạng thái, lý do chặn công khai (một dòng) và thao tác. */
 export default function AdminJobDecisionDock({ job }) {
   const blockedReasons = job.blocked_reasons || []
   const hint = blockedReasons.length

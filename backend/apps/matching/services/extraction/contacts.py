@@ -20,11 +20,21 @@ from ...domain.links import (
 )
 
 MAX_CONTACTS = 8
-# Thứ tự hiển thị: cách liên lạc trước, rồi hồ sơ nghề nghiệp, mạng xã hội, website.
 KIND_ORDER = (
-    'email', 'phone', 'linkedin', 'github', 'gitlab', 'behance', 'dribbble',
-    'facebook', 'instagram', 'tiktok', 'youtube', 'x', WEBSITE,
-)  # fmt: skip
+    'email',
+    'phone',
+    'linkedin',
+    'github',
+    'gitlab',
+    'behance',
+    'dribbble',
+    'facebook',
+    'instagram',
+    'tiktok',
+    'youtube',
+    'x',
+    WEBSITE,
+)
 
 
 def _email(value):
@@ -69,7 +79,6 @@ def _from_line(line, *, contact_section):
         for url in find_links(line)
         if is_profile_link(url) or (contact_section and link_kind(url) == WEBSITE)
     ]
-    # Chữ số trong đường dẫn ("linkedin.com/in/an-123456789") không phải số điện thoại.
     for kind, value in contact_matches(URL.sub(' ', line)):
         if kind == 'email':
             found.append(_email(value))

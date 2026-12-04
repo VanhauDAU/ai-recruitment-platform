@@ -6,8 +6,6 @@ import { m } from '@/shared/config/i18n'
 export default function EmailVerificationBanner({ verificationPath }) {
   const { user } = useSession()
 
-  // `provider` không còn có trong dữ liệu user từ API. Tài khoản OAuth đã được
-  // backend đánh dấu xác thực khi đăng nhập, nên chỉ cần dựa vào trạng thái này.
   if (!user || user.email_verified) return null
 
   return (

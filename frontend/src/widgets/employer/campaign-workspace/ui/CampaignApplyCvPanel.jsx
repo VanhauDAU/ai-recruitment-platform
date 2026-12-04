@@ -29,7 +29,6 @@ import DataTable from '@/shared/ui/data-table/DataTable'
 import { FilterChips, Panel, Toolbar } from '@/shared/ui/layout'
 
 const PAGE_SIZE = 10
-// Sắp xếp theo tiêu đề cột ↔ `ordering` của API (mặc định mới nộp trước).
 const TABLE_ORDERING = { newest: '-applied', oldest: 'applied', name: 'name', ai_match: '-ai_match' }
 function apiOrdering(next, current) {
   if (next === 'name') return 'name'
@@ -37,10 +36,8 @@ function apiOrdering(next, current) {
   if (next === 'ai_match' || next === '-ai_match') return 'ai_match'
   return 'newest'
 }
-// Bộ lọc trên URL (giữ khi quay lại) và cũng là query của trang Hồ sơ ứng tuyển.
 const FILTER_KEYS = ['job', 'status', 'scope', 'q']
 
-/** Trang Hồ sơ ứng tuyển của chiến dịch với đúng bộ lọc đang xem; có `application` thì mở sẵn hồ sơ đó. */
 function workspacePath(publicId, filters, ordering, application) {
   const params = new URLSearchParams({ campaign: publicId })
   FILTER_KEYS.forEach((key) => filters[key] && params.set(key, filters[key]))
@@ -94,11 +91,6 @@ function columns(detailPath, rankingEnabled) {
   ].filter(Boolean)
 }
 
-/**
- * Tab CV ứng tuyển: hồ sơ mới nhất của chiến dịch, lọc theo tin/trạng thái/phạm vi, sắp xếp ở
- * tiêu đề cột; bộ lọc nằm trên URL. Bấm dòng mở hồ sơ trong trang Hồ sơ ứng tuyển (không dựng lại
- * danh sách hồ sơ), mang theo bộ lọc để danh sách bên đó khớp với danh sách đang xem.
- */
 export default function CampaignApplyCvPanel({ publicId }) {
   const navigate = useNavigate()
   const rankingEnabled = useSiteSettings().settings.ai_application_ranking_enabled === true
@@ -140,7 +132,6 @@ export default function CampaignApplyCvPanel({ publicId }) {
         start={<SearchInput value={list.search} onChange={list.setSearch} placeholder={m.employer_campaign_cv_search_placeholder()} aria-label={m.employer_campaign_cv_search_placeholder()} />}
         end={(
           <>
-            {/* "Xuất danh sách CV" xuất cả bộ lọc ở server; nút ở đây chỉ tải lại và in trang đang xem. */}
             <DataActions
               rows={applicationsQuery.data?.results}
               columns={RECRUITER_APPLICATION_PRINT_COLUMNS}

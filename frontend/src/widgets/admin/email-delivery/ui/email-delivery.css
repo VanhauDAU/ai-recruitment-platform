@@ -1,4 +1,3 @@
-/* Trang Email của cổng quản trị (chunk lazy). */
 .ed-top { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
 .ed-card { border: 1px solid var(--ds-line); border-radius: 0.75rem; padding: 0.875rem 1rem; background: var(--ds-surface); display: grid; gap: 0.25rem; align-content: start; }
 .ed-card--budget { grid-column: span 2; }

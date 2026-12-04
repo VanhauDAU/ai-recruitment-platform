@@ -80,7 +80,6 @@ class FlashBadgeCriterionSerializer(serializers.Serializer):
         choices=['enough_applications', 'response_rate', 'recent_activity', 'no_overdue']
     )
     met = serializers.BooleanField()
-    # Số (hồ sơ, phần trăm) hoặc thời điểm quyết định gần nhất, tùy tiêu chí.
     value = serializers.JSONField(allow_null=True)
     target = serializers.IntegerField()
 
@@ -307,5 +306,4 @@ class AdminQueueSummarySerializer(serializers.Serializer):
     generated_at = serializers.DateTimeField()
     queues = AdminDashboardQueueSerializer(many=True)
     knowledge_review_overdue = serializers.IntegerField()
-    # Chỉ có với superuser: cảnh báo bảo mật đang mở / mức cao.
     security_alerts = AdminBadgeCountSerializer(required=False)

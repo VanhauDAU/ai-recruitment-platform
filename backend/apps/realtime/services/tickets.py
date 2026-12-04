@@ -27,7 +27,6 @@ class SocketIdentity:
     user_id: int
     sid: str
     auth_revision: int
-    # Decides whether the socket also joins the admin group; re-checked with the session.
     is_admin: bool = False
 
 
@@ -74,7 +73,6 @@ def identity_is_authorized(identity):
 def _is_authorized(user, identity):
     return (
         is_account_accessible(user)
-        # A role change must not leave the socket in (or out of) the admin group.
         and user.is_admin_role == identity.is_admin
         and is_session_live(sid=identity.sid, user=user, auth_revision=identity.auth_revision)
     )

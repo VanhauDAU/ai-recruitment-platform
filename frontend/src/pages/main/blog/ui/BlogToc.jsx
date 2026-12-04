@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { ChevronDownIcon } from 'lucide-react'
-// Gắn số thứ tự kiểu 1. / 1.1 cho heading: h2 tăng số chính, h3 tăng số phụ.
 function numberToc(toc) {
   let major = 0
   let minor = 0
@@ -15,8 +14,6 @@ function numberToc(toc) {
   })
 }
 
-// Mục lục sinh từ heading của bài: đánh số rõ ràng, bấm cuộn tới mục, thu gọn
-// mở rộng bằng animation grid-rows cho mượt.
 export default function BlogToc({ toc, collapsible = true, onNavigate }) {
   const [open, setOpen] = useState(true)
   const numbered = useMemo(() => numberToc(toc || []), [toc])

@@ -18,10 +18,6 @@ const ROLES = {
   idle: { label: () => m.employer_campaign_plan_role_idle(), tone: 'neutral' },
 }
 
-/**
- * Tab Tin tuyển dụng của chiến dịch chưa chạy: tin sẽ đăng/gắn khi kích hoạt, tin đã chạy và tin
- * nháp đã bỏ ra khỏi kế hoạch. Sửa tin, sửa hạn nộp, bỏ hoặc đưa lại vào kế hoạch ngay tại đây.
- */
 export default function CampaignLaunchJobs({ campaign, overview, onAddJob }) {
   const here = useCurrentUrl()
   const selection = useLaunchSelection(campaign.public_id, {

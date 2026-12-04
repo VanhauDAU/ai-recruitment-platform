@@ -16,7 +16,6 @@ function SalaryTooltip({ active, payload }) {
   )
 }
 
-/** Cột số tin theo khoảng lương công khai; tin thỏa thuận ghi riêng dưới biểu đồ. */
 export default function SalaryChart({ bands }) {
   return (
     <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 360, height: 200 }}>

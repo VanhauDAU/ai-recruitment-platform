@@ -9,7 +9,6 @@ import { useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
 import { getActionCopy, toPayload } from './editor-options'
 
-/** Gộp lỗi kiểm tra thành một thông báo: một lỗi thì nói thẳng, nhiều lỗi thì liệt kê. */
 function notifyInvalid(errors) {
   const messages = [...new Set(errors.map((error) => error?.message).filter(Boolean))]
   if (messages.length === 1) toast.error(messages[0], { duration: 5000 })
@@ -17,11 +16,6 @@ function notifyInvalid(errors) {
   else toast.error('Vui lòng kiểm tra lại các trường bắt buộc.', { duration: 5000 })
 }
 
-/**
- * Luồng biên tập ngoài tự lưu: tạo bản nháp từ form mới, và các thao tác xuất bản / gỡ / khôi phục /
- * hủy bản nháp qua hộp xác nhận (gỡ bài bắt buộc lý do). Trước khi xuất bản phải hợp lệ; có thay
- * đổi chưa lưu thì lưu trước.
- */
 export function useBlogPostWorkflow({ form, publicId, post, autosave }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -30,7 +24,6 @@ export function useBlogPostWorkflow({ form, publicId, post, autosave }) {
 
   const validate = async () => {
     const valid = await form.trigger(undefined, { shouldFocus: true })
-    // `form.formState` là ảnh chụp của lần render trước; getFieldState đọc lỗi vừa kiểm tra.
     if (!valid) notifyInvalid(Object.keys(form.getValues()).map((name) => form.getFieldState(name).error))
     return valid
   }

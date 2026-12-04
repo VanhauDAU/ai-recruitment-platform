@@ -7,8 +7,6 @@ const NOTES = {
   unavailable: 'CV từ tệp tải lên sẽ hiện sau khi phân tích xong.',
 }
 
-// Bản xem trước của lựa chọn hiện tại. Màu chủ đạo áp phía client nên đổi màu
-// tức thì, không gọi lại API; bản cũ mờ nhẹ trong lúc tải bản mới.
 export default function CvSourcePreview({ preview, themeColor }) {
   const document = useMemo(() => {
     if (!preview.document) return null

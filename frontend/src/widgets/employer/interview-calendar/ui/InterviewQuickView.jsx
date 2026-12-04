@@ -13,14 +13,6 @@ const DESCRIPTIONS = {
   company: m.interview_quick_company,
 }
 
-/**
- * View of an interview for those who do not own the application: a colleague invited to
- * interview, or the company owner looking at a member's
- * calendar. They join the call, save it to their calendar, end it early and score it
- * (`autoReview` opens their scorecard); the hiring decision stays with the organizer.
- * `renderCv(interview)` (composed by the page): interviewers read the
- * submitted CV and its extracted profile beside the round while it is live.
- */
 export default function InterviewQuickView({ interview, autoReview = false, renderCv, onClose }) {
   const download = useMutation({
     mutationFn: () => downloadInterviewCalendar('employer', interview.public_id),

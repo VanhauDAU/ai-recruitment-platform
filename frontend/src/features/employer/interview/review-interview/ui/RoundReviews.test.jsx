@@ -70,7 +70,6 @@ describe('RoundReviewsSummary', () => {
     api.getInterviewReviews.mockResolvedValue(board())
     renderUi(<RoundReviewsSummary interview={INTERVIEW} roundLabel="Vòng 1" />)
 
-    // Thẻ vòng: ba ô có nhãn (đã chấm, điểm trung bình, đề xuất); chi tiết ở popup.
     expect(await screen.findByText('1/4 người')).toBeInTheDocument()
     expect(screen.getByText('Nên tuyển · 1')).toBeInTheDocument()
     expect(screen.queryByText('Nắm vững Django')).not.toBeInTheDocument()
@@ -78,14 +77,12 @@ describe('RoundReviewsSummary', () => {
     const dialog = await openDetails(user)
     expect(await within(dialog).findByText('Nắm vững Django')).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Người chấm (4)' }))
-    // Mỗi người chấm có vai trò · chức danh và email/link để không nhầm người trùng tên.
     const lan = within(dialog).getByText('Lan').closest('li')
     expect(lan).toHaveTextContent('Tech lead')
     expect(lan).toHaveTextContent('lan@example.com')
     const me = within(dialog).getByText(/Hậu/).closest('li')
     expect(me).toHaveTextContent('bạn')
     expect(within(me).queryByRole('button', { name: 'Nhắc' })).not.toBeInTheDocument()
-    // Link của đồng nghiệp sao chép lại được bất cứ lúc nào.
     const mai = within(dialog).getByText('Mai').closest('li')
     expect(mai).toHaveTextContent('Đồng nghiệp · link cá nhân · HR')
     expect(within(mai).getByRole('button', { name: 'Sao chép link' })).toBeInTheDocument()

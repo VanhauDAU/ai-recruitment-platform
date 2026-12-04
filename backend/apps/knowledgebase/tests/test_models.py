@@ -29,7 +29,6 @@ class KnowledgebaseFoundationTests(TestCase):
     def test_reference_help_content_is_public_in_every_category(self):
         articles = KnowledgeArticle.objects.all()
 
-        # 7 bài trợ giúp gốc + Điều khoản sử dụng và Chính sách quyền riêng tư.
         self.assertEqual(articles.count(), 9)
         self.assertEqual(articles.values('category_id').distinct().count(), 8)
         self.assertFalse(articles.filter(published_revision__isnull=True).exists())

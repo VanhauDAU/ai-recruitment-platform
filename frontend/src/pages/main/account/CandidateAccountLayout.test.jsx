@@ -77,7 +77,6 @@ describe('CandidateAccountLayout', () => {
     expect(toggle).not.toBeChecked()
     fireEvent.click(toggle)
 
-    // Bật phải qua popup đồng ý; chưa xác nhận thì chưa gọi API.
     expect(await screen.findByText('Xác nhận bật Gợi ý việc làm')).toBeInTheDocument()
     expect(updateAiRecommendation).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận' }))

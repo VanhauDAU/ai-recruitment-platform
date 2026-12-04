@@ -30,7 +30,6 @@ function CalendarButton({ interview }) {
   return <Button variant="ghost" loading={download.isPending} onClick={() => download.mutate()}>{m.interview_add_to_calendar()}</Button>
 }
 
-/** One interview with the company, its answer buttons, the call link and a calendar file. */
 function InterviewItem({ interview, focused }) {
   const ref = useRef(null)
   useEffect(() => {
@@ -73,7 +72,6 @@ function InterviewItem({ interview, focused }) {
   )
 }
 
-/** "Lịch phỏng vấn" trong tài khoản ứng viên: sắp tới / đã qua, trả lời ngay tại thẻ. */
 export default function InterviewSchedule() {
   const [searchParams, setSearchParams] = useSearchParams()
   const when = searchParams.get('when') === 'past' ? 'past' : 'upcoming'

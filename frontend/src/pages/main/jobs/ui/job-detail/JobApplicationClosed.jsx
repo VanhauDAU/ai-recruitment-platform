@@ -7,7 +7,6 @@ function showRelatedJobs() {
   else window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' })
 }
 
-/** Shown in place of the apply button once the employer stopped recruiting. */
 export default function JobApplicationClosed({ compact = false, className = '', onShowRelated = showRelatedJobs }) {
   return (
     <div className={`job-closed${compact ? ' job-closed--compact' : ''} ${className}`}>

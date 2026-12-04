@@ -1,7 +1,5 @@
 import { m } from '@/shared/config/i18n'
 
-// Trạng thái duyệt của giấy tờ NTD (giấy phép, ủy quyền, định danh, văn bản DLCN).
-// `setLabel`: nhãn tóm tắt cả bộ hồ sơ khi một tệp trong bộ chưa đạt.
 export const DOCUMENT_STATUS = {
   pending: { tone: 'info', label: () => m.employer_account_docs_status_pending() },
   changes_requested: {

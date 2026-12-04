@@ -12,7 +12,6 @@ const key = conversationKeys.messages('candidate', 'c1')
 const message = { public_id: 'm1', seq: 2, my_reaction: '👍', peer_reaction: '' }
 
 function setup() {
-  // gcTime mặc định: cache luồng không có observer vẫn còn để đọc lại.
   const client = new QueryClient()
   client.setQueryData(key, { messages: [{ public_id: 'm0', seq: 1 }, message], hasMore: false })
   const { result } = renderHook(() => useMessageReaction('candidate', 'c1'), {

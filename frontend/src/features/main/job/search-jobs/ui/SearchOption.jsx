@@ -2,7 +2,6 @@ import { highlightParts } from '../lib/highlight'
 
 const OPTION_CLASS = 'group flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-gray-50 data-[active=true]:bg-[var(--brand-primary-soft)]'
 
-/** Một lựa chọn duyệt được bằng bàn phím (xem use-option-navigation). */
 export function SearchOption({ id, className = '', children, ...props }) {
   return (
     <button type="button" id={`search-option-${id}`} role="option" aria-selected="false" data-search-option="" className={`${OPTION_CLASS} ${className}`} {...props}>

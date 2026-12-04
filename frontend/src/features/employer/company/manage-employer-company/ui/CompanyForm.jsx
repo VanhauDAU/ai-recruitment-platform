@@ -20,11 +20,6 @@ import CompanyLegalPanel from './CompanyLegalPanel'
 import CompanyLogoPanel from './CompanyLogoPanel'
 import { SensitiveChangeDialog, TradeNameProofDialog } from './CompanyProofDialogs'
 
-/**
- * Form công ty: tạo mới (chưa liên kết) hoặc gửi yêu cầu cập nhật công ty đang liên kết
- * (`company`, kèm `pendingRequest` khi sửa tiếp yêu cầu đang mở). Đổi tên đăng ký/mã số thuế mở
- * hộp thoại lý do + giấy tờ trước khi gửi. `notice` thay thông báo đầu form (lỗi đồng bộ).
- */
 export default function CompanyForm({ catalogs, industries, disabled, company = null, pendingRequest = null, canManageMedia = true, notice, onCompleted, onCancel }) {
   const isEdit = Boolean(company)
   const pendingChanges = pendingRequest?.changes
@@ -62,7 +57,6 @@ export default function CompanyForm({ catalogs, industries, disabled, company = 
     save.mutate({ values: formValues })
   })
 
-  // Quản trị viên trả lại giấy tờ: mở thẳng ô thay thế đúng loại.
   function openRequestedDocuments() {
     if (documents.some((document) => document.doc_type === 'trade_name_proof')) {
       setDialog('trade')
@@ -123,7 +117,6 @@ export default function CompanyForm({ catalogs, industries, disabled, company = 
           </Button>
         </StickyActions>
       </form>
-      {/* Hộp thoại nằm ngoài <form>: sự kiện submit của form trong hộp thoại không nổi lên form chính. */}
       {isEdit && (
         <SensitiveChangeDialog
           open={dialog === 'sensitive'}

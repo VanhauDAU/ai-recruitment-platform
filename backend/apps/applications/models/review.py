@@ -34,7 +34,6 @@ class ApplicationReviewLink(models.Model):
         blank=True,
         related_name='review_links',
     )
-    # Đồng nghiệp cùng công ty nhận link (thông báo trong ProCV + email); trống: người ngoài.
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -43,7 +42,6 @@ class ApplicationReviewLink(models.Model):
         related_name='application_review_links',
     )
     reviewer_name = models.CharField(max_length=120)
-    # Optional: the system emails the link (and one reminder) when present.
     email = models.EmailField(blank=True)
     message = models.TextField(blank=True)
     token_hash = models.CharField(max_length=64, unique=True, editable=False)
@@ -104,11 +102,9 @@ class ApplicationReview(models.Model):
         blank=True,
         related_name='reviews',
     )
-    # MEMBER: the company member who scored. PROXY: the recruiter who typed it in.
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name='+'
     )
-    # PROXY only: who actually gave the feedback (link reviews use the link's name).
     reviewer_name = models.CharField(max_length=120, blank=True)
     recommendation = models.CharField(max_length=20, choices=Recommendation.choices)
     rating = models.PositiveSmallIntegerField(null=True, blank=True)
@@ -134,13 +130,11 @@ class ApplicationReview(models.Model):
                 ),
                 name='chk_application_review_source',
             ),
-            # One scorecard per member per round.
             models.UniqueConstraint(
                 fields=['interview', 'author'],
                 condition=Q(source='member'),
                 name='uniq_interview_member_review',
             ),
-            # One screening scorecard per recruiter per application.
             models.UniqueConstraint(
                 fields=['application', 'author'],
                 condition=Q(source='member', interview__isnull=True),

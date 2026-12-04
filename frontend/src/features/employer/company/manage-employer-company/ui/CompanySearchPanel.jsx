@@ -32,7 +32,6 @@ function CompanyCard({ company, joining, disabled, onSelect }) {
   )
 }
 
-/** Tìm hồ sơ công ty có sẵn (mặc định: công ty mới tạo) và gửi yêu cầu tham gia. */
 export default function CompanySearchPanel({ onLinked, onCreateInstead }) {
   const [input, setInput] = useState('')
   const [query, setQuery] = useState('')

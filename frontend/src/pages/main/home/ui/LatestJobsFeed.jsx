@@ -71,7 +71,6 @@ function Mascot() {
   )
 }
 
-// Cột trái MarketStats: mascot + danh sách việc mới trượt vào theo chu kỳ.
 export default function LatestJobsFeed({ jobs, enabled }) {
   const feed = useLatestJobsFeed(jobs, enabled)
   const navigate = useNavigate()

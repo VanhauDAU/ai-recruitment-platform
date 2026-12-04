@@ -59,9 +59,7 @@ MAX_REQUIREMENTS_PER_JOB = 8
 COPY_JACCARD = 0.5
 DEV_SHARE = 0.1
 PIPELINE_NEGATIVES = 2
-# Số câu CV thật lấy cho mỗi câu yêu cầu, theo nhãn (xem `cv_evidence_rows`).
 CV_MET, CV_PARTIAL, CV_UNMET = 3, 1, 3
-# Nhóm kỹ năng không được đếm (như `apps.skills.domain.UNCOUNTED_GROUPS` ở backend).
 UNCOUNTED_GROUPS = ('Phẩm chất cá nhân', 'Tên vị trí')
 RESPONSE_SCHEMA = {
     'type': 'object',
@@ -90,39 +88,36 @@ def is_vietnamese(text):
 
 def requirement_pool():
     """[{id, job, group, text}] câu yêu cầu loại `skill` của tin ngoài tập vàng và VietJobs."""
-    codes = {value['job_public_id']: code for code, value in json.loads(JD_IMPORT_MAP.read_text(encoding='utf-8')).items()}  # fmt: skip
+    codes = {value['job_public_id']: code for code, value in json.loads(JD_IMPORT_MAP.read_text(encoding='utf-8')).items()}
     groups = {job['code']: job['group'] for job in load_jobs()}
     pool = []
     for row in map(json.loads, (PROFILES_DIR / 'jd.jsonl').read_text(encoding='utf-8').splitlines()):
         code = codes.get(row['job_public_id'])
         if code is None or code in GOLD:
             continue
-        skills = [item['text'] for item in row.get('requirements', []) if item['kind'] == 'skill' and len(item['text'].split()) >= MIN_WORDS]  # fmt: skip
+        skills = [item['text'] for item in row.get('requirements', []) if item['kind'] == 'skill' and len(item['text'].split()) >= MIN_WORDS]
         for index, text in enumerate(skills[:MAX_REQUIREMENTS_PER_JOB]):
             pool.append({'id': f'{code}-{index}', 'job': code, 'group': groups.get(code, ''), 'text': text})
     frame = pd.read_csv(PUBLIC_DIR / 'vietjobs' / 'VietJobs.csv').dropna(subset=['requirements_text'])
     frame = frame.drop_duplicates(subset=['requirements_text']).sample(VIETJOBS_JOBS, random_state=SEED)
-    items = [{'id': f'VJ-{index}', 'kind': 'job', 'title': row.job_title, 'description': '', 'requirements': row.requirements_text} for index, row in enumerate(frame.itertuples())]  # fmt: skip
+    items = [{'id': f'VJ-{index}', 'kind': 'job', 'title': row.job_title, 'description': '', 'requirements': row.requirements_text} for index, row in enumerate(frame.itertuples())]
     categories = {f'VJ-{index}': row.category for index, row in enumerate(frame.itertuples())}
     payload = ''.join(json.dumps(item, ensure_ascii=False) + '\n' for item in items)
     result = subprocess.run(
         ['docker', 'compose', 'exec', '-T', 'backend', 'python', 'manage.py', 'matching_export_dataset', 'texts'],
         input=payload, capture_output=True, text=True, cwd=REPO_ROOT, check=True,
-    )  # fmt: skip
+    )
     for row in map(json.loads, result.stdout.splitlines()):
-        skills = [item['text'] for item in row.get('requirements', []) if item['kind'] == 'skill' and len(item['text'].split()) >= MIN_WORDS]  # fmt: skip
+        skills = [item['text'] for item in row.get('requirements', []) if item['kind'] == 'skill' and len(item['text'].split()) >= MIN_WORDS]
         for index, text in enumerate(skills[:MAX_REQUIREMENTS_PER_JOB]):
-            pool.append({'id': f'{row["id"]}-{index}', 'job': row['id'], 'group': f'vj:{categories[row["id"]]}', 'text': text})  # fmt: skip
+            pool.append({'id': f'{row["id"]}-{index}', 'job': row['id'], 'group': f'vj:{categories[row["id"]]}', 'text': text})
     return pool
 
 
-# Động từ mở đầu do script chọn ngẫu nhiên từ cùng một danh sách cho cả câu đạt và câu
-# gần đạt. Để mô hình tự chọn thì câu gần đạt luôn mở đầu "Tham gia", "Hỗ trợ": chữ mở
-# đầu lộ nhãn.
 OPENERS = {
     'tiếng Việt': ('Xây dựng', 'Triển khai', 'Thực hiện', 'Quản lý', 'Phụ trách', 'Thiết kế', 'Phân tích', 'Vận hành', 'Lập', 'Tham gia', 'Phối hợp', 'Chịu trách nhiệm'),
     'tiếng Anh': ('Built', 'Implemented', 'Delivered', 'Managed', 'Led', 'Designed', 'Analyzed', 'Operated', 'Prepared', 'Worked on', 'Coordinated', 'Handled'),
-}  # fmt: skip
+}
 
 
 def prompt_for(requirement, rng):
@@ -141,13 +136,12 @@ def call_model(model, prompt, seed):
     body = json.dumps({
         'model': model, 'messages': [{'role': 'user', 'content': prompt}], 'format': RESPONSE_SCHEMA,
         'stream': False, 'options': {'temperature': 0.7, 'seed': seed, 'num_ctx': 2048},
-    }).encode()  # fmt: skip
+    }).encode()
     request = urllib.request.Request(OLLAMA_URL, data=body, headers={'Content-Type': 'application/json'})
     with urllib.request.urlopen(request, timeout=300) as response:
         return json.loads(json.loads(response.read())['message']['content'])
 
 
-# CV thật không kể điều mình chưa làm; câu "chưa đáp ứng" có phủ định là dấu vết của máy sinh.
 _NEGATION = re.compile(r'(?<!\w)(?:không|chưa|chẳng|not|never|without|no)(?!\w)', re.IGNORECASE)
 _BULLET = re.compile(r'^\s*[-–—•*·]+\s*')
 
@@ -167,7 +161,7 @@ def rejection(requirement, written):
         ('chép lại câu yêu cầu', jaccard(requirement, written['met']) >= COPY_JACCARD),
         ('sai ngôn ngữ', is_vietnamese(written['met']) != is_vietnamese(requirement)
          or is_vietnamese(written['met_other']) == is_vietnamese(requirement)),
-    )  # fmt: skip
+    )
     return next((reason for reason, failed in checks if failed), None)
 
 
@@ -176,7 +170,7 @@ def generate(options):
     if options.limit:
         pool = pool[: options.limit]
     PAIRS_DIR.mkdir(parents=True, exist_ok=True)
-    done = {json.loads(line)['id'] for line in OUTPUT.read_text(encoding='utf-8').splitlines()} if OUTPUT.exists() else set()  # fmt: skip
+    done = {json.loads(line)['id'] for line in OUTPUT.read_text(encoding='utf-8').splitlines()} if OUTPUT.exists() else set()
     skipped, reasons = 0, Counter()
     with OUTPUT.open('a', encoding='utf-8') as output:
         for number, item in enumerate(pool):
@@ -193,7 +187,7 @@ def generate(options):
                 reason = rejection(item['text'], written)
                 reasons[reason] += reason is not None
                 if reason is None:
-                    output.write(json.dumps({**item, **{key: written[key].strip() for key in RESPONSE_SCHEMA['required']}}, ensure_ascii=False) + '\n')  # fmt: skip
+                    output.write(json.dumps({**item, **{key: written[key].strip() for key in RESPONSE_SCHEMA['required']}}, ensure_ascii=False) + '\n')
                     output.flush()
                     break
             else:
@@ -271,16 +265,13 @@ def cv_evidence_rows(written, named, rng):
                 groups['cv_unmet'].append(line)
         for source, label, limit in (('cv_met', 1.0, CV_MET), ('cv_partial', 0.5, CV_PARTIAL), ('cv_unmet', 0.0, CV_UNMET)):
             for line in rng.sample(sorted(set(groups[source])), min(limit, len(set(groups[source])))):
-                rows.append({'job': item['job'], 'requirement': item['text'], 'sentence': line, 'label': label, 'source': source})  # fmt: skip
+                rows.append({'job': item['job'], 'requirement': item['text'], 'sentence': line, 'label': label, 'source': source})
     return rows
 
 
 def pairs(options):
     rng = random.Random(SEED)
     written = [json.loads(line) for line in OUTPUT.read_text(encoding='utf-8').splitlines()]
-    # Chia train/dev theo tin trước khi ghép chéo, để một câu không nằm ở cả hai phần.
-    # Dev: mọi tin hiệu chỉnh (ngưỡng của sản phẩm sẽ chọn trên cặp thật của các tin này)
-    # cộng một phần ngẫu nhiên các tin còn lại.
     held_out = calibration_jobs()
     jobs = sorted({item['job'] for item in written} - held_out)
     rng.shuffle(jobs)
@@ -290,17 +281,14 @@ def pairs(options):
         by_group[(item['group'], item['job'] in dev_jobs)].append(item)
     rows = []
     for item in written:
-        rows.append({'job': item['job'], 'requirement': item['text'], 'sentence': item['met'], 'label': 1.0, 'source': 'met'})  # fmt: skip
-        rows.append({'job': item['job'], 'requirement': item['text'], 'sentence': item['met_other'], 'label': 1.0, 'source': 'met_other'})  # fmt: skip
-        rows.append({'job': item['job'], 'requirement': item['text'], 'sentence': item['near_miss'], 'label': 0.5, 'source': 'near_miss'})  # fmt: skip
-        # Ghép chéo: cả hai câu đáp ứng của yêu cầu này là âm với một yêu cầu khác cùng nhóm
-        # ngành và cùng phần train/dev. Câu ở ngôn ngữ còn lại cũng phải có đủ hai nhãn, không
-        # thì "câu tiếng Anh" trở thành dấu hiệu của nhãn dương.
+        rows.append({'job': item['job'], 'requirement': item['text'], 'sentence': item['met'], 'label': 1.0, 'source': 'met'})
+        rows.append({'job': item['job'], 'requirement': item['text'], 'sentence': item['met_other'], 'label': 1.0, 'source': 'met_other'})
+        rows.append({'job': item['job'], 'requirement': item['text'], 'sentence': item['near_miss'], 'label': 0.5, 'source': 'near_miss'})
         others = [other for other in by_group[(item['group'], item['job'] in dev_jobs)] if other['job'] != item['job']]
         for key, source in (('met', 'cross'), ('met_other', 'cross_other')):
             if others:
                 other = rng.choice(others)
-                rows.append({'job': other['job'], 'requirement': other['text'], 'sentence': item[key], 'label': 0.0, 'source': source})  # fmt: skip
+                rows.append({'job': other['job'], 'requirement': other['text'], 'sentence': item[key], 'label': 0.0, 'source': source})
 
     rows += cv_evidence_rows(written, skill_finder(), rng)
     sentences = train_cv_sentences()
@@ -309,11 +297,11 @@ def pairs(options):
         matrix = vectorizer.transform([text for _, text in sentences])
         for item in written:
             if item['group'].startswith('vj:'):
-                continue  # nhóm ngành của VietJobs không so được với nhóm của tin thật
+                continue
             scores = (matrix @ vectorizer.transform([item['text']]).T).toarray().ravel()
             ranked = [index for index in scores.argsort()[::-1] if sentences[index][0] != item['group']]
             for index in ranked[:PIPELINE_NEGATIVES]:
-                rows.append({'job': item['job'], 'requirement': item['text'], 'sentence': sentences[index][1], 'label': 0.0, 'source': 'pipeline'})  # fmt: skip
+                rows.append({'job': item['job'], 'requirement': item['text'], 'sentence': sentences[index][1], 'label': 0.0, 'source': 'pipeline'})
 
     train = [row for row in rows if row['job'] not in dev_jobs]
     dev = [row for row in rows if row['job'] in dev_jobs]
@@ -322,7 +310,6 @@ def pairs(options):
             for row in part:
                 output.write(json.dumps(row, ensure_ascii=False) + '\n')
 
-    # Kiểm tra "chỉ nhìn câu CV": dương (1) với âm (0), bỏ mức 0,5.
     binary = [row for row in rows if row['label'] != 0.5]
     split = [row['job'] in dev_jobs for row in binary]
     fit_rows = [row for row, is_dev in zip(binary, split, strict=True) if not is_dev]
@@ -332,7 +319,7 @@ def pairs(options):
         vectorizer = TfidfVectorizer(sublinear_tf=True, ngram_range=(1, 2), min_df=2)
         features = vectorizer.fit_transform(row['sentence'] for row in fit_rows)
         model = LogisticRegression(max_iter=2000).fit(features, [row['label'] for row in fit_rows])
-        hypothesis_only = roc_auc_score([row['label'] for row in test_rows], model.predict_proba(vectorizer.transform(row['sentence'] for row in test_rows))[:, 1])  # fmt: skip
+        hypothesis_only = roc_auc_score([row['label'] for row in test_rows], model.predict_proba(vectorizer.transform(row['sentence'] for row in test_rows))[:, 1])
 
     counts = Counter(row['source'] for row in rows)
     labels = Counter(row['label'] for row in rows)

@@ -29,25 +29,21 @@ export async function submitJobApplication({
   return data
 }
 
-/** Take back an application that has no outcome yet. */
 export async function withdrawCandidateApplication(publicId) {
   const { data } = await api.post(`/candidate/applications/${publicId}/withdraw/`)
   return data
 }
 
-/** Ask ProCV to remind the recruiter about an application still unanswered. */
 export async function remindRecruiterOfApplication(publicId) {
   const { data } = await api.post(`/candidate/applications/${publicId}/remind/`)
   return data
 }
 
-/** Earlier, replaced submissions of the same candidate to the same job. */
 export async function getRecruiterApplicationSubmissions(publicId) {
   const { data } = await api.get(`/employer/applications/${publicId}/submissions/`)
   return data
 }
 
-/** Limits for submissions, reminders and automatic rejection, as the server enforces them. */
 export async function getApplicationRules() {
   const { data } = await api.get('/public/applications/rules/')
   return data
@@ -58,7 +54,6 @@ export async function getCandidateApplications() {
   return data.results || data
 }
 
-/** Một hồ sơ ở dạng dòng của danh sách (drawer mở ngoài trang danh sách); không ghi nhận đã xem. */
 export async function getRecruiterApplication(publicId) {
   const { data } = await api.get(`/employer/applications/${encodeURIComponent(publicId)}/`)
   return data
@@ -71,13 +66,11 @@ export async function getRecruiterApplicationPage(params = {}) {
     : data
 }
 
-/** Counts per status under the list filters: `{ total, unanswered, by_status }`. */
 export async function getRecruiterApplicationSummary(params = {}) {
   const { data } = await api.get('/employer/applications/summary/', { params })
   return data
 }
 
-/** One decision for many applications; returns `{ changed, skipped }`. */
 export async function decideApplicationStatuses(publicIds, status) {
   const { data } = await api.post('/employer/applications/bulk-status/', { public_ids: publicIds, status })
   return data
@@ -86,7 +79,6 @@ export async function decideApplicationStatuses(publicIds, status) {
 export async function exportRecruiterApplications(params = {}) {
   const { data, headers } = await api.get('/employer/applications/export/', {
     params,
-    // `ids` repeats (`ids=a&ids=b`) so the server can read it as a list.
     paramsSerializer: { indexes: null },
     responseType: 'blob',
   })
@@ -97,19 +89,16 @@ export async function exportRecruiterApplications(params = {}) {
   }
 }
 
-/** Permanently delete closed applications; returns `{ deleted, skipped }`. */
 export async function deleteRecruiterApplications(payload, params) {
   const { data } = await api.post('/employer/applications/delete/', payload, { params })
   return data
 }
 
-/** Ghi chú riêng (`employer_note`); đổi trạng thái đi qua `decideApplicationStatus`. */
 export async function updateApplicationAssessment(publicId, payload) {
   const { data } = await api.patch(`/employer/applications/${publicId}/`, payload)
   return data
 }
 
-/** Returns `{ application, candidate_notice_at }`; the candidate is told at that time. */
 export async function decideApplicationStatus(publicId, status) {
   const { data } = await api.post(`/employer/applications/${publicId}/status/`, { status })
   return data
@@ -130,13 +119,11 @@ export async function getApplicationCvExport(publicId, exportId) {
   return data
 }
 
-/** `downloadUrl` is the absolute URL returned by the export endpoints. */
 export async function downloadApplicationCv(downloadUrl) {
   const { data } = await api.get(downloadUrl, { responseType: 'blob' })
   return data
 }
 
-/** The file a candidate uploaded as their CV, as PDF. `download` also tells the candidate. */
 export async function getApplicationCvFile(publicId, { download = false } = {}) {
   const { data } = await api.get(`/employer/applications/${publicId}/cv/file/`, {
     params: download ? { download: 1 } : undefined,
@@ -150,13 +137,11 @@ export async function getRecruiterApplicationSnapshot(publicId) {
   return data
 }
 
-/** Mức phù hợp do AI chấm cho một hồ sơ: `{status, analysed_at, error_code, result}`. */
 export async function getRecruiterApplicationMatch(publicId) {
   const { data } = await api.get(`/employer/applications/${publicId}/ai-match/`)
   return data
 }
 
-/** Hồ sơ trích xuất từ bản CV đã nộp: `{status, error_code, profile}`. */
 export async function getRecruiterApplicationCvProfile(publicId) {
   const { data } = await api.get(`/employer/applications/${publicId}/extracted-profile/`)
   return data
@@ -172,27 +157,20 @@ export async function getApplicationReviewLinks(publicId) {
   return data
 }
 
-/**
- * Mời chấm hồ sơ (`interview` rỗng) hoặc một vòng: `colleagues` (public id) và/hoặc một
- * người ngoài (`reviewer_name`, `email?`). Trả `{ results: [{ link, url, created }] }`.
- */
 export async function createApplicationReviewLink(publicId, payload) {
   const { data } = await api.post(`/employer/applications/${publicId}/review-links/`, payload)
   return data
 }
 
-/** Nhắc người giữ link chưa chấm (email và/hoặc thông báo); tối đa một lần mỗi 24 giờ. */
 export async function remindApplicationReviewLink(publicId, linkId) {
   await api.post(`/employer/applications/${publicId}/review-links/${linkId}/remind/`)
 }
 
-/** Phiếu Sàng lọc của chính người phụ trách. */
 export async function saveMyScreeningReview(publicId, payload) {
   const { data } = await api.put(`/employer/applications/${publicId}/reviews/mine/`, payload)
   return data
 }
 
-/** HR nhập thay phiếu Sàng lọc (thêm mới khi không có `reviewId`). */
 export async function saveProxyScreeningReview(publicId, payload, reviewId = null) {
   const { data } = reviewId
     ? await api.patch(`/employer/applications/${publicId}/reviews/${reviewId}/`, payload)
@@ -204,7 +182,6 @@ export async function deleteProxyScreeningReview(publicId, reviewId) {
   await api.delete(`/employer/applications/${publicId}/reviews/${reviewId}/`)
 }
 
-/** Link chấm mà người đang đăng nhập là người nhận (mở từ thông báo). */
 export async function getMyReviewLink(linkId) {
   const { data } = await api.get(`/employer/review-links/${linkId}/`)
   return data
@@ -220,13 +197,11 @@ export async function getApplicationReviews(publicId) {
   return data
 }
 
-/** Public reviewer endpoints: the token in the URL is the only credential. */
 export async function getPublicApplicationReview(token) {
   const { data } = await api.get(`/public/application-reviews/${encodeURIComponent(token)}/`)
   return data
 }
 
-/** The uploaded CV file (PDF blob) of a review link; the CV builder version renders inline. */
 export async function getPublicApplicationReviewCvFile(token) {
   const { data } = await api.get(`/public/application-reviews/${encodeURIComponent(token)}/cv-file/`, { responseType: 'blob' })
   return data
@@ -284,7 +259,6 @@ export async function withdrawFromTalentPool(publicId) {
   await api.post(`/candidate/talent-pools/mine/${publicId}/withdraw/`)
 }
 
-// Connection requests employers send from candidate search.
 export async function getMyConnectionInvitations() {
   const { data } = await api.get('/candidate/connection-invitations/')
   return data.results || data

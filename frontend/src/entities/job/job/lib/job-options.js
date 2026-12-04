@@ -16,7 +16,6 @@ export const EMPLOYMENT_TYPE_LABELS = {
   other: m.job_employment_other(),
 }
 
-// Kinh nghiệm theo năm (bộ lọc "Kinh nghiệm" — chọn nhiều, ?experience_years=).
 export const EXPERIENCE_YEARS_LABELS = {
   none: m.job_not_required(),
   under_1: m.job_experience_under_1(),
@@ -28,7 +27,6 @@ export const EXPERIENCE_YEARS_LABELS = {
   over_5: m.job_experience_over_5(),
 }
 
-// Cấp bậc tuyển dụng (?position_level=).
 export const POSITION_LEVEL_LABELS = {
   employee: m.job_level_employee(),
   team_lead: m.job_level_team_lead(),
@@ -50,7 +48,6 @@ export const EDUCATION_LEVEL_LABELS = {
   postgraduate: m.job_education_postgraduate(),
 }
 
-// Salary buckets for the homepage filter (VND). gte/lte map to the ?salary_gte / ?salary_lte API params.
 export const SALARY_RANGES = [
   { key: 'u10', label: m.job_salary_range_under({ amount: 10 }), lte: 10_000_000 },
   { key: '10-15', label: m.job_salary_range_between({ min: 10, max: 15 }), gte: 10_000_000, lte: 15_000_000 },
@@ -66,13 +63,10 @@ export const SALARY_CURRENCY_OPTIONS = [
   { value: 'USD', label: 'USD ($)' },
 ]
 
-// Số theo định dạng Việt Nam (dấu chấm ngăn cách hàng nghìn): 3516 -> "3.516".
 export const formatNumber = (n) => (n ?? 0).toLocaleString(getIntlLocale())
 
 const COMPANY_PREFIX_RE = /^(Công ty|CP|TNHH|Cổ phần|Tập đoàn|Ngân hàng|Trung tâm)\s*/gi
-// Bỏ tiền tố pháp lý khỏi tên công ty ("Công ty TNHH ABC" -> "ABC").
 export const stripCompanyPrefix = (name = '') => name.replace(COMPANY_PREFIX_RE, '').trim()
-// Chữ cái đầu dùng cho ô logo giả lập.
 export const companyInitial = (name = '') => stripCompanyPrefix(name).charAt(0) || '?'
 
 export function formatSalary(job) {
@@ -100,7 +94,6 @@ export function formatEducation(level) {
   return m.job_education_min({ level: EDUCATION_LEVEL_LABELS[level] })
 }
 
-// Đếm ngược hạn nộp: "Đã hết hạn" / "Hết hạn hôm nay" / "Còn 5 ngày".
 export function formatDeadline(deadline) {
   if (!deadline) return null
   const deadlineDate = new Date(deadline)
@@ -114,7 +107,6 @@ export function formatDeadline(deadline) {
   return m.job_deadline_days_left({ count: diffDays })
 }
 
-// Compact location label for cards: "Hà Nội" or "Hà Nội +2".
 export function formatLocations(job) {
   const locs = job.locations_detail || []
   if (locs.length === 0) return null

@@ -88,12 +88,9 @@ class JobSerializer(serializers.ModelSerializer):
     company_name = serializers.CharField(source='company.company_name', read_only=True)
     company_slug = serializers.SerializerMethodField()
     company_logo_url = serializers.SerializerMethodField()
-    # Legacy HTTP name: value belongs to the recruiter who posted this job,
-    # not to Company. Keep until clients migrate to an employer-scoped key.
     company_verified = serializers.SerializerMethodField()
     brand_slug = serializers.SerializerMethodField()
     company_cover_url = serializers.SerializerMethodField()
-    # Flat summaries derived from the nested rows, for cards that do not need them.
     category = serializers.SerializerMethodField()
     locations_detail = serializers.SerializerMethodField()
     short_description = serializers.SerializerMethodField()
@@ -303,7 +300,6 @@ class JobSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(serializers.CharField(allow_null=True))
     def get_company_slug(self, obj):
-        # A held company page answers 404, so no job surface may link to it.
         company = obj.company
         return None if company.content_policy_hold else company.slug
 
@@ -365,7 +361,6 @@ class JobSerializer(serializers.ModelSerializer):
 
     @extend_schema_field(JobPresentationSerializer)
     def get_presentation(self, obj):
-        # Đọc ngưỡng và ngày một lần cho cả trang; context dùng chung giữa các tin.
         if 'closing_soon_days' not in self.context:
             self.context['closing_soon_days'] = job_closing_soon_days()
             self.context['vietnam_today'] = vietnam_today()

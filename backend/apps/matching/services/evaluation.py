@@ -87,8 +87,6 @@ def evaluate_pairs(
     `reranker` là cross-encoder; không truyền thì chấm như khi không có nó.
     Mô hình chưa có mốc quy đổi và không kèm `marks` thì dòng kết quả chỉ có hai cosine.
     """
-    # Mô hình chưa có mốc trong `CALIBRATIONS` (mô hình so sánh, mô hình đang dò mốc): mỗi
-    # bộ mốc trong `marks` thành một bộ hiệu chuẩn đầy đủ; không có `marks` thì chỉ trả cosine.
     known = CALIBRATIONS.get(encoder.version)
     variants = {
         name: replace(known, document=tuple(value['document']), title=tuple(value['title']))
@@ -140,9 +138,11 @@ def evaluate_pairs(
                 cv_side['profile'], job_side['profile'], calibration=default, **inputs
             )
             scored = {
-                name: score_match(cv_side['profile'], job_side['profile'], calibration=value, **inputs)['overall']['score']
+                name: score_match(
+                    cv_side['profile'], job_side['profile'], calibration=value, **inputs
+                )['overall']['score']
                 for name, value in variants.items()
-            }  # fmt: skip
+            }
         except ScoringError as error:
             yield {'error': error.code}
             continue

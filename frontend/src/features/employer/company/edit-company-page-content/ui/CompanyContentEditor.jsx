@@ -12,13 +12,11 @@ import { isDirectPublish } from '../model/content-form'
 import { BenefitsCard, OfficesCard } from './ListContentCards'
 import { GalleryCard, HeroCard, RichTextCard, SocialLinksCard, VideoCard } from './TextContentCards'
 
-// Khối không còn khoá nào trong yêu cầu cập nhật.
 const SETTLED_STATUSES = new Set(['published', 'empty'])
 
 function WithdrawRequest({ request }) {
   const queryClient = useQueryClient()
   const withdraw = useMutation({
-    // Hợp đồng workspace chưa trả `lock_version` của yêu cầu; gửi khi có.
     mutationFn: () => changeEmployerCompanyUpdateRequestLifecycle(
       request.public_id,
       'withdraw',
@@ -44,10 +42,6 @@ function WithdrawRequest({ request }) {
   )
 }
 
-/**
- * Một thông báo duy nhất ở đầu tab: cách lưu (đăng ngay/duyệt trước), yêu cầu đang mở
- * (trạng thái, thời điểm gửi, nút rút), khối đang khoá và lý do chỉ được xem.
- */
 function ContentNotice({ form, permissions, direct, inReview, lockedAny }) {
   const { request } = form
   const canEdit = permissions.can_edit_content
@@ -80,19 +74,12 @@ function ContentNotice({ form, permissions, direct, inReview, lockedAny }) {
   return request ? <section aria-label={m.employer_company_request_region()}>{alert}</section> : alert
 }
 
-/**
- * Tab "Nội dung": mỗi nhóm nội dung là một thẻ lưu riêng. Mặc định lưu là đăng
- * ngay và quản trị viên hậu kiểm; khi công ty bị bật duyệt trước, mỗi thẻ gộp
- * vào yêu cầu cập nhật đang mở. `focusCard` (`{ id }`) cuộn tới thẻ được chọn
- * từ thước đo hoàn thiện.
- */
 export default function CompanyContentEditor({ page, focusCard }) {
   const { content_form: form, permissions } = page
   const request = form.request
   const direct = isDirectPublish(form)
   const inReview = request?.status === 'in_review' || request?.editable === false
   const canEdit = permissions.can_edit_content
-  // Đăng ngay: chỉ khối còn nằm trong yêu cầu đang thẩm định bị khoá.
   const isLocked = (card) => !canEdit || (inReview && (!direct || !SETTLED_STATUSES.has(form.section_status?.[card])))
   const lockedAny = canEdit && inReview && Object.keys(form.section_status || {}).some(isLocked)
 
