@@ -19,6 +19,7 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - **Gỡ thành viên bắt buộc bàn giao.** Thành viên còn tin, chiến dịch hoặc hồ sơ mở thì hộp thoại gỡ yêu cầu chọn người nhận; API trả `HANDOVER_REQUIRED` khi thiếu. Admin gỡ liên kết dùng cùng quy tắc. Người rời đi bị gỡ khỏi các vòng sắp tới và mất link chấm. Danh sách "Cần bàn giao" có cả tài khoản bị khóa. Chat khóa với lý do "Đang bàn giao" cho tới khi xong.
 - **Lịch phỏng vấn.** Bấm một ngày để đặt lịch ngày đó. Bộ chọn hồ sơ lọc ở server (`status=open`) nên không còn rỗng khi vẫn có hồ sơ mở. Danh sách thêm cột Người tổ chức và Người tham gia. Xuất Excel (`POST /api/employer/interviews/export/`) gồm hai sheet "Lịch phỏng vấn" và "Người đánh giá"; ô "Gửi cho" tạo link chấm cho người nhận.
 - **Sửa lỗi:** đóng panel CV tải lên làm trắng trang (pdfjs 6 không còn `PDFDocumentProxy.destroy()`).
+- **Sidebar NTD thu gọn mặc định.** "Quản lý CV" và "Nguồn ứng viên" đóng khi vào trang; chỉ nhóm chứa trang đang xem tự mở. Gỡ prop `openAll` của `NavMenu`.
 
 #### Changed — Popup chi tiết đánh giá và bộ chọn đồng nghiệp gọn hơn
 

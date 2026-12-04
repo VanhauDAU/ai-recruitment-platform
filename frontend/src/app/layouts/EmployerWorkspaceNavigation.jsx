@@ -23,7 +23,7 @@ const group = (key, path, label, icon, children) => ({
  * Mục của sidebar NTD, năm khối ngăn bằng gạch ngang: bảng tin · chiến dịch và tin tuyển dụng ·
  * CV, lịch phỏng vấn và nguồn ứng viên · trang công ty · thông báo, lịch sử và cài đặt tài khoản.
  * Chỉ hai nhóm mở/thu: "Quản lý CV" (có trang danh sách CV riêng, đánh số CV chưa xem) và "Nguồn
- * ứng viên"; các trang tài khoản là mục phẳng có icon để thấy ngay.
+ * ứng viên", thu gọn mặc định (chỉ nhóm chứa trang đang xem tự mở); các trang tài khoản là mục phẳng có icon để thấy ngay.
  */
 export function employerNavItems({ unreadApplications = 0 } = {}) {
   return [
