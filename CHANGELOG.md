@@ -8,6 +8,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Email tin nhắn ProCV Connect chưa đọc: chỉ tin người gửi, một email gom, có giãn cách
+
+- **Chỉ tính tin do người gửi** (văn bản, tin tuyển dụng, CV, tệp, ảnh). Tin hệ thống (hủy/dời lịch) và thẻ mời phỏng vấn đã có thông báo riêng nên không gây email; đợt chưa đọc chỉ có các tin này vẫn được đóng dấu đã xét. Tin đã thu hồi/xóa nội dung không được đếm.
+- **Một email mỗi người, gom mọi cuộc trò chuyện chưa đọc**: tiêu đề "Bạn có N tin nhắn mới trong K cuộc trò chuyện", liệt kê người gửi, vị trí và số tin kèm link từng cuộc; một cuộc thì giữ mẫu cũ (thẻ công ty, nút "Mở cuộc trò chuyện"). Vẫn không chứa nội dung tin.
+- **Giãn cách** `connect_unread_email_cooldown_hours` (nhóm Tính năng > ProCV Connect, mặc định 6 giờ, 0 = không giãn): người vừa nhận email trong khoảng này thì tin mới được gom vào email kế tiếp. Mốc `candidate_emailed_at`/`recruiter_emailed_at` trên `Conversation`.
+- **Cờ tắt `connect_message_email`** (mặc định bật) cho ứng viên (`CandidateEmailNotificationSettings`, dòng "Tin nhắn mới trên ProCV Connect", chỉ kênh email) và NTD (`EmployerNotificationPreference`, "Tin nhắn ProCV Connect chưa đọc").
+- **Lý do**: mỗi cuộc trò chuyện có tin chưa đọc sinh một email; deploy #652 tạo 38 tin hệ thống hủy lịch nên tối 04/12 gửi hàng loạt email "có tin nhắn mới" (nhiều cái tới địa chỉ demo bị trả về), góp phần làm cạn hạn mức Resend.
+
 #### Added — Nhật ký gửi email, ngân sách theo mức ưu tiên và trang admin Email
 
 - **Nhật ký tập trung** `EmailDelivery` (`apps.sitecontent`): mỗi lần gọi `send_html_email` ghi một dòng gồm loại (`kind`), mức ưu tiên (`critical`/`transactional`/`bulk`), tên miền người nhận (không lưu địa chỉ), trạng thái (`sent`/`skipped`/`deferred`/`failed`) và lý do/lỗi (đã che địa chỉ email). `common.email` chỉ định nghĩa hằng và chỗ cắm hook (`DeliveryHooks`); `apps.sitecontent` đăng ký hook ở `ready()`. Beat `purge-expired-email-delivery-log` (02:55) xóa dòng cũ hơn `EMAIL_DELIVERY_RETENTION_DAYS` (mặc định 30 ngày).

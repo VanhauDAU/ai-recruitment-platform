@@ -39,7 +39,7 @@ describe('EmployerNotificationPreferences', () => {
 
     expect(await screen.findByText('Quyết định xác thực quan trọng')).toBeInTheDocument()
     const switches = screen.getAllByRole('switch')
-    expect(switches).toHaveLength(4)
+    expect(switches).toHaveLength(5)
     expect(screen.getByText('Đang hoạt động')).toBeInTheDocument()
     await user.click(screen.getByRole('switch', { name: 'Cập nhật từng giấy tờ xác thực' }))
     await waitFor(() => expect(api.updateEmployerNotificationPreferences.mock.calls[0]?.[0]).toEqual({

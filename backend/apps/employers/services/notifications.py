@@ -231,6 +231,15 @@ def campaign_weekly_report_email_enabled(recipient):
     return True if value is None else value
 
 
+def connect_message_email_enabled(recipient):
+    value = (
+        EmployerNotificationPreference.objects.filter(recipient=recipient)
+        .values_list('connect_message_email', flat=True)
+        .first()
+    )
+    return True if value is None else value
+
+
 def intermediate_verification_email_enabled(recipient):
     value = (
         EmployerNotificationPreference.objects.filter(recipient=recipient)

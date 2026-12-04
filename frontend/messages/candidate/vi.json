@@ -358,5 +358,7 @@
   "candidate_feedback_mascot_tip_company": "Theo dõi công ty để không lỡ tin tuyển dụng mới nhé!",
   "candidate_feedback_mascot_tip_feedback": "Gặp lỗi hay có ý tưởng? Bấm vào đây để góp ý nhé!",
   "candidate_feedback_mascot_tip_here": "Cần gợi ý thì cứ bấm vào mình nhé!",
-  "candidate_feedback_mascot_bottom": "Xem hết trang rồi! Có gì chưa ổn thì góp ý cho mình nhé."
+  "candidate_feedback_mascot_bottom": "Xem hết trang rồi! Có gì chưa ổn thì góp ý cho mình nhé.",
+  "candidate_notify_connect_title": "Tin nhắn mới trên ProCV Connect",
+  "candidate_notify_connect_desc": "Một email gom các cuộc trò chuyện còn tin chưa đọc, tối đa vài giờ một lần. Tin nhắn trên web luôn hiện."
 }
