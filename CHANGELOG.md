@@ -29,6 +29,17 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Đo trên DB local: 1.007 MB → 270 MB (`matching_matchchunk` còn 94 MB, xóa 6.360 tài liệu cũ), 1.072 → 941 index. halfvec so với float32 trên 200 CV × 1.190 tin: top-10 giống hệt 200/200, cosine lệch tối đa 0,000046.
 - Bẫy Django: `AlterField(db_index=False)` trên FK xóa cả partial unique constraint đơn cột trên cột đó (4 ràng buộc). Migration gỡ rồi tạo lại; test `common/tests/test_declared_indexes_exist.py` kiểm mọi index/constraint khai trong model có thật trong DB.
 
+#### Changed — Trang CV ứng tuyển mặc định mở Kanban
+
+- Mở trang CV ứng tuyển (từ menu, từ một tin, từ chiến dịch) mà trình duyệt chưa từng chọn kiểu xem thì hiện Kanban thay cho bảng. NTD đã chọn bảng hay Kanban thì vẫn nhớ lựa chọn đó; `?view=` trên URL vẫn thắng.
+- Liên kết mang lọc trạng thái hoặc nhóm (`status`, `scope`, ví dụ "Chưa xem" của một tin) vẫn mở bảng, vì Kanban không có hai lọc này.
+- E2E sidebar NTD sửa theo #633: nhóm menu đã mở sẵn nên không bấm mở nhóm trước khi chọn mục con.
+
+#### Changed — Thẻ "Còn N việc trước khi kích hoạt" thu gọn được
+
+- Thẻ danh sách kiểm tra trên trang chiến dịch chưa chạy có nút "Thu gọn" / "Xem chi tiết" ở đầu thẻ: thu gọn chỉ còn tiêu đề (số việc còn thiếu) và mô tả, nhường chỗ cho các tab bên dưới. Lựa chọn nhớ trên trình duyệt cho mọi chiến dịch.
+- `Panel` không có nội dung thì chỉ vẽ phần đầu khối (không còn thân rỗng có padding, không kẻ đôi đáy).
+
 #### Changed — Sidebar cổng NTD mở sẵn mọi nhóm menu
 
 - Trước đây sidebar NTD chỉ mở nhóm chứa trang đang xem, các nhóm khác phải bấm mới thấy mục con. Nay `NavMenu` có prop `openAll` (mặc định tắt): bật thì mọi nhóm mở sẵn khi vào trang, vẫn gập lại được từng nhóm. Cổng NTD bật `openAll`; sidebar quản trị giữ kiểu accordion như cũ.
