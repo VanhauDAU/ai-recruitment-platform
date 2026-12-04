@@ -319,3 +319,7 @@ a.connect-page__home:hover { color: var(--ds-fg); text-decoration: underline; }
 a.connect-page__home:focus-visible { outline: 2px solid var(--ds-brand); outline-offset: 2px; }
 .connect-page__body { min-height: 0; flex: 1; }
 .connect-page__body .pc-inbox { border: 0; }
+/* Hộp thư toàn trang, ba cột: Sheet `size="content"` (hồ sơ ứng tuyển) chừa cột danh sách hội
+   thoại như ở workspace chừa sidebar, thay vì phủ trọn màn hình rộng. Hộp thư rộng bằng cửa sổ
+   nên 25% của lưới = 25vw. */
+:root:has(.connect-page .pc-inbox--wide) { --ds-shell-offset: clamp(280px, 25vw, 440px); }
