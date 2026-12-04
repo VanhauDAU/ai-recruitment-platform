@@ -1,0 +1,61 @@
+import { useMutation } from '@tanstack/react-query'
+import { Suspense, useState } from 'react'
+import { endInterview } from '@/entities/messaging/interview'
+import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
+import { toast } from '@/shared/lib/toast'
+import ConfirmActionModal from '@/shared/ui/confirm-action/ConfirmActionModal'
+import { Button } from '@/shared/ui/core'
+import { useRefreshRound } from '../model/use-round-reviews'
+import { InviteReviewersDialog, RoundReviewDialog } from './lazy-dialogs'
+
+/**
+ * Nút đánh giá của một vòng theo cờ `actions` server trả: "Kết thúc & đánh giá" khi
+ * buổi đang diễn ra, "Đánh giá"/"Sửa đánh giá" khi đã xong, "Mời đánh giá" cho người
+ * tổ chức. Trả về các nút rời để đặt chung hàng với thao tác lịch hẹn.
+ * `autoReview` mở phiếu ngay (đến từ thông báo "mời bạn đánh giá").
+ */
+export default function RoundReviewActions({ interview, roundLabel, candidateName = '', autoReview = false }) {
+  const actions = interview.actions || {}
+  const refresh = useRefreshRound(interview)
+  const [dialog, setDialog] = useState(autoReview && actions.review ? 'review' : null)
+  const [ending, setEnding] = useState(false)
+  const end = useMutation({
+    mutationFn: () => endInterview(interview.public_id),
+    onSuccess: () => {
+      refresh()
+      setEnding(false)
+      toast.success(m.interview_ended())
+      setDialog('review')
+    },
+    onError: (error) => toast.error(getApiErrorMessage(error, m.interview_update_failed())),
+  })
+  const close = () => setDialog(null)
+  if (!actions.end && !actions.review && !actions.invite_reviewers) return null
+
+  return (
+    <>
+      {actions.end && <Button variant="link" onClick={() => setEnding(true)}>{m.interview_end()}</Button>}
+      {actions.review && (
+        <Button variant="link" onClick={() => setDialog('review')}>
+          {interview.reviews?.mine ? m.interview_review_edit() : m.interview_review_mine()}
+        </Button>
+      )}
+      {actions.invite_reviewers && <Button variant="ghost" onClick={() => setDialog('invite')}>{m.interview_invite_reviewers()}</Button>}
+      <ConfirmActionModal
+        open={ending}
+        title={m.interview_end_title()}
+        description={m.interview_end_text({ name: candidateName })}
+        cancelText={m.interview_close()}
+        confirmText={m.interview_end()}
+        confirmLoading={end.isPending}
+        onCancel={() => setEnding(false)}
+        onConfirm={() => end.mutate()}
+      />
+      <Suspense fallback={null}>
+        {dialog === 'review' && <RoundReviewDialog interview={interview} roundLabel={roundLabel} onClose={close} />}
+        {dialog === 'invite' && <InviteReviewersDialog interview={interview} roundLabel={roundLabel} onClose={close} />}
+      </Suspense>
+    </>
+  )
+}

@@ -1,5 +1,6 @@
-import { Link2Icon, MapPinIcon, PhoneIcon, UsersIcon, VideoIcon } from 'lucide-react'
+import { ClockIcon, Link2Icon, MapPinIcon, PhoneIcon, UsersIcon, VideoIcon } from 'lucide-react'
 import { m } from '@/shared/config/i18n'
+import { formatClockTime } from '@/shared/lib/date-time'
 import { StatusDot } from '@/shared/ui/core'
 import { interviewDateParts, interviewModeLabel, interviewStatusTag, interviewTimeRange } from '../lib/interview-labels'
 import './interview.css'
@@ -61,6 +62,9 @@ export default function InterviewStub({
             <span className="iv-stub__line">
               <UsersIcon aria-hidden /> {interview.interviewers.map((person) => person.name).join(', ')}
             </span>
+          )}
+          {interview.ended_early && (
+            <span className="iv-stub__line"><ClockIcon aria-hidden /> {m.interview_ended_early({ time: formatClockTime(interview.ends_at) })}</span>
           )}
           {children}
           {showNotes && interview.note && <p className="iv-stub__note">{interview.note}</p>}

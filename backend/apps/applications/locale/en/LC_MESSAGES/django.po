@@ -142,6 +142,15 @@ msgstr "Automatic system reminder"
 msgid "Ứng viên yêu cầu nhắc"
 msgstr "Requested by the candidate"
 
+msgid "Link đánh giá"
+msgstr "Review link"
+
+msgid "Thành viên"
+msgstr "Member"
+
+msgid "HR nhập thay"
+msgstr "Entered by HR"
+
 msgid "Rất nên tuyển"
 msgstr "Strongly recommend hiring"
 
@@ -279,6 +288,15 @@ msgstr "%(count)s applications for %(job)s are waiting for your response."
 msgid "CV tải lên chỉ chia sẻ được dưới dạng hồ sơ trích xuất đã ẩn thông tin liên hệ, mà hồ sơ này chưa có (ứng viên không đồng ý phân tích bằng AI hoặc chưa đọc được tệp)."
 msgstr "An uploaded CV can only be shared as its extracted profile with contact details hidden, and this application has none (the candidate did not opt in to AI analysis or the file could not be read)."
 
+msgid "Đánh giá"
+msgstr "Review"
+
+msgid "Nhắc: mời bạn đánh giá ứng viên vị trí %(job)s"
+msgstr "Reminder: please review a candidate for %(job)s"
+
+msgid "Mời bạn đánh giá ứng viên vị trí %(job)s"
+msgstr "You are invited to review a candidate for %(job)s"
+
 msgid "%(reviewer)s đã gửi đánh giá \"%(recommendation)s\" cho hồ sơ %(candidate)s — %(job)s."
 msgstr "%(reviewer)s submitted a \"%(recommendation)s\" review for %(candidate)s — %(job)s."
 
@@ -344,3 +362,30 @@ msgstr "%(job)s received a new application at %(time)s. This job posting now has
 
 msgid "Xem hồ sơ: %(url)s"
 msgstr "View application: %(url)s"
+
+msgid "Bạn chưa gửi phiếu đánh giá cho buổi phỏng vấn dưới đây. Nhận xét của bạn giúp công ty ra quyết định sớm cho ứng viên."
+msgstr "You have not submitted your review for the interview below yet. Your feedback helps the company give the candidate an answer sooner."
+
+msgid "Xem CV và đánh giá"
+msgstr "View the CV and review"
+
+msgid "Xin chào <strong>%(name)s</strong>,"
+msgstr "Hello <strong>%(name)s</strong>,"
+
+msgid "<strong>%(inviter)s</strong> (%(company)s) mời bạn đánh giá một ứng viên trên ProCV. Bạn không cần tài khoản."
+msgstr "<strong>%(inviter)s</strong> (%(company)s) invited you to review a candidate on ProCV. You do not need an account."
+
+msgid "Phỏng vấn lúc %(time)s"
+msgstr "Interview at %(time)s"
+
+msgid "Link dùng được đến %(time)s. Đừng chuyển tiếp email này: ai có link đều xem được CV đã ẩn thông tin liên hệ."
+msgstr "This link works until %(time)s. Do not forward this email: anyone with the link can see the CV (contact details hidden)."
+
+msgid "Xin chào %(name)s,"
+msgstr "Hello %(name)s,"
+
+msgid "%(inviter)s (%(company)s) mời bạn đánh giá một ứng viên trên ProCV. Bạn không cần tài khoản."
+msgstr "%(inviter)s (%(company)s) invited you to review a candidate on ProCV. You do not need an account."
+
+msgid "Xem CV và đánh giá: %(url)s"
+msgstr "View the CV and review: %(url)s"

@@ -1,21 +1,12 @@
-from django.conf import settings
-from django.db.models import Avg, Count
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.cvs.services import asset_map
 from apps.matching.selectors import reviewer_cv_profile
-from common.portal_paths import employer_marketing_path
 
 from ...models import ApplicationReview, ApplicationReviewLink
 from ...services import deidentified_content
-
-REVIEW_PAGE_PATH = employer_marketing_path('/danh-gia-ho-so')
-
-
-def review_page_url(raw_token):
-    return f'{settings.EMPLOYER_FRONTEND_URL.rstrip("/")}{REVIEW_PAGE_PATH}/{raw_token}'
 
 
 class ReviewLinkCreateSerializer(serializers.Serializer):
@@ -27,12 +18,19 @@ class ReviewLinkCreateSerializer(serializers.Serializer):
 class ReviewLinkSerializer(serializers.ModelSerializer):
     status = serializers.SerializerMethodField()
     has_review = serializers.SerializerMethodField()
+    interview = serializers.CharField(
+        source='interview.public_id', read_only=True, allow_null=True, default=None
+    )
 
     class Meta:
         model = ApplicationReviewLink
         fields = [
             'public_id',
+            'interview',
             'reviewer_name',
+            'email',
+            'emailed_at',
+            'reminded_at',
             'message',
             'status',
             'has_review',
@@ -54,14 +52,24 @@ class ReviewLinkSerializer(serializers.ModelSerializer):
 
 
 class ApplicationReviewSerializer(serializers.ModelSerializer):
-    reviewer_name = serializers.CharField(source='link.reviewer_name', read_only=True)
+    reviewer_name = serializers.CharField(source='display_reviewer_name', read_only=True)
     recommendation_label = serializers.CharField(
         source='get_recommendation_display', read_only=True
+    )
+    interview = serializers.CharField(
+        source='interview.public_id', read_only=True, allow_null=True, default=None
+    )
+    round_name = serializers.CharField(
+        source='interview.round_name', read_only=True, allow_null=True, default=None
     )
 
     class Meta:
         model = ApplicationReview
         fields = [
+            'id',
+            'source',
+            'interview',
+            'round_name',
             'reviewer_name',
             'recommendation',
             'recommendation_label',
@@ -82,21 +90,15 @@ class ReviewSubmitSerializer(serializers.Serializer):
 
 
 def review_summary(reviews):
-    """Counts per recommendation and the average rating, for the inspector."""
-    aggregate = reviews.aggregate(total=Count('id'), average_rating=Avg('rating'))
-    counts = dict(
-        reviews.order_by()
-        .values_list('recommendation')
-        .annotate(n=Count('id'))
-        .values_list('recommendation', 'n')
-    )
+    """Counts per recommendation and the average rating (rows already loaded)."""
+    reviews = list(reviews)
+    ratings = [review.rating for review in reviews if review.rating]
     return {
-        'total': aggregate['total'],
-        'average_rating': (
-            round(aggregate['average_rating'], 1) if aggregate['average_rating'] else None
-        ),
+        'total': len(reviews),
+        'average_rating': round(sum(ratings) / len(ratings), 1) if ratings else None,
         'by_recommendation': {
-            value: counts.get(value, 0) for value in ApplicationReview.Recommendation.values
+            value: sum(review.recommendation == value for review in reviews)
+            for value in ApplicationReview.Recommendation.values
         },
     }
 
@@ -107,7 +109,17 @@ def reviewer_payload(link, request):
     version = application.submitted_cv_version
     content = deidentified_content(version.content_json)
     review = getattr(link, 'review', None)
+    interview = link.interview
     return {
+        # Link chấm một vòng: tên vòng, giờ và đã kết thúc chưa (trước buổi chỉ đọc CV).
+        'interview': {
+            'round_name': interview.round_name,
+            'starts_at': interview.starts_at,
+            'ends_at': interview.ends_at,
+            'ended': timezone.now() >= interview.ends_at,
+        }
+        if interview is not None
+        else None,
         'reviewer_name': link.reviewer_name,
         'message': link.message,
         'expires_at': link.expires_at,

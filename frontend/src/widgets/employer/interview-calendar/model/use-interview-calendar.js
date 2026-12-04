@@ -115,6 +115,8 @@ export default function useInterviewCalendar() {
     companyScope,
     members: membersQuery.data || [],
     focus: focusQuery.data?.[0] || null,
+    // Thông báo "mời bạn đánh giá" (`review=1`): buổi mở kèm phiếu chấm.
+    reviewFocus: searchParams.has('review'),
     // Buổi được tô sáng: mở từ thông báo, hoặc chỉ trỏ tới từ "Xem trên lịch" (không mở gì).
     highlightId: highlight || focusId,
     hasFilters: FILTER_KEYS.some((key) => filters[key]),
@@ -129,7 +131,7 @@ export default function useInterviewCalendar() {
     setFilters: (values) => setParams(values),
     clearFilters: () => update((next) => FILTER_KEYS.forEach((key) => next.delete(key))),
     focusInterview: (id) => setParams({ itv: id }, { replace: false }),
-    clearFocus: () => setParams({ itv: '' }),
+    clearFocus: () => setParams({ itv: '', review: '' }),
     todayKey: dayKey(today),
     tomorrowKey: dayKey(addDays(today, 1)),
   }

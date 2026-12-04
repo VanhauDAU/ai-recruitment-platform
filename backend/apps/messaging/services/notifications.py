@@ -5,7 +5,7 @@ mới, tên công ty và vị trí, kèm liên kết mở hội thoại trong s�
 """
 
 import logging
-from datetime import UTC, timedelta
+from datetime import UTC
 
 from django.conf import settings
 from django.db import transaction
@@ -157,6 +157,69 @@ def notify_interviewers(interview, users, *, event, actor=None):
         )
 
 
+def interview_review_path(interview):
+    """Mọi thành viên chấm từ trang lịch; người tổ chức được mở drawer hồ sơ tại đó."""
+    return f'{EMPLOYER_INTERVIEWS_PATH}?itv={interview.public_id}&review=1'
+
+
+REVIEW_REQUEST_MESSAGES = {
+    'ended': _lazy('Buổi phỏng vấn %(candidate)s (%(job)s) đã kết thúc, mời bạn đánh giá.'),
+    'invited': _lazy(
+        '%(actor)s mời bạn đánh giá buổi phỏng vấn %(candidate)s (%(job)s) lúc %(time)s.'
+    ),
+    'reminder': _lazy('Nhắc: bạn chưa đánh giá buổi phỏng vấn %(candidate)s (%(job)s).'),
+}
+
+
+def notify_review_request(interview, users, *, kind, actor=None, stamp=''):
+    """Mời hoặc nhắc thành viên chấm một vòng; ``stamp`` khác nhau thì là lần nhắc mới."""
+    conversation = interview.conversation
+    for user in users:
+        with recipient_language(user):
+            message = str(REVIEW_REQUEST_MESSAGES[kind]) % {
+                'actor': (actor.full_name or actor.email) if actor else '',
+                'candidate': conversation.candidate.full_name or _('ứng viên'),
+                'job': conversation.job.title,
+                'time': _time_text(interview.starts_at),
+            }
+        emit_employer_event(
+            recipient=user,
+            event_type=EmployerNotification.EventType.INTERVIEW_REVIEW_REQUESTED,
+            dedupe_key=f'interview-review-{kind}:{interview.public_id}:{user.pk}:{stamp}',
+            message=message,
+            actor=actor,
+            subject_public_id=interview.public_id,
+            action_path=interview_review_path(interview),
+        )
+
+
+def notify_review_submitted(interview, review, author):
+    """Báo người tổ chức khi đồng nghiệp gửi phiếu (lần đầu) cho một vòng."""
+    organizer = interview.conversation.job.posted_by
+    if organizer is None or organizer.pk == author.pk:
+        return
+    conversation = interview.conversation
+    with recipient_language(organizer):
+        message = _(
+            '%(reviewer)s đã đánh giá "%(recommendation)s" buổi phỏng vấn %(candidate)s (%(job)s).'
+        ) % {
+            'reviewer': author.full_name or author.email,
+            'recommendation': review.get_recommendation_display(),
+            'candidate': conversation.candidate.full_name or _('ứng viên'),
+            'job': conversation.job.title,
+        }
+        emit_employer_event(
+            recipient=organizer,
+            event_type=EmployerNotification.EventType.INTERVIEW_REVIEW_SUBMITTED,
+            dedupe_key=f'interview-review-submitted:{interview.public_id}:{author.pk}',
+            message=message,
+            actor=author,
+            subject_public_id=interview.public_id,
+            metadata={'application_public_id': interview.application.public_id},
+            action_path=interview_review_path(interview),
+        )
+
+
 def enqueue_interview_calendar(interview, *, cancelled=False, recipients=None):
     """Gửi tệp .ics sau khi transaction ghi xong; lỗi hàng đợi không chặn thao tác."""
     interview_id = interview.pk
@@ -223,7 +286,7 @@ def interview_ics(interview, *, cancelled=False):
         )
 
     conversation = interview.conversation
-    end = interview.starts_at + timedelta(minutes=interview.duration_minutes)
+    end = interview.ends_at
     where = interview.meeting_url or interview.location
     title = interview.round_name or _('Phỏng vấn')
     lines = [

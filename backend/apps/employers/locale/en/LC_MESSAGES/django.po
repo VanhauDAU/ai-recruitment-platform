@@ -766,6 +766,12 @@ msgstr "You were invited to interview a candidate"
 msgid "Buổi phỏng vấn có thay đổi"
 msgstr "An interview changed"
 
+msgid "Mời bạn đánh giá buổi phỏng vấn"
+msgstr "Please review an interview"
+
+msgid "Có đánh giá mới cho buổi phỏng vấn"
+msgstr "New interview review"
+
 msgid "Ứng viên đồng ý kết nối"
 msgstr "Candidate accepted connection"
 

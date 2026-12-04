@@ -8,6 +8,26 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — Kết thúc sớm và đánh giá theo vòng phỏng vấn (ADR-0042)
+
+- **Kết thúc sớm.** Buổi đã nhận đang diễn ra có nút "Kết thúc & đánh giá" cho người tổ chức và người phỏng vấn, ở tab Phỏng vấn của hồ sơ, khung xem nhanh trên lịch và thẻ chat Connect. Buổi chuyển "Đã diễn ra" ở mọi nơi (cả phía ứng viên), thẻ ghi "Kết thúc sớm lúc HH:MM", và phiếu của người bấm mở ngay.
+- **Mỗi người một phiếu cho mỗi vòng.** Ai chấm được: người tổ chức, người phỏng vấn, đồng nghiệp chỉ được mời chấm (không dự buổi), và người ngoài qua link gắn vòng. Phiếu dùng lại mẫu đánh giá sẵn có.
+- **Chấm độc lập.** Người phỏng vấn chỉ thấy phiếu người khác sau khi gửi phiếu của mình. Người tổ chức và owner thấy tất cả.
+- **"Mời đánh giá"** (người tổ chức, mở được từ lúc đặt lịch) có hai lựa chọn:
+  - Đồng nghiệp trên ProCV.
+  - Người ngoài: nhập tên, email nếu có, lời nhắn. Có email thì ProCV gửi link và tự nhắc một lần sau 24 giờ; không có thì HR sao chép link (hiện một lần). Link hết hạn 7 ngày sau buổi, chuyển theo khi đổi giờ, bị thu hồi khi hủy.
+- **HR nhập thay** phiếu cho người chỉ nhận xét miệng; phiếu ghi nhãn "HR nhập thay".
+- **Khối "Đánh giá vòng này"** dưới mỗi vòng đã diễn ra: tiến độ "n/m đã đánh giá", tóm tắt đề xuất và điểm trung bình, các phiếu, danh sách người chấm kèm nút "Nhắc" (mỗi người tối đa một lần mỗi 24 giờ), link ngoài kèm "Thu hồi".
+- **Mời chấm tự động.** Khi buổi kết thúc, thành viên chưa chấm nhận thông báo; sau 24 giờ hệ thống nhắc một lần. Thông báo mở thẳng phiếu: người tổ chức vào tab Phỏng vấn, người khác vào khung xem nhanh trên lịch.
+- **Trúng tuyển / Không phù hợp** không đổi. Hộp xác nhận hiện số phiếu của vòng và cảnh báo khi còn người chưa chấm.
+- **Trang link đánh giá công khai** ghi tên vòng và giờ phỏng vấn. Link mở trước buổi thì báo "đọc CV trước, gửi đánh giá sau buổi". Tab Nhận xét của hồ sơ ghi phiếu thuộc vòng nào.
+- **Backend.**
+  - Migration chỉ thêm cột và bảng: `messaging` 0009, `applications` 0011, `employers` 0021.
+  - 8 endpoint mới dưới `/api/employer/interviews/{itv}/`; OpenAPI đã sinh lại.
+  - Task email `send_review_link_email`. Beat `send_interview_reminders` thêm phần mời và nhắc chấm.
+  - Xóa hồ sơ xóa cả phiếu không qua link.
+- **Kiểm thử.** pytest `test_interview_reviews.py` (18 ca). Vitest cho khối đánh giá, nút vòng và hộp mời. Smoke e2e: người được mời chấm mở thông báo và gửi phiếu (desktop/tablet/mobile).
+
 #### Fixed — CI frontend xanh trở lại (e2e smoke)
 
 - Bảng Ứng viên/Nhà tuyển dụng (quản trị) vừa vùng nội dung, không cuộn ngang: "Sửa hồ sơ" và "Truy cập & bảo mật" thành nút biểu tượng (có nhãn cho trình đọc màn hình, tooltip); cột tên tối đa 224px.

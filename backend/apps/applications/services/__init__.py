@@ -49,8 +49,12 @@ from .reviews import (
     ReviewNotShareable,
     create_review_link,
     deidentified_content,
+    enqueue_review_link_email,
     open_review_link,
+    review_page_url,
     revoke_review_link,
+    round_link_expiry,
+    send_review_link_email,
     submit_review,
 )
 from .rules import application_rules
@@ -76,6 +80,10 @@ from .talent_pool import (
 )
 
 __all__ = [
+    'send_review_link_email',
+    'round_link_expiry',
+    'review_page_url',
+    'enqueue_review_link_email',
     'delete_recruiter_applications',
     'candidate_detail',
     'invite_candidate',
