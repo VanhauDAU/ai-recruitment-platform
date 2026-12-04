@@ -6,16 +6,23 @@ from apps.cvs.services import asset_map
 from apps.matching.selectors import application_match_detail, reviewer_cv_profile
 
 from ...models import ApplicationReview, ApplicationReviewLink
-from ...services import link_review_open, link_url
+from ...services import MAX_OUTSIDERS_PER_INVITE, link_review_open, link_url
+
+
+class OutsideReviewerSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=120)
+    email = serializers.EmailField(required=False, allow_blank=True, default='')
 
 
 class ReviewLinkCreateSerializer(serializers.Serializer):
     """Mời chấm hồ sơ (sàng lọc) hoặc một vòng (``interview``, hạn theo buổi): đồng nghiệp
-    (``colleagues``) và/hoặc một người ngoài (``reviewer_name``, ``email`` tùy chọn)."""
+    (``colleagues``) và/hoặc người ngoài (``outsiders``: ``{name, email}``, email tùy chọn).
+    ``reviewer_name`` + ``email`` là cách viết gọn cho một người ngoài."""
 
     colleagues = serializers.ListField(
         child=serializers.CharField(max_length=50), required=False, default=list, max_length=10
     )
+    outsiders = OutsideReviewerSerializer(many=True, required=False, default=list)
     reviewer_name = serializers.CharField(
         max_length=120, required=False, allow_blank=True, default=''
     )
@@ -25,14 +32,28 @@ class ReviewLinkCreateSerializer(serializers.Serializer):
     interview = serializers.CharField(max_length=50, required=False, allow_blank=True)
 
     def validate(self, attrs):
-        name = attrs['reviewer_name'].strip()
-        if attrs['email'] and not name:
-            raise serializers.ValidationError({'reviewer_name': _('Hãy nhập tên người nhận.')})
-        if not name and not attrs['colleagues']:
-            raise serializers.ValidationError({'colleagues': _('Hãy chọn người nhận.')})
+        name = attrs.pop('reviewer_name').strip()
         email = attrs.pop('email')
-        attrs.pop('reviewer_name')
-        attrs['outside'] = {'name': name, 'email': email} if name else None
+        if email and not name:
+            raise serializers.ValidationError({'reviewer_name': _('Hãy nhập tên người nhận.')})
+        outsiders = [{'name': name, 'email': email}] if name else []
+        outsiders += [
+            {'name': item['name'].strip(), 'email': item['email'].strip().lower()}
+            for item in attrs['outsiders']
+        ]
+        if len(outsiders) > MAX_OUTSIDERS_PER_INVITE:
+            raise serializers.ValidationError(
+                {
+                    'outsiders': _('Mỗi lần mời tối đa %(count)s người ngoài.')
+                    % {'count': MAX_OUTSIDERS_PER_INVITE}
+                }
+            )
+        emails = [item['email'].lower() for item in outsiders if item['email']]
+        if len(emails) != len(set(emails)):
+            raise serializers.ValidationError({'outsiders': _('Mỗi email chỉ mời một lần.')})
+        if not outsiders and not attrs['colleagues']:
+            raise serializers.ValidationError({'colleagues': _('Hãy chọn người nhận.')})
+        attrs['outsiders'] = outsiders
         return attrs
 
 

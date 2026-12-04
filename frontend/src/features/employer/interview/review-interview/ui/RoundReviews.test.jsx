@@ -166,6 +166,18 @@ describe('RoundReviewActions', () => {
     expect(screen.queryByRole('button', { name: 'invite-dialog' })).not.toBeInTheDocument()
   })
 
+  it('opens the round details right after inviting for this round', async () => {
+    const user = userEvent.setup()
+    api.getInterviewReviews.mockResolvedValue(board())
+    const renderInvite = (_onClose, onSent) => <button type="button" onClick={() => onSent('itv_1')}>send-invite</button>
+    renderUi(<RoundReviewActions interview={{ ...INTERVIEW, actions: { invite_reviewers: true } }} roundLabel="Vòng 1" renderInvite={renderInvite} />)
+
+    await user.click(screen.getByRole('button', { name: 'Mời đánh giá' }))
+    await user.click(screen.getByRole('button', { name: 'send-invite' }))
+    const dialog = await screen.findByRole('dialog', {}, { timeout: 5000 })
+    expect(await within(dialog).findByText('Nắm vững Django')).toBeInTheDocument()
+  })
+
   it('hides "Mời đánh giá" when no invite dialog is composed', () => {
     renderUi(<RoundReviewActions interview={{ ...INTERVIEW, actions: { invite_reviewers: true } }} roundLabel="Vòng 1" />)
     expect(screen.queryByRole('button', { name: 'Mời đánh giá' })).not.toBeInTheDocument()

@@ -58,8 +58,14 @@ msgstr "Candidate"
 msgid "Hãy nhập tên người nhận."
 msgstr "Enter the recipient's name."
 
+msgid "Mỗi email chỉ mời một lần."
+msgstr "Each email can be invited only once."
+
 msgid "Hãy chọn người nhận."
 msgstr "Choose a recipient."
+
+msgid "Mỗi lần mời tối đa %(count)s người ngoài."
+msgstr "Up to %(count)s outside reviewers per invitation."
 
 msgid "Không thể gửi thêm hồ sơ ứng tuyển vào lúc này."
 msgstr "You cannot submit more applications right now."

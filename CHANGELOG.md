@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — Mời nhiều người ngoài một lần; thông báo đánh giá mới mở đúng chi tiết
+
+- **"Mời đánh giá"**: bật "Mời thêm người ngoài ProCV" hiện danh sách dòng tên + email (tùy chọn), "+ Thêm người" để mời tối đa 10 người ngoài trong một lần gửi; dòng trống bị bỏ qua, email trùng giữa các dòng bị chặn, email của đồng nghiệp vẫn gợi ý "Mời như đồng nghiệp" theo từng dòng. API `POST .../review-links/` nhận `outsiders: [{name, email}]` (`reviewer_name` + `email` vẫn dùng được cho một người).
+- **Gửi xong mở chi tiết**: mời từ tab Đánh giá, tab Phỏng vấn hoặc thẻ buổi hẹn trong Connect thì hộp thoại đóng và mở luôn popup "Xem chi tiết" của chặng vừa mời (Sàng lọc hồ sơ hoặc vòng), nơi có người chấm, sao chép link, nhắc và thu hồi.
+- **Thông báo "Có đánh giá mới"** (hồ sơ và buổi phỏng vấn) mở drawer hồ sơ ở tab Đánh giá với chi tiết đúng chặng (`?tab=reviews&stage=screening|<mã vòng>`), không chỉ mở drawer. Thông báo đánh giá vòng chuyển sang mục Hồ sơ ứng tuyển (chỉ người tổ chức nhận); trước đây nó mở trang lịch kèm `review=1` nên người tổ chức không phải người phỏng vấn chỉ thấy drawer.
+
 #### Added — Đặt lịch phỏng vấn nhiều hồ sơ một lần từ trang lịch
 
 - **Bộ chọn "Đặt lịch cho hồ sơ nào?" làm lại**: lọc theo chiến dịch, tin, lịch phỏng vấn (chưa có / đã có lịch hẹn sắp tới), mức phù hợp AI tối thiểu và cách sắp xếp; chip trạng thái hồ sơ đang xét có số đếm. Mỗi dòng có điểm AI, trạng thái, tin, ngày nộp, lần nộp, email, SĐT, nơi làm mong muốn, tên CV, lịch hẹn đã có, kênh tuyển, kho ứng viên; hồ sơ bị chặn/hạn chế hiện mờ kèm lý do. Chọn được tối đa 20 hồ sơ, giữ qua các trang, "Chọn cả trang". Khung danh sách cao cố định để hộp thoại không co dãn theo kết quả lọc.

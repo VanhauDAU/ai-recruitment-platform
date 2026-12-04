@@ -10,15 +10,17 @@ import { formatDateTime } from '@/shared/lib/date-time'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
 import {
-  Alert, Button, Checkbox, Combobox, Dialog, FormField, IconButton, Input, LinkButton, Select, Textarea,
+  Alert, Button, Checkbox, Combobox, Dialog, FormField, IconButton, LinkButton, Select, Textarea,
 } from '@/shared/ui/core'
-import { emailDomain, isEmail, parseNamedEmail, suggestEmailDomain } from '../model/invite-email'
 import { addressName, draftInviteMessage } from '../model/invite-message'
+import { BLANK_OUTSIDER, colleagueByEmail } from '../model/outsiders'
 import useReviewLinks from '../model/use-review-links'
+import OutsiderFields from './OutsiderFields'
+import './invite-review.css'
 
 const APPLICATION = 'application'
 const EXPIRY_OPTIONS = [3, 7, 14, 30].map((days) => ({ value: days, label: m.employer_workspace_days({ count: days }) }))
-const DEFAULTS = { target: APPLICATION, colleagues: [], outside: false, reviewer_name: '', email: '', message: '', expires_in_days: 7 }
+const DEFAULTS = { target: APPLICATION, colleagues: [], outside: false, outsiders: [BLANK_OUTSIDER], message: '', expires_in_days: 7 }
 
 function mailtoLink({ url, candidateName, jobTitle }) {
   const subject = m.employer_workspace_share_mail_subject({ candidateName, jobTitle })
@@ -70,19 +72,21 @@ function Sent({ results, candidateName, jobTitle }) {
 
 /**
  * Một hộp thoại "Mời đánh giá" (ADR-0043): đánh giá cho Hồ sơ (sàng lọc CV) hay một vòng;
- * người nhận là đồng nghiệp trên ProCV (nhận thông báo) và/hoặc một người ngoài (email hoặc
- * tự gửi link). Mỗi người một link cá nhân: đọc CV gốc + hồ sơ trích xuất, gửi phiếu
- * (link vòng nhận phiếu sau buổi). Người đã mời, nhắc và thu hồi nằm ở "Chi tiết" từng chặng.
+ * người nhận là đồng nghiệp trên ProCV (nhận thông báo) và/hoặc người ngoài (mỗi dòng một
+ * người, email hoặc tự gửi link). Mỗi người một link cá nhân: đọc CV gốc + hồ sơ trích xuất,
+ * gửi phiếu. Người đã mời, nhắc và thu hồi nằm ở "Chi tiết" từng chặng: có `onSent(stage)`
+ * (`'screening'` hoặc mã vòng) thì gửi xong nơi dùng mở luôn chi tiết đó, không thì hiện
+ * kết quả ngay trong hộp thoại.
  */
-export default function InviteReviewDialog({ publicId, candidateName = '', jobTitle = '', defaultRound = '', onClose }) {
+export default function InviteReviewDialog({ publicId, candidateName = '', jobTitle = '', defaultRound = '', onSent, onClose }) {
   const rounds = useRounds(publicId)
   const links = useReviewLinks(publicId, { enabled: false })
   const [sent, setSent] = useState(null)
   const colleaguesQuery = useQuery({ queryKey: interviewKeys.interviewers(), queryFn: getInterviewers, staleTime: 5 * 60_000 })
   const form = useAppForm({ defaultValues: { ...DEFAULTS, target: defaultRound || APPLICATION } })
-  const [target, outside, colleagues, reviewerName, email, message] = useWatch({
+  const [target, outside, colleagues, outsiders, message] = useWatch({
     control: form.control,
-    name: ['target', 'outside', 'colleagues', 'reviewer_name', 'email', 'message'],
+    name: ['target', 'outside', 'colleagues', 'outsiders', 'message'],
   })
   // Lời nhắn tự soạn lại theo người nhận/mục đánh giá cho đến khi người dùng tự sửa.
   const [messageEdited, setMessageEdited] = useState(false)
@@ -106,18 +110,11 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
       description: [person.position, person.email].filter(Boolean).join(' · ') || undefined,
     }))
 
-  // Email người ngoài trùng đồng nghiệp: mời như đồng nghiệp (thông báo trong ProCV, một link).
-  const typedEmail = outside ? email.trim().toLowerCase() : ''
-  const sameAsColleague = typedEmail ? people.find((person) => person.email?.toLowerCase() === typedEmail) : null
-  const interviewing = Boolean(sameAsColleague && attending.has(sameAsColleague.public_id))
-  const companyDomains = [...new Set(people.map((person) => emailDomain(person.email)).filter(Boolean))]
-  const emailSuggestion = outside && !sameAsColleague && isEmail(email) ? suggestEmailDomain(email, companyDomains) : ''
-
   const byId = new Map(people.map((person) => [person.public_id, person]))
   const draft = draftInviteMessage({
     names: [
       ...colleagues.map((id) => addressName(byId.get(id)?.name, { colleague: true })),
-      ...(outside ? [addressName(reviewerName)] : []),
+      ...(outside ? outsiders.filter((row) => row.name.trim()).map((row) => addressName(row.name)) : []),
     ],
     candidateName,
     jobTitle,
@@ -128,50 +125,47 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
     if (!messageEdited) form.setValue('message', draft)
   }, [draft, messageEdited, form])
 
-  function inviteAsColleague() {
-    form.setValue('colleagues', [...new Set([...colleagues, sameAsColleague.public_id])])
-    form.setValue('outside', false)
-    form.setValue('reviewer_name', '')
-    form.setValue('email', '')
-    form.clearErrors(['colleagues', 'reviewer_name', 'email'])
-  }
-
-  /** Dán `Tên <email>` (chép từ hộp thư) vào ô tên hoặc ô email: tách ra điền cả hai. */
-  function pasteContact(event) {
-    const contact = parseNamedEmail(event.clipboardData.getData('text'))
-    const intoName = event.currentTarget.name === 'reviewer_name'
-    if (!contact || (!intoName && !contact.name)) return
-    event.preventDefault()
-    if (contact.name && (intoName || !form.getValues('reviewer_name').trim())) {
-      form.setValue('reviewer_name', contact.name, { shouldDirty: true })
-    }
-    form.setValue('email', contact.email, { shouldDirty: true })
-    form.clearErrors(['reviewer_name', 'email'])
+  function inviteAsColleague(colleagueId) {
+    form.setValue('colleagues', [...new Set([...form.getValues('colleagues'), colleagueId])])
+    form.clearErrors('colleagues')
   }
 
   const submit = form.handleSubmit(async (values) => {
-    const name = values.outside ? values.reviewer_name.trim() : ''
-    if (!values.colleagues.length && !name) {
+    const others = values.outside
+      ? values.outsiders.map((row) => ({ name: row.name.trim(), email: row.email.trim() })).filter((row) => row.name)
+      : []
+    if (!values.colleagues.length && !others.length) {
       form.setError('colleagues', { message: m.review_invite_pick() })
       return
     }
-    if (name && interviewing) {
-      form.setError('email', { message: m.review_invite_email_interviewer({ name: sameAsColleague.name }) })
+    // Người phỏng vấn của vòng chấm ngay trong ProCV, không mời bằng link.
+    const interviewer = values.outside
+      ? values.outsiders.findIndex((row) => attending.has(colleagueByEmail(people, row.email)?.public_id))
+      : -1
+    if (interviewer >= 0) {
+      const person = colleagueByEmail(people, values.outsiders[interviewer].email)
+      form.setError(`outsiders.${interviewer}.email`, { message: m.review_invite_email_interviewer({ name: person.name }) })
       return
     }
     try {
       const result = await links.createMutation.mutateAsync({
         colleagues: values.colleagues,
-        reviewer_name: name,
-        email: name ? values.email.trim() : '',
+        outsiders: others,
         message: values.message.trim(),
         ...(round ? { interview: round.public_id } : { expires_in_days: values.expires_in_days }),
       })
+      if (onSent) {
+        toast.success(m.review_invite_done({ count: result.results.length }))
+        onSent(round ? round.public_id : 'screening')
+        return
+      }
       setSent(result.results)
       form.reset({ ...DEFAULTS, target: values.target, expires_in_days: values.expires_in_days })
       setMessageEdited(false)
     } catch (error) {
-      if (!applyServerErrors(form, error).length) toast.error(getApiErrorMessage(error, m.employer_workspace_share_create_error()))
+      // Lỗi chung của danh sách người ngoài (trùng email, quá số người) không có ô để hiện.
+      const applied = applyServerErrors(form, error)
+      if (!applied.length || applied.includes('outsiders')) toast.error(getApiErrorMessage(error, m.employer_workspace_share_create_error()))
     }
   })
 
@@ -202,41 +196,7 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
           <FormField name="outside" valueProp="checked">
             <Checkbox>{m.review_invite_outside()}</Checkbox>
           </FormField>
-          {outside && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <FormField
-                name="reviewer_name"
-                label={m.employer_workspace_share_recipient()}
-                rules={{ validate: (value) => !outside || Boolean(value.trim()) || m.employer_workspace_share_recipient_required() }}
-                required
-              >
-                <Input maxLength={120} placeholder={m.employer_workspace_share_recipient_placeholder()} onPaste={pasteContact} />
-              </FormField>
-              <FormField
-                name="email"
-                label={m.interview_invite_email()}
-                optional
-                rules={{ validate: (value) => !value.trim() || isEmail(value) || m.interview_invite_email_invalid() }}
-                description={sameAsColleague ? (
-                  interviewing ? m.review_invite_email_interviewer({ name: sameAsColleague.name }) : (
-                    <>
-                      {m.review_invite_email_colleague({ name: sameAsColleague.name })}{' '}
-                      <Button variant="link" size="sm" onClick={inviteAsColleague}>{m.review_invite_email_use_colleague()}</Button>
-                    </>
-                  )
-                ) : emailSuggestion ? (
-                  <>
-                    {m.review_invite_email_suggest()}{' '}
-                    <Button variant="link" size="sm" onClick={() => form.setValue('email', emailSuggestion, { shouldValidate: true })}>
-                      {emailSuggestion}
-                    </Button>?
-                  </>
-                ) : undefined}
-              >
-                <Input type="email" maxLength={254} autoComplete="off" onPaste={pasteContact} />
-              </FormField>
-            </div>
-          )}
+          {outside && <OutsiderFields people={people} attending={attending} onUseColleague={inviteAsColleague} />}
           <FormField
             name="message"
             label={m.employer_workspace_share_note()}

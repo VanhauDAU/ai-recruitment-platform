@@ -112,6 +112,32 @@ class ApplicationReviewLinkTests(APITestCase):
             self.assertEqual(response.status_code, 400, email)
         self.assertFalse(ApplicationReviewLink.objects.exists())
 
+    def test_several_outsiders_are_invited_at_once_each_with_a_link(self):
+        endpoint = self.url('recruiter-application-review-links')
+        outsiders = [
+            {'name': 'An', 'email': 'an@partner.vn'},
+            {'name': 'Bảo', 'email': ''},
+            {'name': 'Chi', 'email': 'CHI@partner.vn'},
+        ]
+
+        response = self.client.post(endpoint, {'outsiders': outsiders}, format='json')
+
+        self.assertEqual(response.status_code, 201, response.data)
+        names = [row['link']['reviewer_name'] for row in response.data['results']]
+        self.assertEqual(names, ['An', 'Bảo', 'Chi'])
+        self.assertEqual(
+            sorted(ApplicationReviewLink.objects.values_list('email', flat=True)),
+            ['', 'an@partner.vn', 'chi@partner.vn'],
+        )
+        duplicate = self.client.post(
+            endpoint,
+            {'outsiders': [{'name': 'Dũng', 'email': 'd@x.vn'}, {'name': 'D', 'email': 'D@x.vn'}]},
+            format='json',
+        )
+        self.assertEqual(duplicate.status_code, 400)
+        self.assertIn('outsiders', duplicate.data)
+        self.assertEqual(ApplicationReviewLink.objects.count(), 3)
+
     def test_legacy_long_token_still_opens(self):
         from ..services.reviews import _derived_token, _token_hash, link_token
 
@@ -234,6 +260,7 @@ class ApplicationReviewLinkTests(APITestCase):
         )
         self.assertEqual(notices.count(), 1)
         self.assertIn(f'application={self.application.public_id}', notices.get().action_path)
+        self.assertTrue(notices.get().action_path.endswith('&tab=reviews&stage=screening'))
         reviews = self.client.get(self.url('recruiter-application-reviews'))
         self.assertEqual(reviews.data['summary']['total'], 1)
         self.assertEqual(reviews.data['summary']['by_recommendation']['strong_yes'], 1)

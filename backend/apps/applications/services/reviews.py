@@ -49,6 +49,8 @@ SHORT_TOKEN_LENGTH = 12
 _BASE62 = string.digits + string.ascii_letters
 # Một lần mời tối đa chừng này đồng nghiệp.
 MAX_COLLEAGUES_PER_INVITE = 10
+# Một lần mời tối đa chừng này người ngoài (mỗi người một link).
+MAX_OUTSIDERS_PER_INVITE = 10
 # Mỗi link được nhắc (tự động hoặc bấm "Nhắc") tối đa một lần trong khoảng này.
 REMIND_COOLDOWN = timedelta(hours=24)
 # Link chấm một vòng phỏng vấn còn dùng được chừng này ngày sau giờ kết thúc dự kiến.
@@ -88,6 +90,15 @@ def link_token(link):
     if _token_hash(token) == link.token_hash:
         return token
     return _derived_token(link.token_nonce, short=False)
+
+
+def review_stage_path(application, interview=None):
+    """Tab Đánh giá của drawer hồ sơ, mở sẵn chi tiết một chặng: Sàng lọc hoặc một vòng."""
+    stage = interview.public_id if interview is not None else 'screening'
+    return employer_app_path(
+        f'/ho-so-ung-tuyen?job={application.job.public_id}&application={application.public_id}'
+        f'&tab=reviews&stage={stage}'
+    )
 
 
 def review_page_path(raw_token):
@@ -249,23 +260,26 @@ def invite_reviewers(
     *,
     actor,
     colleagues=(),
-    outside=None,
+    outsiders=(),
     interview=None,
     message='',
     expires_in_days=7,
 ):
-    """Một lần mời: đồng nghiệp (``public_id``) và/hoặc một người ngoài (``{name, email}``).
+    """Một lần mời: đồng nghiệp (``public_id``) và/hoặc người ngoài (``[{name, email}]``).
 
     Trả ``[(link, raw_token, created)]``; đồng nghiệp đã có link còn hiệu lực cho cùng mục
     tiêu thì nhận lại link đó (không gửi thông báo lần nữa). Người ngoài mang email của
     một đồng nghiệp được mời như đồng nghiệp đó.
     """
     colleagues = list(colleagues or [])
-    colleague = _outside_colleague(application, actor, outside)
-    if colleague:
-        colleagues.append(colleague)
-        outside = None
-    if not colleagues and not outside:
+    others = []
+    for outside in outsiders or ():
+        colleague = _outside_colleague(application, actor, outside)
+        if colleague:
+            colleagues.append(colleague)
+        else:
+            others.append(outside)
+    if not colleagues and not others:
         raise ReviewLinkRejected(_('Hãy chọn người nhận.'))
     shared = {
         'actor': actor,
@@ -277,15 +291,12 @@ def invite_reviewers(
         create_review_link(application, recipient=user, **shared)
         for user in _invited_colleagues(actor, colleagues, interview)
     ]
-    if outside:
-        results.append(
-            create_review_link(
-                application,
-                reviewer_name=outside['name'],
-                email=outside.get('email', ''),
-                **shared,
-            )
+    results += [
+        create_review_link(
+            application, reviewer_name=outside['name'], email=outside.get('email', ''), **shared
         )
+        for outside in others
+    ]
     return results
 
 
@@ -659,9 +670,6 @@ def submit_review(raw_token, *, recommendation, rating=None, strengths='', conce
                 },
                 subject_public_id=link.application.public_id,
                 metadata={'application_public_id': link.application.public_id},
-                action_path=employer_app_path(
-                    f'/ho-so-ung-tuyen?job={link.application.job.public_id}'
-                    f'&application={link.application.public_id}'
-                ),
+                action_path=review_stage_path(link.application, link.interview),
             )
     return review
