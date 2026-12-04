@@ -134,12 +134,9 @@ class ApplicationStatusTransitionServiceTests(TestCase):
             self.application,
             changed_by=self.employer,
             employer_note='Internal note',
-            employer_rating=4,
         )
 
-        self.assertEqual(
-            (application.employer_note, application.employer_rating), ('Internal note', 4)
-        )
+        self.assertEqual(application.employer_note, 'Internal note')
         self.assertEqual(application.viewed_at, original_viewed_at)
         self.assertFalse(application.status_history.exists())
         self.assertFalse(CandidateNotification.objects.exists())

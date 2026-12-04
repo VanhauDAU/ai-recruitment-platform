@@ -16,7 +16,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.accounts.services import lock_account_for_write
-from apps.employers.models import EmployerNotification, RecruiterProfile
+from apps.employers.models import EmployerNotification, RecruiterProfile, recruiter_on_duty
 from apps.employers.services import company_owners, emit_employer_event
 from apps.jobs.models import Job, publicly_available_job_filter
 from apps.sitecontent.selectors import get_bool_setting
@@ -80,13 +80,11 @@ def candidate_reminder_available_at(application, *, now=None, visible_status=Non
 def reminder_recipients(job):
     """Who hears about unanswered applications of ``job``.
 
-    The poster while still at the job's company; otherwise its eligible owners;
-    with none, every active recruiter left at the company, so a nudge always
-    reaches someone who can answer.
+    The poster while still at the job's company with an active account; otherwise
+    (left, locked: waiting for a handover) its eligible owners; with none, every
+    active recruiter left at the company, so a nudge always reaches someone who can act.
     """
-    if RecruiterProfile.objects.filter(
-        user_id=job.posted_by_id, company_id=job.company_id
-    ).exists():
+    if recruiter_on_duty(job.posted_by, job.company_id):
         return [job.posted_by]
     owners = [owner.user for owner in company_owners(job.company)]
     if owners:

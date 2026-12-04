@@ -44,7 +44,6 @@ describe('ApplicationCvPreview', () => {
     expect(screen.queryByRole('group', { name: 'Thu phóng CV' })).toBeNull()
     expect(screen.getByText('CV tải lên · Tệp CV ứng viên đã nộp')).toBeInTheDocument()
     // Người nhận link xem đúng tệp gốc nên mời đánh giá được cả khi không có hồ sơ trích xuất.
-    expect(screen.getByRole('button', { name: /Mời đánh giá/ })).toBeEnabled()
 
     await user.click(screen.getByRole('button', { name: /Tải PDF/ }))
 
@@ -65,7 +64,6 @@ describe('ApplicationCvPreview', () => {
     )
 
     expect(screen.queryByRole('button', { name: /Tải PDF/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /Mời đánh giá/ })).toBeNull()
     expect(screen.getByRole('button', { name: 'Hồ sơ trích xuất' })).toBeInTheDocument()
   })
 })

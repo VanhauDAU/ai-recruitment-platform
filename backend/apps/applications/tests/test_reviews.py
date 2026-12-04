@@ -78,21 +78,40 @@ class ApplicationReviewLinkTests(APITestCase):
             format='json',
         )
         self.assertEqual(response.status_code, 201, response.data)
-        token = urlsplit(response.data['url']).path.rsplit('/', 1)[-1]
-        return response.data['link'], token
+        (result,) = response.data['results']
+        token = urlsplit(result['url']).path.rsplit('/', 1)[-1]
+        return result['link'], token
 
     def public(self):
         return APIClient()
 
-    def test_token_is_returned_once_and_only_its_hash_is_stored(self):
+    def test_short_token_is_derived_and_only_its_hash_is_stored(self):
         link, token = self.create_link()
 
         stored = ApplicationReviewLink.objects.get(public_id=link['public_id'])
-        self.assertNotEqual(stored.token_hash, token)
+        self.assertEqual(len(token), 12)
+        self.assertNotIn(token, (stored.token_hash, stored.token_nonce))
         self.assertEqual(len(stored.token_hash), 64)
         listing = self.client.get(self.url('recruiter-application-review-links'))
-        self.assertNotIn(token, str(listing.data))
         self.assertEqual(listing.data[0]['status'], 'active')
+        # Người phụ trách sao chép lại được đúng link; link bị thu hồi thì không còn URL.
+        self.assertTrue(listing.data[0]['url'].endswith(f'/d/{token}'))
+        self.client.post(self.url('recruiter-application-review-link-revoke', link['public_id']))
+        listing = self.client.get(self.url('recruiter-application-review-links'))
+        self.assertIsNone(listing.data[0]['url'])
+
+    def test_legacy_long_token_still_opens(self):
+        from ..services.reviews import _derived_token, _token_hash, link_token
+
+        link, _token = self.create_link()
+        stored = ApplicationReviewLink.objects.get(public_id=link['public_id'])
+        legacy = _derived_token(stored.token_nonce, short=False)
+        stored.token_hash = _token_hash(legacy)
+        stored.save(update_fields=['token_hash'])
+
+        self.assertEqual(link_token(stored), legacy)
+        response = self.public().get(reverse('public-application-review', args=[legacy]))
+        self.assertEqual(response.status_code, 200)
 
     def test_reviewer_sees_the_submitted_cv_and_the_read_is_audited(self):
         _link, token = self.create_link()

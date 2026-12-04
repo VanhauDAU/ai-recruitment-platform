@@ -1,18 +1,21 @@
 """The company manager's view of its members, with a fixed number of queries."""
 
 from django.db.models import (
+    BooleanField,
     Case,
     Count,
     Exists,
     IntegerField,
     OuterRef,
     Prefetch,
+    Q,
     Subquery,
     Value,
     When,
 )
 from django.db.models.functions import Coalesce
 
+from apps.accounts.models import User
 from apps.applications.models import Application
 from apps.campaigns.models import RecruitmentCampaign
 from apps.jobs.models import Job
@@ -98,7 +101,8 @@ def company_members_queryset(company):
 
 
 def former_company_members_queryset(company):
-    """People no longer at ``company`` who still hold jobs or campaigns there.
+    """People who hold jobs or campaigns at ``company`` but cannot handle them: they left,
+    or are still linked with a locked/inactive account (ADR-0043).
 
     Nobody at the company can see their applications until the manager hands
     the jobs over, so they are listed with what is waiting.
@@ -116,11 +120,17 @@ def former_company_members_queryset(company):
         Exists(Job.objects.filter(posted_by_id=OuterRef('user_id'), company_id=company.pk))
         | Exists(RecruitmentCampaign.objects.filter(owner_id=OuterRef('pk'), company_id=company.pk))
     )
+    locked = Q(user__is_active=False) | ~Q(user__status=User.Status.ACTIVE)
     return (
-        holders.exclude(company_id=company.pk)
+        holders.filter(~Q(company_id=company.pk) | locked)
         .select_related('user')
         .annotate(
             left_at=Subquery(left.values('created_at')[:1]),
+            still_member=Case(
+                When(company_id=company.pk, then=Value(True)),
+                default=Value(False),
+                output_field=BooleanField(),
+            ),
             job_count=_count(own_jobs),
             active_job_count=_count(own_jobs.filter(status=Job.Status.ACTIVE)),
             unanswered_application_count=_count(

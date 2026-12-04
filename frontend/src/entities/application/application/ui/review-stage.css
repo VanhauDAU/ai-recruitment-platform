@@ -1,0 +1,64 @@
+/* Thẻ chặng đánh giá (tab Đánh giá, tab Phỏng vấn): nạp cùng drawer, không vào CSS khởi tạo.
+   Tông trung tính; màu chỉ ở chấm nhỏ của đề xuất. Khung `.rs-stages` rộng ≥ 720px thì các
+   thẻ thành hàng của một bảng, hẹp hơn thì xếp dọc kèm nhãn. */
+.rs-stages { container: rs / inline-size; overflow: hidden; border: 1px solid var(--ds-line); border-radius: 12px; background: var(--ds-surface); }
+.rs-stages > .rs-card + .rs-card { border-top: 1px solid var(--ds-line); }
+
+.rs-card { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; padding: 14px 16px; }
+.rs-card__title { min-width: 0; }
+.rs-card__title h4 { margin: 0; overflow: hidden; color: var(--ds-fg); font-size: 14px; font-weight: 600; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.rs-card__title p { margin: 2px 0 0; color: var(--ds-fg-subtle); font-size: 12px; }
+.rs-card__more { grid-column: 2; grid-row: 1; justify-self: end; color: var(--ds-fg-muted); }
+.rs-card__full,
+.rs-card > .rs-stats,
+.rs-card > .rs-mine { grid-column: 1 / -1; }
+
+.rs-stats { display: grid; margin: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; }
+.rs-stats > div { min-width: 0; }
+.rs-stats dt { color: var(--ds-fg-subtle); font-size: 12px; }
+.rs-stats dd { display: flex; margin: 4px 0 0; flex-direction: column; gap: 6px; color: var(--ds-fg); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rs-stats dd.rs-score { flex-direction: row; align-items: center; gap: 4px; }
+.rs-score svg { width: 14px; height: 14px; fill: var(--ds-fg-faint); color: var(--ds-fg-faint); }
+.rs-stats dd.rs-tags { flex-direction: row; flex-wrap: wrap; gap: 4px; font-weight: 500; }
+.rs-meter { display: block; width: 100%; max-width: 120px; height: 4px; overflow: hidden; border-radius: 999px; background: var(--ds-line); }
+.rs-meter span { display: block; height: 100%; border-radius: inherit; background: var(--ds-fg-muted); }
+.rs-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid var(--ds-line); border-radius: 999px; color: var(--ds-fg-muted); font-size: 12px; white-space: nowrap; }
+.rs-chip::before { width: 6px; height: 6px; border-radius: 50%; background: var(--rs-dot, var(--ds-fg-faint)); content: ''; }
+.rs-chip[data-tone='success'] { --rs-dot: var(--ds-success); }
+.rs-chip[data-tone='brand'] { --rs-dot: var(--ds-brand); }
+.rs-chip[data-tone='warning'] { --rs-dot: var(--ds-warning); }
+.rs-chip[data-tone='danger'] { --rs-dot: var(--ds-danger); }
+.rs-muted { margin: 0; color: var(--ds-fg-subtle); font-size: 12.5px; font-weight: 400; }
+.rs-error { margin: 0; color: var(--ds-danger); font-size: 13px; }
+
+/* Phiếu của chính mình: dải nền nhạt riêng, tách khỏi số liệu chung. */
+.rs-mine { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 8px; background: var(--ds-subtle); font-size: 13px; }
+.rs-mine__value { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--ds-fg-muted); }
+.rs-mine__value > strong { color: var(--ds-fg); font-weight: 600; }
+
+/* Tổng hợp mọi chặng: một dải số liệu lớn hơn. */
+.rs-overall { padding: 14px 16px; border: 1px solid var(--ds-line); border-radius: 12px; background: var(--ds-surface); }
+.rs-overall dd { font-size: 18px; }
+
+.rs-head { display: none; }
+@container rs (min-width: 720px) {
+  .rs-head,
+  .rs-card { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 1.6fr) 120px; gap: 8px 16px; }
+  .rs-head { padding: 8px 16px; border-bottom: 1px solid var(--ds-line); background: var(--ds-canvas); color: var(--ds-fg-subtle); font-size: 12px; font-weight: 600; }
+  .rs-card > .rs-stats { display: contents; }
+  .rs-card > .rs-stats dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rs-card > .rs-stats dd { margin: 0; }
+  .rs-card__more { grid-column: 5; }
+}
+
+@media (max-width: 479.98px) {
+  .rs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rs-stats > div:last-child { grid-column: 1 / -1; }
+}
+
+/* Bố cục tab Đánh giá: các chặng bên trái, ghi chú riêng bên phải khi khung đủ rộng. */
+.rs-layout { container: rsl / inline-size; }
+.rs-layout__grid { display: grid; align-items: start; gap: 16px; }
+@container rsl (min-width: 1040px) {
+  .rs-layout__grid { grid-template-columns: minmax(0, 1fr) 320px; }
+}

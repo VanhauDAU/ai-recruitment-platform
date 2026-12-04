@@ -5,11 +5,3 @@ export function pendingReviewers(board) {
   const links = board.links.filter((link) => link.status === 'active' && !link.has_review).length
   return members + links
 }
-
-/** `{ done, total }` của một vòng: thành viên và link còn mở hoặc đã có phiếu. */
-export function reviewProgress(board) {
-  if (!board) return { done: 0, total: 0 }
-  const links = board.links.filter((link) => link.status === 'active' || link.has_review)
-  const total = board.members.length + links.length
-  return { done: total - pendingReviewers(board), total }
-}

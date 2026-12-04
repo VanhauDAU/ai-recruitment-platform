@@ -5,6 +5,8 @@ from datetime import timedelta
 from django.db.models import F
 from django.utils import timezone
 
+from apps.applications.models import Application
+
 from ..domain import Role
 from ..models import Conversation, InterviewAppointment
 from .notifications import notify_interview_reminder, send_unread_digest
@@ -58,6 +60,8 @@ def send_interview_reminders(now=None):
         )
         .prefetch_related('interviewers')
         .filter(status=InterviewAppointment.Status.ACCEPTED, starts_at__gt=now)
+        # Hồ sơ đã rút/có kết quả: vòng sắp bị hủy, không nhắc nữa (ADR-0043).
+        .exclude(application__status__in=Application.TERMINAL_STATUSES)
     )
     sent = 0
     for interview in accepted.filter(

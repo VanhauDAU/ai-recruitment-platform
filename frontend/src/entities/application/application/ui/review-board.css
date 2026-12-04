@@ -1,5 +1,5 @@
 /* Popup "Đánh giá vòng": nạp cùng hộp thoại (lazy), không vào CSS khởi tạo. */
-.rr-dialog { --ds-dialog-width: 560px; }
+.rr-dialog { --ds-dialog-width: 760px; }
 .rr-body { display: flex; flex-direction: column; gap: 12px; }
 
 .rr-stats { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; background: var(--ds-subtle); }
@@ -22,7 +22,6 @@
 .rr-list { display: flex; margin: 0; padding: 0; flex-direction: column; list-style: none; }
 .rr-item { display: flex; min-width: 0; align-items: flex-start; gap: 10px; padding: 12px 0; border-top: 1px solid var(--ds-line); }
 .rr-item:first-child { border-top: 0; padding-top: 4px; }
-.rr-item--person { align-items: center; padding: 9px 0; }
 .rr-avatar { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border-radius: 50%; background: var(--ds-brand-soft); color: var(--ds-brand-strong); font-size: 13px; font-weight: 650; }
 .rr-item__body { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; }
 .rr-item__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
@@ -34,7 +33,6 @@
 .rr-note[data-kind='minus'] { border-left-color: var(--ds-warning); }
 .rr-note strong { color: var(--ds-fg); font-weight: 600; }
 .rr-item__links { display: flex; gap: 12px; }
-.rr-item__actions { display: flex; flex: none; align-items: center; gap: 6px; }
 .rr-status { padding: 2px 8px; border-radius: 999px; background: var(--ds-subtle); color: var(--ds-fg-muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
 .rr-status[data-done] { background: var(--ds-success-soft); color: var(--ds-success); }
 
@@ -43,3 +41,25 @@
   .rr-stats__score { padding-right: 10px; }
 }
 .rr-item__body .ds-rating__star { padding: 0 1px; }
+
+/* Danh sách người chấm: các cột thẳng hàng như một bảng (khung đủ rộng); hẹp thì xếp hai dòng. */
+.rr-people { container: rrp / inline-size; }
+.rr-person,
+.rr-people__head { display: grid; min-width: 0; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; }
+.rr-person { padding: 10px 0; border-top: 1px solid var(--ds-line); }
+.rr-people__head { display: none; }
+.rr-people__head + .rr-person { border-top: 0; }
+.rr-person__contact { display: flex; min-width: 0; flex-direction: column; grid-column: 2 / -1; line-height: 1.35; }
+.rr-person__contact small { overflow: hidden; color: var(--ds-fg-subtle); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.rr-person__status { grid-column: 3; grid-row: 1; justify-self: end; }
+.rr-person__actions { display: flex; min-width: 0; grid-column: 2 / -1; align-items: center; justify-content: flex-start; gap: 4px; }
+.rr-person__actions:empty { display: none; }
+@container rrp (min-width: 600px) {
+  .rr-person,
+  .rr-people__head { grid-template-columns: 32px minmax(0, 1.15fr) minmax(0, 1.25fr) 96px 176px; gap: 12px; }
+  .rr-people__head { display: grid; padding: 0 0 8px; border-bottom: 1px solid var(--ds-line); color: var(--ds-fg-subtle); font-size: 12px; font-weight: 600; }
+  .rr-person__contact { grid-column: auto; }
+  .rr-person__status { grid-column: auto; grid-row: auto; justify-self: start; }
+  .rr-person__actions { grid-column: auto; justify-content: flex-end; }
+  .rr-person__actions:empty { display: flex; }
+}

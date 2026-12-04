@@ -7,16 +7,14 @@ from common.db.public_id import generate_public_id
 
 
 class ApplicationReviewLink(models.Model):
-    """A revocable bearer link letting someone outside the recruiter's account
-    (e.g. a hiring manager) read one application's CV and leave a scorecard.
+    """A personal, revocable bearer link for someone who scores an application without
+    attending the interview: a colleague (``recipient``) or an outsider (name, email).
 
-    Only the SHA-256 of the token is stored. Links created with ``token_nonce``
-    derive their token as HMAC(SECRET_KEY, nonce), so a reminder email can carry
-    the same link again while the database alone still cannot reveal it.
-    Reviewers see a de-identified CV (no photo or contacts).
+    Only the SHA-256 of the token is stored. The token is derived as HMAC(SECRET_KEY,
+    nonce) (12 base62 characters; older links 43), so a reminder can carry the same
+    link again while the database alone still cannot reveal it (ADR-0043).
 
-    A link bound to an interview round scores that round: it is how people
-    without a ProCV account (often the actual interviewers) take part.
+    A link bound to an interview round scores that round; otherwise the application.
     """
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
@@ -35,6 +33,14 @@ class ApplicationReviewLink(models.Model):
         null=True,
         blank=True,
         related_name='review_links',
+    )
+    # Đồng nghiệp cùng công ty nhận link (thông báo trong ProCV + email); trống: người ngoài.
+    recipient = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='application_review_links',
     )
     reviewer_name = models.CharField(max_length=120)
     # Optional: the system emails the link (and one reminder) when present.
@@ -65,8 +71,9 @@ class ApplicationReviewLink(models.Model):
 
 
 class ApplicationReview(models.Model):
-    """One scorecard: through a link (editable until expiry), by a company member
-    for an interview round, or entered by the recruiter on someone's behalf."""
+    """One scorecard: through a personal link (editable until expiry), by a member in the
+    app (the recruiter for screening, the organizer and interviewers for a round), or
+    entered by the recruiter on someone's behalf."""
 
     class Source(models.TextChoices):
         LINK = 'link', gettext_lazy('Link đánh giá')
@@ -132,6 +139,12 @@ class ApplicationReview(models.Model):
                 fields=['interview', 'author'],
                 condition=Q(source='member'),
                 name='uniq_interview_member_review',
+            ),
+            # One screening scorecard per recruiter per application.
+            models.UniqueConstraint(
+                fields=['application', 'author'],
+                condition=Q(source='member', interview__isnull=True),
+                name='uniq_screening_member_review',
             ),
         ]
 

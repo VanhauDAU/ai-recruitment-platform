@@ -1,29 +1,30 @@
 """Kết thúc sớm và đánh giá theo vòng phỏng vấn.
 
-Mỗi thành viên của buổi (người tổ chức, người phỏng vấn, người được mời chấm) gửi một
-phiếu riêng. Người không có tài khoản ProCV chấm qua link gắn vòng, và HR nhập thay khi
-người phỏng vấn chỉ nhận xét miệng. Quyết định cuối vẫn là nút Trúng tuyển / Không phù hợp
+Người dự buổi (người tổ chức, người phỏng vấn) chấm trong ProCV, mỗi người một phiếu.
+Người chỉ chấm (đồng nghiệp hay người ngoài) dùng link cá nhân gắn vòng (ADR-0043), và
+HR nhập thay khi người phỏng vấn chỉ nhận xét miệng. Quyết định cuối vẫn là nút Trúng tuyển / Không phù hợp
 của người tổ chức; phiếu chỉ để tham khảo, không chặn quyết định.
 """
 
 from datetime import timedelta
 
 from django.db import transaction
-from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
-from apps.applications.models import Application, ApplicationReview, ApplicationReviewLink
+from apps.applications.models import Application, ApplicationReview
 from apps.applications.services import (
-    enqueue_review_link_email,
+    active_review_links,
+    notify_round_links_ended,
+    remind_review_link,
 )
 from apps.employers.models import EmployerNotification
 from apps.employers.services import ensure_recruiter_candidate_data_access
 
-from ..domain import MAX_ROUND_MEMBERS, InterviewAccess
+from ..domain import InterviewAccess
 from ..models import InterviewAppointment
-from .interviews import _push_cards, eligible_colleagues, sync_interview_end
+from .interviews import _push_cards, sync_interview_end
 from .notifications import notify_review_request, notify_review_submitted
 
 Status = InterviewAppointment.Status
@@ -43,7 +44,7 @@ def _locked(user, public_id):
     interview = (
         InterviewAppointment.objects.select_for_update(of=('self',))
         .select_related('conversation__job__posted_by', 'conversation__candidate', 'application')
-        .prefetch_related('interviewers', 'evaluators')
+        .prefetch_related('interviewers')
         .filter(public_id=public_id)
         .first()
     )
@@ -73,6 +74,7 @@ def end_interview(user, public_id):
     _push_cards(interview.conversation, [interview])
     others = [member for member, _access in interview.round_members() if member.pk != user.pk]
     notify_review_request(interview, others, kind='ended')
+    notify_round_links_ended(interview)
     return interview
 
 
@@ -150,32 +152,6 @@ def delete_proxy_review(user, public_id, review_id):
     _proxy_review(interview, review_id).delete()
 
 
-@transaction.atomic
-def add_evaluators(user, public_id, public_ids):
-    """Mời thêm đồng nghiệp chấm vòng này (không coi là người đã dự buổi)."""
-    interview = _organizer_interview(
-        user, public_id, 'invite_reviewers', _('Vòng này không còn mời đánh giá được.')
-    )
-    current = {member.pk for member, _access in interview.round_members()}
-    users = [
-        member
-        for member in eligible_colleagues(user, public_ids, field='users')
-        if member.pk not in current
-    ]
-    if len(current) - 1 + len(users) > MAX_ROUND_MEMBERS:
-        raise ValidationError(
-            {
-                'users': _('Mỗi vòng mời tối đa %(count)s người phỏng vấn và người chấm.')
-                % {'count': MAX_ROUND_MEMBERS}
-            }
-        )
-    interview.evaluators.add(*users)
-    # Buổi đã kết thúc thì mời chấm ngay; chưa thì lời mời đi cùng lúc buổi kết thúc.
-    if users and timezone.now() >= interview.ends_at:
-        notify_review_request(interview, users, kind='invited', actor=user)
-    return users
-
-
 def _reminded_recently(user, interview, now):
     return EmployerNotification.objects.filter(
         recipient=user,
@@ -186,53 +162,31 @@ def _reminded_recently(user, interview, now):
 
 
 @transaction.atomic
-def remind_reviewer(user, public_id, *, member=None, link=None):
-    """Nhắc một thành viên (thông báo) hoặc một người ngoài có email chưa chấm."""
+def remind_reviewer(user, public_id, *, member):
+    """Nhắc một người dự buổi chưa chấm (thông báo). Link chấm nhắc ở hồ sơ (ADR-0043)."""
     interview = _organizer_interview(
         user, public_id, 'proxy_review', _('Chỉ nhắc được sau khi buổi phỏng vấn kết thúc.')
     )
     now = timezone.now()
-    cooldown = _('Người này vừa được nhắc trong 24 giờ qua.')
-    if member:
-        target = next(
-            (
-                person
-                for person, _access in interview.round_members()
-                if person.public_id == member and person.pk != user.pk
-            ),
-            None,
-        )
-        if target is None:
-            raise NotFound
-        if ApplicationReview.objects.filter(
-            interview=interview, author=target, source=ApplicationReview.Source.MEMBER
-        ).exists():
-            raise ValidationError({'detail': _('Người này đã gửi đánh giá.')})
-        if _reminded_recently(target, interview, now):
-            raise ValidationError({'detail': cooldown})
-        notify_review_request(
-            interview, [target], kind='reminder', actor=user, stamp=f'{now:%Y%m%d%H%M%S}'
-        )
-        return
-    item = (
-        ApplicationReviewLink.objects.select_for_update()
-        .filter(
-            interview=interview,
-            public_id=link or '',
-            revoked_at__isnull=True,
-            expires_at__gt=now,
-        )
-        .exclude(email='')
-        .first()
+    target = next(
+        (
+            person
+            for person, _access in interview.round_members()
+            if person.public_id == member and person.pk != user.pk
+        ),
+        None,
     )
-    if item is None or hasattr(item, 'review'):
+    if target is None:
         raise NotFound
-    last = max(filter(None, (item.emailed_at, item.reminded_at)), default=None)
-    if last and last > now - REMIND_COOLDOWN:
-        raise ValidationError({'detail': cooldown})
-    item.reminded_at = now
-    item.save(update_fields=['reminded_at'])
-    enqueue_review_link_email(item, reminder=True)
+    if ApplicationReview.objects.filter(
+        interview=interview, author=target, source=ApplicationReview.Source.MEMBER
+    ).exists():
+        raise ValidationError({'detail': _('Người này đã gửi đánh giá.')})
+    if _reminded_recently(target, interview, now):
+        raise ValidationError({'detail': _('Người này vừa được nhắc trong 24 giờ qua.')})
+    notify_review_request(
+        interview, [target], kind='reminder', actor=user, stamp=f'{now:%Y%m%d%H%M%S}'
+    )
 
 
 def _pending_members(interview):
@@ -249,7 +203,7 @@ def _due_rounds(now):
         InterviewAppointment.objects.select_related(
             'conversation__job__posted_by', 'conversation__candidate', 'application'
         )
-        .prefetch_related('interviewers', 'evaluators')
+        .prefetch_related('interviewers')
         .filter(
             status=Status.ACCEPTED,
             application__status=Application.Status.INTERVIEWED,
@@ -274,6 +228,7 @@ def send_interview_review_requests(now=None, *, batch=200):
         if interview.ends_at < now - REQUEST_WINDOW:
             continue
         notify_review_request(interview, _pending_members(interview), kind='ended')
+        notify_round_links_ended(interview)
         sent += 1
     stale = _due_rounds(now).filter(
         review_reminded_at__isnull=True,
@@ -287,15 +242,10 @@ def send_interview_review_requests(now=None, *, batch=200):
             if not _reminded_recently(member, interview, now)
         ]
         notify_review_request(interview, pending, kind='reminder', stamp='auto')
-        links = ApplicationReviewLink.objects.filter(
-            Q(reminded_at__isnull=True) | Q(reminded_at__lte=now - REMIND_COOLDOWN),
-            interview=interview,
-            revoked_at__isnull=True,
-            expires_at__gt=now,
-            review__isnull=True,
-        ).exclude(email='')
+        links = active_review_links(interview=interview, review__isnull=True).select_related(
+            'recipient', 'interview', 'application__job', 'application__candidate'
+        )
         for link in links:
-            ApplicationReviewLink.objects.filter(pk=link.pk).update(reminded_at=now)
-            enqueue_review_link_email(link, reminder=True)
+            remind_review_link(link, now=now)
         sent += 1
     return sent

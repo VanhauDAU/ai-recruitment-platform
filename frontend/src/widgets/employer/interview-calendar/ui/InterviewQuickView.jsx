@@ -8,16 +8,17 @@ import { toast } from '@/shared/lib/toast'
 import { Button, Dialog, LinkButton } from '@/shared/ui/core'
 
 const DESCRIPTIONS = {
+  organizer: m.interview_quick_organizer,
   interviewer: m.interview_quick_invited,
-  evaluator: m.interview_quick_evaluator,
+  company: m.interview_quick_company,
 }
 
 /**
  * View of an interview for those who do not own the application: a colleague invited to
- * interview or only to score the round, or the company owner looking at a member's
+ * interview, or the company owner looking at a member's
  * calendar. They join the call, save it to their calendar, end it early and score it
  * (`autoReview` opens their scorecard); the hiring decision stays with the organizer.
- * `renderCv(interview)` (composed by the page): interviewers and evaluators read the
+ * `renderCv(interview)` (composed by the page): interviewers read the
  * submitted CV and its extracted profile beside the round while it is live.
  */
 export default function InterviewQuickView({ interview, autoReview = false, renderCv, onClose }) {
@@ -47,7 +48,7 @@ export default function InterviewQuickView({ interview, autoReview = false, rend
         )}
       </InterviewStub>
       {(interview.display_status === 'done' || interview.reviews?.count > 0) && (
-        <RoundReviewsSummary interview={interview} roundLabel={roundLabel} />
+        <div className="rs-stages"><RoundReviewsSummary interview={interview} roundLabel={roundLabel} /></div>
       )}
     </div>
   )
@@ -57,7 +58,7 @@ export default function InterviewQuickView({ interview, autoReview = false, rend
       size={cv ? 'xl' : 'md'}
       className={cv ? 'ic-quick--cv' : undefined}
       title={candidateName || m.interview_title()}
-      description={(DESCRIPTIONS[interview.access] || m.interview_quick_company)()}
+      description={DESCRIPTIONS[interview.access]?.()}
       onClose={onClose}
       footer={(
         <>

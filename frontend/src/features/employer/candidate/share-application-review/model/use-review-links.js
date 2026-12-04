@@ -5,6 +5,7 @@ import {
   getApplicationReviewLinks,
   revokeApplicationReviewLink,
 } from '@/entities/application/application'
+import { interviewKeys } from '@/entities/messaging/interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { toast } from '@/shared/lib/toast'
 import { m } from '@/shared/config/i18n'
@@ -17,7 +18,12 @@ export default function useReviewLinks(publicId, { enabled }) {
     queryFn: () => getApplicationReviewLinks(publicId),
     enabled: enabled && Boolean(publicId),
   })
-  const refresh = () => queryClient.invalidateQueries({ queryKey })
+  // Người chấm hiện ở chi tiết Sàng lọc và chi tiết từng vòng: làm mới cả hai.
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey })
+    queryClient.invalidateQueries({ queryKey: applicationKeys.reviews(publicId) })
+    queryClient.invalidateQueries({ queryKey: interviewKeys.all })
+  }
   const createMutation = useMutation({
     mutationFn: (payload) => createApplicationReviewLink(publicId, payload),
     onSuccess: refresh,

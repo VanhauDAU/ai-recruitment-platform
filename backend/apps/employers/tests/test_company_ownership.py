@@ -229,7 +229,8 @@ class CompanyMemberManagementTests(APITestCase):
         self.assertEqual(member['verification_label'], 'Đã xác thực')
         self.assertEqual(member['active_job_count'], 1)
         self.assertTrue(member['can_transfer'])
-        self.assertEqual(member['removal_blockers'], ['Còn tin đang tuyển'])
+        # Còn tin không chặn gỡ nữa: hộp thoại gỡ bắt chọn người nhận bàn giao (ADR-0043).
+        self.assertEqual(member['removal_blockers'], [])
         self.assertNotIn('member@example.com', str(response.data))
 
     def test_members_cannot_open_the_member_list(self):
@@ -280,26 +281,39 @@ class CompanyMemberManagementTests(APITestCase):
         self.assertFalse(me.data['onboarding']['candidate_dpa_submitted'])
         self.assertFalse(me.data['onboarding']['business_doc_submitted'])
 
-    def test_removal_waits_for_running_jobs_and_never_targets_the_manager(self):
+    def test_removal_requires_a_handover_and_never_targets_the_manager(self):
         from apps.jobs.models import Job
 
-        Job.objects.create(
+        job = Job.objects.create(
             posted_by=self.member,
             company=self.company,
             title='Tin',
             description='d',
-            status=Job.Status.ACTIVE,
+            status=Job.Status.CLOSED,
         )
         manager_profile = RecruiterProfile.objects.get(user=self.manager)
 
+        # Tin đã đóng vẫn còn hồ sơ, lịch phỏng vấn, hội thoại: phải có người nhận.
         blocked = self._remove(self.member_profile.public_id)
         self_removal = self._remove(manager_profile.public_id)
 
         self.assertEqual(blocked.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(blocked.data['blockers'], ['ACTIVE_JOBS_EXIST'])
+        self.assertEqual(blocked.data['blockers'], ['HANDOVER_REQUIRED'])
         self.assertEqual(self_removal.status_code, status.HTTP_400_BAD_REQUEST)
         self.member_profile.refresh_from_db()
         self.assertEqual(self.member_profile.company, self.company)
+
+        self.client.force_authenticate(self.manager)
+        removed = self.client.post(
+            reverse('employer-company-member-remove', args=[self.member_profile.public_id]),
+            {'reason': 'Đã nghỉ việc', 'handover_to': manager_profile.public_id},
+            format='json',
+        )
+        self.assertLess(removed.status_code, 300, removed.data)
+        job.refresh_from_db()
+        self.member_profile.refresh_from_db()
+        self.assertEqual(job.posted_by, self.manager)
+        self.assertIsNone(self.member_profile.company)
 
 
 class CompanyHandoverTests(APITestCase):
@@ -359,6 +373,28 @@ class CompanyHandoverTests(APITestCase):
         self.assertEqual([row['member_id'] for row in listed.data], [self.leaver_profile.public_id])
         self.assertEqual(listed.data[0]['active_job_count'], 1)
         self.assertEqual(after.data, [])
+
+    def test_a_locked_member_waits_for_a_handover_and_the_lock_hold_ends_with_it(self):
+        from django.utils import timezone
+
+        from apps.jobs.models import Job
+
+        User = self.leaver.__class__
+        User.objects.filter(pk=self.leaver.pk).update(status=User.Status.INACTIVE)
+        Job.objects.filter(pk=self.job.pk).update(
+            policy_hold=Job.PolicyHold.TEMPORARY_LOCK, policy_held_at=timezone.now()
+        )
+
+        listed = self.client.get(reverse('employer-company-former-members'))
+        self.assertEqual([row['member_id'] for row in listed.data], [self.leaver_profile.public_id])
+        self.assertTrue(listed.data[0]['still_member'])
+
+        self.assertEqual(self._hand_over().status_code, status.HTTP_200_OK)
+        self.job.refresh_from_db()
+        self.assertEqual(
+            (self.job.posted_by, self.job.policy_hold), (self.manager, Job.PolicyHold.NONE)
+        )
+        self.assertEqual(self.client.get(reverse('employer-company-former-members')).data, [])
 
     def test_jobs_only_go_to_a_verified_member(self):
         stranger = _employer('ho-fresh@example.com')

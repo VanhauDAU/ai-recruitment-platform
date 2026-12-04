@@ -91,6 +91,7 @@ const DYNAMIC_EMPLOYER_TITLES = [
   [new RegExp(`^${employerAppPath('/procv-connect/')}[^/]+$`), m.connect_title()],
   // Link mời đánh giá: không đưa tên ứng viên vào tiêu đề (lịch sử trình duyệt, chia sẻ tab).
   [new RegExp(`^${employerMarketingPath('/danh-gia-ho-so/')}[^/]+$`), m.employer_workspace_title_application_review()],
+  [new RegExp(`^${employerMarketingPath('/d/')}[^/]+$`), m.employer_workspace_title_application_review()],
 ]
 
 const EXACT_ADMIN_TITLES = new Map([

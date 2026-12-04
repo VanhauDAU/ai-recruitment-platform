@@ -31,7 +31,7 @@ const base = {
 }
 const MEMBERS = [
   { ...base, member_id: 'own_1', display_name: 'Chủ A', role: 'manager', role_label: 'Quản lý công ty', is_me: true, can_transfer: false, removal_blockers: ['Hãy chuyển quyền quản lý trước khi rời vai trò này'] },
-  { ...base, member_id: 'mem_1', display_name: 'Phạm Thu Hà', role: 'member', role_label: 'Thành viên', active_job_count: 2 },
+  { ...base, member_id: 'mem_1', display_name: 'Phạm Thu Hà', role: 'member', role_label: 'Thành viên', job_count: 2, active_job_count: 2 },
   { ...base, member_id: 'mem_2', display_name: 'Đỗ Khoa', role: 'member', role_label: 'Thành viên', is_verified: false, verification_status: '', verification_label: 'Chưa nộp hồ sơ xác thực', can_transfer: false },
 ]
 
@@ -91,7 +91,27 @@ describe('company members tab', () => {
     await userEvent.type(await screen.findByLabelText('Lý do gỡ thành viên'), 'Đã nghỉ việc')
     await userEvent.click(screen.getByRole('button', { name: 'Gỡ khỏi công ty' }))
 
-    await waitFor(() => expect(removeCompanyMember).toHaveBeenCalledWith('mem_2', 'Đã nghỉ việc'))
+    await waitFor(() => expect(removeCompanyMember).toHaveBeenCalledWith('mem_2', 'Đã nghỉ việc', ''))
+  })
+
+  it('makes the manager pick who takes over before removing a member who still owns jobs', async () => {
+    removeCompanyMember.mockResolvedValue()
+    render(withQueryClient(<CompanyMembersPanel />))
+
+    const menu = await openMenu('Phạm Thu Hà')
+    await userEvent.click(within(menu).getByText('Gỡ khỏi công ty'))
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveTextContent('Chọn người nhận trước khi gỡ')
+    await userEvent.type(within(dialog).getByLabelText('Lý do gỡ thành viên'), 'Đã nghỉ việc')
+    const remove = within(dialog).getByRole('button', { name: 'Gỡ khỏi công ty' })
+    expect(remove).toBeDisabled()
+    await userEvent.click(within(dialog).getByRole('combobox', { name: 'Chọn người nhận tin tuyển dụng' }))
+    // Chỉ thành viên đã xác thực, khác người bị gỡ.
+    expect(screen.queryByRole('option', { name: /Phạm Thu Hà/ })).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('option', { name: /Chủ A/ }))
+    await userEvent.click(remove)
+
+    await waitFor(() => expect(removeCompanyMember).toHaveBeenCalledWith('mem_1', 'Đã nghỉ việc', 'own_1'))
   })
 
   it('hands the jobs of a former member to a verified member', async () => {

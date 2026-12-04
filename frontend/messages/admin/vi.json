@@ -1856,5 +1856,6 @@
   "admin_dash_section_market": "Thị trường việc làm",
   "admin_dash_section_behaviour": "Hành vi người dùng",
   "admin_dash_section_operations": "Vận hành và chất lượng",
-  "admin_dash_salary_negotiable": "{count} tin thỏa thuận lương ({share})."
+  "admin_dash_salary_negotiable": "{count} tin thỏa thuận lương ({share}).",
+  "admin_company_unlink_handover_required": "Còn tin tuyển dụng (hồ sơ, lịch phỏng vấn) tại công ty: quản lý công ty bàn giao trước"
 }

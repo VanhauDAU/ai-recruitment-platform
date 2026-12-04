@@ -36,14 +36,6 @@ def _joined(user_id):
     )
 
 
-def _evaluating(user_id):
-    return Exists(
-        InterviewAppointment.evaluators.through.objects.filter(
-            interviewappointment_id=OuterRef('pk'), user_id=user_id
-        )
-    )
-
-
 def _people():
     return User.objects.select_related('recruiter_profile').only(
         'id', 'public_id', 'full_name', 'email', 'recruiter_profile__position_title'
@@ -57,7 +49,6 @@ def _base():
         'application',
     ).prefetch_related(
         Prefetch('interviewers', queryset=_people()),
-        Prefetch('evaluators', queryset=_people()),
     )
 
 
@@ -82,28 +73,22 @@ def with_review_state(queryset, user):
     )
 
 
-def recruiter_interviews_queryset(user, *, scope=CalendarScope.MINE, evaluating=False):
-    """Lịch người gọi tổ chức hoặc được mời; owner xem cả công ty với ``scope=company``.
-
-    ``evaluating``: gồm cả vòng người gọi chỉ được mời chấm (mở một buổi, lịch sử hồ sơ);
-    trang lịch không hiện các vòng này như buổi họ phải dự.
-    """
+def recruiter_interviews_queryset(user, *, scope=CalendarScope.MINE):
+    """Lịch người gọi tổ chức hoặc được mời phỏng vấn; owner xem cả công ty với
+    ``scope=company``."""
     queryset = _base()
     if scope == CalendarScope.COMPANY:
         company_id, is_owner = recruiter_company_role(user)
         if is_owner:
             return queryset.filter(conversation__company_id=company_id)
-    mine = Q(conversation__job__posted_by=user) | _joined(user.pk)
-    if evaluating:
-        mine |= _evaluating(user.pk)
-    return queryset.filter(mine)
+    return queryset.filter(Q(conversation__job__posted_by=user) | _joined(user.pk))
 
 
 def interview_review_board(interview, viewer, access):
     """Phiếu, thành viên và link của một vòng theo quyền xem của ``viewer``.
 
-    Chấm độc lập: người phỏng vấn/người chấm chỉ thấy phiếu người khác sau khi đã gửi
-    phiếu của mình; người tổ chức và owner thấy tất cả; link chỉ người tổ chức thấy.
+    Chấm độc lập: người phỏng vấn chỉ thấy phiếu người khác sau khi đã gửi phiếu của mình;
+    người tổ chức và owner thấy tất cả; link chấm chỉ người tổ chức thấy.
     """
     reviews = list(
         ApplicationReview.objects.filter(interview=interview)
@@ -126,7 +111,7 @@ def interview_review_board(interview, viewer, access):
     links = (
         list(
             ApplicationReviewLink.objects.filter(interview=interview)
-            .select_related('review')
+            .select_related('review', 'recipient__recruiter_profile')
             .order_by('created_at', 'id')
         )
         if organizer

@@ -4,8 +4,6 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from rest_framework import serializers
 
-from apps.applications.api.serializers import ReviewSubmitSerializer
-
 from ...domain import (
     INTERVIEW_ACTIONS,
     MAX_BODY_CHARS,
@@ -147,6 +145,23 @@ class InterviewCalendarQuerySerializer(serializers.Serializer):
         return attrs
 
 
+class InterviewExportSerializer(InterviewCalendarQuerySerializer):
+    """Bộ lọc của trang lịch (bắt buộc khoảng ngày) và người nhận tùy chọn: đồng nghiệp
+    (``recipient_user``) hoặc người ngoài (``recipient_name``, ``recipient_email``)."""
+
+    recipient_user = serializers.CharField(required=False, allow_blank=True, max_length=50)
+    recipient_name = serializers.CharField(required=False, allow_blank=True, max_length=120)
+    recipient_email = serializers.EmailField(required=False, allow_blank=True)
+
+    def validate(self, attrs):
+        attrs.pop('application', None)
+        attrs.pop('interview', None)
+        attrs = super().validate(attrs)
+        if attrs.get('recipient_email') and not (attrs.get('recipient_name') or '').strip():
+            raise serializers.ValidationError({'recipient_name': _('Hãy nhập tên người nhận.')})
+        return attrs
+
+
 class InterviewSummaryQuerySerializer(serializers.Serializer):
     member = serializers.CharField(required=False, allow_blank=True, max_length=50)
     scope = serializers.ChoiceField(choices=['mine', 'company'], required=False, default='mine')
@@ -179,23 +194,7 @@ class BlockSerializer(serializers.Serializer):
     blocked = serializers.BooleanField()
 
 
-class InterviewEvaluatorsSerializer(serializers.Serializer):
-    users = serializers.ListField(
-        child=serializers.CharField(max_length=50), min_length=1, max_length=MAX_INTERVIEWERS
-    )
-
-
 class InterviewReviewRemindSerializer(serializers.Serializer):
-    member = serializers.CharField(required=False, allow_blank=True, max_length=50, default='')
-    link = serializers.CharField(required=False, allow_blank=True, max_length=50, default='')
+    """Người dự buổi cần nhắc; link chấm nhắc ở ``review-links/<id>/remind/`` của hồ sơ."""
 
-    def validate(self, attrs):
-        if bool(attrs['member']) == bool(attrs['link']):
-            raise serializers.ValidationError(_('Chọn đúng một người để nhắc.'))
-        return attrs
-
-
-class ProxyReviewSerializer(ReviewSubmitSerializer):
-    """HR nhập thay: thêm tên người đã nhận xét."""
-
-    reviewer_name = serializers.CharField(max_length=120)
+    member = serializers.CharField(max_length=50)

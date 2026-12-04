@@ -679,5 +679,14 @@
   "employer_job_select_placeholder": "Choose a job",
   "employer_job_list_csv_code": "Job code",
   "employer_job_list_export_scope": "Export {count} jobs on page {page} to Excel",
-  "employer_job_review_private": "The CV and candidate details are for reviewing on behalf of {company} only. Please do not forward this link."
+  "employer_job_review_private": "The CV and candidate details are for reviewing on behalf of {company} only. Please do not forward this link.",
+  "employer_job_review_tab_profile": "Profile",
+  "employer_job_review_tab_ai": "AI assessment",
+  "employer_job_review_tab_job": "Job details",
+  "employer_job_review_tabs_aria": "What to review",
+  "employer_job_review_job_salary": "Salary",
+  "employer_job_review_job_experience": "Experience",
+  "employer_job_review_job_deadline": "Deadline",
+  "employer_job_review_job_location": "Location",
+  "employer_job_review_job_empty": "This job has no detailed description."
 }

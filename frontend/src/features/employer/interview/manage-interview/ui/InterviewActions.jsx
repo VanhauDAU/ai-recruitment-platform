@@ -6,7 +6,9 @@ import {
   cancelInterview,
   downloadInterviewCalendar,
   getInterviewReviews,
+  getInterviews,
   interviewKeys,
+  interviewRoundLabel,
   isLiveInterview,
   pendingReviewers,
 } from '@/entities/messaging/interview'
@@ -79,6 +81,18 @@ export default function InterviewActions({
     enabled: Boolean(deciding),
   }).data
   const pending = pendingReviewers(board)
+  // Có kết quả thì các vòng chưa diễn ra của hồ sơ tự hủy (ADR-0043): báo trước ở đây.
+  const history = useQuery({
+    queryKey: interviewKeys.ofApplication(interview.application_public_id),
+    queryFn: () => getInterviews({ application: interview.application_public_id }),
+    enabled: Boolean(deciding && interview.application_public_id),
+  }).data
+  const ordered = (Array.isArray(history) ? history : history?.results || [])
+    .filter((item) => item.status !== 'superseded')
+    .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at))
+  const toCancel = ordered
+    .map((item, index) => ({ item, label: interviewRoundLabel(item, index + 1) }))
+    .filter(({ item }) => isLiveInterview(item) && new Date(item.starts_at) > new Date())
   const download = useMutation({
     mutationFn: () => downloadInterviewCalendar('employer', interview.public_id),
     onError: (error) => toast.error(getApiErrorMessage(error, m.interview_calendar_failed())),
@@ -117,6 +131,11 @@ export default function InterviewActions({
             {m.interview_decide_text({ name: candidateName })}
             {board && <span className="mt-2 block">{m.interview_decide_reviews({ count: board.results.length + board.hidden_count })}</span>}
             {pending > 0 && <span className="mt-1 block text-warning">{m.interview_decide_reviews_pending({ count: pending })}</span>}
+            {toCancel.length > 0 && (
+              <span className="mt-2 block text-warning">
+                {m.interview_decide_cancels({ rounds: toCancel.map(({ item, label }) => `${label} (${formatDateTime(item.starts_at)})`).join(', ') })}
+              </span>
+            )}
           </>
         )}
         cancelText={m.interview_close()}

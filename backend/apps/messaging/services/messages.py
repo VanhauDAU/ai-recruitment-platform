@@ -106,7 +106,7 @@ def lock_conversation(user, role, public_id):
     owned = {'candidate': user} if role == Role.CANDIDATE else {'job__posted_by': user}
     conversation = (
         Conversation.objects.select_for_update(of=('self',))
-        .select_related('job__posted_by', 'job__company', 'candidate')
+        .select_related('job__posted_by__recruiter_profile', 'job__company', 'candidate')
         .filter(public_id=public_id, **owned)
         .first()
     )

@@ -18,11 +18,11 @@ const ITEMS = [
   { key: 'sourcing', label: 'Nguồn ứng viên', children: [{ key: '/search', to: '/search', label: 'Tìm CV' }] },
 ]
 
-function renderMenu(activeKey, { collapsed = false, openAll = false } = {}) {
+function renderMenu(activeKey, { collapsed = false } = {}) {
   return render(
     <MemoryRouter>
       <ShellContext value={{ collapsed, closeDrawer: () => {} }}>
-        <NavMenu items={ITEMS} activeKey={activeKey} openAll={openAll} />
+        <NavMenu items={ITEMS} activeKey={activeKey} />
       </ShellContext>
     </MemoryRouter>,
   )
@@ -58,18 +58,6 @@ describe('NavMenu', () => {
     const group = screen.getByRole('button', { name: 'Nguồn ứng viên' })
     await user.click(group)
     expect(group).toHaveAttribute('aria-expanded', 'true')
-  })
-
-  it('opens every group up front with openAll, and each can still be folded', async () => {
-    const user = userEvent.setup()
-    renderMenu('/cv', { openAll: true })
-
-    const cv = screen.getByRole('button', { name: 'Mục con của Quản lý CV' })
-    expect(cv).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('button', { name: 'Nguồn ứng viên' })).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('link', { name: 'Tìm CV' })).toBeVisible()
-    await user.click(cv)
-    expect(cv).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('lists the group page first in the rail flyout', async () => {

@@ -120,6 +120,10 @@ class EmployerNotification(models.Model):
             'application_review_submitted',
             gettext_lazy('Có đánh giá mới cho hồ sơ ứng viên'),
         )
+        APPLICATION_REVIEW_REQUESTED = (
+            'application_review_requested',
+            gettext_lazy('Mời bạn đánh giá hồ sơ ứng viên'),
+        )
         CAMPAIGN_ACTIVATED = (
             'campaign_activated',
             gettext_lazy('Chiến dịch đã được kích hoạt theo lịch'),

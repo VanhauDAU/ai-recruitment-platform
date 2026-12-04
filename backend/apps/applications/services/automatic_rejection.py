@@ -19,6 +19,7 @@ from common.portal_paths import employer_app_url
 
 from ..models import Application, ApplicationStatusHistory
 from .policy import auto_rejection_email_grace, auto_rejection_min_notice
+from .reminders import reminder_recipients
 from .status import (
     notify_candidate_of_status,
 )
@@ -101,7 +102,10 @@ def send_due_application_reminders(*, now=None, batch_size=200):
             recipients = [item.email for item in job.application_contact.emails.all()]
         except JobApplicationContact.DoesNotExist:
             recipients = []
-        recipients = list(dict.fromkeys(recipients or [job.posted_by.email]))
+        # Người đăng tin đã rời công ty hay bị khóa thì cảnh báo đi tới owner (ADR-0043).
+        recipients = list(
+            dict.fromkeys(recipients or [user.email for user in reminder_recipients(job)])
+        )
         count = len(applications)
         action_url = employer_app_url(f'/ho-so-ung-tuyen?job={job.public_id}')
         # Contact addresses may not be accounts; the job's poster sets the language.

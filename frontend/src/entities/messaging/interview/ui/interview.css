@@ -55,7 +55,6 @@
 .iv-team__avatar { display: grid; width: 26px; height: 26px; flex: none; place-items: center; border-radius: 50%; background: var(--ds-brand-soft); color: var(--ds-brand-strong); font-size: 12px; font-weight: 650; }
 .iv-team__text { display: flex; min-width: 0; flex-direction: column; line-height: 1.35; }
 .iv-team__name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ds-fg); font-size: 13px; font-weight: 600; }
-.iv-team__tag { padding: 0 6px; border-radius: 999px; background: var(--ds-subtle); color: var(--ds-fg-muted); font-size: 11px; font-weight: 500; }
 .iv-team__meta { overflow: hidden; color: var(--ds-fg-subtle); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .iv-stub__actions { display: flex; flex-wrap: wrap; border-top: 1px solid var(--ds-line); }
 .iv-stub__actions > .ds-btn { height: 40px; min-width: 0; flex: 1 1 auto; padding: 0 12px; border: 0; border-radius: 0; text-decoration: none; }

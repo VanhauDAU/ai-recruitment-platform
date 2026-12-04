@@ -1,6 +1,6 @@
 import { CalendarClockIcon, CalendarIcon, ClockIcon, HourglassIcon, PlusIcon } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
-import { m } from '@/shared/config/i18n'
+import { getIntlLocale, m } from '@/shared/config/i18n'
 import { formatNumber } from '@/shared/lib/format'
 import { Alert, Button, EmptyState, QueryState, SkeletonText } from '@/shared/ui/core'
 import { Page, PageHeader, Panel, StatTiles } from '@/shared/ui/layout'
@@ -23,10 +23,12 @@ const TILES = [
  * Lịch phỏng vấn của NTD: ô số liệu (bấm để lọc), thanh công cụ, danh sách theo ngày hoặc
  * lịch tháng. Bấm một buổi: người tổ chức mở Sheet hồ sơ (`onOpenApplication`, do trang
  * ghép); đồng nghiệp/owner xem bản chỉ đọc, người PV/người chấm kèm CV (`renderCv`, do
- * trang ghép). `onSchedule(application)` mở form đặt lịch.
+ * trang ghép). `onSchedule(application, { initialDate })` mở form đặt lịch; bấm một ngày trên
+ * lịch tháng rồi "Đặt lịch ngày này" chọn hồ sơ và mở form với ngày đó.
  */
 export default function InterviewCalendar({ calendar, onOpenApplication, onSchedule, renderCv }) {
-  const [picking, setPicking] = useState(false)
+  // `null` đóng; `{ date: '' }` đặt lịch bất kỳ; `{ date: 'YYYY-MM-DD' }` theo ngày trên lịch tháng.
+  const [picking, setPicking] = useState(null)
   const [quick, setQuick] = useState(null)
   const { summary, view, filters, listQuery } = calendar
   // Ô "Chờ xác nhận" là bộ lọc trạng thái; ba ô còn lại là khoảng thời gian của danh sách.
@@ -53,7 +55,7 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
       description={m.interview_empty_hint()}
       action={calendar.hasFilters
         ? <Button onClick={calendar.clearFilters}>{m.interview_clear_filters()}</Button>
-        : onSchedule && <Button variant="primary" onClick={() => setPicking(true)}>{m.interview_schedule()}</Button>}
+        : onSchedule && <Button variant="primary" onClick={() => setPicking({ date: '' })}>{m.interview_schedule()}</Button>}
     />
   )
 
@@ -63,7 +65,7 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
         title={m.interview_page_title()}
         help={[m.employer_page_help_interviews_1(), m.employer_page_help_interviews_2(), m.employer_page_help_interviews_3()]}
         actions={onSchedule && (
-          <Button variant="primary" icon={<PlusIcon aria-hidden />} onClick={() => setPicking(true)}>{m.interview_schedule()}</Button>
+          <Button variant="primary" icon={<PlusIcon aria-hidden />} onClick={() => setPicking({ date: '' })}>{m.interview_schedule()}</Button>
         )}
       />
       <StatTiles
@@ -97,7 +99,7 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
           <div className="[&>.ds-alert]:m-3">
             {view === 'month' ? (
               <QueryState query={listQuery} skeleton={<SkeletonText lines={8} className="p-4" />} isEmpty={() => false}>
-                <InterviewMonth calendar={calendar} onOpen={open} />
+                <InterviewMonth calendar={calendar} onOpen={open} onScheduleDay={onSchedule && ((date) => setPicking({ date }))} />
               </QueryState>
             ) : (
               <QueryState query={listQuery} skeleton={<SkeletonText lines={6} className="p-4" />} empty={empty}>
@@ -125,10 +127,11 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
         )}
         {picking && (
           <SchedulePicker
-            onClose={() => setPicking(false)}
+            dateLabel={picking.date && new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', day: '2-digit', month: '2-digit' }).format(new Date(`${picking.date}T00:00:00`))}
+            onClose={() => setPicking(null)}
             onPick={(application) => {
-              setPicking(false)
-              onSchedule(application)
+              setPicking(null)
+              onSchedule(application, { initialDate: picking.date })
             }}
           />
         )}

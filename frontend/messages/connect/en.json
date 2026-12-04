@@ -64,6 +64,7 @@
   "connect_locked_blocked": "The candidate is blocked by your company, so messages cannot be sent.",
   "connect_locked_withdrawn": "The application was withdrawn. The conversation is read-only.",
   "connect_locked_account": "The other account is no longer active.",
+  "connect_locked_handover": "The employer is handing this application over to a new recruiter. You can message again once that is done.",
   "connect_locked_disabled": "ProCV Connect is paused.",
   "connect_preview_job": "Sent a job",
   "connect_preview_cv": "Sent a CV",

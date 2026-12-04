@@ -106,9 +106,7 @@ class Command(BaseCommand):
 
         names = {
             (item.category_id, item.locale): item.display_name
-            for item in JobCategoryLocalization.objects.filter(
-                category__name__in=SAMPLE_POSITIONS
-            )
+            for item in JobCategoryLocalization.objects.filter(category__name__in=SAMPLE_POSITIONS)
         }
         for name in SAMPLE_POSITIONS:
             profile = profiles.get(name)

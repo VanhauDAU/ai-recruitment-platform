@@ -103,7 +103,7 @@ export async function deleteRecruiterApplications(payload, params) {
   return data
 }
 
-/** Private note/rating only; status changes go through `decideApplicationStatus`. */
+/** Ghi chú riêng (`employer_note`); đổi trạng thái đi qua `decideApplicationStatus`. */
 export async function updateApplicationAssessment(publicId, payload) {
   const { data } = await api.patch(`/employer/applications/${publicId}/`, payload)
   return data
@@ -172,9 +172,41 @@ export async function getApplicationReviewLinks(publicId) {
   return data
 }
 
-/** Returns `{ link, url }`; `url` carries the only copy of the raw token. */
+/**
+ * Mời chấm hồ sơ (`interview` rỗng) hoặc một vòng: `colleagues` (public id) và/hoặc một
+ * người ngoài (`reviewer_name`, `email?`). Trả `{ results: [{ link, url, created }] }`.
+ */
 export async function createApplicationReviewLink(publicId, payload) {
   const { data } = await api.post(`/employer/applications/${publicId}/review-links/`, payload)
+  return data
+}
+
+/** Nhắc người giữ link chưa chấm (email và/hoặc thông báo); tối đa một lần mỗi 24 giờ. */
+export async function remindApplicationReviewLink(publicId, linkId) {
+  await api.post(`/employer/applications/${publicId}/review-links/${linkId}/remind/`)
+}
+
+/** Phiếu Sàng lọc của chính người phụ trách. */
+export async function saveMyScreeningReview(publicId, payload) {
+  const { data } = await api.put(`/employer/applications/${publicId}/reviews/mine/`, payload)
+  return data
+}
+
+/** HR nhập thay phiếu Sàng lọc (thêm mới khi không có `reviewId`). */
+export async function saveProxyScreeningReview(publicId, payload, reviewId = null) {
+  const { data } = reviewId
+    ? await api.patch(`/employer/applications/${publicId}/reviews/${reviewId}/`, payload)
+    : await api.post(`/employer/applications/${publicId}/reviews/`, payload)
+  return data
+}
+
+export async function deleteProxyScreeningReview(publicId, reviewId) {
+  await api.delete(`/employer/applications/${publicId}/reviews/${reviewId}/`)
+}
+
+/** Link chấm mà người đang đăng nhập là người nhận (mở từ thông báo). */
+export async function getMyReviewLink(linkId) {
+  const { data } = await api.get(`/employer/review-links/${linkId}/`)
   return data
 }
 

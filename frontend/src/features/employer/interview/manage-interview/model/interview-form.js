@@ -26,13 +26,17 @@ export function startOf(values) {
  * round, place, people and note; a reschedule leaves the new time empty, an edit
  * keeps it (locked in the form).
  */
-export function initialInterviewValues({ previous = null, mode = 'create', roundNumber = 0 } = {}) {
+export function initialInterviewValues({ previous = null, mode = 'create', roundNumber = 0, initialDate = '', now = new Date() } = {}) {
   const start = previous && mode === 'edit' ? new Date(previous.starts_at) : null
+  // Đặt lịch từ một ngày trên lịch tháng: gợi ý 09:00, trừ khi hôm nay đã qua giờ đó.
+  const suggested = initialDate && !start
+    ? (initialDate === toDateInput(now) && now.getHours() >= 9 ? '' : '09:00')
+    : ''
   return {
     roundName: previous?.round_name || '',
     roundHint: roundNumber,
-    date: start ? toDateInput(start) : '',
-    time: start ? toTimeInput(start) : '',
+    date: start ? toDateInput(start) : initialDate,
+    time: start ? toTimeInput(start) : suggested,
     duration: String(previous?.duration_minutes || 60),
     mode: previous?.mode || 'onsite',
     location: previous?.location || '',

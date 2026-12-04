@@ -2,30 +2,33 @@ import { useQuery } from '@tanstack/react-query'
 import { useDeferredValue, useState } from 'react'
 import { applicationKeys, getRecruiterApplicationPage, RECRUITER_APPLICATION_STATUS_LABELS } from '@/entities/application/application'
 import { m } from '@/shared/config/i18n'
+import { formatDateTime } from '@/shared/lib/date-time'
 import { Button, ChoiceCard, Dialog, EmptyState, SearchInput, SkeletonText } from '@/shared/ui/core'
 
-// Hồ sơ còn đang xét: mới, đã xem, phù hợp, đang phỏng vấn.
-const OPEN_STATUSES = ['submitted', 'viewed', 'shortlisted', 'interviewed']
+// Nhóm `open` của API: hồ sơ chưa có kết quả (đã nộp, đã xem, phù hợp, phỏng vấn) — lọc ở
+// server để trang 8 dòng không rỗng khi các hồ sơ mới nhất đã có kết quả.
+const OPEN_STATUSES = 'open'
 
 /**
  * "Đặt lịch phỏng vấn" from the calendar: pick one of your applications still under
- * review (search by candidate or job), then the interview form opens for it.
+ * review (search by candidate or job), then the interview form opens for it. `dateLabel`
+ * names the day picked on the month grid (the form opens on that day).
  */
-export default function SchedulePicker({ onPick, onClose }) {
+export default function SchedulePicker({ dateLabel = '', onPick, onClose }) {
   const [query, setQuery] = useState('')
   const deferred = useDeferredValue(query.trim())
-  const params = { q: deferred || undefined, page_size: 8 }
+  const params = { q: deferred || undefined, status: OPEN_STATUSES, page_size: 8 }
   const result = useQuery({
     queryKey: applicationKeys.recruiterList(params),
     queryFn: () => getRecruiterApplicationPage(params),
   })
-  const rows = (result.data?.results || []).filter((item) => OPEN_STATUSES.includes(item.status) && !item.candidate_blocked)
+  const rows = (result.data?.results || []).filter((item) => !item.candidate_blocked)
 
   return (
     <Dialog
       open
       size="lg"
-      title={m.interview_pick_title()}
+      title={dateLabel ? m.interview_pick_title_on({ date: dateLabel }) : m.interview_pick_title()}
       description={m.interview_pick_hint()}
       onClose={onClose}
       footer={<Button onClick={onClose}>{m.interview_close()}</Button>}
@@ -38,7 +41,11 @@ export default function SchedulePicker({ onPick, onClose }) {
             <ChoiceCard
               key={application.public_id}
               title={application.candidate_name || application.candidate_email}
-              description={`${application.job_title} · ${RECRUITER_APPLICATION_STATUS_LABELS[application.status]}${application.next_interview ? ` · ${m.interview_has_schedule()}` : ''}`}
+              description={[
+                application.job_title,
+                RECRUITER_APPLICATION_STATUS_LABELS[application.status],
+                application.next_interview && m.interview_pick_has_round({ time: formatDateTime(application.next_interview.starts_at) }),
+              ].filter(Boolean).join(' · ')}
               onClick={() => onPick(application)}
             />
           ))}

@@ -1,10 +1,12 @@
 """Lịch hẹn phỏng vấn trong hội thoại: NTD đề xuất, ứng viên phản hồi, hai bên được nhắc."""
 
+import logging
 from datetime import timedelta
 
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _lazy
 from rest_framework.exceptions import NotFound, ValidationError
 
 from apps.applications.models import Application, ApplicationReviewLink
@@ -25,10 +27,12 @@ from .notifications import (
     enqueue_interview_calendar,
     notify_candidate_interview,
     notify_interviewers,
+    notify_member_left,
     notify_recruiter_interview,
 )
 from .realtime import push_message
 
+logger = logging.getLogger(__name__)
 Status = InterviewAppointment.Status
 MIN_LEAD = timedelta(minutes=5)
 RESPONSES = {
@@ -124,8 +128,7 @@ def sync_interview_end(application_id):
 
 
 def _move_round_reviewers(old, new):
-    """Đổi giờ: người được mời chấm và link chấm còn hiệu lực đi theo vòng mới."""
-    new.evaluators.set(old.evaluators.all())
+    """Đổi giờ: link chấm còn hiệu lực của vòng (người chỉ chấm) đi theo vòng mới."""
     ApplicationReviewLink.objects.filter(interview=old, revoked_at__isnull=True).update(
         interview=new, expires_at=round_link_expiry(new)
     )
@@ -279,11 +282,9 @@ def _recruiter_interview(recruiter, public_id):
     return interview, conversation
 
 
-@transaction.atomic
-def cancel_interview(recruiter, public_id, note=''):
-    interview, conversation = _recruiter_interview(recruiter, public_id)
-    if interview.status not in (*InterviewAppointment.OPEN_STATUSES, Status.ACCEPTED):
-        raise ValidationError({'detail': _('Lịch hẹn này không thể hủy.')})
+def _cancel_round(interview, conversation, *, actor_role, actor=None, note=''):
+    """Hủy một vòng còn hiệu lực: thu hồi link chấm, cập nhật thẻ, báo người phỏng vấn và
+    gỡ khỏi lịch cá nhân (.ics CANCEL) nếu đã nhận. Báo ứng viên là việc của người gọi."""
     was_accepted = interview.status == Status.ACCEPTED
     interview.status = Status.CANCELLED
     if note:
@@ -293,12 +294,73 @@ def cancel_interview(recruiter, public_id, note=''):
         sync_interview_end(interview.application_id)
     _revoke_round_links(interview)
     _push_cards(conversation, [interview])
-    _system(conversation, SystemEvent.INTERVIEW_CANCELLED, Role.RECRUITER, interview)
-    notify_candidate_interview(conversation, interview, scheduled=False)
-    notify_interviewers(interview, interview.interviewers.all(), event='cancelled', actor=recruiter)
+    _system(conversation, SystemEvent.INTERVIEW_CANCELLED, actor_role, interview)
+    notify_interviewers(interview, interview.interviewers.all(), event='cancelled', actor=actor)
     if was_accepted:
         enqueue_interview_calendar(interview, cancelled=True)
+
+
+@transaction.atomic
+def cancel_interview(recruiter, public_id, note=''):
+    interview, conversation = _recruiter_interview(recruiter, public_id)
+    if interview.status not in (*InterviewAppointment.OPEN_STATUSES, Status.ACCEPTED):
+        raise ValidationError({'detail': _('Lịch hẹn này không thể hủy.')})
+    _cancel_round(interview, conversation, actor_role=Role.RECRUITER, actor=recruiter, note=note)
+    notify_candidate_interview(conversation, interview, scheduled=False)
     return interview
+
+
+# Một quyết định của NTD chờ chừng này trước khi chốt (cửa sổ hoàn tác tối đa 60 giây).
+CLOSE_GRACE = timedelta(seconds=75)
+WITHDRAWN_NOTE = _lazy('Ứng viên đã rút hồ sơ.')
+DECIDED_NOTE = _lazy('Hồ sơ đã có kết quả.')
+
+
+def close_application_rounds(application_id, now=None):
+    """Hồ sơ đã rút hoặc đã có kết quả: hủy các vòng chưa kết thúc (ADR-0043).
+
+    Chạy sau cửa sổ hoàn tác của quyết định (tác vụ hẹn giờ và lượt quét định kỳ), nên
+    hoàn tác trong 15 giây không làm mất lịch. Trả số vòng đã hủy.
+    """
+    now = now or timezone.now()
+    with transaction.atomic():
+        rounds = [
+            item
+            for item in InterviewAppointment.objects.select_for_update(of=('self',))
+            .select_related('conversation__job', 'conversation__candidate', 'application')
+            .filter(
+                application_id=application_id,
+                application__status__in=Application.TERMINAL_STATUSES,
+                status__in=LIVE,
+            )
+            .order_by('starts_at')
+            if item.ends_at > now
+        ]
+        for interview in rounds:
+            withdrawn = interview.application.status == Application.Status.WITHDRAWN
+            _cancel_round(
+                interview,
+                interview.conversation,
+                actor_role=Role.CANDIDATE if withdrawn else Role.RECRUITER,
+                note=str(WITHDRAWN_NOTE if withdrawn else DECIDED_NOTE),
+            )
+    return len(rounds)
+
+
+def close_rounds_of_closed_applications(now=None):
+    """Lượt quét định kỳ: lưới an toàn cho mọi đường đóng hồ sơ (tự từ chối, chặn, admin)."""
+    now = now or timezone.now()
+    application_ids = (
+        InterviewAppointment.objects.filter(
+            status__in=LIVE,
+            starts_at__gt=now - timedelta(minutes=480),
+            application__status__in=Application.TERMINAL_STATUSES,
+            application__status_updated_at__lte=now - CLOSE_GRACE,
+        )
+        .values_list('application_id', flat=True)
+        .distinct()
+    )
+    return sum(close_application_rounds(pk, now) for pk in list(application_ids))
 
 
 EDITABLE_FIELDS = ('round_name', 'note', 'location', 'meeting_url')
@@ -346,3 +408,48 @@ def update_interview_details(recruiter, public_id, data):
         if interview.status == Status.ACCEPTED:
             enqueue_interview_calendar(interview, recipients=added)
     return interview
+
+
+def enqueue_close_application_rounds(application_id, delay):
+    """Hẹn hủy vòng của hồ sơ vừa đóng, sau cửa sổ hoàn tác; lỗi hàng đợi để lượt quét lo."""
+
+    def enqueue():
+        from ..tasks import close_application_rounds as task
+
+        try:
+            task.apply_async((application_id,), countdown=delay.total_seconds() + 5)
+        except Exception:  # noqa: BLE001 - lượt quét 5 phút vẫn hủy
+            logger.exception('Unable to enqueue round closing for application %s.', application_id)
+
+    transaction.on_commit(enqueue)
+
+
+@transaction.atomic
+def release_departed_member(user, company_id, now=None):
+    """NTD rời công ty: gỡ khỏi người phỏng vấn của các vòng chưa kết thúc và thu hồi link
+    chấm họ là người nhận. Người tổ chức được báo để mời người khác (ADR-0043)."""
+    now = now or timezone.now()
+    rounds = [
+        item
+        for item in InterviewAppointment.objects.select_for_update(of=('self',))
+        .select_related('conversation__job__posted_by', 'conversation__candidate', 'application')
+        .filter(
+            conversation__company_id=company_id,
+            interviewers=user,
+            status__in=LIVE,
+        )
+        if item.ends_at > now
+    ]
+    for interview in rounds:
+        interview.interviewers.remove(user)
+        _push_cards(interview.conversation, [interview])
+        organizer = interview.conversation.job.posted_by
+        if organizer is not None and organizer.pk != user.pk:
+            notify_member_left(interview, organizer, user)
+    ApplicationReviewLink.objects.filter(
+        recipient=user,
+        application__job__company_id=company_id,
+        revoked_at__isnull=True,
+        expires_at__gt=now,
+    ).update(revoked_at=now)
+    return len(rounds)

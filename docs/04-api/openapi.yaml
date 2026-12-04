@@ -12248,7 +12248,7 @@ paths:
   /api/employer/applications/{public_id}/review-links/:
     get:
       operationId: employer_applications_review_links_list
-      summary: Các link mời đánh giá hồ sơ
+      summary: Các link chấm của hồ sơ (sàng lọc và các vòng)
       parameters:
       - in: path
         name: public_id
@@ -12270,8 +12270,8 @@ paths:
           description: ''
     post:
       operationId: employer_applications_review_links_create
-      summary: Tạo link mời đánh giá cho hồ sơ hoặc một vòng phỏng vấn (token chỉ
-        trả về một lần)
+      summary: 'Mời chấm hồ sơ hoặc một vòng: đồng nghiệp và/hoặc một người ngoài
+        (link cá nhân)'
       parameters:
       - in: path
         name: public_id
@@ -12291,7 +12291,6 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/ReviewLinkCreateRequest'
-        required: true
       security:
       - jwtAuth: []
       responses:
@@ -12299,12 +12298,35 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ReviewLinkCreated'
+                $ref: '#/components/schemas/ReviewInvitationResult'
           description: ''
+  /api/employer/applications/{public_id}/review-links/{link_public_id}/remind/:
+    post:
+      operationId: employer_applications_review_links_remind_create
+      summary: Nhắc người giữ link chưa chấm (email, thông báo cho đồng nghiệp; một
+        lần mỗi 24 giờ)
+      parameters:
+      - in: path
+        name: link_public_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/employer/applications/{public_id}/review-links/{link_public_id}/revoke/:
     post:
       operationId: employer_applications_review_links_revoke_create
-      summary: Thu hồi link mời đánh giá
+      summary: Thu hồi link chấm
       parameters:
       - in: path
         name: link_public_id
@@ -12330,7 +12352,8 @@ paths:
   /api/employer/applications/{public_id}/reviews/:
     get:
       operationId: employer_applications_reviews_retrieve
-      summary: Phiếu đánh giá của người được mời và tổng hợp
+      summary: Mọi phiếu của hồ sơ, tổng hợp, và mục Sàng lọc (phiếu của tôi, link,
+        nhập thay)
       parameters:
       - in: path
         name: public_id
@@ -12346,7 +12369,130 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApplicationReviewList'
+                $ref: '#/components/schemas/ApplicationReviewBoard'
+          description: ''
+    post:
+      operationId: employer_applications_reviews_create
+      summary: HR nhập thay phiếu Sàng lọc
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - applications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxyReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProxyReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProxyReviewRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationReview'
+          description: ''
+  /api/employer/applications/{public_id}/reviews/{review_id}/:
+    patch:
+      operationId: employer_applications_reviews_partial_update
+      summary: Sửa phiếu Sàng lọc HR nhập thay
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: review_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - applications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProxyReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProxyReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProxyReviewRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationReview'
+          description: ''
+    delete:
+      operationId: employer_applications_reviews_destroy
+      summary: Xóa phiếu Sàng lọc HR nhập thay
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: review_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/employer/applications/{public_id}/reviews/mine/:
+    put:
+      operationId: employer_applications_reviews_mine_update
+      summary: Gửi hoặc sửa phiếu Sàng lọc của chính người phụ trách
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - applications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewSubmitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewSubmitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewSubmitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationReview'
           description: ''
   /api/employer/applications/{public_id}/status/:
     post:
@@ -14380,9 +14526,10 @@ paths:
   /api/employer/company/members/{member_id}/remove/:
     post:
       operationId: employer_company_members_remove_create
-      description: The manager removes a member who has nothing left running for the
-        company.
-      summary: Gỡ thành viên khỏi công ty
+      description: The manager removes a member; jobs the member still holds go to
+        ``handover_to``.
+      summary: Gỡ thành viên khỏi công ty (bàn giao tin, hồ sơ, lịch phỏng vấn nếu
+        còn)
       parameters:
       - in: path
         name: member_id
@@ -15726,40 +15873,6 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
-  /api/employer/interviews/{public_id}/evaluators/:
-    post:
-      operationId: employer_interviews_evaluators_create
-      summary: Mời thêm đồng nghiệp chấm vòng phỏng vấn
-      parameters:
-      - in: path
-        name: public_id
-        schema:
-          type: string
-        required: true
-      tags:
-      - messaging
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/InterviewEvaluatorsRequest'
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/InterviewEvaluatorsRequest'
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/InterviewEvaluatorsRequest'
-        required: true
-      security:
-      - jwtAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                type: object
-                additionalProperties: {}
-          description: ''
   /api/employer/interviews/{public_id}/reviews/:
     get:
       operationId: employer_interviews_reviews_retrieve
@@ -15908,7 +16021,8 @@ paths:
   /api/employer/interviews/{public_id}/reviews/remind/:
     post:
       operationId: employer_interviews_reviews_remind_create
-      summary: Nhắc một người chưa chấm vòng phỏng vấn (tối đa một lần mỗi 24 giờ)
+      summary: Nhắc một người dự buổi chưa chấm vòng phỏng vấn (tối đa một lần mỗi
+        24 giờ)
       parameters:
       - in: path
         name: public_id
@@ -15928,6 +16042,7 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/InterviewReviewRemindRequest'
+        required: true
       security:
       - jwtAuth: []
       responses:
@@ -15972,6 +16087,34 @@ paths:
               schema:
                 type: object
                 additionalProperties: {}
+          description: ''
+  /api/employer/interviews/export/:
+    post:
+      operationId: employer_interviews_export_create
+      summary: Xuất lịch phỏng vấn ra Excel (lịch + người đánh giá), kèm link chấm
+        cho người nhận
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterviewExportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InterviewExportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InterviewExportRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/employer/interviews/summary/:
     get:
@@ -16879,6 +17022,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/SessionUser'
           description: ''
+  /api/employer/review-links/{link_public_id}/:
+    get:
+      operationId: employer_review_links_retrieve
+      description: 'Đồng nghiệp nhận link mở thông báo: trả link chấm cá nhân của
+        họ (ADR-0043).'
+      summary: Link chấm mà người gọi là người nhận
+      parameters:
+      - in: path
+        name: link_public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipientReviewLink'
+          description: ''
   /api/employer/social/{network}/authorize/:
     post:
       operationId: employer_social_authorize_create
@@ -17182,7 +17348,7 @@ paths:
           type: string
         required: true
       tags:
-      - applications
+      - public
       security:
       - {}
       responses:
@@ -17205,7 +17371,7 @@ paths:
           type: string
         required: true
       tags:
-      - applications
+      - public
       requestBody:
         content:
           application/json:
@@ -26583,10 +26749,6 @@ components:
         employer_note:
           type: string
           readOnly: true
-        employer_rating:
-          type: integer
-          readOnly: true
-          nullable: true
         applied_at:
           type: string
           format: date-time
@@ -26669,7 +26831,6 @@ components:
       - cv
       - cv_title
       - employer_note
-      - employer_rating
       - in_talent_pool
       - interviewed_at
       - job
@@ -26862,7 +27023,7 @@ components:
       - strengths
       - submitted_at
       - updated_at
-    ApplicationReviewList:
+    ApplicationReviewBoard:
       type: object
       properties:
         summary:
@@ -26872,8 +27033,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ApplicationReview'
+        screening:
+          type: object
+          additionalProperties: {}
       required:
       - results
+      - screening
       - summary
     ApplicationReviewSourceEnum:
       enum:
@@ -29329,6 +29494,8 @@ components:
         reason:
           type: string
           minLength: 1
+        handover_to:
+          type: string
       required:
       - reason
     CompanyOwnershipTransferRequest:
@@ -33386,6 +33553,7 @@ components:
       - company_ownership_changed
       - jobs_handed_over
       - application_review_submitted
+      - application_review_requested
       - campaign_activated
       - campaign_activation_failed
       - campaign_ending_soon
@@ -33429,6 +33597,7 @@ components:
         * `company_ownership_changed` - Quyền quản lý công ty đã thay đổi
         * `jobs_handed_over` - Tin tuyển dụng được giao lại
         * `application_review_submitted` - Có đánh giá mới cho hồ sơ ứng viên
+        * `application_review_requested` - Mời bạn đánh giá hồ sơ ứng viên
         * `campaign_activated` - Chiến dịch đã được kích hoạt theo lịch
         * `campaign_activation_failed` - Chiến dịch chưa kích hoạt được theo lịch
         * `campaign_ending_soon` - Chiến dịch sắp đến ngày kết thúc
@@ -34092,8 +34261,9 @@ components:
       - trade_name
     FormerCompanyMember:
       type: object
-      description: Someone who left the company but still holds jobs or campaigns
-        there.
+      description: |-
+        Someone who left the company (or whose account is locked) but still holds jobs or
+        campaigns there.
       properties:
         member_id:
           type: string
@@ -34113,6 +34283,9 @@ components:
         left_at:
           type: string
           format: date-time
+          readOnly: true
+        still_member:
+          type: boolean
           readOnly: true
         job_count:
           type: integer
@@ -34136,6 +34309,7 @@ components:
       - member_id
       - open_campaign_count
       - position_title
+      - still_member
       - unanswered_application_count
     FrequencyEnum:
       enum:
@@ -34528,19 +34702,56 @@ components:
       required:
       - mode
       - starts_at
-    InterviewEvaluatorsRequest:
+    InterviewExportRequest:
       type: object
+      description: |-
+        Bộ lọc của trang lịch (bắt buộc khoảng ngày) và người nhận tùy chọn: đồng nghiệp
+        (``recipient_user``) hoặc người ngoài (``recipient_name``, ``recipient_email``).
       properties:
-        users:
-          type: array
-          items:
-            type: string
-            minLength: 1
-            maxLength: 50
-          maxItems: 10
-          minItems: 1
-      required:
-      - users
+        date_from:
+          type: string
+          format: date
+        date_to:
+          type: string
+          format: date
+        application:
+          type: string
+          maxLength: 50
+        interview:
+          type: string
+          maxLength: 50
+        job:
+          type: string
+          maxLength: 50
+        member:
+          type: string
+          maxLength: 50
+        mode:
+          oneOf:
+          - $ref: '#/components/schemas/InterviewModeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        status:
+          type: string
+          maxLength: 200
+        q:
+          type: string
+          maxLength: 100
+        scope:
+          allOf:
+          - $ref: '#/components/schemas/ScopeEnum'
+          default: mine
+        recipient_user:
+          type: string
+          maxLength: 50
+        recipient_name:
+          type: string
+          maxLength: 120
+        recipient_email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
     InterviewModeEnum:
       enum:
       - onsite
@@ -34574,15 +34785,15 @@ components:
       - action
     InterviewReviewRemindRequest:
       type: object
+      description: Người dự buổi cần nhắc; link chấm nhắc ở ``review-links/<id>/remind/``
+        của hồ sơ.
       properties:
         member:
           type: string
-          default: ''
+          minLength: 1
           maxLength: 50
-        link:
-          type: string
-          default: ''
-          maxLength: 50
+      required:
+      - member
     JobAiBriefRequest:
       type: object
       properties:
@@ -38831,11 +39042,6 @@ components:
         employer_note:
           type: string
           maxLength: 5000
-        employer_rating:
-          type: integer
-          maximum: 5
-          minimum: 1
-          nullable: true
     PatchedArticleUpdateRequest:
       type: object
       properties:
@@ -41166,6 +41372,24 @@ components:
       - status_label
       - title
       - view_count
+    RecipientReviewLink:
+      type: object
+      properties:
+        url:
+          type: string
+          format: uri
+        candidate_name:
+          type: string
+        job_title:
+          type: string
+        round_name:
+          type: string
+          nullable: true
+      required:
+      - candidate_name
+      - job_title
+      - round_name
+      - url
     RecommendationEnum:
       enum:
       - strong_yes
@@ -42092,8 +42316,33 @@ components:
         * `pending` - Chờ xử lý
         * `upheld` - Xác nhận vi phạm
         * `dismissed` - Bác bỏ
+    ReviewInvitation:
+      type: object
+      properties:
+        link:
+          $ref: '#/components/schemas/ReviewLink'
+        url:
+          type: string
+          format: uri
+        created:
+          type: boolean
+      required:
+      - created
+      - link
+      - url
+    ReviewInvitationResult:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewInvitation'
+      required:
+      - results
     ReviewLink:
       type: object
+      description: 'Link chấm cho người phụ trách: kèm link ngắn để sao chép lại hoặc
+        xuất Excel.'
       properties:
         public_id:
           type: string
@@ -42106,6 +42355,17 @@ components:
           type: string
           readOnly: true
           nullable: true
+        recipient:
+          type: string
+          readOnly: true
+          nullable: true
+        recipient_position:
+          type: string
+          readOnly: true
+        url:
+          type: string
+          nullable: true
+          readOnly: true
         reviewer_name:
           type: string
           readOnly: true
@@ -42164,28 +42424,41 @@ components:
       - message
       - open_count
       - public_id
+      - recipient
+      - recipient_position
       - reminded_at
       - reviewer_name
       - revoked_at
       - round_name
       - status
+      - url
     ReviewLinkCreateRequest:
       type: object
-      description: 'Một link mời đánh giá: cho cả hồ sơ, hoặc cho một vòng (`interview`,
-        hạn theo buổi).'
+      description: |-
+        Mời chấm hồ sơ (sàng lọc) hoặc một vòng (``interview``, hạn theo buổi): đồng nghiệp
+        (``colleagues``) và/hoặc một người ngoài (``reviewer_name``, ``email`` tùy chọn).
       properties:
+        colleagues:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 10
         reviewer_name:
           type: string
-          minLength: 1
+          default: ''
           maxLength: 120
         email:
           oneOf:
           - type: string
             format: email
+            default: ''
           - type: string
             maxLength: 0
         message:
           type: string
+          default: ''
           maxLength: 1000
         expires_in_days:
           allOf:
@@ -42194,19 +42467,6 @@ components:
         interview:
           type: string
           maxLength: 50
-      required:
-      - reviewer_name
-    ReviewLinkCreated:
-      type: object
-      properties:
-        link:
-          $ref: '#/components/schemas/ReviewLink'
-        url:
-          type: string
-          format: uri
-      required:
-      - link
-      - url
     ReviewSubmitRequest:
       type: object
       properties:
@@ -42801,6 +43061,14 @@ components:
         * `cancelled` - Đã hủy
         * `deleted` - Đã gỡ bài
         * `delete_failed` - Cần tự gỡ bài
+    ScopeEnum:
+      enum:
+      - mine
+      - company
+      type: string
+      description: |-
+        * `mine` - mine
+        * `company` - company
     SectionKeyEnum:
       enum:
       - about
@@ -43630,6 +43898,7 @@ components:
       - money
       - date
       - datetime
+      - link
       type: string
       description: |-
         * `text` - text
@@ -43639,6 +43908,7 @@ components:
         * `money` - money
         * `date` - date
         * `datetime` - datetime
+        * `link` - link
     TableExportColumnRequest:
       type: object
       properties:

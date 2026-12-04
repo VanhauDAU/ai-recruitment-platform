@@ -212,3 +212,42 @@ class CompanyJoinRequest(models.Model):
         if not self.public_id:
             self.public_id = generate_public_id('cjr')
         super().save(*args, **kwargs)
+
+
+def recruiter_on_duty(user, company_id):
+    """NTD còn gắn ``company_id`` và tài khoản đang hoạt động: người nhận việc của hồ sơ.
+
+    Sai thì hồ sơ, lịch phỏng vấn và hội thoại của họ chờ owner bàn giao (ADR-0043).
+    Đọc ``user.recruiter_profile`` đã nạp sẵn nếu có (select_related) để không thêm truy vấn.
+    """
+    if user is None or not user.is_active or user.is_deleted or user.status != user.Status.ACTIVE:
+        return False
+    profile = getattr(user, 'recruiter_profile', None)
+    return profile is not None and company_id is not None and profile.company_id == company_id
+
+
+def recruiter_company_role(user):
+    """``(company_id, is_owner)`` của NTD; ``(None, False)`` khi chưa gắn công ty."""
+    profile = (
+        RecruiterProfile.objects.filter(user=user).values('company_id', 'company_role').first()
+    )
+    if not profile or not profile['company_id']:
+        return None, False
+    return profile['company_id'], profile['company_role'] == RecruiterProfile.CompanyRole.OWNER
+
+
+def company_colleagues(user):
+    """NTD đang hoạt động cùng công ty với ``user`` (không gồm chính họ): người phỏng vấn,
+    người được mời chấm hồ sơ."""
+    from django.contrib.auth import get_user_model
+
+    User = get_user_model()
+    company_id, _ = recruiter_company_role(user)
+    if company_id is None:
+        return User.objects.none()
+    return User.objects.filter(
+        recruiter_profile__company_id=company_id,
+        is_active=True,
+        is_deleted=False,
+        status=User.Status.ACTIVE,
+    ).exclude(pk=user.pk)

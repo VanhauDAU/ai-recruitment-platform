@@ -170,21 +170,30 @@ class CompanyMemberListView(generics.ListAPIView):
 
 
 class CompanyMemberRemoveView(APIView):
-    """The manager removes a member who has nothing left running for the company."""
+    """The manager removes a member; jobs the member still holds go to ``handover_to``."""
 
     permission_classes = [IsEmployer]
 
     @extend_schema(
-        summary='Gỡ thành viên khỏi công ty',
+        summary='Gỡ thành viên khỏi công ty (bàn giao tin, hồ sơ, lịch phỏng vấn nếu còn)',
         request=inline_serializer(
-            'CompanyMemberRemove', fields={'reason': serializers.CharField()}
+            'CompanyMemberRemove',
+            fields={
+                'reason': serializers.CharField(),
+                'handover_to': serializers.CharField(required=False, allow_blank=True),
+            },
         ),
         responses={204: None},
         tags=['employer'],
     )
     def post(self, request, member_id):
         try:
-            remove_company_member(request.user, member_id, reason=request.data.get('reason', ''))
+            remove_company_member(
+                request.user,
+                member_id,
+                reason=request.data.get('reason', ''),
+                handover_to=str(request.data.get('handover_to') or ''),
+            )
         except CompanyUnlinkError as error:
             raise ValidationError(
                 {'code': error.code, 'detail': error.message, 'blockers': list(error.blockers)}

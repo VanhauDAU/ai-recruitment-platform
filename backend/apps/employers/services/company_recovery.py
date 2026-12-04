@@ -35,6 +35,8 @@ from ..models import (
     RecruiterProfile,
 )
 from ..models.company_update import REQUESTER_EDITABLE_COMPANY_UPDATE_STATUSES
+from ..signals import recruiter_left_company
+from .company_handover import hand_over_recruiter_resources, handover_resources
 from .company_membership import company_owners
 from .company_page_editors import revoke_page_editor_grants_on_unlink
 from .notifications import emit_employer_event
@@ -133,6 +135,8 @@ def _clean_snapshot(user, recruiter, verification_case, company):
         'active_jobs': Job.objects.filter(
             posted_by=user, company=company, status=Job.Status.ACTIVE
         ).count(),
+        # Tin ở mọi trạng thái tại công ty: hồ sơ, lịch phỏng vấn, hội thoại đi theo tin.
+        'company_jobs': Job.objects.filter(posted_by=user, company=company).count(),
         'open_campaigns': RecruitmentCampaign.objects.filter(owner=recruiter)
         .exclude(status__in=RecruitmentCampaign.TERMINAL_STATUSES)
         .count(),
@@ -153,6 +157,9 @@ def _clean_snapshot(user, recruiter, verification_case, company):
         blockers.append('COMPANY_OWNER_WITH_MEMBERS')
     if counts['active_jobs']:
         blockers.append('ACTIVE_JOBS_EXIST')
+    elif counts['company_jobs']:
+        # Owner bàn giao trước (ADR-0043): không để hồ sơ của tin cũ không ai phụ trách.
+        blockers.append('HANDOVER_REQUIRED')
     if counts['open_campaigns']:
         blockers.append('OPEN_CAMPAIGNS_EXIST')
     withdrawals = []
@@ -312,6 +319,7 @@ def confirm_company_unlink(user, *, actor, reason, impact_token):
     recruiter.company = None
     recruiter.company_role = ''
     recruiter.save(update_fields=['company', 'company_role', 'updated_at'])
+    recruiter_left_company.send(sender=RecruiterProfile, user=user, company_id=company.pk)
     record_admin_action(
         actor=actor,
         action='unlink_employer_company',
@@ -327,8 +335,8 @@ def confirm_company_unlink(user, *, actor, reason, impact_token):
     return event
 
 
-# What a manager must see cleared before removing a member. Unlike admin unlink,
-# a manager cannot move a member who is held for compliance out of the company.
+# What still blocks a manager from removing a member once the jobs are handed over.
+# Unlike admin unlink, a manager cannot move a member held for compliance out.
 MEMBER_REMOVAL_BLOCKERS = {
     'ACTIVE_JOBS_EXIST': gettext_lazy('Còn tin đang tuyển'),
     'OPEN_CAMPAIGNS_EXIST': gettext_lazy('Còn chiến dịch tuyển dụng đang mở'),
@@ -337,8 +345,13 @@ MEMBER_REMOVAL_BLOCKERS = {
 
 
 @transaction.atomic
-def remove_company_member(manager_user, member_public_id, *, reason):
-    """The company manager removes a member; the member leaves with nothing pending."""
+def remove_company_member(manager_user, member_public_id, *, reason, handover_to=None):
+    """The company manager removes a member; the member leaves with nothing pending.
+
+    A member still holding jobs or campaigns here (any status: their applications,
+    interview rounds and conversations come with them) is removed only together with a
+    handover to ``handover_to``, in this one transaction (ADR-0043).
+    """
     reason = (reason or '').strip()
     if not reason:
         raise CompanyUnlinkError(
@@ -364,6 +377,17 @@ def remove_company_member(manager_user, member_public_id, *, reason):
         raise CompanyUnlinkError(
             'COMPANY_MANAGER_NOT_REMOVABLE',
             _('Không thể gỡ quản lý công ty. Hãy chuyển quyền quản lý trước.'),
+        )
+    jobs, campaigns = handover_resources(manager.company, target)
+    if jobs.exists() or campaigns.exists():
+        if not handover_to:
+            raise CompanyUnlinkError(
+                'HANDOVER_REQUIRED',
+                _('Thành viên này còn tin tuyển dụng; hãy chọn người nhận bàn giao.'),
+                blockers=['HANDOVER_REQUIRED'],
+            )
+        hand_over_recruiter_resources(
+            manager_user, source_id=target.public_id, target_id=handover_to
         )
     user, recruiter, verification_case, company = _identity(target.user, lock=True)
     snapshot = _clean_snapshot(user, recruiter, verification_case, company)
@@ -411,4 +435,5 @@ def remove_company_member(manager_user, member_public_id, *, reason):
     recruiter.company = None
     recruiter.company_role = ''
     recruiter.save(update_fields=['company', 'company_role', 'updated_at'])
+    recruiter_left_company.send(sender=RecruiterProfile, user=user, company_id=company.pk)
     return event

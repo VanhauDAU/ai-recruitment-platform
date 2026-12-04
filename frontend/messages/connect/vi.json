@@ -64,6 +64,7 @@
   "connect_locked_blocked": "Ứng viên đang bị công ty chặn nên không gửi được tin.",
   "connect_locked_withdrawn": "Hồ sơ đã được rút. Cuộc trò chuyện chỉ còn xem.",
   "connect_locked_account": "Tài khoản bên kia không còn hoạt động.",
+  "connect_locked_handover": "Nhà tuyển dụng đang bàn giao hồ sơ cho người phụ trách mới. Bạn sẽ nhắn tin lại được khi bàn giao xong.",
   "connect_locked_disabled": "ProCV Connect đang tạm dừng.",
   "connect_preview_job": "Đã gửi một tin tuyển dụng",
   "connect_preview_cv": "Đã gửi một CV",
