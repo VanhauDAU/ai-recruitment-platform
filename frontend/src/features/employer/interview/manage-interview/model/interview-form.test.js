@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  batchPayload,
+  batchSpanMinutes,
+  batchStarts,
   initialInterviewValues,
   interviewPayload,
   interviewUpdatePayload,
@@ -61,5 +64,21 @@ describe('interview form', () => {
     expect(initialInterviewValues({ previous, mode: 'edit' })).toMatchObject({ date: '2026-12-03', time: '10:30' })
     expect(toDateInput(new Date(2026, 0, 2))).toBe('2026-01-02')
     expect(toTimeInput(new Date(2026, 0, 2, 3, 4))).toBe('03:04')
+  })
+
+  it('lays several applications one after another or at the same time', () => {
+    const sequence = { ...base, arrangement: 'sequence', gap: '15' }
+    const times = (values) => batchStarts(values, 3).map(toTimeInput)
+    expect(times(sequence)).toEqual(['09:00', '10:00', '11:00'])
+    expect(times({ ...sequence, arrangement: 'same' })).toEqual(['09:00', '09:00', '09:00'])
+    expect(batchStarts({ ...sequence, time: '' }, 3)).toEqual([])
+    expect(batchSpanMinutes(sequence, 3)).toBe(165)
+    expect(batchSpanMinutes({ ...sequence, arrangement: 'same' }, 3)).toBe(45)
+
+    const payload = batchPayload(sequence, ['app_1', 'app_2'])
+    expect(payload).not.toHaveProperty('starts_at')
+    expect(payload).toMatchObject({ location: 'Tầng 3', duration_minutes: 45, mode: 'onsite' })
+    expect(payload.slots.map((slot) => slot.application)).toEqual(['app_1', 'app_2'])
+    expect(new Date(payload.slots[1].starts_at) - new Date(payload.slots[0].starts_at)).toBe(60 * 60_000)
   })
 })

@@ -39,9 +39,11 @@ from ...services import (
     present_calendar_interview,
     present_candidate_interview,
     schedule_interview_for_application,
+    schedule_interviews_for_applications,
     update_interview_details,
 )
 from ..serializers import (
+    ApplicationInterviewBatchSerializer,
     ApplicationInterviewCreateSerializer,
     CandidateInterviewQuerySerializer,
     InterviewCalendarQuerySerializer,
@@ -111,6 +113,39 @@ class InterviewCalendarView(InterviewWriteView):
 
 @extend_schema(
     tags=['messaging'],
+    summary='Đặt lịch phỏng vấn cho nhiều hồ sơ một lần (giờ riêng từng hồ sơ)',
+    description=(
+        'Mỗi hồ sơ xử lý riêng như đặt lẻ: `results` theo thứ tự `slots`, hồ sơ lỗi có '
+        '`error` và `interview` rỗng, hồ sơ khác vẫn được gửi.'
+    ),
+    request=ApplicationInterviewBatchSerializer,
+    responses={200: OpenApiTypes.OBJECT},
+)
+class InterviewBatchView(InterviewWriteView):
+    def post(self, request):
+        serializer = ApplicationInterviewBatchSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+        slots = [(item['application'], item['starts_at']) for item in data.pop('slots')]
+        results = schedule_interviews_for_applications(request.user, slots, data)
+        return Response(
+            {
+                'created': sum(1 for _app, interview, _error in results if interview),
+                'results': [
+                    {
+                        'application': application,
+                        'interview': interview
+                        and present_calendar_interview(interview, request.user),
+                        'error': error,
+                    }
+                    for application, interview, error in results
+                ],
+            }
+        )
+
+
+@extend_schema(
+    tags=['messaging'],
     summary='Số buổi phỏng vấn hôm nay, tuần này, tháng này và việc cần làm',
     parameters=[InterviewSummaryQuerySerializer],
     responses={200: OpenApiTypes.OBJECT},
@@ -131,6 +166,10 @@ class InterviewSummaryView(PortalView):
 @extend_schema(
     tags=['messaging'],
     summary='Buổi phỏng vấn trùng giờ của người tổ chức và người phỏng vấn',
+    description=(
+        '`people`: mọi người bận; `includes_me`: có lịch của người đang hỏi; '
+        '`colleagues`: đồng nghiệp bận (không gồm người đang hỏi). Không có thông tin ứng viên.'
+    ),
     parameters=[InterviewConflictQuerySerializer],
     responses={200: OpenApiTypes.OBJECT},
 )
@@ -155,13 +194,21 @@ class InterviewConflictsView(PortalView):
         for item in conflicts:
             # Chỉ nói ai bận lúc nào, không lộ ứng viên của đồng nghiệp.
             busy = [item.conversation.job.posted_by_id, *(u.pk for u in item.interviewers.all())]
-            names = [by_pk[pk].full_name or by_pk[pk].email for pk in busy if pk in by_pk]
+            busy = [pk for pk in dict.fromkeys(busy) if pk in by_pk]
+            names = [by_pk[pk].full_name or by_pk[pk].email for pk in busy]
             results.append(
                 {
                     'public_id': item.public_id,
                     'starts_at': item.starts_at,
                     'ends_at': item.ends_at,
                     'people': names,
+                    # Form tách "lịch của bạn" với "lịch của đồng nghiệp X".
+                    'includes_me': request.user.pk in busy,
+                    'colleagues': [
+                        by_pk[pk].full_name or by_pk[pk].email
+                        for pk in busy
+                        if pk != request.user.pk
+                    ],
                 }
             )
         return Response(results)

@@ -1,14 +1,9 @@
-import { ChevronDownIcon, TriangleAlertIcon, UsersIcon } from 'lucide-react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { applicationKeys } from '@/entities/application/application'
 import { storeThreadMessage, useOpenConnect } from '@/entities/messaging/conversation'
 import {
-  getInterviewConflicts,
-  getInterviewers,
-  INTERVIEW_MODES,
   interviewKeys,
-  interviewTimeRange,
   scheduleApplicationInterview,
   scheduleInterview,
   updateInterview,
@@ -16,24 +11,23 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { toast } from '@/shared/lib/toast'
-import { Button, DatePicker, Dialog, Field, Input, Segmented, Select, Textarea, TimeField } from '@/shared/ui/core'
+import { Button, DatePicker, Dialog, Field, Input, Select, Textarea, TimeField } from '@/shared/ui/core'
 import {
   DURATION_OPTIONS,
   initialInterviewValues,
   interviewPayload,
   interviewUpdatePayload,
-  startOf,
   TIME_STEP_SECONDS,
   toDateInput,
   validateInterview,
 } from '../model/interview-form'
+import BatchScheduleDialog from './BatchScheduleDialog'
+import ConflictHint from './ConflictHint'
+import InterviewerPicker from './InterviewerPicker'
+import InterviewPlaceFields from './InterviewPlaceFields'
 import './manage-interview.css'
 
-const ERROR_TEXT = {
-  startsAt: { required: m.interview_form_starts_at_required, future: m.interview_form_starts_at_future },
-  location: { required: m.interview_form_location_required },
-  meetingUrl: { invalid: m.interview_form_meeting_url_invalid },
-}
+const TIME_ERRORS = { required: m.interview_form_starts_at_required, future: m.interview_form_starts_at_future }
 
 const TITLES = {
   create: m.interview_form_title_create,
@@ -41,110 +35,21 @@ const TITLES = {
   edit: m.interview_form_title_edit,
 }
 
-/** Busy colleagues at the chosen time: a warning only, saving stays allowed. */
-function ConflictHint({ values, exclude }) {
-  const [openedAt] = useState(() => Date.now())
-  const start = startOf(values)
-  const params = {
-    startsAt: start?.toISOString(),
-    duration: Number(values.duration),
-    interviewers: values.interviewers,
-    exclude,
-  }
-  const query = useQuery({
-    queryKey: interviewKeys.conflicts(params),
-    queryFn: () => getInterviewConflicts(params),
-    enabled: Boolean(start) && start.getTime() > openedAt,
-    staleTime: 30_000,
-  })
-  const conflicts = query.data || []
-  if (!conflicts.length) return null
-  return (
-    <p className="iv-form__warning" role="status">
-      <TriangleAlertIcon aria-hidden />
-      <span>
-        {conflicts.map((item) => m.interview_form_conflict({
-          time: interviewTimeRange(item.starts_at, (new Date(item.ends_at) - new Date(item.starts_at)) / 60_000),
-          people: item.people.join(', '),
-        })).join(' · ')}
-      </span>
-    </p>
-  )
-}
-
-/**
- * Đồng nghiệp cùng công ty có tài khoản ProCV cùng dự buổi: mặc định một dòng tóm tắt người
- * đã chọn, bấm thì mở danh sách gọn (cuộn trong khung, không đẩy vỡ hộp thoại).
- */
-function InterviewerPicker({ value, onChange }) {
-  const [open, setOpen] = useState(false)
-  const listId = useId()
-  const query = useQuery({ queryKey: interviewKeys.interviewers(), queryFn: getInterviewers, staleTime: 60_000 })
-  const colleagues = query.data || []
-  if (!query.isLoading && !colleagues.length) return null
-  const toggle = (publicId) => onChange(value.includes(publicId) ? value.filter((item) => item !== publicId) : [...value, publicId])
-  const chosen = colleagues.filter((person) => value.includes(person.public_id)).map((person) => person.name)
-  return (
-    <Field group label={m.interview_form_interviewers()}>
-      <button
-        type="button"
-        className="ds-control iv-pick"
-        aria-expanded={open}
-        aria-controls={listId}
-        disabled={query.isLoading}
-        onClick={() => setOpen(!open)}
-      >
-        <UsersIcon aria-hidden className="iv-pick__icon" />
-        <span className="iv-pick__value" data-empty={!chosen.length || undefined}>
-          {chosen.length ? chosen.join(', ') : m.interview_form_interviewers_pick({ count: colleagues.length })}
-        </span>
-        {chosen.length > 0 && <span className="iv-pick__count">{chosen.length}</span>}
-        <ChevronDownIcon aria-hidden className="iv-pick__chevron" />
-      </button>
-      {open && (
-        <div id={listId} className="iv-pick__panel">
-          <ul className="iv-pick__list">
-            {colleagues.map((person) => (
-              <li key={person.public_id}>
-                <label
-                  className="iv-pick__row"
-                  data-blocked={!person.eligible || undefined}
-                  title={person.eligible ? person.email : m.interview_form_interviewer_blocked()}
-                >
-                  <input
-                    type="checkbox"
-                    aria-label={person.name}
-                    checked={value.includes(person.public_id)}
-                    disabled={!person.eligible && !value.includes(person.public_id)}
-                    onChange={() => toggle(person.public_id)}
-                  />
-                  <strong>{person.name}</strong>
-                  <small>
-                    {person.eligible
-                      ? [person.position, person.email].filter(Boolean).join(' · ')
-                      : m.interview_form_interviewer_blocked_short()}
-                  </small>
-                </label>
-              </li>
-            ))}
-          </ul>
-          <p className="iv-pick__hint">{m.interview_form_interviewers_hint()}</p>
-        </div>
-      )}
-    </Field>
-  )
-}
-
 /**
  * The one form to schedule, reschedule or edit an interview, wherever the recruiter
  * stands (Connect, the application drawer, Kanban, the calendar page).
- * - `target`: `{ application }` (the server opens the conversation) or `{ conversation }`
- *   (a Connect conversation object, the card lands in its thread).
+ * - `target`: `{ application }` (the server opens the conversation), `{ conversation }`
+ *   (a Connect conversation object, the card lands in its thread) or `{ applications }`
+ *   (`[{ public_id, name, job }]`: several at once, in two steps — `BatchScheduleDialog`).
  * - `mode`: create | reschedule | edit; `previous` is the interview being moved or edited.
  * - `initialDate` (`YYYY-MM-DD`): day picked on the month calendar, 09:00 suggested.
  * - `onStatusOnly`: when moving to "Phỏng vấn" without a time yet ("Chỉ chuyển trạng thái").
  */
-export default function ScheduleInterviewModal({
+export default function ScheduleInterviewModal(props) {
+  return Array.isArray(props.target?.applications) ? <BatchScheduleDialog {...props} /> : <SingleScheduleDialog {...props} />
+}
+
+function SingleScheduleDialog({
   target,
   mode = 'create',
   previous = null,
@@ -165,7 +70,6 @@ export default function ScheduleInterviewModal({
   const [today] = useState(() => toDateInput(new Date()))
   const setValue = (key) => (value) => setValues((current) => ({ ...current, [key]: value }))
   const set = (key) => (event) => setValue(key)(event.target.value)
-  const errorOf = (key) => (errors[key] ? ERROR_TEXT[key][errors[key]]() : '')
   const conversation = target?.conversation
 
   const mutation = useMutation({
@@ -200,6 +104,7 @@ export default function ScheduleInterviewModal({
     setErrors(next)
     if (!Object.keys(next).length) mutation.mutate()
   }
+  const pending = mutation.isPending
 
   const who = candidateName || conversation?.counterpart?.name || ''
   const job = jobTitle || conversation?.job?.title || ''
@@ -210,15 +115,15 @@ export default function ScheduleInterviewModal({
       size="lg"
       title={TITLES[mode]()}
       description={who || job ? m.interview_form_for({ name: who, job }) : undefined}
-      dismissible={!mutation.isPending}
+      dismissible={!pending}
       onClose={onClose}
       footerStart={onStatusOnly && (
         <Button variant="ghost" onClick={() => { onStatusOnly(); onClose() }}>{m.interview_form_status_only()}</Button>
       )}
       footer={(
         <>
-          <Button disabled={mutation.isPending} onClick={onClose}>{m.interview_form_cancel()}</Button>
-          <Button variant="primary" type="submit" form={formId} loading={mutation.isPending}>
+          <Button disabled={pending} onClick={onClose}>{m.interview_form_cancel()}</Button>
+          <Button variant="primary" type="submit" form={formId} loading={pending}>
             {editing ? m.interview_form_save() : m.interview_form_send()}
           </Button>
         </>
@@ -238,7 +143,7 @@ export default function ScheduleInterviewModal({
           />
         </Field>
         <div className="iv-form__when">
-          <Field label={m.interview_form_date()} error={errorOf('startsAt')} required>
+          <Field label={m.interview_form_date()} error={errors.startsAt ? TIME_ERRORS[errors.startsAt]() : ''} required>
             <DatePicker value={values.date} min={today} disabled={editing} onChange={setValue('date')} />
           </Field>
           <Field label={m.interview_form_time()} required>
@@ -256,24 +161,7 @@ export default function ScheduleInterviewModal({
         {editing
           ? <p className="iv-form__hint">{m.interview_form_edit_locked()}</p>
           : <ConflictHint values={values} exclude={mode === 'reschedule' ? previous?.public_id : ''} />}
-        <Field group label={m.interview_form_mode()} disabled={editing}>
-          <Segmented
-            block
-            value={values.mode}
-            onChange={setValue('mode')}
-            options={INTERVIEW_MODES.map(([value, label]) => ({ value, label: label(), disabled: editing }))}
-          />
-        </Field>
-        {values.mode === 'onsite' && (
-          <Field label={m.interview_form_location()} error={errorOf('location')} required>
-            <Input value={values.location} maxLength={255} onChange={set('location')} />
-          </Field>
-        )}
-        {values.mode === 'online' && (
-          <Field label={m.interview_form_meeting_url()} error={errorOf('meetingUrl')} required>
-            <Input type="url" inputMode="url" placeholder="https://" value={values.meetingUrl} maxLength={500} onChange={set('meetingUrl')} />
-          </Field>
-        )}
+        <InterviewPlaceFields values={values} errors={errors} disabled={editing} onChange={(key, value) => setValue(key)(value)} />
         <InterviewerPicker value={values.interviewers} onChange={setValue('interviewers')} />
         <Field label={m.interview_form_note()} optional>
           <Textarea value={values.note} maxLength={2000} rows={3} onChange={set('note')} placeholder={m.interview_form_note_hint()} />

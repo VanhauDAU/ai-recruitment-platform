@@ -21,6 +21,16 @@ export async function scheduleApplicationInterview(payload) {
   return data
 }
 
+/**
+ * Several applications at once: shared fields plus `slots: [{ application, starts_at }]`.
+ * Returns `{ created, results: [{ application, interview, error }] }` in slot order; a failed
+ * application has `error` and the others are still sent.
+ */
+export async function scheduleApplicationInterviews(payload) {
+  const { data } = await api.post('/employer/interviews/batch/', payload)
+  return data
+}
+
 /** Returns the interview Message (`kind=interview`) of that conversation. */
 export async function scheduleInterview(conversationId, payload) {
   const { data } = await api.post(`/employer/conversations/${conversationId}/interviews/`, payload)

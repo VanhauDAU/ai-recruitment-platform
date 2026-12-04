@@ -19,6 +19,7 @@ from ..views.interview_reviews import (
     InterviewReviewsView,
 )
 from ..views.interviews import (
+    InterviewBatchView,
     InterviewCalendarView,
     InterviewConflictsView,
     InterviewDetailView,
@@ -63,6 +64,7 @@ urlpatterns = [
         name='employer-conversation-cv-export-download',
     ),
     path('interviews/', _view(InterviewCalendarView), name='employer-interviews'),
+    path('interviews/batch/', _view(InterviewBatchView), name='employer-interview-batch'),
     path('interviews/summary/', _view(InterviewSummaryView), name='employer-interview-summary'),
     path('interviews/export/', InterviewExportView.as_view(), name='employer-interview-export'),
     path(

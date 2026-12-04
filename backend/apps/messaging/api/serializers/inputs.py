@@ -6,6 +6,7 @@ from rest_framework import serializers
 
 from ...domain import (
     INTERVIEW_ACTIONS,
+    MAX_BATCH_INTERVIEWS,
     MAX_BODY_CHARS,
     MAX_CALENDAR_RANGE_DAYS,
     MAX_INTERVIEWERS,
@@ -92,6 +93,26 @@ class InterviewCreateSerializer(serializers.Serializer):
 
 class ApplicationInterviewCreateSerializer(InterviewCreateSerializer):
     application = serializers.CharField(max_length=50)
+
+
+class InterviewSlotSerializer(serializers.Serializer):
+    application = serializers.CharField(max_length=50)
+    starts_at = serializers.DateTimeField()
+
+
+class ApplicationInterviewBatchSerializer(InterviewCreateSerializer):
+    """Nhiều hồ sơ một lần: phần chung như đặt lẻ, giờ riêng từng hồ sơ trong ``slots``
+    (trình duyệt xếp nối tiếp hoặc cùng giờ). Không có "Đổi giờ" hàng loạt."""
+
+    starts_at = None
+    replaces = None
+    slots = InterviewSlotSerializer(many=True, min_length=1, max_length=MAX_BATCH_INTERVIEWS)
+
+    def validate_slots(self, value):
+        ids = [item['application'] for item in value]
+        if len(set(ids)) != len(ids):
+            raise serializers.ValidationError(_('Mỗi hồ sơ chỉ xếp một giờ.'))
+        return value
 
 
 class InterviewUpdateSerializer(serializers.Serializer):

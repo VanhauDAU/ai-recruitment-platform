@@ -65,7 +65,8 @@ class EmployerApplicationListView(generics.ListAPIView):
 
 def _list_filters(params):
     """Bộ lọc dùng chung của danh sách, bản đếm, xuất CSV và xóa hàng loạt."""
-    return {key: params.get(key) for key in ('status', 'campaign', 'q', 'scope', 'candidate')}
+    keys = ('status', 'campaign', 'q', 'scope', 'candidate', 'interview', 'min_score')
+    return {key: params.get(key) for key in keys}
 
 
 @extend_schema(
