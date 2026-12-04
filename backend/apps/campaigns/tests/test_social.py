@@ -514,6 +514,29 @@ class PostImageTests(SocialFixtures, TestCase):
         self.assertEqual([item['kind'] for item in offered], ['cover'])
         self.assertEqual(post.images, [path])
 
+    def test_a_vector_logo_is_neither_offered_nor_accepted(self):
+        # Facebook answers an SVG photo with Graph error 100.
+        from django.core.files.base import ContentFile
+
+        from common.storage.r2 import public_media_storage
+
+        path = public_media_storage().save(
+            f'employers/{self.company.public_id}/logos/logo.svg',
+            ContentFile(b'<svg xmlns="http://www.w3.org/2000/svg"/>'),
+        )
+        self.company.logo_url = path
+        self.company.save(update_fields=['logo_url'])
+
+        offered = self.client.get(self.url).data['company_images']
+        with self.assertRaises(ValidationError) as rejected:
+            schedule_post(
+                channel=self.channel, user=self.user, connection=self.connection, images=[path]
+            )
+
+        self.assertEqual(offered, [])
+        self.assertIn('images', rejected.exception.detail)
+        self.assertFalse(Post.objects.exists())
+
 
 @override_settings(FACEBOOK_APP_ID='app', FACEBOOK_APP_SECRET='secret')
 class FacebookPhotoPublishTests(TestCase):
