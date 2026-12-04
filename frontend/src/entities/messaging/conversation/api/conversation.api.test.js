@@ -33,8 +33,8 @@ describe('conversation API', () => {
     await expect(getConversations('candidate')).resolves.toEqual({ ok: true })
     expect(get).toHaveBeenLastCalledWith('/candidate/conversations/', { params: { q: undefined, page: 1 } })
 
-    await getConversations('employer', { q: 'java', page: 2 })
-    expect(get).toHaveBeenLastCalledWith('/employer/conversations/', { params: { q: 'java', page: 2 } })
+    await getConversations('employer', { q: 'java', unread: true, page: 2 })
+    expect(get).toHaveBeenLastCalledWith('/employer/conversations/', { params: { q: 'java', unread: true, page: 2 } })
 
     await getConversationUnreadCount('employer')
     expect(get).toHaveBeenLastCalledWith('/employer/conversations/unread-count/')

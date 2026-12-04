@@ -16,6 +16,7 @@ from ...models import InterviewAppointment, Message
 
 class ConversationQuerySerializer(serializers.Serializer):
     q = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    unread = serializers.BooleanField(required=False, default=False)
     page = serializers.IntegerField(required=False, min_value=1)
 
 

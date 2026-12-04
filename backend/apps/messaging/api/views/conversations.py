@@ -127,7 +127,12 @@ class ConversationListCreateView(PortalView):
         paginator = StandardPagination()
         paginator.page_size = PAGE_SIZE
         rows = paginator.paginate_queryset(
-            conversations_for(request.user, self.role, query=query.validated_data.get('q', '')),
+            conversations_for(
+                request.user,
+                self.role,
+                query=query.validated_data.get('q', ''),
+                unread=query.validated_data['unread'],
+            ),
             request,
             view=self,
         )
