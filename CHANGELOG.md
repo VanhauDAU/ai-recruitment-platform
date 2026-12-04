@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Hộp thoại "Mời đánh giá": ô email và lời nhắn thông minh hơn
+
+- **Nhận ra đồng nghiệp.** Email người ngoài trùng một đồng nghiệp trên ProCV thì hiện "… đã có tài khoản ProCV" kèm nút *Mời như đồng nghiệp* (nhận thông báo trong app, dùng lại link còn hạn). Backend cũng tự chuyển sang mời như đồng nghiệp. Nếu đó là người phỏng vấn của vòng thì từ chối, vì người này chấm ngay trong ProCV.
+- **Chặn email của ứng viên** (email tài khoản hoặc email liên hệ của hồ sơ): ứng viên không được mời đánh giá chính mình.
+- **Gợi ý sửa tên miền gõ sai** (`gmial.com` → `gmail.com`, kể cả tên miền công ty lấy từ email đồng nghiệp). Không gợi ý về tên miền có nhãn đầu ngắn để tránh nhầm với tên miền thật (`ftu.edu.vn`).
+- **Dán `Tên <email>`** chép từ hộp thư vào ô tên hoặc ô email thì tự tách ra điền cả hai ô.
+- **Lời nhắn tự soạn** theo người nhận (đồng nghiệp gọi tên, người ngoài giữ cách xưng "anh Minh"), ứng viên, vị trí và mục đánh giá (hồ sơ, hoặc vòng kèm giờ). Lời nhắn tự cập nhật cho đến khi người dùng tự sửa; có nút *Dùng lại lời nhắn gợi ý*.
 #### Fixed — Không gửi email tới tên miền dành riêng
 
 - **`send_html_email` bỏ qua địa chỉ không định tuyến được**: TLD `.local`, `.test`, `.example`, `.invalid`, `.localhost` và `example.com/.net/.org` (RFC 2606/6761/6762). Hàm thuần `common.email.is_undeliverable_address`; bỏ qua thì ghi log INFO và trả `False`, gửi được trả `True`. Cờ `EMAIL_SKIP_RESERVED_DOMAINS` bật mặc định, tắt trong settings test vì fixture dùng `@example.com`.

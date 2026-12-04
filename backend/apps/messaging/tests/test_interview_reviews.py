@@ -268,6 +268,21 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         opened = self.client.get(reverse('employer-interviews'), {'interview': self.itv})
         self.assertEqual(opened.data, [])
 
+    def test_an_outside_email_of_a_colleague_invites_that_colleague(self):
+        created = self.link(self.recruiter, reviewer_name='Ai đó', email='ROUND-LEAD@example.com')
+        self.assertEqual(created.status_code, 201, created.data)
+        link = ApplicationReviewLink.objects.get()
+        self.assertEqual((link.recipient, link.reviewer_name), (self.lead, 'Trưởng nhóm'))
+        self.assertEqual(self.requests_for(self.lead).count(), 1)
+        # Cùng người vừa chọn trong danh sách vừa nhập email: một link, dùng lại link cũ.
+        again = self.link(self.recruiter, colleagues=[self.lead.public_id], email=self.lead.email)
+        self.assertEqual(len(again.data['results']), 1, again.data)
+        self.assertFalse(again.data['results'][0]['created'])
+        # Người phỏng vấn của vòng nhập dưới dạng người ngoài vẫn bị từ chối.
+        refused = self.link(self.recruiter, email=self.colleague.email)
+        self.assertEqual(refused.status_code, 400)
+        self.assertEqual(ApplicationReviewLink.objects.count(), 1)
+
     def test_a_colleague_reviews_the_profile_before_any_round(self):
         self.login(self.recruiter)
         created = self.client.post(
