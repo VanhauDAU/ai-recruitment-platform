@@ -1,0 +1,5 @@
+{# Hộp lưu ý nền xám, vạch trái. Tham số: title, body, tone ("warning" = vạch đỏ cho cảnh báo bảo mật). #}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:20px 0">
+  <tr>
+    <td style="padding:14px 16px;background:#f9fafb;border-left:3px solid {% if tone == 'warning' %}#b42318{% else %}#d1d5db{% endif %};font-size:14px;line-height:22px;color:#374151">{% if title %}<strong style="display:block;margin-bottom:4px;color:#111827">{{ title }}</strong>{% endif %}<span style="white-space:pre-line">{{ body }}</span></td>
+  </tr>
+</table>

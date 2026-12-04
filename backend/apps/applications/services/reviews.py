@@ -15,21 +15,25 @@ from hashlib import sha256
 
 from django.conf import settings
 from django.db import transaction
-from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
-from apps.candidates.services import email_brand_context
 from apps.cvs.models import CvAccessLog
 from apps.cvs.services import record_application_snapshot_access
 from apps.employers.models import EmployerNotification, company_colleagues
+from apps.employers.selectors import email_company_card
 from apps.employers.services import emit_employer_event
-from apps.sitecontent.selectors import business_emails_enabled, email_sender
+from apps.sitecontent.selectors import (
+    business_emails_enabled,
+    email_brand_context,
+    email_sender,
+    render_email,
+)
 from common.email import send_html_email
 from common.i18n import recipient_language
-from common.portal_paths import employer_app_path, employer_marketing_path
+from common.portal_paths import employer_app_path, employer_marketing_path, employer_marketing_url
 from common.vietnam_time import vietnam_now
 
 from ..models import ApplicationReview, ApplicationReviewLink
@@ -319,15 +323,19 @@ def send_review_link_email(link_id, *, reminder=False):
             'reminder': reminder,
             'expires_at_text': vietnam_now(link.expires_at).strftime('%H:%M %d/%m/%Y'),
             'action_url': link_url(link),
-            'home_url': settings.EMPLOYER_FRONTEND_URL.rstrip('/'),
-            'email_settings_url': settings.EMPLOYER_FRONTEND_URL.rstrip('/'),
-            'header_cta_label': _('Đánh giá'),
+            'home_url': employer_marketing_url(),
+            'header_label': _('Đánh giá ứng viên'),
+            'company': email_company_card(job.company.public_id),
+            'footer_reason': _(
+                'Bạn nhận email này vì được mời đánh giá ứng viên trên %(site)s. '
+                'Link hết hạn thì email không còn tác dụng.'
+            )
+            % {'site': brand['site_name']},
         }
-        context['header_cta_url'] = context['action_url']
         send_html_email(
             subject=f'{title} · {brand["site_name"]}',
-            text=render_to_string('applications/email/review_invitation.txt', context),
-            html=render_to_string('applications/email/review_invitation.html', context),
+            text=render_email('applications/email/review_invitation.txt', context),
+            html=render_email('applications/email/review_invitation.html', context),
             to=link.email,
             **email_sender(),
         )

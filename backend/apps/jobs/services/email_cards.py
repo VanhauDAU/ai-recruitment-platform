@@ -6,22 +6,12 @@ Emails are read outside the app, so every URL here is absolute.
 from django.conf import settings
 from django.utils.translation import gettext as _
 
-from common.storage.media import media_url_from_value
+from common.storage.media import absolute_media_url
 from common.vietnam_time import vietnam_today
 
 from ..domain import job_presentation
 from ..models import Job
 from .policy import job_closing_soon_days
-
-
-def absolute_url(value):
-    """Turn a stored media value or site-relative path into an absolute URL."""
-    url = media_url_from_value(value) if value else ''
-    if not url:
-        return ''
-    if url.startswith(('http://', 'https://')):
-        return url
-    return f'{settings.FRONTEND_URL.rstrip("/")}/{url.lstrip("/")}'
 
 
 def job_url(job):
@@ -75,7 +65,7 @@ def job_email_card(job, *, verified_employer=False):
     return {
         'title': job.title,
         'company_name': job.company.company_name,
-        'logo_url': absolute_url(job.company.logo_url),
+        'logo_url': absolute_media_url(job.company.logo_url),
         'locations': ', '.join(_province_names(job)),
         'salary': salary_text(job),
         'days_left': days_left,

@@ -487,8 +487,11 @@ msgstr "This link is valid for 72 hours and can only be used once."
 msgid "Lời mời tham gia hệ thống quản trị %(site_name)s"
 msgstr "Invitation to join the %(site_name)s admin console"
 
-msgid "<strong>%(inviter)s</strong> đã mời bạn tham gia hệ thống quản trị."
-msgstr "<strong>%(inviter)s</strong> has invited you to join the admin console."
+msgid "Hoàn tất tài khoản tại: %(link)s"
+msgstr "Complete your account at: %(link)s"
+
+msgid "Lời mời tham gia hệ thống quản trị"
+msgstr "Invitation to join the admin console"
 
 msgid "Hoàn tất tài khoản"
 msgstr "Complete your account"
@@ -496,11 +499,17 @@ msgstr "Complete your account"
 msgid "Xin chào <strong>%(name)s</strong>,"
 msgstr "Hello <strong>%(name)s</strong>,"
 
-msgid "Hoàn tất tài khoản tại: %(link)s"
-msgstr "Complete your account at: %(link)s"
-
 msgid "%(inviter)s đã mời bạn tham gia hệ thống quản trị %(site_name)s."
 msgstr "%(inviter)s has invited you to join the %(site_name)s admin console."
+
+msgid "<strong>%(inviter)s</strong> đã mời bạn tham gia hệ thống quản trị."
+msgstr "<strong>%(inviter)s</strong> has invited you to join the admin console."
+
+msgid "Email đăng nhập"
+msgstr "Sign-in email"
+
+msgid "Người mời"
+msgstr "Invited by"
 
 msgid "Xin chào %(name)s,"
 msgstr "Hello %(name)s,"
@@ -622,23 +631,8 @@ msgstr "unknown"
 msgid "Xác thực tài khoản Nhà tuyển dụng tại %(site_name)s"
 msgstr "Verify your employer account at %(site_name)s"
 
-msgid "Kính gửi Quý khách hàng <strong>%(name)s</strong> — Mã NTD <strong>%(code)s</strong>,"
-msgstr "Dear <strong>%(name)s</strong> — Employer ID <strong>%(code)s</strong>,"
-
-msgid "Cảm ơn Quý khách đã tin tưởng lựa chọn %(site_name)s đồng hành trong quá trình tuyển dụng. Tài khoản Nhà tuyển dụng đã được đăng ký thành công với email <a href=\"mailto:%(email)s\" style=\"color:#00a854\">%(email)s</a>."
-msgstr "Thank you for choosing %(site_name)s as your recruitment partner. Your employer account has been registered successfully with the email <a href=\"mailto:%(email)s\" style=\"color:#00a854\">%(email)s</a>."
-
-msgid "Không chia sẻ mật khẩu hoặc liên kết xác thực với bất kỳ ai. %(site_name)s không yêu cầu chuyển khoản vào tài khoản cá nhân."
-msgstr "Never share your password or verification link with anyone. %(site_name)s will never ask you to transfer money to a personal account."
-
-msgid "Liên kết có hiệu lực trong <strong>%(hours)s giờ</strong>. Nếu Quý khách không thực hiện đăng ký này, vui lòng bỏ qua email và liên hệ bộ phận hỗ trợ."
-msgstr "This link is valid for <strong>%(hours)s hours</strong>. If you did not make this registration, please ignore this email and contact our support team."
-
 msgid "Xác thực địa chỉ email của bạn tại %(site_name)s"
 msgstr "Verify your email address at %(site_name)s"
-
-msgid "Cảm ơn bạn đã đăng ký tài khoản tại %(site_name)s. Nhấn nút bên dưới để xác thực địa chỉ email."
-msgstr "Thank you for creating an account at %(site_name)s. Click the button below to verify your email address."
 
 msgid "Quản trị"
 msgstr "Admin"
@@ -649,50 +643,14 @@ msgstr "Employer"
 msgid "Email đăng nhập tài khoản %(portal)s %(site_name)s vừa được thay đổi"
 msgstr "The sign-in email of your %(portal)s account at %(site_name)s has been changed"
 
-msgid "Email đăng nhập của tài khoản <strong>%(portal)s</strong> tại %(site_name)s vừa được đổi từ <strong>%(old_email)s</strong> sang <strong>%(new_email)s</strong>."
-msgstr "The sign-in email of your <strong>%(portal)s</strong> account at %(site_name)s has been changed from <strong>%(old_email)s</strong> to <strong>%(new_email)s</strong>."
-
-msgid "Nếu bạn <strong>không</strong> yêu cầu thay đổi này, tài khoản của bạn có thể đã bị xâm phạm. Vui lòng liên hệ ngay %(support)s để được trợ giúp."
-msgstr "If you did <strong>not</strong> request this change, your account may have been compromised. Please contact %(support)s immediately for help."
-
 msgid "được cập nhật"
 msgstr "updated"
 
 msgid "Trạng thái tài khoản %(portal)s %(site_name)s vừa thay đổi"
 msgstr "The status of your %(portal)s account at %(site_name)s has changed"
 
-msgid "Tài khoản <strong>%(recipient)s</strong> tại %(site_name)s vừa <strong>%(status)s</strong> bởi quản trị viên."
-msgstr "The account <strong>%(recipient)s</strong> at %(site_name)s has been <strong>%(status)s</strong> by an administrator."
-
-msgid "Trạng thái trước: %(before)s · trạng thái mới: %(after)s."
-msgstr "Previous status: %(before)s · new status: %(after)s."
-
-msgid "Hotline trên website"
-msgstr "Hotline on our website"
-
-msgid "Cổng Nhà tuyển dụng"
-msgstr "Employer portal"
-
-msgid "Để tăng tính bảo mật, Quý khách vui lòng nhấn nút xác thực dưới đây."
-msgstr "For your security, please click the verification button below."
-
-msgid "Xác thực tài khoản"
-msgstr "Verify account"
-
-msgid "Lưu ý bảo mật"
-msgstr "Security notice"
-
 msgid "Liên kết có hiệu lực trong %(hours)s giờ. Nếu bạn không tạo tài khoản tại %(site_name)s, vui lòng bỏ qua email này."
 msgstr "This link is valid for %(hours)s hours. If you did not create an account at %(site_name)s, please ignore this email."
-
-msgid "Xác thực email của bạn"
-msgstr "Verify your email"
-
-msgid "Xác thực email"
-msgstr "Verify email"
-
-msgid "Hoặc mở liên kết:"
-msgstr "Or open this link:"
 
 msgid "bộ phận hỗ trợ"
 msgstr "our support team"
@@ -700,23 +658,11 @@ msgstr "our support team"
 msgid "Nếu bạn KHÔNG yêu cầu thay đổi này, tài khoản của bạn có thể đã bị xâm phạm — hãy liên hệ ngay %(support)s."
 msgstr "If you did NOT request this change, your account may have been compromised — contact %(support)s immediately."
 
-msgid "Email đăng nhập vừa được thay đổi"
-msgstr "Your sign-in email has been changed"
-
 msgid "Nếu cần hỗ trợ, vui lòng liên hệ %(support)s."
 msgstr "If you need help, please contact %(support)s."
 
-msgid "Trạng thái tài khoản vừa thay đổi"
-msgstr "Your account status has changed"
-
-msgid "Cần hỗ trợ: %(contact)s"
-msgstr "Need help: %(contact)s"
-
 msgid "Vui lòng xác thực địa chỉ email của bạn bằng cách mở liên kết dưới đây:"
 msgstr "Please verify your email address by opening the link below:"
-
-msgid "Liên kết có hiệu lực trong %(hours)s giờ."
-msgstr "This link is valid for %(hours)s hours."
 
 msgid "được mở lại"
 msgstr "reactivated"
@@ -727,26 +673,104 @@ msgstr "suspended"
 msgid "bị cấm"
 msgstr "banned"
 
-msgid "Thời điểm thao tác: %(occurred_at)s."
-msgstr "Time of action: %(occurred_at)s."
-
 msgid "Liên kết có hiệu lực trong %(hours)s giờ. Không chia sẻ mật khẩu hoặc liên kết xác thực với người khác."
 msgstr "This link is valid for %(hours)s hours. Do not share your password or verification link with anyone."
 
 msgid "Hỗ trợ: %(contact)s"
 msgstr "Support: %(contact)s"
 
+msgid "Xác thực email để bắt đầu đăng tin và quản lý hồ sơ ứng viên."
+msgstr "Verify your email to start posting jobs and managing applications."
+
+msgid "Xác thực tài khoản Nhà tuyển dụng"
+msgstr "Verify your employer account"
+
+msgid "Xác thực tài khoản"
+msgstr "Verify account"
+
+msgid "Xác thực email của bạn"
+msgstr "Verify your email"
+
+msgid "Xác thực email"
+msgstr "Verify email"
+
+msgid "Email đăng nhập vừa được thay đổi"
+msgstr "Your sign-in email has been changed"
+
 msgid "Xin chào,"
 msgstr "Hello,"
+
+msgid "Thời điểm thao tác: %(occurred_at)s."
+msgstr "Time of action: %(occurred_at)s."
+
+msgid "Trạng thái tài khoản vừa thay đổi"
+msgstr "Your account status has changed"
+
+msgid "Kính gửi Quý khách hàng <strong>%(name)s</strong> — Mã NTD <strong>%(code)s</strong>,"
+msgstr "Dear <strong>%(name)s</strong> — Employer ID <strong>%(code)s</strong>,"
+
+msgid "Để tăng tính bảo mật, Quý khách vui lòng nhấn nút xác thực dưới đây."
+msgstr "For your security, please click the verification button below."
+
+msgid "Lưu ý bảo mật"
+msgstr "Security notice"
+
+msgid "Nếu Quý khách không thực hiện đăng ký này, vui lòng bỏ qua email và liên hệ bộ phận hỗ trợ."
+msgstr "If you did not sign up, please ignore this email and contact our support team."
+
+msgid "Liên kết có hiệu lực trong %(hours)s giờ."
+msgstr "This link is valid for %(hours)s hours."
 
 msgid "Email đăng nhập của tài khoản %(portal)s tại %(site_name)s vừa được đổi từ %(old_email)s sang %(new_email)s."
 msgstr "The sign-in email of your %(portal)s account at %(site_name)s has been changed from %(old_email)s to %(new_email)s."
 
+msgid "Không phải bạn?"
+msgstr "Wasn't you?"
+
 msgid "Để bảo vệ tài khoản, vui lòng xác thực tại: %(link)s"
 msgstr "To protect your account, please verify it at: %(link)s"
 
+msgid "Cảm ơn Quý khách đã tin tưởng lựa chọn %(site_name)s đồng hành trong quá trình tuyển dụng. Tài khoản Nhà tuyển dụng đã được đăng ký thành công với email <strong>%(email)s</strong>."
+msgstr "Thank you for choosing %(site_name)s as your hiring partner. Your employer account has been registered with <strong>%(email)s</strong>."
+
+msgid "Mã NTD"
+msgstr "Employer ID"
+
+msgid "Email đăng ký"
+msgstr "Registered email"
+
+msgid "Hiệu lực liên kết"
+msgstr "Link valid for"
+
+msgid "Không chia sẻ mật khẩu hoặc liên kết xác thực với bất kỳ ai. %(site_name)s không yêu cầu chuyển khoản vào tài khoản cá nhân."
+msgstr "Never share your password or verification link with anyone. %(site_name)s will never ask you to transfer money to a personal account."
+
+msgid "Cảm ơn bạn đã đăng ký tài khoản tại %(site_name)s. Nhấn nút bên dưới để xác thực địa chỉ email."
+msgstr "Thank you for creating an account at %(site_name)s. Click the button below to verify your email address."
+
+msgid "Email đăng nhập của tài khoản <strong>%(portal)s</strong> tại %(site_name)s vừa được đổi từ <strong>%(old_email)s</strong> sang <strong>%(new_email)s</strong>."
+msgstr "The sign-in email of your <strong>%(portal)s</strong> account at %(site_name)s has been changed from <strong>%(old_email)s</strong> to <strong>%(new_email)s</strong>."
+
+msgid "Nếu bạn <strong>không</strong> yêu cầu thay đổi này, tài khoản của bạn có thể đã bị xâm phạm. Vui lòng liên hệ ngay %(support)s để được trợ giúp."
+msgstr "If you did <strong>not</strong> request this change, your account may have been compromised. Please contact %(support)s immediately for help."
+
 msgid "Tài khoản %(recipient)s tại %(site_name)s vừa %(status)s bởi quản trị viên."
 msgstr "The account %(recipient)s at %(site_name)s has been %(status)s by an administrator."
+
+msgid "Tài khoản <strong>%(recipient)s</strong> tại %(site_name)s vừa <strong>%(status)s</strong> bởi quản trị viên."
+msgstr "The account <strong>%(recipient)s</strong> at %(site_name)s has been <strong>%(status)s</strong> by an administrator."
+
+msgid "Trạng thái trước"
+msgstr "Previous status"
+
+msgid "Trạng thái mới"
+msgstr "New status"
+
+msgid "Thời điểm thao tác"
+msgstr "Changed at"
+
+msgid "%(hours)s giờ"
+msgstr "%(hours)s hours"
 
 msgid "Tài khoản Nhà tuyển dụng của bạn đã được đăng ký thành công với email %(email)s."
 msgstr "Your employer account has been registered successfully with the email %(email)s."
@@ -769,6 +793,18 @@ msgstr "You do not have permission to perform this action."
 msgid "Dữ liệu đã thay đổi. Vui lòng xem lại tác động trước khi tiếp tục."
 msgstr "The data has changed. Please review the impact again before continuing."
 
+msgid "Đây là email bảo mật gửi tự động để bảo vệ tài khoản của bạn, không thể tắt trong cài đặt."
+msgstr "This is an automatic security email that protects your account and cannot be turned off."
+
+msgid "Tài khoản Ứng viên"
+msgstr "Candidate account"
+
+msgid "Tài khoản Quản trị"
+msgstr "Admin account"
+
+msgid "Tài khoản Nhà tuyển dụng"
+msgstr "Employer account"
+
 msgid "Địa điểm làm việc không tồn tại."
 msgstr "The work location does not exist."
 
@@ -787,6 +823,18 @@ msgstr "New device sign-in to %(site_name)s"
 msgid "thiết bị không xác định"
 msgstr "an unknown device"
 
+msgid "Tài khoản của bạn vừa đăng nhập từ một thiết bị mới."
+msgstr "Your account was just signed in from a new device."
+
+msgid "Địa chỉ IP · Quốc gia"
+msgstr "IP address · Country"
+
+msgid "Thời gian"
+msgstr "Time"
+
+msgid "Tài khoản"
+msgstr "Account"
+
 msgid "Mã đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng thử lại."
 msgstr "The sign-in code is invalid or has expired. Please try again."
 
@@ -802,20 +850,20 @@ msgstr "Reset the password of your %(portal)s account at %(site_name)s"
 msgid "Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này."
 msgstr "If you did not request a password reset, please ignore this email."
 
-msgid "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản %(portal)s <strong>%(email)s</strong>."
-msgstr "We received a request to reset the password of the %(portal)s account <strong>%(email)s</strong>."
-
 msgid "Không thể gửi liên kết đặt lại mật khẩu cho tài khoản không hoạt động."
 msgstr "Cannot send a password reset link to an inactive account."
 
 msgid "Tạo mật khẩu mới"
 msgstr "Create a new password"
 
+msgid "Mở liên kết dưới đây để tạo mật khẩu mới:"
+msgstr "Open the link below to create a new password:"
+
 msgid "Đặt lại mật khẩu tài khoản %(portal)s"
 msgstr "Reset your %(portal)s account password"
 
-msgid "Mở liên kết dưới đây để tạo mật khẩu mới:"
-msgstr "Open the link below to create a new password:"
+msgid "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản %(portal)s <strong>%(email)s</strong>."
+msgstr "We received a request to reset the password of the %(portal)s account <strong>%(email)s</strong>."
 
 msgid "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản %(email)s."
 msgstr "We received a request to reset the password of the account %(email)s."
@@ -865,17 +913,8 @@ msgstr "Complete your job-seeking profile"
 msgid "Tài khoản Nhà tuyển dụng của Quý khách đã được đăng ký thành công."
 msgstr "Your employer account has been registered successfully."
 
-msgid "Quý khách có thể tiếp tục hoàn thiện hồ sơ và các bước xác thực tài khoản."
-msgstr "You can continue completing your profile and account verification steps."
-
 msgid "Chào mừng bạn đến với %(site_name)s"
 msgstr "Welcome to %(site_name)s"
-
-msgid "Cảm ơn bạn đã tạo tài khoản tại %(site_name)s. Hãy bắt đầu bằng cách hoàn thiện thông tin để có trải nghiệm phù hợp hơn."
-msgstr "Thank you for creating an account at %(site_name)s. Start by completing your profile for a more relevant experience."
-
-msgid "Nếu bạn không tạo tài khoản này, hãy bỏ qua email hoặc liên hệ %(support)s."
-msgstr "If you did not create this account, please ignore this email or contact %(support)s."
 
 msgid "Google đã xác thực địa chỉ email cho tài khoản này."
 msgstr "Google has verified the email address for this account."
@@ -889,32 +928,23 @@ msgstr "Congratulations %(name)s on your new employer account"
 msgid "bộ phận hỗ trợ trên website"
 msgstr "our support team on the website"
 
-msgid "Cảm ơn Quý khách đã tin tưởng và lựa chọn %(site_name)s đồng hành trong quá trình tuyển dụng."
-msgstr "Thank you for trusting and choosing %(site_name)s as your recruitment partner."
-
-msgid "Đây là email tự động từ dịch vụ %(site_name)s. Vui lòng không trả lời email này."
-msgstr "This is an automated email from %(site_name)s. Please do not reply to this email."
-
 msgid "Liên hệ hỗ trợ: %(support)s."
 msgstr "Contact support: %(support)s."
+
+msgid "Bạn nhận được email này vì vừa tạo tài khoản."
+msgstr "You received this email because you just created an account."
+
+msgid "bộ phận hỗ trợ của chúng tôi"
+msgstr "our support team"
+
+msgid "Hoàn thiện hồ sơ để nhận gợi ý việc làm phù hợp hơn."
+msgstr "Complete your profile to get better job recommendations."
 
 msgid "Chào mừng bạn!"
 msgstr "Welcome!"
 
-msgid "Đây là email tự động từ %(site_name)s, vui lòng không trả lời email này."
-msgstr "This is an automated email from %(site_name)s, please do not reply to this email."
-
-msgid "Tiếp tục thiết lập tài khoản"
-msgstr "Continue setting up your account"
-
-msgid "Trong trường hợp cần hỗ trợ thêm thông tin, Quý khách vui lòng liên hệ:"
-msgstr "If you need any further assistance, please contact us:"
-
-msgid "Trân trọng,"
-msgstr "Best regards,"
-
-msgid "Bạn nhận được email này vì vừa tạo tài khoản."
-msgstr "You received this email because you just created an account."
+msgid "Tiếp tục thiết lập tài khoản: %(link)s"
+msgstr "Continue setting up your account: %(link)s"
 
 msgid "Hotline CSKH:"
 msgstr "Customer support hotline:"
@@ -925,20 +955,29 @@ msgstr "Customer support email:"
 msgid "Zalo CSKH:"
 msgstr "Customer support Zalo:"
 
-msgid "Mở Zalo"
-msgstr "Open Zalo"
+msgid "Quý khách có thể tiếp tục hoàn thiện hồ sơ và các bước xác thực tài khoản."
+msgstr "You can continue completing your profile and account verification steps."
 
-msgid "Đội ngũ %(site_name)s"
-msgstr "The %(site_name)s team"
+msgid "Tiếp tục thiết lập tài khoản"
+msgstr "Continue setting up your account"
 
-msgid "bộ phận hỗ trợ của chúng tôi"
-msgstr "our support team"
+msgid "Chào mừng Quý khách đến với %(site_name)s"
+msgstr "Welcome to %(site_name)s"
+
+msgid "Trong trường hợp cần hỗ trợ thêm thông tin, Quý khách vui lòng liên hệ:"
+msgstr "If you need any further assistance, please contact us:"
 
 msgid "Chào mừng bạn đến với %(site_name)s."
 msgstr "Welcome to %(site_name)s."
 
-msgid "Tiếp tục thiết lập tài khoản: %(link)s"
-msgstr "Continue setting up your account: %(link)s"
+msgid "Cảm ơn bạn đã tạo tài khoản tại %(site_name)s. Hãy bắt đầu bằng cách hoàn thiện thông tin để có trải nghiệm phù hợp hơn."
+msgstr "Thank you for creating an account at %(site_name)s. Start by completing your profile for a more relevant experience."
+
+msgid "Nếu bạn không tạo tài khoản này, hãy bỏ qua email hoặc liên hệ %(support)s."
+msgstr "If you did not create this account, please ignore this email or contact %(support)s."
+
+msgid "Cảm ơn Quý khách đã tin tưởng và lựa chọn %(site_name)s đồng hành trong quá trình tuyển dụng."
+msgstr "Thank you for trusting and choosing %(site_name)s as your recruitment partner."
 
 msgid "Kính gửi Quý khách hàng %(name)s - Mã NTD %(code)s,"
 msgstr "Dear %(name)s - Employer ID %(code)s,"

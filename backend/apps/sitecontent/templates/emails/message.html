@@ -1,0 +1,26 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% comment %}
+Email dạng thư dựng từ Python (render_email). Mọi khối đều tùy chọn:
+heading, greeting, paragraphs, company, details, code, action_url + action_label,
+notice = {title, body, tone} (đứng trước nút), link_fallback, notes (dòng chữ nhỏ cuối thư).
+Chuỗi có thẻ HTML phải đi qua interpolate_html (đã escape giá trị).
+{% endcomment %}
+{% block body %}
+  {% if company %}{% include "emails/_company.html" %}{% endif %}
+  {% if heading %}<h1 style="margin:0 0 16px;font-size:20px;line-height:28px;font-weight:700;color:#111827">{{ heading }}</h1>{% endif %}
+  {% if greeting %}<p style="margin:0 0 14px">{{ greeting }}</p>{% endif %}
+  {% for paragraph in paragraphs %}<p style="margin:0 0 14px;white-space:pre-line">{{ paragraph }}</p>{% endfor %}
+  {% if code %}
+  <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:20px auto">
+    <tr><td style="padding:14px 28px;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;font-family:'SFMono-Regular',Consolas,'Courier New',monospace;font-size:30px;line-height:36px;font-weight:700;letter-spacing:8px;color:#111827">{{ code }}</td></tr>
+  </table>
+  {% endif %}
+  {% if details %}{% include "emails/_details.html" with rows=details %}{% endif %}
+  {% if notice %}{% include "emails/_notice.html" with title=notice.title body=notice.body tone=notice.tone %}{% endif %}
+  {% if action_url %}{% include "emails/_button.html" with url=action_url label=action_label %}{% endif %}
+  {% if link_fallback and action_url %}
+  <p style="margin:12px 0 0;font-size:13px;line-height:20px;color:#6b7280">{% translate "Nếu nút không hoạt động, hãy sao chép liên kết sau vào trình duyệt:" %}<br><a href="{{ action_url }}" target="_blank" style="color:#374151;word-break:break-all">{{ action_url }}</a></p>
+  {% endif %}
+  {% for note in notes %}<p style="margin:12px 0 0;font-size:13px;line-height:20px;color:#6b7280">{{ note }}</p>{% endfor %}
+{% endblock %}

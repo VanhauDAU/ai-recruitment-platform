@@ -9,18 +9,22 @@ from datetime import UTC
 
 from django.conf import settings
 from django.db import transaction
-from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
 from apps.accounts.services import is_account_accessible
 from apps.candidates.models import CandidateNotification
-from apps.candidates.services import email_brand_context, emit_candidate_notification
+from apps.candidates.services import emit_candidate_notification
 from apps.employers.models import EmployerNotification, recruiter_on_duty
-from apps.employers.selectors import email_sender_company_name
+from apps.employers.selectors import email_company_card
 from apps.employers.services import emit_employer_event
-from apps.sitecontent.selectors import business_emails_enabled, email_sender
+from apps.sitecontent.selectors import (
+    business_emails_enabled,
+    email_brand_context,
+    email_sender,
+    render_email,
+)
 from common.email import send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path
@@ -35,6 +39,8 @@ EMPLOYER_CONNECT_PATH = employer_app_path('/procv-connect')
 CANDIDATE_INTERVIEWS_PATH = '/tai-khoan/lich-phong-van'
 EMPLOYER_INTERVIEWS_PATH = employer_app_path('/lich-phong-van')
 EMPLOYER_APPLICATIONS_PATH = employer_app_path('/ho-so-ung-tuyen')
+CANDIDATE_EMAIL_SETTINGS_PATH = '/tai-khoan/cai-dat-nhan-email'
+EMPLOYER_EMAIL_SETTINGS_PATH = employer_app_path('/thong-bao')
 
 
 def conversation_path(conversation, role):
@@ -341,28 +347,51 @@ def interview_ics(interview, *, cancelled=False):
     return '\r\n'.join(lines) + '\r\n'
 
 
-def _send(recipient, subject, template, context, attachment=None, on_behalf_of=''):
-    """``on_behalf_of``: tên công ty khi gửi ứng viên thay mặt nhà tuyển dụng."""
+def _portal_context(user):
+    """Nhãn header, trang chủ và trang cài đặt email theo cổng của người nhận."""
+    if user.is_candidate:
+        base = settings.FRONTEND_URL.rstrip('/')
+        return {
+            'header_label': _('Ứng viên'),
+            'home_url': f'{base}/',
+            'email_settings_url': f'{base}{CANDIDATE_EMAIL_SETTINGS_PATH}',
+        }
+    base = settings.EMPLOYER_FRONTEND_URL.rstrip('/')
+    return {
+        'header_label': _('Nhà tuyển dụng'),
+        'home_url': f'{base}{employer_app_path("/tong-quan")}',
+        'email_settings_url': f'{base}{EMPLOYER_EMAIL_SETTINGS_PATH}',
+    }
+
+
+def _send(recipient, subject, template, context, attachment=None, company=None):
+    """``company``: thẻ công ty khi gửi ứng viên thay mặt nhà tuyển dụng (tên người gửi + logo)."""
     with recipient_language(recipient):
         brand = email_brand_context()
-        context = {**context, 'brand': brand, 'site_name': brand['site_name'], 'title': subject}
-        text = render_to_string(f'messaging/email/{template}.txt', context)
-        html = render_to_string(f'messaging/email/{template}.html', context)
+        context = {
+            **context,
+            **_portal_context(recipient),
+            'brand': brand,
+            'title': subject,
+            'company': company,
+        }
+        text = render_email(f'messaging/email/{template}.txt', context)
+        html = render_email(f'messaging/email/{template}.html', context)
         send_html_email(
             subject=f'{subject} · {brand["site_name"]}',
             text=text,
             html=html,
             to=recipient.email,
             attachments=[attachment] if attachment else None,
-            **email_sender(on_behalf_of),
+            **email_sender(company['name'] if company else ''),
         )
 
 
-def _candidate_sender(conversation, role):
+def _candidate_company(conversation, role):
     """Email gửi ứng viên đứng tên công ty; gửi nhà tuyển dụng vẫn là ProCV."""
     if role != Role.CANDIDATE:
-        return ''
-    return email_sender_company_name(conversation.company.public_id)
+        return None
+    return email_company_card(conversation.company.public_id)
 
 
 def send_interview_calendar(interview, *, cancelled=False, recipient_ids=None):
@@ -408,7 +437,7 @@ def send_interview_calendar(interview, *, cancelled=False, recipient_ids=None):
                 'action_url': interview_url(interview, role),
             },
             attachment=ics,
-            on_behalf_of=_candidate_sender(conversation, role),
+            company=_candidate_company(conversation, role),
         )
         sent += 1
     return sent
@@ -437,6 +466,6 @@ def send_unread_digest(conversation, role, user, unread):
             'unread': unread,
             'action_url': conversation_url(conversation, role),
         },
-        on_behalf_of=_candidate_sender(conversation, role),
+        company=_candidate_company(conversation, role),
     )
     return True

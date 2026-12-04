@@ -1,0 +1,88 @@
+{% load i18n %}<!doctype html>
+{% get_current_language as LANGUAGE_CODE %}<html lang="{{ LANGUAGE_CODE }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>{{ title }}</title>
+<style>
+  body { margin: 0; padding: 0; }
+  table { border-collapse: collapse; }
+  img { border: 0; line-height: 100%; outline: none; text-decoration: none; }
+  @media (max-width: 620px) {
+    .email-pad { padding-left: 20px !important; padding-right: 20px !important; }
+    .email-outer { padding: 16px 8px !important; }
+    .email-hide-sm { display: none !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f6;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%">
+{% if preheader %}<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:#f3f4f6">{{ preheader }}&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;&#8204;&nbsp;</div>{% endif %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3f4f6">
+  <tr>
+    <td align="center" class="email-outer" style="padding:32px 12px">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+        {# Header: logo bên trái, nhãn loại email bên phải. Viền trên màu thương hiệu là điểm màu duy nhất ngoài nút bấm. #}
+        <tr>
+          <td class="email-pad" style="background:#ffffff;border:1px solid #e5e7eb;border-top:3px solid {{ brand.primary_color }};border-bottom:1px solid #eef0f3;border-radius:8px 8px 0 0;padding:20px 32px">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="middle">
+                  <a href="{{ home_url }}" target="_blank" style="text-decoration:none">
+                    {% if brand.logo_url %}<img src="{{ brand.logo_url }}" alt="{{ site_name }}" height="36" style="display:block;height:36px;width:auto;border:0">{% else %}<span style="font-size:22px;font-weight:700;color:#111827">{{ site_name }}</span>{% endif %}
+                  </a>
+                </td>
+                {% if header_label %}<td valign="middle" align="right" style="font-size:12px;line-height:16px;color:#6b7280;letter-spacing:0.2px">{{ header_label }}</td>{% endif %}
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td class="email-pad" style="background:#ffffff;border-left:1px solid #e5e7eb;border-right:1px solid #e5e7eb;padding:32px 32px 8px;font-size:15px;line-height:24px;color:#374151">
+            {% block body %}{% endblock %}
+            {% if signoff is not False %}
+            <p style="margin:28px 0 0;color:#374151">{% translate "Trân trọng," %}<br><strong style="color:#111827">{% if signoff_name %}{{ signoff_name }}{% else %}{% blocktranslate trimmed %}Đội ngũ {{ site_name }}{% endblocktranslate %}{% endif %}</strong></p>
+            {% endif %}
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#ffffff;border-left:1px solid #e5e7eb;border-right:1px solid #e5e7eb;padding:0 0 24px;font-size:0;line-height:0">&nbsp;</td>
+        </tr>
+        {# Footer: thông tin liên hệ đầy đủ + lý do nhận email. #}
+        <tr>
+          <td class="email-pad" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:0 0 8px 8px;padding:24px 32px;font-size:12px;line-height:19px;color:#6b7280">
+            <p style="margin:0 0 6px;font-size:13px;color:#111827"><strong>{% firstof brand.footer_text site_name %}</strong>{% if brand.tagline and not brand.footer_text %} <span style="color:#6b7280">· {{ brand.tagline }}</span>{% endif %}</p>
+            {% if brand.address %}<p style="margin:0 0 4px">{% translate "Địa chỉ:" %} {{ brand.address }}</p>{% endif %}
+            {% if brand.hotline or brand.support_email %}
+            <p style="margin:0 0 4px">
+              {% if brand.hotline %}{% translate "Hotline:" %} <a href="tel:{{ brand.hotline|cut:' ' }}" style="color:#374151;text-decoration:none">{{ brand.hotline }}</a>{% endif %}
+              {% if brand.hotline and brand.support_email %}&nbsp;·&nbsp;{% endif %}
+              {% if brand.support_email %}{% translate "Email:" %} <a href="mailto:{{ brand.support_email }}" style="color:#374151;text-decoration:none">{{ brand.support_email }}</a>{% endif %}
+            </p>
+            {% endif %}
+            <p style="margin:0 0 4px"><a href="{{ home_url }}" target="_blank" style="color:#374151;text-decoration:none">{{ home_host }}</a>{% for social in brand.socials %}&nbsp;·&nbsp;<a href="{{ social.url }}" target="_blank" style="color:#374151;text-decoration:none">{{ social.label }}</a>{% endfor %}</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding-top:14px;border-bottom:1px solid #e5e7eb;font-size:0;line-height:0">&nbsp;</td></tr></table>
+            <p style="margin:14px 0 0">
+              {% if email_settings_url %}
+                {% blocktranslate trimmed %}Bạn nhận email này vì đã bật thông báo trên {{ site_name }}.{% endblocktranslate %}
+                <a href="{{ email_settings_url }}" target="_blank" style="color:#374151">{% translate "Quản lý email và thông báo" %}</a>.
+              {% elif footer_reason %}
+                {{ footer_reason }}
+              {% else %}
+                {% blocktranslate trimmed %}Email tự động từ {{ site_name }} liên quan đến tài khoản của bạn.{% endblocktranslate %}
+              {% endif %}
+              {% if brand.support_email %}{% translate "Cần hỗ trợ, bạn chỉ cần trả lời email này." %}{% endif %}
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:16px 12px 0;font-size:11px;line-height:16px;color:#9ca3af">{{ brand.copyright }}</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

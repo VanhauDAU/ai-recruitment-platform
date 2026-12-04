@@ -15,16 +15,15 @@ import time
 
 from django.conf import settings
 from django.core.cache import cache
-from django.utils.html import escape
 from django.utils.translation import gettext as _
 
-from apps.sitecontent.selectors import email_brand_color, get_string_setting
+from apps.sitecontent.selectors import get_string_setting, interpolate_html, render_message_email
 from common.i18n import recipient_language
 
 from ..models import AuthEmailJob
 from .auth_sessions import is_recent_google_sign_in
 from .exceptions import PasswordSetupCodeCooldown
-from .mailing import send_html_email
+from .mailing import portal_email_context, security_footer, send_html_email
 
 MAX_ATTEMPTS = 5
 _CODE_PREFIX = 'password_setup:code:'
@@ -121,7 +120,6 @@ def _content(user, code):
         'name': user.full_name or user.email,
         'minutes': settings.PASSWORD_SETUP_CODE_TTL // 60,
     }
-    html_values = {key: escape(str(value)) for key, value in values.items()}
     validity = (
         _('Mã có hiệu lực trong %(minutes)s phút. Không chia sẻ mã này với bất kỳ ai.') % values
     )
@@ -129,12 +127,19 @@ def _content(user, code):
     subject = _('%(code)s là mã xác minh tạo mật khẩu %(site_name)s') % {**values, 'code': code}
     intro = _('Dùng mã dưới đây để tạo mật khẩu đăng nhập cho tài khoản của bạn:')
     text = _('Xin chào %(name)s,') % values + f'\n\n{intro}\n\n{code}\n\n{validity} {ignore}'
-    accent = email_brand_color()
-    html = f"""<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;color:#111">
-      <h2 style="color:{accent}">{_('Mã xác minh tạo mật khẩu')}</h2>
-      <p>{_('Xin chào <strong>%(name)s</strong>,') % html_values}</p>
-      <p>{intro}</p>
-      <p style="text-align:center;margin:28px 0;font-size:32px;font-weight:bold;letter-spacing:8px;color:{accent}">{code}</p>
-      <p style="font-size:12px;color:#999">{validity} {ignore}</p>
-    </div>"""
-    return subject, text, html
+    return (
+        subject,
+        *render_message_email(
+            text,
+            **portal_email_context(user),
+            title=subject,
+            preheader=validity,
+            heading=_('Mã xác minh tạo mật khẩu'),
+            greeting=interpolate_html(_('Xin chào <strong>%(name)s</strong>,'), values),
+            paragraphs=[intro],
+            code=code,
+            notice={'body': validity},
+            notes=[ignore],
+            footer_reason=security_footer(),
+        ),
+    )

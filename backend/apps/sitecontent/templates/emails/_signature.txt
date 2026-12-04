@@ -1,0 +1,8 @@
+{% load i18n %}
+--
+{% translate "Trân trọng," %}
+{% blocktranslate trimmed %}Đội ngũ {{ site_name }}{% endblocktranslate %}
+{% if brand.hotline %}{% translate "Hotline:" %} {{ brand.hotline }}
+{% endif %}{% if brand.support_email %}{% translate "Email:" %} {{ brand.support_email }}
+{% endif %}{% if brand.address %}{% translate "Địa chỉ:" %} {{ brand.address }}
+{% endif %}{{ home_url }}

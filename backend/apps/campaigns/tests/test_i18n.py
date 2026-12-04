@@ -95,7 +95,7 @@ class CampaignRecipientLanguageTests(HealthFixtures, TestCase):
         html = message.alternatives[0][0]
         self.assertEqual(message.subject, 'Weekly report: Tuyển kỹ thuật')
         self.assertIn('New applications in the last 7 days: 0', message.body)
-        self.assertIn('Turn off this email in Account settings', message.body)
+        self.assertIn('Manage emails & notifications', message.body)
         self.assertIn('<html lang="en">', html)
         self.assertIn('View campaign details', html)
         self.assertNotIn('Báo cáo tuần', message.body + html)

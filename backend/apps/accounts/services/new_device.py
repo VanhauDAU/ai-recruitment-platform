@@ -8,16 +8,15 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.utils import timezone
-from django.utils.html import escape
 from django.utils.translation import gettext as _
 
-from apps.sitecontent.selectors import get_string_setting
+from apps.sitecontent.selectors import get_string_setting, render_message_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_url
 from common.security.signals import emit_security_event
 
 from ..models import AuthEmailJob, AuthSession, User
-from .mailing import frontend_link, send_html_email
+from .mailing import frontend_link, portal_email_context, security_footer, send_html_email
 
 HISTORY = timedelta(days=90)
 SECURITY_PATHS = {
@@ -69,7 +68,6 @@ def send_new_device_notice(user, context):
             'where': ' · '.join(filter(None, [context.get('ip'), context.get('country')])) or '—',
             'time': context.get('occurred_at') or '—',
         }
-        safe = {key: escape(str(value)) for key, value in values.items()}
         link = security_link(user)
         subject = _('Đăng nhập %(site_name)s từ thiết bị mới') % values
         intro = _('Tài khoản của bạn vừa đăng nhập từ %(device)s (%(where)s) lúc %(time)s.')
@@ -77,11 +75,23 @@ def send_new_device_notice(user, context):
             'Nếu đó là bạn, không cần làm gì. Nếu không, hãy đổi mật khẩu ngay và đăng xuất các thiết bị khác.'
         )
         action = _('Kiểm tra bảo mật tài khoản')
-        text = f'{intro % values}\n\n{advice}\n\n{action}: {link}'
-        html = f"""<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;color:#111">
-      <h2>{escape(subject)}</h2>
-      <p>{intro % safe}</p>
-      <p>{escape(advice)}</p>
-      <p><a href="{escape(link)}" style="display:inline-block;background:#111;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">{escape(action)}</a></p>
-    </div>"""
+        text, html = render_message_email(
+            f'{intro % values}\n\n{advice}\n\n{action}: {link}',
+            **portal_email_context(user),
+            title=subject,
+            preheader=intro % values,
+            heading=subject,
+            greeting=_('Xin chào %(name)s,') % {'name': user.full_name or user.email},
+            paragraphs=[_('Tài khoản của bạn vừa đăng nhập từ một thiết bị mới.')],
+            details=[
+                (_('Thiết bị'), values['device']),
+                (_('Địa chỉ IP · Quốc gia'), values['where']),
+                (_('Thời gian'), values['time']),
+                (_('Tài khoản'), user.email),
+            ],
+            notice={'tone': 'warning', 'body': advice},
+            action_url=link,
+            action_label=action,
+            footer_reason=security_footer(),
+        )
     send_html_email(subject=subject, text=text, html=html, to=user.email)

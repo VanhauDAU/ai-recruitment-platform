@@ -319,6 +319,9 @@ msgstr "%(actor)s invited you to review the interview with %(candidate)s (%(job)
 msgid "Nhắc: bạn chưa đánh giá buổi phỏng vấn %(candidate)s (%(job)s)."
 msgstr "Reminder: you have not reviewed the interview with %(candidate)s (%(job)s) yet."
 
+msgid "Nhà tuyển dụng"
+msgstr "Employer"
+
 msgid "%(member)s đã rời công ty nên không còn phỏng vấn %(candidate)s (%(job)s) lúc %(time)s. Hãy mời người khác nếu cần."
 msgstr "%(member)s has left the company and no longer interviews %(candidate)s (%(job)s) at %(time)s. Invite someone else if needed."
 
@@ -382,8 +385,14 @@ msgstr "The interview was cancelled"
 msgid "Lịch phỏng vấn đã được xác nhận"
 msgstr "Interview confirmed"
 
-msgid "Địa điểm / link họp:"
-msgstr "Location / meeting link:"
+msgid "Công ty"
+msgstr "Company"
+
+msgid "Vòng phỏng vấn"
+msgstr "Interview round"
+
+msgid "Thời lượng (phút)"
+msgstr "Duration (minutes)"
 
 msgid "Tệp lịch đính kèm gỡ buổi hẹn khỏi lịch của bạn."
 msgstr "The attached calendar file removes the interview from your calendar."
@@ -399,6 +408,9 @@ msgstr "Interview for <strong>%(job)s</strong> at %(company)s at <strong>%(time)
 
 msgid "Lịch phỏng vấn đã bị hủy."
 msgstr "The interview was cancelled."
+
+msgid "Địa điểm / link họp:"
+msgstr "Location / meeting link:"
 
 msgid "Phỏng vấn vị trí %(job)s tại %(company)s lúc %(time)s, khoảng %(minutes)s phút."
 msgstr "Interview for %(job)s at %(company)s at %(time)s, about %(minutes)s minutes."

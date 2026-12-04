@@ -60,3 +60,36 @@ msgstr "Images must be uploaded from the admin page."
 
 msgid "Danh sách phải gồm đủ mọi banner của vị trí, không trùng."
 msgstr "The list must contain every banner of this placement exactly once."
+
+msgid "Còn %(days)s ngày"
+msgstr "%(days)s day(s) left"
+
+msgid "Trân trọng,"
+msgstr "Best regards,"
+
+msgid "Hotline:"
+msgstr "Hotline:"
+
+msgid "Email:"
+msgstr "Email:"
+
+msgid "Địa chỉ:"
+msgstr "Address:"
+
+msgid "Đội ngũ %(site_name)s"
+msgstr "The %(site_name)s team"
+
+msgid "Quản lý email và thông báo"
+msgstr "Manage emails and notifications"
+
+msgid "Cần hỗ trợ, bạn chỉ cần trả lời email này."
+msgstr "Need help? Just reply to this email."
+
+msgid "Bạn nhận email này vì đã bật thông báo trên %(site_name)s."
+msgstr "You received this email because you turned on notifications on %(site_name)s."
+
+msgid "Email tự động từ %(site_name)s liên quan đến tài khoản của bạn."
+msgstr "An automatic email from %(site_name)s about your account."
+
+msgid "Nếu nút không hoạt động, hãy sao chép liên kết sau vào trình duyệt:"
+msgstr "If the button does not work, copy this link into your browser:"
