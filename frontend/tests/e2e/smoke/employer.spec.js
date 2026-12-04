@@ -2758,7 +2758,7 @@ test('employer company page: saving the headline publishes it at once', { tag: '
   await expectNoHorizontalOverflow(page)
 })
 
-test('employer review link: invited reviewer reads a de-identified CV and sends a scorecard', { tag: '@responsive' }, async ({ page }) => {
+test('employer review link: invited reviewer reads the original CV and sends a scorecard', { tag: '@responsive' }, async ({ page }) => {
   await mockPublicApi(page)
   const submitted = []
   await page.route('http://localhost:8000/api/public/application-reviews/expired-token/', async (route) => {
@@ -2778,11 +2778,11 @@ test('employer review link: invited reviewer reads a de-identified CV and sends 
       body: JSON.stringify({
         reviewer_name: 'Anh Minh', message: 'Nhờ anh xem kinh nghiệm SQL.', expires_at: '2026-11-22T10:00:00+07:00',
         job_title: 'Data Engineer', company_name: 'Review Co', candidate_name: 'Trần Bình', submitted_cv_title: 'CV Data',
-        review: null,
+        review: null, interview: null, has_source_file: false, profile: null,
         cv: {
           schema_version: 1, template_renderer_key: 'single_column_v1', assets: {},
           content_json: {
-            personal_info: { full_name: 'Trần Bình', headline: 'Data Engineer', email: '', phone: '', address: '' },
+            personal_info: { full_name: 'Trần Bình', headline: 'Data Engineer', email: 'binh@example.com', phone: '0901234567', address: '' },
             sections: [{ instance_id: 'summary_1', section_key: 'summary', title: 'Tóm tắt', enabled: true, items: [{ item_id: 's1', value: '5 năm làm dữ liệu.' }] }],
           },
           layout_json: { regions: [{ id: 'main', width_percent: 100, section_instance_ids: ['summary_1'] }] },
@@ -2794,7 +2794,7 @@ test('employer review link: invited reviewer reads a de-identified CV and sends 
 
   await page.goto('/tuyendung/danh-gia-ho-so/review-token')
   await expect(page.getByRole('heading', { name: 'Trần Bình — Data Engineer' })).toBeVisible()
-  await expect(page.getByText(/đã được ẩn để đánh giá khách quan/)).toBeVisible()
+  await expect(page.getByText(/Vui lòng không chuyển tiếp link này/)).toBeVisible()
   await expect(page.getByLabel('Xem trước CV single_column_v1 trang 1')).toBeVisible()
   await page.getByText('Nên tuyển', { exact: true }).click()
   await page.getByLabel('Điểm mạnh').fill('SQL tốt')

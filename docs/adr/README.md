@@ -31,13 +31,14 @@ viết ADR mới và cập nhật cột "Thay thế bởi" ở bảng dưới.
 | [0032](adr-0032-procv-connect-messaging.md) | ProCV Connect: nhắn tin NTD ↔ ứng viên qua REST + WebSocket | Chấp nhận | |
 | [0033](adr-0033-portal-session-policy.md) | Hạn phiên đăng nhập riêng theo cổng | Chấp nhận | |
 | [0034](adr-0034-recruiter-application-deletion.md) | NTD xóa hẳn hồ sơ đã đóng, ứng viên giữ lịch sử | Chấp nhận | |
-| [0035](adr-0035-interview-calendar.md) | Lịch phỏng vấn: người phỏng vấn cùng công ty, một luồng đặt lịch | Chấp nhận | |
+| [0035](adr-0035-interview-calendar.md) | Lịch phỏng vấn: người phỏng vấn cùng công ty, một luồng đặt lịch | Chấp nhận | Phần "không phiếu đánh giá" thay bởi 0042 |
 | [0036](adr-0036-design-system.md) | Design system ProCV thay antd (Base UI + component tự sở hữu) | Chấp nhận | |
 | [0037](adr-0037-security-center.md) | Trung tâm bảo mật quản trị: sự kiện bảo mật, audit nối chuỗi băm, TOTP admin | Chấp nhận | Sửa một phần 0016, 0033 |
 | [0038](adr-0038-one-ui-library.md) | Một thư viện giao diện cho toàn frontend, cổng ứng viên giữ nhìn qua skin | Chấp nhận | Mở rộng 0036 |
 | [0039](adr-0039-firebase-phone-verification.md) | Xác thực số điện thoại NTD qua Firebase Phone Auth, bỏ bước nhập lại mật khẩu | Thay thế một phần | Kênh Firebase thay bởi 0040 |
 | [0040](adr-0040-employer-phone-admin-review.md) | Xác minh SĐT NTD do admin duyệt qua Telegram khi không gửi được SMS | Chấp nhận | Thay thế một phần 0039 |
 | [0041](adr-0041-matching-vector-retention-halfvec.md) | Dọn tài liệu đối sánh của phiên bản cũ và lưu vector bằng halfvec | Chấp nhận | |
+| [0042](adr-0042-interview-round-reviews.md) | Kết thúc sớm và đánh giá theo vòng phỏng vấn (mỗi người một phiếu, một luồng mời đánh giá, người nhận xem CV gốc) | Chấp nhận | Thay thế một phần 0035 |
 
 ## Vì sao không có 0001–0011
 

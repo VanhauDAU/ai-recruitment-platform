@@ -10,6 +10,16 @@ from .conversations import (
     start_candidate_conversation,
     start_recruiter_conversation,
 )
+from .interview_reviews import (
+    add_evaluators,
+    delete_proxy_review,
+    end_interview,
+    remind_reviewer,
+    round_actions,
+    save_my_review,
+    save_proxy_review,
+    send_interview_review_requests,
+)
 from .interviews import (
     cancel_interview,
     propose_interview,
@@ -32,6 +42,14 @@ from .reactions import react_to_message
 from .recall import recall_message
 
 __all__ = [
+    'send_interview_review_requests',
+    'save_proxy_review',
+    'save_my_review',
+    'round_actions',
+    'remind_reviewer',
+    'end_interview',
+    'delete_proxy_review',
+    'add_evaluators',
     'attachment_max_bytes',
     'cancel_interview',
     'clear_conversation',

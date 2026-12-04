@@ -101,6 +101,14 @@ EVENT_PRESENTATION = {
         gettext_lazy('Buổi phỏng vấn có thay đổi'),
         INTERVIEWS_PATH,
     ),
+    EmployerNotification.EventType.INTERVIEW_REVIEW_REQUESTED: (
+        gettext_lazy('Mời bạn đánh giá buổi phỏng vấn'),
+        INTERVIEWS_PATH,
+    ),
+    EmployerNotification.EventType.INTERVIEW_REVIEW_SUBMITTED: (
+        gettext_lazy('Có đánh giá mới cho buổi phỏng vấn'),
+        INTERVIEWS_PATH,
+    ),
     EmployerNotification.EventType.SEARCH_INVITATION_ACCEPTED: (
         gettext_lazy('Ứng viên đồng ý kết nối'),
         CANDIDATE_SEARCH_PATH,

@@ -8,6 +8,41 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Popup chi tiết đánh giá và bộ chọn đồng nghiệp gọn hơn
+
+- **Popup "Đánh giá Vòng N" làm lại.** Một khối điểm trung bình, tiến độ và thanh phân bố đề xuất; hai mục "Phiếu" / "Người chấm" thay cho danh sách dài; mỗi phiếu có avatar, nguồn, giờ, điểm mạnh/điểm cần lưu ý. Bỏ nút "Đóng" thừa.
+- **Hộp thoại lồng phủ mờ và đóng khi bấm ra ngoài.** Popup mở từ khung xem nhanh (hoặc hộp thoại khác) giờ có lớp nền mờ riêng; bấm ra ngoài chỉ đóng popup đó, khung bên dưới vẫn giữ.
+- **"Đồng nghiệp cùng tham gia" thu gọn mặc định.** Trong form đặt lịch chỉ còn một ô tóm tắt người đã chọn (kèm số lượng); bấm vào mở danh sách gọn mỗi người một dòng (tên, chức danh · email để phân biệt người trùng tên), cuộn trong khung nên không đẩy vỡ hộp thoại. Người chưa đủ điều kiện hiện mờ kèm lý do ngắn. Danh sách đồng nghiệp lưu tạm 1 phút thay cho 5 phút.
+
+#### Changed — Một luồng "Mời đánh giá", người nhận xem CV gốc (ADR-0042, bổ sung)
+
+- **Không gửi được đánh giá trước giờ phỏng vấn.** Link gắn vòng chỉ nhận phiếu khi buổi đã nhận và đã kết thúc; trang link báo "đọc CV trước, gửi đánh giá sau buổi" và ẩn phiếu tới lúc đó.
+- **Gộp hai luồng mời đánh giá thành một.** Một nút, một hộp thoại "Mời đánh giá" mở từ thanh CV và từ mỗi vòng: chọn *Đánh giá cho* (Hồ sơ hoặc Vòng N), *Mời ai* (người ngoài qua link, hoặc đồng nghiệp khi chọn vòng). Một danh sách "Đã mời" cho cả hồ sơ, mỗi link ghi rõ Hồ sơ hay vòng nào. Bỏ API `/api/employer/interviews/{itv}/review-links/`; link vòng tạo qua `POST /api/employer/applications/{id}/review-links/` với `interview`.
+- **Người nhận link xem CV gốc** (bản dựng hoặc tệp tải lên qua `cv-file/`) và hồ sơ trích xuất, thay cho bản CV ẩn liên hệ. CV tải lên không còn bị chặn mời khi ứng viên không bật phân tích AI.
+- **Người phỏng vấn và người được mời chấm đọc CV** gốc và hồ sơ trích xuất ngay trong khung xem nhanh trên lịch khi vòng còn hiệu lực. Chỉ đọc: không tải, không xuất, không đánh dấu "đã xem".
+- **Đánh giá gọn hơn.** Dưới mỗi vòng chỉ còn một dòng tóm tắt (tiến độ, số phiếu theo đề xuất, điểm trung bình); chi tiết phiếu, người chấm, nhắc, thu hồi nằm trong popup "Xem chi tiết".
+- **Người phỏng vấn cùng bạn** thu gọn mặc định; mở ra thấy tên, chức danh, email và nhãn "Được mời chấm".
+
+#### Added — Kết thúc sớm và đánh giá theo vòng phỏng vấn (ADR-0042)
+
+- **Kết thúc sớm.** Buổi đã nhận đang diễn ra có nút "Kết thúc & đánh giá" cho người tổ chức và người phỏng vấn, ở tab Phỏng vấn của hồ sơ, khung xem nhanh trên lịch và thẻ chat Connect. Buổi chuyển "Đã diễn ra" ở mọi nơi (cả phía ứng viên), thẻ ghi "Kết thúc sớm lúc HH:MM", và phiếu của người bấm mở ngay.
+- **Mỗi người một phiếu cho mỗi vòng.** Ai chấm được: người tổ chức, người phỏng vấn, đồng nghiệp chỉ được mời chấm (không dự buổi), và người ngoài qua link gắn vòng. Phiếu dùng lại mẫu đánh giá sẵn có.
+- **Chấm độc lập.** Người phỏng vấn chỉ thấy phiếu người khác sau khi gửi phiếu của mình. Người tổ chức và owner thấy tất cả.
+- **"Mời đánh giá"** (người tổ chức, mở được từ lúc đặt lịch) có hai lựa chọn:
+  - Đồng nghiệp trên ProCV.
+  - Người ngoài: nhập tên, email nếu có, lời nhắn. Có email thì ProCV gửi link và tự nhắc một lần sau 24 giờ; không có thì HR sao chép link (hiện một lần). Link hết hạn 7 ngày sau buổi, chuyển theo khi đổi giờ, bị thu hồi khi hủy.
+- **HR nhập thay** phiếu cho người chỉ nhận xét miệng; phiếu ghi nhãn "HR nhập thay".
+- **Khối "Đánh giá vòng này"** dưới mỗi vòng đã diễn ra: tiến độ "n/m đã đánh giá", tóm tắt đề xuất và điểm trung bình, các phiếu, danh sách người chấm kèm nút "Nhắc" (mỗi người tối đa một lần mỗi 24 giờ), link ngoài kèm "Thu hồi".
+- **Mời chấm tự động.** Khi buổi kết thúc, thành viên chưa chấm nhận thông báo; sau 24 giờ hệ thống nhắc một lần. Thông báo mở thẳng phiếu: người tổ chức vào tab Phỏng vấn, người khác vào khung xem nhanh trên lịch.
+- **Trúng tuyển / Không phù hợp** không đổi. Hộp xác nhận hiện số phiếu của vòng và cảnh báo khi còn người chưa chấm.
+- **Trang link đánh giá công khai** ghi tên vòng và giờ phỏng vấn. Link mở trước buổi thì báo "đọc CV trước, gửi đánh giá sau buổi". Tab Nhận xét của hồ sơ ghi phiếu thuộc vòng nào.
+- **Backend.**
+  - Migration chỉ thêm cột và bảng: `messaging` 0009, `applications` 0011, `employers` 0021.
+  - 8 endpoint mới dưới `/api/employer/interviews/{itv}/`; OpenAPI đã sinh lại.
+  - Task email `send_review_link_email`. Beat `send_interview_reminders` thêm phần mời và nhắc chấm.
+  - Xóa hồ sơ xóa cả phiếu không qua link.
+- **Kiểm thử.** pytest `test_interview_reviews.py` (18 ca). Vitest cho khối đánh giá, nút vòng và hộp mời. Smoke e2e: người được mời chấm mở thông báo và gửi phiếu (desktop/tablet/mobile).
+
 #### Fixed — CI frontend xanh trở lại (e2e smoke)
 
 - Bảng Ứng viên/Nhà tuyển dụng (quản trị) vừa vùng nội dung, không cuộn ngang: "Sửa hồ sơ" và "Truy cập & bảo mật" thành nút biểu tượng (có nhãn cho trình đọc màn hình, tooltip); cột tên tối đa 224px.

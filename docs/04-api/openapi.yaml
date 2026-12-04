@@ -12063,7 +12063,8 @@ paths:
   /api/employer/applications/{public_id}/cv/:
     get:
       operationId: employer_applications_cv_retrieve
-      summary: NTD xem snapshot CV bất biến của một đơn ứng tuyển
+      summary: NTD (người đăng tin hoặc người phỏng vấn được mời) xem snapshot CV
+        bất biến của một đơn ứng tuyển
       parameters:
       - in: path
         name: public_id
@@ -12164,7 +12165,8 @@ paths:
   /api/employer/applications/{public_id}/cv/file/:
     get:
       operationId: employer_applications_cv_file_retrieve
-      summary: Tệp CV ứng viên đã tải lên khi nộp (PDF); ?download=1 để tải về
+      summary: Tệp CV ứng viên đã tải lên khi nộp (PDF); ?download=1 để tải về (chỉ
+        người đăng tin)
       parameters:
       - in: path
         name: public_id
@@ -12190,7 +12192,8 @@ paths:
         khi ứng viên không tham gia phân tích AI. `profile` gồm chức danh, kinh nghiệm,
         học vấn, cấp bậc, ngoại ngữ, kỹ năng theo nhóm và nội dung từng mục của CV
         (`sections`).'
-      summary: Hồ sơ trích xuất từ bản CV đã nộp của một hồ sơ
+      summary: Hồ sơ trích xuất từ bản CV đã nộp (người đăng tin hoặc người phỏng
+        vấn được mời)
       parameters:
       - in: path
         name: public_id
@@ -12267,7 +12270,8 @@ paths:
           description: ''
     post:
       operationId: employer_applications_review_links_create
-      summary: Tạo link mời đánh giá (token chỉ trả về một lần)
+      summary: Tạo link mời đánh giá cho hồ sơ hoặc một vòng phỏng vấn (token chỉ
+        trả về một lần)
       parameters:
       - in: path
         name: public_id
@@ -15700,6 +15704,235 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/employer/interviews/{public_id}/end/:
+    post:
+      operationId: employer_interviews_end_create
+      summary: Kết thúc sớm buổi phỏng vấn đang diễn ra
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/employer/interviews/{public_id}/evaluators/:
+    post:
+      operationId: employer_interviews_evaluators_create
+      summary: Mời thêm đồng nghiệp chấm vòng phỏng vấn
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterviewEvaluatorsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InterviewEvaluatorsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InterviewEvaluatorsRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/employer/interviews/{public_id}/reviews/:
+    get:
+      operationId: employer_interviews_reviews_retrieve
+      summary: Phiếu đánh giá, người chấm và link của một vòng phỏng vấn
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    post:
+      operationId: employer_interviews_reviews_create
+      summary: HR nhập đánh giá thay người phỏng vấn
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProxyReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProxyReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProxyReviewRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationReview'
+          description: ''
+  /api/employer/interviews/{public_id}/reviews/{review_id}/:
+    patch:
+      operationId: employer_interviews_reviews_partial_update
+      summary: Sửa phiếu HR nhập thay
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: review_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProxyReviewRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProxyReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProxyReviewRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationReview'
+          description: ''
+    delete:
+      operationId: employer_interviews_reviews_destroy
+      summary: Xóa phiếu HR nhập thay
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: review_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - messaging
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/employer/interviews/{public_id}/reviews/mine/:
+    put:
+      operationId: employer_interviews_reviews_mine_update
+      summary: Gửi hoặc sửa phiếu đánh giá của chính mình cho một vòng
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewSubmitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewSubmitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewSubmitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationReview'
+          description: ''
+  /api/employer/interviews/{public_id}/reviews/remind/:
+    post:
+      operationId: employer_interviews_reviews_remind_create
+      summary: Nhắc một người chưa chấm vòng phỏng vấn (tối đa một lần mỗi 24 giờ)
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterviewReviewRemindRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InterviewReviewRemindRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InterviewReviewRemindRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/employer/interviews/conflicts/:
     get:
       operationId: employer_interviews_conflicts_retrieve
@@ -16940,7 +17173,8 @@ paths:
       operationId: public_application_reviews_retrieve
       description: Bearer endpoint for invited reviewers; bad, expired and revoked
         links all 404.
-      summary: Người được mời xem hồ sơ đã ẩn thông tin liên hệ
+      summary: Người được mời xem CV đã nộp (bản dựng hoặc tệp gốc) và hồ sơ trích
+        xuất
       parameters:
       - in: path
         name: token
@@ -16992,6 +17226,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApplicationReview'
+          description: ''
+  /api/public/application-reviews/{token}/cv-file/:
+    get:
+      operationId: public_application_reviews_cv_file_retrieve
+      summary: Tệp CV gốc (PDF) cho người giữ link mời đánh giá
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - applications
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/public/applications/rules/:
     get:
@@ -26550,6 +26806,21 @@ components:
     ApplicationReview:
       type: object
       properties:
+        id:
+          type: integer
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/ApplicationReviewSourceEnum'
+          readOnly: true
+        interview:
+          type: string
+          readOnly: true
+          nullable: true
+        round_name:
+          type: string
+          readOnly: true
+          nullable: true
         reviewer_name:
           type: string
           readOnly: true
@@ -26580,10 +26851,14 @@ components:
           readOnly: true
       required:
       - concerns
+      - id
+      - interview
       - rating
       - recommendation
       - recommendation_label
       - reviewer_name
+      - round_name
+      - source
       - strengths
       - submitted_at
       - updated_at
@@ -26600,6 +26875,16 @@ components:
       required:
       - results
       - summary
+    ApplicationReviewSourceEnum:
+      enum:
+      - link
+      - member
+      - proxy
+      type: string
+      description: |-
+        * `link` - Link đánh giá
+        * `member` - Thành viên
+        * `proxy` - HR nhập thay
     ApplicationStatusCounts:
       type: object
       properties:
@@ -33086,6 +33371,8 @@ components:
       - interview_reminder
       - interview_assigned
       - interview_updated
+      - interview_review_requested
+      - interview_review_submitted
       - search_invitation_accepted
       - search_invitation_declined
       - application_awaiting_reply
@@ -33127,6 +33414,8 @@ components:
         * `interview_reminder` - Sắp đến giờ phỏng vấn
         * `interview_assigned` - Bạn được mời phỏng vấn ứng viên
         * `interview_updated` - Buổi phỏng vấn có thay đổi
+        * `interview_review_requested` - Mời bạn đánh giá buổi phỏng vấn
+        * `interview_review_submitted` - Có đánh giá mới cho buổi phỏng vấn
         * `search_invitation_accepted` - Ứng viên đồng ý kết nối
         * `search_invitation_declined` - Ứng viên từ chối lời mời kết nối
         * `application_awaiting_reply` - Hồ sơ đang chờ phản hồi
@@ -34239,6 +34528,19 @@ components:
       required:
       - mode
       - starts_at
+    InterviewEvaluatorsRequest:
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 10
+          minItems: 1
+      required:
+      - users
     InterviewModeEnum:
       enum:
       - onsite
@@ -34270,6 +34572,17 @@ components:
           maxLength: 1000
       required:
       - action
+    InterviewReviewRemindRequest:
+      type: object
+      properties:
+        member:
+          type: string
+          default: ''
+          maxLength: 50
+        link:
+          type: string
+          default: ''
+          maxLength: 50
     JobAiBriefRequest:
       type: object
       properties:
@@ -39197,6 +39510,27 @@ components:
             maxLength: 0
         preferred_language:
           $ref: '#/components/schemas/PreferredLanguageEnum'
+    PatchedProxyReviewRequest:
+      type: object
+      description: 'HR nhập thay: thêm tên người đã nhận xét.'
+      properties:
+        recommendation:
+          $ref: '#/components/schemas/RecommendationEnum'
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+        strengths:
+          type: string
+          maxLength: 2000
+        concerns:
+          type: string
+          maxLength: 2000
+        reviewer_name:
+          type: string
+          minLength: 1
+          maxLength: 120
     PatchedRecruiterProfileRequest:
       type: object
       properties:
@@ -39670,6 +40004,30 @@ components:
         * `not_found` - Không tìm thấy
         * `unavailable` - Nguồn không khả dụng
         * `invalid_response` - Phản hồi không hợp lệ
+    ProxyReviewRequest:
+      type: object
+      description: 'HR nhập thay: thêm tên người đã nhận xét.'
+      properties:
+        recommendation:
+          $ref: '#/components/schemas/RecommendationEnum'
+        rating:
+          type: integer
+          maximum: 5
+          minimum: 1
+          nullable: true
+        strengths:
+          type: string
+          maxLength: 2000
+        concerns:
+          type: string
+          maxLength: 2000
+        reviewer_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+      required:
+      - recommendation
+      - reviewer_name
     PublicArticleCategory:
       type: object
       properties:
@@ -41740,9 +42098,31 @@ components:
         public_id:
           type: string
           readOnly: true
+        interview:
+          type: string
+          readOnly: true
+          nullable: true
+        round_name:
+          type: string
+          readOnly: true
+          nullable: true
         reviewer_name:
           type: string
           readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        emailed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        reminded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
         message:
           type: string
           readOnly: true
@@ -41775,22 +42155,35 @@ components:
           readOnly: true
       required:
       - created_at
+      - email
+      - emailed_at
       - expires_at
       - has_review
+      - interview
       - last_opened_at
       - message
       - open_count
       - public_id
+      - reminded_at
       - reviewer_name
       - revoked_at
+      - round_name
       - status
     ReviewLinkCreateRequest:
       type: object
+      description: 'Một link mời đánh giá: cho cả hồ sơ, hoặc cho một vòng (`interview`,
+        hạn theo buổi).'
       properties:
         reviewer_name:
           type: string
           minLength: 1
           maxLength: 120
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
         message:
           type: string
           maxLength: 1000
@@ -41798,6 +42191,9 @@ components:
           allOf:
           - $ref: '#/components/schemas/ExpiresInDaysEnum'
           default: 7
+        interview:
+          type: string
+          maxLength: 50
       required:
       - reviewer_name
     ReviewLinkCreated:

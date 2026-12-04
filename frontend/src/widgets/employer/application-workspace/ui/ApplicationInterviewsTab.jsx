@@ -1,10 +1,12 @@
 import { CalendarIcon, HistoryIcon } from 'lucide-react'
-import { useState } from 'react'
-import { useLocation } from 'react-router'
+import { useEffect, useState } from 'react'
+import { useLocation, useSearchParams } from 'react-router'
 import { connectPath, connectTarget } from '@/entities/messaging/conversation'
 import { InterviewStub, interviewRoundLabel, isLiveInterview } from '@/entities/messaging/interview'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { InterviewActions } from '@/features/employer/interview/manage-interview'
+import { InviteReviewDialog } from '@/features/employer/candidate/share-application-review'
+import { RoundReviewActions, RoundReviewsSummary } from '@/features/employer/interview/review-interview'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 import { Alert, Button, EmptyState, SkeletonText, TextLink } from '@/shared/ui/core'
@@ -14,7 +16,8 @@ import { calendarLinkOf, canScheduleInterview, useApplicationInterviews } from '
 /**
  * Các vòng phỏng vấn của hồ sơ, mới nhất trên cùng. Nhiều vòng có thể cùng sắp diễn ra
  * (tô sáng, đủ thao tác); "Thêm vòng" luôn tạo vòng mới, "Đổi giờ" chỉ thay đúng vòng đó.
- * Lịch đã bị thay gom vào "Lịch đã thay đổi".
+ * Lịch đã bị thay gom vào "Lịch đã thay đổi". Vòng đã kết thúc có dòng tóm tắt đánh giá
+ * (chi tiết trong popup); `?review=<itv>` (từ thông báo mời đánh giá) mở phiếu một lần.
  */
 export default function ApplicationInterviewsTab({ application, candidateName, onSchedule }) {
   const connectEnabled = useSiteSettings().settings.connect_enabled === true
@@ -22,6 +25,17 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
   const onCalendar = useLocation().pathname === employerAppPath('/lich-phong-van')
   const [showReplaced, setShowReplaced] = useState(false)
   const { query, rounds, replaced, next } = useApplicationInterviews(application.public_id)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const reviewId = searchParams.get('review')
+  // Phiếu đã mở theo `review` thì bỏ tham số để đóng/mở lại tab không bật lại hộp thoại.
+  useEffect(() => {
+    if (!reviewId || !query.isSuccess) return
+    setSearchParams((params) => {
+      const nextParams = new URLSearchParams(params)
+      nextParams.delete('review')
+      return nextParams
+    }, { replace: true })
+  }, [reviewId, query.isSuccess, setSearchParams])
   const canSchedule = canScheduleInterview(application, connectEnabled) && Boolean(onSchedule)
   const conversationId = rounds[0]?.conversation_public_id || replaced[0]?.conversation_public_id
 
@@ -46,24 +60,46 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
       {query.isSuccess && rounds.length === 0 && <EmptyState compact icon={<CalendarIcon />} title={m.interview_empty()} />}
       {rounds.length > 0 && (
         <ol className="m-0 flex list-none flex-col gap-2.5 p-0">
-          {[...rounds].reverse().map((interview, index) => (
-            <li key={interview.public_id}>
-              <InterviewStub
-                interview={interview}
-                title={interviewRoundLabel(interview, rounds.length - index)}
-                current={isLiveInterview(interview)}
-                actions={(
-                  <InterviewActions
-                    interview={interview}
-                    candidateName={candidateName}
-                    conversationId={interview.conversation_public_id || ''}
-                    onReschedule={(item) => open('reschedule', item)}
-                    onEdit={(item) => open('edit', item)}
-                  />
+          {[...rounds].reverse().map((interview, index) => {
+            const roundLabel = interviewRoundLabel(interview, rounds.length - index)
+            return (
+              <li key={interview.public_id} className="flex flex-col gap-2">
+                <InterviewStub
+                  interview={interview}
+                  title={roundLabel}
+                  current={isLiveInterview(interview)}
+                  actions={(
+                    <InterviewActions
+                      interview={interview}
+                      candidateName={candidateName}
+                      conversationId={interview.conversation_public_id || ''}
+                      onReschedule={(item) => open('reschedule', item)}
+                      onEdit={(item) => open('edit', item)}
+                    >
+                      <RoundReviewActions
+                        interview={interview}
+                        roundLabel={roundLabel}
+                        candidateName={candidateName}
+                        autoReview={reviewId === interview.public_id}
+                        renderInvite={(onClose) => (
+                          <InviteReviewDialog
+                            publicId={application.public_id}
+                            candidateName={candidateName}
+                            jobTitle={interview.job?.title || application.job_title || ''}
+                            defaultRound={interview.public_id}
+                            onClose={onClose}
+                          />
+                        )}
+                      />
+                    </InterviewActions>
+                  )}
+                />
+                {(interview.display_status === 'done' || interview.reviews?.count > 0) && (
+                  <RoundReviewsSummary interview={interview} roundLabel={roundLabel} />
                 )}
-              />
-            </li>
-          ))}
+              </li>
+            )
+          })}
         </ol>
       )}
       {replaced.length > 0 && (

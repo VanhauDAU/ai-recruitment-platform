@@ -194,6 +194,12 @@ export async function getPublicApplicationReview(token) {
   return data
 }
 
+/** The uploaded CV file (PDF blob) of a review link; the CV builder version renders inline. */
+export async function getPublicApplicationReviewCvFile(token) {
+  const { data } = await api.get(`/public/application-reviews/${encodeURIComponent(token)}/cv-file/`, { responseType: 'blob' })
+  return data
+}
+
 export async function submitPublicApplicationReview(token, payload) {
   const { data } = await api.put(`/public/application-reviews/${encodeURIComponent(token)}/`, payload)
   return data

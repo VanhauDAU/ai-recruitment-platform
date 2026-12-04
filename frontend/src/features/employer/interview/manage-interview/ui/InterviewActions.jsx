@@ -1,8 +1,15 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { applicationKeys, decideApplicationStatus } from '@/entities/application/application'
 import { conversationKeys, storeThreadMessage } from '@/entities/messaging/conversation'
-import { cancelInterview, downloadInterviewCalendar, interviewKeys, isLiveInterview } from '@/entities/messaging/interview'
+import {
+  cancelInterview,
+  downloadInterviewCalendar,
+  getInterviewReviews,
+  interviewKeys,
+  isLiveInterview,
+  pendingReviewers,
+} from '@/entities/messaging/interview'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
@@ -18,6 +25,7 @@ const NOTE_MAX = 500
  * join the call, reschedule, edit, cancel with a note for the candidate, and once the
  * accepted interview is over, record the result (Trúng tuyển / Không phù hợp).
  * `conversationId` keeps the Connect thread in sync when the card lives there.
+ * `children` (the round's review buttons) join the same row, first.
  */
 export default function InterviewActions({
   interview,
@@ -26,6 +34,7 @@ export default function InterviewActions({
   onReschedule,
   onEdit,
   showCalendar = true,
+  children = null,
 }) {
   const queryClient = useQueryClient()
   const [cancelling, setCancelling] = useState(false)
@@ -63,6 +72,13 @@ export default function InterviewActions({
     },
     onError: (error) => toast.error(getApiErrorMessage(error, m.interview_update_failed())),
   })
+  // Hộp xác nhận kết quả nhắc số phiếu của vòng và người chưa chấm (chỉ cảnh báo, không chặn).
+  const board = useQuery({
+    queryKey: interviewKeys.reviews(interview.public_id),
+    queryFn: () => getInterviewReviews(interview.public_id),
+    enabled: Boolean(deciding),
+  }).data
+  const pending = pendingReviewers(board)
   const download = useMutation({
     mutationFn: () => downloadInterviewCalendar('employer', interview.public_id),
     onError: (error) => toast.error(getApiErrorMessage(error, m.interview_calendar_failed())),
@@ -70,10 +86,11 @@ export default function InterviewActions({
 
   const live = isLiveInterview(interview)
   const joinable = live && interview.mode === 'online' && interview.meeting_url
-  if (!actions.cancel && !actions.decide && !actions.reschedule && !actions.edit && !joinable && !showCalendar) return null
+  if (!children && !actions.cancel && !actions.decide && !actions.reschedule && !actions.edit && !joinable && !showCalendar) return null
 
   return (
     <div className="iv-stub__actions">
+      {children}
       {actions.decide && (
         <>
           <Button variant="link" onClick={() => setDeciding('accepted')}>{m.interview_decide_accept()}</Button>
@@ -95,7 +112,13 @@ export default function InterviewActions({
         open={Boolean(deciding)}
         danger={deciding === 'rejected'}
         title={deciding === 'accepted' ? m.interview_decide_accept_title() : m.interview_decide_reject_title()}
-        description={m.interview_decide_text({ name: candidateName })}
+        description={(
+          <>
+            {m.interview_decide_text({ name: candidateName })}
+            {board && <span className="mt-2 block">{m.interview_decide_reviews({ count: board.results.length + board.hidden_count })}</span>}
+            {pending > 0 && <span className="mt-1 block text-warning">{m.interview_decide_reviews_pending({ count: pending })}</span>}
+          </>
+        )}
         cancelText={m.interview_close()}
         confirmText={deciding === 'accepted' ? m.interview_decide_accept() : m.interview_decide_reject()}
         confirmLoading={decision.isPending}

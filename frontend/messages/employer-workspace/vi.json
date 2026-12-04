@@ -155,7 +155,6 @@
   "employer_workspace_app_cv_source_imported": "CV nhập vào",
   "employer_workspace_app_cv_fallback": "CV ứng viên",
   "employer_workspace_app_cv_actions": "Thao tác với CV",
-  "employer_workspace_app_share_disabled_uploaded": "CV tải lên chỉ chia sẻ được dưới dạng hồ sơ trích xuất, mà ứng viên không đồng ý phân tích bằng AI nên hồ sơ này không có bản trích xuất.",
   "employer_workspace_app_cv_load_error": "Không thể tải bản CV đã nộp",
   "employer_workspace_try_again_later": "Vui lòng thử lại sau.",
   "employer_workspace_app_no_cv_preview": "Hồ sơ này chưa có bản xem trước CV",
@@ -209,9 +208,7 @@
   "employer_workspace_share_revoke_description": "{name} sẽ không mở được hồ sơ này nữa. Phiếu đã gửi (nếu có) vẫn được giữ lại.",
   "employer_workspace_share_revoke": "Thu hồi",
   "employer_workspace_share_invite": "Mời đánh giá",
-  "employer_workspace_share_modal_title": "Mời người khác đánh giá hồ sơ",
-  "employer_workspace_share_intro": "Người nhận không cần tài khoản. Họ chỉ xem CV đã ẩn ảnh, email, số điện thoại, địa chỉ và gửi lại một phiếu đánh giá.",
-  "employer_workspace_share_intro_profile": "Người nhận không cần tài khoản. CV này là tệp tải lên nên họ xem hồ sơ trích xuất từ CV (không có email, số điện thoại, ảnh) và gửi lại một phiếu đánh giá.",
+  "employer_workspace_share_intro": "Người nhận không cần tài khoản: xem CV gốc và hồ sơ trích xuất, rồi gửi lại một phiếu đánh giá. Có email thì ProCV gửi link giúp bạn.",
   "employer_workspace_share_recipient": "Người nhận",
   "employer_workspace_share_recipient_required": "Nhập tên người nhận.",
   "employer_workspace_share_recipient_placeholder": "Ví dụ: Anh Minh — Trưởng phòng kỹ thuật",
@@ -224,7 +221,7 @@
   "employer_workspace_share_link_label": "Link đánh giá",
   "employer_workspace_share_send_email": "Gửi qua email",
   "employer_workspace_share_shown_once": "Link chỉ hiển thị một lần. Nếu làm mất, hãy tạo link mới.",
-  "employer_workspace_share_created_links": "Các link đã tạo",
+  "employer_workspace_share_created_links": "Đã mời",
   "employer_workspace_share_no_invites": "Chưa mời ai",
   "employer_workspace_share_open_count": "Đã mở {count} lần",
   "employer_workspace_share_reviewed": "Đã gửi phiếu",
@@ -658,5 +655,8 @@
   "employer_page_help_notifications_1": "Việc cần bạn biết hoặc xử lý: hồ sơ mới, kết quả xác thực, cảnh báo chiến dịch… Bấm một thông báo để mở đúng trang xử lý.",
   "employer_page_help_notifications_2": "Muốn nhận thêm qua email thì bật trong Cài đặt. Nhật ký những gì đã thay đổi nằm ở Lịch sử hoạt động.",
   "employer_page_help_activities_1": "Nhật ký các thay đổi quan trọng của tài khoản: đổi trạng thái hồ sơ, sửa tin, thao tác chiến dịch, bảo mật… lưu 24 tháng.",
-  "employer_page_help_activities_2": "Dùng để tra lại ai đã làm gì và khi nào. Việc cần xử lý ngay thì xem ở Thông báo hệ thống."
+  "employer_page_help_activities_2": "Dùng để tra lại ai đã làm gì và khi nào. Việc cần xử lý ngay thì xem ở Thông báo hệ thống.",
+  "employer_workspace_share_for": "Đánh giá cho",
+  "employer_workspace_share_for_application": "Hồ sơ (sàng lọc CV)",
+  "employer_workspace_share_tag_application": "Hồ sơ"
 }

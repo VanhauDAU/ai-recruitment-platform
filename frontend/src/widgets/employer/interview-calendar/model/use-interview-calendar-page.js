@@ -5,7 +5,7 @@ import useInterviewCalendar from './use-interview-calendar'
 /**
  * Trang lịch phỏng vấn: dữ liệu lịch, cộng với hồ sơ của các buổi mình tổ chức theo thứ tự
  * trên màn hình (`siblings`, cho ‹ › trong Sheet hồ sơ), và chuyển thông báo `?itv=` của
- * người tổ chức thành Sheet hồ sơ mở ở tab Phỏng vấn.
+ * người tổ chức thành Sheet hồ sơ mở ở tab Phỏng vấn (kèm `review` thì mở luôn phiếu).
  */
 export default function useInterviewCalendarPage() {
   const [, setSearchParams] = useSearchParams()
@@ -31,6 +31,8 @@ export default function useInterviewCalendarPage() {
     setSearchParams((params) => {
       const next = new URLSearchParams(params)
       next.delete('itv')
+      // "Mời bạn đánh giá" (`review=1`): tab Phỏng vấn mở phiếu của đúng vòng này.
+      if (next.has('review')) next.set('review', focus.public_id)
       next.set('application', focus.application_public_id)
       next.set('tab', 'interviews')
       return next

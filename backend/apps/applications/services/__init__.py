@@ -45,12 +45,18 @@ from .reminders import (
     send_unanswered_application_reminders,
 )
 from .reviews import (
+    ReviewLinkRejected,
     ReviewLinkUnavailable,
-    ReviewNotShareable,
+    ReviewNotOpen,
     create_review_link,
-    deidentified_content,
+    enqueue_review_link_email,
+    link_review_open,
     open_review_link,
+    review_link_cv_file,
+    review_page_url,
     revoke_review_link,
+    round_link_expiry,
+    send_review_link_email,
     submit_review,
 )
 from .rules import application_rules
@@ -76,6 +82,11 @@ from .talent_pool import (
 )
 
 __all__ = [
+    'send_review_link_email',
+    'round_link_expiry',
+    'review_link_cv_file',
+    'review_page_url',
+    'enqueue_review_link_email',
     'delete_recruiter_applications',
     'candidate_detail',
     'invite_candidate',
@@ -111,7 +122,9 @@ __all__ = [
     'ApplicationNotFound',
     'RecruitmentResourceChanged',
     'ReviewLinkUnavailable',
-    'ReviewNotShareable',
+    'ReviewNotOpen',
+    'link_review_open',
+    'ReviewLinkRejected',
     'StatusChangeNotUndoable',
     'available_status_decisions',
     'change_application_status',
@@ -119,7 +132,6 @@ __all__ = [
     'create_application_record',
     'withdraw_application',
     'create_review_link',
-    'deidentified_content',
     'mark_application_viewed',
     'open_application_cv_file',
     'open_application_snapshot',

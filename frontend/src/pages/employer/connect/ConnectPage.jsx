@@ -2,8 +2,11 @@ import { CalendarIcon, FileTextIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { EMPLOYER_CONNECT_WINDOW, useConnectUnreadCount } from '@/entities/messaging/conversation'
+import { interviewRoundLabel } from '@/entities/messaging/interview'
 import { BrandLogo, useSiteSettings } from '@/entities/system/site-settings'
+import { InviteReviewDialog } from '@/features/employer/candidate/share-application-review'
 import { InterviewActions, useInterviewDialog } from '@/features/employer/interview/manage-interview'
+import { RoundReviewActions } from '@/features/employer/interview/review-interview'
 import { SharedCvExport } from '@/features/employer/messaging/export-shared-cv'
 import { ShareJobModal } from '@/features/employer/messaging/share-job'
 import { m } from '@/shared/config/i18n'
@@ -75,7 +78,22 @@ export default function EmployerConnectPage() {
               conversationId={conversation.public_id}
               showCalendar={false}
               onReschedule={(interview) => schedule(conversation, interview)}
-            />
+            >
+              <RoundReviewActions
+                interview={message.interview}
+                roundLabel={interviewRoundLabel(message.interview)}
+                candidateName={conversation.counterpart?.name || ''}
+                renderInvite={(onClose) => (
+                  <InviteReviewDialog
+                    publicId={message.interview.application_public_id}
+                    candidateName={conversation.counterpart?.name || ''}
+                    jobTitle={message.interview.job?.title || ''}
+                    defaultRound={message.interview.public_id}
+                    onClose={onClose}
+                  />
+                )}
+              />
+            </InterviewActions>
           )}
           renderCvActions={(message, conversation) => <SharedCvExport conversation={conversation} message={message} />}
         />

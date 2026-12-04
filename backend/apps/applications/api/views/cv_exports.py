@@ -5,7 +5,7 @@ from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -26,13 +26,22 @@ from common.security.signals import emit_security_event
 from common.storage.r2 import private_media_storage
 
 from ...models import Application
-from ...selectors import recruiter_application_snapshot_queryset
+from ...selectors import application_cv_reader_queryset, recruiter_application_snapshot_queryset
 from ...services import open_application_cv_file, record_application_cv_download
 
 
 def _snapshot_application(request, public_id):
     try:
         application = recruiter_application_snapshot_queryset(request.user).get(public_id=public_id)
+    except Application.DoesNotExist as error:
+        raise Http404 from error
+    ensure_recruiter_candidate_data_access(request.user)
+    return application
+
+
+def _cv_reader_application(request, public_id):
+    try:
+        application = application_cv_reader_queryset(request.user).get(public_id=public_id)
     except Application.DoesNotExist as error:
         raise Http404 from error
     ensure_recruiter_candidate_data_access(request.user)
@@ -138,7 +147,7 @@ def _download_name(application):
 
 @extend_schema(
     tags=['applications'],
-    summary='Tệp CV ứng viên đã tải lên khi nộp (PDF); ?download=1 để tải về',
+    summary='Tệp CV ứng viên đã tải lên khi nộp (PDF); ?download=1 để tải về (chỉ người đăng tin)',
     responses={(200, 'application/pdf'): OpenApiTypes.BINARY},
 )
 class RecruiterApplicationCvFileView(APIView):
@@ -147,11 +156,14 @@ class RecruiterApplicationCvFileView(APIView):
     throttle_scope = 'office_file_preview'
 
     def get(self, request, public_id):
-        application = _snapshot_application(request, public_id)
+        application = _cv_reader_application(request, public_id)
+        download = parse_bool(request.query_params.get('download'), False)
+        # Người phỏng vấn được mời chỉ đọc tại chỗ; tải về vẫn riêng người đăng tin.
+        if download and application.job.posted_by_id != request.user.pk:
+            raise PermissionDenied
         stream = open_application_cv_file(application)
         if stream is None:
             raise Http404
-        download = parse_bool(request.query_params.get('download'), False)
         if download:
             # Reading inline is already logged when the snapshot is opened.
             record_application_cv_download(application, actor=request.user, request=request)

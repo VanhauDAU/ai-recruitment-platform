@@ -69,8 +69,13 @@ class InterviewDisplay(StrEnum):
     EXPIRED = 'expired'
 
 
-def interview_display_status(status, starts_at, duration_minutes, now):
-    end = starts_at + timedelta(minutes=duration_minutes)
+def interview_ends_at(starts_at, duration_minutes, ended_at=None):
+    """Giờ kết thúc thật: lúc bấm "Kết thúc" nếu buổi kết thúc sớm, không thì giờ dự kiến."""
+    return ended_at or starts_at + timedelta(minutes=duration_minutes)
+
+
+def interview_display_status(status, starts_at, duration_minutes, now, ended_at=None):
+    end = interview_ends_at(starts_at, duration_minutes, ended_at)
     if status == 'accepted':
         if now >= end:
             return InterviewDisplay.DONE
@@ -80,3 +85,51 @@ def interview_display_status(status, starts_at, duration_minutes, now):
     if status == 'proposed':
         return InterviewDisplay.AWAITING
     return InterviewDisplay(status)
+
+
+class InterviewAccess(StrEnum):
+    """Quan hệ của một NTD với một buổi hẹn."""
+
+    ORGANIZER = 'organizer'  # người đăng tin: thao tác được mọi thứ
+    INTERVIEWER = 'interviewer'  # dự buổi: kết thúc sớm và chấm
+    EVALUATOR = 'evaluator'  # chỉ được mời chấm
+    COMPANY = 'company'  # owner xem cả công ty: chỉ đọc
+
+
+# Ai cũng gửi phiếu của mình được, trừ owner chỉ xem.
+REVIEWER_ACCESS = (
+    InterviewAccess.ORGANIZER,
+    InterviewAccess.INTERVIEWER,
+    InterviewAccess.EVALUATOR,
+)
+# Tổng người phỏng vấn và người được mời chấm của một vòng.
+MAX_ROUND_MEMBERS = MAX_INTERVIEWERS
+# Link chấm còn hiệu lực tối đa trên một vòng.
+
+
+def interview_round_actions(
+    access, *, status, starts_at, ends_at, ended_early, now, open_application
+):
+    """Thao tác kết thúc sớm và chấm theo vòng; ``open_application``: hồ sơ chưa có kết quả.
+
+    - Kết thúc: buổi đã nhận, đang diễn ra; người tổ chức hoặc người phỏng vấn.
+    - Chấm: buổi đã nhận và đã kết thúc; mọi thành viên (owner chỉ xem).
+    - Mời chấm (đồng nghiệp hoặc link người ngoài): người tổ chức, từ lúc đặt lịch, để
+      người phỏng vấn ở ngoài đọc CV trước buổi.
+    - Nhập thay: người tổ chức, sau buổi.
+    """
+    accepted = status == 'accepted'
+    ended = now >= ends_at
+    # Lời mời chưa được trả lời mà đã qua giờ thì không còn buổi nào để chấm.
+    live = accepted or (status in ('proposed', 'reschedule_requested') and now < starts_at)
+    organizer = access == InterviewAccess.ORGANIZER
+    return {
+        'end': open_application
+        and accepted
+        and not ended_early
+        and starts_at <= now < ends_at
+        and access in (InterviewAccess.ORGANIZER, InterviewAccess.INTERVIEWER),
+        'review': open_application and accepted and ended and access in REVIEWER_ACCESS,
+        'invite_reviewers': open_application and organizer and live,
+        'proxy_review': open_application and organizer and accepted and ended,
+    }

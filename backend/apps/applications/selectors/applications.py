@@ -32,6 +32,7 @@ from ..models import (
     ApplicationStatusHistory,
     CandidateBlock,
     TalentPoolEntry,
+    cv_reader_scope,
 )
 
 
@@ -166,7 +167,15 @@ def live_interviews_prefetch(now=None):
             ),
             starts_at__gte=now - timedelta(hours=8),
         )
-        .only('id', 'public_id', 'application_id', 'starts_at', 'duration_minutes', 'status')
+        .only(
+            'id',
+            'public_id',
+            'application_id',
+            'starts_at',
+            'duration_minutes',
+            'ended_at',
+            'status',
+        )
         .order_by('starts_at'),
         to_attr='live_interviews',
     )
@@ -337,9 +346,20 @@ def admin_job_applications_queryset(job, *, params=None):
 
 def recruiter_application_snapshot_queryset(recruiter):
     """Snapshots are private to the recruiter who posted the job."""
+    return _snapshot_queryset(Q(job__posted_by=recruiter))
+
+
+def application_cv_reader_queryset(user):
+    """Hồ sơ ``user`` được đọc CV (bản dựng, tệp gốc, hồ sơ trích xuất): người đăng tin, hoặc
+    người phỏng vấn / người được mời chấm của một vòng còn hiệu lực (ADR-0042). Chỉ đọc:
+    tải và xuất PDF vẫn riêng người đăng tin."""
+    return _snapshot_queryset(cv_reader_scope(user))
+
+
+def _snapshot_queryset(scope):
     return (
         Application.objects.filter(
-            Q(job__posted_by=recruiter),
+            scope,
             submitted_cv_version__version_kind='application_snapshot',
             recruiter_deleted_at__isnull=True,
         )
@@ -359,7 +379,7 @@ def recruiter_application_snapshot_queryset(recruiter):
 def recruiter_review_links_queryset(application):
     return (
         ApplicationReviewLink.objects.filter(application=application)
-        .select_related('review')
+        .select_related('review', 'interview')
         .order_by('-created_at', '-id')
     )
 
@@ -367,7 +387,7 @@ def recruiter_review_links_queryset(application):
 def recruiter_reviews_queryset(application):
     return (
         ApplicationReview.objects.filter(application=application)
-        .select_related('link')
+        .select_related('link', 'author', 'interview')
         .order_by('-submitted_at', '-id')
     )
 

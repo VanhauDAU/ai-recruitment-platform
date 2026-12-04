@@ -19,8 +19,8 @@ from apps.applications.api.serializers.applications import (
 )
 from apps.applications.models import Application
 from apps.applications.selectors import (
+    application_cv_reader_queryset,
     candidate_applications_queryset,
-    recruiter_application_snapshot_queryset,
 )
 from apps.applications.services import (
     ApplicationNotAllowed,
@@ -141,7 +141,7 @@ class CandidateApplicationRemindView(APIView):
 
 
 @extend_schema(
-    summary='NTD xem snapshot CV bất biến của một đơn ứng tuyển',
+    summary='NTD (người đăng tin hoặc người phỏng vấn được mời) xem snapshot CV bất biến của một đơn ứng tuyển',
     responses={200: RecruiterApplicationSnapshotSerializer},
     tags=['applications'],
 )
@@ -150,12 +150,10 @@ class RecruiterApplicationSnapshotView(APIView):
 
     def get(self, request, public_id):
         try:
-            application = recruiter_application_snapshot_queryset(request.user).get(
-                public_id=public_id
-            )
+            application = application_cv_reader_queryset(request.user).get(public_id=public_id)
         except Application.DoesNotExist as error:
-            # A 404 deliberately avoids confirming the existence of an
-            # application outside the posting recruiter's scope.
+            # A 404 deliberately avoids confirming the existence of an application
+            # outside the poster's (or the invited interviewers') scope.
             raise Http404 from error
         ensure_recruiter_candidate_data_access(request.user)
         application = open_application_snapshot(application, actor=request.user, request=request)

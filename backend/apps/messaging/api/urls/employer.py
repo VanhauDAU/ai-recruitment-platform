@@ -11,6 +11,14 @@ from ..views.extras import (
     MessageCvExportView,
     ShareableJobsView,
 )
+from ..views.interview_reviews import (
+    InterviewEndView,
+    InterviewEvaluatorsView,
+    InterviewMyReviewView,
+    InterviewProxyReviewView,
+    InterviewReviewRemindView,
+    InterviewReviewsView,
+)
 from ..views.interviews import (
     InterviewCalendarView,
     InterviewConflictsView,
@@ -72,5 +80,31 @@ urlpatterns = [
         'interviews/<str:public_id>/cancel/',
         _view(InterviewCancelView),
         name='employer-interview-cancel',
+    ),
+    path('interviews/<str:public_id>/end/', _view(InterviewEndView), name='employer-interview-end'),
+    path(
+        'interviews/<str:public_id>/reviews/',
+        _view(InterviewReviewsView),
+        name='employer-interview-reviews',
+    ),
+    path(
+        'interviews/<str:public_id>/reviews/mine/',
+        _view(InterviewMyReviewView),
+        name='employer-interview-review-mine',
+    ),
+    path(
+        'interviews/<str:public_id>/reviews/remind/',
+        _view(InterviewReviewRemindView),
+        name='employer-interview-review-remind',
+    ),
+    path(
+        'interviews/<str:public_id>/reviews/<int:review_id>/',
+        _view(InterviewProxyReviewView),
+        name='employer-interview-review',
+    ),
+    path(
+        'interviews/<str:public_id>/evaluators/',
+        _view(InterviewEvaluatorsView),
+        name='employer-interview-evaluators',
     ),
 ]

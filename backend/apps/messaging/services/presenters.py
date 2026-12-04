@@ -4,8 +4,6 @@ Một nơi dựng payload nên tin đẩy qua socket không bao giờ chứa nhi
 đã cho người nhận đọc (ADR-0032, quyết định 3).
 """
 
-from datetime import timedelta
-
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -14,7 +12,7 @@ from apps.applications.models import Application
 from apps.jobs.services import salary_text
 from common.storage.media import media_url_from_value
 
-from ..domain import Role, interview_display_status
+from ..domain import REVIEWER_ACCESS, InterviewAccess, Role
 from ..models import InterviewAppointment, Message
 
 CANDIDATE_STATUS_LABELS = {
@@ -121,25 +119,29 @@ def _interview_fields(interview, now):
         'public_id': interview.public_id,
         'round_name': interview.round_name,
         'starts_at': interview.starts_at,
-        'ends_at': interview.starts_at + timedelta(minutes=interview.duration_minutes),
+        'ends_at': interview.ends_at,
+        'ended_early': interview.ended_at is not None,
         'duration_minutes': interview.duration_minutes,
         'mode': interview.mode,
         'location': interview.location,
         'meeting_url': interview.meeting_url,
         'note': interview.note,
         'status': interview.status,
-        'display_status': str(
-            interview_display_status(
-                interview.status, interview.starts_at, interview.duration_minutes, now
-            )
-        ),
+        'display_status': str(interview.display_status(now)),
         'candidate_note': interview.candidate_note,
         'responded_at': interview.responded_at,
     }
 
 
 def _person(user):
-    return {'public_id': user.public_id, 'name': user.full_name or user.email}
+    """Đồng nghiệp trong buổi: tên, chức danh và email để biết rõ là ai (cùng công ty)."""
+    profile = getattr(user, 'recruiter_profile', None)
+    return {
+        'public_id': user.public_id,
+        'name': user.full_name or user.email,
+        'email': user.email,
+        'position': profile.position_title if profile else '',
+    }
 
 
 def _recruiter_actions(interview, now):
@@ -148,7 +150,7 @@ def _recruiter_actions(interview, now):
     Ứng viên xin đổi giờ (hoặc NTD tự đổi trước giờ hẹn) thì mở form với chi tiết cũ;
     qua giờ hẹn đã nhận thì NTD ra kết quả (Trúng tuyển / Không phù hợp).
     """
-    ended = now >= interview.starts_at + timedelta(minutes=interview.duration_minutes)
+    ended = now >= interview.ends_at
     active = interview.status in (
         InterviewAppointment.Status.PROPOSED,
         InterviewAppointment.Status.RESCHEDULE_REQUESTED,
@@ -170,27 +172,48 @@ def _recruiter_actions(interview, now):
     }
 
 
+CV_READER_STATUSES = (
+    InterviewAppointment.Status.PROPOSED,
+    InterviewAppointment.Status.ACCEPTED,
+    InterviewAppointment.Status.RESCHEDULE_REQUESTED,
+)
+NO_RECRUITER_ACTIONS = dict.fromkeys(('cancel', 'reschedule', 'edit', 'decide'), False)
+ROUND_ACTIONS = ('end', 'review', 'invite_reviewers', 'proxy_review')
+
+
+def _calendar_access(interview, viewer):
+    """Queryset trang lịch đã giới hạn quyền xem: không phải thành viên thì là owner."""
+    for member, access in interview.round_members():
+        if member.pk == viewer.pk:
+            return access
+    return InterviewAccess.COMPANY
+
+
+def _review_state(interview):
+    """Có khi queryset đã gắn ``with_review_state`` (trang lịch, lịch sử vòng)."""
+    if not hasattr(interview, 'review_count'):
+        return None
+    return {'count': interview.review_count, 'mine': interview.my_review}
+
+
 def present_calendar_interview(interview, viewer, now=None):
     """Buổi hẹn trên trang lịch NTD.
 
-    Chỉ người tổ chức (người đăng tin) thấy email ứng viên, mã hồ sơ, hội thoại và thao
-    tác được; người phỏng vấn được mời và owner xem cả công ty nhận bản rút gọn.
+    Chỉ người tổ chức (người đăng tin) thấy email ứng viên, mã hồ sơ, hội thoại và các
+    thao tác với lịch. Người phỏng vấn và người được mời chấm kết thúc sớm/chấm được ngay
+    trên khung xem nhanh; owner xem cả công ty nhận bản rút gọn, chỉ đọc.
     """
     now = now or timezone.now()
     conversation = interview.conversation
     organizer = conversation.job.posted_by
-    interviewers = list(interview.interviewers.all())
-    if organizer and organizer.pk == viewer.pk:
-        access = 'organizer'
-    elif any(user.pk == viewer.pk for user in interviewers):
-        access = 'interviewer'
-    else:
-        access = 'company'
-    is_organizer = access == 'organizer'
+    access = _calendar_access(interview, viewer)
+    is_organizer = access == InterviewAccess.ORGANIZER
+    # Người phỏng vấn / được mời chấm đọc được CV của hồ sơ khi vòng còn hiệu lực (ADR-0042).
+    reads_cv = access in REVIEWER_ACCESS and interview.status in CV_READER_STATUSES
     candidate = conversation.candidate
     return {
         **_interview_fields(interview, now),
-        'access': access,
+        'access': str(access),
         'candidate': {
             'name': candidate.full_name or _('Ứng viên'),
             'public_id': candidate.public_id if is_organizer else None,
@@ -198,13 +221,16 @@ def present_calendar_interview(interview, viewer, now=None):
         },
         'job': {'public_id': conversation.job.public_id, 'title': conversation.job.title},
         'organizer': _person(organizer) if organizer else None,
-        'interviewers': [_person(user) for user in interviewers],
-        'application_public_id': interview.application.public_id if is_organizer else None,
+        'interviewers': [_person(user) for user in interview.interviewers.all()],
+        'evaluators': [_person(user) for user in interview.evaluators.all()],
+        'reviews': _review_state(interview),
+        'application_public_id': interview.application.public_id if reads_cv else None,
         'application_status': interview.application.status if is_organizer else None,
         'conversation_public_id': conversation.public_id if is_organizer else None,
-        'actions': _recruiter_actions(interview, now)
-        if is_organizer
-        else dict.fromkeys(('cancel', 'reschedule', 'edit', 'decide'), False),
+        'actions': {
+            **(_recruiter_actions(interview, now) if is_organizer else NO_RECRUITER_ACTIONS),
+            **interview.round_actions(access, now),
+        },
     }
 
 
@@ -236,14 +262,18 @@ def _interview(interview, role):
         return None
     now = timezone.now()
     is_recruiter = role == Role.RECRUITER
+    # Thẻ chat phía NTD thuộc về người tổ chức (người đăng tin).
     actions = (
-        _recruiter_actions(interview, now)
+        {
+            **_recruiter_actions(interview, now),
+            **interview.round_actions(InterviewAccess.ORGANIZER, now),
+        }
         if is_recruiter
-        else dict.fromkeys(('cancel', 'reschedule', 'edit', 'decide'), False)
+        else {**NO_RECRUITER_ACTIONS, **dict.fromkeys(ROUND_ACTIONS, False)}
     )
     return {
         **_interview_fields(interview, now),
-        'ended': now >= interview.starts_at + timedelta(minutes=interview.duration_minutes),
+        'ended': now >= interview.ends_at,
         'actions': {
             **actions,
             'respond': role == Role.CANDIDATE

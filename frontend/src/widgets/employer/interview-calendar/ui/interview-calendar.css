@@ -154,3 +154,11 @@
   .ic-cell[data-today] .ic-cell__count { background: #fff; }
   .ic-grid__weekday { padding: 6px 2px; font-size: 11px; text-align: center; }
 }
+
+/* Xem nhanh kèm CV (người phỏng vấn / người chấm): thông tin buổi bên trái, CV bên phải. */
+.ic-quick--cv { --ds-dialog-width: 1180px; }
+.ic-quick__grid { display: grid; gap: 16px; }
+.ic-quick__grid .aw-cv-viewport { height: clamp(360px, calc(100dvh - 280px), 900px); }
+@media (min-width: 1024px) {
+  .ic-quick__grid { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: start; }
+}

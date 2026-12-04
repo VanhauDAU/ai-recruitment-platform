@@ -43,8 +43,8 @@ describe('ApplicationCvPreview', () => {
     await waitFor(() => expect(api.getApplicationCvFile).toHaveBeenCalledWith('app_1'))
     expect(screen.queryByRole('group', { name: 'Thu phóng CV' })).toBeNull()
     expect(screen.getByText('CV tải lên · Tệp CV ứng viên đã nộp')).toBeInTheDocument()
-    // Ứng viên không đồng ý phân tích AI: không có hồ sơ trích xuất để chia sẻ thay tệp.
-    expect(screen.getByRole('button', { name: /Mời đánh giá/ })).toBeDisabled()
+    // Người nhận link xem đúng tệp gốc nên mời đánh giá được cả khi không có hồ sơ trích xuất.
+    expect(screen.getByRole('button', { name: /Mời đánh giá/ })).toBeEnabled()
 
     await user.click(screen.getByRole('button', { name: /Tải PDF/ }))
 
@@ -52,13 +52,20 @@ describe('ApplicationCvPreview', () => {
     expect(api.requestApplicationCvExport).not.toHaveBeenCalled()
   })
 
-  it('invites a reviewer for an uploaded CV through its extracted profile when the candidate opted in to AI', async () => {
-    const user = userEvent.setup()
-    renderPreview({ submitted_cv_title: 'cv.pdf', allow_ai_analysis: true, cv: { has_source_file: true } })
+  it('reads only for an interviewer: no download or invite, profile toggle when the candidate opted in to AI', () => {
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ApplicationCvPreview
+          readOnly
+          candidateName="Lê Văn Hậu"
+          selectedPublicId="app_1"
+          snapshot={{ submitted_cv_title: 'cv.pdf', allow_ai_analysis: true, cv: { has_source_file: true } }}
+        />
+      </QueryClientProvider>,
+    )
 
-    const invite = screen.getByRole('button', { name: /Mời đánh giá/ })
-    expect(invite).toBeEnabled()
-    await user.click(invite)
-    expect(await screen.findByRole('dialog')).toHaveTextContent('CV này là tệp tải lên nên họ xem hồ sơ trích xuất từ CV')
+    expect(screen.queryByRole('button', { name: /Tải PDF/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Mời đánh giá/ })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Hồ sơ trích xuất' })).toBeInTheDocument()
   })
 })

@@ -7,11 +7,12 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import NotFound, ValidationError
 
-from apps.applications.models import Application
+from apps.applications.models import Application, ApplicationReviewLink
 from apps.applications.services import (
     InvalidApplicationStatusTransition,
     change_application_status,
     record_interview_end,
+    round_link_expiry,
 )
 from apps.employers.services import CandidateDataBlocked, ensure_recruiter_candidate_data_access
 
@@ -38,7 +39,7 @@ RESPONSES = {
 
 
 def _ended(interview):
-    return timezone.now() >= interview.starts_at + timedelta(minutes=interview.duration_minutes)
+    return timezone.now() >= interview.ends_at
 
 
 def _push_cards(conversation, interviews):
@@ -78,28 +79,23 @@ def _invite(application, recruiter):
     return True
 
 
-def _interviewers(recruiter, public_ids):
-    """Đồng nghiệp cùng công ty, đang hoạt động, được xem dữ liệu ứng viên."""
+def eligible_colleagues(recruiter, public_ids, *, field='interviewers'):
+    """Đồng nghiệp cùng công ty, đang hoạt động, được xem dữ liệu ứng viên (lỗi gắn ``field``)."""
     ids = [value for value in dict.fromkeys(public_ids or []) if value]
     if len(ids) > MAX_INTERVIEWERS:
         raise ValidationError(
-            {
-                'interviewers': _('Mời tối đa %(count)s người phỏng vấn.')
-                % {'count': MAX_INTERVIEWERS}
-            }
+            {field: _('Mời tối đa %(count)s người phỏng vấn.') % {'count': MAX_INTERVIEWERS}}
         )
     users = list(company_colleagues(recruiter).filter(public_id__in=ids))
     if len(users) != len(ids):
-        raise ValidationError(
-            {'interviewers': _('Chỉ mời được đồng nghiệp đang hoạt động trong công ty.')}
-        )
+        raise ValidationError({field: _('Chỉ mời được đồng nghiệp đang hoạt động trong công ty.')})
     for user in users:
         try:
             ensure_recruiter_candidate_data_access(user)
         except CandidateDataBlocked as error:
             raise ValidationError(
                 {
-                    'interviewers': _('%(name)s chưa đủ điều kiện xem dữ liệu ứng viên.')
+                    field: _('%(name)s chưa đủ điều kiện xem dữ liệu ứng viên.')
                     % {'name': user.full_name or user.email}
                 }
             ) from error
@@ -119,12 +115,27 @@ LIVE = (*InterviewAppointment.OPEN_STATUSES, Status.ACCEPTED)
 def sync_interview_end(application_id):
     """Mốc chờ kết quả của hồ sơ = lúc kết thúc vòng đã nhận muộn nhất (None nếu không còn)."""
     ends = [
-        item.starts_at + timedelta(minutes=item.duration_minutes)
+        item.ends_at
         for item in InterviewAppointment.objects.filter(
             application_id=application_id, status=Status.ACCEPTED
-        ).only('starts_at', 'duration_minutes')
+        ).only('starts_at', 'duration_minutes', 'ended_at')
     ]
     record_interview_end(application_id, max(ends) if ends else None)
+
+
+def _move_round_reviewers(old, new):
+    """Đổi giờ: người được mời chấm và link chấm còn hiệu lực đi theo vòng mới."""
+    new.evaluators.set(old.evaluators.all())
+    ApplicationReviewLink.objects.filter(interview=old, revoked_at__isnull=True).update(
+        interview=new, expires_at=round_link_expiry(new)
+    )
+
+
+def _revoke_round_links(interview):
+    """Hủy buổi: link chấm của vòng không còn dùng được."""
+    ApplicationReviewLink.objects.filter(interview=interview, revoked_at__isnull=True).update(
+        revoked_at=timezone.now()
+    )
 
 
 def _replaced_round(application, public_id):
@@ -152,9 +163,7 @@ def _ensure_no_overlap(application, starts_at, duration_minutes, replaced):
     )
     if replaced:
         others = others.exclude(pk=replaced.pk)
-    if any(
-        item.starts_at + timedelta(minutes=item.duration_minutes) > starts_at for item in others
-    ):
+    if any(item.ends_at > starts_at for item in others):
         raise ValidationError({'starts_at': _('Trùng giờ với một vòng khác của hồ sơ này.')})
 
 
@@ -165,7 +174,7 @@ def _propose(recruiter, conversation, data):
     if data['starts_at'] < timezone.now() + MIN_LEAD:
         raise ValidationError({'starts_at': _('Giờ hẹn phải ở tương lai.')})
     _validate_place(data['mode'], data.get('location'), data.get('meeting_url'))
-    interviewers = _interviewers(recruiter, data.get('interviewers'))
+    interviewers = eligible_colleagues(recruiter, data.get('interviewers'))
     # Một hồ sơ có nhiều vòng song song; "Đổi giờ" (``replaces``) chỉ thay đúng vòng đó.
     replaced = _replaced_round(application, data.get('replaces'))
     _ensure_no_overlap(application, data['starts_at'], data['duration_minutes'], replaced)
@@ -187,6 +196,8 @@ def _propose(recruiter, conversation, data):
         note=data.get('note', ''),
     )
     interview.interviewers.set(interviewers)
+    if replaced:
+        _move_round_reviewers(replaced, interview)
     message = append_message(
         conversation,
         sender=recruiter,
@@ -253,6 +264,8 @@ def respond_to_interview(candidate, public_id, action, note=''):
     interview.save(update_fields=['status', 'candidate_note', 'responded_at', 'updated_at'])
     if status == Status.ACCEPTED:
         sync_interview_end(interview.application_id)
+    elif status == Status.DECLINED:
+        _revoke_round_links(interview)
     _push_cards(conversation, [interview])
     _system(conversation, event, Role.CANDIDATE, interview)
     notify_recruiter_interview(conversation, interview, action)
@@ -278,6 +291,7 @@ def cancel_interview(recruiter, public_id, note=''):
     interview.save(update_fields=['status', 'note', 'updated_at'])
     if was_accepted:
         sync_interview_end(interview.application_id)
+    _revoke_round_links(interview)
     _push_cards(conversation, [interview])
     _system(conversation, SystemEvent.INTERVIEW_CANCELLED, Role.RECRUITER, interview)
     notify_candidate_interview(conversation, interview, scheduled=False)
@@ -315,7 +329,7 @@ def update_interview_details(recruiter, public_id, data):
     added = []
     if 'interviewers' in data:
         before = set(interview.interviewers.values_list('pk', flat=True))
-        users = _interviewers(recruiter, data['interviewers'])
+        users = eligible_colleagues(recruiter, data['interviewers'])
         interview.interviewers.set(users)
         added = [user for user in users if user.pk not in before]
     if changed or added:

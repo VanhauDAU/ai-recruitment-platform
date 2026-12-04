@@ -123,7 +123,10 @@ class InterviewCalendarTests(ConnectFixture, APITestCase):
         invited = self.calendar(self.colleague).data[0]
         self.assertEqual(invited['access'], 'interviewer')
         self.assertIsNone(invited['candidate']['email'])
-        self.assertIsNone(invited['application_public_id'])
+        # Người phỏng vấn đọc được CV (mã hồ sơ), nhưng không có email, hội thoại hay thao tác.
+        self.assertEqual(invited['application_public_id'], mine.data[0]['application_public_id'])
+        self.assertIsNone(invited['conversation_public_id'])
+        self.assertEqual(invited['interviewers'][0]['email'], self.colleague.email)
         self.assertFalse(any(invited['actions'].values()))
 
         self.assertEqual(self.calendar(self.outsider).data, [])

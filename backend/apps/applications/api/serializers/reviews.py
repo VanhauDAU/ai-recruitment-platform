@@ -1,38 +1,44 @@
-from django.conf import settings
-from django.db.models import Avg, Count
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.cvs.services import asset_map
 from apps.matching.selectors import reviewer_cv_profile
-from common.portal_paths import employer_marketing_path
 
 from ...models import ApplicationReview, ApplicationReviewLink
-from ...services import deidentified_content
-
-REVIEW_PAGE_PATH = employer_marketing_path('/danh-gia-ho-so')
-
-
-def review_page_url(raw_token):
-    return f'{settings.EMPLOYER_FRONTEND_URL.rstrip("/")}{REVIEW_PAGE_PATH}/{raw_token}'
+from ...services import link_review_open
 
 
 class ReviewLinkCreateSerializer(serializers.Serializer):
+    """Một link mời đánh giá: cho cả hồ sơ, hoặc cho một vòng (`interview`, hạn theo buổi)."""
+
     reviewer_name = serializers.CharField(max_length=120)
+    email = serializers.EmailField(required=False, allow_blank=True)
     message = serializers.CharField(max_length=1000, required=False, allow_blank=True)
     expires_in_days = serializers.ChoiceField(choices=[3, 7, 14, 30], default=7)
+    interview = serializers.CharField(max_length=50, required=False, allow_blank=True)
 
 
 class ReviewLinkSerializer(serializers.ModelSerializer):
     status = serializers.SerializerMethodField()
     has_review = serializers.SerializerMethodField()
+    interview = serializers.CharField(
+        source='interview.public_id', read_only=True, allow_null=True, default=None
+    )
+    round_name = serializers.CharField(
+        source='interview.round_name', read_only=True, allow_null=True, default=None
+    )
 
     class Meta:
         model = ApplicationReviewLink
         fields = [
             'public_id',
+            'interview',
+            'round_name',
             'reviewer_name',
+            'email',
+            'emailed_at',
+            'reminded_at',
             'message',
             'status',
             'has_review',
@@ -54,14 +60,24 @@ class ReviewLinkSerializer(serializers.ModelSerializer):
 
 
 class ApplicationReviewSerializer(serializers.ModelSerializer):
-    reviewer_name = serializers.CharField(source='link.reviewer_name', read_only=True)
+    reviewer_name = serializers.CharField(source='display_reviewer_name', read_only=True)
     recommendation_label = serializers.CharField(
         source='get_recommendation_display', read_only=True
+    )
+    interview = serializers.CharField(
+        source='interview.public_id', read_only=True, allow_null=True, default=None
+    )
+    round_name = serializers.CharField(
+        source='interview.round_name', read_only=True, allow_null=True, default=None
     )
 
     class Meta:
         model = ApplicationReview
         fields = [
+            'id',
+            'source',
+            'interview',
+            'round_name',
             'reviewer_name',
             'recommendation',
             'recommendation_label',
@@ -82,47 +98,56 @@ class ReviewSubmitSerializer(serializers.Serializer):
 
 
 def review_summary(reviews):
-    """Counts per recommendation and the average rating, for the inspector."""
-    aggregate = reviews.aggregate(total=Count('id'), average_rating=Avg('rating'))
-    counts = dict(
-        reviews.order_by()
-        .values_list('recommendation')
-        .annotate(n=Count('id'))
-        .values_list('recommendation', 'n')
-    )
+    """Counts per recommendation and the average rating (rows already loaded)."""
+    reviews = list(reviews)
+    ratings = [review.rating for review in reviews if review.rating]
     return {
-        'total': aggregate['total'],
-        'average_rating': (
-            round(aggregate['average_rating'], 1) if aggregate['average_rating'] else None
-        ),
+        'total': len(reviews),
+        'average_rating': round(sum(ratings) / len(ratings), 1) if ratings else None,
         'by_recommendation': {
-            value: counts.get(value, 0) for value in ApplicationReview.Recommendation.values
+            value: sum(review.recommendation == value for review in reviews)
+            for value in ApplicationReview.Recommendation.values
         },
     }
 
 
 def reviewer_payload(link, request):
-    """What the invited reviewer sees: job context and a de-identified CV."""
+    """What the invited reviewer sees: job context and the submitted CV as the recruiter
+    reads it (built CV, or `has_source_file` for the uploaded file), plus its extracted
+    profile when the candidate agreed to AI analysis."""
     application = link.application
     version = application.submitted_cv_version
-    content = deidentified_content(version.content_json)
+    content = version.content_json or {}
     review = getattr(link, 'review', None)
+    interview = link.interview
+    has_source_file = bool(version.source_file_key)
     return {
+        # Link chấm một vòng: tên vòng, giờ; trước khi buổi kết thúc chỉ đọc CV.
+        'interview': {
+            'round_name': interview.round_name,
+            'starts_at': interview.starts_at,
+            'ends_at': interview.ends_at,
+            'ended': timezone.now() >= interview.ends_at,
+            'accepted': interview.status == 'accepted',
+            'can_review': link_review_open(link),
+        }
+        if interview is not None
+        else None,
         'reviewer_name': link.reviewer_name,
         'message': link.message,
         'expires_at': link.expires_at,
         'job_title': application.job.title,
         'company_name': application.job.company.company_name,
         'candidate_name': (
-            version.content_json.get('personal_info', {}).get('full_name')
+            content.get('personal_info', {}).get('full_name')
             or application.candidate.full_name
             or _('Ứng viên')
         ),
         'submitted_cv_title': application.submitted_cv_title,
-        # CV tải lên: người đánh giá đọc hồ sơ trích xuất ẩn danh thay cho tệp gốc.
-        'profile': reviewer_cv_profile(application) if version.source_file_key else None,
+        'has_source_file': has_source_file,
+        'profile': reviewer_cv_profile(application),
         'cv': None
-        if version.source_file_key
+        if has_source_file
         else {
             'schema_version': version.schema_version,
             'content_json': content,
@@ -131,7 +156,6 @@ def reviewer_payload(link, request):
             'template_renderer_key': (
                 version.template_version.renderer_key if version.template_version_id else ''
             ),
-            # Only template backgrounds remain: the photo was removed above.
             'assets': asset_map(
                 content_json=content,
                 style_json=version.style_json,

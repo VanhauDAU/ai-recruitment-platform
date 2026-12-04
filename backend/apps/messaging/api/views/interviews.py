@@ -22,6 +22,7 @@ from ...selectors import (
     interview_conflicts,
     interview_summary,
     recruiter_interviews_queryset,
+    with_review_state,
 )
 from ...services import (
     interview_ics,
@@ -74,7 +75,15 @@ class InterviewCalendarView(InterviewWriteView):
             params['start'] = vietnam_day_start(params['date_from'])
             params['end'] = vietnam_day_start(params['date_to'] + timedelta(days=1))
         params['statuses'] = params.pop('status', None)
-        rows = filter_interviews(_visible(request, params['scope']), params)[:CALENDAR_LIMIT]
+        # Mở một buổi hoặc lịch sử vòng của hồ sơ: gồm cả vòng người gọi chỉ được mời chấm.
+        evaluating = bool(params.get('interview') or params.get('application'))
+        queryset = with_review_state(
+            recruiter_interviews_queryset(
+                request.user, scope=params['scope'], evaluating=evaluating
+            ),
+            request.user,
+        )
+        rows = filter_interviews(queryset, params)[:CALENDAR_LIMIT]
         return Response(_present(rows, request))
 
     @extend_schema(
@@ -144,7 +153,7 @@ class InterviewConflictsView(PortalView):
                 {
                     'public_id': item.public_id,
                     'starts_at': item.starts_at,
-                    'ends_at': item.starts_at + timedelta(minutes=item.duration_minutes),
+                    'ends_at': item.ends_at,
                     'people': names,
                 }
             )
@@ -160,7 +169,14 @@ class InterviewersView(PortalView):
     def get(self, request):
         return Response(
             [
-                {'public_id': user.public_id, 'name': user.full_name or user.email, 'eligible': ok}
+                {
+                    'public_id': user.public_id,
+                    'name': user.full_name or user.email,
+                    # Tên trùng nhau thì phân biệt bằng email và chức danh.
+                    'email': user.email,
+                    'position': getattr(user.recruiter_profile, 'position_title', ''),
+                    'eligible': ok,
+                }
                 for user, ok in colleague_interviewers(request.user, limit=MAX_COLLEAGUES)
             ]
         )
@@ -177,7 +193,7 @@ class InterviewDetailView(InterviewWriteView):
         serializer = InterviewUpdateSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         interview = update_interview_details(request.user, public_id, serializer.validated_data)
-        interview = _visible(request).get(pk=interview.pk)
+        interview = with_review_state(_visible(request), request.user).get(pk=interview.pk)
         return Response(present_calendar_interview(interview, request.user))
 
 

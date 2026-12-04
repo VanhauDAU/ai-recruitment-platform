@@ -2,6 +2,7 @@
 
 from .applications import (
     admin_job_applications_queryset,
+    application_cv_reader_queryset,
     candidate_applications_queryset,
     candidate_published_history_queryset,
     employer_application_queryset,
@@ -43,6 +44,7 @@ __all__ = [
     'employer_applications_queryset',
     'recruiter_application_history_queryset',
     'recruiter_application_snapshot_queryset',
+    'application_cv_reader_queryset',
     'recruiter_candidate_blocks_queryset',
     'recruiter_is_company_owner',
     'recruiter_review_links_queryset',
