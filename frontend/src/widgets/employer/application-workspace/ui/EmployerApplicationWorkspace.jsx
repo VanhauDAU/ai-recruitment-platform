@@ -104,6 +104,7 @@ export default function EmployerApplicationWorkspace() {
     <Page width="wide">
       <PageHeader
         title={m.employer_workspace_title_applications()}
+        help={[m.employer_page_help_applications_1(), m.employer_page_help_applications_2(), m.employer_page_help_applications_3(), m.employer_page_help_applications_4()]}
         onBack={back ? () => navigate(back.to) : undefined}
         backLabel={back?.label}
         meta={scopeChips(workspace)}

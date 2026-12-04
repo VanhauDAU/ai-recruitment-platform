@@ -23,6 +23,7 @@ export default function CompanyPageHeader({ page, completeness, onPreview }) {
     <>
       <PageHeader
         title={m.employer_company_header_title()}
+        help={[m.employer_page_help_company_page_1(), m.employer_page_help_company_page_2(), m.employer_page_help_company_page_3()]}
         description={company.display_name}
         badge={!company.is_public && <Badge>{m.employer_company_header_not_public()}</Badge>}
         meta={(

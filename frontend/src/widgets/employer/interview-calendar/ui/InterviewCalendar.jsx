@@ -56,6 +56,7 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
     <Page width="wide">
       <PageHeader
         title={m.interview_page_title()}
+        help={[m.employer_page_help_interviews_1(), m.employer_page_help_interviews_2(), m.employer_page_help_interviews_3()]}
         actions={onSchedule && (
           <Button variant="primary" icon={<PlusIcon aria-hidden />} onClick={() => setPicking(true)}>{m.interview_schedule()}</Button>
         )}

@@ -65,6 +65,7 @@ export default function EmployerActivityFeed() {
     <FeedPage
       header={{
         title: m.employer_workspace_title_activities(),
+        help: [m.employer_page_help_activities_1(), m.employer_page_help_activities_2()],
         description: m.employer_workspace_activity_hero_hint(),
         meta: page && <span><strong className="font-semibold text-fg">{formatNumber(page.count || 0)}</strong> {m.employer_workspace_activity_unit()}</span>,
       }}

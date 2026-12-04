@@ -15,7 +15,11 @@ export default function TalentPool() {
 
   return (
     <Page width="wide">
-      <PageHeader title={m.employer_workspace_title_talent_pool()} description={m.employer_workspace_pool_page_intro()} />
+      <PageHeader
+        title={m.employer_workspace_title_talent_pool()}
+        description={m.employer_workspace_pool_page_intro()}
+        help={[m.employer_page_help_talent_pool_1(), m.employer_page_help_talent_pool_2(), m.employer_page_help_talent_pool_3()]}
+      />
       <div className="grid items-start gap-4 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-7"><TalentPoolList /></div>
         <div className="min-w-0 lg:col-span-5">

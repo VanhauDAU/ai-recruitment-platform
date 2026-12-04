@@ -478,6 +478,8 @@
   "ui_banner_next": "Next banner",
   "ui_banner_go_to": "Go to banner {index}",
   "ui_help_tip_label": "Explanation",
+  "ui_page_help_label": "About this page",
+  "ui_page_help_title": "What is this page for?",
   "ui_notification_unread": "Unread",
   "ui_page_loading": "Loading data...",
   "ui_share_link_copied": "Link copied.",

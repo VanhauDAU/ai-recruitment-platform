@@ -10,6 +10,7 @@ export default function JobList() {
     <Page>
       <PageHeader
         title={m.employer_workspace_title_jobs()}
+        help={[m.employer_page_help_jobs_1(), m.employer_page_help_jobs_2(), m.employer_page_help_jobs_3(), m.employer_page_help_jobs_4()]}
         actions={(
           <LinkButton variant="primary" icon={<PlusIcon aria-hidden />} to={employerAppPath('/tin-tuyen-dung/tao-moi')}>
             {m.employer_job_list_post_job_short()}

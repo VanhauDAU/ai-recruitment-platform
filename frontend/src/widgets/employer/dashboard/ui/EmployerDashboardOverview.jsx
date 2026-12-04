@@ -69,6 +69,7 @@ export default function EmployerDashboardOverview() {
     <Page width="wide">
       <PageHeader
         title={m.employer_workspace_dash_greeting({ name: displayName })}
+        help={[m.employer_page_help_dashboard_1(), m.employer_page_help_dashboard_2(), m.employer_page_help_dashboard_3()]}
         meta={<span className="inline-block first-letter:uppercase">{today}</span>}
         actions={(
           <>

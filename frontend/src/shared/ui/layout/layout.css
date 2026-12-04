@@ -26,6 +26,9 @@
   .ds-page-header__description { margin: 4px 0 0; color: var(--ds-fg-muted); font-size: 14px; line-height: 1.5; }
   .ds-page-header__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 6px; color: var(--ds-fg-subtle); font-size: 13px; }
   .ds-page-header__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ds-page-header__help { margin-left: -4px; color: var(--ds-fg-faint); }
+  .ds-page-header__help:hover, .ds-page-header__help[data-popup-open] { color: var(--ds-fg-muted); }
+  .ds-page-help { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 0; padding-left: 18px; list-style: disc; color: var(--ds-fg-muted); font-size: 13px; line-height: 1.55; }
   @media (max-width: 639.98px) {
     .ds-page-header__title { font-size: 18px; }
     .ds-page-header__actions { width: 100%; }

@@ -97,6 +97,7 @@ export default function EmployerJobEditor({ publicId }) {
     <PageHeader
       onBack={onBack}
       title={editing ? m.employer_workspace_title_job_edit() : m.employer_workspace_title_job_new()}
+      help={[m.employer_page_help_job_form_1(), m.employer_page_help_job_form_2(), m.employer_page_help_job_form_3()]}
       description={detailQuery.data?.title}
     />
   )
