@@ -28253,6 +28253,8 @@ components:
           type: boolean
         employer_invitation_web:
           type: boolean
+        connect_message_email:
+          type: boolean
         configured_job_alerts:
           type: boolean
         suitable_job_recommendations:
@@ -33644,6 +33646,8 @@ components:
         campaign_weekly_report_email:
           type: boolean
         recruiter_reminder_email:
+          type: boolean
+        connect_message_email:
           type: boolean
       required:
       - important_decision_email
@@ -39178,6 +39182,8 @@ components:
           type: boolean
         employer_invitation_web:
           type: boolean
+        connect_message_email:
+          type: boolean
         configured_job_alerts:
           type: boolean
         suitable_job_recommendations:
@@ -39619,6 +39625,8 @@ components:
         campaign_weekly_report_email:
           type: boolean
         recruiter_reminder_email:
+          type: boolean
+        connect_message_email:
           type: boolean
     PatchedInterviewUpdateRequest:
       type: object

@@ -13,6 +13,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Trước đây phiếu chỉ mở sau giờ kết thúc; muốn ghi nhận xét trong lúc hỏi phải bấm "Kết thúc & đánh giá", tức là kết thúc luôn buổi. Nay người tổ chức, người phỏng vấn (cờ `review`) và người giữ link gắn vòng (`can_review`) chấm được từ `starts_at` của buổi đã nhận; phiếu vẫn sửa được sau đó (ADR-0042 mục 13).
 - Giữ "sau buổi": lời mời chấm khi buổi kết thúc, tự nhắc sau 24 giờ, nút "Nhắc" (link vòng có hàm riêng `link_round_ended`), nhập thay, hạn link 7 ngày sau giờ kết thúc.
 - Trang công khai `/d/<mã>` trả `interview.started` thay cho `ended`. Khối "Đánh giá vòng này" ở tab Phỏng vấn, tab Đánh giá và khung xem nhanh trên lịch hiện cả khi buổi đang diễn ra (`hasRoundReviews`). Câu chữ (thông báo, email xuất lịch, gợi ý mời đánh giá) đổi "chấm sau buổi" thành "chấm từ lúc buổi bắt đầu".
+#### Changed — Email tin nhắn ProCV Connect chưa đọc: chỉ tin người gửi, một email gom, có giãn cách
+
+- **Chỉ tính tin do người gửi** (văn bản, tin tuyển dụng, CV, tệp, ảnh). Tin hệ thống (hủy/dời lịch) và thẻ mời phỏng vấn đã có thông báo riêng nên không gây email; đợt chưa đọc chỉ có các tin này vẫn được đóng dấu đã xét. Tin đã thu hồi/xóa nội dung không được đếm.
+- **Một email mỗi người, gom mọi cuộc trò chuyện chưa đọc**: tiêu đề "Bạn có N tin nhắn mới trong K cuộc trò chuyện", liệt kê người gửi, vị trí và số tin kèm link từng cuộc; một cuộc thì giữ mẫu cũ (thẻ công ty, nút "Mở cuộc trò chuyện"). Vẫn không chứa nội dung tin.
+- **Giãn cách** `connect_unread_email_cooldown_hours` (nhóm Tính năng > ProCV Connect, mặc định 6 giờ, 0 = không giãn): người vừa nhận email trong khoảng này thì tin mới được gom vào email kế tiếp. Mốc `candidate_emailed_at`/`recruiter_emailed_at` trên `Conversation`.
+- **Cờ tắt `connect_message_email`** (mặc định bật) cho ứng viên (`CandidateEmailNotificationSettings`, dòng "Tin nhắn mới trên ProCV Connect", chỉ kênh email) và NTD (`EmployerNotificationPreference`, "Tin nhắn ProCV Connect chưa đọc").
+- **Lý do**: mỗi cuộc trò chuyện có tin chưa đọc sinh một email; deploy #652 tạo 38 tin hệ thống hủy lịch nên tối 04/12 gửi hàng loạt email "có tin nhắn mới" (nhiều cái tới địa chỉ demo bị trả về), góp phần làm cạn hạn mức Resend.
 
 #### Added — Nhật ký gửi email, ngân sách theo mức ưu tiên và trang admin Email
 

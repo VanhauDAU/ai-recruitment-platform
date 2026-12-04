@@ -72,4 +72,7 @@
 - Mất sự kiện (process realtime khởi động lại) không mất tin: tin đã lưu trước khi đẩy,
   client bù theo seq.
 - Cấu hình mới (ADR-0026): `connect_enabled`, `connect_candidate_unanswered_limit` (3),
-  `connect_attachment_max_mb` (10), `connect_unread_email_delay_minutes` (30).
+  `connect_attachment_max_mb` (10), `connect_unread_email_delay_minutes` (30),
+  `connect_unread_email_cooldown_hours` (6, thêm 04/12: mỗi người tối đa một email tin chưa
+  đọc trong khoảng này, email gom mọi cuộc trò chuyện, chỉ tính tin do người gửi; người dùng
+  tắt bằng cờ `connect_message_email` của ứng viên/NTD).

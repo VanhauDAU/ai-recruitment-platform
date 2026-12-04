@@ -45,6 +45,9 @@ class Conversation(models.Model):
     # Email nhắc tin chưa đọc đã báo tới seq này (GĐ5); đọc xong thì lần sau báo lại.
     candidate_emailed_seq = models.PositiveIntegerField(default=0)
     recruiter_emailed_seq = models.PositiveIntegerField(default=0)
+    # Lần cuối cuộc trò chuyện nằm trong một email tin chưa đọc: giãn cách email theo người.
+    candidate_emailed_at = models.DateTimeField(null=True, blank=True)
+    recruiter_emailed_at = models.DateTimeField(null=True, blank=True)
     recruiter_replied_at = models.DateTimeField(null=True, blank=True)
     # "Xóa cuộc trò chuyện" chỉ phía mình: ẩn mọi tin tới seq này; tin mới hiện lại hội thoại.
     candidate_cleared_seq = models.PositiveIntegerField(default=0)

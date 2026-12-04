@@ -24,6 +24,7 @@ const DEFAULTS = {
   cv_activity_web: true,
   employer_invitation_email: true,
   employer_invitation_web: true,
+  connect_message_email: true,
   configured_job_alerts: true,
   suitable_job_recommendations: false,
   followed_company_jobs: true,
@@ -59,6 +60,8 @@ describe('EmailNotificationSettingsForm', () => {
     const applications = await screen.findByRole('region', { name: 'Hồ sơ ứng tuyển' })
     expect(within(applications).getByRole('switch', { name: 'Email: Nộp hồ sơ thành công' })).toBeChecked()
     expect(within(applications).getByRole('switch', { name: 'Trên web: Nhà tuyển dụng xem hoặc tải CV' })).toBeChecked()
+    expect(within(applications).getByRole('switch', { name: 'Email: Tin nhắn mới trên ProCV Connect' })).toBeChecked()
+    expect(within(applications).queryByRole('switch', { name: /Trên web: Tin nhắn/ })).not.toBeInTheDocument()
     expect(within(applications).getByText('Luôn bật')).toBeInTheDocument()
     expect(screen.getByRole('switch', { name: 'Việc làm phù hợp với hồ sơ của bạn' })).not.toBeChecked()
     expect(screen.queryByText(/sự kiện nghề nghiệp|ưu đãi/i)).not.toBeInTheDocument()

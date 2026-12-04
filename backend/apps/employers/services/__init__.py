@@ -112,6 +112,7 @@ from .dpa import (
 )
 from .notifications import (
     campaign_weekly_report_email_enabled,
+    connect_message_email_enabled,
     emit_employer_event,
     intermediate_verification_email_enabled,
     mark_all_employer_notifications_read,
@@ -207,6 +208,7 @@ __all__ = [
     'confirm_company_unlink',
     'emit_employer_event',
     'campaign_weekly_report_email_enabled',
+    'connect_message_email_enabled',
     'new_application_email_enabled',
     'intermediate_verification_email_enabled',
     'CompanyUpdateConflict',

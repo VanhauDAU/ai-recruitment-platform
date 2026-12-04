@@ -26,3 +26,9 @@ def unread_email_delay():
     """Chờ bao lâu sau tin chưa đọc mới email nhắc; 0 phút = tắt email nhắc."""
     minutes = _int('connect_unread_email_delay_minutes', 30, 0, 24 * 60)
     return timedelta(minutes=minutes) if minutes else None
+
+
+def unread_email_cooldown():
+    """Khoảng cách tối thiểu giữa hai email tin chưa đọc của một người; 0 giờ = không giãn."""
+    hours = _int('connect_unread_email_cooldown_hours', 6, 0, 72)
+    return timedelta(hours=hours) if hours else None
