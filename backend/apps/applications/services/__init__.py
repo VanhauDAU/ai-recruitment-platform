@@ -29,7 +29,7 @@ from .locking import RecruitmentResourceChanged
 from .policy import candidate_reminder_policy
 from .recruiter_alerts import (
     alert_recruiter_of_application,
-    send_new_application_email,
+    send_new_application_emails,
 )
 from .recruiter_cv import (
     open_application_cv_file,
@@ -113,7 +113,7 @@ __all__ = [
     'send_unanswered_application_reminders',
     'refresh_flash_badges',
     'alert_recruiter_of_application',
-    'send_new_application_email',
+    'send_new_application_emails',
     'send_recruiter_reminder_digests',
     'TalentPoolConflict',
     'add_to_talent_pool',

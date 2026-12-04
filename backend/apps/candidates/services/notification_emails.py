@@ -101,3 +101,36 @@ def render_notification_email(notification):
         sender['from_email'],
         sender['reply_to'],
     )
+
+
+def render_notification_digest(notifications):
+    """Một email gom nhiều thông báo của cùng ứng viên; ProCV đứng tên vì có thể nhiều công ty."""
+    brand = email_brand_context()
+    recipient = notifications[0].recipient
+    title = f'Bạn có {len(notifications)} cập nhật mới về việc ứng tuyển'
+    context = {
+        'brand': brand,
+        'header_label': _('Ứng viên'),
+        'preheader': '; '.join(item.title for item in notifications[:3]),
+        'candidate_name': recipient.full_name or recipient.email,
+        'title': title,
+        'items': [
+            {
+                'title': item.title,
+                'message': item.message,
+                'url': _frontend(item.action_path or APPLIED_JOBS_PATH),
+            }
+            for item in notifications
+        ],
+        'action_url': _frontend(APPLIED_JOBS_PATH),
+        'action_label': 'Xem việc làm đã ứng tuyển',
+        'email_settings_url': _frontend(EMAIL_SETTINGS_PATH),
+    }
+    sender = email_sender()
+    return (
+        f'{title} · {brand["site_name"]}',
+        render_email('candidates/email/notification_digest.txt', context),
+        render_email('candidates/email/notification_digest.html', context),
+        sender['from_email'],
+        sender['reply_to'],
+    )

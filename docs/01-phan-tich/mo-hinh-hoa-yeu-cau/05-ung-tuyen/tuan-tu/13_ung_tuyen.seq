@@ -31,10 +31,11 @@ else Được nộp
 BE -> DB : Hạ is_current của lần nộp trước, tạo bản chụp CV (CvVersion snapshot)
 BE -> DB : Tạo Application (submitted) và lịch sử trạng thái
 BE -> DB : Tạo thông báo cho ứng viên và cho NTD (chuông)
-BE ->> Q : send_new_application_email (sau khi commit)
+BE ->> Q : send_new_application_emails (sau khi commit)
 BE --> FE : 201 Hồ sơ ứng tuyển
 FE --> UV : Báo nộp thành công
 Q ->> NTD : Email "Có hồ sơ ứng tuyển mới" tới email liên hệ của tin
+note over Q,NTD : Trong giãn cách sau email trước: chờ lượt quét, gom một email theo tin
 end
 end
 end

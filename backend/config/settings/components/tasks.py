@@ -175,6 +175,12 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'apps.applications.tasks.send_recruiter_reminder_digests',
         **_every(3600),
     },
+    # Email hồ sơ mới: hồ sơ đầu gửi ngay sau khi nộp; lượt quét này gom hồ sơ đến trong
+    # khoảng giãn cách (new_application_email_cooldown_hours) thành một email mỗi NTD.
+    'send-new-application-emails': {
+        'task': 'apps.applications.tasks.send_new_application_emails',
+        **_every(300),
+    },
     # Huy hiệu Sấm Chớp (ADR-0027): đo lại mức phản hồi của NTD và nhãn trên tin.
     'refresh-flash-badges': {
         'task': 'apps.applications.tasks.refresh_flash_badges',

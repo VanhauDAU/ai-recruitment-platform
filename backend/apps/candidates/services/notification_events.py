@@ -3,6 +3,9 @@
 Recruiter decisions are mandatory (no switch): a candidate must learn the
 outcome of an application. Everything else follows the candidate's choice in
 "Cài đặt email & thông báo", per channel.
+
+Email: interview notices go out on their own at once; every other notice is
+bundled per candidate, at most one email per ``candidate_notification_email_cooldown_hours``.
 """
 
 from dataclasses import dataclass
@@ -23,6 +26,8 @@ class EventSpec:
     action_label: str = 'Xem hồ sơ ứng tuyển'
     # Email gửi thay mặt nhà tuyển dụng: người gửi "<công ty> qua ProCV".
     from_company: bool = True
+    # Gửi ngay thành email riêng (lịch hẹn cần xác nhận kịp); còn lại gom theo giãn cách.
+    immediate: bool = False
 
 
 # Templates only ever receive the company name and job title: internal notes,
@@ -114,18 +119,23 @@ EVENTS = {
             'Hãy mở lịch phỏng vấn để nhận lịch, từ chối hoặc đề nghị giờ khác.'
         ),
         action_label='Xem lịch hẹn',
+        immediate=True,
     ),
     Event.INTERVIEW_UPDATED: EventSpec(
         title='Lịch phỏng vấn vị trí {job_title} đã thay đổi',
         message='{company_name} đã cập nhật lịch phỏng vấn vị trí {job_title}.',
         action_label='Xem lịch hẹn',
+        immediate=True,
     ),
     Event.INTERVIEW_REMINDER: EventSpec(
         title='Sắp đến giờ phỏng vấn vị trí {job_title}',
         message='Bạn có lịch phỏng vấn với {company_name} cho vị trí {job_title} sắp diễn ra.',
         action_label='Xem lịch hẹn',
+        immediate=True,
     ),
 }
+
+IMMEDIATE_EVENTS = tuple(event for event, spec in EVENTS.items() if spec.immediate)
 
 
 def render_text(template, context):
