@@ -111,11 +111,13 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
     }))
 
   const byId = new Map(people.map((person) => [person.public_id, person]))
+  const names = [
+    ...colleagues.map((id) => addressName(byId.get(id)?.name, { colleague: true })),
+    ...(outside ? outsiders.filter((row) => row.name.trim()).map((row) => addressName(row.name)) : []),
+  ]
+  const recipientCount = names.length
   const draft = draftInviteMessage({
-    names: [
-      ...colleagues.map((id) => addressName(byId.get(id)?.name, { colleague: true })),
-      ...(outside ? outsiders.filter((row) => row.name.trim()).map((row) => addressName(row.name)) : []),
-    ],
+    names,
     candidateName,
     jobTitle,
     round: round?.label,
@@ -202,7 +204,7 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
             label={m.employer_workspace_share_note()}
             description={messageEdited && message !== draft ? (
               <Button variant="link" size="sm" onClick={() => setMessageEdited(false)}>{m.review_invite_message_restore()}</Button>
-            ) : m.review_invite_message_auto()}
+            ) : recipientCount > 1 ? m.review_invite_message_each() : m.review_invite_message_auto()}
           >
             {({ fieldState: _state, onChange, ...field }) => (
               <Textarea

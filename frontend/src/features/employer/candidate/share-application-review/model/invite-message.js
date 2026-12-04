@@ -1,6 +1,4 @@
-import { getIntlLocale, getLocale, m } from '@/shared/config/i18n'
-
-const MAX_NAMES = 3
+import { getLocale, m } from '@/shared/config/i18n'
 
 /** Tên gọi trong câu: đồng nghiệp gọi tên (từ cuối, kiểu Việt); người ngoài giữ cách xưng đã nhập. */
 export function addressName(name, { colleague = false } = {}) {
@@ -16,15 +14,13 @@ export function addressName(name, { colleague = false } = {}) {
 
 /**
  * Lời nhắn gợi ý cho hộp "Mời đánh giá": người nhận, ứng viên, vị trí và mục đánh giá (hồ sơ
- * hay một vòng, kèm giờ). `names` là tên gọi đã qua `addressName`.
+ * hay một vòng, kèm giờ). `names` là tên gọi đã qua `addressName`. Mỗi người nhận lời nhắn
+ * trong email/thông báo riêng (đã chào theo tên), nên từ hai người trở lên lời nhắn gọi chung
+ * "anh/chị" thay vì liệt kê cả nhóm.
  */
 export function draftInviteMessage({ names = [], candidateName = '', jobTitle = '', round = null, roundTime = '' }) {
   const list = names.filter(Boolean)
-  const recipients = !list.length
-    ? m.review_invite_draft_you()
-    : list.length > MAX_NAMES
-      ? m.review_invite_draft_everyone()
-      : new Intl.ListFormat(getIntlLocale(), { type: 'conjunction' }).format(list)
+  const recipients = list.length === 1 ? list[0] : m.review_invite_draft_you()
   const person = candidateName.trim() || m.review_invite_draft_candidate()
   const candidate = jobTitle.trim() ? `${person} (${jobTitle.trim()})` : person
   return round
