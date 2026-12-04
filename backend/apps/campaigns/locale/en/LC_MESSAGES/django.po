@@ -695,6 +695,9 @@ msgstr "This channel cannot publish automatically."
 msgid "Ảnh bị lỗi hoặc không đọc được."
 msgstr "The image is corrupted or cannot be read."
 
+msgid "Chỉ đăng được ảnh JPG, PNG, GIF hoặc WebP."
+msgstr "Only JPG, PNG, GIF or WebP images can be posted."
+
 msgid "Ảnh không thuộc chiến dịch hoặc công ty này."
 msgstr "The image does not belong to this campaign or company."
 

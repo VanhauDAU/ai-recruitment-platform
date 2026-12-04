@@ -27,6 +27,12 @@ from .social import PostImage
 
 MAX_SIDE = 2048
 MAX_FIT_WIDTH = 1440  # widest image Instagram keeps without rescaling
+# Networks take raster images only: Facebook answers an SVG with Graph error 100.
+POSTABLE_SUFFIXES = frozenset({'.jpg', '.jpeg', '.png', '.gif', '.webp'})
+
+
+def _postable(path):
+    return PurePosixPath(path).suffix.lower() in POSTABLE_SUFFIXES
 
 
 def _prefix(campaign):
@@ -68,7 +74,7 @@ def save_post_image(*, channel, user, upload):
 
 
 def company_post_images(campaign):
-    """The company's cover and logo, when stored by ProCV, as ready-made choices."""
+    """The company's cover and logo, when stored by ProCV in a postable format."""
     company = campaign.company
     choices = []
     for kind, label, value in (
@@ -76,7 +82,7 @@ def company_post_images(campaign):
         ('logo', _('Logo công ty'), getattr(company, 'logo_url', '')),
     ):
         path = media_storage_path(value)
-        if path:
+        if path and _postable(path):
             choices.append(
                 {'kind': kind, 'label': label, 'path': path, 'url': media_public_url(path)}
             )
@@ -91,6 +97,8 @@ def clean_post_images(campaign, images, *, max_images):
         path = media_storage_path(value)
         if not path or path in cleaned:
             continue
+        if not _postable(path):
+            raise ValidationError({'images': _('Chỉ đăng được ảnh JPG, PNG, GIF hoặc WebP.')})
         own = str(PurePosixPath(path)).startswith(_prefix(campaign))
         if not (own or path in allowed_company):
             raise ValidationError({'images': _('Ảnh không thuộc chiến dịch hoặc công ty này.')})
