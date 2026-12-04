@@ -6,7 +6,7 @@ import { useRealtimeOpen } from '@/shared/api/use-realtime'
 import { m } from '@/shared/config/i18n'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import { useIntersection } from '@/shared/hooks/use-intersection'
-import { Avatar, Button, SearchInput, SkeletonText } from '@/shared/ui/core'
+import { Avatar, Button, SearchInput, SkeletonText, Tabs } from '@/shared/ui/core'
 import { formatConversationTime } from '../lib/conversation-time'
 import ConversationMenu from './ConversationMenu'
 
@@ -42,16 +42,18 @@ function ConversationRow({ portal, conversation, active }) {
   )
 }
 
-/** Inbox column: search box and the newest conversations first, loading more on scroll. */
+/** Inbox column: search box, All/Unread tabs and the newest conversations first, loading more on scroll. */
 export default function ConversationList({ portal, activeId, emptyHint, extra }) {
   const [search, setSearch] = useState('')
+  const [filter, setFilter] = useState('all')
+  const unread = filter === 'unread'
   const q = useDebouncedValue(search.trim(), 350)
   const live = useRealtimeOpen()
   const scrollRef = useRef(null)
   const sentinelRef = useRef(null)
   const query = useInfiniteQuery({
-    queryKey: conversationKeys.list(portal, q),
-    queryFn: ({ pageParam }) => getConversations(portal, { q, page: pageParam }),
+    queryKey: conversationKeys.list(portal, q, unread),
+    queryFn: ({ pageParam }) => getConversations(portal, { q, unread, page: pageParam }),
     initialPageParam: 1,
     getNextPageParam: (last, pages) => (last?.next ? pages.length + 1 : undefined),
     refetchInterval: live ? false : FALLBACK_POLL_MS,
@@ -75,6 +77,16 @@ export default function ConversationList({ portal, activeId, emptyHint, extra })
           placeholder={portal === 'employer' ? m.connect_list_search_employer() : m.connect_list_search_candidate()}
           aria-label={m.connect_list_search_label()}
         />
+        <Tabs
+          variant="pill"
+          value={filter}
+          onChange={setFilter}
+          ariaLabel={m.connect_list_filter_label()}
+          items={[
+            { value: 'all', label: m.connect_list_filter_all() },
+            { value: 'unread', label: m.connect_list_filter_unread() },
+          ]}
+        />
       </div>
       <div ref={scrollRef} className="pc-list__scroll">
         {query.isPending && [0, 1, 2, 3, 4].map((key) => <SkeletonText key={key} avatar className="pc-list__skeleton" />)}
@@ -85,7 +97,7 @@ export default function ConversationList({ portal, activeId, emptyHint, extra })
           </div>
         )}
         {query.isSuccess && conversations.length === 0 && (
-          <p className="pc-note">{q ? m.connect_list_no_match() : (emptyHint || m.connect_list_empty())}</p>
+          <p className="pc-note">{q ? m.connect_list_no_match() : unread ? m.connect_list_no_unread() : (emptyHint || m.connect_list_empty())}</p>
         )}
         {conversations.length > 0 && (
           <ul className="pc-list__items">

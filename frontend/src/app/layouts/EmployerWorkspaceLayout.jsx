@@ -4,7 +4,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { ANNOUNCEMENT_SURFACES } from '@/entities/content/announcement'
 import { useEmployerReadiness } from '@/entities/account/employer-profile'
 import { useSession } from '@/entities/account/session'
-import { ConnectButton, useConnectUnreadCount } from '@/entities/messaging/conversation'
+import { ConnectButton, connectPath, connectTarget, useConnectUnreadCount } from '@/entities/messaging/conversation'
 import { BrandLogo, useSiteSettings } from '@/entities/system/site-settings'
 import {
   getEmployerAccountVerificationLevel,
@@ -100,7 +100,7 @@ export default function EmployerWorkspaceLayout() {
       brand={<BrandLogo dark to={employerAppPath('/tong-quan')} className="ew-brand" imageClassName="h-7 max-w-[140px]" textClassName="text-sm" />}
       brandCompact={<BrandLogo variant="icon" to={employerAppPath('/tong-quan')} className="ew-brand" imageClassName="h-8 w-8 rounded-lg" />}
       sidebarHeader={<SidebarAccount user={user} verification={effectiveVerification} level={level} />}
-      nav={<NavMenu items={employerNavItems({ unreadApplications })} activeKey={employerSelectedMenuKey(pathname)} />}
+      nav={<NavMenu openAll items={employerNavItems({ unreadApplications })} activeKey={employerSelectedMenuKey(pathname)} />}
       topbar={(
         <>
           <LinkButton to={employerAppPath('/tin-tuyen-dung/tao-moi')} variant="primary" size="sm" icon={<PlusIcon aria-hidden />} className="ew-topbar__wide">
@@ -109,7 +109,7 @@ export default function EmployerWorkspaceLayout() {
           <LinkButton to={employerAppPath('/tim-ung-vien')} variant="ghost" size="sm" icon={<SearchIcon aria-hidden />} className="ew-topbar__wide">
             {m.employer_workspace_topbar_search_cv()}
           </LinkButton>
-          {connectEnabled && <ConnectButton to={employerAppPath('/procv-connect')} unread={unreadConversations} />}
+          {connectEnabled && <ConnectButton to={connectPath('employer')} target={connectTarget('employer')} unread={unreadConversations} />}
           <EmployerNotificationBell />
           <LanguageSwitcher />
           <Menu

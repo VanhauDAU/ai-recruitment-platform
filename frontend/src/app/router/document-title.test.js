@@ -17,7 +17,6 @@ describe('resolveEmployerRouteTitle', () => {
   it('titles campaign and application workspace routes consistently', () => {
     expect(resolveEmployerRouteTitle(employerAppPath('/chien-dich'))).toBe('Chiến dịch tuyển dụng')
     expect(resolveEmployerRouteTitle(employerAppPath('/chien-dich/campaign_123'))).toBe('Chi tiết chiến dịch tuyển dụng')
-    expect(resolveEmployerRouteTitle(employerAppPath('/chien-dich/campaign_123/thiet-lap'))).toBe('Thiết lập chiến dịch tuyển dụng')
     expect(resolveEmployerRouteTitle(employerAppPath('/chien-dich/tao-moi'))).toBe('Tạo chiến dịch tuyển dụng')
     expect(resolveEmployerRouteTitle(employerAppPath('/ho-so-ung-tuyen'))).toBe('CV ứng tuyển')
     expect(resolveEmployerRouteTitle(employerAppPath('/yeu-cau-ket-noi-cv'))).toBe('Quản lý yêu cầu kết nối CV')

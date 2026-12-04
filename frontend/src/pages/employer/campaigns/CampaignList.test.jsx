@@ -1,10 +1,13 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { toast } from '@/shared/lib/toast'
 import CampaignList from './CampaignList'
 
-const { getCampaigns, readinessState } = vi.hoisted(() => ({
+const { createCampaign, getCampaigns, readinessState } = vi.hoisted(() => ({
+  createCampaign: vi.fn(),
   getCampaigns: vi.fn(),
   readinessState: { canAccessCandidateData: true },
 }))
@@ -14,6 +17,7 @@ vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
 }))
 vi.mock('@/entities/campaign/campaign', async (importOriginal) => ({
   ...await importOriginal(),
+  createCampaign,
   getCampaigns,
 }))
 
@@ -46,6 +50,10 @@ const CAMPAIGNS = [
   },
 ]
 
+function CurrentPath() {
+  return <p>Đang ở {useLocation().pathname}</p>
+}
+
 function renderPage(initialEntry = '/tuyendung/app/chien-dich') {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
@@ -53,6 +61,8 @@ function renderPage(initialEntry = '/tuyendung/app/chien-dich') {
       <MemoryRouter initialEntries={[initialEntry]}>
         <Routes>
           <Route path="/tuyendung/app/chien-dich" element={<CampaignList />} />
+          <Route path="/tuyendung/app/chien-dich/tao-moi" element={<CampaignList creating />} />
+          <Route path="/tuyendung/app/chien-dich/:publicId" element={<CurrentPath />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -136,7 +146,7 @@ describe('CampaignList', () => {
     expect(live.getByRole('link', { name: 'Xem 3 CV mới' }))
       .toHaveAttribute('href', '/tuyendung/app/chien-dich/camp_live?active_tab=apply_cv')
     expect(draft.getByRole('link', { name: 'Thiết lập' }))
-      .toHaveAttribute('href', '/tuyendung/app/chien-dich/camp_draft/thiet-lap')
+      .toHaveAttribute('href', '/tuyendung/app/chien-dich/camp_draft')
     expect(live.getByRole('link', { name: 'Tuyển Frontend' }))
       .toHaveAttribute('href', '/tuyendung/app/chien-dich/camp_live')
   })
@@ -151,5 +161,34 @@ describe('CampaignList', () => {
     expect(live.queryByRole('link', { name: 'Xem 3 CV mới' })).not.toBeInTheDocument()
     expect(live.getByRole('link', { name: 'Xem chi tiết' }))
       .toHaveAttribute('href', '/tuyendung/app/chien-dich/camp_live')
+  })
+
+  it('creates a draft from a short dialog and opens the new campaign', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(toast, 'success').mockImplementation(() => {})
+    createCampaign.mockResolvedValue({ public_id: 'camp_new', name: 'Tuyển Backend', status: 'draft' })
+    renderPage()
+
+    await user.click(await screen.findByRole('button', { name: 'Tạo chiến dịch' }))
+    const dialog = screen.getByRole('dialog', { name: 'Tạo chiến dịch tuyển dụng' })
+    // Chỉ hỏi tên và thời gian; ngân sách, trang tuyển dụng, ghi chú để sau ở trang chiến dịch.
+    expect(within(dialog).queryByText('Ngân sách')).not.toBeInTheDocument()
+    await user.type(within(dialog).getByRole('textbox', { name: /Tên chiến dịch/ }), 'Tuyển Backend')
+    await user.click(within(dialog).getByRole('button', { name: 'Tuyển liên tục' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Tạo chiến dịch' }))
+
+    expect(await screen.findByText('Đang ở /tuyendung/app/chien-dich/camp_new')).toBeInTheDocument()
+    expect(createCampaign).toHaveBeenCalledWith(expect.objectContaining({ name: 'Tuyển Backend', is_continuous: true }))
+  })
+
+  it('opens the create dialog from the old create link and returns to the list when closed', async () => {
+    const user = userEvent.setup()
+    renderPage('/tuyendung/app/chien-dich/tao-moi')
+
+    const dialog = await screen.findByRole('dialog', { name: 'Tạo chiến dịch tuyển dụng' })
+    await user.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(await screen.findByTestId('campaign-row-camp_live')).toBeInTheDocument()
   })
 })

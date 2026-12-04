@@ -352,8 +352,8 @@ msgstr "The start date can only be changed before the campaign starts running."
 msgid "Chiến dịch đã lên lịch cần ngày bắt đầu sau hôm nay."
 msgstr "A scheduled campaign needs a start date after today."
 
-msgid "Kích hoạt chiến dịch qua bước Xem lại & Kích hoạt."
-msgstr "Activate the campaign through the Review & Activate step."
+msgid "Kích hoạt chiến dịch bằng nút Kích hoạt trên trang chiến dịch."
+msgstr "Activate the campaign with the Activate button on the campaign page."
 
 msgid "Nhập đúng mã chiến dịch để xác nhận dừng."
 msgstr "Enter the exact campaign code to confirm pausing."
@@ -408,8 +408,8 @@ msgstr "Apply here: %(link)s"
 msgid "Bạn không có quyền thiết lập chiến dịch này."
 msgstr "You do not have permission to set up this recruitment campaign."
 
-msgid "Chiến dịch đã chạy, không còn ở bước thiết lập."
-msgstr "The campaign is already running and is no longer in the setup step."
+msgid "Chiến dịch đã chạy, không còn ở giai đoạn thiết lập."
+msgstr "The campaign is already running and is no longer being set up."
 
 msgid "Một tin chỉ được chọn một thao tác."
 msgstr "Each job posting can only have one action."
@@ -429,8 +429,8 @@ msgstr "These job postings cannot be used: %(jobs)s."
 msgid "Thời gian: ngày kết thúc hoặc tuyển liên tục"
 msgstr "Timing: an end date or continuous hiring"
 
-msgid "Chọn ngày kết thúc từ hôm nay trở đi, hoặc bật tuyển liên tục ở bước Thông tin."
-msgstr "Choose an end date from today onwards, or turn on continuous hiring in the Details step."
+msgid "Chọn ngày kết thúc từ hôm nay trở đi, hoặc bật tuyển liên tục trong Sửa thông tin."
+msgstr "Choose an end date from today onwards, or turn on continuous hiring in Edit details."
 
 msgid "Có ít nhất một tin tuyển dụng"
 msgstr "At least one job posting"

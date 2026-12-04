@@ -523,74 +523,7 @@
   "employer_campaign_lifecycle_pause_impact_description": "Job statuses don't change. Jobs that haven't expired go live again when you resume the campaign.",
   "employer_campaign_lifecycle_code_prefix": "Enter code ",
   "employer_campaign_lifecycle_code_suffix": " to confirm",
-  "employer_campaign_step_goal": "Details",
-  "employer_campaign_step_jobs": "Job postings",
   "employer_campaign_step_channels": "Distribution channels",
-  "employer_campaign_step_launch": "Launch",
-  "employer_campaign_steps_until": "Until {date}",
-  "employer_campaign_steps_budget": ", max budget {amount}",
-  "employer_campaign_steps_to_publish": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} job to publish",
-        "countPlural=other": "{count} jobs to publish"
-      }
-    }
-  ],
-  "employer_campaign_steps_to_attach": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} job to add",
-        "countPlural=other": "{count} jobs to add"
-      }
-    }
-  ],
-  "employer_campaign_steps_already": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} job running",
-        "countPlural=other": "{count} jobs running"
-      }
-    }
-  ],
-  "employer_campaign_steps_headcount": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "hiring {count} person",
-        "countPlural=other": "hiring {count} people"
-      }
-    }
-  ],
-  "employer_campaign_steps_no_end_date": "No end date selected",
-  "employer_campaign_steps_no_jobs": "No jobs selected",
   "employer_campaign_steps_channels": [
     {
       "declarations": [
@@ -607,24 +540,6 @@
     }
   ],
   "employer_campaign_steps_channels_optional": "Optional, you can add them later",
-  "employer_campaign_steps_failing": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} requirement not met",
-        "countPlural=other": "{count} requirements not met"
-      }
-    }
-  ],
-  "employer_campaign_launch_ready": "Ready to launch",
-  "employer_campaign_steps_check_after_jobs": "Checked after you select jobs",
-  "employer_campaign_launch_fix_in_step": "Fix in {step}",
   "employer_campaign_launch_account_requirements": "View account requirements",
   "employer_campaign_launch_scheduled_success": "Scheduled. The campaign will start automatically on {date}.",
   "employer_campaign_launch_success": "Campaign launched. Jobs have been published.",
@@ -644,7 +559,6 @@
       }
     }
   ],
-  "employer_campaign_launch_blocked_commit": "Check the commitment box to launch.",
   "employer_campaign_launch_effect_publish": [
     {
       "declarations": [
@@ -693,35 +607,17 @@
     }
   ],
   "employer_campaign_launch_all_met": "All requirements met.",
-  "employer_campaign_launch_all_met_description": "Choose how to launch and confirm the commitment below.",
   "employer_campaign_launch_edit_job": "Edit job",
-  "employer_campaign_launch_passed": [
-    {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} requirement met",
-        "countPlural=other": "{count} requirements met"
-      }
-    }
-  ],
   "employer_campaign_launch_modes": "Launch options",
   "employer_campaign_launch_now": "Launch now",
   "employer_campaign_launch_now_text": "The campaign starts today; jobs are published and accept applications right away.",
   "employer_campaign_launch_schedule_on": "Schedule for {date}",
   "employer_campaign_launch_schedule": "Schedule",
   "employer_campaign_launch_schedule_text": "The campaign launches automatically on the start date and you'll be notified.",
-  "employer_campaign_launch_schedule_disabled": "Requires a start date after today. Set it in the Details step.",
+  "employer_campaign_launch_schedule_disabled": "Needs a start date after today. Set it in Edit details.",
   "employer_campaign_launch_effects": "On launch, the system will {effects}.",
   "employer_campaign_launch_and": " and ",
   "employer_campaign_launch_commitment": "I take responsibility for the content of the job postings in this campaign.",
-  "employer_campaign_launch_ready_schedule": "Ready to schedule.",
-  "employer_campaign_launch_ready_now": "Ready to launch.",
   "employer_campaign_launch_schedule_button": "Schedule launch",
   "employer_campaign_launch_button": "Launch campaign",
   "employer_campaign_copied": "Copied {label}.",
@@ -788,20 +684,12 @@
   "employer_campaign_deadline_fix_saved": "Job deadline updated.",
   "employer_campaign_deadline_fix_error": "Could not save the deadline.",
   "employer_campaign_select_late_deadline": "The deadline is after the campaign end date; fix it before launching.",
-  "employer_campaign_select_saved": "Campaign job list saved.",
   "employer_campaign_select_save_error": "Couldn't save the job list.",
-  "employer_campaign_select_create_title": "Create a new job for the campaign",
-  "employer_campaign_select_create_prefix": "Fill in the job, then click ",
-  "employer_campaign_select_save_draft": "Save draft",
-  "employer_campaign_select_create_suffix": " (not Post job). You'll be brought back here to select it.",
-  "employer_campaign_select_empty": "No jobs to select yet. Create a new job above, or post a job first and then come back to add it to the campaign.",
   "employer_campaign_select_drafts_title": "Campaign drafts",
   "employer_campaign_select_drafts_hint": "Selected jobs are published when the campaign launches.",
   "employer_campaign_select_live_title": "Your live jobs",
   "employer_campaign_select_live_hint": "Jobs not in any running campaign. Selected jobs join this campaign when it launches.",
   "employer_campaign_select_live_badge": "Live",
-  "employer_campaign_select_attached_title": "Already in the campaign",
-  "employer_campaign_select_attached_hint": "These jobs are hiring in the campaign.",
   "employer_campaign_select_total": [
     {
       "declarations": [
@@ -832,8 +720,6 @@
       }
     }
   ],
-  "employer_campaign_select_none": "No jobs selected. A campaign needs at least 1 job.",
-  "employer_campaign_save_and_continue": "Save and continue",
   "employer_campaign_list_on_launch": "On launch",
   "employer_campaign_list_continuous": "continuous hiring",
   "employer_campaign_list_no_end_date": "no end date",
@@ -966,7 +852,6 @@
     }
   ],
   "employer_campaign_hero_view_schedule": "View launch schedule",
-  "employer_campaign_hero_continue_setup": "Continue setup",
   "employer_campaign_hero_post_more": "Post another job",
   "employer_campaign_hero_view_landing": "View careers page",
   "employer_campaign_hero_edit": "Edit details",
@@ -1028,23 +913,7 @@
   "employer_campaign_workspace_report_error": "Some summary metrics couldn't be loaded.",
   "employer_campaign_workspace_tabs_aria": "Campaign sections",
   "employer_campaign_workspace_edit_title": "Edit campaign details",
-  "employer_campaign_setup_goal_title": "Campaign details",
-  "employer_campaign_setup_goal_intro": "How long the campaign runs and how much budget it uses. Position, level and openings are set on each job.",
-  "employer_campaign_setup_channels_intro": "Each place you post is a channel with its own link and QR code, so you know which ones bring in applications. You can add channels after launch.",
-  "employer_campaign_setup_jobs_intro": "Each job is one position with its own level and openings. The campaign target is the total openings across its jobs.",
-  "employer_campaign_setup_launch_intro": "Do a final check, then launch now or on a schedule.",
-  "employer_campaign_setup_load_error": "Couldn't load the campaign.",
   "employer_campaign_setup_back_to_list": "Back to campaigns",
-  "employer_campaign_setup_back_to_campaign": "Back to campaign",
-  "employer_campaign_setup_kicker_new": "New campaign",
-  "employer_campaign_setup_kicker": "Campaign setup",
-  "employer_campaign_setup_title_new": "Create recruitment campaign",
-  "employer_campaign_setup_not_in_setup": "This campaign has already started and is no longer in setup.",
-  "employer_campaign_setup_open_campaign": "Open campaign",
-  "employer_campaign_setup_create_and_continue": "Create and continue",
-  "employer_campaign_setup_continue": "Continue",
-  "employer_campaign_setup_back": "Back",
-  "employer_campaign_setup_rail_aria": "Campaign setup steps",
   "employer_campaign_board_load_error": "Couldn't load channels.",
   "employer_campaign_board_note": "Each place you post is a channel with its own link, so you know which ones bring in applications.",
   "employer_campaign_board_empty_title": "No channels yet",
@@ -1176,5 +1045,80 @@
   "employer_campaign_activity_csv_event": "Event",
   "employer_campaign_activity_csv_subject": "Subject",
   "employer_campaign_activity_csv_actor": "Performed by",
-  "employer_campaign_activity_export_scope": "Export {count} activities on page {page} to Excel"
+  "employer_campaign_activity_export_scope": "Export {count} activities on page {page} to Excel",
+  "employer_campaign_create_title": "Create a recruitment campaign",
+  "employer_campaign_create_description": "Name it and set when it runs. Add jobs, channels and budget later on the campaign page.",
+  "employer_campaign_create_submit": "Create campaign",
+  "employer_campaign_checklist_intro": "This campaign is a draft and candidates cannot see it yet. Finish the items below, then click Activate campaign.",
+  "employer_campaign_checklist_ready": "Click Activate campaign to run it now or schedule it.",
+  "employer_campaign_checklist_scheduled": "The campaign activates itself on {date}; these items are checked again on that day.",
+  "employer_campaign_checklist_channels": "Hiring channels with tracking links",
+  "employer_campaign_checklist_fix_info": "Edit details",
+  "employer_campaign_checklist_fix_jobs": "See jobs to fix",
+  "employer_campaign_checklist_fix_channels": "Add a channel",
+  "employer_campaign_checklist_load_error": "Could not load what is left before activation.",
+  "employer_campaign_launch_fix_on_page": "Finish the missing items in the list on the campaign page, then open this again.",
+  "employer_campaign_launch_failed_jobs": "Jobs that could not be published or attached:",
+  "employer_campaign_plan_title": "Campaign jobs",
+  "employer_campaign_plan_description": "Drafts are published and live jobs are attached to the campaign when it activates.",
+  "employer_campaign_plan_empty": "Add an existing job or create a new one; a campaign needs at least 1 job to activate.",
+  "employer_campaign_plan_role_publish": "Draft · published on activation",
+  "employer_campaign_plan_role_attach": "Live · attached on activation",
+  "employer_campaign_plan_role_idle": "Draft · not set to publish",
+  "employer_campaign_plan_include": "Publish on activation",
+  "employer_campaign_plan_remove": "Remove {title} from the campaign",
+  "employer_campaign_plan_added": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Added {count} job to the campaign.",
+        "countPlural=other": "Added {count} jobs to the campaign."
+      }
+    }
+  ],
+  "employer_campaign_plan_removed": "Removed the job from the campaign.",
+  "employer_campaign_add_job_title": "Add a job to the campaign",
+  "employer_campaign_add_job_description": "Use a job you already have or write a new one for this campaign.",
+  "employer_campaign_add_job_existing": "Choose an existing job",
+  "employer_campaign_add_job_existing_hint": "Drafts are published and live jobs are attached to the campaign when it activates.",
+  "employer_campaign_add_job_existing_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} draft or live job available",
+        "countPlural=other": "{count} draft or live jobs available"
+      }
+    }
+  ],
+  "employer_campaign_add_job_existing_none": "No draft or live job is available yet.",
+  "employer_campaign_add_job_new": "Create a new job",
+  "employer_campaign_add_job_new_hint": "Write the job and click Save draft; it joins the campaign and is published on activation.",
+  "employer_campaign_add_job_back": "Back",
+  "employer_campaign_add_job_submit": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Add {count} job",
+        "countPlural=other": "Add {count} jobs"
+      }
+    }
+  ]
 }

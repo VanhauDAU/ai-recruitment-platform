@@ -202,7 +202,7 @@ def change_campaign_status(*, campaign, user, status, confirmation_code=''):
         raise ValidationError(
             {
                 'code': 'CAMPAIGN_LAUNCH_REQUIRED',
-                'detail': _('Kích hoạt chiến dịch qua bước Xem lại & Kích hoạt.'),
+                'detail': _('Kích hoạt chiến dịch bằng nút Kích hoạt trên trang chiến dịch.'),
             }
         )
     if status == Status.PAUSED and confirmation_code != campaign.public_id:

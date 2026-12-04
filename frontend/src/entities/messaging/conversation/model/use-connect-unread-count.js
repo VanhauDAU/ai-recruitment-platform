@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useNavigate } from 'react-router'
 import { useRealtimeEvents, useRealtimeOpen } from '@/shared/api/use-realtime'
 import { m } from '@/shared/config/i18n'
 import { announceNotice, claimNotice } from '@/shared/lib/incoming-notice'
@@ -10,6 +9,7 @@ import { connectPath } from '../lib/connect-paths'
 import { messagePreview } from '../lib/message-labels'
 import { isConversationInView } from './active-conversation'
 import { findCachedConversation } from './conversation-list'
+import { useOpenConnect } from './use-open-connect'
 
 // Fallback khi socket đóng (mạng chặn WebSocket, server realtime bảo trì).
 const FALLBACK_POLL_MS = 60_000
@@ -45,7 +45,7 @@ function counterpartName(queryClient, portal, conversationId) {
  */
 export function useConnectUnreadCount(portal, { enabled = true } = {}) {
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
+  const openConnect = useOpenConnect(portal)
   const live = useRealtimeOpen()
   const query = useQuery({
     queryKey: conversationKeys.unread(portal),
@@ -70,7 +70,7 @@ export function useConnectUnreadCount(portal, { enabled = true } = {}) {
       id: incoming.public_id,
       title: name ? m.connect_toast_message({ name, text }) : m.connect_toast_message_generic({ text }),
       path: connectPath(portal, event.conversation),
-      onOpen: navigate,
+      onOpen: () => openConnect(event.conversation),
       sound: 'message',
     })
   }, { enabled })

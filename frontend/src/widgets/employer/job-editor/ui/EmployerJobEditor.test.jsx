@@ -92,7 +92,7 @@ describe('EmployerJobEditor', () => {
     ['Mô phỏng đăng tin', 'publishEmployerJob', { public_id: 'job_1', status: 'active' }],
   ])('returns to the campaign that opened it after "%s"', async (button, api, saved) => {
     const user = userEvent.setup()
-    const campaignUrl = '/tuyendung/app/chien-dich/camp_1/thiet-lap?step=jobs'
+    const campaignUrl = '/tuyendung/app/chien-dich/camp_1?active_tab=job'
     mocks[api].mockResolvedValue(saved)
     mocks.getEmployerJob.mockResolvedValue({ public_id: 'job_1', status: saved.status, title: 'Backend' })
     renderEditor(`/tuyendung/app/tin-tuyen-dung/job_1/chinh-sua?returnUrl=${encodeURIComponent(campaignUrl)}`)

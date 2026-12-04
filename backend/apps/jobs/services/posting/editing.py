@@ -7,6 +7,8 @@ from django.utils import timezone
 from django.utils.translation import gettext
 from rest_framework.exceptions import ValidationError
 
+from apps.campaigns.models import CampaignLaunchJob
+
 from ...models import Job, JobApplicationContact, JobApplicationEmail
 from ..ai_generation import apply_job_ai_generation_to_draft
 from ..job_records import JOB_RELATIONS, create_job_record, update_job_record
@@ -52,6 +54,7 @@ def save_job_draft(user, data):
         )
     _record_job_assignment(job, previous_campaign=None, user=user)
     _record_status(job, from_status='', to_status=Job.Status.DRAFT, user=user)
+    CampaignLaunchJob.objects.follow_job_campaign(job)
     return job
 
 
@@ -96,6 +99,9 @@ def update_employer_job(job, user, data):
         )
     job = update_job_record(job, data)
     _record_job_assignment(job, previous_campaign=previous_campaign, user=user)
+    CampaignLaunchJob.objects.follow_job_campaign(
+        job, previous_campaign_id=previous_campaign.pk if previous_campaign else None
+    )
     return job
 
 

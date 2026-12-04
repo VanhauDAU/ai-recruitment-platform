@@ -16,9 +16,7 @@ from common.vietnam_time import vietnam_today
 
 from ..models import CampaignLaunchJob, CampaignLaunchPlan
 
-LAUNCHABLE_STATUSES = frozenset(
-    {RecruitmentCampaign.Status.DRAFT, RecruitmentCampaign.Status.SCHEDULED}
-)
+LAUNCHABLE_STATUSES = RecruitmentCampaign.LAUNCHABLE_STATUSES
 
 
 def attachable_jobs_queryset(user, campaign):
@@ -55,7 +53,7 @@ def campaign_launch_check(campaign, user, *, entries, scheduled=False, today=Non
             'end_date',
             _('Thời gian: ngày kết thúc hoặc tuyển liên tục'),
             campaign.is_continuous or (campaign.target_date and campaign.target_date >= today),
-            _('Chọn ngày kết thúc từ hôm nay trở đi, hoặc bật tuyển liên tục ở bước Thông tin.'),
+            _('Chọn ngày kết thúc từ hôm nay trở đi, hoặc bật tuyển liên tục trong Sửa thông tin.'),
         ),
     ]
     if scheduled:
@@ -152,7 +150,7 @@ def _job_row(job, action=''):
 
 
 def campaign_launch_overview(campaign, user):
-    """Everything the wizard's job and review steps need in one response."""
+    """Everything the campaign page needs to finish setting up and launch, in one response."""
     entries = launch_entries(campaign)
     selected = {job.pk: action for action, job in entries}
     plan = CampaignLaunchPlan.objects.filter(campaign=campaign).first()
