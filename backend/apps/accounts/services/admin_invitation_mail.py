@@ -35,7 +35,13 @@ def send_admin_invitation_email(invitation_public_id, token_version):
     link = admin_invitation_link(invitation)
     with recipient_language(invitation.user):
         subject, text, html = _invitation_content(invitation, link)
-    send_html_email(subject=subject, text=text, html=html, to=invitation.user.email)
+    send_html_email(
+        kind='admin_invitation',
+        subject=subject,
+        text=text,
+        html=html,
+        to=invitation.user.email,
+    )
 
 
 def _invitation_content(invitation, link):

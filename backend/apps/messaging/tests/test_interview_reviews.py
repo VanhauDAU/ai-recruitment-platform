@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from django.core import mail
 from django.db import connection
+from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
@@ -242,6 +243,10 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.assertEqual(self.client.get(recipient_url).data['url'], _url(created))
         self.login(self.colleague)
         self.assertEqual(self.client.get(recipient_url).status_code, 404)
+        # Vòng chưa diễn ra nhưng đã mời người chấm: tab Đánh giá của hồ sơ vẫn hiện vòng này.
+        reviews_url = reverse('recruiter-application-reviews', args=[self.application.public_id])
+        self.login(self.recruiter)
+        self.assertEqual(self.client.get(reviews_url).data['invited_rounds'], [self.itv])
         # Mời lại cùng người, cùng vòng: dùng lại link, không báo lần nữa.
         again = self.link(self.recruiter, reviewer_name='', **invite)
         self.assertFalse(again.data['results'][0]['created'])
@@ -266,6 +271,21 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.login(self.lead)
         opened = self.client.get(reverse('employer-interviews'), {'interview': self.itv})
         self.assertEqual(opened.data, [])
+
+    def test_an_outside_email_of_a_colleague_invites_that_colleague(self):
+        created = self.link(self.recruiter, reviewer_name='Ai đó', email='ROUND-LEAD@example.com')
+        self.assertEqual(created.status_code, 201, created.data)
+        link = ApplicationReviewLink.objects.get()
+        self.assertEqual((link.recipient, link.reviewer_name), (self.lead, 'Trưởng nhóm'))
+        self.assertEqual(self.requests_for(self.lead).count(), 1)
+        # Cùng người vừa chọn trong danh sách vừa nhập email: một link, dùng lại link cũ.
+        again = self.link(self.recruiter, colleagues=[self.lead.public_id], email=self.lead.email)
+        self.assertEqual(len(again.data['results']), 1, again.data)
+        self.assertFalse(again.data['results'][0]['created'])
+        # Người phỏng vấn của vòng nhập dưới dạng người ngoài vẫn bị từ chối.
+        refused = self.link(self.recruiter, email=self.colleague.email)
+        self.assertEqual(refused.status_code, 400)
+        self.assertEqual(ApplicationReviewLink.objects.count(), 1)
 
     def test_a_colleague_reviews_the_profile_before_any_round(self):
         self.login(self.recruiter)
@@ -321,6 +341,18 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
 
         self.assertTrue(send_review_link_email(link.pk, reminder=True))
         self.assertIn(_token(_url(created)), mail.outbox[-1].body)
+
+    @override_settings(EMAIL_SKIP_RESERVED_DOMAINS=True)
+    def test_unroutable_reviewer_address_is_not_stamped_as_emailed(self):
+        enable_email_notifications()
+        self.link(self.recruiter, reviewer_name='Anh Tuấn', email='lead@demo.local')
+        link = ApplicationReviewLink.objects.get()
+
+        self.assertFalse(send_review_link_email(link.pk))
+        self.assertFalse(send_review_link_email(link.pk, reminder=True))
+        link.refresh_from_db()
+        self.assertEqual((link.emailed_at, link.reminded_at), (None, None))
+        self.assertFalse([item for item in mail.outbox if item.to == ['lead@demo.local']])
 
     def test_rescheduling_moves_links_and_cancelling_revokes(self):
         self.assertEqual(self.link(self.recruiter).status_code, 201)

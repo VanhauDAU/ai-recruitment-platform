@@ -4,6 +4,7 @@ from django.conf import settings
 from django.utils.translation import gettext as _
 
 from apps.sitecontent.selectors import get_string_setting, interpolate_html, render_message_email
+from common.email import EmailPriority
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path
 
@@ -145,4 +146,11 @@ def send_welcome_email(user, context=None):
             subject, text, html = _employer_welcome(user, context or {})
         else:
             subject, text, html = _candidate_welcome(user)
-    send_html_email(subject=subject, text=text, html=html, to=user.email)
+    send_html_email(
+        kind='welcome',
+        priority=EmailPriority.BULK,
+        subject=subject,
+        text=text,
+        html=html,
+        to=user.email,
+    )

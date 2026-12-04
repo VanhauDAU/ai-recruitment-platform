@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.sitecontent.selectors import email_sender, get_string_setting, render_message_email
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
 from common.outbox import MAX_DELIVERY_ATTEMPTS, is_sending_fresh, stale_sending_before
 from common.portal_paths import employer_app_url, employer_marketing_url
@@ -63,7 +63,15 @@ def _send(job):
     site_name = get_string_setting('site_name', 'ProCV')
     with recipient_language(job.recipient):
         subject, text, body = _render(job, site_name)
-    send_html_email(subject=subject, text=text, html=body, to=job.recipient.email, **email_sender())
+    send_html_email(
+        kind='employer_verification_result',
+        priority=EmailPriority.TRANSACTIONAL,
+        subject=subject,
+        text=text,
+        html=body,
+        to=job.recipient.email,
+        **email_sender(),
+    )
 
 
 @shared_task(bind=True, max_retries=MAX_DELIVERY_ATTEMPTS - 1)

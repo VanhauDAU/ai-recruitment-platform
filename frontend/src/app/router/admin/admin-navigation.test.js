@@ -18,7 +18,7 @@ function tree(isSuperuser = false) {
 
 const leaves = (nodes) => flattenAdminNavigation(nodes)
 const leafKeys = (nodes) => leaves(nodes).map((leaf) => leaf.key)
-const SUPERUSER_ONLY = ['settings']
+const SUPERUSER_ONLY = ['settings', 'email']
 const active = (pathname, search = '', nodes = tree(true)) => (
   findActiveAdminNavigation(nodes, pathname, search)?.key
 )
@@ -62,10 +62,10 @@ describe('admin navigation tree', () => {
     })
   })
 
-  it('keeps the sidebar to the dashboard, five groups, security and settings', () => {
+  it('keeps the sidebar to the dashboard, five groups, security, email and settings', () => {
     const nodes = tree(true)
     expect(nodes.map((node) => node.key))
-      .toEqual(['dashboard', 'queues', 'jobs', 'businesses', 'users', 'content', 'security', 'settings'])
+      .toEqual(['dashboard', 'queues', 'jobs', 'businesses', 'users', 'content', 'security', 'email', 'settings'])
     nodes.filter((node) => node.children).forEach((node) => expect(node.children.length).toBeGreaterThan(0))
     expect(nodes.find((node) => node.key === 'settings')).toMatchObject({ href: '/quan-tri/cau-hinh' })
   })

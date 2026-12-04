@@ -10,16 +10,18 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
+from apps.employers.models import EmployerNotification
 from apps.employers.selectors import email_company_card
-from apps.jobs.models import Job, JobApplicationContact
+from apps.employers.services import emit_employer_event
+from apps.jobs.models import Job
 from apps.sitecontent.selectors import business_emails_enabled, email_sender, render_message_email
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
-from common.portal_paths import employer_app_url
+from common.portal_paths import employer_app_path
 
 from ..models import Application, ApplicationStatusHistory
 from .policy import auto_rejection_email_grace, auto_rejection_min_notice
-from .reminders import reminder_recipients
+from .reminders import REMINDER_AUTO_REJECTION, reminder_recipients
 from .status import (
     notify_candidate_of_status,
 )
@@ -65,7 +67,11 @@ def _render_candidate_body(application):
 
 
 def send_due_application_reminders(*, now=None, batch_size=200):
-    """Send one recruiter reminder per job for applications entering their grace window."""
+    """Báo NTD (chuông) một lần mỗi tin khi hồ sơ bước vào khoảng sắp tự từ chối.
+
+    Email đi trong bản tổng hợp hằng ngày (``reminder_digest``) nếu chuông chưa đọc,
+    nên NTD có nhiều tin không nhận nhiều email.
+    """
     now = now or timezone.now()
     due = list(
         Application.objects.filter(
@@ -75,68 +81,43 @@ def send_due_application_reminders(*, now=None, batch_size=200):
             auto_rejection_reminder_sent_at__isnull=True,
         )
         .select_related('job', 'job__posted_by', 'job__company')
-        .prefetch_related('job__application_contact__emails')
         .order_by('job_id', 'applied_at', 'pk')[:batch_size]
     )
     by_job = defaultdict(list)
     for application in due:
         by_job[application.job_id].append(application)
 
-    sent = 0
     for applications in by_job.values():
         job = applications[0].job
-        try:
-            recipients = [item.email for item in job.application_contact.emails.all()]
-        except JobApplicationContact.DoesNotExist:
-            recipients = []
-        # Người đăng tin đã rời công ty hay bị khóa thì cảnh báo đi tới owner (ADR-0043).
-        recipients = list(
-            dict.fromkeys(recipients or [user.email for user in reminder_recipients(job)])
-        )
         count = len(applications)
-        action_url = employer_app_url(f'/ho-so-ung-tuyen?job={job.public_id}')
-        # Contact addresses may not be accounts; the job's poster sets the language.
-        with recipient_language(job.posted_by):
-            body = ngettext(
-                '%(count)s hồ sơ ứng tuyển vị trí %(job)s sẽ tự động chuyển sang “Không phù hợp” '
-                'trong vòng 3 ngày nếu bạn chưa đưa ra quyết định.',
-                '%(count)s hồ sơ ứng tuyển vị trí %(job)s sẽ tự động chuyển sang “Không phù hợp” '
-                'trong vòng 3 ngày nếu bạn chưa đưa ra quyết định.',
-                count,
-            ) % {'count': count, 'job': job.title}
-            subject = _('Nhắc xử lý hồ sơ ứng tuyển — %(job)s') % {'job': job.title}
-            text, html = render_message_email(
-                _('%(body)s\n\nXem hồ sơ: %(url)s') % {'body': body, 'url': action_url},
-                title=subject,
-                header_label=_('Nhà tuyển dụng'),
-                home_url=employer_app_url('/tong-quan'),
-                preheader=body,
-                heading=_('Hồ sơ sắp tự động chuyển sang “Không phù hợp”'),
-                greeting=_('Xin chào nhà tuyển dụng %(company)s,')
-                % {'company': job.company.company_name},
-                paragraphs=[body],
-                details=[(_('Vị trí'), job.title), (_('Số hồ sơ chưa xử lý'), count)],
-                action_url=action_url,
-                action_label=_('Xem hồ sơ ứng tuyển'),
-                notes=[
-                    _(
-                        'Tắt tự động từ chối trong phần cài đặt của tin tuyển dụng nếu bạn cần thêm thời gian.'
-                    )
-                ],
-            )
-        # Admin tắt email nghiệp vụ thì vẫn đánh dấu đã nhắc để không gửi bù hàng loạt khi bật lại.
-        if business_emails_enabled():
-            for recipient in recipients:
-                send_html_email(
-                    subject=subject, text=text, html=html, to=recipient, **email_sender()
-                )
         application_ids = [application.pk for application in applications]
-        Application.objects.filter(
-            pk__in=application_ids,
-            auto_rejection_reminder_sent_at__isnull=True,
-        ).update(auto_rejection_reminder_sent_at=now)
-        sent += count
-    return sent
+        with transaction.atomic():
+            # Người đăng tin đã rời công ty hay bị khóa thì chuông tới owner (ADR-0043).
+            for recipient in reminder_recipients(job):
+                with recipient_language(recipient):
+                    message = ngettext(
+                        '%(count)s hồ sơ vị trí %(job)s sẽ tự động chuyển sang “Không phù hợp” '
+                        'nếu bạn chưa đưa ra quyết định.',
+                        '%(count)s hồ sơ vị trí %(job)s sẽ tự động chuyển sang “Không phù hợp” '
+                        'nếu bạn chưa đưa ra quyết định.',
+                        count,
+                    ) % {'count': count, 'job': job.title}
+                emit_employer_event(
+                    recipient=recipient,
+                    event_type=EmployerNotification.EventType.APPLICATION_AWAITING_REPLY,
+                    dedupe_key=(
+                        f'auto-rejection-soon:{min(application_ids)}:{max(application_ids)}'
+                    ),
+                    message=message,
+                    subject_public_id=job.public_id,
+                    metadata={'job_public_id': job.public_id, 'reminder': REMINDER_AUTO_REJECTION},
+                    action_path=employer_app_path(f'/ho-so-ung-tuyen?job={job.public_id}'),
+                )
+            Application.objects.filter(
+                pk__in=application_ids,
+                auto_rejection_reminder_sent_at__isnull=True,
+            ).update(auto_rejection_reminder_sent_at=now)
+    return len(due)
 
 
 def reject_due_applications(*, now=None, batch_size=200):
@@ -234,6 +215,8 @@ def send_due_auto_rejection_emails(*, now=None, batch_size=200):
             )
         if business_emails_enabled():
             send_html_email(
+                kind='auto_rejection_result',
+                priority=EmailPriority.TRANSACTIONAL,
                 subject=subject,
                 text=text,
                 html=html,

@@ -25,6 +25,7 @@ from .banners import (
     AdminBannerReorderView,
     BannerListView,
 )
+from .email_delivery import AdminEmailDeliveryOverviewView
 from .settings import (
     AdminSettingUploadView,
     AdminSiteSettingHistoryView,
@@ -42,6 +43,7 @@ __all__ = [
     'AnnouncementInboxView',
     'AnnouncementStateView',
     'AdminAnnouncementArchiveView',
+    'AdminEmailDeliveryOverviewView',
     'AdminAnnouncementBackgroundUploadView',
     'AdminAnnouncementDetailView',
     'AdminAnnouncementDuplicateView',

@@ -10,6 +10,84 @@ msgstr ""
 msgid "Hệ thống đang bảo trì, vui lòng quay lại sau."
 msgstr "We are under maintenance. Please come back later."
 
+msgid "Xác thực email"
+msgstr "Email verification"
+
+msgid "Báo đổi email"
+msgstr "Email change notice"
+
+msgid "Báo trạng thái tài khoản"
+msgstr "Account status notice"
+
+msgid "Đặt lại mật khẩu"
+msgstr "Password reset"
+
+msgid "Mã đặt mật khẩu"
+msgstr "Password setup code"
+
+msgid "Đăng nhập thiết bị mới"
+msgstr "New device sign-in"
+
+msgid "Lời mời quản trị"
+msgstr "Admin invitation"
+
+msgid "Chào mừng"
+msgstr "Welcome"
+
+msgid "Kết quả xác thực NTD"
+msgstr "Employer verification result"
+
+msgid "Thông báo ứng viên"
+msgstr "Candidate notification"
+
+msgid "Kết quả tự từ chối"
+msgstr "Auto-rejection result"
+
+msgid "Mời đánh giá ứng viên"
+msgstr "Candidate review invitation"
+
+msgid "Nhắc đánh giá ứng viên"
+msgstr "Candidate review reminder"
+
+msgid "Hồ sơ ứng tuyển mới"
+msgstr "New application"
+
+msgid "Nhắc NTD tổng hợp hằng ngày"
+msgstr "Daily recruiter reminder digest"
+
+msgid "Lịch phỏng vấn"
+msgstr "Interview schedule"
+
+msgid "Tin nhắn chưa đọc"
+msgstr "Unread messages"
+
+msgid "Gợi ý việc làm"
+msgstr "Job suggestions"
+
+msgid "Báo cáo tuần chiến dịch"
+msgstr "Campaign weekly report"
+
+msgid "Quan trọng"
+msgstr "Critical"
+
+msgid "Giao dịch"
+msgstr "Transactional"
+
+msgid "Hàng loạt"
+msgstr "Bulk"
+
+msgid "Đã gửi"
+msgstr "Sent"
+
+msgid "Bỏ qua"
+msgstr "Skipped"
+
+msgid "Hoãn"
+msgstr "Deferred"
+
+msgid "Lỗi"
+msgstr "Failed"
+
 msgid "Chọn công ty cho slide nhà tuyển dụng."
 msgstr "Choose a company for the employer slide."
 

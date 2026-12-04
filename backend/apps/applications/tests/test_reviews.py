@@ -100,6 +100,18 @@ class ApplicationReviewLinkTests(APITestCase):
         listing = self.client.get(self.url('recruiter-application-review-links'))
         self.assertIsNone(listing.data[0]['url'])
 
+    def test_the_candidate_cannot_be_invited_by_email(self):
+        self.application.contact_email = 'binh.work@example.com'
+        self.application.save(update_fields=['contact_email'])
+        for email in ('Review-Candidate@example.com', 'binh.work@example.com'):
+            response = self.client.post(
+                self.url('recruiter-application-review-links'),
+                {'reviewer_name': 'Bình', 'email': email},
+                format='json',
+            )
+            self.assertEqual(response.status_code, 400, email)
+        self.assertFalse(ApplicationReviewLink.objects.exists())
+
     def test_legacy_long_token_still_opens(self):
         from ..services.reviews import _derived_token, _token_hash, link_token
 

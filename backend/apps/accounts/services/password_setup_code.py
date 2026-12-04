@@ -110,7 +110,9 @@ def send_code_email(user, *, expected_email, expected_auth_revision):
     code = issue_code(user)
     with recipient_language(user):
         subject, text, html = _content(user, code)
-    send_html_email(subject=subject, text=text, html=html, to=user.email)
+    send_html_email(
+        kind='password_setup_code', subject=subject, text=text, html=html, to=user.email
+    )
     return True
 
 

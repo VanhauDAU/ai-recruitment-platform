@@ -25,7 +25,7 @@ from apps.sitecontent.selectors import (
     email_sender,
     render_email,
 )
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path
 from common.vietnam_time import vietnam_now
@@ -364,6 +364,13 @@ def _portal_context(user):
     }
 
 
+# Template email → mức ưu tiên khi ngân sách email trong ngày cạn dần (mã loại = tên template).
+_EMAIL_PRIORITY = {
+    'interview_calendar': EmailPriority.TRANSACTIONAL,
+    'unread_messages': EmailPriority.BULK,
+}
+
+
 def _send(recipient, subject, template, context, attachment=None, company=None):
     """``company``: thẻ công ty khi gửi ứng viên thay mặt nhà tuyển dụng (tên người gửi + logo)."""
     with recipient_language(recipient):
@@ -377,7 +384,9 @@ def _send(recipient, subject, template, context, attachment=None, company=None):
         }
         text = render_email(f'messaging/email/{template}.txt', context)
         html = render_email(f'messaging/email/{template}.html', context)
-        send_html_email(
+        return send_html_email(
+            kind=template,
+            priority=_EMAIL_PRIORITY[template],
             subject=f'{subject} · {brand["site_name"]}',
             text=text,
             html=html,
@@ -423,7 +432,7 @@ def send_interview_calendar(interview, *, cancelled=False, recipient_ids=None):
                 if cancelled
                 else _('Lịch phỏng vấn vị trí %(job)s')
             ) % {'job': conversation.job.title}
-        _send(
+        if _send(
             user,
             subject,
             'interview_calendar',
@@ -438,8 +447,8 @@ def send_interview_calendar(interview, *, cancelled=False, recipient_ids=None):
             },
             attachment=ics,
             company=_candidate_company(conversation, role),
-        )
-        sent += 1
+        ):
+            sent += 1
     return sent
 
 
@@ -456,7 +465,7 @@ def send_unread_digest(conversation, role, user, unread):
             'count': unread,
             'sender': sender,
         }
-    _send(
+    return _send(
         user,
         subject,
         'unread_messages',
@@ -468,4 +477,3 @@ def send_unread_digest(conversation, role, user, unread):
         },
         company=_candidate_company(conversation, role),
     )
-    return True

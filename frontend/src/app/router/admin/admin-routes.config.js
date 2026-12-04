@@ -204,6 +204,14 @@ export const ADMIN_ROUTES = [
     showInNav: false,
   },
   {
+    id: 'emailDelivery',
+    segment: '/email',
+    lazyKey: 'AdminEmailDeliveryPage',
+    title: 'Email',
+    requireSuperuser: true,
+    showInNav: true,
+  },
+  {
     id: 'settings',
     segment: '/cau-hinh',
     lazyKey: 'AdminSettingsPage',

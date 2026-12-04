@@ -71,6 +71,8 @@ CACHES = {
     },
 }
 EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
+# Fixture dùng @example.com và đọc mail.outbox; test riêng bật lại bằng override_settings.
+EMAIL_SKIP_RESERVED_DOMAINS = False
 # Tests never call Meta, whatever a developer's local .env selects.
 CAMPAIGN_SOCIAL_LIVE_NETWORKS = []
 CELERY_TASK_ALWAYS_EAGER = True

@@ -7,6 +7,7 @@ export const AdminCompaniesPage = lazy(() => import('@/pages/admin/companies/Com
 export const AdminCompanyDetailPage = lazy(() => import('@/pages/admin/companies/CompanyDetail'))
 export const AdminSettingsPage = lazy(() => import('@/pages/admin/settings/Settings'))
 export const AdminSecurityCenterPage = lazy(() => import('@/pages/admin/security/SecurityCenter'))
+export const AdminEmailDeliveryPage = lazy(() => import('@/pages/admin/email/EmailDelivery'))
 export const AdminCvOverviewPage = lazy(() => import('@/pages/admin/cvs/CvOverview'))
 export const AdminCvTemplatesPage = lazy(() => import('@/pages/admin/cvs/CvTemplates'))
 export const AdminCvTemplateEditorPage = lazy(() => import('@/pages/admin/cvs/CvTemplateEditor'))
@@ -41,6 +42,7 @@ export const ADMIN_PAGE_BY_KEY = {
   AdminCompanyDetailPage,
   AdminSettingsPage,
   AdminSecurityCenterPage,
+  AdminEmailDeliveryPage,
   AdminCvOverviewPage,
   AdminCvTemplatesPage,
   AdminCvTemplateEditorPage,

@@ -116,6 +116,8 @@ AUTH_EMAIL_JOB_RETENTION_DAYS = config('AUTH_EMAIL_JOB_RETENTION_DAYS', default=
 # Sự kiện bảo mật (đăng nhập, throttle…) và nhật ký quản trị (ADR-0037).
 SECURITY_EVENT_RETENTION_DAYS = config('SECURITY_EVENT_RETENTION_DAYS', default=180, cast=int)
 ADMIN_AUDIT_RETENTION_DAYS = config('ADMIN_AUDIT_RETENTION_DAYS', default=730, cast=int)
+# Nhật ký gửi email (apps.sitecontent EmailDelivery): đủ xem xu hướng và tra lỗi gần đây.
+EMAIL_DELIVERY_RETENTION_DAYS = config('EMAIL_DELIVERY_RETENTION_DAYS', default=30, cast=int)
 EMPLOYER_DOMAIN_DNS_TIMEOUT_SECONDS = config(
     'EMPLOYER_DOMAIN_DNS_TIMEOUT_SECONDS', default=3.0, cast=float
 )
@@ -165,6 +167,12 @@ CELERY_BEAT_SCHEDULE = {
     },
     'send-interview-decision-reminders': {
         'task': 'apps.applications.tasks.send_interview_decision_reminders',
+        **_every(3600),
+    },
+    # Email tổng hợp nhắc NTD: chạy mỗi giờ, chỉ gửi sau giờ cấu hình
+    # (recruiter_reminder_digest_hour), mỗi người nhận tối đa một email mỗi ngày.
+    'send-recruiter-reminder-digests': {
+        'task': 'apps.applications.tasks.send_recruiter_reminder_digests',
         **_every(3600),
     },
     # Huy hiệu Sấm Chớp (ADR-0027): đo lại mức phản hồi của NTD và nhãn trên tin.
@@ -293,6 +301,10 @@ CELERY_BEAT_SCHEDULE = {
     'purge-expired-security-events': {
         'task': 'apps.security.tasks.maintenance.purge_expired_security_events',
         **_daily(2, 45),
+    },
+    'purge-expired-email-delivery-log': {
+        'task': 'apps.sitecontent.tasks.email_delivery.purge_expired_email_delivery_log',
+        **_daily(2, 55),
     },
     'purge-expired-admin-audit-logs': {
         'task': 'apps.accounts.tasks.maintenance.purge_expired_admin_audit_logs',

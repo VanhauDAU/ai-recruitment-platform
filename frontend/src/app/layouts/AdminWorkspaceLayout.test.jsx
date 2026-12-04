@@ -124,8 +124,8 @@ describe('AdminWorkspaceLayout', () => {
     await sidebar().findByRole('button', { name: /Cần xử lý/ })
     const rows = [...screen.getByTestId('workspace-sidebar').querySelector('.ds-nav').children]
     const kinds = rows.map((row) => (row.getAttribute('role') === 'separator' ? '|' : row.querySelector('[aria-expanded]') ? 'G' : 'L'))
-    // Tổng quan + Cần xử lý | bốn nhóm dữ liệu liền nhau | Bảo mật và Cấu hình.
-    expect(kinds.join('')).toBe('LG|GGGG|LL')
+    // Tổng quan + Cần xử lý | bốn nhóm dữ liệu liền nhau | Bảo mật, Email và Cấu hình.
+    expect(kinds.join('')).toBe('LG|GGGG|LLL')
   })
 
   it('hides the queue group when nothing is waiting', async () => {

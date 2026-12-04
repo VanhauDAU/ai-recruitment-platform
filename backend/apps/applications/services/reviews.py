@@ -31,7 +31,7 @@ from apps.sitecontent.selectors import (
     email_sender,
     render_email,
 )
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path, employer_marketing_path, employer_marketing_url
 from common.vietnam_time import vietnam_now
@@ -207,6 +207,31 @@ def _invited_colleagues(actor, public_ids, interview):
     return users
 
 
+def _outside_colleague(application, actor, outside):
+    """``public_id`` của đồng nghiệp có email người ngoài vừa nhập (nếu có).
+
+    Mời qua email như người ngoài thì đồng nghiệp không nhận thông báo trong ProCV, không
+    được dùng lại link còn hạn, và người phỏng vấn của vòng lọt qua kiểm tra. Email của
+    ứng viên bị từ chối: ứng viên không đọc phiếu chấm hồ sơ của chính mình.
+    """
+    email = ((outside or {}).get('email') or '').strip()
+    if not email:
+        return None
+    candidate = application.candidate
+    if email.lower() in {
+        (value or '').lower() for value in (candidate.email, application.contact_email)
+    }:
+        raise ReviewLinkRejected(
+            _('Email này là của ứng viên, không mời ứng viên đánh giá chính mình.')
+        )
+    return (
+        company_colleagues(actor)
+        .filter(email__iexact=email)
+        .values_list('public_id', flat=True)
+        .first()
+    )
+
+
 @transaction.atomic
 def invite_reviewers(
     application,
@@ -221,8 +246,14 @@ def invite_reviewers(
     """Một lần mời: đồng nghiệp (``public_id``) và/hoặc một người ngoài (``{name, email}``).
 
     Trả ``[(link, raw_token, created)]``; đồng nghiệp đã có link còn hiệu lực cho cùng mục
-    tiêu thì nhận lại link đó (không gửi thông báo lần nữa).
+    tiêu thì nhận lại link đó (không gửi thông báo lần nữa). Người ngoài mang email của
+    một đồng nghiệp được mời như đồng nghiệp đó.
     """
+    colleagues = list(colleagues or [])
+    colleague = _outside_colleague(application, actor, outside)
+    if colleague:
+        colleagues.append(colleague)
+        outside = None
     if not colleagues and not outside:
         raise ReviewLinkRejected(_('Hãy chọn người nhận.'))
     shared = {
@@ -332,13 +363,18 @@ def send_review_link_email(link_id, *, reminder=False):
             )
             % {'site': brand['site_name']},
         }
-        send_html_email(
+        delivered = send_html_email(
+            kind='review_invitation_reminder' if reminder else 'review_invitation',
+            priority=EmailPriority.BULK if reminder else EmailPriority.TRANSACTIONAL,
             subject=f'{title} · {brand["site_name"]}',
             text=render_email('applications/email/review_invitation.txt', context),
             html=render_email('applications/email/review_invitation.html', context),
             to=link.email,
             **email_sender(),
         )
+    # Địa chỉ không định tuyến được (vd @demo.local): không đóng dấu như đã gửi.
+    if not delivered:
+        return False
     stamp = 'reminded_at' if reminder else 'emailed_at'
     ApplicationReviewLink.objects.filter(pk=link.pk).update(**{stamp: timezone.now()})
     return True

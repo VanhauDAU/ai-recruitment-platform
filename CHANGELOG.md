@@ -8,6 +8,40 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — Nhật ký gửi email, ngân sách theo mức ưu tiên và trang admin Email
+
+- **Nhật ký tập trung** `EmailDelivery` (`apps.sitecontent`): mỗi lần gọi `send_html_email` ghi một dòng gồm loại (`kind`), mức ưu tiên (`critical`/`transactional`/`bulk`), tên miền người nhận (không lưu địa chỉ), trạng thái (`sent`/`skipped`/`deferred`/`failed`) và lý do/lỗi (đã che địa chỉ email). `common.email` chỉ định nghĩa hằng và chỗ cắm hook (`DeliveryHooks`); `apps.sitecontent` đăng ký hook ở `ready()`. Beat `purge-expired-email-delivery-log` (02:55) xóa dòng cũ hơn `EMAIL_DELIVERY_RETENTION_DAYS` (mặc định 30 ngày).
+- **`send_html_email` bắt buộc `kind=` và `priority=`**: mọi nơi gọi đã được gắn (OTP/mật khẩu/xác thực/bảo mật là `critical`; lịch phỏng vấn, mời đánh giá, kết quả hồ sơ, hồ sơ mới là `transactional`; nhắc, gợi ý việc làm, báo cáo tuần, chào mừng là `bulk`).
+- **Ngân sách gửi** `email_daily_budget` (nhóm Email, mặc định 100 theo Resend Free; 0 = không giới hạn): đếm email đã gửi trong 24 giờ qua; từ 60% hoãn email `bulk`, từ 90% hoãn email `transactional`; `critical` luôn gửi. Email bị hoãn trả `False` như địa chỉ không định tuyến được, nên nơi gọi không đóng dấu "đã gửi".
+- **Nhà cung cấp báo hết hạn mức (550 … quota)**: không raise để task retry ngay; ghi `failed`, tạm hoãn email không quan trọng 1 giờ và gửi một cảnh báo Telegram mỗi ngày qua kênh Trung tâm bảo mật (`SECURITY_TELEGRAM_CHAT_ID`).
+- **Trang quản trị `/quan-tri/email`** (superuser, mục Hệ thống): thẻ "Hôm nay X/100" kèm thanh ngân sách, số hoãn/bỏ qua/lỗi 24 giờ, biểu đồ 7 ngày theo trạng thái, bảng theo loại email và lỗi/hoãn gần nhất, nút sang Cấu hình > Email. API `GET /api/admin/site/email-deliveries/overview/`.
+- **Lý do**: tối 04/12 hơn 160 email nhắc NTD demo làm cạn hạn mức Resend, email mời đánh giá và lịch phỏng vấn lỗi 550 mà không ai biết, và không có chỗ nào đếm được số email đã gửi.
+
+#### Fixed — Tab "Đánh giá" ẩn vòng đã mời người chấm nhưng chưa diễn ra
+
+- Tab chỉ hiện một vòng khi vòng đã xong hoặc đã có phiếu. Vì vậy vừa mời người chấm cho một vòng sắp tới thì cả hàng của vòng (và các link trong "Chi tiết") biến mất, dù link vẫn mở được. API bảng đánh giá của hồ sơ trả thêm `invited_rounds` (các vòng còn link chưa thu hồi, chưa hết hạn), và tab hiện cả những vòng này (`isReviewStage`).
+
+#### Changed — Email nhắc nhà tuyển dụng gom thành một email mỗi ngày
+
+- **Chuông giữ nguyên, email gom lại.** Nhắc chờ kết quả phỏng vấn và nhắc hồ sơ sắp tự động chuyển "Không phù hợp" chỉ tạo chuông `application_awaiting_reply` (metadata `reminder`, `job_public_id`) và đóng dấu `decision_reminder_sent_at` / `auto_rejection_reminder_sent_at` như cũ; không gửi email ngay nữa. Nhắc sắp tự từ chối trước đây chỉ có email, nay có thêm chuông.
+- **Task beat `send_recruiter_reminder_digests`** (mỗi giờ; gửi sau giờ cấu hình `recruiter_reminder_digest_hour`, mặc định 08:00 giờ Việt Nam): mỗi người nhận còn chuông nhắc **chưa đọc** trong 24 giờ trước mốc gửi nhận MỘT email, liệt kê theo tin số ứng viên chờ kết quả phỏng vấn và số hồ sơ sắp tự từ chối kèm hạn sớm nhất. Số liệu đọc lại lúc gửi nên tin đã xử lý xong không hiện. Đã đọc chuông hoặc tắt cờ thì không gửi; `reminder_digest_sent_at` bảo đảm tối đa một email mỗi ngày, lượt lỡ vì deploy được bù trong ngày. Query phẳng theo số người nhận và số tin.
+- **Cờ mới `recruiter_reminder_email`** (mặc định bật) trong `EmployerNotificationPreference` và trang cài đặt thông báo NTD ("Nhắc việc hằng ngày").
+- **Gỡ** task `send_interview_decision_email`, template `interview_result_pending.*` và email nhắc tự từ chối theo từng tin. Email tổng hợp gửi tới email tài khoản của người nhận nhắc (`reminder_recipients`), không còn tới địa chỉ nhận hồ sơ của tin.
+- **Lý do**: Resend Free 100 email/ngày cạn ngày 04/12. Trước đây NTD có N tin nhận N email mỗi lượt nhắc: 03/12 khoảng 133 email nhắc kết quả phỏng vấn + 38 nhắc tự từ chối, 04/12 khoảng 103 + 31. Nay mỗi NTD tối đa một email mỗi ngày.
+
+#### Changed — Hộp thoại "Mời đánh giá": ô email và lời nhắn thông minh hơn
+
+- **Nhận ra đồng nghiệp.** Email người ngoài trùng một đồng nghiệp trên ProCV thì hiện "… đã có tài khoản ProCV" kèm nút *Mời như đồng nghiệp* (nhận thông báo trong app, dùng lại link còn hạn). Backend cũng tự chuyển sang mời như đồng nghiệp. Nếu đó là người phỏng vấn của vòng thì từ chối, vì người này chấm ngay trong ProCV.
+- **Chặn email của ứng viên** (email tài khoản hoặc email liên hệ của hồ sơ): ứng viên không được mời đánh giá chính mình.
+- **Gợi ý sửa tên miền gõ sai** (`gmial.com` → `gmail.com`, kể cả tên miền công ty lấy từ email đồng nghiệp). Không gợi ý về tên miền có nhãn đầu ngắn để tránh nhầm với tên miền thật (`ftu.edu.vn`).
+- **Dán `Tên <email>`** chép từ hộp thư vào ô tên hoặc ô email thì tự tách ra điền cả hai ô.
+- **Lời nhắn tự soạn** theo người nhận (đồng nghiệp gọi tên, người ngoài giữ cách xưng "anh Minh"), ứng viên, vị trí và mục đánh giá (hồ sơ, hoặc vòng kèm giờ). Lời nhắn tự cập nhật cho đến khi người dùng tự sửa; có nút *Dùng lại lời nhắn gợi ý*.
+#### Fixed — Không gửi email tới tên miền dành riêng
+
+- **`send_html_email` bỏ qua địa chỉ không định tuyến được**: TLD `.local`, `.test`, `.example`, `.invalid`, `.localhost` và `example.com/.net/.org` (RFC 2606/6761/6762). Hàm thuần `common.email.is_undeliverable_address`; bỏ qua thì ghi log INFO và trả `False`, gửi được trả `True`. Cờ `EMAIL_SKIP_RESERVED_DOMAINS` bật mặc định, tắt trong settings test vì fixture dùng `@example.com`.
+- **Lý do**: DB production nạp dữ liệu demo có ~150 tài khoản `@demo.local`. Trong 24 giờ beat gửi ~125 email nhắc kết quả phỏng vấn, 34 nhắc tự từ chối và 20 thông báo ứng viên tới các địa chỉ này; chúng bị dội lại và làm cạn hạn mức ngày của Resend, nên tối 04/12 email "Mời đánh giá" và lịch phỏng vấn tới người thật đều lỗi `550 daily email sending quota`.
+- **Nơi gọi**: thông báo ứng viên bị bỏ qua chuyển `SKIPPED` (không retry, không ghi `email_sent_at`); link mời đánh giá không đóng dấu `emailed_at`/`reminded_at`; số email đếm được của hồ sơ mới, nhắc kết quả phỏng vấn, lịch phỏng vấn và tin nhắn chưa đọc chỉ tính email thật sự gửi. Các hàng đợi khác (nhắc tự từ chối, bản tin việc làm, kết quả xác thực NTD) vẫn đóng dấu đã xử lý để beat không chọn lại.
+
 #### Changed — Làm lại toàn bộ email gửi đi theo một layout chung
 
 - **Một layout cho mọi email** (`sitecontent/templates/emails/`): header có logo và nhãn loại email, thân thư căn lề thống nhất, chữ ký "Trân trọng, Đội ngũ ProCV", chân thư đủ tên site, slogan, địa chỉ, hotline, email hỗ trợ, website, mạng xã hội, lý do nhận email (kèm link quản lý thông báo khi có) và bản quyền. Ít màu: chỉ viền trên và nút dùng màu thương hiệu, còn lại là thang xám; hộp cảnh báo bảo mật có vạch đỏ.
