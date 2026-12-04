@@ -18,6 +18,7 @@ export default function EmployerInterviewCalendar() {
         calendar={calendar}
         onOpenApplication={(interview) => drawer.openApplication({ public_id: interview.application_public_id }, 'interviews')}
         onSchedule={(application, options) => scheduler.schedule(application, options)}
+        onScheduleMany={scheduler.scheduleMany}
         renderCv={(interview) => (
           <InterviewCvPanel applicationId={interview.application_public_id} candidateName={interview.candidate?.name || ''} />
         )}

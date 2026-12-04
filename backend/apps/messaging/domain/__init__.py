@@ -2,6 +2,7 @@
 
 from .rules import (
     INTERVIEW_ACTIONS,
+    MAX_BATCH_INTERVIEWS,
     MAX_BODY_CHARS,
     MAX_CALENDAR_RANGE_DAYS,
     MAX_INTERVIEWERS,
@@ -23,6 +24,7 @@ from .rules import (
 
 __all__ = [
     'INTERVIEW_ACTIONS',
+    'MAX_BATCH_INTERVIEWS',
     'MAX_BODY_CHARS',
     'MAX_CALENDAR_RANGE_DAYS',
     'MAX_INTERVIEWERS',

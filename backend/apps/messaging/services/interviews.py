@@ -7,7 +7,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import APIException, NotFound, ValidationError
 
 from apps.applications.models import Application, ApplicationReviewLink
 from apps.applications.services import (
@@ -237,6 +237,38 @@ def schedule_interview_for_application(recruiter, application_public_id, data):
     conversation = lock_conversation(recruiter, Role.RECRUITER, conversation.public_id)
     message = _propose(recruiter, conversation, data)
     return message.interview
+
+
+def _error_text(error):
+    """Câu lỗi đầu tiên của một lỗi DRF (chi tiết có thể là chuỗi, danh sách hoặc dict)."""
+    detail = error.detail
+    while isinstance(detail, dict | list) and detail:
+        detail = next(iter(detail.values())) if isinstance(detail, dict) else detail[0]
+    return str(detail or error)
+
+
+def schedule_interviews_for_applications(recruiter, slots, data):
+    """Đặt lịch cho nhiều hồ sơ một lần (trang lịch): ``slots`` là ``[(hồ sơ, giờ bắt đầu)]``,
+    ``data`` là phần chung (thời lượng, hình thức, nơi/link, người phỏng vấn, ghi chú).
+
+    Mỗi hồ sơ một giao dịch riêng như đặt lẻ: hồ sơ lỗi (đã có kết quả, trùng giờ, bị chặn…)
+    không kéo hồ sơ khác theo. Phần chung sai thì báo một lần, chưa gửi gì.
+    Trả ``[(mã hồ sơ, buổi hẹn hoặc None, câu lỗi hoặc '')]`` theo thứ tự gửi lên.
+    """
+    ensure_recruiter_candidate_data_access(recruiter)
+    _validate_place(data['mode'], data.get('location'), data.get('meeting_url'))
+    eligible_colleagues(recruiter, data.get('interviewers'))
+    results = []
+    for application_public_id, starts_at in slots:
+        try:
+            interview = schedule_interview_for_application(
+                recruiter, application_public_id, {**data, 'starts_at': starts_at}
+            )
+        except APIException as error:
+            results.append((application_public_id, None, _error_text(error)))
+        else:
+            results.append((application_public_id, interview, ''))
+    return results
 
 
 def _locked_interview(public_id, **owner):

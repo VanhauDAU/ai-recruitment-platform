@@ -45,6 +45,8 @@ class ApplicationSerializer(serializers.ModelSerializer):
     ai_match_level = serializers.CharField(read_only=True, default=None, allow_null=True)
     ai_match_status = serializers.SerializerMethodField()
     next_interview = serializers.SerializerMethodField()
+    # Nơi làm mong muốn ứng viên chọn khi nộp (đã prefetch ở danh sách).
+    preferred_location_names = serializers.SerializerMethodField()
 
     class Meta:
         model = Application
@@ -65,6 +67,8 @@ class ApplicationSerializer(serializers.ModelSerializer):
             'submitted_cv_title',
             'submitted_cv_source',
             'cover_letter',
+            'contact_phone',
+            'preferred_location_names',
             'campaign_channel_label',
             'acquisition_channel',
             'status',
@@ -104,6 +108,9 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
     def get_next_interview(self, obj) -> dict | None:
         return next_interview_of(obj)
+
+    def get_preferred_location_names(self, obj) -> list[str]:
+        return [location.name for location in obj.preferred_locations.all()]
 
     def get_candidate_account_restricted(self, obj) -> bool:
         return not is_account_accessible(obj.candidate)

@@ -23,10 +23,11 @@ const TILES = [
  * Lịch phỏng vấn của NTD: ô số liệu (bấm để lọc), thanh công cụ, danh sách theo ngày hoặc
  * lịch tháng. Bấm một buổi: người tổ chức mở Sheet hồ sơ (`onOpenApplication`, do trang
  * ghép); đồng nghiệp/owner xem bản chỉ đọc, người PV/người chấm kèm CV (`renderCv`, do
- * trang ghép). `onSchedule(application, { initialDate })` mở form đặt lịch; bấm một ngày trên
- * lịch tháng rồi "Đặt lịch ngày này" chọn hồ sơ và mở form với ngày đó.
+ * trang ghép). `onSchedule(application, { initialDate })` mở form đặt lịch cho một hồ sơ,
+ * `onScheduleMany(applications, { initialDate })` cho nhiều hồ sơ; bấm một ngày trên lịch
+ * tháng rồi "Đặt lịch ngày này" chọn hồ sơ và mở form với ngày đó.
  */
-export default function InterviewCalendar({ calendar, onOpenApplication, onSchedule, renderCv }) {
+export default function InterviewCalendar({ calendar, onOpenApplication, onSchedule, onScheduleMany, renderCv }) {
   // `null` đóng; `{ date: '' }` đặt lịch bất kỳ; `{ date: 'YYYY-MM-DD' }` theo ngày trên lịch tháng.
   const [picking, setPicking] = useState(null)
   const [quick, setQuick] = useState(null)
@@ -129,9 +130,11 @@ export default function InterviewCalendar({ calendar, onOpenApplication, onSched
           <SchedulePicker
             dateLabel={picking.date && new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', day: '2-digit', month: '2-digit' }).format(new Date(`${picking.date}T00:00:00`))}
             onClose={() => setPicking(null)}
-            onPick={(application) => {
+            onPick={(applications) => {
               setPicking(null)
-              onSchedule(application, { initialDate: picking.date })
+              const options = { initialDate: picking.date }
+              if (applications.length === 1 || !onScheduleMany) onSchedule(applications[0], options)
+              else onScheduleMany(applications, options)
             }}
           />
         )}

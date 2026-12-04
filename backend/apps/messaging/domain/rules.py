@@ -52,6 +52,8 @@ def message_preview(body):
 
 
 MAX_INTERVIEWERS = 10
+# Đặt lịch hàng loạt từ trang lịch: số hồ sơ tối đa trong một lần gửi.
+MAX_BATCH_INTERVIEWS = 20
 # Lịch trang lịch phỏng vấn đọc một lần tối đa chừng này ngày (đủ một quý).
 MAX_CALENDAR_RANGE_DAYS = 92
 

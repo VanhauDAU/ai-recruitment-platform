@@ -1,4 +1,5 @@
 from .inputs import (
+    ApplicationInterviewBatchSerializer,
     ApplicationInterviewCreateSerializer,
     BlockSerializer,
     CandidateInterviewQuerySerializer,
@@ -22,6 +23,7 @@ from .inputs import (
 )
 
 __all__ = [
+    'ApplicationInterviewBatchSerializer',
     'ApplicationInterviewCreateSerializer',
     'BlockSerializer',
     'CandidateInterviewQuerySerializer',

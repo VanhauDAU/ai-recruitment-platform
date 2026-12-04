@@ -126,6 +126,12 @@ class ScoringTests(ApplicationRankingBase):
 
 
 class RecruiterApiTests(ApplicationRankingBase):
+    def test_min_score_keeps_only_scored_applications_at_or_above_it(self):
+        analysis = self.score(self.consenting)
+        ids = [row['public_id'] for row in self.list_rows(min_score=analysis.overall_score)]
+        self.assertEqual(ids, [self.consenting.public_id])
+        self.assertEqual(self.list_rows(min_score=analysis.overall_score + 1), [])
+
     def test_list_shows_scores_and_sorts_by_match_without_hiding_anyone(self):  # TC-23, TC-24
         analysis = self.score(self.consenting)
 
