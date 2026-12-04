@@ -2,7 +2,9 @@ import { m } from '@/shared/config/i18n'
 
 /**
  * Admin sidebar: the dashboard plus a handful of collapsible groups, at most
- * two levels deep. Only one group is open at a time, so the sidebar stays short
+ * two levels deep. `section` splits the list into three blocks (overview and
+ * queues, managed records, system) with one divider between blocks, not around
+ * every group. Only one group is open at a time, so the sidebar stays short
  * while every destination is still one click away. Each destination appears
  * once; tabs that live inside a page (settings groups, CV sub-pages, blog
  * categories) stay on that page instead of being mirrored here.
@@ -21,12 +23,14 @@ export const QUEUES_OUTSIDE_QUEUE_GROUP = ['privacy_requests']
 export const ADMIN_NAVIGATION = [
   {
     key: 'dashboard',
+    section: 'overview',
     label: m.admin_nav_dashboard(),
     iconKey: 'dashboard',
     routeRef: 'dashboard',
   },
   {
     key: 'queues',
+    section: 'overview',
     label: m.admin_nav_queues(),
     iconKey: 'queues',
     defaultOpen: true,
@@ -45,6 +49,7 @@ export const ADMIN_NAVIGATION = [
   },
   {
     key: 'jobs',
+    section: 'records',
     label: m.admin_nav_jobs(),
     iconKey: 'jobs',
     children: [
@@ -54,6 +59,7 @@ export const ADMIN_NAVIGATION = [
   },
   {
     key: 'businesses',
+    section: 'records',
     label: m.admin_nav_businesses(),
     iconKey: 'companies',
     children: [
@@ -64,6 +70,7 @@ export const ADMIN_NAVIGATION = [
   },
   {
     key: 'users',
+    section: 'records',
     label: m.admin_nav_users(),
     iconKey: 'accounts',
     children: [
@@ -73,6 +80,7 @@ export const ADMIN_NAVIGATION = [
   },
   {
     key: 'content',
+    section: 'records',
     label: m.admin_nav_content(),
     iconKey: 'content',
     children: [
@@ -88,6 +96,7 @@ export const ADMIN_NAVIGATION = [
   {
     // Một trang có menu mục bên trong (như Cấu hình hệ thống): giám sát, kiểm toán, truy cập, dữ liệu cá nhân.
     key: 'security',
+    section: 'system',
     label: m.admin_nav_security(),
     iconKey: 'security',
     routeRef: 'securityCenter',
@@ -95,6 +104,7 @@ export const ADMIN_NAVIGATION = [
   },
   {
     key: 'settings',
+    section: 'system',
     label: m.admin_nav_settings(),
     iconKey: 'settings',
     routeRef: 'settings',

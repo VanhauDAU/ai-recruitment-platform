@@ -434,12 +434,12 @@ test('employer workspace: verification actions stay inside the 100vh app shell',
   await expect(page.getByRole('heading', { name: 'Xác thực số điện thoại' }).first()).toBeVisible()
   const nav = await openWorkspaceNav(page)
   await expect(nav.getByRole('link', { name: 'Bảng tin' })).toBeVisible()
-  // "Tài khoản" dẫn thẳng tới cài đặt tài khoản; mũi tên chỉ gập/mở mục con (mở sẵn).
-  await expect(nav.getByRole('link', { name: 'Tài khoản', exact: true })).toHaveAttribute('href', '/tuyendung/app/cai-dat/thong-tin-tai-khoan')
+  // Trang tài khoản là mục phẳng; nhóm "Quản lý CV" vào trang danh sách, mũi tên chỉ gập/mở mục con.
+  await expect(nav.getByRole('link', { name: 'Cài đặt tài khoản', exact: true })).toHaveAttribute('href', '/tuyendung/app/cai-dat/thong-tin-tai-khoan')
   await expect(nav.getByRole('link', { name: 'Thông báo hệ thống' })).toBeVisible()
-  const accountGroup = nav.getByRole('button', { name: 'Mục con của Tài khoản', exact: true })
-  await accountGroup.click()
-  await expect(accountGroup).toHaveAttribute('aria-expanded', 'false')
+  const cvGroup = nav.getByRole('button', { name: 'Mục con của Quản lý CV', exact: true })
+  await cvGroup.click()
+  await expect(cvGroup).toHaveAttribute('aria-expanded', 'false')
   if (page.viewportSize().width < 1024) {
     await page.getByRole('button', { name: 'Đóng menu', exact: true }).click()
   }

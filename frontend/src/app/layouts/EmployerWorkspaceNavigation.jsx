@@ -1,13 +1,15 @@
 import {
-  Building2Icon,
-  CalendarClockIcon,
-  FileTextIcon,
-  InboxIcon,
-  LayoutDashboardIcon,
-  MegaphoneIcon,
-  UserCogIcon,
-  UsersIcon,
-} from 'lucide-react'
+  IconBell,
+  IconBuilding,
+  IconCalendarTime,
+  IconFileCv,
+  IconFileDescription,
+  IconHistory,
+  IconLayoutDashboard,
+  IconSettings,
+  IconSpeakerphone,
+  IconUsersGroup,
+} from '@tabler/icons-react'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
 
@@ -18,28 +20,31 @@ const group = (key, path, label, icon, children) => ({
 })
 
 /**
- * Mục của sidebar NTD. Trang dùng hằng ngày luôn hiện; công cụ tìm nguồn ứng viên và các trang
- * tài khoản gom thành nhóm mở/thu. "Quản lý CV" và "Tài khoản" là nhóm có trang riêng (danh sách
- * CV, cài đặt tài khoản). `unreadApplications` đánh số ở mục "Quản lý CV".
+ * Mục của sidebar NTD, năm khối ngăn bằng gạch ngang: bảng tin · chiến dịch và tin tuyển dụng ·
+ * CV, lịch phỏng vấn và nguồn ứng viên · trang công ty · thông báo, lịch sử và cài đặt tài khoản.
+ * Chỉ hai nhóm mở/thu: "Quản lý CV" (có trang danh sách CV riêng, đánh số CV chưa xem) và "Nguồn
+ * ứng viên"; các trang tài khoản là mục phẳng có icon để thấy ngay.
  */
 export function employerNavItems({ unreadApplications = 0 } = {}) {
   return [
-    link('/tong-quan', m.employer_workspace_title_dashboard(), <LayoutDashboardIcon />),
+    link('/tong-quan', m.employer_workspace_title_dashboard(), <IconLayoutDashboard />),
     { type: 'divider', key: 'divider-work' },
-    link('/chien-dich', m.employer_workspace_title_campaigns(), <MegaphoneIcon />),
-    link('/tin-tuyen-dung', m.employer_workspace_title_jobs(), <FileTextIcon />),
+    link('/chien-dich', m.employer_workspace_title_campaigns(), <IconSpeakerphone />),
+    link('/tin-tuyen-dung', m.employer_workspace_title_jobs(), <IconFileDescription />),
+    { type: 'divider', key: 'divider-candidates' },
     {
-      ...group('cv', '/ho-so-ung-tuyen', m.employer_workspace_nav_group_cv(), <InboxIcon />, [
+      ...group('cv', '/ho-so-ung-tuyen', m.employer_workspace_nav_group_cv(), <IconFileCv />, [
         link('/yeu-cau-ket-noi-cv', m.employer_workspace_title_connection_requests()),
       ]),
       count: unreadApplications,
+      countTone: 'brand',
       countLabel: m.employer_workspace_nav_unread_cv_count({ count: unreadApplications }),
     },
-    link('/lich-phong-van', m.interview_page_title(), <CalendarClockIcon />),
+    link('/lich-phong-van', m.interview_page_title(), <IconCalendarTime />),
     {
       key: 'sourcing',
       label: m.employer_workspace_nav_group_sourcing(),
-      icon: <UsersIcon />,
+      icon: <IconUsersGroup />,
       children: [
         link('/tim-ung-vien', m.employer_workspace_title_candidate_search()),
         link('/kho-ung-vien', m.employer_workspace_title_talent_pool()),
@@ -47,11 +52,11 @@ export function employerNavItems({ unreadApplications = 0 } = {}) {
       ],
     },
     { type: 'divider', key: 'divider-company' },
-    link('/trang-cong-ty', m.employer_workspace_title_company_page(), <Building2Icon />),
-    group('account', '/cai-dat/thong-tin-tai-khoan', m.employer_workspace_nav_group_account(), <UserCogIcon />, [
-      link('/thong-bao', m.employer_workspace_title_notifications()),
-      link('/lich-su-hoat-dong', m.employer_workspace_title_activities()),
-    ]),
+    link('/trang-cong-ty', m.employer_workspace_title_company_page(), <IconBuilding />),
+    { type: 'divider', key: 'divider-account' },
+    link('/thong-bao', m.employer_workspace_title_notifications(), <IconBell />),
+    link('/lich-su-hoat-dong', m.employer_workspace_title_activities(), <IconHistory />),
+    link('/cai-dat/thong-tin-tai-khoan', m.employer_workspace_nav_account_settings(), <IconSettings />),
   ]
 }
 

@@ -24,11 +24,11 @@ export default function Badge({ tone = 'neutral', variant = 'soft', size = 'md',
   )
 }
 
-/** Số đếm tròn (chưa đọc, số lượng) đặt cạnh nhãn menu hoặc icon. */
-export function CountBadge({ count, max = 99, muted = false, className, ...props }) {
+/** Số đếm tròn (chưa đọc, số lượng) đặt cạnh nhãn menu hoặc icon; mặc định đỏ (cần xử lý), `muted` xám, `tone="brand"` màu thương hiệu. */
+export function CountBadge({ count, max = 99, muted = false, tone, className, ...props }) {
   if (!count) return null
   return (
-    <span className={cx('ds-count', muted && 'ds-count--muted', className)} {...props}>
+    <span className={cx('ds-count', muted && 'ds-count--muted', tone === 'brand' && 'ds-count--brand', className)} {...props}>
       {count > max ? `${max}+` : count}
     </span>
   )
