@@ -85,6 +85,7 @@
     font-variant-numeric: tabular-nums;
   }
   .ds-count--muted { background: var(--ds-subtle); color: var(--ds-fg-muted); }
+  .ds-count--brand { background: var(--ds-brand-strong); }
 
   .ds-status { display: inline-flex; align-items: center; gap: 6px; color: var(--ds-fg); font-size: 13px; white-space: nowrap; }
   .ds-status__dot { width: 8px; height: 8px; flex: none; border-radius: 999px; background: var(--ds-status, var(--ds-fg-faint)); }

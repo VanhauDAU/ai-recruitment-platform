@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Sidebar NTD và quản trị gọn hơn, chữ rõ hơn trên nền tối
+
+- Sidebar NTD chia năm khối bằng gạch ngang: Bảng tin · Chiến dịch + Tin tuyển dụng · Quản lý CV + Lịch phỏng vấn + Nguồn ứng viên · Trang công ty · Thông báo hệ thống + Lịch sử hoạt động + Cài đặt tài khoản. Nhóm "Tài khoản" bỏ; ba trang tài khoản thành mục phẳng có icon. Số CV chưa xem dùng màu thương hiệu thay cho đỏ.
+- Sidebar quản trị chỉ còn ba khối (Tổng quan + Cần xử lý · Tin, Doanh nghiệp, Ứng viên, Nội dung · Bảo mật + Cấu hình), không kẻ gạch quanh từng nhóm nữa (`section` trong `admin-navigation.config.js`).
+- Icon sidebar hai cổng đổi sang Tabler (`@tabler/icons-react`, nét 1.6). Phần còn lại của giao diện vẫn dùng lucide.
+- `NavMenu`: màu đọc qua biến `--nav-*`, khung tối chỉ đổi biến. Nhãn gần trắng, icon và mục con dịu hơn một bậc, mục con chữ thường. Gạch ngăn kẻ gần hết bề ngang. Mũi tên nhóm chỉ xuống, mở ra thì quay lên. `CountBadge` có thêm `tone="brand"`.
+
 #### Changed — Trang CV ứng tuyển mặc định mở Kanban
 
 - Mở trang CV ứng tuyển (từ menu, từ một tin, từ chiến dịch) mà trình duyệt chưa từng chọn kiểu xem thì hiện Kanban thay cho bảng. NTD đã chọn bảng hay Kanban thì vẫn nhớ lựa chọn đó; `?view=` trên URL vẫn thắng.
