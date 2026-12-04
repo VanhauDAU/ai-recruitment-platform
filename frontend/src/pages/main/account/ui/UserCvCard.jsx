@@ -18,7 +18,6 @@ export default function UserCvCard({ cv, onRefresh }) {
   const { setIsMainCv } = actions
   const isUploaded = cv.cv_type === 'uploaded'
 
-  // Quản lý trạng thái hover và mở menu của thẻ CV
   const [hovered, setHovered] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
@@ -87,7 +86,6 @@ export default function UserCvCard({ cv, onRefresh }) {
     },
   ]
 
-  // Mở CV ở tab mới khi click vào card
   const handleCardClick = () => {
     if (isUploaded || (!loading && documentData)) {
       window.open(`/cv/${cv.public_id}/xem`, '_blank')
@@ -207,7 +205,6 @@ export default function UserCvCard({ cv, onRefresh }) {
         )}
       </div>
 
-      {/* Thông tin tiêu đề */}
       <div className="space-y-1 px-0.5">
         <h4 className="truncate text-sm font-bold text-slate-800">
           {actions.title}
@@ -219,7 +216,6 @@ export default function UserCvCard({ cv, onRefresh }) {
         {cv.recruiter_searchable && <RecruiterProfileButton cv={cv} className="mt-1" />}
       </div>
 
-      {/* Modal Rename */}
       <Dialog
         title="Đổi tên CV"
         open={actions.rename.open}

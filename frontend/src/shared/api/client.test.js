@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-// `client.js` chưa từng có test: mọi suite khác đều mock nguyên module này, nên
-// interceptor 401, single-flight refresh và nhánh xử lý lỗi chưa được phủ ở bất
-// kỳ cấp nào. Ở đây ta mock axios để bắt lấy chính các handler đã đăng ký.
+// Mọi suite khác đều mock nguyên `client.js`, nên interceptor 401, single-flight
+// refresh và nhánh xử lý lỗi chỉ được phủ ở đây. Mock axios để bắt lấy chính các
+// handler đã đăng ký.
 const mocks = vi.hoisted(() => ({
   responseHandlers: [],
   requestHandlers: [],

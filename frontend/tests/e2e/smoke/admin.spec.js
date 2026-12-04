@@ -198,7 +198,7 @@ test('admin account management: filters, row-to-detail navigation and queues are
   await expect(page.getByPlaceholder('Tìm theo tên, email hoặc mã tài khoản')).toBeVisible()
   await expect(page.getByText('Nguyễn Minh Anh')).toBeVisible()
   await expect(page.getByRole('tab', { name: /Chờ xác thực NTD/ })).toHaveCount(0)
-  // Bảng vừa vùng nội dung, không cuộn ngang; không còn popup xem nhanh, bấm dòng mở trang chi tiết.
+  // Bảng vừa vùng nội dung, không cuộn ngang; bấm dòng mở trang chi tiết.
   await expect.poll(() => page.locator('.ds-table-scroll').evaluate((element) => element.scrollWidth - element.clientWidth))
     .toBeLessThanOrEqual(0)
   await expect(page.getByRole('button', { name: /Xem nhanh/ })).toHaveCount(0)
@@ -904,7 +904,7 @@ test('admin employer detail: company media and compact verification comparison r
   await expect(page.getByRole('region', { name: 'Đã duyệt, 3 giấy tờ' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Xem Giấy đăng ký doanh nghiệp' })).toBeVisible()
   await expect(page.getByText('Duyệt từng giấy tờ, rồi ra một quyết định chung cho hồ sơ.')).toBeVisible()
-  // Cột phải gom quyết định và tiến độ điều kiện; tiến độ luôn hiện (không còn nút mở riêng).
+  // Cột phải gom quyết định và tiến độ điều kiện; tiến độ luôn hiện, không có nút mở riêng.
   const decisionRail = page.getByRole('complementary', { name: 'Điều kiện và quyết định hồ sơ' })
   await expect(decisionRail).toBeVisible()
   await expect(decisionRail.getByRole('region', {

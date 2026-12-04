@@ -85,7 +85,7 @@
 /* Dropdown antd với panel tự vẽ vẫn đặt cỡ chữ 14px cho gốc lớp nổi. */
 :root[data-skin='candidate'] .ds-popover--bare { font-size: 14px; line-height: 1.5714285714; }
 
-/* ---- Dáng từng component theo antd cũ (chỉ cổng ứng viên) ----
+/* Dáng từng component theo antd cũ (chỉ cổng ứng viên).
    CSS core nằm trong @layer components, khối này ngoài layer nên thắng cả trạng thái của core:
    ghi đè màu nền/viền thì phải khai lại trạng thái chọn/bật ngay bên dưới. */
 :root[data-skin='candidate'] {

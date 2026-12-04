@@ -273,7 +273,7 @@ class JobDetailSerializer(JobSerializer):
             tags.append(
                 _('Giới tính: %(gender)s') % {'gender': obj.get_gender_requirement_display()}
             )
-        # Kỹ năng không nằm ở hàng tag tóm tắt nữa: đã có khối riêng dưới "Yêu cầu ứng viên".
+        # Kỹ năng không nằm ở hàng tag tóm tắt: đã có khối riêng dưới "Yêu cầu ứng viên".
         return tags
 
     def get_benefit_tags(self, obj) -> list[str]:

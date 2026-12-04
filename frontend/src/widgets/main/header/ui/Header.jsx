@@ -19,7 +19,6 @@ import { m } from '@/shared/config/i18n'
 const CV_EDITOR_PATH = /^\/cv\/[^/]+\/chinh-sua\/?$/
 
 function GuestActions({ mobile = false, compactMobile = false, onSelect, navigate }) {
-  // Đăng nhập chuyển sang trang /login.
   function handleLogin() {
     onSelect?.()
     navigate('/dang-nhap')

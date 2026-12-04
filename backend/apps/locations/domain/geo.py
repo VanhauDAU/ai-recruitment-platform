@@ -62,7 +62,7 @@ def normalize_geocode_key(*parts):
     return re.sub(r'\s+', ' ', text).strip().lower()[:500]
 
 
-# ─── Polygon centroids (used offline to build ward/province centres) ───
+# Polygon centroids (used offline to build ward/province centres).
 
 
 def _ring_area_centroid(ring):

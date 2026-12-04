@@ -26,11 +26,10 @@ if (typeof globalThis.ResizeObserver !== 'function') {
   }
 }
 
-// jsdom intentionally does not implement pseudo-element styles. Ant Design's
-// wave/motion helpers still ask for them after every click, which prints a
-// warning and makes interaction-heavy suites spend most of their time inside
-// jsdom's virtual console. Ignoring the unsupported second argument preserves
-// jsdom's real computed-style behavior while removing that test-only overhead.
+// jsdom does not implement pseudo-element styles and warns when asked for them,
+// so the unsupported second argument is ignored. It also has no layout: unset
+// padding/border widths come back non-numeric, so report them as `0px` for code
+// that measures box sizes.
 const getComputedStyle = window.getComputedStyle.bind(window)
 window.getComputedStyle = (element) => {
   const styles = getComputedStyle(element)

@@ -9,7 +9,7 @@
   --bj-pill: #f3f4f6;
 }
 
-/* ── Tiêu đề ── */
+/* Tiêu đề */
 .best-jobs__title {
   color: var(--brand-primary);
   font-size: 20px;
@@ -37,7 +37,7 @@
   color: var(--brand-primary);
 }
 
-/* ── Hàng lọc ── */
+/* Hàng lọc */
 .best-jobs__filter {
   align-items: center;
   background: #fff;
@@ -128,7 +128,7 @@
   color: rgb(255 255 255 / 0.75);
 }
 
-/* ── Gợi ý ── */
+/* Gợi ý */
 .best-jobs__hint {
   align-items: center;
   color: var(--bj-muted);
@@ -160,7 +160,7 @@
   color: var(--bj-ink);
 }
 
-/* ── Thanh tiến trình tự chuyển trang ── */
+/* Thanh tiến trình tự chuyển trang */
 .best-jobs__progress {
   background: var(--bj-line);
   border-radius: 999px;
@@ -179,7 +179,7 @@
   animation-play-state: paused;
 }
 
-/* ── Thẻ việc làm ── */
+/* Thẻ việc làm */
 .best-job-card {
   animation: best-job-card-in 0.35s ease-out backwards;
   animation-delay: calc(var(--i, 0) * 30ms);
@@ -296,7 +296,7 @@
   color: var(--brand-primary);
 }
 
-/* ── Phân trang ── */
+/* Phân trang */
 .best-jobs__pager {
   color: var(--bj-muted);
   font-size: 13px;

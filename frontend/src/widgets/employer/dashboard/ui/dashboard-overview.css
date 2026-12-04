@@ -1,7 +1,7 @@
 /*
  * Hàng đầu Bảng tin: dải banner (tối đa 880px) và 4 ô số liệu. Khi vùng nội dung đủ rộng
  * (từ 1400px) và có banner, số liệu lên cạnh banner thành lưới 2×2 cao bằng banner để lấp
- * khoảng trống bên phải; hẹp hơn hoặc không có banner thì số liệu là một hàng như cũ.
+ * khoảng trống bên phải; hẹp hơn hoặc không có banner thì số liệu là một hàng.
  * Đo theo container (vùng nội dung) vì sidebar thu gọn/mở làm bề rộng khác với viewport.
  */
 .dash-top { container-type: inline-size; }

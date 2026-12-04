@@ -50,7 +50,7 @@
   }
 }
 
-/* ── Phần giới thiệu: hàng ngang trên mobile, cột trái trên desktop ── */
+/* Phần giới thiệu: hàng ngang trên mobile, cột trái trên desktop */
 .reco-home__intro {
   align-items: center;
   display: grid;
@@ -196,7 +196,7 @@
   }
 }
 
-/* ── Băng chuyền ── */
+/* Băng chuyền */
 .reco-home__track {
   display: flex;
   transition: transform 420ms ease;
@@ -242,7 +242,7 @@
   animation-play-state: paused;
 }
 
-/* ── Thẻ việc làm ── */
+/* Thẻ việc làm */
 .reco-card {
   border-radius: 12px;
   border-style: solid;

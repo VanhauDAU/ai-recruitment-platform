@@ -68,10 +68,10 @@ test('candidate-data guard redirects a denied applications URL to verification a
 
   await page.goto('/tuyendung/app/ho-so-ung-tuyen?job=jb_private&application=app_private')
 
-  // Since 7e4c7269 EmployerCapabilityGuard sends a denied route-level request
-  // to the verification page instead of rendering the gate in place (see
-  // EmployerCapabilityGuard.test.jsx). The security contract is unchanged:
-  // the applications API is never called for a denied profile.
+  // EmployerCapabilityGuard sends a denied route-level request to the
+  // verification page instead of rendering the gate in place (see
+  // EmployerCapabilityGuard.test.jsx). Security contract: the applications
+  // API is never called for a denied profile.
   await expect(page).toHaveURL(/\/tuyendung\/app\/xac-thuc-tai-khoan$/)
   await expect.poll(() => applicationCalls).toBe(0)
 })

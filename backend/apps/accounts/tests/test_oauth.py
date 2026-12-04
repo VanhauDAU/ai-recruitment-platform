@@ -25,7 +25,7 @@ class OAuthFlowTests(APITestCase):
     def setUp(self):
         cache.clear()
 
-    # ---- helpers ----
+    # helpers
 
     def _callback(self, provider='google', portal='main', profile=None, next_path='', nonce=''):
         """Chạy bước callback với provider đã mock, trả về response redirect."""
@@ -45,7 +45,7 @@ class OAuthFlowTests(APITestCase):
         self.assertIn('code', query, f'redirect thiếu code: {redirect_url}')
         return self.client.post(reverse('auth-oauth-complete'), {'code': query['code'][0]})
 
-    # ---- start ----
+    # start
 
     def test_start_redirects_to_provider_with_state(self):
         response = self.client.get(
@@ -125,7 +125,7 @@ class OAuthFlowTests(APITestCase):
         self.assertEqual(oauth.safe_next('/viec-lam\n'), '')
         self.assertEqual(oauth.safe_next('/viec-lam?cat=1'), '/viec-lam?cat=1')
 
-    # ---- callback + complete ----
+    # callback + complete
 
     def test_full_flow_creates_candidate_user(self):
         response = self._callback(next_path='/viec-lam')
@@ -314,7 +314,7 @@ class OAuthFlowTests(APITestCase):
         )
         self.assertIn('error=access_denied', response.url)
 
-    # ---- popup (desktop) ----
+    # popup (desktop)
 
     def _start_state(self, **params):
         response = self.client.get(

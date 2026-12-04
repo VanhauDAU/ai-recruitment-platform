@@ -41,7 +41,6 @@ export function catalogCategoryFromPath(pathname, basePath) {
   if (!pathname.startsWith(`${basePath}/`)) return null
   const rest = pathname.slice(basePath.length + 1)
   const firstSegment = rest.split('/')[0] || null
-  // Bỏ qua segment dành riêng cho detail page
   if (firstSegment === 'chi-tiet') return null
   return firstSegment
 }

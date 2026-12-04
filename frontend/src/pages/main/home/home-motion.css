@@ -17,7 +17,7 @@
   }
 }
 
-/* ── Màn đầu: các lớp hero lần lượt trồi lên khi trang vừa tải ── */
+/* Màn đầu: các lớp hero lần lượt trồi lên khi trang vừa tải */
 .home-motion [data-enter] {
   animation: home-enter 0.8s var(--home-ease) backwards;
   animation-delay: calc(var(--d, 0) * 90ms + 60ms);
@@ -44,7 +44,7 @@
   }
 }
 
-/* ── Sao lấp lánh nền hero (HeroStarfield): chỉ animate opacity + transform ── */
+/* Sao lấp lánh nền hero (HeroStarfield): chỉ animate opacity + transform */
 .home-starfield {
   position: absolute;
   inset: 0;
@@ -116,7 +116,7 @@
   }
 }
 
-/* ── Khối dưới màn đầu: trồi lên khi cuộn tới (HomeSection) ── */
+/* Khối dưới màn đầu: trồi lên khi cuộn tới (HomeSection) */
 .home-reveal:not(.is-revealed) {
   opacity: 0;
   translate: 0 var(--home-rise);
@@ -159,7 +159,7 @@
   }
 }
 
-/* ── Thanh tiến độ cuộn: chạy hoàn toàn bằng CSS (scroll-driven), không JS ── */
+/* Thanh tiến độ cuộn: chạy hoàn toàn bằng CSS (scroll-driven), không JS */
 .home-scroll-progress {
   display: none;
 }

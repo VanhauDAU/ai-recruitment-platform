@@ -7,7 +7,6 @@ export default function CatalogHeader({ activeCategory, localeLabel, year, subti
   const isPosition = activeCategory?.category_type === 'position' || activeCategory?.slug?.includes('it') || activeCategory?.slug?.includes('marketing')
   const groupLabel = isPosition ? 'Mẫu CV theo ngành nghề' : 'Mẫu CV theo style'
   
-  // Tên danh mục đang kích hoạt
   const catName = activeCategory?.name || ''
   
   return (

@@ -89,7 +89,7 @@ def mfa_status(user):
     }
 
 
-# ---- Bước hai của đăng nhập ----
+# Bước hai của đăng nhập
 
 
 def issue_challenge(user, request):
@@ -222,7 +222,7 @@ def verify_challenge(token, code, request):
     return user, backup_codes
 
 
-# ---- Tự quản lý và superuser ----
+# Tự quản lý và superuser
 
 
 def regenerate_backup_codes(user, code, request):
@@ -269,7 +269,7 @@ def reset_admin_mfa(*, actor, user, reason):
     emit_security_event('mfa_reset', user=user, portal='admin', metadata=payload)
 
 
-# ---- Xác thực lại cho thao tác nhạy cảm ----
+# Xác thực lại cho thao tác nhạy cảm
 
 
 def reauthenticate(user, code, request):

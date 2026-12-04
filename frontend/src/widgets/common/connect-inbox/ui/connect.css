@@ -21,7 +21,7 @@
 .pc-conv__time,
 .pc-msg__time { font-variant-numeric: tabular-nums; }
 
-/* ── Bố cục ─────────────────────────────────────────────── */
+/* Bố cục */
 .pc-inbox {
   display: grid;
   height: 100%;
@@ -51,7 +51,7 @@
 .pc-note { margin: 0; padding: 24px 16px; color: var(--ds-fg-muted); font-size: 13px; text-align: center; }
 .pc-note p { margin: 0 0 4px; }
 
-/* ── Danh sách hội thoại ────────────────────────────────── */
+/* Danh sách hội thoại */
 .pc-list { display: flex; height: 100%; min-height: 0; flex-direction: column; }
 .pc-list__head { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px 10px; }
 .pc-list__title-row { display: flex; min-height: 32px; align-items: center; justify-content: space-between; gap: 8px; }
@@ -93,7 +93,7 @@ a.pc-conv--active::before { position: absolute; top: 0; bottom: 0; left: 0; widt
 .pc-conv--unread .pc-conv__preview { color: var(--ds-fg); }
 .pc-conv__dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--ds-brand); }
 
-/* ── Khung chat ─────────────────────────────────────────── */
+/* Khung chat */
 .pc-thread-head { display: flex; min-width: 0; height: 56px; flex: none; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--ds-line); }
 .pc-thread-head__text { display: flex; min-width: 0; flex: 1; flex-direction: column; }
 .pc-thread-head__name, .pc-thread-head__job { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -293,7 +293,7 @@ a.pc-card--link:hover { background: var(--ds-subtle); color: var(--ds-fg); }
 .pc-emoji__item { padding: 5px 0; font-size: 19px; }
 .pc-emoji__tab:hover, .pc-emoji__item:hover { background: var(--ds-subtle); }
 
-/* ── Cột ngữ cảnh ───────────────────────────────────────── */
+/* Cột ngữ cảnh */
 .pc-context { display: flex; margin: 0; padding: 0; flex-direction: column; gap: 14px; list-style: none; }
 ul.pc-context { gap: 0; }
 .pc-context__skeleton { padding: 6px 0; }
@@ -310,7 +310,7 @@ a.pc-context__row-title:hover { color: var(--ds-brand-strong); }
 a.pc-pair__link { color: var(--ds-fg); }
 a.pc-pair__link:hover { color: var(--ds-brand-strong); }
 
-/* ── Trang ứng viên ─────────────────────────────────────── */
+/* Trang ứng viên */
 .connect-page { display: flex; height: 100dvh; flex-direction: column; overflow: hidden; background: var(--ds-surface); }
 .connect-page__bar { display: flex; height: 52px; flex: none; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--ds-line); }
 .connect-page__title { min-width: 0; flex: 1; overflow: hidden; color: var(--ds-fg); font-size: 15px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }

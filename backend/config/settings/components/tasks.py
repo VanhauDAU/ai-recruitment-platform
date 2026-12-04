@@ -255,7 +255,7 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'apps.campaigns.tasks.send_campaign_weekly_reports',
         **_every(3600),
     },
-    # ---- Hằng ngày, giờ thấp điểm (giờ Việt Nam) ----
+    # Hằng ngày, giờ thấp điểm (giờ Việt Nam)
     'flush-expired-jwt-tokens': {
         'task': 'apps.accounts.tasks.maintenance.flush_expired_jwt_tokens',
         **_daily(1, 0),

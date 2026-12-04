@@ -62,7 +62,7 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.assertEqual(response.status_code, 201, response.data)
         self.itv = response.data['public_id']
 
-    # Tiện ích ---------------------------------------------------------------
+    # Tiện ích
 
     def interview(self):
         return InterviewAppointment.objects.get(public_id=self.itv)
@@ -106,7 +106,7 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
             recipient=user, event_type='interview_review_requested'
         )
 
-    # Kết thúc sớm -----------------------------------------------------------
+    # Kết thúc sớm
 
     def test_an_interviewer_ends_the_round_early_and_others_are_asked_to_score(self):
         self.start()
@@ -143,7 +143,7 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.assertEqual(self.post(self.outsider, 'employer-interview-end').status_code, 404)
         self.assertIsNone(self.interview().ended_at)
 
-    # Chấm --------------------------------------------------------------------
+    # Chấm
 
     def test_scoring_opens_when_the_round_starts_and_each_member_has_one_card(self):
         self.assertEqual(self.score(self.colleague).status_code, 400)
@@ -229,7 +229,7 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.application.save(update_fields=['status'])
         self.assertEqual(self.score(self.colleague).status_code, 400)
 
-    # Mời chấm -----------------------------------------------------------------
+    # Mời chấm
 
     def test_inviting_a_colleague_gives_them_a_personal_link(self):
         invite = {'colleagues': [self.lead.public_id], 'interview': self.itv}
@@ -403,7 +403,7 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         ApplicationReviewLink.objects.update(revoked_at=timezone.now())
         self.assertEqual(self.link(self.recruiter).status_code, 400)
 
-    # Nhắc ----------------------------------------------------------------------
+    # Nhắc
 
     def test_background_asks_once_when_the_round_ends_then_reminds_once(self):
         self.finish()
@@ -449,7 +449,7 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
             404,
         )
 
-    # Dữ liệu và hiệu năng --------------------------------------------------------
+    # Dữ liệu và hiệu năng
 
     def test_deleting_the_application_removes_round_cards(self):
         self.finish()
@@ -488,7 +488,7 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.assertEqual(len(rows), 3)
         self.assertEqual(one, three)
 
-    # Người phỏng vấn đọc CV -------------------------------------------------
+    # Người phỏng vấn đọc CV
 
     def test_interview_members_read_the_cv_but_cannot_download_it(self):
         snapshot = reverse('recruiter-application-snapshot', args=[self.application.public_id])

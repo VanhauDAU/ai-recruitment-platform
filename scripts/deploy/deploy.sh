@@ -84,7 +84,7 @@ if [[ "$DRY_RUN" == true ]]; then
   exit 0
 fi
 
-# --- Ghi lịch sử + hoàn tác tag khi thất bại -------------------------------------
+# Ghi lịch sử + hoàn tác tag khi thất bại
 STEP="chuẩn bị"
 SWITCHED=false
 BUILD_DIR=""
@@ -117,7 +117,7 @@ on_exit() {
 trap on_exit EXIT
 trap 'exit 130' INT TERM HUP
 
-# --- 1. Image -------------------------------------------------------------------
+# 1. Image
 case "$MODE" in
   build)
     STEP="build image"
@@ -142,7 +142,7 @@ case "$MODE" in
     ;;
 esac
 
-# --- 2. Sao lưu nếu image mới có migration chưa áp -------------------------------
+# 2. Sao lưu nếu image mới có migration chưa áp
 # `migrate --check` chạy bằng image :prod MỚI trên DB hiện tại. Mã khác 0 (có migration
 # mới, hoặc không kiểm được) đều sao lưu trước — thà thừa một bản còn hơn thiếu.
 if [[ "$AUTO_BACKUP" == true && "$MODE" != restart ]] && db_has_schema; then
@@ -156,7 +156,7 @@ if [[ "$AUTO_BACKUP" == true && "$MODE" != restart ]] && db_has_schema; then
   fi
 fi
 
-# --- 3. Chuyển code + khởi động --------------------------------------------------
+# 3. Chuyển code + khởi động
 if [[ "$SHA" != "$PREV_SHA" ]]; then
   STEP="checkout"
   git checkout --quiet --detach "$SHA"
@@ -197,7 +197,7 @@ code="$(via_nginx /api/health/ready/)"
 [[ "$code" == 200 ]] || die "Health qua nginx trả $code."
 [[ "$(via_nginx /viec-lam)" == 200 ]] || die "/viec-lam qua nginx không trả 200."
 
-# --- 4. Dọn dẹp ------------------------------------------------------------------
+# 4. Dọn dẹp
 STEP="dọn image"
 old_tags() {
   # Tag commit (12 ký tự hex) sắp theo thời điểm build, mới → cũ; bỏ tag đang chạy và

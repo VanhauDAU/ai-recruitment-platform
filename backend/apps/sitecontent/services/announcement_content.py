@@ -48,7 +48,7 @@ def normalize_theme_and_background(data):
             raise ValidationError({'color_accent': 'Theme custom cần ít nhất một màu #RRGGBB.'})
         normalized.update(colors)
     else:
-        # kind: strip custom/preset so feed fallback pure kind CSS.
+        # Kind mode: clear custom/preset so the feed falls back to plain kind CSS.
         normalized['theme_preset'] = ''
         for field in ('color_accent', 'color_bg_from', 'color_bg_to', 'color_fg'):
             normalized[field] = ''

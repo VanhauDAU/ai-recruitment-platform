@@ -79,7 +79,3 @@ GOOGLE_CLOUD_LOCATION = config('GOOGLE_CLOUD_LOCATION', default='global').strip(
 ANTHROPIC_API_KEY = config('ANTHROPIC_API_KEY', default='').strip()
 # Mức suy nghĩ của Claude (low/medium/high/xhigh/max); trống = mặc định của model.
 AI_ANTHROPIC_EFFORT = config('AI_ANTHROPIC_EFFORT', default='').strip()
-
-# Email — nhà cung cấp SMTP tuỳ ý (Gmail, SendGrid, Amazon SES, Mailgun, Postmark...).
-# Chưa điền EMAIL_HOST_USER -> in ra console cho dev; điền credential vào .env là
-# tự chuyển sang gửi thật (không cần đổi thêm gì). EMAIL_TIMEOUT chặn request treo

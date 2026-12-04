@@ -350,7 +350,7 @@ def _declared_names(lines, catalog):
     return names
 
 
-# ---------------------------------------------------------------- hồ sơ hiển thị
+# hồ sơ hiển thị
 
 # Mục được tách thành từng mục con theo dòng có mốc thời gian (một việc, một bằng cấp).
 DATED_SECTIONS = ('experience', 'education')

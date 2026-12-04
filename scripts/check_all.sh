@@ -17,7 +17,7 @@ step() { printf '\n\033[1;36m==> %s\033[0m\n' "$1"; }
 step "Docs: liên kết Markdown nội bộ"
 python3 "$ROOT/scripts/check_markdown_links.py"
 
-# ---- Chọn cách chạy lệnh backend ----
+# Chọn cách chạy lệnh backend.
 # Khi compose backend đang chạy, Django/pytest phải dùng đúng DB_HOST=db thay vì
 # vô tình nối vào PostgreSQL host. Tooling tĩnh vẫn dùng venv local vì image
 # runtime production có thể không chứa ruff/import-linter.
@@ -46,7 +46,6 @@ else
   exit 1
 fi
 
-# ---- Backend ----
 step "Backend: ruff check + format"
 run_ruff check .
 run_ruff format --check .
@@ -72,11 +71,9 @@ BACKEND_RUN="$be_python" "$ROOT/scripts/check_openapi_schema.sh"
 step "Backend: test suite + coverage gate"
 run_pytest --cov --cov-fail-under=84
 
-# ---- Đồng bộ env ----
 step "Env: .env.example đồng bộ với code"
 "$ROOT/scripts/check_env_sync.sh"
 
-# ---- Frontend ----
 step "Frontend: lint"
 npm --prefix frontend run lint
 

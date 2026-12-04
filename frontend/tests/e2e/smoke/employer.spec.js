@@ -1913,7 +1913,7 @@ test('employer campaigns: status tabs and one next action per row', { tag: '@res
   await expect(row.getByRole('link', { name: 'Tuyển Frontend' })).toHaveAttribute('href', '/tuyendung/app/chien-dich/camp_frontend')
   await expect(row.getByText('Đã tuyển 1/2')).toBeVisible()
   await expect(row.getByText('Nhận CV ứng tuyển')).toBeVisible()
-  // Mỗi dòng chỉ một hành động kế tiếp; không còn công tắc, nút hover hay nút sửa tên.
+  // Mỗi dòng chỉ một hành động kế tiếp; không có công tắc, nút hover hay nút sửa tên.
   await expect(row.getByRole('link', { name: 'Xem 1 CV mới' })).toHaveAttribute('href', '/tuyendung/app/chien-dich/camp_frontend?active_tab=apply_cv')
   await expect(page.getByRole('switch')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Sửa chiến dịch' })).toHaveCount(0)
@@ -2281,7 +2281,7 @@ test('employer campaign detail: TopCV-style workspace is responsive and uses API
   })
 
   const compactCampaignTabs = page.viewportSize().width < 640
-  // Dải tab cuộn ngang trên mobile, không còn Select riêng.
+  // Dải tab cuộn ngang trên mobile, không có Select riêng.
   const chooseCampaignTab = async (label) => {
     await page.getByRole('tab', { name: label }).click()
   }
@@ -2330,7 +2330,7 @@ test('employer campaign detail: TopCV-style workspace is responsive and uses API
   await expect(page.getByTestId('campaign-performance-tooltip')).toContainText('Lượt xem')
   await expect(page.getByTestId('campaign-performance-tooltip')).toContainText('Lượt ứng tuyển')
   await expect(page.getByRole('link', { name: 'Kiểm tra CV' })).toBeVisible()
-  // Dưới 640px bảng hiệu quả chuyển sang thẻ, không còn tiêu đề cột.
+  // Dưới 640px bảng hiệu quả chuyển sang thẻ, không có tiêu đề cột.
   if (page.viewportSize().width >= 640) {
     await expect(page.getByRole('columnheader', { name: 'Số lần hiển thị' })).toBeVisible()
     await expect(page.getByRole('columnheader', { name: /Tỷ lệ ứng tuyển/ })).toBeVisible()

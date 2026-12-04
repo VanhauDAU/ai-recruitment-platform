@@ -133,9 +133,9 @@ function LegacyNameBlock({ document, assets }) {
   </header>
 }
 
-// Cỡ chữ gốc của trang CV là giá trị tuyệt đối: trước đây `em` theo phần tử cha nên
-// builder (cha 14px) và trang in PDF (body 16px) ra hai cỡ chữ khác nhau, PDF to hơn
-// ~14% và ngắt dòng/ngắt trang khác builder. 14px là cỡ ứng viên vẫn thấy khi soạn.
+// Cỡ chữ gốc của trang CV là giá trị tuyệt đối: `em` theo phần tử cha sẽ làm builder
+// (cha 14px) và trang in PDF (body 16px) ra hai cỡ chữ khác nhau, ngắt dòng/ngắt trang
+// lệch nhau. 14px là cỡ ứng viên thấy khi soạn.
 const CV_BASE_FONT_PX = 14
 
 function A4Page({ page, document, contract, assets, renderRegion, renderHeader, pageAriaLabel, pageLabelVariant, editable = false, measureOnly = false }) {

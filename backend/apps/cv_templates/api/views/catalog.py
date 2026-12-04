@@ -64,8 +64,8 @@ def requested_experience_band(request, *, default=DEFAULT_EXPERIENCE_BAND):
 
 
 # Kho mẫu công khai: trình duyệt/CDN được lưu nhưng phải hỏi lại máy chủ mỗi lần
-# (ETag → 304). Admin ẩn, hiện hay xuất bản mẫu có hiệu lực ngay; trước đây
-# `max-age=300` khiến danh sách cũ (kèm ảnh mẫu đã thay) còn hiển thị 5 phút.
+# (ETag → 304) để admin ẩn, hiện hay xuất bản mẫu có hiệu lực ngay; `max-age` sẽ
+# giữ danh sách cũ (kèm ảnh mẫu đã thay) hiển thị thêm vài phút.
 PUBLIC_CATALOG_CACHE_CONTROL = 'public, no-cache'
 
 

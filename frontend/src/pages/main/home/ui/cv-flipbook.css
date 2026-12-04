@@ -130,7 +130,7 @@
   background: linear-gradient(to right, rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.04) 6%, transparent 16%);
 }
 
-/* ── Nội dung một trang ── */
+/* Nội dung một trang */
 .cv-book__sheet {
   color: #0f172a;
   display: flex;
@@ -335,7 +335,7 @@
   background-origin: content-box;
 }
 
-/* ── Lá sách đang lật ── */
+/* Lá sách đang lật */
 .cv-book__leaf {
   animation:
     cv-book-turn-next var(--turn-ms) var(--turn-ease) both,
@@ -407,7 +407,7 @@
     linear-gradient(to left, rgb(0 0 0 / 0.24), rgb(0 0 0 / 0.04));
 }
 
-/* ── Lá cong 4 dải (chỉ máy có chuột) ── */
+/* Lá cong 4 dải (chỉ máy có chuột) */
 /* Dải 0 nằm sát gáy; mỗi dải sau lồng trong dải trước, nối ở mép xa gáy. */
 .cv-book__strip {
   bottom: 0;
@@ -578,7 +578,7 @@
   }
 }
 
-/* ── Thanh điều khiển kiểu trình đọc sách ── */
+/* Thanh điều khiển kiểu trình đọc sách */
 .cv-book__bar {
   align-items: center;
   backdrop-filter: blur(6px);

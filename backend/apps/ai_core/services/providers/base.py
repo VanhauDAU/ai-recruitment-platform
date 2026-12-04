@@ -63,7 +63,7 @@ class RetryingStructuredOutputProvider:
         self._sleep = sleep
         self._monotonic = monotonic
 
-    # ---- SDK-specific hooks ----
+    # SDK-specific hooks
 
     @staticmethod
     def _default_client(config: AiRuntimeConfig):
@@ -88,7 +88,7 @@ class RetryingStructuredOutputProvider:
     def _provider_request_id(response) -> str:
         return ''
 
-    # ---- shared ----
+    # shared
 
     @property
     def client(self):

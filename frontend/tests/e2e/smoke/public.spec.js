@@ -959,7 +959,7 @@ test('public smoke: CV template colors change preview and detail offers the crea
   const useTemplateButton = page.getByRole('button', { name: 'Dùng mẫu' })
   // Nút nằm trong overlay có transition CSS (opacity/translate) khi hover;
   // đợi nó thực sự visible trước khi click để tránh click rơi giữa lúc
-  // transition chưa ổn định (nguồn gốc flaky trước đây khi dùng force click).
+  // transition chưa ổn định (force click ở đây gây flaky).
   await expect(useTemplateButton).toBeVisible()
   await useTemplateButton.click()
   await expect(page.getByText('Mẫu CV Modern')).toBeVisible()

@@ -117,7 +117,7 @@ const BLOG_PRODUCT_LINKS = [
 ]
 
 export default function RichTextEditor({ value = '', onChange, maxLength = 10000, minHeight = 140, placeholder = '', disabled = false, error = false, contentClassName = '', mode = 'basic', onLoadImages, onUploadImage, allowExternalImage = false, acceptedImageTypes, imageUploadHint, linkShortcuts }) {
-  // `Form.setFieldsValue` có thể chạy trước khi TipTap hoàn tất khởi tạo. Giữ
+  // Form có thể nạp giá trị trước khi TipTap hoàn tất khởi tạo. Giữ
   // content ban đầu rỗng và đồng bộ ở layout effect để editor luôn lấy đúng
   // giá trị controlled sau khi mở trang sửa tin.
   const hasUserInteraction = useRef(false)
@@ -149,7 +149,7 @@ export default function RichTextEditor({ value = '', onChange, maxLength = 10000
       },
     },
     // TipTap có thể phát một update rỗng khi khởi tạo. Không để update nội bộ
-    // đó ghi đè nội dung vừa được Form nạp cho ba trường rich text.
+    // đó ghi đè nội dung vừa được form nạp.
     onUpdate: ({ editor: activeEditor }) => {
       if (!hasUserInteraction.current && !activeEditor.isFocused) return
       onChange?.(activeEditor.isEmpty ? '' : activeEditor.getHTML())

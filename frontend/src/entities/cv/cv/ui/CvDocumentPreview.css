@@ -1,7 +1,7 @@
 /* Preview, editor và trang in PDF (cv-print.html) dùng chung các quy tắc này:
    PDF được Chromium in từ đúng DOM của renderer, không có renderer thứ hai. */
 
-/* ---- Bố cục layout (registry cv-layouts.json) ---- */
+/* Bố cục layout (registry cv-layouts.json) */
 .cv-row {
   column-gap: 6mm;
 }

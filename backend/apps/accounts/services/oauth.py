@@ -151,7 +151,7 @@ def frontend_redirect_url(portal, params, nonce=''):
     return f'{frontend_callback_url(portal)}?{urlencode(params)}'
 
 
-# ---- State (chống CSRF) + one_time_code (đổi JWT), đều one-shot qua Redis ----
+# State (chống CSRF) + one_time_code (đổi JWT), đều one-shot qua Redis
 
 
 # State chỉ chống giả mạo khi nó gắn với đúng trình duyệt đã bấm "Đăng nhập":
@@ -238,7 +238,7 @@ def redeem_one_time_code(code):
     return user, identity.get('provider', '')
 
 
-# ---- Nói chuyện với provider ----
+# Nói chuyện với provider
 
 
 def build_authorize_url(provider, redirect_uri, state):
@@ -327,7 +327,7 @@ def fetch_profile(provider, access_token):
     return profile
 
 
-# ---- Tạo / liên kết user ----
+# Tạo / liên kết user
 
 
 def complete_provider_login(provider, code, redirect_uri, portal):
