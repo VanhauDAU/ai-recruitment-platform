@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Sidebar cổng NTD mở sẵn mọi nhóm menu
+
+- Trước đây sidebar NTD chỉ mở nhóm chứa trang đang xem, các nhóm khác phải bấm mới thấy mục con. Nay `NavMenu` có prop `openAll` (mặc định tắt): bật thì mọi nhóm mở sẵn khi vào trang, vẫn gập lại được từng nhóm. Cổng NTD bật `openAll`; sidebar quản trị giữ kiểu accordion như cũ.
+
 #### Changed — Tạo chiến dịch bằng một hộp thoại, thiết lập và kích hoạt ngay trên trang chiến dịch
 
 - Bỏ wizard 4 bước (`/chien-dich/tao-moi`, `/chien-dich/<id>/thiet-lap`). "Tạo chiến dịch" mở hộp thoại chỉ hỏi tên và thời gian (có ngày kết thúc / tuyển liên tục); tạo xong là nháp và NTD vào thẳng trang chiến dịch. Ngân sách, trang tuyển dụng, ghi chú sửa sau bằng "Sửa thông tin". Link `/chien-dich/tao-moi` cũ mở danh sách với hộp tạo mở sẵn; `…/thiet-lap` (và `/campaigns/<id>/setup`) chuyển hướng về trang chiến dịch.
