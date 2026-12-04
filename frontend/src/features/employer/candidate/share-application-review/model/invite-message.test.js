@@ -11,14 +11,18 @@ describe('addressName', () => {
 })
 
 describe('draftInviteMessage', () => {
-  it('drafts a screening request for the profile', () => {
-    expect(draftInviteMessage({ names: ['Mai', 'anh Minh'], candidateName: 'Nguyễn An', jobTitle: 'Kỹ sư Data' }))
-      .toBe('Nhờ Mai và anh Minh xem giúp CV của Nguyễn An (Kỹ sư Data) và cho ý kiến sàng lọc qua phiếu đánh giá. Cảm ơn!')
+  it('drafts a screening request for the profile, by name for one person', () => {
+    expect(draftInviteMessage({ names: ['anh Minh'], candidateName: 'Nguyễn An', jobTitle: 'Kỹ sư Data' }))
+      .toBe('Nhờ anh Minh xem giúp CV của Nguyễn An (Kỹ sư Data) và cho ý kiến sàng lọc qua phiếu đánh giá. Cảm ơn!')
+  })
+
+  it('does not list the whole group: each person reads it in their own email', () => {
+    expect(draftInviteMessage({ names: ['anh Thái', 'anh Long', 'anh Minh'], candidateName: 'Minh' }))
+      .toBe('Nhờ anh/chị xem giúp CV của Minh và cho ý kiến sàng lọc qua phiếu đánh giá. Cảm ơn!')
   })
 
   it('names the round and its time, with fallbacks when nobody is chosen yet', () => {
     expect(draftInviteMessage({ round: 'Vòng 2', roundTime: '05/12/2026, 09:00' }))
       .toBe('Nhờ anh/chị đánh giá ứng viên cho Vòng 2 (05/12/2026, 09:00). Phiếu mở từ lúc buổi phỏng vấn bắt đầu. Cảm ơn!')
-    expect(draftInviteMessage({ names: ['A', 'B', 'C', 'D'] })).toMatch(/^Nhờ mọi người /)
   })
 })
