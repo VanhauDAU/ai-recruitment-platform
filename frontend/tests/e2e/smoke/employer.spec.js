@@ -2335,9 +2335,14 @@ test('employer campaign detail: TopCV-style workspace is responsive and uses API
     await expect(page.getByRole('columnheader', { name: 'Số lần hiển thị' })).toBeVisible()
     await expect(page.getByRole('columnheader', { name: /Tỷ lệ ứng tuyển/ })).toBeVisible()
   }
-  await expect(page.getByRole('link', { name: 'Xem tin Kỹ sư Frontend' })).toHaveAttribute('href', '/viec-lam/ky-su-frontend')
-  await expect(page.getByRole('link', { name: 'Xem tin Kỹ sư Frontend' })).toHaveAttribute('target', '_blank')
   await expect(page.getByRole('link', { name: 'Chỉnh sửa Kỹ sư Frontend' })).toBeVisible()
+  // Thao tác thứ ba (xem tin công khai) nằm trong menu ⋯ của dòng.
+  await page.getByRole('button', { name: 'Mở thao tác cho Kỹ sư Frontend' }).click()
+  const publicJobItem = page.getByRole('menuitem', { name: 'Xem tin tuyển dụng' })
+  await expect(publicJobItem).toHaveAttribute('href', '/viec-lam/ky-su-frontend')
+  await expect(publicJobItem).toHaveAttribute('target', '_blank')
+  await page.keyboard.press('Escape')
+  await expect(publicJobItem).toBeHidden()
   const performanceTable = page.getByTestId('campaign-performance-table')
   await expect(performanceTable.getByRole('link', { name: 'Kỹ sư Frontend', exact: true })).toBeVisible()
   await expect(performanceTable.getByRole('link', { name: 'Backend Engineer', exact: true })).toBeVisible()
