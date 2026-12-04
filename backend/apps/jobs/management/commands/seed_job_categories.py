@@ -413,13 +413,13 @@ class Command(BaseCommand):
                     JobCategoryLocalization.objects.get_or_create(
                         category=position,
                         locale=JobCategoryLocalization.Locale.VI,
-                        defaults={'display_name': pos_name, 'is_active': True},
+                        defaults={'display_name': pos_name},
                     )
                     for locale, display_name in POSITION_LOCALIZATIONS[pos_name].items():
                         JobCategoryLocalization.objects.get_or_create(
                             category=position,
                             locale=locale,
-                            defaults={'display_name': display_name, 'is_active': True},
+                            defaults={'display_name': display_name},
                         )
         # Retire leftovers from older seeds so the public tree stays clean.
         retired = JobCategory.objects.exclude(name__in=seen).update(

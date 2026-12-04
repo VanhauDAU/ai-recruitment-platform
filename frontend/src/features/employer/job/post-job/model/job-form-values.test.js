@@ -63,7 +63,6 @@ describe('manual job form values', () => {
         language: 2,
         proficiency_level: 'working',
         certificate: 'IELTS 6.5',
-        note: 'Ưu tiên',
         is_required: false,
       }],
       work_schedules: [{ weekday_from: 1, weekday_to: 5, start_time: '08:00:00', end_time: '17:30:00' }],
@@ -205,15 +204,14 @@ describe('manual job form values', () => {
     expect(payload.work_schedules[0]).toMatchObject({ start_time: '08:00:00', end_time: '17:00:00' })
     expect(payload.work_schedules[1]).toMatchObject({ start_time: '09:00:00', end_time: null })
     expect(payload.job_skills).toEqual([
-      { skill: 3, importance: 'required', weight: 1 },
-      { skill: 4, importance: 'preferred', weight: 1 },
+      { skill: 3, importance: 'required' },
+      { skill: 4, importance: 'preferred' },
     ])
     expect(payload.job_benefits).toEqual([{ benefit: 8, sort_order: 0 }])
     expect(payload.language_requirements[0]).toEqual({
       language: 2,
       proficiency_level: 'working',
       certificate: '',
-      note: '',
       is_required: true,
       sort_order: 0,
     })

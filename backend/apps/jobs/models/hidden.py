@@ -17,6 +17,7 @@ class CandidateHiddenJob(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='hidden_recommended_jobs',
+        db_index=False,
     )
     job = models.ForeignKey(
         Job,

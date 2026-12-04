@@ -68,6 +68,7 @@ class JobAiGeneration(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='job_ai_generations',
+        db_index=False,
     )
     company = models.ForeignKey(
         'employers.Company',

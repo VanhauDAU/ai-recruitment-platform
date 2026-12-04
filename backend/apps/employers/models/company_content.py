@@ -17,7 +17,9 @@ from .company import Company
 class CompanyBenefit(models.Model):
     """A catalogue benefit the company offers, with an optional short note."""
 
-    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='benefit_items')
+    company = models.ForeignKey(
+        Company, on_delete=models.CASCADE, related_name='benefit_items', db_index=False
+    )
     benefit = models.ForeignKey(
         'jobs.Benefit',
         on_delete=models.PROTECT,
@@ -86,7 +88,9 @@ class CompanyContentChange(models.Model):
         REVERTED = 'reverted', gettext_lazy('Đã hoàn tác')
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
-    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='content_changes')
+    company = models.ForeignKey(
+        Company, on_delete=models.CASCADE, related_name='content_changes', db_index=False
+    )
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='+')
     changes = models.JSONField(default=dict)
     previous = models.JSONField(default=dict)

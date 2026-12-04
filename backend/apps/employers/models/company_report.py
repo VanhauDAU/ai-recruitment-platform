@@ -32,7 +32,9 @@ class CompanyReport(models.Model):
         DISMISSED = 'dismissed', gettext_lazy('Bác bỏ')
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
-    company = models.ForeignKey(Company, on_delete=models.PROTECT, related_name='reports')
+    company = models.ForeignKey(
+        Company, on_delete=models.PROTECT, related_name='reports', db_index=False
+    )
     reporter = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -102,6 +104,7 @@ class CompanyReportResolutionEvent(models.Model):
         CompanyReport,
         on_delete=models.PROTECT,
         related_name='resolution_history',
+        db_index=False,
     )
     from_status = models.CharField(max_length=20, choices=CompanyReport.Status.choices)
     to_status = models.CharField(max_length=20, choices=CompanyReport.Status.choices)

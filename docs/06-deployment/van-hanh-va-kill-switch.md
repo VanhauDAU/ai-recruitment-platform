@@ -353,6 +353,25 @@ Lệnh đầu trích lại tin và phiên bản mới nhất của mọi CV; l�
 dựng lại hồ sơ trích xuất của bản CV đã nộp (CV tải lên đọc lại tệp từ R2). Local dùng
 `docker compose exec ml-worker …` với cùng tham số.
 
+### Dọn vector của phiên bản cũ (ADR-0041)
+
+Đổi mô hình hay phiên bản trích xuất không xóa tài liệu cũ: chúng vẫn chiếm chỗ (vector là
+phần lớn dung lượng DB) mà không đường đọc nào dùng tới. Khi đã chắc không quay lui (quay lui
+sau khi dọn thì phải chạy lại `matching_backfill` cho mô hình cũ), chạy:
+
+```bash
+scripts/deploy/compose.sh exec backend python manage.py matching_prune_documents          # xem
+scripts/deploy/compose.sh exec backend python manage.py matching_prune_documents --apply  # xóa
+scripts/deploy/compose.sh exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+  -c "VACUUM (FULL, ANALYZE) matching_matchchunk, matching_matchdocument"'
+```
+
+Lệnh liệt kê số tài liệu và chunk theo (loại, mô hình, bản trích xuất) và cảnh báo nếu backfill
+của phiên bản đang chạy chưa đủ. Nó xóa tài liệu khác phiên bản đang chạy và bản đã bị thay
+(nội dung CV/tin đổi) quá một ngày. Phân tích đã lưu giữ nguyên vì kết quả nằm trong
+`result_json`. `VACUUM FULL` khóa hai bảng trong lúc chạy (vài chục giây): tránh giờ cao điểm
+và khung sao lưu 03:00–03:35.
+
 ## AI tạo tin tuyển dụng
 
 Kiến trúc xem [`ai-tao-tin-tuyen-dung.md`](../07-algorithms/ai-tao-tin-tuyen-dung.md)

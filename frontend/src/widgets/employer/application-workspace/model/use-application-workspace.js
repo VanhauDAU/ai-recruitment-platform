@@ -20,14 +20,15 @@ export const PAGE_SIZE = 20
 // Bộ lọc của danh sách, bản đếm, xuất Excel và xóa hàng loạt (không gồm sắp xếp, trang).
 const FILTER_KEYS = ['campaign', 'job', 'status', 'scope', 'q', 'candidate']
 const EMPTY = []
-// Kiểu xem chọn lần trước: mở trang không có `?view=` (từ menu, từ một tin) thì dùng lại.
+// Kiểu xem chọn lần trước: mở trang không có `?view=` (từ menu, từ một tin) thì dùng lại; chưa
+// chọn lần nào thì mặc định Kanban.
 const VIEW_STORAGE_KEY = 'procv_employer_applications_view'
 
 function storedView() {
   try {
-    return window.localStorage.getItem(VIEW_STORAGE_KEY) === 'kanban' ? 'kanban' : 'list'
+    return window.localStorage.getItem(VIEW_STORAGE_KEY) === 'list' ? 'list' : 'kanban'
   } catch {
-    return 'list'
+    return 'kanban'
   }
 }
 
@@ -63,7 +64,10 @@ export default function useApplicationWorkspace() {
   // "Phù hợp nhất" đã lưu trong URL không còn hiệu lực khi tính năng tắt.
   const ordering = filters.ordering === 'ai_match' && !rankingEnabled ? '' : filters.ordering
   const urlView = searchParams.get('view')
-  const view = urlView === 'kanban' || urlView === 'list' ? urlView : storedView()
+  // Liên kết mang lọc trạng thái/nhóm (Kanban không có hai lọc này) thì mở bảng để giữ đúng lọc.
+  const view = urlView === 'kanban' || urlView === 'list'
+    ? urlView
+    : filters.status || filters.scope ? 'list' : storedView()
   const selectedPublicId = searchParams.get('application') || ''
   const activeTab = DRAWER_TABS.includes(searchParams.get('tab')) ? searchParams.get('tab') : 'info'
 

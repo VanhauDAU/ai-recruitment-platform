@@ -117,15 +117,15 @@ describe('AdminWorkspaceLayout', () => {
     expect(content).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('separates every group from its neighbours with a divider', async () => {
+  it('splits the menu into overview, records and system blocks with one divider each', async () => {
     useSession.mockReturnValue({ user: superuser(), logout: vi.fn() })
     renderLayout()
 
     await sidebar().findByRole('button', { name: /Cần xử lý/ })
     const rows = [...screen.getByTestId('workspace-sidebar').querySelector('.ds-nav').children]
     const kinds = rows.map((row) => (row.getAttribute('role') === 'separator' ? '|' : row.querySelector('[aria-expanded]') ? 'G' : 'L'))
-    // Tổng quan | 5 nhóm, mỗi nhóm cách nhau | Bảo mật và Cấu hình liền nhau.
-    expect(kinds.join('')).toBe('L|G|G|G|G|G|LL')
+    // Tổng quan + Cần xử lý | bốn nhóm dữ liệu liền nhau | Bảo mật và Cấu hình.
+    expect(kinds.join('')).toBe('LG|GGGG|LL')
   })
 
   it('hides the queue group when nothing is waiting', async () => {

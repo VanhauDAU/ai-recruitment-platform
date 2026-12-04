@@ -203,8 +203,7 @@ def retry_import(*, cv, actor):
     job.failed_at = None
     job.save(update_fields=['status', 'failure_code', 'failed_at', 'updated_at'])
     cv.processing_status = UserCv.ProcessingStatus.QUEUED
-    cv.error_message = ''
-    cv.save(update_fields=['processing_status', 'error_message', 'updated_at'])
+    cv.save(update_fields=['processing_status', 'updated_at'])
     from apps.cvs.tasks.imports import process_cv_import_job
 
     transaction.on_commit(lambda: process_cv_import_job.delay(job.pk))

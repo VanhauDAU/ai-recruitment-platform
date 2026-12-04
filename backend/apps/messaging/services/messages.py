@@ -150,7 +150,7 @@ def _job_fields(user, role, job_public_id):
     )
     if job is None:
         raise ValidationError({'job': _('Chỉ gửi được tin đang tuyển của công ty bạn.')})
-    return {'payload': {'job': job_snapshot(job)}, 'shared_job': job}
+    return {'payload': {'job': job_snapshot(job)}}
 
 
 def _cv_fields(user, role, cv_public_id):
@@ -158,7 +158,7 @@ def _cv_fields(user, role, cv_public_id):
         raise PermissionDenied
     cv = (
         UserCv.objects.select_related('latest_version')
-        .filter(public_id=cv_public_id, user=user, is_deleted=False)
+        .filter(public_id=cv_public_id, user=user)
         .first()
     )
     if (

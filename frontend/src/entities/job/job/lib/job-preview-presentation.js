@@ -50,7 +50,5 @@ export function previewScheduleLines(job) {
 export function previewBenefitLines(job) {
   const content = jobContentLines(job.benefits)
   if (content.length > 0) return content
-  return uniqueLines((job.job_benefits || []).map((item) => (
-    [item.benefit_name, item.note].filter(Boolean).join(': ')
-  )))
+  return uniqueLines((job.job_benefits || []).map((item) => item.benefit_name))
 }

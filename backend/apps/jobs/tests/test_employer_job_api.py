@@ -1,7 +1,6 @@
 """Employer job API: the job form contract, the management list and the public detail it feeds."""
 
 from datetime import timedelta
-from unittest.mock import patch
 
 from django.urls import reverse
 from django.utils import timezone
@@ -11,7 +10,7 @@ from apps.accounts.models import User
 from apps.applications.models import Application
 from apps.campaigns.models import RecruitmentCampaign
 from apps.cvs.models import CvVersion, UserCv
-from apps.employers.models import Company, DpaStatus, EmployerVerificationCase, RecruiterProfile
+from apps.employers.models import Company, EmployerVerificationCase, RecruiterProfile
 from apps.employers.tests.factories import make_employer_ready
 from apps.locations.models import Location
 from apps.skills.models import Skill, SkillGroup
@@ -332,7 +331,7 @@ class EmployerJobSerializerTests(APITestCase):
         )
         self.assertIn('chịu trách nhiệm', response.data['responsibility_statement']['text'])
 
-    def test_new_or_dpa_held_employer_cannot_read_job_workspace_directly(self):
+    def test_new_employer_cannot_read_job_workspace_directly(self):
         legacy_user = User.objects.create_user(
             email='legacy-incomplete-job-reader@example.com',
             password='Password@123',
@@ -364,15 +363,6 @@ class EmployerJobSerializerTests(APITestCase):
         self.assertEqual(posting_context.data['default_deadline_days'], 30)
         self.assertEqual(posting_context.data['max_deadline_days'], 90)
         self.assertEqual(posting_context.data['max_public_lifetime_days'], 90)
-
-        self.client.force_authenticate(self.user)
-        with patch(
-            'apps.employers.models.readiness.current_dpa_status',
-            return_value=DpaStatus.HOLD,
-        ):
-            response = self.client.get(reverse('employer-job-list-create'))
-        self.assertEqual(response.status_code, 403, response.data)
-        self.assertEqual(response.data['code'], 'EMPLOYER_WORKSPACE_BLOCKED')
 
     def test_nonapproved_verification_keeps_job_workspace_reads_available(self):
         verification_case = self.recruiter.verification_case

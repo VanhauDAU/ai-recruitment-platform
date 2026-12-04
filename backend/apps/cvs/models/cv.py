@@ -23,7 +23,6 @@ class UserCv(models.Model):
     class LifecycleStatus(models.TextChoices):
         DRAFT = 'draft', 'Draft'
         PUBLISHED = 'published', 'Published'
-        ARCHIVED = 'archived', 'Archived'
 
     class ProcessingStatus(models.TextChoices):
         IDLE = 'idle', 'Idle'
@@ -32,13 +31,10 @@ class UserCv(models.Model):
         ANALYZED = 'analyzed', 'Analyzed'
         FAILED = 'failed', 'Failed'
 
-    class Visibility(models.TextChoices):
-        PRIVATE = 'private', 'Private'
-        APPLICATION_ONLY = 'application_only', 'Application only'
-        SHARED_LINK = 'shared_link', 'Shared link'
-
     public_id = models.CharField(max_length=50, unique=True, editable=False)
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='cvs')
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='cvs', db_index=False
+    )
     template = models.ForeignKey(
         'cv_templates.CvTemplate',
         on_delete=models.SET_NULL,
@@ -60,7 +56,6 @@ class UserCv(models.Model):
     thumbnail_url = models.TextField(blank=True)
     file_name = models.CharField(max_length=255, blank=True)
     file_type = models.CharField(max_length=50, blank=True, help_text='pdf, docx')
-    error_message = models.TextField(blank=True)
     # Trường matching (CVT-1c): giá trị `Job.ExperienceYears`, tính từ mục kinh
     # nghiệm mỗi khi tạo version (services/matching_profile.py). Không đặt
     # `choices` ở đây để tránh import vòng cvs ↔ jobs; service bảo đảm giá trị.
@@ -91,11 +86,6 @@ class UserCv(models.Model):
         choices=ProcessingStatus.choices,
         default=ProcessingStatus.IDLE,
     )
-    visibility = models.CharField(
-        max_length=30,
-        choices=Visibility.choices,
-        default=Visibility.PRIVATE,
-    )
     # Ứng viên chọn CV nào cho NTD tìm thấy. Chỉ bật được khi hồ sơ đã đồng ý
     # RECRUITER_VISIBILITY; tìm kiếm phía NTD phải kiểm tra cả hai điều kiện.
     recruiter_searchable = models.BooleanField(default=False)
@@ -120,13 +110,8 @@ class UserCv(models.Model):
         blank=True,
         related_name='+',
     )
-    lock_version = models.PositiveIntegerField(default=0)
     published_at = models.DateTimeField(null=True, blank=True)
-    archived_at = models.DateTimeField(null=True, blank=True)
     is_default = models.BooleanField(default=False)
-    last_exported_at = models.DateTimeField(null=True, blank=True)
-    is_deleted = models.BooleanField(default=False)
-    deleted_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -140,14 +125,14 @@ class UserCv(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=['user'],
-                condition=models.Q(is_default=True, is_deleted=False),
+                condition=models.Q(is_default=True),
                 name='uq_user_active_default_cv',
             ),
             # Một ứng viên chỉ bật một CV cho nhà tuyển dụng tìm kiếm: một ứng viên là
             # một kết quả tìm kiếm và một hồ sơ trích xuất.
             models.UniqueConstraint(
                 fields=['user'],
-                condition=models.Q(recruiter_searchable=True, is_deleted=False),
+                condition=models.Q(recruiter_searchable=True),
                 name='uq_user_searchable_cv',
             ),
         ]
@@ -164,22 +149,16 @@ class UserCv(models.Model):
 class CvSkill(models.Model):
     """Skills detected/declared in a specific CV (DB doc section 2.9)."""
 
-    class Source(models.TextChoices):
-        MANUAL = 'manual', 'Manual'
-        AI_EXTRACTED = 'ai_extracted', 'AI extracted'
-
     class Level(models.TextChoices):
         BEGINNER = 'beginner', 'Beginner'
         INTERMEDIATE = 'intermediate', 'Intermediate'
         ADVANCED = 'advanced', 'Advanced'
 
-    cv = models.ForeignKey(UserCv, on_delete=models.CASCADE, related_name='cv_skills')
+    cv = models.ForeignKey(
+        UserCv, on_delete=models.CASCADE, related_name='cv_skills', db_index=False
+    )
     skill = models.ForeignKey(Skill, on_delete=models.CASCADE, related_name='cv_skills')
-    source = models.CharField(max_length=50, choices=Source.choices, default=Source.MANUAL)
     level = models.CharField(max_length=50, choices=Level.choices, blank=True)
-    years_experience = models.DecimalField(max_digits=4, decimal_places=1, null=True, blank=True)
-    evidence_text = models.TextField(blank=True)
-    confidence_score = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

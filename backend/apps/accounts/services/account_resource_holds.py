@@ -115,14 +115,12 @@ def confirm_release_account_resource_holds(
         ).update(
             policy_hold=RecruitmentCampaign.PolicyHold.NONE,
             policy_held_at=None,
-            policy_hold_transition=None,
         )
         released_jobs = Job.objects.filter(pk__in=job_ids, policy_hold__in=releasable_job_holds)
         give_back_hidden_time(released_jobs, since=F('policy_held_at'), now=timezone.now())
         released_jobs.update(
             policy_hold=Job.PolicyHold.NONE,
             policy_held_at=None,
-            policy_hold_transition=None,
         )
         now = timezone.now()
         CampaignActivity.objects.bulk_create(

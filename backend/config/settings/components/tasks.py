@@ -311,4 +311,5 @@ CELERY_BEAT_SCHEDULE = {
 # Đối sánh CV–JD chạy local (apps.matching). Mô hình chỉ nạp trong service
 # `ml-worker` (image có torch); web và CI dùng bộ mã hóa `hashing` tất định.
 # Đổi mô hình: sửa MATCHING_MODEL_PATH + MATCHING_MODEL_VERSION, khởi động lại
-# ml-worker rồi chạy `matching_backfill` (phiên bản mô hình nằm trong khóa cache).
+# ml-worker rồi chạy `matching_backfill` (phiên bản mô hình nằm trong khóa cache),
+# sau đó `matching_prune_documents --apply` để xóa vector của mô hình cũ (ADR-0041).

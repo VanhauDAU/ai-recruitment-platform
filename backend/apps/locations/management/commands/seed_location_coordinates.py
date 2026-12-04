@@ -7,8 +7,6 @@ from apps.locations.models import Location
 
 from .build_location_centroids import DEFAULT_OUTPUT
 
-CENTROID_SOURCE = 'boundary'
-
 
 class Command(BaseCommand):
     help = (
@@ -24,11 +22,8 @@ class Command(BaseCommand):
             for location in rows:
                 lat, lng = points[location.code]
                 location.latitude, location.longitude = lat, lng
-                location.centroid_source = CENTROID_SOURCE
                 updated += 1
-            Location.objects.bulk_update(
-                rows, ['latitude', 'longitude', 'centroid_source'], batch_size=500
-            )
+            Location.objects.bulk_update(rows, ['latitude', 'longitude'], batch_size=500)
         missing = Location.objects.filter(latitude__isnull=True).count()
         self.stdout.write(
             self.style.SUCCESS(f'Updated {updated} locations; {missing} still without centroid.')

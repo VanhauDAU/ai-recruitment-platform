@@ -54,7 +54,10 @@ class CampaignChannel(models.Model):
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
     campaign = models.ForeignKey(
-        'campaigns.RecruitmentCampaign', on_delete=models.CASCADE, related_name='channels'
+        'campaigns.RecruitmentCampaign',
+        on_delete=models.CASCADE,
+        related_name='channels',
+        db_index=False,
     )
     kind = models.CharField(max_length=20, choices=Kind.choices)
     label = models.CharField(max_length=120)
@@ -112,7 +115,7 @@ class CampaignChannelClickDaily(models.Model):
     """Aggregate clicks per channel and Vietnam calendar day; no visitor identity."""
 
     channel = models.ForeignKey(
-        CampaignChannel, on_delete=models.CASCADE, related_name='daily_clicks'
+        CampaignChannel, on_delete=models.CASCADE, related_name='daily_clicks', db_index=False
     )
     date = models.DateField()
     click_count = models.PositiveIntegerField(default=0)

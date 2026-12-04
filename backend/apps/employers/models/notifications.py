@@ -148,6 +148,7 @@ class EmployerNotification(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='employer_notifications',
+        db_index=False,
     )
     event_type = models.CharField(max_length=48, choices=EventType.choices)
     dedupe_key = models.CharField(max_length=160)
@@ -190,6 +191,7 @@ class EmployerActivity(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='employer_activities',
+        db_index=False,
     )
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,

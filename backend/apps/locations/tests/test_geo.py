@@ -256,7 +256,6 @@ class SeedCoordinatesCommandTests(TestCase):
         for location in (hanoi, ba_dinh):
             location.refresh_from_db()
             self.assertTrue(is_in_vietnam(location.latitude, location.longitude))
-            self.assertEqual(location.centroid_source, 'boundary')
         self.assertLess(haversine_km(ba_dinh.latitude, ba_dinh.longitude, 21.0385, 105.8381), 2)
         unknown.refresh_from_db()
         self.assertIsNone(unknown.latitude)

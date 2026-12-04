@@ -5,9 +5,7 @@ from django.db.models import Count
 
 
 def account_cvs_queryset(user):
-    return (
-        user.cvs.filter(is_deleted=False).select_related('template').order_by('-updated_at', '-id')
-    )
+    return user.cvs.select_related('template').order_by('-updated_at', '-id')
 
 
 def account_applications_queryset(user):

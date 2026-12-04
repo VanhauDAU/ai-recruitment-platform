@@ -50,7 +50,7 @@ def _fields(instance, names):
 
 def _candidate_section(user):
     profile = CandidateProfile.objects.filter(user=user).first()
-    cvs = UserCv.objects.filter(user=user, is_deleted=False).select_related('latest_version')
+    cvs = UserCv.objects.filter(user=user).select_related('latest_version')
     applications = Application.objects.filter(candidate=user).select_related('job__company')
     return {
         'profile': _fields(profile, _CANDIDATE_PROFILE_FIELDS),

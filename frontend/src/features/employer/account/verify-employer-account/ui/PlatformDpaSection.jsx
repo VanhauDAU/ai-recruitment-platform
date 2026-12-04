@@ -9,8 +9,6 @@ export default function PlatformDpaSection({
   siteName,
   currentDpaAccepted,
   platformDpaUrl,
-  dpaStatus,
-  graceExpiresAt,
   agreementAcceptedAt,
   dpaPolicyAvailable,
   platformAgreementAccepted,
@@ -18,14 +16,10 @@ export default function PlatformDpaSection({
   submitting,
   onConfirm,
 }) {
-  // Một vùng một thông báo: hạn chót/khóa do DPA cũ, hoặc phiên bản hiện hành chưa sẵn sàng.
-  const notice = dpaStatus === 'grace'
-    ? { tone: 'warning', title: graceExpiresAt ? m.employer_account_dpa_grace_until({ date: graceExpiresAt }) : m.employer_account_dpa_grace(), body: m.employer_account_dpa_grace_desc() }
-    : dpaStatus === 'hold'
-      ? { tone: 'danger', title: m.employer_account_dpa_hold_title(), body: m.employer_account_dpa_hold_desc() }
-      : !currentDpaAccepted && !dpaPolicyAvailable
-        ? { tone: 'warning', title: m.employer_account_dpa_policy_unavailable_title(), body: m.employer_account_dpa_policy_unavailable_desc() }
-        : null
+  // Phiên bản hiện hành chưa sẵn sàng thì báo, không cho đồng ý.
+  const notice = !currentDpaAccepted && !dpaPolicyAvailable
+    ? { tone: 'warning', title: m.employer_account_dpa_policy_unavailable_title(), body: m.employer_account_dpa_policy_unavailable_desc() }
+    : null
   const agreementLink = platformDpaUrl
     ? <TextLink href={platformDpaUrl} target="_blank" rel="noreferrer">{m.employer_account_dpa_agree_link()}</TextLink>
     : m.employer_account_dpa_agree_link()

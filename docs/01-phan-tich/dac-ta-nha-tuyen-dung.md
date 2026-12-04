@@ -246,15 +246,13 @@ Hai mốc độc lập trên trang `/account/settings/personal-data-protection`:
    `EmployerDpaAcceptance` append-only (version, hash, actor, thời điểm, IP,
    phiên, hash User-Agent) — ER-D24.
 
-`dpa_status`: `missing|current|legacy_unversioned|outdated|grace|hold|unknown`.
+`dpa_status`: `missing|current|legacy_unversioned|outdated|unknown`.
 
 | Trạng thái | Ý nghĩa | Workspace | Dữ liệu ứng viên, đăng tin |
 | --- | --- | --- | --- |
 | `current` | Khớp `EMPLOYER_DPA_POLICY_VERSION` + hash hiện hành | Mở | Mở |
 | `legacy_unversioned` | Timestamp cũ, không có bằng chứng; không bịa hash/IP | Mở | Khóa |
 | `outdated` | Đã chấp nhận bản khác bản hiện hành | Mở | Khóa |
-| `grace` | Đang trong `EMPLOYER_DPA_GRACE_DAYS` (30 ngày) sau rollout | Mở | Khóa |
-| `hold` | Quá hạn grace; tạo hold nguồn `dpa` | Khóa | Khóa |
 | `missing`, `unknown` | Chưa chấp nhận / cấu hình không hợp lệ | Khóa | Khóa |
 
 ## 7. Xác minh số điện thoại bằng SMS

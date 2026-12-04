@@ -17,6 +17,7 @@ class UploadSession(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         related_name='upload_sessions',
+        db_index=False,
     )
     purpose = models.CharField(max_length=64)
     original_filename = models.CharField(max_length=255)
@@ -95,6 +96,7 @@ class UploadAsset(models.Model):
         on_delete=models.SET_NULL,
         null=True,
         related_name='upload_assets',
+        db_index=False,
     )
     source_session = models.OneToOneField(
         UploadSession,
@@ -182,6 +184,7 @@ class UploadScanAttempt(models.Model):
         UploadSession,
         on_delete=models.CASCADE,
         related_name='scan_attempt_records',
+        db_index=False,
     )
     attempt_number = models.PositiveSmallIntegerField()
     status = models.CharField(

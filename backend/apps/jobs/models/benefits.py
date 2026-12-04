@@ -33,9 +33,10 @@ class Benefit(models.Model):
 
 
 class JobBenefit(models.Model):
-    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='job_benefits')
+    job = models.ForeignKey(
+        Job, on_delete=models.CASCADE, related_name='job_benefits', db_index=False
+    )
     benefit = models.ForeignKey(Benefit, on_delete=models.PROTECT, related_name='job_assignments')
-    note = models.CharField(max_length=500, blank=True)
     sort_order = models.PositiveSmallIntegerField(default=0)
 
     class Meta:

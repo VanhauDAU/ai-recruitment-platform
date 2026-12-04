@@ -28,7 +28,6 @@ def _localized_name(position, locale):
     localization = JobCategoryLocalization.objects.filter(
         category=position,
         locale=locale,
-        is_active=True,
     ).first()
     if localization:
         return localization.display_name
@@ -39,7 +38,6 @@ def _name_vi(position):
     localization = JobCategoryLocalization.objects.filter(
         category=position,
         locale=JobCategoryLocalization.Locale.VI,
-        is_active=True,
     ).first()
     return localization.display_name if localization else position.name
 

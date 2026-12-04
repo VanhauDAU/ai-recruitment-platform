@@ -159,7 +159,6 @@ def duplicate_job(job, user):
     duplicate.responsibility_statement_version = ''
     duplicate.policy_hold = Job.PolicyHold.NONE
     duplicate.policy_held_at = None
-    duplicate.policy_hold_transition = None
     duplicate.moderation_hold = Job.ModerationHold.NONE
     duplicate.moderation_held_at = None
     duplicate.view_count = 0

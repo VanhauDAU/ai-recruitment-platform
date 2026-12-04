@@ -192,8 +192,6 @@ def request_cv_export(
     """Create one PDF job or reuse the valid artifact for the exact render spec."""
     cv = UserCv.objects.select_for_update(of=('self',)).get(pk=cv.pk)
     _assert_owner(cv, actor)
-    if cv.is_deleted:
-        raise CvExportUnavailableError('This CV is unavailable.')
     version = _select_version(cv, version_public_id)
     export, reused = _get_or_queue_export(cv=cv, version=version, actor=actor)
     _record_export_audit(cv, version, actor, request)

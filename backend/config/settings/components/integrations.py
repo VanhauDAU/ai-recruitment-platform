@@ -122,7 +122,6 @@ EMPLOYER_DPA_POLICY_VERSION = config('EMPLOYER_DPA_POLICY_VERSION', default='').
 EMPLOYER_DPA_DOCUMENT_SHA256 = config('EMPLOYER_DPA_DOCUMENT_SHA256', default='').strip().lower()
 # Không có mặc định: DPA phải là văn bản của chính nền tảng, khớp mã băm SHA-256.
 EMPLOYER_DPA_DOCUMENT_URL = config('EMPLOYER_DPA_DOCUMENT_URL', default='').strip()
-EMPLOYER_DPA_GRACE_DAYS = config('EMPLOYER_DPA_GRACE_DAYS', default=30, cast=int)
 REQUIRE_APPROVED_EMPLOYER_VERIFICATION = config(
     'REQUIRE_APPROVED_EMPLOYER_VERIFICATION',
     default=False,

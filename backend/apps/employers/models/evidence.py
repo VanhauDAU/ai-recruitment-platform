@@ -27,6 +27,7 @@ class CompanyTaxLookupEvidence(models.Model):
         Company,
         on_delete=models.CASCADE,
         related_name='tax_lookup_evidences',
+        db_index=False,
     )
     verification_case = models.ForeignKey(
         EmployerVerificationCase,

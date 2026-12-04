@@ -19,7 +19,12 @@ from apps.candidates.models import CandidateNotification
 from apps.candidates.services import release_due_candidate_notifications
 from apps.cv_templates.tests.factories import fill_cv_for_application, make_published_template
 from apps.cvs.models import CvAccessLog, CvExport, UserCv
-from apps.cvs.services import create_application_snapshot, create_user_cv, save_draft_as_version
+from apps.cvs.services import (
+    create_application_snapshot,
+    create_user_cv,
+    permanently_delete_cv,
+    save_draft_as_version,
+)
 from apps.employers.models import Company
 from apps.employers.tests.factories import make_employer_ready
 from apps.jobs.models import Job
@@ -331,7 +336,7 @@ class RecruiterWorkspaceApiTests(APITestCase):
             404,
         )
 
-        UserCv.objects.filter(pk=self.cv.pk).update(is_deleted=True)
+        permanently_delete_cv(cv=self.cv, actor=self.candidate)
         self.login(self.employer)
         detail = self.client.get(
             self.url('recruiter-application-cv-export-detail', export.public_id)

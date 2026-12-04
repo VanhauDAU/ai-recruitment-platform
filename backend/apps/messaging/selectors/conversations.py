@@ -142,11 +142,9 @@ def applied_jobs_for_candidate(user, limit=50):
 
 
 def shareable_cvs(user, limit=30):
-    return (
-        UserCv.objects.filter(user=user, is_deleted=False, latest_version__isnull=False)
-        .exclude(lifecycle_status=UserCv.LifecycleStatus.ARCHIVED)
-        .order_by('-updated_at')[:limit]
-    )
+    return UserCv.objects.filter(user=user, latest_version__isnull=False).order_by('-updated_at')[
+        :limit
+    ]
 
 
 def shareable_jobs(user, limit=50):

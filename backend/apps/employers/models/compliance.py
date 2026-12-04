@@ -33,6 +33,7 @@ class EmployerComplianceHold(models.Model):
         'employers.RecruiterProfile',
         on_delete=models.PROTECT,
         related_name='compliance_holds',
+        db_index=False,
     )
     verification_case = models.ForeignKey(
         'employers.EmployerVerificationCase',
@@ -133,11 +134,13 @@ class EmployerComplianceHoldCampaign(models.Model):
         EmployerComplianceHold,
         on_delete=models.PROTECT,
         related_name='campaign_links',
+        db_index=False,
     )
     campaign = models.ForeignKey(
         'campaigns.RecruitmentCampaign',
         on_delete=models.PROTECT,
         related_name='compliance_hold_links',
+        db_index=False,
     )
     linked_at = models.DateTimeField(auto_now_add=True)
 
@@ -161,11 +164,13 @@ class EmployerComplianceHoldJob(models.Model):
         EmployerComplianceHold,
         on_delete=models.PROTECT,
         related_name='job_links',
+        db_index=False,
     )
     job = models.ForeignKey(
         'jobs.Job',
         on_delete=models.PROTECT,
         related_name='compliance_hold_links',
+        db_index=False,
     )
     linked_at = models.DateTimeField(auto_now_add=True)
 

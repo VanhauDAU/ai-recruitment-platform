@@ -77,22 +77,18 @@ class Command(BaseCommand):
                 'banned_campaign': banned_campaigns.update(
                     policy_hold=RecruitmentCampaign.PolicyHold.BAN_REVIEW,
                     policy_held_at=now,
-                    policy_hold_transition=None,
                 ),
                 'banned_job': banned_jobs.update(
                     policy_hold=Job.PolicyHold.BAN_REVIEW,
                     policy_held_at=now,
-                    policy_hold_transition=None,
                 ),
                 'inactive_campaign': inactive_campaigns.update(
                     policy_hold=RecruitmentCampaign.PolicyHold.LEGACY_LOCK,
                     policy_held_at=now,
-                    policy_hold_transition=None,
                 ),
                 'inactive_job': inactive_jobs.update(
                     policy_hold=Job.PolicyHold.LEGACY_LOCK,
                     policy_held_at=now,
-                    policy_hold_transition=None,
                 ),
             }
         for key, value in repaired.items():

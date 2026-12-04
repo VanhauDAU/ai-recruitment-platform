@@ -28,5 +28,5 @@ class UserCvAdmin(admin.ModelAdmin):
 
 @admin.register(CvSkill)
 class CvSkillAdmin(admin.ModelAdmin):
-    list_display = ['cv', 'skill', 'source', 'level']
-    list_filter = ['source', 'level']
+    list_display = ['cv', 'skill', 'level']
+    list_filter = ['level']

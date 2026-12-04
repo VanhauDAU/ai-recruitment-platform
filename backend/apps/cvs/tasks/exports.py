@@ -147,8 +147,6 @@ def render_cv_export_job(export_id: int) -> None:
                 'updated_at',
             ]
         )
-        if completed.cv_id:
-            UserCv.objects.filter(pk=completed.cv_id).update(last_exported_at=now, updated_at=now)
 
 
 @shared_task

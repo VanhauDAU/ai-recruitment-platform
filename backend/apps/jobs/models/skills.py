@@ -10,20 +10,12 @@ class JobSkill(models.Model):
         REQUIRED = 'required', 'Required'
         PREFERRED = 'preferred', 'Preferred'
 
-    class MinLevel(models.TextChoices):
-        BEGINNER = 'beginner', 'Beginner'
-        INTERMEDIATE = 'intermediate', 'Intermediate'
-        ADVANCED = 'advanced', 'Advanced'
-
-    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='job_skills')
+    job = models.ForeignKey(
+        Job, on_delete=models.CASCADE, related_name='job_skills', db_index=False
+    )
     skill = models.ForeignKey('skills.Skill', on_delete=models.CASCADE, related_name='job_skills')
     importance = models.CharField(
         max_length=50, choices=Importance.choices, default=Importance.REQUIRED
-    )
-    weight = models.DecimalField(max_digits=4, decimal_places=2, default=1.0)
-    min_level = models.CharField(max_length=50, choices=MinLevel.choices, blank=True)
-    min_years_experience = models.DecimalField(
-        max_digits=4, decimal_places=1, null=True, blank=True
     )
     created_at = models.DateTimeField(auto_now_add=True)
 

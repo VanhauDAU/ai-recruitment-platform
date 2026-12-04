@@ -1,5 +1,4 @@
 from datetime import timedelta
-from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from django.contrib.auth import get_user_model
@@ -12,7 +11,7 @@ from apps.applications.models import Application
 from apps.campaigns.models import CampaignActivity, RecruitmentCampaign
 from apps.cvs.models import UserCv
 from apps.cvs.services import create_initial_document
-from apps.employers.models import Company, DpaStatus, EmployerVerificationCase, RecruiterProfile
+from apps.employers.models import Company, EmployerVerificationCase, RecruiterProfile
 from apps.employers.tests.factories import make_employer_ready
 from apps.jobs.models import Job, JobCategory, JobEngagementDaily
 from apps.jobs.tests.factories import open_visibility_window
@@ -199,7 +198,7 @@ class RecruitmentCampaignApiTests(TestCase):
             RecruitmentCampaign.objects.filter(owner__user=unconfigured_employer).exists()
         )
 
-    def test_new_or_dpa_held_employer_cannot_read_campaign_workspace_directly(self):
+    def test_new_employer_cannot_read_campaign_workspace_directly(self):
         user_model = get_user_model()
         legacy_user = user_model.objects.create_user(
             email='campaign-legacy-reader@example.com',
@@ -249,15 +248,6 @@ class RecruitmentCampaignApiTests(TestCase):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 403, response.data)
                 self.assertEqual(response.data['code'], 'EMPLOYER_WORKSPACE_BLOCKED')
-
-        self.client.force_authenticate(self.owner)
-        with patch(
-            'apps.employers.models.readiness.current_dpa_status',
-            return_value=DpaStatus.HOLD,
-        ):
-            response = self.client.get(reverse('employer-campaign-list'))
-        self.assertEqual(response.status_code, 403, response.data)
-        self.assertEqual(response.data['code'], 'EMPLOYER_WORKSPACE_BLOCKED')
 
     def test_nonapproved_verification_keeps_campaign_workspace_reads_available(self):
         verification_case = self.owner_profile.verification_case

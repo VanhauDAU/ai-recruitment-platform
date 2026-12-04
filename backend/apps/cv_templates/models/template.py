@@ -166,7 +166,7 @@ class CvColor(models.Model):
 
 class CvTemplateCategoryLink(models.Model):
     template = models.ForeignKey(
-        CvTemplate, on_delete=models.CASCADE, related_name='category_links'
+        CvTemplate, on_delete=models.CASCADE, related_name='category_links', db_index=False
     )
     category = models.ForeignKey(
         CvCategory, on_delete=models.CASCADE, related_name='template_links'
@@ -185,7 +185,9 @@ class CvTemplateCategoryLink(models.Model):
 
 
 class CvTemplateColorLink(models.Model):
-    template = models.ForeignKey(CvTemplate, on_delete=models.CASCADE, related_name='color_links')
+    template = models.ForeignKey(
+        CvTemplate, on_delete=models.CASCADE, related_name='color_links', db_index=False
+    )
     color = models.ForeignKey(CvColor, on_delete=models.PROTECT, related_name='template_links')
     thumbnail_url = models.TextField(blank=True)
     preview_url = models.TextField(blank=True)

@@ -202,7 +202,7 @@ class CampaignChannelApiTests(ChannelTestMixin, TestCase):
         self.assertEqual(row['apply_rate'], 20.0)
         self.assertEqual(row['cost_per_application'], 1_000_000)
         self.assertEqual(row['cost_per_hire'], 2_000_000)
-        organic = next(r for r in report['rows'] if r['key'] == 'organic:applied')
+        organic = next(r for r in report['rows'] if r['key'] == 'organic')
         self.assertEqual(organic['applications'], 1)
         self.assertEqual(report['totals']['budget_used_percent'], 20.0)
 

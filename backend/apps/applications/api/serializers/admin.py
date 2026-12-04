@@ -12,7 +12,6 @@ class AdminJobApplicationSerializer(serializers.ModelSerializer):
     candidate_account_status = serializers.CharField(source='candidate.status', read_only=True)
     candidate_account_restricted = serializers.SerializerMethodField()
     status_label = serializers.CharField(source='get_status_display', read_only=True)
-    source_label = serializers.CharField(source='get_source_display', read_only=True)
     submitted_cv_version_public_id = serializers.CharField(
         source='submitted_cv_version.public_id', default=None, read_only=True
     )
@@ -32,8 +31,6 @@ class AdminJobApplicationSerializer(serializers.ModelSerializer):
             'contact_phone',
             'status',
             'status_label',
-            'source',
-            'source_label',
             'submitted_cv_title',
             'submitted_cv_source',
             'submitted_cv_version_public_id',

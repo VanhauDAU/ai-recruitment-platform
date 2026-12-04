@@ -143,6 +143,7 @@ export default function CampaignList({ creating = false }) {
     <Page>
       <PageHeader
         title={m.employer_workspace_title_campaigns()}
+        help={[m.employer_page_help_campaigns_1(), m.employer_page_help_campaigns_2(), m.employer_page_help_campaigns_3(), m.employer_page_help_campaigns_4()]}
         actions={<Button variant="primary" icon={<Plus aria-hidden />} onClick={() => setCreateOpen(true)}>{m.employer_campaign_list_create()}</Button>}
       />
       <StatTiles

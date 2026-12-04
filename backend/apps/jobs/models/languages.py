@@ -31,15 +31,16 @@ class JobLanguageRequirement(models.Model):
         PROFESSIONAL = 'professional', gettext_lazy('Thành thạo')
         NATIVE = 'native', gettext_lazy('Bản ngữ')
 
-    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='language_requirements')
+    job = models.ForeignKey(
+        Job, on_delete=models.CASCADE, related_name='language_requirements', db_index=False
+    )
     language = models.ForeignKey(
-        Language, on_delete=models.PROTECT, related_name='job_requirements'
+        Language, on_delete=models.PROTECT, related_name='job_requirements', db_index=False
     )
     proficiency_level = models.CharField(
         max_length=30, choices=ProficiencyLevel.choices, blank=True
     )
     certificate = models.CharField(max_length=255, blank=True)
-    note = models.CharField(max_length=500, blank=True)
     is_required = models.BooleanField(default=True)
     sort_order = models.PositiveSmallIntegerField(default=0)
 

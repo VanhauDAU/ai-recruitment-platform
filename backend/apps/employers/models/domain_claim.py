@@ -42,6 +42,7 @@ class CompanyDomainClaim(models.Model):
         Company,
         on_delete=models.PROTECT,
         related_name='domain_claims',
+        db_index=False,
     )
     requested_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -129,6 +130,7 @@ class CompanyDomainClaimEvent(models.Model):
         CompanyDomainClaim,
         on_delete=models.PROTECT,
         related_name='events',
+        db_index=False,
     )
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,

@@ -9,7 +9,9 @@ class JobStatusHistory(models.Model):
         ADMIN = 'admin', gettext_lazy('Quản trị viên')
         SYSTEM = 'system', gettext_lazy('Hệ thống')
 
-    job = models.ForeignKey('jobs.Job', on_delete=models.CASCADE, related_name='status_history')
+    job = models.ForeignKey(
+        'jobs.Job', on_delete=models.CASCADE, related_name='status_history', db_index=False
+    )
     from_status = models.CharField(max_length=50, blank=True)
     to_status = models.CharField(max_length=50)
     changed_by = models.ForeignKey(

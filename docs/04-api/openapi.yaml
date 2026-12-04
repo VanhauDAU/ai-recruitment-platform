@@ -9723,6 +9723,11 @@ paths:
         schema:
           type: string
           maxLength: 100
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+          default: false
       tags:
       - messaging
       security:
@@ -14811,6 +14816,11 @@ paths:
         schema:
           type: string
           maxLength: 100
+      - in: query
+        name: unread
+        schema:
+          type: boolean
+          default: false
       tags:
       - messaging
       security:
@@ -19757,11 +19767,6 @@ components:
         status_label:
           type: string
           readOnly: true
-        source:
-          $ref: '#/components/schemas/ApplicationSourceEnum'
-        source_label:
-          type: string
-          readOnly: true
         applied_at:
           type: string
           format: date-time
@@ -19792,7 +19797,6 @@ components:
       - job_public_id
       - job_title
       - public_id
-      - source_label
       - status_label
       - submitted_cv_version_public_id
     AdminArticleDetail:
@@ -21583,13 +21587,8 @@ components:
           type: string
           readOnly: true
         lifecycle_status:
-          $ref: '#/components/schemas/LifecycleStatusEnum'
+          $ref: '#/components/schemas/CvLifecycleStatusEnum'
         lifecycle_status_label:
-          type: string
-          readOnly: true
-        visibility:
-          $ref: '#/components/schemas/VisibilityEnum'
-        visibility_label:
           type: string
           readOnly: true
         is_default:
@@ -21606,7 +21605,6 @@ components:
       - template_name
       - title
       - updated_at
-      - visibility_label
     AdminCvReasonRequest:
       type: object
       properties:
@@ -22700,13 +22698,6 @@ components:
         status_label:
           type: string
           readOnly: true
-        source:
-          allOf:
-          - $ref: '#/components/schemas/ApplicationSourceEnum'
-          readOnly: true
-        source_label:
-          type: string
-          readOnly: true
         submitted_cv_title:
           type: string
           readOnly: true
@@ -22754,8 +22745,6 @@ components:
       - data_processing_consent
       - preferred_locations
       - public_id
-      - source
-      - source_label
       - status
       - status_label
       - submitted_cv_source
@@ -24278,7 +24267,7 @@ components:
           readOnly: true
         lifecycle_status:
           allOf:
-          - $ref: '#/components/schemas/LifecycleStatusEnum'
+          - $ref: '#/components/schemas/CvLifecycleStatusEnum'
           readOnly: true
         processing_status:
           allOf:
@@ -26304,10 +26293,6 @@ components:
         cover_letter:
           type: string
           readOnly: true
-        source:
-          allOf:
-          - $ref: '#/components/schemas/ApplicationSourceEnum'
-          readOnly: true
         campaign_channel_label:
           type: string
           readOnly: true
@@ -26346,9 +26331,6 @@ components:
           type: integer
           readOnly: true
           nullable: true
-        candidate_note:
-          type: string
-          readOnly: true
         applied_at:
           type: string
           format: date-time
@@ -26425,7 +26407,6 @@ components:
       - candidate_blocked
       - candidate_email
       - candidate_name
-      - candidate_note
       - candidate_open_jobs
       - candidate_public_id
       - cover_letter
@@ -26444,7 +26425,6 @@ components:
       - public_id
       - rejected_at
       - shortlisted_at
-      - source
       - status
       - submission_number
       - submitted_cv_has_file
@@ -26620,16 +26600,6 @@ components:
       required:
       - results
       - summary
-    ApplicationSourceEnum:
-      enum:
-      - applied
-      - recommended
-      - invited
-      type: string
-      description: |-
-        * `applied` - Applied
-        * `recommended` - Recommended
-        * `invited` - Invited
     ApplicationStatusCounts:
       type: object
       properties:
@@ -29619,7 +29589,7 @@ components:
           readOnly: true
         lifecycle_status:
           allOf:
-          - $ref: '#/components/schemas/LifecycleStatusEnum'
+          - $ref: '#/components/schemas/CvLifecycleStatusEnum'
           readOnly: true
         template_renderer_key:
           type: string
@@ -29633,10 +29603,6 @@ components:
           allOf:
           - $ref: '#/components/schemas/ProcessingStatusEnum'
           readOnly: true
-        visibility:
-          allOf:
-          - $ref: '#/components/schemas/VisibilityEnum'
-          readOnly: true
         latest_version_public_id:
           type: string
           readOnly: true
@@ -29644,11 +29610,6 @@ components:
           type: string
           readOnly: true
         published_at:
-          type: string
-          format: date-time
-          readOnly: true
-          nullable: true
-        archived_at:
           type: string
           format: date-time
           readOnly: true
@@ -29695,7 +29656,6 @@ components:
           readOnly: true
       required:
       - application_ready
-      - archived_at
       - completion_score
       - created_at
       - cv_type
@@ -29729,7 +29689,6 @@ components:
       - thumbnail_url
       - title
       - updated_at
-      - visibility
     CvApplySampleRequest:
       type: object
       properties:
@@ -30259,6 +30218,14 @@ components:
       - related_positions
       - results
       - strategy
+    CvLifecycleStatusEnum:
+      enum:
+      - draft
+      - published
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `published` - Published
     CvPositionFieldAdmin:
       type: object
       properties:
@@ -30756,7 +30723,7 @@ components:
           readOnly: true
         lifecycle_status:
           allOf:
-          - $ref: '#/components/schemas/LifecycleStatusEnum'
+          - $ref: '#/components/schemas/CvTemplateLifecycleStatusEnum'
           readOnly: true
         current_published_version_id:
           type: integer
@@ -30961,6 +30928,16 @@ components:
       - slug
       - tags
       - thumbnail_url
+    CvTemplateLifecycleStatusEnum:
+      enum:
+      - draft
+      - published
+      - archived
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `published` - Published
+        * `archived` - Archived
     CvTemplateSwitchRequest:
       type: object
       properties:
@@ -31344,8 +31321,6 @@ components:
       - current
       - legacy_unversioned
       - outdated
-      - grace
-      - hold
       - unknown
       type: string
       description: |-
@@ -31353,8 +31328,6 @@ components:
         * `current` - current
         * `legacy_unversioned` - legacy_unversioned
         * `outdated` - outdated
-        * `grace` - grace
-        * `hold` - hold
         * `unknown` - unknown
     DraftJobApplicationContact:
       type: object
@@ -34829,9 +34802,6 @@ components:
         benefit_name:
           type: string
           readOnly: true
-        note:
-          type: string
-          maxLength: 500
         sort_order:
           type: integer
           maximum: 32767
@@ -34845,9 +34815,6 @@ components:
       properties:
         benefit:
           type: integer
-        note:
-          type: string
-          maxLength: 500
         sort_order:
           type: integer
           maximum: 32767
@@ -35369,9 +35336,6 @@ components:
         certificate:
           type: string
           maxLength: 255
-        note:
-          type: string
-          maxLength: 500
         is_required:
           type: boolean
         sort_order:
@@ -35395,9 +35359,6 @@ components:
         certificate:
           type: string
           maxLength: 255
-        note:
-          type: string
-          maxLength: 500
         is_required:
           type: boolean
         sort_order:
@@ -35730,19 +35691,6 @@ components:
           readOnly: true
         importance:
           $ref: '#/components/schemas/ImportanceEnum'
-        weight:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
-        min_level:
-          oneOf:
-          - $ref: '#/components/schemas/SkillLevelEnum'
-          - $ref: '#/components/schemas/BlankEnum'
-        min_years_experience:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,1})?$
-          nullable: true
       required:
       - id
       - skill
@@ -35754,19 +35702,6 @@ components:
           type: integer
         importance:
           $ref: '#/components/schemas/ImportanceEnum'
-        weight:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
-        min_level:
-          oneOf:
-          - $ref: '#/components/schemas/SkillLevelEnum'
-          - $ref: '#/components/schemas/BlankEnum'
-        min_years_experience:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,1})?$
-          nullable: true
       required:
       - skill
     JobStats:
@@ -36204,16 +36139,6 @@ components:
             minLength: 1
             maxLength: 50
           maxItems: 50
-    LifecycleStatusEnum:
-      enum:
-      - draft
-      - published
-      - archived
-      type: string
-      description: |-
-        * `draft` - Draft
-        * `published` - Published
-        * `archived` - Archived
     LinkGroup:
       type: object
       properties:
@@ -40016,9 +39941,6 @@ components:
         benefit_name:
           type: string
           readOnly: true
-        note:
-          type: string
-          maxLength: 500
       required:
       - benefit_name
     PublicJobLanguageRequirement:
@@ -40039,9 +39961,6 @@ components:
         certificate:
           type: string
           maxLength: 255
-        note:
-          type: string
-          maxLength: 500
         is_required:
           type: boolean
       required:
@@ -41363,11 +41282,6 @@ components:
           format: date-time
           readOnly: true
           nullable: true
-        dpa_grace_expires_at:
-          type: string
-          format: date-time
-          readOnly: true
-          nullable: true
         onboarding:
           type: object
           additionalProperties: {}
@@ -41426,7 +41340,6 @@ components:
       - contact_phone
       - created_at
       - dpa_accepted_at
-      - dpa_grace_expires_at
       - dpa_policy
       - dpa_status
       - gender
@@ -43075,16 +42988,6 @@ components:
           type: boolean
       required:
       - name
-    SkillLevelEnum:
-      enum:
-      - beginner
-      - intermediate
-      - advanced
-      type: string
-      description: |-
-        * `beginner` - Beginner
-        * `intermediate` - Intermediate
-        * `advanced` - Advanced
     SkillMergePreview:
       type: object
       properties:
@@ -43878,16 +43781,6 @@ components:
         * `policy` - policy
         * `legal` - legal
         * `other` - other
-    VisibilityEnum:
-      enum:
-      - private
-      - application_only
-      - shared_link
-      type: string
-      description: |-
-        * `private` - Private
-        * `application_only` - Application only
-        * `shared_link` - Shared link
     _InvitationCampaign:
       type: object
       properties:

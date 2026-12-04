@@ -77,6 +77,7 @@ export default function EmployerNotificationCenter() {
     <FeedPage
       header={{
         title: m.employer_workspace_title_notifications(),
+        help: [m.employer_page_help_notifications_1(), m.employer_page_help_notifications_2()],
         description: m.employer_workspace_notifications_hero_hint(),
         meta: unreadCounts && (
           <>

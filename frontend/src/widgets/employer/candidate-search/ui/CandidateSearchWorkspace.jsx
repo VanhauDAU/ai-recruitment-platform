@@ -137,7 +137,11 @@ export default function CandidateSearchWorkspace() {
 
   return (
     <Page width="wide">
-      <PageHeader title={m.employer_workspace_title_candidate_search()} description={m.employer_workspace_search_page_intro()} />
+      <PageHeader
+        title={m.employer_workspace_title_candidate_search()}
+        description={m.employer_workspace_search_page_intro()}
+        help={[m.employer_page_help_candidate_search_1(), m.employer_page_help_candidate_search_2()]}
+      />
       <div className="grid items-start gap-4 xl:grid-cols-[296px_minmax(0,1fr)]">
         {wide && (
           <Panel

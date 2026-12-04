@@ -81,8 +81,8 @@ describe('AccountDetail page', () => {
     api.getAdminAccountResource.mockResolvedValue({
       count: 2,
       results: [
-        { public_id: 'cv_1', title: 'CV Data Engineer', source_label: 'Tạo trên ProCV', template_name: 'Hiện đại', lifecycle_status_label: 'Đang dùng', processing_status_label: 'Đã xử lý', visibility_label: 'Riêng tư', is_default: true, updated_at: '2026-11-30T08:00:00Z' },
-        { public_id: 'cv_2', title: 'CV tải lên', source_label: 'Tải lên', template_name: null, lifecycle_status_label: 'Đang dùng', processing_status_label: 'Đã xử lý', visibility_label: 'Công khai', is_default: false, updated_at: '2026-11-20T08:00:00Z' },
+        { public_id: 'cv_1', title: 'CV Data Engineer', source_label: 'Tạo trên ProCV', template_name: 'Hiện đại', lifecycle_status_label: 'Đang dùng', processing_status_label: 'Đã xử lý', is_default: true, updated_at: '2026-11-30T08:00:00Z' },
+        { public_id: 'cv_2', title: 'CV tải lên', source_label: 'Tải lên', template_name: null, lifecycle_status_label: 'Đang dùng', processing_status_label: 'Đã xử lý', is_default: false, updated_at: '2026-11-20T08:00:00Z' },
       ],
     })
     api.getAdminAccountActivity.mockResolvedValue({ results: [], next_cursor: null, category_counts: { all: 0 } })

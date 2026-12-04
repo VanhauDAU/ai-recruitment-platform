@@ -64,27 +64,20 @@ class JobCategoryLocalization(models.Model):
         JobCategory,
         on_delete=models.CASCADE,
         related_name='localizations',
+        db_index=False,
     )
     locale = models.CharField(max_length=16, choices=Locale.choices)
     display_name = models.CharField(max_length=255)
-    search_aliases = models.TextField(
-        blank=True, help_text='Các từ khóa tìm kiếm, phân tách bằng dấu phẩy.'
-    )
-    sort_order = models.PositiveIntegerField(default=0)
-    is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        indexes = [
-            models.Index(fields=['locale', 'is_active', 'sort_order'], name='idx_jobcatloc_picker'),
-        ]
         constraints = [
             models.UniqueConstraint(
                 fields=['category', 'locale'], name='uq_job_category_localization'
             ),
         ]
-        ordering = ['locale', 'sort_order', 'display_name', 'category_id']
+        ordering = ['locale', 'display_name', 'category_id']
 
     def __str__(self):
         return f'{self.category.name} ({self.locale})'

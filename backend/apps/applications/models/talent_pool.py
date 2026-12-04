@@ -25,7 +25,10 @@ class TalentPoolEntry(models.Model):
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
     recruiter = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='talent_pool_entries'
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='talent_pool_entries',
+        db_index=False,
     )
     candidate = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='talent_pool_memberships'
@@ -76,7 +79,9 @@ class TalentPoolEntry(models.Model):
 class TalentPoolInvitation(models.Model):
     """One invitation to apply, so a candidate is never invited twice to a job."""
 
-    entry = models.ForeignKey(TalentPoolEntry, on_delete=models.CASCADE, related_name='invitations')
+    entry = models.ForeignKey(
+        TalentPoolEntry, on_delete=models.CASCADE, related_name='invitations', db_index=False
+    )
     job = models.ForeignKey('jobs.Job', on_delete=models.CASCADE, related_name='+')
     invited_at = models.DateTimeField(auto_now_add=True)
 
@@ -109,7 +114,10 @@ class CandidateSearchInvitation(models.Model):
         related_name='candidate_search_invitations',
     )
     candidate = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='job_search_invitations'
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='job_search_invitations',
+        db_index=False,
     )
     job = models.ForeignKey('jobs.Job', on_delete=models.CASCADE, related_name='+')
     invited_at = models.DateTimeField(auto_now_add=True)

@@ -48,18 +48,15 @@ MAX_LISTED_SKILLS = 3
 def recommendation_cv(user, public_id=None):
     """CV dùng để gợi ý: CV được chỉ định, hoặc CV mặc định, hoặc CV sửa gần nhất.
 
-    Bỏ CV đã xóa, bị khóa, lưu trữ, và bản mẫu của CV builder mà ứng viên chưa bấm Lưu
+    Bỏ CV bị khóa và bản mẫu của CV builder mà ứng viên chưa bấm Lưu
     (cùng quy tắc với `cvs.services.is_unsaved_builder_baseline`).
     """
     queryset = (
         UserCv.objects.filter(
             user=user,
-            is_deleted=False,
-            deleted_at__isnull=True,
             moderation_locked_at__isnull=True,
             latest_version__isnull=False,
         )
-        .exclude(lifecycle_status=UserCv.LifecycleStatus.ARCHIVED)
         .exclude(
             cv_type=UserCv.CvType.BUILDER,
             latest_version__version_kind=CvVersion.VersionKind.INITIAL,

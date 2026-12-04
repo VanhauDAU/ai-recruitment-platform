@@ -105,7 +105,7 @@ def skills(data):
         factor = 1.0 if skill['importance'] == 'required' else PREFERRED_SKILL_FACTOR
         group = group_of.get(skill['skill_id'])
         unit = ('group', group) if group else ('skill', skill['skill_id'])
-        weights[unit] = max(weights.get(unit, 0.0), skill['weight'] * factor)
+        weights[unit] = max(weights.get(unit, 0.0), factor)
         match = _skill_match(data, skill, cv_skills)
         if match is not None:
             satisfied.add(unit)

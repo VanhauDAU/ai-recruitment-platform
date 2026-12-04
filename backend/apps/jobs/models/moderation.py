@@ -39,6 +39,7 @@ class JobModerationEvent(models.Model):
         'jobs.Job',
         on_delete=models.PROTECT,
         related_name='moderation_events',
+        db_index=False,
     )
     action = models.CharField(max_length=20, choices=Action.choices)
     reason_code = models.CharField(max_length=40, choices=Reason.choices, blank=True)

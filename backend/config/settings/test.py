@@ -92,7 +92,6 @@ EMPLOYER_DPA_DOCUMENT_URL = 'https://example.test/employer-dpa/test-dpa-v1'
 # unpinned makes the same suite pass or fail depending on which pilot features
 # happen to be enabled locally.  Tests for an enabled feature opt in explicitly
 # with ``override_settings``.
-EMPLOYER_DPA_GRACE_DAYS = 30
 EMPLOYER_UPLOAD_SESSION_REQUIRED = False
 CANDIDATE_UPLOAD_SESSION_REQUIRED = False
 EMPLOYER_BADGE_POLICY_MODE = 'enforce'

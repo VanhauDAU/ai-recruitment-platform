@@ -12,9 +12,11 @@ class JobCategoryAssignment(models.Model):
         PRIMARY_SPECIALIZATION = 'primary_specialization', gettext_lazy('Vị trí chuyên môn chính')
         DOMAIN_KNOWLEDGE = 'domain_knowledge', gettext_lazy('Kiến thức chuyên ngành')
 
-    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='category_assignments')
+    job = models.ForeignKey(
+        Job, on_delete=models.CASCADE, related_name='category_assignments', db_index=False
+    )
     category = models.ForeignKey(
-        JobCategory, on_delete=models.PROTECT, related_name='job_assignments'
+        JobCategory, on_delete=models.PROTECT, related_name='job_assignments', db_index=False
     )
     role = models.CharField(max_length=30, choices=Role.choices)
     sort_order = models.PositiveSmallIntegerField(default=0)
@@ -55,11 +57,14 @@ class JobLocation(models.Model):
         GEOCODER = 'geocoder', 'Geocoded address'
         WARD_CENTROID = 'ward_centroid', 'Ward centroid'
 
-    job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='job_locations')
+    job = models.ForeignKey(
+        Job, on_delete=models.CASCADE, related_name='job_locations', db_index=False
+    )
     location = models.ForeignKey(
         'locations.Location',
         on_delete=models.PROTECT,
         related_name='job_workplaces',
+        db_index=False,
     )
     address_detail = models.CharField(max_length=500, blank=True)
     sort_order = models.PositiveSmallIntegerField(default=0)

@@ -9,7 +9,6 @@ from enum import StrEnum
 
 from django.conf import settings
 from django.db.models import Exists, OuterRef, Q
-from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.accounts.models import User
@@ -18,14 +17,12 @@ from .verification import EmployerVerificationCase
 
 
 class DpaStatus(StrEnum):
-    """Stable public DPA lifecycle values, including future ER-6 states."""
+    """Stable public DPA lifecycle values."""
 
     MISSING = 'missing'
     CURRENT = 'current'
     LEGACY_UNVERSIONED = 'legacy_unversioned'
     OUTDATED = 'outdated'
-    GRACE = 'grace'
-    HOLD = 'hold'
     UNKNOWN = 'unknown'
 
 
@@ -38,7 +35,6 @@ WORKSPACE_DPA_STATUSES = {
     DpaStatus.CURRENT,
     DpaStatus.LEGACY_UNVERSIONED,
     DpaStatus.OUTDATED,
-    DpaStatus.GRACE,
 }
 
 
@@ -58,20 +54,14 @@ def current_dpa_status(recruiter):
     policy_version = recruiter.dpa_policy_version
     document_sha256 = recruiter.dpa_document_sha256
     if not policy_version or not document_sha256:
-        base_status = DpaStatus.LEGACY_UNVERSIONED
-    else:
-        current_version = settings.EMPLOYER_DPA_POLICY_VERSION
-        current_hash = settings.EMPLOYER_DPA_DOCUMENT_SHA256
-        if not current_version or len(current_hash) != 64:
-            return DpaStatus.UNKNOWN
-        if policy_version == current_version and document_sha256 == current_hash:
-            return DpaStatus.CURRENT
-        base_status = DpaStatus.OUTDATED
-    if recruiter.dpa_grace_expires_at:
-        if recruiter.dpa_grace_expires_at > timezone.now():
-            return DpaStatus.GRACE
-        return DpaStatus.HOLD
-    return base_status
+        return DpaStatus.LEGACY_UNVERSIONED
+    current_version = settings.EMPLOYER_DPA_POLICY_VERSION
+    current_hash = settings.EMPLOYER_DPA_DOCUMENT_SHA256
+    if not current_version or len(current_hash) != 64:
+        return DpaStatus.UNKNOWN
+    if policy_version == current_version and document_sha256 == current_hash:
+        return DpaStatus.CURRENT
+    return DpaStatus.OUTDATED
 
 
 def is_registration_placeholder_company(recruiter, *, has_company_industry=None):
@@ -309,18 +299,6 @@ def evaluate_employer_readiness(
             'dpa_outdated',
             (CANDIDATE_DATA_CAPABILITY, JOB_APPROVAL_CAPABILITY),
             _('Chấp thuận DPA không còn là phiên bản hiện hành.'),
-            'accept_current_dpa',
-        ),
-        DpaStatus.GRACE: (
-            'dpa_grace',
-            (CANDIDATE_DATA_CAPABILITY, JOB_APPROVAL_CAPABILITY),
-            _('DPA đang trong thời gian gia hạn cập nhật.'),
-            'accept_current_dpa',
-        ),
-        DpaStatus.HOLD: (
-            'dpa_hold',
-            (WORKSPACE_CAPABILITY, CANDIDATE_DATA_CAPABILITY, JOB_APPROVAL_CAPABILITY),
-            _('Tài khoản đang bị giữ do DPA quá hạn.'),
             'accept_current_dpa',
         ),
         DpaStatus.UNKNOWN: (

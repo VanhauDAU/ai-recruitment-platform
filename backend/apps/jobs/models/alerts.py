@@ -35,6 +35,7 @@ class JobAlert(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='job_alerts',
+        db_index=False,
     )
     public_id = models.CharField(max_length=50, unique=True, editable=False)
     keyword = models.CharField(max_length=255)
@@ -130,6 +131,7 @@ class JobAlertCategory(models.Model):
         JobAlert,
         on_delete=models.CASCADE,
         related_name='category_links',
+        db_index=False,
     )
     category = models.ForeignKey(
         JobCategory,
@@ -221,6 +223,7 @@ class CandidateJobDigest(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='job_alert_digests',
+        db_index=False,
     )
     scheduled_for = models.DateTimeField()
     source_alert_public_ids = models.JSONField(default=list, blank=True)
@@ -278,11 +281,13 @@ class CandidateJobDigestItem(models.Model):
         CandidateJobDigest,
         on_delete=models.CASCADE,
         related_name='items',
+        db_index=False,
     )
     candidate = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='+',
+        db_index=False,
     )
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='+')
     source_kind = models.CharField(max_length=32, choices=SourceKind.choices)
@@ -329,6 +334,7 @@ class CandidateJobEmailReceipt(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='+',
+        db_index=False,
     )
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='+')
     job_published_at = models.DateTimeField()
@@ -366,6 +372,7 @@ class CandidateJobEmailSuppression(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='+',
+        db_index=False,
     )
     job = models.ForeignKey(Job, on_delete=models.CASCADE, related_name='+')
     first_sent_at = models.DateTimeField()
