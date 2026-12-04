@@ -1,4 +1,4 @@
-import { BarChart3Icon, InboxIcon, MailIcon, ShieldCheckIcon } from 'lucide-react'
+import { BarChart3Icon, BellRingIcon, InboxIcon, MailIcon, ShieldCheckIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   employerNotificationKeys,
@@ -13,6 +13,7 @@ const TOGGLES = [
   { field: 'intermediate_verification_email', icon: MailIcon, title: m.employer_account_notify_document_title, description: m.employer_account_notify_document_desc },
   { field: 'new_application_email', icon: InboxIcon, title: m.employer_account_notify_application_title, description: m.employer_account_notify_application_desc },
   { field: 'campaign_weekly_report_email', icon: BarChart3Icon, title: m.employer_account_notify_weekly_title, description: m.employer_account_notify_weekly_desc },
+  { field: 'recruiter_reminder_email', icon: BellRingIcon, title: m.employer_account_notify_reminder_title, description: m.employer_account_notify_reminder_desc },
 ]
 
 /** Một tùy chọn thông báo: biểu tượng, tên, mô tả và công tắc (hoặc nhãn khi luôn bật). */

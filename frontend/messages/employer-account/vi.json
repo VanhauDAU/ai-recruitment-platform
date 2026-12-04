@@ -505,6 +505,8 @@
   "employer_account_notify_application_desc": "Email tới địa chỉ nhận hồ sơ của từng tin mỗi khi có ứng viên nộp; thông báo trên website vẫn luôn được lưu.",
   "employer_account_notify_weekly_title": "Báo cáo tuần của chiến dịch",
   "employer_account_notify_weekly_desc": "Sáng thứ Hai, mỗi chiến dịch đang chạy gửi một email tóm tắt tiến độ, dự báo và cảnh báo của tuần trước.",
+  "employer_account_notify_reminder_title": "Nhắc việc hằng ngày",
+  "employer_account_notify_reminder_desc": "Mỗi sáng một email gom các nhắc chưa đọc: ứng viên chờ kết quả phỏng vấn, hồ sơ sắp tự động chuyển “Không phù hợp”. Thông báo trên website vẫn luôn được lưu.",
   "employer_account_consent_intro": "Để cung cấp dịch vụ tuyển dụng, {siteName} cần xử lý thông tin tài khoản và doanh nghiệp theo các chính sách dưới đây.",
   "employer_account_consent_required": "Bạn cần đồng ý với điều khoản bắt buộc",
   "employer_account_consent_terms_before": "Tôi đã đọc và đồng ý với",

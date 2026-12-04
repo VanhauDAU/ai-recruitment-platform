@@ -29,7 +29,6 @@ from .locking import RecruitmentResourceChanged
 from .policy import candidate_reminder_policy
 from .recruiter_alerts import (
     alert_recruiter_of_application,
-    send_interview_decision_email,
     send_new_application_email,
 )
 from .recruiter_cv import (
@@ -37,6 +36,7 @@ from .recruiter_cv import (
     open_application_snapshot,
     record_application_cv_download,
 )
+from .reminder_digest import send_recruiter_reminder_digests
 from .reminders import (
     candidate_reminder_available_at,
     record_interview_end,
@@ -107,7 +107,6 @@ __all__ = [
     'application_rules',
     'candidate_reminder_available_at',
     'record_interview_end',
-    'send_interview_decision_email',
     'send_interview_decision_reminders',
     'candidate_reminder_policy',
     'request_recruiter_reminder',
@@ -115,6 +114,7 @@ __all__ = [
     'refresh_flash_badges',
     'alert_recruiter_of_application',
     'send_new_application_email',
+    'send_recruiter_reminder_digests',
     'TalentPoolConflict',
     'add_to_talent_pool',
     'invite_to_apply',

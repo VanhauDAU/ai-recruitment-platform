@@ -146,7 +146,7 @@ stateDiagram-v2
 | | `CampaignReportDelivery` (`apps.campaigns`) | Email báo cáo tuần đã gửi: `campaign`, `week_start` (thứ Hai), `sent_at`. Unique (`campaign`, `week_start`) chống gửi trùng. |
 | | `CampaignLaunchPlan` (`apps.campaigns`) | 1–1 với chiến dịch: phiên bản cam kết đã chấp nhận khi kích hoạt/lên lịch (`accepted_statement_version`, `accepted_at`, `accepted_by`), lỗi kích hoạt theo lịch gần nhất (`last_error` JSON có `fingerprint`, `last_error_at`). |
 | | `CampaignLaunchJob` (`apps.campaigns`) | Tin sẽ xử lý khi kích hoạt: `action` = `publish` (tin nháp của chiến dịch) hoặc `attach` (tin đang hiển thị). Unique (`plan`, `job`); xóa sau khi kích hoạt thành công. |
-| Thông báo | `EmployerNotification`, `EmployerActivity`, `EmployerNotificationPreference` | Thông báo trên web ghi cùng transaction nghiệp vụ (dedupe theo recipient), hoạt động không chứa PII, preference email (quyết định xác thực quan trọng luôn bật; `campaign_weekly_report_email` bật/tắt báo cáo tuần của chiến dịch). |
+| Thông báo | `EmployerNotification`, `EmployerActivity`, `EmployerNotificationPreference` | Thông báo trên web ghi cùng transaction nghiệp vụ (dedupe theo recipient), hoạt động không chứa PII, preference email (quyết định xác thực quan trọng luôn bật; `campaign_weekly_report_email` bật/tắt báo cáo tuần của chiến dịch; `recruiter_reminder_email` bật/tắt email tổng hợp nhắc việc hằng ngày, `reminder_digest_sent_at` là lần gửi gần nhất để mỗi người nhận tối đa một email mỗi ngày). |
 
 ## 5. Tin tuyển dụng (`jobs`)
 

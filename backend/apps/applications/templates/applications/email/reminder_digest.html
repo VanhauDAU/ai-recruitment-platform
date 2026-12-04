@@ -1,0 +1,17 @@
+{% extends "emails/base.html" %}
+{% load i18n %}
+{% block body %}
+  <h1 style="margin:0 0 16px;font-size:20px;line-height:28px;font-weight:700;color:#111827">{{ title }}</h1>
+  <p style="margin:0 0 14px">{% blocktranslate trimmed with company=company_name %}Xin chào nhà tuyển dụng <strong>{{ company }}</strong>,{% endblocktranslate %}</p>
+  <p style="margin:0">{% translate "Các nhắc việc dưới đây vẫn chưa được đọc trong cổng nhà tuyển dụng. Xử lý sớm để ứng viên không phải chờ." %}</p>
+  {% include "emails/_details_table.html" %}
+    {% for job in jobs %}<tr>
+      <td valign="top" style="padding:12px 16px;font-size:14px;line-height:22px;color:#374151;{% if not forloop.first %}border-top:1px solid #f0f1f3{% endif %}">
+        <a href="{{ job.url }}" target="_blank" style="font-weight:600;color:#111827;text-decoration:none;word-break:break-word">{{ job.title }}</a>
+        {% for line in job.lines %}<br><span style="color:#4b5563">{{ line }}</span>{% endfor %}
+      </td>
+    </tr>{% endfor %}
+  </table>
+  {% translate "Mở hồ sơ ứng tuyển" as label %}{% include "emails/_button.html" with url=action_url %}
+  {% translate "Bạn nhận tối đa một email tổng hợp mỗi ngày. Có thể tắt loại email này trong cài đặt thông báo; thông báo trong cổng vẫn giữ." as note %}{% include "emails/_notice.html" with title="" body=note %}
+{% endblock %}

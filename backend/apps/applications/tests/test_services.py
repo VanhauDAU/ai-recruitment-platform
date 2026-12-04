@@ -13,7 +13,7 @@ from apps.candidates.models import CandidateNotification
 from apps.candidates.services import release_due_candidate_notifications
 from apps.cvs.models import CvVersion, UserCv
 from apps.cvs.services import create_initial_document
-from apps.employers.models import Company
+from apps.employers.models import Company, EmployerNotification
 from apps.employers.tests.factories import make_employer_ready
 from apps.jobs.models import Job
 from apps.jobs.tests.factories import open_visibility_window
@@ -354,7 +354,13 @@ class AutomaticApplicationRejectionTests(TestCase):
                 to_status=Application.Status.REJECTED,
             ).exists()
         )
-        self.assertEqual(len(self.mailbox), 2)
+        # NTD nhận chuông (email đi trong bản tổng hợp hằng ngày); chỉ ứng viên nhận email.
+        self.assertEqual(len(self.mailbox), 1)
+        self.assertTrue(
+            EmployerNotification.objects.filter(
+                recipient=self.employer, metadata__reminder='auto_rejection'
+            ).exists()
+        )
         notice = CandidateNotification.objects.get()
         self.assertEqual(notice.event_type, CandidateNotification.EventType.APPLICATION_REJECTED)
         self.assertEqual(notice.email_status, CandidateNotification.EmailStatus.SKIPPED)
