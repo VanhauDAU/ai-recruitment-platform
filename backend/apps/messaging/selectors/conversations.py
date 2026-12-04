@@ -36,7 +36,7 @@ def _base():
     )
 
 
-def conversations_for(user, role, *, query=''):
+def conversations_for(user, role, *, query='', unread=False):
     # Bấm "Nhắn tin" mà chưa gửi gì thì hội thoại chưa có hoạt động: không hiện ở danh
     # sách hai bên (vẫn mở được theo mã để soạn tin đầu tiên).
     cleared = 'candidate_cleared_seq' if role == Role.CANDIDATE else 'recruiter_cleared_seq'
@@ -52,6 +52,8 @@ def conversations_for(user, role, *, query=''):
             else Q(candidate__full_name__icontains=query)
         )
         queryset = queryset.filter(Q(job__title__icontains=query) | other)
+    if unread:
+        queryset = queryset.filter(**{_unread_field(role): 0})
     return queryset.order_by(F('last_message_at').desc(nulls_last=True), '-created_at')
 
 
@@ -97,9 +99,12 @@ def message_for(conversation, public_id, role=None):
     return queryset.first()
 
 
+def _unread_field(role):
+    return 'candidate_unread__gt' if role == Role.CANDIDATE else 'recruiter_unread__gt'
+
+
 def unread_conversation_count(user, role):
-    field = 'candidate_unread__gt' if role == Role.CANDIDATE else 'recruiter_unread__gt'
-    return Conversation.objects.filter(_owned(role, user), **{field: 0}).count()
+    return Conversation.objects.filter(_owned(role, user), **{_unread_field(role): 0}).count()
 
 
 def applied_jobs_for_candidate(user, limit=50):

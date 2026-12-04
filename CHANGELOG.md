@@ -16,6 +16,16 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 - Backend: tin nháp tạo cho, hoặc chuyển vào, chiến dịch chưa chạy tự vào kế hoạch kích hoạt (`CampaignLaunchJob.objects.follow_job_campaign`, gọi từ `save_job_draft`/`update_employer_job`); chuyển sang chiến dịch khác thì rời kế hoạch cũ. `RecruitmentCampaign.LAUNCHABLE_STATUSES` thay hằng số riêng ở `launch_check`. Thông báo lỗi không còn nhắc "bước Thông tin"/"bước Xem lại & Kích hoạt".
 - Gỡ `widgets/employer/campaign-setup-wizard`, trang `CampaignSetup`, `CampaignJobSelection`, `CampaignLaunchReview`, `CampaignChannelPicker` (tab Kênh đã có thêm/xóa kênh), `setup-steps` và 48 chuỗi i18n chỉ wizard dùng.
 
+#### Added — ProCV Connect: tab "Tất cả" và "Chưa đọc" ở cột danh sách hội thoại
+
+- Dưới ô tìm kiếm của cột trái (cả cổng ứng viên lẫn NTD) có hai tab dạng pill. "Chưa đọc" chỉ hiện các cuộc trò chuyện còn tin chưa đọc của phía mình; kết hợp được với ô tìm kiếm.
+- API danh sách hội thoại nhận thêm `?unread=true`; điều kiện chưa đọc dùng chung với số đếm chưa đọc (`_unread_field` trong `selectors/conversations.py`).
+- Mở một cuộc trò chuyện từ tab "Chưa đọc" thì dòng đó vẫn ở lại (bỏ in đậm) tới lần tải lại danh sách, không biến mất ngay dưới con trỏ. Smoke e2e `connect-unread-filter.spec.js`.
+#### Changed — ProCV Connect của NTD mở ở tab riêng, toàn màn hình
+
+- Nút ProCV Connect trên thanh trên, "Nhắn tin" (hồ sơ ứng tuyển, xem nhanh ứng viên, yêu cầu kết nối CV), "Mở chat" của lịch phỏng vấn và toast tin mới đều mở hộp thư ở một tab riêng tên `procv-connect` (`connectTarget`/`useOpenConnect`); bấm lại thì dùng lại tab đó, không mở thêm. Đang ở chính tab Connect thì mở tại chỗ; trình duyệt chặn cửa sổ mới thì mở ngay trong tab hiện tại.
+- Route `/tuyendung/app/procv-connect` ra khỏi khung workspace (vẫn qua đủ guard): trang chiếm trọn màn hình với thanh gọn (logo, tiêu đề, "Về trang quản lý") như trang Connect của ứng viên, tự hiện toast cho tin của hội thoại khác. Link tin tuyển dụng ở cột ngữ cảnh mở tab mới để không rời hộp thư.
+
 #### Fixed — Bài đăng mạng xã hội không còn hỏng vì logo công ty dạng SVG
 
 - Facebook từ chối ảnh SVG (lỗi Graph 100), nên bài hẹn đăng kèm logo SVG của công ty luôn thất bại (gặp trên production với các công ty mẫu `demo-seed`). `company_post_images` chỉ còn gợi ý ảnh bìa/logo JPG, PNG, GIF hoặc WebP; `clean_post_images` chặn ngay lúc hẹn đăng ảnh định dạng khác bằng thông báo "Chỉ đăng được ảnh JPG, PNG, GIF hoặc WebP." thay vì để worker gửi rồi thất bại. Ảnh NTD tự tải lên vốn đã được mã hóa lại sang JPG/PNG nên không đổi.

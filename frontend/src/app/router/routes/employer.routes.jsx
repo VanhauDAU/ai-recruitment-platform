@@ -132,9 +132,14 @@ export function employerRoutes() {
                 <Route path={employerAppPath('/ung-vien-bi-chan')} element={<EmployerCandidateBlocksPage />} />
                 <Route path={employerAppPath('/kho-ung-vien')} element={<EmployerTalentPoolPage />} />
                 <Route path={employerAppPath('/tim-ung-vien')} element={<EmployerCandidateSearchPage />} />
-                <Route path={employerAppPath('/procv-connect')} element={<EmployerConnectPage />} />
-                <Route path={employerAppPath('/procv-connect/:conversationId')} element={<EmployerConnectPage />} />
               </Route>
+            </Route>
+          </Route>
+          {/* ProCV Connect mở ở tab riêng, toàn màn hình: cùng guard nhưng ngoài khung workspace. */}
+          <Route element={<JobWorkspaceGuard />}>
+            <Route element={<CandidateDataGuard />}>
+              <Route path={employerAppPath('/procv-connect')} element={<EmployerConnectPage />} />
+              <Route path={employerAppPath('/procv-connect/:conversationId')} element={<EmployerConnectPage />} />
             </Route>
           </Route>
         </Route>
