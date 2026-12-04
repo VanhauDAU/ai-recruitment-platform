@@ -67,6 +67,7 @@ function renderWithClient(component) {
 describe('campaign setup on the campaign page', () => {
   beforeEach(() => {
     Object.values(mocks).forEach((mock) => mock.mockReset())
+    window.localStorage.clear()
     mocks.getJobPostingContext.mockResolvedValue({ responsibility_statement: { text: 'Tôi cam kết nội dung tin.' } })
     vi.spyOn(toast, 'success').mockImplementation(() => {})
     vi.spyOn(toast, 'error').mockImplementation(() => {})
@@ -171,6 +172,22 @@ describe('campaign setup on the campaign page', () => {
     expect(actions.onEditInfo).toHaveBeenCalled()
     expect(actions.onAddJob).toHaveBeenCalled()
     expect(actions.onOpenTab).toHaveBeenCalledWith('channels')
+  })
+
+  it('folds down to its title and remembers that for the next visit', async () => {
+    const user = userEvent.setup()
+    const actions = { onEditInfo: vi.fn(), onAddJob: vi.fn(), onOpenTab: vi.fn() }
+    const { unmount } = renderWithClient(<CampaignLaunchChecklist campaign={campaign} overview={overview} actions={actions} />)
+
+    await user.click(screen.getByRole('button', { name: 'Thu gọn' }))
+    expect(screen.getByRole('heading', { name: 'Mọi điều kiện đã đạt.' })).toBeInTheDocument()
+    expect(screen.queryByText('Có ít nhất một tin tuyển dụng')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Xem chi tiết' })).toHaveAttribute('aria-expanded', 'false')
+
+    unmount()
+    renderWithClient(<CampaignLaunchChecklist campaign={campaign} overview={overview} actions={actions} />)
+    await user.click(screen.getByRole('button', { name: 'Xem chi tiết' }))
+    expect(screen.getByText('Có ít nhất một tin tuyển dụng')).toBeInTheDocument()
   })
 
   it('launches only after the commitment is accepted, in the chosen mode', async () => {
