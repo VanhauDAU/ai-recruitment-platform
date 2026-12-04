@@ -965,9 +965,6 @@ msgstr "Use the extend action to change the display period of a published postin
 msgid "Tin đang thuộc một chiến dịch khác còn chạy."
 msgstr "The posting belongs to another recruitment campaign that is still running."
 
-msgid "Hạn nhận hồ sơ của tin sau ngày kết thúc chiến dịch."
-msgstr "The posting's application deadline is after the recruitment campaign's end date."
-
 msgid "Không thể sao chép khi tin hoặc chiến dịch đang bị tạm giữ."
 msgstr "The posting cannot be duplicated while it or its recruitment campaign is on hold."
 
@@ -1031,6 +1028,9 @@ msgstr "I confirm that the content of this job posting is truthful and complies 
 msgid "Hạn nhận hồ sơ phải từ hôm nay trở đi."
 msgstr "The application deadline must be today or later."
 
+msgid "Hạn nhận hồ sơ (%(deadline)s) sau ngày kết thúc chiến dịch (%(end)s). Chọn hạn sớm hơn hoặc lùi ngày kết thúc chiến dịch."
+msgstr "The application deadline (%(deadline)s) is after the campaign end date (%(end)s). Choose an earlier deadline or move the campaign end date later."
+
 msgid "Nhập tiêu đề tin tuyển dụng."
 msgstr "Enter the job posting title."
 
@@ -1084,9 +1084,6 @@ msgstr "The posting's display lifetime has ended. A new posting is needed to con
 
 msgid "Hạn nhận hồ sơ vượt thời gian công khai của tin. Vui lòng dùng quyền gia hạn tin trước."
 msgstr "The application deadline goes beyond the posting's public period. Please extend the posting first."
-
-msgid "Hạn gia hạn không được sau ngày kết thúc chiến dịch."
-msgstr "The new deadline cannot be after the recruitment campaign's end date."
 
 msgid "Chiến dịch hiện không hoạt động."
 msgstr "The recruitment campaign is currently inactive."

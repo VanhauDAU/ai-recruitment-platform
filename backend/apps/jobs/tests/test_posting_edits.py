@@ -21,6 +21,8 @@ from ..services import (
     create_job_record,
     delete_job_draft,
     duplicate_job,
+    publish_job,
+    save_job_draft,
     update_employer_job,
     update_job_record,
 )
@@ -272,3 +274,82 @@ class JobEditingTests(JobPostingFixture, TestCase):
 
         self.assertFalse(Job.objects.filter(pk=fresh_draft.pk).exists())
         self.assertTrue(Job.objects.filter(pk=converted_draft.pk).exists())
+
+
+class CampaignDeadlineRuleTests(JobPostingFixture, TestCase):
+    """Every write keeps a campaign job's deadline on or before the campaign end."""
+
+    def setUp(self):
+        super().setUp()
+        self.today = vietnam_today()
+        self.campaign = RecruitmentCampaign.objects.create(
+            owner=self.recruiter,
+            company=self.company,
+            name='Time-boxed hiring',
+            status=RecruitmentCampaign.Status.ACTIVE,
+            start_date=self.today,
+            target_date=self.today + timedelta(days=10),
+        )
+
+    def _update(self, job, data):
+        serializer = EmployerJobWriteSerializer(job, data=data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        return update_employer_job(job, self.user, serializer.validated_data)
+
+    def test_editing_a_campaign_job_cannot_move_its_deadline_past_the_campaign_end(self):
+        job = self.make_active_job(deadline=self.today + timedelta(days=5), campaign=self.campaign)
+
+        with self.assertRaises(ValidationError) as context:
+            self._update(job, {'deadline': self.today + timedelta(days=11)})
+
+        self.assertIn('deadline', context.exception.detail)
+        job.refresh_from_db()
+        self.assertEqual(job.deadline, self.today + timedelta(days=5))
+        revised = self._update(job, {'deadline': self.today + timedelta(days=10)})
+        self.assertEqual(revised.deadline, self.campaign.target_date)
+
+    def test_a_job_cannot_join_a_campaign_that_ends_before_its_deadline(self):
+        job = self.make_publishable_job()
+        job.deadline = self.today + timedelta(days=20)
+        job.save(update_fields=['deadline'])
+
+        with self.assertRaises(ValidationError):
+            self._update(job, {'campaign': self.campaign.public_id})
+        with self.assertRaises(ValidationError):
+            save_job_draft(
+                self.user,
+                {'title': 'Draft', 'campaign': self.campaign, 'deadline': job.deadline},
+            )
+
+        job.refresh_from_db()
+        self.assertIsNone(job.campaign_id)
+        self.assertFalse(Job.objects.filter(title='Draft').exists())
+
+    def test_publishing_a_campaign_draft_checks_the_campaign_end(self):
+        job = self.make_publishable_job()
+        job.campaign = self.campaign
+        job.deadline = self.today + timedelta(days=11)
+        job.save(update_fields=['campaign', 'deadline'])
+
+        with self.assertRaises(ValidationError) as context:
+            publish_job(job, self.user, **ACCEPTED)
+
+        self.assertIn('deadline', context.exception.detail)
+        job.refresh_from_db()
+        self.assertEqual(job.status, Job.Status.DRAFT)
+
+    def test_continuous_campaigns_set_no_limit(self):
+        self.campaign.is_continuous = True
+        self.campaign.save(update_fields=['is_continuous'])
+        job = self.make_active_job(deadline=self.today + timedelta(days=5), campaign=self.campaign)
+
+        revised = self._update(job, {'deadline': self.today + timedelta(days=30)})
+
+        self.assertEqual(revised.deadline, self.today + timedelta(days=30))
+
+    def test_an_older_out_of_range_job_stays_editable_when_the_deadline_is_untouched(self):
+        job = self.make_active_job(deadline=self.today + timedelta(days=20), campaign=self.campaign)
+
+        revised = self._update(job, {'title': 'Backend Engineer II'})
+
+        self.assertEqual(revised.title, 'Backend Engineer II')

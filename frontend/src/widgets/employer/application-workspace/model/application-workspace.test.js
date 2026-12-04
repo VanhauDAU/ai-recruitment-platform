@@ -48,7 +48,7 @@ describe('application workspace model', () => {
   })
 
   it('goes back to the job or the campaign the page was opened from', () => {
-    expect(scopeBack({ job: 'jb_1', campaign: 'cp_1' })).toEqual({
+    expect(scopeBack({ job: 'jb_1', campaign: '' })).toEqual({
       to: '/tuyendung/app/tin-tuyen-dung/jb_1',
       label: 'Quay lại chi tiết tin tuyển dụng',
     })
@@ -57,5 +57,12 @@ describe('application workspace model', () => {
       label: 'Quay lại chiến dịch tuyển dụng',
     })
     expect(scopeBack({ job: '', campaign: '' })).toBeNull()
+  })
+
+  it('returns to the campaign CV tab with the filters it understands', () => {
+    expect(scopeBack({ campaign: 'cp_1', job: 'jb_1', status: 'viewed', scope: 'unread', q: 'an', ordering: 'name', candidate: 'u_1' }).to)
+      .toBe('/tuyendung/app/chien-dich/cp_1?active_tab=apply_cv&job=jb_1&status=viewed&scope=unread&q=an&ordering=name')
+    // "Đã kết thúc" gộp nhiều trạng thái, tab chiến dịch không có lựa chọn này.
+    expect(scopeBack({ campaign: 'cp_1', status: 'closed' }).to).toBe('/tuyendung/app/chien-dich/cp_1?active_tab=apply_cv')
   })
 })

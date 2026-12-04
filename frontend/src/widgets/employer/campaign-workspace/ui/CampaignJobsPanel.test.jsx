@@ -89,11 +89,15 @@ function performance(days = 7, jobPublicId = '') {
   }
 }
 
+// Link mở từ trang chiến dịch mang theo địa chỉ đó để lưu/quay lại về đúng chỗ.
+const CAMPAIGN_URL = '/tuyendung/app/chien-dich/camp_1'
+const RETURN = `returnUrl=${encodeURIComponent(CAMPAIGN_URL)}`
+
 function renderPanel(campaign) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[CAMPAIGN_URL]}>
         <CampaignJobsPanel publicId="camp_1" campaign={campaign} />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -116,14 +120,14 @@ describe('CampaignJobsPanel', () => {
     expect(screen.queryByRole('combobox', { name: 'Phạm vi báo cáo' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Thêm tin tuyển dụng' })).toHaveAttribute(
       'href',
-      '/tuyendung/app/tin-tuyen-dung/tao-moi?campaign=camp_1',
+      `/tuyendung/app/tin-tuyen-dung/tao-moi?campaign=camp_1&${RETURN}`,
     )
     expect(screen.getByRole('img', { name: 'Biểu đồ lượt hiển thị, lượt xem và lượt ứng tuyển' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Số lần hiển thị' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: /Tỷ lệ xem tin/ })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Chỉnh sửa Kỹ sư Frontend' })).toHaveAttribute(
       'href',
-      '/tuyendung/app/tin-tuyen-dung/job_1/chinh-sua',
+      `/tuyendung/app/tin-tuyen-dung/job_1/chinh-sua?${RETURN}`,
     )
     // Hơn 2 thao tác: báo cáo + sửa trên dòng, xem tin công khai trong menu ⋯.
     await userEvent.setup().click(screen.getByRole('button', { name: 'Mở thao tác cho Kỹ sư Frontend' }))
@@ -222,7 +226,7 @@ describe('CampaignJobsPanel', () => {
     expect(await screen.findByText('Không thể tải báo cáo tin tuyển dụng')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Thêm tin tuyển dụng' })).toHaveAttribute(
       'href',
-      '/tuyendung/app/tin-tuyen-dung/tao-moi?campaign=camp_1',
+      `/tuyendung/app/tin-tuyen-dung/tao-moi?campaign=camp_1&${RETURN}`,
     )
   })
 
@@ -233,7 +237,7 @@ describe('CampaignJobsPanel', () => {
     expect(await screen.findByText('Đang ẩn theo chiến dịch')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Thêm tin tuyển dụng' })).toHaveAttribute(
       'href',
-      '/tuyendung/app/tin-tuyen-dung/tao-moi?campaign=camp_1',
+      `/tuyendung/app/tin-tuyen-dung/tao-moi?campaign=camp_1&${RETURN}`,
     )
     expect(await screen.findByRole('link', {
       name: 'Chỉnh sửa Kỹ sư Frontend',

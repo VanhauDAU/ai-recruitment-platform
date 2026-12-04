@@ -7,7 +7,7 @@ import { toastSoundOptions } from '@/shared/lib/sound-effects'
 import { toast } from '@/shared/lib/toast'
 import { completeOAuth } from '../api/auth.api'
 import { getAuthDestination } from './password-login-destination'
-import { getSafeReturnUrl } from './return-url'
+import { getSafeReturnUrl } from '@/shared/lib/return-url'
 import { canUseOAuthPopup, createOAuthNonce, OAUTH_POPUP_CHANNEL, openOAuthPopup } from './oauth-popup'
 
 /**

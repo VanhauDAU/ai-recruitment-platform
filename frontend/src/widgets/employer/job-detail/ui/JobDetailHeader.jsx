@@ -10,8 +10,10 @@ import {
 } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
 import { employerAppPath } from '@/shared/config/portals'
+import { useCurrentUrl } from '@/shared/hooks/use-current-url'
 import { cx } from '@/shared/lib/cx'
 import { formatDate } from '@/shared/lib/format'
+import { withReturnUrl } from '@/shared/lib/return-url'
 import { Button, IconButton, LinkButton, Menu, TextLink } from '@/shared/ui/core'
 import CodeBadge from '@/shared/ui/code-badge/CodeBadge'
 import { PageHeader } from '@/shared/ui/layout'
@@ -48,7 +50,9 @@ function Meta({ job }) {
 }
 
 /** Đầu trang chi tiết tin: tiêu đề, trạng thái, thông tin ngắn và các thao tác với tin. */
-export default function JobDetailHeader({ job, actions, onDeadlineAction }) {
+/** `returnUrl`: trang đã mở tin này (vd. chiến dịch); quay lại về đó và sửa tin xong cũng về lại đây. */
+export default function JobDetailHeader({ job, actions, onDeadlineAction, returnUrl = '' }) {
+  const here = useCurrentUrl()
   // Backend từ chối sửa, gia hạn và mở lại khi tin đang bị giữ.
   const held = isJobHeld(job)
   const edit = jobEditItem(job)
@@ -58,15 +62,15 @@ export default function JobDetailHeader({ job, actions, onDeadlineAction }) {
 
   return (
     <PageHeader
-      back={employerAppPath('/tin-tuyen-dung')}
-      backLabel={m.employer_job_detail_back_to_jobs()}
+      back={returnUrl || employerAppPath('/tin-tuyen-dung')}
+      backLabel={returnUrl ? m.ui_back() : m.employer_job_detail_back_to_jobs()}
       title={jobDisplayTitle(job)}
       badge={<JobStatusBadge job={job} />}
       meta={<Meta job={job} />}
       actions={(
         <>
           {publicUrl && <LinkButton href={publicUrl} icon={<ExternalLinkIcon aria-hidden />}>{m.employer_job_cv_view_posting()}</LinkButton>}
-          {edit && <LinkButton to={edit.to} icon={<PencilIcon aria-hidden />}>{edit.label}</LinkButton>}
+          {edit && <LinkButton to={returnUrl ? withReturnUrl(edit.to, here) : edit.to} icon={<PencilIcon aria-hidden />}>{edit.label}</LinkButton>}
           {deadlineAction && (
             <Button variant="primary" icon={<RefreshCwIcon aria-hidden />} onClick={() => onDeadlineAction(deadlineAction)}>
               {deadlineAction === 'reopen' ? m.employer_job_header_reopen() : m.employer_job_list_extend()}

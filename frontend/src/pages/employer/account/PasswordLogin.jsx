@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router'
-import { getReturnUrl } from '@/features/common/account/auth'
+import { getReturnUrl } from '@/shared/lib/return-url'
 import { ChangePasswordForm } from '@/features/common/account/change-password'
 import { SessionManager } from '@/features/common/account/session-management'
 import { DataRequestsPanel } from '@/features/common/privacy/data-requests'

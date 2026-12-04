@@ -453,9 +453,6 @@ msgstr "Start date after today"
 msgid "Lên lịch cần ngày bắt đầu sau hôm nay."
 msgstr "Scheduling needs a start date after today."
 
-msgid "Hạn nhận hồ sơ sau ngày kết thúc chiến dịch."
-msgstr "The application deadline is after the campaign end date."
-
 msgid "Cần %(needed)s lượt, còn %(remain)s lượt."
 msgstr "Needs %(needed)s posting credit(s), %(remain)s left."
 

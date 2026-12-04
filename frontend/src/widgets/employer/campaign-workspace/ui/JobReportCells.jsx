@@ -1,9 +1,10 @@
 // Ô của bảng hiệu quả từng tin (tab Tin tuyển dụng).
 import { ChartLine, ExternalLink, PenLine } from 'lucide-react'
-import { jobDetailPath } from '@/entities/job/job'
+import { employerJobPath, jobDetailPath } from '@/entities/job/job'
 import { m } from '@/shared/config/i18n'
-import { employerAppPath } from '@/shared/config/portals'
+import { useCurrentUrl } from '@/shared/hooks/use-current-url'
 import { formatNumber } from '@/shared/lib/format'
+import { withReturnUrl } from '@/shared/lib/return-url'
 import { Badge, Tooltip } from '@/shared/ui/core'
 import RowActions from '@/shared/ui/data-table/RowActions'
 import { JOB_STATUS, untitled } from './job-report'
@@ -35,6 +36,7 @@ export function Metric({ job, value }) {
 }
 
 export function JobActions({ job, campaignPaused, selected, onViewReport }) {
+  const here = useCurrentUrl()
   const title = untitled(job)
   const canView = job.status === 'active' && Boolean(job.slug) && !campaignPaused && !job.visibility_held
   const hiddenReason = canView ? undefined : campaignPaused ? m.employer_campaign_paused_title() : m.employer_campaign_jobs_not_public()
@@ -55,7 +57,7 @@ export function JobActions({ job, campaignPaused, selected, onViewReport }) {
           iconOnly: true,
           label: m.employer_campaign_jobs_edit_aria({ title }),
           icon: <PenLine aria-hidden />,
-          to: employerAppPath(`/tin-tuyen-dung/${job.public_id}/chinh-sua`),
+          to: withReturnUrl(employerJobPath(job.public_id, '/chinh-sua'), here),
         },
         {
           key: 'public',

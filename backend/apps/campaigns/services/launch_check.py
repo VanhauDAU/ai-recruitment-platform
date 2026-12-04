@@ -8,6 +8,7 @@ from apps.campaigns.models import RecruitmentCampaign
 from apps.jobs.models import Job
 from apps.jobs.services import (
     RESPONSIBILITY_STATEMENT_VERSION,
+    campaign_deadline_error,
     employer_job_posting_context,
     job_publishability_errors,
 )
@@ -84,16 +85,16 @@ def campaign_launch_check(campaign, user, *, entries, scheduled=False, today=Non
                 )
         elif job.status != Job.Status.ACTIVE:
             problems.append(_('Tin không còn hiển thị.'))
-        if (
-            not campaign.is_continuous
-            and campaign.target_date
-            and job.deadline
-            and job.deadline > campaign.target_date
-        ):
-            problems.append(_('Hạn nhận hồ sơ sau ngày kết thúc chiến dịch.'))
+        if deadline_error := campaign_deadline_error(job.deadline, campaign):
+            problems.append(deadline_error)
         if problems:
             job_problems.append(
-                {'public_id': job.public_id, 'title': job.title, 'problems': problems}
+                {
+                    'public_id': job.public_id,
+                    'title': job.title,
+                    'deadline': job.deadline,
+                    'problems': problems,
+                }
             )
     items.append(
         _item(

@@ -8,6 +8,18 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Fixed — Hạn nộp của tin không còn vượt ngày kết thúc chiến dịch; luồng sửa tin từ chiến dịch quay về đúng chỗ
+
+- Quy tắc "hạn nhận hồ sơ ≤ ngày kết thúc chiến dịch" trước chỉ được kiểm khi gắn tin vào chiến dịch, ở danh sách kiểm tra kích hoạt và khi sửa ngày kết thúc. Nay một hàm chung `campaign_deadline_error` (`apps/jobs/services/posting/rules.py`, bỏ qua chiến dịch tuyển liên tục) được gọi ở mọi đường ghi: tạo tin nháp, sửa tin, đăng tin, gia hạn, mở lại, gắn vào chiến dịch và danh sách kiểm tra kích hoạt. Sửa tin chỉ bị kiểm khi hạn nộp hoặc chiến dịch thay đổi, nên tin cũ lệch hạn vẫn sửa được nội dung khác. Thông báo lỗi nêu cả hai ngày và cách sửa.
+- Form tin: chọn chiến dịch thì ô hạn nộp chỉ cho chọn tới ngày kết thúc của nó, có gợi ý dưới ô; đổi chiến dịch thì hạn đã chọn được kiểm lại.
+- Bước chọn tin và bước Xem lại của wizard chiến dịch: tin có hạn vượt ngày kết thúc có nút "Sửa hạn nộp" mở hộp thoại chọn ngày (mặc định ngày kết thúc), lưu bằng `PATCH /employer/jobs/<id>/`, không phải mở trình sửa tin. `job_problems` của danh sách kiểm tra trả thêm `deadline`.
+- Mở trình sửa/tạo tin từ chiến dịch (wizard, bảng tin của chiến dịch đang chạy, trang chi tiết tin mở từ chiến dịch) mang theo `returnUrl`; lưu nháp hay cập nhật xong đều quay về trang đó, nút quay lại của chi tiết tin cũng vậy. Thay tham số `return=setup` cũ. Hàm `returnUrl` an toàn của luồng đăng nhập chuyển sang `shared/lib/return-url.js` để dùng chung.
+#### Changed — Tab "CV ứng tuyển" của chiến dịch có lối vào trang CV ứng tuyển, giữ bộ lọc
+
+- Thêm nút "Mở trong CV ứng tuyển" trên thanh công cụ của tab (như trang chi tiết tin), mở trang Hồ sơ ứng tuyển lọc theo chiến dịch.
+- Bộ lọc của tab (tin, trạng thái, phạm vi, từ khóa, sắp xếp, trang) chuyển lên URL: bấm Quay lại của trình duyệt giữ nguyên danh sách đang xem.
+- Nút mới, "Chi tiết" và bấm dòng mang theo bộ lọc sang trang Hồ sơ ứng tuyển, nên danh sách bên đó khớp với danh sách vừa xem. Nút "Quay lại chiến dịch" ở trang đó trả lại bộ lọc cho tab (trừ "Đã kết thúc", tab chiến dịch không có); khi URL có cả `campaign` và `job`, nút quay về chiến dịch thay vì chi tiết tin.
+
 #### Added — Robot đứng trên nút "Góp ý & báo lỗi", gợi ý theo trang đang xem
 
 - Mọi trang ứng viên trừ trang chủ (đã có robot hero), từ 1024px trở lên: robot nhỏ đứng trên nút góp ý, thở, đầu và mắt nhìn theo chuột, rê vào thì vẫy, rê lên nút góp ý thì nhìn xuống nút. Màn hẹp không tải robot (trang chi tiết việc làm đã có robot "Xem độ phù hợp" ở vị trí đó); trình soạn CV không có.

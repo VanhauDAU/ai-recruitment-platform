@@ -87,6 +87,28 @@ describe('EmployerJobEditor', () => {
     expect(mocks.message.success).toHaveBeenCalledWith('Đã lưu nháp.')
   })
 
+  it.each([
+    ['Mô phỏng lưu nháp', 'saveEmployerJob', { public_id: 'job_1', status: 'draft' }],
+    ['Mô phỏng đăng tin', 'publishEmployerJob', { public_id: 'job_1', status: 'active' }],
+  ])('returns to the campaign that opened it after "%s"', async (button, api, saved) => {
+    const user = userEvent.setup()
+    const campaignUrl = '/tuyendung/app/chien-dich/camp_1/thiet-lap?step=jobs'
+    mocks[api].mockResolvedValue(saved)
+    mocks.getEmployerJob.mockResolvedValue({ public_id: 'job_1', status: saved.status, title: 'Backend' })
+    renderEditor(`/tuyendung/app/tin-tuyen-dung/job_1/chinh-sua?returnUrl=${encodeURIComponent(campaignUrl)}`)
+    await user.click(await screen.findByRole('button', { name: button }))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(campaignUrl))
+  })
+
+  it('ignores a return URL that leaves the site', async () => {
+    const user = userEvent.setup()
+    mocks.saveEmployerJob.mockResolvedValue({ public_id: 'job_1', status: 'draft' })
+    mocks.getEmployerJob.mockResolvedValue({ public_id: 'job_1', status: 'draft', title: 'Backend' })
+    renderEditor(`/tuyendung/app/tin-tuyen-dung/job_1/chinh-sua?returnUrl=${encodeURIComponent('//attacker.example')}`)
+    await user.click(await screen.findByRole('button', { name: 'Mô phỏng lưu nháp' }))
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/tuyendung\/app\/tin-tuyen-dung\/job_1\/chinh-sua$/))
+  })
+
   it('refuses to edit a job held by an administrator', async () => {
     mocks.getEmployerJob.mockResolvedValue({ public_id: 'job_1', status: 'active', visibility_hold: { code: 'moderation_hold', kind: 'admin', editable: false } })
     renderEditor('/tuyendung/app/tin-tuyen-dung/job_1/chinh-sua')

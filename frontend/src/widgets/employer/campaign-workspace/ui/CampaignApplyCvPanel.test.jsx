@@ -25,11 +25,11 @@ vi.mock('@/entities/job/job', () => ({
   jobKeys: { employerList: (params) => ['jobs', 'employer-list', params] },
 }))
 
-function renderPanel() {
+function renderPanel(url = '/campaign') {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={['/campaign']}>
+      <MemoryRouter initialEntries={[url]}>
         <Routes>
           <Route path="/campaign" element={<CampaignApplyCvPanel publicId="camp_1" />} />
           <Route path="/tuyendung/app/ho-so-ung-tuyen" element={<p>Trang hồ sơ ứng tuyển</p>} />
@@ -79,6 +79,23 @@ describe('CampaignApplyCvPanel', () => {
     await waitFor(() => expect(mocks.getRecruiterApplicationPage).toHaveBeenLastCalledWith(expect.objectContaining({ ordering: 'oldest' })))
     fireEvent.click(within(screen.getByRole('columnheader', { name: /Ứng viên/ })).getByRole('button'))
     await waitFor(() => expect(mocks.getRecruiterApplicationPage).toHaveBeenLastCalledWith(expect.objectContaining({ ordering: 'name' })))
+  })
+
+  it('reads its filters from the URL and carries them to the applications page', async () => {
+    renderPanel('/campaign?active_tab=apply_cv&job=jb_1&status=viewed&scope=unread&q=an&ordering=name&page=2')
+
+    expect(await screen.findByText('Nguyễn An')).toBeInTheDocument()
+    expect(mocks.getRecruiterApplicationPage).toHaveBeenLastCalledWith(expect.objectContaining({
+      campaign: 'camp_1', job: 'jb_1', status: 'viewed', scope: 'unread', q: 'an', ordering: 'name', page: 2,
+    }))
+    expect(screen.getByRole('link', { name: 'Mở trong CV ứng tuyển' })).toHaveAttribute(
+      'href',
+      '/tuyendung/app/ho-so-ung-tuyen?campaign=camp_1&job=jb_1&status=viewed&scope=unread&q=an&ordering=name',
+    )
+    expect(screen.getByRole('link', { name: /chi tiết/i })).toHaveAttribute(
+      'href',
+      '/tuyendung/app/ho-so-ung-tuyen?campaign=camp_1&job=jb_1&status=viewed&scope=unread&q=an&ordering=name&application=app_1',
+    )
   })
 
   it('opens the application in the applications page when a row is clicked', async () => {

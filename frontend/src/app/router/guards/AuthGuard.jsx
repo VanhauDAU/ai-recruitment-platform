@@ -1,5 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { withReturnUrl } from '@/features/common/account/auth'
+import { withReturnUrl } from '@/shared/lib/return-url'
 import { useSession } from '@/entities/account/session'
 import PageLoading from '@/shared/ui/PageLoading'
 
