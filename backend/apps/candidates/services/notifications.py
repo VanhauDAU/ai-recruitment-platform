@@ -278,7 +278,7 @@ def deliver_candidate_notification_email(notification_id):
 
     try:
         subject, text, html, from_email, reply_to = render_notification_email(notification)
-        send_html_email(
+        delivered = send_html_email(
             subject=subject,
             text=text,
             html=html,
@@ -299,6 +299,14 @@ def deliver_candidate_notification_email(notification_id):
         record_metric('candidate_notification_email', status=status)
         return status
 
+    if not delivered:
+        CandidateNotification.objects.filter(pk=notification.pk).update(
+            email_status=Status.SKIPPED, email_last_error=''
+        )
+        record_metric(
+            'candidate_notification_email', status=Status.SKIPPED, reason='undeliverable_address'
+        )
+        return Status.SKIPPED
     CandidateNotification.objects.filter(pk=notification.pk).update(
         email_status=Status.SENT, email_sent_at=timezone.now(), email_last_error=''
     )

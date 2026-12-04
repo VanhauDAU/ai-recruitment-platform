@@ -156,6 +156,18 @@ class CandidateNotificationServiceTests(TestCase):
 
         self.assertEqual(deliver_candidate_notification_email(notice.pk), Email.SKIPPED)
 
+    @override_settings(EMAIL_SKIP_RESERVED_DOMAINS=True)
+    def test_unroutable_address_is_skipped_not_retried(self):
+        self.candidate = make_candidate('demo-candidate@demo.local')
+        notice = self.emit()
+        release_due_candidate_notifications()
+
+        self.assertEqual(deliver_candidate_notification_email(notice.pk), Email.SKIPPED)
+        self.assertEqual(mail.outbox, [])
+        notice.refresh_from_db()
+        self.assertIsNone(notice.email_sent_at)
+        self.assertEqual(pending_candidate_notification_email_ids(), [])
+
     def test_transport_failure_is_retried_then_marked_failed(self):
         notice = self.emit()
         release_due_candidate_notifications()

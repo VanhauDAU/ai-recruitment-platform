@@ -332,13 +332,16 @@ def send_review_link_email(link_id, *, reminder=False):
             )
             % {'site': brand['site_name']},
         }
-        send_html_email(
+        delivered = send_html_email(
             subject=f'{title} · {brand["site_name"]}',
             text=render_email('applications/email/review_invitation.txt', context),
             html=render_email('applications/email/review_invitation.html', context),
             to=link.email,
             **email_sender(),
         )
+    # Địa chỉ không định tuyến được (vd @demo.local): không đóng dấu như đã gửi.
+    if not delivered:
+        return False
     stamp = 'reminded_at' if reminder else 'emailed_at'
     ApplicationReviewLink.objects.filter(pk=link.pk).update(**{stamp: timezone.now()})
     return True

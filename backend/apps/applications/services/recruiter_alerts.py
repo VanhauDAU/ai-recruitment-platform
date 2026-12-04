@@ -135,16 +135,17 @@ def _send_new_application_email(application):
     }
     text = render_email('applications/email/new_application.txt', context)
     html = render_email('applications/email/new_application.html', context)
-    recipients = _recipients(job)
-    for recipient in recipients:
-        send_html_email(
+    sent = 0
+    for recipient in _recipients(job):
+        if send_html_email(
             subject=f'{context["title"]} · {brand["site_name"]}',
             text=text,
             html=html,
             to=recipient,
             **email_sender(),
-        )
-    return len(recipients)
+        ):
+            sent += 1
+    return sent
 
 
 def send_interview_decision_email(job_id, application_ids):
@@ -180,12 +181,12 @@ def send_interview_decision_email(job_id, application_ids):
                 'header_label': _('Nhà tuyển dụng'),
                 'email_settings_url': f'{base}{EMPLOYER_SETTINGS_PATH}',
             }
-            send_html_email(
+            if send_html_email(
                 subject=f'{context["title"]} · {brand["site_name"]}',
                 text=render_email('applications/email/interview_result_pending.txt', context),
                 html=render_email('applications/email/interview_result_pending.html', context),
                 to=recipient.email,
                 **email_sender(),
-            )
-        sent += 1
+            ):
+                sent += 1
     return sent

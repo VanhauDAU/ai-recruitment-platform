@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 from django.core import mail
 from django.db import connection
+from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
@@ -321,6 +322,18 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
 
         self.assertTrue(send_review_link_email(link.pk, reminder=True))
         self.assertIn(_token(_url(created)), mail.outbox[-1].body)
+
+    @override_settings(EMAIL_SKIP_RESERVED_DOMAINS=True)
+    def test_unroutable_reviewer_address_is_not_stamped_as_emailed(self):
+        enable_email_notifications()
+        self.link(self.recruiter, reviewer_name='Anh Tuấn', email='lead@demo.local')
+        link = ApplicationReviewLink.objects.get()
+
+        self.assertFalse(send_review_link_email(link.pk))
+        self.assertFalse(send_review_link_email(link.pk, reminder=True))
+        link.refresh_from_db()
+        self.assertEqual((link.emailed_at, link.reminded_at), (None, None))
+        self.assertFalse([item for item in mail.outbox if item.to == ['lead@demo.local']])
 
     def test_rescheduling_moves_links_and_cancelling_revokes(self):
         self.assertEqual(self.link(self.recruiter).status_code, 201)
