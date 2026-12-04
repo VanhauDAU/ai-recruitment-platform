@@ -8,6 +8,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — ProCV Connect của NTD mở ở tab riêng, toàn màn hình
+
+- Nút ProCV Connect trên thanh trên, "Nhắn tin" (hồ sơ ứng tuyển, xem nhanh ứng viên, yêu cầu kết nối CV), "Mở chat" của lịch phỏng vấn và toast tin mới đều mở hộp thư ở một tab riêng tên `procv-connect` (`connectTarget`/`useOpenConnect`); bấm lại thì dùng lại tab đó, không mở thêm. Đang ở chính tab Connect thì mở tại chỗ; trình duyệt chặn cửa sổ mới thì mở ngay trong tab hiện tại.
+- Route `/tuyendung/app/procv-connect` ra khỏi khung workspace (vẫn qua đủ guard): trang chiếm trọn màn hình với thanh gọn (logo, tiêu đề, "Về trang quản lý") như trang Connect của ứng viên, tự hiện toast cho tin của hội thoại khác. Link tin tuyển dụng ở cột ngữ cảnh mở tab mới để không rời hộp thư.
+
 #### Fixed — Bài đăng mạng xã hội không còn hỏng vì logo công ty dạng SVG
 
 - Facebook từ chối ảnh SVG (lỗi Graph 100), nên bài hẹn đăng kèm logo SVG của công ty luôn thất bại (gặp trên production với các công ty mẫu `demo-seed`). `company_post_images` chỉ còn gợi ý ảnh bìa/logo JPG, PNG, GIF hoặc WebP; `clean_post_images` chặn ngay lúc hẹn đăng ảnh định dạng khác bằng thông báo "Chỉ đăng được ảnh JPG, PNG, GIF hoặc WebP." thay vì để worker gửi rồi thất bại. Ảnh NTD tự tải lên vốn đã được mã hóa lại sang JPG/PNG nên không đổi.

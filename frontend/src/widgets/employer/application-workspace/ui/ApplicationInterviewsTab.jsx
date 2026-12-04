@@ -1,7 +1,7 @@
 import { CalendarIcon, HistoryIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation } from 'react-router'
-import { connectPath } from '@/entities/messaging/conversation'
+import { connectPath, connectTarget } from '@/entities/messaging/conversation'
 import { InterviewStub, interviewRoundLabel, isLiveInterview } from '@/entities/messaging/interview'
 import { useSiteSettings } from '@/entities/system/site-settings'
 import { InterviewActions } from '@/features/employer/interview/manage-interview'
@@ -82,7 +82,7 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
       )}
       {(conversationId || (next && !onCalendar)) && (
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px]">
-          {conversationId && <TextLink to={connectPath('employer', conversationId)}>{m.interview_open_chat()}</TextLink>}
+          {conversationId && <TextLink to={connectPath('employer', conversationId)} target={connectTarget('employer')}>{m.interview_open_chat()}</TextLink>}
           {next && !onCalendar && <TextLink to={employerAppPath(calendarLinkOf(next))}>{m.interview_view_on_calendar()}</TextLink>}
         </div>
       )}

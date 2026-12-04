@@ -1,9 +1,8 @@
 import { TriangleAlertIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
-import { useNavigate } from 'react-router'
 import { applicationKeys } from '@/entities/application/application'
-import { connectPath, storeThreadMessage } from '@/entities/messaging/conversation'
+import { storeThreadMessage, useOpenConnect } from '@/entities/messaging/conversation'
 import {
   getInterviewConflicts,
   getInterviewers,
@@ -126,7 +125,7 @@ export default function ScheduleInterviewModal({
   onClose,
 }) {
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
+  const openConnect = useOpenConnect('employer')
   const formId = useId()
   const editing = mode === 'edit'
   const [values, setValues] = useState(() => initialInterviewValues({ previous, mode, roundNumber }))
@@ -154,7 +153,7 @@ export default function ScheduleInterviewModal({
       if (editing) toast.success(m.interview_form_saved())
       else if (conversationId) {
         toast.success(m.interview_form_sent(), {
-          action: { label: m.interview_open_chat(), onClick: () => navigate(connectPath('employer', conversationId)) },
+          action: { label: m.interview_open_chat(), onClick: () => openConnect(conversationId) },
         })
       } else toast.success(m.interview_form_sent())
       onDone?.(result)

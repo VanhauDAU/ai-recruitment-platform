@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
+import { connectPath, EMPLOYER_CONNECT_WINDOW } from '@/entities/messaging/conversation'
 import { DEFAULT_SITE_SETTINGS, SiteSettingsContext } from '@/entities/system/site-settings'
 import MessageCandidateButton from './MessageCandidateButton'
 
@@ -21,14 +22,17 @@ function renderButton(application, { connectEnabled = true } = {}) {
 }
 
 describe('MessageCandidateButton', () => {
-  it('opens the ProCV Connect conversation of the application', async () => {
+  it('opens the conversation of the application in the full-screen ProCV Connect tab', async () => {
     const user = userEvent.setup()
+    const open = vi.spyOn(window, 'open').mockReturnValue({})
     connect.startConversation.mockResolvedValue({ public_id: 'cnv_1' })
     renderButton({ public_id: 'app_1', status: 'viewed' })
 
     await user.click(screen.getByRole('button', { name: /Nhắn tin/ }))
 
-    await waitFor(() => expect(connect.startConversation).toHaveBeenCalledWith('employer', { application: 'app_1' }))
+    await waitFor(() => expect(open).toHaveBeenCalledWith(connectPath('employer', 'cnv_1'), EMPLOYER_CONNECT_WINDOW))
+    expect(connect.startConversation).toHaveBeenCalledWith('employer', { application: 'app_1' })
+    open.mockRestore()
   })
 
   it('hides when the feature is off or the candidate withdrew, was rejected or is blocked', () => {
