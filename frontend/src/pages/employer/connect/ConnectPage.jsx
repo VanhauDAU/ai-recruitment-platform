@@ -1,20 +1,30 @@
 import { CalendarIcon, FileTextIcon } from 'lucide-react'
-import { useState } from 'react'
-import { useParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { EMPLOYER_CONNECT_WINDOW, useConnectUnreadCount } from '@/entities/messaging/conversation'
+import { BrandLogo, useSiteSettings } from '@/entities/system/site-settings'
 import { InterviewActions, useInterviewDialog } from '@/features/employer/interview/manage-interview'
 import { SharedCvExport } from '@/features/employer/messaging/export-shared-cv'
 import { ShareJobModal } from '@/features/employer/messaging/share-job'
 import { m } from '@/shared/config/i18n'
+import { employerAppPath } from '@/shared/config/portals'
 import { ConnectInbox } from '@/widgets/common/connect-inbox'
 import { ApplicationDetailDrawer, useInterviewScheduler, useStandaloneDrawer } from '@/widgets/employer/application-workspace'
 import ConversationContext from './ui/ConversationContext'
 
 /**
- * ProCV Connect trong workspace NTD: hộp thư lấp đầy vùng nội dung (khung mới không có lề).
+ * ProCV Connect của NTD: tab riêng toàn màn hình, ngoài khung workspace (lối vào mở bằng
+ * `connectTarget`). Tab tự đặt tên `EMPLOYER_CONNECT_WINDOW` để các lần mở sau dùng lại nó.
  * "Xem hồ sơ" mở Sheet hồ sơ ngay trên hộp thư (`?application=`), Back hoặc đóng là về chat.
  */
 export default function EmployerConnectPage() {
   const { conversationId } = useParams()
+  // Toast cho tin của hội thoại khác (trang này không có thanh trên của workspace).
+  useConnectUnreadCount('employer', { enabled: useSiteSettings().settings.connect_enabled === true })
+  useEffect(() => {
+    window.name = EMPLOYER_CONNECT_WINDOW
+    return () => { window.name = '' }
+  }, [])
   const [dialog, setDialog] = useState(null)
   const close = () => setDialog(null)
   const interviewForm = useInterviewDialog()
@@ -27,40 +37,47 @@ export default function EmployerConnectPage() {
   })
 
   return (
-    <div className="h-[var(--workspace-viewport,100dvh)] min-h-[420px] [&_.pc-inbox]:rounded-none [&_.pc-inbox]:border-0">
-      <ConnectInbox
-        portal="employer"
-        conversationId={conversationId}
-        emptyListHint={m.connect_employer_empty_list()}
-        contextTitle={m.connect_employer_context_title()}
-        renderContext={({ conversation }) => (
-          <ConversationContext
-            conversation={conversation}
-            onSchedule={() => schedule(conversation)}
-            onOpenApplication={(application) => drawer.openApplication(application)}
-          />
-        )}
-        attachItems={(conversation) => [
-          { key: 'job', icon: <FileTextIcon />, label: m.connect_attach_job(), onClick: () => setDialog({ type: 'job', conversation }) },
-          {
-            key: 'interview',
-            icon: <CalendarIcon />,
-            label: m.connect_attach_interview(),
-            disabled: !conversation.application,
-            onClick: () => schedule(conversation),
-          },
-        ]}
-        renderInterviewActions={(message, conversation) => (
-          <InterviewActions
-            interview={message.interview}
-            candidateName={conversation.counterpart?.name || ''}
-            conversationId={conversation.public_id}
-            showCalendar={false}
-            onReschedule={(interview) => schedule(conversation, interview)}
-          />
-        )}
-        renderCvActions={(message, conversation) => <SharedCvExport conversation={conversation} message={message} />}
-      />
+    <div className="ds-native connect-page">
+      <header className="connect-page__bar">
+        <BrandLogo variant="mark" to={employerAppPath('/tong-quan')} imageClassName="h-8" />
+        <strong className="connect-page__title">{m.connect_title()}</strong>
+        <Link to={employerAppPath('/tong-quan')} className="connect-page__home">{m.connect_employer_back_workspace()}</Link>
+      </header>
+      <main className="connect-page__body">
+        <ConnectInbox
+          portal="employer"
+          conversationId={conversationId}
+          emptyListHint={m.connect_employer_empty_list()}
+          contextTitle={m.connect_employer_context_title()}
+          renderContext={({ conversation }) => (
+            <ConversationContext
+              conversation={conversation}
+              onSchedule={() => schedule(conversation)}
+              onOpenApplication={(application) => drawer.openApplication(application)}
+            />
+          )}
+          attachItems={(conversation) => [
+            { key: 'job', icon: <FileTextIcon />, label: m.connect_attach_job(), onClick: () => setDialog({ type: 'job', conversation }) },
+            {
+              key: 'interview',
+              icon: <CalendarIcon />,
+              label: m.connect_attach_interview(),
+              disabled: !conversation.application,
+              onClick: () => schedule(conversation),
+            },
+          ]}
+          renderInterviewActions={(message, conversation) => (
+            <InterviewActions
+              interview={message.interview}
+              candidateName={conversation.counterpart?.name || ''}
+              conversationId={conversation.public_id}
+              showCalendar={false}
+              onReschedule={(interview) => schedule(conversation, interview)}
+            />
+          )}
+          renderCvActions={(message, conversation) => <SharedCvExport conversation={conversation} message={message} />}
+        />
+      </main>
       {dialog?.type === 'job' && <ShareJobModal conversation={dialog.conversation} onClose={close} />}
       {interviewForm.dialog}
       <ApplicationDetailDrawer workspace={drawer} />

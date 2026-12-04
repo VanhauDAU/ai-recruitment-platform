@@ -26,7 +26,7 @@ export default function ConversationContext({ conversation, onSchedule, onOpenAp
       <dl className="pc-pairs">
         <Pair label={m.connect_context_candidate()}>{counterpart.name}</Pair>
         <Pair label={m.connect_context_job()}>
-          <Link to={employerAppPath(`/tin-tuyen-dung/${job.public_id}`)} className="pc-pair__link">{job.title}</Link>
+          <Link to={employerAppPath(`/tin-tuyen-dung/${job.public_id}`)} target="_blank" className="pc-pair__link">{job.title}</Link>
         </Pair>
         {job.salary_text && <Pair label={m.connect_context_salary()}>{job.salary_text}</Pair>}
         {job.location_text && <Pair label={m.connect_context_location()}>{job.location_text}</Pair>}

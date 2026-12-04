@@ -20,6 +20,7 @@
   "connect_list_no_message": "No messages yet",
   "connect_list_unread": "{count} unread",
   "connect_candidate_empty_list": "Apply to a job, then press \"Message\" to talk to the recruiter directly.",
+  "connect_employer_back_workspace": "Back to dashboard",
   "connect_employer_empty_list": "Start a conversation from an application or a candidate who accepted your invitation.",
   "connect_candidate_context_title": "Jobs you applied to",
   "connect_employer_context_title": "Application",
