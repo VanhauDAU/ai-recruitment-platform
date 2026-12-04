@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { toast } from '@/shared/lib/toast'
-import CampaignChannelPicker from './CampaignChannelPicker'
 import CampaignChannelsList from './CampaignChannelsList'
 import ChannelReport from './ChannelReport'
 
@@ -203,21 +202,5 @@ describe('campaign channels', () => {
     expect(within(row).getByText('20%')).toBeInTheDocument()
     expect(screen.getByText('Không qua link theo dõi')).toBeInTheDocument()
     expect(screen.getByText(/20% ngân sách/)).toBeInTheDocument()
-  })
-
-  it('creates a channel when a kind is ticked in the setup step and removes an unused one when unticked', async () => {
-    const user = userEvent.setup()
-    mocks.getCampaignChannels.mockResolvedValue([{ ...channel, unique_clicks: 0, applications: 0, cost: 0 }])
-    mocks.createCampaignChannel.mockResolvedValue({ public_id: 'chn_2' })
-    mocks.deleteCampaignChannel.mockResolvedValue()
-    renderWithClient(<CampaignChannelPicker campaign={campaign} />)
-
-    const group = await screen.findByRole('checkbox', { name: /Nhóm Facebook/ })
-    expect(group).toHaveAttribute('aria-checked', 'true')
-    await user.click(screen.getByRole('checkbox', { name: /Zalo/ }))
-    await waitFor(() => expect(mocks.createCampaignChannel).toHaveBeenCalledWith('camp_1', { kind: 'zalo', label: 'Zalo' }))
-
-    await user.click(group)
-    await waitFor(() => expect(mocks.deleteCampaignChannel).toHaveBeenCalledWith('camp_1', 'chn_1'))
   })
 })

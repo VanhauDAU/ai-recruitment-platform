@@ -82,11 +82,10 @@ const EXACT_EMPLOYER_TITLES = new Map([
   [employerAppPath('/procv-connect'), m.connect_title()],
 ])
 
-// Thứ tự quan trọng: mẫu cụ thể (…/chinh-sua, …/thiet-lap) đứng trước mẫu chi tiết.
+// Thứ tự quan trọng: mẫu cụ thể (…/chinh-sua) đứng trước mẫu chi tiết.
 const DYNAMIC_EMPLOYER_TITLES = [
   [new RegExp(`^${employerAppPath('/tin-tuyen-dung/')}[^/]+/chinh-sua$`), m.employer_workspace_title_job_edit()],
   [new RegExp(`^${employerAppPath('/tin-tuyen-dung/')}[^/]+$`), m.employer_workspace_title_job_detail()],
-  [new RegExp(`^${employerAppPath('/chien-dich/')}[^/]+/thiet-lap$`), m.employer_workspace_title_campaign_setup()],
   [new RegExp(`^${employerAppPath('/chien-dich/')}[^/]+$`), m.employer_workspace_title_campaign_detail()],
   // Hội thoại: tiêu đề chung, không đưa tên ứng viên/công ty vào tab.
   [new RegExp(`^${employerAppPath('/procv-connect/')}[^/]+$`), m.connect_title()],

@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy
 
+from .campaign import RecruitmentCampaign
+
 
 class CampaignLaunchPlan(models.Model):
     """What a campaign will do when it goes live, now or on its start date.
@@ -34,6 +36,31 @@ class CampaignLaunchPlan(models.Model):
         return f'launch:{self.campaign_id}'
 
 
+class CampaignLaunchJobManager(models.Manager):
+    def follow_job_campaign(self, job, *, previous_campaign_id=None):
+        """Keep launch plans in step when a job joins or leaves a campaign.
+
+        A draft written for (or moved into) a campaign that has not gone live yet
+        is meant to be published by its launch, so it joins that plan; leaving a
+        campaign drops the job from the old plan. Saving a job that stays put
+        changes nothing, so a draft the recruiter took out of the plan stays out.
+        The caller holds the job and campaign locks.
+        """
+        if previous_campaign_id == job.campaign_id:
+            return
+        if previous_campaign_id:
+            self.filter(job=job, plan__campaign_id=previous_campaign_id).delete()
+        campaign = job.campaign
+        if (
+            job.status != job.Status.DRAFT
+            or campaign is None
+            or campaign.status not in RecruitmentCampaign.LAUNCHABLE_STATUSES
+        ):
+            return
+        plan, _created = CampaignLaunchPlan.objects.get_or_create(campaign=campaign)
+        self.get_or_create(plan=plan, job=job, defaults={'action': self.model.Action.PUBLISH})
+
+
 class CampaignLaunchJob(models.Model):
     """One job the launch will publish (a campaign draft) or attach (already public)."""
 
@@ -46,6 +73,8 @@ class CampaignLaunchJob(models.Model):
         'jobs.Job', on_delete=models.CASCADE, related_name='campaign_launch_entries'
     )
     action = models.CharField(max_length=10, choices=Action.choices)
+
+    objects = CampaignLaunchJobManager()
 
     class Meta:
         constraints = [

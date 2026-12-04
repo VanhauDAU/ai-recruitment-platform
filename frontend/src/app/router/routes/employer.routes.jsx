@@ -19,7 +19,6 @@ import {
   EmployerCompanySettingsPage,
   EmployerCompanyWorkspacePage,
   EmployerCampaignDetailPage,
-  EmployerCampaignSetupPage,
   EmployerCampaignListPage,
   EmployerConnectPage,
   EmployerInterviewCalendarPage,
@@ -120,8 +119,7 @@ export function employerRoutes() {
             <Route path={employerAppPath('/trang-cong-ty')} element={<EmployerCompanyWorkspacePage />} />
             <Route element={<JobWorkspaceGuard />}>
               <Route path={employerAppPath('/chien-dich')} element={<EmployerCampaignListPage />} />
-              <Route path={employerAppPath('/chien-dich/tao-moi')} element={<EmployerCampaignSetupPage />} />
-              <Route path={employerAppPath('/chien-dich/:publicId/thiet-lap')} element={<EmployerCampaignSetupPage />} />
+              <Route path={employerAppPath('/chien-dich/tao-moi')} element={<EmployerCampaignListPage creating />} />
               <Route path={employerAppPath('/chien-dich/:publicId')} element={<EmployerCampaignDetailPage />} />
               <Route path={employerAppPath('/tin-tuyen-dung')} element={<EmployerJobListPage />} />
               <Route path={employerAppPath('/tin-tuyen-dung/tao-moi')} element={<EmployerJobFormPage />} />

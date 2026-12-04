@@ -42,12 +42,14 @@ tin (`headcount` trong API), không nhập tay (chốt với user 18/11/2026).
 - Liên kết `Job.campaign` là **tùy chọn**; một tin thuộc tối đa một chiến dịch,
   một chiến dịch có thể chứa nhiều tin (ràng buộc một tin/chiến dịch cũ đã bị
   gỡ ở migration `jobs.0028`).
-- "Thêm chiến dịch mới" mở thẳng wizard `/tuyendung/app/chien-dich/tao-moi`: bước
-  Thông tin lưu lần đầu mới tạo chiến dịch ở **`draft`** rồi chuyển sang bước
-  chọn tin, nên không còn nháp rỗng và không còn hộp "nhập tên" riêng
-  (2026-11-18). Không cần liên kết công ty hay hoàn tất xác thực; `company` lấy
-  theo recruiter và có thể rỗng. Ngoại lệ: tạo nhanh ngay trong form đăng tin gửi
-  `activate=true` để chiến dịch chạy luôn, vì tin sắp đăng cần chiến dịch
+- "Tạo chiến dịch" mở một hộp thoại ngay trên danh sách (link cũ
+  `/tuyendung/app/chien-dich/tao-moi` mở sẵn hộp này): chỉ hỏi tên và thời gian,
+  bấm tạo thì có chiến dịch **`draft`** và NTD được đưa thẳng vào trang chiến dịch
+  (2026-12-04, thay wizard 4 bước). Ngân sách, trang tuyển dụng, ghi chú sửa sau
+  bằng "Sửa thông tin". Không cần liên kết công ty hay hoàn tất xác thực;
+  `company` lấy theo recruiter và có thể rỗng. Ngoại lệ: tạo nhanh ngay trong form
+  đăng tin gửi `activate=true` để chiến dịch chạy luôn, vì tin sắp đăng cần
+  chiến dịch
   `active`. Điều kiện xác thực chỉ được kiểm tra khi đăng tin (mục 4).
 - Thông tin của chiến dịch (ghi được qua API từ 2026-11-18):
   - `start_date`/`target_date` hoặc `is_continuous`;
@@ -70,48 +72,50 @@ tin (`headcount` trong API), không nhập tay (chốt với user 18/11/2026).
 - Tin chỉ gắn được vào chiến dịch của chính recruiter, không bị `policy_hold`
   và chưa `completed`/`cancelled`.
 
-### Thiết lập và kích hoạt (wizard)
+### Thiết lập và kích hoạt trên trang chiến dịch
 
-Trang `/tuyendung/app/chien-dich/:id/thiet-lap?step=` có ba bước:
+Chiến dịch chưa chạy (`draft`, `scheduled`) được thiết lập ngay trên trang
+`/tuyendung/app/chien-dich/:id` (2026-12-04; trang `…/thiet-lap?step=` cũ chuyển
+hướng về đây):
 
-Bên trái là thanh lộ trình. Mỗi bước hiện trạng thái suy ra từ dữ liệu, không
-theo thứ tự bước: "Đến 31/12, ngân sách tối đa …", "Chưa chọn tin nào", "2 tin
-sẽ đăng, tuyển 4 người", "Còn 1 điều kiện chưa đạt". Bước xong có dấu xanh, bước
-cần làm có vòng hổ phách. Bấm vào bước nào thì chuyển sang bước đó.
+- **Danh sách việc còn thiếu** ở đầu trang, lấy từ checklist của `GET /launch/`:
+  - ngày kết thúc từ hôm nay trở đi hoặc tuyển liên tục;
+  - có ít nhất một tin;
+  - tin nháp đủ nội dung và hạn nộp không sau `target_date`;
+  - tài khoản đủ điều kiện đăng tin (cùng điều kiện với `publish_job`);
+  - còn lượt đăng.
 
-1. **Thông tin**: thời gian (có ngày kết thúc / tuyển liên tục), ngân sách, ghi
-   chú.
-2. **Tin tuyển dụng**: chọn tin nháp của chiến dịch để *đăng* khi kích hoạt,
-   hoặc tin đang hiển thị (chưa thuộc chiến dịch nào còn chạy) để *gắn*. Tin
-   đang hiển thị chưa được gắn ngay, vì gắn vào chiến dịch chưa chạy sẽ làm tin
-   bị ẩn. Lựa chọn lưu ở `CampaignLaunchPlan`/`CampaignLaunchJob`
-   (`apps.campaigns`). Khối "Tạo tin mới cho chiến dịch" mở form đăng tin với
-   `?campaign=…&return=setup` và nhắc bấm **Lưu nháp**; lưu xong thì quay lại
-   bước này. Mỗi tin hiện số người cần tuyển, hạn nộp, và cảnh báo nếu hạn nộp
-   sau ngày kết thúc chiến dịch. Thanh dưới cùng ghi "Đã chọn N tin, tuyển tổng
-   M người".
-3. **Xem lại & kích hoạt**: checklist từ `GET /launch/`:
-   - ngày kết thúc từ hôm nay trở đi hoặc tuyển liên tục;
-   - có ít nhất một tin;
-   - tin nháp đủ nội dung và hạn nộp không sau `target_date`;
-   - tài khoản đủ điều kiện đăng tin (cùng điều kiện với `publish_job`);
-   - còn lượt đăng.
+  Tiêu đề ghi "Còn N việc trước khi kích hoạt". Mỗi mục chưa đạt có nút sửa ngay
+  trên trang: "Sửa thông tin" (mở Sheet thông tin), "Thêm tin tuyển dụng", "Xem
+  tin cần sửa" (tab Tin), "Xem điều kiện tài khoản". Thêm một mục khuyên làm,
+  không bắt buộc: kênh tuyển dụng có link theo dõi (nút "Thêm kênh" mở tab Kênh).
+- **Tab Tin tuyển dụng** là kế hoạch kích hoạt (`CampaignLaunchPlan`/
+  `CampaignLaunchJob`): tin nháp sẽ *đăng*, tin đang hiển thị sẽ *gắn* (chưa gắn
+  ngay vì gắn vào chiến dịch chưa chạy làm tin bị ẩn), tin đã chạy, và tin nháp đã
+  bỏ ra khỏi kế hoạch. Mỗi dòng có số người cần tuyển, hạn nộp, cảnh báo hạn nộp
+  sau ngày kết thúc, "Sửa hạn nộp" tại chỗ, "Sửa tin" (mang `returnUrl`), bỏ khỏi
+  hoặc đưa lại vào kế hoạch.
+- **Thêm tin** hỏi hai cách: *Chọn tin có sẵn* (tích tin nháp của chiến dịch đã bỏ
+  ra, tin đang hiển thị chưa thuộc chiến dịch nào còn chạy) hoặc *Tạo tin mới*
+  (mở form đăng tin với `?campaign=…&returnUrl=…`, nhắc bấm **Lưu nháp**). Tin
+  nháp tạo cho, hoặc chuyển vào, chiến dịch chưa chạy **tự vào kế hoạch** với
+  thao tác đăng (`CampaignLaunchJob.objects.follow_job_campaign`, gọi trong
+  `save_job_draft`/`update_employer_job`); chuyển tin sang chiến dịch khác thì
+  tin rời kế hoạch cũ. Lưu lại tin không đổi chiến dịch thì không đụng kế hoạch,
+  nên tin NTD đã bỏ ra vẫn ở ngoài.
+- **Nút "Kích hoạt chiến dịch"** ở đầu trang (chiến dịch đã lên lịch: "Xem lịch
+  kích hoạt") mở hộp kích hoạt: chưa đạt hết điều kiện thì chỉ báo số việc còn
+  lại và khóa nút. Dòng "Khi kích hoạt, hệ thống sẽ đăng X tin nháp và gắn Y tin"
+  nói trước kết quả. NTD chấp nhận cam kết chịu trách nhiệm rồi chọn:
+  - **Kích hoạt ngay**: chuyển sang `active`, đăng mọi tin nháp đã chọn và gắn
+    các tin đã chọn. Tất cả hoặc không gì cả: một tin lỗi thì không có gì thay
+    đổi và API trả lỗi từng tin (hộp kích hoạt liệt kê). Nếu `start_date` rỗng
+    hoặc ở tương lai thì đặt bằng hôm nay.
+  - **Lên lịch** (cần `start_date` sau hôm nay): chuyển sang `scheduled`; lưu
+    phiên bản cam kết đã chấp nhận để dùng lúc tự kích hoạt.
 
-   Màn hình mở đầu bằng "Còn N việc trước khi kích hoạt". Mỗi việc có nút đưa
-   về đúng bước cần sửa; các điều kiện đã đạt gom vào một dòng thu gọn. Dòng
-   "Khi kích hoạt, hệ thống sẽ đăng X tin nháp và gắn Y tin" nói trước kết quả.
-   Nút bị khóa thì luôn ghi lý do.
-
-   NTD chấp nhận cam kết chịu trách nhiệm rồi chọn một trong hai cách:
-   - **Kích hoạt ngay**: chuyển sang `active`, đăng mọi tin nháp đã chọn và gắn
-     các tin đã chọn. Tất cả hoặc không gì cả: một tin lỗi thì không có gì thay
-     đổi và API trả lỗi từng tin. Nếu `start_date` rỗng hoặc ở tương lai thì
-     đặt bằng hôm nay.
-   - **Lên lịch** (cần `start_date` sau hôm nay): chuyển sang `scheduled`; lưu
-     phiên bản cam kết đã chấp nhận để dùng lúc tự kích hoạt.
-
-Bước "Kênh phân phối" (không bắt buộc, GĐ2) nằm giữa bước Tin và Kích hoạt;
-thêm kênh sau khi chiến dịch chạy cũng được.
+Chiến dịch đang chạy giữ nút "Đăng thêm tin" mở thẳng form đăng tin: API chưa có
+thao tác gắn tin có sẵn vào chiến dịch đang chạy.
 
 ### Phân phối đa kênh và ghi nhận nguồn (GĐ2, 2026-11-18)
 

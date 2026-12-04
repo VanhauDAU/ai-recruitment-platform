@@ -80,12 +80,13 @@ function Timeline({ startLocked }) {
 }
 
 /**
- * Thông tin đợt tuyển (thời gian, ngân sách, trang tuyển dụng, ghi chú): bước 1 của wizard và
+ * Thông tin đợt tuyển (thời gian, ngân sách, trang tuyển dụng, ghi chú): hộp thoại tạo chiến dịch và
  * Sheet sửa trong workspace. Chưa có `public_id` thì lưu là tạo chiến dịch nháp. Vị trí, cấp
  * bậc và số người cần tuyển thuộc từng tin. `renderActions({ pending })` vẽ hàng nút cuối form
- * (nút gửi là `type="submit"`).
+ * (nút gửi là `type="submit"`). `essentials`: chỉ tên và thời gian (hộp thoại tạo nhanh); ngân sách,
+ * trang tuyển dụng và ghi chú bổ sung sau ở trang chiến dịch.
  */
-export default function CampaignInfoForm({ campaign, onSaved, renderActions }) {
+export default function CampaignInfoForm({ campaign, onSaved, renderActions, essentials = false }) {
   const queryClient = useQueryClient()
   const form = useAppForm({ defaultValues: campaignInfoValues(campaign) })
   useUnsavedChanges(form.formState.isDirty)
@@ -121,39 +122,43 @@ export default function CampaignInfoForm({ campaign, onSaved, renderActions }) {
 
         <Timeline startLocked={startLocked} />
 
-        <Section title={m.employer_campaign_info_budget()} optional>
-          <div className="grid gap-4 sm:grid-cols-[2fr_2fr_1.4fr]">
-            <FormField name="budget_min" label={m.employer_campaign_info_budget_min()} rules={{ deps: ['budget_max'] }}>
-              <NumberField min={0} step={1_000_000} suffix={m.employer_campaign_currency_suffix()} />
-            </FormField>
-            <FormField
-              name="budget_max"
-              label={m.employer_campaign_info_budget_max()}
-              rules={{
-                validate: (value, all) => value == null || all.budget_min == null || value >= all.budget_min
-                  || m.employer_campaign_info_budget_max_invalid(),
-              }}
-            >
-              <NumberField min={0} step={1_000_000} suffix={m.employer_campaign_currency_suffix()} />
-            </FormField>
-            <FormField name="budget_source" label={m.employer_campaign_info_budget_source()}>
-              <Select options={CAMPAIGN_BUDGET_SOURCE_OPTIONS} />
-            </FormField>
-          </div>
-        </Section>
+        {!essentials && (
+          <>
+            <Section title={m.employer_campaign_info_budget()} optional>
+              <div className="grid gap-4 sm:grid-cols-[2fr_2fr_1.4fr]">
+                <FormField name="budget_min" label={m.employer_campaign_info_budget_min()} rules={{ deps: ['budget_max'] }}>
+                  <NumberField min={0} step={1_000_000} suffix={m.employer_campaign_currency_suffix()} />
+                </FormField>
+                <FormField
+                  name="budget_max"
+                  label={m.employer_campaign_info_budget_max()}
+                  rules={{
+                    validate: (value, all) => value == null || all.budget_min == null || value >= all.budget_min
+                      || m.employer_campaign_info_budget_max_invalid(),
+                  }}
+                >
+                  <NumberField min={0} step={1_000_000} suffix={m.employer_campaign_currency_suffix()} />
+                </FormField>
+                <FormField name="budget_source" label={m.employer_campaign_info_budget_source()}>
+                  <Select options={CAMPAIGN_BUDGET_SOURCE_OPTIONS} />
+                </FormField>
+              </div>
+            </Section>
 
-        <Section title={m.employer_campaign_info_landing()} hint={m.employer_campaign_info_landing_hint()}>
-          <FormField name="landing_enabled" valueProp="checked">
-            <Checkbox>{m.employer_campaign_info_landing_enabled()}</Checkbox>
-          </FormField>
-          <FormField name="landing_intro" label={m.employer_campaign_info_landing_intro()}>
-            <Textarea rows={3} maxLength={1500} showCount placeholder={m.employer_campaign_info_landing_intro_placeholder()} />
-          </FormField>
-        </Section>
+            <Section title={m.employer_campaign_info_landing()} hint={m.employer_campaign_info_landing_hint()}>
+              <FormField name="landing_enabled" valueProp="checked">
+                <Checkbox>{m.employer_campaign_info_landing_enabled()}</Checkbox>
+              </FormField>
+              <FormField name="landing_intro" label={m.employer_campaign_info_landing_intro()}>
+                <Textarea rows={3} maxLength={1500} showCount placeholder={m.employer_campaign_info_landing_intro_placeholder()} />
+              </FormField>
+            </Section>
 
-        <FormField name="description" label={m.employer_campaign_info_notes()} className="border-t border-line pt-5">
-          <Textarea rows={3} maxLength={2000} showCount placeholder={m.employer_campaign_info_notes_placeholder()} />
-        </FormField>
+            <FormField name="description" label={m.employer_campaign_info_notes()} className="border-t border-line pt-5">
+              <Textarea rows={3} maxLength={2000} showCount placeholder={m.employer_campaign_info_notes_placeholder()} />
+            </FormField>
+          </>
+        )}
 
         {renderActions
           ? renderActions({ pending: mutation.isPending })

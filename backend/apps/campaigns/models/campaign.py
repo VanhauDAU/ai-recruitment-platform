@@ -41,6 +41,8 @@ class RecruitmentCampaign(models.Model):
     NON_TERMINAL_STATUSES = frozenset(
         {Status.DRAFT, Status.SCHEDULED, Status.ACTIVE, Status.PAUSED}
     )
+    # Not live yet: still set up on the campaign page and launched from there.
+    LAUNCHABLE_STATUSES = frozenset({Status.DRAFT, Status.SCHEDULED})
 
     public_id = models.CharField(max_length=50, unique=True, editable=False)
     company = models.ForeignKey(

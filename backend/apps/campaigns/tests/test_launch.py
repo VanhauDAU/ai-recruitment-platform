@@ -140,6 +140,49 @@ class CampaignLaunchTests(JobPostingFixture, TestCase):
         self.assertEqual(foreign_response.status_code, 400)
         self.assertIn('publish_job_ids', foreign_response.data)
 
+    def test_a_draft_written_for_a_draft_campaign_joins_its_launch_plan(self):
+        campaign = self.make_campaign()
+        other = self.make_campaign(name='Tuyển Frontend Q4')
+        created = self.client.post(
+            f'{reverse("employer-job-list-create")}?as=draft',
+            {'title': 'Backend Engineer', 'campaign': campaign.public_id},
+            format='json',
+        )
+        self.assertEqual(created.status_code, 201, created.data)
+        job_url = reverse('employer-job-detail', kwargs={'public_id': created.data['public_id']})
+
+        overview = self.client.get(self.launch_url(campaign))
+        self.assertEqual(
+            [(row['public_id'], row['action']) for row in overview.data['draft_jobs']],
+            [(created.data['public_id'], 'publish')],
+        )
+
+        # Taken out of the plan, it stays out when the draft is edited in place.
+        self.select(campaign)
+        self.client.patch(job_url, {'title': 'Backend Engineer (Go)'}, format='json')
+        overview = self.client.get(self.launch_url(campaign))
+        self.assertEqual(overview.data['draft_jobs'][0]['action'], '')
+
+        # Moved to another campaign, it leaves the old plan and joins the new one.
+        self.select(campaign, publish=[Job.objects.get(public_id=created.data['public_id'])])
+        moved = self.client.patch(job_url, {'campaign': other.public_id}, format='json')
+        self.assertEqual(moved.status_code, 200, moved.data)
+        self.assertEqual(self.client.get(self.launch_url(campaign)).data['draft_jobs'], [])
+        self.assertEqual(
+            self.client.get(self.launch_url(other)).data['draft_jobs'][0]['action'], 'publish'
+        )
+
+    def test_a_draft_for_a_running_campaign_does_not_open_a_launch_plan(self):
+        campaign = self.make_campaign(status=Status.ACTIVE)
+        created = self.client.post(
+            f'{reverse("employer-job-list-create")}?as=draft',
+            {'title': 'Backend Engineer', 'campaign': campaign.public_id},
+            format='json',
+        )
+
+        self.assertEqual(created.status_code, 201, created.data)
+        self.assertFalse(CampaignLaunchPlan.objects.filter(campaign=campaign).exists())
+
     def test_scheduled_campaign_activates_on_its_start_date(self):
         start = self.today + timedelta(days=2)
         campaign = self.make_campaign(start_date=start)

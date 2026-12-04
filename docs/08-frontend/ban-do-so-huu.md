@@ -714,15 +714,13 @@ widgets/main/header/CandidateUserMenu
 ## Chiến dịch tuyển dụng
 
 ```text
-pages/employer/campaigns/CampaignList|CampaignDetail
+pages/employer/campaigns/CampaignList
+  → features/employer/campaign/manage-campaigns (CreateCampaignDialog)
+pages/employer/campaigns/CampaignDetail
   → widgets/employer/campaign-workspace
-    → features/employer/campaign/manage-campaigns
+    → features/employer/campaign/manage-campaigns, features/employer/campaign/launch-campaign
       → entities/campaign/campaign, entities/application/application, entities/job/job
         → shared/api
-pages/employer/campaigns/CampaignSetup
-  → widgets/employer/campaign-setup-wizard
-    → features/employer/campaign/manage-campaigns (CampaignInfoForm), features/employer/campaign/launch-campaign
-      → entities/campaign/campaign, entities/job/job
 ```
 
 - `entities/campaign/campaign` sở hữu HTTP contract, query key, tên và trạng thái.
@@ -731,23 +729,23 @@ pages/employer/campaigns/CampaignSetup
 - `features/employer/campaign/manage-campaigns` sở hữu form thông tin đợt tuyển (`CampaignInfoForm`,
   tạo khi chưa có `public_id`, sửa khi đã có) và `CampaignLifecycleActions`
   ("Mở lại" là nút chính khi tạm dừng; dừng, hoàn tất, hủy, hủy lịch nằm trong
-  menu "Thao tác khác"). Không còn modal tạo/đổi tên riêng; tạo mới đi qua
-  `/campaigns/new`.
+  menu "Thao tác khác"), và `CreateCampaignDialog` (hộp tạo chiến dịch chỉ hỏi tên
+  và thời gian — `CampaignInfoForm essentials` — rồi mở trang chiến dịch; route
+  `/chien-dich/tao-moi` mở danh sách với hộp này mở sẵn).
   - Xác nhận dừng luôn tải `pause-impact`, yêu cầu mã chiến dịch khớp hoàn toàn
     và không tự đổi trạng thái tin.
   - Hoàn tất/hủy báo trước rằng tin đang tuyển sẽ bị đóng.
-- `features/employer/campaign/launch-campaign` sở hữu bước chọn tin (đăng tin nháp / gắn tin đang
-  hiển thị) và bước xem lại & kích hoạt (checklist từ `GET /launch/`, cam kết,
-  kích hoạt ngay hoặc lên lịch).
-- `widgets/employer/campaign-setup-wizard` ghép ba bước Thông tin → Tin → Kích hoạt, với thanh lộ trình hiện trạng thái suy ra từ dữ liệu (`setupStepStates` của `features/employer/campaign/launch-campaign`);
-  `?step=goal|jobs|launch` là contract URL. Form đăng tin mở từ wizard với
-  `?campaign=…&return=setup`; lưu nháp xong thì quay lại `?step=jobs`.
+- `features/employer/campaign/launch-campaign` sở hữu việc thiết lập chiến dịch chưa chạy trên trang
+  chiến dịch: `CampaignLaunchChecklist` (việc còn thiếu từ `GET /launch/`, mỗi mục
+  có nút sửa), `CampaignLaunchJobs` (tab Tin = kế hoạch đăng/gắn khi kích hoạt),
+  `AddCampaignJobDialog` (tin có sẵn / tạo tin mới với `?campaign=…&returnUrl=…`)
+  và `CampaignLaunchDialog` (cam kết, kích hoạt ngay hoặc lên lịch).
+  `widgets/employer/campaign-workspace` ghép chúng khi trạng thái là `draft`/`scheduled`.
 - `features/employer/campaign/manage-campaign-channels` sở hữu kênh phân phối (`CampaignChannelBoard`:
   danh sách kênh + `ChannelDetail` với các mục Nội dung bài, Đăng Fanpage, Link &
   QR, Chi phí; `SocialPostPreview` dựng bản xem trước dạng bài mạng xã hội,
   `FacebookPostComposer` là ngăn soạn bài Fanpage) và
-  `ChannelReport` (so sánh theo nguồn). Dùng ở tab "Kênh & nguồn" và bước
-  "Kênh phân phối" của wizard.
+  `ChannelReport` (so sánh theo nguồn). Dùng ở tab "Kênh & nguồn".
 - `features/employer/account/connect-social-account` (`SocialConnectionsPanel`, trang
   `/account/settings/integrations`) bắt đầu OAuth Facebook, đọc
   `?fb_select=`/`?fb_error=` khi quay về và cho chọn Fanpage.

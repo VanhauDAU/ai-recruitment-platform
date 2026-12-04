@@ -3,7 +3,15 @@ import { Activity, FileText, HeartPulse, LayoutGrid, Share2, Users } from 'lucid
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { EMPLOYER_CAPABILITIES, EmployerReadinessGateState, useEmployerReadiness } from '@/entities/account/employer-profile'
-import { campaignKeys, getCampaign, getCampaignReport } from '@/entities/campaign/campaign'
+import { CAMPAIGN_SETUP_STATUSES, campaignKeys, getCampaign, getCampaignReport } from '@/entities/campaign/campaign'
+import {
+  AddCampaignJobDialog,
+  CampaignLaunchChecklist,
+  CampaignLaunchDialog,
+  CampaignLaunchJobs,
+  useCampaignLaunch,
+} from '@/features/employer/campaign/launch-campaign'
+import { useCampaignChannels } from '@/features/employer/campaign/manage-campaign-channels'
 import { CampaignInfoForm } from '@/features/employer/campaign/manage-campaigns'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
@@ -48,13 +56,21 @@ function CandidateDataGate({ readiness, children }) {
   )
 }
 
-/** Workspace một chiến dịch: đầu trang, 6 tab (giữ `?active_tab=`), Sheet sửa thông tin. */
+/**
+ * Workspace một chiến dịch: đầu trang, 6 tab (giữ `?active_tab=`), Sheet sửa thông tin. Chiến dịch
+ * chưa chạy (nháp, đã lên lịch) có thêm danh sách việc còn thiếu, tab Tin là kế hoạch kích hoạt,
+ * hộp thêm tin (có sẵn / tạo mới) và hộp kích hoạt.
+ */
 export default function EmployerCampaignWorkspace({ publicId }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [editing, setEditing] = useState(false)
+  const [dialog, setDialog] = useState(null)
   const readiness = useEmployerReadiness()
   const campaignQuery = useQuery({ queryKey: campaignKeys.detail(publicId), queryFn: () => getCampaign(publicId), enabled: Boolean(publicId) })
   const reportQuery = useQuery({ queryKey: campaignKeys.report(publicId), queryFn: () => getCampaignReport(publicId), enabled: Boolean(publicId) })
+  const inSetup = CAMPAIGN_SETUP_STATUSES.includes(campaignQuery.data?.status)
+  const launchQuery = useCampaignLaunch(inSetup ? publicId : null)
+  const channelsQuery = useCampaignChannels(inSetup ? publicId : null)
   const requested = searchParams.get('active_tab') || searchParams.get('tab') || 'overview'
   const activeTab = TABS.find((tab) => tab.value === (LEGACY_TABS[requested] || requested))?.value || 'overview'
   const selectTab = (value) => setSearchParams((current) => {
@@ -87,19 +103,36 @@ export default function EmployerCampaignWorkspace({ publicId }) {
     apply_cv: count(report.application_pair_count ?? campaign.application_pair_count ?? campaign.application_count),
     job: count(report.jobs?.total ?? campaign.job_count),
   }
+  const overview = launchQuery.data
+  const setupActions = {
+    onEditInfo: () => setEditing(true),
+    onAddJob: () => setDialog('add-job'),
+    onOpenTab: selectTab,
+  }
   const panels = {
     overview: <CampaignOverviewPanel campaign={campaign} report={report} reportLoading={reportQuery.isPending} />,
     health: <CampaignHealthPanel campaign={campaign} />,
     apply_cv: <CandidateDataGate readiness={readiness}><CampaignApplyCvPanel publicId={publicId} /></CandidateDataGate>,
-    job: <CampaignJobsPanel publicId={publicId} campaign={campaign} candidateDataAccess={readiness.canAccessCandidateData} />,
+    job: inSetup
+      ? overview ? <CampaignLaunchJobs campaign={campaign} overview={overview} onAddJob={setupActions.onAddJob} /> : <Panel><SkeletonText lines={6} /></Panel>
+      : <CampaignJobsPanel publicId={publicId} campaign={campaign} candidateDataAccess={readiness.canAccessCandidateData} />,
     channels: <CampaignChannelsPanel campaign={campaign} />,
     activity: <CandidateDataGate readiness={readiness}><CampaignActivityPanel publicId={publicId} /></CandidateDataGate>,
   }
 
   return (
     <Page width="wide">
-      <CampaignHeader campaign={campaign} onEdit={() => setEditing(true)} />
+      <CampaignHeader campaign={campaign} onEdit={() => setEditing(true)} onLaunch={() => setDialog('launch')} />
       {reportQuery.isError && <Alert tone="warning" title={m.employer_campaign_workspace_report_error()} />}
+      {inSetup && (launchQuery.isError ? (
+        <Alert
+          tone="danger"
+          title={getApiErrorMessage(launchQuery.error, m.employer_campaign_checklist_load_error())}
+          action={<Button size="sm" onClick={() => launchQuery.refetch()}>{m.employer_campaign_retry()}</Button>}
+        />
+      ) : overview ? (
+        <CampaignLaunchChecklist campaign={campaign} overview={overview} channelCount={channelsQuery.data?.length || 0} actions={setupActions} />
+      ) : <Panel><SkeletonText lines={4} /></Panel>)}
       <Tabs
         ariaLabel={m.employer_campaign_workspace_tabs_aria()}
         value={activeTab}
@@ -113,6 +146,12 @@ export default function EmployerCampaignWorkspace({ publicId }) {
           content: panels[tab.value],
         }))}
       />
+      {inSetup && overview && (
+        <>
+          <AddCampaignJobDialog campaign={campaign} overview={overview} open={dialog === 'add-job'} onClose={() => setDialog(null)} />
+          <CampaignLaunchDialog key={campaign.status} campaign={campaign} overview={overview} open={dialog === 'launch'} onClose={() => setDialog(null)} />
+        </>
+      )}
       <Sheet open={editing} onClose={() => setEditing(false)} size="md" title={m.employer_campaign_workspace_edit_title()}>
         {editing && (
           <CampaignInfoForm

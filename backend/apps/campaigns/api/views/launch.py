@@ -16,7 +16,7 @@ from ..serializers.launch import LaunchRequestSerializer, LaunchSelectionSeriali
 
 @extend_schema(tags=['campaigns'])
 class CampaignLaunchView(APIView):
-    """Wizard job and review steps: read the checklist, pick jobs, go live."""
+    """Campaign page setup: read the checklist, pick jobs, go live."""
 
     throttle_classes = with_default_throttles(WriteScopedRateThrottle)
     throttle_scope = 'campaign_launch'
