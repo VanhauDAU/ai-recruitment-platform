@@ -16066,9 +16066,42 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/employer/interviews/batch/:
+    post:
+      operationId: employer_interviews_batch_create
+      description: 'Mỗi hồ sơ xử lý riêng như đặt lẻ: `results` theo thứ tự `slots`,
+        hồ sơ lỗi có `error` và `interview` rỗng, hồ sơ khác vẫn được gửi.'
+      summary: Đặt lịch phỏng vấn cho nhiều hồ sơ một lần (giờ riêng từng hồ sơ)
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationInterviewBatchRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApplicationInterviewBatchRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApplicationInterviewBatchRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/employer/interviews/conflicts/:
     get:
       operationId: employer_interviews_conflicts_retrieve
+      description: '`people`: mọi người bận; `includes_me`: có lịch của người đang
+        hỏi; `colleagues`: đồng nghiệp bận (không gồm người đang hỏi). Không có thông
+        tin ứng viên.'
       summary: Buổi phỏng vấn trùng giờ của người tổ chức và người phỏng vấn
       parameters:
       - in: query
@@ -26733,6 +26766,14 @@ components:
         cover_letter:
           type: string
           readOnly: true
+        contact_phone:
+          type: string
+          readOnly: true
+        preferred_location_names:
+          type: array
+          items:
+            type: string
+          readOnly: true
         campaign_channel_label:
           type: string
           readOnly: true
@@ -26845,6 +26886,7 @@ components:
       - candidate_name
       - candidate_open_jobs
       - candidate_public_id
+      - contact_phone
       - cover_letter
       - cv
       - cv_title
@@ -26857,6 +26899,7 @@ components:
       - last_reminded_at
       - mass_apply_signal
       - next_interview
+      - preferred_location_names
       - public_id
       - rejected_at
       - shortlisted_at
@@ -26930,6 +26973,53 @@ components:
       required:
       - application
       - candidate_notice_at
+    ApplicationInterviewBatchRequest:
+      type: object
+      description: |-
+        Nhiều hồ sơ một lần: phần chung như đặt lẻ, giờ riêng từng hồ sơ trong ``slots``
+        (trình duyệt xếp nối tiếp hoặc cùng giờ). Không có "Đổi giờ" hàng loạt.
+      properties:
+        round_name:
+          type: string
+          default: ''
+          maxLength: 100
+        duration_minutes:
+          type: integer
+          maximum: 480
+          minimum: 15
+          default: 60
+        mode:
+          $ref: '#/components/schemas/InterviewModeEnum'
+        location:
+          type: string
+          default: ''
+          maxLength: 255
+        meeting_url:
+          oneOf:
+          - type: string
+            format: uri
+            default: ''
+            maxLength: 500
+          - type: string
+            maxLength: 0
+        note:
+          type: string
+          default: ''
+          maxLength: 2000
+        interviewers:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          maxItems: 10
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/InterviewSlotRequest'
+      required:
+      - mode
+      - slots
     ApplicationInterviewCreateRequest:
       type: object
       properties:
@@ -34823,6 +34913,19 @@ components:
           maxLength: 50
       required:
       - member
+    InterviewSlotRequest:
+      type: object
+      properties:
+        application:
+          type: string
+          minLength: 1
+          maxLength: 50
+        starts_at:
+          type: string
+          format: date-time
+      required:
+      - application
+      - starts_at
     JobAiBriefRequest:
       type: object
       properties:

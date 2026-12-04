@@ -1,4 +1,6 @@
 export const DURATION_OPTIONS = [15, 30, 45, 60, 90, 120]
+// Nhiều hồ sơ một lần: nghỉ giữa hai buổi khi xếp nối tiếp (phút).
+export const GAP_OPTIONS = [0, 5, 10, 15, 30]
 // Giờ hẹn chọn theo bước 15 phút (ô time của trình duyệt dùng giây).
 export const TIME_STEP_SECONDS = 15 * 60
 
@@ -43,6 +45,37 @@ export function initialInterviewValues({ previous = null, mode = 'create', round
     meetingUrl: previous?.meeting_url || '',
     interviewers: (previous?.interviewers || []).map((person) => person.public_id),
     note: previous?.note || '',
+    // Chỉ dùng khi đặt nhiều hồ sơ: `sequence` nối tiếp nhau, `same` cùng một giờ.
+    arrangement: 'sequence',
+    gap: '0',
+  }
+}
+
+/**
+ * Giờ bắt đầu của từng hồ sơ theo thứ tự đã xếp: nối tiếp (thời lượng + nghỉ) hoặc cùng
+ * giờ. Rỗng khi chưa chọn ngày giờ.
+ */
+export function batchStarts(values, count) {
+  const start = startOf(values)
+  if (!start) return []
+  const step = values.arrangement === 'same' ? 0 : (Number(values.duration) + Number(values.gap)) * 60_000
+  return Array.from({ length: count }, (_, index) => new Date(start.getTime() + index * step))
+}
+
+/** Phút từ đầu buổi đầu tới cuối buổi cuối, để dò người phỏng vấn bận trong cả quãng. */
+export function batchSpanMinutes(values, count) {
+  const duration = Number(values.duration)
+  if (values.arrangement === 'same' || count < 2) return duration
+  return count * duration + (count - 1) * Number(values.gap)
+}
+
+/** Body of `POST /employer/interviews/batch/`: shared fields plus one start per application. */
+export function batchPayload(values, applicationIds) {
+  const { starts_at: _start, ...shared } = interviewPayload(values)
+  const starts = batchStarts(values, applicationIds.length)
+  return {
+    ...shared,
+    slots: applicationIds.map((application, index) => ({ application, starts_at: starts[index].toISOString() })),
   }
 }
 

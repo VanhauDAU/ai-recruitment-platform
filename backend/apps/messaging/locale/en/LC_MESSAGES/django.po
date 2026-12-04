@@ -10,6 +10,9 @@ msgstr ""
 msgid "Chọn đúng một hồ sơ ứng tuyển hoặc một lời mời kết nối."
 msgstr "Choose exactly one application or one connection invitation."
 
+msgid "Mỗi hồ sơ chỉ xếp một giờ."
+msgstr "Each application can have only one time slot."
+
 msgid "Trạng thái lịch hẹn không hợp lệ."
 msgstr "Invalid interview status."
 

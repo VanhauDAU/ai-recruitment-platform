@@ -213,8 +213,31 @@ class InterviewCalendarTests(ConnectFixture, APITestCase):
 
         self.assertEqual(len(clash.data), 1)
         self.assertEqual(clash.data[0]['people'], ['HR'])
+        self.assertTrue(clash.data[0]['includes_me'])
+        self.assertEqual(clash.data[0]['colleagues'], [])
         self.assertNotIn('candidate', clash.data[0])
         self.assertEqual(free.data, [])
+
+        # Chọn đồng nghiệp Lan (người phỏng vấn của buổi đó): tên Lan tách khỏi "của bạn".
+        with_lan = self.client.get(
+            reverse('employer-interview-conflicts'),
+            {
+                'starts_at': (start + timedelta(minutes=30)).isoformat(),
+                'duration_minutes': 30,
+                'interviewers': self.colleague.public_id,
+            },
+        )
+        self.assertEqual(with_lan.data[0]['people'], ['HR', 'Lan'])
+        self.assertEqual(with_lan.data[0]['colleagues'], ['Lan'])
+
+        # Lan tự đặt lịch khác: buổi của HR mà Lan phỏng vấn là "của bạn" với Lan.
+        self.login(self.colleague)
+        mine = self.client.get(
+            reverse('employer-interview-conflicts'),
+            {'starts_at': (start + timedelta(minutes=30)).isoformat(), 'duration_minutes': 30},
+        )
+        self.assertTrue(mine.data[0]['includes_me'])
+        self.assertEqual(mine.data[0]['colleagues'], [])
 
     def test_editing_the_place_notifies_and_bumps_the_calendar(self):
         interview_id = self.schedule().data['public_id']

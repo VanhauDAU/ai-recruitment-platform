@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — Đặt lịch phỏng vấn nhiều hồ sơ một lần từ trang lịch
+
+- **Bộ chọn "Đặt lịch cho hồ sơ nào?" làm lại**: lọc theo chiến dịch, tin, lịch phỏng vấn (chưa có / đã có lịch hẹn sắp tới), mức phù hợp AI tối thiểu và cách sắp xếp; chip trạng thái hồ sơ đang xét có số đếm. Mỗi dòng có điểm AI, trạng thái, tin, ngày nộp, lần nộp, email, SĐT, nơi làm mong muốn, tên CV, lịch hẹn đã có, kênh tuyển, kho ứng viên; hồ sơ bị chặn/hạn chế hiện mờ kèm lý do. Chọn được tối đa 20 hồ sơ, giữ qua các trang, "Chọn cả trang". Khung danh sách cao cố định để hộp thoại không co dãn theo kết quả lọc.
+- **Form nhiều hồ sơ hai bước** (`BatchScheduleDialog`): (1) ngày giờ, cách xếp **nối tiếp** (thời lượng + nghỉ giữa buổi) hoặc **cùng một giờ**, thứ tự từng người có giờ tính sẵn, đổi thứ tự/bỏ bớt; (2) hình thức, nơi/link, tên vòng, đồng nghiệp, ghi chú kèm dòng tóm tắt bước 1. Hồ sơ gửi lỗi ở lại kèm lý do, form quay về bước 1. Form một hồ sơ giữ nguyên.
+- **API** `POST /api/employer/interviews/batch/`: phần chung như đặt lẻ, `slots: [{application, starts_at}]` (tối đa 20, không trùng hồ sơ). Mỗi hồ sơ một giao dịch như đặt lẻ; trả `results` theo thứ tự kèm `error` cho hồ sơ lỗi. Danh sách hồ sơ NTD thêm bộ lọc `interview=none|scheduled`, `min_score` (dùng chung cho đếm, xuất Excel, xóa hàng loạt) và trường `contact_phone`, `preferred_location_names`.
+- **Cảnh báo trùng lịch ghi rõ của ai**: "lịch của bạn", "của bạn và Lan" hoặc "của đồng nghiệp Lan" (API dò trùng trả thêm `includes_me`, `colleagues`); form nhiều hồ sơ gắn cảnh báo vào đúng dòng ứng viên bị trùng. Nhãn "Đồng nghiệp cùng tham gia" có dấu ? giải thích.
+
 #### Changed — Gom email hồ sơ mới cho NTD và email cập nhật cho ứng viên
 
 - **Hồ sơ mới (NTD)**: hồ sơ đầu tiên vẫn email ngay sau khi nộp; hồ sơ đến trong `new_application_email_cooldown_hours` (nhóm Email > Loại email, mặc định 3 giờ, 0 = gửi theo lượt quét 5 phút) chờ beat `send-new-application-emails` rồi gom một email "Bạn có N hồ sơ ứng tuyển mới" liệt kê theo tin (mỗi địa chỉ nhận hồ sơ một email). Chuông `application_received` đã đọc trong cổng thì không email. Mốc `EmployerNotificationPreference.new_application_emailed_at` (migration `employers.0025`), đóng dấu có điều kiện trước khi gửi nên hai lượt chạy song song không gửi trùng. Task `send_new_application_email(application_id)` thay bằng `send_new_application_emails(recruiter_id)`.

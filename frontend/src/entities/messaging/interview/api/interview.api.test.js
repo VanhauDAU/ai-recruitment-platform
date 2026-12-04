@@ -6,6 +6,7 @@ import {
   getInterviews,
   respondToInterview,
   scheduleApplicationInterview,
+  scheduleApplicationInterviews,
   scheduleInterview,
   updateInterview,
 } from './interview.api'
@@ -22,6 +23,8 @@ describe('interview API', () => {
   it('schedules from an application or a conversation and edits details', async () => {
     await scheduleApplicationInterview({ application: 'app_1', mode: 'online' })
     expect(post).toHaveBeenLastCalledWith('/employer/interviews/', { application: 'app_1', mode: 'online' })
+    await scheduleApplicationInterviews({ mode: 'online', slots: [{ application: 'app_1', starts_at: 'x' }] })
+    expect(post).toHaveBeenLastCalledWith('/employer/interviews/batch/', { mode: 'online', slots: [{ application: 'app_1', starts_at: 'x' }] })
     await scheduleInterview('cnv_1', { mode: 'onsite' })
     expect(post).toHaveBeenLastCalledWith('/employer/conversations/cnv_1/interviews/', { mode: 'onsite' })
     await updateInterview('itv_1', { note: 'x' })

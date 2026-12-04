@@ -29,6 +29,7 @@ from .interviews import (
     release_departed_member,
     respond_to_interview,
     schedule_interview_for_application,
+    schedule_interviews_for_applications,
     update_interview_details,
 )
 from .messages import send_message
@@ -78,6 +79,7 @@ __all__ = [
     'recall_message',
     'respond_to_interview',
     'schedule_interview_for_application',
+    'schedule_interviews_for_applications',
     'send_attachment',
     'send_interview_calendar',
     'send_interview_reminders',

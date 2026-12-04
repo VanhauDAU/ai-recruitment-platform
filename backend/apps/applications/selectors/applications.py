@@ -5,7 +5,10 @@ from datetime import timedelta
 from django.db.models import (
     CharField,
     Count,
+    DateTimeField,
+    DurationField,
     Exists,
+    ExpressionWrapper,
     F,
     Func,
     IntegerField,
@@ -104,8 +107,45 @@ def _current_employer_applications(employer):
     )
 
 
+# Buổi hẹn còn hiệu lực (chờ trả lời, đã nhận, xin đổi giờ) — nhãn "PV 03/12 10:30".
+LIVE_INTERVIEW_STATUSES = (
+    InterviewAppointment.Status.PROPOSED,
+    InterviewAppointment.Status.ACCEPTED,
+    InterviewAppointment.Status.RESCHEDULE_REQUESTED,
+)
+
+
+def _upcoming_interview_exists():
+    """Hồ sơ còn một buổi hẹn hiệu lực chưa kết thúc (cùng nghĩa ``next_interview``)."""
+    ends_at = ExpressionWrapper(
+        F('starts_at')
+        + ExpressionWrapper(
+            F('duration_minutes') * timedelta(minutes=1), output_field=DurationField()
+        ),
+        output_field=DateTimeField(),
+    )
+    return Exists(
+        InterviewAppointment.objects.filter(
+            application_id=OuterRef('pk'),
+            status__in=LIVE_INTERVIEW_STATUSES,
+            ended_at__isnull=True,
+        )
+        .alias(ends=ends_at)
+        .filter(ends__gt=timezone.now())
+    )
+
+
 def _filter_employer_applications(
-    queryset, job_public_id=None, *, status=None, campaign=None, q=None, scope=None, candidate=None
+    queryset,
+    job_public_id=None,
+    *,
+    status=None,
+    campaign=None,
+    q=None,
+    scope=None,
+    candidate=None,
+    interview=None,
+    min_score=None,
 ):
     if job_public_id:
         queryset = queryset.filter(job__public_id=job_public_id)
@@ -128,7 +168,23 @@ def _filter_employer_applications(
         queryset = queryset.filter(status=Application.Status.SUBMITTED)
     elif scope == 'unanswered':
         queryset = queryset.filter(status__in=Application.UNANSWERED_STATUSES)
+    # Bộ chọn "Đặt lịch cho hồ sơ nào?": chưa có / đã có lịch hẹn sắp tới.
+    if interview in ('none', 'scheduled'):
+        upcoming = _upcoming_interview_exists()
+        queryset = queryset.filter(upcoming if interview == 'scheduled' else ~upcoming)
+    # Điểm phù hợp AI tối thiểu; hồ sơ chưa có điểm (đang chấm, không đồng ý) bị loại.
+    if min_score := _score(min_score):
+        score = application_match_annotations()['ai_match_score']
+        queryset = queryset.alias(ai_score_floor=score).filter(ai_score_floor__gte=min_score)
     return queryset
+
+
+def _score(value):
+    try:
+        score = int(value)
+    except (TypeError, ValueError):
+        return None
+    return score if 0 < score <= 100 else None
 
 
 def employer_application_status_counts(employer, job_public_id=None, **filters):
@@ -168,11 +224,7 @@ def live_interviews_prefetch(now=None):
     return Prefetch(
         'interviews',
         queryset=InterviewAppointment.objects.filter(
-            status__in=(
-                InterviewAppointment.Status.PROPOSED,
-                InterviewAppointment.Status.ACCEPTED,
-                InterviewAppointment.Status.RESCHEDULE_REQUESTED,
-            ),
+            status__in=LIVE_INTERVIEW_STATUSES,
             starts_at__gte=now - timedelta(hours=8),
         )
         .only(
@@ -198,6 +250,8 @@ def employer_applications_queryset(
     q=None,
     scope=None,
     candidate=None,
+    interview=None,
+    min_score=None,
     ordering=None,
 ):
     queryset = (
@@ -284,6 +338,8 @@ def employer_applications_queryset(
         q=q,
         scope=scope,
         candidate=candidate,
+        interview=interview,
+        min_score=min_score,
     )
     if ordering == 'ai_match':
         # Hồ sơ chưa có điểm (đang phân tích, không tham gia) đứng sau, theo ngày nộp.
