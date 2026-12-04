@@ -39,7 +39,7 @@ describe('EmployerNotificationPreferences', () => {
 
     expect(await screen.findByText('Quyết định xác thực quan trọng')).toBeInTheDocument()
     const switches = screen.getAllByRole('switch')
-    expect(switches).toHaveLength(3)
+    expect(switches).toHaveLength(4)
     expect(screen.getByText('Đang hoạt động')).toBeInTheDocument()
     await user.click(screen.getByRole('switch', { name: 'Cập nhật từng giấy tờ xác thực' }))
     await waitFor(() => expect(api.updateEmployerNotificationPreferences.mock.calls[0]?.[0]).toEqual({
@@ -60,6 +60,21 @@ describe('EmployerNotificationPreferences', () => {
     await user.click(screen.getByRole('switch', { name: 'Hồ sơ ứng tuyển mới' }))
     await waitFor(() => expect(api.updateEmployerNotificationPreferences.mock.calls[0]?.[0]).toEqual({
       new_application_email: false,
+    }))
+  })
+
+  it('lets the employer turn off the daily reminder digest', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const user = userEvent.setup()
+    render(
+      <QueryClientProvider client={client}>
+        <EmployerNotificationPreferences />
+      </QueryClientProvider>,
+    )
+
+    await user.click(await screen.findByRole('switch', { name: 'Nhắc việc hằng ngày' }))
+    await waitFor(() => expect(api.updateEmployerNotificationPreferences.mock.calls[0]?.[0]).toEqual({
+      recruiter_reminder_email: false,
     }))
   })
 })

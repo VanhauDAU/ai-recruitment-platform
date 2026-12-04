@@ -193,49 +193,22 @@ msgstr "This application already has a result, so it cannot be withdrawn."
 msgid "Ứng viên rút hồ sơ trước khi nhận kết quả."
 msgstr "The candidate withdrew the application before receiving the result."
 
-msgid "%(count)s hồ sơ ứng tuyển vị trí %(job)s sẽ tự động chuyển sang “Không phù hợp” trong vòng 3 ngày nếu bạn chưa đưa ra quyết định."
-msgid_plural "%(count)s hồ sơ ứng tuyển vị trí %(job)s sẽ tự động chuyển sang “Không phù hợp” trong vòng 3 ngày nếu bạn chưa đưa ra quyết định."
-msgstr[0] "%(count)s application for %(job)s will automatically move to “Not a fit” within 3 days if you have not made a decision."
-msgstr[1] "%(count)s applications for %(job)s will automatically move to “Not a fit” within 3 days if you have not made a decision."
-
-msgid "Nhắc xử lý hồ sơ ứng tuyển — %(job)s"
-msgstr "Reminder to review applications — %(job)s"
-
 msgid "Tự động chuyển sang Không phù hợp do quá hạn xử lý."
 msgstr "Automatically moved to Not a fit because the review deadline passed."
 
 msgid "Kết quả ứng tuyển vị trí %(job)s"
 msgstr "Your application result for %(job)s"
 
-msgid "%(body)s\n\nXem hồ sơ: %(url)s"
-msgstr "%(body)s\n\nView applications: %(url)s"
-
-msgid "Nhà tuyển dụng"
-msgstr "Employer"
-
-msgid "Hồ sơ sắp tự động chuyển sang “Không phù hợp”"
-msgstr "Applications will soon be marked “Not a fit” automatically"
-
-msgid "Xem hồ sơ ứng tuyển"
-msgstr "View applications"
-
 msgid "Tìm việc làm phù hợp khác"
 msgstr "Find other matching jobs"
 
-msgid "Xin chào nhà tuyển dụng %(company)s,"
-msgstr "Hello %(company)s hiring team,"
-
-msgid "Tắt tự động từ chối trong phần cài đặt của tin tuyển dụng nếu bạn cần thêm thời gian."
-msgstr "Turn off automatic rejection in the job settings if you need more time."
+msgid "%(count)s hồ sơ vị trí %(job)s sẽ tự động chuyển sang “Không phù hợp” nếu bạn chưa đưa ra quyết định."
+msgid_plural "%(count)s hồ sơ vị trí %(job)s sẽ tự động chuyển sang “Không phù hợp” nếu bạn chưa đưa ra quyết định."
+msgstr[0] "%(count)s application for %(job)s will automatically move to “Not a fit” unless you make a decision."
+msgstr[1] "%(count)s applications for %(job)s will automatically move to “Not a fit” unless you make a decision."
 
 msgid "Xin chào %(name)s,"
 msgstr "Hello %(name)s,"
-
-msgid "Vị trí"
-msgstr "Position"
-
-msgid "Số hồ sơ chưa xử lý"
-msgstr "Unanswered applications"
 
 msgid "Bạn không thể ứng tuyển vào tin này lúc này."
 msgstr "You cannot apply for this job posting right now."
@@ -285,6 +258,9 @@ msgstr "%(count)s applications pass the %(hours)s-hour deadline in the next 24 h
 msgid "Chiến dịch của hồ sơ vừa thay đổi. Vui lòng tải lại."
 msgstr "The recruitment campaign of this application has just changed. Please reload."
 
+msgid "Nhà tuyển dụng"
+msgstr "Employer"
+
 msgid "Có hồ sơ ứng tuyển mới cho vị trí %(job)s"
 msgstr "New application for %(job)s"
 
@@ -294,8 +270,20 @@ msgstr "A candidate withdrew their application for %(job)s."
 msgid "Có hồ sơ mới cho vị trí %(job)s."
 msgstr "There is a new application for %(job)s."
 
-msgid "Ứng viên đang chờ kết quả phỏng vấn vị trí %(job)s"
-msgstr "A candidate is waiting for the interview result for %(job)s"
+msgid "%(count)s tin tuyển dụng có hồ sơ cần bạn xử lý"
+msgid_plural "%(count)s tin tuyển dụng có hồ sơ cần bạn xử lý"
+msgstr[0] "%(count)s job has applications waiting for you"
+msgstr[1] "%(count)s jobs have applications waiting for you"
+
+msgid "%(count)s ứng viên chờ kết quả phỏng vấn"
+msgid_plural "%(count)s ứng viên chờ kết quả phỏng vấn"
+msgstr[0] "%(count)s candidate waiting for an interview result"
+msgstr[1] "%(count)s candidates waiting for an interview result"
+
+msgid "%(count)s hồ sơ tự động chuyển “Không phù hợp” từ %(deadline)s"
+msgid_plural "%(count)s hồ sơ tự động chuyển “Không phù hợp” từ %(deadline)s"
+msgstr[0] "%(count)s application moves to “Not a fit” automatically from %(deadline)s"
+msgstr[1] "%(count)s applications move to “Not a fit” automatically from %(deadline)s"
 
 msgid "Không thể nhắc nhà tuyển dụng cho hồ sơ này nữa."
 msgstr "You can no longer remind the employer about this application."
@@ -402,32 +390,11 @@ msgstr "Cannot move the application from \"%(from)s\" to \"%(to)s\"."
 msgid "Ứng viên đã có trong kho của bạn."
 msgstr "This candidate is already in your talent pool."
 
-msgid "Ứng viên đang chờ kết quả phỏng vấn"
-msgstr "Candidates are waiting for their interview result"
-
-msgid "Cập nhật Trúng tuyển hoặc Không phù hợp để ứng viên không phải chờ."
-msgstr "Mark them as Hired or Not a fit so they are not left waiting."
-
-msgid "Cập nhật kết quả"
-msgstr "Update the result"
-
-msgid "Xin chào nhà tuyển dụng <strong>%(company)s</strong>,"
-msgstr "Hello <strong>%(company)s</strong> hiring team,"
-
-msgid "%(total)s ứng viên đã phỏng vấn vị trí <strong>%(job)s</strong> chưa nhận được kết quả."
-msgstr "%(total)s interviewed candidates for <strong>%(job)s</strong> have not received a result."
-
-msgid "%(total)s ứng viên đã phỏng vấn vị trí %(job)s chưa nhận được kết quả."
-msgstr "%(total)s interviewed candidates for %(job)s have not received a result."
-
-msgid "Cập nhật kết quả: %(url)s"
-msgstr "Update the result: %(url)s"
-
-msgid "Quản lý email & thông báo: %(url)s"
-msgstr "Manage emails & notifications: %(url)s"
-
 msgid "Bạn có hồ sơ ứng tuyển mới"
 msgstr "You have a new application"
+
+msgid "Vị trí"
+msgstr "Position"
 
 msgid "Thời điểm nộp"
 msgstr "Submitted at"
@@ -441,14 +408,32 @@ msgstr "Responding early helps you keep strong candidates and prevents applicati
 msgid "Xem hồ sơ"
 msgstr "View application"
 
+msgid "Xin chào nhà tuyển dụng <strong>%(company)s</strong>,"
+msgstr "Hello <strong>%(company)s</strong> hiring team,"
+
 msgid "Vị trí <strong>%(job)s</strong> vừa nhận thêm một hồ sơ lúc %(time)s. Tin này hiện có %(total)s hồ sơ."
 msgstr "<strong>%(job)s</strong> received a new application at %(time)s. This job posting now has %(total)s application(s)."
+
+msgid "Xin chào nhà tuyển dụng %(company)s,"
+msgstr "Hello %(company)s hiring team,"
 
 msgid "Vị trí %(job)s vừa nhận thêm một hồ sơ lúc %(time)s. Tin này hiện có %(total)s hồ sơ."
 msgstr "%(job)s received a new application at %(time)s. This job posting now has %(total)s application(s)."
 
 msgid "Xem hồ sơ: %(url)s"
 msgstr "View application: %(url)s"
+
+msgid "Quản lý email & thông báo: %(url)s"
+msgstr "Manage emails & notifications: %(url)s"
+
+msgid "Các nhắc việc dưới đây vẫn chưa được đọc trong cổng nhà tuyển dụng. Xử lý sớm để ứng viên không phải chờ."
+msgstr "The reminders below are still unread in the employer portal. Act on them soon so candidates are not left waiting."
+
+msgid "Mở hồ sơ ứng tuyển"
+msgstr "Open applications"
+
+msgid "Bạn nhận tối đa một email tổng hợp mỗi ngày. Có thể tắt loại email này trong cài đặt thông báo; thông báo trong cổng vẫn giữ."
+msgstr "You get at most one digest email a day. You can turn this email off in your notification settings; portal notifications are kept."
 
 msgid "Bạn chưa gửi phiếu đánh giá cho buổi phỏng vấn dưới đây. Nhận xét của bạn giúp công ty ra quyết định sớm cho ứng viên."
 msgstr "You have not submitted your review for the interview below yet. Your feedback helps the company give the candidate an answer sooner."

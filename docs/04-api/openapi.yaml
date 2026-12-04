@@ -33620,6 +33620,8 @@ components:
           type: boolean
         campaign_weekly_report_email:
           type: boolean
+        recruiter_reminder_email:
+          type: boolean
       required:
       - important_decision_email
     EmployerNotificationReadAll:
@@ -39592,6 +39594,8 @@ components:
         new_application_email:
           type: boolean
         campaign_weekly_report_email:
+          type: boolean
+        recruiter_reminder_email:
           type: boolean
     PatchedInterviewUpdateRequest:
       type: object

@@ -181,6 +181,7 @@ class EmployerNotificationApiTests(APITestCase):
                 'intermediate_verification_email': True,
                 'new_application_email': True,
                 'campaign_weekly_report_email': True,
+                'recruiter_reminder_email': True,
             },
         )
 

@@ -36,6 +36,9 @@ from .policy import (
 SYSTEM_REMINDER_SKIP_AFTER_CANDIDATE = timedelta(hours=24)
 
 APPLICATIONS_PATH = employer_app_path('/ho-so-ung-tuyen')
+# Loại nhắc (metadata ``reminder`` của chuông) mà email tổng hợp hằng ngày gom lại.
+REMINDER_INTERVIEW_RESULT = 'interview_result'
+REMINDER_AUTO_REJECTION = 'auto_rejection'
 
 
 def candidate_reminder_available_at(application, *, now=None, visible_status=None, policy=None):
@@ -97,8 +100,12 @@ def reminder_recipients(job):
     ]
 
 
-def _notify(job, applications, *, reminder_ids, interview=False):
+def _notify(job, applications, *, reminder_ids, interview=False, digest=False):
+    """Chuông nhắc NTD; ``digest``: nhắc của hệ thống mà email tổng hợp hằng ngày gom lại."""
     count = len(applications)
+    metadata = {'application_public_id': applications[0].public_id} if count == 1 else {}
+    if digest:
+        metadata |= {'job_public_id': job.public_id, 'reminder': REMINDER_INTERVIEW_RESULT}
     for recipient in reminder_recipients(job):
         with recipient_language(recipient):
             if interview:
@@ -124,7 +131,7 @@ def _notify(job, applications, *, reminder_ids, interview=False):
                 ),
                 message=message,
                 subject_public_id=applications[0].public_id if count == 1 else job.public_id,
-                metadata={'application_public_id': applications[0].public_id} if count == 1 else {},
+                metadata=metadata,
                 action_path=f'{APPLICATIONS_PATH}?job={job.public_id}',
             )
 
@@ -234,10 +241,11 @@ def record_interview_end(application_id, ended_at):
 
 
 def send_interview_decision_reminders(*, now=None, batch_size=500):
-    """Nhắc NTD một lần khi ứng viên chờ kết quả phỏng vấn quá hạn (chuông + email).
+    """Nhắc NTD một lần khi ứng viên chờ kết quả phỏng vấn quá hạn.
 
     Mốc là lúc buổi hẹn kết thúc, không có lịch thì lúc mời phỏng vấn. Không tự từ
-    chối: kết quả phỏng vấn phải do người quyết.
+    chối: kết quả phỏng vấn phải do người quyết. Chỉ tạo chuông; email đi trong bản
+    tổng hợp hằng ngày (``reminder_digest``) nếu chuông vẫn chưa đọc.
     """
     if not get_bool_setting('recruiter_reminders_enabled', True):
         return 0
@@ -275,15 +283,6 @@ def send_interview_decision_reminders(*, now=None, batch_size=500):
                 applications,
                 reminder_ids=[item.pk for item in reminders],
                 interview=True,
+                digest=True,
             )
-            job_id = applications[0].job_id
-            ids = tuple(item.pk for item in applications)
-
-            def enqueue(job_id=job_id, ids=ids):
-                # Imported here: tasks depend on services, not the other way round.
-                from ..tasks import send_interview_decision_email
-
-                send_interview_decision_email.delay(job_id, list(ids))
-
-            transaction.on_commit(enqueue)
     return len(due)

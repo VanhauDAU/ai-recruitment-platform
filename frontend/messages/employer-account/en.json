@@ -561,6 +561,8 @@
   "employer_account_notify_application_desc": "Email each job's application inbox whenever a candidate applies; on-site notifications are always kept.",
   "employer_account_notify_weekly_title": "Weekly campaign report",
   "employer_account_notify_weekly_desc": "Every Monday morning, each active campaign sends an email summarizing last week's progress, forecast and alerts.",
+  "employer_account_notify_reminder_title": "Daily reminder digest",
+  "employer_account_notify_reminder_desc": "One morning email that gathers unread reminders: candidates awaiting an interview result and applications about to be auto-rejected. On-site notifications are always kept.",
   "employer_account_consent_intro": "To provide recruitment services, {siteName} needs to process your account and company information under the policies below.",
   "employer_account_consent_required": "You must accept the required terms",
   "employer_account_consent_terms_before": "I have read and agree to the",
