@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Tab "CV ứng tuyển" của chiến dịch có lối vào trang CV ứng tuyển, giữ bộ lọc
+
+- Thêm nút "Mở trong CV ứng tuyển" trên thanh công cụ của tab (như trang chi tiết tin), mở trang Hồ sơ ứng tuyển lọc theo chiến dịch.
+- Bộ lọc của tab (tin, trạng thái, phạm vi, từ khóa, sắp xếp, trang) chuyển lên URL: bấm Quay lại của trình duyệt giữ nguyên danh sách đang xem.
+- Nút mới, "Chi tiết" và bấm dòng mang theo bộ lọc sang trang Hồ sơ ứng tuyển, nên danh sách bên đó khớp với danh sách vừa xem. Nút "Quay lại chiến dịch" ở trang đó trả lại bộ lọc cho tab (trừ "Đã kết thúc", tab chiến dịch không có); khi URL có cả `campaign` và `job`, nút quay về chiến dịch thay vì chi tiết tin.
+
 #### Added — Robot đứng trên nút "Góp ý & báo lỗi", gợi ý theo trang đang xem
 
 - Mọi trang ứng viên trừ trang chủ (đã có robot hero), từ 1024px trở lên: robot nhỏ đứng trên nút góp ý, thở, đầu và mắt nhìn theo chuột, rê vào thì vẫy, rê lên nút góp ý thì nhìn xuống nút. Màn hẹp không tải robot (trang chi tiết việc làm đã có robot "Xem độ phù hợp" ở vị trí đó); trình soạn CV không có.
