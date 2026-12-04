@@ -306,8 +306,8 @@ msgstr "%(count)s applications for %(job)s are waiting for your response."
 msgid "%(actor)s mời bạn đánh giá hồ sơ %(candidate)s (%(job)s)."
 msgstr "%(actor)s invited you to review the application of %(candidate)s (%(job)s)."
 
-msgid "%(actor)s mời bạn đánh giá buổi phỏng vấn %(candidate)s (%(job)s) lúc %(time)s. Bạn đọc CV ngay được và gửi phiếu sau buổi."
-msgstr "%(actor)s invited you to score the interview with %(candidate)s (%(job)s) at %(time)s. You can read the CV now and send your scorecard after the interview."
+msgid "%(actor)s mời bạn đánh giá buổi phỏng vấn %(candidate)s (%(job)s) lúc %(time)s. Bạn đọc CV ngay được và gửi phiếu từ lúc buổi bắt đầu."
+msgstr "%(actor)s invited you to score the interview with %(candidate)s (%(job)s) at %(time)s. You can read the CV now and send your scorecard once the interview starts."
 
 msgid "Buổi phỏng vấn %(candidate)s (%(job)s) đã kết thúc, mời bạn đánh giá."
 msgstr "The interview with %(candidate)s (%(job)s) has ended. Please send your scorecard."
@@ -339,8 +339,8 @@ msgstr "You can send a reminder only after the interview has ended."
 msgid "Người này đã gửi đánh giá."
 msgstr "This person has already sent a review."
 
-msgid "Buổi phỏng vấn chưa diễn ra. Bạn gửi được đánh giá sau khi buổi kết thúc."
-msgstr "The interview has not taken place yet. You can send your review once it is over."
+msgid "Buổi phỏng vấn chưa bắt đầu. Bạn gửi được đánh giá từ lúc buổi bắt đầu."
+msgstr "The interview has not started yet. You can send your review once it starts."
 
 msgid "Mỗi lần mời tối đa %(count)s đồng nghiệp."
 msgstr "You can invite up to %(count)s colleagues at a time."

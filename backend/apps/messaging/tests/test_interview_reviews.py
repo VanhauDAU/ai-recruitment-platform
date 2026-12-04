@@ -145,9 +145,10 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
 
     # Chấm --------------------------------------------------------------------
 
-    def test_scoring_opens_after_the_round_and_each_member_has_one_card(self):
+    def test_scoring_opens_when_the_round_starts_and_each_member_has_one_card(self):
         self.assertEqual(self.score(self.colleague).status_code, 400)
-        self.finish()
+        # Người phỏng vấn ghi phiếu ngay trong buổi, không phải chờ buổi kết thúc.
+        self.start()
 
         first = self.score(self.colleague)
         again = self.score(self.colleague, recommendation='strong_yes')
@@ -317,17 +318,26 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
         self.assertIn(_token(_url(created)), sent[0].body)
         self.assertIsNotNone(ApplicationReviewLink.objects.get().emailed_at)
 
-        # Trước buổi chỉ đọc được CV, kèm tên vòng; chấm được sau buổi, phiếu tính vào vòng.
+        # Trước buổi chỉ đọc được CV, kèm tên vòng; chấm được từ giờ bắt đầu, phiếu tính vào vòng.
         self.client.credentials()
         public = reverse('public-application-review', args=[_token(_url(created))])
         page = self.client.get(public)
         self.assertEqual(page.data['interview']['round_name'], 'Vòng kỹ thuật')
-        self.assertFalse(page.data['interview']['ended'])
+        self.assertFalse(page.data['interview']['started'])
         self.assertFalse(page.data['interview']['can_review'])
         self.assertEqual(self.client.put(public, SCORE, format='json').status_code, 400)
         self.assertFalse(ApplicationReview.objects.exists())
-        self.finish()
+        self.start()
+        self.assertTrue(self.client.get(public).data['interview']['started'])
         self.assertTrue(self.client.get(public).data['interview']['can_review'])
+        # Buổi đang diễn ra: chưa nhắc được người giữ link, chỉ nhắc sau khi buổi kết thúc.
+        self.login(self.recruiter)
+        remind = reverse(
+            'recruiter-application-review-link-remind',
+            args=[self.application.public_id, ApplicationReviewLink.objects.get().public_id],
+        )
+        self.assertEqual(self.client.post(remind).status_code, 400)
+        self.client.credentials()
         self.assertEqual(self.client.put(public, SCORE, format='json').status_code, 200)
         board = self.board(self.recruiter).data
         self.assertEqual(board['summary']['total'], 1)

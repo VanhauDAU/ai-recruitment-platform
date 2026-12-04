@@ -112,15 +112,26 @@ class ReviewLinkRejected(ValueError):
 
 
 class ReviewNotOpen(ValueError):
-    """Link chấm một vòng phỏng vấn chưa diễn ra: chỉ đọc CV, chưa gửi phiếu được."""
+    """Link chấm một vòng phỏng vấn chưa bắt đầu: chỉ đọc CV, chưa gửi phiếu được."""
 
 
 def link_review_open(link, now=None):
-    """Link gắn vòng chỉ nhận phiếu khi buổi đã nhận và đã kết thúc; link hồ sơ luôn nhận."""
+    """Link gắn vòng nhận phiếu từ giờ bắt đầu của buổi đã nhận, để chấm ngay trong buổi;
+    link hồ sơ luôn nhận."""
     interview = link.interview
     if interview is None:
         return True
-    return interview.status == 'accepted' and (now or timezone.now()) >= interview.ends_at
+    return interview.status == 'accepted' and (now or timezone.now()) >= interview.starts_at
+
+
+def link_round_ended(link, now=None):
+    """Vòng của link đã nhận và đã kết thúc: mốc mời và nhắc chấm."""
+    interview = link.interview
+    return (
+        interview is not None
+        and interview.status == 'accepted'
+        and (now or timezone.now()) >= interview.ends_at
+    )
 
 
 def active_review_links(**filters):
@@ -384,7 +395,7 @@ LINK_REQUEST_MESSAGES = {
     ('invited', False): _lazy('%(actor)s mời bạn đánh giá hồ sơ %(candidate)s (%(job)s).'),
     ('invited', True): _lazy(
         '%(actor)s mời bạn đánh giá buổi phỏng vấn %(candidate)s (%(job)s) lúc %(time)s. '
-        'Bạn đọc CV ngay được và gửi phiếu sau buổi.'
+        'Bạn đọc CV ngay được và gửi phiếu từ lúc buổi bắt đầu.'
     ),
     ('ended', True): _lazy('Buổi phỏng vấn %(candidate)s (%(job)s) đã kết thúc, mời bạn đánh giá.'),
     ('reminder', False): _lazy('Nhắc: bạn chưa đánh giá hồ sơ %(candidate)s (%(job)s).'),
@@ -467,7 +478,7 @@ def remind_application_review_link(application, *, link_public_id, actor):
     )
     if link is None:
         raise ReviewLinkUnavailable
-    if link.interview_id and not link_review_open(link):
+    if link.interview_id and not link_round_ended(link):
         raise ReviewLinkRejected(_('Chỉ nhắc được sau khi buổi phỏng vấn kết thúc.'))
     if hasattr(link, 'review'):
         raise ReviewLinkRejected(_('Người này đã gửi đánh giá.'))
@@ -614,7 +625,7 @@ def submit_review(raw_token, *, recommendation, rating=None, strengths='', conce
     link = _active_link(raw_token, lock=True)
     if not link_review_open(link):
         raise ReviewNotOpen(
-            _('Buổi phỏng vấn chưa diễn ra. Bạn gửi được đánh giá sau khi buổi kết thúc.')
+            _('Buổi phỏng vấn chưa bắt đầu. Bạn gửi được đánh giá từ lúc buổi bắt đầu.')
         )
     review, created = ApplicationReview.objects.update_or_create(
         link=link,

@@ -8,6 +8,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Phiếu đánh giá vòng mở từ giờ bắt đầu phỏng vấn
+
+- Trước đây phiếu chỉ mở sau giờ kết thúc; muốn ghi nhận xét trong lúc hỏi phải bấm "Kết thúc & đánh giá", tức là kết thúc luôn buổi. Nay người tổ chức, người phỏng vấn (cờ `review`) và người giữ link gắn vòng (`can_review`) chấm được từ `starts_at` của buổi đã nhận; phiếu vẫn sửa được sau đó (ADR-0042 mục 13).
+- Giữ "sau buổi": lời mời chấm khi buổi kết thúc, tự nhắc sau 24 giờ, nút "Nhắc" (link vòng có hàm riêng `link_round_ended`), nhập thay, hạn link 7 ngày sau giờ kết thúc.
+- Trang công khai `/d/<mã>` trả `interview.started` thay cho `ended`. Khối "Đánh giá vòng này" ở tab Phỏng vấn, tab Đánh giá và khung xem nhanh trên lịch hiện cả khi buổi đang diễn ra (`hasRoundReviews`). Câu chữ (thông báo, email xuất lịch, gợi ý mời đánh giá) đổi "chấm sau buổi" thành "chấm từ lúc buổi bắt đầu".
 #### Changed — Email tin nhắn ProCV Connect chưa đọc: chỉ tin người gửi, một email gom, có giãn cách
 
 - **Chỉ tính tin do người gửi** (văn bản, tin tuyển dụng, CV, tệp, ảnh). Tin hệ thống (hủy/dời lịch) và thẻ mời phỏng vấn đã có thông báo riêng nên không gây email; đợt chưa đọc chỉ có các tin này vẫn được đóng dấu đã xét. Tin đã thu hồi/xóa nội dung không được đếm.

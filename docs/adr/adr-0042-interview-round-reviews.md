@@ -44,8 +44,8 @@ Phiếu đánh giá qua link cho người ngoài đã có sẵn ở mức hồ s
      trước đó API chỉ trả số phiếu đang ẩn (`hidden_count`).
 5. **Người ngoài: link gắn vòng.**
    - Người tổ chức tạo link cho một vòng bất cứ lúc nào sau khi đặt lịch. Người nhận đọc CV trước buổi
-     và chấm trên cùng link sau buổi; server chỉ nhận phiếu khi vòng đã nhận và đã qua giờ kết thúc
-     (`can_review`), trước đó trả 400.
+     và chấm trên cùng link; server chỉ nhận phiếu khi vòng đã nhận và đã tới giờ bắt đầu
+     (`can_review`, mục 13), trước đó trả 400.
    - Link hết hạn 7 ngày sau giờ kết thúc, không quá hạn tối đa của link đánh giá. Mỗi vòng tối đa 10
      link còn hiệu lực.
    - Có email thì hệ thống gửi link. Token suy ra bằng HMAC từ `token_nonce`, nên thư nhắc gửi lại đúng
@@ -90,6 +90,16 @@ Phiếu đánh giá qua link cho người ngoài đã có sẵn ở mức hồ s
 12. **Giao diện gọn.** Dưới mỗi vòng chỉ còn một dòng tóm tắt (tiến độ, số phiếu theo đề xuất, điểm
     trung bình); phiếu, người chấm, nhắc và thu hồi nằm trong popup "Xem chi tiết". Người phỏng vấn
     trên thẻ vòng thu gọn mặc định, mở ra thấy tên, chức danh và email.
+13. **Phiếu mở từ giờ bắt đầu, không chờ buổi kết thúc.** Bản đầu chỉ nhận phiếu sau giờ kết thúc, nên
+    người phỏng vấn muốn ghi nhận xét trong lúc hỏi phải bấm "Kết thúc & đánh giá", tức là kết thúc
+    luôn buổi. Nay:
+    - Thành viên (`review`) và link gắn vòng (`can_review`) chấm được khi buổi đã nhận và đã tới
+      `starts_at`. Phiếu vẫn sửa được sau đó, nên chấm sớm không mất gì.
+    - Những gì đúng nghĩa "sau buổi" giữ nguyên: lời mời chấm khi buổi kết thúc, tự nhắc sau 24 giờ,
+      nút "Nhắc" (cả thành viên và link), nhập thay (`proxy_review`), hạn link 7 ngày sau giờ kết thúc.
+    - Trang công khai trả `started` thay cho `ended`. Khối "Đánh giá vòng này" hiện cả khi buổi đang
+      diễn ra (`hasRoundReviews`).
+    - Chấm độc lập không đổi: người phỏng vấn chỉ thấy phiếu người khác sau khi gửi phiếu của mình.
 
 ## Hệ quả
 

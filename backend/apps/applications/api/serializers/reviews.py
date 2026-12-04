@@ -191,12 +191,12 @@ def reviewer_payload(link, request):
     interview = link.interview
     has_source_file = bool(version.source_file_key)
     return {
-        # Link chấm một vòng: tên vòng, giờ; trước khi buổi kết thúc chỉ đọc CV.
+        # Link chấm một vòng: tên vòng, giờ; trước giờ bắt đầu chỉ đọc CV.
         'interview': {
             'round_name': interview.round_name,
             'starts_at': interview.starts_at,
             'ends_at': interview.ends_at,
-            'ended': timezone.now() >= interview.ends_at,
+            'started': timezone.now() >= interview.starts_at,
             'accepted': interview.status == 'accepted',
             'can_review': link_review_open(link),
         }
