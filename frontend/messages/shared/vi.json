@@ -254,6 +254,8 @@
   "ui_banner_next": "Banner tiếp theo",
   "ui_banner_go_to": "Chuyển đến banner {index}",
   "ui_help_tip_label": "Giải thích",
+  "ui_page_help_label": "Giải thích trang này",
+  "ui_page_help_title": "Trang này dùng để làm gì?",
   "ui_notification_unread": "Chưa đọc",
   "ui_page_loading": "Đang tải dữ liệu...",
   "ui_share_link_copied": "Đã sao chép đường dẫn.",

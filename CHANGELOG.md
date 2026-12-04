@@ -8,6 +8,11 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — Nút "?" giải thích trang ở tiêu đề các trang NTD
+
+- `PageHeader` có prop `help` (danh sách câu): hiện nút "?" cạnh tiêu đề, rê chuột hoặc bấm/chạm mở popover "Trang này dùng để làm gì?". Trang không truyền `help` thì không có nút (trang quản trị giữ nguyên).
+- 13 trang NTD có giải thích: Bảng tin, Chiến dịch tuyển dụng, Tin tuyển dụng, Đăng/sửa tin, CV ứng tuyển, Quản lý yêu cầu kết nối CV, Lịch phỏng vấn, Tìm CV, Kho ứng viên tiềm năng, Danh sách đen, Trang công ty, Thông báo hệ thống, Lịch sử hoạt động. Nội dung song ngữ vi/en (`employer_page_help_*`).
+
 #### Changed — Dọn DB: bỏ cột chết/dở dang, gọn index thừa, vector đối sánh dùng halfvec (ADR-0041)
 
 - **Dọn vector cũ**: lệnh `matching_prune_documents` (mặc định chỉ liệt kê, `--apply` mới xóa theo lô 500) xóa `MatchDocument`/`MatchChunk` không thuộc `EXTRACTOR_VERSION` và mô hình đang chạy, cùng tài liệu đã bị thay (`is_current=False`) quá 1 ngày; cảnh báo khi phiên bản đang chạy chưa backfill đủ. Bỏ FK chỉ ghi `MatchAnalysis.cv_document`/`job_document` (kết quả phân tích vẫn ở `result_json`). Runbook ở `docs/06-deployment/van-hanh-va-kill-switch.md`.
