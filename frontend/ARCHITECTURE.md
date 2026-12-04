@@ -363,8 +363,10 @@ Slice nào sở hữu module nào (cẩm nang, CV Builder, chiến dịch, ProCV
 
 ## i18n vi/en (ADR-0023)
 
-- **Thư viện:** Paraglide JS. Chuỗi nằm ở `frontend/messages/<vùng>/{vi,en}.json`.
-  Mỗi vùng thêm mới phải khai trong `project.inlang/settings.json` (`pathPattern`).
+- **Thư viện:** Paraglide JS. Chuỗi nằm ở `frontend/messages/<cổng>/<vùng>/{vi,en}.json`
+  (`shared/`, `candidate/`, `employer/`, `admin/`); tiền tố khóa quyết định tệp, xem
+  [`messages/README.md`](./messages/README.md). Mỗi vùng thêm mới phải khai trong
+  `project.inlang/settings.json` (`pathPattern`).
 - **Mã sinh:** plugin Vite biên dịch thành `src/shared/config/i18n/paraglide/`
   (không commit). Chỉ `@/shared/config/i18n` được import mã sinh. Component gọi
   `m.<khóa>()`; định dạng số/ngày dùng `getIntlLocale()`, không viết cứng `'vi-VN'`.
@@ -378,7 +380,7 @@ Slice nào sở hữu module nào (cẩm nang, CV Builder, chiến dịch, ProCV
   `features/common/preferences/switch-language` lưu vào tài khoản trước nếu đã
   đăng nhập. Chỉ đặt bộ chọn ở vùng đã dịch xong.
 - **Thư viện UI:** lịch của design system lấy locale react-day-picker theo `getLocale()`; chuỗi của component core
-  là khóa `ui_*` (`messages/ui`). Định dạng và tính ngày giờ qua `@/shared/lib/date-time`
+  là khóa `ui_*` (`messages/shared/ui`). Định dạng và tính ngày giờ qua `@/shared/lib/date-time`
   (`Intl` + `Date`, không dùng thư viện ngày).
 - **Axios:** gửi `Accept-Language`; backend tự dịch thông báo và nhãn `*_label`.
 - **Nội dung từ site settings:** song ngữ đọc trường `<tên>_${getLocale()}`; giá

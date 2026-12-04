@@ -1,0 +1,204 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "common_language_switcher_label": "Change language",
+  "common_language_vi": "Tiếng Việt",
+  "common_language_en": "English",
+  "common_announcement_strip_label": "System announcements",
+  "common_announcement_previous": "Previous announcement",
+  "common_announcement_next": "Next announcement",
+  "common_announcement_snooze": "Hide announcement for now",
+  "common_announcement_close": "Close announcement",
+  "common_language_save_failed": "Could not save the language for your account. Please try again.",
+  "common_elapsed_under_hour": "under 1 hour",
+  "common_elapsed_hours": "{count} h",
+  "common_elapsed_days": "{count} d",
+  "common_day_today": "Today",
+  "common_day_yesterday": "Yesterday",
+  "common_action_cancel": "Cancel",
+  "common_dialog_submit_hint": "Ctrl + Enter to confirm",
+  "common_impact_heading": "Impact",
+  "common_retry": "Retry",
+  "common_impact_changed": "The impact just changed. Review it, then confirm.",
+  "common_show_details": "Show details",
+  "common_reason_label": "Reason",
+  "common_reason_required": "Enter the {label}.",
+  "common_reason_min": "At least {count} characters.",
+  "common_reason_max": "At most {count} characters.",
+  "common_reason_presets": "Quick picks",
+  "common_impact_load_failed": "Could not load the impact.",
+  "common_language_unsaved_title": "Switch language with unsaved changes?",
+  "common_language_unsaved_description": "The page reloads to switch language, so any unsaved changes on this page will be lost.",
+  "common_language_unsaved_confirm": "Switch anyway",
+  "common_language_unsaved_cancel": "Stay and save",
+  "common_maintenance_title_lead": "We are under",
+  "common_maintenance_title_highlight": "maintenance",
+  "common_maintenance_default_message": "{site} is upgrading to serve you better.\nPlease come back in a few minutes. Thank you for your patience!",
+  "common_maintenance_contact": "Need urgent help: {contact}",
+  "common_maintenance_retry": "Reload page",
+  "common_not_found_description": "The page you are looking for does not exist.",
+  "common_not_found_home": "Back to home",
+  "common_cv_builder_font_scale": "CV font size",
+  "common_cv_builder_line_height": "CV line spacing",
+  "common_cv_builder_avatar_drop": "Upload a profile photo",
+  "common_cv_format_toolbar": "Text formatting",
+  "common_cv_format_font": "Font",
+  "common_cv_format_size": "Font size",
+  "common_cv_format_size_down": "Decrease font size",
+  "common_cv_format_size_up": "Increase font size",
+  "common_cv_format_color": "Text color",
+  "common_cv_format_color_preset": "Color {color}",
+  "common_cv_format_color_custom": "More colors",
+  "common_cv_format_bold": "Bold (Ctrl+B)",
+  "common_cv_format_italic": "Italic (Ctrl+I)",
+  "common_cv_format_underline": "Underline (Ctrl+U)",
+  "common_cv_format_bullets": "Bulleted list",
+  "common_cv_format_idle_hint": "Click or select text on the CV to format it",
+  "common_cv_format_selection_hint": "Select text to format part of it",
+  "common_cv_export_save_first": "Save CV, then export PDF",
+  "common_cv_export_from_saved": "The PDF is created from the saved version",
+  "common_cv_add_how": "Press Add to insert right after the selected section. On a computer you can also drag ⠿ to any spot on the CV.",
+  "common_cv_add_standard_title": "Ready-made sections",
+  "common_cv_add_standard_empty": "You have used every ready-made section.",
+  "common_cv_add_button": "Add",
+  "common_cv_add_button_label": "Add the {name} section",
+  "common_cv_add_drag_label": "Drag the {name} section onto the CV",
+  "common_cv_add_custom_title": "Custom section",
+  "common_cv_add_custom_hint": "For anything not covered above.",
+  "common_cv_add_custom_placeholder": "e.g. Key achievements",
+  "common_cv_add_custom_label": "Custom section name",
+  "common_cv_add_custom_button_label": "Add custom section",
+  "common_cv_add_current_title": "Sections on the CV",
+  "common_cv_add_current_hint": "Click to jump to the section on the CV.",
+  "common_cv_add_current_hidden": "Hidden",
+  "common_cv_add_locate_label": "Go to the {name} section",
+  "common_cv_drop_before": "Drop above this section",
+  "common_cv_drop_after": "Drop below this section",
+  "common_cv_drop_region_end": "Drop at the end of {region}",
+  "common_cv_section_hint_summary": "A short introduction and career goal",
+  "common_cv_section_hint_experience": "Jobs, roles and achievements",
+  "common_cv_section_hint_education": "Schools, majors and degrees",
+  "common_cv_section_hint_skills": "Professional skills with levels",
+  "common_cv_section_hint_projects": "Projects, your role and results",
+  "common_cv_section_hint_certifications": "Certificates and completed courses",
+  "common_cv_section_hint_languages": "Languages and proficiency",
+  "common_cv_section_hint_awards": "Awards and honours",
+  "common_cv_section_hint_activities": "Volunteering, clubs and activities",
+  "common_cv_section_hint_references": "People who can vouch for you",
+  "common_cv_section_hint_interests": "Personal interests",
+  "common_cv_section_hint_portfolio": "Links to your work and profiles",
+  "common_cv_section_hint_publications": "Published papers and research",
+  "common_cv_section_hint_avatar": "Profile photo on the CV",
+  "common_cv_format_align_left": "Align left",
+  "common_cv_format_align_center": "Align center",
+  "common_cv_format_align_right": "Align right",
+  "common_cv_format_align_justify": "Justify",
+  "common_cv_untitled_title": "Untitled CV",
+  "common_cv_suggested_title": "{name}'s CV",
+  "common_cv_title_dialog_title": "Name your CV",
+  "common_cv_title_dialog_label": "Your CV name",
+  "common_cv_title_dialog_placeholder": "e.g. Marketing CV - Nguyen An",
+  "common_cv_title_dialog_required": "Please enter a CV name.",
+  "common_cv_suggested_title_role": "{role} CV",
+  "common_cv_suggested_title_role_name": "{role} CV - {name}",
+  "common_cv_title_dialog_subtitle": "A clear name helps you find and pick the right CV when applying.",
+  "common_cv_title_dialog_counter": "{count}/{max}",
+  "common_cv_title_dialog_suggestions": "Suggestions",
+  "common_cv_title_dialog_incomplete_title": "{count} empty sections",
+  "common_cv_title_dialog_incomplete_note": "Empty sections are hidden when the CV is viewed or downloaded; you can fill them in later.",
+  "common_cv_title_dialog_save": "Save CV",
+  "session_logout_revoke_uncertain": "Signed out on this device; we couldn't confirm the session was revoked on the server.",
+  "session_expired": "Your session has expired. Please sign in again.",
+  "session_permission_changed": "Your access just changed. We're updating your session.",
+  "api_error_invalid_credentials": "Incorrect email or password. Please try again.",
+  "api_error_duration_seconds": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} second",
+        "countPlural=other": "{count} seconds"
+      }
+    }
+  ],
+  "api_error_duration_minutes": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} minute",
+        "countPlural=other": "{count} minutes"
+      }
+    }
+  ],
+  "api_error_duration_hours": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} hour",
+        "countPlural=other": "{count} hours"
+      }
+    }
+  ],
+  "api_error_duration_days": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} day",
+        "countPlural=other": "{count} days"
+      }
+    }
+  ],
+  "api_error_duration_hours_minutes": "{hours} hr {minutes} min",
+  "api_error_duration_days_hours": "{days} d {hours} hr",
+  "api_error_generic": "Something went wrong. Please try again.",
+  "api_error_network": "Can't reach the server. Check that the backend is running and try again.",
+  "api_error_server": "The system is having trouble. Please try again in a few minutes.",
+  "api_error_rate_limited_wait": "Too many attempts. Please try again in {duration}.",
+  "api_error_rate_limited": "Too many attempts. Please try again later.",
+  "api_error_oauth_access_denied": "You cancelled sign-in with the provider. Please try again.",
+  "api_error_oauth_provider_not_configured": "This sign-in method isn't configured yet.",
+  "api_error_oauth_provider_not_allowed": "This portal doesn't support the selected sign-in method.",
+  "api_error_oauth_portal_not_supported": "This portal doesn't support social sign-in.",
+  "api_error_oauth_unknown_provider": "Invalid sign-in method.",
+  "api_error_oauth_invalid_state": "The sign-in session expired or is invalid. Please try again.",
+  "api_error_oauth_exchange_failed": "Couldn't connect to the sign-in provider. Please try again.",
+  "api_error_oauth_profile_failed": "Couldn't read your account details from the provider. Please try again.",
+  "api_error_oauth_no_email": "Your social account didn't share an email. Use another account or sign up with email.",
+  "api_error_oauth_wrong_portal": "This account doesn't belong to this portal. The email is registered under a different role.",
+  "api_error_oauth_inactive": "This account is locked or deactivated.",
+  "api_error_oauth_invalid_code": "Invalid sign-in code. Please try again.",
+  "api_error_oauth_complete_failed": "Couldn't complete sign-in. Please try again.",
+  "api_error_oauth_failed": "Social sign-in failed. Please try again.",
+  "title_not_found": "Page not found",
+  "title_employer_suffix": "{name} for Employers",
+  "title_admin_suffix": "{name} Admin",
+  "auth_registration_closed_title": "New sign-ups are paused",
+  "auth_registration_closed_text": "We are not accepting new accounts right now. If you already have an account, you can sign in as usual.",
+  "auth_registration_closed_login": "Sign in",
+  "api_error_oauth_registration_closed": "New sign-ups are paused. Existing accounts can still sign in.",
+  "notification_sound_turn_off": "Mute notification sound",
+  "notification_sound_turn_on": "Unmute notification sound",
+  "notification_open": "View"
+}

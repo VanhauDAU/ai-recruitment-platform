@@ -10,19 +10,21 @@
   ],
   "plugin.inlang.messageFormat": {
     "pathPattern": [
-      "./messages/common/{locale}.json",
-      "./messages/ui/{locale}.json",
-      "./messages/employer/{locale}.json",
-      "./messages/admin/{locale}.json",
-      "./messages/employer-company/{locale}.json",
-      "./messages/employer-job/{locale}.json",
-      "./messages/employer-campaign/{locale}.json",
-      "./messages/employer-account/{locale}.json",
-      "./messages/employer-workspace/{locale}.json",
-      "./messages/shared/{locale}.json",
+      "./messages/shared/common/{locale}.json",
+      "./messages/shared/ui/{locale}.json",
+      "./messages/shared/entities/{locale}.json",
+      "./messages/shared/account/{locale}.json",
+      "./messages/shared/legal/{locale}.json",
+      "./messages/shared/connect/{locale}.json",
       "./messages/candidate/{locale}.json",
-      "./messages/connect/{locale}.json",
-      "./messages/interview/{locale}.json"
+      "./messages/employer/marketing/{locale}.json",
+      "./messages/employer/account/{locale}.json",
+      "./messages/employer/company/{locale}.json",
+      "./messages/employer/job/{locale}.json",
+      "./messages/employer/campaign/{locale}.json",
+      "./messages/employer/workspace/{locale}.json",
+      "./messages/employer/interview/{locale}.json",
+      "./messages/admin/{locale}.json"
     ]
   }
 }
