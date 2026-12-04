@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Fixed — CI frontend xanh trở lại (e2e smoke)
+
+- Bảng Ứng viên/Nhà tuyển dụng (quản trị) vừa vùng nội dung, không cuộn ngang: "Sửa hồ sơ" và "Truy cập & bảo mật" thành nút biểu tượng (có nhãn cho trình đọc màn hình, tooltip); cột tên tối đa 224px.
+- E2E theo cột "Hành động" mới (tối đa 2 nút + menu ⋯): "Chi tiết" yêu cầu dữ liệu cá nhân và "Xem tin tuyển dụng" trong bảng hiệu quả chiến dịch mở từ menu ⋯.
+- E2E linh vật trang đăng ký: chờ react-hook-form focus xong ô lỗi đầu tiên (lần focus thứ hai trong `setTimeout`) rồi mới sang ô email, hết đỏ ngẫu nhiên.
+
 #### Fixed — ProCV Connect NTD: Sheet hồ sơ vỡ bố cục khi Connect mở toàn trang
 
 - Trang `/procv-connect` nằm ngoài layout workspace nên thiếu `workspace-utilities.css`: Sheet hồ sơ mất lưới hai cột (bước trạng thái xếp dọc, mất cột CV, khối "Với ứng viên" dồn xuống). Trang giờ tự nạp stylesheet này.
