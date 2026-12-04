@@ -25,7 +25,9 @@ phải tiếp tục chạy.
 ### 1. Frontend dùng Paraglide JS (inlang), bỏ i18next
 
 - Chuỗi nằm ở `frontend/messages/<vùng>/{vi,en}.json` (common, employer, sau
-  này main, admin). `project.inlang/settings.json` liệt kê các vùng trong
+  này main, admin). Cập nhật 05/12/2026: các vùng gom theo cổng
+  (`shared/`, `candidate/`, `employer/`, `admin/`), quy ước ở
+  `frontend/messages/README.md`. `project.inlang/settings.json` liệt kê các vùng trong
   `pathPattern`. Plugin định dạng được nạp từ `node_modules`, nên lúc build
   không phải tải gì từ CDN.
 - Plugin Vite biên dịch thành `src/shared/config/i18n/paraglide/`. Thư mục này

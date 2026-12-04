@@ -405,7 +405,7 @@ pages/main/jobs/JobDetail (placement="sidebar": slot dưới thông tin công ty
   Entity còn có `FitScoreChip` (điểm + mức trên một dòng, hoặc lý do chưa có điểm) và
   `FitBreakdown` (bản chi tiết gọn một cột). Hộp thoại của ứng viên giữ phần trình bày
   riêng (mascot, thước bốn dải, gợi ý sửa CV) nhưng lấy nhãn từ entity này. Chuỗi ở
-  `messages/shared` với tiền tố `fit_`; style `job-fit.css` tiền tố `fit-`, một màu
+  `messages/shared/entities` với tiền tố `fit_`; style `job-fit.css` tiền tố `fit-`, một màu
   nhấn thương hiệu, hổ phách chỉ cho kỹ năng bắt buộc còn thiếu, mức thể hiện bằng chữ.
 - Cùng entity có `ExtractedProfile`: hồ sơ trích xuất từ một CV (chức danh, kinh nghiệm,
   học vấn, cấp bậc, ngoại ngữ, kỹ năng theo nhóm), chỉ đọc. Ứng viên xem qua
