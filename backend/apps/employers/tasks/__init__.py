@@ -1,3 +1,4 @@
+from .company_leave import process_due_company_leave_requests
 from .domain_claims import reconcile_company_domain_claims
 from .notifications import purge_expired_employer_event_history
 from .phone_review import send_employer_phone_review
@@ -20,6 +21,7 @@ __all__ = [
     'purge_employer_sms_verification_data',
     'recover_stale_employer_sms_dispatches',
     'purge_expired_employer_event_history',
+    'process_due_company_leave_requests',
     'reconcile_company_domain_claims',
     'send_employer_phone_review',
 ]

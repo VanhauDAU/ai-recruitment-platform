@@ -98,8 +98,13 @@ FILTER_GROUPS = {
 
 
 def _current_employer_applications(employer):
+    from apps.employers.models import recruiter_company_ids
+
     return Application.objects.filter(
-        job__posted_by=employer, is_current=True, recruiter_deleted_at__isnull=True
+        job__posted_by=employer,
+        job__company_id__in=recruiter_company_ids(employer),
+        is_current=True,
+        recruiter_deleted_at__isnull=True,
     )
 
 
@@ -357,7 +362,13 @@ def recruiter_application_history_queryset(application):
 
 def employer_application_queryset(employer):
     """Applications an employer is authorised to update."""
-    return Application.objects.filter(job__posted_by=employer, recruiter_deleted_at__isnull=True)
+    from apps.employers.models import recruiter_company_ids
+
+    return Application.objects.filter(
+        job__posted_by=employer,
+        job__company_id__in=recruiter_company_ids(employer),
+        recruiter_deleted_at__isnull=True,
+    )
 
 
 def admin_job_applications_queryset(job, *, params=None):
@@ -398,7 +409,11 @@ def admin_job_applications_queryset(job, *, params=None):
 
 def recruiter_application_snapshot_queryset(recruiter):
     """Snapshots are private to the recruiter who posted the job."""
-    return _snapshot_queryset(Q(job__posted_by=recruiter))
+    from apps.employers.models import recruiter_company_ids
+
+    return _snapshot_queryset(
+        Q(job__posted_by=recruiter, job__company_id__in=recruiter_company_ids(recruiter))
+    )
 
 
 def application_cv_reader_queryset(user):

@@ -2,7 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowLeftIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { employerProfileKeys, getCompanyJoinRequests, resolveEmployerVerificationState } from '@/entities/account/employer-profile'
+import {
+  employerProfileKeys,
+  getCompanyJoinRequests,
+  getCompanyLeaveRequests,
+  resolveEmployerVerificationState,
+} from '@/entities/account/employer-profile'
 import { m } from '@/shared/config/i18n'
 import { EMPLOYER_VERIFY_URL } from '@/shared/config/portals'
 import { Alert, Button, Field, LinkButton, RadioGroup, SkeletonText, Tabs } from '@/shared/ui/core'
@@ -56,7 +61,9 @@ function linkedNotice(profile) {
 function ManagerTabs({ info, onRefresh }) {
   const [params, setParams] = useSearchParams()
   const requestsQuery = useQuery({ queryKey: employerProfileKeys.companyJoinRequests, queryFn: getCompanyJoinRequests })
-  const pending = Array.isArray(requestsQuery.data) ? requestsQuery.data.length : 0
+  const leaveRequestsQuery = useQuery({ queryKey: employerProfileKeys.companyLeaveRequests, queryFn: getCompanyLeaveRequests })
+  const pending = (Array.isArray(requestsQuery.data) ? requestsQuery.data.length : 0)
+    + (Array.isArray(leaveRequestsQuery.data) ? leaveRequestsQuery.data.length : 0)
   return (
     <Tabs
       ariaLabel={m.employer_company_tab_info()}
@@ -123,6 +130,7 @@ function LinkedCompany({ profile, catalogs, industries, justLinked, onRefresh })
       request={request}
       notice={justLinked ? linkedNotice(profile) : null}
       onEdit={() => setEditing(true)}
+      onRefresh={onRefresh}
     />
   )
   return owner ? <ManagerTabs info={info} onRefresh={onRefresh} /> : info

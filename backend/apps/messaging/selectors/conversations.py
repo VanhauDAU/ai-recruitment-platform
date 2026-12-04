@@ -5,7 +5,7 @@ from django.db.models import Exists, F, OuterRef, Prefetch, Q
 from apps.applications.models import Application, CandidateBlock
 from apps.applications.selectors import candidate_published_history_queryset
 from apps.cvs.models import UserCv
-from apps.employers.models import RecruiterProfile
+from apps.employers.models import RecruiterProfile, recruiter_company_ids
 from apps.jobs.models import Job
 
 from ..domain import Role
@@ -17,7 +17,7 @@ MESSAGE_PAGE_MAX = 50
 def _owned(role, user):
     if role == Role.CANDIDATE:
         return Q(candidate=user)
-    return Q(job__posted_by=user)
+    return Q(job__posted_by=user, company_id__in=recruiter_company_ids(user))
 
 
 def _base():

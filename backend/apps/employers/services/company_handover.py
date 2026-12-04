@@ -1,12 +1,5 @@
-"""Handing one recruiter's jobs and campaigns at a company to another member.
-
-Resources belong to the recruiter who posted them, so when someone leaves (or
-is about to, or their account is locked) nobody else can see or answer their
-applications. The company manager hands them to a verified member: jobs keep
-their applications, interview rounds, conversations and history, campaigns keep
-their jobs, only the responsible recruiter changes (ADR-0043: removing a member
-who still holds jobs requires choosing who takes them over).
-"""
+"""Handing one recruiter's jobs and campaigns at a company to another member, or closing
+running ones when nobody at the company takes them over (ADR-0046)."""
 
 from django.db import transaction
 from django.db.models import F, Q
@@ -15,7 +8,7 @@ from django.utils.translation import gettext as _
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from apps.campaigns.models import RecruitmentCampaign
-from apps.jobs.models import Job, give_back_hidden_time
+from apps.jobs.models import Job, JobStatusHistory, give_back_hidden_time
 from common.i18n import recipient_language
 
 from ..models import (
@@ -30,8 +23,7 @@ from .notifications import emit_employer_event
 
 
 def _release_account_holds(job_ids, campaign_ids):
-    """A hold placed because the previous poster's account was locked ends with the handover:
-    the new poster is verified and active. Ban-review holds stay for the admin's review."""
+    """A hold placed because the previous poster's account was locked ends with the handover."""
     now = timezone.now()
     jobs = Job.objects.filter(pk__in=job_ids, policy_hold=Job.PolicyHold.TEMPORARY_LOCK)
     give_back_hidden_time(jobs, since=F('policy_held_at'), now=now)
@@ -57,29 +49,19 @@ def _manager_company(user):
 def handover_resources(company, source):
     """The jobs and campaigns ``source`` (a RecruiterProfile) is responsible for at ``company``."""
     jobs = Job.objects.filter(company=company, posted_by_id=source.user_id)
-    campaigns = RecruitmentCampaign.objects.filter(owner=source).filter(
-        Q(company=company) | Q(jobs__company=company)
-    )
+    company_q = Q(company=company) | Q(jobs__company=company)
+    if source.company_id == company.pk:
+        company_q |= Q(company__isnull=True)
+    campaigns = RecruitmentCampaign.objects.filter(owner=source).filter(company_q)
     return jobs, campaigns.distinct()
 
 
-@transaction.atomic
-def hand_over_recruiter_resources(manager_user, *, source_id, target_id):
-    """Give every job and campaign ``source_id`` holds at the company to ``target_id``."""
-    company = _manager_company(manager_user)
-    source = (
-        RecruiterProfile.objects.select_for_update(of=('self',))
-        .select_related('user')
-        .filter(public_id=source_id)
-        .first()
-    )
-    if source is None:
-        raise NotFound(_('Không tìm thấy người đang giữ tin tuyển dụng.'))
-    target = (
+def eligible_handover_receiver(company, public_id):
+    return (
         eligible_representatives_queryset()
         .select_for_update(of=('self',))
         .select_related('user')
-        .filter(company=company, public_id=target_id)
+        .filter(company=company, public_id=public_id)
         .exclude(
             pk__in=EmployerComplianceHold.objects.filter(
                 status=EmployerComplianceHold.Status.ACTIVE
@@ -87,26 +69,40 @@ def hand_over_recruiter_resources(manager_user, *, source_id, target_id):
         )
         .first()
     )
-    if target is None:
-        raise ValidationError(
-            {'target': _('Chỉ giao được cho thành viên của công ty đã xác thực tài khoản.')}
-        )
-    if target.pk == source.pk:
-        raise ValidationError({'target': _('Hãy chọn một thành viên khác.')})
 
+
+def default_handover_receiver(company, *, exclude_recruiter_id=None):
+    """Owner đủ điều kiện nhận công việc mặc định tại ``company`` (hoặc None)."""
+    queryset = company_owners(company).exclude(
+        pk__in=EmployerComplianceHold.objects.filter(
+            status=EmployerComplianceHold.Status.ACTIVE
+        ).values('recruiter_id')
+    )
+    if exclude_recruiter_id is not None:
+        queryset = queryset.exclude(pk=exclude_recruiter_id)
+    return queryset.order_by('created_at', 'pk').first()
+
+
+def transfer_company_resources(company, source, target, *, actor):
+    """Chuyển toàn bộ tin tuyển dụng và chiến dịch của ``source`` tại ``company`` sang ``target``."""
+    if source.company_id == company.pk:
+        RecruitmentCampaign.objects.filter(owner=source, company__isnull=True).update(
+            company=company
+        )
     jobs, campaigns = handover_resources(company, source)
     job_ids = list(jobs.select_for_update(of=('self',)).values_list('pk', flat=True))
     campaign_ids = list(campaigns.values_list('pk', flat=True))
     if not job_ids and not campaign_ids:
-        raise ValidationError({'detail': _('Người này không còn tin tuyển dụng nào tại công ty.')})
-    RecruitmentCampaign.objects.filter(pk__in=campaign_ids).update(owner=target)
+        return {'job_count': 0, 'campaign_count': 0}
+
+    RecruitmentCampaign.objects.filter(pk__in=campaign_ids).update(owner=target, company=company)
     Job.objects.filter(pk__in=job_ids).update(posted_by=target.user)
     _release_account_holds(job_ids, campaign_ids)
 
     EmployerCompanyLinkEvent.objects.create(
         recruiter=source,
         company=company,
-        actor=manager_user,
+        actor=actor,
         event_type=EmployerCompanyLinkEvent.EventType.RESOURCES_HANDED_OVER,
         reason=f'Giao cho {target.user.full_name or target.user.email}',
         impact_snapshot={
@@ -123,7 +119,7 @@ def hand_over_recruiter_resources(manager_user, *, source_id, target_id):
         ) % {'jobs': len(job_ids), 'campaigns': len(campaign_ids), 'giver': giver}
     emit_employer_event(
         recipient=target.user,
-        actor=manager_user,
+        actor=actor,
         event_type=EmployerNotification.EventType.JOBS_HANDED_OVER,
         dedupe_key=f'jobs-handed-over:{source.public_id}:{target.public_id}:{min(job_ids or [0])}',
         message=handed_over_message,
@@ -136,10 +132,82 @@ def hand_over_recruiter_resources(manager_user, *, source_id, target_id):
             ) % {'target': target.user.full_name or target.user.email}
         emit_employer_event(
             recipient=source.user,
-            actor=manager_user,
+            actor=actor,
             event_type=EmployerNotification.EventType.JOBS_HANDED_OVER,
             dedupe_key=f'jobs-handed-away:{source.public_id}:{target.public_id}:{min(job_ids or [0])}',
             message=handed_away_message,
             subject_public_id=company.public_id,
         )
     return {'job_count': len(job_ids), 'campaign_count': len(campaign_ids)}
+
+
+def close_recruiter_open_resources(company, source, *, actor=None):
+    """Đóng các tin đang tuyển và dừng các chiến dịch đang mở khi không giao cho người khác."""
+    now = timezone.now()
+    if source.company_id == company.pk:
+        RecruitmentCampaign.objects.filter(owner=source, company__isnull=True).update(
+            company=company
+        )
+    active_job_ids = list(
+        Job.objects.select_for_update(of=('self',))
+        .filter(company=company, posted_by_id=source.user_id, status=Job.Status.ACTIVE)
+        .values_list('pk', flat=True)
+    )
+    if active_job_ids:
+        Job.objects.filter(pk__in=active_job_ids).update(status=Job.Status.CLOSED, updated_at=now)
+        JobStatusHistory.objects.bulk_create(
+            [
+                JobStatusHistory(
+                    job_id=job_id,
+                    from_status=Job.Status.ACTIVE,
+                    to_status=Job.Status.CLOSED,
+                    changed_by=actor,
+                    actor_role=JobStatusHistory.ActorRole.SYSTEM,
+                    note='Đóng tin tự động khi nhà tuyển dụng rời công ty.',
+                )
+                for job_id in active_job_ids
+            ]
+        )
+
+    open_campaigns = RecruitmentCampaign.objects.filter(owner=source, company=company).exclude(
+        status__in=RecruitmentCampaign.TERMINAL_STATUSES
+    )
+    completed = open_campaigns.filter(first_activated_at__isnull=False).update(
+        status=RecruitmentCampaign.Status.COMPLETED,
+        ended_at=now,
+        ended_by=RecruitmentCampaign.EndedBy.SYSTEM,
+        updated_at=now,
+    )
+    cancelled = open_campaigns.filter(first_activated_at__isnull=True).update(
+        status=RecruitmentCampaign.Status.CANCELLED,
+        ended_at=now,
+        ended_by=RecruitmentCampaign.EndedBy.SYSTEM,
+        updated_at=now,
+    )
+    return {'closed_jobs': len(active_job_ids), 'stopped_campaigns': completed + cancelled}
+
+
+@transaction.atomic
+def hand_over_recruiter_resources(manager_user, *, source_id, target_id):
+    """Give every job and campaign ``source_id`` holds at the company to ``target_id``."""
+    company = _manager_company(manager_user)
+    source = (
+        RecruiterProfile.objects.select_for_update(of=('self',))
+        .select_related('user')
+        .filter(public_id=source_id)
+        .first()
+    )
+    if source is None:
+        raise NotFound(_('Không tìm thấy người đang giữ tin tuyển dụng.'))
+    target = eligible_handover_receiver(company, target_id)
+    if target is None:
+        raise ValidationError(
+            {'target': _('Chỉ giao được cho thành viên của công ty đã xác thực tài khoản.')}
+        )
+    if target.pk == source.pk:
+        raise ValidationError({'target': _('Hãy chọn một thành viên khác.')})
+
+    result = transfer_company_resources(company, source, target, actor=manager_user)
+    if not result['job_count'] and not result['campaign_count']:
+        raise ValidationError({'detail': _('Người này không còn tin tuyển dụng nào tại công ty.')})
+    return result

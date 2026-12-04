@@ -148,9 +148,8 @@ class CompanyMemberSerializer(serializers.ModelSerializer):
     def get_removal_blockers(self, obj) -> list[str]:
         """Same rules as the removal service, read from the list annotations."""
         if self._is_manager(obj):
-            return [gettext('Hãy chuyển quyền quản lý trước khi rời vai trò này')]
-        found = {'COMPLIANCE_HOLDS_EXIST': obj.has_compliance_hold}
-        return [str(MEMBER_REMOVAL_BLOCKERS[code]) for code, present in found.items() if present]
+            return [str(MEMBER_REMOVAL_BLOCKERS['COMPANY_OWNER_WITH_MEMBERS'])]
+        return []
 
 
 class FormerCompanyMemberSerializer(serializers.ModelSerializer):

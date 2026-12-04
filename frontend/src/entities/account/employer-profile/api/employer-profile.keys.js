@@ -20,6 +20,8 @@ export const employerProfileKeys = {
   companyDomainClaims: employerCompanyDomainClaimsRoot,
   myCompanyJoinRequest: [...employerProfileRoot, 'company-join', 'mine'],
   companyJoinRequests: [...employerProfileRoot, 'company-join', 'requests'],
+  myCompanyLeaveRequest: [...employerProfileRoot, 'company-leave', 'mine'],
+  companyLeaveRequests: [...employerProfileRoot, 'company-leave', 'requests'],
   companyMembers: [...employerProfileRoot, 'company-members'],
   formerCompanyMembers: [...employerProfileRoot, 'company-members', 'former'],
 }

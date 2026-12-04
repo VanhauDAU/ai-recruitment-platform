@@ -151,9 +151,6 @@ msgstr "Company manager"
 msgid "Thành viên"
 msgstr "Member"
 
-msgid "Hãy chuyển quyền quản lý trước khi rời vai trò này"
-msgstr "Transfer the manager role before leaving it"
-
 msgid "Thứ tự phải gồm đúng một lần mỗi khối của vùng nội dung chính."
 msgstr "The order must contain each main content block exactly once."
 
@@ -348,6 +345,9 @@ msgstr "Only JPG, PNG or WebP images are accepted."
 
 msgid "Tham gia công ty không yêu cầu hoặc nhận giấy tờ chứng minh. Giấy tờ chỉ được nộp khi xác thực hoặc yêu cầu cập nhật công ty."
 msgstr "Joining a company does not require or accept proof documents. Documents are submitted only for verification or company update requests."
+
+msgid "Phương án xử lý tin không hợp lệ."
+msgstr "Invalid resource handling option."
 
 msgid "Không tìm thấy thông báo."
 msgstr "Notification not found."
@@ -712,8 +712,17 @@ msgstr "Company manager appointed by admin"
 msgid "Quản lý công ty gỡ thành viên"
 msgstr "Member removed by company manager"
 
+msgid "Thành viên rời công ty"
+msgstr "Member left the company"
+
+msgid "Tự động hoàn tất rời công ty sau thời hạn chờ"
+msgstr "Automatically finalized company departure after timeout"
+
 msgid "Giao tin tuyển dụng cho thành viên khác"
 msgstr "Job postings handed over to another member"
+
+msgid "Tự động hoàn tất"
+msgstr "Auto-completed"
 
 msgid "Hồ sơ xác thực đã được duyệt"
 msgstr "Verification approved"
@@ -801,6 +810,12 @@ msgstr "Company join request approved"
 
 msgid "Yêu cầu tham gia công ty bị từ chối"
 msgstr "Company join request rejected"
+
+msgid "Có yêu cầu rời công ty"
+msgstr "Company leave request received"
+
+msgid "Đã hoàn tất rời công ty"
+msgstr "Company departure finalized"
 
 msgid "Quyền quản lý công ty đã thay đổi"
 msgstr "Company manager changed"
@@ -1030,11 +1045,14 @@ msgstr "Each document type allows at most 10 files."
 msgid "Chỉ quản lý công ty đã xác thực mới giao lại được tin tuyển dụng."
 msgstr "Only a verified company manager can reassign job postings."
 
+msgid "Bạn được giao %(jobs)s tin tuyển dụng và %(campaigns)s chiến dịch của %(giver)s, kèm toàn bộ hồ sơ ứng tuyển."
+msgstr "You have been assigned %(jobs)s job posting(s) and %(campaigns)s recruitment campaign(s) from %(giver)s, along with all their applications."
+
 msgid "Không tìm thấy người đang giữ tin tuyển dụng."
 msgstr "The person currently holding the job postings was not found."
 
-msgid "Bạn được giao %(jobs)s tin tuyển dụng và %(campaigns)s chiến dịch của %(giver)s, kèm toàn bộ hồ sơ ứng tuyển."
-msgstr "You have been assigned %(jobs)s job posting(s) and %(campaigns)s recruitment campaign(s) from %(giver)s, along with all their applications."
+msgid "Quản lý công ty đã giao tin tuyển dụng của bạn cho %(target)s."
+msgstr "The company manager has reassigned your job postings to %(target)s."
 
 msgid "Chỉ giao được cho thành viên của công ty đã xác thực tài khoản."
 msgstr "Job postings can only be assigned to a company member with a verified account."
@@ -1044,9 +1062,6 @@ msgstr "Please choose a different member."
 
 msgid "Người này không còn tin tuyển dụng nào tại công ty."
 msgstr "This person no longer holds any job postings at the company."
-
-msgid "Quản lý công ty đã giao tin tuyển dụng của bạn cho %(target)s."
-msgstr "The company manager has reassigned your job postings to %(target)s."
 
 msgid "Yêu cầu cập nhật này vừa được xử lý."
 msgstr "This update request has just been processed."
@@ -1195,14 +1210,8 @@ msgstr "The member needs an active employer verification to be granted editing r
 msgid "Thành viên này đã có quyền biên tập trang công ty."
 msgstr "This member already has company page editing rights."
 
-msgid "Còn tin đang tuyển"
-msgstr "Active job postings remain"
-
-msgid "Còn chiến dịch tuyển dụng đang mở"
-msgstr "Open recruitment campaigns remain"
-
-msgid "Đang bị giữ để kiểm tra tuân thủ"
-msgstr "On hold for compliance review"
+msgid "Hãy chuyển quyền quản lý trước khi rời vai trò này"
+msgstr "Transfer the manager role before leaving it"
 
 msgid "Nhà tuyển dụng hiện không liên kết với công ty nào."
 msgstr "The employer is not currently linked to any company."
@@ -1213,8 +1222,8 @@ msgstr "Enter a reason for unlinking."
 msgid "Liên kết công ty đã thay đổi sau khi xem tác động."
 msgstr "The company link changed after the impact was reviewed."
 
-msgid "Liên kết đang có dữ liệu đã có hiệu lực với công ty; xử lý các mục chặn trước."
-msgstr "The link has data already in effect with the company; resolve the blocking items first."
+msgid "Cần chuyển quyền quản lý công ty cho thành viên khác trước khi gỡ."
+msgstr "Transfer company ownership to another member before unlinking."
 
 msgid "Quản trị viên đã gỡ liên kết công ty theo yêu cầu hỗ trợ."
 msgstr "An administrator removed your company link following a support request."
@@ -1234,11 +1243,35 @@ msgstr "The company manager cannot be removed. Transfer the manager role first."
 msgid "Quản lý công ty đã gỡ bạn khỏi %(company)s."
 msgstr "The company manager has removed you from %(company)s."
 
-msgid "Thành viên này còn tin tuyển dụng; hãy chọn người nhận bàn giao."
-msgstr "This member still has job posts; choose who takes them over."
+msgid "Không có yêu cầu rời công ty nào đang chờ."
+msgstr "There is no pending company leave request."
 
-msgid "Chưa thể gỡ: %(blockers)s."
-msgstr "Cannot remove yet: %(blockers)s."
+msgid "Không tìm thấy yêu cầu rời công ty."
+msgstr "Company leave request not found."
+
+msgid "Chỉ quản lý công ty đã xác thực mới duyệt được yêu cầu này."
+msgstr "Only a verified company owner can approve this request."
+
+msgid "Yêu cầu rời %(company)s đã được xác nhận. Bạn có thể liên kết với công ty mới."
+msgstr "Your request to leave %(company)s has been approved. You can now link to a new company."
+
+msgid "Bạn đang là quản lý công ty. Hãy chuyển quyền quản lý cho một thành viên khác trước khi rời công ty."
+msgstr "You are currently the company owner. Transfer ownership to another member before leaving the company."
+
+msgid "%(requester)s gửi yêu cầu rời %(company)s. Vui lòng duyệt và chọn phương án xử lý tin tuyển dụng trong vòng 72 giờ."
+msgstr "%(requester)s requested to leave %(company)s. Review and choose how to handle their jobs within 72 hours."
+
+msgid "Yêu cầu rời công ty này đã được xử lý."
+msgstr "This company leave request has already been processed."
+
+msgid "Chỉ giao được cho thành viên khác đã xác thực của công ty."
+msgstr "Resources can only be handed over to another verified company member."
+
+msgid "Yêu cầu rời %(company)s đã tự động hoàn tất sau 72 giờ. Bạn có thể liên kết với công ty mới."
+msgstr "Your request to leave %(company)s was automatically completed after 72 hours. You can now link to a new company."
+
+msgid "Yêu cầu rời công ty của %(requester)s đã tự hoàn tất sau 72 giờ; các tin đang chạy đã được tự động đóng."
+msgstr "The company leave request from %(requester)s was automatically completed after 72 hours; active jobs were closed automatically."
 
 msgid "Trạng thái kết luận không hợp lệ."
 msgstr "Invalid resolution status."

@@ -113,6 +113,14 @@ class EmployerNotification(models.Model):
             'company_join_rejected',
             gettext_lazy('Yêu cầu tham gia công ty bị từ chối'),
         )
+        COMPANY_LEAVE_REQUESTED = (
+            'company_leave_requested',
+            gettext_lazy('Có yêu cầu rời công ty'),
+        )
+        COMPANY_LEAVE_APPROVED = (
+            'company_leave_approved',
+            gettext_lazy('Đã hoàn tất rời công ty'),
+        )
         COMPANY_OWNERSHIP_CHANGED = (
             'company_ownership_changed',
             gettext_lazy('Quyền quản lý công ty đã thay đổi'),

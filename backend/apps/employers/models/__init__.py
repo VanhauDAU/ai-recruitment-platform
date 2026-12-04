@@ -28,9 +28,11 @@ from .dpa import EmployerDpaAcceptance
 from .evidence import CompanyDocument, CompanyTaxLookupEvidence
 from .membership import (
     CompanyJoinRequest,
+    CompanyLeaveRequest,
     EmployerCompanyLinkEvent,
     RecruiterProfile,
     company_colleagues,
+    recruiter_company_ids,
     recruiter_company_role,
     recruiter_on_duty,
 )
@@ -52,6 +54,7 @@ __all__ = [
     'ADMIN_PENDING_COMPANY_UPDATE_STATUSES',
     'BudgetSource',
     'CompanyJoinRequest',
+    'CompanyLeaveRequest',
     'Company',
     'CompanyBenefit',
     'CompanyContentChange',
@@ -86,6 +89,7 @@ __all__ = [
     'PhoneOtp',
     'RecruiterProfile',
     'company_colleagues',
+    'recruiter_company_ids',
     'recruiter_company_role',
     'recruiter_on_duty',
     'EmployerCompanyLinkEvent',

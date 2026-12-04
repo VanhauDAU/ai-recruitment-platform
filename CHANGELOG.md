@@ -8,6 +8,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
+#### Changed — NTD rời công ty, bàn giao linh hoạt và gỡ liên kết không rào cản giả (ADR-0046)
+
+- **Cô lập dữ liệu NTD theo `company_id` hiện tại (`recruiter_company_ids`)**: mọi selector phía NTD (`jobs`, `campaigns`, `applications`, `cv_reader`, `talent_pool`, `conversations`, `interviews`) đều lọc đồng thời theo công ty hiện tại nên NTD rời Công ty A sang Công ty B không xem được dữ liệu lịch sử của Công ty A; lịch sử tin/chiến dịch giữ nguyên thuộc Công ty A.
+- **Bỏ rào cản `HANDOVER_REQUIRED` và các blocker thừa khi gỡ liên kết**:
+  - `POST /api/employer/company/members/<member_id>/remove/` thêm `resource_action ∈ {handover, close_open}` (`handover` mặc định tự chuyển về quản lý công ty nếu không chọn `handover_to`; `close_open` tự đóng tin đang mở, kết thúc chiến dịch đang chạy và hủy vòng phỏng vấn sắp tới qua `release_departed_member(..., cancel_organized_rounds=True)`).
+  - Admin `company-unlink-impact` / `unlink-company` chỉ còn duy nhất blocker `COMPANY_OWNER_WITH_MEMBERS`; tin và chiến dịch tự động bàn giao cho owner đủ điều kiện hoặc tự đóng tin đang mở khi công ty không còn người nhận.
+- **Luồng NTD xin rời công ty kèm tự hoàn tất sau 72 giờ**: thêm model `CompanyLeaveRequest` (`employers.0026`), cặp thông báo `company_leave_requested` / `company_leave_approved`, sự kiện `member_left` / `member_auto_left`, các endpoint `GET/POST/DELETE /api/employer/company/leave/mine/`, `GET /api/employer/company/leave-requests/`, `POST /api/employer/company/leave-requests/<id>/approve/`, tác vụ beat `process-due-company-leave-requests` (mỗi 15 phút) và giao diện gọn trong trang Cài đặt công ty & Khôi phục liên kết công ty.
+
 #### Changed — Một HR phụ trách, người chấm theo email (ADR-0045)
 
 - **Gỡ "đồng nghiệp cùng tham gia" và "đồng nghiệp chấm trong ProCV"**: người đăng tin là người duy nhất thao tác trên hồ sơ và các vòng. Mọi người khác (sếp, HR khác, người ngoài) chấm qua link cá nhân nhận diện bằng email. Migration `messaging.0013` xóa M2M `interviewers`; `applications.0015` chép email/tên rồi xóa `ApplicationReviewLink.recipient`. Gỡ các API `GET /employer/interviewers/`, `GET /employer/review-links/<link>/` và `POST /employer/interviews/<id>/reviews/remind/`.

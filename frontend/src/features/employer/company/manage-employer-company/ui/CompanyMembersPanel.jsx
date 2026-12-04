@@ -18,6 +18,7 @@ import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
 import { Alert, Avatar, Badge, Button, EmptyState, Pagination, Segmented, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import CompanyJoinRequestsPanel from './CompanyJoinRequestsPanel'
+import CompanyLeaveRequestsPanel from './CompanyLeaveRequestsPanel'
 import { HandoverDialog, RemoveMemberDialog } from './CompanyMemberDialogs'
 import CompanyMemberRow from './CompanyMemberRow'
 
@@ -76,14 +77,15 @@ export default function CompanyMembersPanel({ onRefresh }) {
     run: () => handOverCompanyResources(source.member_id, target),
     done: m.employer_company_members_handover_done({ name: source.display_name }),
   })
-  const remove = (member, reason, handoverTo) => action.mutateAsync({
+  const remove = (member, reason, handoverTo, resourceAction = 'handover') => action.mutateAsync({
     member: member.member_id,
-    run: () => removeCompanyMember(member.member_id, reason, handoverTo),
+    run: () => removeCompanyMember(member.member_id, reason, handoverTo, resourceAction),
     done: m.employer_company_members_removed({ name: member.display_name }),
   })
 
   return (
     <div className="grid gap-4">
+      <CompanyLeaveRequestsPanel members={members} onDecided={refreshMembers} />
       <CompanyJoinRequestsPanel onDecided={refreshMembers} />
 
       <Panel

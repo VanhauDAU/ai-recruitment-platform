@@ -184,6 +184,8 @@ class Application(models.Model):
 
 
 def cv_reader_scope(user):
-    """Điều kiện hồ sơ ``user`` được đọc CV trong ProCV: người đăng tin;
+    """Điều kiện hồ sơ ``user`` được đọc CV trong ProCV: người đăng tin còn thuộc công ty đó;
     người khác đọc CV qua link chấm cá nhân (ADR-0045). Dùng chung cho API CV và ảnh trong CV."""
-    return models.Q(job__posted_by=user)
+    from apps.employers.models import recruiter_company_ids
+
+    return models.Q(job__posted_by=user, job__company_id__in=recruiter_company_ids(user))

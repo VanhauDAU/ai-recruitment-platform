@@ -63,13 +63,19 @@ export default function EmployerCompanyLinkRecovery({ publicId, company }) {
   }
   const impact = impactState.impact
   const notes = (impact?.withdrawals || []).map((code) => `Tự rút: ${WITHDRAWAL_LABELS[code] || code}`)
+  if (impact?.resource_resolution === 'handover_to_owner' && impact.default_receiver_name) {
+    notes.unshift(m.admin_company_unlink_auto_handover({ name: impact.default_receiver_name }))
+  } else if (impact?.resource_resolution === 'close_open') {
+    notes.unshift(m.admin_company_unlink_auto_close())
+  }
   if (impact?.counts.active_compliance_holds) {
     notes.push('Compliance hold vẫn giữ trên tài khoản cho đến khi được duyệt xác thực lại')
   }
   const facts = impact ? [
-    { label: 'Tin đang tuyển', value: impact.counts.active_jobs, tone: impact.counts.active_jobs ? 'danger' : undefined },
-    { label: 'Chiến dịch chưa kết thúc', value: impact.counts.open_campaigns, tone: impact.counts.open_campaigns ? 'danger' : undefined },
-    { label: 'Thành viên khác', value: impact.counts.other_members },
+    { label: m.admin_company_unlink_total_jobs(), value: impact.counts.company_jobs ?? 0 },
+    { label: 'Tin đang tuyển', value: impact.counts.active_jobs },
+    { label: 'Chiến dịch chưa kết thúc', value: impact.counts.open_campaigns },
+    { label: 'Thành viên khác', value: impact.counts.other_members, tone: impact.blockers?.includes('COMPANY_OWNER_WITH_MEMBERS') ? 'danger' : undefined },
   ] : []
 
   return (
@@ -79,7 +85,7 @@ export default function EmployerCompanyLinkRecovery({ publicId, company }) {
         title="Gỡ khỏi công ty"
         action={<Button danger size="sm" icon={<UnlinkIcon aria-hidden />} onClick={() => setOpen(true)}>Gỡ liên kết</Button>}
       >
-        Cần đóng tin đang tuyển và chiến dịch trước. Xác thực với công ty này sẽ bị rút.
+        {m.admin_company_unlink_summary()}
       </Alert>
       <ActionDialog
         form={form}
