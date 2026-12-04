@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calendarLinkOf, splitRounds } from './interview-rounds'
+import { calendarLinkOf, isReviewStage, splitRounds } from './interview-rounds'
 
 const at = (day, status, display_status) => ({ public_id: `itv_${day}`, starts_at: new Date(2026, 11, day, 9).toISOString(), status, display_status })
 
@@ -20,5 +20,13 @@ describe('interview rounds', () => {
   it('points at the interview on the calendar without opening it', () => {
     expect(calendarLinkOf({ public_id: 'itv_1', starts_at: new Date(2026, 0, 9, 10).toISOString() }))
       .toBe('/lich-phong-van?view=month&month=2026-01&day=2026-01-09&highlight=itv_1')
+  })
+
+  it('lists a round on the reviews tab once done, scored or with invited reviewers', () => {
+    const upcoming = { public_id: 'itv_2', display_status: 'confirmed', reviews: { count: 0 } }
+    expect(isReviewStage(upcoming)).toBe(false)
+    expect(isReviewStage(upcoming, new Set(['itv_2']))).toBe(true)
+    expect(isReviewStage({ ...upcoming, display_status: 'done' })).toBe(true)
+    expect(isReviewStage({ ...upcoming, reviews: { count: 1 } })).toBe(true)
   })
 })

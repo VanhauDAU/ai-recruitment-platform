@@ -9,7 +9,7 @@ import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { Alert, Button, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
-import { useApplicationInterviews } from '../model/interview-rounds'
+import { isReviewStage, useApplicationInterviews } from '../model/interview-rounds'
 
 /**
  * Tab "Đánh giá" (gộp Bình luận và Đánh giá phỏng vấn, ADR-0043), rộng hết khung: tổng hợp
@@ -22,9 +22,10 @@ export default function ApplicationReviewsTab({ application, candidateName }) {
   const { rounds } = useApplicationInterviews(publicId)
   const [inviting, setInviting] = useState(false)
   const screening = query.data?.screening
+  const invited = new Set(query.data?.invited_rounds)
   const reviewedRounds = rounds
     .map((interview, index) => ({ interview, label: interviewRoundLabel(interview, index + 1) }))
-    .filter(({ interview }) => interview.display_status === 'done' || interview.reviews?.count > 0)
+    .filter(({ interview }) => isReviewStage(interview, invited))
     .reverse()
 
   return (

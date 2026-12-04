@@ -8,6 +8,9 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Fixed — Tab "Đánh giá" ẩn vòng đã mời người chấm nhưng chưa diễn ra
+
+- Tab chỉ hiện một vòng khi vòng đã xong hoặc đã có phiếu. Vì vậy vừa mời người chấm cho một vòng sắp tới thì cả hàng của vòng (và các link trong "Chi tiết") biến mất, dù link vẫn mở được. API bảng đánh giá của hồ sơ trả thêm `invited_rounds` (các vòng còn link chưa thu hồi, chưa hết hạn), và tab hiện cả những vòng này (`isReviewStage`).
 #### Changed — Email nhắc nhà tuyển dụng gom thành một email mỗi ngày
 
 - **Chuông giữ nguyên, email gom lại.** Nhắc chờ kết quả phỏng vấn và nhắc hồ sơ sắp tự động chuyển "Không phù hợp" chỉ tạo chuông `application_awaiting_reply` (metadata `reminder`, `job_public_id`) và đóng dấu `decision_reminder_sent_at` / `auto_rejection_reminder_sent_at` như cũ; không gửi email ngay nữa. Nhắc sắp tự từ chối trước đây chỉ có email, nay có thêm chuông.
