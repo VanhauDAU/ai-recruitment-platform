@@ -22,7 +22,7 @@ from apps.sitecontent.selectors import (
     get_bool_setting,
     render_email,
 )
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path
 
@@ -138,6 +138,8 @@ def _send_new_application_email(application):
     sent = 0
     for recipient in _recipients(job):
         if send_html_email(
+            kind='new_application',
+            priority=EmailPriority.TRANSACTIONAL,
             subject=f'{context["title"]} · {brand["site_name"]}',
             text=text,
             html=html,
@@ -182,6 +184,8 @@ def send_interview_decision_email(job_id, application_ids):
                 'email_settings_url': f'{base}{EMPLOYER_SETTINGS_PATH}',
             }
             if send_html_email(
+                kind='interview_decision_reminder',
+                priority=EmailPriority.BULK,
                 subject=f'{context["title"]} · {brand["site_name"]}',
                 text=render_email('applications/email/interview_result_pending.txt', context),
                 html=render_email('applications/email/interview_result_pending.html', context),

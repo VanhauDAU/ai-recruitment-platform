@@ -13,7 +13,7 @@ from django.utils.translation import ngettext
 from apps.employers.selectors import email_company_card
 from apps.jobs.models import Job, JobApplicationContact
 from apps.sitecontent.selectors import business_emails_enabled, email_sender, render_message_email
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_url
 
@@ -128,7 +128,13 @@ def send_due_application_reminders(*, now=None, batch_size=200):
         if business_emails_enabled():
             for recipient in recipients:
                 send_html_email(
-                    subject=subject, text=text, html=html, to=recipient, **email_sender()
+                    kind='auto_rejection_reminder',
+                    priority=EmailPriority.BULK,
+                    subject=subject,
+                    text=text,
+                    html=html,
+                    to=recipient,
+                    **email_sender(),
                 )
         application_ids = [application.pk for application in applications]
         Application.objects.filter(
@@ -234,6 +240,8 @@ def send_due_auto_rejection_emails(*, now=None, batch_size=200):
             )
         if business_emails_enabled():
             send_html_email(
+                kind='auto_rejection_result',
+                priority=EmailPriority.TRANSACTIONAL,
                 subject=subject,
                 text=text,
                 html=html,

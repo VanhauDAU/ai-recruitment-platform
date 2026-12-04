@@ -8,6 +8,15 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — Nhật ký gửi email, ngân sách theo mức ưu tiên và trang admin Email
+
+- **Nhật ký tập trung** `EmailDelivery` (`apps.sitecontent`): mỗi lần gọi `send_html_email` ghi một dòng gồm loại (`kind`), mức ưu tiên (`critical`/`transactional`/`bulk`), tên miền người nhận (không lưu địa chỉ), trạng thái (`sent`/`skipped`/`deferred`/`failed`) và lý do/lỗi (đã che địa chỉ email). `common.email` chỉ định nghĩa hằng và chỗ cắm hook (`DeliveryHooks`); `apps.sitecontent` đăng ký hook ở `ready()`. Beat `purge-expired-email-delivery-log` (02:55) xóa dòng cũ hơn `EMAIL_DELIVERY_RETENTION_DAYS` (mặc định 30 ngày).
+- **`send_html_email` bắt buộc `kind=` và `priority=`**: mọi nơi gọi đã được gắn (OTP/mật khẩu/xác thực/bảo mật là `critical`; lịch phỏng vấn, mời đánh giá, kết quả hồ sơ, hồ sơ mới là `transactional`; nhắc, gợi ý việc làm, báo cáo tuần, chào mừng là `bulk`).
+- **Ngân sách gửi** `email_daily_budget` (nhóm Email, mặc định 100 theo Resend Free; 0 = không giới hạn): đếm email đã gửi trong 24 giờ qua; từ 60% hoãn email `bulk`, từ 90% hoãn email `transactional`; `critical` luôn gửi. Email bị hoãn trả `False` như địa chỉ không định tuyến được, nên nơi gọi không đóng dấu "đã gửi".
+- **Nhà cung cấp báo hết hạn mức (550 … quota)**: không raise để task retry ngay; ghi `failed`, tạm hoãn email không quan trọng 1 giờ và gửi một cảnh báo Telegram mỗi ngày qua kênh Trung tâm bảo mật (`SECURITY_TELEGRAM_CHAT_ID`).
+- **Trang quản trị `/quan-tri/email`** (superuser, mục Hệ thống): thẻ "Hôm nay X/100" kèm thanh ngân sách, số hoãn/bỏ qua/lỗi 24 giờ, biểu đồ 7 ngày theo trạng thái, bảng theo loại email và lỗi/hoãn gần nhất, nút sang Cấu hình > Email. API `GET /api/admin/site/email-deliveries/overview/`.
+- **Lý do**: tối 04/12 hơn 160 email nhắc NTD demo làm cạn hạn mức Resend, email mời đánh giá và lịch phỏng vấn lỗi 550 mà không ai biết, và không có chỗ nào đếm được số email đã gửi.
+
 #### Changed — Hộp thoại "Mời đánh giá": ô email và lời nhắn thông minh hơn
 
 - **Nhận ra đồng nghiệp.** Email người ngoài trùng một đồng nghiệp trên ProCV thì hiện "… đã có tài khoản ProCV" kèm nút *Mời như đồng nghiệp* (nhận thông báo trong app, dùng lại link còn hạn). Backend cũng tự chuyển sang mời như đồng nghiệp. Nếu đó là người phỏng vấn của vòng thì từ chối, vì người này chấm ngay trong ProCV.

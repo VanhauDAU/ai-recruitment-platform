@@ -94,4 +94,4 @@ def send_new_device_notice(user, context):
             action_label=action,
             footer_reason=security_footer(),
         )
-    send_html_email(subject=subject, text=text, html=html, to=user.email)
+    send_html_email(kind='new_device_login', subject=subject, text=text, html=html, to=user.email)

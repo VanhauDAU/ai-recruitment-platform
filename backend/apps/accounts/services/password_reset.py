@@ -205,7 +205,7 @@ def send_password_reset_email(user, *, expected_email=None, expected_auth_revisi
     )
     with recipient_language(user):
         subject, text, html = _password_reset_content(user, recipient, link)
-    send_html_email(subject=subject, text=text, html=html, to=recipient)
+    send_html_email(kind='password_reset', subject=subject, text=text, html=html, to=recipient)
     return token
 
 

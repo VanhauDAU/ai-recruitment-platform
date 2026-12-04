@@ -6,6 +6,7 @@ from django.conf import settings
 from django.utils.translation import gettext as _
 
 from apps.sitecontent.selectors import email_sender
+from common.email import EmailPriority
 from common.email import send_html_email as send_email
 from common.portal_paths import admin_app_path, employer_marketing_url
 
@@ -35,5 +36,14 @@ def security_footer():
     )
 
 
-def send_html_email(*, subject, text, html, to):
-    return send_email(subject=subject, text=text, html=html, to=to, **email_sender())
+def send_html_email(*, kind, subject, text, html, to, priority=EmailPriority.CRITICAL):
+    """Email tài khoản/bảo mật: mặc định ưu tiên ``critical`` (luôn gửi kể cả khi gần cạn ngân sách)."""
+    return send_email(
+        kind=kind,
+        priority=priority,
+        subject=subject,
+        text=text,
+        html=html,
+        to=to,
+        **email_sender(),
+    )

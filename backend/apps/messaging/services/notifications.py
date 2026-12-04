@@ -25,7 +25,7 @@ from apps.sitecontent.selectors import (
     email_sender,
     render_email,
 )
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path
 from common.vietnam_time import vietnam_now
@@ -364,6 +364,13 @@ def _portal_context(user):
     }
 
 
+# Template email → mức ưu tiên khi ngân sách email trong ngày cạn dần (mã loại = tên template).
+_EMAIL_PRIORITY = {
+    'interview_calendar': EmailPriority.TRANSACTIONAL,
+    'unread_messages': EmailPriority.BULK,
+}
+
+
 def _send(recipient, subject, template, context, attachment=None, company=None):
     """``company``: thẻ công ty khi gửi ứng viên thay mặt nhà tuyển dụng (tên người gửi + logo)."""
     with recipient_language(recipient):
@@ -378,6 +385,8 @@ def _send(recipient, subject, template, context, attachment=None, company=None):
         text = render_email(f'messaging/email/{template}.txt', context)
         html = render_email(f'messaging/email/{template}.html', context)
         return send_html_email(
+            kind=template,
+            priority=_EMAIL_PRIORITY[template],
             subject=f'{subject} · {brand["site_name"]}',
             text=text,
             html=html,
