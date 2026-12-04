@@ -3,8 +3,9 @@ import { InterviewCalendar, useInterviewCalendarPage } from '@/widgets/employer/
 
 /**
  * Lịch phỏng vấn: bấm một buổi của mình mở Sheet hồ sơ ngay trên trang (tab Phỏng vấn);
- * thông báo `?itv=` của người tổ chức cũng mở thẳng Sheet đó. Người phỏng vấn/người được
- * mời chấm đọc CV gốc và hồ sơ trích xuất ngay trong khung xem nhanh.
+ * thông báo `?itv=` của người tổ chức cũng mở thẳng Sheet đó. Người phỏng vấn đọc CV gốc và
+ * hồ sơ trích xuất ngay trong khung xem nhanh. Bấm một ngày trên lịch tháng rồi "Đặt lịch
+ * ngày này" mở form với ngày đó.
  */
 export default function EmployerInterviewCalendar() {
   const calendar = useInterviewCalendarPage()
@@ -16,7 +17,7 @@ export default function EmployerInterviewCalendar() {
       <InterviewCalendar
         calendar={calendar}
         onOpenApplication={(interview) => drawer.openApplication({ public_id: interview.application_public_id }, 'interviews')}
-        onSchedule={(application) => scheduler.schedule(application)}
+        onSchedule={(application, options) => scheduler.schedule(application, options)}
         renderCv={(interview) => (
           <InterviewCvPanel applicationId={interview.application_public_id} candidateName={interview.candidate?.name || ''} />
         )}

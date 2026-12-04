@@ -87,6 +87,14 @@ def _recent_jobs_applied_count():
 
 # Nhóm trạng thái lọc được bằng một giá trị `status` (ô "Đã kết thúc").
 STATUS_GROUPS = {'closed': Application.TERMINAL_STATUSES}
+# Chỉ để lọc (không đếm trong `by_status`): `open` = hồ sơ chưa có kết quả, cho bộ chọn
+# "Đặt lịch cho hồ sơ nào?" của lịch phỏng vấn (ADR-0043).
+FILTER_GROUPS = {
+    **STATUS_GROUPS,
+    'open': tuple(
+        value for value in Application.Status.values if value not in Application.TERMINAL_STATUSES
+    ),
+}
 
 
 def _current_employer_applications(employer):
@@ -101,8 +109,8 @@ def _filter_employer_applications(
 ):
     if job_public_id:
         queryset = queryset.filter(job__public_id=job_public_id)
-    if status in STATUS_GROUPS:
-        queryset = queryset.filter(status__in=STATUS_GROUPS[status])
+    if status in FILTER_GROUPS:
+        queryset = queryset.filter(status__in=FILTER_GROUPS[status])
     elif status:
         queryset = queryset.filter(status=status)
     if campaign:
@@ -379,7 +387,7 @@ def _snapshot_queryset(scope):
 def recruiter_review_links_queryset(application):
     return (
         ApplicationReviewLink.objects.filter(application=application)
-        .select_related('review', 'interview')
+        .select_related('review', 'interview', 'recipient__recruiter_profile')
         .order_by('-created_at', '-id')
     )
 

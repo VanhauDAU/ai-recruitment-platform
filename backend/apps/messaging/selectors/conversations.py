@@ -21,7 +21,7 @@ def _owned(role, user):
 def _base():
     return (
         Conversation.objects.select_related(
-            'job__company', 'job__posted_by', 'company', 'candidate'
+            'job__company', 'job__posted_by__recruiter_profile', 'company', 'candidate'
         )
         .prefetch_related('job__job_locations__location__parent')
         .annotate(

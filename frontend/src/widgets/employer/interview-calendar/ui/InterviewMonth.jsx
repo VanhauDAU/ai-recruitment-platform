@@ -1,7 +1,9 @@
+import { PlusIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { interviewStatusTag } from '@/entities/messaging/interview'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { formatClockTime } from '@/shared/lib/date-time'
+import { Button } from '@/shared/ui/core'
 import { addDays, groupByDay, startOfWeek } from '../model/calendar-range'
 import InterviewList from './InterviewList'
 
@@ -13,18 +15,24 @@ function weekdayNames() {
   return Array.from({ length: 7 }, (_, index) => format.format(addDays(monday, index)))
 }
 
+const dayTitle = (key) => new Intl.DateTimeFormat(getIntlLocale(), { weekday: 'long', day: '2-digit', month: '2-digit' })
+  .format(new Date(`${key}T00:00:00`))
+
 /**
  * Month grid (Monday first). Each day shows up to three interviews (time + candidate,
  * colored by status); "+n" lists the whole day. Picking a day shows its agenda under the
- * grid — on phones the cells only carry a count, the agenda does the rest.
+ * grid — on phones the cells only carry a count, the agenda does the rest. From today on,
+ * `onScheduleDay(key)` adds "Đặt lịch ngày này" to the agenda and a "+" on hover (desktop).
  */
-export default function InterviewMonth({ calendar, onOpen }) {
+export default function InterviewMonth({ calendar, onOpen, onScheduleDay }) {
   const { monthDays, interviews, selectedDay, todayKey, tomorrowKey } = calendar
   const byDay = useMemo(() => new Map(groupByDay(interviews).map((group) => [group.key, group.items])), [interviews])
   const names = useMemo(() => weekdayNames(), [])
   const inMonth = monthDays.some((day) => day.key === todayKey && !day.outside)
   const agendaKey = selectedDay || (inMonth ? todayKey : '')
   const agenda = agendaKey ? byDay.get(agendaKey) || [] : []
+  // Khóa ngày dạng YYYY-MM-DD so sánh được theo chuỗi.
+  const schedulable = (key) => Boolean(onScheduleDay) && key >= todayKey
 
   return (
     <div className="ic-month">
@@ -57,6 +65,17 @@ export default function InterviewMonth({ calendar, onOpen }) {
                     {day.date.getDate()}
                     {items.length > 0 && <span className="ic-cell__count" aria-hidden>{items.length}</span>}
                   </button>
+                  {schedulable(day.key) && !day.outside && (
+                    <button
+                      type="button"
+                      className="ic-cell__add"
+                      aria-label={`${m.interview_schedule_day()} · ${dayTitle(day.key)}`}
+                      title={m.interview_schedule_day()}
+                      onClick={() => onScheduleDay(day.key)}
+                    >
+                      <PlusIcon aria-hidden />
+                    </button>
+                  )}
                   <ul className="ic-cell__chips">
                     {items.slice(0, VISIBLE_CHIPS).map((interview) => (
                       <li key={interview.public_id}>
@@ -89,6 +108,17 @@ export default function InterviewMonth({ calendar, onOpen }) {
       </div>
       {agendaKey && (
         <div className="ic-agenda">
+          <div className="ic-agenda__head">
+            <span>
+              <strong>{agendaKey === todayKey ? m.interview_today() : dayTitle(agendaKey)}</strong>
+              {agenda.length > 0 && <span> · {m.interview_agenda_count({ count: agenda.length })}</span>}
+            </span>
+            {schedulable(agendaKey) && (
+              <Button size="sm" variant="primary" icon={<PlusIcon aria-hidden />} onClick={() => onScheduleDay(agendaKey)}>
+                {m.interview_schedule_day()}
+              </Button>
+            )}
+          </div>
           <InterviewList
             interviews={agenda}
             focusId={calendar.highlightId}

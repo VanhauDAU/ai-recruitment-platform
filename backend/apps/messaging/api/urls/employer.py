@@ -13,7 +13,6 @@ from ..views.extras import (
 )
 from ..views.interview_reviews import (
     InterviewEndView,
-    InterviewEvaluatorsView,
     InterviewMyReviewView,
     InterviewProxyReviewView,
     InterviewReviewRemindView,
@@ -24,6 +23,7 @@ from ..views.interviews import (
     InterviewConflictsView,
     InterviewDetailView,
     InterviewersView,
+    InterviewExportView,
     InterviewIcsView,
     InterviewSummaryView,
 )
@@ -64,6 +64,7 @@ urlpatterns = [
     ),
     path('interviews/', _view(InterviewCalendarView), name='employer-interviews'),
     path('interviews/summary/', _view(InterviewSummaryView), name='employer-interview-summary'),
+    path('interviews/export/', InterviewExportView.as_view(), name='employer-interview-export'),
     path(
         'interviews/conflicts/',
         _view(InterviewConflictsView),
@@ -101,10 +102,5 @@ urlpatterns = [
         'interviews/<str:public_id>/reviews/<int:review_id>/',
         _view(InterviewProxyReviewView),
         name='employer-interview-review',
-    ),
-    path(
-        'interviews/<str:public_id>/evaluators/',
-        _view(InterviewEvaluatorsView),
-        name='employer-interview-evaluators',
     ),
 ]

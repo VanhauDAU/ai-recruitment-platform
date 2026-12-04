@@ -1,6 +1,8 @@
 from celery import shared_task
 
 from ..models import InterviewAppointment
+from ..services import close_application_rounds as _close_rounds
+from ..services import close_rounds_of_closed_applications as _close_closed
 from ..services import send_interview_calendar as _send_calendar
 from ..services import send_interview_reminders as _send_reminders
 from ..services import send_interview_review_requests as _send_review_requests
@@ -14,8 +16,15 @@ def send_unread_message_emails():
 
 @shared_task(name='apps.messaging.tasks.send_interview_reminders')
 def send_interview_reminders():
-    """Nhắc giờ phỏng vấn, rồi mời/nhắc chấm các vòng vừa kết thúc (cùng nhịp 5 phút)."""
-    return _send_reminders() + _send_review_requests()
+    """Hủy vòng của hồ sơ đã đóng, nhắc giờ phỏng vấn, rồi mời/nhắc chấm các vòng vừa kết
+    thúc (cùng nhịp 5 phút)."""
+    return _close_closed() + _send_reminders() + _send_review_requests()
+
+
+@shared_task(name='apps.messaging.tasks.close_application_rounds')
+def close_application_rounds(application_id):
+    """Hủy vòng chưa diễn ra của một hồ sơ vừa rút hoặc vừa có kết quả (sau cửa sổ hoàn tác)."""
+    return _close_rounds(application_id)
 
 
 @shared_task(

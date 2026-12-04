@@ -27,6 +27,7 @@ const LOCKED_REASONS = {
   blocked_by_me: m.connect_locked_blocked_by_me,
   closed: m.connect_locked_closed,
   account: m.connect_locked_account,
+  handover: m.connect_locked_handover,
   disabled: m.connect_locked_disabled,
 }
 

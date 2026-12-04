@@ -1,2 +1,2 @@
 export { default as ApplicationMatchButton } from './ui/ApplicationMatchButton'
-export { default as ApplicationMatchDetail } from './ui/ApplicationMatchDetail'
+export { default as ApplicationMatchDetail, ApplicationMatchView } from './ui/ApplicationMatchDetail'

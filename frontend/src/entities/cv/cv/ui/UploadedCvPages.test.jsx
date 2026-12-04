@@ -32,7 +32,7 @@ describe('UploadedCvPages', () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
     getUploadedCvFile.mockResolvedValue(new Blob(['%PDF'], { type: 'application/pdf' }))
     getSharedCvFile.mockResolvedValue(new Blob(['%PDF'], { type: 'application/pdf' }))
-    getDocument.mockReturnValue({ promise: Promise.resolve({ numPages: 2, getPage: async () => page, destroy: vi.fn() }) })
+    getDocument.mockReturnValue({ promise: Promise.resolve({ numPages: 2, getPage: async () => page, loadingTask: { destroy: vi.fn() } }) })
   })
   afterEach(() => {
     vi.unstubAllGlobals()

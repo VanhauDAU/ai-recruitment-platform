@@ -17,7 +17,7 @@ from django.utils.translation import gettext_lazy as _lazy
 from apps.accounts.services import is_account_accessible
 from apps.candidates.models import CandidateNotification
 from apps.candidates.services import email_brand_context, emit_candidate_notification
-from apps.employers.models import EmployerNotification
+from apps.employers.models import EmployerNotification, recruiter_on_duty
 from apps.employers.selectors import email_sender_company_name
 from apps.employers.services import emit_employer_event
 from apps.sitecontent.selectors import business_emails_enabled, email_sender
@@ -128,6 +128,12 @@ INTERVIEWER_MESSAGES = {
 }
 
 
+def on_duty(users, interview):
+    """Chỉ người còn ở công ty của buổi hẹn và tài khoản còn hoạt động (ADR-0043)."""
+    company_id = interview.conversation.company_id
+    return [user for user in users if recruiter_on_duty(user, company_id)]
+
+
 def notify_interviewers(interview, users, *, event, actor=None):
     """Báo đồng nghiệp được mời phỏng vấn; họ xem buổi hẹn trên trang lịch phỏng vấn."""
     conversation = interview.conversation
@@ -136,7 +142,7 @@ def notify_interviewers(interview, users, *, event, actor=None):
         if event == 'assigned'
         else EmployerNotification.EventType.INTERVIEW_UPDATED
     )
-    for user in users:
+    for user in on_duty(users, interview):
         with recipient_language(user):
             message = str(INTERVIEWER_MESSAGES[event]) % {
                 'actor': (actor.full_name or actor.email) if actor else '',
@@ -155,6 +161,29 @@ def notify_interviewers(interview, users, *, event, actor=None):
             subject_public_id=interview.public_id,
             action_path=interview_path(interview, None),
         )
+
+
+def notify_member_left(interview, organizer, member):
+    """Người phỏng vấn rời công ty: người tổ chức biết để mời người khác."""
+    conversation = interview.conversation
+    with recipient_language(organizer):
+        message = _(
+            '%(member)s đã rời công ty nên không còn phỏng vấn %(candidate)s (%(job)s) lúc '
+            '%(time)s. Hãy mời người khác nếu cần.'
+        ) % {
+            'member': member.full_name or member.email,
+            'candidate': conversation.candidate.full_name or _('ứng viên'),
+            'job': conversation.job.title,
+            'time': _time_text(interview.starts_at),
+        }
+    emit_employer_event(
+        recipient=organizer,
+        event_type=EmployerNotification.EventType.INTERVIEW_UPDATED,
+        dedupe_key=f'interviewer-left:{interview.public_id}:{member.pk}',
+        message=message,
+        subject_public_id=interview.public_id,
+        action_path=interview_path(interview, Role.RECRUITER),
+    )
 
 
 def interview_review_path(interview):
@@ -253,7 +282,9 @@ def notify_interview_reminder(interview, *, hours):
     )
     recruiter = conversation.job.posted_by
     organizer = [(recruiter, Role.RECRUITER)] if recruiter else []
-    for user, role in [*organizer, *((user, None) for user in interview.interviewers.all())]:
+    people = [*organizer, *((user, None) for user in interview.interviewers.all())]
+    company_id = conversation.company_id
+    for user, role in [item for item in people if recruiter_on_duty(item[0], company_id)]:
         with recipient_language(user):
             message = _('Sắp đến giờ phỏng vấn vị trí %(job)s (%(time)s).') % {
                 'job': conversation.job.title,
@@ -354,6 +385,8 @@ def send_interview_calendar(interview, *, cancelled=False, recipient_ids=None):
         if recipient_ids is not None and user.pk not in recipient_ids:
             continue
         if not is_account_accessible(user) or not user.email:
+            continue
+        if role != Role.CANDIDATE and not recruiter_on_duty(user, conversation.company_id):
             continue
         with recipient_language(user):
             subject = (

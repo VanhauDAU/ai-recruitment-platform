@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.applications.models import Application
+from apps.employers.models import recruiter_on_duty
 from apps.jobs.services import salary_text
 from common.storage.media import media_url_from_value
 
@@ -200,15 +201,16 @@ def present_calendar_interview(interview, viewer, now=None):
     """Buổi hẹn trên trang lịch NTD.
 
     Chỉ người tổ chức (người đăng tin) thấy email ứng viên, mã hồ sơ, hội thoại và các
-    thao tác với lịch. Người phỏng vấn và người được mời chấm kết thúc sớm/chấm được ngay
-    trên khung xem nhanh; owner xem cả công ty nhận bản rút gọn, chỉ đọc.
+    thao tác với lịch. Người phỏng vấn kết thúc sớm/chấm được ngay trên khung xem nhanh;
+    owner xem cả công ty nhận bản rút gọn, chỉ đọc, kèm cờ ``organizer_unavailable`` khi
+    người tổ chức đã rời công ty hoặc bị khóa (cần bàn giao, ADR-0043).
     """
     now = now or timezone.now()
     conversation = interview.conversation
     organizer = conversation.job.posted_by
     access = _calendar_access(interview, viewer)
     is_organizer = access == InterviewAccess.ORGANIZER
-    # Người phỏng vấn / được mời chấm đọc được CV của hồ sơ khi vòng còn hiệu lực (ADR-0042).
+    # Người phỏng vấn đọc được CV của hồ sơ khi vòng còn hiệu lực (ADR-0042).
     reads_cv = access in REVIEWER_ACCESS and interview.status in CV_READER_STATUSES
     candidate = conversation.candidate
     return {
@@ -221,10 +223,14 @@ def present_calendar_interview(interview, viewer, now=None):
         },
         'job': {'public_id': conversation.job.public_id, 'title': conversation.job.title},
         'organizer': _person(organizer) if organizer else None,
+        'organizer_unavailable': not recruiter_on_duty(organizer, conversation.company_id),
         'interviewers': [_person(user) for user in interview.interviewers.all()],
-        'evaluators': [_person(user) for user in interview.evaluators.all()],
         'reviews': _review_state(interview),
-        'application_public_id': interview.application.public_id if reads_cv else None,
+        # Người tổ chức luôn mở được hồ sơ (kể cả vòng đã hủy/đã đổi giờ); người phỏng vấn chỉ
+        # khi vòng còn hiệu lực.
+        'application_public_id': interview.application.public_id
+        if is_organizer or reads_cv
+        else None,
         'application_status': interview.application.status if is_organizer else None,
         'conversation_public_id': conversation.public_id if is_organizer else None,
         'actions': {

@@ -282,8 +282,8 @@
   "employer_company_members_hint": "Vào công ty xong, mỗi thành viên tự nộp giấy tờ để quản trị viên ProCV xác thực tài khoản. Chỉ thành viên đã xác thực mới được nhận quyền quản lý hoặc biên tập trang công ty.",
   "employer_company_members_verify_required": "Bạn cần xác thực tài khoản để quản lý thành viên công ty.",
   "employer_company_members_empty": "Không có thành viên phù hợp",
-  "employer_company_former_title": "Người đã rời công ty",
-  "employer_company_former_hint": "Họ vẫn đứng tên tin tuyển dụng tại công ty. Không ai xem được hồ sơ ứng tuyển của các tin này cho tới khi bạn giao lại.",
+  "employer_company_former_title": "Cần bàn giao",
+  "employer_company_former_hint": "Người đã rời công ty hoặc bị khóa tài khoản nhưng vẫn đứng tên tin tuyển dụng. Không ai xử lý được hồ sơ, lịch phỏng vấn và tin nhắn của các tin này cho tới khi bạn giao lại.",
   "employer_company_former_workload": "{jobs} tin ({active} đang tuyển) · {unanswered} hồ sơ chờ phản hồi",
   "employer_company_former_campaigns": "{count} chiến dịch",
   "employer_company_former_left": "Rời công ty {date}",
@@ -427,5 +427,8 @@
   "employer_company_join_parallel_hint": "Trong lúc chờ duyệt tham gia công ty, bạn vẫn có thể hoàn thiện các bước độc lập khác (xác thực số điện thoại, văn bản DLCN, DPA).",
   "employer_company_linked_next_title": "Đã liên kết công ty thành công!",
   "employer_company_linked_next_desc": "Bước tiếp theo trong quy trình xác thực: {step}.",
-  "employer_company_linked_next_cta": "Tiếp tục: {step}"
+  "employer_company_linked_next_cta": "Tiếp tục: {step}",
+  "employer_company_member_remove_handover": "Người này còn {summary}. Chọn người nhận trước khi gỡ.",
+  "employer_company_member_remove_handover_hint": "Hồ sơ ứng tuyển, lịch phỏng vấn sắp tới và hội thoại với ứng viên chuyển theo tin cho người nhận.",
+  "employer_company_former_locked": "Tài khoản bị khóa"
 }

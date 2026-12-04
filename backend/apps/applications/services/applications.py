@@ -1,5 +1,7 @@
 """Candidate submission workflow for the applications domain."""
 
+from datetime import timedelta
+
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
@@ -16,6 +18,7 @@ from apps.jobs.models import Job, publicly_available_job_filter
 from common.i18n import recipient_language
 
 from ..models import Application, ApplicationStatusHistory
+from ..signals import application_closed
 from .blocks import BLOCKED_APPLY_MESSAGE, is_candidate_blocked_for_job
 from .policy import max_applications_per_job, reapply_cooldown
 from .recruiter_alerts import alert_recruiter_of_application, alert_recruiter_of_withdrawal
@@ -187,6 +190,7 @@ def withdraw_application(*, candidate, public_id):
         changed_by=candidate,
     )
     alert_recruiter_of_withdrawal(application)
+    application_closed.send(sender=Application, application=application, delay=timedelta(0))
     return application
 
 

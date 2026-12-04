@@ -15,7 +15,7 @@ import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { toast } from '@/shared/lib/toast'
 import useConfirmAction from '@/shared/ui/confirm-action/use-confirm-action'
-import { Alert, Avatar, Button, EmptyState, Pagination, Segmented, SkeletonText } from '@/shared/ui/core'
+import { Alert, Avatar, Badge, Button, EmptyState, Pagination, Segmented, SkeletonText } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
 import CompanyJoinRequestsPanel from './CompanyJoinRequestsPanel'
 import { HandoverDialog, RemoveMemberDialog } from './CompanyMemberDialogs'
@@ -80,9 +80,9 @@ export default function CompanyMembersPanel({ onRefresh }) {
     run: () => handOverCompanyResources(source.member_id, target),
     done: m.employer_company_members_handover_done({ name: source.display_name }),
   })
-  const remove = (member, reason) => action.mutateAsync({
+  const remove = (member, reason, handoverTo) => action.mutateAsync({
     member: member.member_id,
-    run: () => removeCompanyMember(member.member_id, reason),
+    run: () => removeCompanyMember(member.member_id, reason, handoverTo),
     done: m.employer_company_members_removed({ name: member.display_name }),
   })
 
@@ -136,7 +136,11 @@ export default function CompanyMembersPanel({ onRefresh }) {
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <Avatar src={person.avatar_url || undefined} name={person.display_name} size="lg" />
                   <div className="grid min-w-0 text-sm">
-                    <strong className="truncate font-semibold text-fg">{person.display_name}</strong>
+                    <strong className="truncate font-semibold text-fg">
+                      {person.display_name}
+                      {/* Còn trong công ty nhưng tài khoản bị khóa: vẫn cần bàn giao. */}
+                      {person.still_member && <Badge tone="warning" className="ml-1.5 align-middle">{m.employer_company_former_locked()}</Badge>}
+                    </strong>
                     <span className="text-fg-muted">
                       {m.employer_company_former_workload({ jobs: person.job_count, active: person.active_job_count, unanswered: person.unanswered_application_count })}
                       {person.open_campaign_count > 0 && ` · ${m.employer_company_former_campaigns({ count: person.open_campaign_count })}`}
@@ -157,7 +161,7 @@ export default function CompanyMembersPanel({ onRefresh }) {
         onConfirm={handOver}
         onClose={() => setHandoverSource(null)}
       />
-      <RemoveMemberDialog member={removing} busy={action.isPending} onConfirm={remove} onClose={() => setRemoving(null)} />
+      <RemoveMemberDialog member={removing} members={members} busy={action.isPending} onConfirm={remove} onClose={() => setRemoving(null)} />
       {confirmationModal}
     </div>
   )

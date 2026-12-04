@@ -38,7 +38,8 @@ viết ADR mới và cập nhật cột "Thay thế bởi" ở bảng dưới.
 | [0039](adr-0039-firebase-phone-verification.md) | Xác thực số điện thoại NTD qua Firebase Phone Auth, bỏ bước nhập lại mật khẩu | Thay thế một phần | Kênh Firebase thay bởi 0040 |
 | [0040](adr-0040-employer-phone-admin-review.md) | Xác minh SĐT NTD do admin duyệt qua Telegram khi không gửi được SMS | Chấp nhận | Thay thế một phần 0039 |
 | [0041](adr-0041-matching-vector-retention-halfvec.md) | Dọn tài liệu đối sánh của phiên bản cũ và lưu vector bằng halfvec | Chấp nhận | |
-| [0042](adr-0042-interview-round-reviews.md) | Kết thúc sớm và đánh giá theo vòng phỏng vấn (mỗi người một phiếu, một luồng mời đánh giá, người nhận xem CV gốc) | Chấp nhận | Thay thế một phần 0035 |
+| [0042](adr-0042-interview-round-reviews.md) | Kết thúc sớm và đánh giá theo vòng phỏng vấn (mỗi người một phiếu, một luồng mời đánh giá, người nhận xem CV gốc) | Thay thế một phần | Mục 2, 4, 9 (`evaluators`) thay bởi 0043 |
+| [0043](adr-0043-interview-flow-unification.md) | Thống nhất luồng phỏng vấn và đánh giá: người chấm là link cá nhân, phiếu Sàng lọc, hủy vòng khi hồ sơ đóng, bàn giao khi rời công ty, xuất Excel | Chấp nhận | Thay thế một phần 0042 |
 
 ## Vì sao không có 0001–0011
 
@@ -52,6 +53,6 @@ CHANGELOG không trỏ nhầm sang quyết định khác.
 
 ## Viết ADR mới
 
-1. Lấy số kế tiếp (hiện là 0041). Tên file `adr-NNNN-<slug-ngắn>.md`.
+1. Lấy số kế tiếp (hiện là 0044). Tên file `adr-NNNN-<slug-ngắn>.md`.
 2. Bắt đầu bằng các dòng `**Trạng thái:**`, `**Ngày:**`, và `**Thay thế:**` nếu có.
 3. Thêm một dòng vào bảng trên và link từ đặc tả hoặc tài liệu kiến trúc liên quan.

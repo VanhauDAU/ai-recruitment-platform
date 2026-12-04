@@ -273,8 +273,12 @@ export async function handOverCompanyResources(source, target) {
 }
 
 /** The company manager removes a member; rejected with `blockers` while work is running. */
-export async function removeCompanyMember(memberId, reason) {
-  await api.post(`/employer/company/members/${encodeURIComponent(memberId)}/remove/`, { reason })
+/** Gỡ thành viên; còn tin/chiến dịch thì `handoverTo` (member_id) nhận lại tất cả cùng lúc. */
+export async function removeCompanyMember(memberId, reason, handoverTo = '') {
+  await api.post(`/employer/company/members/${encodeURIComponent(memberId)}/remove/`, {
+    reason,
+    ...(handoverTo ? { handover_to: handoverTo } : {}),
+  })
 }
 
 /** The company manager hands the role to a verified member (`memberId` = member_id). */

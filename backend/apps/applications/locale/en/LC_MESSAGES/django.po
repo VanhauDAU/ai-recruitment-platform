@@ -55,6 +55,12 @@ msgstr "Choose applications, or choose to delete every closed one."
 msgid "Ứng viên"
 msgstr "Candidate"
 
+msgid "Hãy nhập tên người nhận."
+msgstr "Enter the recipient's name."
+
+msgid "Hãy chọn người nhận."
+msgstr "Choose a recipient."
+
 msgid "Không thể gửi thêm hồ sơ ứng tuyển vào lúc này."
 msgstr "You cannot submit more applications right now."
 
@@ -288,6 +294,24 @@ msgstr "A candidate is waiting for your response to their application for %(job)
 msgid "%(count)s hồ sơ vị trí %(job)s đang chờ bạn phản hồi."
 msgstr "%(count)s applications for %(job)s are waiting for your response."
 
+msgid "%(actor)s mời bạn đánh giá hồ sơ %(candidate)s (%(job)s)."
+msgstr "%(actor)s invited you to review the application of %(candidate)s (%(job)s)."
+
+msgid "%(actor)s mời bạn đánh giá buổi phỏng vấn %(candidate)s (%(job)s) lúc %(time)s. Bạn đọc CV ngay được và gửi phiếu sau buổi."
+msgstr "%(actor)s invited you to score the interview with %(candidate)s (%(job)s) at %(time)s. You can read the CV now and send your scorecard after the interview."
+
+msgid "Buổi phỏng vấn %(candidate)s (%(job)s) đã kết thúc, mời bạn đánh giá."
+msgstr "The interview with %(candidate)s (%(job)s) has ended. Please send your scorecard."
+
+msgid "Nhắc: bạn chưa đánh giá hồ sơ %(candidate)s (%(job)s)."
+msgstr "Reminder: you have not reviewed the application of %(candidate)s (%(job)s) yet."
+
+msgid "Nhắc: bạn chưa đánh giá buổi phỏng vấn %(candidate)s (%(job)s)."
+msgstr "Reminder: you have not scored the interview with %(candidate)s (%(job)s) yet."
+
+msgid "Chỉ mời được đồng nghiệp đang hoạt động trong công ty."
+msgstr "You can only invite active colleagues at your company."
+
 msgid "Vòng phỏng vấn không thuộc hồ sơ này."
 msgstr "This interview round does not belong to this application."
 
@@ -297,8 +321,17 @@ msgstr "This round no longer accepts review invitations."
 msgid "Đánh giá"
 msgstr "Review"
 
+msgid "Chỉ nhắc được sau khi buổi phỏng vấn kết thúc."
+msgstr "You can send a reminder only after the interview has ended."
+
+msgid "Người này đã gửi đánh giá."
+msgstr "This person has already sent a review."
+
 msgid "Buổi phỏng vấn chưa diễn ra. Bạn gửi được đánh giá sau khi buổi kết thúc."
 msgstr "The interview has not taken place yet. You can send your review once it is over."
+
+msgid "Mỗi lần mời tối đa %(count)s đồng nghiệp."
+msgstr "You can invite up to %(count)s colleagues at a time."
 
 msgid "Mỗi vòng có tối đa %(count)s link đánh giá còn hiệu lực."
 msgstr "Each round can have at most %(count)s active review links."
@@ -308,6 +341,18 @@ msgstr "Reminder: please review a candidate for %(job)s"
 
 msgid "Mời bạn đánh giá ứng viên vị trí %(job)s"
 msgstr "You are invited to review a candidate for %(job)s"
+
+msgid "Người này vừa được nhắc trong 24 giờ qua."
+msgstr "This person was already reminded in the last 24 hours."
+
+msgid "Link không có email: hãy gửi lại link cho người nhận."
+msgstr "This link has no email address: send the link to the recipient yourself."
+
+msgid "%(name)s là người phỏng vấn vòng này và chấm ngay trong ProCV."
+msgstr "%(name)s interviews in this round and scores it directly in ProCV."
+
+msgid "ứng viên"
+msgstr "the candidate"
 
 msgid "%(reviewer)s đã gửi đánh giá \"%(recommendation)s\" cho hồ sơ %(candidate)s — %(job)s."
 msgstr "%(reviewer)s submitted a \"%(recommendation)s\" review for %(candidate)s — %(job)s."

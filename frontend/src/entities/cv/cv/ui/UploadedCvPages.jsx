@@ -68,14 +68,15 @@ export default function UploadedCvPages({ publicId, shareToken, source, title, c
     if (!blob) return undefined
     let alive = true
     let opened = null
+    // pdfjs 6: giải phóng tài liệu (và worker) qua `loadingTask`, PDFDocumentProxy không còn destroy().
     openPdf(blob).then((pdf) => {
       opened = pdf
       if (alive) setDoc(pdf)
-      else pdf.destroy()
+      else pdf.loadingTask.destroy()
     }, () => alive && setFailed(true))
     return () => {
       alive = false
-      opened?.destroy()
+      opened?.loadingTask.destroy()
     }
   }, [blob])
 

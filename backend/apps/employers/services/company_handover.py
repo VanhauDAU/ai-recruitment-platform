@@ -1,18 +1,21 @@
 """Handing one recruiter's jobs and campaigns at a company to another member.
 
 Resources belong to the recruiter who posted them, so when someone leaves (or
-is about to) nobody else can see or answer their applications. The company
-manager hands them to a verified member: jobs keep their applications and
-history, campaigns keep their jobs, only the responsible recruiter changes.
+is about to, or their account is locked) nobody else can see or answer their
+applications. The company manager hands them to a verified member: jobs keep
+their applications, interview rounds, conversations and history, campaigns keep
+their jobs, only the responsible recruiter changes (ADR-0043: removing a member
+who still holds jobs requires choosing who takes them over).
 """
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import F, Q
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 
 from apps.campaigns.models import RecruitmentCampaign
-from apps.jobs.models import Job
+from apps.jobs.models import Job, give_back_hidden_time
 from common.i18n import recipient_language
 
 from ..models import (
@@ -24,6 +27,18 @@ from ..models import (
 from ..models.representation import eligible_representatives_queryset
 from .company_membership import company_owners
 from .notifications import emit_employer_event
+
+
+def _release_account_holds(job_ids, campaign_ids):
+    """A hold placed because the previous poster's account was locked ends with the handover:
+    the new poster is verified and active. Ban-review holds stay for the admin's review."""
+    now = timezone.now()
+    jobs = Job.objects.filter(pk__in=job_ids, policy_hold=Job.PolicyHold.TEMPORARY_LOCK)
+    give_back_hidden_time(jobs, since=F('policy_held_at'), now=now)
+    jobs.update(policy_hold=Job.PolicyHold.NONE, policy_held_at=None)
+    RecruitmentCampaign.objects.filter(
+        pk__in=campaign_ids, policy_hold=RecruitmentCampaign.PolicyHold.TEMPORARY_LOCK
+    ).update(policy_hold=RecruitmentCampaign.PolicyHold.NONE, policy_held_at=None)
 
 
 def _manager_company(user):
@@ -87,6 +102,7 @@ def hand_over_recruiter_resources(manager_user, *, source_id, target_id):
     # Campaign first: a job may only sit in a campaign its poster owns.
     RecruitmentCampaign.objects.filter(pk__in=campaign_ids).update(owner=target)
     Job.objects.filter(pk__in=job_ids).update(posted_by=target.user)
+    _release_account_holds(job_ids, campaign_ids)
 
     EmployerCompanyLinkEvent.objects.create(
         recruiter=source,

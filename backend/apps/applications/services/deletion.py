@@ -51,7 +51,6 @@ def _purge(application_ids, *, now):
         contact_email='',
         contact_phone='',
         employer_note='',
-        employer_rating=None,
         allow_ai_analysis=False,
         updated_at=now,
     )

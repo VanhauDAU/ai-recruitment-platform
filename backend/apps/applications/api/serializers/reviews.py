@@ -3,25 +3,49 @@ from django.utils.translation import gettext as _
 from rest_framework import serializers
 
 from apps.cvs.services import asset_map
-from apps.matching.selectors import reviewer_cv_profile
+from apps.matching.selectors import application_match_detail, reviewer_cv_profile
 
 from ...models import ApplicationReview, ApplicationReviewLink
-from ...services import link_review_open
+from ...services import link_review_open, link_url
 
 
 class ReviewLinkCreateSerializer(serializers.Serializer):
-    """Một link mời đánh giá: cho cả hồ sơ, hoặc cho một vòng (`interview`, hạn theo buổi)."""
+    """Mời chấm hồ sơ (sàng lọc) hoặc một vòng (``interview``, hạn theo buổi): đồng nghiệp
+    (``colleagues``) và/hoặc một người ngoài (``reviewer_name``, ``email`` tùy chọn)."""
 
-    reviewer_name = serializers.CharField(max_length=120)
-    email = serializers.EmailField(required=False, allow_blank=True)
-    message = serializers.CharField(max_length=1000, required=False, allow_blank=True)
+    colleagues = serializers.ListField(
+        child=serializers.CharField(max_length=50), required=False, default=list, max_length=10
+    )
+    reviewer_name = serializers.CharField(
+        max_length=120, required=False, allow_blank=True, default=''
+    )
+    email = serializers.EmailField(required=False, allow_blank=True, default='')
+    message = serializers.CharField(max_length=1000, required=False, allow_blank=True, default='')
     expires_in_days = serializers.ChoiceField(choices=[3, 7, 14, 30], default=7)
     interview = serializers.CharField(max_length=50, required=False, allow_blank=True)
 
+    def validate(self, attrs):
+        name = attrs['reviewer_name'].strip()
+        if attrs['email'] and not name:
+            raise serializers.ValidationError({'reviewer_name': _('Hãy nhập tên người nhận.')})
+        if not name and not attrs['colleagues']:
+            raise serializers.ValidationError({'colleagues': _('Hãy chọn người nhận.')})
+        email = attrs.pop('email')
+        attrs.pop('reviewer_name')
+        attrs['outside'] = {'name': name, 'email': email} if name else None
+        return attrs
+
 
 class ReviewLinkSerializer(serializers.ModelSerializer):
+    """Link chấm cho người phụ trách: kèm link ngắn để sao chép lại hoặc xuất Excel."""
+
     status = serializers.SerializerMethodField()
     has_review = serializers.SerializerMethodField()
+    recipient = serializers.CharField(
+        source='recipient.public_id', read_only=True, allow_null=True, default=None
+    )
+    recipient_position = serializers.SerializerMethodField()
+    url = serializers.SerializerMethodField()
     interview = serializers.CharField(
         source='interview.public_id', read_only=True, allow_null=True, default=None
     )
@@ -35,6 +59,9 @@ class ReviewLinkSerializer(serializers.ModelSerializer):
             'public_id',
             'interview',
             'round_name',
+            'recipient',
+            'recipient_position',
+            'url',
             'reviewer_name',
             'email',
             'emailed_at',
@@ -50,6 +77,10 @@ class ReviewLinkSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+    def get_recipient_position(self, obj) -> str:
+        profile = getattr(obj.recipient, 'recruiter_profile', None) if obj.recipient_id else None
+        return (profile.position_title or '') if profile else ''
+
     def get_status(self, obj) -> str:
         if obj.revoked_at:
             return 'revoked'
@@ -57,6 +88,11 @@ class ReviewLinkSerializer(serializers.ModelSerializer):
 
     def get_has_review(self, obj) -> bool:
         return hasattr(obj, 'review')
+
+    def get_url(self, obj) -> str | None:
+        if obj.revoked_at or not obj.token_nonce:
+            return None
+        return link_url(obj)
 
 
 class ApplicationReviewSerializer(serializers.ModelSerializer):
@@ -97,6 +133,12 @@ class ReviewSubmitSerializer(serializers.Serializer):
     concerns = serializers.CharField(max_length=2000, required=False, allow_blank=True)
 
 
+class ProxyReviewSerializer(ReviewSubmitSerializer):
+    """HR nhập thay: thêm tên người đã nhận xét."""
+
+    reviewer_name = serializers.CharField(max_length=120)
+
+
 def review_summary(reviews):
     """Counts per recommendation and the average rating (rows already loaded)."""
     reviews = list(reviews)
@@ -108,6 +150,33 @@ def review_summary(reviews):
             value: sum(review.recommendation == value for review in reviews)
             for value in ApplicationReview.Recommendation.values
         },
+    }
+
+
+def _job_brief(job):
+    """Tin ứng viên đã nộp, đủ để người chấm đối chiếu yêu cầu (không có liên hệ nội bộ)."""
+    return {
+        'title': job.title,
+        'code': job.code,
+        'description': job.description,
+        'requirements': job.requirements,
+        'benefits': job.benefits,
+        'work_types': job.work_types or ([job.work_type] if job.work_type else []),
+        'employment_type': job.employment_type,
+        'position_level': job.position_level,
+        'experience_years': job.experience_years,
+        'education_level': job.education_level,
+        'number_of_vacancies': job.number_of_vacancies,
+        'salary_type': job.salary_type,
+        'salary_min': job.salary_min,
+        'salary_max': job.salary_max,
+        'currency': job.currency,
+        'income_display_type': job.income_display_type,
+        'deadline': job.deadline,
+        'locations': [
+            ', '.join(filter(None, [place.address_detail, place.location.name]))
+            for place in job.job_locations.select_related('location').order_by('sort_order')
+        ],
     }
 
 
@@ -146,6 +215,9 @@ def reviewer_payload(link, request):
         'submitted_cv_title': application.submitted_cv_title,
         'has_source_file': has_source_file,
         'profile': reviewer_cv_profile(application),
+        # Đánh giá AI như người phụ trách thấy; `not_consented` khi ứng viên không đồng ý.
+        'match': application_match_detail(application),
+        'job': _job_brief(application.job),
         'cv': None
         if has_source_file
         else {

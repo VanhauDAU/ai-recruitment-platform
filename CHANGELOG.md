@@ -8,6 +8,18 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Changed — Thống nhất luồng phỏng vấn và đánh giá (ADR-0043)
+
+- **Mọi người chấm là một link cá nhân.** Bỏ "đồng nghiệp chỉ chấm" (`evaluators`). Hộp thoại "Mời đánh giá" chọn *Đánh giá cho* (Hồ sơ hoặc Vòng N) rồi chọn đồng nghiệp và/hoặc người ngoài. Đồng nghiệp nhận thông báo trong app kèm email. Link mới ngắn (`/d/<12 ký tự>`); link cũ vẫn mở được.
+- **Tab "Đánh giá" thay "Bình luận".** Gồm một dòng tổng hợp, một bảng các chặng (Sàng lọc hồ sơ, từng vòng) với tiến độ, điểm trung bình, đề xuất và nút "Xem chi tiết", cùng ô ghi chú riêng. "Đánh giá nội bộ" (sao) chuyển thành *phiếu Sàng lọc của bạn*; migration chuyển dữ liệu cũ rồi bỏ cột `employer_rating`.
+- **Tab Phỏng vấn gọn hơn.** Các nút của thẻ vòng xếp dọc bên phải thẻ; tóm tắt đánh giá của vòng nằm cạnh.
+- **Trang người chấm chia ba tab.** Thông tin hồ sơ, Đánh giá AI, Thông tin tuyển dụng. Số yêu cầu đáp ứng chỉ còn đếm yêu cầu đạt; yêu cầu đạt một phần có nhãn riêng.
+- **Người phụ trách sao chép, nhắc, thu hồi link ngay cả trước buổi** (cờ `actions.manage`). Nút nhập thay vẫn chỉ hiện sau buổi.
+- **Hồ sơ đóng thì vòng sắp tới tự hủy.** Áp dụng khi ứng viên rút, khi NTD chốt Trúng tuyển/Không phù hợp, hoặc khi xóa hồ sơ. Mỗi vòng hủy được thu hồi link, gửi ICS hủy, báo người phỏng vấn và ghi tin hệ thống vào chat.
+- **Gỡ thành viên bắt buộc bàn giao.** Thành viên còn tin, chiến dịch hoặc hồ sơ mở thì hộp thoại gỡ yêu cầu chọn người nhận; API trả `HANDOVER_REQUIRED` khi thiếu. Admin gỡ liên kết dùng cùng quy tắc. Người rời đi bị gỡ khỏi các vòng sắp tới và mất link chấm. Danh sách "Cần bàn giao" có cả tài khoản bị khóa. Chat khóa với lý do "Đang bàn giao" cho tới khi xong.
+- **Lịch phỏng vấn.** Bấm một ngày để đặt lịch ngày đó. Bộ chọn hồ sơ lọc ở server (`status=open`) nên không còn rỗng khi vẫn có hồ sơ mở. Danh sách thêm cột Người tổ chức và Người tham gia. Xuất Excel (`POST /api/employer/interviews/export/`) gồm hai sheet "Lịch phỏng vấn" và "Người đánh giá"; ô "Gửi cho" tạo link chấm cho người nhận.
+- **Sửa lỗi:** đóng panel CV tải lên làm trắng trang (pdfjs 6 không còn `PDFDocumentProxy.destroy()`).
+
 #### Changed — Popup chi tiết đánh giá và bộ chọn đồng nghiệp gọn hơn
 
 - **Popup "Đánh giá Vòng N" làm lại.** Một khối điểm trung bình, tiến độ và thanh phân bố đề xuất; hai mục "Phiếu" / "Người chấm" thay cho danh sách dài; mỗi phiếu có avatar, nguồn, giờ, điểm mạnh/điểm cần lưu ý. Bỏ nút "Đóng" thừa.

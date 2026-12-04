@@ -62,3 +62,20 @@
 @media (prefers-reduced-motion: reduce) {
   .aw-kcol { transition: none; }
 }
+
+/* Tab Phỏng vấn: mỗi vòng một hàng — thẻ buổi hẹn bên trái (nút thao tác thành cột dọc
+   bên phải thẻ), đánh giá của vòng bên phải khi khung đủ rộng; tông trung tính. */
+.iv-rounds { display: flex; margin: 0; padding: 0; flex-direction: column; gap: 12px; list-style: none; container: ivr / inline-size; }
+.iv-round { display: grid; min-width: 0; align-items: start; gap: 12px; }
+.iv-round .iv-stub--current { border-color: var(--ds-line-strong); box-shadow: none; }
+.iv-round__wait { margin: 0; padding: 14px 16px; border: 1px dashed var(--ds-line); border-radius: 12px; color: var(--ds-fg-subtle); font-size: 13px; line-height: 1.5; }
+@container ivr (min-width: 640px) {
+  .iv-stub--side { display: flex; }
+  .iv-stub--side > .iv-stub__zones { min-width: 0; flex: 1; }
+  .iv-stub--side > .iv-stub__actions { width: 156px; flex: none; flex-direction: column; flex-wrap: nowrap; border-top: 0; border-left: 1px solid var(--ds-line); }
+  .iv-stub--side > .iv-stub__actions > .ds-btn { flex: 0 0 auto; justify-content: flex-start; }
+  .iv-stub--side > .iv-stub__actions > .ds-btn + .ds-btn { border-top: 1px solid var(--ds-line); border-left: 0; }
+}
+@container ivr (min-width: 960px) {
+  .iv-round[data-side] { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; }
+}

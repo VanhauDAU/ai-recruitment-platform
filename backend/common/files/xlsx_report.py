@@ -30,7 +30,7 @@ MUTED = '6B7280'
 LOGO_PATH = Path(__file__).with_name('assets') / 'procv-logo.png'
 LOGO_HEIGHT_PX = 40
 
-TEXT, INT, NUMBER, PERCENT, MONEY, DATE, DATETIME = (
+TEXT, INT, NUMBER, PERCENT, MONEY, DATE, DATETIME, LINK = (
     'text',
     'int',
     'number',
@@ -38,8 +38,10 @@ TEXT, INT, NUMBER, PERCENT, MONEY, DATE, DATETIME = (
     'money',
     'date',
     'datetime',
+    'link',
 )
-KINDS = (TEXT, INT, NUMBER, PERCENT, MONEY, DATE, DATETIME)
+KINDS = (TEXT, INT, NUMBER, PERCENT, MONEY, DATE, DATETIME, LINK)
+LINK_COLOR = '0563C1'
 NUMBER_FORMATS = {
     INT: '#,##0',
     NUMBER: '#,##0.##',
@@ -51,7 +53,7 @@ NUMBER_FORMATS = {
 NUMERIC_KINDS = {INT, NUMBER, PERCENT, MONEY}
 # Bề rộng cột (đơn vị ký tự Excel): chữ dài thì xuống dòng thay vì kéo cột.
 MIN_WIDTH, MAX_WIDTH = 8, 48
-FIXED_WIDTHS = {DATE: 12, DATETIME: 17}
+FIXED_WIDTHS = {DATE: 12, DATETIME: 17, LINK: 36}
 # Tổng bề rộng tối thiểu để khối logo/tiêu đề không bị bó khi bảng ít cột.
 MIN_TABLE_WIDTH = 72
 LANDSCAPE_FROM_WIDTH = 110
@@ -270,6 +272,14 @@ def _set_value(cell, kind, value):
             cell.value = moment
             return
     text = _text(value)
+    if kind == LINK and text.startswith(('https://', 'http://')):
+        from openpyxl.styles import Font
+
+        # Ô hiện chính URL (ngắn) và bấm được; in ra giấy vẫn đọc được link.
+        cell.value = text
+        cell.hyperlink = text
+        cell.font = Font(color=LINK_COLOR, underline='single')
+        return
     cell.value = text
     # openpyxl coi chuỗi bắt đầu bằng "=" là công thức: ép kiểu chữ cho mọi ô chữ.
     cell.data_type = 's'

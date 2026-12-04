@@ -111,6 +111,8 @@ export default function useInterviewCalendar() {
     filters,
     interviews,
     listQuery,
+    // Bộ lọc gửi server của khoảng đang xem (dùng lại khi xuất Excel).
+    queryParams: listParams,
     summary: summaryQuery.data,
     companyScope,
     members: membersQuery.data || [],

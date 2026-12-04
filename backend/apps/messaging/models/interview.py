@@ -3,8 +3,7 @@
 from django.conf import settings
 from django.db import models
 
-from apps.accounts.models import User
-from apps.employers.models import RecruiterProfile
+from apps.employers.models import recruiter_company_role
 from common.db.public_id import generate_public_id
 
 from ..domain import (
@@ -60,10 +59,6 @@ class InterviewAppointment(models.Model):
     responded_at = models.DateTimeField(null=True, blank=True)
     reminded_24h_at = models.DateTimeField(null=True, blank=True)
     reminded_1h_at = models.DateTimeField(null=True, blank=True)
-    # Đồng nghiệp chỉ được mời chấm vòng này (không dự buổi, vd người xem lại ghi hình).
-    evaluators = models.ManyToManyField(
-        settings.AUTH_USER_MODEL, blank=True, related_name='interviews_to_evaluate'
-    )
     # Kết thúc sớm: có giá trị thì đây là giờ kết thúc thật, thay cho giờ dự kiến.
     ended_at = models.DateTimeField(null=True, blank=True)
     ended_by = models.ForeignKey(
@@ -101,23 +96,20 @@ class InterviewAppointment(models.Model):
         )
 
     def round_members(self):
-        """``[(user, access)]``: người tổ chức, người phỏng vấn rồi người được mời chấm.
+        """``[(user, access)]``: người tổ chức rồi người phỏng vấn (những người dự buổi).
 
-        Cần ``conversation__job__posted_by`` và prefetch ``interviewers``/``evaluators``.
+        Người chỉ chấm có link cá nhân, không là thành viên (ADR-0043). Cần
+        ``conversation__job__posted_by`` và prefetch ``interviewers``.
         """
         members = []
         organizer = self.conversation.job.posted_by
         if organizer is not None:
             members.append((organizer, InterviewAccess.ORGANIZER))
         seen = {user.pk for user, _access in members}
-        for access, users in (
-            (InterviewAccess.INTERVIEWER, self.interviewers.all()),
-            (InterviewAccess.EVALUATOR, self.evaluators.all()),
-        ):
-            for user in users:
-                if user.pk not in seen:
-                    seen.add(user.pk)
-                    members.append((user, access))
+        for user in self.interviewers.all():
+            if user.pk not in seen:
+                seen.add(user.pk)
+                members.append((user, InterviewAccess.INTERVIEWER))
         return members
 
     def access_for(self, user):
@@ -141,26 +133,3 @@ class InterviewAppointment(models.Model):
             now=now,
             open_application=application.status not in application.TERMINAL_STATUSES,
         )
-
-
-def recruiter_company_role(user):
-    """``(company_id, is_owner)`` của NTD; ``(None, False)`` khi chưa gắn công ty."""
-    profile = (
-        RecruiterProfile.objects.filter(user=user).values('company_id', 'company_role').first()
-    )
-    if not profile or not profile['company_id']:
-        return None, False
-    return profile['company_id'], profile['company_role'] == RecruiterProfile.CompanyRole.OWNER
-
-
-def company_colleagues(user):
-    """NTD đang hoạt động cùng công ty với ``user`` (không gồm chính họ): người phỏng vấn."""
-    company_id, _ = recruiter_company_role(user)
-    if company_id is None:
-        return User.objects.none()
-    return User.objects.filter(
-        recruiter_profile__company_id=company_id,
-        is_active=True,
-        is_deleted=False,
-        status=User.Status.ACTIVE,
-    ).exclude(pk=user.pk)
