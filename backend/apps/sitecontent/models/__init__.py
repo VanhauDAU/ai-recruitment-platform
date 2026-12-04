@@ -6,6 +6,7 @@ from .announcements import (
     AnnouncementRevision,
     AnnouncementUserState,
 )
+from .email_delivery import EmailDelivery
 from .settings import Banner, Feedback, LinkGroup, LinkItem, SiteSetting
 
 __all__ = [
@@ -14,6 +15,7 @@ __all__ = [
     'AnnouncementRevision',
     'AnnouncementUserState',
     'Banner',
+    'EmailDelivery',
     'Feedback',
     'LinkGroup',
     'LinkItem',

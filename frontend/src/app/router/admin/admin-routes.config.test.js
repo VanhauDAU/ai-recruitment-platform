@@ -25,9 +25,9 @@ describe('ADMIN_ROUTES contract', () => {
     })
   })
 
-  it('keeps site settings as the only superuser-only route; security sections gate inside the page', () => {
+  it('keeps email operations and site settings as the only superuser-only routes; security sections gate inside the page', () => {
     expect(ADMIN_ROUTES.filter((route) => route.requireSuperuser).map((route) => route.segment))
-      .toEqual(['/cau-hinh'])
+      .toEqual(['/email', '/cau-hinh'])
   })
 
   it('stays import-free for direct Playwright consumption', () => {

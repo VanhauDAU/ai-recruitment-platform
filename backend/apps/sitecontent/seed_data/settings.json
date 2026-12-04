@@ -1951,6 +1951,25 @@
     }
   },
   {
+    "key": "email_daily_budget",
+    "label": "Ngân sách email mỗi ngày",
+    "group": "email",
+    "section": "Chung",
+    "value_type": "number",
+    "value": 100,
+    "is_public": false,
+    "description": "Số email tối đa gửi trong 24 giờ, theo hạn mức của nhà cung cấp (Resend Free: 100/ngày).",
+    "help": "Đạt 60% thì hoãn email hàng loạt (nhắc, gợi ý việc làm, báo cáo tuần); đạt 90% thì hoãn cả email giao dịch (lịch phỏng vấn, mời đánh giá, kết quả hồ sơ). OTP, đặt lại mật khẩu, xác thực và cảnh báo bảo mật luôn được gửi. Đặt 0 để không giới hạn. Số liệu ở trang Email.",
+    "options": {
+      "applies_to": [
+        "Email"
+      ],
+      "integer": true,
+      "min": 0,
+      "max": 100000
+    }
+  },
+  {
     "key": "email_notify_new_application",
     "label": "Báo NTD khi có ứng tuyển mới",
     "group": "email",

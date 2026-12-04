@@ -27,7 +27,7 @@ from apps.sitecontent.selectors import (
     get_int_setting,
     render_email,
 )
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path
 from common.vietnam_time import VIETNAM_TZ, vietnam_now
@@ -206,6 +206,8 @@ def _send_digest(recipient, jobs, *, brand, sender):
         }
         return int(
             send_html_email(
+                kind='recruiter_reminder_digest',
+                priority=EmailPriority.BULK,
                 subject=f'{title} · {brand["site_name"]}',
                 text=render_email('applications/email/reminder_digest.txt', context),
                 html=render_email('applications/email/reminder_digest.html', context),

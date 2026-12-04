@@ -62,7 +62,7 @@ def send_verification_email(user):
     with recipient_language(user):
         render = _employer_verification if is_employer else _candidate_verification
         subject, text, html = render(user, link)
-    send_html_email(subject=subject, text=text, html=html, to=user.email)
+    send_html_email(kind='email_verification', subject=subject, text=text, html=html, to=user.email)
     return token
 
 
@@ -218,7 +218,7 @@ def send_email_changed_notice(
     recipient = recipient or old_email
     with recipient_language(user):
         subject, text, html = _email_changed_notice(user, old_email, new_email, admin_initiated)
-    send_html_email(subject=subject, text=text, html=html, to=recipient)
+    send_html_email(kind='email_change_notice', subject=subject, text=text, html=html, to=recipient)
 
 
 def _email_changed_notice(user, old_email, new_email, admin_initiated):
@@ -298,7 +298,9 @@ def send_account_status_notice(
         subject, text, html = _account_status_notice(
             user, recipient, before_status, after_status, occurred_at
         )
-    send_html_email(subject=subject, text=text, html=html, to=recipient)
+    send_html_email(
+        kind='account_status_notice', subject=subject, text=text, html=html, to=recipient
+    )
 
 
 def _account_status_notice(user, recipient, before_status, after_status, occurred_at):

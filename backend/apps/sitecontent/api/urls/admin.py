@@ -16,6 +16,7 @@ from ..views import (
     AdminBannerImageUploadView,
     AdminBannerListCreateView,
     AdminBannerReorderView,
+    AdminEmailDeliveryOverviewView,
     AdminSettingUploadView,
     AdminSiteSettingHistoryView,
     AdminSiteSettingView,
@@ -81,6 +82,11 @@ urlpatterns = [
         'announcements/<str:public_id>/metrics/',
         AdminAnnouncementMetricView.as_view(),
         name='site-admin-announcement-metrics',
+    ),
+    path(
+        'email-deliveries/overview/',
+        AdminEmailDeliveryOverviewView.as_view(),
+        name='site-admin-email-overview',
     ),
     path('settings/', AdminSiteSettingView.as_view(), name='site-admin-settings'),
     path(

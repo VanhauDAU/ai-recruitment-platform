@@ -16,7 +16,7 @@ from apps.campaigns.models import RecruitmentCampaign
 from apps.employers.models import EmployerNotification
 from apps.employers.services import campaign_weekly_report_email_enabled, emit_employer_event
 from apps.sitecontent.selectors import business_emails_enabled, email_sender, render_email
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path, employer_app_url
 from common.vietnam_time import vietnam_now, vietnam_today
@@ -149,6 +149,8 @@ def _send_weekly_report(campaign, *, now):
             'email_settings_url': employer_app_url('/thong-bao'),
         }
         send_html_email(
+            kind='campaign_weekly_report',
+            priority=EmailPriority.BULK,
             subject=subject,
             text=render_email('campaigns/email/weekly_report.txt', context),
             html=render_email('campaigns/email/weekly_report.html', context),

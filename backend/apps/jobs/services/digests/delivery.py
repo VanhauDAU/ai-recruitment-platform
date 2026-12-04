@@ -11,7 +11,7 @@ from django.utils.translation import ngettext
 
 from apps.employers.services import employer_badge_state_map
 from apps.sitecontent.selectors import email_sender, get_string_setting, render_email
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
 from common.metrics import record_metric
 from common.outbox import MAX_DELIVERY_ATTEMPTS, is_sending_fresh, stale_sending_before
@@ -287,6 +287,8 @@ def _deliver_candidate_job_digest_locked(digest_id):
             )
             return CandidateJobDigest.Status.CANCELLED
         send_html_email(
+            kind='job_digest',
+            priority=EmailPriority.BULK,
             subject=subject,
             text=text_body,
             html=html_body,

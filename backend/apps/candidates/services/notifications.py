@@ -19,7 +19,7 @@ from django.utils import timezone
 from apps.accounts.services import is_account_accessible
 from apps.realtime.services import push_to_user
 from apps.sitecontent.selectors import business_emails_enabled, retention_days
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.metrics import record_metric
 from common.outbox import MAX_DELIVERY_ATTEMPTS, is_sending_fresh, stale_sending_before
 
@@ -279,6 +279,8 @@ def deliver_candidate_notification_email(notification_id):
     try:
         subject, text, html, from_email, reply_to = render_notification_email(notification)
         delivered = send_html_email(
+            kind='candidate_notification',
+            priority=EmailPriority.TRANSACTIONAL,
             subject=subject,
             text=text,
             html=html,

@@ -31,7 +31,7 @@ from apps.sitecontent.selectors import (
     email_sender,
     render_email,
 )
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path, employer_marketing_path, employer_marketing_url
 from common.vietnam_time import vietnam_now
@@ -364,6 +364,8 @@ def send_review_link_email(link_id, *, reminder=False):
             % {'site': brand['site_name']},
         }
         delivered = send_html_email(
+            kind='review_invitation_reminder' if reminder else 'review_invitation',
+            priority=EmailPriority.BULK if reminder else EmailPriority.TRANSACTIONAL,
             subject=f'{title} · {brand["site_name"]}',
             text=render_email('applications/email/review_invitation.txt', context),
             html=render_email('applications/email/review_invitation.html', context),

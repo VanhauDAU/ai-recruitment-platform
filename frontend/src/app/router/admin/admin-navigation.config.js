@@ -103,6 +103,14 @@ export const ADMIN_NAVIGATION = [
     badgeKeys: ['security_alerts', 'privacy_requests'],
   },
   {
+    // Ngân sách hạn mức và lỗi gửi email; công tắc email vẫn ở Cấu hình > Email.
+    key: 'email',
+    section: 'system',
+    label: m.admin_nav_email(),
+    iconKey: 'email',
+    routeRef: 'emailDelivery',
+  },
+  {
     key: 'settings',
     section: 'system',
     label: m.admin_nav_settings(),

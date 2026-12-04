@@ -14,6 +14,7 @@ from apps.employers.services import (
     update_employer_notification_preference,
 )
 from apps.jobs.models import Job
+from common.email import DeliveryHooks, use_delivery_hooks
 from common.vietnam_time import VIETNAM_TZ, vietnam_now
 
 from ..models import Application
@@ -140,7 +141,8 @@ class RecruiterReminderDigestTests(TestCase):
 
     def test_query_count_stays_flat(self):
         def queries(delivery):
-            with CaptureQueriesContext(connection) as context:
+            # Nhật ký/ngân sách email tốn query theo từng email và có test riêng (common, sitecontent).
+            with use_delivery_hooks(DeliveryHooks()), CaptureQueriesContext(connection) as context:
                 send_recruiter_reminder_digests(now=delivery)
             return len(context)
 

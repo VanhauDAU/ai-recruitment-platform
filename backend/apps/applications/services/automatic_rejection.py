@@ -15,7 +15,7 @@ from apps.employers.selectors import email_company_card
 from apps.employers.services import emit_employer_event
 from apps.jobs.models import Job
 from apps.sitecontent.selectors import business_emails_enabled, email_sender, render_message_email
-from common.email import send_html_email
+from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
 from common.portal_paths import employer_app_path
 
@@ -215,6 +215,8 @@ def send_due_auto_rejection_emails(*, now=None, batch_size=200):
             )
         if business_emails_enabled():
             send_html_email(
+                kind='auto_rejection_result',
+                priority=EmailPriority.TRANSACTIONAL,
                 subject=subject,
                 text=text,
                 html=html,
