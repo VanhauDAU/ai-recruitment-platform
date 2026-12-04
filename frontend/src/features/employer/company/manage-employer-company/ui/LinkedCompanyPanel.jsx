@@ -11,6 +11,7 @@ import { Alert, Avatar, Badge, Button, DescriptionList, Lightbox, SkeletonText, 
 import { Panel } from '@/shared/ui/layout'
 import RichContent from '@/shared/ui/rich-text/RichContent'
 import { documentLabel } from '../model/company-documents'
+import CompanyLeaveSection from './CompanyLeaveSection'
 
 const sizeLabel = (size) => (size ? m.employer_company_size_employees({ size }) : '')
 const listValue = (field, value) => (Array.isArray(value) ? value.map((item) => companyValueLabel(field, item)).join(', ') : value) || ''
@@ -78,7 +79,7 @@ function MyUpdateRequest({ request, onEdit }) {
   )
 }
 
-export default function LinkedCompanyPanel({ profile, request, notice, onEdit }) {
+export default function LinkedCompanyPanel({ profile, request, notice, onEdit, onRefresh }) {
   const company = profile.company
   const [viewing, setViewing] = useState(null)
   const images = (company.images || []).map((image) => ({ src: image.image_url, alt: m.employer_company_image_alt() }))
@@ -169,6 +170,7 @@ export default function LinkedCompanyPanel({ profile, request, notice, onEdit })
           />
         </div>
       </Panel>
+      <CompanyLeaveSection companyName={company.company_name} onLeft={onRefresh} />
       <Lightbox images={images} index={viewing} onIndexChange={setViewing} onClose={() => setViewing(null)} />
     </div>
   )

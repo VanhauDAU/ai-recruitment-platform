@@ -171,7 +171,9 @@ def attach_job_candidate_previews(jobs, *, limit=4):
 
 
 def _employer_jobs(user, *, campaign=None, q=None):
-    queryset = Job.objects.filter(posted_by=user)
+    from apps.employers.models import recruiter_company_ids
+
+    queryset = Job.objects.filter(posted_by=user, company_id__in=recruiter_company_ids(user))
     if campaign:
         queryset = queryset.filter(campaign__public_id=campaign)
     if q := (q or '').strip():
@@ -310,8 +312,14 @@ def employer_job_application_summary(job):
 
 def employer_job_detail_queryset(user):
     """Full form query for one employer-owned job."""
+    from apps.employers.models import recruiter_company_ids
+
     return (
-        with_job_visibility(_with_hold_reason(Job.objects.filter(posted_by=user)))
+        with_job_visibility(
+            _with_hold_reason(
+                Job.objects.filter(posted_by=user, company_id__in=recruiter_company_ids(user))
+            )
+        )
         .select_related('company', 'campaign')
         .prefetch_related(
             'category_assignments__category',

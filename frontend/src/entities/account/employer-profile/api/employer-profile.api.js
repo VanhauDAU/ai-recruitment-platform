@@ -250,6 +250,36 @@ export async function decideCompanyJoinRequest(publicId, decision) {
   return data
 }
 
+export async function getMyCompanyLeaveRequest() {
+  const { data } = await api.get('/employer/company/leave/mine/')
+  return data
+}
+
+export async function requestCompanyLeave(reason = '') {
+  const { data } = await api.post('/employer/company/leave/mine/', reason ? { reason } : {})
+  return data
+}
+
+export async function cancelMyCompanyLeaveRequest() {
+  await api.delete('/employer/company/leave/mine/')
+}
+
+export async function getCompanyLeaveRequests() {
+  const { data } = await api.get('/employer/company/leave-requests/')
+  return data
+}
+
+export async function approveCompanyLeaveRequest(
+  publicId,
+  { resourceAction = 'handover', handoverTo = '' } = {},
+) {
+  const { data } = await api.post(`/employer/company/leave-requests/${encodeURIComponent(publicId)}/approve/`, {
+    resource_action: resourceAction,
+    ...(resourceAction === 'handover' && handoverTo ? { handover_to: handoverTo } : {}),
+  })
+  return data
+}
+
 export async function getCompanyMembers({ signal } = {}) {
   const { data } = await api.get('/employer/company/members/', { signal })
   return data
@@ -265,10 +295,16 @@ export async function handOverCompanyResources(source, target) {
   return data
 }
 
-export async function removeCompanyMember(memberId, reason, handoverTo = '') {
+export async function removeCompanyMember(
+  memberId,
+  reason,
+  handoverTo = '',
+  resourceAction = 'handover',
+) {
   await api.post(`/employer/company/members/${encodeURIComponent(memberId)}/remove/`, {
     reason,
-    ...(handoverTo ? { handover_to: handoverTo } : {}),
+    resource_action: resourceAction,
+    ...(resourceAction === 'handover' && handoverTo ? { handover_to: handoverTo } : {}),
   })
 }
 

@@ -14,11 +14,12 @@ from apps.accounts.tests.factories import make_admin
 from ..models import (
     Company,
     CompanyJoinRequest,
+    CompanyLeaveRequest,
     EmployerCompanyLinkEvent,
     EmployerNotification,
     RecruiterProfile,
 )
-from ..services import company_owners, request_company_join
+from ..services import company_owners, process_due_company_leave_requests, request_company_join
 from .factories import make_verified_representative
 
 User = get_user_model()
@@ -280,38 +281,59 @@ class CompanyMemberManagementTests(APITestCase):
         self.assertFalse(me.data['onboarding']['candidate_dpa_submitted'])
         self.assertFalse(me.data['onboarding']['business_doc_submitted'])
 
-    def test_removal_requires_a_handover_and_never_targets_the_manager(self):
+    def test_removal_never_targets_the_manager_and_supports_handover_or_close(self):
         from apps.jobs.models import Job
 
-        job = Job.objects.create(
+        closed_job = Job.objects.create(
             posted_by=self.member,
             company=self.company,
-            title='Tin',
+            title='Tin đã đóng',
             description='d',
             status=Job.Status.CLOSED,
         )
+        active_job = Job.objects.create(
+            posted_by=self.member,
+            company=self.company,
+            title='Tin đang mở',
+            description='d',
+            status=Job.Status.ACTIVE,
+        )
         manager_profile = RecruiterProfile.objects.get(user=self.manager)
 
-        blocked = self._remove(self.member_profile.public_id)
         self_removal = self._remove(manager_profile.public_id)
-
-        self.assertEqual(blocked.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertEqual(blocked.data['blockers'], ['HANDOVER_REQUIRED'])
         self.assertEqual(self_removal.status_code, status.HTTP_400_BAD_REQUEST)
-        self.member_profile.refresh_from_db()
-        self.assertEqual(self.member_profile.company, self.company)
 
+        # Default resource_action='handover' automatically hands over to the company owner.
+        removed = self._remove(self.member_profile.public_id)
+        self.assertLess(removed.status_code, 300, removed.data)
+        closed_job.refresh_from_db()
+        active_job.refresh_from_db()
+        self.member_profile.refresh_from_db()
+        self.assertEqual(closed_job.posted_by, self.manager)
+        self.assertEqual(active_job.posted_by, self.manager)
+        self.assertEqual(active_job.status, Job.Status.ACTIVE)
+        self.assertIsNone(self.member_profile.company)
+
+        # resource_action='close_open' closes active jobs and keeps history at the company.
+        second = _employer('member2@example.com')
+        second_profile = make_verified_representative(second, company=self.company)
+        second_job = Job.objects.create(
+            posted_by=second,
+            company=self.company,
+            title='Tin đóng khi gỡ',
+            description='d',
+            status=Job.Status.ACTIVE,
+        )
         self.client.force_authenticate(self.manager)
-        removed = self.client.post(
-            reverse('employer-company-member-remove', args=[self.member_profile.public_id]),
-            {'reason': 'Đã nghỉ việc', 'handover_to': manager_profile.public_id},
+        closed_remove = self.client.post(
+            reverse('employer-company-member-remove', args=[second_profile.public_id]),
+            {'reason': 'Nghỉ việc', 'resource_action': 'close_open'},
             format='json',
         )
-        self.assertLess(removed.status_code, 300, removed.data)
-        job.refresh_from_db()
-        self.member_profile.refresh_from_db()
-        self.assertEqual(job.posted_by, self.manager)
-        self.assertIsNone(self.member_profile.company)
+        self.assertLess(closed_remove.status_code, 300, closed_remove.data)
+        second_job.refresh_from_db()
+        self.assertEqual(second_job.status, Job.Status.CLOSED)
+        self.assertEqual(second_job.posted_by, second)
 
 
 class CompanyHandoverTests(APITestCase):
@@ -403,3 +425,244 @@ class CompanyHandoverTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.job.refresh_from_db()
         self.assertEqual(self.job.posted_by, self.leaver)
+
+
+class CompanyLeaveAndIsolationTests(APITestCase):
+    def setUp(self):
+        self.owner = _employer('leave-owner@example.com')
+        self.company_a = Company.objects.create(company_name='Company A', created_by=self.owner)
+        self.owner_profile = make_verified_representative(self.owner, company=self.company_a)
+        self.leaver = _employer('leave-recruiter@example.com')
+        self.leaver_profile = make_verified_representative(self.leaver, company=self.company_a)
+
+    def test_solo_owner_leaves_immediately_and_closes_active_jobs(self):
+        from apps.jobs.models import Job
+
+        solo = _employer('solo@example.com')
+        solo_company = Company.objects.create(company_name='Solo Co', created_by=solo)
+        make_verified_representative(solo, company=solo_company)
+        job = Job.objects.create(
+            posted_by=solo,
+            company=solo_company,
+            title='Solo Active Job',
+            description='d',
+            status=Job.Status.ACTIVE,
+        )
+
+        self.client.force_authenticate(solo)
+        response = self.client.post(
+            reverse('employer-company-leave-mine'),
+            {'reason': 'Đổi công ty mới'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+        self.assertTrue(response.data['completed'])
+        self.assertIsNone(RecruiterProfile.objects.get(user=solo).company)
+        job.refresh_from_db()
+        self.assertEqual(job.status, Job.Status.CLOSED)
+
+    def test_member_leave_request_owner_approval_with_handover(self):
+        from apps.jobs.models import Job
+
+        job = Job.objects.create(
+            posted_by=self.leaver,
+            company=self.company_a,
+            title='Tin cần bàn giao',
+            description='d',
+            status=Job.Status.ACTIVE,
+        )
+        self.client.force_authenticate(self.leaver)
+        created = self.client.post(
+            reverse('employer-company-leave-mine'),
+            {'reason': 'Em chuyển công tác sang đơn vị mới.'},
+            format='json',
+        )
+        self.assertEqual(created.status_code, status.HTTP_200_OK, created.data)
+        self.assertFalse(created.data['completed'])
+        self.assertEqual(created.data['leave_request']['job_count'], 1)
+        leave_id = created.data['leave_request']['public_id']
+        self.assertTrue(
+            EmployerNotification.objects.filter(
+                recipient=self.owner,
+                event_type=EmployerNotification.EventType.COMPANY_LEAVE_REQUESTED,
+            ).exists()
+        )
+
+        # Cancel and re-submit works cleanly.
+        cancelled = self.client.delete(reverse('employer-company-leave-mine'))
+        self.assertEqual(cancelled.status_code, status.HTTP_204_NO_CONTENT)
+        resubmitted = self.client.post(
+            reverse('employer-company-leave-mine'),
+            {'reason': 'Gửi lại yêu cầu rời công ty.'},
+            format='json',
+        )
+        self.assertEqual(resubmitted.status_code, status.HTTP_200_OK, resubmitted.data)
+        leave_id = resubmitted.data['leave_request']['public_id']
+
+        self.client.force_authenticate(self.owner)
+        listed = self.client.get(reverse('employer-company-leave-requests'))
+        self.assertEqual([row['public_id'] for row in listed.data], [leave_id])
+
+        approved = self.client.post(
+            reverse('employer-company-leave-approve', kwargs={'public_id': leave_id}),
+            {'resource_action': 'handover', 'handover_to': self.owner_profile.public_id},
+            format='json',
+        )
+        self.assertEqual(approved.status_code, status.HTTP_200_OK, approved.data)
+        self.leaver_profile.refresh_from_db()
+        job.refresh_from_db()
+        self.assertIsNone(self.leaver_profile.company)
+        self.assertEqual(job.posted_by, self.owner)
+        self.assertEqual(job.status, Job.Status.ACTIVE)
+        self.assertTrue(
+            EmployerCompanyLinkEvent.objects.filter(
+                recruiter=self.leaver_profile,
+                event_type=EmployerCompanyLinkEvent.EventType.MEMBER_LEFT,
+            ).exists()
+        )
+        self.assertTrue(
+            EmployerNotification.objects.filter(
+                recipient=self.leaver,
+                event_type=EmployerNotification.EventType.COMPANY_LEAVE_APPROVED,
+            ).exists()
+        )
+
+    def test_expired_leave_request_auto_completes_after_72_hours(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from apps.jobs.models import Job
+
+        job = Job.objects.create(
+            posted_by=self.leaver,
+            company=self.company_a,
+            title='Tin tự đóng sau 72h',
+            description='d',
+            status=Job.Status.ACTIVE,
+        )
+        self.client.force_authenticate(self.leaver)
+        created = self.client.post(reverse('employer-company-leave-mine'), {}, format='json')
+        leave_id = created.data['leave_request']['public_id']
+        CompanyLeaveRequest.objects.filter(public_id=leave_id).update(
+            auto_approve_at=timezone.now() - timedelta(minutes=5)
+        )
+
+        processed = process_due_company_leave_requests()
+        self.assertEqual(processed, 1)
+        self.leaver_profile.refresh_from_db()
+        job.refresh_from_db()
+        leave = CompanyLeaveRequest.objects.get(public_id=leave_id)
+        self.assertIsNone(self.leaver_profile.company)
+        self.assertEqual(job.status, Job.Status.CLOSED)
+        self.assertEqual(leave.status, CompanyLeaveRequest.Status.AUTO_APPROVED)
+        self.assertTrue(
+            EmployerCompanyLinkEvent.objects.filter(
+                recruiter=self.leaver_profile,
+                event_type=EmployerCompanyLinkEvent.EventType.MEMBER_AUTO_LEFT,
+            ).exists()
+        )
+
+    def test_departed_recruiter_moving_to_company_b_cannot_see_company_a_data(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from apps.applications.selectors import (
+            application_cv_reader_queryset,
+            employer_applications_queryset,
+        )
+        from apps.applications.services import create_application_record
+        from apps.campaigns.models import RecruitmentCampaign
+        from apps.campaigns.selectors import campaign_list_queryset
+        from apps.cv_templates.tests.factories import (
+            fill_cv_for_application,
+            make_published_template,
+        )
+        from apps.cvs.services import create_user_cv
+        from apps.jobs.models import Job
+        from apps.jobs.selectors import employer_job_list_queryset
+        from apps.jobs.tests.factories import open_visibility_window
+        from apps.messaging.domain import Role
+        from apps.messaging.models import Conversation, InterviewAppointment
+        from apps.messaging.selectors import conversations_for, recruiter_interviews_queryset
+
+        candidate = User.objects.create_user(
+            email='candidate-iso@example.com',
+            password='Password@123',
+            role=User.Role.CANDIDATE,
+            email_verified=True,
+            full_name='Ứng viên Isolation',
+        )
+        template, _version = make_published_template('Isolation template')
+        cv = create_user_cv(actor=candidate, title='CV Isolation', template=template)
+        fill_cv_for_application(cv, candidate)
+        old_job = Job.objects.create(
+            posted_by=self.leaver,
+            company=self.company_a,
+            title='Company A Job',
+            description='d',
+            status=Job.Status.ACTIVE,
+            **open_visibility_window(),
+        )
+        old_campaign = RecruitmentCampaign.objects.create(
+            owner=self.leaver_profile,
+            company=self.company_a,
+            name='Company A Campaign',
+            status=RecruitmentCampaign.Status.ACTIVE,
+        )
+        old_application = create_application_record(candidate=candidate, job=old_job, cv=cv)
+        old_conversation = Conversation.objects.create(
+            job=old_job,
+            company=self.company_a,
+            candidate=candidate,
+            origin=Conversation.Origin.APPLICATION,
+        )
+        old_interview = InterviewAppointment.objects.create(
+            conversation=old_conversation,
+            application=old_application,
+            starts_at=timezone.now() + timedelta(days=2),
+            duration_minutes=45,
+            mode=InterviewAppointment.Mode.ONLINE,
+            meeting_url='https://meet.example.com/a',
+            status=InterviewAppointment.Status.ACCEPTED,
+        )
+
+        # Owner removes leaver with close_open so posted_by/recruiter remain self.leaver on Company A.
+        self.client.force_authenticate(self.owner)
+        removed = self.client.post(
+            reverse('employer-company-member-remove', args=[self.leaver_profile.public_id]),
+            {'reason': 'Chuyển sang công ty B', 'resource_action': 'close_open'},
+            format='json',
+        )
+        self.assertEqual(removed.status_code, status.HTTP_204_NO_CONTENT)
+        old_interview.refresh_from_db()
+        self.assertEqual(old_interview.status, InterviewAppointment.Status.CANCELLED)
+
+        # Leaver now links the same RecruiterProfile to Company B as verified owner.
+        company_b = Company.objects.create(company_name='Company B', created_by=self.leaver)
+        RecruiterProfile.objects.filter(pk=self.leaver_profile.pk).update(
+            company=company_b,
+            company_role=RecruiterProfile.CompanyRole.OWNER,
+        )
+        make_verified_representative(self.leaver, company=company_b)
+
+        self.assertEqual(
+            list(employer_job_list_queryset(self.leaver).values_list('pk', flat=True)), []
+        )
+        self.assertEqual(list(campaign_list_queryset(self.leaver).values_list('pk', flat=True)), [])
+        self.assertEqual(
+            list(employer_applications_queryset(self.leaver).values_list('pk', flat=True)), []
+        )
+        self.assertFalse(
+            application_cv_reader_queryset(self.leaver).filter(pk=old_application.pk).exists()
+        )
+        self.assertEqual(
+            list(conversations_for(self.leaver, Role.RECRUITER).values_list('pk', flat=True)),
+            [],
+        )
+        self.assertEqual(
+            list(recruiter_interviews_queryset(self.leaver).values_list('pk', flat=True)), []
+        )
+        self.assertTrue(old_campaign.pk)

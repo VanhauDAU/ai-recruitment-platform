@@ -12,6 +12,8 @@ const api = vi.hoisted(() => ({
     companyUpdateRequestList: (scope) => ['employer', 'company', 'update-requests', { scope }],
     myCompanyJoinRequest: ['employer', 'company-join', 'mine'],
     companyJoinRequests: ['employer', 'company-join', 'requests'],
+    myCompanyLeaveRequest: ['employer', 'company-leave', 'mine'],
+    companyLeaveRequests: ['employer', 'company-leave', 'requests'],
     industries: ['employer', 'industries'],
     companyCatalogs: ['employer', 'company', 'catalogs'],
     companyDirectory: ['employer', 'companies'],
@@ -36,6 +38,10 @@ const api = vi.hoisted(() => ({
   cancelMyCompanyJoinRequest: vi.fn(),
   getCompanyJoinRequests: vi.fn(),
   decideCompanyJoinRequest: vi.fn(),
+  getMyCompanyLeaveRequest: vi.fn(),
+  requestCompanyLeave: vi.fn(),
+  cancelMyCompanyLeaveRequest: vi.fn(),
+  getCompanyLeaveRequests: vi.fn(),
 }))
 
 vi.mock('@/entities/account/employer-profile', async (importOriginal) => ({
@@ -64,6 +70,8 @@ describe('EmployerCompanySettings', () => {
     api.getEmployerProfile.mockResolvedValue({ onboarding: { company_linked: false, phone_verified: true } })
     api.getMyCompanyJoinRequest.mockResolvedValue(null)
     api.getCompanyJoinRequests.mockResolvedValue([])
+    api.getMyCompanyLeaveRequest.mockResolvedValue(null)
+    api.getCompanyLeaveRequests.mockResolvedValue([])
     api.getEmployerIndustries.mockResolvedValue([{ id: 1, name: 'IT - Phần mềm' }])
     api.getEmployerCompanyCatalogs.mockResolvedValue({
       business_types: [{ value: 'enterprise', label: 'Doanh nghiệp' }],

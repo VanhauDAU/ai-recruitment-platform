@@ -434,15 +434,35 @@ def enqueue_close_application_rounds(application_id, delay):
 
 
 @transaction.atomic
-def release_departed_member(user, company_id, now=None):
-    """NTD rời công ty: thu hồi link chấm còn hạn gửi tới email của họ ở công ty đó."""
+def release_departed_member(user, company_id, *, cancel_organized_rounds=False, now=None):
+    """NTD rời công ty: thu hồi link chấm còn hạn ở công ty đó; nếu các tin của họ không được
+    bàn giao cho người khác thì hủy luôn các vòng phỏng vấn chưa diễn ra của các tin đó."""
     now = now or timezone.now()
     email = (user.email or '').lower()
-    if not email:
-        return 0
-    return ApplicationReviewLink.objects.filter(
-        email=email,
-        application__job__company_id=company_id,
-        revoked_at__isnull=True,
-        expires_at__gt=now,
-    ).update(revoked_at=now)
+    revoked = 0
+    if email:
+        revoked = ApplicationReviewLink.objects.filter(
+            email=email,
+            application__job__company_id=company_id,
+            revoked_at__isnull=True,
+            expires_at__gt=now,
+        ).update(revoked_at=now)
+    if cancel_organized_rounds:
+        rounds = [
+            item
+            for item in InterviewAppointment.objects.select_for_update(of=('self',))
+            .select_related('conversation__job', 'conversation__candidate', 'application')
+            .filter(
+                conversation__company_id=company_id,
+                conversation__job__posted_by=user,
+                status__in=LIVE,
+            )
+            .order_by('starts_at')
+            if item.ends_at > now
+        ]
+        note = str(
+            _('Người phụ trách tuyển dụng đã thay đổi; công ty sẽ liên hệ đặt lại lịch nếu cần.')
+        )
+        for interview in rounds:
+            _cancel_round(interview, interview.conversation, actor_role=Role.RECRUITER, note=note)
+    return revoked

@@ -14506,6 +14506,114 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/employer/company/leave-requests/:
+    get:
+      operationId: employer_company_leave_requests_list
+      summary: Yêu cầu rời công ty đang chờ quản lý công ty duyệt
+      tags:
+      - employer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CompanyLeaveRequest'
+          description: ''
+  /api/employer/company/leave-requests/{public_id}/approve/:
+    post:
+      operationId: employer_company_leave_requests_approve_create
+      summary: Quản lý công ty duyệt yêu cầu rời công ty (kèm giao lại tin hoặc tự
+        đóng tin mở)
+      parameters:
+      - in: path
+        name: public_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - employer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyLeaveApproveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CompanyLeaveApproveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CompanyLeaveApproveRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyLeaveRequest'
+          description: ''
+  /api/employer/company/leave/mine/:
+    get:
+      operationId: employer_company_leave_mine_retrieve
+      description: 'Yêu cầu rời công ty của chính NTD: xem trạng thái, gửi yêu cầu
+        mới hoặc hủy yêu cầu.'
+      summary: Yêu cầu rời công ty đang chờ duyệt của tôi
+      tags:
+      - employer
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyLeaveRequest'
+          description: ''
+    post:
+      operationId: employer_company_leave_mine_create
+      description: 'Yêu cầu rời công ty của chính NTD: xem trạng thái, gửi yêu cầu
+        mới hoặc hủy yêu cầu.'
+      summary: Gửi yêu cầu rời công ty (hoàn tất ngay nếu công ty 1 người hoặc không
+        còn Owner)
+      tags:
+      - employer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyLeaveCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CompanyLeaveCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CompanyLeaveCreateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+    delete:
+      operationId: employer_company_leave_mine_destroy
+      description: 'Yêu cầu rời công ty của chính NTD: xem trạng thái, gửi yêu cầu
+        mới hoặc hủy yêu cầu.'
+      summary: Hủy yêu cầu rời công ty đang chờ duyệt
+      tags:
+      - employer
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/employer/company/logo/:
     post:
       operationId: employer_company_logo_create
@@ -14569,8 +14677,8 @@ paths:
       operationId: employer_company_members_remove_create
       description: The manager removes a member; jobs the member still holds go to
         ``handover_to``.
-      summary: Gỡ thành viên khỏi công ty (bàn giao tin, hồ sơ, lịch phỏng vấn nếu
-        còn)
+      summary: Gỡ thành viên khỏi công ty (giao lại công việc hoặc tự đóng các tin
+        đang chạy)
       parameters:
       - in: path
         name: member_id
@@ -29561,6 +29669,106 @@ components:
         * `approved` - Đã duyệt
         * `rejected` - Từ chối
         * `cancelled` - Đã hủy
+    CompanyLeaveApproveRequest:
+      type: object
+      properties:
+        resource_action:
+          allOf:
+          - $ref: '#/components/schemas/ResourceActionEnum'
+          default: handover
+        handover_to:
+          type: string
+    CompanyLeaveCreateRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+    CompanyLeaveRequest:
+      type: object
+      properties:
+        public_id:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/CompanyLeaveStatusEnum'
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+        company_public_id:
+          type: string
+          readOnly: true
+        company_name:
+          type: string
+          readOnly: true
+        member_id:
+          type: string
+          readOnly: true
+        requester_name:
+          type: string
+          readOnly: true
+        requester_email:
+          type: string
+          format: email
+          readOnly: true
+        requester_position:
+          type: string
+          readOnly: true
+        job_count:
+          type: integer
+          readOnly: true
+          default: 0
+        active_job_count:
+          type: integer
+          readOnly: true
+          default: 0
+        open_campaign_count:
+          type: integer
+          readOnly: true
+          default: 0
+        auto_approve_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        decided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - active_job_count
+      - auto_approve_at
+      - company_name
+      - company_public_id
+      - created_at
+      - decided_at
+      - job_count
+      - member_id
+      - open_campaign_count
+      - public_id
+      - reason
+      - requester_email
+      - requester_name
+      - requester_position
+      - status
+    CompanyLeaveStatusEnum:
+      enum:
+      - pending
+      - approved
+      - auto_approved
+      - cancelled
+      type: string
+      description: |-
+        * `pending` - Chờ duyệt
+        * `approved` - Đã duyệt
+        * `auto_approved` - Tự động hoàn tất
+        * `cancelled` - Đã hủy
     CompanyMember:
       type: object
       description: One member as the company manager sees and manages it.
@@ -29673,6 +29881,10 @@ components:
         reason:
           type: string
           minLength: 1
+        resource_action:
+          allOf:
+          - $ref: '#/components/schemas/ResourceActionEnum'
+          default: handover
         handover_to:
           type: string
       required:
@@ -33729,6 +33941,8 @@ components:
       - company_join_requested
       - company_join_approved
       - company_join_rejected
+      - company_leave_requested
+      - company_leave_approved
       - company_ownership_changed
       - jobs_handed_over
       - application_review_submitted
@@ -33773,6 +33987,8 @@ components:
         * `company_join_requested` - Có yêu cầu tham gia công ty
         * `company_join_approved` - Yêu cầu tham gia công ty đã được duyệt
         * `company_join_rejected` - Yêu cầu tham gia công ty bị từ chối
+        * `company_leave_requested` - Có yêu cầu rời công ty
+        * `company_leave_approved` - Đã hoàn tất rời công ty
         * `company_ownership_changed` - Quyền quản lý công ty đã thay đổi
         * `jobs_handed_over` - Tin tuyển dụng được giao lại
         * `application_review_submitted` - Có đánh giá mới cho hồ sơ ứng viên
@@ -42498,6 +42714,14 @@ components:
         * `pending` - Chờ xử lý
         * `upheld` - Xác nhận vi phạm
         * `dismissed` - Bác bỏ
+    ResourceActionEnum:
+      enum:
+      - handover
+      - close_open
+      type: string
+      description: |-
+        * `handover` - handover
+        * `close_open` - close_open
     ReviewContact:
       type: object
       properties:

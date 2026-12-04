@@ -130,7 +130,12 @@ _COMPANY_UPDATE_TONES = {
     'changes_requested': WARNING,
     'rejected': DANGER,
 }
-_COMPANY_LINK_TONES = {'admin_unlinked': WARNING, 'member_removed': WARNING}
+_COMPANY_LINK_TONES = {
+    'admin_unlinked': WARNING,
+    'member_removed': WARNING,
+    'member_left': WARNING,
+    'member_auto_left': WARNING,
+}
 DECISION_LABELS = {
     'approved': gettext_lazy('Đạt'),
     'changes_requested': gettext_lazy('Cần bổ sung'),
@@ -147,6 +152,7 @@ EMPLOYER_ACTIVITY_DUPLICATES = frozenset(
         'document_changes_requested',
         'document_rejected',
         'company_link_removed',
+        'company_leave_approved',
         'company_ownership_changed',
     }
 )
@@ -155,6 +161,8 @@ EMPLOYER_ACTIVITY_COMPANY_EVENTS = frozenset(
         'company_join_requested',
         'company_join_approved',
         'company_join_rejected',
+        'company_leave_requested',
+        'company_leave_approved',
         'company_page_editor_granted',
         'company_page_editor_revoked',
         'company_content_reverted',

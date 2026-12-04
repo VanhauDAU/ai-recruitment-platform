@@ -11,17 +11,22 @@ from common.api.throttling import WriteScopedRateThrottle, with_default_throttle
 
 from ...selectors import (
     company_join_requests_for_owner,
+    company_leave_requests_for_owner,
     company_members_queryset,
     former_company_members_queryset,
     pending_company_join_request,
+    pending_company_leave_request,
 )
 from ...services import (
     CompanyUnlinkError,
+    approve_company_leave,
     cancel_company_join,
+    cancel_company_leave,
     decide_company_join,
     hand_over_recruiter_resources,
     remove_company_member,
     request_company_join,
+    request_company_leave,
     transfer_company_ownership,
 )
 from ..permissions import caller_can_decide_join_requests, require_company_manager
@@ -29,7 +34,10 @@ from ..serializers.company_members import (
     CompanyMemberSerializer,
     FormerCompanyMemberSerializer,
 )
-from ..serializers.join_requests import CompanyJoinRequestSerializer
+from ..serializers.join_requests import (
+    CompanyJoinRequestSerializer,
+    CompanyLeaveRequestSerializer,
+)
 
 
 class JoinCompanyView(APIView):
@@ -175,11 +183,14 @@ class CompanyMemberRemoveView(APIView):
     permission_classes = [IsEmployer]
 
     @extend_schema(
-        summary='Gỡ thành viên khỏi công ty (bàn giao tin, hồ sơ, lịch phỏng vấn nếu còn)',
+        summary='Gỡ thành viên khỏi công ty (giao lại công việc hoặc tự đóng các tin đang chạy)',
         request=inline_serializer(
             'CompanyMemberRemove',
             fields={
                 'reason': serializers.CharField(),
+                'resource_action': serializers.ChoiceField(
+                    choices=['handover', 'close_open'], required=False, default='handover'
+                ),
                 'handover_to': serializers.CharField(required=False, allow_blank=True),
             },
         ),
@@ -187,12 +198,16 @@ class CompanyMemberRemoveView(APIView):
         tags=['employer'],
     )
     def post(self, request, member_id):
+        resource_action = str(request.data.get('resource_action') or 'handover')
+        if resource_action not in {'handover', 'close_open'}:
+            raise ValidationError({'resource_action': _('Phương án xử lý tin không hợp lệ.')})
         try:
             remove_company_member(
                 request.user,
                 member_id,
                 reason=request.data.get('reason', ''),
                 handover_to=str(request.data.get('handover_to') or ''),
+                resource_action=resource_action,
             )
         except CompanyUnlinkError as error:
             raise ValidationError(
@@ -243,3 +258,99 @@ class CompanyHandoverView(APIView):
             target_id=request.data.get('target', ''),
         )
         return Response(result)
+
+
+class MyCompanyLeaveRequestView(APIView):
+    """Yêu cầu rời công ty của chính NTD: xem trạng thái, gửi yêu cầu mới hoặc hủy yêu cầu."""
+
+    permission_classes = [IsEmployer]
+
+    @extend_schema(
+        summary='Yêu cầu rời công ty đang chờ duyệt của tôi',
+        responses={200: CompanyLeaveRequestSerializer(allow_null=True)},
+        tags=['employer'],
+    )
+    def get(self, request):
+        pending = pending_company_leave_request(request.user)
+        return Response(CompanyLeaveRequestSerializer(pending).data if pending else None)
+
+    @extend_schema(
+        summary='Gửi yêu cầu rời công ty (hoàn tất ngay nếu công ty 1 người hoặc không còn Owner)',
+        request=inline_serializer(
+            'CompanyLeaveCreate',
+            fields={
+                'reason': serializers.CharField(required=False, allow_blank=True, max_length=500),
+            },
+        ),
+        responses={200: OpenApiTypes.OBJECT},
+        tags=['employer'],
+    )
+    def post(self, request):
+        try:
+            leave_request, completed_now = request_company_leave(
+                request.user, reason=str(request.data.get('reason') or '')[:500]
+            )
+        except CompanyUnlinkError as error:
+            raise ValidationError(
+                {'code': error.code, 'detail': error.message, 'blockers': list(error.blockers)}
+            ) from error
+        annotated = None if completed_now else pending_company_leave_request(request.user)
+        return Response(
+            {
+                'completed': completed_now,
+                'leave_request': CompanyLeaveRequestSerializer(annotated or leave_request).data,
+            }
+        )
+
+    @extend_schema(
+        summary='Hủy yêu cầu rời công ty đang chờ duyệt', responses={204: None}, tags=['employer']
+    )
+    def delete(self, request):
+        cancel_company_leave(request.user)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@extend_schema_view(
+    get=extend_schema(
+        summary='Yêu cầu rời công ty đang chờ quản lý công ty duyệt',
+        responses={200: CompanyLeaveRequestSerializer(many=True)},
+        tags=['employer'],
+    )
+)
+class CompanyLeaveRequestListView(generics.ListAPIView):
+    permission_classes = [IsEmployer]
+    serializer_class = CompanyLeaveRequestSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        return company_leave_requests_for_owner(self.request.user)
+
+
+class CompanyLeaveRequestApproveView(APIView):
+    permission_classes = [IsEmployer]
+
+    @extend_schema(
+        summary='Quản lý công ty duyệt yêu cầu rời công ty (kèm giao lại tin hoặc tự đóng tin mở)',
+        request=inline_serializer(
+            'CompanyLeaveApprove',
+            fields={
+                'resource_action': serializers.ChoiceField(
+                    choices=['handover', 'close_open'], required=False, default='handover'
+                ),
+                'handover_to': serializers.CharField(required=False, allow_blank=True),
+            },
+        ),
+        responses={200: CompanyLeaveRequestSerializer},
+        tags=['employer'],
+    )
+    def post(self, request, public_id):
+        resource_action = str(request.data.get('resource_action') or 'handover')
+        if resource_action not in {'handover', 'close_open'}:
+            raise ValidationError({'resource_action': _('Phương án xử lý tin không hợp lệ.')})
+        leave_request = approve_company_leave(
+            request.user,
+            public_id,
+            resource_action=resource_action,
+            handover_to=str(request.data.get('handover_to') or ''),
+        )
+        return Response(CompanyLeaveRequestSerializer(leave_request).data)

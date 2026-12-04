@@ -11,6 +11,7 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from apps.applications.models import ApplicationReview, ApplicationReviewLink
+from apps.employers.models import recruiter_company_ids
 from common.vietnam_time import vietnam_day_start, vietnam_today
 
 from ..domain import InterviewAccess
@@ -72,7 +73,10 @@ def recruiter_interviews_queryset(user, *, scope=CalendarScope.MINE):
         company_id, _is_owner = recruiter_company_role(user)
         if company_id is not None:
             return queryset.filter(conversation__company_id=company_id)
-    return queryset.filter(conversation__job__posted_by=user)
+    return queryset.filter(
+        conversation__job__posted_by=user,
+        conversation__company_id__in=recruiter_company_ids(user),
+    )
 
 
 def interview_review_board(interview, viewer, access):

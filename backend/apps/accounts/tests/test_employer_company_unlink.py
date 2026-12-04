@@ -197,6 +197,75 @@ class EmployerCompanyUnlinkApiTests(APITestCase):
         self.assertEqual(owner_with_members.data['blockers'], ['COMPANY_OWNER_WITH_MEMBERS'])
         self.assertEqual(owner_with_members.data['impact_token'], '')
 
+    def test_jobs_and_campaigns_do_not_block_and_auto_resolve_on_unlink(self):
+        from apps.campaigns.models import RecruitmentCampaign
+        from apps.employers.tests.factories import make_verified_representative
+        from apps.jobs.models import Job
+
+        owner_profile = make_verified_representative(self.company_owner, company=self.company)
+        active_job = Job.objects.create(
+            posted_by=self.employer,
+            company=self.company,
+            title='Backend Engineer',
+            description='Mô tả',
+            status=Job.Status.ACTIVE,
+        )
+        closed_job = Job.objects.create(
+            posted_by=self.employer,
+            company=self.company,
+            title='QA Engineer',
+            description='Mô tả',
+            status=Job.Status.CLOSED,
+        )
+        campaign = RecruitmentCampaign.objects.create(
+            owner=self.recruiter,
+            company=self.company,
+            name='Chiến dịch Q4',
+            status=RecruitmentCampaign.Status.ACTIVE,
+        )
+
+        preview = self.preview()
+        self.assertEqual(preview.data['blockers'], [])
+        self.assertEqual(preview.data['resource_resolution'], 'handover_to_owner')
+        response = self.confirm(preview)
+        self.assertEqual(response.status_code, status.HTTP_200_OK, response.data)
+
+        active_job.refresh_from_db()
+        closed_job.refresh_from_db()
+        campaign.refresh_from_db()
+        self.assertEqual(active_job.posted_by, self.company_owner)
+        self.assertEqual(active_job.status, Job.Status.ACTIVE)
+        self.assertEqual(closed_job.posted_by, self.company_owner)
+        self.assertEqual(campaign.owner, owner_profile)
+
+        # Solo owner without other members auto-closes open resources on unlink.
+        owner_preview = self.client.post(
+            reverse(
+                'admin-account-company-unlink-impact',
+                kwargs={'public_id': self.company_owner.public_id},
+            ),
+            {'reason': 'Đóng công ty cũ.'},
+            format='json',
+        )
+        self.assertEqual(owner_preview.data['blockers'], [])
+        self.assertEqual(owner_preview.data['resource_resolution'], 'close_open')
+        owner_confirm = self.client.post(
+            reverse(
+                'admin-account-unlink-company',
+                kwargs={'public_id': self.company_owner.public_id},
+            ),
+            {
+                'reason': 'Đóng công ty cũ.',
+                'impact_token': owner_preview.data['impact_token'],
+            },
+            format='json',
+        )
+        self.assertEqual(owner_confirm.status_code, status.HTTP_200_OK, owner_confirm.data)
+        active_job.refresh_from_db()
+        campaign.refresh_from_db()
+        self.assertEqual(active_job.status, Job.Status.CLOSED)
+        self.assertIn(campaign.status, RecruitmentCampaign.TERMINAL_STATUSES)
+
     def test_new_business_data_after_preview_makes_confirmation_stale(self):
         preview = self.preview()
         CompanyUpdateRequest.objects.create(

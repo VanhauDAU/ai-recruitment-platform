@@ -15,6 +15,6 @@ def close_rounds_after_decision(sender, application, delay, **kwargs):
 
 
 @receiver(recruiter_left_company)
-def release_member_from_rounds(sender, user, company_id, **kwargs):
+def release_member_from_rounds(sender, user, company_id, cancel_organized_rounds=False, **kwargs):
     """Người rời công ty không còn phỏng vấn hay chấm hồ sơ của công ty."""
-    release_departed_member(user, company_id)
+    release_departed_member(user, company_id, cancel_organized_rounds=cancel_organized_rounds)

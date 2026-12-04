@@ -2,6 +2,7 @@
 
 from django.db.models import Exists, OuterRef, Q
 
+from apps.employers.models import recruiter_company_ids
 from apps.jobs.models import Job
 from apps.jobs.selectors import job_similarity_scores, publicly_available_job_filter
 
@@ -20,6 +21,8 @@ def recruiter_talent_pool_queryset(recruiter, *, q='', tag=''):
     queryset = (
         TalentPoolEntry.objects.filter(
             TalentPoolEntry.active_q(),
+            Q(source_application__isnull=True)
+            | Q(source_application__job__company_id__in=recruiter_company_ids(recruiter)),
             recruiter=recruiter,
         )
         .select_related('candidate', 'source_application__job')
@@ -39,7 +42,9 @@ def recruiter_talent_pool_queryset(recruiter, *, q='', tag=''):
 
 def recruiter_talent_pool_jobs_queryset(recruiter, *, public_only=False):
     """Jobs the recruiter posted: match suggestions to any, invite only to public ones."""
-    jobs = Job.objects.select_related('company').filter(posted_by=recruiter)
+    jobs = Job.objects.select_related('company').filter(
+        posted_by=recruiter, company_id__in=recruiter_company_ids(recruiter)
+    )
     if public_only:
         jobs = jobs.filter(publicly_available_job_filter())
     return jobs
@@ -71,7 +76,9 @@ def recruiter_connection_invitations_queryset(
     đi theo. Lọc ngày theo ngày gửi ở múi giờ hệ thống.
     """
     queryset = (
-        CandidateSearchInvitation.objects.filter(job__posted_by=recruiter)
+        CandidateSearchInvitation.objects.filter(
+            job__posted_by=recruiter, job__company_id__in=recruiter_company_ids(recruiter)
+        )
         .select_related('job__campaign')
         .order_by('-invited_at', '-id')
     )

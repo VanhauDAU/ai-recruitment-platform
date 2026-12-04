@@ -17,6 +17,8 @@ from ..views import (
     CompanyHandoverView,
     CompanyJoinRequestDecisionView,
     CompanyJoinRequestListView,
+    CompanyLeaveRequestApproveView,
+    CompanyLeaveRequestListView,
     CompanyLogoUploadView,
     CompanyMemberListView,
     CompanyMemberRemoveView,
@@ -41,6 +43,7 @@ from ..views import (
     IndustryListView,
     JoinCompanyView,
     MyCompanyJoinRequestView,
+    MyCompanyLeaveRequestView,
     MyCompanyView,
     PhoneChallengeView,
     RecruiterMeView,
@@ -110,6 +113,21 @@ urlpatterns = [
         'company/join-requests/<str:public_id>/<str:decision>/',
         CompanyJoinRequestDecisionView.as_view(),
         name='employer-company-join-decision',
+    ),
+    path(
+        'company/leave/mine/',
+        MyCompanyLeaveRequestView.as_view(),
+        name='employer-company-leave-mine',
+    ),
+    path(
+        'company/leave-requests/',
+        CompanyLeaveRequestListView.as_view(),
+        name='employer-company-leave-requests',
+    ),
+    path(
+        'company/leave-requests/<str:public_id>/approve/',
+        CompanyLeaveRequestApproveView.as_view(),
+        name='employer-company-leave-approve',
     ),
     path('company/members/', CompanyMemberListView.as_view(), name='employer-company-members'),
     path(

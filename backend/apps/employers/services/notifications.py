@@ -151,6 +151,14 @@ EVENT_PRESENTATION = {
         gettext_lazy('Yêu cầu tham gia công ty bị từ chối'),
         COMPANY_PATH,
     ),
+    EmployerNotification.EventType.COMPANY_LEAVE_REQUESTED: (
+        gettext_lazy('Có yêu cầu rời công ty'),
+        COMPANY_MEMBERS_PATH,
+    ),
+    EmployerNotification.EventType.COMPANY_LEAVE_APPROVED: (
+        gettext_lazy('Đã hoàn tất rời công ty'),
+        COMPANY_PATH,
+    ),
     EmployerNotification.EventType.COMPANY_OWNERSHIP_CHANGED: (
         gettext_lazy('Quyền quản lý công ty đã thay đổi'),
         COMPANY_MEMBERS_PATH,

@@ -51,6 +51,7 @@ CELERY_TASK_ROUTES = {
     'apps.employers.tasks.phone_review.*': {'queue': 'auth-sms'},
     'apps.employers.tasks.tax_lookup.*': {'queue': 'default'},
     'apps.employers.tasks.domain_claims.*': {'queue': 'default'},
+    'apps.employers.tasks.company_leave.*': {'queue': 'default'},
     'apps.campaigns.tasks.render_campaign_report_pdf': {'queue': 'cv-export'},
     'apps.messaging.tasks.render_interview_schedule_pdf': {'queue': 'cv-export'},
     'apps.campaigns.tasks.*': {'queue': 'default'},
@@ -193,6 +194,10 @@ CELERY_BEAT_SCHEDULE = {
     'dispatch-pending-employer-verification-notifications': {
         'task': 'apps.employers.tasks.verification_notification.dispatch_pending_employer_verification_notifications',
         **_every(60),
+    },
+    'process-due-company-leave-requests': {
+        'task': 'apps.employers.tasks.company_leave.process_due_company_leave_requests',
+        **_every(900),
     },
     'run-campaign-schedule': {
         'task': 'apps.campaigns.tasks.run_campaign_schedule',

@@ -265,6 +265,9 @@ msgstr "The candidate withdrew the application."
 msgid "Hồ sơ đã có kết quả."
 msgstr "The application has been decided."
 
+msgid "Người phụ trách tuyển dụng đã thay đổi; công ty sẽ liên hệ đặt lại lịch nếu cần."
+msgstr "The hiring owner has changed; the company will reach out to reschedule if needed."
+
 msgid "Hãy nhập link họp trực tuyến."
 msgstr "Enter the online meeting link."
 
