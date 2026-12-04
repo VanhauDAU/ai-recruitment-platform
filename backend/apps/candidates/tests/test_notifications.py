@@ -112,6 +112,8 @@ class CandidateNotificationServiceTests(TestCase):
 
     @override_settings(EMAIL_FROM_ADDRESS='no-reply@procv.site')
     def test_recruiter_notice_is_sent_under_a_legally_represented_company(self):
+        # Mỗi thông báo một email riêng, không giãn cách: chỉ kiểm người gửi.
+        SiteSetting.objects.create(key='candidate_notification_email_cooldown_hours', value=0)
         verified = make_company(make_employer('owner-a@example.com'), name='Panda')
         add_recruiter(verified)
         unverified = make_company(make_employer('owner-b@example.com'), name='Ngân hàng X')
@@ -183,6 +185,54 @@ class CandidateNotificationServiceTests(TestCase):
 
         self.assertEqual(result, {'released': 1, 'emails': 1})
         self.assertEqual(len(mail.outbox), 1)
+
+    def test_updates_within_the_cooldown_are_bundled_into_one_email(self):
+        first = self.emit('a', event=Event.APPLICATION_VIEWED)
+        dispatch_candidate_notifications()
+        self.emit('b', event=Event.APPLICATION_SHORTLISTED)
+        self.emit('c', event=Event.APPLICATION_ACCEPTED)
+
+        dispatch_candidate_notifications()
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(
+            pending_candidate_notification_email_ids(now=timezone.now() + timedelta(hours=1)), []
+        )
+
+        # Hết giãn cách: lượt quét gửi một email gom cả hai.
+        CandidateNotification.objects.filter(pk=first.pk).update(
+            email_started_at=timezone.now() - timedelta(hours=3, minutes=1)
+        )
+        self.assertEqual(dispatch_candidate_notifications(), {'released': 0, 'emails': 1})
+
+        self.assertEqual(len(mail.outbox), 2)
+        digest = mail.outbox[1]
+        self.assertIn('2 cập nhật mới', digest.subject)
+        self.assertIn('Hồ sơ của bạn được đánh giá phù hợp', digest.body)
+        self.assertIn('Chúc mừng, bạn đã trúng tuyển', digest.body)
+        self.assertEqual(digest.from_email.split(' <')[0], 'ProCV')
+        self.assertFalse(CandidateNotification.objects.exclude(email_status=Email.SENT).exists())
+
+    def test_interview_notices_skip_the_cooldown_and_go_alone(self):
+        self.emit('a')
+        dispatch_candidate_notifications()
+        self.emit('b', event=Event.APPLICATION_VIEWED)
+        self.emit('i', event=Event.INTERVIEW_SCHEDULED)
+
+        dispatch_candidate_notifications()
+
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertIn('mời bạn phỏng vấn', mail.outbox[1].subject)
+        self.assertEqual(
+            CandidateNotification.objects.get(dedupe_key='b').email_status, Email.PENDING
+        )
+
+    def test_notice_read_on_the_website_before_its_email_is_not_emailed(self):
+        notice = self.emit()
+        release_due_candidate_notifications()
+        CandidateNotification.objects.filter(pk=notice.pk).update(read_at=timezone.now())
+
+        self.assertEqual(deliver_candidate_notification_email(notice.pk), Email.SKIPPED)
+        self.assertEqual(mail.outbox, [])
 
     def test_purge_respects_retention(self):
         notice = self.emit()

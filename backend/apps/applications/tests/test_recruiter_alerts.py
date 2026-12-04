@@ -4,7 +4,9 @@ from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.core import mail
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -18,7 +20,7 @@ from apps.jobs.tests.factories import open_visibility_window
 from apps.sitecontent.models import SiteSetting
 
 from ..models import Application, ApplicationStatusHistory
-from ..services import create_application_record
+from ..services import create_application_record, send_new_application_emails
 
 
 class NewApplicationAlertFixture:
@@ -118,6 +120,100 @@ class NewApplicationAlertTests(NewApplicationAlertFixture, TestCase):
             application=Application.objects.get(), to_status=Application.Status.REJECTED
         )
         self.apply()
+
+
+class NewApplicationBatchingTests(NewApplicationAlertFixture, TestCase):
+    """Hồ sơ đầu báo ngay; hồ sơ đến trong giãn cách gom một email theo tin."""
+
+    def setUp(self):
+        super().setUp()
+        self.jobs = [self.job, *(self.another_job(f'Batch Job {index}') for index in (2, 3))]
+
+    def another_job(self, title, posted_by=None):
+        posted_by = posted_by or self.employer
+        return Job.objects.create(
+            posted_by=posted_by,
+            company=posted_by.recruiter_profile.company,
+            title=title,
+            description='d',
+            status=Job.Status.ACTIVE,
+            **open_visibility_window(),
+        )
+
+    def apply_to(self, job):
+        with self.captureOnCommitCallbacks(execute=True):
+            return create_application_record(candidate=self.candidate, job=job, cv=self.cv)
+
+    def after_cooldown(self):
+        return timezone.now() + timedelta(hours=3, minutes=1)
+
+    def test_applications_within_the_cooldown_are_bundled_by_job(self):
+        for job in self.jobs:
+            self.apply_to(job)
+        self.assertEqual(len(self.recruiter_mail()), 1)
+        self.assertEqual(send_new_application_emails(), 0)
+
+        self.assertEqual(send_new_application_emails(now=self.after_cooldown()), 1)
+        self.assertEqual(send_new_application_emails(now=self.after_cooldown()), 0)
+
+        digest = self.recruiter_mail()[1]
+        self.assertIn('2 hồ sơ ứng tuyển mới', digest.subject)
+        self.assertNotIn('QA Engineer', digest.body)
+        for job in self.jobs[1:]:
+            self.assertIn(job.title, digest.body)
+            self.assertIn(f'job={job.public_id}', digest.alternatives[0][0])
+        self.assertNotIn('Bí Mật Tên', digest.body + digest.alternatives[0][0])
+
+    def test_read_bell_is_not_emailed(self):
+        self.apply_to(self.jobs[0])
+        self.apply_to(self.jobs[1])
+        EmployerNotification.objects.update(read_at=timezone.now())
+
+        self.assertEqual(send_new_application_emails(now=self.after_cooldown()), 0)
+        self.assertEqual(len(self.recruiter_mail()), 1)
+
+    def test_cooldown_zero_still_sends_each_application_once(self):
+        SiteSetting.objects.create(key='new_application_email_cooldown_hours', value=0)
+        self.apply_to(self.jobs[0])
+        self.apply_to(self.jobs[1])
+        later = timezone.now() + timedelta(minutes=5)
+
+        self.assertEqual(send_new_application_emails(now=later), 1)
+        self.assertEqual(send_new_application_emails(now=later), 0)
+        self.assertEqual(len(self.recruiter_mail()), 2)
+        self.assertIn('Batch Job 2', self.recruiter_mail()[1].subject)
+
+    def test_sweep_query_count_stays_flat(self):
+        def sweep():
+            with CaptureQueriesContext(connection) as context:
+                send_new_application_emails(now=self.after_cooldown())
+            # Bỏ cấu hình và nhật ký gửi (mỗi email một dòng): chỉ đếm truy vấn của luồng gom.
+            return sum('sitecontent_' not in query['sql'] for query in context.captured_queries)
+
+        def apply_quietly(jobs):
+            switch = SiteSetting.objects.get_or_create(key='email_notify_new_application')[0]
+            switch.value = False
+            switch.save()
+            for job in jobs:
+                self.apply_to(job)
+            switch.value = True
+            switch.save()
+
+        apply_quietly(self.jobs[:2])
+        one_recruiter = sweep()
+        # Lượt sau: hai NTD, mỗi người hai hồ sơ mới.
+        EmployerNotificationPreference.objects.update(new_application_emailed_at=None)
+        other = get_user_model().objects.create_user(
+            email='alert-other@example.com', password='password', role='employer'
+        )
+        make_employer_ready(other, candidate_data=True)
+        apply_quietly(
+            [self.jobs[2], *(self.another_job(f'Other {index}', other) for index in (1, 2))]
+        )
+        two_recruiters = sweep()
+
+        self.assertEqual(len(self.recruiter_mail()), 3)
+        self.assertEqual(two_recruiters, one_recruiter)
 
 
 class RecruiterAlertLanguageTests(NewApplicationAlertFixture, TestCase):

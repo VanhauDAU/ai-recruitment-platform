@@ -1,0 +1,16 @@
+{% extends "emails/base.html" %}
+{% block body %}
+  <h1 style="margin:0 0 16px;font-size:20px;line-height:28px;font-weight:700;color:#111827">{{ title }}</h1>
+  <p style="margin:0 0 14px">Xin chào <strong>{{ candidate_name }}</strong>,</p>
+  <p style="margin:0">Đây là các cập nhật về hồ sơ của bạn từ lần email trước.</p>
+  {% include "emails/_details_table.html" %}
+    {% for item in items %}<tr>
+      <td valign="top" style="padding:12px 16px;font-size:14px;line-height:22px;color:#374151;{% if not forloop.first %}border-top:1px solid #f0f1f3{% endif %}">
+        <a href="{{ item.url }}" target="_blank" style="font-weight:600;color:#111827;text-decoration:none;word-break:break-word">{{ item.title }}</a>
+        <br><span style="color:#4b5563">{{ item.message }}</span>
+      </td>
+    </tr>{% endfor %}
+  </table>
+  {% include "emails/_button.html" with url=action_url label=action_label %}
+  {% include "emails/_notice.html" with title="" body="Các cập nhật đến gần nhau được gom vào một email; lịch phỏng vấn vẫn được gửi riêng ngay khi có." %}
+{% endblock %}
