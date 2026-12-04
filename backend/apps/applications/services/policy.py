@@ -42,6 +42,11 @@ def candidate_status_notification_delay():
     return timedelta(seconds=_int('candidate_status_notify_delay_seconds', 15, 0, 60))
 
 
+def new_application_email_cooldown():
+    """Khoảng cách tối thiểu giữa hai email hồ sơ mới của một NTD (hồ sơ đến giữa chừng được gom)."""
+    return timedelta(hours=_int('new_application_email_cooldown_hours', 3, 0, 24))
+
+
 def interview_decision_reminder_delay():
     """Sau buổi phỏng vấn bao lâu chưa có kết quả thì nhắc NTD (ứng viên cũng được nhắc từ đó)."""
     return timedelta(days=_int('interview_decision_reminder_days', 3, 1, 30))

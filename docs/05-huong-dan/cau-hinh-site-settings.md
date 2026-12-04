@@ -303,6 +303,7 @@ sai chủ quyền Hoàng Sa, Trường Sa.
 | Tự động từ chối | `auto_reject_min_notice_days` | Nhắc trước khi tự từ chối (ngày) | number | 3 |  |
 | Tự động từ chối | `auto_reject_email_grace_days` | Chờ trước khi báo ứng viên (ngày) | number | 3 |  |
 | Thông báo cho ứng viên | `candidate_status_notify_delay_seconds` | Thời gian hoàn tác quyết định (giây) | number | 15 |  |
+| Thông báo cho ứng viên | `candidate_notification_email_cooldown_hours` | Giãn cách email cập nhật cho ứng viên (giờ) | number | 3 |  |
 | Nhắc nhà tuyển dụng | `recruiter_reminder_days` | Mốc nhắc nhà tuyển dụng (ngày) | json | [3, 7] |  |
 | Ứng viên nhắc nhà tuyển dụng | `candidate_reminder_after_days` | Ứng viên được nhắc sau (ngày) | number | 3 | ✓ |
 | Ứng viên nhắc nhà tuyển dụng | `candidate_reminder_interval_days` | Khoảng cách giữa hai lần nhắc (ngày) | number | 3 | ✓ |
@@ -331,6 +332,7 @@ sai chủ quyền Hoàng Sa, Trường Sa.
 |---|---|---|---|---|---|
 | Chung | `email_notifications_enabled` | Bật gửi email | boolean | true |  |
 | Loại email | `email_notify_new_application` | Báo NTD khi có ứng tuyển mới | boolean | true |  |
+| Loại email | `new_application_email_cooldown_hours` | Giãn cách email hồ sơ mới (giờ) | number | 3 |  |
 | Loại email | `email_welcome_enabled` | Email chào mừng khi đăng ký | boolean | true |  |
 | Nhận diện email | `email_from_name` | Tên người gửi | text | "ProCV" |  |
 | Nhận diện email | `email_company_sender_enabled` | Gửi ứng viên dưới tên công ty | boolean | true |  |
