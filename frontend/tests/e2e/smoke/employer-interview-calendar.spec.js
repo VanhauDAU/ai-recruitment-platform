@@ -220,7 +220,7 @@ test('employer interview calendar: an invited reviewer scores a finished round f
   await expect(quick.getByText(/Kết thúc sớm lúc/)).toBeVisible()
   await expect(quick.getByText('1 phiếu ẩn đến khi bạn gửi phiếu')).toBeVisible()
   await quick.getByRole('button', { name: 'Xem chi tiết' }).click()
-  const details = page.getByRole('dialog', { name: 'Đánh giá vòng này · Vòng chuyên môn' })
+  const details = page.getByRole('dialog', { name: 'Đánh giá Vòng chuyên môn' })
   await expect(details.getByText('Gửi phiếu của bạn để xem 1 phiếu của người khác.')).toBeVisible()
   await expect(details.getByRole('button', { name: 'Nhắc' })).toHaveCount(0)
   await expect.poll(() => page.evaluate(() => (

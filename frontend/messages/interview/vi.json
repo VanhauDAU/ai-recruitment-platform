@@ -59,8 +59,7 @@
   "interview_form_for": "Gửi tới {name} — {job}",
   "interview_form_interviewer_blocked": "Chưa xác thực tài khoản hoặc chưa chấp nhận văn bản bảo vệ dữ liệu ứng viên nên chưa mời tham gia được.",
   "interview_form_interviewers": "Đồng nghiệp cùng tham gia",
-  "interview_form_interviewers_blocked_hint": "Người hiện mờ chưa xác thực tài khoản hoặc chưa chấp nhận văn bản bảo vệ dữ liệu ứng viên (DPA).",
-  "interview_form_interviewers_hint": "Người trong công ty có tài khoản ProCV (HR, trưởng nhóm…) sẽ cùng dự buổi: họ thấy buổi trên lịch, nhận nhắc giờ, xem CV và chấm vòng này. Người không có tài khoản thì mời qua link ở nút \"Mời đánh giá\".",
+  "interview_form_interviewers_hint": "Cùng dự buổi: thấy trên lịch, được nhắc giờ, xem CV và chấm vòng này. Người ngoài ProCV thì mời qua nút \"Mời đánh giá\".",
   "interview_form_location": "Địa điểm",
   "interview_form_location_required": "Nhập địa điểm phỏng vấn.",
   "interview_form_meeting_url": "Link họp trực tuyến",
@@ -199,7 +198,6 @@
   "interview_reviews_remind": "Nhắc",
   "interview_reviews_reminded": "Đã nhắc.",
   "interview_reviews_remind_failed": "Không nhắc được.",
-  "interview_reviews_people": "Người chấm",
   "interview_reviews_load_failed": "Không tải được đánh giá.",
   "interview_access_organizer": "Người tổ chức",
   "interview_access_interviewer": "Cùng tham gia",
@@ -213,5 +211,10 @@
   "interview_people_with_evaluators": "Đồng nghiệp tham gia và người chấm ({count})",
   "interview_reviews_details": "Xem chi tiết",
   "interview_reviews_hidden_short": "{count} phiếu ẩn đến khi bạn gửi phiếu",
-  "interview_public_closed": "Vòng phỏng vấn này không còn nhận đánh giá."
+  "interview_public_closed": "Vòng phỏng vấn này không còn nhận đánh giá.",
+  "interview_reviews_cards": "Phiếu ({count})",
+  "interview_reviews_people_count": "Người chấm ({count})",
+  "interview_reviews_dialog_title": "Đánh giá {round}",
+  "interview_form_interviewer_blocked_short": "Chưa xác thực hoặc chưa ký DPA",
+  "interview_form_interviewers_pick": "Chọn đồng nghiệp ({count} người)"
 }

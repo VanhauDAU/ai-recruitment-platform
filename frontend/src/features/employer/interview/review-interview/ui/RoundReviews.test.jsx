@@ -75,6 +75,7 @@ describe('RoundReviewsSummary', () => {
 
     const dialog = await openDetails(user)
     expect(await within(dialog).findByText('Nắm vững Django')).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Người chấm (3)' }))
     const lan = within(dialog).getByText('Lan').closest('li')
     const me = within(dialog).getByText('Hậu').closest('li')
     expect(within(me).queryByRole('button', { name: 'Nhắc' })).not.toBeInTheDocument()

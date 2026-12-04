@@ -59,8 +59,7 @@
   "interview_form_for": "For {name} — {job}",
   "interview_form_interviewer_blocked": "Not verified yet or has not accepted the candidate data protection agreement, so cannot be invited.",
   "interview_form_interviewers": "Colleagues joining",
-  "interview_form_interviewers_blocked_hint": "Greyed-out colleagues have not verified their account or accepted the candidate data agreement (DPA) yet.",
-  "interview_form_interviewers_hint": "Teammates with a ProCV account (HR, team leads…) who will sit in: they see it on their calendar, get reminders, read the CV and score this round. Invite people without an account by link from \"Invite reviewers\".",
+  "interview_form_interviewers_hint": "They join the interview: see it on their calendar, get reminders, read the CV and score this round. Invite people outside ProCV with \"Invite reviewers\".",
   "interview_form_location": "Location",
   "interview_form_location_required": "Enter the interview location.",
   "interview_form_meeting_url": "Meeting link",
@@ -199,7 +198,6 @@
   "interview_reviews_remind": "Remind",
   "interview_reviews_reminded": "Reminder sent.",
   "interview_reviews_remind_failed": "Could not send the reminder.",
-  "interview_reviews_people": "Reviewers",
   "interview_reviews_load_failed": "Could not load the reviews.",
   "interview_access_organizer": "Organizer",
   "interview_access_interviewer": "Joining",
@@ -213,5 +211,10 @@
   "interview_people_with_evaluators": "Colleagues joining and reviewers ({count})",
   "interview_reviews_details": "View details",
   "interview_reviews_hidden_short": "{count} hidden until you submit yours",
-  "interview_public_closed": "This interview round no longer accepts reviews."
+  "interview_public_closed": "This interview round no longer accepts reviews.",
+  "interview_reviews_cards": "Scorecards ({count})",
+  "interview_reviews_people_count": "Reviewers ({count})",
+  "interview_reviews_dialog_title": "Reviews · {round}",
+  "interview_form_interviewer_blocked_short": "Not verified or DPA not accepted",
+  "interview_form_interviewers_pick": "Choose colleagues ({count})"
 }
