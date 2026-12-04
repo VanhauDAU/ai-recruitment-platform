@@ -75,15 +75,17 @@ function NavGroup({ item, activeKey, open, onToggle }) {
         </button>
       )}
       <div className="ds-nav__collapse" data-open={open || undefined} inert={!open}>
-        <ul className="ds-nav__children">
-          {item.children.map((child) => (
-            <li key={child.key}>
-              <Link to={child.to} className="ds-nav__item" aria-current={child.key === activeKey ? 'page' : undefined} onClick={closeDrawer}>
-                <ItemContent item={child} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="ds-nav__collapse-body">
+          <ul className="ds-nav__children">
+            {item.children.map((child) => (
+              <li key={child.key}>
+                <Link to={child.to} className="ds-nav__item" aria-current={child.key === activeKey ? 'page' : undefined} onClick={closeDrawer}>
+                  <ItemContent item={child} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </>
   )
