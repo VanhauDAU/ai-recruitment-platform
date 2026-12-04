@@ -140,6 +140,14 @@ email-worker làm healthcheck không chạy nổi và container khởi động l
    phải nhận 403 `cloudflare_access_required`; qua `https://quantri.procv.site/dang-nhap` (đã qua Access) vẫn
    đăng nhập bình thường.
 
+   **Tạm bỏ Access** (vd để mời quản trị viên mới không phải thêm email vào policy):
+   tắt "Bắt buộc qua Cloudflare Access" ở Cấu hình hệ thống → Tài khoản & đăng nhập →
+   Quản trị viên **trước**, rồi mới xóa application trên Cloudflare (làm ngược thì không
+   ai còn cookie Access để đăng nhập). Bật lại theo thứ tự ngược: dựng application,
+   mở trang quản trị qua Access, rồi bật công tắc; bật từ phiên không qua Access bị từ
+   chối. Muốn bỏ hẳn cả biến môi trường thì để trống hai khóa và đặt
+   `CLOUDFLARE_ACCESS_OPTIONAL=True`.
+
    DNS của ba cổng: bản ghi *Proxied* `A @`, `CNAME www`, `CNAME tuyendung`, `CNAME
    quantri` (hai bản ghi sau trỏ `procv.site`); chứng chỉ origin phải phủ `*.procv.site`.
 8. Đăng ký domain `procv.site` ở reCAPTCHA admin (v3); thêm redirect URI OAuth.

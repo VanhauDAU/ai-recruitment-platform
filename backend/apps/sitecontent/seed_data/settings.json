@@ -931,6 +931,23 @@
     }
   },
   {
+    "key": "admin_cloudflare_access_enabled",
+    "label": "Bắt buộc qua Cloudflare Access",
+    "group": "accounts",
+    "section": "Quản trị viên",
+    "value_type": "boolean",
+    "value": true,
+    "is_public": false,
+    "description": "Đăng nhập trang quản trị phải đi qua Cloudflare Access (mã OTP qua email) trước mật khẩu và TOTP.",
+    "help": "Chỉ có hiệu lực khi máy chủ đã cấu hình Cloudflare Access (CLOUDFLARE_ACCESS_TEAM_DOMAIN + CLOUDFLARE_ACCESS_AUD). Tắt: backend thôi đòi phiên Access, quản trị viên mới chỉ cần link mời, mật khẩu và TOTP; nhưng Cloudflare vẫn chặn ở trước cho tới khi bạn xóa application Access của cổng quản trị trên dashboard Zero Trust. Bật lại: dựng lại application trên Cloudflare trước, mở trang quản trị qua Access rồi mới bật, nếu không hệ thống từ chối để tránh khóa mọi quản trị viên.",
+    "options": {
+      "applies_to": [
+        "Trang quản trị"
+      ],
+      "risky": "off"
+    }
+  },
+  {
     "key": "employer_free_job_quota",
     "label": "Lượt đăng tin khi chưa đạt Cấp 3",
     "group": "employer",

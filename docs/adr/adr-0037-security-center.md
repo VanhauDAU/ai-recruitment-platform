@@ -37,7 +37,9 @@ Lớp bảo vệ đã có khá đủ nhưng nằm rải rác và chỉ phản �
    queryset, luôn từ đầu chuỗi. `manage.py verify_audit_chain` chỉ ra dòng bị sửa hoặc mất.
    Chuỗi không chống được việc xóa cả phần đuôi; mục tiêu là phát hiện sửa lén.
 5. **TOTP bắt buộc cho admin** (GĐ3), ứng viên và NTD không đổi. Production bắt buộc cấu hình
-   Cloudflare Access, chỉ bỏ qua khi khai báo tường minh.
+   Cloudflare Access, chỉ bỏ qua khi khai báo tường minh. Bổ sung 04/12/2026: superuser tắt
+   được kiểm Access ở trang Cấu hình (`admin_cloudflare_access_enabled`) khi TOTP đã là lớp
+   MFA chính; bật lại chỉ được từ phiên đã qua Access để không tự khóa.
 6. **Cảnh báo** đi qua thông báo realtime trong app cho superuser và Telegram (chỉ mức cao).
 7. **Một mục sidebar "Bảo mật & dữ liệu"** (`/quan-tri/bao-mat/<mục>`), bên trong có menu mục như
    Cấu hình hệ thống: Giám sát (tổng quan, cảnh báo, phiên), Kiểm toán (nhật ký), Truy cập (quản trị

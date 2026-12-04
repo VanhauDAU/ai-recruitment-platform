@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from apps.accounts.models import AdminMfaDevice, User
 from apps.accounts.selectors import admin_session_summary
+from apps.accounts.services import cloudflare_access_enforced
 from apps.privacy.selectors import admin_data_requests_summary
 
 from ..domain import ACTIVE_STATUSES, EventKind
@@ -71,9 +72,9 @@ def _admins():
 
 def _posture(admins):
     """Checklist cấu hình: mỗi mục ``ok`` hoặc không, kèm gợi ý xử lý (đọc từ settings thật)."""
-    cf_access = bool(settings.CLOUDFLARE_ACCESS_TEAM_DOMAIN and settings.CLOUDFLARE_ACCESS_AUD)
     items = [
-        ('cloudflare_access', cf_access),
+        # Hiệu lực thật: máy chủ đã cấu hình VÀ công tắc admin đang bật.
+        ('cloudflare_access', cloudflare_access_enforced()),
         ('admin_mfa_required', settings.ADMIN_MFA_REQUIRED),
         ('admins_enrolled', admins['without_mfa'] == 0),
         ('superuser_count', admins['superusers'] <= MAX_SUPERUSERS),

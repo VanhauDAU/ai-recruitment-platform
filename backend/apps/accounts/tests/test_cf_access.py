@@ -1,4 +1,4 @@
-"""Cloudflare Access bắt buộc cho đăng nhập / làm mới phiên admin."""
+"""Cloudflare Access bắt buộc cho đăng nhập / làm mới phiên admin, tắt được ở trang Cấu hình."""
 
 import time
 from unittest import mock
@@ -6,10 +6,12 @@ from unittest import mock
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
 from django.core.cache import cache
-from django.test import RequestFactory, SimpleTestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
+
+from apps.sitecontent.models import SiteSetting
 
 from ..services import cf_access
 from .factories import make_admin, refresh_session
@@ -26,12 +28,19 @@ def access_token(*, aud=AUD, iss=f'https://{TEAM}', expires_in=300, key=SIGNING_
     return jwt.encode(claims, key, algorithm='RS256')
 
 
+def set_switch(value):
+    SiteSetting.objects.update_or_create(
+        key=cf_access.SETTING_KEY,
+        defaults={'label': 'Access', 'value_type': SiteSetting.ValueType.BOOLEAN, 'value': value},
+    )
+
+
 def trusted_keys():
     return mock.patch.object(cf_access, '_signing_key', return_value=SIGNING_KEY.public_key())
 
 
 @override_settings(**ACCESS_SETTINGS)
-class RequireAccessTests(SimpleTestCase):
+class RequireAccessTests(TestCase):
     def setUp(self):
         self.factory = RequestFactory()
 
@@ -41,6 +50,11 @@ class RequireAccessTests(SimpleTestCase):
 
     @override_settings(CLOUDFLARE_ACCESS_TEAM_DOMAIN='', CLOUDFLARE_ACCESS_AUD='')
     def test_is_skipped_until_configured(self):
+        cf_access.require_access(self.factory.post('/api/auth/login/'))
+
+    def test_is_skipped_when_the_admin_switch_is_off(self):
+        set_switch(False)
+
         cf_access.require_access(self.factory.post('/api/auth/login/'))
 
     def test_rejects_a_request_without_access_token(self):
@@ -120,3 +134,61 @@ class AdminLoginBehindAccessTests(APITestCase):
             response = refresh_session(self.client, portal='admin')
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_admin_login_outside_access_succeeds_when_the_switch_is_off(self):
+        set_switch(False)
+
+        response = self._login()
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+
+@override_settings(**ACCESS_SETTINGS)
+class AccessSwitchSettingTests(APITestCase):
+    """Bật lại công tắc phải từ phiên đã qua Access, tránh khóa mọi admin."""
+
+    def setUp(self):
+        self.client.force_authenticate(make_admin('root@example.com', superuser=True))
+
+    def _save(self, value):
+        with trusted_keys():
+            return self.client.patch(
+                reverse('site-admin-settings'),
+                {'values': {cf_access.SETTING_KEY: value}},
+                format='json',
+            )
+
+    def _stored(self):
+        return SiteSetting.objects.get(key=cf_access.SETTING_KEY).value
+
+    def test_turning_off_is_allowed_without_access(self):
+        set_switch(True)
+
+        response = self._save(False)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(self._stored())
+
+    def test_turning_on_outside_access_is_refused(self):
+        set_switch(False)
+
+        response = self._save(True)
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn(cf_access.SETTING_KEY, response.data['errors'])
+        self.assertFalse(self._stored())
+
+    def test_turning_on_through_access_is_allowed(self):
+        set_switch(False)
+        self.client.cookies[cf_access.ACCESS_COOKIE] = access_token()
+
+        response = self._save(True)
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertTrue(self._stored())
+
+    @override_settings(CLOUDFLARE_ACCESS_TEAM_DOMAIN='', CLOUDFLARE_ACCESS_AUD='')
+    def test_turning_on_is_harmless_until_the_server_configures_access(self):
+        set_switch(False)
+
+        self.assertEqual(self._save(True).status_code, status.HTTP_200_OK)

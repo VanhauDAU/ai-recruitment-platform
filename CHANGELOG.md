@@ -8,6 +8,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Added — Công tắc bật/tắt Cloudflare Access cho cổng quản trị
+
+- **Cấu hình hệ thống → Tài khoản & đăng nhập → Quản trị viên** có công tắc "Bắt buộc qua Cloudflare Access" (`admin_cloudflare_access_enabled`, mặc định bật, superuser + xác thực lại TOTP như mọi cấu hình). Kiểm tra cookie `CF_Authorization` khi đăng nhập, làm mới phiên, TOTP của admin chỉ chạy khi máy chủ đã cấu hình Access **và** công tắc bật. Tắt để quản trị viên mới chỉ cần link mời, mật khẩu và TOTP.
+- **Tắt chỉ bỏ kiểm ở backend**: application Access trên dashboard Cloudflare vẫn chặn ở edge cho tới khi gỡ. Nút "?" của công tắc ghi rõ việc này.
+- **Chặn tự khóa**: bật lại công tắc từ phiên không mang phiên Access hợp lệ bị từ chối (lỗi theo key), vì bật khi đã gỡ application sẽ khóa mọi admin ở lần làm mới phiên kế tiếp. Tắt thì luôn được.
+- Mục "Cloudflare Access trước cổng quản trị" trong checklist Tổng quan bảo mật phản ánh trạng thái hiệu lực (máy chủ + công tắc), không chỉ biến môi trường.
+- **Sau deploy** chạy `seed_sitecontent` để công tắc hiện trong trang Cấu hình (chưa seed thì backend vẫn coi là bật).
+
 #### Added — Mời nhiều người ngoài một lần; thông báo đánh giá mới mở đúng chi tiết
 
 - **"Mời đánh giá"**: bật "Mời thêm người ngoài ProCV" hiện danh sách dòng tên + email (tùy chọn), "+ Thêm người" để mời tối đa 10 người ngoài trong một lần gửi (khung các dòng cao tối đa ~3 người, có thanh cuộn riêng nên hộp thoại không dài ra); dòng trống thêm vào bị bỏ qua, email trùng giữa các dòng bị chặn, email của đồng nghiệp vẫn gợi ý "Mời như đồng nghiệp" theo từng dòng. API `POST .../review-links/` nhận `outsiders: [{name, email}]` (`reviewer_name` + `email` vẫn dùng được cho một người).

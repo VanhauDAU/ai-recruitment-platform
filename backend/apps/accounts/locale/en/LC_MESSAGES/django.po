@@ -616,6 +616,9 @@ msgstr "Captcha verification failed (low confidence score)."
 msgid "Không thể xác thực captcha, vui lòng thử lại."
 msgstr "Could not verify the captcha, please try again."
 
+msgid "Phiên này không đi qua Cloudflare Access nên bật lại sẽ khóa mọi quản trị viên. Dựng lại application Access cho cổng quản trị, mở trang quản trị qua Access rồi bật."
+msgstr "This session did not come through Cloudflare Access, so turning the check back on would lock out every administrator. Restore the Access application for the admin portal, open the admin portal through Access, then turn it on."
+
 msgid "Cần xác thực Cloudflare Access trước khi đăng nhập trang quản trị."
 msgstr "Sign in through Cloudflare Access before logging in to the admin portal."
 

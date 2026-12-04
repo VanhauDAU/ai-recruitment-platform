@@ -19,6 +19,8 @@ from .admin_mfa import AdminReauthRequired, require_recent_reauth
 from .admin_sessions import revoke_portal_sessions, revoke_sessions
 from .auth_sessions import is_session_live
 from .captcha import verify_recaptcha, verify_request_captcha
+from .cf_access import enable_errors as cloudflare_access_enable_errors
+from .cf_access import is_enforced as cloudflare_access_enforced
 from .exceptions import AdminPermissionDenied, AdminResourceChanged, RegistrationClosed
 from .impact_tokens import (
     InvalidImpactToken,
@@ -36,6 +38,8 @@ from .verification_delivery import (
 )
 
 __all__ = [
+    'cloudflare_access_enable_errors',
+    'cloudflare_access_enforced',
     'AdminReauthRequired',
     'require_recent_reauth',
     'revoke_portal_sessions',
