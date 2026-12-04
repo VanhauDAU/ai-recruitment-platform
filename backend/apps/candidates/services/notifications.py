@@ -13,19 +13,23 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, F, OuterRef, Q
 from django.utils import timezone
 
 from apps.accounts.services import is_account_accessible
 from apps.realtime.services import push_to_user
-from apps.sitecontent.selectors import business_emails_enabled, retention_days
+from apps.sitecontent.selectors import business_emails_enabled, get_int_setting, retention_days
 from common.email import EmailPriority, send_html_email
 from common.metrics import record_metric
-from common.outbox import MAX_DELIVERY_ATTEMPTS, is_sending_fresh, stale_sending_before
+from common.outbox import MAX_DELIVERY_ATTEMPTS, stale_sending_before
 
 from ..models import CandidateNotification
-from .notification_emails import APPLIED_JOBS_PATH, render_notification_email
-from .notification_events import EVENTS, render_text, switch_enabled
+from .notification_emails import (
+    APPLIED_JOBS_PATH,
+    render_notification_digest,
+    render_notification_email,
+)
+from .notification_events import EVENTS, IMMEDIATE_EVENTS, render_text, switch_enabled
 
 logger = logging.getLogger(__name__)
 
@@ -211,17 +215,53 @@ def release_candidate_notification(notification_id, *, now=None):
     return released == 1
 
 
+def candidate_notification_email_cooldown():
+    """Khoảng cách tối thiểu giữa hai email cập nhật của một ứng viên; 0 = không giãn."""
+    hours = get_int_setting('candidate_notification_email_cooldown_hours', 3)
+    return timedelta(hours=min(max(hours, 0), 24))
+
+
+def _sendable(now):
+    return CandidateNotification.objects.filter(delivered_at__isnull=False).filter(
+        Q(email_status=Status.PENDING)
+        | Q(email_status=Status.SENDING, email_started_at__lt=stale_sending_before(now))
+    )
+
+
+def _recent_update_emails(now, cooldown):
+    """Email cập nhật (không tính lịch phỏng vấn) đã gửi hoặc đang gửi trong khoảng giãn cách."""
+    return CandidateNotification.objects.filter(
+        Q(email_status=Status.SENT) | Q(email_started_at__gte=stale_sending_before(now)),
+        email_status__in=[Status.SENT, Status.SENDING],
+        email_started_at__gt=now - cooldown,
+    ).exclude(event_type__in=IMMEDIATE_EVENTS)
+
+
 def pending_candidate_notification_email_ids(*, now=None, limit=100):
+    """Notices whose email is due now.
+
+    Every interview notice, plus one notice per candidate for the rest: delivering
+    it bundles that candidate's other pending notices. Candidates still inside the
+    cooldown are left for a later tick.
+    """
     now = now or timezone.now()
-    return list(
-        CandidateNotification.objects.filter(delivered_at__isnull=False)
-        .filter(
-            Q(email_status=Status.PENDING)
-            | Q(email_status=Status.SENDING, email_started_at__lt=stale_sending_before(now))
-        )
+    pending = _sendable(now)
+    immediate = list(
+        pending.filter(event_type__in=IMMEDIATE_EVENTS)
         .order_by('delivered_at', 'pk')
         .values_list('pk', flat=True)[:limit]
     )
+    updates = pending.exclude(event_type__in=IMMEDIATE_EVENTS)
+    cooldown = candidate_notification_email_cooldown()
+    if cooldown:
+        recent = _recent_update_emails(now, cooldown).filter(recipient=OuterRef('recipient'))
+        updates = updates.exclude(Exists(recent))
+    bundled = list(
+        updates.order_by('recipient_id', 'pk')
+        .distinct('recipient_id')
+        .values_list('pk', flat=True)[: max(limit - len(immediate), 0)]
+    )
+    return immediate + bundled
 
 
 def _email_skip_reason(notification):
@@ -234,6 +274,8 @@ def _email_skip_reason(notification):
         return 'account_restricted'
     if not business_emails_enabled():
         return 'site_disabled'
+    if notification.read_at is not None:
+        return 'already_read'
     # Re-read at send time: the candidate may have changed it since the event.
     if not switch_enabled(recipient.pk, EVENTS[notification.event_type].email_switch):
         return 'preference_disabled'
@@ -241,79 +283,111 @@ def _email_skip_reason(notification):
 
 
 def deliver_candidate_notification_email(notification_id):
-    """Send one released notice by email exactly once; returns the email status.
+    """Send this released notice by email exactly once; returns its email status.
 
-    Preferences and account state are re-read right before sending because the
-    candidate may change them between the event and the delivery. A failure is
-    stored back as PENDING so the next dispatcher tick retries it.
+    An interview notice goes out alone. Any other notice takes the candidate's
+    other pending updates along in one email, unless an update email went out
+    within the cooldown: then it stays PENDING for the dispatcher. Preferences and
+    account state are re-read right before sending. A failure is stored back as
+    PENDING so the next dispatcher tick retries it.
     """
     now = timezone.now()
     with transaction.atomic():
-        notification = (
-            CandidateNotification.objects.select_for_update(of=('self',))
-            .select_related('recipient')
-            .filter(pk=notification_id, delivered_at__isnull=False)
+        head = (
+            CandidateNotification.objects.filter(pk=notification_id)
+            .values('recipient_id', 'event_type')
             .first()
         )
-        if notification is None or notification.email_status in {
-            Status.SENT,
-            Status.SKIPPED,
-            Status.FAILED,
-        }:
+        if head is None:
             return None
-        if notification.email_status == Status.SENDING and is_sending_fresh(
-            notification.email_started_at, now
+        locked = _sendable(now).select_for_update(of=('self',)).select_related('recipient')
+        if head['event_type'] in IMMEDIATE_EVENTS:
+            locked = locked.filter(pk=notification_id)
+        else:
+            # Cùng một tập, cùng thứ tự khóa: hai lượt gửi song song không khóa chéo nhau.
+            locked = locked.filter(recipient_id=head['recipient_id']).exclude(
+                event_type__in=IMMEDIATE_EVENTS
+            )
+        batch = list(locked.order_by('pk'))
+        if notification_id not in {row.pk for row in batch}:
+            return None
+        cooldown = candidate_notification_email_cooldown()
+        if (
+            head['event_type'] not in IMMEDIATE_EVENTS
+            and cooldown
+            and _recent_update_emails(now, cooldown)
+            .filter(recipient_id=head['recipient_id'])
+            .exists()
         ):
-            return None
-        skip_reason = _email_skip_reason(notification)
-        if skip_reason:
-            notification.email_status = Status.SKIPPED
-            notification.save(update_fields=['email_status'])
-            record_metric('candidate_notification_email', status=Status.SKIPPED, reason=skip_reason)
+            return Status.PENDING
+        rows, skipped = [], {}
+        for row in batch:
+            reason = _email_skip_reason(row)
+            if reason:
+                skipped[row.pk] = reason
+            else:
+                rows.append(row)
+        if skipped:
+            CandidateNotification.objects.filter(pk__in=skipped).update(email_status=Status.SKIPPED)
+            for reason in skipped.values():
+                record_metric('candidate_notification_email', status=Status.SKIPPED, reason=reason)
+        if not rows:
             return Status.SKIPPED
-        notification.email_status = Status.SENDING
-        notification.email_started_at = now
-        notification.email_attempts += 1
-        notification.save(update_fields=['email_status', 'email_started_at', 'email_attempts'])
+        CandidateNotification.objects.filter(pk__in=[row.pk for row in rows]).update(
+            email_status=Status.SENDING,
+            email_started_at=now,
+            email_attempts=F('email_attempts') + 1,
+        )
+    # Thông báo này có thể bị bỏ qua trong khi các cập nhật đi kèm vẫn gửi.
+    return _send_batch(rows).get(notification_id, Status.SKIPPED)
 
+
+def _send_batch(rows):
+    """Gửi một email (một thông báo hoặc bản gom) cho các dòng đã giữ; trả trạng thái mỗi dòng."""
+    ids = [row.pk for row in rows]
     try:
-        subject, text, html, from_email, reply_to = render_notification_email(notification)
+        if len(rows) == 1:
+            kind, rendered = 'candidate_notification', render_notification_email(rows[0])
+        else:
+            kind, rendered = 'candidate_notification_digest', render_notification_digest(rows)
+        subject, text, html, from_email, reply_to = rendered
         delivered = send_html_email(
-            kind='candidate_notification',
+            kind=kind,
             priority=EmailPriority.TRANSACTIONAL,
             subject=subject,
             text=text,
             html=html,
-            to=notification.recipient.email,
+            to=rows[0].recipient.email,
             from_email=from_email,
             reply_to=reply_to,
         )
-    except Exception as error:  # noqa: BLE001 - the outbox row owns the retry state
-        status = (
-            Status.FAILED
-            if notification.email_attempts >= MAX_DELIVERY_ATTEMPTS
+    except Exception as error:  # noqa: BLE001 - the outbox rows own the retry state
+        statuses = {
+            row.pk: Status.FAILED
+            if row.email_attempts + 1 >= MAX_DELIVERY_ATTEMPTS
             else Status.PENDING
-        )
-        CandidateNotification.objects.filter(pk=notification.pk).update(
-            email_status=status, email_last_error=str(error)[:2000]
-        )
-        logger.warning('Candidate notification email %s failed: %s', notification.pk, status)
-        record_metric('candidate_notification_email', status=status)
-        return status
-
+            for row in rows
+        }
+        for status in set(statuses.values()):
+            CandidateNotification.objects.filter(
+                pk__in=[pk for pk, value in statuses.items() if value == status]
+            ).update(email_status=status, email_last_error=str(error)[:2000])
+            record_metric('candidate_notification_email', status=status)
+        logger.warning('Candidate notification email %s failed.', ids)
+        return statuses
     if not delivered:
-        CandidateNotification.objects.filter(pk=notification.pk).update(
+        CandidateNotification.objects.filter(pk__in=ids).update(
             email_status=Status.SKIPPED, email_last_error=''
         )
         record_metric(
             'candidate_notification_email', status=Status.SKIPPED, reason='undeliverable_address'
         )
-        return Status.SKIPPED
-    CandidateNotification.objects.filter(pk=notification.pk).update(
+        return dict.fromkeys(ids, Status.SKIPPED)
+    CandidateNotification.objects.filter(pk__in=ids).update(
         email_status=Status.SENT, email_sent_at=timezone.now(), email_last_error=''
     )
     record_metric('candidate_notification_email', status=Status.SENT)
-    return Status.SENT
+    return dict.fromkeys(ids, Status.SENT)
 
 
 def mark_candidate_notification_read(user, public_id):

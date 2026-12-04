@@ -1592,6 +1592,25 @@
     }
   },
   {
+    "key": "candidate_notification_email_cooldown_hours",
+    "label": "Giãn cách email cập nhật cho ứng viên (giờ)",
+    "group": "applications",
+    "section": "Thông báo cho ứng viên",
+    "value_type": "number",
+    "value": 3,
+    "is_public": false,
+    "description": "Mỗi ứng viên nhận tối đa một email cập nhật hồ sơ (đã nộp, đã xem, kết quả…) trong khoảng này; cập nhật đến giữa chừng được gom vào email kế tiếp.",
+    "help": "Lịch phỏng vấn (mời, đổi lịch, nhắc giờ) luôn gửi riêng ngay. Thông báo ứng viên đã đọc trên web trước khi gửi thì không email nữa. Đặt 0 để không giãn cách.",
+    "options": {
+      "applies_to": [
+        "Email"
+      ],
+      "integer": true,
+      "min": 0,
+      "max": 24
+    }
+  },
+  {
     "key": "recruiter_reminder_days",
     "label": "Mốc nhắc nhà tuyển dụng (ngày)",
     "group": "applications",
@@ -1984,6 +2003,26 @@
         "Email"
       ],
       "depends_on": "email_notifications_enabled"
+    }
+  },
+  {
+    "key": "new_application_email_cooldown_hours",
+    "label": "Giãn cách email hồ sơ mới (giờ)",
+    "group": "email",
+    "section": "Loại email",
+    "value_type": "number",
+    "value": 3,
+    "is_public": false,
+    "description": "Hồ sơ đầu tiên báo nhà tuyển dụng ngay; hồ sơ đến trong khoảng này được gom vào một email liệt kê theo tin.",
+    "help": "Hồ sơ nhà tuyển dụng đã xem trên chuông trong cổng thì không email nữa. Đặt 0 để gửi theo từng lượt quét (5 phút).",
+    "options": {
+      "applies_to": [
+        "Email"
+      ],
+      "integer": true,
+      "min": 0,
+      "max": 24,
+      "depends_on": "email_notify_new_application"
     }
   },
   {

@@ -1,0 +1,13 @@
+Xin chào {{ candidate_name }},
+
+{{ title }}
+{% for item in items %}
+{{ item.title }}
+{{ item.message }}
+{{ item.url }}
+{% endfor %}
+{{ action_label }}: {{ action_url }}
+
+Các cập nhật đến gần nhau được gom vào một email; lịch phỏng vấn vẫn được gửi riêng ngay khi có.
+Quản lý email & thông báo: {{ email_settings_url }}
+{% include "emails/_signature.txt" %}
