@@ -154,6 +154,8 @@ const params = () => new URLSearchParams(screen.getByTestId('location-search').t
 describe('EmployerApplicationList', () => {
   beforeEach(() => {
     window.localStorage.clear()
+    // Phần lớn ca dưới đây kiểm bảng; trình duyệt chưa chọn kiểu xem thì mặc định là Kanban.
+    window.localStorage.setItem('procv_employer_applications_view', 'list')
     Object.values(mocks).forEach((mock) => mock.mockReset())
     mocks.getCampaignOptions.mockResolvedValue([{ public_id: 'cp_1', name: 'Tuyển Q4' }])
     mocks.getRecruiterApplicationPage.mockResolvedValue({
@@ -380,6 +382,17 @@ describe('EmployerApplicationList', () => {
       expect(screen.getByTestId('location-path')).toHaveTextContent('/tuyendung/app/chien-dich/cp_1')
       expect(params().get('active_tab')).toBe('apply_cv')
     })
+  })
+
+  it('opens the Kanban on a first visit, but the table for a link that filters by status', async () => {
+    window.localStorage.clear()
+    const { unmount } = renderPage('/tuyendung/app/ho-so-ung-tuyen')
+    expect(await screen.findByTestId('application-kanban')).toBeVisible()
+    unmount()
+
+    renderPage('/tuyendung/app/ho-so-ung-tuyen?job=jb_1&scope=unread')
+    expect(await screen.findByTestId('application-candidate-list')).toBeVisible()
+    expect(screen.queryByTestId('application-kanban')).not.toBeInTheDocument()
   })
 
   it('shows one column per status when a job is viewed as Kanban', async () => {
