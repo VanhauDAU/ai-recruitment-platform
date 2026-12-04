@@ -167,7 +167,7 @@ export default function ApplicationInfoTab({
                   onInterview={onInterview}
                 />
               </div>
-              <div className="flex min-w-0 flex-col items-stretch gap-1 border-t border-dashed border-line pt-4 sm:border-t-0 sm:border-l sm:border-solid sm:pt-0 sm:pl-5 [&_.ds-btn]:justify-start">
+              <div className="flex min-w-0 flex-col items-stretch gap-1 border-t border-dashed border-line pt-4 sm:border-t-0 sm:border-l sm:border-solid sm:pt-0 sm:pl-5 [&_.ds-btn]:!justify-start">
                 <p className={EYEBROW}>{m.employer_workspace_app_candidate_actions()}</p>
                 <MessageCandidateButton application={application} variant="ghost" block />
                 <SaveToTalentPoolButton application={application} candidateName={candidateName} variant="ghost" block />

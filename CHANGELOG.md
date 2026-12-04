@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-04
 
+#### Fixed — ProCV Connect NTD: Sheet hồ sơ vỡ bố cục khi Connect mở toàn trang
+
+- Trang `/procv-connect` nằm ngoài layout workspace nên thiếu `workspace-utilities.css`: Sheet hồ sơ mất lưới hai cột (bước trạng thái xếp dọc, mất cột CV, khối "Với ứng viên" dồn xuống). Trang giờ tự nạp stylesheet này.
+- Màn rộng (hộp thư ba cột, từ 1200px): Sheet hồ sơ chừa cột danh sách hội thoại như ở workspace chừa sidebar, không phủ trọn màn hình.
+- Sheet hồ sơ (cả workspace): nút "Với ứng viên" căn trái đúng ý; lưới chuyển trạng thái về một cột khi khung hẹp hơn 360px để nhãn "Không phù hợp" không bị cắt cạnh nhãn "Hiện tại" trên điện thoại.
+- Smoke e2e `employer-connect-tab` thêm ca mở Sheet hồ sơ trên trang Connect (desktop/tablet/mobile).
+
 #### Changed — Trang CV ứng tuyển: lọc Chiến dịch đứng trước Tin tuyển dụng
 
 - Thanh công cụ và bảng lọc trên mobile đặt ô Chiến dịch trước ô Tin tuyển dụng, theo thứ tự chọn chiến dịch rồi thu hẹp xuống tin. Cách lọc giữ nguyên.

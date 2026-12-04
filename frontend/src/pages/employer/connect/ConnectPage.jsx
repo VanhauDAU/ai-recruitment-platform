@@ -11,6 +11,8 @@ import { employerAppPath } from '@/shared/config/portals'
 import { ConnectInbox } from '@/widgets/common/connect-inbox'
 import { ApplicationDetailDrawer, useInterviewScheduler, useStandaloneDrawer } from '@/widgets/employer/application-workspace'
 import ConversationContext from './ui/ConversationContext'
+// Trang nằm ngoài layout workspace nên tự nạp utility của cổng NTD (Sheet hồ sơ, form lịch).
+import '@/shared/ui/theme/workspace-utilities.css'
 
 /**
  * ProCV Connect của NTD: tab riêng toàn màn hình, ngoài khung workspace (lối vào mở bằng
