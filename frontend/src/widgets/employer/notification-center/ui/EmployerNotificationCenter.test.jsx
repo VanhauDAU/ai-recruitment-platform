@@ -119,6 +119,24 @@ describe('EmployerNotificationCenter', () => {
     await waitFor(() => expect(api.markAllEmployerNotificationsRead).toHaveBeenCalled())
   })
 
+  it('opens a review invitation in a new tab, other notifications in place', async () => {
+    api.getEmployerNotifications.mockResolvedValue({
+      count: 2,
+      next: null,
+      results: [
+        NOTIFICATION,
+        { ...NOTIFICATION, public_id: 'eno_2', event_type: 'application_review_requested', title: 'Mời bạn đánh giá hồ sơ ứng viên', action_path: '/tuyendung/app/lich-phong-van?review_link=arl_1' },
+      ],
+      unread_counts: UNREAD_COUNTS,
+    })
+    renderWidget(EmployerNotificationCenter)
+
+    const invite = await screen.findByRole('link', { name: 'Mời bạn đánh giá hồ sơ ứng viên' })
+    expect(invite).toHaveAttribute('target', '_blank')
+    expect(invite).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(screen.getByRole('link', { name: 'Hồ sơ xác thực cần bổ sung' })).not.toHaveAttribute('target')
+  })
+
   it('filters by group and unread state through the URL', async () => {
     const user = userEvent.setup()
     renderWidget(EmployerNotificationCenter)

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { applicationKeys } from '@/entities/application/application'
-import { employerNotificationKeys } from '@/entities/notification/employer-notification'
+import { employerNotificationKeys, employerNotificationOpensInNewTab } from '@/entities/notification/employer-notification'
 import { useRealtimeEvents } from '@/shared/api/use-realtime'
 import { announceNotice } from '@/shared/lib/incoming-notice'
 
@@ -26,6 +26,9 @@ export function useEmployerNotificationRealtime() {
       queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterLists() })
       queryClient.invalidateQueries({ queryKey: applicationKeys.recruiterUnreadCount() })
     }
-    announceNotice({ id: notice.public_id, title: notice.title, path: notice.action_path, onOpen: navigate })
+    const open = employerNotificationOpensInNewTab(notice.event_type)
+      ? (path) => window.open(path, '_blank', 'noopener')
+      : navigate
+    announceNotice({ id: notice.public_id, title: notice.title, path: notice.action_path, onOpen: open })
   })
 }
