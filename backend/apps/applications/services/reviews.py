@@ -25,6 +25,7 @@ from apps.cvs.services import record_application_snapshot_access
 from apps.employers.models import EmployerNotification
 from apps.employers.selectors import email_company_card
 from apps.employers.services import emit_employer_event
+from apps.realtime.services import notify_company_review_changed
 from apps.sitecontent.selectors import (
     business_emails_enabled,
     email_brand_context,
@@ -198,6 +199,11 @@ def create_review_link(
             link.pending_email = 'invited'
         else:
             enqueue_review_link_email(link)
+    notify_company_review_changed(
+        application.job.company_id,
+        application_public_id=application.public_id,
+        interview_public_id=interview.public_id if interview is not None else '',
+    )
     return link, raw_token, True
 
 
@@ -495,6 +501,9 @@ def save_screening_review(application, *, changed_by, data):
         interview=None,
         defaults=_screening_fields(data),
     )
+    notify_company_review_changed(
+        application.job.company_id, application_public_id=application.public_id
+    )
     return review
 
 
@@ -516,16 +525,20 @@ def save_screening_proxy_review(application, *, changed_by, data, review_id=None
     application = lock_recruiter_application(application, changed_by=changed_by)
     fields = {**_screening_fields(data), 'reviewer_name': data['reviewer_name'].strip()}
     if review_id is None:
-        return ApplicationReview.objects.create(
+        review = ApplicationReview.objects.create(
             source=ApplicationReview.Source.PROXY,
             application=application,
             author=changed_by,
             **fields,
         )
-    review = _screening_proxy(application, review_id)
-    for field, value in fields.items():
-        setattr(review, field, value)
-    review.save(update_fields=[*fields, 'updated_at'])
+    else:
+        review = _screening_proxy(application, review_id)
+        for field, value in fields.items():
+            setattr(review, field, value)
+        review.save(update_fields=[*fields, 'updated_at'])
+    notify_company_review_changed(
+        application.job.company_id, application_public_id=application.public_id
+    )
     return review
 
 
@@ -533,17 +546,27 @@ def save_screening_proxy_review(application, *, changed_by, data, review_id=None
 def delete_screening_proxy_review(application, *, changed_by, review_id):
     application = lock_recruiter_application(application, changed_by=changed_by)
     _screening_proxy(application, review_id).delete()
+    notify_company_review_changed(
+        application.job.company_id, application_public_id=application.public_id
+    )
 
 
 def revoke_review_link(application, *, link_public_id):
-    link = ApplicationReviewLink.objects.filter(
-        application=application, public_id=link_public_id
-    ).first()
+    link = (
+        ApplicationReviewLink.objects.select_related('interview')
+        .filter(application=application, public_id=link_public_id)
+        .first()
+    )
     if link is None:
         raise ReviewLinkUnavailable
     if link.revoked_at is None:
         link.revoked_at = timezone.now()
         link.save(update_fields=['revoked_at'])
+        notify_company_review_changed(
+            application.job.company_id,
+            application_public_id=application.public_id,
+            interview_public_id=link.interview.public_id if link.interview is not None else '',
+        )
     return link
 
 
@@ -636,4 +659,9 @@ def submit_review(raw_token, *, recommendation, rating=None, strengths='', conce
                 metadata={'application_public_id': link.application.public_id},
                 action_path=review_stage_path(link.application, link.interview),
             )
+    notify_company_review_changed(
+        link.application.job.company_id,
+        application_public_id=link.application.public_id,
+        interview_public_id=link.interview.public_id if link.interview is not None else '',
+    )
     return review

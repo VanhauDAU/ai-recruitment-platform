@@ -54,6 +54,7 @@ class AppliedJobsView(PortalView):
                     },
                     'company': {
                         'name': application.job.company.company_name,
+                        'slug': application.job.company.slug,
                         'logo_url': media_url_from_value(application.job.company.logo_url) or None,
                     },
                     'conversation_public_id': conversation_id,

@@ -26,6 +26,7 @@ from apps.employers.models import RecruiterProfile
 from apps.jobs.models import Job, job_effective_state_expression
 from apps.matching.selectors import application_match_annotations
 from apps.messaging.models import InterviewAppointment
+from common.vietnam_time import vietnam_day_start
 
 from ..models import (
     Application,
@@ -106,6 +107,39 @@ def _current_employer_applications(employer):
         is_current=True,
         recruiter_deleted_at__isnull=True,
     )
+
+
+def filter_applications_with_interview_or_review(queryset):
+    """Chỉ giữ hồ sơ đã từng có vòng phỏng vấn (không tính đổi giờ) hoặc phiếu đánh giá."""
+    has_interview = InterviewAppointment.objects.filter(application_id=OuterRef('pk')).exclude(
+        status=InterviewAppointment.Status.SUPERSEDED
+    )
+    has_review = ApplicationReview.objects.filter(application_id=OuterRef('pk'))
+    return queryset.filter(Exists(has_interview) | Exists(has_review))
+
+
+def filter_applications_by_date_range(
+    queryset, *, date_from=None, date_to=None, date_field='interview'
+):
+    """Lọc hồ sơ theo khoảng ngày Việt Nam: theo giờ bắt đầu vòng PV hoặc ngày nộp hồ sơ."""
+    if not date_from and not date_to:
+        return queryset
+    start = vietnam_day_start(date_from) if date_from else None
+    end = vietnam_day_start(date_to + timedelta(days=1)) if date_to else None
+    if date_field == 'applied':
+        if start is not None:
+            queryset = queryset.filter(applied_at__gte=start)
+        if end is not None:
+            queryset = queryset.filter(applied_at__lt=end)
+        return queryset
+    interviews = InterviewAppointment.objects.filter(application_id=OuterRef('pk')).exclude(
+        status=InterviewAppointment.Status.SUPERSEDED
+    )
+    if start is not None:
+        interviews = interviews.filter(starts_at__gte=start)
+    if end is not None:
+        interviews = interviews.filter(starts_at__lt=end)
+    return queryset.filter(Exists(interviews))
 
 
 LIVE_INTERVIEW_STATUSES = (

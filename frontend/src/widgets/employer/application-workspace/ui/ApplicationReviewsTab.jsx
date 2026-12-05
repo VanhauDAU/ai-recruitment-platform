@@ -1,9 +1,10 @@
-import { Share2Icon } from 'lucide-react'
+import { FileBarChart2Icon, Share2Icon } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { ReviewStageHeader, ReviewStats } from '@/entities/application/application'
 import { interviewRoundLabel } from '@/entities/messaging/interview'
 import { PrivateNoteField, ScreeningReviewRow, useApplicationReviews } from '@/features/employer/candidate/assess-application'
+import { ExportInterviewReportDialog } from '@/features/employer/candidate/export-interview-report'
 import { InviteReviewDialog } from '@/features/employer/candidate/share-application-review'
 import { RoundReviewsSummary } from '@/features/employer/interview/review-interview'
 import { m } from '@/shared/config/i18n'
@@ -17,6 +18,7 @@ export default function ApplicationReviewsTab({ application, candidateName }) {
   const query = useApplicationReviews(publicId)
   const { rounds } = useApplicationInterviews(publicId)
   const [inviting, setInviting] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const [searchParams, setSearchParams] = useSearchParams()
   const stage = searchParams.get('stage') || ''
   const showStage = (next) => setSearchParams((params) => {
@@ -36,8 +38,15 @@ export default function ApplicationReviewsTab({ application, candidateName }) {
       <div className="rs-layout__grid">
         <Panel
           title={m.employer_workspace_app_tab_reviews()}
-          actions={screening?.actions?.invite_reviewers && (
-            <Button size="sm" variant="primary" icon={<Share2Icon aria-hidden />} onClick={() => setInviting(true)}>{m.employer_workspace_share_invite()}</Button>
+          actions={(
+            <span className="flex flex-wrap items-center justify-end gap-1.5">
+              <Button size="sm" variant="ghost" icon={<FileBarChart2Icon aria-hidden />} onClick={() => setExporting(true)}>
+                {m.interview_report_open_one()}
+              </Button>
+              {screening?.actions?.invite_reviewers && (
+                <Button size="sm" variant="primary" icon={<Share2Icon aria-hidden />} onClick={() => setInviting(true)}>{m.employer_workspace_share_invite()}</Button>
+              )}
+            </span>
           )}
           bodyClassName="flex flex-col gap-4"
         >
@@ -50,7 +59,14 @@ export default function ApplicationReviewsTab({ application, candidateName }) {
               {query.data.summary?.total > 0 && (
                 <div className="rs-overall">
                   <ReviewStats summary={query.data.summary} />
-                </div>
+                  {exporting && (
+        <ExportInterviewReportDialog
+          publicIds={[publicId]}
+          candidateName={candidateName}
+          onClose={() => setExporting(false)}
+        />
+      )}
+    </div>
               )}
               <div className="rs-stages">
                 <ReviewStageHeader />
@@ -94,6 +110,13 @@ export default function ApplicationReviewsTab({ application, candidateName }) {
           />
         )}
       </Suspense>
+      {exporting && (
+        <ExportInterviewReportDialog
+          publicIds={[publicId]}
+          candidateName={candidateName}
+          onClose={() => setExporting(false)}
+        />
+      )}
     </div>
   )
 }

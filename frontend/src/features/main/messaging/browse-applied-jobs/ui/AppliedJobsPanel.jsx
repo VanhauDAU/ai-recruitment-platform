@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router'
+import { companyDetailPath } from '@/entities/company/company'
 import { jobDetailPath } from '@/entities/job/job'
 import {
   connectPath,
@@ -29,9 +30,20 @@ export default function AppliedJobsPanel({ activeId }) {
     <ul className="pc-context">
       {items.map((item) => {
         const conversationId = item.conversation_public_id
+        const companyName = item.company?.name || m.connect_counterpart_fallback()
+        const avatar = <Avatar src={item.company?.logo_url} name={item.company?.name} size={36} />
         return (
           <li key={item.application_public_id} className="pc-context__row">
-            <Avatar src={item.company?.logo_url} name={item.company?.name} size={36} />
+            {item.company?.slug ? (
+              <Link
+                to={companyDetailPath(item.company.slug)}
+                className="pc-avatar-action"
+                aria-label={m.connect_view_company({ name: companyName })}
+                title={m.connect_view_company({ name: companyName })}
+              >
+                {avatar}
+              </Link>
+            ) : avatar}
             <span className="pc-context__row-text">
               <Link to={jobDetailPath(item.job)} className="pc-context__row-title">{item.job.title}</Link>
               <span className="pc-context__row-sub">{item.company?.name}</span>

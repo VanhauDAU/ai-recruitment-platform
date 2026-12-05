@@ -2,6 +2,7 @@ import { FileTextIcon, MessageCircleIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { useSession } from '@/entities/account/session'
+import { companyDetailPath } from '@/entities/company/company'
 import { useConnectUnreadCount } from '@/entities/messaging/conversation'
 import { BrandLogo, useSiteSettings } from '@/entities/system/site-settings'
 import { CandidateNotificationFeed, useCandidateNotifications } from '@/features/main/account/view-candidate-notifications'
@@ -59,6 +60,12 @@ export default function ConnectPage() {
             contextTitle={m.connect_candidate_context_title()}
             contextWithoutConversation={!phone}
             renderContext={() => <AppliedJobsPanel activeId={conversationId} />}
+            getCounterpartAction={(conversation) => {
+              const slug = conversation.company?.slug
+              if (!slug) return null
+              const name = conversation.company?.name || conversation.counterpart?.name || m.connect_counterpart_fallback()
+              return { to: companyDetailPath(slug), label: m.connect_view_company({ name }) }
+            }}
             attachItems={(conversation) => [
               { key: 'cv', icon: <FileTextIcon />, label: m.connect_attach_cv(), onClick: () => setSharingCv(conversation) },
             ]}

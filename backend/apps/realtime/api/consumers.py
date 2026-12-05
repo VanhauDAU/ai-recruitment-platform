@@ -25,6 +25,7 @@ from ..domain import (
     CLOSE_UNAUTHORIZED,
     MAX_CLIENT_MESSAGE_BYTES,
     REVALIDATE_SECONDS,
+    company_group,
     user_group,
 )
 from ..services import identity_is_authorized, redeem_ticket
@@ -48,9 +49,12 @@ class NotificationConsumer(AsyncWebsocketConsumer):
             await self.accept()
             await self.close(code=CLOSE_UNAUTHORIZED)
             return
-        self.joined = (user_group(self.identity.user_id),) + (
-            (ADMIN_GROUP,) if self.identity.is_admin else ()
-        )
+        groups = [user_group(self.identity.user_id)]
+        if self.identity.is_admin:
+            groups.append(ADMIN_GROUP)
+        if self.identity.company_id is not None:
+            groups.append(company_group(self.identity.company_id))
+        self.joined = tuple(groups)
         for group in self.joined:
             await self.channel_layer.group_add(group, self.channel_name)
         await self.accept()

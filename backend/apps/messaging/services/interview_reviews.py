@@ -20,6 +20,10 @@ from apps.applications.services import (
 )
 from apps.employers.models import EmployerNotification
 from apps.employers.services import ensure_recruiter_candidate_data_access
+from apps.realtime.services import (
+    notify_company_interview_changed,
+    notify_company_review_changed,
+)
 
 from ..domain import InterviewAccess
 from ..models import InterviewAppointment
@@ -67,6 +71,11 @@ def end_interview(user, public_id):
     interview.save(update_fields=['ended_at', 'ended_by', 'review_requested_at', 'updated_at'])
     sync_interview_end(interview.application_id)
     _push_cards(interview.conversation, [interview])
+    notify_company_interview_changed(
+        interview.conversation.company_id,
+        application_public_id=interview.application.public_id,
+        interview_public_id=interview.public_id,
+    )
     return interview
 
 
@@ -93,6 +102,11 @@ def save_my_review(user, public_id, data):
     )
     if created:
         notify_review_submitted(interview, review, user)
+    notify_company_review_changed(
+        interview.conversation.company_id,
+        application_public_id=interview.application.public_id,
+        interview_public_id=interview.public_id,
+    )
     return review
 
 
@@ -113,17 +127,23 @@ def save_proxy_review(user, public_id, data, *, review_id=None):
     )
     fields = {**_review_fields(data), 'reviewer_name': data['reviewer_name'].strip()}
     if review_id is None:
-        return ApplicationReview.objects.create(
+        review = ApplicationReview.objects.create(
             source=ApplicationReview.Source.PROXY,
             application=interview.application,
             interview=interview,
             author=user,
             **fields,
         )
-    review = _proxy_review(interview, review_id)
-    for field, value in fields.items():
-        setattr(review, field, value)
-    review.save(update_fields=[*fields, 'updated_at'])
+    else:
+        review = _proxy_review(interview, review_id)
+        for field, value in fields.items():
+            setattr(review, field, value)
+        review.save(update_fields=[*fields, 'updated_at'])
+    notify_company_review_changed(
+        interview.conversation.company_id,
+        application_public_id=interview.application.public_id,
+        interview_public_id=interview.public_id,
+    )
     return review
 
 
@@ -142,6 +162,11 @@ def delete_proxy_review(user, public_id, review_id):
         user, public_id, 'proxy_review', _('Vòng này không còn sửa đánh giá được.')
     )
     _proxy_review(interview, review_id).delete()
+    notify_company_review_changed(
+        interview.conversation.company_id,
+        application_public_id=interview.application.public_id,
+        interview_public_id=interview.public_id,
+    )
 
 
 def _reminded_recently(user, interview, now):

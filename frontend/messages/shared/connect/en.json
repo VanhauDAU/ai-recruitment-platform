@@ -152,5 +152,7 @@
   "connect_message_recalled": "Message unsent",
   "connect_message_recalled_mine": "You unsent a message",
   "connect_message_erased": "Message no longer available",
-  "connect_preview_recalled": "Message unsent"
+  "connect_preview_recalled": "Message unsent",
+  "connect_view_company": "View {name} company page",
+  "connect_view_candidate_profile": "View {name}'s profile"
 }

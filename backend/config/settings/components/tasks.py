@@ -54,6 +54,7 @@ CELERY_TASK_ROUTES = {
     'apps.employers.tasks.company_leave.*': {'queue': 'default'},
     'apps.campaigns.tasks.render_campaign_report_pdf': {'queue': 'cv-export'},
     'apps.messaging.tasks.render_interview_schedule_pdf': {'queue': 'cv-export'},
+    'apps.applications.tasks.render_interview_report_pdf': {'queue': 'cv-export'},
     'apps.campaigns.tasks.*': {'queue': 'default'},
     'apps.cv_templates.tasks.template_assets.generate_cv_sample_content': {
         'queue': 'ai-generation'

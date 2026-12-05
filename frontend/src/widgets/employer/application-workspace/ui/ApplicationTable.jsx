@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { BanIcon, LockIcon } from 'lucide-react'
+import { BanIcon, FileBarChart2Icon, LockIcon } from 'lucide-react'
+import { useState } from 'react'
 import {
   APPLICATION_DECISION_STATUSES,
   applicationKeys,
@@ -12,6 +13,7 @@ import {
 import { FitScoreChip } from '@/entities/application/job-fit'
 import { useApplicationDecision } from '@/features/employer/candidate/application-status-decision'
 import { DeleteApplicationsButton } from '@/features/employer/candidate/delete-applications'
+import { ExportInterviewReportDialog } from '@/features/employer/candidate/export-interview-report'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { formatClockTime } from '@/shared/lib/date-time'
@@ -94,6 +96,7 @@ function CandidateName({ application, onOpen }) {
 
 export default function ApplicationTable({ workspace }) {
   const { applications, listQuery, rankingEnabled, scheduleInterview } = workspace
+  const [reportIds, setReportIds] = useState(null)
   const { confirmationModal, decide } = useApplicationDecision(null, '', {
     onInterview: (target, moveOnly) => scheduleInterview(target, { moveOnly }),
   })
@@ -210,6 +213,9 @@ export default function ApplicationTable({ workspace }) {
           bulkActions={(
             <>
               <BulkStatusMenu publicIds={chosen} onDone={clear} />
+              <Button size="sm" icon={<FileBarChart2Icon aria-hidden />} onClick={() => setReportIds(chosen)}>
+                {m.interview_report_open_selected({ count: chosen.length })}
+              </Button>
               <DeleteApplicationsButton
                 publicIds={chosenClosed}
                 disabled={!chosenClosed.length}
@@ -227,6 +233,13 @@ export default function ApplicationTable({ workspace }) {
       <div className="border-t border-line px-4 py-3 empty:hidden">
         <Pagination page={workspace.page} pageSize={workspace.pageSize} total={workspace.applicationCount} onChange={workspace.changePage} />
       </div>
+      {reportIds && (
+        <ExportInterviewReportDialog
+          publicIds={reportIds}
+          candidateName={reportIds.length === 1 ? candidateNameOf(applications.find((item) => item.public_id === reportIds[0])) : ''}
+          onClose={() => setReportIds(null)}
+        />
+      )}
       {confirmationModal}
     </div>
   )

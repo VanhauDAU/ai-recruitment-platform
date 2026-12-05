@@ -1,15 +1,16 @@
 import { useIsFetching, useMutation, useQueryClient } from '@tanstack/react-query'
-import { EyeIcon, FlagIcon, LayersIcon, MailIcon, ThumbsUpIcon, UsersIcon } from 'lucide-react'
-import { lazy, Suspense } from 'react'
+import { EyeIcon, FileBarChart2Icon, FlagIcon, LayersIcon, MailIcon, ThumbsUpIcon, UsersIcon } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { applicationKeys, exportRecruiterApplications, RECRUITER_APPLICATION_PRINT_COLUMNS } from '@/entities/application/application'
+import { ExportInterviewReportDialog } from '@/features/employer/candidate/export-interview-report'
 import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { formatNumber } from '@/shared/lib/format'
 import { toast } from '@/shared/lib/toast'
-import { Badge, LoadingState, SkeletonText } from '@/shared/ui/core'
+import { Badge, Button, LoadingState, SkeletonText } from '@/shared/ui/core'
 import DataActions from '@/shared/ui/data-table/DataActions'
 import ExportButton from '@/shared/ui/data-table/ExportButton'
 import { Page, PageHeader, Panel, StatTiles } from '@/shared/ui/layout'
@@ -88,6 +89,7 @@ function ApplicationExportButton({ workspace }) {
 export default function EmployerApplicationWorkspace() {
   const navigate = useNavigate()
   const scheduler = useInterviewScheduler()
+  const [reportOpen, setReportOpen] = useState(false)
   const workspace = { ...useApplicationWorkspace(), scheduleInterview: scheduler.schedule }
   const { summary, filters, view } = workspace
   const counts = summary && { all: summary.total, ...summary.by_status }
@@ -105,6 +107,9 @@ export default function EmployerApplicationWorkspace() {
         actions={(
           <>
             <WorkspaceDataActions rows={view === 'list' ? workspace.applications : undefined} />
+            <Button size="sm" icon={<FileBarChart2Icon aria-hidden />} onClick={() => setReportOpen(true)}>
+              {m.interview_report_open()}
+            </Button>
             <ApplicationExportButton workspace={workspace} />
           </>
         )}
@@ -134,6 +139,13 @@ export default function EmployerApplicationWorkspace() {
         </Panel>
       </div>
       <ApplicationDetailDrawer workspace={workspace} />
+      {reportOpen && (
+        <ExportInterviewReportDialog
+          filters={workspace.filterParams}
+          ordering={workspace.ordering || 'newest'}
+          onClose={() => setReportOpen(false)}
+        />
+      )}
       {scheduler.dialog}
     </Page>
   )
