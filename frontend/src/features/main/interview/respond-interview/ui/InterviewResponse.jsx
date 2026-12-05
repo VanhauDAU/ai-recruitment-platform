@@ -23,16 +23,21 @@ export default function InterviewResponse({ interview, conversationId = '' }) {
     },
     onError: (error) => toast.error(getApiErrorMessage(error, m.interview_respond_failed())),
   })
-  if (!interview.actions?.respond) return null
+  const respond = interview.actions?.respond
+  // Đã nhận lịch vẫn xin đổi giờ được (trước giờ hẹn ít nhất 2 giờ); không từ chối lại.
+  const lateChange = !respond && interview.actions?.request_reschedule
+  if (!respond && !lateChange) return null
 
   const reschedule = asking === 'reschedule'
   return (
     <div className="iv-stub__actions">
-      <Button variant="link" loading={mutation.isPending && mutation.variables?.action === 'accept'} onClick={() => mutation.mutate({ action: 'accept' })}>
-        {m.interview_accept()}
-      </Button>
+      {respond && (
+        <Button variant="link" loading={mutation.isPending && mutation.variables?.action === 'accept'} onClick={() => mutation.mutate({ action: 'accept' })}>
+          {m.interview_accept()}
+        </Button>
+      )}
       <Button variant="ghost" onClick={() => setAsking('reschedule')}>{m.interview_ask_reschedule()}</Button>
-      <Button variant="ghost" danger onClick={() => setAsking('decline')}>{m.interview_decline()}</Button>
+      {respond && <Button variant="ghost" danger onClick={() => setAsking('decline')}>{m.interview_decline()}</Button>}
       <Dialog
         open={Boolean(asking)}
         size="sm"

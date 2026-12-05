@@ -12,7 +12,13 @@ from apps.employers.services import connect_message_email_enabled
 
 from ..domain import Role
 from ..models import Conversation, InterviewAppointment, Message
-from .notifications import notify_interview_reminder, send_unread_digest
+from .interviews import cancel_unanswered_rounds
+from .notifications import (
+    notify_interview_reminder,
+    notify_interview_response_reminder,
+    notify_interview_unanswered,
+    send_unread_digest,
+)
 from .policy import unread_email_cooldown, unread_email_delay
 from .realtime import recruiter_may_receive
 
@@ -137,3 +143,47 @@ def send_interview_reminders(now=None):
         InterviewAppointment.objects.filter(pk=interview.pk).update(reminded_24h_at=now)
         sent += 1
     return sent
+
+
+RESPONSE_REMINDER_BEFORE = timedelta(hours=24)
+UNANSWERED_ALERT_BEFORE = timedelta(hours=2)
+
+
+def _response_reminder_due(interview):
+    """Nhắc trả lời trước giờ hẹn 24 giờ; lời mời gửi sát giờ hơn thì nhắc ở nửa thời gian còn lại."""
+    halfway = interview.created_at + (interview.starts_at - interview.created_at) / 2
+    return max(interview.starts_at - RESPONSE_REMINDER_BEFORE, halfway)
+
+
+def follow_up_unanswered_interviews(now=None):
+    """Lời mời chưa được trả lời: nhắc ứng viên một lần, báo người tổ chức một lần khi còn
+    2 giờ, quá giờ hẹn thì tự hủy vòng. Người tổ chức không phải thao tác gì."""
+    now = now or timezone.now()
+    open_rounds = (
+        InterviewAppointment.objects.select_related(
+            'conversation__job__posted_by',
+            'conversation__company',
+            'conversation__candidate',
+            'application',
+        )
+        .filter(status__in=InterviewAppointment.OPEN_STATUSES, starts_at__gt=now)
+        .exclude(application__status__in=Application.TERMINAL_STATUSES)
+    )
+    sent = 0
+    for interview in open_rounds.filter(
+        status=InterviewAppointment.Status.PROPOSED, response_reminded_at__isnull=True
+    ):
+        if now < _response_reminder_due(interview):
+            continue
+        notify_interview_response_reminder(interview)
+        InterviewAppointment.objects.filter(pk=interview.pk).update(response_reminded_at=now)
+        sent += 1
+    for interview in open_rounds.filter(
+        unanswered_alerted_at__isnull=True, starts_at__lte=now + UNANSWERED_ALERT_BEFORE
+    ):
+        # Lịch đặt sát giờ thì người tổ chức tự biết là gấp; chỉ báo lịch đã chờ từ trước.
+        if interview.created_at < interview.starts_at - UNANSWERED_ALERT_BEFORE:
+            notify_interview_unanswered(interview)
+            sent += 1
+        InterviewAppointment.objects.filter(pk=interview.pk).update(unanswered_alerted_at=now)
+    return sent + cancel_unanswered_rounds(now)

@@ -1,9 +1,12 @@
 {% load i18n %}{% blocktranslate trimmed with name=reviewer_name %}Xin chào {{ name }},{% endblocktranslate %}
 
-{% if kind == "reminder" %}{% translate "Bạn chưa gửi phiếu đánh giá cho buổi phỏng vấn dưới đây. Nhận xét của bạn giúp công ty ra quyết định sớm cho ứng viên." %}{% elif kind == "rescheduled" %}{% translate "Buổi phỏng vấn bạn được mời đánh giá đã đổi sang giờ mới dưới đây. Link chấm của bạn giữ nguyên." %}{% elif kind == "cancelled" %}{% translate "Buổi phỏng vấn bạn được mời đánh giá đã bị hủy. Link chấm của buổi này không còn dùng được, bạn không cần làm gì thêm." %}{% else %}{% blocktranslate trimmed with inviter=inviter_name company=company_name %}{{ inviter }} ({{ company }}) mời bạn đánh giá một ứng viên trên ProCV. Bạn không cần tài khoản.{% endblocktranslate %}{% endif %}
+{% if kind == "reminder" %}{% translate "Bạn chưa gửi phiếu đánh giá cho buổi phỏng vấn dưới đây. Nhận xét của bạn giúp công ty ra quyết định sớm cho ứng viên." %}{% elif kind == "rescheduled" %}{% translate "Buổi phỏng vấn bạn được mời đánh giá đã đổi sang giờ mới dưới đây. Link chấm của bạn giữ nguyên." %}{% elif kind == "updated" %}{% translate "Địa điểm hoặc link họp của buổi phỏng vấn bạn được mời đánh giá vừa thay đổi. Thông tin mới ở dưới; link chấm giữ nguyên." %}{% elif kind == "cancelled" %}{% translate "Buổi phỏng vấn bạn được mời đánh giá đã bị hủy. Link chấm của buổi này không còn dùng được, bạn không cần làm gì thêm." %}{% else %}{% blocktranslate trimmed with inviter=inviter_name company=company_name %}{{ inviter }} ({{ company }}) mời bạn đánh giá một ứng viên trên ProCV. Bạn không cần tài khoản.{% endblocktranslate %}{% endif %}
 
 {{ job_title }}{% if starts_at_text %}
-{% if round_name %}{{ round_name }} · {% endif %}{% blocktranslate trimmed with time=starts_at_text %}Phỏng vấn lúc {{ time }}{% endblocktranslate %}{% endif %}
+{% if round_name %}{{ round_name }} · {% endif %}{% blocktranslate trimmed with time=starts_at_text %}Phỏng vấn lúc {{ time }}{% endblocktranslate %}{% endif %}{% if mode_text %}
+{% translate "Hình thức" %}: {{ mode_text }}{% endif %}{% if location %}
+{% translate "Địa điểm" %}: {{ location }}{% endif %}{% if meeting_url %}
+{% translate "Link họp" %}: {{ meeting_url }}{% endif %}
 {% if message %}
 {{ message }}
 {% endif %}

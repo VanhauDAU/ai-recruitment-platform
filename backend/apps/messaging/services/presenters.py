@@ -13,7 +13,7 @@ from apps.employers.models import recruiter_on_duty
 from apps.jobs.services import salary_text
 from common.storage.media import media_url_from_value
 
-from ..domain import InterviewAccess, Role
+from ..domain import CANDIDATE_RESCHEDULE_LEAD, InterviewAccess, Role
 from ..models import InterviewAppointment, Message
 
 CANDIDATE_STATUS_LABELS = {
@@ -145,6 +145,14 @@ def _person(user):
     }
 
 
+def _candidate_may_reschedule(interview, now):
+    """Ứng viên đã nhận lịch vẫn xin đổi giờ được, trước giờ hẹn ít nhất 2 giờ."""
+    return (
+        interview.status == InterviewAppointment.Status.ACCEPTED
+        and interview.starts_at - now >= CANDIDATE_RESCHEDULE_LEAD
+    )
+
+
 def _recruiter_actions(interview, now):
     """Thao tác của người tổ chức, chung cho thẻ chat, drawer hồ sơ và trang lịch.
 
@@ -254,6 +262,7 @@ def present_candidate_interview(interview, now=None):
         'actions': {
             'respond': interview.status == InterviewAppointment.Status.PROPOSED
             and interview.starts_at > now,
+            'request_reschedule': _candidate_may_reschedule(interview, now),
         },
     }
 
@@ -279,6 +288,8 @@ def _interview(interview, role):
             'respond': role == Role.CANDIDATE
             and interview.status == InterviewAppointment.Status.PROPOSED
             and interview.starts_at > now,
+            'request_reschedule': role == Role.CANDIDATE
+            and _candidate_may_reschedule(interview, now),
         },
         'application_public_id': interview.application.public_id if is_recruiter else None,
         'internal_note': interview.internal_note if is_recruiter else None,

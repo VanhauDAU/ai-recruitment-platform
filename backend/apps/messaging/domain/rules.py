@@ -81,6 +81,10 @@ def interview_display_status(status, starts_at, duration_minutes, now, ended_at=
     return InterviewDisplay(status)
 
 
+# Ứng viên đã nhận lịch vẫn xin đổi giờ được, nếu còn ít nhất chừng này trước giờ hẹn.
+CANDIDATE_RESCHEDULE_LEAD = timedelta(hours=2)
+
+
 class InterviewAccess(StrEnum):
     """Quan hệ của một NTD với một buổi hẹn."""
 

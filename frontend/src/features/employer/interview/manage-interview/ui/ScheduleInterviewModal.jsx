@@ -145,7 +145,7 @@ function SingleScheduleDialog({
         <InterviewPlaceFields values={values} errors={errors} disabled={editing} onChange={(key, value) => setValue(key)(value)} />
         {editing
           ? <p className="iv-form__hint">{m.interview_reviewers_edit_hint()}</p>
-          : <ReviewerFields rows={values.reviewers} errors={errors.reviewers} onChange={setValue('reviewers')} />}
+          : <ReviewerFields rows={values.reviewers} errors={errors.reviewers} onChange={setValue('reviewers')} notify={values.notifyReviewers} onNotifyChange={setValue('notifyReviewers')} />}
         <InterviewExtraFields
           values={values}
           roundPlaceholder={values.roundHint ? m.interview_round({ number: values.roundHint }) : m.interview_form_round_placeholder()}

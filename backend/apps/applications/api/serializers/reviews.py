@@ -41,6 +41,8 @@ class ReviewLinkCreateSerializer(serializers.Serializer):
     message = serializers.CharField(max_length=1000, required=False, allow_blank=True, default='')
     expires_in_days = serializers.ChoiceField(choices=[3, 7, 14, 30], default=7)
     interview = serializers.CharField(max_length=50, required=False, allow_blank=True)
+    # Tắt: chỉ lưu người chấm và link (xuất trong file lịch), không gửi email mời.
+    notify = serializers.BooleanField(required=False, default=True)
 
     def validate(self, attrs):
         name = attrs.pop('reviewer_name').strip()
@@ -80,6 +82,7 @@ class ReviewLinkSerializer(serializers.ModelSerializer):
     round_name = serializers.CharField(
         source='interview.round_name', read_only=True, allow_null=True, default=None
     )
+    email_pending = serializers.SerializerMethodField()
 
     class Meta:
         model = ApplicationReviewLink
@@ -91,6 +94,7 @@ class ReviewLinkSerializer(serializers.ModelSerializer):
             'reviewer_name',
             'email',
             'emailed_at',
+            'email_pending',
             'reminded_at',
             'message',
             'status',
@@ -110,6 +114,10 @@ class ReviewLinkSerializer(serializers.ModelSerializer):
 
     def get_has_review(self, obj) -> bool:
         return hasattr(obj, 'review')
+
+    def get_email_pending(self, obj) -> bool:
+        """Email mời chờ ứng viên chốt giờ của vòng rồi mới gửi."""
+        return bool(obj.pending_email)
 
     def get_url(self, obj) -> str | None:
         if obj.revoked_at or not obj.token_nonce:
@@ -219,6 +227,9 @@ def reviewer_payload(link, request):
             'ends_at': interview.ends_at,
             'started': timezone.now() >= interview.starts_at,
             'accepted': interview.status == 'accepted',
+            'mode': interview.mode,
+            'location': interview.location,
+            'meeting_url': interview.meeting_url,
             'can_review': link_review_open(link),
         }
         if interview is not None

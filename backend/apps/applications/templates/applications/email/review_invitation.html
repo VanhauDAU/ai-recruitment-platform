@@ -8,6 +8,8 @@
     <p style="margin:0 0 14px">{% translate "Bạn chưa gửi phiếu đánh giá cho buổi phỏng vấn dưới đây. Nhận xét của bạn giúp công ty ra quyết định sớm cho ứng viên." %}</p>
   {% elif kind == "rescheduled" %}
     <p style="margin:0 0 14px">{% translate "Buổi phỏng vấn bạn được mời đánh giá đã đổi sang giờ mới dưới đây. Link chấm của bạn giữ nguyên." %}</p>
+  {% elif kind == "updated" %}
+    <p style="margin:0 0 14px">{% translate "Địa điểm hoặc link họp của buổi phỏng vấn bạn được mời đánh giá vừa thay đổi. Thông tin mới ở dưới; link chấm giữ nguyên." %}</p>
   {% elif kind == "cancelled" %}
     <p style="margin:0 0 14px">{% translate "Buổi phỏng vấn bạn được mời đánh giá đã bị hủy. Link chấm của buổi này không còn dùng được, bạn không cần làm gì thêm." %}</p>
   {% else %}
@@ -17,6 +19,9 @@
     {% translate "Vị trí" as label %}{% include "emails/_detail_row.html" with value=job_title first=True %}
     {% if round_name %}{% translate "Vòng phỏng vấn" as label %}{% include "emails/_detail_row.html" with value=round_name %}{% endif %}
     {% if starts_at_text %}{% translate "Thời gian phỏng vấn" as label %}{% include "emails/_detail_row.html" with value=starts_at_text %}{% endif %}
+    {% if mode_text %}{% translate "Hình thức" as label %}{% include "emails/_detail_row.html" with value=mode_text %}{% endif %}
+    {% if location %}{% translate "Địa điểm" as label %}{% include "emails/_detail_row.html" with value=location %}{% endif %}
+    {% if meeting_url %}{% translate "Link họp" as label %}{% include "emails/_detail_row.html" with value=meeting_url %}{% endif %}
     {% if action_url %}{% translate "Link dùng được đến" as label %}{% include "emails/_detail_row.html" with value=expires_at_text %}{% endif %}
   </table>
   {% if message %}{% translate "Lời nhắn" as notice_title %}{% include "emails/_notice.html" with title=notice_title body=message %}{% endif %}

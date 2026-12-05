@@ -50,6 +50,8 @@ describe('interview form', () => {
       { email: 'invalid' },
     ])
     expect(interviewPayload({ ...base, reviewers: reviewers.slice(0, 2) }).reviewers).toEqual([{ name: 'Sếp C', email: 'sep.c@partner.vn' }])
+    expect(interviewPayload(base).notify_reviewers).toBe(false)
+    expect(interviewPayload({ ...base, notifyReviewers: true }).notify_reviewers).toBe(true)
   })
 
   it('does not check the locked time of an edit', () => {

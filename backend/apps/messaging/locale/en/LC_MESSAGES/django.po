@@ -265,6 +265,15 @@ msgstr "The candidate withdrew the application."
 msgid "Hồ sơ đã có kết quả."
 msgstr "The application has been decided."
 
+msgid "Ứng viên không trả lời lịch hẹn trước giờ phỏng vấn."
+msgstr "The candidate did not answer the invitation before the interview time."
+
+msgid "Chưa có giờ mới theo đề nghị đổi giờ của ứng viên."
+msgstr "No new time was set after the candidate asked for another time."
+
+msgid "Lịch hẹn này không còn chờ phản hồi."
+msgstr "This interview is no longer awaiting a response."
+
 msgid "Người phụ trách tuyển dụng đã thay đổi; công ty sẽ liên hệ đặt lại lịch nếu cần."
 msgstr "The hiring owner has changed; the company will reach out to reschedule if needed."
 
@@ -286,11 +295,11 @@ msgstr "Interviews can only be scheduled for applications still under review."
 msgid "Giờ hẹn phải ở tương lai."
 msgstr "The interview time must be in the future."
 
+msgid "Sắp đến giờ phỏng vấn nên không xin đổi giờ được nữa. Hãy nhắn trực tiếp cho nhà tuyển dụng."
+msgstr "The interview is about to start, so you can no longer ask for another time. Please message the recruiter directly."
+
 msgid "Phản hồi không hợp lệ."
 msgstr "Invalid response."
-
-msgid "Lịch hẹn này không còn chờ phản hồi."
-msgstr "This interview is no longer awaiting a response."
 
 msgid "Lịch hẹn này không thể hủy."
 msgstr "This interview cannot be cancelled."
@@ -348,6 +357,12 @@ msgstr "Employer"
 
 msgid "%(reviewer)s đã đánh giá \"%(recommendation)s\" buổi phỏng vấn %(candidate)s (%(job)s)."
 msgstr "%(reviewer)s rated the interview with %(candidate)s (%(job)s) as \"%(recommendation)s\"."
+
+msgid "Ứng viên xin đổi giờ phỏng vấn vị trí %(job)s (%(time)s) nhưng chưa có giờ mới. Quá giờ hẹn, buổi sẽ tự hủy."
+msgstr "The candidate asked for another time for the %(job)s interview (%(time)s) and no new time is set yet. Once that time passes, the round is cancelled automatically."
+
+msgid "Ứng viên chưa trả lời lịch phỏng vấn vị trí %(job)s (%(time)s). Quá giờ hẹn mà vẫn chưa trả lời, buổi sẽ tự hủy."
+msgstr "The candidate has not answered the %(job)s interview invitation (%(time)s). If there is still no answer by then, the round is cancelled automatically."
 
 msgid "Sắp đến giờ phỏng vấn vị trí %(job)s (%(time)s)."
 msgstr "The interview for %(job)s is coming up (%(time)s)."

@@ -55,6 +55,9 @@ msgstr "Candidate review reminder"
 msgid "Báo người chấm đổi giờ phỏng vấn"
 msgstr "Tell reviewers an interview was rescheduled"
 
+msgid "Báo người chấm đổi địa điểm phỏng vấn"
+msgstr "Tell reviewers about a new interview place"
+
 msgid "Báo người chấm hủy buổi phỏng vấn"
 msgstr "Tell reviewers an interview was cancelled"
 

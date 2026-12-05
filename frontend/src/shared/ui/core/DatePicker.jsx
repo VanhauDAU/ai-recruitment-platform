@@ -91,21 +91,65 @@ export default function DatePicker({ value, onChange, min, max, disabledDates, p
   )
 }
 
+const DAY_MS = 864e5
+
+/** Khoảng tô màu: đang chọn thì từ mốc đầu tới ngày đang rê chuột, chưa chọn thì khoảng đã lưu. */
+function shownRange(anchor, hover, committed) {
+  if (!anchor) return committed
+  const end = hover ?? anchor
+  return end < anchor ? { from: end, to: anchor } : { from: anchor, to: end }
+}
+
+function rangeModifiers(range) {
+  if (!range?.from) return {}
+  const to = range.to ?? range.from
+  return {
+    rangeStart: range.from,
+    rangeEnd: to,
+    rangeMiddle: (day) => day > range.from && day < to,
+  }
+}
+
+const RANGE_CLASSES = { rangeStart: 'ds-range-start', rangeEnd: 'ds-range-end', rangeMiddle: 'ds-range-middle' }
+
+/**
+ * Chọn khoảng ngày bằng hai lần bấm: lần đầu luôn bắt đầu khoảng mới (không kéo giãn khoảng cũ),
+ * rê chuột thấy trước khoảng sẽ chọn, bấm lần hai đóng lại; bấm hai lần cùng một ngày là khoảng một ngày.
+ */
 export function DateRangePicker({ value, onChange, min, max, maxDays, placeholder = `${m.ui_date_from()} – ${m.ui_date_to()}`, size = 'md', className, invalid, disabled, id, ...props }) {
   const field = useFieldControlProps({ id, invalid, disabled, ...props })
   const [open, setOpen] = useState(false)
-  const [draft, setDraft] = useState(null)
-  const range = draft ?? (value?.from ? { from: parseDateKey(value.from), to: parseDateKey(value.to) } : undefined)
+  const [anchor, setAnchor] = useState(null)
+  const [hover, setHover] = useState(null)
+  const committed = value?.from ? { from: parseDateKey(value.from), to: parseDateKey(value.to || value.from) } : undefined
   const label = value?.from ? `${formatDate(value.from)} – ${formatDate(value.to || value.from)}` : ''
-  const limit = maxDays && draft?.from && !draft.to
-    ? [{ after: new Date(draft.from.getTime() + maxDays * 864e5) }, { before: new Date(draft.from.getTime() - maxDays * 864e5) }]
+  const shown = shownRange(anchor, hover, committed)
+  const limit = maxDays && anchor
+    ? [{ after: new Date(anchor.getTime() + maxDays * DAY_MS) }, { before: new Date(anchor.getTime() - maxDays * DAY_MS) }]
     : []
+  const reset = () => {
+    setAnchor(null)
+    setHover(null)
+  }
+  const pick = (day) => {
+    if (!anchor) {
+      setAnchor(day)
+      return
+    }
+    const range = shownRange(anchor, day)
+    onChange?.({ from: toDateKey(range.from), to: toDateKey(range.to) })
+    reset()
+    setOpen(false)
+  }
+  const hint = anchor
+    ? m.ui_range_pick_end({ date: formatDate(anchor) })
+    : m.ui_range_pick_start()
   return (
     <Popover
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
-        if (!next) setDraft(null)
+        if (!next) reset()
       }}
       width="auto"
       triggerId={field.id}
@@ -114,19 +158,17 @@ export function DateRangePicker({ value, onChange, min, max, maxDays, placeholde
     >
       <Suspense fallback={<SkeletonText lines={6} />}>
         <Calendar
-          mode="range"
           numberOfMonths={window.innerWidth >= 640 ? 2 : 1}
-          selected={range}
-          defaultMonth={range?.from}
+          defaultMonth={committed?.from}
           disabled={[...disabledDays(min, max), ...limit]}
-          onSelect={(next) => {
-            setDraft(next ?? null)
-            if (next?.from && next?.to && next.from.getTime() !== next.to.getTime()) {
-              onChange?.({ from: toDateKey(next.from), to: toDateKey(next.to) })
-              setDraft(null)
-              setOpen(false)
-            }
+          modifiers={rangeModifiers(shown)}
+          modifiersClassNames={RANGE_CLASSES}
+          className={cx('ds-calendar', anchor && 'ds-calendar--picking')}
+          onDayClick={(day, modifiers) => {
+            if (!modifiers.disabled) pick(day)
           }}
+          onDayMouseEnter={(day) => anchor && setHover(day)}
+          footer={<p className="ds-calendar__hint" aria-live="polite">{hint}</p>}
         />
       </Suspense>
     </Popover>

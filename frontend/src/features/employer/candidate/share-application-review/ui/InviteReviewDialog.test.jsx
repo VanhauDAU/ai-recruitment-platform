@@ -45,11 +45,12 @@ describe('InviteReviewDialog', () => {
 
     const dialog = await screen.findByRole('dialog')
     await user.type(within(dialog).getByLabelText(/Người nhận/), 'Chị Lan')
-    await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu người đánh giá' }))
 
     await waitFor(() => expect(api.createApplicationReviewLink).toHaveBeenCalledWith('app_1', {
       outsiders: [{ name: 'Chị Lan', email: '' }],
       message: 'Nhờ chị Lan xem giúp CV của Nguyễn An (Kỹ sư Data) và cho ý kiến sàng lọc qua phiếu đánh giá. Cảm ơn!',
+      notify: false,
       expires_in_days: 7,
     }))
     const sent = (await within(dialog).findByText('Chị Lan')).closest('li')
@@ -75,7 +76,7 @@ describe('InviteReviewDialog', () => {
     await user.type(within(dialog).getByLabelText(/Người nhận/), 'Chị Hoa')
     await user.type(within(dialog).getByLabelText(/^Email/), 'hoa@partner.vn')
     await user.keyboard('{Escape}')
-    await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu người đánh giá' }))
 
     const row = (await within(dialog).findByText('Chị Hoa')).closest('li')
     expect(row).toHaveTextContent('đã có link từ')
@@ -90,13 +91,13 @@ describe('InviteReviewDialog', () => {
     renderUi(<InviteReviewDialog publicId="app_1" onClose={vi.fn()} />)
 
     const dialog = await screen.findByRole('dialog')
-    await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu người đánh giá' }))
     expect(await within(dialog).findByText('Nhập tên người nhận.')).toBeInTheDocument()
 
     await user.type(within(dialog).getByLabelText(/Người nhận/), 'Sếp C')
     await user.type(within(dialog).getByLabelText(/^Email/), 'sep..c@partner.vn')
     await user.keyboard('{Escape}')
-    await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu người đánh giá' }))
     expect(await within(dialog).findByText('Email không hợp lệ.')).toBeInTheDocument()
     expect(api.createApplicationReviewLink).not.toHaveBeenCalled()
   })
@@ -115,14 +116,40 @@ describe('InviteReviewDialog', () => {
     await user.type(within(dialog).getByLabelText('Email 2'), 'hoa@partner.vn')
     expect(within(dialog).getByText(/Mỗi người nhận lời nhắn trong email hoặc thông báo riêng/)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Thêm người' }))
+    await user.click(within(dialog).getByRole('checkbox', { name: /Gửi email mời/ }))
     await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
 
     await waitFor(() => expect(api.createApplicationReviewLink).toHaveBeenCalledWith('app_1', expect.objectContaining({
       outsiders: [{ name: 'Anh Minh', email: '' }, { name: 'Chị Hoa', email: 'hoa@partner.vn' }],
       message: expect.stringMatching(/^Nhờ anh\/chị đánh giá ứng viên cho Vòng 1/),
       interview: 'itv_1',
+      notify: true,
     })))
     expect(onSent).toHaveBeenCalledWith('itv_1')
+  })
+
+  it('saves reviewers without emailing by default and can email one later', async () => {
+    const user = userEvent.setup()
+    const onSent = vi.fn()
+    api.sendApplicationReviewLink.mockResolvedValue(undefined)
+    api.createApplicationReviewLink.mockResolvedValue({
+      results: [{ link: { ...LINK, public_id: 'arl_5', reviewer_name: 'Sếp C', email: 'sep.c@partner.vn' }, url: 'u5', created: true }],
+    })
+    renderUi(<InviteReviewDialog publicId="app_1" defaultRound="itv_1" onSent={onSent} onClose={vi.fn()} />)
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByRole('checkbox', { name: /Gửi email mời/ })).not.toBeChecked()
+    await user.type(within(dialog).getByLabelText(/Người nhận/), 'Sếp C')
+    await user.type(within(dialog).getByLabelText(/^Email/), 'sep.c@partner.vn')
+    await user.keyboard('{Escape}')
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu người đánh giá' }))
+
+    await waitFor(() => expect(api.createApplicationReviewLink).toHaveBeenCalledWith('app_1', expect.objectContaining({ notify: false })))
+    const row = (await within(dialog).findByText('Sếp C')).closest('li')
+    expect(row).toHaveTextContent('chưa gửi email')
+    expect(onSent).not.toHaveBeenCalled()
+    await user.click(within(row).getByRole('button', { name: 'Gửi link qua email' }))
+    await waitFor(() => expect(api.sendApplicationReviewLink).toHaveBeenCalledWith('app_1', 'arl_5'))
   })
 
   it('does not send the same email twice', async () => {
@@ -135,7 +162,7 @@ describe('InviteReviewDialog', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Thêm người' }))
     await user.type(within(dialog).getByLabelText('Người nhận 2'), 'An 2')
     await user.type(within(dialog).getByLabelText('Email 2'), 'AN@x.vn')
-    await user.click(within(dialog).getByRole('button', { name: 'Gửi lời mời' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Lưu người đánh giá' }))
 
     expect((await within(dialog).findAllByText('Email này đã có ở dòng khác.')).length).toBeGreaterThan(0)
     expect(api.createApplicationReviewLink).not.toHaveBeenCalled()

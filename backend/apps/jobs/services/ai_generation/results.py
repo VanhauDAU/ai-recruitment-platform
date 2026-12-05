@@ -140,9 +140,8 @@ def apply_job_ai_generation_to_draft(*, public_id, job, user):
     if generation.status != JobAiGeneration.Status.COMPLETED or not generation.result:
         raise ValidationError({'ai_generation_public_id': _('Kết quả AI chưa hoàn tất.')})
     if generation.applied_job_id and generation.applied_job_id != job.pk:
-        raise ValidationError(
-            {'ai_generation_public_id': _('Kết quả AI đã được dùng cho tin khác.')}
-        )
+        # Liên kết chỉ để đo chất lượng AI: giữ tin đầu tiên, không chặn lưu tin này.
+        return generation
     generation.applied_job = job
     generation.applied_at = generation.applied_at or timezone.now()
     generation.applied_diff = _applied_content_diff(job, generation.result)

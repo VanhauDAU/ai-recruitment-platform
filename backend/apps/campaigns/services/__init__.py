@@ -15,7 +15,12 @@ from .channels import (
 )
 from .content import ContentQuotaExceeded, generate_channel_content, render_content
 from .health import campaign_health
-from .launch import execute_launch, launch_campaign, save_launch_selection
+from .launch import (
+    execute_launch,
+    launch_campaign,
+    publish_job_starting_campaign,
+    save_launch_selection,
+)
 from .launch_check import campaign_launch_overview
 from .monitoring import run_health_snapshots, send_weekly_reports, snapshot_campaign
 from .report_export import (
@@ -105,6 +110,7 @@ __all__ = [
     'render_content',
     'resolve_campaign_attribution',
     'run_campaign_schedule',
+    'publish_job_starting_campaign',
     'save_launch_selection',
     'update_channel',
 ]

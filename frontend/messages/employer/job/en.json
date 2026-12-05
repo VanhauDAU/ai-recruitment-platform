@@ -202,6 +202,7 @@
   "employer_job_form_vacancies_placeholder": "Enter the number of openings",
   "employer_job_form_campaign": "Recruitment campaign",
   "employer_job_form_campaign_placeholder": "No campaign",
+  "employer_job_form_campaign_starts_on_publish": "This campaign is not running yet: publishing this job starts it today.",
   "employer_job_form_quick_campaign_link": "Quick-create a new campaign",
   "employer_job_form_quick_campaign_title": "Quick-create campaign",
   "employer_job_form_quick_campaign_ok": "Create and select",

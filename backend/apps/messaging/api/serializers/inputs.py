@@ -104,6 +104,8 @@ class InterviewCreateSerializer(serializers.Serializer):
     )
     replaces = serializers.CharField(required=False, allow_blank=True, max_length=50, default='')
     reviewers = _reviewers()
+    # Không gửi thì người chấm chỉ có link qua file lịch xuất ra (không email rải rác).
+    notify_reviewers = serializers.BooleanField(required=False, default=True)
 
     def validate_reviewers(self, value):
         rows = [

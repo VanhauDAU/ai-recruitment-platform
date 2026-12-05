@@ -242,6 +242,8 @@ class InterviewRoundReviewTests(ConnectFixture, APITestCase):
 
     def test_a_link_lets_someone_without_an_account_score_the_round(self):
         enable_email_notifications()
+        # Vòng đã được ứng viên nhận: email mời đi ngay (vòng chưa nhận thì chờ, xem lịch).
+        InterviewAppointment.objects.filter(public_id=self.itv).update(status='accepted')
         with self.captureOnCommitCallbacks(execute=True):
             created = self.link(self.recruiter, reviewer_name='Anh Tuấn', email='Lead@Example.com')
         self.assertEqual(created.status_code, 201, created.data)

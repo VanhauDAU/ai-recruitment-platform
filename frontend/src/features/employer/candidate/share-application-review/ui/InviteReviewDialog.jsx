@@ -9,7 +9,7 @@ import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
-import { Alert, Button, Dialog, FormField, IconButton, LinkButton, Select, Textarea } from '@/shared/ui/core'
+import { Alert, Button, Checkbox, Dialog, FormField, IconButton, LinkButton, Select, Textarea } from '@/shared/ui/core'
 import { addressName, draftInviteMessage } from '../model/invite-message'
 import { BLANK_OUTSIDER } from '../model/outsiders'
 import useReviewLinks from '../model/use-review-links'
@@ -18,7 +18,8 @@ import './invite-review.css'
 
 const APPLICATION = 'application'
 const EXPIRY_OPTIONS = [3, 7, 14, 30].map((days) => ({ value: days, label: m.employer_workspace_days({ count: days }) }))
-const DEFAULTS = { target: APPLICATION, outsiders: [BLANK_OUTSIDER], message: '', expires_in_days: 7 }
+// Mặc định không gửi email: lưu người chấm để xuất file lịch một lần, tránh mail rải rác.
+const DEFAULTS = { target: APPLICATION, outsiders: [BLANK_OUTSIDER], message: '', expires_in_days: 7, notify: false }
 
 function mailtoLink({ url, candidateName, jobTitle }) {
   const subject = m.employer_workspace_share_mail_subject({ candidateName, jobTitle })
@@ -62,15 +63,18 @@ function ResendButton({ link, sendMutation }) {
   )
 }
 
-function Sent({ results, candidateName, jobTitle, sendMutation }) {
+function Sent({ results, notified, candidateName, jobTitle, sendMutation }) {
   return (
     <Alert tone="success" title={m.review_invite_done({ count: results.length })}>
       <ul className="m-0 mt-1 flex list-none flex-col gap-1.5 p-0">
         {results.map(({ link, url, created }) => {
-          const notified = Boolean(link.email)
+          const hasEmail = Boolean(link.email)
+          const emailedNow = hasEmail && notified && created !== false
           const status = created === false
             ? m.review_invite_existing({ date: formatDateTime(link.created_at) })
-            : link.email ? m.interview_invite_emailed({ email: link.email }) : m.review_invite_send_yourself()
+            : emailedNow && link.email_pending ? m.review_invite_email_pending({ email: link.email })
+            : emailedNow ? m.interview_invite_emailed({ email: link.email })
+              : hasEmail ? m.review_invite_saved_no_email({ email: link.email }) : m.review_invite_send_yourself()
           return (
             <li key={link.public_id} className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
               <span className="min-w-0">
@@ -79,8 +83,8 @@ function Sent({ results, candidateName, jobTitle, sendMutation }) {
               </span>
               <span className="flex items-center gap-1">
                 <IconButton size="sm" label={m.employer_workspace_share_copy_link()} onClick={() => copyReviewLink(url)}><CopyIcon aria-hidden /></IconButton>
-                {created === false && notified && <ResendButton link={link} sendMutation={sendMutation} />}
-                {!notified && (
+                {hasEmail && !emailedNow && <ResendButton link={link} sendMutation={sendMutation} />}
+                {!hasEmail && (
                   <LinkButton size="sm" variant="ghost" icon={<MailIcon aria-hidden />} href={mailtoLink({ url, candidateName, jobTitle })} target="_self">
                     {m.employer_workspace_share_send_email()}
                   </LinkButton>
@@ -99,7 +103,7 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
   const links = useReviewLinks(publicId, { enabled: false })
   const [sent, setSent] = useState(null)
   const form = useAppForm({ defaultValues: { ...DEFAULTS, target: defaultRound || APPLICATION } })
-  const [target, outsiders, message] = useWatch({ control: form.control, name: ['target', 'outsiders', 'message'] })
+  const [target, outsiders, message, notify] = useWatch({ control: form.control, name: ['target', 'outsiders', 'message', 'notify'] })
   const [messageEdited, setMessageEdited] = useState(false)
 
   const invitable = rounds.filter((round) => round.actions?.invite_reviewers)
@@ -130,16 +134,17 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
       const result = await links.createMutation.mutateAsync({
         outsiders: others,
         message: values.message.trim(),
+        notify: values.notify,
         ...(round ? { interview: round.public_id } : { expires_in_days: values.expires_in_days }),
       })
       const reused = result.results.some((item) => item.created === false)
-      if (onSent && !reused) {
+      if (onSent && !reused && values.notify) {
         toast.success(m.review_invite_done({ count: result.results.length }))
         onSent(round ? round.public_id : 'screening')
         return
       }
-      setSent(result.results)
-      form.reset({ ...DEFAULTS, target: values.target, expires_in_days: values.expires_in_days })
+      setSent({ results: result.results, notified: values.notify })
+      form.reset({ ...DEFAULTS, target: values.target, expires_in_days: values.expires_in_days, notify: values.notify })
       setMessageEdited(false)
     } catch (error) {
       const applied = applyServerErrors(form, error)
@@ -188,11 +193,14 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
               <Select options={EXPIRY_OPTIONS} />
             </FormField>
           )}
+          <FormField name="notify" valueProp="checked" description={notify ? undefined : m.review_invite_notify_off_hint()}>
+            <Checkbox>{m.review_invite_notify()}</Checkbox>
+          </FormField>
           <p className="m-0 text-xs text-fg-subtle">{round ? m.interview_invite_outside_hint() : m.employer_workspace_share_intro()}</p>
-          <Button type="submit" variant="primary" block loading={links.createMutation.isPending}>{m.review_invite_send()}</Button>
+          <Button type="submit" variant="primary" block loading={links.createMutation.isPending}>{notify ? m.review_invite_send() : m.review_invite_save()}</Button>
         </form>
       </FormProvider>
-      {sent && <div className="mt-3"><Sent results={sent} candidateName={candidateName} jobTitle={jobTitle} sendMutation={links.sendMutation} /></div>}
+      {sent && <div className="mt-3"><Sent results={sent.results} notified={sent.notified} candidateName={candidateName} jobTitle={jobTitle} sendMutation={links.sendMutation} /></div>}
     </Dialog>
   )
 }

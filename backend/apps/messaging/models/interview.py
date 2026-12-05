@@ -53,6 +53,9 @@ class InterviewAppointment(models.Model):
     responded_at = models.DateTimeField(null=True, blank=True)
     reminded_24h_at = models.DateTimeField(null=True, blank=True)
     reminded_1h_at = models.DateTimeField(null=True, blank=True)
+    # Lời mời chưa được trả lời: đã nhắc ứng viên / đã báo người tổ chức.
+    response_reminded_at = models.DateTimeField(null=True, blank=True)
+    unanswered_alerted_at = models.DateTimeField(null=True, blank=True)
     ended_at = models.DateTimeField(null=True, blank=True)
     ended_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='+'

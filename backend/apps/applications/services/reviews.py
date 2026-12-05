@@ -18,6 +18,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _lazy
 
 from apps.cvs.models import CvAccessLog
 from apps.cvs.services import record_application_snapshot_access
@@ -32,6 +33,7 @@ from apps.sitecontent.selectors import (
 )
 from common.email import EmailPriority, send_html_email
 from common.i18n import recipient_language
+from common.ics import calendar_event
 from common.portal_paths import employer_app_path, employer_marketing_path, employer_marketing_url
 from common.vietnam_time import vietnam_now
 
@@ -159,8 +161,9 @@ def create_review_link(
     queryset): the link scores that round and lasts until a week after it ends.
     One person, one link per target: an active link with the same email (case-insensitive)
     is returned again, unsent (``created=False``), instead of a second one.
-    ``email``: the link is emailed to the reviewer once the transaction commits.
-    ``notify=False``: no email now (links put in an exported schedule file).
+    ``email``: the link is emailed to the reviewer once the transaction commits; for a round
+    the candidate has not accepted yet the email waits (``pending_email``) until they do.
+    ``notify=False``: no email at all (links put in an exported schedule file).
     """
     email = (email or '').strip().lower()
     existing = (
@@ -190,8 +193,22 @@ def create_review_link(
         ),
     )
     if notify and link.email:
-        enqueue_review_link_email(link)
+        if interview is not None and interview.status != 'accepted':
+            ApplicationReviewLink.objects.filter(pk=link.pk).update(pending_email='invited')
+            link.pending_email = 'invited'
+        else:
+            enqueue_review_link_email(link)
     return link, raw_token, True
+
+
+def release_pending_review_emails(interview):
+    """Ứng viên vừa chốt giờ: gửi các email mời/đổi giờ đang chờ của vòng này."""
+    links = list(active_review_links(interview=interview).exclude(pending_email=''))
+    ApplicationReviewLink.objects.filter(pk__in=[link.pk for link in links]).update(
+        pending_email=''
+    )
+    for link in links:
+        enqueue_review_link_email(link, kind=link.pending_email)
 
 
 def _check_reviewer_email(application, actor, email):
@@ -263,15 +280,39 @@ EMAIL_KINDS = {
     'invited': 'review_invitation',
     'reminder': 'review_invitation_reminder',
     'rescheduled': 'review_rescheduled',
+    'updated': 'review_updated',
     'cancelled': 'review_cancelled',
 }
+MODE_LABELS = {
+    'onsite': _lazy('Trực tiếp'),
+    'online': _lazy('Trực tuyến'),
+    'phone': _lazy('Điện thoại'),
+}
+
+
+def _review_link_ics(link, *, cancelled):
+    """Lịch của người chấm theo link (UID của link): đổi giờ hay đổi vòng vẫn đè cùng sự kiện."""
+    interview = link.interview
+    job = link.application.job
+    return calendar_event(
+        uid=f'{link.public_id}@procv-review',
+        sequence=int(timezone.now().timestamp()),
+        start=interview.starts_at,
+        end=interview.ends_at,
+        summary=f'{interview.round_name or _("Phỏng vấn")} · {job.title} · '
+        f'{job.company.company_name}',
+        location=interview.meeting_url or interview.location,
+        description=link_url(link) if not cancelled else '',
+        cancelled=cancelled,
+    )
 
 
 def enqueue_review_link_email(link, *, kind='invited'):
     """Email link sau khi transaction ghi xong; lỗi hàng đợi không chặn.
 
     ``kind``: ``invited`` (mời), ``reminder`` (nhắc chấm), ``rescheduled`` (vòng đổi giờ, link
-    giữ nguyên), ``cancelled`` (vòng bị hủy hoặc ứng viên từ chối, link đã thu hồi).
+    giữ nguyên), ``updated`` (đổi địa điểm hoặc link họp), ``cancelled`` (vòng bị hủy hoặc
+    ứng viên từ chối, link đã thu hồi).
     """
     link_id = link.pk
 
@@ -315,8 +356,10 @@ def send_review_link_email(link_id, *, kind='invited'):
             'invited': _('Mời bạn đánh giá ứng viên vị trí %(job)s'),
             'reminder': _('Nhắc: mời bạn đánh giá ứng viên vị trí %(job)s'),
             'rescheduled': _('Đổi giờ phỏng vấn vị trí %(job)s'),
+            'updated': _('Cập nhật địa điểm phỏng vấn vị trí %(job)s'),
             'cancelled': _('Đã hủy buổi phỏng vấn vị trí %(job)s'),
         }[kind] % {'job': job.title}
+        place = interview is not None and not cancelled
         context = {
             'brand': brand,
             'site_name': brand['site_name'],
@@ -329,6 +372,9 @@ def send_review_link_email(link_id, *, kind='invited'):
             'starts_at_text': (
                 vietnam_now(interview.starts_at).strftime('%H:%M %d/%m/%Y') if interview else ''
             ),
+            'mode_text': str(MODE_LABELS.get(interview.mode, '')) if place else '',
+            'location': interview.location if place else '',
+            'meeting_url': interview.meeting_url if place else '',
             'message': link.message,
             'kind': kind,
             'reminder': reminder,
@@ -350,6 +396,11 @@ def send_review_link_email(link_id, *, kind='invited'):
             text=render_email('applications/email/review_invitation.txt', context),
             html=render_email('applications/email/review_invitation.html', context),
             to=link.email,
+            attachments=(
+                [('phong-van.ics', _review_link_ics(link, cancelled=cancelled), 'text/calendar')]
+                if interview is not None and not reminder
+                else None
+            ),
             **email_sender(),
         )
     if not delivered:
@@ -418,6 +469,8 @@ def send_application_review_link(application, *, link_public_id, actor):
         raise ReviewLinkRejected(_('Link không có email: hãy gửi lại link cho người nhận.'))
     if link.emailed_at and link.emailed_at > timezone.now() - REMIND_COOLDOWN:
         raise ReviewLinkRejected(_('Link vừa được gửi trong 24 giờ qua.'))
+    if link.pending_email:
+        ApplicationReviewLink.objects.filter(pk=link.pk).update(pending_email='')
     enqueue_review_link_email(link)
     return link
 
