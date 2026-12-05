@@ -58,6 +58,18 @@ describe('ProcvMascot', () => {
     ]))
   })
 
+  it('ghép tay cầm kính lúp cho pose magnifier', () => {
+    const { container } = render(<ProcvMascot pose="magnifier" />)
+    const sources = [...container.querySelectorAll('img')].map((image) => image.src)
+
+    expect(container.querySelector('.procv-mascot')).toHaveAttribute('data-pose', 'magnifier')
+    expect(sources).toEqual(expect.arrayContaining([
+      expect.stringContaining('robot-arm-left-carry.webp'),
+      expect.stringContaining('robot-prop-magnifier.webp'),
+      expect.stringContaining('robot-hand-left-carry-front.webp'),
+    ]))
+  })
+
   it('hỗ trợ hướng nhìn xuống và các pose riêng cho form xác thực', () => {
     const { container, rerender } = render(<ProcvMascot gaze="down" pose="frameGrip" />)
     expect(container.querySelector('.procv-mascot')).toHaveAttribute('data-gaze', 'down')

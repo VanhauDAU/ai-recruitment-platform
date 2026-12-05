@@ -46,6 +46,12 @@ export const MASCOT_ASSETS = {
         `${ROOT}/arms/hold/robot-hand-right-hold-front.webp`,
       ],
     },
+    magnifier: {
+      left: `${ROOT}/arms/carry/robot-arm-left-carry.webp`,
+      right: `${ROOT}/arms/neutral/robot-arm-right-neutral.webp`,
+      prop: `${ROOT}/props/robot-prop-magnifier.webp`,
+      front: `${ROOT}/arms/carry/robot-hand-left-carry-front.webp`,
+    },
     coverEyes: {
       face: [
         { side: 'right', src: `${ROOT}/arms/auth/robot-arm-right-cover-eyes-front.webp` },
