@@ -16,7 +16,7 @@ ProCV Connect ([ADR-0032](../adr/adr-0032-procv-connect-messaging.md),
 | Người được mời chấm (cùng công ty, không dự buổi) | Như người phỏng vấn được mời | Chấm vòng |
 | Người ngoài (link hồ sơ hoặc link gắn vòng, không tài khoản) | CV gốc ứng viên đã nộp, hồ sơ trích xuất, tên vòng và giờ | Chấm trên link tới khi hết hạn; link gắn vòng nhận phiếu từ giờ bắt đầu của buổi |
 | Owner công ty (`scope=company`) | Mọi buổi của công ty, rút gọn, lọc theo thành viên; mọi phiếu | Tham gia cuộc gọi, tải `.ics` |
-| Ứng viên | Lịch của mình (sắp tới / đã qua) | Nhận, xin đổi giờ, từ chối, tải `.ics` |
+| Ứng viên | Lịch của mình (sắp tới / đã qua) | Lịch còn chờ: nhận, xin đổi giờ, từ chối. Lịch đã nhận: chỉ tải `.ics` và nhắn tin NTD (không tự đổi) |
 
 ## 2. Điểm vào và kết quả
 

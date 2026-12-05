@@ -382,7 +382,6 @@ stateDiagram-v2
     proposed --> accepted: UV nhận
     proposed --> declined: UV từ chối
     proposed --> reschedule_requested: UV xin đổi giờ
-    accepted --> reschedule_requested: UV xin đổi giờ (còn ≥ 2 giờ)
     reschedule_requested --> superseded: HR gửi giờ mới
     proposed --> superseded: HR đổi giờ
     accepted --> superseded: HR đổi giờ (trước khi buổi kết thúc)
@@ -400,11 +399,11 @@ UV trả lời trên thẻ mời trong chat hoặc ở trang **Lịch phỏng v�
 |---|---|---|
 | **Nhận** | Lịch đang chờ và chưa tới giờ | Vòng → `accepted`; gửi **email kèm `.ics`** cho UV và HR; phát các email mời/đổi giờ đang chờ cho người chấm (kèm `.ics` riêng của người chấm); mốc chờ kết quả cập nhật |
 | **Từ chối** | Lịch đang chờ và chưa tới giờ | Vòng → `declined`; thu hồi link chấm của vòng; người chấm **đã nhận email mời** nhận thư hủy |
-| **Xin đổi giờ** | Lịch đang chờ và chưa tới giờ; **hoặc** lịch đã nhận và còn ≥ 2 giờ trước giờ hẹn | Vòng → `reschedule_requested`; nếu trước đó đã nhận: gửi `.ics` CANCEL cho UV và HR (giờ cũ không còn chắc chắn) |
+| **Xin đổi giờ** | Lịch đang chờ và chưa tới giờ (lời nhắn bắt buộc) | Vòng → `reschedule_requested`; HR gửi giờ mới bằng "Đổi giờ" |
 
 Mọi phản hồi: tin hệ thống trong chat, chuông cho HR ("Ứng viên đã nhận / từ chối / đề nghị đổi giờ…").
 
-Đã nhận mà còn < 2 giờ: "Sắp đến giờ phỏng vấn nên không xin đổi giờ được nữa. Hãy nhắn trực tiếp cho nhà tuyển dụng."
+**Lịch đã nhận là đã chốt.** UV không còn nút nhận / từ chối / xin đổi giờ trên lịch đó. Muốn đổi, UV bấm **Mở cuộc trò chuyện** trên thẻ lịch (hoặc nhắn ngay dưới thẻ lịch trong ProCV Connect) để trao đổi với HR; HR quyết định và dùng **Đổi giờ** (hoặc Hủy). Nhờ vậy một buổi đã xác nhận không bao giờ tự quay về trạng thái treo hay bị hệ thống tự hủy chỉ vì HR chưa kịp đọc đề nghị.
 
 ### 7.5 HR đổi giờ, sửa, hủy
 
@@ -452,7 +451,7 @@ sequenceDiagram
 
 | Ai | Khi nhận | Đặc điểm |
 |---|---|---|
-| UV và HR phụ trách | UV nhận lịch; đổi địa điểm/link của vòng đã nhận; vòng đã nhận bị hủy, thay giờ, hoặc UV xin đổi giờ | Cùng UID qua mọi lần cập nhật; hủy thì `METHOD:CANCEL` → lịch Google/Outlook tự xóa |
+| UV và HR phụ trách | UV nhận lịch; đổi địa điểm/link của vòng đã nhận; vòng đã nhận bị hủy hoặc thay giờ | Cùng UID qua mọi lần cập nhật; hủy thì `METHOD:CANCEL` → lịch Google/Outlook tự xóa |
 | Người chấm (có email) | Thư mời / đổi giờ / cập nhật / hủy của vòng | UID theo link nên đổi giờ, đổi vòng vẫn đè cùng một sự kiện; không đính kèm ở thư nhắc |
 
 ### 7.10 Xuất lịch (Excel / PDF A4)
@@ -694,7 +693,7 @@ Thao tác người dùng (gửi email lịch, email người chấm, email hồ 
 | `candidate_notification_email_cooldown_hours` | 3 | 0–24 | Gom email cập nhật cho UV |
 | `review_link_max_days` | 30 | 1–90 | Hạn tối đa link chấm hồ sơ |
 | `connect_unread_email_delay_minutes` / `_cooldown_hours` | 30 / 6 | — | Email tin nhắn chưa đọc |
-| Cố định trong mã | — | — | Đặt lịch trước ≥ 5 phút; UV xin đổi giờ lịch đã nhận trước ≥ 2 giờ; nhắc giờ 24h/1h; báo HR lịch chưa trả lời 2 giờ trước; link vòng hết hạn 7 ngày sau buổi; ≤ 10 người chấm/vòng; ≤ 20 hồ sơ/lần đặt hàng loạt; nhắc / gửi lại link ≤ 1 lần/24 giờ; yêu cầu rời công ty tự hoàn tất sau 72 giờ |
+| Cố định trong mã | — | — | Đặt lịch trước ≥ 5 phút; nhắc giờ 24h/1h; báo HR lịch chưa trả lời 2 giờ trước; link vòng hết hạn 7 ngày sau buổi; ≤ 10 người chấm/vòng; ≤ 20 hồ sơ/lần đặt hàng loạt; nhắc / gửi lại link ≤ 1 lần/24 giờ; yêu cầu rời công ty tự hoàn tất sau 72 giờ |
 
 ---
 
@@ -746,10 +745,11 @@ Chat vẫn mở để trao đổi ngày đi làm. Link của Dũng hết hạn 1
 
 *Nếu ở bước 3 An gửi giờ mới T6 14:00:* vòng cũ → "Đã thay", vòng mới chờ Hà; link Cường chuyển sang vòng mới; khi Hà nhận, Cường nhận **thư mời** (thư đầu tiên của Cường) kèm `.ics` T6 14:00.
 
-### 16.4 UV đã nhận rồi xin đổi giờ sát giờ
+### 16.4 UV đã nhận lịch rồi muốn đổi
 
-- Vòng T5 09:00 đã nhận. T5 06:30 Hà xin đổi giờ → được (còn 2,5 giờ). Hà và An nhận `.ics` CANCEL; vòng chờ An gửi giờ mới; Cường (đã nhận thư mời) sẽ nhận thư "Đổi giờ" khi Hà nhận giờ mới.
-- T5 07:30 Hà mới xin → bị chặn: "Sắp đến giờ phỏng vấn nên không xin đổi giờ được nữa. Hãy nhắn trực tiếp cho nhà tuyển dụng."
+- Vòng T5 09:00 đã nhận. T4 Hà bị ốm: thẻ lịch không còn nút "Xin đổi giờ", Hà bấm **Mở cuộc trò chuyện** và báo An.
+- An dùng **Đổi giờ** sang T2 tuần sau: vòng cũ "Đã thay", Hà và An nhận `.ics` CANCEL giờ cũ; vòng mới chờ Hà xác nhận; Cường (đã nhận thư mời) nhận thư "Đổi giờ" khi Hà nhận giờ mới.
+- An không đọc tin kịp: buổi T5 09:00 **vẫn giữ nguyên** (không tự hủy); sau buổi An hủy hoặc đặt lại.
 
 ### 16.5 Ra kết quả khi còn vòng sắp tới
 
@@ -802,6 +802,7 @@ UV Tú gửi tin nhắn quấy rối. An chặn Tú 90 ngày, tick "Từ chối 
 | UV rút đúng lúc NTD vừa từ chối | Rút thắng, quyết định bị bỏ, UV không bao giờ biết |
 | UV không trả lời lịch | Nhắc 1 lần → báo HR 2 giờ trước → tự hủy khi quá giờ |
 | UV xin đổi giờ, HR im lặng | Báo HR 2 giờ trước → tự hủy khi quá giờ |
+| UV đã nhận lịch rồi muốn đổi | Không có nút; nhắn tin HR, HR dùng Đổi giờ. Buổi giữ nguyên tới khi HR đổi |
 | HR đổi giờ vòng đã nhận | Vòng mới chờ UV xác nhận lại; `.ics` CANCEL giờ cũ; người chấm nhận thư đổi giờ khi UV chốt |
 | HR đổi địa điểm vòng đã nhận | Không cần xác nhận lại; UV + người chấm (đã nhận email) được báo; `.ics` cập nhật |
 | Hai vòng cùng hồ sơ trùng giờ | Bị chặn |

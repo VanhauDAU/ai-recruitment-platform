@@ -271,9 +271,6 @@ msgstr "The candidate did not answer the invitation before the interview time."
 msgid "Chưa có giờ mới theo đề nghị đổi giờ của ứng viên."
 msgstr "No new time was set after the candidate asked for another time."
 
-msgid "Lịch hẹn này không còn chờ phản hồi."
-msgstr "This interview is no longer awaiting a response."
-
 msgid "Người phụ trách tuyển dụng đã thay đổi; công ty sẽ liên hệ đặt lại lịch nếu cần."
 msgstr "The hiring owner has changed; the company will reach out to reschedule if needed."
 
@@ -295,8 +292,8 @@ msgstr "Interviews can only be scheduled for applications still under review."
 msgid "Giờ hẹn phải ở tương lai."
 msgstr "The interview time must be in the future."
 
-msgid "Sắp đến giờ phỏng vấn nên không xin đổi giờ được nữa. Hãy nhắn trực tiếp cho nhà tuyển dụng."
-msgstr "The interview is about to start, so you can no longer ask for another time. Please message the recruiter directly."
+msgid "Lịch hẹn này không còn chờ phản hồi."
+msgstr "This interview is no longer awaiting a response."
 
 msgid "Phản hồi không hợp lệ."
 msgstr "Invalid response."

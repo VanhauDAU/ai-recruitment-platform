@@ -75,7 +75,7 @@ export default function ReviewerFields({ rows, errors = [], onChange, notify = f
         <p className="iv-form__hint">{m.interview_reviewers_limit({ count: MAX_REVIEWERS })}</p>
       )}
       {rows.length > 0 && onNotifyChange && (
-        <Checkbox checked={notify} onChange={onNotifyChange} description={notify ? undefined : m.review_invite_notify_off_hint()}>
+        <Checkbox checked={notify} onChange={onNotifyChange} description={notify ? m.review_invite_notify_pending_hint() : undefined}>
           {m.review_invite_notify()}
         </Checkbox>
       )}

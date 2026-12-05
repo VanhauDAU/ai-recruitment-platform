@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { CopyIcon, MailIcon } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { CopyIcon, MailIcon, PlusIcon } from 'lucide-react'
+import { useState } from 'react'
 import { FormProvider, useWatch } from 'react-hook-form'
 import { copyReviewLink } from '@/entities/application/application'
 import { getInterviews, interviewKeys, interviewRoundLabel } from '@/entities/messaging/interview'
@@ -9,8 +9,8 @@ import { m } from '@/shared/config/i18n'
 import { formatDateTime } from '@/shared/lib/date-time'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
-import { Alert, Button, Checkbox, Dialog, FormField, IconButton, LinkButton, Select, Textarea } from '@/shared/ui/core'
-import { addressName, draftInviteMessage } from '../model/invite-message'
+import { Button, Checkbox, Dialog, FormField, IconButton, LinkButton, Select, Textarea } from '@/shared/ui/core'
+import HelpTip from '@/shared/ui/HelpTip'
 import { BLANK_OUTSIDER } from '../model/outsiders'
 import useReviewLinks from '../model/use-review-links'
 import OutsiderFields from './OutsiderFields'
@@ -63,28 +63,32 @@ function ResendButton({ link, sendMutation }) {
   )
 }
 
-function Sent({ results, notified, candidateName, jobTitle, sendMutation }) {
+function linkStatus({ link, created }, notified) {
+  if (created === false) return m.review_invite_existing({ date: formatDateTime(link.created_at) })
+  if (!link.email) return m.review_invite_send_yourself()
+  if (!notified) return m.review_invite_saved_no_email()
+  return link.email_pending ? m.review_invite_email_pending() : m.interview_invite_emailed()
+}
+
+/** Màn kết quả thay cho form: mỗi người một dòng (tên, tình trạng, sao chép / gửi link). */
+function Sent({ results, notified, candidateName, jobTitle, sendMutation, onMore, onDone }) {
   return (
-    <Alert tone="success" title={m.review_invite_done({ count: results.length })}>
-      <ul className="m-0 mt-1 flex list-none flex-col gap-1.5 p-0">
-        {results.map(({ link, url, created }) => {
-          const hasEmail = Boolean(link.email)
-          const emailedNow = hasEmail && notified && created !== false
-          const status = created === false
-            ? m.review_invite_existing({ date: formatDateTime(link.created_at) })
-            : emailedNow && link.email_pending ? m.review_invite_email_pending({ email: link.email })
-            : emailedNow ? m.interview_invite_emailed({ email: link.email })
-              : hasEmail ? m.review_invite_saved_no_email({ email: link.email }) : m.review_invite_send_yourself()
+    <div className="flex flex-col gap-3">
+      <p className="m-0 text-sm font-semibold">{m.review_invite_done({ count: results.length })}</p>
+      <ul className="m-0 flex list-none flex-col divide-y divide-line rounded-lg border border-line p-0">
+        {results.map((result) => {
+          const { link, url, created } = result
+          const emailed = Boolean(link.email) && notified && created !== false
           return (
-            <li key={link.public_id} className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
-              <span className="min-w-0">
-                <strong className="font-semibold">{link.reviewer_name}</strong>
-                <span className="text-fg-subtle"> · {status}</span>
+            <li key={link.public_id} className="flex items-center justify-between gap-2 px-3 py-2">
+              <span className="flex min-w-0 flex-col">
+                <strong className="truncate text-sm font-semibold">{link.reviewer_name}</strong>
+                <span className="text-xs text-fg-subtle">{linkStatus(result, notified)}</span>
               </span>
-              <span className="flex items-center gap-1">
+              <span className="flex shrink-0 items-center gap-1">
                 <IconButton size="sm" label={m.employer_workspace_share_copy_link()} onClick={() => copyReviewLink(url)}><CopyIcon aria-hidden /></IconButton>
-                {hasEmail && !emailedNow && <ResendButton link={link} sendMutation={sendMutation} />}
-                {!hasEmail && (
+                {link.email && !emailed && <ResendButton link={link} sendMutation={sendMutation} />}
+                {!link.email && (
                   <LinkButton size="sm" variant="ghost" icon={<MailIcon aria-hidden />} href={mailtoLink({ url, candidateName, jobTitle })} target="_self">
                     {m.employer_workspace_share_send_email()}
                   </LinkButton>
@@ -94,7 +98,11 @@ function Sent({ results, notified, candidateName, jobTitle, sendMutation }) {
           )
         })}
       </ul>
-    </Alert>
+      <div className="flex justify-end gap-2">
+        <Button variant="ghost" icon={<PlusIcon aria-hidden />} onClick={onMore}>{m.review_invite_more()}</Button>
+        <Button variant="primary" onClick={onDone}>{m.review_invite_finish()}</Button>
+      </div>
+    </div>
   )
 }
 
@@ -102,9 +110,9 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
   const rounds = useRounds(publicId)
   const links = useReviewLinks(publicId, { enabled: false })
   const [sent, setSent] = useState(null)
+  const [noteOpen, setNoteOpen] = useState(false)
   const form = useAppForm({ defaultValues: { ...DEFAULTS, target: defaultRound || APPLICATION } })
-  const [target, outsiders, message, notify] = useWatch({ control: form.control, name: ['target', 'outsiders', 'message', 'notify'] })
-  const [messageEdited, setMessageEdited] = useState(false)
+  const [target, outsiders, notify] = useWatch({ control: form.control, name: ['target', 'outsiders', 'notify'] })
 
   const invitable = rounds.filter((round) => round.actions?.invite_reviewers)
   const round = invitable.find((item) => item.public_id === target) || null
@@ -113,18 +121,8 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
     { value: APPLICATION, label: m.employer_workspace_share_for_application() },
     ...(roundOptions.length || !defaultRound ? roundOptions : [{ value: defaultRound, label: m.interview_title() }]),
   ]
-  const names = outsiders.filter((row) => row.name.trim()).map((row) => addressName(row.name))
-  const recipientCount = names.length
-  const draft = draftInviteMessage({
-    names,
-    candidateName,
-    jobTitle,
-    round: round?.label,
-    roundTime: round ? formatDateTime(round.starts_at) : '',
-  })
-  useEffect(() => {
-    if (!messageEdited) form.setValue('message', draft)
-  }, [draft, messageEdited, form])
+  const anyEmail = outsiders.some((row) => row.email.trim())
+  const sendsEmail = notify && anyEmail
 
   const submit = form.handleSubmit(async (values) => {
     const others = values.outsiders
@@ -134,73 +132,88 @@ export default function InviteReviewDialog({ publicId, candidateName = '', jobTi
       const result = await links.createMutation.mutateAsync({
         outsiders: others,
         message: values.message.trim(),
-        notify: values.notify,
+        notify: sendsEmail,
         ...(round ? { interview: round.public_id } : { expires_in_days: values.expires_in_days }),
       })
       const reused = result.results.some((item) => item.created === false)
-      if (onSent && !reused && values.notify) {
+      if (onSent && !reused && sendsEmail) {
         toast.success(m.review_invite_done({ count: result.results.length }))
         onSent(round ? round.public_id : 'screening')
         return
       }
-      setSent({ results: result.results, notified: values.notify })
-      form.reset({ ...DEFAULTS, target: values.target, expires_in_days: values.expires_in_days, notify: values.notify })
-      setMessageEdited(false)
+      setSent({ results: result.results, notified: sendsEmail })
     } catch (error) {
       const applied = applyServerErrors(form, error)
       if (!applied.length || applied.includes('outsiders')) toast.error(getApiErrorMessage(error, m.employer_workspace_share_create_error()))
     }
   })
 
+  const inviteMore = () => {
+    form.reset({ ...DEFAULTS, target, expires_in_days: form.getValues('expires_in_days'), notify })
+    setNoteOpen(false)
+    setSent(null)
+  }
+
   return (
     <Dialog
       open
       size="md"
       onClose={onClose}
-      title={m.employer_workspace_share_invite()}
+      title={<>{m.employer_workspace_share_invite()}<HelpTip label={m.review_invite_help_label()}>{m.review_invite_help()}</HelpTip></>}
       description={[candidateName, jobTitle].filter(Boolean).join(' · ')}
     >
-      <FormProvider {...form}>
-        <form noValidate className="flex flex-col gap-3" onSubmit={submit}>
-          {targetOptions.length > 1 && (
-            <FormField name="target" label={m.employer_workspace_share_for()}>
-              <Select options={targetOptions} />
-            </FormField>
-          )}
-          <OutsiderFields />
-          <FormField
-            name="message"
-            label={m.employer_workspace_share_note()}
-            description={messageEdited && message !== draft ? (
-              <Button variant="link" size="sm" onClick={() => setMessageEdited(false)}>{m.review_invite_message_restore()}</Button>
-            ) : recipientCount > 1 ? m.review_invite_message_each() : m.review_invite_message_auto()}
-          >
-            {({ fieldState: _state, onChange, ...field }) => (
-              <Textarea
-                {...field}
-                maxLength={1000}
-                rows={3}
-                placeholder={m.employer_workspace_share_note_placeholder()}
-                onChange={(event) => {
-                  setMessageEdited(true)
-                  onChange(event)
-                }}
-              />
+      {sent ? (
+        <Sent
+          results={sent.results}
+          notified={sent.notified}
+          candidateName={candidateName}
+          jobTitle={jobTitle}
+          sendMutation={links.sendMutation}
+          onMore={inviteMore}
+          onDone={onClose}
+        />
+      ) : (
+        <FormProvider {...form}>
+          <form noValidate className="flex flex-col gap-3" onSubmit={submit}>
+            {(targetOptions.length > 1 || !round) && (
+              <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+                {targetOptions.length > 1 && (
+                  <FormField name="target" label={m.employer_workspace_share_for()}>
+                    <Select options={targetOptions} />
+                  </FormField>
+                )}
+                {!round && (
+                  <FormField name="expires_in_days" label={m.employer_workspace_share_validity()}>
+                    <Select options={EXPIRY_OPTIONS} />
+                  </FormField>
+                )}
+              </div>
             )}
-          </FormField>
-          {!round && (
-            <FormField name="expires_in_days" label={m.employer_workspace_share_validity()}>
-              <Select options={EXPIRY_OPTIONS} />
-            </FormField>
-          )}
-          <FormField name="notify" valueProp="checked" description={notify ? undefined : m.review_invite_notify_off_hint()}>
-            <Checkbox>{m.review_invite_notify()}</Checkbox>
-          </FormField>
-          <p className="m-0 text-xs text-fg-subtle">{round ? m.interview_invite_outside_hint() : m.employer_workspace_share_intro()}</p>
-          <Button type="submit" variant="primary" block loading={links.createMutation.isPending}>{notify ? m.review_invite_send() : m.review_invite_save()}</Button>
-        </form>
-      </FormProvider>
-      {sent && <div className="mt-3"><Sent results={sent.results} notified={sent.notified} candidateName={candidateName} jobTitle={jobTitle} sendMutation={links.sendMutation} /></div>}
+            <OutsiderFields />
+            {anyEmail && (
+              <FormField
+                name="notify"
+                valueProp="checked"
+                description={notify && round && round.status !== 'accepted' ? m.review_invite_notify_pending_hint() : undefined}
+              >
+                <Checkbox>{m.review_invite_notify()}</Checkbox>
+              </FormField>
+            )}
+            {noteOpen ? (
+              <FormField name="message" label={m.employer_workspace_share_note()}>
+                <Textarea maxLength={1000} rows={2} autoFocus placeholder={m.employer_workspace_share_note_placeholder()} />
+              </FormField>
+            ) : (
+              <Button size="sm" variant="ghost" className="self-start" icon={<PlusIcon aria-hidden />} onClick={() => setNoteOpen(true)}>
+                {m.review_invite_add_note()}
+              </Button>
+            )}
+            <Button type="submit" variant="primary" block loading={links.createMutation.isPending}>
+              {sendsEmail ? m.review_invite_send() : m.review_invite_save()}
+            </Button>
+          </form>
+        </FormProvider>
+      )}
     </Dialog>
   )
 }
