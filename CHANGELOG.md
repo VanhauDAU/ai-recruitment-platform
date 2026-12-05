@@ -6,6 +6,14 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ## [Unreleased]
 
+### 2026-12-06
+
+#### Added — Video giới thiệu ProCV cuối trang Việc làm (`/viec-lam`)
+
+- Khối `JobListIntroVideo` dưới danh sách kết quả: nền tối thương hiệu, cột chữ (tiêu đề, mô tả, 3 điểm nổi bật) + video 16:9; xếp dọc trên mobile, 2 cột từ `md`.
+- Chỉ hiện ảnh thu nhỏ và nút phát; iframe `youtube-nocookie.com` chỉ tải khi bấm, nên trang không nạp player YouTube và không đặt cookie YouTube trước khi người dùng chọn xem. CSS đặt trong `job-list.css` (tải lười), không tăng CSS khởi tạo.
+- Chuỗi vi/en trong `messages/candidate/` (`candidate_job_intro_video_*`), unit test luồng bấm phát.
+
 ### 2026-12-05
 
 #### Changed — Thiết kế lại giao diện AI tạo bản nháp tin tuyển dụng cho Nhà tuyển dụng
