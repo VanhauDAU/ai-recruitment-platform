@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState } from 'react'
+import { FileText } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { CvChoice } from '@/entities/cv/cv'
-import { ProcvMascot } from '@/shared/ui/mascot'
 import { Alert, Button, Dialog, LoadingState, SkeletonBlock } from '@/shared/ui/core'
 import { analysisErrorCopy, isAnalysisActive, requestErrorCopy } from '../model/job-fit'
 import { useJobFit } from '../model/use-job-fit'
 import JobFitResult from './JobFitResult'
+import JobFitScan from './JobFitScan'
 import './job-fit.css'
-import { getIntlLocale } from '@/shared/config/i18n'
-import { loopSoundEffect, playSoundEffect, preloadSoundEffect } from '@/shared/lib/sound-player'
+import { getIntlLocale, m } from '@/shared/config/i18n'
+import { playSoundEffect, preloadSoundEffect } from '@/shared/lib/sound-player'
 
 function formatTime(value) {
   return value
@@ -41,33 +42,6 @@ function CvPicker({ cvs, loading, selectedId, onSelect, onAnalyze, busy }) {
   )
 }
 
-const PROGRESS_COPY = {
-  queued: 'Đang xếp hàng, AI sẽ bắt đầu đọc CV ngay.',
-  processing: 'AI đang đọc CV và so với từng yêu cầu của tin.',
-}
-
-function Progress({ status, cvTitle }) {
-  useEffect(() => loopSoundEffect('aiScan'), [])
-  return (
-    <div className="jf-scan" role="status" aria-live="polite">
-      <div className="jf-scan__stage" aria-hidden="true">
-        <div className="jf-scan__doc">
-          <i style={{ width: '62%' }} /><i /><i style={{ width: '80%' }} /><i style={{ width: '48%' }} /><i /><i style={{ width: '70%' }} />
-          <span className="jf-scan__beam" />
-        </div>
-        <span className="jf-scan__mascot">
-          <ProcvMascot blink emotion="thinking" float pose="checklist" size={76} talking />
-        </span>
-      </div>
-      <div className="jf-scan__text">
-        <p className="jf-scan__title">AI đang phân tích CV {cvTitle && <strong>{cvTitle}</strong>}</p>
-        <p className="jf-scan__caption">{PROGRESS_COPY[status] || PROGRESS_COPY.processing}</p>
-        <span className="jf-scan__bar" aria-hidden="true" />
-      </div>
-    </div>
-  )
-}
-
 export default function JobFitDialog({ job, onClose, onApply }) {
   const fit = useJobFit(job.slug)
   const [picking, setPicking] = useState(false)
@@ -76,23 +50,33 @@ export default function JobFitDialog({ job, onClose, onApply }) {
   const defaultCvId = fit.cvs.find((cv) => cv.is_default)?.public_id || fit.cvs[0]?.public_id
   const showPicker = picking || !analysis
   const succeeded = analysis?.status === 'succeeded'
-  const showResult = !showPicker && succeeded
-  const wasActive = useRef(isAnalysisActive(analysis))
+  // Lần phân tích mới luôn chạy hết các bước quét rồi mới mở kết quả, kể cả khi AI trả về rất nhanh.
+  const [scanning, setScanning] = useState(false)
+  const showScan = !showPicker && scanning && (fit.requesting || isAnalysisActive(analysis) || succeeded)
+  const showResult = !showPicker && succeeded && !showScan
 
-  useEffect(() => {
-    if (wasActive.current && succeeded) playSoundEffect('aiResult')
-    wasActive.current = isAnalysisActive(analysis)
-  }, [analysis, succeeded])
+  function finishScan() {
+    setScanning(false)
+    playSoundEffect('aiResult')
+  }
 
   function analyze(cvPublicId) {
     setPicking(false)
     preloadSoundEffect('aiScan')
     preloadSoundEffect('aiResult')
-    fit.analyze(cvPublicId)
+    setScanning(true)
+    fit.analyze(cvPublicId, { onError: () => setScanning(false) })
   }
 
   return (
-    <Dialog className={`[--ds-dialog-width:720px] jf-modal${showResult ? ' jf-modal--result' : ''}`} open centered title="Độ phù hợp của CV với tin này" onClose={onClose}>
+    <Dialog
+      className={`[--ds-dialog-width:720px] jf-modal${showResult ? ' jf-modal--result' : ''}`}
+      open
+      centered
+      title="Độ phù hợp của CV với tin này"
+      description={m.candidate_job_fit_description()}
+      onClose={onClose}
+    >
       <div className={`jf-dialog${showResult ? ' jf-dialog--result' : ''}`}>
         {showPicker ? (
           <CvPicker
@@ -105,16 +89,18 @@ export default function JobFitDialog({ job, onClose, onApply }) {
           />
         ) : (
           <div className="jf-current">
-            <span>
-              CV <strong>{analysis.cv.title}</strong>
-              {fit.isFromEarlier && succeeded && <span className="jf-muted"> (kết quả lần trước, {formatTime(analysis.completed_at)})</span>}
+            <span className="jf-current__icon" aria-hidden="true"><FileText /></span>
+            <span className="jf-current__text">
+              <span className="jf-current__label">{showScan ? m.candidate_job_fit_cv_scanning() : m.candidate_job_fit_cv_selected()}</span>
+              <strong>{analysis.cv.title}</strong>
+              {fit.isFromEarlier && showResult && <span className="jf-muted"> (kết quả lần trước, {formatTime(analysis.completed_at)})</span>}
             </span>
-            <Button variant="link" onClick={() => setPicking(true)}>Đổi CV hoặc phân tích lại</Button>
+            <Button size="sm" onClick={() => setPicking(true)}>{showScan ? m.candidate_job_fit_change_cv() : 'Đổi CV hoặc phân tích lại'}</Button>
           </div>
         )}
 
         {fit.requestError && <Alert tone="error" title={requestErrorCopy(fit.requestError)} />}
-        {!showPicker && isAnalysisActive(analysis) && <Progress status={analysis.status} cvTitle={analysis.cv?.title} />}
+        {showScan && <JobFitScan status={fit.requesting ? 'queued' : analysis.status} onComplete={finishScan} />}
         {!showPicker && analysis?.status === 'failed' && (
           <Alert tone="warning" title={analysisErrorCopy(analysis.error_code)} />
         )}

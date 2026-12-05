@@ -8,6 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
+#### Changed — Thiết kế lại popup "AI đang phân tích CV" (độ phù hợp CV với tin)
+
+- Khung quét mới tối giản: thẻ CV đang phân tích + nút "Đổi CV", sân khấu nền chấm lưới với tờ CV có tia quét và dòng khớp được tô dần, ba thẻ Kỹ năng / Kinh nghiệm / Học vấn bật lần lượt, thanh 4 bước Xếp hàng → Đọc CV → Đối chiếu yêu cầu → Chấm điểm, và dòng nhắc có thể đóng cửa sổ vì kết quả vẫn được lưu. Mobile xếp dọc danh sách bước.
+- **Luôn chạy hết các bước rồi mới mở kết quả**: backend chỉ báo `queued`/`processing` nên các bước giữa chạy theo thời gian (`use-scan-steps.js`); AI trả kết quả sớm (kể cả trả ngay lúc gửi) thì các bước còn lại vẫn chạy nhanh lần lượt, hiện "Đã phân tích xong" rồi mới đổi sang popup kết quả và phát âm `ai-result`. Lỗi phân tích báo ngay; mở lại kết quả cũ không quét lại.
+- Mascot linh động như trang chủ (`ProcvMascot` `alive` + `useLookAtPointer`): thở, bay, nhìn theo chuột, chớp mắt, bong bóng thoại; cầm kính lúp soi CV xen kẽ giơ ngón cái, rê chuột thì vẫy tay, bấm thì nhảy. Mascot dùng chung thêm pose `magnifier` (tay cầm + kính lúp). Tôn trọng `prefers-reduced-motion`.
+- Chuỗi mới đưa vào `messages/candidate` (vi/en); ratchet i18n `features/main` 597 → 594.
+
 #### Added — Âm thanh khi AI so sánh CV và khi xuất báo cáo xong
 
 - Hộp thoại "Độ phù hợp của CV với tin này" phát lặp âm thanh quét (`/audio/effects/ai-scan.mp3`, 61 KB, âm lượng 0,1) trong lúc AI xếp hàng/đang phân tích, nhỏ dần rồi tắt khi có kết quả, lỗi, đổi CV hoặc đóng hộp thoại; khi phân tích vừa xong phát `ai-result.mp3` (19 KB), không phát khi mở lại kết quả cũ. Cả hai tôn trọng nút tắt âm của người dùng.
