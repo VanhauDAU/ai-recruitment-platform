@@ -209,7 +209,7 @@ ARTICLES = [
         'type': FAQ,
         'order': 20,
         'title': 'Các trạng thái hồ sơ ứng tuyển có ý nghĩa gì?',
-        'seo_description': 'Giải thích từng trạng thái hồ sơ trên ProCV: đã nộp, đã xem, phù hợp, mời phỏng vấn, trúng tuyển, chưa phù hợp và tự động từ chối.',
+        'seo_description': 'Giải thích từng trạng thái hồ sơ trên ProCV: đã nộp, đã xem, phù hợp, mời phỏng vấn, trúng tuyển, chưa phù hợp, đã rút và tự động từ chối.',
         'source_reference': 'docs/01-phan-tich/dac-ta-chien-dich-va-tin-tuyen-dung.md mục 7; route /tai-khoan/viec-lam-da-ung-tuyen',
         'body': """<p>Bạn theo dõi tiến trình tại <a href="/tai-khoan/viec-lam-da-ung-tuyen">Việc làm đã ứng tuyển</a>.</p>
 <table>
@@ -218,9 +218,10 @@ ARTICLES = [
     <tr><td>Đã nộp hồ sơ</td><td>Hồ sơ đã tới nhà tuyển dụng.</td></tr>
     <tr><td>Nhà tuyển dụng đã xem hồ sơ</td><td>Nhà tuyển dụng đã mở CV của bạn lần đầu.</td></tr>
     <tr><td>Hồ sơ phù hợp</td><td>Hồ sơ được đưa vào danh sách cân nhắc.</td></tr>
-    <tr><td>Mời phỏng vấn</td><td>Nhà tuyển dụng muốn gặp bạn; lịch hẹn có thể được gửi qua ProCV Connect.</td></tr>
+    <tr><td>Mời phỏng vấn</td><td>Nhà tuyển dụng muốn gặp bạn. Lịch hẹn hiện ở <a href="/tai-khoan/lich-phong-van">Lịch phỏng vấn</a> và trong ProCV Connect; xem <a href="/tro-giup/thong-bao-email-va-tin-nhan/phan-hoi-lich-hen-phong-van">cách nhận hoặc xin đổi giờ</a>.</td></tr>
     <tr><td>Trúng tuyển</td><td>Kết quả cuối cùng: bạn được nhận.</td></tr>
     <tr><td>Chưa phù hợp</td><td>Kết quả cuối cùng cho lần nộp này.</td></tr>
+    <tr><td>Đã rút</td><td>Bạn đã rút hồ sơ trước khi có kết quả; các buổi phỏng vấn chưa diễn ra bị hủy.</td></tr>
   </tbody>
 </table>
 <h2>Vì sao thông báo kết quả đến chậm vài giây?</h2>
@@ -574,15 +575,86 @@ ARTICLES = [
         'slug': 'phan-hoi-lich-hen-phong-van',
         'type': FAQ,
         'order': 13,
-        'title': 'Phản hồi lịch hẹn phỏng vấn trong ProCV Connect thế nào?',
-        'seo_description': 'Nhà tuyển dụng gửi lịch phỏng vấn qua ProCV Connect. Bạn có thể chấp nhận, từ chối hoặc đề nghị giờ khác và nhận lời nhắc trước buổi hẹn.',
-        'source_reference': 'docs/01-phan-tich/dac-ta-procv-connect.md mục 6; frontend/src/features/main/messaging/respond-interview',
-        'body': """<p>Lịch hẹn hiện thành một thẻ trong cuộc trò chuyện, gồm thời gian, thời lượng, hình thức (trực tiếp, online hoặc điện thoại), địa điểm hoặc link họp và ghi chú. Khi nhận lịch, hồ sơ của bạn chuyển sang <em>Mời phỏng vấn</em>.</p>
+        'title': 'Nhận, từ chối hoặc xin đổi giờ phỏng vấn thế nào?',
+        'seo_description': 'Lời mời phỏng vấn trên ProCV: xem lịch ở đâu, nhận lịch, từ chối, xin đổi giờ, lịch đã nhận muốn đổi thì làm gì và các mốc nhắc giờ.',
+        'source_reference': 'docs/02-tong-quan/luong-ung-tuyen-phong-van-ket-qua.md mục 7; route /tai-khoan/lich-phong-van; frontend/src/features/main/messaging/respond-interview',
+        'body': """<p>Khi nhà tuyển dụng gửi lịch, bạn nhận thông báo <em>Bạn được mời phỏng vấn</em> và hồ sơ chuyển sang <em>Mời phỏng vấn</em>. Lời mời hiện ở hai nơi, trả lời ở đâu cũng được:</p>
 <ul>
-  <li><strong>Chấp nhận</strong>: hai bên nhận email kèm tệp lịch <code>.ics</code> để thêm vào lịch cá nhân; hệ thống nhắc trước 24 giờ và 1 giờ.</li>
-  <li><strong>Từ chối</strong>: nhà tuyển dụng được báo ngay.</li>
-  <li><strong>Đề nghị giờ khác</strong>: kèm ghi chú khung giờ bạn rảnh; nhà tuyển dụng gửi lịch mới thay lịch cũ.</li>
+  <li>Trang <a href="/tai-khoan/lich-phong-van">Lịch phỏng vấn</a> trong tài khoản, chia hai mục <strong>Sắp tới</strong> và <strong>Đã qua</strong>. Thẻ hồ sơ trong <a href="/tai-khoan/viec-lam-da-ung-tuyen">Việc làm đã ứng tuyển</a> cũng có lối tắt tới buổi gần nhất.</li>
+  <li>Thẻ lịch trong cuộc trò chuyện <strong>ProCV Connect</strong> với nhà tuyển dụng.</li>
 </ul>
-<p>Nhà tuyển dụng có thể đổi giờ hoặc hủy lịch trước giờ hẹn; mọi thay đổi đều hiện trong cuộc trò chuyện và chuông thông báo. Sau buổi phỏng vấn, nếu lâu chưa có kết quả, bạn có thể dùng nút <strong>Nhắc NTD</strong>.</p>""",
+<p>Mỗi thẻ ghi vị trí, tên vòng (ví dụ <em>Vòng 2 – Kỹ thuật</em>), ngày giờ, thời lượng, hình thức (trực tiếp, trực tuyến hoặc điện thoại), địa chỉ hoặc link họp và ghi chú của nhà tuyển dụng (cần mang gì, gặp ai…).</p>
+<h2>Ba cách trả lời</h2>
+<p>Bạn trả lời được khi lời mời đang <em>Chờ xác nhận</em> và chưa tới giờ hẹn. Có thể kèm lời nhắn tối đa 1.000 ký tự.</p>
+<table>
+  <thead><tr><th>Nút</th><th>Điều xảy ra</th></tr></thead>
+  <tbody>
+    <tr><td>Nhận lịch</td><td>Buổi chuyển <em>Đã xác nhận</em>. Bạn nhận email kèm tệp lịch <code>.ics</code> để thêm vào Google Calendar, Outlook hoặc lịch điện thoại; nút <strong>Thêm vào lịch</strong> trên thẻ cũng tải được tệp này.</td></tr>
+    <tr><td>Từ chối</td><td>Nhà tuyển dụng được báo ngay kèm lời nhắn của bạn. Hồ sơ vẫn còn hiệu lực; nhà tuyển dụng có thể gửi lịch khác hoặc ra kết quả.</td></tr>
+    <tr><td>Xin đổi giờ</td><td>Bắt buộc ghi khung giờ bạn có thể tham gia. Nhà tuyển dụng gửi giờ mới thay lịch cũ và bạn xác nhận lại.</td></tr>
+  </tbody>
+</table>
+<h2>Đã nhận lịch rồi nhưng có việc đột xuất?</h2>
+<p>Lịch đã nhận được coi là đã chốt nên thẻ không còn nút nhận, từ chối hay xin đổi giờ. Hãy bấm <strong>Mở cuộc trò chuyện</strong> trên thẻ để nhắn nhà tuyển dụng càng sớm càng tốt. Họ sẽ dùng chức năng đổi giờ hoặc hủy lịch, bạn nhận lịch mới để xác nhận lại.</p>
+<h2>Nhắc giờ</h2>
+<ul>
+  <li>Buổi đã nhận: bạn nhận thông báo và email <em>Sắp đến giờ phỏng vấn</em> trước 24 giờ và trước 1 giờ.</li>
+  <li>Đến giờ, thẻ chuyển <em>Đang diễn ra</em>; buổi trực tuyến có nút <strong>Tham gia</strong> mở link họp.</li>
+  <li>Một hồ sơ có thể có nhiều vòng; mỗi vòng là một lời mời riêng và cần được bạn xác nhận.</li>
+</ul>
+<blockquote>Lời mời chưa trả lời sẽ tự hủy khi qua giờ hẹn. Xem thêm <a href="/tro-giup/ung-tuyen-va-theo-doi-ho-so/lich-phong-van-thay-doi-hoac-bi-huy">Lịch phỏng vấn bị đổi hoặc bị hủy</a>.</blockquote>""",
+    },
+    {
+        'category': 'ung-tuyen-va-theo-doi-ho-so',
+        'slug': 'lich-phong-van-thay-doi-hoac-bi-huy',
+        'type': FAQ,
+        'order': 24,
+        'title': 'Lịch phỏng vấn bị đổi hoặc bị hủy, tôi được báo thế nào?',
+        'seo_description': 'Các trường hợp lịch phỏng vấn thay đổi trên ProCV: nhà tuyển dụng đổi giờ, đổi địa điểm, hủy lịch, lời mời quá giờ chưa trả lời và hồ sơ đã có kết quả.',
+        'source_reference': 'docs/02-tong-quan/luong-ung-tuyen-phong-van-ket-qua.md mục 7.5–7.7, 9, 12.1',
+        'body': """<p>Mọi thay đổi về lịch đều được báo <strong>ngay</strong> qua chuông thông báo, email và tin hệ thống trong ProCV Connect. Email về phỏng vấn luôn gửi riêng, không bị gom chung với email cập nhật khác và không tắt được trong cài đặt thông báo.</p>
+<table>
+  <thead><tr><th>Trường hợp</th><th>Bạn nhận được</th><th>Cần làm gì</th></tr></thead>
+  <tbody>
+    <tr><td>Nhà tuyển dụng đổi giờ hoặc đổi hình thức</td><td>Lời mời mới thay lời mời cũ (<em>Đã thay bằng lịch mới</em>). Nếu bạn đã nhận lịch cũ, tệp lịch cũ được gửi lệnh hủy.</td><td>Nhận, từ chối hoặc xin đổi giờ lời mời mới</td></tr>
+    <tr><td>Đổi địa điểm hoặc link họp</td><td>Email <em>Lịch phỏng vấn đã thay đổi</em>; buổi đã nhận có tệp <code>.ics</code> cập nhật</td><td>Không cần xác nhận lại</td></tr>
+    <tr><td>Nhà tuyển dụng hủy lịch</td><td>Thông báo và email kèm lời nhắn (nếu có); lịch đã nhận được gỡ khỏi lịch cá nhân của bạn nhờ tệp hủy</td><td>Chờ lịch mới hoặc nhắn nhà tuyển dụng</td></tr>
+    <tr><td>Bạn chưa trả lời lời mời</td><td>Một lần nhắc trả lời, khoảng 24 giờ trước giờ hẹn (lời mời gửi sát giờ thì nhắc ở nửa thời gian còn lại)</td><td>Trả lời trước giờ hẹn</td></tr>
+    <tr><td>Qua giờ hẹn mà lời mời chưa được trả lời</td><td>Buổi tự hủy, bạn nhận email lịch đã thay đổi</td><td>Nhắn nhà tuyển dụng nếu vẫn muốn phỏng vấn</td></tr>
+    <tr><td>Bạn đã xin đổi giờ nhưng tới giờ hẹn cũ chưa có giờ mới</td><td>Buổi tự hủy như trên</td><td>Nhắn nhà tuyển dụng để hẹn lại</td></tr>
+    <tr><td>Hồ sơ đã có kết quả hoặc bạn rút hồ sơ</td><td>Các vòng chưa diễn ra tự hủy; vòng đã diễn ra giữ lại trong mục <em>Đã qua</em></td><td>Không cần làm gì</td></tr>
+  </tbody>
+</table>
+<h2>Vì sao tôi không nhận email?</h2>
+<ul>
+  <li>Email tài khoản chưa xác thực, hoặc tài khoản đang bị hạn chế.</li>
+  <li>Bạn đã đọc thông báo đó trong ProCV trước khi email được gửi.</li>
+  <li>Thư rơi vào mục Spam hoặc Quảng cáo: hãy đánh dấu "Không phải thư rác".</li>
+</ul>""",
+    },
+    {
+        'category': 'ung-tuyen-va-theo-doi-ho-so',
+        'slug': 'cho-ket-qua-sau-phong-van',
+        'type': FAQ,
+        'order': 25,
+        'title': 'Sau phỏng vấn bao lâu có kết quả? Tôi nên làm gì khi chờ lâu?',
+        'seo_description': 'Hồ sơ đã phỏng vấn trên ProCV không bị tự động từ chối. Cách nhắc nhà tuyển dụng, rút hồ sơ, nhắn tin và những gì bạn thấy khi có kết quả.',
+        'source_reference': 'docs/02-tong-quan/luong-ung-tuyen-phong-van-ket-qua.md mục 5.2, 5.4, 9, 10; site settings candidate_reminder_*, interview_decision_reminder_days',
+        'body': """<p>ProCV không ấn định thời hạn ra kết quả; mỗi công ty có quy trình riêng và có thể còn vòng tiếp theo. Một vài điều chắc chắn:</p>
+<ul>
+  <li><strong>Hồ sơ đã phỏng vấn không bao giờ bị tự động từ chối.</strong> Kết quả luôn do nhà tuyển dụng chọn.</li>
+  <li>Nếu chưa có kết quả sau 3 ngày kể từ buổi phỏng vấn, nhà tuyển dụng nhận lời nhắc và email tổng hợp buổi sáng.</li>
+  <li>Phiếu đánh giá, điểm số và ghi chú nội bộ của nhà tuyển dụng không bao giờ hiển thị với bạn.</li>
+</ul>
+<h2>Nhắc nhà tuyển dụng</h2>
+<p>Trên thẻ hồ sơ ở <a href="/tai-khoan/viec-lam-da-ung-tuyen">Việc làm đã ứng tuyển</a>, nút <strong>Nhắc NTD</strong> mở sau 3 ngày kể từ khi buổi phỏng vấn kết thúc. Mỗi lần cách nhau ít nhất 3 ngày, tối đa 2 lần; có vòng mới thì số lần được tính lại. Bạn cũng có thể nhắn hỏi trực tiếp qua ProCV Connect.</p>
+<h2>Khi có kết quả</h2>
+<ul>
+  <li>Bạn nhận thông báo và email <em>Trúng tuyển</em> hoặc <em>Kết quả ứng tuyển</em> sau vài giây, vì nhà tuyển dụng có một khoảng ngắn để hoàn tác khi bấm nhầm.</li>
+  <li>Trúng tuyển: cuộc trò chuyện vẫn mở để trao đổi ngày đi làm, giấy tờ.</li>
+  <li>Chưa phù hợp: cuộc trò chuyện chuyển sang chỉ đọc. Bạn có thể ứng tuyển lại nếu tin còn nhận hồ sơ.</li>
+</ul>
+<h2>Muốn dừng giữa chừng?</h2>
+<p>Bạn có thể <strong>rút hồ sơ</strong> bất cứ lúc nào trước khi nhận kết quả, kể cả khi tin đã ngừng tuyển. Các buổi phỏng vấn chưa diễn ra bị hủy ngay và nhà tuyển dụng được báo. Xem <a href="/tro-giup/ung-tuyen-va-theo-doi-ho-so/rut-ho-so-va-ung-tuyen-lai">Rút hồ sơ và ứng tuyển lại</a>.</p>""",
     },
 ]

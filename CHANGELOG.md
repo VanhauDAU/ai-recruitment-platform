@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
+#### Changed — Trung tâm trợ giúp đầy đủ về phỏng vấn
+
+- **Chuyên mục mới "Nhà tuyển dụng: Phỏng vấn và đánh giá"** (`ntd-phong-van-va-danh-gia`) với 4 bài: trang Lịch phỏng vấn và xuất lịch Excel/PDF, mời người chấm theo chặng (Sàng lọc, từng vòng), ứng viên chưa trả lời hoặc xin đổi giờ, ra kết quả sau phỏng vấn và đóng hồ sơ.
+- **Viết lại bài đặt lịch cho NTD và bài phản hồi lịch cho ứng viên** theo luồng hiện tại (lịch đã nhận là đã chốt, trang `/tai-khoan/lich-phong-van`, nhiều vòng, đặt hàng loạt, trùng giờ, Đổi giờ/Sửa/Hủy, tự hủy lời mời quá giờ). Thêm hai bài ứng viên: lịch bị đổi hoặc hủy, chờ kết quả sau phỏng vấn; bài trạng thái hồ sơ thêm "Đã rút"; mục "Mời đánh giá" ở bài Kho ứng viên trỏ sang bài người chấm.
+- Sau deploy chạy `python manage.py seed_knowledgebase --update` để xuất bản nội dung mới.
+
 #### Changed — Lịch đã nhận là đã chốt; hộp "Mời đánh giá" gọn lại
 
 - **Ứng viên không còn xin đổi giờ sau khi đã nhận lịch** (bỏ `actions.request_reschedule`, `CANDIDATE_RESCHEDULE_LEAD`): chỉ lời mời còn chờ mới nhận / từ chối / xin đổi giờ được. Muốn đổi buổi đã nhận thì ứng viên nhắn NTD, NTD dùng "Đổi giờ". Tránh việc buổi đã xác nhận quay về trạng thái treo, gỡ `.ics` hai bên rồi bị tự hủy khi NTD chưa kịp đọc.

@@ -74,6 +74,13 @@ CATEGORIES = [
         'review_interval_days': 180,
     },
     {
+        'slug': 'ntd-phong-van-va-danh-gia',
+        'name': 'Nhà tuyển dụng: Phỏng vấn và đánh giá',
+        'description': 'Lịch phỏng vấn của bạn và cả công ty, mời người chấm, ứng viên chưa trả lời lịch, ra kết quả sau phỏng vấn.',
+        'order': 26,
+        'review_interval_days': 90,
+    },
+    {
         'slug': 'ntd-du-lieu-ca-nhan-va-dpa',
         'name': 'Nhà tuyển dụng: DPA và Nghị định 13',
         'description': 'Thỏa thuận xử lý dữ liệu cá nhân ứng viên, DPA với nền tảng và ảnh hưởng tới quyền truy cập.',
