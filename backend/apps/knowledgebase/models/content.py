@@ -7,10 +7,15 @@ from common.db.public_id import generate_public_id
 
 
 class KnowledgeCategory(models.Model):
+    class Audience(models.TextChoices):
+        CANDIDATE = 'candidate', 'Ứng viên'
+        EMPLOYER = 'employer', 'Nhà tuyển dụng'
+
     public_id = models.CharField(max_length=64, unique=True, editable=False)
     name = models.CharField(max_length=120)
     slug = models.SlugField(max_length=160, unique=True)
     description = models.CharField(max_length=300, blank=True)
+    audience = models.CharField(max_length=16, choices=Audience.choices, default=Audience.CANDIDATE)
     order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
     review_interval_days = models.PositiveSmallIntegerField(
@@ -33,6 +38,9 @@ class KnowledgeCategory(models.Model):
             ),
             models.CheckConstraint(
                 condition=Q(revision_token__gte=1), name='chk_kb_cat_revision_token'
+            ),
+            models.CheckConstraint(
+                condition=Q(audience__in=['candidate', 'employer']), name='chk_kb_cat_audience'
             ),
         ]
 

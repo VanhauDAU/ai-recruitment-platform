@@ -25,6 +25,18 @@ from .candidate_search import (
 )
 from .deletion import delete_recruiter_applications
 from .flash_badge import refresh_flash_badges
+from .interview_report import (
+    INTERVIEW_REPORT_LIMIT,
+    build_interview_report_pdf,
+    build_interview_report_xlsx,
+    fail_interview_report_pdf,
+    finish_interview_report_pdf,
+    interview_report_pdf_job,
+    prepare_interview_report,
+    read_pending_interview_report_pdf,
+    report_filename_stem,
+    request_interview_report_pdf,
+)
 from .locking import RecruitmentResourceChanged
 from .policy import candidate_reminder_policy
 from .recruiter_alerts import (
@@ -95,6 +107,16 @@ from .talent_pool import (
 )
 
 __all__ = [
+    'INTERVIEW_REPORT_LIMIT',
+    'build_interview_report_pdf',
+    'build_interview_report_xlsx',
+    'fail_interview_report_pdf',
+    'finish_interview_report_pdf',
+    'interview_report_pdf_job',
+    'prepare_interview_report',
+    'read_pending_interview_report_pdf',
+    'report_filename_stem',
+    'request_interview_report_pdf',
     'MAX_OUTSIDERS_PER_INVITE',
     'send_review_link_email',
     'round_link_expiry',

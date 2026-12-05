@@ -464,5 +464,7 @@
   "fit_profile_section_other": "Other information",
   "fit_profile_sections_empty": "The CV's sections could not be read.",
   "fit_profile_section_interests": "Interests",
-  "application_candidate_recruiter_deleted": "The employer has deleted your application from their records."
+  "application_candidate_recruiter_deleted": "The employer has deleted your application from their records.",
+  "knowledge_audience_candidate": "Candidate",
+  "knowledge_audience_employer": "Employer"
 }

@@ -21,6 +21,10 @@ from apps.applications.services import (
     round_link_expiry,
 )
 from apps.employers.services import ensure_recruiter_candidate_data_access
+from apps.realtime.services import (
+    notify_company_interview_changed,
+    notify_company_review_changed,
+)
 
 from ..domain import Role, SystemEvent
 from ..models import InterviewAppointment, Message
@@ -223,6 +227,11 @@ def _propose(recruiter, conversation, data):
     _invite_round_reviewers(
         recruiter, interview, data.get('reviewers'), notify=data.get('notify_reviewers', True)
     )
+    notify_company_interview_changed(
+        conversation.company_id,
+        application_public_id=application.public_id,
+        interview_public_id=interview.public_id,
+    )
     return message
 
 
@@ -278,7 +287,7 @@ def schedule_interviews_for_applications(recruiter, slots, data):
 def _locked_interview(public_id, **owner):
     interview = (
         InterviewAppointment.objects.select_for_update(of=('self',))
-        .select_related('conversation')
+        .select_related('conversation', 'application')
         .filter(public_id=public_id, **owner)
         .first()
     )
@@ -316,6 +325,11 @@ def respond_to_interview(candidate, public_id, action, note=''):
     _push_cards(conversation, [interview])
     _system(conversation, event, Role.CANDIDATE, interview)
     notify_recruiter_interview(conversation, interview, action)
+    notify_company_interview_changed(
+        conversation.company_id,
+        application_public_id=interview.application.public_id,
+        interview_public_id=interview.public_id,
+    )
     return interview
 
 
@@ -340,6 +354,11 @@ def _cancel_round(interview, conversation, *, actor_role, actor=None, note=''):
     _system(conversation, SystemEvent.INTERVIEW_CANCELLED, actor_role, interview)
     if was_accepted:
         enqueue_interview_calendar(interview, cancelled=True)
+    notify_company_interview_changed(
+        conversation.company_id,
+        application_public_id=interview.application.public_id,
+        interview_public_id=interview.public_id,
+    )
 
 
 @transaction.atomic
@@ -431,7 +450,10 @@ def cancel_unanswered_rounds(now=None):
             interview = (
                 InterviewAppointment.objects.select_for_update(of=('self',))
                 .select_related(
-                    'conversation__job', 'conversation__candidate', 'conversation__company'
+                    'conversation__job',
+                    'conversation__candidate',
+                    'conversation__company',
+                    'application',
                 )
                 .filter(pk=pk, status__in=InterviewAppointment.OPEN_STATUSES)
                 .first()
@@ -471,6 +493,11 @@ def update_interview_details(recruiter, public_id, data):
         interview.save(update_fields=[*changed, 'ics_sequence', 'updated_at'])
     if changed:
         _push_cards(conversation, [interview])
+        notify_company_interview_changed(
+            conversation.company_id,
+            application_public_id=interview.application.public_id,
+            interview_public_id=interview.public_id,
+        )
     if place_changed:
         notify_candidate_interview(conversation, interview, scheduled=False)
         if interview.status == Status.ACCEPTED:
@@ -513,6 +540,8 @@ def release_departed_member(user, company_id, *, cancel_organized_rounds=False, 
             revoked_at__isnull=True,
             expires_at__gt=now,
         ).update(revoked_at=now)
+    if revoked:
+        notify_company_review_changed(company_id)
     if cancel_organized_rounds:
         rounds = [
             item

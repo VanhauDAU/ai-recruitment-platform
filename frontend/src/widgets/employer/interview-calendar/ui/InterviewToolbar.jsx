@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, ListIcon } from 'lucide-react'
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, DownloadIcon, FileBarChart2Icon, ListIcon } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { interviewKeys } from '@/entities/messaging/interview'
+import { ExportInterviewReportDialog } from '@/features/employer/candidate/export-interview-report'
 import { ExportInterviewsDialog } from '@/features/employer/interview/export-interviews'
 import { getIntlLocale, m } from '@/shared/config/i18n'
 import { useListParams } from '@/shared/hooks/use-list-params'
@@ -37,6 +38,7 @@ export default function InterviewToolbar({ calendar }) {
   const queryClient = useQueryClient()
   const monthTitle = new Intl.DateTimeFormat(getIntlLocale(), { month: 'long', year: 'numeric' }).format(calendar.month)
   const [exporting, setExporting] = useState(false)
+  const [reportOpen, setReportOpen] = useState(false)
 
   return (
     <>
@@ -94,6 +96,9 @@ export default function InterviewToolbar({ calendar }) {
         )}
         end={(
           <div className="flex items-center gap-1.5">
+            <Button size="sm" icon={<FileBarChart2Icon aria-hidden />} onClick={() => setReportOpen(true)}>
+              {m.interview_report_open()}
+            </Button>
             <Button size="sm" icon={<DownloadIcon aria-hidden />} onClick={() => setExporting(true)}>
               {m.interview_export_open()}
             </Button>
@@ -109,6 +114,12 @@ export default function InterviewToolbar({ calendar }) {
                   params={calendar.queryParams}
                   count={calendar.interviews.length}
                   onClose={() => setExporting(false)}
+                />
+              )}
+              {reportOpen && (
+                <ExportInterviewReportDialog
+                  initialDateRange={{ from: dayKey(calendar.from), to: dayKey(calendar.to) }}
+                  onClose={() => setReportOpen(false)}
                 />
               )}
             </Suspense>

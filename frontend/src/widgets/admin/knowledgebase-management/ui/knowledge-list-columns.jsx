@@ -1,5 +1,5 @@
 import { PencilLineIcon } from 'lucide-react'
-import { knowledgeTypeLabel } from '@/entities/content/knowledgebase'
+import { knowledgeAudienceLabel, knowledgeTypeLabel } from '@/entities/content/knowledgebase'
 import { m } from '@/shared/config/i18n'
 import { adminPath } from '@/shared/config/portals'
 import { formatDate } from '@/shared/lib/format'
@@ -30,7 +30,9 @@ export const knowledgeColumns = () => [
     render: (article) => (
       <div>
         <div>{article.category?.name}</div>
-        <div className="text-xs text-fg-subtle">{knowledgeTypeLabel(article.article_type)}</div>
+        <div className="text-xs text-fg-subtle">
+          {knowledgeAudienceLabel(article.category?.audience)} · {knowledgeTypeLabel(article.article_type)}
+        </div>
       </div>
     ),
   },

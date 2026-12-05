@@ -296,5 +296,7 @@
   "fit_profile_section_other": "Thông tin khác",
   "fit_profile_sections_empty": "Chưa đọc được nội dung các mục của CV.",
   "fit_profile_section_interests": "Sở thích",
-  "application_candidate_recruiter_deleted": "Nhà tuyển dụng đã xóa hồ sơ của bạn khỏi hệ thống của họ."
+  "application_candidate_recruiter_deleted": "Nhà tuyển dụng đã xóa hồ sơ của bạn khỏi hệ thống của họ.",
+  "knowledge_audience_candidate": "Ứng viên",
+  "knowledge_audience_employer": "Nhà tuyển dụng"
 }

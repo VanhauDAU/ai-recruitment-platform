@@ -32,6 +32,7 @@ class StartConversationTests(ConnectFixture, APITestCase):
         self.assertEqual(again.status_code, 200)
         self.assertEqual(first.data['public_id'], again.data['public_id'])
         self.assertEqual(first.data['counterpart']['name'], 'Connect Co')
+        self.assertEqual(first.data['company']['slug'], self.company.slug)
         self.assertEqual(first.data['application']['status'], 'submitted')
         self.assertTrue(first.data['can_send'])
         self.assertEqual(first.data['candidate_limit_remaining'], 3)
@@ -380,6 +381,7 @@ class MessagingTests(ConnectFixture, APITestCase):
         jobs = self.client.get(reverse('employer-conversation-shareable-jobs')).data
 
         self.assertEqual(applied[0]['conversation_public_id'], self.conversation_id)
+        self.assertEqual(applied[0]['company']['slug'], self.company.slug)
         self.assertTrue(applied[0]['can_start'])
         self.assertEqual(cvs[0]['public_id'], self.cv.public_id)
         self.assertEqual([job['public_id'] for job in jobs], [self.job.public_id])

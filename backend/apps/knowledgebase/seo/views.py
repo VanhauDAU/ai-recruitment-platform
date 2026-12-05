@@ -105,15 +105,27 @@ def _browser_robots(request):
 
 class KnowledgeHomeSeoShellView(View):
     def get(self, request):
+        for_employer = request.GET.get('danh-cho') == 'nha-tuyen-dung'
+        canonical_path = '/tro-giup?danh-cho=nha-tuyen-dung' if for_employer else '/tro-giup'
         if not knowledgebase_public_enabled():
-            return _not_found(request, '/tro-giup')
+            return _not_found(request, canonical_path)
+        title = (
+            'Trợ giúp nhà tuyển dụng - Trung tâm trợ giúp'
+            if for_employer
+            else 'Câu hỏi thường gặp - Trung tâm trợ giúp'
+        )
+        description = (
+            'Hướng dẫn đăng tin, xử lý hồ sơ, phỏng vấn và đánh giá ứng viên trên ProCV.'
+            if for_employer
+            else 'Câu hỏi thường gặp và hướng dẫn sử dụng ProCV dành cho ứng viên.'
+        )
         return render_seo_shell(
             request,
             _metadata(
                 request,
-                title='Câu hỏi thường gặp - Trung tâm trợ giúp',
-                description=('Câu hỏi thường gặp và hướng dẫn sử dụng ProCV dành cho ứng viên.'),
-                canonical_path='/tro-giup',
+                title=title,
+                description=description,
+                canonical_path=canonical_path,
                 robots=_browser_robots(request),
             ),
         )

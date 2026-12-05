@@ -8,11 +8,19 @@ from django.test import SimpleTestCase
 
 from config.asgi import application
 
-from ..domain import ADMIN_GROUP, CLOSE_UNAUTHORIZED, user_group
+from ..domain import (
+    ADMIN_GROUP,
+    CLOSE_UNAUTHORIZED,
+    EMPLOYER_INTERVIEW_CHANGED,
+    company_group,
+    user_group,
+)
 from ..services import SocketIdentity
 
 IDENTITY = SocketIdentity(user_id=7, sid='sid-1', auth_revision=1)
 ADMIN = SocketIdentity(user_id=9, sid='sid-2', auth_revision=1, is_admin=True)
+EMPLOYER_A = SocketIdentity(user_id=10, sid='sid-3', auth_revision=1, company_id=42)
+EMPLOYER_B = SocketIdentity(user_id=11, sid='sid-4', auth_revision=1, company_id=99)
 SAME_ORIGIN = [(b'origin', b'http://testserver'), (b'host', b'testserver')]
 
 
@@ -55,6 +63,33 @@ class NotificationConsumerTests(SimpleTestCase):
             self.assertTrue(await member.receive_nothing())
             await member.disconnect()
             await admin.disconnect()
+
+    @async_to_sync
+    async def test_only_company_members_receive_company_interview_events(self):
+        event = {
+            'type': EMPLOYER_INTERVIEW_CHANGED,
+            'application_public_id': 'app_1',
+            'interview_public_id': 'itv_1',
+        }
+        with patch(
+            'apps.realtime.api.consumers.redeem_ticket',
+            side_effect=[EMPLOYER_A, EMPLOYER_B, IDENTITY],
+        ):
+            colleague, other_company, candidate = communicator(), communicator(), communicator()
+            for socket in (colleague, other_company, candidate):
+                await socket.connect()
+                await socket.receive_json_from()
+
+            await get_channel_layer().group_send(
+                company_group(42), {'type': 'push.event', 'event': event}
+            )
+
+            self.assertEqual(await colleague.receive_json_from(), event)
+            self.assertTrue(await other_company.receive_nothing())
+            self.assertTrue(await candidate.receive_nothing())
+            await colleague.disconnect()
+            await other_company.disconnect()
+            await candidate.disconnect()
 
     @async_to_sync
     async def test_ping_is_answered_and_other_messages_are_ignored(self):

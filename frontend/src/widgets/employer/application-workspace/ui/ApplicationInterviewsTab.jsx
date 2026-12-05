@@ -1,9 +1,10 @@
-import { CalendarIcon, ClipboardCheckIcon, HistoryIcon, MessageSquareIcon } from 'lucide-react'
+import { CalendarIcon, ClipboardCheckIcon, FileBarChart2Icon, HistoryIcon, MessageSquareIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { connectPath, connectTarget } from '@/entities/messaging/conversation'
 import { hasRoundReviews, InterviewStub, interviewRoundLabel, isLiveInterview } from '@/entities/messaging/interview'
 import { useSiteSettings } from '@/entities/system/site-settings'
+import { ExportInterviewReportDialog } from '@/features/employer/candidate/export-interview-report'
 import { InterviewActions } from '@/features/employer/interview/manage-interview'
 import { InviteReviewDialog } from '@/features/employer/candidate/share-application-review'
 import { RoundReviewActions, RoundReviewsSummary } from '@/features/employer/interview/review-interview'
@@ -19,6 +20,7 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
   const connectEnabled = useSiteSettings().settings.connect_enabled === true
   const onCalendar = useLocation().pathname === employerAppPath('/lich-phong-van')
   const [showReplaced, setShowReplaced] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const { query, rounds, replaced, next } = useApplicationInterviews(application.public_id)
   const [searchParams, setSearchParams] = useSearchParams()
   const reviewId = searchParams.get('review')
@@ -40,6 +42,9 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
       title={m.employer_workspace_app_tab_interviews()}
       actions={(
         <span className="flex flex-wrap items-center justify-end gap-1.5">
+          <Button size="sm" variant="ghost" icon={<FileBarChart2Icon aria-hidden />} onClick={() => setExporting(true)}>
+            {m.interview_report_open_one()}
+          </Button>
           {conversationId && (
             <LinkButton size="sm" variant="ghost" icon={<MessageSquareIcon aria-hidden />} to={connectPath('employer', conversationId)} target={connectTarget('employer')}>
               {m.interview_open_chat()}
@@ -127,6 +132,13 @@ export default function ApplicationInterviewsTab({ application, candidateName, o
             </ol>
           )}
         </div>
+      )}
+      {exporting && (
+        <ExportInterviewReportDialog
+          publicIds={[application.public_id]}
+          candidateName={candidateName}
+          onClose={() => setExporting(false)}
+        />
       )}
     </Panel>
   )

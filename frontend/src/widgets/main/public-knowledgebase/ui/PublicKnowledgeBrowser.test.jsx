@@ -34,6 +34,15 @@ const categories = [
     order: 2,
     article_count: 1,
   },
+  {
+    public_id: 'kbc_interview',
+    name: 'Phỏng vấn và đánh giá',
+    slug: 'ntd-phong-van-va-danh-gia',
+    description: 'Lịch phỏng vấn và người chấm.',
+    audience: 'employer',
+    order: 20,
+    article_count: 1,
+  },
 ]
 
 const article = {
@@ -62,6 +71,22 @@ const securityArticle = {
   article_type: 'FAQ',
   title: 'Dữ liệu cá nhân được bảo vệ thế nào?',
   excerpt: 'Kiểm soát quyền riêng tư và phiên đăng nhập của bạn.',
+  order: 1,
+  updated_at: '2026-08-05T08:00:00Z',
+}
+
+const interviewArticle = {
+  public_id: 'kba_interview',
+  category: {
+    public_id: 'kbc_interview',
+    name: 'Phỏng vấn và đánh giá',
+    slug: 'ntd-phong-van-va-danh-gia',
+    audience: 'employer',
+  },
+  slug: 'dat-lich-phong-van',
+  article_type: 'GUIDE',
+  title: 'Đặt lịch phỏng vấn',
+  excerpt: 'Gửi lịch cho ứng viên.',
   order: 1,
   updated_at: '2026-08-05T08:00:00Z',
 }
@@ -103,7 +128,10 @@ describe('PublicKnowledgeBrowser', () => {
     vi.clearAllMocks()
     getPublicKnowledgeCategories.mockResolvedValue(categories)
     getPublicKnowledgeArticles.mockImplementation(async (params = {}) => {
-      let results = [article, securityArticle]
+      let results = [article, securityArticle, interviewArticle]
+      if (params.audience) {
+        results = results.filter((item) => (item.category.audience || 'candidate') === params.audience)
+      }
       if (params.category) {
         results = results.filter((item) => item.category.slug === params.category)
       }
@@ -132,6 +160,22 @@ describe('PublicKnowledgeBrowser', () => {
       'href',
       '/tro-giup/tai-khoan-va-dang-nhap/dang-nhap-an-toan',
     )
+  })
+
+  it('splits categories into candidate and employer tabs', async () => {
+    renderBrowser({ entry: '/tro-giup?danh-cho=nha-tuyen-dung' })
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Trợ giúp nhà tuyển dụng' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /Đặt lịch phỏng vấn/ })).toBeInTheDocument()
+    const tabs = screen.getByRole('navigation', { name: 'Trợ giúp dành cho' })
+    expect(tabs).toHaveTextContent('Ứng viên')
+    expect(screen.getByRole('link', { name: 'Nhà tuyển dụng' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Ứng viên' })).toHaveAttribute('href', '/tro-giup')
+    const sidebar = screen.getByRole('navigation', { name: 'Chuyên mục trợ giúp' })
+    expect(sidebar).toHaveTextContent('Phỏng vấn và đánh giá')
+    expect(sidebar).not.toHaveTextContent('Tài khoản và đăng nhập')
+    expect(screen.queryByRole('link', { name: /đăng nhập an toàn/ })).not.toBeInTheDocument()
+    expect(getPublicKnowledgeArticles.mock.calls.at(-1)[0]).toMatchObject({ audience: 'employer' })
   })
 
   it('searches every category, labels results and ignores legacy URL search parameters', async () => {

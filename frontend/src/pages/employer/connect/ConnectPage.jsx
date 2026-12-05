@@ -54,6 +54,14 @@ export default function EmployerConnectPage() {
               onOpenApplication={(application) => drawer.openApplication(application)}
             />
           )}
+          getCounterpartAction={(conversation) => {
+            if (!conversation.application) return null
+            const name = conversation.counterpart?.name || m.connect_counterpart_fallback()
+            return {
+              onClick: () => drawer.openApplication(conversation.application),
+              label: m.connect_view_candidate_profile({ name }),
+            }
+          }}
           attachItems={(conversation) => [
             { key: 'job', icon: <FileTextIcon />, label: m.connect_attach_job(), onClick: () => setDialog({ type: 'job', conversation }) },
             {

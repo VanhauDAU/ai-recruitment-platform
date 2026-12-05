@@ -89,6 +89,51 @@ export async function exportRecruiterApplications(params = {}) {
   }
 }
 
+const REPORT_PDF_POLL_MS = 1000
+const REPORT_PDF_MAX_POLLS = 45
+const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+function extractFilename(headers, fallback) {
+  return headers?.['content-disposition']?.match(/filename="?([^"]+)"?/)?.[1] || fallback
+}
+
+export async function previewInterviewReport(payload = {}) {
+  const { data } = await api.post('/employer/applications/interview-report/preview/', payload)
+  return data
+}
+
+export async function exportInterviewReportXlsx(payload = {}) {
+  const { data, headers } = await api.post('/employer/applications/interview-report/export/', payload, {
+    responseType: 'blob',
+  })
+  return {
+    blob: data,
+    filename: extractFilename(headers, `bao-cao-phong-van-${new Date().toISOString().slice(0, 10)}.xlsx`),
+  }
+}
+
+export async function exportInterviewReportPdf(payload = {}) {
+  const base = '/employer/applications/interview-report/export-pdf/'
+  const { data: queued } = await api.post(base, payload)
+  const resultUrl = `${base}${queued.token}/`
+  for (let poll = 0; poll < REPORT_PDF_MAX_POLLS; poll += 1) {
+    await waitMs(REPORT_PDF_POLL_MS)
+    const { data: job } = await api.get(resultUrl)
+    if (job.status === 'failed') throw new Error('Interview report PDF failed')
+    if (job.status === 'ready') {
+      const { data, headers } = await api.get(resultUrl, {
+        params: { download: 1 },
+        responseType: 'blob',
+      })
+      return {
+        blob: data,
+        filename: extractFilename(headers, `bao-cao-phong-van-${new Date().toISOString().slice(0, 10)}.pdf`),
+      }
+    }
+  }
+  throw new Error('Interview report PDF timed out')
+}
+
 export async function deleteRecruiterApplications(payload, params) {
   const { data } = await api.post('/employer/applications/delete/', payload, { params })
   return data

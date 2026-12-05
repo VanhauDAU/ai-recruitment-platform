@@ -1,10 +1,11 @@
 import { SearchIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
-  KNOWLEDGE_ROOT,
+  knowledgeAudiencePath,
   knowledgeCategoryPath,
 } from '@/entities/content/knowledgebase'
 import { useSiteSettings } from '@/entities/system/site-settings'
+import { m } from '@/shared/config/i18n'
 import { useDocumentMetadata } from '@/shared/hooks/use-document-metadata'
 import useDebouncedValue from '@/shared/hooks/use-debounced-value'
 import usePublicKnowledgebase from '../model/use-public-knowledgebase'
@@ -37,14 +38,19 @@ export default function PublicKnowledgeBrowser({ categorySlug }) {
     () => groupArticles(state.data.results || [], state.categories),
     [state.categories, state.data.results],
   )
+  const forEmployer = state.audience === 'employer'
   const canonicalPath = state.activeCategory
     ? knowledgeCategoryPath(state.activeCategory.slug)
-    : KNOWLEDGE_ROOT
+    : knowledgeAudiencePath(state.audience)
+  const heading = state.activeCategory?.name
+    || (forEmployer ? m.candidate_knowledge_employer_heading() : 'Câu hỏi thường gặp')
   const title = state.notFound
     ? 'Chuyên mục trợ giúp không tồn tại'
-    : `${state.activeCategory?.name || 'Câu hỏi thường gặp'} - Trung tâm trợ giúp`
+    : `${heading} - Trung tâm trợ giúp`
   const description = state.activeCategory?.description
-    || 'Giải đáp những câu hỏi thường gặp khi sử dụng ProCV.'
+    || (forEmployer
+      ? m.candidate_knowledge_employer_description()
+      : 'Giải đáp những câu hỏi thường gặp khi sử dụng ProCV.')
   const allowIndex = !state.notFound
     && !state.hasIndexingParameters
     && settings.knowledgebase_public_enabled === true
@@ -65,12 +71,13 @@ export default function PublicKnowledgeBrowser({ categorySlug }) {
       <div className="knowledge-shell knowledge-shell--browser">
         <KnowledgeCategorySidebar
           activeSlug={searchActive ? undefined : categorySlug}
+          audience={state.audience}
           categories={state.categories}
         />
 
         <main className="knowledge-main" aria-busy={state.refreshing || waitingForSearch}>
           <header className="knowledge-page-header">
-            <h1>{state.activeCategory?.name || 'Câu hỏi thường gặp'}</h1>
+            <h1>{heading}</h1>
             <p>{description}</p>
           </header>
 
