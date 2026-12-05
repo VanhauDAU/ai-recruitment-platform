@@ -393,5 +393,13 @@
   "candidate_notify_connect_desc": "Một email gom các cuộc trò chuyện còn tin chưa đọc, tối đa vài giờ một lần. Tin nhắn trên web luôn hiện.",
   "candidate_knowledge_audience_nav_aria": "Trợ giúp dành cho",
   "candidate_knowledge_employer_heading": "Trợ giúp nhà tuyển dụng",
-  "candidate_knowledge_employer_description": "Hướng dẫn đăng tin, xử lý hồ sơ, phỏng vấn và đánh giá ứng viên trên ProCV."
+  "candidate_knowledge_employer_description": "Hướng dẫn đăng tin, xử lý hồ sơ, phỏng vấn và đánh giá ứng viên trên ProCV.",
+  "candidate_job_intro_video_eyebrow": "Video giới thiệu",
+  "candidate_job_intro_video_title": "Tìm việc thông minh hơn cùng ProCV",
+  "candidate_job_intro_video_desc": "Xem nhanh cách ProCV dùng AI đọc CV, đối sánh với mô tả công việc và gợi ý vị trí hợp với bạn.",
+  "candidate_job_intro_video_point_cv": "Phân tích CV bằng AI",
+  "candidate_job_intro_video_point_match": "Đối sánh CV – JD",
+  "candidate_job_intro_video_point_reco": "Gợi ý việc làm phù hợp",
+  "candidate_job_intro_video_play": "Phát video giới thiệu ProCV",
+  "candidate_job_intro_video_frame_title": "Video demo chức năng – Website tuyển dụng ProCV ứng dụng AI trong phân tích CV và đối sánh JD"
 }

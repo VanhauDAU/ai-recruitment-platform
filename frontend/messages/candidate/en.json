@@ -393,5 +393,13 @@
   "candidate_notify_connect_desc": "One email that gathers conversations with unread messages, at most once every few hours. Messages on the website always show.",
   "candidate_knowledge_audience_nav_aria": "Help audience",
   "candidate_knowledge_employer_heading": "Employer help",
-  "candidate_knowledge_employer_description": "Guides for posting jobs, reviewing applications, interviews, and candidate evaluation on ProCV."
+  "candidate_knowledge_employer_description": "Guides for posting jobs, reviewing applications, interviews, and candidate evaluation on ProCV.",
+  "candidate_job_intro_video_eyebrow": "Intro video",
+  "candidate_job_intro_video_title": "Job hunting made smarter with ProCV",
+  "candidate_job_intro_video_desc": "See how ProCV uses AI to read your CV, match it against job descriptions and suggest roles that fit you.",
+  "candidate_job_intro_video_point_cv": "AI CV analysis",
+  "candidate_job_intro_video_point_match": "CV – JD matching",
+  "candidate_job_intro_video_point_reco": "Tailored job suggestions",
+  "candidate_job_intro_video_play": "Play the ProCV intro video",
+  "candidate_job_intro_video_frame_title": "ProCV feature demo – AI-powered CV analysis and job description matching"
 }
