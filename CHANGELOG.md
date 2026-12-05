@@ -8,11 +8,13 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
-#### Changed — Trung tâm trợ giúp đầy đủ về phỏng vấn
+#### Changed — Trung tâm trợ giúp: chia 2 tab Ứng viên / Nhà tuyển dụng và bổ sung trợ giúp phỏng vấn
 
-- **Chuyên mục mới "Nhà tuyển dụng: Phỏng vấn và đánh giá"** (`ntd-phong-van-va-danh-gia`) với 4 bài: trang Lịch phỏng vấn và xuất lịch Excel/PDF, mời người chấm theo chặng (Sàng lọc, từng vòng), ứng viên chưa trả lời hoặc xin đổi giờ, ra kết quả sau phỏng vấn và đóng hồ sơ.
+- **Chia chuyên mục Trung tâm trợ giúp thành 2 tab `Ứng viên` và `Nhà tuyển dụng`** (`knowledgebase.0008_category_audience`): thêm trường `KnowledgeCategory.audience` (`candidate`/`employer`), migration chuyển toàn bộ chuyên mục `ntd-*` sang `employer` và bỏ tiền tố `"Nhà tuyển dụng: "` ở tên chuyên mục; API công khai hỗ trợ lọc `?audience=candidate|employer` và SEO shell đồng bộ tiêu đề/canonical cho `/tro-giup?danh-cho=nha-tuyen-dung`.
+- **Giao diện 2 tab thẻ cong gắn liền khung chuyên mục** ở trang `/tro-giup`, và trang quản trị (`/quan-tri/tro-giup`) cho chọn **Dành cho** (`Ứng viên` / `Nhà tuyển dụng`) khi tạo/sửa chuyên mục, soạn bài (tự lọc chuyên mục theo đối tượng) và hiển thị đối tượng trong bộ lọc/bảng danh sách.
+- **Chuyên mục mới "Phỏng vấn và đánh giá"** (`ntd-phong-van-va-danh-gia`) với 4 bài: trang Lịch phỏng vấn và xuất lịch Excel/PDF, mời người chấm theo chặng (Sàng lọc, từng vòng), ứng viên chưa trả lời hoặc xin đổi giờ, ra kết quả sau phỏng vấn và đóng hồ sơ.
 - **Viết lại bài đặt lịch cho NTD và bài phản hồi lịch cho ứng viên** theo luồng hiện tại (lịch đã nhận là đã chốt, trang `/tai-khoan/lich-phong-van`, nhiều vòng, đặt hàng loạt, trùng giờ, Đổi giờ/Sửa/Hủy, tự hủy lời mời quá giờ). Thêm hai bài ứng viên: lịch bị đổi hoặc hủy, chờ kết quả sau phỏng vấn; bài trạng thái hồ sơ thêm "Đã rút"; mục "Mời đánh giá" ở bài Kho ứng viên trỏ sang bài người chấm.
-- Sau deploy chạy `python manage.py seed_knowledgebase --update` để xuất bản nội dung mới.
+- Sau deploy chạy `python manage.py migrate` rồi `python manage.py seed_knowledgebase --update` để cập nhật chuyên mục và xuất bản nội dung mới.
 
 #### Changed — Lịch đã nhận là đã chốt; hộp "Mời đánh giá" gọn lại
 

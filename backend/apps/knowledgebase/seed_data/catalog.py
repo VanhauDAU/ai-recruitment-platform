@@ -5,8 +5,8 @@ lệnh chỉ thêm bài vào đó, không sửa tên/thứ tự quản trị vi�
 ``CATEGORIES`` là chuyên mục mới (tạo nếu chưa có). Mỗi bài trong ``ARTICLES``
 khóa theo cặp ``(category, slug)``.
 
-Help center hiện không có trường đối tượng (ứng viên/NTD), nên chuyên mục cho
-nhà tuyển dụng được phân biệt bằng tiền tố tên "Nhà tuyển dụng:" và slug ``ntd-``.
+Chuyên mục cho nhà tuyển dụng có ``audience='employer'`` (tab Nhà tuyển dụng) và
+slug ``ntd-``; chuyên mục không ghi ``audience`` thuộc tab Ứng viên.
 """
 
 from .candidate import ARTICLES as _CANDIDATE
@@ -40,49 +40,56 @@ CATEGORIES = [
     },
     {
         'slug': 'ntd-dang-ky-va-xac-thuc',
-        'name': 'Nhà tuyển dụng: Đăng ký và xác thực',
+        'audience': 'employer',
+        'name': 'Đăng ký và xác thực',
         'description': 'Tạo tài khoản nhà tuyển dụng, liên kết công ty, xác minh số điện thoại, giấy tờ và dấu xác thực.',
         'order': 20,
         'review_interval_days': 90,
     },
     {
         'slug': 'ntd-dang-tin-tuyen-dung',
-        'name': 'Nhà tuyển dụng: Đăng tin và hậu kiểm',
+        'audience': 'employer',
+        'name': 'Đăng tin và hậu kiểm',
         'description': 'Điều kiện đăng tin, viết tin bằng AI, hạn nộp, gia hạn và các trường hợp tin bị tạm ẩn.',
         'order': 21,
         'review_interval_days': 90,
     },
     {
         'slug': 'ntd-chien-dich-va-mang-xa-hoi',
-        'name': 'Nhà tuyển dụng: Chiến dịch và mạng xã hội',
+        'audience': 'employer',
+        'name': 'Chiến dịch và mạng xã hội',
         'description': 'Thiết lập chiến dịch tuyển dụng, kênh phân phối, link theo dõi nguồn và tự đăng lên mạng xã hội.',
         'order': 22,
         'review_interval_days': 180,
     },
     {
         'slug': 'ntd-ho-so-ung-vien-va-ai',
-        'name': 'Nhà tuyển dụng: Hồ sơ ứng viên và AI xếp hạng',
+        'audience': 'employer',
+        'name': 'Hồ sơ ứng viên và AI xếp hạng',
         'description': 'Xử lý hồ sơ, hoàn tác quyết định, xếp hạng theo mức phù hợp, Tìm CV, kho ứng viên và danh sách đen.',
         'order': 23,
         'review_interval_days': 90,
     },
     {
         'slug': 'ntd-procv-connect',
-        'name': 'Nhà tuyển dụng: ProCV Connect',
+        'audience': 'employer',
+        'name': 'ProCV Connect',
         'description': 'Nhắn tin với ứng viên, gửi tệp và đặt lịch phỏng vấn ngay trên ProCV.',
         'order': 24,
         'review_interval_days': 180,
     },
     {
         'slug': 'ntd-phong-van-va-danh-gia',
-        'name': 'Nhà tuyển dụng: Phỏng vấn và đánh giá',
+        'audience': 'employer',
+        'name': 'Phỏng vấn và đánh giá',
         'description': 'Lịch phỏng vấn của bạn và cả công ty, mời người chấm, ứng viên chưa trả lời lịch, ra kết quả sau phỏng vấn.',
         'order': 26,
         'review_interval_days': 90,
     },
     {
         'slug': 'ntd-du-lieu-ca-nhan-va-dpa',
-        'name': 'Nhà tuyển dụng: DPA và Nghị định 13',
+        'audience': 'employer',
+        'name': 'DPA và Nghị định 13',
         'description': 'Thỏa thuận xử lý dữ liệu cá nhân ứng viên, DPA với nền tảng và ảnh hưởng tới quyền truy cập.',
         'order': 25,
         'review_interval_days': 90,

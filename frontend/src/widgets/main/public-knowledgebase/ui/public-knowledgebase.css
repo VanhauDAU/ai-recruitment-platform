@@ -35,12 +35,78 @@
   top: 88px;
 }
 
+.knowledge-sidebar__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.knowledge-audience {
+  align-items: flex-end;
+  display: flex;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 2;
+}
+.knowledge-audience__tab {
+  align-items: center;
+  color: #64748b !important;
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 600;
+  height: 38px;
+  justify-content: flex-start;
+  padding: 2px 32px 0 14px;
+  position: relative;
+  text-decoration: none;
+  transition: color .15s ease;
+  white-space: nowrap;
+  z-index: 1;
+}
+.knowledge-audience__tab--secondary {
+  flex: 1 1 auto;
+  margin-left: -18px;
+  padding: 2px 26px 0 24px;
+}
+.knowledge-audience__tab:hover { color: #334155 !important; }
+.knowledge-audience__tab.is-active {
+  color: var(--knowledge-accent) !important;
+  font-weight: 700;
+  z-index: 3;
+}
+.knowledge-audience__shape {
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+}
+.knowledge-audience__fill {
+  fill: #e9edf2;
+  transition: fill .15s ease;
+}
+.knowledge-audience__stroke {
+  stroke: #dde3ea;
+  stroke-width: 1;
+}
+.knowledge-audience__tab:hover .knowledge-audience__fill { fill: #e2e8f0; }
+.knowledge-audience__tab.is-active .knowledge-audience__fill { fill: #fff; }
+.knowledge-audience__tab.is-active .knowledge-audience__stroke { stroke: var(--knowledge-border); }
+.knowledge-audience__label {
+  position: relative;
+  z-index: 1;
+}
+
 .knowledge-sidebar__card {
   background: #fff;
   border: 1px solid var(--knowledge-border);
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
   padding: 8px 0;
+}
+.knowledge-sidebar__card--tabbed {
+  border-radius: 0 10px 10px 10px;
+  position: relative;
+  z-index: 1;
 }
 
 .knowledge-sidebar__eyebrow {
@@ -389,7 +455,8 @@
 
 @media (max-width: 760px) {
   .knowledge-shell { display: block; padding: 20px 12px 52px; }
-  .knowledge-sidebar { margin-bottom: 20px; position: static; }
+  .knowledge-sidebar { gap: 10px; margin-bottom: 20px; position: static; }
+  .knowledge-audience__tab--secondary { flex: 0 0 auto; }
   .knowledge-sidebar__card { display: flex; overflow-x: auto; padding: 0; }
   .knowledge-sidebar__eyebrow { display: none; }
   .knowledge-sidebar__item {

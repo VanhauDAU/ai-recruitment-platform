@@ -80,6 +80,7 @@ export default function PublicKnowledgeArticle({ categorySlug, articleSlug }) {
       <div className="knowledge-shell knowledge-shell--detail">
         <KnowledgeCategorySidebar
           activeSlug={article.category.slug}
+          audience={article.category.audience}
           categories={state.categories}
           currentArticle={article}
           relatedArticles={article.related_articles}

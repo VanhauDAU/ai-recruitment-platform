@@ -2,15 +2,18 @@ import { useMutation } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { FormProvider } from 'react-hook-form'
 import {
+  KNOWLEDGE_AUDIENCES,
   createAdminKnowledgeCategory,
+  knowledgeAudienceLabel,
   knowledgeErrorMessage,
   updateAdminKnowledgeCategory,
 } from '@/entities/content/knowledgebase'
+import { m } from '@/shared/config/i18n'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
 import { toast } from '@/shared/lib/toast'
-import { Button, FormField, Input, NumberField, Textarea } from '@/shared/ui/core'
+import { Button, FormField, Input, NumberField, Select, Textarea } from '@/shared/ui/core'
 
-const DEFAULTS = { name: '', slug: '', description: '', review_interval_days: 180, seo_title: '', seo_description: '' }
+const DEFAULTS = { name: '', slug: '', description: '', audience: 'candidate', review_interval_days: 180, seo_title: '', seo_description: '' }
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const valuesOf = (category) => Object.fromEntries(Object.entries(DEFAULTS).map(([key, value]) => [key, category?.[key] ?? value]))
 
@@ -19,6 +22,7 @@ function categoryPayload(values) {
     name: values.name.trim(),
     slug: values.slug.trim(),
     description: values.description?.trim() || '',
+    audience: values.audience,
     review_interval_days: values.review_interval_days,
     seo_title: values.seo_title?.trim() || '',
     seo_description: values.seo_description?.trim() || '',
@@ -64,13 +68,16 @@ export default function KnowledgeCategoryForm({ editing, onDone }) {
           <Textarea rows={2} maxLength={300} showCount />
         </FormField>
         <div className="grid gap-4 sm:grid-cols-2">
+          <FormField name="audience" label={m.admin_knowledge_category_audience_label()}>
+            <Select options={KNOWLEDGE_AUDIENCES.map(({ value }) => ({ value, label: knowledgeAudienceLabel(value) }))} />
+          </FormField>
           <FormField name="review_interval_days" label="Rà soát lại sau (ngày)" rules={{ required: 'Nhập số ngày rà soát.' }}>
             <NumberField min={30} max={365} format={{ maximumFractionDigits: 0 }} />
           </FormField>
-          <FormField name="seo_title" label="SEO title">
-            <Input maxLength={200} />
-          </FormField>
         </div>
+        <FormField name="seo_title" label="SEO title">
+          <Input maxLength={200} />
+        </FormField>
         <FormField name="seo_description" label="SEO description">
           <Textarea rows={2} maxLength={300} showCount />
         </FormField>

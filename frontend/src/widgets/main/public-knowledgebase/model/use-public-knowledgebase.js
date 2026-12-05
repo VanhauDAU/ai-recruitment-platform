@@ -2,9 +2,11 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import {
+  KNOWLEDGE_AUDIENCE_PARAM,
   getPublicKnowledgeArticles,
   getPublicKnowledgeCategories,
   isKnowledgeNotFound,
+  knowledgeAudienceFromSlug,
   publicKnowledgeKeys,
 } from '@/entities/content/knowledgebase'
 
@@ -33,15 +35,17 @@ export default function usePublicKnowledgebase(categorySlug, searchQuery = '', s
     [categories, categorySlug],
   )
   const categoryExists = !categorySlug || Boolean(activeCategory)
+  const audience = activeCategory?.audience
+    || knowledgeAudienceFromSlug(searchParams.get(KNOWLEDGE_AUDIENCE_PARAM))
   const params = useMemo(() => ({
     ...(normalizedSearch
       ? { q: normalizedSearch }
       : categorySlug
         ? { category: categorySlug }
-        : {}),
+        : { audience }),
     page: currentPage,
     page_size: PAGE_SIZE,
-  }), [categorySlug, currentPage, normalizedSearch])
+  }), [audience, categorySlug, currentPage, normalizedSearch])
   const articlesQuery = useQuery({
     queryKey: publicKnowledgeKeys.articles(params),
     queryFn: ({ signal }) => getPublicKnowledgeArticles(params, { signal }),
@@ -52,6 +56,8 @@ export default function usePublicKnowledgebase(categorySlug, searchQuery = '', s
 
   function setPage(nextPage) {
     const next = new URLSearchParams()
+    const audienceSlug = searchParams.get(KNOWLEDGE_AUDIENCE_PARAM)
+    if (audienceSlug) next.set(KNOWLEDGE_AUDIENCE_PARAM, audienceSlug)
     if (nextPage > 1) next.set('page', String(nextPage))
     setSearchParams(next)
   }
@@ -66,6 +72,7 @@ export default function usePublicKnowledgebase(categorySlug, searchQuery = '', s
   )
   return {
     activeCategory,
+    audience,
     categories,
     data,
     error: categoriesQuery.error || articlesQuery.error,

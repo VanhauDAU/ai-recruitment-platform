@@ -23,6 +23,7 @@ class AdminCategorySerializer(serializers.ModelSerializer):
             'name',
             'slug',
             'description',
+            'audience',
             'order',
             'is_active',
             'review_interval_days',
@@ -48,6 +49,7 @@ class CategoryWriteSerializer(serializers.Serializer):
     name = serializers.CharField(max_length=120, required=False)
     slug = serializers.SlugField(max_length=160, required=False)
     description = serializers.CharField(max_length=300, allow_blank=True, required=False)
+    audience = serializers.ChoiceField(choices=KnowledgeCategory.Audience.choices, required=False)
     order = serializers.IntegerField(min_value=0, required=False)
     review_interval_days = serializers.IntegerField(min_value=30, max_value=365, required=False)
     seo_title = serializers.CharField(max_length=200, allow_blank=True, required=False)

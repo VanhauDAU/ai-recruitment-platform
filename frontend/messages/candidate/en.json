@@ -360,5 +360,8 @@
   "candidate_feedback_mascot_tip_here": "Need a tip? Just click me!",
   "candidate_feedback_mascot_bottom": "You reached the end! Anything not right? Tell me here.",
   "candidate_notify_connect_title": "New messages on ProCV Connect",
-  "candidate_notify_connect_desc": "One email that gathers conversations with unread messages, at most once every few hours. Messages on the website always show."
+  "candidate_notify_connect_desc": "One email that gathers conversations with unread messages, at most once every few hours. Messages on the website always show.",
+  "candidate_knowledge_audience_nav_aria": "Help audience",
+  "candidate_knowledge_employer_heading": "Employer help",
+  "candidate_knowledge_employer_description": "Guides for posting jobs, reviewing applications, interviews, and candidate evaluation on ProCV."
 }

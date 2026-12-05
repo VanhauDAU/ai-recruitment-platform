@@ -40,8 +40,8 @@ describe('KnowledgeCategoryManager', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     api.getAdminKnowledgeCategories.mockResolvedValue([
-      category('account', 'Tài khoản'),
-      category('jobs', 'Việc làm', { public_article_count: 3 }),
+      category('account', 'Tài khoản', { audience: 'candidate' }),
+      category('jobs', 'Việc làm', { audience: 'employer', public_article_count: 3 }),
     ])
   })
 
@@ -63,6 +63,7 @@ describe('KnowledgeCategoryManager', () => {
     await waitFor(() => expect(api.createAdminKnowledgeCategory).toHaveBeenCalledWith(expect.objectContaining({
       name: 'Thanh toán',
       slug: 'thanh-toan',
+      audience: 'candidate',
       review_interval_days: 180,
     })))
   })
@@ -72,7 +73,11 @@ describe('KnowledgeCategoryManager', () => {
     api.reorderAdminKnowledgeCategories.mockResolvedValue([])
     renderManager()
 
-    await user.click(await screen.findByRole('button', { name: 'Đưa Tài khoản xuống' }))
+    const list = await screen.findByRole('list', { name: 'Danh sách chuyên mục' })
+    expect(list).toHaveTextContent('Ứng viên')
+    expect(list).toHaveTextContent('Nhà tuyển dụng')
+
+    await user.click(screen.getByRole('button', { name: 'Đưa Tài khoản xuống' }))
     await waitFor(() => expect(api.reorderAdminKnowledgeCategories).toHaveBeenCalledWith(['jobs', 'account'], expect.anything()))
 
     await user.click(screen.getByRole('switch', { name: 'Việc làm' }))
