@@ -192,22 +192,14 @@ class InterviewFlowTests(ConnectFixture, APITestCase):
             format='json',
         )
 
-    def test_candidate_may_ask_another_time_after_accepting_until_two_hours_before(self):
+    def test_an_accepted_interview_is_settled_for_the_candidate(self):
+        """Lịch đã nhận là đã chốt: muốn đổi thì nhắn NTD, người tổ chức dùng "Đổi giờ"."""
         self.assertEqual(self.respond('accept').status_code, 200)
-        with (
-            patch('apps.messaging.services.interviews.enqueue_interview_calendar') as calendar,
-            self.captureOnCommitCallbacks(execute=True),
-        ):
-            asked = self.respond('reschedule', note='Chiều thứ Sáu được không ạ?')
-        self.assertEqual(asked.status_code, 200, asked.data)
-        self.assertEqual(self.interview().status, InterviewAppointment.Status.RESCHEDULE_REQUESTED)
-        self.assertEqual(calendar.call_args.kwargs, {'cancelled': True})
-
-        late = self.schedule(starts_at=timezone.now() + timedelta(minutes=90), days=None)
-        InterviewAppointment.objects.filter(public_id=late).update(status='accepted')
-        refused = self.respond('reschedule', public_id=late)
-        self.assertEqual(refused.status_code, 400)
-        self.assertEqual(self.respond('decline', public_id=late).status_code, 400)
+        for action in ('reschedule', 'decline', 'accept'):
+            self.assertEqual(
+                self.respond(action, note='Chiều thứ Sáu được không ạ?').status_code, 400
+            )
+        self.assertEqual(self.interview().status, InterviewAppointment.Status.ACCEPTED)
 
     def test_unanswered_invitation_is_reminded_flagged_then_cancelled_on_its_own(self):
         start = self.interview().starts_at

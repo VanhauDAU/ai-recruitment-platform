@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
+#### Changed — Lịch đã nhận là đã chốt; hộp "Mời đánh giá" gọn lại
+
+- **Ứng viên không còn xin đổi giờ sau khi đã nhận lịch** (bỏ `actions.request_reschedule`, `CANDIDATE_RESCHEDULE_LEAD`): chỉ lời mời còn chờ mới nhận / từ chối / xin đổi giờ được. Muốn đổi buổi đã nhận thì ứng viên nhắn NTD, NTD dùng "Đổi giờ". Tránh việc buổi đã xác nhận quay về trạng thái treo, gỡ `.ics` hai bên rồi bị tự hủy khi NTD chưa kịp đọc.
+- **Hộp "Mời đánh giá" gọn**: bỏ đoạn giải thích dài (chuyển vào nút ? cạnh tiêu đề) và lời nhắn tự soạn (ẩn sau "Thêm lời nhắn"); ô "Gửi email mời" chỉ hiện khi đã nhập email; "Hiệu lực link" cùng hàng "Đánh giá cho"; nút "Tạo link". Sau khi tạo, màn kết quả thay form (tên, tình trạng ngắn, sao chép / gửi email) với "Mời thêm" và "Xong". Form đặt lịch bỏ câu gợi ý dài dưới ô gửi email.
+- Tài liệu luồng nộp hồ sơ → phỏng vấn → quyết định viết lại đầy đủ theo code hiện tại (`docs/02-tong-quan/luong-ung-tuyen-phong-van-ket-qua.md`).
+
 #### Fixed — Đăng tin vào chiến dịch mới, kết quả AI kẹt, luồng phỏng vấn và người chấm, chọn khoảng ngày
 
 - **"Kết quả AI đã được dùng cho tin khác" khi đăng tin tạo bằng AI**: `POST /api/employer/jobs/` lưu nháp rồi đăng trong cùng một transaction, đăng lỗi thì không còn bản nháp mồ côi đã gắn kết quả AI. Liên kết tới kết quả AI chỉ để đo chất lượng nên không còn chặn lưu tin khi kết quả đã gắn một tin khác (giữ tin đầu tiên).

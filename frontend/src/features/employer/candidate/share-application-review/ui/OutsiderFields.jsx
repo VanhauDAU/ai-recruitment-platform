@@ -6,7 +6,7 @@ import { emailProblem, parseNamedEmail } from '@/shared/lib/email-input'
 import { Button, FormField, IconButton, Input } from '@/shared/ui/core'
 import { BLANK_OUTSIDER, filledOutsider, MAX_OUTSIDERS } from '../model/outsiders'
 
-/** Người nhận link chấm: tên bắt buộc, email tùy chọn (trống thì tự gửi link); email gõ tay phải
+/** Người nhận link chấm: tên bắt buộc, email tùy chọn (trống thì HR sao chép link); email gõ tay phải
  * đúng cấu trúc và không gõ nhầm đuôi phổ biến, như máy chủ kiểm (ADR-0045). */
 export default function OutsiderFields() {
   const { control, getValues, setValue, clearErrors } = useFormContext()
@@ -68,7 +68,6 @@ export default function OutsiderFields() {
               <FormField
                 name={`outsiders.${index}.email`}
                 label={first ? m.interview_invite_email() : undefined}
-                optional={first}
                 rules={{
                   validate: (value, values) => {
                     const typed = value.trim().toLowerCase()
@@ -85,7 +84,7 @@ export default function OutsiderFields() {
               >
                 <ReviewerEmailInput
                   aria-label={first ? undefined : `${m.interview_invite_email()} ${index + 1}`}
-                  placeholder={first ? undefined : m.review_invite_email_placeholder()}
+                  placeholder={m.review_invite_email_placeholder()}
                   onPaste={pasteContact(index)}
                   onPick={(contact) => pickContact(index, contact)}
                 />

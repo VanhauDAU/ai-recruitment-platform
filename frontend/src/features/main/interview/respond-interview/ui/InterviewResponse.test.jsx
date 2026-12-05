@@ -13,28 +13,21 @@ function renderUi(interview) {
 }
 
 describe('InterviewResponse', () => {
-  it('offers accept, another time and decline while the invitation waits', () => {
+  it('offers accept, another time and decline while the invitation waits', async () => {
+    const user = userEvent.setup()
+    respondToInterview.mockResolvedValue({})
     renderUi({ public_id: 'itv_1', actions: { respond: true } })
     expect(screen.getByRole('button', { name: 'Nhận lịch' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Từ chối' })).toBeInTheDocument()
-  })
 
-  it('lets an accepted candidate only ask for another time, with a note', async () => {
-    const user = userEvent.setup()
-    respondToInterview.mockResolvedValue({})
-    renderUi({ public_id: 'itv_2', actions: { respond: false, request_reschedule: true } })
-
-    expect(screen.queryByRole('button', { name: 'Nhận lịch' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Từ chối' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Xin đổi giờ' }))
     await user.type(await screen.findByRole('textbox'), 'Chiều thứ Sáu')
     await user.click(screen.getByRole('button', { name: 'Gửi đề nghị' }))
-
-    await waitFor(() => expect(respondToInterview).toHaveBeenCalledWith('itv_2', { action: 'reschedule', note: 'Chiều thứ Sáu' }))
+    await waitFor(() => expect(respondToInterview).toHaveBeenCalledWith('itv_1', { action: 'reschedule', note: 'Chiều thứ Sáu' }))
   })
 
-  it('renders nothing once nothing can be answered', () => {
-    const { container } = renderUi({ public_id: 'itv_3', actions: { respond: false, request_reschedule: false } })
+  it('renders nothing once the schedule is settled', () => {
+    const { container } = renderUi({ public_id: 'itv_2', status: 'accepted', actions: { respond: false } })
     expect(container).toBeEmptyDOMElement()
   })
 })

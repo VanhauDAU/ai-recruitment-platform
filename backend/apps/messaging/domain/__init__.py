@@ -1,7 +1,6 @@
 """Định nghĩa thuần của ProCV Connect, dùng chung cho model, service và consumer."""
 
 from .rules import (
-    CANDIDATE_RESCHEDULE_LEAD,
     INTERVIEW_ACTIONS,
     MAX_BATCH_INTERVIEWS,
     MAX_BODY_CHARS,
@@ -22,7 +21,6 @@ from .rules import (
 )
 
 __all__ = [
-    'CANDIDATE_RESCHEDULE_LEAD',
     'INTERVIEW_ACTIONS',
     'MAX_BATCH_INTERVIEWS',
     'MAX_BODY_CHARS',

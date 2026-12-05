@@ -22,7 +22,7 @@ from apps.applications.services import (
 )
 from apps.employers.services import ensure_recruiter_candidate_data_access
 
-from ..domain import CANDIDATE_RESCHEDULE_LEAD, Role, SystemEvent
+from ..domain import Role, SystemEvent
 from ..models import InterviewAppointment, Message
 from .conversations import start_recruiter_conversation
 from .messages import append_message, ensure_can_send, lock_conversation
@@ -287,23 +287,11 @@ def _locked_interview(public_id, **owner):
     return interview
 
 
-def _ensure_can_respond(interview, action, now):
-    """Lời mời trả lời được tới giờ hẹn; buổi đã nhận chỉ xin đổi giờ được, trước giờ hẹn ít
-    nhất ``CANDIDATE_RESCHEDULE_LEAD`` để nhà tuyển dụng kịp sắp xếp."""
-    if interview.status == Status.PROPOSED and interview.starts_at > now:
-        return
-    if interview.status == Status.ACCEPTED and action == 'reschedule':
-        if interview.starts_at - now >= CANDIDATE_RESCHEDULE_LEAD:
-            return
-        raise ValidationError(
-            {
-                'detail': _(
-                    'Sắp đến giờ phỏng vấn nên không xin đổi giờ được nữa. '
-                    'Hãy nhắn trực tiếp cho nhà tuyển dụng.'
-                )
-            }
-        )
-    raise ValidationError({'detail': _('Lịch hẹn này không còn chờ phản hồi.')})
+def _ensure_can_respond(interview, now):
+    """Chỉ lời mời còn chờ, chưa tới giờ hẹn, mới trả lời được. Lịch đã nhận là đã chốt: muốn
+    đổi thì ứng viên nhắn nhà tuyển dụng, người tổ chức dùng "Đổi giờ"."""
+    if interview.status != Status.PROPOSED or interview.starts_at <= now:
+        raise ValidationError({'detail': _('Lịch hẹn này không còn chờ phản hồi.')})
 
 
 @transaction.atomic
@@ -312,10 +300,9 @@ def respond_to_interview(candidate, public_id, action, note=''):
     if action not in RESPONSES:
         raise ValidationError({'action': _('Phản hồi không hợp lệ.')})
     now = timezone.now()
-    _ensure_can_respond(interview, action, now)
+    _ensure_can_respond(interview, now)
     conversation = lock_conversation(candidate, Role.CANDIDATE, interview.conversation.public_id)
     ensure_can_send(conversation, Role.CANDIDATE)
-    was_accepted = interview.status == Status.ACCEPTED
     status, event = RESPONSES[action]
     interview.status = status
     interview.candidate_note = str(note or '').strip()[:1000]
@@ -326,10 +313,6 @@ def respond_to_interview(candidate, public_id, action, note=''):
         release_pending_review_emails(interview)
     elif status == Status.DECLINED:
         _revoke_round_links(interview)
-    elif was_accepted:
-        # Xin đổi giờ buổi đã nhận: giờ cũ không còn chắc chắn, gỡ khỏi lịch hai bên.
-        sync_interview_end(interview.application_id)
-        enqueue_interview_calendar(interview, cancelled=True)
     _push_cards(conversation, [interview])
     _system(conversation, event, Role.CANDIDATE, interview)
     notify_recruiter_interview(conversation, interview, action)
