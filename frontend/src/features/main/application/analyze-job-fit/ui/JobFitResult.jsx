@@ -1,7 +1,20 @@
-import { CheckIcon, ChevronDownIcon, InfoIcon, MinusIcon, XIcon } from 'lucide-react'
+import {
+  ArrowRightIcon,
+  BriefcaseBusinessIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  GraduationCapIcon,
+  InfoIcon,
+  LanguagesIcon,
+  LightbulbIcon,
+  MapPinIcon,
+  MinusIcon,
+  TrendingUpIcon,
+  WrenchIcon,
+  XIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
-import { ProcvMascot } from '@/shared/ui/mascot'
 import {
   FIT_BANDS,
   bandOf,
@@ -10,6 +23,7 @@ import {
   criterionStatusLabel,
   groupMissingSkills,
 } from '@/entities/application/job-fit'
+import JobFitMascot from './JobFitMascot'
 import { useCountUp, useRevealed } from './use-reveal'
 
 const MASCOT_BY_BAND = {
@@ -17,6 +31,15 @@ const MASCOT_BY_BAND = {
   high: { emotion: 'happy', pose: 'neutral' },
   medium: { emotion: 'thinking', pose: 'checklist' },
   low: { emotion: 'thinking', pose: 'neutral' },
+}
+
+const CRITERION_ICONS = {
+  skills: WrenchIcon,
+  experience: BriefcaseBusinessIcon,
+  education: GraduationCapIcon,
+  position_level: TrendingUpIcon,
+  languages: LanguagesIcon,
+  location: MapPinIcon,
 }
 
 const REQUIREMENT_ICONS = {
@@ -42,7 +65,10 @@ function FitScale({ score, revealed }) {
             </span>
           )
         })}
-        <span className="jf-scale__marker" style={{ left: revealed ? `${Math.min(Math.max(score, 1), 99)}%` : '0%' }} />
+        <span
+          className={`jf-scale__marker jf-scale__marker--${current.key}`}
+          style={{ left: revealed ? `${Math.min(Math.max(score, 1), 99)}%` : '0%' }}
+        />
       </div>
     </div>
   )
@@ -50,17 +76,21 @@ function FitScale({ score, revealed }) {
 
 function Criterion({ component, order, revealed, open }) {
   const scored = component.status === 'ok'
+  const Icon = CRITERION_ICONS[component.key] || InfoIcon
   return (
     <li>
       <details className="jf-criterion" open={open}>
         <summary className="jf-criterion__head">
+          <span className="jf-criterion__icon" aria-hidden="true"><Icon /></span>
           <span className="jf-criterion__name">{criterionLabel(component.key)}</span>
           {scored ? (
-            <span className="jf-meter" aria-hidden="true">
-              <span style={{ width: revealed ? `${component.score}%` : 0, transitionDelay: `${order * 90}ms` }} />
-            </span>
+            <>
+              <span className={`jf-meter jf-meter--${bandOf(component.score).key}`} aria-hidden="true">
+                <span style={{ width: revealed ? `${component.score}%` : 0, transitionDelay: `${order * 90}ms` }} />
+              </span>
+              <span className="jf-criterion__score">{component.score}</span>
+            </>
           ) : <span className="jf-criterion__status">{criterionStatusLabel(component.status)}</span>}
-          {scored && <span className="jf-criterion__score">{component.score}</span>}
           <ChevronDownIcon className="jf-criterion__caret" aria-hidden="true" />
         </summary>
         {component.summary && <p className="jf-criterion__summary">{component.summary}</p>}
@@ -88,13 +118,13 @@ function modelNames(meta = {}) {
 }
 
 function Overview({ result, revealed, onShowSuggestions }) {
-  const { overall, components, suggestions } = result
+  const { components, suggestions } = result
   const scores = components.filter((component) => component.status === 'ok').map((component) => component.score)
   const weakest = Math.min(...scores)
   const first = suggestions.find((item) => item.priority === 'high') || suggestions[0]
   return (
     <>
-      <ul className="jf-criteria">
+      <ul className="jf-criteria jf-card">
         {components.map((component, order) => (
           <Criterion
             key={component.key}
@@ -106,18 +136,22 @@ function Overview({ result, revealed, onShowSuggestions }) {
         ))}
       </ul>
       {first && (
-        <div className={`jf-next jf-suggestion--${first.priority}`}>
-          <p className="jf-next__title">{m.candidate_job_fit_next_step()}</p>
-          <p className="jf-next__text">{first.message}</p>
-          {suggestions.length > 1 && (
-            <button type="button" className="jf-textlink" onClick={onShowSuggestions}>
-              {m.candidate_job_fit_all_suggestions({ count: suggestions.length })}
-            </button>
-          )}
+        <div className="jf-next">
+          <span className="jf-next__icon" aria-hidden="true"><LightbulbIcon /></span>
+          <div className="jf-next__body">
+            <p className="jf-next__title">{m.candidate_job_fit_next_step()}</p>
+            <p className="jf-next__text">{first.message}</p>
+            {suggestions.length > 1 && (
+              <button type="button" className="jf-textlink" onClick={onShowSuggestions}>
+                {m.candidate_job_fit_all_suggestions({ count: suggestions.length })}
+                <ArrowRightIcon aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </div>
       )}
       <p className="jf-note">
-        <InfoIcon aria-hidden="true" /> {result.disclaimer} {confidenceLabel(overall.confidence)}
+        <InfoIcon aria-hidden="true" /> {result.disclaimer}
       </p>
     </>
   )
@@ -126,18 +160,19 @@ function Overview({ result, revealed, onShowSuggestions }) {
 function Skills({ skills, missing }) {
   return (
     <div className="jf-skills">
-      <div>
-        <p className="jf-subheading">Có trong CV ({skills.matched.length})</p>
+      <div className="jf-card jf-card--pad">
+        <p className="jf-subheading">Có trong CV <span>{skills.matched.length}</span></p>
         {skills.matched.length ? (
           <ul className="jf-list">{skills.matched.map((skill) => <MatchedSkill key={skill.name} skill={skill} />)}</ul>
         ) : <p className="jf-empty">Chưa thấy kỹ năng nào của tin trong CV.</p>}
       </div>
-      <div>
-        <p className="jf-subheading">Còn thiếu ({missing.length})</p>
+      <div className="jf-card jf-card--pad">
+        <p className="jf-subheading">Còn thiếu <span>{missing.length}</span></p>
         {missing.length ? (
           <ul className="jf-chips">
             {missing.map((skill) => (
               <li key={skill.key} className={`jf-chip${skill.importance === 'required' ? ' jf-chip--required' : ''}`}>
+                {skill.importance === 'required' && <XIcon aria-hidden="true" />}
                 {skill.names.join(' hoặc ')}{skill.importance === 'required' ? '' : ' (nên có)'}
               </li>
             ))}
@@ -150,14 +185,16 @@ function Skills({ skills, missing }) {
 
 function Requirements({ requirements, reached }) {
   return (
-    <>
-      <p className="jf-subheading">Yêu cầu của tin: CV nói tới {reached}/{requirements.length}</p>
-      <ul className="jf-legend" aria-hidden="true">
-        {Object.entries(REQUIREMENT_ICONS).map(([status, { icon, label }]) => (
-          <li key={status} className={`jf-requirement--${status}`}><span className="jf-requirement__icon">{icon}</span>{label}</li>
-        ))}
-      </ul>
-      <ul className="jf-list">
+    <div className="jf-card jf-requirements">
+      <div className="jf-requirements__head">
+        <p className="jf-subheading">Yêu cầu của tin: CV nói tới {reached}/{requirements.length}</p>
+        <ul className="jf-legend" aria-hidden="true">
+          {Object.entries(REQUIREMENT_ICONS).map(([status, { icon, label }]) => (
+            <li key={status} className={`jf-requirement--${status}`}><span className="jf-requirement__icon">{icon}</span>{label}</li>
+          ))}
+        </ul>
+      </div>
+      <ul className="jf-list jf-list--rows">
         {requirements.map((row, index) => (
           <li key={`${index}-${row.text}`} className={`jf-requirement jf-requirement--${row.status}`}>
             <span className="jf-requirement__icon" role="img" aria-label={REQUIREMENT_ICONS[row.status].label}>
@@ -170,7 +207,25 @@ function Requirements({ requirements, reached }) {
           </li>
         ))}
       </ul>
-    </>
+    </div>
+  )
+}
+
+function Suggestions({ suggestions }) {
+  return (
+    <ol className="jf-suggestions">
+      {suggestions.map((item, index) => (
+        <li key={item.code} className="jf-suggestion">
+          <span className="jf-suggestion__index" aria-hidden="true">{index + 1}</span>
+          <div className="jf-suggestion__body">
+            <span className={`jf-suggestion__tag jf-suggestion__tag--${item.priority === 'high' ? 'high' : 'normal'}`}>
+              {item.priority === 'high' ? m.candidate_job_fit_priority_high() : m.candidate_job_fit_priority_normal()}
+            </span>
+            <p>{item.message}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
   )
 }
 
@@ -185,6 +240,7 @@ export default function JobFitResult({ result, actions }) {
   const units = components.find((component) => component.key === 'skills')?.detail?.units
     || { met: skills.matched.length, total: skills.matched.length + missing.length }
   const models = modelNames(result.meta)
+  const confidence = confidenceLabel(overall.confidence)
   const tabs = [
     { key: 'overview', label: m.candidate_job_fit_tab_overview() },
     { key: 'skills', label: m.candidate_job_fit_tab_skills(), count: units.total ? `${units.met}/${units.total}` : '' },
@@ -203,21 +259,19 @@ export default function JobFitResult({ result, actions }) {
   return (
     <div className="jf-result">
       <section className="jf-verdict" aria-labelledby="jf-verdict-title">
-        <span className="jf-verdict__mascot">
-          <ProcvMascot blink {...MASCOT_BY_BAND[band.key]} size={64} />
-        </span>
+        <JobFitMascot className="jf-verdict__mascot" size={96} look={MASCOT_BY_BAND[band.key]} />
         <div className="jf-verdict__main">
-          <div className="jf-verdict__row">
-            <p id="jf-verdict-title" className={`jf-verdict__label jf-verdict__label--${band.key}`}>
-              {overall.label}
-            </p>
-            <p className="jf-verdict__score">
-              <strong>{shownScore}</strong>
-              <span>/100</span>
-            </p>
-          </div>
-          <FitScale score={overall.score} revealed={revealed} />
+          <p className="jf-verdict__overline">{m.candidate_job_fit_verdict_overline()}</p>
+          <p id="jf-verdict-title" className={`jf-verdict__label jf-verdict__label--${band.key}`}>
+            {overall.label}
+          </p>
+          {confidence && <p className="jf-verdict__confidence">{confidence}</p>}
         </div>
+        <p className="jf-verdict__score">
+          <strong>{shownScore}</strong>
+          <span>/100</span>
+        </p>
+        <FitScale score={overall.score} revealed={revealed} />
       </section>
 
       <div role="tablist" aria-label={m.candidate_job_fit_tabs_label()} className="jf-tabs" onKeyDown={handleKeyDown}>
@@ -243,13 +297,7 @@ export default function JobFitResult({ result, actions }) {
         {tab === 'overview' && <Overview result={result} revealed={revealed} onShowSuggestions={() => setTab('suggestions')} />}
         {tab === 'skills' && <Skills skills={skills} missing={missing} />}
         {tab === 'requirements' && <Requirements requirements={requirements} reached={reached} />}
-        {tab === 'suggestions' && (
-          <ul className="jf-suggestions">
-            {suggestions.map((item) => (
-              <li key={item.code} className={`jf-suggestion jf-suggestion--${item.priority}`}>{item.message}</li>
-            ))}
-          </ul>
-        )}
+        {tab === 'suggestions' && <Suggestions suggestions={suggestions} />}
       </div>
 
       {(models || actions) && (

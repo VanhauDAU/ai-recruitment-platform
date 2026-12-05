@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SiteSettingsContext } from '@/entities/system/site-settings'
 import AnalyzeJobFit from './AnalyzeJobFit'
 import { RESULT } from '../tests/job-fit-fixtures'
@@ -12,7 +12,11 @@ vi.mock('../api/job-fit.api', () => api)
 vi.mock('@/entities/cv/cv', async (importOriginal) => ({ ...(await importOriginal()), getMySavedCvs: cv.getMySavedCvs }))
 const sound = vi.hoisted(() => ({ loopSoundEffect: vi.fn(() => () => {}), playSoundEffect: vi.fn(), preloadSoundEffect: vi.fn() }))
 vi.mock('@/shared/lib/sound-player', () => sound)
-vi.mock('@/shared/ui/mascot', () => ({ ProcvMascot: () => <span data-testid="mascot" /> }))
+vi.mock('@/shared/ui/mascot', () => ({
+  MascotBubble: ({ bubble }) => <span>{bubble.text}</span>,
+  ProcvMascot: () => <span data-testid="mascot" />,
+  useLookAtPointer: () => {},
+}))
 
 const JOB = { slug: 'frontend-jb_1', title: 'Frontend Developer' }
 const CVS = [{ public_id: 'cv_1', title: 'CV Frontend', cv_type: 'builder', is_default: true, updated_at: '2026-11-18T08:00:00Z' }]
@@ -41,6 +45,21 @@ describe('AnalyzeJobFit', () => {
     api.listJobFits.mockResolvedValue([])
   })
 
+  afterEach(() => vi.useRealTimers())
+
+  // Mỗi bước quét hẹn giờ sau khi React commit, nên tua từng nhịp ngắn thay vì một lần dài.
+  async function advance(ms) {
+    for (let elapsed = 0; elapsed < ms; elapsed += 250) await act(() => vi.advanceTimersByTimeAsync(250))
+  }
+
+  async function startAnalysis() {
+    renderButton()
+    fireEvent.click(screen.getByRole('button', { name: /Xem độ phù hợp/ }))
+    const analyze = await screen.findByRole('button', { name: 'Xem độ phù hợp' })
+    await waitFor(() => expect(analyze).toBeEnabled())
+    fireEvent.click(analyze)
+  }
+
   it('is hidden when the admin turns the feature off', () => {
     renderButton({ enabled: false })
     expect(screen.queryByRole('button', { name: /Xem độ phù hợp/ })).not.toBeInTheDocument()
@@ -65,16 +84,31 @@ describe('AnalyzeJobFit', () => {
   })
 
   it('analyses the chosen CV with a scan sound, polls and shows the result with a chime', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
     api.requestJobFit.mockResolvedValue({ public_id: 'ma_1', status: 'queued', cv: { title: 'CV Frontend' } })
     api.getJobFit.mockResolvedValue({ public_id: 'ma_1', status: 'succeeded', cv: { title: 'CV Frontend' }, result: RESULT })
-    renderButton()
-    fireEvent.click(screen.getByRole('button', { name: /Xem độ phù hợp/ }))
-    const analyze = await screen.findByRole('button', { name: 'Xem độ phù hợp' })
-    await waitFor(() => expect(analyze).toBeEnabled())
-    fireEvent.click(analyze)
-    expect(await screen.findByRole('img', { name: '72 điểm, mức Phù hợp' }, { timeout: 3000 })).toBeInTheDocument()
+    await startAnalysis()
+    expect(await screen.findByText('Đang xếp hàng')).toBeInTheDocument()
+    await advance(6000)
+    expect(await screen.findByRole('img', { name: '72 điểm, mức Phù hợp' })).toBeInTheDocument()
     expect(api.requestJobFit).toHaveBeenCalledWith({ jobSlug: 'frontend-jb_1', cvPublicId: 'cv_1' })
     expect(sound.loopSoundEffect).toHaveBeenCalledWith('aiScan')
+    expect(sound.playSoundEffect).toHaveBeenCalledWith('aiResult')
+  })
+
+  it('runs through every scan step before revealing a result that came back instantly', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const done = { public_id: 'ma_3', status: 'succeeded', cv: { title: 'CV Frontend' }, result: RESULT }
+    api.requestJobFit.mockResolvedValue(done)
+    api.getJobFit.mockResolvedValue(done)
+    await startAnalysis()
+    expect(await screen.findByRole('list')).toHaveTextContent('Chấm điểm')
+    expect(screen.queryByRole('img', { name: '72 điểm, mức Phù hợp' })).not.toBeInTheDocument()
+    await advance(1500)
+    expect(screen.queryByRole('img', { name: '72 điểm, mức Phù hợp' })).not.toBeInTheDocument()
+    expect(sound.playSoundEffect).not.toHaveBeenCalled()
+    await advance(4500)
+    expect(await screen.findByRole('img', { name: '72 điểm, mức Phù hợp' })).toBeInTheDocument()
     expect(sound.playSoundEffect).toHaveBeenCalledWith('aiResult')
   })
 
@@ -93,11 +127,7 @@ describe('AnalyzeJobFit', () => {
   it('explains a failed analysis', async () => {
     api.requestJobFit.mockResolvedValue({ public_id: 'ma_2', status: 'failed', error_code: 'cv_text_unavailable', cv: { title: 'CV PDF' } })
     api.getJobFit.mockResolvedValue({ public_id: 'ma_2', status: 'failed', error_code: 'cv_text_unavailable', cv: { title: 'CV PDF' } })
-    renderButton()
-    fireEvent.click(screen.getByRole('button', { name: /Xem độ phù hợp/ }))
-    const analyze = await screen.findByRole('button', { name: 'Xem độ phù hợp' })
-    await waitFor(() => expect(analyze).toBeEnabled())
-    fireEvent.click(analyze)
+    await startAnalysis()
     expect(await screen.findByText(/bản scan/)).toBeInTheDocument()
   })
 })
