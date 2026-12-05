@@ -45,6 +45,27 @@ export const SOUND_EFFECTS = Object.freeze({
     preload: false,
     followsMute: true,
   }),
+  aiScan: Object.freeze({
+    src: '/audio/effects/ai-scan.mp3',
+    toastClassName: 'app-toast--sound-ai-scan',
+    volume: 0.1,
+    preload: false,
+    followsMute: true,
+  }),
+  aiResult: Object.freeze({
+    src: '/audio/effects/ai-result.mp3',
+    toastClassName: 'app-toast--sound-ai-result',
+    volume: 0.08,
+    preload: false,
+    followsMute: true,
+  }),
+  exportDone: Object.freeze({
+    src: '/audio/effects/export-done.mp3',
+    toastClassName: 'app-toast--sound-export-done',
+    volume: 0.1,
+    preload: false,
+    followsMute: true,
+  }),
 })
 
 export const SILENT_TOAST_CLASS = 'app-toast--silent'

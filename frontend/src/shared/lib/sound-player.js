@@ -17,15 +17,23 @@ export function decodeSoundEffect(audioContext, name) {
     .catch(() => null)
 }
 
-export function playSoundBuffer(audioContext, buffer, volume) {
-  if (!audioContext || audioContext.state !== 'running' || !buffer) return
+const FADE_OUT_SECONDS = 0.25
+
+export function playSoundBuffer(audioContext, buffer, volume, { loop = false } = {}) {
+  if (!audioContext || audioContext.state !== 'running' || !buffer) return null
   const source = audioContext.createBufferSource()
   const gain = audioContext.createGain()
   source.buffer = buffer
+  source.loop = loop
   gain.gain.setValueAtTime(volume, audioContext.currentTime)
   source.connect(gain)
   gain.connect(audioContext.destination)
   source.start()
+  return () => {
+    const now = audioContext.currentTime
+    gain.gain.setTargetAtTime(0, now, FADE_OUT_SECONDS / 3)
+    source.stop(now + FADE_OUT_SECONDS)
+  }
 }
 
 let sharedContext = null
@@ -44,12 +52,12 @@ export function unlockSoundOnInteraction() {
   }
 }
 
-export function playSoundEffect(name, { onlyIfUnlocked = false } = {}) {
+function loadSharedSound(name, { onlyIfUnlocked = false } = {}) {
   const effect = getSoundEffect(name)
-  if (!effect || (effect.followsMute && !isSoundOn())) return
-  if (onlyIfUnlocked && sharedContext?.state !== 'running') return
+  if (!effect || (effect.followsMute && !isSoundOn())) return null
+  if (onlyIfUnlocked && sharedContext?.state !== 'running') return null
   sharedContext ||= createAudioContext()
-  if (!sharedContext) return
+  if (!sharedContext) return null
   const ready = sharedContext.state === 'running' ? Promise.resolve() : sharedContext.resume().catch(() => {})
   if (!sharedBuffers.has(name)) {
     sharedBuffers.set(name, decodeSoundEffect(sharedContext, name).then((buffer) => {
@@ -57,7 +65,31 @@ export function playSoundEffect(name, { onlyIfUnlocked = false } = {}) {
       return buffer
     }))
   }
-  Promise.all([ready, sharedBuffers.get(name)])
-    .then(([, buffer]) => playSoundBuffer(sharedContext, buffer, effect.volume))
+  return Promise.all([ready, sharedBuffers.get(name)]).then(([, buffer]) => ({ buffer, effect }))
+}
+
+/** Gọi trong handler click để mở khóa audio (Safari) và tải sẵn file trước khi phát. */
+export function preloadSoundEffect(name) {
+  loadSharedSound(name)?.catch(() => {})
+}
+
+export function playSoundEffect(name, options) {
+  loadSharedSound(name, options)
+    ?.then(({ buffer, effect }) => playSoundBuffer(sharedContext, buffer, effect.volume))
     .catch(() => {})
+}
+
+/** Phát lặp tới khi gọi hàm trả về (nhỏ dần rồi tắt); hợp làm cleanup của useEffect. */
+export function loopSoundEffect(name) {
+  let stopped = false
+  let stop = null
+  loadSharedSound(name)
+    ?.then(({ buffer, effect }) => {
+      if (!stopped) stop = playSoundBuffer(sharedContext, buffer, effect.volume, { loop: true })
+    })
+    .catch(() => {})
+  return () => {
+    stopped = true
+    stop?.()
+  }
 }

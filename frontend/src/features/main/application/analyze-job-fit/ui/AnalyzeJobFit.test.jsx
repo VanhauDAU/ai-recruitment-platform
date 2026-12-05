@@ -10,6 +10,8 @@ const api = vi.hoisted(() => ({ getJobFit: vi.fn(), listJobFits: vi.fn(), reques
 const cv = vi.hoisted(() => ({ getMySavedCvs: vi.fn() }))
 vi.mock('../api/job-fit.api', () => api)
 vi.mock('@/entities/cv/cv', async (importOriginal) => ({ ...(await importOriginal()), getMySavedCvs: cv.getMySavedCvs }))
+const sound = vi.hoisted(() => ({ loopSoundEffect: vi.fn(() => () => {}), playSoundEffect: vi.fn(), preloadSoundEffect: vi.fn() }))
+vi.mock('@/shared/lib/sound-player', () => sound)
 vi.mock('@/shared/ui/mascot', () => ({ ProcvMascot: () => <span data-testid="mascot" /> }))
 
 const JOB = { slug: 'frontend-jb_1', title: 'Frontend Developer' }
@@ -33,6 +35,8 @@ describe('AnalyzeJobFit', () => {
 
   beforeEach(() => {
     Object.values(api).forEach((mock) => mock.mockReset())
+    sound.loopSoundEffect.mockClear()
+    sound.playSoundEffect.mockClear()
     cv.getMySavedCvs.mockReset().mockResolvedValue(CVS)
     api.listJobFits.mockResolvedValue([])
   })
@@ -60,7 +64,7 @@ describe('AnalyzeJobFit', () => {
     expect(beforeOpen).toHaveBeenCalledOnce()
   })
 
-  it('analyses the chosen CV, polls and shows the result', async () => {
+  it('analyses the chosen CV with a scan sound, polls and shows the result with a chime', async () => {
     api.requestJobFit.mockResolvedValue({ public_id: 'ma_1', status: 'queued', cv: { title: 'CV Frontend' } })
     api.getJobFit.mockResolvedValue({ public_id: 'ma_1', status: 'succeeded', cv: { title: 'CV Frontend' }, result: RESULT })
     renderButton()
@@ -70,6 +74,8 @@ describe('AnalyzeJobFit', () => {
     fireEvent.click(analyze)
     expect(await screen.findByRole('img', { name: '72 điểm, mức Phù hợp' }, { timeout: 3000 })).toBeInTheDocument()
     expect(api.requestJobFit).toHaveBeenCalledWith({ jobSlug: 'frontend-jb_1', cvPublicId: 'cv_1' })
+    expect(sound.loopSoundEffect).toHaveBeenCalledWith('aiScan')
+    expect(sound.playSoundEffect).toHaveBeenCalledWith('aiResult')
   })
 
   it('opens on the latest earlier result for this job', async () => {
@@ -81,6 +87,7 @@ describe('AnalyzeJobFit', () => {
     fireEvent.click(screen.getByRole('button', { name: /Xem độ phù hợp/ }))
     expect(await screen.findByText(/kết quả lần trước/)).toBeInTheDocument()
     expect(api.requestJobFit).not.toHaveBeenCalled()
+    expect(sound.playSoundEffect).not.toHaveBeenCalled()
   })
 
   it('explains a failed analysis', async () => {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { CvChoice } from '@/entities/cv/cv'
 import { ProcvMascot } from '@/shared/ui/mascot'
@@ -8,6 +8,7 @@ import { useJobFit } from '../model/use-job-fit'
 import JobFitResult from './JobFitResult'
 import './job-fit.css'
 import { getIntlLocale } from '@/shared/config/i18n'
+import { loopSoundEffect, playSoundEffect, preloadSoundEffect } from '@/shared/lib/sound-player'
 
 function formatTime(value) {
   return value
@@ -46,6 +47,7 @@ const PROGRESS_COPY = {
 }
 
 function Progress({ status, cvTitle }) {
+  useEffect(() => loopSoundEffect('aiScan'), [])
   return (
     <div className="jf-scan" role="status" aria-live="polite">
       <div className="jf-scan__stage" aria-hidden="true">
@@ -75,9 +77,17 @@ export default function JobFitDialog({ job, onClose, onApply }) {
   const showPicker = picking || !analysis
   const succeeded = analysis?.status === 'succeeded'
   const showResult = !showPicker && succeeded
+  const wasActive = useRef(isAnalysisActive(analysis))
+
+  useEffect(() => {
+    if (wasActive.current && succeeded) playSoundEffect('aiResult')
+    wasActive.current = isAnalysisActive(analysis)
+  }, [analysis, succeeded])
 
   function analyze(cvPublicId) {
     setPicking(false)
+    preloadSoundEffect('aiScan')
+    preloadSoundEffect('aiResult')
     fit.analyze(cvPublicId)
   }
 
