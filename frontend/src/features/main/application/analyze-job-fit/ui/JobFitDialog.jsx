@@ -95,7 +95,7 @@ export default function JobFitDialog({ job, onClose, onApply }) {
               <strong>{analysis.cv.title}</strong>
               {fit.isFromEarlier && showResult && <span className="jf-muted"> (kết quả lần trước, {formatTime(analysis.completed_at)})</span>}
             </span>
-            <Button size="sm" onClick={() => setPicking(true)}>{showScan ? m.candidate_job_fit_change_cv() : 'Đổi CV hoặc phân tích lại'}</Button>
+            <Button size="sm" onClick={() => setPicking(true)}>{showScan ? m.candidate_job_fit_change_cv() : m.candidate_job_fit_reanalyze()}</Button>
           </div>
         )}
 

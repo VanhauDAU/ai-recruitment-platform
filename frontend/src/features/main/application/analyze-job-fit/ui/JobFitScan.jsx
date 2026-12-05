@@ -1,9 +1,9 @@
 import { Check, Info } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { prefersReducedMotion } from '@/shared/lib/motion'
 import { loopSoundEffect } from '@/shared/lib/sound-player'
-import { MascotBubble, ProcvMascot, useLookAtPointer } from '@/shared/ui/mascot'
+import JobFitMascot from './JobFitMascot'
 import { SCAN_STEPS, useScanSteps } from './use-scan-steps'
 
 const ROUTINE = [
@@ -21,12 +21,9 @@ const CHIPS = [
 ]
 
 function ScanMascot({ done }) {
-  const rigRef = useRef(null)
   const [beat, setBeat] = useState(0)
   const [hovered, setHovered] = useState(false)
   const [poked, setPoked] = useState(false)
-  const [hopping, setHopping] = useState(false)
-  useLookAtPointer(rigRef)
 
   useEffect(() => {
     if (done || hovered || poked || prefersReducedMotion()) return undefined
@@ -43,41 +40,17 @@ function ScanMascot({ done }) {
   let look = ROUTINE[beat % ROUTINE.length]
   if (done) look = { pose: 'thumbsUp', emotion: 'success', bubble: m.candidate_job_fit_scan_bubble_done }
   else if (poked) look = { pose: 'wave', emotion: 'happy', bubble: m.candidate_job_fit_scan_bubble_wait }
-  else if (hovered) look = { pose: 'wave', emotion: 'happy' }
-  const bubble = look.bubble?.()
+  const bubble = done || poked || !hovered ? look.bubble?.() : undefined
 
   return (
-    <div className="jf-scan__mascot">
-      {bubble && <MascotBubble key={bubble} bubble={{ text: bubble }} className="jf-scan__bubble" />}
-      <button
-        ref={rigRef}
-        type="button"
-        tabIndex={-1}
-        className="jf-scan__rig"
-        data-hopping={hopping || undefined}
-        onAnimationEnd={(event) => {
-          if (event.animationName === 'jf-hop') setHopping(false)
-        }}
-        onClick={() => {
-          setPoked(true)
-          setHopping(true)
-        }}
-        onPointerEnter={() => setHovered(true)}
-        onPointerLeave={() => setHovered(false)}
-      >
-        <ProcvMascot
-          size={156}
-          emotion={look.emotion}
-          pose={look.pose}
-          gaze={look.gaze}
-          talking={Boolean(bubble)}
-          alive
-          float
-          blink
-          shadow="floating"
-        />
-      </button>
-    </div>
+    <JobFitMascot
+      className="jf-scan__mascot"
+      size={156}
+      look={look}
+      bubble={bubble}
+      onPoke={() => setPoked(true)}
+      onHoverChange={setHovered}
+    />
   )
 }
 

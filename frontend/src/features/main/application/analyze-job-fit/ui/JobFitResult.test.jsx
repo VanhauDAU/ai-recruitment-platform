@@ -25,7 +25,7 @@ describe('JobFitResult', () => {
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true')
     fireEvent.keyDown(tabs[0], { key: 'ArrowRight' })
     expect(screen.getByRole('tab', { name: /Kỹ năng/ })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByRole('tabpanel')).toHaveTextContent('Còn thiếu (1)')
+    expect(screen.getByRole('tabpanel')).toHaveTextContent(/Còn thiếu\s*1/)
     fireEvent.click(screen.getByRole('tab', { name: 'Tổng quan' }))
     expect(screen.getByText('Nên làm trước')).toBeInTheDocument()
   })
