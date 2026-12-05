@@ -9,6 +9,7 @@ import { m } from '@/shared/config/i18n'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
 import { emailProblem } from '@/shared/lib/email-input'
 import { applyServerErrors, useAppForm } from '@/shared/lib/forms'
+import { toastSoundOptions } from '@/shared/lib/sound-effects'
 import { toast } from '@/shared/lib/toast'
 import { Button, Checkbox, DateRangePicker, Dialog, FormField, Segmented } from '@/shared/ui/core'
 import HelpTip from '@/shared/ui/HelpTip'
@@ -74,7 +75,7 @@ export default function ExportInterviewsDialog({ params, count = 0, onClose }) {
     onSuccess: (blob, { fileType, values }) => {
       const { date_from: from, date_to: to } = exportParams(params, values)
       triggerBlobDownload(blob, `lich-phong-van-${from}-${to}.${fileType}`)
-      toast.success(m.interview_export_done())
+      toast.success(m.interview_export_done(), toastSoundOptions('exportDone'))
       onClose()
     },
     onError: (error) => {

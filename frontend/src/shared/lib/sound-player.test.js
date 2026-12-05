@@ -1,12 +1,16 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { SOUND_PREFERENCE_KEY } from './sound-effects'
 
-const gain = { connect: vi.fn(), gain: { setValueAtTime: vi.fn() } }
+const gain = { connect: vi.fn(), gain: { setValueAtTime: vi.fn(), setTargetAtTime: vi.fn() } }
 const start = vi.fn()
+const stop = vi.fn()
+const sources = []
 
 beforeEach(() => {
   vi.resetModules()
   start.mockClear()
+  stop.mockClear()
+  sources.length = 0
   gain.gain.setValueAtTime.mockClear()
   window.localStorage.removeItem(SOUND_PREFERENCE_KEY)
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)) }))
@@ -17,7 +21,7 @@ beforeEach(() => {
       destination: {},
       resume: () => Promise.resolve(),
       decodeAudioData: () => Promise.resolve({ decoded: true }),
-      createBufferSource: () => ({ connect: vi.fn(), start }),
+      createBufferSource: () => sources[sources.push({ connect: vi.fn(), start, stop }) - 1],
       createGain: () => gain,
     }
   }))
@@ -71,4 +75,27 @@ test('a tap while the unlock is armed lets later non-user sounds play', async ()
   expect(fetch).toHaveBeenCalledWith('/audio/effects/message.mp3')
   expect(gain.gain.setValueAtTime).toHaveBeenCalledWith(0.15, 0)
   disarm()
+})
+
+test('the AI scan sound loops until stopped, then fades out', async () => {
+  const { loopSoundEffect } = await import('./sound-player')
+
+  const stopLoop = loopSoundEffect('aiScan')
+
+  await vi.waitFor(() => expect(start).toHaveBeenCalledTimes(1))
+  expect(fetch).toHaveBeenCalledWith('/audio/effects/ai-scan.mp3')
+  expect(sources[0].loop).toBe(true)
+  stopLoop()
+  expect(gain.gain.setTargetAtTime).toHaveBeenCalledWith(0, 0, expect.any(Number))
+  expect(stop).toHaveBeenCalledTimes(1)
+})
+
+test('a loop stopped before its file loads never starts', async () => {
+  const { loopSoundEffect } = await import('./sound-player')
+
+  loopSoundEffect('aiScan')()
+
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(start).not.toHaveBeenCalled()
 })

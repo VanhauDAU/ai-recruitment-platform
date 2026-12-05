@@ -9,6 +9,7 @@ import {
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
 import { m } from '@/shared/config/i18n'
 import { triggerBlobDownload } from '@/shared/lib/download-blob'
+import { toastSoundOptions } from '@/shared/lib/sound-effects'
 import { toast } from '@/shared/lib/toast'
 import { Alert, Button, Checkbox, Dialog } from '@/shared/ui/core'
 import ReportFilterFields from './ReportFilterFields'
@@ -150,7 +151,7 @@ export default function ExportInterviewReportDialog({
     ),
     onSuccess: ({ blob, filename }) => {
       triggerBlobDownload(blob, filename)
-      toast.success(m.interview_report_done())
+      toast.success(m.interview_report_done(), toastSoundOptions('exportDone'))
       onClose()
     },
     onError: (error) => {

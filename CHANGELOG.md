@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
+#### Added — Âm thanh khi AI so sánh CV và khi xuất báo cáo xong
+
+- Hộp thoại "Độ phù hợp của CV với tin này" phát lặp âm thanh quét (`/audio/effects/ai-scan.mp3`, 61 KB, âm lượng 0,1) trong lúc AI xếp hàng/đang phân tích, nhỏ dần rồi tắt khi có kết quả, lỗi, đổi CV hoặc đóng hộp thoại; khi phân tích vừa xong phát `ai-result.mp3` (19 KB), không phát khi mở lại kết quả cũ. Cả hai tôn trọng nút tắt âm của người dùng.
+- Xuất file xong phát `export-done.mp3` (13 KB): báo cáo phỏng vấn, lịch phỏng vấn, báo cáo chiến dịch và nút xuất Excel của mọi bảng dữ liệu (`DataActions`).
+- `shared/lib/sound-player` thêm `loopSoundEffect` (trả về hàm dừng, dùng làm cleanup của `useEffect`) và `preloadSoundEffect` (gọi trong handler click để mở khóa audio trên Safari và tải sẵn file).
+
 #### Added — Realtime lịch phỏng vấn & đánh giá cho NTD; Xuất báo cáo phỏng vấn Excel/PDF theo bộ lọc
 
 - **Đồng bộ realtime lịch phỏng vấn và đánh giá theo công ty (`company.<id>`)**: bổ sung `company_group` và sự kiện gợi ý không chứa PII (`employer.interview.changed`, `employer.review.changed`) trong `apps/realtime`, phát sau commit tại mọi thao tác đặt/đổi/sửa/hủy/kết thúc vòng phỏng vấn, ứng viên phản hồi lịch, tạo/thu hồi link chấm, chấm/sửa/xóa phiếu Sàng lọc và phiếu vòng (kể cả khi người chấm sửa phiếu qua link `/d/<mã>`). `useEmployerNotificationRealtime` gom (debounce 250ms) và tự động làm mới lịch phỏng vấn, danh sách hồ sơ, lịch sử và phiếu đánh giá trên toàn cổng NTD.

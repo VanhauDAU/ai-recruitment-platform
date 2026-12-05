@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { printTable } from '@/shared/lib/print-table'
+import { playSoundEffect, preloadSoundEffect } from '@/shared/lib/sound-player'
 import { downloadTableXlsx } from '@/shared/lib/table-export'
 import { toast } from '@/shared/lib/toast'
 import { IconButton } from '@/shared/ui/core'
@@ -23,8 +24,10 @@ export default function DataActions({
   const [exporting, setExporting] = useState(false)
   const exportXlsx = async () => {
     setExporting(true)
+    preloadSoundEffect('exportDone')
     try {
       await downloadTableXlsx({ rows, columns, filename, title, scope: m.ui_data_export_scope({ count: rows.length }) })
+      playSoundEffect('exportDone')
     } catch {
       toast.error(m.ui_data_export_failed())
     } finally {
