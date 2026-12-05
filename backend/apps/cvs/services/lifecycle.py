@@ -23,7 +23,7 @@ from apps.cv_templates.services import (
 )
 
 from ..models import CvDraft, CvVersion, UserCv
-from .profile_prefill import prefill_from_candidate_profile
+from .profile_prefill import prefill_from_candidate_profile, profile_avatar_asset_id
 from .quota import ensure_cv_quota
 from .versions import create_version, document_hash
 
@@ -52,8 +52,21 @@ def _content_for_create(position, language, experience_band):
     )['content_json']
 
 
+def create_user_cv(*, actor, source_cv=None, **fields):
+    """Create a builder CV with an immutable baseline and a mutable draft.
+
+    Ảnh đại diện được chép sang kho CV trước khi mở transaction: I/O tới R2 không
+    được giữ khóa dòng user/mẫu CV (Postgres cắt phiên idle-in-transaction).
+    """
+    copy_avatar = source_cv is None and actor.email_verified
+    avatar_asset_id = profile_avatar_asset_id(actor) if copy_avatar else None
+    return _create_user_cv(
+        actor=actor, source_cv=source_cv, avatar_asset_id=avatar_asset_id, **fields
+    )
+
+
 @transaction.atomic
-def create_user_cv(
+def _create_user_cv(
     *,
     actor,
     title,
@@ -63,8 +76,8 @@ def create_user_cv(
     experience_band=DEFAULT_EXPERIENCE_BAND,
     source_cv=None,
     theme_color=None,
+    avatar_asset_id=None,
 ):
-    """Create a builder CV with an immutable baseline and a mutable draft."""
     if not actor.email_verified:
         raise CvLifecyclePolicyError('Verify your email before creating a CV.')
     ensure_cv_quota(actor)
@@ -95,7 +108,7 @@ def create_user_cv(
     else:
         content = _content_for_create(position, language, experience_band)
         content = overlay_actor_identity(content, actor, clear_demo_contacts=True)
-        content = prefill_from_candidate_profile(content, actor, with_avatar=True)
+        content = prefill_from_candidate_profile(content, actor, avatar_asset_id=avatar_asset_id)
     try:
         document = compose_cv_document(
             template=template,

@@ -2,13 +2,16 @@
 
 import datetime
 from io import BytesIO
+from unittest import mock
 
 from django.core.files.base import ContentFile
+from django.db import connection
 from django.urls import reverse
 from PIL import Image
 
 from apps.candidates.models import CandidateProfile
 from apps.cvs.models import CvAsset, UserCv
+from apps.cvs.services import assets as cv_assets
 from common.storage.r2 import public_media_storage
 
 from .api_case import CvApiTestCase
@@ -64,3 +67,18 @@ class CvProfilePrefillTests(CvApiTestCase):
 
         self.assertFalse(personal.get('avatar_asset_id'))
         self.assertFalse(CvAsset.objects.filter(owner=self.candidate).exists())
+
+    def test_avatar_is_copied_before_the_create_transaction_takes_row_locks(self):
+        """I/O tới kho ảnh chậm không được giữ khóa user/mẫu CV trong transaction."""
+        outer_depth = len(connection.atomic_blocks)
+        depths = []
+        original = cv_assets.create_avatar_asset_from_profile
+
+        def spy(*, actor):
+            depths.append(len(connection.atomic_blocks))
+            return original(actor=actor)
+
+        with mock.patch('apps.cvs.services.profile_prefill.create_avatar_asset_from_profile', spy):
+            self.create_blank_cv()
+
+        self.assertEqual(depths, [outer_depth])
