@@ -10,13 +10,13 @@ class PublicCategorySerializer(serializers.ModelSerializer):
 
     class Meta:
         model = KnowledgeCategory
-        fields = ['public_id', 'name', 'slug', 'description', 'order', 'article_count']
+        fields = ['public_id', 'name', 'slug', 'description', 'audience', 'order', 'article_count']
 
 
 class PublicArticleCategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = KnowledgeCategory
-        fields = ['public_id', 'name', 'slug']
+        fields = ['public_id', 'name', 'slug', 'audience']
 
 
 class PublicArticleListSerializer(serializers.ModelSerializer):
@@ -98,6 +98,7 @@ class PublicArticleDetailSerializer(PublicArticleListSerializer):
 
 class PublicArticleQuerySerializer(serializers.Serializer):
     category = serializers.SlugField(max_length=160, required=False)
+    audience = serializers.ChoiceField(choices=KnowledgeCategory.Audience.choices, required=False)
     type = serializers.ChoiceField(choices=['faq', 'guide'], required=False)
     q = serializers.CharField(
         min_length=2,

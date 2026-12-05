@@ -97,6 +97,7 @@ def present_conversation(
         'company': {
             'public_id': company.public_id,
             'name': company.company_name,
+            'slug': company.slug,
             'logo_url': media_url_from_value(company.logo_url) or None,
         },
         'counterpart': counterpart,

@@ -23,7 +23,7 @@ def public_categories_queryset():
     return (
         KnowledgeCategory.objects.filter(is_active=True)
         .annotate(article_count=Count('articles', filter=public_articles))
-        .only('public_id', 'name', 'slug', 'description', 'order')
+        .only('public_id', 'name', 'slug', 'description', 'audience', 'order')
         .order_by('order', 'name', 'public_id')
     )
 
@@ -44,6 +44,7 @@ def public_articles_queryset(params=None):
             'category__public_id',
             'category__name',
             'category__slug',
+            'category__audience',
             'published_revision_id',
             'published_revision__title',
             'published_revision__body',
@@ -55,6 +56,8 @@ def public_articles_queryset(params=None):
     )
     if category := params.get('category'):
         queryset = queryset.filter(category__slug=category)
+    if audience := params.get('audience'):
+        queryset = queryset.filter(category__audience=audience)
     if article_type := params.get('article_type'):
         queryset = queryset.filter(article_type=article_type)
     if query := params.get('q'):

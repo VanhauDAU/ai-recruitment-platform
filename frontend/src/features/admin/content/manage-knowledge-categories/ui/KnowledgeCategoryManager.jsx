@@ -4,6 +4,7 @@ import { useState } from 'react'
 import {
   adminKnowledgeKeys,
   getAdminKnowledgeCategories,
+  knowledgeAudienceLabel,
   knowledgeErrorMessage,
   reorderAdminKnowledgeCategories,
   setAdminKnowledgeCategoryActive,
@@ -24,6 +25,7 @@ function CategoryRow({ category, index, total, reordering, toggling, onEdit, onM
         </div>
         <p className="mt-1 mb-1.5 text-sm text-fg-muted">{category.description || 'Chưa có mô tả chuyên mục.'}</p>
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-fg-subtle">
+          <span>{knowledgeAudienceLabel(category.audience)}</span>
           <span>{category.article_count} bài viết</span>
           <span>{category.public_article_count} công khai</span>
           <span>Rà soát mỗi {category.review_interval_days} ngày</span>

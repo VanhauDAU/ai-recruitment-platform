@@ -7,6 +7,7 @@ from rest_framework.test import APITestCase
 
 from apps.accounts.models import AuthSession
 from apps.accounts.services import issue_tokens
+from apps.employers.models import Company, RecruiterProfile
 
 from ..services import identity_is_authorized, redeem_ticket
 
@@ -86,3 +87,16 @@ class RealtimeTicketTests(APITestCase):
         session.refresh_from_db()
         self.assertIsNone(session.revoked_at)
         self.assertLess(session.last_seen_at, timezone.now() - timedelta(minutes=60))
+
+    def test_employer_ticket_carries_company_id_and_revalidates_on_unlink(self):
+        company = Company.objects.create(company_name='Acme Realtime', created_by=self.user)
+        profile, _ = RecruiterProfile.objects.get_or_create(user=self.user)
+        profile.company = company
+        profile.save(update_fields=['company'])
+
+        identity = redeem_ticket(self.ticket())
+        self.assertEqual(identity.company_id, company.pk)
+        self.assertTrue(identity_is_authorized(identity))
+
+        RecruiterProfile.objects.filter(user=self.user).update(company=None)
+        self.assertFalse(identity_is_authorized(identity))

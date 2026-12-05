@@ -9,6 +9,28 @@ from apps.knowledgebase.models import KnowledgeArticle, KnowledgeArticleRevision
 collapse_statuses = import_module(
     'apps.knowledgebase.migrations.0003_publish_without_review'
 ).collapse_statuses
+mark_employer_categories = import_module(
+    'apps.knowledgebase.migrations.0008_category_audience'
+).mark_employer_categories
+
+
+class CategoryAudienceMigrationTests(TestCase):
+    def test_ntd_categories_move_to_employer_tab_without_name_prefix(self):
+        employer = KnowledgeCategory.objects.create(
+            name='Nhà tuyển dụng: đăng tin và hậu kiểm', slug='ntd-dang-tin-mig'
+        )
+        candidate = KnowledgeCategory.objects.create(
+            name='Nhà tuyển dụng: tiêu đề lạ', slug='ung-vien-mig'
+        )
+
+        mark_employer_categories(apps, None)
+
+        employer.refresh_from_db()
+        candidate.refresh_from_db()
+        self.assertEqual(employer.audience, KnowledgeCategory.Audience.EMPLOYER)
+        self.assertEqual(employer.name, 'Đăng tin và hậu kiểm')
+        self.assertEqual(candidate.audience, KnowledgeCategory.Audience.CANDIDATE)
+        self.assertEqual(candidate.name, 'Nhà tuyển dụng: tiêu đề lạ')
 
 
 class CollapseReviewStatusesMigrationTests(TestCase):

@@ -12,9 +12,10 @@ import { m } from '@/shared/config/i18n'
 import { formatClockTime, formatRelativeDay, localDayKey } from '@/shared/lib/date-time'
 import { useIntersection } from '@/shared/hooks/use-intersection'
 import { unlockSoundOnInteraction } from '@/shared/lib/sound-player'
-import { Avatar, Button, SkeletonText } from '@/shared/ui/core'
+import { Button, SkeletonText } from '@/shared/ui/core'
 import { useConversationThread } from '../model/use-conversation-thread'
 import { useMarkRead } from '../model/use-mark-read'
+import CounterpartAvatar from './CounterpartAvatar'
 import MessageContent, { CARD_KINDS } from './MessageContent'
 import { ReactionBadge, ReactionPicker } from './MessageReactions'
 import RecallButton from './RecallButton'
@@ -34,11 +35,11 @@ function MessageStatus({ message, seen, onRetry }) {
   return seen ? <span className="pc-msg__status">{m.connect_message_seen()}</span> : null
 }
 
-function Welcome({ conversation }) {
+function Welcome({ conversation, counterpartAction }) {
   const { counterpart = {}, job = {} } = conversation
   return (
     <div className="pc-welcome">
-      <Avatar src={counterpart.avatar_url} name={counterpart.name} size={56} />
+      <CounterpartAvatar src={counterpart.avatar_url} name={counterpart.name} size={56} action={counterpartAction} />
       <strong className="pc-welcome__name">{counterpart.name}</strong>
       {job.title && <span className="pc-welcome__text">{job.title}</span>}
       <span className="pc-welcome__text">{m.connect_thread_welcome()}</span>
@@ -46,7 +47,15 @@ function Welcome({ conversation }) {
   )
 }
 
-export default function MessageThread({ portal, conversation, typing = false, renderCvActions, renderInterviewActions, ref }) {
+export default function MessageThread({
+  portal,
+  conversation,
+  typing = false,
+  counterpartAction,
+  renderCvActions,
+  renderInterviewActions,
+  ref,
+}) {
   const conversationId = conversation.public_id
   const thread = useConversationThread(portal, conversationId)
   const { retry } = useSendMessage(portal, conversationId)
@@ -124,7 +133,9 @@ export default function MessageThread({ portal, conversation, typing = false, re
             <Button variant="link" onClick={() => thread.refetch()}>{m.connect_retry()}</Button>
           </div>
         )}
-        {thread.isSuccess && !messages.some((message) => message.kind !== 'system') && <Welcome conversation={conversation} />}
+        {thread.isSuccess && !messages.some((message) => message.kind !== 'system') && (
+          <Welcome conversation={conversation} counterpartAction={counterpartAction} />
+        )}
         <div className="pc-thread__list">
           {messages.map((message, index) => {
             const before = messages[index - 1]
@@ -179,7 +190,7 @@ export default function MessageThread({ portal, conversation, typing = false, re
                   <div className={`pc-msg-row${grouped ? ' pc-msg-row--grouped' : ''}`}>
                     {grouped
                       ? <span className="pc-msg-row__spacer" aria-hidden />
-                      : <Avatar src={counterpart.avatar_url} name={counterpart.name} size={32} />}
+                      : <CounterpartAvatar src={counterpart.avatar_url} name={counterpart.name} size={32} action={counterpartAction} />}
                     {bubble}
                   </div>
                 )}

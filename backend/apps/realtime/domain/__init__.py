@@ -2,9 +2,12 @@ from .channels import (
     ADMIN_GROUP,
     ADMIN_QUEUE_CHANGED,
     CLOSE_UNAUTHORIZED,
+    EMPLOYER_INTERVIEW_CHANGED,
+    EMPLOYER_REVIEW_CHANGED,
     MAX_CLIENT_MESSAGE_BYTES,
     REVALIDATE_SECONDS,
     TICKET_TTL_SECONDS,
+    company_group,
     user_group,
 )
 
@@ -12,8 +15,11 @@ __all__ = [
     'ADMIN_GROUP',
     'ADMIN_QUEUE_CHANGED',
     'CLOSE_UNAUTHORIZED',
+    'EMPLOYER_INTERVIEW_CHANGED',
+    'EMPLOYER_REVIEW_CHANGED',
     'MAX_CLIENT_MESSAGE_BYTES',
     'REVALIDATE_SECONDS',
     'TICKET_TTL_SECONDS',
+    'company_group',
     'user_group',
 ]

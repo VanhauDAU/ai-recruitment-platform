@@ -152,5 +152,7 @@
   "connect_message_recalled": "Tin nhắn đã được thu hồi",
   "connect_message_recalled_mine": "Bạn đã thu hồi một tin nhắn",
   "connect_message_erased": "Tin nhắn không còn",
-  "connect_preview_recalled": "Tin nhắn đã được thu hồi"
+  "connect_preview_recalled": "Tin nhắn đã được thu hồi",
+  "connect_view_company": "Xem trang công ty {name}",
+  "connect_view_candidate_profile": "Xem hồ sơ {name}"
 }

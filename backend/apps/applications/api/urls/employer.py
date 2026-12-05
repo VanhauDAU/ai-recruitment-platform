@@ -29,6 +29,12 @@ from ..views.employer import (
     EmployerApplicationSubmissionsView,
     EmployerApplicationSummaryView,
 )
+from ..views.interview_report import (
+    EmployerInterviewReportPdfResultView,
+    EmployerInterviewReportPdfView,
+    EmployerInterviewReportPreviewView,
+    EmployerInterviewReportXlsxView,
+)
 from ..views.reviews import (
     RecruiterApplicationReviewListView,
     RecruiterReviewContactsView,
@@ -106,6 +112,26 @@ urlpatterns = [
         'applications/export/',
         EmployerApplicationExportView.as_view(),
         name='recruiter-application-export',
+    ),
+    path(
+        'applications/interview-report/preview/',
+        EmployerInterviewReportPreviewView.as_view(),
+        name='recruiter-interview-report-preview',
+    ),
+    path(
+        'applications/interview-report/export/',
+        EmployerInterviewReportXlsxView.as_view(),
+        name='recruiter-interview-report-xlsx',
+    ),
+    path(
+        'applications/interview-report/export-pdf/',
+        EmployerInterviewReportPdfView.as_view(),
+        name='recruiter-interview-report-pdf',
+    ),
+    path(
+        'applications/interview-report/export-pdf/<str:token>/',
+        EmployerInterviewReportPdfResultView.as_view(),
+        name='recruiter-interview-report-pdf-result',
     ),
     path(
         'applications/summary/',

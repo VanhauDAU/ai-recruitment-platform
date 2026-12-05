@@ -7,6 +7,7 @@ import {
   getAdminKnowledgeArticleSummary,
   getAdminKnowledgeCategories,
   KNOWLEDGE_ARTICLE_TYPES,
+  knowledgeAudienceLabel,
 } from '@/entities/content/knowledgebase'
 import { KnowledgeCategoryManager } from '@/features/admin/content/manage-knowledge-categories'
 import { m } from '@/shared/config/i18n'
@@ -123,7 +124,10 @@ export default function AdminKnowledgeBaseManagement() {
             onChange={(category) => list.set({ category })}
             options={[
               { value: '', label: m.admin_knowledge_list_category_all() },
-              ...(categoriesQuery.data || []).map((item) => ({ value: item.slug, label: item.name })),
+              ...(categoriesQuery.data || []).map((item) => ({
+                value: item.slug,
+                label: `${knowledgeAudienceLabel(item.audience)} · ${item.name}`,
+              })),
             ]}
           />
           <Select

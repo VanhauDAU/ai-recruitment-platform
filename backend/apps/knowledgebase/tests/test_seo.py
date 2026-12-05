@@ -61,6 +61,14 @@ class KnowledgebaseSeoTests(PublishedKnowledgeMixin, TestCase):
         self.assertIn('"@type":"BreadcrumbList"', html)
         self.assertNotIn('FAQPage', html)
 
+    def test_employer_tab_uses_employer_title_and_canonical(self):
+        response = self.client.get(reverse('seo-knowledge-home'), {'danh-cho': 'nha-tuyen-dung'})
+        html = response.content.decode()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('Trợ giúp nhà tuyển dụng - Trung tâm trợ giúp', html)
+        self.assertIn('http://testserver/tro-giup?danh-cho=nha-tuyen-dung', html)
+
     def test_hidden_or_missing_content_is_real_noindex_404(self):
         draft = self.client.get(
             reverse(

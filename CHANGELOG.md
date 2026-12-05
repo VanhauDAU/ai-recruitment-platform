@@ -8,6 +8,24 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
+#### Added — Realtime lịch phỏng vấn & đánh giá cho NTD; Xuất báo cáo phỏng vấn Excel/PDF theo bộ lọc
+
+- **Đồng bộ realtime lịch phỏng vấn và đánh giá theo công ty (`company.<id>`)**: bổ sung `company_group` và sự kiện gợi ý không chứa PII (`employer.interview.changed`, `employer.review.changed`) trong `apps/realtime`, phát sau commit tại mọi thao tác đặt/đổi/sửa/hủy/kết thúc vòng phỏng vấn, ứng viên phản hồi lịch, tạo/thu hồi link chấm, chấm/sửa/xóa phiếu Sàng lọc và phiếu vòng (kể cả khi người chấm sửa phiếu qua link `/d/<mã>`). `useEmployerNotificationRealtime` gom (debounce 250ms) và tự động làm mới lịch phỏng vấn, danh sách hồ sơ, lịch sử và phiếu đánh giá trên toàn cổng NTD.
+- **Xuất báo cáo tổng hợp phỏng vấn & đánh giá ứng viên (Excel 3 trang tính & PDF A4 chuẩn giấy tờ)**:
+  - API `POST /api/employer/applications/interview-report/{preview,export,export-pdf}/` và `GET .../export-pdf/<token>/` (dựng PDF nền qua Chromium trên queue `cv-export`, cô lập token theo `user_id`, ghi nhật ký `pii_access`, tải dữ liệu liên quan trong 3 query phẳng).
+  - **Excel (`.xlsx`)** gồm 3 trang tính chuẩn ProCV: `Tổng quan ứng viên`, `Chi tiết các vòng` (kèm tiến độ chấm và người chưa chấm), và `Chi tiết nhận xét` (đầy đủ phiếu Sàng lọc và từng vòng của từng người đánh giá).
+  - **PDF (`.pdf`, A4)** thiết kế đơn sắc vuông vức chuẩn văn bản hành chính: bảng so sánh tổng quan có cột duyệt nhanh, bảng nhận xét 7 cột rõ ràng theo từng chặng/vòng và khung **Quyết định phê duyệt hồ sơ** (ô tick tay, dòng ghi ý kiến chỉ đạo và phần ký xác nhận) cho lãnh đạo duyệt thủ công.
+  - **Hộp thoại xuất báo cáo thông minh** (`ExportInterviewReportDialog`) hỗ trợ chọn trực tiếp Chiến dịch, Tin tuyển dụng, Trạng thái, Sắp xếp, Khoảng thời gian (theo ngày phỏng vấn hoặc ngày nộp hồ sơ), tùy chọn ẩn/hiện ghi chú riêng HR và vòng đã hủy, xem trước 3 chỉ số trước khi tải; tích hợp tại trang Hồ sơ ứng tuyển (bộ lọc & chọn nhiều dòng), drawer hồ sơ (tab Đánh giá & Phỏng vấn) và trang Lịch phỏng vấn.
+- **Cải thiện hiển thị ProCV Connect**: bổ sung avatar đối phương (`CounterpartAvatar`) và tinh chỉnh giao diện header/thread hội thoại.
+
+#### Changed — Trung tâm trợ giúp: chia 2 tab Ứng viên / Nhà tuyển dụng và bổ sung trợ giúp phỏng vấn
+
+- **Chia chuyên mục Trung tâm trợ giúp thành 2 tab `Ứng viên` và `Nhà tuyển dụng`** (`knowledgebase.0008_category_audience`): thêm trường `KnowledgeCategory.audience` (`candidate`/`employer`), migration chuyển toàn bộ chuyên mục `ntd-*` sang `employer` và bỏ tiền tố `"Nhà tuyển dụng: "` ở tên chuyên mục; API công khai hỗ trợ lọc `?audience=candidate|employer` và SEO shell đồng bộ tiêu đề/canonical cho `/tro-giup?danh-cho=nha-tuyen-dung`.
+- **Giao diện 2 tab thẻ cong gắn liền khung chuyên mục** ở trang `/tro-giup`, và trang quản trị (`/quan-tri/tro-giup`) cho chọn **Dành cho** (`Ứng viên` / `Nhà tuyển dụng`) khi tạo/sửa chuyên mục, soạn bài (tự lọc chuyên mục theo đối tượng) và hiển thị đối tượng trong bộ lọc/bảng danh sách.
+- **Chuyên mục mới "Phỏng vấn và đánh giá"** (`ntd-phong-van-va-danh-gia`) với 4 bài: trang Lịch phỏng vấn và xuất lịch Excel/PDF, mời người chấm theo chặng (Sàng lọc, từng vòng), ứng viên chưa trả lời hoặc xin đổi giờ, ra kết quả sau phỏng vấn và đóng hồ sơ.
+- **Viết lại bài đặt lịch cho NTD và bài phản hồi lịch cho ứng viên** theo luồng hiện tại (lịch đã nhận là đã chốt, trang `/tai-khoan/lich-phong-van`, nhiều vòng, đặt hàng loạt, trùng giờ, Đổi giờ/Sửa/Hủy, tự hủy lời mời quá giờ). Thêm hai bài ứng viên: lịch bị đổi hoặc hủy, chờ kết quả sau phỏng vấn; bài trạng thái hồ sơ thêm "Đã rút"; mục "Mời đánh giá" ở bài Kho ứng viên trỏ sang bài người chấm.
+- Sau deploy chạy `python manage.py migrate` rồi `python manage.py seed_knowledgebase --update` để cập nhật chuyên mục và xuất bản nội dung mới.
+
 #### Changed — Lịch đã nhận là đã chốt; hộp "Mời đánh giá" gọn lại
 
 - **Ứng viên không còn xin đổi giờ sau khi đã nhận lịch** (bỏ `actions.request_reschedule`, `CANDIDATE_RESCHEDULE_LEAD`): chỉ lời mời còn chờ mới nhận / từ chối / xin đổi giờ được. Muốn đổi buổi đã nhận thì ứng viên nhắn NTD, NTD dùng "Đổi giờ". Tránh việc buổi đã xác nhận quay về trạng thái treo, gỡ `.ics` hai bên rồi bị tự hủy khi NTD chưa kịp đọc.

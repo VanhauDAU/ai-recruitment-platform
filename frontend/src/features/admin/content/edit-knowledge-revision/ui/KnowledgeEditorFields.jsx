@@ -1,10 +1,14 @@
 import { CircleCheckIcon } from 'lucide-react'
-import { useWatch } from 'react-hook-form'
+import { useState } from 'react'
+import { useFormContext, useWatch } from 'react-hook-form'
 import {
   KNOWLEDGE_ARTICLE_TYPES,
+  KNOWLEDGE_AUDIENCES,
   getAdminKnowledgeMedia,
+  knowledgeAudienceLabel,
   uploadAdminKnowledgeMedia,
 } from '@/entities/content/knowledgebase'
+import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
 import { Badge, FormField, Input, NumberField, Select, Textarea } from '@/shared/ui/core'
 import { Panel } from '@/shared/ui/layout'
@@ -92,13 +96,39 @@ function Readiness() {
 }
 
 export function KnowledgeSettingsPanel({ article, canEdit, categories }) {
+  const { setValue } = useFormContext()
+  const selectedCategoryId = useWatch({ name: 'category_public_id' })
+  const [selectedAudience, setSelectedAudience] = useState(null)
   const locked = !canEdit || Boolean(article?.first_published_at)
+  const selectedCategory = categories.find((category) => category.public_id === selectedCategoryId)
+  const audience = selectedCategory?.audience || selectedAudience || 'candidate'
+  const audienceCategories = categories.filter((category) => (category.audience || 'candidate') === audience)
+
+  function handleAudienceChange(nextAudience) {
+    setSelectedAudience(nextAudience)
+    const matching = categories.filter((category) => (category.audience || 'candidate') === nextAudience)
+    const nextCategory = matching.find((category) => category.is_active) || matching[0]
+    setValue('category_public_id', nextCategory?.public_id || '', { shouldDirty: true, shouldValidate: true })
+  }
+
   return (
     <Panel title="Thiết lập & chất lượng" bodyClassName="grid gap-4">
+      <div className="grid gap-1.5">
+        <label htmlFor="kb-article-audience" className="text-sm font-medium text-fg">
+          {m.admin_knowledge_category_audience_label()}
+        </label>
+        <Select
+          id="kb-article-audience"
+          disabled={locked}
+          value={audience}
+          onChange={handleAudienceChange}
+          options={KNOWLEDGE_AUDIENCES.map(({ value }) => ({ value, label: knowledgeAudienceLabel(value) }))}
+        />
+      </div>
       <FormField name="category_public_id" label="Chuyên mục" rules={{ required: 'Chọn chuyên mục.' }}>
         <Select
           disabled={locked}
-          options={categories.map((category) => ({ value: category.public_id, label: category.name, disabled: !category.is_active }))}
+          options={audienceCategories.map((category) => ({ value: category.public_id, label: category.name, disabled: !category.is_active }))}
         />
       </FormField>
       <FormField name="type" label="Loại nội dung" required>

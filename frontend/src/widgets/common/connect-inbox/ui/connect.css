@@ -83,6 +83,18 @@ a.pc-conv--active::before { position: absolute; top: 0; bottom: 0; left: 0; widt
 .pc-conv__dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--ds-brand); }
 
 .pc-thread-head { display: flex; min-width: 0; height: 56px; flex: none; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--ds-line); }
+.pc-avatar-action {
+  display: inline-flex;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  transition: opacity 120ms;
+}
+.pc-avatar-action:hover { opacity: 0.85; }
+@media (prefers-reduced-motion: reduce) { .pc-avatar-action { transition: none; } }
 .pc-thread-head__text { display: flex; min-width: 0; flex: 1; flex-direction: column; }
 .pc-thread-head__name, .pc-thread-head__job { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-thread-head__name { font-size: 15px; font-weight: 600; }

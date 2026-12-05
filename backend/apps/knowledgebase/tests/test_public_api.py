@@ -118,6 +118,41 @@ class KnowledgebasePublicApiTests(PublishedKnowledgeMixin, APITestCase):
         self.assertEqual(empty_search.status_code, 200)
         self.assertEqual(empty_search.data['count'], len(self.seeded_public_ids) + 2)
 
+    def test_audience_filter_splits_candidate_and_employer_tabs(self):
+        employer_category = KnowledgeCategory.objects.create(
+            name='Phỏng vấn',
+            slug='ntd-phong-van-test',
+            audience=KnowledgeCategory.Audience.EMPLOYER,
+            order=40,
+        )
+        employer_article = self.publish_article(
+            category=employer_category, title='Đặt lịch phỏng vấn mã Quokka'
+        )
+        url = reverse('kb-public-article-list')
+
+        employer = self.client.get(url, {'audience': 'employer'})
+        candidate = self.client.get(url, {'audience': 'candidate'})
+        invalid = self.client.get(url, {'audience': 'admin'})
+        categories = self.client.get(reverse('kb-public-category-list'))
+
+        self.assertEqual(employer.status_code, 200, employer.data)
+        self.assertEqual(
+            {item['category']['audience'] for item in employer.data['results']}, {'employer'}
+        )
+        self.assertIn(
+            employer_article.public_id, {i['public_id'] for i in employer.data['results']}
+        )
+        self.assertNotIn(
+            employer_article.public_id, {i['public_id'] for i in candidate.data['results']}
+        )
+        self.assertIn(
+            self.public_article.public_id, {i['public_id'] for i in candidate.data['results']}
+        )
+        self.assertEqual(invalid.status_code, 400)
+        by_slug = {item['slug']: item['audience'] for item in categories.data}
+        self.assertEqual(by_slug['ntd-phong-van-test'], 'employer')
+        self.assertEqual(by_slug['tai-khoan-va-dang-nhap'], 'candidate')
+
     def test_detail_has_navigation_but_hidden_articles_share_the_same_404(self):
         response = self.client.get(
             reverse(

@@ -10,7 +10,17 @@ import { useMediaQuery } from '@/shared/hooks/use-media-query'
 import { Button, Dialog, IconButton, Sheet, SkeletonText } from '@/shared/ui/core'
 import './connect.css'
 
-function ThreadPane({ portal, conversationId, onBack, contextButton, attachItems, renderCvActions, renderInterviewActions, typing }) {
+function ThreadPane({
+  portal,
+  conversationId,
+  onBack,
+  contextButton,
+  attachItems,
+  getCounterpartAction,
+  renderCvActions,
+  renderInterviewActions,
+  typing,
+}) {
   const query = useConversation(portal, conversationId)
   const conversation = query.data
   const threadRef = useRef(null)
@@ -23,15 +33,17 @@ function ThreadPane({ portal, conversationId, onBack, contextButton, attachItems
       </div>
     )
   }
+  const counterpartAction = getCounterpartAction?.(conversation) || null
   return (
     <>
-      <ConversationHeader conversation={conversation} onBack={onBack} extra={contextButton} />
+      <ConversationHeader conversation={conversation} onBack={onBack} extra={contextButton} counterpartAction={counterpartAction} />
       <MessageThread
         key={conversationId}
         ref={threadRef}
         portal={portal}
         conversation={conversation}
         typing={typing}
+        counterpartAction={counterpartAction}
         renderCvActions={(message) => renderCvActions?.(message, conversation)}
         renderInterviewActions={(message) => renderInterviewActions?.(message, conversation)}
       />

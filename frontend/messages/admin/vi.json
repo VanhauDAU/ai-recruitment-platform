@@ -1896,5 +1896,6 @@
   "admin_email_col_time": "Thời điểm",
   "admin_email_col_status": "Trạng thái",
   "admin_email_col_domain": "Tên miền nhận",
-  "admin_email_col_error": "Lý do / lỗi"
+  "admin_email_col_error": "Lý do / lỗi",
+  "admin_knowledge_category_audience_label": "Dành cho"
 }

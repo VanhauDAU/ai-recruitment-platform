@@ -352,8 +352,8 @@ ARTICLES = [
         'slug': 'kho-ung-vien-danh-sach-den-va-moi-danh-gia',
         'type': FAQ,
         'order': 13,
-        'title': 'Kho ứng viên, danh sách đen và mời đánh giá nội bộ dùng thế nào?',
-        'seo_description': 'Lưu ứng viên tiềm năng, chặn ứng viên có thời hạn và mời trưởng bộ phận đánh giá CV bằng link có hạn trên ProCV.',
+        'title': 'Kho ứng viên, danh sách đen và mời đánh giá dùng thế nào?',
+        'seo_description': 'Lưu ứng viên tiềm năng, chặn ứng viên có thời hạn và mời người khác đánh giá hồ sơ bằng link cá nhân trên ProCV.',
         'source_reference': 'docs/01-phan-tich/dac-ta-chien-dich-va-tin-tuyen-dung.md mục 7',
         'body': """<h2>Kho ứng viên tiềm năng</h2>
 <ul>
@@ -366,8 +366,8 @@ ARTICLES = [
   <li>Danh sách áp dụng cho cả công ty. Ứng viên bị chặn chỉ thấy thông báo chung và không nộp được vào tin của công ty.</li>
   <li>Hệ thống cảnh báo khi một ứng viên nộp từ 5 tin của bạn trở lên trong 14 ngày.</li>
 </ul>
-<h2>Mời đánh giá nội bộ</h2>
-<p>Tạo link có hạn từ 3 đến 30 ngày cho người không có tài khoản, ví dụ trưởng bộ phận. Họ xem CV đã ẩn thông tin liên hệ và ảnh, rồi gửi phiếu gồm đề xuất, điểm 1–5, điểm mạnh và băn khoăn. Bạn thu hồi link bất cứ lúc nào và xem tổng hợp phiếu trong workspace.</p>""",
+<h2>Mời đánh giá</h2>
+<p>Bấm <strong>Mời đánh giá</strong> trong tab <strong>Đánh giá</strong> của hồ sơ để tạo link cá nhân theo email cho trưởng bộ phận, đồng nghiệp hoặc chuyên gia bên ngoài. Người nhận không cần tài khoản, không thấy thông tin liên hệ của ứng viên hay phiếu của người khác. Chi tiết ở <a href="/tro-giup/ntd-phong-van-va-danh-gia/moi-nguoi-cham-danh-gia-ung-vien">Mời người chấm đánh giá ứng viên</a>.</p>""",
     },
     {
         'category': 'ntd-procv-connect',
@@ -404,20 +404,56 @@ ARTICLES = [
         'slug': 'dat-lich-phong-van-qua-procv-connect',
         'type': GUIDE,
         'order': 11,
-        'title': 'Đặt lịch phỏng vấn qua ProCV Connect',
-        'seo_description': 'Gửi lịch phỏng vấn ngay trong cuộc trò chuyện, xử lý khi ứng viên xin đổi giờ, nhận lời nhắc và ra kết quả sau buổi hẹn.',
-        'source_reference': 'docs/01-phan-tich/dac-ta-procv-connect.md mục 6; site setting interview_decision_reminder_days',
-        'body': """<ol>
-  <li>Trong cuộc trò chuyện, chọn gửi lịch hẹn.</li>
-  <li>Nhập thời điểm bắt đầu (trong tương lai), thời lượng, hình thức trực tiếp, online hoặc điện thoại, địa điểm hoặc link họp và ghi chú.</li>
-  <li>Gửi lịch. Hồ sơ đang <em>Mới</em>, <em>Đã xem</em> hoặc <em>Phù hợp</em> tự chuyển sang <em>Phỏng vấn</em> và ứng viên được báo ngay.</li>
-</ol>
-<h2>Phản hồi của ứng viên</h2>
+        'title': 'Đặt lịch phỏng vấn, đổi giờ và hủy lịch',
+        'seo_description': 'Gửi lịch phỏng vấn cho ứng viên trên ProCV: nơi đặt lịch, các trường cần nhập, nhiều vòng, cảnh báo trùng giờ, ứng viên phản hồi, đổi giờ, sửa và hủy lịch.',
+        'source_reference': 'docs/02-tong-quan/luong-ung-tuyen-phong-van-ket-qua.md mục 7; docs/01-phan-tich/dac-ta-lich-phong-van.md; ADR-0043',
+        'body': """<p>Chỉ <strong>người phụ trách tin</strong> (người đăng tin hoặc người được bàn giao) đặt và quản lý lịch phỏng vấn cho hồ sơ của tin đó.</p>
+<h2>Đặt lịch ở đâu?</h2>
 <ul>
-  <li><strong>Chấp nhận</strong>: hai bên nhận email kèm tệp <code>.ics</code>; hệ thống nhắc trước 24 giờ và 1 giờ.</li>
-  <li><strong>Từ chối</strong> hoặc <strong>đề nghị giờ khác</strong>: thẻ lịch có nút <strong>Đổi giờ</strong> điền sẵn thông tin cũ và ghi chú của ứng viên.</li>
+  <li>Tab <strong>Phỏng vấn</strong> trong panel hồ sơ ứng tuyển, nút <strong>Đặt lịch phỏng vấn</strong> hoặc <strong>Thêm vòng phỏng vấn</strong>.</li>
+  <li>Chuyển hoặc kéo hồ sơ sang cột <em>Phỏng vấn</em>. Muốn chỉ đổi trạng thái thì chọn <strong>Chỉ chuyển trạng thái, đặt lịch sau</strong>.</li>
+  <li>Trang <strong>Lịch phỏng vấn</strong>: bấm một ngày hoặc nút đặt lịch, rồi chọn một hay nhiều hồ sơ đang xét (tối đa 20 hồ sơ một lần, mỗi hồ sơ một giờ riêng).</li>
 </ul>
-<p>Bạn có thể đổi giờ hoặc hủy trước giờ hẹn. Sau giờ hẹn, thẻ ghi <em>Đã diễn ra</em> và có sẵn nút <strong>Trúng tuyển</strong> / <strong>Không phù hợp</strong>. Nếu chưa ra kết quả sau số ngày cấu hình (mặc định 3), bạn nhận lời nhắc một lần; hồ sơ đã phỏng vấn không bị tự từ chối.</p>""",
+<h2>Các trường trong form</h2>
+<table>
+  <thead><tr><th>Trường</th><th>Ghi chú</th></tr></thead>
+  <tbody>
+    <tr><td>Ngày, giờ bắt đầu</td><td>Ít nhất 5 phút sau thời điểm hiện tại</td></tr>
+    <tr><td>Thời lượng</td><td>15 đến 480 phút, mặc định 60</td></tr>
+    <tr><td>Hình thức</td><td>Trực tiếp (bắt buộc địa điểm), Trực tuyến (bắt buộc link họp https://…) hoặc Điện thoại</td></tr>
+    <tr><td>Tên vòng</td><td>Không bắt buộc, ví dụ <em>Phỏng vấn kỹ thuật</em>; để trống thì hiển thị <em>Vòng 1</em>, <em>Vòng 2</em>…</td></tr>
+    <tr><td>Ghi chú cho ứng viên</td><td>Cần mang gì, gặp ai, cách vào phòng họp; hiện trên thẻ mời và tệp lịch</td></tr>
+    <tr><td>Ghi chú nội bộ</td><td>Câu hỏi cần đào sâu, điểm cần lưu ý; chỉ người trong công ty thấy, <strong>không bao giờ</strong> gửi ứng viên</td></tr>
+    <tr><td>Người chấm</td><td>Tối đa 10 email mỗi vòng; xem <a href="/tro-giup/ntd-phong-van-va-danh-gia/moi-nguoi-cham-danh-gia-ung-vien">Mời người chấm đánh giá</a></td></tr>
+  </tbody>
+</table>
+<h2>Cảnh báo trùng giờ</h2>
+<ul>
+  <li>Hai vòng của <strong>cùng một hồ sơ</strong> chồng giờ: không lưu được.</li>
+  <li>Bạn hoặc một người chấm đã có buổi khác trong công ty vào giờ đó: form hiện cảnh báo ghi rõ người, vị trí và người phụ trách; bạn vẫn lưu được nếu chấp nhận.</li>
+</ul>
+<h2>Sau khi gửi lịch</h2>
+<ol>
+  <li>Thẻ mời được gửi vào cuộc trò chuyện ProCV Connect với ứng viên (tự mở nếu chưa có).</li>
+  <li>Vòng đầu tiên chuyển hồ sơ sang <em>Phỏng vấn</em> và báo ứng viên ngay. Từ vòng 2 trở đi, ứng viên nhận thông báo và email mời ngay.</li>
+  <li>Buổi ở trạng thái <em>Chờ xác nhận</em> cho tới khi ứng viên trả lời.</li>
+</ol>
+<table>
+  <thead><tr><th>Ứng viên</th><th>Kết quả</th></tr></thead>
+  <tbody>
+    <tr><td>Nhận lịch</td><td><em>Đã xác nhận</em>. Bạn và ứng viên nhận email kèm tệp <code>.ics</code>; email mời người chấm (nếu bạn bật) được gửi lúc này.</td></tr>
+    <tr><td>Từ chối</td><td><em>Đã từ chối</em>; link chấm của vòng bị thu hồi. Bạn gửi lịch khác hoặc ra kết quả.</td></tr>
+    <tr><td>Xin đổi giờ</td><td><em>Xin đổi giờ</em> kèm khung giờ ứng viên rảnh. Trang Lịch phỏng vấn hiện dải nhắc <strong>Xem và đổi giờ</strong>.</td></tr>
+  </tbody>
+</table>
+<p>Lịch ứng viên đã nhận là đã chốt: ứng viên muốn đổi sẽ nhắn bạn trong ProCV Connect, bạn quyết định có đổi hay không.</p>
+<h2>Đổi giờ, sửa, hủy</h2>
+<ul>
+  <li><strong>Đổi giờ</strong>: dùng khi đổi thời gian hoặc hình thức. Lịch mới thay vòng cũ, ứng viên xác nhận lại; link chấm được giữ nguyên và chuyển sang giờ mới.</li>
+  <li><strong>Sửa</strong>: tên vòng, ghi chú, địa điểm, link họp; không cần ứng viên xác nhận lại. Đổi địa điểm hoặc link họp thì ứng viên và người chấm nhận email cập nhật.</li>
+  <li><strong>Hủy lịch</strong>: kèm lời nhắn tùy chọn; ứng viên được báo ngay, link chấm bị thu hồi, tệp lịch đã gửi được hủy.</li>
+</ul>
+<p>Ứng viên chưa trả lời thì sao? Xem <a href="/tro-giup/ntd-phong-van-va-danh-gia/ung-vien-chua-tra-loi-lich-phong-van">Ứng viên chưa trả lời lịch phỏng vấn</a>. Hệ thống nhắc ứng viên và bạn trước 24 giờ và 1 giờ với buổi đã xác nhận.</p>""",
     },
     {
         'category': 'ntd-du-lieu-ca-nhan-va-dpa',
@@ -462,5 +498,146 @@ ARTICLES = [
   <li>Khi dữ liệu ứng viên bị khóa, bạn vẫn thấy số liệu tổng hợp, nhưng tên, email, ảnh, CV và lịch sử của ứng viên bị ẩn.</li>
   <li>Đồng ý phiên bản DPA hiện hành sẽ mở lại dữ liệu ứng viên và quyền đăng tin.</li>
 </ul>""",
+    },
+    {
+        'category': 'ntd-phong-van-va-danh-gia',
+        'slug': 'trang-lich-phong-van-va-xuat-lich',
+        'type': GUIDE,
+        'order': 10,
+        'title': 'Dùng trang Lịch phỏng vấn và xuất lịch Excel/PDF',
+        'seo_description': 'Xem mọi buổi phỏng vấn của bạn hoặc cả công ty theo tháng hay danh sách, lọc theo trạng thái, đọc nhanh CV và xuất lịch Excel, PDF A4 kèm mã QR.',
+        'source_reference': 'docs/02-tong-quan/luong-ung-tuyen-phong-van-ket-qua.md mục 1, 7.1, 7.8, 7.10; frontend/src/pages/employer/interview',
+        'body': """<p>Mở <strong>Lịch phỏng vấn</strong> trên thanh điều hướng của workspace. Mọi buổi hẹn đặt từ hồ sơ, từ ProCV Connect hay ngay trên trang đều hiện ở đây.</p>
+<h2>Xem và lọc</h2>
+<ul>
+  <li>Ô số liệu đầu trang: số buổi <em>Hôm nay</em>, <em>Tuần này</em>, <em>Tháng này</em> và số buổi <em>Chờ ứng viên xác nhận</em>.</li>
+  <li><strong>Phạm vi</strong>: <em>Của tôi</em> (buổi bạn phụ trách) hoặc <em>Cả công ty</em>. Buổi của thành viên khác chỉ xem được giờ, ứng viên, vị trí, người phụ trách và người chấm; không thấy liên hệ ứng viên, không thao tác được.</li>
+  <li><strong>Kiểu xem</strong>: lưới <em>Tháng</em> hoặc <em>Danh sách</em>; lọc theo khoảng thời gian, trạng thái, thành viên và ô tìm theo tên ứng viên, vị trí, vòng.</li>
+  <li>Bấm một buổi để mở khung xem nhanh: CV gốc, hồ sơ trích xuất, ghi chú, người chấm, nút <strong>Tham gia</strong> (buổi trực tuyến), <strong>Đổi giờ</strong>, <strong>Sửa</strong>, <strong>Hủy lịch</strong> và ô đánh giá.</li>
+</ul>
+<h2>Trạng thái một buổi</h2>
+<table>
+  <thead><tr><th>Nhãn</th><th>Ý nghĩa</th></tr></thead>
+  <tbody>
+    <tr><td>Chờ xác nhận</td><td>Đã gửi, ứng viên chưa trả lời</td></tr>
+    <tr><td>Xin đổi giờ</td><td>Ứng viên đề nghị giờ khác, chờ bạn gửi giờ mới</td></tr>
+    <tr><td>Đã xác nhận → Đang diễn ra → Đã diễn ra</td><td>Ứng viên đã nhận; nhãn đổi theo giờ thực tế</td></tr>
+    <tr><td>Quá giờ, chưa trả lời</td><td>Lời mời hết hạn và sẽ tự hủy</td></tr>
+    <tr><td>Đã từ chối / Đã hủy / Đã thay bằng lịch mới</td><td>Buổi không còn hiệu lực, giữ lại để tra cứu</td></tr>
+  </tbody>
+</table>
+<p>Buổi kết thúc sớm hơn dự kiến: bấm <strong>Kết thúc &amp; đánh giá</strong> trong khung xem nhanh để mở đánh giá ngay.</p>
+<h2>Xuất lịch</h2>
+<p>Nút <strong>Xuất lịch</strong> tải lịch theo khoảng ngày, có thể bỏ buổi đã hủy, từ chối hoặc quá hạn.</p>
+<ul>
+  <li>Ba phạm vi: buổi bạn phụ trách, cả công ty, hoặc theo một người chấm (email) để đưa họ lịch riêng.</li>
+  <li><strong>Tải Excel</strong> hoặc <strong>Tải PDF</strong> khổ A4 ngang nhóm theo ngày, kèm mã QR mở link chấm.</li>
+  <li>Liên hệ ứng viên chỉ có ở buổi bạn phụ trách. Xuất lịch không tạo link mới và không gửi email; mỗi lần xuất được ghi nhật ký truy cập dữ liệu cá nhân.</li>
+</ul>""",
+    },
+    {
+        'category': 'ntd-phong-van-va-danh-gia',
+        'slug': 'moi-nguoi-cham-danh-gia-ung-vien',
+        'type': GUIDE,
+        'order': 11,
+        'title': 'Mời người chấm đánh giá hồ sơ và từng vòng phỏng vấn',
+        'seo_description': 'Mẫu phiếu đánh giá, chấm sàng lọc CV và chấm theo vòng, mời người chấm bằng link cá nhân theo email, nhắc, thu hồi và nhập phiếu thay trên ProCV.',
+        'source_reference': 'docs/02-tong-quan/luong-ung-tuyen-phong-van-ket-qua.md mục 6, 8, 12.3; ADR-0045',
+        'body': """<p>Tab <strong>Đánh giá</strong> của hồ sơ gom mọi phiếu theo chặng: <em>Sàng lọc hồ sơ</em> (trước phỏng vấn) và từng vòng phỏng vấn, kèm tiến độ, điểm trung bình và đề xuất. Ứng viên không bao giờ thấy phiếu.</p>
+<h2>Mẫu phiếu</h2>
+<ul>
+  <li><strong>Đề xuất</strong> (bắt buộc): Rất nên tuyển, Nên tuyển, Chưa nên hoặc Không nên.</li>
+  <li><strong>Điểm</strong> 1–5 sao, <strong>Điểm mạnh</strong> và <strong>Điều còn băn khoăn</strong> (không bắt buộc).</li>
+</ul>
+<h2>Ai chấm, chấm khi nào?</h2>
+<table>
+  <thead><tr><th>Người chấm</th><th>Sàng lọc hồ sơ</th><th>Vòng phỏng vấn</th></tr></thead>
+  <tbody>
+    <tr><td>Bạn (người phụ trách)</td><td>Bất cứ lúc nào khi hồ sơ còn mở</td><td>Từ giờ bắt đầu của vòng đã xác nhận</td></tr>
+    <tr><td>Người được mời qua email</td><td>Ngay khi nhận link</td><td>Đọc CV ngay để chuẩn bị; gửi phiếu từ giờ bắt đầu</td></tr>
+    <tr><td>Người chỉ nhận xét miệng</td><td colspan="2">Bạn bấm <strong>Nhập đánh giá thay</strong> và ghi tên người nhận xét; phiếu mang nhãn <em>HR nhập thay</em> (vòng phỏng vấn: sau khi buổi kết thúc)</td></tr>
+  </tbody>
+</table>
+<p>Mỗi người một phiếu cho mỗi chặng và sửa được về sau. Ô <strong>Ghi chú riêng</strong> chỉ người phụ trách thấy và tự lưu.</p>
+<h2>Mời người chấm</h2>
+<ol>
+  <li>Bấm <strong>Mời đánh giá</strong> (tab Đánh giá hoặc chi tiết vòng), chọn <strong>Đánh giá cho</strong>: hồ sơ hoặc một vòng. Khi đặt lịch, bạn cũng nhập người chấm ngay trong form.</li>
+  <li>Nhập họ tên và email, tối đa 10 người một lần. Đồng nghiệp trong công ty cũng được mời bằng email như người ngoài.</li>
+  <li>Bật <strong>Gửi email mời</strong> để ProCV gửi thư; để tắt thì bấm <strong>Tạo link</strong> và tự sao chép gửi qua Zalo, Teams… Lời nhắn là tùy chọn.</li>
+</ol>
+<ul>
+  <li>Email sai cấu trúc, gõ nhầm tên miền (gợi ý sửa <code>gmial.com</code>), email của ứng viên hoặc của chính bạn đều bị chặn.</li>
+  <li>Mời lại cùng email cho cùng chặng sẽ trả lại link cũ, không tạo link thứ hai.</li>
+  <li>Với vòng chưa được ứng viên xác nhận, email mời chờ tới khi ứng viên nhận lịch (kèm tệp <code>.ics</code> cho người chấm). Người chấm đã nhận email mời sẽ được báo khi đổi giờ, đổi địa điểm hoặc hủy buổi.</li>
+</ul>
+<h2>Người chấm thấy gì?</h2>
+<p>Link cá nhân dạng <code>/d/…</code>, không cần đăng nhập, gồm ba tab: thông tin hồ sơ (CV đã nộp và hồ sơ trích xuất), đánh giá AI (nếu ứng viên đồng ý) và thông tin tuyển dụng. Họ không thấy liên hệ của ứng viên và phiếu của người khác. Link sai, hết hạn hay đã thu hồi đều báo không tìm thấy.</p>
+<h2>Theo dõi, nhắc và thu hồi</h2>
+<ul>
+  <li>Mỗi người có trạng thái <em>Chưa mở link</em>, <em>Đã mở N lần</em>, <em>Đã gửi phiếu</em>. Phiếu đầu tiên của người chấm báo về chuông của bạn.</li>
+  <li><strong>Nhắc</strong>: gửi email cho người chưa chấm, tối đa 1 lần mỗi 24 giờ; với vòng phỏng vấn chỉ nhắc được sau khi buổi kết thúc.</li>
+  <li>Hệ thống tự mời bạn chấm khi buổi kết thúc và nhắc một lần sau 24 giờ cho những ai còn thiếu phiếu.</li>
+  <li><strong>Thu hồi</strong>: link hết tác dụng ngay, phiếu đã gửi vẫn giữ.</li>
+  <li>Hạn link: chấm sàng lọc do bạn chọn (mặc định 7 ngày, tối đa 30); link vòng hết hạn 7 ngày sau khi buổi kết thúc. Hồ sơ có kết quả thì mọi link bị thu hồi.</li>
+</ul>
+<blockquote>Phiếu chỉ để tham khảo, không chặn hay tự ra quyết định. Khi bạn ra kết quả, hộp xác nhận cho biết đã có bao nhiêu phiếu và còn ai chưa chấm.</blockquote>""",
+    },
+    {
+        'category': 'ntd-phong-van-va-danh-gia',
+        'slug': 'ung-vien-chua-tra-loi-lich-phong-van',
+        'type': FAQ,
+        'order': 12,
+        'title': 'Ứng viên chưa trả lời hoặc xin đổi giờ phỏng vấn thì sao?',
+        'seo_description': 'ProCV nhắc ứng viên trả lời lịch, báo bạn 2 giờ trước giờ hẹn và tự hủy lời mời quá giờ; cách xử lý khi ứng viên xin đổi giờ hoặc muốn đổi lịch đã nhận.',
+        'source_reference': 'docs/02-tong-quan/luong-ung-tuyen-phong-van-ket-qua.md mục 7.4, 7.7, 16.3, 16.4',
+        'body': """<h2>Lời mời chưa được trả lời</h2>
+<ul>
+  <li>Ứng viên được nhắc trả lời <strong>một lần</strong>, khoảng 24 giờ trước giờ hẹn (lịch gửi sát giờ thì nhắc ở nửa thời gian còn lại).</li>
+  <li>Bạn nhận chuông <strong>2 giờ trước</strong> giờ hẹn nếu ứng viên vẫn chưa trả lời.</li>
+  <li>Qua giờ hẹn, buổi tự hủy: ứng viên nhận email lịch đã thay đổi, link chấm bị thu hồi. Bạn không phải dọn tay; muốn hẹn lại thì gửi lịch mới.</li>
+</ul>
+<h2>Ứng viên xin đổi giờ</h2>
+<ul>
+  <li>Trang Lịch phỏng vấn hiện dải <em>N ứng viên đang xin đổi giờ phỏng vấn</em>; bấm <strong>Xem và đổi giờ</strong>.</li>
+  <li>Form đổi giờ điền sẵn thông tin cũ và lời nhắn của ứng viên. Giờ mới chỉ thay vòng này, các vòng khác giữ nguyên.</li>
+  <li>Không chốt giờ mới trước giờ hẹn cũ thì buổi cũng tự hủy như lời mời chưa trả lời.</li>
+</ul>
+<h2>Ứng viên đã nhận lịch rồi muốn đổi</h2>
+<p>Lịch đã nhận là đã chốt, ứng viên không tự đổi được. Họ sẽ nhắn bạn trong ProCV Connect; nếu đồng ý, bạn dùng <strong>Đổi giờ</strong> (ứng viên xác nhận lại) hoặc <strong>Hủy lịch</strong>. Buổi giữ nguyên cho tới khi bạn thao tác.</p>
+<h2>Ứng viên từ chối</h2>
+<p>Buổi chuyển <em>Đã từ chối</em>, hồ sơ vẫn ở <em>Phỏng vấn</em>. Bạn có thể nhắn hỏi lý do, gửi lịch khác hoặc ra kết quả.</p>""",
+    },
+    {
+        'category': 'ntd-phong-van-va-danh-gia',
+        'slug': 'ra-ket-qua-sau-phong-van',
+        'type': GUIDE,
+        'order': 13,
+        'title': 'Ra kết quả sau phỏng vấn và đóng hồ sơ',
+        'seo_description': 'Báo trúng tuyển hoặc không phù hợp sau phỏng vấn, hoàn tác trong vài giây, điều gì xảy ra với các vòng chưa diễn ra, nhắc ra kết quả và khi ứng viên rút hồ sơ.',
+        'source_reference': 'docs/02-tong-quan/luong-ung-tuyen-phong-van-ket-qua.md mục 4.3, 5.4, 9, 10, 11',
+        'body': """<p>Sau giờ hẹn, buổi chuyển <em>Đã diễn ra</em> và có sẵn nút <strong>Trúng tuyển</strong> / <strong>Không phù hợp</strong>. Bạn cũng ra kết quả được từ panel hồ sơ như mọi trạng thái khác.</p>
+<h2>Khi bạn bấm ra kết quả</h2>
+<ol>
+  <li>Hộp xác nhận cho biết số phiếu đánh giá đã có, số người chưa chấm và các vòng chưa diễn ra sẽ bị hủy.</li>
+  <li>Bạn có khoảng <strong>15 giây</strong> để hoàn tác; lịch chưa bị đụng tới trong lúc này.</li>
+  <li>Hết khoảng hoàn tác: ứng viên nhận thông báo và email kết quả. Các vòng chưa kết thúc bị hủy, link chấm bị thu hồi, người chấm đã nhận email mời được báo hủy, và cuộc trò chuyện có dòng <em>Hồ sơ đã có kết quả</em>.</li>
+</ol>
+<p>Vòng đã diễn ra cùng mọi phiếu chấm được giữ nguyên. Hồ sơ đã có kết quả không mở lại được; ứng viên muốn thử lại thì nộp hồ sơ mới.</p>
+<h2>Nhắc ra kết quả</h2>
+<ul>
+  <li>Hồ sơ ở <em>Phỏng vấn</em> quá 3 ngày kể từ buổi gần nhất mà chưa có kết quả: bạn nhận chuông <em>Ứng viên đang chờ kết quả phỏng vấn</em> một lần, và email tổng hợp lúc 8:00 nếu chưa đọc (tắt được ở <strong>Nhắc việc hằng ngày</strong> trong cài đặt thông báo).</li>
+  <li>Ứng viên cũng có thể bấm <strong>Nhắc NTD</strong> tối đa 2 lần.</li>
+  <li>Hồ sơ đã phỏng vấn <strong>không bao giờ</strong> bị tự động từ chối.</li>
+</ul>
+<h2>Sau khi có kết quả</h2>
+<ul>
+  <li><em>Trúng tuyển</em>: vẫn nhắn tin được để trao đổi ngày đi làm, giấy tờ.</li>
+  <li><em>Không phù hợp</em>: cuộc trò chuyện chỉ còn đọc. Bạn có thể lưu ứng viên vào kho tiềm năng cho vị trí sau.</li>
+  <li>Nút đặt lịch, mời chấm, nhập phiếu thay đều tắt.</li>
+</ul>
+<h2>Ứng viên rút hồ sơ giữa chừng</h2>
+<p>Bạn nhận chuông, các vòng chưa diễn ra bị hủy ngay và người chấm được báo. Nếu bạn vừa ra quyết định mà ứng viên chưa được báo, quyết định đó bị bỏ và ứng viên không bao giờ thấy.</p>
+<h2>Người phụ trách rời công ty</h2>
+<p>Owner chọn bàn giao tin cho thành viên khác: lịch, hồ sơ và cuộc trò chuyện chuyển theo. Tin không được bàn giao thì các vòng chưa diễn ra bị hủy và ứng viên được báo. Link chấm có email của người rời công ty bị thu hồi.</p>""",
     },
 ]

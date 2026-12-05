@@ -1896,5 +1896,6 @@
   "admin_email_col_time": "Time",
   "admin_email_col_status": "Status",
   "admin_email_col_domain": "Recipient domain",
-  "admin_email_col_error": "Reason / error"
+  "admin_email_col_error": "Reason / error",
+  "admin_knowledge_category_audience_label": "Audience"
 }
