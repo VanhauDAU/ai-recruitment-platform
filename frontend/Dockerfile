@@ -45,7 +45,12 @@ RUN npm run build && rm -rf dist/.vite && node scripts/precompress-dist.mjs
 
 FROM nginx:1.31-alpine AS runtime
 # Bỏ server mặc định; cấu hình ProCV nằm trong conf.d + snippets.
-RUN rm /etc/nginx/conf.d/default.conf
+# mime.types mặc định của nginx chưa có .mjs (worker ES module của pdfjs-dist);
+# trả application/octet-stream cùng X-Content-Type-Options: nosniff khiến trình duyệt chặn.
+RUN rm /etc/nginx/conf.d/default.conf \
+    && (grep -qE '[[:space:]]mjs[[:space:];]' /etc/nginx/mime.types \
+        || sed -i -E 's#^([[:space:]]*(application|text)/javascript[[:space:]]+js);[[:space:]]*$#\1 mjs;#' /etc/nginx/mime.types) \
+    && grep -qE '[[:space:]]mjs[[:space:];]' /etc/nginx/mime.types
 COPY docker/nginx/procv.conf /etc/nginx/conf.d/procv.conf
 COPY docker/nginx/snippets/ /etc/nginx/snippets/
 # Endpoint báo cáo CSP (Sentry security) dựng từ DSN frontend; DSN trống thì CSP không

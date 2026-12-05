@@ -8,6 +8,10 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
+#### Fixed — Hiển thị tệp CV PDF tải lên trên production (MIME type `.mjs` trong Nginx)
+
+- **Nginx phục vụ `.mjs` đúng MIME type JavaScript**: bổ sung đuôi `mjs` vào `/etc/nginx/mime.types` trong `frontend/Dockerfile` để worker ES module của `pdfjs-dist` (`/assets/pdf.worker.min-*.mjs`) được trả `application/javascript` thay vì `application/octet-stream` (trước đó bị trình duyệt chặn do `X-Content-Type-Options: nosniff`, khiến khung xem CV tải lên báo "Không thể hiển thị tệp CV").
+
 #### Changed — Thiết kế lại popup độ phù hợp CV với tin: màn "AI đang phân tích" và màn kết quả
 
 - Khung quét mới tối giản: thẻ CV đang phân tích + nút "Đổi CV", sân khấu nền chấm lưới với tờ CV có tia quét và dòng khớp được tô dần, ba thẻ Kỹ năng / Kinh nghiệm / Học vấn bật lần lượt, thanh 4 bước Xếp hàng → Đọc CV → Đối chiếu yêu cầu → Chấm điểm, và dòng nhắc có thể đóng cửa sổ vì kết quả vẫn được lưu. Mobile xếp dọc danh sách bước.
