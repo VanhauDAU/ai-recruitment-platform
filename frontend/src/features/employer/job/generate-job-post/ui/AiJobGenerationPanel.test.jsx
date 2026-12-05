@@ -11,6 +11,7 @@ const apiMocks = vi.hoisted(() => ({
 
 vi.mock('../api/job-ai-generation.api', () => apiMocks)
 vi.mock('@/shared/ui/mascot', () => ({
+  MascotBubble: ({ bubble }) => <span data-testid="mascot-bubble">{bubble?.text}</span>,
   ProcvMascot: ({ emotion, float, talking }) => (
     <span
       data-testid="mascot"
@@ -19,6 +20,7 @@ vi.mock('@/shared/ui/mascot', () => ({
       data-talking={String(Boolean(talking))}
     />
   ),
+  useLookAtPointer: vi.fn(),
 }))
 
 function renderPanel(props = {}) {
@@ -77,9 +79,39 @@ describe('AiJobGenerationPanel', () => {
 
     expect(await screen.findByRole('heading', { name: 'Tạo bản nháp tin tuyển dụng' })).toBeVisible()
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Đang viết nội dung tuyển dụng'))
+    expect(screen.getByText('Kỹ sư Backend')).toBeVisible()
+    expect(screen.getByText('Soạn nội dung').closest('li')).toHaveAttribute('aria-current', 'step')
     expect(screen.getByTestId('mascot')).toHaveAttribute('data-emotion', 'thinking')
     expect(screen.getByTestId('mascot')).toHaveAttribute('data-float', 'true')
     expect(screen.getByTestId('mascot')).toHaveAttribute('data-talking', 'true')
+  })
+
+  it('lets the employer return to preserved inputs after cancelling or failing', async () => {
+    const onGenerationChange = vi.fn()
+    apiMocks.getJobAiGeneration.mockResolvedValue({
+      public_id: 'generation_1',
+      status: 'cancelled',
+      phase: 'cancelled',
+    })
+    renderPanel({
+      draft: { position: 'Kỹ sư Backend', responsibilities: 'Xây API\nTối ưu DB' },
+      onGenerationChange,
+    })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Sửa thông tin đã nhập' }))
+    expect(onGenerationChange).toHaveBeenCalledWith(null)
+  })
+
+  it('renders structured brief sections and live bullet counters before generating', () => {
+    renderPanel({
+      generationPublicId: null,
+      draft: { position: 'Kỹ sư Backend', responsibilities: 'Xây dựng API\nViết test' },
+    })
+
+    expect(screen.getByText('1. Vị trí và hình thức làm việc')).toBeVisible()
+    expect(screen.getByText('2. Các ý chính cần đưa vào tin')).toBeVisible()
+    expect(screen.getByText('AI sẽ chuẩn bị những gì?')).toBeVisible()
+    expect(screen.getByText('2/10 ý')).toBeVisible()
   })
 
   it('cancels an active generation through the owner endpoint', async () => {

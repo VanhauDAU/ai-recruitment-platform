@@ -1335,7 +1335,22 @@ test('employer jobs: direct AI modes preserve campaign, resume generation and at
       }),
     })
   })
+  let pollCount = 0
   await page.route('http://localhost:8000/api/employer/jobs/ai-generations/generation_e2e/', async (route) => {
+    pollCount += 1
+    if (pollCount === 1) {
+      await route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({
+          public_id: 'generation_e2e',
+          mode: 'ai_brief',
+          status: 'processing',
+          phase: 'generating',
+          quota_remaining: 9,
+        }),
+      })
+      return
+    }
     await route.fulfill({
       contentType: 'application/json',
       body: JSON.stringify({
@@ -1391,8 +1406,11 @@ test('employer jobs: direct AI modes preserve campaign, resume generation and at
   await expectNoHorizontalOverflow(page)
 
   await page.goto('/tuyendung/app/tin-tuyen-dung/tao-moi?mode=ai_brief&campaign=camp_ai')
+  await expectNoHorizontalOverflow(page)
   await page.getByLabel('Vị trí cần tuyển').fill('Kỹ sư Backend')
   await page.getByRole('button', { name: 'Tạo bản nháp bằng AI' }).click()
+  await expect(page.getByRole('status')).toContainText('Đang viết nội dung tuyển dụng')
+  await expectNoHorizontalOverflow(page)
   await expect.poll(() => createdGenerationPayload).toMatchObject({
     mode: 'ai_brief',
     locale: 'vi-VN',
