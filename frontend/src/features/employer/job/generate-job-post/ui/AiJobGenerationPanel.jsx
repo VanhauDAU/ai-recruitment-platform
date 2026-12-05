@@ -1,10 +1,21 @@
-import { BanIcon, BotIcon, RotateCwIcon } from 'lucide-react'
+import {
+  ArrowLeftRightIcon,
+  BanIcon,
+  BriefcaseBusinessIcon,
+  FileTextIcon,
+  InfoIcon,
+  PencilLineIcon,
+  RotateCwIcon,
+  SparklesIcon,
+} from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getApiErrorMessage } from '@/shared/api/error-mapper'
+import { m } from '@/shared/config/i18n'
 import { cx } from '@/shared/lib/cx'
+import { loopSoundEffect, playSoundEffect, preloadSoundEffect } from '@/shared/lib/sound-player'
 import { Alert, Badge, Button } from '@/shared/ui/core'
-import { ProcvMascot } from '@/shared/ui/mascot'
+import { StickyActions } from '@/shared/ui/layout'
 import {
   cancelJobAiGeneration,
   createJobAiGeneration,
@@ -13,77 +24,39 @@ import {
 import { jobAiGenerationKeys } from '../api/job-ai-generation.keys'
 import {
   buildGenerationPayload,
+  getGenerationContextSubject,
+  getGenerationErrorCopy,
   getGenerationListFieldError,
   getGenerationPhaseCopy,
+  getGenerationWarningCopy,
   isGenerationActive,
 } from '../model/generation'
-import { GuidedBriefFields, PastedJdField } from './GenerationInputFields'
-import { m } from '@/shared/config/i18n'
+import AiGenerationStage from './AiGenerationStage'
+import { AiGenerationGuide, GuidedBriefFields, PastedJdField } from './GenerationInputFields'
+import './ai-job-generation.css'
 
-const WARNING_COPY = {
-  benefits_without_source_removed: m.employer_job_ai_warning_benefits_removed,
-  invalid_employment_type_removed: m.employer_job_ai_warning_employment_type_removed,
-  invalid_experience_years_removed: m.employer_job_ai_warning_experience_removed,
-  invalid_position_level_removed: m.employer_job_ai_warning_position_level_removed,
-  invalid_education_level_removed: m.employer_job_ai_warning_education_removed,
-  unresolved_taxonomy_suggestions: m.employer_job_ai_warning_unresolved_taxonomy,
-}
-const GENERATION_ERROR_COPY = {
-  queue_timeout: m.employer_job_ai_error_queue_timeout,
-  stale_lease_expired: m.employer_job_ai_error_stale_lease,
-  generation_timeout: m.employer_job_ai_error_generation_timeout,
-  provider_timeout: m.employer_job_ai_error_provider_timeout,
-  rate_limited: m.employer_job_ai_error_rate_limited,
-  content_blocked: m.employer_job_ai_error_content_blocked,
-  invalid_ai_schema: m.employer_job_ai_error_invalid_schema,
-}
+const BRIEF_LIST_FIELDS = ['responsibilities', 'requirements', 'preferred_skills', 'benefits']
 
-function warningCopy(warning) {
-  return (WARNING_COPY[warning] || m.employer_job_ai_warning_fallback)()
-}
-
-function generationErrorCopy(errorCode) {
-  return (GENERATION_ERROR_COPY[errorCode] || m.employer_job_ai_error_fallback)()
-}
-
-function GenerationProgress({ generation, hasError = false }) {
-  const failed = hasError || generation?.status === 'failed'
-  const cancelled = generation?.status === 'cancelled'
-  const active = !failed && isGenerationActive(generation)
-  const phaseLabel = getGenerationPhaseCopy(generation?.phase, generation?.status)
-  const title = failed
-    ? m.employer_job_ai_title_failed()
-    : cancelled
-      ? m.employer_job_ai_title_cancelled()
-      : m.employer_job_ai_title_create()
-  const palette = failed ? 'bg-danger-soft' : cancelled ? 'bg-warning-soft' : 'bg-brand-soft'
-
-  return (
-    <div className={cx('flex min-w-0 flex-col items-center gap-4 rounded-xl p-5 text-center sm:flex-row sm:text-left', palette)}>
-      <ProcvMascot
-        blink
-        emotion={failed ? 'error' : 'thinking'}
-        float={active}
-        pose="checklist"
-        shadow="ground"
-        size={88}
-        talking={active}
-      />
-      <div className="min-w-0 flex-1" aria-live="polite" role="status">
-        <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-          {active && <BotIcon aria-hidden="true" className="text-brand-strong" />}
-          <h2 className="m-0 break-words text-lg font-semibold">{title}</h2>
-        </div>
-        <p className="m-0 mt-1 break-words text-sm text-fg-muted">
-          {active
-            ? m.employer_job_ai_active_hint({ phase: phaseLabel })
-            : failed
-              ? m.employer_job_ai_failed_hint()
-              : m.employer_job_ai_cancelled_hint()}
-        </p>
-      </div>
-    </div>
-  )
+function resolveFailureCopy(createError, requestError, generation) {
+  if (createError) {
+    return {
+      title: m.employer_job_ai_title_failed(),
+      description: getApiErrorMessage(createError, m.employer_job_ai_check_and_retry()),
+    }
+  }
+  if (requestError) {
+    return {
+      title: m.employer_job_ai_update_failed(),
+      description: getApiErrorMessage(requestError, m.employer_job_ai_retry_or_manual()),
+    }
+  }
+  if (generation.status === 'failed') {
+    return {
+      title: m.employer_job_ai_title_failed(),
+      description: getGenerationErrorCopy(generation.error_code),
+    }
+  }
+  return null
 }
 
 export default function AiJobGenerationPanel({
@@ -99,6 +72,7 @@ export default function AiJobGenerationPanel({
   const queryClient = useQueryClient()
   const [createdGeneration, setCreatedGeneration] = useState(null)
   const appliedGenerationRef = useRef(null)
+  const observedActiveRef = useRef(false)
   const generationQuery = useQuery({
     queryKey: jobAiGenerationKeys.detail(generationPublicId),
     queryFn: () => getJobAiGeneration(generationPublicId),
@@ -110,7 +84,7 @@ export default function AiJobGenerationPanel({
     || (createdGeneration?.public_id === generationPublicId ? createdGeneration : null)
   const listErrors = useMemo(() => (
     mode === 'ai_brief'
-      ? ['responsibilities', 'requirements', 'preferred_skills', 'benefits'].map((field) => getGenerationListFieldError(draft[field])).filter(Boolean)
+      ? BRIEF_LIST_FIELDS.map((field) => getGenerationListFieldError(draft[field])).filter(Boolean)
       : []
   ), [draft, mode])
   const canGenerate = mode === 'jd_text'
@@ -131,119 +105,162 @@ export default function AiJobGenerationPanel({
       queryClient.setQueryData(jobAiGenerationKeys.detail(generationPublicId), result)
     },
   })
-  useEffect(() => {
-    if (
-      generation?.status !== 'completed'
-      || !generation.suggestion
-      || appliedGenerationRef.current === generation.public_id
-    ) return
 
+  const error = createMutation.error || generationQuery.error || cancelMutation.error
+  const effectiveGeneration = generation || (
+    createMutation.error ? { status: 'failed', phase: 'failed' } : { status: 'queued', phase: 'queued' }
+  )
+  const isStatusView = Boolean(generationPublicId || createMutation.isPending || createMutation.error)
+  const activeGeneration = isStatusView && !error && isGenerationActive(effectiveGeneration)
+
+  useEffect(() => {
+    if (activeGeneration) observedActiveRef.current = true
+  }, [activeGeneration])
+  useEffect(() => (activeGeneration ? loopSoundEffect('aiScan') : undefined), [activeGeneration])
+  useEffect(() => {
+    if (generation?.status !== 'completed' || !generation.suggestion || appliedGenerationRef.current === generation.public_id) return
     appliedGenerationRef.current = generation.public_id
+    if (observedActiveRef.current) {
+      observedActiveRef.current = false
+      playSoundEffect('aiResult')
+    }
     onSuggestionReady(generation)
   }, [generation, onSuggestionReady])
 
   function generate() {
     if (!canGenerate || createMutation.isPending) return
     appliedGenerationRef.current = null
+    observedActiveRef.current = true
     setCreatedGeneration(null)
+    preloadSoundEffect('aiScan')
+    preloadSoundEffect('aiResult')
     createMutation.mutate()
+  }
+
+  function returnToInputs() {
+    createMutation.reset()
+    cancelMutation.reset()
+    setCreatedGeneration(null)
+    if (generationPublicId) onGenerationChange(null)
   }
 
   async function leaveGeneration(callback, completedGeneration = null) {
     if (generationPublicId && isGenerationActive(generation)) {
       try {
         await cancelMutation.mutateAsync()
-      } catch {
-      }
+      } catch {}
     }
     callback(completedGeneration)
   }
 
-  const error = createMutation.error || generationQuery.error || cancelMutation.error
-  const terminalFailure = ['failed', 'cancelled'].includes(generation?.status) || Boolean(error)
-
   if (generation?.status === 'completed' && generation.suggestion) return null
+  const modeLabel = mode === 'ai_brief' ? m.employer_job_ai_mode_brief() : m.employer_job_ai_mode_jd()
 
-  const failure = error
-    ? { title: m.employer_job_ai_update_failed(), description: getApiErrorMessage(error, m.employer_job_ai_retry_or_manual()) }
-    : generation?.status === 'failed' ? { title: m.employer_job_ai_title_failed(), description: generationErrorCopy(generation.error_code) } : null
-  const warnings = generation?.warnings || []
+  if (!isStatusView) {
+    const readinessStatus = listErrors.length > 0
+      ? m.employer_job_ai_status_fix_errors()
+      : canGenerate
+        ? m.employer_job_ai_status_ready()
+        : mode === 'jd_text' ? m.employer_job_ai_status_need_jd() : m.employer_job_ai_status_need_position()
 
-  return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-xl border border-line bg-surface p-4 sm:p-6" aria-label={m.employer_job_ai_panel_aria()}>
-      {!generationPublicId && !createMutation.isPending && (
-        <>
-          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="brand">{m.employer_job_ai_tag()}</Badge>
-                <span className="text-xs font-medium text-fg-subtle">{mode === 'ai_brief' ? m.employer_job_ai_mode_brief() : m.employer_job_ai_mode_jd()}</span>
-              </div>
-              <h2 className="m-0 mt-2 break-words text-lg font-semibold">{m.employer_job_ai_title_create()}</h2>
-              <p className="m-0 mt-1 max-w-3xl break-words text-sm text-fg-muted">{m.employer_job_ai_disclaimer()}</p>
+    return (
+      <section className="ajg-input-shell" aria-label={m.employer_job_ai_panel_aria()}>
+        <div className="ajg-intro">
+          <div className="ajg-intro__main">
+            <div className="ajg-intro__badges">
+              <Badge tone="brand" icon={<SparklesIcon aria-hidden="true" />}>{m.employer_job_ai_tag()}</Badge>
+              <Badge variant="outline">{modeLabel}</Badge>
             </div>
-            <Button className="self-start" loading={cancelMutation.isPending} onClick={() => leaveGeneration(onChooseAnother)}>
+            <h2 className="ajg-intro__title">{m.employer_job_ai_title_create()}</h2>
+            <p className="ajg-intro__desc">{mode === 'ai_brief' ? m.employer_job_ai_intro_brief() : m.employer_job_ai_intro_jd()}</p>
+          </div>
+          <div className="ajg-intro__aside">
+            <span className="ajg-intro__art" aria-hidden="true">
+              <img src={`/images/employer/job-mode/${mode === 'ai_brief' ? 'ai-brief' : 'jd-text'}.webp`} alt="" width={168} height={126} decoding="async" />
+            </span>
+            <Button icon={<ArrowLeftRightIcon aria-hidden="true" />} loading={cancelMutation.isPending} onClick={() => leaveGeneration(onChooseAnother)}>
               {m.employer_job_ai_change_mode()}
             </Button>
           </div>
-          <form
-            noValidate
-            className="flex flex-col gap-4"
-            onSubmit={(event) => {
-              event.preventDefault()
-              generate()
-            }}
-          >
-            {mode === 'ai_brief'
-              ? <GuidedBriefFields draft={draft} onDraftChange={onDraftChange} />
-              : <PastedJdField draft={draft} onDraftChange={onDraftChange} />}
-            {createMutation.error && (
-              <>
-                <GenerationProgress generation={{ status: 'failed', phase: 'failed' }} hasError />
-                <Alert tone="danger" title={m.employer_job_ai_title_failed()}>
-                  {getApiErrorMessage(createMutation.error, m.employer_job_ai_check_and_retry())}
-                </Alert>
-              </>
-            )}
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        </div>
+        <div className="ajg-grid">
+          <form noValidate className="flex min-w-0 flex-col gap-4" onSubmit={(event) => { event.preventDefault(); generate() }}>
+            {mode === 'ai_brief' ? <GuidedBriefFields draft={draft} onDraftChange={onDraftChange} /> : <PastedJdField draft={draft} onDraftChange={onDraftChange} />}
+            <StickyActions status={readinessStatus}>
               <Button onClick={() => leaveGeneration(onUseManual)}>{m.employer_job_ai_switch_manual()}</Button>
-              <Button type="submit" variant="primary" disabled={!canGenerate}>{m.employer_job_ai_generate()}</Button>
-            </div>
+              <Button type="submit" variant="primary" icon={<SparklesIcon aria-hidden="true" />} disabled={!canGenerate}>{m.employer_job_ai_generate()}</Button>
+            </StickyActions>
           </form>
-        </>
-      )}
+          <AiGenerationGuide />
+        </div>
+      </section>
+    )
+  }
 
-      {(generationPublicId || createMutation.isPending) && (
-        <>
-          <GenerationProgress generation={generation || { status: 'queued', phase: 'queued' }} hasError={Boolean(error)} />
+  const failed = Boolean(error) || effectiveGeneration.status === 'failed'
+  const cancelled = !failed && effectiveGeneration.status === 'cancelled'
+  const terminalFailure = failed || cancelled
+  const failure = resolveFailureCopy(createMutation.error, error, effectiveGeneration)
+  const warnings = effectiveGeneration.warnings || []
+  const phaseLabel = getGenerationPhaseCopy(effectiveGeneration.phase, effectiveGeneration.status)
+  const ContextIcon = mode === 'jd_text' ? FileTextIcon : BriefcaseBusinessIcon
+
+  return (
+    <div className="ajg-status-wrap">
+      <section
+        aria-label={m.employer_job_ai_panel_aria()}
+        className={cx('ajg-status-card', failed && 'ajg-status-card--failed', cancelled && 'ajg-status-card--cancelled')}
+      >
+        <div className="ajg-context">
+          <div className="ajg-context__lead">
+            <span className="ajg-context__icon" aria-hidden="true"><ContextIcon /></span>
+            <span className="ajg-context__meta">
+              <span className="ajg-context__overline">{`${m.employer_job_ai_tag()} · ${modeLabel}`}</span>
+              <strong className="ajg-context__subject">{getGenerationContextSubject(mode, draft)}</strong>
+            </span>
+          </div>
+          <Badge tone={failed ? 'danger' : cancelled ? 'warning' : 'brand'}>
+            {failed ? m.employer_job_ai_badge_failed() : cancelled ? m.employer_job_ai_badge_cancelled() : phaseLabel}
+          </Badge>
+        </div>
+
+        <div className="ajg-body">
+          <AiGenerationStage generation={effectiveGeneration} hasError={Boolean(error)} />
           {(failure || warnings.length > 0) && (
             <Alert tone={failure ? 'danger' : 'warning'} title={failure?.title || m.employer_job_ai_review_needed()}>
               {failure?.description && <p className="m-0">{failure.description}</p>}
               {warnings.length > 0 && (
                 <>
                   {failure && <p className="m-0 mt-2 font-semibold text-fg">{m.employer_job_ai_review_needed()}</p>}
-                  <ul className="m-0 list-disc pl-5">{warnings.map((warning) => <li key={warning}>{warningCopy(warning)}</li>)}</ul>
+                  <ul className="m-0 list-disc pl-5">{warnings.map((warning) => <li key={warning}>{getGenerationWarningCopy(warning)}</li>)}</ul>
                 </>
               )}
             </Alert>
           )}
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
-            {generation?.status !== 'completed' && (
+        </div>
+
+        <div className="ajg-footer">
+          <p className="ajg-footer__note"><InfoIcon aria-hidden="true" /><span>{m.employer_job_ai_footer_note()}</span></p>
+          <div className="ajg-footer__actions">
+            {terminalFailure && (
+              <Button variant="ghost" icon={<PencilLineIcon aria-hidden="true" />} onClick={returnToInputs}>{m.employer_job_ai_edit_inputs()}</Button>
+            )}
+            {effectiveGeneration.status !== 'completed' && (
               <Button loading={cancelMutation.isPending} onClick={() => leaveGeneration(onUseManual)}>{m.employer_job_ai_switch_manual()}</Button>
             )}
             {terminalFailure && (
-              <Button icon={<RotateCwIcon aria-hidden />} loading={createMutation.isPending} disabled={!canGenerate} onClick={generate}>
+              <Button variant="primary" icon={<RotateCwIcon aria-hidden="true" />} loading={createMutation.isPending} disabled={!canGenerate} onClick={generate}>
                 {m.employer_job_ai_retry()}
               </Button>
             )}
-            {isGenerationActive(generation) && (
-              <Button danger icon={<BanIcon aria-hidden />} loading={cancelMutation.isPending} onClick={() => cancelMutation.mutate()}>
+            {activeGeneration && (
+              <Button danger icon={<BanIcon aria-hidden="true" />} loading={cancelMutation.isPending} onClick={() => cancelMutation.mutate()}>
                 {m.employer_job_ai_cancel_generation()}
               </Button>
             )}
           </div>
-        </>
-      )}
-    </section>
+        </div>
+      </section>
+    </div>
   )
 }
