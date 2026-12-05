@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
-import { buildGenerationPayload, getGenerationPhaseCopy, linesToItems } from './generation'
+import {
+  buildGenerationPayload,
+  countDraftLines,
+  getGenerationPhaseCopy,
+  getGenerationStepIndex,
+  linesToItems,
+} from './generation'
 
 describe('job AI generation model', () => {
   it('normalizes a guided brief and caps line lists at ten items', () => {
@@ -33,6 +39,12 @@ describe('job AI generation model', () => {
       source_text: 'Nội dung JD',
     })
     expect(linesToItems(' Một\n\n Hai ')).toEqual(['Một', 'Hai'])
+    expect(countDraftLines(' Một\n\n Hai \n Ba ')).toBe(3)
     expect(getGenerationPhaseCopy('validating')).toBe('Đang kiểm tra kết quả')
+    expect(getGenerationStepIndex('queued', 'queued')).toBe(0)
+    expect(getGenerationStepIndex('preparing_context', 'processing')).toBe(1)
+    expect(getGenerationStepIndex('generating', 'processing')).toBe(2)
+    expect(getGenerationStepIndex('validating', 'processing')).toBe(3)
+    expect(getGenerationStepIndex('completed', 'completed')).toBe(4)
   })
 })

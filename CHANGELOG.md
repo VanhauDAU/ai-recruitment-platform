@@ -8,6 +8,12 @@ Tất cả thay đổi đáng chú ý của dự án sẽ được ghi lại tro
 
 ### 2026-12-05
 
+#### Changed — Thiết kế lại giao diện AI tạo bản nháp tin tuyển dụng cho Nhà tuyển dụng
+
+- **Màn đang tạo / gián đoạn / đã hủy (`AiJobGenerationPanel`, `AiGenerationStage`)**: thay khung thông báo trải ngang 1600px bằng thẻ trạng thái cân đối ở trung tâm workspace (`max-w: 780px`, hỗ trợ cả sáng/tối theo token `--ds-*`), gồm thanh ngữ cảnh vị trí/JD đang soạn kèm nhãn pha trực tiếp, sân khấu nền chấm lưới với `ProcvMascot` sống động (nhìn theo chuột, chớp mắt, bay, bong bóng thoại theo pha, bấm nhảy), tờ tin tuyển dụng mô phỏng tia viết cùng 3 thẻ thành phần (`Mô tả công việc`, `Yêu cầu ứng viên`, `Kỹ năng & Quyền lợi`), thanh tiến trình 4 bước (`Xếp hàng` → `Đọc ngữ cảnh` → `Soạn nội dung` → `Kiểm tra`, tự chuyển sang danh sách dọc trên mobile), âm thanh `aiScan`/`aiResult` và nút `Sửa thông tin đã nhập` để quay lại chỉnh nội dung khi hủy hoặc lỗi.
+- **Màn nhập thông tin đầu vào (`GuidedBriefFields`, `PastedJdField`, `AiGenerationGuide`)**: bố cục 2 cột hài hòa (`max-w: 1080px`) đồng bộ với biểu mẫu đăng tin gồm banner giới thiệu kèm minh họa chế độ, các cụm `Panel` đánh số (`1. Vị trí và hình thức làm việc`, `2. Các ý chính cần đưa vào tin` có bộ đếm `{count}/10 ý` trực tiếp, hoặc cụm dán JD chuẩn hóa), cột phải cố định tóm tắt những gì AI chuẩn bị cùng lưu ý bảo mật, và thanh thao tác dính đáy (`StickyActions`) hiển thị trạng thái sẵn sàng.
+- Bổ sung đầy đủ chuỗi song ngữ `vi`/`en` trong `messages/employer/job/`, unit test cho tiến trình 4 bước và luồng quay lại sửa thông tin, cùng kiểm thử responsive E2E không tràn ngang ở màn đang tạo trên cả desktop, tablet và mobile.
+
 #### Fixed — Tạo CV treo ở popup "Đang tạo CV" và CV tải lên không hiển thị với trình duyệt đã mở trước bản sửa MIME
 
 - **Kết nối R2 không còn treo 30 giây sau khi nhàn rỗi**: NAT của Azure bỏ ngầm kết nối TCP nhàn rỗi quá 4 phút; boto3 dùng lại kết nối chết và chờ đủ `read_timeout` (đo trên VPS: 30,19 giây cho lần gọi đầu sau 5 phút). Bật `tcp_keepalive` trong cấu hình client R2 và đặt `net.ipv4.tcp_keepalive_*` (60/20/3) cho các container backend trong `docker-compose.prod.yml`.
