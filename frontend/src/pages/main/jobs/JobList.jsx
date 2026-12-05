@@ -10,6 +10,7 @@ import JobEmptyExtras from './ui/JobEmptyExtras'
 import JobFilterSidebar from './ui/JobFilterSidebar'
 import JobListFooter from './ui/JobListFooter'
 import JobListHeader from './ui/JobListHeader'
+import JobListIntroVideo from './ui/JobListIntroVideo'
 import JobListOverlays from './ui/JobListOverlays'
 import JobQuickView from './ui/JobQuickView'
 import JobResults from './ui/JobResults'
@@ -94,13 +95,9 @@ export default function JobList() {
     filters.handleDropdownSelect(nextKeyword, by)
   }
 
-  function openLocationPicker() {
-    document.querySelector('#job-location-filter > button')?.click()
-  }
+  const openLocationPicker = () => document.querySelector('#job-location-filter > button')?.click()
 
-  function jumpToResults() {
-    document.getElementById('job-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+  const jumpToResults = () => document.getElementById('job-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   const saving = useJobListSaving({ filters, provinces, selectedLocationGroups })
   const heading = useJobListHeading({ categories, count, loading, searchParams, selectedCategories, selectedLocationGroups })
@@ -307,6 +304,8 @@ export default function JobList() {
             </div>
           )}
         </div>
+
+        <JobListIntroVideo />
       </div>
 
       <JobListOverlays
